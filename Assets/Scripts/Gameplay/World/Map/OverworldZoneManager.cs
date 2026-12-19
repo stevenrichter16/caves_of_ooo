@@ -88,6 +88,7 @@ namespace CavesOfOoo.Core
                     && SpreadHedgerowLayout.Eligible(zoneID,assignment.Topology)))
                 {
                     land.ArrangeWorkingField=true;
+                    pipeline.AddBuilder(new SpreadFarmTracksBuilder(this,land));
                     // The field-only species stream remains independent of wet patches.
                     if(population!=null && field)
                         population.PopulationSeed=unchecked((int)SpreadExplorationPlan.Rank(WorldSeed,zoneID,"population"));

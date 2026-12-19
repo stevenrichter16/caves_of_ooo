@@ -235,8 +235,9 @@ namespace CavesOfOoo.Rendering
                     return At(pocket);
                 return null;
             }
+            if((flowerMeadow||fallow||fieldStrips||hedgerow||oldRoad)
+                &&e.BlueprintName=="StairsDown"&&FieldDescent(e) is int stair)return At(stair);
             if(!(flowerMeadow||fallow))return null;
-            if(e.BlueprintName=="StairsDown"&&FieldDescent(e) is int stair)return At(stair);
             if(e.IntProperties.Count==0)return null;
             int frame=(int)approved.rect.x/16;
             if(fallow)
@@ -322,7 +323,16 @@ namespace CavesOfOoo.Rendering
                     int wear=e.GetIntProperty(SpreadFieldLayout.WearKey);
                     if((uint)wear<64 && (wear&15)!=0 && FlatPixelSillRiverCatalog.OrdinaryGrass(e)
                         && zone.TileState.Get(x,y) is not { IsEmpty:false })
-                        return At(PeatWorksPalette.FieldLane+wear+64*(Pattern(x,y)&1));
+                    {
+                        int variant=Pattern(x,y);
+                        if(e.GetIntProperty(SpreadFarmTracksBuilder.Tread)==1)
+                        {
+                            if(wear/16==1)return At(PeatWorksPalette.Footpath+48+(wear&15)+16*(variant%3));
+                            if(wear/16 is 0 or 3)
+                                return At(PeatWorksPalette.FarmLane+(wear&31)+32*(variant&1));
+                        }
+                        return At(PeatWorksPalette.FieldLane+wear+64*(variant&1));
+                    }
                     break;
                 }
             }
@@ -351,7 +361,7 @@ namespace CavesOfOoo.Rendering
             if(oldRoad && earth && soil is 16 or 17)ground=RoadFloor(zone,x,y)??ground;
             Fog.Observe(x,y,pasture ? SeenTerrain.Grass : SeenTerrain.Unknown);
             if (pasture || bed) ground=FieldFloor(zone,x,y,bed,flat.Owner);
-            if (front && (riverMeadow || flowerMeadow || fallow || flat.Owner?.BlueprintName=="Hedge")
+            if (front && (riverMeadow || flowerMeadow || fallow || flat.Owner?.BlueprintName is "Hedge" or "StairsDown")
                 && FieldPlant(flat.Owner,x,y,front.sprite) is Tile plant)
             {
                 front=plant;

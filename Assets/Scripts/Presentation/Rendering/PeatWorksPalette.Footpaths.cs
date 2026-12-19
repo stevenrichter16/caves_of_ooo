@@ -4,7 +4,7 @@ namespace CavesOfOoo.Rendering
 {
     internal sealed partial class PeatWorksPalette
     {
-        internal const int Footpath=RiverEnd,FieldSteps=Footpath+96,FootpathEnd=FieldSteps+1;
+        internal const int Footpath=RiverEnd,FieldSteps=Footpath+96,FarmLane=FieldSteps+1,FootpathEnd=FarmLane+64;
 
         private sealed partial class Painter
         {
@@ -36,6 +36,60 @@ namespace CavesOfOoo.Rendering
                     Start(Footpath+i,3370+i);
                     Grassland(i%12);
                     FootWear(i&15,i>=48,(i/16)%3);
+                }
+                for(int i=0;i<64;i++)
+                {
+                    Start(FarmLane+i,3590+i);
+                    Grassland(i%12);
+                    CartRuts(i&15,(i&16)!=0,i>>5);
+                }
+            }
+
+            // Twin ruts follow a single bend. The centre strip holds tufts
+            // between the wheels. Turning grinds the straw into a wider fan.
+            void CartRuts(int mask,bool yard,int variant)
+            {
+                int clay=dusk?0x515341:0x9b773e;
+                int edge=dusk?0x2c493b:0x777c39;
+                int earth=dusk?0x343e36:0x76542e;
+                int chaff=dusk?0x747051:0xc49e54;
+                int crown=dusk?0x3c543e:0x89813f;
+                bool bend=mask is 3 or 6 or 9 or 12;
+                for(int y=0;y<H;y++)
+                for(int x=0;x<W;x++)
+                {
+                    double u=x-7.5,v=y-11.5;
+                    double distance;
+                    if(bend)
+                    {
+                        double dx=8-((mask&2)!=0?u:-u);
+                        double dy=8-((mask&4)!=0?v:-v)*2/3;
+                        distance=Math.Abs(Math.Sqrt(dx*dx+dy*dy)-8);
+                    }
+                    else
+                    {
+                        double offset=variant==0?-.55:.55;
+                        if(mask==10)v-=offset*(1-u*u/64);
+                        if(mask==5)u+=offset*(1-v*v/144);
+                        double r=u*u+v*v;
+                        if((mask&(u<0?8:2))!=0)r=Math.Min(r,v*v);
+                        if((mask&(v<0?1:4))!=0)r=Math.Min(r,u*u);
+                        distance=Math.Sqrt(r);
+                    }
+                    double fringe=yard?4.9+3.5*Math.Max(0,1-(u*u+v*v*.45)/95):4.8;
+                    int scatter=N(32);
+                    if(distance>fringe+1.45||scatter<(distance-fringe+1)*11)continue;
+                    int color=distance>fringe-.4?edge
+                        :Math.Abs(distance-3)<.78&&scatter>4?earth
+                        :!yard&&distance<1.5&&scatter<23?crown
+                        :scatter==26?chaff:clay;
+                    Dot(x,y,color);
+                }
+                for(int i=0;i<(yard?6:2);i++)
+                {
+                    int x=3+N(9),y=6+N(12);
+                    Span(x,y,2+N(2),i%2==0?chaff:edge);
+                    if(yard)Dot(x+2,y-1,clay);
                 }
             }
 

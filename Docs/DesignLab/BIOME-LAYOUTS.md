@@ -37,11 +37,11 @@ Read [Sill, Gantry and Tally](../../Lore/History/02_Geography.md) and the [carri
 
 ### Three ways through the same kind of field
 
-[Original field sketches](BiomeLayouts/spread-fields.png) · [What happened on foot](../Verification/WorldVisualPass/FieldStrips/README.md). The edge marks in the sketches came from the seed 65 border calculations in [SpreadCompositionPlan](../../Assets/Scripts/Gameplay/World/Generation/SpreadCompositionPlan.cs). The three arrangements below are in the game on fresh, eligible fields.
+[Original field sketches](BiomeLayouts/spread-fields.png) · [First walks](../Verification/WorldVisualPass/FieldStrips/README.md) · [Revised tracks through the fields, hedges and road stops](../Verification/WorldVisualPass/FarmTracks/README.md). The edge marks in the sketches came from the seed 65 border calculations in [SpreadCompositionPlan](../../Assets/Scripts/Gameplay/World/Generation/SpreadCompositionPlan.cs). The three arrangements below are in the game on fresh, eligible fields.
 
-- **Loading lane at (12,7).** The east and west exits line up. Head straight across if you want to see trouble coming. Turn off into the short north field or slip behind the L-shaped hedge to the south. The grazer and the traveler both want ripe grain.
-- **Two farmyards at (7,10).** The west exit is five squares below the east one. Follow the wheel tracks from one yard to the other, or go around the backs of the hedges. Two sacks sit beside the ripe grain in the western yard. Trees by the middle crossing break up the view.
-- **Fork at (7,13).** The tracks part around the growing beds. In this field, take the upper route for a crate beside the ripe crop, or pass a sack on the lower route. The middle still has a clear shortcut. A snake can take it too.
+- **Loading lane at (12,7).** The east and west exits line up. Head straight across if you want to see trouble coming. The only short branch goes to the sack above the eastern end. Slip behind the L-shaped hedge to the south. The grazer and the traveler both want ripe grain.
+- **Two farmyards at (7,10).** The west exit is five squares below the east one. Curve above the western copse and follow the wheel marks through the middle, or go around the backs of the hedges. Two sacks sit beside the ripe grain in the western yard. Trees by the middle crossing break up the view.
+- **Upper haul at (7,13).** Follow the wheel line past the crate beside the ripe crop. Step off toward the sack at the eastern bend. You can cut across the open middle. A snake can too.
 
 Wheel tracks show use. They grant no extra speed. Real stock rolls decide what turns up. Wet ground and copper runs give the crops room. Keep Nella’s working frontage at (11,8) and the original positions and amounts of ripe grain. Never rearrange visited fields.
 
@@ -49,7 +49,7 @@ Wheel tracks show use. They grant no extra speed. Real stock rolls decide what t
 
 [Original plan](BiomeLayouts/spread-hedges.png) · [On foot in seed 65](../Verification/WorldVisualPass/Hedgerow/README.md)
 
-- **Shared gate at (7,9).** Follow cart tracks between two enclosures. A short spur leads to stock beside the near screen. Turn south to circle behind the long return and come back from the far side.
+- **Shared gate at (7,9).** Follow cart tracks between two enclosures. Turn south along the far screen. Pass the sack on the way to the south exit, or head west to return around the tall hedge.
 - **Long corner at (9,7).** The northern trail runs along the crown. The inside route passes around a bend and into the working yard. The woven screen can hide someone standing just a few steps away. An open gap and a real wicket play different roles here.
 
 The routes join real border crossings. Original timber stands, supplies, ownership and encounter permissions take priority. The kitchen at (12,11) and the collector's return keep their previous layouts. Test a different angle after taking down a screen. Check again after saving and coming back.
@@ -58,8 +58,8 @@ The routes join real border crossings. Original timber stands, supplies, ownersh
 
 [Two walks in seed 65](../Verification/WorldVisualPass/OldRoad/README.md)
 
-- **The abandoned field gate at (8,7)** opens off the north shoulder. Wheel ruts pass the rolled sack and turn onto bare ground. Follow the narrow trail back east or cut through the gap between hedge ends. A few taller thorns hide movement on the other side.
-- **The pull-off at (13,5)** has a longer stop for wagons south of the road. Its eastern approach swings out toward the shrine where the verge is clear. From the west the opening comes before the sack. From the east the hedge hides part of the yard.
+- **The abandoned field gate at (8,7)** opens off the north shoulder. Wheel marks pass the sack and widen at the turn. Follow the narrow trail back east or cut through the gap between hedge ends. A few taller thorns hide movement on the other side.
+- **The pull-off at (13,5)** has a longer stop for wagons south of the road. Its eastern approach swings out toward the shrine where the verge is clear. The sack sits beside the eastern turn. The hedge hides part of the yard.
 - The road keeps every original stone and crossing. Fresh ordinary roads with widely separated north and south crossings get the field entrance. Closer crossings favor a stopping place. A short or crowded stretch can accept a smaller yard. An unsafe one stays open.
 
 ### The bell banks
@@ -79,7 +79,7 @@ The routes join real border crossings. Original timber stands, supplies, ownersh
 
 [Walk the two banks](../Verification/WorldVisualPass/RiverMeadow/README.md). At (8,6) the small stone basin sits in the bend. At (11,6) you can follow the dry trail from the draw point in the west to the shrine beyond the inlets. Only the stone pocket has water to draw. The adjacent meadow channel does not carry fish stock.
 
-**Steven’s footpath review, December 18.** Give each trail a reason to exist. Stand at both ends and check what is there. A path should lead to something people use or through an actual entrance. Leave a good view or an optional flank unmarked. Watch for little square loops where two runs touch. Check the farm paths next. See the [review of meadow and fallow](../Verification/WorldVisualPass/Footpaths/README.md).
+**Steven’s footpath review, December 18.** Give each trail a reason to exist. Stand at both ends and check what is there. A path should lead to something people use or through an actual entrance. Leave a good view or an optional flank unmarked. Watch for little square loops where two runs touch. See the [meadow and fallow](../Verification/WorldVisualPass/Footpaths/README.md) and [farm and roadside](../Verification/WorldVisualPass/FarmTracks/README.md) comparisons.
 
 ### Further field studies
 

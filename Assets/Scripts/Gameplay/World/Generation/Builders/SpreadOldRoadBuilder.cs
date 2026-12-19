@@ -132,14 +132,11 @@ namespace CavesOfOoo.Core
                         if(depth>3 && land[x,back-dir]==null && !hedge.Contains((x,back-dir)))
                             path[x,back-dir]=x==left?(byte)4:(byte)3;
                     }
-                    if(manifestSpill)foreach(int x in new[]{left+1,left-1,left+2,right-1,right+1})
+                    // A spill may be a single loose tool. Use either actual
+                    // mouth, without a speculative spur into the verge.
+                    if(manifestSpill)foreach(int x in new[]{left+1,left-1,right-1,exit+1})
                     {
                         if(land[x,mouth+dir]!=null||!geometry.Place(x,mouth+dir)||path[x,mouth+dir]!=0)continue;
-                        if(x==left+2)
-                        {
-                            if(land[left+1,mouth+dir]!=null)continue;
-                            path[left+1,mouth+dir]=2;
-                        }
                         plan.LoadingSpot=(x,mouth+dir);
                         break;
                     }
@@ -153,7 +150,9 @@ namespace CavesOfOoo.Core
                         int wear=Wear(x,y);
                         if(wear==0)continue;
                         if(y==mouth)wear|=gate?4:1;
-                        zone.GetCell(x,y).Occupants[0].SetIntProperty(SpreadFieldLayout.WearKey,wear);
+                        // The apron is clear space for a cart, not a second
+                        // track. Flare just the wheel marks at a turn.
+                        if(wear/16!=2)SpreadFarmTracksBuilder.Stamp(zone.GetCell(x,y).Occupants[0],wear);
                         zone.GenReservedCells.Add((x,y));
                     }
                     return;

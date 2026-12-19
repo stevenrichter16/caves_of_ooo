@@ -88,7 +88,8 @@ namespace CavesOfOoo.Core
                 var floor=BuilderSpawn.TryPlace(zone,factory,Plan.GroundAt(x,y),x,y);
                 if(floor==null)return Reject("missing-ground");
                 int wear=Plan.Working?.Wear(x,y)??0;
-                if(wear!=0)floor.SetIntProperty(SpreadFieldLayout.WearKey,wear);
+                // Keep the same clearance for planting and stock. Only
+                // actual routes through the completed yards get wheel marks.
                 if(wear!=0||Plan.IsWater(x,y)||Plan.IsApproach(x,y))zone.GenReservedCells.Add((x,y));
                 if(Plan.IsWater(x,y))
                 {

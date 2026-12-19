@@ -257,3 +257,12 @@ The ordinary Spread catalog has 127 candidate addresses before runtime checks. I
 - 735 selected EditMode tests passed including 154 layouts across six seeds. Continue matched the prior 1,996 rows, preserved the earlier 96-tile trail and matched 2,093 rows after the exchange. Two counterhits and a retreat at the crate. A snake killed the test character before the dish on a separate walk. Test recorder stopped on a query after death. Full cart-to-shrine walk and descent still open.
 - No paints or fog uploads over 412 observed idle frames. Four-step timings mixed. No reduction in the 2,000 cells checked on movement. Crate exchange and return checked 80 cells with no fog upload.
 - **Next**. Check FieldStrips and Hedgerow paths for blind ends or double tracks. Keep damage bands and cover intact. Recheck actual farm entrances on OldRoad. Then check OpenMire (14,3) and (17,3) against district assignments and protected places.
+
+### December 18 • Headland • farm tracks and OldRoad entrances
+
+[Seven matched approaches, combat and the walk to the sack](Verification/WorldVisualPass/FarmTracks/README.md)
+
+- Seed 65 revisits only. FieldStrips at (12,7), (7,10), (7,13), Hedgerow at (7,9), (9,7) and OldRoad at (8,7), (13,5). Coverage stays at 40/400, 24/43 Grovelands and 10/31 first layout passes. Fresh marks use real crossings and stock. Wheel lines clear trees and ripe rows. Both hedge routes survive. At the wagon stop the sack now rests at (33,15). The earlier masks survive Continue.
+- 773 selected tests passed. The finished routes were checked in 172 fields, 155 hedgerows and 89 ordinary roads across six seeds. The shared gate fight ended with the snake dead. Walked 18 steps to take the fire-moss. Matched 1,877 gate records and 2,249 western yard records from the old save. The new save matched 1,635 after the fight and transfer, including the empty sack.
+- Both desktop samples saw no paints or fog uploads over 718 idle frames. Movement still checks 2,000 cells. Arrival timings increased slightly and walking timings were mixed. Taking the fire-moss checked 26 and wrote 22 without uploading fog. No long memory soak. Other seeds have automated checks only.
+- **Next**. OpenMire (14,3) and (17,3). Check actual world, named places, districts and special ownership first. Inspect both dry routes and level water edges. Keep the Peat Works rectangular pools.
