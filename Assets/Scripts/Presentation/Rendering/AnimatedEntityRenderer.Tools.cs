@@ -34,15 +34,6 @@ namespace CavesOfOoo.Rendering
             StartWork(pending.Actor, _zone, pending.Site, pending.Gesture, pending.Material, pending.Inlet, pending.Fitting);
         }
 
-        private SpriteRenderer WorkPlane(string label)
-        {
-            var plane = new GameObject(label, typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
-            plane.transform.SetParent(transform, false);
-            plane.gameObject.layer = _worker.Body.gameObject.layer;
-            plane.sharedMaterial = _worker.Body.sharedMaterial;
-            return plane;
-        }
-
         private void OnTool(Entity actor, Zone zone, Cell cell, ToolGesture gesture, string material)
             => StartWork(actor, zone, cell, gesture, material, null);
 
@@ -65,6 +56,7 @@ namespace CavesOfOoo.Rendering
             }
             if (!TryFlatEventView(actor, zone, false, out var view)) return;
 
+            EndMeleeSwing();
             EndWork();
             BeginState(view, EntityVisualState.Idle, 0);
             view.RootTransform.position = CellAnchor(view.CellX, view.CellY, actor);
@@ -73,16 +65,7 @@ namespace CavesOfOoo.Rendering
             _inlet = inlet;
             _fitting = fitting;
             _previousFlip = view.Body.flipX;
-            if (_work == null)
-            {
-                _workBack = WorkPlane("Tool worksite");
-                _workFront = WorkPlane("Tool action");
-                _work = new ToolFieldGuide.WorkArt
-                {
-                    back = new ToolFieldGuide.Sheet(_workBack),
-                    front = new ToolFieldGuide.Sheet(_workFront)
-                };
-            }
+            EnsureWorkPlanes(view);
             _work.tool = gesture switch
             {
                 ToolGesture.FillFlask => Tool.LiquidFlask,
@@ -313,6 +296,7 @@ namespace CavesOfOoo.Rendering
 
         private void DisposeWork()
         {
+            EndMeleeSwing();
             EndWork();
             _work?.front.Dispose();
             _work?.back.Dispose();

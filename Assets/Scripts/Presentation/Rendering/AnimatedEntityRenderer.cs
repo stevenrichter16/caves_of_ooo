@@ -254,6 +254,7 @@ namespace CavesOfOoo.Rendering
                 var rotation = view.Stride.Active ? view.Stride.Rotation * pose.Rotation : pose.Rotation;
                 var scale = view.Stride.Active ? Vector3.Scale(view.Stride.Scale, pose.Scale) : pose.Scale;
                 if (view == _worker) AdvanceWork(Mathf.Max(0, strideDelta), ref scale, ref rotation);
+                else if (view == _meleeActor) AdvanceMeleeSwing(Mathf.Max(0, strideDelta), ref scale, ref rotation);
                 if (!view.BodyTransform.localRotation.Equals(rotation)) view.BodyTransform.localRotation = rotation;
                 if (view.BodyTransform.localScale != scale) view.BodyTransform.localScale = scale;
                 view.LastAffliction = pose;
@@ -466,6 +467,7 @@ namespace CavesOfOoo.Rendering
                 return;
 
             if (view == _worker) EndWork();
+            if (view == _meleeActor) EndMeleeSwing();
             QueueFlatRepaint(view);
             _views.Remove(entity);
             view.HasPendingReaction = false;
@@ -536,7 +538,8 @@ namespace CavesOfOoo.Rendering
                 {
                     flatView.Facing = attacker.GetPart<RenderPart>().VisualFacing;
                     SetFlatFacing(flatView);
-                    RequestFlatReaction(flatView, EntityVisualState.Attack);
+                    if (!TryStartMeleeSwing(attacker, defender, zone, flatView))
+                        RequestFlatReaction(flatView, EntityVisualState.Attack);
                 }
                 return;
             }
@@ -564,6 +567,7 @@ namespace CavesOfOoo.Rendering
             if (_flatPixelMode)
             {
                 if (amount > 0 && _packWork.Actor == target) _packWork = default;
+                if (amount > 0 && _meleeActor != null && _meleeActor.Entity == target) EndMeleeSwing();
                 if (amount > 0 && TryFlatEventView(target, zone, lethal, out var flatView))
                     RequestFlatReaction(flatView, EntityVisualState.Hurt);
                 return;
@@ -632,6 +636,7 @@ namespace CavesOfOoo.Rendering
         private void BeginState(EntityView view, EntityVisualState state, float duration)
         {
             if (view == _worker) EndWork();
+            if (view == _meleeActor) EndMeleeSwing();
             if (state != EntityVisualState.Walk) view.Stride = default;
             if (view.Lids && view.Lids.enabled)
             {
