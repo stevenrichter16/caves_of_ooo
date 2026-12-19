@@ -8,6 +8,10 @@
 
 Queued for vehicle work after the active graphics pass. These are proposed checks and design decisions. No boat or recipe has shipped yet.
 
+## December 19 · Requested design · Merchant pickups paid in goods
+
+- [ ] [Connect town projects, merchant stock and daily porters](MERCHANT-PICKUP-IN-KIND.md). The player should know which task will stock timber wall panels at a specific shop, complete that task, then receive those actual panels in a scheduled exchange for supplies from their camp box. Verify that a delivered panel can be placed. Keep existing cash pickups and ordinary panel suppliers working. This is a design entry, with implementation still open.
+
 ## December 17 · Supper or first aid
 
 When the same ordinary poison reached the cutter at the rig it ended before pickup. At the threshold it lasted long enough for one dressing to help. A healthy buyer, a recovered buyer and one with low HP alone all kept the stock intact. [Comparison and instructions](Verification/MachineSystems/HousingDressing20261217/README.md).
