@@ -38,6 +38,7 @@ namespace CavesOfOoo.Core
             if (manager.WorldMap.GetBiome(at.x,at.y)!=BiomeType.Beating || manager.WorldMap.GetPOI(at.x,at.y)!=null) return true;
             applied=plan;
             new Passage(zone,plan,factory).Place();
+            if(plan.Formation==Formation.SaltPan) zone.PendingSaltPan=plan;
             return true;
         }
 

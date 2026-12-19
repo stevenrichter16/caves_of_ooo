@@ -376,13 +376,16 @@ namespace CavesOfOoo.Tests
                 {
                     var veins=zone.GetAllEntities().Where(e=>e.BlueprintName=="PaleSaltVein").ToArray();
                     Assert.That(veins.Length,Is.InRange(2,4),id+" later builders erased scarce salt supply");
+                    // The ground flood above still proves the four low routes.
+                    // Veins also need a working side on their own physical floor.
+                    var access=SaltShelfTests.Reach(zone,zone.GetCell(0,plan.WestY),false);
                     foreach(var vein in veins)
                     {
                         var cell=zone.GetEntityCell(vein);
                         Assert.IsTrue(Directions.Any(d=>
                         {
                             int nx=cell.X+d.x,ny=cell.Y+d.y;
-                            return zone.GetCell(nx,ny)!=null&&reached[nx,ny];
+                            return access.Contains(zone.GetCell(nx,ny,cell.Level));
                         }),id+" seed "+seed+" salt at "+cell.X+","+cell.Y+" has no reachable harvest side");
                     }
                 }

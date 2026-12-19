@@ -24,11 +24,11 @@ namespace CavesOfOoo.Rendering
         internal ArchwayArt(Zone zone)
         {
             var layout=zone.UpperLayout;
-            bool farm=zone.HasGrainBank, crossing=zone.HasCauseway, peat=zone.HasPeatRim, copse=zone.HasCopseWalk;
-            int rows=(layout.Count+layout.StairCount+crates.Length+1+(farm ? FieldFrames : peat ? 2 : copse ? 2 : 0)+Columns-1)/Columns;
+            bool farm=zone.HasGrainBank, crossing=zone.HasCauseway, peat=zone.HasPeatRim, copse=zone.HasCopseWalk, salt=zone.HasSaltShelf;
+            int rows=(layout.Count+layout.StairCount+crates.Length+1+(farm ? FieldFrames : peat ? 2 : copse ? 2 : salt ? SaltFrames : 0)+Columns-1)/Columns;
             sheet=new Texture2D(Stride,rows*H,TextureFormat.RGBA32,false)
             {
-                name=copse ? "Drowned copse" : peat ? "Sodden peat rim" : farm ? "Spread grain bank" : crossing ? "Sodden trestles" : "Old Road limestone", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
+                name=salt ? "Pale salt outcrops" : copse ? "Drowned copse" : peat ? "Sodden peat rim" : farm ? "Spread grain bank" : crossing ? "Sodden trestles" : "Old Road limestone", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
                 hideFlags=HideFlags.HideAndDontSave
             };
             var pixels=new Color32[Stride*rows*H];
@@ -38,7 +38,8 @@ namespace CavesOfOoo.Rendering
             {
                 var (x,y)=entry.Key;
                 var surface=new Painter(pixels,tiles.Count);
-                if(copse)
+                if(salt) surface.SaltShelf(layout,x,y,zone.WasSaltDeposit(x,y));
+                else if(copse)
                 {
                     if(zone.IsCopseKnoll(x,y)) surface.DrawPeatRim(layout,x,y,true);
                     else surface.CopseBoards(layout,x,y);
@@ -57,7 +58,8 @@ namespace CavesOfOoo.Rendering
                 if (layout.TryStair(x,y,out var foot))
                 {
                     var steps=new Painter(pixels,tiles.Count);
-                    if((peat || copse) && foot.y==y) steps.TimberFlight(foot.x<x);
+                    if(salt) steps.SaltSteps(foot.y==y,foot.x<x);
+                    else if((peat || copse) && foot.y==y) steps.TimberFlight(foot.x<x);
                     else if(farm || peat || copse) steps.FieldSteps(foot.y==y);
                     else if(crossing) steps.TimberFlight(foot.x<x);
                     else steps.Steps();
@@ -96,6 +98,15 @@ namespace CavesOfOoo.Rendering
                 new Painter(pixels,tiles.Count).Axe();
                 workingAxe=Frame();
             }
+            if(salt)
+            {
+                saltWork=new Tile[SaltFrames];
+                for(int i=0;i<saltWork.Length;i++)
+                {
+                    new Painter(pixels,tiles.Count).SaltGoods(i);
+                    saltWork[i]=Frame();
+                }
+            }
             sheet.SetPixels32(pixels);
             sheet.Apply(false,true);
         }
@@ -123,6 +134,18 @@ namespace CavesOfOoo.Rendering
 
         internal Tile Item(Entity e)
         {
+            if(saltWork!=null)
+            {
+                if(e.BlueprintName=="PaleSaltVein") return saltWork[0];
+                if(e.BlueprintName=="PaleSalt") return saltWork[1];
+                if(e.BlueprintName=="Rubble")
+                {
+                    var trace=(BeatingTrace)e.GetIntProperty(BeatingPassageBuilder.Trace);
+                    if(trace==BeatingTrace.SortingBed) return saltWork[2];
+                    if(trace==BeatingTrace.Jar) return saltWork[3];
+                }
+                if(e.BlueprintName=="SaltCrust") return saltWork[4];
+            }
             if(workingAxe && e.BlueprintName=="Hatchet") return workingAxe;
             if(splitWood && e.BlueprintName=="SalvagedTimber") return splitWood;
             if(crops!=null && e.BlueprintName is "CropRow" or "RipeCropRow")

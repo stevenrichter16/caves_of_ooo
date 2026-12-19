@@ -1336,6 +1336,7 @@ namespace CavesOfOoo.Core
                 if (zone.PendingCauseway!=null) zone.FinishCauseway();
                 if (zone.PendingBogFace!=null) zone.FinishBogFace(Factory);
                 if (zone.PendingCopse!=null) zone.FinishCopse(Factory);
+                if (zone.PendingSaltPan!=null) zone.FinishSaltPan();
             }
             return accepted;
         }

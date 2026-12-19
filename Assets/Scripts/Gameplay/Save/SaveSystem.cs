@@ -463,7 +463,7 @@ namespace CavesOfOoo.Core
                             var ground=zone.GetCell(deck.X,deck.Y);
                             if (!ground.IsFoundation) continue;
                             foreach (var owner in ground.Objects)
-                                if (owner?.BlueprintName!="Grass")
+                                if (owner?.BlueprintName!="Grass" && !Zone.SaltFoundation(ground,owner))
                                     throw new InvalidDataException("Occupied upper foundation.");
                         }
                     zone.RebuildEntityCellsFromCells();

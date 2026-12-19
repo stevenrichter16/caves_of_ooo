@@ -573,7 +573,7 @@ namespace CavesOfOoo.Core
                 receipt?.Restore();
                 if (removedFromZone && source.SpatialZone == null && source.GetPart<DestructiblePart>()?.Gone != true
                     && (!(brush || looseTimber) || source.GetPart<PhysicsPart>() is { InInventory: null, Equipped: null }))
-                    zone.AddEntity(source, sourceCell.X, sourceCell.Y);
+                    zone.RestoreHarvestSource(source, sourceCell);
                 for (int i = detached - 1; i >= 0; i--)
                 {
                     var item = contents[i];
@@ -690,7 +690,7 @@ namespace CavesOfOoo.Core
                         if (item.GetPart<PhysicsPart>()?.InInventory != source || item.SpatialZone != null
                             || !container.RemoveItem(item)) return false;
                         detached++;
-                        if (!zone.AddEntity(item, sourceCell.X, sourceCell.Y)) return false;
+                        if (!zone.AddEntity(item, sourceCell.X, sourceCell.Y, sourceCell.Level)) return false;
                     }
                     foreach (var item in products)
                     {
@@ -709,7 +709,7 @@ namespace CavesOfOoo.Core
                             packed++;
                             continue;
                         }
-                        if (dropCell == null || !zone.AddEntity(item, dropCell.X, dropCell.Y)) return false;
+                        if (dropCell == null || !zone.AddEntity(item, dropCell.X, dropCell.Y, dropCell.Level)) return false;
                         droppedItems.Add(item);
                     }
                     return true;

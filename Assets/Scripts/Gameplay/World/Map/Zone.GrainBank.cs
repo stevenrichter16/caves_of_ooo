@@ -13,6 +13,11 @@ namespace CavesOfOoo.Core
             {
                 if (pair.Value != UpperSupport.Solid) continue;
                 var ground = GetCell(pair.Key.x, pair.Key.y);
+                if (ground.Objects.Count > 0 && ground.Objects[0]?.GetIntProperty(SaltMarker)>0)
+                {
+                    RegisterSurfaceAccess(UpperLayout,salt:true);
+                    return;
+                }
                 if (ground.Objects.Count > 0 && ground.Objects[0]?.GetIntProperty(CopseMarker)>0)
                 {
                     RegisterSurfaceAccess(UpperLayout,copse:true);
@@ -40,10 +45,11 @@ namespace CavesOfOoo.Core
         public bool HasGrainBank { get; private set; }
         HashSet<(int x,int y)> surfaceAccess;
 
-        void RegisterSurfaceAccess(UpperLevelLayout plan, bool causeway = false, bool peat = false, bool copse = false)
+        void RegisterSurfaceAccess(UpperLevelLayout plan, bool causeway = false, bool peat = false, bool copse = false, bool salt = false)
         {
             HasCauseway=causeway;
-            HasGrainBank=!causeway && !peat && !copse;
+            HasSaltShelf=salt;
+            HasGrainBank=!causeway && !peat && !copse && !salt;
             HasCopseWalk=copse;
             HasPeatRim=peat;
             surfaceAccess=new HashSet<(int,int)>();

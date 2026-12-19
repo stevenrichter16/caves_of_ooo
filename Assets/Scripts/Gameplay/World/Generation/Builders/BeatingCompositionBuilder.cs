@@ -36,6 +36,8 @@ namespace CavesOfOoo.Core
                 if(plan.IsWater(x,y)||plan.IsApproach(x,y))zone.GenReservedCells.Add((x,y));
                 if(plan.IsWater(x,y))water++;
                 string bp=plan.ObjectAt(x,y);if(bp==null)continue;
+                // Later wilderness stamps must not clear an economic deposit.
+                if(bp=="PaleSaltVein") zone.GenReservedCells.Add((x,y));
                 var entity=BuilderSpawn.TryPlace(zone,factory,bp,x,y);
                 if(entity==null)return Reject("object-placement:"+bp);
                 entity.GetPart<TileStateSourcePart>()?.Seed(zone,x,y);objects++;

@@ -71,9 +71,17 @@ Both stair landings must connect to the low lane even when the upper route is ex
 
 See [the two walks and matched views](Verification/WorldVisualPass/Deadfall/README.md). Keep previously visited copses as they were.
 
+## Saltwind • working salt shelves in the Beating
+
+On a fresh Salt Pan the original veins determine the shape of the limestone. Nearby exposures can share a continuous shelf. Distant ones can sit across the open floor from each other. The player can work the nearer low deposits or climb for the outer ones. Ordinary glare and pursuit still apply. Each raised area has two stairways and a working side at the original mineral coordinates. The ground route must independently reach both stair landings, all four exits, the focal point and the cave stairs.
+
+Mining leaves a visible socket and a walkable tile. Excess goods fall on the source floor. A failed transaction can put the original vein back without allowing ordinary construction across the walking surface. Sand foundation markers persist on Continue. Prior visits, non-pan layouts, named locations and protected sites keep their existing geography.
+
+See [the matched Salt Pan views, work, combat and return](Verification/WorldVisualPass/Saltwind/README.md).
+
 ## Next playable places
 
-1. **Salt Pan in the Beating.** Compare a western shelf with widely separated salt outcrops. Keep the middle exposed. Preserve native deposits, access, the low crossing and the nearly straight stepped ledge silhouettes.
+1. **Ruin Field in the Beating.** Compare a broken court beside a street with a roofless block cut by two shorter streets. Preserve working entrances, real shade and gaps through the low walls. A raised corner needs a use beyond its view.
 2. **Other regions.** Continue [world layout coverage](WORLD-VISUAL-PASS.md) across the Grovelands, Beating and remaining surface types. Try raised courtyards, wall walks and stilt works only where the terrain and activities warrant them. Keep the Blank and protected sites untouched.
 
 Every connected top needs a useful activity or route and a discoverable round trip from reachable ground. Test ordinary movement to every usable part and back after population. Keep approaches and exits clear, including after edits, revisits and Continue. If access or purpose fails, repair the layout or leave it flat. Keep supports protected until their loss can be handled safely. Housing construction, seasonal development and the craftable mire boat stay queued.
