@@ -218,16 +218,71 @@ namespace CavesOfOoo.Tests
                 Assert.True(world.TryGetPresentationSubjectSprite(zone,e,X,Y,out var sprite,out var tint));Assert.AreSame(Art(Bush),sprite.texture);Assert.AreEqual(Color.white,tint);
             }
         }
+        [TestCase("Overworld.8.9.0",2)]
+        [TestCase("Overworld.7.11.0",1)]
+        [TestCase("Overworld.8.7.0",2)]
+        [TestCase("Overworld.7.9.0",1)]
+        [TestCase("Overworld.12.6.0",0)]
+        public void HedgeCutsTrackLiveWallFractionsWithoutLosingTheirNeighbors(string id,int height)
+        {
+            zone=Attach(id);
+            Add("Grass");var stem=Add("Hedge");
+            var body=stem.GetPart<DestructiblePart>();
+            if(height!=0)stem.SetIntProperty("Spread.WovenHedge",height);
+            Add("Grass",X+1);Add("Hedge",X+1);
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var whole=paint.At(X,Y);
+            var next=paint.At(X+1,Y);
+            Assert.AreEqual(10,body.MaxHP);
+            var seen=new HashSet<Tile>{whole};
+            int last=0;
+            for(int hp=9;hp>=1;hp--)
+            {
+                var previous=paint.At(X,Y);
+                DestructionSystem.Damage(stem,1,null,zone);
+                paint.Step();
+                int stage=hp>=8?1:hp>=6?2:hp>=3?3:hp==2?4:5;
+                Assert.AreEqual(hp,body.HP);
+                var tile=paint.At(X,Y);
+                Assert.AreSame(next,paint.At(X+1,Y));
+                if(last!=stage)Assert.True(seen.Add(tile),"no visible change at "+hp+" HP");
+                else Assert.AreSame(previous,tile);
+                last=stage;
+                FieldFrame(tile,"CutHedge",160);
+                Assert.True(paint.Environment.TryGetFlatSubjectSprite(zone,stem,X,Y,out var look,out _));
+                Assert.AreSame(tile.sprite.texture,look.texture);
+                Assert.True(zone.GetCell(X,Y).BlocksMovement());
+                Assert.False(zone.GetCell(X,Y).IsWall());
+            }
+            Assert.AreEqual(6,seen.Count);
+            zone.GetCell(X+1,Y).IsVisible=false;
+            paint.Dirty(X,Y);paint.Step();
+            var end=paint.At(X,Y);
+            Assert.False(seen.Contains(end),"east connection leaked through fog");
+            zone.GetCell(X+1,Y).IsVisible=true;
+            body.HP=body.MaxHP;paint.Dirty(X,Y);paint.Step();
+            Assert.AreSame(whole,paint.At(X,Y));
+        }
+
         [TestCase("CharmFlowers",1,"Bells",24)]
         [TestCase("CharmFlowers",2,"Bells",24)]
         [TestCase("Tree",3,"BellTree",1)]
         [TestCase("Tree",4,"FieldOrchard",4)]
         [TestCase("Bush",4,"FieldShrub",4)]
         public void MeadowBodyAndLookFollowTheSameLivePlant(string bp,int kind,string start,int count)
+            =>CheckPlant("Overworld.9.9.0","Spread.BellBank",bp,kind,start,count);
+
+        [TestCase("Tree","CroftTree",5)]
+        [TestCase("Bush","CroftBrush",4)]
+        public void FallowBodyAndLookFollowTheSameLivePlant(string bp,string start,int count)
+            =>CheckPlant("Overworld.8.9.0","Spread.CroftPlant",bp,1,start,count);
+
+        void CheckPlant(string id,string key,string bp,int kind,string start,int count)
         {
-            zone=Attach("Overworld.9.9.0");
+            zone=Attach(id);
             Add("Grass");var plant=Add(bp);
-            plant.SetIntProperty("Spread.BellBank",kind);
+            plant.SetIntProperty(key,kind);
             using var paint=new Paint(world,zone);
             paint.Step();
             var tile=paint.At(X,Y);
@@ -235,31 +290,41 @@ namespace CavesOfOoo.Tests
             Assert.True(paint.Environment.TryGetFlatSubjectSprite(zone,plant,X,Y,out var read,out _));
             Assert.AreSame(tile.sprite,read);
             // Generic inventory art is still legal. Neither a hidden nor a
-            // detached plant may borrow the actual meadow tile from Look.
-            void NoMeadowArt()
+            // detached plant may borrow the actual field tile from Look.
+            void NoFieldArt()
             {
                 bool ok=paint.Environment.TryGetFlatSubjectSprite(zone,plant,X,Y,out var fallback,out _);
                 Assert.False(ok&&fallback!=null&&fallback.texture==tile.sprite.texture);
             }
-            zone.GetCell(X,Y).IsVisible=false;NoMeadowArt();zone.GetCell(X,Y).IsVisible=true;
+            zone.GetCell(X,Y).IsVisible=false;NoFieldArt();zone.GetCell(X,Y).IsVisible=true;
             zone.RemoveEntity(plant);
             paint.Dirty(X,Y);paint.Step();
             Assert.AreNotSame(tile,paint.At(X,Y));
-            NoMeadowArt();
+            NoFieldArt();
             PaintedTurf(paint,X,Y);
         }
 
         [Test]
         public void MeadowTrailUnderfootBelongsOnlyToAdmittedDryGrass()
+            =>CheckDryFloor("Overworld.10.9.0","Spread.MeadowPath",6,"BellTrail",32);
+
+        [TestCase("Spread.CroftPath",6,"CroftTread",32)]
+        [TestCase("Spread.CroftSoil",1,"CroftSoil",24)]
+        [TestCase("Spread.CroftSoil",2,"CroftSoil",24)]
+        [TestCase("Spread.CroftSoil",3,"CroftSoil",24)]
+        public void FallowTrailUnderfootBelongsOnlyToAdmittedDryGrass(string key,int value,string first,int count)
+            =>CheckDryFloor("Overworld.8.9.0",key,value,first,count);
+
+        void CheckDryFloor(string id,string key,int value,string first,int count)
         {
-            zone=Attach("Overworld.10.9.0");
+            zone=Attach(id);
             var grass=Add("Grass");Add("Player");
             using var paint=new Paint(world,zone);
             paint.Step();PaintedTurf(paint,X,Y);
-            grass.SetIntProperty("Spread.MeadowPath",6);
+            grass.SetIntProperty(key,value);
             paint.Dirty(X,Y);paint.Step();
             var track=paint.GroundAt(X,Y);
-            FieldFrame(track,"BellTrail",32);
+            FieldFrame(track,first,count);
             Assert.True(paint.Environment.TryGetFlatSubjectSprite(zone,grass,X,Y,out var seen,out _));
             Assert.AreSame(track.sprite,seen);
             zone.TileState.WriteCoating(X,Y,"water",ZoneTileState.Permanent);

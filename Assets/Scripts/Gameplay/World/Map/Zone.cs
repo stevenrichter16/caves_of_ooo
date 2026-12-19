@@ -802,7 +802,11 @@ namespace CavesOfOoo.Core
         private void RecordSpatialChange(Entity entity, bool changed = true)
         {
             EntityVersion++;
-            if (changed && entity.HasTag("Wall"))
+            // A woven screen also casts a distant shadow. Destruction marks
+            // its part Gone before removal, so check the height saved on the
+            // owner, not the now-open cell. Low hedges stay incremental.
+            if (changed && (entity.HasTag("Wall") || entity.BlueprintName=="Hedge"
+                && entity.GetIntProperty(SpreadHedgerowLayout.WovenKey)==2))
                 unchecked { WallLayoutVersion++; }
         }
 

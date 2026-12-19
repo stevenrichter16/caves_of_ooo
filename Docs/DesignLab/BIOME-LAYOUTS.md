@@ -2,7 +2,7 @@
 
 December 18 • Surface design and implementation order
 
-**Implemented in newly generated wilderness** • [Tendril Fen](../Verification/WorldVisualPass/FenBasins/README.md), [Fruiting Wall](../Verification/WorldVisualPass/FruitingBends/README.md), [spring Grove](../Verification/WorldVisualPass/SpringGroves/README.md), [Composting Field](../Verification/WorldVisualPass/CompostingFields/README.md), [Field Strips](../Verification/WorldVisualPass/FieldStrips/README.md), [Hedgerow](../Verification/WorldVisualPass/Hedgerow/README.md), [Old Road](../Verification/WorldVisualPass/OldRoad/README.md) and [Flower Meadow](../Verification/WorldVisualPass/FlowerMeadow/README.md). The [coverage ledger](../WORLD-VISUAL-PASS.md) distinguishes generated samples, private studies and actual play.
+**Implemented in newly generated wilderness** • [Tendril Fen](../Verification/WorldVisualPass/FenBasins/README.md), [Fruiting Wall](../Verification/WorldVisualPass/FruitingBends/README.md), [spring Grove](../Verification/WorldVisualPass/SpringGroves/README.md), [Composting Field](../Verification/WorldVisualPass/CompostingFields/README.md), [Field Strips](../Verification/WorldVisualPass/FieldStrips/README.md), [Hedgerow](../Verification/WorldVisualPass/Hedgerow/README.md), [Old Road](../Verification/WorldVisualPass/OldRoad/README.md), [Flower Meadow](../Verification/WorldVisualPass/FlowerMeadow/README.md) and [Fallow](../Verification/WorldVisualPass/Fallow/README.md). The [coverage ledger](../WORLD-VISUAL-PASS.md) distinguishes generated samples, private studies and actual play.
 
 [View all six diagrams and their 80 × 25 grids](BiomeLayouts/README.md). The first inspired the playable bends. The remaining five are proposals.
 

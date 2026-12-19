@@ -23,17 +23,17 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
    00000000001111111111
    01234567890123456789
 00 GggGgGGgSSSSSDDDDDDD
-01 GgTTTggSSSSSSDDDDDDD
+01 GgTTTggSsSSSSDDDDDDD
 02 gTTTTTgSSSSSDDDDDDDD
 03 gTTTTTggSSSSSDDDDDDD
 04 gTTTTGggSSSSSDDDDDDD
 05 ggTTTTggSSSSSsDDDDDD
-06 GGGgGGgSSSSSSSSSDDDD
+06 GGGgGGgSSSSSsSSSDDDD
 07 GgGTgGSsssSSsSSDDDDD
 08 GGGGgSSSSSSSSSSDDDDD
-09 OOOGSSSsSssSSSSSDDDD
+09 OOOGSSSssssSSSSSDDDD
 10 OOOOSSSsSSSSSSSSSDDD
-11 OOOOOSSSSSSSSSSSSSSS
+11 OOOOOSSsSSSSSSSSSSSS
 12 OOOOOSSSSSSSSSSSSSSB
 13 OOOOSSSsSSSSSSSBBBBB
 14 BBOOSSSSSSSSSBBBBBBB
@@ -46,7 +46,7 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 
 ## Review queue
 
-[Designs for each surface chunk type](DesignLab/BiomeLayouts/CHUNK-TYPES.md) cover six Spread, six Beating, six Sodden, four Grovelands, five Stump and four Overwrit layouts. Keep a separate record of within-type variations, actual visits, and named locations. The first eight fresh layout passes cover Tendril Fen, Fruiting Wall, spring Grove, Composting Field, Field Strips, Hedgerow, Old Road and Flower Meadow. The remaining proposals need their own comparisons.
+[Designs for each surface chunk type](DesignLab/BiomeLayouts/CHUNK-TYPES.md) cover six Spread, six Beating, six Sodden, four Grovelands, five Stump and four Overwrit layouts. Keep a separate record of within-type variations, actual visits, and named locations. The first nine fresh layout passes cover Tendril Fen, Fruiting Wall, spring Grove, Composting Field, Field Strips, Hedgerow, Old Road, Flower Meadow and Fallow. The remaining proposals need their own comparisons.
 
 - **Spread**. Furrows, meadows, wet margins and the scale of farms against towns.
 - **Grovelands**. Review the placement of growth, approaches, sightlines, cover and points of interest in the layout studies. Walk Morrowfast and Cinderhold from the surveyed arrivals. Keep the orchard shade, vine gaps and usable water clear.
@@ -229,3 +229,14 @@ The ordinary Spread catalog has 127 candidate addresses before runtime checks. I
 - **Coverage.** Eight of 31 surface types have a first pass. The survey now covers 34 of 400 addresses, including 24 of 43 Grovelands. All 547 selected Unity tests passed. Across six seeds, 73 meadows kept all 19,298 natural flowers and access to 320 sampled objects. The opening gardens remain separate.
 - **Timings.** Idle had no redraw. Cutting the tree checked 56 cells and taking the meat checked 47. Movement still checks 2,000 per step. The eastward sample rose from 2.15 to 2.83 ms per paint and westward from 2.57 to 3.13. The other player was open for the revised timing. Isolate the full scan and compare under equal load before extending the painter.
 - **Next.** Check Fallow at (8,9) and (7,11). Both match the selector. Confirm seed 65 assignments, hunt and work-gang owners, active sites and existing broken hedges. Compare one strip of straight furrows fading into scrub with a center thicket and a broad escape route. Protect the opening worksite at (11,9).
+
+### December 18 • The broken crofts
+
+[The gate, the thorn island, pursuit and the hedge opening](Verification/WorldVisualPass/Fallow/README.md)
+
+- **Last gate (8,9)**. From Sill travel two chunks west and one north. The gate track runs past the sack. A sari-snake followed me between the broken rows. I defeated it, cut an opening and stepped through. The final blow restored sight from a standstill, increasing visible cells from 1,333 to 1,525. The gap stayed open on Continue.
+- **Thorn island (7,11)**. The upper walk took me past another snake and a scrabbler. I followed the other side back to the crate, left dried meat for a dagger and verified both on Continue. These two addresses rolled work party assignments. Short hunt walks at (12,6) and (8,1) matched the original hunter, grazer and cover. The old save kept both visited fields unchanged.
+- **Coverage**. Nine of 31 surface types have a first pass. Seed 65 now has 38 of 400 sampled addresses, including 24 of 43 Grovelands. The 692 selected tests passed before the added hedge damage work. Six seeds produced 61 lane and 20 loop layouts with 331 reachable supplies and landmarks. Opening sites and the Woven Doll remain separate.
+- **Costs**. At matched load the two hunt walks went from 2.26 to 2.40 and 2.20 to 2.44 ms per movement paint. Each step still checks 2,000 cells. No fog uploads on either hunt walk. The new sight screens at the two other fields caused real visibility changes and four fog uploads per four steps. See the evidence for timings, limitations and the corrected stationary visibility case.
+- **Hedge damage**. The standing Spread hedge now uses the cave wall damage bands at the first hit and at 75%, 50%, 25% and 10% remaining. I walked through the broken tall section and tested a low section, both at (8,9). Continue preserved the cut at 6 HP and all 2,176 visible records. The 223 selected damage and regression checks passed, then 37 focused tests passed on the final silhouettes. Final matched hunt walks averaged 2.37 and 2.29 ms, with the same survey data and write counts as the baseline. The test sets overlap.
+- **Next**. The sixth Spread type is RiverMeadow. Check (8,6) and (11,6) against actual seed 65 assignments, existing bank encounters, reeds, fishing and usable water first. Keep Sill and Marrowstye separate. Compare a clear fishing bank inside a reed bend with a grassy spur and two casting positions. Check water level on all sides, filling, retreat and Continue.

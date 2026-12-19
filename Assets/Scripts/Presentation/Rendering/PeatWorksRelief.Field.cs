@@ -6,7 +6,7 @@ namespace CavesOfOoo.Rendering
 {
     internal sealed partial class PeatWorksRelief
     {
-        private bool fields,fieldStrips,hedgerow,oldRoad,flowerMeadow;
+        private bool fields,fieldStrips,hedgerow,oldRoad,flowerMeadow,fallow;
         private readonly Texture2D bellSheet=Resources.Load<Texture2D>(FlatPixelEastKitchenCatalog.ResourcePath);
         private readonly Texture2D hedgeSheet=Resources.Load<Texture2D>(FlatPixelHedgeCatalog.ResourcePath);
         private readonly Texture2D orchardSheet=Resources.Load<Texture2D>(FlatPixelOpeningArtCatalog.VegetationResourcePath);
@@ -137,11 +137,28 @@ namespace CavesOfOoo.Rendering
 
         // Use the same material in Look and the world. The native catalog
         // must already have admitted this exact plant and its visible sprite.
-        internal Tile MeadowPlant(Entity e,int x,int y,Sprite approved)
+        internal Tile FieldPlant(Entity e,int x,int y,Sprite approved)
         {
-            if(!flowerMeadow||e==null||!approved||e.IntProperties.Count==0)return null;
-            int bank=e.GetIntProperty(SpreadMeadowBuilder.BankKey);
+            if(e==null||!approved)return null;
+            // Keep the approved shape. Look receives an isolated portrait
+            // while the current world frame carries only disclosed joins.
+            if(fields&&e.BlueprintName=="Hedge"&&approved.texture==hedgeSheet)
+            {
+                int mask=(int)approved.rect.x/16;
+                return (uint)mask<16?DamagedHedge(e,mask):null;
+            }
+            if(!(flowerMeadow||fallow)||e.IntProperties.Count==0)return null;
             int frame=(int)approved.rect.x/16;
+            if(fallow)
+            {
+                if(e.GetIntProperty(SpreadFallowBuilder.PlantKey)!=1)return null;
+                if(e.BlueprintName=="Tree"&&approved.texture==orchardSheet&&frame==0)
+                    return At(PeatWorksPalette.CroftTree+Pattern(x,y)%5);
+                if(e.BlueprintName=="Bush"&&approved.texture==brushSheet&&frame==5)
+                    return At(PeatWorksPalette.CroftBrush+Pattern(x,y)%4);
+                return null;
+            }
+            int bank=e.GetIntProperty(SpreadMeadowBuilder.BankKey);
             if(e.BlueprintName=="CharmFlowers"&&bank is 1 or 2&&approved.texture==bellSheet&&frame==14)
                 return At(PeatWorksPalette.Bells+12*(bank-1)+Pattern(x,y)%12);
             if(e.BlueprintName=="Tree"&&bank is 3 or 4&&approved.texture==orchardSheet&&frame==0)
@@ -163,9 +180,19 @@ namespace CavesOfOoo.Rendering
             return FieldFloor(zone,x,y,false).sprite;
         }
 
+        // The approved native grass frame already proves one plain Render
+        // and Physics. With exactly one other part there is no need to repeat
+        // dozens of exclusions. More complex owners use the complete check.
+        private static bool AdmittedTurf(Entity floor)
+        {
+            if(floor.Parts.Count!=3)return FlatPixelSillRiverCatalog.OrdinaryGrass(floor);
+            return floor.GetPart<ExaminablePart>()?.ParentEntity==floor&&floor.GetStat("Hitpoints")==null
+                &&!floor.HasTag("Restable");
+        }
+
         private Tile FieldFloor(Zone zone,int x,int y,bool bed,Entity selected=null)
         {
-            if(flowerMeadow&&!bed)
+            if((flowerMeadow||fallow)&&!bed)
             {
                 // With a bare foreground the selector already identified our
                 // grass. Only look beneath other owners when actually covered.
@@ -176,11 +203,18 @@ namespace CavesOfOoo.Rendering
                     foreach(var e in zone.GetCell(x,y).Occupants)
                         if(e.BlueprintName=="Grass"){floor=e;break;}
                 }
-                if(floor!=null && floor.IntProperties.Count!=0
-                    && floor.IntProperties.TryGetValue(SpreadMeadowBuilder.PathKey,out int mask) && mask>0&&mask<16
-                    &&FlatPixelSillRiverCatalog.OrdinaryGrass(floor)
-                    &&zone.TileState.Get(x,y) is not { IsEmpty:false })
-                    return At(PeatWorksPalette.BellTrail+mask+16*(Pattern(x,y)&1));
+                if(floor!=null&&floor.IntProperties.Count!=0)
+                {
+                    int mask=floor.GetIntProperty(fallow?SpreadFallowBuilder.PathKey:SpreadMeadowBuilder.PathKey);
+                    int soil=fallow?floor.GetIntProperty(SpreadFallowBuilder.SoilKey):0;
+                    bool trail=mask>0&&mask<16;
+                    if((trail||soil is >=1 and <=3)&&zone.TileState.Get(x,y) is not { IsEmpty:false }
+                        &&AdmittedTurf(floor))
+                    {
+                        if(trail)return At((fallow?PeatWorksPalette.CroftTread:PeatWorksPalette.BellTrail)+mask+16*(Pattern(x,y)&1));
+                        return At(PeatWorksPalette.CroftSoil+(soil-1)*8+Pattern(x,y)%8);
+                    }
+                }
             }
             if ((fieldStrips || hedgerow || oldRoad) && !bed)
             {
@@ -200,6 +234,14 @@ namespace CavesOfOoo.Rendering
                 : edges!=0 ? PeatWorksPalette.Headland+edges+16*alt : FieldGrass(x,y));
         }
 
+        private Tile DamagedHedge(Entity hedge,int mask)
+        {
+            var body=hedge.GetPart<DestructiblePart>();
+            if(body==null||body.Gone||body.HP<=0||body.HP>=body.MaxHP)return null;
+            bool tall=hedge.GetIntProperty(SpreadHedgerowLayout.WovenKey)==2;
+            return At(PeatWorksPalette.CutHedge+mask+16*(WallArt.DamageStage(body)-1+(tall?5:0)));
+        }
+
         private void PaintField(Zone zone,int x,int y,in FlatPixelGreyboxCell flat,ref Tile ground,ref Tile front)
         {
             // Match the ground already admitted by the ordinary Spread catalog.
@@ -211,7 +253,8 @@ namespace CavesOfOoo.Rendering
             if(oldRoad && earth && soil is 16 or 17)ground=RoadFloor(zone,x,y)??ground;
             Fog.Observe(x,y,pasture ? SeenTerrain.Grass : SeenTerrain.Unknown);
             if (pasture || bed) ground=FieldFloor(zone,x,y,bed,flat.Owner);
-            if (flowerMeadow && front && MeadowPlant(flat.Owner,x,y,front.sprite) is Tile plant)
+            if (front && (flowerMeadow || fallow || flat.Owner?.BlueprintName=="Hedge")
+                && FieldPlant(flat.Owner,x,y,front.sprite) is Tile plant)
             {
                 front=plant;
                 return;
@@ -226,17 +269,16 @@ namespace CavesOfOoo.Rendering
                 && FlatPixelSpreadEnvironmentCatalog.IsEligibleFixture(flat.Owner)
                 && VisibleSource(zone,x,y)==flat.Owner)
                 front=At(PeatWorksPalette.FenVent+(Pattern(x,y)&1));
-            else if ((hedgerow || oldRoad) && front && flat.Owner?.BlueprintName=="Hedge"
-                && flat.Owner.GetIntProperty(SpreadHedgerowLayout.WovenKey) is 1 or 2
-                && Frame(front,hedgeSheet,out int woven) && (uint)woven<16)
-            {
-                int start=flat.Owner.GetIntProperty(SpreadHedgerowLayout.WovenKey)==2
-                    ? PeatWorksPalette.Woven : PeatWorksPalette.FieldFence;
-                front=At(start+woven+16*(Pattern(x,y)%3));
-            }
-            else if (fieldStrips && front && flat.Owner?.BlueprintName=="Hedge"
+            else if (front && flat.Owner?.BlueprintName=="Hedge"
                 && Frame(front,hedgeSheet,out int mask) && (uint)mask<16)
-                front=At(PeatWorksPalette.FieldFence+mask+16*(Pattern(x,y)%3));
+            {
+                int height=flat.Owner.GetIntProperty(SpreadHedgerowLayout.WovenKey);
+                if(fieldStrips||((hedgerow||oldRoad||fallow)&&height is 1 or 2))
+                {
+                    int start=height==2?PeatWorksPalette.Woven:PeatWorksPalette.FieldFence;
+                    front=At(start+mask+16*(Pattern(x,y)%3));
+                }
+            }
             else if (fieldStrips && front && flat.Owner?.BlueprintName=="Tree"
                 && Frame(front,orchardSheet,out int tree) && tree==0)
                 front=At(PeatWorksPalette.FieldOrchard+Pattern(x,y)%4);

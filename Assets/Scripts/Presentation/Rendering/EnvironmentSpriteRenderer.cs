@@ -879,7 +879,7 @@ namespace CavesOfOoo.Rendering
                     sprite=_peatWorks.FieldFloorPortrait(zone,x,y,sprite);
                 else if (subject!=null && subject.SpatialZone==zone
                     && zone.GetCell(x,y) is { IsVisible:true, Explored:true } cell && zone.GetEntityCell(subject)==cell
-                    && _peatWorks.MeadowPlant(subject,x,y,sprite) is Tile plant)
+                    && _peatWorks.FieldPlant(subject,x,y,sprite) is Tile plant)
                     sprite=plant.sprite;
             }
             return true;

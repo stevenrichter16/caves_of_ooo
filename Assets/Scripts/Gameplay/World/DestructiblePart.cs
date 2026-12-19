@@ -54,6 +54,17 @@ namespace CavesOfOoo.Core
         /// shrugs off a fist. Never reduces a hit below 1.</summary>
         public int Hardness = 0;
 
+        // Compare exact fractions, including the first chip. The same bands
+        // drive stone, vine and hedge art and stationary damage invalidation.
+        internal static int DamageBand(long hp,long max)
+        {
+            if(max<=0 || hp>=max) return 0;
+            if(hp*10<=max) return 5;
+            if(hp*4<=max) return 4;
+            if(hp*2<=max) return 3;
+            return hp*4<=max*3 ? 2 : 1;
+        }
+
         public bool IsDestroyed => HP <= 0;
 
         /// <summary>

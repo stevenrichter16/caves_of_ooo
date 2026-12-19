@@ -104,6 +104,12 @@ namespace CavesOfOoo.Core
                 var wallCell = target.HasTag("Wall") ? zone?.GetEntityCell(target) : null;
                 if (wallCell != null)
                     ZoneRenderHooks.MarkCellDirty(wallCell, "Wall damage");
+                else if (target.BlueprintName=="Hedge")
+                {
+                    if (DestructiblePart.DamageBand(part.HP,part.MaxHP)
+                        !=DestructiblePart.DamageBand((long)part.HP+applied,part.MaxHP))
+                        ZoneRenderHooks.MarkCellDirty(zone?.GetEntityCell(target), "Hedge damage");
+                }
                 // Solid growths such as the fruiting shelf have no Wall tag.
                 // Repaint only the strike that first exposes their split.
                 else if (part.HP <= part.MaxHP / 2 && part.HP + applied > part.MaxHP / 2
