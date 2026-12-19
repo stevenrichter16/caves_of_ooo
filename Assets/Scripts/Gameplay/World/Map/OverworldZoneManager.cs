@@ -1006,6 +1006,11 @@ namespace CavesOfOoo.Core
             pipeline.AddBuilder(new ConnectivityBuilder());
             var entrance=new CaveEntranceBuilder(this);
             if(preference!=null) entrance.PlacementFilter=(zone,cell)=>!zone.GenReservedCells.Contains((cell.X,cell.Y));
+            // Cave mouths roll after the terrain. Mire pools are passable when
+            // wading, so the normal solid check alone can submerge the stairs.
+            else if (terrain is SoddenCompositionBuilder sodden)
+                entrance.PlacementFilter=(zone,cell)=>sodden.Plan?.Formation!=Formation.OpenMire
+                    || !zone.GenReservedCells.Contains((cell.X,cell.Y));
             pipeline.AddBuilder(entrance);
             pipeline.AddBuilder(new LandmarkBuilder(biome, tier));
             pipeline.AddBuilder(new HazardTerrainBuilder(biome) { PlacementScore=preference, FirstPatch=firstPatch });

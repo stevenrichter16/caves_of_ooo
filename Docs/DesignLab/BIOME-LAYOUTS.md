@@ -2,7 +2,7 @@
 
 December 18 • Surface design and implementation order
 
-**Implemented in newly generated wilderness** • [Tendril Fen](../Verification/WorldVisualPass/FenBasins/README.md), [Fruiting Wall](../Verification/WorldVisualPass/FruitingBends/README.md), [spring Grove](../Verification/WorldVisualPass/SpringGroves/README.md), [Composting Field](../Verification/WorldVisualPass/CompostingFields/README.md), [Field Strips](../Verification/WorldVisualPass/FieldStrips/README.md), [Hedgerow](../Verification/WorldVisualPass/Hedgerow/README.md), [Old Road](../Verification/WorldVisualPass/OldRoad/README.md), [Flower Meadow](../Verification/WorldVisualPass/FlowerMeadow/README.md), [Fallow](../Verification/WorldVisualPass/Fallow/README.md) and [River Meadow](../Verification/WorldVisualPass/RiverMeadow/README.md). The [coverage ledger](../WORLD-VISUAL-PASS.md) distinguishes generated samples, private studies and actual play.
+**Implemented in newly generated wilderness** • [Tendril Fen](../Verification/WorldVisualPass/FenBasins/README.md), [Fruiting Wall](../Verification/WorldVisualPass/FruitingBends/README.md), [spring Grove](../Verification/WorldVisualPass/SpringGroves/README.md), [Composting Field](../Verification/WorldVisualPass/CompostingFields/README.md), [Field Strips](../Verification/WorldVisualPass/FieldStrips/README.md), [Hedgerow](../Verification/WorldVisualPass/Hedgerow/README.md), [Old Road](../Verification/WorldVisualPass/OldRoad/README.md), [Flower Meadow](../Verification/WorldVisualPass/FlowerMeadow/README.md), [Fallow](../Verification/WorldVisualPass/Fallow/README.md), [River Meadow](../Verification/WorldVisualPass/RiverMeadow/README.md) and [Open Mire](../Verification/WorldVisualPass/OpenMire/README.md). The [coverage ledger](../WORLD-VISUAL-PASS.md) distinguishes generated samples, private studies and actual play.
 
 [View all six diagrams and their 80 × 25 grids](BiomeLayouts/README.md). The first inspired the playable bends. The remaining five are proposals.
 
@@ -94,6 +94,8 @@ Read [Sumphold and the Drowned Ledger](../../Lore/History/02_Geography.md). Keep
 - **Peat cuts and causeway.** Two long cuts end at different points. Run a short spur off the duckboards toward a dry working shelf. Cluster loose timber and any legal storage at the head of the cut. The far cut has wet reeds and no active landing. The gap between cuts is a dry retreat around a threat on the boards. Check ordinary travel without forcing a soaking, a loaded crossing, then an actual collection and retreat.
 - **Drowned copse and reed maze.** A line of dead trees enters the mire and reappears at a second patch of high ground. Reed walls break at different depths. Open a sightline diagonally between the breaks. Give a frog the wet margin, never the only arrival cell. Leave open mire between the stands.
 - **Open mire and bog face.** Keep a broad expanse of water. A single offset peat ledge and its dry return identify the shore from either direction. Place the occasional sheltered bank behind the ledge. Leave the protected settlements and buried history to their own builders. No crossing depends on a future boat.
+
+The [Open Mire walk](../Verification/WorldVisualPass/OpenMire/README.md) compares two new crossings. Follow the linked rises toward the short cut face, or follow a broad shore around the flood. Keep the land legible through the waterline alone.
 
 ## Beating • recognize a stop from its shade
 

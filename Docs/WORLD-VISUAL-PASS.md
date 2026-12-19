@@ -25,7 +25,7 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 00 GggGgGGgSSSSSDDDDDDD
 01 GgTTTggSsSSSSDDDDDDD
 02 gTTTTTgSSSSSDDDDDDDD
-03 gTTTTTggSSSSSDDDDDDD
+03 gTTTTTggSSSSSDdDDdDD
 04 gTTTTGggSSSSSDDDDDDD
 05 ggTTTTggSSSSSsDDDDDD
 06 GGGgGGgSsSSssSSSDDDD
@@ -46,7 +46,7 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 
 ## Review queue
 
-[Designs for each surface chunk type](DesignLab/BiomeLayouts/CHUNK-TYPES.md) cover six Spread, six Beating, six Sodden, four Grovelands, five Stump and four Overwrit layouts. Keep a separate record of within-type variations, actual visits, and named locations. The first nine fresh layout passes cover Tendril Fen, Fruiting Wall, spring Grove, Composting Field, Field Strips, Hedgerow, Old Road, Flower Meadow and Fallow. The remaining proposals need their own comparisons.
+[Designs for each surface chunk type](DesignLab/BiomeLayouts/CHUNK-TYPES.md) cover six Spread, six Beating, six Sodden, four Grovelands, five Stump and four Overwrit layouts. Keep a separate record of within-type variations, actual visits, and named locations. The first eleven fresh layout passes cover Tendril Fen, Fruiting Wall, spring Grove, Composting Field, Field Strips, Hedgerow, Old Road, Flower Meadow, Fallow, River Meadow and Open Mire. The remaining proposals need their own comparisons.
 
 - **Spread**. Furrows, meadows, wet margins and the scale of farms against towns.
 - **Grovelands**. Review the placement of growth, approaches, sightlines, cover and points of interest in the layout studies. Walk Morrowfast and Cinderhold from the surveyed arrivals. Keep the orchard shade, vine gaps and usable water clear.
@@ -266,3 +266,12 @@ The ordinary Spread catalog has 127 candidate addresses before runtime checks. I
 - 773 selected tests passed. The finished routes were checked in 172 fields, 155 hedgerows and 89 ordinary roads across six seeds. The shared gate fight ended with the snake dead. Walked 18 steps to take the fire-moss. Matched 1,877 gate records and 2,249 western yard records from the old save. The new save matched 1,635 after the fight and transfer, including the empty sack.
 - Both desktop samples saw no paints or fog uploads over 718 idle frames. Movement still checks 2,000 cells. Arrival timings increased slightly and walking timings were mixed. Taking the fire-moss checked 26 and wrote 22 without uploading fog. No long memory soak. Other seeds have automated checks only.
 - **Next**. OpenMire (14,3) and (17,3). Check actual world, named places, districts and special ownership first. Inspect both dry routes and level water edges. Keep the Peat Works rectangular pools.
+
+### December 18 • The Sodden, Open Mire
+
+[Two crossing plans, matched views, breach, walking clips and measurements](Verification/WorldVisualPass/OpenMire/README.md)
+
+- First pass 11/31. Seed 65 sampled 42/400 including 2/63 Sodden, 24/43 Grovelands and 16/142 Spread. The Sodden has 14 eligible ordinary OpenMire locations on this map. Only (14,3) and (17,3) were visited. The district, named sites, caves below the mouths and other locations still need separate reviews.
+- (14,3) joins three high patches. (17,3) has an inner arm and an outer bank. Real connected peat shelters the dry grass. Reeds stay beside native water and no path is painted. The first version left 18 of 41 stairs off the dry routes across five fixed seeds. With the placement filter all 41 were reachable in 73 populated chunks.
+- Walked both. Fought the snake, took fire-moss, broke peat, waded, retreated, reached the stairs and returned along the other bank at (17,3). Old and revised visits and the breach persisted. The standing bank still looks intact until it breaks. Idle stayed quiet. With the new occlusion, movement did more writes and still checked 2,000 cells. Two broader failures reproduced on 679b572a6, with four allocation checks inconclusive. See the comparison notes.
+- Next check ReedMaze at (13,1) and (14,2) against the actual map. Both were unvisited ordinary rolls on seed 65. Keep the Drowned Ledger, Spivenor and district out. Try offset gaps through reeds and a long clear diagonal. Make exits and threats readable without drawing paths. Watch for submerged cave entrances.

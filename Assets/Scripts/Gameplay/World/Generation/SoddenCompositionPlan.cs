@@ -6,7 +6,7 @@ namespace CavesOfOoo.Core
 {
     /// <summary>Generation-only floodland intent. Cached cell masks describe
     /// water, work faces and dry approaches; native entities own all later changes.</summary>
-    public sealed class SoddenCompositionPlan
+    public sealed partial class SoddenCompositionPlan
     {
         public readonly string ZoneID, Condition;
         public readonly int Seed, FocalX, FocalY, WestY, EastY, NorthX, SouthX;
@@ -56,6 +56,11 @@ namespace CavesOfOoo.Core
             // Shared-boundary hashing matches the recovered-country portal convention.
             WestY=6+Hash(wx,wy,11)%13; EastY=6+Hash(wx+1,wy,11)%13;
             NorthX=12+Hash(wx,wy,23)%56; SouthX=12+Hash(wx,wy+1,23)%56;
+            if (Formation==Formation.OpenMire)
+            {
+                ComposeOpenMire();
+                return;
+            }
             basins=new Basin[3];
             for(int i=0;i<3;i++) basins[i]=new Basin(14+i*25+rng.Next(5),4+(i%2)*11+rng.Next(4));
             Route(0,WestY,18,WestY); Route(18,WestY,FocalX,FocalY);
@@ -85,10 +90,6 @@ namespace CavesOfOoo.Core
             double waterline=Condition=="high water"?1.2:Condition=="receding water"?.87:1.02;
             switch(Formation)
             {
-                case Formation.OpenMire:
-                    wet[x,y]=basin<edge*waterline;
-                    if(!wet[x,y] && basin<edge*waterline+.35 && Roll(x,y,41)<32) objects[x,y]="Reeds";
-                    break;
                 case Formation.PeatCuts:
                     for(int i=0;i<3;i++)
                     {
