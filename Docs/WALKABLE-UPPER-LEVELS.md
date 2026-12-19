@@ -205,9 +205,15 @@ Use Willowbank as a standard for usefulness. Give each variation its own silhoue
 
 Keep a full seam at ground level close to the crossing. Work the other two from above. Each remains four harvestable pieces of Tepuibone, with a way around the ore before it is cut. A full pack leaves the stone in the socket where it was mined. Walk onto a worked socket or come back for it later. Each deposit belongs to one floor and one inventory transaction. Reserve both ways out before population and validate again afterwards. A saved slope retains its original geometry.
 
+## Stump summit · Skycup
+
+[Ground comparisons, shelters and walks](Verification/WorldVisualPass/Skycup/README.md). The exposed shelf keeps a real tank-brocchinia, with a side flight at each end. The second shelf carries a stone windbreak, overhead shelter and supplies, reached from the front or side. In the forest, the shingled store holds timber. Scrub travelers find a bandage. Each zone keeps its ground-level refuges and through routes.
+
+Use buildings where they earn their footprint. A house, workshop, wall or other infrastructure can stand above the first rise when it fits the place. Keep the door, work and any walkable interior on that same upper floor. Check the full route with the structure in place. Its roof, wall caps and any higher storey have no walking cells.
+
 ## Next playable places
 
-1. **Summit Scrub and Rim Forest in the Stump.** Inspect both live ground treatments first. Use the domes, tank plants, forest edge and exposed saddles to guide travel. Preserve the different creatures’ habitats, access to water and the way down.
+1. **Overwrit.** Inspect Pilgrimage Rim, Green Rim and Dry Rim on foot before changing the ground. Keep the Blank empty. Leave the last inhabited places behind visibly.
 2. **Other variations.** Continue [world layout coverage](WORLD-VISUAL-PASS.md) through the remaining surface types and revisit single or isolated rises throughout the other biomes. Redesign the whole variation where useful. Keep the Blank and protected sites untouched.
 
 Every connected top needs a useful activity or route and a discoverable round trip from reachable ground. Test ordinary movement to every usable part and back after population. Keep approaches and exits clear, including after edits, revisits and Continue. If access or purpose fails, repair the layout or leave it flat. Keep supports protected until their loss can be handled safely. Housing construction, seasonal development and the craftable mire boat stay queued.

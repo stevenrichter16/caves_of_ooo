@@ -46,13 +46,8 @@ namespace CavesOfOoo.Rendering
             if(!flat.Remembered && flat.Owner?.BlueprintName=="StairsDown" &&
                FieldDescent(flat.Owner).HasValue && ReferenceEquals(VisibleSource(zone,x,y),flat.Owner))
                 front=At(PeatWorksPalette.Descent);
-            else if(!flat.Remembered && flat.Owner?.BlueprintName=="BrinePool" &&
-                    JoinedBank(zone,x,y,flat.Owner) is int basin)
-            {
-                ground=At(PeatWorksPalette.WoodFloor(x,y,root));
-                int local=basin-PeatWorksPalette.Salt;
-                front=At(local%16==0 ? PeatWorksPalette.WoodSalt+local/16+(root?4:0) : basin);
-            }
+            else if(!flat.Remembered && flat.Owner?.BlueprintName=="BrinePool")
+                PaintRockPool(zone,x,y,flat.Owner,ref ground,ref front);
             Fog.Observe(x,y,seen);
         }
     }

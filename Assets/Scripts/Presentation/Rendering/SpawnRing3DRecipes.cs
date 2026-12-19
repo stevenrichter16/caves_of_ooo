@@ -35,6 +35,17 @@ namespace CavesOfOoo.Rendering
             if (cell == null || !cell.Objects.Contains(entity)) return Refused(entity, "not-current-zone-member");
             var render = entity.GetPart<RenderPart>();
             if (render == null || !render.Visible) return Refused(entity, "native-render-hidden");
+            // Map only the fixed summit canopy and its upper windbreak.
+            // A carried or player-deployed kit keeps its own art contract.
+            if (zone.HasSkycup && cell.Level==WalkLevel.Upper &&
+                (entity.BlueprintName=="CampAwning" && entity.GetIntProperty(Zone.SummitCloth)==1 ||
+                 entity.BlueprintName=="StoneWall"))
+            {
+                int variant=Variant(zone.ZoneID,entity.BlueprintName,entity.ID,cell.X,cell.Y,4);
+                string family=entity.BlueprintName=="StoneWall" ? "wall" : "stall";
+                string model=CinderholdVoxelKitLibrary.ModelId(family,variant);
+                return new SpawnRing3DRecipe(entity,model,null,Village3DProjection.CellCentre(cell.X,cell.Y),false,true);
+            }
             if (entity.BlueprintName == PatchbearerArtLibrary.ActorBlueprint)
             {
                 string model = PatchbearerArtLibrary.ResolveModel(zone, entity);

@@ -336,9 +336,9 @@ namespace CavesOfOoo.Rendering
                 else if (FlatPixelSettlementGroundCatalog.IsOrdinaryHearth(owner)) { }
                 // These wild plants stand in the actual stone bed. A
                 // cultivated plot or a different floor keeps its own renderer.
-                else if (owner.BlueprintName is "CloudwickCrop" or "PrismreedCrop" or "ScarletSundewCrop"
+                else if (owner.BlueprintName is "CloudwickCrop" or "PrismreedCrop" or "ScarletSundewCrop" or "RaingourdCrop"
                     && owner.HasPart<CropPart>() && !owner.HasPart<CultivatedSoilPart>()
-                    && PeatWorksRelief.IsSlope(zone)) { }
+                    && (PeatWorksRelief.IsSlope(zone) || PeatWorksRelief.SummitOf(zone)!=Formation.None)) { }
                 else if (CompetingGround(owner, x, y)) return false;
             }
             // Hazard marks remain on their independent higher layer. Residual
@@ -517,7 +517,7 @@ namespace CavesOfOoo.Rendering
                 && thermal.FlameTemperature == 1200f && thermal.HeatCapacity == 3f;
         }
 
-        static int DryFrame(Entity owner, int x, int y)
+        internal static int DryFrame(Entity owner, int x, int y)
         {
             if (!PlainOwner(owner) || ForeignMeaning(owner)) return -1;
             var render = Owned<RenderPart>(owner);

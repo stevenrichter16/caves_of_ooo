@@ -72,7 +72,7 @@ namespace CavesOfOoo.Rendering
             var timber=Color.Lerp(Color.white,new Color(.68f,.76f,.83f),night);
             bool changed=cutaway!=open;
             cutaway=open;
-            bool hasCloth=upperZone.HasDunePass || upperZone.HasWaystation;
+            bool hasCloth=upperZone.HasDunePass || upperZone.HasWaystation || upperZone.HasSkycup;
             bool clothChanged=hasCloth && upperArt.RefreshAwning(upperZone);
             foreach (var pair in upperArt.Floor)
             {
@@ -81,7 +81,7 @@ namespace CavesOfOoo.Rendering
                 bool rimBack=!span && y>0 && !plan.TrySupport(x,y-1,out _);
                 bool hasCut=upperArt.Cuts.TryGetValue(pair.Key,out var cut);
                 if (dirty!=null && !(hasCut && dirty.Contains(y*Zone.Width+cut.stairX)) && !(changed && span) && !(rimBack && dirty.Contains((y-1)*Zone.Width+x)) && !dirty.Contains(y*Zone.Width+x)
-                    && !(clothChanged && upperArt.UnderAwning(x,y))) continue;
+                    && !(clothChanged && (upperArt.UnderAwning(x,y) || upperArt.BehindShelter(x,y)))) continue;
                 var baseCell=upperZone.GetCell(x,y);
                 var deck=upperZone.GetCell(x,y,WalkLevel.Upper);
                 var pos=new Vector3Int(x,Zone.Height-1-y,0);
@@ -118,7 +118,9 @@ namespace CavesOfOoo.Rendering
                 {
                     // This yard has separate tied and empty sacks. The common
                     // bag frame would hide changes to the actual contents.
-                    tile=(upperZone.HasHeadgate || upperZone.HasBellflower || upperZone.HasStubble || upperZone.HasWillowbank) && owner.BlueprintName=="Sack"
+                    if(upperZone.HasSkycup && owner.BlueprintName=="StoneWall")
+                        tile=upperArt.ShelterWall(owner,x,y);
+                    if(!tile)tile=(upperZone.HasHeadgate || upperZone.HasBellflower || upperZone.HasStubble || upperZone.HasWillowbank) && owner.BlueprintName=="Sack"
                         ? upperArt.Item(owner) : _peatWorks?.UpperBody(owner);
                     if (!tile && owner.HasTag("Creature") && _flatPixelGreybox!=null &&
                         _flatPixelGreybox.TryGetPresentationSubjectSprite(upperZone,owner,x,y,out var sprite,out _))

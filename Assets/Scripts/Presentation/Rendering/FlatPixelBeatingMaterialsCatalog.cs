@@ -455,7 +455,7 @@ namespace CavesOfOoo.Rendering
         /// oil source with no energies, neutral temperature, no status effects
         /// and the cell's sole live state is that oil. 0 stocked, 1 empty
         /// stock (still oily), -1 refuse.</summary>
-        static int TarFrame(Entity owner, ZoneTileState.TileState state)
+        internal static int TarFrame(Entity owner, ZoneTileState.TileState state)
         {
             if (owner?.BlueprintName != "TarSeep" || !PlainOwner(owner) || HasForeignMeaning(owner)) return -1;
             var render = Owned<RenderPart>(owner); var physics = Owned<PhysicsPart>(owner);

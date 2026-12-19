@@ -96,6 +96,7 @@ namespace CavesOfOoo.Rendering
             // object, material or current state from a construction plan.
             gorge=IsGorge(zone);
             slope=SlopeOf(zone);
+            summit=SummitOf(zone);
             fields=FlatPixelSpreadEnvironmentCatalog.IsSupportedZone(zone);
             var formation=fields ? FormationSelector.For(BiomeType.Spread,zone.ZoneID) : Formation.None;
             fieldStrips=formation==Formation.FieldStrips && zone.ZoneID!="Overworld.11.8.0";
@@ -126,7 +127,7 @@ namespace CavesOfOoo.Rendering
                 if (boatyard == null || seed != yardSeed)
                     boatyard = SumpholdCompositionPlan.Create(zone.ZoneID, yardSeed = seed);
             }
-            else if (fields || grove || gorge || slope!=Formation.None || zone.ZoneID == MorrowfastSceneRuntime.ZoneID || zone.ZoneID == CinderholdCompositionPlan.ZoneID || zone.ZoneID == SoddenDistrictPlan.WorksZoneID || zone.ZoneID == OilCut || marsh) wornLanes = null;
+            else if (fields || grove || gorge || slope!=Formation.None || summit!=Formation.None || zone.ZoneID == MorrowfastSceneRuntime.ZoneID || zone.ZoneID == CinderholdCompositionPlan.ZoneID || zone.ZoneID == SoddenDistrictPlan.WorksZoneID || zone.ZoneID == OilCut || marsh) wornLanes = null;
             else if (wornLanes?.ZoneID != zone.ZoneID)
                 wornLanes = SoddenDistrictPlan.Create(zone.ZoneID, WorldLocationContext.For(zone).WorldSeed);
             Fog ??= new PeatWorksFog(grid,atlas);
@@ -144,8 +145,20 @@ namespace CavesOfOoo.Rendering
             return true;
         }
 
+        internal static int WindbreakDamage(Entity owner)
+        {
+            var stone=owner.GetPart<DestructiblePart>();
+            if(stone==null || stone.HP>=stone.MaxHP)return 0;
+            int pct=100*stone.HP/System.Math.Max(1,stone.MaxHP);
+            return pct<=10?5:pct<=25?4:pct<=50?3:pct<=75?2:1;
+        }
+
         internal Tile UpperBody(Entity e) => e.BlueprintName switch
         {
+            "TankBrocchinia" when summit!=Formation.None && e.SpatialZone?.GetEntityCell(e) is Cell cup
+                => At(PeatWorksPalette.Cup+Pattern(cup.X,cup.Y)%4),
+            "StoneWall" when summit!=Formation.None => At(PeatWorksPalette.Windbreak+WindbreakDamage(e)),
+            "Rubble" when summit!=Formation.None => At(PeatWorksPalette.Windbreak+6),
             "CharmFlowers" when flowerMeadow && e.SpatialZone is Zone z && z.HasBellflower &&
                 z.GetEntityCell(e) is {Level:WalkLevel.Upper} c && e.GetIntProperty(SpreadMeadowBuilder.BankKey) is 1 or 2
                 => At(PeatWorksPalette.Bells+12*(e.GetIntProperty(SpreadMeadowBuilder.BankKey)-1)+Pattern(c.X,c.Y)%12),
@@ -172,6 +185,7 @@ namespace CavesOfOoo.Rendering
         internal Tile BareSoil(Zone zone,int x,int y)
             => At(zone.ZoneID==MorrowfastSceneRuntime.ZoneID ? PeatWorksPalette.CourtGrass(x,y)
                 : zone.ZoneID==CinderholdCompositionPlan.ZoneID ? PeatWorksPalette.ShoulderFrame(x,y)
+                : summit!=Formation.None ? PeatWorksPalette.SummitFloor(x,y,summit==Formation.RimForest)
                 : slope!=Formation.None ? PeatWorksPalette.WoodFloor(x,y,slope==Formation.ButtressRidge)
                 : gorge ? PeatWorksPalette.GorgeBed(x,y) : fields ? FieldGrass(x,y) : zone.ZoneID==Ledger ? DigFloor(x,y)
                 : zone.ZoneID==SumpholdCompositionPlan.ZoneID ? PeatWorksPalette.YardFrame(x,y)
@@ -287,6 +301,12 @@ namespace CavesOfOoo.Rendering
             RearWood=ForegroundBranch=null;
             BranchAlpha=IsActor(flat) ? .84f : 1f;
             WatchRow=0;
+            if(summit!=Formation.None)
+            {
+                detailColor=Color.white;
+                PaintSummit(zone,x,y,flat,ref ground,ref front);
+                return;
+            }
             if(slope!=Formation.None)
             {
                 detailColor=Color.white;

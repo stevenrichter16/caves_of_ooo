@@ -18,7 +18,7 @@ namespace CavesOfOoo.Rendering
         void LocateAwning(Zone zone)
         {
             foreach(var e in zone.GetReadOnlyEntitiesWithPart<ShadePart>())
-                if(zone.LevelOf(e)==WalkLevel.Upper && e.GetIntProperty(zone.HasWaystation ? Zone.StationCloth : Zone.RidgeCloth)==1)
+                if(zone.LevelOf(e)==WalkLevel.Upper && e.GetIntProperty(zone.HasSkycup ? Zone.SummitCloth : zone.HasWaystation ? Zone.StationCloth : Zone.RidgeCloth)==1)
                 {
                     awning=e;peg=zone.GetEntityCell(e);
                     break;
@@ -57,12 +57,18 @@ namespace CavesOfOoo.Rendering
         {
             if(peg==null) return;
             clothTiles=new Tile[27];
+            bool forest=station?.HasSkycup==true && FormationSelector.ForStump(StumpBand.Summit,station.ZoneID)==Formation.RimForest;
             for(int k=0;k<clothTiles.Length;k++)
             {
                 int dx=k%3,dy=k/3%3;
                 var brush=new Painter(data,tiles.Count,frameHeight);
                 int x=peg.X+dx-1,y=peg.Y+1-dy;
-                if(station!=null)
+                if(station?.HasSkycup==true)
+                {
+                    brush.DrawSkycup(layout,x,y,forest);
+                    brush.SummitRoof(dx,dy,k/9,forest);
+                }
+                else if(station!=null)
                 {
                     brush.DrawWaystation(layout,x,y,station.IsWaterCourt);
                     brush.CaravanSail(dx,dy,k/9,station.IsWaterCourt);

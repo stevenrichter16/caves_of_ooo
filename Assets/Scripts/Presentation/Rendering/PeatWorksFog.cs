@@ -23,7 +23,7 @@ namespace CavesOfOoo.Rendering
         private SeenTerrain[] surfaces;
         private string district;
         private bool causeway, gorge;
-        private Formation slope;
+        private Formation slope,summit;
         private readonly int[] drawn = new int[Zone.Width * Zone.Height];
         private readonly byte[] visibility = new byte[Zone.Width * Zone.Height];
         private readonly PeatWorksPalette atlas;
@@ -61,6 +61,7 @@ namespace CavesOfOoo.Rendering
             causeway = zone.HasCauseway;
             gorge = PeatWorksRelief.IsGorge(zone);
             slope = PeatWorksRelief.SlopeOf(zone);
+            summit = PeatWorksRelief.SummitOf(zone);
             legacy = zone.LastSeenTerrain == null;
             firstPass = true;
             surfaces = zone.LastSeenTerrain ??= new SeenTerrain[Zone.Width * Zone.Height];
@@ -157,6 +158,12 @@ namespace CavesOfOoo.Rendering
 
         private int Frame(SeenTerrain surface,int x,int y)
         {
+            if(summit!=Formation.None) return surface switch
+            {
+                SeenTerrain.StoneFloor=>PeatWorksPalette.SummitFloor(x,y,summit==Formation.RimForest),
+                SeenTerrain.StoneWall=>PeatWorksPalette.SummitRock(x,y,15^Connections(x,y,surface)),
+                _=>-1
+            };
             if(slope!=Formation.None) return surface switch
             {
                 SeenTerrain.StoneFloor=>PeatWorksPalette.WoodFloor(x,y,slope==Formation.ButtressRidge),

@@ -67,6 +67,7 @@ namespace CavesOfOoo.Core
                     for(int dy=-1;dy<=1;dy++)for(int dx=-1;dx<=1;dx++)zone.GenReservedCells.Add((x+dx,y+dy));
             }
             if(plan.Heartwood!=null) zone.PendingHeartwood=plan;
+            if(plan.Band==StumpBand.Summit && FormationOverride==Formation.None) zone.PendingSkycup=plan;
             if(plan.Sprayfall!=null) zone.PendingSprayfall=plan;
             Plan=plan;SourceZone=zone;SourceFactory=factory;
             Diag.Record("worldgen","StumpCompositionPlanned",payload:new{zoneId=zone.ZoneID,seed,
