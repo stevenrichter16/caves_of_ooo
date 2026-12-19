@@ -1338,6 +1338,7 @@ namespace CavesOfOoo.Core
                 if (zone.PendingCopse!=null) zone.FinishCopse(Factory);
                 if (zone.PendingDunes!=null) zone.FinishDunes(Factory);
                 if (zone.PendingWaystation!=null) zone.FinishWaystation(Factory);
+                if (zone.PendingBarrens!=null) zone.FinishFirebreak(Factory);
                 if (zone.PendingPortico!=null) zone.FinishPortico(Factory);
                 if (zone.PendingSaltPan!=null) zone.FinishSaltPan();
             }

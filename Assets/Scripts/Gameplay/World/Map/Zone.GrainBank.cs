@@ -13,6 +13,11 @@ namespace CavesOfOoo.Core
             {
                 if (pair.Value != UpperSupport.Solid) continue;
                 var ground = GetCell(pair.Key.x, pair.Key.y);
+                if (FirebreakFoundation(ground))
+                {
+                    RegisterSurfaceAccess(UpperLayout,firebreak:true);
+                    return;
+                }
                 if (ground.Objects.Count==1 && WaystationFoundation(ground,ground.Objects[0]))
                 {
                     RegisterSurfaceAccess(UpperLayout,station:ground.Objects[0].GetIntProperty(StationMarker));
@@ -60,14 +65,15 @@ namespace CavesOfOoo.Core
         public bool HasGrainBank { get; private set; }
         HashSet<(int x,int y)> surfaceAccess;
 
-        void RegisterSurfaceAccess(UpperLevelLayout plan, bool causeway = false, bool peat = false, bool copse = false, bool salt = false, bool portico = false, bool dune = false, int station = 0)
+        void RegisterSurfaceAccess(UpperLevelLayout plan, bool causeway = false, bool peat = false, bool copse = false, bool salt = false, bool portico = false, bool dune = false, int station = 0, bool firebreak = false)
         {
             HasCauseway=causeway;
             HasSaltShelf=salt;
+            HasFirebreak=firebreak;
             StationKind=station;
             HasDunePass=dune;
             HasPortico=portico;
-            HasGrainBank=!causeway && !peat && !copse && !salt && !portico && !dune && !HasWaystation;
+            HasGrainBank=!causeway && !peat && !copse && !salt && !portico && !dune && !HasWaystation && !firebreak;
             HasCopseWalk=copse;
             HasPeatRim=peat;
             surfaceAccess=new HashSet<(int,int)>();

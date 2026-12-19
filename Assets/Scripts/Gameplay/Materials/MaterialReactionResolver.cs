@@ -350,7 +350,7 @@ namespace CavesOfOoo.Core
 
             for (int dir = 0; dir < 8; dir++)
             {
-                var cell = zone.GetCellInDirection(sourceCell.X, sourceCell.Y, dir);
+                var cell = zone.GetCellInDirection(sourceCell.X, sourceCell.Y, dir, sourceCell.Level);
                 if (cell == null)
                     continue;
 

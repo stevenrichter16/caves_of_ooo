@@ -105,9 +105,17 @@ Both layouts leave the full road and its passing bay open. Only new ordinary vis
 
 See [the Caravan Road visits and walks](Verification/WorldVisualPass/Waystation/README.md).
 
+## Firebreak · Wind Barrens
+
+On new ordinary visits, a long hook of ironstone shelters brush inside the bend. Two narrower spurs leave an open crossing between them. The windward end has side steps to bare sand. The other flight is cut into the southern face. Every shelf holds harvestable sun-bleached bones. Walk from a burning patch to the shelf, cross and descend on the far side. The rock gives no shade or protection against a dive.
+
+Only place the rise after the ground exits, cave mouths and both stair landings pass a walking check. Keep the bare runouts clear of solid construction. Resolve heat radiated by burning objects and heat passed along a material tag on the source floor. Other fields, light and fog still share some coordinates.
+
+See [the fire, the walk and the harvest](Verification/WorldVisualPass/Firebreak/README.md).
+
 ## Next playable places
 
-1. **Wind Barrens in the Beating.** Compare dry brush sheltered by a crescent of stone with broken rock lines pointing downwind. Check actual fuel, fire breaks and the escape route from each rise.
+1. **Brine Lens in the Beating.** Compare the exposed rim of an old pool with a dry tongue between two lobes. Check supply, flat water edges, access and the long way round.
 2. **Other regions.** Continue [world layout coverage](WORLD-VISUAL-PASS.md) across the Grovelands, Beating and remaining surface types. Try raised courtyards, wall walks and stilt works only where the terrain and activities warrant them. Keep the Blank and protected sites untouched.
 
 Every connected top needs a useful activity or route and a discoverable round trip from reachable ground. Test ordinary movement to every usable part and back after population. Keep approaches and exits clear, including after edits, revisits and Continue. If access or purpose fails, repair the layout or leave it flat. Keep supports protected until their loss can be handled safely. Housing construction, seasonal development and the craftable mire boat stay queued.

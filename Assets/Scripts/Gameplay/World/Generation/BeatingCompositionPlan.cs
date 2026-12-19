@@ -6,7 +6,7 @@ namespace CavesOfOoo.Core
 {
     /// <summary>Generation-only arid land use. Native entities realize the plan
     /// once; rendering never replays it over player-modified terrain.</summary>
-    public sealed class BeatingCompositionPlan
+    public sealed partial class BeatingCompositionPlan
     {
         public readonly string ZoneID, Condition;
         public readonly int Seed, FocalX, FocalY, WestY, EastY, NorthX, SouthX;
@@ -100,6 +100,8 @@ namespace CavesOfOoo.Core
                 FocalX=bx;FocalY=by;
                 RouteAroundBrine();
             }
+            if(Formation==Formation.WindBarrens && form==Formation.None && IsWildernessZone(id))
+                PlaceWindShelves();
             RepairOpenPockets();
             PlaceActivity(rng);
             PlaceRuinShelterBrush();

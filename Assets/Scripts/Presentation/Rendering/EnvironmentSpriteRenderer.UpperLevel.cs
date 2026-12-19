@@ -23,7 +23,7 @@ namespace CavesOfOoo.Rendering
             masonry=LeafLayer("Raised masonry",OverlaySortingOrder+1);
             // A standing creature at a stair foot belongs above its treads.
             // Keep the vault itself in front of brush on the low street behind.
-            if(zone.HasPortico || zone.HasDunePass || zone.HasWaystation) streetSteps=LeafLayer("Street steps",OverlaySortingOrder-1);
+            if(zone.HasPortico || zone.HasDunePass || zone.HasWaystation || zone.HasFirebreak) streetSteps=LeafLayer("Street steps",OverlaySortingOrder-1);
             upperObjects=LeafLayer("Upper occupants",OverlaySortingOrder+2);
             upperObjects.transform.localPosition=Vector3.up*(ArchwayArt.Lift/16f);
         }
@@ -70,7 +70,7 @@ namespace CavesOfOoo.Rendering
             {
                 var (x,y)=pair.Key;
                 bool span=plan.TrySupport(x,y,out var support) && support==UpperSupport.Span;
-                bool rimBack=hasCloth && y>0 && !plan.TrySupport(x,y-1,out _);
+                bool rimBack=(hasCloth || upperZone.HasFirebreak) && y>0 && !plan.TrySupport(x,y-1,out _);
                 if (dirty!=null && !(changed && span) && !(rimBack && dirty.Contains((y-1)*Zone.Width+x)) && !dirty.Contains(y*Zone.Width+x)
                     && !(clothChanged && upperArt.UnderAwning(x,y))) continue;
                 var baseCell=upperZone.GetCell(x,y);

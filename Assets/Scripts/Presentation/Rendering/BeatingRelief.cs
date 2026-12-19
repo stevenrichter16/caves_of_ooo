@@ -20,7 +20,10 @@ namespace CavesOfOoo.Rendering
         readonly Texture2D materials=Resources.Load<Texture2D>(FlatPixelBeatingMaterialsCatalog.ResourcePath);
         readonly Texture2D page;
         Texture2D crossings,encampments,frontier,retreat;
-        readonly Tile[] tiles=new Tile[Count];
+        // Four burning brush silhouettes occupy spare slots at the end of
+        // the first uploaded page. Keep all existing page IDs and seeds.
+        const int BrushFire=Count, HeatFrames=4;
+        readonly Tile[] tiles=new Tile[Count+HeatFrames];
         readonly Color32[] pixels=new Color32[Width*Height];
         // Avoid retaining a frontier-sized CPU copy on the open flats.
         Color32[] frontierPixels;
@@ -35,7 +38,7 @@ namespace CavesOfOoo.Rendering
         internal BeatingRelief(Transform grid)
         {
             Draw();
-            page=Upload(0,Track);
+            page=Upload(0,Track+HeatFrames);
             Fog=new PeatWorksFog(grid,null,this);
         }
 
@@ -109,9 +112,11 @@ namespace CavesOfOoo.Rendering
         {
             if (tiles[id]) return tiles[id];
             var t=ScriptableObject.CreateInstance<Tile>();
-            var frame=new Rect(id%Columns*W,(id/Columns-PageRow(id))*H,W,H);
+            int index=id>=BrushFire ? Track+id-BrushFire : id;
+            int row=id>=BrushFire ? 0 : PageRow(id);
+            var frame=new Rect(index%Columns*W,(index/Columns-row)*H,W,H);
             if(outlying)LoadSupplement(id);
-            var source=id>=Scoured?retreat:id>=Frontier?frontier:id>=Indigo?encampments:id>=Track?crossings:page;
+            var source=id>=BrushFire?page:id>=Scoured?retreat:id>=Frontier?frontier:id>=Indigo?encampments:id>=Track?crossings:page;
             t.sprite=Sprite.Create(source,frame,new Vector2(.5f,.5f),W,0,SpriteMeshType.FullRect);
             t.flags=TileFlags.None;
             t.colliderType=Tile.ColliderType.None;
@@ -318,6 +323,13 @@ namespace CavesOfOoo.Rendering
             if (flat.Remembered || !flat.ForegroundTile || e==null
                 || e.GetPart<RenderPart>() is not { Visible:true } r
                 || !string.IsNullOrEmpty(r.VisualID) || !string.IsNullOrEmpty(r.VisualVariant)) return null;
+            // A burning plant no longer qualifies for the neutral material
+            // catalog. Never use a live body from a remembered or covered cell.
+            if (e.BlueprintName=="DryBrush" && r.RenderString=="\"" && e.HasTag("Vegetation")
+                && e.GetPart<DestructiblePart>() is { Gone:false,HP:>0 } bush &&
+                e.HasEffect<BurningEffect>() && zone.GetCell(x,y) is { IsVisible:true,Explored:true } cell &&
+                zone.GetEntityCell(e)==cell && e.GetPart<PhysicsPart>() is { InInventory:null,Equipped:null })
+                return Get(BrushFire+Math.Min(bush.HP,HeatFrames)-1);
             // Use the same disclosed state as the action and reader. A
             // normal salt plate, an absent flake or a covered rim has no cue.
             if(e.BlueprintName==BrineRimStockPart.Ground && !flat.NativeForeground
@@ -465,7 +477,8 @@ namespace CavesOfOoo.Rendering
         internal Color Tint(Tile t,Color color)
         {
             if (!t || !t.sprite || t==tiles[Hood]) return color;
-            if(t==tiles[Flame])return Color.white;
+            if(t==tiles[Flame] || t==tiles[BrushFire] || t==tiles[BrushFire+1] ||
+               t==tiles[BrushFire+2] || t==tiles[BrushFire+3]) return Color.white;
             var source=t.sprite.texture;
             return source==page || source==saltSheet || source==crossings || source==encampments || source==frontier || source==retreat ? color*light : color;
         }

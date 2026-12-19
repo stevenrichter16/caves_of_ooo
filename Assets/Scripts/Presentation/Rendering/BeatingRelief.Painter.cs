@@ -56,6 +56,7 @@ namespace CavesOfOoo.Rendering
             for(int i=0;i<12;i++) {Start(Grass+i);Shrub(i,false);}
             for(int i=0;i<6;i++) {Start(Briar+i);Shrub(i,true);}
             for(int i=0;i<4;i++) {Start(Seam+i);Crystals(i);}
+            for(int i=0;i<HeatFrames;i++) {Start(Track+i);BurningTwigs(i);}
             Landmarks();
             MineralRim();
             PeatWorksFigures.Draw(pixels,Width,Hood,0,0);
@@ -456,6 +457,35 @@ namespace CavesOfOoo.Rendering
                 if(i==2) Bar(l+1,t+i,3,Straw);
             }
             Bar(8,16,3,0x92574c);Bar(9,17,2,0x51373e);
+        }
+
+        void BurningTwigs(int fuel)
+        {
+            Foot();
+            for(int i=0;i<7;i++)
+            {
+                int tip=1+2*i,h=4+N(5)+fuel;
+                for(int j=0;j<h;j++)
+                {
+                    int x=7+(tip-7)*j/h;
+                    Dot(x+1,20-j,Ink);
+                    Dot(x,20-j,j%3==1 ? 0xae4825 : 0x5a2a24);
+                }
+                if(i%2!=0) Dot(tip,20-h,0xff9232);
+            }
+            for(int i=0;i<3;i++)
+            {
+                int h=5+fuel*2+(i==1?3:0)+N(2);
+                for(int j=0;j<h;j++)
+                {
+                    int x=4+4*i+(j*3/h==1 ? -1 : j*3/h==2 ? 1 : 0);
+                    int w=j<h/2 ? 2 : j<h-2 ? 1 : 0;
+                    Bar(x-w,18-j,2*w+1,0xd33717);
+                    if(w>0) Bar(x-w+1,18-j,2*w-1,0xff9319);
+                    if(j<h/2) Dot(x,18-j,0xfff486);
+                }
+            }
+            Dot(3,6-fuel,0xffcf3e);Dot(12,9-fuel,0xff6f17);
         }
 
         void Shrub(int v,bool live)

@@ -35,9 +35,9 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 10 OOOOSSSsSSSSSSSSSDDD
 11 OOOOOSSsSSSSSSSSSSSS
 12 OOOOOSSSSSSSSSSSSSSb
-13 OOOOSSSsSSSSSSSbBBbb
-14 bBOOSSSSSSSSSbbBBBBb
-15 BBbbBSSSSSSSBbBBBBBB
+13 OOOOSSSsSSSSSSSbbBbb
+14 bBOOSSSSSSSSSbbBBbBb
+15 bbbbBSSSSSSSBbBBBBbb
 16 BBBBBBBSBBBBBBBBbBBB
 17 BBBBBBBBBBBBBBBBBBBB
 18 BBBBBBBBBBBBBBBBBBBB
@@ -392,3 +392,10 @@ Steven moved [Combat Momentum](COMBAT-MOMENTUM.md) ahead of the next raised farm
 - At (2,15) the player entered the freight court from the west, took the bandage, descended east and reached the road. Continue restored the empty basket. Took it too and walked out again. The old flat approach still loads. Compared three more staged arrivals at (14,14), (13,15) and (16,16). The first stayed flat. Named sites are excluded.
 - Five fixed seeds, 43/59 ordinary roads raised in the final 981 passing checks. 27 water courts and 16 freight courts. Two stairs per court, all 19 cave entrances on those maps reachable below. The focused run placed 44 on those same seeds. The cause of the variation is unconfirmed. The first art pass hid part of a cairn and overlapped a post. The placement check now protects the rear margin. Visible additions took more arrival writes. Matched movement wrote 232 then 233 tiles per step, still 2,000 checks, no idle map paints. The existing ComputeBuffer warning remains.
 - First passes now cover 20/31 surface types. Seed 65 sampled 64/400 addresses including 12/107 Beating, 12/63 Sodden, 24/43 Grovelands and 16/142 Spread. Compare Wind Barrens next, including fuel gaps and actual escape from fire. Keep settlements and deeper visits separate.
+
+### December 19 • Firebreak, Beating Wind Barrens
+
+- [Six matched visits and the retreat](Verification/WorldVisualPass/Firebreak/README.md). Seed 65 at (16,13), (17,14), (0,15), (1,15), (18,15), (19,15). The fourth visit stayed flat. At (18,15) lit two bushes, climbed to (46,5), then descended east to (55,6) with 41 HP. A separate run harvested one bone on top, reloaded and came back down with 40 HP. At (19,15) the same tactic failed under attack at night.
+- Five seeds, 115 of 122 ordinary sites raised, 38 paired and 77 single, 63 ground cave entrances on raised sites. Two stairs and one harvest per shelf. No extra paths. Ground fire spread and heat on a shelf are separate. Three steps still checked 2,000 cells each, 304 then 274 writes per step. Arrival costs vary. No idle paints. The existing ComputeBuffer exit warning remains.
+- The two focused Caravan Road runs agreed on all 59 ground populations and 44 raised courts. The wider run changed ground occupants on 35 roads and placed 43 courts. Check fresh placement inputs at seed 1 (10,18), 17 (6,19) and 64 (9,18) before changing any populated world. Old visits stay intact.
+- First passes cover 21/31 surface types. Seed 65 sampled 70/400 including 18/107 Beating, 12/63 Sodden, 24/43 Grovelands and 16/142 Spread. Brine Lens is next.

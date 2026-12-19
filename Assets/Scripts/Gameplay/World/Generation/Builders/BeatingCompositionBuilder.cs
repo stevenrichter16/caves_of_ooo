@@ -33,7 +33,7 @@ namespace CavesOfOoo.Core
             for(int y=0;y<Zone.Height;y++)for(int x=0;x<Zone.Width;x++)
             {
                 if(BuilderSpawn.TryPlace(zone,factory,plan.GroundAt(x,y),x,y)==null)return Reject("ground-placement");
-                if(plan.IsWater(x,y)||plan.IsApproach(x,y))zone.GenReservedCells.Add((x,y));
+                if(plan.IsWater(x,y)||plan.IsApproach(x,y)||plan.WindGap(x,y))zone.GenReservedCells.Add((x,y));
                 if(plan.IsWater(x,y))water++;
                 string bp=plan.ObjectAt(x,y);if(bp==null)continue;
                 // Later wilderness stamps must not clear an economic deposit.

@@ -499,7 +499,7 @@ namespace CavesOfOoo.Core
         private bool PlaceEntity(Entity entity,Cell cell)
         {
             int x=cell.X,y=cell.Y;
-            if ((HasDunePass || HasWaystation) && (entity.BlueprintName is "Sand" or "DuneCrest") &&
+            if ((HasDunePass || HasWaystation || HasFirebreak) && (entity.BlueprintName is "Sand" or "DuneCrest") &&
                 GetEntityCell(entity)?.IsFoundation==true) return false;
             if (cell.Level==WalkLevel.Upper && entity.HasPart<LiquidPoolPart>()) return false;
             if (surfaceAccess!=null && !KeepsSurfaceAccess(cell,entity)) return false;
@@ -570,7 +570,7 @@ namespace CavesOfOoo.Core
         /// </summary>
         public bool RemoveEntity(Entity entity)
         {
-            if ((HasDunePass || HasWaystation) && entity!=null && GetEntityCell(entity)?.IsFoundation==true) return false;
+            if ((HasDunePass || HasWaystation || HasFirebreak) && entity!=null && GetEntityCell(entity)?.IsFoundation==true) return false;
             // Un-project first: the cell lookup still works here.
             UnprojectPool(entity);
             if (_entityCells.TryGetValue(entity, out Cell cell))
@@ -795,6 +795,9 @@ namespace CavesOfOoo.Core
         /// Directions: 0=N, 1=NE, 2=E, 3=SE, 4=S, 5=SW, 6=W, 7=NW
         /// </summary>
         public Cell GetCellInDirection(int x, int y, int direction)
+            => GetCellInDirection(x,y,direction,WalkLevel.Ground);
+
+        internal Cell GetCellInDirection(int x,int y,int direction,WalkLevel level)
         {
             int dx = 0, dy = 0;
             switch (direction)
@@ -808,7 +811,7 @@ namespace CavesOfOoo.Core
                 case 6: dx = -1; break;            // W
                 case 7: dx = -1; dy = -1; break;   // NW
             }
-            return GetCell(x + dx, y + dy);
+            return GetCell(x + dx, y + dy, level);
         }
 
         /// <summary>

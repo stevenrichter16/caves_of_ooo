@@ -41,6 +41,7 @@ namespace CavesOfOoo.Core
             if(plan.Formation==Formation.SaltPan) zone.PendingSaltPan=plan;
             if(plan.Formation==Formation.DuneBelt) zone.PendingDunes=plan;
             if(plan.Formation==Formation.CaravanRoad) zone.PendingWaystation=plan;
+            if(plan.Spurs is { Count:>0 }) zone.PendingBarrens=plan;
             if(plan.Formation==Formation.RuinField) zone.PendingPortico=plan;
             return true;
         }
@@ -280,7 +281,7 @@ namespace CavesOfOoo.Core
                         for(int x=0;x<span;x++)TraceAt(ax+x,ay,BeatingTrace.Footing);
                         if(i!=2)TraceAt(i%2==0?ax:ax+span-1,ay+(i==1?-1:1),BeatingTrace.Footing);
                     }
-                if(form!=Formation.SaltPan)
+                if(form!=Formation.SaltPan && form!=Formation.WindBarrens)
                 {
                     foreach(var p in water)Scatter(p.x,p.y,9,true);
                     for(int i=0;i<6;i++)
@@ -294,7 +295,7 @@ namespace CavesOfOoo.Core
                             if(bed[x,j]==BeatingSurface.Shingle)score+=4;
                             if(score>best){best=score;y=j;}
                         }
-                        Scatter(x,y,form==Formation.WindBarrens?13:9,form==Formation.BrineLens);
+                        Scatter(x,y,9,form==Formation.BrineLens);
                     }
                 }
                 for(int y=0;y<H;y++)for(int x=0;x<W;x++)

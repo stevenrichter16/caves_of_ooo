@@ -86,6 +86,11 @@ namespace CavesOfOoo.Tests
                    FormationSelector.For(BiomeType.Beating,id)!=Formation.CaravanRoad) continue;
                 var z=world.GetZone(id);
                 ++total;
+                // Compare population independently of entity IDs and test order.
+                var occupants=z.GetReadOnlyEntities().Where(e=>e.BlueprintName!="Sand" && z.LevelOf(e)==WalkLevel.Ground)
+                    .Select(e=>(entity:e,cell:z.GetEntityCell(e))).Where(p=>p.cell!=null)
+                    .Select(p=>$"{p.cell.X},{p.cell.Y}={p.entity.BlueprintName}").OrderBy(v=>v,System.StringComparer.Ordinal);
+                TestContext.WriteLine($"Lane {seed} {x},{y} raised={z.HasWaystation} "+string.Join(" ",occupants));
                 if(!z.HasWaystation) { Assert.Null(z.UpperLayout,id);continue; }
                 var site=BeatingCompositionPlan.Create(id,seed);
                 ++raised;
