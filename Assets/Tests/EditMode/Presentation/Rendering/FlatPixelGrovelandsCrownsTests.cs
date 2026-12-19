@@ -42,9 +42,8 @@ namespace CavesOfOoo.Tests
 
         static Tile LeafAt(Paint paint, int x, int y)
         {
-            var env=Read(paint.Renderer,"_envSpriteRenderer");
-            var map=(Tilemap)Read(env,"_flatGroundDecorationTilemap");
-            return map.GetTile<Tile>(new Vector3Int(x,Zone.Height-1-y,0));
+            var map=paint.Renderer.transform.parent.Find("Foreground branches")?.GetComponent<Tilemap>();
+            return map?.GetTile<Tile>(new Vector3Int(x,Zone.Height-1-y,0));
         }
 
         static void Breeze(Tile tile)
@@ -84,10 +83,10 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(top,LeafAt(paint,X,Y-1));
             var enemy=Add("SariSnake",X,Y-1);
             paint.Dirty(X,Y-1); paint.Step();
-            Assert.IsNull(LeafAt(paint,X,Y-1));
+            Assert.AreSame(top,LeafAt(paint,X,Y-1));
             Assert.AreSame(enemy,View(X,Y-1).Owner);
-            Assert.AreNotSame(root,paint.At(X,Y));
-            Breeze(paint.At(X,Y));
+            Assert.AreSame(root,paint.At(X,Y));
+            Breeze(LeafAt(paint,X,Y-1));
             Assert.True(zone.RemoveEntity(enemy));
             paint.Dirty(X,Y-1);paint.Step();
             Assert.AreSame(root,paint.At(X,Y));

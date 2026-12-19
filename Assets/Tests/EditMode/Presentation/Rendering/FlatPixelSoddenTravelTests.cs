@@ -1290,6 +1290,7 @@ namespace CavesOfOoo.Tests
             }
             public bool FullDirty => (bool)Read(Renderer, "_fullDirty");
             public Tile At(int x, int y) => overlay.GetTile<Tile>(new Vector3Int(x, Zone.Height - 1 - y, 0));
+            public Tile BranchAt(int x,int y) => Renderer.transform.parent.Find("Foreground branches")?.GetComponent<Tilemap>().GetTile<Tile>(new Vector3Int(x,Zone.Height-1-y,0));
             public Tile DecorationAt(int x,int y) => ((Tilemap)Read((EnvironmentSpriteRenderer)Read(Renderer,"_envSpriteRenderer"),"_flatGroundDecorationTilemap")).GetTile<Tile>(new Vector3Int(x,Zone.Height-1-y,0));
             public Tile GroundAt(int x, int y) => ground.GetTile<Tile>(new Vector3Int(x, Zone.Height - 1 - y, 0));
             public TileBase Mark => marks.GetTile(new Vector3Int(X, Zone.Height - 1 - Y, 0));

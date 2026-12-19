@@ -513,6 +513,7 @@ namespace CavesOfOoo.Rendering
                 ? _flatStateOwner.ApplyFlatLighting(color, x, y) : color;
         private void OnDestroy()
         {
+            DisposeFoliage();
             _peatWorks?.Dispose();
             _beating?.Dispose();
             _caveFog?.Dispose();
@@ -547,6 +548,8 @@ namespace CavesOfOoo.Rendering
                 _flatStateOwner = owner;
                 _flatStateDirty = owner.MarkCellDirty;
             }
+            if (foliageZone==zone && afterDark!=(WorldClock.GetBand(WorldClock.CurrentTick)==DayBand.Dark))
+                owner.MarkDirty("Foliage.Night");
             if (DrawingFlats && _beating.Step != PeatWorksRelief.LightStep(WorldClock.CurrentTick))
                 owner.MarkDirty("Beating.Light");
             if (_peatWorks != null && _peatWorks.Step != PeatWorksRelief.LightStep(WorldClock.CurrentTick)
@@ -1266,6 +1269,7 @@ namespace CavesOfOoo.Rendering
         // visibility, claims, lighting and actor hooks.
         internal bool PrepareWorldRepaint(Zone next, Tilemap priorGround=null)
         {
+            if (next==null || next!=foliageZone || !RenderingEnabled || !FlatPixelGreyboxEnabled) ClearFoliage();
             _reuseSurfaceLayers = next != null && RenderingEnabled && FlatPixelGreyboxEnabled
                 && SurfaceReliefActive && _activeFog.Tracks(next)
                 && (DrawingFlats ? BeatingRelief.Supports(next) : PeatWorksRelief.Supports(next));
@@ -1306,6 +1310,7 @@ namespace CavesOfOoo.Rendering
             using var _ = s_PostRenderMarker.Auto();
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             Perf.Frames++;
+            BeginFoliage(RenderingEnabled && FlatPixelGreyboxEnabled ? zone : null);
             var previousFog = _activeFog;
             bool sameSurface = dirtyKeys != null && zone != null && SurfaceReliefActive && previousFog.Tracks(zone);
             _activeFog = null;
@@ -1367,13 +1372,13 @@ namespace CavesOfOoo.Rendering
                 // Two trees can share the gap halfway between them. If one
                 // loses its crown, refresh the existing opposing profile too.
                 if(sameSurface && _peatWorks?.PaintingGrove==true && _activeFog==_peatWorks.Fog
-                    && _flatGroundDecorationTilemap!=null)
+                    && leaves!=null)
                     for(int side=-2;side<=2;side+=4)
                     for(int row=cy-1;row<=cy;row++)
                     {
                         int column=cx+side;
                         if((uint)column<width && row>=0 &&
-                            _flatGroundDecorationTilemap.HasTile(new Vector3Int(column,height-1-row,0)))
+                            HasBranch(column,row))
                             _incrScratch.Add(row*Zone.Width+column);
                     }
                 bool snag = north == -2 && PeatWorksRelief.VisibleSource(zone,cx,cy)?.BlueprintName == "DeadTree";
@@ -1383,8 +1388,7 @@ namespace CavesOfOoo.Rendering
                     {
                         int nx = cx + dx, ny = cy + dy;
                         if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
-                        if (dy == -2 && !snag && (_flatGroundDecorationTilemap == null ||
-                            !_flatGroundDecorationTilemap.HasTile(new Vector3Int(nx, height - 1 - ny, 0)))) continue;
+                        if (dy == -2 && !snag && !HasBranch(nx,ny)) continue;
                         _incrScratch.Add(ny * Zone.Width + nx);
                     }
                 }
@@ -1451,7 +1455,7 @@ namespace CavesOfOoo.Rendering
         /// full-scan loop, extracted so the incremental path can run it
         /// per dirty cell. (x, zoneY) are ZONE coordinates; pos is the
         /// flipped TILE position (R2 mirror contract).</summary>
-        private void ResolveCell(Zone zone, int x, int zoneY, Vector3Int pos)
+        private void ResolveMaterial(Zone zone, int x, int zoneY, Vector3Int pos)
         {
             Perf.CellsResolved++;
             // PASS 15 round 2 — FOG OF WAR. Unexplored cells are never
@@ -1479,6 +1483,7 @@ namespace CavesOfOoo.Rendering
                     Tile ground = flat.GroundTile, front = flat.ForegroundTile, detail = flat.GroundDecorationTile;
                     Color baseTint = flat.GroundColor;
                     Color canopyTint = Color.white;
+                    int crown=0;
                     bool bare = _activeFog!=null && !flat.Remembered && !flat.LocalGround && !flat.AmbientBackdrop
                         && ground==_flatPixelGreybox.PresentationBackgroundTile && PlainBackdrop(zone,cell,flat.Owner);
                     if (_activeRock!=null)
@@ -1495,6 +1500,10 @@ namespace CavesOfOoo.Rendering
                         else
                         {
                             _peatWorks.Paint(zone, x, zoneY, flat, ref ground, ref front, ref detail, out canopyTint);
+                            woodHere=_peatWorks.RearWood;
+                            branchHere=_peatWorks.ForegroundBranch;
+                            branchAlpha=_peatWorks.BranchAlpha;
+                            crown=_peatWorks.WatchRow;
                             if (bare && ground==flat.GroundTile)
                             {
                                 ground = _peatWorks.BareSoil(zone,x,zoneY);
@@ -1509,6 +1518,8 @@ namespace CavesOfOoo.Rendering
                             }
                         }
                     }
+                    if (afterDark && cell.IsVisible)
+                        WatchStand(x,zoneY,flat,front!=null,crown);
                     bool actorAccepted = !flat.Remembered && front != null
                         && (flat.NativeForeground && (FlatPixelActorMotionCatalog.IsPortableActor(flat.Owner)
                             || FlatPixelPatchbearerMotionCatalog.IsLocalActor(zone, flat.Owner))
@@ -1872,6 +1883,7 @@ namespace CavesOfOoo.Rendering
         /// </summary>
         public void ReleaseAllClaims()
         {
+            ClearFoliage();
             HidePeatFog();
             ClearFlatPaintReceipts();
             _flatPixelGreybox?.ClearObservedOwners();

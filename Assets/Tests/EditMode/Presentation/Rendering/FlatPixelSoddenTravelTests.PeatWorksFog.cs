@@ -48,19 +48,19 @@ namespace CavesOfOoo.Tests
             Add("Grass");Add("Grass",X,Y-1);
             var trunk=Add("Tree");
             using var paint=new Paint(world,zone);paint.Step();
-            var crown=paint.DecorationAt(X,Y-1);
+            var crown=paint.BranchAt(X,Y-1);
             Assert.True(PeatArt(crown));
             var cell=zone.GetCell(X,Y);
             cell.IsVisible=false;paint.Dirty(X,Y);paint.Step();
-            Assert.IsNull(paint.DecorationAt(X,Y-1));
+            Assert.IsNull(paint.BranchAt(X,Y-1));
             cell.IsVisible=true;paint.Dirty(X,Y);paint.Step();
-            Assert.AreSame(crown,paint.DecorationAt(X,Y-1));
+            Assert.AreSame(crown,paint.BranchAt(X,Y-1));
             var snake=Add("SariSnake",X,Y-1);paint.Dirty(X,Y-1);paint.Step();
-            Assert.IsNull(paint.DecorationAt(X,Y-1));Assert.NotNull(paint.At(X,Y-1));
+            Assert.AreSame(crown,paint.BranchAt(X,Y-1));Assert.NotNull(paint.At(X,Y-1));
             Assert.True(zone.RemoveEntity(snake));paint.Dirty(X,Y-1);paint.Step();
-            Assert.AreSame(crown,paint.DecorationAt(X,Y-1));
+            Assert.AreSame(crown,paint.BranchAt(X,Y-1));
             Assert.True(zone.RemoveEntity(trunk));paint.Dirty(X,Y);paint.Step();
-            Assert.IsNull(paint.DecorationAt(X,Y-1));
+            Assert.IsNull(paint.BranchAt(X,Y-1));
         }
 
         [Test] public void GroveMistNeverReportsAFellingOutsideSight()

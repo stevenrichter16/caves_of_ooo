@@ -43,7 +43,7 @@ namespace CavesOfOoo.Tests
             Assert.AreNotSame(tile,paint.At(X,Y));
         }
 
-        [Test] public void SpivenorCrownFollowsOnlyTheLiveTreeAndYieldsToAnActor()
+        [Test] public void SpivenorCrownFollowsOnlyTheLiveTreeAboveAnActor()
         {
             zone=Attach(SpireSite);
             for(int x=X-1;x<=X+1;x++)
@@ -52,26 +52,27 @@ namespace CavesOfOoo.Tests
             using var paint=new Paint(world,zone);
             paint.Step();
             var trunk=paint.At(X,Y);
-            var leaves=paint.DecorationAt(X,Y-1);
+            var leaves=paint.BranchAt(X,Y-1);
             Assert.True(PeatArt(trunk) && PeatArt(leaves));
             var visitor=Add("Player",X,Y-1);
             paint.Dirty(X,Y-1);paint.Step();
             Assert.AreEqual(MarshIndex("Traveler"),MarshFrame(paint.At(X,Y-1)));
-            Assert.AreNotSame(leaves,paint.DecorationAt(X,Y-1));
+            Assert.AreSame(leaves,paint.BranchAt(X,Y-1));
+            Assert.AreSame(trunk,paint.At(X,Y));
             Assert.True(zone.RemoveEntity(visitor));
             paint.Dirty(X,Y-1);paint.Step();
-            Assert.AreSame(leaves,paint.DecorationAt(X,Y-1));
+            Assert.AreSame(leaves,paint.BranchAt(X,Y-1));
             var cell=zone.GetCell(X,Y);
             cell.IsVisible=false;
             paint.Dirty(X,Y);paint.Step();
-            Assert.AreNotSame(leaves,paint.DecorationAt(X,Y-1));
+            Assert.AreNotSame(leaves,paint.BranchAt(X,Y-1));
             cell.IsVisible=true;
             paint.Dirty(X,Y);paint.Step();
-            Assert.AreSame(leaves,paint.DecorationAt(X,Y-1));
+            Assert.AreSame(leaves,paint.BranchAt(X,Y-1));
             var full=EnvironmentSpriteRenderer.Perf.FullPasses;
             Assert.True(zone.RemoveEntity(tree));paint.Dirty(X,Y);paint.Step();
             Assert.AreNotSame(trunk,paint.At(X,Y));
-            Assert.AreNotSame(leaves,paint.DecorationAt(X,Y-1));
+            Assert.AreNotSame(leaves,paint.BranchAt(X,Y-1));
             Assert.AreEqual(full,EnvironmentSpriteRenderer.Perf.FullPasses);
         }
 
@@ -101,7 +102,7 @@ namespace CavesOfOoo.Tests
         }
 
         [TestCase("Bush")] [TestCase("Duckboard")] [TestCase("Tree")]
-        [TestCase("SinkholeLip")] [TestCase("AcidPool")] [TestCase("Player")]
+        [TestCase("SinkholeLip")] [TestCase("AcidPool")]
         public void SpivenorClosesTheTreeCrownWhenSpaceIsOccupied(string kind)
         {
             zone=Attach(SpireSite);
@@ -110,20 +111,20 @@ namespace CavesOfOoo.Tests
             using var paint=new Paint(world,zone);
             paint.Step();
             var trunk=paint.At(X,Y);
-            var leaves=paint.DecorationAt(X,Y-1);
+            var leaves=paint.BranchAt(X,Y-1);
             var other=Add(kind,X,Y-1);
             paint.Dirty(X,Y-1);paint.Step();
             var shortTree=paint.At(X,Y);
             Assert.True(PeatArt(shortTree));
             Assert.AreNotSame(trunk,shortTree);
-            Assert.AreNotSame(leaves,paint.DecorationAt(X,Y-1));
+            Assert.AreNotSame(leaves,paint.BranchAt(X,Y-1));
             var env=(EnvironmentSpriteRenderer)Read(paint.Renderer,"_envSpriteRenderer");
             Assert.True(env.TryGetFlatSubjectSprite(zone,tree,X,Y,out var icon,out _));
             Assert.AreSame(shortTree.sprite,icon);
             Assert.True(zone.RemoveEntity(other));
             paint.Dirty(X,Y-1);paint.Step();
             Assert.AreSame(trunk,paint.At(X,Y));
-            Assert.AreSame(leaves,paint.DecorationAt(X,Y-1));
+            Assert.AreSame(leaves,paint.BranchAt(X,Y-1));
         }
 
         [Test] public void SpivenorRefreshRetainsUnchangedLayersAndClearsRemovedOwners()
@@ -135,15 +136,15 @@ namespace CavesOfOoo.Tests
             paint.Step();
             long reused=EnvironmentSpriteRenderer.Perf.ReusedSurfaceTiles;
             var trunk=paint.At(X,Y);
-            var leaves=paint.DecorationAt(X,Y-1);
+            var leaves=paint.BranchAt(X,Y-1);
             paint.Dirty(X,Y);paint.Step();
             Assert.GreaterOrEqual(EnvironmentSpriteRenderer.Perf.ReusedSurfaceTiles-reused,2);
             Assert.AreSame(trunk,paint.At(X,Y));
-            Assert.AreSame(leaves,paint.DecorationAt(X,Y-1));
+            Assert.AreSame(leaves,paint.BranchAt(X,Y-1));
             Assert.True(zone.RemoveEntity(tree));
             paint.Dirty(X,Y);paint.Step();
             Assert.AreNotSame(trunk,paint.At(X,Y));
-            Assert.AreNotSame(leaves,paint.DecorationAt(X,Y-1));
+            Assert.AreNotSame(leaves,paint.BranchAt(X,Y-1));
         }
 
         [TestCase(null)] [TestCase("Player")] [TestCase("Duckboard")] [TestCase("SinkholeLip")]
@@ -178,11 +179,11 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(9,EnvironmentSpriteRenderer.Perf.CellsResolved-before);
             var tree=Add("DeadTree");
             paint.Dirty(X,Y);paint.Step();
-            var leaf=paint.DecorationAt(X,Y-2);
+            var leaf=paint.BranchAt(X,Y-2);
             Assert.True(PeatArt(leaf));
             Assert.True(zone.RemoveEntity(tree));
             paint.Dirty(X,Y);paint.Step();
-            Assert.AreNotSame(leaf,paint.DecorationAt(X,Y-2));
+            Assert.AreNotSame(leaf,paint.BranchAt(X,Y-2));
         }
 
         [Test] public void SpivenorIncrementalRefreshRestoresTheLatestExternalPaint()

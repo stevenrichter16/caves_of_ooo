@@ -1,9 +1,47 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using CavesOfOoo.Core;
 using NUnit.Framework;
 namespace CavesOfOoo.Tests
 {
+    internal static class SoddenDryRoutes
+    {
+        internal static readonly (int dx, int dy)[] Directions = { (0,-1), (1,0), (0,1), (-1,0) };
+
+        internal static IEnumerable<string> Ordinary(OverworldZoneManager manager,Formation formation)
+        {
+            for (int y=0; y<WorldMap.Height; y++)
+            for (int x=0; x<WorldMap.Width; x++)
+            {
+                var id=WorldMap.ToZoneID(x,y);
+                if (SoddenCompositionPlan.IsWildernessZone(id) && !SoddenDistrictPlan.IsSupportedZone(id)
+                    && manager.WorldMap.GetPOI(x,y)==null && FormationSelector.For(BiomeType.Sodden,id)==formation)
+                    yield return id;
+            }
+        }
+
+        // Flood passable land, independently of the builder's pockets check.
+        internal static bool[,] Reach(int x, int y, System.Func<int,int,bool> pass)
+        {
+            var seen=new bool[Zone.Width,Zone.Height];
+            var queue=new Queue<(int x,int y)>();
+            if (pass(x,y)) { seen[x,y]=true; queue.Enqueue((x,y)); }
+            while (queue.Count>0)
+            {
+                var c=queue.Dequeue();
+                foreach (var d in Directions)
+                {
+                    int nx=c.x+d.dx, ny=c.y+d.dy;
+                    if (nx<0 || ny<0 || nx>=Zone.Width || ny>=Zone.Height || seen[nx,ny] || !pass(nx,ny)) continue;
+                    seen[nx,ny]=true;
+                    queue.Enqueue((nx,ny));
+                }
+            }
+            return seen;
+        }
+    }
+
     public class SoddenCompositionTests
     {
         public const string Id="Overworld.16.3.0";
@@ -52,7 +90,17 @@ namespace CavesOfOoo.Tests
                 Assert.IsTrue(FormationReachability.FullyReached(z,FormationReachability.FloodFromWest(z)),form+" pockets seed "+seed);
                 int toads=z.GetAllEntities().Count(e=>e.BlueprintName=="MawToad");
                 if(form==Formation.DrownedCopse)Assert.That(toads,Is.InRange(1,2));else Assert.AreEqual(0,toads);
-                if(form!=Formation.Causeway)Assert.IsFalse(z.GetAllEntities().Any(e=>e.BlueprintName=="Duckboard"));
+                // Only a causeway runs edge to edge. The cutting has one
+                // short crossing from the work basket to the opposite bank.
+                if(form==Formation.PeatCuts)
+                {
+                    var planks=z.GetAllEntities().Where(e=>e.BlueprintName=="Duckboard").Select(e=>z.GetEntityCell(e)).ToArray();
+                    Assert.That(planks.Length,Is.InRange(4,8));
+                    Assert.AreEqual(1,planks.Select(c=>c.X).Distinct().Count());
+                    Assert.AreEqual(planks.Length,1+planks.Max(c=>c.Y)-planks.Min(c=>c.Y));
+                    Assert.True(planks.All(c=>c.Y>0 && c.Y<Zone.Height-1 && b.Plan.IsApproach(c.X,c.Y)));
+                }
+                else if(form!=Formation.Causeway)Assert.IsFalse(z.GetAllEntities().Any(e=>e.BlueprintName=="Duckboard"));
                 foreach(var body in z.GetAllEntities().Where(e=>e.BlueprintName=="BogTakenBody"))
                 {
                     Assert.IsTrue(form==Formation.PeatCuts||form==Formation.BogFace);

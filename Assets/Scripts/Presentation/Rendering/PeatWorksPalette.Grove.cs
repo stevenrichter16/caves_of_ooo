@@ -190,6 +190,20 @@ namespace CavesOfOoo.Rendering
                 Bough(23,60,10,60,4,1.2f,true);
                 Bough(27,61,40,57,4,1.1f,true);
                 Bole(top,bend);
+                // The middle band contains both a solid trunk and hanging
+                // limbs. Keep the far wood behind walkers, then finish the
+                // facing branches on transparent tiles above them.
+                for (int col=0;col<3;col++)
+                {
+                    int src=frame+3+col, dst=page+RearWood+shape*3+col;
+                    for (int row=0;row<H;row++)
+                    {
+                        int from=(src/Columns*H+row)*Width+src%Columns*W;
+                        int to=(dst/Columns*H+row)*Width+dst%Columns*W;
+                        Array.Copy(pixels,from,pixels,to,W);
+                        Array.Clear(pixels,from,W);
+                    }
+                }
                 Bough(top,36,12,32,4,2);
                 Bough(12,32,5,28,2,1);
                 int side=shape==3?-1:1;

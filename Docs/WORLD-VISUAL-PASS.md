@@ -23,8 +23,8 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
    00000000001111111111
    01234567890123456789
 00 GggGgGGgSSSSSDDDDDDD
-01 GgTTTggSsSSSSdDDDDDD
-02 gTTTTTgSSSSSDDdDDDDD
+01 GgTTTggSsSSSSdDDDDDd
+02 gTTTTTgSSSSSDDdDdDDD
 03 gTTTTTggSSSSSDdDDdDD
 04 gTTTTGggSSSSSDDDDDDD
 05 ggTTTTggSSSSSsDDDDDD
@@ -46,7 +46,7 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 
 ## Review queue
 
-[Designs for each surface chunk type](DesignLab/BiomeLayouts/CHUNK-TYPES.md) cover six Spread, six Beating, six Sodden, four Grovelands, five Stump and four Overwrit layouts. Keep a separate record of within-type variations, actual visits, and named locations. The first twelve fresh layout passes cover Tendril Fen, Fruiting Wall, spring Grove, Composting Field, Field Strips, Hedgerow, Old Road, Flower Meadow, Fallow, River Meadow, Open Mire and Reed Maze. The remaining proposals need their own comparisons.
+[Designs for each surface chunk type](DesignLab/BiomeLayouts/CHUNK-TYPES.md) cover six Spread, six Beating, six Sodden, four Grovelands, five Stump and four Overwrit layouts. Keep a separate record of within-type variations, actual visits, and named locations. The first thirteen fresh layout passes cover Tendril Fen, Fruiting Wall, spring Grove, Composting Field, Field Strips, Hedgerow, Old Road, Flower Meadow, Fallow, River Meadow, Open Mire, Reed Maze and Peat Cuts. The remaining proposals need their own comparisons.
 
 - **Spread**. Furrows, meadows, wet margins and the scale of farms against towns.
 - **Grovelands**. Review the placement of growth, approaches, sightlines, cover and points of interest in the layout studies. Walk Morrowfast and Cinderhold from the surveyed arrivals. Keep the orchard shade, vine gaps and usable water clear.
@@ -284,3 +284,13 @@ The ordinary Spread catalog has 127 candidate addresses before runtime checks. I
 - (13,1) follows alternating inlets past a woven blind. (14,2) has a diagonal between channels, two screens and openings toward both edges. No painted trail. Kept the reeds walkable. Varied the flowers after reviewing the first bank at player scale.
 - Fought a sari-snake at each site. Harvested two timber with a supplied hatchet, broke through the northern screen, looted the basket and walked to the stairs and back. Continue preserved an older map and both sides of the cut. All 119 targeted checks passed, including dry routes to 34/34 stairs across 70 populated zones. Extra sight changes increased writes during the second walk. Idle stayed quiet.
 - Next compare ordinary PeatCuts (19,1) and (16,2) on seed 65. Both showed uncached wilderness with no district or POI. Recheck ownership. Keep the actual Peat Works (17,7) rectangular pools intact. Separate a cut peat face from the level surface of water. Check the route from a work area back to the bank.
+
+### December 18 • The Sodden, Peat Cuts and nighttime foliage
+
+[Layouts, walks, damage, canopy and blink comparisons](Verification/WorldVisualPass/PeatCuts/README.md)
+
+- First pass 13/31. Seed 65 sampled 46/400 including 6/63 Sodden, 24/43 Grovelands and 16/142 Spread. The first two of the ordinary cuttings were (19,1) with a broad face and (16,2) with short cuts and a return bank. No regional coverage credit for brief foliage checks. No named site, district or cave redesign.
+- Replaced repeated trenches on fresh visits. Added a short board crossing with stored timber, a dry way back and five damage states on ordinary exposed peat. Across 34 populated chunks on five seeds, all 12 cave stairs were dry and reachable without the planks. Verified the previous generation, the new cuttings, a breach and a watching tree on Continue. Fought, cut, crossed both ways, emptied the basket, harvested timber and broke the board at the landing.
+- At night sparse blinking eyes sit in visible crowns in all six surface regions, including the local low vegetation on the Beating and Overwrit. Forward branches overlap walkers while the trunk stays back. Walked under the trees at both cuttings and in the Grovelands. Removing the snag clears the eyes, shadow and wood. No new playable level, entity or save field. Two isolated blink captures had zero map paints and fog uploads in 1,001 and 941 Unity frames.
+- Final 163 targeted checks passed. The broader run had three inconclusive allocation counters. Four-step means on the two cuts went from 4.72 and 4.66 ms on the old terrain to 6.35 and 5.83 ms with the new terrain and foliage. Movement still checks 2,000 cells. Night Continue matched all 1,692 visible rows.
+- Next compare Causeway (17,1) and (18,2). Recheck ordinary wilderness, district and site ownership. Try one raised route with pullouts against a crossing made of two island stops. Inspect damaged boards, surface below, dark rectangles on loose planks, access to dry ground, combat and escape. Keep the rectangular Peat Works pools and ordinary level water. A playable upper surface on walls was discussed only.

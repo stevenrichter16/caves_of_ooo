@@ -1,0 +1,246 @@
+using CavesOfOoo.Core;
+using UnityEngine;
+using UnityEngine.Tilemaps;
+
+namespace CavesOfOoo.Rendering
+{
+    public partial class EnvironmentSpriteRenderer
+    {
+        // Foliage layers are visual only. No occupants, light sources, action
+        // targets or memory records are created by a watching tree.
+        private Tilemap woodBehind, branches, glances;
+        private Texture2D eyeSheet;
+        private Tile[] eyeTiles;
+        private Zone foliageZone;
+        private BiomeType leafBiome;
+        private int leafSeed;
+        private bool afterDark;
+        // Keep the write receipts in managed memory. Empty cells never
+        // need a GetTile, color query or transform update on a walk.
+        private struct LeafStamp
+        {
+            internal Tile Wood, Branch;
+            internal float Alpha;
+            internal int Eye;
+        }
+        private LeafStamp[] leaves;
+        private Tile branchHere, woodHere;
+        private bool HasBranch(int x,int y) => leaves!=null && !ReferenceEquals(leaves[y*Zone.Width+x].Branch,null);
+        private float branchAlpha;
+        private int eyeHere;
+
+        private void BeginFoliage(Zone zone)
+        {
+            if (zone!=foliageZone)
+            {
+                ClearFoliage();
+                foliageZone=zone;
+                if (zone!=null && BiomeCropPlan.TryParseCanonicalAddress(zone.ZoneID,out int wx,out int wy,out int depth) && depth==0)
+                {
+                    leafBiome=WorldMapAuthoring.BiomeAt(wx,wy);
+                    leafSeed=FormationSelector.StableIndex(zone.ZoneID,65521);
+                }
+            }
+            afterDark=zone!=null && WorldClock.GetBand(WorldClock.CurrentTick)==DayBand.Dark;
+        }
+
+        private void ClearFoliage()
+        {
+            if (foliageZone==null) return;
+            if (woodBehind) woodBehind.ClearAllTiles();
+            if (leaves!=null) System.Array.Clear(leaves,0,leaves.Length);
+            if (branches) branches.ClearAllTiles();
+            if (glances) glances.ClearAllTiles();
+            leafBiome=BiomeType.Cave;
+            foliageZone=null;
+            afterDark=false;
+        }
+
+        private Tilemap LeafLayer(string label,int level)
+        {
+            var obj=new GameObject(label);
+            obj.transform.SetParent(_overlayTilemap.transform.parent,false);
+            obj.layer=GameplayRenderLayers.WorldLayer;
+            var map=obj.AddComponent<Tilemap>();
+            var view=obj.AddComponent<TilemapRenderer>();
+            view.sortingOrder=level;
+            view.sharedMaterial=_overlayTilemap.GetComponent<TilemapRenderer>().sharedMaterial;
+            return map;
+        }
+
+        private void ResolveCell(Zone zone,int x,int zoneY,Vector3Int pos)
+        {
+            woodHere=branchHere=null;
+            branchAlpha=1;
+            eyeHere=-1;
+            ResolveMaterial(zone,x,zoneY,pos);
+            if (leaves==null)
+            {
+                if (ReferenceEquals(branchHere,null) && eyeHere<0) return;
+                leaves=new LeafStamp[Zone.Width*Zone.Height];
+            }
+            ref var old=ref leaves[zoneY*Zone.Width+x];
+            if (!ReferenceEquals(old.Wood,woodHere))
+            {
+                if (!woodBehind) woodBehind=LeafLayer("Rear wood",OverlaySortingOrder-1);
+                woodBehind.SetTile(pos,woodHere);
+                Perf.TilemapWrites++;
+                old.Wood=woodHere;
+            }
+            if (!ReferenceEquals(old.Branch,branchHere) || (!ReferenceEquals(branchHere,null) && old.Alpha!=branchAlpha))
+            {
+                if (!branches) branches=LeafLayer("Foreground branches",AnimatedEntityRenderer.BodySortingOrder+1);
+                if (!ReferenceEquals(old.Branch,branchHere))
+                {
+                    branches.SetTile(pos,branchHere);
+                    Perf.TilemapWrites++;
+                }
+                if (branchHere)
+                {
+                    if (!ReferenceEquals(old.Branch,branchHere)) branches.SetTileFlags(pos,TileFlags.None);
+                    branches.SetColor(pos,new Color(1,1,1,branchAlpha));
+                    if (ReferenceEquals(old.Branch,branchHere)) Perf.TilemapWrites++;
+                }
+                old.Branch=branchHere;
+                old.Alpha=branchAlpha;
+            }
+            if (old.Eye==eyeHere+1) return;
+            if (!glances)
+            {
+                glances=LeafLayer("Night foliage",AnimatedEntityRenderer.BodySortingOrder+2);
+                BuildEyes();
+            }
+            glances.SetTile(pos,eyeHere>=0 ? eyeTiles[eyeHere] : null);
+            Perf.TilemapWrites++;
+            old.Eye=eyeHere+1;
+        }
+
+        private void WatchStand(int x,int y,in FlatPixelGreyboxCell flat,bool visibleBody,int crown)
+        {
+            if (!afterDark || leafBiome==BiomeType.Cave || flat.Remembered || crown<0) return;
+            string kind=flat.Owner?.BlueprintName;
+            bool low=false;
+            if (crown==0)
+            {
+                if (!visibleBody || !flat.NativeForeground) return;
+                low=leafBiome==BiomeType.Beating && kind is "DryBrush" or "Saltbriar"
+                    || leafBiome==BiomeType.Overwrit && kind=="OverwritNewGrowth";
+                if (!low && kind is not ("Tree" or "DeadTree")) return;
+            }
+            // Anchor the roll at the root, independent of visibility order,
+            // movement, the campaign RNG, or how many trees were felled.
+            int interval=leafBiome switch
+            {
+                BiomeType.Grovelands=>12, BiomeType.Stump=>10, BiomeType.Spread=>9,
+                BiomeType.Sodden=>5, BiomeType.Beating=>low ? 14 : 6,
+                BiomeType.Overwrit=>low ? 18 : 6, _=>0
+            };
+            if (interval==0) return;
+            uint hash=unchecked((uint)(leafSeed*19349663+x*73856093+(y+crown)*83492791));
+            hash=unchecked((hash^(hash>>16))*0x7feb352du);
+            hash^=hash>>15;
+            if (hash%interval!=0) return;
+            int pose=low || !ReferenceEquals(woodHere,null) ? 2 : crown>0 ? 1 : 0;
+            eyeHere=((int)leafBiome-(int)BiomeType.Spread)*3+pose;
+        }
+
+        private sealed class WatchTile : Tile
+        {
+            internal Sprite[] Blink;
+            public override bool GetTileAnimationData(Vector3Int pos,ITilemap map,ref TileAnimationData data)
+            {
+                int phase=PeatWorksRelief.Pattern(pos.x,pos.y);
+                data.animatedSprites=Blink;
+                data.animationSpeed=10f+phase*.16f;
+                data.animationStartTime=phase*.13f;
+                return true;
+            }
+        }
+
+        private Sprite[] expressions;
+        private void BuildEyes()
+        {
+            // A long stare, lids drawn in, a beat fully shut. Unity plays
+            // shared sprite references without any new turns or cell writes.
+            Color32[] colors={new(236,202,136,240),new(141,225,202,245),new(252,175,103,235),
+                new(230,225,151,245),new(190,178,232,240),new(167,211,239,245)};
+            const int count=18;
+            eyeTiles=new Tile[count];
+            expressions=new Sprite[count*3];
+            eyeSheet=new Texture2D(count*16,24*3,TextureFormat.RGBA32,false) {
+                name="Night foliage",filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp,
+                hideFlags=HideFlags.HideAndDontSave };
+            var pixels=new Color32[count*16*24*3];
+            for (int i=0;i<count;i++)
+            for (int pose=0;pose<3;pose++)
+            {
+                bool bog=i/3==(int)BiomeType.Sodden-(int)BiomeType.Spread;
+                bool moss=bog && i%3!=0;
+                int lowRow=i/3==(int)BiomeType.Overwrit-(int)BiomeType.Spread ? 6 : 9;
+                int row=moss ? (i%3==2 ? 16 : 5) : i%3==2 ? lowRow : i%3==1 ? 11 : 15;
+                int origin=(24*pose+row)*count*16+16*i;
+                if (moss)
+                {
+                    // Drape the fork, even on the sparsely leafed drowned trees.
+                    for (int x=3;x<13;x++)
+                    {
+                        int tip=-1-(x*7%4);
+                        int cap=x<5 || x>10 ? 1 : 2;
+                        for (int y=tip;y<=cap;y++)
+                            pixels[origin+y*count*16+x]=y==cap ? new Color32(39,91,62,254)
+                                : y==tip ? new Color32(14,45,39,230) : new Color32(8,29,30,245);
+                    }
+                }
+                for (int side=0;side<2;side++)
+                {
+                    int left=origin+5+side*4;
+                    for (int u=-1;u<=2;u++)
+                    for (int v=-1;v<=1;v++)
+                        if (v==0 || u==0 || u==1)
+                            pixels[left+u+v*count*16]=new Color32(7,11,18,190);
+                    if (pose==0) pixels[left+side]=colors[i/3];
+                    if (pose<2) pixels[left+1-side]=pose==0 ? new Color32(255,249,213,255) : colors[i/3];
+                }
+            }
+            eyeSheet.SetPixels32(pixels);
+            eyeSheet.Apply(false,true);
+            for (int i=0;i<count;i++)
+            {
+                for (int pose=0;pose<3;pose++)
+                {
+                    var sprite=Sprite.Create(eyeSheet,new Rect(i*16,pose*24,16,24),new Vector2(.5f,.5f),16,0,SpriteMeshType.FullRect);
+                    sprite.hideFlags=HideFlags.HideAndDontSave;
+                    expressions[i*3+pose]=sprite;
+                }
+                var tile=ScriptableObject.CreateInstance<WatchTile>();
+                tile.hideFlags=HideFlags.HideAndDontSave;
+                tile.sprite=expressions[i*3];
+                tile.colliderType=Tile.ColliderType.None;
+                tile.Blink=new Sprite[77];
+                System.Array.Fill(tile.Blink,tile.sprite);
+                tile.Blink[73]=tile.Blink[76]=expressions[i*3+1];
+                tile.Blink[74]=tile.Blink[75]=expressions[i*3+2];
+                eyeTiles[i]=tile;
+            }
+        }
+
+        private void DisposeFoliage()
+        {
+            static void Drop(Object thing)
+            {
+                if (!thing) return;
+                if (Application.isPlaying) Destroy(thing); else DestroyImmediate(thing);
+            }
+            if (woodBehind) Drop(woodBehind.gameObject);
+            if (branches) Drop(branches.gameObject);
+            if (glances) Drop(glances.gameObject);
+            if (eyeTiles!=null) foreach (var tile in eyeTiles)
+                Drop(tile);
+            if (expressions!=null) foreach (var sprite in expressions) Drop(sprite);
+            expressions=null;
+            Drop(eyeSheet);
+            eyeTiles=null;
+            foliageZone=null;
+        }
+    }
+}

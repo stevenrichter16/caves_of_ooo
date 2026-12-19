@@ -2,7 +2,7 @@
 
 December 18 • Surface design and implementation order
 
-**Implemented in newly generated wilderness** • [Tendril Fen](../Verification/WorldVisualPass/FenBasins/README.md), [Fruiting Wall](../Verification/WorldVisualPass/FruitingBends/README.md), [spring Grove](../Verification/WorldVisualPass/SpringGroves/README.md), [Composting Field](../Verification/WorldVisualPass/CompostingFields/README.md), [Field Strips](../Verification/WorldVisualPass/FieldStrips/README.md), [Hedgerow](../Verification/WorldVisualPass/Hedgerow/README.md), [Old Road](../Verification/WorldVisualPass/OldRoad/README.md), [Flower Meadow](../Verification/WorldVisualPass/FlowerMeadow/README.md), [Fallow](../Verification/WorldVisualPass/Fallow/README.md), [River Meadow](../Verification/WorldVisualPass/RiverMeadow/README.md), [Open Mire](../Verification/WorldVisualPass/OpenMire/README.md) and [Reed Maze](../Verification/WorldVisualPass/ReedMaze/README.md). The [coverage ledger](../WORLD-VISUAL-PASS.md) distinguishes generated samples, private studies and actual play.
+**Implemented in newly generated wilderness** • [Tendril Fen](../Verification/WorldVisualPass/FenBasins/README.md), [Fruiting Wall](../Verification/WorldVisualPass/FruitingBends/README.md), [spring Grove](../Verification/WorldVisualPass/SpringGroves/README.md), [Composting Field](../Verification/WorldVisualPass/CompostingFields/README.md), [Field Strips](../Verification/WorldVisualPass/FieldStrips/README.md), [Hedgerow](../Verification/WorldVisualPass/Hedgerow/README.md), [Old Road](../Verification/WorldVisualPass/OldRoad/README.md), [Flower Meadow](../Verification/WorldVisualPass/FlowerMeadow/README.md), [Fallow](../Verification/WorldVisualPass/Fallow/README.md), [River Meadow](../Verification/WorldVisualPass/RiverMeadow/README.md), [Open Mire](../Verification/WorldVisualPass/OpenMire/README.md), [Reed Maze](../Verification/WorldVisualPass/ReedMaze/README.md) and [Peat Cuts](../Verification/WorldVisualPass/PeatCuts/README.md). The [coverage ledger](../WORLD-VISUAL-PASS.md) distinguishes generated samples, private studies and actual play.
 
 [View all six diagrams and their 80 × 25 grids](BiomeLayouts/README.md). The first inspired the playable bends. The remaining five are proposals.
 
@@ -98,6 +98,8 @@ Read [Sumphold and the Drowned Ledger](../../Lore/History/02_Geography.md). Keep
 The [Open Mire walk](../Verification/WorldVisualPass/OpenMire/README.md) compares two new crossings. Follow the linked rises toward the short cut face, or follow a broad shore around the flood. Keep the land legible through the waterline alone.
 
 The [Reed Maze walks](../Verification/WorldVisualPass/ReedMaze/README.md) use the open ends of four inlets or one long diagonal between channels. The rushes let you walk and see through them. The woven screens block sight. Leave space to work the snag and turn back before the water.
+
+The [Peat Cuts comparison](../Verification/WorldVisualPass/PeatCuts/README.md) places a basket of timber at the end of a short crossing. Walk around the broad northern pool or between staggered smaller workings. The high grass lip breaks into exposed roots as the peat gives way. The dry return stays open even when the planks are lost.
 
 ## Beating • recognize a stop from its shade
 

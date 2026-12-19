@@ -25,6 +25,7 @@ namespace CavesOfOoo.Core
             var required=new HashSet<string>{"Grass"};
             for(int y=0;y<Zone.Height;y++)for(int x=0;x<Zone.Width;x++)
                 if(plan.ObjectAt(x,y)!=null)required.Add(plan.ObjectAt(x,y));
+            if (required.Contains("WovenBasket")) required.Add("SalvagedTimber");
             foreach(string bp in required)
                 if(factory.Blueprints==null||!factory.Blueprints.ContainsKey(bp))return Reject("missing-blueprint:"+bp);
             int objects=0,water=0;
@@ -37,7 +38,15 @@ namespace CavesOfOoo.Core
                 string bp=plan.ObjectAt(x,y);if(bp==null)continue;
                 var entity=BuilderSpawn.TryPlace(zone,factory,bp,x,y);
                 if(entity==null)return Reject("object-placement:"+bp);
-                if (bp=="Reeds" && plan.Formation==Formation.ReedMaze)
+                // The one loading basket belongs to the new cut. The
+                // normal container owns the timber from this point on.
+                if (bp=="WovenBasket" && plan.Formation==Formation.PeatCuts)
+                {
+                    if (entity.GetPart<ContainerPart>()?.AddItem(factory.CreateEntity("SalvagedTimber"))!=true)
+                        return Reject("basket-stock");
+                    zone.GenReservedCells.Add((x,y));
+                }
+                if (bp=="Reeds" && plan.Formation is Formation.ReedMaze or Formation.PeatCuts)
                 {
                     int form=plan.ReedForm(x,y);
                     if (form!=0) entity.SetIntProperty(SoddenCompositionPlan.ReedFormKey,form);

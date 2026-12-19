@@ -2,45 +2,12 @@ using System.Collections.Generic;
 using System.Linq;
 using CavesOfOoo.Core;
 using NUnit.Framework;
+using static CavesOfOoo.Tests.SoddenDryRoutes;
 
 namespace CavesOfOoo.Tests
 {
     public class ReedMazeTests
     {
-        static readonly (int dx, int dy)[] Directions = { (0,-1), (1,0), (0,1), (-1,0) };
-
-        static IEnumerable<string> Ordinary(OverworldZoneManager manager)
-        {
-            for (int y=0; y<WorldMap.Height; y++)
-            for (int x=0; x<WorldMap.Width; x++)
-            {
-                var id=WorldMap.ToZoneID(x,y);
-                if (SoddenCompositionPlan.IsWildernessZone(id) && !SoddenDistrictPlan.IsSupportedZone(id)
-                    && manager.WorldMap.GetPOI(x,y)==null && FormationSelector.For(BiomeType.Sodden,id)==Formation.ReedMaze)
-                    yield return id;
-            }
-        }
-
-        // Flood passable land, independently of the builder's pockets check (which allows wading).
-        static bool[,] Reach(int x, int y, System.Func<int,int,bool> pass)
-        {
-            var seen=new bool[Zone.Width,Zone.Height];
-            var queue=new Queue<(int x,int y)>();
-            if (pass(x,y)) { seen[x,y]=true; queue.Enqueue((x,y)); }
-            while (queue.Count>0)
-            {
-                var c=queue.Dequeue();
-                foreach (var d in Directions)
-                {
-                    int nx=c.x+d.dx, ny=c.y+d.dy;
-                    if (nx<0 || ny<0 || nx>=Zone.Width || ny>=Zone.Height || seen[nx,ny] || !pass(nx,ny)) continue;
-                    seen[nx,ny]=true;
-                    queue.Enqueue((nx,ny));
-                }
-            }
-            return seen;
-        }
-
         [TestCase(13,1,false)] [TestCase(14,2,true)]
         public void ReedMazeOnlyTheLongReachHasAnUnbrokenDiagonal(int wx,int wy,bool open)
         {
@@ -58,7 +25,7 @@ namespace CavesOfOoo.Tests
         public void ReedMazeHasClumpsBreaksAndAnOpenDryWalk(int seed)
         {
             var manager=new OverworldZoneManager(GrovelandsCompositionTests.Factory(),seed);
-            foreach (string id in Ordinary(manager))
+            foreach (string id in Ordinary(manager,Formation.ReedMaze))
             {
                 var p=SoddenCompositionPlan.Create(id,seed);
                 var label=id+" seed "+seed;
@@ -101,7 +68,7 @@ namespace CavesOfOoo.Tests
             var m=new OverworldZoneManager(GrovelandsCompositionTests.Factory(),seed);
             var broken=new List<string>();
             int zones=0, stairs=0;
-            foreach (var id in Ordinary(m))
+            foreach (var id in Ordinary(m,Formation.ReedMaze))
             {
                 zones++;
                 var z=m.GetZone(id);

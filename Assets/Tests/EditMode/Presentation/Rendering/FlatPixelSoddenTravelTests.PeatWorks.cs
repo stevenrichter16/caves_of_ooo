@@ -174,31 +174,30 @@ namespace CavesOfOoo.Tests
             var snag = Add("DeadTree",X,Y+1);
             using var paint = new Paint(world, zone);
             paint.Step();
-            Assert.True(PeatArt(paint.DecorationAt(X,Y)));
+            Assert.True(PeatArt(paint.BranchAt(X,Y)));
             var player = Add("Player"); player.GetPart<RenderPart>().RenderLayer = 100;
             paint.Dirty(X,Y);paint.Step();
             Assert.AreSame(player, View().Owner);
             var traveler = paint.At(X,Y);
             Assert.True(PeatArt(traveler));
-            Assert.AreNotSame(traveler,paint.DecorationAt(X,Y));
-            var env = (EnvironmentSpriteRenderer)Read(paint.Renderer,"_envSpriteRenderer");
-            var layer = (Tilemap)Read(env,"_flatGroundDecorationTilemap");
-            Assert.True(PeatArt(paint.DecorationAt(X,Y)));
-            Assert.Less(layer.GetColor(new Vector3Int(X,Zone.Height-1-Y,0)).a,.4f);
+            Assert.AreNotSame(traveler,paint.BranchAt(X,Y));
+            var layer = paint.Renderer.transform.parent.Find("Foreground branches").GetComponent<Tilemap>();
+            Assert.True(PeatArt(paint.BranchAt(X,Y)));
+            Assert.That(layer.GetColor(new Vector3Int(X,Zone.Height-1-Y,0)).a,Is.InRange(.5f,.8f));
             zone.GetCell(X,Y+1).IsVisible = false;
             paint.Dirty(X,Y+1); paint.Step();
             Assert.AreSame(traveler,paint.At(X,Y));
-            Assert.AreNotSame(traveler,paint.DecorationAt(X,Y));
+            Assert.IsNull(paint.BranchAt(X,Y));
             Assert.True(zone.RemoveEntity(player));
             zone.GetCell(X,Y+1).IsVisible = false;
             paint.Dirty(X,Y+1);paint.Step();
-            Assert.IsNull(paint.DecorationAt(X,Y));
+            Assert.IsNull(paint.BranchAt(X,Y));
             zone.GetCell(X,Y+1).IsVisible = true;
             paint.Dirty(X,Y+1);paint.Step();
-            Assert.True(PeatArt(paint.DecorationAt(X,Y)));
+            Assert.True(PeatArt(paint.BranchAt(X,Y)));
             Assert.True(zone.RemoveEntity(snag));
             paint.Dirty(X,Y+1);paint.Step();
-            Assert.IsNull(paint.DecorationAt(X,Y));
+            Assert.IsNull(paint.BranchAt(X,Y));
         }
 
         [Test] public void PeatWorksPreservesMireUnderfootAndRelinquishesMixedCoating()

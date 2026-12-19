@@ -66,6 +66,12 @@ namespace CavesOfOoo.Core
                 ComposeReedMaze();
                 return;
             }
+            if (Formation==Formation.PeatCuts)
+            {
+                ComposePeatCuts();
+                SeatResidents(rng);
+                return;
+            }
             basins=new Basin[3];
             for(int i=0;i<3;i++) basins[i]=new Basin(14+i*25+rng.Next(5),4+(i%2)*11+rng.Next(4));
             Route(0,WestY,18,WestY); Route(18,WestY,FocalX,FocalY);
@@ -95,16 +101,6 @@ namespace CavesOfOoo.Core
             double waterline=Condition=="high water"?1.2:Condition=="receding water"?.87:1.02;
             switch(Formation)
             {
-                case Formation.PeatCuts:
-                    for(int i=0;i<3;i++)
-                    {
-                        int cut=4+i*7, start=6+i*4+Hash(worldX,worldY,51+i)%7, end=72-i*5;
-                        if(x<start||x>end)continue;
-                        if(ly==cut)objects[x,y]="PeatBank";
-                        if(ly>cut&&ly<=cut+2)wet[x,y]=true;
-                    }
-                    if(objects[x,y]==null&&!wet[x,y]&&basin<.7&&Roll(x,y,61)<10)objects[x,y]="Reeds";
-                    break;
                 case Formation.DrownedCopse:
                     wet[x,y]=basin<edge*1.2;
                     if(basin<1.3 && x%3==Hash(worldX,worldY,71)%3 && y%2==0 && Roll(x,y,73)<53)objects[x,y]="DeadTree";

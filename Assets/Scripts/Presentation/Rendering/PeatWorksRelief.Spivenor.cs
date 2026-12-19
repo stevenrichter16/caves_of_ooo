@@ -21,12 +21,16 @@ namespace CavesOfOoo.Rendering
 
         static int SpireTree(int x,int y) => PeatWorksPalette.SporeTree+6*(Pattern(x,y)%8);
 
-        // Keep a whole, shorter tree when a canopy would be visibly sliced
-        // by a wall, water, cover, an actor, or the edge of the fog.
+        // A passing actor or water lies behind the raised crown. A hidden
+        // center or another solid object still needs the compact tree.
         static bool CrownSpace(Zone zone,int x,int y)
-            => VisibleSource(zone,x,y-1) is { BlueprintName:"Grass" } turf
-                && FlatPixelSillRiverCatalog.OrdinaryGrass(turf)
-                && zone.TileState.Get(x,y-1) is not { IsEmpty:false };
+        {
+            var owner=VisibleSource(zone,x,y-1);
+            return owner!=null && (owner.HasTag("Player") || owner.HasPart<BrainPart>()
+                || owner.BlueprintName=="MirePool"
+                || owner.BlueprintName=="Grass" && FlatPixelSillRiverCatalog.OrdinaryGrass(owner)
+                    && zone.TileState.Get(x,y-1) is not { IsEmpty:false });
+        }
 
         // Only join exposed portions of the rim. A foreground occupant, a
         // change of appearance or a break in sight ends the visible ledge.

@@ -17,28 +17,35 @@ namespace CavesOfOoo.Tests
             paint.Step();
             var tree = Add("DeadTree");
             paint.Dirty(X,Y); paint.Step();
-            var crown = paint.DecorationAt(X,Y-2);
+            var crown = paint.BranchAt(X,Y-2);
             Assert.True(PeatArt(crown));
             Assert.True(View().BlocksMovement);
             Assert.False(View(X,Y-2).BlocksMovement);
             var traveler = Add("Player",X,Y-2);
             paint.Dirty(X,Y-2); paint.Step();
-            var env = (EnvironmentSpriteRenderer)Read(paint.Renderer,"_envSpriteRenderer");
-            var decor = (Tilemap)Read(env,"_flatGroundDecorationTilemap");
+            var grid=paint.Renderer.transform.parent;
+            var decor=grid.Find("Foreground branches").GetComponent<Tilemap>();
+            Assert.Greater(decor.GetComponent<TilemapRenderer>().sortingOrder,AnimatedEntityRenderer.BodySortingOrder);
+            var wood=grid.Find("Rear wood").GetComponent<Tilemap>();
+            Assert.Less(wood.GetComponent<TilemapRenderer>().sortingOrder,AnimatedEntityRenderer.BodySortingOrder);
+            Assert.True(wood.HasTile(new Vector3Int(X,Zone.Height-Y,0)));
+            Assert.AreSame(crown,paint.BranchAt(X,Y-2));
+            Assert.IsNull(paint.BranchAt(X,Y));
             Assert.AreSame(traveler,View(X,Y-2).Owner);
-            Assert.Less(decor.GetColor(new Vector3Int(X,Zone.Height-1-Y+2,0)).a,.4f);
+            Assert.That(decor.GetColor(new Vector3Int(X,Zone.Height-1-Y+2,0)).a,Is.InRange(.5f,.8f));
             Assert.True(zone.RemoveEntity(traveler));
             paint.Dirty(X,Y-2); paint.Step();
             zone.GetCell(X,Y).IsVisible = false;
             paint.Dirty(X,Y); paint.Step();
-            Assert.IsNull(paint.DecorationAt(X,Y-2));
+            Assert.IsNull(paint.BranchAt(X,Y-2));
             zone.GetCell(X,Y).IsVisible = true;
             paint.Dirty(X,Y); paint.Step();
-            Assert.AreSame(crown,paint.DecorationAt(X,Y-2));
+            Assert.AreSame(crown,paint.BranchAt(X,Y-2));
             Assert.True(zone.RemoveEntity(tree));
             paint.Dirty(X,Y); paint.Step();
             for (int x=X-1;x<=X+1;x++)
-            for (int y=Y-2;y<=Y;y++) Assert.IsNull(paint.DecorationAt(x,y));
+            for (int y=Y-2;y<=Y;y++) Assert.IsNull(paint.BranchAt(x,y));
+            Assert.Zero(wood.GetUsedTilesCount());
         }
 
         [Test] public void PeatGroveLowSedgesComeOnlyFromVisibleReedsAndNeverCoverBoards()

@@ -82,7 +82,7 @@ namespace CavesOfOoo.Rendering
         }
         // A bower's six visible pieces share the same decision. Keep the
         // compact seasonal fruit sprite when the canopy's center would be
-        // clipped by fog or a walker. Dapple still shows actual shelter.
+        // clipped by fog or another plant. Dapple still shows actual shelter.
         private bool RaisedBower(Zone zone,int x,int y,int slice)
         {
             int rootX=x+1-(slice-1)%3, rootY=y+1-(slice-1)/3;
@@ -237,9 +237,17 @@ namespace CavesOfOoo.Rendering
             return null;
         }
 
+        internal Tile RearWood { get; private set; }
+        internal Tile ForegroundBranch { get; private set; }
+        internal float BranchAlpha { get; private set; }
+        internal int WatchRow { get; private set; }
+
         internal void Paint(Zone zone, int x, int y, in FlatPixelGreyboxCell flat, ref Tile ground,
             ref Tile front, ref Tile detail, out Color detailColor)
         {
+            RearWood=ForegroundBranch=null;
+            BranchAlpha=IsActor(flat) ? .57f : 1f;
+            WatchRow=0;
             if (zone.ZoneID==MorrowfastSceneRuntime.ZoneID)
             {
                 detailColor=Color.white;
@@ -267,6 +275,17 @@ namespace CavesOfOoo.Rendering
                 int key=y*Zone.Width+x;
                 if(mendleaf.Count!=0) mendleaf.Remove(key);
                 int slice=leafSlices[key];
+                if (flat.Owner?.BlueprintName!="Tree" && y+1<Zone.Height)
+                {
+                    int root=OverheadRoot(zone,x,y+1);
+                    if (root>=0)
+                    {
+                        ForegroundBranch=At(root==x ? PeatWorksPalette.RoundedCrown(x,y+1,
+                            OverheadRoot(zone,x-1,y+1)==x,OverheadRoot(zone,x+1,y+1)==x)
+                            : PeatWorksPalette.GroveFrame(root,y+1)+1+x-root);
+                        if (root==x && !IsActor(flat)) WatchRow=1;
+                    }
+                }
                 var current=flat.LocalGround && flat.GroundKind==FlatPixelGreyboxGround.Water
                     ? ground as FlatPixelGrovelandsMaterialsCatalog.FenTile : null;
                 if(current is not null)
@@ -284,9 +303,15 @@ namespace CavesOfOoo.Rendering
                     if(slice<=6 && RaisedBower(zone,x,y,slice))
                     {
                         if(slice==5 && flat.NativeForeground && front && flat.Owner?.HasPart<FruitingBoughPart>()==true)
+                        {
                             front=At(PeatWorksPalette.Bower+4);
-                        else if(slice!=5 && !front && !detail)
-                            detail=At(PeatWorksPalette.Bower+slice-1);
+                            WatchRow=-1;
+                        }
+                        else if(slice!=5)
+                        {
+                            ForegroundBranch=At(PeatWorksPalette.Bower+slice-1);
+                            if (slice==2) WatchRow=1;
+                        }
                     }
                     // An adjacent occupied tile keeps its own silhouette.
                     if(slice<=6 && (!front || slice==5))return;
@@ -304,25 +329,9 @@ namespace CavesOfOoo.Rendering
                 else if (front && flat.NativeForeground && flat.Owner?.BlueprintName=="Tree"
                     && !flat.Owner.HasPart<FruitingBoughPart>())
                 {
+                    if (SourceAt(zone,x,y).kind==Source.Crown) WatchRow=-1;
                     front=At(SourceAt(zone,x,y).kind==Source.Crown ? PeatWorksPalette.GroveFrame(x,y)+4
                         : PeatWorksPalette.Woodland+Pattern(x,y)%8);
-                }
-                else if (!front && !detail && flat.LocalGround && flat.GroundKind==FlatPixelGreyboxGround.Ground
-                    && zone.TileState.Get(x,y) is not { IsEmpty:false })
-                {
-                    // Only the upper band reaches sideways. The trunk and
-                    // roots always stay within the tree's own solid cell.
-                    int row=y+1;
-                    if(SourceAt(zone,x,row).kind==Source.Crown)
-                    {
-                        detail=At(PeatWorksPalette.RoundedCrown(x,row,
-                            OverheadRoot(zone,x-1,row)==x,OverheadRoot(zone,x+1,row)==x));
-                    }
-                    else if(SourceAt(zone,x-1,row).kind==Source.Crown || SourceAt(zone,x+1,row).kind==Source.Crown)
-                    {
-                        int ownerX=OverheadRoot(zone,x,row);
-                        if(ownerX>=0)detail=At(PeatWorksPalette.GroveFrame(ownerX,row)+1+x-ownerX);
-                    }
                 }
                 return;
             }
@@ -447,6 +456,16 @@ namespace CavesOfOoo.Rendering
                             int cap=PeatWorksPalette.CapFrame(colony.Stage(zone,WorldClock.CurrentTick));
                             if (cap>=0) { ground=front; front=At(cap); }
                         }
+                        else if (!flat.Remembered && flat.Owner.GetPart<DestructiblePart>() is { } peat
+                            && peat.HP<peat.MaxHP && peat.MaxHP>0
+                            && SoddenCompositionPlan.IsWildernessZone(zone.ZoneID)
+                            && !SoddenDistrictPlan.IsSupportedZone(zone.ZoneID))
+                        {
+                            // Keep the continuous bank behind the torn edge.
+                            // Fog stores ordinary peat, never current HP.
+                            ground=front;
+                            front=At(PeatWorksPalette.CutFrame(WallArt.DamageStage(peat),variant));
+                        }
                         break;
                     case "DeadTree":
                         front = At(copse ? Wood(x,y)+4 : Snag(x,y)+PeatWorksPalette.Root);
@@ -489,6 +508,38 @@ namespace CavesOfOoo.Rendering
                 detail = Plank(zone,x,y,covered);
             }
             Fog?.Observe(x,y,surface);
+            if (flat.Owner?.BlueprintName=="DeadTree" || zone.ZoneID==Spivenor && flat.Owner?.BlueprintName=="Tree")
+                WatchRow=-1;
+            if (flat.Owner?.BlueprintName is not ("DeadTree" or "Tree"))
+            {
+                // Resolve only disclosed trees, independently of the ground
+                // being covered. The bottom middle slice is the solid trunk.
+                for (int row=0;row<=(copse ? 1 : 2) && !ForegroundBranch;row++)
+                for (int n=0;n<3;n++)
+                {
+                    int dx=n==0 ? 0 : n==1 ? -1 : 1;
+                    if (row==0 && dx==0) continue;
+                    int tx=x+dx,ty=y+row;
+                    var kind=SourceAt(zone,tx,ty).kind;
+                    if (kind==Source.Tree)
+                    {
+                        if (!copse && row==1)
+                            RearWood=At(PeatWorksPalette.RearWood+Pattern(tx,ty)%PeatWorksPalette.TreeCount*3+1-dx);
+                        ForegroundBranch=At((copse ? Wood(tx,ty)+(1-row)*3 : Snag(tx,ty)+(2-row)*3)+1-dx);
+                    }
+                    else if (kind==Source.Crown && row==1)
+                        ForegroundBranch=At(SpireTree(tx,ty)+1-dx);
+                    else continue;
+                    if (row==1 && dx==0 && !IsActor(flat))
+                    {
+                        // Two of the drowned silhouettes end below the
+                        // waterline cell's upper edge. Leave those bare.
+                        if (!copse || Pattern(tx,ty)%PeatWorksPalette.BoleCount is not (0 or 7))
+                            WatchRow=1;
+                    }
+                    break;
+                }
+            }
             if (woven || zone.ZoneID==Spivenor && flat.Owner?.BlueprintName=="Tree") return;
             if (quiet && flood && !detail && flat.Owner?.BlueprintName!="StairsDown" && FloodedSteps(zone,x,y))
                 detail=At(PeatWorksPalette.Descent);
@@ -501,7 +552,7 @@ namespace CavesOfOoo.Rendering
             bool actor = IsActor(flat);
             float opacity = 1;
             int nearest = int.MaxValue, glow = -1, wearDistance = int.MaxValue;
-            for (int row = -1; row <= (copse ? 1 : 2); row++)
+            for (int row = -1; row <= 1; row++)
             for (int col = -1; col <= 1; col++)
             {
                 // Prefer the trunk directly below, then the sideways boughs.
@@ -522,18 +573,6 @@ namespace CavesOfOoo.Rendering
                         return;
                     }
                 }
-                if (source.kind==Source.Crown && row==1 && !front && !actor && grass)
-                {
-                    detail=At(SpireTree(tx,ty)+1-dx);
-                    return;
-                }
-                if (row >= 0 && source.kind == Source.Tree)
-                {
-                    detail = At((copse ? Wood(tx,ty)+(1-row)*3 : Snag(tx,ty)+(2-row)*3) + (1-dx));
-                    if (front != null || actor) detailColor.a = .28f;
-                    return;
-                }
-                if (row>1) continue;
                 int slice = (1 - row) * 3 + (1 - dx);
                 int distance = dx * dx + row * row;
                 // Wear belongs to dry grass under a visible object. The water,
