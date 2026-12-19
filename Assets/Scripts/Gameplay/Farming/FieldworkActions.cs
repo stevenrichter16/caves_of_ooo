@@ -97,7 +97,7 @@ namespace CavesOfOoo.Core
                 var gathering = LocalGatheringClaims.CaptureHarvest(actor, owner, zone); bool removed = false;
                 tx.Do(null, () =>
                 {
-                    if (removed && owner.SpatialZone == null && zone.AddEntity(owner, cell.X, cell.Y))
+                    if (removed && owner.SpatialZone == null && zone.AddEntity(owner, cell.X, cell.Y, cell.Level))
                     { cell.Objects.Remove(owner); cell.Objects.Insert(Math.Min(index, cell.Objects.Count), owner); }
                     ZoneRenderHooks.MarkCellDirty(cell, "CropClearRollback");
                 });

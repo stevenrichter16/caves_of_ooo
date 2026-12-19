@@ -156,6 +156,9 @@ namespace CavesOfOoo.Rendering
 
         internal Tile UpperBody(Entity e) => e.BlueprintName switch
         {
+            "OverwritNewGrowth" when verge.Active && e.SpatialZone?.HasGreenfold==true &&
+                e.SpatialZone.GetEntityCell(e) is { Level:WalkLevel.Upper } shoot
+                => At(PeatWorksPalette.VergeSprig+Pattern(shoot.X,shoot.Y)%8),
             "TankBrocchinia" when summit!=Formation.None && e.SpatialZone?.GetEntityCell(e) is Cell cup
                 => At(PeatWorksPalette.Cup+Pattern(cup.X,cup.Y)%4),
             "StoneWall" when summit!=Formation.None => At(PeatWorksPalette.Windbreak+WindbreakDamage(e)),

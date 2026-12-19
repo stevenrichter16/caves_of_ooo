@@ -33,7 +33,7 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 06 gGggGggSsSSssSSSDDDD
 07 ggGTggSsssSSsSSDDDDD
 08 gggggSSSSSSSSSSDDDDD
-09 oOogSSSssssSSSSSDDDD
+09 ooogSSSssssSSSSSDDDD
 10 OoOoSSSsSSSSSSSSSDDD
 11 OOOOoSSsSSSSSSSSSSSS
 12 OOOOoSSSSSSSSSSSSSSb
@@ -45,6 +45,28 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 18 BBBBBBBBBBBBBBBBBBBB
 19 BBBBBBBBBBBBBBBBBBBB
 ```
+
+### Address review after the Overwrit
+
+The playtest map above records visits. Track the **current ground graphics** and **working upper routes** separately for each address below. Start with fresh seed 65, then check alternate layouts on other seeds. Tie each verified entry to a comparison and a movement test. Retain each address until both questions are settled. Count a protected flat site explicitly and explain the exception. Preserve already visited worlds.
+
+| Overwrit area | World addresses (x,y) | Ground comparison | Upper routes |
+|---|---|---|---|
+| Green Rim | (0,9) (1,9) (2,9) | [Greenfold](Verification/WorldVisualPass/Greenfold/README.md) and Lastlight, all three | Two stairs and two working beds at each address across seven seeds |
+| Dry Rim | (0,13) (1,13) (2,14) | Lastlight sampled the last two. Inspect (0,13) first. | Pending |
+| Pilgrimage Rim | (3,10) (4,11) (4,12) (3,13) (3,14) | Lastlight sampled the first three. Inspect the southern pair. | Pending. Keep the gathering at (4,12) open. |
+| Blank | (0–2,10) (0–1,11) (3,11) (0–3,12) (2,13) | (1,10) sampled. Preserve quiet ground across all eleven. | Deliberately flat |
+| Unsaying | (2,11) | Reserved outside the ordinary builder | Protected |
+
+Next review **all 377 remaining addresses** in the five previously improved biomes. The counts below are the starting scope. Carry forward verified evidence, recheck earlier single rises and account for special builders, settlements, named sites, mouths, edges and default layouts that can bypass ordinary generation. Use the address map above for the full inventory. Record each batch with its coordinates, generator, seed, both results and remaining gaps.
+
+| Biome | Addresses to check | Previously sampled | Ground graphics review | Playable height review |
+|---|---:|---:|---|---|
+| Grovelands | 43 | 39 | Pending | Pending |
+| Spread | 142 | 16 | Pending | Pending |
+| Sodden | 63 | 12 | Pending | Pending |
+| Beating | 107 | 24 | Pending | Pending |
+| Stump | 22 | 9 | Pending | Pending |
 
 ## Review queue
 
@@ -491,3 +513,9 @@ Steven moved [Combat Momentum](COMBAT-MOMENTUM.md) ahead of the next raised farm
 - [Ground comparisons, walk, damage and checks](Verification/WorldVisualPass/Lastlight/README.md). The prior pass missed the three inhabited rims. Removed black backings under plants and cave stairs. The northern and eastern Green Rim at (0,9) and (2,9) show the last shoots of the grove. Dry Rim at (1,13) and (2,14) uses a thin sandy shoulder and twig fans. Pilgrimage Rim at (3,10), (4,11) and (4,12) faces the Spread. The gathering keeps its two benches, unlettered stone and Margincress. The Blank at (1,10) is an unchanged control.
 - Seed 65 has now been sampled at 108/400 addresses and at least once in each of the 31 surface types. The map above also catches up with the nine Stump visits recorded in Sprayfall, Heartwood and Skycup. These counts include controlled arrivals. Most individual addresses and special layouts still need review.
 - Next try a harvest bank on fresh Green Rim. Preserve old visits, the quiet interior, gathering and reserved Unsaying. Test actual use, ordinary climbs and descents, the remaining lower route, cave stairs, edits and Continue. Follow with Dry Rim and Pilgrimage Rim, then revisit the early isolated rises.
+
+### Overwrit · Greenfold
+
+- [Three working banks, film, controls and verification](Verification/WorldVisualPass/Greenfold/README.md). On seed 65 the cave at (0,9) keeps its low approach below the high Hollowchime bed. The planting ground at (1,9) takes carried seed. At (2,9) the Greybladder bank bends along the east edge. Harvested there, loaded the save, picked up both items, descended and took the seed to (1,9). Planted, watered and walked down the far side. Travel between locations was staged.
+- All 21 populated Green Rim checks over seven seeds fitted two usable beds and two routes. The nine wild pairs stayed in place horizontally. The other twelve gained open soil. Nine cave descents remained reachable. Existing visits retain their saved layouts. Keep the Blank, Unsaying and gathering intact.
+- Adding (1,9) brings the running total to 109/400 sampled locations, including 9/23 in the Overwrit. The 31/31 count is surface types sampled. See the [address review](#address-review-after-the-overwrit) for the distinct graphics and height checks still needed. Next inspect (0,13) before adding useful height on Dry Rim, then cover Pilgrimage Rim and revisit all five earlier biomes.

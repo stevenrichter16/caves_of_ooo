@@ -32,7 +32,7 @@ namespace CavesOfOoo.Core
                 restored = true;
                 foreach (var product in products)
                     if (product.SpatialZone == zone) zone.RemoveEntity(product);
-                if (removed && source.Owner.SpatialZone == null && zone.AddEntity(source.Owner, source.Cell.X, source.Cell.Y))
+                if (removed && source.Owner.SpatialZone == null && zone.AddEntity(source.Owner, source.Cell.X, source.Cell.Y, source.Cell.Level))
                 {
                     // Restore the source's cell ordering as well as its identity.
                     source.Cell.Objects.Remove(source.Owner);
@@ -78,7 +78,7 @@ namespace CavesOfOoo.Core
                 transaction.Do(null, restore);
                 foreach (var product in products)
                 {
-                    if (!source.Current() || !zone.AddEntity(product, source.Cell.X, source.Cell.Y))
+                    if (!source.Current() || !zone.AddEntity(product, source.Cell.X, source.Cell.Y, source.Cell.Level))
                     { restore(); return Reject(crop, actor, "yield-placement"); }
                 }
                 if (!source.Current() || !zone.RemoveEntity(source.Owner))
@@ -184,7 +184,7 @@ namespace CavesOfOoo.Core
                 if (actor == null) return !harvest && stage >= 1;
                 var actorCell = zone.GetEntityCell(actor);
                 return harvest && stage == 2 && ReferenceEquals(SettlementRuntime.ActiveZone, zone)
-                    && actor.SpatialZone == zone && actorCell != null && actorCell.Objects.Contains(actor)
+                    && actor.SpatialZone == zone && actorCell != null && actorCell.Level == Cell.Level && actorCell.Objects.Contains(actor)
                     && !CombatSystem.IsDeathHandled(actor) && (!(actor.GetStat("Hitpoints") is Stat hp) || hp.Value > 0)
                     && Math.Abs(actorCell.X - Cell.X) <= 1 && Math.Abs(actorCell.Y - Cell.Y) <= 1;
             }

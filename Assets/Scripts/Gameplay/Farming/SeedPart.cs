@@ -75,7 +75,7 @@ namespace CavesOfOoo.Core
                     for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++)
                     {
                         if (dx == 0 && dy == 0) continue;
-                        var bed = zone.GetCell(standing.X + dx, standing.Y + dy);
+                        var bed = zone.GetCell(standing.X + dx, standing.Y + dy, standing.Level);
                         if (!CanPlantAt(zone, bed, true)) continue;
                         string bearing = SoundingRodPart.Bearing(dx, dy);
                         actions.AddActionWithHint("PlantAdjacent", "plant in the bed to the " + bearing,
@@ -173,7 +173,7 @@ namespace CavesOfOoo.Core
                 return false;
             }
 
-            Cell cell = zone.GetCell(pos.x, pos.y);
+            Cell cell = actorCell == null ? null : zone.GetCell(pos.x, pos.y, actorCell.Level);
             var (code, reason) = GroundRefusal(zone, cell, adjacent);
             if (reason != null)
             {
@@ -243,7 +243,7 @@ namespace CavesOfOoo.Core
                     ZoneRenderHooks.MarkCellDirty(pos.x, pos.y, "PlantRollback");
                 };
                 transaction.Do(null, restore);
-                if (!zone.AddEntity(crop, pos.x, pos.y))
+                if (!zone.AddEntity(crop, pos.x, pos.y, cell.Level))
                 { restore(); Reject(actor, "placement_refused", "The seed cannot take root here."); return false; }
                 placed = true;
                 if (!CropTime.Reconcile(planted, zone, WorldClock.CurrentTick))

@@ -59,6 +59,7 @@ namespace CavesOfOoo.Core
                     zone.GenReservedCells.Add((x + dx, y + dy));
             }
             Plan = plan;
+            if (plan.Formation == OverwritFormation.GreenRim) zone.PendingGreenfold = plan;
             Diag.Record("worldgen", "OverwritCompositionPlanned", payload: new {
                 zoneId = zone.ZoneID, seed, role = plan.Role.ToString(), formation = plan.Formation.ToString(),
                 objects = staged.Count - Zone.Width * Zone.Height });

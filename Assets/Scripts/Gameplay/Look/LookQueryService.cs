@@ -86,6 +86,15 @@ namespace CavesOfOoo.Core
                     if (stairs && !upper && primary?.HasTag("Terrain")==true) subject=salt ? "rock-cut steps" : bank || crossing || peat || copse ? "timber steps" : "stone stairs";
                     header=$"[{x},{y}] {surface} / {subject}";
                     if (primary==null) summary=salt ? "Sun-baked limestone above the open pan." : copse ? (knoll ? "A dry hump among drowned trunks." : upper ? "Split planks above the shallows." : "The channel continues under the boards.") : peat ? "A dry shelf above the peat cutting." : bank ? "A raised field beside the wagon lane." : crossing ? "Dry boards above the mire." : shared ? "The bridge spans the road." : "A raised stone court.";
+                    if (zone.HasGreenfold)
+                    {
+                        bool bare=primary==null || primary.BlueprintName=="OverwritGround";
+                        bool bed=upper && CultivatedSoilPart.IsCultivated(zone,cell);
+                        string place=stairs ? "Timber steps" : "Green Rim bank";
+                        header=$"[{x},{y}] {place} / {(bare ? (bed ? "cultivated soil" : "moss") : primary.GetDisplayName())}";
+                        if(bare)summary=stairs ? "Timber steps lead up to the growing beds."
+                            : bed ? "The soil here is ready for seed." : "The last roots of the grove hold this bank together.";
+                    }
                     if (zone.HasSkycup)
                     {
                         bool bare=primary==null || !upper && primary.BlueprintName=="TepuiStone";

@@ -9,26 +9,28 @@ namespace CavesOfOoo.Tests
     /// and a surviving ordinary cave staircase. Exact seeds are Unity-authoritative.</summary>
     public sealed class BiomeCropWorldCensusTests
     {
-        static HashSet<(int,int)> Flood(Zone zone,int x,int y)
+        static HashSet<Cell> Flood(Zone zone,int x,int y)
         {
-            var seen=new HashSet<(int,int)>();var queue=new Queue<(int x,int y)>();seen.Add((x,y));queue.Enqueue((x,y));
+            var start=zone.GetCell(x,y);
+            var seen=new HashSet<Cell>{start};
+            var queue=new Queue<Cell>();queue.Enqueue(start);
             while(queue.Count>0)
             {
                 var at=queue.Dequeue();foreach(var d in new[]{(1,0),(-1,0),(0,1),(0,-1)})
                 {
-                    var next=(at.x+d.Item1,at.y+d.Item2);var cell=zone.GetCell(next.Item1,next.Item2);
-                    if(cell!=null&&!cell.BlocksMovement()&&seen.Add(next))queue.Enqueue(next);
+                    var cell=zone.StepDestination(at,at.X+d.Item1,at.Y+d.Item2);
+                    if(cell!=null&&!cell.BlocksMovement()&&seen.Add(cell))queue.Enqueue(cell);
                 }
             }
             return seen;
         }
-        static void Record(Zone zone,HashSet<(int,int)> reached,HashSet<string> found)
+        static void Record(Zone zone,HashSet<Cell> reached,HashSet<string> found)
         {
             foreach(var owner in zone.GetReadOnlyEntities())
             {
                 if(owner.GetPart<CropPart>() is not CropPart crop)continue;
                 var definition=BiomeCropCatalog.ByBlueprint(owner.BlueprintName);if(definition==null)continue;
-                Assert.True(reached.Contains(zone.GetEntityPosition(owner)),owner.BlueprintName+" cannot be reached in "+zone.ZoneID);
+                Assert.True(reached.Contains(zone.GetEntityCell(owner)),owner.BlueprintName+" cannot be reached in "+zone.ZoneID);
                 Assert.True(CultivatedSoilPart.IsCultivated(zone,zone.GetEntityCell(owner)));
                 if(crop.GrowthStage==2)found.Add(definition.Id);
             }
@@ -59,7 +61,7 @@ namespace CavesOfOoo.Tests
                     var surface=surfaceArrival.NewZone;
                     var surfaceReach=Flood(surface,surfaceArrival.NewPlayerX,surfaceArrival.NewPlayerY);
                     var stair=surface.GetReadOnlyEntities().FirstOrDefault(e=>e.HasPart<StairsDownPart>()
-                        &&surfaceReach.Contains(surface.GetEntityPosition(e)));
+                        &&surfaceReach.Contains(surface.GetEntityCell(e)));
                     if(stair==null){Assert.True(surface.RemoveEntity(player));continue;}
                     var at=surface.GetEntityPosition(stair);Assert.True(surface.MoveEntity(player,at.x,at.y));
                     var zone=surface;
@@ -68,7 +70,7 @@ namespace CavesOfOoo.Tests
                         var currentPosition=zone.GetEntityPosition(player);
                         var walkable=Flood(zone,currentPosition.x,currentPosition.y);
                         var depart=zone.GetReadOnlyEntities().FirstOrDefault(e=>e.HasPart<StairsDownPart>()
-                            &&walkable.Contains(zone.GetEntityPosition(e)));
+                            &&walkable.Contains(zone.GetEntityCell(e)));
                         Assert.NotNull(depart,zone.ZoneID+": lower stair is not reachable from actual arrival");
                         var p=zone.GetEntityPosition(depart);Assert.True(zone.MoveEntity(player,p.x,p.y));
                         var arrive=ZoneTransitionSystem.TransitionPlayerVertical(player,zone,true,p.x,p.y,manager);

@@ -149,11 +149,26 @@ namespace CavesOfOoo.Tests
         {
             manager = OverworldZoneManager.CreateDetached(content.Factory, 65, true); zone = manager.GetZone(id); manager.SetActiveZone(zone); Reveal(zone);
             Assert.True(Supported(zone)); var crops = zone.GetReadOnlyEntities().Where(e => e.BlueprintName == cropName).ToArray(); Assert.AreEqual(2, crops.Length);
+            var art = typeof(ZoneRenderer).Assembly.GetType("CavesOfOoo.Rendering.ArchwayArt");
+            using var sheet = zone.HasGreenfold ? (IDisposable)Activator.CreateInstance(art, I, null, new object[] { zone }, null) : null;
+            Tile UpperItem(Entity e) => (Tile)art.GetMethod("Item", I).Invoke(sheet, new object[] { e });
             foreach (var crop in crops)
             {
                 var c = zone.GetEntityCell(crop); var floor = c.Objects.Single(e => e.BlueprintName == Floor);
                 var soil = floor.GetPart<CultivatedSoilPart>(); Assert.NotNull(soil); Assert.AreSame(floor, soil.ParentEntity); Assert.True(floor.HasTag("Plantable"));
-                Assert.False(Ground(out _, out _, c.X, c.Y)); Assert.False(View(c.X, c.Y).LocalGround); Assert.AreSame(crop, View(c.X, c.Y).Owner);
+                Assert.False(Ground(out _, out _, c.X, c.Y)); Assert.False(View(c.X, c.Y).LocalGround);
+                if (zone.HasGreenfold)
+                {
+                    Assert.AreEqual(WalkLevel.Upper, c.Level);
+                    Assert.True(zone.GetCell(c.X, c.Y).IsFoundation);
+                    Assert.IsNull(View(c.X, c.Y).Owner, "The ground presentation must not duplicate the upper crop.");
+                    var bed = UpperItem(floor);
+                    var plant = UpperItem(crop);
+                    Assert.NotNull(bed.sprite);
+                    Assert.NotNull(plant.sprite);
+                    Assert.AreNotSame(bed.sprite, plant.sprite);
+                }
+                else Assert.AreSame(crop, View(c.X, c.Y).Owner);
                 Assert.False(Subject(floor, c.X, c.Y));
             }
             var plain = zone.GetReadOnlyEntities().First(e => e.BlueprintName == Floor && !e.HasPart<CultivatedSoilPart>() && zone.GetEntityCell(e).Objects.Count == 1);

@@ -68,7 +68,7 @@ namespace CavesOfOoo.Core
                 || VesselInvalid(actor, vessel, out var skin, out var liquid) != null) return;
             foreach (var direction in Directions)
             {
-                var owner = VisibleCrop(zone, zone.GetCell(from.X + direction.X, from.Y + direction.Y));
+                var owner = VisibleCrop(zone, zone.GetCell(from.X + direction.X, from.Y + direction.Y, from.Level));
                 if (owner == null) continue;
                 var choice = PackChoice(actor, vessel, zone, owner, skin?.Charges ?? liquid.Volume, out long remaining, out long added);
                 if (choice == null) continue;

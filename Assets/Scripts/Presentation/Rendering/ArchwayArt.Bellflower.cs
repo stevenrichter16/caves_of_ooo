@@ -67,7 +67,17 @@ namespace CavesOfOoo.Rendering
                             Dot(i-1,j,0x86a941);
                             c=0x7c9932;
                         }
-                        if(soil==-2)
+                        if(soil==-3)
+                        {
+                            // Thin moss and light flecks of the scraped soil
+                            // remain in the last rooted turf before the Blank.
+                            int grain=Fleck(u/10,(v+u/7)/6);
+                            c=grain%5==0 ? 0x72813b : patch%5==0 ? 0x647b34 : 0x637633;
+                            if(n%17==1)c=0x52612e;
+                            if(n%37==0)c=0x91a348;
+                            if(grain%9==1 && (u/2+v)%6==0)c=n%3==1 ? 0xb0a588 : 0x8b8c53;
+                        }
+                        else if(soil==-2)
                         {
                             // Water-worn gravel and low sedge on the broad
                             // patches. Leave tread entries and edge lights free.
@@ -127,6 +137,15 @@ namespace CavesOfOoo.Rendering
                         if(n%8==1) c=0x614324;
                         if(j>=Lift-fringe)c=j==Lift-fringe ? 0x435220 : n%3==0 ? 0x587220 : 0x475d1a;
                         if(j>=Lift-2)c=n%4==0 ? 0x667e22 : 0x839b2d;
+                        if(soil==-3 && j<Lift-fringe)
+                        {
+                            // Fine chalk courses broken by curving roots.
+                            int seam=(j+streak%2)%4;
+                            int root=(u+(j/3)+Fleck(u/18,y)%5)%16;
+                            c=j<7 ? 0x48392b : seam==0 ? 0x715339 : n%4==0 ? 0xb0976e : 0x967351;
+                            if(root==1 || (root==4 && j>8))c=0x59412c;
+                            if(root==2)c=j<7 ? 0x6e5335:0xc9945d;
+                        }
                         Dot(i,j+toe,c);
                     }
                     if(!steps && d>1 && Fleck(u/3,y)%7==0)
