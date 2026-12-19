@@ -1,5 +1,7 @@
 # World visuals • December 18 pass
 
+[Building and terrain sprite handoff](BUILDING-SPRITE-HANDOFF.md) · Read before drawing or placing a building. Includes the composable parts, examples and playtest checklist.
+
 Steven approved new layouts for newly generated chunks, beginning with Tendril Fen. Follow [the biome design plan](DesignLab/BIOME-LAYOUTS.md) for recognizable destinations, useful relationships, combat routes and quiet space. Preserve visited chunks, saves, protected places and working seasonal states. Record actual play and art gaps here. The seasonal gameplay queue is on hold.
 
 ## Scope
@@ -477,3 +479,9 @@ Steven moved [Combat Momentum](COMBAT-MOMENTUM.md) ahead of the next raised farm
 - [Scrub and forest floor comparisons, buildings and water](Verification/WorldVisualPass/Skycup/README.md). First seed 65 visits to north, east and south Summit Scrub at (3,2), (4,3) and (3,4), plus Rim Forest at (2,3). Ground first, then separate water and shelter ledges. Older flat visits retain the terrain configuration. The connected brine on eastern Grainfield now has a shoreline.
 - All four ordinary summit addresses at seven seeds had a pair of useful rises, each with two flights. The lower routes kept all 11 cave descents. Shelter roofs and breakable walls rise above the platform. The player stays on the ground or the single upper floor.
 - Sampled 100/400 surface addresses and 27/31 variation types. Next check Overwrit’s three rims on foot, including the last inhabited approach. Keep the Blank empty. Revisit the early isolated rises after Overwrit. Named sites, caves and the remaining individual addresses still need separate review.
+
+### Summit building sprites · Joinery
+
+- [Sprite handoff](BUILDING-SPRITE-HANDOFF.md) and [live assembly, damage and restart evidence](Verification/WorldVisualPass/Joinery/README.md). All future buildings need independently reusable wall, roof and floor or ground pieces. Each new summit shelter now has three wall blocks, nine boards and nine roof sections. One old visit kept its original shade provider and all 2,219 survey records.
+- Walked into the aid shelter at (3,4), took its bandage and broke one roof section and a different floor tile. The 2,234 surveyed rows matched after a full restart. Walked out by the side steps. Climbed to the timber store at (2,3), took the timber and walked down the other way. Tests covered 28 populated maps across seven seeds and a wider porch.
+- The same four summit locations were revisited. Totals remain 100/400 seed 65 locations and 27/31 surface types sampled. Next check the ground art in the three Overwrit rim variations. Preserve the Blank and protected sites. Review earlier detached rises and legacy buildings when returning to each variation.

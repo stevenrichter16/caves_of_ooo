@@ -1,5 +1,7 @@
 # Walkable Upper Levels, Bridges and Underpasses
 
+[Building and terrain sprite handoff](BUILDING-SPRITE-HANDOFF.md) · Read before drawing or placing a building. Includes the composable parts, examples and playtest checklist.
+
 Steven’s main priority from December 18. The first playable crossing is on the Old Road in Archway. [See both routes and the storage test](Verification/WorldVisualPass/Archway/README.md). Ground and upper floor share one view, one clock and one zone. Cave depth keeps its existing meaning.
 
 ## Four references, four uses
@@ -32,6 +34,8 @@ Every raised area must be reachable from ordinary ground and have a way back. Re
 For every rise, name who uses it and what changes if the ground is flat. A useful route, harvest, refuge or work surface for a player or creature is enough. Combine uses where the place supports them. Demonstrate an AI use with an actual actor. Repair or skip placements that fail either requirement. Before allowing support removal, protect the final route or provide a second one.
 
 **One walkable level above ground.** The player can stand on the ground or one block above it. A staircase always joins the ground to that single upper height. Never stack platforms or run stairs from one top to a higher top. When a chunk would benefit from more high ground, redesign the layout to fit separate platforms with a stretch of ordinary ground between them. Verify each platform independently for access, use and return after population and Continue.
+
+**Every building is assembled from blocks.** Lay a footprint with real floor or ground tiles, wall sections, openings and independently placed roof sections. Reuse the individual sprites by material and role. A complete building illustration, including one divided into a fixed grid of fragments, does not meet this rule. One block can change state or disappear without erasing the other layers. The placement data supplies the shape. Test a second footprint with the same components, local damage, sight, walking and a saved edit. Apply this rule to houses, shops, workshops, shelters and infrastructure across biomes.
 
 **Buildings on platforms.** Houses, workshops and infrastructure can stand on a raised surface. Their walls, blocks, beams and roofs may extend higher. The entrance, interior floor and usable workstations stay at platform height. No wall cap, roof, stair, ladder or other route can give the player a walkable cell above that level.
 
@@ -210,6 +214,10 @@ Keep a full seam at ground level close to the crossing. Work the other two from 
 [Ground comparisons, shelters and walks](Verification/WorldVisualPass/Skycup/README.md). The exposed shelf keeps a real tank-brocchinia, with a side flight at each end. The second shelf carries a stone windbreak, overhead shelter and supplies, reached from the front or side. In the forest, the shingled store holds timber. Scrub travelers find a bandage. Each zone keeps its ground-level refuges and through routes.
 
 Use buildings where they earn their footprint. A house, workshop, wall or other infrastructure can stand above the first rise when it fits the place. Keep the door, work and any walkable interior on that same upper floor. Check the full route with the structure in place. Its roof, wall caps and any higher storey have no walking cells.
+
+## Joinery · Building blocks
+
+[Recipe and verification](Verification/WorldVisualPass/Joinery/README.md). The summit’s first-aid shelter and timber store use the same floorboards, sill, posts, pitched ends, gables, beams and signs. Each square of a new roof shields only the tile below it. A broken board exposes the existing platform, leaving the supporting stone and the overhead panel in place. The terrace itself remains a single walkable rise. Keep the two-way stairs and usable ground after placing the whole structure.
 
 ## Next playable places
 

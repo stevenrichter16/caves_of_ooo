@@ -30,7 +30,7 @@ namespace CavesOfOoo.Core
 
         // Fixed public shade shares the kit's normal cover and damage rules.
         // The public fixture cannot be packed into an extra kit.
-        static Entity FixedCanopy(EntityFactory factory,string marker,string name,string description)
+        internal static Entity FixedCanopy(EntityFactory factory,string marker,string name,string description)
         {
             var cloth=factory.CreateEntity("CampAwning");
             if(cloth?.GetPart<PackableFixturePart>() is not PackableFixturePart kit ||

@@ -213,13 +213,11 @@ namespace CavesOfOoo.Core
                     if(e.HasPart<StairsDownPart>() && !low.Contains(GetEntityCell(e)))return false;
                 if(!PlaceEntity(cup,GetCell(source.X,source.Y,high)))return false;
                 int x=stop.X,y=stop.Y;
-                var cloth=FixedCanopy(factory,SummitCloth,forest?"timber shelter":"summit shelter",
-                    "A low roof tied into a stone windbreak. The nine squares beneath it give overhead cover.");
                 var box=factory.CreateEntity("Crate");
+                var sign=forest ? BuildingBlocks.Sign.Timber : BuildingBlocks.Sign.Aid;
                 if(box?.GetPart<ContainerPart>()?.AddItem(factory.CreateEntity(forest?"SalvagedTimber":"KnotflaxBandage"))!=true ||
-                   !Fixture(cloth,x,y) || !Fixture(box,x+2*stop.Side,y))return false;
-                for(int i=x-1;i<=x+1;i++)
-                    if(!Fixture(factory.CreateEntity("StoneWall"),i,y-2))return false;
+                   !BuildingBlocks.Porch(factory,x-1,y-1,3,3,sign,Fixture) ||
+                   !Fixture(box,x+2*stop.Side,y))return false;
                 var both=SurfaceReach(origin,true);
                 for(int j=y-1;j<=y+1;j++)for(int i=x-1;i<=x+1;i++)
                     if(!both.Contains(GetCell(i,j,high)) || !ShadePart.CoversFromAbove(this,GetCell(i,j,high)))return false;

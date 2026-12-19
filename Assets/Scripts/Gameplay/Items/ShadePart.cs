@@ -91,7 +91,7 @@ namespace CavesOfOoo.Core
 
         public string DescribeState(DescribeContext context)
             => Shading
-                ? "It shades the ground " + (Math.Min(Radius, MaxRadius) == 1 ? "under it and the cells around it" : "within " + Math.Min(Radius, MaxRadius) + " cells of it") + " from the glare, for whoever stands there." + (Shades(context) ? " You are standing in it." : "")
+                ? Radius==0 ? "This panel shades only the square beneath it." : "It shades the ground " + (Math.Min(Radius, MaxRadius) == 1 ? "under it and the cells around it" : "within " + Math.Min(Radius, MaxRadius) + " cells of it") + " from the glare, for whoever stands there." + (Shades(context) ? " You are standing in it." : "")
                 : null;
 
         /// <summary>How the shade works and what it is for, from the live constants (the owner, 2026-11-21). It offers no verbs of its own: the kit rows carry the "right now" line.</summary>
@@ -99,6 +99,11 @@ namespace CavesOfOoo.Core
         {
             int reach = Math.Min(Radius, MaxRadius);
             bool standing = !PackableFixturePart.IsInertKit(ParentEntity) && ParentEntity?.SpatialZone != null;
+            if(reach==0 && BuildingBlocks.Roofing(ParentEntity)!=BuildingBlocks.Roof.None)
+            {
+                guide.How.Add("Stand under this roof section to block a sky-sari’s dive. Adjacent sections give their own cover.");
+                return;
+            }
             guide.How.Add((standing ? "Stand under it: it shades" : "Set it down and stand under it: it shades") + " its own cell and the cells within " + reach + " of it.");
             guide.How.Add("An intact canopy blocks a sky-sari’s dive over the ground it covers. The bird can still approach on foot.");
             guide.Limits.Add("In the Beating at the Height of the day, bareheaded in the open you gain a stack of Parched every " + BeatingGlareSystem.ExposureTurnsPerStack + " turns, and under shade the count does not run. A hat or a roof does the same. Carried or taken up, it shades nothing.");

@@ -13,6 +13,71 @@ namespace CavesOfOoo.Rendering
         private Tile upperShade;
         private bool cutaway;
 
+        // Structural owners and actors can share a cell. Sort local building
+        // layers together between the platform and the character sprites.
+        private GameObject buildingRoot;
+        private Tilemap planks,frames,roofing,signage;
+        private readonly HashSet<Vector3Int> buildingCells=new HashSet<Vector3Int>();
+
+        private void BeginBuildingLayers()
+        {
+            buildingRoot=new GameObject("Upper building blocks");
+            buildingRoot.layer=GameplayRenderLayers.WorldLayer;
+            buildingRoot.transform.SetParent(_overlayTilemap.transform.parent,false);
+            var group=buildingRoot.AddComponent<UnityEngine.Rendering.SortingGroup>();
+            group.sortingOrder=OverlaySortingOrder+2;
+            Tilemap Layer(string name,int order)
+            {
+                var map=LeafLayer(name,order);
+                map.transform.SetParent(buildingRoot.transform,false);
+                map.transform.localPosition=Vector3.up*(ArchwayArt.Lift/16f);
+                return map;
+            }
+            planks=Layer("Boards and masonry",0);
+            frames=Layer("Posts",1);
+            roofing=Layer("Roof sections",2);
+            signage=Layer("Trade signs",3);
+        }
+
+        private void EndBuildingLayers()
+        {
+            if(!buildingRoot)return;
+            buildingRoot.SetActive(false);
+            if(Application.isPlaying)Destroy(buildingRoot);else DestroyImmediate(buildingRoot);
+            buildingRoot=null;
+            buildingCells.Clear();
+            planks=frames=roofing=signage=null;
+        }
+
+        private void DrawBuilding(Cell deck,Vector3Int pos,Color tint,ref Entity owner)
+        {
+            ArchwayArt.Layers layers=default;
+            Tile wall=null;
+            if(deck!=null)
+            {
+                int x=deck.X,y=deck.Y;
+                bool back=upperZone.GetCell(x,y-1) is { IsVisible:true,Explored:true } &&
+                    upperZone.GetCell(x,y-1,WalkLevel.Upper) is { IsVisible:true,Explored:true };
+                layers=upperArt.BuildingAt(deck,back);
+                if(owner?.BlueprintName=="StoneWall")
+                {
+                    wall=_peatWorks?.UpperBody(owner);
+                    if(wall)owner=null;
+                }
+                if(BuildingBlocks.Flooring(owner)!=BuildingBlocks.Deck.None ||
+                   BuildingBlocks.Roofing(owner)!=BuildingBlocks.Roof.None)owner=null;
+            }
+            // Only touch all four maps for a real module or a former one
+            // that must disappear because of fog, damage or removal.
+            if(wall || layers.Floor || layers.Post || layers.Overhead || layers.Detail)
+                buildingCells.Add(pos);
+            else if(!buildingCells.Remove(pos))return;
+            PutUpper(planks,pos,wall ?? layers.Floor,tint);
+            PutUpper(frames,pos,layers.Post,tint);
+            PutUpper(roofing,pos,layers.Overhead,tint);
+            PutUpper(signage,pos,layers.Detail,tint);
+        }
+
         private void BeginUpperFloor(Zone zone)
         {
             if (zone?.UpperLayout==null) zone=null;
@@ -21,6 +86,7 @@ namespace CavesOfOoo.Rendering
             if (zone==null) return;
             upperZone=zone;
             upperArt=new ArchwayArt(zone);
+            if(zone.HasSkycup)BeginBuildingLayers();
             masonry=LeafLayer("Raised masonry",OverlaySortingOrder+1);
             // A standing creature at a stair foot belongs above its treads.
             // Keep the vault itself in front of brush on the low street behind.
@@ -42,6 +108,7 @@ namespace CavesOfOoo.Rendering
                 else DestroyImmediate(layer.gameObject);
             }
             masonry=streetSteps=upperObjects=upperLids=upperShadows=null;
+            EndBuildingLayers();
             upperShade=null;
             cascadeLayer=null;
             cascade?.Release();
@@ -72,16 +139,16 @@ namespace CavesOfOoo.Rendering
             var timber=Color.Lerp(Color.white,new Color(.68f,.76f,.83f),night);
             bool changed=cutaway!=open;
             cutaway=open;
-            bool hasCloth=upperZone.HasDunePass || upperZone.HasWaystation || upperZone.HasSkycup;
-            bool clothChanged=hasCloth && upperArt.RefreshAwning(upperZone);
+            bool hasCloth=upperZone.HasDunePass || upperZone.HasWaystation;
+            bool clothChanged=(hasCloth || upperZone.HasSkycup) && upperArt.RefreshAwning(upperZone);
             foreach (var pair in upperArt.Floor)
             {
                 var (x,y)=pair.Key;
                 bool span=plan.TrySupport(x,y,out var support) && support==UpperSupport.Span;
                 bool rimBack=!span && y>0 && !plan.TrySupport(x,y-1,out _);
                 bool hasCut=upperArt.Cuts.TryGetValue(pair.Key,out var cut);
-                if (dirty!=null && !(hasCut && dirty.Contains(y*Zone.Width+cut.stairX)) && !(changed && span) && !(rimBack && dirty.Contains((y-1)*Zone.Width+x)) && !dirty.Contains(y*Zone.Width+x)
-                    && !(clothChanged && (upperArt.UnderAwning(x,y) || upperArt.BehindShelter(x,y)))) continue;
+                if (dirty!=null && !(hasCut && dirty.Contains(y*Zone.Width+cut.stairX)) && !(changed && span) && !((rimBack || buildingRoot) && dirty.Contains((y-1)*Zone.Width+x)) && !dirty.Contains(y*Zone.Width+x)
+                    && !(clothChanged && upperArt.UnderAwning(x,y))) continue;
                 var baseCell=upperZone.GetCell(x,y);
                 var deck=upperZone.GetCell(x,y,WalkLevel.Upper);
                 var pos=new Vector3Int(x,Zone.Height-1-y,0);
@@ -112,15 +179,15 @@ namespace CavesOfOoo.Rendering
 
                 Entity owner=visible && deck!=null && deck.IsVisible && deck.Explored
                     ? UpperOwner(deck) : null;
+                if(buildingRoot)
+                    DrawBuilding(visible && deck is { IsVisible:true,Explored:true } ? deck : null,pos,tint,ref owner);
                 Tile tile=null;
                 Tile lids=null;
                 if (owner!=null && !upperArt.IsAwning(owner) && _flatActorObserver?.Invoke(upperZone,owner,x,y)!=true)
                 {
                     // This yard has separate tied and empty sacks. The common
                     // bag frame would hide changes to the actual contents.
-                    if(upperZone.HasSkycup && owner.BlueprintName=="StoneWall")
-                        tile=upperArt.ShelterWall(owner,x,y);
-                    if(!tile)tile=(upperZone.HasHeadgate || upperZone.HasBellflower || upperZone.HasStubble || upperZone.HasWillowbank) && owner.BlueprintName=="Sack"
+                    tile=(upperZone.HasHeadgate || upperZone.HasBellflower || upperZone.HasStubble || upperZone.HasWillowbank) && owner.BlueprintName=="Sack"
                         ? upperArt.Item(owner) : _peatWorks?.UpperBody(owner);
                     if (!tile && owner.HasTag("Creature") && _flatPixelGreybox!=null &&
                         _flatPixelGreybox.TryGetPresentationSubjectSprite(upperZone,owner,x,y,out var sprite,out _))

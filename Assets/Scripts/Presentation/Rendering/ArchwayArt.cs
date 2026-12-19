@@ -241,7 +241,7 @@ namespace CavesOfOoo.Rendering
                 }
             }
             if(zone.HasWaystation) MakeStationTiles(pixels,zone);
-            else if(zone.HasSkycup) MakeShelter(pixels,zone);
+            else if(zone.HasSkycup) MakeBuildingTiles(pixels,forest);
             if(zone.HasDunePass || zone.HasFirebreak) MakeDuneTiles(pixels,layout);
             sheet.SetPixels32(pixels);
             sheet.Apply(false,true);

@@ -153,43 +153,156 @@ namespace CavesOfOoo.Tests
         }
 
         [TestCase(North)][TestCase(Forest)]
-        public void RoofFollowsTheVisibleShelterAndLiveWindbreak(string id)
+        public void RoofAndFloorRenderSeparatelyAndRespectVisibility(string id)
         {
             using var scope=new DensityLootTestScope();
             var world=OverworldZoneManager.CreateDetached(scope.Factory,65,true);
             var z=world.GetZone(id);
-            var cloth=z.GetReadOnlyEntities().Single(e=>e.BlueprintName=="CampAwning" && z.LevelOf(e)==High);
-            var peg=z.GetEntityCell(cloth);
-            var back=z.GetCell(peg.X,peg.Y-2,High);
-            var wall=back.Objects.Single(e=>e.BlueprintName=="StoneWall");
-            var artType=typeof(ZoneRenderer).Assembly.GetType("CavesOfOoo.Rendering.ArchwayArt");
+            var art=typeof(ZoneRenderer).Assembly.GetType("CavesOfOoo.Rendering.ArchwayArt");
             const BindingFlags flags=BindingFlags.Instance|BindingFlags.NonPublic;
-            using var sheet=(System.IDisposable)System.Activator.CreateInstance(artType,
+            using var sheet=(System.IDisposable)System.Activator.CreateInstance(art,
                 flags|BindingFlags.Public,null,new object[]{z},null);
-            bool Refresh()=>(bool)artType.GetMethod("RefreshAwning",flags).Invoke(sheet,new object[]{z});
-            object Roof()=>artType.GetMethod("ShelterWall",flags).Invoke(sheet,new object[]{wall,back.X,back.Y});
-            var ground=z.GetCell(peg.X,peg.Y);
-            peg.Explored=ground.Explored=ground.IsVisible=true;
-            peg.IsVisible=false;
-            Refresh();
-            Assert.IsNull(Roof());
-            peg.IsVisible=true;
-            Assert.True(Refresh());
-            var whole=Roof();
-            Assert.NotNull(whole);
-            Assert.False(Refresh());
-            Assert.AreSame(whole,Roof());
-            wall.GetPart<DestructiblePart>().HP=1;
-            Assert.AreNotSame(whole,Roof());
+            var draw=art.GetMethod("BuildingAt",flags);
+            object Layer(Cell target,string key,bool back=true)
+            {
+                var row=draw.Invoke(sheet,new object[]{target,back});
+                return row.GetType().GetField(key,flags).GetValue(row);
+            }
+            var panel=z.GetReadOnlyEntities().Single(e=>e.BlueprintName=="CampAwning" &&
+                z.LevelOf(e)==High && e.GetIntProperty("Building.Trade")>0);
+            var gable=z.GetEntityCell(panel);
+            var ground=z.GetCell(gable.X,gable.Y);
+            ground.Explored=ground.IsVisible=gable.Explored=gable.IsVisible=true;
+            var ceiling=Layer(gable,"Overhead");
+            var boards=Layer(gable,"Floor");
+            Assert.NotNull(ceiling);
+            Assert.NotNull(boards);
+            Assert.AreNotSame(ceiling,boards);
+            Assert.NotNull(Layer(gable,"Detail"));
+            Assert.IsNull(Layer(gable,"Detail",false));
+            Assert.AreSame(ceiling,Layer(gable,"Overhead"));
             ground.IsVisible=false;
-            Assert.True(Refresh());
-            Assert.IsNull(Roof());
+            Assert.IsNull(Layer(gable,"Overhead"));
             ground.IsVisible=true;
-            Assert.True(Refresh());
-            Assert.NotNull(Roof());
-            DestructionSystem.Destroy(cloth,null,z,"test");
-            Assert.True(Refresh());
-            Assert.IsNull(Roof());
+            gable.IsVisible=false;
+            Assert.IsNull(Layer(gable,"Floor"));
+            gable.IsVisible=true;
+            panel.GetPart<DestructiblePart>().HP=1;
+            Assert.AreNotSame(ceiling,Layer(gable,"Overhead"));
+            Assert.AreSame(boards,Layer(gable,"Floor"));
+            DestructionSystem.Destroy(panel,null,z,"test");
+            Assert.IsNull(Layer(gable,"Overhead"));
+            Assert.IsNull(Layer(gable,"Detail"));
+            Assert.AreSame(boards,Layer(gable,"Floor"));
+            var next=z.GetCell(gable.X+1,gable.Y,High);
+            var stone=z.GetCell(next.X,next.Y-1,High);
+            z.GetCell(next.X,next.Y).IsVisible=z.GetCell(next.X,next.Y).Explored=true;
+            next.Explored=next.IsVisible=true;
+            var pitch=Layer(next,"Overhead");
+            Assert.NotNull(pitch);
+            DestructionSystem.Destroy(stone.Objects.Single(e=>e.BlueprintName=="StoneWall"),null,z,"test");
+            Assert.AreSame(pitch,Layer(next,"Overhead"));
+            Assert.True(ShadePart.CoversFromAbove(z,next));
+            DestructionSystem.Destroy(next.Objects.Single(e=>e.BlueprintName=="Floor"),null,z,"test");
+            Assert.AreSame(pitch,Layer(next,"Overhead"));
+            Assert.IsNull(Layer(next,"Floor"));
+        }
+
+        [TestCase("CampAwning")]
+        [TestCase("Floor")]
+        public void StationaryStrikeRefreshesOnlyTheAffectedBuildingBlockOnWearChanges(string kind)
+        {
+            using var scope=new DensityLootTestScope();
+            var z=OverworldZoneManager.CreateDetached(scope.Factory,65,true).GetZone(North);
+            var target=z.GetReadOnlyEntities().First(e=>e.BlueprintName==kind && z.LevelOf(e)==High);
+            var cell=z.GetEntityCell(target);
+            var hp=target.GetPart<DestructiblePart>();
+            var saved=ZoneRenderHooks.CellDirtyCallback;
+            var changed=new List<(int,int)>();
+            try
+            {
+                ZoneRenderHooks.CellDirtyCallback=(x,y,why)=>
+                {
+                    if(why=="Building block damage")changed.Add((x,y));
+                };
+                for(int i=1;i<hp.MaxHP;i++)
+                {
+                    DestructionSystem.Damage(target,1,null,z);
+                    Assert.AreEqual(i<hp.MaxHP/2?1:2,changed.Count);
+                    Assert.AreEqual((cell.X,cell.Y),changed.Last());
+                }
+            }
+            finally { ZoneRenderHooks.CellDirtyCallback=saved; }
+        }
+
+        [Test]
+        public void SameKitBuildsAWiderPorchAndSurvivesOpenBays()
+        {
+            using var scope=new DensityLootTestScope();
+            var kit=typeof(Zone).Assembly.GetType("CavesOfOoo.Core.BuildingBlocks");
+            var test=new Zone();
+            var label=kit.GetNestedType("Sign",BindingFlags.NonPublic);
+            var assemble=kit.GetMethod("Porch",BindingFlags.Static|BindingFlags.NonPublic);
+            System.Func<Entity,int,int,bool> add=(e,x,y)=>test.AddEntity(e,x,y);
+            Assert.True((bool)assemble.Invoke(null,new object[]{scope.Factory,10,6,5,4,System.Enum.Parse(label,"Aid"),add}));
+            var entries=test.GetReadOnlyEntities();
+            Assert.AreEqual(5,entries.Count(e=>e.BlueprintName=="StoneWall"));
+            Assert.AreEqual(20,entries.Count(e=>e.BlueprintName=="Floor"));
+            Assert.AreEqual(20,entries.Count(e=>e.BlueprintName=="CampAwning"));
+            var remove=test.GetCell(11,7);
+            foreach(var e in remove.Objects.ToArray())Assert.True(test.RemoveEntity(e));
+            Assert.False(ShadePart.CoversFromAbove(test,remove));
+            Assert.True(ShadePart.CoversFromAbove(test,test.GetCell(12,7)));
+            Assert.True(ShadePart.CoversFromAbove(test,test.GetCell(10,7)));
+        }
+
+        [TestCase(Forest)][TestCase(North)]
+        public void IndependentRoofAndDeckGapsSurviveContinue(string id)
+        {
+            using var scope=new DensityLootTestScope();
+            var world=OverworldZoneManager.CreateDetached(scope.Factory,65,true);
+            var z=world.GetZone(id);
+            world.SetActiveZone(z);
+            Cell[] panels=z.GetReadOnlyEntities().Where(e=>e.BlueprintName=="CampAwning" && z.LevelOf(e)==High)
+                .Select(e=>z.GetEntityCell(e)).OrderBy(c=>c.X).ThenBy(c=>c.Y).ToArray();
+            Assert.AreEqual(9,panels.Distinct().Count());
+            foreach(var c in panels)
+            {
+                var panel=c.Objects.Single(e=>e.BlueprintName=="CampAwning");
+                Assert.AreEqual(0,panel.GetPart<ShadePart>().Radius);
+                Assert.True(panel.GetIntProperty("Building.Canopy")>0);
+                Assert.True(c.Objects.Single(e=>e.BlueprintName=="Floor").GetIntProperty("Building.Boards")>0);
+                Assert.True(ShadePart.CoversFromAbove(z,c));
+            }
+            var hole=panels[4];
+            var bare=panels[6];
+            var roof=hole.Objects.Single(e=>e.BlueprintName=="CampAwning");
+            var boards=bare.Objects.Single(e=>e.BlueprintName=="Floor");
+            DestructionSystem.Destroy(roof,null,z,"test");
+            DestructionSystem.Destroy(boards,null,z,"test");
+            var player=scope.Factory.CreateEntity("Player");
+            Assert.True(z.AddEntity(player,hole.X,hole.Y,High));
+            void Check(Zone map)
+            {
+                foreach(var old in panels)
+                {
+                    var c=map.GetCell(old.X,old.Y,High);
+                    Assert.AreEqual(old!=hole,ShadePart.CoversFromAbove(map,c));
+                    Assert.AreEqual(old!=hole,c.Objects.Any(e=>e.BlueprintName=="CampAwning"));
+                    Assert.AreEqual(old!=bare,c.Objects.Any(e=>e.BlueprintName=="Floor"));
+                    Assert.True(map.GetCell(old.X,old.Y).IsFoundation);
+                }
+            }
+            Check(z);
+            using var stream=new System.IO.MemoryStream();
+            GameSessionState.Capture("gap","test",world,null,player).Save(new SaveWriter(stream));
+            stream.Position=0;
+            var state=GameSessionState.Load(new SaveReader(stream,scope.Factory));
+            var back=state.ZoneManager.GetZone(id);
+            Check(back);
+            Assert.AreEqual(High,back.LevelOf(state.Player));
+            Assert.True(MovementSystem.TryMove(state.Player,back,0,1));
+            Assert.True(ShadePart.CoversFromAbove(back,back.GetEntityCell(state.Player)));
         }
 
         [TestCase(Forest)][TestCase(North)]
@@ -219,7 +332,10 @@ namespace CavesOfOoo.Tests
             Assert.True(cell.BlocksMovement());
             DestructionSystem.Destroy(wall,null,back,"test");
             Assert.False(cell.BlocksMovement());
-            DestructionSystem.Destroy(Fixture(back,"CampAwning"),null,back,"test");
+            var panels=back.GetReadOnlyEntities().Where(e=>e.BlueprintName=="CampAwning" && back.LevelOf(e)==High).ToArray();
+            Assert.AreEqual(9,panels.Length);
+            foreach(var panel in panels)DestructionSystem.Destroy(panel,null,back,"test");
+            Assert.AreEqual(9,back.GetReadOnlyEntities().Count(e=>e.BlueprintName=="Floor" && back.LevelOf(e)==High));
             Routes(back,65,false);
             Assert.False(back.AddEntity(scope.Factory.CreateEntity("StoneWall"),cell.X,cell.Y,High));
             Assert.True(Fixture(back,"Crate").GetPart<ContainerPart>().Contents.Count>0);

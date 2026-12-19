@@ -35,16 +35,22 @@ namespace CavesOfOoo.Rendering
             if (cell == null || !cell.Objects.Contains(entity)) return Refused(entity, "not-current-zone-member");
             var render = entity.GetPart<RenderPart>();
             if (render == null || !render.Visible) return Refused(entity, "native-render-hidden");
-            // Map only the fixed summit canopy and its upper windbreak.
-            // A carried or player-deployed kit keeps its own art contract.
+            // Module owners retain their identities in the alternate catalog.
+            // A portable shade kit never acquires a building recipe.
             if (zone.HasSkycup && cell.Level==WalkLevel.Upper &&
                 (entity.BlueprintName=="CampAwning" && entity.GetIntProperty(Zone.SummitCloth)==1 ||
-                 entity.BlueprintName=="StoneWall"))
+                 BuildingBlocks.Roofing(entity)!=BuildingBlocks.Roof.None ||
+                 BuildingBlocks.Flooring(entity)!=BuildingBlocks.Deck.None || entity.BlueprintName=="StoneWall"))
             {
                 int variant=Variant(zone.ZoneID,entity.BlueprintName,entity.ID,cell.X,cell.Y,4);
-                string family=entity.BlueprintName=="StoneWall" ? "wall" : "stall";
-                string model=CinderholdVoxelKitLibrary.ModelId(family,variant);
-                return new SpawnRing3DRecipe(entity,model,null,Village3DProjection.CellCentre(cell.X,cell.Y),false,true);
+                bool panel=BuildingBlocks.Roofing(entity)!=BuildingBlocks.Roof.None;
+                // Use one thin slab per panel in this catalog as well. The
+                // original single-peg awning keeps its existing stall model.
+                string model=panel || entity.BlueprintName=="Floor"
+                    ? WellmeetVoxelLibrary.ModelId("floor",variant)
+                    : CinderholdVoxelKitLibrary.ModelId(entity.BlueprintName=="StoneWall"?"wall":"stall",variant);
+                var centre=Village3DProjection.CellCentre(cell.X,cell.Y,panel?1.5f:0f);
+                return new SpawnRing3DRecipe(entity,model,null,centre,false,true);
             }
             if (entity.BlueprintName == PatchbearerArtLibrary.ActorBlueprint)
             {
