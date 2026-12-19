@@ -7,20 +7,26 @@ namespace CavesOfOoo.Rendering
 {
     internal sealed partial class ArchwayArt
     {
-        // Loads editable 160x96 (10 cols x 2 rows of 16x48 tiles) hand-pixelled
+        // Loads editable 160x144 (10 cols x 3 rows of 16x48 tiles) hand-pixelled
         // PNG tilesets from Resources/Sprites/Live16x24/UpperPlatforms/.
         // Editing any tile in a pixel editor updates raised chunk platforms directly.
         // Falls back cleanly to procedural painting if a sheet is absent (e.g., headless tests).
-        const int SheetCols = 10, SheetRows = 2, SheetWidth = SheetCols * W, SheetHeight = SheetRows * H;
+        const int SheetCols = 10, SheetRows = 3, SheetWidth = SheetCols * W, SheetHeight = SheetRows * H;
 
         enum PlatformTile
         {
+            // Row 0: 9-slice + deck variation
             NW = 0, N = 1, NE = 2,
             W = 3, CenterA = 4, CenterB = 5, E = 6,
             SW = 7, S_A = 8, SE = 9,
+            // Row 1: Front B, inner north corners, front stairs + cheeks, side stairs + joins
             S_B = 10, InnerNW = 11, InnerNE = 12,
             FrontStair = 13, FrontStairL = 14, FrontStairR = 15,
             WestStair = 16, EastStair = 17, WestStairJoin = 18, EastStairJoin = 19,
+            // Row 2: Creative shapes — 1x1 pillar, 1-deep ridges, 1-wide spines, inner south bays & bridge span
+            Pillar = 20, RidgeH = 21, RidgeW = 22, RidgeE = 23,
+            SpineV = 24, SpineN = 25, SpineS = 26,
+            InnerSW = 27, InnerSE = 28, BridgeSpan = 29,
         }
 
         readonly struct CachedTileset
@@ -41,10 +47,11 @@ namespace CavesOfOoo.Rendering
 
         internal static string TilesetKey(Zone zone, int x, int y, UpperSupport support)
         {
-            if (zone == null || support == UpperSupport.Span) return null;
+            if (zone == null) return null;
+            if (support == UpperSupport.Span && zone.HasMossreach) return null;
             if (zone.HasBellflower || zone.HasStubble || zone.HasGrainBank) return "upper-spread-meadow";
             if (zone.HasLoamyard || zone.HasSpringwell || zone.HasSporewalk || zone.HasMossreach) return "upper-grovelands-moss";
-            if (zone.HasPeatRim || (zone.HasCopseWalk && zone.IsCopseKnoll(x, y))) return "upper-sodden-peat";
+            if (zone.HasPeatRim || (zone.HasCopseWalk && support == UpperSupport.Solid && zone.IsCopseKnoll(x, y))) return "upper-sodden-peat";
             if (zone.HasSaltShelf || zone.HasDunePass || zone.HasFirebreak) return "upper-beating-sandstone";
             return null;
         }
@@ -69,8 +76,8 @@ namespace CavesOfOoo.Rendering
 
         readonly partial struct Painter
         {
-            // Unity GetPixels32 is bottom-up: sheet row 0 (tiles 0..9) sits at
-            // y = H..2*H-1 in GetPixels32, and row 1 (tiles 10..19) sits at y = 0..H-1.
+            // Unity GetPixels32 is bottom-up: sheet row 0 sits at y = 2*H..3*H-1,
+            // row 1 at y = H..2*H-1, and row 2 at y = 0..H-1.
             void BlitAtlas(Color32[] atlas, PlatformTile tile, int x0 = 0, int x1 = W, int y0 = 0, int y1 = H, bool alphaBlend = false)
             {
                 int idx = (int)tile;
@@ -109,79 +116,87 @@ namespace CavesOfOoo.Rendering
             internal bool TryPaintSupportFromTileset(Color32[] atlas, UpperLevelLayout plan, int x, int y)
             {
                 if (atlas == null) return false;
-                bool west = !plan.TrySupport(x - 1, y, out _);
-                bool east = !plan.TrySupport(x + 1, y, out _);
+                if (plan.TrySupport(x, y, out var selfSupport) && selfSupport == UpperSupport.Span)
+                {
+                    BlitAtlas(atlas, PlatformTile.BridgeSpan);
+                    return true;
+                }
+
+                bool hasWest = plan.TrySupport(x - 1, y, out var westKind);
+                bool hasEast = plan.TrySupport(x + 1, y, out var eastKind);
+                bool west = !hasWest;
+                bool east = !hasEast;
                 bool north = !plan.TrySupport(x, y - 1, out _);
                 bool south = !plan.TrySupport(x, y + 1, out _);
+                bool westSpan = hasWest && westKind == UpperSupport.Span;
+                bool eastSpan = hasEast && eastKind == UpperSupport.Span;
+
                 bool stair = plan.TryStair(x, y, out var foot);
                 bool frontStair = stair && foot.y > y;
                 bool westStair = stair && foot.y == y && foot.x < x;
                 bool eastStair = stair && foot.y == y && foot.x > x;
+
                 bool nwInner = !west && !north && !plan.TrySupport(x - 1, y - 1, out _);
                 bool neInner = !east && !north && !plan.TrySupport(x + 1, y - 1, out _);
+                bool swInner = !west && !south && !plan.TrySupport(x - 1, y + 1, out _);
+                bool seInner = !east && !south && !plan.TrySupport(x + 1, y + 1, out _);
                 bool alt = ((((x * 73 + y * 151) ^ (x * 19 - y * 37)) & 3) == 1) || ((((x * 31 + y * 59) >> 2) & 3) == 2);
 
                 if (frontStair)
                 {
                     BlitAtlas(atlas, PlatformTile.FrontStair);
+                    if (north)
+                    {
+                        int split = Lift + 14;
+                        if (west && east) BlitAtlas(atlas, PlatformTile.SpineN, 0, W, split, H);
+                        else if (west) BlitAtlas(atlas, PlatformTile.NW, 0, W, split, H);
+                        else if (east) BlitAtlas(atlas, PlatformTile.NE, 0, W, split, H);
+                        else BlitAtlas(atlas, PlatformTile.N, 0, W, split, H);
+                    }
+                }
+                else if (north && south)
+                {
+                    if (west && east) BlitAtlas(atlas, PlatformTile.Pillar);
+                    else if (west) BlitAtlas(atlas, PlatformTile.RidgeW);
+                    else if (east) BlitAtlas(atlas, PlatformTile.RidgeE);
+                    else BlitAtlas(atlas, PlatformTile.RidgeH);
+                }
+                else if (west && east)
+                {
+                    if (north) BlitAtlas(atlas, PlatformTile.SpineN);
+                    else if (south) BlitAtlas(atlas, PlatformTile.SpineS);
+                    else BlitAtlas(atlas, PlatformTile.SpineV);
                 }
                 else if (south)
                 {
-                    if (west && east)
-                    {
-                        BlitAtlas(atlas, PlatformTile.SW, 0, 8, 0, H);
-                        BlitAtlas(atlas, PlatformTile.SE, 8, W, 0, H);
-                    }
-                    else if (west) BlitAtlas(atlas, PlatformTile.SW);
+                    if (west) BlitAtlas(atlas, PlatformTile.SW);
                     else if (east) BlitAtlas(atlas, PlatformTile.SE);
                     else BlitAtlas(atlas, alt ? PlatformTile.S_B : PlatformTile.S_A);
                 }
                 else if (north)
                 {
-                    if (west && east)
-                    {
-                        BlitAtlas(atlas, PlatformTile.NW, 0, 8, 0, H);
-                        BlitAtlas(atlas, PlatformTile.NE, 8, W, 0, H);
-                    }
-                    else if (west) BlitAtlas(atlas, PlatformTile.NW);
+                    if (west) BlitAtlas(atlas, PlatformTile.NW);
                     else if (east) BlitAtlas(atlas, PlatformTile.NE);
                     else BlitAtlas(atlas, PlatformTile.N);
                 }
                 else
                 {
-                    if (west && east)
-                    {
-                        BlitAtlas(atlas, westStair ? PlatformTile.WestStairJoin : PlatformTile.W, 0, 8, 0, H);
-                        BlitAtlas(atlas, eastStair ? PlatformTile.EastStairJoin : PlatformTile.E, 8, W, 0, H);
-                    }
-                    else if (west) BlitAtlas(atlas, westStair ? PlatformTile.WestStairJoin : PlatformTile.W);
+                    if (west) BlitAtlas(atlas, westStair ? PlatformTile.WestStairJoin : PlatformTile.W);
                     else if (east) BlitAtlas(atlas, eastStair ? PlatformTile.EastStairJoin : PlatformTile.E);
                     else BlitAtlas(atlas, alt ? PlatformTile.CenterB : PlatformTile.CenterA);
                 }
 
-                // 1-tile-deep ridge: carry the north rounded crest onto the top half of a south tile.
-                if (south && north)
-                {
-                    int split = Lift + 14;
-                    if (west && east)
-                    {
-                        BlitAtlas(atlas, PlatformTile.NW, 0, 8, split, H);
-                        BlitAtlas(atlas, PlatformTile.NE, 8, W, split, H);
-                    }
-                    else if (west) BlitAtlas(atlas, PlatformTile.NW, 0, W, split, H);
-                    else if (east) BlitAtlas(atlas, PlatformTile.NE, 0, W, split, H);
-                    else BlitAtlas(atlas, PlatformTile.N, 0, W, split, H);
-                }
+                // Side stair worn landings on narrow/corner tiles, and bridge abutment landings on every span entry
+                if (westSpan || (westStair && (north || south || (west && east))))
+                    BlitAtlas(atlas, PlatformTile.WestStairJoin, 0, 7, Lift + 2, Lift + 19, alphaBlend: false);
+                if (eastSpan || (eastStair && (north || south || (west && east))))
+                    BlitAtlas(atlas, PlatformTile.EastStairJoin, W - 7, W, Lift + 2, Lift + 19, alphaBlend: false);
 
-                // Overlay side stair worn landing if stair enters a north/south corner tile.
-                if (westStair && (north || south))
-                    BlitAtlas(atlas, PlatformTile.WestStairJoin, 0, 8, Lift + 2, Lift + 19, alphaBlend: false);
-                if (eastStair && (north || south))
-                    BlitAtlas(atlas, PlatformTile.EastStairJoin, 8, W, Lift + 2, Lift + 19, alphaBlend: false);
-
-                // Inner concave north corners when a diagonal neighbor is lower ground.
+                // Concave inner corners (north & south bays)
                 if (nwInner) BlitAtlas(atlas, PlatformTile.InnerNW, 0, 7, Lift + 16, Lift + 24);
                 if (neInner) BlitAtlas(atlas, PlatformTile.InnerNE, 9, W, Lift + 16, Lift + 24);
+                if (swInner) BlitAtlas(atlas, PlatformTile.InnerSW, 0, 6, Lift, Lift + 7);
+                if (seInner) BlitAtlas(atlas, PlatformTile.InnerSE, 10, W, Lift, Lift + 7);
 
                 return true;
             }
@@ -189,8 +204,6 @@ namespace CavesOfOoo.Rendering
             internal bool TryPaintCutCheekFromTileset(Color32[] atlas, int side)
             {
                 if (atlas == null) return false;
-                // side == 1: stair is to our west (x-1) -> paint right-hand cheek edge on our left edge
-                // side == -1: stair is to our east (x+1) -> paint left-hand cheek edge on our right edge
                 if (side > 0)
                     BlitAtlas(atlas, PlatformTile.FrontStairR, 0, 4, 0, Lift + 4, alphaBlend: false);
                 else

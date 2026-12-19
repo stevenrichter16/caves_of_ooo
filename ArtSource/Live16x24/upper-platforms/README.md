@@ -1,11 +1,11 @@
-# Upper Platform 16×48 Pixel-Art Tilesets
+# Upper Platform 16×48 Pixel-Art Tilesets & Creative Shapes
 
 Hand-crafted pixel-art sprite sheets for raised chunk platforms (`ArchwayArt`).
 Edit any PNG directly in Aseprite, LibreSprite, Pyxel Edit, or any pixel editor —
 saving over the PNG under `Assets/Resources/Sprites/Live16x24/UpperPlatforms/`
 updates the in-game raised platforms automatically via `ArchwayArt.Tilesets.cs`.
 
-## Shipped Sheets (160×96 px — 10 columns × 2 rows of 16×48 tiles)
+## Shipped Sheets (160×144 px — 10 columns × 3 rows of 16×48 tiles)
 
 - `Assets/Resources/Sprites/Live16x24/UpperPlatforms/upper-spread-meadow.png`
   Used by Flower Meadow (`Bellflower`), Fallow (`Stubble`), and Grain Bank chunks.
@@ -21,7 +21,7 @@ updates the in-game raised platforms automatically via `ArchwayArt.Tilesets.cs`.
 Inside each 16×48 cell:
 - Top `6 px` (`y = 0..5` in pixel editor): headroom / subtle north ground shadow
 - Middle `24 px` (`y = 6..29`): walkable raised top deck (`Lift = 18 px` above lower ground)
-- Bottom `18 px` (`y = 30..47`): front cliff face + soft ground contact shadow
+- Bottom `18 px` (`y = 30..47`): front cliff face (or bridge underside + pass-under shadow)
 
 ### Row 0 (`y = 0..47`)
 | Col | Tile | Purpose |
@@ -51,7 +51,38 @@ Inside each 16×48 cell:
 | 8 | `WestStairJoin` | Worn landing join on west edge of deck |
 | 9 | `EastStairJoin` | Worn landing join on east edge of deck |
 
+### Row 2 (`y = 96..143`) — Creative Shapes, Narrow Ridges, Pillars & Elevated Bridges
+| Col | Tile | Purpose |
+|---|---|---|
+| 0 | `Pillar` | Isolated 1×1 rounded knoll / mesa outcrop |
+| 1 | `RidgeH` | 1-tile-deep horizontal narrow ridge / cliff balcony |
+| 2 | `RidgeW` | West rounded nose of a 1-tile-deep horizontal ridge |
+| 3 | `RidgeE` | East rounded nose of a 1-tile-deep horizontal ridge |
+| 4 | `SpineV` | 1-tile-wide vertical finger / narrow causeway spine |
+| 5 | `SpineN` | North semicircular tip of a 1-tile-wide finger |
+| 6 | `SpineS` | South sculpted cliff prow of a 1-tile-wide finger |
+| 7 | `InnerSW` | Concave south-west inner bay corner (U-bays, rings, zig-zags) |
+| 8 | `InnerSE` | Concave south-east inner bay corner |
+| 9 | `BridgeSpan` | Elevated pass-under timber/stone bridge span (`UpperSupport.Span`) |
+
+## Creative Platform Shape Variations
+
+See `creative-shapes-gallery-3x.png`, per-biome plates (`shapes-*-3x.png`), standalone 1× transparent PNG stamps under `variations/`, and the reusable C# stamp catalog `Assets/Scripts/Gameplay/World/Map/UpperPlatformShapes.cs`:
+
+1. `TinySteppingKnoll` (1×1 Pillar + Side Stair)
+2. `NarrowLookoutRidge` (5×1 Narrow Shelf + Front Stair)
+3. `PromontoryFinger` (1×4 Vertical Spine + Cliff Prow)
+4. `CompactTerrace` (3×3 Classic Mesa)
+5. `TwinMesaSkybridge` (Twin 3×3 Mesas + Elevated Pass-Under Bridge Span)
+6. `HorseshoeCourtyard` (U-Shaped Amphitheater + Dual Stairs)
+7. `RingAtollHollow` (Hollow Ring Platform with Sunken 2×2 Pit)
+8. `SwitchbackEscarpment` (Stepped Zig-Zag Ridge + Arched Span)
+9. `CrossBastionKeep` (4-Wing Bastion + Central Prow)
+10. `SteppingArchipelago` (Multi-Size Outcrops + Elevated Bridge)
+11. `CrescentOverlook` (Sweeping Crescent Arc Terrace)
+12. `GrandCausewayBastion` (Wide Flared Fortified Causeway)
+
 ## Rebuilding Previews
 
-Run `python3 Tools/Live16x24/build_upper_platforms.py` to regenerate the base PNGs
-and 4× zoomed preview mockups (`ArtSource/Live16x24/upper-platforms/`).
+Run `python3 Tools/Live16x24/build_upper_platforms.py` to regenerate the base PNGs,
+4× tileset sheets, 3× creative shape galleries, and standalone 1× variation stamps.

@@ -3,7 +3,7 @@
   "tileHeight": 48,
   "lift": 18,
   "columns": 10,
-  "rows": 2,
+  "rows": 3,
   "tiles": [
     "0:NW",
     "1:N",
@@ -24,6 +24,152 @@
     "16:WestStair",
     "17:EastStair",
     "18:WestStairJoin",
-    "19:EastStairJoin"
+    "19:EastStairJoin",
+    "20:Pillar",
+    "21:RidgeH",
+    "22:RidgeW",
+    "23:RidgeE",
+    "24:SpineV",
+    "25:SpineN",
+    "26:SpineS",
+    "27:InnerSW",
+    "28:InnerSE",
+    "29:BridgeSpan"
+  ],
+  "shapes": [
+    {
+      "id": "tiny-stepping-knoll",
+      "name": "Tiny Stepping Knoll (1x1)",
+      "grid": [
+        ".....",
+        "..#>.",
+        "....."
+      ]
+    },
+    {
+      "id": "narrow-lookout-ridge",
+      "name": "Narrow Lookout Ridge (5x1)",
+      "grid": [
+        ".......",
+        ".#####.",
+        "...v..."
+      ]
+    },
+    {
+      "id": "promontory-finger",
+      "name": "Promontory Finger (1x4)",
+      "grid": [
+        ".....",
+        "..#..",
+        ".<#..",
+        "..#..",
+        "..#..",
+        "....."
+      ]
+    },
+    {
+      "id": "compact-square-terrace",
+      "name": "Compact Terrace (3x3)",
+      "grid": [
+        "......",
+        ".###..",
+        ".###>.",
+        ".###..",
+        "..v..."
+      ]
+    },
+    {
+      "id": "twin-mesa-skybridge",
+      "name": "Twin-Mesa Skybridge",
+      "grid": [
+        "..........",
+        ".###..###.",
+        ".###==###.",
+        ".###..###.",
+        "..v....v.."
+      ]
+    },
+    {
+      "id": "horseshoe-courtyard",
+      "name": "Horseshoe Courtyard (U-Bay)",
+      "grid": [
+        ".........",
+        ".#######.",
+        ".##...##.",
+        "<##...##>",
+        "..v...v.."
+      ]
+    },
+    {
+      "id": "ring-atoll-hollow",
+      "name": "Ring Atoll (Sunken Pit)",
+      "grid": [
+        "........",
+        ".######.",
+        ".##..##.",
+        "<##..##.",
+        ".######.",
+        "....v..."
+      ]
+    },
+    {
+      "id": "switchback-escarpment",
+      "name": "Switchback Zig-Zag Escarpment",
+      "grid": [
+        ".........",
+        ".####....",
+        "...###...",
+        "....####>",
+        ".<##==##.",
+        "...v....."
+      ]
+    },
+    {
+      "id": "cross-bastion",
+      "name": "Cross Bastion Keep",
+      "grid": [
+        ".........",
+        "...###...",
+        ".#######.",
+        "<#######>",
+        "...###...",
+        "....v...."
+      ]
+    },
+    {
+      "id": "stepping-archipelago",
+      "name": "Archipelago Outcrops",
+      "grid": [
+        ".........",
+        ".#....##.",
+        ".#==####.",
+        "....###>.",
+        ".#...v...",
+        "........."
+      ]
+    },
+    {
+      "id": "crescent-overlook",
+      "name": "Crescent Moon Terrace",
+      "grid": [
+        ".........",
+        "..#####..",
+        ".###.###.",
+        "<##...##>",
+        "........."
+      ]
+    },
+    {
+      "id": "grand-causeway-bastion",
+      "name": "Grand Causeway Bastion",
+      "grid": [
+        "...........",
+        ".##.....##.",
+        ".#########.",
+        "<#########>",
+        ".##.....##.",
+        "..v.....v.."
+      ]
+    }
   ]
 }

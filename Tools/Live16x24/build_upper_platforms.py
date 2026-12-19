@@ -13,7 +13,7 @@ Pyxel Edit and direct Unity Resources loading:
 
 And preview sheets + editable source maps in ArtSource/Live16x24/upper-platforms/.
 
-Atlas layout: 10 columns x 2 rows of 16x48 tiles (160x96 pixels total).
+Atlas layout: 10 columns x 3 rows of 16x48 tiles (160x144 pixels total).
 Inside each 16x48 tile (y=0 is TOP of PNG, y=47 is BOTTOM of PNG;
 Unity Texture2D flips y so Unity y=0..17 is PNG y=47..30 cliff face,
 and Unity y=18..41 is PNG y=29..6 top deck, Unity y=42..47 is PNG y=5..0 headroom):
@@ -29,6 +29,12 @@ and Unity y=18..41 is PNG y=29..6 top deck, Unity y=42..47 is PNG y=5..0 headroo
    13: Front stair center    14: Front stair L-cheek  15: Front stair R-cheek
    16: West side stair       17: East side stair      18: West stair deck join
    19: East stair deck join
+
+  Row 2 (y = 96..143) — Creative Shapes, Narrow Ridges, Pillars & Elevated Bridges:
+   20: Pillar (1x1 knoll)    21: RidgeH (1-deep N+S)  22: RidgeW (west nose)
+   23: RidgeE (east nose)    24: SpineV (1-wide W+E)  25: SpineN (north tip)
+   26: SpineS (south prow)   27: InnerSW (south bay)  28: InnerSE (south bay)
+   29: BridgeSpan (pass-under elevated timber/stone span)
 """
 
 import json
@@ -43,7 +49,7 @@ OUT_UNITY = ROOT / "Assets/Resources/Sprites/Live16x24/UpperPlatforms"
 OUT_SRC = ROOT / "ArtSource/Live16x24/upper-platforms"
 
 TW, TH = 16, 48
-COLS, ROWS = 10, 2
+COLS, ROWS = 10, 3
 LIFT = 18  # Unity bottom-up y=0..17 -> PNG y=47..30
 
 # ============================================================================
@@ -1250,7 +1256,233 @@ def build_side_stair_deck_join(pal, is_west: bool) -> TilePainter:
 
 
 # ============================================================================
-# Assemble complete 10x2 (160x96) tileset per biome
+# Row 2 Creative-Shape Builders (1x1 Pillars, Narrow Ridges, Spines, Inner Bays & Bridges)
+# ============================================================================
+
+def _apply_narrow_cliff_prow(tp: TilePainter, pal):
+    """Smoothly round BOTH the west and east sides of a 1-tile-wide south cliff prow
+    (used by Pillar and SpineS) without pinching the middle strata/stones."""
+    curve = [6, 4, 2, 1, 0]
+    orig = Canvas(TW, TH)
+    orig.blit(tp.c, 0, 0, blend=False)
+    for is_west in (True, False):
+        for k, rise in enumerate(curve):
+            if rise == 0:
+                continue
+            x = k if is_west else (TW - 1 - k)
+            for uy in range(0, LIFT + 4):
+                tp.clear(x, uy)
+            for uy in range(0, LIFT + 3):
+                px = orig.get(x, TH - 1 - uy)
+                if px[3] > 0 and uy + rise < LIFT + 18:
+                    tp.c.set(x, TH - 1 - (uy + rise), px)
+            # Soft ground shadow curving around the rounded base
+            tp.dot(x, max(0, rise - 1), pal["g_ao"], 96)
+            if rise >= 2:
+                tp.dot(x, rise - 2, pal["g_ao"], 46)
+            # Cylindrical side shading on west (warm) and east (cool) flanks
+            if k == 0:
+                for uy in range(rise + 3, LIFT + rise):
+                    tp.dot(x, uy, pal["c_ao"] if not is_west else pal["c_deep"], 230)
+                tp.dot(x, LIFT + rise, pal["t_deep"], 230)
+                tp.dot(x, LIFT + rise + 1, pal["t_shd"] if not is_west else pal["t_mid"])
+            elif k == 1:
+                for uy in range(rise + 3, LIFT + rise - 2):
+                    tp.dot(x, uy, pal["c_deep"] if not is_west else pal["c_warm"])
+                tp.dot(x, LIFT + rise, pal["t_shd"] if not is_west else pal["t_hi"])
+                tp.dot(x, LIFT + rise + 1, pal["t_mid"] if not is_west else pal["t_sun"])
+            elif k == 2 and not is_west:
+                for uy in range(rise + 3, LIFT + rise - 2):
+                    tp.dot(x, uy, pal["c_deep"], 85, blend=True)
+
+
+def build_pillar_tile(pal) -> TilePainter:
+    """Tile 20: Isolated 1x1 rounded knoll / mesa outcrop / stepping pillar."""
+    tp = TilePainter()
+    paint_deck_base(tp, pal, 0)
+    paint_cliff_base(tp, pal, 1)
+    add_front_lip_polish(tp, pal)
+    apply_side_slope(tp, pal, is_west=True, uy_start=LIFT + 6, uy_end=LIFT + 24)
+    apply_side_slope(tp, pal, is_west=False, uy_start=LIFT + 6, uy_end=LIFT + 24)
+    apply_north_slope(tp, pal)
+    round_outer_north_corner(tp, pal, is_west=True)
+    round_outer_north_corner(tp, pal, is_west=False)
+    _apply_narrow_cliff_prow(tp, pal)
+    # Tiny biome crown signature right near center of the knoll cap
+    if pal["kind"] == "meadow":
+        tp.dot(7, LIFT + 10, pal["accent1"])
+        tp.dot(8, LIFT + 10, pal["accent2"])
+    elif pal["kind"] == "moss":
+        tp.dot(7, LIFT + 10, pal["accent1"])
+        tp.dot(8, LIFT + 11, pal["accent2"])
+    elif pal["kind"] == "peat":
+        tp.dot(7, LIFT + 10, pal["accent1"])
+        tp.dot(8, LIFT + 11, pal["accent2"])
+    else:
+        tp.dot(7, LIFT + 10, pal["accent1"])
+        tp.dot(8, LIFT + 10, pal["accent2"])
+    return tp
+
+
+def build_ridge_h_tile(pal) -> TilePainter:
+    """Tile 21: 1-tile-deep horizontal narrow ridge / cliff balcony (N + S exposed)."""
+    tp = TilePainter()
+    paint_deck_base(tp, pal, 0)
+    paint_cliff_base(tp, pal, 0)
+    add_front_lip_polish(tp, pal)
+    apply_north_slope(tp, pal)
+    return tp
+
+
+def build_ridge_cap_tile(pal, is_west: bool) -> TilePainter:
+    """Tiles 22 & 23: West or East rounded nose of a 1-tile-deep horizontal ridge."""
+    tp = TilePainter()
+    paint_deck_base(tp, pal, 0 if is_west else 1)
+    paint_cliff_base(tp, pal, 0 if is_west else 1)
+    add_front_lip_polish(tp, pal)
+    apply_north_slope(tp, pal)
+    apply_side_slope(tp, pal, is_west=is_west, uy_start=LIFT + 8, uy_end=LIFT + 24)
+    round_outer_north_corner(tp, pal, is_west=is_west)
+    apply_south_cliff_corner(tp, pal, is_west=is_west)
+    return tp
+
+
+def build_spine_v_tile(pal) -> TilePainter:
+    """Tile 24: 1-tile-wide vertical causeway / finger spine (W + E exposed)."""
+    tp = TilePainter()
+    paint_deck_base(tp, pal, 0)
+    apply_side_slope(tp, pal, is_west=True)
+    apply_side_slope(tp, pal, is_west=False)
+    return tp
+
+
+def build_spine_n_tile(pal) -> TilePainter:
+    """Tile 25: North semicircular tip of a 1-tile-wide vertical peninsula."""
+    tp = TilePainter()
+    paint_deck_base(tp, pal, 0)
+    apply_north_slope(tp, pal)
+    apply_side_slope(tp, pal, is_west=True)
+    apply_side_slope(tp, pal, is_west=False)
+    round_outer_north_corner(tp, pal, is_west=True)
+    round_outer_north_corner(tp, pal, is_west=False)
+    return tp
+
+
+def build_spine_s_tile(pal) -> TilePainter:
+    """Tile 26: South sculpted cliff prow of a 1-tile-wide vertical finger."""
+    tp = TilePainter()
+    paint_deck_base(tp, pal, 1)
+    paint_cliff_base(tp, pal, 1)
+    add_front_lip_polish(tp, pal)
+    apply_side_slope(tp, pal, is_west=True, uy_start=LIFT + 6, uy_end=LIFT + 24)
+    apply_side_slope(tp, pal, is_west=False, uy_start=LIFT + 6, uy_end=LIFT + 24)
+    _apply_narrow_cliff_prow(tp, pal)
+    return tp
+
+
+def build_inner_south_corner(pal, is_west: bool) -> TilePainter:
+    """Tiles 27 & 28: Concave SW or SE inner bay corner (where the south-west or
+    south-east diagonal neighbor is lower ground, e.g., U-courtyards, rings & zig-zags)."""
+    tp = TilePainter()
+    paint_deck_base(tp, pal, 0)
+    for uy in range(LIFT, LIFT + 6):
+        for x in range(TW):
+            dx = x if is_west else (TW - 1 - x)
+            dy = uy - LIFT
+            dist = math.hypot(dx, dy)
+            if dist < 1.5:
+                tp.dot(x, uy, pal["t_shd"] if not is_west else pal["t_mid"])
+            elif dist < 2.7:
+                tp.dot(x, uy, pal["t_mid"] if not is_west else pal["t_hi"])
+            elif dist < 3.9:
+                tp.dot(x, uy, pal["t_hi"] if is_west else pal["t_base"])
+    return tp
+
+
+def build_bridge_span_tile(pal) -> TilePainter:
+    """Tile 29: Elevated pass-under timber or carved-stone bridge span (UpperSupport.Span).
+    Upper walkable deck at uy=19..40 with guard curbs, heavy underside arch/beam at uy=11..18,
+    and an open translucent pass-through ground shadow at uy=1..6 so water, paths & actors pass beneath!"""
+    tp = TilePainter()
+    is_stone = pal["kind"] == "sandstone"
+
+    # Soft translucent pass-under shadow cast onto the lower ground (uy = 0..6)
+    tp.fill(0, 1, TW, 1, pal["g_ao"], 40)
+    tp.fill(0, 2, TW, 3, pal["g_ao"], 88)
+    tp.fill(0, 5, TW, 1, pal["g_ao"], 44)
+
+    # Heavy underside structural arch / timber stringer beam (uy = 12..18)
+    for x in range(TW):
+        # Gentle central arch lift: 2px higher in middle so bridge reads as spanning open air!
+        arch_lift = 2 if 5 <= x <= 10 else (1 if 2 <= x <= 13 else 0)
+        y_bot = 11 + arch_lift
+        for uy in range(y_bot, LIFT + 1):
+            if uy == y_bot:
+                tp.dot(x, uy, pal["w_out"])
+            elif uy == y_bot + 1:
+                tp.dot(x, uy, pal["w_shd"])
+            elif uy == LIFT:
+                # Underside shadow tuck beneath south curb overhang
+                tp.dot(x, uy, pal["w_out"] if (x % 4 == 0) else pal["w_shd"])
+            else:
+                if is_stone:
+                    # Voussoir stone arch blocks
+                    joint = (x in (3, 8, 12))
+                    tp.dot(x, uy, pal["w_shd"] if joint else (pal["w_mid"] if uy < LIFT - 1 else pal["w_top"]))
+                else:
+                    # Timber truss cross-bracing & boltheads
+                    post = (x in (1, 2, 13, 14))
+                    brace = (abs(x - 7.5) < 5 and ((x + uy) % 4 == 0))
+                    tp.dot(x, uy, pal["w_shd"] if (post or brace) else pal["w_mid"])
+
+    # South guard curb / low railing beam (uy = LIFT+1 .. LIFT+3)
+    for x in range(TW):
+        post = (x in (1, 2, 13, 14))
+        tp.dot(x, LIFT + 1, pal["w_shd"])
+        tp.dot(x, LIFT + 2, pal["w_top"] if not post else pal["w_sun"])
+        tp.dot(x, LIFT + 3, pal["w_hi"] if not post else pal["w_sun"])
+
+    # Walkable planked/flagged elevated bridge deck (uy = LIFT+4 .. LIFT+19)
+    for uy in range(LIFT + 4, LIFT + 20):
+        for x in range(TW):
+            if is_stone:
+                # Dressed sandstone flagstones with worn center wheel/foot track
+                seam_x = (x in (0, 5, 11)) if ((uy // 6) % 2 == 0) else (x in (3, 8, 14))
+                seam_y = (uy in (LIFT + 9, LIFT + 15))
+                if seam_x or seam_y:
+                    c = pal["w_mid"]
+                elif 4 <= x <= 11 and (LIFT + 7 <= uy <= LIFT + 16):
+                    c = pal["w_sun"] if ((x + uy) % 5 == 0) else pal["w_hi"]
+                else:
+                    c = pal["w_hi"] if ((x * 3 + uy) % 4 != 0) else pal["w_top"]
+            else:
+                # Transverse wooden boardwalk planks (vertical plank joints every 4px!)
+                seam = (x % 4 == 0)
+                nail = (x % 4 == 2) and (uy in (LIFT + 5, LIFT + 18))
+                if seam:
+                    c = pal["w_shd"]
+                elif nail:
+                    c = pal["w_shd"]
+                elif x % 4 == 1:
+                    c = pal["w_sun"] if (LIFT + 6 <= uy <= LIFT + 17) else pal["w_hi"]
+                elif x % 4 == 2:
+                    c = pal["w_hi"] if ((x + uy) % 5 != 0) else pal["w_top"]
+                else:
+                    c = pal["w_top"]
+            tp.dot(x, uy, c)
+
+    # North guard curb / back railing (uy = LIFT+20 .. LIFT+22)
+    for x in range(TW):
+        post = (x in (1, 2, 13, 14))
+        tp.dot(x, LIFT + 20, pal["w_mid"] if not post else pal["w_top"])
+        tp.dot(x, LIFT + 21, pal["w_top"] if not post else pal["w_hi"])
+        tp.dot(x, LIFT + 22, pal["w_shd"], 215)
+        tp.dot(x, LIFT + 23, pal["g_ao"], 50)
+    return tp
+
+
+# ============================================================================
+# Assemble complete 10x3 (160x144) tileset per biome
 # ============================================================================
 
 def build_biome_sheet(pal_key: str) -> Canvas:
@@ -1379,6 +1611,18 @@ def build_biome_sheet(pal_key: str) -> Canvas:
     # 19: East side stair deck join
     tiles.append(build_side_stair_deck_join(pal, is_west=False))
 
+    # --- Row 2: Creative shapes, narrow ridges, pillars, inner south bays & bridge spans ---
+    tiles.append(build_pillar_tile(pal))                           # 20: Pillar (1x1)
+    tiles.append(build_ridge_h_tile(pal))                          # 21: RidgeH (1-deep)
+    tiles.append(build_ridge_cap_tile(pal, is_west=True))          # 22: RidgeW
+    tiles.append(build_ridge_cap_tile(pal, is_west=False))         # 23: RidgeE
+    tiles.append(build_spine_v_tile(pal))                          # 24: SpineV (1-wide)
+    tiles.append(build_spine_n_tile(pal))                          # 25: SpineN
+    tiles.append(build_spine_s_tile(pal))                          # 26: SpineS
+    tiles.append(build_inner_south_corner(pal, is_west=True))      # 27: InnerSW
+    tiles.append(build_inner_south_corner(pal, is_west=False))     # 28: InnerSE
+    tiles.append(build_bridge_span_tile(pal))                      # 29: BridgeSpan
+
     sheet = Canvas(COLS * TW, ROWS * TH)
     for idx, tp in enumerate(tiles):
         col = idx % COLS
@@ -1388,52 +1632,395 @@ def build_biome_sheet(pal_key: str) -> Canvas:
 
 
 # ============================================================================
-# Visual mockup compositor (renders a realistic L-shaped chunk island per biome!)
+# Auto-tiling compositor (mirrors ArchwayArt.Tilesets.cs 1:1!) & 12 Creative Shapes
 # ============================================================================
 
-def render_island_mockup(sheet: Canvas, pal_key: str) -> Canvas:
-    """Composite a realistic multi-tile L-shaped raised platform with front stairs
-    and side stairs onto a biome-colored ground field so we can visually inspect
-    every seam, corner, shadow, and stair transition at 4x zoom."""
+# Legend for ASCII shape blueprints:
+#   '.' = lower ground
+#   '#' = solid raised platform (UpperSupport.Solid)
+#   '=' = elevated pass-under bridge span (UpperSupport.Span)
+#   'v' = front stair foot (climbs north onto solid tile at y-1)
+#   '<' = west side stair foot (climbs east onto solid tile at x+1)
+#   '>' = east side stair foot (climbs west onto solid tile at x-1)
+CREATIVE_SHAPES = [
+    (
+        "tiny-stepping-knoll",
+        "Tiny Stepping Knoll (1x1)",
+        [
+            ".....",
+            "..#>.",
+            ".....",
+        ],
+    ),
+    (
+        "narrow-lookout-ridge",
+        "Narrow Lookout Ridge (5x1)",
+        [
+            ".......",
+            ".#####.",
+            "...v...",
+        ],
+    ),
+    (
+        "promontory-finger",
+        "Promontory Finger (1x4)",
+        [
+            ".....",
+            "..#..",
+            ".<#..",
+            "..#..",
+            "..#..",
+            ".....",
+        ],
+    ),
+    (
+        "compact-square-terrace",
+        "Compact Terrace (3x3)",
+        [
+            "......",
+            ".###..",
+            ".###>.",
+            ".###..",
+            "..v...",
+        ],
+    ),
+    (
+        "twin-mesa-skybridge",
+        "Twin-Mesa Skybridge",
+        [
+            "..........",
+            ".###..###.",
+            ".###==###.",
+            ".###..###.",
+            "..v....v..",
+        ],
+    ),
+    (
+        "horseshoe-courtyard",
+        "Horseshoe Courtyard (U-Bay)",
+        [
+            ".........",
+            ".#######.",
+            ".##...##.",
+            "<##...##>",
+            "..v...v..",
+        ],
+    ),
+    (
+        "ring-atoll-hollow",
+        "Ring Atoll (Sunken Pit)",
+        [
+            "........",
+            ".######.",
+            ".##..##.",
+            "<##..##.",
+            ".######.",
+            "....v...",
+        ],
+    ),
+    (
+        "switchback-escarpment",
+        "Switchback Zig-Zag Escarpment",
+        [
+            ".........",
+            ".####....",
+            "...###...",
+            "....####>",
+            ".<##==##.",
+            "...v.....",
+        ],
+    ),
+    (
+        "cross-bastion",
+        "Cross Bastion Keep",
+        [
+            ".........",
+            "...###...",
+            ".#######.",
+            "<#######>",
+            "...###...",
+            "....v....",
+        ],
+    ),
+    (
+        "stepping-archipelago",
+        "Archipelago Outcrops",
+        [
+            ".........",
+            ".#....##.",
+            ".#==####.",
+            "....###>.",
+            ".#...v...",
+            ".........",
+        ],
+    ),
+    (
+        "crescent-overlook",
+        "Crescent Moon Terrace",
+        [
+            ".........",
+            "..#####..",
+            ".###.###.",
+            "<##...##>",
+            ".........",
+        ],
+    ),
+    (
+        "grand-causeway-bastion",
+        "Grand Causeway Bastion",
+        [
+            "...........",
+            ".##.....##.",
+            ".#########.",
+            "<#########>",
+            ".##.....##.",
+            "..v.....v..",
+        ],
+    ),
+]
+
+
+def parse_shape(grid):
+    """Parse an ASCII platform blueprint into supports dict + stairs dict."""
+    supports = {}
+    stairs = {}  # top (x,y) -> foot (x,y), plus foot_to_top
+    foot_to_top = {}
+    h = len(grid)
+    w = len(grid[0])
+    for y, row in enumerate(grid):
+        for x, ch in enumerate(row):
+            if ch == "#":
+                supports[(x, y)] = "solid"
+            elif ch == "=":
+                supports[(x, y)] = "span"
+    for y, row in enumerate(grid):
+        for x, ch in enumerate(row):
+            if ch == "v" and supports.get((x, y - 1)) == "solid":
+                stairs[(x, y - 1)] = (x, y)
+                foot_to_top[(x, y)] = (x, y - 1)
+            elif ch == "<" and supports.get((x + 1, y)) == "solid":
+                stairs[(x + 1, y)] = (x, y)
+                foot_to_top[(x, y)] = (x + 1, y)
+            elif ch == ">" and supports.get((x - 1, y)) == "solid":
+                stairs[(x - 1, y)] = (x, y)
+                foot_to_top[(x, y)] = (x - 1, y)
+    return w, h, supports, stairs, foot_to_top
+
+
+def _compose_cell_tile(sheet: Canvas, supports, stairs, x: int, y: int) -> Canvas:
+    """Compose one 16x48 platform tile using the exact same rules as ArchwayArt.Tilesets.cs."""
+    cell = Canvas(TW, TH)
+
+    def blit_slot(slot: int, x0: int = 0, x1: int = TW, uy0: int = 0, uy1: int = TH, blend: bool = False):
+        sx = (slot % COLS) * TW
+        sy = (slot // COLS) * TH
+        py0 = TH - uy1
+        py1 = TH - uy0
+        cell.blit(sheet, x0, py0, sx + x0, sy + py0, x1 - x0, py1 - py0, blend=blend)
+
+    kind = supports[(x, y)]
+    if kind == "span":
+        blit_slot(29)
+        return cell
+
+    west = (x - 1, y) not in supports
+    east = (x + 1, y) not in supports
+    north = (x, y - 1) not in supports
+    south = (x, y + 1) not in supports
+    west_span = supports.get((x - 1, y)) == "span"
+    east_span = supports.get((x + 1, y)) == "span"
+
+    foot = stairs.get((x, y))
+    front_stair = foot is not None and foot[1] > y
+    west_stair = foot is not None and foot[1] == y and foot[0] < x
+    east_stair = foot is not None and foot[1] == y and foot[0] > x
+
+    nw_inner = (not west) and (not north) and ((x - 1, y - 1) not in supports)
+    ne_inner = (not east) and (not north) and ((x + 1, y - 1) not in supports)
+    sw_inner = (not west) and (not south) and ((x - 1, y + 1) not in supports)
+    se_inner = (not east) and (not south) and ((x + 1, y + 1) not in supports)
+
+    alt = ((((x * 73 + y * 151) ^ (x * 19 - y * 37)) & 3) == 1) or ((((x * 31 + y * 59) >> 2) & 3) == 2)
+
+    if front_stair:
+        blit_slot(13)
+        if north:
+            if west and east:
+                blit_slot(25, 0, TW, LIFT + 14, TH)
+            elif west:
+                blit_slot(0, 0, TW, LIFT + 14, TH)
+            elif east:
+                blit_slot(2, 0, TW, LIFT + 14, TH)
+            else:
+                blit_slot(1, 0, TW, LIFT + 14, TH)
+    elif north and south:
+        if west and east:
+            blit_slot(20)  # Pillar (1x1)
+        elif west:
+            blit_slot(22)  # RidgeW
+        elif east:
+            blit_slot(23)  # RidgeE
+        else:
+            blit_slot(21)  # RidgeH
+    elif west and east:
+        if north:
+            blit_slot(25)  # SpineN
+        elif south:
+            blit_slot(26)  # SpineS
+        else:
+            blit_slot(24)  # SpineV
+    elif south:
+        if west:
+            blit_slot(7)
+        elif east:
+            blit_slot(9)
+        else:
+            blit_slot(10 if alt else 8)
+    elif north:
+        if west:
+            blit_slot(0)
+        elif east:
+            blit_slot(2)
+        else:
+            blit_slot(1)
+    else:
+        if west:
+            blit_slot(18 if west_stair else 3)
+        elif east:
+            blit_slot(19 if east_stair else 6)
+        else:
+            blit_slot(5 if alt else 4)
+
+    # Cut cheeks beside an adjacent front stair
+    front_left = (x - 1, y) in stairs and stairs[(x - 1, y)][1] > y
+    front_right = (x + 1, y) in stairs and stairs[(x + 1, y)][1] > y
+    if south and (not front_stair) and (front_left != front_right):
+        if front_left:
+            blit_slot(15, 0, 4, 0, LIFT + 4)
+        else:
+            blit_slot(14, TW - 4, TW, 0, LIFT + 4)
+
+    # Side stair landing joins on narrow/corner tiles, and bridge abutment landings on EVERY span entry!
+    if west_span or (west_stair and (north or south or (west and east))):
+        blit_slot(18, 0, 7, LIFT + 2, LIFT + 19)
+    if east_span or (east_stair and (north or south or (west and east))):
+        blit_slot(19, TW - 7, TW, LIFT + 2, LIFT + 19)
+
+    # Concave inner corners (north & south bays)
+    if nw_inner:
+        blit_slot(11, 0, 7, LIFT + 16, LIFT + 24)
+    if ne_inner:
+        blit_slot(12, 9, TW, LIFT + 16, LIFT + 24)
+    if sw_inner:
+        blit_slot(27, 0, 6, LIFT, LIFT + 7)
+    if se_inner:
+        blit_slot(28, 10, TW, LIFT, LIFT + 7)
+
+    return cell
+
+
+def render_shape_scene(sheet: Canvas, pal_key: str, grid, transparent_bg: bool = False) -> Canvas:
+    """Render any ASCII platform shape onto biome ground (or transparent canvas for stamps)."""
     pal = PALETTES[pal_key]
-    gw, gh = 9, 6  # 9x6 tiles (144x144 px in 16x24 cell grid!)
+    gw, gh, supports, stairs, foot_to_top = parse_shape(grid)
     cw, ch = gw * 16, gh * 24 + 24
     scene = Canvas(cw, ch)
-    # Soft organic biome ground background
+
+    if not transparent_bg:
+        bg = pal["bg_preview"]
+        bg_d = pal["t_shd"] if pal["kind"] != "sandstone" else pal["c_hi"]
+        for y in range(ch):
+            for x in range(cw):
+                n = ((x // 4) * 31 + (y // 4) * 17) % 11
+                scene.set(x, y, hex_rgba(bg_d if n == 0 else bg, 255))
+
+    # Paint back-to-front (north to south) matching Unity's Tilemap row sorting
+    for gy in range(gh):
+        for gx in range(gw):
+            dx = gx * 16
+            dy = (gy + 1) * 24 - TH + 24
+            if (gx, gy) in supports:
+                tile_canvas = _compose_cell_tile(sheet, supports, stairs, gx, gy)
+                scene.blit(tile_canvas, dx, dy, blend=True)
+            elif (gx, gy) in foot_to_top:
+                tx, ty = foot_to_top[(gx, gy)]
+                if ty == gy:
+                    slot = 16 if gx < tx else 17
+                    sx = (slot % COLS) * TW
+                    sy = (slot // COLS) * TH
+                    scene.blit(sheet, dx, dy, sx, sy, TW, TH, blend=True)
+    return scene
+
+
+def render_island_mockup(sheet: Canvas, pal_key: str) -> Canvas:
+    """Default L-shaped showcase island (for the 2x2 biome comparison preview)."""
+    grid = [
+        ".........",
+        "...####..",
+        "..#####>.",
+        ".<#####..",
+        "..####...",
+        "....v....",
+    ]
+    return render_shape_scene(sheet, pal_key, grid, transparent_bg=False)
+
+
+def render_biome_shape_plate(sheet: Canvas, pal_key: str, shape_indices) -> Canvas:
+    """Compose a 3x2 gallery plate of 6 distinct creative platform shapes for one biome."""
+    panels = []
+    for idx in shape_indices:
+        _, _, grid = CREATIVE_SHAPES[idx]
+        panels.append(render_shape_scene(sheet, pal_key, grid, transparent_bg=False))
+    cell_w = max(p.w for p in panels)
+    cell_h = max(p.h for p in panels)
+    pad = 4
+    cols, rows = 3, 2
+    plate = Canvas(cols * cell_w + (cols + 1) * pad, rows * cell_h + (rows + 1) * pad)
+    plate.fill(0, 0, plate.w, plate.h, hex_rgba(0x16181c, 255))
+    pal = PALETTES[pal_key]
     bg = pal["bg_preview"]
     bg_d = pal["t_shd"] if pal["kind"] != "sandstone" else pal["c_hi"]
-    for y in range(ch):
-        for x in range(cw):
-            n = ((x // 4) * 31 + (y // 4) * 17) % 11
-            scene.set(x, y, hex_rgba(bg_d if n == 0 else bg, 255))
+    for i, p in enumerate(panels):
+        cx = pad + (i % cols) * (cell_w + pad)
+        cy = pad + (i // cols) * (cell_h + pad)
+        # Fill panel frame with biome ground so all 6 panels align cleanly
+        for y in range(cell_h):
+            for x in range(cell_w):
+                n = ((x // 4) * 31 + (y // 4) * 17) % 11
+                plate.set(cx + x, cy + y, hex_rgba(bg_d if n == 0 else bg, 255))
+        ox = cx + (cell_w - p.w) // 2
+        oy = cy + (cell_h - p.h) // 2
+        plate.blit(p, ox, oy, blend=False)
+    return plate
 
-    def stamp_tile(tile_idx: int, gx: int, gy: int):
-        sx = (tile_idx % COLS) * TW
-        sy = (tile_idx // COLS) * TH
-        # Unity pivot (0.5, 12/48) places tile bottom (py=47) at ground cell bottom!
-        dx = gx * 16
-        dy = (gy + 1) * 24 - TH + 24
-        scene.blit(sheet, dx, dy, sx, sy, TW, TH, blend=True)
 
-    # L-shaped raised platform (gy=1..4, gx=2..6, with a notch at (2,1) and (6,4)):
-    # Row gy=1 (north crest):      (3,1)=NW, (4,1)=N, (5,1)=N, (6,1)=NE
-    # Row gy=2 (step out west):    (2,2)=NW, (3,2)=InnerNW, (4,2)=CenterA, (5,2)=CenterB, (6,2)=EastStairJoin, (7,2)=EastStair
-    # Row gy=3 (full middle):      (1,3)=WestStair, (2,3)=WestStairJoin, (3,3)=CenterB, (4,3)=CenterA, (5,3)=CenterB, (6,3)=SE
-    # Row gy=4 (south front):      (2,4)=SW, (3,4)=FrontLCheek, (4,4)=FrontStair, (5,4)=FrontRCheek
-    # Paint back-to-front (north to south) just like Unity Tilemap sorting!
-    layout = [
-        # gy = 1
-        (0, 3, 1), (1, 4, 1), (1, 5, 1), (2, 6, 1),
-        # gy = 2
-        (0, 2, 2), (11, 3, 2), (4, 4, 2), (5, 5, 2), (19, 6, 2), (17, 7, 2),
-        # gy = 3
-        (16, 1, 3), (18, 2, 3), (5, 3, 3), (4, 4, 3), (5, 5, 3), (9, 6, 3),
-        # gy = 4
-        (7, 2, 4), (14, 3, 4), (13, 4, 4), (15, 5, 4),
-    ]
-    for tid, gx, gy in layout:
-        stamp_tile(tid, gx, gy)
-    return scene
+def render_all_12_shapes_gallery(sheets: dict) -> Canvas:
+    """Render all 12 creative platform shapes across all 4 biomes in one 4x3 showcase!"""
+    biomes = ["spread-meadow", "grovelands-moss", "sodden-peat", "beating-sandstone"]
+    panels = []
+    for idx, (_, _, grid) in enumerate(CREATIVE_SHAPES):
+        bkey = biomes[idx % len(biomes)]
+        panels.append((bkey, render_shape_scene(sheets[bkey], bkey, grid, transparent_bg=False)))
+    cell_w = max(p.w for _, p in panels)
+    cell_h = max(p.h for _, p in panels)
+    pad = 4
+    cols, rows = 4, 3
+    gallery = Canvas(cols * cell_w + (cols + 1) * pad, rows * cell_h + (rows + 1) * pad)
+    gallery.fill(0, 0, gallery.w, gallery.h, hex_rgba(0x16181c, 255))
+    for i, (bkey, p) in enumerate(panels):
+        pal = PALETTES[bkey]
+        bg = pal["bg_preview"]
+        bg_d = pal["t_shd"] if pal["kind"] != "sandstone" else pal["c_hi"]
+        cx = pad + (i % cols) * (cell_w + pad)
+        cy = pad + (i // cols) * (cell_h + pad)
+        for y in range(cell_h):
+            for x in range(cell_w):
+                n = ((x // 4) * 31 + (y // 4) * 17) % 11
+                gallery.set(cx + x, cy + y, hex_rgba(bg_d if n == 0 else bg, 255))
+        ox = cx + (cell_w - p.w) // 2
+        oy = cy + (cell_h - p.h) // 2
+        gallery.blit(p, ox, oy, blend=False)
+    return gallery
 
 
 def write_unity_meta(png_path: Path, guid_hex: str):
@@ -1573,21 +2160,22 @@ def main():
         "beating-sandstone": "8a41e09b7c2f4d18b62a9f401d773c04",
     }
 
-    # Also build one combined 2x2 showcase of all four biomes in context (4x zoomed)
+    # Build all 4 biome sheets (160x144 = 10x3 of 16x48) + 4x sheet/mockup previews
+    sheets = {}
     mockups = {}
     for key in PALETTES:
         sheet = build_biome_sheet(key)
+        sheets[key] = sheet
         out_png = OUT_UNITY / f"upper-{key}.png"
         sheet.save(out_png)
         write_unity_meta(out_png, guids[key])
-        # Save 4x zoomed tileset sheet for visual inspection
         sheet.scale_nearest(4).save(OUT_SRC / f"upper-{key}-sheet-4x.png")
         mock = render_island_mockup(sheet, key)
         mockups[key] = mock
         mock.scale_nearest(4).save(OUT_SRC / f"upper-{key}-preview-4x.png")
         print(f"Built {out_png} ({sheet.w}x{sheet.h}) + 4x previews")
 
-    # Combined 2x2 biome comparison grid (at 3x zoom so it's super crisp to inspect)
+    # Combined 2x2 biome comparison grid (at 3x zoom)
     keys = ["spread-meadow", "grovelands-moss", "sodden-peat", "beating-sandstone"]
     mw, mh = mockups[keys[0]].w, mockups[keys[0]].h
     pad = 4
@@ -1599,7 +2187,31 @@ def main():
         grid.blit(mockups[k], gx, gy, blend=False)
     grid.scale_nearest(3).save(OUT_SRC / "all-biomes-preview-3x.png")
 
-    # Write atlas spec JSON so pixel editors / Unity code share one contract
+    # Full 4x3 showcase of all 12 creative platform shapes across all 4 biomes (3x zoom)
+    gallery = render_all_12_shapes_gallery(sheets)
+    gallery.scale_nearest(3).save(OUT_SRC / "creative-shapes-gallery-3x.png")
+    print(f"Built creative-shapes-gallery-3x.png ({gallery.w * 3}x{gallery.h * 3})")
+
+    # Per-biome 3x2 creative shape plates (6 varied shapes per biome at 3x zoom)
+    biome_plates = {
+        "spread-meadow":     [0, 1, 4, 5, 6, 10],
+        "grovelands-moss":   [2, 3, 4, 6, 7, 8],
+        "sodden-peat":       [0, 1, 4, 9, 10, 11],
+        "beating-sandstone": [1, 3, 4, 5, 8, 11],
+    }
+    for bkey, indices in biome_plates.items():
+        plate = render_biome_shape_plate(sheets[bkey], bkey, indices)
+        plate.scale_nearest(3).save(OUT_SRC / f"shapes-{bkey}-3x.png")
+
+    # Export standalone 1x transparent PNG stamps for all 12 shapes in their showcase biome
+    var_dir = OUT_SRC / "variations"
+    var_dir.mkdir(parents=True, exist_ok=True)
+    for idx, (slug, _, sgrid) in enumerate(CREATIVE_SHAPES):
+        bkey = keys[idx % len(keys)]
+        stamp = render_shape_scene(sheets[bkey], bkey, sgrid, transparent_bg=True)
+        stamp.save(var_dir / f"{slug}-{bkey}.png")
+
+    # Write atlas + creative shapes spec JSON
     spec = {
         "tileWidth": TW,
         "tileHeight": TH,
@@ -1610,6 +2222,12 @@ def main():
             "0:NW", "1:N", "2:NE", "3:W", "4:CenterA", "5:CenterB", "6:E", "7:SW", "8:S_A", "9:SE",
             "10:S_B", "11:InnerNW", "12:InnerNE", "13:FrontStair", "14:FrontStairL", "15:FrontStairR",
             "16:WestStair", "17:EastStair", "18:WestStairJoin", "19:EastStairJoin",
+            "20:Pillar", "21:RidgeH", "22:RidgeW", "23:RidgeE", "24:SpineV",
+            "25:SpineN", "26:SpineS", "27:InnerSW", "28:InnerSE", "29:BridgeSpan",
+        ],
+        "shapes": [
+            {"id": slug, "name": title, "grid": sgrid}
+            for slug, title, sgrid in CREATIVE_SHAPES
         ],
     }
     (OUT_SRC / "tileset-spec.json").write_text(json.dumps(spec, indent=2) + "\n")
