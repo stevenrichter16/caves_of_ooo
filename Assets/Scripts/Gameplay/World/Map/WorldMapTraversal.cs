@@ -66,6 +66,8 @@ namespace CavesOfOoo.Core
             part.LastZoneIDOnSurface = currentZone.ZoneID;
             part.LastZoneX = srcCell.X;
             part.LastZoneY = srcCell.Y;
+            if (srcCell.Level==WalkLevel.Upper) player.SetIntProperty("WorldMap.UpperReturn",1);
+            else player.RemoveIntProperty("WorldMap.UpperReturn");
 
             // Auto-attach the travel-cost Part so worldmap steps burn
             // the 10-tick cost without explicit PlayerBuilder wiring.
@@ -167,12 +169,15 @@ namespace CavesOfOoo.Core
             // Where on the target zone? If we have a saved location AND it
             // refers to the same ground zone, use it. Otherwise zone center.
             int arriveX, arriveY;
+            var level=WalkLevel.Ground;
             var part = player.GetPart<WorldMapPart>();
             if (part != null && part.HasSavedSurface
                 && part.LastZoneIDOnSurface == targetZoneID)
             {
                 arriveX = part.LastZoneX;
                 arriveY = part.LastZoneY;
+                if (player.GetIntProperty("WorldMap.UpperReturn")==1 &&
+                    targetZone.GetCell(arriveX,arriveY,WalkLevel.Upper)!=null) level=WalkLevel.Upper;
             }
             else if(SoddenDistrict.TryFirstArrival(targetZone,zoneManager,out int shoreX,out int shoreY))
             {
@@ -187,15 +192,21 @@ namespace CavesOfOoo.Core
             // Check the complete arriving body with the normal collision rule.
             // IsPassable checks terrain tags, so it would accept a lair boss
             // (Physics.Solid) already occupying the default center cell.
-            if (!targetZone.CanPlaceFootprint(player, arriveX, arriveY))
+            if (!targetZone.CanPlaceOnLevel(player,arriveX,arriveY,level))
             {
+                if (level==WalkLevel.Upper)
+                    return Fail("Someone is standing on your landing.");
                 (arriveX, arriveY) = FindPassableNear(targetZone, player, arriveX, arriveY);
                 if (arriveX < 0)
                     return Fail("No passable cell found on target zone.");
             }
 
             currentZone.RemoveEntity(player);
-            targetZone.AddEntity(player, arriveX, arriveY);
+            if (!targetZone.AddEntity(player,arriveX,arriveY,level))
+            {
+                currentZone.AddEntity(player,srcCell.X,srcCell.Y);
+                return Fail("The landing is blocked.");
+            }
 
             if (Diag.IsChannelEnabled("worldmap"))
             {

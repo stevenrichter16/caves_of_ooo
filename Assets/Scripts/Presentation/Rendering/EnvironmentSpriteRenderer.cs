@@ -415,6 +415,9 @@ namespace CavesOfOoo.Rendering
         internal Sprite NearbySprite(Zone zone,Cell cell,Entity owner)
         {
             if (!_overlayTilemap || !FlatPixelGreyboxEnabled || !RenderingEnabled) return null;
+            if (cell.Level==WalkLevel.Upper)
+                return zone==upperZone && upperObjects && cell.IsVisible && cell.GetTopVisibleObject()==owner
+                    ? upperObjects.GetSprite(new Vector3Int(cell.X,Zone.Height-1-cell.Y,0)) : null;
             var receipt=_flatPaintReceipts[cell.Y*Zone.Width+cell.X];
             if (receipt.Zone!=zone || receipt.Cell!=cell || receipt.Owner!=owner) return null;
             return _overlayTilemap.GetSprite(new Vector3Int(cell.X,Zone.Height-1-cell.Y,0));
@@ -513,6 +516,7 @@ namespace CavesOfOoo.Rendering
                 ? _flatStateOwner.ApplyFlatLighting(color, x, y) : color;
         private void OnDestroy()
         {
+            DisposeUpperFloor();
             DisposeFoliage();
             _peatWorks?.Dispose();
             _beating?.Dispose();
@@ -1311,6 +1315,7 @@ namespace CavesOfOoo.Rendering
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             Perf.Frames++;
             BeginFoliage(RenderingEnabled && FlatPixelGreyboxEnabled ? zone : null);
+            BeginUpperFloor(RenderingEnabled && FlatPixelGreyboxEnabled ? zone : null);
             var previousFog = _activeFog;
             bool sameSurface = dirtyKeys != null && zone != null && SurfaceReliefActive && previousFog.Tracks(zone);
             _activeFog = null;
@@ -1353,6 +1358,7 @@ namespace CavesOfOoo.Rendering
                             ResolveCell(zone, x, height - 1 - y, new Vector3Int(x, y, 0));
                 }
                 _reuseSurfaceLayers = false;
+                PaintUpperFloor(null);
                 _activeFog?.Present(zone);
                 Perf.Accumulate(t0);
                 return;
@@ -1418,6 +1424,7 @@ namespace CavesOfOoo.Rendering
                 ResolveCell(zone, zx, zy, pos);
             }
             _reuseSurfaceLayers = false;
+            PaintUpperFloor(_incrScratch);
             _activeFog?.Present(zone,_incrScratch);
             Perf.Accumulate(t0);
         }

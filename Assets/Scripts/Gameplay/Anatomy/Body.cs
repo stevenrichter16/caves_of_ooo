@@ -337,7 +337,7 @@ namespace CavesOfOoo.Core
             var pos = zone.GetEntityPosition(ParentEntity);
             if (pos.x >= 0 && pos.y >= 0)
             {
-                zone.AddEntity(limbEntity, pos.x, pos.y);
+                zone.AddEntity(limbEntity, pos.x, pos.y, zone.LevelOf(ParentEntity));
             }
             return limbEntity;
         }
@@ -952,7 +952,7 @@ namespace CavesOfOoo.Core
 
                 var position = zone == null ? (-1, -1) : zone.GetEntityPosition(actor);
                 bool dropped = position.Item1 >= 0 && position.Item2 >= 0
-                    && zone.AddEntity(item, position.Item1, position.Item2);
+                    && zone.AddEntity(item, position.Item1, position.Item2, zone.LevelOf(actor));
                 if (!dropped)
                 {
                     // Forced removal must retain this exact item, even when a

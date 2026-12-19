@@ -47,7 +47,51 @@ namespace CavesOfOoo.Core
                     if(e.BlueprintName=="RoadStone")e.SetIntProperty(PavingKey,1+rim);
             }
             new Verge(p,zone).LayOut(factory,entry.Family==SpreadExplorationFamily.RoadSpill);
+            if (zone.ZoneID=="Overworld.8.7.0") TryBuildArch(zone,factory);
             return true;
+        }
+
+        // The southern lane must already exist. Preserve both through routes,
+        // every native object, and all four outer margins of the old road.
+        private static void TryBuildArch(Zone zone,EntityFactory factory)
+        {
+            if (zone.UpperLayout!=null) return;
+            for (int mid=12;mid<=67;mid++)
+            {
+                bool Clear(int x,int y,string name)
+                {
+                    var cell=zone.GetCell(x,y);
+                    return cell.Occupants.Count==1 && cell.Occupants[0].BlueprintName==name &&
+                        !cell.BlocksMovement() && (name=="RoadStone" || !zone.GenReservedCells.Contains((x,y)));
+                }
+
+                bool Fits()
+                {
+                    for (int y=15;y<=20;y++)
+                    for (int x=mid-6;x<=mid+6;x++)
+                    {
+                        bool road=Math.Abs(x-mid)<=1;
+                        if (!road && (y==15 || y==20) && Math.Abs(x-mid)!=4) continue;
+                        if (!Clear(x,y,road ? "RoadStone" : "Grass")) return false;
+                    }
+                    return true;
+                }
+                if (!Fits()) continue;
+                var layout=new UpperLevelLayout();
+                for (int x=mid-6;x<=mid+6;x++)
+                {
+                    bool span=Math.Abs(x-mid)<=1;
+                    for (int y=span?17:16;y<=(span?18:19);y++)
+                        layout.TryAddSurface(x,y,span ? UpperSupport.Span : UpperSupport.Solid);
+                }
+                if (!layout.TryAddStair(mid-4,20,mid-4,19) || !layout.TryAddStair(mid+4,20,mid+4,19)
+                    || !zone.TryInstallUpperLevel(layout)) return;
+                // Empty road stores. Keep rolled loot and the field gate where they were.
+                zone.AddEntity(factory.CreateEntity("Crate"),mid-5,16,WalkLevel.Upper);
+                zone.AddEntity(factory.CreateEntity("Crate"),mid-4,16,WalkLevel.Upper);
+                zone.AddEntity(factory.CreateEntity("Crate"),mid+5,18,WalkLevel.Upper);
+                return;
+            }
         }
 
         sealed class Verge : SpreadWorkingLayout

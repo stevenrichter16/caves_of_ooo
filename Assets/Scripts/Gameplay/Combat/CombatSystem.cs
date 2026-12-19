@@ -111,6 +111,7 @@ namespace CavesOfOoo.Core
             using (PerformanceMarkers.Combat.PerformMeleeAttack.Auto())
             {
                 if (attacker == null || defender == null) return false;
+                if (zone?.UpperLayout!=null && zone.LevelOf(attacker)!=zone.LevelOf(defender)) return false;
                 Noise.Mark(attacker); // P5: a swing is heard
 
                 // W2.5 — the oath breaks on the SWING, not the hit: a
@@ -1796,7 +1797,7 @@ namespace CavesOfOoo.Core
                     physics.Equipped = null;
                     physics.InInventory = null;
                 }
-                zone.AddEntity(item, pos.x, pos.y);
+                zone.AddEntity(item, pos.x, pos.y, zone.LevelOf(target));
             }
             inventory.EquippedItems.Clear();
 
@@ -1806,7 +1807,7 @@ namespace CavesOfOoo.Core
             {
                 var item = items[i];
                 inventory.RemoveObject(item);
-                zone.AddEntity(item, pos.x, pos.y);
+                zone.AddEntity(item, pos.x, pos.y, zone.LevelOf(target));
             }
         }
 

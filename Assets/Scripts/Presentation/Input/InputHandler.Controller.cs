@@ -272,7 +272,7 @@ namespace CavesOfOoo.Rendering
             if (at == null) return;
             for (int y = at.Y - 1; y <= at.Y + 1; y++) for (int x = at.X - 1; x <= at.X + 1; x++)
             {
-                var cell = CurrentZone.GetCell(x, y);
+                var cell = CurrentZone.GetCell(x,y,CurrentZone.LevelOf(PlayerEntity));
                 if (cell?.IsVisible != true) continue;
                 foreach (var owner in cell.Occupants)
                     if (owner.GetPart<CampfirePart>()?.AllowRest == true || owner.HasPart<BedPart>())
@@ -297,7 +297,7 @@ namespace CavesOfOoo.Rendering
             if (at == null) return choices;
             for (int y = at.Y - 1; y <= at.Y + 1; y++) for (int x = at.X - 1; x <= at.X + 1; x++)
             {
-                var cell = CurrentZone.GetCell(x, y);
+                var cell = CurrentZone.GetCell(x,y,CurrentZone.LevelOf(PlayerEntity));
                 if (cell?.IsVisible != true || !cell.Explored) continue;
                 Entity target = null;
                 foreach (var owner in cell.Occupants)
@@ -370,7 +370,7 @@ namespace CavesOfOoo.Rendering
             if (NativeGamepadInput.TrySelectedDirection(out int dx, out int dy))
             {
                 var at = CurrentZone.GetEntityCell(PlayerEntity);
-                var cell = at == null ? null : CurrentZone.GetCell(at.X + dx, at.Y + dy);
+                var cell = at == null ? null : CurrentZone.GetCell(at.X+dx,at.Y+dy,at.Level);
                 if (!TryBumpAttack(PlayerEntity.GetPart<PhysicsPart>()?.VisibleMeleeContact(CurrentZone, cell)))
                     MessageLog.Add("No visible enemy there.");
                 return;
@@ -388,7 +388,7 @@ namespace CavesOfOoo.Rendering
         private void ControllerForceAttack(int dx, int dy)
         {
             var at = CurrentZone.GetEntityCell(PlayerEntity); if (at == null) return;
-            var cell = CurrentZone.GetCell(at.X + dx, at.Y + dy);
+            var cell = CurrentZone.GetCell(at.X+dx,at.Y+dy,at.Level);
             if (cell?.IsVisible != true) { MessageLog.Add("No visible target in that direction."); return; }
             foreach (var target in cell.Occupants)
                 if (target != PlayerEntity && target.HasTag("Creature") && target.GetStatValue("Hitpoints", 0) > 0)
@@ -410,8 +410,8 @@ namespace CavesOfOoo.Rendering
             }
             for (int y = 0; y < Zone.Height; y++) for (int x = 0; x < Zone.Width; x++)
             {
-                var cell = CurrentZone.GetCell(x, y);
-                if (!cell.IsVisible || !cell.Explored) continue;
+                var cell = CurrentZone.GetCell(x,y,CurrentZone.LevelOf(PlayerEntity));
+                if (cell?.IsVisible!=true || !cell.Explored) continue;
                 foreach (var owner in cell.Occupants)
                 {
                     if (!ControllerInteresting(owner) || !seen.Add(owner)

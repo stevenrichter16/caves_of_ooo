@@ -230,7 +230,7 @@ namespace CavesOfOoo.Core
             for (int dx = -1; dx <= 1; dx++)
             {
                 if (dx == 0 && dy == 0) continue;
-                var cell = zone.GetCell(origin.X + dx, origin.Y + dy);
+                var cell = zone.GetCell(origin.X + dx, origin.Y + dy, origin.Level);
                 if (!RouteWorkMenu.Visible(cell)) continue;
                 foreach (var owner in cell.Objects)
                     if (owner != actor && owner.GetPart<ContainerPart>()?.OffersAdjacentDeposit(actor, zone, cell) == true)
@@ -251,7 +251,9 @@ namespace CavesOfOoo.Core
                 for (int dy = -1; dy <= 1; dy++)
                 {
                     if (dx == 0 && dy == 0 || !zone.InBounds(cell.X + dx, cell.Y + dy)) continue;
-                    var objects = zone.GetCell(cell.X + dx, cell.Y + dy).Objects;
+                    var near = zone.GetCell(cell.X + dx, cell.Y + dy, cell.Level);
+                    if (near==null) continue;
+                    var objects = near.Objects;
                     for (int i = 0; i < objects.Count; i++)
                         if (objects[i] != actor && objects[i].GetPart<ContainerPart>() != null && !result.Contains(objects[i])
                             && (HeldFixtureActions.IsPlayerHeld(objects[i]) || objects[i].GetPart<DeliveryStoragePart>()?.CanReach(actor, zone) == true

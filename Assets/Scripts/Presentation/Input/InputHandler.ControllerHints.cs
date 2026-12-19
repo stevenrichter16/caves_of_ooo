@@ -53,8 +53,8 @@ namespace CavesOfOoo.Rendering
                 for (int y = 0; y < Zone.Height; y++)
                     for (int x = 0; x < Zone.Width; x++)
                     {
-                        var cell = CurrentZone.GetCell(x, y);
-                        if (!cell.IsVisible || !cell.Explored) continue;
+                        var cell = CurrentZone.GetCell(x,y,CurrentZone.LevelOf(PlayerEntity));
+                        if (cell?.IsVisible!=true || !cell.Explored) continue;
                         foreach (var owner in cell.Occupants)
                             if (ControllerInteresting(owner) && seen.Add(owner))
                             { _controllerLabels.Add((owner, x, y, owner.GetDisplayName())); }
@@ -73,7 +73,7 @@ namespace CavesOfOoo.Rendering
             foreach (var row in _controllerLabels)
             {
                 // Revalidate after load/destruction/FOV changes, even at the same tick.
-                var cell = CurrentZone.GetCell(row.x, row.y);
+                var cell = CurrentZone.GetCell(row.x,row.y,CurrentZone.LevelOf(PlayerEntity));
                 if (cell?.IsVisible != true || !cell.Explored || row.owner.SpatialZone != CurrentZone
                     || row.owner.GetPart<RenderPart>()?.Visible != true || !cell.Occupants.Contains(row.owner)) continue;
                 Vector3 screen = _controllerHintCamera.WorldToScreenPoint(new Vector3(row.x + .5f, Zone.Height - row.y - .5f, -.1f));

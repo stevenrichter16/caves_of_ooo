@@ -9,7 +9,7 @@ namespace CavesOfOoo.Core
     /// Mirrors Qud's Zone: entities live in cells, and zones are the
     /// fundamental spatial unit. Qud uses 80x25 (classic terminal size).
     /// </summary>
-    public class Zone
+    public partial class Zone
     {
         public const int Width = 80;
         public const int Height = 25;
@@ -203,12 +203,15 @@ namespace CavesOfOoo.Core
         {
             var anchor = entity == null ? null : GetEntityCell(entity);
             return anchor == null ? default : new OccupiedCells(this, anchor.X, anchor.Y,
-                _spatial == null ? entity.GetPart<SpatialFootprintPart>()?.Offsets : _spatial.Offsets(entity));
+                _spatial == null ? entity.GetPart<SpatialFootprintPart>()?.Offsets : _spatial.Offsets(entity),anchor.Level);
         }
 
         /// <summary>Candidate cells at an anchor, including nulls outside the zone.</summary>
-        public OccupiedCells GetOccupiedCells(Entity entity, int anchorX, int anchorY) => entity == null
-            ? default : new OccupiedCells(this, anchorX, anchorY, entity.GetPart<SpatialFootprintPart>()?.Offsets);
+        public OccupiedCells GetOccupiedCells(Entity entity, int anchorX, int anchorY)
+            => GetOccupiedCells(entity,anchorX,anchorY,LevelOf(entity));
+
+        public OccupiedCells GetOccupiedCells(Entity entity,int x,int y,WalkLevel level)
+            => entity==null ? default : new OccupiedCells(this,x,y,entity.GetPart<SpatialFootprintPart>()?.Offsets,level);
 
         /// <summary>Checks the complete candidate body without mutation; ignores itself.
         /// ignoreCreatures is used by path searches that deliberately omit actors.</summary>
@@ -220,14 +223,14 @@ namespace CavesOfOoo.Core
             => CanPlaceFootprintCore(entity, x, y, false, null, false, observedOnly);
 
         private bool CanPlaceFootprintCore(Entity entity, int x, int y, bool ignoreCreatures,
-            Entity ignoring, bool allowOperableDoors, bool observedOnly)
+            Entity ignoring, bool allowOperableDoors, bool observedOnly, WalkLevel? level=null)
         {
             if (entity == null || !InBounds(x,y)) return false;
-            var cells = GetOccupiedCells(entity, x, y);
+            var cells = GetOccupiedCells(entity, x, y,level ?? LevelOf(entity));
             if (cells.Count == 0) return false;
             foreach (var cell in cells)
             {
-                if (cell == null) return false;
+                if (cell == null || (cell.IsFoundation && (!observedOnly || cell.IsVisible))) return false;
                 if (BarrenGroundRules.IsVegetation(entity) && (BarrenGroundRules.IsBarren(cell) || entity.HasTag("Barren"))) return false;
                 var authored = MorrowfastSceneRuntime.BlockingOwner(cell, entity);
                 if (authored != null && authored != ignoring && (!observedOnly || cell.ShowsOccupant(authored))) return false;
@@ -292,7 +295,7 @@ namespace CavesOfOoo.Core
         public bool TrySwapEntities(Entity a,Entity b)
         {
             var ac=a==null?null:GetEntityCell(a); var bc=b==null?null:GetEntityCell(b);
-            if(ac==null || bc==null || a==b) return false;
+            if(ac==null || bc==null || ac.Level!=bc.Level || a==b) return false;
             if(a.GetPart<MultiCellPilotPropPart>()?.IsStationary==true
                 || b.GetPart<MultiCellPilotPropPart>()?.IsStationary==true) return false;
             if(!CanPlaceFootprint(a,bc.X,bc.Y,ignoring:b) || !CanPlaceFootprint(b,ac.X,ac.Y,ignoring:a)) return false;
@@ -324,6 +327,7 @@ namespace CavesOfOoo.Core
             var source = entity == null ? null : GetEntityCell(entity);
             if (source == null || destination == null || destination.GetCell(x,y) == null) return false;
             if (destination == this) return MoveEntity(entity,x,y);
+            if (source.Level!=WalkLevel.Ground || destination.GetCell(x,y).IsFoundation) return false;
             if (entity.HasPart<SpatialFootprintPart>() && !destination.CanPlaceFootprint(entity,x,y)) return false;
             if (BarrenGroundRules.IsVegetation(entity)
                 && (BarrenGroundRules.IsBarren(destination.GetCell(x,y)) || entity.HasTag("Barren"))) return false;
@@ -344,6 +348,7 @@ namespace CavesOfOoo.Core
             var lc = load == null ? null : GetEntityCell(load);
             if (ac == null || lc == null || actor == load || destination == null || destination == this
                 || actorTarget == null || loadTarget == null || actorTarget == loadTarget
+                || ac.Level!=WalkLevel.Ground || lc.Level!=WalkLevel.Ground || actorTarget.IsFoundation || loadTarget.IsFoundation
                 || actorTarget.ParentZone != destination || loadTarget.ParentZone != destination
                 || destination.GetCell(actorTarget.X, actorTarget.Y) != actorTarget
                 || destination.GetCell(loadTarget.X, loadTarget.Y) != loadTarget
@@ -479,12 +484,24 @@ namespace CavesOfOoo.Core
         /// If the entity is already in this zone, it is moved.
         /// </summary>
         public bool AddEntity(Entity entity, int x, int y)
+            => AddEntity(entity,x,y,LevelOf(entity));
+
+        public bool AddEntity(Entity entity,int x,int y,WalkLevel level)
         {
-            Cell cell = GetCell(x, y);
-            if (cell == null || entity == null) return false;
+            if (entity==null) return false;
+            var cell=GetCell(x,y,level);
+            if (cell==null || cell.IsFoundation) return false;
+            if (UpperLayout!=null && GetEntityCell(entity) is Cell existing && existing.Level!=level) return false;
+            return PlaceEntity(entity,cell);
+        }
+
+        private bool PlaceEntity(Entity entity,Cell cell)
+        {
+            int x=cell.X,y=cell.Y;
+            if (cell.Level==WalkLevel.Upper && entity.HasPart<LiquidPoolPart>()) return false;
             if (entity.SpatialZone != null && entity.SpatialZone != this) return false;
             bool hasFootprint = entity.HasPart<SpatialFootprintPart>();
-            if (hasFootprint && !CanPlaceFootprint(entity,x,y))
+            if (hasFootprint && !CanPlaceFootprintCore(entity,x,y,false,null,false,false,cell.Level))
             {
                 if (Diag.IsChannelEnabled("event")) Diag.Record("event","FootprintRejected",entity,
                     payload: new { zone=ZoneID, x, y, reason="body-blocked-or-invalid" });
@@ -665,15 +682,15 @@ namespace CavesOfOoo.Core
             if(old != null && entity.HasPart<SpatialFootprintPart>()
                 && System.Math.Abs(newX-old.X)==1 && System.Math.Abs(newY-old.Y)==1
                 && !CanPlaceFootprint(entity,newX,old.Y) && !CanPlaceFootprint(entity,old.X,newY)) return false;
-            Cell target = GetCell(newX, newY);
+            Cell target = GetCell(newX, newY,old?.Level ?? WalkLevel.Ground);
             if (target == null) return false;
 
             // Forced displacement may bypass ordinary collision; it must
             // still stop at the sealed archive. AddEntity remains available
             // for content placement and saved-state reconstruction.
-            if (target.HasClosedArchiveBarrier()) return false;
+            if (target.IsFoundation || target.HasClosedArchiveBarrier()) return false;
 
-            return AddEntity(entity, newX, newY);
+            return entity!=null && PlaceEntity(entity,target);
         }
 
         /// <summary>
@@ -825,18 +842,29 @@ namespace CavesOfOoo.Core
             // malformed/out-of-bounds geometry rejects the load explicitly.
             var firstAnchors=new Dictionary<Entity,Cell>();
             for(int x=0;x<Width;x++) for(int y=0;y<Height;y++)
+                Validate(Cells[x,y]);
+            if (upper!=null) foreach (var deck in upper.Values) Validate(deck);
+
+            void Validate(Cell cell)
             {
-                var cell=Cells[x,y]; if(cell==null) continue;
+                if(cell==null) return;
                 foreach(var entity in cell.Objects)
                 {
-                    if(entity==null || firstAnchors.ContainsKey(entity)) continue;
+                    if (entity==null) continue;
+                    if (firstAnchors.TryGetValue(entity,out var prior))
+                    {
+                        if (prior.Level!=cell.Level) throw new System.IO.InvalidDataException("An entity occupies both floors in "+ZoneID);
+                        continue;
+                    }
+                    if (cell.Level==WalkLevel.Upper && entity.HasPart<LiquidPoolPart>())
+                        throw new System.IO.InvalidDataException("Pool on an unsupported floor in "+ZoneID);
                     firstAnchors.Add(entity,cell);
                     var shape=entity.GetPart<SpatialFootprintPart>();
                     if(shape==null) continue;
-                    var cells=new OccupiedCells(this,x,y,shape.Offsets);
+                    var cells=new OccupiedCells(this,cell.X,cell.Y,shape.Offsets,cell.Level);
                     if(cells.Count==0) throw new System.IO.InvalidDataException("Invalid footprint in zone "+ZoneID);
                     foreach(var occupied in cells)
-                        if(occupied==null) throw new System.IO.InvalidDataException("Footprint outside zone "+ZoneID);
+                        if(occupied==null || occupied.IsFoundation) throw new System.IO.InvalidDataException("Footprint outside zone "+ZoneID);
                 }
             }
             _spatial?.Clear();
@@ -850,6 +878,12 @@ namespace CavesOfOoo.Core
             {
                 Cell cell = Cells[x, y];
                 if (cell == null) {cell = new Cell(x, y, this); Cells[x, y] = cell;}
+                Index(cell);
+            }
+            if (upper!=null) foreach (var deck in upper.Values) Index(deck);
+
+            void Index(Cell cell)
+            {
                 cell.ParentZone = this;
                 BarrenGroundRules.RepairLoadedCell(cell);
                 for (int i = 0; i < cell.Objects.Count;)

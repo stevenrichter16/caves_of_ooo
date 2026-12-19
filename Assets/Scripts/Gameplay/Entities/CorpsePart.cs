@@ -249,7 +249,7 @@ namespace CavesOfOoo.Core
                 });
             }
 
-            if (zone.AddEntity(corpse, cell.X, cell.Y)) CreatedCorpse = corpse;
+            if (zone.AddEntity(corpse, cell.X, cell.Y, cell.Level)) CreatedCorpse = corpse;
         }
     }
 }

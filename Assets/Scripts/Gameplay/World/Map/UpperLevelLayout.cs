@@ -21,19 +21,31 @@ namespace CavesOfOoo.Core
         private readonly Dictionary<(int x,int y),UpperSupport> supports = new();
         private readonly Dictionary<(int x,int y),(int x,int y)> stairEnds = new();
 
+        internal IEnumerable<KeyValuePair<(int x,int y),UpperSupport>> Supports => supports;
+        internal int Count => supports.Count;
+        internal int StairCount => stairEnds.Count/2;
+        internal bool Frozen { get; private set; }
+        internal void Freeze() => Frozen=true;
+
+        public bool TrySupport(int x,int y,out UpperSupport support)
+            => supports.TryGetValue((x,y),out support);
+
+        public bool TryStair(int x,int y,out (int x,int y) other)
+            => stairEnds.TryGetValue((x,y),out other);
+
         private static bool Inside(int x,int y)
             => (uint)x < Zone.Width && (uint)y < Zone.Height;
 
         public bool TryAddSurface(int x,int y,UpperSupport support)
         {
-            if (!Inside(x,y) || stairEnds.ContainsKey((x,y)) ||
+            if (Frozen || !Inside(x,y) || stairEnds.ContainsKey((x,y)) ||
                 (support != UpperSupport.Solid && support != UpperSupport.Span)) return false;
             return supports.TryAdd((x,y),support);
         }
 
         public bool TryAddStair(int footX,int footY,int topX,int topY)
         {
-            if (!Inside(footX,footY) || !Inside(topX,topY) ||
+            if (Frozen || !Inside(footX,footY) || !Inside(topX,topY) ||
                 System.Math.Abs(footX-topX)+System.Math.Abs(footY-topY)!=1) return false;
             var foot=(footX,footY);
             var top=(topX,topY);

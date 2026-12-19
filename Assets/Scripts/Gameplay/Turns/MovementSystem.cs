@@ -73,7 +73,7 @@ namespace CavesOfOoo.Core
 
             if (!zone.InBounds(newX, newY)) return new MoveResult(false,false,null);
 
-            var targetCell = zone.GetCell(newX, newY);
+            var targetCell = zone.StepDestination(currentCell,newX,newY);
             if (targetCell == null) return new MoveResult(false,false,null);
 
             // Fire BeforeMove event
@@ -102,7 +102,7 @@ namespace CavesOfOoo.Core
             // Perform the move
             int oldX = currentCell.X;
             int oldY = currentCell.Y;
-            if (!zone.MoveEntity(entity, newX, newY)) return new MoveResult(false,false,null);
+            if (!zone.CommitStep(entity,currentCell,targetCell)) return new MoveResult(false,false,null);
             if (dx != 0 || dy != 0)
                 TurnManager.Active?.RecordWalkingFooting(entity, targetCell);
 
@@ -145,8 +145,9 @@ namespace CavesOfOoo.Core
             if (!zone.InBounds(x, y)) return false;
 
             var currentCell = zone.GetEntityCell(entity);
-            var targetCell = zone.GetCell(x, y);
-            if (targetCell == null) return false;
+            var targetCell = recordWalk ? zone.StepDestination(currentCell,x,y) :
+                zone.GetCell(x,y,currentCell?.Level ?? WalkLevel.Ground);
+            if (targetCell == null || targetCell.IsFoundation) return false;
 
             // Fire BeforeMove event — parts can block this
             var beforeMove = GameEvent.New("BeforeMove");
@@ -166,7 +167,7 @@ namespace CavesOfOoo.Core
             // Perform the move
             int oldX = currentCell?.X ?? -1;
             int oldY = currentCell?.Y ?? -1;
-            if (!zone.MoveEntity(entity, x, y)) return false;
+            if (!(recordWalk ? zone.CommitStep(entity,currentCell,targetCell) : zone.MoveEntity(entity,x,y))) return false;
 
             if (recordWalk)
             {
@@ -179,7 +180,7 @@ namespace CavesOfOoo.Core
             DirtyForMove(entity, oldX, oldY, x, y);
 
             // Fire AfterMove event
-            Noise.MarkStep(entity, zone.GetCell(x, y)); // P5: what moves can be heard (not on a hush strip)
+            Noise.MarkStep(entity, targetCell); // P5: what moves can be heard (not on a hush strip)
             var afterMove = GameEvent.New("AfterMove");
             afterMove.SetParameter("Actor", (object)entity);
             afterMove.SetParameter("Cell", (object)targetCell);
@@ -231,7 +232,7 @@ namespace CavesOfOoo.Core
             if (!zone.InBounds(x, y)) return false;
 
             var currentCell = zone.GetEntityCell(entity);
-            var targetCell = zone.GetCell(x, y);
+            var targetCell = zone.GetCell(x,y,currentCell?.Level ?? WalkLevel.Ground);
             if (targetCell == null) return false;
 
             int oldX = currentCell?.X ?? -1;
@@ -242,7 +243,7 @@ namespace CavesOfOoo.Core
 
             DirtyForMove(entity, oldX, oldY, x, y);
 
-            Noise.MarkStep(entity, zone.GetCell(x, y)); // P5: what moves can be heard (not on a hush strip)
+            Noise.MarkStep(entity, targetCell); // P5: what moves can be heard (not on a hush strip)
             var afterMove = GameEvent.New("AfterMove");
             afterMove.SetParameter("Actor", (object)entity);
             afterMove.SetParameter("Cell", (object)targetCell);
@@ -402,7 +403,7 @@ namespace CavesOfOoo.Core
             var filmContacts = UnityEngine.Pool.HashSetPool<(string source, string serial, string liquid)>.Get();
             try
             {
-                var oldCells = sourceCell == null ? default : zone.GetOccupiedCells(mover,sourceCell.X,sourceCell.Y);
+                var oldCells = sourceCell == null ? default : zone.GetOccupiedCells(mover,sourceCell.X,sourceCell.Y,sourceCell.Level);
                 foreach (var cell in zone.GetOccupiedCells(mover))
                 {
                     if (cell == null) continue;

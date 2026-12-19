@@ -102,7 +102,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
             }
 
             context.Inventory.RefreshHandlingCarryPenalty();
-            if (!zone.AddEntity(split, cell.X, cell.Y))
+            if (!zone.AddEntity(split, cell.X, cell.Y, cell.Level))
             {
                 MessageLog.Add("There is no room to drop that here.");
                 DispositionDiagnostics.Record(context, _item, Name, _count, zone.ZoneID, "ground_placement_refused");

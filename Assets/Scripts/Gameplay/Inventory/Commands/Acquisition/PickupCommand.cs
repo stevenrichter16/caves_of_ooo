@@ -77,6 +77,9 @@ namespace CavesOfOoo.Core.Inventory.Commands
                     "Pickup requires a valid item.");
             }
 
+            if (context.Zone.UpperLayout!=null && context.Zone.GetEntityCell(_item) is Cell anchor
+                && context.Zone.LevelOf(context.Actor)!=anchor.Level)
+                return InventoryValidationResult.Invalid(InventoryValidationErrorCode.BlockedByRule, "That item is on another floor.");
             if (LocalPorterReservationPart.Blocks(_item))
                 return InventoryValidationResult.Invalid(InventoryValidationErrorCode.BlockedByRule, "That box is reserved for a delivery.");
             var physics = _item.GetPart<PhysicsPart>();

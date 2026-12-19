@@ -1,6 +1,6 @@
 # Walkable Upper Levels, Bridges and Underpasses
 
-Steven’s main priority from December 18. The first playable test should let a traveler go under an arch, go up the far steps, carry something back over the same road and see a second traveler pass beneath. Ground and upper floor share one view, one clock and one zone. Cave depth keeps its existing meaning.
+Steven’s main priority from December 18. The first playable crossing is on the Old Road in Archway. [See both routes and the storage test](Verification/WorldVisualPass/Archway/README.md). Ground and upper floor share one view, one clock and one zone. Cave depth keeps its existing meaning.
 
 ## Four references, four uses
 
@@ -17,12 +17,18 @@ Use the proportions and circulation in the private references. Draw the material
 
 [Tests](../Assets/Tests/EditMode/Gameplay/World/UpperLevelLayoutTests.cs) take the route over and back under, reject ambiguous stairs and try a crossing above occupied world maps. On seed 65 the tests found clear road centers at local (13,12) in (8,7) and (6,12) in (13,5). The original 430 and 442 road stones remain. Those points prove the geometry can fit. They are provisional test locations, not selected sites. There is no live bridge placement or player height change in Wink.
 
+## Archway • first playable crossing
+
+Fresh generation at (8,7) checks for a three-wide paved southern lane and two banks of empty, unreserved grass. The pilot skips a site that does not fit. The seed 65 lane runs south from the main junction. Walk straight under the bridge on x=43. From the western stair at (39,20) walk north twice, east eight times and south twice to reach (47,20). This works with ordinary directional movement. The eastern crate is at (48,18). Use Interact to put something inside.
+
+Each actor or object has one anchor Cell in the same Zone. Each upper cell exists only where the immutable support plan permits one. Ground queries still resolve ground. Solid foundations retain their original grass for terrain rendering and reject ground placement. A span can hold a separate occupant on each surface. Steps connect one ground foot to one raised landing. Movement checks the destination again after callbacks. Footprints, normal melee, inventory transfers and nearby marks respect the surface. Crate spills, wreckage and combat drops inherit the owner's level.
+
+Raised zones stay in the cache. The first stored raised zone selects save version 9, including the supports, stairs, upper occupants and exploration state. Games without raised zones still write version 8. Archway reads both. A release that reads only version 8 cannot reopen a world saved in version 9. No retrofit of visited roads.
+
 ## Next playable increment
 
-- Give the zone a sparse collection of upper cells and one authoritative address per entity. The existing two-coordinate lookup should keep resolving ground. Verify two bodies, two floor items and a container can share a column on separate levels without duplicate turn entries, nearby marks, pickup or collision.
-- Thread the resolved destination through MovementSystem, BeforeMove, Zone placement and footprints. Recheck support and occupancy after callbacks. The same edge rules should guide NPCs, pursuit and path previews. Keep doors, forced motion, retreat and diagonal checks meaningful. First block unsafe removal of an occupied support until a consistent falling or recovery rule can move every occupant and item exactly once.
-- Store the layout, connections, level and observation state with the zone. An older save loads on the ground. Test Continue on both surfaces and reload after pickup and support changes. Keep familiar chunks intact. Generate on eligible fresh maps only, preserving access points, reservations and protected places.
-- Draw the upper plane one wall high. Test the front face, arch shadow, stair treads and deck edges against the grid in both orientations. Cut away only the occluding part as the traveler enters the underpass. Keep the walk readable in motion and never expose unseen occupants through the cutaway. Check Look, light, ranged lines, melee reach and item selection separately above and below.
-- In the isolated foreground game, walk both ways, pass an NPC, pick up and return cargo, fight and retreat. Repeat at night and in rain. Compare small changes, idle, fog and movement against flat maps before enabling fresh placement.
+- Use the same step rules in pursuit, travel previews and pathfinding. Test a creature using both stairs to follow or intercept the player, choosing the correct target when two bodies share a column. Retest doors, retreat, forced motion and diagonal checks.
+- Give Look, ranged attacks, visibility and local lighting explicit level rules. The pilot shares the visible column and interpolates ground light at the deck. Check occlusion, fog memory, cover and weather under the span. Compare movement on the same seed while reducing changed tile writes and the full grid scan.
+- Try a north–south crossing at a separate eligible site and a real working court. Resolve loss of support before enabling destruction of occupied platforms. Then extend to accessible wall tops and stilt works with rope spans, wet feet below and dry cargo above.
 
 Resume [world layout coverage](WORLD-VISUAL-PASS.md) after this work. Causeway in the Sodden is the next queued layout. Housing construction, seasonal development and the craftable mire boat remain separate.

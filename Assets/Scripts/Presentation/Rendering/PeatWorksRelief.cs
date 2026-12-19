@@ -142,6 +142,17 @@ namespace CavesOfOoo.Rendering
             return true;
         }
 
+        internal Tile UpperBody(Entity e) => e.BlueprintName switch
+        {
+            "Player" => At(PeatWorksPalette.Traveler),
+            "SariSnake" => At(PeatWorksPalette.Snake),
+            "Viper" => At(PeatWorksPalette.Adder),
+            "MawToad" => At(PeatWorksPalette.Toad),
+            "Reedfrog" => At(PeatWorksPalette.ReedFrog),
+            "Bandfrog" => At(PeatWorksPalette.Banded),
+            _ => null
+        };
+
         private Tile At(int index) => atlas.Get(index);
 
         internal Tile BareSoil(Zone zone,int x,int y)

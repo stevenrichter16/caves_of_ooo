@@ -45,6 +45,15 @@ namespace CavesOfOoo.Core
                     1.0f, 0.0f,
                     xx[oct], xy[oct], yx[oct], yy[oct]);
             }
+
+            // Both open surfaces share the column's sight limit. A deck
+            // never discloses an occupant beyond the ground visibility mask.
+            if (zone.UpperLayout!=null)
+                foreach (var deck in zone.UpperCells)
+                {
+                    deck.IsVisible=zone.GetCell(deck.X,deck.Y).IsVisible;
+                    if (deck.IsVisible) deck.Explored=true;
+                }
         }
 
         private static void CastLight(Zone zone, int cx, int cy, int radius,

@@ -188,7 +188,7 @@ namespace CavesOfOoo.Rendering
 
         private static bool CurrentCell(Zone zone, Cell cell)
             => cell != null && ReferenceEquals(cell.ParentZone, zone)
-                && ReferenceEquals(zone.GetCell(cell.X, cell.Y), cell);
+                && ReferenceEquals(zone.GetCell(cell.X,cell.Y,cell.Level),cell);
 
         internal static bool CurrentOwner(Zone zone, Cell cell, Entity owner, out RenderPart render)
         {

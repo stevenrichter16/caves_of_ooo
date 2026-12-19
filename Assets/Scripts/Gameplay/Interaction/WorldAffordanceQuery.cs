@@ -89,7 +89,7 @@ namespace CavesOfOoo.Core
         private static WorldAffordance? At(Entity actor,Zone zone,Cell standing,int x,int y,bool focused)
         {
             if(!zone.InBounds(x,y)||Math.Abs(x-standing.X)>1||Math.Abs(y-standing.Y)>1)return null;
-            var cell=zone.GetCell(x,y);
+            var cell=zone.GetCell(x,y,standing.Level);
             if(cell==null||!cell.IsVisible||!cell.Explored)return null;
             Entity best=null;int verb=-1,layer=int.MinValue;string harvestLabel=null;
             // CellOccupants is a value enumerator; indexed access allocates no list.

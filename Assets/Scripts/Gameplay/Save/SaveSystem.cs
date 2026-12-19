@@ -47,6 +47,10 @@ namespace CavesOfOoo.Core
         // v8: one authoritative skill rank; redundant SkillList cache removed.
         // User-approved clean break: older saves intentionally rejected.
         public const int FormatVersion = 8;
+        // A zone with an upper floor has a second set of canonical Cell records.
+        // Old worlds stay byte-compatible until a raised surface is generated.
+        public const int UpperFormatVersion = 9;
+        internal int WireVersion { get; private set; } = UpperFormatVersion;
 
         private readonly BinaryWriter _writer;
         private readonly Dictionary<Entity, int> _entityTokens = new Dictionary<Entity, int>();
@@ -63,10 +67,13 @@ namespace CavesOfOoo.Core
             _writer = new BinaryWriter(stream);
         }
 
-        public void WriteHeader(string gameVersion)
+        public void WriteHeader(string gameVersion) => WriteHeader(gameVersion,false);
+
+        internal void WriteHeader(string gameVersion,bool upper)
         {
+            WireVersion=upper ? UpperFormatVersion : FormatVersion;
             Write(Magic);
-            Write(FormatVersion);
+            Write(WireVersion);
             WriteString(gameVersion);
         }
 
@@ -158,6 +165,8 @@ namespace CavesOfOoo.Core
             Factory = factory;
         }
 
+        internal int WireVersion { get; private set; } = SaveWriter.UpperFormatVersion;
+
         public void ReadHeader()
         {
             int magic = ReadInt();
@@ -165,8 +174,9 @@ namespace CavesOfOoo.Core
                 throw new InvalidDataException("Save file has an invalid magic header.");
 
             int version = ReadInt();
-            if (version != SaveWriter.FormatVersion)
+            if (version != SaveWriter.FormatVersion && version != SaveWriter.UpperFormatVersion)
                 throw new InvalidDataException($"Unsupported save format version {version}.");
+            WireVersion=version;
 
             ReadString();
         }
@@ -369,9 +379,13 @@ namespace CavesOfOoo.Core
             World = SpreadExplorationPlan.BindForSave(ZoneManager, World);
             World = PeatWorksMap.BindForSave(ZoneManager, World);
             WorldClock.SaveCalendar(TurnManager, World ?? Player);
-            writer.WriteHeader(GameVersion);
+            bool upper=false;
+            if (ZoneManager!=null)
+                foreach (var zone in ZoneManager.CachedZones.Values)
+                    if (zone.UpperLayout!=null) { upper=true; break; }
+            writer.WriteHeader(GameVersion,upper);
             writer.WriteCheck("GameSession.Begin");
-            writer.Write(SaveWriter.FormatVersion);
+            writer.Write(writer.WireVersion);
             writer.WriteString(GameID);
             writer.WriteString(GameVersion);
             writer.Write(WorldSeed);
@@ -408,7 +422,7 @@ namespace CavesOfOoo.Core
 
             var state = new GameSessionState();
             state.SaveVersion = reader.ReadInt();
-            if(state.SaveVersion != SaveWriter.FormatVersion)
+            if(state.SaveVersion != reader.WireVersion)
                 throw new InvalidDataException("Session save version differs from header.");
             state.GameID = reader.ReadString();
             state.GameVersion = reader.ReadString();
@@ -438,7 +452,21 @@ namespace CavesOfOoo.Core
             // Body fields now exist. Every load hook observes the complete physical
             // index, while parser/rebuild failure still leaves the live session intact.
             if(state.ZoneManager?.CachedZones != null)
-                foreach(var zone in state.ZoneManager.CachedZones.Values) zone.RebuildEntityCellsFromCells();
+                foreach(var zone in state.ZoneManager.CachedZones.Values)
+                {
+                    // The first anchor pass uses forward references. Only now
+                    // are blueprints available for foundation validation.
+                    if (zone.UpperLayout!=null)
+                        foreach (var deck in zone.UpperCells)
+                        {
+                            var ground=zone.GetCell(deck.X,deck.Y);
+                            if (!ground.IsFoundation) continue;
+                            foreach (var owner in ground.Objects)
+                                if (owner?.BlueprintName!="Grass")
+                                    throw new InvalidDataException("Occupied upper foundation.");
+                        }
+                    zone.RebuildEntityCellsFromCells();
+                }
             var tileSnapshot = SessionTileStateSerializer.ReadOptionalAndEnd(state.ZoneManager, reader);
             tileSnapshot?.Apply();
 
@@ -1422,6 +1450,66 @@ namespace CavesOfOoo.Core
                 for (int y = 0; y < Zone.Height; y++)
                     SaveCell(zone.Cells[x, y], writer);
             }
+            if (writer.WireVersion>=SaveWriter.UpperFormatVersion)
+                WriteUpperCells(zone,writer);
+            else if (zone.UpperLayout!=null)
+                throw new InvalidDataException("An upper floor requires the extended zone format.");
+        }
+
+        private static void WriteUpperCells(Zone zone,SaveWriter writer)
+        {
+            var plan=zone.UpperLayout;
+            writer.Write(plan?.Count ?? 0);
+            if (plan==null) return;
+            foreach (var cell in zone.UpperCells)
+            {
+                plan.TrySupport(cell.X,cell.Y,out var support);
+                writer.Write(cell.X);
+                writer.Write(cell.Y);
+                writer.Write((int)support);
+                SaveCell(cell,writer);
+            }
+            writer.Write(plan.StairCount);
+            foreach (var cell in zone.UpperCells)
+            {
+                if (!plan.TryStair(cell.X,cell.Y,out var foot)) continue;
+                writer.Write(foot.x);
+                writer.Write(foot.y);
+                writer.Write(cell.X);
+                writer.Write(cell.Y);
+            }
+        }
+
+        private static void ReadUpperCells(Zone zone,SaveReader reader)
+        {
+            int count=reader.ReadInt();
+            if (count==0) return;
+            if (count<0 || count>Zone.Width*Zone.Height)
+                throw new InvalidDataException("Invalid upper floor size.");
+            var layout=new UpperLevelLayout();
+            var saved=new Cell[count];
+            for (int i=0;i<count;i++)
+            {
+                int x=reader.ReadInt(),y=reader.ReadInt(),kind=reader.ReadInt();
+                if ((uint)kind>(uint)UpperSupport.Span || !layout.TryAddSurface(x,y,(UpperSupport)kind))
+                    throw new InvalidDataException("Invalid or duplicate upper support.");
+                saved[i]=new Cell(x,y,zone,WalkLevel.Upper);
+                LoadCell(saved[i],reader);
+            }
+            int stairs=reader.ReadInt();
+            if (stairs<0 || stairs>count) throw new InvalidDataException("Invalid stair count.");
+            for (int i=0;i<stairs;i++)
+                if (!layout.TryAddStair(reader.ReadInt(),reader.ReadInt(),reader.ReadInt(),reader.ReadInt()))
+                    throw new InvalidDataException("Invalid upper stair.");
+            if (!zone.InstallUpperLevel(layout,true)) throw new InvalidDataException("Invalid upper floor.");
+            foreach (var old in saved)
+            {
+                var cell=zone.GetCell(old.X,old.Y,WalkLevel.Upper);
+                cell.IsInterior=old.IsInterior;
+                cell.IsVisible=old.IsVisible;
+                cell.Explored=old.Explored;
+                cell.Objects=old.Objects;
+            }
         }
 
         private static Zone LoadZone(SaveReader reader)
@@ -1437,6 +1525,7 @@ namespace CavesOfOoo.Core
                 for (int y = 0; y < Zone.Height; y++)
                     LoadCell(zone.Cells[x, y], reader);
             }
+            if (reader.WireVersion>=SaveWriter.UpperFormatVersion) ReadUpperCells(zone,reader);
             zone.SetEntityVersionForLoad(version);
             zone.RebuildEntityCellsFromCells();
             return zone;
@@ -1459,6 +1548,7 @@ namespace CavesOfOoo.Core
             cell.IsInterior = reader.ReadBool();
             cell.Objects.Clear();
             int count = reader.ReadInt();
+            if (count<0) throw new InvalidDataException("Invalid cell object count.");
             for (int i = 0; i < count; i++)
                 cell.Objects.Add(reader.ReadEntityReference());
         }

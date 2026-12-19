@@ -62,7 +62,7 @@ namespace CavesOfOoo.Rendering
             for(int y=origin.Y-Radius;y<=origin.Y+Radius;y++)
             for(int x=origin.X-Radius;x<=origin.X+Radius;x++)
             {
-                var cell=zone.GetCell(x,y);
+                var cell=zone.GetCell(x,y,origin.Level);
                 if (!HasTarget(zone,cell,player,out var owner)) continue;
                 Place(next++,zone,cell,owner);
             }
@@ -111,6 +111,7 @@ namespace CavesOfOoo.Rendering
             var tile=new Vector3Int(cell.X,Zone.Height-1-cell.Y,0);
             var centre=map ? (map.CellToWorld(tile)+map.CellToWorld(tile+new Vector3Int(1,1,0)))*.5f
                 : new Vector3(tile.x+.5f,tile.y*1.5f+.75f);
+            if (cell.Level==WalkLevel.Upper) centre.y+=ArchwayArt.Lift/16f;
             var actor=motion ? motion.NearbyBody(zone,owner) : null;
             var sprite=actor ? actor.sprite : scenery && cell.GetTopVisibleObject()==owner
                 ? scenery.NearbySprite(zone,cell,owner) : null;

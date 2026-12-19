@@ -27,7 +27,7 @@ namespace CavesOfOoo.Core
             _entries[entity]=entry;
             if(anchor.SpatialAnchors==null) anchor.SpatialAnchors=new List<Entity>(1);
             anchor.SpatialAnchors.Add(entity);
-            foreach(var cell in new OccupiedCells(_zone,anchor.X,anchor.Y,entry.Offsets))
+            foreach(var cell in new OccupiedCells(_zone,anchor.X,anchor.Y,entry.Offsets,anchor.Level))
             {
                 if(cell==null) continue;
                 if(cell.SpatialOwners==null) cell.SpatialOwners=new List<Entity>(1);
@@ -39,7 +39,7 @@ namespace CavesOfOoo.Core
         {
             if(!_entries.TryGetValue(entity,out var entry)) return;
             entry.Anchor.SpatialAnchors?.Remove(entity);
-            foreach(var cell in new OccupiedCells(_zone,entry.Anchor.X,entry.Anchor.Y,entry.Offsets))
+            foreach(var cell in new OccupiedCells(_zone,entry.Anchor.X,entry.Anchor.Y,entry.Offsets,entry.Anchor.Level))
             {
                 cell?.SpatialOwners?.Remove(entity);
 
@@ -52,7 +52,7 @@ namespace CavesOfOoo.Core
             {
                 var e=pair.Value;
                 e.Anchor.SpatialAnchors?.Remove(pair.Key);
-                foreach(var cell in new OccupiedCells(_zone,e.Anchor.X,e.Anchor.Y,e.Offsets))
+                foreach(var cell in new OccupiedCells(_zone,e.Anchor.X,e.Anchor.Y,e.Offsets,e.Anchor.Level))
                     cell?.SpatialOwners?.Remove(pair.Key);
             }
             _entries.Clear();

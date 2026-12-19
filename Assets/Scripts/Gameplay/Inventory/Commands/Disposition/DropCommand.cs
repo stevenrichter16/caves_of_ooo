@@ -122,7 +122,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
                     "Item is not in inventory.");
             }
 
-            if (!zone.AddEntity(_item, cell.X, cell.Y))
+            if (!zone.AddEntity(_item, cell.X, cell.Y, cell.Level))
             {
                 if (_contact == null) MessageLog.Add("There is no room to drop that here.");
                 DispositionDiagnostics.Record(context, _item, Name, _item.GetPart<StackerPart>()?.StackCount ?? 1,

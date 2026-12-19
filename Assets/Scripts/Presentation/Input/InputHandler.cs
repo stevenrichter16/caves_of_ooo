@@ -1213,7 +1213,7 @@ namespace CavesOfOoo.Rendering
                         // Preserve a more specific refusal and keep held movement
                         // from filling the log with the same line.
                         string reason = WorldInteractionSystem.BlockedStepMessage(
-                            blockedBy, CurrentZone, CurrentZone.GetCell(oldX + dx, oldY + dy), PlayerEntity);
+                            blockedBy, CurrentZone, CurrentZone.GetCell(oldX+dx,oldY+dy,oldCell.Level), PlayerEntity);
                         if (reason != null && reason != MessageLog.GetLast()) MessageLog.Add(reason);
                     }
                 }
@@ -3088,7 +3088,7 @@ namespace CavesOfOoo.Rendering
             // DIAG [Phase4d] — trace every decision branch.
             if (WorldActionMenuUI == null) return;
 
-            Cell cell = CurrentZone?.GetCell(tileX, tileY);
+            Cell cell = CurrentZone?.GetCell(tileX,tileY,CurrentZone.LevelOf(PlayerEntity));
             if (cell == null)
             {
                 MessageLog.Add("There's nothing there.");
@@ -3915,7 +3915,7 @@ namespace CavesOfOoo.Rendering
         private List<Entity> GetVisibleThrowableWorldItems(int tileX, int tileY)
         {
             var result = new List<Entity>();
-            Cell cell = CurrentZone?.GetCell(tileX, tileY);
+            Cell cell = CurrentZone?.GetCell(tileX,tileY,CurrentZone.LevelOf(PlayerEntity));
             if (cell == null || !cell.IsVisible || !cell.Explored)
                 return result;
 
@@ -4372,7 +4372,7 @@ namespace CavesOfOoo.Rendering
             }
 
             var targetCell = _pendingAbility.TargetingMode == AbilityTargetingMode.AdjacentCell
-                ? CurrentZone.GetCell(targetX, targetY)
+                ? CurrentZone.GetCell(targetX,targetY,playerCell.Level)
                 : null;
             if (_pendingAbility.TargetingMode == AbilityTargetingMode.AdjacentCell && targetCell == null)
             {
@@ -5299,7 +5299,7 @@ namespace CavesOfOoo.Rendering
         private bool IsCurrentExamineOwner(Entity target, Cell cell)
         {
             if (CurrentZone == null || cell == null || !cell.Explored || !cell.IsVisible
-                || !ReferenceEquals(CurrentZone.GetCell(cell.X, cell.Y), cell)
+                || !ReferenceEquals(CurrentZone.GetCell(cell.X,cell.Y,CurrentZone.LevelOf(PlayerEntity)),cell)
                 || target == null || string.IsNullOrEmpty(target.ID)
                 || CurrentZone.GetEntityCell(target) == null) return false;
             var render = target.GetPart<RenderPart>();

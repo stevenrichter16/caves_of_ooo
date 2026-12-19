@@ -11,9 +11,10 @@ namespace CavesOfOoo.Core
     {
         private readonly Zone _zone;
         private readonly int _x, _y;
+        private readonly WalkLevel _level;
         private readonly Vector2Int[] _offsets;
-        internal OccupiedCells(Zone zone, int x, int y, Vector2Int[] offsets)
-        { _zone=zone; _x=x; _y=y; _offsets=offsets; }
+        internal OccupiedCells(Zone zone, int x, int y, Vector2Int[] offsets, WalkLevel level=WalkLevel.Ground)
+        { _zone=zone; _x=x; _y=y; _offsets=offsets; _level=level; }
         public int Count => _zone == null ? 0 : _offsets == null ? 1 : _offsets.Length;
         public Cell this[int index]
         {
@@ -21,7 +22,7 @@ namespace CavesOfOoo.Core
             {
                 if(index < 0 || index >= Count) throw new ArgumentOutOfRangeException(nameof(index));
                 return _zone.GetCell(_x+(_offsets == null ? 0 : _offsets[index].x),
-                    _y+(_offsets == null ? 0 : _offsets[index].y));
+                    _y+(_offsets == null ? 0 : _offsets[index].y),_level);
             }
         }
         public Enumerator GetEnumerator() => new Enumerator(this);

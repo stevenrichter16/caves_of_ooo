@@ -115,7 +115,7 @@ namespace CavesOfOoo.Rendering
             {
                 view.CellX = x; view.CellY = y;
                 view.Facing = owner.GetPart<RenderPart>().VisualFacing;
-                if (!view.IsMoving) view.RootTransform.position = CellAnchor(x, y);
+                if (!view.IsMoving) view.RootTransform.position = CellAnchor(x,y,owner);
                 SetFlatFacing(view);
                 UpdateSortingDepth(view);
                 SetViewVisible(view, true);
@@ -128,7 +128,7 @@ namespace CavesOfOoo.Rendering
             if (owner == null || !FlatPixelFallbackCatalog.IsCurrentGraph(_zone) || owner.SpatialZone != _zone) return false;
             var cell = _zone.GetEntityCell(owner);
             var physical = owner.GetPart<PhysicsPart>();
-            if (cell == null || cell.ParentZone != _zone || !ReferenceEquals(_zone.GetCell(x, y), cell)
+            if (cell == null || cell.ParentZone != _zone || !ReferenceEquals(_zone.GetCell(x,y,cell.Level),cell)
                 || cell.X != x || cell.Y != y || !cell.IsVisible || !cell.Explored
                 || !ReferenceEquals(cell.GetTopVisibleObject(), owner) || !cell.Objects.Contains(owner)
                 || physical == null || physical.ParentEntity != owner
@@ -264,7 +264,7 @@ namespace CavesOfOoo.Rendering
             view.CellX = newX; view.CellY = newY;
             view.Facing = view.Entity.GetPart<RenderPart>().VisualFacing;
             view.MoveStart = view.RootTransform.position;
-            view.MoveEnd = CellAnchor(newX, newY);
+            view.MoveEnd = CellAnchor(newX,newY,view.Entity);
             view.HasPendingReaction = false;
             if (Mathf.Abs(newX-oldX) > 1 || Mathf.Abs(newY-oldY) > 1)
             {
@@ -293,7 +293,7 @@ namespace CavesOfOoo.Rendering
             }
             var cell = _zone.GetEntityCell(view.Entity);
             view.CellX = cell.X; view.CellY = cell.Y;
-            view.RootTransform.position = CellAnchor(cell.X, cell.Y);
+            view.RootTransform.position = CellAnchor(cell.X,cell.Y,view.Entity);
             view.HasPendingReaction = false;
             BeginState(view, state, view.Asset.Definition.GetDuration(state));
         }

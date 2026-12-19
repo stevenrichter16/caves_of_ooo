@@ -17,6 +17,8 @@ namespace CavesOfOoo.Core
         // that a compile-time fact keeps it true (adversarial review S1).
         public readonly int X;
         public readonly int Y;
+        public readonly WalkLevel Level;
+        public bool IsFoundation { get; internal set; }
         public Zone ParentZone;
 
         /// <summary>
@@ -59,8 +61,11 @@ namespace CavesOfOoo.Core
         internal List<Entity> SpatialAnchors;
         public CellOccupants Occupants => new CellOccupants(this);
 
-        public Cell(int x, int y, Zone zone = null)
+        public Cell(int x, int y, Zone zone = null) : this(x,y,zone,WalkLevel.Ground) { }
+
+        internal Cell(int x,int y,Zone zone,WalkLevel level)
         {
+            Level=level;
             X = x;
             Y = y;
             ParentZone = zone;
@@ -115,6 +120,7 @@ namespace CavesOfOoo.Core
 
         private bool CheckSolid(bool visibleOnly,bool sight)
         {
+            if (IsFoundation && !sight && (!visibleOnly || IsVisible)) return true;
             var owner = MorrowfastSceneRuntime.BlockingOwner(this);
             if (owner != null && (!visibleOnly || ShowsOccupant(owner))) return true;
             var occupants = Occupants;
@@ -149,6 +155,7 @@ namespace CavesOfOoo.Core
         /// </summary>
         public bool BlocksMovement(Entity ignoring = null)
         {
+            if (IsFoundation) return true;
             if (MorrowfastSceneRuntime.BlockingOwner(this, ignoring) != null) return true;
             for (int i = 0; i < Occupants.Count; i++)
             {

@@ -1,0 +1,384 @@
+using System;
+using System.Collections.Generic;
+using CavesOfOoo.Core;
+using UnityEngine;
+using UnityEngine.Tilemaps;
+using Object=UnityEngine.Object;
+
+namespace CavesOfOoo.Rendering
+{
+    // One point-sampled sheet for the installed masonry. Each 16x48 region
+    // starts at the original cell's foot. Course joints, stairs and the
+    // arch opening meet in world pixels, even across a sprite boundary.
+    internal sealed class ArchwayArt : IDisposable
+    {
+        internal const int Lift=18;
+        const int W=16,H=48,Columns=16,Stride=W*Columns;
+        readonly Texture2D sheet;
+        readonly List<Tile> tiles=new();
+        internal readonly Dictionary<(int x,int y),Tile> Floor=new();
+        readonly Tile[] crates=new Tile[4];
+        readonly Tile Parcel;
+        readonly Dictionary<Sprite,Tile> icons=new();
+
+        internal ArchwayArt(Zone zone)
+        {
+            var layout=zone.UpperLayout;
+            int rows=(layout.Count+layout.StairCount+crates.Length+1+Columns-1)/Columns;
+            sheet=new Texture2D(Stride,rows*H,TextureFormat.RGBA32,false)
+            {
+                name="Old Road limestone", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
+                hideFlags=HideFlags.HideAndDontSave
+            };
+            var pixels=new Color32[Stride*rows*H];
+            foreach (var entry in layout.Supports)
+            {
+                var (x,y)=entry.Key;
+                var surface=new Painter(pixels,tiles.Count);
+                surface.Draw(layout,x,y,entry.Value==UpperSupport.Span);
+                Floor.Add((x,y),Frame());
+                if (layout.TryStair(x,y,out var foot))
+                {
+                    new Painter(pixels,tiles.Count).Steps();
+                    Floor.Add(foot,Frame());
+                }
+            }
+            for (int damage=0;damage<crates.Length;damage++)
+            {
+                new Painter(pixels,tiles.Count).Box(damage);
+                crates[damage]=Frame();
+            }
+            new Painter(pixels,tiles.Count).Bundle();
+            Parcel=Frame();
+            sheet.SetPixels32(pixels);
+            sheet.Apply(false,true);
+        }
+
+        Tile Frame()
+        {
+            int i=tiles.Count;
+            var sprite=Sprite.Create(sheet,new Rect(i%Columns*W,i/Columns*H,W,H),
+                new Vector2(.5f,12f/H),16,0,SpriteMeshType.FullRect);
+            sprite.hideFlags=HideFlags.HideAndDontSave;
+            Tile tile=Make(sprite);
+            tiles.Add(tile);
+            return tile;
+        }
+
+        static Tile Make(Sprite sprite)
+        {
+            var t=ScriptableObject.CreateInstance<Tile>();
+            t.sprite=sprite;
+            t.flags=TileFlags.None;
+            t.hideFlags=HideFlags.HideAndDontSave;
+            t.colliderType=Tile.ColliderType.None;
+            return t;
+        }
+
+        internal Tile Item(Entity e)
+        {
+            if (e.BlueprintName=="Crate")
+            {
+                var wood=e.GetPart<DestructiblePart>();
+                return crates[wood==null ? 0 : DestructionSystem.CrateDamage(wood.HP,wood.MaxHP)];
+            }
+            return Icon(InventoryItemIcons.For(e));
+        }
+
+        internal Tile Icon(Sprite icon)
+        {
+            if (!icon) return Parcel;
+            if (!icons.TryGetValue(icon,out var tile)) icons.Add(icon,tile=Make(icon));
+            return tile;
+        }
+
+        public void Dispose()
+        {
+            static void Drop(Object o)
+            {
+                if (!o) return;
+                if (Application.isPlaying) Object.Destroy(o); else Object.DestroyImmediate(o);
+            }
+            foreach (var t in tiles) { Drop(t.sprite); Drop(t); }
+            foreach (var t in icons.Values) Drop(t);
+            Drop(sheet);
+        }
+
+        readonly struct Painter
+        {
+            readonly Color32[] pixels;
+            readonly int start;
+            const int Joint=0x54452f, Deep=0x3c3525, Clay=0x976d48, Face=0xb28b5f,
+                Buff=0xd3b685, Bone=0xefd399, Gold=0xf8e5af, Moss=0x72723a;
+            internal Painter(Color32[] data,int slot)
+            {
+                pixels=data;
+                start=(slot/Columns)*H*Stride+slot%Columns*W;
+            }
+
+            void Dot(int x,int y,int c,byte alpha=255)
+            {
+                if ((uint)x>=W || (uint)y>=H) return;
+                pixels[start+Stride*y+x]=new Color32((byte)(c>>16),(byte)(c>>8),(byte)c,alpha);
+            }
+            void Fill(int x,int y,int w,int h,int c,byte opacity=255)
+            {
+                for(int j=0;j<h;j++) for(int i=0;i<w;i++) Dot(x+i,y+j,c,opacity);
+            }
+
+            // Offset joints between each pair of courses. Light is high left.
+            void Course(int y,int height,int phase,bool cap)
+            {
+                Fill(0,y,16,height,cap ? Buff : Face);
+                Fill(0,y,16,1,cap ? Clay : Joint);
+                for(int x=0;x<16;x++)
+                {
+                    int f=(x+phase)&7;
+                    if (f==0) Fill(x,y+1,1,height-1,cap ? Clay : 0x795438);
+                    else
+                    {
+                        if (f==1) Fill(x,y+1,1,height-1,cap ? Bone : Buff);
+                        Dot(x,y+height-1,cap ? Gold : Buff);
+                        if (f==7 || f==2 && (phase&1)==0) Dot(x,y+1,cap ? Face : Clay);
+                    }
+                }
+            }
+
+            void Arch(int index,int width)
+            {
+                // The center stones rise above the road and taper back into
+                // the two abutments. The shade follows the concave soffit.
+                for(int x=0;x<16;x++)
+                {
+                    int u=index*16+x, d=Math.Min(u,width-1-u);
+                    float f=(u+.5f)*2/width-1;
+                    int curve=(int)Math.Round(15*Math.Sqrt(Math.Max(0,1-f*f)));
+                    Fill(x,0,1,curve,0x1c1721,112);
+                    Fill(x,curve,1,Lift-curve,Deep);
+                    Fill(x,curve+2,1,Lift-curve,Face);
+                    if (d%6==1) Fill(x,curve+2,1,Lift-curve,Joint);
+                    else Dot(x,curve+2,Buff);
+                    if (Math.Abs(u-width/2)<3)
+                    {
+                        Fill(x,curve,1,6,Joint);
+                        if (Math.Abs(u-width/2)<2) Fill(x,curve+1,1,5,Bone);
+                    }
+                }
+                Course(Lift+1,4,3,true);
+            }
+
+            internal void Draw(UpperLevelLayout plan,int x,int y,bool arch)
+            {
+                bool front=!plan.TrySupport(x,y+1,out _),back=!plan.TrySupport(x,y-1,out _);
+                bool west=!plan.TrySupport(x-1,y,out _),east=!plan.TrySupport(x+1,y,out _);
+                bool landing=plan.TryStair(x,y,out _);
+                int seed=x*61+y*177;
+                if (arch) Fill(0,0,16,Lift,0x161829,95);
+                if (front && !arch)
+                {
+                    Fill(0,0,16,2,Deep);
+                    Course(1,5,x&1,false);
+                    Course(6,5,4+(x&1),false);
+                    Course(11,5,x&1,false);
+                    Course(16,4,0,true);
+                    for(int i=0;i<4;i++) Dot((seed+i*5)&15,1+(i%2),Moss);
+                    if (west) Fill(0,0,1,Lift,Joint);
+                    if (east) Fill(15,0,1,Lift,Joint);
+                }
+                // Worn honey limestone. A darker edge and occasional chipped
+                // corner distinguish the small paving from the retaining face.
+                for(int j=0;j<24;j++) for(int i=0;i<16;i++)
+                {
+                    int k=seed+i*21+j*31;
+                    int u=(i+((j/6)%2)*4)&7,v=j%6;
+                    int flag=((seed+i-u+5*(j-v))>>2)%7;
+                    int c=flag==2 ? 0xcb9e73 : flag==0 ? 0xb68662 : 0xc5956b;
+                    if(v==0 || u==0)c=0x9f7253;
+                    else if(v==5 || u==1)c=0xd3aa7f;
+                    if (k%61==0 || v==5 && (u==7 || u==1)) c=0xb68765;
+                    if (k%103==1) c=0xe1bc88;
+                    Dot(i,Lift+j,c);
+                }
+                // The east court has an inset strip of worn turf. The
+                // loading court opposite keeps a clear stone work surface.
+                if (!arch)
+                {
+                    int first=x;
+                    while(plan.TrySupport(first-1,y,out var kind) && kind==UpperSupport.Solid) first--;
+                    bool garden=false;
+                    for(int row=y-1;row<=y+1;row++)
+                        if(plan.TrySupport(first-1,row,out var join) && join==UpperSupport.Span) garden=true;
+                    int section=x-first;
+                    if (garden && (back || front && section==0) || !garden && back && section==4)
+                    {
+                        int startX=section==0 ? 3:0, endX=section==4 ? 13:16;
+                        for(int j=front?6:2;j<=(front?23:19);j++)
+                        for(int i=startX;i<endX;i++)
+                        {
+                            int k=i*47+j*53+seed;
+                            if ((!front && j<4 || front && j>20) && k%5<2) continue;
+                            int col=k%13==0 ? 0x9aaf46 : k%7==0 ? 0x657537 : 0x798c38;
+                            if (k%67==0) col=0xe6cc6c;
+                            Dot(i,Lift+j,col);
+                        }
+                    }
+                    // A low wooden rail along the planted lip.
+                    if (garden && back)
+                    {
+                        Fill(0,Lift+15,16,3,Joint); Fill(0,Lift+17,16,1,0xc08a4e);
+                        Fill(0,Lift+10,16,2,Joint); Fill(0,Lift+11,16,1,0xa86a39);
+                        for(int i=4;i<16;i+=8)
+                        {
+                            Fill(i,Lift+8,4,12,Deep);
+                            Fill(i+1,Lift+9,2,10,0xa0693c);
+                            Fill(i+1,Lift+18,2,2,0xe4b37a);
+                        }
+                    }
+                }
+                if (back)
+                {
+                    Fill(0,38,16,9,Deep);
+                    Course(39,4,4,false);
+                    Course(43,4,0,true);
+                    Fill(0,37,16,2,0x714328,135);
+                }
+                if (front && arch)
+                {
+                    int first=x,last=x;
+                    while(plan.TrySupport(first-1,y,out var a) && a==UpperSupport.Span) first--;
+                    while(plan.TrySupport(last+1,y,out var b) && b==UpperSupport.Span) last++;
+                    Arch(x-first,(last-first+1)*16);
+                }
+                else if (front && !landing) Course(Lift,5,0,true);
+                if(west || east)
+                {
+                    int edge=west?0:13;
+                    Fill(edge,Lift,3,back?29:24,Joint);
+                    for(int j=0;j<(back?28:23);j++)
+                    {
+                        Dot(edge+1,Lift+j,j%7==0 ? Clay : Bone);
+                        Dot(edge+2,Lift+j,j%7==0 ? Joint : Buff);
+                    }
+                    int b=west?3:10;
+                    for(int i=0;i<16;i++)
+                    {
+                        int t=(seed+7*i)%17;
+                        Dot(b+i%3,Lift+3+t,Moss);
+                        if (i%3==0) Dot(b+i%3,Lift+4+t,0x99a343);
+                    }
+                }
+                if (landing)
+                {
+                    for (int j=0;j<Lift;j+=6)
+                    {
+                        Fill(0,j,16,1,Joint); Fill(0,j+1,16,2,Clay);
+                        Fill(0,j+3,16,2,Buff); Fill(0,j+5,16,1,Gold);
+                    }
+                    Fill(0,Lift,16,1,Gold);
+                }
+                // Set each outer return back by half a block. Keep a continuous
+                // pale coping and staggered stone courses along the bevel.
+                if (!arch && (west || east) && (front || back))
+                for(int i=0;i<8;i++)
+                {
+                    int col=west?i:15-i, rise=i==0?8:i<2?6:i<4?4:i<6?2:1;
+                    if (back)
+                    {
+                        Fill(col,47-rise,1,rise,0,0);
+                        Fill(col,42-rise,1,5,Joint);
+                        Fill(col,43-rise,1,3,i%4==0 ? Face:Bone);
+                        Dot(col,45-rise,Gold);
+                        continue;
+                    }
+                    Fill(col,0,1,rise,0,0);
+                    Fill(col,rise,1,2,Deep);
+                    for(int j=2;j<Lift;j++)
+                    {
+                        int course=j%5;
+                        int stone=course==1 || ((i+4*(j/5))&7)==0 ? Joint :
+                            course==0 ? Buff : west?Face:Clay;
+                        Dot(col,j+rise,stone);
+                    }
+                    Fill(col,Lift+rise,1,5,Joint);
+                    Fill(col,Lift+rise+1,1,3,i%5==0 ? Face:Buff);
+                    Dot(col,Lift+rise+4,Gold);
+                }
+                if (front && !arch && !landing)
+                {
+                    for (int side=0;side<2;side++)
+                    {
+                        int n=x+(side==0?-1:1);
+                        if (!plan.TryStair(n,y,out _) &&
+                            (!plan.TrySupport(n,y,out var support) || support!=UpperSupport.Span)) continue;
+                        int corner=side==0 ? 0 : 11;
+                        Fill(corner,0,5,Lift+5,Joint);
+                        for(int j=1;j<Lift;j+=5)
+                        {
+                            Fill(corner+1,j,3,4,Buff); Fill(corner+1,j+3,3,1,Bone);
+                        }
+                        Fill(corner,Lift+2,5,4,Face); Fill(corner,Lift+5,5,2,Gold);
+                    }
+                }
+            }
+
+            internal void Steps()
+            {
+                Fill(0,0,16,40,Deep);
+                for(int i=0;i<6;i++)
+                {
+                    int j=1+i*6;
+                    Fill(1,j,14,2,Clay);
+                    Fill(1,j+2,14,3,Buff);
+                    Fill(1,j+4,14,1,Bone);
+                    Dot(i%2==0 ? 5:11,j+3,Face);
+                    for(int side=0;side<2;side++)
+                    {
+                        int x=side*14;
+                        Fill(x,j,2,5,Face);
+                        Fill(x,j+3,2,2,Gold);
+                    }
+                }
+                Fill(1,37,14,2,Gold);
+            }
+
+            internal void Box(int damage)
+            {
+                Fill(0,0,16,4,Deep,125);
+                Fill(1,2,14,15,0x341e1b);
+                Fill(2,3,12,9,0x794126);
+                for(int i=0;i<3;i++)
+                {
+                    Fill(3+4*i,3,2,9,0xa25a31);
+                    Fill(2,12+i,12,1,i==2 ? 0xdc954e : 0xb7703b);
+                }
+                Fill(2,15,12,1,0xe5ad68);
+                Fill(2,10,12,2,0xb37540);
+                Fill(2,3,12,1,0xb37540);
+                for(int i=0;i<8;i++) Fill(3+i,4+i*3/4,2,1,0xe09d56);
+                for(int x=2;x<=12;x+=10)
+                {
+                    Fill(x,3,2,13,Joint);
+                    Fill(x,4,1,7,0xc48143);
+                    Dot(x,10,Bone);Dot(x,4,Buff);
+                }
+                if (damage==0) return;
+                Fill(6,11,2,6,Deep); Fill(7,8,2,5,0x2f1c17);
+                Dot(9,10,Bone); Dot(7,13,Bone); Dot(6,15,0x4a2817);
+                if (damage==1) return;
+                Fill(5,6,5,4,0x281b19); Fill(9,5,2,3,0x431e16);
+                Fill(4,5,3,1,Buff); Dot(5,6,Clay); Dot(10,9,Bone);
+                if (damage==2) return;
+                Fill(4,8,3,9,0,0); Fill(7,12,2,5,0,0);
+                Fill(3,6,2,3,0xd6a369); Fill(5,3,5,2,0x372119);
+                Fill(9,9,3,1,0xd29a5c); Fill(10,10,1,4,Bone);
+                Fill(11,1,4,2,Joint); Fill(12,2,2,1,Buff);
+            }
+
+            internal void Bundle()
+            {
+                Fill(3,0,10,3,Deep,128);Fill(3,2,10,6,Joint);Fill(5,8,6,2,Joint);
+                Fill(4,3,8,4,Clay);Fill(5,6,6,2,Buff);Fill(7,3,2,6,Bone);
+            }
+        }
+    }
+}

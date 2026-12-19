@@ -29,7 +29,7 @@ namespace CavesOfOoo.Core
         /// Returns the entity, or null when it was skipped.
         /// </summary>
         public static Entity TryPlace(Zone zone, EntityFactory factory,
-            string blueprint, int x, int y)
+            string blueprint, int x, int y, WalkLevel level = WalkLevel.Ground)
         {
             if (zone == null || factory == null) return null;
             if (string.IsNullOrEmpty(blueprint)) return null;
@@ -38,7 +38,7 @@ namespace CavesOfOoo.Core
 
             Entity e = factory.CreateEntity(blueprint);
             if (e == null) return null;
-            return zone.AddEntity(e, x, y) ? e : null;
+            return zone.AddEntity(e, x, y, level) ? e : null;
         }
 
         /// <summary>

@@ -1,0 +1,137 @@
+using System.Collections.Generic;
+using CavesOfOoo.Core;
+using UnityEngine;
+using UnityEngine.Tilemaps;
+
+namespace CavesOfOoo.Rendering
+{
+    public partial class EnvironmentSpriteRenderer
+    {
+        private Zone upperZone;
+        private ArchwayArt upperArt;
+        private Tilemap masonry, upperObjects, upperLids;
+        private bool cutaway;
+
+        private void BeginUpperFloor(Zone zone)
+        {
+            if (zone?.UpperLayout==null) zone=null;
+            if (zone==upperZone) return;
+            DisposeUpperFloor();
+            if (zone==null) return;
+            upperZone=zone;
+            upperArt=new ArchwayArt(zone);
+            masonry=LeafLayer("Raised limestone",OverlaySortingOrder+1);
+            upperObjects=LeafLayer("Upper occupants",OverlaySortingOrder+2);
+            upperObjects.transform.localPosition=Vector3.up*(ArchwayArt.Lift/16f);
+        }
+
+        private void DisposeUpperFloor()
+        {
+            if (upperZone==null) return;
+            foreach (var layer in new[]{masonry,upperObjects,upperLids})
+            {
+                if (!layer) continue;
+                layer.gameObject.SetActive(false);
+                if (Application.isPlaying) Destroy(layer.gameObject);
+                else DestroyImmediate(layer.gameObject);
+            }
+            masonry=upperObjects=upperLids=null;
+            upperArt?.Dispose();
+            upperArt=null;
+            cutaway=false;
+            upperZone=null;
+        }
+
+        private void PaintUpperFloor(HashSet<int> dirty)
+        {
+            if (upperZone==null) return;
+            bool open=false;
+            var plan=upperZone.UpperLayout;
+            // Peel the deck back only for a traveler on the lower road.
+            // A passerby never makes the paving disappear under your feet.
+            var player=_flatStateOwner?.PlayerEntity;
+            if (player!=null && upperZone.GetEntityCell(player) is Cell sight && sight.Level==WalkLevel.Ground
+                && plan.TrySupport(sight.X,sight.Y,out var here) && here==UpperSupport.Span) open=true;
+            float night=PeatWorksRelief.LightStep(WorldClock.CurrentTick)/(float)PeatWorksRelief.DuskSteps;
+            Color sky=Color.Lerp(Color.white,new Color(.40f,.51f,.65f),night);
+            bool changed=cutaway!=open;
+            cutaway=open;
+            foreach (var pair in upperArt.Floor)
+            {
+                var (x,y)=pair.Key;
+                bool span=plan.TrySupport(x,y,out var support) && support==UpperSupport.Span;
+                if (dirty!=null && !(changed && span) && !dirty.Contains(y*Zone.Width+x)) continue;
+                var baseCell=upperZone.GetCell(x,y);
+                var deck=upperZone.GetCell(x,y,WalkLevel.Upper);
+                var pos=new Vector3Int(x,Zone.Height-1-y,0);
+                bool visible=baseCell.IsVisible && baseCell.Explored;
+                bool known=visible || (deck?.Explored ?? baseCell.Explored);
+                Color tint=visible ? Color.Lerp(sky,FlatLight(upperZone,Color.white,x,y),.10f+night*.21f)
+                    : new Color(.39f,.43f,.50f);
+                if (span && visible)
+                {
+                    if (open) tint.a=.32f;
+                    else if (FlatPixelGreyboxCatalog.VisibleOwner(upperZone,baseCell)?.HasTag("Creature")==true)
+                        tint.a=.68f;
+                }
+                PutUpper(masonry,pos,known ? pair.Value : null,tint);
+
+                Entity owner=visible && deck!=null && deck.IsVisible && deck.Explored
+                    ? UpperOwner(deck) : null;
+                Tile tile=null;
+                Tile lids=null;
+                if (owner!=null && _flatActorObserver?.Invoke(upperZone,owner,x,y)!=true)
+                {
+                    tile=_peatWorks?.UpperBody(owner);
+                    if (!tile && owner.HasTag("Creature") && _flatPixelGreybox!=null &&
+                        _flatPixelGreybox.TryGetPresentationSubjectSprite(upperZone,owner,x,y,out var sprite,out _))
+                        tile=upperArt.Icon(sprite);
+                    if (tile && owner.HasTag("Creature") && !owner.HasTag("Corpse"))
+                    {
+                        stillBlink??=new FlatBlinkAtlas(false);
+                        int id=stillBlink.Identify(tile.sprite);
+                        if (id>=0) lids=stillBlink.Cycle(id);
+                    }
+                    if (!tile) tile=upperArt.Item(owner);
+                }
+                tint.a=1f;
+                PutUpper(upperObjects,pos,tile,tint);
+                if (lids && !upperLids)
+                {
+                    upperLids=LeafLayer("Upper eyelids",AnimatedEntityRenderer.BodySortingOrder+1);
+                    upperLids.transform.localPosition=upperObjects.transform.localPosition;
+                }
+                if (upperLids) PutUpper(upperLids,pos,lids,tint);
+            }
+        }
+
+        // A portable on the deck has an upper anchor. The ground catalog
+        // intentionally rejects it because the road has a different owner.
+        private Entity UpperOwner(Cell deck)
+        {
+            var owner=deck.GetTopVisibleObject();
+            if (owner==null || upperZone.LevelOf(owner)!=deck.Level ||
+                SpatialQuery.DistanceToCell(upperZone,owner,deck.X,deck.Y)!=0) return null;
+            if (owner.HasTag("Creature") || owner.HasTag("Player")) return owner;
+            if (!owner.HasTag("Item") && !owner.HasTag("Corpse") &&
+                owner.GetPart<PhysicsPart>()?.Takeable!=true) return owner;
+            var stack=owner.GetPart<StackerPart>();
+            return WorldResourceActions.Ground(owner,upperZone) &&
+                (stack==null || stack.ParentEntity==owner && stack.StackCount>0) ? owner : null;
+        }
+
+        private static void PutUpper(Tilemap map,Vector3Int pos,Tile tile,Color tint)
+        {
+            if (map.GetTile(pos)!=tile)
+            {
+                map.SetTile(pos,tile);
+                Perf.TilemapWrites++;
+            }
+            if (tile && map.GetColor(pos)!=tint)
+            {
+                map.SetColor(pos,tint);
+                Perf.TilemapWrites++;
+            }
+        }
+    }
+}

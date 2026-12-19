@@ -369,7 +369,7 @@ namespace CavesOfOoo.Rendering
             view.Body.sharedMaterial = view.Flat ? _flatMaterial : _sharedMaterial;
             ConfigureShadow(view);
             view.BodyTransform.localPosition = Vector3.zero;
-            view.RootTransform.position = CellAnchor(x, y);
+            view.RootTransform.position = CellAnchor(x, y, entity);
             view.Root.name = "Visual_" + (entity?.BlueprintName ?? "Entity");
             view.LightTint = view.Flat ? Color.white : ResolveTint(entity, x, y);
             SetFlatFacing(view);
@@ -525,7 +525,7 @@ namespace CavesOfOoo.Rendering
                 {
                     var cell = zone.GetEntityCell(caster);
                     flatView.CellX = cell.X; flatView.CellY = cell.Y;
-                    flatView.RootTransform.position = CellAnchor(cell.X, cell.Y);
+                    flatView.RootTransform.position = CellAnchor(cell.X, cell.Y,flatView.Entity);
                     flatView.Facing = caster.GetPart<RenderPart>().VisualFacing;
                     flatView.HasPendingReaction = false;
                     BeginState(flatView, EntityVisualState.Idle, 0f);
@@ -550,7 +550,7 @@ namespace CavesOfOoo.Rendering
                 if (!TryFlatEventView(target, zone, true, out var flatView)
                     || !ValidFlatOwner(target, x, y, true)) return;
                 flatView.CellX = x; flatView.CellY = y;
-                flatView.RootTransform.position = CellAnchor(x, y);
+                flatView.RootTransform.position = CellAnchor(x, y,flatView.Entity);
                 flatView.HasPendingReaction = false;
                 BeginState(flatView, EntityVisualState.Hurt, DeathDuration);
                 flatView.Dying = true;
@@ -623,17 +623,18 @@ namespace CavesOfOoo.Rendering
             else view.Shadow.enabled = _shadowSprite != null;
         }
 
-        private Vector3 CellAnchor(int x, int zoneY)
+        private Vector3 CellAnchor(int x, int zoneY, Entity owner=null)
         {
             int tileY = Zone.Height - 1 - zoneY;
+            float lift=owner!=null && _zone?.LevelOf(owner)==WalkLevel.Upper ? ArchwayArt.Lift/16f : 0;
             if (_worldTilemap == null)
-                return new Vector3(x + 0.5f, tileY, -zoneY * 0.001f);
+                return new Vector3(x + 0.5f, tileY+lift, -zoneY * 0.001f);
 
             var cell = new Vector3Int(x, tileY, 0);
             Vector3 origin = _worldTilemap.CellToWorld(cell);
             // Actor pivots are bottom-center, unlike tile sprites' center anchors.
             Vector3 horizontalStep = _worldTilemap.CellToWorld(cell + Vector3Int.right) - origin;
-            Vector3 anchor = origin + horizontalStep * 0.5f;
+            Vector3 anchor = origin + horizontalStep * 0.5f + Vector3.up*lift;
             anchor.z = -zoneY * 0.001f;
             return anchor;
         }

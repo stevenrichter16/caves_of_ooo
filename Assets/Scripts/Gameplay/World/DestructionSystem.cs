@@ -104,6 +104,11 @@ namespace CavesOfOoo.Core
                 var wallCell = target.HasTag("Wall") ? zone?.GetEntityCell(target) : null;
                 if (wallCell != null)
                     ZoneRenderHooks.MarkCellDirty(wallCell, "Wall damage");
+                else if (target.BlueprintName=="Crate" && zone?.LevelOf(target)==WalkLevel.Upper)
+                {
+                    if (CrateDamage(part.HP,part.MaxHP)!=CrateDamage((long)part.HP+applied,part.MaxHP))
+                        ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(target),"Upper crate damage");
+                }
                 else if (target.BlueprintName=="Hedge")
                 {
                     if (DestructiblePart.DamageBand(part.HP,part.MaxHP)
@@ -180,7 +185,8 @@ namespace CavesOfOoo.Core
             // contents land and which cell needs repainting.
             var (x, y) = zone != null ? zone.GetEntityPosition(target) : (-1, -1);
 
-            int spilled = SpillContents(target, zone, x, y);
+            var level = zone?.LevelOf(target) ?? WalkLevel.Ground;
+            int spilled = SpillContents(target, zone, x, y, level);
 
             // Not vetoable — this is notification that it HAS happened, so
             // listeners can react without being able to rewrite history.
@@ -201,7 +207,7 @@ namespace CavesOfOoo.Core
             if (wreckage == "Rubble" && target.HasTag("Wall") && target.HasTag("Vegetation")
                 && target.GetPart<MaterialPart>()?.MaterialID == "Plant") wreckage = null;
             if (!string.IsNullOrEmpty(wreckage) && zone != null && x >= 0)
-                BuilderSpawn.TryPlace(zone, EntityFactoryRef, wreckage, x, y);
+                BuilderSpawn.TryPlace(zone, EntityFactoryRef, wreckage, x, y, level);
 
             if (x >= 0 && y >= 0)
                 ZoneRenderHooks.MarkCellDirty(x, y, "Destruction");
@@ -371,6 +377,9 @@ namespace CavesOfOoo.Core
         /// </summary>
         public static Data.EntityFactory EntityFactoryRef;
 
+        internal static int CrateDamage(long hp,long max)
+            => max<=0 || hp>=max ? 0 : hp*4<=max ? 3 : hp*2<=max ? 2 : 1;
+
         /// <summary>
         /// Tip a container's contents onto the floor where it stood.
         ///
@@ -380,7 +389,7 @@ namespace CavesOfOoo.Core
         /// destroys everything in it — the player's reward for the
         /// interaction.</para>
         /// </summary>
-        private static int SpillContents(Entity target, Zone zone, int x, int y)
+        private static int SpillContents(Entity target, Zone zone, int x, int y, WalkLevel level)
         {
             var container = target.GetPart<ContainerPart>();
             if (container == null || zone == null || x < 0 || y < 0) return 0;
@@ -391,17 +400,20 @@ namespace CavesOfOoo.Core
             {
                 var item = container.Contents[i];
                 if (item == null) continue;
+                if (!zone.AddEntity(item, x, y, level)) continue;
                 container.Contents.RemoveAt(i);
-                zone.AddEntity(item, x, y);
                 var physics = item.GetPart<PhysicsPart>();
                 if (physics != null) physics.InInventory = null;
                 count++;
             }
 
             if (count > 0)
+            {
+                string surface = level == WalkLevel.Upper ? "paving" : "ground";
                 MessageLog.Add(count == 1
-                    ? "Its contents spill onto the ground."
-                    : $"Its {count} contents spill onto the ground.");
+                    ? $"Its contents spill onto the {surface}."
+                    : $"Its {count} contents spill onto the {surface}.");
+            }
             return count;
         }
 

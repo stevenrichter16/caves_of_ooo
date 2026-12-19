@@ -114,7 +114,7 @@ namespace CavesOfOoo.Core
             if (targetCell == null) return true;
             var zone = targetCell.ParentZone;
             if (zone == null) return CheckCellBeforeMove(e, targetCell);
-            var cells = zone.GetOccupiedCells(ParentEntity, targetCell.X, targetCell.Y);
+            var cells = zone.GetOccupiedCells(ParentEntity, targetCell.X, targetCell.Y, targetCell.Level);
             if (cells.Count == 0) { e.SetParameter("Blocked", true); return false; }
             foreach (var cell in cells)
             {

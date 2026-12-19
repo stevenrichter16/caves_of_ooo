@@ -8,7 +8,7 @@ namespace CavesOfOoo.Core
     {
         public static int Distance(Zone zone,Entity a,Entity b)
         {
-            if(zone==null || a==null || b==null) return int.MaxValue;
+            if(zone==null || a==null || b==null || zone.LevelOf(a)!=zone.LevelOf(b)) return int.MaxValue;
             int best=int.MaxValue;
             foreach(var cell in zone.GetOccupiedCells(a))
                 if(cell!=null) best=Math.Min(best,DistanceToCell(zone,b,cell.X,cell.Y));
@@ -16,7 +16,7 @@ namespace CavesOfOoo.Core
         }
         public static int DistanceAt(Zone zone,Entity actor,int x,int y,Entity target)
         {
-            if(zone==null || actor==null || target==null) return int.MaxValue;
+            if(zone==null || actor==null || target==null || zone.LevelOf(actor)!=zone.LevelOf(target)) return int.MaxValue;
             int best=int.MaxValue;
             foreach(var cell in zone.GetOccupiedCells(actor,x,y))
                 if(cell!=null) best=Math.Min(best,DistanceToCell(zone,target,cell.X,cell.Y));
