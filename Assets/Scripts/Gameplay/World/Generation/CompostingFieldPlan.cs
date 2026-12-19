@@ -112,7 +112,7 @@ namespace CavesOfOoo.Core
             }
         }
 
-        bool Quiet(int x,int y) => Math.Abs(x-cx) <= (square?7:1) && Math.Abs(y-cy)<=5
+        internal bool Quiet(int x,int y) => Math.Abs(x-cx) <= (square?7:1) && Math.Abs(y-cy)<=5
             || !square && Math.Abs(y-cy)<=1 && Math.Abs(x-cx)<=18;
         internal (int x,int y)? PropSite(string name,int attempt)
         {

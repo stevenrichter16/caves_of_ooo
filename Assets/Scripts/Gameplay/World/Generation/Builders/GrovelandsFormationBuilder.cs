@@ -397,6 +397,7 @@ namespace CavesOfOoo.Core
             var rowCells = new List<(int x, int y)>();
             if (Plan?.Field is CompostingFieldPlan field)
             {
+                zone.PendingCompost=Plan;
                 foreach (var p in field.Rows)
                     if (IsOpenGround(zone,p.x,p.y) &&
                         BuilderSpawn.TryPlaceOnce(zone,factory,"CompostRow",p.x,p.y)!=null)

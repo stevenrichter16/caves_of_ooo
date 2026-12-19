@@ -28,7 +28,7 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 03 gTTTTTggSSSSSDdDDddD
 04 gTTTTGggSSSSSDDDDDDD
 05 ggTTTTggSSSSSsDDDDDD
-06 gGGgGggSsSSssSSSDDDD
+06 gGggGggSsSSssSSSDDDD
 07 ggGTggSsssSSsSSDDDDD
 08 gggggSSSSSSSSSSDDDDD
 09 OOOgSSSssssSSSSSDDDD
@@ -427,3 +427,9 @@ Steven moved [Combat Momentum](COMBAT-MOMENTUM.md) ahead of the next raised farm
 - Fresh ordinary groves on seeds 1, 17, 64, 65 and 777 gave 46 banks in 63 populated sites, each with two stairs. Three carried a speaking tendril, 21 included storage, 16 were in young aisles and 21 cave entrances remained accessible in raised maps. Visits and population order affect the fit.
 - Added seed 65 arrivals (1,8) and (2,8). Now 90/400 sampled, with 38/43 Grovelands, 16/142 Spread, 12/63 Sodden and 24/107 Beating. The other nine grove comparisons revisit known places. First passes cover 22/31 surface types.
 - [Slingshots](SLINGSHOTS.md) took priority during this pass. Next terrain study is Composting Field. Keep the old fields and the Woven Doll site protected.
+
+### December 19 • Loamyard
+
+- [Compare the Composting Fields and walk the separate platforms](Verification/WorldVisualPass/Loamyard/README.md). Each rise sits one block above ground. Separate beds have their own stairways and stand across a ground lane from one another. Keep this height limit throughout the world.
+- In five seeds, 22 of 30 ordinary fields supported a raised search bed. Five of those also supported a separate packing bed. Dry exits and ten cave entrances stayed accessible. Unsuitable fields stay flat.
+- Sampled (2,6) during layout review. Seed 65 coverage now stands at 91/400 with 39/43 Grovelands, 16/142 Spread, 12/63 Sodden and 24/107 Beating. First passes cover 22/31 surface types. Next compare the shared gate and long corner in Hedgerow.

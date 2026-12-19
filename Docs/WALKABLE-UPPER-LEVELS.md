@@ -31,6 +31,8 @@ Every raised area must be reachable from ordinary ground and have a way back. Re
 
 For every rise, name who uses it and what changes if the ground is flat. A useful route, harvest, refuge or work surface for a player or creature is enough. Combine uses where the place supports them. Demonstrate an AI use with an actual actor. Repair or skip placements that fail either requirement. Before allowing support removal, protect the final route or provide a second one.
 
+**One block high, everywhere.** The only positions are on the ground and one block above it. A staircase always joins the ground to that single upper height. Never stack platforms or run stairs from one top to a higher top. When a chunk would benefit from more high ground, redesign the layout to fit separate platforms with a stretch of ordinary ground between them. Verify each platform independently for access, use and return after population and Continue.
+
 ## Pursuit • the Old Road
 
 [Watch the chase and compare the two floors](Verification/WorldVisualPass/Pursuit/README.md). Press **L** to look at the current floor, then **Tab** where the road and deck are both visible. The cursor and Focus panel switch together. Enter cannot reach through the floor. The snake can leave the road, climb a stair and fight on the deck. The road remains a separate way through.
@@ -151,9 +153,17 @@ In an ordinary new grove a short shelf of turf can carry a real harvest, a harve
 
 The four paths, drinking places, sign, camp and cave stairs stay below. Population finishes first. The trial raises occupants at their existing coordinates, retains a lower harvest, checks unobstructed approaches and routes on both levels, then commits only a useful connected surface. A failed trial leaves the grove flat. Existing groves stay as visited. [Walk the two stairways and pick the red growth](Verification/WorldVisualPass/Springwell/README.md).
 
+## Loamyard · Composting Field
+
+A field can have a search bed and a separate packing bed across the aisle. Both rise exactly one block. Take either flight down, cross the clearing at ground level and climb the other platform. In the open square the stair can turn in before the end of the planted row to leave loading space. The front flight sits inside the bank. Each separate rise has its own pair of stairs.
+
+A packing bed uses a nearby field basket, which can shift up to three cells to the row head with its contents intact. Camp baskets stay where they were. Without a suitable packing site, the field can still keep the search bed on its own.
+
+The chance and value of a find are unchanged. Every rise starts with something to search above and below. After searching, the row stays in place and the route still works. A trial must preserve the exits, cave access, lower work sites and all previously reachable dry ground outside the bank. Occupied or unsuitable fields can stay level. [Compare the layouts and walk the banks](Verification/WorldVisualPass/Loamyard/README.md).
+
 ## Next playable places
 
-1. **Composting Field in the Grovelands.** Compare the cross aisle with the open work square. Keep the planted beds, loose timber, storage and haul routes useful while testing an accessible working bank.
+1. **Hedgerow in the Spread.** Compare a shared gate with a long corner. Keep thorn cover, damage states, crop access and the path through the gate. Test a working yard with enough room to load or turn back.
 2. **Other regions.** Continue [world layout coverage](WORLD-VISUAL-PASS.md) across the Grovelands, Beating and remaining surface types. Try raised courtyards, wall walks and stilt works only where the terrain and activities warrant them. Keep the Blank and protected sites untouched.
 
 Every connected top needs a useful activity or route and a discoverable round trip from reachable ground. Test ordinary movement to every usable part and back after population. Keep approaches and exits clear, including after edits, revisits and Continue. If access or purpose fails, repair the layout or leave it flat. Keep supports protected until their loss can be handled safely. Housing construction, seasonal development and the craftable mire boat stay queued.
