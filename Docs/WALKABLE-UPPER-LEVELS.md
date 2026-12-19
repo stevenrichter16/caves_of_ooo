@@ -161,9 +161,15 @@ A packing bed uses a nearby field basket, which can shift up to three cells to t
 
 The chance and value of a find are unchanged. Every rise starts with something to search above and below. After searching, the row stays in place and the route still works. A trial must preserve the exits, cave access, lower work sites and all previously reachable dry ground outside the bank. Occupied or unsuitable fields can stay level. [Compare the layouts and walk the banks](Verification/WorldVisualPass/Loamyard/README.md).
 
+A [later art correction](Verification/WorldVisualPass/Headgate/README.md) blends the compost into the turf. A level row underfoot should have no vertical face or continuous dark line along its front. Keep the contact shadow at the actual base of the bank.
+
+## Headgate · Hedgerow
+
+A sack or crate can anchor a raised packing yard beside the cart track. Walk up from the side to unload and turn towards the field to come down the inset front steps. A separate patch can hold an existing berry bush or a hatchet, with the original ground lane between the two banks. Keep the high thorn screen, gate, crossings and harvest claims intact. The lower road still works when the sack is empty and every upper area has two stairways of its own. [See the shared gate and the long corner](Verification/WorldVisualPass/Headgate/README.md).
+
 ## Next playable places
 
-1. **Hedgerow in the Spread.** Compare a shared gate with a long corner. Keep thorn cover, damage states, crop access and the path through the gate. Test a working yard with enough room to load or turn back.
+1. **Flower Meadow in the Spread.** Compare the flowering fork at (9,9) and the crescent at (10,9). Preserve the offering place, flowering tree, berry access, crate and visible footpaths. Look for activity that belongs above the hollow while leaving the ground walk useful.
 2. **Other regions.** Continue [world layout coverage](WORLD-VISUAL-PASS.md) across the Grovelands, Beating and remaining surface types. Try raised courtyards, wall walks and stilt works only where the terrain and activities warrant them. Keep the Blank and protected sites untouched.
 
 Every connected top needs a useful activity or route and a discoverable round trip from reachable ground. Test ordinary movement to every usable part and back after population. Keep approaches and exits clear, including after edits, revisits and Continue. If access or purpose fails, repair the layout or leave it flat. Keep supports protected until their loss can be handled safely. Housing construction, seasonal development and the craftable mire boat stay queued.

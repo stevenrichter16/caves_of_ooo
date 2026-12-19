@@ -33,6 +33,7 @@ namespace CavesOfOoo.Core
                 ||!manifest.TryGetGenerationEntry(manager,zone,out var e)||e.Topology!=p.Topology)return true;
             completed=p;
             new Yard(zone,p).Finish(zone);
+            if(p.Hedges!=null) zone.PendingHeadgate=p;
             return true;
         }
 

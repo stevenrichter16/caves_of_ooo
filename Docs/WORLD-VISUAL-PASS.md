@@ -433,3 +433,9 @@ Steven moved [Combat Momentum](COMBAT-MOMENTUM.md) ahead of the next raised farm
 - [Compare the Composting Fields and walk the separate platforms](Verification/WorldVisualPass/Loamyard/README.md). Each rise sits one block above ground. Separate beds have their own stairways and stand across a ground lane from one another. Keep this height limit throughout the world.
 - In five seeds, 22 of 30 ordinary fields supported a raised search bed. Five of those also supported a separate packing bed. Dry exits and ten cave entrances stayed accessible. Unsuitable fields stay flat.
 - Sampled (2,6) during layout review. Seed 65 coverage now stands at 91/400 with 39/43 Grovelands, 16/142 Spread, 12/63 Sodden and 24/107 Beating. First passes cover 22/31 surface types. Next compare the shared gate and long corner in Hedgerow.
+
+### December 19 • Headgate
+
+- [Compare the shared gate and long corner](Verification/WorldVisualPass/Headgate/README.md). A packing bank beside the loading spur and a separate tool or berry bank each rise one block. Intervening paths stay on the ground. Five seeds gave 54 raised holdings across 122 eligible sites. Eleven supported two separate banks. Twenty-seven cave stairs remained on the ground in the raised holdings.
+- Revisited Loamyard (6,2). The dark edge under its compost made a level planting row look like another ledge. Soil now breaks up into the turf on the same walkable surface. The lower face still casts a shadow.
+- Seed 65 coverage stays at 91/400, including 39/43 Grovelands, 16/142 Spread, 12/63 Sodden and 24/107 Beating. These were revisits. Initial passes cover 22/31 surface types. Next return to Flower Meadow (9,9) and (10,9).

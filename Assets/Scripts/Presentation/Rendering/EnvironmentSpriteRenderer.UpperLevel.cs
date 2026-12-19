@@ -112,7 +112,10 @@ namespace CavesOfOoo.Rendering
                 Tile lids=null;
                 if (owner!=null && !upperArt.IsAwning(owner) && _flatActorObserver?.Invoke(upperZone,owner,x,y)!=true)
                 {
-                    tile=_peatWorks?.UpperBody(owner);
+                    // This yard has separate tied and empty sacks. The common
+                    // bag frame would hide changes to the actual contents.
+                    tile=upperZone.HasHeadgate && owner.BlueprintName=="Sack"
+                        ? upperArt.Item(owner) : _peatWorks?.UpperBody(owner);
                     if (!tile && owner.HasTag("Creature") && _flatPixelGreybox!=null &&
                         _flatPixelGreybox.TryGetPresentationSubjectSprite(upperZone,owner,x,y,out var sprite,out _))
                         tile=upperArt.Icon(sprite);

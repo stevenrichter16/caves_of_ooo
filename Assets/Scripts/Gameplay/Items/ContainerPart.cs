@@ -169,7 +169,7 @@ namespace CavesOfOoo.Core
             if (item == null || (MaxItems >= 0 && Contents.Count >= MaxItems)) return false;
 
             Contents.Add(item);
-            if (Contents.Count==1) RefreshOpenWeave();
+            if (Contents.Count==1) RefreshContainerArt();
             var physics = item.GetPart<PhysicsPart>();
             if (physics != null)
             {
@@ -186,7 +186,7 @@ namespace CavesOfOoo.Core
         {
             if (item == null) return false;
             if (!Contents.Remove(item)) return false;
-            if (Contents.Count==0) RefreshOpenWeave();
+            if (Contents.Count==0) RefreshContainerArt();
 
             var physics = item.GetPart<PhysicsPart>();
             if (physics != null)
@@ -194,12 +194,14 @@ namespace CavesOfOoo.Core
             return true;
         }
 
-        private void RefreshOpenWeave()
+        private void RefreshContainerArt()
         {
-            var basket=ParentEntity;
-            if (basket?.BlueprintName!="WovenBasket" || basket.SpatialZone is not { HasPeatRim:true } zone
-                || zone.LevelOf(basket)!=WalkLevel.Upper) return;
-            ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(basket),"Basket fill");
+            var owner=ParentEntity;
+            if(owner?.SpatialZone is not Zone zone || zone.LevelOf(owner)!=WalkLevel.Upper) return;
+            if(zone.HasHeadgate && owner.BlueprintName=="Sack")
+                ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(owner),"Sack fill");
+            else if(zone.HasPeatRim && owner.BlueprintName=="WovenBasket")
+                ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(owner),"Basket fill");
         }
 
         public override bool HandleEvent(GameEvent e)

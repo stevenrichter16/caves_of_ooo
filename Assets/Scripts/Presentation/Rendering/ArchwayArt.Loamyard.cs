@@ -102,21 +102,24 @@ namespace CavesOfOoo.Rendering
 
             internal void Compost(int frame)
             {
+                // This is soil underfoot. Mottle both margins into the
+                // turf with no continuous lip, front face or cast shadow.
                 for(int i=0;i<W;i++)
                 {
                     int d=Min((frame&1)==0 ? i:W,(frame&2)==0 ? W-1-i:W);
                     if(d<1) continue;
-                    int trim=d==1?3:d==2?2:d==3?1:0;
-                    int top=14+Fleck(i/3,frame/4)%3-trim;
-                    Fill(i,6+trim,1,3,0x150f0d,150);
-                    for(int j=7+trim;j<=top;j++)
+                    int grain=Fleck(i/2,frame/4);
+                    int center=12+(i<2 || i>13 ? 0 : grain%3-1);
+                    for(int j=-5;j<=5;j++)
                     {
-                        int n=Fleck(i+j,frame/4+j);
-                        int c=j==top ? 0x8e6439 : j>=top-2 ? 0x69462c : j<10 ? 0x291814 : 0x42271d;
-                        if(n%7==1) c=0x291817;
-                        if(n%13==3) c=0x865536;
-                        Dot(i,j,c);
+                        int n=Fleck(i,frame/4*13+j+6);
+                        int edge=Abs(j)+Max(0,4-d);
+                        if(edge>=4 && n%4<edge-2) continue;
+                        int soil=n%5==0 ? 0x946047 : n%3==0 ? 0x684034 : 0x563a2c;
+                        if(edge>3 || n%13==0) soil=n%2==0 ? 0x7d783d : 0x58562d;
+                        Dot(i,center+j,soil);
                     }
+                    if(i%6==2) Fill(i,center-2,3,1,0x8c8443);
                 }
                 switch(frame/4)
                 {
@@ -126,12 +129,12 @@ namespace CavesOfOoo.Rendering
                         Dot(9,11,0xd1ae74);
                         break;
                     case 1:
-                        Cups(5,14);
+                        Cups(5,11);
                         break;
                     case 2:
                         for(int i=3;i<=9;i+=3)
                         {
-                            int u=17-(i-3)/3;
+                            int u=15-(i-3)/3;
                             Fill(i,u-1,3,2,0x3c2018);
                             Fill(i,u,2,1,0xe4cc90);
                             Fill(i+2,u-2,1,2,0xe4cc90);
