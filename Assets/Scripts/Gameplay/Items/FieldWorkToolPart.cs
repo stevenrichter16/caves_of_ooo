@@ -230,6 +230,7 @@ namespace CavesOfOoo.Core
                             },()=>
                             {
                                 SettlingTrayPart.InvalidateVisibleTrays(zone);
+                                EntityVisualHooks.EmitTool(actor,zone,ventCell,ToolGesture.CondenseSteam,vessel.BlueprintName);
                                 MessageLog.Add("You catch one water in the "+name+". The vent's catch supply is reduced.");
                             },initialCharge,ToolGroups.Condense,vessel,aside);
                         choice.VentStock = holder;

@@ -138,7 +138,8 @@ namespace CavesOfOoo.Core
             if (!LiquidVesselService.IsLiquidCommand(command)) return true;
             if (!LiquidVesselService.TryAct(e.GetParameter<Entity>("Actor"), ParentEntity,
                 e.GetParameter<Zone>("Zone"), command,
-                e.GetParameter<CavesOfOoo.Core.Inventory.InventoryTransaction>("InventoryTransaction"))) return true;
+                e.GetParameter<CavesOfOoo.Core.Inventory.InventoryTransaction>("InventoryTransaction"),
+                e.GetParameter<Cell>("WorldToolCell"))) return true;
             e.Handled = true;
             return false;
         }

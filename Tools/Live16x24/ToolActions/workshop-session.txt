@@ -1,0 +1,26 @@
+send approach Overworld.10.13.0 37 12
+send PageUp/2 None/8 PageUp/2 None/10 PrepBench/10 PrepRows/10
+film Place-Bench
+send PrepRows/10
+film Wind-Rod
+send PrepRows/10
+send approach Overworld.17.7.0 57 5
+send PrepRig/10 PrepRows/11
+film Field-Rig
+send PrepRows/12
+send approach Overworld.4.10.0 22 19
+send PrepOil/10 PrepRows/11
+film Alchemy-Still
+send PrepRows/11
+send approach Overworld.5.11.0 48 15
+send PrepStill/10 PrepRows/12
+film Place-Still
+send PrepRows/10
+film Settle-Mire
+send PrepRows/12
+send approach Overworld.10.13.0 37 12
+send PrepProof/10 PrepRows/10
+film Place-Trough
+send PrepRows/10
+film Proof-Leather
+send PrepRows/10

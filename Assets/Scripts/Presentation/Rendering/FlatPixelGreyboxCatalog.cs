@@ -1589,12 +1589,14 @@ namespace CavesOfOoo.Rendering
                     && ((!local && _openingArt.TryResolvePortableLongSword(owner, out art))
                         || (local || FlatPixelActorMotionCatalog.IsPortableActor(owner))
                             && _openingArt.TryResolve(owner, x, y, out art));
-            // The stand carries its own palette. The text mode's readiness
-            // color would otherwise tint its leaves and seed heads twice.
-            if (!fallback.Remembered && fallback.ForegroundTile is SeasonalStandTile plant)
+            // These sprites already carry their own palette. The text mode's
+            // color would tint the plant or installed work fixture a second time.
+            if (!fallback.Remembered && (fallback.ForegroundTile is SeasonalStandTile
+                || fallback.NativeForeground && (owner?.BlueprintName is "CampPumpIntake" or "CampBench" or "CampStill" or "CampTrough"
+                    || !native && owner?.BlueprintName == "AlchemyStill")))
             {
                 native = true;
-                foreground = plant;
+                foreground = fallback.ForegroundTile;
                 foregroundColor = Color.white;
             }
             else if (!fallback.Remembered && (FieldOpportunityAppearance.IsDormantNorthLichen(zone, owner)

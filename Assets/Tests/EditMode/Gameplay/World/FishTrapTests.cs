@@ -111,6 +111,61 @@ namespace CavesOfOoo.Tests
             throw new AssertionException("No matching pair of fishing sites");
         }
 
+        [TestCase("CampFishTrap")]
+        [TestCase("WovenFishTrap")]
+        public void OnlyCommittedTrapWorkAnimatesTheSelectedBank(string blueprint)
+        {
+            var kit = Carry(blueprint);
+            var bank = wild.GetCell(AX + 1, AY);
+            var observed = new List<(Entity,Zone,Cell,ToolGesture,string)>();
+            void Observe(Entity actor,Zone zone,Cell cell,ToolGesture gesture,string material)
+                => observed.Add((actor,zone,cell,gesture,material));
+            EntityVisualHooks.ToolCallback += Observe;
+            try
+            {
+                var row = SetDownRows(kit).Single(r => Dir(r) == "east");
+                Assert.IsEmpty(observed);
+                Assert.True(Act(kit,row.Command));
+                Assert.AreSame(bank,wild.GetEntityCell(kit));
+                Assert.False(Act(kit,FishTrapPart.Command));
+                Days(.5);
+                Assert.AreEqual(1,observed.Count);
+                Assert.True(Act(kit,TakeRow(kit).Command));
+                Assert.False(Act(kit,FishTrapPart.Command));
+                CollectionAssert.AreEqual(new[] {
+                    (Actor,wild,bank,ToolGesture.SetFishTrap,blueprint),
+                    (Actor,wild,bank,ToolGesture.TakeTrapFish,blueprint)
+                },observed);
+            }
+            finally { EntityVisualHooks.ToolCallback -= Observe; }
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void OnlyASuccessfulCastAnimatesTheSelectedOrNearestBank(bool aim)
+        {
+            var (north,_,bank) = BetweenShoals(FishSpecies.Ordinary,FishSpecies.Ordinary);
+            var net = Carry("KnotflaxCastNet");
+            var edge = Zone.GetCell(bank.X + (aim ? 1 : 0),bank.Y - 1);
+            var observed = new List<(Entity,Zone,Cell,ToolGesture)>();
+            void Observe(Entity actor,Zone zone,Cell cell,ToolGesture gesture,string material)
+                => observed.Add((actor,zone,cell,gesture));
+            EntityVisualHooks.ToolCallback += Observe;
+            try
+            {
+                var row = CellMenu(edge.X,edge.Y).Single(r => r.Name == "CastNet");
+                Assert.IsEmpty(observed);
+                bool Cast() => InventorySystem.ExecuteCommand(
+                    new Core.Inventory.Commands.PerformInventoryActionCommand(net,row.Command,aim ? edge : null),Actor,Zone).Success;
+                Assert.True(Cast());
+                Assert.False(Cast(), "Recovering shoal must reject a second cast.");
+                Assert.AreNotSame(Zone.GetEntityCell(north),edge);
+                CollectionAssert.AreEqual(new[] { (Actor,Zone,edge,ToolGesture.CastNet) },observed);
+                Assert.AreEqual(1,Pack.Objects.Count(o => o.BlueprintName == FishSpecies.Ordinary));
+            }
+            finally { EntityVisualHooks.ToolCallback -= Observe; }
+        }
+
         [TestCase(FishSpecies.Ordinary, FishSpecies.Ordinary)]
         [TestCase(FishSpecies.Cutlass, FishSpecies.Cutlass)]
         [TestCase(FishSpecies.Ordinary, FishSpecies.Cutlass)]

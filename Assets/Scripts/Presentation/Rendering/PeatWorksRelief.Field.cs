@@ -150,9 +150,28 @@ namespace CavesOfOoo.Rendering
             return null;
         }
 
+        // A stocked freshwater pond can also sit on the newer turf. Only join
+        // visible, thawed pool cells. Do not infer water across fog or a dry rim.
+        private static int? PondFrame(Zone zone,int x,int y)
+        {
+            if(!Supports(zone)) return null;
+            bool Wet(int u,int v)
+            {
+                var pool=VisibleSource(zone,u,v);
+                return pool?.BlueprintName == FishPond.LegacyBlueprint
+                    && pool.GetPart<RenderPart>() is { RenderString:"~", ColorString:"&C" or "&c" } render
+                    && string.IsNullOrEmpty(render.VisualID) && string.IsNullOrEmpty(render.VisualVariant)
+                    && FishPond.PoolAt(zone,u,v)==pool;
+            }
+            if(!Wet(x,y))return null;
+            int mask=(Wet(x,y-1)?1:0)|(Wet(x+1,y)?2:0)|(Wet(x,y+1)?4:0)|(Wet(x-1,y)?8:0);
+            return PeatWorksPalette.Reach + mask + 16*(Pattern(x,y)&3);
+        }
+
         internal static int? FieldPool(Zone zone,int x,int y,Entity top)
         {
             if (top==null || zone==null) return null;
+            if (top.BlueprintName==FishPond.LegacyBlueprint)return PondFrame(zone,x,y);
             if (top.BlueprintName=="SpreadDrawPoint")return StonePocket(zone,x,y,top);
             if (top.BlueprintName=="Grass"&&top.IntProperties.Count==0) return null;
             if (top.BlueprintName is not ("BrinePool" or "PeatBog"))
@@ -177,7 +196,7 @@ namespace CavesOfOoo.Rendering
         {
             // Ground is requested before BeginFog on a full light transition.
             if (Step!=LightStep(WorldClock.CurrentTick)) BeginPass(true);
-            bool exposed=flat.Owner.BlueprintName is "BrinePool" or "PeatBog" or "Grass" or "SpreadDrawPoint";
+            bool exposed=flat.Owner.BlueprintName is FishPond.LegacyBlueprint or "BrinePool" or "PeatBog" or "Grass" or "SpreadDrawPoint";
             bool brine=frame<PeatWorksPalette.FieldBog;
             bool water=!brine&&frame!=PeatWorksPalette.DrawStone+1;
             return new FlatPixelGreyboxCell(At(frame),exposed?null:flat.ForegroundTile,

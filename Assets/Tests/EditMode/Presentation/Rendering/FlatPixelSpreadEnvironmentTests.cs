@@ -413,6 +413,30 @@ namespace CavesOfOoo.Tests
             zone.GetCell(X+1,Y).IsVisible=false;Frame(View().ForegroundTile,"Sprites/Live16x24/nella-corner",13,13);
             zone.GetCell(X+1,Y).IsVisible=true;Add("Player",X+1,Y);Frame(View().ForegroundTile,"Sprites/Live16x24/nella-corner",13,13);
         }
+        [Test] public void StockedPondUsesTheMovingShoreOnlyWhereTheWaterIsVisible()
+        {
+            Add("Grass"); Add("Grass",X+1,Y);
+            var center=Add("SprayPool");
+            var east=Add("SprayPool",X+1,Y);
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var joined=paint.GroundAt(X,Y);
+            FieldFrame(joined,"Reach",64);
+            Assert.IsNull(paint.At(X,Y),"No wave glyph over the animated water.");
+            zone.GetCell(X+1,Y).IsVisible=false;
+            paint.Dirty(X,Y);paint.Step();
+            var shore=paint.GroundAt(X,Y);
+            FieldFrame(shore,"Reach",64);
+            Assert.AreNotSame(joined,shore);
+            zone.GetCell(X+1,Y).IsVisible=true;
+            east.GetPart<LiquidPoolPart>().Volume=0;
+            paint.Dirty(X,Y);paint.Step();
+            Assert.AreSame(shore,paint.GroundAt(X,Y));
+            center.GetPart<LiquidPoolPart>().Volume=0;
+            paint.Dirty(X,Y);paint.Step();
+            Assert.AreNotSame(shore,paint.GroundAt(X,Y));
+        }
+
         [TestCase("CopperPipe")][TestCase("PeatBog")][TestCase("SteamVent")]
         public void FixtureGroundKeepsActualHazardMarksAndSourceRemovalFallback(string role)
         {

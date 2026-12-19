@@ -355,6 +355,7 @@ namespace CavesOfOoo.Core
                     MessageLog.Add("You " + WorkVerb(work) + " " + label + " from the " + source + ". It rings.");
                     Diag.Record("furniture", "SourceScraped", actor, near, new { element, left = stock.Available });
                 });
+                if (!usesBlade) tx.AfterCommit(() => EntityVisualHooks.EmitTool(actor, zone, sourceCell, ToolGesture.Scrape));
                 if (own) tx.Commit();
                 return true;
             }

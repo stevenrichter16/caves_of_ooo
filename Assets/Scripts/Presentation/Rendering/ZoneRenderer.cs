@@ -425,10 +425,13 @@ namespace CavesOfOoo.Rendering
                 GameplayRenderLayers.SetLayerRecursive(entityVisualObj, GameplayRenderLayers.WorldLayer);
                 _entityVisualRenderer = entityVisualObj.AddComponent<AnimatedEntityRenderer>();
                 _entityVisualRenderer.Init(ResolveEntityVisualTint, _tilemap);
+                _entityVisualRenderer.TileActorMoved = _envSpriteRenderer.MoveTileActor;
+                if (_flatCamera) _flatCamera.Actors = _entityVisualRenderer;
                 _asciiFxRenderer.MovingBodyOverlapsCell = _entityVisualRenderer.HasDisclosedMovingBodyAt;
                 _entityVisualRenderer.SetSourceEntityPredicate(IsSourceSceneBody);
                 _envSpriteRenderer.SetEntityVisualPredicate(_entityVisualRenderer.CanRender);
                 _envSpriteRenderer.SetFlatActorObserver(_entityVisualRenderer.ObserveFlatCell);
+                _entityVisualRenderer.WorkTerrain = _envSpriteRenderer;
                 // Quest cues over whoever has something to ask, in the flat world only.
                 var questCueObj = new GameObject("FlatQuestCueLayer");
                 questCueObj.transform.SetParent(gridParent, false);

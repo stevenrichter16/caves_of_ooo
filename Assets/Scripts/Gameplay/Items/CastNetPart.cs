@@ -109,13 +109,23 @@ namespace CavesOfOoo.Core
             }
             string command = e.GetStringParameter("Command");
             if (command?.StartsWith(Cast, StringComparison.Ordinal) != true) return true;
-            var target = Schools(actor, zone).FirstOrDefault(s => Command(s.anchor, zone) == command).anchor;
-            if (target == null || !Land(actor, zone, target, e.GetParameter<InventoryTransaction>("InventoryTransaction"))) return true;
+            var (target, shore) = Schools(actor, zone).FirstOrDefault(s => Command(s.anchor, zone) == command);
+            if (target == null) return true;
+            // The stock holder can be across the pond. Animate the selected shore
+            // cell, or use the bearing advertised in the pack for an untargeted cast.
+            var edge = e.GetParameter<Cell>("WorldToolCell");
+            if (!shore.Contains(edge))
+            {
+                var bank = zone.GetEntityCell(actor);
+                edge = shore.OrderBy(c => c.X != bank.X && c.Y != bank.Y)
+                    .ThenBy(c => c.Y).ThenBy(c => c.X).First();
+            }
+            if (!Land(actor, zone, target, edge, e.GetParameter<InventoryTransaction>("InventoryTransaction"))) return true;
             e.Handled = true;
             return false;
         }
 
-        bool Land(Entity actor, Zone zone, Entity anchor, InventoryTransaction tx)
+        bool Land(Entity actor, Zone zone, Entity anchor, Cell edge, InventoryTransaction tx)
         {
             var pack = actor.GetPart<InventoryPart>();
             var prior = anchor.GetPart<FishStockPart>();
@@ -150,6 +160,7 @@ namespace CavesOfOoo.Core
             // Wake the current view. RefreshFishMarks compares each visible
             // school with the new ledger and retires every changed mark.
             tx.AfterCommit(() => ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(actor),"Net cast"));
+            tx.AfterCommit(() => EntityVisualHooks.EmitTool(actor, zone, edge, ToolGesture.CastNet));
             tx.AfterCommit(() => GuidedLesson.Accomplish(actor, GuidedLesson.Fish));
             tx.AfterCommit(() => MessageLog.Add($"You land one {FishSpecies.NameOf(species)}. The rest of the shoal slips into deeper water."));
             return true;

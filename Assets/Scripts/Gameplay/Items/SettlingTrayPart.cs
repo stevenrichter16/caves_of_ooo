@@ -332,7 +332,12 @@ namespace CavesOfOoo.Core
                 string label = ReagentName(kind);
                 tx.AfterCommit(() =>
                 {
-                    if (!packed) ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(owner), "Settling tray emptied");
+                    if (!packed)
+                    {
+                        var cell = zone.GetEntityCell(owner);
+                        ZoneRenderHooks.MarkCellDirty(cell, "Settling tray emptied");
+                        EntityVisualHooks.EmitTool(actor, zone, cell, ToolGesture.GatherTray, kind.Collects);
+                    }
                     MessageLog.Add((packed ? "You take " : "You lift the pan and take ") + give + " " + label + "." + (after.Held > give ? " " + (after.Held - give) + " stay in the tray: your pack is full." : ""));
                     Diag.Record("furniture", "TrayGathered", actor, owner, new { taken = give, left = after.Held - give, element = kind.Id });
                 });

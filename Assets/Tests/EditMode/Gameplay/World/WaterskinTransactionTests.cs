@@ -16,6 +16,34 @@ namespace CavesOfOoo.Tests
         void After(Action action)=>Actor.AddPart(new FiftyWorldEventProbe{Callback=e=>{if(e.ID=="AfterInventoryAction")action();}});
         static string Fill(Entity well)=>WaterVesselService.FillSourcePrefix+Uri.EscapeDataString(well.ID);
 
+        [TestCase("DrawgourdShell")]
+        [TestCase("RaingourdCup")]
+        [TestCase("SunbladderShell")]
+        public void GourdActionsUseTheSelectedPoolAndThenTheDrinker(string blueprint)
+        {
+            var vessel=Carry(blueprint);
+            var skin=vessel.GetPart<WaterskinPart>();
+            skin.Charges=0;
+            var pool=Well(true);
+            var seen=new System.Collections.Generic.List<(Cell,ToolGesture,string)>();
+            void Observe(Entity who,Zone zone,Cell where,ToolGesture gesture,string material)
+                => seen.Add((where,gesture,material));
+            EntityVisualHooks.ToolCallback+=Observe;
+            try
+            {
+                Assert.False(Act(vessel,"DrinkWaterskin"));
+                Assert.True(Act(vessel,Fill(pool)));
+                Assert.True(Act(vessel,"DrinkWaterskin"));
+                After(()=>throw new InvalidOperationException("cancel drink"));
+                Assert.False(Act(vessel,"DrinkWaterskin"));
+                CollectionAssert.AreEqual(new[] {
+                    (Zone.GetEntityCell(pool),ToolGesture.FillGourd,blueprint),
+                    (Zone.GetEntityCell(Actor),ToolGesture.DrinkGourd,blueprint)
+                },seen);
+            }
+            finally { EntityVisualHooks.ToolCallback-=Observe; }
+        }
+
         [Test] public void IndependentCureAndOuterVetoRestoreOnlyTheOneRelievedLevel()
         {
             var skin=Skin(3);Thirst();After(()=>{Actor.GetPart<StatusEffectsPart>().RemoveEffect<ParchedEffect>();throw new InvalidOperationException("independent cure");});

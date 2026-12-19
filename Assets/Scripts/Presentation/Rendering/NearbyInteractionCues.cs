@@ -137,10 +137,12 @@ namespace CavesOfOoo.Rendering
             int order=!rim ? 2 : ArchwayArt.BehindBank(cell) ? AnimatedEntityRenderer.LowBankOrder : 7;
             if(cue.sortingOrder!=order) cue.sortingOrder=order;
             var pose=rim && actor ? actor.transform : null;
-            if (pose) centre=pose.position;
-            centre.z=-.44f;
             var rotation=pose ? pose.rotation : Quaternion.identity;
             var scale=pose ? pose.localScale : Vector3.one;
+            if (pose) centre=pose.position;
+            else if (!actor && scenery)
+                centre += scenery.TileActorOffset(owner,cell,out rotation,out scale);
+            centre.z=-.44f;
             var view=cue.transform;
             if (!view.position.Equals(centre) || !view.rotation.Equals(rotation))
                 view.SetPositionAndRotation(centre,rotation);

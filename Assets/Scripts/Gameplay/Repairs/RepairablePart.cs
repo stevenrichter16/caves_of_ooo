@@ -316,6 +316,7 @@ namespace CavesOfOoo.Core
             if(reason!=null)return Reject(actor,reason);
             if(FieldWorkRigRules.IsRig(ParentEntity) && !FieldWorkRigRules.BeginChange(actor,ParentEntity,zone,tx,false))return Reject(actor,"rig-unavailable");
             var workAudio=WorldAudioWork.Repair(actor,this,zone,recipe);
+            var rigCell = ParentEntity.BlueprintName == FieldWorkRigRules.Blueprint ? zone.GetEntityCell(ParentEntity) : null;
             if(!tx.TryClaim(ParentEntity,actor,RepairCommand) || !tx.TryClaim(actor,actor,RepairCommand))return Reject(actor,"owner-busy");
             var inventory = actor.GetPart<InventoryPart>();
             bool compatible = UsesCompatibleMaterials(recipe);
@@ -403,6 +404,8 @@ namespace CavesOfOoo.Core
                 Diag.Record("furniture","ObjectRepaired",actor,ParentEntity,new{recipeId=recipe.Id,material=recipe.MaterialBlueprint,quantity=recipe.Quantity,zoneId=zone.ZoneID,
                     actualPayment=bill.Select(p=>new{blueprint=p.Blueprint,id=p.ID,units=p.Units}).ToArray()});
                 var cell=zone.GetEntityCell(ParentEntity); if(cell!=null)ZoneRenderHooks.MarkCellDirty(cell.X,cell.Y,"Repair.Completed");
+                if (rigCell != null && rigCell == cell)
+                    EntityVisualHooks.EmitTool(actor, zone, rigCell, ToolGesture.PatchRig, recipe.MaterialBlueprint);
                 workAudio?.Publish();
             });
             return true;

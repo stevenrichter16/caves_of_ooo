@@ -478,6 +478,19 @@ namespace CavesOfOoo.Core
 
         // ── the settling ──
 
+        // One gesture per command, even when several flasks settle together.
+        void ShowSettling(InventoryTransaction tx, Entity actor, Zone zone, string target)
+        {
+            var still = ParentEntity;
+            var site = zone.GetEntityCell(still);
+            if (site == null || still.BlueprintName is not ("CampStill" or "AlchemyStill")) return;
+            tx.AfterCommit(() =>
+            {
+                if (zone.GetEntityCell(still) == site)
+                    EntityVisualHooks.EmitTool(actor, zone, site, ToolGesture.SettleMire, target);
+            });
+        }
+
         bool TrySettle(Entity actor, Zone zone, string command, InventoryTransaction tx)
         {
             string[] f = command.Split('|');
@@ -503,6 +516,7 @@ namespace CavesOfOoo.Core
                 var fuel = fire?.GetPart<FuelPart>(); float fuelBefore = fuel != null ? fuel.FuelMass : 0f; int yield = volume / Ratio; string target = f[1]; float spend = fuel != null ? FuelPerBatch : 0f;
                 tx.Do(() => { vessel.LiquidId = target; vessel.Volume = yield; if (fuel != null) fuel.FuelMass = fuelBefore - FuelPerBatch; }, () => { vessel.LiquidId = Feed; vessel.Volume = volume; if (fuel != null) fuel.FuelMass = fuelBefore; });
                 var owner = ParentEntity;
+                ShowSettling(tx, actor, zone, target);
                 tx.AfterCommit(() =>
                 {
                     MessageLog.Add("You settle " + volume + " mire " + heatDescription
@@ -551,6 +565,7 @@ namespace CavesOfOoo.Core
                     return Reject(actor, offer.Code ?? "fuel_short", offer.Reason ?? "No fire here can spare fuel for another batch.");
                 }
                 int done = batches, total = flasks.Length, made = produced;
+                ShowSettling(transaction, actor, zone, target);
                 transaction.AfterCommit(() => MessageLog.Add("You settle " + done + (done == total ? " flasks" : " of " + total + " flasks")
                     + " of mire " + heatDescription + ": " + made + " " + target
                     + ". " + discarded + " measures of mire are discarded as dregs."));

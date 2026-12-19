@@ -56,6 +56,15 @@ namespace CavesOfOoo.Editor
         private const string GladeScenePath = "Assets/Scenes/Main/ReferenceGlade.unity";
         private const string PixelStudyScenePath = "Assets/Scenes/Studies/SeedKeeper16x24.unity";
         private const string PixelClearingScenePath = "Assets/Scenes/Studies/SeedKeeperClearing16x24.unity";
+        internal const string ToolGuideScenePath = "Assets/Scenes/Studies/ToolFieldGuide.unity";
+
+        [MenuItem("Caves Of Ooo/Scenes/Open Tool Field Guide")]
+        private static void OpenToolGuide() => OpenSavedScene(ToolGuideScenePath);
+
+        internal const string FellingScenePath = "Assets/Scenes/Studies/TheFelling.unity";
+
+        [MenuItem("Caves Of Ooo/Scenes/Open The Felling")]
+        private static void OpenFelling() => OpenSavedScene(FellingScenePath);
 
         [MenuItem("Caves Of Ooo/Scenes/Open 16x24 Seed Keeper Study")]
         private static void OpenPixelStudy() => OpenSavedScene(PixelStudyScenePath);
@@ -79,6 +88,7 @@ namespace CavesOfOoo.Editor
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
             string active = SceneManager.GetActiveScene().path;
             string selected = active == GladeScenePath || active == PixelStudyScenePath || active == PixelClearingScenePath
+                || active == FellingScenePath || active == ToolGuideScenePath
                 ? active : SampleScenePath;
             if (!File.Exists(selected)) return;
 

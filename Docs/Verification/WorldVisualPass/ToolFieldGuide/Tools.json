@@ -1,0 +1,422 @@
+[
+  {
+    "id": "Hatchet",
+    "name": "Hatchet",
+    "setup": "Find a dry fallen branch",
+    "action": "Chop through the dry wood",
+    "result": "1 salvaged timber"
+  },
+  {
+    "id": "WoodenHoe",
+    "name": "Wooden hoe",
+    "setup": "Stand beside grass",
+    "action": "Till the grass with the hoe",
+    "result": "Soil ready for planting"
+  },
+  {
+    "id": "Dagger",
+    "name": "Dagger",
+    "setup": "Lay out cured leather",
+    "action": "Cut a strap from the offcut",
+    "result": "1 leather binding"
+  },
+  {
+    "id": "ShortSword",
+    "name": "Short sword",
+    "setup": "Take spare leather armor",
+    "action": "Cut away the worn panels",
+    "result": "1 cured leather offcut"
+  },
+  {
+    "id": "HandSieve",
+    "name": "Hand sieve",
+    "setup": "Load dry quarry sweepings",
+    "action": "Shake the mesh over a tray",
+    "result": "1 pale salt and 2 silver sand"
+  },
+  {
+    "id": "SeedFrame",
+    "name": "Public seed frame",
+    "setup": "Bring knotflax seed heads",
+    "action": "Winnow in dry, fair weather",
+    "result": "1 seed and chaff for fuel"
+  },
+  {
+    "id": "Scraper",
+    "name": "Scraper",
+    "setup": "Find a stocked frost vent",
+    "action": "Scrape frost from the rim",
+    "result": "1 rime flake"
+  },
+  {
+    "id": "CampSettlingTray",
+    "name": "Settling tray",
+    "setup": "Set within 2 cells of brine",
+    "action": "Wait about half a day",
+    "result": "Gather 1 brine crust"
+  },
+  {
+    "id": "KnotflaxCastNet",
+    "name": "Knotflax cast net",
+    "setup": "Watch for rings by the bank",
+    "action": "Cast at the rising fish",
+    "result": "1 fish, shoal dives for a day"
+  },
+  {
+    "id": "CampFishTrap",
+    "name": "Fish trap",
+    "setup": "Pick a bank with fish",
+    "action": "Set the weir on dry shore",
+    "result": "Half a day later, 1 of 4 fish"
+  },
+  {
+    "id": "WovenFishTrap",
+    "name": "Woven fish trap",
+    "setup": "Find fish beside open shore",
+    "action": "Set the woven net on land",
+    "result": "Half a day later, 1 of 2 fish"
+  },
+  {
+    "id": "Waterskin",
+    "name": "Waterskin",
+    "setup": "Stand beside fresh water",
+    "action": "Fill the empty skin",
+    "result": "3 drinks to carry"
+  },
+  {
+    "id": "DrawgourdShell",
+    "name": "Drawgourd shell",
+    "setup": "Bring a hollow drawgourd",
+    "action": "Fill it from a fresh pool",
+    "result": "3 drinks in the shell"
+  },
+  {
+    "id": "RaingourdCup",
+    "name": "Raingourd cup",
+    "setup": "Stand by a fresh pool",
+    "action": "Dip the cup into fresh water",
+    "result": "4 drinks in the cup"
+  },
+  {
+    "id": "SunbladderShell",
+    "name": "Sunbladder shell",
+    "setup": "Start parched with 1 drink",
+    "action": "Drink from the shell",
+    "result": "1 less parch, shell reusable"
+  },
+  {
+    "id": "LiquidFlask",
+    "name": "Liquid flask",
+    "setup": "Find a deep brine pool",
+    "action": "Fill a single empty flask",
+    "result": "12 units of brine"
+  },
+  {
+    "id": "ClayFlask",
+    "name": "Clay flask",
+    "setup": "Take a flask to a mire pool",
+    "action": "Fill it with bog mire",
+    "result": "12 mire for the still"
+  },
+  {
+    "id": "GreybladderCup",
+    "name": "Greybladder cup",
+    "setup": "Carry fresh water in the cup",
+    "action": "Pour 1 unit onto dry ground",
+    "result": "A wet patch underfoot"
+  },
+  {
+    "id": "TonicFlask",
+    "name": "Tonic flask",
+    "setup": "Use one empty tonic flask",
+    "action": "Fill from a fresh pool",
+    "result": "4 units of fresh water"
+  },
+  {
+    "id": "HandPump",
+    "name": "Hand pump",
+    "setup": "Stand by pool and outlet",
+    "action": "Pump from pool to clear land",
+    "result": "Same liquid at the outlet"
+  },
+  {
+    "id": "CampPumpIntake",
+    "name": "Braced pump intake",
+    "setup": "Set intake on dry mire bank",
+    "action": "Use a hand pump beside it",
+    "result": "Mire flows to a clear outlet"
+  },
+  {
+    "id": "SteamCondenser",
+    "name": "Steam condenser",
+    "setup": "Stand by a stocked steam vent",
+    "action": "Catch steam in an empty flask",
+    "result": "1 water, 1 vent catch spent"
+  },
+  {
+    "id": "SmithAnvil",
+    "name": "Anvil",
+    "setup": "Bring a recovered iron blank",
+    "action": "Dress it with a warhammer",
+    "result": "1 iron spike"
+  },
+  {
+    "id": "Warhammer",
+    "name": "Warhammer",
+    "setup": "Stand beside a sound anvil",
+    "action": "Strike a recovered iron blank",
+    "result": "Iron spike, hammer kept"
+  },
+  {
+    "id": "PeatMallet",
+    "name": "Peat-packing mallet",
+    "setup": "Use an assembled mallet",
+    "action": "Dress an iron blank at anvil",
+    "result": "1 iron spike"
+  },
+  {
+    "id": "TinkersForge",
+    "name": "Tinker's forge",
+    "setup": "Bring 1 spike and 2 fire clay",
+    "action": "Shape a nozzle at the forge",
+    "result": "1 reusable hearth nozzle"
+  },
+  {
+    "id": "CampBench",
+    "name": "Camp bench",
+    "setup": "Set down the folding bench",
+    "action": "Work 1 spike and 1 cord",
+    "result": "1 empty discharge rod"
+  },
+  {
+    "id": "AbandonedFieldWorkRig",
+    "name": "Field work rig",
+    "setup": "Release the damaged rig",
+    "action": "Patch it with 2 fire clay",
+    "result": "Workshop services restored"
+  },
+  {
+    "id": "AlchemyStill",
+    "name": "Alchemy still",
+    "setup": "Lamp oil, fire moss, pale salt",
+    "action": "Process all three at the still",
+    "result": "1 ward oil"
+  },
+  {
+    "id": "CampStill",
+    "name": "Camp still",
+    "setup": "Bring 4 mire near a lit fire",
+    "action": "Spend 5 fuel to settle water",
+    "result": "1 water in the same flask"
+  },
+  {
+    "id": "CampTrough",
+    "name": "Proofing trough",
+    "setup": "4 heat-proofing, 2 fire clay",
+    "action": "Steep an untreated garment",
+    "result": "+25 heat resistance when worn"
+  },
+  {
+    "id": "InkVial",
+    "name": "Ink vial",
+    "setup": "Choose a sealed ink vial",
+    "action": "Bottle it for writing",
+    "result": "25 blots in a writing vial"
+  },
+  {
+    "id": "WritingInkVial",
+    "name": "Writing ink vial",
+    "setup": "Grimoire missing 1 charge",
+    "action": "Re-ink with 5 blots",
+    "result": "1 charge restored"
+  },
+  {
+    "id": "FlintStriker",
+    "name": "Flint striker",
+    "setup": "Stand beside an oil slick",
+    "action": "Strike dry flint over oil",
+    "result": "Oil ignites, 1 strike spent"
+  },
+  {
+    "id": "Torch",
+    "name": "Torch",
+    "setup": "Equip a fueled torch",
+    "action": "Light it beside a live flame",
+    "result": "A portable light"
+  },
+  {
+    "id": "WickrushCandle",
+    "name": "Wickrush candle",
+    "setup": "Hold the unlit candle",
+    "action": "Light it beside a campfire",
+    "result": "A burning wick casts light"
+  },
+  {
+    "id": "CampHearth",
+    "name": "Camp hearth",
+    "setup": "Use a fueled, burning hearth",
+    "action": "Cook a cutlass perch",
+    "result": "1 roasted cutlass perch"
+  },
+  {
+    "id": "HearthNozzle",
+    "name": "Hearth nozzle",
+    "setup": "Stand by your burning hearth",
+    "action": "Aim at adjacent icy ground",
+    "result": "Ice thaws, 5 fuel spent"
+  },
+  {
+    "id": "PeatlanternCup",
+    "name": "Peatlantern cup",
+    "setup": "Take the cup from your pack",
+    "action": "Set it down in the dark",
+    "result": "A pool of light on the floor"
+  },
+  {
+    "id": "GlowQuartz",
+    "name": "Glow quartz",
+    "setup": "Choose a nearby dark tile",
+    "action": "Crack 1 quartz on the ground",
+    "result": "Light for 30 world turns"
+  },
+  {
+    "id": "CampBedroll",
+    "name": "Woven bedroll",
+    "setup": "Set it on safe open ground",
+    "action": "Stand on the mat to sleep",
+    "result": "Rest on the bedroll"
+  },
+  {
+    "id": "CampAwning",
+    "name": "Shade awning",
+    "setup": "Place it in open sunlight",
+    "action": "Step under the raised cloth",
+    "result": "Glare exposure pauses"
+  },
+  {
+    "id": "CampBox",
+    "name": "Camp box",
+    "setup": "Set down the camp box",
+    "action": "Store a coil of cord",
+    "result": "Cord stored in the box"
+  },
+  {
+    "id": "BaseChest",
+    "name": "Wooden chest",
+    "setup": "Stand beside the chest",
+    "action": "Stow a spare iron spike",
+    "result": "Spike stored in the chest"
+  },
+  {
+    "id": "CampGuard",
+    "name": "Camp guard frame",
+    "setup": "Set near your camp box",
+    "action": "Assign guard from the box",
+    "result": "Guard covers the camp box"
+  },
+  {
+    "id": "TimberWallPanel",
+    "name": "Timber wall panel",
+    "setup": "Choose clear building ground",
+    "action": "Stand the pegged boards up",
+    "result": "A wall blocks passage"
+  },
+  {
+    "id": "HingedTimberDoor",
+    "name": "Hinged timber door",
+    "setup": "Stand by the closed door",
+    "action": "Open the door from beside it",
+    "result": "The doorway is passable"
+  },
+  {
+    "id": "IronSpikeComponent",
+    "name": "Iron spike",
+    "setup": "Find a closed door",
+    "action": "Brace it with an iron spike",
+    "result": "Door held shut until unbraced"
+  },
+  {
+    "id": "FieldHaftComponent",
+    "name": "Rough field haft",
+    "setup": "Use a closed door",
+    "action": "Brace it with the field haft",
+    "result": "Door held shut until unbraced"
+  },
+  {
+    "id": "CargoSled",
+    "name": "Cargo sled",
+    "setup": "Choose a load you can haul",
+    "action": "Fit sled beneath, then haul",
+    "result": "The load moves on runners"
+  },
+  {
+    "id": "SoundingRod",
+    "name": "Sounding rod",
+    "setup": "Stand on a dry cave floor",
+    "action": "Strike the stone at your feet",
+    "result": "Survey bearing logged"
+  },
+  {
+    "id": "SilverSand",
+    "name": "Silver sand",
+    "setup": "Stand on dry bare floor",
+    "action": "Mark east with 1 silver sand",
+    "result": "A local arrow remains"
+  },
+  {
+    "id": "HandBellows",
+    "name": "Hand bellows",
+    "setup": "Line up a thin passing cloud",
+    "action": "Push toward a clear cell",
+    "result": "Same cloud, 1 cell farther"
+  },
+  {
+    "id": "LampveinFan",
+    "name": "Lampvein fan",
+    "setup": "Hold near a passing cloud",
+    "action": "Fan away up to 5 density",
+    "result": "The gas cloud thins"
+  },
+  {
+    "id": "DischargeRod",
+    "name": "Discharge rod",
+    "setup": "Load 1 spark root",
+    "action": "Fire at water 2 cells away",
+    "result": "Water conducts, rod empty"
+  },
+  {
+    "id": "GroundwireScreen",
+    "name": "Groundwire screen",
+    "setup": "Hold while electrified",
+    "action": "Ground the charge nearby",
+    "result": "Current charge discharged"
+  },
+  {
+    "id": "GripfrondWrap",
+    "name": "Gripfrond wraps",
+    "setup": "Wear wraps beside a wall",
+    "action": "Brace against solid stone",
+    "result": "Guard 1 shove for 3 turns"
+  },
+  {
+    "id": "IronshodBoots",
+    "name": "Ironshod boots",
+    "setup": "Wear boots on firm dry ground",
+    "action": "Plant both feet",
+    "result": "Guard 1 pull for 3 turns"
+  },
+  {
+    "id": "HushStrip",
+    "name": "Hush strip",
+    "setup": "Lay felt on a clear cell",
+    "action": "Step onto the laid strip",
+    "result": "Footfalls quiet on the strip"
+  },
+  {
+    "id": "SpringTrap",
+    "name": "Spring trap",
+    "setup": "Load 1 frost lichen",
+    "action": "Lay on a water-coated tile",
+    "result": "A step springs it into ice"
+  }
+]

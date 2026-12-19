@@ -1,0 +1,236 @@
+{
+  "Place-Bench": {
+    "lead": 34,
+    "beats": [
+      ["C", 31],
+      ["RightArrow", 36],
+      ["DownArrow", 14],
+      ["DownArrow", 14],
+      ["DownArrow", 58],
+      ["Enter", 2]
+    ],
+    "end": 65,
+    "captions": [
+      "Camp bench",
+      "Carry the bench, a spike and knotflax cord",
+      [
+        "Interact",
+        "Face the open ground",
+        "Choose Set down",
+        "Lower the bench onto the grass"
+      ],
+      "The camp bench is ready for cold work"
+    ],
+    "crop": [
+      441,
+      277
+    ]
+  },
+  "Wind-Rod": {
+    "lead": 23,
+    "beats": [
+      ["I", 42],
+      ["Tab", 38],
+      ["DownArrow", 11],
+      ["DownArrow", 11],
+      ["DownArrow", 11],
+      ["DownArrow", 11],
+      ["DownArrow", 44],
+      ["Enter", 44],
+      ["DownArrow", 14],
+      ["DownArrow", 79],
+      ["Enter", 2]
+    ],
+    "end": 99,
+    "captions": [
+      "Camp bench",
+      "Use the spike beside the bench",
+      [
+        "Open the pack",
+        "Switch to Inventory",
+        "Select the iron spike",
+        "Open Item Actions",
+        "Choose Make discharge rod",
+        "Bind the spike with knotflax cord"
+      ],
+      "1 empty discharge rod packed"
+    ],
+    "crop": [
+      441,
+      277
+    ],
+    "menus": [
+      [
+        65,
+        "1472:828:0:0"
+      ],
+      [
+        191,
+        "1152:648:384:210"
+      ]
+    ]
+  },
+  "Field-Rig": {
+    "lead": 43,
+    "beats": [
+      ["C", 35],
+      ["LeftArrow", 40],
+      ["DownArrow", 17],
+      ["DownArrow", 75],
+      ["Enter", 2]
+    ],
+    "end": 112,
+    "captions": [
+      "Field work rig",
+      "Stand beside the split with 2 fire clay",
+      [
+        "Interact",
+        "Face the damaged rig",
+        "Choose Patch the field work rig",
+        "Press clay into the split"
+      ],
+      "Workshop restored using 2 fire clay"
+    ],
+    "crop": [
+      378,
+      278
+    ]
+  },
+  "Alchemy-Still": {
+    "lead": 42,
+    "beats": [
+      ["C", 34],
+      ["RightArrow", 43],
+      ["DownArrow", 18],
+      ["DownArrow", 84],
+      ["Enter", 2]
+    ],
+    "end": 104,
+    "captions": [
+      "Alchemy still",
+      "Bring lamp oil, fire-moss and pale salt",
+      [
+        "Interact",
+        "Face the alchemy still",
+        "Choose Make ward oil",
+        "Distill the mixture"
+      ],
+      "1 ward oil packed in the reused container"
+    ],
+    "crop": [
+      441,
+      276
+    ],
+    "menus": [
+      [
+        76,
+        "1536:864:0:16"
+      ]
+    ]
+  },
+  "Place-Still": {
+    "lead": 34,
+    "beats": [
+      ["C", 31],
+      ["RightArrow", 36],
+      ["DownArrow", 14],
+      ["DownArrow", 14],
+      ["DownArrow", 58],
+      ["Enter", 2]
+    ],
+    "end": 65,
+    "captions": [
+      "Camp still",
+      "Find open ground beside hot cooking coals",
+      [
+        "Interact",
+        "Face the open ground",
+        "Choose Set down",
+        "Set the still beside the coals"
+      ],
+      "The coals are within reach of the camp still"
+    ],
+    "crop": [
+      472,
+      276
+    ]
+  },
+  "Settle-Mire": {
+    "lead": 21,
+    "beats": [
+      ["C", 32],
+      ["RightArrow", 60],
+      ["Enter", 89],
+      ["Enter", 2]
+    ],
+    "end": 110,
+    "captions": [
+      "Camp still",
+      "Carry 4 measures of bog mire in a flask",
+      [
+        "Interact",
+        "Face the camp still",
+        "Choose Process mire and brine",
+        "Confirm Water and spend 5 fuel"
+      ],
+      "1 water in the same flask, 20 fuel left"
+    ],
+    "crop": [
+      472,
+      276
+    ]
+  },
+  "Place-Trough": {
+    "lead": 34,
+    "beats": [
+      ["C", 31],
+      ["LeftArrow", 36],
+      ["DownArrow", 14],
+      ["DownArrow", 14],
+      ["DownArrow", 58],
+      ["Enter", 2]
+    ],
+    "end": 65,
+    "captions": [
+      "Proofing trough",
+      "Bring a trough and untreated leather armor",
+      [
+        "Interact",
+        "Face the open ground",
+        "Choose Set down",
+        "Lower the trough onto the grass"
+      ],
+      "The trough is ready for proofing"
+    ],
+    "crop": [
+      367,
+      277
+    ]
+  },
+  "Proof-Leather": {
+    "lead": 23,
+    "beats": [
+      ["C", 34],
+      ["LeftArrow", 39],
+      ["DownArrow", 17],
+      ["DownArrow", 88],
+      ["Enter", 2]
+    ],
+    "end": 115,
+    "captions": [
+      "Proofing trough",
+      "Bring 4 heat-proofing and 2 fire clay",
+      [
+        "Interact",
+        "Face the proofing trough",
+        "Choose Proof leather armor against heat",
+        "Steep and lift the leather armor"
+      ],
+      "Armor grants +25 heat resistance when worn"
+    ],
+    "crop": [
+      367,
+      277
+    ]
+  }
+}

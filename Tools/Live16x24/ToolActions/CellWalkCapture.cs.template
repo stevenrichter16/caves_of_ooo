@@ -1,0 +1,408 @@
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using CavesOfOoo.Core;
+using CavesOfOoo.Data;
+using CavesOfOoo.Rendering;
+using Unity.Collections;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.SceneManagement;
+using Object = UnityEngine.Object;
+
+namespace CavesOfOoo.Editor
+{
+    // The ordinary bootstrap, keyboard, turn manager, AI and game cameras run in Play Mode.
+    // Stage the seed, position and inventory in an isolated save between takes.
+    // During filming only game input drives the action.
+    [InitializeOnLoad]
+    public static class CellWalkCapture
+    {
+        const string Prefix = "Walk.Capture.";
+        const string Root = "Library/WalkCapture";
+        static string Token => SessionState.GetString(Prefix + "token", "");
+        static string Folder => Root + "/" + Token;
+        static Keyboard keyboard, previous;
+        static InputSettings settings, original;
+        static bool oldBackground, sampling;
+        static float oldDelta;
+        static InputHandler input;
+        static int frame;
+        static StreamWriter moves;
+        static CellWalkCapture()
+        {
+            if (Token.Length > 0) Bind();
+            EditorApplication.update += CheckStop;
+        }
+        static void CheckStop()
+        {
+            if (SessionState.GetBool(Prefix+"close",false) && !EditorApplication.isPlayingOrWillChangePlaymode
+                && !SessionState.GetBool("CavesOfOoo.NativeSaveIsolation.active",false))
+            {
+                SessionState.EraseBool(Prefix+"close");
+                EditorApplication.Exit(0);
+            }
+        }
+
+        public static void Launch()
+        {
+            double next=EditorApplication.timeSinceStartup+9;
+            void Ready()
+            {
+                if (EditorApplication.timeSinceStartup<next || EditorApplication.isUpdating || EditorApplication.isCompiling) return;
+                EditorApplication.update-=Ready;
+                Begin();
+            }
+            EditorApplication.update+=Ready;
+        }
+        public static void Begin()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode || Token.Length > 0)
+                throw new InvalidOperationException("Already playing or recording.");
+            string token = NativeSaveIsolation.Begin(Prefix, "walk-marker-" + Guid.NewGuid().ToString("N"), false);
+            SessionState.SetString(Prefix+"token", token);
+            SessionState.SetString(Prefix+"old", AssetDatabase.GetAssetPath(EditorSceneManager.playModeStartScene) ?? "");
+            SessionState.SetInt(Prefix+"seed", NativeAuditBootstrapSettings.RequestedSeed);
+            try
+            {
+                Directory.CreateDirectory(Folder);
+                NativeSaveIsolation.SetPresentation(Prefix, token, WorldPresentationMode.Flat16x24);
+                Bind();
+                EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>("Assets/Scenes/Main/SampleScene.unity");
+                EditorApplication.EnterPlaymode();
+            }
+            catch { Finish(1); throw; }
+        }
+
+        static void Bind()
+        {
+            NativeSaveIsolation.Restore(Prefix, Token, Finish);
+            NativeAuditBootstrapSettings.RequestedSeed = 64;
+            GameBootstrap.OnAfterBootstrap -= Start;
+            GameBootstrap.OnAfterBootstrap += Start;
+        }
+
+        static void Start(Zone zone, EntityFactory factory, Entity player, TurnManager turns)
+        {
+            GameBootstrap.OnAfterBootstrap -= Start;
+            input = Object.FindFirstObjectByType<InputHandler>();
+            input.StartCoroutine(Drive());
+        }
+
+        static void Finish(int code)
+        {
+            if (Token.Length == 0) return;
+            string token = Token;
+            GameBootstrap.OnAfterBootstrap -= Start;
+            SessionState.EraseString(Prefix+"token");
+            NativeAuditBootstrapSettings.RequestedSeed = SessionState.GetInt(Prefix+"seed", 0);
+            string old = SessionState.GetString(Prefix+"old","");
+            EditorSceneManager.playModeStartScene = old.Length == 0 ? null : AssetDatabase.LoadAssetAtPath<SceneAsset>(old);
+            SaveGameService.RegisterRuntime(null,null);
+            SessionState.SetBool(Prefix+"close",true);
+            NativeSaveIsolation.Finish(Prefix, token, code);
+        }
+
+        static void Press(Key key)
+        {
+            keyboard.MakeCurrent();
+            InputSystem.QueueStateEvent(keyboard, key == Key.None ? new KeyboardState() : new KeyboardState(key));
+        }
+
+        static void Movement(Entity actor, Zone zone, int x, int y, int dx, int dy, bool forced)
+        {
+            if (zone != input.CurrentZone) return;
+            moves.WriteLine($"{frame}\t{actor.BlueprintName}\t{x}\t{y}\t{dx}\t{dy}\t{forced}\t{zone.GetCell(dx,dy)?.IsVisible}");
+        }
+
+        static void Chart(Zone z)
+        {
+            using var layout = new StreamWriter(Folder+"/layout.txt");
+            layout.WriteLine("   "+new string(Enumerable.Range(0,Zone.Width).Select(v=>(char)('0'+v%10)).ToArray()));
+            for(int y=0;y<Zone.Height;y++)
+            {
+                layout.Write(y.ToString("00")+" ");
+                for(int x=0;x<Zone.Width;x++)
+                {
+                    var c=z.GetCell(x,y);
+                    var a=c.Objects.FirstOrDefault(e=>e.GetPart<BrainPart>()!=null);
+                    layout.Write(c.Objects.Contains(input.PlayerEntity)?'@':a!=null?'A':c.BlocksMovement()?'#':c.Objects.Count==0?'.':'+');
+                }
+                layout.WriteLine();
+            }
+            using var o=new StreamWriter(Folder+"/objects.tsv");
+            foreach(var e in z.GetReadOnlyEntities())
+            {
+                var c=z.GetEntityCell(e);
+                if(c!=null)o.WriteLine($"{c.X} {c.Y} {e.BlueprintName} {c.IsVisible} {e.GetPart<BrainPart>()!=null}");
+            }
+        }
+        static void Worksite(string action)
+        {
+            var actor=input.PlayerEntity; var z=input.CurrentZone;
+            var pos=z.GetEntityCell(actor); var pack=actor.GetPart<InventoryPart>();
+            pack.MaxWeight=600;
+            Entity Carry(string bp)
+            {
+                var obj=pack.Objects.FirstOrDefault(e=>e.BlueprintName==bp);
+                if(obj!=null)return obj;
+                obj=input.EntityFactory.CreateEntity(bp);
+                if(!pack.AddObject(obj))Debug.LogError("[Work] failed to carry "+bp);
+                return pack.Objects.First(o=>o.BlueprintName==bp);
+            }
+            void Advance(int n) {input.TurnManager.AdvanceClock(n);ZoneRenderHooks.MarkFullDirty("Fixture clock");}
+            if(action=="Noon"){Advance(WorldClock.DayLengthTicks/2);return;}
+            if(action=="Wait"){Advance(SettlingTrayPart.CatchTicks);return;}
+            if(action=="Fair"){
+                for(int i=0;i<6 && RegionalWeather.Current(z,WorldClock.CurrentTick,RegionalWeather.PolicyVersion).Raining;i++)
+                    Advance(RegionalWeather.WindowTicks);
+                return;
+            }
+            if(action=="Day"){Advance(WorldClock.DayLengthTicks);return;}
+            if(action=="Observe"){
+                foreach(var obj in z.GetReadOnlyEntities().Where(o=>o.HasPart<SeedFramePart>() || o.HasPart<SettlingTrayPart>())) {
+                    var at=z.GetEntityCell(obj);
+                    Debug.Log("[Work] "+obj.BlueprintName+" "+at.X+","+at.Y+" visible "+at.IsVisible);
+                }
+                return;
+            }
+
+            if(action=="Sword"||action=="Dagger")
+            {
+                foreach(var pair in pack.EquippedItems.ToArray())if(pair.Value!=null && pair.Value.HasPart<CuttingToolPart>())pack.Unequip(pair.Key);
+                foreach(var old in pack.Objects.Where(o=>o.HasPart<CuttingToolPart>()).ToArray()) pack.RemoveObject(old);
+                Carry(action=="Sword"?"ShortSword":"Dagger");
+                Carry(action=="Sword"?"LeatherArmor":"CuredLeatherOffcut");
+            }
+            if(action=="Sieve"){Carry("HandSieve"); Carry("QuarrySweepings");}
+            if(action=="Frame"){Worksite("Fair");Carry("KnotflaxSeedHeads");Worksite("Observe");}
+            if(action=="Tray")Carry("CampSettlingTray");
+            if(action is "Glass" or "Clay" or "Cup" or "Tonic" or "Pump")
+            {
+                foreach(var old in pack.Objects.Where(o=>o.HasPart<LiquidVesselPart>()||o.HasPart<DirectLiquidPumpPart>()).ToArray())pack.RemoveObject(old);
+                var v=Carry(action switch {"Glass"=>"LiquidFlask","Clay"=>"ClayFlask","Cup"=>"GreybladderCup","Tonic"=>"TonicFlask",_=>"HandPump"});
+                if(action=="Cup"){var p=v.GetPart<LiquidVesselPart>();p.LiquidId="water";p.Volume=3;}
+            }
+            if(action is "Intake" or "Vent" or "Iron" or "Mallet" or "Nozzle")
+            {
+                foreach(var old in pack.Objects.Where(o=>o.BlueprintName is ("CampPumpIntake" or "HandPump" or "SteamCondenser" or "LiquidFlask" or "Warhammer" or "RecoveredIronBlank" or "FireClay") || o.HasPart<WeaponAssemblyPart>()).ToArray())pack.RemoveObject(old);
+                if(action=="Intake"){Carry("CampPumpIntake");Carry("HandPump");}
+                if(action=="Vent"){Carry("SteamCondenser");Carry("LiquidFlask");}
+                if(action=="Iron"){Carry("RecoveredIronBlank");Carry("Warhammer");}
+                if(action=="Mallet")
+                {
+                    Carry("RecoveredIronBlank");
+                    bool made=WeaponForgingService.TryForge(actor,input.EntityFactory,Carry("PeatMalletHeadComponent"),Carry("FieldHaftComponent"),Carry("LeatherBindingComponent"),out var assembled,out var why);
+                    Debug.Log("[Work] assembled "+made+" "+why);
+                }
+                if(action=="Nozzle"){Carry("IronSpikeComponent");Carry("FireClay").GetPart<StackerPart>().StackCount=2;}
+            }
+            // Between takes only. Leave station placement to the actual C menu.
+            if(action is "Bench" or "Rig" or "Oil" or "Still" or "Proof")
+            {
+                foreach(var old in pack.Objects.Where(o=>o.BlueprintName is ("CampBench" or "KnotflaxCord" or "IronSpikeComponent" or "FireClay" or "LampOil" or "FireMoss" or "PaleSalt" or "CampStill" or "CampTrough" or "LeatherArmor" or "DischargeRod" or "WardOil") || o.HasPart<LiquidVesselPart>()).ToArray())pack.RemoveObject(old);
+                if(action=="Bench"){Carry("CampBench");Carry("IronSpikeComponent");Carry("KnotflaxCord");}
+                if(action is "Rig" or "Proof")Carry("FireClay").GetPart<StackerPart>().StackCount=2;
+                if(action=="Oil"){Carry("LampOil");Carry("FireMoss");Carry("PaleSalt");}
+                if(action is "Still" or "Proof"){
+                    Carry(action=="Still"?"CampStill":"CampTrough");
+                    var flask=Carry("LiquidFlask").GetPart<LiquidVesselPart>();
+                    flask.LiquidId=action=="Still"?"bog-mire":"heat-proofing";
+                    flask.Volume=4;
+                    if(action=="Proof")Carry("LeatherArmor");
+                }
+            }
+            if(action=="Rows")
+            {
+                foreach(var o in z.GetReadOnlyEntities().Where(o=>o.HasPart<CampfirePart>() || o.HasPart<AlchemyStillPart>() || o.BlueprintName is ("AbandonedFieldWorkRig" or "CampBench" or "CampTrough" or "SpreadCookingCoals"))){
+                    var c=z.GetEntityCell(o);
+                    Debug.Log("[Kit] "+o.BlueprintName+" at "+c.X+","+c.Y+" fuel="+o.GetPart<FuelPart>()?.FuelMass+" heat="+o.GetPart<ThermalPart>()?.Temperature+" repaired="+o.GetPart<RepairablePart>()?.Repaired);
+                }
+                foreach(var o in pack.Objects.Where(o=>o.BlueprintName=="LeatherArmor"))
+                    Debug.Log("[Kit] garment "+o.BlueprintName+" proof="+o.Parts.OfType<EnhancementProofed>().FirstOrDefault()?.Kind);
+                foreach(var o in z.GetReadOnlyEntities().Where(o=>o.BlueprintName is ("SmithAnvil" or "TinkersForge" or "SteamVent" or "CampPumpIntake")))
+                {var at=z.GetEntityCell(o);Debug.Log("[Work] map "+o.BlueprintName+" "+at.X+","+at.Y+" stock "+o.GetPart<SourceStockPart>()?.Available);}
+                Debug.Log("[Work] items "+string.Join(",",pack.Objects.Select(o=>o.BlueprintName)));
+            }
+            if(action=="Rows")
+            {
+                foreach(var v in pack.Objects.Where(o=>o.HasPart<LiquidVesselPart>())){var p=v.GetPart<LiquidVesselPart>();Debug.Log("[Work] "+v.BlueprintName+" "+p.LiquidId+" "+p.Volume+"/"+p.Capacity);}
+                foreach(var at in new[]{(-1,0),(1,0),(0,-1),(0,1),(0,0)})
+                {
+                    var c=z.GetCell(pos.X+at.Item1,pos.Y+at.Item2);
+                    if(c==null)continue;
+                    var who=WorldInteractionSystem.ResolveTarget(c,actor);
+                    var pool=c.Objects.FirstOrDefault(o=>o.HasPart<LiquidPoolPart>())?.GetPart<LiquidPoolPart>();
+                    if(who!=null) Debug.Log("[Work] "+who.BlueprintName+" "+pool?.LiquidId+" "+pool?.Volume+" at "+c.X+","+c.Y+" "+string.Join(" / ", WorldMenuLayout.Target(who,c,actor).Select(a=>a.Display)));
+                }
+            }
+            ZoneRenderHooks.MarkFullDirty("Test save");
+        }
+        static void ObservedTool(Entity actor,Zone z,Cell cell,ToolGesture gesture,string material)
+        {
+            Debug.Log("[Work] committed "+gesture+" "+material+" in "+z.ZoneID+" at "+cell.X+","+cell.Y+" frame "+frame);
+            Debug.Log("[Work] pack "+string.Join(",",actor.GetPart<InventoryPart>().Objects.Select(e=>e.BlueprintName+"x"+(e.GetPart<StackerPart>()?.StackCount??1))));
+        }
+        static void ObservedPump(Entity actor,Zone zone,Cell from,Cell to,string liquid,Cell fitting)
+        {
+            Debug.Log("[Work] inlet "+from.X+","+from.Y);
+            ObservedTool(actor,zone,to,fitting==null?ToolGesture.HandPump:ToolGesture.PumpMire,liquid);
+        }
+        static void Report()
+        {
+            var z = input.CurrentZone;
+            var pos = z.GetEntityCell(input.PlayerEntity);
+            var actors = z.GetReadOnlyEntities().Where(e=>e.GetPart<BrainPart>()!=null || e==input.PlayerEntity)
+                .Select(e=>e.BlueprintName + " " + z.GetEntityPosition(e) + " " + z.GetEntityCell(e)?.IsVisible);
+            File.WriteAllLines(Folder + "/scene.txt", new[] { z.ZoneID + " player " + pos.X + " " + pos.Y }.Concat(actors));
+            Chart(z);
+            Debug.Log("[Walk] Ready " + Folder + " in " + z.ZoneID);
+        }
+        static IEnumerator Drive()
+        {
+            original = InputSystem.settings;
+            settings = Object.Instantiate(original);
+            settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            InputSystem.settings = settings;
+            previous = Keyboard.current;
+            keyboard = InputSystem.AddDevice<Keyboard>();
+            oldBackground = Application.runInBackground;
+            Application.runInBackground = true;
+            oldDelta = Time.captureDeltaTime;
+            var end = new WaitForEndOfFrame();
+            double timeout = Time.realtimeSinceStartupAsDouble + 2300;
+            int code = 1;
+            try
+            {
+                yield return new WaitForSecondsRealtime(1);
+                Press(Key.N);
+                yield return null;
+                Press(Key.None);
+                yield return new WaitForSecondsRealtime(1);
+                yield return end;
+                foreach (var actor in input.CurrentZone.GetReadOnlyEntities())
+                {
+                    var brain = actor.GetPart<BrainPart>();
+                    var cell = input.CurrentZone.GetEntityCell(actor);
+                    if (brain != null && cell != null)
+                        brain.Rng = new System.Random(64 + cell.X + cell.Y * Zone.Width);
+                }
+                EntityVisualHooks.ToolCallback+=ObservedTool;
+                EntityVisualHooks.PumpCallback+=ObservedPump;
+                Snapshot();
+                Report();
+                int id=0;
+                while(Time.realtimeSinceStartupAsDouble < timeout)
+                {
+                    string path = Folder + "/run-" + id + ".txt";
+                    if(!File.Exists(path)) {yield return null; continue;}
+                    ++id;
+                    Debug.Log("[Walk] Command " + id);
+                    string commands = File.ReadAllText(path).Trim();
+                    if(commands=="quit"){code = 0;break;}
+                    if(commands.StartsWith("chart "))
+                    {
+                        var place=((OverworldZoneManager)input.ZoneManager).GetZone(commands.Substring(6));
+                        Chart(place);continue;
+                    }
+                    else if(commands.StartsWith("approach "))
+                    {
+                        var data=commands.Split(' ');
+                        var next=((OverworldZoneManager)input.ZoneManager).GetZone(data[1]);
+                        var visitor=input.PlayerEntity;
+                        int x=int.Parse(data[2]), y=int.Parse(data[3]);
+                        if(next.GetCell(x,y).BlocksMovement() || !input.CurrentZone.TryTransferEntityTo(visitor,next,x,y))
+                        {Debug.LogWarning("[Walk] arrival blocked");continue;}
+                        typeof(InputHandler).GetMethod("HandleZoneTransition",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(input,
+                            new object[]{ new ZoneTransitionResult{Success=true,NewZone=next,NewPlayerX=x,NewPlayerY=y} });
+                        input.CameraFollow?.SnapToPlayer();
+                        ZoneRenderHooks.MarkFullDirty("Walk capture arrival");
+                        yield return new WaitForSecondsRealtime(.6f);
+                    }
+                    else
+                    {
+                        bool record=commands.StartsWith("film ");
+                        if(record) commands=commands.Substring(5);
+                        string take = Folder + "/take-" + id;
+                        Directory.CreateDirectory(take);
+                        using var log=new StreamWriter(take+"/movement.tsv");
+                        log.AutoFlush=true;
+                        moves=log;
+                        using var keys=new StreamWriter(take+"/keys.tsv"){AutoFlush=true};
+                        EntityVisualHooks.MovedCallback+=Movement;
+                        frame=0;
+                        Time.captureFramerate=60;
+                        yield return null;
+                        using var mix=new BinaryWriter(File.Create(take+"/mix-"+AudioSettings.outputSampleRate+".f32"));
+                        sampling=record && AudioRenderer.Start();
+                        foreach(string beat in commands.Split(' '))
+                        {
+                            string[] fields=beat.Split('/');
+                            Key key=Key.None;
+                            if(fields[0].StartsWith("Prep") && !record) Worksite(fields[0].Substring(4));
+                            else key=(Key)Enum.Parse(typeof(Key),fields[0]);
+                            if(key!=Key.None) keys.WriteLine(frame+" "+key);
+                            int count=int.Parse(fields[1]);
+                            Press(key);
+                            for(int k=0;k<count;k++)
+                            {
+                                yield return null;
+                                yield return end;
+                                if(record)
+                                {
+                                    var image=ScreenCapture.CaptureScreenshotAsTexture();
+                                    File.WriteAllBytes($"{take}/{frame:D4}.png",image.EncodeToPNG());
+                                    Object.Destroy(image);
+                                    if(sampling)
+                                    {
+                                        var buf=new NativeArray<float>(AudioRenderer.GetSampleCountForCaptureFrame()*2,Allocator.Temp);
+                                        if(!AudioRenderer.Render(buf)) throw new Exception("Audio readback failed");
+                                        mix.Write(buf.Reinterpret<byte>(sizeof(float)).ToArray());
+                                        buf.Dispose();
+                                    }
+                                }
+                                frame++;
+                            }
+                        }
+                        Press(Key.None);
+                        if(sampling) {AudioRenderer.Stop();sampling=false;}
+                        Time.captureDeltaTime=oldDelta;
+                        EntityVisualHooks.MovedCallback-=Movement;
+                        Debug.Log("[Walk] Completed "+take+" frames "+frame);
+                    }
+                    yield return new WaitForSecondsRealtime(.4f);
+                    yield return end;
+                    Snapshot();
+                    Report();
+                }
+            }
+            finally
+            {
+                EntityVisualHooks.ToolCallback-=ObservedTool;
+                EntityVisualHooks.PumpCallback-=ObservedPump;
+                EntityVisualHooks.MovedCallback-=Movement;
+                if(sampling) AudioRenderer.Stop();
+                Time.captureDeltaTime=oldDelta;
+                Application.runInBackground=oldBackground;
+                InputSystem.RemoveDevice(keyboard);
+                previous?.MakeCurrent();
+                InputSystem.settings=original;
+                Object.Destroy(settings);
+                Finish(code);
+            }
+        }
+
+        static void Snapshot()
+        {
+            var image=ScreenCapture.CaptureScreenshotAsTexture();
+            File.WriteAllBytes(Folder+"/screen.png",image.EncodeToPNG());
+            Object.Destroy(image);
+        }
+    }
+}

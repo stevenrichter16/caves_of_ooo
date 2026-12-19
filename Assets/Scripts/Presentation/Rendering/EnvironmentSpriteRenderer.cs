@@ -390,7 +390,9 @@ namespace CavesOfOoo.Rendering
         {
             pool=null;
             if (!_flatPixelGreybox.TryResolvePresentation(zone,x,y,out flat)) return false;
-            if (SandstoneRelief.TryBasin(zone,x,y,flat,out var basin))
+            if (!flat.Remembered && ZoneRenderer.PouredAt(zone.GetCell(x,y),flat.Owner) is { } poured)
+                pool=poured.LiquidId;
+            else if (SandstoneRelief.TryBasin(zone,x,y,flat,out var basin))
             {
                 _pools ??= new SandstoneRelief(SandstoneRelief.Sheet.Pools);
                 flat=_pools.WithBasin(flat,basin);
@@ -400,6 +402,9 @@ namespace CavesOfOoo.Rendering
             // Join its banks just as we do when a walker covers that body.
             else if (!flat.Remembered
                 && (!flat.RepresentedBrine || FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone))
+                // A gorge spray pool also qualifies as a fishing pond. If
+                // its native water was rejected, leave the fallback wave intact.
+                && !(flat.Owner?.BlueprintName == FishPond.LegacyBlueprint && !flat.LocalGround && PeatWorksRelief.IsGorge(zone))
                 && PeatWorksRelief.FieldPool(zone,x,y,flat.Owner) is int fieldPool)
             {
                 _peatWorks ??= new PeatWorksRelief();
@@ -524,6 +529,7 @@ namespace CavesOfOoo.Rendering
                 ? _flatStateOwner.ApplyFlatLighting(color, x, y) : color;
         private void OnDestroy()
         {
+            ReleaseFurrow();
             DisposeUpperFloor();
             DisposeFoliage();
             _peatWorks?.Dispose();
@@ -1535,6 +1541,15 @@ namespace CavesOfOoo.Rendering
                     }
                     if (afterDark && cell.IsVisible)
                         WatchStand(x,zoneY,flat,front!=null,crown);
+                    if (_contact.Cell == cell && PaintUntilContact(cell,pos,flat.Owner,ground,baseTint)) return;
+                    if (!flat.Remembered && _flatStateOwner && ZoneRenderer.PouredAt(cell,flat.Owner) is { } poured)
+                    {
+                        if (flat.Owner == poured.ParentEntity) front=null;
+                        // Keep the previous patch when topping up an existing pool.
+                        bool arriving = _contact.Cell == cell && _contact.FillingGround;
+                        detail = arriving ? _contact.Detail : _flatStateOwner.LiquidPatch(poured.LiquidId,poured.Volume);
+                        canopyTint = arriving ? _contact.DetailTint : Color.white;
+                    }
                     bool actorAccepted = !flat.Remembered && front != null
                         && (flat.NativeForeground && (FlatPixelActorMotionCatalog.IsPortableActor(flat.Owner)
                             || FlatPixelPatchbearerMotionCatalog.IsLocalActor(zone, flat.Owner))
@@ -1547,6 +1562,8 @@ namespace CavesOfOoo.Rendering
                         // The well's live repair cue has already supplied its final tint.
                         ClaimCell(pos,front,DrawingFlats && !flat.PreserveAuthoredNativeColor
                             ? _beating.Tint(front,ink) : ink);
+                        if (_contact.Cell == cell && _contact.Placing && !flat.Remembered)
+                            LowerFixture(_contact.Offset);
                         if (!flat.Remembered) TrackStaticAfflictionBody(cell, flat.Owner, pos, front);
                     }
                     else ClaimMainCellWithoutOverlay(pos);

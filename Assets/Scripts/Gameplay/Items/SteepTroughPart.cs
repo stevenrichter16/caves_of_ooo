@@ -286,8 +286,11 @@ namespace CavesOfOoo.Core
                 });
                 if (ProofedOf(target) == null || (split && !added)) return Block(actor, "not-applied", "The proofing did not take.");
                 string garmentName = garment.GetDisplayName();
+                var trough = zone.GetEntityCell(ParentEntity);
                 tx.AfterCommit(() =>
                 {
+                    if (ParentEntity.BlueprintName == "CampTrough" && zone.GetEntityCell(ParentEntity) == trough)
+                        EntityVisualHooks.EmitTool(actor, zone, trough, ToolGesture.ProofGarment, element.Id);
                     MessageLog.Add("You work the proofing into " + garmentName + ". It will turn " + element.Label + " for good.");
                     Diag.Record("furniture", "GarmentProofed", actor, ParentEntity, new { garment = target.BlueprintName, element = element.Id, worn });
                 });

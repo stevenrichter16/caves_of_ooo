@@ -5,6 +5,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
     public sealed class PerformInventoryActionCommand : IInventoryCommand
     {
         private readonly Entity _item;
+        private readonly Cell _worldToolCell;
         private readonly string _actionCommand;
         private readonly CarriedConsumableUse _storedConsumable;
 
@@ -15,8 +16,9 @@ namespace CavesOfOoo.Core.Inventory.Commands
 
         public string Name => "PerformInventoryAction";
 
-        public PerformInventoryActionCommand(Entity item, string actionCommand)
+        public PerformInventoryActionCommand(Entity item, string actionCommand, Cell worldToolCell = null)
         {
+            _worldToolCell = worldToolCell;
             _item = item;
             _actionCommand = actionCommand;
         }
@@ -138,6 +140,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
                 actionEvent.SetParameter("Actor", (object)actor);
                 actionEvent.SetParameter("Item", (object)_item);
                 actionEvent.SetParameter("Command", _actionCommand);
+                if (_worldToolCell != null) actionEvent.SetParameter("WorldToolCell", (object)_worldToolCell);
                 if (_storedRead != null) actionEvent.SetParameter("StoredRead", (object)_storedRead);
                 // Native Parts may join this command's receipt rather than commit
                 // a nested transaction before AfterInventoryAction has succeeded.

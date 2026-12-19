@@ -56,7 +56,10 @@ namespace CavesOfOoo.Rendering
             }
             if(view.Shadow.color.a!=ContactShadowOpacity)
                 view.Shadow.color=new Color(0f,0f,0f,ContactShadowOpacity);
-            if(view.Entity?.BlueprintName != "Player" || !view.Entity.HasTag("Player") ||
+            bool bounding = view.IsMoving && view.Stride.Bounds;
+            view.Shadow.transform.localScale = bounding
+                ? new Vector3(1.15f - .07f * view.Stride.Lift, 1, 1) : Vector3.one;
+            if((!bounding && (view.Entity?.BlueprintName != "Player" || !view.Entity.HasTag("Player"))) ||
                !FlatPixelSillEnvelopeCatalog.IsSupportedZone(_zone) ||
                !ValidFlatOwner(view.Entity, view.CellX, view.CellY, false)) return;
 

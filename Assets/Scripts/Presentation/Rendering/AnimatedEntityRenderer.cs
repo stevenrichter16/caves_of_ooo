@@ -16,6 +16,14 @@ namespace CavesOfOoo.Rendering
         internal const int LowBankOrder = 3;
         public const int ShadowSortingOrder = 5;
         public const int BodySortingOrder = 6;
+        internal EntityMovedVisualHandler TileActorMoved;
+
+        internal Vector3 CameraOffset(Zone zone, Entity player)
+        {
+            return zone == _zone && _presentationVisible && isActiveAndEnabled
+                && _views.TryGetValue(player, out var view) && view.IsMoving && view.Stride.Active
+                ? view.RootTransform.position - view.MoveEnd : Vector3.zero;
+        }
         private const int MaxPooledViews = 96;
         private const float DeathDuration = 0.28f;
         private const float PixelsPerWorldUnit = 16f;
@@ -38,6 +46,8 @@ namespace CavesOfOoo.Rendering
             public float IdlePhase;
             public Vector3 MoveStart;
             public Vector3 MoveEnd;
+            public CellStride Stride;
+            public bool CloseFootDropsTorso;
             public bool OnFlight;
             public bool SideFlight;
             public bool FaceStairs;
@@ -99,6 +109,8 @@ namespace CavesOfOoo.Rendering
                 };
             }
 
+            EntityVisualHooks.ToolCallback += OnTool;
+            EntityVisualHooks.PumpCallback += OnPump;
             EntityVisualHooks.MovedCallback += OnMoved;
             EntityVisualHooks.AttackCallback += OnAttack;
             EntityVisualHooks.CastCallback += OnCast;
@@ -125,6 +137,7 @@ namespace CavesOfOoo.Rendering
         public void SetZone(Zone zone)
         {
             if (ReferenceEquals(_zone, zone)) return;
+            _packWork = default;
             ClearViews();
             _flatRepaintCells.Clear();
             _flatResumeOwners.Clear();
@@ -135,7 +148,7 @@ namespace CavesOfOoo.Rendering
         {
             if (_presentationVisible == visible) return;
             _presentationVisible = visible;
-            if (_flatPixelMode && !visible) { ClearViews(); return; }
+            if (_flatPixelMode && !visible) { _packWork = default; ClearViews(); return; }
             foreach (EntityView view in _views.Values)
                 SetViewVisible(view, visible);
         }
@@ -209,13 +222,16 @@ namespace CavesOfOoo.Rendering
                 ReleaseView(_releaseScratch[i]);
         }
 
-        private void Update() => AdvancePresentation(Time.unscaledDeltaTime);
+        private void Update() => AdvanceViews(Time.unscaledDeltaTime, AfflictionPose.ClockStep, CellStride.FrameDelta);
 
         /// <summary>Advances presentation only; gameplay remains turn-discrete.</summary>
         public void AdvancePresentation(float deltaTime)
             => AdvanceBodyPresentation(deltaTime, AfflictionPose.ClockStep);
 
         private void AdvanceBodyPresentation(float deltaTime, int afflictionStep)
+            => AdvanceViews(deltaTime, afflictionStep, deltaTime);
+
+        private void AdvanceViews(float deltaTime, int afflictionStep, float strideDelta)
         {
             if (float.IsNaN(deltaTime) || float.IsInfinity(deltaTime)) return;
             deltaTime = Mathf.Max(0f, deltaTime);
@@ -231,12 +247,15 @@ namespace CavesOfOoo.Rendering
                 // Remove the former offset before the next base pose.
                 if (!view.Flat && view.LastAffliction.Offset != Vector3.zero)
                     view.BodyTransform.localPosition = Vector3.zero;
-                TickView(view, deltaTime);
+                TickView(view, view.IsMoving && view.Stride.Active ? Mathf.Max(0, strideDelta) : deltaTime);
                 var active = view.Dying ? BodyAffliction.None : AfflictionPose.ForLivingActor(view.Entity);
                 var pose = AfflictionPose.Sample(active, afflictionStep);
                 if (pose.Offset != Vector3.zero) view.BodyTransform.localPosition += pose.Offset;
-                if (pose.Rotation != view.LastAffliction.Rotation) view.BodyTransform.localRotation = pose.Rotation;
-                if (pose.Scale != view.LastAffliction.Scale) view.BodyTransform.localScale = pose.Scale;
+                var rotation = view.Stride.Active ? view.Stride.Rotation * pose.Rotation : pose.Rotation;
+                var scale = view.Stride.Active ? Vector3.Scale(view.Stride.Scale, pose.Scale) : pose.Scale;
+                if (view == _worker) AdvanceWork(Mathf.Max(0, strideDelta), ref scale, ref rotation);
+                if (!view.BodyTransform.localRotation.Equals(rotation)) view.BodyTransform.localRotation = rotation;
+                if (view.BodyTransform.localScale != scale) view.BodyTransform.localScale = scale;
                 view.LastAffliction = pose;
                 if (view.Dying && view.StateTime >= DeathDuration)
                     _releaseScratch.Add(pair.Key);
@@ -286,7 +305,12 @@ namespace CavesOfOoo.Rendering
         {
             float normalized = Mathf.Clamp01(view.StateTime / view.StateDuration);
             float eased = normalized * normalized * (3f - 2f * normalized);
-            view.RootTransform.position = PixelSnap(Vector3.LerpUnclamped(view.MoveStart, view.MoveEnd, eased));
+            if (view.Stride.Active)
+            {
+                ApplyStride(view);
+                if (!view.Stride.Active) normalized = 1;
+            }
+            else view.RootTransform.position = PixelSnap(Vector3.LerpUnclamped(view.MoveStart, view.MoveEnd, eased));
             view.Body.sprite = view.Asset.GetFrame(
                 EntityVisualState.Walk,
                 view.Facing,
@@ -294,6 +318,22 @@ namespace CavesOfOoo.Rendering
 
             if (normalized >= 1f)
                 BeginState(view, EntityVisualState.Idle, 0f);
+        }
+
+        private void StartStride(EntityView view, Vector3 from)
+        {
+            view.Stride.Start(CellStride.IsSmall(view.Entity), view.MoveEnd - from,
+                view.RootTransform.position - view.MoveEnd, view.StateTime);
+            BeginState(view, EntityVisualState.Walk, view.Stride.Duration);
+            ApplyStride(view);
+        }
+
+        private static void ApplyStride(EntityView view)
+        {
+            var offset = view.Stride.Offset(view.StateTime, view.CloseFootDropsTorso);
+            if (view.Stride.Active) view.StateDuration = view.Stride.Duration;
+            view.RootTransform.position = CellStride.Snap(view.MoveEnd + offset);
+            view.BodyTransform.localPosition = CellStride.Snap(Vector3.up * (view.Stride.Lift / PixelsPerWorldUnit));
         }
 
         private void TickAttack(EntityView view)
@@ -358,6 +398,8 @@ namespace CavesOfOoo.Rendering
             EntityView view = _pool.Count > 0 ? _pool.Pop() : CreateView();
             view.Entity = entity;
             view.Asset = asset;
+            view.Stride = default;
+            view.CloseFootDropsTorso = asset.Definition.ID?.StartsWith("peatworks.motion.", StringComparison.Ordinal) == true;
             view.CellX = x;
             view.CellY = y;
             view.Facing = facing;
@@ -423,6 +465,7 @@ namespace CavesOfOoo.Rendering
             if (entity == null || !_views.TryGetValue(entity, out EntityView view))
                 return;
 
+            if (view == _worker) EndWork();
             QueueFlatRepaint(view);
             _views.Remove(entity);
             view.HasPendingReaction = false;
@@ -455,8 +498,11 @@ namespace CavesOfOoo.Rendering
         {
             if (_flatPixelMode)
             {
+                if (_packWork.Actor == entity) _packWork = default;
                 if (TryFlatEventView(entity, zone, false, out var flatView))
                     MoveFlatView(flatView, oldX, oldY, newX, newY, forced);
+                else if (entity != null && _zone == zone && _presentationVisible && enabled)
+                    TileActorMoved?.Invoke(entity, zone, oldX, oldY, newX, newY, forced);
                 return;
             }
             if (!ReferenceEquals(zone, _zone) || entity == null) return;
@@ -469,6 +515,13 @@ namespace CavesOfOoo.Rendering
                 ? CellAnchor(oldX, oldY)
                 : view.RootTransform.position;
             view.MoveEnd = CellAnchor(newX, newY);
+            if (!forced && oldX >= 0 && oldY >= 0 && Mathf.Abs(oldX-newX) <= 1 && Mathf.Abs(oldY-newY) <= 1)
+            {
+                StartStride(view, view.MoveStart);
+                UpdateSortingDepth(view);
+                return;
+            }
+            view.Stride = default;
             view.StateDuration = view.Asset.Definition.GetDuration(EntityVisualState.Walk)
                 * (forced ? 0.8f : 1f);
             BeginState(view, EntityVisualState.Walk, view.StateDuration);
@@ -510,6 +563,7 @@ namespace CavesOfOoo.Rendering
         {
             if (_flatPixelMode)
             {
+                if (amount > 0 && _packWork.Actor == target) _packWork = default;
                 if (amount > 0 && TryFlatEventView(target, zone, lethal, out var flatView))
                     RequestFlatReaction(flatView, EntityVisualState.Hurt);
                 return;
@@ -577,6 +631,8 @@ namespace CavesOfOoo.Rendering
 
         private void BeginState(EntityView view, EntityVisualState state, float duration)
         {
+            if (view == _worker) EndWork();
+            if (state != EntityVisualState.Walk) view.Stride = default;
             if (view.Lids && view.Lids.enabled)
             {
                 view.Lids.enabled=false;
@@ -688,6 +744,7 @@ namespace CavesOfOoo.Rendering
 
         private void OnDisable()
         {
+            _packWork = default;
             if (!_flatPixelMode) return;
             _flatResumeOwners.Clear();
             foreach (var view in _views.Values)
@@ -723,6 +780,9 @@ namespace CavesOfOoo.Rendering
 
         private void OnDestroy()
         {
+            EntityVisualHooks.ToolCallback -= OnTool;
+            EntityVisualHooks.PumpCallback -= OnPump;
+            DisposeWork();
             EntityVisualHooks.MovedCallback -= OnMoved;
             EntityVisualHooks.AttackCallback -= OnAttack;
             EntityVisualHooks.CastCallback -= OnCast;

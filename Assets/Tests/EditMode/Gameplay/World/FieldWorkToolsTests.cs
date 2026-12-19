@@ -303,7 +303,19 @@ namespace CavesOfOoo.Tests
         [Test] public void CondenserSharesTheExistingVentBudgetAndFillsOnlyTheChosenFlask()
         {
             var vent=Place("SteamVent");var stock=SourceStockPart.For(Zone,vent,Clock.TickCount);int before=stock.Available;
-            var tool=Carry("SteamCondenser");var flask=Flask(0);Assert.True(Act(tool,Choice(tool,"CondenseSteam|")));
+            var tool=Carry("SteamCondenser");var flask=Flask(0);
+            var events = new System.Collections.Generic.List<(Cell,ToolGesture,string)>();
+            void Observe(Entity actor,Zone zone,Cell at,ToolGesture gesture,string receiver) => events.Add((at,gesture,receiver));
+            EntityVisualHooks.ToolCallback += Observe;
+            try
+            {
+                var command = Choice(tool,"CondenseSteam|");
+                Assert.IsEmpty(events);
+                Assert.True(Act(tool,command));
+                Assert.False(Act(tool,command));
+                CollectionAssert.AreEqual(new[] { (Zone.GetEntityCell(vent),ToolGesture.CondenseSteam,flask.BlueprintName) },events);
+            }
+            finally { EntityVisualHooks.ToolCallback -= Observe; }
             Assert.AreEqual(1,Units(flask));Assert.AreEqual("water",flask.GetPart<LiquidVesselPart>().LiquidId);Assert.AreEqual(before-1,stock.Available);
         }
         [Test]

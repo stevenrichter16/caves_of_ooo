@@ -58,8 +58,8 @@ namespace CavesOfOoo.Rendering
         private const int Columns = 16, GlyphCount = 256, BackgroundIndex = GlyphCount;
         private const int AtlasWidth = Columns * Width, AtlasHeight = 17 * Height;
         private const float MemoryDim = .35f;
-        private readonly Tile[] _tiles = new Tile[GlyphCount + 1];
-        private readonly Sprite[] _sprites = new Sprite[GlyphCount + 1];
+        private readonly Tile[] _tiles = new Tile[LastFixture + 1];
+        private readonly Sprite[] _sprites = new Sprite[LastFixture + 1];
         private readonly bool[] _hasInk = new bool[GlyphCount];
         private Texture2D _atlas;
         private bool _disposed;
@@ -138,6 +138,12 @@ namespace CavesOfOoo.Rendering
             }
             Tile foreground = selectedRender == null ? null : _tiles[Glyph(selectedRender, x, y, opportunityGlyph)];
             Color foregroundColor = opportunityColor ?? (selectedRender == null ? Color.white : ForegroundColor(selectedRender));
+            var fixture = !remembered && selectedRender != null && owner != null ? WorkFixture(owner, opportunityGlyph) : null;
+            if (fixture)
+            {
+                foreground = fixture;
+                foregroundColor = Color.white;
+            }
             if (!remembered && owner?.BlueprintName is ("WovenFishTrap" or "CampFishTrap")
                 && selectedRender?.RenderString == "u" && string.IsNullOrEmpty(selectedRender.VisualID)
                 && string.IsNullOrEmpty(selectedRender.VisualVariant) && string.IsNullOrEmpty(selectedRender.GlyphVariants))
@@ -161,7 +167,7 @@ namespace CavesOfOoo.Rendering
             }
             result = new FlatPixelGreyboxCell(_tiles[BackgroundIndex], foreground, background,
                 foregroundColor, owner, owner == null ? FlatPixelGreyboxKind.Ground : FlatPixelGreyboxKind.Unknown,
-                FlatPixelGreyboxGround.Ground, remembered, !remembered && cell.BlocksMovement());
+                FlatPixelGreyboxGround.Ground, remembered, !remembered && cell.BlocksMovement(), nativeForeground: fixture != null);
             return true;
         }
 
@@ -256,6 +262,7 @@ namespace CavesOfOoo.Rendering
             int backgroundBottom = BackgroundIndex / Columns * Height;
             for (int y = 0; y < Height; y++) for (int x = 0; x < Width; x++)
                 pixels[(backgroundBottom + y) * AtlasWidth + x] = new Color32(255, 255, 255, 255);
+            PaintFixtures(pixels, backgroundBottom);
             _atlas = new Texture2D(AtlasWidth, AtlasHeight, TextureFormat.RGBA32, false)
             {
                 name = "Live16x24 World Glyph Fallback", filterMode = FilterMode.Point,
@@ -267,7 +274,7 @@ namespace CavesOfOoo.Rendering
             {
                 var rect = new Rect(i % Columns * Width, i / Columns * Height, Width, Height);
                 Sprite sprite = Sprite.Create(_atlas, rect, new Vector2(.5f, .5f), Width, 0, SpriteMeshType.FullRect);
-                sprite.name = "Flat world glyph " + i;
+                sprite.name = i > BackgroundIndex ? "Work fixture " + i : "Flat world glyph " + i;
                 sprite.hideFlags = HideFlags.HideAndDontSave;
                 Tile tile = ScriptableObject.CreateInstance<Tile>();
                 tile.name = sprite.name; tile.hideFlags = HideFlags.HideAndDontSave;

@@ -1,0 +1,429 @@
+[
+  {
+    "id": "Pyromancy_EmberSpit",
+    "name": "Ember Spit",
+    "setup": "Aim at the first creature",
+    "action": "Spit a small ember",
+    "result": "Light Burning on the target"
+  },
+  {
+    "id": "Pyromancy_FlamingHands",
+    "name": "Flaming Hands",
+    "setup": "Choose adjacent oil",
+    "action": "Blast the coated ground",
+    "result": "The oil catches fire"
+  },
+  {
+    "id": "Hydromancy_JetBlast",
+    "name": "Jet Blast",
+    "setup": "Face a nearby group",
+    "action": "Blast water in a short cone",
+    "result": "Soaked and pushed back"
+  },
+  {
+    "id": "Galvanism_GroundSurge",
+    "name": "Ground Surge",
+    "setup": "Line up targets on the ground",
+    "action": "Send a shockwave 4 cells",
+    "result": "Knockback, 40% charge chance"
+  },
+  {
+    "id": "Cryomancy_RimeGrip",
+    "name": "Rime Grip",
+    "setup": "Aim at a Wet creature",
+    "action": "Grip one target at range",
+    "result": "Wet makes the freeze stronger"
+  },
+  {
+    "id": "Spellcraft_Calm",
+    "name": "Calm",
+    "setup": "Face a hostile creature",
+    "action": "Pacify the first one in line",
+    "result": "Up to 50 turns, hurt ends it"
+  },
+  {
+    "id": "Pyromancy_Kindle",
+    "name": "Kindle",
+    "setup": "Find a dry target in line",
+    "action": "Fire an ignition bolt",
+    "result": "Heat ignites the target"
+  },
+  {
+    "id": "Pyromancy_KindleFlame",
+    "name": "Kindle Flame",
+    "setup": "Choose adjacent tinder",
+    "action": "Warm the dry kindling",
+    "result": "Low-flashpoint fuel lights"
+  },
+  {
+    "id": "Pyromancy_Hearthwarm",
+    "name": "Hearthwarm",
+    "setup": "Choose an adjacent cold spot",
+    "action": "Anchor a warming aura",
+    "result": "60 J per pulse for 3 turns"
+  },
+  {
+    "id": "Pyromancy_Oilmark",
+    "name": "Oilmark",
+    "setup": "Choose 4 open cells in line",
+    "action": "Coat the ground with oil",
+    "result": "Fuel laid for a later spark"
+  },
+  {
+    "id": "Pyromancy_FlameJet",
+    "name": "Flame Jet",
+    "setup": "Face a group within 3 cells",
+    "action": "Sweep a cone of flame",
+    "result": "Burning foes and fiery ground"
+  },
+  {
+    "id": "Pyromancy_Backdraft",
+    "name": "Backdraft",
+    "setup": "Face nearby enemies",
+    "action": "Cast into a 2-cell cone",
+    "result": "Heat, fire and knockback"
+  },
+  {
+    "id": "Pyromancy_Conflagration",
+    "name": "Conflagration",
+    "setup": "Stand amid dry targets",
+    "action": "Release a radius-2 fire wave",
+    "result": "Survivors catch fire"
+  },
+  {
+    "id": "Pyromancy_EmberVein",
+    "name": "Ember Vein",
+    "setup": "Line up several creatures",
+    "action": "Fire a piercing heat beam",
+    "result": "Heat hits each body in line"
+  },
+  {
+    "id": "Pyromancy_Pyroclasm",
+    "name": "Pyroclasm",
+    "setup": "Stand by a Burning creature",
+    "action": "Detonate its remaining burn",
+    "result": "Burn spent on a nearby blast"
+  },
+  {
+    "id": "Pyromancy_HeartFlame",
+    "name": "Heart Flame",
+    "setup": "Spend half your current HP",
+    "action": "Store 3 charges for 5 turns",
+    "result": "Double base fire spell damage"
+  },
+  {
+    "id": "Pyromancy_ScorchRetort",
+    "name": "Scorch Retort",
+    "setup": "Passive on a missed attack",
+    "action": "Let the attacker miss",
+    "result": "3 Heat damage in return"
+  },
+  {
+    "id": "Pyromancy_Charsplit",
+    "name": "Charsplit",
+    "setup": "Passive on Charred targets",
+    "action": "Land a melee hit",
+    "result": "+50% as bonus Heat damage"
+  },
+  {
+    "id": "Pyromancy_Cinder",
+    "name": "Cinder",
+    "setup": "Passive on Charred targets",
+    "action": "Cast a damaging fire spell",
+    "result": "+33% direct fire damage"
+  },
+  {
+    "id": "Cryomancy_ChillDraft",
+    "name": "Chill Draft",
+    "setup": "Stand next to hot material",
+    "action": "Exhale a chilling draft",
+    "result": "100 J of heat removed"
+  },
+  {
+    "id": "Cryomancy_IceLance",
+    "name": "Ice Lance",
+    "setup": "Choose a target in line",
+    "action": "Launch a lance of ice",
+    "result": "Cold damage and deep chill"
+  },
+  {
+    "id": "Cryomancy_ColdSnap",
+    "name": "Cold Snap",
+    "setup": "Stand within 2 cells",
+    "action": "Hobble the nearby group",
+    "result": "-3 DV for 6 turns"
+  },
+  {
+    "id": "Cryomancy_Frostbind",
+    "name": "Frostbind",
+    "setup": "Face an adjacent creature",
+    "action": "Bind its feet for 4 turns",
+    "result": "Rooted, still able to attack"
+  },
+  {
+    "id": "Cryomancy_GlacialWall",
+    "name": "Glacial Wall",
+    "setup": "Leave 2 cells open ahead",
+    "action": "Raise ice across the route",
+    "result": "3 temporary ice barriers"
+  },
+  {
+    "id": "Cryomancy_Hibernate",
+    "name": "Hibernate",
+    "setup": "Start with missing health",
+    "action": "Enter stasis for 10 turns",
+    "result": "Heal 5% max HP each turn"
+  },
+  {
+    "id": "Cryomancy_RimeNova",
+    "name": "Rime Nova",
+    "setup": "Get within 2 cells",
+    "action": "Send out a ring of rime",
+    "result": "Cold hits, survivors freeze"
+  },
+  {
+    "id": "Cryomancy_FrostRetort",
+    "name": "Frost Retort",
+    "setup": "Passive on a missed attack",
+    "action": "Let the attacker miss",
+    "result": "3 Cold damage in return"
+  },
+  {
+    "id": "Cryomancy_BrittleStrike",
+    "name": "Brittle Strike",
+    "setup": "Passive on a Frozen target",
+    "action": "Land a melee hit",
+    "result": "+50% as bonus Cold damage"
+  },
+  {
+    "id": "Galvanism_ArcBolt",
+    "name": "Arc Bolt",
+    "setup": "Line up a creature",
+    "action": "Launch a bolt of current",
+    "result": "Target becomes Electrified"
+  },
+  {
+    "id": "Galvanism_BacklashCoil",
+    "name": "Backlash Coil",
+    "setup": "Start next to foes",
+    "action": "Release a static pulse",
+    "result": "Foes pushed up to 2 cells"
+  },
+  {
+    "id": "Galvanism_Overload",
+    "name": "Overload",
+    "setup": "Line up Wet conductors",
+    "action": "Chain lightning through them",
+    "result": "Conductors take damage"
+  },
+  {
+    "id": "Galvanism_RailSpike",
+    "name": "Rail Spike",
+    "setup": "Line up several targets",
+    "action": "Pierce the row with current",
+    "result": "Only the last gains charge"
+  },
+  {
+    "id": "Galvanism_Thunderclap",
+    "name": "Thunderclap",
+    "setup": "Soak nearby foes first",
+    "action": "Clap thunder within 2 cells",
+    "result": "Double damage on Wet targets"
+  },
+  {
+    "id": "Galvanism_ShockRetort",
+    "name": "Shock Retort",
+    "setup": "Passive on a missed attack",
+    "action": "Let the attacker miss",
+    "result": "3 Electric damage in return"
+  },
+  {
+    "id": "Galvanism_GroundStrike",
+    "name": "Ground Strike",
+    "setup": "Passive on Electrified foes",
+    "action": "Strike with a melee weapon",
+    "result": "+50% as Electric damage"
+  },
+  {
+    "id": "Hydromancy_ConjureRain",
+    "name": "Conjure Rain",
+    "setup": "Stand beside dry crops",
+    "action": "Call rain within 3 cells",
+    "result": "Crop moisture replenished"
+  },
+  {
+    "id": "Hydromancy_ConjureWater",
+    "name": "Conjure Water",
+    "setup": "Pick ground within 2 cells",
+    "action": "Conjure a stream of water",
+    "result": "A puddle forms on the tile"
+  },
+  {
+    "id": "Hydromancy_DrenchLob",
+    "name": "Drench Lob",
+    "setup": "Find a cluster of foes",
+    "action": "Lob water at the first body",
+    "result": "Soaked in a 2-cell radius"
+  },
+  {
+    "id": "Hydromancy_DryingBreeze",
+    "name": "Drying Breeze",
+    "setup": "Stand in a temporary film",
+    "action": "Dry yourself and nearby cells",
+    "result": "Wet and water film removed"
+  },
+  {
+    "id": "Hydromancy_Quench",
+    "name": "Quench",
+    "setup": "Aim down a clear line",
+    "action": "Hit a creature with water",
+    "result": "Soaked and cooled by 150 J"
+  },
+  {
+    "id": "Hydromancy_Undertow",
+    "name": "Undertow",
+    "setup": "Choose a line 3 cells long",
+    "action": "Pull with a surge of water",
+    "result": "Soaked and drawn closer"
+  },
+  {
+    "id": "Corrosion_AcidSpray",
+    "name": "Acid Spray",
+    "setup": "Line up a creature",
+    "action": "Spray acid at the first body",
+    "result": "Corrosion coats the target"
+  },
+  {
+    "id": "Corrosion_CausticTrail",
+    "name": "Caustic Trail",
+    "setup": "Aim along 3 clear cells",
+    "action": "Lay a contact hazard",
+    "result": "Acid film lasts 4 turns"
+  },
+  {
+    "id": "Corrosion_CausticDraw",
+    "name": "Caustic Draw",
+    "setup": "First target must be Acidic",
+    "action": "Draw in its corrosion",
+    "result": "Acid damage spends the mark"
+  },
+  {
+    "id": "Corrosion_AcidRetort",
+    "name": "Acid Retort",
+    "setup": "Passive on a missed attack",
+    "action": "Let the attacker miss",
+    "result": "3 Acid damage in return"
+  },
+  {
+    "id": "Corrosion_Etch",
+    "name": "Etch",
+    "setup": "Passive on an Acidic target",
+    "action": "Land a melee hit",
+    "result": "+50% as bonus Acid damage"
+  },
+  {
+    "id": "Spellcraft_ArcaneSurge",
+    "name": "Arcane Surge",
+    "setup": "Start with cooling abilities",
+    "action": "Release an arcane surge",
+    "result": "Other cooldowns reset"
+  },
+  {
+    "id": "Spellcraft_Empower",
+    "name": "Empower",
+    "setup": "Passive on damaging spells",
+    "action": "Cast a damaging spell",
+    "result": "2 extra spell damage"
+  },
+  {
+    "id": "Spellcraft_LeyTap",
+    "name": "Ley Tap",
+    "setup": "Spend 15% of current HP",
+    "action": "Store 1 charge for 3 turns",
+    "result": "Add twice HP spent to damage"
+  },
+  {
+    "id": "Spellcraft_WardGleam",
+    "name": "Ward Gleam",
+    "setup": "Equip a corroded item",
+    "action": "Cleanse the equipped gear",
+    "result": "Acidic and Charred removed"
+  },
+  {
+    "id": "Rites_StormAnvil",
+    "name": "Storm Anvil",
+    "setup": "Prime foes with charge",
+    "action": "Spend 1 ink on a storm ring",
+    "result": "Charge spent, targets stunned"
+  },
+  {
+    "id": "Rites_HangingBolt",
+    "name": "Hanging Bolt",
+    "setup": "Mark one creature with Wet",
+    "action": "Spend 1 ink to pin it",
+    "result": "1 mark buys 2 turns pinned"
+  },
+  {
+    "id": "Rites_RenderedSteam",
+    "name": "Rendered Steam",
+    "setup": "Wet and Burning together",
+    "action": "Spend 1 ink to make steam",
+    "result": "Bonus damage and confusion"
+  },
+  {
+    "id": "Rites_ScaldingVeil",
+    "name": "Scalding Veil",
+    "setup": "Start with Wet on yourself",
+    "action": "Spend 1 ink and boil it off",
+    "result": "Scalding veil for 8 turns"
+  },
+  {
+    "id": "Rites_Fulmination",
+    "name": "Fulmination",
+    "setup": "Choose a Wet target",
+    "action": "Spend 1 ink to strike",
+    "result": "Charge enters the ground"
+  },
+  {
+    "id": "Rites_ShatteredRime",
+    "name": "Shattered Rime",
+    "setup": "Face marked foes in a cone",
+    "action": "Spend 1 ink to shatter rime",
+    "result": "Marked survivors lose armor"
+  },
+  {
+    "id": "Rites_StillHeart",
+    "name": "Still Heart",
+    "setup": "Mark one target with Wet",
+    "action": "Spend 1 ink to still it",
+    "result": "8 turns asleep per mark"
+  },
+  {
+    "id": "Rites_VerdigrisBloom",
+    "name": "Verdigris Bloom",
+    "setup": "Mark nearby foes with acid",
+    "action": "Spend 1 ink on an acid bloom",
+    "result": "Armor shatters, acid lingers"
+  },
+  {
+    "id": "Rites_HollowCoin",
+    "name": "Hollow Coin",
+    "setup": "Stack 3 different marks",
+    "action": "Spend 1 ink to call in all 3",
+    "result": "3 marks leave a Broken target"
+  },
+  {
+    "id": "Rites_SunderingWord",
+    "name": "Sundering Word",
+    "setup": "Mark nearby targets",
+    "action": "Spend 1 ink on the word",
+    "result": "Marked foes Broken and Weak"
+  },
+  {
+    "id": "Rites_BloodletterLedger",
+    "name": "Bloodletter's Ledger",
+    "setup": "Mark the target and lose HP",
+    "action": "Spend 1 ink to draw blood",
+    "result": "Bleed foe, heal 4 HP per mark"
+  }
+]

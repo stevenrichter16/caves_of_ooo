@@ -34,6 +34,29 @@ namespace CavesOfOoo.Tests
         }
         [TearDown] public void TearDownTray() { PackableFixtureRegistry.ResetForTests(); ProofingRegistry.ResetForTests(); }
 
+        [Test]
+        public void TrayGesturesStayAtTheInstalledPanAndIgnoreAnEmptyGather()
+        {
+            var calls = new List<(Cell,ToolGesture,string)>();
+            void Observe(Entity actor, Zone zone, Cell cell, ToolGesture gesture, string material)
+                => calls.Add((cell,gesture,material));
+            EntityVisualHooks.ToolCallback += Observe;
+            try
+            {
+                Source("BrinePool");
+                var kit = SetTray();
+                var site = Zone.GetEntityCell(kit);
+                Assert.False(Act(kit,SettlingTrayPart.Command));
+                Days(.5);
+                Assert.True(Act(kit,TakeRow(kit).Command));
+                CollectionAssert.AreEqual(new (Cell,ToolGesture,string)[] {
+                    (site,ToolGesture.SetTray,null), (site,ToolGesture.GatherTray,"BrineCrust")
+                },calls);
+                Assert.AreEqual(1,Got("BrineCrust"));
+            }
+            finally { EntityVisualHooks.ToolCallback -= Observe; }
+        }
+
         // ── helpers ──
 
         /// <summary>A source placed in the world. By default its stock is made now and set to the largest capacity, so a test that needs four catches does not depend on the cell's hash; <paramref name="rich"/> false leaves it untouched (no stock yet), as a source nobody has drawn on is.</summary>

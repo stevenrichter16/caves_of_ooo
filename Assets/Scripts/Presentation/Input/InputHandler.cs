@@ -3542,7 +3542,7 @@ namespace CavesOfOoo.Rendering
             if (action.Time != ActionTime.Unspecified && !action.IsDisabled && !string.IsNullOrEmpty(action.Command))
             {
                 var declared = InventorySystem.ExecuteCommand(
-                    new PerformInventoryActionCommand(action.Via ?? target, action.Command), PlayerEntity, CurrentZone);
+                    new PerformInventoryActionCommand(action.Via ?? target, action.Command, cell), PlayerEntity, CurrentZone);
                 if (declared.Success)
                 {
                     if (action.Time == ActionTime.OneAction) EndTurnAndProcess();
@@ -4788,6 +4788,10 @@ namespace CavesOfOoo.Rendering
         /// </summary>
         private bool GetMoveInput(out int dx, out int dy)
             => NativeGamepadInput.TryMoveDirection(out dx, out dy) || GetKeyboardMoveInput(out dx, out dy);
+
+        // Read-only presentation hint. No movement or turn is requested here.
+        internal static bool RepeatingTravel => TravelRepeatKeyHeld()
+            || NativeGamepadInput.TryMoveDirection(out _, out _);
 
         private static bool TravelRepeatKeyHeld()
             => InputHelper.GetKeyboardKey(KeyCode.Period) || InputHelper.GetKeyboardKey(KeyCode.Keypad5)

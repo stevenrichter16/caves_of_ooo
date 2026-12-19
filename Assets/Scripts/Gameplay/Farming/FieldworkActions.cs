@@ -76,6 +76,7 @@ namespace CavesOfOoo.Core
                     ZoneRenderHooks.MarkCellDirty(cell, "SoilTilled");
                     MessageLog.Add("You till the soil. It is ready for seed.");
                 });
+                tx.AfterCommit(() => EntityVisualHooks.EmitTool(actor, zone, cell, ToolGesture.Till));
                 tx.Commit();
                 return true;
             }

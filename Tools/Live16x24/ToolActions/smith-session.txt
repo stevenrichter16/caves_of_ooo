@@ -1,0 +1,24 @@
+send approach Overworld.19.7.0 37 16
+send PageUp/2 None/8 PageUp/2 None/10 PrepIntake/14 PrepRows/12
+film Set-Intake
+send PrepRows/10
+film Pump-Mire
+send PrepRows/12
+send approach Overworld.10.13.0 50 6
+send PrepVent/15 PrepRows/12
+film Steam-Condenser
+send PrepRows/12
+send approach Overworld.6.6.0 59 5
+send PrepIron/14 PrepRows/12
+film Warhammer
+send PrepRows/10
+send approach Overworld.9.9.0 27 9
+send approach Overworld.6.6.0 61 5
+send PrepMallet/16 PrepRows/12
+film Peat-Mallet
+send PrepRows/12
+send approach Overworld.9.9.0 27 9
+send approach Overworld.6.6.0 54 5
+send PrepNozzle/16 PrepRows/12
+film Tinkers-Forge
+send PrepRows/12

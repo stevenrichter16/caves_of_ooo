@@ -130,6 +130,7 @@ namespace CavesOfOoo.Rendering
         readonly SeasonalStandTile[] _creels = new SeasonalStandTile[4];
 
         // The smaller cord trap has a red float, the large weir a blue one.
+        internal const int CreelRim = 12, CreelTailX = 2;
         Tile FishCreel(bool large,bool ready)
         {
             int index=(large?1:0)+(ready?2:0);
@@ -150,9 +151,10 @@ namespace CavesOfOoo.Rendering
             for(int dy=-2;dy<=2;dy++)
             {
                 int r=size-(dy*dy/2);
-                Line(8-r,11+dy,r*2,rim);
-                Line(9-r,11+dy,r*2-2,dy<0?tie:cane);
-                if(Math.Abs(dy)<2) Line(11-size,11+dy,size*2-6,rim);
+                int row=Height-1-CreelRim+dy;
+                Line(8-r,row,r*2,rim);
+                Line(9-r,row,r*2-2,dy<0?tie:cane);
+                if(Math.Abs(dy)<2) Line(11-size,row,size*2-6,rim);
             }
             for(int y=6;y<=17;y++)
             {
@@ -168,7 +170,7 @@ namespace CavesOfOoo.Rendering
                 Line(8,9,4,rim);Line(8,10,4,rim);
                 for(int y=5;y<=9;y++)
                 {
-                    int x=10-(y-5)/2;
+                    int x=Width/2+CreelTailX-(y-5)/2;
                     Line(x-1,y,4,rim);Line(x,y,2,0x75c5a4);Put(x+1,y,0xffedb4);
                 }
                 Line(8,4,6,rim);Line(8,3,2,rim);Line(12,3,2,rim);

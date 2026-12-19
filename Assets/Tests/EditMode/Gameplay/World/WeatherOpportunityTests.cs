@@ -1310,7 +1310,13 @@ namespace CavesOfOoo.Tests
             Assert.That(fromPack.Hint, Is.EqualTo(row.Hint));
             Assert.That(WorldClock.CurrentTick, Is.EqualTo(tick));
             int serial = MessageLog.NextSerialValue;
-            Assert.True(ChooseRow(row, cell.X, cell.Y));
+            var gestures = new List<(Cell,ToolGesture,string)>();
+            void Observe(Entity who, Zone zone, Cell site, ToolGesture action, string material)
+                => gestures.Add((site, action, material));
+            EntityVisualHooks.ToolCallback += Observe;
+            try { Assert.True(ChooseRow(row, cell.X, cell.Y)); }
+            finally { EntityVisualHooks.ToolCallback -= Observe; }
+            CollectionAssert.AreEqual(new[] { (cell, ToolGesture.Winnow, retained ? Chaff : "KnotflaxSeed") }, gestures);
             Assert.That(Count(Bundle), Is.Zero);
             Assert.That(Count("KnotflaxSeed"), Is.EqualTo(1));
             Assert.That(Count(Chaff), Is.EqualTo(retained ? 1 : 0));

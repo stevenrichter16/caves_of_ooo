@@ -65,8 +65,7 @@ namespace CavesOfOoo.Core
                     var contacts = VisibleFillContacts(actor, source, zone).ToArray();
                     if (contacts.Length == 0) continue;
                     var here = zone.GetEntityCell(actor);
-                    var at = worldToolCell != null && contacts.Contains(worldToolCell) ? worldToolCell
-                        : contacts.Contains(here) ? here : contacts[0];
+                    var at = FillEdge(contacts, worldToolCell, here);
                     string bearing = at == here ? "underfoot" : SoundingRodPart.Bearing(at.X - here.X, at.Y - here.Y);
                     string id = contained?.LiquidId ?? pool.LiquidId;
                     string name = LiquidName(id);
@@ -131,7 +130,8 @@ namespace CavesOfOoo.Core
         /// <summary>Joins an existing inventory transaction or owns one. A true
         /// result transfers volume; contact reactions and success receipts publish
         /// only after commit. A refused or rolled-back action preserves both sides.</summary>
-        public static bool TryAct(Entity actor, Entity vessel, Zone zone, string command, InventoryTransaction transaction = null)
+        public static bool TryAct(Entity actor, Entity vessel, Zone zone, string command, InventoryTransaction transaction = null,
+            Cell worldToolCell = null)
         {
             if(WellFlaskFilling.IsCommand(command))return WellFlaskFilling.TryAct(actor,vessel,zone,command,transaction);
             if (!IsLiquidCommand(command)) return false;
@@ -146,14 +146,14 @@ namespace CavesOfOoo.Core
             {
                 if (!transaction.TryClaim(actor, actor, command) || !transaction.TryClaim(vessel, actor, command))
                     return Reject(actor, vessel, command, "in-progress");
-                return filling ? Fill(actor, vessel, part, zone, bits, command, transaction, own)
+                return filling ? Fill(actor, vessel, part, zone, bits, command, transaction, own, worldToolCell)
                     : Pour(actor, vessel, part, zone, bits, command, transaction, own);
             }
             finally { if (own) transaction.Rollback(); }
         }
 
         static bool Fill(Entity actor, Entity vessel, LiquidVesselPart part, Zone zone, string[] bits,
-            string command, InventoryTransaction transaction, bool own)
+            string command, InventoryTransaction transaction, bool own, Cell worldToolCell)
         {
             string id = Decode(bits[1]), expectedLiquid = Decode(bits[2]);
             var matches = zone.GetReadOnlyEntities().Where(e => e.ID == id).ToArray();
@@ -165,7 +165,9 @@ namespace CavesOfOoo.Core
             if (!PoolRecipient(actor, vessel, zone, part)) return Reject(actor, vessel, command, "invalid-participant");
             string invalid = ValidSource(zone, actor, source, pool, part);
             if (invalid != null) return Reject(actor, vessel, command, invalid);
-            if (!VisibleFillContacts(actor, source, zone).Any()) return Reject(actor, vessel, command, "source-not-visible");
+            var contacts = VisibleFillContacts(actor, source, zone).ToArray();
+            if (contacts.Length == 0) return Reject(actor, vessel, command, "source-not-visible");
+            var edge = FillEdge(contacts, worldToolCell, zone.GetEntityCell(actor));
             if (pool.LiquidId != expectedLiquid) return Reject(actor, vessel, command, "source-liquid-changed");
             if (part.Volume == part.Capacity) return Reject(actor, vessel, command, "full");
             var pack = actor.GetPart<InventoryPart>();
@@ -173,6 +175,15 @@ namespace CavesOfOoo.Core
                     () => actor.GetPart<InventoryPart>() == pack && PoolRecipient(actor, vessel, zone, part)
                         && VisibleFillContacts(actor, source, zone).Any(), announceCarriedFill: true))
                 return Reject(actor, vessel, command, "source-in-use");
+            ToolGesture? gesture = vessel.BlueprintName switch
+            {
+                "LiquidFlask" => ToolGesture.FillFlask,
+                "ClayFlask" => ToolGesture.FillClayFlask,
+                "TonicFlask" => ToolGesture.FillTonicFlask,
+                _ => null
+            };
+            if (gesture.HasValue)
+                transaction.AfterCommit(() => EntityVisualHooks.EmitTool(actor, zone, edge, gesture.Value, expectedLiquid));
             if (own) transaction.Commit();
             return true;
         }
@@ -443,6 +454,8 @@ namespace CavesOfOoo.Core
                     &&pool.ParentEntity==recipient&&pool.Volume==oldPool+residual&&pool.LiquidId=="water"):null;
             transaction.AfterCommit(()=>audio?.Publish());
             if(residual>0) transaction.AfterCommit(() => ApplyContact(zone, actor, recipient, pool, x, y, liquidId, residual));
+            if (residual > 0 && vessel.BlueprintName == "GreybladderCup")
+                transaction.AfterCommit(() => EntityVisualHooks.EmitTool(actor, zone, zone.GetCell(x,y), ToolGesture.PourCup, liquidId));
             transaction.AfterCommit(() => Diag.Record("liquid", "VesselPoured", actor, vessel,
                 new { destination = recipient?.ID, liquidId, amount, evaporated=cooling?.Used ?? 0, recoverable=residual, x, y }));
             transaction.AfterCommit(() => MessageLog.Add(cooling==null ? "You pour " + amount + " of " + LiquidName(liquidId) + " onto the ground."
@@ -617,6 +630,10 @@ namespace CavesOfOoo.Core
                 && sourceCell.Level == stance.Level
                 && Math.Max(Math.Abs(stance.X - sourceCell.X), Math.Abs(stance.Y - sourceCell.Y)) == 1;
         }
+
+        private static Cell FillEdge(Cell[] contacts, Cell selected, Cell here)
+            => selected != null && contacts.Contains(selected) ? selected
+                : contacts.Contains(here) ? here : contacts[0];
 
         private static IEnumerable<Cell> VisibleFillContacts(Entity actor, Entity source, Zone zone)
         {

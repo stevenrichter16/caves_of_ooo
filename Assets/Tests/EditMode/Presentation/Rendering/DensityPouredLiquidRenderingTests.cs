@@ -35,6 +35,42 @@ namespace CavesOfOoo.Tests
             owner.AddPart(new PhysicsPart());owner.AddPart(new LiquidPoolPart{LiquidId=liquid,Volume=volume});
             return owner;
         }
+        [Test] public void PouredGroundReflectsVisibleStockAndKeepsTheActorAboveIt()
+        {
+            var zone = new Zone("Overworld.9.9.0");
+            var cell = zone.GetCell(20,10);
+            var owner = Poured("water",1);
+            owner.Tags["Terrain"] = "";
+            var part = owner.GetPart<LiquidPoolPart>();
+            Assert.True(zone.AddEntity(owner,20,10));
+            cell.IsVisible = cell.Explored = true;
+            var resolve = typeof(ZoneRenderer).GetMethod("PouredAt",BindingFlags.NonPublic|BindingFlags.Static);
+            var patch = typeof(ZoneRenderer).GetMethod("LiquidPatch",BindingFlags.NonPublic|BindingFlags.Instance);
+            using var fixture = new HotbarSaveFixture();
+            object Source(Entity top) => resolve.Invoke(null,new object[]{cell,top});
+            object Tile() => patch.Invoke(fixture.Renderer,new object[]{part.LiquidId,part.Volume});
+            Assert.AreSame(part,Source(owner));
+            var small = Tile();
+            var actor = new Entity { ID = "walker", BlueprintName = "Player" };
+            actor.Tags["Player"] = "";
+            actor.AddPart(new RenderPart { RenderString = "@", RenderLayer = 10 });
+            Assert.True(zone.AddEntity(actor,20,10));
+            Assert.AreSame(part,Source(cell.GetTopVisibleObject()));
+            part.Volume = 20;
+            var large = Tile();
+            Assert.AreNotSame(small,large);
+            Assert.AreSame(large,Tile());
+            cell.IsVisible = false;
+            Assert.IsNull(Source(actor));
+            cell.IsVisible = true;
+            part.Volume = 0;
+            Assert.IsNull(Source(actor));
+            part.Volume = 1;
+            Assert.AreSame(small,Tile());
+            Assert.True(zone.RemoveEntity(owner));
+            Assert.IsNull(Source(actor));
+        }
+
         static SpawnRing3DLibrary Library()=>Resources.Load<SpawnRing3DLibrary>(SpawnRing3DLibrary.ResourcePath);
         static SpawnRing3DRecipe Recipe(Zone zone,Entity owner)=>SpawnRing3DRecipes.Resolve(zone,owner,Library().Definition);
         [Test]public void EveryActualRegisteredLiquidHasItsExactColorAndCachedFlatNativeAsset()

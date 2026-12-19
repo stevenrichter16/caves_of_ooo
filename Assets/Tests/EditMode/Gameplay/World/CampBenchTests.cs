@@ -86,6 +86,72 @@ namespace CavesOfOoo.Tests
             Assert.True(Actions(bench).Any(a => a.Name == "SetDownFixture"));
         }
 
+        [TestCase("CampBench",ToolGesture.SetBench,ToolGesture.WindRod)]
+        [TestCase("CampStill",ToolGesture.SetStill,ToolGesture.SettleMire)]
+        [TestCase("CampTrough",ToolGesture.SetTrough,ToolGesture.ProofGarment)]
+        public void SetDownThenWorkUsesTheSameStation(string blueprint, ToolGesture place, ToolGesture use)
+        {
+            var site = Zone.GetCell(AX+1,AY);
+            var kit = Carry(blueprint);
+            var calls = new List<(Cell,ToolGesture,string)>();
+            void Observe(Entity actor,Zone z,Cell at,ToolGesture action,string stock) => calls.Add((at,action,stock));
+            EntityVisualHooks.ToolCallback += Observe;
+            try
+            {
+                var setup = SetDownRow(kit);
+                Assert.IsEmpty(calls);
+                Assert.True(Act(kit,setup));
+                Visible(kit);
+                Assert.AreSame(site,Zone.GetEntityCell(kit));
+                Entity source = kit;
+                string command, material;
+                if (use == ToolGesture.WindRod)
+                {
+                    source = Carry("IronSpikeComponent"); Carry("KnotflaxCord");
+                    command = Choice(source,"MaterialProcess|make_discharge_rod|");
+                    material = source.BlueprintName;
+                }
+                else if (use == ToolGesture.SettleMire)
+                {
+                    var fire = Place("SpreadCookingCoals",AX-1,AY);
+                    fire.GetPart<ThermalPart>().Temperature = 500;
+                    fire.GetPart<FuelPart>().FuelMass = 25;
+                    Flask(4,"bog-mire");
+                    command = Choice(kit,"SettleLiquid|water|");
+                    material = "water";
+                }
+                else
+                {
+                    EnhancementFactory.ForceReinitialize();
+                    Carry("LeatherArmor"); Flask(4,"heat-proofing"); Carry("FireClay"); Carry("FireClay");
+                    command = Choice(kit,"ProofGarment|",a => a.Command.EndsWith("|heat"));
+                    material = "heat";
+                }
+                Assert.AreEqual(1,calls.Count);
+                Assert.True(Act(source,command), string.Join(" / ",MessageLog.GetRecent(3)));
+                Assert.False(Act(source,command));
+                CollectionAssert.AreEqual(new[] { (site,place,(string)null), (site,use,material) },calls);
+                if (use == ToolGesture.WindRod)
+                {
+                    Assert.AreEqual(1,Count("DischargeRod"));
+                    Assert.Zero(Count("KnotflaxCord")+Count("IronSpikeComponent"));
+                }
+                else if (use == ToolGesture.SettleMire)
+                {
+                    var flask=Pack.Objects.Single(o=>o.BlueprintName=="LiquidFlask").GetPart<LiquidVesselPart>();
+                    Assert.AreEqual(("water",1),(flask.LiquidId,flask.Volume));
+                    Assert.AreEqual(20,Zone.GetCell(AX-1,AY).Objects.Single(o=>o.BlueprintName=="SpreadCookingCoals").GetPart<FuelPart>().FuelMass);
+                }
+                else
+                {
+                    var proof=Pack.Objects.Single(o=>o.BlueprintName=="LeatherArmor").Parts.OfType<EnhancementProofed>().Single();
+                    Assert.AreEqual(("heat",25),(proof.Kind,proof.Amount));
+                    Assert.Zero(Count("FireClay"));
+                }
+            }
+            finally { EntityVisualHooks.ToolCallback -= Observe; }
+        }
+
         [Test] public void ASetDownBenchIsAStationTheColdWorkRowsFindAndATakenUpOneIsNot()
         {
             var blank = Carry("RecoveredIronBlank"); Assert.False(PointRows(blank).Any(a => !a.IsDisabled), "no forge yet");

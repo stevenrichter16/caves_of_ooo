@@ -14,6 +14,9 @@ namespace CavesOfOoo.Tests
 {
     public sealed class FlatPixelActorMotionTests
     {
+        const float Plant = .120f, Settle = .072f;
+        const float StrideSeconds = Plant + Settle;
+        const float BoundSeconds = .160f;
         const BindingFlags I = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         [Test] public void AcceptedBodySuppressesOnlyItsStaticForegroundAndKeepsGround()
         {
@@ -124,6 +127,29 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(Quaternion.identity, f.Body.transform.localRotation);
         }
 
+        [Test] public void TileResidentKeepsOneBodyAndWalksFromTheDepartedCell()
+        {
+            using var f = new Fixture(sill: true);
+            var resident = f.AddActual("Warden", 10, 9);
+            f.Renderer.MarkCellDirty(10, 9, "resident");
+            f.Frame();
+            var env = (EnvironmentSpriteRenderer)typeof(ZoneRenderer).GetField("_envSpriteRenderer", I).GetValue(f.Renderer);
+            var tiles = (Tilemap)typeof(EnvironmentSpriteRenderer).GetField("_overlayTilemap", I).GetValue(env);
+            Assert.NotNull(f.Foreground(10,9));
+            Assert.True(MovementSystem.TryMove(resident, f.Zone, 1, 0));
+            f.Frame();
+            var pos = new Vector3Int(11, Zone.Height - 10, 0);
+            var tile = f.Foreground(11,9);
+            Assert.NotNull(tile);
+            Assert.AreEqual(tile.transform.m03 - 1, tiles.GetTransformMatrix(pos).m03, .001f);
+            typeof(EnvironmentSpriteRenderer).GetField("_walkClock", I).SetValue(env, Plant / 2);
+            Call(env, "AdvanceStaticAfflictions", 73);
+            Assert.That(tiles.GetTransformMatrix(pos).m03 - tile.transform.m03, Is.InRange(-.70f, -.43f));
+            typeof(EnvironmentSpriteRenderer).GetField("_walkClock", I).SetValue(env, StrideSeconds);
+            Call(env, "AdvanceStaticAfflictions", 74);
+            Assert.AreEqual(tile.transform, tiles.GetTransformMatrix(pos));
+        }
+
         [Test] public void StaticActorAnimatesAfterBeingPaintedAndResetsWhenHiddenOrCured()
         {
             using var f = new Fixture(false);
@@ -190,11 +216,353 @@ namespace CavesOfOoo.Tests
                 Vector3 start=f.View.position; Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,1,0));
                 Assert.AreEqual((9,9),f.Zone.GetEntityPosition(f.Actor));f.Frame();
                 Assert.AreEqual(start.x,f.View.position.x);f.Pose(0);
-                f.Tick(.055f);f.Pose(1);Assert.That(f.View.position.x,Is.InRange(start.x,start.x+1));
-                f.Tick(.045f);f.Idle();Assert.AreEqual(start.x+1,f.View.position.x);Assert.False(f.Shadow.enabled);
+                f.Tick(Plant / 2); f.Pose(1);
+                Assert.That(f.View.position.x-start.x, Is.InRange(.30f,.55f));
+                f.Tick(Plant / 2);
+                Assert.AreEqual(start.x+1,f.View.position.x);
+                f.Tick(.020f);
+                Assert.Greater(Quaternion.Angle(Quaternion.identity,f.Body.transform.localRotation),2f);
+                f.Tick(Settle-.020f); f.Idle();
+                Assert.AreEqual(Quaternion.identity,f.Body.transform.localRotation);
+                Assert.AreEqual(start.x+1,f.View.position.x);Assert.False(f.Shadow.enabled);
                 Assert.IsNull(f.Foreground(9,9));Assert.IsNull(f.Foreground(8,9));
             }
         }
+        [Test] public void ChoppingKeepsTheActualBeamUntilTheCutAndDoesNotReviveIt()
+        {
+            using var f = new Fixture(sill:true);
+            var beam=f.AddActual("FallenBeam",9,9);
+            var cell=f.Zone.GetCell(9,9);
+            f.Renderer.MarkCellDirty(9,9,"beam"); f.Frame();
+            var before=f.Foreground(9,9);
+            Assert.NotNull(before);
+            Assert.True(f.Zone.RemoveEntity(beam));
+            EntityVisualHooks.EmitTool(f.Actor,f.Zone,cell,ToolGesture.Chop);
+            f.Renderer.MarkCellDirty(9,9,"harvested"); f.Tick(.15f); f.Frame();
+            Assert.AreSame(before,f.Foreground(9,9));
+            Assert.IsNull(f.Zone.GetEntityCell(beam));
+            f.Tick(.23f); f.Frame();
+            Assert.AreSame(before,f.Foreground(9,9));
+            f.Tick(.13f); f.Frame();
+            Assert.AreNotSame(before,f.Foreground(9,9));
+            f.Tick(.4f); f.Frame();
+            Assert.AreNotSame(before,f.Foreground(9,9));
+            f.Idle();
+        }
+
+        [TestCase(ToolGesture.CutWithDagger,"CuredLeatherOffcut")]
+        [TestCase(ToolGesture.CutWithSword,"LeatherArmor")]
+        [TestCase(ToolGesture.Screen,"QuarrySweepings")]
+        [TestCase(ToolGesture.SetTray,null)]
+        [TestCase(ToolGesture.DrinkGourd,"SunbladderShell")]
+        [TestCase(ToolGesture.PourCup,"water")]
+        [TestCase(ToolGesture.FillFlask,"brine")]
+        [TestCase(ToolGesture.SetFishTrap,"CampFishTrap")]
+        [TestCase(ToolGesture.SetFishTrap,"WovenFishTrap")]
+        public void ClosingPackPresentsTheCommittedToolOnTheRestoredPlayer(ToolGesture gesture,string material)
+        {
+            using var f = new Fixture(sill:true);
+            f.Renderer.Paused = true;
+            f.Frame();
+            var cell = f.Zone.GetEntityCell(f.Actor);
+            bool placing = gesture is ToolGesture.SetTray or ToolGesture.SetFishTrap;
+            if (placing)
+            {
+                var tray = f.AddActual(material ?? "CampSettlingTray",9,9);
+                var installed = tray.GetPart<InstallablePart>();
+                if (installed == null) tray.AddPart(installed = new InstallablePart());
+                installed.State = InstallablePart.Installed;
+                cell = f.Zone.GetEntityCell(tray);
+            }
+            EntityVisualHooks.EmitTool(f.Actor,f.Zone,cell,gesture,material);
+            Assert.Zero(f.Actors.ActiveViewCount);
+            f.Renderer.Paused = false;
+            f.Frame(); f.Tick(.16f);
+            var layer = f.Actors.transform.Find("Tool action");
+            Assert.NotNull(layer);
+            Assert.True(layer.GetComponent<SpriteRenderer>().enabled);
+            Assert.AreEqual(1,f.Actors.ActiveViewCount);
+            if (placing)
+            {
+                Assert.Greater(f.ForegroundTransform(9,9).m13,0);
+                f.Renderer.MarkCellDirty(9,9,"relight"); f.Frame();
+                Assert.Greater(f.ForegroundTransform(9,9).m13,0);
+                f.Tick(.2f); f.Frame();
+                Assert.AreEqual(Matrix4x4.identity,f.ForegroundTransform(9,9));
+            }
+            f.Tick(.75f); f.Frame();
+            Assert.False(layer.GetComponent<SpriteRenderer>().enabled);
+            f.Idle();
+            f.Renderer.Paused = true; f.Frame();
+            f.Renderer.Paused = false; f.Frame(); f.Tick(.1f);
+            Assert.False(layer.GetComponent<SpriteRenderer>().enabled,"Reopening a menu cannot replay the action.");
+        }
+
+        [Test]
+        public void DamageBeforePackClosesCancelsPendingWork()
+        {
+            using var f = new Fixture();
+            f.Renderer.Paused = true; f.Frame();
+            EntityVisualHooks.EmitTool(f.Actor,f.Zone,f.Zone.GetEntityCell(f.Actor),ToolGesture.Screen,"QuarrySweepings");
+            EntityVisualHooks.EmitDamage(f.Actor,null,f.Zone,1,false);
+            f.Renderer.Paused = false;
+            f.Frame(); f.Tick(.3f);
+            Assert.IsNull(f.Actors.transform.Find("Tool action"));
+            f.Idle();
+        }
+
+        [TestCase("CampFishTrap")]
+        [TestCase("WovenFishTrap")]
+        public void InterruptedPlacementLeavesTheCreelOnItsBankAndTheCatchStaysUntilContact(string blueprint)
+        {
+            using var f = new Fixture(sill:true);
+            var kit = f.AddActual(blueprint,9,9);
+            var installed = kit.GetPart<InstallablePart>();
+            if (installed == null) kit.AddPart(installed = new InstallablePart());
+            installed.State = InstallablePart.Installed;
+            var bank = f.Zone.GetEntityCell(kit);
+            EntityVisualHooks.EmitTool(f.Actor,f.Zone,bank,ToolGesture.SetFishTrap,blueprint);
+            f.Renderer.MarkCellDirty(9,9,"placed"); f.Frame(); f.Tick(.14f);
+            var empty = f.Foreground(9,9);
+            var floor = f.Background(9,9);
+            Assert.NotNull(empty);
+            Assert.Greater(f.ForegroundTransform(9,9).m13,0);
+            EntityVisualHooks.EmitDamage(f.Actor,null,f.Zone,1,false);
+            f.Frame();
+            Assert.AreEqual(Matrix4x4.identity,f.ForegroundTransform(9,9));
+            Assert.AreSame(empty,f.Foreground(9,9));
+            f.Tick(1f);
+
+            var trap = kit.GetPart<FishTrapPart>();
+            trap.Held = 1;
+            f.Renderer.MarkCellDirty(9,9,"caught"); f.Frame();
+            var full = f.Foreground(9,9);
+            Assert.AreNotSame(empty,full);
+            trap.Held = 0;
+            EntityVisualHooks.EmitTool(f.Actor,f.Zone,bank,ToolGesture.TakeTrapFish,blueprint);
+            f.Renderer.MarkCellDirty(9,9,"taken"); f.Tick(.30f); f.Frame();
+            Assert.AreSame(full,f.Foreground(9,9));
+            f.Tick(.05f); f.Frame();
+            Assert.AreSame(empty,f.Foreground(9,9));
+            Assert.AreSame(floor,f.Background(9,9));
+            Assert.AreSame(bank,f.Zone.GetEntityCell(kit));
+        }
+
+        [Test] public void TrayPlacementMovesOnlyTheSubmittedPanAndEmptiesAtContact()
+        {
+            using var f = new Fixture(sill:true);
+            var tray = f.AddActual("CampSettlingTray",9,9);
+            var installed = tray.GetPart<InstallablePart>();
+            if (installed == null) tray.AddPart(installed = new InstallablePart());
+            installed.State = InstallablePart.Installed;
+            var cell = f.Zone.GetEntityCell(tray);
+            EntityVisualHooks.EmitTool(f.Actor,f.Zone,cell,ToolGesture.SetTray);
+            f.Renderer.MarkCellDirty(9,9,"placed"); f.Frame();
+            var pan = f.Foreground(9,9);
+            var floor = f.Background(9,9);
+            Assert.NotNull(pan);
+            Assert.Greater(f.ForegroundTransform(9,9).m13,0,"First paint must already be in hand");
+            f.Tick(.125f); f.Renderer.MarkCellDirty(9,9,"relight"); f.Frame();
+            Assert.AreSame(pan,f.Foreground(9,9));
+            Assert.Greater(f.ForegroundTransform(9,9).m13,0);
+            f.Tick(.25f); f.Frame();
+            Assert.AreEqual(Matrix4x4.identity,f.ForegroundTransform(9,9));
+            Assert.AreSame(floor,f.Background(9,9));
+            f.Tick(.5f); f.Frame();
+            var part = tray.GetPart<SettlingTrayPart>();
+            part.Held=1; part.Element="electric";
+            f.Renderer.MarkCellDirty(9,9,"full"); f.Frame();
+            var full = f.Foreground(9,9);
+            Assert.AreNotSame(pan,full);
+            part.Held=0; part.Element="";
+            EntityVisualHooks.EmitTool(f.Actor,f.Zone,cell,ToolGesture.GatherTray,"BrineCrust");
+            f.Renderer.MarkCellDirty(9,9,"gathered"); f.Tick(.21f); f.Frame();
+            Assert.AreSame(full,f.Foreground(9,9));
+            f.Tick(.15f); f.Frame();
+            Assert.AreSame(pan,f.Foreground(9,9));
+            Assert.AreSame(cell,f.Zone.GetEntityCell(tray));
+        }
+
+        [TestCase("CampPumpIntake",ToolGesture.SetIntake)]
+        [TestCase("CampBench",ToolGesture.SetBench)]
+        [TestCase("CampStill",ToolGesture.SetStill)]
+        [TestCase("CampTrough",ToolGesture.SetTrough)]
+        public void FixtureIsTheInstalledTileThroughoutItsPlacement(string name, ToolGesture gesture)
+        {
+            using var f = new Fixture(sill:true);
+            var kit = f.AddActual(name,9,9);
+            var installed = kit.GetPart<InstallablePart>();
+            if (installed == null) kit.AddPart(installed = new InstallablePart());
+            installed.State = InstallablePart.Installed;
+            var bank = f.Zone.GetEntityCell(kit);
+            EntityVisualHooks.EmitTool(f.Actor,f.Zone,bank,gesture);
+            f.Renderer.MarkCellDirty(9,9,"placed"); f.Frame();
+            var brace = f.Foreground(9,9);
+            Assert.NotNull(brace);
+            StringAssert.StartsWith("Work fixture",brace.sprite.name);
+            Assert.Greater(f.ForegroundTransform(9,9).m13,0);
+            var ground = f.Background(9,9);
+            f.Tick(.36f); f.Frame();
+            Assert.AreEqual(Matrix4x4.identity,f.ForegroundTransform(9,9));
+            Assert.AreSame(ground,f.Background(9,9));
+            Assert.AreSame(brace,f.Foreground(9,9));
+            Assert.AreSame(bank,f.Zone.GetEntityCell(kit));
+        }
+
+        [Test] public void BracedPumpReachesPastPlayerAndReleasesWhenFixtureIsHidden()
+        {
+            using var f = new Fixture(sill:true);
+            var bank = f.Zone.GetCell(9,9);
+            var pool = f.Zone.GetCell(10,9);
+            var outlet = f.Zone.GetCell(9,10);
+            foreach(var c in new[] { bank, pool, outlet }) c.IsVisible=c.Explored=true;
+            EntityVisualHooks.EmitPump(f.Actor,f.Zone,pool,outlet,"bog-mire");
+            Assert.IsNull(f.Actors.transform.Find("Tool action"));
+            EntityVisualHooks.EmitPump(f.Actor,f.Zone,pool,outlet,"bog-mire",bank);
+            f.Frame(); f.Tick(.22f);
+            var layer = f.Actors.transform.Find("Tool action").GetComponent<SpriteRenderer>();
+            Assert.True(layer.enabled);
+            bank.IsVisible=false;
+            f.Tick(.03f);
+            Assert.False(layer.enabled);
+        }
+
+        [TestCase(true,1,0)]
+        [TestCase(false,0,-1)]
+        public void PumpTracksBothTilesAndStopsWhenTheInletIsHidden(bool pack,int dx,int dy)
+        {
+            using var f = new Fixture(sill:true);
+            var inlet=f.Zone.GetCell(7,9);
+            var outlet=f.Zone.GetCell(8+dx,9+dy);
+            inlet.IsVisible=inlet.Explored=outlet.IsVisible=outlet.Explored=true;
+            if(pack){ f.Renderer.Paused=true; f.Frame(); }
+            EntityVisualHooks.EmitPump(f.Actor,f.Zone,inlet,outlet,"water");
+            f.Renderer.Paused=false; f.Frame(); f.Tick(.2f);
+            var layer=f.Actors.transform.Find("Tool action").GetComponent<SpriteRenderer>();
+            Assert.True(layer.enabled);
+            Assert.Greater(layer.sprite.texture.GetPixels32().Count(p=>p.a!=0),50);
+            if (pack)
+            {
+                f.Tick(.60f); Assert.True(layer.enabled);
+                f.Tick(.04f);
+            }
+            else
+            {
+                inlet.IsVisible=false;
+                f.Tick(.015f);
+            }
+            Assert.False(layer.enabled);
+            Assert.AreEqual((8,9),f.Zone.GetEntityPosition(f.Actor));
+            f.Idle();
+        }
+
+        [TestCase(ToolGesture.BrewWardOil, 1,0)]
+        [TestCase(ToolGesture.BrewWardOil,-1,0)]
+        [TestCase(ToolGesture.BrewWardOil,0,-1)]
+        [TestCase(ToolGesture.SettleMire,0,1)]
+        [TestCase(ToolGesture.SettleMire,1,1)]
+        [TestCase(ToolGesture.SettleMire,-1,-1)]
+        [TestCase(ToolGesture.SettleMire,1,0)]
+        [TestCase(ToolGesture.SettleMire,-1,0)]
+        public void StillReachKeepsBentElbowAndFixedBonesThroughPourAndCollection(ToolGesture gesture,int dx,int dy)
+        {
+            using var f = new Fixture();
+            var site = f.Zone.GetCell(8+dx,9+dy);
+            EntityVisualHooks.EmitTool(f.Actor,f.Zone,site,gesture,gesture==ToolGesture.BrewWardOil ? "LampOil" : "water");
+            var art = typeof(AnimatedEntityRenderer).GetField("_work",I).GetValue(f.Actors);
+            Vector2 Point(string field) => (Vector2)art.GetType().GetField(field,I).GetValue(art);
+            for(int frame=1;frame<=49;frame++)
+            {
+                f.Tick(1f/60f);
+                var shoulder=Point("shoulder");
+                var elbow=Point("stillElbow");
+                var hand=Point("stillWrist");
+                Assert.AreEqual(5f,Vector2.Distance(shoulder,elbow),.01f,$"upper arm frame {frame}");
+                Assert.AreEqual(5f,Vector2.Distance(elbow,hand),.01f,$"forearm frame {frame}");
+                Assert.Less(Vector2.Distance(shoulder,hand),9.2f,$"elbow straightened at frame {frame}");
+                Assert.AreEqual((8,9),f.Zone.GetEntityPosition(f.Actor));
+            }
+            f.Tick(1f/60f);
+            Assert.AreEqual(Vector3.zero,f.Body.transform.localPosition);
+        }
+
+        [TestCase(ToolGesture.FillFlask,-1,0,"brine")]
+        [TestCase(ToolGesture.CondenseSteam,-1,0,"LiquidFlask")]
+        [TestCase(ToolGesture.CondenseSteam,0,1,"Waterskin")]
+        [TestCase(ToolGesture.SetBench,-1,0)]
+        [TestCase(ToolGesture.SetStill,1,0)]
+        [TestCase(ToolGesture.SetTrough,0,-1)]
+        [TestCase(ToolGesture.WindRod,1,0,"IronSpikeComponent")]
+        [TestCase(ToolGesture.PatchRig,-1,0,"FireClay")]
+        [TestCase(ToolGesture.BrewWardOil,1,0,"LampOil")]
+        [TestCase(ToolGesture.SettleMire,-1,0,"water")]
+        [TestCase(ToolGesture.SettleMire,0,-1,"oil")]
+        [TestCase(ToolGesture.ProofGarment,0,1,"cold")]
+        [TestCase(ToolGesture.ProofGarment,-1,0,"heat")]
+        [TestCase(ToolGesture.DressWithHammer,1,0,"RecoveredIronBlank")]
+        [TestCase(ToolGesture.DressWithMallet,-1,0,"RecoveredIronBlank")]
+        [TestCase(ToolGesture.ShapeNozzle,0,-1,"IronSpikeComponent")]
+        [TestCase(ToolGesture.SetIntake,-1,0)]
+        [TestCase(ToolGesture.FillClayFlask,0,1,"bog-mire")]
+        [TestCase(ToolGesture.FillTonicFlask,1,0,"water")]
+        [TestCase(ToolGesture.PourCup,1,0,"water")]
+        [TestCase(ToolGesture.PourCup,0,0,"water")]
+        [TestCase(ToolGesture.CastNet,1,0)]
+        [TestCase(ToolGesture.Chop,-1,0)]
+        [TestCase(ToolGesture.Till,0,1)]
+        [TestCase(ToolGesture.Scrape,1,-1)]
+        [TestCase(ToolGesture.FillSkin,0,-1)]
+        [TestCase(ToolGesture.CutWithDagger,0,0)]
+        [TestCase(ToolGesture.CutWithSword,0,0)]
+        [TestCase(ToolGesture.Screen,0,0)]
+        [TestCase(ToolGesture.Winnow,-1,0)]
+        [TestCase(ToolGesture.Winnow,0,-1)]
+        [TestCase(ToolGesture.SetTray,0,1)]
+        [TestCase(ToolGesture.SetTray,1,0)]
+        [TestCase(ToolGesture.GatherTray,-1,1)]
+        [TestCase(ToolGesture.SetFishTrap,1,0,"CampFishTrap")]
+        [TestCase(ToolGesture.TakeTrapFish,-1,0,"CampFishTrap")]
+        [TestCase(ToolGesture.SetFishTrap,0,1,"WovenFishTrap")]
+        [TestCase(ToolGesture.TakeTrapFish,1,-1,"WovenFishTrap")]
+        [TestCase(ToolGesture.FillGourd,0,1,"DrawgourdShell")]
+        [TestCase(ToolGesture.FillGourd,-1,0,"RaingourdCup")]
+        [TestCase(ToolGesture.DrinkGourd,0,0,"SunbladderShell")]
+        public void ToolUseReusesOneBodyAndRestoresItAtRest(ToolGesture gesture,int dx,int dy,string material=null)
+        {
+            using var f = new Fixture();
+            var body = f.Body;
+            var position = f.View.position;
+            var target = f.Zone.GetCell(8+dx,9+dy);
+            target.IsVisible = target.Explored = true;
+            bool wasFlipped = body.flipX;
+            EntityVisualHooks.EmitTool(f.Actor,f.Zone,target,gesture,material);
+            f.Tick(.22f);
+            var layer = f.Actors.transform.Find("Tool action").GetComponent<SpriteRenderer>();
+            Assert.True(layer.enabled);
+            Assert.That(layer.sprite.texture.GetPixels32().Count(p => p.a != 0), Is.GreaterThan(24));
+            if (dx != 0) Assert.AreEqual(dx < 0, body.flipX);
+            Assert.AreSame(body, f.Body);
+            Assert.AreEqual(1, f.Actors.ActiveViewCount);
+            Assert.AreEqual(position, f.View.position);
+            Assert.AreEqual((8,9),f.Zone.GetEntityPosition(f.Actor));
+            f.Tick(.58f);
+            Assert.True(layer.enabled, "The tool should still be recovering at 0.80 seconds.");
+            f.Tick(.04f);
+            Assert.False(layer.enabled, "The tool should finish by 0.84 seconds at double speed.");
+            Assert.AreEqual(wasFlipped, body.flipX);
+            Assert.AreEqual(Vector3.one, body.transform.localScale);
+            Assert.AreEqual(Vector3.zero, body.transform.localPosition);
+            f.Idle();
+
+            EntityVisualHooks.EmitTool(f.Actor,f.Zone,target,gesture,material);
+            f.Tick(.2f);
+            Assert.True(layer.enabled);
+            Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,1,0));
+            Assert.False(layer.enabled, "A new move must not drag the previous action across the map.");
+            f.Tick(StrideSeconds);
+            f.Idle();
+        }
+
         [Test] public void BlockedNativeMoveDoesNotStartAnimation()
         {
             using(var f = new Fixture())
@@ -338,10 +706,63 @@ namespace CavesOfOoo.Tests
                 Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,1,0));f.Tick(.04f);var current=f.View.position;
                 Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,1,0));
                 Assert.AreEqual(current,f.View.position);f.Tick(.02f);
-                Assert.That(f.View.position.x,Is.GreaterThanOrEqualTo(current.x));f.Tick(.08f);
+                Assert.That(f.View.position.x,Is.GreaterThanOrEqualTo(current.x));f.Tick(.30f);
                 Assert.AreEqual(10.5f,f.View.position.x);f.Idle();
             }
         }
+        [Test] public void RapidStrideCarriesSpeedAcrossCellsAndReversalStartsAtVisibleFeet()
+        {
+            using var f = new Fixture();
+            var x = f.View.position.x;
+            for (int i=0; i<3; i++)
+            {
+                Assert.True(MovementSystem.TryMove(f.Actor, f.Zone, 1, 0));
+                f.Frame();
+                var before = f.View.position.x;
+                f.Tick(.02f);
+                float launch = f.View.position.x - before;
+                Assert.That(launch, i == 0 ? Is.InRange(.01f,.08f) : Is.InRange(.12f,.30f));
+                f.Tick(.08f);
+                Assert.That(f.View.position.x, Is.InRange(x+i+.65f, x+i+1));
+            }
+            var turn = f.View.position;
+            Assert.True(MovementSystem.TryMove(f.Actor, f.Zone, -1, 0));
+            f.Frame();
+            Assert.AreEqual(turn, f.View.position);
+            f.Tick(Plant / 3);
+            Assert.Less(f.View.position.x, turn.x);
+            f.Tick(StrideSeconds - Plant / 3);
+            Assert.AreEqual(x+2, f.View.position.x);
+            f.Idle();
+        }
+
+        [Test] public void DogBoundsAboveItsMovingFeetAndLandsOnTheCommittedTile()
+        {
+            using var f = new Fixture(sill:true);
+            var dog = Actor("walking-dog", "PetDog");
+            Assert.True(f.Zone.AddEntity(dog,10,9));
+            f.Renderer.MarkCellDirty(10,9,"dog");
+            f.Frame();
+            var root = f.ActorRoot.transform.Find("Visual_PetDog");
+            var body = root.Find("Body");
+            var start = root.position;
+            Assert.True(MovementSystem.TryMove(dog,f.Zone,1,0));
+            Assert.AreEqual((11,9),f.Zone.GetEntityPosition(dog));
+            f.Frame();
+            f.Tick(BoundSeconds / 2);
+            Assert.That(root.position.x-start.x,Is.InRange(.40f,.63f));
+            Assert.AreEqual(start.y,root.position.y);
+            Assert.That(body.localPosition.y,Is.InRange(.28f,.32f));
+            f.Tick(BoundSeconds / 2);
+            Assert.AreEqual(start.x+1,root.position.x);
+            Assert.AreEqual(Vector3.zero,body.localPosition);
+            f.Tick(.020f);
+            Assert.Less(body.localScale.y,.90f);
+            f.Tick(Settle-.020f);
+            Assert.AreEqual(Vector3.one,body.localScale);
+            Assert.AreEqual(start.x+1,root.position.x);
+        }
+
         [TestCase(true,1)][TestCase(false,3)]
         public void ForcedRelocationUsesIdleAndSnapsOnlyWhenNonAdjacent(bool adjacent,int distance)
         {
@@ -543,9 +964,9 @@ namespace CavesOfOoo.Tests
         }
 
         [TestCase(1, 0, 0f)]
-        [TestCase(1, 0, .05f)]
-        [TestCase(1, 1, .05f)]
-        [TestCase(0, -1, .05f)]
+        [TestCase(1, 0, .02f)]
+        [TestCase(1, 1, .02f)]
+        [TestCase(0, -1, .02f)]
         public void LethalReadoutDoesNotPaintOverOrBeyondADepartingNativeBody(int dx, int dy, float elapsed)
         {
             using (var f = new Fixture())
@@ -571,8 +992,8 @@ namespace CavesOfOoo.Tests
             }
         }
 
-        [TestCase(.099f)]
-        [TestCase(.1f)]
+        [TestCase(StrideSeconds - .001f)]
+        [TestCase(StrideSeconds)]
         public void ANewLethalReadoutRemainsVisibleWhenTheNativeBodyNoLongerOverlaps(float elapsed)
         {
             using (var f = new Fixture())
@@ -642,7 +1063,7 @@ namespace CavesOfOoo.Tests
             {
                 f.ClearReadouts();
                 Assert.True(MovementSystem.TryMove(f.Actor, f.Zone, 1, 0));
-                f.Tick(.1f);
+                f.Tick(StrideSeconds);
                 EntityVisualHooks.EmitMoved(f.Actor, new Zone("foreign-motion"), 9, 9, 8, 9);
                 Assert.False(OverlapsReadoutCell(f, 8, 9));
                 DamageReadoutOwner(f, 1);
@@ -697,7 +1118,7 @@ namespace CavesOfOoo.Tests
                 DamageReadoutOwner(f, 1);
                 f.ReadoutFrame();
                 Assert.Zero(f.Readouts.ActiveNumberCount);
-                f.Tick(.1f);
+                f.Tick(StrideSeconds);
                 f.ReadoutFrame();
                 Assert.Zero(f.GlyphPositions('1').Count, "Completing movement must not resurrect a retired outcome.");
 
@@ -885,7 +1306,7 @@ namespace CavesOfOoo.Tests
             using (var f = new Fixture(sill: true))
             {
                 ContactShadow(f); Assert.True(MovementSystem.TryMove(f.Actor, f.Zone, 1, 0)); f.Frame();
-                f.Tick(.04f); ContactShadow(f);
+                f.Tick(.02f); ContactShadow(f);
                 Assert.AreEqual((9, 9), f.Zone.GetEntityPosition(f.Actor));
                 Assert.True(f.Zone.GetCell(9, 9).IsVisible);
                 Assert.Less(f.Shadow.bounds.min.x, f.CellBounds(9, 9).min.x,
@@ -894,7 +1315,7 @@ namespace CavesOfOoo.Tests
                 if (fault == "hidden") f.Zone.GetCell(8, 9).IsVisible = false;
                 else pool = f.AddActual("WaterPuddle", 8, 9);
                 f.Tick(0); Assert.False(Renders(f.Shadow)); Assert.True(Renders(f.Body));
-                f.Tick(.06f); f.Idle(); ContactShadow(f); Inside(f.Shadow.bounds, f.CellBounds(9, 9));
+                f.Tick(StrideSeconds - .02f); f.Idle(); ContactShadow(f); Inside(f.Shadow.bounds, f.CellBounds(9, 9));
                 Assert.AreEqual((9, 9), f.Zone.GetEntityPosition(f.Actor));
                 if (pool != null) Assert.AreEqual(120, pool.GetPart<LiquidPoolPart>().Volume);
             }
@@ -1108,7 +1529,7 @@ namespace CavesOfOoo.Tests
                 f.Frame();f.Tick(.02f);layer.Sync(false);
                 Assert.True(f.Actors.HasDisclosedMovingBodyAt(f.Zone,10,8,owner));
                 Assert.AreEqual(side,pin.transform.position);
-                f.Tick(.12f);layer.Sync(false);
+                f.Tick(StrideSeconds - .02f);layer.Sync(false);
                 Assert.AreEqual(home,pin.transform.position);
             });
 
@@ -1199,14 +1620,14 @@ namespace CavesOfOoo.Tests
             public WorldFxCoordinator Fx=>(WorldFxCoordinator)Field("_worldFxCoordinator").GetValue(Renderer);
             public Fixture(bool motion=true, bool sill=false, string ground="Grass", string map=null)
             {
-                var moved=EntityVisualHooks.MovedCallback;var attack=EntityVisualHooks.AttackCallback;var damage=EntityVisualHooks.DamageCallback;
+                var pump=EntityVisualHooks.PumpCallback;var tool=EntityVisualHooks.ToolCallback;var moved=EntityVisualHooks.MovedCallback;var attack=EntityVisualHooks.AttackCallback;var damage=EntityVisualHooks.DamageCallback;
                 var cast=EntityVisualHooks.CastCallback;var death=EntityVisualHooks.DeathCallback;
                 var interaction=EntityVisualHooks.InteractionCallback;var selfUse=EntityVisualHooks.SelfUseCallback;
                 var cell=ZoneRenderHooks.CellDirtyCallback;var full=ZoneRenderHooks.FullDirtyCallback;
                 var bound=typeof(ZoneTileStateSystem).GetField("_boundRenderZone",BindingFlags.Static|BindingFlags.NonPublic);var oldBound=bound.GetValue(null);
                 Zone previous=null;Action<int,int> oldChanged=null;Action oldSight=null;
                 if(oldBound is WeakReference<Zone> weak&&weak.TryGetTarget(out previous)){oldChanged=previous.TileState.OnCellChanged;oldSight=previous.TileState.OnSightChanged;}
-                restore=()=>{EntityVisualHooks.MovedCallback=moved;EntityVisualHooks.AttackCallback=attack;EntityVisualHooks.DamageCallback=damage;
+                restore=()=>{EntityVisualHooks.PumpCallback=pump;EntityVisualHooks.ToolCallback=tool;EntityVisualHooks.MovedCallback=moved;EntityVisualHooks.AttackCallback=attack;EntityVisualHooks.DamageCallback=damage;
                     EntityVisualHooks.CastCallback=cast;EntityVisualHooks.DeathCallback=death;
                     EntityVisualHooks.InteractionCallback=interaction;EntityVisualHooks.SelfUseCallback=selfUse;ZoneRenderHooks.CellDirtyCallback=cell;ZoneRenderHooks.FullDirtyCallback=full;
                     bound.SetValue(null,oldBound);if(previous!=null){previous.TileState.OnCellChanged=oldChanged;previous.TileState.OnSightChanged=oldSight;}};
@@ -1260,6 +1681,7 @@ namespace CavesOfOoo.Tests
             public void Tick(float dt)=>Call(Actors,"AdvancePresentation",dt);
             public void Pose(int index){Assert.NotNull(Body.sprite);Assert.AreSame(Motion,Body.sprite.texture);Assert.AreEqual(new Rect(index*16,0,16,24),Body.sprite.rect);}
             public void Idle(){Assert.NotNull(Body.sprite);Assert.AreNotSame(Motion,Body.sprite.texture);Assert.AreEqual(new Rect(0,0,16,24),Body.sprite.rect);}
+            public Matrix4x4 ForegroundTransform(int x,int y)=>overlay.GetTransformMatrix(new Vector3Int(x,CavesOfOoo.Core.Zone.Height-1-y,0));
             public Tile Foreground(int x,int y)=>overlay.GetTile<Tile>(new Vector3Int(x,CavesOfOoo.Core.Zone.Height-1-y,0));
             public TileBase Background(int x,int y)=>bg.GetTile(new Vector3Int(x,CavesOfOoo.Core.Zone.Height-1-y,0));
             public TileBase Hazard(int x,int y)=>((Tilemap)Field("_tileStateTilemap").GetValue(Renderer)).GetTile(new Vector3Int(x,CavesOfOoo.Core.Zone.Height-1-y,0));

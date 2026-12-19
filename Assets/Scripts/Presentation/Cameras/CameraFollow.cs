@@ -13,6 +13,7 @@ namespace CavesOfOoo.Rendering
     public class CameraFollow : MonoBehaviour
     {
         public Entity Player { get; set; }
+        internal AnimatedEntityRenderer Actors { get; set; }
         public Zone CurrentZone { get; set; }
         /// <summary>
         /// Optional projection source for ordinary flat gameplay. When supplied,
@@ -391,6 +392,13 @@ namespace CavesOfOoo.Rendering
                 Vector3 center = WorldTilemap.GetCellCenterWorld(new Vector3Int(zoneX, Zone.Height - zoneY - 1, 0));
                 targetX = center.x;
                 targetY = center.y;
+            }
+            if (!useOverride && !ring && Actors)
+            {
+                // Follow the painted feet before clamping and physical-pixel alignment.
+                Vector3 offset = Actors.CameraOffset(CurrentZone, Player);
+                targetX += offset.x;
+                targetY += offset.y;
             }
             float desiredX = targetX;
             float desiredY = targetY;

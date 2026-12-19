@@ -58,8 +58,14 @@ namespace CavesOfOoo.Rendering
         {
             if (!InventoryIconSettings.Enabled || item == null) return null;
             if (SlingIcons.TryGet(item,out var gear)) return gear;
+            return ForBlueprint(item.BlueprintName,true);
+        }
+
+        // The field guide depicts known equipment without creating inventory entities.
+        internal static Sprite ForBlueprint(string blueprint, bool allowFallback=false)
+        {
             Load();
-            if (!Frames.TryGetValue(item.BlueprintName ?? "", out int frame) && !Frames.TryGetValue(Fallback, out frame))
+            if (!Frames.TryGetValue(blueprint ?? "", out int frame) && (!allowFallback || !Frames.TryGetValue(Fallback, out frame)))
                 return null;
             if (Sprites.TryGetValue(frame, out var sprite)) return sprite;
             int x = frame % _columns * _size, y = _atlas.height - (frame / _columns + 1) * _size;

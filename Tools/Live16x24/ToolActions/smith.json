@@ -1,0 +1,290 @@
+{
+  "Set-Intake": {
+    "beats": [
+      [
+        "C",
+        39
+      ],
+      [
+        "LeftArrow",
+        40
+      ],
+      [
+        "DownArrow",
+        16
+      ],
+      [
+        "DownArrow",
+        65
+      ],
+      [
+        "Enter",
+        2
+      ]
+    ],
+    "lead": 44,
+    "end": 80,
+    "captions": [
+      "Braced intake",
+      "Stand one tile back from the mire",
+      [
+        "Interact",
+        "Point west at the dry bank",
+        "Choose Set down west",
+        "Seat the intake on the bank"
+      ],
+      "Intake installed beside the mire"
+    ],
+    "crop": [
+      354,
+      315
+    ]
+  },
+  "Pump-Mire": {
+    "beats": [
+      [
+        "C",
+        39
+      ],
+      [
+        "LeftArrow",
+        42
+      ],
+      [
+        "DownArrow",
+        49
+      ],
+      [
+        "Enter",
+        55
+      ],
+      [
+        "DownArrow",
+        62
+      ],
+      [
+        "Enter",
+        2
+      ]
+    ],
+    "lead": 30,
+    "end": 104,
+    "captions": [
+      "Braced intake",
+      "Carry a hand pump beside the intake",
+      [
+        "Interact",
+        "Point west at the intake",
+        "Choose Pump liquid",
+        "View the available outlets",
+        "Select the south outlet",
+        "Pump mire through the fitting"
+      ],
+      "20 measures of mire pumped onto the south tile"
+    ],
+    "crop": [
+      354,
+      315
+    ]
+  },
+  "Steam-Condenser": {
+    "beats": [
+      [
+        "C",
+        39
+      ],
+      [
+        "RightArrow",
+        40
+      ],
+      [
+        "DownArrow",
+        16
+      ],
+      [
+        "DownArrow",
+        65
+      ],
+      [
+        "Enter",
+        2
+      ]
+    ],
+    "lead": 47,
+    "end": 96,
+    "captions": [
+      "Steam condenser",
+      "Bring the condenser and an empty flask",
+      [
+        "Interact",
+        "Point toward the steam vent",
+        "Choose Condense 1 water",
+        "Catch the steam in the flask"
+      ],
+      "1 water collected    /    1 vent catch spent"
+    ],
+    "crop": [
+      438,
+      264
+    ]
+  },
+  "Warhammer": {
+    "beats": [
+      [
+        "C",
+        39
+      ],
+      [
+        "RightArrow",
+        40
+      ],
+      [
+        "DownArrow",
+        16
+      ],
+      [
+        "DownArrow",
+        65
+      ],
+      [
+        "Enter",
+        2
+      ]
+    ],
+    "lead": 48,
+    "end": 102,
+    "captions": [
+      "Warhammer",
+      "Bring an iron blank to the anvil",
+      [
+        "Interact",
+        "Point east at the anvil",
+        "Choose Dress iron point",
+        "Strike the blank with the warhammer"
+      ],
+      "1 iron spike made    /    Warhammer retained"
+    ],
+    "crop": [
+      438,
+      264
+    ]
+  },
+  "Peat-Mallet": {
+    "beats": [
+      [
+        "C",
+        39
+      ],
+      [
+        "LeftArrow",
+        40
+      ],
+      [
+        "DownArrow",
+        16
+      ],
+      [
+        "DownArrow",
+        65
+      ],
+      [
+        "Enter",
+        2
+      ]
+    ],
+    "lead": 46,
+    "end": 96,
+    "captions": [
+      "Peat mallet",
+      "Carry an assembled peat-packing mallet",
+      [
+        "Interact",
+        "Point west at the anvil",
+        "Choose Dress iron point",
+        "Shape the blank with the mallet"
+      ],
+      "1 iron spike made    /    Mallet retained"
+    ],
+    "crop": [
+      369,
+      264
+    ]
+  },
+  "Tinkers-Forge": {
+    "beats": [
+      [
+        "I",
+        52
+      ],
+      [
+        "Tab",
+        54
+      ],
+      [
+        "DownArrow",
+        12
+      ],
+      [
+        "DownArrow",
+        12
+      ],
+      [
+        "DownArrow",
+        12
+      ],
+      [
+        "DownArrow",
+        12
+      ],
+      [
+        "DownArrow",
+        56
+      ],
+      [
+        "Enter",
+        51
+      ],
+      [
+        "DownArrow",
+        14
+      ],
+      [
+        "DownArrow",
+        91
+      ],
+      [
+        "Enter",
+        2
+      ]
+    ],
+    "lead": 45,
+    "end": 112,
+    "captions": [
+      "Tinker’s forge",
+      "Stand by the forge with a spike and fire clay",
+      [
+        "Open the pack",
+        "Switch to Inventory",
+        "Select the iron spike",
+        "Open Item Actions",
+        "Choose Make hearth nozzle",
+        "Shape the nozzle in the firebox"
+      ],
+      "1 hearth nozzle made from 1 spike and 2 fire clay"
+    ],
+    "crop": [
+      438,
+      264
+    ],
+    "menus": [
+      [
+        97,
+        "1472:828:0:0"
+      ],
+      [
+        255,
+        "1152:648:384:210"
+      ]
+    ]
+  }
+}

@@ -179,6 +179,7 @@ namespace CavesOfOoo.Core
                                 LiquidVesselService.PublishCommittedPoolDraw(zone,source,mire.Pool,from);
                             else if(!tray && stock.Volume==amount && stock.Current(0) && zone.GetEntityCell(source)==from)zone.RemoveEntity(source);
                             ZoneRenderHooks.MarkCellDirty(from,"HandPump.Source");ZoneRenderHooks.MarkCellDirty(to,"HandPump.Outlet");
+                            EntityVisualHooks.EmitPump(actor, zone, from, to, stock.Liquid, intake == null ? null : origin);
                             Diag.Record("liquid","GroundLiquidPumped",actor,tool,new{source=source.ID,outlet=output.ID,liquid=stock.Liquid,amount});
                             MessageLog.Add("You move "+amount+" "+stock.Liquid+" to "+to.X+","+to.Y+". The liquid remains there.");
                         }};

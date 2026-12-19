@@ -69,6 +69,8 @@ namespace CavesOfOoo.Rendering
         public void BindFlatPixelCamera(CameraFollow follow)
         {
             if (_flatCamera == follow && _flatProjection != null) return;
+            if (_flatCamera && _flatCamera.Actors == _entityVisualRenderer) _flatCamera.Actors = null;
+            if (follow) follow.Actors = _entityVisualRenderer;
             _flatProjection?.Dispose();
             _flatProjection = null;
             _flatCamera = follow;

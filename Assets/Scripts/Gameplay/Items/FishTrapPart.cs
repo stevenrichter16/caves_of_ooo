@@ -497,8 +497,12 @@ namespace CavesOfOoo.Core
                         && (reconciled?.Available, reconciled?.LastTick) == remainingStock
                         && !owner.HasEffect<BrokenEffect>() && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true);
                 }
+                // A packed catch has no shore target. A box transfer does not go to the player.
+                var bank = packed || storage != null ? null : zone.GetEntityCell(owner);
                 tx.AfterCommit(() =>
                 {
+                    if (bank != null && zone.GetEntityCell(owner) == bank && owner.BlueprintName is ("CampFishTrap" or "WovenFishTrap"))
+                        EntityVisualHooks.EmitTool(actor, zone, bank, ToolGesture.TakeTrapFish, owner.BlueprintName);
                     string catchNames = CatchNames(landed);
                     int left = after.Held - want;
                     string receipt = packed ? $"You take {catchNames} from the packed trap."

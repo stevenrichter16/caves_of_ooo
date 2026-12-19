@@ -639,6 +639,18 @@ namespace CavesOfOoo.Core
             {
                 if (kit.SpatialZone != zone || zone.GetEntityCell(kit) != target) return;
                 ZoneRenderHooks.MarkCellDirty(target, "FixtureSetDown");
+                if (intakeSource != null && reach == 1 && kit.HasPart<CampPumpIntakePart>())
+                    EntityVisualHooks.EmitTool(actor, zone, target, ToolGesture.SetIntake);
+                else if (reach == 1 && kit.BlueprintName == "CampBench" && kit.HasPart<ForgePart>())
+                    EntityVisualHooks.EmitTool(actor, zone, target, ToolGesture.SetBench);
+                else if (reach == 1 && kit.BlueprintName == "CampStill" && kit.HasPart<AlchemyStillPart>())
+                    EntityVisualHooks.EmitTool(actor, zone, target, ToolGesture.SetStill);
+                else if (reach == 1 && kit.BlueprintName == "CampTrough" && kit.HasPart<SteepTroughPart>())
+                    EntityVisualHooks.EmitTool(actor, zone, target, ToolGesture.SetTrough);
+                else if (kit.HasPart<SettlingTrayPart>() && reach == 1)
+                    EntityVisualHooks.EmitTool(actor, zone, target, ToolGesture.SetTray);
+                else if (reach == 1 && kit.HasPart<FishTrapPart>() && kit.BlueprintName is ("CampFishTrap" or "WovenFishTrap"))
+                    EntityVisualHooks.EmitTool(actor, zone, target, ToolGesture.SetFishTrap, kit.BlueprintName);
                 Diag.Record("furniture", "SetDown", actor, kit, new { kind = part.Kind, zone = zone.ZoneID, x, y, contents = Contents(kit) });
                 InstallEvents.Notify(InstallEvents.Installed, actor, kit, zone, x, y, PlayerOrigin);
                 MessageLog.Add("You set " + kit.GetDisplayName() + " down.");

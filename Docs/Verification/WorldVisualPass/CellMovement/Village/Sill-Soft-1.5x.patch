@@ -1,0 +1,296 @@
+diff --git a/Assets/Scripts/Presentation/Input/InputHandler.cs b/Assets/Scripts/Presentation/Input/InputHandler.cs
+--- a/Assets/Scripts/Presentation/Input/InputHandler.cs
++++ b/Assets/Scripts/Presentation/Input/InputHandler.cs
+@@ -4789,6 +4789,10 @@
+         private bool GetMoveInput(out int dx, out int dy)
+             => NativeGamepadInput.TryMoveDirection(out dx, out dy) || GetKeyboardMoveInput(out dx, out dy);
+ 
++        // Read-only presentation hint. No movement or turn is requested here.
++        internal static bool RepeatingTravel => TravelRepeatKeyHeld()
++            || NativeGamepadInput.TryMoveDirection(out _, out _);
++
+         private static bool TravelRepeatKeyHeld()
+             => InputHelper.GetKeyboardKey(KeyCode.Period) || InputHelper.GetKeyboardKey(KeyCode.Keypad5)
+                 || GetKeyboardMoveInput(out _, out _);
+diff --git a/Assets/Scripts/Presentation/Rendering/CellStride.cs b/Assets/Scripts/Presentation/Rendering/CellStride.cs
+--- a/Assets/Scripts/Presentation/Rendering/CellStride.cs
++++ b/Assets/Scripts/Presentation/Rendering/CellStride.cs
+@@ -6,22 +6,28 @@
+     /// <summary>Presentation offset from an already committed destination. Never queues a turn.</summary>
+     internal struct CellStride
+     {
+-        // Visual timing only. The 120 ms keyboard repeat and AI turns stay independent.
+-        private const float Speed = 2f;
+-        private const float TravelTime = .120f / Speed;
+-        private const float StrideRamp = .060f / Speed;
+-        // A slow turn or disk readback must not consume the entire walk on its
+-        // first frame. The simulation clock and turn cadence are untouched.
++        private const float Speed = 1.5f;
++        private const float Settle = .072f;
++        private const float Decide = .050f;
++        private const float Launch = .030f;
++        private const float Repeat = .120f;
++        private Vector3 from, direction;
++        private float landing, interval, initial, cruise, brake, distance;
++        private float entryLean, entryPress, entryLift, velocity;
++        private bool decided, linked, single;
++        private float lean, press;
++        public bool Active => landing > 0;
++        public bool Bounds { get; private set; }
++        public float Duration => landing + Settle;
++        public int Pose { get; private set; }
++        public float Lift { get; private set; }
++        public Quaternion Rotation => !Active || Bounds ? Quaternion.identity :
++            Quaternion.Euler(0, 0, -2.8f * direction.x * lean);
++        public Vector3 Scale => !Active ? Vector3.one : Bounds
++            ? new Vector3(1 + .052f * press, 1 - .145f * press, 1)
++            : new Vector3(1, 1 + .044f * direction.y * lean, 1);
+         internal static float FrameDelta => Time.captureDeltaTime > 0
+             ? Time.captureDeltaTime : Mathf.Min(Time.unscaledDeltaTime, 1f / 30f);
+-        private Vector3 delta, previousDelta;
+-        private float previousAge, ramp, carryLift;
+-        private bool chained;
+-        public bool Active => ramp > 0;
+-        public bool Bounds => ramp == TravelTime;
+-        public float Duration => TravelTime + ramp;
+-        public int Pose { get; private set; }
+-        public float Lift { get; private set; }
+ 
+         // The Creature tag includes humanoids, children and large monsters.
+         // Only small mobile fauna get the bounding gait.
+@@ -32,33 +38,76 @@
+                 or "Rotling" or "Reedfrog" or "Bandfrog" or "GinFrog" or "GlasspaneFrog"
+                 or "HelmwoodFrog" or "PrickleBrowGecko" or "GroveLanternMoth" or "Tatterjay";
+ 
+-        // The derivative is a trapezoid. For rapid inputs, the outgoing and
+-        // incoming ramps can overlap without predicting input.
+-        internal static float Travel(float age, float rise)
+-        {
+-            if (age <= 0) return 0;
+-            if (age >= TravelTime + rise) return 1;
+-            if (age < rise) return age * age / (2 * rise * TravelTime);
+-            if (age <= TravelTime) return (age - rise * .5f) / TravelTime;
+-            float left = TravelTime + rise - age;
+-            return 1 - left * left / (2 * rise * TravelTime);
+-        }
++        // Integrate smoothstep velocity so the speed and acceleration both
++        // meet the adjacent straight section continuously.
++        private static float Integral(float u) => u * u * u * (1 - .5f * u);
++        private static float Smooth(float u) => Mathf.SmoothStep(0, 1, u);
+ 
+         public void Start(bool small, Vector3 step, Vector3 displayedOffset, float age)
+         {
+             step.z = displayedOffset.z = 0;
+-            // Keep the tail of a rapid step. On reversals, sharp turns
+-            // or a burst of AI turns, retarget from the visible feet instead.
+-            bool overlap = Active && age < Duration && age > 0 && Bounds == small
+-                && (previousDelta == Vector3.zero || previousAge + age >= Duration - .00001f)
+-                && (delta - step).sqrMagnitude < .00001f;
+-            carryLift = small && Active ? Lift : 0;
+-            previousDelta = overlap ? delta : Vector3.zero;
+-            previousAge = age;
+-            chained = Active && age < Duration;
+-            ramp = small ? TravelTime : StrideRamp;
+-            delta = overlap ? step : -displayedOffset;
+-            if (!overlap) { Pose = 0; Lift = 0; }
++            Vector3 heading = step.normalized;
++            float match = Vector3.Dot(direction, heading);
++            bool recent = Active && small == Bounds && age > 0 && age <= .173f;
++            float dt = Mathf.Max(.001f, FrameDelta);
++            float nominal = Mathf.Ceil(Repeat / dt - .0001f) * dt;
++            interval = recent ? Mathf.Clamp(age, .092f, .15f) : Mathf.Clamp(nominal, Repeat, .15f);
++            linked = recent && match > .35f && velocity > .01f;
++            entryLean = recent ? lean * match : 0;
++            entryPress = recent ? press : 0;
++            entryLift = recent ? Lift : 0;
++            initial = linked ? Mathf.Clamp01(velocity * interval * match) : 0;
++            direction = heading;
++            from = displayedOffset;
++            distance = Mathf.Max(.001f, from.magnitude / Mathf.Max(.001f, step.magnitude));
++            Bounds = small;
++            float normal = (small ? .240f : .180f) / Speed;
++            brake = normal * .40f;
++            // Only use a fraction of this cell as braking room. Never target
++            // an uncommitted cell, including when a held step hits a wall.
++            cruise = 1f / interval;
++            float run = distance * interval + .5f * Launch * (1 - initial);
++            landing = Mathf.Clamp(run + .5f * brake, normal, .22f);
++            cruise = distance / (landing - .5f * (brake + Launch * (1 - initial)));
++            single = false;
++            decided = linked;
++            velocity = initial * cruise;
++            Pose = 0;
++        }
++
++        private float LaunchDistance(float t)
++        {
++            float v = Mathf.Min(1, t / Launch);
++            return cruise * (Launch * (initial * v + (1 - initial) * Integral(v)) +
++                Mathf.Max(0, t - Launch));
++        }
++
++        private float Advance(float t)
++        {
++            if (t >= landing) { velocity = 0; return distance; }
++            if (t < Decide || !single && t < landing - brake)
++            {
++                velocity = cruise * Mathf.Lerp(initial, 1, Smooth(t / Launch));
++                return LaunchDistance(t);
++            }
++            if (single)
++            {
++                // An isolated tap still reaches its target in 120 / 160 ms.
++                // Match the launch speed, then ease the final ~40% to rest.
++                float start = LaunchDistance(Decide), span = landing - Decide;
++                float u = (t - Decide) / span, r = 1 - u;
++                // Redistribute travel toward the start of the segment. This
++                // term has zero slope at both endpoints and removes 72%
++                // of the cubic's terminal deceleration before planting.
++                float range = distance - start;
++                float ease = .72f * Mathf.Max(0, 3 * range - 2 * span * cruise);
++                velocity = (6 * range + 2 * ease * (1 - 2 * u)) * u * r / span
++                    + cruise * r * (1 - 3 * u);
++                return Mathf.Lerp(start, distance, Smooth(u)) + u * r * r * (span * cruise + ease * u);
++            }
++            float tail = (landing - t) / brake;
++            velocity = cruise * Smooth(tail);
++            return distance - cruise * brake * Integral(tail);
+         }
+ 
+         public Vector3 Offset(float age, bool closeFootDropsTorso = false)
+@@ -68,25 +117,43 @@
+                 this = default;
+                 return Vector3.zero;
+             }
+-            Vector3 remaining = delta * (1 - Travel(age, ramp))
+-                + previousDelta * (1 - Travel(previousAge + age, ramp));
+-            float length = Mathf.Max(Mathf.Abs(delta.x), Mathf.Abs(delta.y));
+-            float distance = Mathf.Max(Mathf.Abs(remaining.x), Mathf.Abs(remaining.y));
+-            float phase = length > 0 ? Mathf.Repeat(1 - distance / length, 1) : 0;
++            if (!decided && age >= Decide)
++            {
++                decided = true;
++                single = !Application.isPlaying || !InputHandler.RepeatingTravel;
++                if (single) landing = (Bounds ? .240f : .180f) / Speed;
++            }
++            float travel = Advance(Mathf.Max(0, age));
++            float left = Mathf.Max(0, distance - travel);
++            float phase = Mathf.Repeat(1 - left, 1);
++            float after = age - landing;
++            float blend = Smooth(age / .032f);
++            float settle = 1 - Smooth(after / Settle);
+             if (Bounds)
+             {
+-                Lift = (chained ? 2.6f : 4.8f) * 4 * phase * (1 - phase);
+-                if (carryLift > 0)
+-                    Lift = Mathf.Lerp(carryLift, Lift, Mathf.SmoothStep(0, 1, age / (.070f / Speed)));
+-                Pose = phase < .15f || phase > .78f ? 1 : 0;
++                float arc = (linked ? 3.1f : 4.8f) * 4 * phase * (1 - phase);
++                Lift = Mathf.Lerp(entryLift, arc, blend);
++                // Compress about the feet. A short rebound returns to the
++                // authored size without pulling the ground contact upward.
++                float impact = after < 0 ? 0 : Smooth(after / .020f) *
++                    (1 - Smooth((after - .020f) / (Settle - .020f)));
++                float passing = linked && distance > 1 && travel >= distance - 1
++                    ? Smooth(phase / .08f) * (1 - Smooth((phase - .08f) / .22f)) : 0;
++                press = Mathf.Lerp(entryPress, Mathf.Max(impact, .65f * passing), blend);
++                Pose = after < 0 && (phase < .15f || phase > .78f) ? 1 : 0;
+             }
+             else
+             {
+-                Pose = phase > .28f && phase < .75f ? 1 : 0;
++                Pose = phase > .27f && phase < .74f ? 1 : 0;
+                 float arc = Mathf.Sin(Mathf.PI * phase);
+                 Lift = (closeFootDropsTorso ? Pose : 0) + .25f * arc * arc;
++                // Pivot at the soles. The top of a 20-pixel body travels
++                // about one pixel beyond the foot plant before returning.
++                float follow = Smooth((after + .029f) / .049f) *
++                    (1 - Smooth((after - .020f) / (Settle - .020f)));
++                lean = Mathf.Lerp(entryLean, follow + .20f * arc * arc * settle, blend);
+             }
+-            return -remaining;
++            return from * (left / distance);
+         }
+ 
+         // Preserve hard pixel edges while taking advantage of zoomed-in views.
+diff --git a/Assets/Scripts/Presentation/Rendering/AnimatedEntityRenderer.cs b/Assets/Scripts/Presentation/Rendering/AnimatedEntityRenderer.cs
+--- a/Assets/Scripts/Presentation/Rendering/AnimatedEntityRenderer.cs
++++ b/Assets/Scripts/Presentation/Rendering/AnimatedEntityRenderer.cs
+@@ -248,8 +248,10 @@
+                 var active = view.Dying ? BodyAffliction.None : AfflictionPose.ForLivingActor(view.Entity);
+                 var pose = AfflictionPose.Sample(active, afflictionStep);
+                 if (pose.Offset != Vector3.zero) view.BodyTransform.localPosition += pose.Offset;
+-                if (pose.Rotation != view.LastAffliction.Rotation) view.BodyTransform.localRotation = pose.Rotation;
+-                if (pose.Scale != view.LastAffliction.Scale) view.BodyTransform.localScale = pose.Scale;
++                var rotation = view.Stride.Active ? view.Stride.Rotation * pose.Rotation : pose.Rotation;
++                var scale = view.Stride.Active ? Vector3.Scale(view.Stride.Scale, pose.Scale) : pose.Scale;
++                if (!view.BodyTransform.localRotation.Equals(rotation)) view.BodyTransform.localRotation = rotation;
++                if (view.BodyTransform.localScale != scale) view.BodyTransform.localScale = scale;
+                 view.LastAffliction = pose;
+                 if (view.Dying && view.StateTime >= DeathDuration)
+                     _releaseScratch.Add(pair.Key);
+@@ -321,6 +323,7 @@
+         private static void ApplyStride(EntityView view)
+         {
+             var offset = view.Stride.Offset(view.StateTime, view.CloseFootDropsTorso);
++            if (view.Stride.Active) view.StateDuration = view.Stride.Duration;
+             view.RootTransform.position = CellStride.Snap(view.MoveEnd + offset);
+             view.BodyTransform.localPosition = CellStride.Snap(Vector3.up * (view.Stride.Lift / PixelsPerWorldUnit));
+         }
+diff --git a/Assets/Scripts/Presentation/Rendering/EnvironmentSpriteRenderer.Afflictions.cs b/Assets/Scripts/Presentation/Rendering/EnvironmentSpriteRenderer.Afflictions.cs
+--- a/Assets/Scripts/Presentation/Rendering/EnvironmentSpriteRenderer.Afflictions.cs
++++ b/Assets/Scripts/Presentation/Rendering/EnvironmentSpriteRenderer.Afflictions.cs
+@@ -99,12 +99,19 @@
+         // of the order in which the two LateUpdate methods run.
+         private void Update() => _walkClock = _tileWalks.Count == 0 ? 0 : _walkClock + CellStride.FrameDelta;
+ 
+-        internal Vector3 TileActorOffset(Entity owner, Cell cell)
++        internal Vector3 TileActorOffset(Entity owner, Cell cell, out Quaternion rotation, out Vector3 scale)
+         {
++            rotation = Quaternion.identity;
++            scale = Vector3.one;
+             if (!_tileWalks.TryGetValue(owner, out var walk) || walk.Cell != cell) return Vector3.zero;
+             Vector3 offset = walk.Stride.Offset(_walkClock - walk.Started);
++            rotation = walk.Stride.Rotation;
++            scale = walk.Stride.Scale;
+             offset.y += walk.Stride.Lift / 16f;
+-            return CellStride.Snap(offset);
++            // Tiles are centred, so shift the pivot to the same foot line
++            // used by actor sprites and keep their interaction rims aligned.
++            Vector3 half = Vector3.up * .75f;
++            return CellStride.Snap(offset) + rotation * (half * scale.y) - half;
+         }
+ 
+         private void LateUpdate()
+@@ -156,7 +163,11 @@
+             }
+ 
+             Matrix4x4 next = AfflictionPose.Sample(active, step).Matrix * body.Base;
+-            if (moving) next = Matrix4x4.Translate(TileActorOffset(body.Owner, body.Cell)) * next;
++            if (moving)
++            {
++                var posOffset = TileActorOffset(body.Owner, body.Cell, out var rotation, out var scale);
++                next = Matrix4x4.TRS(posOffset, rotation, scale) * next;
++            }
+             if (next == body.Last) return;
+ 
+             _overlayTilemap.SetTransformMatrix(pos, next);
+diff --git a/Assets/Scripts/Presentation/Rendering/NearbyInteractionCues.cs b/Assets/Scripts/Presentation/Rendering/NearbyInteractionCues.cs
+--- a/Assets/Scripts/Presentation/Rendering/NearbyInteractionCues.cs
++++ b/Assets/Scripts/Presentation/Rendering/NearbyInteractionCues.cs
+@@ -137,11 +137,12 @@
+             int order=!rim ? 2 : ArchwayArt.BehindBank(cell) ? AnimatedEntityRenderer.LowBankOrder : 7;
+             if(cue.sortingOrder!=order) cue.sortingOrder=order;
+             var pose=rim && actor ? actor.transform : null;
+-            if (pose) centre=pose.position;
+-            else if (!actor && scenery) centre += scenery.TileActorOffset(owner,cell);
+-            centre.z=-.44f;
+             var rotation=pose ? pose.rotation : Quaternion.identity;
+             var scale=pose ? pose.localScale : Vector3.one;
++            if (pose) centre=pose.position;
++            else if (!actor && scenery)
++                centre += scenery.TileActorOffset(owner,cell,out rotation,out scale);
++            centre.z=-.44f;
+             var view=cue.transform;
+             if (!view.position.Equals(centre) || !view.rotation.Equals(rotation))
+                 view.SetPositionAndRotation(centre,rotation);

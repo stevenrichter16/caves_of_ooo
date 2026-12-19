@@ -69,6 +69,7 @@ namespace CavesOfOoo.Core
                 return Reject(actor, vessel, command, "invalid_participant", "You cannot use that water carrier in its current state.");
             var participants = BindParticipants(actor, vessel, zone);
             int before = skin.Charges, capacity = skin.Capacity;
+            bool gourd = vessel.BlueprintName is "DrawgourdShell" or "RaingourdCup" or "SunbladderShell";
             bool own = transaction == null; transaction ??= new InventoryTransaction();
             try
             {
@@ -103,6 +104,9 @@ namespace CavesOfOoo.Core
                     var audio = WorldAudioUtility.Take(actor, vessel, zone, WorldAudioCue.WaterFill, source, false, currentSource);
                     transaction.AfterCommit(() => audio?.Publish());
                     transaction.AfterCommit(() => LiquidVesselService.PublishCommittedPoolDraw(zone, source, pool, sourceCell));
+                    if (pool != null && (gourd || vessel.BlueprintName == "Waterskin"))
+                        transaction.AfterCommit(() => EntityVisualHooks.EmitTool(actor, zone, sourceCell,
+                            gourd ? ToolGesture.FillGourd : ToolGesture.FillSkin, gourd ? vessel.BlueprintName : null));
                     transaction.AfterCommit(() => Diag.Record("event", "WaterskinFilled", actor, vessel, new { source = source.BlueprintName, amount, remaining = before + amount }));
                     transaction.AfterCommit(() => MessageLog.Add(FillMessage(vessel, amount, "water", before + amount, capacity)));
                 }
@@ -113,6 +117,9 @@ namespace CavesOfOoo.Core
                     skin.Charges--;
                     if (!StageDrink(actor, vessel, zone, transaction, () => recipient(before - 1), "WaterskinDrunk",
                         before - 1, $"You drink from the {CarrierName(vessel)}. ({before - 1}/{capacity} left)")) return false;
+                    if (gourd)
+                        transaction.AfterCommit(() => EntityVisualHooks.EmitTool(actor, zone, zone.GetEntityCell(actor),
+                            ToolGesture.DrinkGourd, vessel.BlueprintName));
                 }
                 if (own) transaction.Commit(); return true;
             }

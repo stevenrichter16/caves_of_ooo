@@ -77,6 +77,7 @@ namespace CavesOfOoo.Rendering
         public void SetFlatPixelMode(bool active)
         {
             if (_flatPixelMode == active) return;
+            _packWork = default;
             ClearViews();
             _flatResumeOwners.Clear();
             _flatPixelMode = active;
@@ -177,7 +178,11 @@ namespace CavesOfOoo.Rendering
 
         /// <summary>Post-pass validation does not mutate the dirty collection that
         /// the caller is about to clear. Any rare loss is flushed next frame.</summary>
-        public void CompleteFlatCellPass() => ReconcileFlatViews(false);
+        public void CompleteFlatCellPass()
+        {
+            ReconcileFlatViews(false);
+            if (_packWork.Actor != null) ResumePackWork();
+        }
 
         private void QueueFlatRepaint(EntityView view)
         {
@@ -249,7 +254,8 @@ namespace CavesOfOoo.Rendering
             if (state == EntityVisualState.Walk)
             {
                 if (view.ForcedIdle) state = EntityVisualState.Idle;
-                else frame = Mathf.Min(1, Mathf.FloorToInt(Mathf.Clamp01(view.StateTime / Mathf.Max(.000001f, view.StateDuration)) * 2));
+                else frame = view.Stride.Active ? view.Stride.Pose :
+                    Mathf.Min(1, Mathf.FloorToInt(Mathf.Clamp01(view.StateTime / Mathf.Max(.000001f, view.StateDuration)) * 2));
             }
             else if (state == EntityVisualState.Attack || state == EntityVisualState.Hurt)
                 frame = view.StateTime < view.StateDuration - FlatRecoveryDuration ? 0 : 1;
@@ -279,7 +285,13 @@ namespace CavesOfOoo.Rendering
                 bool flight=from && plan.TryStair(oldX,oldY,out var end) && end==(newX,newY);
                 bool side=oldY==newY;
                 bool approach=!flight && (from || to) && _zone.LevelOf(view.Entity)==WalkLevel.Ground;
-                BeginState(view,EntityVisualState.Walk,forced ? .08f : flight ? .24f : approach ? .17f : .1f);
+                if (!forced && !from && !to)
+                    StartStride(view, CellAnchor(oldX, oldY, view.Entity));
+                else
+                {
+                    view.Stride = default;
+                    BeginState(view,EntityVisualState.Walk,forced ? .08f : flight ? .24f : approach ? .17f : .1f);
+                }
                 view.OnFlight=flight;
                 view.SideFlight=flight && side;
                 view.ApproachSide=approach && side &&
@@ -287,7 +299,7 @@ namespace CavesOfOoo.Rendering
                 view.FaceStairs=(from || to) && oldX==newX && !side && _peatFigures?.Traveler==view.Asset;
                 view.ForcedIdle = forced;
                 view.Body.sprite = view.FaceStairs ? _peatFigures.StairPose(newY<oldY,true)
-                    : view.Asset.GetFrame(forced ? EntityVisualState.Idle : EntityVisualState.Walk, view.Facing, 0);
+                    : view.Asset.GetFrame(forced ? EntityVisualState.Idle : EntityVisualState.Walk, view.Facing, view.Stride.Pose);
             }
             SetFlatFacing(view); UpdateSortingDepth(view);
             UpdateFlatContactShadow(view);
@@ -376,7 +388,13 @@ namespace CavesOfOoo.Rendering
                     }
                     view.BodyTransform.localPosition=Vector3.up*(phase>.23f && phase<.73f ? 1f/16f : 0f);
                 }
-                view.RootTransform.position=PixelSnap(feet);
+                if (view.Stride.Active)
+                {
+                    ApplyStride(view);
+                    if (!view.Stride.Active) t = 1;
+                    stride = view.Stride.Pose;
+                }
+                else view.RootTransform.position=PixelSnap(feet);
                 if(view.FaceStairs)
                 {
                     view.Body.flipX=stride==1;

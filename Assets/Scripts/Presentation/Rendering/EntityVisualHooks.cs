@@ -2,6 +2,23 @@ using System;
 
 namespace CavesOfOoo.Core
 {
+    public enum ToolGesture
+    {
+        CastNet, Chop, Till, Scrape, FillSkin,
+        CutWithDagger, CutWithSword, Screen, Winnow, SetTray, GatherTray,
+        SetFishTrap, TakeTrapFish, FillGourd, DrinkGourd,
+        FillFlask, FillClayFlask, FillTonicFlask, PourCup, HandPump,
+        SetIntake, PumpMire, CondenseSteam, DressWithHammer, DressWithMallet, ShapeNozzle,
+        SetBench, WindRod, PatchRig, BrewWardOil, SetStill, SettleMire, SetTrough, ProofGarment
+    }
+
+    internal static class ToolPlacement
+    {
+        internal static bool IsPlacement(this ToolGesture gesture) => gesture is ToolGesture.SetTray
+            or ToolGesture.SetFishTrap or ToolGesture.SetIntake or ToolGesture.SetBench
+            or ToolGesture.SetStill or ToolGesture.SetTrough;
+    }
+
     public delegate void EntityMovedVisualHandler(
         Entity entity,
         Zone zone,
@@ -27,6 +44,33 @@ namespace CavesOfOoo.Core
     /// </summary>
     public static class EntityVisualHooks
     {
+        public static Action<Entity, Zone, Cell, ToolGesture, string> ToolCallback { get; set; }
+
+        // A carried pump routes around the player. A mounted one routes around
+        // its bank fitting, so the outlet can be two cells from the player.
+        public static Action<Entity, Zone, Cell, Cell, string, Cell> PumpCallback { get; set; }
+
+        private static bool InReach(Zone zone, Cell origin, Cell target)
+            => target != null && zone.GetCell(target.X, target.Y, target.Level) == target && origin.Level == target.Level
+                && Math.Abs(origin.X - target.X) <= 1 && Math.Abs(origin.Y - target.Y) <= 1;
+
+        public static void EmitPump(Entity actor, Zone zone, Cell from, Cell to, string liquid, Cell fitting = null)
+        {
+            if (PumpCallback == null || actor?.HasTag("Player") != true || zone?.GetEntityCell(actor) is not Cell origin) return;
+            if (fitting != null && (fitting == origin || !InReach(zone, origin, fitting))) return;
+            var pivot = fitting ?? origin;
+            if (from == to || from == pivot || to == pivot || !InReach(zone, pivot, from) || !InReach(zone, pivot, to)) return;
+            PumpCallback(actor, zone, from, to, liquid, fitting);
+        }
+
+        // Report the worksite even if the resource was consumed by this transaction.
+        public static void EmitTool(Entity actor, Zone zone, Cell target, ToolGesture gesture, string material = null)
+        {
+            if (ToolCallback == null || actor == null || !actor.HasTag("Player") || target == null
+                || zone?.GetEntityCell(actor) is not Cell origin || !InReach(zone, origin, target)) return;
+            ToolCallback.Invoke(actor, zone, target, gesture, material);
+        }
+
         public static EntityMovedVisualHandler MovedCallback { get; set; }
         public static EntityInteractionVisualHandler InteractionCallback { get; set; }
         public static EntitySelfUseVisualHandler SelfUseCallback { get; set; }
@@ -137,6 +181,8 @@ namespace CavesOfOoo.Core
 
         public static void Reset()
         {
+            ToolCallback = null;
+            PumpCallback = null;
             MovedCallback = null;
             AttackCallback = null;
             InteractionCallback = null;

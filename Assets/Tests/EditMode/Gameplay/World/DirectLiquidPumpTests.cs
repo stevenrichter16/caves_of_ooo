@@ -25,6 +25,64 @@ namespace CavesOfOoo.Tests
         string Stroke(Entity tool)=>Choice(tool,"PumpLiquid|",a=>a.Display.Contains("to 9,10"));
         Entity Outlet()=>Zone.GetCell(9,10).Objects.Single(e=>e.HasPart<LiquidPoolPart>());
 
+        [TestCase("LiquidFlask","brine",12,ToolGesture.FillFlask)]
+        [TestCase("ClayFlask","bog-mire",12,ToolGesture.FillClayFlask)]
+        [TestCase("TonicFlask","water",4,ToolGesture.FillTonicFlask)]
+        public void FillingNamesTheCommittedLiquidAndActualEdge(string name,string id,int amount,ToolGesture gesture)
+        {
+            var vessel=Carry(name);
+            var pool=Stock(40,id);
+            var calls=new System.Collections.Generic.List<(Cell,ToolGesture,string)>();
+            void Observe(Entity actor,Zone zone,Cell cell,ToolGesture action,string material) => calls.Add((cell,action,material));
+            EntityVisualHooks.ToolCallback+=Observe;
+            try
+            {
+                var fill=Choice(vessel,"FillLiquidVessel|");
+                Assert.IsEmpty(calls);
+                Assert.True(Act(vessel,fill));
+                Assert.AreEqual(amount,Units(vessel));
+                Assert.False(Act(vessel,fill));
+                CollectionAssert.AreEqual(new[] { (Zone.GetEntityCell(pool),gesture,id) },calls);
+            }
+            finally { EntityVisualHooks.ToolCallback-=Observe; }
+        }
+
+        [Test] public void CupOnlyAnimatesThePaidGroundPour()
+        {
+            var cup=Carry("GreybladderCup");
+            var part=cup.GetPart<LiquidVesselPart>();
+            part.LiquidId="water"; part.Volume=3;
+            var calls=new System.Collections.Generic.List<(Cell,ToolGesture,string)>();
+            void Observe(Entity actor,Zone zone,Cell cell,ToolGesture action,string material) => calls.Add((cell,action,material));
+            EntityVisualHooks.ToolCallback+=Observe;
+            try
+            {
+                var pour=Pour(cup,true,9,10);
+                Assert.True(Act(cup,pour));
+                Assert.False(Act(cup,pour));
+                Assert.AreEqual(1,PoolUnits(9,10));
+                CollectionAssert.AreEqual(new[] { (Zone.GetCell(9,10),ToolGesture.PourCup,"water") },calls);
+            }
+            finally { EntityVisualHooks.ToolCallback-=Observe; }
+        }
+
+        [Test] public void PumpCommitsOneRouteEvenWhenItsSourceIsExhausted()
+        {
+            var tool=Tool(); Stock(7);
+            var route=Stroke(tool);
+            var calls=new System.Collections.Generic.List<(Cell,Cell,string)>();
+            void Observe(Entity actor,Zone zone,Cell from,Cell to,string id,Cell fitting) => calls.Add((from,to,id));
+            EntityVisualHooks.PumpCallback+=Observe;
+            try
+            {
+                Assert.True(Act(tool,route));
+                Assert.False(Act(tool,route));
+                Assert.AreEqual(7,PoolUnits(9,10));
+                CollectionAssert.AreEqual(new[] { (Zone.GetCell(11,10),Zone.GetCell(9,10),"acid") },calls);
+            }
+            finally { EntityVisualHooks.PumpCallback-=Observe; }
+        }
+
         Entity ReleasedTray()
         {
             var tray = Place("CinderholdOilRecoveryTray");
@@ -295,7 +353,12 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains("The mire bed stays wet. Outlet hazards remain.", first.Hint);
             Assert.That(stock.Volume, Is.EqualTo(60));
             Assert.Zero(PoolUnits(12, 18));
-            Assert.True(ChooseRow(first, 13, 18));
+            var strokes = new System.Collections.Generic.List<(Cell,Cell,Cell,string)>();
+            void Observe(Entity actor,Zone zone,Cell from,Cell to,string id,Cell fitting) => strokes.Add((from,fitting,to,id));
+            EntityVisualHooks.PumpCallback += Observe;
+            try { Assert.True(ChooseRow(first, 13, 18)); }
+            finally { EntityVisualHooks.PumpCallback -= Observe; }
+            CollectionAssert.AreEqual(new[] { (Zone.GetEntityCell(source),Zone.GetEntityCell(intake),Zone.GetCell(12,18),"bog-mire") },strokes);
             Assert.That(Zone.GetCell(13, 19).Objects.Any(e => e.BlueprintName == "MawToad"), Is.True);
             Assert.False(CellMenu(13, 18).Any(row => row.Command.StartsWith("PumpLiquid|" + source.ID + "|13|19|", StringComparison.Ordinal)));
             var outlet = Zone.GetCell(12, 18).Objects.Single(e => e.HasPart<LiquidPoolPart>());

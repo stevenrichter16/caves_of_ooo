@@ -196,18 +196,18 @@ namespace CavesOfOoo.Tests
             using (var f = new Paint())
             {
                 f.RequireBody(); var actor = f.Owner.Actor; var view = f.Record;
-                Assert.True(MovementSystem.TryMove(actor, f.Owner.Zone, -1, 0)); f.Frame(); f.Tick(.035f);
+                Assert.True(MovementSystem.TryMove(actor, f.Owner.Zone, -1, 0)); f.Frame(); f.Tick(.08f);
                 Assert.AreEqual((7, 9), f.Owner.Zone.GetEntityPosition(actor)); var position = f.View.position;
                 var recipient = f.Owner.Content.Create("MarlbackPatchbearer"); Assert.True(f.Owner.Zone.AddEntity(recipient, 12, 10));
                 foreach (var item in recipient.GetPart<InventoryPart>().Objects.ToArray())
                     Assert.True(recipient.GetPart<InventoryPart>().RemoveObject(item));
                 Transfer(f.Owner.Inventory, recipient.GetPart<InventoryPart>(), f.Owner.Tonic); f.Frame();
                 Assert.AreSame(view, f.Record); Assert.AreEqual(position, f.View.position); Assert.True(f.Body.flipX);
-                Assert.That(f.Time, Is.EqualTo(.035f).Within(.00001f)); f.Pose(4);
-                f.Tick(.025f); f.Pose(5);
+                Assert.That(f.Time, Is.EqualTo(.08f).Within(.00001f)); f.Pose(4);
+                f.Tick(.061f); f.Pose(5);
                 Transfer(recipient.GetPart<InventoryPart>(), f.Owner.Inventory, f.Owner.Tonic); f.Frame();
-                Assert.AreSame(view, f.Record); Assert.That(f.Time, Is.EqualTo(.06f).Within(.00001f)); f.Pose(1);
-                f.Tick(.041f); f.Idle(false); Assert.AreEqual(7.5f, f.View.position.x);
+                Assert.AreSame(view, f.Record); Assert.That(f.Time, Is.EqualTo(.141f).Within(.00001f)); f.Pose(1);
+                f.Tick(.091f); f.Idle(false); Assert.AreEqual(7.5f, f.View.position.x);
                 var wall = new Entity { BlueprintName = "Wall" }; wall.AddPart(new PhysicsPart { Solid = true });
                 Assert.True(f.Owner.Zone.AddEntity(wall, 6, 9)); Assert.False(MovementSystem.TryMove(actor, f.Owner.Zone, -1, 0)); f.Idle(false);
             }

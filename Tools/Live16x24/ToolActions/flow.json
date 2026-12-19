@@ -1,0 +1,213 @@
+{
+  "Liquid-Flask": {
+    "beats": [
+      [
+        "C",
+        39
+      ],
+      [
+        "LeftArrow",
+        40
+      ],
+      [
+        "DownArrow",
+        16
+      ],
+      [
+        "DownArrow",
+        65
+      ],
+      [
+        "Enter",
+        2
+      ]
+    ],
+    "lead": 49,
+    "end": 96,
+    "captions": [
+      "Liquid flask",
+      "Stand beside the brine pool",
+      [
+        "Interact",
+        "Point toward the brine pool",
+        "Choose Fill with brine",
+        "Dip the flask into the pool"
+      ],
+      "12 measures of brine    /    78 left in the pool"
+    ],
+    "crop": [
+      334,
+      142
+    ]
+  },
+  "Clay-Flask": {
+    "beats": [
+      [
+        "C",
+        39
+      ],
+      [
+        "LeftArrow",
+        40
+      ],
+      [
+        "DownArrow",
+        16
+      ],
+      [
+        "DownArrow",
+        16
+      ],
+      [
+        "DownArrow",
+        65
+      ],
+      [
+        "Enter",
+        2
+      ]
+    ],
+    "lead": 49,
+    "end": 99,
+    "captions": [
+      "Clay flask",
+      "Stand on the dry bank of the mire",
+      [
+        "Interact",
+        "Point toward the mire",
+        "Choose Fill with bog mire",
+        "Lower the clay flask into the mire"
+      ],
+      "12 measures of bog mire    /    48 left in the pool"
+    ],
+    "crop": [
+      424,
+      274
+    ]
+  },
+  "Greybladder-Cup": {
+    "beats": [
+      [
+        "C",
+        39
+      ],
+      [
+        "RightArrow",
+        40
+      ],
+      [
+        "DownArrow",
+        16
+      ],
+      [
+        "DownArrow",
+        65
+      ],
+      [
+        "Enter",
+        48
+      ],
+      [
+        "RightArrow",
+        62
+      ],
+      [
+        "Enter",
+        2
+      ]
+    ],
+    "lead": 41,
+    "end": 98,
+    "captions": [
+      "Greybladder cup",
+      "Stand beside dry ground",
+      [
+        "Interact",
+        "Point at the grass to the east",
+        "Choose Pour",
+        "Open the cup options",
+        "Choose 1 measure",
+        "Tip the cup over the selected tile"
+      ],
+      "1 measure on the grass    /    2 left in the cup"
+    ],
+    "crop": [
+      424,
+      274
+    ]
+  },
+  "Tonic-Flask": {
+    "beats": [
+      [
+        "C",
+        39
+      ],
+      [
+        "RightArrow",
+        40
+      ],
+      [
+        "DownArrow",
+        65
+      ],
+      [
+        "Enter",
+        2
+      ]
+    ],
+    "lead": 44,
+    "end": 95,
+    "captions": [
+      "Tonic flask",
+      "Stand beside the spray pool",
+      [
+        "Interact",
+        "Point toward the spray pool",
+        "Choose Fill with water",
+        "Dip the tonic flask into the water"
+      ],
+      "4 measures of water    /    36 left in the pool"
+    ],
+    "crop": [
+      424,
+      274
+    ]
+  },
+  "Hand-Pump": {
+    "beats": [
+      [
+        "C",
+        39
+      ],
+      [
+        "RightArrow",
+        40
+      ],
+      [
+        "DownArrow",
+        65
+      ],
+      [
+        "Enter",
+        2
+      ]
+    ],
+    "lead": 50,
+    "end": 112,
+    "captions": [
+      "Hand pump",
+      "Stand between the pool and a dry tile",
+      [
+        "Interact",
+        "Point east toward the intake",
+        "Choose Pump to 30,15 on the west",
+        "Pump water onto the west tile"
+      ],
+      "20 measures pumped west    /    16 left in the pool"
+    ],
+    "crop": [
+      424,
+      274
+    ]
+  }
+}

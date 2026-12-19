@@ -736,6 +736,8 @@ namespace CavesOfOoo.Core
                 int dropped = droppedItems.Count;
                 // The yield is named as the player will see it in the pack ("salvaged timber"), not by its blueprint ("SalvagedTimber").
                 string yieldName = count > 0 && products.Length > 0 && products[0] != null ? products[0].GetDisplayName(includeStackCount: false) : product;
+                if (hatchet != null && count > 0 && !carried)
+                    transaction.AfterCommit(() => EntityVisualHooks.EmitTool(actor, zone, sourceCell, ToolGesture.Chop));
                 transaction.AfterCommit(()=>audio?.Publish());
                 transaction.AfterCommit(() =>
                 {

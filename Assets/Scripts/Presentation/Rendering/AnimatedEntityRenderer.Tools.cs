@@ -1,0 +1,324 @@
+using CavesOfOoo.Core;
+using UnityEngine;
+using Tool = CavesOfOoo.Rendering.ToolFieldGuide.Tool;
+
+namespace CavesOfOoo.Rendering
+{
+    public sealed partial class AnimatedEntityRenderer
+    {
+        // Reuse two pixel planes across casts. The traveler is the existing
+        // body, with its own visibility, facing, afflictions and contact shadow.
+        internal EnvironmentSpriteRenderer WorkTerrain;
+        private ToolFieldGuide.WorkArt _work;
+        private EntityView _worker;
+        private Cell _worksite, _inlet, _fitting;
+        private SpriteRenderer _workBack, _workFront;
+        private const float ToolPlaybackSpeed = 2f;
+        private float _workTime;
+        private int _workX, _workY, _workFacing;
+        private bool _previousFlip;
+        private WorldAudioRuntime _workAudio;
+
+        // Inventory commits while the fullscreen pack owns the canvas. Its
+        // input handler closes the pack in the same frame, but the player view
+        // and the placed fixture only exist again after the world paint.
+        private (Entity Actor, Cell Origin, Cell Site, ToolGesture Gesture, string Material, Cell Inlet, Cell Fitting, int Frame) _packWork;
+
+        private void ResumePackWork()
+        {
+            var pending = _packWork;
+            _packWork = default;
+            if (pending.Actor == null || pending.Frame != Time.frameCount || !_presentationVisible
+                || _zone?.GetEntityCell(pending.Actor) != pending.Origin
+                || pending.Site.ParentZone != _zone) return;
+            StartWork(pending.Actor, _zone, pending.Site, pending.Gesture, pending.Material, pending.Inlet, pending.Fitting);
+        }
+
+        private SpriteRenderer WorkPlane(string label)
+        {
+            var plane = new GameObject(label, typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
+            plane.transform.SetParent(transform, false);
+            plane.gameObject.layer = _worker.Body.gameObject.layer;
+            plane.sharedMaterial = _worker.Body.sharedMaterial;
+            return plane;
+        }
+
+        private void OnTool(Entity actor, Zone zone, Cell cell, ToolGesture gesture, string material)
+            => StartWork(actor, zone, cell, gesture, material, null);
+
+        private void OnPump(Entity actor, Zone zone, Cell from, Cell to, string liquid, Cell fitting)
+            => StartWork(actor, zone, to, fitting == null ? ToolGesture.HandPump : ToolGesture.PumpMire, liquid, from, fitting);
+
+        private void StartWork(Entity actor, Zone zone, Cell cell, ToolGesture gesture, string material, Cell inlet, Cell fitting = null)
+        {
+            if (gesture is ToolGesture.HandPump or ToolGesture.PumpMire
+                && (inlet == null || inlet.ParentZone != zone || !inlet.IsVisible || !inlet.Explored)) return;
+            if (gesture == ToolGesture.PumpMire
+                && (fitting == null || fitting.ParentZone != zone || !fitting.IsVisible || !fitting.Explored)) return;
+            if (!_flatPixelMode || zone != _zone || !cell.IsVisible || !cell.Explored || !isActiveAndEnabled) return;
+            _packWork = default;
+            if (!_presentationVisible)
+            {
+                if (zone.GetEntityCell(actor) is Cell startCell)
+                    _packWork = (actor, startCell, cell, gesture, material, inlet, fitting, Time.frameCount);
+                return;
+            }
+            if (!TryFlatEventView(actor, zone, false, out var view)) return;
+
+            EndWork();
+            BeginState(view, EntityVisualState.Idle, 0);
+            view.RootTransform.position = CellAnchor(view.CellX, view.CellY, actor);
+            _worker = view;
+            _worksite = cell;
+            _inlet = inlet;
+            _fitting = fitting;
+            _previousFlip = view.Body.flipX;
+            if (_work == null)
+            {
+                _workBack = WorkPlane("Tool worksite");
+                _workFront = WorkPlane("Tool action");
+                _work = new ToolFieldGuide.WorkArt
+                {
+                    back = new ToolFieldGuide.Sheet(_workBack),
+                    front = new ToolFieldGuide.Sheet(_workFront)
+                };
+            }
+            _work.tool = gesture switch
+            {
+                ToolGesture.FillFlask => Tool.LiquidFlask,
+                ToolGesture.FillClayFlask => Tool.ClayFlask,
+                ToolGesture.FillTonicFlask => Tool.TonicFlask,
+                ToolGesture.PourCup => Tool.GreybladderCup,
+                ToolGesture.HandPump => Tool.HandPump,
+                ToolGesture.SetIntake or ToolGesture.PumpMire => Tool.CampPumpIntake,
+                ToolGesture.CondenseSteam => Tool.SteamCondenser,
+                ToolGesture.DressWithHammer => Tool.Warhammer,
+                ToolGesture.DressWithMallet => Tool.PeatMallet,
+                ToolGesture.ShapeNozzle => Tool.TinkersForge,
+                ToolGesture.SetBench or ToolGesture.WindRod => Tool.CampBench,
+                ToolGesture.PatchRig => Tool.AbandonedFieldWorkRig,
+                ToolGesture.BrewWardOil => Tool.AlchemyStill,
+                ToolGesture.SetStill or ToolGesture.SettleMire => Tool.CampStill,
+                ToolGesture.SetTrough or ToolGesture.ProofGarment => Tool.CampTrough,
+                ToolGesture.CastNet => Tool.KnotflaxCastNet,
+                ToolGesture.Chop => Tool.Hatchet,
+                ToolGesture.Till => Tool.WoodenHoe,
+                ToolGesture.Scrape => Tool.Scraper,
+                ToolGesture.FillSkin => Tool.Waterskin,
+                ToolGesture.FillGourd or ToolGesture.DrinkGourd => material switch
+                {
+                    "SunbladderShell" => Tool.SunbladderShell,
+                    "RaingourdCup" => Tool.RaingourdCup,
+                    _ => Tool.DrawgourdShell
+                },
+                ToolGesture.SetFishTrap or ToolGesture.TakeTrapFish =>
+                    material == "WovenFishTrap" ? Tool.WovenFishTrap : Tool.CampFishTrap,
+                ToolGesture.CutWithDagger => Tool.Dagger,
+                ToolGesture.CutWithSword => Tool.ShortSword,
+                ToolGesture.Screen => Tool.HandSieve,
+                ToolGesture.Winnow => Tool.SeedFrame,
+                ToolGesture.SetTray or ToolGesture.GatherTray => Tool.CampSettlingTray,
+                _ => throw new System.ArgumentOutOfRangeException(nameof(gesture))
+            };
+            // Guide coordinates use a bottom-centre player pivot at (76,44).
+            // Mirror the artwork, never the terrain, for a left-handed reach.
+            Vector3 Relative(Cell at)
+            {
+                var d = CellAnchor(at.X,at.Y) - view.RootTransform.position;
+                if (zone.UpperLayout != null) d.y += ArchwayArt.FootHeight(at) / PixelsPerWorldUnit;
+                return d * PixelsPerWorldUnit;
+            }
+            var delta = Relative(cell);
+            var pivot = fitting != null ? Relative(fitting) : delta;
+            _workFacing = pivot.x < 0 || pivot.x == 0 && _previousFlip ? -1 : 1;
+            var contact = WorkTerrain ? WorkTerrain.ContactPoint(cell,gesture) : new Vector2(0,8);
+            _workX = 76 + Mathf.RoundToInt((delta.x + contact.x) * _workFacing);
+            _workY = 44 + Mathf.RoundToInt(delta.y + contact.y);
+            if (delta.x == 0 && delta.y == 0) { _workX += 7; _workY -= 6; }
+            if (gesture == ToolGesture.CastNet && delta.x != 0) _workX += 4;
+            // The terrain is never flipped. The visible tail is two pixels
+            // east of the creel's centre even on a westward reach.
+            if (gesture == ToolGesture.TakeTrapFish) _workX += _workFacing * FlatPixelFallbackCatalog.CreelTailX;
+            if (inlet != null)
+            {
+                var hose = Relative(inlet);
+                _work.intake = new Vector2(76 + Mathf.RoundToInt(hose.x) * _workFacing, 52 + Mathf.RoundToInt(hose.y));
+                if (fitting != null)
+                    _work.mount = new Vector2(76 + Mathf.RoundToInt(pivot.x) * _workFacing,
+                        44 + Mathf.RoundToInt(pivot.y) + FlatPixelFallbackCatalog.IntakeHeight);
+            }
+            _work.source = material ?? cell.GetTopVisibleObject()?.BlueprintName;
+            _work.drinking = gesture == ToolGesture.DrinkGourd;
+            _work.fixtureFacing = _workFacing;
+            _work.placingFixture = gesture.IsPlacement();
+            if (WorkTerrain && _work.placingFixture)
+            {
+                view.Body.flipX = _workFacing < 0;
+                PositionFixture(_work.InitialFixtureOffset(_workX,_workY));
+            }
+            _work.waterEdge = delta.x == 0 ? 0 : 84;
+            var origin = view.RootTransform.position - new Vector3(76 * _workFacing,44,0) / PixelsPerWorldUnit;
+            _workBack.transform.position = _workFront.transform.position = origin;
+            _workBack.transform.localScale = _workFront.transform.localScale = new Vector3(_workFacing,1,1);
+            _workBack.sortingOrder = view.Body.sortingOrder - 1;
+            _workFront.sortingOrder = view.Body.sortingOrder + 2;
+            if (Application.isPlaying && !_workAudio) _workAudio = FindFirstObjectByType<WorldAudioRuntime>();
+            _workTime = 0;
+            _work.t = .7f;
+            _workBack.enabled = _workFront.enabled = false;
+        }
+
+        private void PositionFixture(Vector2 offset)
+            => WorkTerrain.LowerFixture(new Vector2(offset.x * _workFacing, offset.y));
+
+        private void AdvanceWork(float delta, ref Vector3 scale, ref Quaternion rotation)
+        {
+            // Trim the guide's lead-in and caption hold. Keep every anticipation,
+            // impact and recovery at its relative time in the original sequence.
+            _workTime += delta * ToolPlaybackSpeed;
+            float time = .7f + _workTime * 2.6f;
+            if (time >= 4.98f || !_worksite.IsVisible || !_worksite.Explored
+                || _inlet != null && (!_inlet.IsVisible || !_inlet.Explored)
+                || _fitting != null && (!_fitting.IsVisible || !_fitting.Explored))
+            {
+                EndWork();
+                return;
+            }
+            var view = _worker;
+            if (_workAudio && _workAudio.Player != null) PlayWorkCues(_workAudio.Player, _work.t, time);
+            if (WorkTerrain)
+            {
+                if ((_work.tool is Tool.HandPump or Tool.GreybladderCup || _fitting != null) && time >= ToolFieldGuide.WorkArt.FlowContact)
+                    WorkTerrain.RevealWorkResult();
+                else if (_work.tool == Tool.AbandonedFieldWorkRig && time >= ToolFieldGuide.WorkArt.SealRig)
+                    WorkTerrain.RevealWorkResult();
+                else if (_work.tool == Tool.WoodenHoe)
+                    WorkTerrain.TillPass(time,_workFacing);
+                else if (_work.tool == Tool.Hatchet && time >= 3.28f)
+                    WorkTerrain.RevealWorkResult();
+                else if (_work.tool == Tool.Hatchet && time >= 2.08f)
+                    WorkTerrain.RecoilAtImpact((time - 2.08f) / 2.6f);
+            }
+            _work.t = time;
+            _workBack.enabled = _workFront.enabled = true;
+            _work.WorldFrame(_workX,_workY);
+            if (WorkTerrain && (_work.placingFixture || _work.tool is Tool.CampSettlingTray or Tool.CampFishTrap or Tool.WovenFishTrap))
+            {
+                if (_work.placingFixture && time < ToolFieldGuide.WorkArt.FixtureContact)
+                    PositionFixture(_work.fixtureOffset);
+                else if (time >= ToolFieldGuide.WorkArt.FixtureContact)
+                    WorkTerrain.RevealWorkResult();
+            }
+            if (view.Lids) view.Lids.enabled = false;
+            view.Body.flipX = _workFacing < 0;
+            view.Body.sprite = view.Asset.GetFrame(_work.strike ? EntityVisualState.Attack : EntityVisualState.Idle,
+                EntityVisualFacing.East,0);
+            view.BodyTransform.localPosition += new Vector3((_work.actorX - 76) * _workFacing,
+                _work.actorY - 44,0) / PixelsPerWorldUnit;
+            scale.y *= 1 - _work.crouch * .18f;
+            rotation *= Quaternion.Euler(0,0,_work.lean * _workFacing);
+            float opacity = Mathf.Min(Mathf.Clamp01(_workTime / .075f), Mathf.Clamp01((4.98f - time) / .38f));
+            _workBack.color = _workFront.color = new Color(1,1,1,opacity);
+        }
+
+        // Use the same clips as the lesson, via the game's existing sound pool
+        // and volume settings. The water carrier already emits its own fill cue.
+        private void PlayWorkCues(WorldAudioPlayer player, float before, float now)
+        {
+            bool Crossed(float cue) => before < cue && now >= cue;
+            float pan = .18f * _workFacing;
+            switch (_work.tool)
+            {
+                case Tool.CampBench or Tool.CampStill or Tool.CampTrough when _work.placingFixture:
+                case Tool.CampPumpIntake when _work.placingFixture:
+                    if (Crossed(ToolFieldGuide.WorkArt.FixtureContact)) player.TryPlay(WorldAudioCue.HandleWood,pan);
+                    break;
+                case Tool.Warhammer: case Tool.PeatMallet:
+                    if (Crossed(1.98f) || Crossed(3.29f))
+                        player.TryPlay(_work.tool == Tool.PeatMallet ? WorldAudioCue.HandleWood : WorldAudioCue.WorkForge,pan);
+                    break;
+                case Tool.CampBench:
+                    if (Crossed(1.98f)) player.TryPlay(WorldAudioCue.HandleWood,pan);
+                    if (Crossed(3.29f)) player.TryPlay(WorldAudioCue.HandleMetal,pan);
+                    break;
+                case Tool.AlchemyStill: case Tool.CampStill:
+                    if (Crossed(1.65f)) player.TryPlay(WorldAudioCue.WaterPour,pan);
+                    if (Crossed(3.25f)) player.TryPlay(WorldAudioCue.WaterFill,pan);
+                    break;
+                case Tool.CampTrough:
+                    if (Crossed(1.81f)) player.TryPlay(WorldAudioCue.WaterPour,pan);
+                    break;
+                case Tool.TinkersForge:
+                    if (Crossed(3.29f)) player.TryPlay(WorldAudioCue.HandleMetal,pan);
+                    break;
+                case Tool.SteamCondenser:
+                    if (Crossed(2.46f)) player.TryPlay(WorldAudioCue.WaterFill,pan);
+                    break;
+                case Tool.CampPumpIntake:
+                case Tool.HandPump:
+                    if (Crossed(1.71f) || Crossed(2.45f) || Crossed(3.19f))
+                        player.TryPlay(WorldAudioCue.HandleWood,pan);
+                    if (Crossed(ToolFieldGuide.WorkArt.FlowContact)) player.TryPlay(WorldAudioCue.WaterPour,pan);
+                    break;
+                case Tool.LiquidFlask: case Tool.ClayFlask: case Tool.TonicFlask:
+                    if (_work.source != "water" && Crossed(2.1f)) player.TryPlay(WorldAudioCue.WaterFill,pan);
+                    break;
+                case Tool.KnotflaxCastNet:
+                    if (Crossed(1.48f)) player.TryPlayDetail("reed-rustle",pan);
+                    if (Crossed(2.34f)) player.TryPlay(WorldAudioCue.WaterPour,pan);
+                    if (Crossed(3.32f)) player.TryPlay(WorldAudioCue.WaterFill,pan);
+                    break;
+                case Tool.Hatchet:
+                case Tool.WoodenHoe:
+                    if (Crossed(1.86f) || Crossed(3.06f)) player.TryPlay(WorldAudioCue.SwingBlade,pan);
+                    if (Crossed(2.08f) || Crossed(3.28f))
+                    {
+                        if (_work.tool == Tool.Hatchet) player.TryPlay(WorldAudioCue.WorkRepairWood,pan);
+                        else player.TryPlayDetail("reed-rustle",pan);
+                    }
+                    break;
+                case Tool.Dagger:
+                case Tool.ShortSword:
+                    if (Crossed(2.11f) || Crossed(3.27f)) player.TryPlay(WorldAudioCue.HitCutting,pan);
+                    break;
+                case Tool.HandSieve:
+                case Tool.SeedFrame:
+                    for (int i=0; i<5; i++)
+                        if (Crossed(1.46f+i*.39f)) player.TryPlayDetail("reed-rustle",pan);
+                    break;
+                case Tool.CampFishTrap:
+                case Tool.WovenFishTrap:
+                    if (Crossed(ToolFieldGuide.WorkArt.FixtureContact))
+                        player.TryPlay(_work.placingFixture ? WorldAudioCue.HandleWood : WorldAudioCue.WaterFill,pan);
+                    break;
+                case Tool.CampSettlingTray:
+                    if (Crossed(ToolFieldGuide.WorkArt.FixtureContact))
+                        player.TryPlay(_work.placingFixture ? WorldAudioCue.HandleWood : WorldAudioCue.HarvestMineral,pan);
+                    break;
+                case Tool.Scraper:
+                    if (Crossed(2.4f)) player.TryPlay(WorldAudioCue.HarvestMineral,pan);
+                    break;
+            }
+        }
+
+        private void EndWork()
+        {
+            if (_worker == null) return;
+            if (WorkTerrain) WorkTerrain.RevealWorkResult();
+            _worker.Body.flipX = _previousFlip;
+            _workBack.enabled = _workFront.enabled = false;
+            _worksite = _inlet = _fitting = null;
+            _worker = null;
+        }
+
+        private void DisposeWork()
+        {
+            EndWork();
+            _work?.front.Dispose();
+            _work?.back.Dispose();
+            if (_workFront) DestroyOwned(_workFront.gameObject);
+            if (_workBack) DestroyOwned(_workBack.gameObject);
+            _work = null;
+        }
+    }
+}

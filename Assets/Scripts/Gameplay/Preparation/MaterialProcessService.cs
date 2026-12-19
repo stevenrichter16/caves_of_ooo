@@ -382,6 +382,35 @@ namespace CavesOfOoo.Core
                 message = $"You winnow {units} {sourceName} and get {output}.";
             }
             PreparationActions.Complete(tx,actor,input,command,message);
+            // Use the resolved work provider. The same cut accepts several blades,
+            // and a carried sieve can substitute for the public frame.
+            var recipe = plan.Definition;
+            var tool = plan.WorkTool?.BlueprintName;
+            ToolGesture? gesture = recipe.Id switch
+            {
+                "point" when plan.StationKind == AnvilWorkPart.Kind && tool == "Warhammer" => ToolGesture.DressWithHammer,
+                "point" when plan.StationKind == AnvilWorkPart.Kind && tool == WeaponForgingService.ForgedWeaponBlueprintName => ToolGesture.DressWithMallet,
+                "make_discharge_rod" when plan.Station?.BlueprintName == "CampBench" => ToolGesture.WindRod,
+                "make_ward_oil" when plan.Station?.BlueprintName is "AlchemyStill" or "CampStill" => ToolGesture.BrewWardOil,
+                "make_hearth_nozzle" when plan.Station.BlueprintName == "TinkersForge" => ToolGesture.ShapeNozzle,
+                "cut_binding" or "reclaim_leather_armor" when tool == "Dagger" => ToolGesture.CutWithDagger,
+                "cut_binding" or "reclaim_leather_armor" when tool == "ShortSword" => ToolGesture.CutWithSword,
+                "screen_quarry_sweepings" when tool == "HandSieve" => ToolGesture.Screen,
+                "winnow_knotflax_seed" when plan.Station.HasPart<SeedFramePart>() => ToolGesture.Winnow,
+                "winnow_knotflax_seed" when tool == "HandSieve" && !plan.IsShelteredWinnow => ToolGesture.Screen,
+                _ => null
+            };
+            if (gesture is ToolGesture action)
+            {
+                bool atStation = action is ToolGesture.Winnow or ToolGesture.DressWithHammer
+                    or ToolGesture.DressWithMallet or ToolGesture.ShapeNozzle
+                    or ToolGesture.WindRod or ToolGesture.BrewWardOil;
+                var site = zone.GetEntityCell(atStation ? plan.Station : actor);
+                string material = action == ToolGesture.Winnow
+                    ? (quote.RetainsChaff ? SeedFramePart.Chaff : SeasonalSeedSite.Output)
+                    : recipe.SourceBlueprint;
+                tx.AfterCommit(() => EntityVisualHooks.EmitTool(actor, zone, site, action, material));
+            }
             foreach(var owner in participants)
             {var captured=owner;tx.AfterCommit(()=>Emit(captured,"MaterialProcessCompleted",quote));}
             return true;
