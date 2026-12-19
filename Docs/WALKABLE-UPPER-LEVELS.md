@@ -31,7 +31,11 @@ Every raised area must be reachable from ordinary ground and have a way back. Re
 
 For every rise, name who uses it and what changes if the ground is flat. A useful route, harvest, refuge or work surface for a player or creature is enough. Combine uses where the place supports them. Demonstrate an AI use with an actual actor. Repair or skip placements that fail either requirement. Before allowing support removal, protect the final route or provide a second one.
 
-**One block high, everywhere.** The only positions are on the ground and one block above it. A staircase always joins the ground to that single upper height. Never stack platforms or run stairs from one top to a higher top. When a chunk would benefit from more high ground, redesign the layout to fit separate platforms with a stretch of ordinary ground between them. Verify each platform independently for access, use and return after population and Continue.
+**One walkable level above ground.** The player can stand on the ground or one block above it. A staircase always joins the ground to that single upper height. Never stack platforms or run stairs from one top to a higher top. When a chunk would benefit from more high ground, redesign the layout to fit separate platforms with a stretch of ordinary ground between them. Verify each platform independently for access, use and return after population and Continue.
+
+**Buildings on platforms.** Houses, workshops and infrastructure can stand on a raised surface. Their walls, blocks, beams and roofs may extend higher. The entrance, interior floor and usable workstations stay at platform height. No wall cap, roof, stair, ladder or other route can give the player a walkable cell above that level.
+
+When fitting a building, account for its solid footprint before proving access. Walk from ground to the door, use the interior, then return to ground. Check the routes around the building and to every other usable part of the platform after population and Continue. Keep an exit available when a door closes or an occupant stands in the way.
 
 **Follow the terrain.** A bank can run the length of a field, turn around a grove or take up most of a chunk. Give a small isolated rise a reason for its separation. Prefer a hillside that follows an existing route, a working yard or a shoreline. Look at each variation separately. Keep enough usable low ground to get around the bank.
 
