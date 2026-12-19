@@ -50,6 +50,10 @@ namespace CavesOfOoo.Core
     [Serializable]
     public class Damage
     {
+        internal int MomentumClassPoints;
+        public int AfflictionChance(int baseline) =>
+            CombatMomentum.AfflictionChance(baseline, MomentumClassPoints);
+
         [NonSerialized] public MeleeStrikeProvenance Provenance;
 
         // Backing field is public for parity with Qud's _Amount, which save

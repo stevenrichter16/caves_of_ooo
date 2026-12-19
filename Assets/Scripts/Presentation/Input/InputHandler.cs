@@ -579,6 +579,14 @@ namespace CavesOfOoo.Rendering
                 && _pauseMenuUI?.IsOpen != true && InputHelper.GetKeyboardKeyDown(KeyCode.F2))
             { OpenLogHistory(); return; }
 
+            if (_inputState == InputState.Normal && _pauseMenuUI?.IsOpen != true
+                && InputHelper.GetKeyboardKeyDown(KeyCode.F3))
+            {
+                var progress = CombatMomentum.Overview(PlayerEntity);
+                OpenDecisionReaderWithPresentation(progress.ToPlainText(), progress);
+                return;
+            }
+
             if (_inputState == InputState.LookMode)
             {
                 HandleLookModeInput();

@@ -28,7 +28,7 @@ namespace CavesOfOoo.Skills
             if (ctx.ActualDamage <= 0) return;
             if (ctx.Defender == null || ctx.Rng == null) return;
 
-            if (ctx.Rng.Next(100) >= CHANCE_PERCENT) return;
+            if (ctx.Rng.Next(100) >= ctx.Damage.AfflictionChance(CHANCE_PERCENT)) return;
 
             ctx.Defender.ApplyEffect(new HobbledEffect(DURATION), ctx.Attacker, ctx.Zone);
         }

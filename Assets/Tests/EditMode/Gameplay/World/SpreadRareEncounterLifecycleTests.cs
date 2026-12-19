@@ -26,6 +26,8 @@ namespace CavesOfOoo.Tests
         bool Lunge()=>leader.GetPart<CombatTacticsPart>().TryUseAbility(player,zone,new DensityCombatFixture.LowRandom());
         [Test] public void ExactAuthoredSwordExecutesReachWithoutMovementAndKeepsRealCooldown()
         {
+            // Combat hides a move name when its source is outside the visible area.
+            zone.GetCell(10,10).Explored=zone.GetCell(10,10).IsVisible=true;
             Assert.AreEqual(35,leader.GetPart<CombatTacticsPart>().AbilityChance);
             Assert.IsTrue(Lunge());Assert.AreEqual((10,10),zone.GetEntityPosition(leader));
             Assert.AreEqual(LongBlades_Lunge.COOLDOWN,Ability.CooldownRemaining,"the swing pays the real cooldown");Assert.IsFalse(Lunge());

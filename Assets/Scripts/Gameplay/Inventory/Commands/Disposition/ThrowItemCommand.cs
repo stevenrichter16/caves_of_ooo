@@ -158,7 +158,10 @@ namespace CavesOfOoo.Core.Inventory.Commands
             string projectile = view.HiddenSource ? "an object" : unit.GetDisplayName();
             if (view.WithholdResult && !view.HiddenSource)
                 MessageLog.Add($"{view.Source} throws {projectile} at something.");
-            if (!RollThrowAccuracy(actor,unit,target,_rng) && !ThrowingRules.RetryPhysicalAccuracy(launch,actor,_rng))
+            var weapon = unit.GetPart<MeleeWeaponPart>();
+            var momentum = CombatMomentum.Attack(actor, target, weapon, true, view.HiddenTarget);
+            if (!RollThrowAccuracy(actor,unit,target,_rng) && !ThrowingRules.RetryPhysicalAccuracy(launch,actor,_rng)
+                && !momentum.RecoverMiss(_rng))
             {
                 if (!view.WithholdResult) MessageLog.Add($"{view.Source} throws {projectile} at {view.Target}, but misses!");
                 return;
@@ -171,8 +174,8 @@ namespace CavesOfOoo.Core.Inventory.Commands
                         : $"{view.Source}'s thrown {projectile} fails to penetrate {view.Target}'s armor.");
                 return;
             }
-            var damage = new Damage(raw); damage.AddAttribute("Thrown");
-            var weapon = unit.GetPart<MeleeWeaponPart>();
+            var damage = new Damage(raw) { MomentumClassPoints = momentum.ClassPoints };
+            damage.AddAttribute("Thrown");
             if (!string.IsNullOrEmpty(weapon?.Attributes)) damage.AddAttributes(weapon.Attributes);
             int before = target.GetStatValue("Hitpoints",0);
             CombatSystem.ApplyThrownDamage(target,damage,actor,zone,

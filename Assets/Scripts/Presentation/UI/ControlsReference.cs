@@ -42,6 +42,7 @@ namespace CavesOfOoo.Rendering
             new Row("< / Shift+,", "stairs up; from the surface, open the world map"),
             new Row("> / Shift+.", "stairs down; on the world map, enter the selected destination"),
             new Row("World map: !", "named settlement; move onto its marker, then > to enter"),
+            new Row("F3", "combat momentum and permanent levels"),
             new Row("F1 / ?", "this controls list"),
         };
 

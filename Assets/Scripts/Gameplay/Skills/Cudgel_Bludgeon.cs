@@ -27,7 +27,7 @@ namespace CavesOfOoo.Skills
             // a deliberate Conk/Slam. Other stun sources retain their contracts.
             if (ctx.Defender.HasEffect<StunnedEffect>()) return;
 
-            if (ctx.Rng.Next(100) >= CHANCE_PERCENT) return;
+            if (ctx.Rng.Next(100) >= ctx.Damage.AfflictionChance(CHANCE_PERCENT)) return;
 
             int duration = ctx.Rng.Next(DURATION_MIN, DURATION_MAX + 1);
             ctx.Defender.ApplyEffect(new StunnedEffect(duration, SAVE_TARGET, ctx.Rng), ctx.Attacker, ctx.Zone);

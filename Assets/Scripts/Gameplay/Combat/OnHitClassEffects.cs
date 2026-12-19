@@ -75,24 +75,24 @@ namespace CavesOfOoo.Core
             // Bludgeoning → Stunned. Uses Damage.IsBludgeoningDamage() which
             // matches both "Bludgeoning" and "Cudgel" attributes (Damage.cs:131).
             if (damage.IsBludgeoningDamage())
-                TryApplyStunned(defender, attacker, zone, rng);
+                TryApplyStunned(defender, attacker, zone, rng, damage.AfflictionChance(BLUDGEONING_STUN_CHANCE_PERCENT));
 
             // Cutting → Bleeding. No IsCuttingDamage() helper exists; check
             // attribute directly. Bleeding ticks at start-of-turn and saves out.
             if (damage.HasAttribute("Cutting"))
-                TryApplyBleeding(defender, attacker, zone, rng);
+                TryApplyBleeding(defender, attacker, zone, rng, damage.AfflictionChance(CUTTING_BLEED_CHANCE_PERCENT));
 
             // Piercing → Confused. ConfusedEffect.CanApply rejects stacking,
             // so re-applying to an already-confused target is a silent no-op.
             if (damage.HasAttribute("Piercing"))
-                TryApplyConfused(defender, attacker, zone, rng);
+                TryApplyConfused(defender, attacker, zone, rng, damage.AfflictionChance(PIERCING_CONFUSE_CHANCE_PERCENT));
         }
 
-        private static void TryApplyStunned(Entity defender, Entity source, Zone zone, Random rng)
+        private static void TryApplyStunned(Entity defender, Entity source, Zone zone, Random rng, int chance)
         {
             int roll = rng.Next(100);
-            bool fired = roll < BLUDGEONING_STUN_CHANCE_PERCENT;
-            EmitClassEffectRollDiag(defender, source, "Stunned", roll, BLUDGEONING_STUN_CHANCE_PERCENT, fired);
+            bool fired = roll < chance;
+            EmitClassEffectRollDiag(defender, source, "Stunned", roll, chance, fired);
             if (!fired) return;
             // Toughness save each turn to shake off early (user-directed,
             // 2026-07-19); the duration stays the hard ceiling.
@@ -101,22 +101,22 @@ namespace CavesOfOoo.Core
                 source, zone);
         }
 
-        private static void TryApplyBleeding(Entity defender, Entity source, Zone zone, Random rng)
+        private static void TryApplyBleeding(Entity defender, Entity source, Zone zone, Random rng, int chance)
         {
             int roll = rng.Next(100);
-            bool fired = roll < CUTTING_BLEED_CHANCE_PERCENT;
-            EmitClassEffectRollDiag(defender, source, "Bleeding", roll, CUTTING_BLEED_CHANCE_PERCENT, fired);
+            bool fired = roll < chance;
+            EmitClassEffectRollDiag(defender, source, "Bleeding", roll, chance, fired);
             if (!fired) return;
             defender.ApplyEffect(
                 new BleedingEffect(CUTTING_BLEED_SAVE_TARGET, CUTTING_BLEED_DAMAGE_DICE, rng),
                 source, zone);
         }
 
-        private static void TryApplyConfused(Entity defender, Entity source, Zone zone, Random rng)
+        private static void TryApplyConfused(Entity defender, Entity source, Zone zone, Random rng, int chance)
         {
             int roll = rng.Next(100);
-            bool fired = roll < PIERCING_CONFUSE_CHANCE_PERCENT;
-            EmitClassEffectRollDiag(defender, source, "Confused", roll, PIERCING_CONFUSE_CHANCE_PERCENT, fired);
+            bool fired = roll < chance;
+            EmitClassEffectRollDiag(defender, source, "Confused", roll, chance, fired);
             if (!fired) return;
             defender.ApplyEffect(new ConfusedEffect(PIERCING_CONFUSE_DURATION), source, zone);
         }

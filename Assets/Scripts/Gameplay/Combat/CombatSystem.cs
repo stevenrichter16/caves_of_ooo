@@ -312,6 +312,7 @@ namespace CavesOfOoo.Core
             // across all of attacker's owned skills (Expertise contributes
             // here in WSP3.4). Default 0 for skills that don't override.
             int hitRoll = DiceRoller.Roll(20, rng);
+            var momentum = CombatMomentum.Attack(attacker, defender, weapon, false, view.HiddenTarget);
             int agilityMod = StatUtils.GetModifier(attacker, "Agility");
             int skillHitBonus = CavesOfOoo.Skills.SkillEventDispatcher
                 .GetSkillHitModifier(attacker, weapon) + VaultPoiseEffect.ConsumeHitBonus(attacker, defender, zone)
@@ -400,9 +401,10 @@ namespace CavesOfOoo.Core
             // wielded weapon has the Piercing attribute.
             int skillPenBonus = CavesOfOoo.Skills.SkillEventDispatcher
                 .GetSkillPenetrationModifier(attacker, weapon);
-            int bonus = strMod + penBonus + skillPenBonus;
+            int momentumPenBonus = momentum.Penetration(rng);
+            int bonus = strMod + penBonus + skillPenBonus + momentumPenBonus;
             int effectiveMaxStrBonus = (maxStrBonus < 0) ? LEGACY_UNCAPPED_MAX_STR_BONUS : maxStrBonus;
-            int maxBonus = effectiveMaxStrBonus + penBonus + skillPenBonus;
+            int maxBonus = effectiveMaxStrBonus + penBonus + skillPenBonus + momentumPenBonus;
             int av = hitPart != null ? GetPartAV(defender, hitPart) : GetAV(defender);
 
             // Phase D: critical hits (nat-20). Mirror Qud's Combat.cs:1106-1140 —
@@ -445,6 +447,7 @@ namespace CavesOfOoo.Core
                         weaponPenBonus = penBonus,
                         strMod = strMod,
                         skillPenBonus = skillPenBonus,
+                        momentumPenBonus,
                         critPenBonus = critPenBonus,
                         totalBonus = bonus + critPenBonus,
                         maxBonus = maxBonus + critMaxBonus,
@@ -463,7 +466,7 @@ namespace CavesOfOoo.Core
             // Damage — build a typed Damage with attributes from the weapon
             // (Phase C of the Qud-parity port). Attributes flow through ApplyDamage
             // and are observable by listeners (Phase E will use them for resistances).
-            Damage damage = new Damage(0) { Provenance=provenance };
+            Damage damage = new Damage(0) { Provenance=provenance, MomentumClassPoints=momentum.ClassPoints };
             damage.AddAttribute("Melee");
             damage.AddAttribute(statName);                      // e.g. "Strength"
             if (weapon != null && !string.IsNullOrEmpty(weapon.Attributes))

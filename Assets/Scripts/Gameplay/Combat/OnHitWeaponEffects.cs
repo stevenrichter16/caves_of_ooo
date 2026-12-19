@@ -43,7 +43,8 @@ namespace CavesOfOoo.Core
                 // Independent chance roll per spec — each effect can fire
                 // independently of others on the same weapon.
                 int roll = rng.Next(100);
-                bool rolledSuccess = roll < spec.ChancePercent;
+                int chance = damage?.AfflictionChance(spec.ChancePercent) ?? spec.ChancePercent;
+                bool rolledSuccess = roll < chance;
 
                 // Docs/COMBAT-AUDIT-BUGFIX-PLAN-2026-07.md SM10/D7.
                 if (Diag.IsChannelEnabled("damage"))
@@ -57,7 +58,7 @@ namespace CavesOfOoo.Core
                         {
                             effectName = spec.EffectName,
                             roll = roll,
-                            chancePercent = spec.ChancePercent,
+                            chancePercent = chance,
                             fired = rolledSuccess
                         });
                 }

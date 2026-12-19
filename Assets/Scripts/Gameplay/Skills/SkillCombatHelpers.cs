@@ -370,7 +370,9 @@ namespace CavesOfOoo.Skills
             var provenance=parent.IsEmpty?MeleeStrikeProvenance.Action(MeleeStrikeOrigin.GuaranteedDamage).Child(MeleeStrikeOrigin.GuaranteedDamage)
                 :parent.Child(MeleeStrikeOrigin.BonusDamage);
             using var damageScope=new MeleeStrikeScope(provenance);
-            var damage = new Damage(rawDamage){Provenance=provenance};
+            var practice = CombatMomentum.Attack(attacker, target, weapon, false,
+                MessageLog.HiddenFromTraveler(target, zone), bonusDamage: !parent.IsEmpty);
+            var damage = new Damage(rawDamage){Provenance=provenance, MomentumClassPoints=practice.ClassPoints};
             damage.AddAttribute("Melee");
             if (weapon != null && !string.IsNullOrEmpty(weapon.Attributes))
                 damage.AddAttributes(weapon.Attributes);

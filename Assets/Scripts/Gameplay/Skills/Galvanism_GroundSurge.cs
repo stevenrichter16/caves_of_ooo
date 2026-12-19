@@ -132,7 +132,8 @@ namespace CavesOfOoo.Skills
                 if (target.GetStatValue("Hitpoints") <= 0) continue;
                 survivors++;
 
-                if (ctx.Rng != null && ctx.Rng.Next(100) < ELECTRIFY_PERCENT)
+                if (ctx.Rng != null && ctx.Rng.Next(100) < CombatMomentum.AfflictionChance(ELECTRIFY_PERCENT,
+                    CombatMomentum.Points(actor, CombatMomentum.Discipline.Magic, CombatMomentum.Family.Galvanism)))
                 {
                     target.ApplyEffect(
                         new ElectrifiedEffect(charge: ELECTRIFY_CHARGE), actor, ctx.Zone);

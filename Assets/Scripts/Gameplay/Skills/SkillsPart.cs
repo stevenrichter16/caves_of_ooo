@@ -418,7 +418,10 @@ namespace CavesOfOoo.Skills
         private void CommitSkillCooldown(ActivatedAbilitiesPart abilities, BaseSkillPart skill,
             string command, ActivatedAbility original)
         {
-            original.CooldownRemaining = original.MaxCooldown;
+            int recovery = skill is SpellSkillPart
+                ? CombatMomentum.Cast(ParentEntity, skill.GetType().Name, original.MaxCooldown)
+                : original.MaxCooldown;
+            original.CooldownRemaining = recovery;
             if (abilities.GetAbility(original.ID) == original || skill is ThrowingSkillPart
                 || original.MaxCooldown <= 0) return;
 
@@ -428,12 +431,12 @@ namespace CavesOfOoo.Skills
             {
                 var replacement = abilities.GetAbility(current.ActivatedAbilityID);
                 if (replacement != null && replacement.Command == command)
-                    replacement.CooldownRemaining = Math.Max(replacement.CooldownRemaining,original.MaxCooldown);
+                    replacement.CooldownRemaining = Math.Max(replacement.CooldownRemaining,recovery);
                 return;
             }
 
             var detached = DetachedSkills.Find(s => s.SkillClass == type.Name && s.AbilityID == original.ID);
-            if (detached != null) detached.Cooldown = Math.Max(detached.Cooldown,original.MaxCooldown);
+            if (detached != null) detached.Cooldown = Math.Max(detached.Cooldown,recovery);
         }
 
         // ── Diag plumbing for skill activation (added post-bug-fix) ──────
