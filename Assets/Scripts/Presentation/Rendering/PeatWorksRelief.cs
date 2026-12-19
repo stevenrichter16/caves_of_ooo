@@ -144,6 +144,9 @@ namespace CavesOfOoo.Rendering
 
         internal Tile UpperBody(Entity e) => e.BlueprintName switch
         {
+            "CharmFlowers" when flowerMeadow && e.SpatialZone is Zone z && z.HasBellflower &&
+                z.GetEntityCell(e) is {Level:WalkLevel.Upper} c && e.GetIntProperty(SpreadMeadowBuilder.BankKey) is 1 or 2
+                => At(PeatWorksPalette.Bells+12*(e.GetIntProperty(SpreadMeadowBuilder.BankKey)-1)+Pattern(c.X,c.Y)%12),
             "Sack" when e.GetPart<DestructiblePart>() is not { Gone:true } => At(PeatWorksPalette.Bag),
             "HollowLog" when grove && GroveProp(e) => At(PeatWorksPalette.ChoirLog),
             "ChoirTendril" => At(PeatWorksPalette.Voice),

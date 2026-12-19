@@ -23,7 +23,10 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(count,all.Count(Flower));
             Assert.AreEqual(count,all.Count(e=>Flower(e)&&e.GetIntProperty(Bank)>0));
             Assert.False(all.Any(e=>e.BlueprintName=="FlowerField"));
-            bool At(int x,int y,string bp)=>z.GetCell(x,y).Objects.Any(e=>e.BlueprintName==bp);
+            // Stock identity and map coordinates survive a lift. Its physical
+            // floor must agree with the supporting terrain.
+            bool At(int x,int y,string bp)=>z.GetCell(x,y,z.GetCell(x,y).IsFoundation ? WalkLevel.Upper : WalkLevel.Ground)
+                .Objects.Any(e=>e.BlueprintName==bp);
             if(id==Grove)
             {
                 Assert.AreEqual(2,m.Exploration.DispositionFor(id));
@@ -71,7 +74,7 @@ namespace CavesOfOoo.Tests
                     string prior=plan.ObjectAt(x,y);
                     if(prior=="CharmFlowers")original++;
                     if(prior is "Tree" or "Bush" && !c.Objects.Any(e=>e.BlueprintName==prior))Assert.Fail(id+" lost "+prior);
-                    var flower=c.Objects.SingleOrDefault(Flower);
+                    var flower=(c.IsFoundation ? z.GetCell(x,y,WalkLevel.Upper) : c).Objects.SingleOrDefault(Flower);
                     if(flower!=null)
                     {
                         bells++;

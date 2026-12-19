@@ -55,7 +55,18 @@ namespace CavesOfOoo.Tests
                 for(int v=y-1;v<=y+1;v++)
                 for(int u=x-1;u<=x+1;u++)
                 {
-                    if(!zone.GetCell(u,v).Objects.Any(e=>e.BlueprintName is "Crate" or "Sack" or "StrongBox" or "BerryBush"
+                    // A meadow trail may end at the foot of a real flight.
+                    // A foundation with goods overhead is not a ground stop.
+                    var foot=zone.GetCell(u,v);
+                    if(zone.HasBellflower && !foot.IsFoundation && zone.UpperLayout.TryStair(u,v,out var top))
+                    {
+                        var landing=zone.StepDestination(foot,top.x,top.y);
+                        Assert.AreEqual(WalkLevel.Upper,landing.Level);
+                        Assert.AreSame(foot,zone.StepDestination(landing,u,v));
+                        stops.Add((u,v));
+                        destination=true;
+                    }
+                    if(!foot.Objects.Any(e=>e.BlueprintName is "Crate" or "Sack" or "StrongBox" or "BerryBush"
                         or "StairsDown" or "RiverShrine" or "HollowStump" or "OverturnedCart" or "Signpost" or "TokenDish"))continue;
                     stops.Add((u,v));
                     destination=true;

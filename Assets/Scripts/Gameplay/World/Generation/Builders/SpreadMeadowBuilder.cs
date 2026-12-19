@@ -172,6 +172,7 @@ namespace CavesOfOoo.Core
                     if(e.BlueprintName is "Tree" or "Bush" && e.GetIntProperty(BankKey)==0)e.SetIntProperty(BankKey,4);
                 }
                 Mark(zone,PathKey,true,1);
+                zone.PendingBellflower=plan;
                 return true;
             }
         }

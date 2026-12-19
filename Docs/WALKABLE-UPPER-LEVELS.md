@@ -167,9 +167,15 @@ A [later art correction](Verification/WorldVisualPass/Headgate/README.md) blends
 
 A sack or crate can anchor a raised packing yard beside the cart track. Walk up from the side to unload and turn towards the field to come down the inset front steps. A separate patch can hold an existing berry bush or a hatchet, with the original ground lane between the two banks. Keep the high thorn screen, gate, crossings and harvest claims intact. The lower road still works when the sack is empty and every upper area has two stairways of its own. [See the shared gate and the long corner](Verification/WorldVisualPass/Headgate/README.md).
 
+## Bellflower · Flower Meadow
+
+The trail through the flowering fork touches a set of front steps. The bank carries the original sign and dish. An east stair leads back to the field. In the crescent the trail ends at a side stair by a provision sack, with a separate descent towards the lilac flowers. A second rise can carry a berry bush in either layout. The flowering tree, hollow stump and routes through the grove remain on the ground. [Compare the two walks](Verification/WorldVisualPass/Bellflower/README.md).
+
+Every exposed side should read as a slope at normal zoom, including the back edge. Trace the grass crest around the outer corners and inside bends. Darken the roots below the grass and the contact with the ground. Leave the turf open into each set of steps. Keep the shading off internal joins, including flat objects such as compost rows.
+
 ## Next playable places
 
-1. **Flower Meadow in the Spread.** Compare the flowering fork at (9,9) and the crescent at (10,9). Preserve the offering place, flowering tree, berry access, crate and visible footpaths. Look for activity that belongs above the hollow while leaving the ground walk useful.
+1. **Fallow in the Spread.** Compare the last gate at (8,9) and the thorn island at (7,11). Protect the work party, shrine, damaged hedges, existing trails and all stairways. Look for a use on the high side of a broken croft.
 2. **Other regions.** Continue [world layout coverage](WORLD-VISUAL-PASS.md) across the Grovelands, Beating and remaining surface types. Try raised courtyards, wall walks and stilt works only where the terrain and activities warrant them. Keep the Blank and protected sites untouched.
 
 Every connected top needs a useful activity or route and a discoverable round trip from reachable ground. Test ordinary movement to every usable part and back after population. Keep approaches and exits clear, including after edits, revisits and Continue. If access or purpose fails, repair the layout or leave it flat. Keep supports protected until their loss can be handled safely. Housing construction, seasonal development and the craftable mire boat stay queued.
