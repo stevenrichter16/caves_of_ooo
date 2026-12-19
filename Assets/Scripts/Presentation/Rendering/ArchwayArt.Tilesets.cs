@@ -119,7 +119,7 @@ namespace CavesOfOoo.Rendering
                 bool eastStair = stair && foot.y == y && foot.x > x;
                 bool nwInner = !west && !north && !plan.TrySupport(x - 1, y - 1, out _);
                 bool neInner = !east && !north && !plan.TrySupport(x + 1, y - 1, out _);
-                bool alt = ((x * 7 + y * 13) & 1) == 1;
+                bool alt = ((((x * 73 + y * 151) ^ (x * 19 - y * 37)) & 3) == 1) || ((((x * 31 + y * 59) >> 2) & 3) == 2);
 
                 if (frontStair)
                 {

@@ -210,386 +210,498 @@ PALETTES = {
     "spread-meadow": {
         "title": "Spread Meadow Grass Bank",
         "kind": "meadow",
-        # Turf ramp: deep cool shadow -> rich mid -> warm sunlit crown
-        "t_deep": 0x2f4d1c,
-        "t_shd":  0x3f6523,
-        "t_mid":  0x537c2a,
-        "t_base": 0x628b31,
-        "t_hi":   0x79a13c,
-        "t_sun":  0x96b84c,
-        "t_rim":  0xb2cc62,
-        # Cliff earth & embedded fieldstone ramp
-        "c_ao":   0x281c14,
-        "c_deep": 0x452d1d,
-        "c_mid":  0x694429,
-        "c_warm": 0x875a35,
-        "c_hi":   0xa87648,
-        "s_shd":  0x5a4c3b,
-        "s_mid":  0x84745c,
-        "s_hi":   0xae9c7c,
-        "s_rim":  0xc9ba98,
-        # Accent: warm meadow flower / root / ground AO
-        "root":   0x543822,
-        "root_hi":0x7d5736,
-        "accent1":0xe4a874,
-        "accent2":0xf4d898,
-        "g_ao":   0x1d2c12,
-        # Timber stair ramp (warm weathered oak)
-        "w_out":  0x2c1b13,
-        "w_shd":  0x583620,
-        "w_mid":  0x875632,
-        "w_top":  0xb9854c,
-        "w_hi":   0xdbb071,
-        "w_sun":  0xf2d498,
-        "worn":   0x907741,
-        "worn_hi":0xad9356,
-        "bg_preview": 0x4b7429,
+        # Bright sunlit golden-green pastoral meadow (hue-shifted yellow in light, cool teal-olive in shade)
+        "t_deep": 0x2a4a20,
+        "t_shd":  0x3d6627,
+        "t_mid":  0x54812d,
+        "t_base": 0x679434,
+        "t_hi":   0x80ad40,
+        "t_sun":  0x9ec452,
+        "t_rim":  0xb7d66b,
+        # Warm clay-loam bank & pale cream limestone cobbles
+        "c_ao":   0x291a16,
+        "c_deep": 0x482c1f,
+        "c_mid":  0x6e442b,
+        "c_warm": 0x8f5d38,
+        "c_hi":   0xb27e4d,
+        "s_shd":  0x645749,
+        "s_mid":  0x91836d,
+        "s_hi":   0xbcb092,
+        "s_rim":  0xd8ceb2,
+        # Delicate meadow clover & lilac/buttercup buds
+        "root":   0x583823,
+        "root_hi":0x865d3b,
+        "accent1":0xc698d4,  # soft bellflower lilac
+        "accent2":0xf6e29c,  # warm buttercup cream
+        "g_ao":   0x1a2b13,
+        # Warm seasoned golden-oak timber stairs (selective warm-umber outline, no harsh black!)
+        "w_out":  0x3b2318,
+        "w_shd":  0x6a4127,
+        "w_mid":  0x946139,
+        "w_top":  0xbd8951,
+        "w_hi":   0xdab072,
+        "w_sun":  0xf0d296,
+        "worn":   0x8c7844,
+        "worn_hi":0xa89258,
+        "bg_preview": 0x4c752b,
     },
     "grovelands-moss": {
         "title": "Grovelands Mossy Root Bank",
         "kind": "moss",
-        # Deep forest moss ramp (matches Loamyard / Springwell live ground)
-        "t_deep": 0x1d2f18,
-        "t_shd":  0x2c451e,
-        "t_mid":  0x3c5a25,
-        "t_base": 0x4b6a2c,
-        "t_hi":   0x628036,
-        "t_sun":  0x7e9944,
-        "t_rim":  0x9cb258,
-        # Rich damp loam & pale fungal root strata
-        "c_ao":   0x1a1412,
-        "c_deep": 0x322119,
-        "c_mid":  0x4c3324,
-        "c_warm": 0x674731,
-        "c_hi":   0x825d3e,
-        "s_shd":  0x473c2e,
-        "s_mid":  0x6b5c47,
-        "s_hi":   0x918065,
-        "s_rim":  0xb3a182,
-        # Fungal amber caps & pale choir-root accents
-        "root":   0x5d4935,
-        "root_hi":0x8d7758,
-        "accent1":0xc96b2c,
-        "accent2":0xeba148,
-        "g_ao":   0x131e10,
-        # Dark weathered cedar stairs
-        "w_out":  0x211511,
-        "w_shd":  0x462c1c,
-        "w_mid":  0x6f482b,
-        "w_top":  0x9a6d42,
-        "w_hi":   0xbe935e,
-        "w_sun":  0xdab782,
-        "worn":   0x6c5933,
-        "worn_hi":0x877142,
-        "bg_preview": 0x3b4d22,
+        # Lush cool emerald-pine forest moss (distinctly cooler/deeper blue-green than Spread Meadow!)
+        "t_deep": 0x162b20,
+        "t_shd":  0x223f29,
+        "t_mid":  0x2f5331,
+        "t_base": 0x3d6639,
+        "t_hi":   0x517d45,
+        "t_sun":  0x6d9955,
+        "t_rim":  0x8ab36a,
+        # Rich cool-umber damp humus & pale mycelium-wrapped roots
+        "c_ao":   0x181316,
+        "c_deep": 0x2e1f20,
+        "c_mid":  0x48302a,
+        "c_warm": 0x644437,
+        "c_hi":   0x805b47,
+        "s_shd":  0x3e3b38,
+        "s_mid":  0x5f5c52,
+        "s_hi":   0x838070,
+        "s_rim":  0xa7a38d,
+        # Glowing amber shelf-fungi & pale roots
+        "root":   0x625040,
+        "root_hi":0x97846b,
+        "accent1":0xc96c2b,  # shelf-fungus rust-amber
+        "accent2":0xf0ae4e,  # sunlit spore-cap gold
+        "g_ao":   0x101c14,
+        # Weathered dark-cedar forest stairs
+        "w_out":  0x251a18,
+        "w_shd":  0x493329,
+        "w_mid":  0x6d4e3b,
+        "w_top":  0x916e51,
+        "w_hi":   0xb28f6c,
+        "w_sun":  0xccb08b,
+        "worn":   0x5c5138,
+        "worn_hi":0x756847,
+        "bg_preview": 0x2f4425,
     },
     "sodden-peat": {
         "title": "Sodden Peat Rim & Knoll",
         "kind": "peat",
-        # Damp olive-sedge marsh turf (harmonized with sodden-ground.png, NO 1px black wireframe!)
-        "t_deep": 0x26351c,
-        "t_shd":  0x364b25,
-        "t_mid":  0x48622f,
-        "t_base": 0x577338,
-        "t_hi":   0x6d8943,
-        "t_sun":  0x87a052,
-        "t_rim":  0xa4b868,
-        # Dark wet cut-peat layers & reed-root strata
-        "c_ao":   0x181311,
-        "c_deep": 0x2e1e17,
-        "c_mid":  0x4a3121,
-        "c_warm": 0x67462d,
-        "c_hi":   0x845e3c,
-        "s_shd":  0x243027,  # wet peat seep band
-        "s_mid":  0x593d29,  # horizontal peat cut
-        "s_hi":   0x7a5738,
-        "s_rim":  0x9b744d,
-        # Reed tufts & marsh bog-pegs
-        "root":   0x432b1c,
-        "root_hi":0x704d31,
-        "accent1":0x8a9c4a,
-        "accent2":0xc0b96e,
-        "g_ao":   0x132014,
-        # Wet driftwood/boardwalk timber stairs
-        "w_out":  0x221712,
-        "w_shd":  0x493221,
-        "w_mid":  0x725135,
-        "w_top":  0x9c764e,
-        "w_hi":   0xbe986b,
-        "w_sun":  0xd9ba8e,
-        "worn":   0x725b37,
-        "worn_hi":0x8e7448,
-        "bg_preview": 0x4f6d2e,
+        # Damp desaturated olive-ochre bog sedge (distinctly marshier & greyer-olive than Meadow/Moss!)
+        "t_deep": 0x25301f,
+        "t_shd":  0x38462a,
+        "t_mid":  0x4c5c34,
+        "t_base": 0x5d6e3d,
+        "t_hi":   0x73844a,
+        "t_sun":  0x8d9c5c,
+        "t_rim":  0xa6b372,
+        # Dark wet cut-peat slabs & cool slate capillary tide line
+        "c_ao":   0x151314,
+        "c_deep": 0x281b17,
+        "c_mid":  0x422c21,
+        "c_warm": 0x5d3f2d,
+        "c_hi":   0x79563c,
+        "s_shd":  0x1d2b2b,  # dark wet bog waterline
+        "s_mid":  0x2c3f3d,  # damp peat-seep slate
+        "s_hi":   0x6a4f38,  # cut peat edge
+        "s_rim":  0x8b6a4b,
+        # Marsh reeds & bog stakes
+        "root":   0x433325,
+        "root_hi":0x6e5942,
+        "accent1":0x979e54,  # dry reed stalk
+        "accent2":0xcac47e,  # seed plume tip
+        "g_ao":   0x131e19,
+        # Cool weathered driftwood-grey boardwalk stairs (completely distinct from warm oak!)
+        "w_out":  0x232221,
+        "w_shd":  0x46443f,
+        "w_mid":  0x6a665d,
+        "w_top":  0x8d887a,
+        "w_hi":   0xaca695,
+        "w_sun":  0xc9c3b0,
+        "worn":   0x685b3f,
+        "worn_hi":0x827350,
+        "bg_preview": 0x455a30,
     },
     "beating-sandstone": {
         "title": "Beating Sandstone & Salt Shelf",
         "kind": "sandstone",
-        # Sun-baked ochre / pale salt crust ramp (harmonized with beating-materials.png)
-        "t_deep": 0x85522f,
-        "t_shd":  0xa46b3b,
-        "t_mid":  0xc2874c,
-        "t_base": 0xd69f5f,
-        "t_hi":   0xe5b777,
-        "t_sun":  0xf2ce91,
-        "t_rim":  0xfbe3b6,
-        # Terracotta-to-umber stratified sandstone cliff
-        "c_ao":   0x381c16,
-        "c_deep": 0x5c2e20,
-        "c_mid":  0x84442a,
-        "c_warm": 0xa85b35,
-        "c_hi":   0xc97b46,
-        "s_shd":  0x703925,
-        "s_mid":  0xb36c3e,
-        "s_hi":   0xd89456,
-        "s_rim":  0xefc184,
-        # Pale salt crust veins & drifted sand
-        "root":   0x764228,
-        "root_hi":0xc78d56,
-        "accent1":0xead6ac,
-        "accent2":0xfaf0d4,
-        "g_ao":   0x422518,
-        # Cut sandstone stairs
-        "w_out":  0x44231a,
-        "w_shd":  0x773f28,
-        "w_mid":  0xa35e36,
-        "w_top":  0xcf8e52,
-        "w_hi":   0xe8b574,
-        "w_sun":  0xf8d9a2,
-        "worn":   0xc98f52,
-        "worn_hi":0xe0ad6c,
+        # Sun-bleached ochre flagstone & drifted cream sand (cool plum-umber shadow shift!)
+        "t_deep": 0x7b4932,
+        "t_shd":  0x9d643e,
+        "t_mid":  0xbc824e,
+        "t_base": 0xd39e62,
+        "t_hi":   0xe4b67a,
+        "t_sun":  0xf1cd95,
+        "t_rim":  0xf9e2b8,
+        # Sculpted terracotta-to-plum-umber desert mesa strata
+        "c_ao":   0x381b1c,
+        "c_deep": 0x5c2b24,
+        "c_mid":  0x83412d,
+        "c_warm": 0xa85937,
+        "c_hi":   0xc97b49,
+        "s_shd":  0x70392a,
+        "s_mid":  0xb36b40,
+        "s_hi":   0xd89458,
+        "s_rim":  0xefc085,
+        # Pale salt-crust veins & drifted sand wisps
+        "root":   0x743d29,
+        "root_hi":0xc78d59,
+        "accent1":0xe8d5ae,
+        "accent2":0xfaf0d6,
+        "g_ao":   0x43241c,
+        # Pale chiseled limestone/sandstone steps (distinct carved stone, not wood!)
+        "w_out":  0x4b2920,
+        "w_shd":  0x7c4b32,
+        "w_mid":  0xa87148,
+        "w_top":  0xcfa06c,
+        "w_hi":   0xe7c28e,
+        "w_sun":  0xf7dfb4,
+        "worn":   0xc8955c,
+        "worn_hi":0xdfaf74,
         "bg_preview": 0xb8864f,
     },
 }
 
 
 # ============================================================================
-# Hand-crafted pixel-art cluster patterns (zero noisy single-pixel confetti)
+# Hand-crafted biome-specific deck micro-textures (zero grid repetition!)
+# Calm, low-contrast interior so actors, items & props always pop cleanly.
 # ============================================================================
 
-# 16x24 calm, lush organic turf clusters (low-contrast interior so actors/items pop!)
-# Letters: m=t_mid, b=t_base, h=t_hi, s=t_sun (NO dark polka-dot holes in flat turf!)
-TURF_DECK_A = [
-    "bbbbbmbbbhbbbbbb",
-    "bbbbmmmbbhbbbbbb",
-    "bbbbbmmbbbbbbhbb",
-    "bbbbbbbbbbbbbhhb",
-    "bbhbbbbbbbbbbbbb",
-    "bbhbbbbbbmmbbbbb",
-    "bbbbbbbbmmmmbbbb",
+# Spread Meadow: gentle wind-swept diagonal grass wisps (asymmetric A & B)
+MEADOW_DECK_A = [
+    "bbbbbbbbbbhbbbbb",
+    "bbbbbbbbbhhbbbbb",
+    "bbmbbbbbbbbbbbbb",
+    "bmmbbbbbbbbbbbbb",
+    "bbbbbbbbbbbbbhbb",
+    "bbbbbbbbbbbbhhbb",
+    "bbbbbhbbbbbbbbbb",
+    "bbbbhhbbbbbbbbbb",
+    "bbbbbbbbbbmbbbbb",
     "bbbbbbbbbmmbbbbb",
     "bbbbbbbbbbbbbbbb",
-    "bmbbbbbbbbbbbbbb",
-    "bmmbbbbbbhhbbbbb",
-    "bbmbbbbbbhbbbbmb",
-    "bbbbbbbbbbbbbmmb",
-    "bbbbbhbbbbbbbbmb",
-    "bbbbbhbbbbbbbbbb",
-    "bbbbbbbbbbmmbbbb",
-    "bbbbbbbbbbmmbbbb",
-    "bmmbbbbbbbbbbbbb",
-    "bmmbbbbbbbbbhbbb",
-    "bbbbbbhbbbbbhbbb",
-    "bbbbbbhbbbbbbbbb",
-    "bbbbbbbbbbmmbbbb",
-    "bbhbbbbbbbmmbbbb",
-    "bbbbbbbbbbbbbbbb",
-]
-
-TURF_DECK_B = [
-    "bbbbbbbbbbbbbbhb",
-    "bbmmbbbbbbbbbbhb",
-    "bbmmbbbbhbbbbbbb",
-    "bbbbbbbbhbbbbbbb",
-    "bbbbbbbbbbbbmmbb",
-    "bbbhbbbbbbbbmmbb",
-    "bbbbbbbbbbbbbbbb",
-    "bbbbbbmmbbbbbbbb",
-    "bbbbbbmmbbbbhbbb",
-    "bbbbbbbbbbbbhbbb",
-    "bbbbbbbbbbbbbbbb",
     "bhbbbbbbbbbbbbbb",
-    "bhbbbbbbmmbbbbbb",
-    "bbbbbbbbmmbbbbbb",
-    "bbbbbbbbbbbbbbmb",
-    "bbmmbbbbbhbbbmmb",
-    "bbmmbbbbbhbbbbmb",
-    "bbbbbbbbbbbbbbbb",
-    "bbbbbbbbbbbbbbhb",
-    "bbbbhbbbbmmbbbhh",
-    "bbbbhbbbbmmbbbbb",
-    "bbbbbbbbbbbbbbbb",
-    "bmmbbbbbhbbbbbbb",
-    "bbbbbbbbhbbbbbbb",
-]
-
-# Natural weathered sandstone slabs (varied broad plates, subtle seams, wind-worn edges)
-STONE_DECK_A = [
-    "hbbbbbbbbmbhhbbb",
-    "bbbbbbbbbmbbbbbb",
-    "bbbbbbbbbmbhbbbb",
-    "bbbbbbbbbmbbbbbb",
-    "bbbbbbbbbmbbbbbb",
-    "bbbbbbbbbmbbbbbb",
-    "mmmmmdmmmmmmmdmm",
-    "bbbhhbbbbbbbbbbb",
+    "hhbbbbbbbbbbbhbb",
+    "bbbbbbbbbbbbhhbb",
     "bbbbbbmbbbbbbbbb",
-    "bbbbbbmbbbbbbbbb",
-    "bbbbbbmbbbbbbhbb",
-    "bbbbbbmbbbbbbbbb",
-    "bbbbbbmbbbbbbbbb",
-    "bbbbbbmbbbbbbbbb",
-    "mmdmmmmmmmmmdmmm",
-    "bbbbbbbbbbhhbbbb",
-    "bbhbbbbbbbbbbmbb",
-    "bbbbbbbbbbbbbmbb",
-    "bbbbbbbbbbbbbmbb",
-    "bbbbbbbbbbbbbmbb",
-    "bbbbbbbbbbbbbmbb",
-    "bbbbbbbbbbbbbmbb",
-    "bbbbbbbbbbbbbmbb",
-    "mmmmmmmdmmmmmdmm",
-]
-
-STONE_DECK_B = [
-    "bbbbbbbbbmbbbbbb",
-    "bbbbhbbbbmbbbbbb",
-    "bbbbbbbbbmbbbbbb",
-    "bbbbbbbbbmbbhhbb",
-    "bbbbbbbbbmbbbbbb",
-    "bbbbbbbbbmbbbbbb",
-    "mmmdmmmmmmmmmdmm",
-    "bbbbbbbbbbbbbbbb",
-    "bbbbmbbbbbbbbbbb",
-    "bbhhmbbbbbbbbbbb",
-    "bbbbmbbbbbbbbbmb",
-    "bbbbmbbbbbbbbbmb",
-    "bbbbmbbbbbbbbbmb",
-    "bbbbmbbbbbbbbbmb",
-    "mmmmmmmdmmmmmmmm",
+    "bbbbbmmbbbbbbbbb",
     "bbbbbbbbbbbbbbbb",
     "bbbbbbbbbhbbbbbb",
-    "bbbbbbbbbmbbbbbb",
-    "bbbbbbbbbmbbbbbb",
-    "bhbbbbbbbmbbbbbb",
-    "bbbbbbbbbmbbbbbb",
-    "bbbbbbbbbmbbbbbb",
-    "bbbbbbbbbmbbbbbb",
-    "mmdmmmmmmmmmmmdm",
+    "bbbbbbbbhhbbbbmb",
+    "bbmbbbbbbbbbbmmb",
+    "bmmbbbbbbbbbbbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbbhbbbbbbbbbb",
+    "bbbbhhbbbbbbbbbb",
 ]
 
-# Hand-pixelled 16x18 cliff faces (top row = uy=17 just below deck lip, bottom row = uy=0 ground contact)
-# Legend:
-#   T=t_sun, H=t_hi, G=t_base, g=t_mid, D=t_shd, O=t_deep  (overhanging turf/moss lip)
-#   a=c_ao (under-lip AO), 0=c_deep, 1=c_mid, 2=c_warm, 3=c_hi (earth/strata)
-#   r=s_shd, R=s_mid, S=s_hi, L=s_rim (embedded rocks / peat bands / sandstone ledges)
-#   k=root, K=root_hi, .=transparent, x=ground AO dark, y=ground AO soft
+MEADOW_DECK_B = [
+    "bbbbbhbbbbbbbbbb",
+    "bbbbhhbbbbbbbbmb",
+    "bbbbbbbbbbbbbmmb",
+    "bbbbbbbbbbbbbbbb",
+    "bbmbbbbbbhbbbbbb",
+    "bmmbbbbbhhbbbbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbbbbbbbbbbhbb",
+    "bbbbbbbbbbbbhhbb",
+    "bbbbmbbbbbbbbbbb",
+    "bbbmmbbbbbbbbbbb",
+    "bbbbbbbbbhbbbbbb",
+    "bbbbbbbbhhbbbbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbhbbbbbbbbbmbbb",
+    "bhhbbbbbbbbmmbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbbbmbbbbbbbbb",
+    "bbbbbmmbbbbbbhbb",
+    "bbbbbbbbbbbbhhbb",
+    "bhbbbbbbbbbbbbbb",
+    "hhbbbbbbbbbbbbbb",
+    "bbbbbbbbbmbbbbbb",
+    "bbbbbbbbmmbbbbbb",
+]
+
+# Grovelands Moss: calm velvety forest moss (soft gentle drifts, zero leopard-spot contrast!)
+MOSS_DECK_A = [
+    "bbbbbbhhbbbbbbbb",
+    "bbbbbhhhbbbbbbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbmbbbbbbbbbbbbb",
+    "bbmmbbbbbbbbbbbb",
+    "bbbbbbbbbbbbhhbb",
+    "bbbbbbbbbbbhhbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbbbmmbbbbbbbb",
+    "bbbbbbmbbbbbbbbb",
+    "bhhbbbbbbbbbbbbb",
+    "bhhbbbbbbbbbbbbb",
+    "bbbbbbbbbbhhhbbb",
+    "bbbbbbbbbbhhbbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbmbbbbbbbbbbb",
+    "bbbbmmbbbbbbbbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbbbbbbbbbmbbb",
+    "bbbbbbhhbbbmmbbb",
+    "bbbbbbhhbbbbbbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbbbbbbbbbbbbb",
+]
+
+MOSS_DECK_B = [
+    "bbmbbbbbbbbbbbbb",
+    "bbmmbbbbbbhhbbbb",
+    "bbbbbbbbbbhhbbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbhhbbbbbbbbmbb",
+    "bbhhhbbbbbbbmmbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbbbbbhhbbbbbb",
+    "bbbbbbbhhhbbbbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbmbbbbbbbbbbb",
+    "bbbbmmbbbbbbbbbb",
+    "bbbbbbbbbbbbbbhb",
+    "bbbbbbbbbbbbbhhb",
+    "bhbbbbbbbbbbbbbb",
+    "bhhbbbbbbmbbbbbb",
+    "bbbbbbbbbmmbbbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbhhbbbbbbbbbb",
+    "bbbbhhbbbbbbbmbb",
+    "bbbbbbbbbbbbmmbb",
+]
+
+# Sodden Peat: fibrous horizontal bog-sedge ripples & soft damp streaks
+PEAT_DECK_A = [
+    "bbbbbbbbhhhbmmmm",
+    "bbbbbbbbbbbbbbbb",
+    "bmmmbbbbbbbbbbbb",
+    "bbbbbbbbbbbbhhhb",
+    "bbbbbbbmmmbbbbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbhhhbmmmmbbbbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbbbbbbbbmmmbb",
+    "bbbbbhhbbbbbbbbb",
+    "bbbbbbbbbbbbbbbb",
+    "mmmbbbbbbbbbhbbb",
+    "bbbbbbbbbbbhhbbb",
+    "bbbbbbmmmbbbbbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bhhhbbbbbbbbmmmb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbbbbbhhhbmmmm",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbmmmbbbbbbbbb",
+    "bbbbbbbbbbbbhhbb",
+    "bbmmbbbbbbbbbbbb",
+    "bbbbbbbbhbbbbbbb",
+    "bbbbbbbhhbbbbbbb",
+]
+
+PEAT_DECK_B = [
+    "bbbmmmbbbbbbbbbb",
+    "bbbbbbbbbbbbhhbb",
+    "bbbbbbbbbbbbbbbb",
+    "bhhhbbbbbbmmmbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbbbmmmbbbbbbb",
+    "bbbbbbbbbbbbhhhb",
+    "bmmmbbbbbbbbbbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbhhhbmmmmbbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbbbbbbbmmmbbb",
+    "bbhhbbbbbbbbbbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbbbbhbbbbmmmb",
+    "bbbbbbhhbbbbbbbb",
+    "bbmmmbbbbbbbbbbb",
+    "bbbbbbbbbbbbhhbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbbbbbmmmbbbbb",
+    "bhhhbbbbbbbbbbbb",
+    "bbbbbbbbbbbmmmbb",
+    "bbbbbhhbbbbbbbbb",
+    "bbbbbbbbbbbbbbbb",
+]
+
+# Beating Sandstone: calm sun-baked mesa bedrock + horizontal wind-drifted sand ripples (no diagonal slashes!)
+SANDSTONE_DECK_A = [
+    "bbbbbbbbbbbbhhhb",
+    "bbbbbbbbbbbbbbbb",
+    "bbmmmmbbbbbbbbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbbbbbbbbhhhbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbbbmmmbbbbbbb",
+    "bbhhhhbbbbbbbbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbbbbbbbmmbbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bmmmbbbbbbbbbbbb",
+    "bbbbbbbbbbbbhhhb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbbbbbbmmmbbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbhhhhbbbbbbbb",
+    "bbbbbbbbbbbbbmbb",
+    "bbbbbbbbbbbbmmbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbbbmmmbbbbbbb",
+    "bhhhbbbbbbbbbbbb",
+    "bbbbbbbbbbbbbbbb",
+]
+
+SANDSTONE_DECK_B = [
+    "bbbbbbhhhbbbbbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbbbbbbbbbmmbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbmmmbbbbbbbbbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbbbbbbbbhhhbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbbbmmbbbbbbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bhhhbbbbbbbbbbbb",
+    "bbbbbbbbbbbbmmmb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbbbhhhbbbbbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbmmbbbbbbbbbbb",
+    "bbbbbbbbbbbbhhbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbbbbbbbmmbbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbbbbbbbbbbbbbbb",
+    "bbhhhbbbbbbbbbbb",
+    "bbbbbbbbbbbbmbbb",
+    "bbbbbbbbbbbbbbbb",
+]
+
+# ============================================================================
+# Seamless hand-sculpted 16x18 cliff faces (uy=17..0)
+# Notice: uy=0..3 wrap SEAMLESSLY across x=0..15 (no vertical notches between tiles!)
+# Corner rounding happens cleanly in apply_south_cliff_corner for SW/SE only!
+# ============================================================================
+
 CLIFF_MEADOW_A = [
-    "HTTHGHTTHGHTTHGH",  # uy=17 sunlit overhang crest
-    "GGHGGGHGGGGHGGGH",  # uy=16 turf lip body
-    "DgGDggGDDgGDggGD",  # uy=15 scalloped hanging grass blades
-    "aODaaDgaaODaaDga",  # uy=14 crisp AO shadow tucked right under lip
-    "21aa11a221aa11aa",  # uy=13 upper clay with shadow pocket
-    "3211221322122112",  # uy=12 warm sunlit clay ridge
-    "211SSSL21122kK21",  # uy=11 embedded fieldstone + root knuckle
+    "HHTGHHHTGGHHTGGH",  # uy=17 organic wavy sunlit grass crest
+    "GGHGHHGGHGGGHGHG",  # uy=16 thick grass overhang body
+    "ggGDDgGGgGDDggGD",  # uy=15 scalloped drooping grass blades
+    "aODgaODgaaODaaDg",  # uy=14 crisp AO shadow tucked under grass tufts
+    "21aa11a221aa11aa",  # uy=13 upper sunlit clay + shaded pockets
+    "3221221332122112",  # uy=12 warm clay ridge
+    "211SSSL21122kK21",  # uy=11 embedded pale limestone cobble + root knuckle
     "11RSSRr1121kK111",  # uy=10
-    "10rRRrr0111k0101",  # uy=9  recessed shadow under stone
-    "0000000100001100",  # uy=8  mid horizontal stratum shadow
-    "2211222111SSSL12",  # uy=7  lower warm clay + second stone
+    "10rRRrr0111k0101",  # uy=9  soft shadow under stone
+    "0000010100001100",  # uy=8  mid horizontal stratum shadow
+    "2211222111SSSL12",  # uy=7  lower warm loam + second fieldstone
     "112211121RSSRr11",  # uy=6
     "101101101rRRrr01",  # uy=5
-    "0000100000000000",  # uy=4  deep earth base
-    "x00000000000000x",  # uy=3  base taper
+    "0001000000000100",  # uy=4  deep earth base
+    "0000000000000000",  # uy=3  seamless grounded cliff foot!
     "xxDGxxxxgGDxxxxx",  # uy=2  contact AO + tiny grass blades bridging ground
-    "yyyyyyyyyyyyyyyy",  # uy=1  soft ground shadow
-    "..yyyyyyyyyyyy..",  # uy=0  feathered shadow
+    "yyyyyyyyyyyyyyyy",  # uy=1  continuous soft ground shadow
+    "zzzzzzzzzzzzzzzz",  # uy=0  feathered outer ground shadow
 ]
 
 CLIFF_MEADOW_B = [
-    "THGHTTHGHHTTHGHT",  # uy=17
-    "HGGGHGGGGGHGGGHG",  # uy=16
-    "ggGDDgGGggGDgGGD",  # uy=15
-    "aDgaaODaaDgaaODa",  # uy=14
+    "TGGHHTGHHHTGGHHT",  # uy=17
+    "HGGGHGHGGGHGHHGG",  # uy=16
+    "gGDDggGDggGDDgGG",  # uy=15
+    "aaODaaDgaODgaODg",  # uy=14
     "1aa221a11aa221a1",  # uy=13
-    "21kK321221232212",  # uy=12 root + clay cluster
+    "21kK321221232212",  # uy=12
     "1kK2211211221121",  # uy=11
-    "1k1111SSSL111211",  # uy=10 central boulder cluster
+    "1k1111SSSL111211",  # uy=10 centered fieldstone cluster
     "00101RSSRr101101",  # uy=9
     "00000rRRrr000000",  # uy=8
     "1221100000221122",  # uy=7
     "2112112211122111",  # uy=6
     "1011011010110101",  # uy=5
     "0000000100000000",  # uy=4
-    "x00000000000000x",  # uy=3
+    "0000000000000000",  # uy=3
     "xxxxgGDxxxxDGxxx",  # uy=2
     "yyyyyyyyyyyyyyyy",  # uy=1
-    "..yyyyyyyyyyyy..",  # uy=0
+    "zzzzzzzzzzzzzzzz",  # uy=0
 ]
 
+# Grovelands Moss: lush hanging moss curtains (down to uy=12!) + gnarled pale roots + glowing amber shelf-fungi!
 CLIFF_MOSS_A = [
-    "HTTHGHTTHGHTTHGH",  # uy=17
+    "HTHGGHTTHGGHTHGG",  # uy=17 plush velvet moss crest
     "GGHGGGGHGGGHGGGG",  # uy=16
-    "DgGGDgGGDDgGGDgG",  # uy=15
-    "aODgaODgaaODgaOD",  # uy=14 deep moss lip + AO
-    "1aDgaaD11aDgaaD1",  # uy=13 hanging moss tendrils!
-    "21g122g221g12212",  # uy=12
-    "211kKK21121kKK21",  # uy=11 pale gnarled fungal roots
+    "gGGDgGGDDgGGDgGG",  # uy=15 deep moss lip
+    "DgGDgaODgDgGDgaO",  # uy=14 heavy moss drape
+    "aODgaaDgaaODgaaD",  # uy=13 long hanging moss tendrils!
+    "1ag122g111ag1221",  # uy=12 moss tips trailing over damp humus
+    "211kKK21121kKK21",  # uy=11 gnarled pale mycelium roots
     "10kK1k1011kK1k10",  # uy=10
-    "00k0000000k00000",  # uy=9  dark loam hollow
+    "00k000fF000k0000",  # uy=9  tiny amber bracket fungus tucked into damp root hollow!
     "1211221112112211",  # uy=8
     "2112112121121121",  # uy=7
     "1011011010110110",  # uy=6
     "1001001010010010",  # uy=5
     "0000000000000000",  # uy=4
-    "x00000000000000x",  # uy=3
+    "0000000000000000",  # uy=3
     "xxDGxxxxDGxxxxDx",  # uy=2
     "yyyyyyyyyyyyyyyy",  # uy=1
-    "..yyyyyyyyyyyy..",  # uy=0
+    "zzzzzzzzzzzzzzzz",  # uy=0
 ]
 
 CLIFF_MOSS_B = [
-    "GHTTHGHTTHGHHTTH",  # uy=17
-    "GGGHGGGHGGGGHGGG",  # uy=16
-    "DDgGGDgGGDgGGDgG",  # uy=15
-    "aaODgaODgaODgaOD",  # uy=14
-    "21aD1aDga1aD1aDg",  # uy=13
-    "221g21g1221g21g1",  # uy=12
+    "GHTHGGHTTHGGHTHG",  # uy=17
+    "GGGHGGGGHGGGHGGG",  # uy=16
+    "DDgGGDgGGgGGDgGG",  # uy=15
+    "aODgDgGDgaODgDgG",  # uy=14
+    "aaDgaODgaaaDgaOD",  # uy=13
+    "21g11ag1221g11ag",  # uy=12
     "1211211kKK211211",  # uy=11
     "110110kK1k110110",  # uy=10
-    "000000k000000000",  # uy=9
+    "000000k00000fF00",  # uy=9  bracket fungus pair
     "2211221112211221",  # uy=8
     "1121121211211211",  # uy=7
     "1011011010110110",  # uy=6
     "0001000100010001",  # uy=5
     "0000000000000000",  # uy=4
-    "x00000000000000x",  # uy=3
+    "0000000000000000",  # uy=3
     "xxxDGxxxxgGDxxxx",  # uy=2
     "yyyyyyyyyyyyyyyy",  # uy=1
-    "..yyyyyyyyyyyy..",  # uy=0
+    "zzzzzzzzzzzzzzzz",  # uy=0
 ]
 
+# Sodden Peat: stepped cut-peat turves + dark wet blue-slate capillary tide line + bog shoring stakes
 CLIFF_PEAT_A = [
-    "HTTHGHHTTHGHTTHG",  # uy=17
+    "HTGHHTGGHTGHHTGG",  # uy=17 damp sedge rim
     "GGHGGGGGHGGGHGGG",  # uy=16
     "DgGDgGGDDgGDgGGD",  # uy=15
     "aODaaDgaaODaaDga",  # uy=14
-    "21aa22aa21aa22aa",  # uy=13 rich dark cut peat
-    "3222112232221122",  # uy=12 horizontal peat layer
-    "1110111011101110",  # uy=11 cut seam
-    "rrrrrrrrrrrrrrrr",  # uy=10 dark wet seep band
-    "2211221122112211",  # uy=9
-    "322kK223322kK223",  # uy=8  weathered shoring stake/root
+    "21aa22aa21aa22aa",  # uy=13 dark upper cut peat
+    "3222112232221122",  # uy=12 horizontal peat-spade layer
+    "1110111011101110",  # uy=11 crisp peat block seam
+    "rrrrrrrrrrrrrrrr",  # uy=10 dark wet slate capillary line
+    "R2112211R2112211",  # uy=9  damp peat seam
+    "322kK223322kK223",  # uy=8  weathered bog-oak shoring stake
     "211kK112211kK112",  # uy=7
     "100k0001100k0001",  # uy=6
-    "rrrrrr00rrrrrrrr",  # uy=5  lower wet line
-    "0000000000000000",  # uy=4
-    "x00000000000000x",  # uy=3
+    "rRRRRrr0rRRRRrr0",  # uy=5  lower marsh tide mark!
+    "rrrrrr00rrrrrr00",  # uy=4  soaked peat foot
+    "0000000000000000",  # uy=3
     "xxDGxxxxgGDxxxxx",  # uy=2
     "yyyyyyyyyyyyyyyy",  # uy=1
-    "..yyyyyyyyyyyy..",  # uy=0
+    "zzzzzzzzzzzzzzzz",  # uy=0
 ]
 
 CLIFF_PEAT_B = [
-    "THGHTTHGHTTHGHHT",  # uy=17
+    "TGGHTGHHTGGHTGHH",  # uy=17
     "HGGGHGGGHGGGGHGG",  # uy=16
     "gGGDDgGDgGGDDgGD",  # uy=15
     "aDgaaODaaDgaaODa",  # uy=14
@@ -597,58 +709,59 @@ CLIFF_PEAT_B = [
     "1122322211223222",  # uy=12
     "1110111011101110",  # uy=11
     "rrrrrrrrrrrrrrrr",  # uy=10
-    "2112211221122112",  # uy=9
+    "2112211R2112211R",  # uy=9
     "2211322222113222",  # uy=8
     "1101211111012111",  # uy=7
     "0000100000001000",  # uy=6
-    "00rrrrrrrrrrrr00",  # uy=5
-    "0000000000000000",  # uy=4
-    "x00000000000000x",  # uy=3
+    "0rRRRRrr0rRRRRrr",  # uy=5
+    "00rrrrrr00rrrrrr",  # uy=4
+    "0000000000000000",  # uy=3
     "xxxxgGDxxxxDGxxx",  # uy=2
     "yyyyyyyyyyyyyyyy",  # uy=1
-    "..yyyyyyyyyyyy..",  # uy=0
+    "zzzzzzzzzzzzzzzz",  # uy=0
 ]
 
+# Beating Sandstone: sculpted desert mesa strata with natural diagonal wind-cracks & salt veins (NO harsh white stripe!)
 CLIFF_SANDSTONE_A = [
-    "TTHHHTTHHHTTHHHT",  # uy=17 crisp sunlit sandstone/salt rim
-    "HGGGHGGGHGGGHGGG",  # uy=16 upper cap plate
-    "DggDDggDDggDDggD",  # uy=15 stepped cap underside
-    "aaaa0aaaaaaaa0aa",  # uy=14 sharp overhang shadow + vertical crack
+    "HHTGHHHTGGHHTGGH",  # uy=17 warm sunlit sandstone cap
+    "GGHGHHGGHGGGHGHG",  # uy=16 weathered cap stone
+    "gDDggDDggDDggDDg",  # uy=15 chiseled underside bevel
+    "aaaa0aaaaaaaa0aa",  # uy=14 crisp overhang shadow + fissure
     "3322033322233022",  # uy=13 warm ochre upper bed
     "2221022211222011",  # uy=12
-    "1110011100111001",  # uy=11 stratum recess
-    "SSSLSSSSSLSSSSSL",  # uy=10 protruding sandstone shelf!
-    "RRRRRRRRRRRRRRRR",  # uy=9
-    "1101111011110111",  # uy=8  recessed shade
-    "2202222022220222",  # uy=7  lower terracotta bed
-    "1101111011110111",  # uy=6
-    "0000000000000000",  # uy=5  deep umber fissure
-    "1121111211112111",  # uy=4  base ledge
-    "x00000000000000x",  # uy=3
-    "xxSSxxxxSSxxxxxx",  # uy=2  drifted sand/salt pebbles at base
+    "1110011100111001",  # uy=11 deep stratum recess
+    "SSSLSSSSSLSSSSSL",  # uy=10 sunlit protruding sandstone ledge
+    "RRRRR0RRRRRR0RRR",  # uy=9  fractured ledge face
+    "1101101111010111",  # uy=8  shaded hollow
+    "2202222202222022",  # uy=7  terracotta lower strata
+    "1101111101111011",  # uy=6
+    "0000000000000000",  # uy=5  deep plum-umber fissure
+    "1121111211112111",  # uy=4  base talus ledge
+    "0000000000000000",  # uy=3
+    "xxSSxxxxSSxxxxxx",  # uy=2  drifted sand/salt pebbles at foot
     "yyyyyyyyyyyyyyyy",  # uy=1
-    "..yyyyyyyyyyyy..",  # uy=0
+    "zzzzzzzzzzzzzzzz",  # uy=0
 ]
 
 CLIFF_SANDSTONE_B = [
-    "HHHTTHHHTTHHHTTH",  # uy=17
-    "GGGHGGGHGGGHGGGH",  # uy=16
+    "TGGHHTGHHHTGGHHT",  # uy=17
+    "HGGGHGHGGGHGHHGG",  # uy=16
     "ggDDggDDggDDggDD",  # uy=15
     "aa0aaaaaaaa0aaaa",  # uy=14
     "2203322233203322",  # uy=13
     "1102211222102211",  # uy=12
     "0001100111001100",  # uy=11
     "SLSSSSSLSSSSSLSS",  # uy=10
-    "RRRRRRRRRRRRRRRR",  # uy=9
-    "1111011110111101",  # uy=8
+    "RRR0RRRRRR0RRRRR",  # uy=9
+    "1110111101011101",  # uy=8
     "2222022220222202",  # uy=7
     "1111011110111101",  # uy=6
     "0000000000000000",  # uy=5
     "1112111121111211",  # uy=4
-    "x00000000000000x",  # uy=3
+    "0000000000000000",  # uy=3
     "xxxxSSxxxxxxSSxx",  # uy=2
     "yyyyyyyyyyyyyyyy",  # uy=1
-    "..yyyyyyyyyyyy..",  # uy=0
+    "zzzzzzzzzzzzzzzz",  # uy=0
 ]
 
 
@@ -670,9 +783,11 @@ def cliff_color(pal, ch):
     if ch == ".":
         return None
     if ch == "x":
-        return (pal["g_ao"], 128)
+        return (pal["g_ao"], 145)
     if ch == "y":
-        return (pal["g_ao"], 64)
+        return (pal["g_ao"], 86)
+    if ch == "z":
+        return (pal["g_ao"], 42)
     return (
         {
             "T": pal["t_sun"],
@@ -692,17 +807,23 @@ def cliff_color(pal, ch):
             "L": pal["s_rim"],
             "k": pal["root"],
             "K": pal["root_hi"],
+            "f": pal["accent1"],
+            "F": pal["accent2"],
         }[ch],
         255,
     )
 
 
 def paint_deck_base(tp: TilePainter, pal, variant: int = 0):
-    pat = (
-        (STONE_DECK_A if variant == 0 else STONE_DECK_B)
-        if pal["kind"] == "sandstone"
-        else (TURF_DECK_A if variant == 0 else TURF_DECK_B)
-    )
+    kind = pal["kind"]
+    if kind == "sandstone":
+        pat = SANDSTONE_DECK_A if variant == 0 else SANDSTONE_DECK_B
+    elif kind == "moss":
+        pat = MOSS_DECK_A if variant == 0 else MOSS_DECK_B
+    elif kind == "peat":
+        pat = PEAT_DECK_A if variant == 0 else PEAT_DECK_B
+    else:
+        pat = MEADOW_DECK_A if variant == 0 else MEADOW_DECK_B
     for row_idx in range(24):
         uy = LIFT + 23 - row_idx
         row = pat[row_idx]
@@ -731,164 +852,157 @@ def paint_cliff_base(tp: TilePainter, pal, variant: int = 0):
 
 
 def add_deck_accents(tp: TilePainter, pal, variant: int):
-    """Tiny hand-placed biome details on center deck tiles."""
+    """Subtle hand-placed biome details on CenterB tiles so large decks feel alive."""
     kind = pal["kind"]
     if kind == "meadow" and variant == 1:
-        # Small 3-pixel wildflower bud cluster
+        # Tiny lilac & cream wildflower cluster with soft stem shadow
         tp.dot(5, LIFT + 14, pal["t_shd"])
         tp.dot(5, LIFT + 15, pal["accent1"])
         tp.dot(6, LIFT + 15, pal["accent2"])
         tp.dot(11, LIFT + 6, pal["t_shd"])
         tp.dot(11, LIFT + 7, pal["accent2"])
     elif kind == "moss" and variant == 1:
-        # Tiny amber cap pair
+        # Pair of tiny warm amber moss-caps nestled in shade
         tp.dot(4, LIFT + 13, pal["c_deep"])
         tp.dot(4, LIFT + 14, pal["accent1"])
         tp.dot(5, LIFT + 14, pal["accent2"])
-        tp.dot(10, LIFT + 7, pal["accent1"])
-        tp.dot(11, LIFT + 8, pal["accent2"])
+        tp.dot(11, LIFT + 6, pal["c_deep"])
+        tp.dot(11, LIFT + 7, pal["accent1"])
+        tp.dot(12, LIFT + 7, pal["accent2"])
     elif kind == "peat" and variant == 1:
-        # Small sedge tuft
+        # Bent marsh sedge blades catching light
         tp.dot(6, LIFT + 12, pal["t_deep"])
         tp.dot(6, LIFT + 13, pal["accent1"])
         tp.dot(7, LIFT + 14, pal["accent2"])
         tp.dot(5, LIFT + 13, pal["t_hi"])
+        tp.dot(11, LIFT + 7, pal["t_shd"])
+        tp.dot(12, LIFT + 8, pal["accent1"])
     elif kind == "sandstone" and variant == 1:
-        # Subtle wind-blown salt rim fleck
+        # Wind-blown pale salt-crust wisps along a crack
         tp.dot(4, LIFT + 15, pal["accent1"])
         tp.dot(5, LIFT + 15, pal["accent2"])
         tp.dot(6, LIFT + 14, pal["accent1"])
-        tp.dot(11, LIFT + 7, pal["accent1"])
-        tp.dot(12, LIFT + 7, pal["accent2"])
+        tp.dot(11, LIFT + 6, pal["accent1"])
+        tp.dot(12, LIFT + 6, pal["accent2"])
 
 
 def apply_north_slope(tp: TilePainter, pal, x_start: int = 0, x_end: int = TW):
-    """Soft, shaded north shoulder (NO 1px black wireframe!)."""
-    # Organic 1px wave along top crown (uy = LIFT+23 .. LIFT+18)
-    wave = [1, 1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0]
+    """Smooth, continuous shaded north shoulder (clean colored sel-out, zero dashed fringe)."""
+    wave = [0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0]
     for x in range(x_start, x_end):
         top = LIFT + 23 - wave[x]
-        # Clear above top
         for uy in range(top + 1, TH):
             tp.clear(x, uy)
-        # Soft semi-transparent ground shadow behind the north slope
-        tp.dot(x, top + 1, pal["g_ao"], 58)
-        # Gentle shaded slope down from sunlit crest into cool north rim
-        tp.dot(x, top, pal["t_deep"], 210)
+        # Continuous soft ambient shadow above the north crest
+        tp.dot(x, top + 1, pal["g_ao"], 72)
+        tp.dot(x, top + 2, pal["g_ao"], 28)
+        # Smooth shaded shoulder stepping warmly onto the upper deck
+        tp.dot(x, top, pal["t_deep"], 230)
         tp.dot(x, top - 1, pal["t_shd"])
-        tp.dot(x, top - 2, pal["t_mid"] if (x % 3) else pal["t_shd"])
-        tp.dot(x, top - 3, pal["t_hi"] if (x % 4 != 0) else pal["t_sun"])
-        tp.dot(x, top - 4, pal["t_base"] if (x % 3 != 0) else pal["t_hi"])
+        tp.dot(x, top - 2, pal["t_mid"] if (x % 4 != 0) else pal["t_shd"])
+        tp.dot(x, top - 3, pal["t_hi"] if (x % 3 != 0) else pal["t_base"])
 
 
 def apply_side_slope(tp: TilePainter, pal, is_west: bool, uy_start: int = LIFT, uy_end: int = LIFT + 24):
-    """Beveled sunlit west shoulder or cool shaded east shoulder + soft cast shadow."""
+    """Clean sunlit west shoulder or cool shaded east shoulder with continuous soft AO."""
     for uy in range(uy_start, uy_end):
-        wobble = 1 if ((uy // 4) % 3 == 0) else 0
         if is_west:
-            # West edge faces the top-left key light -> warm sunlit rim!
-            if wobble == 1:
-                tp.clear(0, uy)
-                tp.dot(0, uy, pal["g_ao"], 45)
-                tp.dot(1, uy, pal["t_shd"], 230)
-                tp.dot(2, uy, pal["t_hi"])
-                tp.dot(3, uy, pal["t_sun"])
-                tp.dot(4, uy, pal["t_hi"] if (uy % 2) else pal["t_base"])
-            else:
-                tp.dot(0, uy, pal["t_deep"], 200)
-                tp.dot(1, uy, pal["t_mid"])
-                tp.dot(2, uy, pal["t_sun"])
-                tp.dot(3, uy, pal["t_hi"])
+            # West edge catches top-left key light cleanly (no jagged wobble gaps!)
+            tp.dot(0, uy, pal["t_deep"], 180)
+            tp.dot(1, uy, pal["t_mid"])
+            tp.dot(2, uy, pal["t_sun"] if (uy % 4 != 0) else pal["t_hi"])
+            tp.dot(3, uy, pal["t_hi"] if (uy % 3 != 0) else pal["t_base"])
         else:
-            # East edge is away from key light -> cool shaded bevel + soft cast shadow!
-            if wobble == 1:
-                tp.dot(15, uy, pal["g_ao"], 80)
-                tp.dot(14, uy, pal["t_deep"], 220)
-                tp.dot(13, uy, pal["t_shd"])
-                tp.dot(12, uy, pal["t_mid"])
-                tp.dot(11, uy, pal["t_base"] if (uy % 2) else pal["t_mid"])
-            else:
-                tp.dot(15, uy, pal["g_ao"], 95)
-                tp.dot(14, uy, pal["t_deep"], 235)
-                tp.dot(13, uy, pal["t_shd"])
-                tp.dot(12, uy, pal["t_mid"])
+            # East edge sits in cool shadow + casts a smooth 2px soft shadow onto lower ground
+            tp.dot(15, uy, pal["g_ao"], 96)
+            tp.dot(14, uy, pal["t_deep"], 235)
+            tp.dot(13, uy, pal["t_shd"])
+            tp.dot(12, uy, pal["t_mid"] if (uy % 3 != 0) else pal["t_shd"])
+            tp.dot(11, uy, pal["t_base"] if (uy % 2 == 0) else pal["t_mid"])
 
 
 def round_outer_north_corner(tp: TilePainter, pal, is_west: bool):
-    """Smooth circular bevel on NW or NE corner."""
-    # Radius ~7 px centered inside corner
+    """Smooth circular bevel on NW or NE corner with continuous soft outer shadow."""
     cx = 7 if is_west else 8
     cy = LIFT + 16
     for uy in range(LIFT + 16, TH):
         for x in range(TW):
             if (is_west and x > 7) or (not is_west and x < 8):
                 continue
-            dx = x - cx
-            dy = uy - cy
-            dist = math.hypot(dx, dy)
-            if dist > 8.1:
+            dist = math.hypot(x - cx, uy - cy)
+            if dist > 8.6:
                 tp.clear(x, uy)
-            elif dist > 7.1:
-                tp.dot(x, uy, pal["g_ao"], 62)
-            elif dist > 6.1:
-                tp.dot(x, uy, pal["t_deep"], 220)
-            elif dist > 5.0:
-                tp.dot(x, uy, pal["t_shd"] if not is_west else pal["t_mid"])
-            elif dist > 3.8:
-                tp.dot(x, uy, pal["t_mid"] if not is_west else pal["t_sun"])
+            elif dist > 7.7:
+                tp.dot(x, uy, pal["g_ao"], 32)
+            elif dist > 6.9:
+                tp.dot(x, uy, pal["g_ao"], 78)
+            elif dist > 5.9:
+                tp.dot(x, uy, pal["t_deep"], 230)
+            elif dist > 4.8:
+                tp.dot(x, uy, pal["t_mid"] if is_west else pal["t_shd"])
+            elif dist > 3.7:
+                tp.dot(x, uy, pal["t_hi"] if is_west else pal["t_mid"])
 
 
 def apply_south_cliff_corner(tp: TilePainter, pal, is_west: bool):
-    """Bevel the SW or SE corner smoothly from the rounded turf lip all the way down the cliff face."""
-    # Corner rise curve (how many pixels each outer column lifts to round the corner)
+    """Sculpted 3D cylindrical corner bevel on SW (warm lit wrap) or SE (cool shaded wrap)."""
     curve = [8, 6, 4, 3, 2, 1, 1, 0]
-    # Snapshot original tile so we can shift columns vertically cleanly
     orig = Canvas(TW, TH)
     orig.blit(tp.c, 0, 0, blend=False)
     for k, rise in enumerate(curve):
         x = k if is_west else (TW - 1 - k)
         if rise == 0:
             continue
-        # Shift cliff pixels (uy = 0..LIFT+2) upward by `rise`
         for uy in range(0, LIFT + 4):
             tp.clear(x, uy)
         for uy in range(0, LIFT + 3):
             px = orig.get(x, TH - 1 - uy)
             if px[3] > 0 and uy + rise < LIFT + 20:
                 tp.c.set(x, TH - 1 - (uy + rise), px)
-        # Soft feathered shadow right below the lifted corner
-        tp.dot(x, max(0, rise - 1), pal["g_ao"], 90)
+        # Smooth feathered ground shadow wrapping under the corner
+        if rise >= 1:
+            tp.dot(x, max(0, rise - 1), pal["g_ao"], 96)
         if rise >= 2:
-            tp.dot(x, rise - 2, pal["g_ao"], 45)
-        # Crisp outer bevel shading on the side of the cliff
+            tp.dot(x, rise - 2, pal["g_ao"], 48)
+        # Cylindrical side lighting on the turning cliff wall
         if k == 0:
             for uy in range(rise + 3, LIFT + rise):
-                tp.dot(x, uy, pal["c_ao"], 225)
-            tp.dot(x, LIFT + rise, pal["t_deep"], 220)
+                tp.dot(x, uy, pal["c_ao"] if not is_west else pal["c_deep"], 230)
+            tp.dot(x, LIFT + rise, pal["t_deep"], 230)
             tp.dot(x, LIFT + rise + 1, pal["t_shd"] if not is_west else pal["t_mid"])
         elif k == 1:
             for uy in range(rise + 3, LIFT + rise - 2):
-                tp.dot(x, uy, pal["c_deep"] if not is_west else pal["c_mid"])
+                tp.dot(x, uy, pal["c_deep"] if not is_west else pal["c_warm"])
             tp.dot(x, LIFT + rise, pal["t_shd"] if not is_west else pal["t_hi"])
             tp.dot(x, LIFT + rise + 1, pal["t_mid"] if not is_west else pal["t_sun"])
-        elif not is_west and k <= 3:
-            # Shade the right (SE) cliff turn subtly cooler/darker
-            for uy in range(rise + 3, LIFT + rise - 2):
-                if (uy + k) % 2 == 0:
-                    tp.dot(x, uy, pal["c_deep"], 85, blend=True)
+        elif k <= 3:
+            if not is_west:
+                # Cool deeper shade wrapping around SE corner
+                for uy in range(rise + 3, LIFT + rise - 2):
+                    tp.dot(x, uy, pal["c_deep"], 95 if k == 2 else 55, blend=True)
+            else:
+                # Warm key-light bounce catching the SW corner shoulder!
+                for uy in range(rise + 6, LIFT + rise - 3):
+                    if (uy + k) % 2 == 0:
+                        tp.dot(x, uy, pal["c_hi"], 65, blend=True)
 
 
 def add_front_lip_polish(tp: TilePainter, pal):
-    """Warm sunlit top-edge highlight just behind the front cliff overhang."""
+    """Organic wavy sunlit crest just behind the front overhang (NO flat straight neon bar!)."""
+    crest = [0, 1, 1, 0, 0, 1, 1, 1, 0, 0, 1, 1, 0, 0, 1, 0]
     for x in range(TW):
-        tp.dot(x, LIFT, pal["t_rim"] if (x % 3 == 1) else pal["t_sun"])
-        if x % 4 != 0:
-            tp.dot(x, LIFT + 1, pal["t_hi"])
+        if crest[x]:
+            tp.dot(x, LIFT, pal["t_sun"] if pal["kind"] != "sandstone" else pal["t_hi"])
+            if x % 3 == 1:
+                tp.dot(x, LIFT + 1, pal["t_hi"])
+        else:
+            tp.dot(x, LIFT, pal["t_hi"])
+            if x % 4 == 0:
+                tp.dot(x, LIFT - 1, pal["t_base"])
 
 
 def build_inner_corner(pal, is_west: bool) -> TilePainter:
-    """Concave NW or NE inner corner tile (where the diagonal neighbor is lower ground).
-    Blends seamlessly into the neighboring W/E and N slopes without bright notch halos."""
+    """Concave NW or NE inner corner tile blending smoothly into W/E and N shoulders."""
     tp = TilePainter()
     paint_deck_base(tp, pal, variant=0)
     for uy in range(LIFT + 16, LIFT + 24):
@@ -896,168 +1010,242 @@ def build_inner_corner(pal, is_west: bool) -> TilePainter:
             dx = x if is_west else (TW - 1 - x)
             dy = (LIFT + 23) - uy
             dist = math.hypot(dx, dy)
-            if dist < 1.6:
+            if dist < 1.5:
                 tp.clear(x, uy)
-                tp.dot(x, uy, pal["g_ao"], 58)
-            elif dist < 2.7:
-                tp.dot(x, uy, pal["t_deep"], 215)
-            elif dist < 3.9:
+                tp.dot(x, uy, pal["g_ao"], 68)
+            elif dist < 2.6:
+                tp.dot(x, uy, pal["t_deep"], 225)
+            elif dist < 3.8:
                 tp.dot(x, uy, pal["t_shd"])
-            elif dist < 5.0:
+            elif dist < 4.9:
                 tp.dot(x, uy, pal["t_mid"])
     return tp
 
 
 # ============================================================================
-# Redesigned 3/4-Perspective Stairs (Front Recessed + West/East Angled Flights)
+# Pass-3 Hand-Sculpted 3/4 Stairs (Architectural Front Cut + Broad Side Treads)
 # ============================================================================
 
 def paint_front_recessed_stairs(tp: TilePainter, pal, offset: int = 0):
-    """Carve 4 crisp recessed steps into the south cliff face.
-    offset = 0: center stair tile; offset = -1 / +1: left/right cut cheek beside stair.
+    """Sculpt 4 solid, architectural 3/4 steps recessed cleanly into the south cliff.
+    - offset = 0 : center stair tile with framed stone/timber side curbs & organic entry pad
+    - offset = -1: left adjacent cliff tile (receives clean angled retaining cheek on x=12..15)
+    - offset = +1: right adjacent cliff tile (receives clean angled retaining cheek on x=0..3)
     """
+    is_stone = pal["kind"] == "sandstone"
     if offset == 0:
-        # Organic worn landing pad at top of stair on the upper deck
-        for uy in range(LIFT, LIFT + 5):
-            for x in range(2, 14):
-                if uy == LIFT + 4 and (x < 4 or x > 11):
-                    continue
-                if uy == LIFT + 3 and (x == 2 or x == 13):
-                    continue
-                c = pal["worn_hi"] if ((x + uy) % 4 == 0) else pal["worn"]
-                tp.dot(x, uy, c)
-        # Soft contact shadow at stair foot
-        tp.fill(0, 0, TW, 2, pal["g_ao"], 68)
-        tp.fill(0, 2, TW, 2, pal["g_ao"], 128)
+        # Organic feathered worn landing pad on the upper deck (uy = LIFT..LIFT+4)
+        pad_profile = [
+            (2, 13, 255),
+            (2, 13, 255),
+            (3, 12, 230),
+            (4, 11, 165),
+            (5, 10, 95),
+        ]
+        for row_i, (x0, x1, alpha) in enumerate(pad_profile):
+            uy = LIFT + row_i
+            for x in range(x0, x1 + 1):
+                col = pal["worn_hi"] if ((x + row_i * 2) % 4 == 1) else pal["worn"]
+                if row_i == 0 and x in (2, 13):
+                    col = pal["w_mid"]
+                tp.dot(x, uy, col, alpha, blend=(alpha < 255))
+        # Grounded contact shadow at stair base
+        tp.fill(0, 0, TW, 1, pal["g_ao"], 50)
+        tp.fill(0, 1, TW, 1, pal["g_ao"], 105)
+        tp.fill(0, 2, TW, 1, pal["g_ao"], 165)
 
-    # 4 steps ascending uy=3..22 (each step 5px tall, narrowing gently into the cut)
+    # 4 steps ascending uy=3..22 (5px each), tapering cleanly from bottom flare to upper deck
+    # step 0: half_w=9 (2px cheek buttress at base), step 1: 9 (1px cheek), steps 2-3: 7 (cleanly inside stair tile)
+    step_half_widths = [9, 8, 7, 7]
     for step in range(4):
-        half_w = 10 - step  # step 0: 10px (2px into cheeks), step 3: 7px (inside center)
+        half_w = step_half_widths[step]
         y0 = 3 + step * 5
         for col in range(TW):
             gx = col - 8 + offset * TW
-            dist_from_edge = half_w - abs(gx)
-            if dist_from_edge < -1:
+            dist = half_w - abs(gx)
+            if dist < -2:
                 continue
-            if dist_from_edge == -1:
-                # Only cast cheek recess shadow inside the cliff face (below turf crest)
+            if dist == -2:
+                # Subtle recessed shadow on cliff wall right outside retaining curb (strictly below grass lip!)
                 for j in range(4):
-                    if y0 + j < LIFT:
-                        tp.dot(col, y0 + j, pal["c_ao"], 165, blend=True)
+                    if y0 + j < LIFT - 2:
+                        tp.dot(col, y0 + j, pal["c_ao"], 115, blend=True)
                 continue
-            if dist_from_edge == 0:
-                # Recessed wooden/stone side cheek rail
+            if dist == -1:
+                # Retaining curb buttress tucked cleanly UNDER the overhanging grass/moss lip (never pierces turf!)
+                if offset != 0 and y0 >= LIFT - 3:
+                    continue
+                for j, col_val in enumerate((
+                    pal["w_out"],
+                    pal["w_shd"],
+                    pal["w_mid"] if gx < 0 else pal["w_shd"],
+                    pal["w_top"] if gx < 0 else pal["w_mid"],
+                    pal["w_shd"],
+                )):
+                    if y0 + j < LIFT - 2:
+                        tp.dot(col, y0 + j, col_val)
+                continue
+            if dist == 0:
+                # Inner framed stringer rail (catches warm light on east side, shades west side)
                 tp.dot(col, y0 + 0, pal["w_out"])
                 tp.dot(col, y0 + 1, pal["w_shd"])
                 tp.dot(col, y0 + 2, pal["w_mid"] if gx < 0 else pal["w_hi"])
                 tp.dot(col, y0 + 3, pal["w_top"] if gx < 0 else pal["w_sun"])
-                tp.dot(col, y0 + 4, pal["w_shd"] if gx < 0 else pal["w_mid"])
+                if step < 3:
+                    tp.dot(col, y0 + 4, pal["w_mid"] if gx < 0 else pal["w_top"])
+                else:
+                    # Top corner melts softly into the worn entry pad
+                    tp.dot(col, y0 + 4, pal["worn"], 180, blend=True)
                 continue
+
+            # Inner step tread & recessed riser (dist >= 1)
             grain = (gx * 7 + step * 11) % 13
+            joint = (is_stone and gx in (-3, 3) and (step % 2 == 0)) or (is_stone and gx == 0 and (step % 2 == 1))
             tp.dot(col, y0 + 0, pal["w_out"])
-            tp.dot(col, y0 + 1, pal["w_shd"] if grain != 0 else pal["w_out"])
-            tp.dot(col, y0 + 2, pal["w_sun"] if grain != 3 else pal["w_hi"])
-            tp.dot(col, y0 + 3, pal["w_hi"] if grain % 4 != 0 else pal["w_top"])
-            tp.dot(col, y0 + 4, pal["w_top"] if grain % 5 != 0 else pal["w_mid"])
+            tp.dot(col, y0 + 1, pal["w_out"] if joint else (pal["w_shd"] if grain != 0 else pal["w_out"]))
+            tp.dot(col, y0 + 2, pal["w_top"] if joint else (pal["w_sun"] if grain != 3 else pal["w_hi"]))
+            tp.dot(col, y0 + 3, pal["w_mid"] if joint else (pal["w_hi"] if grain % 4 != 0 else pal["w_top"]))
+            if step < 3:
+                tp.dot(col, y0 + 4, pal["w_shd"] if joint else (pal["w_top"] if grain % 5 != 0 else pal["w_mid"]))
+            else:
+                # Topmost tread back edge blends smoothly into the worn deck landing pad
+                tp.dot(col, y0 + 4, pal["worn_hi"] if (grain % 3 == 0) else pal["worn"], 210, blend=True)
+            # Gentle ambient occlusion inside left cheek wall
             if gx == -(half_w - 1):
                 tp.dot(col, y0 + 2, pal["w_top"])
                 tp.dot(col, y0 + 3, pal["w_mid"])
-                tp.dot(col, y0 + 4, pal["w_shd"])
+                if step < 3:
+                    tp.dot(col, y0 + 4, pal["w_shd"])
 
 
 def build_side_stair_flight(pal, ascends_right: bool) -> TilePainter:
-    """Proper 3/4-perspective side stair flight aligned directly with the upper deck!
-    ascends_right=True  : West side stair (foot on left x=0, climbs to right x=15)
-    ascends_right=False : East side stair (foot on right x=15, climbs to left x=0)
-
-    Key geometry fix:
-      - Deck walkable band is uy = 18..41 (24px tall).
-      - Top step (step 3) sits flush with the deck: tread uy = 20..36, stringer uy = 13..19!
-      - Steps descend smoothly down to step 0 (tread uy = 8..24, ground toe uy = 4..7)!
-      - Solid sloped earth/timber cheek underneath (NO spindly floating stilt legs!),
-        warm sunlit treads with subtle plank lines, and soft ground contact shadow.
+    """Pass-3 3/4-perspective side stair flight — broad warm walkable horizontal treads,
+    soft selective colored outlines (NO harsh vertical zebra stripes!), and cribbing/stone carriage.
+      ascends_right=True  : West side stair (foot at x=0, climbs rightward to x=15)
+      ascends_right=False : East side stair (foot at x=15, climbs leftward to x=0)
     """
     tp = TilePainter()
     tread_h = 16
+    is_stone = pal["kind"] == "sandstone"
+
     for step in range(4):
-        # Step bottoms rise cleanly from ground to upper deck: 8, 12, 16, 20
+        # Step bottoms rise cleanly from lower ground to flush upper deck: 8, 12, 16, 20
         base_y = 8 + step * 4
         top_y = base_y + tread_h  # 24, 28, 32, 36 (meets deck cleanly at uy=20..36!)
         for local_x in range(4):
-            u = step * 4 + local_x  # 0 (outer/ground) .. 15 (inner/platform join)
+            u = step * 4 + local_x  # 0 (ground foot) .. 15 (platform join)
             x = u if ascends_right else (TW - 1 - u)
             # Smooth sloped ground contact line from uy=4 (outer) to uy=12 (inner)
             ground_y = 4 + (u * 8) // 15
-            # Soft 2-row ground contact shadow right under the stair carriage
-            tp.dot(x, ground_y - 2, pal["g_ao"], 55)
-            tp.dot(x, ground_y - 1, pal["g_ao"], 115)
 
-            # Solid sloped timber/stone carriage cheek from ground_y up to base_y
+            # Soft grounded cast shadow underneath the carriage foot
+            tp.dot(x, ground_y - 2, pal["g_ao"], 45)
+            tp.dot(x, ground_y - 1, pal["g_ao"], 110)
+
+            # Solid cribbing / stone-block carriage wall from ground_y up to base_y
             for sy in range(ground_y, base_y):
                 if sy == ground_y:
                     tp.dot(x, sy, pal["w_out"])
                 elif sy == base_y - 1:
-                    tp.dot(x, sy, pal["w_top"] if local_x > 0 else pal["w_mid"])
+                    # Subtle shadow lip right beneath overhanging stair tread
+                    tp.dot(x, sy, pal["w_shd"])
                 elif sy == ground_y + 1:
                     tp.dot(x, sy, pal["w_shd"])
                 else:
-                    # Subtle diagonal timber/stone grain in the solid carriage wall
-                    seam = (u % 4 == 0)
-                    tp.dot(x, sy, pal["w_shd"] if seam else pal["w_mid"])
+                    # Horizontal timber cribbing / coursed stone courses (breaks vertical striping!)
+                    horiz_seam = (sy % 3 == 0)
+                    vert_joint = (u % 4 == 0) and ((sy // 3) % 2 == 0)
+                    if horiz_seam or vert_joint:
+                        tp.dot(x, sy, pal["w_shd"])
+                    elif (sy % 3 == 2) and not is_stone:
+                        tp.dot(x, sy, pal["w_top"])
+                    else:
+                        tp.dot(x, sy, pal["w_mid"])
 
-            # North curb / back edge of stair
-            tp.dot(x, top_y + 1, pal["w_out"], 210)
-            tp.dot(x, top_y, pal["w_mid"] if local_x > 0 else pal["w_shd"])
-            # South curb lip of stair
-            tp.dot(x, base_y, pal["w_out"])
+            # Soft selective-outline north back-curb (warm mid-dark, NOT harsh black!)
+            tp.dot(x, top_y + 1, pal["w_shd"], 195)
+            tp.dot(x, top_y, pal["w_top"] if local_x > 0 else pal["w_mid"])
+            # Crisp south overhanging nosing underside
+            tp.dot(x, base_y, pal["w_out"] if local_x == 0 else pal["w_shd"])
 
-            # 3/4 tread & riser face (clean warm treads, soft shaded risers — no harsh stripes!)
+            # Broad walkable 3/4 tread & soft shaded riser (horizontal plank/stone feel!)
             for uy in range(base_y + 1, top_y):
-                plank_seam = (uy - base_y) in (5, 11)
+                rel_y = uy - base_y  # 1..15
+                # Two subtle horizontal plank/slab joints across the depth of the step
+                plank_seam = rel_y in (5, 11)
                 if local_x == 0:
-                    # Shaded vertical riser face
-                    c = pal["w_out"] if (uy == base_y + 1 or uy == top_y - 1) else (
-                        pal["w_shd"] if ascends_right else pal["w_mid"]
-                    )
+                    # Soft shaded vertical riser (NO near-black stripe! Uses w_shd / w_mid)
+                    if rel_y == 1 or rel_y == tread_h - 1:
+                        c = pal["w_shd"]
+                    elif plank_seam:
+                        c = pal["w_out"]
+                    else:
+                        c = pal["w_shd"] if ascends_right else pal["w_mid"]
                 elif local_x == 1:
-                    # Bright sunlit nosing edge of step
-                    c = pal["w_top"] if plank_seam else (pal["w_sun"] if ascends_right else pal["w_hi"])
-                elif local_x == 2:
-                    # Mid tread surface
-                    c = pal["w_mid"] if plank_seam else (pal["w_hi"] if ascends_right else pal["w_sun"])
-                else:
-                    # Inner tread edge tucked gently toward next riser
-                    c = pal["w_mid"] if plank_seam else pal["w_top"]
-                    if step < 3 and uy > base_y + 1:
+                    # Sunlit step nosing (warm highlight without harsh white bar)
+                    if plank_seam:
                         c = pal["w_mid"]
-                if uy == top_y - 1 and local_x > 0:
-                    c = pal["w_mid"]
+                    elif rel_y == tread_h - 1:
+                        c = pal["w_top"]
+                    else:
+                        c = pal["w_sun"] if ascends_right else pal["w_hi"]
+                elif local_x == 2:
+                    # Broad central walkable tread
+                    if plank_seam:
+                        c = pal["w_mid"]
+                    elif rel_y == tread_h - 1:
+                        c = pal["w_mid"]
+                    else:
+                        c = pal["w_hi"] if ascends_right else pal["w_sun"]
+                else:
+                    # Inner tread edge softening gently into the next step's riser
+                    if plank_seam:
+                        c = pal["w_shd"]
+                    elif rel_y == tread_h - 1:
+                        c = pal["w_mid"]
+                    else:
+                        c = pal["w_top"] if step < 3 else pal["w_hi"]
                 tp.dot(x, uy, c)
+
+    # Extra soft ground shadow on the outer toe of step 0
+    toe_x = 0 if ascends_right else (TW - 1)
+    tp.dot(toe_x, 3, pal["g_ao"], 125)
     return tp
 
 
 def build_side_stair_deck_join(pal, is_west: bool) -> TilePainter:
-    """Platform edge tile where a West or East side stair lands onto the upper deck."""
+    """Platform edge tile where a West or East side stair lands onto the upper deck.
+    Feathered organic footpath mouth (blends naturally into grass/moss/stone — no geometric patch!)."""
     tp = TilePainter()
     paint_deck_base(tp, pal, variant=0)
-    # Soft side bevel above (uy=37..41) and below (uy=18..19) the stair landing opening
+    # Clean side bevel above (uy=37..41) and below (uy=18..19) the stair opening
     apply_side_slope(tp, pal, is_west=is_west, uy_start=LIFT, uy_end=LIFT + 2)
     apply_side_slope(tp, pal, is_west=is_west, uy_start=LIFT + 19, uy_end=LIFT + 24)
-    # Organic hand-shaped worn dirt/stone landing apron (no mechanical checkerboard!)
-    apron_depths = [3, 5, 6, 7, 7, 8, 8, 7, 7, 7, 6, 6, 5, 5, 4, 3, 2]
+
+    # Organic worn footpath mouth aligned flush with top step (uy = 20..36)
+    # Irregular hand-shaped profile so it feels trodden rather than stamped!
+    apron_depths = [2, 3, 5, 5, 6, 7, 6, 6, 5, 6, 5, 4, 4, 3, 3, 2, 1]
     for idx, depth in enumerate(apron_depths):
-        uy = LIFT + 2 + idx  # uy = 20..36, matching top step exactly!
+        uy = LIFT + 2 + idx  # uy = 20..36
         for k in range(depth):
             x = k if is_west else (TW - 1 - k)
             if k == 0:
-                tp.dot(x, uy, pal["w_hi"] if (idx not in (0, 16)) else pal["w_mid"])
+                # Clean flush timber/stone threshold lip meeting the top step
+                if idx in (0, 16):
+                    tp.dot(x, uy, pal["w_mid"])
+                elif idx in (5, 11):
+                    tp.dot(x, uy, pal["w_top"])
+                else:
+                    tp.dot(x, uy, pal["w_hi"])
             elif k == 1:
-                tp.dot(x, uy, pal["worn_hi"])
-            elif k < depth - 1:
-                tp.dot(x, uy, pal["worn_hi"] if ((k + idx * 3) % 5 == 0) else pal["worn"])
+                tp.dot(x, uy, pal["worn_hi"] if (idx % 3 != 0) else pal["worn"])
+            elif k < depth - 2:
+                tp.dot(x, uy, pal["worn"] if ((k + idx * 3) % 4 != 0) else pal["worn_hi"], 220, blend=True)
+            elif k == depth - 2:
+                tp.dot(x, uy, pal["worn"], 150, blend=True)
             else:
-                # Soft feathered edge into grass
-                tp.dot(x, uy, pal["worn"], 170, blend=True)
+                # Feathered transition back into grass/moss/sandstone
+                tp.dot(x, uy, pal["worn"], 82, blend=True)
     return tp
 
 
