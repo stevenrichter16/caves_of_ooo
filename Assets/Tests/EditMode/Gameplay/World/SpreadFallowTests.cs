@@ -153,6 +153,7 @@ namespace CavesOfOoo.Tests
                     }
                     return seen;
                 }
+                SpreadFootpathChecks.Check(z,plan,path,Trail);
                 Assert.Greater(path.Count,30,id);
                 Assert.True(path.SetEquals(Reach(path.First(),true)),id+" broken trail");
                 if(entry.Topology==SpreadExplorationTopology.BankCrossing)

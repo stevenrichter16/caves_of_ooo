@@ -38,7 +38,7 @@ namespace CavesOfOoo.Core
             return new Banks(zone,p).Arrange(factory);
         }
 
-        sealed class Banks : SpreadFootpaths
+        sealed class Banks : SpreadWorkingPaths
         {
             readonly Zone zone;
             readonly SpreadCompositionPlan plan;
@@ -78,26 +78,31 @@ namespace CavesOfOoo.Core
                 grove=trees>0?total/trees:plan.FocalX;
             }
 
-            int Center(int x,int y,string landmark)
-            {
-                var item=zone.GetReadOnlyEntities().Where(e=>e.BlueprintName==landmark)
-                    .Select(e=>zone.GetEntityPosition(e)).OrderBy(p=>Math.Abs(p.x-x)+Math.Abs(p.y-y))
-                    .ThenBy(p=>p.y*W+p.x).FirstOrDefault();
-                return Math.Abs(item.x-x)+Math.Abs(item.y-y)<=7?Near(item.x-1,item.y):Near(x,y);
-            }
-
             bool Trails()
             {
-                MainClearing();
+                FindStops(zone,plan,ring?19:5,8);
                 if(ring)
                 {
-                    int west=Near(grove-17,12),stop=Center(grove+12,17,"Sack");
-                    return Trace(west,Near(grove-11,8),Near(grove-2,7),Near(grove+8,10),stop,
-                        Near(grove+4,20),Near(grove-8,20),Near(grove-15,17),west);
+                    // From a supply on the sheltered, southern side of the
+                    // trees, go up to the east stop or around the north side.
+                    int store=Stop(grove+8,17,grove-1,grove+19,12,21,"Sack");
+                    int left=Near(grove-10,14),right=Near(grove+10,12);
+                    if(!Trace(left,Near(grove-3,11),right,Near(grove+5,19),Near(grove-6,20),left))return false;
+                    FinishWalk(false);
+                    if(Array.IndexOf(path,true)<0&&!Trace(West,East))return false;
+                    Branch(West);
+                    Branch(East);
+                    Branch(store);
                 }
-                int fork=Near(rise-9,8),join=Near(rise+7,12);
-                return Trace(Near(12,5),fork,Near(rise-2,8),join,Near(51,14),Near(68,10))
-                    && Trace(fork,Near(rise-6,15),Near(rise,16),join);
+                else
+                {
+                    // Walk past the dish and the flowering tree. Leave the
+                    // southern flower beds and scattered forage undisturbed.
+                    int sign=Stop(rise-2,9,rise-10,rise+5,4,10,"TokenDish");
+                    if(!Trace(West,sign>=0?sign:Near(rise-2,8),Near(rise+6,12),East))return false;
+                }
+                FinishWalk();
+                return true;
             }
 
             // Lower scores fill first. Broad drifts taper at the ends and
@@ -166,7 +171,7 @@ namespace CavesOfOoo.Core
                     if(e.BlueprintName=="CharmFlowers")e.SetIntProperty(BankKey,ring?2:1);
                     if(e.BlueprintName is "Tree" or "Bush" && e.GetIntProperty(BankKey)==0)e.SetIntProperty(BankKey,4);
                 }
-                Mark(zone,PathKey,true);
+                Mark(zone,PathKey,true,1);
                 return true;
             }
         }

@@ -48,6 +48,23 @@ namespace CavesOfOoo.Tests
             return type.GetMethod(method,flags).Invoke(null,args);
         }
 
+        [Test] public void APlainDescentCanEndAPathButAHiddenOrReskinnedOneCannot()
+        {
+            Add("Grass");
+            var stair=Add("StairsDown");
+            object Frame()=>Relief("FieldDescent",stair);
+            Assert.NotNull(Frame());
+            var render=stair.GetPart<RenderPart>();
+            render.Visible=false;
+            Assert.IsNull(Frame());
+            render.Visible=true;
+            render.VisualID="foreign-descent";
+            Assert.IsNull(Frame());
+            render.VisualID=null;
+            stair.SetTag("StairsUp");
+            Assert.IsNull(Frame());
+        }
+
         [Test] public void PreparingStubbleRevealsTheBedAndANewCropAboveIt()
         {
             Field(true); Stubble(); row.SetTag("Plantable"); row.AddPart(new CultivatedSoilPart());

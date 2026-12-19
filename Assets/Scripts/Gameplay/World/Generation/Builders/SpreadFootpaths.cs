@@ -85,14 +85,19 @@ namespace CavesOfOoo.Core
             for(int i=0;i<grass.Length;i++)if(previous[i]!=biggest)grass[i]=false;
         }
 
-        protected void Mark(Zone zone,string key,bool reserve)
+        protected void Mark(Zone zone,string key,bool reserve,int wear=0)
         {
             for(int k=0;k<path.Length;k++)
             {
                 if(!path[k])continue;
                 int mask=(path[k-W]?1:0)|(path[k+1]?2:0)|(path[k+W]?4:0)|(path[k-1]?8:0);
                 foreach(var e in zone.GetCell(k%W,k/W).Occupants)
-                    if(e.BlueprintName=="Grass"){e.SetIntProperty(key,mask);break;}
+                {
+                    if(e.BlueprintName!="Grass")continue;
+                    e.SetIntProperty(key,mask);
+                    if(wear!=0)e.SetIntProperty(SpreadWorkingPaths.WearKey,wear);
+                    break;
+                }
                 if(reserve)zone.GenReservedCells.Add((k%W,k/W));
             }
         }

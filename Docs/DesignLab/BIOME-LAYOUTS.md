@@ -64,17 +64,22 @@ The routes join real border crossings. Original timber stands, supplies, ownersh
 
 ### The bell banks
 
-[The two walks, the sack and the fallen tree](../Verification/WorldVisualPass/FlowerMeadow/README.md)
+[The original flower banks](../Verification/WorldVisualPass/FlowerMeadow/README.md) and [the revised footpaths](../Verification/WorldVisualPass/Footpaths/README.md)
 
-- **The fork at (9,9)** splits around one flowering tree. Take the upper way to the sign and offering bowl or follow the southern arm between the tree and the blooms. Both arms return to the eastbound path. The tree can be destroyed. Its place stays empty on the next visit.
-- **The crescent at (10,9)** follows the grove. Mauve bells curve around a short route across open grass. The longer path bends toward a sack. A second drift near the eastern edge marks the turn. The inset patch breaks up the wide clearing inside the loop.
+- **The offering path at (9,9)** starts by the cart and strongbox. It passes the token dish and the flowering tree on the way to the river shrine. Leave the low ground below the tree open. The player can cut south across grass without following a second worn route.
+- **The crescent at (10,9)** has a hollow stump at one end and steps down at the other. Take the upper route past the mauve flowers or go below the grove for the sack. The paths rejoin east of the trees.
 - Existing plants, prepared stock, hazards and protected openings have first claim. The game keeps the natural flower count and assigns wind only to selected sprays. The temporary conjured gardens have their own behavior.
+
+### Fallow • tracks through the thorns
+
+- **The gate at (8,9)** has a way in from the west. Follow the sack up through the hedge break. The tall hedge cuts off the initial view toward the stairs.
+- **The stand at (7,11)** shelters rows of old trees. A worker can carry supplies between the crates, or follow the hedge around the trees to head for the stairs. The middle stays open to a quick retreat.
 
 ### River Meadow • where the path leads
 
 [Walk the two banks](../Verification/WorldVisualPass/RiverMeadow/README.md). At (8,6) the small stone basin sits in the bend. At (11,6) you can follow the dry trail from the draw point in the west to the shrine beyond the inlets. Only the stone pocket has water to draw. The adjacent meadow channel does not carry fish stock.
 
-**Steven’s footpath review, December 18.** Give each trail a reason to exist. Stand at both ends and check what is there. A path should lead to something people use or through an actual entrance. Leave a good view or an optional flank unmarked. Watch for little square loops where two runs touch. Inspect earlier flower, fallow and farm paths by the same standard.
+**Steven’s footpath review, December 18.** Give each trail a reason to exist. Stand at both ends and check what is there. A path should lead to something people use or through an actual entrance. Leave a good view or an optional flank unmarked. Watch for little square loops where two runs touch. Check the farm paths next. See the [review of meadow and fallow](../Verification/WorldVisualPass/Footpaths/README.md).
 
 ### Further field studies
 

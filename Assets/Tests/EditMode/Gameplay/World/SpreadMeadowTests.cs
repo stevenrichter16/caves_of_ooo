@@ -86,6 +86,7 @@ namespace CavesOfOoo.Tests
                 }
                 Assert.AreEqual(original,z.GetReadOnlyEntities().Count(Flower),id);
                 Assert.Greater(changed,original/5,id);
+                SpreadFootpathChecks.Check(z,plan,track,Trail);
                 Assert.Greater(track.Count,28,id);
                 var reached=new HashSet<(int,int)>();
                 void Flood((int x,int y) first,bool trail)

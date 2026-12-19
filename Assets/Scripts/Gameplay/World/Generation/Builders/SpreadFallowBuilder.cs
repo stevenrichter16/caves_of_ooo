@@ -39,7 +39,7 @@ namespace CavesOfOoo.Core
             return true;
         }
 
-        sealed class Crofts : SpreadFootpaths
+        sealed class Crofts : SpreadWorkingPaths
         {
             readonly Zone zone;
             readonly SpreadCompositionPlan plan;
@@ -87,51 +87,59 @@ namespace CavesOfOoo.Core
                 }
             }
 
-            // Bring the walk to the dry side of a real supply stop when
-            // there is one near the return leg. Never run through the owner.
-            int ReturnStop(int x,int y)
+            // If a ruin has closed the far side of the nearest stand,
+            // follow the next surviving belt. Prune before adding approach
+            // tracks so a blind spur cannot stand in for a second way round.
+            bool Circuit(int parcel)
             {
-                int closest=12,stop=Near(x,y);
-                foreach(var e in zone.GetReadOnlyEntities())
+                var p=plan.GetParcel(parcel);
+                int x=center[parcel],y=p.Y+p.Height/2;
+                int top=Math.Max(2,p.Y-1),bottom=Math.Min(H-3,p.Y+p.Height+1);
+                int left=Near(x-8,y);
+                if(!Trace(left,Near(x-7,top),Near(x+6,top),Near(x+8,y),
+                    Near(x+8,bottom),Near(x-8,bottom),left))
                 {
-                    if(e.BlueprintName is not ("Sack" or "Crate" or "StrongBox"))continue;
-                    var (u,v)=zone.GetEntityPosition(e);
-                    int distance=Math.Abs(x-u)+Math.Abs(y-v);
-                    if(distance>closest)continue;
-                    int end=Near(u,v);
-                    if(end<0||Math.Abs(end%W-u)+Math.Abs(end/W-v)!=1)continue;
-                    if(distance==closest&&stop<=end)continue;
-                    closest=distance;stop=end;
+                    Array.Clear(path,0,path.Length);
+                    return false;
                 }
-                return stop;
+                FinishWalk(false);
+                // An unbranched walk with no surviving ends is a circuit.
+                return Array.IndexOf(path,true)>=0;
             }
 
             bool Paths()
             {
-                MainClearing();
+                FindStops(zone,plan,island?18:9,island?17:6);
                 var p=plan.GetParcel(home);
                 if(island)
                 {
-                    int top=Math.Max(2,p.Y-1),bottom=Math.Min(H-3,p.Y+p.Height+1);
-                    int left=Near(stand-8,standY),right=Near(stand+8,standY);
-                    int turn=Near(stand-8,bottom);
-                    return Trace(turn,left,Near(stand-7,top),Near(stand+6,top),right,
-                        Near(stand+8,bottom),Near(stand,bottom),turn)
-                        && Trace(turn,Near(stand-11,12),ReturnStop(stand-11,18));
+                    int turn=home;
+                    while(!Circuit(turn))
+                    {
+                        turn=(turn+1)%center.Length;
+                        if(turn==home)return false;
+                    }
+                    Branch(West);
+                    Branch(East);
+                    Branch(Stop(stand-11,16,stand-18,stand-3,12,21,"Crate"));
                 }
-                // The long approach passes the open side of the supply stop.
-                // Use real gaps to enter the plot instead of cutting a hedge.
-                int step=stand>p.X+p.Width/2?-1:1;
-                int gate=Near(stand+step*7,12);
-                int west=Near(16,9),east=Near(64,10);
-                return Trace(west,Near(29,9),Near(34,12),gate,Near(49,12),Near(54,10),east)
-                    && Trace(gate,Near(stand+step*7,standY),Near(stand+step*12,standY));
+                else
+                {
+                    // Cross the old gate on the way to the eastern stop.
+                    // If the gate has no way out, leave its dead end grassy.
+                    int step=stand>p.X+p.Width/2?-1:1;
+                    int gate=Near(stand+step*7,12);
+                    int store=Stop(34,12,25,42,9,16,"Sack");
+                    if(!Trace(West,Near(29,9),store>=0?store:gate,gate,Near(stand+step*7,standY),East))return false;
+                }
+                FinishWalk();
+                return true;
             }
 
             public void Arrange(bool hunt)
             {
                 if(stand==0||!Paths())return;
-                Mark(zone,PathKey,false);
+                Mark(zone,PathKey,false,2);
                 for(int i=0;i<center.Length;i++)
                 {
                     var p=plan.GetParcel(i);

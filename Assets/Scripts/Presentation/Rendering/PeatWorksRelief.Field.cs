@@ -202,6 +202,16 @@ namespace CavesOfOoo.Rendering
             return null;
         }
 
+        private static int? FieldDescent(Entity owner)
+        {
+            return owner?.BlueprintName=="StairsDown" && PlainForm(owner,">")
+                && owner.HasTag("Terrain") && owner.HasTag("StairsDown") && !owner.HasTag("StairsUp")
+                && !owner.HasTag("Creature") && !owner.HasTag("Item")
+                && owner.GetPart<RenderPart>().ColorString=="&W"
+                && owner.GetPart<StairsDownPart>()?.ParentEntity==owner
+                ? PeatWorksPalette.FieldSteps : null;
+        }
+
         // Use the same material in Look and the world. The native catalog
         // must already have admitted this exact plant and its visible sprite.
         internal Tile FieldPlant(Entity e,int x,int y,Sprite approved)
@@ -225,7 +235,9 @@ namespace CavesOfOoo.Rendering
                     return At(pocket);
                 return null;
             }
-            if(!(flowerMeadow||fallow)||e.IntProperties.Count==0)return null;
+            if(!(flowerMeadow||fallow))return null;
+            if(e.BlueprintName=="StairsDown"&&FieldDescent(e) is int stair)return At(stair);
+            if(e.IntProperties.Count==0)return null;
             int frame=(int)approved.rect.x/16;
             if(fallow)
             {
@@ -290,7 +302,14 @@ namespace CavesOfOoo.Rendering
                     if((trail||soil is >=1 and <=3)&&zone.TileState.Get(x,y) is not { IsEmpty:false }
                         &&AdmittedTurf(floor))
                     {
-                        if(trail)return At((riverMeadow?PeatWorksPalette.Shingle:fallow?PeatWorksPalette.CroftTread:PeatWorksPalette.BellTrail)+mask+16*(Pattern(x,y)&1));
+                        if(trail)
+                        {
+                            int wear=floor.GetIntProperty(SpreadWorkingPaths.WearKey);
+                            if((flowerMeadow&&wear==1)||(fallow&&wear==2))
+                                return At(PeatWorksPalette.Footpath+48*(wear-1)+mask+16*(Pattern(x,y)%3));
+                            int start=riverMeadow?PeatWorksPalette.Shingle:fallow?PeatWorksPalette.CroftTread:PeatWorksPalette.BellTrail;
+                            return At(start+mask+16*(Pattern(x,y)&1));
+                        }
                         return At(PeatWorksPalette.CroftSoil+(soil-1)*8+Pattern(x,y)%8);
                     }
                 }
