@@ -93,7 +93,8 @@ namespace CavesOfOoo.Tests
                 {
                     var z=world.GetZone(WorldMap.ToZoneID(address.Item1,address.Item2));
                     Assert.False(z.HasGreenfold);
-                    Assert.Null(z.UpperLayout);
+                    if (address == (1,13)) Assert.True(z.HasSuncut);
+                    else Assert.Null(z.UpperLayout);
                 }
             }
             TestContext.WriteLine($"Greenfold {visits} visits, {eligible} pairs, {banks} banks, {caves} descents");
@@ -101,14 +102,16 @@ namespace CavesOfOoo.Tests
             Assert.Greater(banks,eligible);
         }
 
-        [Test]
-        public void APlantableShoulderOffersNoFreeStockAndRefusesCorruptFoundations()
+        [TestCase(1,9)]
+        [TestCase(0,13)]
+        [TestCase(2,14)]
+        public void APlantableShoulderOffersNoFreeStockAndRefusesCorruptFoundations(int wx,int wy)
         {
             using var scope=new DensityLootTestScope();
             var world=OverworldZoneManager.CreateDetached(scope.Factory,65,true);
-            string id=WorldMap.ToZoneID(1,9);
+            string id=WorldMap.ToZoneID(wx,wy);
             var z=world.GetZone(id);
-            Assert.True(z.HasGreenfold);
+            Assert.True(wy==9 ? z.HasGreenfold : z.HasSuncut);
             Assert.False(z.GetReadOnlyEntities().Any(e=>e.HasPart<CropPart>() || e.HasPart<BiomeCropPatchPart>()));
             world.SetActiveZone(z);
             var actor=scope.Factory.CreateEntity("Player");
@@ -139,13 +142,15 @@ namespace CavesOfOoo.Tests
             }
         }
 
-        [TestCase(0,false)]
-        [TestCase(2,true)]
-        public void HarvestPlantWaterAndContinueAboveTheFoundation(int wx,bool gather)
+        [TestCase(0,9,false)]
+        [TestCase(2,9,true)]
+        [TestCase(1,13,false)]
+        [TestCase(1,13,true)]
+        public void HarvestPlantWaterAndContinueAboveTheFoundation(int wx,int wy,bool gather)
         {
             using var scope=new DensityLootTestScope();
             var world=OverworldZoneManager.CreateDetached(scope.Factory,65,true);
-            string id=WorldMap.ToZoneID(wx,9);
+            string id=WorldMap.ToZoneID(wx,wy);
             var z=world.GetZone(id);
             var plant=z.GetReadOnlyEntities().Single(e=>e.GetPart<CropPart>()?.GrowthStage==2);
             var bed=z.GetEntityCell(plant);
@@ -202,7 +207,7 @@ namespace CavesOfOoo.Tests
                 stream.Position=0;
                 var state=GameSessionState.Load(new SaveReader(stream,scope.Factory));
                 var loaded=state.ZoneManager.GetZone(id);
-                Assert.True(loaded.HasGreenfold);
+                Assert.True(wy==9 ? loaded.HasGreenfold : loaded.HasSuncut);
                 var restored=loaded.GetEntityCell(state.Player);
                 Assert.AreEqual(WalkLevel.Upper,restored.Level);
                 Assert.True(CultivatedSoilPart.IsCultivated(loaded,restored));

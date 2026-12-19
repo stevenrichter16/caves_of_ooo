@@ -73,10 +73,10 @@ namespace CavesOfOoo.Rendering
                 !layout.TryStair(x,y,out _) && !layout.TrySupport(x,y+1,out _) && Front(x-1,y)!=Front(x+1,y);
             int cuts=0;
             foreach(var pair in layout.Supports) if(CanCut(pair.Key.x,pair.Key.y)) cuts++;
-            int rows=(cuts+layout.Count+layout.StairCount+crates.Length+1+(zone.HasGreenfold ? BedFrames : zone.HasWaystation ? StationFrames : zone.HasDunePass || zone.HasFirebreak ? DuneFrames : zone.HasSkycup ? SummitFrames : zone.HasPortico ? 1 : farm ? FieldFrames : zone.HasWillowbank ? RiverFrames : zone.HasBellflower || zone.HasStubble ? BellFrames : zone.HasHeadgate ? 4 : zone.HasLoamyard ? LoamFrames+2 : peat || zone.HasSpringwell ? 2 : copse ? 2 : salt ? SaltFrames : 0)+Columns-1)/Columns;
+            int rows=(cuts+layout.Count+layout.StairCount+crates.Length+1+(zone.HasRimBank ? BedFrames : zone.HasWaystation ? StationFrames : zone.HasDunePass || zone.HasFirebreak ? DuneFrames : zone.HasSkycup ? SummitFrames : zone.HasPortico ? 1 : farm ? FieldFrames : zone.HasWillowbank ? RiverFrames : zone.HasBellflower || zone.HasStubble ? BellFrames : zone.HasHeadgate ? 4 : zone.HasLoamyard ? LoamFrames+2 : peat || zone.HasSpringwell ? 2 : copse ? 2 : salt ? SaltFrames : 0)+Columns-1)/Columns;
             sheet=new Texture2D(Stride,rows*frameHeight,TextureFormat.RGBA32,false)
             {
-                name=zone.HasGreenfold ? "Green Rim growing bank" : zone.HasSkycup ? "Summit quartzite" : zone.HasHeartwood ? "Stump fossil wood" : zone.HasWillowbank ? "River Meadow banks" : zone.HasStubble ? "Fallow banks" : zone.HasBellflower ? "Flower Meadow banks" : zone.HasHeadgate ? "Hedgerow packing banks" : zone.HasLoamyard ? "Rot Choir compost beds" : zone.HasSpringwell ? "Spring Grove root bank" : zone.HasSporewalk ? "Fruiting Wall shelf" : zone.HasMossreach ? "Tendril Fen speaking bank" : zone.HasStrandline ? "Brine Lens high water mark" : zone.HasFirebreak ? "Wind Barrens ironstone" : zone.HasWaystation ? "Caravan Road courts" : zone.HasDunePass ? "Windward dune" : zone.HasPortico ? "Ruin Field sandstone" : salt ? "Pale salt outcrops" : copse ? "Drowned copse" : peat ? "Sodden peat rim" : farm ? "Spread grain bank" : crossing ? "Sodden trestles" : "Old Road limestone", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
+                name=zone.HasSuncut ? "Dry Rim terrace" : zone.HasGreenfold ? "Green Rim growing bank" : zone.HasSkycup ? "Summit quartzite" : zone.HasHeartwood ? "Stump fossil wood" : zone.HasWillowbank ? "River Meadow banks" : zone.HasStubble ? "Fallow banks" : zone.HasBellflower ? "Flower Meadow banks" : zone.HasHeadgate ? "Hedgerow packing banks" : zone.HasLoamyard ? "Rot Choir compost beds" : zone.HasSpringwell ? "Spring Grove root bank" : zone.HasSporewalk ? "Fruiting Wall shelf" : zone.HasMossreach ? "Tendril Fen speaking bank" : zone.HasStrandline ? "Brine Lens high water mark" : zone.HasFirebreak ? "Wind Barrens ironstone" : zone.HasWaystation ? "Caravan Road courts" : zone.HasDunePass ? "Windward dune" : zone.HasPortico ? "Ruin Field sandstone" : salt ? "Pale salt outcrops" : copse ? "Drowned copse" : peat ? "Sodden peat rim" : farm ? "Spread grain bank" : crossing ? "Sodden trestles" : "Old Road limestone", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
                 hideFlags=HideFlags.HideAndDontSave
             };
             var pixels=new Color32[Stride*rows*frameHeight];
@@ -102,6 +102,7 @@ namespace CavesOfOoo.Rendering
                 else if(zone.HasSporewalk) surface.DrawSporewalk(layout,x,y);
                 else if(zone.HasSpringwell) surface.DrawSpringwell(layout,x,y);
                 else if(zone.HasGreenfold) surface.DrawGreenfold(layout,x,y);
+                else if(zone.HasSuncut) surface.DrawSuncut(layout,x,y);
                 else if(zone.HasSkycup) surface.DrawSkycup(layout,x,y,forest);
                 else if(zone.HasHeartwood) surface.DrawHeartwood(layout,x,y,zone.WasWoodDeposit(x,y),buttress);
                 else if(zone.HasSprayfall) surface.DrawGorgeRock(layout,x,y,entry.Value==UpperSupport.Span);
@@ -158,7 +159,7 @@ namespace CavesOfOoo.Rendering
                     if(fromTileset && foot.y==y && steps.TryPaintSideStairFromTileset(atlas,foot.x<x)) { }
                     else if(zone.HasDunePass || zone.HasFirebreak) steps.DuneSteps(foot.y==y,foot.x<x);
                     else if(zone.HasPortico || zone.HasWaystation) steps.PorticoSteps(foot.y==y,foot.x<x);
-                    else if(salt || zone.HasSprayfall || zone.HasHeartwood || zone.HasSkycup) steps.SaltSteps(foot.y==y,foot.x<x);
+                    else if(salt || zone.HasSuncut || zone.HasSprayfall || zone.HasHeartwood || zone.HasSkycup) steps.SaltSteps(foot.y==y,foot.x<x);
                     else if((zone.HasGreenfold || peat || copse || zone.HasMossreach || zone.HasSporewalk || zone.HasSpringwell || zone.HasHeadgate || zone.HasBellflower || zone.HasStubble || zone.HasWillowbank || zone.HasLoamyard) && foot.y==y) steps.TimberFlight(foot.x<x);
                     else if(zone.HasGreenfold || farm || peat || copse || zone.HasMossreach || zone.HasSporewalk || zone.HasSpringwell || zone.HasHeadgate || zone.HasBellflower || zone.HasStubble || zone.HasWillowbank || zone.HasLoamyard) steps.FieldSteps(foot.y==y);
                     else if(crossing) steps.TimberFlight(foot.x<x);
@@ -178,7 +179,7 @@ namespace CavesOfOoo.Rendering
                 new Painter(pixels,tiles.Count,frameHeight).TravelRation();
                 ration=Frame();
             }
-            if(zone.HasGreenfold)
+            if(zone.HasRimBank)
             {
                 beds=new Tile[BedFrames];
                 for(int i=0;i<beds.Length;i++)

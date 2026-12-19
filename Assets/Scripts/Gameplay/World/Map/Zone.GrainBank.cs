@@ -13,9 +13,9 @@ namespace CavesOfOoo.Core
             {
                 if (pair.Value != UpperSupport.Solid) continue;
                 var ground = GetCell(pair.Key.x, pair.Key.y);
-                if (ground.Objects.Count==1 && GreenfoldFoundation(ground,ground.Objects[0]))
+                if (ground.Objects.Count==1 && RimBankFoundation(ground,ground.Objects[0]))
                 {
-                    RegisterSurfaceAccess(UpperLayout,greenfold:true);
+                    RegisterSurfaceAccess(UpperLayout,rimBank:true);
                     return;
                 }
                 if (ground.Objects.Count==1 && SkyFoundation(ground,ground.Objects[0]))
@@ -128,7 +128,7 @@ namespace CavesOfOoo.Core
         public bool HasGrainBank { get; private set; }
         HashSet<(int x,int y)> surfaceAccess;
 
-        void RegisterSurfaceAccess(UpperLevelLayout plan, bool causeway = false, bool peat = false, bool copse = false, bool salt = false, bool portico = false, bool dune = false, int station = 0, bool firebreak = false, bool fen = false, bool spore = false, bool spring = false, bool loam = false, bool headgate = false, bool meadow = false, bool stubble = false, bool river = false, bool gorge = false, bool wood = false, bool sky = false, bool greenfold = false)
+        void RegisterSurfaceAccess(UpperLevelLayout plan, bool causeway = false, bool peat = false, bool copse = false, bool salt = false, bool portico = false, bool dune = false, int station = 0, bool firebreak = false, bool fen = false, bool spore = false, bool spring = false, bool loam = false, bool headgate = false, bool meadow = false, bool stubble = false, bool river = false, bool gorge = false, bool wood = false, bool sky = false, bool rimBank = false)
         {
             HasCauseway=causeway;
             HasSaltShelf=salt;
@@ -142,13 +142,14 @@ namespace CavesOfOoo.Core
             HasSprayfall=gorge;
             HasHeartwood=wood;
             HasSkycup=sky;
-            HasGreenfold=greenfold;
+            HasSuncut=rimBank && OverwritCompositionPlan.RimFormation(ZoneID)==OverwritFormation.DryRim;
+            HasGreenfold=rimBank && !HasSuncut;
             HasLoamyard=loam;
             HasFirebreak=firebreak;
             StationKind=station;
             HasDunePass=dune;
             HasPortico=portico;
-            HasGrainBank=!greenfold && !sky && !causeway && !peat && !copse && !salt && !portico && !dune && !HasWaystation && !firebreak && !fen && !spore && !spring && !loam && !headgate && !meadow && !stubble && !river && !gorge && !wood;
+            HasGrainBank=!rimBank && !sky && !causeway && !peat && !copse && !salt && !portico && !dune && !HasWaystation && !firebreak && !fen && !spore && !spring && !loam && !headgate && !meadow && !stubble && !river && !gorge && !wood;
             HasCopseWalk=copse;
             HasPeatRim=peat;
             surfaceAccess=new HashSet<(int,int)>();

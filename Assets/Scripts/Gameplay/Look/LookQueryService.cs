@@ -95,6 +95,15 @@ namespace CavesOfOoo.Core
                         if(bare)summary=stairs ? "Timber steps lead up to the growing beds."
                             : bed ? "The soil here is ready for seed." : "The last roots of the grove hold this bank together.";
                     }
+                    if (zone.HasSuncut)
+                    {
+                        bool bare=primary==null || primary.BlueprintName=="OverwritGround";
+                        bool bed=upper && CultivatedSoilPart.IsCultivated(zone,cell);
+                        string place=stairs ? "Stone steps" : "Dry Rim terrace";
+                        header=$"[{x},{y}] {place} / {(bare ? (bed ? "cultivated soil" : "sandstone") : primary.GetDisplayName())}";
+                        if(bare)summary=stairs ? "Stone steps rise to the terrace."
+                            : bed ? "A pocket of soil is ready for seed." : "A pale seam runs along the red stone.";
+                    }
                     if (zone.HasSkycup)
                     {
                         bool bare=primary==null || !upper && primary.BlueprintName=="TepuiStone";

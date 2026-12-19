@@ -37,8 +37,8 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 10 OoOoSSSsSSSSSSSSSDDD
 11 OOOOoSSsSSSSSSSSSSSS
 12 OOOOoSSSSSSSSSSSSSSb
-13 OoOOSSSsSSSSSSSbbbbb
-14 bBoOSSSSSSSSSbbBbbBb
+13 ooOoSSSsSSSSSSSbbbbb
+14 bBooSSSSSSSSSbbBbbBb
 15 bbbbbSSSSSSSBbBBBBbb
 16 BBBBBbBSBBBBBBbBbBBB
 17 BBbBBBBBBBBBBBBBBBBB
@@ -53,8 +53,8 @@ The playtest map above records visits. Track the **current ground graphics** and
 | Overwrit area | World addresses (x,y) | Ground comparison | Upper routes |
 |---|---|---|---|
 | Green Rim | (0,9) (1,9) (2,9) | [Greenfold](Verification/WorldVisualPass/Greenfold/README.md) and Lastlight, all three | Two stairs and two working beds at each address across seven seeds |
-| Dry Rim | (0,13) (1,13) (2,14) | Lastlight sampled the last two. Inspect (0,13) first. | Pending |
-| Pilgrimage Rim | (3,10) (4,11) (4,12) (3,13) (3,14) | Lastlight sampled the first three. Inspect the southern pair. | Pending. Keep the gathering at (4,12) open. |
+| Dry Rim | (0,13) (1,13) (2,14) | [Suncut](Verification/WorldVisualPass/Suncut/README.md) compared all three | Two flights, working soil and a lower return at each address on seven seeds |
+| Pilgrimage Rim | (3,10) (4,11) (4,12) (3,13) (3,14) | Lastlight sampled the first three. Suncut checked the two southern arrivals. | Pending. Keep the gathering at (4,12) open. |
 | Blank | (0–2,10) (0–1,11) (3,11) (0–3,12) (2,13) | (1,10) sampled. Preserve quiet ground across all eleven. | Deliberately flat |
 | Unsaying | (2,11) | Reserved outside the ordinary builder | Protected |
 
@@ -519,3 +519,9 @@ Steven moved [Combat Momentum](COMBAT-MOMENTUM.md) ahead of the next raised farm
 - [Three working banks, film, controls and verification](Verification/WorldVisualPass/Greenfold/README.md). On seed 65 the cave at (0,9) keeps its low approach below the high Hollowchime bed. The planting ground at (1,9) takes carried seed. At (2,9) the Greybladder bank bends along the east edge. Harvested there, loaded the save, picked up both items, descended and took the seed to (1,9). Planted, watered and walked down the far side. Travel between locations was staged.
 - All 21 populated Green Rim checks over seven seeds fitted two usable beds and two routes. The nine wild pairs stayed in place horizontally. The other twelve gained open soil. Nine cave descents remained reachable. Existing visits retain their saved layouts. Keep the Blank, Unsaying and gathering intact.
 - Adding (1,9) brings the running total to 109/400 sampled locations, including 9/23 in the Overwrit. The 31/31 count is surface types sampled. See the [address review](#address-review-after-the-overwrit) for the distinct graphics and height checks still needed. Next inspect (0,13) before adding useful height on Dry Rim, then cover Pilgrimage Rim and revisit all five earlier biomes.
+
+### Overwrit · Suncut
+
+- [Matched Dry Rim views, walks and tests](Verification/WorldVisualPass/Suncut/README.md). Inspected (0,13) first and compared all three Dry Rim addresses with the existing Lastlight ground. The western fan, middle crop terrace and curved shoulder now join two low approaches. Harvested Absentmint at (1,13), collected the seed after Continue, descended, fought on the lower route and walked to the old cave stair. Planted and watered that seed at (0,13). Travel between chunks was staged.
+- Across seven seeds, all 21 placements had two usable flights, a shorter crossing with diagonal movement and two growing beds. All 12 descents stayed reachable. Old flat and Greenfold visits retained their terrain. The western arrival took more render time. Both versions had zero idle map passes and fog uploads.
+- Visits to (0,13), (3,13) and (3,14) bring the running total to 112/400, including 12/23 Overwrit. Both southern Pilgrimage Rim addresses have the new ground. Next check all five Pilgrimage Rim layouts for useful routes. Preserve the gathering at (4,12), the Blank and the Unsaying. Then [review every address](#address-review-after-the-overwrit) across the five earlier biomes, tracking ground and playable height separately.

@@ -143,6 +143,7 @@ namespace CavesOfOoo.Tests
             owner.GetPart<RenderPart>().VisualID = "custom source"; Fallback(at.X, at.Y); Assert.False(Subject(owner, at.X, at.Y));
         }
         [TestCase("Overworld.0.9.0", "HollowchimeCrop")]
+        [TestCase("Overworld.1.13.0", "AbsentmintCrop")]
         [TestCase("Overworld.4.12.0", "MargincressCrop")]
         [TestCase("Overworld.3.14.0", "BinderrootCrop")]
         public void ActualCropBedsModifyTheSameFloorAndCannotBePaintedAsPlainGround(string id, string cropName)
@@ -150,14 +151,14 @@ namespace CavesOfOoo.Tests
             manager = OverworldZoneManager.CreateDetached(content.Factory, 65, true); zone = manager.GetZone(id); manager.SetActiveZone(zone); Reveal(zone);
             Assert.True(Supported(zone)); var crops = zone.GetReadOnlyEntities().Where(e => e.BlueprintName == cropName).ToArray(); Assert.AreEqual(2, crops.Length);
             var art = typeof(ZoneRenderer).Assembly.GetType("CavesOfOoo.Rendering.ArchwayArt");
-            using var sheet = zone.HasGreenfold ? (IDisposable)Activator.CreateInstance(art, I, null, new object[] { zone }, null) : null;
+            using var sheet = zone.HasRimBank ? (IDisposable)Activator.CreateInstance(art, I, null, new object[] { zone }, null) : null;
             Tile UpperItem(Entity e) => (Tile)art.GetMethod("Item", I).Invoke(sheet, new object[] { e });
             foreach (var crop in crops)
             {
                 var c = zone.GetEntityCell(crop); var floor = c.Objects.Single(e => e.BlueprintName == Floor);
                 var soil = floor.GetPart<CultivatedSoilPart>(); Assert.NotNull(soil); Assert.AreSame(floor, soil.ParentEntity); Assert.True(floor.HasTag("Plantable"));
                 Assert.False(Ground(out _, out _, c.X, c.Y)); Assert.False(View(c.X, c.Y).LocalGround);
-                if (zone.HasGreenfold)
+                if (zone.HasRimBank)
                 {
                     Assert.AreEqual(WalkLevel.Upper, c.Level);
                     Assert.True(zone.GetCell(c.X, c.Y).IsFoundation);
