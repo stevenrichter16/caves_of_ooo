@@ -338,16 +338,33 @@ namespace CavesOfOoo.Tests
             try { object[] args={zone,X,Y,owner,null};Assert.False((bool)noSelector.GetType().GetMethod("TryResolveForeground",I).Invoke(noSelector,args)); }
             finally { noSelector.Dispose();noSelector.Dispose(); } Assert.True(atlas!=null);
         }
+        // The native adapter still checks the original body above. Once
+        // submitted, the living rim has its own floor and growth in the relief sheet.
+        static void SubmittedRimTile(Tile tile,bool growth=false)
+        {
+            Assert.NotNull(tile);
+            Assert.AreEqual(Tile.ColliderType.None,tile.colliderType);
+            Assert.AreEqual(TileFlags.None,tile.flags);
+            StringAssert.StartsWith("Peat Works ",tile.sprite.name);
+            Assert.AreEqual(new Vector2(16,24),tile.sprite.rect.size);
+            Assert.AreEqual(new Vector2(8,12),tile.sprite.pivot);
+            Assert.AreEqual(16,tile.sprite.pixelsPerUnit);
+            var t=typeof(ZoneRenderer).Assembly.GetType("CavesOfOoo.Rendering.PeatWorksPalette",true);
+            int start=(int)t.GetField(growth?"VergeSprig":"Scrape",S).GetRawConstantValue();
+            int local=(int)t.GetMethod("LocalFrame",S).Invoke(null,new object[]{tile.sprite.rect});
+            Assert.That(local,Is.InRange(start,start+(growth?7:15)));
+        }
+
         [Test] public void SubmittedDestructionClearsBodyRetainsFloorAndUsesDirtyPass()
         {
             var floor=Add(Floor);var owner=Add(Growth);
             using(var paint=new Paint(world,zone))
             {
-                paint.Step();NativeTile(paint.At(X,Y));NativeTile(paint.GroundAt(X,Y));long full=EnvironmentSpriteRenderer.Perf.FullPasses;
+                paint.Step();SubmittedRimTile(paint.At(X,Y),true);SubmittedRimTile(paint.GroundAt(X,Y));long full=EnvironmentSpriteRenderer.Perf.FullPasses;
                 var previous=DestructionSystem.EntityFactoryRef;
                 try { DestructionSystem.EntityFactoryRef=content.Factory;Assert.AreEqual(DestroyVerdict.Destroyed,DestructionSystem.Damage(owner,999,null,zone)); }
                 finally { DestructionSystem.EntityFactoryRef=previous; }
-                Assert.IsNull(zone.GetEntityCell(owner));paint.Step();Assert.AreSame(floor,View().Owner);Assert.IsNull(paint.At(X,Y));NativeTile(paint.GroundAt(X,Y));Assert.AreEqual(full,EnvironmentSpriteRenderer.Perf.FullPasses);
+                Assert.IsNull(zone.GetEntityCell(owner));paint.Step();Assert.AreSame(floor,View().Owner);Assert.IsNull(paint.At(X,Y));SubmittedRimTile(paint.GroundAt(X,Y));Assert.AreEqual(full,EnvironmentSpriteRenderer.Perf.FullPasses);
             }
         }
         [Test] public void SubmittedCoveredFloorKeepsPlayerAndActualCropInsteadOfSuppressingThem()
@@ -355,7 +372,7 @@ namespace CavesOfOoo.Tests
             var floor=Add(Floor);var actor=Add("Player");actor.GetPart<RenderPart>().RenderLayer=100;
             using(var paint=new Paint(world,zone))
             {
-                paint.Step();NativeTile(paint.GroundAt(X,Y));Assert.NotNull(paint.At(X,Y));Assert.AreSame(actor,View().Owner);long full=EnvironmentSpriteRenderer.Perf.FullPasses;
+                paint.Step();SubmittedRimTile(paint.GroundAt(X,Y));Assert.NotNull(paint.At(X,Y));Assert.AreSame(actor,View().Owner);long full=EnvironmentSpriteRenderer.Perf.FullPasses;
                 Assert.True(zone.MoveEntity(actor,X-2,Y));var crop=Add("HollowchimeCrop");floor.AddPart(new CultivatedSoilPart());floor.SetTag("Plantable");paint.Dirty(X,Y);paint.Dirty(X-2,Y);paint.Step();
                 Assert.AreSame(crop,View().Owner);Assert.False(View().LocalGround);Assert.NotNull(paint.At(X,Y));Assert.AreNotSame(Resources.Load<Texture2D>(Atlas),paint.GroundAt(X,Y)?.sprite?.texture);
                 Assert.AreEqual(full,EnvironmentSpriteRenderer.Perf.FullPasses);
@@ -366,10 +383,10 @@ namespace CavesOfOoo.Tests
             Add(Floor);Add(Growth);
             using(var paint=new Paint(world,zone))
             {
-                paint.Step();NativeTile(paint.At(X,Y));NativeTile(paint.GroundAt(X,Y));zone.TileState.AddCharge(X,Y,1);paint.Step();
-                Assert.False(View().LocalGround);NativeTile(paint.At(X,Y));Assert.AreSame(CP437TilesetGenerator.GetTile('*'),paint.Mark);Assert.AreEqual(1,zone.TileState.Charge(X,Y));
+                paint.Step();SubmittedRimTile(paint.At(X,Y),true);SubmittedRimTile(paint.GroundAt(X,Y));zone.TileState.AddCharge(X,Y,1);paint.Step();
+                Assert.False(View().LocalGround);SubmittedRimTile(paint.At(X,Y),true);Assert.AreSame(CP437TilesetGenerator.GetTile('*'),paint.Mark);Assert.AreEqual(1,zone.TileState.Charge(X,Y));
                 zone.GetCell(X,Y).IsVisible=false;paint.Dirty(X,Y);paint.Step();Assert.False(View().NativeForeground);Assert.IsNull(paint.Mark);
-                zone.GetCell(X,Y).IsVisible=true;paint.Dirty(X,Y);paint.Step();NativeTile(paint.At(X,Y));Assert.AreSame(CP437TilesetGenerator.GetTile('*'),paint.Mark);
+                zone.GetCell(X,Y).IsVisible=true;paint.Dirty(X,Y);paint.Step();SubmittedRimTile(paint.At(X,Y),true);Assert.AreSame(CP437TilesetGenerator.GetTile('*'),paint.Mark);
             }
         }
 

@@ -11,7 +11,8 @@ namespace CavesOfOoo.Rendering
         // A saved lair, renamed site or stale zone must keep the original renderer.
         internal static bool Supports(Zone zone)
             => IsStillcord(zone) || IsIronTown(zone) || FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone) || SupportsSodden(zone)
-                || FlatPixelSpreadEnvironmentCatalog.IsSupportedZone(zone) || IsGorge(zone) || IsSlope(zone) || SummitOf(zone)!=Formation.None;
+                || FlatPixelSpreadEnvironmentCatalog.IsSupportedZone(zone) || IsGorge(zone) || IsSlope(zone) || SummitOf(zone)!=Formation.None
+                || OverwritVerge.Supports(zone);
 
         // The Grovelands use the woodland canopy pass. They never draw
         // the Sodden bank tiles that can stand in for a liquid mark.

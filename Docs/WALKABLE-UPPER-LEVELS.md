@@ -221,7 +221,10 @@ Use buildings where they earn their footprint. A house, workshop, wall or other 
 
 ## Next playable places
 
-1. **Overwrit.** Inspect Pilgrimage Rim, Green Rim and Dry Rim on foot before changing the ground. Keep the Blank empty. Leave the last inhabited places behind visibly.
+1. **Overwrit.** [Lastlight](Verification/WorldVisualPass/Lastlight/README.md) covers the ground first. The next step is to test useful rises on fresh rims. Keep the Blank, the Unsaying, existing visits and the gathering at (4,12) intact. A rise must belong to the inhabited side.
+   - **Green Rim.** Try following the living edge with an uneven harvest bank, leaving a walk below and the working plants above. Check Hollowchime at (0,9) and Greybladder at (2,9). Prove the player can tend and collect the actual crop on its floor before accepting the layout. Keep the cave approach below.
+   - **Dry Rim.** Test a long, low shoulder with a shortcut to the Absentmint and a return past the open ground. Preserve existing growth and the whole descent route. Skip it if the raised way only adds steps.
+   - **Pilgrimage Rim.** Look for an existing rest stop where a second approach lets a walker break pursuit or reach the next exit. Keep the open gathering and avoid new buildings in empty terrain. A bench alone does not justify a platform.
 2. **Other variations.** Continue [world layout coverage](WORLD-VISUAL-PASS.md) through the remaining surface types and revisit single or isolated rises throughout the other biomes. Redesign the whole variation where useful. Keep the Blank and protected sites untouched.
 
 Every connected top needs a useful activity or route and a discoverable round trip from reachable ground. Test ordinary movement to every usable part and back after population. Keep approaches and exits clear, including after edits, revisits and Continue. If access or purpose fails, repair the layout or leave it flat. Keep supports protected until their loss can be handled safely. Housing construction, seasonal development and the craftable mire boat stay queued.

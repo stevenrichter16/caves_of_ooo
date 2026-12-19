@@ -121,11 +121,12 @@ namespace CavesOfOoo.Core
                         !=DestructiblePart.DamageBand((long)part.HP+applied,part.MaxHP))
                         ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(target),"Causeway apron damage");
                 }
-                else if (target.BlueprintName=="Hedge")
+                else if (target.BlueprintName is "Hedge" or "OverwritWaymarker" or "OverwritPilgrimBench")
                 {
                     if (DestructiblePart.DamageBand(part.HP,part.MaxHP)
                         !=DestructiblePart.DamageBand((long)part.HP+applied,part.MaxHP))
-                        ZoneRenderHooks.MarkCellDirty(zone?.GetEntityCell(target), "Hedge damage");
+                        ZoneRenderHooks.MarkCellDirty(zone?.GetEntityCell(target),
+                            target.BlueprintName=="Hedge" ? "Hedge damage" : "Pilgrimage damage");
                 }
                 // Solid growths such as the fruiting shelf have no Wall tag.
                 // Repaint only the strike that first exposes their split.

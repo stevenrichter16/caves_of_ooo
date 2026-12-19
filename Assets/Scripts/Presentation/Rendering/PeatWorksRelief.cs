@@ -97,6 +97,7 @@ namespace CavesOfOoo.Rendering
             gorge=IsGorge(zone);
             slope=SlopeOf(zone);
             summit=SummitOf(zone);
+            verge=OverwritVerge.For(zone);
             fields=FlatPixelSpreadEnvironmentCatalog.IsSupportedZone(zone);
             var formation=fields ? FormationSelector.For(BiomeType.Spread,zone.ZoneID) : Formation.None;
             fieldStrips=formation==Formation.FieldStrips && zone.ZoneID!="Overworld.11.8.0";
@@ -127,7 +128,7 @@ namespace CavesOfOoo.Rendering
                 if (boatyard == null || seed != yardSeed)
                     boatyard = SumpholdCompositionPlan.Create(zone.ZoneID, yardSeed = seed);
             }
-            else if (fields || grove || gorge || slope!=Formation.None || summit!=Formation.None || zone.ZoneID == MorrowfastSceneRuntime.ZoneID || zone.ZoneID == CinderholdCompositionPlan.ZoneID || zone.ZoneID == SoddenDistrictPlan.WorksZoneID || zone.ZoneID == OilCut || marsh) wornLanes = null;
+            else if (verge.Active || fields || grove || gorge || slope!=Formation.None || summit!=Formation.None || zone.ZoneID == MorrowfastSceneRuntime.ZoneID || zone.ZoneID == CinderholdCompositionPlan.ZoneID || zone.ZoneID == SoddenDistrictPlan.WorksZoneID || zone.ZoneID == OilCut || marsh) wornLanes = null;
             else if (wornLanes?.ZoneID != zone.ZoneID)
                 wornLanes = SoddenDistrictPlan.Create(zone.ZoneID, WorldLocationContext.For(zone).WorldSeed);
             Fog ??= new PeatWorksFog(grid,atlas);
@@ -185,6 +186,7 @@ namespace CavesOfOoo.Rendering
         internal Tile BareSoil(Zone zone,int x,int y)
             => At(zone.ZoneID==MorrowfastSceneRuntime.ZoneID ? PeatWorksPalette.CourtGrass(x,y)
                 : zone.ZoneID==CinderholdCompositionPlan.ZoneID ? PeatWorksPalette.ShoulderFrame(x,y)
+                : verge.Active ? verge.Floor(x,y)
                 : summit!=Formation.None ? PeatWorksPalette.SummitFloor(x,y,summit==Formation.RimForest)
                 : slope!=Formation.None ? PeatWorksPalette.WoodFloor(x,y,slope==Formation.ButtressRidge)
                 : gorge ? PeatWorksPalette.GorgeBed(x,y) : fields ? FieldGrass(x,y) : zone.ZoneID==Ledger ? DigFloor(x,y)
@@ -301,6 +303,12 @@ namespace CavesOfOoo.Rendering
             RearWood=ForegroundBranch=null;
             BranchAlpha=IsActor(flat) ? .84f : 1f;
             WatchRow=0;
+            if(verge.Active)
+            {
+                detailColor=Color.white;
+                PaintVerge(x,y,flat,ref ground,ref front);
+                return;
+            }
             if(summit!=Formation.None)
             {
                 detailColor=Color.white;

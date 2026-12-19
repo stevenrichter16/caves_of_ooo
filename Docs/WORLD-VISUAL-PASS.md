@@ -25,20 +25,20 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
    00000000001111111111
    01234567890123456789
 00 ggggggggSSSSSDDDDdDD
-01 ggTTTggSsSSSSdDDDddd
-02 gTTTTTgSSSSSDDdDdddD
-03 gTTTTTggSSSSSDdDDddD
-04 gTTTTGggSSSSSDDDDDDD
-05 ggTTTTggSSSSSsDDDDDD
+01 ggttTggSsSSSSdDDDddd
+02 gTtttTgSSSSSDDdDdddD
+03 gTtTtTggSSSSSDdDDddD
+04 gTTtTGggSSSSSDDDDDDD
+05 ggTTtTggSSSSSsDDDDDD
 06 gGggGggSsSSssSSSDDDD
 07 ggGTggSsssSSsSSDDDDD
 08 gggggSSSSSSSSSSDDDDD
-09 OOOgSSSssssSSSSSDDDD
-10 OOOOSSSsSSSSSSSSSDDD
-11 OOOOOSSsSSSSSSSSSSSS
-12 OOOOOSSSSSSSSSSSSSSb
-13 OOOOSSSsSSSSSSSbbbbb
-14 bBOOSSSSSSSSSbbBbbBb
+09 oOogSSSssssSSSSSDDDD
+10 OoOoSSSsSSSSSSSSSDDD
+11 OOOOoSSsSSSSSSSSSSSS
+12 OOOOoSSSSSSSSSSSSSSb
+13 OoOOSSSsSSSSSSSbbbbb
+14 bBoOSSSSSSSSSbbBbbBb
 15 bbbbbSSSSSSSBbBBBBbb
 16 BBBBBbBSBBBBBBbBbBBB
 17 BBbBBBBBBBBBBBBBBBBB
@@ -485,3 +485,9 @@ Steven moved [Combat Momentum](COMBAT-MOMENTUM.md) ahead of the next raised farm
 - [Sprite handoff](BUILDING-SPRITE-HANDOFF.md) and [live assembly, damage and restart evidence](Verification/WorldVisualPass/Joinery/README.md). All future buildings need independently reusable wall, roof and floor or ground pieces. Each new summit shelter now has three wall blocks, nine boards and nine roof sections. One old visit kept its original shade provider and all 2,219 survey records.
 - Walked into the aid shelter at (3,4), took its bandage and broke one roof section and a different floor tile. The 2,234 surveyed rows matched after a full restart. Walked out by the side steps. Climbed to the timber store at (2,3), took the timber and walked down the other way. Tests covered 28 populated maps across seven seeds and a wider porch.
 - The same four summit locations were revisited. Totals remain 100/400 seed 65 locations and 27/31 surface types sampled. Next check the ground art in the three Overwrit rim variations. Preserve the Blank and protected sites. Review earlier detached rises and legacy buildings when returning to each variation.
+
+### Overwrit · Lastlight
+
+- [Ground comparisons, walk, damage and checks](Verification/WorldVisualPass/Lastlight/README.md). The prior pass missed the three inhabited rims. Removed black backings under plants and cave stairs. The northern and eastern Green Rim at (0,9) and (2,9) show the last shoots of the grove. Dry Rim at (1,13) and (2,14) uses a thin sandy shoulder and twig fans. Pilgrimage Rim at (3,10), (4,11) and (4,12) faces the Spread. The gathering keeps its two benches, unlettered stone and Margincress. The Blank at (1,10) is an unchanged control.
+- Seed 65 has now been sampled at 108/400 addresses and at least once in each of the 31 surface types. The map above also catches up with the nine Stump visits recorded in Sprayfall, Heartwood and Skycup. These counts include controlled arrivals. Most individual addresses and special layouts still need review.
+- Next try a harvest bank on fresh Green Rim. Preserve old visits, the quiet interior, gathering and reserved Unsaying. Test actual use, ordinary climbs and descents, the remaining lower route, cave stairs, edits and Continue. Follow with Dry Rim and Pilgrimage Rim, then revisit the early isolated rises.

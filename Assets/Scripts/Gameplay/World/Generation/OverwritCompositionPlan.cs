@@ -70,6 +70,11 @@ namespace CavesOfOoo.Core
         }
 
         public static bool IsWildernessZone(string id) => id != null && scopes.ContainsKey(id);
+        // Share the existing map classification without building a new
+        // population plan or inspecting a neighboring cell through fog.
+        internal static OverwritFormation RimFormation(string id)
+            => id!=null && scopes.TryGetValue(id,out var scope) ? scope.Formation : OverwritFormation.Blank;
+
         public static bool IsRimZone(string id) => id != null && scopes.TryGetValue(id, out var s) && s.Formation != OverwritFormation.Blank;
         /// <summary>Yaw in clockwise quarter-turns from local +Z/map north.
         /// Invalid/interior IDs return neutral facing. No plan or allocations.</summary>
