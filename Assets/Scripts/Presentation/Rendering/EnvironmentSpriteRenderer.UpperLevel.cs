@@ -9,7 +9,7 @@ namespace CavesOfOoo.Rendering
     {
         private Zone upperZone;
         private ArchwayArt upperArt;
-        private Tilemap masonry, upperObjects, upperLids;
+        private Tilemap masonry, streetSteps, upperObjects, upperLids;
         private bool cutaway;
 
         private void BeginUpperFloor(Zone zone)
@@ -20,7 +20,10 @@ namespace CavesOfOoo.Rendering
             if (zone==null) return;
             upperZone=zone;
             upperArt=new ArchwayArt(zone);
-            masonry=LeafLayer("Raised limestone",OverlaySortingOrder+1);
+            masonry=LeafLayer("Raised masonry",OverlaySortingOrder+1);
+            // A standing creature at a stair foot belongs above its treads.
+            // Keep the vault itself in front of brush on the low street behind.
+            if(zone.HasPortico) streetSteps=LeafLayer("Street steps",OverlaySortingOrder-1);
             upperObjects=LeafLayer("Upper occupants",OverlaySortingOrder+2);
             upperObjects.transform.localPosition=Vector3.up*(ArchwayArt.Lift/16f);
         }
@@ -28,14 +31,14 @@ namespace CavesOfOoo.Rendering
         private void DisposeUpperFloor()
         {
             if (upperZone==null) return;
-            foreach (var layer in new[]{masonry,upperObjects,upperLids})
+            foreach (var layer in new[]{masonry,streetSteps,upperObjects,upperLids})
             {
                 if (!layer) continue;
                 layer.gameObject.SetActive(false);
                 if (Application.isPlaying) Destroy(layer.gameObject);
                 else DestroyImmediate(layer.gameObject);
             }
-            masonry=upperObjects=upperLids=null;
+            masonry=streetSteps=upperObjects=upperLids=null;
             upperArt?.Dispose();
             upperArt=null;
             cutaway=false;
@@ -82,7 +85,7 @@ namespace CavesOfOoo.Rendering
                 Color floorTint=(rim || night>0 && upperZone.IsCopseKnoll(x,y)) && visible
                     ? Color.Lerp(plan.TryStair(x,y,out _) ? timber : turf,light,.10f+night*.21f)
                     : tint;
-                PutUpper(masonry,pos,known ? pair.Value : null,floorTint);
+                PutUpper(streetSteps && deck==null ? streetSteps : masonry,pos,known ? pair.Value : null,floorTint);
 
                 Entity owner=visible && deck!=null && deck.IsVisible && deck.Explored
                     ? UpperOwner(deck) : null;

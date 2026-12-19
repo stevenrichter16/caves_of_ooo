@@ -79,9 +79,17 @@ Mining leaves a visible socket and a walkable tile. Excess goods fall on the sou
 
 See [the matched Salt Pan views, work, combat and return](Verification/WorldVisualPass/Saltwind/README.md).
 
+## Portico • shelter in Ruin Field
+
+A broken sun court turns from a side entrance towards steps down to the south. A longer arcade links two side stairs below twin arches. Both stand off the central ruin and leave the low streets, existing breaches and doorways intact. Bare pavement offers no protection. Walk to the darker paving directly beneath a surviving arch for shade and cover from dives. Each court starts with a single ration of dried meat. Taking it leaves the shelter usable.
+
+Only fresh ordinary sites with room for the stairs, clear approaches and a connected street qualify. The exposed court shares the desert glare. The vault interrupts exposure without curing existing thirst. Its cover, the bare sand under each support, reserved stair approaches and any remaining goods survive Continue. Older visits stay flat.
+
+See [the Ruin Field comparison and walk](Verification/WorldVisualPass/Portico/README.md).
+
 ## Next playable places
 
-1. **Ruin Field in the Beating.** Compare a broken court beside a street with a roofless block cut by two shorter streets. Preserve working entrances, real shade and gaps through the low walls. A raised corner needs a use beyond its view.
+1. **Dune Belt in the Beating.** Compare a rock framed by a notch between two nearly straight crests with shorter terraces opening onto a sheltered hollow. Preserve the floor beside the sand, usable return routes and clear distinctions between ordinary sand and a real climb.
 2. **Other regions.** Continue [world layout coverage](WORLD-VISUAL-PASS.md) across the Grovelands, Beating and remaining surface types. Try raised courtyards, wall walks and stilt works only where the terrain and activities warrant them. Keep the Blank and protected sites untouched.
 
 Every connected top needs a useful activity or route and a discoverable round trip from reachable ground. Test ordinary movement to every usable part and back after population. Keep approaches and exits clear, including after edits, revisits and Continue. If access or purpose fails, repair the layout or leave it flat. Keep supports protected until their loss can be handled safely. Housing construction, seasonal development and the craftable mire boat stay queued.

@@ -7,7 +7,7 @@ using Object=UnityEngine.Object;
 
 namespace CavesOfOoo.Rendering
 {
-    // One point-sampled sheet for the installed masonry. Each 16x48 region
+    // One point-sampled sheet for the installed masonry. Each tile region
     // starts at the original cell's foot. Course joints, stairs and the
     // arch opening meet in world pixels, even across a sprite boundary.
     internal sealed partial class ArchwayArt : IDisposable
@@ -15,6 +15,7 @@ namespace CavesOfOoo.Rendering
         internal const int Lift=18;
         const int W=16,H=48,Columns=16,Stride=W*Columns;
         readonly Texture2D sheet;
+        readonly int frameHeight;
         readonly List<Tile> tiles=new();
         internal readonly Dictionary<(int x,int y),Tile> Floor=new();
         readonly Tile[] crates=new Tile[4];
@@ -24,21 +25,25 @@ namespace CavesOfOoo.Rendering
         internal ArchwayArt(Zone zone)
         {
             var layout=zone.UpperLayout;
+            // Keep each vault anchored to the cell whose visibility owns it.
+            // Only Ruin Field needs extra headroom above the regular tile.
+            frameHeight=zone.HasPortico ? 76 : H;
             bool farm=zone.HasGrainBank, crossing=zone.HasCauseway, peat=zone.HasPeatRim, copse=zone.HasCopseWalk, salt=zone.HasSaltShelf;
-            int rows=(layout.Count+layout.StairCount+crates.Length+1+(farm ? FieldFrames : peat ? 2 : copse ? 2 : salt ? SaltFrames : 0)+Columns-1)/Columns;
-            sheet=new Texture2D(Stride,rows*H,TextureFormat.RGBA32,false)
+            int rows=(layout.Count+layout.StairCount+crates.Length+1+(zone.HasPortico ? 1 : farm ? FieldFrames : peat ? 2 : copse ? 2 : salt ? SaltFrames : 0)+Columns-1)/Columns;
+            sheet=new Texture2D(Stride,rows*frameHeight,TextureFormat.RGBA32,false)
             {
-                name=salt ? "Pale salt outcrops" : copse ? "Drowned copse" : peat ? "Sodden peat rim" : farm ? "Spread grain bank" : crossing ? "Sodden trestles" : "Old Road limestone", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
+                name=zone.HasPortico ? "Ruin Field sandstone" : salt ? "Pale salt outcrops" : copse ? "Drowned copse" : peat ? "Sodden peat rim" : farm ? "Spread grain bank" : crossing ? "Sodden trestles" : "Old Road limestone", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
                 hideFlags=HideFlags.HideAndDontSave
             };
-            var pixels=new Color32[Stride*rows*H];
+            var pixels=new Color32[Stride*rows*frameHeight];
             int first=Zone.Width;
             if(farm) foreach(var pair in layout.Supports) first=Math.Min(first,pair.Key.x);
             foreach (var entry in layout.Supports)
             {
                 var (x,y)=entry.Key;
-                var surface=new Painter(pixels,tiles.Count);
-                if(salt) surface.SaltShelf(layout,x,y,zone.WasSaltDeposit(x,y));
+                var surface=new Painter(pixels,tiles.Count,frameHeight);
+                if(zone.HasPortico) surface.DrawPortico(zone,x,y);
+                else if(salt) surface.SaltShelf(layout,x,y,zone.WasSaltDeposit(x,y));
                 else if(copse)
                 {
                     if(zone.IsCopseKnoll(x,y)) surface.DrawPeatRim(layout,x,y,true);
@@ -57,8 +62,9 @@ namespace CavesOfOoo.Rendering
                 Floor.Add((x,y),Frame());
                 if (layout.TryStair(x,y,out var foot))
                 {
-                    var steps=new Painter(pixels,tiles.Count);
-                    if(salt) steps.SaltSteps(foot.y==y,foot.x<x);
+                    var steps=new Painter(pixels,tiles.Count,frameHeight);
+                    if(zone.HasPortico) steps.PorticoSteps(foot.y==y,foot.x<x);
+                    else if(salt) steps.SaltSteps(foot.y==y,foot.x<x);
                     else if((peat || copse) && foot.y==y) steps.TimberFlight(foot.x<x);
                     else if(farm || peat || copse) steps.FieldSteps(foot.y==y);
                     else if(crossing) steps.TimberFlight(foot.x<x);
@@ -68,17 +74,22 @@ namespace CavesOfOoo.Rendering
             }
             for (int damage=0;damage<crates.Length;damage++)
             {
-                new Painter(pixels,tiles.Count).Box(damage);
+                new Painter(pixels,tiles.Count,frameHeight).Box(damage);
                 crates[damage]=Frame();
             }
-            new Painter(pixels,tiles.Count).Bundle();
+            new Painter(pixels,tiles.Count,frameHeight).Bundle();
             Parcel=Frame();
+            if(zone.HasPortico)
+            {
+                new Painter(pixels,tiles.Count,frameHeight).TravelRation();
+                ration=Frame();
+            }
             if(farm)
             {
                 crops=new Tile[FieldFrames];
                 for(int i=0;i<crops.Length;i++)
                 {
-                    new Painter(pixels,tiles.Count).Grain(i);
+                    new Painter(pixels,tiles.Count,frameHeight).Grain(i);
                     crops[i]=Frame();
                 }
             }
@@ -87,15 +98,15 @@ namespace CavesOfOoo.Rendering
                 rushBaskets=new Tile[2];
                 for(int i=0;i<2;i++)
                 {
-                    new Painter(pixels,tiles.Count).RushBasket(i==1);
+                    new Painter(pixels,tiles.Count,frameHeight).RushBasket(i==1);
                     rushBaskets[i]=Frame();
                 }
             }
             if(copse)
             {
-                new Painter(pixels,tiles.Count).Salvage();
+                new Painter(pixels,tiles.Count,frameHeight).Salvage();
                 splitWood=Frame();
-                new Painter(pixels,tiles.Count).Axe();
+                new Painter(pixels,tiles.Count,frameHeight).Axe();
                 workingAxe=Frame();
             }
             if(salt)
@@ -103,7 +114,7 @@ namespace CavesOfOoo.Rendering
                 saltWork=new Tile[SaltFrames];
                 for(int i=0;i<saltWork.Length;i++)
                 {
-                    new Painter(pixels,tiles.Count).SaltGoods(i);
+                    new Painter(pixels,tiles.Count,frameHeight).SaltGoods(i);
                     saltWork[i]=Frame();
                 }
             }
@@ -114,8 +125,8 @@ namespace CavesOfOoo.Rendering
         Tile Frame()
         {
             int i=tiles.Count;
-            var sprite=Sprite.Create(sheet,new Rect(i%Columns*W,i/Columns*H,W,H),
-                new Vector2(.5f,12f/H),16,0,SpriteMeshType.FullRect);
+            var sprite=Sprite.Create(sheet,new Rect(i%Columns*W,i/Columns*frameHeight,W,frameHeight),
+                new Vector2(.5f,12f/frameHeight),16,0,SpriteMeshType.FullRect);
             sprite.hideFlags=HideFlags.HideAndDontSave;
             Tile tile=Make(sprite);
             tiles.Add(tile);
@@ -146,6 +157,7 @@ namespace CavesOfOoo.Rendering
                 }
                 if(e.BlueprintName=="SaltCrust") return saltWork[4];
             }
+            if(ration && e.BlueprintName=="DriedMeat") return ration;
             if(workingAxe && e.BlueprintName=="Hatchet") return workingAxe;
             if(splitWood && e.BlueprintName=="SalvagedTimber") return splitWood;
             if(crops!=null && e.BlueprintName is "CropRow" or "RipeCropRow")
@@ -186,18 +198,19 @@ namespace CavesOfOoo.Rendering
         readonly partial struct Painter
         {
             readonly Color32[] pixels;
-            readonly int start;
+            readonly int start,height;
             const int Joint=0x54452f, Deep=0x3c3525, Clay=0x976d48, Face=0xb28b5f,
                 Buff=0xd3b685, Bone=0xefd399, Gold=0xf8e5af, Moss=0x72723a;
-            internal Painter(Color32[] data,int slot)
+            internal Painter(Color32[] data,int slot,int frameHeight)
             {
                 pixels=data;
-                start=(slot/Columns)*H*Stride+slot%Columns*W;
+                height=frameHeight;
+                start=(slot/Columns)*height*Stride+slot%Columns*W;
             }
 
             void Dot(int x,int y,int c,byte alpha=255)
             {
-                if ((uint)x>=W || (uint)y>=H) return;
+                if ((uint)x>=W || (uint)y>=height) return;
                 pixels[start+Stride*y+x]=new Color32((byte)(c>>16),(byte)(c>>8),(byte)c,alpha);
             }
             void Fill(int x,int y,int w,int h,int c,byte opacity=255)

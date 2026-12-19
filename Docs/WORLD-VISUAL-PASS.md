@@ -34,9 +34,9 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 09 OOOGSSSssssSSSSSDDDD
 10 OOOOSSSsSSSSSSSSSDDD
 11 OOOOOSSsSSSSSSSSSSSS
-12 OOOOOSSSSSSSSSSSSSSB
-13 OOOOSSSsSSSSSSSBBBBB
-14 BBOOSSSSSSSSSBBBBBBB
+12 OOOOOSSSSSSSSSSSSSSb
+13 OOOOSSSsSSSSSSSbBBbB
+14 BBOOSSSSSSSSSbBBBBBB
 15 BBBBBSSSSSSSBBBBBBBB
 16 BBBBBBBSBBBBBBBBBBBB
 17 BBBBBBBBBBBBBBBBBBBB
@@ -372,3 +372,9 @@ Steven moved [Combat Momentum](COMBAT-MOMENTUM.md) ahead of the next raised farm
 - All 736 targeted tests passed. Five seeds, 115/117 eligible pans raised, 36 split, 165 upper deposits and 66 reachable cave entrances. Two remained flat. A reserve now keeps all original salt deposits including one previously lost at seed 64 (1,14). Confirmed five Continue comparisons. The player harvested from all three example shelves. Day and night fights included deaths. A night retry crossed the western outcrop both ways, with the snake and sky-sari following up onto the shelf.
 - More arrival writes and longer draws. Three east steps averaged 143 to 137 writes and 8.50 to 9.82 ms. Still 2,000 checks per walking turn and no idle redraws. Keep the nearly straight bedding, protected sites, open crossings and low mining routes.
 - First passes now cover 17/31 surface types. Seed 65 sampled 54/400 addresses including 2/107 Beating, 12/63 Sodden, 24/43 Grovelands and 16/142 Spread. Next compare Ruin Field at (19,12) and (13,14), with (14,15) as another candidate. Test actual shade and access to the low streets. Keep other sites, remaining generators and cave work queued.
+
+### December 19 • Portico, Beating Ruin Field
+
+- [The broken court and twin arches](Verification/WorldVisualPass/Portico/README.md) at seed 65 (19,12) and (13,14). Walked both stairs at both sites, took the dried meat, fought on top, returned to the street, checked Continue on the vault, street and older flat visit. The darker paving shelters from glare and dives. Existing doors, brush and weak walls remain on the low street.
+- All 677 targeted checks passed. Five seeds, 39/64 ordinary sites raised, 17 single and 22 twin. All 20 cave entrances on those sites reached on the low street. A separate stair layer keeps ground actors visible. Additional arrival writes, the same 549 writes per matched east step, 2,000 checks each and no idle redraw. The existing ComputeBuffer warning remains.
+- First passes now cover 18/31 surface types. Seed 65 sampled 56/400 addresses including 4/107 Beating, 12/63 Sodden, 24/43 Grovelands and 16/142 Spread. The map above now also marks both Saltwind visits. Next compare Dune Belt at (0,14), (19,14) and (3,15). Keep named and protected sites separate.
