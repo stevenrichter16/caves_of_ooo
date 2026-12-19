@@ -56,6 +56,8 @@ namespace CavesOfOoo.Core
             }
             if (FormationOverride==Formation.None && plan.Crossings!=null)
                 zone.PendingCauseway=plan;
+            if (FormationOverride==Formation.None && plan.PeatRim!=null)
+                zone.PendingBogFace=plan;
             Plan=plan;
             zone.GeneratedMireHabitat = true;
             Diag.Record("worldgen","SoddenCompositionPlanned",payload:new{zoneId=zone.ZoneID,seed,

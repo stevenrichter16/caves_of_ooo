@@ -54,6 +54,11 @@ namespace CavesOfOoo.Rendering
                 && plan.TrySupport(sight.X,sight.Y,out var here) && here==UpperSupport.Span) open=true;
             float night=PeatWorksRelief.LightStep(WorldClock.CurrentTick)/(float)PeatWorksRelief.DuskSteps;
             Color sky=Color.Lerp(Color.white,new Color(.40f,.51f,.65f),night);
+            // Marsh night is cool teal. Match the lower turf without
+            // rebuilding the sheet or washing out the people standing on it.
+            bool rim=upperZone.HasPeatRim && night>0;
+            var turf=Color.Lerp(Color.white,new Color(.20f,.62f,1f),night);
+            var timber=Color.Lerp(Color.white,new Color(.68f,.76f,.83f),night);
             bool changed=cutaway!=open;
             cutaway=open;
             foreach (var pair in upperArt.Floor)
@@ -66,15 +71,18 @@ namespace CavesOfOoo.Rendering
                 var pos=new Vector3Int(x,Zone.Height-1-y,0);
                 bool visible=baseCell.IsVisible && baseCell.Explored;
                 bool known=visible || (deck?.Explored ?? baseCell.Explored);
-                Color tint=visible ? Color.Lerp(sky,FlatLight(upperZone,Color.white,x,y),.10f+night*.21f)
-                    : new Color(.39f,.43f,.50f);
+                Color light=visible ? FlatLight(upperZone,Color.white,x,y) : Color.white;
+                Color tint=visible ? Color.Lerp(sky,light,.10f+night*.21f) : new Color(.39f,.43f,.50f);
                 if (span && visible)
                 {
                     if (open) tint.a=.32f;
                     else if (FlatPixelGreyboxCatalog.VisibleOwner(upperZone,baseCell)?.HasTag("Creature")==true)
                         tint.a=.68f;
                 }
-                PutUpper(masonry,pos,known ? pair.Value : null,tint);
+                Color floorTint=rim && visible
+                    ? Color.Lerp(plan.TryStair(x,y,out _) ? timber : turf,light,.10f+night*.21f)
+                    : tint;
+                PutUpper(masonry,pos,known ? pair.Value : null,floorTint);
 
                 Entity owner=visible && deck!=null && deck.IsVisible && deck.Explored
                     ? UpperOwner(deck) : null;

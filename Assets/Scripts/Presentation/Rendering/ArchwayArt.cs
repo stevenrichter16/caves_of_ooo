@@ -24,11 +24,11 @@ namespace CavesOfOoo.Rendering
         internal ArchwayArt(Zone zone)
         {
             var layout=zone.UpperLayout;
-            bool farm=zone.HasGrainBank, crossing=zone.HasCauseway;
-            int rows=(layout.Count+layout.StairCount+crates.Length+1+(farm ? FieldFrames : 0)+Columns-1)/Columns;
+            bool farm=zone.HasGrainBank, crossing=zone.HasCauseway, peat=zone.HasPeatRim;
+            int rows=(layout.Count+layout.StairCount+crates.Length+1+(farm ? FieldFrames : peat ? 2 : 0)+Columns-1)/Columns;
             sheet=new Texture2D(Stride,rows*H,TextureFormat.RGBA32,false)
             {
-                name=farm ? "Spread grain bank" : crossing ? "Sodden trestles" : "Old Road limestone", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
+                name=peat ? "Sodden peat rim" : farm ? "Spread grain bank" : crossing ? "Sodden trestles" : "Old Road limestone", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
                 hideFlags=HideFlags.HideAndDontSave
             };
             var pixels=new Color32[Stride*rows*H];
@@ -38,14 +38,22 @@ namespace CavesOfOoo.Rendering
             {
                 var (x,y)=entry.Key;
                 var surface=new Painter(pixels,tiles.Count);
-                if(farm) surface.DrawBank(layout,x,y,first);
+                if(peat)
+                {
+                    surface.DrawPeatRim(layout,x,y);
+                    var grass=zone.GetCell(x,y).Objects;
+                    int mat=grass.Count>0 ? grass[0].GetIntProperty(Zone.DryingMat) : 0;
+                    if (mat>0) surface.DryingReeds(mat);
+                }
+                else if(farm) surface.DrawBank(layout,x,y,first);
                 else if(crossing) surface.DrawTrestle(layout,x,y);
                 else surface.Draw(layout,x,y,entry.Value==UpperSupport.Span);
                 Floor.Add((x,y),Frame());
                 if (layout.TryStair(x,y,out var foot))
                 {
                     var steps=new Painter(pixels,tiles.Count);
-                    if(farm) steps.FieldSteps(foot.y==y);
+                    if(peat && foot.y==y) steps.TimberFlight(foot.x<x);
+                    else if(farm || peat) steps.FieldSteps(foot.y==y);
                     else if(crossing) steps.TimberFlight(foot.x<x);
                     else steps.Steps();
                     Floor.Add(foot,Frame());
@@ -65,6 +73,15 @@ namespace CavesOfOoo.Rendering
                 {
                     new Painter(pixels,tiles.Count).Grain(i);
                     crops[i]=Frame();
+                }
+            }
+            if (peat)
+            {
+                rushBaskets=new Tile[2];
+                for(int i=0;i<2;i++)
+                {
+                    new Painter(pixels,tiles.Count).RushBasket(i==1);
+                    rushBaskets[i]=Frame();
                 }
             }
             sheet.SetPixels32(pixels);
@@ -100,6 +117,8 @@ namespace CavesOfOoo.Rendering
                 int state=e.GetPart<FieldHarvestPart>() is FieldHarvestPart field ? (field.Harvested ? 2 : 1) : 0;
                 return crops[state*2+((cell?.X ?? 0)&1)];
             }
+            if (rushBaskets!=null && e.BlueprintName=="WovenBasket")
+                return rushBaskets[e.GetPart<ContainerPart>()?.Contents.Count>0 ? 1 : 0];
             if (e.BlueprintName=="Crate")
             {
                 var wood=e.GetPart<DestructiblePart>();

@@ -55,9 +55,17 @@ A bank uses solid earth. Its two approaches each change floor in one ordinary ca
 
 Fresh ordinary Causeways qualify after population. Each span cell must have real, traversable mire below, and each stair must have clear, dry footing. Reject the whole deck if a bay, dry landing, map connection, focal point or cave entrance is unreachable. Keep the dry approaches reserved on load. The short loose duckboards can break down to grass. The supporting stairs and deck stay protected. Stored worlds keep their original terrain.
 
+## Highcut • a working peat rim in Bog Face
+
+Fresh ordinary Bog Face can have a solid peat shelf above a dry lane. A long cut steps down to the west. A recessed cut turns east over a pair of pools. Both have front steps and a second, lateral stair. The lower lane stays open. Walking across the upper turf offers another approach to the flank along with a chance to collect a dried peat brick for brewing. The brick sits in a single woven basket on a reed mat. Removing the contents or carrying off the basket leaves the mat in place.
+
+After population the zone checks both landings, all upper cells, existing dry connections and the cave stairs. Failed placements keep their flat footing. Permanent blockers are refused at the stair approaches. Ordinary banks beside the shelf can still be cut. The solid rim remains protected. Saved ground markers preserve the surface and the mat on Continue without changing the format. Old visits keep their layout.
+
+See [Highcut and the two routes](Verification/WorldVisualPass/Highcut/README.md) for real play, dry access checks, combat and the cost of rendering the new views.
+
 ## Next playable places
 
-1. **Bog Face in the Sodden.** Compare a continuous cut and an angled pair of peat faces. Keep a dry low path. Try an accessible high route only where it changes travel, gathering or a creature’s options.
+1. **Drowned Copse in the Sodden.** Compare a salvage walk among drowned trunks with a small working stage at the water’s edge. Test a useful, reachable destination and leave a low route open. Follow with the Beating’s Salt Pan.
 2. **Other regions.** Continue [world layout coverage](WORLD-VISUAL-PASS.md) across the Grovelands, Beating and remaining surface types. Try raised courtyards, wall walks and stilt works only where the terrain and activities warrant them. Keep the Blank and protected sites untouched.
 
 Every connected top needs a useful activity or route and a discoverable round trip from reachable ground. Test ordinary movement to every usable part and back after population. Keep approaches and exits clear, including after edits, revisits and Continue. If access or purpose fails, repair the layout or leave it flat. Keep supports protected until their loss can be handled safely. Housing construction, seasonal development and the craftable mire boat stay queued.

@@ -72,6 +72,13 @@ namespace CavesOfOoo.Core
                 SeatResidents(rng);
                 return;
             }
+            if (Formation==Formation.BogFace && IsWildernessZone(ZoneID)
+                && !SoddenDistrictPlan.IsSupportedZone(ZoneID))
+            {
+                ComposeBogFace();
+                SeatResidents(rng);
+                return;
+            }
             if (WorkingCauseway)
             {
                 ComposeCauseway();

@@ -169,6 +169,7 @@ namespace CavesOfOoo.Core
             if (item == null || (MaxItems >= 0 && Contents.Count >= MaxItems)) return false;
 
             Contents.Add(item);
+            if (Contents.Count==1) RefreshOpenWeave();
             var physics = item.GetPart<PhysicsPart>();
             if (physics != null)
             {
@@ -185,11 +186,20 @@ namespace CavesOfOoo.Core
         {
             if (item == null) return false;
             if (!Contents.Remove(item)) return false;
+            if (Contents.Count==0) RefreshOpenWeave();
 
             var physics = item.GetPart<PhysicsPart>();
             if (physics != null)
                 physics.InInventory = null;
             return true;
+        }
+
+        private void RefreshOpenWeave()
+        {
+            var basket=ParentEntity;
+            if (basket?.BlueprintName!="WovenBasket" || basket.SpatialZone is not { HasPeatRim:true } zone
+                || zone.LevelOf(basket)!=WalkLevel.Upper) return;
+            ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(basket),"Basket fill");
         }
 
         public override bool HandleEvent(GameEvent e)
