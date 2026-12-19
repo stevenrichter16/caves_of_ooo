@@ -15,14 +15,14 @@ namespace CavesOfOoo.Rendering
             Texture2D sheet;
             internal Tile Still;
 
-            internal void Build()
+            internal void Build(bool gorge)
             {
                 sheet=new Texture2D(16*(Count+1),Height,TextureFormat.RGBA32,false)
                 {filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp,hideFlags=HideFlags.HideAndDontSave};
                 var pixels=new Color32[sheet.width*Height];
                 for(int i=0;i<=Count;i++)
                 {
-                    Paint(pixels,i);
+                    Paint(pixels,i,gorge);
                     var frame=Sprite.Create(sheet,new Rect(i*16,0,16,Height),new Vector2(.5f,36f/Height),16,0,SpriteMeshType.FullRect);
                     frame.hideFlags=HideFlags.HideAndDontSave;
                     if(i==Count)
@@ -43,12 +43,19 @@ namespace CavesOfOoo.Rendering
                 flags=TileFlags.None;
             }
 
-            static void Paint(Color32[] pixels,int frame)
+            static void Paint(Color32[] pixels,int frame,bool gorge)
             {
                 void Dot(int x,int y,Color32 color)=>pixels[(y+24)*16*(Count+1)+frame*16+x]=color;
                 Color32 soil=new(87,66,35,255), moss=new(140,153,58,255), deep=new(14,92,91,255),
                     river=new(12,146,138,255), jade=new(39,176,159,255), sky=new(108,207,193,255),
                     white=new(203,235,206,255), froth=new(154,224,209,205), wake=new(102,207,185,158);
+                if(gorge)
+                {
+                    soil=new(93,57,48,255); moss=new(197,148,104,255);
+                    deep=new(14,47,49,255); river=new(29,93,90,255); jade=new(71,145,133,255);
+                    sky=new(161,211,191,255); white=new(242,242,211,255);
+                    froth=new(192,218,199,222); wake=new(148,204,185,143);
+                }
                 // Shallow pebbled rim. A pair of small highlights drift
                 // toward the notch before the water accelerates over it.
                 for(int y=20;y<=36;y++)
@@ -74,11 +81,12 @@ namespace CavesOfOoo.Rendering
                     int depth=lip-y;
                     int left=depth<5 ? 3 : depth<12 ? 4 : 5;
                     int right=depth<8 ? 12 : 11;
+                    if(gorge) { left-=1+depth/20; right+=depth/12; }
                     Dot(left-1,y,new Color32(10,53,54,138));
                     for(int x=left;x<=right;x++)
                     {
                         int streak=(frame*3+36-depth+x*9)%12;
-                        Dot(x,y,x==left || x==right ? streak<4 ? froth : jade :
+                        Dot(x,y,gorge && (x==5 || x==9) ? streak<6 ? white : sky : x==left || x==right ? streak<4 ? froth : jade :
                             x==7 || x==10 ? streak<5 ? sky : jade : x==8 ? deep : river);
                     }
                 }
@@ -150,7 +158,7 @@ namespace CavesOfOoo.Rendering
             {
                 cascadeLayer=LeafLayer("Spring and spillway",OverlaySortingOrder+2);
                 cascade=ScriptableObject.CreateInstance<CascadeTile>();
-                cascade.Build();
+                cascade.Build(upperZone.HasSprayfall);
                 cascadeAt=new Vector3Int(high.X,Zone.Height-1-high.Y,0);
             }
             var low=upperZone.GetCell(high.X,high.Y+1);

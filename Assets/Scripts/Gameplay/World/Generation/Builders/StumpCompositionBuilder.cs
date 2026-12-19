@@ -58,7 +58,7 @@ namespace CavesOfOoo.Core
             {
                 if(BuilderSpawn.TryPlace(zone,factory,"TepuiStone",x,y)==null)return Reject("ground-placement");
                 string bp=plan.ObjectAt(x,y);
-                if(plan.IsApproach(x,y)||plan.IsHabitat(x,y)||bp!=null)zone.GenReservedCells.Add((x,y));
+                if(plan.IsApproach(x,y)||plan.IsHabitat(x,y)||plan.SprayApron?.Contains((x,y))==true||bp!=null)zone.GenReservedCells.Add((x,y));
                 if(plan.IsHabitat(x,y))habitats++;
                 if(bp==null)continue;
                 if(BuilderSpawn.TryPlace(zone,factory,bp,x,y)==null)return Reject("object-placement:"+bp);
@@ -66,6 +66,7 @@ namespace CavesOfOoo.Core
                 if(bp=="TepuiboneVein")
                     for(int dy=-1;dy<=1;dy++)for(int dx=-1;dx<=1;dx++)zone.GenReservedCells.Add((x+dx,y+dy));
             }
+            if(plan.Sprayfall!=null) zone.PendingSprayfall=plan;
             Plan=plan;SourceZone=zone;SourceFactory=factory;
             Diag.Record("worldgen","StumpCompositionPlanned",payload:new{zoneId=zone.ZoneID,seed,
                 band=plan.Band.ToString(),formation=plan.Formation.ToString(),objects,habitats});

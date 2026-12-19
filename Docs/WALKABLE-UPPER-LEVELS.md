@@ -187,9 +187,17 @@ At the last gate, climb from the side to the provisions and leave through the ga
 
 The high pool has six drams. One flows over the lip every twelve player turns in the active zone and becomes available in the plunge pool below. Collect it at either end with a flask. An empty upper pool stops flowing. The permanent river surface itself grants no refills. Cold or a mixture can stop the flow. The lower wet terrain and its original bank draw point remain independent. This first crossing handles water over a single south-facing lip into a permanent river. Other liquids and free pouring above ground remain open work.
 
+## Cascade Gorge · Sprayfall
+
+Check each region in the live game before adding a new upper level. If the recent lighting and terrain pass missed that region, finish its ground art first. For example, Cascade Gorge had a special wet wall in one chunk and an older material sheet for ordinary stone. Neither put the foothills through the same daylight, fog and moving-water pass as the other updated regions.
+
+Use Willowbank as a standard for usefulness. Give each variation its own silhouette, circulation and activity. In the gorge the three native pools determine where to climb. Retain the unequal basins, fishable water, wildlife, cave mouths and dry travel around them. Existing visits keep their terrain.
+
+[See the gorge before and after](Verification/WorldVisualPass/Sprayfall/README.md). A long quartzite shelf carries a small, drawable spring. A split trunk crosses a different pool. The traveler can stay dry on the wood, while the lower pool remains a fish and wildlife habitat. Both routes have two ways back to the ground. The base and top share 40 drams of water at the outlet, with a dram falling every twelve player turns from the initial twelve held above.
+
 ## Next playable places
 
-1. **Cascade Gorge in the Stump.** Follow the long shoulder of the gorge. Compare a broad working bank and a separate reach for water-dependent life. Prove the return from the spray, a dry bypass and an unobstructed descent. Keep protected entries intact.
+1. **Grainfield and Buttress Ridge in the Stump.** Check the ground art first for each formation. Follow the grain and the gaps between the buttresses. Find uses tied to the local rock and the people or animals that pass through. Keep cave access and veins accessible. Check both against the gorge to avoid repeating its layout.
 2. **Other variations.** Continue [world layout coverage](WORLD-VISUAL-PASS.md) through the remaining surface types and revisit single or isolated rises throughout the other biomes. Redesign the whole variation where useful. Keep the Blank and protected sites untouched.
 
 Every connected top needs a useful activity or route and a discoverable round trip from reachable ground. Test ordinary movement to every usable part and back after population. Keep approaches and exits clear, including after edits, revisits and Continue. If access or purpose fails, repair the layout or leave it flat. Keep supports protected until their loss can be handled safely. Housing construction, seasonal development and the craftable mire boat stay queued.

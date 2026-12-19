@@ -22,7 +22,7 @@ namespace CavesOfOoo.Rendering
         private readonly byte[] billows = new byte[Width * Height];
         private SeenTerrain[] surfaces;
         private string district;
-        private bool causeway;
+        private bool causeway, gorge;
         private readonly int[] drawn = new int[Zone.Width * Zone.Height];
         private readonly byte[] visibility = new byte[Zone.Width * Zone.Height];
         private readonly PeatWorksPalette atlas;
@@ -58,6 +58,7 @@ namespace CavesOfOoo.Rendering
             if (Tracks(zone)) return;
             district = zone.ZoneID;
             causeway = zone.HasCauseway;
+            gorge = PeatWorksRelief.IsGorge(zone);
             legacy = zone.LastSeenTerrain == null;
             firstPass = true;
             surfaces = zone.LastSeenTerrain ??= new SeenTerrain[Zone.Width * Zone.Height];
@@ -154,6 +155,13 @@ namespace CavesOfOoo.Rendering
 
         private int Frame(SeenTerrain surface,int x,int y)
         {
+            if(gorge) return surface switch
+            {
+                SeenTerrain.StoneFloor=>PeatWorksPalette.GorgeBed(x,y),
+                SeenTerrain.StoneWall=>PeatWorksPalette.GorgeFace(x,y,15^Connections(x,y,surface)),
+                SeenTerrain.CaveBasin=>PeatWorksPalette.QuietSpray+(15^Connections(x,y,surface)),
+                _=>-1
+            };
             if (flats!=null) return flats.MemoryFrame(surface,x,y,Connections(x,y,surface));
             if (atlas==null)
             {

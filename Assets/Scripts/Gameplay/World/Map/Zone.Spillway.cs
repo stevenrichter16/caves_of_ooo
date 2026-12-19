@@ -21,7 +21,7 @@ namespace CavesOfOoo.Core
                 && !source.HasPart<SpatialFootprintPart>() && !source.HasPart<FiniteLiquidFilmPart>()
                 && UpperLayout!=null && UpperLayout.TrySupport(cell.X,cell.Y,out var support)
                 && support==UpperSupport.Solid && !UpperLayout.TryStair(cell.X,cell.Y,out _)
-                && (source==installingPool || GetCell(cell.X,cell.Y).Objects.Exists(e=>e.GetIntProperty(WillowMarker)>0))
+                && (source==installingPool || GetCell(cell.X,cell.Y).Objects.Exists(e=>e.GetIntProperty(WillowMarker)>0 || SprayFoundation(GetCell(cell.X,cell.Y),e)))
                 && (GetEntityCell(source)==null || GetEntityCell(source)==cell);
         }
 
@@ -29,6 +29,13 @@ namespace CavesOfOoo.Core
         {
             var low=GetCell(high.X,high.Y+1);
             if(low==null || low.IsFoundation || low.Objects.Count==0) return null;
+            if(HasSprayfall)
+            {
+                if(TileState.CoatingTurns(low.X,low.Y,"water")!=ZoneTileState.Permanent) return null;
+                foreach(var owner in low.Objects)
+                    if(owner.BlueprintName=="SprayPool" && owner.GetIntProperty(Outlet)==2) return owner;
+                return null;
+            }
             var bed=low.Objects[0];
             if(bed.BlueprintName!="Grass" || bed.GetIntProperty(SpreadRiverMeadowBuilder.Channel)<=0) return null;
             var layers=TileState.Get(low.X,low.Y)?.Coatings;
@@ -80,6 +87,31 @@ namespace CavesOfOoo.Core
                 return true;
             }
             return false;
+        }
+
+        // The seep and the native pool share the same water budget.
+        // The fishable owner below stays in place and keeps its wet surface.
+        bool OpenGorgeSpring(EntityFactory factory,Cell high)
+        {
+            const int reserve=12;
+            if(high==null || !factory.Blueprints.ContainsKey("WaterPuddle"))return false;
+            var low=GetCell(high.X,high.Y+1);
+            var bed=low.Objects.Find(e=>e.BlueprintName=="SprayPool");
+            if(bed?.GetPart<LiquidPoolPart>() is not { LiquidId:"water", Volume:>reserve } receiver ||
+               TileState.CoatingTurns(low.X,low.Y,"water")!=ZoneTileState.Permanent) return false;
+            var source=factory.CreateEntity("WaterPuddle");
+            if(source?.GetPart<LiquidPoolPart>() is not {LiquidId:"water"} pool ||
+               source.GetPart<PhysicsPart>() is not {Solid:false,Takeable:false}) return false;
+            source.SetIntProperty(Outlet,1);
+            pool.Volume=reserve;
+            source.GetPart<RenderPart>().DisplayName="quartz spring";
+            installingPool=source;
+            try { if(!AddEntity(source,high.X,high.Y,WalkLevel.Upper))return false; }
+            finally { installingPool=null; }
+            receiver.Volume-=reserve;
+            bed.SetIntProperty(Outlet,2);
+            BankPool=source;
+            return true;
         }
 
         void RestoreSpillway()

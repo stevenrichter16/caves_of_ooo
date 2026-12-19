@@ -21,6 +21,7 @@ namespace CavesOfOoo.Core
     {
         private const int Size = Zone.Width * Zone.Height;
         private const string SaltKey = "Beating.SeenTerrain.v1.";
+        private const string GorgeKey = "Stump.SeenTerrain.v1.";
         private const string GroveKey = "Grove.SeenTerrain.v1.";
         private const string CaveKey = "Cave.SeenTerrain.v1.";
         private static readonly (string id, string key)[] Sites = {
@@ -60,6 +61,8 @@ namespace CavesOfOoo.Core
                     else if (entry.Value?.LastSeenTerrain != null && entry.Value.ZoneID == entry.Key
                         && GrovelandsCompositionPlan.IsWildernessZone(entry.Key))
                         world = Store(entry.Value,world,GroveKey+entry.Key);
+                    else if (entry.Value?.LastSeenTerrain != null && entry.Key==entry.Value.ZoneID && StumpCompositionPlan.IsWildernessZone(entry.Key))
+                        world = Store(entry.Value,world,GorgeKey+entry.Key);
             return world;
         }
 
@@ -92,6 +95,8 @@ namespace CavesOfOoo.Core
                     Decode(entry.Value,world.GetProperty(SaltKey+entry.Key),salt:true);
                 else if (entry.Value?.ZoneID == entry.Key && GrovelandsCompositionPlan.IsWildernessZone(entry.Key))
                     Decode(entry.Value,world.GetProperty(GroveKey+entry.Key));
+                else if(entry.Value?.ZoneID==entry.Key && StumpCompositionPlan.IsWildernessZone(entry.Key))
+                    Decode(entry.Value,world.GetProperty(GorgeKey+entry.Key),cave:true);
         }
 
         private static bool BeatingSurface(string id)

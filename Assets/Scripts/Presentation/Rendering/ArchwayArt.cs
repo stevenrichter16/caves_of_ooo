@@ -99,6 +99,7 @@ namespace CavesOfOoo.Rendering
                 else if(zone.HasMossreach) surface.DrawMossreach(layout,x,y);
                 else if(zone.HasSporewalk) surface.DrawSporewalk(layout,x,y);
                 else if(zone.HasSpringwell) surface.DrawSpringwell(layout,x,y);
+                else if(zone.HasSprayfall) surface.DrawGorgeRock(layout,x,y,entry.Value==UpperSupport.Span);
                 else if(zone.HasWillowbank) surface.DrawWillowBank(layout,x,y);
                 else if(zone.HasStubble) surface.DrawStubble(layout,x,y,zone.GetCell(x,y).Objects[0].GetIntProperty(SpreadFallowBuilder.SoilKey));
                 else if(zone.HasBellflower) surface.DrawBellflower(layout,x,y,zone.LilacBank(x,y));
@@ -152,7 +153,7 @@ namespace CavesOfOoo.Rendering
                     if(fromTileset && foot.y==y && steps.TryPaintSideStairFromTileset(atlas,foot.x<x)) { }
                     else if(zone.HasDunePass || zone.HasFirebreak) steps.DuneSteps(foot.y==y,foot.x<x);
                     else if(zone.HasPortico || zone.HasWaystation) steps.PorticoSteps(foot.y==y,foot.x<x);
-                    else if(salt) steps.SaltSteps(foot.y==y,foot.x<x);
+                    else if(salt || zone.HasSprayfall) steps.SaltSteps(foot.y==y,foot.x<x);
                     else if((peat || copse || zone.HasMossreach || zone.HasSporewalk || zone.HasSpringwell || zone.HasHeadgate || zone.HasBellflower || zone.HasStubble || zone.HasWillowbank || zone.HasLoamyard) && foot.y==y) steps.TimberFlight(foot.x<x);
                     else if(farm || peat || copse || zone.HasMossreach || zone.HasSporewalk || zone.HasSpringwell || zone.HasHeadgate || zone.HasBellflower || zone.HasStubble || zone.HasWillowbank || zone.HasLoamyard) steps.FieldSteps(foot.y==y);
                     else if(crossing) steps.TimberFlight(foot.x<x);

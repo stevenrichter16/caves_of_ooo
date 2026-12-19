@@ -263,7 +263,8 @@ namespace CavesOfOoo.Tests
             using (var paint = new Paint(world, zone))
             {
                 paint.Step(); Native(paint.At(X, Y), Resource(owner.BlueprintName)); var ground = paint.GroundAt(X, Y); Assert.NotNull(ground);
-                Assert.AreSame(Resources.Load<Texture2D>("Sprites/Live16x24/stump-materials"), ground.sprite.texture);
+                Assert.AreSame(Resources.Load<Texture2D>("Sprites/Live16x24/stump-materials"), View().GroundTile.sprite.texture);
+                Assert.AreEqual("Peat Works relief",ground.sprite.texture.name);
                 long full = EnvironmentSpriteRenderer.Perf.FullPasses;
                 Assert.True(MovementSystem.TryMove(owner, zone, 1, 0)); paint.Step();
                 Assert.AreEqual(full, EnvironmentSpriteRenderer.Perf.FullPasses); Assert.IsNull(paint.At(X, Y));

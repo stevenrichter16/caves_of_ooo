@@ -375,13 +375,13 @@ namespace CavesOfOoo.Tests
         }
         [Test] public void LastActualFlaskFillChangesNativeStockFrameButLeavesNaturalWetOwner()
         {
-            var source = Add(Pool); var pool = source.GetPart<LiquidPoolPart>(); pool.Volume = 1; Native(source); var full = View().GroundTile;
+            var source = Add(Pool); var pool = source.GetPart<LiquidPoolPart>(); pool.Volume = 1; Native(source); Tile full;
             var actor = Add("Player",X-1,Y); var flask = content.Factory.CreateEntity("LiquidFlask"); Assert.NotNull(flask);
             Assert.True(actor.GetPart<InventoryPart>().AddObject(flask));
             string command = "FillLiquidVessel|" + Uri.EscapeDataString(source.ID) + "|water";
             using (var paint = new Paint(world,zone))
             {
-                paint.Step(); NativeTile(paint.GroundAt(X,Y)); long passes = EnvironmentSpriteRenderer.Perf.FullPasses;
+                paint.Step(); NativeTile(View().GroundTile); Assert.AreEqual("Peat Works relief",paint.GroundAt(X,Y).sprite.texture.name); full=paint.GroundAt(X,Y); long passes = EnvironmentSpriteRenderer.Perf.FullPasses;
                 Assert.True(LiquidVesselService.TryAct(actor,flask,zone,command)); Assert.AreEqual(0,pool.Volume); Assert.AreEqual(1,flask.GetPart<LiquidVesselPart>().Volume);
                 Assert.AreSame(source,zone.GetEntityCell(source).Objects.Single(e=>e==source)); Assert.AreEqual(ZoneTileState.Permanent,zone.TileState.CoatingTurns(X,Y,"water"));
                 paint.Step(); Native(source); Assert.AreNotSame(full,paint.GroundAt(X,Y)); Assert.AreEqual(passes,EnvironmentSpriteRenderer.Perf.FullPasses); Assert.IsNull(paint.Mark);
@@ -464,11 +464,11 @@ namespace CavesOfOoo.Tests
             Add(Floor); var source = Add(Pool);
             using (var paint = new Paint(world,zone))
             {
-                paint.Step(); Native(source); Assert.IsNull(paint.Mark); NativeTile(paint.GroundAt(X,Y));
+                paint.Step(); Native(source); Assert.IsNull(paint.Mark); NativeTile(View().GroundTile); Assert.AreEqual("Peat Works relief",paint.GroundAt(X,Y).sprite.texture.name);
                 if (state=="heat") zone.TileState.AddHeat(X,Y,1);
                 if (state=="charge") zone.TileState.AddCharge(X,Y,1);
                 if (state=="cloud") zone.TileState.WriteCloud(X,Y,"veil-mist",3);
-                string saved = zone.TileState.ToSaveString(); paint.Step(); Assert.True(Water(out _,out _)); NativeTile(paint.GroundAt(X,Y));
+                string saved = zone.TileState.ToSaveString(); paint.Step(); Assert.True(Water(out _,out _)); NativeTile(View().GroundTile); Assert.AreEqual("Peat Works relief",paint.GroundAt(X,Y).sprite.texture.name);
                 Assert.AreSame(CP437TilesetGenerator.GetTile(glyph),paint.Mark); Assert.AreEqual(saved,zone.TileState.ToSaveString());
                 zone.GetCell(X,Y).IsVisible=false; paint.Dirty(X,Y); paint.Step(); Assert.IsNull(paint.Mark); Assert.False(View().LocalGround);
             }
@@ -608,7 +608,9 @@ namespace CavesOfOoo.Tests
 
             using var paint = new Paint(world, zone);
             paint.Step();
-            Assert.AreEqual(60, MaterialFrame(paint.At(X, Y)));
+            Assert.AreEqual(60,MaterialFrame(View().ForegroundTile));
+            var wet=paint.At(X,Y);
+            Assert.AreEqual("Peat Works relief",wet.sprite.texture.name);
             long full = EnvironmentSpriteRenderer.Perf.FullPasses;
             Assert.True(LiquidVesselService.TryAct(actor, flask, zone, command));
             Assert.AreEqual(0, pool.Volume);
@@ -617,7 +619,9 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(source, zone.GetEntityCell(source).Objects.Single(entity => entity == source));
 
             paint.Step();
-            Assert.AreEqual(30, MaterialFrame(paint.At(X, Y)));
+            Assert.AreEqual(30,MaterialFrame(View().ForegroundTile));
+            Assert.AreSame(wet.sprite.texture,paint.At(X,Y).sprite.texture);
+            Assert.AreNotSame(wet,paint.At(X,Y));
             Assert.AreSame(wall, View().Owner);
             Assert.AreEqual(full, EnvironmentSpriteRenderer.Perf.FullPasses);
         }
@@ -716,7 +720,7 @@ namespace CavesOfOoo.Tests
                 paint.Step(); Perimeter(owner,0); var interior=paint.At(X,Y); Assert.NotNull(interior);
                 long full=EnvironmentSpriteRenderer.Perf.FullPasses; string state=zone.TileState.ToSaveString();
                 var cover=Add("Player",X,Y-1); cover.GetPart<RenderPart>().RenderLayer=100; paint.Dirty(X,Y-1); paint.Step();
-                Perimeter(owner,1); Assert.AreSame(View().ForegroundTile,paint.At(X,Y)); Assert.AreNotSame(interior,paint.At(X,Y));
+                Perimeter(owner,1); ExposedNorth(owner,paint.At(X,Y),interior); Assert.AreNotSame(interior,paint.At(X,Y));
                 Assert.True(zone.RemoveEntity(cover)); paint.Dirty(X,Y-1); paint.Step();
                 Perimeter(owner,0); Assert.AreSame(interior,paint.At(X,Y)); Assert.AreEqual(full,EnvironmentSpriteRenderer.Perf.FullPasses);
                 Assert.AreEqual(state,zone.TileState.ToSaveString());
@@ -730,15 +734,30 @@ namespace CavesOfOoo.Tests
                 DestructionSystem.EntityFactoryRef=content.Factory;
                 using(var paint=new Paint(world,zone))
                 {
-                    paint.Step(); Perimeter(owner,0); long full=EnvironmentSpriteRenderer.Perf.FullPasses; string state=zone.TileState.ToSaveString();
+                    paint.Step(); Perimeter(owner,0); var interior=paint.At(X,Y); long full=EnvironmentSpriteRenderer.Perf.FullPasses; string state=zone.TileState.ToSaveString();
                     Assert.AreEqual(DestroyVerdict.Destroyed,DestructionSystem.Damage(north,999,null,zone)); paint.Step();
-                    Perimeter(owner,1); Assert.AreSame(View().ForegroundTile,paint.At(X,Y));
+                    Perimeter(owner,1); ExposedNorth(owner,paint.At(X,Y),interior);
                     Assert.AreEqual(full,EnvironmentSpriteRenderer.Perf.FullPasses); Assert.AreEqual(state,zone.TileState.ToSaveString());
                     Assert.AreEqual(1,zone.GetCell(X,Y-1).Objects.Count(e=>e.BlueprintName=="Rubble"));
                 }
             }
             finally{DestructionSystem.EntityFactoryRef=previous;}
         }
+        void ExposedNorth(Entity owner,Tile tile,Tile interior)
+        {
+            if(owner.BlueprintName!="TepuiWall")
+            {
+                Assert.AreSame(View().ForegroundTile,tile);
+                return;
+            }
+            Assert.AreEqual("Peat Works relief",tile.sprite.texture.name);
+            Assert.AreSame(interior.sprite.texture,tile.sprite.texture);
+            // Consecutive masks live in consecutive 16x24 slots even
+            // when the new edge starts a fresh atlas row.
+            int Slot(Tile t)=>(int)(t.sprite.rect.y/24)*(t.sprite.texture.width/16)+(int)(t.sprite.rect.x/16);
+            Assert.AreEqual(Slot(interior)+1,Slot(tile));
+        }
+
         // Reuses the existing submitted ZoneRenderer fixture, not a second painter.
         sealed class Paint : IDisposable
         {

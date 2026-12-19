@@ -94,6 +94,7 @@ namespace CavesOfOoo.Rendering
         {
             // The plan supplies the old traffic pattern only. Never restore an
             // object, material or current state from a construction plan.
+            gorge=IsGorge(zone);
             fields=FlatPixelSpreadEnvironmentCatalog.IsSupportedZone(zone);
             var formation=fields ? FormationSelector.For(BiomeType.Spread,zone.ZoneID) : Formation.None;
             fieldStrips=formation==Formation.FieldStrips && zone.ZoneID!="Overworld.11.8.0";
@@ -124,7 +125,7 @@ namespace CavesOfOoo.Rendering
                 if (boatyard == null || seed != yardSeed)
                     boatyard = SumpholdCompositionPlan.Create(zone.ZoneID, yardSeed = seed);
             }
-            else if (fields || grove || zone.ZoneID == MorrowfastSceneRuntime.ZoneID || zone.ZoneID == CinderholdCompositionPlan.ZoneID || zone.ZoneID == SoddenDistrictPlan.WorksZoneID || zone.ZoneID == OilCut || marsh) wornLanes = null;
+            else if (fields || grove || gorge || zone.ZoneID == MorrowfastSceneRuntime.ZoneID || zone.ZoneID == CinderholdCompositionPlan.ZoneID || zone.ZoneID == SoddenDistrictPlan.WorksZoneID || zone.ZoneID == OilCut || marsh) wornLanes = null;
             else if (wornLanes?.ZoneID != zone.ZoneID)
                 wornLanes = SoddenDistrictPlan.Create(zone.ZoneID, WorldLocationContext.For(zone).WorldSeed);
             Fog ??= new PeatWorksFog(grid,atlas);
@@ -165,7 +166,7 @@ namespace CavesOfOoo.Rendering
         internal Tile BareSoil(Zone zone,int x,int y)
             => At(zone.ZoneID==MorrowfastSceneRuntime.ZoneID ? PeatWorksPalette.CourtGrass(x,y)
                 : zone.ZoneID==CinderholdCompositionPlan.ZoneID ? PeatWorksPalette.ShoulderFrame(x,y)
-                : fields ? FieldGrass(x,y) : zone.ZoneID==Ledger ? DigFloor(x,y)
+                : gorge ? PeatWorksPalette.GorgeBed(x,y) : fields ? FieldGrass(x,y) : zone.ZoneID==Ledger ? DigFloor(x,y)
                 : zone.ZoneID==SumpholdCompositionPlan.ZoneID ? PeatWorksPalette.YardFrame(x,y)
                 : PeatWorksPalette.Clearing+Pattern(x,y)%8);
 
@@ -279,6 +280,12 @@ namespace CavesOfOoo.Rendering
             RearWood=ForegroundBranch=null;
             BranchAlpha=IsActor(flat) ? .84f : 1f;
             WatchRow=0;
+            if(gorge)
+            {
+                detailColor=Color.white;
+                PaintGorge(zone,x,y,flat,ref ground,ref front,ref detail);
+                return;
+            }
             if (zone.ZoneID==MorrowfastSceneRuntime.ZoneID)
             {
                 detailColor=Color.white;

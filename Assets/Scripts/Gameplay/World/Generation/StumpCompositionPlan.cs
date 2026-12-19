@@ -6,7 +6,7 @@ namespace CavesOfOoo.Core
 {
     /// <summary>Cold-generation landform and habitat data. All coordinates name
     /// native cells; band is an authored ecology key, not simulated elevation.</summary>
-    public sealed class StumpCompositionPlan
+    public sealed partial class StumpCompositionPlan
     {
         public readonly string ZoneID;
         public readonly int Seed, FocalX, FocalY, WestY, EastY, NorthX, SouthX;
@@ -68,6 +68,7 @@ namespace CavesOfOoo.Core
                 case Formation.CascadeGorge:
                     Array.Clear(approach,0,approach.Length);
                     Gorge(rng);
+                    if(form==Formation.None) PlanSprayfall();
                     var dry=FindDryFocal(); FocalX=dry.x; FocalY=dry.y;
                     RouteAroundSpray();
                     break;
@@ -87,8 +88,8 @@ namespace CavesOfOoo.Core
         private void Gorge(Random rng)
         {
             // Three intact unequal spray basins follow one drainage. Dry necks
-            // and low ledges separate them; we do not invent bridges or water
-            // simulation for this descriptive native terrain.
+            // and low ledges separate them. Plan the crossing only once their
+            // real shorelines are known.
             for (int y = 2; y < 23; y++) for (int x = 3; x < 77; x++)
             {
                 double centre = 12 + Math.Sin(x * .065 + phase) * 5;
@@ -310,7 +311,8 @@ namespace CavesOfOoo.Core
         {
             if(!InBounds(x,y))return false;
             for(int dy=-1;dy<=1;dy++)for(int dx=-1;dx<=1;dx++)
-                if(InBounds(x+dx,y+dy)&&objects[x+dx,y+dy]=="SprayPool")return false;
+                if(InBounds(x+dx,y+dy) && (objects[x+dx,y+dy]=="SprayPool" ||
+                    Sprayfall!=null && !Sprayfall.Exists(x+dx,y+dy,WalkLevel.Ground)))return false;
             return true;
         }
         private (int x,int y) FindDryFocal()
