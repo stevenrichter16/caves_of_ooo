@@ -1,5 +1,9 @@
 # Archway • the first playable upper floor
 
+[Watch the crossing, the snake below and the stocked crate breaking](OldRoad.mp4)
+
+The 16-second movie comes from a separate seed 65 replay in the isolated foreground player. We staged daylight and the approach at (43,15). The character walked both routes with directional inputs. At tick 39840 the snake and the player shared (43,18) on different levels. We put two pieces of dried meat in the eastern crate, hit it six times, picked up both pieces on the paving and walked down the east steps. The movie samples gameplay at 24 fps, trims input and menu waits, and enlarges the crate sequence. No interpolated game frames or audio.
+
 ## The Old Road at (8,7)
 
 A traveler comes south through the arch, turns west, climbs the steps and crosses back over the road. The narrow path down the middle remains three stones wide. The dark marks by the eastern steps are from the earlier fight.
@@ -54,6 +58,8 @@ The approach after relocation had different creature positions. The timing there
 One fresh site, one orientation and two fixed stair connections. The immutable masonry cannot be demolished. Pursuit does not yet plan a route over stairs. The two surfaces share visibility and lighting inputs. Independent Look, ranged targeting, weather shelter, special actions, other view modes and long-term memory behavior need review. Version 8 remains the save format without an upper floor. Worlds containing one use version 9 and need Archway or later. No personal save was used.
 
 [Upper floor design and remaining work](../../../WALKABLE-UPPER-LEVELS.md)
+
+The Quick.json sidecar in the isolated raised saves still labels the data as version 8. The actual compressed payload carries version 9 in both headers. Continue uses that payload and passed the checks above. Synchronize the metadata in the next save pass.
 
 ## Automated verification
 
