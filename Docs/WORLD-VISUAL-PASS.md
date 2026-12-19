@@ -22,10 +22,10 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 ```
    00000000001111111111
    01234567890123456789
-00 GggGgGGgSSSSSDDDDDDD
-01 GgTTTggSsSSSSdDDDDDd
-02 gTTTTTgSSSSSDDdDdDDD
-03 gTTTTTggSSSSSDdDDdDD
+00 GggGgGGgSSSSSDDDDdDD
+01 GgTTTggSsSSSSdDDDddd
+02 gTTTTTgSSSSSDDdDdddD
+03 gTTTTTggSSSSSDdDDddD
 04 gTTTTGggSSSSSDDDDDDD
 05 ggTTTTggSSSSSsDDDDDD
 06 GGGgGGgSsSSssSSSDDDD
@@ -36,8 +36,8 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 11 OOOOOSSsSSSSSSSSSSSS
 12 OOOOOSSSSSSSSSSSSSSb
 13 OOOOSSSsSSSSSSSbBBbB
-14 BBOOSSSSSSSSSbBBBBBB
-15 BBBBBSSSSSSSBBBBBBBB
+14 bBOOSSSSSSSSSbBBBBBb
+15 BBBbBSSSSSSSBBBBBBBB
 16 BBBBBBBSBBBBBBBBBBBB
 17 BBBBBBBBBBBBBBBBBBBB
 18 BBBBBBBBBBBBBBBBBBBB
@@ -378,3 +378,10 @@ Steven moved [Combat Momentum](COMBAT-MOMENTUM.md) ahead of the next raised farm
 - [The broken court and twin arches](Verification/WorldVisualPass/Portico/README.md) at seed 65 (19,12) and (13,14). Walked both stairs at both sites, took the dried meat, fought on top, returned to the street, checked Continue on the vault, street and older flat visit. The darker paving shelters from glare and dives. Existing doors, brush and weak walls remain on the low street.
 - All 677 targeted checks passed. Five seeds, 39/64 ordinary sites raised, 17 single and 22 twin. All 20 cave entrances on those sites reached on the low street. A separate stair layer keeps ground actors visible. Additional arrival writes, the same 549 writes per matched east step, 2,000 checks each and no idle redraw. The existing ComputeBuffer warning remains.
 - First passes now cover 18/31 surface types. Seed 65 sampled 56/400 addresses including 4/107 Beating, 12/63 Sodden, 24/43 Grovelands and 16/142 Spread. The map above now also marks both Saltwind visits. Next compare Dune Belt at (0,14), (19,14) and (3,15). Keep named and protected sites separate.
+
+### December 19 • Windward, Beating Dune Belt
+
+- [The pass, long slope and lee](Verification/WorldVisualPass/Windward/README.md) at seed 65 (0,14), (19,14) and (3,15). Compared all three in daylight. Walked both sides of the pass, found shade under the awning, harvested two bones, returned after Continue and climbed back at night. In a separate run the awning tore and fell after six hits. Its shadow cleared and the other stairs still worked. The third arrival included a fatal encounter with a sky-sari on low ground.
+- On five seeds 66 of 68 ordinary sites carried 53 single and 13 paired layouts. Each of 79 separate ridges had two stairs. All 36 cave entrances on those sites remained reachable below. Tested a merchant ducking under the cloth and a marked dive meeting new cover. Old visits stayed flat. The three arrival paints cost more writes. Matched movement still checked 2,000 cells and wrote 612 per step. No idle map passes. The existing ComputeBuffer warning on exit remains.
+- First passes cover 19/31 surface types. Seed 65 sampled 59/400 addresses including 7/107 Beating, 12/63 Sodden, 24/43 Grovelands and 16/142 Spread. Next compare Caravan Road stops beside working lanes. No named site or deeper floor counted here.
+- The map now also marks the six recorded Trestle, Highcut and Deadfall visits. They were already included in the totals above.

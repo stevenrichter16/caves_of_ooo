@@ -43,7 +43,7 @@ namespace CavesOfOoo.Core
             for (int dx = -MaxRadius; dx <= MaxRadius; dx++)
                 for (int dy = -MaxRadius; dy <= MaxRadius; dy++)
                 {
-                    var at = zone.GetCell(cell.X + dx, cell.Y + dy); if (at == null) continue;
+                    var at = zone.GetCell(cell.X + dx, cell.Y + dy, cell.Level); if (at == null) continue;
                     int reach = Math.Max(Math.Abs(dx), Math.Abs(dy));
                     for (int i = 0; i < at.Objects.Count; i++)
                     {
@@ -108,7 +108,7 @@ namespace CavesOfOoo.Core
         bool Shades(DescribeContext context)
         {
             var zone = context.Zone ?? ParentEntity?.SpatialZone; if (context.Viewer == null || zone == null || ParentEntity == null) return false;
-            var me = zone.GetEntityCell(ParentEntity); var you = zone.GetEntityCell(context.Viewer); if (me == null || you == null) return false;
+            var me = zone.GetEntityCell(ParentEntity); var you = zone.GetEntityCell(context.Viewer); if (me == null || you == null || me.Level != you.Level) return false;
             return Math.Max(Math.Abs(me.X - you.X), Math.Abs(me.Y - you.Y)) <= Math.Min(Radius, MaxRadius);
         }
     }

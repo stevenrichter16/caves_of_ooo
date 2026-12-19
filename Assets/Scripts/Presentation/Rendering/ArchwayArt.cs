@@ -29,10 +29,11 @@ namespace CavesOfOoo.Rendering
             // Only Ruin Field needs extra headroom above the regular tile.
             frameHeight=zone.HasPortico ? 76 : H;
             bool farm=zone.HasGrainBank, crossing=zone.HasCauseway, peat=zone.HasPeatRim, copse=zone.HasCopseWalk, salt=zone.HasSaltShelf;
-            int rows=(layout.Count+layout.StairCount+crates.Length+1+(zone.HasPortico ? 1 : farm ? FieldFrames : peat ? 2 : copse ? 2 : salt ? SaltFrames : 0)+Columns-1)/Columns;
+            if(zone.HasDunePass) LocateAwning(zone);
+            int rows=(layout.Count+layout.StairCount+crates.Length+1+(zone.HasDunePass ? DuneFrames : zone.HasPortico ? 1 : farm ? FieldFrames : peat ? 2 : copse ? 2 : salt ? SaltFrames : 0)+Columns-1)/Columns;
             sheet=new Texture2D(Stride,rows*frameHeight,TextureFormat.RGBA32,false)
             {
-                name=zone.HasPortico ? "Ruin Field sandstone" : salt ? "Pale salt outcrops" : copse ? "Drowned copse" : peat ? "Sodden peat rim" : farm ? "Spread grain bank" : crossing ? "Sodden trestles" : "Old Road limestone", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
+                name=zone.HasDunePass ? "Windward dune" : zone.HasPortico ? "Ruin Field sandstone" : salt ? "Pale salt outcrops" : copse ? "Drowned copse" : peat ? "Sodden peat rim" : farm ? "Spread grain bank" : crossing ? "Sodden trestles" : "Old Road limestone", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
                 hideFlags=HideFlags.HideAndDontSave
             };
             var pixels=new Color32[Stride*rows*frameHeight];
@@ -42,7 +43,8 @@ namespace CavesOfOoo.Rendering
             {
                 var (x,y)=entry.Key;
                 var surface=new Painter(pixels,tiles.Count,frameHeight);
-                if(zone.HasPortico) surface.DrawPortico(zone,x,y);
+                if(zone.HasDunePass) surface.DrawDune(layout,x,y);
+                else if(zone.HasPortico) surface.DrawPortico(zone,x,y);
                 else if(salt) surface.SaltShelf(layout,x,y,zone.WasSaltDeposit(x,y));
                 else if(copse)
                 {
@@ -63,7 +65,8 @@ namespace CavesOfOoo.Rendering
                 if (layout.TryStair(x,y,out var foot))
                 {
                     var steps=new Painter(pixels,tiles.Count,frameHeight);
-                    if(zone.HasPortico) steps.PorticoSteps(foot.y==y,foot.x<x);
+                    if(zone.HasDunePass) steps.DuneSteps(foot.y==y,foot.x<x);
+                    else if(zone.HasPortico) steps.PorticoSteps(foot.y==y,foot.x<x);
                     else if(salt) steps.SaltSteps(foot.y==y,foot.x<x);
                     else if((peat || copse) && foot.y==y) steps.TimberFlight(foot.x<x);
                     else if(farm || peat || copse) steps.FieldSteps(foot.y==y);
@@ -118,6 +121,7 @@ namespace CavesOfOoo.Rendering
                     saltWork[i]=Frame();
                 }
             }
+            if(zone.HasDunePass) MakeDuneTiles(pixels,layout);
             sheet.SetPixels32(pixels);
             sheet.Apply(false,true);
         }
@@ -157,6 +161,7 @@ namespace CavesOfOoo.Rendering
                 }
                 if(e.BlueprintName=="SaltCrust") return saltWork[4];
             }
+            if(ribs && e.BlueprintName=="Bones") return ribs;
             if(ration && e.BlueprintName=="DriedMeat") return ration;
             if(workingAxe && e.BlueprintName=="Hatchet") return workingAxe;
             if(splitWood && e.BlueprintName=="SalvagedTimber") return splitWood;

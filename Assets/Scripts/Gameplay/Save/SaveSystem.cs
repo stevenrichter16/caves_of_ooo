@@ -461,7 +461,7 @@ namespace CavesOfOoo.Core
                         foreach (var deck in zone.UpperCells)
                         {
                             var ground=zone.GetCell(deck.X,deck.Y);
-                            if (!ground.IsFoundation) continue;
+                            if (!ground.IsFoundation || Zone.DuneFoundation(ground)) continue;
                             foreach (var owner in ground.Objects)
                                 if (owner?.BlueprintName!="Grass" && !Zone.SaltFoundation(ground,owner) &&
                                     !Zone.PorticoFoundation(ground,owner))

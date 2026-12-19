@@ -23,7 +23,7 @@ namespace CavesOfOoo.Rendering
             masonry=LeafLayer("Raised masonry",OverlaySortingOrder+1);
             // A standing creature at a stair foot belongs above its treads.
             // Keep the vault itself in front of brush on the low street behind.
-            if(zone.HasPortico) streetSteps=LeafLayer("Street steps",OverlaySortingOrder-1);
+            if(zone.HasPortico || zone.HasDunePass) streetSteps=LeafLayer("Street steps",OverlaySortingOrder-1);
             upperObjects=LeafLayer("Upper occupants",OverlaySortingOrder+2);
             upperObjects.transform.localPosition=Vector3.up*(ArchwayArt.Lift/16f);
         }
@@ -64,11 +64,14 @@ namespace CavesOfOoo.Rendering
             var timber=Color.Lerp(Color.white,new Color(.68f,.76f,.83f),night);
             bool changed=cutaway!=open;
             cutaway=open;
+            bool clothChanged=upperZone.HasDunePass && upperArt.RefreshAwning(upperZone);
             foreach (var pair in upperArt.Floor)
             {
                 var (x,y)=pair.Key;
                 bool span=plan.TrySupport(x,y,out var support) && support==UpperSupport.Span;
-                if (dirty!=null && !(changed && span) && !dirty.Contains(y*Zone.Width+x)) continue;
+                bool rimBack=upperZone.HasDunePass && y>0 && !plan.TrySupport(x,y-1,out _);
+                if (dirty!=null && !(changed && span) && !(rimBack && dirty.Contains((y-1)*Zone.Width+x)) && !dirty.Contains(y*Zone.Width+x)
+                    && !(clothChanged && upperArt.UnderAwning(x,y))) continue;
                 var baseCell=upperZone.GetCell(x,y);
                 var deck=upperZone.GetCell(x,y,WalkLevel.Upper);
                 var pos=new Vector3Int(x,Zone.Height-1-y,0);
@@ -85,13 +88,21 @@ namespace CavesOfOoo.Rendering
                 Color floorTint=(rim || night>0 && upperZone.IsCopseKnoll(x,y)) && visible
                     ? Color.Lerp(plan.TryStair(x,y,out _) ? timber : turf,light,.10f+night*.21f)
                     : tint;
-                PutUpper(streetSteps && deck==null ? streetSteps : masonry,pos,known ? pair.Value : null,floorTint);
+                // Do not bury a ground creature behind the north lip. Only
+                // its disclosed row can cause a neighboring tile to lift.
+                if (rimBack && visible && deck!=null && upperZone.GetCell(x,y-1) is { IsVisible:true,Explored:true } behind &&
+                    FlatPixelGreyboxCatalog.VisibleOwner(upperZone,behind)?.HasTag("Creature")==true)
+                    floorTint.a=.26f;
+                var floor=known ? pair.Value : null;
+                if(visible && deck is { IsVisible:true,Explored:true } && upperZone.HasDunePass)
+                    floor=upperArt.AwningTile(x,y) ?? floor;
+                PutUpper(streetSteps && deck==null ? streetSteps : masonry,pos,floor,floorTint);
 
                 Entity owner=visible && deck!=null && deck.IsVisible && deck.Explored
                     ? UpperOwner(deck) : null;
                 Tile tile=null;
                 Tile lids=null;
-                if (owner!=null && _flatActorObserver?.Invoke(upperZone,owner,x,y)!=true)
+                if (owner!=null && !upperArt.IsAwning(owner) && _flatActorObserver?.Invoke(upperZone,owner,x,y)!=true)
                 {
                     tile=_peatWorks?.UpperBody(owner);
                     if (!tile && owner.HasTag("Creature") && _flatPixelGreybox!=null &&

@@ -37,7 +37,7 @@ namespace CavesOfOoo.Core
         /// <summary>Is this cell under a shadow right now? (The cue layer reads it.)</summary>
         public bool Shadows(Zone zone, int x, int y)
             => IsAloft && zone != null && zone.ZoneID == MarkZone && x == MarkX && y == MarkY
-                && !ShadePart.CoversFromAbove(zone, zone.GetCell(x, y));
+                && !ShadePart.CoversFromAbove(zone, zone.GetCell(x, y, zone.LevelOf(ParentEntity)));
 
         private static readonly (int X, int Y)[] NearbySteps =
         {
@@ -65,7 +65,7 @@ namespace CavesOfOoo.Core
             if (!CanReact()) return false;
             foreach (var (dx, dy) in NearbySteps)
             {
-                var step = zone.GetCell(here.X + dx, here.Y + dy);
+                var step = zone.GetCell(here.X + dx, here.Y + dy, here.Level);
                 if (!SafeCover(step, dx, dy)) continue;
                 bool moved = MovementSystem.TryMoveChecked(actor, zone, dx, dy,
                     () => zone.GetEntityCell(actor) == here && ParentEntity?.SpatialZone == zone
@@ -132,8 +132,9 @@ namespace CavesOfOoo.Core
             var self = ParentEntity;
             var victim = Quarry;
             bool there = victim != null && victim.SpatialZone == zone && zone.GetEntityCell(victim) is Cell c
-                && c.X == MarkX && c.Y == MarkY && victim.GetStatValue("Hitpoints") > 0;
-            var mark = zone.GetCell(MarkX, MarkY);
+                && c.X == MarkX && c.Y == MarkY && c.Level == zone.LevelOf(self) && victim.GetStatValue("Hitpoints") > 0;
+            // Marking requires the same floor. Keep that rule through cover and landing.
+            var mark = zone.GetCell(MarkX, MarkY, zone.LevelOf(self));
             bool playerTarget = victim?.HasTag("Player") == true && victim.SpatialZone == zone;
             bool seen = mark?.IsVisible == true || (there && playerTarget);
             if (!seen && playerTarget) MessageLog.Add("The dive is over.");
@@ -187,7 +188,7 @@ namespace CavesOfOoo.Core
                 for (int dx = -1; dx <= 1; dx++)
                 {
                     if (dx == 0 && dy == 0) continue;
-                    var cell = zone.GetCell(x + dx, y + dy);
+                    var cell = zone.GetCell(x + dx, y + dy, zone.LevelOf(self));
                     if (cell == null || cell.BlocksMovement() || ShadePart.CoversFromAbove(zone, cell)) continue;
                     bool free = true;
                     foreach (var o in cell.Occupants) if (o.HasTag("Creature")) { free = false; break; }

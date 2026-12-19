@@ -87,9 +87,17 @@ Only fresh ordinary sites with room for the stairs, clear approaches and a conne
 
 See [the Ruin Field comparison and walk](Verification/WorldVisualPass/Portico/README.md).
 
+## Windward · Dune Belt
+
+Look for steps cut into the end of a dune or a second set facing south. A single long crest carries a pegged awning. In a narrow pass, the opposite spur can also carry bones to harvest. The sand between the two stays open. The rim follows the original wind-shaped ridge, including its long straight stretches, shallow bends and taper.
+
+The nine cells under the cloth give shade and cover from a diving sky-sari on the crest. Stepping out exposes the traveler again. The awning can tear and be destroyed. The two cuts in each ridge stay accessible after the cloth or the bones are gone. The original ground routes and all previously visited sites stay as they were.
+
+See [the Dune Belt comparisons and walks](Verification/WorldVisualPass/Windward/README.md).
+
 ## Next playable places
 
-1. **Dune Belt in the Beating.** Compare a rock framed by a notch between two nearly straight crests with shorter terraces opening onto a sheltered hollow. Preserve the floor beside the sand, usable return routes and clear distinctions between ordinary sand and a real climb.
+1. **Caravan Road in the Beating.** Compare paired columns around a working water stop with a side court behind a low wall. Keep the dry lane, shade, wells, posts, travelers and gates usable.
 2. **Other regions.** Continue [world layout coverage](WORLD-VISUAL-PASS.md) across the Grovelands, Beating and remaining surface types. Try raised courtyards, wall walks and stilt works only where the terrain and activities warrant them. Keep the Blank and protected sites untouched.
 
 Every connected top needs a useful activity or route and a discoverable round trip from reachable ground. Test ordinary movement to every usable part and back after population. Keep approaches and exits clear, including after edits, revisits and Continue. If access or purpose fails, repair the layout or leave it flat. Keep supports protected until their loss can be handled safely. Housing construction, seasonal development and the craftable mire boat stay queued.
