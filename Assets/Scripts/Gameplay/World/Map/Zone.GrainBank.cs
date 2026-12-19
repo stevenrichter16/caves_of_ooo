@@ -13,6 +13,11 @@ namespace CavesOfOoo.Core
             {
                 if (pair.Value != UpperSupport.Solid) continue;
                 var ground = GetCell(pair.Key.x, pair.Key.y);
+                if (ground.Objects.Count==1 && ground.Objects[0].GetIntProperty(StubbleMarker)==1)
+                {
+                    RegisterSurfaceAccess(UpperLayout,stubble:true);
+                    return;
+                }
                 if (ground.Objects.Count==1 && ground.Objects[0].GetIntProperty(MeadowMarker)!=0)
                 {
                     RegisterSurfaceAccess(UpperLayout,meadow:true);
@@ -96,7 +101,7 @@ namespace CavesOfOoo.Core
         public bool HasGrainBank { get; private set; }
         HashSet<(int x,int y)> surfaceAccess;
 
-        void RegisterSurfaceAccess(UpperLevelLayout plan, bool causeway = false, bool peat = false, bool copse = false, bool salt = false, bool portico = false, bool dune = false, int station = 0, bool firebreak = false, bool fen = false, bool spore = false, bool spring = false, bool loam = false, bool headgate = false, bool meadow = false)
+        void RegisterSurfaceAccess(UpperLevelLayout plan, bool causeway = false, bool peat = false, bool copse = false, bool salt = false, bool portico = false, bool dune = false, int station = 0, bool firebreak = false, bool fen = false, bool spore = false, bool spring = false, bool loam = false, bool headgate = false, bool meadow = false, bool stubble = false)
         {
             HasCauseway=causeway;
             HasSaltShelf=salt;
@@ -105,12 +110,13 @@ namespace CavesOfOoo.Core
             HasSpringwell=spring;
             HasHeadgate=headgate;
             HasBellflower=meadow;
+            HasStubble=stubble;
             HasLoamyard=loam;
             HasFirebreak=firebreak;
             StationKind=station;
             HasDunePass=dune;
             HasPortico=portico;
-            HasGrainBank=!causeway && !peat && !copse && !salt && !portico && !dune && !HasWaystation && !firebreak && !fen && !spore && !spring && !loam && !headgate && !meadow;
+            HasGrainBank=!causeway && !peat && !copse && !salt && !portico && !dune && !HasWaystation && !firebreak && !fen && !spore && !spring && !loam && !headgate && !meadow && !stubble;
             HasCopseWalk=copse;
             HasPeatRim=peat;
             surfaceAccess=new HashSet<(int,int)>();

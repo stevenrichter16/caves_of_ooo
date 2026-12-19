@@ -7,10 +7,20 @@ namespace CavesOfOoo.Core
     {
         enum MeadowPatch { Broad, Crossing, Lobe }
         const string MeadowMarker="Spread.FlowerBank";
+        const string StubbleMarker="Spread.StubbleBank";
+        internal SpreadCompositionPlan PendingStubble;
+        public bool HasStubble { get; private set; }
         internal SpreadCompositionPlan PendingBellflower;
         public bool HasBellflower { get; private set; }
         internal bool LilacBank(int x,int y)=>GetCell(x,y) is { Objects: { Count:1 } } c &&
             c.Objects[0].GetIntProperty(MeadowMarker)==2;
+
+        internal void FinishStubble()
+        {
+            var p=PendingStubble;
+            PendingStubble=null;
+            FitGrassBanks(p,true);
+        }
 
         // Fit to the completed population. The original bells can climb with
         // their turf, but no other object gets swept up with the intended stop.
@@ -18,8 +28,14 @@ namespace CavesOfOoo.Core
         {
             var p=PendingBellflower;
             PendingBellflower=null;
+            FitGrassBanks(p,false);
+        }
+
+        void FitGrassBanks(SpreadCompositionPlan p,bool fallow)
+        {
             if(p==null || p.ZoneID!=ZoneID || UpperLayout!=null) return;
-            bool crescent=p.Landscape=="crescent hollow";
+            bool crescent=!fallow && p.Landscape=="crescent hollow";
+            string trailKey=fallow ? SpreadFallowBuilder.PathKey : SpreadMeadowBuilder.PathKey;
             var stops=new List<Entity>();
             var fruit=new List<Entity>();
             var keep=new List<Cell>{GetCell(0,p.WestY),GetCell(Width-1,p.EastY),
@@ -28,7 +44,7 @@ namespace CavesOfOoo.Core
             {
                 if(e.HasPart<StairsDownPart>()) keep.Add(GetEntityCell(e));
                 if(e.BlueprintName=="BerryBush" && e.GetPart<HarvestablePart>() is { Harvested:false }) fruit.Add(e);
-                if(e.BlueprintName=="TokenDish" && e.HasPart<ContainerPart>()) stops.Insert(0,e);
+                if(e.BlueprintName==(fallow ? "Crate" : "TokenDish") && e.HasPart<ContainerPart>()) stops.Insert(0,e);
                 if(e.BlueprintName=="Sack" && e.HasPart<ContainerPart>()) stops.Add(e);
             }
             if(stops.Count+fruit.Count==0 || keep[0].BlocksMovement()) return;
@@ -52,17 +68,18 @@ namespace CavesOfOoo.Core
                         var c=GetCell(x,y);
                         if(x<3 || x>Width-4 || y<2 || y>Height-3 || p.IsApproach(x,y) || p.IsLawn(x,y) ||
                             c.IsInterior || c.Objects.Count==0 || c.Occupants.Count!=c.Objects.Count ||
-                            c.Objects[0].BlueprintName!="Grass" || c.Objects[0].GetIntProperty(SpreadMeadowBuilder.PathKey)!=0 ||
+                            c.Objects[0].BlueprintName!="Grass" || c.Objects[0].GetIntProperty(trailKey)!=0 ||
                             TileState.Get(x,y) is {IsEmpty:false} || keep.Contains(c) || landings.Contains(c)) return false;
-                        bool post=false;
+                        bool obstacle=false;
                         for(int k=1;k<c.Objects.Count;k++)
                         {
                             var e=c.Objects[k];
-                            if(e.BlueprintName=="Signpost" && focus.BlueprintName=="TokenDish" && x==at.X-1 && y==at.Y) post=true;
-                            else if(e!=focus && (e.BlueprintName!="CharmFlowers" || e.GetIntProperty(SpreadMeadowBuilder.BankKey)==0)) return false;
+                            if(fallow && e==focus && e.BlueprintName=="Crate") obstacle=true;
+                            else if(e.BlueprintName=="Signpost" && focus.BlueprintName=="TokenDish" && x==at.X-1 && y==at.Y) obstacle=true;
+                            else if(e!=focus && (fallow || e.BlueprintName!="CharmFlowers" || e.GetIntProperty(SpreadMeadowBuilder.BankKey)==0)) return false;
                             occupants.Add(e);
                         }
-                        if(!post && !dry.Contains(c) || !layout.TryAddSurface(x,y,UpperSupport.Solid)) return false;
+                        if(!obstacle && !dry.Contains(c) || !layout.TryAddSurface(x,y,UpperSupport.Solid)) return false;
                     }
                     return true;
                 }
@@ -78,7 +95,26 @@ namespace CavesOfOoo.Core
                     }
                     return layout.TryAddStair(x+dx,y+dy,x,y);
                 }
-                if(stop?.BlueprintName=="TokenDish")
+                if(fallow && stop!=null)
+                {
+                    int d=direction;
+                    if(stop.BlueprintName=="Crate")
+                    {
+                        // Thorn island. Step off the old return trail and
+                        // follow the cut straw. Keep the ground below
+                        // the stair clear so its lower treads stay visible.
+                        if(!Row(stop,-2,1,3,d) || !Row(stop,-1,1,4,d) || !Row(stop,0,0,5,d) ||
+                           !Row(stop,1,1,4,d) || !Stair(stop,d,-2,-d,0) || !Stair(stop,5*d,0,d,0)) return false;
+                    }
+                    else
+                    {
+                        // Last gate. A smaller apron of turf opens through
+                        // the near hedge gap. Leave the post on the ground.
+                        if(!Row(stop,0,-1,2,d) || !Row(stop,1,-1,1,d) ||
+                           !Stair(stop,-d,0,-d,0) || !Stair(stop,d,1,0,1)) return false;
+                    }
+                }
+                else if(stop?.BlueprintName=="TokenDish")
                 {
                     // A broad back of flowers behind the paired sign and dish.
                     // Front stair meets the path. Exit through the east shoulder.
@@ -128,7 +164,7 @@ namespace CavesOfOoo.Core
                     for(int x=a.X-1;x<=a.X+1;x++)
                     {
                         var trail=GetCell(x,y).Objects;
-                        if(trail.Count==0 || trail[0].GetIntProperty(SpreadMeadowBuilder.PathKey) is not (1 or 2 or 4 or 8)) continue;
+                        if(trail.Count==0 || trail[0].GetIntProperty(trailKey) is not (1 or 2 or 4 or 8)) continue;
                         bool nearby=false;
                         foreach(var f in landings)
                             if(System.Math.Abs(f.X-x)<=1 && System.Math.Abs(f.Y-y)<=1 && layout.TryStair(f.X,f.Y,out _)) nearby=true;
@@ -158,8 +194,14 @@ namespace CavesOfOoo.Core
                     {
                         if(purpose==null) return true;
                         var at=GetEntityCell(purpose);
-                        if(at.Level!=WalkLevel.Upper || at.BlocksMovement()) return false;
-                        var area=SurfaceReach(at,sameLevel:true);
+                        if(at.Level!=WalkLevel.Upper) return false;
+                        // A solid crate is opened from the walk beside it.
+                        // Never count the crate square itself as a route.
+                        var start=at;
+                        if(at.BlocksMovement() && purpose.BlueprintName=="Crate")
+                            start=GetCell(at.X+direction,at.Y,WalkLevel.Upper);
+                        if(start==null || start.BlocksMovement()) return false;
+                        var area=SurfaceReach(start,sameLevel:true);
                         if(!Beside(at,area) || reached.Overlaps(area)) return false;
                         int stairs=0;
                         foreach(var c in area)
@@ -175,12 +217,12 @@ namespace CavesOfOoo.Core
                     }
                     if(!Visit(stop) || !Visit(bush)) return false;
                     foreach(var c in UpperCells)
-                        if(!reached.Contains(c) && !(c.Objects.Exists(e=>e.BlueprintName=="Signpost") && Beside(c,reached))) return false;
+                        if(!reached.Contains(c) && !(c.Objects.Exists(e=>e.BlueprintName is "Signpost" or "Crate") && Beside(c,reached))) return false;
                     foreach(var c in UpperCells)
-                        GetCell(c.X,c.Y).Objects[0].SetIntProperty(MeadowMarker,crescent ? 2 : 1);
-                    RegisterSurfaceAccess(layout,meadow:true);
+                        GetCell(c.X,c.Y).Objects[0].SetIntProperty(fallow ? StubbleMarker : MeadowMarker,crescent ? 2 : 1);
+                    RegisterSurfaceAccess(layout,meadow:!fallow,stubble:fallow);
                     accepted=true;
-                    Diag.Record("worldgen","BellflowerOpened",payload:new {zoneId=ZoneID,stop=stop?.BlueprintName,berries=bush!=null,area=layout.Count});
+                    Diag.Record("worldgen",fallow ? "StubbleOpened" : "BellflowerOpened",payload:new {zoneId=ZoneID,stop=stop?.BlueprintName,berries=bush!=null,area=layout.Count});
                     return true;
                 }
                 finally
@@ -207,7 +249,7 @@ namespace CavesOfOoo.Core
             foreach(var stop in stops)
             {
                 if(WithFruit(stop,1) || WithFruit(stop,-1) || Fit(stop,null,1,MeadowPatch.Broad) ||
-                    stop.BlueprintName=="Sack" && Fit(stop,null,-1,MeadowPatch.Broad)) return;
+                    (fallow || stop.BlueprintName=="Sack") && Fit(stop,null,-1,MeadowPatch.Broad)) return;
             }
             if(!WithFruit(null,1)) WithFruit(null,-1);
         }

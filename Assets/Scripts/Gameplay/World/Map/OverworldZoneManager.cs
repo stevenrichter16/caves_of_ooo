@@ -1344,6 +1344,7 @@ namespace CavesOfOoo.Core
                 if (zone.PendingFen!=null) zone.FinishMossreach();
                 if (zone.PendingWall!=null) zone.FinishSporewalk();
                 if (zone.PendingSpring!=null) zone.FinishSpringwell();
+                if (zone.PendingStubble!=null) zone.FinishStubble();
                 if (zone.PendingBellflower!=null) zone.FinishBellflower();
                 if (zone.PendingHeadgate!=null) zone.FinishHeadgate();
                 if (zone.PendingCompost!=null) zone.FinishLoamyard();

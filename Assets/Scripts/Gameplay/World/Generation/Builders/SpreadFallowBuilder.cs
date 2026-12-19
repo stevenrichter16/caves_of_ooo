@@ -140,6 +140,7 @@ namespace CavesOfOoo.Core
             {
                 if(stand==0||!Paths())return;
                 Mark(zone,PathKey,false,2);
+                if(!hunt) zone.PendingStubble=plan;
                 for(int i=0;i<center.Length;i++)
                 {
                     var p=plan.GetParcel(i);

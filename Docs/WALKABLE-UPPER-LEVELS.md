@@ -171,11 +171,15 @@ A sack or crate can anchor a raised packing yard beside the cart track. Walk up 
 
 The trail through the flowering fork touches a set of front steps. The bank carries the original sign and dish. An east stair leads back to the field. In the crescent the trail ends at a side stair by a provision sack, with a separate descent towards the lilac flowers. A second rise can carry a berry bush in either layout. The flowering tree, hollow stump and routes through the grove remain on the ground. [Compare the two walks](Verification/WorldVisualPass/Bellflower/README.md).
 
-Every exposed side should read as a slope at normal zoom, including the back edge. Trace the grass crest around the outer corners and inside bends. Darken the roots below the grass and the contact with the ground. Leave the turf open into each set of steps. Keep the shading off internal joins, including flat objects such as compost rows.
+Every exposed side should read as a slope at normal zoom, including the back edge. Follow both the outer corners and the inside bends. Steven preferred the softer grass with a slightly narrower shoulder. Use scattered roots, broken highlights and a little shadow where the turf meets the ground. Keep stair openings clear. Avoid drawing a border inside the top, including on flat objects such as compost rows.
+
+## Stubble · Fallow
+
+At the last gate, climb from the side to the provisions and leave through the gap in the hedge. On the thorn island, the return trail meets a longer bank with a crate. The berry bush can sit on a second low rise with two stairs of its own. The shrine, work party and live hedge screens remain on the lower level. The cut straw follows the old furrows and has no new harvest. [Compare the slopes and walks](Verification/WorldVisualPass/Stubble/README.md).
 
 ## Next playable places
 
-1. **Fallow in the Spread.** Compare the last gate at (8,9) and the thorn island at (7,11). Protect the work party, shrine, damaged hedges, existing trails and all stairways. Look for a use on the high side of a broken croft.
+1. **River Meadow in the Spread.** Compare the reed bend at (8,6) and the paired inlets at (11,6). Try a useful dry rise by the strongbox or near the shrine. Preserve access to both draw points, the lower path and level shores. Leave the inlet tips open.
 2. **Other regions.** Continue [world layout coverage](WORLD-VISUAL-PASS.md) across the Grovelands, Beating and remaining surface types. Try raised courtyards, wall walks and stilt works only where the terrain and activities warrant them. Keep the Blank and protected sites untouched.
 
 Every connected top needs a useful activity or route and a discoverable round trip from reachable ground. Test ordinary movement to every usable part and back after population. Keep approaches and exits clear, including after edits, revisits and Continue. If access or purpose fails, repair the layout or leave it flat. Keep supports protected until their loss can be handled safely. Housing construction, seasonal development and the craftable mire boat stay queued.

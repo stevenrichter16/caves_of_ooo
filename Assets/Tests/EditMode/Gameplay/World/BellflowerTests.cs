@@ -96,6 +96,11 @@ namespace CavesOfOoo.Tests
         {
             Assert.True(z.HasBellflower);
             Assert.False(z.HasGrainBank || z.HasLoamyard);
+            CheckGrassRoutes(z,p,stocked,"TokenDish");
+        }
+
+        internal static void CheckGrassRoutes(Zone z,SpreadCompositionPlan p,bool stocked,string supply)
+        {
             var low=Dry(z,z.GetCell(0,p.WestY),true);
             var all=Dry(z,z.GetCell(0,p.WestY),false);
             foreach(var a in new[]{(79,p.EastY),(p.NorthX,0),(p.SouthX,24),(40,12)})
@@ -128,8 +133,8 @@ namespace CavesOfOoo.Tests
                     Assert.AreEqual(WalkLevel.Upper,c.Level);
                     Assert.False(p.IsApproach(c.X,c.Y) || p.IsLawn(c.X,c.Y),z.ZoneID);
                     if(!c.BlocksMovement()) Assert.True(all.Contains(c));
-                    else Assert.True(c.Objects.Any(e=>e.BlueprintName=="Signpost"));
-                    purpose|=c.Objects.Any(e=>e.BlueprintName is "Sack" or "TokenDish" or "BerryBush");
+                    else Assert.True(c.Objects.Any(e=>e.BlueprintName==(supply=="Crate" ? "Crate" : "Signpost")));
+                    purpose|=c.Objects.Any(e=>e.BlueprintName is "Sack" or "BerryBush" || e.BlueprintName==supply);
                     if(z.UpperLayout.TryStair(c.X,c.Y,out var f))
                     {
                         stairs++;

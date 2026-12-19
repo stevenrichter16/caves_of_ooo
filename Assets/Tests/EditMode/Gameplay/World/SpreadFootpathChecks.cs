@@ -55,10 +55,10 @@ namespace CavesOfOoo.Tests
                 for(int v=y-1;v<=y+1;v++)
                 for(int u=x-1;u<=x+1;u++)
                 {
-                    // A meadow trail may end at the foot of a real flight.
+                    // A field trail may end at the foot of a real flight.
                     // A foundation with goods overhead is not a ground stop.
                     var foot=zone.GetCell(u,v);
-                    if(zone.HasBellflower && !foot.IsFoundation && zone.UpperLayout.TryStair(u,v,out var top))
+                    if((zone.HasBellflower || zone.HasStubble) && !foot.IsFoundation && zone.UpperLayout.TryStair(u,v,out var top))
                     {
                         var landing=zone.StepDestination(foot,top.x,top.y);
                         Assert.AreEqual(WalkLevel.Upper,landing.Level);

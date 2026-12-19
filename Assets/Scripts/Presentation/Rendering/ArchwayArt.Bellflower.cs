@@ -24,9 +24,14 @@ namespace CavesOfOoo.Rendering
 
         readonly partial struct Painter
         {
-            // A dark contact line, exposed root band and lit grass crest turn
+            // Grass, intermittent roots and a broad, softly lit crest turn
             // together at each shoulder. Never border a join inside the bank.
             internal void DrawBellflower(UpperLevelLayout plan,int x,int y,bool lilac)
+                => DrawGrassBank(plan,x,y,lilac,-1);
+            internal void DrawStubble(UpperLevelLayout plan,int x,int y,int soil)
+                => DrawGrassBank(plan,x,y,false,soil);
+
+            void DrawGrassBank(UpperLevelLayout plan,int x,int y,bool lilac,int soil)
             {
                 bool l=!plan.TrySupport(x-1,y,out _),r=!plan.TrySupport(x+1,y,out _);
                 bool back=!plan.TrySupport(x,y-1,out _),front=!plan.TrySupport(x,y+1,out _);
@@ -42,7 +47,7 @@ namespace CavesOfOoo.Rendering
                     int toe=front && !steps ? curve+wave : 0;
                     int lip=Lift+toe;
                     int crown=Lift+24;
-                    int offset=back ? wave/2 : 0;
+                    int offset=back ? (int)(1.4+1.35*Sin(u*.105+y)) : 0;
                     for(int j=lip;j<crown;j++)
                     {
                         int v=(Zone.Height-y)*24+j;
@@ -55,7 +60,17 @@ namespace CavesOfOoo.Rendering
                             Dot(i-1,j,0x86a941);
                             c=0x7c9932;
                         }
-                        if(n%181==3) c=lilac ? 0xd9aee3 : 0xf2b59a;
+                        if(soil>=0)
+                        {
+                            // Keep cut rows parallel to the field below. The
+                            // trampled apron has only a few loose wisps.
+                            int lane=(u+patch%3)%8;
+                            bool straw=soil==1 ? lane<3 : soil==2 ? lane<2 && patch%3!=0 : false;
+                            if(patch%5<3) c=n%8==0 ? 0x698530 : 0x697e29;
+                            if(straw && n%3!=0) c=n%5==0 ? 0xd9aa4c : 0xa98b35;
+                            if(n%67==0) c=0xc6a344;
+                        }
+                        else if(n%181==3) c=lilac ? 0xd9aee3 : 0xf2b59a;
                         int north=crown-1-j;
                         int edge=d;
                         if(back)
@@ -70,7 +85,7 @@ namespace CavesOfOoo.Rendering
                         }
                         // The inside bend wraps a missing diagonal. The short
                         // end of a hill must not leave a bright square gap.
-                        if(north<8 && (nw || ne))
+                        if(north<10 && (nw || ne))
                         {
                             int side=Min(nw ? i : W,ne ? W-1-i : W);
                             edge=Min(edge,(int)Sqrt(side*side+north*north));
@@ -79,29 +94,30 @@ namespace CavesOfOoo.Rendering
                         bool flight=steps && foot.y==y && (foot.x<x ? i : W-1-i)<9;
                         if(flight && north>=3 && j>=lip+2)
                             edge=Min(10,Min(edge+7,north+3));
-                        if(edge<=7) c=MeadowSlope(edge,n,Fleck(u/3,v/4));
-                        if(front && j<lip+2 && edge>=4)c=n%3==0 ? 0x7c9824 : 0xaec343;
+                        if(edge<=9) c=MeadowSlope(edge,n,Fleck(u/3,v/4),c);
+                        if(front && j<lip+2 && edge>=4)c=n%3==0 ? 0x779332 : 0x95ae41;
                         if(steps && (foot.y!=y ? j<lip+5+n%4 : flight && (foot.x<x ? i : W-1-i)<5+n%3 && j>lip+1 && north>=3))
                             c=n%4==0 ? 0xab9648 : 0x947a35;
                         Dot(i,j,c);
                     }
                     if(!front) continue;
-                    Fill(i,toe,1,5,0x20160c,130);
-                    int fringe=3+Fleck(u/3,y)%5;
+                    Fill(i,toe,1,2,0x352a15,52);
+                    Fill(i,toe+2,1,3,0x352a15,105);
+                    int fringe=5+Fleck(u/3,y)%5;
                     for(int j=4;j<Lift;j++)
                     {
                         int n=Fleck(u,j),streak=Fleck(u/5,y);
-                        int c=j<7 ? 0x332017 : n%4==0 ? 0x8a5230 : 0x603823;
-                        if((u+j/4+streak%5)%9==0) c=j<7 ? 0x472919 : 0xae7042;
-                        if(n%8==1) c=0x50311d;
-                        if(j>=Lift-fringe)c=j==Lift-fringe ? 0x263b11 : n%3==0 ? 0x4f6d17 : 0x394e13;
-                        if(j>=Lift-2)c=n%4==0 ? 0x566c19 : 0x899d20;
+                        int c=j<7 ? 0x493c1f : n%4==0 ? 0x936136 : 0x744d2b;
+                        if((u+j/4+streak%5)%9==0) c=j<7 ? 0x614925 : 0xaf7a44;
+                        if(n%8==1) c=0x614324;
+                        if(j>=Lift-fringe)c=j==Lift-fringe ? 0x435220 : n%3==0 ? 0x587220 : 0x475d1a;
+                        if(j>=Lift-2)c=n%4==0 ? 0x667e22 : 0x839b2d;
                         Dot(i,j+toe,c);
                     }
                     if(!steps && d>1 && Fleck(u/3,y)%7==0)
                         Fill(i,lip-fringe-2,1,fringe, i%2==0 ? 0x6f8b20 : 0x405719);
                 }
-                if(!steps && front && !l && !r && Fleck(x,y)%3!=0)
+                if(soil<0 && !steps && front && !l && !r && Fleck(x,y)%3!=0)
                 {
                     int a=3+Fleck(x,y)%7;
                     MeadowBell(a,Lift+3,lilac);
@@ -109,15 +125,19 @@ namespace CavesOfOoo.Rendering
                 }
             }
 
-            static int MeadowSlope(int edge,int fleck,int clump)
+            // Grade from the lower grass into the toe and back over the
+            // shoulder. Vary where the crest breaks so it never traces a rim.
+            static int MeadowSlope(int edge,int fleck,int clump,int turf)
             {
-                if(edge==0) return 0x243214;
-                if(edge==1) return fleck%6==0 ? 0x533620 : 0x32251a;
-                if(edge==2 && clump%4!=0) return fleck%4==0 ? 0x956239 : 0x674224;
-                if(edge<=3) return fleck%3==0 ? 0x556918 : 0x384c12;
-                if(edge==4) return clump%3==0 ? 0x849626 : 0x637b17;
-                if(edge==5 || edge==6 && clump%3==0) return fleck%4==0 ? 0x9fb32c : 0xbac34d;
-                return fleck%3==0 ? 0x718e1c : 0x85a12c;
+                if(edge==0) return fleck%4==0 ? 0x486625 : 0x425d21;
+                if(edge<=2 && clump%7==0) return fleck%3==0 ? 0x866331 : 0x685326;
+                int rise=edge+(clump%4==0 ? 1 : clump%4==1 ? -1 : 0);
+                if(rise<=2) return fleck%4==0 ? 0x4d6721 : 0x394e1a;
+                if(rise<=3) return fleck%3==0 ? 0x637c27 : 0x516a20;
+                if(rise==4) return fleck%3==0 ? 0x859e3a : 0x70882d;
+                if(rise<=6) return fleck%4==0 ? 0x9fb44a : 0x819d38;
+                if(rise==7 || rise==8 && fleck%2==0) return fleck%3==0 ? turf : 0x6b8d2d;
+                return turf;
             }
 
             void MeadowBell(int a,int b,bool lilac)

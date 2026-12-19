@@ -20,7 +20,8 @@ namespace CavesOfOoo.Tests
             var m=OverworldZoneManager.CreateDetached(scope.Factory,65,true);
             var z=m.GetZone(id);
             var all=z.GetReadOnlyEntities().ToArray();
-            bool At(int x,int y,string bp)=>z.GetCell(x,y).Objects.Any(e=>e.BlueprintName==bp);
+            bool At(int x,int y,string bp)=>z.GetCell(x,y,z.GetCell(x,y).IsFoundation ? WalkLevel.Upper : WalkLevel.Ground)
+                .Objects.Any(e=>e.BlueprintName==bp);
             Assert.AreEqual(thorns,all.Count(e=>e.BlueprintName=="Hedge"));
             Assert.AreEqual(trees,all.Count(e=>e.BlueprintName=="Tree"));
             Assert.AreEqual(bushes,all.Count(e=>e.BlueprintName=="Bush"));
