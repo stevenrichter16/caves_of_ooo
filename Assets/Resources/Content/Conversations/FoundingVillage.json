@@ -5,7 +5,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Mind the lamp; your sleeve is close. This is the Rooted. That's his living plume you're looking at. We sit here when the light is low.",
+          "Text": "Careful with the lantern — your sleeve's right over the flame. That's the Rooted resting there, and that soft glow is his living plume. Folks sit down here when the tunnels get dim.",
           "Choices": [
             { "Text": "What is he reaching for?", "Target": "Wall" },
             { "Text": "How may I be trusted here?", "Target": "Trust" },
@@ -17,28 +17,28 @@
         },
         {
           "ID": "Wall",
-          "Text": "The First Root is beyond the eastern wall. A long way through the stone. He's had his arms open toward it for a thousand years. We leave the space before his fingertips clear; there's room to walk around.",
+          "Text": "The First Root's somewhere past that eastern wall, way deep through the rock. He's been reaching toward it for a thousand years. We keep the floor clear in front of his fingers — plenty of room to walk around.",
           "Choices": [{ "Text": "I will.", "Target": "Start" }]
         },
         {
           "ID": "Trust",
-          "TextAfterFact": { "Key": "FoundingStoneOffered", "Value": "You stayed while she spoke the name. We remember that here." },
-          "Text": "The tender is working at our oldest wall. She needs a chip of tepuibone for a crumbling edge. There are pale seams upstairs, on the Stump's slopes. Take her one and stay while she speaks the name. If you've hurt a hearth, she won't forget it for a stone.",
+          "TextAfterFact": { "Key": "FoundingStoneOffered", "Value": "You stayed quiet while she said the name. Folks here remember that." },
+          "Text": "The wall-tender's trying to shore up our oldest row, and she needs a chip of tepuibone for a crumbling corner. You can find pale seams upstairs on the Stump's slopes. Bring her one and stay while she reads the name aloud. Just don't expect a rock to make up for hurting anyone's hearth.",
           "Choices": [{ "Text": "Thank you.", "Target": "Start" }]
         },
         {
           "ID": "Rest",
-          "Text": "There is room beside his chest. Lie on the living plume, near the light. Wait until it's quiet; nobody sleeps well with trouble at the door. I keep a lamp here for waking guests. You can sit a while before you tell anyone what you've heard.",
+          "Text": "Plenty of room right beside his chest. Lie down on the warm plume near the glow — just wait till the hall's quiet, nobody sleeps well with trouble outside. I keep a lamp lit for when you wake up, so take your time before talking.",
           "Choices": [{ "Text": "I will be gentle.", "Target": "End" }]
         },
         {
           "ID": "Bloom",
-          "Text": "Patch-bloom. My sister carried it for weeks after she slept here. I knew you'd been spoken to. I do not know what he said; that belongs to you.",
+          "Text": "Patch-bloom — you can smell it right away. My sister carried it for weeks after she napped here. Whatever he showed you in the dream is your business, I won't pry.",
           "Choices": [{ "Text": "Back.", "Target": "Start" }]
         },
         {
           "ID": "Dream",
-          "Text": "Come and sit on the warm side. You need not make the fragments into a speech for me. If you want to talk later, I'll be here.",
+          "Text": "Come sit on the warm side for a minute. You don't have to explain it to me. If you feel like talking later, I'll be right here.",
           "Choices": [{ "Text": "Thank you.", "Target": "End" }]
         }
       ]
@@ -48,8 +48,8 @@
       "Nodes": [
         {
           "ID": "Start",
-          "TextAfterFact": { "Key": "FoundingStoneOffered", "Value": "See that pale edge under the last syllable? That's your chip. I can dust my mother's row again without losing a letter." },
-          "Text": "Keep the lamp low, please. My mother taught me this row. The edge is giving way under the last syllable; a chip of tepuibone would brace it while I work. Bring one from the Stump's slopes, if you can. Stay while I speak the name. It's easier to keep one with someone listening.",
+          "TextAfterFact": { "Key": "FoundingStoneOffered", "Value": "See that pale edge under the last letter? That's your chip. Now I can dust my mother's row without the stone flaking off." },
+          "Text": "Keep the lamp low, alright? My mother taught me this row, and the corner under the last letter is crumbling. A chip of tepuibone from up on the Stump would brace it while I work. Bring one if you can, and stick around while I say the name — feels better with somebody listening.",
           "Choices": [
             { "Text": "Place one tepuibone chip beside the inscription and listen.", "Target": "Start", "Predicates": [{ "Key": "IfCanOfferFoundingStone", "Value": "" }], "Actions": [{ "Key": "OfferFoundingStone", "Value": "" }] },
             { "Text": "Tell me how you tend him.", "Target": "Tending" },
@@ -59,12 +59,12 @@
         },
         {
           "ID": "Tending",
-          "Text": "I wipe the stalks and turn the lamps, as I would at any of our hearths. That light is coming from his chest. Mind your blade near it, please. Hurt him and you won't find a welcome at our other hearths either.",
+          "Text": "I wipe the stalks and trim the lamps, same as any hearth back home. That glow comes right out of his chest, so keep blades well clear of him — hurt him and every tunnel town down here will shut its doors on you.",
           "Choices": [{ "Text": "Back.", "Target": "Start" }]
         },
         {
           "ID": "Kept",
-          "Text": "The edge is holding. Thank you for staying. If you're tired, speak to the elder; he'll help you find a place beside the light.",
+          "Text": "Holding steady now. Thanks for staying. If you're beat, ask the elder — he'll show you a warm spot to rest.",
           "Choices": [{ "Text": "Leave quietly.", "Target": "End" }]
         }
       ]

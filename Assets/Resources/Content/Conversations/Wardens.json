@@ -5,7 +5,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "I keep the village watch. What brings you here?",
+          "Text": "Evening. I walk the fence and keep an eye on the road. Need something?",
           "Choices": [
             {
               "Text": "What happened to the watch lantern?",
@@ -129,7 +129,7 @@
         },
         {
           "ID": "LanternTrouble",
-          "Text": "I need the elder’s lantern oil recipe and one ward oil. Buy the oil from a village merchant who has some, or mix lamp oil, fire-moss and pale-salt at an alchemy still. The old warden called the salt ‘bright salt.’ I haven't seen the road past the hedges in three weeks.",
+          "Text": "Flame won't stay lit anymore — haven't been able to see past the hedges in three weeks. To fix it right I need the elder's lantern oil recipe and a bottle of ward oil. You can buy ward oil from a village merchant if they've got it, or mix lamp oil, fire-moss, and pale-salt at a still. The old warden used to call it bright salt.",
           "Choices": [
             {
               "Text": "The elder might know where to find a recipe.",
@@ -143,7 +143,7 @@
         },
         {
           "ID": "KindleRite",
-          "Text": "You know a kindle rite? That old warden magic? If you can coax a flame from that dead wick, even for a while, the village will sleep safer tonight.",
+          "Text": "You know a kindling trick? If you can coax a flame back onto that soaked wick, even just for a couple nights, folks here will sleep a lot easier.",
           "Choices": [
             {
               "Text": "I'll kindle it now.",
@@ -163,7 +163,7 @@
         },
         {
           "ID": "AfterKindle",
-          "Text": "Light! Faint, but light. I can see the tree line again. It won't last — I can tell by how the flame leans — but it's more than we've had in weeks. Thank you.",
+          "Text": "Hey, look at that — I can see the tree line again! Flame's leaning a bit so it won't hold forever, but it beats squinting into pitch dark. Thanks.",
           "Choices": [
             {
               "Text": "It's temporary. I'll find a way to make it permanent.",
@@ -173,7 +173,7 @@
         },
         {
           "ID": "LanternReforge",
-          "Text": "You have the recipe and the oil? Then let's not waste another dark night. I'll hold the housing open while you work.",
+          "Text": "Got the recipe and the ward oil? Great — let's do it before dusk. I'll hold the glass open while you pour and trim.",
           "Choices": [
             {
               "Text": "Let's reforge the lantern.",
@@ -193,7 +193,7 @@
         },
         {
           "ID": "AfterReforge",
-          "Text": "Look at that steady flame. From here I can see the hedge again. Thank you, traveler.",
+          "Text": "Now *that* is a proper flame. I can see clear out to the hedge without even squinting. Really appreciate it.",
           "Choices": [
             {
               "Text": "Glad to help.",
@@ -209,7 +209,7 @@
         },
         {
           "ID": "TeachWarden",
-          "Text": "You want to teach me the old warden's craft? I've been guarding this village with a sword and a sharp eye, but I always wished I could do more than just watch the dark. If there's a way to keep this light burning, I'll learn every word.",
+          "Text": "Wait, you'd show me how to keep it going myself? I know how to swing a spear, sure, but I've been guessing at wick oil for years. Show me how it's done and I'll learn every step.",
           "Choices": [
             {
               "Text": "Here — this copy explains the oil mixture and wick trimming. Study it well.",
@@ -229,7 +229,7 @@
         },
         {
           "ID": "AfterTeachWarden",
-          "Text": "Oil ratios, wick trimming, the monthly re-warding... I can do this. From now on this lantern stays lit. You've made me more than a sword-arm — you've made me a true warden.",
+          "Text": "Oh, that's way simpler than I thought — oil measure, wick trim, clean the rim once a month. I've got it. Nobody's going to catch this gate in the dark again.",
           "Choices": [
             {
               "Text": "The village is in good hands.",
@@ -245,7 +245,7 @@
         },
         {
           "ID": "LanternSteady",
-          "Text": "The flame's steady. I can see clear to the hedge again. If you bring me a grimoire copy to keep, I could learn to tend it myself.",
+          "Text": "Burning steady as a rock — I can see clear to the hedge. If you ever bring me a copied book so I can study the upkeep myself, I'd love to learn it.",
           "Choices": [
             {
               "Text": "Back.",
@@ -255,7 +255,7 @@
         },
         {
           "ID": "LanternGood",
-          "Text": "Burning bright. Trim the wick, check the oil. I can do both myself now.",
+          "Text": "Bright and clean. Trimmed the wick myself yesterday — didn't even get soot on my sleeves.",
           "Choices": [
             {
               "Text": "That's good to hear.",
@@ -265,7 +265,7 @@
         },
         {
           "ID": "Threats",
-          "Text": "The usual — beasts from the wilds, bandits on the roads. Lately the creatures have been bolder. Something's stirring them up. I've doubled my patrols, but one warden can only do so much.",
+          "Text": "Usual road trouble — marlbacks poking at the pens, occasional raiders on the lane. Animals have been jumpy lately, coming closer to the fences than normal. I'm walking extra rounds, just to be safe.",
           "Choices": [
             {
               "Text": "I could help deal with some of those threats.",
@@ -279,7 +279,7 @@
         },
         {
           "ID": "OfferHelp",
-          "Text": "A willing blade is always welcome. Clear out some of the beasts near the village and you'll have our gratitude — and maybe a reward from the elder.",
+          "Text": "Wouldn't say no to an extra pair of hands. Thin out the beasts near the lanes and folks here will thank you for it.",
           "Choices": [
             {
               "Text": "Consider it done.",
@@ -314,7 +314,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Halt, traveler. I am the warden of this village. State your business.",
+          "Text": "Easy there. I keep watch around town. Passing through, or staying the night?",
           "Choices": [
             {
               "Text": "I'm just passing through.",
@@ -336,7 +336,7 @@
         },
         {
           "ID": "PassingThrough",
-          "Text": "Then pass through peacefully. We don't tolerate troublemakers here, but honest travelers are welcome. The elder can tell you more about the area if you need guidance.",
+          "Text": "No problem — keep your blade in your belt and nobody'll bother you. Ask the elder if you need directions or water.",
           "Choices": [
             {
               "Text": "Thanks for the welcome.",
@@ -350,7 +350,7 @@
         },
         {
           "ID": "AboutVillage",
-          "Text": "This is a small settlement, but we look after our own. The elder leads us, the merchant trades goods, and I keep watch. We've had our share of trouble from the wilds, but we endure.",
+          "Text": "Quiet spot, mostly. Elder keeps the arguments sorted, merchant brings in supplies, and I chase marlbacks away from the turnips. Not glamorous, gets us through winter.",
           "Choices": [
             {
               "Text": "What kind of trouble?",
@@ -368,7 +368,7 @@
         },
         {
           "ID": "Threats",
-          "Text": "The usual -- beasts from the wilds, bandits on the roads. Lately the creatures have been bolder. Something's stirring them up. I've doubled my patrols, but one warden can only do so much.",
+          "Text": "Marlbacks mostly, plus the odd road bandit when trade slows down. Beasts have been wandering closer to the fields than usual lately. Keeps me on my feet.",
           "Choices": [
             {
               "Text": "I could help deal with some of those threats.",
@@ -386,7 +386,7 @@
         },
         {
           "ID": "OfferHelp",
-          "Text": "A willing blade is always welcome. Clear out some of the beasts near the village and you'll have our gratitude -- and maybe a reward from the elder.",
+          "Text": "Always glad for help. Clear out anything nosing around the paths and the village won't forget it.",
           "Choices": [
             {
               "Text": "Consider it done.",
@@ -406,14 +406,14 @@
         },
         {
           "ID": "Creatures",
-          "Text": "Depends on where you are. Near the caves it's marlbacks and bats. The desert has scorpions and bandits. The jungle is full of spiders and vipers. And the old ruins... I don't like to think about what lurks in the ruins.",
+          "Text": "Marlbacks, mostly — scrappy little pests, meaner in a pack. Farther down the caves you run into glowing things and big fungal walkers I don't pretend to understand. I stick to the surface where I can see what's biting me.",
           "Choices": [
             {
-              "Text": "I can handle myself.",
+              "Text": "Good to know.",
               "Target": "Start"
             },
             {
-              "Text": "Thanks for the warning.",
+              "Text": "Farewell.",
               "Target": "End"
             }
           ]

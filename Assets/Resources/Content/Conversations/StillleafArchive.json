@@ -5,7 +5,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Hollin Vesk does not look up from a survey map until she has finished the line she is tracing. 'You are not Recension. Good. I am a Searcher, which the Mainline tolerates the way it tolerates weather. Ask, or don't.'",
+          "Text": "Hollin Vesk finishes drawing a line on her map before looking up. 'Oh — you're not from the archive. Good, actually. I'm a Searcher. The Recension elders put up with me, mostly, as long as I don't drag mud on the shelves. Did you need something?'",
           "AllowEscape": true,
           "Choices": [
             {
@@ -115,7 +115,7 @@
         },
         {
           "ID": "Library",
-          "Text": "'The Sealed Libraries. The Reader un-remembered them so that no one could make the Recension open them, and the Recension keeps that bargain. I keep catalogue fragments instead: three shelf-marks from a place called Stillleaf, copied by a hand that is dead. The Mainline cannot look for it without breaking faith. An outsider can, at no cost to anyone but the outsider.'",
+          "Text": "'The Sealed Libraries. Long time ago our founder hid them and made herself forget where they were, so nobody could force the Recension to unlock them. Fair enough — except I found three shelf-numbers from a place called Stillleaf, copied out by someone long gone. My own people aren't allowed to go looking. You, though? Nobody made you swear that oath.'",
           "AllowEscape": true,
           "Choices": [
             {
@@ -145,7 +145,7 @@
         },
         {
           "ID": "Contract",
-          "Text": "'Stillleaf's last keeper was preserved at the Salt-Vault, six chunks south and one east of here. Pale Curation files its dead by their last words, and I have the keeper's. Say them to an Indexer and the file opens; the keeper's key should be filed beside the body. Curation will ask something for it. Hear them out; I make no promises on their behalf. Bring the register to light. That is the whole of what I ask, and I will pay you in standing with people who keep grudges for centuries.'",
+          "Text": "'Stillleaf's last keeper ended up at the Salt-Vault — six stretches south and one east of here. Pale Curation files everyone by their last words, and I actually tracked down the keeper's. Tell them to an Indexer there and they'll open the file; the keeper's key should be right beside the body. Curation will probably ask a favor in return, so hear them out first — I can't promise they'll be easy about it. Bring back the Stillleaf register, and I'll make sure the right people in the Recension remember your name.'",
           "AllowEscape": true,
           "Choices": [
             {
@@ -180,7 +180,7 @@
         },
         {
           "ID": "Accepted",
-          "Text": "She writes the words on a slip and hands it over. 'Keeping is not the same as showing. Those are the keeper's, not mine. South and east to the Salt-Vault; the Indexers are the ones with the ledgers. When you have the register, I am here.'",
+          "Text": "She writes the line on a scrap of paper and hands it over. 'Keeping is not the same as showing. Those were the keeper's last words, not mine. Head south and east to the Salt-Vault and look for the Indexers at the desks. I'll be right here when you get the register.'",
           "AllowEscape": true,
           "Choices": [
             {
@@ -193,7 +193,7 @@
         },
         {
           "ID": "Delivered",
-          "Text": "Hollin takes the register in both hands and does not open it. 'Sealed within the hour; the Mainline will see to that, and I will let them. But it is real, and it is here, and no one will have to search for it again.' She enters your name in a table that is not an attribution list.",
+          "Text": "Hollin takes the book with both hands and doesn't even open the cover. 'The elders are going to lock this right back up within the hour, and honestly I won't fight them. Just knowing it's real and here — that nobody else has to spend twenty years hunting for it — that's enough.' She writes your name in a small notebook of her own.",
           "AllowEscape": true,
           "Choices": [
             {
@@ -206,7 +206,7 @@
         },
         {
           "ID": "Reported",
-          "Text": "Hollin writes it down exactly as you say it, then reads it back to be sure. 'Entered as told, not as confirmed. Thank you for telling me yourself.'",
+          "Text": "Hollin writes down what you tell her, then checks the wording back with you. 'Alright. I've got it down as you told it — I won't pretend I saw it myself. Thanks for coming back to tell me in person.'",
           "AllowEscape": true,
           "Choices": [
             {
@@ -219,7 +219,7 @@
         },
         {
           "ID": "Stone",
-          "Text": "Hollin sets the survey map aside. 'Paper tears. For a record we mean to keep, there is memory-marble. The Reader would go further and seal the Root in stone to keep the world as it is. I will tell you the margin first, since no one else will: a kept world heals nothing. The estranged stay estranged; the tired stay tired; and the Six stay exactly as they are, forever. That is the whole of what it keeps.' She works a chip loose from the archive wall with the back of a knife and does not look at it. 'Memory-marble. It holds what is written harder than the hand. If you mean to seal the Root you will need tepuibone and mute-stone beside it; tepuibone lies loose where the Root is, and Curation keeps mute-stone. And if you set this down, tell me, not the stone.'",
+          "Text": "Hollin pushes her map aside. 'Paper tears, so when we really want something to last we cut it into memory-marble. Some of our seniors would go further and seal the Root itself in stone to freeze the world where it stands. I'll warn you upfront, since nobody else bothers: a frozen world never heals. Old fights stay stuck, tired people stay tired, and the Six stay just as they are forever.' She pries a small chip loose from the wall with her knife. 'Here — memory-marble. If you actually plan to seal the Root, you'll also need tepuibone from the Stump and mute-stone from Curation. And if you change your mind, come tell me yourself.'",
           "AllowEscape": true,
           "Choices": [
             {
@@ -238,7 +238,7 @@
         },
         {
           "ID": "KeepReleased",
-          "Text": "Hollin writes one line and turns the map back toward herself. 'Entered. The world stays unkept a while longer; it has practice at that. Thank you for saying so to my face.'",
+          "Text": "Hollin scribbles a quick note and pulls her map back over. 'Alright, noted. Guess the world keeps wobbling along a bit longer. Appreciate you telling me to my face.'",
           "AllowEscape": true,
           "Choices": [
             {
@@ -251,25 +251,25 @@
         },
         {
           "ID": "After1",
-          "Text": "Hollin does not look up. 'A bearer. The survey maps agree with each other this morning, which they have not done in my lifetime. I have entered it. I have also entered, in the margin, that nobody asked the bearer what a thousand mornings cost. Someone should read that, later.'",
+          "Text": "Hollin doesn't look up from her desk. 'So someone took the seventh seat. Funny thing — all my survey maps lined up this morning for the first time in my life. I wrote that down. Also wrote in the margin that nobody asked what a thousand years of that job is going to feel like.'",
           "AllowEscape": true,
           "Choices": [ { "Text": "Back.", "Target": "Start" }, { "Text": "Farewell.", "Target": "End" } ]
         },
         {
           "ID": "After2",
-          "Text": "'Everyone is naming everything. The Recension has never been busier or less needed.' She turns a page. 'They say the Reader is tired. The Reader has never been tired. I have entered it as rumour, which is all the Mainline will let me call it.'",
+          "Text": "'Everybody out there is naming everything themselves now — I've never seen the Recension this busy and this out of a job at the same time.' She flips a page. 'Word is the Reader's getting tired. She's never been tired before. I had to write it down as rumor, because the elders won't let me call it anything else.'",
           "AllowEscape": true,
           "Choices": [ { "Text": "Back.", "Target": "Start" }, { "Text": "Farewell.", "Target": "End" } ]
         },
         {
           "ID": "After3",
-          "Text": "'The green is in the stacks. It is very gentle with the paper; it reads before it takes. I keep writing, because it is what I do, and because whatever this becomes will keep this too.'",
+          "Text": "'There's green growing through the shelves now. Oddly gentle with the paper — almost like it's reading the pages before it takes them. I'm still writing anyway. Habit, mostly, and maybe whatever we turn into will keep the notes.'",
           "AllowEscape": true,
           "Choices": [ { "Text": "Back.", "Target": "Start" }, { "Text": "Farewell.", "Target": "End" } ]
         },
         {
           "ID": "After4",
-          "Text": "'Sealed. The Mainline has filed the world under continuing, and so have I. It does not feel like continuing. It feels like being kept.'",
+          "Text": "'Sealed shut. The elders filed the whole world under continuing, and I suppose I did too. Doesn't feel much like living, though. Feels like being put in a box.'",
           "AllowEscape": true,
           "Choices": [ { "Text": "Back.", "Target": "Start" }, { "Text": "Farewell.", "Target": "End" } ]
         }
@@ -280,7 +280,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Teodra Halm does not look up. 'Intake or retrieval? The Salt-Vault does not receive social calls, and I am not the window for either.' A gloved hand rests on a ledger whose every line ends the same way.",
+          "Text": "Teodra Halm doesn't look up. 'Drop-off or pickup? This isn't a waiting room, and I don't handle social visits.' Her gloved hand rests on a thick ledger.",
           "AllowEscape": true,
           "Choices": [
             {
@@ -390,7 +390,7 @@
         },
         {
           "ID": "Index",
-          "Text": "'We file the preserved by their last words: the final sentence, entered exactly, argued over for a week if need be. A name is not an index. A place is not an index. Bring me the words and I will find the file; bring me anything else and I will file you under: visitors, unproductive.'",
+          "Text": "'We file everyone by their last words. Exact sentence. Names repeat, towns move, last words don't. Give me the words and I'll pull the drawer. Give me a name and you're wasting both our mornings.'",
           "AllowEscape": true,
           "Choices": [
             {
@@ -409,7 +409,7 @@
         },
         {
           "ID": "File",
-          "Text": "The gloved hand closes the ledger on the entry. 'Keeper, Stillleaf; salt-cured; effects: one iron key, filed beside. Status: continuing. The key is Curation's to release, and the Curation has a request. Not a toll. A request.'",
+          "Text": "She shuts the ledger on the page. 'Found it. Stillleaf keeper, salt-cured, one iron key shelved beside the body. Status: continuing. We can release the key, but we have a request first. Not a toll. A request.'",
           "AllowEscape": true,
           "Choices": [
             {
@@ -428,7 +428,7 @@
         },
         {
           "ID": "Request",
-          "Text": "'If you open Stillleaf, bring what you find here, to be filed, not read. The keeper is a vessel we hold; the register is paper, and paper is lossy, and it belongs beside the body it describes. Agree, and the file is released. Refuse, and it stays with its keeper, which is also correct.'",
+          "Text": "'If you get into Stillleaf, bring the register back here to be filed, not read. Paper falls apart when people pass it around; it belongs in the drawer with its keeper. Say yes and I unlock the box. Say no and the key stays put.'",
           "AllowEscape": true,
           "Choices": [
             {
@@ -489,7 +489,7 @@
         },
         {
           "ID": "Released",
-          "Text": "'Entered.' The Indexer unlocks the salt file beside the desk without rising and returns to the ledger. 'Take the key yourself. I do not hand things; I file them.'",
+          "Text": "'Logged.' She turns a key in the cabinet beside her desk without getting up. 'Grab it yourself. I file things; I don't play fetch.'",
           "AllowEscape": true,
           "Choices": [
             {
@@ -502,7 +502,7 @@
         },
         {
           "ID": "Refused",
-          "Text": "'A clean no files clean. The key stays with its keeper; the words will still open the file if you return.'",
+          "Text": "'Clear no. Easy to log. The key stays in the drawer; if you change your mind, the words still work.'",
           "AllowEscape": true,
           "Choices": [
             {
@@ -515,7 +515,7 @@
         },
         {
           "ID": "Filed",
-          "Text": "The Indexer takes the register by its spine, unopened, and slides it into the salt file beside the keeper's line. The drawer locks. 'Entered: filed, unread. Status: continuing.'",
+          "Text": "She takes the register by the spine, doesn't open it, and slides it into the salt drawer beside the keeper's tag. The lock clicks. 'Filed, unread. Status: continuing.'",
           "AllowEscape": true,
           "Choices": [
             {
@@ -528,7 +528,7 @@
         },
         {
           "ID": "Noted",
-          "Text": "The gloved hand writes without hurry. 'Entered as stated. The file does not editorialise; that is what margins are for, and Curation does not keep margins.'",
+          "Text": "She writes it down without looking up. 'Logged as told. No opinions in the ledger — just what happened.'",
           "AllowEscape": true,
           "Choices": [
             {
@@ -541,7 +541,7 @@
         },
         {
           "ID": "MuteStone",
-          "Text": "Teodra turns the ledger so you can read the last word. 'Continuing. The file stays open. Curation would seal the Root in stone and enter the whole world that way.' She looks up. 'You should know what that costs. A kept world does not heal. The estranged stay estranged, the tired stay tired, and the file is never closed. Curation prefers it. I am telling you the margin anyway.' A drawer opens; a pale grey stone comes out wrapped in salt-cloth. 'Mute-stone. It does not answer, so nothing can unsay it. Tepuibone lies loose where the Root is; memory-marble is the archivists' to give. If you change your mind, say so here. The file does not editorialise, but it records.'",
+          "Text": "Teodra turns the book toward you. 'Continuing. Means the file stays open. Curation wants to seal the Root in stone and keep the whole world on the same line. I'll be straight with you: nothing heals if you do that. Old grudges stay stuck, tired folks stay tired. That's the trade.' She pulls a pale grey stone wrapped in salt-cloth out of a drawer. 'Mute-stone. You'll also need tepuibone from the Stump and memory-marble from the scribes. Change your mind later, come say so at the desk so I can cross it off.'",
           "AllowEscape": true,
           "Choices": [
             {
@@ -560,7 +560,7 @@
         },
         {
           "ID": "KeepReleased",
-          "Text": "'Entered: released, at the walker's word.' The gloved hand does not pause. 'The file records a no as exactly as a yes. Curation does not keep margins.'",
+          "Text": "'Crossed off. Visitor withdrew.' Her pen keeps moving. 'A no logs just as clean as a yes.'",
           "AllowEscape": true,
           "Choices": [
             {
@@ -573,25 +573,25 @@
         },
         {
           "ID": "After1",
-          "Text": "'Entered: the seventh interval, occupied. Status: continuing.' The gloved hand stops over the line. 'The file does not editorialise. It would like to, this once.'",
+          "Text": "'Logged: seventh seat filled. Status: continuing.' Her pen stops over the line. 'Normally I don't write opinions in the book. Tempted today.'",
           "AllowEscape": true,
           "Choices": [ { "Text": "Back.", "Target": "Start" }, { "Text": "Farewell.", "Target": "End" } ]
         },
         {
           "ID": "After2",
-          "Text": "'Entered: the Six, ageing. Curation has opened a file for each of them, which is presumptuous, and correct.' A pause. 'They are not frightened. The file does not know where to put that.'",
+          "Text": "'Logged: the Six are starting to age. We opened six new intake folders this morning. Feels bold, considering who they are, but the forms are right. Strange part is none of them look scared. Nowhere on the card to put that.'",
           "AllowEscape": true,
           "Choices": [ { "Text": "Back.", "Target": "Start" }, { "Text": "Farewell.", "Target": "End" } ]
         },
         {
           "ID": "After3",
-          "Text": "'Entered: the substrate, at the Root. The files are intact; the Choir prefers them intact. I am told this is kindness. The file has no heading for it.'",
+          "Text": "'Logged: the Choir reached the Root. Vault's still untouched — apparently they like keeping the shelves neat. People say that's kind of them. I don't have a box for kind.'",
           "AllowEscape": true,
           "Choices": [ { "Text": "Back.", "Target": "Start" }, { "Text": "Farewell.", "Target": "End" } ]
         },
         {
           "ID": "After4",
-          "Text": "'Entered: the Root, sealed. Status: continuing, forever.' Teodra Halm looks up. 'Curation's whole discipline, applied to the world. I thought I would be glad. The file says I am.'",
+          "Text": "'Logged: Root sealed. Status: continuing, permanently.' Teodra finally looks up. 'Everything Curation ever wanted. Thought I'd feel relieved. The book says it worked, anyway.'",
           "AllowEscape": true,
           "Choices": [ { "Text": "Back.", "Target": "Start" }, { "Text": "Farewell.", "Target": "End" } ]
         }

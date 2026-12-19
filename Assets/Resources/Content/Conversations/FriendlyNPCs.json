@@ -5,7 +5,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Greetings, traveler. The roads have been dangerous lately. What brings you out here?",
+          "Text": "Oh, watch the doorstep — my sister grew those yellow flowers this morning just to brighten the yard up, and she'll be mad if a boot flattens them before lunch. Funny thing, they used to stay up till dark, and lately they wilt early. Anyway, you look like you walked a ways. Need something?",
           "Choices": [
             {
               "Text": "Just passing through.",
@@ -16,7 +16,7 @@
               "Target": "Dangers"
             },
             {
-              "Text": "Have you noticed anything strange lately? Mushrooms, time distortions?",
+              "Text": "Have you noticed anything strange lately?",
               "Target": "StrangeThings"
             },
             {
@@ -37,7 +37,7 @@
         },
         {
           "ID": "PassingThrough",
-          "Text": "Well, be careful. The marlbacks have been bolder than usual. Stick to the open paths if you can.",
+          "Text": "Alright, watch your ankles out on the lanes — marlbacks have been bold all week. Stick to the wide paths if you can.",
           "Choices": [
             {
               "Text": "Thanks for the warning.",
@@ -51,7 +51,7 @@
         },
         {
           "ID": "Dangers",
-          "Text": "Marlbacks, mostly. They come out of the caves at night and raid our supplies. Some folk have gone missing too.",
+          "Text": "Marlbacks mostly — they sneak out after dark and chew right through the feed sacks. Couple folks wandered off looking for stray goats and didn't come back, either, which has everybody locking their sheds.",
           "Choices": [
             {
               "Text": "I'll keep an eye out.",
@@ -69,7 +69,7 @@
         },
         {
           "ID": "DeeperCaves",
-          "Text": "Deeper? I... don't like to think about it. The elder says the caves go down farther than anyone has mapped. Some of the older folk whisper about things growing in the deep -- not plants, not animals. Something else. I just try to tend my crops and not think about what's beneath us.",
+          "Text": "Ugh, don't even get me started on the deep tunnels. My uncle went down two flights once and swore the moss was breathing at him. I stick to weeding my cabbages and try not to think about what's under the basement.",
           "Choices": [
             {
               "Text": "What kind of things?",
@@ -83,7 +83,7 @@
         },
         {
           "ID": "StrangeThings",
-          "Text": "Now that you mention it... mushrooms have been sprouting in places they shouldn't. Through the floorboards, through stone walls. And last week, old Mara swore she saw her dead husband walking in the fields at dawn. She said he looked younger -- like he did thirty years ago. We told her it was a dream, but... I don't know anymore.",
+          "Text": "Just little stuff, honestly, which somehow bothers me more. Old Mara's soup-warming trick gave out halfway through dinner yesterday — she's been doing that trick since she was ten, and we had to eat cold beans. Oh, and blue mushrooms popped up behind the wash-house humming a tune until we threw salt on them. Still, clover's pretty when it holds.",
           "Choices": [
             {
               "Text": "The mushrooms might be connected to something called the Rot Choir.",
@@ -96,7 +96,7 @@
               ]
             },
             {
-              "Text": "The vision of the dead man -- that sounds like a temporal distortion.",
+              "Text": "The scribes say the world's older layers are leaking through.",
               "Target": "VillagerTemporal",
               "Predicates": [
                 {
@@ -123,10 +123,10 @@
         },
         {
           "ID": "VillagerChoir",
-          "Text": "The Rot Choir? That's what the mushrooms are called? Gods help us. Are they... dangerous? Should we burn them out? Please, if you know something, tell us what to do.",
+          "Text": "Wait — the mushrooms have a *name*? The Rot Choir? Should we be burning them out of the cellar or leaving them alone? Don't just drop that on me and walk away!",
           "Choices": [
             {
-              "Text": "They're a consciousness. Burning might anger them.",
+              "Text": "They're a living mind. Burning might anger them.",
               "Target": "VillagerScared"
             },
             {
@@ -141,10 +141,10 @@
         },
         {
           "ID": "VillagerScared",
-          "Text": "A consciousness? In the mushrooms? I... I need to sit down. The elder needs to hear about this. Thank you for telling me, even if I wish I didn't know.",
+          "Text": "Great. I threw bucket salt on a thinking fungus this morning. I'm going to go sit on the porch for a minute and tell the elder.",
           "Choices": [
             {
-              "Text": "Stay calm. Knowledge is better than ignorance.",
+              "Text": "Stay calm. Better to know than guess.",
               "Target": "Start"
             },
             {
@@ -155,7 +155,7 @@
         },
         {
           "ID": "VillagerRelieved",
-          "Text": "No harm? You'll forgive me if I'm not entirely comforted by that. But... if you've spoken to them and you're still standing, maybe it's not as bad as I feared. I'll try not to panic.",
+          "Text": "Well, if you actually talked to them and didn't sprout caps out of your ears, I guess I won't panic yet. Still locking the cellar latch tonight, though.",
           "Choices": [
             {
               "Text": "That's the spirit.",
@@ -169,10 +169,10 @@
         },
         {
           "ID": "VillagerTemporal",
-          "Text": "Temporal distortion? What does that mean? Are you saying old Mara really saw her husband? That he's... still here somehow? That's either the most wonderful or the most terrible thing I've ever heard.",
+          "Text": "Older layers leaking through? Like old wallpaper peeling up in a damp room? That'd explain why Mara swore she saw her husband out by the well at dawn looking thirty years younger. Gave us all the shivers.",
           "Choices": [
             {
-              "Text": "The boundary between past and present is thin in some places.",
+              "Text": "The world's binding is getting thin in spots.",
               "Target": "VillagerTimeInfo"
             },
             {
@@ -183,10 +183,10 @@
         },
         {
           "ID": "VillagerTimeInfo",
-          "Text": "Thin... I've felt it sometimes. Moments when the air tastes different, like a memory of rain. I thought I was going mad. You're saying that's real? That the world is... leaking?",
+          "Text": "Thin, huh. You know, sometimes the breeze off the river smells like rain we had ten summers ago and I thought I was losing my marbles. Guess I wasn't. Watch yourself down by the caves.",
           "Choices": [
             {
-              "Text": "Something like that. Be careful near the caves.",
+              "Text": "Will do.",
               "Target": "Start",
               "Actions": [
                 {
@@ -203,10 +203,10 @@
         },
         {
           "ID": "HeardOfChoir",
-          "Text": "The Rot Choir? I've heard the name whispered by travelers from the deep caves. They say it's a living fungus that thinks and speaks. I thought it was just stories to scare children. You've actually met them?",
+          "Text": "The Rot Choir? Wait, those stories about talking mushrooms down in the deep caves are *real*? I thought caravan guards just made that up to scare the kids.",
           "Choices": [
             {
-              "Text": "I have. They're real, and they're vast.",
+              "Text": "They're real, and they're huge.",
               "Target": "VillagerChoir"
             },
             {
@@ -226,7 +226,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Ah, a visitor! I'm always tinkering with something. Need anything repaired, or just browsing?",
+          "Text": "Hey, don't bump the bench — I finally got this spring to stay put! Always fixing one thing or taking another apart. Need a patch, or just poking around?",
           "Choices": [
             {
               "Text": "What do you do here?",
@@ -258,10 +258,10 @@
         },
         {
           "ID": "AboutWork",
-          "Text": "I salvage old tech and put it to new use. You'd be surprised what you can find in the ruins if you know where to look.",
+          "Text": "Pull old iron and odd bits out of the dirt and turn them into something that doesn't fall apart when you swing it. You'd be amazed what's still lying around in the deeper cellars.",
           "Choices": [
             {
-              "Text": "What kind of old tech?",
+              "Text": "What kind of old stuff?",
               "Target": "WhatKindOfTech"
             },
             {
@@ -272,7 +272,7 @@
         },
         {
           "ID": "WhatKindOfTech",
-          "Text": "All sorts. Power cells, circuitry, mechanical components. Most of it is corroded beyond use, but every now and then you find something that still works. I found a heating coil last month that's older than this village. Still hums when you touch it. The old world built things to last -- they just didn't build themselves to last.",
+          "Text": "Brass gears, sealed glass bulbs, little copper coils — half of it's rusted shut, sure, but last month I dug up a little warming stone older than this whole town that still heats my tea mug when I tap it. Whoever lived before the Felling knew how to build.",
           "Choices": [
             {
               "Text": "What do you think happened to the old world?",
@@ -286,10 +286,10 @@
         },
         {
           "ID": "OldWorld",
-          "Text": "Nobody knows for sure. The elder says the world 'broke.' I've seen the evidence in the tech -- scorch marks that go right through solid metal, circuits fused in patterns that don't make physical sense. Whatever happened, it wasn't a war or a plague. It was something stranger. Something that changed the rules.",
+          "Text": "No clue, honestly. Elder says the big Tree fell and cracked everything open. All I know is I've pulled iron hinges out of the clay that are melted right into sandstone like wax — no ordinary house fire does that.",
           "Choices": [
             {
-              "Text": "I've learned that the old world cracked the substrate of reality.",
+              "Text": "I've learned the world's old binding is wearing thin.",
               "Target": "SubstrateInfo",
               "Predicates": [
                 {
@@ -299,7 +299,7 @@
               ]
             },
             {
-              "Text": "Changed the rules how?",
+              "Text": "Melted how?",
               "Target": "OldTech"
             },
             {
@@ -310,7 +310,7 @@
         },
         {
           "ID": "SubstrateInfo",
-          "Text": "The substrate of reality? That would explain... a lot, actually. The way some salvage seems to exist in two states at once, or how certain metals have grain patterns that loop back on themselves. I always assumed it was corrosion. If reality itself was damaged... gods, I've been looking at this all wrong.",
+          "Text": "Huh — wearing thin? Actually, that'd explain why two identical bolts from the same cellar weighed different amounts on Tuesday than they did on Monday. I thought my scales were busted!",
           "Choices": [
             {
               "Text": "There are factions out there who understand it better.",
@@ -330,14 +330,14 @@
         },
         {
           "ID": "TellMeMore",
-          "Text": "Factions? Like who? I'm a practical sort, but if someone can tell me why half my salvage defies the laws of physics, I'd like to hear it.",
+          "Text": "Wait, who? Because if somebody can tell me why my wrench keeps pointing north when I set it down, I'll buy them lunch.",
           "Choices": [
             {
-              "Text": "The Pale Curation -- they're archivists who study old-world relics.",
+              "Text": "The Pale Curation — they catalog old relics and bodies.",
               "Target": "TinkerCuration"
             },
             {
-              "Text": "The Saccharine Concord trades in this kind of knowledge.",
+              "Text": "The Saccharine Concord trades in just about everything.",
               "Target": "TinkerConcord"
             },
             {
@@ -348,7 +348,7 @@
         },
         {
           "ID": "TinkerCuration",
-          "Text": "Archivists? Now that's interesting. If they can tell me what I'm working with, I could do a lot more than just patch things together. Where would I find these Pale Curation folk?",
+          "Text": "Oh, the salt-vault folks? Yeah, I've heard they keep shelves of pre-Felling tools alongside their jars. Creepy office, probably, but I'd still love a peek at their diagrams.",
           "Choices": [
             {
               "Text": "I'll let you know if I learn more.",
@@ -358,7 +358,7 @@
         },
         {
           "ID": "TinkerConcord",
-          "Text": "Traders who deal in knowledge, eh? Sounds expensive. But if the information is good, it might be worth the cost. I'll keep an ear out for them.",
+          "Text": "Concord traders? Oh, I bet they'll tell me — for twenty drams a sentence. Still, if they actually know what a part does, might be cheaper than blowing up my bench guessing.",
           "Choices": [
             {
               "Text": "Back to my other questions.",
@@ -368,7 +368,7 @@
         },
         {
           "ID": "AreaInfo",
-          "Text": "The ruins to the east have the best salvage, but they're crawling with marlback tunnelguards. The caves are safer, but the pickings are slim.",
+          "Text": "Old masonry out east has the best scrap, if you don't mind marlback guards snapping at your heels. Shallow caves are quieter, just less good iron.",
           "Choices": [
             {
               "Text": "Good to know. Thanks.",
@@ -386,10 +386,10 @@
         },
         {
           "ID": "DeeperCaves",
-          "Text": "Deeper? I've only been to the upper levels myself. But I've heard stories from the few who've gone further down. Strange machinery embedded in the cave walls. Warm stones that pulse like a heartbeat. And mushrooms -- huge ones, bigger than a person, that seem to move when you're not looking. I stick to the ruins. Less unsettling.",
+          "Text": "Never been past the second landing myself, and I'm not eager to start. Buddy of mine swore he saw warm stones pulsing in the walls and mushrooms taller than a barn door that leaned over to look at his lantern. No thanks.",
           "Choices": [
             {
-              "Text": "The machinery might be from before the cataclysm.",
+              "Text": "What else did you dig up?",
               "Target": "OldTech"
             },
             {
@@ -410,7 +410,7 @@
         },
         {
           "ID": "TinkerChoir",
-          "Text": "The Rot Choir? You mean the mushrooms have a name? And they're... alive? Thinking? Well, that explains why the salvage near those growths always feels warm. And why my tools corrode faster when I work near spore-heavy areas. I'll be more careful down there.",
+          "Text": "Wait — the mushrooms are *thinking*? Oh great, that explains why my chisel rusted in ten minutes when I scraped near those white roots. Note to self: stick to dry stone.",
           "Choices": [
             {
               "Text": "Good idea.",
@@ -420,10 +420,10 @@
         },
         {
           "ID": "OldTech",
-          "Text": "I found a piece once that bothered me for weeks. A small metal disc, perfectly smooth, no seams, no screws. When I held it to my ear, I could hear... voices? Not real voices. More like echoes of voices, layered on top of each other. I buried it in my yard. Couldn't sleep with it in the workshop.",
+          "Text": "Dug up this flat bronze disc once — no seams, no rivets, completely smooth. Put it up to my ear and heard two people arguing about bread prices, right on top of each other. I buried it back under the apple tree. Couldn't sleep with it chatting in the drawer.",
           "Choices": [
             {
-              "Text": "That sounds like it might contain temporal impressions.",
+              "Text": "Sounds like something the Recension scribes would love to see.",
               "Target": "TemporalDisc",
               "Predicates": [
                 {
@@ -444,15 +444,15 @@
         },
         {
           "ID": "TemporalDisc",
-          "Text": "Temporal impressions? You mean it's recording time? That's... that's remarkable. And terrifying. I thought I was losing my mind. You're saying the old world made things that could capture moments?",
+          "Text": "The scribes? Honestly, they're welcome to dig it up if they want it. I just wanted a good rivet, not somebody's thousand-year-old grocery argument.",
           "Choices": [
             {
-              "Text": "The old world did things to time that they shouldn't have.",
+              "Text": "Fair enough.",
               "Target": "Start",
               "Actions": [
                 {
                   "Key": "AddMessage",
-                  "Value": "The tinker looks shaken but thoughtful."
+                  "Value": "The tinker shakes his head and goes back to his wrench."
                 }
               ]
             }
@@ -460,7 +460,7 @@
         },
         {
           "ID": "FoundWhere",
-          "Text": "East ruins, third level down. Near a section of wall that's been fused into glass. I didn't go back to that spot. The air there tasted like copper and old memories. If that makes any sense.",
+          "Text": "Third floor down in an old cellar east of here, right beside a wall melted smooth as window glass. Air tasted like wet pennies down there. Didn't stick around.",
           "Choices": [
             {
               "Text": "It makes more sense than you'd think.",
@@ -474,21 +474,21 @@
         },
         {
           "ID": "PaleCuration",
-          "Text": "The Pale Curation! I've heard travelers mention them -- supposed to be the most thorough archivists in the world. If anyone could tell me what half my salvage actually does, it's them. Have you dealt with them? Are they friendly?",
+          "Text": "Oh, you actually talked to the Pale Curation? Heard they keep notes on half the old-world tools ever dug up. Are they as frosty as people say?",
           "Choices": [
             {
-              "Text": "They're clinical, but helpful. They like it when you bring them artifacts.",
+              "Text": "Blunt, yeah, but they like seeing old finds.",
               "Target": "TinkerExcited"
             },
             {
-              "Text": "They're interested in old-world tech. You two would get along.",
+              "Text": "They catalog old gear. You two would get along.",
               "Target": "TinkerExcited"
             }
           ]
         },
         {
           "ID": "TinkerExcited",
-          "Text": "Now that's promising! If I could get access to their records, I could figure out what half the things in my workshop actually are. I've been reverse-engineering by trial and error for years. Imagine having documentation! If you see them again, put in a good word for me?",
+          "Text": "I can live with frosty if they've got actual sketches! I've been guessing how half my shelf works for ten years. Put in a good word for me if you stop by their desk again, yeah?",
           "Choices": [
             {
               "Text": "I'll see what I can do.",
@@ -513,7 +513,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Welcome, welcome! I've got wares from all across the land. Take a look -- you won't find better prices anywhere.",
+          "Text": "Hey, welcome! Take a look around — boots, food, tools, bits off the road. Tell me what you're after and we'll see what's on the shelf.",
           "Choices": [
             {
               "Text": "Where do you get your goods?",
@@ -545,7 +545,7 @@
         },
         {
           "ID": "Sources",
-          "Text": "Here and there. Caravans from the north, salvage from the ruins, the occasional adventurer who needs coin more than steel. Business is business.",
+          "Text": "Little bit of everywhere — local farms, diggers coming up from the caves, Concord carts stopping on the Tally road, folks selling spare knives for supper money.",
           "Choices": [
             {
               "Text": "Any exotic goods? From deeper in the caves?",
@@ -559,7 +559,7 @@
         },
         {
           "ID": "ExoticGoods",
-          "Text": "Ah, you've got an eye for the rare stuff, eh? Occasionally I get things from deep delvers. Strange metals, crystals that hum when you touch them. Even had a blade once that the seller swore was grown, not forged. Made from some kind of hardened fungus. Sold it fast -- gave me the creeps.",
+          "Text": "Now and then, yeah. Weird pale stone that stays warm in your pocket, glowing jars — once a delver sold me a knife that he swore grew on a mushroom stalk instead of a forge. Sold it the very next morning because it gave me the willies.",
           "Choices": [
             {
               "Text": "That was probably a Rot Choir weapon.",
@@ -572,7 +572,7 @@
               ]
             },
             {
-              "Text": "Crystals that hum? Could be temporal fragments.",
+              "Text": "Warm carved stone? Could be Recension memory-marble.",
               "Target": "MerchantTemporal",
               "Predicates": [
                 {
@@ -589,10 +589,10 @@
         },
         {
           "ID": "MerchantChoir",
-          "Text": "Rot Choir? Is that what the mushroom folk are called? I've had a few traders who smelled like old earth try to sell me things. Good quality, I'll admit, but the merchandise always seems to... settle. Like it's trying to put down roots in my shop. Bad for inventory turnover, that.",
+          "Text": "Rot Choir? That's who those folks smelling like damp moss were! Nice enough customers, honestly, except the knife I bought from them tried to grow little white hairs into my counter overnight.",
           "Choices": [
             {
-              "Text": "The Choir's products are literally alive.",
+              "Text": "The Choir's gear is still alive.",
               "Target": "MerchantDisturbed"
             },
             {
@@ -603,7 +603,7 @@
         },
         {
           "ID": "MerchantDisturbed",
-          "Text": "Alive? Well, that explains the one that started sprouting. I threw it in the compost heap. Probably shouldn't have done that, in retrospect. Too late now. The compost heap has been unusually productive lately, come to think of it...",
+          "Text": "Alive? Oh great — I chucked a spare handle from that batch onto the compost pile behind the shop. Explains why my squash are the size of pigs this year, I guess...",
           "Choices": [
             {
               "Text": "You might want to keep an eye on that compost.",
@@ -619,7 +619,7 @@
         },
         {
           "ID": "MerchantTemporal",
-          "Text": "Temporal fragments? You mean they're pieces of... time? I've been selling pieces of time? Well, that explains why one customer said they kept reliving the same afternoon after buying one. I thought he'd had too much ale. What have I been dealing in?",
+          "Text": "Memory-marble? Oh, *that's* why the guy who bought it came back swearing he remembered somebody else's wedding! I thought he'd hit the cider too hard.",
           "Choices": [
             {
               "Text": "Be more careful about your exotic merchandise.",
@@ -633,7 +633,7 @@
         },
         {
           "ID": "MerchantPalimpsest",
-          "Text": "The Recension? Another faction? How many of these groups are there? First the mushrooms, now scribes who file your grandmother. Next you'll tell me the rocks have opinions too. Actually, don't answer that. I'd rather not know.",
+          "Text": "The Recension? First talking mushrooms, now scribes who stick memories in rocks. Next you'll tell me the turnips hold grudges. Don't answer that, I still have to sell turnips.",
           "Choices": [
             {
               "Text": "Back to my other questions.",
@@ -643,7 +643,7 @@
         },
         {
           "ID": "Advice",
-          "Text": "Always carry a healing tonic. And never fight a marlback tunnelguard without good armor. Beyond that? Buy low, sell high.",
+          "Text": "Keep a healing tonic handy, don't pick a fight with a marlback tunnelguard in a thin shirt, and check your torch oil before you go downstairs.",
           "Choices": [
             {
               "Text": "Sound advice.",
@@ -661,10 +661,10 @@
         },
         {
           "ID": "DeepAdvice",
-          "Text": "Don't go. That's my advice. Nothing down there is worth more than your life. But if you're the stubborn type -- and you look like the stubborn type -- carry extra torches, keep your back to the wall, and don't touch anything that pulses. That last one is from personal experience.",
+          "Text": "Stay out of them! Well, alright, if you're going anyway — bring twice the torches you think you need, and don't touch any wall that feels warm. Learned that one the hard way.",
           "Choices": [
             {
-              "Text": "What pulsed?",
+              "Text": "What happened?",
               "Target": "WhatPulsed"
             },
             {
@@ -675,10 +675,10 @@
         },
         {
           "ID": "WhatPulsed",
-          "Text": "I don't want to talk about it. Let's just say I touched a wall in the third level that felt like it was breathing, and for three days afterward I could hear whispers in a language I'd never learned. Went away eventually. Mostly. I still hear it when it rains.",
+          "Text": "Leaned my hand on a damp wall three levels down and felt it sigh right under my palm. For three days afterward I kept humming a lullaby I've never heard in my life. Still catches me when it rains.",
           "Choices": [
             {
-              "Text": "That could be the substrate leaking through.",
+              "Text": "Sounds like you brushed right up against the Choir.",
               "Target": "MerchantSubstrate",
               "Predicates": [
                 {
@@ -695,7 +695,7 @@
         },
         {
           "ID": "MerchantSubstrate",
-          "Text": "The substrate? I've heard that word from some of the strange travelers who pass through. The ones with the blue tint to their skin, or the ones who smell like a forest floor. They all seem to know something the rest of us don't. I'm not sure I want to know it.",
+          "Text": "Yeah, I figured it had something to do with those strange travelers who come up smelling like forest dirt. Good for them, I'm staying behind my counter.",
           "Choices": [
             {
               "Text": "Sometimes ignorance is safer.",
@@ -709,10 +709,10 @@
         },
         {
           "ID": "UnusualTraders",
-          "Text": "Unusual? Depends on your definition. I've had customers who spoke in riddles, customers whose shadows didn't match their movements, and one fellow who paid entirely in memories -- don't ask me how that works, but I found myself knowing how to shoe a horse afterward, which I'd never learned. Trade is trade.",
+          "Text": "Plenty! Had a customer whose shadow pointed the wrong way, and one scribe who traded me a whole how-to on shoeing mules instead of coin — still not sure why I took that deal, I don't even own a mule.",
           "Choices": [
             {
-              "Text": "Paid in memories? That sounds like Choir business. Or the scribes.",
+              "Text": "Ink-stained hands? Sounds like the Recension.",
               "Target": "MerchantWeirdTrade",
               "Predicates": [
                 {
@@ -733,7 +733,7 @@
         },
         {
           "ID": "MerchantWeirdTrade",
-          "Text": "The Recension, you think? The trader did have ink to the elbows, and kept writing while I talked -- said I was the only copy of my own account, which I've decided to take as a compliment. Unsettling, but they paid well. Or rather, I gained knowledge I didn't have before. Fair trade, I suppose.",
+          "Text": "Yeah, ink all the way up their cuffs! Kept writing down everything I said while we haggled over salt. Weirdest customer of the month, paid fair though.",
           "Choices": [
             {
               "Text": "Back to my other questions.",
@@ -743,7 +743,7 @@
         },
         {
           "ID": "ShadowTrader",
-          "Text": "Concerning is one word for it. The shadow fell in the wrong direction, like their light was coming from somewhere else. Somewhere that wasn't quite here. They bought a lot of glass. Wouldn't say why. Paid in drams and didn't make small talk. My kind of customer, honestly.",
+          "Text": "Quiet fellow — didn't say two words, bought every piece of clear glass I had, counted out exact change, and left. Honestly? Wish half my regulars were that easy.",
           "Choices": [
             {
               "Text": "That might have been one of the Glassblown Remnant.",
@@ -763,7 +763,7 @@
         },
         {
           "ID": "MerchantRemnant",
-          "Text": "The Glassblown Remnant? Well, the glass purchases make more sense now. They did have a slightly... glassy look about them, now that I think about it. Scarred, quiet, paid in full and left without a word. If that's what surviving the end of the world looks like, I'll take my chances with the marlbacks.",
+          "Text": "Glassblown Remnant? Oh, that explains the glass — and those slick burn scars on their wrists. Paid full price without haggling, so I'm not complaining.",
           "Choices": [
             {
               "Text": "Back to my other questions.",
@@ -773,7 +773,7 @@
         },
         {
           "ID": "StrangeCurrencies",
-          "Text": "When you've been in this business as long as I have, you learn that value is wherever you find it. Gold, drams, favors, knowledge -- it all spends the same in the end. The world is stranger than it used to be. A good merchant adapts.",
+          "Text": "Coins, dried fish, favors, good salt — if I can trade it to the next cart through town, I'll take it. World's too weird to be picky.",
           "Choices": [
             {
               "Text": "Back to my other questions.",
@@ -783,14 +783,14 @@
         },
         {
           "ID": "KnowsConcord",
-          "Text": "The Saccharine Concord! Now there's a name I hear more and more. Their trade caravans have been reaching this far south recently. Sweet-tongued folk, very professional. They offered to set up a regular supply route to our village. The prices are... well, they're Concord prices. But the goods are quality.",
+          "Text": "Oh, the Concord! Yeah, their wagons have been swinging through here more often lately. Super friendly folks — smile the whole time they're charging you double for nails. Good stock, though, I'll give them that.",
           "Choices": [
             {
-              "Text": "They're the biggest trade network in the post-cataclysm world.",
+              "Text": "They run the biggest trade network out here.",
               "Target": "MerchantConcordImpressed"
             },
             {
-              "Text": "Be careful with them. 'Saccharine' is in the name for a reason.",
+              "Text": "Be careful with them. Read the fine print.",
               "Target": "MerchantConcordWarned"
             },
             {
@@ -801,7 +801,7 @@
         },
         {
           "ID": "MerchantConcordImpressed",
-          "Text": "Biggest? Well, they certainly act like it. Very organized, very smooth. If they're expanding this far, it means the deep caves are producing things worth trading. That's good for business, even if it means more competition for me. A rising tide, as they say.",
+          "Text": "No kidding — they've got a ledger for everything. More wagons on the road means more folks stopping by my shop too, so I can't complain too loud.",
           "Choices": [
             {
               "Text": "Back to my other questions.",
@@ -811,7 +811,7 @@
         },
         {
           "ID": "MerchantConcordWarned",
-          "Text": "Ha! Fair point. I noticed that too. Everything's a deal, everything's an opportunity. But I've been in trade long enough to know that when someone's too agreeable, they're getting the better end of the bargain. I'll keep my wits about me.",
+          "Text": "Hah, don't worry — whenever a trader smiles that wide and calls me 'friend,' I count my coins twice. Good reminder, though.",
           "Choices": [
             {
               "Text": "Back to my other questions.",
@@ -826,7 +826,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "I keep the village well. What did you want to ask me?",
+          "Text": "Hey there. I look after the village well — mind the wet stones. Something I can help with?",
           "Choices": [
             {
               "Text": "Tell me what the well is doing.",
@@ -892,7 +892,7 @@
         },
         {
           "ID": "AfterGiveGrimoire",
-          "Text": "A purification rite... I've heard the old keeper mention this. I can keep renewing it before the water turns. The children will have clean water, though the filtration ring still needs rebuilding.",
+          "Text": "Oh, the purification trick! The old keeper used to do this when the river ran muddy. I can keep casting it before the water turns sour — gives the kids clean water while we figure out how to rebuild the stone ring.",
           "Choices": [
             {
               "Text": "Good. The village needs someone who can act quickly.",
@@ -902,7 +902,7 @@
         },
         {
           "ID": "Fouled",
-          "Text": "First it tasted of old coins. Then bitter roots. Now every long draw pulls up a slick sheen and leaves the bucket smelling wrong. I can keep people from panicking, but I can't mend the filtration ring alone.",
+          "Text": "Started tasting like old pennies last month, then bitter roots, and now every deep bucket comes up with a greasy film. I can keep folks boiling it, sure, but I can't rebuild the filter ring down in the shaft by myself.",
           "Choices": [
             {
               "Text": "I know a purification rite. It should buy the village some time.",
@@ -952,7 +952,7 @@
         },
         {
           "ID": "Temporary",
-          "Text": "Clean enough to drink for now, but I can still hear the ring grinding when the bucket runs deep. It needs a lasting repair.",
+          "Text": "Tastes fine right now, thank goodness, but I can still hear grit scraping down in the ring when the bucket hits bottom. It's going to turn again unless we fix it right.",
           "Choices": [
             {
               "Text": "Then let's finish the real repair.",
@@ -986,7 +986,7 @@
         },
         {
           "ID": "NeedRepair",
-          "Text": "The old builders packed silver sand into the filtration ring to keep the water sweet. If you've got the manual and a pouch of the stuff, I can lower the bucket and keep everyone clear while you work.",
+          "Text": "The old builders packed silver sand into the stone ring to filter the water. Bring me the maintenance manual and a pouch of silver sand, and I'll handle the rope while you pack it.",
           "Choices": [
             {
               "Text": "I'll come back prepared.",
@@ -996,7 +996,7 @@
         },
         {
           "ID": "AfterPurify",
-          "Text": "That'll keep the sickness down. I can taste the difference already. But it's a mercy, not a cure.",
+          "Text": "Whoa — already tastes clear! That'll stop everyone's stomachs from turning for a few days, though we'll still need the real fix soon.",
           "Choices": [
             {
               "Text": "Then we'll need the real repair next.",
@@ -1006,7 +1006,7 @@
         },
         {
           "ID": "AfterRepair",
-          "Text": "That's it. Hear that? No grinding. No wrong taste. The water sounds clean again. If we keep the ring flushed and packed, maybe it'll stay that way this time.",
+          "Text": "Listen to that splash — no grinding, no bitter smell, just clean cold water. Feels like a huge weight off my shoulders.",
           "Choices": [
             {
               "Text": "Good. Keep watch on it.",
@@ -1016,7 +1016,7 @@
         },
         {
           "ID": "Stable",
-          "Text": "I'd like that. I know the well's moods, but not the old maintenance sequence. If you can teach me the order, I can keep it from slipping again.",
+          "Text": "Yes, please! I know when the well's acting up, I just never learned the proper order for flushing the ring. Show me once and I'll keep it sweet from now on.",
           "Choices": [
             {
               "Text": "I'll teach you the maintenance cycle.",
@@ -1036,7 +1036,7 @@
         },
         {
           "ID": "AfterTeach",
-          "Text": "Monthly flush, silver sand in the outer groove, listen for the clear note in the draw. I've got it. Next time the ring starts to drift, I won't have to wait for a wanderer to save us.",
+          "Text": "Flush it once a month, pack fresh silver sand in the outer groove, listen for the clean drop. Got it. Next time it acts up, I won't need to flag down a traveler.",
           "Choices": [
             {
               "Text": "That's the point.",
@@ -1046,7 +1046,7 @@
         },
         {
           "ID": "Improved",
-          "Text": "Cleanest it's been in years. The children stopped complaining, the watervines are sweet again, and I've got the maintenance cycle down cold. That's the kind of fix a village remembers.",
+          "Text": "Best water we've had in years — the kids stopped making faces at their cups, and the garden vines perked right back up. Really appreciate what you did.",
           "Choices": [
             {
               "Text": "Glad to hear it.",
@@ -1065,7 +1065,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "If you're here about the fields, speak plain. What do you need?",
+          "Text": "Mind the muddy rows — just turned that bed over. What can I do for you?",
           "Choices": [
             {
               "Text": "What came of the seed account at Tally?",
@@ -1170,7 +1170,7 @@
         },
         {
           "ID": "SeedNotice",
-          "Text": "Tally wants its drams. They’ll have to wait for harvest. Can’t sell seed that’s still in the ground.",
+          "Text": "Tally wants their coins. Well, they can wait until harvest — can't pay them with turnips that are still underground.",
           "Choices": [
             {
               "Text": "[Back]",
@@ -1180,7 +1180,7 @@
         },
         {
           "ID": "SeedPaid",
-          "Text": "The seed’s paid for. Come harvest, we can put those drams toward the next sowing.",
+          "Text": "Account's paid off, thank goodness. Come harvest I can actually put those drams toward next year's seed instead of paying Tally's interest.",
           "Choices": [
             {
               "Text": "[Back]",
@@ -1190,7 +1190,7 @@
         },
         {
           "ID": "Fields",
-          "Text": "Leaves came up dull and the vines lost their sweetness. Worst of it was uphill, where the ground near the old cistern stayed spongy even after dry days. That's where I first noticed it.",
+          "Text": "Turned the leaves yellow and ruined the sweet vines. Worst patch was up on the slope near the old cistern — dirt stayed boggy up there even after a dry week.",
           "Choices": [
             {
               "Text": "So the trouble starts uphill.",
@@ -1206,7 +1206,7 @@
         },
         {
           "ID": "WellClue",
-          "Text": "The keeper blamed the ring. I suspected that old cistern above the fields was leaking filth downhill into the shaft. Could have been both.",
+          "Text": "Well-keeper blamed the stone ring, and maybe she's right, but I bet that cracked cistern uphill was leaking muck down into the shaft too.",
           "Choices": [
             {
               "Text": "That's useful. Thanks.",
@@ -1222,7 +1222,7 @@
         },
         {
           "ID": "OvenTrouble",
-          "Text": "The oven's been cold for weeks. Firebox cracked clean through. Without it we can't bake bread or dry herbs for winter. The elder might know someone who wrote about fixing these old stone ovens.",
+          "Text": "Firebox split right down the middle weeks ago. Can't bake a decent loaf or dry herbs in it, so we're all stuck eating flat pan-cakes. Elder might still have the old mason's guide tucked away.",
           "Choices": [
             {
               "Text": "I'll look into it.",
@@ -1232,7 +1232,7 @@
         },
         {
           "ID": "OvenMendingRite",
-          "Text": "You know a mending rite? That could hold the cracks together, at least for a while. Go ahead — the oven's right there.",
+          "Text": "You know a quick mending trick? That'll at least seal the cracks long enough to get some bread baked — go right ahead.",
           "Choices": [
             {
               "Text": "I'll cast the mending rite now.",
@@ -1252,7 +1252,7 @@
         },
         {
           "ID": "AfterOvenMend",
-          "Text": "I can feel the heat from here. It won't hold forever, but we can bake again for now. Thank you, wanderer.",
+          "Text": "Hey, I can feel the warmth holding inside already! Won't last forever, sure, but we get real bread tonight. Thanks!",
           "Choices": [
             {
               "Text": "It's temporary. I'll find a way to fix it properly.",
@@ -1262,7 +1262,7 @@
         },
         {
           "ID": "OvenRebuild",
-          "Text": "You have the guide and the clay? Then let's not waste daylight. Show me what to do and I'll hold the stones while you pack.",
+          "Text": "Got the guide and the fire clay? Great, let's get it done while we've got light. I'll hold the bricks steady while you pack it.",
           "Choices": [
             {
               "Text": "Let's rebuild the firebox.",
@@ -1282,7 +1282,7 @@
         },
         {
           "ID": "AfterOvenRebuild",
-          "Text": "Solid as the day it was built. Better, even — that fire clay holds heat like nothing else. The village won't forget this.",
+          "Text": "Rock solid — better than it's been in twenty years! That fire clay really holds the heat. You've got a hot loaf waiting whenever you walk through town.",
           "Choices": [
             {
               "Text": "Glad to help.",
@@ -1298,10 +1298,10 @@
         },
         {
           "ID": "TeachBaker",
-          "Text": "You want to teach me? I've been a farmer all my life, but if there's a way to keep this oven running without waiting for a wanderer to pass through, I'll learn.",
+          "Text": "You'll teach me how to keep it patched? Look, I'm a farmer, not a mason, but if it keeps us in hot bread without begging travelers for help, I'll learn.",
           "Choices": [
             {
-              "Text": "Here — study this copy. It explains the stress fractures and how to re-clay before they spread.",
+              "Text": "Here — study this copy. It explains how to re-clay cracks before they spread.",
               "Target": "AfterTeachBaker",
               "Actions": [
                 {
@@ -1318,7 +1318,7 @@
         },
         {
           "ID": "AfterTeachBaker",
-          "Text": "I can read this. Force lines, clay mixtures, curing times... Give me a season and I'll have this oven running better than it ever did. They might even start calling me a baker instead of a farmer.",
+          "Text": "Oh, this makes total sense — clay mix, curing time, spotting hairline cracks early. Give me a season and folks'll start calling me the baker instead of the turnip lady.",
           "Choices": [
             {
               "Text": "You've earned it.",
@@ -1339,7 +1339,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "I copy texts for the village. Bring me a grimoire and I'll make a copy — useful if you want to teach someone else what's in it.",
+          "Text": "Watch the wet ink on the corner there. I copy books and road notes for folks around town — bring me a grimoire if you want a clean spare copy to pass along.",
           "Choices": [
             {
               "Text": "I'd like a copy of this grimoire.",
@@ -1385,7 +1385,7 @@
         },
         {
           "ID": "AboutTheSound",
-          "Text": "I copy what's put in front of me — I don't chase rumors. But if the elder went quiet at a sound like that, I'd sooner have it written down before it wears smooth in the telling. Sari, was it? Twice, or once? ...No matter. I've made a note. If it comes again, tell me the hour.",
+          "Text": "I don't usually bother with rumors, but if the elder went dead quiet over a sound from the river, I want it written down before everyone starts embellishing it. Sari, right? Once or twice? Either way, I jotted the time down. Tell me if you hear it again.",
           "Choices": [
             {
               "Text": "I will.",
@@ -1395,7 +1395,7 @@
         },
         {
           "ID": "Explain",
-          "Text": "Knowledge shouldn't live in just one pair of hands. You find a grimoire, I make a clean copy. Then you can give the copy to someone who needs it — a keeper, a healer, whoever might put the knowledge to use.",
+          "Text": "Simple — if only one person has a book and they drop it in a creek, everybody's out of luck. Bring me a grimoire, I make a neat copy, and you can hand the copy to whoever needs it.",
           "Choices": [
             {
               "Text": "That sounds useful.",
@@ -1405,7 +1405,7 @@
         },
         {
           "ID": "CopyConfirm",
-          "Text": "Let me see what you have... Yes, I can copy this. It'll take a moment.",
+          "Text": "Let's have a look... yeah, clean hand, easy to read. Give me just a minute.",
           "Choices": [
             {
               "Text": "Please, make the copy.",
@@ -1425,7 +1425,7 @@
         },
         {
           "ID": "AfterCopy",
-          "Text": "A faithful copy, ready for study. The original is yours to keep, of course.",
+          "Text": "There you go — fresh copy, dry enough to pack, and you still keep your original.",
           "Choices": [
             {
               "Text": "Thank you.",
@@ -1435,7 +1435,7 @@
         },
         {
           "ID": "WildernessReports",
-          "Text": "These are old reports from the wilderness. Some places are a long way from here. I can put a report in your travel notes, but I cannot tell you what remains there now.",
+          "Text": "Got a stack of old travelers' notes from out past the fields. Some of them are a long walk away, and I can't promise things still look the same out there, but I can jot them into your travel notes.",
           "Choices": [
             {
               "Text": "Back.",
@@ -1445,7 +1445,7 @@
         },
         {
           "ID": "RegionOverview",
-          "Text": "I can mark nearby settlements in your travel notes. Directions start here; use the world map to travel.",
+          "Text": "I can mark the nearby towns in your travel notes. Directions start from right here — check your world map once you head out.",
           "Choices": [
             {
               "Text": "Back.",
@@ -1460,7 +1460,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "There is water. There is shade. Sit, and be named a guest. For three days what is mine is between us: the fire's side, the bread's half, the wall at your back while you sleep.",
+          "Text": "Water first. Sit down out of the sun. Stay three days as my guest if you want — fire, bread, and a safe wall at your back. We can talk after.",
           "Choices": [
             {
               "Text": "What happened to the guest's word?",
@@ -1546,7 +1546,7 @@
         },
         {
           "ID": "Named",
-          "Text": "Done. For three days I will not ask your road, nor your burden, nor your name if you keep it. If your enemy comes to my cloth he will find me between you. On the third day I will ask you three things, and you may answer, or go — but go spoken, guest.",
+          "Text": "Good. For three days I won't ask where you're going, what you carry, or even your name. If someone's chasing you, they stop at my tent rope. On the third day I'll ask three questions. Leave before then if you like, just say goodbye out loud.",
           "Choices": [
             {
               "Text": "The cloth over us.",
@@ -1556,7 +1556,7 @@
         },
         {
           "ID": "RefusedWell",
-          "Text": "Refused well. A no said aloud owes nothing. Water before you go, then — the water is not part of the asking.",
+          "Text": "Good — glad you said it plain. Take a drink of water anyway before you walk back into the heat.",
           "Choices": [
             {
               "Text": "Thank you.",
@@ -1566,7 +1566,7 @@
         },
         {
           "ID": "TheCloth",
-          "Text": "Three days, absolute. Whoever you are, whatever you did, whoever is behind you. They can wait at the edge of the camp and learn patience. Breaking it is the one thing we do not forgive — not the guest who breaks it, and not the host.",
+          "Text": "Three days safe, no exceptions. Doesn't matter who you are or who's hunting you — they wait outside the camp. Only rule we never forgive is breaking that truce, guest or host.",
           "Choices": [
             {
               "Text": "Then name me guest.",
@@ -1592,7 +1592,7 @@
         },
         {
           "ID": "Oath",
-          "Text": "Then hear the whole of it before you answer. Sworn, you are host wherever you stand. Whoever reaches for your hem is your guest for three days: your enemy, if it is your enemy who reaches. No person may harm them, and you may not. Break it, as guest or as host, and no tent will lift a cloth for you again.",
+          "Text": "Make sure you mean it first. Once you swear, you're a host wherever you stand. Anyone who grabs your hem gets three days safe — even an enemy. Nobody touches them, especially not you. Break it once and every tent out here shuts its flap on you.",
           "Choices": [
             {
               "Text": "I swear it.",
@@ -1616,7 +1616,7 @@
         },
         {
           "ID": "Sworn",
-          "Text": "Sworn. From now, whoever takes your hem is your guest, and a host does not say no to a claim. The water and the shade you have are theirs for three days, as mine were yours.",
+          "Text": "Done. From now on, if someone claims your hem, they're your guest for three days. You don't turn them away.",
           "Choices": [
             {
               "Text": "The cloth over us.",
@@ -1626,7 +1626,7 @@
         },
         {
           "ID": "OathRefusedWell",
-          "Text": "Refused, and said. Nothing is owed. If you come back to swear, come back meaning yes.",
+          "Text": "Fair no. Nothing owed. Come back if you change your mind.",
           "Choices": [
             {
               "Text": "I will.",
@@ -1636,7 +1636,7 @@
         },
         {
           "ID": "NoCloth",
-          "Text": "You broke a cloth. Every tent knows it. There is no cloth here for you, and no water, and no shade. Go now, while you still have what you carried in.",
+          "Text": "You broke the truce. Every camp knows. No shade here, no water, no roof. Walk on.",
           "Choices": [
             {
               "Text": "I go.",
@@ -1646,7 +1646,7 @@
         },
         {
           "ID": "HostCounsel",
-          "Text": "As host: whoever takes your hem is guest for three days, and you do not ask their road before the third. No person harms them under your cloth, and you least of all. Someone who means you harm will take the hem only when beaten. That is still a claim, and it binds you the same.",
+          "Text": "Simple rule: anyone who claims your hem is safe for three days, and you don't pry until day three. Even if they were fighting you a minute before, a claim still counts.",
           "Choices": [
             {
               "Text": "Back to my other questions.",
@@ -1660,7 +1660,7 @@
         },
         {
           "ID": "WellmeetGuestWord",
-          "Text": "Her word reached the First Tent. That's why I came. Under the cloth she owes me no answers before the third day. Harl's kin have a right to be heard, too. The host who sent you will want your news.",
+          "Text": "Word got back to the First Tent, so I came. While she's under the cloth she owes no answers till day three — though Harl's family deserves a fair hearing too. Let the host who sent you know I'm here.",
           "Choices": [
             {
               "Text": "Back to my other questions.",
@@ -1675,7 +1675,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Do not ask my road. That is a question for the third day, and it is not the third day. Are they still out there?",
+          "Text": "Don't ask where I'm headed — isn't day three yet. Are they still out there?",
           "Choices": [
             {
               "Text": "They are. Stay behind me.",
@@ -1693,7 +1693,7 @@
         },
         {
           "ID": "Behind",
-          "Text": "Behind you, then. I will not lift a hand to them while I am under your cloth. That is my half of it.",
+          "Text": "Right behind you. I won't throw a punch while I'm under your roof. That's my half of the deal.",
           "Choices": [
             {
               "Text": "Rest.",
@@ -1703,7 +1703,7 @@
         },
         {
           "ID": "Who",
-          "Text": "People I owe a debt that was not mine to owe. The cloth does not ask whose it was. Neither should you, today.",
+          "Text": "Folks trying to collect someone else's debt from me. Cloth doesn't ask whose fault it is, and neither should you today.",
           "Choices": [
             {
               "Text": "Today I will not.",
@@ -1718,7 +1718,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Salt off the pans, weighed fair. The Concord carts it, the Curation buys it, and it starts here at my scales. If you have Pale-Salt, I will weigh it against standing with the tents.",
+          "Text": "Fresh salt off the flats, honest scales. Concord hauls it, Curation buys it, and we dig it right here. Bring me Pale-Salt and the tents will remember you.",
           "Choices": [
             {
               "Text": "Weigh this salt. [sell Pale-Salt]",
@@ -1748,7 +1748,7 @@
         },
         {
           "ID": "Weighed",
-          "Text": "Entered. The tents remember who feeds the scales.",
+          "Text": "Good weight. The camps remember who helps at the scales.",
           "Choices": [
             {
               "Text": "More where that came from.",
@@ -1762,7 +1762,7 @@
         },
         {
           "ID": "TheChain",
-          "Text": "Out of the pans by our hands. Onto the carts by the Concord's — they move it under guest-right; in the Beating our claim wins and they know it. The Curation buys the far end for their vaults. Everyone eats a little of the price on the way. That is the whole of it.",
+          "Text": "We scrape it off the pans. Concord wagons haul it out — and out here in the Beating they follow our rules, not theirs. Curation buys the far end for their vaults. Everybody takes a cut along the road.",
           "Choices": [
             {
               "Text": "Back to the scales.",
@@ -1777,7 +1777,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Recension the Eleventh, day four-thousand-and-counting; the count is in the tent and the count is right. You are not in my attribution table. State your errand and I will enter it as claimed, not as confirmed.",
+          "Text": "Wait — don't step on that drying sheet! Eleventh expedition out here, day four thousand and something — I'd have to check the tent tally to be exact. Anyway, you're not on our list. What brings you out to the bog?",
           "Choices": [
             { "Text": "What do the bodies say?", "Target": "Bodies" },
             { "Text": "What is a Recension?", "Target": "Order" },
@@ -1786,7 +1786,7 @@
         },
         {
           "ID": "Bodies",
-          "Text": "Nothing. The READINGS say -- and a reading is entered as the expedition's, never as the body's. Attribution before assertion. That is the whole Order, whatever the juniors tell you after dark.",
+          "Text": "Oh, the bodies don't talk — we write down our own notes about them and sign our names so nobody confuses our guesses with fact. Attribution before assertion, they drill that into us from day one.",
           "Choices": [
             { "Text": "Noted, as claimed.", "Target": "Start" },
             { "Text": "Farewell.", "Target": "End" }
@@ -1794,7 +1794,7 @@
         },
         {
           "ID": "Order",
-          "Text": "The eleventh attempt to read what the Ledger holds, is what. Ten recensions before us entered their findings; we keep their pages and correct them in the margin, signed. The peat does not mind how long we take.",
+          "Text": "Just means we're the eleventh team sent out to read what's preserved in this bog. Ten teams before us wrote notebooks, and we compare ours against theirs in the margins. Peat isn't going anywhere, so we take our time.",
           "Choices": [
             { "Text": "Back to your count.", "Target": "Start" },
             { "Text": "Farewell.", "Target": "End" }
@@ -1807,7 +1807,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Mind the stakes. Everything numbered is somebody's -- was somebody's -- is somebody's. We are still deciding the tense, and until we decide, you walk between the lines.",
+          "Text": "Watch the stakes — stay on the planks. Every tag out here marks a person, and I haven't finished numbering the east row.",
           "Choices": [
             { "Text": "Are they dead?", "Target": "Status" },
             {
@@ -1820,7 +1820,7 @@
         },
         {
           "ID": "Status",
-          "Text": "The file does not use your word. The file says: continuing. Every entry in my ledger ends the same way -- Status: continuing -- and I have not been given cause to write anything else. Outside the camp you may think what you like.",
+          "Text": "We don't use that word on the forms. Every line in this book ends the same way: Status: continuing. Think whatever you want once you're off the planks.",
           "Choices": [
             { "Text": "Continuing. All right.", "Target": "Start" },
             { "Text": "Farewell.", "Target": "End" }
@@ -1828,7 +1828,7 @@
         },
         {
           "ID": "Carriage",
-          "Text": "Carriage, if your back is honest. One intake, sealed by my hand, for the window at Marrowstye. The Concord will not touch it -- their own paper, Clause the fifth: 'The Concord will not carry: unboxed spores; bodies not sealed to Curation intake standard; anything that sings; anything the Bower-Folk have asked after twice.' Mine IS sealed to standard, but the clause has made them careful of the whole category. So it goes by a person. You.",
+          "Text": "Yeah, if you've got a strong back. One sealed bog body needs to go to the Marrowstye desk. Concord drivers won't touch it — keep waving their own form at me, Clause the fifth: 'The Concord will not carry: unboxed spores; bodies not sealed to Curation intake standard; anything that sings; anything the Bower-Folk have asked after twice.' This one IS sealed right, they're just skittish. So I need a walker. Interested?",
           "Choices": [
             {
               "Text": "I will carry it.",
@@ -1844,14 +1844,14 @@
         },
         {
           "ID": "Accepted",
-          "Text": "Entered: one intake, in carriage, by hand. Walk it dry, keep the seal whole, and give it to the clerk at the window -- no one else. The entry stays open until the window closes it.",
+          "Text": "Logged: one sealed body, carried by hand. Keep it dry, don't break the wax, and drop it straight at the Marrowstye window — nobody else. Clerk there pays you.",
           "Choices": [
             { "Text": "To Marrowstye, then.", "Target": "End" }
           ]
         },
         {
           "ID": "CarriageRefused",
-          "Text": "Refused well. A no said aloud files clean -- better a clean no than a carriage that turns back. The stakes will still be here if your back changes its mind.",
+          "Text": "Clear no. Better than taking the bundle and dumping it in a ditch. Stakes'll still be here if your back feels braver later.",
           "Choices": [
             { "Text": "Noted.", "Target": "Start" },
             { "Text": "Farewell.", "Target": "End" }
@@ -1864,7 +1864,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Cut, stack, dry, burn. The peat pays twice -- once as warmth, once as what it gives up. Mind where you put your feet; the trench is deeper than it reads.",
+          "Text": "Watch your step — mud trench is deeper than it looks. Cut, stack, dry, burn. That's the whole day out here.",
           "Choices": [
             { "Text": "What happens when you find one? A body.", "Target": "Found" },
             { "Text": "Farewell.", "Target": "End" }
@@ -1872,7 +1872,7 @@
         },
         {
           "ID": "Found",
-          "Text": "We stop the cut and we mark it, and then Sumphold argues. The Concord pays for the Bog-Taken -- pays well -- and the coin spends. Some of us will not touch that coin. Some of us load the boat. Two answers in one mouth; that is this town on the subject, and I will not pretend it is settled.",
+          "Text": "We stop digging, stick a pole in the bank, and then Sumphold starts arguing. Concord pays real good money for a preserved body, and folks need winter flour. Half the town won't touch that coin; the other half loads the boat. Two answers in one mouth — we've been fighting about it my whole life.",
           "Choices": [
             { "Text": "And you? Which answer?", "Target": "Which" },
             { "Text": "Farewell.", "Target": "End" }
@@ -1880,7 +1880,7 @@
         },
         {
           "ID": "Which",
-          "Text": "I cut peat. The day I answer that out loud, I will answer it to the one in the trench first.",
+          "Text": "I just cut peat. If I ever make up my mind out loud, I'll tell the person in the mud before I tell a stranger.",
           "Choices": [
             { "Text": "Fair enough.", "Target": "Start" },
             { "Text": "Farewell.", "Target": "End" }
@@ -1893,7 +1893,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "The window is open. State your business as it appears on your paper; if it does not appear on paper, state it slowly.",
+          "Text": "Window's open. If you've got a slip, put it on the counter. If you don't, keep it short.",
           "Choices": [
             {
               "Text": "[Deliver] One intake, sealed, from the Drowned Ledger.",
@@ -1947,7 +1947,7 @@
         },
         {
           "ID": "Delivered",
-          "Text": "Seal whole. Stamp true. Received: one entry, in continuation. Your fee is counted -- take it without counting it back at me, please, the window has a queue even when you cannot see one. Status: continuing.",
+          "Text": "Wax intact. Stamp matches. Logged. Here's your twenty-five drams — already counted, please don't hold up the window counting them back. Status: continuing.",
           "Choices": [
             {
               "Text": "Continuing.",
@@ -1957,7 +1957,7 @@
         },
         {
           "ID": "ReceivingHall",
-          "Text": "Marrowstye receives the Curation's regional intakes. Doreth tends the salt; Ivrin keeps the index. Two subjects arrived with their receiving slips transposed. Their wrist labels and the low bay labels identify the arrangement; the receiving index records its certification. You may help without a courier docket. The old wing is a separate matter: inspection gallery, holding chamber, incomplete cure. Read the maintenance placard before touching its gates.",
+          "Text": "Marrowstye handles regional drop-offs. Doreth works the salt, Ivrin keeps the index. Two bodies came in with their slips swapped — check their wrist tags against the low bay labels and the receiving index if you want to lend a hand. The old wing's a different headache: inspection gallery, holding chamber, bad cure. Read the wall placard before touching those gates.",
           "Choices": [
             {
               "Text": "Back to the window.",
@@ -1971,7 +1971,7 @@
         },
         {
           "ID": "NoPaper",
-          "Text": "No delivery, then. The receiving hall is open. Doreth tends the subjects; Ivrin keeps their final remarks. The index records whether the transposed receiving positions have been corrected. The old wing's service passage can be approached without a courier paper. That is access, not clearance. Read its placard.",
+          "Text": "No drop-off, then. Hall's open — Doreth handles the salt, Ivrin keeps the last words, and the index shows if those swapped bays got sorted out. You can walk up to the old wing's service passage without a slip, just read the placard before opening anything.",
           "Choices": [
             {
               "Text": "Good day.",
@@ -1986,7 +1986,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "The post is open. Cinderhold ledgers: standing. State your business, or take some of ours -- the Concord has paper that needs feet.",
+          "Text": "Hey, door's open — come on in. Cinderhold post is up and running. Looking to buy, ship a crate, or pick up a quick twenty drams running a paper for us?",
           "Choices": [
             {
               "Text": "Is there work?",
@@ -2011,7 +2011,7 @@
         },
         {
           "ID": "Contract",
-          "Text": "A writ. One page, one posting. The tendrils at the grove edges have crossed the surveyed line, and the notice sets the pruning date. Carriage and posting, twenty drams on report -- on report, mind, not on promises. The Choir will not thank you, and the Concord does not require that they do.",
+          "Text": "Easy job, fast coin. The Choir's tendrils crept over the property line out by the groves again, so Tally wants a pruning notice posted before the cutters go out. Walk it over, hand it to a tendril, come tell me it's done — twenty drams cash when you get back. Yeah, they'll be grumpy about it, that's why it pays twenty.",
           "Choices": [
             {
               "Text": "I will post it.",
@@ -2044,14 +2044,14 @@
         },
         {
           "ID": "Accepted",
-          "Text": "Entered. Post it where the grove can read it -- the tendrils read everything, which is half our difficulty. Keep the seal whole until it is up. The fee is counted when the posting is confirmed.",
+          "Text": "Great! Hand it straight to a tendril at the grove edge — don't worry, they read fine — and keep the wax seal intact till you get there. Come right back for your twenty drams.",
           "Choices": [
             { "Text": "To the groves, then.", "Target": "End" }
           ]
         },
         {
           "ID": "RefusedAlready",
-          "Text": "The margin already holds your no; I do not charge a man twice for the same sentence. The paper is still here, and so are you. Take it or do not.",
+          "Text": "Relax, I already wrote your no down the first time — I'm not docking you twice for the same opinion. Notice is still sitting on the desk if you change your mind.",
           "Choices": [
             { "Text": "Back.", "Target": "Start" },
             { "Text": "Farewell.", "Target": "End" }
@@ -2059,14 +2059,14 @@
         },
         {
           "ID": "RefusedAloud",
-          "Text": "Noted, aloud, in the margin. The Concord respects a clean refusal and prices it accordingly -- the ledger holds both columns. The paper will find other feet.",
+          "Text": "Alright, fair enough — at least you said it straight instead of walking off with my paper. I'll find another pair of boots for it.",
           "Choices": [
             { "Text": "Farewell.", "Target": "End" }
           ]
         },
         {
           "ID": "Reported",
-          "Text": "Confirmed by the return-mark on the seal. Twenty drams, counted true -- take them without counting them back at me. The Concord remembers feet that finish.",
+          "Text": "Beauty — seal mark came back clean. Here's your twenty drams, right on the dot. Always happy to pay somebody who actually finishes an errand.",
           "Choices": [
             { "Text": "Farewell.", "Target": "End" }
           ]
@@ -2078,7 +2078,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Condition: sound. The salt has held. Meret and Osren arrived together; their receiving slips did not. The receiving index keeps the correction. In the old wing we are still attending to something that has not held.",
+          "Text": "Salt's holding fine on these two. Meret and Osren arrived on the same cart, except somebody swapped their slips on the road. Index tracks the fix. Old wing's a worse mess — cure didn't hold in there.",
           "Choices": [
             {
               "Text": "What has been put in the wrong place?",
@@ -2108,7 +2108,7 @@
         },
         {
           "ID": "Filing",
-          "Text": "The names are retained as cross-references. The subjects are filed under their last words. Read each wrist label and the two low bay labels. Haul each body onto its matching bay, then let go and check the receiving index. The counterfoil releases the correction kit in the supply cabinet. Please move the subjects, not the labels.",
+          "Text": "Bodies are filed by their last words, not their names. Check each wrist tag against the two low bay labels, haul each body onto its matching bay, let go, and check the receiving index. That releases the kit in the supply cabinet. Move the bodies, please — don't peel the labels.",
           "Choices": [
             {
               "Text": "Another question.",
@@ -2122,7 +2122,7 @@
         },
         {
           "ID": "Preservation",
-          "Text": "A body is a record that cannot make another copy of itself. We keep what remains. Salt in the eyes, salt in the joints, no damp admitted. Meret's thimble stays with Meret. It has no bearing on the index, but it came with the hand.",
+          "Text": "Because you can't reprint a person. Salt in the eyes, salt in the joints, keep the damp out. Meret's thimble stays with Meret — doesn't help the index any, just came in her pocket.",
           "Choices": [
             {
               "Text": "Did they agree to this?",
@@ -2140,7 +2140,7 @@
         },
         {
           "ID": "Consent",
-          "Text": "These were received after their lives had ended. The Catchers preserve people who have not agreed to become entries. They were expelled. The old wing has not lost their fittings. We have changed its use.",
+          "Text": "They arrived after life ended. Catchers are the ones who salt people while they're still kicking, and we threw them out for it. Their old wing's still out back, we just stopped using it their way.",
           "Choices": [
             {
               "Text": "Another question.",
@@ -2154,7 +2154,7 @@
         },
         {
           "ID": "Quarantine",
-          "Text": "Condition: incomplete. Method: enclosure. The Bloom entered before the salt set. We have recorded movement; we have not recorded a return of the person. The inspection key is in the supply cabinet. The gallery service gate has no lock. The holding chamber's escape gate was left broken; inspect its condition before releasing anything. Keep the gallery's doors to the outside closed while using the service passage. You are not required to go in.",
+          "Text": "Bad cure. Bloom got into the body before the salt set, so it moves around — doesn't mean the person came back. Key's in the supply cabinet. Gallery service gate has no lock, and the holding chamber's escape gate is busted, so check it before letting anything out. Keep the outer gallery doors shut if you use the service passage. Nobody's making you go in.",
           "Choices": [
             {
               "Text": "Another question.",
@@ -2168,7 +2168,7 @@
         },
         {
           "ID": "Carriage",
-          "Text": "Tent-Right supplies salt. Concord carriers bring it and take onward consignments. Marrowstye receives, dries and indexes. The larger chambers receive the indexed. We keep a carriage copy so that a person cannot become a missing parcel between two correct accounts.",
+          "Text": "Tent-Right digs the salt. Concord carts bring it here and haul finished bodies onward. We dry, tag, and keep copies of every slip so nobody turns into a lost crate between towns.",
           "Choices": [
             {
               "Text": "Another question.",
@@ -2182,7 +2182,7 @@
         },
         {
           "ID": "Annex",
-          "Text": "The old wing has an inspection gallery, a separate holding chamber, and a masonry service passage around the occupied floor. The gallery holds our interrupted work. The chamber can hold the growth, if you get it there and close both its gates. It follows movement, but once the tendril draws back it lashes along that line. There is a pause afterward. The slab can take the lash if you put its stone between you. The passage gives you another approach; it does not make either room safe.",
+          "Text": "Old wing has three parts: the inspection gallery, a separate holding chamber, and a stone service passage wrapping around the back. You can lock the growth inside the holding chamber if you lure it across and shut both gates. It follows movement, pulls its tendril back, then lashes straight down that line — then pauses. Put the stone slab between you to block the hit. Service passage gives you a way around, not a guarantee.",
           "Choices": [
             {
               "Text": "What should I prepare first?",
@@ -2204,7 +2204,7 @@
         },
         {
           "ID": "AnnexPreparation",
-          "Text": "The vestibule maintenance rack was stocked with two sound timber lengths. Those, or other sound lengths you carry, can brace the holding escape gate. Inspect the service passage before opening quarantine. Repair the broken holding escape gate with both lengths, then make sure you can operate it. Keep the gallery doors to the outside shut while circling through the passage. Draw the growth fully across the transfer threshold, then close that gate before leaving the chamber by the repaired service gate. Close the service gate behind yourself. You will have to judge its movement. Do not wait in a threshold you mean to shut.",
+          "Text": "Grab the two solid timbers off the vestibule rack — or bring your own — to fix the broken holding chamber escape gate first. Walk the service passage before opening quarantine, patch that gate with both timbers, and test the latch. Keep the outer gallery doors shut while you circle around. Pull the growth all the way past the transfer gate, shut it, duck out the repaired service gate, and shut that behind you too. Don't stand in a doorway you're trying to close.",
           "Choices": [
             {
               "Text": "What if I destroy it instead?",
@@ -2222,7 +2222,7 @@
         },
         {
           "ID": "AnnexLoss",
-          "Text": "Then the growth and the vessel are both lost. I will not tell you that an empty room is the same as a successful treatment. I will not tell you to let it into the yard, either. Enclosure leaves us a dangerous subject to tend. Destruction leaves us none. The difference is yours to consider; the people outside those doors are not a test material.",
+          "Text": "Then we lose both the growth and the body. Won't pretend an empty room counts as a fix, and won't tell you to let it loose in the yard either. Locking it up gives us a mess to tend; killing it ends the file. Your call — just keep it off the folks outside.",
           "Choices": [
             {
               "Text": "Back to the wing.",
@@ -2245,7 +2245,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Two names, two positions, two exact final remarks. Matching totals did not prevent the subjects arriving under each other's labels. That is why we check the arrangement. The receiving index keeps the certification; I have kept the space beside it clear.",
+          "Text": "Two names, two bays, two sets of last words — and they still showed up under each other's tags. That's why we double-check. Receiving index is right there; I left room beside it so you can read.",
           "Choices": [
             {
               "Text": "Who were the two people whose labels got switched?",
@@ -2275,7 +2275,7 @@
         },
         {
           "ID": "Subjects",
-          "Text": "Meret Pell: \"No, the other one.\" Osren Vale: \"Leave the door open.\" They are filed verbatim. We cannot ask which other one, or which door. A relative supplied the thimble. The blue thread was already there. Both details are retained.",
+          "Text": "Meret Pell: \"No, the other one.\" Osren Vale: \"Leave the door open.\" Word for word. No idea which other one or which door. Family sent Meret's thimble; blue thread was already on the sleeve. We kept both.",
           "Choices": [
             {
               "Text": "Another question.",
@@ -2289,7 +2289,7 @@
         },
         {
           "ID": "Labels",
-          "Text": "Then the bodies would agree with the labels and disagree with the index. Amending the index requires the original discrepancy; moving the discrepancy requires another form. Moving the subjects requires care. Doreth says care is available here.",
+          "Text": "No — then the tags would match the wrong bays and fight the index book, which means filling out three correction sheets. Easier to just move the bodies carefully.",
           "Choices": [
             {
               "Text": "Another question.",
@@ -2303,7 +2303,7 @@
         },
         {
           "ID": "Continuing",
-          "Text": "That is the closing status. A completed treatment is not a completed record. The first file still has no last words under which to enter it. It is kept apart, under \"unrecorded.\" I was told not to improve this.",
+          "Text": "Means the shelf stays open. Even after the salt sets, the record isn't closed. The very first file in the whole vault has no last words at all — sits alone under \"unrecorded.\" Seniors told me not to tidy it.",
           "Choices": [
             {
               "Text": "Another question.",
@@ -2317,7 +2317,7 @@
         },
         {
           "ID": "Tools",
-          "Text": "The stamp belongs to the desk. I have custody of it. The rake belongs to the salt bench until issued; the issued one is in the cabinet. Its teeth are blunt, so a slip should disturb the salt before it disturbs the subject. That was a correction to the old design.",
+          "Text": "Stamp belongs to the desk, not me. Salt rake belongs to the bench; spare's in the cabinet. Teeth are blunt on purpose so if your hand slips you scrape salt instead of skin.",
           "Choices": [
             {
               "Text": "Another question.",
@@ -2331,7 +2331,7 @@
         },
         {
           "ID": "Annex",
-          "Text": "The inspection gallery was a place for work. The holding chamber was a place for unresolved intakes. The service passage was to keep those two uses apart. The broken escape gate made the separation unreliable; the gallery's outer doors now do the work of the whole wing. Please keep them closed while you look around. The placard records the repairs and the two gates a holding chamber requires. Dressing and work supplies are in the near cabinet; the ink botanicals are in a second case beyond the slab. A person can recover one without recovering the other. I have added a column for that possibility.",
+          "Text": "Inspection gallery was for salt work, holding chamber was for bad cures, and the service passage kept them apart. Since the escape gate broke, the gallery's outer doors are the only thing keeping the yard safe — keep them shut. Placard lists the gate fix. Work gear's in the near cabinet; ink herbs are in a second case past the slab. You can grab one without the other. I added a column for that.",
           "Choices": [
             {
               "Text": "Who was the incomplete subject?",
@@ -2353,7 +2353,7 @@
         },
         {
           "ID": "AnnexSubject",
-          "Text": "Reth Ansel. Cartwright. Last words witnessed: \"Leave that piece; it will mend.\" Received after life had ended. The intake description mentions a cuff repaired first in red thread, then in blue. Damp interrupted the cure; Bloom entered the vessel. Later movement is filed separately from the last words. Otherwise the entry would never end, and we would be crediting Reth with things the growth has done.",
+          "Text": "Reth Ansel, cartwright. Last words: \"Leave that piece; it will mend.\" Came in with a sleeve patched in red thread, then blue. Damp spoiled the salt and Bloom moved in. We log the movement separately from his last words — otherwise we'd be blaming Reth for what a weed is doing.",
           "Choices": [
             {
               "Text": "Does enclosure complete the treatment?",
@@ -2371,7 +2371,7 @@
         },
         {
           "ID": "AnnexContinuing",
-          "Text": "No. A closed door is not a cure. If the growth remains inside the holding chamber, the gallery can be entered without sharing its floor. The subject is still incomplete. If the vessel is destroyed, that must be entered instead. Neither condition gives us permission to write that Reth has returned.",
+          "Text": "No. Shutting a door isn't a cure. Locks the growth in the holding chamber so we can walk into the gallery safely, that's all. If you destroy it, I log that instead. Either way, Reth hasn't come back.",
           "Choices": [
             {
               "Text": "Back to the wing.",
@@ -2389,7 +2389,7 @@
         },
         {
           "ID": "AnnexSupplies",
-          "Text": "The last inventory lists two sootroot pulps and pitchpod resin, fire clay, a sumpsieve dressing and protective gloves in the recovery cabinet. Check what remains; an inventory is not a replenishment. The pulp and resin can be prepared at my public ink desk. Clay repairs suitable masonry. The dressing treats ordinary poison and bleeding; it does not treat the Bloom. Those are work supplies to recover, not something I can issue from a promise. A dangerous floor remains dangerous when it has useful things on it.",
+          "Text": "Last count had two sootroot pulps, pitchpod resin, fire clay, a sumpsieve dressing, and work gloves in the recovery cabinet — assuming nothing spoiled. Pulp and resin mix at my public ink desk. Clay patches masonry. Dressing helps ordinary poison and cuts, not the Bloom. Fair warning: useful supplies sitting on a bad floor don't make the floor safe.",
           "Choices": [
             {
               "Text": "Who was the incomplete subject?",

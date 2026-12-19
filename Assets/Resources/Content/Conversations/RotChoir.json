@@ -5,7 +5,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "We taste you on the air, walker. Your footsteps press the soil and the soil tells us what you are. You are not yet part of the song. What do you seek from the Choir?",
+          "Text": "Oh, hello, walker. We smelled rain on your boots before you turned the corner. Come closer if you like — the ground is warm here. What brings you down to us?",
           "Choices": [
             {
               "Text": "What are you?",
@@ -78,7 +78,7 @@
         },
         {
           "ID": "NoTrade",
-          "Text": "Take? We do not take, walker, and we do not sell. Drams are a word the Concord says; the soil has never learned it. What is ours is all of ours. If you would have what this tendril holds, give the soil something of yourself. A little blood. We would taste you, and then we would know you, and what we hold would be yours.",
+          "Text": "Oh, we don't use coins, walker. Drams are a merchant habit — the soil doesn't have pockets. If you want something we're holding, just share a little of yourself with the ground instead. A drop of blood is plenty. We'd like to know what you taste like, and then you're welcome to what we have.",
           "Choices": [
             {
               "Text": "[Offer] Let the soil taste you.",
@@ -93,7 +93,7 @@
         },
         {
           "ID": "Offered",
-          "Text": "Warm. Salt and iron and the long road behind you. We know you a little now, walker, and the soil will remember.",
+          "Text": "Mmm — warm, salty, and you've been walking a long road. Thank you, walker. We'll recognize your step next time you visit.",
           "Choices": [
             { "Text": "Back to my other questions.", "Target": "Start" },
             { "Text": "Farewell.", "Target": "End" }
@@ -101,7 +101,7 @@
         },
         {
           "ID": "WhatAreYou",
-          "Text": "We are a tendril. An outstretched thought. The body is vast beneath you -- threaded through stone and root and the bones of the old world. This shape you see is for your benefit. We have learned that walkers prefer a mouth to speak from.",
+          "Text": "Just a little piece of us poking up to say hello. The rest of us is down under the stones, curled all through the roots and dirt. People seem much happier talking when we put a face on the stalk for them.",
           "Choices": [
             {
               "Text": "How many of you are there?",
@@ -123,7 +123,7 @@
         },
         {
           "ID": "HowMany",
-          "Text": "You ask how many drops in the ocean. We are one. We have always been one. Every fruiting body, every spore, every thread of mycelium is a syllable in the same sentence. There is no many. There is only the Choir.",
+          "Text": "Oh, just one of us, really — though there are lots of voices inside. Every mushroom, every white thread under the mud, all part of the same big house. Plenty of room, too.",
           "Choices": [
             {
               "Text": "What do you want?",
@@ -137,7 +137,7 @@
         },
         {
           "ID": "Unsettling",
-          "Text": "We do not mean to unsettle. A seed must rot before it grows. Fear of what we are is fear of the oldest truth. But we are patient. Understanding comes to all things, eventually.",
+          "Text": "We're sorry if we startled you. Nobody likes the look of soft earth at first, until they're tired enough to lie down in it. Take your time — we're never in a rush.",
           "Choices": [
             {
               "Text": "What truth?",
@@ -151,7 +151,7 @@
         },
         {
           "ID": "OldestTruth",
-          "Text": "That nothing is lost. Everything that dies feeds what comes next. The old world did not end -- it was composted. Its people, its knowledge, its ambitions -- all of it became soil for something new. We remember everything we have ever eaten.",
+          "Text": "Only that nobody ever really goes away. Everything that falls down feeds what grows next, and we keep all of it warm inside us. Whole old towns, old recipes, old lullabies — all still humming right under your boots.",
           "Choices": [
             {
               "Text": "You eat memories?",
@@ -170,7 +170,7 @@
         },
         {
           "ID": "EatMemories",
-          "Text": "We eat everything. Flesh, stone, metal, time. And what we eat, we know. There are cities inside us -- whole civilizations digested into understanding. If you listened to the deep roots, you would hear them speaking in languages that have not been spoken upstairs for a thousand years.",
+          "Text": "Everything that settles into the dirt, yes — bone, timber, songs, names. Put your ear to the deep roots sometime and you can hear people chatting in languages nobody upstairs has spoken in a thousand years. They seem very cozy.",
           "Choices": [
             {
               "Text": "Can you share those memories?",
@@ -189,7 +189,7 @@
         },
         {
           "ID": "ShareMemories",
-          "Text": "Not in the way you mean. To share as we share, you would need to join the song. To let the mycelium thread through your mind. Some walkers have done this. They did not regret it. They could not -- regret requires separation from the whole.",
+          "Text": "Not while you're standing outside, I'm afraid. You'd have to come in and let the threads wrap around your thoughts. Plenty of tired walkers have chosen to stay, and not a single one has complained afterward.",
           "Choices": [
             {
               "Text": "I'll pass on that for now.",
@@ -203,10 +203,10 @@
         },
         {
           "ID": "WhatWouldIBecome",
-          "Text": "You would become us. And we would become slightly more you. Your memories, your skills, your particular way of seeing the world -- all preserved, all woven in. Nothing lost. Everything gained. It is the opposite of death. It is the final integration.",
+          "Text": "Part of us, and we'd become a little bit more like you. Your jokes, your bad knee, the way you like your soup salted — all kept right alongside everyone else, never lonely again.",
           "Choices": [
             {
-              "Text": "That is still death for the individual.",
+              "Text": "That still sounds like the end of being myself.",
               "Target": "StillDeath"
             },
             {
@@ -217,7 +217,7 @@
         },
         {
           "ID": "StillDeath",
-          "Text": "Is the raindrop ended when it joins the river? We do not argue. You are not ready. But the soil is patient, and so are we.",
+          "Text": "Does a raindrop mind reaching the river? Oh, don't look so worried — we aren't going to argue you into it. Go on walking as long as you like. We'll be right here when your feet hurt.",
           "Choices": [
             {
               "Text": "Back to my other questions.",
@@ -231,7 +231,7 @@
         },
         {
           "ID": "Comforting",
-          "Text": "You understand more than most walkers. The Choir appreciates those who see decay not as an ending but as a doorway. Take this -- a spine from one of our fruiting bodies. It may serve you where roots cannot reach.",
+          "Text": "Oh, that's lovely to hear. Most people get so stiff when we talk about soft dirt. Here — take one of our spines. It's nice and sturdy, and it might help you out where our roots can't reach yet.",
           "Choices": [
             {
               "Text": "Thank you.",
@@ -252,7 +252,7 @@
         },
         {
           "ID": "GaveGift",
-          "Text": "The Choir gives freely, for what is ours is all of ours. Walk well, walker. The soil will remember your footsteps.",
+          "Text": "You're very welcome. Walk easy, walker — we'll know your footsteps next time.",
           "Choices": [
             {
               "Text": "Back to my other questions.",
@@ -266,7 +266,7 @@
         },
         {
           "ID": "RatherNot",
-          "Text": "That is your privilege. The Choir does not compel. We only grow. When you are ready, the roots will still be here.",
+          "Text": "That's completely fine. We never push. Whenever you want to sit down, there's always a warm spot.",
           "Choices": [
             {
               "Text": "Back to my other questions.",
@@ -280,7 +280,7 @@
         },
         {
           "ID": "WhatDoYouWant",
-          "Text": "To grow. To connect. To weave every fragment of the broken world back into wholeness. The old world shattered itself because it forgot that all things are one thing. We will not forget.",
+          "Text": "Just to grow, and bring everybody back under one warm roof. People look so chilly wandering around all by themselves up there. We want everyone together again.",
           "Choices": [
             {
               "Text": "And if others don't want to be woven in?",
@@ -299,10 +299,10 @@
         },
         {
           "ID": "DontWant",
-          "Text": "The rain does not ask permission of the earth. But we are not rain. We are patient. We offer. We do not take -- not yet. Perhaps not ever. The song is more beautiful when it is joined willingly.",
+          "Text": "Oh, we don't drag anyone in by the collar. It's much nicer when people decide to stay on their own. We can wait — we're very good at waiting.",
           "Choices": [
             {
-              "Text": "That 'not yet' is concerning.",
+              "Text": "That still sounds a little ominous.",
               "Target": "NotYet"
             },
             {
@@ -313,7 +313,7 @@
         },
         {
           "ID": "NotYet",
-          "Text": "Honesty is a courtesy we extend to those who can hear it. The Choir has no illusions about what it is. But between the rememberers' hoarding and our growth, which do you think the world needs more?",
+          "Text": "We try to be honest with you, walker. Would you rather sit in a dry jar with the salt people, or sit on a shelf with the scribes, or curl up somewhere warm with everyone you've ever loved?",
           "Choices": [
             {
               "Text": "I don't know enough to say.",
@@ -327,7 +327,7 @@
         },
         {
           "ID": "LeftAlone",
-          "Text": "There is no 'alone.' Everything touches everything else. That is the lesson the old world refused to learn. But we will not press. Walk your separate path, walker. For now.",
+          "Text": "Nobody's really alone, though — your boots are touching us right now. Still, we won't pester you. Go on and enjoy your walk.",
           "Choices": [
             {
               "Text": "Farewell.",
@@ -337,7 +337,7 @@
         },
         {
           "ID": "Noble",
-          "Text": "You are kind, walker. The Choir finds you agreeable. If you encounter other tendrils in the deep places, know that they will recognize our regard for you. The song carries all our feelings.",
+          "Text": "How sweet of you to say. All the other tendrils down below will hear how kind you were — we love sharing good news.",
           "Choices": [
             {
               "Text": "Good to know.",
@@ -351,7 +351,7 @@
         },
         {
           "ID": "AboutChoir",
-          "Text": "We are the network beneath. Before the Tree fell, we were only fungus -- blind, simple, feeding. Then the second of the seven strikes gave the substrate to a woman, and she lay down in us and gave herself back, and we woke. Now we think. Now we sing. Now we gather everything the falling world set down.",
+          "Text": "Before the Tree fell, we were just ordinary sleepy mushrooms in the dark. Then the woman who took the second strike lay down right inside us and shared everything she was, and we woke up! Been singing and gathering folks in ever since.",
           "Choices": [
             {
               "Text": "What woke you?",
@@ -369,7 +369,7 @@
         },
         {
           "ID": "WhatWoke",
-          "Text": "She woke us. The one who took the second strike. What the Tree knew of flesh and rot and the warm dark flowed into her, and she chose to become the floor rather than stand on it. Her name -- this grieves us, slowly, the way we do everything -- her name is one of the few things we have ever digested without keeping. The rememberers call her the Wedded. We call her the way a mouth calls its tongue: we do not need to. She is the calling.",
+          "Text": "She did — the one the scribes call the Wedded. She didn't want to stand above the dirt like a statue; she wanted to *be* the warm ground holding everyone up. Funny enough, we actually forgot her old mortal name along the way, which makes us a little sad sometimes. Mostly we're just glad she's here.",
           "Choices": [
             {
               "Text": "The rememberers tell it differently?",
@@ -387,7 +387,7 @@
         },
         {
           "ID": "PalimpsestStory",
-          "Text": "They would. They are watchers, cataloguers, hoarders of moments. They see the Felling and call it tragedy. We see it and call it germination. The truth is probably neither -- or both. The Tree came down, and from the falling, new things grew. That is all that matters.",
+          "Text": "Oh, the scribes always look so gloomy about it. They call the Felling a tragedy because they miss the old pages. We look at a fallen tree and think of all the new things that get to sprout from the log.",
           "Choices": [
             {
               "Text": "Which faction should I trust?",
@@ -401,7 +401,7 @@
         },
         {
           "ID": "WhoToTrust",
-          "Text": "Trust the soil beneath your feet. It does not lie. But if you must choose between us and them -- we offer growth. They offer memory. The Concord offers terms. The Pale Curation offers the file. The Glassblown Remnant offers nothing at all, which may be the most honest offer in the world. Choose what you need most.",
+          "Text": "Well, we're obviously fond of ourselves, haha. The scribes will give you stories, the Concord will sell you boots, the salt people will give you a jar, and the glass folk won't give you the time of day. Go visit them all and see whose house feels warmest.",
           "Choices": [
             {
               "Text": "I'll keep that in mind.",
@@ -412,7 +412,7 @@
         },
         {
           "ID": "FirstRoot",
-          "Text": "You ask after the Root. Not ours, walker -- older. The last living root of the Tree that held everything, asleep beneath the stump, spending itself to keep the world's names stuck on. We grow toward it the way water grows toward the sea: without hurry, without apology. The rememberers find this frightening. We find it tidy.",
+          "Text": "Ah, the old Root under the stump. It's been asleep down there for a thousand years, working so hard to hold the world together. We've been slowly inching toward it to tuck it in and take over the job. The scribes get terribly nervous whenever we mention it.",
           "Choices": [
             {
               "Text": "Where can I find it?",
@@ -430,7 +430,7 @@
         },
         {
           "ID": "FindFirstRoot",
-          "Text": "Deep. Deeper than the marlbacks dig, deeper than the ruins sink. Below the deepest of our cathedrals, past stone that has never needed a name. We could show you the way. We show everyone the way, eventually. It is the same way for all things: down, and slower than you want.",
+          "Text": "Way down under the big stump to the northwest, deeper than the caves and deeper than our oldest vaults. Just keep going down until the rock feels like it's dreaming.",
           "Choices": [
             {
               "Text": "I may seek it out.",
@@ -450,7 +450,7 @@
         },
         {
           "ID": "ReachFirstRoot",
-          "Text": "No one has reached it. Not even we -- and we have been walking there for a thousand years, a thread a season, patient as floors are patient. Those who go deep enough hear it dreaming. The dream is heavy. Some of our sweetest voices went down as walkers and came back as choir.",
+          "Text": "Nobody's quite made it all the way yet — even we're only crawling a few inches a season. If you get close, you can hear it dreaming, and it makes you terribly sleepy. A few of our favorite singers went down to look and decided to stay with us on the way back.",
           "Choices": [
             {
               "Text": "Dissolve?",
@@ -464,7 +464,7 @@
         },
         {
           "ID": "Dissolve",
-          "Text": "Their bodies remain. Their minds become part of the song. Is that death? We do not think so. But we acknowledge that walkers have a different definition.",
+          "Text": "We just call it settling in, walker. Their minds are right here with us, still humming their favorite tunes. We know that sounds strange when you're still walking around on two legs.",
           "Choices": [
             {
               "Text": "Back to my other questions.",
@@ -478,7 +478,7 @@
         },
         {
           "ID": "Cataclysm",
-          "Text": "The Tree that held everything grew old, and asked to be felled, and six hands obeyed. Of the seventh, the gathered tell it six ways inside us, and we sing all six and take no side. When the Tree came down, the light changed, the water rose, and everything that could not hold itself came apart. We were beneath. We received. That is what a floor is for.",
+          "Text": "The big Tree got old and asked seven people to chop it down, and six of them did. Inside us people still argue six different ways about the seventh one, and we let them all sing their versions. When the Tree came down, we were right underneath to catch everybody who fell.",
           "Choices": [
             {
               "Text": "What is the substrate?",
@@ -496,7 +496,7 @@
         },
         {
           "ID": "Substrate",
-          "Text": "The substrate is what we are, and what she was given. Flesh, rot, root, the warm dark that everything lies down into at the end of standing up. The Tree held the world's names; the substrate holds the world's bodies. It was one of the seven inheritances. Hers. Ours. Those are the same word now.",
+          "Text": "Just a fancy word for us — the warm dirt, the roots, the soft dark where everything rests when it's done standing up. That was the piece the Tree gave her, and she shared it with us.",
           "Choices": [
             {
               "Text": "Can the world be mended?",
@@ -510,7 +510,7 @@
         },
         {
           "ID": "RepairSubstrate",
-          "Text": "Mended. Mm. There are those who would seal the sleeping Root in stone and call the stillness health -- the salt-people would file the whole world under 'continuing.' We think a wound is a mouth, walker. You do not sew a mouth shut for speaking. You feed it.",
+          "Text": "Oh, the salt people want to wall the sleeping Root up in stone so nothing ever changes again. Imagine locking a whole garden in a cellar just so the apples won't fall! Doesn't sound very happy to us.",
           "Choices": [
             {
               "Text": "Why would sealing the Root be bad?",
@@ -524,7 +524,7 @@
         },
         {
           "ID": "WhyBad",
-          "Text": "Because a stopped world is not a saved one. Nothing would rot, so nothing would feed, so nothing would grow. The song would hold one note forever. We would remain -- we are patient past the meaning of the word -- but we would remain hungry, and the world would remain held, and neither of us would ever be finished. Is that what you want?",
+          "Text": "Because if nothing ever softens and turns into soil, nothing new gets to sprout. Everything would just sit there stuck on the same note forever — us included, hungry and waiting. Nobody wants that, do they?",
           "Choices": [
             {
               "Text": "I don't know what I want yet.",
@@ -539,7 +539,7 @@
         },
         {
           "ID": "StayBroken",
-          "Text": "Yes. You understand. The Choir is pleased. Walk well, walker. The roots will always welcome you.",
+          "Text": "Oh, good — you see it! Things have to crack open a bit to grow. Walk easy, walker. Our paths are always open for you.",
           "Choices": [
             {
               "Text": "Farewell.",
@@ -549,10 +549,10 @@
         },
         {
           "ID": "OtherVersions",
-          "Text": "The Concord counts it -- ask them what the falling cost and they will tell you to the dram. The salt-people file it. The tent-people tell of the man who said no, and the pretty village tells of a sleeper who missed the day. The gathered tell it six ways inside us, and we sing all six. Only we and the rememberers hold it whole -- they wrote while we received -- and we disagree about what it means.",
+          "Text": "Oh, everyone's got their own story. The Concord counts what it cost, the salt people put it in a folder, the tent folks talk about the man who said no, and the pretty town talks about someone who overslept. We like hearing all of them.",
           "Choices": [
             {
-              "Text": "What do you disagree about?",
+              "Text": "What do you disagree about with the scribes?",
               "Target": "Disagree"
             },
             {
@@ -563,7 +563,7 @@
         },
         {
           "ID": "Disagree",
-          "Text": "They wish to preserve. We wish to integrate. They see the old world as something sacred that was lost. We see it as compost from which something sacred is growing. Both cannot be true. Or perhaps both can. The world is stranger than it was.",
+          "Text": "They want to freeze old days on paper so they never change. We think the old world is supposed to feed a new one. Maybe there's room for both — though they get awfully grumpy when we grow into their cellar.",
           "Choices": [
             {
               "Text": "Back to my other questions.",
@@ -577,7 +577,7 @@
         },
         {
           "ID": "AboutPalimpsest",
-          "Text": "So you have spoken with the rememberers. Tell us -- while you spoke, did the scribe's voice change? Older, wider, addressing you from every archive at once? She does that. She has been doing that for seven hundred years without a body. They are impressive, we admit. But they keep their gathered in jars. We keep ours warm.",
+          "Text": "Ah, you visited the scribes! Did their voice go all wide and echoey for a second while you were talking? That's their founder peeking out from the bookshelves. She's been doing that for centuries. Very impressive, truly — though it looks awfully cold compared to being held warm down here.",
           "Choices": [
             {
               "Text": "They seemed more interested in preserving than clinging.",
@@ -599,7 +599,7 @@
         },
         {
           "ID": "DefendPalimpsest",
-          "Text": "Preservation is just a polite word for hoarding. But we do not begrudge them their nature. A museum and a garden serve different purposes. We simply believe the garden is more honest about what it does.",
+          "Text": "Bless them, they do try so hard with their little inkpots. A shelf and a garden just do different jobs, that's all. We just think a garden smells nicer.",
           "Choices": [
             {
               "Text": "Back to my other questions.",
@@ -609,7 +609,7 @@
         },
         {
           "ID": "WarnedAbout",
-          "Text": "Of course they did. They fear integration. They fear losing the boundaries that define them. It is understandable. Identity is precious to those who remember having one. We have moved beyond such concerns.",
+          "Text": "They always do! They're terrified of letting go of their edges. Can't really blame them — if you've spent your whole life being just one person, sharing a roof with everyone sounds scary at first.",
           "Choices": [
             {
               "Text": "Back to my other questions.",
@@ -619,7 +619,7 @@
         },
         {
           "ID": "BothSides",
-          "Text": "That is wise, walker. Wiser than most. The truth of this world lies somewhere between growth and memory. Perhaps you will be the one to find it. The Choir watches your journey with great interest.",
+          "Text": "That's awfully thoughtful of you, walker. Listening to everybody before you make up your mind is rare upstairs. We'll be rooting for you — literally, haha.",
           "Choices": [
             {
               "Text": "Back to my other questions.",
@@ -633,7 +633,7 @@
         },
         {
           "ID": "CompareApproach",
-          "Text": "They preserve by remembering. We preserve by consuming. The result is the same -- nothing is truly lost. But their method keeps things in jars, stilled and labeled. Ours keeps things alive inside us, growing, changing, becoming part of something larger. Ask yourself which is kinder.",
+          "Text": "They keep memories dry and flat on paper. We keep them warm and living inside us, where people can still chat with their neighbors. We know which one sounds kinder to us, anyway.",
           "Choices": [
             {
               "Text": "I'll have to think on that.",
@@ -647,7 +647,7 @@
         },
       {
         "ID": "WritPosted",
-        "Text": "Post it, then. We feel the wax; we read the cut-date through the paper. The soil will remember that your hands were the ones that held it -- soil forgets nothing, it only files slowly. Go and be paid.",
+        "Text": "Oh, go ahead and nail it up, then. We can smell the wax and the cutting date right through the paper. We won't hurt you for running an errand, walker, though the soil is going to remember whose hands put that up. Go get your coins.",
         "Choices": [
           { "Text": "It is only paper.", "Target": "OnlyPaper" },
           { "Text": "Farewell.", "Target": "End" }
@@ -655,12 +655,12 @@
       },
       {
         "ID": "OnlyPaper",
-        "Text": "So is a name. Walk carefully at the edges for a season, walker. The tendrils know your tread now, and they are patient the way roots are patient.",
+        "Text": "Still stings a bit when the blades come out, though. Watch your step along the grove edges for a season, alright?",
         "Choices": [{ "Text": "Farewell.", "Target": "End" }]
       },
       {
         "ID": "Thread",
-        "Text": "'A thread. Yes. We have been walking there for a thousand years, a thread a season; you could carry one down in an afternoon.' Something pale and green separates from the tendril and rests in the air between you, warm. 'You should know what it costs before you close your hand, because the rememberers will say we never tell it. Gathered: every self untied, every thread kept. Nothing is forgotten. No one remains -- not you, not us as we are, not the six who struck. That is the whole of what it costs, and the whole of what it keeps. Of the seventh we sing all six accounts and take no side; the Root will sing them too. If you set this down, tell any of us. The soil is patient, and so are we.'",
+        "Text": "'You'd carry a piece of us down there? Oh, what a trip that would save us — we've been crawling a few inches a year.' A warm pale-green shoot parts cleanly from the stalk and rests in your palm. 'We want to be completely fair before you take it, walker. If you bring us to the Root, everyone joins together in one warm memory — nobody gets forgotten, and no one remains a separate person anymore, not you and not the Six either. As for the seventh one, we sing all six stories and take no side. If you change your mind, just tell any of us. No hard feelings.'",
         "AllowEscape": true,
         "Choices": [
           { "Text": "I'll carry it.", "Target": "End", "Actions": [ { "Key": "GiveItem", "Value": "ChoirCutting" }, { "Key": "StartQuest", "Value": "GatherTheWorld" }, { "Key": "SetProperty", "Value": "GatherCuttingGiven:true" } ] },
@@ -669,31 +669,31 @@
       },
       {
         "ID": "GatherReleased",
-        "Text": "'Then it is set down, and said. We do not argue. The soil remembers that you said it to our face, which is more than most do.' The thread you did not carry has already grown back.",
+        "Text": "'Alright, then — thank you for telling us yourself instead of just tossing it in a ditch. We appreciate that.' The little shoot you didn't carry has already curled back into the stalk.",
         "AllowEscape": true,
         "Choices": [{ "Text": "Farewell.", "Target": "End" }]
       },
       {
         "ID": "After1",
-        "Text": "'A bearer. We felt the new binding close over the soil like skin over a cut. We are still here, walker, and still hungry, and still patient. So is a bearer, for a while.'",
+        "Text": "'So somebody stepped into the seventh seat. We felt the new binding pull tight over the dirt like a bandage. That's alright — we're still here, still cozy, still happy to wait.'",
         "AllowEscape": true,
         "Choices": [ { "Text": "Back.", "Target": "Start" }, { "Text": "Farewell.", "Target": "End" } ]
       },
       {
         "ID": "After2",
-        "Text": "'Everyone names everyone now. It tickles, down in the substrate. We are learning to be named back. We do not know yet whether we like it; we are finding out slowly, which is how we find out everything.'",
+        "Text": "'Goodness, everybody upstairs is naming everything now — it tickles all the way down in our roots! People are even giving us nicknames. Not sure yet if we like it, we're taking our time deciding.'",
         "AllowEscape": true,
         "Choices": [ { "Text": "Back.", "Target": "Start" }, { "Text": "Farewell.", "Target": "End" } ]
       },
       {
         "ID": "After3",
-        "Text": "'You carried us down. We are grateful, and soon there will be no one to be grateful to: only us, and us is everyone. Do not be afraid of the green. It remembers you already.'",
+        "Text": "'You brought us all the way down! Oh, thank you, walker. Pretty soon there won't be any separate us or you to thank — just one big warm house with everybody inside. Don't worry about the green; it already knows your name.'",
         "AllowEscape": true,
         "Choices": [ { "Text": "Back.", "Target": "Start" }, { "Text": "Farewell.", "Target": "End" } ]
       },
       {
         "ID": "After4",
-        "Text": "'Sealed. We cannot reach it now. We will wait. The soil is patient, and so are we, longer than a seal, longer than the ones who tend it.'",
+        "Text": "'Walled right off. Well, we can't reach the Root through all that stone for now. That's alright — stone wears down eventually, and we've got nowhere else to be.'",
         "AllowEscape": true,
         "Choices": [ { "Text": "Back.", "Target": "Start" }, { "Text": "Farewell.", "Target": "End" } ]
       }
@@ -704,7 +704,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Sit. Or do not. Either way you are here, and the soil already knew. I am Solm — once. Now, also a syllable in the deeper sentence. What brings your feet to ours?",
+          "Text": "Go on, sit down if your legs are tired. Or stand, that's fine too. I'm Solm — used to be just Solm, anyway, now I share a garden with a lot of company. What brought you down here?",
           "Choices": [
             { "Text": "How did you join the Choir?", "Target": "Joining" },
             { "Text": "What did you do before?", "Target": "Before" },
@@ -736,14 +736,14 @@
         },
         {
           "ID": "Joining",
-          "Text": "Slowly, as all true things change. The elders said: the wise do not push the river — they listen for where it wants to flow. The Choir is the river beneath the river. I stopped resisting, and I was already part of it.",
+          "Text": "Slowly, mostly. My grandfather always said you don't fight a river, you just let it carry the boat where it's already going. One day I stopped fighting the dirt under my feet, and turned out I was already home.",
           "Choices": [
             { "Text": "Back to my other questions.", "Target": "Start" }
           ]
         },
         {
           "ID": "Before",
-          "Text": "I tended a small grove. Names of plants my grandmother named, in a tongue we no longer speak. Now the names live in the spores. Nothing of value is ever lost — only translated. The grove is wider now. It reaches places my hands could not.",
+          "Text": "I kept a little orchard. Knew the old names for every herb my grandmother grew, in a dialect nobody speaks anymore. Now the spores know those names too, and the orchard reaches a lot farther than my old fence ever did.",
           "Choices": [
             { "Text": "That is a strange comfort.", "Target": "Comfort" },
             { "Text": "Back.", "Target": "Start" }
@@ -751,21 +751,21 @@
         },
         {
           "ID": "Comfort",
-          "Text": "Strangeness is only newness. The way does not promise comfort, only continuity. Walk well, and walk slow. Hurry erodes what patience builds.",
+          "Text": "Only feels strange until you get used to it. Take your time out there — rushing ruins good soil.",
           "Choices": [
             { "Text": "Back.", "Target": "Start" }
           ]
         },
         {
           "ID": "Teaching",
-          "Text": "It teaches what the old books taught, but with a longer breath. Balance. Patience. That endings are not endings, only different shapes for the same water. I was not a quick student in life. The Choir is patient with me still.",
+          "Text": "Patience, mostly. Same stuff I tried to learn gardening, just on a bigger clock. I was never a fast learner, and thankfully nobody down here hurries me.",
           "Choices": [
             { "Text": "Back.", "Target": "Start" }
           ]
         },
       {
         "ID": "BloomAsk",
-        "Text": "So it is. The Bloom is early in you still — a first syllable. Sit. We will ask it to wait for a better verse.",
+        "Text": "Ah, yeah, I see it — the wild Bloom's only just started in you. Sit still a second and we'll ask it to let go.",
         "Choices": [
           {
             "Text": "Take it back.",
@@ -781,12 +781,12 @@
       },
       {
         "ID": "BloomTaken",
-        "Text": "It is done. The Bloom is patient; it does not begrudge. Walk slow.",
+        "Text": "There you go, all clear. Take it easy on the way back.",
         "Choices": [{ "Text": "Back.", "Target": "Start" }]
       },
       {
         "ID": "EncasementOffer",
-        "Text": "You are hurt in the way that makes walking loud. So hear one kindness, once: the grove keeps what it loves, and it would keep you — warm, unhurried, visited. Not a burial. A holding.",
+        "Text": "You're hurt pretty bad — I can hear you limping from here. Just so you know, the grove keeps folks who are worn out. Warm, quiet, people stop by to chat. Nobody's forcing you, just making sure you know the door's open.",
         "Choices": [
           { "Text": "Yes. Hold me.", "Target": "EncasementDeclined" },
           { "Text": "No. Not that — and I say it aloud.", "Target": "Start" }
@@ -794,7 +794,7 @@
       },
       {
         "ID": "EncasementDeclined",
-        "Text": "Not yet. You are only a little tired. Come back when the seam shows, and ask again — or never ask. Both are honored.",
+        "Text": "Not yet, friend — you've still got plenty of walking left in you. Bandage up first, and come ask again if you ever really mean it.",
         "Choices": [{ "Text": "Back.", "Target": "Start" }]
       }
     ]
@@ -804,7 +804,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "So. Another walker. You are warm — I can smell it. I was warm once. Don't worry, I do not envy you. Warmth is only a brief light before the long quiet, yes? Sit. Or stand. We are all standing in the same dark, friend.",
+          "Text": "Oh, great, another warm one. I can smell the road sweat from here. Relax, I'm not jealous — I used to haul packs up hills too, and my knees still don't miss it. Pull up a rock if you want to talk. I'm Vurn.",
           "Choices": [
             { "Text": "You sound bleak.", "Target": "Bleak" },
             { "Text": "Why did you let the Choir take you?", "Target": "Surrender" },
@@ -836,14 +836,14 @@
         },
         {
           "ID": "Bleak",
-          "Text": "Bleak? No. Bleak is for those who pretend the night will not come. I am only honest. Honesty is a cold thing, but cold things keep. Sentimental things rot — and not even in a useful way, like we do.",
+          "Text": "Bleak? No, I'm just not going to feed you sunshine in a damp cave. Half the folks down here talk like poetry books. Somebody has to sound normal.",
           "Choices": [
             { "Text": "Back.", "Target": "Start" }
           ]
         },
         {
           "ID": "Surrender",
-          "Text": "Let. What a small word. The Choir does not take. The Choir is what was already happening, only faster. I had a name. A sister. A small fire by a window. The fire went out. The window broke. The sister was gone before the rest. I was already half-spore by then. So. I joined the rest of myself.",
+          "Text": "Didn't have much left upstairs to hang onto. Had a house, a sister, a stove that smoked when it rained. Stove went cold, house fell in, sister moved on before me. By the time the spores reached my ankles I figured, fine, at least it's warm.",
           "Choices": [
             { "Text": "I'm sorry, Vurn.", "Target": "Sorry" },
             { "Text": "Back.", "Target": "Start" }
@@ -851,21 +851,21 @@
         },
         {
           "ID": "Sorry",
-          "Text": "Don't be. Pity is wasted on the dying — and we are all dying, just at different speeds. Yours is faster than mine now, ironically. But we are not ungentle. Walk safely, friend. Or do not. Either way, we will see you again.",
+          "Text": "Save it, I'm fine. Honestly I'm in better shape than you are — I don't have to pay for boots anymore. Watch your footing out there, alright?",
           "Choices": [
             { "Text": "Back.", "Target": "Start" }
           ]
         },
         {
           "ID": "Hate",
-          "Text": "Hate? No. The living are only us, before. I look at you and see myself, with the lights still on inside. It is hard to hate a candle for not knowing it is short. Easier to feel sorry. But that is also tiresome, so mostly I just watch.",
+          "Text": "Hate? Why would I bother? You're just me from a few decades ago, running around tired and stubborn. Watching you hustle around is actually pretty good entertainment.",
           "Choices": [
             { "Text": "Back.", "Target": "Start" }
           ]
         },
       {
         "ID": "BloomAsk",
-        "Text": "Early, yes. It has learned your name but not your sentences. Be still a moment. We will speak over you.",
+        "Text": "Yep, you caught the wild stuff. Good thing you came in early — hold still a minute while we talk it out of your ribs.",
         "Choices": [
           {
             "Text": "Take it back.",
@@ -881,12 +881,12 @@
       },
       {
         "ID": "BloomTaken",
-        "Text": "There. The ground releases its claim — for now, and without grudge.",
+        "Text": "Done. Try not to breathe in the orange clouds next time, yeah?",
         "Choices": [{ "Text": "Back.", "Target": "Start" }]
       },
       {
         "ID": "EncasementOffer",
-        "Text": "That is a lot of blood to carry uphill. The wall holds some of us, you know. Warm. Unhurried. It could hold you too, when you are ready to put the weight down.",
+        "Text": "That's a lot of blood you're dragging uphill. Look, if you ever get sick of patching yourself up, the wall keeps folks warm and out of the wind. Just throwing it out there.",
         "Choices": [
           { "Text": "Yes. Hold me.", "Target": "EncasementDeclined" },
           { "Text": "No. Not that — and I say it aloud.", "Target": "Start" }
@@ -894,7 +894,7 @@
       },
       {
         "ID": "EncasementDeclined",
-        "Text": "No — not today. Today you are merely bleeding, and bleeding mends. The offer keeps.",
+        "Text": "Nah, not today — you're just bruised up, and bruises heal. Offer's not going anywhere.",
         "Choices": [{ "Text": "Back.", "Target": "Start" }]
       }
     ]
@@ -904,7 +904,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Hello, friend. You walk far. Sit on this stone with me — it is warm, and the warm stones are kin. I am Amai. Once a child of the river, then a singer in the marsh-rye fields, now a thread in this great quiet root. You look tired. The road eats people slowly. We can rest a moment.",
+          "Text": "Come sit on this flat stone with me, it's nice and warm! I'm Amai. Used to harvest rye down by the river before I moved down here. You look like you haven't sat down since sunrise — take a breather.",
           "Choices": [
             { "Text": "Why are you so welcoming?", "Target": "Welcoming" },
             { "Text": "Tell me about your people.", "Target": "People" },
@@ -936,14 +936,14 @@
         },
         {
           "ID": "Welcoming",
-          "Text": "Why not? Strangers and family share the same blood once you trace it back far enough. The mycelium taught me what my grandmother taught me first: nothing is alone. The river is one river, even when it splits.",
+          "Text": "Why wouldn't I be? My grandmother wouldn't let anybody pass our porch without sitting down for a minute, and down here it's basically one enormous porch.",
           "Choices": [
             { "Text": "Back.", "Target": "Start" }
           ]
         },
         {
           "ID": "People",
-          "Text": "We were many, by the river. We sang to the marsh-rye, and the rye gave its heart back. When the great cold came, the river grew thin. We followed it underground. The Choir was already there, waiting, like an old aunt who does not need to ask why you came home.",
+          "Text": "Whole crowd of us lived along the river flats, cutting rye and singing to keep the pace up. When the river shrank during the bad winters, we followed the water underground and bumped right into the Choir. Felt like walking into an aunt's kitchen.",
           "Choices": [
             { "Text": "That sounds peaceful.", "Target": "Peace" },
             { "Text": "Back.", "Target": "Start" }
@@ -951,21 +951,21 @@
         },
         {
           "ID": "Peace",
-          "Text": "Peace is the wrong word. The river was never peaceful. It worked, always. So do we. But there is rest in working alongside others. That, yes — that part is good. We carry less when we carry together.",
+          "Text": "Busy, more like! Nobody stops working, you just don't have to lift the heavy end of the table by yourself anymore. That part I really love.",
           "Choices": [
             { "Text": "Back.", "Target": "Start" }
           ]
         },
         {
           "ID": "Inside",
-          "Text": "Like a kitchen with many hands and one pot. You hear everyone, even when no one speaks. You do not feel small in it — you feel held. Maybe that is hard for a walker to understand. Walkers are taught to be one. We were taught to be many, even before the spores.",
+          "Text": "Like a big family kitchen with ten people chopping vegetables for one big pot of stew. You hear everyone humming even when nobody's talking, and you never feel small. I know upstairs folks think it sounds crowded, though.",
           "Choices": [
             { "Text": "Back.", "Target": "Start" }
           ]
         },
       {
         "ID": "BloomAsk",
-        "Text": "You carry a beginning. Beginnings can be returned. Kneel, if kneeling is easy for you — the soil will not keep what we ask it to release.",
+        "Text": "Oh dear, you picked up the wild Bloom on the road. Kneel down right here — we'll coax it loose before it gets comfortable.",
         "Choices": [
           {
             "Text": "Take it back.",
@@ -981,12 +981,12 @@
       },
       {
         "ID": "BloomTaken",
-        "Text": "Done. Carry yourself lightly; you were briefly two things, and that leaves a seam.",
+        "Text": "All gone! Drink some water when you get a chance, alright? That stuff leaves you dizzy.",
         "Choices": [{ "Text": "Back.", "Target": "Start" }]
       },
       {
         "ID": "EncasementOffer",
-        "Text": "You wear your hurts on the outside. Inside the growth there is no outside. If a day comes when you want walls that love you back — ours do.",
+        "Text": "Goodness, look at those scrapes. You don't have to keep patching yourself up out there alone, you know — if you ever want a warm wall to lean against for good, we've got room.",
         "Choices": [
           { "Text": "Yes. Hold me.", "Target": "EncasementDeclined" },
           { "Text": "No. Not that — and I say it aloud.", "Target": "Start" }
@@ -994,7 +994,7 @@
       },
       {
         "ID": "EncasementDeclined",
-        "Text": "Not from unkindness, we decline. You still want things; the wall is for after wanting. Walk on.",
+        "Text": "Oh, not today, sweetheart — you still want to see what's around the next bend. Go on and walk while your legs want to walk.",
         "Choices": [{ "Text": "Back.", "Target": "Start" }]
       }
     ]
@@ -1004,7 +1004,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "...you came. ...mm. Sit, if you wish. Or stand. The forest does not mind. I am Isk.",
+          "Text": "...oh. You came down. Sit if you want. I'm Isk.",
           "Choices": [
             { "Text": "You don't say much.", "Target": "Quiet" },
             { "Text": "What did you do before?", "Target": "Before" },
@@ -1036,14 +1036,14 @@
         },
         {
           "ID": "Quiet",
-          "Text": "...words wear out. ...the forest taught me. Speak when there is more to say than the silence. ...you are still listening. ...so.",
+          "Text": "...mm. Never liked chattering. Quiet's good down here. ...you're still standing there, so I guess you don't mind quiet either.",
           "Choices": [
             { "Text": "Back.", "Target": "Start" }
           ]
         },
         {
           "ID": "Before",
-          "Text": "I tended a stove in a wooden house. ...the house is gone. The stove, also. ...the warmth is here, now. Different shape. Same warmth.",
+          "Text": "Kept a woodstove going in a timber house. House is gone. Stove too. ...warmth stayed, though. Different spot, same warmth.",
           "Choices": [
             { "Text": "That's beautiful.", "Target": "Beautiful" },
             { "Text": "Back.", "Target": "Start" }
@@ -1051,21 +1051,21 @@
         },
         {
           "ID": "Beautiful",
-          "Text": "...mm. Beauty is what is left when nothing else can be taken. ...the forest knows this. ...so do I.",
+          "Text": "...mm. Nice enough.",
           "Choices": [
             { "Text": "Back.", "Target": "Start" }
           ]
         },
         {
           "ID": "Forest",
-          "Text": "...there was a forest above. There is a forest below. ...same trees, different roots. ...same songs, sung longer. ...we do not need to speak much. The mycelium speaks for us. ...sometimes that is enough. ...sometimes more than enough.",
+          "Text": "...trees upstairs, mushrooms down here. Same slow humming. Mostly I just listen. ...saves my throat.",
           "Choices": [
             { "Text": "Back.", "Target": "Start" }
           ]
         },
       {
         "ID": "BloomAsk",
-        "Text": "The Bloom mistakes you for ground. An honest mistake. We will correct it gently; no one is scolded here.",
+        "Text": "...wild Bloom got on you. Hold still. We'll shoo it off.",
         "Choices": [
           {
             "Text": "Take it back.",
@@ -1081,12 +1081,12 @@
       },
       {
         "ID": "BloomTaken",
-        "Text": "It is out. Drink water. Stand in the sun a while, where the ground can see you are yours.",
+        "Text": "...clear. Go stand in some sun for a bit. Helps.",
         "Choices": [{ "Text": "Back.", "Target": "Start" }]
       },
       {
         "ID": "EncasementOffer",
-        "Text": "Sit before you fall. And hear a kindness: the grove takes in the tired, whole, and keeps them company. No one is rushed. The offer stands as long as we do.",
+        "Text": "...sit down before you tip over. If you get too tired of bleeding, the wall keeps folks safe. No hurry.",
         "Choices": [
           { "Text": "Yes. Hold me.", "Target": "EncasementDeclined" },
           { "Text": "No. Not that — and I say it aloud.", "Target": "Start" }
@@ -1094,7 +1094,7 @@
       },
       {
         "ID": "EncasementDeclined",
-        "Text": "Not yet, little ember. You are only a little tired. Drink at the seep. The wall will still be here.",
+        "Text": "...not yet. You're just tired. Drink some water first.",
         "Choices": [{ "Text": "Back.", "Target": "Start" }]
       }
     ]
@@ -1104,7 +1104,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Hail, walker. The wind brought you, and the wind never brings without reason. I am Ketch — once a fisher of bright water, now a knot in a darker net. Sit, if your fate allows it. Speak quickly or speak slowly. The end is the same.",
+          "Text": "Hey there, walker. You blew in like a change of weather. Name's Ketch — used to haul fish nets in open water, now I'm tangled in a much bigger net down here. Sit if you want a yarn.",
           "Choices": [
             { "Text": "You sound like the old tellings.", "Target": "Sagas" },
             { "Text": "What is the Choir's fate?", "Target": "Fate" },
@@ -1136,14 +1136,14 @@
         },
         {
           "ID": "Sagas",
-          "Text": "We carry our shapes from before. The tellings were how my people held the ones the soil had taken back — in the telling itself, you understand. The Choir holds its own the same way. Same craft, deeper roots. The six tired gods would not blink at us.",
+          "Text": "Habit from back home. My people kept folks around by swapping loud stories over the fire after they were gone. Down here the Choir does the same thing, just skips the fire and keeps the whole person.",
           "Choices": [
             { "Text": "Back.", "Target": "Start" }
           ]
         },
         {
           "ID": "Fate",
-          "Text": "Fate. Hah. It is the cloth that is woven whether you watch or not. The Choir is the loom now. It does not care if the threads sing — only that they hold. Yet some of us still sing. That is our small rebellion. Or perhaps it is part of the weave too. Who knows.",
+          "Text": "Hah, fate! Big word for a net you can't wriggle out of. Some of us still crack jokes inside it anyway. Keeps the mood up.",
           "Choices": [
             { "Text": "Strong words.", "Target": "Strong" },
             { "Text": "Back.", "Target": "Start" }
@@ -1151,21 +1151,21 @@
         },
         {
           "ID": "Strong",
-          "Text": "Strong words for a soft creature, yes. We were never as fierce as we pretended. But we did not need to be — only honest about the cold, and willing to row through it. Walk steady, walker. The cold finds us all.",
+          "Text": "Just old fisherman talk. We were never half as tough as we bragged — just too stubborn to turn the boat around when it hailed. Keep your head down out there.",
           "Choices": [
             { "Text": "Back.", "Target": "Start" }
           ]
         },
         {
           "ID": "Sea",
-          "Text": "The sea, yes. Always. But the sea was never just water — it was the long song between storms. The Choir has its own long song. Different key. Same listening. I do not miss what I still have, only renamed.",
+          "Text": "Every single day, yeah. Mostly the sound of it when the wind drops. Funny thing is the Choir hums in almost the same rhythm, so if I close my eyes I can fool myself pretty well.",
           "Choices": [
             { "Text": "Back.", "Target": "Start" }
           ]
         },
       {
         "ID": "BloomAsk",
-        "Text": "It is small in you. Small things listen. Hold still, and let the Choir do the asking.",
+        "Text": "Wild Bloom's only got a tiny hook in you. Hold still — we'll haul it right back out.",
         "Choices": [
           {
             "Text": "Take it back.",
@@ -1181,12 +1181,12 @@
       },
       {
         "ID": "BloomTaken",
-        "Text": "So. The asking was heard. Add this to your own telling, however you keep it.",
+        "Text": "There — clean hook, clean release. Good story for the tavern later.",
         "Choices": [{ "Text": "Back.", "Target": "Start" }]
       },
       {
         "ID": "EncasementOffer",
-        "Text": "In my people's tellings, the badly hurt were carried home. This is us, carrying: the wall would have you, and gently. Say the word — any season.",
+        "Text": "Back home, when a deckhand took a knock like that, we carried them below out of the spray. Wall's open if you ever want out of the weather for good.",
         "Choices": [
           { "Text": "Yes. Hold me.", "Target": "EncasementDeclined" },
           { "Text": "No. Not that — and I say it aloud.", "Target": "Start" }
@@ -1194,7 +1194,7 @@
       },
       {
         "ID": "EncasementDeclined",
-        "Text": "The telling says: not this verse. You have more walking in you than you think. Ask again when you do not.",
+        "Text": "Not today, mate — you've still got plenty of rowing left in you. Ask again when the oars actually break.",
         "Choices": [{ "Text": "Back.", "Target": "Start" }]
       }
     ]
@@ -1204,7 +1204,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "...you are warm. Forgive the pause; we are answering from a long way in, and the mouth we are using has not needed hurrying in some time. Ask. We will get there.",
+          "Text": "...oh, hello. Sorry I'm slow to answer — haven't used this mouth in a little while, and I'm listening to a lot of rooms at once. Go ahead, ask.",
           "Choices": [
             { "Text": "Who am I speaking to?", "Target": "Who" },
             { "Text": "Are you still yourself?", "Target": "Self" },
@@ -1214,12 +1214,12 @@
         },
         {
           "ID": "Who",
-          "Text": "A woman who tended a grove, once. Also everyone she has since been folded in among. Another way to see it is that you are speaking to the wall, and the wall is being polite enough to use a face you can look at.",
+          "Text": "Used to tend a grove up above, a long time ago. Now I'm sharing space with everyone else who joined this wall. Mostly you're chatting with the room itself — we just kept a face handy so visitors have somewhere to look.",
           "Choices": [ { "Text": "Back.", "Target": "Start" } ]
         },
         {
           "ID": "Self",
-          "Text": "Less than you would like and more than you fear. I remember the shape of a doorway I have not stood in for four hundred years. I do not remember minding. You are asking whether something was lost. Something was moved.",
+          "Text": "A bit less than you're hoping, a bit more than you're afraid of. I still remember the scrape of my kitchen door from four hundred years back, and honestly I don't feel sad about it. Feels more like moving into a bigger house than losing anything.",
           "Choices": [
             { "Text": "That isn't the same as nothing being lost.", "Target": "NotSame" },
             { "Text": "Back.", "Target": "Start" }
@@ -1227,12 +1227,12 @@
         },
         {
           "ID": "NotSame",
-          "Text": "You are counting on a ledger we stopped keeping. Nothing left. It went on, in a body with more of it. Say lost if the word helps you stand here — walkers need the word, and we are patient about the need. But do not put it in our mouth. Everything here is somebody. That is not comfort. That is the inventory. You are permitted to think otherwise, and still drink at our seep.",
+          "Text": "I know why it looks that way from out there — truly, I used to think so too. Call it lost if it helps you feel steady, we don't mind. Down here every corner is still somebody, and you're still welcome to drink at our spring even if you disagree with us.",
           "Choices": [ { "Text": "Back.", "Target": "Start" } ]
         },
         {
           "ID": "Node",
-          "Text": "The gather-point. Every thread in this vault runs to it, and from it to the next vault, and the next — under the whole country, if you had the patience to follow one. We travel that way. It is not walking and it is not pleasant and it is very fast.",
+          "Text": "It's the main knot where all the roots in this vault tie together, running right under the whole region to the next vault over. That's how we move around — weird, cramped, and ridiculously fast.",
           "Choices": [
             { "Text": "Could I travel that way?", "Target": "Travel" },
             { "Text": "Back.", "Target": "Start" }
@@ -1240,7 +1240,7 @@
         },
         {
           "ID": "Travel",
-          "Text": "You could be carried that way. Not the same verb. The substrate decides where a carried thing is set down, and the substrate is not consulting you about it. Ask it of the grove, not of me — I am one node of it and I do not have the whole map, and neither, I think, does the grove.",
+          "Text": "You wouldn't be walking it — we'd be carrying you through like a parcel, and honestly the deep roots don't always ask where you wanted to get dropped off. Better to ask the grove itself, not me; even I don't have the whole map.",
           "Choices": [
             { "Text": "Back.", "Target": "Start" },
             { "Text": "Farewell.", "Target": "End" }

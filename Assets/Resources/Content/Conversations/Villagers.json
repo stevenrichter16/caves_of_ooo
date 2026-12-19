@@ -5,7 +5,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Live and drink, wanderer. I am the elder of this village. What brings you to these parts?",
+          "Text": "Morning. Come on up out of the road — looks like you've got half the ditch on your boots. I look after things here. What can I help you with?",
           "Choices": [
             {
               "Text": "Tell me about this place.",
@@ -21,7 +21,7 @@
               "Predicates": [{ "Key": "IfHaveTag", "Value": "KilledMarlback" }]
             },
             {
-              "Text": "What do you know about the factions in the deep caves?",
+              "Text": "What do you know about the factions out in the world?",
               "Target": "Factions",
               "Predicates": [{ "Key": "IfHaveProperty", "Value": "HeardFactionSummary" }]
             },
@@ -38,7 +38,7 @@
         },
         {
           "ID": "AboutPlace",
-          "Text": "This land was once peaceful, but the caves below have stirred. Creatures grow bolder by the day. We could use someone with your courage.",
+          "Text": "Usually a quiet town — gardens, a good well, kids showing off little flower-tricks by the fence. Lately though the caves below have been restless, and marlbacks have been creeping right up to the sheds.",
           "Choices": [
             {
               "Text": "I'll see what I can do.",
@@ -50,17 +50,17 @@
               "Target": "AboutCaves"
             },
             {
-              "Text": "What do you mean, 'stirred'?",
+              "Text": "What do you mean, 'restless'?",
               "Target": "Stirred"
             }
           ]
         },
         {
           "ID": "Stirred",
-          "Text": "I am old, wanderer. Old enough to remember when the caves were just caves -- cold stone, blind creatures, dripping water. Something changed, years ago. A tremor in the earth, but not like any earthquake. The ground didn't shake. It... shifted. Like the world was turning in its sleep. After that, the caves became different.",
+          "Text": "When I was a kid, caves were just caves — cold rocks, puddles, bats. Then a few years back the ground gave this weird slow heave, not even a proper quake, more like somebody rolling over in bed. Ever since then, odd things have been crawling up.",
           "Choices": [
             {
-              "Text": "Different how?",
+              "Text": "Odd how?",
               "Target": "DifferentHow"
             },
             {
@@ -71,7 +71,7 @@
         },
         {
           "ID": "DifferentHow",
-          "Text": "The mushrooms came first. Growing in places nothing should grow -- through stone, through metal, through the walls of the mine. Then the lights. Faint blue glimmers deep in the tunnels, like reflections of something that isn't there. And then the creatures. Not the marlbacks -- those came later. I mean the things that think. The things that speak.",
+          "Text": "Mushrooms first — poking right through stone steps where nothing's supposed to grow. Then pale blue light down the deeper shafts, and folks coming back swearing something down there tried to strike up a polite conversation.",
           "Choices": [
             {
               "Text": "You've encountered the Rot Choir.",
@@ -79,7 +79,7 @@
               "Predicates": [{ "Key": "IfHaveProperty", "Value": "MetChoir" }]
             },
             {
-              "Text": "The blue lights might be temporal distortions.",
+              "Text": "The scribes say the world's old layers are showing through.",
               "Target": "ElderTemporal",
               "Predicates": [{ "Key": "IfHaveProperty", "Value": "MetPalimpsest" }]
             },
@@ -95,10 +95,10 @@
         },
         {
           "ID": "ElderChoir",
-          "Text": "The Rot Choir... so that is their name. I have heard them, wanderer. Late at night, when the wind is still, you can put your ear to the ground and hear... singing. Not voices, exactly. Something deeper. Like the earth itself is humming a tune. It started the same year as the tremor. The village has been uneasy ever since.",
+          "Text": "So *that's* what they call themselves — the Rot Choir. Late at night when the frogs quiet down, if you put your ear to the cellar floor you can actually hear humming. Not words, just a low tune. Made half the street nervous once they noticed.",
           "Choices": [
             {
-              "Text": "The Choir is a mycelial consciousness. They grew from the cataclysm.",
+              "Text": "They're a single living mind spread through the mushrooms.",
               "Target": "ElderUnderstands"
             },
             {
@@ -113,7 +113,7 @@
         },
         {
           "ID": "ElderUnderstands",
-          "Text": "A consciousness... in the fungus. I have lived a long life and thought I had seen the strangest the world had to offer. I was wrong. If what you say is true, then the caves beneath us are not just caves. They are the body of a thinking being. And we have been living on its skin.",
+          "Text": "One big thinking fungus, right under our root cellars. Goodness. You live seventy years thinking dirt is just dirt, and then somebody tells you the dirt's been listening to your kitchen arguments.",
           "Choices": [
             {
               "Text": "That's one way to look at it.",
@@ -127,7 +127,7 @@
         },
         {
           "ID": "ElderProcessing",
-          "Text": "I need time to absorb this. But I am grateful you told me, wanderer. Knowledge, even frightening knowledge, is better than ignorance. The village will need to... adjust its understanding of the ground we stand on.",
+          "Text": "Well, I'm going to need a cup of tea before I tell the council that one. Still, I'd rather know what's under the floorboards than guess. Thanks for being straight with me.",
           "Choices": [
             {
               "Text": "There are other factions too. The Recension, the Concord, others.",
@@ -145,10 +145,10 @@
         },
         {
           "ID": "ElderMoreFactions",
-          "Text": "More? How many beings have woken in the deep places? Tell me what you know, wanderer. This village cannot afford to be ignorant of the world changing beneath our feet.",
+          "Text": "More of them? Here I thought the Concord traders and the salt carts were plenty to keep track of. Tell me who else is out there.",
           "Choices": [
             {
-              "Text": "There are five factions, each with different views on the cataclysm.",
+              "Text": "There's a whole web of factions, each with their own idea of what happened to the world.",
               "Target": "ElderFiveFactions"
             },
             {
@@ -160,10 +160,10 @@
         },
         {
           "ID": "ElderFiveFactions",
-          "Text": "Five factions... The Choir you've told me about. And four others? This is larger than I imagined. The world truly has changed, and we've been sitting up here on the surface, thinking it was just marlbacks and bad harvests. Tell me about the others when you can, wanderer. This old man still has much to learn.",
+          "Text": "Well, that makes our little fence arguments look pretty small, doesn't it. Whole time we've been worrying about marlbacks and late frost, half the world's been arguing over what holds the ground up. Keep me posted when you pass back through, alright?",
           "Choices": [
             {
-              "Text": "I will. Live and drink, elder.",
+              "Text": "I will. Take care, elder.",
               "Target": "End",
               "Actions": [
                 { "Key": "ChangeFactionFeeling", "Value": "Villagers:Player:15" },
@@ -178,7 +178,7 @@
         },
         {
           "ID": "ElderThreat",
-          "Text": "That is the question that keeps an elder awake at night. If they are aware, can they be reasoned with? Can we live alongside a thinking forest that grows beneath our homes? Or will it one day decide we are in the way? I do not know. But I would rather face the answer than hide from the question.",
+          "Text": "That's what I keep wondering at three in the morning. Can you stay neighbors with a thinking patch of mushrooms, or do we wake up one spring with moss on our pillows? Guess we'll find out sooner or later.",
           "Choices": [
             {
               "Text": "From what I've seen, they can be reasoned with.",
@@ -193,7 +193,7 @@
         },
         {
           "ID": "ElderTemporal",
-          "Text": "Temporal distortions? You speak of things beyond an old man's understanding. But I have seen what you describe. Time moving strangely in the deeper tunnels. A miner once went down for an hour and came back insisting he'd been gone for a week. His beard agreed with him. If you know what causes this, I would hear it.",
+          "Text": "Old layers showing through? Huh — you know, a digger went down a shaft last autumn for an hour and came back up swearing he'd been gone a week, with a week's beard to prove it. Nobody knew what to say to him. We just gave him soup.",
           "Choices": [
             {
               "Text": "The world's binding is thinning. Names slip loose in the deep places.",
@@ -211,7 +211,7 @@
         },
         {
           "ID": "ElderSubstrateSimple",
-          "Text": "The foundation of reality... cracked. Like a pot with a flaw in the clay. And through the cracks, time seeps out. That would explain the miner. It would explain old Mara's vision. It would explain many things I have struggled to understand these past years. You carry heavy knowledge, wanderer.",
+          "Text": "Like an old bowl with a hairline crack — holds soup fine until one day it doesn't. That'd explain why half the kitchen charms around here have been giving out early lately. Heavy thing to carry around in your head.",
           "Choices": [
             {
               "Text": "There are factions who understand it better than I do.",
@@ -226,10 +226,10 @@
         },
         {
           "ID": "ElderPalimpsest",
-          "Text": "Scribes who keep everything? That is... I don't have a word for what that is. Wonderful? Terrible? Both? If everything we have ever done is written down somewhere, then every moment of this village is on a shelf a stranger can take down and read. I find that both comforting and deeply unsettling.",
+          "Text": "Scribes writing down *everything*? On one hand that's nice — means nobody's forgotten. On the other hand, I'm not sure I want some stranger in Quillhold reading about the winter I accidentally burned the turnip shed.",
           "Choices": [
             {
-              "Text": "They're not spying, exactly. More like... remembering.",
+              "Text": "They're mostly just trying to keep stories from vanishing.",
               "Target": "Start",
               "Actions": [{ "Key": "SetProperty", "Value": "ElderInformed:true" }]
             },
@@ -241,7 +241,7 @@
         },
         {
           "ID": "AboutCaves",
-          "Text": "The caves of the valley stretch deep beneath the earth. Strange things dwell down there -- things older than our village. But there is treasure too, for those brave enough to seek it. In recent years, the strangeness has been... growing. Literally and otherwise.",
+          "Text": "Tunnels go way deeper than anybody here's ever mapped. Good salvage down there if you're brave, nasty bites if you aren't. Lately the whole place has been getting weirder — literally growing, if the diggers aren't pulling my leg.",
           "Choices": [
             {
               "Text": "Growing literally?",
@@ -255,7 +255,7 @@
         },
         {
           "ID": "Supplies",
-          "Text": "We don't have much, but take this tonic. You'll need it more than we will.",
+          "Text": "We don't have a lot to spare, but here — take a healing tonic. Better in your pack than sitting on my shelf.",
           "Choices": [
             {
               "Text": "Thank you, elder.",
@@ -279,7 +279,7 @@
         },
         {
           "ID": "SuppliesGiven",
-          "Text": "Use it well. Stay safe out there, wanderer.",
+          "Text": "Stay safe out there, alright? Come back in one piece.",
           "Choices": [
             {
               "Text": "I will. Farewell.",
@@ -293,7 +293,7 @@
         },
         {
           "ID": "MarlbackScrabblerTalk",
-          "Text": "You've fought the marlbacks? Good. They've been raiding our stores. The village owes you a debt.",
+          "Text": "Heard you chased off some marlbacks! Good — they've been tearing into the grain sacks every other night. Whole town owes you one.",
           "Choices": [
             {
               "Text": "Just doing what needs to be done.",
@@ -313,7 +313,7 @@
         },
         {
           "ID": "MarlbackScrabblerDeeper",
-          "Text": "Fleeing? You mean the marlbacks aren't raiding us out of malice? They're running from something? That... changes things. If the caves are pushing creatures to the surface, the problem is not the creatures. The problem is what drives them.",
+          "Text": "Running away from something? Huh — I just figured they were hungry. If something bigger is pushing them upstairs, bashing marlbacks isn't going to fix the real problem, is it.",
           "Choices": [
             {
               "Text": "The Rot Choir's growth may be displacing them.",
@@ -328,7 +328,7 @@
         },
         {
           "ID": "MarlbackScrabblerChoir",
-          "Text": "A growing consciousness, displacing creatures upward to our doorstep. So the marlbacks are refugees, in a sense. That does not make them less dangerous, but it does make them less evil. Thank you for this perspective, wanderer. It will change how we deal with them.",
+          "Text": "So the marlbacks got pushed out of their own tunnels by giant mushrooms and ended up in our turnip patch. Doesn't make them any nicer to bump into in the dark, but I suppose I get why they're cranky. Thanks for telling me.",
           "Choices": [
             {
               "Text": "Maybe coexistence is possible.",
@@ -343,21 +343,21 @@
         },
         {
           "ID": "Factions",
-          "Text": "Factions in the deep caves? I have heard whispers from travelers -- talk of living fungus, time spirits, glass-scarred wanderers. I thought they were fever-dreams from too long underground. You are telling me they are real?",
+          "Text": "Wait — all those stories travelers bring back about talking mushrooms and glass-scarred drifters and vaults full of salted people, that's actually *real*? I thought folks were just trying to get a free drink at the inn.",
           "Choices": [
             {
-              "Text": "Very real. There are at least five distinct groups.",
+              "Text": "Very real. There are several distinct groups out there.",
               "Target": "ElderFiveFactions"
             },
             {
-              "Text": "The world beneath us is more complex than anyone on the surface realizes.",
+              "Text": "The world is a lot bigger and weirder than it looks from town.",
               "Target": "ElderComplex"
             }
           ]
         },
         {
           "ID": "ElderComplex",
-          "Text": "I have always suspected as much. An elder learns to listen to the ground. It has been speaking a different language these past years. I am too old to go down there myself, but you... you walk between worlds. The village -- all the surface folk -- need someone who can understand what is happening below. Will you keep us informed?",
+          "Text": "Always figured it might be. My knees are too stiff to go exploring myself, so if you're the one walking out into all of it, drop by now and then and let us know what's coming down the road, alright?",
           "Choices": [
             {
               "Text": "I will. You deserve to know.",
@@ -375,7 +375,7 @@
         },
         {
           "ID": "ElderSubstrate",
-          "Text": "The Thinning... I have heard the word before. My grandmother spoke of the world's holding -- she was a miner before the village was a village. She said the old-timers called the deep root 'the floor beneath the floor.' The thing that holds everything else up. If that is failing, as you say... no wonder the world has been strange.",
+          "Text": "The Thinning... yeah, my grandmother used that word once or twice. She used to work the old mines, said there was a root deep under everything holding the ground steady. If that's wearing thin, well — explains why the kids' little porch flowers don't stay up till dusk anymore.",
           "Choices": [
             {
               "Text": "There are three ways this is said to end. The world gathered, the world kept, or the world renewed.",
@@ -389,7 +389,7 @@
         },
         {
           "ID": "ElderThreeEndings",
-          "Text": "Three endings? You speak of the fate of the world as though it hangs in the balance. And perhaps it does. Gathered... kept... renewed. Tell me -- which do you intend to pursue?",
+          "Text": "Goodness — that's way too big a decision for one pair of shoulders. Gathered, kept, or renewed. Have you got any idea which way you're leaning?",
           "Choices": [
             {
               "Text": "Renewal. A new binding -- and no one left holding the world alone.",
@@ -407,7 +407,7 @@
         },
         {
           "ID": "ElderBridge",
-          "Text": "The path where nothing is lost. That is the way of wisdom, if it can be found. This old man has seen too much lost in his lifetime. The idea that there is a path where the new world and the old can coexist... it gives me hope I had thought extinguished. Walk that path, wanderer. Walk it for all of us.",
+          "Text": "A fresh start where people still get to be themselves... yeah, I'd vote for that one too, if anyone asked an old villager. If you find a way to pull it off, go for it.",
           "Choices": [
             {
               "Text": "I'll try.",
@@ -421,7 +421,7 @@
         },
         {
           "ID": "ElderUndecided",
-          "Text": "Then decide carefully. The world has had enough of hasty decisions. Take your time, learn what you can, and when the moment comes, trust what you have learned. That is the best advice this old man can give.",
+          "Text": "Good — don't rush it. Take your time, talk to folks, see what's actually out there before you pick.",
           "Choices": [
             {
               "Text": "Thank you, elder.",
@@ -431,7 +431,7 @@
         },
         {
           "ID": "ElderBurden",
-          "Text": "No one asks for the weight they carry. But you carry it nonetheless. And the fact that you carry it with open eyes and honest doubt tells me the world could do worse than to place its fate in your hands. Go well, wanderer.",
+          "Text": "Nobody ever asks for the big messes, do they? Honestly, the fact that you're not eager for the job probably means we're safer with you holding it. Watch yourself out there.",
           "Choices": [
             {
               "Text": "Thank you, elder.",
@@ -451,7 +451,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Live and drink, wanderer. What would you like to know about our village?",
+          "Text": "Morning. Come on in — what's on your mind about the village?",
           "Choices": [
             {
               "Text": "Do you have any records about repairing the well?",
@@ -581,62 +581,62 @@
         },
         {
           "ID": "WellTemporary",
-          "Text": "The well water comes up clean for now. The old ring is still cracked. The well-keeper can use the maintenance manual and a pouch of silver sand to mend it.",
+          "Text": "Well water's coming up clear for now, though the stone ring is still cracked. The well-keeper can fix it for good with the old manual and a pouch of silver sand.",
           "Choices": [{ "Text": "Thank you.", "Target": "Start" }]
         },
         {
           "ID": "WellRepaired",
-          "Text": "The well ring is repaired. We can draw clean water again, even when the bucket runs deep.",
+          "Text": "The well ring's mended and sound again! We're drawing clear water even at the bottom of the rope.",
           "Choices": [{ "Text": "Thank you.", "Target": "Start" }]
         },
         {
           "ID": "WellMaintained",
-          "Text": "The water is clean. The well-keeper knows how to maintain the ring now.",
+          "Text": "Water's sweet and clear, and the well-keeper tends the ring herself now.",
           "Choices": [{ "Text": "Thank you.", "Target": "Start" }]
         },
         {
           "ID": "OvenCold",
-          "Text": "The firebox is cracked. The oven loses too much heat to bake a loaf.",
+          "Text": "The oven's firebox is cracked right through — loses heat before a loaf can even rise.",
           "Choices": [{ "Text": "Thank you.", "Target": "Start" }]
         },
         {
           "ID": "OvenTemporary",
-          "Text": "The oven holds enough heat to bake for now. The firebox still needs a lasting repair.",
+          "Text": "The oven holds enough heat to bake for now, though it's still going to need a proper patch before long.",
           "Choices": [{ "Text": "Thank you.", "Target": "Start" }]
         },
         {
           "ID": "OvenRepaired",
-          "Text": "The oven’s firebox is rebuilt. It holds its heat through a whole bake again.",
+          "Text": "The oven's firebox is rebuilt and holds heat through a whole bake. Smells like proper bread in the yard again.",
           "Choices": [{ "Text": "Thank you.", "Target": "Start" }]
         },
         {
           "ID": "OvenMaintained",
-          "Text": "The oven holds its heat, and the farmer knows how to maintain the firebox.",
+          "Text": "The oven's running great, and the farmer looks after the firebox before it can crack again.",
           "Choices": [{ "Text": "Thank you.", "Target": "Start" }]
         },
         {
           "ID": "LanternFouled",
-          "Text": "The watch lantern is guttering. Its flame keeps going out.",
+          "Text": "The watch lantern keeps sputtering out — wick won't hold a flame.",
           "Choices": [{ "Text": "Thank you.", "Target": "Start" }]
         },
         {
           "ID": "LanternTemporary",
-          "Text": "The watch lantern burns for now. The flame can still gutter out.",
+          "Text": "The watch lantern's burning for now, though the flame still gutters when the wind picks up.",
           "Choices": [{ "Text": "Thank you.", "Target": "Start" }]
         },
         {
           "ID": "LanternRepaired",
-          "Text": "The watch lantern burns steady again. You can see the road by it.",
+          "Text": "The watch lantern burns nice and steady now — lights up the whole road out past the hedge.",
           "Choices": [{ "Text": "Thank you.", "Target": "Start" }]
         },
         {
           "ID": "LanternMaintained",
-          "Text": "The light is steady. The warden knows how to maintain the lantern and trim its wick.",
+          "Text": "Lantern's bright and steady, and the warden tends the oil and trims the wick on his own now.",
           "Choices": [{ "Text": "Thank you.", "Target": "Start" }]
         },
         {
           "ID": "OvenHint",
-          "Text": "The oven, wanderer. It cracked weeks ago and no one here knows the old builder's art. I kept a guide from the original mason — take it. You'll also need fire clay, the red powder you sometimes find in the deep caves. And if you come across a mending rite, that might hold the cracks long enough to buy time.",
+          "Text": "Our bread oven cracked weeks ago, and nobody here remembers the old brickwork. I kept the mason's guide — here, take it. You'll also need fire clay from down in the caves. If you know a quick mending trick, that'll at least hold it until we can rebuild.",
           "Choices": [
             {
               "Text": "I'll take the guide.",
@@ -654,7 +654,7 @@
         },
         {
           "ID": "AlreadyGaveOvenGuide",
-          "Text": "I already gave you the mason's guide. Find some fire clay and the oven can be rebuilt properly. The farmer can show you where it stands.",
+          "Text": "You've already got my copy of the oven guide. Grab some fire clay and talk to the farmer — she'll show you the firebox.",
           "Choices": [
             {
               "Text": "Understood.",
@@ -664,7 +664,7 @@
         },
         {
           "ID": "LanternHint",
-          "Text": "Take the old warden’s lantern oil recipe. Buy one ward oil from a village merchant who has it, or read the recipe and make it at an alchemy still. Bring the warden both the oil and the recipe. If you only need light tonight, there’s a kindle rite in the village chest.",
+          "Text": "Here, take the old warden's lantern oil recipe. You can buy ward oil straight from a village merchant if they stock it, or brew it at a still yourself. Take both the oil and the recipe to the warden — and if you just need light tonight, there's a kindle spell-book in the village chest.",
           "Choices": [
             {
               "Text": "I'll take the recipe.",
@@ -682,7 +682,7 @@
         },
         {
           "ID": "AlreadyGaveLanternRecipe",
-          "Text": "Read the lantern oil recipe I gave you. One lamp oil, one fire-moss and one pale-salt make a portion at an alchemy still. You can also buy a ready portion from a village merchant who has it. Either way, take the warden one ward oil and the recipe.",
+          "Text": "Check the recipe I gave you — one lamp oil, one fire-moss, and one pale-salt at a still, or buy a bottle of ward oil from a merchant. Either way, bring the warden the oil and the recipe.",
           "Choices": [
             {
               "Text": "Understood.",
@@ -692,7 +692,7 @@
         },
         {
           "ID": "GrimoireHint",
-          "Text": "The old water-keeper left a grimoire — a rite of purification, passed down from the first settlers. I stored it in the village chest for safekeeping. Find it, study it, and you might buy us some time.",
+          "Text": "The old water-keeper left a purification spell-book behind. I tucked it in the village chest so nobody'd spill soup on it — grab it and read it if you want to buy us some clean water.",
           "Choices": [
             {
               "Text": "I'll look for it.",
@@ -702,7 +702,7 @@
         },
         {
           "ID": "WellTrouble",
-          "Text": "The well water tastes bitter. The children felt it first. The keeper says the old ring lets foul water into the shaft when the bucket runs deep.",
+          "Text": "Well water's gone bitter — the kids noticed it first and refused to drink. The well-keeper says the stone ring down inside is letting bad seepage into the shaft.",
           "Choices": [
             {
               "Text": "That sounds like a structural fault, not just bad luck.",
@@ -721,7 +721,7 @@
         },
         {
           "ID": "GiveManual",
-          "Text": "We kept one manual from the builders who lined the shaft generations ago. I cannot use it, but you might. Take it, and if you mean to mend the ring properly, speak to the keeper before you start pulling stones apart.",
+          "Text": "We still have the builders' manual from when they lined the shaft. My eyes aren't up to it anymore, so take it — just check in with the well-keeper before you start pulling stones loose.",
           "Choices": [
             {
               "Text": "I'll take it.",
@@ -735,7 +735,7 @@
         },
         {
           "ID": "AlreadyGaveManual",
-          "Text": "I already handed you the old maintenance manual. If the ring is to be rebuilt, that book and a pouch of silver sand are what you'll need.",
+          "Text": "You've got the manual already. Grab a pouch of silver sand and head over to the well-keeper whenever you're ready to mend the ring.",
           "Choices": [
             {
               "Text": "Understood.",
@@ -745,7 +745,7 @@
         },
         {
           "ID": "AboutPlace",
-          "Text": "This village survives because people keep its small workings alive: the ovens, the fences, the well. Lose the well and everything else starts to lean after it.",
+          "Text": "Not much to tell — we keep the bread oven warm, the fences upright, and the well clean. Lose the well and the whole town starts tilting sideways after it.",
           "Choices": [
             {
               "Text": "I'll keep that in mind.",

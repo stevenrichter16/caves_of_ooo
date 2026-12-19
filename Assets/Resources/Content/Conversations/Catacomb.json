@@ -5,7 +5,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "You came in over the dew, so we knew. Speak low; the stone carries. I am Nossik, and I keep the way in. What is your purpose here?",
+          "Text": "Heard your boots on the wet stone a ways back. Keep your voice down a notch — sound bounces down here. I'm Nossik, I watch the door. Need something?",
           "Choices": [
             {
               "Text": "I'm only passing through.",
@@ -27,7 +27,7 @@
         },
         {
           "ID": "Passing",
-          "Text": "Another way to see it is that nobody passes through a village; they pass through the people in it, and are remembered or not. Walk where the light is. Do not put your hands in the patch.",
+          "Text": "Fair enough. Stay where the glow reaches, keep your hands off the patch, and you'll have no trouble from us.",
           "Choices": [
             {
               "Text": "Back.",
@@ -37,7 +37,7 @@
         },
         {
           "ID": "Place",
-          "Text": "A village. Count us if you like — we are enough to keep the patch and not enough to be interesting. The wall is the older half of us. The Tender is at it now; she will talk longer than you want, and you should let her.",
+          "Text": "Just a small town under the hill — enough folks to tend the glowing patch and keep the roof dry. The name-wall's the older half of us. Go say hello to the Tender over there; she loves company, even if she talks your ear off.",
           "Choices": [
             {
               "Text": "Back.",
@@ -47,7 +47,7 @@
         },
         {
           "ID": "Rules",
-          "Text": "Two. Speak low — a voice at surface-volume is a shout down here, and we will think there is a fire. And leave the patch alone. Not as a courtesy. The patch is the warmth, the food, the argument and the god's sleep in one body; a hand laid on it wrongly is not theft, it is war, and I would not be able to stop what came after.",
+          "Text": "Only two. Talk quiet — upstairs voices sound like shouting down here, and folks will think there's a fire. And don't touch the patch. That glow is our stove, our lamp, and our god's sleep all rolled together. Messing with it isn't petty theft; everyone in this cave would come running, and I couldn't stop them.",
           "Choices": [
             {
               "Text": "Understood.",
@@ -66,7 +66,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Mind the lamp; I have it low for the bottom rows, and the bottom rows have earned it. You may read. Most walkers read the top and think they have read a wall.",
+          "Text": "Oh, careful with your lamp — I keep mine turned low for the bottom rows, they're the oldest ones. Go ahead and read if you want. Most upstairs folks just glance at eye level and miss the best ones down by their boots.",
           "Choices": [
             {
               "Text": "Tell me about the wall.",
@@ -88,7 +88,7 @@
         },
         {
           "ID": "Wall",
-          "Text": "Oldest at the floor, newest at the ceiling, and every one of them re-cut before the letters go soft. That is the whole of my work and most of my life. You see the plaque at the top of row nine — Riane, the deep cut? She's my grandmother's grandmother. Hers says the patch sang. It did sing. We just don't say so in front of guests.",
+          "Text": "Oldest names down by the floor, newest up near the ceiling, and I re-carve the letters whenever they start wearing smooth. Keeps me busy. See that deep cut on row nine — Riane? My great-great-grandmother. Hers says the glowing patch used to hum at night. It still does, actually, we just try not to brag about it in front of visitors.",
           "Choices": [
             {
               "Text": "Back.",
@@ -98,7 +98,7 @@
         },
         {
           "ID": "Smooth",
-          "Text": "You'll ask about the smooth place. Everyone asks. That was a man who sold the tunnel-map of this village to walkers who came back with knives. The council voted refusal-to-inscribe. I won't say his name; that's the point of it; he isn't anywhere now, not even here. I'll tell you this much — my mother's mother voted against. She said no wall should have a hole in it. She's row eleven; you can tell her you agree, if you do.",
+          "Text": "Everybody spots the blank patch right away. Used to be a guy who sold our tunnel map to raiders with knives. The council voted to chisel his name clean off. I won't say who he was — that's the whole punishment. Though between us, my grandmother voted against it. Said a family wall shouldn't have a missing tooth. She's on row eleven if you want to tell her she was right.",
           "Choices": [
             {
               "Text": "I think she was right.",
@@ -112,7 +112,7 @@
         },
         {
           "ID": "Agree",
-          "Text": "Then go and say it to row eleven, not to me. She is the one who has been waiting to hear it.",
+          "Text": "Don't tell me — go tell row eleven. She's been waiting years to hear somebody back her up.",
           "Choices": [
             {
               "Text": "Back.",
@@ -122,7 +122,7 @@
         },
         {
           "ID": "Merrin",
-          "Text": "One winter, and called Moth for the way she went at the lamps. We re-cut her plaque every generation; the letters must never wear past reading. That one is the whole wall's business, not just her line's. The light dimmed the night she went. The old people say it was courtesy. I was not old then and I say so too.",
+          "Text": "Little girl, only lived one winter. Everybody called her Moth because she kept crawling toward the lanterns. Whole town chips in to keep her letters sharp, not just her family. The patch actually dimmed the night she passed — the old folks say it was just being polite, and honestly I believe them.",
           "Choices": [
             {
               "Text": "Back.",
