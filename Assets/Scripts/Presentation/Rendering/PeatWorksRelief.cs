@@ -467,7 +467,8 @@ namespace CavesOfOoo.Rendering
                             if(first)splashed=null;
                             if(second)otherSplash=null;
                         }
-                        front = At(nursery>=0 ? nursery : PeatWorksPalette.Rush + variant % PeatWorksPalette.RushCount);
+                        front = At(nursery>=0 ? nursery : PeatWorksPalette.ReedFrame(
+                            flat.Owner.GetIntProperty(SoddenCompositionPlan.ReedFormKey),variant));
                         break;
                     case "StoneWall":
                         surface = SeenTerrain.StoneWall;

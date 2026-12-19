@@ -37,6 +37,11 @@ namespace CavesOfOoo.Core
                 string bp=plan.ObjectAt(x,y);if(bp==null)continue;
                 var entity=BuilderSpawn.TryPlace(zone,factory,bp,x,y);
                 if(entity==null)return Reject("object-placement:"+bp);
+                if (bp=="Reeds" && plan.Formation==Formation.ReedMaze)
+                {
+                    int form=plan.ReedForm(x,y);
+                    if (form!=0) entity.SetIntProperty(SoddenCompositionPlan.ReedFormKey,form);
+                }
                 MireFieldSites.MarkNativeSource(zone, entity);
                 entity.GetPart<TileStateSourcePart>()?.Seed(zone,x,y);objects++;
             }

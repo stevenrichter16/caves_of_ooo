@@ -1009,8 +1009,17 @@ namespace CavesOfOoo.Core
             // Cave mouths roll after the terrain. Mire pools are passable when
             // wading, so the normal solid check alone can submerge the stairs.
             else if (terrain is SoddenCompositionBuilder sodden)
-                entrance.PlacementFilter=(zone,cell)=>sodden.Plan?.Formation!=Formation.OpenMire
+            {
+                entrance.PlacementFilter=(zone,cell)=>sodden.Plan?.Formation is not (Formation.OpenMire or Formation.ReedMaze)
                     || !zone.GenReservedCells.Contains((cell.X,cell.Y));
+                // Leave the stair free of initial residents. This reservation
+                // is generation-only and never affects travel or pursuit.
+                entrance.OnPlaced=(zone,cell)=>
+                {
+                    if (sodden.Plan?.Formation==Formation.ReedMaze)
+                        zone.GenReservedCells.Add((cell.X,cell.Y));
+                };
+            }
             pipeline.AddBuilder(entrance);
             pipeline.AddBuilder(new LandmarkBuilder(biome, tier));
             pipeline.AddBuilder(new HazardTerrainBuilder(biome) { PlacementScore=preference, FirstPatch=firstPatch });

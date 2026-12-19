@@ -61,6 +61,11 @@ namespace CavesOfOoo.Core
                 ComposeOpenMire();
                 return;
             }
+            if (Formation==Formation.ReedMaze)
+            {
+                ComposeReedMaze();
+                return;
+            }
             basins=new Basin[3];
             for(int i=0;i<3;i++) basins[i]=new Basin(14+i*25+rng.Next(5),4+(i%2)*11+rng.Next(4));
             Route(0,WestY,18,WestY); Route(18,WestY,FocalX,FocalY);
@@ -100,11 +105,6 @@ namespace CavesOfOoo.Core
                     }
                     if(objects[x,y]==null&&!wet[x,y]&&basin<.7&&Roll(x,y,61)<10)objects[x,y]="Reeds";
                     break;
-                case Formation.ReedMaze:
-                    double braid=Math.Sin(x*.13+ly*.36+phase)+Math.Cos(ly*.52-phase)*.55;
-                    wet[x,y]=basin<waterline && braid<.35;
-                    if(basin<1.7&&braid>.1&&Roll(x,y,67)<70)objects[x,y]="Reeds";
-                    break;
                 case Formation.DrownedCopse:
                     wet[x,y]=basin<edge*1.2;
                     if(basin<1.3 && x%3==Hash(worldX,worldY,71)%3 && y%2==0 && Roll(x,y,73)<53)objects[x,y]="DeadTree";
@@ -142,9 +142,10 @@ namespace CavesOfOoo.Core
                 }
             }
         }
-        private static bool Solid(string bp) => bp=="PeatBank"||bp=="DeadTree";
+        private static bool Solid(string bp) => bp=="PeatBank"||bp=="DeadTree"||bp=="VineWall";
         private void RepairOpenPockets()
         {
+            bool dry=Formation==Formation.ReedMaze;
             var seen=new bool[Zone.Width,Zone.Height];var queue=new Queue<(int x,int y)>();
             for(int pass=0;pass<Zone.Width*Zone.Height;pass++)
             {
@@ -155,14 +156,17 @@ namespace CavesOfOoo.Core
                     for(int d=0;d<4;d++)
                     {
                         int x=c.x+(d==0?1:d==1?-1:0),y=c.y+(d==2?1:d==3?-1:0);
-                        if(!InBounds(x,y)||seen[x,y]||Solid(objects[x,y]))continue;
+                        if(!InBounds(x,y)||seen[x,y]||Solid(objects[x,y])||(dry && wet[x,y]))continue;
                         seen[x,y]=true;queue.Enqueue((x,y));
                     }
                 }
                 bool repaired=false;
                 for(int y=0;y<Zone.Height&&!repaired;y++)for(int x=0;x<Zone.Width;x++)
                 {
-                    if(seen[x,y]||Solid(objects[x,y]))continue;
+                    if(seen[x,y]||Solid(objects[x,y])||(dry && wet[x,y]))continue;
+                    // A reed-covered speck cut off by the flood should not
+                    // become a destination for a later cave or supply roll.
+                    if(dry) { wet[x,y]=true; objects[x,y]="MirePool"; continue; }
                     Route(x,y,FocalX,FocalY);repaired=true;break;
                 }
                 if(!repaired)return;

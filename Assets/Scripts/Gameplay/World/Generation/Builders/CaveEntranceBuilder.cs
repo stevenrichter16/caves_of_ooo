@@ -15,6 +15,7 @@ namespace CavesOfOoo.Core
         /// <summary>Optional semantic placement constraint. Ordinary callers
         /// retain the existing chance/search; composed margins can veto cells.</summary>
         public System.Func<Zone, Cell, bool> PlacementFilter;
+        internal System.Action<Zone, Cell> OnPlaced;
 
         private ZoneManager _zoneManager;
 
@@ -45,7 +46,8 @@ namespace CavesOfOoo.Core
                 Entity stairs = factory.CreateEntity("StairsDown");
                 if (stairs == null) return true;
 
-                zone.AddEntity(stairs, x, y);
+                if (!zone.AddEntity(stairs, x, y)) return true;
+                OnPlaced?.Invoke(zone,cell);
 
                 // Register connection to z=1
                 if (_zoneManager != null)
