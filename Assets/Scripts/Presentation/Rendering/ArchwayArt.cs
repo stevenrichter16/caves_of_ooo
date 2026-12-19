@@ -84,7 +84,18 @@ namespace CavesOfOoo.Rendering
             {
                 var (x,y)=entry.Key;
                 var surface=new Painter(pixels,tiles.Count,frameHeight);
-                if(zone.HasMossreach && entry.Value==UpperSupport.Span) surface.CopseBoards(layout,x,y);
+                var atlas=LoadTilesetPixels(TilesetKey(zone,x,y,entry.Value));
+                bool fromTileset=atlas!=null && surface.TryPaintSupportFromTileset(atlas,layout,x,y);
+                if (fromTileset)
+                {
+                    if (peat)
+                    {
+                        var grass=zone.GetCell(x,y).Objects;
+                        int mat=grass.Count>0 ? grass[0].GetIntProperty(Zone.DryingMat) : 0;
+                        if (mat>0) surface.DryingReeds(mat);
+                    }
+                }
+                else if(zone.HasMossreach && entry.Value==UpperSupport.Span) surface.CopseBoards(layout,x,y);
                 else if(zone.HasMossreach) surface.DrawMossreach(layout,x,y);
                 else if(zone.HasSporewalk) surface.DrawSporewalk(layout,x,y);
                 else if(zone.HasSpringwell) surface.DrawSpringwell(layout,x,y);
@@ -113,7 +124,7 @@ namespace CavesOfOoo.Rendering
                 else if(crossing) surface.DrawTrestle(layout,x,y);
                 else surface.Draw(layout,x,y,entry.Value==UpperSupport.Span);
                 bool stair=layout.TryStair(x,y,out var foot);
-                if(stair && foot.y>y)
+                if(!fromTileset && stair && foot.y>y)
                     surface.FrontSteps(wood,brick,pale,0,CanCut(x-1,y),CanCut(x+1,y));
                 Floor.Add((x,y),Frame());
                 if(CanCut(x,y))
@@ -121,7 +132,8 @@ namespace CavesOfOoo.Rendering
                     int side=Front(x-1,y) ? 1 : -1;
                     var cut=new Painter(pixels,tiles.Count,frameHeight);
                     cut.CopyFace(surface);
-                    cut.FrontSteps(wood,brick,pale,side,true,true);
+                    if (!fromTileset || !cut.TryPaintCutCheekFromTileset(atlas,side))
+                        cut.FrontSteps(wood,brick,pale,side,true,true);
                     Cuts.Add((x,y),(x-side,Frame()));
                 }
                 if(stair && foot.y>y)
@@ -136,7 +148,8 @@ namespace CavesOfOoo.Rendering
                 else if(stair)
                 {
                     var steps=new Painter(pixels,tiles.Count,frameHeight);
-                    if(zone.HasDunePass || zone.HasFirebreak) steps.DuneSteps(foot.y==y,foot.x<x);
+                    if(fromTileset && foot.y==y && steps.TryPaintSideStairFromTileset(atlas,foot.x<x)) { }
+                    else if(zone.HasDunePass || zone.HasFirebreak) steps.DuneSteps(foot.y==y,foot.x<x);
                     else if(zone.HasPortico || zone.HasWaystation) steps.PorticoSteps(foot.y==y,foot.x<x);
                     else if(salt) steps.SaltSteps(foot.y==y,foot.x<x);
                     else if((peat || copse || zone.HasMossreach || zone.HasSporewalk || zone.HasSpringwell || zone.HasHeadgate || zone.HasBellflower || zone.HasStubble || zone.HasLoamyard) && foot.y==y) steps.TimberFlight(foot.x<x);

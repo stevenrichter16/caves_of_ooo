@@ -1,0 +1,29 @@
+{
+  "tileWidth": 16,
+  "tileHeight": 48,
+  "lift": 18,
+  "columns": 10,
+  "rows": 2,
+  "tiles": [
+    "0:NW",
+    "1:N",
+    "2:NE",
+    "3:W",
+    "4:CenterA",
+    "5:CenterB",
+    "6:E",
+    "7:SW",
+    "8:S_A",
+    "9:SE",
+    "10:S_B",
+    "11:InnerNW",
+    "12:InnerNE",
+    "13:FrontStair",
+    "14:FrontStairL",
+    "15:FrontStairR",
+    "16:WestStair",
+    "17:EastStair",
+    "18:WestStairJoin",
+    "19:EastStairJoin"
+  ]
+}
