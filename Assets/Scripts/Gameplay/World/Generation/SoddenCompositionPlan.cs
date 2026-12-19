@@ -72,6 +72,11 @@ namespace CavesOfOoo.Core
                 SeatResidents(rng);
                 return;
             }
+            if (WorkingCauseway)
+            {
+                ComposeCauseway();
+                return;
+            }
             basins=new Basin[3];
             for(int i=0;i<3;i++) basins[i]=new Basin(14+i*25+rng.Next(5),4+(i%2)*11+rng.Next(4));
             Route(0,WestY,18,WestY); Route(18,WestY,FocalX,FocalY);

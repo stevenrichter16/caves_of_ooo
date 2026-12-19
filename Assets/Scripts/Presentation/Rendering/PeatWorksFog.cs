@@ -22,6 +22,7 @@ namespace CavesOfOoo.Rendering
         private readonly byte[] billows = new byte[Width * Height];
         private SeenTerrain[] surfaces;
         private string district;
+        private bool causeway;
         private readonly int[] drawn = new int[Zone.Width * Zone.Height];
         private readonly byte[] visibility = new byte[Zone.Width * Zone.Height];
         private readonly PeatWorksPalette atlas;
@@ -56,6 +57,7 @@ namespace CavesOfOoo.Rendering
         {
             if (Tracks(zone)) return;
             district = zone.ZoneID;
+            causeway = zone.HasCauseway;
             legacy = zone.LastSeenTerrain == null;
             firstPass = true;
             surfaces = zone.LastSeenTerrain ??= new SeenTerrain[Zone.Width * Zone.Height];
@@ -184,7 +186,9 @@ namespace CavesOfOoo.Rendering
                 case SeenTerrain.QuayRoad: return PeatWorksPalette.RoadFrame(x,y,Connections(x,y,surface));
                 case SeenTerrain.Sandstone: return PeatWorksPalette.SandFrame(x,y,Connections(x,y,surface));
                 case SeenTerrain.Canal: return PeatWorksPalette.CanalFrame(x,y,15^Connections(x,y,surface));
-                case SeenTerrain.Duckboard: return PeatWorksPalette.BoardFrame(district,x,y,Connections(x,y,surface));
+                case SeenTerrain.Duckboard:
+                    int joins=Connections(x,y,surface);
+                    return causeway ? PeatWorksPalette.ApronFrame(joins) : PeatWorksPalette.BoardFrame(district,x,y,joins);
                 case SeenTerrain.PeatShelf:
                     return PeatWorksPalette.ShelfFrame(Connections(x,y,surface),PeatShelfPart.Face.Mud);
                 case SeenTerrain.Mire: return PeatWorksRelief.PoolFrame(Connections(x,y,surface),x,y);

@@ -109,6 +109,12 @@ namespace CavesOfOoo.Core
                     if (CrateDamage(part.HP,part.MaxHP)!=CrateDamage((long)part.HP+applied,part.MaxHP))
                         ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(target),"Upper crate damage");
                 }
+                else if (target.BlueprintName=="Duckboard" && zone?.HasCauseway==true)
+                {
+                    if (DestructiblePart.DamageBand(part.HP,part.MaxHP)
+                        !=DestructiblePart.DamageBand((long)part.HP+applied,part.MaxHP))
+                        ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(target),"Causeway apron damage");
+                }
                 else if (target.BlueprintName=="Hedge")
                 {
                     if (DestructiblePart.DamageBand(part.HP,part.MaxHP)

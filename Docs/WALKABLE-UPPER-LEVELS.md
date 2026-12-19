@@ -49,9 +49,15 @@ The upper floor has no separate persistent gas or elemental field grid yet. Payl
 
 A bank uses solid earth. Its two approaches each change floor in one ordinary cardinal step. The generator looks for existing beds on a two-yard holding and trades one cut patch for a ripe one. Only spare storage can move up. The last store and any sack that a path leads to must stay put. Fields with assigned grazers keep their established work. A failed check leaves the field flat. Previously visited farms retain their saved layout.
 
+## Trestle • Causeways over live mire
+
+[Walk both floors and see the two layouts](Verification/WorldVisualPass/Trestle/README.md). A long wet reach has opposing passing bays. Two shorter flights use a dry island to change direction. A clear stair on each bank leads to a dry deck. A loaded sack from the existing population can move out of the lane onto a bay. Creatures can pursue across the deck. The same coordinates below still hold bog mire, and a longer route skirts the water.
+
+Fresh ordinary Causeways qualify after population. Each span cell must have real, traversable mire below, and each stair must have clear, dry footing. Reject the whole deck if a bay, dry landing, map connection, focal point or cave entrance is unreachable. Keep the dry approaches reserved on load. The short loose duckboards can break down to grass. The supporting stairs and deck stay protected. Stored worlds keep their original terrain.
+
 ## Next playable places
 
-1. **Causeway in the Sodden.** Compare a long crossing with two passing places against two linked dry islands at (17,1) and (18,2). A dry cargo route should avoid real wet ground while leaving lower access to the water. Keep ordinary shorelines flat.
+1. **Bog Face in the Sodden.** Compare a continuous cut and an angled pair of peat faces. Keep a dry low path. Try an accessible high route only where it changes travel, gathering or a creature’s options.
 2. **Other regions.** Continue [world layout coverage](WORLD-VISUAL-PASS.md) across the Grovelands, Beating and remaining surface types. Try raised courtyards, wall walks and stilt works only where the terrain and activities warrant them. Keep the Blank and protected sites untouched.
 
 Every connected top needs a useful activity or route and a discoverable round trip from reachable ground. Test ordinary movement to every usable part and back after population. Keep approaches and exits clear, including after edits, revisits and Continue. If access or purpose fails, repair the layout or leave it flat. Keep supports protected until their loss can be handled safely. Housing construction, seasonal development and the craftable mire boat stay queued.

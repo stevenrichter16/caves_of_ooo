@@ -431,7 +431,7 @@ namespace CavesOfOoo.Rendering
         {
             internal Zone Zone; internal Cell Cell; internal Entity Owner; internal RenderPart Render;
             internal Color Tint, NativeColorCue;
-            internal int? ClearBrineVolume;
+            internal int? ClearPoolVolume;
         }
         private readonly FlatPaintReceipt[] _flatPaintReceipts = new FlatPaintReceipt[Zone.Width * Zone.Height];
 
@@ -464,25 +464,31 @@ namespace CavesOfOoo.Rendering
             return ResolveMaterial(zone, x, y, out result, out pool);
         }
 
-        // Reasserting an existing brine layer does not change its picture.
-        // Keep all writes and reactions in the simulation, but
-        // let the renderer reuse a clean, unchanged brine surface.
-        static int? ClearBrine(Zone zone,int x,int y,Entity owner)
+        // A pool can retain its permanent coating even when emptied. Reuse a
+        // quiet surface only if its actual visible owner and stock still match.
+        // Keep every simulation notification, including targeted readers.
+        static int? ClearPool(Zone zone,int x,int y,Entity owner)
         {
             var state=zone.TileState.Get(x,y);
             if(state==null || state.Heat!=0 || state.Cold!=0 || state.Charge!=0 ||
                 state.Residues.Count!=0 || !string.IsNullOrEmpty(state.Cloud) ||
-                !FlatPixelKitchenBrineCatalog.IsSoleLiveBrine(state))return null;
+                !(owner.BlueprintName=="MirePool" ? FlatPixelSoddenTravelCatalog.IsSoleLiveMire(state)
+                    : FlatPixelKitchenBrineCatalog.IsSoleLiveBrine(state)))return null;
             return owner.GetPart<LiquidPoolPart>()?.Volume;
         }
 
-        internal bool RetainsBrine(Zone zone,int x,int y)
+        internal bool RetainsPool(Zone zone,int x,int y)
         {
             ref var r=ref _flatPaintReceipts[y*Zone.Width+x];
-            return r.ClearBrineVolume is int volume && r.Zone==zone && DrawingFlats && _activeFog.Tracks(zone)
-                && r.Cell==zone.GetCell(x,y) && r.Owner==PeatWorksRelief.VisibleSource(zone,x,y)
-                && r.Render==r.Owner.GetPart<RenderPart>() && volume==ClearBrine(zone,x,y,r.Owner)
-                && FlatPixelBeatingMaterialsCatalog.ForegroundFrame(r.Owner,zone.TileState.Get(x,y),x,y) is >=20 and <28;
+            if (r.ClearPoolVolume is not int volume || r.Zone!=zone || _activeFog==null ||
+                !_activeFog.Tracks(zone) || r.Cell!=zone.GetCell(x,y) ||
+                r.Owner!=PeatWorksRelief.VisibleSource(zone,x,y) ||
+                r.Render!=r.Owner.GetPart<RenderPart>() || volume!=ClearPool(zone,x,y,r.Owner)) return false;
+            if (r.Owner.BlueprintName=="MirePool")
+                return _activeFog==_peatWorks?.Fog &&
+                    FlatPixelSoddenTravelCatalog.ForegroundFrame(r.Owner,zone.TileState.Get(x,y),x,y)>=0;
+            return DrawingFlats &&
+                FlatPixelBeatingMaterialsCatalog.ForegroundFrame(r.Owner,zone.TileState.Get(x,y),x,y) is >=20 and <28;
         }
 
         internal void RecordFlatPaint(Zone zone, int x, int y, in FlatPixelGreyboxCell result, Color tint, Color nativeColorCue, string pool)
@@ -490,9 +496,11 @@ namespace CavesOfOoo.Rendering
             if (_collectWorks == zone) _worksPaint[y * Zone.Width + x] = result;
             bool brine=(result.RepresentedBrine || pool=="brine") && !result.Remembered
                 && result.Owner?.BlueprintName=="BrinePool" && BeatingRelief.Supports(zone);
+            bool mire=result.RepresentedMire && !result.Remembered &&
+                result.Owner?.BlueprintName=="MirePool" && result.NativeForeground;
             _flatPaintReceipts[y * Zone.Width + x] = new FlatPaintReceipt
             { Zone = zone, Cell = zone.GetCell(x, y), Owner = result.Owner, Render = result.Owner?.GetPart<RenderPart>(),
-                Tint = tint, NativeColorCue = nativeColorCue, ClearBrineVolume = brine ? ClearBrine(zone,x,y,result.Owner) : null };
+                Tint = tint, NativeColorCue = nativeColorCue, ClearPoolVolume = brine || mire ? ClearPool(zone,x,y,result.Owner) : null };
         }
 
         private Color FlatForegroundTint(Zone zone, int x, int y, in FlatPixelGreyboxCell flat, bool replacedGlyph)

@@ -5,8 +5,58 @@ namespace CavesOfOoo.Rendering
         internal const int Deck=VineEnd, DeckVariants=5;
         private const int DeckEnd=Deck+16*DeckVariants;
 
+        // End caps, joined boards and three vanishing planks share the remaining
+        // space on the current day/night page. The tide cannot touch this apron.
+        internal static int ApronFrame(int mask,int damage=0)
+            => Apron+damage*4+((mask&2)!=0 ? 1 : 0)+((mask&8)!=0 ? 2 : 0);
+
         private sealed partial class Painter
         {
+            void DrawAprons()
+            {
+                for (int damage=0; damage<=5; damage++)
+                for (int ends=0; ends<4; ends++)
+                {
+                    Start(Apron+damage*4+ends,ends+471);
+                    bool east=(ends&1)!=0, west=(ends&2)!=0;
+                    int mid=dusk ? 0x63483e : 0x99603a;
+                    int light=dusk ? 0x976d50 : 0xcc9053;
+                    int split=dusk ? 0xcc9556 : 0xffce75;
+                    int rim=dusk ? 0x382a29 : 0x603924;
+                    Span(0,21,16,Ink,102);
+                    Span(0,22,16,Ink,62);
+                    Rect(0,3,16,3,rim);
+                    Rect(0,15,16,6,rim);
+                    Span(0,19,16,Ink);
+                    for(int i=0;i<16;i++)
+                    {
+                        int loss=0;
+                        if (i>=4 && i<8 && damage>=2) loss=(damage-1)*3+N(3);
+                        if (i>=8 && i<12 && damage>=4) loss=(damage-3)*4+N(3);
+                        for(int j=1;j<18;j++)
+                        {
+                            if (j>=18-loss && j<16) continue;
+                            int c=i%4==0 ? rim : i%4==1 ? light : mid;
+                            if (i%4==3 && N(9)==0) c=rim;
+                            if (j==17-loss && loss!=0) c=split;
+                            if (j==1 || j==17) c=Ink;
+                            if ((i==0 && !west) || (i==15 && !east)) c=rim;
+                            Dot(i,j,c);
+                        }
+                        if (i%4==2) { Dot(i,4,Ink); Dot(i,16,Ink); }
+                    }
+                    if (!west) { Rect(0,1,2,17,rim); Span(0,2,2,light); }
+                    if (!east) { Rect(14,1,2,17,rim); Span(14,2,2,light); }
+                    if (damage>0)
+                    {
+                        Rect(8,6,1,5,Ink); Rect(9,5,1,3,split);
+                        Rect(7,10,1,3,Ink); Dot(6,11,split);
+                        Span(9,20,4,light);
+                    }
+                    if (damage>=3) { Rect(12,3,1,6,Ink); Rect(11,8,1,3,split); }
+                }
+            }
+
             void DrawDeck()
             {
                 for(int v=0;v<DeckVariants;v++)

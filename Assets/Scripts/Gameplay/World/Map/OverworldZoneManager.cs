@@ -1011,13 +1011,13 @@ namespace CavesOfOoo.Core
             // wading, so the normal solid check alone can submerge the stairs.
             else if (terrain is SoddenCompositionBuilder sodden)
             {
-                entrance.PlacementFilter=(zone,cell)=>sodden.Plan?.Formation is not (Formation.OpenMire or Formation.ReedMaze or Formation.PeatCuts)
+                entrance.PlacementFilter=(zone,cell)=>sodden.Plan?.Crossings==null && sodden.Plan?.Formation is not (Formation.OpenMire or Formation.ReedMaze or Formation.PeatCuts)
                     || !zone.GenReservedCells.Contains((cell.X,cell.Y));
                 // Leave the stair free of initial residents. This reservation
                 // is generation-only and never affects travel or pursuit.
                 entrance.OnPlaced=(zone,cell)=>
                 {
-                    if (sodden.Plan?.Formation is Formation.ReedMaze or Formation.PeatCuts)
+                    if (sodden.Plan?.Crossings!=null || sodden.Plan?.Formation is Formation.ReedMaze or Formation.PeatCuts)
                         zone.GenReservedCells.Add((cell.X,cell.Y));
                 };
             }
@@ -1333,6 +1333,7 @@ namespace CavesOfOoo.Core
                 SlipEastLighting.Install(this, zone);
                 sumphold?.InstallCargo(zone);
                 MireFieldSites.SealRoster(zone);
+                if (zone.PendingCauseway!=null) zone.FinishCauseway();
             }
             return accepted;
         }

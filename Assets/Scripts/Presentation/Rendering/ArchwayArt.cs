@@ -24,11 +24,11 @@ namespace CavesOfOoo.Rendering
         internal ArchwayArt(Zone zone)
         {
             var layout=zone.UpperLayout;
-            bool farm=zone.HasGrainBank;
+            bool farm=zone.HasGrainBank, crossing=zone.HasCauseway;
             int rows=(layout.Count+layout.StairCount+crates.Length+1+(farm ? FieldFrames : 0)+Columns-1)/Columns;
             sheet=new Texture2D(Stride,rows*H,TextureFormat.RGBA32,false)
             {
-                name=farm ? "Spread grain bank" : "Old Road limestone", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
+                name=farm ? "Spread grain bank" : crossing ? "Sodden trestles" : "Old Road limestone", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
                 hideFlags=HideFlags.HideAndDontSave
             };
             var pixels=new Color32[Stride*rows*H];
@@ -39,12 +39,14 @@ namespace CavesOfOoo.Rendering
                 var (x,y)=entry.Key;
                 var surface=new Painter(pixels,tiles.Count);
                 if(farm) surface.DrawBank(layout,x,y,first);
+                else if(crossing) surface.DrawTrestle(layout,x,y);
                 else surface.Draw(layout,x,y,entry.Value==UpperSupport.Span);
                 Floor.Add((x,y),Frame());
                 if (layout.TryStair(x,y,out var foot))
                 {
                     var steps=new Painter(pixels,tiles.Count);
                     if(farm) steps.FieldSteps(foot.y==y);
+                    else if(crossing) steps.TimberFlight(foot.x<x);
                     else steps.Steps();
                     Floor.Add(foot,Frame());
                 }

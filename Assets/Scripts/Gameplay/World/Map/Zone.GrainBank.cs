@@ -6,43 +6,50 @@ namespace CavesOfOoo.Core
     {
         // The save reader creates the floors before reading entity bodies.
         // Rebuild once the underlying grass has its saved material marker.
-        void RestoreBankAccess()
+        void RestoreSurfaceAccess()
         {
-            if (UpperLayout == null || HasGrainBank) return;
+            if (UpperLayout == null || surfaceAccess != null) return;
             foreach (var pair in UpperLayout.Supports)
             {
+                if (pair.Value != UpperSupport.Solid) continue;
                 var ground = GetCell(pair.Key.x, pair.Key.y);
+                if (ground.Objects.Count > 0 && ground.Objects[0]?.GetIntProperty(TrestleMarker) == 1)
+                {
+                    RegisterSurfaceAccess(UpperLayout, true);
+                    return;
+                }
                 if (ground.Objects.Count > 0 &&
                     ground.Objects[0]?.GetIntProperty(SpreadGrainBankBuilder.Turf) == 1)
                 {
-                    RegisterBankAccess(UpperLayout);
+                    RegisterSurfaceAccess(UpperLayout);
                     return;
                 }
             }
         }
 
         public bool HasGrainBank { get; private set; }
-        HashSet<(int x,int y)> bankAccess;
+        HashSet<(int x,int y)> surfaceAccess;
 
-        void RegisterBankAccess(UpperLevelLayout plan)
+        void RegisterSurfaceAccess(UpperLevelLayout plan, bool causeway = false)
         {
-            HasGrainBank=true;
-            bankAccess=new HashSet<(int,int)>();
+            HasCauseway=causeway;
+            HasGrainBank=!causeway;
+            surfaceAccess=new HashSet<(int,int)>();
             foreach(var pair in plan.Supports)
             {
                 var (x,y)=pair.Key;
-                // No permanent walls across a working bed or between its exits.
+                // No permanent walls across the work surface or its approaches.
                 // Loose goods and temporary occupants can still use every tile.
-                bankAccess.Add(pair.Key);
+                surfaceAccess.Add(pair.Key);
                 if(!plan.TryStair(x,y,out var foot)) continue;
                 int dx=foot.x-x,dy=foot.y-y;
-                for(int n=-1;n<=2;n++) bankAccess.Add((x+n*dx,y+n*dy));
+                for(int n=-1;n<=2;n++) surfaceAccess.Add((x+n*dx,y+n*dy));
             }
         }
 
-        internal bool KeepsBankAccess(Cell cell,Entity owner)
+        internal bool KeepsSurfaceAccess(Cell cell,Entity owner)
         {
-            if (bankAccess==null || owner.HasTag("Creature") || !bankAccess.Contains((cell.X,cell.Y))) return true;
+            if (surfaceAccess==null || owner.HasTag("Creature") || !surfaceAccess.Contains((cell.X,cell.Y))) return true;
             return !owner.HasTag("Solid") && owner.GetPart<PhysicsPart>()?.Solid!=true
                 && !owner.HasPart<DoorPart>() && !owner.HasPart<SealedLibraryBarrierPart>();
         }
@@ -54,7 +61,7 @@ namespace CavesOfOoo.Core
         {
             var origin=GetCell(Width/2,Height/2);
             if(origin.BlocksMovement()) return false;
-            var before=FarmReach(origin);
+            var before=SurfaceReach(origin);
             var moves=new List<(Entity owner,Cell from)>();
             var oldRow=GetEntityCell(ripe);
             var newRow=GetEntityCell(swap);
@@ -77,7 +84,7 @@ namespace CavesOfOoo.Core
                 }
                 if(!Put(ripe,GetCell(newRow.X,newRow.Y,WalkLevel.Upper)) ||
                     sack!=null && !Put(sack,GetCell(x-3,y-2,WalkLevel.Upper))) return false;
-                var reached=FarmReach(origin);
+                var reached=SurfaceReach(origin);
                 if(!reached.Contains(GetCell(0,field.WestY)) || !reached.Contains(GetCell(Width-1,field.EastY)))
                     return false;
                 foreach(var e in GetReadOnlyEntities())
@@ -100,8 +107,8 @@ namespace CavesOfOoo.Core
                          reached.Contains(GetCell(at.X,at.Y-1,at.Level)) || reached.Contains(GetCell(at.X,at.Y+1,at.Level)));
                 }
                 if(!CanUse(ripe) || sack!=null && !CanUse(sack)) return false;
-                RegisterBankAccess(plan);
-                foreach(var point in bankAccess) GenReservedCells.Add(point);
+                RegisterSurfaceAccess(plan);
+                foreach(var point in surfaceAccess) GenReservedCells.Add(point);
                 foreach(var pair in plan.Supports)
                 {
                     var c=GetCell(pair.Key.x,pair.Key.y);
@@ -124,7 +131,7 @@ namespace CavesOfOoo.Core
 
         // A conservative floor proof. Do not count diagonal squeezes, opening
         // doors, attacking a creature or moving the sack as a way in or out.
-        HashSet<Cell> FarmReach(Cell start)
+        HashSet<Cell> SurfaceReach(Cell start, bool dry = false)
         {
             var seen=new HashSet<Cell>{start};
             var pending=new Queue<Cell>();
@@ -136,6 +143,7 @@ namespace CavesOfOoo.Core
                 {
                     var dest=StepDestination(cell,x,y);
                     if(dest==null || seen.Contains(dest) || dest.BlocksMovement()) return;
+                    if(dry && dest.Level==WalkLevel.Ground && TileState.Get(x,y) is { IsEmpty:false }) return;
                     seen.Add(dest);
                     pending.Enqueue(dest);
                 }

@@ -133,7 +133,8 @@ namespace CavesOfOoo.Core
         public static LiquidDefinition FindSlipperyLiquid(Zone zone, Cell cell)
         {
             if (zone == null || cell == null) return null;
-            if (HasGrit(zone, cell.X, cell.Y)) return null;
+            // Coatings on the water below a span cannot make the planks slippery.
+            if (cell.Level != WalkLevel.Ground || HasGrit(zone, cell.X, cell.Y)) return null;
             var state = zone.TileState.Get(cell.X, cell.Y);
             if (state == null) return null;
             for (int i = 0; i < state.Coatings.Count; i++)

@@ -738,6 +738,41 @@ namespace CavesOfOoo.Tests
                 Assert.AreEqual(full, EnvironmentSpriteRenderer.Perf.FullPasses);
             }
         }
+        [Test] public void QuietMireRenewalReusesTheSurfaceButStillShowsDepletionAndRemoval()
+        {
+            UseOrdinaryTravelAtlas();
+            Add("Grass");
+            var mire=Add("MirePool");
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var full=paint.At(X,Y);
+            CausewayPool(full,false);
+            EnvironmentSpriteRenderer.Perf.Reset();
+            void Refresh()
+            {
+                ZoneTileStateSystem.SeedTerrainSources(zone);
+                zone.TileState.Tick();
+                paint.Step();
+            }
+            Refresh(); Refresh();
+            Assert.Zero(EnvironmentSpriteRenderer.Perf.CellsResolved);
+            Assert.Zero(EnvironmentSpriteRenderer.Perf.TilemapWrites);
+            Assert.Zero(EnvironmentSpriteRenderer.Perf.FogUploads);
+            mire.GetPart<LiquidPoolPart>().Volume=0;
+            Refresh();
+            var depleted=paint.At(X,Y);
+            CausewayPool(depleted,true);
+            Assert.AreNotSame(full,depleted);
+            Assert.AreEqual(ZoneTileState.Permanent,zone.TileState.CoatingTurns(X,Y,"bog-mire"));
+            Assert.True(zone.RemoveEntity(mire));
+            paint.Step();
+            Assert.AreNotSame(depleted,paint.At(X,Y));
+            Assert.False(zone.TileState.HasCoating(X,Y,"bog-mire"));
+            zone.TileState.WriteCoating(X,Y,"bog-mire",2);
+            Refresh(); Refresh();
+            Assert.False(zone.TileState.HasCoating(X,Y,"bog-mire"));
+        }
+
         [Test] public void SubmittedMireDepletionRemainsWetAndUnchangedStateDoesNotRepaint()
         {
             UseOrdinaryTravelAtlas();

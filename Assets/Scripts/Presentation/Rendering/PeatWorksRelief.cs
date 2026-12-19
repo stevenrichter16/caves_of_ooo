@@ -170,6 +170,19 @@ namespace CavesOfOoo.Rendering
 
         private Tile Plank(Zone zone,int x,int y,int mask)
         {
+            if (zone.HasCauseway)
+            {
+                var cell=zone.GetCell(x,y);
+                int damage=0;
+                if (cell.IsVisible && cell.Explored)
+                    foreach (var e in cell.Objects)
+                        if (e.BlueprintName=="Duckboard" && e.GetPart<DestructiblePart>() is { } part)
+                        {
+                            damage=DestructiblePart.DamageBand(part.HP,part.MaxHP);
+                            break;
+                        }
+                return At(PeatWorksPalette.ApronFrame(mask,damage));
+            }
             // A three-wide walk may look like a narrow crosswalk when the
             // last row alone is visible. Only the known material affects
             // the cut of the wood. Never add a connection from memory.

@@ -54,6 +54,8 @@ namespace CavesOfOoo.Core
                 MireFieldSites.MarkNativeSource(zone, entity);
                 entity.GetPart<TileStateSourcePart>()?.Seed(zone,x,y);objects++;
             }
+            if (FormationOverride==Formation.None && plan.Crossings!=null)
+                zone.PendingCauseway=plan;
             Plan=plan;
             zone.GeneratedMireHabitat = true;
             Diag.Record("worldgen","SoddenCompositionPlanned",payload:new{zoneId=zone.ZoneID,seed,
