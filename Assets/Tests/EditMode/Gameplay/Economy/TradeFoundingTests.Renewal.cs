@@ -315,23 +315,20 @@ namespace CavesOfOoo.Tests
         public void OneLocalCropWithOrWithoutAnObserver(bool present)
         {
             Open(64, true, 1, false, renewable: true);
-            clock.AdvanceClock(2 * RenewalDay - 1);
             foreach (var line in TradeFounding.Lines)
                 Assert.True(TradeOperations.SetEnabled(world, line.Name, false));
             GatheringShiftPart Oil() => world.Parts.OfType<GatheringShiftPart>().Single(s => s.Goods == "FrogOil");
             var shift = Oil();
+            world.Parts.OfType<CounterSchedulePart>().Single(c => c.Client == shift.Worker).Paused = true;
             if (present)
             {
-                // The porter may occupy the only adjacent selling position.
-                // A bystander can observe the plot from a nearby free cell.
+                // Stand beside the approach without blocking the keeper.
                 var zone = shift.Source.SpatialZone;
                 var at = zone.GetEntityCell(shift.Source);
-                var spot = (from x in Enumerable.Range(at.X - 4, 9)
-                            from y in Enumerable.Range(at.Y - 4, 9)
-                            let tile = zone.GetCell(x, y)
-                            where tile != null && LocalPorterPart.ClearStep(player, zone, tile)
-                            orderby (x - at.X) * (x - at.X) + (y - at.Y) * (y - at.Y)
-                            select tile).First();
+                var pen = shift.Source.GetPart<TendedPenPart>();
+                var approach = pen.Approach(at);
+                var spot = zone.GetCell(approach.X + pen.InwardY, approach.Y - pen.InwardX);
+                Assert.True(LocalPorterPart.ClearStep(player, zone, spot));
                 Assert.True(player.SpatialZone.TryTransferEntityTo(player, zone, spot.X, spot.Y));
                 map.SetActiveZone(zone);
                 SettlementRuntime.ActiveZone = zone;
@@ -344,6 +341,10 @@ namespace CavesOfOoo.Tests
             long money = Money();
             int zones = map.CachedZones.Count;
             clock.AdvanceClock(shift.NextTick - clock.TickCount);
+            Assert.Zero(shift.Crop.Gathered);
+            Assert.True(shift.Worker.HasPart<JourneyPart>());
+            clock.AdvanceClock(RenewalDay / 3);
+            Assert.False(shift.Worker.HasPart<JourneyPart>());
             Assert.AreEqual(1, shift.Crop.Gathered);
             Assert.AreEqual(2, pack.Objects.Count(i => i.BlueprintName == "FrogOil"));
             Reload();

@@ -42,7 +42,7 @@ namespace CavesOfOoo.Core
             var recipe = LocalRecipe.For(goods);
             var zone = merchant?.SpatialZone;
             var origin = zone?.GetEntityCell(merchant);
-            if (recipe == null || factory == null || origin == null || !Open(tx) || target < 1 || batches < 1
+            if (recipe == null || factory == null || origin == null || !Open(tx) || target < 1 || batches < 0
                 || !MerchantStockService.CounterAvailable(merchant) || merchant.HasPart<LocalSupplyPart>()) return false;
 
             var worker = factory.CreateEntity("Creature");
@@ -110,6 +110,13 @@ namespace CavesOfOoo.Core
                         || !CommercialExchange.MoveExact(merchant, worker, shopTool, tx)) return false;
                     tx.BeforeCommit(() => shopTool.GetPart<PhysicsPart>()?.InInventory == worker
                         && worker.GetPart<InventoryPart>().Objects.Contains(shopTool) && LooseStock.IsFree(shopTool));
+                }
+                // An empty workshop must acquire its first inputs by work.
+                if (batches == 0)
+                {
+                    var job = worker.GetPart<LocalProducerPart>();
+                    tx.Do(() => job.Provisioned = true, () => job.Provisioned = false);
+                    return true;
                 }
                 return Provision(factory, worker, goods, batches, tx, shopTool);
             }
@@ -225,6 +232,12 @@ namespace CavesOfOoo.Core
             }
             tx.BeforeCommit(Current);
             tx.DeferCurrencyTransfer(merchant, worker, recipe.Cost);
+            if (recipe.Goods == "LampOil")
+                tx.AfterCommit(() =>
+                {
+                    if (MessageLog.CanObserve(worker) && MessageLog.CanObserve(station))
+                        MessageLog.Add($"The {worker.GetDisplayName()} strains {OilStrainingPart.InputGourds} gourds of frog oil into lamp oil at the {station.GetDisplayName()}.");
+                });
             return Current();
         }
     }

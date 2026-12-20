@@ -229,6 +229,12 @@ namespace CavesOfOoo.Rendering
                 }
                 return true;
             }
+            if (PeatWorksFigures.IsOilStrainer(owner))
+            {
+                _peatFigures ??= new PeatWorksFigures();
+                asset = _peatFigures.LocalAsset(PeatWorksFigures.Dress);
+                return true;
+            }
             int body=PeatWorksFigures.LocalBody(_zone,owner);
             if (body!=0 && PeatWorksRelief.Supports(_zone))
             {

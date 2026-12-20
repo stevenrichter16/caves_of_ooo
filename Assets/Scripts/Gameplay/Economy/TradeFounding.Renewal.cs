@@ -183,8 +183,27 @@ namespace CavesOfOoo.Core
             Table(world, buyer, service.Worker, purpose, service.Wage);
         }
 
-        static void RenewOil(Entity world, LocalSupplyPart maker) =>
-            Tend(world, maker.Station, maker.Worker, "Reedfrog run", "FrogOil", OilStrainingPart.InputGourds);
+        static Entity ReedfrogPen(Entity world, Entity anchor, bool staffed)
+        {
+            var gate = Stockyard.Place(world, anchor, "Reedfrog", "reedfrog pen", staffed);
+            if (gate?.GetPart<TendedPenPart>() is { } pen)
+            {
+                pen.FillGourd = true;
+                foreach (var frog in pen.Stock())
+                    frog.GetPart<ExaminablePart>().Description =
+                        "A plump reedfrog raised in Sill. Each day, little beads of oil collect on its back.";
+            }
+            return gate;
+        }
+
+        static void RenewOil(Entity world, LocalSupplyPart maker)
+        {
+            var gate = ReedfrogPen(world, maker.Worker, staffed: true);
+            if (gate == null) return;
+            var shift = Tend(world, gate, maker.Worker, "Reedfrog run", "FrogOil", OilStrainingPart.InputGourds);
+            shift.Workplace = maker.Station;
+            maker.Worker.GetPart<BrainPart>().Stay(maker.X, maker.Y);
+        }
 
         internal static GatheringShiftPart Tend(Entity world, Entity source, Entity worker, string label,
             string goods, int amount, int first = Day / 2)

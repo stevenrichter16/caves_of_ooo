@@ -46,7 +46,9 @@ namespace CavesOfOoo.Rendering
         public bool TryResolve(Zone zone, int x, int y, out Tile tile)
         {
             tile = null;
-            if (!Available || !FlatPixelGreyboxCatalog.IsAdmitted(zone) || !Connects(zone, x, y)) return false;
+            if (!Available || zone == null || !FlatPixelFallbackCatalog.IsCurrentGraph(zone) || !Connects(zone, x, y)) return false;
+            if (!FlatPixelGreyboxCatalog.IsAdmitted(zone)
+                && (!selector.TryResolve(zone, x, y, out var picked) || !picked.Owner.HasTag("PenHedge"))) return false;
             int mask = 0;
             if (Connects(zone, x, y - 1)) mask |= 1;
             if (Connects(zone, x + 1, y)) mask |= 2;

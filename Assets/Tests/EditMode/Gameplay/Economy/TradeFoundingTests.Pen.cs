@@ -1,0 +1,182 @@
+using System.Linq;
+using CavesOfOoo.Core;
+using CavesOfOoo.Core.Inventory;
+using NUnit.Framework;
+
+namespace CavesOfOoo.Tests
+{
+    public sealed partial class TradeFoundingTests
+    {
+        GatheringShiftPart OilShift => world.Parts.OfType<GatheringShiftPart>().Single(s => s.Goods == "FrogOil");
+
+        string[] CarriedOil() => OilShift.Worker.GetPart<InventoryPart>().Objects
+            .Where(i => i.BlueprintName == "FrogOil").Select(i => i.ID).ToArray();
+
+        void ReachPen()
+        {
+            var shift = OilShift;
+            clock.AdvanceClock(shift.NextTick - clock.TickCount);
+            for (int i = 0; i < 120 && shift.Worker.GetPart<JourneyPart>()?.PendingVisit < 0; i++)
+            {
+                Assert.IsEmpty(CarriedOil());
+                clock.AdvanceClock(10);
+            }
+            Assert.True(shift.Worker.GetPart<JourneyPart>()?.PendingVisit >= 0);
+            Assert.True(shift.Source.GetPart<TendedPenPart>().CanReach(shift.Worker));
+            Assert.IsEmpty(CarriedOil());
+        }
+
+        [Test]
+        public void ReedfrogPenHasOneGateAndOnlyItsLivingStockProvidesOil()
+        {
+            Open(64, true, 50, true, renewable: true);
+            var gate = OilShift.Source;
+            var pen = gate.GetPart<TendedPenPart>();
+            var zone = gate.SpatialZone;
+            var start = zone.GetEntityCell(gate);
+            for (int depth = 0; depth < 4; depth++)
+            for (int side = -2; side <= 2; side++)
+            {
+                if (depth != 0 && depth != 3 && System.Math.Abs(side) != 2) continue;
+                var cell = zone.GetCell(start.X + depth * pen.InwardX - side * pen.InwardY,
+                    start.Y + depth * pen.InwardY + side * pen.InwardX);
+                Assert.True(cell.BlocksMovement());
+                if (cell != start) Assert.True(cell.Objects.Any(o => o.BlueprintName == "Hedge"));
+            }
+            var stock = pen.Stock().ToArray();
+            var spot = zone.GetEntityCell(stock[0]);
+            zone.RemoveEntity(stock[0]);
+            Assert.True(zone.AddEntity(scope.Factory.CreateEntity("Reedfrog"), spot.X, spot.Y));
+            stock[1].GetStat("Hitpoints").BaseValue = 0;
+            Assert.IsEmpty(pen.Stock());
+            clock.AdvanceClock(RenewalDay - 1);
+            Assert.IsEmpty(CarriedOil());
+            Assert.Zero(OilShift.Crop.Gathered);
+            Assert.False(OilShift.Worker.HasPart<JourneyPart>());
+            Assert.True(gate.GetPart<DoorPart>().IsClosed);
+        }
+
+        [Test]
+        public void ReedfrogPenSavesAnOpenGateAndReturnsTheSameGourdsToTheBench()
+        {
+            Open(64, true, 50, true, renewable: true);
+            var funds = Money();
+            var worker = OilShift.Worker.ID;
+            var frogs = OilShift.Source.GetPart<TendedPenPart>().Stock().Select(f => f.ID).ToArray();
+            Assert.AreEqual(2, frogs.Distinct().Count());
+            Assert.AreSame(service.Home.GetPart<LocalSupplyPart>().Station, OilShift.Workplace);
+            Assert.AreNotSame(OilShift.Workplace, OilShift.Source);
+            Assert.True(OilShift.Source.GetPart<DoorPart>().IsClosed);
+            Assert.False(BusinessAction.Try(tx => OilShift.Crop.TryGather(OilShift.Worker, 2, clock.TickCount, tx)));
+            ReachPen();
+            Assert.True(WorkerCalendarPart.Booked(OilShift.Worker));
+            Reload();
+            Assert.AreEqual(worker, OilShift.Worker.ID);
+            Assert.True(OilShift.Source.GetPart<TendedPenPart>().CanReach(OilShift.Worker));
+            Assert.IsEmpty(CarriedOil());
+            clock.AdvanceClock(10);
+            var goods = CarriedOil();
+            Assert.AreEqual(2, goods.Distinct().Count());
+            Assert.AreEqual(2, OilShift.Crop.Gathered);
+            Assert.Zero(service.Home.GetPart<LocalSupplyPart>().BatchesMade);
+            Reload();
+            clock.AdvanceClock(RenewalDay - 2 - clock.TickCount);
+            CollectionAssert.AreEquivalent(goods, CarriedOil());
+            var zone = OilShift.Workplace.SpatialZone;
+            Assert.AreSame(zone.GetEntityCell(OilShift.Workplace), zone.GetEntityCell(OilShift.Worker));
+            Assert.True(OilShift.Source.GetPart<DoorPart>().IsClosed);
+            Assert.False(WorkerCalendarPart.Booked(OilShift.Worker));
+            Assert.False(OilShift.Worker.HasPart<GatheringVisitPart>());
+            clock.AdvanceClock(1);
+            Assert.AreEqual(1, service.Home.GetPart<LocalSupplyPart>().BatchesMade);
+            Assert.IsEmpty(CarriedOil());
+            clock.AdvanceClock(RenewalDay);
+            Assert.AreEqual(4, OilShift.Crop.Gathered);
+            Assert.AreEqual(2, service.Home.GetPart<LocalSupplyPart>().BatchesMade);
+            CollectionAssert.AreEquivalent(frogs, OilShift.Source.GetPart<TendedPenPart>().Stock().Select(f => f.ID));
+            Assert.AreEqual(funds, Money());
+        }
+
+        [TestCase("animals"), TestCase("capacity"), TestCase("closed")]
+        public void ReedfrogPenMissedVisitReturnsEmptyAndRetries(string reason)
+        {
+            Open(64, true, 50, true, renewable: true);
+            ReachPen();
+            var shift = OilShift;
+            var zone = shift.Source.SpatialZone;
+            var animals = shift.Source.GetPart<TendedPenPart>().Stock().Select(f => (f, cell: zone.GetEntityCell(f))).ToArray();
+            var pack = shift.Worker.GetPart<InventoryPart>();
+            int max = pack.MaxWeight;
+            if (reason == "animals") foreach (var a in animals) zone.RemoveEntity(a.f);
+            if (reason == "capacity") pack.MaxWeight = 1;
+            if (reason == "closed") shift.Crop.Closed = true;
+            clock.AdvanceClock(RenewalDay - 1 - clock.TickCount);
+            Assert.IsEmpty(CarriedOil());
+            Assert.Zero(shift.Crop.RipeAt);
+            Assert.Zero(shift.Crop.Gathered);
+            Assert.True(shift.Source.GetPart<DoorPart>().IsClosed);
+            Assert.False(WorkerCalendarPart.Booked(shift.Worker));
+            var maker = service.Home.GetPart<LocalSupplyPart>();
+            Assert.Zero(maker.BatchesMade);
+            if (reason == "animals")
+            {
+                Assert.True(zone.AddEntity(animals[0].f, animals[0].cell.X, animals[0].cell.Y));
+                clock.AdvanceClock(RenewalDay);
+                Assert.AreEqual(1, shift.Crop.Gathered);
+                Assert.AreEqual(1, CarriedOil().Length);
+                Assert.Zero(maker.BatchesMade);
+                Assert.True(zone.AddEntity(animals[1].f, animals[1].cell.X, animals[1].cell.Y));
+            }
+            pack.MaxWeight = max;
+            shift.Crop.Closed = false;
+            clock.AdvanceClock(RenewalDay);
+            Assert.AreEqual(2, shift.Crop.Gathered);
+            Assert.AreEqual(1, maker.BatchesMade);
+            Assert.IsEmpty(CarriedOil());
+        }
+
+        [TestCase(true), TestCase(false)]
+        public void ReedfrogPenBlockedApproachRespectsPlayerAndWalls(bool playerBlocks)
+        {
+            Open(64, true, 50, true, renewable: true);
+            var shift = OilShift;
+            var zone = shift.Source.SpatialZone;
+            var approach = shift.Source.GetPart<TendedPenPart>().Approach(zone.GetEntityCell(shift.Source));
+            var origin = player.SpatialZone;
+            var blocker = playerBlocks ? player : scope.Factory.CreateEntity("Wall");
+            if (playerBlocks)
+            {
+                Assert.True(origin.TryTransferEntityTo(player, zone, approach.X, approach.Y));
+                map.SetActiveZone(zone);
+                SettlementRuntime.ActiveZone = zone;
+            }
+            else Assert.True(zone.AddEntity(blocker, approach.X, approach.Y));
+            clock.AdvanceClock(RenewalDay - 1);
+            Assert.AreSame(zone.GetCell(approach.X, approach.Y), zone.GetEntityCell(blocker));
+            Assert.AreSame(zone.GetEntityCell(shift.Workplace), zone.GetEntityCell(shift.Worker));
+            Assert.Zero(shift.Crop.Gathered);
+            Assert.True(shift.Source.GetPart<DoorPart>().IsClosed);
+            if (playerBlocks)
+            {
+                Assert.True(zone.TryTransferEntityTo(player, origin, 2, 2));
+                map.SetActiveZone(origin);
+                SettlementRuntime.ActiveZone = origin;
+            }
+            else zone.RemoveEntity(blocker);
+            clock.AdvanceClock(RenewalDay);
+            Assert.AreEqual(2, shift.Crop.Gathered);
+            Assert.AreEqual(1, service.Home.GetPart<LocalSupplyPart>().BatchesMade);
+        }
+
+        [TestCase(6), TestCase(16), TestCase(20), TestCase(1729)]
+        public void ReedfrogPenWithoutAnOilServiceHasNoPhantomKeeper(int seed)
+        {
+            Open(seed, false, 50, true, renewable: true);
+            var gate = map.GetZone(TradeFounding.Sill).GetReadOnlyEntitiesWithPart<TendedPenPart>().Single();
+            Assert.AreEqual(2, gate.GetPart<TendedPenPart>().Stock().Count());
+            Assert.True(gate.GetPart<DoorPart>().IsClosed);
+            Assert.False(gate.HasPart<LocalYieldPart>());
+            Assert.False(world.Parts.OfType<GatheringShiftPart>().Any(s => s.Goods == "FrogOil"));
+        }
+    }
+}

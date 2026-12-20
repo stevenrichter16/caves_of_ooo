@@ -99,6 +99,46 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [Test]
+        public void ReedfrogShortage()
+        {
+            using var log = new StreamWriter("pen-closure.csv") { AutoFlush = true };
+            log.WriteLine("seed,keepers,animals,gatheredClosed,batchesClosed,gatheredAfter,batchesAfter,doorClosed,change");
+            foreach (int seed in Environment.GetEnvironmentVariable("STUDY_SEEDS").Split(',').Select(int.Parse))
+            {
+                Open(seed, false, 50, true, renewable: true);
+                var funds = Money();
+                Entity Gate() => map.GetZone(TradeFounding.Sill).GetReadOnlyEntitiesWithPart<TendedPenPart>().Single();
+                GatheringShiftPart Shift() => world.Parts.OfType<GatheringShiftPart>().SingleOrDefault(s => s.Goods == "FrogOil");
+                int Batches() => world.Parts.OfType<TradeServicePart>().FirstOrDefault(s => s.ServiceID == TradeFounding.FirstRoad)
+                    ?.Home.GetPart<LocalSupplyPart>()?.BatchesMade ?? 0;
+                int expected = service == null ? 0 : 1;
+                Assert.AreEqual(expected, Shift() == null ? 0 : 1, $"seed {seed}");
+                if (Shift() is { } shift) shift.Crop.Closed = true;
+                clock.AdvanceClock(6 * RenewalDay - 1);
+                int closed = Shift()?.Crop.Gathered ?? 0, made = Batches();
+                Assert.Zero(closed);
+                Assert.Zero(made);
+                Reload();
+                if (Shift() is { } resumed)
+                {
+                    Assert.True(resumed.Crop.Closed);
+                    resumed.Crop.Closed = false;
+                }
+                clock.AdvanceClock(12 * RenewalDay);
+                var gate = Gate();
+                int stock = gate.GetPart<TendedPenPart>().Stock().Count();
+                int harvest = Shift()?.Crop.Gathered ?? 0;
+                bool shut = gate.GetPart<DoorPart>().IsClosed;
+                log.WriteLine($"{seed},{expected},{stock},{closed},{made},{harvest},{Batches()},{shut},{Money() - funds}");
+                Assert.AreEqual(2, stock, $"seed {seed}");
+                Assert.True(shut, $"seed {seed}");
+                Assert.AreEqual(funds, Money(), $"seed {seed}");
+                Assert.AreEqual(24 * expected, harvest, $"seed {seed}");
+                Assert.AreEqual(12 * expected, Batches(), $"seed {seed}");
+            }
+        }
+
         // One continuous economy. Lost sales and inventory from each shock
         // stay with the same owners when the next service is interrupted.
         [Test]
@@ -289,7 +329,7 @@ namespace CavesOfOoo.Tests
                         };
                         int starting = shift.Goods switch
                         {
-                            "FrogOil" => 200,
+                            "FrogOil" => 0,
                             "SootrootPulp" => 100,
                             "RawMeat" when shift.Worker == cook.Cook || shift.Worker == Supply.Seller => 0,
                             _ => 50

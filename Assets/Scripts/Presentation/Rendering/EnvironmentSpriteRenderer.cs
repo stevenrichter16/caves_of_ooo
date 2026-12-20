@@ -1554,6 +1554,7 @@ namespace CavesOfOoo.Rendering
                     bool actorAccepted = !flat.Remembered && front != null
                         && (flat.NativeForeground && (FlatPixelActorMotionCatalog.IsPortableActor(flat.Owner)
                             || FlatPixelPatchbearerMotionCatalog.IsLocalActor(zone, flat.Owner))
+                            || PeatWorksFigures.IsOilStrainer(flat.Owner)
                             || SurfaceReliefActive && PeatWorksFigures.LocalBody(zone,flat.Owner)!=0)
                         && _flatActorObserver?.Invoke(zone, flat.Owner, x, zoneY) == true;
                     if (_struck.Cell == cell && _struck.Lethal && !flat.Remembered && CanHoldMeleeTile(flat.Owner))

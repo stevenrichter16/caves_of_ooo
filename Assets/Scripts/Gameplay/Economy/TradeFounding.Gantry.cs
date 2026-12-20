@@ -12,7 +12,7 @@ namespace CavesOfOoo.Core
 
         // Found independently of the ink trade. Both imports compete for
         // one purse and both use the ordinary quote, walk and receipt owners.
-        internal static void StartGantry(OverworldZoneManager map, TurnManager turns, Entity world, int rounds = 15)
+        internal static void StartGantry(OverworldZoneManager map, TurnManager turns, Entity world, int rounds = 15, bool gatherOil = false)
         {
             if (map?.Factory == null || turns == null || turns != TurnManager.Active || turns.TickCount != 0
                 || world == null || world != TurnManager.World || !world.HasTag("WorldEntity")
@@ -55,7 +55,7 @@ namespace CavesOfOoo.Core
             if (oil != null)
             {
                 if ((shop.GetIntProperty("OpeningStock:LampOil", -1) >= 0 || OpeningStock.SillOil.Allocate(map.Factory, shop))
-                    && Supply(shop, "LampOil", rounds))
+                    && Supply(shop, "LampOil", gatherOil ? 0 : rounds))
                     Enroll(oil, shop, OilRoad, LampRefill, "LampOil", 18, 14500, FieldWorkKind.Refill);
                 else Hold(OilRoad, oil, "Workshop");
             }

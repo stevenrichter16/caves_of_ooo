@@ -276,6 +276,13 @@ namespace CavesOfOoo.Rendering
 
         // Let gameplay parts and custom names change without replacing the
         // body. A changed glyph or explicit visual is a different appearance.
+        internal static bool IsOilStrainer(Entity owner) =>
+            owner?.BlueprintName == "Creature" && owner.HasTag("Creature") && !owner.HasTag("Player")
+            && owner.GetPart<LocalProducerPart>()?.Goods == "LampOil"
+            && owner.GetPart<RenderPart>() is { Visible: true, RenderString: "@", ColorString: "&c", RenderLayer: 10 } render
+            && string.IsNullOrEmpty(render.VisualID) && string.IsNullOrEmpty(render.VisualVariant)
+            && string.IsNullOrEmpty(render.GlyphVariants);
+
         internal static int LocalBody(Zone zone, Entity owner)
         {
             bool quay = zone?.ZoneID==SumpholdCompositionPlan.ZoneID;

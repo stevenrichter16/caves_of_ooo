@@ -325,8 +325,12 @@ namespace CavesOfOoo.Rendering
             }
             if (view.Lids) view.Lids.enabled = false;
             view.Body.flipX = _workFacing < 0;
-            view.Body.sprite = view.Asset.GetFrame(_work.strike ? EntityVisualState.Attack : EntityVisualState.Idle,
-                EntityVisualFacing.East,0);
+            // Keep a working resident in their own clothes while the gourd
+            // follows the same reach and lift as a player's.
+            view.Body.sprite = PeatWorksFigures.IsOilStrainer(view.Entity)
+                ? view.Asset.GetFrame(EntityVisualState.Attack, view.Facing, 0)
+                : view.Asset.GetFrame(_work.strike ? EntityVisualState.Attack : EntityVisualState.Idle,
+                    EntityVisualFacing.East,0);
             view.BodyTransform.localPosition += new Vector3((_work.actorX - 76) * _workFacing,
                 _work.actorY - 44,0) / PixelsPerWorldUnit;
             scale.y *= 1 - _work.crouch * .18f;

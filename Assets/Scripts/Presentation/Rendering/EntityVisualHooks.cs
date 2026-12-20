@@ -72,7 +72,10 @@ namespace CavesOfOoo.Core
         // Report the worksite even if the resource was consumed by this transaction.
         public static void EmitTool(Entity actor, Zone zone, Cell target, ToolGesture gesture, string material = null)
         {
-            if (ToolCallback == null || actor == null || !actor.HasTag("Player") || target == null
+            if (ToolCallback == null || actor == null || target == null
+                || !actor.HasTag("Player") && !(gesture == ToolGesture.FillGourd
+                    && actor.GetPart<GatheringVisitPart>() is { } visit && visit.Goods == material
+                    && visit.Source?.GetPart<TendedPenPart>()?.CanReach(actor) == true)
                 || zone?.GetEntityCell(actor) is not Cell origin || !InReach(zone, origin, target, gesture == ToolGesture.Discharge ? 2 : 1)) return;
             ToolCallback.Invoke(actor, zone, target, gesture, material);
         }

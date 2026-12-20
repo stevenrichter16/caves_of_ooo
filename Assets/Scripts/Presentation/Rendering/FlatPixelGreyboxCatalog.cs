@@ -1412,7 +1412,8 @@ namespace CavesOfOoo.Rendering
             bool brineNative = brine != null && brine.TryResolve(zone, x, y, out brineArt);
             if (brineNative) art = brineArt;
             bool allowHedgeFallback = true;
-            var hedges = local ? HedgeArtFor(owner, fallback.Remembered, out allowHedgeFallback) : null;
+            var hedges = local || !fallback.Remembered && owner?.HasTag("PenHedge") == true
+                ? HedgeArtFor(owner, fallback.Remembered, out allowHedgeFallback) : null;
             bool hedgeNative = hedges != null && hedges.TryResolve(zone, x, y, out art);
             Tile spreadArt = null;
             bool spreadNative = !fallback.Remembered && spread != null
@@ -1450,7 +1451,9 @@ namespace CavesOfOoo.Rendering
             if (wildNative) art = wildArt;
             if (!fallback.Remembered && cell.IsVisible && owner?.GetPart<DoorPart>() is DoorPart hinge
                 && owner.SpatialZone == zone && owner.GetPart<RenderPart>()?.Visible == true
-                && (PackableFixturePart.IsDoorway(owner) || owner.GetIntProperty("Building.Threshold")==1) && RoomDoor(hinge) is Tile homeDoor)
+                && (PackableFixturePart.IsDoorway(owner) || owner.GetIntProperty("Building.Threshold")==1
+                    || owner.HasPart<TendedPenPart>() && owner.BlueprintName == "SpreadFieldGate")
+                && RoomDoor(hinge) is Tile homeDoor)
             {
                 art = homeDoor;
                 wildNative = true;

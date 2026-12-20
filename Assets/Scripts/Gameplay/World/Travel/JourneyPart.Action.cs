@@ -27,6 +27,13 @@ namespace CavesOfOoo.Core
         }
     }
 
+    // A local pedestrian may walk diagonally past a waiting coworker.
+    // Keep the canonical cardinal trail so a vacated aisle still works.
+    internal interface ILocalFootwork
+    {
+        bool CanPass(OverworldZoneManager map, TravelPoint from, TravelPoint via, TravelPoint to, WalkRules rules);
+    }
+
     public sealed partial class JourneyPart
     {
         public JourneyStepResult LastStep { get; private set; }
@@ -126,13 +133,25 @@ namespace CavesOfOoo.Core
                     return Finish(TryVisit(worker, turns) ? JourneyOutcome.Visited : JourneyOutcome.Waiting);
                 if (TakingRefuge(world, rules) || TryShortcut(world, rules)) return Finish(JourneyOutcome.Waiting);
                 var from = Current;
-                var to = steps[Cursor + 1];
+                var via = steps[Cursor + 1];
+                bool CanPass() => Cursor + 2 <= NextStop && Provider(worker) is ILocalFootwork walk
+                    && walk.CanPass(world, from, via, steps[Cursor + 2], rules);
+                int stride = 1;
+                var to = via;
                 bool CurrentChoice() => OwnTurn(worker, turns) && source == worker.SpatialZone && Ready(worker, source)
                     && turns.TickCount == tick && turns.OwnsJourneyAction(world, worker, source)
                     && world.CachedZones.TryGetValue(from.ZoneID, out var here) && here == source
                     && TravelPassage.Regroup(worker, from, to, world)
-                    && TravelPlanner.CanStep(world, worker, from, to, rules);
-                if (!CurrentChoice())
+                    && (stride == 1 ? TravelPlanner.CanStep(world, worker, from, to, rules) : CanPass());
+                bool ChooseStep()
+                {
+                    if (CurrentChoice()) return true;
+                    if (Cursor + 2 > NextStop || Provider(worker) is not ILocalFootwork) return false;
+                    stride = 2;
+                    to = steps[Cursor + stride];
+                    return CurrentChoice();
+                }
+                if (!ChooseStep())
                 {
                     if (Ready(worker, source) && OwnTurn(worker, turns) && turns.OwnsJourneyAction(world, worker, source))
                         OnBlocked(world, rules, tick);
@@ -152,7 +171,7 @@ namespace CavesOfOoo.Core
                     ? MovementSystem.TryMoveChecked(worker, source, to.X - from.X, to.Y - from.Y, Authorize)
                     : source.TryCrossTraveler(worker, landing, turns, Authorize);
                 if (!moved) return Finish(JourneyOutcome.Blocked);
-                Cursor++;
+                Cursor += stride;
                 return Finish(Arrived && At(worker, Current) ? JourneyOutcome.Arrived : JourneyOutcome.Moved, surcharge);
             }
             finally { resolving = false; }

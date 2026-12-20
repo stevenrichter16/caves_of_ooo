@@ -1,5 +1,7 @@
 # Autonomous trade in Caves of Ooo
 
+**[Sill’s reedfrog pen and Unity screenshots](Renewal/Sill/README.md).** New renewable worlds gather the first two oil gourds at the pen. The three-year and ten-year archives below predate this change.
+
 **[Ten years across all 32 benchmark seeds](Renewal/Decade/README.md).** All 177 sustained services reached 1,825 outward uses each. The study includes both continuous and annual reload runs, 32 native Unity continuations and a separate recovery test for each operating service.
 
 **[Three years across all 32 benchmark seeds](Renewal/Benchmark/README.md).** All 27 fully connected worlds sustained all six services. Each of the five partial networks sustained three. The study covers the 15 exceptions, matched runs with and without reloads, and controlled tests of the blocked approaches.
