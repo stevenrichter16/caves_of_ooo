@@ -62,7 +62,7 @@ The [seed 65 inventory](Verification/WorldVisualPass/Wayside/AddressReview.md) r
 
 | Biome | Addresses to check | Previously sampled | Ground graphics review | Playable height review |
 |---|---:|---:|---|---|
-| [Grovelands](Verification/WorldVisualPass/Wayside/AddressReview.md#grovelands) | 43 | 39 | [Seven Tendril Fens](Verification/WorldVisualPass/Stillwater/README.md) plus [thirteen Groves](Verification/WorldVisualPass/Bough/README.md) and [eleven Fruiting Walls](Verification/WorldVisualPass/Bract/README.md) compared at desktop zoom | 31 revisited, 12 pending. Opening inventory had 19 raised and 24 flat. |
+| [Grovelands](Verification/WorldVisualPass/Wayside/AddressReview.md#grovelands) | 43 | 39 | [Seven Tendril Fens](Verification/WorldVisualPass/Stillwater/README.md), [thirteen Groves](Verification/WorldVisualPass/Bough/README.md), [eleven Fruiting Walls](Verification/WorldVisualPass/Bract/README.md) and [six Composting Fields](Verification/WorldVisualPass/Windrow/README.md) compared at desktop zoom | 37 revisited, 6 pending. Opening inventory had 19 raised and 24 flat. |
 | [Spread](Verification/WorldVisualPass/Wayside/AddressReview.md#spread) | 142 | 16 | Pending | 25 raised and 117 flat on seed 65. Play review pending. |
 | [Sodden](Verification/WorldVisualPass/Wayside/AddressReview.md#sodden) | 63 | 12 | Pending | 19 raised and 44 flat on seed 65. Play review pending. |
 | [Beating](Verification/WorldVisualPass/Wayside/AddressReview.md#beating) | 107 | 24 | Pending | 88 raised and 19 flat on seed 65. Play review pending. |
@@ -80,7 +80,11 @@ The [seed 65 inventory](Verification/WorldVisualPass/Wayside/AddressReview.md) r
 
 [All eleven comparisons, the routes and a pursuit](Verification/WorldVisualPass/Bract/README.md). The woodland floor and walls were present. Blooming caps and dry brush still showed text glyphs. Check their new damage frames and grass beneath them on earlier visits too. Five old rises and six flat addresses were revisited. Fresh seed 65 play yielded 14 shelves, 211 support cells and a stocked cache on each shelf. At (0,6) a sari-snake came up the front stair after the player, who took glimmer-brine, saved above and left by the side stair after Continue. Keep the initial survey counts separate from this run.
 
-346 of the initial 377 addresses still need review. Continue with the six Composting Fields. Inspect each of the six special Grovelands addresses separately. Preserve the Woven Doll. Keep the existing map of previous visits and check the Spread, Sodden, Beating and Stump afterward.
+### December 19 • Windrow, all six Composting Fields
+
+[Compare the fields, walk both stairs and repair the wells](Verification/WorldVisualPass/Windrow/README.md). The original terrain was present. The allotment at (2,6) still needed legible wells, repair supplies and rain collectors. Checked the new art on the old site before changing fresh generation. Four earlier raised fields and two flat ones now have eight working banks with 221 upper cells between them on seed 65. All eight were crossed on foot. The search above and below, spent row, old flat layout and repaired wells survived their respective checks. All 30 populated fields across five seeds had an accessible working bed. Keep the original inventory unchanged.
+
+340 of the initial 377 addresses still need review. Inspect the six special Grovelands addresses separately. Check the Deepest Cathedral (5,4), Olderdeep (4,6) and Ginmere (2,7) for protected descents. Review Morrowfast (3,6) and Cinderhold (6,6) against the settlement builders. Preserve the Woven Doll (1,6). Keep the existing map of previous visits and check the Spread, Sodden, Beating and Stump afterward.
 
 ## Review queue
 

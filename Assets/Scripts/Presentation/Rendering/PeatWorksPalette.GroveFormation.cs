@@ -17,6 +17,10 @@ namespace CavesOfOoo.Rendering
 
         internal const int BloomCup=VergeEnd, KindlingTuft=BloomCup+9, WallPlantEnd=KindlingTuft+8;
 
+        internal const int AllotWell=WallPlantEnd, AllotNotice=AllotWell+6, AllotGate=AllotNotice+1,
+            AllotClay=AllotGate+3, AllotWood=AllotClay+6, AllotCord=AllotWood+5,
+            AllotCloth=AllotCord+1, AllotEnd=AllotCloth+4;
+
         private Tile GroveMotion(int slot,int poses,float frequency)
         {
             var subject=ScriptableObject.CreateInstance<SeasonalStandTile>();
@@ -99,9 +103,139 @@ namespace CavesOfOoo.Rendering
                 }
             }
 
+            // The allotment is in use even when it rains. The cut in the
+            // lining and the broken hoist need different, readable outlines.
+            void DrawAllotment()
+            {
+                int shade=dusk?0x261923:0x442922,wood=dusk?0x5b3b32:0x97542f;
+                int end=dusk?0x966445:0xd7964c,rope=dusk?0xc99264:0xffd47c;
+                int edge=dusk?0x454257:0x73604e,rock=dusk?0x716881:0xbda17b;
+                int cap=dusk?0xafa7ab:0xf3d6a2,black=dusk?0x0d1120:0x241a1d;
+                int wash=dusk?0x196073:0x197987,foam=dusk?0x7acae0:0x94edd9;
+                int soil=dusk?0x693330:0xae5032,red=dusk?0xa15544:0xe08452;
+                void Foot(int index)
+                {
+                    Start(index,0);
+                    Span(1,21,14,Ink,86);Span(4,22,9,Ink,64);
+                }
+                void Stake(int x,int y)
+                {
+                    Rect(x,y,3,22-y,black);Rect(x+1,y+1,1,20-y,wood);
+                    Dot(x+1,y+1,rope);Dot(x+1,y+2,end);
+                }
+                for(int well=0;well<2;well++)
+                for(int state=0;state<3;state++)
+                {
+                    Foot(AllotWell+well*3+state);
+                    Rect(1,12,14,8,black);Rect(3,10,10,12,black);
+                    Rect(2,12,12,7,edge);Rect(4,11,8,10,rock);
+                    Span(3,18,10,shade);Span(3,19,2,edge);Span(9,19,4,edge);
+                    Span(4,11,8,cap);Rect(3,12,10,4,black);
+                    if(state==1) { Span(4,14,8,wash);Span(5,14,3,foam); }
+                    Span(3,16,10,rock);Span(4,16,7,cap);
+                    for(int i=0;i<3;i++) {Dot(4+4*i,17,edge);Dot(5+3*i,20,edge);}
+                    if(well==0)
+                    {
+                        // Wide clay collar. The split runs through both courses.
+                        Span(2,15,2,cap);Span(12,15,2,cap);
+                        for(int i=0;i<5;i++)
+                        {
+                            int x=6+(i+1)/2;
+                            Dot(x,16+i,state==0?black:soil);
+                            Dot(x+1,16+i,state==0?edge:red);
+                        }
+                        if(state==0) {Span(5,16,3,black);Span(4,21,2,red);}
+                    }
+                    else
+                    {
+                        Stake(1,5);Stake(12,5);Rect(0,4,16,4,black);
+                        Span(1,5,14,end);Span(1,6,14,wood);Rect(6,4,4,4,rope);
+                        Dot(7,5,wood);Dot(8,6,wood);
+                        Rect(7,8,1,state==0?2:6,rope);
+                        if(state==0){Dot(6,9,end);Dot(8,10,rope);Span(10,19,4,end);}
+                        else {Rect(6,11,4,4,shade);Span(6,12,4,end);Span(6,14,4,rock);}
+                    }
+                }
+                Foot(AllotNotice);
+                Stake(7,9);
+                Rect(1,6,14,12,black);Rect(2,7,12,10,wood);
+                Span(2,7,12,end);Span(2,12,12,shade);
+                Rect(4,8,8,8,cap);Span(6,10,4,shade);Span(5,12,5,edge);
+                Span(5,14,3,edge);Dot(7,8,black);Rect(10,14,2,2,soil);
+                for(int state=0;state<3;state++)
+                {
+                    Foot(AllotGate+state);
+                    Stake(0,7);Stake(13,7);
+                    int length=state==2?3:10;
+                    for(int x=3;x<3+length;x++)
+                    {
+                        int dip=state==0?(x-3)/2:0;
+                        for(int y=9;y<=16;y+=6)
+                        {
+                            Rect(x,y+dip,1,4,black);Dot(x,y+dip+1,end);Dot(x,y+dip+2,wood);
+                        }
+                        if(x%3==0) {Rect(x,9+dip,1,9,shade);Dot(x,10+dip,cap);}
+                        if(state==1) Dot(x,17-(x-3)*6/9,end);
+                    }
+                }
+                // Loose spoil sits higher than the exposed seam. A spent
+                // bank has only the shovel mark. Wet clay catches the sky.
+                for(int state=0;state<6;state++)
+                {
+                    Foot(AllotClay+state);
+                    bool wet=state==3;
+                    Span(1,19,14,shade);Span(3,20,9,shade);
+                    if(state==5) {Span(4,18,8,edge);Span(5,19,6,soil);continue;}
+                    int h=state==1?6:state==2?2:4;
+                    for(int i=0;i<h;i++)
+                    {
+                        int x=1+i+(i&1);
+                        Span(x,18-i,15-x-i,soil);
+                        Span(x,18-i,3,red);
+                        if(i%2==0) Span(x+4,18-i,2,shade);
+                    }
+                    if(state==0){Span(1,16,13,end);Span(3,15,8,red);Span(6,18,6,red);}
+                    if(state==1){Span(6,12,4,red);Dot(5,15,cap);Dot(10,17,rock);Dot(12,14,end);}
+                    if(wet){Span(4,19,9,wash);Span(6,19,3,foam);Dot(10,15,foam);}
+                    if(state==4){Span(8,19,3,wash);Dot(6,17,cap);}
+                }
+                for(int state=0;state<5;state++)
+                {
+                    Foot(AllotWood+state);
+                    if(state==4){Span(4,18,3,shade);Span(9,19,3,wood);continue;}
+                    for(int k=0;k<(state==0?3:2);k++)
+                    for(int i=0;i<(state==0?12:9);i++)
+                    {
+                        int x=2+i+k%2,y=17-k*3+(k==1?i/6:-i/6);
+                        Rect(x,y,1,4,black);Dot(x,y+1,i<2?cap:end);Dot(x,y+2,wood);
+                    }
+                    if(state==2 || state==3) {Span(3,20,state==2?9:5,wash);Dot(6,20,foam);}
+                }
+                Foot(AllotCord);
+                Rect(3,13,10,7,shade);Rect(4,12,8,9,shade);
+                for(int i=4;i<=11;i+=2){Rect(i,13,1,7,end);Dot(i,14,rope);Dot(i,18,wood);}
+                Span(3,16,10,black);Span(4,17,8,rope);Span(12,19,3,end);
+                for(int state=0;state<4;state++)
+                {
+                    Foot(AllotCloth+state);
+                    Stake(1,7);Stake(12,7);
+                    for(int x=0;x<16;x++)
+                    {
+                        int y=6+(7-System.Math.Min(x,15-x))/3;
+                        Rect(x,y,1,7,black);
+                        Rect(x,y+1,1,4,x%4==0?cap:state==1?wash:rock);
+                        Dot(x,y+5,x%4==0?rock:edge);
+                    }
+                    if(state==1){Rect(7,13,1,5,foam);Span(5,19,6,wash);Span(6,19,2,foam);}
+                    if(state==2){Dot(4,16,wash);Dot(11,18,wash);}
+                    if(state==3){Span(4,17,8,shade);Span(5,16,5,end);Dot(9,15,rope);}
+                }
+            }
+
             private void DrawFormation()
             {
                 DrawWallPlants();
+                DrawAllotment();
                 for(int v=0;v<ColumnForms;v++)
                 {
                     for(int i=0;i<PulseFrames;i++)

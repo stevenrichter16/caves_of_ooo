@@ -19,6 +19,44 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(Tile.ColliderType.None,tile.colliderType);
         }
 
+        [TestCase("RepairLinedWell")][TestCase("RepairRopeWell")]
+        [TestCase("RepairClayBank")][TestCase("RepairTimberPile")][TestCase("RepairCordBundle")]
+        [TestCase("DryClaySpoilHeap")][TestCase("Signpost")][TestCase("RepairWoodenGate")]
+        public void AllotmentUsesItsOwnStateAndClearsTheOldImage(string blueprint)
+        {
+            zone=Attach(RepairCultivationSite.ZoneID);
+            Add("Grass");
+            var owner=Add(blueprint);
+            if(blueprint=="Signpost")
+            {
+                owner.ID="repair-cultivation:allotment-notice";
+                owner.Properties[RepairCultivationSite.RoleKey]="notice";
+            }
+            Assert.AreSame(owner,View().Owner);
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var before=paint.At(X,Y);
+            WoodlandSurface(before);
+            if(owner.GetPart<RepairablePart>() is { } damage)
+            {
+                damage.Repaired=true;
+                paint.Dirty(X,Y);paint.Step();
+                var after=paint.At(X,Y);
+                WoodlandSurface(after);
+                Assert.AreNotSame(before,after);
+                if(owner.GetPart<WellPart>() is { } well)
+                {
+                    well.Stock=0;
+                    paint.Dirty(X,Y);paint.Step();
+                    WoodlandSurface(paint.At(X,Y));
+                    Assert.AreNotSame(after,paint.At(X,Y));
+                }
+            }
+            Assert.True(zone.RemoveEntity(owner));
+            paint.Dirty(X,Y);paint.Step();
+            Assert.AreNotSame(before,paint.At(X,Y));
+        }
+
         [TestCase("BloomingFruitingBody",true)]
         [TestCase("DryBrush",false)]
         public void FruitingWallPlantsShowWearAndReturnToGrass(string name,bool solid)

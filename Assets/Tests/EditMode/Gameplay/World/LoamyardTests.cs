@@ -29,7 +29,11 @@ namespace CavesOfOoo.Tests
                 count++;
                 bool square=p.GetBed(1).X-p.FocalX==8;
                 if(seed==65) TestContext.WriteLine($"Visit {id} square {square} center {p.FocalX},{p.FocalY} high {z.UpperLayout!=null} "+string.Join(" ",pockets.Select(c=>$"{c.X},{c.Y}:{c.Level}")));
-                if(z.UpperLayout==null) continue;
+                if(z.UpperLayout==null)
+                {
+                    TestContext.WriteLine($"Flat {id} {pockets.Count} finds");
+                    continue;
+                }
                 high++;
                 if(Feet(z).Length==4) pairs++;
                 int area=z.Cells.Cast<Cell>().Count(c=>c.IsFoundation);
@@ -41,18 +45,26 @@ namespace CavesOfOoo.Tests
                 Assert.That(pockets.Count,Is.InRange(2,4));
                 Assert.True(pockets.Any(c=>c.Level==WalkLevel.Upper),id);
                 Assert.True(pockets.Any(c=>c.Level==WalkLevel.Ground),id);
-                foreach(var c in pockets) Assert.True(c.Objects.Any(e=>e.BlueprintName=="CompostRow"),id);
+                foreach(var c in pockets)
+                {
+                    Assert.True(c.Objects.Any(e=>e.BlueprintName=="CompostRow"),id);
+                    if(c.Level==WalkLevel.Upper)
+                        Assert.True(Find(c.Objects.Last()),id+" find hidden by its crop");
+                }
                 caves+=z.GetReadOnlyEntities().Count(e=>e.HasPart<StairsDownPart>());
                 fronts+=Feet(z).Count(f=>z.UpperLayout.TryStair(f.X,f.Y,out var t) && t.y<f.Y);
                 Check(z,p);
                 Assert.AreSame(z,world.GetZone(id));
             }
             TestContext.WriteLine($"Loam {seed} raised {high}/{count} squares {squares} front {fronts} caves {caves} pairs {pairs} cells {cells}");
-            Assert.Positive(high);
+            Assert.Positive(count);
+            Assert.AreEqual(count,high);
             Assert.Null(world.GetZone(OverworldZoneManager.WovenDollZoneID).UpperLayout);
         }
 
         [TestCase(Cross)][TestCase(Square)]
+        [TestCase("Overworld.4.0.0")][TestCase("Overworld.1.1.0")]
+        [TestCase(RepairCultivationSite.ZoneID)][TestCase("Overworld.4.8.0")]
         public void WorkSitesHaveTwoIndependentFlights(string id)
         {
             using var scope=new DensityLootTestScope();
@@ -60,8 +72,24 @@ namespace CavesOfOoo.Tests
             var z=world.GetZone(id);
             Assert.NotNull(z.UpperLayout,id);
             Check(z,GrovelandsCompositionPlan.Create(id,65,Formation.CompostingField));
-            Assert.AreEqual(4,Feet(z).Length,id+" separate packing platform");
-            Assert.AreEqual(id==Square,Feet(z).Any(f=>z.UpperLayout.TryStair(f.X,f.Y,out var top) && f.Y>top.y));
+            if(id==Cross || id==Square)
+            {
+                Assert.AreEqual(4,Feet(z).Length,id+" separate packing platform");
+                Assert.AreEqual(id==Square,Feet(z).Any(f=>z.UpperLayout.TryStair(f.X,f.Y,out var top) && f.Y>top.y));
+            }
+            if(id==RepairCultivationSite.ZoneID)
+            {
+                var low=Dry(z,z.GetCell(40,12),true);
+                var jobs=z.GetReadOnlyEntities().Where(e=>e.GetProperty(RepairCultivationSite.RoleKey)!=null ||
+                    e.ID==MorrowfastExpedition.CacheId).ToList();
+                Assert.AreEqual(14,jobs.Count);
+                foreach(var e in jobs)
+                {
+                    var c=z.GetEntityCell(e);
+                    Assert.AreEqual(WalkLevel.Ground,c.Level);
+                    Assert.True(Steps.Any(d=>low.Contains(z.GetCell(c.X+d.dx,c.Y+d.dy))),e.BlueprintName);
+                }
+            }
             foreach(var foot in Feet(z))
             {
                 z.UpperLayout.TryStair(foot.X,foot.Y,out var t);

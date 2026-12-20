@@ -30,14 +30,14 @@ namespace CavesOfOoo.Core
                 GetCell(Width/2,Height/2), GetCell(site.FocalX,site.FocalY)
             };
             var work=new List<Entity>();
-            var finds=new List<Cell>();
+            var finds=new List<Entity>();
             foreach(var e in GetReadOnlyEntities())
             {
                 if(e.HasPart<StairsDownPart>()) mustReach.Add(GetEntityCell(e));
                 if(e.BlueprintName is "WovenBasket" or "Sack" or "HollowLog" or "FallenBeam" or "Bedroll")
                     work.Add(e);
                 if(e.BlueprintName=="CompostCache" && e.GetPart<HarvestablePart>() is
-                    {Harvested:false,YieldBlueprint:"GoldCoin",YieldChance:>0}) finds.Add(GetEntityCell(e));
+                    {Harvested:false,YieldBlueprint:"GoldCoin",YieldChance:>0}) finds.Add(e);
             }
             if(finds.Count<2) return;
             foreach(var c in mustReach) if(!dry.Contains(c)) return;
@@ -47,7 +47,10 @@ namespace CavesOfOoo.Core
                 c.Occupants.Count==1 && c.Objects.Count==1 && c.Objects[0].BlueprintName=="Grass";
             bool Bed(int x,int y)=>GetCell(x,y)?.Objects.Exists(e=>e.BlueprintName=="CompostRow")==true;
             bool CanBuild(int x,int y)=>!site.IsApproach(x,y) && !field.Quiet(x,y) &&
-                (x!=Width/2 || y!=Height/2);
+                (x!=Width/2 || y!=Height/2) &&
+                // Reserve the eastern delivery and repair allotment, including
+                // the approach to the first well, before its owners are installed.
+                (ZoneID!=RepairCultivationSite.ZoneID || x<site.FocalX-1);
             bool Beside(Cell c,HashSet<Cell> route)=>route.Contains(GetCell(c.X+1,c.Y,c.Level)) ||
                 route.Contains(GetCell(c.X-1,c.Y,c.Level)) || route.Contains(GetCell(c.X,c.Y-1,c.Level)) ||
                 route.Contains(GetCell(c.X,c.Y+1,c.Level));
@@ -56,9 +59,12 @@ namespace CavesOfOoo.Core
             // old logs is a second choice. Don't roll or reorder population.
             bool square=site.GetBed(1).X-site.FocalX==8;
             var tried=new HashSet<(int,int)>();
+            Entity transplant=null;
+            int targetX=0;
             for(int pass=0;pass<2;pass++)
-            foreach(var pocket in finds)
+            foreach(var find in finds)
             {
+                var pocket=GetEntityCell(find);
                 int y=pocket.Y,left=pocket.X,right=left;
                 bool older=site.GetBed(2).Contains(left,y);
                 if(older!=(pass==1) || !Bed(left,y)) continue;
@@ -68,13 +74,47 @@ namespace CavesOfOoo.Core
                 if(TryBed(left,right,y,square) || square && TryBed(left,right,y,false)) return;
             }
 
+            // A cache can be on the arrival lane, under a log, or on the
+            // same course as every other find. Use a nearby complete course
+            // instead. Move one existing cache only if both routes survive.
+            var spare=new List<(int left,int right,int y)>();
+            foreach(var (x,y) in field.Rows)
+            {
+                if(x<3 || y<3 || y>Height-4 || !Bed(x,y) || Bed(x-1,y) || tried.Contains((x,y))) continue;
+                int right=x;
+                while(Bed(right+1,y)) right++;
+                if(right-x>=3 && right<Width-3) spare.Add((x,right,y));
+            }
+            while(spare.Count>0)
+            {
+                int best=-1, distance=int.MaxValue;
+                for(int i=0;i<spare.Count;i++)
+                {
+                    var (start,end,line)=spare[i];
+                    foreach(var find in finds)
+                    {
+                        var from=GetEntityCell(find);
+                        int to=System.Math.Clamp(from.X,start+1,end-1);
+                        int d=System.Math.Abs(to-from.X)+System.Math.Abs(line-from.Y);
+                        if(d>=distance) continue;
+                        best=i;
+                        distance=d;
+                        targetX=to;
+                        transplant=find;
+                    }
+                }
+                var (left,right,y)=spare[best];
+                spare.RemoveAt(best);
+                if(TryBed(left,right,y,square) || square && TryBed(left,right,y,false)) return;
+            }
+
             bool TryBed(int left,int right,int y,bool apron)
             {
                 // Each attempt assembles a complete layout before touching
                 // any cells. A failed second bed cannot spoil the first one.
                 foreach(var store in work)
                 {
-                    if(store.BlueprintName!="WovenBasket" || !store.HasPart<ContainerPart>()) continue;
+                    if(store.ID==MorrowfastExpedition.CacheId || store.BlueprintName!="WovenBasket" || !store.HasPart<ContainerPart>()) continue;
                     var source=GetEntityCell(store);
                     if(source.IsInterior || source.Objects.Count!=2 || source.Occupants.Count!=2 ||
                        Wet(source) || work.Exists(e=>e.BlueprintName=="Bedroll" &&
@@ -111,10 +151,17 @@ namespace CavesOfOoo.Core
 
             bool Trial(int left,int right,int y,bool apron,Entity basket,int lo,int hi,int headX,int rowY)
             {
+                return Fit(true) || Fit(false);
+                bool Fit(bool broaden)=>Build(left,right,y,apron,basket,lo,hi,headX,rowY,broaden);
+            }
+
+            bool Build(int left,int right,int y,bool apron,Entity basket,int lo,int hi,int headX,int rowY,bool broaden)
+            {
                 var origin=basket==null ? null : GetEntityCell(basket);
                 var plan=new UpperLevelLayout();
                 var moved=new List<Entity>();
-                int pockets=0;
+                int pockets=transplant==null ? 0 : 1;
+                var original=transplant==null ? null : GetEntityCell(transplant);
                 // The head of a working row can have a basket directly below.
                 // Tuck the stair into the longer face, leaving a level loading
                 // space at the head. The planted course never has to split.
@@ -144,12 +191,20 @@ namespace CavesOfOoo.Core
                     foreach(var e in c.Objects)
                     {
                         if(e.BlueprintName=="Grass") continue;
-                        if(e.BlueprintName=="CompostCache" && finds.Contains(c)) pockets++;
+                        if(e.BlueprintName=="CompostCache" && finds.Contains(e)) pockets++;
                         else if(e.BlueprintName!="CompostRow") return false;
                         moved.Add(e);
                     }
-                    if(x>=a && x<=b && !Shelf(x,y+1)) return false;
+                    if(x<a || x>b) continue;
+                    // Leave a loading bay open on both sides of a barrel or
+                    // other obstruction, without taking a stair's runout.
+                    if(!apron && x>=a+2 && x<=b-2 &&
+                        (!Free(GetCell(x-1,y+1)) || !Free(GetCell(x+1,y+1)))) continue;
+                    if(!Shelf(x,y+1) && (x<a+2 || x>b-2 || apron)) return false;
                 }
+                // Both use the same render layer. Seat the find last so
+                // the planted course cannot hide it from the player.
+                if(transplant!=null) moved.Add(transplant);
                 if(pockets==0 || pockets>=finds.Count) return false;
                 bool Side(int x,int dx)=>Free(GetCell(x+dx,y+1)) && Free(GetCell(x+2*dx,y+1)) &&
                     plan.TryAddStair(x+dx,y+1,x,y+1);
@@ -194,6 +249,32 @@ namespace CavesOfOoo.Core
                         plan.TryAddStair(x+dx,rowY+1,x,rowY+1);
                     if(!End(lo,-1) || !End(hi,1)) return false;
                 }
+                // A turning space behind the crops. Let its depth follow
+                // the yard and windbreak, tapering at both row ends. Keep
+                // a clear lane to the next row and the other packing bank.
+                if(broaden)
+                {
+                    void Turn(int start,int end,int line,int depth)
+                    {
+                        // Leave room to turn at the crop. Grow each course
+                        // from the one below it, never a single-cell finger.
+                        for(int d=1;d<=depth && line-d>=2;d++)
+                        {
+                            int back=line-d;
+                            int first=start+d;
+                            for(int x=first;x<=end-d+1;x++)
+                            {
+                                if(x<=end-d && plan.TrySupport(x,back+1,out _) && CanBuild(x,back) &&
+                                   Free(GetCell(x,back)) && Free(GetCell(x,back-1))) continue;
+                                if(x-first>=3)
+                                    for(int i=first;i<x;i++) plan.TryAddSurface(i,back,UpperSupport.Solid);
+                                first=x+1;
+                            }
+                        }
+                    }
+                    Turn(left,right,y,square ? 3 : 2);
+                    if(basket!=null) Turn(lo,hi,rowY,2);
+                }
                 if(!InstallUpperLevel(plan,false,moved)) return false;
                 bool accepted=false;
                 try
@@ -201,7 +282,8 @@ namespace CavesOfOoo.Core
                     foreach(var e in moved)
                     {
                         var c=GetEntityCell(e);
-                        var to=e==basket ? GetCell(headX,rowY-1,WalkLevel.Upper) : GetCell(c.X,c.Y,WalkLevel.Upper);
+                        var to=e==transplant ? GetCell(targetX,y,WalkLevel.Upper) :
+                            e==basket ? GetCell(headX,rowY-1,WalkLevel.Upper) : GetCell(c.X,c.Y,WalkLevel.Upper);
                         if(!PlaceEntity(e,to)) return false;
                     }
                     var low=SurfaceReach(west,dry:true,groundOnly:true);
@@ -225,8 +307,11 @@ namespace CavesOfOoo.Core
                            StepDestination(foot,c.X,c.Y)!=c || StepDestination(c,f.x,f.y)!=foot) return false;
                     }
                     if(exits!=2 || loadingExits!=(basket==null ? 0 : 2)) return false;
-                    foreach(var c in finds)
-                        if(c.IsFoundation ? !Beside(GetCell(c.X,c.Y,WalkLevel.Upper),high) : !Beside(c,low)) return false;
+                    foreach(var find in finds)
+                    {
+                        var c=GetEntityCell(find);
+                        if(!Beside(c,c.Level==WalkLevel.Upper ? high : low)) return false;
+                    }
                     foreach(var s in plan.Supports)
                         GetCell(s.Key.x,s.Key.y).Objects[0].SetIntProperty(LoamMarker,1);
                     RegisterSurfaceAccess(plan,loam:true);
@@ -242,7 +327,7 @@ namespace CavesOfOoo.Core
                         foreach(var e in moved)
                         {
                             var c=GetEntityCell(e);
-                            if(c.Level==WalkLevel.Upper) PlaceEntity(e,e==basket ? origin : GetCell(c.X,c.Y));
+                            if(c.Level==WalkLevel.Upper) PlaceEntity(e,e==transplant ? original : e==basket ? origin : GetCell(c.X,c.Y));
                         }
                     }
                 }

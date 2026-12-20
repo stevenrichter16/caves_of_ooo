@@ -114,8 +114,62 @@ namespace CavesOfOoo.Rendering
                 && crop.YieldBlueprint==species.YieldBlueprint;
         }
 
+        // Restrict these pieces to the living allotment. Resolve the real
+        // owner's state, including rain's settling interval, on a local repaint.
+        private static int? AllotmentPiece(Entity e)
+        {
+            var z=e.SpatialZone;
+            if(z?.ZoneID!=RepairCultivationSite.ZoneID ||
+                e.GetPart<PhysicsPart>() is not {InInventory:null,Equipped:null} p || p.ParentEntity!=e ||
+                e.HasTag("Creature") || e.HasTag("Player") || e.HasPart<SpatialFootprintPart>()) return null;
+            switch(e.BlueprintName)
+            {
+                case "Signpost" when e.GetProperty(RepairCultivationSite.RoleKey)=="notice" &&
+                    e.ID==RepairCultivationSite.AnchorID && PlainForm(e,"I"):
+                    return PeatWorksPalette.AllotNotice;
+                case "RepairLinedWell":
+                case "RepairRopeWell":
+                    var well=e.GetPart<WellPart>();
+                    bool hoist=e.BlueprintName=="RepairRopeWell";
+                    if(!PlainForm(e,"O") || well?.ParentEntity!=e || p.Takeable ||
+                       e.GetPart<RepairablePart>() is not {PortableEquipment:false} repair || repair.ParentEntity!=e ||
+                       repair.RecipeId!=(hoist?"rope-well-line":"clay-well-lining"))return null;
+                    return PeatWorksPalette.AllotWell+(hoist?3:0)+(!well.IsUsable?0:well.HasWater?1:2);
+                case "RepairWoodenGate":
+                    var door=e.GetPart<DoorPart>();
+                    if(door?.ParentEntity!=e || !PlainForm(e,door.IsClosed?"+":"/") || p.Takeable ||
+                       e.GetPart<RepairablePart>() is not {RecipeId:"timber-gate-frame",PortableEquipment:false} gate ||
+                       gate.ParentEntity!=e)return null;
+                    return PeatWorksPalette.AllotGate+(!gate.Repaired?0:door.IsClosed?1:2);
+                case "CampAwning" when PlainForm(e,"^") &&
+                    e.GetPart<RainCollectorPart>() is { } cloth && cloth.ParentEntity==e &&
+                    cloth.Anchor?.ID==RepairCultivationSite.AnchorID:
+                    return PeatWorksPalette.AllotCloth+(cloth.PublicClothAppearance(z).Glyph switch
+                        { "v"=>1, "_"=>2, "="=>3, _=>0 });
+                case "RainClaySeam":
+                case "RainFallenSealbark":
+                    if(!PlainForm(e,"_") || e.GetPart<HarvestablePart>() is not RainSeamHarvestPart seam ||
+                        seam.ParentEntity!=e || seam.YieldBlueprint!=RainClaySeamSite.YieldFor(e.BlueprintName))return null;
+                    var face=seam.Appearance(z);
+                    if(face.Glyph==null)return null;
+                    int stage=face.Glyph=="-"?3:face.Glyph=="_"?0:face.Color=="&y"?2:1;
+                    return (seam.PreparesWetClay?PeatWorksPalette.AllotClay+2:PeatWorksPalette.AllotWood+1)+stage;
+                case "RepairClayBank": case "RepairCordBundle": case "RepairTimberPile": case "DryClaySpoilHeap":
+                    if(p.Takeable || e.GetPart<HarvestablePart>() is not {Harvested:false} h || h.ParentEntity!=e)return null;
+                    return (e.BlueprintName,h.YieldBlueprint) switch
+                    {
+                        ("RepairClayBank","FireClay") when PlainForm(e,"~")=>PeatWorksPalette.AllotClay,
+                        ("RepairCordBundle","KnotflaxCord") when PlainForm(e,"~")=>PeatWorksPalette.AllotCord,
+                        ("RepairTimberPile","SalvagedTimber") when PlainForm(e,"=")=>PeatWorksPalette.AllotWood,
+                        ("DryClaySpoilHeap","DryClaySpoil") when PlainForm(e,":")=>PeatWorksPalette.AllotClay+1,
+                        _=>null
+                    };
+                default:return null;
+            }
+        }
+
         private static bool GroveProp(Entity owner)
-            => FlatPixelGrovelandsMaterialsCatalog.WallPlant(owner) || owner.BlueprintName=="MendleafPlant" || HasBeam(owner) || GrovePlot(owner)
+            => AllotmentPiece(owner).HasValue || FlatPixelGrovelandsMaterialsCatalog.WallPlant(owner) || owner.BlueprintName=="MendleafPlant" || HasBeam(owner) || GrovePlot(owner)
                 || owner.BlueprintName=="HollowLog" && PlainForm(owner,"=") && owner.HasPart<ContainerPart>();
 
         // Respect the same visible, topmost remnant as the foreground and the
@@ -138,6 +192,7 @@ namespace CavesOfOoo.Rendering
 
         private int? GrovePlant(Zone zone,int x,int y,Entity owner,bool inWater)
         {
+            if(AllotmentPiece(owner) is int tool) return tool;
             int v=(Pattern(x,y/3)+3*y)%8;
             switch(owner.BlueprintName)
             {

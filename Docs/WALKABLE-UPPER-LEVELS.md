@@ -197,6 +197,12 @@ The chance and value of a find are unchanged. Every rise starts with something t
 
 A [later art correction](Verification/WorldVisualPass/Headgate/README.md) blends the compost into the turf. A level row underfoot should have no vertical face or continuous dark line along its front. Keep the contact shadow at the actual base of the bank.
 
+### Windrow · returning to every Composting Field
+
+[Windrow](Verification/WorldVisualPass/Windrow/README.md) gives the row a wider turning space where the ground behind it permits. Leave the next planted line clear. The front strip can narrow around a resident or plant between two full-width landings. Recheck both stairs and all previously reachable dry cells outside the proposed foundations before keeping a change. Use a compact bed where a wider turn would cut off a route.
+
+If every planted row with a find would cover an approach, split a bed or take the last search off the ground, try the nearest other whole row. Move one existing, unsearched cache onto that planted line. Its chance and yield travel with it. Keep the original crop under the old spot. This only happens at first generation. Keep the eastern repair yard at (2,6) clear for its wells, gate, notice, crops and the Morrowfast delivery basket. A basket for an expedition cannot become packing stock.
+
 ## Headgate · Hedgerow
 
 A sack or crate can anchor a raised packing yard beside the cart track. Walk up from the side to unload and turn towards the field to come down the inset front steps. A separate patch can hold an existing berry bush or a hatchet, with the original ground lane between the two banks. Keep the high thorn screen, gate, crossings and harvest claims intact. The lower road still works when the sack is empty and every upper area has two stairways of its own. [See the shared gate and the long corner](Verification/WorldVisualPass/Headgate/README.md).
