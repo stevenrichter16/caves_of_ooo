@@ -115,7 +115,7 @@ namespace CavesOfOoo.Rendering
         }
 
         private static bool GroveProp(Entity owner)
-            => owner.BlueprintName=="MendleafPlant" || HasBeam(owner) || GrovePlot(owner)
+            => FlatPixelGrovelandsMaterialsCatalog.WallPlant(owner) || owner.BlueprintName=="MendleafPlant" || HasBeam(owner) || GrovePlot(owner)
                 || owner.BlueprintName=="HollowLog" && PlainForm(owner,"=") && owner.HasPart<ContainerPart>();
 
         // Respect the same visible, topmost remnant as the foreground and the
@@ -153,6 +153,11 @@ namespace CavesOfOoo.Rendering
                     return PeatWorksPalette.FenVent+(v&1);
                 case "ChoirIronVein":
                     return PeatWorksPalette.Outcrop;
+                case "BloomingFruitingBody" when FlatPixelGrovelandsMaterialsCatalog.WallPlant(owner):
+                    int life=owner.GetPart<DestructiblePart>().HP;
+                    return PeatWorksPalette.BloomCup+3*(life<=2?2:life<=4?1:0)+v%3;
+                case "DryBrush" when FlatPixelGrovelandsMaterialsCatalog.WallPlant(owner):
+                    return PeatWorksPalette.KindlingTuft+v%4+(owner.GetPart<DestructiblePart>()?.HP<=2?4:0);
                 case "FruitingBody":
                     var shelf=owner.GetPart<DestructiblePart>();
                     int joins=(LiveShelf(zone,x,y-1)?1:0) | (LiveShelf(zone,x+1,y)?2:0)

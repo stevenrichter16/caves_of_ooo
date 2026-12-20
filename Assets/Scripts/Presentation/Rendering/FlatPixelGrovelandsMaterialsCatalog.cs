@@ -508,12 +508,24 @@ namespace CavesOfOoo.Rendering
             if (!owner.HasPart<StackerPart>()) return true;
             var stack = Owned<StackerPart>(owner); return stack != null && stack.StackCount > 0;
         }
+        // Both grow over ordinary grass. Share the exact ownership
+        // check with the relief and portrait so mutations still fall back.
+        internal static bool WallPlant(Entity owner)
+        {
+            if (owner?.BlueprintName=="DryBrush") return FlatPixelBeatingMaterialsCatalog.IsEligibleDryBrush(owner);
+            return owner?.BlueprintName=="BloomingFruitingBody" && PlainOwner(owner)
+                && Owned<RenderPart>(owner) is { RenderLayer:2, RenderString:"%" } render
+                && string.IsNullOrEmpty(render.GlyphVariants) && TerrainPlant(owner,true)
+                && Material(owner,"Plant") && Intact(owner)
+                && Owned<BurnOffGasPart>(owner) is { GasId:"bloom-spores" };
+        }
+
         static bool CompetingGround(Entity owner, Zone zone, Cell cell, int x, int y)
         {
             if (owner.HasPart<CropPart>() || owner.HasPart<FieldHarvestPart>() || owner.HasPart<CultivatedSoilPart>()
                 || owner.HasPart<LiquidPoolPart>() || owner.HasPart<GasPoolPart>() || owner.HasPart<TileStateSourcePart>()
                 || owner.HasTag("WellGroundMarker") || owner.HasTag("OvenGroundMarker") || owner.HasTag("LanternGroundMarker")) return true;
-            bool namedDryOverlay = ForegroundFrame(owner, zone, cell, x, y) >= 0;
+            bool namedDryOverlay = ForegroundFrame(owner, zone, cell, x, y) >= 0 || WallPlant(owner);
             return owner.HasPart<TriggerOnStepPart>() && !namedDryOverlay
                 || owner.HasTag("Terrain") && owner.BlueprintName != "Grass" && !namedDryOverlay;
         }

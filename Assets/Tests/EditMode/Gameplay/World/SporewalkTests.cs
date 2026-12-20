@@ -9,7 +9,7 @@ namespace CavesOfOoo.Tests
     {
         const string Home="Overworld.7.4.0";
 
-        static void Check(Zone z,int seed)
+        static void Check(Zone z,int seed,bool requireUse=false)
         {
             string id=z.ZoneID;
             var site=GrovelandsCompositionPlan.Create(id,seed,Formation.FruitingWall);
@@ -19,7 +19,7 @@ namespace CavesOfOoo.Tests
             foreach(var cave in z.GetReadOnlyEntities().Where(e=>e.HasPart<StairsDownPart>()))
                 Assert.True(low.Contains(z.GetEntityCell(cave)),id);
             var feet=Feet(z);
-            Assert.AreEqual(2,feet.Length,id);
+            Assert.True(feet.Length==2 || feet.Length==4,id);
             var caps=z.Cells.Cast<Cell>().Where(g=>g.IsFoundation).ToArray();
             Assert.GreaterOrEqual(caps.Length,7,id);
             foreach(var g in caps)
@@ -29,14 +29,29 @@ namespace CavesOfOoo.Tests
                     Assert.False(z.GetCell(g.X+d.dx,g.Y+d.dy).Objects.Any(e=>e.BlueprintName=="FruitingBody"),id);
                 Assert.AreEqual("Grass",g.Objects.Single().BlueprintName,id);
             }
+            var all=Dry(z,z.GetCell(40,12),false);
             var tiles=caps.Select(g=>z.GetCell(g.X,g.Y,WalkLevel.Upper)).Where(c=>!c.BlocksMovement()).ToList();
-            var path=Dry(z,tiles[0],false);
-            Assert.True(tiles.All(path.Contains),id);
-            CollectionAssert.AreEquivalent(tiles,SaltShelfTests.Reach(z,tiles[0],true),id);
-            foreach(var e in z.GetReadOnlyEntities().Where(e=>e.BlueprintName=="HollowLog"))
+            Assert.True(tiles.All(all.Contains),id);
+            var remaining=tiles.ToList();
+            int sections=0;
+            while(remaining.Count!=0)
+            {
+                var high=SaltShelfTests.Reach(z,remaining[0],true);
+                Assert.AreEqual(2,high.Count(c=>z.UpperLayout.TryStair(c.X,c.Y,out _)),id);
+                if(requireUse)
+                {
+                    var stores=z.GetReadOnlyEntities().Where(e=>z.LevelOf(e)==WalkLevel.Upper &&
+                        e.GetPart<ContainerPart>()?.Contents.Count>0).Select(z.GetEntityCell);
+                    Assert.True(stores.Any(c=>Steps.Any(d=>high.Contains(z.GetCell(c.X+d.dx,c.Y+d.dy,c.Level)))),id);
+                }
+                Assert.Positive(remaining.RemoveAll(high.Contains));
+                sections++;
+            }
+            Assert.AreEqual(feet.Length,sections*2,id);
+            foreach(var e in z.GetReadOnlyEntities().Where(e=>e.BlueprintName is "HollowLog" or "Sack" or "WovenBasket"))
             {
                 var c=z.GetEntityCell(e);
-                Assert.True(Steps.Any(d=>(c.Level==WalkLevel.Upper?path:low).Contains(z.GetCell(c.X+d.dx,c.Y+d.dy,c.Level))),id);
+                Assert.True(Steps.Any(d=>(c.Level==WalkLevel.Upper?all:low).Contains(z.GetCell(c.X+d.dx,c.Y+d.dy,c.Level))),id);
             }
             foreach(var f in feet)
             {
@@ -50,11 +65,12 @@ namespace CavesOfOoo.Tests
         }
 
         [TestCase(1)][TestCase(17)][TestCase(64)][TestCase(65)][TestCase(777)]
-        public void EveryHighLogHasTwoDryRoutes(int seed)
+        public void EveryStockedShelfHasTwoDryRoutes(int seed)
         {
             using var scope=new DensityLootTestScope();
             var world=OverworldZoneManager.CreateDetached(scope.Factory,seed,true);
             int count=0,raised=0,caves=0,side=0;
+            var descents=new System.Collections.Generic.List<ZoneConnection>();
             for(int y=0;y<WorldMap.Height;y++)
             for(int x=0;x<WorldMap.Width;x++)
             {
@@ -63,28 +79,61 @@ namespace CavesOfOoo.Tests
                    FormationSelector.For(BiomeType.Grovelands,id)!=Formation.FruitingWall) continue;
                 var z=world.GetZone(id);
                 ++count;
-                var logs=z.GetReadOnlyEntities().Where(e=>e.BlueprintName=="HollowLog").ToList();
-                if(z.UpperLayout==null){TestContext.WriteLine($"Flat {id} logs {logs.Count}");continue;}
+                var stores=z.GetReadOnlyEntities().Where(e=>e.BlueprintName is "HollowLog" or "WovenBasket" or "Sack").ToList();
+                if(z.UpperLayout==null)
+                {
+                    var path=Dry(z,z.GetCell(40,12),true);
+                    foreach(var cave in z.GetReadOnlyEntities().Where(e=>e.HasPart<StairsDownPart>()))
+                        Assert.True(path.Contains(z.GetEntityCell(cave)),id+" blocked descent");
+                    TestContext.WriteLine($"Flat {seed} {id} "+string.Join(" ",stores.Select(e=>
+                        $"{e.BlueprintName}@{z.GetEntityCell(e).X},{z.GetEntityCell(e).Y}={e.GetPart<ContainerPart>().Contents.Count}")));
+                    continue;
+                }
                 ++raised;
-                var log=logs.Single(e=>z.LevelOf(e)==WalkLevel.Upper);
-                var c=z.GetEntityCell(log);
-                var storage=log.GetPart<ContainerPart>();
-                Assert.NotNull(storage);
-                caves+=z.GetReadOnlyEntities().Count(e=>e.HasPart<StairsDownPart>());
+                var high=stores.Where(e=>z.LevelOf(e)==WalkLevel.Upper).ToList();
+                Assert.True(high.All(e=>e.GetPart<ContainerPart>().Contents.Count>0),id);
+                foreach(var stair in z.GetReadOnlyEntities().Where(e=>e.HasPart<StairsDownPart>()))
+                {
+                    caves++;
+                    var c=z.GetEntityCell(stair);
+                    var link=world.GetConnectionsTo(WorldMap.GetZoneBelow(id),"StairsDown").Single(e=>e.SourceZoneID==id);
+                    Assert.AreEqual((c.X,c.Y),(link.SourceX,link.SourceY));
+                    Assert.AreEqual((c.X,c.Y),(link.TargetX,link.TargetY));
+                    descents.Add(link);
+                }
                 var feet=Feet(z);
                 if(feet.Any(f=>z.UpperLayout.TryStair(f.X,f.Y,out var v) && v.y==f.Y)) ++side;
-                TestContext.WriteLine($"{id} log {c.X},{c.Y} stock {storage.Contents.Count} feet "+string.Join(" ",feet.Select(f=>$"{f.X},{f.Y}")));
-                Check(z,seed);
-                Assert.True(z.RemoveEntity(log));
+                TestContext.WriteLine($"Bract {seed} {id} {z.Cells.Cast<Cell>().Count(c=>c.IsFoundation)} cells "+
+                    $"{feet.Length/2} banks "+string.Join(" ",high.Select(e=>e.BlueprintName)));
+                Check(z,seed,true);
+                foreach(var store in high) Assert.True(z.RemoveEntity(store));
                 Assert.AreSame(z,world.GetZone(id));
                 Check(z,seed);
             }
             TestContext.WriteLine($"Walk {seed} raised {raised}/{count} side {side} caves {caves}");
-            Assert.Positive(raised);
+            Assert.AreEqual(count,raised);
             Assert.Null(world.GetZone(OverworldZoneManager.WovenDollZoneID).UpperLayout);
+            // Generate the caves only after the surface run so that cave
+            // population cannot change the rolls of the other walls.
+            foreach(var link in descents)
+            {
+                var below=world.GetZone(link.TargetZoneID);
+                var up=below.GetCell(link.TargetX,link.TargetY);
+                Assert.True(up.Objects.Any(e=>e.HasPart<StairsUpPart>()),link.TargetZoneID);
+            }
         }
 
-        [TestCase(Home)]
+        [TestCase("Overworld.3.0.0")]
+        [TestCase("Overworld.6.0.0")]
+        [TestCase("Overworld.6.1.0")]
+        [TestCase("Overworld.7.4.0")]
+        [TestCase("Overworld.7.5.0")]
+        [TestCase("Overworld.0.6.0")]
+        [TestCase("Overworld.5.6.0")]
+        [TestCase("Overworld.0.7.0")]
+        [TestCase("Overworld.5.7.0")]
+        [TestCase("Overworld.3.8.0")]
+        [TestCase("Overworld.3.9.0")]
         public void RealStepsHaveAnAlternateWayRoundAnOccupant(string id)
         {
             using var scope=new DensityLootTestScope();
@@ -148,7 +197,7 @@ namespace CavesOfOoo.Tests
             var world=OverworldZoneManager.CreateDetached(scope.Factory,65,true);
             var z=world.GetZone(Home);
             world.SetActiveZone(z);
-            var log=z.GetReadOnlyEntities().Single(e=>e.BlueprintName=="HollowLog" && z.LevelOf(e)==WalkLevel.Upper);
+            var log=z.GetReadOnlyEntities().First(e=>e.BlueprintName=="HollowLog" && z.LevelOf(e)==WalkLevel.Upper);
             var at=z.GetEntityCell(log);
             var store=log.GetPart<ContainerPart>();
             var first=store.Contents.First();

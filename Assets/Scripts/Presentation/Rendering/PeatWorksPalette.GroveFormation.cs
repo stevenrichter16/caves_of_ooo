@@ -15,6 +15,8 @@ namespace CavesOfOoo.Rendering
             WetRim=Pocket+4, Plot=WetRim+1, Wick=Plot+2,
             Fold=Wick+3, FormationEnd=Fold+3;
 
+        internal const int BloomCup=VergeEnd, KindlingTuft=BloomCup+9, WallPlantEnd=KindlingTuft+8;
+
         private Tile GroveMotion(int slot,int poses,float frequency)
         {
             var subject=ScriptableObject.CreateInstance<SeasonalStandTile>();
@@ -27,8 +29,79 @@ namespace CavesOfOoo.Rendering
 
         private sealed partial class Painter
         {
+            // A fleshy cup with a warm pore under a split crown. Work
+            // back to front so the smaller buds can overlap the stem.
+            void DrawWallPlants()
+            {
+                int rind=dusk?0x1b1229:0x3b182d, stem=dusk?0x66415e:0xad6c64;
+                int flesh=dusk?0x874269:0xc45168, lit=dusk?0xc57075:0xf88469;
+                int pore=dusk?0xf8af72:0xffda87, lip=dusk?0x47203f:0x822e4d;
+                for(int v=0;v<3;v++)
+                for(int damage=0;damage<3;damage++)
+                {
+                    Start(BloomCup+3*damage+v,v);
+                    Span(2,21,13,Ink,112);
+                    Span(4,22,9,Ink,68);
+                    void Cup(int x,int y,int r,bool split)
+                    {
+                        for(int k=y;k<=20;k++)
+                        {
+                            int j=x+(20-k)/5;
+                            Span(j-1,k,3,rind); Dot(j,k,stem);
+                        }
+                        Span(x-r+1,y+2,2*r-1,rind);
+                        Span(x-r,y+1,2*r+1,rind);
+                        Span(x-r,y,2*r+1,rind);
+                        Span(x-r+1,y-1,2*r-1,rind);
+                        Span(x-r+1,y,2*r-1,flesh);
+                        Span(x-r+1,y+1,2*r-1,lip);
+                        Dot(x-r+1,y,lit);
+                        Dot(x+1,y+1,pore);
+                        if(split) { Dot(x,y,rind);Dot(x-1,y-1,stem);return; }
+                        Span(x-r+2,y-2,2*r-3,rind);
+                        Span(x-r+2,y-1,2*r-3,lit);
+                        Dot(x-1,y-1,pore);
+                        if(r>3) { Span(x-1,y,3,lip);Dot(x+2,y,pore); }
+                    }
+                    int lean=v-1;
+                    if(damage<2) Cup(7+lean,8+v+damage*3,5-damage,damage==1);
+                    else { Span(6,14,4,rind);Span(7,15,2,stem);Span(7,16,2,rind); }
+                    Cup(4,15+lean,3,damage==2);
+                    Cup(11,14-lean+damage,4,damage!=0);
+                    if(damage<2) Cup(8-lean,18,3,false);
+                    else { Dot(7,21,flesh);Span(10,20,2,lit); }
+                }
+
+                // Broken straw, curling seed heads and a dark tangled foot.
+                int bark=dusk?0x211e28:0x4b3023, straw=dusk?0x80604e:0xbf8141;
+                int oat=dusk?0xb89b6a:0xf1c976, dry=dusk?0x493941:0x84502e;
+                for(int v=0;v<4;v++)
+                for(int cut=0;cut<2;cut++)
+                {
+                    Start(KindlingTuft+4*cut+v,v);
+                    Span(2,20,12,Ink,112);Span(4,21,7,Ink,82);
+                    for(int i=0;i<7;i++)
+                    {
+                        int root=5+i, bend=i-3, height=5+(v*3+i*5)%8;
+                        if(cut!=0)height=3+(v+i*2)%4;
+                        int tip=root;
+                        for(int h=0;h<height;h++)
+                        {
+                            tip=root+bend*h/height;
+                            Span(tip-1,19-h,3,bark);
+                            Dot(tip,19-h,h%4==0?dry:straw);
+                            if(h==height/2)Dot(tip+(i<3?-1:1),18-h,straw);
+                        }
+                        if((i+v)%2==0)Span(tip-1,19-height,2,oat);
+                    }
+                    Span(4,19,6,dry);Span(8,18,5,straw);
+                    Dot(6,18,oat);Dot(10,20,bark);
+                }
+            }
+
             private void DrawFormation()
             {
+                DrawWallPlants();
                 for(int v=0;v<ColumnForms;v++)
                 {
                     for(int i=0;i<PulseFrames;i++)

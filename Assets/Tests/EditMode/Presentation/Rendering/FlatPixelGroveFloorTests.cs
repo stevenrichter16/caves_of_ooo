@@ -19,6 +19,39 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(Tile.ColliderType.None,tile.colliderType);
         }
 
+        [TestCase("BloomingFruitingBody",true)]
+        [TestCase("DryBrush",false)]
+        public void FruitingWallPlantsShowWearAndReturnToGrass(string name,bool solid)
+        {
+            Add("Grass"); Add(name);
+            var plant=View().Owner;
+            Assert.AreEqual(name,plant.BlueprintName);
+            Assert.True(View().LocalGround,"A fallback rectangle cannot replace the real grass.");
+            Assert.True(Ground(out _,out var floor));
+            Assert.AreEqual("Grass",floor.BlueprintName);
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var intact=paint.At(X,Y);
+            WoodlandSurface(intact);
+            Assert.AreEqual(solid,View().BlocksMovement);
+            var hp=plant.GetPart<DestructiblePart>();
+            hp.HP=hp.MaxHP/2;
+            paint.Dirty(X,Y); paint.Step();
+            var cut=paint.At(X,Y);
+            WoodlandSurface(cut);
+            Assert.AreNotSame(intact,cut);
+            if(solid)
+            {
+                hp.HP=1;
+                paint.Dirty(X,Y);paint.Step();
+                Assert.AreNotSame(cut,paint.At(X,Y));
+            }
+            Assert.True(zone.RemoveEntity(plant));
+            paint.Dirty(X,Y);paint.Step();
+            Assert.AreNotSame(intact,paint.At(X,Y));
+            Assert.False(View().BlocksMovement);
+        }
+
         [Test] public void UnderstoryVinesConnectAcrossSharedEdgesInBothPalettes()
         {
             Add("Grass");
