@@ -283,6 +283,13 @@ namespace CavesOfOoo.Rendering
             && string.IsNullOrEmpty(render.VisualID) && string.IsNullOrEmpty(render.VisualVariant)
             && string.IsNullOrEmpty(render.GlyphVariants);
 
+        internal static bool IsMarketWorker(Entity owner) =>
+            owner?.BlueprintName == "Creature" && owner.HasTag("Creature") && !owner.HasTag("Player")
+            && (owner.HasTag("MeatCurer") || owner.HasTag("SaltPanWorker"))
+            && owner.GetPart<RenderPart>() is { Visible: true, RenderString: "@", ColorString: "&g", RenderLayer: 10 } render
+            && string.IsNullOrEmpty(render.VisualID) && string.IsNullOrEmpty(render.VisualVariant)
+            && string.IsNullOrEmpty(render.GlyphVariants);
+
         internal static int LocalBody(Zone zone, Entity owner)
         {
             bool quay = zone?.ZoneID==SumpholdCompositionPlan.ZoneID;

@@ -1,5 +1,7 @@
 # Renewable trade verification
 
+**[Wellmeet’s salt pan and Unity screenshots](Wellmeet/README.md).** The keeper harvests each replacement measure in return for a meal from Tally. [Sill’s rabbit pen and drying rack](Sill/Curing/README.md) supply the outgoing dried meat. The earlier benchmarks below used a 50-measure opening stock for the salt worker.
+
 **[Sill’s reedfrog pen and Unity screenshots](Sill/README.md).** New renewable worlds gather the first two oil gourds at the pen. The three-year and ten-year archives below predate this change.
 
 20 December 2026 · [Design and account flows](../../../DesignLab/TRADE-ROUTE-RENEWAL.md) · [Original finite study](../README.md) · [Audit script](../../../../Tools/TradeRouteStudy/verify_renewal.py)

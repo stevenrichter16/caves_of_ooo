@@ -80,6 +80,8 @@ namespace CavesOfOoo.Core
         /// <summary>Liquid coating to keep on the cell — "water",
         /// "oil", "brine". Empty for none.</summary>
         public string Coating = "";
+        // A finite basin stops wetting the ground when its contents run out.
+        public bool RequiresLiquid;
 
         /// <summary>Legacy water sources on literal aqueous pools describe the
         /// reaction family, not a second liquid. Resolve their actual identity
@@ -89,6 +91,7 @@ namespace CavesOfOoo.Core
             get
             {
                 var pool = ParentEntity?.GetPart<LiquidPoolPart>();
+                if (RequiresLiquid) return pool?.Volume > 0 ? pool.LiquidId : "";
                 return Coating == "water" && pool != null
                     && LiquidRegistry.Get(pool.LiquidId)?.GroundReactionFamily == "water"
                     ? pool.LiquidId : Coating;
@@ -165,9 +168,7 @@ namespace CavesOfOoo.Core
         {
             if (zone?.TileState == null) return;
 
-            string coating = EffectiveCoating;
-            if (!string.IsNullOrEmpty(coating) && CoatingTurns > 0)
-                zone.TileState.WriteCoating(x, y, coating, CoatingTurns);
+            RefreshCoating(zone, x, y);
 
             if (!string.IsNullOrEmpty(Residue) && ResidueTurns > 0)
                 zone.TileState.WriteResidue(x, y, Residue, ResidueTurns);
@@ -182,6 +183,22 @@ namespace CavesOfOoo.Core
             SeedEnergyAt(zone, x - 1, y);
             SeedEnergyAt(zone, x, y + 1);
             SeedEnergyAt(zone, x, y - 1);
+        }
+
+        internal void RefreshCoating(Zone zone, int x, int y)
+        {
+            string coating = EffectiveCoating;
+            if (RequiresLiquid)
+            {
+                // Own just this basin's projection. Drying cannot remove
+                // a film or spill left by a different source on this tile.
+                if (string.IsNullOrEmpty(coating))
+                    zone.TileState.RemoveProjectedCoating(x, y, Coating, ParentEntity.ID);
+                else
+                    zone.TileState.WriteProjectedCoating(x, y, coating, CoatingTurns, ParentEntity.ID);
+            }
+            else if (!string.IsNullOrEmpty(coating) && CoatingTurns > 0)
+                zone.TileState.WriteCoating(x, y, coating, CoatingTurns);
         }
 
         private void SeedEnergyAt(Zone zone, int x, int y)

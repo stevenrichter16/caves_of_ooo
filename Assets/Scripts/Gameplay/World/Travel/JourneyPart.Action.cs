@@ -27,6 +27,13 @@ namespace CavesOfOoo.Core
         }
     }
 
+    // Local work may resume after fleeing. The worker walks back to their
+    // saved step without advancing the itinerary or claiming a second visit.
+    internal interface ILocalReturn
+    {
+        TravelPoint ReturnPoint(JourneyPart trip);
+    }
+
     // A local pedestrian may walk diagonally past a waiting coworker.
     // Keep the canonical cardinal trail so a vacated aisle still works.
     internal interface ILocalFootwork
@@ -104,8 +111,19 @@ namespace CavesOfOoo.Core
                     var at = source.GetEntityCell(worker);
                     var actual = new TravelPoint(source.ZoneID, at.X, at.Y, at.Level);
                     var provider = Provider(worker);
+                    Cell rejoin = null;
+                    if (provider is ILocalReturn local && Current.ZoneID == source.ZoneID
+                        && !worker.HasPart<CargoRoutePart>() && !worker.HasPart<CargoAssignmentPart>())
+                    {
+                        var returnPoint = local.ReturnPoint(this);
+                        var rejoinPath = TravelPlanner.Plan(world, worker, new[] { source.ZoneID },
+                            new[] { actual }, new[] { returnPoint }, rules);
+                        if (rejoinPath.Success && rejoinPath.ExposedVisits == 0 && rejoinPath.Steps.Count > 1)
+                            rejoin = source.GetCell(rejoinPath.Steps[1].X, rejoinPath.Steps[1].Y);
+                    }
                     Cell StepBack()
                     {
+                        if (provider is ILocalReturn) return rejoin;
                         if (provider is IRejoinVisit visit)
                             return PendingVisit >= 0 ? visit.StepBack(this, source, at) : null;
                         if (worker.HasPart<CargoRoutePart>() || worker.HasPart<CargoAssignmentPart>()

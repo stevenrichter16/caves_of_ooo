@@ -60,7 +60,7 @@ namespace CavesOfOoo.Core
             if (!world.HasPart<ShortcutBookPart>()) world.AddPart(new ShortcutBookPart());
             var first = Start(map, turns, world, true, rounds, renewable);
             StartGantry(map, turns, world, rounds, renewable);
-            StartSouth(map, world, rounds);
+            StartSouth(map, world, rounds, renewable);
             ConnectWindows(world);
             foreach (var service in world.Parts.OfType<TradeServicePart>())
             {
@@ -86,6 +86,10 @@ namespace CavesOfOoo.Core
                 if (first == null && !world.Parts.OfType<TradeServicePart>().Any(s => s.ServiceID == OilRoad))
                     ReedfrogPen(world, Counter(map, Sill, "Provisioner"), staffed: false);
                 RenewSouth(world);
+                StartSaltworks(map, world);
+                if (!world.Parts.OfType<MarketSupplyPart>().Any(m => m.Goods == "DriedMeat"))
+                    Stockyard.Place(world, Counter(map, Sill, "Provisioner"), "DomesticRabbit", "rabbit pen",
+                        staffed: false, growingTicks: Day);
                 BindAccounts(world);
                 world.SetIntProperty("TradeRenewal",1);
             }

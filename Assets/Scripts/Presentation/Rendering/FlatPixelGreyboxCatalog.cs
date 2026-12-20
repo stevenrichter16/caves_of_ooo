@@ -77,6 +77,21 @@ namespace CavesOfOoo.Rendering
         private readonly FlatPixelOpeningArtCatalog _openingArt;
         private FlatPixelFallbackCatalog _glyphFallback;
         private HoneyBankGoods _honeyBank;
+        private FlatPixelStockyard _stockyard;
+        Tile StockyardArt(Entity owner)
+        {
+            if (!_loadOptionalResources || owner == null
+                || owner.BlueprintName != "DomesticRabbit" && !owner.HasPart<DryingRackPart>()) return null;
+            return (_stockyard ??= new FlatPixelStockyard()).Resolve(owner);
+        }
+        Tile SaltworksArt(Entity owner)
+        {
+            if (!_loadOptionalResources || owner == null
+                || !owner.HasTag("PanRim") && !owner.HasPart<EvaporationBedPart>()) return null;
+            _glyphFallback ??= new FlatPixelFallbackCatalog();
+            _beatingMaterialsArt ??= new FlatPixelBeatingMaterialsCatalog(_glyphFallback);
+            return _beatingMaterialsArt.Saltworks(owner);
+        }
         private FlatPixelWorldMapCatalog _worldMapArt;
         private FlatPixelBoundaryCatalog _boundaryArt;
         private FlatPixelOpeningGroundCatalog _groundArt;
@@ -1772,6 +1787,7 @@ namespace CavesOfOoo.Rendering
                 ObserveSupply(zone, cell, owner, foreground, true);
             if (local && !fallback.Remembered && ServiceSubject(owner))
                 ObserveService(zone, cell, owner, foreground);
+            Tile rackBehind = null;
             if (!fallback.Remembered && cell.IsVisible)
             {
                 if (_loadOptionalResources && zone.HasHoneyBank && (orchardNative || owner?.BlueprintName == "BerryBush")
@@ -1781,13 +1797,31 @@ namespace CavesOfOoo.Rendering
                     foregroundColor = Color.white;
                     native = true;
                 }
+                // The lip is ground even when the worker or player stands on it.
+                foreach (var floor in cell.Objects)
+                    if (floor.HasTag("PanRim") && SaltworksArt(floor) is { } rim)
+                    {
+                        groundTile = rim;
+                        groundColor = Color.white;
+                        if (owner == floor || owner?.BlueprintName == "Sand") foreground = null;
+                        break;
+                    }
+                if ((StockyardArt(owner) ?? (owner?.BlueprintName == "BrinePool" ? SaltworksArt(owner) : null)) is { } tile)
+                {
+                    foreground = tile;
+                    foregroundColor = Color.white;
+                    native = true;
+                }
+                if (owner?.HasTag("MeatCurer") == true)
+                    foreach (var fixture in cell.Objects)
+                        if (fixture.HasPart<DryingRackPart>()) rackBehind = StockyardArt(fixture);
             }
             bool harnessCue = native && !fallback.Remembered && owner?.HasPart<CartHarnessPart>() == true
                 && FieldOpportunityAppearance.TryGet(zone, owner, out _, out _);
             if (harnessCue) foregroundColor = fallback.ForegroundColor;
             result = new FlatPixelGreyboxCell(groundTile,
                 foreground, groundColor, foregroundColor, owner, kind, ground, fallback.Remembered,
-                fallback.BlocksMovement, frost?.CoveredBody(zone, x, y) ?? coveredAcid ?? coveredMucilage ?? stump?.WetEntrance(zone, x, y) ?? settlement?.MorrowfastBridge(zone, x, y) ?? (local && !fallback.Remembered ? ReserveCord(zone, cell, out _) : null) ?? sodden?.CoveredBoard(zone, x, y), native, local || cultivatedGround || mapGround || spreadGround || sillGround || sillWater || staticMemoryGround || soddenGround || soddenMireGround || beatingGround || grovelandsGround || grovelandsWater || overwritGround || stumpGround || stumpWater || settlementGround || settlementWater || floodWater || caveGround || limestoneGround || shaleGround || slateGround || quartziteGround || obsidianGround, brineNative || beatingBrineNative, mireNative, nellaCornerNative && !local || spreadNative || farmerKnown && incidentalNative || faunaNative || groveActorNative || storageNative || furnitureNative || stoneNative || steamNative || residentNative || wildNative || beatingActorNative || soddenFrogNative || sharedVineNative || greatdewNative || essentialsNative || campNative || wellNative || clothNative || harnessCue || owner?.BlueprintName == "Buckler" && equipmentNative, caveBackdrop || limestoneBackdrop || shaleBackdrop || shaleRecessBackdrop || slateBackdrop || quartziteBackdrop || obsidianBackdrop,
+                fallback.BlocksMovement, rackBehind ?? frost?.CoveredBody(zone, x, y) ?? coveredAcid ?? coveredMucilage ?? stump?.WetEntrance(zone, x, y) ?? settlement?.MorrowfastBridge(zone, x, y) ?? (local && !fallback.Remembered ? ReserveCord(zone, cell, out _) : null) ?? sodden?.CoveredBoard(zone, x, y), native, local || cultivatedGround || mapGround || spreadGround || sillGround || sillWater || staticMemoryGround || soddenGround || soddenMireGround || beatingGround || grovelandsGround || grovelandsWater || overwritGround || stumpGround || stumpWater || settlementGround || settlementWater || floodWater || caveGround || limestoneGround || shaleGround || slateGround || quartziteGround || obsidianGround, brineNative || beatingBrineNative, mireNative, nellaCornerNative && !local || spreadNative || farmerKnown && incidentalNative || faunaNative || groveActorNative || storageNative || furnitureNative || stoneNative || steamNative || residentNative || wildNative || beatingActorNative || soddenFrogNative || sharedVineNative || greatdewNative || essentialsNative || campNative || wellNative || clothNative || harnessCue || owner?.BlueprintName == "Buckler" && equipmentNative, caveBackdrop || limestoneBackdrop || shaleBackdrop || shaleRecessBackdrop || slateBackdrop || quartziteBackdrop || obsidianBackdrop,
                 coveredMucilage != null || grovelandsNative && owner.BlueprintName == "MirrorMucilagePool",
                 coveredAcid != null || soddenNative && owner.BlueprintName == "AcidPool", wellNative || harnessCue);
             return true;
@@ -1804,6 +1838,8 @@ namespace CavesOfOoo.Rendering
                 && FlatPixelFallbackCatalog.CurrentOwner(zone,cell,subject,out _)
                 && (_honeyBank ??= new HoneyBankGoods()).Resolve(subject) is { } goods)
             { sprite = goods.sprite; return true; }
+            if ((StockyardArt(subject) ?? SaltworksArt(subject)) is { } stock)
+            { sprite = stock.sprite; return sprite != null; }
             if (FlatPixelOpeningArtCatalog.HasPortableCropRole(subject))
             {
                 if (_openingArt.TryResolvePortableCrop(subject, out var cropTile))
@@ -2877,6 +2913,7 @@ namespace CavesOfOoo.Rendering
             if (_disposed) return;
             _disposed = true;
             ClearObservedOwners();
+            _stockyard?.Dispose();
             _openingArt.Dispose();
             _worldMapArt?.Dispose();
             _boundaryArt?.Dispose();

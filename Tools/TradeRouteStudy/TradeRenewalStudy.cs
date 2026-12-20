@@ -100,6 +100,101 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void SaltPanShortage()
+        {
+            using var log = new StreamWriter("pan-closure.csv") { AutoFlush = true };
+            log.WriteLine("seed,staffed,closedDays,deliveriesWaiting,closedSales,reopenedDays,supplied,dried,ready,gathered,sold,consumed,departures,change");
+            foreach (int seed in Environment.GetEnvironmentVariable("STUDY_SEEDS").Split(',').Select(int.Parse))
+            {
+                Open(seed, false, 50, true, renewable: true);
+                long funds = Money();
+                Entity Source() => world.GetPart<EvaporationCyclePart>().Source;
+                var crop = Source().GetPart<LocalYieldPart>();
+                var line = world.GetPart<BarterCircuitPart>();
+                int staffed = line == null ? 0 : 1;
+                Assert.AreEqual(crop != null, line != null);
+                if (crop != null) crop.Closed = true;
+                clock.AdvanceClock(6 * RenewalDay - 1);
+                var receipt = line?.Away.GetPart<BarterDemandPart>();
+                int waiting = receipt?.Received ?? 0;
+                Assert.AreEqual(staffed, waiting, $"seed {seed}");
+                Assert.Zero(receipt?.Consumed ?? 0);
+                Assert.Zero(crop?.Gathered ?? 0);
+                Assert.AreEqual(1, Source().GetPart<EvaporationBedPart>().Dried);
+                Reload();
+                crop = Source().GetPart<LocalYieldPart>();
+                line = world.GetPart<BarterCircuitPart>();
+                receipt = line?.Away.GetPart<BarterDemandPart>();
+                if (crop != null)
+                {
+                    Assert.True(crop.Closed);
+                    Assert.True(CommercialStock.Read(line.Away, receipt.Wants).Offers(receipt.LastReceived, 1));
+                    crop.Closed = false;
+                }
+                clock.AdvanceClock(12 * RenewalDay);
+                var bed = Source().GetPart<EvaporationBedPart>();
+                int made = crop?.Gathered ?? 0, eaten = receipt?.Consumed ?? 0, trips = line?.Departures ?? 0;
+                int sold = world.Parts.OfType<MarketSupplyPart>().SingleOrDefault(s => s.Goods == "PaleSalt")?.Sold ?? 0;
+                log.WriteLine($"{seed},{staffed},6,{waiting},0,12,{bed.Supplied},{bed.Dried},{(bed.Crusted ? 1 : 0)},{made},{sold},{eaten},{trips},{Money()-funds}");
+                Assert.AreEqual(bed.Supplied, bed.Dried * bed.Charge + Source().GetPart<LiquidPoolPart>().Volume);
+                Assert.AreEqual(bed.Dried, made + (bed.Crusted ? 1 : 0));
+                Assert.AreEqual(made, sold);
+                Assert.AreEqual(sold, eaten);
+                Assert.AreEqual(trips, eaten);
+                if (staffed == 1) Assert.That(sold, Is.InRange(6, 7), $"seed {seed}");
+                else Assert.Zero(sold);
+                Assert.AreEqual(funds, Money());
+            }
+        }
+
+        [Test]
+        public void RabbitShortage()
+        {
+            using var log = new StreamWriter("rabbit-closure.csv") { AutoFlush = true };
+            log.WriteLine("seed,keepers,closedDays,closedSales,reopenedDays,animals,births,culled,rawGathered,dried,sold,departures,gateClosed,change");
+            foreach (int seed in Environment.GetEnvironmentVariable("STUDY_SEEDS").Split(',').Select(int.Parse))
+            {
+                Open(seed, false, 50, true, renewable: true);
+                var funds = Money();
+                Entity Gate() => map.GetZone(TradeFounding.Sill).GetReadOnlyEntitiesWithPart<BreedingPenPart>()
+                    .Single(g => g.GetPart<TendedPenPart>().Species == "DomesticRabbit");
+                var keeper = world.GetPart<LocalDryingPart>() != null;
+                var crop = Gate().GetPart<LocalYieldPart>();
+                Assert.AreEqual(keeper, crop != null);
+                if (keeper) crop.Closed = true;
+                clock.AdvanceClock(6 * RenewalDay - 1);
+                int closed = keeper ? Supply.Sold : 0;
+                Assert.Zero(closed);
+                Assert.Zero(Gate().GetPart<BreedingPenPart>().Culled);
+                Reload();
+                var gate = Gate();
+                crop = gate.GetPart<LocalYieldPart>();
+                if (keeper)
+                {
+                    Assert.True(crop.Closed);
+                    crop.Closed = false;
+                }
+                clock.AdvanceClock(12 * RenewalDay);
+                var pen = gate.GetPart<TendedPenPart>();
+                var herd = gate.GetPart<BreedingPenPart>();
+                int stock = pen.Stock().Count(), made = world.GetPart<LocalDryingPart>()?.Batches ?? 0;
+                int sold = keeper ? Supply.Sold : 0, gathered = crop?.Gathered ?? 0;
+                int departures = world.Parts.OfType<TradeServicePart>().FirstOrDefault(s => s.ServiceID == TradeFounding.RationRoad)?.Departures ?? 0;
+                bool shut = gate.GetPart<DoorPart>().IsClosed;
+                log.WriteLine($"{seed},{(keeper ? 1 : 0)},6,{closed},12,{stock},{herd.Births},{herd.Culled},{gathered},{made},{sold},{departures},{shut},{Money() - funds}");
+                Assert.AreEqual(2, pen.Stock().Count(a => a.HasTag("Breeder")));
+                Assert.AreEqual(3 + herd.Births - herd.Culled, stock);
+                Assert.AreEqual(herd.Culled, gathered);
+                Assert.AreEqual(gathered, made);
+                Assert.AreEqual(made, sold);
+                if (keeper) Assert.That(sold, Is.InRange(5, 6), $"seed {seed}");
+                else Assert.Zero(sold);
+                Assert.True(shut, $"seed {seed}");
+                Assert.AreEqual(funds, Money(), $"seed {seed}");
+            }
+        }
+
+        [Test]
         public void ReedfrogShortage()
         {
             using var log = new StreamWriter("pen-closure.csv") { AutoFlush = true };
@@ -108,7 +203,8 @@ namespace CavesOfOoo.Tests
             {
                 Open(seed, false, 50, true, renewable: true);
                 var funds = Money();
-                Entity Gate() => map.GetZone(TradeFounding.Sill).GetReadOnlyEntitiesWithPart<TendedPenPart>().Single();
+                Entity Gate() => map.GetZone(TradeFounding.Sill).GetReadOnlyEntitiesWithPart<TendedPenPart>()
+                    .Single(g => g.GetPart<TendedPenPart>().Species == "Reedfrog");
                 GatheringShiftPart Shift() => world.Parts.OfType<GatheringShiftPart>().SingleOrDefault(s => s.Goods == "FrogOil");
                 int Batches() => world.Parts.OfType<TradeServicePart>().FirstOrDefault(s => s.ServiceID == TradeFounding.FirstRoad)
                     ?.Home.GetPart<LocalSupplyPart>()?.BatchesMade ?? 0;
@@ -329,12 +425,13 @@ namespace CavesOfOoo.Tests
                         };
                         int starting = shift.Goods switch
                         {
-                            "FrogOil" => 0,
+                            "FrogOil" or "PaleSalt" => 0,
                             "SootrootPulp" => 100,
                             "RawMeat" when shift.Worker == cook.Cook || shift.Worker == Supply.Seller => 0,
                             _ => 50
                         };
-                        Assert.AreEqual(starting + shift.Crop.Gathered, used + Units(shift.Worker, shift.Goods), shift.Goods);
+                        int drying = shift.Workplace?.HasPart<DryingRackPart>() == true ? Units(shift.Workplace, shift.Goods) : 0;
+                        Assert.AreEqual(starting + shift.Crop.Gathered, used + drying + Units(shift.Worker, shift.Goods), shift.Goods);
                     }
                     var smith = Line(TradeFounding.SpikeRoad).Home.GetPart<LocalSupplyPart>();
                     Assert.AreEqual(50 + work[8], smith.BatchesMade + Units(smith.Worker, "RecoveredIronBlank"));

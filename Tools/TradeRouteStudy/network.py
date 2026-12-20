@@ -2,6 +2,7 @@
 
 python3 -B Tools/TradeRouteStudy/network.py [--seeds 64,10] [--soak]
 python3 -B Tools/TradeRouteStudy/network.py --benchmark --jobs 6
+python3 -B Tools/TradeRouteStudy/network.py --worksite-tests
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -44,7 +45,7 @@ def benchmark(work, env, seeds, jobs):
                 print(f"Failed seed {seed}, see {work / str(seed) / 'run.log'}", flush=True)
             else:
                 print(f"Finished seed {seed}", flush=True)
-    journals = ["worlds", "routes", "accounts", "stocks"]
+    journals = ["worlds", "routes", "accounts", "stocks", "curing", "saltworks"]
     if env["STUDY_TEST_RECOVERY"] == "1":
         journals.append("recovery")
     for name in journals:
@@ -82,9 +83,12 @@ def run():
     parser.add_argument("--rounds", default=50, type=int)
     parser.add_argument("--unity-addresses", type=Path,
                         help="Replay a captured Unity surface zone seed table in this private runner")
-    parser.add_argument("--method", help="Run just this NUnit method in the private build")
+    parser.add_argument("--release", action="store_true", help="Use the optimized runner for a study or individual test")
+    focused = parser.add_mutually_exclusive_group()
+    focused.add_argument("--worksite-tests", action="store_true", help="Check physical harvesting, trade and save/load in private worlds")
+    focused.add_argument("--method", help="Run just this NUnit method in the private build")
     args = parser.parse_args()
-    if args.benchmark and (args.method or args.soak or args.rounds != 50 or args.history == "full" or args.jobs < 1):
+    if args.benchmark and (args.method or args.worksite_tests or args.soak or args.rounds != 50 or args.history == "full" or args.jobs < 1):
         parser.error("--benchmark uses 50 rounds, compact or continuous history and a positive job count")
     if args.days < 1 or args.days > 178956:
         parser.error("--days exceeds the world clock")
@@ -102,7 +106,7 @@ def run():
         if len(set(ids)) != len(ids):
             parser.error("Benchmark seeds must be unique")
         args.renewal = True
-    if args.benchmark or args.method in ("BenchmarkApproaches", "BenchmarkLocalFuel"):
+    if args.benchmark or args.worksite_tests or args.method in ("BenchmarkApproaches", "BenchmarkLocalFuel"):
         if args.unity_addresses is None:
             args.unity_addresses = ROOT / "Docs/Verification/AutonomousTrade/34/editor-addresses.csv"
     work = Path(tempfile.mkdtemp(prefix="trade-network-"))
@@ -130,6 +134,8 @@ def run():
     sources = studies + [tests + "World/DensityLootCensusTests.cs"]
     sources.extend(tests + f"Economy/TradeFoundingTests{suffix}.cs"
                    for suffix in ("", ".Network", ".South", ".Requests", ".Renewal"))
+    if args.worksite_tests:
+        sources.extend(tests + f"Economy/TradeFoundingTests.{name}.cs" for name in ("Pen", "Curing", "SaltPan"))
     (work / "tests.props").write_text('<Project><ItemGroup><Compile Include="' + ";".join(sources)
                                     + '"/></ItemGroup></Project>')
     env = dict(os.environ, COO_REPO=str(ROOT), COO_QUIET="1", STUDY_SEEDS=seeds,
@@ -137,7 +143,7 @@ def run():
                STUDY_EXPORT_SESSION=str(int(args.unity_continuation)),
                STUDY_ROUNDS=str(args.rounds), STUDY_RENEWAL=str(int(args.renewal)),
                STUDY_HISTORY=args.history, STUDY_DAYS=str(args.days))
-    config = "Release" if args.benchmark else "Debug"
+    config = "Release" if args.benchmark or args.worksite_tests or args.release else "Debug"
     build = ["dotnet", "build", "-c", config, "-nologo", "-v", "q"]
     if args.unity_continuation:
         # SaveWriter persists assembly-qualified type names. Match the
@@ -149,16 +155,24 @@ def run():
     if args.benchmark:
         benchmark(work, env, ids, args.jobs)
         return
-    if args.method:
-        subprocess.run(["dotnet", "bin/Debug/net8.0/EditModeRunner.dll", "--workers=1",
-                        "--result="+args.method+".xml", "--where", f"method == {args.method}"],
-                       check=True, env=env, cwd=work)
+    if args.method or args.worksite_tests:
+        name = args.method or "worksites"
+        select = ("method =~ '^(SaltPan|ReedfrogPen|Curing|HarvestRequires|RetailSalt|OneRealSwap|BilateralWork|OneLocalCrop)'"
+                  if args.worksite_tests else f"method == {args.method}")
+        subprocess.run(["dotnet", f"bin/{config}/net8.0/EditModeRunner.dll", "--workers=1",
+                        "--result=" + name + ".xml", "--where", select], check=True, env=env, cwd=work)
+        if args.worksite_tests:
+            cases = ElementTree.parse(work / "worksites.xml").iter("test-case")
+            passed = {case.get("methodname") for case in cases if case.get("result") == "Passed"}
+            for group in ("SaltPan", "ReedfrogPen", "Curing"):
+                if not any(key and key.startswith(group) for key in passed):
+                    raise RuntimeError(f"No passing tests for {group}")
         return
     names = ["absent", "watches"] + (["long"] if args.soak else [])
     for name in names:
         env.update(STUDY_NETWORK=name+".csv", STUDY_WATCHES=str(int(name == "watches")))
         method = "Endurance" if name == "long" else "NetworkCensus"
-        subprocess.run(["dotnet", "bin/Debug/net8.0/EditModeRunner.dll", "--workers=1",
+        subprocess.run(["dotnet", f"bin/{config}/net8.0/EditModeRunner.dll", "--workers=1",
                         "--result="+name+".xml", "--where", f"method == {method}"],
                        check=True, env=env, cwd=work)
         if name == "long":

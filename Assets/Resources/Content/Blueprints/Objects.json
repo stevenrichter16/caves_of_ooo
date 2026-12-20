@@ -38052,6 +38052,36 @@
       "Tags": []
     },
     {
+      "Name": "DomesticRabbit",
+      "Inherits": "Creature",
+      "Parts": [
+        { "Name": "Render", "Params": [
+          { "Key": "DisplayName", "Value": "rabbit" },
+          { "Key": "RenderString", "Value": "r" },
+          { "Key": "ColorString", "Value": "&y" },
+          { "Key": "RenderLayer", "Value": "10" }
+        ] },
+        { "Name": "Physics", "Params": [ { "Key": "Solid", "Value": "true" } ] },
+        { "Name": "Brain", "Params": [ { "Key": "Passive", "Value": "true" } ] },
+        { "Name": "Corpse", "Params": [
+          { "Key": "HarvestBlueprint", "Value": "RawMeat" },
+          { "Key": "HarvestMin", "Value": "1" },
+          { "Key": "HarvestMax", "Value": "1" },
+          { "Key": "HarvestChance", "Value": "100" }
+        ] },
+        { "Name": "Examinable", "Params": [
+          { "Key": "Description", "Value": "A soft brown rabbit with a white tail. One ear turns toward every footstep." }
+        ] }
+      ],
+      "Stats": [
+        { "Name": "Hitpoints", "Value": 4, "Min": 0, "Max": 4 },
+        { "Name": "Strength", "Value": 3 },
+        { "Name": "Agility", "Value": 15 },
+        { "Name": "XPValue", "Value": 0 }
+      ],
+      "Tags": [ { "Key": "Faction", "Value": "Villagers" } ]
+    },
+    {
       "Name": "Reedfrog",
       "Inherits": "Creature",
       "Parts": [

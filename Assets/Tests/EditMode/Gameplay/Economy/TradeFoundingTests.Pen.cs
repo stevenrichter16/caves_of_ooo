@@ -172,7 +172,8 @@ namespace CavesOfOoo.Tests
         public void ReedfrogPenWithoutAnOilServiceHasNoPhantomKeeper(int seed)
         {
             Open(seed, false, 50, true, renewable: true);
-            var gate = map.GetZone(TradeFounding.Sill).GetReadOnlyEntitiesWithPart<TendedPenPart>().Single();
+            var gate = map.GetZone(TradeFounding.Sill).GetReadOnlyEntitiesWithPart<TendedPenPart>()
+                    .Single(g => g.GetPart<TendedPenPart>().Species == "Reedfrog");
             Assert.AreEqual(2, gate.GetPart<TendedPenPart>().Stock().Count());
             Assert.True(gate.GetPart<DoorPart>().IsClosed);
             Assert.False(gate.HasPart<LocalYieldPart>());

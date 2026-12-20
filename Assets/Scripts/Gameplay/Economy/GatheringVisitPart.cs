@@ -8,7 +8,7 @@ namespace CavesOfOoo.Core
     /// <summary>A round trip between a workplace and a separate gathering
     /// site. The journey owns movement, energy, save progress and the visit
     /// action. The crop owns the goods and recovery time.</summary>
-    public sealed class GatheringVisitPart : Part, IJourneyVisit, IJourneyCompletion, IJourneyReaction, IDoorVisit, IWalkAuthority, ILocalFootwork
+    public sealed class GatheringVisitPart : Part, IJourneyVisit, IJourneyCompletion, IJourneyReaction, IDoorVisit, IWalkAuthority, ILocalFootwork, ILocalReturn
     {
         public Entity Source;
         public string WorkID, Goods;
@@ -37,8 +37,14 @@ namespace CavesOfOoo.Core
             if (pen != null && source.GetPart<DoorPart>()?.Usable(zone) != true) return false;
             var start = new TravelPoint(zone.ZoneID, origin.X, origin.Y);
             var end = new TravelPoint(zone.ZoneID, site.X, site.Y);
-            var target = pen?.Approach(site) ?? end;
+            var target = source.GetPart<GatheringSitePart>()?.Approach(site) ?? end;
             var steps = Path(map, worker, start, target);
+            ClearAislePart waiting = null;
+            if (steps == null && shift.Market != null)
+            {
+                waiting = ClearAislePart.Plan(shift, map, start, target, tick, out steps);
+                if (waiting == null) return false;
+            }
             if (steps == null) return false;
             if (pen != null) steps.Add(end);
             int stop = steps.Count - 1;
@@ -50,6 +56,7 @@ namespace CavesOfOoo.Core
             var prior = brain.CurrentZone;
             return BusinessAction.Try(tx =>
             {
+                if (waiting != null && !waiting.Start(schedule, id, tick, tick + shift.Interval, tx)) return false;
                 tx.Do(() => brain.CurrentZone = zone, () => brain.CurrentZone = prior);
                 if (!WorkerCalendarPart.TryReserve(worker, id, source.ID, tick, tick + shift.Interval, tx)
                     || !JourneyPart.TryBind(worker, id, source.ID, steps, WalkPlan.PolicyVersion, new[] { stop }, tx))
@@ -106,6 +113,16 @@ namespace CavesOfOoo.Core
                 && rules?.MayTraverse?.Invoke(from, to) != false;
         }
 
+        TravelPoint ILocalReturn.ReturnPoint(JourneyPart trip)
+        {
+            // If the gate closed during a retreat, approach from outside
+            // again. Opening it still takes its own action.
+            if (Source?.SpatialZone?.GetEntityCell(Source) is { } gate && Source.GetPart<DoorPart>()?.IsClosed == true
+                && Source.GetPart<TendedPenPart>() is { } pen && trip.Current.Equals(CargoRoutePlanner.Point(gate)))
+                return pen.Approach(gate);
+            return trip.Current;
+        }
+
         // Opening and closing each spend a turn. A gate left open by someone
         // else stays open. An obstructed threshold never moves its occupant.
         bool IDoorVisit.Allows(Entity actor, Zone zone, DoorPart door, bool open) =>
@@ -120,7 +137,10 @@ namespace CavesOfOoo.Core
                 || Source.GetPart<DoorPart>() is not { } door || zone.GetEntityCell(Source) is not { } cell
                 || actor.GetPart<BrainPart>()?.Target != null) return false;
             var gate = new TravelPoint(zone.ZoneID, cell.X, cell.Y);
-            if (trip.Next?.Equals(gate) == true && door.IsClosed)
+            var actual = CargoRoutePlanner.Point(zone.GetEntityCell(actor));
+            if (!actual.Equals(trip.Current) && (!trip.Current.Equals(gate)
+                || Source.GetPart<TendedPenPart>() is not { } pen || !actual.Equals(pen.Approach(cell)))) return false;
+            if ((trip.Next?.Equals(gate) == true || trip.Current.Equals(gate)) && door.IsClosed)
             {
                 if (door.TryVisit(actor, zone, true, this)) Opened = true;
                 return true;
@@ -141,6 +161,8 @@ namespace CavesOfOoo.Core
             // A missed harvest is an empty walk home. Never create a substitute
             // load, and never consume a new crop early after a faster walk.
             if (crop == null || crop.Closed || !LocalLabor.Sound(Source) || crop.Room(Limit) <= 0
+                || !TurnManager.World.Parts.OfType<GatheringShiftPart>().Any(s => s.Source == Source
+                    && s.Worker == ParentEntity && s.Goods == Goods && s.NeedsInput())
                 || Source.SpatialZone != ParentEntity.SpatialZone
                 || TurnManager.World.GetPart<JourneySchedulePart>().StopNewDepartures) return true;
             return crop.TryGather(ParentEntity, Limit, WorldClock.CurrentTick, tx, trip);

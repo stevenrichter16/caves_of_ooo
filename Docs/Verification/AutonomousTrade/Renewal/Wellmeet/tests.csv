@@ -1,0 +1,182 @@
+run,fixture,test,result,seconds
+Unity EditMode,BeatingCompositionAdversarialTests,Adversarial_EveryOpenCellConnectsBeforeLegacyConnectivityRepair(SaltPan),Passed,1.493449
+Unity EditMode,BeatingCompositionAdversarialTests,"Adversarial_MissingRequiredContentRejectsBeforeAnyMutation(""PaleSaltVein"",SaltPan)",Passed,0.158671
+Unity EditMode,BeatingCompositionTests,"SignatureRoutesAndNativeResourcesRemainUsable(SaltPan,""SaltCrust"")",Passed,0.512885
+Unity EditMode,BeatingFormationTests,"EachFormationLeavesItsOwnSignature(SaltPan,""SaltCrust"")",Passed,0.015229
+Unity EditMode,BeatingFormationTests,TheSaltPanCarriesMinableSalt,Passed,0.013939
+Unity EditMode,BeatingFormationTests,TheSaltPanClearsCover_ExposureIsTheBiome,Passed,0.017302
+Unity EditMode,BeatingVoxelKitTests,"FamilyMappingIsExactAndPanFloorRemainsAContextualRecipe(""SaltPan"",null)",Passed,0.000489
+Unity EditMode,ChunkDensityAdversarialTests,"Adversarial_ANonSparseFormationIsNeverDressed(Beating,SaltPan)",Passed,0.016675
+Unity EditMode,ChunkDensityAdversarialTests,Adversarial_RealSaltPansStayOpen,Passed,0.012491
+Unity EditMode,FinitePoolDrawDirtyTests,"AFiniteFlaskFillRejectsLateMovementOrReplacementWithoutUndoingIt(""moved-source"")",Passed,0.030505
+Unity EditMode,FinitePoolDrawDirtyTests,"AFiniteFlaskFillRejectsLateMovementOrReplacementWithoutUndoingIt(""new-pool-part"")",Passed,0.002219
+Unity EditMode,FinitePoolDrawDirtyTests,"AFiniteFlaskFillRejectsLateMovementOrReplacementWithoutUndoingIt(""new-flask-part"")",Passed,0.001866
+Unity EditMode,FinitePoolDrawDirtyTests,"AFiniteFlaskFillRejectsLateMovementOrReplacementWithoutUndoingIt(""dropped-flask"")",Passed,0.001852
+Unity EditMode,FinitePoolDrawDirtyTests,"AuthoredSteamVentCannotBypassMissingOrExhaustedCondensationStock(False,False)",Passed,0.035602
+Unity EditMode,FinitePoolDrawDirtyTests,"AuthoredSteamVentCannotBypassMissingOrExhaustedCondensationStock(False,True)",Passed,0.042198
+Unity EditMode,FinitePoolDrawDirtyTests,"AuthoredSteamVentCannotBypassMissingOrExhaustedCondensationStock(True,False)",Passed,0.062186
+Unity EditMode,FinitePoolDrawDirtyTests,"AuthoredSteamVentCannotBypassMissingOrExhaustedCondensationStock(True,True)",Passed,0.061174
+Unity EditMode,FinitePoolDrawDirtyTests,AuthoredSteamVentOffersNoDirectWaterskinFill(False),Passed,0.036419
+Unity EditMode,FinitePoolDrawDirtyTests,AuthoredSteamVentOffersNoDirectWaterskinFill(True),Passed,0.032120
+Unity EditMode,FinitePoolDrawDirtyTests,"CommittedFiniteDrawInvalidatesExactCellAndPreservesPersistentOwner(False,3)",Passed,0.004450
+Unity EditMode,FinitePoolDrawDirtyTests,"CommittedFiniteDrawInvalidatesExactCellAndPreservesPersistentOwner(True,3)",Passed,0.002660
+Unity EditMode,FinitePoolDrawDirtyTests,"CommittedFiniteDrawInvalidatesExactCellAndPreservesPersistentOwner(False,7)",Passed,0.001683
+Unity EditMode,FinitePoolDrawDirtyTests,"CommittedFiniteDrawInvalidatesExactCellAndPreservesPersistentOwner(True,7)",Passed,0.001610
+Unity EditMode,FinitePoolDrawDirtyTests,ExistingPouredPoolStillRetiresThroughItsExistingLifecycle(False),Passed,0.001902
+Unity EditMode,FinitePoolDrawDirtyTests,ExistingPouredPoolStillRetiresThroughItsExistingLifecycle(True),Passed,0.001562
+Unity EditMode,FinitePoolDrawDirtyTests,FullVesselRefusalDoesNotInvalidateSource(False),Passed,0.001706
+Unity EditMode,FinitePoolDrawDirtyTests,FullVesselRefusalDoesNotInvalidateSource(True),Passed,0.001611
+Unity EditMode,FinitePoolDrawDirtyTests,GenericVaporIdentityCannotBecomeDirectWaterByChangingTheBlueprintName,Passed,0.031983
+Unity EditMode,FinitePoolDrawDirtyTests,InfiniteWellWithoutFinitePoolDoesNotEmitFiniteVolumeInvalidation,Passed,0.002296
+Unity EditMode,FinitePoolDrawDirtyTests,LateIndependentDrawsAndInjurySurviveARefusedFiniteFlaskFill(False),Passed,0.002212
+Unity EditMode,FinitePoolDrawDirtyTests,LateIndependentDrawsAndInjurySurviveARefusedFiniteFlaskFill(True),Passed,0.001810
+Unity EditMode,FinitePoolDrawDirtyTests,MovedPouredOwnerCannotRetireOrDirtyItsNewCellOnOuterCommit(False),Passed,0.002933
+Unity EditMode,FinitePoolDrawDirtyTests,MovedPouredOwnerCannotRetireOrDirtyItsNewCellOnOuterCommit(True),Passed,0.001793
+Unity EditMode,FinitePoolDrawDirtyTests,OrdinaryNonVaporSpringRetainsItsDirectFillRowAndUnlimitedSupply,Passed,0.004643
+Unity EditMode,FinitePoolDrawDirtyTests,OuterCommitIsOnlyPublicationBoundary(False),Passed,0.001947
+Unity EditMode,FinitePoolDrawDirtyTests,OuterCommitIsOnlyPublicationBoundary(True),Passed,0.001641
+Unity EditMode,FinitePoolDrawDirtyTests,OuterRollbackRestoresVolumeWithoutPublication(False),Passed,0.001679
+Unity EditMode,FinitePoolDrawDirtyTests,OuterRollbackRestoresVolumeWithoutPublication(True),Passed,0.001648
+Unity EditMode,FinitePoolDrawDirtyTests,SpendingStagedWaterLeavesOnlyTheRecoverableMeasuresToRefund,Passed,0.001915
+Unity EditMode,FinitePoolDrawDirtyTests,"StaleOuterCommitDoesNotPublishAnotherSourceOrCell(False,""removed"")",Passed,0.002139
+Unity EditMode,FinitePoolDrawDirtyTests,"StaleOuterCommitDoesNotPublishAnotherSourceOrCell(True,""removed"")",Passed,0.001662
+Unity EditMode,FinitePoolDrawDirtyTests,"StaleOuterCommitDoesNotPublishAnotherSourceOrCell(False,""replacement"")",Passed,0.001780
+Unity EditMode,FinitePoolDrawDirtyTests,"StaleOuterCommitDoesNotPublishAnotherSourceOrCell(True,""replacement"")",Passed,0.001838
+Unity EditMode,FinitePoolDrawDirtyTests,"StaleOuterCommitDoesNotPublishAnotherSourceOrCell(False,""part"")",Passed,0.001707
+Unity EditMode,FinitePoolDrawDirtyTests,"StaleOuterCommitDoesNotPublishAnotherSourceOrCell(True,""part"")",Passed,0.001676
+Unity EditMode,FinitePoolDrawDirtyTests,"StaleOuterCommitDoesNotPublishAnotherSourceOrCell(False,""moved"")",Passed,0.001710
+Unity EditMode,FinitePoolDrawDirtyTests,"StaleOuterCommitDoesNotPublishAnotherSourceOrCell(True,""moved"")",Passed,0.001869
+Unity EditMode,FinitePoolDrawDirtyTests,"StaleOuterCommitDoesNotPublishAnotherSourceOrCell(False,""backlink"")",Passed,0.001797
+Unity EditMode,FinitePoolDrawDirtyTests,"StaleOuterCommitDoesNotPublishAnotherSourceOrCell(True,""backlink"")",Passed,0.001653
+Unity EditMode,FlatPixelBeatingMaterialsTests,"SixNaturalFormationGraphsSupplyRealOwnersWithoutPlanReplay(SaltPan,""Overworld.15.13.0"",""SaltCrust"")",Passed,0.240965
+Unity EditMode,MultiCellPoolProjectionTests,AttachingHollowFootprintRemovesOldCanonicalProjectionWithoutTouchingUnrelatedSpill,Passed,0.002081
+Unity EditMode,MultiCellPoolProjectionTests,ChangingShapeRemovesDepartedProjectionAndKeepsOverlappingPhysicalCells,Passed,0.001927
+Unity EditMode,MultiCellPoolProjectionTests,HollowPoolDoesNotWetCanonicalAnchorOrInteriorHole,Passed,0.000418
+Unity EditMode,MultiCellPoolProjectionTests,"NativeMotionCandidateReadsSlipperyGroundUnderEveryRealFootButNotHoles(""0,0;1,0;0,1;1,1"",11,11,True)",Passed,0.001344
+Unity EditMode,MultiCellPoolProjectionTests,"NativeMotionCandidateReadsSlipperyGroundUnderEveryRealFootButNotHoles(""1,0;1,1"",10,10,False)",Passed,0.000415
+Unity EditMode,MultiCellPoolProjectionTests,"NativeMotionCandidateReadsSlipperyGroundUnderEveryRealFootButNotHoles(""0,0;1,0;0,1;1,1"",12,11,False)",Passed,0.000384
+Unity EditMode,MultiCellPoolProjectionTests,NewWidePoolImmediatelyProjectsPermanentLiquidAtEveryPhysicalCell,Passed,0.000421
+Unity EditMode,MultiCellPoolProjectionTests,OrdinarySingleCellPoolStillProjectsAndUnprojectsOnlyItsCell,Passed,0.000338
+Unity EditMode,MultiCellPoolProjectionTests,RejectedBodyChangePreservesEveryOldProjectionAndExternalWriting,Passed,0.000848
+Unity EditMode,MultiCellPoolProjectionTests,RelocatingPoolClearsDepartedBodyAndProjectsNewBody(False),Passed,0.000442
+Unity EditMode,MultiCellPoolProjectionTests,RelocatingPoolClearsDepartedBodyAndProjectsNewBody(True),Passed,0.000327
+Unity EditMode,MultiCellPoolProjectionTests,RemovingHollowFootprintProjectsItsRestoredSingleCellAndClearsOldBody,Passed,0.000418
+Unity EditMode,MultiCellPoolProjectionTests,RemovingOnePoolRetainsAnotherOwnersProjectionOnTheSharedCell,Passed,0.000418
+Unity EditMode,MultiCellPoolProjectionTests,RemovingPoolClearsWholeProjectionAndKeepsDifferentLiquidAndResidue,Passed,0.000422
+Unity EditMode,MultiCellPoolProjectionTests,SwappingWidePoolsMovesBothCompleteLiquidProjections,Passed,0.000652
+Unity EditMode,MultiCellPoolProjectionTests,ZoneTransferMovesWholeProjectionAndFailedTransferLeavesItUntouched,Passed,0.000814
+Unity EditMode,NaturalLiquidSourceDepthTests,"ASeparateWaterPoolIsNotConfusedWithTheSourceReactionFamily(""BrinePool"")",Passed,0.033311
+Unity EditMode,NaturalLiquidSourceDepthTests,"ASeparateWaterPoolIsNotConfusedWithTheSourceReactionFamily(""MirePool"")",Passed,0.031017
+Unity EditMode,NaturalLiquidSourceDepthTests,"AuthoredNaturalPoolCanFillAndPourItsActualLiquid(""BrinePool"",""brine"")",Passed,0.041528
+Unity EditMode,NaturalLiquidSourceDepthTests,"AuthoredNaturalPoolCanFillAndPourItsActualLiquid(""MirePool"",""bog-mire"")",Passed,0.035536
+Unity EditMode,NaturalLiquidSourceDepthTests,"ColdTemperatureBlocksAnOtherwiseUnmixedSolution(""BrinePool"")",Passed,0.045485
+Unity EditMode,NaturalLiquidSourceDepthTests,"ColdTemperatureBlocksAnOtherwiseUnmixedSolution(""MirePool"")",Passed,0.086607
+Unity EditMode,NaturalLiquidSourceDepthTests,"ConductingSolutionTriggersOneWetReactionNotTheDryFallback(""BrinePool"")",Passed,0.035526
+Unity EditMode,NaturalLiquidSourceDepthTests,"ConductingSolutionTriggersOneWetReactionNotTheDryFallback(""MirePool"")",Passed,0.033745
+Unity EditMode,NaturalLiquidSourceDepthTests,"FrozenNaturalPoolCannotBeCollected(""BrinePool"")",Passed,0.032047
+Unity EditMode,NaturalLiquidSourceDepthTests,"FrozenNaturalPoolCannotBeCollected(""MirePool"")",Passed,0.033051
+Unity EditMode,NaturalLiquidSourceDepthTests,"GroundSolutionStillCarriesChargeAcrossTheWetSheet(""BrinePool"")",Passed,0.035502
+Unity EditMode,NaturalLiquidSourceDepthTests,"GroundSolutionStillCarriesChargeAcrossTheWetSheet(""MirePool"")",Passed,0.031721
+Unity EditMode,NaturalLiquidSourceDepthTests,"IndependentUnlikeCoatingStillBlocksSampling(""BrinePool"",""water"")",Passed,0.031987
+Unity EditMode,NaturalLiquidSourceDepthTests,"IndependentUnlikeCoatingStillBlocksSampling(""MirePool"",""water"")",Passed,0.031718
+Unity EditMode,NaturalLiquidSourceDepthTests,"IndependentUnlikeCoatingStillBlocksSampling(""BrinePool"",""acid"")",Passed,0.030156
+Unity EditMode,NaturalLiquidSourceDepthTests,"IndependentUnlikeCoatingStillBlocksSampling(""MirePool"",""oil"")",Passed,0.030146
+Unity EditMode,NaturalLiquidSourceDepthTests,"NaturalChemicalPoolDoesNotFillDrinkingWaterskin(""BrinePool"")",Passed,0.031741
+Unity EditMode,NaturalLiquidSourceDepthTests,"NaturalChemicalPoolDoesNotFillDrinkingWaterskin(""MirePool"")",Passed,0.033113
+Unity EditMode,NaturalLiquidSourceDepthTests,"NaturalPoolRetainsWaterWorldReactions(""BrinePool"",""heat"")",Passed,0.033177
+Unity EditMode,NaturalLiquidSourceDepthTests,"NaturalPoolRetainsWaterWorldReactions(""MirePool"",""heat"")",Passed,0.030875
+Unity EditMode,NaturalLiquidSourceDepthTests,"NaturalPoolRetainsWaterWorldReactions(""BrinePool"",""cold"")",Passed,0.035974
+Unity EditMode,NaturalLiquidSourceDepthTests,"NaturalPoolRetainsWaterWorldReactions(""MirePool"",""cold"")",Passed,0.063061
+Unity EditMode,NaturalLiquidSourceDepthTests,"OuterRollbackConservesNaturalSource(""BrinePool"")",Passed,0.059867
+Unity EditMode,NaturalLiquidSourceDepthTests,"OuterRollbackConservesNaturalSource(""MirePool"")",Passed,0.030966
+Unity EditMode,NaturalLiquidSourceDepthTests,"PoolHasOneLiteralCoatingInsteadOfAFalseWaterMixture(""BrinePool"")",Passed,0.031199
+Unity EditMode,NaturalLiquidSourceDepthTests,"PoolHasOneLiteralCoatingInsteadOfAFalseWaterMixture(""MirePool"")",Passed,0.030677
+Unity EditMode,StumpCompositionAdversarialTests,"Adversarial_OverridesCannotSmuggleForeignBandContent(Summit,SaltPan)",Passed,0.029813
+Unity EditMode,TradeFoundingTests,CuringDoesNotCreditASubstitutedPortionWithElapsedTime,Passed,21.829119
+Unity EditMode,TradeFoundingTests,CuringDoesNotCullWhenAPlayerFilledTheBidDuringTheWalk,Passed,14.552809
+Unity EditMode,TradeFoundingTests,CuringFollowsOneAnimalOnePortionAndOneSaleThroughContinue,Passed,26.916619
+Unity EditMode,TradeFoundingTests,CuringRejoinsTheExactStepAfterFleeingSeveralTiles(False),Passed,16.416305
+Unity EditMode,TradeFoundingTests,CuringRejoinsTheExactStepAfterFleeingSeveralTiles(True),Passed,15.666217
+Unity EditMode,TradeFoundingTests,CuringRestartsAfterLossAndReturnOfABreeder(6),Passed,13.783257
+Unity EditMode,TradeFoundingTests,CuringRestartsAfterLossAndReturnOfABreeder(16),Passed,16.288310
+Unity EditMode,TradeFoundingTests,CuringRestartsAfterLossAndReturnOfABreeder(20),Passed,21.418926
+Unity EditMode,TradeFoundingTests,CuringRestartsAfterLossAndReturnOfABreeder(1729),Passed,22.531266
+Unity EditMode,TradeFoundingTests,CuringRestartsAfterLossAndReturnOfABreeder(64),Passed,27.551815
+Unity EditMode,TradeFoundingTests,CuringRollsBackTheAnimalIfTheInventoryCommitIsVetoed,Passed,16.540850
+Unity EditMode,TradeFoundingTests,CuringStopsAtABrokenRackAndResumesWithTheSamePortion,Passed,22.881790
+Unity EditMode,TradeFoundingTests,CuringWithoutADownstreamMarketHasNoInventedBusiness,Passed,13.713360
+Unity EditMode,TradeFoundingTests,ReedfrogPenBlockedApproachRespectsPlayerAndWalls(True),Passed,14.607485
+Unity EditMode,TradeFoundingTests,ReedfrogPenBlockedApproachRespectsPlayerAndWalls(False),Passed,15.690926
+Unity EditMode,TradeFoundingTests,ReedfrogPenHasOneGateAndOnlyItsLivingStockProvidesOil,Passed,15.257500
+Unity EditMode,TradeFoundingTests,"ReedfrogPenMissedVisitReturnsEmptyAndRetries(""animals"")",Passed,17.769793
+Unity EditMode,TradeFoundingTests,"ReedfrogPenMissedVisitReturnsEmptyAndRetries(""capacity"")",Passed,16.429019
+Unity EditMode,TradeFoundingTests,"ReedfrogPenMissedVisitReturnsEmptyAndRetries(""closed"")",Passed,17.368375
+Unity EditMode,TradeFoundingTests,ReedfrogPenSavesAnOpenGateAndReturnsTheSameGourdsToTheBench,Passed,19.918959
+Unity EditMode,TradeFoundingTests,ReedfrogPenWithoutAnOilServiceHasNoPhantomKeeper(6),Passed,12.561639
+Unity EditMode,TradeFoundingTests,ReedfrogPenWithoutAnOilServiceHasNoPhantomKeeper(16),Passed,13.828919
+Unity EditMode,TradeFoundingTests,ReedfrogPenWithoutAnOilServiceHasNoPhantomKeeper(20),Passed,18.058042
+Unity EditMode,TradeFoundingTests,ReedfrogPenWithoutAnOilServiceHasNoPhantomKeeper(1729),Passed,17.314172
+Unity EditMode,TradeFoundingTests,RetailSaltCannotReplaceThePanCrewsContractedExport,Passed,9.859036
+Unity EditMode,TradeFoundingTests,SaltExchangeLeavesTheWellKeeperOpenForWaterAndConversation(7),Passed,83.862541
+Unity EditMode,TradeFoundingTests,SaltExchangeLeavesTheWellKeeperOpenForWaterAndConversation(718),Passed,71.689073
+Unity EditMode,TradeFoundingTests,SaltPanBlockedRimPreservesTheDeliveryAndRetries(True),Passed,19.562775
+Unity EditMode,TradeFoundingTests,SaltPanBlockedRimPreservesTheDeliveryAndRetries(False),Passed,21.447098
+Unity EditMode,TradeFoundingTests,SaltPanDoesNotDryFrozenOrContaminatedLiquid,Passed,20.826961
+Unity EditMode,TradeFoundingTests,SaltPanFiniteControlKeepsItsOpeningKitAndNoRenewal,Passed,27.128138
+Unity EditMode,TradeFoundingTests,SaltPanIdleTownKeepsOneDepositWithoutCreatingAWorker,Passed,31.449230
+Unity EditMode,TradeFoundingTests,SaltPanKeepsTheCrustIfTheInventoryCommitFails,Passed,23.178526
+Unity EditMode,TradeFoundingTests,SaltPanMissingReceiptNeverConsumesAnotherMeal(False),Passed,31.159693
+Unity EditMode,TradeFoundingTests,SaltPanMissingReceiptNeverConsumesAnotherMeal(True),Passed,34.759079
+Unity EditMode,TradeFoundingTests,SaltPanPlayerCanDrawBrineAndDelayProductionWithoutDrainingWells,Passed,33.994011
+Unity EditMode,TradeFoundingTests,SaltPanRequiresTheTripAndTheSameMeasureReturnsToTallyAfterContinue,Passed,38.750940
+Unity EditMode,TradeFoundingTests,WellmeetOnlyUsesACounterWithSafeRoundTrip(16),Passed,53.523505
+Unity EditMode,TradeFoundingTests,WellmeetOnlyUsesACounterWithSafeRoundTrip(11),Passed,20.007867
+Unity shared site replay,TradeFoundingTests,CuringFollowsOneAnimalOnePortionAndOneSaleThroughContinue,Passed,35.185342
+Unity shared site replay,TradeFoundingTests,ReedfrogPenSavesAnOpenGateAndReturnsTheSameGourdsToTheBench,Passed,24.381729
+Unity shared site replay,TradeFoundingTests,SaltPanKeepsTheCrustIfTheInventoryCommitFails,Passed,15.655463
+Unity shared site replay,TradeFoundingTests,SaltPanPlayerCanDrawBrineAndDelayProductionWithoutDrainingWells,Passed,19.637849
+Unity shared site replay,TradeFoundingTests,SaltPanRequiresTheTripAndTheSameMeasureReturnsToTallyAfterContinue,Passed,25.720344
+Private gameplay runner,TradeFoundingTests,BilateralWorkSurvivesBothOpeningKits,Passed,8.759647
+Private gameplay runner,TradeFoundingTests,CuringDoesNotCreditASubstitutedPortionWithElapsedTime,Passed,5.386987
+Private gameplay runner,TradeFoundingTests,CuringDoesNotCullWhenAPlayerFilledTheBidDuringTheWalk,Passed,6.619837
+Private gameplay runner,TradeFoundingTests,CuringFollowsOneAnimalOnePortionAndOneSaleThroughContinue,Passed,14.646293
+Private gameplay runner,TradeFoundingTests,CuringRejoinsTheExactStepAfterFleeingSeveralTiles(False),Passed,6.612013
+Private gameplay runner,TradeFoundingTests,CuringRejoinsTheExactStepAfterFleeingSeveralTiles(True),Passed,6.231224
+Private gameplay runner,TradeFoundingTests,CuringRestartsAfterLossAndReturnOfABreeder(6),Passed,3.990769
+Private gameplay runner,TradeFoundingTests,CuringRestartsAfterLossAndReturnOfABreeder(16),Passed,4.515017
+Private gameplay runner,TradeFoundingTests,CuringRestartsAfterLossAndReturnOfABreeder(20),Passed,4.996826
+Private gameplay runner,TradeFoundingTests,CuringRestartsAfterLossAndReturnOfABreeder(1729),Passed,5.542622
+Private gameplay runner,TradeFoundingTests,CuringRestartsAfterLossAndReturnOfABreeder(64),Passed,5.308101
+Private gameplay runner,TradeFoundingTests,CuringRollsBackTheAnimalIfTheInventoryCommitIsVetoed,Passed,3.264500
+Private gameplay runner,TradeFoundingTests,CuringStopsAtABrokenRackAndResumesWithTheSamePortion,Passed,3.957181
+Private gameplay runner,TradeFoundingTests,CuringWithoutADownstreamMarketHasNoInventedBusiness,Passed,2.917372
+Private gameplay runner,TradeFoundingTests,HarvestRequiresAccessTimeLaborSpaceAndCommit,Passed,4.200002
+Private gameplay runner,TradeFoundingTests,OneLocalCropWithOrWithoutAnObserver(True),Passed,4.247023
+Private gameplay runner,TradeFoundingTests,OneLocalCropWithOrWithoutAnObserver(False),Passed,4.801565
+Private gameplay runner,TradeFoundingTests,"OneRealSwapHasSeparateCustodyAndAHomeOnlyWage(""return"")",Passed,3.779937
+Private gameplay runner,TradeFoundingTests,"OneRealSwapHasSeparateCustodyAndAHomeOnlyWage(""cancel"")",Passed,2.241131
+Private gameplay runner,TradeFoundingTests,"OneRealSwapHasSeparateCustodyAndAHomeOnlyWage(""loss"")",Passed,3.263409
+Private gameplay runner,TradeFoundingTests,"OneRealSwapHasSeparateCustodyAndAHomeOnlyWage(""recover"")",Passed,4.313472
+Private gameplay runner,TradeFoundingTests,ReedfrogPenBlockedApproachRespectsPlayerAndWalls(True),Passed,4.020388
+Private gameplay runner,TradeFoundingTests,ReedfrogPenBlockedApproachRespectsPlayerAndWalls(False),Passed,3.655567
+Private gameplay runner,TradeFoundingTests,ReedfrogPenHasOneGateAndOnlyItsLivingStockProvidesOil,Passed,3.583603
+Private gameplay runner,TradeFoundingTests,"ReedfrogPenMissedVisitReturnsEmptyAndRetries(""animals"")",Passed,3.711236
+Private gameplay runner,TradeFoundingTests,"ReedfrogPenMissedVisitReturnsEmptyAndRetries(""capacity"")",Passed,4.175732
+Private gameplay runner,TradeFoundingTests,"ReedfrogPenMissedVisitReturnsEmptyAndRetries(""closed"")",Passed,3.975740
+Private gameplay runner,TradeFoundingTests,ReedfrogPenSavesAnOpenGateAndReturnsTheSameGourdsToTheBench,Passed,6.072037
+Private gameplay runner,TradeFoundingTests,ReedfrogPenWithoutAnOilServiceHasNoPhantomKeeper(6),Passed,2.561508
+Private gameplay runner,TradeFoundingTests,ReedfrogPenWithoutAnOilServiceHasNoPhantomKeeper(16),Passed,2.961145
+Private gameplay runner,TradeFoundingTests,ReedfrogPenWithoutAnOilServiceHasNoPhantomKeeper(20),Passed,3.361509
+Private gameplay runner,TradeFoundingTests,ReedfrogPenWithoutAnOilServiceHasNoPhantomKeeper(1729),Passed,3.422697
+Private gameplay runner,TradeFoundingTests,RetailSaltCannotReplaceThePanCrewsContractedExport,Passed,2.052136
+Private gameplay runner,TradeFoundingTests,SaltPanBlockedRimPreservesTheDeliveryAndRetries(True),Passed,3.974361
+Private gameplay runner,TradeFoundingTests,SaltPanBlockedRimPreservesTheDeliveryAndRetries(False),Passed,3.628643
+Private gameplay runner,TradeFoundingTests,SaltPanDoesNotDryFrozenOrContaminatedLiquid,Passed,3.252936
+Private gameplay runner,TradeFoundingTests,SaltPanFiniteControlKeepsItsOpeningKitAndNoRenewal,Passed,3.620088
+Private gameplay runner,TradeFoundingTests,SaltPanIdleTownKeepsOneDepositWithoutCreatingAWorker,Passed,3.572069
+Private gameplay runner,TradeFoundingTests,SaltPanKeepsTheCrustIfTheInventoryCommitFails,Passed,3.267071
+Private gameplay runner,TradeFoundingTests,SaltPanMissingReceiptNeverConsumesAnotherMeal(False),Passed,3.702601
+Private gameplay runner,TradeFoundingTests,SaltPanMissingReceiptNeverConsumesAnotherMeal(True),Passed,3.294065
+Private gameplay runner,TradeFoundingTests,SaltPanPlayerCanDrawBrineAndDelayProductionWithoutDrainingWells,Passed,5.098191
+Private gameplay runner,TradeFoundingTests,SaltPanRequiresTheTripAndTheSameMeasureReturnsToTallyAfterContinue,Passed,7.396616
+Private gameplay runner,TradeFoundingTests,SaltPanShortage,Passed,334.395260

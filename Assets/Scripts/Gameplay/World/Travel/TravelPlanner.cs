@@ -45,6 +45,15 @@ namespace CavesOfOoo.Core
             return new Search(ground, rules).Find(starts, goals);
         }
 
+        // Preview only. CanStep and movement still require a physically empty
+        // cell, even if the other walker has agreed to clear it.
+        internal static WalkPlan AfterDeparture(OverworldZoneManager world, Entity traveler,
+            TravelPoint start, TravelPoint goal, Entity departing)
+        {
+            var ground = new TravelGround(world, start.ZoneID, traveler, null);
+            return new Search(new[] { ground }, null, departing).Find(new[] { start }, new[] { goal });
+        }
+
         /// <summary>Recheck one edge against actual terrain. This is a pure
         /// preflight. Commit still owns movement vetoes, cost and effects.</summary>
         public static bool CanStep(OverworldZoneManager world, Entity traveler, TravelPoint from,
@@ -105,8 +114,10 @@ namespace CavesOfOoo.Core
             int count;
             int west = int.MaxValue, east = int.MinValue, north = int.MaxValue, south = int.MinValue;
 
-            internal Search(TravelGround[] ground, WalkRules rules)
+            readonly Entity departing;
+            internal Search(TravelGround[] ground, WalkRules rules, Entity departing = null)
             {
+                this.departing = departing;
                 this.rules = rules;
                 this.ground = ground;
                 for (int i = 0; i < ground.Length; i++) offsets.Add(ground[i].ID, i * Area);
@@ -169,7 +180,7 @@ namespace CavesOfOoo.Core
                 ref var n = ref nodes[index];
                 if (!n.Sampled)
                 {
-                    n.Surface = ground[index / Area].Read(point,true);
+                    n.Surface = ground[index / Area].Read(point, true, departing);
                     n.Sampled = true;
                 }
                 return n.Surface;

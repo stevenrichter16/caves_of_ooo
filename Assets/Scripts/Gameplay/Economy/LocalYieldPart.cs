@@ -17,8 +17,7 @@ namespace CavesOfOoo.Core
         public int Order => 48;
         public string DescribeState(DescribeContext context) => context.Owner != ParentEntity ? null :
             Label + (Closed ? " is closed." : WorldClock.CurrentTick < RipeAt ? " is recovering."
-                : ParentEntity.GetPart<TendedPenPart>() is { } pen && !pen.Stock().Any()
-                    ? " has no livestock in reach." : " is ready for gathering.");
+                : ParentEntity.GetPart<GatheringSitePart>()?.Condition() ?? " is ready for gathering.");
 
         internal int Room(int limit)
         {
@@ -26,8 +25,8 @@ namespace CavesOfOoo.Core
             if (pack == null || limit <= 0 || string.IsNullOrEmpty(Goods)) return 0;
             int held = pack.Objects.Where(i => i.BlueprintName == Goods).Sum(BarterDeal.Units);
             int amount = Math.Min(Yield, limit - held);
+            if (ParentEntity.GetPart<GatheringSitePart>() is { } site) amount = Math.Min(amount, site.Available());
             if (amount <= 0) return 0;
-            if (ParentEntity.GetPart<TendedPenPart>() is { } pen) amount = Math.Min(amount, pen.Stock().Count());
             // Avoid booking an impossible trip, or stranding a worker whose
             // load changed en route. Actual mass is checked again at commit.
             var factory = WorldLocationContext.For(ParentEntity.SpatialZone)?.Factory;
@@ -45,12 +44,12 @@ namespace CavesOfOoo.Core
             var factory = WorldLocationContext.For(zone)?.Factory;
             var holder = StoreOnSite ? source : actor;
             var pack = holder?.GetPart<InventoryPart>();
-            var pen = source?.GetPart<TendedPenPart>();
-            bool OnDuty() => visit == null ? pen == null && LocalLabor.Ready(actor, source, now)
+            var site = source?.GetPart<GatheringSitePart>();
+            bool OnDuty() => visit == null ? site == null && LocalLabor.Ready(actor, source, now)
                 : visit.ParentEntity == actor && visit.Enrolled && visit.PendingVisit >= 0
                 && visit.OwnerID == source.ID && TurnManager.Active?.CurrentActor == actor
                 && WorkerCalendarPart.MayWork(actor, visit.WorkID, visit.OwnerID, true)
-                && (pen == null || pen.CanReach(actor));
+                && (site == null || site.CanReach(actor));
             string goods = Goods;
             int due = RipeAt, picked = Gathered, capacity = Yield, period = Period;
             bool Ready() => ParentEntity == source && source.Parts.Contains(this) && !Closed
@@ -59,7 +58,7 @@ namespace CavesOfOoo.Core
                 && now == WorldClock.CurrentTick && zone.ZoneID == Site
                 && zone.GetEntityCell(source) is { Level: WalkLevel.Ground } at && at.X == X && at.Y == Y
                 && LocalGatheringClaims.Ground(source, zone) && CommercialExchange.Beside(actor, source)
-                && LocalLabor.Sound(source)
+                && LocalLabor.Sound(source) && source.GetPart<GatheringSitePart>() == site
                 && (StoreOnSite ? source : actor) == holder && holder.GetPart<InventoryPart>() == pack && OnDuty();
             bool Safe()
             {
@@ -77,8 +76,6 @@ namespace CavesOfOoo.Core
             int amount = Room(limit);
             if (limit < 1 || amount < 1 || !Safe() || visit == null && !tx.TryClaimAction(actor)
                 || !tx.TryClaim(actor, actor, "Gather") || !tx.TryClaim(source, actor, "Gather")) return false;
-            var animals = pen?.Stock().Take(amount).ToArray();
-            if (animals != null && (animals.Length != amount || animals.Any(a => !tx.TryClaim(a, actor, "Gather")))) return false;
             var units = new Entity[amount];
             for (int i = 0; i < amount; i++)
             {
@@ -87,6 +84,7 @@ namespace CavesOfOoo.Core
                     || item.GetPart<PhysicsPart>() is not { Takeable: true, Solid: false, InInventory: null, Equipped: null }
                     || !tx.TryClaim(item, actor, "Gather")) return false;
             }
+            if (site != null && !site.StageHarvest(actor, units, tx)) return false;
             var snapshot = InventoryTransferSnapshot.Capture(pack, units);
             tx.Do(null, snapshot.Restore);
             if (!snapshot.Apply(() => units.All(pack.AddRetrievedObject))) return false;
@@ -94,17 +92,6 @@ namespace CavesOfOoo.Core
             bool Complete() => Ready() && Safe() && Held() == before + amount && LocalLabor.Fits(pack)
                 && units.All(i => LocalGatheringClaims.Carried(i, holder, pack) && BarterDeal.Units(i) == 1);
             tx.BeforeCommit(Complete);
-            if (animals != null)
-            {
-                tx.BeforeCommit(() => animals.All(a => pen.Stock().Contains(a)));
-                tx.AfterCommit(() =>
-                {
-                    if (!MessageLog.CanObserve(actor) || !MessageLog.CanObserve(animals[0])) return;
-                    MessageLog.Add($"The {actor.GetDisplayName()} gathers {amount} measure{(amount == 1 ? "" : "s")} of {units[0].GetDisplayName()} from the {animals[0].GetDisplayName()} pen.");
-                    if (pen.FillGourd)
-                        EntityVisualHooks.EmitTool(actor, zone, zone.GetEntityCell(animals[0]), ToolGesture.FillGourd, goods);
-                });
-            }
             tx.ApplyAtCommit(() => { RipeAt = now + period; Gathered += amount; },
                 () => { RipeAt = due; Gathered = picked; });
             return Complete();
@@ -164,8 +151,25 @@ namespace CavesOfOoo.Core
     /// <summary>Only the appointment knows when to visit and how much to store.</summary>
     public sealed class GatheringShiftPart : Part, IWorldAppointment
     {
-        public Entity Source, Worker, Workplace;
-        public string Goods;
+        public Entity Source, Worker, Workplace, Market;
+        public string Goods, Product;
+
+        // Do not take more stock while a portion is drying, on hand, or
+        // already supplied at the counter (including by the player).
+        internal bool NeedsInput()
+        {
+            if (string.IsNullOrEmpty(Product)) return true;
+            if (Market == null || Worker?.GetPart<InventoryPart>() is not { } pack || !LocalLabor.Sound(Workplace)
+                || pack.Objects.Any(i => i.BlueprintName == Product)) return false;
+            var supply = ParentEntity.Parts.OfType<MarketSupplyPart>().FirstOrDefault(m =>
+                m.Buyer == Market && m.Seller == Worker && m.Goods == Product);
+            if (supply == null) return false;
+            if (supply.Price == 0) return supply.HasBarterPayment();
+            return Workplace.GetPart<InventoryPart>()?.Objects.Count == 0
+                && CommercialStock.Read(Market, Product) is { Owner: { } shop, Uncommitted: var held }
+                && shop == Market && held < supply.Target;
+        }
+
         public int NextTick, Limit, Interval = WorldClock.DayLengthTicks;
         string IWorldAppointment.AppointmentID => "gather." + Source?.ID + "." + Goods;
         int IWorldAppointment.Due => NextTick;
@@ -175,9 +179,10 @@ namespace CavesOfOoo.Core
         void IWorldAppointment.Review(int tick)
         {
             NextTick = Interval > 0 && tick <= int.MaxValue - Interval ? tick + Interval : -1;
-            if (ParentEntity.GetPart<JourneySchedulePart>()?.StopNewDepartures != true && Crop is { } crop)
+            Source?.GetPart<GatheringSitePart>()?.StartShift(tick);
+            if (ParentEntity.GetPart<JourneySchedulePart>()?.StopNewDepartures != true && NeedsInput() && Crop is { } crop)
             {
-                if (Workplace != null || Source.HasPart<TendedPenPart>()) GatheringVisitPart.Depart(this, crop, tick);
+                if (Workplace != null || Source.HasPart<GatheringSitePart>()) GatheringVisitPart.Depart(this, crop, tick);
                 else BusinessAction.Try(tx => crop.TryGather(Worker, Limit, tick, tx));
             }
         }

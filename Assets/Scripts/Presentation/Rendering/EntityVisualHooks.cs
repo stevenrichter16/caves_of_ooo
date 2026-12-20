@@ -73,10 +73,20 @@ namespace CavesOfOoo.Core
         public static void EmitTool(Entity actor, Zone zone, Cell target, ToolGesture gesture, string material = null)
         {
             if (ToolCallback == null || actor == null || target == null
-                || !actor.HasTag("Player") && !(gesture == ToolGesture.FillGourd
-                    && actor.GetPart<GatheringVisitPart>() is { } visit && visit.Goods == material
-                    && visit.Source?.GetPart<TendedPenPart>()?.CanReach(actor) == true)
                 || zone?.GetEntityCell(actor) is not Cell origin || !InReach(zone, origin, target, gesture == ToolGesture.Discharge ? 2 : 1)) return;
+            if (!actor.HasTag("Player"))
+            {
+                var visit = actor.GetPart<GatheringVisitPart>();
+                if (visit?.Source == null || visit.Goods != material) return;
+                bool allowed = gesture switch
+                {
+                    ToolGesture.FillGourd => visit.Source.GetPart<TendedPenPart>()?.CanReach(actor) == true,
+                    ToolGesture.Scrape => zone.GetEntityCell(visit.Source) == target
+                        && visit.Source.GetPart<EvaporationBedPart>()?.CanReach(actor) == true,
+                    _ => false
+                };
+                if (!allowed) return;
+            }
             ToolCallback.Invoke(actor, zone, target, gesture, material);
         }
 
@@ -86,6 +96,7 @@ namespace CavesOfOoo.Core
         public static EntityAttackVisualHandler AttackCallback { get; set; }
         public static EntityCastVisualHandler CastCallback { get; set; }
         public static EntityDamageVisualHandler DamageCallback { get; set; }
+        public static Action<Entity, Entity, Zone, Anatomy.BodyPart, Entity> DismemberCallback { get; set; }
         public static EntityDeathVisualHandler DeathCallback { get; set; }
 
         public static void EmitMoved(
@@ -188,6 +199,9 @@ namespace CavesOfOoo.Core
             DeathCallback?.Invoke(target, killer, zone, x, y);
         }
 
+        public static void EmitDismember(Entity target, Entity source, Zone zone, Anatomy.BodyPart part, Entity limb)
+            => DismemberCallback?.Invoke(target, source, zone, part, limb);
+
         public static void Reset()
         {
             ToolCallback = null;
@@ -198,6 +212,7 @@ namespace CavesOfOoo.Core
             SelfUseCallback = null;
             CastCallback = null;
             DamageCallback = null;
+            DismemberCallback = null;
             DeathCallback = null;
         }
     }

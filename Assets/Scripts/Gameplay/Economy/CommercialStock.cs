@@ -16,6 +16,20 @@ namespace CavesOfOoo.Core
         private CommercialStock(Entity owner, string blueprint, int held, int retain, List<Entity> stock)
         { Owner = owner; Blueprint = blueprint; Ordinary = held; Retained = retain; lots = stock; }
 
+        // A customer's paid delivery can share a blueprint with shelf stock.
+        // A supplier cannot satisfy the shop's target with that reserved lot.
+        internal int Uncommitted
+        {
+            get
+            {
+                if (lots == null) return 0;
+                int count = Ordinary;
+                foreach (var lot in lots)
+                    if (EarnedStockPart.Committed(Owner, lot)) count -= BarterDeal.Units(lot);
+                return Math.Max(0, count);
+            }
+        }
+
         internal int LargestLot => lots == null || lots.Count == 0 ? 0 : lots.Max(BarterDeal.Units);
 
         public Entity FindLot(int units)

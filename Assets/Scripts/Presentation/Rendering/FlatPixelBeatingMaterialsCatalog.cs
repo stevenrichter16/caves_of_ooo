@@ -103,6 +103,18 @@ namespace CavesOfOoo.Rendering
             if (environment != null) for (int i = 0; i < 8; i++) { DestroyOwned(environment[i].sprite); DestroyOwned(environment[i]); }
         }
 
+        // A constructed pan borrows these frames in settlements without
+        // admitting the surrounding town as wilderness.
+        internal Tile Saltworks(Entity owner)
+        {
+            if (disposed || materials == null) return null;
+            if (owner.BlueprintName == "SaltCrust" && owner.HasTag("PanRim")
+                && owner.SpatialZone?.GetEntityCell(owner) is { } cell) return materials[4 + VariantAt(cell.X, cell.Y)];
+            if (owner.BlueprintName != "BrinePool" || owner.GetPart<EvaporationBedPart>() is not { } bed
+                || owner.GetPart<LiquidPoolPart>() is not { LiquidId: "brine" } pool) return null;
+            return materials[pool.Volume > 0 ? 20 : bed.Crusted ? 28 : 9];
+        }
+
         public static bool IsSupportedZone(Zone zone)
         {
             if (zone?.ZoneID == null || !coordinates.TryGetValue(zone.ZoneID, out var point)) return false;

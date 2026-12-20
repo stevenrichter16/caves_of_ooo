@@ -2,6 +2,8 @@
 
 **After the 84 iterations.** [The renewal record](TRADE-ROUTE-RENEWAL.md) covers the finite comparison, oil and ink, Gantry, the southern markets and ordinary-world integration. The [new evidence](../Verification/AutonomousTrade/Renewal/README.md) tracks every service and both paid directions through active years.
 
+**Physical production.** [Wellmeet’s working salt pan](../Verification/AutonomousTrade/Renewal/Wellmeet/README.md) shares gathering and placement code with [Sill’s reedfrog pen](../Verification/AutonomousTrade/Renewal/Sill/README.md) and [rabbit pen](../Verification/AutonomousTrade/Renewal/Sill/Curing/README.md). The salt worker earns the dried meat shipped through Tally by bringing a harvested measure back to the counter.
+
 **Engineering plan · 19 December 2026** · [Implementation and measured outcomes · 20 December](../Verification/AutonomousTrade/README.md)
 
 [Start here](TRADE-ROUTE-HANDOFF.md) · [Game design](TRADE-ROUTE-DESIGN.md) · [Composable architecture](TRADE-ROUTE-COMPOSITION.md) · [Road Wardens](TRADE-ROUTE-WARDENS.md) · [Cargo upgrades](TRADE-ROUTE-CARGO.md) · [Measured routes](AUTONOMOUS-TRADE-ROUTES.md) · [84-iteration review](TRADE-ROUTE-84-REVIEW.md) · [Earlier findings](TRADE-ROUTE-REVIEW.md)

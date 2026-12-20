@@ -1,0 +1,61 @@
+[Curer] observer 57,6 gate 56,7 1920x1080
+[Curer] tick=9000 46,6 trip=0 harvest=0 gate=False
+[Curer] tick=9010 45,6 trip=1 harvest=0 gate=False
+[Curer] tick=9020 44,6 trip=2 harvest=0 gate=False
+[Curer] tick=9030 43,6 trip=3 harvest=0 gate=False
+[Curer] tick=9040 42,6 trip=4 harvest=0 gate=False
+[Curer] tick=9050 42,7 trip=5 harvest=0 gate=False
+[Curer] tick=9060 42,8 trip=6 harvest=0 gate=False
+[Curer] tick=9070 43,8 trip=7 harvest=0 gate=False
+[Curer] tick=9080 44,8 trip=8 harvest=0 gate=False
+[Curer] tick=9090 45,8 trip=9 harvest=0 gate=False
+[Curer] tick=9100 46,8 trip=10 harvest=0 gate=False
+[Curer] tick=9110 47,8 trip=11 harvest=0 gate=False
+[Curer] tick=9120 48,8 trip=12 harvest=0 gate=False
+[Curer] tick=9130 49,8 trip=13 harvest=0 gate=False
+[Curer] tick=9140 50,8 trip=14 harvest=0 gate=False
+[Curer] tick=9150 51,8 trip=15 harvest=0 gate=False
+[Curer] tick=9160 52,8 trip=16 harvest=0 gate=False
+[Curer] entered approach
+[Curer] tick=9170 53,8 trip=17 harvest=0 gate=False
+[Curer] tick=9180 53,7 trip=18 harvest=0 gate=False
+[Curer] tick=9190 53,6 trip=19 harvest=0 gate=False
+[Curer] tick=9200 54,6 trip=20 harvest=0 gate=False
+[Curer] tick=9210 55,6 trip=21 harvest=0 gate=False
+[Curer] tick=9220 56,6 trip=22 harvest=0 gate=False
+[Combat] meat curer opens the door.
+[Curer] tick=9230 56,6 trip=22 harvest=0 gate=True
+[Curer] tick=9240 56,7 trip=23 harvest=0 gate=True
+[Combat] The meat curer dresses a rabbit for meat.
+[Curer] tick=9250 56,7 trip=23 harvest=1 gate=True
+[Curer] tick=9260 56,6 trip=24 harvest=1 gate=True
+[Combat] meat curer closes the door.
+[Curer] tick=9270 56,6 trip=24 harvest=1 gate=False
+[Curer] tick=9280 55,6 trip=25 harvest=1 gate=False
+[Curer] tick=9290 54,6 trip=26 harvest=1 gate=False
+[Curer] tick=9300 53,6 trip=27 harvest=1 gate=False
+[Curer] tick=9310 53,7 trip=28 harvest=1 gate=False
+[Curer] tick=9320 53,8 trip=29 harvest=1 gate=False
+[Curer] tick=9330 52,8 trip=30 harvest=1 gate=False
+[Curer] tick=9340 51,8 trip=31 harvest=1 gate=False
+[Curer] tick=9350 50,8 trip=32 harvest=1 gate=False
+[Curer] tick=9360 49,8 trip=33 harvest=1 gate=False
+[Curer] tick=9370 48,8 trip=34 harvest=1 gate=False
+[Curer] tick=9380 47,8 trip=35 harvest=1 gate=False
+[Curer] tick=9390 46,8 trip=36 harvest=1 gate=False
+[Curer] tick=9400 45,8 trip=37 harvest=1 gate=False
+[Curer] tick=9410 44,8 trip=38 harvest=1 gate=False
+[Curer] tick=9420 43,8 trip=39 harvest=1 gate=False
+[Curer] tick=9430 42,8 trip=40 harvest=1 gate=False
+[Curer] tick=9440 42,7 trip=41 harvest=1 gate=False
+[Curer] tick=9450 42,6 trip=42 harvest=1 gate=False
+[Curer] tick=9460 43,6 trip=43 harvest=1 gate=False
+[Curer] tick=9470 44,6 trip=44 harvest=1 gate=False
+[Curer] tick=9480 45,6 trip=45 harvest=1 gate=False
+[Curer] tick=9490 46,6 trip= harvest=1 gate=False
+[Combat] The meat curer hangs the rabbit meat on the drying rack.
+[Curer] t=10400 batches=0 lot=60790
+[Combat] The meat curer takes a portion of dried meat off the rack.
+[Curer] t=11500 batches=1 lot=
+[Curer] t=12000 batches=1 lot=
+[Curer] day two t=21000 births=1

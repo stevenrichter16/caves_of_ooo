@@ -1,0 +1,63 @@
+[Pan] pool=10,21 stance=(16, 19) tick=10
+[Pan] 00-brine size=1920x1080
+[Pan] 00-site size=1920x1080
+[Pan] tick=18000 16,19 trip=0 harvest=0
+[Pan] 01-0-16-19 size=1920x1080
+[Pan] tick=18010 16,19 trip=0 harvest=0
+[Pan] tick=18020 17,19 trip=1 harvest=0
+[Pan] tick=18030 18,19 trip=2 harvest=0
+[Pan] tick=18040 19,19 trip=3 harvest=0
+[Pan] tick=18050 19,18 trip=4 harvest=0
+[Pan] tick=18060 19,17 trip=5 harvest=0
+[Pan] tick=18070 19,17 trip=5 harvest=0
+[Pan] tick=18080 18,17 trip=6 harvest=0
+[Pan] tick=18090 18,16 trip=7 harvest=0
+[Pan] tick=18100 17,16 trip=8 harvest=0
+[Pan] tick=18110 16,16 trip=9 harvest=0
+[Pan] tick=18120 15,16 trip=10 harvest=0
+[Pan] tick=18130 14,16 trip=11 harvest=0
+[Pan] tick=18140 13,16 trip=12 harvest=0
+[Pan] tick=18150 12,16 trip=13 harvest=0
+[Pan] tick=18160 11,16 trip=14 harvest=0
+[Pan] tick=18170 10,16 trip=15 harvest=0
+[Pan] tick=18180 10,17 trip=16 harvest=0
+[Pan] 19-0-10-17 size=1920x1080
+[Pan] tick=18190 10,18 trip=17 harvest=0
+[Pan] 20-0-10-18 size=1920x1080
+[Pan] tick=18200 10,19 trip=18 harvest=0
+[Pan] 21-0-10-19 size=1920x1080
+[Pan] tick=18210 10,20 trip=19 harvest=0
+[Pan] 22-0-10-20 size=1920x1080
+[Pan] tick=18220 10,20 trip=19 harvest=1
+[Pan] 23-1-10-20 size=1920x1080
+[Pan] scrape size=1920x1080
+[Pan] tick=18230 10,19 trip=20 harvest=1
+[Pan] 24-1-10-19 size=1920x1080
+[Pan] tick=18240 10,18 trip=21 harvest=1
+[Pan] 25-1-10-18 size=1920x1080
+[Pan] tick=18250 10,17 trip=22 harvest=1
+[Pan] 26-1-10-17 size=1920x1080
+[Pan] tick=18260 10,16 trip=23 harvest=1
+[Pan] tick=18270 11,16 trip=24 harvest=1
+[Pan] tick=18280 12,16 trip=25 harvest=1
+[Pan] tick=18290 13,16 trip=26 harvest=1
+[Pan] tick=18300 14,16 trip=27 harvest=1
+[Pan] tick=18310 15,16 trip=28 harvest=1
+[Pan] tick=18320 16,16 trip=29 harvest=1
+[Pan] tick=18330 17,16 trip=30 harvest=1
+[Pan] tick=18340 18,16 trip=31 harvest=1
+[Pan] tick=18350 18,17 trip=32 harvest=1
+[Pan] tick=18360 19,17 trip=33 harvest=1
+[Pan] tick=18370 19,18 trip=34 harvest=1
+[Pan] tick=18380 19,19 trip=35 harvest=1
+[Pan] tick=18390 18,19 trip=36 harvest=1
+[Pan] tick=18400 17,19 trip=37 harvest=1
+[Pan] tick=18410 16,19 trip= harvest=1
+[Pan] 42-1-16-19 size=1920x1080
+[Pan] weigh size=1920x1080
+[Pan] counter tick=23980 sold=0 seller=(16, 19) buyer=16,20 buyerVisible=True workerVisible=True consumed=0
+[Pan] counter tick=23990 sold=0 seller=(16, 19) buyer=16,20 buyerVisible=True workerVisible=True consumed=0
+[Pan] counter tick=24000 sold=1 seller=(16, 19) buyer=16,20 buyerVisible=True workerVisible=True consumed=1
+[Pan] counter tick=24010 sold=1 seller=(16, 19) buyer=16,20 buyerVisible=True workerVisible=True consumed=1
+[Pan] counter tick=24020 sold=1 seller=(16, 19) buyer=16,20 buyerVisible=True workerVisible=True consumed=1
+[Pan] trade size=1920x1080

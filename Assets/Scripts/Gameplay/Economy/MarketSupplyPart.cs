@@ -23,6 +23,13 @@ namespace CavesOfOoo.Core
                 BusinessAction.Try(tx => TrySell(tick, tx));
         }
 
+        // Outbound work and the handoff must agree on which delivery
+        // actually pays for this batch. Another meal cannot stand in for it.
+        internal bool HasBarterPayment() => Price == 0 && Buyer?.GetPart<BarterDemandPart>() is { } offer
+            && offer.Offers == Goods && offer.Received == offer.Consumed + 1
+            && offer.LastReceived is { } meal && meal.BlueprintName == offer.Wants
+            && CommercialStock.Read(Buyer, offer.Wants).Offers(meal, 1);
+
         internal bool TrySell(int tick, InventoryTransaction tx)
         {
             bool Here() => Buyer?.SpatialZone?.ZoneID == Site && !string.IsNullOrEmpty(Site)
@@ -33,10 +40,9 @@ namespace CavesOfOoo.Core
                 || !Here() || tick < 0 || LastSale >= tick
                 || !tx.TryClaim(Seller, Buyer, "BuyBatch") || !tx.TryClaim(Buyer, Seller, "BuyBatch")) return false;
             var offer = Buyer.GetPart<BarterDemandPart>();
-            if (Price == 0 && (offer == null || offer.Offers != Goods || offer.Received != offer.Consumed + 1
-                || offer.LastReceived == null || offer.LastReceived.BlueprintName != offer.Wants)) return false;
+            if (Price == 0 && !HasBarterPayment()) return false;
             var stock = CommercialStock.Read(Buyer, Goods);
-            if (stock.Owner != Buyer || Price > 0 && stock.Ordinary >= Target) return false;
+            if (stock.Owner != Buyer || Price > 0 && stock.Uncommitted >= Target) return false;
             var unit = Seller.GetPart<InventoryPart>()?.Objects.FirstOrDefault(i => i?.BlueprintName == Goods
                 && LooseStock.IsFree(i) && BarterDeal.Units(i) == 1 && MerchantStockService.ValidFreshPayload(i)
                 && MerchantStockService.Key(Seller, i) != null);
@@ -50,8 +56,7 @@ namespace CavesOfOoo.Core
                 // are charged to, or credited by, a barter-only market.
                 var meal = offer.LastReceived;
                 var pack = Buyer.GetPart<InventoryPart>();
-                if (!CommercialStock.Read(Buyer, offer.Wants).Offers(meal, 1)
-                    || !tx.TryClaim(meal, Seller, "EatBarterMeal")) return false;
+                if (!tx.TryClaim(meal, Seller, "EatBarterMeal")) return false;
                 var receipt = InventoryTransferSnapshot.Capture(pack);
                 tx.Do(null, receipt.Restore);
                 if (!receipt.Apply(() => pack.TryStageConsumeOne(meal, tx))) return false;
@@ -61,6 +66,11 @@ namespace CavesOfOoo.Core
                 var previous = offer.Export;
                 tx.ApplyAtCommit(() => { offer.Consumed++; offer.Export = unit; },
                     () => { offer.Consumed = used; offer.Export = previous; });
+                tx.AfterCommit(() =>
+                {
+                    if (MessageLog.CanObserve(Seller) && MessageLog.CanObserve(Buyer))
+                        MessageLog.Add($"The {Seller.GetDisplayName()} trades {unit.GetDisplayName()} for the delivered meal.");
+                });
             }
             int last = LastSale, count = Sold;
             tx.BeforeCommit(() => Here() && LastSale == last && Sold == count && unit.GetPart<PhysicsPart>().InInventory == Buyer

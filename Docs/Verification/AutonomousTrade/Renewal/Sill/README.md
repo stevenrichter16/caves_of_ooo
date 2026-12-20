@@ -2,6 +2,8 @@
 
 [Design and integration notes](../../../../DesignLab/TRADE-ROUTE-RENEWAL.md#r11--sills-reedfrog-pen) · [Earlier three-year reference](../Benchmark/README.md) · [Comparison script](../../../../../Tools/TradeRouteStudy/verify_sill.py)
 
+See also [the rabbit pen, meat curer and drying rack](Curing/README.md) for the following iteration.
+
 ## Watch the keeper
 
 Start a **new game** with seed 64. In Sill, look east of the provisioner's shop around dusk. Stand beside the gate approach, leaving space for the worker to walk through. The player is yellow. The strainer wears teal. The lower frog goes out of sight behind the closed gate.
@@ -52,6 +54,8 @@ ReedfrogPen;JourneyBindingTests;JourneyOwnershipTests;JourneyCrossingTests;Journ
 ```
 
 ## Reproduce the runs
+
+These commands describe the frog-only revision `424a0f269`. The [current instructions](Curing/README.md#reproduce-the-checks) verify both pens.
 
 From the repository root, run the following commands. Each network run prints its own temporary directory. Substitute those paths in the two comparisons.
 

@@ -96,7 +96,12 @@ namespace CavesOfOoo.Core
             var work = world.GetPart<PreservationPart>();
             var curer = world.Parts.OfType<MarketSupplyPart>().FirstOrDefault(m => m.Goods == "DriedMeat");
             var pans = world.Parts.OfType<MarketSupplyPart>().FirstOrDefault(m => m.Goods == "PaleSalt");
-            if (food == null || salt == null || swap == null || work == null || curer == null || pans == null) return;
+            if (curer == null) return;
+            if (food == null || salt == null || swap == null || work == null || pans == null)
+            {
+                StartCuring(world, curer);
+                return;
+            }
 
             const string supper = "market.supper";
             work.Sale = "market.preserved";
@@ -104,11 +109,29 @@ namespace CavesOfOoo.Core
             CommissionReturn(world, food, supper, "DriedMeat", 2, null, curer.Seller, true, curer.Price);
             food.Away.AddPart(new ConsignmentPart { Incoming = work.Sale, Outgoing = supper });
             Table(world, swap.Home, swap.Worker, swap.RoadID, swap.Wage);
-            var rack = Installation(curer.Seller, "rabbit pen and drying rack");
-            Tend(world, rack, curer.Seller, "Rabbit pen", "RawMeat", 1);
-            world.AddPart(new LocalDryingPart { Worker = curer.Seller, Rack = rack, NextTick = Day - 500 });
+            StartCuring(world, curer);
             Tend(world, Installation(work.Customer, "provisioner's rabbit pen"), work.Customer, "Rabbit pen", "RawMeat", 1);
-            Tend(world, Installation(pans.Seller, "brine pan"), pans.Seller, "Evaporating brine", "PaleSalt", 1);
+        }
+
+        static void StartCuring(Entity world, MarketSupplyPart market)
+        {
+            var keeper = market.Seller;
+            var pen = Stockyard.Place(world, keeper, "DomesticRabbit", "rabbit pen", growingTicks: Day);
+            if (pen == null)
+            {
+                world.Properties["LocalHold:" + RationRoad] = "No safe rabbit pen";
+                return;
+            }
+            var rack = Installation(keeper, "meat drying rack");
+            if (rack == null) return;
+            rack.AddPart(new InventoryPart { MaxWeight = 2 });
+            rack.AddPart(new DryingRackPart());
+            keeper.SetTag("MeatCurer");
+            var shift = Tend(world, pen, keeper, "Rabbit pen", "RawMeat", 1, Day - WorldClock.BandLengthTicks);
+            shift.Workplace = rack;
+            shift.Market = market.Buyer;
+            shift.Product = market.Goods;
+            world.AddPart(new LocalDryingPart { Worker = keeper, Rack = rack, NextTick = Day - 1600, DryingTicks = 1100 });
         }
 
         internal static void RenewWorkshops(Entity world)

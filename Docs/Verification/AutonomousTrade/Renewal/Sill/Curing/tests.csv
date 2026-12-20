@@ -1,0 +1,170 @@
+runner,test,result,seconds
+NUnitLite,CavesOfOoo.Tests.JourneyBindingTests.AmbiguousStopProvidersCannotConsumeTheVisit,Passed,0.151050
+NUnitLite,"CavesOfOoo.Tests.JourneyBindingTests.DisplacedFootCarrierPaysToRejoinBeforeProgressOrHandoff(False,False)",Passed,0.053417
+NUnitLite,"CavesOfOoo.Tests.JourneyBindingTests.DisplacedFootCarrierPaysToRejoinBeforeProgressOrHandoff(True,False)",Passed,0.062928
+NUnitLite,"CavesOfOoo.Tests.JourneyBindingTests.DisplacedFootCarrierPaysToRejoinBeforeProgressOrHandoff(True,True)",Passed,0.034545
+NUnitLite,CavesOfOoo.Tests.JourneyBindingTests.DisplacedPedestrianCannotBypassAVetoOrTakeALoadAlong,Passed,0.039449
+NUnitLite,CavesOfOoo.Tests.JourneyBindingTests.RejectWrongWorkerMalformedWalkStolenClaimAndRollbackEverything,Passed,0.035611
+NUnitLite,CavesOfOoo.Tests.JourneyBindingTests.ResumeOrderedRepeatAndRequireASeparateCommittedVisit,Passed,0.047056
+NUnitLite,CavesOfOoo.Tests.JourneyBindingTests.WaitWhenSuspendedOrDisplacedWithoutInventingProgress,Passed,0.034182
+NUnitLite,"CavesOfOoo.Tests.JourneyCrossingTests.CrossingPublishesOneCompleteLandingWithPossessionsAndSignedCost(0,1)",Passed,0.040764
+NUnitLite,"CavesOfOoo.Tests.JourneyCrossingTests.CrossingPublishesOneCompleteLandingWithPossessionsAndSignedCost(1,0)",Passed,0.045325
+NUnitLite,CavesOfOoo.Tests.JourneyCrossingTests.DeathAfterCommitDropsTheOriginalParcelOnlyAtTheLanding,Passed,0.039691
+NUnitLite,"CavesOfOoo.Tests.JourneyCrossingTests.RejectedLandingPreservesMembershipAndASecondAttemptCanCross(""duplicate"")",Passed,0.038922
+NUnitLite,"CavesOfOoo.Tests.JourneyCrossingTests.RejectedLandingPreservesMembershipAndASecondAttemptCanCross(""exception"")",Passed,0.033290
+NUnitLite,"CavesOfOoo.Tests.JourneyCrossingTests.RejectedLandingPreservesMembershipAndASecondAttemptCanCross(""occupy"")",Passed,0.038101
+NUnitLite,"CavesOfOoo.Tests.JourneyCrossingTests.RejectedLandingPreservesMembershipAndASecondAttemptCanCross(""suspend"")",Passed,0.035122
+NUnitLite,"CavesOfOoo.Tests.JourneyCrossingTests.RejectedLandingPreservesMembershipAndASecondAttemptCanCross(""veto"")",Passed,0.033718
+NUnitLite,CavesOfOoo.Tests.JourneyCrossingTests.UnsupportedGripHasNoRemovalOrRelocationSideEffects,Passed,0.043520
+NUnitLite,CavesOfOoo.Tests.JourneyEnvironmentTests.ABlockedOpportunityStillBleedsAndExpiresItsNormalStun,Passed,0.053264
+NUnitLite,CavesOfOoo.Tests.JourneyEnvironmentTests.ElapsedTicksPartitionReversedOrderAndContinueProduceSameStatusAndClouds,Passed,0.123935
+NUnitLite,CavesOfOoo.Tests.JourneyEnvironmentTests.NestedUnseenActionsRestoreTheObserverEvenWhenAnActionThrows,Passed,0.041405
+NUnitLite,CavesOfOoo.Tests.JourneyEnvironmentTests.TwoWaitersShareOneRoundAndDoNotRedoseOnPlayerHandoff(False),Passed,0.038522
+NUnitLite,CavesOfOoo.Tests.JourneyEnvironmentTests.TwoWaitersShareOneRoundAndDoNotRedoseOnPlayerHandoff(True),Passed,0.039084
+NUnitLite,CavesOfOoo.Tests.JourneyEnvironmentTests.UnsupportedCloudHoldsTheEncounterWithoutGrantingEnergyOrDispersingIt,Passed,0.035420
+NUnitLite,"CavesOfOoo.Tests.JourneyOwnershipTests.PlayerDepartureHandsOffOneSignedBalanceAcrossContinue(False,False)",Passed,0.045826
+NUnitLite,"CavesOfOoo.Tests.JourneyOwnershipTests.PlayerDepartureHandsOffOneSignedBalanceAcrossContinue(False,True)",Passed,0.033938
+NUnitLite,"CavesOfOoo.Tests.JourneyOwnershipTests.PlayerDepartureHandsOffOneSignedBalanceAcrossContinue(True,False)",Passed,0.041618
+NUnitLite,"CavesOfOoo.Tests.JourneyOwnershipTests.PlayerDepartureHandsOffOneSignedBalanceAcrossContinue(True,True)",Passed,0.045221
+NUnitLite,CavesOfOoo.Tests.JourneyTimeTests.CrossIntoThePlayersZoneWithoutASecondGrant,Passed,0.046089
+NUnitLite,CavesOfOoo.Tests.JourneyTimeTests.NestedElapsedTimeCannotChargeASecondTurn,Passed,0.038887
+NUnitLite,"CavesOfOoo.Tests.JourneyTimeTests.SharedLandingHasOneWinnerIndependentOfRegistration(False,False)",Passed,0.036069
+NUnitLite,"CavesOfOoo.Tests.JourneyTimeTests.SharedLandingHasOneWinnerIndependentOfRegistration(False,True)",Passed,0.041221
+NUnitLite,"CavesOfOoo.Tests.JourneyTimeTests.SharedLandingHasOneWinnerIndependentOfRegistration(True,False)",Passed,0.032597
+NUnitLite,"CavesOfOoo.Tests.JourneyTimeTests.SharedLandingHasOneWinnerIndependentOfRegistration(True,True)",Passed,0.030778
+NUnitLite,CavesOfOoo.Tests.JourneyTimeTests.TimedRepairExpiresExactlyDuringAWaitingTravelersShift,Passed,0.048628
+NUnitLite,"CavesOfOoo.Tests.JourneyTimeTests.WorkerKeepsSixOpportunitiesThroughDawnWithoutPlayerAutopilot(""map"")",Passed,0.030881
+NUnitLite,"CavesOfOoo.Tests.JourneyTimeTests.WorkerKeepsSixOpportunitiesThroughDawnWithoutPlayerAutopilot(""partition"")",Passed,0.039966
+NUnitLite,"CavesOfOoo.Tests.JourneyTimeTests.WorkerKeepsSixOpportunitiesThroughDawnWithoutPlayerAutopilot(""present"")",Passed,0.039638
+NUnitLite,"CavesOfOoo.Tests.JourneyTimeTests.WorkerKeepsSixOpportunitiesThroughDawnWithoutPlayerAutopilot(""rest"")",Passed,0.037457
+NUnitLite,"CavesOfOoo.Tests.JourneyTimeTests.WorkerKeepsSixOpportunitiesThroughDawnWithoutPlayerAutopilot(""save"")",Passed,0.038556
+NUnitLite,"CavesOfOoo.Tests.JourneyTimeTests.WorkerKeepsSixOpportunitiesThroughDawnWithoutPlayerAutopilot(""tick"")",Passed,0.031731
+NUnitLite,"CavesOfOoo.Tests.LocalSupplyTests.BusinessMustHaveRoomFundsAndAnAvailableWorker(""InkVial"")",Passed,0.042167
+NUnitLite,"CavesOfOoo.Tests.LocalSupplyTests.BusinessMustHaveRoomFundsAndAnAvailableWorker(""LampOil"")",Passed,0.088949
+NUnitLite,"CavesOfOoo.Tests.LocalSupplyTests.MovedWorkerBeforeCommitRestoresExactIngredientsAndOutput(""InkVial"")",Passed,0.040250
+NUnitLite,"CavesOfOoo.Tests.LocalSupplyTests.MovedWorkerBeforeCommitRestoresExactIngredientsAndOutput(""LampOil"")",Passed,0.038396
+NUnitLite,"CavesOfOoo.Tests.LocalSupplyTests.NoBenchNoWorkerNoMaterialsNoBusiness(""InkVial"")",Passed,0.042682
+NUnitLite,"CavesOfOoo.Tests.LocalSupplyTests.NoBenchNoWorkerNoMaterialsNoBusiness(""LampOil"")",Passed,0.039201
+NUnitLite,CavesOfOoo.Tests.LocalSupplyTests.ProtectedApproachesAndOverweightOpeningStockLeaveNoWorkshop,Passed,0.031553
+NUnitLite,"CavesOfOoo.Tests.LocalSupplyTests.ThirtyDayFundedRunUsesFiniteInputsAndNeverRestocksForFree(""InkVial"",12,3)",Passed,0.043749
+NUnitLite,"CavesOfOoo.Tests.LocalSupplyTests.ThirtyDayFundedRunUsesFiniteInputsAndNeverRestocksForFree(""LampOil"",18,2)",Passed,0.052656
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.AWaitingReturnCanHireAnEmptyOutwardWalk(False),Passed,5.643565
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.AWaitingReturnCanHireAnEmptyOutwardWalk(True),Passed,8.931662
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.BilateralWorkSurvivesBothOpeningKits,Passed,1.871527
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.BothFoodMarketsTradeTheExactPreservedUnit,Passed,4.707599
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.CuringDoesNotCreditASubstitutedPortionWithElapsedTime,Passed,2.794147
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.CuringDoesNotCullWhenAPlayerFilledTheBidDuringTheWalk,Passed,3.609575
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.CuringFollowsOneAnimalOnePortionAndOneSaleThroughContinue,Passed,6.879542
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.CuringRejoinsTheExactStepAfterFleeingSeveralTiles(False),Passed,5.539302
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.CuringRejoinsTheExactStepAfterFleeingSeveralTiles(True),Passed,3.557172
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.CuringRestartsAfterLossAndReturnOfABreeder(16),Passed,1.869461
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.CuringRestartsAfterLossAndReturnOfABreeder(1729),Passed,2.454513
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.CuringRestartsAfterLossAndReturnOfABreeder(20),Passed,3.067578
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.CuringRestartsAfterLossAndReturnOfABreeder(6),Passed,3.085963
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.CuringRestartsAfterLossAndReturnOfABreeder(64),Passed,4.341450
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.CuringRollsBackTheAnimalIfTheInventoryCommitIsVetoed,Passed,2.748387
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.CuringStopsAtABrokenRackAndResumesWithTheSamePortion,Passed,3.269364
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.CuringWithoutADownstreamMarketHasNoInventedBusiness,Passed,3.209684
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.EquipmentWorkAndActualReturnLoads(1),Passed,6.790550
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.EquipmentWorkAndActualReturnLoads(3),Passed,5.054919
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.HarvestRequiresAccessTimeLaborSpaceAndCommit,Passed,3.324237
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.OneLocalCropWithOrWithoutAnObserver(False),Passed,2.624787
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.OneLocalCropWithOrWithoutAnObserver(True),Passed,2.363421
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.ReedfrogPenBlockedApproachRespectsPlayerAndWalls(False),Passed,1.648028
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.ReedfrogPenBlockedApproachRespectsPlayerAndWalls(True),Passed,1.871570
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.ReedfrogPenHasOneGateAndOnlyItsLivingStockProvidesOil,Passed,1.714040
+NUnitLite,"CavesOfOoo.Tests.TradeFoundingTests.ReedfrogPenMissedVisitReturnsEmptyAndRetries(""animals"")",Passed,1.774607
+NUnitLite,"CavesOfOoo.Tests.TradeFoundingTests.ReedfrogPenMissedVisitReturnsEmptyAndRetries(""capacity"")",Passed,1.739287
+NUnitLite,"CavesOfOoo.Tests.TradeFoundingTests.ReedfrogPenMissedVisitReturnsEmptyAndRetries(""closed"")",Passed,1.799816
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.ReedfrogPenSavesAnOpenGateAndReturnsTheSameGourdsToTheBench,Passed,3.426103
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.ReedfrogPenWithoutAnOilServiceHasNoPhantomKeeper(16),Passed,1.690976
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.ReedfrogPenWithoutAnOilServiceHasNoPhantomKeeper(1729),Passed,1.492309
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.ReedfrogPenWithoutAnOilServiceHasNoPhantomKeeper(20),Passed,1.749110
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.ReedfrogPenWithoutAnOilServiceHasNoPhantomKeeper(6),Passed,1.685255
+NUnitLite,"CavesOfOoo.Tests.TradeFoundingTests.RenewableControls(""interruption"")",Passed,3.236771
+NUnitLite,"CavesOfOoo.Tests.TradeFoundingTests.RenewableControls(""legacy"")",Passed,3.089826
+NUnitLite,"CavesOfOoo.Tests.TradeFoundingTests.RenewableControls(""scarcity"")",Passed,3.232398
+NUnitLite,"CavesOfOoo.Tests.TradeFoundingTests.RenewableControls(""supply"")",Passed,2.098983
+NUnitLite,"CavesOfOoo.Tests.TradeFoundingTests.RenewableControls(""veto"")",Passed,1.544455
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.RetailCanSellAnotherServingWithoutTakingACommissionedLot,Passed,2.140951
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.SupplyRequestPaysOnlyForOneRealServingAfterContinue(1),Passed,2.822696
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.SupplyRequestPaysOnlyForOneRealServingAfterContinue(3),Passed,2.812857
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.SupplyRequestReturnsUnusedPrincipalBeforeTheCurerSellsOnTime(False),Passed,2.483765
+NUnitLite,CavesOfOoo.Tests.TradeFoundingTests.SupplyRequestReturnsUnusedPrincipalBeforeTheCurerSellsOnTime(True),Passed,2.128884
+Unity 6000.3.4f1,"CavesOfOoo.Tests.FiftyCombatMedicineTests.BurnSalveCoolsExistingThermalStateWithoutHeatingOrCuringOtherAilments(-10.0f,-10.0f)",Passed,0.000457
+Unity 6000.3.4f1,"CavesOfOoo.Tests.FiftyCombatMedicineTests.BurnSalveCoolsExistingThermalStateWithoutHeatingOrCuringOtherAilments(800.0f,25.0f)",Passed,0.025856
+Unity 6000.3.4f1,CavesOfOoo.Tests.InventoryPackRecipesTests.FishCuringShowsBothIngredientsOneInstructionAndAMakeButton,Passed,0.346929
+Unity 6000.3.4f1,CavesOfOoo.Tests.JourneyBindingTests.AmbiguousStopProvidersCannotConsumeTheVisit,Passed,0.146369
+Unity 6000.3.4f1,"CavesOfOoo.Tests.JourneyBindingTests.DisplacedFootCarrierPaysToRejoinBeforeProgressOrHandoff(False,False)",Passed,0.050865
+Unity 6000.3.4f1,"CavesOfOoo.Tests.JourneyBindingTests.DisplacedFootCarrierPaysToRejoinBeforeProgressOrHandoff(True,False)",Passed,0.076466
+Unity 6000.3.4f1,"CavesOfOoo.Tests.JourneyBindingTests.DisplacedFootCarrierPaysToRejoinBeforeProgressOrHandoff(True,True)",Passed,0.117051
+Unity 6000.3.4f1,CavesOfOoo.Tests.JourneyBindingTests.DisplacedPedestrianCannotBypassAVetoOrTakeALoadAlong,Passed,0.050441
+Unity 6000.3.4f1,CavesOfOoo.Tests.JourneyBindingTests.RejectWrongWorkerMalformedWalkStolenClaimAndRollbackEverything,Passed,0.045230
+Unity 6000.3.4f1,CavesOfOoo.Tests.JourneyBindingTests.ResumeOrderedRepeatAndRequireASeparateCommittedVisit,Passed,0.051422
+Unity 6000.3.4f1,CavesOfOoo.Tests.JourneyBindingTests.WaitWhenSuspendedOrDisplacedWithoutInventingProgress,Passed,0.043904
+Unity 6000.3.4f1,"CavesOfOoo.Tests.JourneyCrossingTests.CrossingPublishesOneCompleteLandingWithPossessionsAndSignedCost(0,1)",Passed,0.044844
+Unity 6000.3.4f1,"CavesOfOoo.Tests.JourneyCrossingTests.CrossingPublishesOneCompleteLandingWithPossessionsAndSignedCost(1,0)",Passed,0.048403
+Unity 6000.3.4f1,CavesOfOoo.Tests.JourneyCrossingTests.DeathAfterCommitDropsTheOriginalParcelOnlyAtTheLanding,Passed,0.046790
+Unity 6000.3.4f1,"CavesOfOoo.Tests.JourneyCrossingTests.RejectedLandingPreservesMembershipAndASecondAttemptCanCross(""duplicate"")",Passed,0.042156
+Unity 6000.3.4f1,"CavesOfOoo.Tests.JourneyCrossingTests.RejectedLandingPreservesMembershipAndASecondAttemptCanCross(""exception"")",Passed,0.041955
+Unity 6000.3.4f1,"CavesOfOoo.Tests.JourneyCrossingTests.RejectedLandingPreservesMembershipAndASecondAttemptCanCross(""occupy"")",Passed,0.042043
+Unity 6000.3.4f1,"CavesOfOoo.Tests.JourneyCrossingTests.RejectedLandingPreservesMembershipAndASecondAttemptCanCross(""suspend"")",Passed,0.044400
+Unity 6000.3.4f1,"CavesOfOoo.Tests.JourneyCrossingTests.RejectedLandingPreservesMembershipAndASecondAttemptCanCross(""veto"")",Passed,0.042715
+Unity 6000.3.4f1,CavesOfOoo.Tests.JourneyCrossingTests.UnsupportedGripHasNoRemovalOrRelocationSideEffects,Passed,0.059579
+Unity 6000.3.4f1,CavesOfOoo.Tests.JourneyEnvironmentTests.ABlockedOpportunityStillBleedsAndExpiresItsNormalStun,Passed,0.105463
+Unity 6000.3.4f1,CavesOfOoo.Tests.JourneyEnvironmentTests.ElapsedTicksPartitionReversedOrderAndContinueProduceSameStatusAndClouds,Passed,0.148090
+Unity 6000.3.4f1,CavesOfOoo.Tests.JourneyEnvironmentTests.NestedUnseenActionsRestoreTheObserverEvenWhenAnActionThrows,Passed,0.044012
+Unity 6000.3.4f1,CavesOfOoo.Tests.JourneyEnvironmentTests.TwoWaitersShareOneRoundAndDoNotRedoseOnPlayerHandoff(False),Passed,0.045914
+Unity 6000.3.4f1,CavesOfOoo.Tests.JourneyEnvironmentTests.TwoWaitersShareOneRoundAndDoNotRedoseOnPlayerHandoff(True),Passed,0.046817
+Unity 6000.3.4f1,CavesOfOoo.Tests.JourneyEnvironmentTests.UnsupportedCloudHoldsTheEncounterWithoutGrantingEnergyOrDispersingIt,Passed,0.042138
+Unity 6000.3.4f1,"CavesOfOoo.Tests.JourneyOwnershipTests.PlayerDepartureHandsOffOneSignedBalanceAcrossContinue(False,False)",Passed,0.049252
+Unity 6000.3.4f1,"CavesOfOoo.Tests.JourneyOwnershipTests.PlayerDepartureHandsOffOneSignedBalanceAcrossContinue(False,True)",Passed,0.046153
+Unity 6000.3.4f1,"CavesOfOoo.Tests.JourneyOwnershipTests.PlayerDepartureHandsOffOneSignedBalanceAcrossContinue(True,False)",Passed,0.045151
+Unity 6000.3.4f1,"CavesOfOoo.Tests.JourneyOwnershipTests.PlayerDepartureHandsOffOneSignedBalanceAcrossContinue(True,True)",Passed,0.045346
+Unity 6000.3.4f1,CavesOfOoo.Tests.JourneyTimeTests.CrossIntoThePlayersZoneWithoutASecondGrant,Passed,0.060081
+Unity 6000.3.4f1,CavesOfOoo.Tests.JourneyTimeTests.NestedElapsedTimeCannotChargeASecondTurn,Passed,0.097406
+Unity 6000.3.4f1,"CavesOfOoo.Tests.JourneyTimeTests.SharedLandingHasOneWinnerIndependentOfRegistration(False,False)",Passed,0.060865
+Unity 6000.3.4f1,"CavesOfOoo.Tests.JourneyTimeTests.SharedLandingHasOneWinnerIndependentOfRegistration(False,True)",Passed,0.047079
+Unity 6000.3.4f1,"CavesOfOoo.Tests.JourneyTimeTests.SharedLandingHasOneWinnerIndependentOfRegistration(True,False)",Passed,0.043024
+Unity 6000.3.4f1,"CavesOfOoo.Tests.JourneyTimeTests.SharedLandingHasOneWinnerIndependentOfRegistration(True,True)",Passed,0.051505
+Unity 6000.3.4f1,CavesOfOoo.Tests.JourneyTimeTests.TimedRepairExpiresExactlyDuringAWaitingTravelersShift,Passed,0.047518
+Unity 6000.3.4f1,"CavesOfOoo.Tests.JourneyTimeTests.WorkerKeepsSixOpportunitiesThroughDawnWithoutPlayerAutopilot(""map"")",Passed,0.045093
+Unity 6000.3.4f1,"CavesOfOoo.Tests.JourneyTimeTests.WorkerKeepsSixOpportunitiesThroughDawnWithoutPlayerAutopilot(""partition"")",Passed,0.046341
+Unity 6000.3.4f1,"CavesOfOoo.Tests.JourneyTimeTests.WorkerKeepsSixOpportunitiesThroughDawnWithoutPlayerAutopilot(""present"")",Passed,0.045914
+Unity 6000.3.4f1,"CavesOfOoo.Tests.JourneyTimeTests.WorkerKeepsSixOpportunitiesThroughDawnWithoutPlayerAutopilot(""rest"")",Passed,0.043804
+Unity 6000.3.4f1,"CavesOfOoo.Tests.JourneyTimeTests.WorkerKeepsSixOpportunitiesThroughDawnWithoutPlayerAutopilot(""save"")",Passed,0.052117
+Unity 6000.3.4f1,"CavesOfOoo.Tests.JourneyTimeTests.WorkerKeepsSixOpportunitiesThroughDawnWithoutPlayerAutopilot(""tick"")",Passed,0.044419
+Unity 6000.3.4f1,"CavesOfOoo.Tests.LocalSupplyTests.BusinessMustHaveRoomFundsAndAnAvailableWorker(""InkVial"")",Passed,0.033451
+Unity 6000.3.4f1,"CavesOfOoo.Tests.LocalSupplyTests.BusinessMustHaveRoomFundsAndAnAvailableWorker(""LampOil"")",Passed,0.112126
+Unity 6000.3.4f1,"CavesOfOoo.Tests.LocalSupplyTests.MovedWorkerBeforeCommitRestoresExactIngredientsAndOutput(""InkVial"")",Passed,0.030206
+Unity 6000.3.4f1,"CavesOfOoo.Tests.LocalSupplyTests.MovedWorkerBeforeCommitRestoresExactIngredientsAndOutput(""LampOil"")",Passed,0.037300
+Unity 6000.3.4f1,"CavesOfOoo.Tests.LocalSupplyTests.NoBenchNoWorkerNoMaterialsNoBusiness(""InkVial"")",Passed,0.030203
+Unity 6000.3.4f1,"CavesOfOoo.Tests.LocalSupplyTests.NoBenchNoWorkerNoMaterialsNoBusiness(""LampOil"")",Passed,0.036225
+Unity 6000.3.4f1,CavesOfOoo.Tests.LocalSupplyTests.ProtectedApproachesAndOverweightOpeningStockLeaveNoWorkshop,Passed,0.031204
+Unity 6000.3.4f1,"CavesOfOoo.Tests.LocalSupplyTests.ThirtyDayFundedRunUsesFiniteInputsAndNeverRestocksForFree(""InkVial"",12,3)",Passed,0.054995
+Unity 6000.3.4f1,"CavesOfOoo.Tests.LocalSupplyTests.ThirtyDayFundedRunUsesFiniteInputsAndNeverRestocksForFree(""LampOil"",18,2)",Passed,0.067891
+Unity 6000.3.4f1,CavesOfOoo.Tests.MarrowstyeCompositionTests.LateNativeIntakeHasTwoCoffersOneClerkAndNoInventedStorageOrCuringParts,Passed,0.060000
+Unity 6000.3.4f1,CavesOfOoo.Tests.TradeFoundingTests.CuringDoesNotCreditASubstitutedPortionWithElapsedTime,Passed,20.227239
+Unity 6000.3.4f1,CavesOfOoo.Tests.TradeFoundingTests.CuringDoesNotCullWhenAPlayerFilledTheBidDuringTheWalk,Passed,14.602854
+Unity 6000.3.4f1,CavesOfOoo.Tests.TradeFoundingTests.CuringFollowsOneAnimalOnePortionAndOneSaleThroughContinue,Passed,24.732574
+Unity 6000.3.4f1,CavesOfOoo.Tests.TradeFoundingTests.CuringRejoinsTheExactStepAfterFleeingSeveralTiles(False),Passed,16.624677
+Unity 6000.3.4f1,CavesOfOoo.Tests.TradeFoundingTests.CuringRejoinsTheExactStepAfterFleeingSeveralTiles(True),Passed,16.174254
+Unity 6000.3.4f1,CavesOfOoo.Tests.TradeFoundingTests.CuringRestartsAfterLossAndReturnOfABreeder(16),Passed,14.645715
+Unity 6000.3.4f1,CavesOfOoo.Tests.TradeFoundingTests.CuringRestartsAfterLossAndReturnOfABreeder(1729),Passed,17.928082
+Unity 6000.3.4f1,CavesOfOoo.Tests.TradeFoundingTests.CuringRestartsAfterLossAndReturnOfABreeder(20),Passed,18.208302
+Unity 6000.3.4f1,CavesOfOoo.Tests.TradeFoundingTests.CuringRestartsAfterLossAndReturnOfABreeder(6),Passed,13.293486
+Unity 6000.3.4f1,CavesOfOoo.Tests.TradeFoundingTests.CuringRestartsAfterLossAndReturnOfABreeder(64),Passed,19.907913
+Unity 6000.3.4f1,CavesOfOoo.Tests.TradeFoundingTests.CuringRollsBackTheAnimalIfTheInventoryCommitIsVetoed,Passed,14.111788
+Unity 6000.3.4f1,CavesOfOoo.Tests.TradeFoundingTests.CuringStopsAtABrokenRackAndResumesWithTheSamePortion,Passed,18.791948
+Unity 6000.3.4f1,CavesOfOoo.Tests.TradeFoundingTests.CuringWithoutARationRoadHasNoInventedBusiness,Passed,13.846465
+Unity 6000.3.4f1,CavesOfOoo.Tests.TradeFoundingTests.ReedfrogPenBlockedApproachRespectsPlayerAndWalls(False),Passed,15.507164
+Unity 6000.3.4f1,CavesOfOoo.Tests.TradeFoundingTests.ReedfrogPenBlockedApproachRespectsPlayerAndWalls(True),Passed,14.768863
+Unity 6000.3.4f1,CavesOfOoo.Tests.TradeFoundingTests.ReedfrogPenHasOneGateAndOnlyItsLivingStockProvidesOil,Passed,13.156703
+Unity 6000.3.4f1,"CavesOfOoo.Tests.TradeFoundingTests.ReedfrogPenMissedVisitReturnsEmptyAndRetries(""animals"")",Passed,14.174998
+Unity 6000.3.4f1,"CavesOfOoo.Tests.TradeFoundingTests.ReedfrogPenMissedVisitReturnsEmptyAndRetries(""capacity"")",Passed,12.843651
+Unity 6000.3.4f1,"CavesOfOoo.Tests.TradeFoundingTests.ReedfrogPenMissedVisitReturnsEmptyAndRetries(""closed"")",Passed,12.124693
+Unity 6000.3.4f1,CavesOfOoo.Tests.TradeFoundingTests.ReedfrogPenSavesAnOpenGateAndReturnsTheSameGourdsToTheBench,Passed,16.159279
+Unity 6000.3.4f1,CavesOfOoo.Tests.TradeFoundingTests.ReedfrogPenWithoutAnOilServiceHasNoPhantomKeeper(16),Passed,12.721554
+Unity 6000.3.4f1,CavesOfOoo.Tests.TradeFoundingTests.ReedfrogPenWithoutAnOilServiceHasNoPhantomKeeper(1729),Passed,13.511209
+Unity 6000.3.4f1,CavesOfOoo.Tests.TradeFoundingTests.ReedfrogPenWithoutAnOilServiceHasNoPhantomKeeper(20),Passed,17.365464
+Unity 6000.3.4f1,CavesOfOoo.Tests.TradeFoundingTests.ReedfrogPenWithoutAnOilServiceHasNoPhantomKeeper(6),Passed,11.371374

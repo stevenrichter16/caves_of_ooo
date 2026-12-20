@@ -53,7 +53,7 @@ namespace CavesOfOoo.Core
             bool Current() => For(market) && !ClosedToNew && RequestID == null && ParentEntity.SpatialZone?.ZoneID == Site
                 && market.NextTick == Reviewed && WorldClock.CurrentTick < Reviewed && market.Price == reward
                 && reward > 0 && Tender.For(ParentEntity) == TenderKind.Drams
-                && CommercialStock.Read(ParentEntity, Goods) is { Owner: { } owner, Ordinary: var count }
+                && CommercialStock.Read(ParentEntity, Goods) is { Owner: { } owner, Uncommitted: var count }
                 && owner == ParentEntity && count < market.Target;
             if (!Current() || !WorkEscrowPart.TryHold(ParentEntity, key, reward, tx)) return false;
             var old = (Price, Due);
@@ -135,7 +135,7 @@ namespace CavesOfOoo.Core
             {
                 bool Open() => Here() && !ClosedToNew && ProviderID == null
                     && TurnManager.World.GetPart<JourneySchedulePart>()?.StopNewDepartures != true
-                    && CommercialStock.Read(buyer, goods).Ordinary < market.Target;
+                    && CommercialStock.Read(buyer, goods).Uncommitted < market.Target;
                 yield return new RouteWorkMenu.Entry {
                     Actor = actor, Zone = zone, Cell = cell, Key = Prefix + key + "|accept",
                     Label = $"Accept request for {UnitName} ({reward} drams net)", Hint = quote,

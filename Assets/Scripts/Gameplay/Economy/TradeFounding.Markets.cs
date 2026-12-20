@@ -8,7 +8,7 @@ namespace CavesOfOoo.Core
         static Entity LocalAccount(OverworldZoneManager map, Entity world, Entity shop, string role,
             string materials, int units, int drams)
         {
-            if (shop == null || units < 1 || units > 50 || drams < 0) return null;
+            if (shop == null || units < 0 || units > 50 || drams < 0) return null;
             var actor = map.Factory.CreateEntity("Creature");
             if (actor?.GetPart<BrainPart>() is not { } brain || actor.GetPart<InventoryPart>() is not { } pack) return null;
             actor.SetTag("Faction", FactionManager.GetFaction(shop));
@@ -91,22 +91,26 @@ namespace CavesOfOoo.Core
             var shop = new MarketSupplyPart { Seller = supplier, Buyer = buyer, Site = buyer.SpatialZone.ZoneID,
                 Price = price, Target = CommercialStock.Read(buyer, goods).Ordinary, Goods = goods, NextTick = Day - 1 };
             if (price > 0 && !buyer.HasPart<MarketRequestPart>())
+            {
+                var sample = buyer.GetPart<InventoryPart>().Objects.FirstOrDefault(i => i.BlueprintName == goods);
                 buyer.AddPart(new MarketRequestPart { Goods = goods, Site = shop.Site,
-                    UnitName = InventoryPart.GetUnitDisplayName(supplier.GetPart<InventoryPart>().Objects[0]) });
+                    UnitName = sample != null ? InventoryPart.GetUnitDisplayName(sample) : goods });
+            }
             world.AddPart(shop);
             return true;
         }
 
-        internal static void StartSouth(OverworldZoneManager map, Entity world, int rounds = 15)
+        internal static void StartSouth(OverworldZoneManager map, Entity world, int rounds = 15, bool renewable = false)
         {
             var food = StartRations(map, world);
             if (food == null) return;
             var salt = StartSalt(map, world, food.Away, requireSupplier: true);
             if (salt == null) return;
             StartIntake(map, world, food.Away, rounds);
-            if (!StockMarket(map, world, food.Home, "meat curer", "DriedMeat", rounds, 5))
+            int initialSupply = renewable ? 0 : rounds;
+            if (!StockMarket(map, world, food.Home, "meat curer", "DriedMeat", initialSupply, 5))
                 world.Properties["LocalHold:" + RationRoad] = "No supplier";
-            if (!StockMarket(map, world, salt.Away, "salt-pan worker", "PaleSalt", rounds, 0))
+            if (!StockMarket(map, world, salt.Away, "salt-pan worker", "PaleSalt", initialSupply, 0))
                 world.Properties["LocalHold:" + SaltRoad] = "No supplier";
         }
     }

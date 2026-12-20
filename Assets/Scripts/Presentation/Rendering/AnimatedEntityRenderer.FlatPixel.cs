@@ -229,10 +229,11 @@ namespace CavesOfOoo.Rendering
                 }
                 return true;
             }
-            if (PeatWorksFigures.IsOilStrainer(owner))
+            if (PeatWorksFigures.IsOilStrainer(owner) || PeatWorksFigures.IsMarketWorker(owner))
             {
                 _peatFigures ??= new PeatWorksFigures();
-                asset = _peatFigures.LocalAsset(PeatWorksFigures.Dress);
+                asset = _peatFigures.LocalAsset(owner.HasTag("MeatCurer") ? PeatWorksFigures.Shop
+                    : owner.HasTag("SaltPanWorker") ? PeatWorksFigures.Dig : PeatWorksFigures.Dress);
                 return true;
             }
             int body=PeatWorksFigures.LocalBody(_zone,owner);

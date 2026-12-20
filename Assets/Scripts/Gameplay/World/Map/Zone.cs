@@ -949,6 +949,8 @@ namespace CavesOfOoo.Core
                 if (occupied != null)
                 {
                     if (film != null) film.Project(this, occupied);
+                    else if (entity.GetPart<TileStateSourcePart>() is { RequiresLiquid: true } surface)
+                        surface.RefreshCoating(this, occupied.X, occupied.Y);
                     else TileState.WriteCoating(occupied.X, occupied.Y, pool.LiquidId, ZoneTileState.Permanent);
                 }
         }
@@ -971,12 +973,12 @@ namespace CavesOfOoo.Core
             foreach (var cell in oldBody)
             {
                 if (cell == null) continue;
-                if (entity.HasPart<FiniteLiquidFilmPart>())
+                if (entity.HasPart<FiniteLiquidFilmPart>() || entity.GetPart<TileStateSourcePart>()?.RequiresLiquid == true)
                 { TileState.RemoveProjectedCoating(cell.X, cell.Y, pool.LiquidId, entity.ID); continue; }
                 bool retained = false;
                 foreach (var other in cell.Occupants)
                     if (other != null && other != entity && other != alsoLeaving
-                        && !other.HasPart<FiniteLiquidFilmPart>()
+                        && !other.HasPart<FiniteLiquidFilmPart>() && other.GetPart<TileStateSourcePart>()?.RequiresLiquid != true
                         && other.GetPart<LiquidPoolPart>()?.LiquidId == pool.LiquidId)
                     { retained = true; break; }
                 if (!retained) TileState.RemoveUnprojectedCoating(cell.X, cell.Y, pool.LiquidId);

@@ -325,9 +325,9 @@ namespace CavesOfOoo.Rendering
             }
             if (view.Lids) view.Lids.enabled = false;
             view.Body.flipX = _workFacing < 0;
-            // Keep a working resident in their own clothes while the gourd
+            // Keep a working resident in their own clothes while the tool
             // follows the same reach and lift as a player's.
-            view.Body.sprite = PeatWorksFigures.IsOilStrainer(view.Entity)
+            view.Body.sprite = PeatWorksFigures.IsOilStrainer(view.Entity) || PeatWorksFigures.IsMarketWorker(view.Entity)
                 ? view.Asset.GetFrame(EntityVisualState.Attack, view.Facing, 0)
                 : view.Asset.GetFrame(_work.strike ? EntityVisualState.Attack : EntityVisualState.Idle,
                     EntityVisualFacing.East,0);

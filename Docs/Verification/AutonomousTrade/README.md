@@ -1,5 +1,9 @@
 # Autonomous trade in Caves of Ooo
 
+**[Wellmeet’s salt pan](Renewal/Wellmeet/README.md).** The pan worker walks to the brine bed for each replacement measure. The player can draw from that same brine supply. Includes Unity screenshots, closure tests and production counts.
+
+**[Sill’s rabbit pen and drying rack](Renewal/Sill/Curing/README.md).** The meat curer supplies the dried meat that travels through Tally to pay for Wellmeet’s salt.
+
 **[Sill’s reedfrog pen and Unity screenshots](Renewal/Sill/README.md).** New renewable worlds gather the first two oil gourds at the pen. The three-year and ten-year archives below predate this change.
 
 **[Ten years across all 32 benchmark seeds](Renewal/Decade/README.md).** All 177 sustained services reached 1,825 outward uses each. The study includes both continuous and annual reload runs, 32 native Unity continuations and a separate recovery test for each operating service.

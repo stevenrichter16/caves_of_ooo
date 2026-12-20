@@ -99,3 +99,33 @@ In a new renewable world, the oil strainer starts with no raw oil. The provision
 For another business, bind a yield to its own local installation with `Tend`, set `Workplace` to its worker's home station and set the actual supply limit, quantity and period. A plain destination supports gathering without livestock. For animals, use `Stockyard.Place` and opt into `FillGourd` only for a liquid product. Put the recipe, species and trade prices in the town's setup. Travel, calendar, ownership checks, storage and renewal stay shared.
 
 See the [Play Mode sequence, recovery tests and replay instructions](../Verification/AutonomousTrade/Renewal/Sill/README.md).
+
+## R12 · Sill’s rabbit pen and drying rack
+
+The meat curer in a new renewable town starts with an empty pack. The shop retains its ordinary opening rations. Previously the curer held up to 50 further portions and an invisible local source filled the raw slot. Other towns keep their existing recipes. Loading an older game keeps its saved stock, stations, people and appointments. Finite study worlds keep their original supplies.
+
+**Raising rabbits.** Sill fits a second gated hedge pen using the same placement and travel rules as the reedfrog run. Two of its three rabbits are breeding adults. One mature rabbit is available for the first order. At a later daily check a living pair can raise a single kit on an open grass tile. Growth takes one full day. The pen cannot accumulate more animals during a closure. A missing breeder stops production until a pair is present again. A pen with no local business has no shift, births or sales.
+
+**Filling the order.** At the start of Dark, the curer checks the counter, their pack and the rack. A paid return meal reserved for a customer cannot fill an open shelf slot. A player can still fill the funded request for five drams. A sale that fills the need before the curer acts at the pen saves the animal. After a successful harvest, the worker has one real portion to carry home. Only the mature surplus animal leaves the pen. A rejected inventory transaction leaves it in place.
+
+**Working at the rack.** The curer hangs the portion at tick 10,400 of a 12,000-tick day. The rack stores its identity and drying deadline. At the earliest, the curer can take the dried portion down 1,100 ticks later. A broken rack, an absent worker or a missing portion interrupts work. Moving another piece of meat into the rack cannot inherit elapsed time. The shop can buy the ration at 11,999. Under steady demand the curer sells one portion every two days. A player may observe both stages, affect access or inventory and fill the shop's bid. The private rack has no new player crafting action.
+
+**Clearing the shop.** If a waiting carrier at the same counter blocks the only path, the two workers can book a short walk aside and a gathering trip together. The idle carrier actually moves, waits off the route and goes back. Each person pays normal action costs. The planning preview gives no permission to step through anyone. A local worker displaced by danger must walk back to the interrupted step before advancing the saved itinerary. The closed gate still requires an approach and an opening action.
+
+**Reuse.** Pass a positive growth interval to `Stockyard.Place` to opt into `BreedingPenPart`. Leave it at zero for living yields such as frog oil. The pen owns the breeding stock and maturation rules. The gathering shift can use a counter and finished product to limit collection to open demand. `DryingRackPart` records physical custody and time, while `LocalDryingPart` owns the meat recipe. The existing sale, ownership, calendar, player request and freight systems still settle the work.
+
+[Play Mode sequence, benchmark comparisons and recovery tests](../Verification/AutonomousTrade/Renewal/Sill/Curing/README.md)
+
+## R13 · Wellmeet’s salt pan
+
+In a new renewable world the Wellmeet counter still opens with a measure for the scales and a first export. The worker starts empty. The previous 50 measures in the worker’s pack let the exchange run for about 100 days without a single harvest. Finite controls keep their opening kits. Continue loads the installations and inventories already in the save.
+
+**Walk to work.** A pan occupies a three-by-three patch of unused sand. The worker stands on the dry lip beside the pool. The pen and pan builders share `WorksitePlots`, which checks the approach, leaves a walk around the site and protects published roads and reserved cells. A town without a viable connection can have a pan with no worker. If a staffed site cannot fit, the local hold records the failure. No replacement salt appears at the counter.
+
+**Evaporate.** A separate brackish seep supplies up to four measures of brine at dawn. The player can take that liquid with a flask. At high sun a full, unfrozen, unmixed charge loses four measures and leaves one harvestable crust. That crust stops the seep from filling the bed again. The town’s drinking wells have separate stock. The day bands govern drying, with no additional weather model. The pool owns its wet coating, so an empty pan stops wetting the tile without clearing unrelated spills.
+
+**Pay for one batch.** At dusk the keeper leaves the weighing table only when the counter holds the actual meal received from Tally. The keeper checks again on arrival. Scraping costs an action and puts one measure in the worker’s pack. A failed inventory transaction restores the crust. At closing time the returned worker hands the measure to the counter in exchange for that meal. The same measure becomes the next export. Taking the meal before the scrape can cost a trip. Taking it on the return walk leaves the worker holding the salt. A different retail meal cannot settle that contract.
+
+**Add another tended site.** Derive a part from `GatheringSitePart` for the stance, available yield and transaction that uses the underlying resource. The pen requires stepping through a gate. The bed can be worked from the approach itself. `GatheringVisitPart` handles the journey, and `LocalYieldPart` handles the timed output and load. Use a separate world appointment for natural changes that continue without a worker. A barter supplier can opt into demand checks with the same market and product references the curer uses for a paid bid.
+
+[Play Mode screenshots, tests and benchmark evidence](../Verification/AutonomousTrade/Renewal/Wellmeet/README.md)

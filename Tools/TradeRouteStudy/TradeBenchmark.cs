@@ -61,6 +61,10 @@ namespace CavesOfOoo.Tests
             using var cash = Journal("accounts");
             using var days = Journal("worlds");
             using var stocks = Journal("stocks");
+            using var pans = Journal("saltworks");
+            pans.WriteLine("seed,day,staffed,brineSupplied,brineLeft,dried,ready,gathered,carried,sold,received,consumed");
+            using var curing = Journal("curing");
+            curing.WriteLine("seed,day,staffed,animals,breeders,births,culled,gathered,drying,dried,sold,gateClosed");
             visits.WriteLine("seed,day,service,windows,dispatch,accepted,home,used,back,backUsed,hold,seller,buyer,porter,stock,retain,target,tickets,completed,returnsDue,price,wages,returnPrice,returnWages,waitSince");
             cash.WriteLine("seed,day,role,id,wallet,spendable,escrow,weight,meals,tableIncome");
             days.WriteLine("seed,day,tick,advanceMS,zones,appointments,live,archived,drams,change,watchBookings,discounts,roasts,reclaimed,oilBatches,inkBatches,spikeBatches,oilHarvest,pulpHarvest,resinHarvest,meatHarvest,saltHarvest,fruitHarvest,fruitHeld,travelling");
@@ -189,6 +193,39 @@ namespace CavesOfOoo.Tests
                     + $"{Harvest("FrogOil")},{Harvest("SootrootPulp")},{Harvest("PitchpodResin")},{Harvest("RawMeat")},{Harvest("PaleSalt")},{Harvest("Starapple")},{fruit},"
                     + $"{world.GetPart<JourneySchedulePart>().Workers.Count}");
                 Assert.AreEqual(opening, money, at);
+                var gate = map.GetZone(TradeFounding.Sill).GetReadOnlyEntitiesWithPart<BreedingPenPart>()
+                    .SingleOrDefault(g => g.GetPart<TendedPenPart>().Species == "DomesticRabbit");
+                if (gate != null)
+                {
+                    var herd = gate.GetPart<BreedingPenPart>();
+                    var stock = gate.GetPart<TendedPenPart>().Stock().ToList();
+                    var job = world.GetPart<LocalDryingPart>();
+                    int raw = gate.GetPart<LocalYieldPart>()?.Gathered ?? 0;
+                    int drying = Units(job?.Rack, "RawMeat"), made = job?.Batches ?? 0;
+                    int sold = job == null ? 0 : Supply.Sold;
+                    int breeders = stock.Count(a => a.HasTag("Breeder"));
+                    bool shut = gate.GetPart<DoorPart>().IsClosed;
+                    curing.WriteLine($"{at},{(job == null ? 0 : 1)},{stock.Count},{breeders},{herd.Births},{herd.Culled},{raw},{drying},{made},{sold},{shut}");
+                    Assert.AreEqual(2, breeders, at);
+                    Assert.AreEqual(3 + herd.Births - herd.Culled, stock.Count, at);
+                    Assert.AreEqual(herd.Culled, raw, at);
+                    Assert.AreEqual(raw, made + drying + Units(job?.Worker, "RawMeat"), at);
+                    Assert.AreEqual(made, sold + Units(job?.Worker, "DriedMeat"), at);
+                }
+                if (world.GetPart<EvaporationCyclePart>() is { } cycle)
+                {
+                    var pan = cycle.Source;
+                    var bed = pan.GetPart<EvaporationBedPart>();
+                    var receipt = swap?.Away.GetPart<BarterDemandPart>();
+                    var supply = world.Parts.OfType<MarketSupplyPart>().SingleOrDefault(m => m.Goods == "PaleSalt");
+                    int left = pan.GetPart<LiquidPoolPart>().Volume, ready = bed.Crusted ? 1 : 0;
+                    int scraped = Harvest("PaleSalt"), carried = Units(supply?.Seller, "PaleSalt"), sold = supply?.Sold ?? 0;
+                    pans.WriteLine($"{at},{(supply == null ? 0 : 1)},{bed.Supplied},{left},{bed.Dried},{ready},{scraped},{carried},{sold},{receipt?.Received ?? 0},{receipt?.Consumed ?? 0}");
+                    Assert.AreEqual(bed.Supplied, left + bed.Dried * bed.Charge, at);
+                    Assert.AreEqual(bed.Dried, scraped + ready, at);
+                    Assert.AreEqual(scraped, sold + carried, at);
+                    Assert.AreEqual(sold, receipt?.Consumed ?? 0, at);
+                }
                 if (export && day == end - 10)
                 {
                     using var file = new FileStream(Path.Combine(output, "benchmark.session"), FileMode.CreateNew);
