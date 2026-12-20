@@ -206,7 +206,7 @@ namespace CavesOfOoo.Tests
                 var env=AttachEnvironment(f);f.Renderer.SetZone(f.Input.CurrentZone);f.Renderer.ApplyWorldPresentation(WorldPresentationMode.Flat16x24,false);
                 Village3DSettings.Enabled=false;
                 var ui=f.Root.AddComponent<PauseMenuUI>();f.Input.PauseMenuUI=ui;ui.Controller.Open();ui.Controller.ClickSelect(PauseMenuController.GraphicsIndex,null,null);
-                Assert.AreEqual(11,ui.Controller.VisibleItemCount);
+                Assert.AreEqual(12,ui.Controller.VisibleItemCount);
                 int model=MenuConstant("Previous3DIndex"),sprites=MenuConstant("PreviousSpritesIndex");
                 StringAssert.Contains("Previous 3D",ui.Controller.GetItemLabel(model));StringAssert.Contains("Previous sprites",ui.Controller.GetItemLabel(sprites));
                 ui.Controller.ClickSelect(model,null,null);Assert.True(Village3DSettings.Enabled);Assert.AreEqual(1,PlayerPrefs.GetInt(Village3DSettings.PreferenceKey));
@@ -255,9 +255,9 @@ namespace CavesOfOoo.Tests
             var fg=Make("Menu text");fg.transform.SetParent(grid.transform);var bg=Make("Menu background");bg.transform.SetParent(grid.transform);
             var ui=Make("Presentation popup").AddComponent<PauseMenuUI>();ui.Tilemap=fg.AddComponent<Tilemap>();ui.BgTilemap=bg.AddComponent<Tilemap>();
             ui.Controller=new PauseMenuController();ui.Controller.Open();ui.Controller.ClickSelect(PauseMenuController.GraphicsIndex,null,null);
-            Assert.AreEqual(11,ui.Controller.VisibleItemCount);
+            Assert.AreEqual(12,ui.Controller.VisibleItemCount);
             for(int i=0;i<ui.Controller.VisibleItemCount;i++)Assert.LessOrEqual(ui.Controller.GetItemLabel(i).Length,24,"Label must remain inside 28-column popup.");
-            Invoke(ui,"Render");Assert.AreEqual(28*16,Count(ui.BgTilemap)); // Eleven rows, four border/title rows, one hint row.
+            Invoke(ui,"Render");Assert.AreEqual(28*17,Count(ui.BgTilemap)); // Twelve rows, four border/title rows, one hint row.
             ui.Controller.Back();Invoke(ui,"Render");Assert.AreEqual(28*(PauseMenuController.ItemCount+5),Count(ui.BgTilemap));
             ui.Controller.Close();Invoke(ui,"ClearAll");Assert.Zero(Count(ui.Tilemap));Assert.Zero(Count(ui.BgTilemap));
         }

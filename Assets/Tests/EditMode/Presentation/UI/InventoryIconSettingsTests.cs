@@ -157,7 +157,7 @@ namespace CavesOfOoo.Tests
         public void NavigationBackAndClosedClickDoNotChangeOrPersistIcons()
         {
             var menu = GraphicsMenu(null);
-            Assert.AreEqual(11, menu.VisibleItemCount);
+            Assert.AreEqual(12, menu.VisibleItemCount);
             menu.HoverSelect(PauseMenuController.ItemIconsIndex);
             Assert.True(menu.Tick(new KeyProbe(KeyCode.DownArrow), null, null));
             Assert.AreEqual(PauseMenuController.GraphicsBackIndex, menu.SelectedIndex);

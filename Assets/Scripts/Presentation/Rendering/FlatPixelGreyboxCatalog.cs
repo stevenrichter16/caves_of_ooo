@@ -76,6 +76,7 @@ namespace CavesOfOoo.Rendering
         private readonly Sprite[] _sprites;
         private readonly FlatPixelOpeningArtCatalog _openingArt;
         private FlatPixelFallbackCatalog _glyphFallback;
+        private HoneyBankGoods _honeyBank;
         private FlatPixelWorldMapCatalog _worldMapArt;
         private FlatPixelBoundaryCatalog _boundaryArt;
         private FlatPixelOpeningGroundCatalog _groundArt;
@@ -1771,6 +1772,16 @@ namespace CavesOfOoo.Rendering
                 ObserveSupply(zone, cell, owner, foreground, true);
             if (local && !fallback.Remembered && ServiceSubject(owner))
                 ObserveService(zone, cell, owner, foreground);
+            if (!fallback.Remembered && cell.IsVisible)
+            {
+                if (_loadOptionalResources && zone.HasHoneyBank && (orchardNative || owner?.BlueprintName == "BerryBush")
+                    && (_honeyBank ??= new HoneyBankGoods()).Resolve(owner) is { } fruit)
+                {
+                    foreground = fruit;
+                    foregroundColor = Color.white;
+                    native = true;
+                }
+            }
             bool harnessCue = native && !fallback.Remembered && owner?.HasPart<CartHarnessPart>() == true
                 && FieldOpportunityAppearance.TryGet(zone, owner, out _, out _);
             if (harnessCue) foregroundColor = fallback.ForegroundColor;
@@ -1788,6 +1799,11 @@ namespace CavesOfOoo.Rendering
         {
             sprite = null; tint = Color.white;
             if (_disposed || !FlatPixelFallbackCatalog.IsCurrentGraph(zone)) return false;
+            if (_loadOptionalResources && zone.HasHoneyBank && subject != null && subject.SpatialZone == zone
+                && zone.GetEntityCell(subject) is { IsVisible:true, Explored:true } cell && cell.X == x && cell.Y == y
+                && FlatPixelFallbackCatalog.CurrentOwner(zone,cell,subject,out _)
+                && (_honeyBank ??= new HoneyBankGoods()).Resolve(subject) is { } goods)
+            { sprite = goods.sprite; return true; }
             if (FlatPixelOpeningArtCatalog.HasPortableCropRole(subject))
             {
                 if (_openingArt.TryResolvePortableCrop(subject, out var cropTile))
@@ -2925,6 +2941,7 @@ namespace CavesOfOoo.Rendering
             _hedgeArt?.Dispose();
             _hedgeArt = null;
             _sillEnvelopeArt?.Dispose();
+            _honeyBank?.Dispose();
             _spreadEnvironmentArt?.Dispose();
             _spreadSiteArt?.Dispose();
             _spreadSiteArt = null;

@@ -69,7 +69,7 @@ namespace CavesOfOoo.Rendering
         private void BeginUpperFloor(Zone zone)
         {
             if (zone?.UpperLayout==null) zone=null;
-            if (zone==upperZone) return;
+            if (zone==upperZone && (zone==null || upperArt.Preview==ArchwayArt.PreviewEnabled)) return;
             DisposeUpperFloor();
             if (zone==null) return;
             upperZone=zone;

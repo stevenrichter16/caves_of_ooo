@@ -83,11 +83,21 @@ namespace CavesOfOoo.Rendering
                 hideFlags=HideFlags.HideAndDontSave
             };
             var pixels=new Color32[Stride*rows*frameHeight];
+            bool planted=zone.HasHoneyBank && TryHoneyBank(layout);
             int first=Zone.Width;
             if(farm) foreach(var pair in layout.Supports) first=Math.Min(first,pair.Key.x);
             foreach (var entry in layout.Supports)
             {
                 var (x,y)=entry.Key;
+                if (planted)
+                {
+                    if (layout.TryStair(x,y,out var landing) && landing.y>y)
+                    {
+                        new Painter(pixels,tiles.Count,frameHeight).Threshold();
+                        Floor.Add(landing,Frame());
+                    }
+                    continue;
+                }
                 var surface=new Painter(pixels,tiles.Count,frameHeight);
                 int style=entry.Value==UpperSupport.Span && (zone.HasHeadgate || zone.HasFarmstead || zone.HasThornstep || zone.HasLarkspur) ? 3
                     : zone.HasFarmstead ? zone.FarmsteadKind : zone.HasGleanbank ? 4 : 0;
@@ -349,6 +359,7 @@ namespace CavesOfOoo.Rendering
                 }
             }
             if(zone.HasDunePass || zone.HasFirebreak) MakeDuneTiles(pixels,layout);
+            if (Preview && !zone.HasHoneyBank) BuildPlatformPreview(zone, pixels);
             sheet.SetPixels32(pixels);
             sheet.Apply(false,true);
         }
@@ -384,6 +395,7 @@ namespace CavesOfOoo.Rendering
                 foreach(var piece in bin.Contents)if(piece.BlueprintName=="SalvagedTimber")return wheelBin[1];
                 return wheelBin[2];
             }
+            if(honey?.Resolve(e) is Tile goods)return goods;
             if(rill!=null && RillItem(e) is Tile cargo)return cargo;
             if(supplies!=null && LarkspurItem(e) is Tile supply)return supply;
             if(garden!=null)
@@ -450,6 +462,7 @@ namespace CavesOfOoo.Rendering
         public void Dispose()
         {
             kitchen?.Dispose();
+            honey?.Dispose();
             static void Drop(Object o)
             {
                 if (!o) return;
@@ -458,6 +471,7 @@ namespace CavesOfOoo.Rendering
             foreach (var t in tiles) { Drop(t.sprite); Drop(t); }
             foreach (var t in icons.Values) Drop(t);
             Drop(sheet);
+            Drop(previewSheet);
         }
 
         readonly partial struct Painter

@@ -30,9 +30,10 @@ namespace CavesOfOoo.Rendering
         public const int WorldShadowsIndex = 6;
         public const int WorldDetailIndex = 7;
         public const int SpellEffectsIndex = 8;
-        public const int ItemIconsIndex = 9;
-        public const int GraphicsBackIndex = 10;
-        public const int GraphicsItemCount = 11;
+        public const int PlatformArtIndex = 9;
+        public const int ItemIconsIndex = 10;
+        public const int GraphicsBackIndex = 11;
+        public const int GraphicsItemCount = 12;
         private static readonly float[] ResolutionChoices = { 1f, .75f, .5f };
         private static readonly string[] MainLabels = { "Save game", "Load game", "Controls", "Graphics", "Audio", "Quit" };
 
@@ -128,6 +129,7 @@ namespace CavesOfOoo.Rendering
                 case WorldShadowsIndex: return (flat ? "Previous shadows: " : "World shadows: ") + (Village3DSettings.ShadowsEnabled ? "On" : "Off");
                 case WorldDetailIndex: return (flat ? "Previous detail: " : "World detail: ") + (Village3DSettings.LowDetail ? "Low" : "Full");
                 case SpellEffectsIndex: return "Spell effects: " + SpellFxSettings.Mode;
+                case PlatformArtIndex: return "Platforms: " + (ArchwayArt.PreviewEnabled ? "Polished" : "Original");
                 case ItemIconsIndex: return "Item icons: " + (InventoryIconSettings.Enabled ? "On" : "Off");
                 default: return "Back";
             }
@@ -317,6 +319,11 @@ namespace CavesOfOoo.Rendering
         {
             switch (SelectedIndex)
             {
+                case PlatformArtIndex:
+                    ArchwayArt.PreviewEnabled = !ArchwayArt.PreviewEnabled;
+                    ZoneRenderHooks.MarkFullDirty("Platforms.Preview");
+                    ViewRevision++;
+                    return;
                 case ItemIconsIndex:
                     InventoryIconSettings.Enabled = !InventoryIconSettings.Enabled;
                     InventoryIconSettings.Save();
