@@ -19,7 +19,7 @@ namespace CavesOfOoo.Core
         internal static int Wear(long hp,int maximum)
             => hp<=0 ? -1 : hp*2<=maximum ? 2 : hp<maximum ? 1 : 0;
 
-        static Entity FloorBlock(EntityFactory factory,Deck deck)
+        internal static Entity FloorBlock(EntityFactory factory,Deck deck)
         {
             var floor=factory.CreateEntity("Floor");
             if(floor?.GetPart<RenderPart>() is not RenderPart render ||

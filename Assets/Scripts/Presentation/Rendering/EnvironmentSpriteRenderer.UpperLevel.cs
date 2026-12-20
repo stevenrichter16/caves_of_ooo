@@ -177,9 +177,9 @@ namespace CavesOfOoo.Rendering
                 {
                     // This yard has separate tied and empty sacks. The common
                     // bag frame would hide changes to the actual contents.
-                    if(upperZone.HasRillway && owner.BlueprintName is "Beehive" or "Honeycomb" or "BerryBush" or "WickrushCandle" or "Waterskin" or "WovenBasket")
+                    if((upperZone.HasRillway || upperZone.HasHoneyBank) && owner.BlueprintName is "Beehive" or "Honeycomb" or "BerryBush" or "WickrushCandle" or "Waterskin" or "WovenBasket")
                         tile=upperArt.Item(owner);
-                    else if((upperZone.HasLarkspur || upperZone.HasDroversYard) && owner.BlueprintName is "Torch" or "LanternOil" or "Antidote" or "AlchemyShelf" or "WoodenBarrel" or "Hatchet")
+                    else if((upperZone.HasLarkspur || upperZone.HasStoneYard) && owner.BlueprintName is "Torch" or "LanternOil" or "Antidote" or "AlchemyShelf" or "WoodenBarrel" or "Hatchet")
                         tile=upperArt.Item(owner);
                     else if((upperZone.HasBridleway || upperZone.HasWaypost || upperZone.HasThornstep) && owner.BlueprintName is "SalvagedTimber" or "Cistern" or "Waterskin" or "BerryBush" or "WovenBasket" or "HealingTonic")
                         tile=upperArt.Item(owner);

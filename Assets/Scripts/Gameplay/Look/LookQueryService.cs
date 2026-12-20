@@ -190,11 +190,15 @@ namespace CavesOfOoo.Core
                     {
                         bool bare=primary==null || primary.HasTag("Terrain");
                         string site=shared ? (upper ? "Crossing" : "Under the crossing") :
-                            stairs ? "Steps" : zone.HasKitchenWalk ? "Kitchen garden" : "Drovers' yard";
-                        string material=zone.HasKitchenWalk ? (stairs || shared ? "oak" : "turf") : "limestone";
+                            stairs ? "Steps" : zone.HasHoneyBank ? "Honey bank" : zone.HasWheelYard ? "Carriage stop" :
+                            zone.HasKitchenWalk ? "Kitchen garden" : "Drovers' yard";
+                        string material=zone.HasStoneYard ? "limestone" : stairs || shared ? "oak" : "turf";
                         header=$"[{x},{y}] {site} / {(bare ? material : primary.GetDisplayName())}";
-                        if(bare)summary=shared ? (upper ? "A high path crosses the lane." : "The lane continues under the crossing.") :
+                        if(bare)summary=zone.HasHoneyBank && shared ? (upper ? "Oak boards pass above the hedge and trail." : "Planks cross overhead.") :
+                            shared ? (upper ? "A high path crosses the lane." : "The lane continues under the crossing.") :
                             stairs ? "Broad steps lead up to the landing." :
+                            zone.HasHoneyBank ? "Clover grows along the edge of the hive beds." :
+                            zone.HasWheelYard ? "Cart wheels have worn the limestone smooth." :
                             zone.HasKitchenWalk ? "Thick roots hold the growing beds above the path." :
                             "Sledge runners have scored the paving.";
                     }

@@ -6,14 +6,19 @@ namespace CavesOfOoo.Core
     public partial class Zone
     {
         const string BridleMarker="Spread.Bridleway";
-        public bool HasKitchenWalk {get; private set;}
-        public bool HasDroversYard {get; private set;}
-        public bool HasBridleway=>HasKitchenWalk || HasDroversYard;
+        // Values 1 and 2 are already present in saved kitchen and spring visits.
+        enum BridleSite { None, Kitchen=1, Drovers=2, HoneyBank=3, WheelYard=4 }
+        BridleSite bridleSite;
+        public bool HasKitchenWalk=>bridleSite==BridleSite.Kitchen;
+        public bool HasDroversYard=>bridleSite==BridleSite.Drovers;
+        public bool HasHoneyBank=>bridleSite==BridleSite.HoneyBank;
+        public bool HasWheelYard=>bridleSite==BridleSite.WheelYard;
+        public bool HasStoneYard=>HasDroversYard || HasWheelYard;
+        public bool HasBridleway=>bridleSite!=BridleSite.None;
 
-        void RegisterBridleway(UpperLevelLayout plan,bool kitchen)
+        void RegisterBridleway(UpperLevelLayout plan,BridleSite kind)
         {
-            HasKitchenWalk=kitchen;
-            HasDroversYard=!kitchen;
+            bridleSite=kind;
             RegisterSurfaceAccess(plan);
             foreach(var at in surfaceAccess)GenReservedCells.Add(at);
         }
@@ -24,6 +29,12 @@ namespace CavesOfOoo.Core
                ZoneID is "Overworld.9.14.0" or "Overworld.8.7.0")return;
             var e=world.Exploration?.Find(ZoneID);
             if(e?.PlacementEligible!=true)return;
+            bool orchard=e.Family==SpreadExplorationFamily.None && SpreadHedgerowLayout.Eligible(ZoneID,e.Topology);
+            if(orchard || e.Family==SpreadExplorationFamily.RoadSpill && SpreadOldRoadBuilder.Eligible(e))
+            {
+                FinishSheafgate(world,e,orchard);
+                return;
+            }
             bool kitchen=e.Family==SpreadExplorationFamily.WaysideKitchen &&
                          SpreadHedgerowLayout.Eligible(ZoneID,e.Topology);
             if(!kitchen && !(e.Family==SpreadExplorationFamily.None && SpreadOldRoadBuilder.Eligible(e)))return;
@@ -154,7 +165,7 @@ namespace CavesOfOoo.Core
                 if(!CheckSpreadWalk(p,plan,west,dry,first))return false;
                 foreach(var c in UpperCells)
                     if(GetCell(c.X,c.Y).IsFoundation)GetCell(c.X,c.Y).Objects[0].SetIntProperty(BridleMarker,kitchen ? 1 : 2);
-                RegisterBridleway(plan,kitchen);
+                RegisterBridleway(plan,kitchen ? BridleSite.Kitchen : BridleSite.Drovers);
                 keep=true;
                 return true;
             }

@@ -87,8 +87,8 @@ Each row came from a fresh detached world at seed 65, with normal population, in
 | (7,2) | Fallow | 1 | 0 | 0 | 0 / 0 | [Gate corrected](../Rillway/gate.png) | [Berry stand and hive walk](../Rillway/README.md) |
 | (8,2) | Hedgerow | 1 | 0 | 0 | 0 / 0 | [Compared](../Bridleway/garden.png) | [Grain, berries and two crossings](../Bridleway/README.md) |
 | (9,2) | OldRoad | 0 | 0 | 0 | 0 / 0 | [Compared](../Bridleway/road.png) | [Loading shed and watering stop](../Bridleway/README.md) |
-| (10,2) | OldRoad | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
-| (11,2) | Hedgerow | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
+| (10,2) | OldRoad | 0 | 0 | 0 | 0 / 0 | [Compared](../Sheafgate/road.png) | [Twin carriage yards](../Sheafgate/README.md) |
+| (11,2) | Hedgerow | 0 | 0 | 0 | 0 / 0 | [Compared](../Sheafgate/honey.png) | [Hive beds and two crossings](../Sheafgate/README.md) |
 | (8,3) | FieldStrips | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (9,3) | RiverMeadow | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (10,3) | RiverMeadow | 1 | 0 | 0 | 0 / 0 | Pending | Pending |

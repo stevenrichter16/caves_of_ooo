@@ -12,7 +12,7 @@ namespace CavesOfOoo.Rendering
         {
             // Hazel hurdles hold back the turf on the exposed face only.
             // Scuffed earth and straw are level with the grass on the top.
-            internal void DrawHeadgate(UpperLevelLayout layout,int x,int y,bool packing)
+            internal void DrawHeadgate(UpperLevelLayout layout,int x,int y,bool packing,bool clover=false)
             {
                 bool west=!layout.TrySupport(x-1,y,out _), east=!layout.TrySupport(x+1,y,out _);
                 bool back=!layout.TrySupport(x,y-1,out _), front=!layout.TrySupport(x,y+1,out _);
@@ -40,6 +40,19 @@ namespace CavesOfOoo.Rendering
                             Fill(i-1,j,3,1,worn ? 0xd6aa50 : 0x415c17);
                             Dot(i-1,j+1,worn ? 0xf0c86b : 0x8caf3b);
                         }
+                    }
+                    // Small clusters just inside the verge. Leave the stair
+                    // landings and the worn centre of the bank unmarked.
+                    if(clover && !stair && i>=3 && i<=W-4 && (back || front) && Fleck(u/2,y)%5==0 && i%2==0)
+                    {
+                        int stem=back ? end-9 : Lift+toe+3;
+                        int petal=Fleck(u,y)%3==0 ? 0xf0e1ad : 0xd89899;
+                        Fill(i,stem,1,4,0x37511d);
+                        Fill(i-2,stem+1,2,1,0xaaba49);
+                        Dot(i+1,stem+2,0x435c1e);
+                        Fill(i-1,stem+3,3,2,petal);
+                        Dot(i,stem+5,0xfbf0d4);
+                        Dot(i,stem+3,0xad5e44);
                     }
                     if(!front) continue;
                     int peg=(u+2)%13;

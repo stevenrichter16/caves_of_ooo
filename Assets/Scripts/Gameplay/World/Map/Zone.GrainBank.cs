@@ -13,9 +13,9 @@ namespace CavesOfOoo.Core
             {
                 if (pair.Value != UpperSupport.Solid) continue;
                 var ground = GetCell(pair.Key.x, pair.Key.y);
-                if(ground.Objects.Count==1 && ground.Objects[0].GetIntProperty(BridleMarker) is 1 or 2)
+                if(ground.Objects.Count==1 && ground.Objects[0].GetIntProperty(BridleMarker) is >=1 and <=4)
                 {
-                    RegisterBridleway(UpperLayout,ground.Objects[0].GetIntProperty(BridleMarker)==1);
+                    RegisterBridleway(UpperLayout,(BridleSite)ground.Objects[0].GetIntProperty(BridleMarker));
                     return;
                 }
                 if(ground.Objects.Count==1 && ground.Objects[0].GetIntProperty(RillMarker) is 1 or 2)
