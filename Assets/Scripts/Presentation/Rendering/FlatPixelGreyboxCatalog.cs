@@ -2324,7 +2324,8 @@ namespace CavesOfOoo.Rendering
                     if (_glyphFallback == null) _glyphFallback = new FlatPixelFallbackCatalog();
                     _groveSinkholeFloorArt = new FlatPixelShallowCavesCatalog(null,
                         Resources.Load<Texture2D>(FlatPixelBeatingMaterialsCatalog.ResourcePath),
-                        null, null, null, null, _glyphFallback).AdmittingGroveSinkholeFloors();
+                        null, null, null, null, _glyphFallback,
+                        Resources.Load<Texture2D>(FlatPixelSillEnvelopeCatalog.EnvironmentResourcePath)).AdmittingGroveSinkholeFloors();
                 }
                 return _groveSinkholeFloorArt;
             }

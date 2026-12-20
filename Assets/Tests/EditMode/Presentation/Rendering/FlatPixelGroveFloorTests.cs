@@ -19,6 +19,42 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(Tile.ColliderType.None,tile.colliderType);
         }
 
+        [TestCase("Overworld.5.4.0","SandstoneFloor")]
+        [TestCase("Overworld.4.6.0","StoneFloor")]
+        [TestCase("Overworld.2.7.0","SandstoneFloor")]
+        public void CairnUsesTheNativeStoneAndOnlyJoinsVisibleLip(string id,string floor)
+        {
+            zone=Attach(id);
+            Assert.True(Supported(zone));
+            Add(floor,X,Y);
+            Add("Grass",X+1,Y);
+            Add("Grass",X+2,Y);
+            Add("Grass",X+3,Y);
+            Add("SinkholeLip",X+1,Y);
+            var far=Add("SinkholeLip",X+2,Y);
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            WoodlandSurface(paint.GroundAt(X,Y));
+            WoodlandSurface(paint.GroundAt(X+3,Y));
+            var connected=paint.At(X+1,Y);
+            WoodlandSurface(connected);
+            Assert.True(zone.GetCell(X+1,Y).BlocksMovement());
+            Assert.False(zone.GetCell(X,Y).BlocksMovement());
+            zone.GetCell(X+2,Y).IsVisible=false;
+            paint.Dirty(X+2,Y);paint.Dirty(X+1,Y);paint.Step();
+            var broken=paint.At(X+1,Y);
+            WoodlandSurface(broken);
+            Assert.AreNotSame(connected,broken);
+            Assert.True(zone.RemoveEntity(far));
+            zone.GetCell(X+2,Y).IsVisible=true;
+            paint.Dirty(X+2,Y);paint.Dirty(X+1,Y);paint.Step();
+            Assert.AreSame(broken,paint.At(X+1,Y));
+            Assert.False(zone.GetCell(X+2,Y).BlocksMovement());
+            var (x,y,_)=WorldMap.FromZoneID(id);
+            manager.WorldMap.POIs[x,y]=null;
+            Assert.False(Supported(zone));
+        }
+
         [TestCase("RepairLinedWell")][TestCase("RepairRopeWell")]
         [TestCase("RepairClayBank")][TestCase("RepairTimberPile")][TestCase("RepairCordBundle")]
         [TestCase("DryClaySpoilHeap")][TestCase("Signpost")][TestCase("RepairWoodenGate")]

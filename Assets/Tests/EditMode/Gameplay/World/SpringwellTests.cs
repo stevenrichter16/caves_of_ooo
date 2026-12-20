@@ -154,6 +154,82 @@ namespace CavesOfOoo.Tests
             Routes(back,back.GetCell(40,12),false);
         }
 
+        static readonly string[] Mouths={"Overworld.5.4.0","Overworld.4.6.0","Overworld.2.7.0"};
+
+        [TestCase(1)][TestCase(17)][TestCase(64)][TestCase(65)][TestCase(777)]
+        public void CairnKeepsTheStoneCourtAndDescent(int seed)
+        {
+            using var scope=new DensityLootTestScope();
+            var world=OverworldZoneManager.CreateDetached(scope.Factory,seed,true);
+            int kept=0;
+            foreach(var id in Mouths)
+            {
+                var z=world.GetZone(id);
+                var stores=z.GetReadOnlyEntities().Where(e=>e.HasPart<ContainerPart>()).ToList();
+                TestContext.WriteLine($"Cairn {seed} {id} area {z.Cells.Cast<Cell>().Count(c=>c.IsFoundation)} banks {(z.UpperLayout==null?0:Feet(z).Length/2)} "+
+                    string.Join(" ",stores.Select(e=>{var c=z.GetEntityCell(e);return $"{e.BlueprintName}({c.X},{c.Y}){c.Level}:{e.GetPart<ContainerPart>().Contents.Count}";})));
+                var center=z.GetCell(40,12);
+                var low=Dry(z,center,true);
+                var stair=z.GetReadOnlyEntities().Single(e=>e.HasPart<StairsDownPart>());
+                Assert.AreSame(z.GetCell(52,12),z.GetEntityCell(stair));
+                Assert.True(low.Contains(z.GetEntityCell(stair)),id);
+                foreach(var edge in new[]{(0,12),(79,12),(40,0),(40,24)})
+                    Assert.True(low.Contains(z.GetCell(edge.Item1,edge.Item2)),id+" exit "+edge);
+                foreach(var c in z.Cells.Cast<Cell>().Where(c=>c.IsFoundation))
+                {
+                    Assert.False(c.Y>=11 && c.Y<=13 || c.X>=39 && c.X<=41 || c.X>=51 && c.X<=53,id);
+                    Assert.AreEqual("Grass",c.Objects.Single().BlueprintName);
+                }
+                if(z.UpperLayout==null)
+                {
+                    foreach(var owner in stores)
+                    {
+                        var c=z.GetEntityCell(owner);
+                        TestContext.WriteLine($"Flat {id} {owner.BlueprintName} {c.X},{c.Y} count {c.Occupants.Count} dry {low.Contains(c)} usable {Steps.Any(d=>low.Contains(z.GetCell(c.X+d.dx,c.Y+d.dy)))}");
+                    }
+                    continue;
+                }
+                Assert.True(z.HasSpringwell);
+                Routes(z,center,true);
+                Assert.True(stores.Any(e=>z.LevelOf(e)==WalkLevel.Ground));
+                Assert.AreSame(z,world.GetZone(id));
+                kept++;
+            }
+            Assert.AreEqual(3,kept,"All three cave entrances need a working bank");
+        }
+
+        [TestCaseSource(nameof(Mouths))]
+        public void CairnSavedStockAndTheReturnToTheCourt(string id)
+        {
+            using var scope=new DensityLootTestScope();
+            var world=OverworldZoneManager.CreateDetached(scope.Factory,65,true);
+            var z=world.GetZone(id);
+            world.SetActiveZone(z);
+            var load=z.GetReadOnlyEntities().First(e=>z.LevelOf(e)==WalkLevel.Upper && e.HasPart<ContainerPart>());
+            var contents=load.GetPart<ContainerPart>().Contents.Select(e=>e.ID).ToArray();
+            Assert.IsNotEmpty(contents);
+            var step=Feet(z).First();
+            z.UpperLayout.TryStair(step.X,step.Y,out var t);
+            var player=scope.Factory.CreateEntity("Player");
+            Assert.True(z.AddEntity(player,t.x,t.y,WalkLevel.Upper));
+            using var stream=new System.IO.MemoryStream();
+            GameSessionState.Capture("cairn","test",world,null,player).Save(new SaveWriter(stream));
+            stream.Position=0;
+            var saved=GameSessionState.Load(new SaveReader(stream,scope.Factory));
+            var back=saved.ZoneManager.GetZone(id);
+            Assert.True(back.HasSpringwell);
+            Assert.AreSame(back.GetCell(t.x,t.y,WalkLevel.Upper),back.GetEntityCell(saved.Player));
+            var stock=back.GetReadOnlyEntities().Single(e=>e.ID==load.ID);
+            Assert.AreEqual(WalkLevel.Upper,back.LevelOf(stock));
+            CollectionAssert.AreEqual(contents,stock.GetPart<ContainerPart>().Contents.Select(e=>e.ID));
+            Assert.True(MovementSystem.TryMove(saved.Player,back,step.X-t.x,step.Y-t.y));
+            Assert.True(back.RemoveEntity(saved.Player));
+            Assert.False(back.RemoveEntity(back.GetCell(t.x,t.y).Objects.Single()));
+            Routes(back,back.GetCell(40,12),true);
+            Assert.True(Dry(back,back.GetCell(step.X,step.Y),true).Contains(back.GetCell(52,12)));
+        }
+
+        [TestCaseSource(nameof(Mouths))]
         [TestCase(Home)]
         [TestCase("Overworld.1.0.0")][TestCase("Overworld.2.0.0")][TestCase("Overworld.7.0.0")]
         [TestCase("Overworld.0.2.0")][TestCase("Overworld.6.3.0")][TestCase("Overworld.6.4.0")]
@@ -166,7 +242,7 @@ namespace CavesOfOoo.Tests
             var z=world.GetZone(id);
             Assert.NotNull(z.UpperLayout);
             var at=WorldMap.FromZoneID(id);
-            var start=world.WorldMap.GetPOI(at.x,at.y)?.Type==POIType.Lair ? z.GetCell(44,12)
+            var start=Mouths.Contains(id) ? z.GetCell(40,12) : world.WorldMap.GetPOI(at.x,at.y)?.Type==POIType.Lair ? z.GetCell(44,12)
                 : z.GetCell(0,GrovelandsCompositionPlan.Create(id,65,Formation.Grove).WestY);
             foreach(var foot in Feet(z))
             {

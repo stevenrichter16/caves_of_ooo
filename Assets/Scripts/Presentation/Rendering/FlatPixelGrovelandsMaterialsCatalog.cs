@@ -96,6 +96,7 @@ namespace CavesOfOoo.Rendering
         }
         public static bool IsSupportedZone(Zone zone)
         {
+            if (FlatPixelSiteAdmission.IsGroveSinkholeFloor(zone)) return true;
             if (zone?.ZoneID == null || !coordinates.TryGetValue(zone.ZoneID, out var point)) return false;
             var manager = WorldLocationContext.For(zone);
             if (manager?.CachedZones == null || !manager.CachedZones.TryGetValue(zone.ZoneID, out var current)

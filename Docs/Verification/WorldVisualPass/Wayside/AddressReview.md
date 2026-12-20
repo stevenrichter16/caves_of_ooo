@@ -21,7 +21,7 @@ Each row came from a fresh detached world at seed 65, with normal population, in
 
 ## Grovelands
 
-[Stillwater](../Stillwater/README.md) revisited seven Tendril Fens. Each Play entry gives the number of banks crossed on foot in the sequential player visit. The original geometry columns remain as recorded before this pass. [Bough](../Bough/README.md) covers the 13 Grove addresses, including two confirmed lairs. [Bract](../Bract/README.md) covers the 11 Fruiting Walls. [Windrow](../Windrow/README.md) covers the six Composting Fields. Six special addresses remain to check here.
+[Stillwater](../Stillwater/README.md) revisited seven Tendril Fens. Each Play entry gives the number of banks crossed on foot in the sequential player visit. The original geometry columns remain as recorded before this pass. [Bough](../Bough/README.md) covers the 13 Grove addresses, including two confirmed lairs. [Bract](../Bract/README.md) covers the 11 Fruiting Walls. [Windrow](../Windrow/README.md) covers the six Composting Fields. [Cairn](../Cairn/README.md) covers all three named cave mouths. Morrowfast, Cinderhold and the protected Woven Doll remain.
 
 | Address | Layout or site | Down | Top | Sections | Open / stairs | Ground | Play |
 |---|---|---:|---:|---:|---:|---|---|
@@ -43,7 +43,7 @@ Each row came from a fresh detached world at seed 65, with normal population, in
 | (6,3) | Grove | 1 | 10 | 1 | 2 / 2 | [Compared](../Bough/f63.png) | [1 walked](../Bough/README.md#foreground-walks) |
 | (7,3) | TendrilFen | 1 | 14 | 1 | 2 / 2 | [Compared](../Stillwater/fork.png) | [2 walked](../Stillwater/README.md#foreground-walks) |
 | (0,4) | CompostingField | 1 | 44 | 2 | 4 / 4 | [Compared](../Windrow/d04.png) | [2 walked](../Windrow/README.md#foreground-walks) |
-| (5,4) | the Deepest Cathedral | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
+| (5,4) | the Deepest Cathedral | 1 | 0 | 0 | 0 / 0 | [Compared](../Cairn/cat.png) | [2 walked](../Cairn/README.md#foreground-walks) |
 | (6,4) | Grove | 1 | 12 | 1 | 2 / 2 | [Compared](../Bough/g64.png) | [1 walked](../Bough/README.md#foreground-walks) |
 | (7,4) | FruitingWall | 1 | 8 | 1 | 2 / 2 | [Compared](../Bract/d74.png) | [1 walked](../Bract/README.md#foreground-walks) |
 | (0,5) | Grove | 1 | 12 | 1 | 2 / 2 | [Compared](../Bough/h05.png) | [1 walked](../Bough/README.md#foreground-walks) |
@@ -54,12 +54,12 @@ Each row came from a fresh detached world at seed 65, with normal population, in
 | (1,6) | Woven Doll | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (2,6) | CompostingField | 1 | 0 | 0 | 0 / 0 | [Compared](../Windrow/e26.png) | [1 walked](../Windrow/README.md#foreground-walks) |
 | (3,6) | Morrowfast | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
-| (4,6) | Olderdeep | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
+| (4,6) | Olderdeep | 1 | 0 | 0 | 0 / 0 | [Compared](../Cairn/old.png) | [2 walked](../Cairn/README.md#foreground-walks) |
 | (5,6) | FruitingWall | 0 | 0 | 0 | 0 / 0 | [Compared](../Bract/g56.png) | [1 walked](../Bract/README.md#foreground-walks) |
 | (6,6) | Cinderhold | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (0,7) | FruitingWall | 0 | 0 | 0 | 0 / 0 | [Compared](../Bract/h07.png) | [1 walked](../Bract/README.md#foreground-walks) |
 | (1,7) | Grove | 0 | 0 | 0 | 0 / 0 | [Compared](../Bough/j17.png) | [1 walked](../Bough/README.md#foreground-walks) |
-| (2,7) | Ginmere | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
+| (2,7) | Ginmere | 1 | 0 | 0 | 0 / 0 | [Compared](../Cairn/gin.png) | [2 walked](../Cairn/README.md#foreground-walks) |
 | (4,7) | Grove | 0 | 0 | 0 | 0 / 0 | [Compared](../Bough/k47.png) | [2 walked](../Bough/README.md#foreground-walks) |
 | (5,7) | FruitingWall | 1 | 0 | 0 | 0 / 0 | [Compared](../Bract/i57.png) | [1 walked](../Bract/README.md#foreground-walks) |
 | (0,8) | TendrilFen | 1 | 8 | 1 | 2 / 2 | [Compared](../Stillwater/tail.png) | [2 walked](../Stillwater/README.md#foreground-walks) |

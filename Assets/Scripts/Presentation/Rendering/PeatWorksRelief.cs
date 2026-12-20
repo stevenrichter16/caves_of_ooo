@@ -376,6 +376,9 @@ namespace CavesOfOoo.Rendering
                         && flat.Owner?.BlueprintName=="GroveSeep"
                         ? PeatWorksPalette.WetRim : PeatWorksPalette.FenWater(current.DryEdges,x,y));
                 }
+                else if(flat.LocalGround && flat.GroundKind==FlatPixelGreyboxGround.StoneFloor &&
+                    CairnSite(zone) is int site && site>=0)
+                    ground=At(PeatWorksPalette.CairnFloor+site*12+Pattern(x,y)%12);
                 else if(slice==0 && flat.LocalGround && flat.GroundKind==FlatPixelGreyboxGround.Ground)
                     GroveGround(zone,x,y,flat.GroundTile,ref ground);
                 if(slice>0 && flat.LocalGround && flat.GroundKind==FlatPixelGreyboxGround.Ground

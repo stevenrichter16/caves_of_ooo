@@ -1342,6 +1342,8 @@ namespace CavesOfOoo.Core
                 SlipEastLighting.Install(this, zone);
                 sumphold?.InstallCargo(zone);
                 MireFieldSites.SealRoster(zone);
+                if (AreaCompositionScope.IsGroveMouth(zoneID,WorldMap) && !LairStacks.HasSavedColumn(this,zoneID))
+                    zone.FinishCairn();
                 if (zone.PendingCauseway!=null) zone.FinishCauseway();
                 if (zone.PendingBogFace!=null) zone.FinishBogFace(Factory);
                 if (zone.PendingCopse!=null) zone.FinishCopse(Factory);

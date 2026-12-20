@@ -62,7 +62,7 @@ The [seed 65 inventory](Verification/WorldVisualPass/Wayside/AddressReview.md) r
 
 | Biome | Addresses to check | Previously sampled | Ground graphics review | Playable height review |
 |---|---:|---:|---|---|
-| [Grovelands](Verification/WorldVisualPass/Wayside/AddressReview.md#grovelands) | 43 | 39 | [Seven Tendril Fens](Verification/WorldVisualPass/Stillwater/README.md), [thirteen Groves](Verification/WorldVisualPass/Bough/README.md), [eleven Fruiting Walls](Verification/WorldVisualPass/Bract/README.md) and [six Composting Fields](Verification/WorldVisualPass/Windrow/README.md) compared at desktop zoom | 37 revisited, 6 pending. Opening inventory had 19 raised and 24 flat. |
+| [Grovelands](Verification/WorldVisualPass/Wayside/AddressReview.md#grovelands) | 43 | 39 | [Seven Tendril Fens](Verification/WorldVisualPass/Stillwater/README.md), [thirteen Groves](Verification/WorldVisualPass/Bough/README.md), [eleven Fruiting Walls](Verification/WorldVisualPass/Bract/README.md), [six Composting Fields](Verification/WorldVisualPass/Windrow/README.md) and [three cave mouths](Verification/WorldVisualPass/Cairn/README.md) compared at desktop zoom | 40 revisited, 3 pending. Opening inventory had 19 raised and 24 flat. |
 | [Spread](Verification/WorldVisualPass/Wayside/AddressReview.md#spread) | 142 | 16 | Pending | 25 raised and 117 flat on seed 65. Play review pending. |
 | [Sodden](Verification/WorldVisualPass/Wayside/AddressReview.md#sodden) | 63 | 12 | Pending | 19 raised and 44 flat on seed 65. Play review pending. |
 | [Beating](Verification/WorldVisualPass/Wayside/AddressReview.md#beating) | 107 | 24 | Pending | 88 raised and 19 flat on seed 65. Play review pending. |
@@ -84,7 +84,11 @@ The [seed 65 inventory](Verification/WorldVisualPass/Wayside/AddressReview.md) r
 
 [Compare the fields, walk both stairs and repair the wells](Verification/WorldVisualPass/Windrow/README.md). The original terrain was present. The allotment at (2,6) still needed legible wells, repair supplies and rain collectors. Checked the new art on the old site before changing fresh generation. Four earlier raised fields and two flat ones now have eight working banks with 221 upper cells between them on seed 65. All eight were crossed on foot. The search above and below, spent row, old flat layout and repaired wells survived their respective checks. All 30 populated fields across five seeds had an accessible working bed. Keep the original inventory unchanged.
 
-340 of the initial 377 addresses still need review. Inspect the six special Grovelands addresses separately. Check the Deepest Cathedral (5,4), Olderdeep (4,6) and Ginmere (2,7) for protected descents. Review Morrowfast (3,6) and Cinderhold (6,6) against the settlement builders. Preserve the Woven Doll (1,6). Keep the existing map of previous visits and check the Spread, Sodden, Beating and Stump afterward.
+### December 19 • Cairn, the three Grovelands cave entrances
+
+[Compare the three courts, open a basket and return from below](Verification/WorldVisualPass/Cairn/README.md). The Deepest Cathedral (5,4), Olderdeep (4,6) and Ginmere (2,7) had missed the woodland overhaul. First restored the ground, stonework, canopy and actors on the existing plans. Then added fresh supply banks. Crossed all six on foot on seed 65 and used each lower descent both ways. The older save kept three flat courts. First underground floors still need separate visual work, including the Cathedral's bare floor and dark placeholder tiles.
+
+337 of the initial 377 addresses remain. Review Morrowfast (3,6) and Cinderhold (6,6) against the settlement builders. Check and protect the Woven Doll (1,6). Then continue through the Spread, Sodden, Beating and Stump. [Ideas for intermittent liquid spurts](DesignLab/GROVELANDS-SEEPS.md) are design notes only.
 
 ## Review queue
 

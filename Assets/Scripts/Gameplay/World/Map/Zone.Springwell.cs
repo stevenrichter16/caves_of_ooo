@@ -8,7 +8,15 @@ namespace CavesOfOoo.Core
     {
         const string SpringMarker="Grovelands.Springwell";
         const string LairRootMarker="Grovelands.LairRootBank";
+        internal void FinishCairn()
+        {
+            if(UpperLayout==null) new GroveBanks(this).FitMouth();
+        }
+
         internal string SpringBankName(int x,int y) =>
+            ZoneID=="Overworld.5.4.0" ? "Pilgrim bank" :
+            ZoneID=="Overworld.4.6.0" ? "Shelter bank" :
+            ZoneID=="Overworld.2.7.0" ? "Shale bank" :
             GetCell(x,y).Objects[0].GetIntProperty(LairRootMarker)==1 ? "Root bank" : "Spring bank";
         internal GrovelandsCompositionPlan PendingSpring;
         internal Entity PendingGroveCache;
@@ -68,6 +76,103 @@ namespace CavesOfOoo.Core
             {
                 foreach(var d in Directions)
                     if(route.Contains(z.GetCell(c.X+d.x,c.Y+d.y,c.Level))) return true;
+                return false;
+            }
+
+            // A named sinkhole has no ordinary wilderness plan or spring.
+            // Use the actual stone court and the way down as the route roots.
+            internal GroveBanks(Zone mouth)
+            {
+                z=mouth;
+                start=z.GetCell(40,12);
+                dry=z.SurfaceReach(start,dry:true,groundOnly:true);
+            }
+
+            internal void FitMouth()
+            {
+                if(start.BlocksMovement() || Wet(start)) return;
+                foreach(var e in z.GetReadOnlyEntities())
+                {
+                    var c=z.GetEntityCell(e);
+                    if(e.HasPart<StairsDownPart>()) required.Add(c);
+                    if(e.BlueprintName is not ("WovenBasket" or "Sack" or "HollowLog")) continue;
+                    places.Add(e);
+                    if(e.GetPart<ContainerPart>()?.Contents.Count>0) stores.Add(c);
+                }
+                if(required.Count!=1 || !dry.Contains(required[0]) || stores.Count==0) return;
+                foreach(var c in stores) TraceRim(c);
+                if(OpenRim()) return;
+
+                // Stock may have landed against a trunk or border. On first
+                // generation only, allow one loose wilderness container to
+                // settle nearby, on the same side. Leave live growth alone.
+                for(int radius=1;radius<=5;radius++)
+                for(int i=0;i<stores.Count;i++)
+                {
+                    var home=stores[i];
+                    if(home.Occupants.Count!=2 || home.Objects.Count!=2 || home.IsInterior || Wet(home) ||
+                        home.Objects[0].BlueprintName!="Grass" || !places.Contains(home.Objects[1])) continue;
+                    var load=home.Objects[1];
+                    for(int dx=-radius;dx<=radius;dx++)
+                    for(int dy=-radius;dy<=radius;dy++)
+                    {
+                        if(Math.Abs(dx)+Math.Abs(dy)!=radius) continue;
+                        var spot=z.GetCell(home.X+dx,home.Y+dy);
+                        if(!Clear(spot) || !CanLift(spot) || !Clear(z.GetCell(spot.X,spot.Y-1)) ||
+                            (home.Y<12)!=(spot.Y<12) || (home.X<40)!=(spot.X<40) || !z.PlaceEntity(load,spot)) continue;
+                        stores[i]=spot;
+                        offers.Clear();
+                        TraceRim(spot);
+                        if(OpenRim()) return;
+                        z.PlaceEntity(load,home);
+                        stores[i]=home;
+                    }
+                }
+            }
+
+            void TraceRim(Cell c)
+            {
+                int along=c.X<40 ? 1:-1;
+                for(int side=-1;side<=1;side+=2)
+                for(int pass=0;pass<3;pass++)
+                {
+                    int sign=side;
+                    Offer(c,q=>
+                    {
+                        int u=(q.X-c.X)*along, v=(q.Y-c.Y)*sign;
+                        int w=Math.Abs(u);
+                        if(pass==2) return w<=3 && v>=0 && v<=2 && v+w<=4;
+                        if(pass==1) return u>=-2 && u<=6 && v>=-1 && v<=2 && w+Math.Abs(v)<=6;
+                        // Cathedral groves frame a broad gathering space
+                        // which narrows toward the open pilgrimage aisle.
+                        if(z.ZoneID=="Overworld.5.4.0")
+                            return w<=7 && v>=-1 && v<=3 && w+Math.Abs(v-1)<=7 && (v>0 || u<2);
+                        // Follow the returning tip of a shelter belt. Keep
+                        // the open court between the two ends at ground level.
+                        if(z.ZoneID=="Overworld.4.6.0")
+                            return u>=-7 && u<=5 && v>=-1 && v<=3 &&
+                                (v<=1 || u<=-2 || u>=3) && w+Math.Abs(v)<=8;
+                        // The dry bank bends around Ginmere's brush collar.
+                        int arc=(u+3)*(u+3)/13;
+                        return u>=-6 && u<=5 && v>=arc-1 && v<=arc+2 && v+w<=8;
+                    });
+                }
+            }
+
+            bool OpenRim()
+            {
+                offers.Sort((a,b)=>b.Score.CompareTo(a.Score));
+                foreach(var a in offers)
+                {
+                    if(!a.Store || a.Turf.Count<8 || a.Lift.Count>=places.Count) continue;
+                    foreach(var b in offers)
+                    {
+                        if(!b.Store || b.Turf.Count<10 || Distance(a.Anchor,b.Anchor)<17 ||
+                            a.Lift.Count+b.Lift.Count>=places.Count) continue;
+                        if(Open(a,b)) return true;
+                    }
+                    if(Open(a,null)) return true;
+                }
                 return false;
             }
 
@@ -230,7 +335,15 @@ namespace CavesOfOoo.Core
                 if(c==null || c.X<3 || c.X>=Width-3 || c.Y<2 || c.Y>=Height-2 ||
                    c==start || (c.X==40 && c.Y==12)) return false;
                 if(stock!=null) return Clear(c);
-                if(site.IsApproach(c.X,c.Y) || Distance(c,seep)<3) return false;
+                if(site==null)
+                {
+                    // Keep all four lanes, the stair approach, the native
+                    // stone ring and a strip of low ground beside it.
+                    int x=c.X-40,y=c.Y-12;
+                    if(z.GenReservedCells.Contains((c.X,c.Y)) || Math.Abs(x)<=1 || Math.Abs(y)<=1 ||
+                        Math.Abs(x-12)<=1 || x*x/196.0+y*y/49.0<=1) return false;
+                }
+                else if(site.IsApproach(c.X,c.Y) || Distance(c,seep)<3) return false;
                 if(Clear(c)) return true;
                 return !c.IsInterior && !Wet(c) && c.Occupants.Count==2 && c.Objects.Count==2 &&
                     c.Objects[0].BlueprintName=="Grass" && (red.Contains(c) || voices.Contains(c) || stores.Contains(c));
@@ -255,7 +368,7 @@ namespace CavesOfOoo.Core
                         bank.Turf.Add(n);
                     }
                 }
-                if(stock==null && red.TrueForAll(cells.Contains))
+                if(red.Count>0 && stock==null && red.TrueForAll(cells.Contains))
                 {
                     // A whole patch on one shelf would remove the low
                     // harvest. Keep one edge plant and its way out.
@@ -336,7 +449,7 @@ namespace CavesOfOoo.Core
                     if(Distance(a.foot,b.foot)<2 || Distance(a.top,b.top)<2) continue;
                     int score=Distance(a.foot,b.foot)+Distance(a.top,b.top);
                     if(a.top.X-a.foot.X!=b.top.X-b.foot.X) score+=3;
-                    if(site.Character!="young fringe" && (a.top.X==a.foot.X || b.top.X==b.foot.X)) score+=3;
+                    if(site?.Character!="young fringe" && (a.top.X==a.foot.X || b.top.X==b.foot.X)) score+=3;
                     if(score<=best) continue;
                     best=score; bank.First=a; bank.Second=b;
                 }
@@ -408,7 +521,7 @@ namespace CavesOfOoo.Core
                     }
                     z.RegisterSurfaceAccess(plan,spring:true);
                     keep=true;
-                    Diag.Record("worldgen","SpringwellOpened",payload:new {zoneId=z.ZoneID,banks=b==null ? 1 : 2,
+                    Diag.Record("worldgen",site==null?"CairnOpened":"SpringwellOpened",payload:new {zoneId=z.ZoneID,banks=b==null ? 1 : 2,
                         speaking=a.Talk || b?.Talk==true,fruit=a.Fruit+(b?.Fruit??0),store=stock!=null || a.Store || b?.Store==true,cells=plan.Count});
                     return true;
                 }

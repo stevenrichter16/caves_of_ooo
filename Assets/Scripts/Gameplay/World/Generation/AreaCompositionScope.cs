@@ -23,6 +23,19 @@ namespace CavesOfOoo.Core
             ||DrownedLedgerCompositionPlan.IsSupportedZone(id)||MarrowstyeCompositionPlan.IsSupportedZone(id)
             ||FirstTentCompositionPlan.IsSupportedZone(id)||LastCounterCompositionPlan.IsSupportedZone(id)
             ||GantryCompositionPlan.IsSupportedZone(id)||TineCompositionPlan.IsSupportedZone(id)||QuillholdCompositionPlan.IsSupportedZone(id)||TallyCompositionPlan.IsSupportedZone(id);
+        // Only these three authored surface graphs have a grove court.
+        // A missing or repurposed site and all lower floors stay independent.
+        internal static bool IsGroveMouth(string id,WorldMap map)
+        {
+            if(map==null || id is not ("Overworld.5.4.0" or "Overworld.4.6.0" or "Overworld.2.7.0")) return false;
+            var (x,y,_)=WorldMap.FromZoneID(id);
+            if(map.GetBiome(x,y)!=BiomeType.Grovelands) return false;
+            var poi=map.GetPOI(x,y);
+            return x==5 ? IsCathedralSite(poi) : x==4 ? IsOlderdeepSite(poi) :
+                poi?.Type==POIType.Sinkhole && poi.Name=="Ginmere" &&
+                SinkholeArchetypes.ForSite(poi)==SinkholeArchetype.DrownedSima;
+        }
+
         internal static bool IsCathedralSite(PointOfInterest poi)
             =>poi!=null&&poi.Type==POIType.Sinkhole&&poi.Name=="the Deepest Cathedral"
                 &&SinkholeArchetypes.ForSite(poi)==SinkholeArchetype.ChoirCathedral;

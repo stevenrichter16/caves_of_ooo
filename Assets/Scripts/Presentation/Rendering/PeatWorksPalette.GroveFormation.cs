@@ -21,6 +21,8 @@ namespace CavesOfOoo.Rendering
             AllotClay=AllotGate+3, AllotWood=AllotClay+6, AllotCord=AllotWood+5,
             AllotCloth=AllotCord+1, AllotEnd=AllotCloth+4;
 
+        internal const int CairnFloor=AllotEnd, CairnLip=CairnFloor+36, CairnEnd=CairnLip+96;
+
         private Tile GroveMotion(int slot,int poses,float frequency)
         {
             var subject=ScriptableObject.CreateInstance<SeasonalStandTile>();
@@ -105,6 +107,100 @@ namespace CavesOfOoo.Rendering
 
             // The allotment is in use even when it rains. The cut in the
             // lining and the broken hoist need different, readable outlines.
+            // Three natural stone surfaces. Keep these flat. Only the solid
+            // lip casts a shadow or has a visible face. The regular courses
+            // in the Cathedral share their joints with the next stone.
+            void DrawCairn()
+            {
+                for(int site=0;site<3;site++)
+                {
+                    bool nave=site==0,root=site==1;
+                    int baseRock=nave ? (dusk?0x625244:0xa78961) :
+                        root ? (dusk?0x474151:0x727064) : (dusk?0x354750:0x6a8580);
+                    int seam=Stipple(baseRock,Ink,8), worn=Stipple(baseRock,0xf1eab9,dusk?2:4);
+                    int gold=nave ? 0xf1bc69 : root ? 0xcb844a : 0x8bd6cd;
+                    int thread=Stipple(baseRock,gold,10);
+                    for(int v=0;v<12;v++)
+                    {
+                        Start(CairnFloor+site*12+v,721+v*31+site);
+                        Rect(0,0,W,H,baseRock);
+                        for(int j=0;j<34;j++)
+                            Span(N(W),N(H),1+N(3),Stipple(baseRock,j%2==0?worn:seam,4+N(10)));
+                        if(nave)
+                        {
+                            for(int y=0;y<H;y+=12)
+                            {
+                                int joint=y==0 ? 4:12;
+                                for(int x=0;x<W;x++)
+                                {
+                                    if(N(10)!=0)Dot(x,y,seam);
+                                    if(N(4)!=0)Dot(x,y+1,worn);
+                                }
+                                for(int k=y+1;k<y+12;k++)
+                                {
+                                    if(N(8)!=0)Dot(joint,k,seam);
+                                    if(N(3)!=0)Dot(joint+1,k,worn);
+                                }
+                                if(v%4==1)Span(joint+2,y+2,2,thread);
+                            }
+                        }
+                        else if(root && v%3!=0)
+                        {
+                            int x=2+N(6),y=6+N(7);
+                            for(int j=0;j<8;j++)
+                            {
+                                if(N(3)==0)y+=v%2==0 ? 1:-1;
+                                Dot(x+j,y,seam);
+                                if(j>1 && j<6)Dot(x+j,y-1,thread);
+                                if(j==4)Stroke(x+j,y,x+j-2,y+3,seam);
+                            }
+                        }
+                        else if(!root)
+                        {
+                            // Shale fans and gravel at Ginmere. Dry silt
+                            // leaves short banks of horizontal flakes.
+                            int x=2+N(5),y=4+N(12);
+                            for(int j=0;j<3;j++)
+                            {
+                                int px=x+N(4);
+                                Span(px,y,2+N(4),j==0 ? thread:worn);
+                                Span(px+1,y+1,2+N(3),seam);
+                                y+=2;
+                            }
+                        }
+                    }
+                    for(int form=0;form<2;form++)
+                    for(int mask=0;mask<16;mask++)
+                    {
+                        Start(CairnLip+site*32+16*form+mask,234+site*80+form*7+mask);
+                        Escarpment(mask,form+site);
+                        // The same fault line emerges through ochre scale,
+                        // woody fingers or tufts of wet blue sedge.
+                        if((mask&1)==0)
+                        {
+                            int x=form==0?4:9;
+                            if(nave)
+                            {
+                                Span(x,6,5,thread);Span(x+1,5,3,worn);
+                                Dot(x,5,gold);Span(x-2,8,2,thread);
+                            }
+                            else if(root)
+                            {
+                                Stroke(x,4,x+3,9,wood[1]);Stroke(x+3,9,x-1,15,wood[1]);
+                                Stroke(x+2,7,x+2,10,thread);Stroke(x+2,10,x+5,14,wood[2]);
+                                Dot(x+1,12,thread);
+                            }
+                            else
+                            {
+                                Stroke(x,7,x-3,4,0x2e644a);Stroke(x,7,x+2,1,0x275343);
+                                Stroke(x,7,x-1,2,thread);Stroke(x+1,7,x+4,4,thread);
+                                Dot(x+2,4,worn);
+                            }
+                        }
+                    }
+                }
+            }
+
             void DrawAllotment()
             {
                 int shade=dusk?0x261923:0x442922,wood=dusk?0x5b3b32:0x97542f;
@@ -236,6 +332,7 @@ namespace CavesOfOoo.Rendering
             {
                 DrawWallPlants();
                 DrawAllotment();
+                DrawCairn();
                 for(int v=0;v<ColumnForms;v++)
                 {
                     for(int i=0;i<PulseFrames;i++)

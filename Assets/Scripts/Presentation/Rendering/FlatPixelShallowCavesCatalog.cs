@@ -41,7 +41,7 @@ namespace CavesOfOoo.Rendering
         { admits = FlatPixelSiteAdmission.IsGinmereDescent; allowCoveredFloorReader = true; structuralOnly = true; return this; }
         /// <summary>Surface sandstone only; never lends cave bodies or ambient backing.</summary>
         internal FlatPixelShallowCavesCatalog AdmittingGroveSinkholeFloors()
-        { admits = FlatPixelSiteAdmission.IsGroveSinkholeFloor; allowCoveredFloorReader = true; floorOnly = true; return this; }
+        { admits = FlatPixelSiteAdmission.IsGroveSinkholeFloor; allowCoveredFloorReader = allowStoneFloor = true; floorOnly = true; return this; }
         /// <summary>Separate instance for the bounded authored Stillleaf descent,
         /// retaining the ordinary owners, resource and disclosure contracts.</summary>
         internal FlatPixelShallowCavesCatalog AdmittingStillleafDescent()
@@ -163,7 +163,7 @@ namespace CavesOfOoo.Rendering
                 if (!Placed(zone, cell, owner) || !VisiblePhysicalOwner(owner)) continue;
                 if (owner.BlueprintName == "SandstoneFloor")
                 { if (actual != null || floors == null || !OrdinaryFloor(owner)) return false; actual = owner; }
-                else if (allowStoneFloor && owner.BlueprintName == "StoneFloor")
+                else if (allowStoneFloor && (!floorOnly || zone.ZoneID=="Overworld.4.6.0") && owner.BlueprintName == "StoneFloor")
                 { if (actual != null || stoneFloors == null || !OrdinaryStoneFloor(owner)) return false; actual = owner; }
                 else if (zone.ZoneID == inhabitedHearthZone && owner.BlueprintName == "HearthPatch")
                 { if (!OrdinaryInhabitedHearth(owner) || ++hearths > 1 || thresholds != 0) return false; }

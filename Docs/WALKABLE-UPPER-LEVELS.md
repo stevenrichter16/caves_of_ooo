@@ -203,6 +203,12 @@ A [later art correction](Verification/WorldVisualPass/Headgate/README.md) blends
 
 If every planted row with a find would cover an approach, split a bed or take the last search off the ground, try the nearest other whole row. Move one existing, unsearched cache onto that planted line. Its chance and yield travel with it. Keep the original crop under the old spot. This only happens at first generation. Keep the eastern repair yard at (2,6) clear for its wells, gate, notice, crops and the Morrowfast delivery basket. A basket for an expedition cannot become packing stock.
 
+### Cairn · supplies outside the Grovelands cave mouths
+
+[Three stone courts](Verification/WorldVisualPass/Cairn/README.md) share a ground-level ring and an east descent. Leave the four approach lanes open. Only fit upper banks around real supplies on the outside of the court. Reserve both stairways of each bank, retain a container below and keep a clear walk from the court to the cave. The Cathedral follows the pilgrimage aisle. Olderdeep has a turning shelter belt. Ginmere bends around the brush.
+
+If no bank fits, try one loose container up to five cardinal steps away on the same side of both axes. Its contents travel with it. Keep the original spot when a candidate fails. Never change a previously generated layout. See the [liquid studies](DesignLab/GROVELANDS-SEEPS.md) for possible future interactions beyond these approaches.
+
 ## Headgate · Hedgerow
 
 A sack or crate can anchor a raised packing yard beside the cart track. Walk up from the side to unload and turn towards the field to come down the inset front steps. A separate patch can hold an existing berry bush or a hatchet, with the original ground lane between the two banks. Keep the high thorn screen, gate, crossings and harvest claims intact. The lower road still works when the sack is empty and every upper area has two stairways of its own. [See the shared gate and the long corner](Verification/WorldVisualPass/Headgate/README.md).

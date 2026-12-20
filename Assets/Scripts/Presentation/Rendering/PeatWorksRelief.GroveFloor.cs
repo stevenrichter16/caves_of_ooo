@@ -29,7 +29,12 @@ namespace CavesOfOoo.Rendering
                 gladeID = null;
                 return;
             }
-            var plan = GrovelandsCompositionPlan.Create(zone.ZoneID, seed);
+            // Authored mouths bypass wilderness. A single broad way to
+            // the east is the only shared opening in the physical rim.
+            bool mouth = FlatPixelSiteAdmission.IsGroveSinkholeFloor(zone);
+            var plan = mouth ? null : GrovelandsCompositionPlan.Create(zone.ZoneID, seed);
+            var (mx,my,_) = WorldMap.FromZoneID(zone.ZoneID);
+            bool Track(int x,int y) => mouth ? x>=52 && y>=11 && y<=13 : plan.IsApproach(x,y);
             const int stride = Zone.Width + 1;
             System.Span<byte> corners = stackalloc byte[stride * (Zone.Height + 1)];
             for (int y=0; y<=Zone.Height; y++)
@@ -37,12 +42,12 @@ namespace CavesOfOoo.Rendering
             {
                 int a = Mathf.Max(0,x-1), b = Mathf.Min(Zone.Width-1,x);
                 int c = Mathf.Max(0,y-1), d = Mathf.Min(Zone.Height-1,y);
-                int count = (plan.IsApproach(a,c)?1:0) + (plan.IsApproach(b,c)?1:0)
-                    + (plan.IsApproach(a,d)?1:0) + (plan.IsApproach(b,d)?1:0);
+                int count = (Track(a,c)?1:0) + (Track(b,c)?1:0)
+                    + (Track(a,d)?1:0) + (Track(b,d)?1:0);
                 // Light grass fringes the track. Larger shaded patches interrupt the glades.
-                int wx=plan.WorldX*Zone.Width+x, wy=plan.WorldY*Zone.Height+y;
+                int wx=mx*Zone.Width+x, wy=my*Zone.Height+y;
                 int patch=Pattern((wx+wy/4)/5,(wy+wx/6)/3);
-                bool cool=patch < 9 || plan.Canopy(x,y)>.56 && patch < 26;
+                bool cool=patch < 9 || (mouth ? patch<16 : plan.Canopy(x,y)>.56) && patch < 26;
                 corners[y*stride+x]=(byte)(count==4 ? 2 : count>0 || !cool ? 1 : 0);
             }
             duff ??= new int[Zone.Width*Zone.Height];
@@ -51,7 +56,7 @@ namespace CavesOfOoo.Rendering
             {
                 int i=y*stride+x;
                 int code = corners[i]+3*corners[i+1]+9*corners[i+stride]+27*corners[i+stride+1];
-                duff[y*Zone.Width+x]=PeatWorksPalette.MossFrame(code,Pattern(x+plan.WorldX*Zone.Width,y+plan.WorldY*Zone.Height));
+                duff[y*Zone.Width+x]=PeatWorksPalette.MossFrame(code,Pattern(x+mx*Zone.Width,y+my*Zone.Height));
             }
             gladeID=zone.ZoneID;
             gladeSeed=seed;
@@ -190,8 +195,18 @@ namespace CavesOfOoo.Rendering
                 && FlatPixelGrovelandsMaterialsCatalog.ForegroundFrame(body,zone,zone.GetCell(x,y),x,y)>=0;
         }
 
+        // Same admission as the stone reader. The rendering pass only
+        // selects materials for disclosed owners on the current visit.
+        static int CairnSite(Zone zone) => zone.ZoneID switch
+        {
+            "Overworld.5.4.0"=>0, "Overworld.4.6.0"=>1, "Overworld.2.7.0"=>2, _=>-1
+        };
+
         private int? GrovePlant(Zone zone,int x,int y,Entity owner,bool inWater)
         {
+            if(owner.BlueprintName=="SinkholeLip" && CairnSite(zone) is int site && site>=0 &&
+                SpireBody(zone,x,y,owner) is int rock)
+                return PeatWorksPalette.CairnLip+site*32+(rock-PeatWorksPalette.Rim)%32;
             if(AllotmentPiece(owner) is int tool) return tool;
             int v=(Pattern(x,y/3)+3*y)%8;
             switch(owner.BlueprintName)
