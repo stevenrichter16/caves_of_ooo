@@ -73,10 +73,10 @@ Each row came from a fresh detached world at seed 65, with normal population, in
 
 | Address | Layout or site | Down | Top | Sections | Open / stairs | Ground | Play |
 |---|---|---:|---:|---:|---:|---|---|
-| (8,0) | FieldStrips | 0 | 0 | 0 | 0 / 0 | [Compared](../Gleanbank/west.png) | [1 walked](../Gleanbank/README.md) |
-| (9,0) | Hedgerow | 1 | 11 | 1 | 2 / 2 | [Compared](../Gleanbank/crossing.png) | [2 walked](../Gleanbank/README.md) |
-| (10,0) | Hedgerow | 0 | 0 | 0 | 0 / 0 | [Compared](../Gleanbank/screen.png) | [1 walked](../Gleanbank/README.md) |
-| (11,0) | FieldStrips | 1 | 0 | 0 | 0 / 0 | [Compared](../Gleanbank/east.png) | [1 walked](../Gleanbank/README.md) |
+| (8,0) | FieldStrips | 0 | 0 | 0 | 0 / 0 | [Compared](../Holloway/west.png) | [1 walked](../Holloway/README.md) |
+| (9,0) | Hedgerow | 1 | 11 | 1 | 2 / 2 | [Compared](../Holloway/crossing.png) | [2 walked](../Holloway/README.md) |
+| (10,0) | Hedgerow | 0 | 0 | 0 | 0 / 0 | [Compared](../Holloway/kitchen.png) | [1 walked](../Holloway/README.md) |
+| (11,0) | FieldStrips | 1 | 0 | 0 | 0 / 0 | [Compared](../Holloway/east.png) | [1 walked](../Holloway/README.md) |
 | (12,0) | OldRoad | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (7,1) | Hedgerow | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (8,1) | Fallow | 0 | 0 | 0 | 0 / 0 | Pending | Pending |

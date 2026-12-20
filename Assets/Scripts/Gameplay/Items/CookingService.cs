@@ -230,7 +230,7 @@ namespace CavesOfOoo.Core
             var fields = command.Split('|');
             if (fields.Length != 5 || WorldResourceActions.Decode(fields[1]) != zone?.ZoneID
                 || !int.TryParse(fields[2], out int x) || !int.TryParse(fields[3], out int y)
-                || zone?.GetCell(x, y) is not Cell cell) return null;
+                || zone?.GetCell(x, y, zone.LevelOf(actor)) is not Cell cell) return null;
             string id = WorldResourceActions.Decode(fields[4]);
             if (string.IsNullOrEmpty(id)) return null;
             Entity target = null;

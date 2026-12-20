@@ -63,7 +63,7 @@ The [seed 65 inventory](Verification/WorldVisualPass/Wayside/AddressReview.md) r
 | Biome | Addresses to check | Previously sampled | Ground graphics review | Playable height review |
 |---|---:|---:|---|---|
 | [Grovelands](Verification/WorldVisualPass/Wayside/AddressReview.md#grovelands) | 43 | 39 | [Seven Tendril Fens](Verification/WorldVisualPass/Stillwater/README.md), [thirteen Groves](Verification/WorldVisualPass/Bough/README.md), [eleven Fruiting Walls](Verification/WorldVisualPass/Bract/README.md), [six Composting Fields](Verification/WorldVisualPass/Windrow/README.md) and [three cave mouths](Verification/WorldVisualPass/Cairn/README.md) compared at desktop zoom. [Woven Doll and Cinderhold](Verification/WorldVisualPass/Bower/README.md) compared. [Morrowfast](Verification/WorldVisualPass/Spindle/bridge.png) compared. | 43 revisited. The protected grove at (1,6) stays flat. Opening inventory had 19 raised and 24 flat. |
-| [Spread](Verification/WorldVisualPass/Wayside/AddressReview.md#spread) | 142 | 16 | [Four northern farms](Verification/WorldVisualPass/Gleanbank/README.md) | Five banks walked at four addresses. 138 addresses remain. |
+| [Spread](Verification/WorldVisualPass/Wayside/AddressReview.md#spread) | 142 | 16 | [Four northern farms](Verification/WorldVisualPass/Holloway/README.md) | Five banks walked at four addresses. 138 addresses remain. |
 | [Sodden](Verification/WorldVisualPass/Wayside/AddressReview.md#sodden) | 63 | 12 | Pending | 19 raised and 44 flat on seed 65. Play review pending. |
 | [Beating](Verification/WorldVisualPass/Wayside/AddressReview.md#beating) | 107 | 24 | Pending | 88 raised and 19 flat on seed 65. Play review pending. |
 | [Stump](Verification/WorldVisualPass/Wayside/AddressReview.md#stump) | 22 | 9 | Pending | 18 raised and 4 flat on seed 65. Play review pending. |
@@ -91,6 +91,12 @@ The [seed 65 inventory](Verification/WorldVisualPass/Wayside/AddressReview.md) r
 ### December 19 • Bower, Cinderhold and the Woven Doll
 
 [See the receiving yard, weapon rack and protected grove](Verification/WorldVisualPass/Bower/README.md). In Cinderhold (6,6) the existing mine settlement ground already rendered. Ten stocked yards fit on six fresh seeds. On seed 65, take the east stair, take or leave a tool on the rack and come down beside the office. Ground workshops and haul roads remain in use. The Woven Doll (1,6) now has woodland ground and a small bound figure. It stays flat. The Morrowfast (3,6) arrival is a reference only.
+
+### December 19 • Holloway, northern Spread revision
+
+[Compare the farms and follow the grain](Verification/WorldVisualPass/Holloway/README.md). Revisited the same four seed 65 addresses after feedback on the isolated Gleanbank platforms. Fresh generation now fits a working barn and field crossing over a cart lane, a shortcut over a living hedge, a crate aisle by the wreck, a cook's orchard and a grain terrace with a short descent to cooling coals. Removed the catch-all mound around spare loads. Keep the lower routes, gatherable resources, inhabitants and the physical state of equipment in the plan from the start. A crate or a change of height alone is not a reason to build a new terrace.
+
+All 267 targeted checks passed. Only 2/87 sampled Field Strips encounters fit these two specific plans across five seeds. Develop further job-specific forms for other layouts. Coverage remains 4/142 in the Spread, with 330/377 addresses left across the review. Next check the Old Road at (12,0), then (7,1), (8,1) and (9,1). A revisit does not add another address.
 
 ### December 19 • Gleanbank, northern Spread farms
 

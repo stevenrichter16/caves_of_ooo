@@ -19,7 +19,9 @@ namespace CavesOfOoo.Tests
             TestContext.WriteLine($"Farm {x} area {z.Cells.Cast<Cell>().Count(c=>c.IsFoundation)} "+string.Join(" ",z.GetReadOnlyEntities()
                 .Where(o=>z.LevelOf(o)==WalkLevel.Upper && o.BlueprintName!="CropRow")
                 .Select(o=>$"{o.BlueprintName}@{z.GetEntityCell(o).X},{z.GetEntityCell(o).Y}")));
-            Assert.AreEqual(x==8 || x==11,z.HasGleanbank);
+            Assert.AreEqual(x!=9,z.HasGleanbank);
+            Assert.AreEqual(x==8 ? 1 : x==10 ? 2 : 0,z.FarmsteadKind);
+            Assert.AreEqual(x==9 ? 4 : x==11 ? 3 : 2,Feet(z).Length);
             var low=Dry(z,z.GetCell(40,12),true);
             foreach(var e in z.GetReadOnlyEntities())
             {
@@ -61,6 +63,9 @@ namespace CavesOfOoo.Tests
             var state=GameSessionState.Load(new SaveReader(stream,scope.Factory));
             var loaded=state.ZoneManager.GetZone(id);
             Assert.AreEqual(z.HasGleanbank,loaded.HasGleanbank);
+            Assert.AreEqual(z.FarmsteadKind,loaded.FarmsteadKind);
+            if(loaded.HasBakehouse)
+                Assert.AreEqual("Oven",loaded.GetCell(18,9,WalkLevel.Upper).GetTopVisibleObject()?.BlueprintName);
             Assert.AreEqual(WalkLevel.Upper,loaded.LevelOf(state.Player));
             Assert.True(MovementSystem.TryMove(state.Player,loaded,spawn.X-up.x,spawn.Y-up.y));
             foreach(var f in Feet(loaded))
@@ -93,11 +98,13 @@ namespace CavesOfOoo.Tests
                 var both=Dry(z,z.GetCell(0,p.WestY),false);
                 Assert.True(low.Contains(z.GetCell(79,p.EastY)) && low.Contains(z.GetCell(p.NorthX,0)) &&
                     low.Contains(z.GetCell(p.SouthX,24)) && low.Contains(z.GetCell(40,12)),id);
-                Assert.AreEqual(2,Feet(z).Length);
+                Assert.That(Feet(z).Length,Is.InRange(2,3));
                 foreach(var c in z.Cells.Cast<Cell>().Where(c=>c.IsFoundation))
                 {
                     cells++;
-                    Assert.True(both.Contains(z.GetCell(c.X,c.Y,WalkLevel.Upper)),id);
+                    var upper=z.GetCell(c.X,c.Y,WalkLevel.Upper);
+                    if(!upper.BlocksMovement()) Assert.True(both.Contains(upper),id);
+                    else Assert.True(upper.Objects.Any(o=>o.BlueprintName is "StoneWall" or "Cistern" or "PetDog"),id);
                     Assert.AreEqual(0,c.Objects.Single().GetIntProperty("Spread.FieldWear"));
                 }
                 bool useful=false;
@@ -124,6 +131,94 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void BarnAndCartLaneHaveSeparateOccupantsAndRemovableCover()
+        {
+            using var scope=new DensityLootTestScope();
+            var world=OverworldZoneManager.CreateDetached(scope.Factory,65,true);
+            var z=world.GetZone("Overworld.8.0.0");
+            var lane=scope.Factory.CreateEntity("Player");
+            var courier=scope.Factory.CreateEntity("SariSnake");
+            Assert.True(z.AddEntity(lane,65,16));
+            Assert.True(z.AddEntity(courier,66,15,WalkLevel.Upper));
+            Assert.True(MovementSystem.TryMove(lane,z,1,0));
+            Assert.True(MovementSystem.TryMove(courier,z,0,1));
+            Assert.AreSame(z.GetCell(66,16),z.GetEntityCell(lane));
+            Assert.AreSame(z.GetCell(66,16,WalkLevel.Upper),z.GetEntityCell(courier));
+            Assert.True(MovementSystem.TryMove(courier,z,0,1));
+            Assert.True(MovementSystem.TryMove(lane,z,1,0));
+            Assert.True(MovementSystem.TryMove(lane,z,1,0));
+            var bay=z.GetCell(64,12,WalkLevel.Upper);
+            Assert.True(ShadePart.CoversFromAbove(z,bay));
+            DestructionSystem.Destroy(bay.Objects.Single(e=>e.BlueprintName=="CampAwning"),null,z,"test");
+            Assert.False(ShadePart.CoversFromAbove(z,bay));
+            Assert.True(ShadePart.CoversFromAbove(z,z.GetCell(65,12,WalkLevel.Upper)));
+            Assert.True(bay.Objects.Any(e=>e.BlueprintName=="Floor"));
+            Assert.True(z.GetCell(68,15,WalkLevel.Upper).Objects.Any(e=>e.BlueprintName=="PetDog"));
+        }
+
+        [Test]
+        public void GrainToHeatByTheWestSteps()
+        {
+            using var scope=new DensityLootTestScope();
+            var world=OverworldZoneManager.CreateDetached(scope.Factory,65,true);
+            var z=world.GetZone("Overworld.11.0.0");
+            var actor=scope.Factory.CreateEntity("Player");
+            Assert.True(z.AddEntity(actor,39,7,WalkLevel.Upper));
+            var row=z.GetCell(40,7,WalkLevel.Upper).Objects.Single(e=>e.BlueprintName=="RipeCropRow");
+            var prior=HarvestablePart.Factory;
+            try
+            {
+                HarvestablePart.Factory=scope.Factory;
+                Assert.True(BiomeAffordanceTests.Act(row,actor,z));
+                Assert.AreEqual(1,BiomeAffordanceTests.Grain(actor));
+            }
+            finally { HarvestablePart.Factory=prior; }
+            foreach(var key in "WAAWWW")
+                Assert.True(MovementSystem.TryMove(actor,z,key=='A' ? -1 : 0,key=='W' ? -1 : 0));
+            Assert.AreSame(z.GetCell(37,3),z.GetEntityCell(actor));
+            Assert.True(z.GetCell(37,2).Objects.Any(o=>o.HasPart<CampfirePart>()));
+        }
+
+        [Test]
+        public void UpperCounterCooksTheSelectedIngredientAndDrainsOnlyItsOwnWell()
+        {
+            using var scope=new DensityLootTestScope();
+            var world=OverworldZoneManager.CreateDetached(scope.Factory,65,true);
+            var z=world.GetZone("Overworld.10.0.0");
+            world.SetActiveZone(z);
+            const WalkLevel deck=WalkLevel.Upper;
+            var actor=scope.Factory.CreateEntity("Player");
+            Assert.True(z.AddEntity(actor,19,9,deck));
+            var oven=z.GetCell(18,9,deck).Objects.Single(e=>e.BlueprintName=="Oven");
+            var raw=scope.Factory.CreateEntity("Emberwheat");
+            Assert.True(actor.GetPart<InventoryPart>().AddObject(raw));
+            var c=z.GetEntityCell(oven);
+            c.Explored=c.IsVisible=true;
+            z.GetCell(c.X,c.Y).Explored=z.GetCell(c.X,c.Y).IsVisible=true;
+            var prior=MaterialReactionResolver.Factory;
+            try
+            {
+                MaterialReactionResolver.Factory=scope.Factory;
+                string cmd="CookAt|"+System.Uri.EscapeDataString(z.ZoneID)+"|18|9|"+System.Uri.EscapeDataString(oven.ID);
+                Assert.True(BiomeAffordanceTests.Act(raw,actor,z,cmd));
+                Assert.AreEqual(0,BiomeAffordanceTests.Grain(actor));
+                Assert.False(BiomeAffordanceTests.Act(raw,actor,z,cmd));
+            }
+            finally { MaterialReactionResolver.Factory=prior; }
+            Assert.True(MovementSystem.TryMove(actor,z,0,-1));
+            for(int i=0;i<5;i++) Assert.True(MovementSystem.TryMove(actor,z,-1,0));
+            var cistern=z.GetCell(14,7,deck).Objects.Single(e=>e.BlueprintName=="Cistern");
+            var well=cistern.GetPart<WellPart>();
+            for(int i=3;i>0;i--)
+            {
+                Assert.AreEqual(i,well.Stock);
+                Assert.True(BiomeAffordanceTests.Act(cistern,actor,z,"DrawWaterAtWell"));
+            }
+            Assert.False(well.HasWater);
+            Assert.False(BiomeAffordanceTests.Act(cistern,actor,z,"DrawWaterAtWell"));
+        }
+
+        [Test]
         public void WaysideCookAndWindbreakUseRealDisclosedOwners()
         {
             using var scope = new DensityLootTestScope();
@@ -134,18 +229,22 @@ namespace CavesOfOoo.Tests
             using var spread = new FlatPixelSpreadEnvironmentCatalog(fallback);
             foreach (var (x,y,id) in new[]{(18,7,"StoneWall"),(19,7,"StoneWall"),(18,9,"Oven"),(20,9,"SpreadWaysideCook")})
             {
-                var c = z.GetCell(x,y);
+                var c = z.GetCell(x,y,WalkLevel.Upper);
+                Assert.NotNull(c,id);
+                z.GetCell(x,y).Explored=z.GetCell(x,y).IsVisible=true;
                 var e = c.Objects.Single(o=>o.BlueprintName==id);
                 c.Explored = c.IsVisible = true;
-                Assert.True(spread.TryResolveForeground(z,x,y,e,out var tile),id);
+                Assert.AreSame(e,c.GetTopVisibleObject(),"Structural panel hid "+id);
+                Assert.False(spread.TryResolveForeground(z,x,y,e,out _),"Upper owner painted on ground");
                 Assert.True(spread.TryGetSubjectSprite(z,e,x,y,out var sprite));
-                Assert.AreSame(tile.sprite,sprite);
+                Assert.NotNull(sprite);
                 Assert.False(spread.TryGetSubjectSprite(z,e,x+1,y,out _));
                 c.IsVisible = false;
                 Assert.False(spread.TryResolveForeground(z,x,y,e,out _));
                 Assert.False(spread.TryGetSubjectSprite(z,e,x,y,out _));
                 c.IsVisible = true;
                 e.Properties.Remove(SpreadExplorationResidents.RoleKey);
+                Assert.False(spread.TryGetSubjectSprite(z,e,x,y,out _));
                 Assert.False(spread.TryResolveForeground(z,x,y,e,out _));
             }
         }

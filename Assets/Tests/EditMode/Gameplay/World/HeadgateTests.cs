@@ -90,6 +90,39 @@ namespace CavesOfOoo.Tests
             finally { ZoneRenderHooks.CellDirtyCallback=prior; }
         }
 
+        [Test]
+        public void CrossingWorksInBothDirectionsBeforeAndAfterRemovingTheHedge()
+        {
+            const string id="Overworld.9.0.0";
+            using var scope=new DensityLootTestScope();
+            var world=OverworldZoneManager.CreateDetached(scope.Factory,65,true);
+            var z=world.GetZone(id);
+            var p=SpreadCompositionPlan.Create(id,65,Formation.Hedgerow,world.Exploration.Find(id).Topology);
+            Check(z,p,true);
+            Assert.AreEqual(4,Feet(z).Length);
+            Assert.True(z.GetCell(38,9,WalkLevel.Upper).Objects.Any(o=>o.BlueprintName=="Crate"));
+            Assert.True(z.GetCell(49,18,WalkLevel.Upper).Objects.Any(o=>o.BlueprintName=="Crate"));
+            var hedge=z.GetCell(40,7).Objects.Single(o=>o.BlueprintName=="Hedge");
+            Assert.True(z.GetCell(40,7).BlocksMovement());
+            Assert.True(Dry(z,z.GetCell(40,12),true).Contains(z.GetCell(41,7)));
+            var player=scope.Factory.CreateEntity("Player");
+            Assert.True(z.AddEntity(player,37,7));
+            void Walk(int from,int to,int dx)
+            {
+                for(int x=from+dx;x!=to+dx;x+=dx)
+                {
+                    Assert.True(MovementSystem.TryMove(player,z,dx,0));
+                    Assert.AreSame(z.GetCell(x,7,x==to ? WalkLevel.Ground : WalkLevel.Upper),z.GetEntityCell(player));
+                }
+            }
+            Walk(37,46,1);
+            Assert.True(z.RemoveEntity(hedge));
+            Assert.True(Dry(z,z.GetCell(40,12),true).Contains(z.GetCell(40,7)));
+            Walk(46,37,-1);
+            Assert.True(z.RemoveEntity(player));
+            Check(z,p,true);
+        }
+
         static void Check(Zone z,SpreadCompositionPlan p,bool stocked)
         {
             Assert.True(z.HasHeadgate);
@@ -108,7 +141,8 @@ namespace CavesOfOoo.Tests
                     Assert.False(at.IsFoundation);
                 }
             }
-            var todo=z.Cells.Cast<Cell>().Where(c=>c.IsFoundation)
+            // Include the boards over the intact hedge, not just the solid abutments.
+            var todo=z.Cells.Cast<Cell>().Where(c=>z.UpperLayout.TrySupport(c.X,c.Y,out _))
                 .Select(c=>z.GetCell(c.X,c.Y,WalkLevel.Upper)).ToHashSet();
             int islands=0;
             while(todo.Count>0)

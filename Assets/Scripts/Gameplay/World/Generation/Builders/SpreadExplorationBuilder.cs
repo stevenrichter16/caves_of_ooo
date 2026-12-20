@@ -122,7 +122,12 @@ namespace CavesOfOoo.Core
     bool preparing=true;
     bool Authority()=>Current(z,f,entry)&&terrain.OwnsCookingReceipt(receipt)&&(!preparing||original());
     if(SpreadExplorationCooking.TryPlace(z,f,terrain,receipt.Owners[0],Authority,out var source,out var final))
-     {preparing=false;return Commit(z,f,entry,new[]{source},()=>Authority()&&final());}
+    {
+     preparing=false;
+     bool accepted=Commit(z,f,entry,new[]{source},()=>Authority()&&final());
+     if(accepted && z.PendingGleanbank!=null) z.KilnHarvest=receipt.Owners[0];
+     return accepted;
+    }
     if(!Current(z,f,entry)||!original())return false;
    }
    return Refuse(z,entry,"no-useful-cooling-work-patch");

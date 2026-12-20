@@ -164,7 +164,10 @@ namespace CavesOfOoo.Rendering
                 _ => null
             };
             if (role == null || owner.GetProperty(SpreadExplorationResidents.RoleKey) != role ||
-                !IsSupportedZone(zone) || !Placed(zone,zone.GetCell(x,y),owner)) return false;
+                !IsSupportedZone(zone)) return false;
+            var c=zone.GetCell(x,y,zone.LevelOf(owner));
+            if(c==null || !Placed(zone,c,owner) || !c.IsVisible || !c.Explored ||
+                c.Level==WalkLevel.Upper && !zone.HasBakehouse) return false;
             if (role == "shelter")
             {
                 if (shelterWall == null || FlatPixelSillEnvelopeCatalog.ForegroundFrame(owner) != 8) return false;

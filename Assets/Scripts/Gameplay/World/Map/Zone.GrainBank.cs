@@ -13,6 +13,11 @@ namespace CavesOfOoo.Core
             {
                 if (pair.Value != UpperSupport.Solid) continue;
                 var ground = GetCell(pair.Key.x, pair.Key.y);
+                if (ground.Objects.Count==1 && ground.Objects[0].GetIntProperty(FarmsteadMarker) is 1 or 2)
+                {
+                    RegisterFarmstead(UpperLayout,ground.Objects[0].GetIntProperty(FarmsteadMarker));
+                    return;
+                }
                 if (ground.Objects.Count==1 && RimBankFoundation(ground,ground.Objects[0]))
                 {
                     RegisterSurfaceAccess(UpperLayout,rimBank:true);

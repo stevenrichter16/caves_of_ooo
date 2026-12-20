@@ -59,9 +59,9 @@ namespace CavesOfOoo.Rendering
                 bool back=upperZone.GetCell(x,y-1) is { IsVisible:true,Explored:true } &&
                     upperZone.GetCell(x,y-1,WalkLevel.Upper) is { IsVisible:true,Explored:true };
                 layers=upperArt.BuildingAt(deck,back);
-                if(owner?.BlueprintName=="StoneWall" || upperZone.HasProducePorch && owner?.BlueprintName=="Rubble")
+                if(owner?.BlueprintName=="StoneWall" || (upperZone.HasProducePorch || upperZone.HasFarmstead) && owner?.BlueprintName=="Rubble")
                 {
-                    wall=upperZone.HasProducePorch ? upperArt.PorchWall(owner) : _peatWorks?.UpperBody(owner);
+                    wall=(upperZone.HasProducePorch || upperZone.HasFarmstead) ? upperArt.PorchWall(owner) : _peatWorks?.UpperBody(owner);
                     if(wall)owner=null;
                 }
                 if(BuildingBlocks.Flooring(owner)!=BuildingBlocks.Deck.None ||
@@ -187,7 +187,9 @@ namespace CavesOfOoo.Rendering
                 {
                     // This yard has separate tied and empty sacks. The common
                     // bag frame would hide changes to the actual contents.
-                    tile=(upperZone.HasSupplyYard || upperZone.HasHeadgate || upperZone.HasGleanbank || upperZone.HasBellflower || upperZone.HasStubble || upperZone.HasWillowbank) && owner.BlueprintName=="Sack"
+                    if(upperZone.HasFarmstead && owner.BlueprintName is "Cistern" or "BerryBush" or "Oven" or "SpreadWaysideCook")
+                        tile=upperArt.Item(owner);
+                    else tile=(upperZone.HasSupplyYard || upperZone.HasHeadgate || upperZone.HasGleanbank || upperZone.HasBellflower || upperZone.HasStubble || upperZone.HasWillowbank) && owner.BlueprintName=="Sack"
                         ? upperArt.Item(owner) : _peatWorks?.UpperBody(owner);
                     if (!tile && owner.HasTag("Creature") && _flatPixelGreybox!=null &&
                         _flatPixelGreybox.TryGetPresentationSubjectSprite(upperZone,owner,x,y,out var sprite,out _))
