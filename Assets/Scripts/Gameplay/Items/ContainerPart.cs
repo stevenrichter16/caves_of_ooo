@@ -187,7 +187,7 @@ namespace CavesOfOoo.Core
             if (item == null || (MaxItems >= 0 && Contents.Count >= MaxItems)) return false;
 
             Contents.Add(item);
-            if (Contents.Count==1) RefreshContainerArt();
+            if (Contents.Count==1 || ParentEntity?.BlueprintName=="AlchemyShelf") RefreshContainerArt();
             var physics = item.GetPart<PhysicsPart>();
             if (physics != null)
             {
@@ -204,7 +204,7 @@ namespace CavesOfOoo.Core
         {
             if (item == null || item.HasPart<CommercialLotPart>()) return false;
             if (!Contents.Remove(item)) return false;
-            if (Contents.Count==0) RefreshContainerArt();
+            if (Contents.Count==0 || ParentEntity?.BlueprintName=="AlchemyShelf") RefreshContainerArt();
 
             var physics = item.GetPart<PhysicsPart>();
             if (physics != null)
@@ -216,7 +216,9 @@ namespace CavesOfOoo.Core
         {
             var owner=ParentEntity;
             if(owner?.SpatialZone is not Zone zone || zone.LevelOf(owner)!=WalkLevel.Upper) return;
-            if(zone.HasBellflower && owner.BlueprintName=="TokenDish")
+            if(zone.HasLarkspur && owner.BlueprintName is "AlchemyShelf" or "WoodenBarrel")
+                ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(owner),"Larkspur stock");
+            else if(zone.HasBellflower && owner.BlueprintName=="TokenDish")
                 ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(owner),"Token dish fill");
             else if((zone.HasHeadgate || zone.HasMeadowBank || zone.HasFallowBank || zone.HasWillowbank) && owner.BlueprintName=="Sack")
                 ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(owner),"Sack fill");

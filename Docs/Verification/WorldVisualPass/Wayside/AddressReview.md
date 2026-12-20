@@ -81,8 +81,8 @@ Each row came from a fresh detached world at seed 65, with normal population, in
 | (7,1) | Hedgerow | 0 | 0 | 0 | 0 / 0 | [Compared](../Waypost/shed.png) | [Both levels](../Waypost/README.md) |
 | (8,1) | Fallow | 0 | 0 | 0 | 0 / 0 | [Compared](../Thornstep/ground.png) | [Harvest crossing](../Thornstep/README.md) |
 | (9,1) | FlowerMeadow | 1 | 0 | 0 | 0 / 0 | [Compared](../Thornstep/bells.png) | [Garden and lane](../Thornstep/README.md) |
-| (10,1) | FlowerMeadow | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
-| (11,1) | Fallow | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
+| (10,1) | FlowerMeadow | 0 | 0 | 0 | 0 / 0 | [Compared](../Larkspur/herbs.png) | [Dispensary](../Larkspur/README.md) |
+| (11,1) | Fallow | 1 | 0 | 0 | 0 / 0 | [Compared](../Larkspur/croft.png) | [Cave and hedge crossing](../Larkspur/README.md) |
 | (12,1) | RiverMeadow | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (7,2) | Fallow | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (8,2) | Hedgerow | 1 | 0 | 0 | 0 / 0 | Pending | Pending |

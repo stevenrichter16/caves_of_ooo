@@ -539,6 +539,8 @@ namespace CavesOfOoo.Tests
             f.Tick(.1f);
             var layer = f.Actors.transform.Find("Tool action").GetComponent<SpriteRenderer>();
             Assert.True(layer.enabled);
+            Assert.False(f.Actors.transform.Find("Tool worksite").GetComponent<SpriteRenderer>().enabled,
+                "The unpainted tool sheet must stay hidden at the world origin.");
             var offset = layer.transform.position - f.Body.transform.position;
             Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,1,0));
             f.Tick(.065f);

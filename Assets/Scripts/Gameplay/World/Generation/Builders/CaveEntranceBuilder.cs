@@ -16,6 +16,7 @@ namespace CavesOfOoo.Core
         /// retain the existing chance/search; composed margins can veto cells.</summary>
         public System.Func<Zone, Cell, bool> PlacementFilter;
         internal System.Action<Zone, Cell> OnPlaced;
+        internal System.Func<Zone, Cell, Cell> ResolveLanding;
 
         private ZoneManager _zoneManager;
 
@@ -41,6 +42,13 @@ namespace CavesOfOoo.Core
 
                 var cell = zone.GetCell(x, y);
                 if (cell == null || !cell.IsPassable()) continue;
+                if (ResolveLanding != null)
+                {
+                    cell=ResolveLanding(zone,cell);
+                    if (cell==null || cell.ParentZone!=zone || !cell.IsPassable()) continue;
+                    x=cell.X;
+                    y=cell.Y;
+                }
                 if (PlacementFilter != null && !PlacementFilter(zone, cell)) continue;
 
                 Entity stairs = factory.CreateEntity("StairsDown");

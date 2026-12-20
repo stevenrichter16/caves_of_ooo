@@ -11,8 +11,8 @@ namespace CavesOfOoo.Core
         // Share the surface material with ordinary banks without claiming
         // the original Bellflower or Stubble encounter or editing its tags.
         bool thornstepField;
-        public bool HasFallowBank=>HasStubble || HasThornstep && thornstepField;
-        public bool HasMeadowBank=>HasBellflower || HasThornstep && !thornstepField;
+        public bool HasFallowBank=>HasStubble || HasLampWalk || HasThornstep && thornstepField;
+        public bool HasMeadowBank=>HasBellflower || HasLarkspur && !HasLampWalk || HasThornstep && !thornstepField;
 
         void RegisterThornstep(UpperLevelLayout plan,bool field)
         {
@@ -159,27 +159,7 @@ namespace CavesOfOoo.Core
             var west=GetCell(0,p.WestY);
             if(west.BlocksMovement())return false;
             var lifted=new List<Entity>();
-            foreach(var pair in plan.Supports)
-            {
-                var (u,v)=pair.Key;
-                var c=GetCell(u,v);
-                if(c.IsInterior || u==40 && v==12 || c.Objects.Count==0 || c.Occupants.Count!=c.Objects.Count ||
-                   c.Objects[0].BlueprintName!="Grass" || TileState.Get(u,v) is {IsEmpty:false})return false;
-                if(pair.Value==UpperSupport.Span)
-                {
-                    if(field ? c.Objects.Count!=2 || c.Objects[1].BlueprintName!="Hedge" : c.Objects.Count!=1)return false;
-                    continue;
-                }
-                if(p.IsLawn(u,v) || p.IsApproach(u,v) || GenReservedCells.Contains((u,v)) ||
-                   c.Objects[0].GetIntProperty(field ? SpreadFallowBuilder.PathKey : SpreadMeadowBuilder.PathKey)!=0)return false;
-                for(int i=1;i<c.Objects.Count;i++)
-                {
-                    var e=c.Objects[i];
-                    if(field || e.HasPart<SpatialFootprintPart>() ||
-                       !(e.BlueprintName=="CharmFlowers" || u==x && v==y && e.BlueprintName=="BerryBush"))return false;
-                    lifted.Add(e);
-                }
-            }
+            if(!CheckSpreadGround(p,plan,field,lifted,x,y))return false;
             var before=SurfaceReach(west,true,true);
             var placed=new List<Entity>();
             bool Put(Entity e,int dx,int dy)
@@ -228,30 +208,8 @@ namespace CavesOfOoo.Core
                     bottle.Charges=0;
                     if(!Add("Cistern",8,0) || !Put(skin,9,0) || !Add("WovenBasket",-2,-1))return false;
                 }
-                var low=SurfaceReach(west,true,true);
-                foreach(var c in before)if(!c.IsFoundation && !low.Contains(c))return false;
-                if(!low.Contains(GetCell(79,p.EastY)) || !low.Contains(GetCell(p.NorthX,0)) ||
-                   !low.Contains(GetCell(p.SouthX,24)) || !low.Contains(GetCell(40,12)))return false;
-                foreach(var e in GetReadOnlyEntities())
-                    if(e.HasPart<StairsDownPart>() && !low.Contains(GetEntityCell(e)))return false;
-
                 var first=side!=0 ? GetCell(x,y,top) : field ? GetCell(x,y-1,top) : GetCell(x-2,y,top);
-                if(first.BlocksMovement())return false;
-                var high=SurfaceReach(first,sameLevel:true);
-                foreach(var c in UpperCells)
-                {
-                    if(!high.Contains(c) && (!c.BlocksMovement() || !high.Contains(GetCell(c.X+1,c.Y,top)) &&
-                       !high.Contains(GetCell(c.X-1,c.Y,top)) && !high.Contains(GetCell(c.X,c.Y+1,top)) &&
-                       !high.Contains(GetCell(c.X,c.Y-1,top))))return false;
-                    if(!plan.TryStair(c.X,c.Y,out var f))continue;
-                    var foot=GetCell(f.x,f.y);
-                    var approach=GetCell(2*f.x-c.X,2*f.y-c.Y);
-                    if(!high.Contains(c) || !high.Contains(GetCell(2*c.X-f.x,2*c.Y-f.y,top)) ||
-                       !low.Contains(foot) || !low.Contains(approach) || foot.Occupants.Count!=1 ||
-                       approach.Occupants.Count!=1 || foot.Objects[0].BlueprintName!="Grass" ||
-                       approach.Objects[0].BlueprintName!="Grass" || StepDestination(c,f.x,f.y)!=foot ||
-                       StepDestination(foot,c.X,c.Y)!=c)return false;
-                }
+                if(!CheckSpreadWalk(p,plan,west,before,first))return false;
                 foreach(var c in UpperCells)
                     if(GetCell(c.X,c.Y).IsFoundation)GetCell(c.X,c.Y).Objects[0].SetIntProperty(ThornstepMarker,field ? 1 : 2);
                 RegisterThornstep(plan,field);
@@ -260,16 +218,76 @@ namespace CavesOfOoo.Core
             }
             finally
             {
-                if(!keep)
+                if(!keep)UndoSpreadWalk(plan,placed,lifted);
+            }
+        }
+
+        bool CheckSpreadGround(SpreadCompositionPlan p,UpperLevelLayout plan,bool field,List<Entity> lifted,
+            int berryX=-1,int berryY=-1)
+        {
+            foreach(var pair in plan.Supports)
+            {
+                var (u,v)=pair.Key;
+                var c=GetCell(u,v);
+                if(c.IsInterior || u==40 && v==12 || c.Objects.Count==0 || c.Occupants.Count!=c.Objects.Count ||
+                   c.Objects[0].BlueprintName!="Grass" || TileState.Get(u,v) is {IsEmpty:false})return false;
+                if(pair.Value==UpperSupport.Span)
                 {
-                    foreach(var e in placed)RemoveEntity(e);
-                    RemoveUnoccupiedSurface(plan);
-                    foreach(var e in lifted)
-                    {
-                        var a=GetEntityCell(e);
-                        if(a.Level==top)PlaceEntity(e,GetCell(a.X,a.Y));
-                    }
+                    if(field ? c.Objects.Count!=2 || c.Objects[1].BlueprintName!="Hedge" : c.Objects.Count!=1)return false;
+                    continue;
                 }
+                if(p.IsLawn(u,v) || p.IsApproach(u,v) || GenReservedCells.Contains((u,v)) ||
+                   c.Objects[0].GetIntProperty(field ? SpreadFallowBuilder.PathKey : SpreadMeadowBuilder.PathKey)!=0)return false;
+                for(int i=1;i<c.Objects.Count;i++)
+                {
+                    var e=c.Objects[i];
+                    if(field || e.HasPart<SpatialFootprintPart>() ||
+                       !(e.BlueprintName=="CharmFlowers" || u==berryX && v==berryY && e.BlueprintName=="BerryBush"))return false;
+                    lifted.Add(e);
+                }
+            }
+            return true;
+        }
+
+        bool CheckSpreadWalk(SpreadCompositionPlan p,UpperLevelLayout plan,Cell west,HashSet<Cell> before,Cell first)
+        {
+            const WalkLevel top=WalkLevel.Upper;
+            var low=SurfaceReach(west,true,true);
+            foreach(var c in before)if(!c.IsFoundation && !low.Contains(c))return false;
+            if(!low.Contains(GetCell(79,p.EastY)) || !low.Contains(GetCell(p.NorthX,0)) ||
+               !low.Contains(GetCell(p.SouthX,24)) || !low.Contains(GetCell(40,12)))return false;
+            foreach(var e in GetReadOnlyEntities())
+                if(e.HasPart<StairsDownPart>() && !low.Contains(GetEntityCell(e)))return false;
+
+            if(first.BlocksMovement())return false;
+            var high=SurfaceReach(first,sameLevel:true);
+            foreach(var c in UpperCells)
+            {
+                if(!high.Contains(c) && !c.Objects.Exists(o=>o.BlueprintName=="StoneWall") &&
+                   (!c.BlocksMovement() || !high.Contains(GetCell(c.X+1,c.Y,top)) &&
+                   !high.Contains(GetCell(c.X-1,c.Y,top)) && !high.Contains(GetCell(c.X,c.Y+1,top)) &&
+                   !high.Contains(GetCell(c.X,c.Y-1,top))))return false;
+                if(!plan.TryStair(c.X,c.Y,out var f))continue;
+                var foot=GetCell(f.x,f.y);
+                var approach=GetCell(2*f.x-c.X,2*f.y-c.Y);
+                if(!high.Contains(c) || !high.Contains(GetCell(2*c.X-f.x,2*c.Y-f.y,top)) ||
+                   !low.Contains(foot) || !low.Contains(approach) || foot.Occupants.Count!=1 ||
+                   approach.Occupants.Count!=1 || foot.Objects[0].BlueprintName!="Grass" ||
+                   approach.Objects[0].BlueprintName!="Grass" || StepDestination(c,f.x,f.y)!=foot ||
+                   StepDestination(foot,c.X,c.Y)!=c)return false;
+            }
+            return true;
+        }
+
+        void UndoSpreadWalk(UpperLevelLayout plan,List<Entity> placed,List<Entity> lifted)
+        {
+            const WalkLevel top=WalkLevel.Upper;
+            foreach(var e in placed)RemoveEntity(e);
+            RemoveUnoccupiedSurface(plan);
+            foreach(var e in lifted)
+            {
+                var a=GetEntityCell(e);
+                if(a.Level==top)PlaceEntity(e,GetCell(a.X,a.Y));
             }
         }
     }

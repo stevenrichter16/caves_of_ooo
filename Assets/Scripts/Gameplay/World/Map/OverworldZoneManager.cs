@@ -1015,6 +1015,10 @@ namespace CavesOfOoo.Core
             pipeline.AddBuilder(terrain);
             pipeline.AddBuilder(new ConnectivityBuilder());
             var entrance=new CaveEntranceBuilder(this);
+            if(terrain is SpreadCompositionBuilder croft)
+                entrance.ResolveLanding=(zone,cell)=>croft.Plan?.Formation==Formation.Fallow &&
+                    Exploration?.Find(zone.ZoneID) is { PlacementEligible:true } entry && SpreadFallowBuilder.Eligible(entry)
+                        ? SpreadFallowBuilder.ResolveCroftLanding(zone,cell) : cell;
             if(preference!=null) entrance.PlacementFilter=(zone,cell)=>!zone.GenReservedCells.Contains((cell.X,cell.Y));
             // Cave mouths roll after the terrain. Mire pools are passable when
             // wading, so the normal solid check alone can submerge the stairs.
@@ -1372,6 +1376,7 @@ namespace CavesOfOoo.Core
                 if (zone.PendingCompost!=null) zone.FinishLoamyard();
                 if (zone.PendingLens!=null) zone.FinishStrandline(Factory);
                 zone.FinishThornstep(this);
+                zone.FinishLarkspur(this);
             }
             return accepted;
         }

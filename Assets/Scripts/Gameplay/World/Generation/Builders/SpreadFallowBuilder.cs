@@ -27,6 +27,28 @@ namespace CavesOfOoo.Core
                 && e.ZoneID!=ReferenceGladePlan.ZoneID && SpreadCompositionPlan.IsWildernessZone(e.ZoneID)
                 && FormationSelector.For(BiomeType.Spread,e.ZoneID)==Formation.Fallow;
 
+        // A hedge can pass the tag-only IsPassable check yet stop an actor.
+        // Choose an open neighboring verge before the link is registered.
+        // Preserve the terrain, the original roll and the next population draw.
+        internal static Cell ResolveCroftLanding(Zone zone,Cell rolled)
+        {
+            if(!rolled.BlocksMovement())return rolled;
+            bool Clear(Cell c)=>c!=null && c.X>=3 && c.X<Zone.Width-3 && c.Y>=3 && c.Y<Zone.Height-3 &&
+                c.Objects.Count==1 && c.Occupants.Count==1 && c.Objects[0].BlueprintName=="Grass" &&
+                !c.IsInterior && !zone.GenReservedCells.Contains((c.X,c.Y)) && !c.BlocksMovement();
+            for(int radius=1;radius<=3;radius++)
+            for(int dx=-radius;dx<=radius;dx++)
+            for(int dy=-radius;dy<=radius;dy++)
+            {
+                if(Math.Abs(dx)+Math.Abs(dy)!=radius)continue;
+                int x=rolled.X+dx,y=rolled.Y+dy;
+                var c=zone.GetCell(x,y);
+                if(Clear(c) && (Clear(zone.GetCell(x+1,y)) || Clear(zone.GetCell(x-1,y)) ||
+                    Clear(zone.GetCell(x,y+1)) || Clear(zone.GetCell(x,y-1))))return c;
+            }
+            return null;
+        }
+
         public bool BuildZone(Zone zone,EntityFactory factory,Random rng)
         {
             var p=terrain.Plan;

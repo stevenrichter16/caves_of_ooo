@@ -157,6 +157,9 @@ namespace CavesOfOoo.Rendering
         private SpriteRenderer CreateWorkPlane(string label, EntityView owner)
         {
             var plane = new GameObject(label, typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
+            // A carried flame only paints the front. Leave each plane hidden
+            // until its first real work frame supplies pixels and a position.
+            plane.enabled = false;
             plane.transform.SetParent(transform, false);
             plane.gameObject.layer = owner.Body.gameObject.layer;
             plane.sharedMaterial = owner.Body.sharedMaterial;
