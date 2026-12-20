@@ -58,15 +58,21 @@ The playtest map above records visits. Track the **current ground graphics** and
 | Blank | (0–2,10) (0–1,11) (3,11) (0–3,12) (2,13) | (1,10) sampled. Preserve quiet ground across all eleven. | Deliberately flat |
 | Unsaying | (2,11) | Reserved outside the ordinary builder | Protected |
 
-The [seed 65 inventory](Verification/WorldVisualPass/Wayside/AddressReview.md) records the starting geometry for **all 377 remaining addresses** in the five previously improved biomes. 434 stair pairs opened in both directions locally. Check full access, interaction and purpose on foot. Carry forward verified evidence, recheck earlier single rises and account for special builders, settlements, named sites, mouths, edges and default layouts that can bypass ordinary generation. Use the visit map above for the previous samples. Record each batch with its coordinates, generator, seed, both results and remaining gaps.
+The [seed 65 inventory](Verification/WorldVisualPass/Wayside/AddressReview.md) records the starting geometry for **all 377 addresses at the start of the review** in the five previously improved biomes. 434 stair pairs opened in both directions locally. Check full access, interaction and purpose on foot. Carry forward verified evidence, recheck earlier single rises and account for special builders, settlements, named sites, mouths, edges and default layouts that can bypass ordinary generation. Use the visit map above for the previous samples. Record each batch with its coordinates, generator, seed, both results and remaining gaps.
 
 | Biome | Addresses to check | Previously sampled | Ground graphics review | Playable height review |
 |---|---:|---:|---|---|
-| [Grovelands](Verification/WorldVisualPass/Wayside/AddressReview.md#grovelands) | 43 | 39 | Pending | 19 raised and 24 flat on seed 65. Play review pending. |
+| [Grovelands](Verification/WorldVisualPass/Wayside/AddressReview.md#grovelands) | 43 | 39 | [Seven Tendril Fens](Verification/WorldVisualPass/Stillwater/README.md) compared at desktop zoom | Seven revisited, 36 pending. Opening inventory had 19 raised and 24 flat. |
 | [Spread](Verification/WorldVisualPass/Wayside/AddressReview.md#spread) | 142 | 16 | Pending | 25 raised and 117 flat on seed 65. Play review pending. |
 | [Sodden](Verification/WorldVisualPass/Wayside/AddressReview.md#sodden) | 63 | 12 | Pending | 19 raised and 44 flat on seed 65. Play review pending. |
 | [Beating](Verification/WorldVisualPass/Wayside/AddressReview.md#beating) | 107 | 24 | Pending | 88 raised and 19 flat on seed 65. Play review pending. |
 | [Stump](Verification/WorldVisualPass/Wayside/AddressReview.md#stump) | 22 | 9 | Pending | 18 raised and 4 flat on seed 65. Play review pending. |
+
+### December 19 • Stillwater, the Grovelands review
+
+[Seven Tendril Fen comparisons, stair routes and field checks](Verification/WorldVisualPass/Stillwater/README.md). The earlier ground pass was visible at each location. Five flat layouts now have usable height, and both earlier rises were revisited. A lone voice stays in the water. Separate banks have real harvests and their own exits. The opening inventory keeps its original counts.
+
+370 of the initial 377 addresses still need review. Continue with the 13 Grove addresses, then the 11 Fruiting Walls and six Composting Fields. Inspect each of the six special Grovelands addresses separately. Preserve the Woven Doll. Keep the existing map of previous visits and check the Spread, Sodden, Beating and Stump afterward.
 
 ## Review queue
 

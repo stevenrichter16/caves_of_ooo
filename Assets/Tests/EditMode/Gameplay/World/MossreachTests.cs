@@ -41,11 +41,11 @@ namespace CavesOfOoo.Tests
     public class MossreachTests
     {
         const string Home="Overworld.7.3.0";
-        static void Access(Zone z,int seed)
+        static void Access(Zone z,int seed,bool checkUse=false)
         {
             string id=z.ZoneID;
             var p=GrovelandsCompositionPlan.Create(id,seed,Formation.TendrilFen);
-            var origin=z.GetCell(40,12);
+            var origin=z.GetCell(0,p.WestY);
             var low=Dry(z,origin,true);
             var all=Dry(z,origin,false);
             foreach(var v in new[]{(0,p.WestY),(79,p.EastY),(p.NorthX,0),(p.SouthX,24)})
@@ -59,7 +59,7 @@ namespace CavesOfOoo.Tests
                 Assert.True(WorldInteractionSystem.GatherActions(e).Any(a=>a.Command=="Chat"));
             }
             var feet=Feet(z);
-            Assert.AreEqual(2,feet.Length,id);
+            Assert.True(feet.Length==2 || feet.Length==4,id);
             foreach(var foot in feet)
             {
                 z.UpperLayout.TryStair(foot.X,foot.Y,out var t);
@@ -77,6 +77,11 @@ namespace CavesOfOoo.Tests
                 var c=z.GetCell(x,y,WalkLevel.Upper);
                 Assert.False(p.IsApproach(x,y),id);
                 Assert.AreEqual(support==UpperSupport.Span,z.TileState.HasCoating(x,y,"water"),id);
+                if(support==UpperSupport.Span)
+                {
+                    Assert.True(z.UpperLayout.TrySupport(x-1,y,out _) && z.UpperLayout.TrySupport(x+1,y,out _),id);
+                    Assert.False(baseCell.IsFoundation);
+                }
                 if(c.BlocksMovement())
                     Assert.True(c.Objects.Any(e=>e.BlueprintName=="ChoirTendril"));
                 else
@@ -85,7 +90,23 @@ namespace CavesOfOoo.Tests
                     walkable.Add(c);
                 }
             }
-            CollectionAssert.AreEquivalent(walkable,SaltShelfTests.Reach(z,walkable[0],true),id);
+            // Prove a return from each component without using the other bank.
+            int sections=0;
+            while(walkable.Count>0)
+            {
+                var part=SaltShelfTests.Reach(z,walkable[0],true);
+                Assert.AreEqual(2,part.Count(c=>z.UpperLayout.TryStair(c.X,c.Y,out _)),id);
+                if(checkUse)
+                {
+                    bool harvest=part.Any(c=>c.Objects.Any(e=>e.GetPart<HarvestablePart>()?.YieldBlueprint=="GroveRed"));
+                    bool talk=part.Any(c=>Steps.Any(d=>z.GetCell(c.X+d.dx,c.Y+d.dy,WalkLevel.Upper)
+                        ?.Objects.Any(e=>e.BlueprintName=="ChoirTendril" && e.HasPart<ConversationPart>())==true));
+                    Assert.True(talk || harvest,id+" empty rise");
+                }
+                Assert.Positive(walkable.RemoveAll(c=>part.Contains(c)));
+                ++sections;
+            }
+            Assert.AreEqual(feet.Length,2*sections,id);
         }
 
         [TestCase(1)][TestCase(17)][TestCase(64)][TestCase(65)][TestCase(777)]
@@ -103,31 +124,42 @@ namespace CavesOfOoo.Tests
                 var z=world.GetZone(id);
                 ++count;
                 var voices=z.GetReadOnlyEntities().Where(e=>e.BlueprintName=="ChoirTendril").ToList();
-                if(z.UpperLayout==null){TestContext.WriteLine($"Flat {id} {voices.Count}");continue;}
+                Assert.NotNull(z.UpperLayout,id);
                 ++raised;
-                var who=voices.Single(e=>z.LevelOf(e)==WalkLevel.Upper);
-                var c=z.GetEntityCell(who);
-                Assert.True(voices.Any(e=>z.LevelOf(e)==WalkLevel.Ground));
+                var who=voices.SingleOrDefault(e=>z.LevelOf(e)==WalkLevel.Upper);
+                Assert.True(voices.Where(e=>z.LevelOf(e)==WalkLevel.Ground).Select(z.GetEntityCell)
+                    .Any(c=>z.TileState.HasCoating(c.X,c.Y,"water")),id);
                 caves+=z.GetReadOnlyEntities().Count(e=>e.HasPart<StairsDownPart>());
                 int planks=z.Cells.Cast<Cell>().Count(g=>z.UpperLayout.TrySupport(g.X,g.Y,out var s) && s==UpperSupport.Span);
                 if(planks>0) ++bridged;
-                TestContext.WriteLine(id+$" voice {c.X},{c.Y} boards {planks} feet "+string.Join(" ",Feet(z).Select(f=>$"{f.X},{f.Y}")));
-                Access(z,seed);
-                Assert.True(z.RemoveEntity(who));
+                var goods=z.GetReadOnlyEntities().Where(e=>e.BlueprintName=="GroveRedGrowth" && z.LevelOf(e)==WalkLevel.Upper);
+                TestContext.WriteLine($"Bank {seed} {id} cells {z.Cells.Cast<Cell>().Count(g=>z.UpperLayout.TrySupport(g.X,g.Y,out _))} boards {planks} voice {who!=null} harvest {goods.Count()} feet "+string.Join(" ",Feet(z).Select(f=>$"{f.X},{f.Y}")));
+                if(seed==65 && id==Home)
+                {
+                    Assert.Positive(planks);
+                    Assert.NotNull(who);
+                    Assert.AreEqual(4,Feet(z).Length);
+                }
+                Access(z,seed,true);
+                if(who!=null) Assert.True(z.RemoveEntity(who));
                 Assert.AreSame(z,world.GetZone(id));
                 Access(z,seed);
             }
             TestContext.WriteLine($"Fen {seed} raised {raised}/{count} bridges {bridged} caves {caves}");
-            Assert.Positive(raised);
+            Assert.AreEqual(count,raised);
             Assert.Null(world.GetZone(OverworldZoneManager.WovenDollZoneID).UpperLayout);
         }
 
         [TestCase(Home)]
+        [TestCase("Overworld.0.0.0")][TestCase("Overworld.5.0.0")]
+        [TestCase("Overworld.0.1.0")][TestCase("Overworld.5.1.0")]
+        [TestCase("Overworld.1.5.0")][TestCase("Overworld.0.8.0")]
         public void RealStepsHaveAnAlternateWayRoundAnOccupant(string id)
         {
             using var scope=new DensityLootTestScope();
             var z=OverworldZoneManager.CreateDetached(scope.Factory,65,true).GetZone(id);
             Assert.NotNull(z.UpperLayout);
+            var west=GrovelandsCompositionPlan.Create(id,65,Formation.TendrilFen).WestY;
             foreach(var foot in Feet(z))
             {
                 z.UpperLayout.TryStair(foot.X,foot.Y,out var t);
@@ -143,7 +175,7 @@ namespace CavesOfOoo.Tests
                 var snake=scope.Factory.CreateEntity("SariSnake");
                 Assert.True(z.AddEntity(snake,foot.X,foot.Y));
                 Assert.False(MovementSystem.TryMove(traveler,z,-dx,-dy));
-                Assert.True(Dry(z,above,false).Contains(z.GetCell(40,12)));
+                Assert.True(Dry(z,above,false).Contains(z.GetCell(0,west)));
                 Assert.True(z.RemoveEntity(snake));
                 Assert.True(MovementSystem.TryMove(traveler,z,-dx,-dy));
                 Assert.AreSame(foot,z.GetEntityCell(traveler));
@@ -153,7 +185,9 @@ namespace CavesOfOoo.Tests
 
 
         [TestCase(Home)]
-        public void RedFruitAndTheSpeakerRemainOnTheirOwnFloorAfterContinue(string id)
+        [TestCase("Overworld.1.5.0")]
+        [TestCase("Overworld.0.1.0")]
+        public void RedFruitAndTheSpeakersRemainOnTheirOwnFloorAfterContinue(string id)
         {
             using var scope=new DensityLootTestScope();
             var world=OverworldZoneManager.CreateDetached(scope.Factory,65,true);
@@ -163,6 +197,8 @@ namespace CavesOfOoo.Tests
             var fruit=z.GetReadOnlyEntities().First(e=>e.BlueprintName=="GroveRedGrowth" && z.LevelOf(e)==WalkLevel.Upper);
             Assert.AreEqual("GroveRed",fruit.GetPart<HarvestablePart>().YieldBlueprint);
             Assert.True(z.RemoveEntity(fruit));
+            var speakers=z.GetReadOnlyEntities().Where(e=>e.BlueprintName=="ChoirTendril")
+                .ToDictionary(e=>e.ID,e=>z.LevelOf(e));
             var stair=Feet(z).First();
             z.UpperLayout.TryStair(stair.X,stair.Y,out var p);
             var player=scope.Factory.CreateEntity("Player");
@@ -177,7 +213,8 @@ namespace CavesOfOoo.Tests
             var back=state.ZoneManager.GetZone(id);
             Assert.False(back.HasGrainBank);
             Assert.AreSame(back.GetCell(p.x,p.y,WalkLevel.Upper),back.GetEntityCell(state.Player));
-            Assert.True(back.GetReadOnlyEntities().Any(e=>e.BlueprintName=="ChoirTendril" && back.LevelOf(e)==WalkLevel.Upper));
+            CollectionAssert.AreEquivalent(speakers,back.GetReadOnlyEntities().Where(e=>e.BlueprintName=="ChoirTendril")
+                .ToDictionary(e=>e.ID,e=>back.LevelOf(e)));
             Assert.False(back.GetReadOnlyEntities().Any(e=>e.ID==fruit.ID));
             Assert.True(back.RemoveEntity(state.Player));
             foreach(var foot in Feet(back))

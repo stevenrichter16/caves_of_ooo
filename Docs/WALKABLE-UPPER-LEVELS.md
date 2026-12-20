@@ -147,6 +147,14 @@ In a fresh ordinary Tendril Fen with multiple rooted voices, the Choir can reach
 
 Fit the rise after the last population pass. Keep the four dry exits, all previously reachable low ground outside the supports, the cave entrances and a dry place to talk next to every voice. Check continuity on the upper floor with the speaker occupying its cell. Both stairs have to work in both directions, with a clear start, landing and return. Preserve the ground marker for Continue. When the fit fails, leave the terrain and population alone.
 
+### Stillwater · fitting the other banks
+
+[Stillwater field checks](Verification/WorldVisualPass/Stillwater/README.md) cover all seven ordinary Tendril Fen addresses on seed 65. A lone rooted speaker stays in its pool. Where more than one speaks, try to bring one to the moss. If the water has no room for a speaking bank, build around existing grove-red. Every separate rise must offer a reachable speaker or a real harvest when created. Let it stay picked afterwards.
+
+Begin at the western entrance and keep all four dry routes. A creature at the middle of the road can keep its square. Grow connected turf along the shore, giving back strips that would trap low ground or cut off access to a resident. Prefer a short board crossing with a dry root on each side. A second stand can rise elsewhere when both proposals still pass together. Check each section independently with two working flights, then check the remaining ground again with the full layout in place.
+
+This runs only on initial population. The existing ground marker, positions, support types and stair pairs describe the whole result for Continue. The upper limit is still one playable step. No placement modifies the water supply, adds loot or spends a turn.
+
 ## Sporewalk · Fruiting Wall
 
 A mature stand can shelter a hollow log high on a turf shelf. The low road, the entire living wall and a strip beside it remain clear of foundations. A straight run with a log tucked behind its middle is worth cutting through. Keep that log where it is. Other logs can settle within four dry steps of their first position on a fresh visit. Each log keeps its identity and existing contents. No extra storage or stock is rolled.

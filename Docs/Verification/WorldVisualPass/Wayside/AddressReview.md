@@ -9,7 +9,7 @@ Each row came from a fresh detached world at seed 65, with normal population, in
 - **Layout** gives the ordinary formation selector where the address is eligible for the biome composition, including the Stump band. Named sites, mouths and known special builders take precedence. Check the final builder for seed-specific overrides and encounter variants.
 - **Down** counts entities with StairsDown. **Top** counts supported upper cells, including any occupied or blocked cells. **Sections** counts groups of supports joined along a cell edge. Walls and doors can divide a section further.
 - **Open / stairs** counts pairs with clear endpoints where the actual movement rule leads from the foot to the top and back. All 434 pairs passed that local check. A pair still needs a route from the surrounding map to every usable upper cell, a return after changes, and a reason to go there.
-- **Ground** and **Play** start open. For each comparison and route test, record seed, evidence and an explicit decision on any protected exception. Keep all active visits in their saved shape. Flat addresses need review before deciding whether to add a rise. Address-specific work should also check existing heights for usefulness and access.
+- **Ground** and **Play** record follow-up reviews. The geometry columns retain the opening measurements. For each comparison and route test, record seed, evidence and an explicit decision on any protected exception. Keep all active visits in their saved shape. Flat addresses need review before deciding whether to add a rise. Address-specific work should also check existing heights for usefulness and access.
 
 | Biome | Raised | Flat | Multiple sections | Stair pairs |
 |---|---:|---:|---:|---:|
@@ -21,31 +21,33 @@ Each row came from a fresh detached world at seed 65, with normal population, in
 
 ## Grovelands
 
+[Stillwater](../Stillwater/README.md) revisited seven Tendril Fens. Each Play entry gives the number of banks crossed on foot in the sequential player visit. The original geometry columns remain as recorded before this pass. 36 addresses remain to check here.
+
 | Address | Layout or site | Down | Top | Sections | Open / stairs | Ground | Play |
 |---|---|---:|---:|---:|---:|---|---|
-| (0,0) | TendrilFen | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
+| (0,0) | TendrilFen | 0 | 0 | 0 | 0 / 0 | [Compared](../Stillwater/north.png) | [1 walked](../Stillwater/README.md#foreground-walks) |
 | (1,0) | Grove | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (2,0) | Grove | 0 | 10 | 1 | 2 / 2 | Pending | Pending |
 | (3,0) | FruitingWall | 0 | 8 | 1 | 2 / 2 | Pending | Pending |
 | (4,0) | CompostingField | 1 | 26 | 1 | 2 / 2 | Pending | Pending |
-| (5,0) | TendrilFen | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
+| (5,0) | TendrilFen | 0 | 0 | 0 | 0 / 0 | [Compared](../Stillwater/head.png) | [1 walked](../Stillwater/README.md#foreground-walks) |
 | (6,0) | FruitingWall | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (7,0) | Grove | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
-| (0,1) | TendrilFen | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
+| (0,1) | TendrilFen | 1 | 0 | 0 | 0 / 0 | [Compared](../Stillwater/west.png) | [2 walked](../Stillwater/README.md#foreground-walks) |
 | (1,1) | CompostingField | 0 | 24 | 1 | 2 / 2 | Pending | Pending |
-| (5,1) | TendrilFen | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
+| (5,1) | TendrilFen | 1 | 0 | 0 | 0 / 0 | [Compared](../Stillwater/pond.png) | [2 walked](../Stillwater/README.md#foreground-walks) |
 | (6,1) | FruitingWall | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (0,2) | Grove | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (6,2) | CompostingField | 0 | 48 | 2 | 4 / 4 | Pending | Pending |
 | (0,3) | Grove | 0 | 10 | 1 | 2 / 2 | Pending | Pending |
 | (6,3) | Grove | 1 | 10 | 1 | 2 / 2 | Pending | Pending |
-| (7,3) | TendrilFen | 1 | 14 | 1 | 2 / 2 | Pending | Pending |
+| (7,3) | TendrilFen | 1 | 14 | 1 | 2 / 2 | [Compared](../Stillwater/fork.png) | [2 walked](../Stillwater/README.md#foreground-walks) |
 | (0,4) | CompostingField | 1 | 44 | 2 | 4 / 4 | Pending | Pending |
 | (5,4) | the Deepest Cathedral | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (6,4) | Grove | 1 | 12 | 1 | 2 / 2 | Pending | Pending |
 | (7,4) | FruitingWall | 1 | 8 | 1 | 2 / 2 | Pending | Pending |
 | (0,5) | Grove | 1 | 12 | 1 | 2 / 2 | Pending | Pending |
-| (1,5) | TendrilFen | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
+| (1,5) | TendrilFen | 1 | 0 | 0 | 0 / 0 | [Compared](../Stillwater/deep.png) | [2 walked](../Stillwater/README.md#foreground-walks) |
 | (6,5) | Grove | 1 | 8 | 1 | 2 / 2 | Pending | Pending |
 | (7,5) | FruitingWall | 1 | 7 | 1 | 2 / 2 | Pending | Pending |
 | (0,6) | FruitingWall | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
@@ -60,7 +62,7 @@ Each row came from a fresh detached world at seed 65, with normal population, in
 | (2,7) | Ginmere | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (4,7) | Grove | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (5,7) | FruitingWall | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
-| (0,8) | TendrilFen | 1 | 8 | 1 | 2 / 2 | Pending | Pending |
+| (0,8) | TendrilFen | 1 | 8 | 1 | 2 / 2 | [Compared](../Stillwater/tail.png) | [2 walked](../Stillwater/README.md#foreground-walks) |
 | (1,8) | Grove | 0 | 10 | 1 | 2 / 2 | Pending | Pending |
 | (2,8) | Grove | 1 | 12 | 1 | 2 / 2 | Pending | Pending |
 | (3,8) | FruitingWall | 0 | 8 | 1 | 2 / 2 | Pending | Pending |
