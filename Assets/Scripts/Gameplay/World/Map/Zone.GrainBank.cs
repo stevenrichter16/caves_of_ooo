@@ -18,6 +18,11 @@ namespace CavesOfOoo.Core
                     RegisterSurfaceAccess(UpperLayout,rimBank:true);
                     return;
                 }
+                if (ground.Objects.Count==1 && ProduceFoundation(ground,ground.Objects[0]))
+                {
+                    RegisterSurfaceAccess(UpperLayout,produce:true);
+                    return;
+                }
                 if (ground.Objects.Count==1 && SkyFoundation(ground,ground.Objects[0]))
                 {
                     RegisterSurfaceAccess(UpperLayout,sky:true);
@@ -128,7 +133,7 @@ namespace CavesOfOoo.Core
         public bool HasGrainBank { get; private set; }
         HashSet<(int x,int y)> surfaceAccess;
 
-        void RegisterSurfaceAccess(UpperLevelLayout plan, bool causeway = false, bool peat = false, bool copse = false, bool salt = false, bool portico = false, bool dune = false, int station = 0, bool firebreak = false, bool fen = false, bool spore = false, bool spring = false, bool loam = false, bool headgate = false, bool meadow = false, bool stubble = false, bool river = false, bool gorge = false, bool wood = false, bool sky = false, bool rimBank = false)
+        void RegisterSurfaceAccess(UpperLevelLayout plan, bool causeway = false, bool peat = false, bool copse = false, bool salt = false, bool portico = false, bool dune = false, int station = 0, bool firebreak = false, bool fen = false, bool spore = false, bool spring = false, bool loam = false, bool headgate = false, bool meadow = false, bool stubble = false, bool river = false, bool gorge = false, bool wood = false, bool sky = false, bool rimBank = false, bool produce = false)
         {
             HasCauseway=causeway;
             HasSaltShelf=salt;
@@ -141,6 +146,7 @@ namespace CavesOfOoo.Core
             HasWillowbank=river;
             HasSprayfall=gorge;
             HasHeartwood=wood;
+            HasProducePorch=produce;
             HasSkycup=sky;
             HasSuncut=rimBank && OverwritCompositionPlan.RimFormation(ZoneID)==OverwritFormation.DryRim;
             HasWayside=rimBank && OverwritCompositionPlan.RimFormation(ZoneID)==OverwritFormation.PilgrimageRim;
@@ -150,7 +156,7 @@ namespace CavesOfOoo.Core
             StationKind=station;
             HasDunePass=dune;
             HasPortico=portico;
-            HasGrainBank=!rimBank && !sky && !causeway && !peat && !copse && !salt && !portico && !dune && !HasWaystation && !firebreak && !fen && !spore && !spring && !loam && !headgate && !meadow && !stubble && !river && !gorge && !wood;
+            HasGrainBank=!produce && !rimBank && !sky && !causeway && !peat && !copse && !salt && !portico && !dune && !HasWaystation && !firebreak && !fen && !spore && !spring && !loam && !headgate && !meadow && !stubble && !river && !gorge && !wood;
             HasCopseWalk=copse;
             HasPeatRim=peat;
             surfaceAccess=new HashSet<(int,int)>();

@@ -62,7 +62,7 @@ The [seed 65 inventory](Verification/WorldVisualPass/Wayside/AddressReview.md) r
 
 | Biome | Addresses to check | Previously sampled | Ground graphics review | Playable height review |
 |---|---:|---:|---|---|
-| [Grovelands](Verification/WorldVisualPass/Wayside/AddressReview.md#grovelands) | 43 | 39 | [Seven Tendril Fens](Verification/WorldVisualPass/Stillwater/README.md), [thirteen Groves](Verification/WorldVisualPass/Bough/README.md), [eleven Fruiting Walls](Verification/WorldVisualPass/Bract/README.md), [six Composting Fields](Verification/WorldVisualPass/Windrow/README.md) and [three cave mouths](Verification/WorldVisualPass/Cairn/README.md) compared at desktop zoom. [Woven Doll and Cinderhold](Verification/WorldVisualPass/Bower/README.md) compared. Morrowfast arrival only. | 42 revisited, 1 pending. Opening inventory had 19 raised and 24 flat. |
+| [Grovelands](Verification/WorldVisualPass/Wayside/AddressReview.md#grovelands) | 43 | 39 | [Seven Tendril Fens](Verification/WorldVisualPass/Stillwater/README.md), [thirteen Groves](Verification/WorldVisualPass/Bough/README.md), [eleven Fruiting Walls](Verification/WorldVisualPass/Bract/README.md), [six Composting Fields](Verification/WorldVisualPass/Windrow/README.md) and [three cave mouths](Verification/WorldVisualPass/Cairn/README.md) compared at desktop zoom. [Woven Doll and Cinderhold](Verification/WorldVisualPass/Bower/README.md) compared. [Morrowfast](Verification/WorldVisualPass/Spindle/bridge.png) compared. | 43 revisited. The protected grove at (1,6) stays flat. Opening inventory had 19 raised and 24 flat. |
 | [Spread](Verification/WorldVisualPass/Wayside/AddressReview.md#spread) | 142 | 16 | Pending | 25 raised and 117 flat on seed 65. Play review pending. |
 | [Sodden](Verification/WorldVisualPass/Wayside/AddressReview.md#sodden) | 63 | 12 | Pending | 19 raised and 44 flat on seed 65. Play review pending. |
 | [Beating](Verification/WorldVisualPass/Wayside/AddressReview.md#beating) | 107 | 24 | Pending | 88 raised and 19 flat on seed 65. Play review pending. |
@@ -92,14 +92,18 @@ The [seed 65 inventory](Verification/WorldVisualPass/Wayside/AddressReview.md) r
 
 [See the receiving yard, weapon rack and protected grove](Verification/WorldVisualPass/Bower/README.md). In Cinderhold (6,6) the existing mine settlement ground already rendered. Ten stocked yards fit on six fresh seeds. On seed 65, take the east stair, take or leave a tool on the rack and come down beside the office. Ground workshops and haul roads remain in use. The Woven Doll (1,6) now has woodland ground and a small bound figure. It stays flat. The Morrowfast (3,6) arrival is a reference only.
 
-335 of the initial 377 addresses remain. Review Morrowfast's authored town, shops and approaches next. Then continue through the Spread, Sodden, Beating and Stump. [Ideas for intermittent liquid spurts](DesignLab/GROVELANDS-SEEPS.md) are design notes only.
+### December 19 • Spindle, Morrowfast's produce porch
+
+[Compare the bridge, use the crate and cross the porch under pursuit](Verification/WorldVisualPass/Spindle/README.md). Fresh Morrowfast (3,6) has a covered sorting floor between the river and the courier lane. The gate, counter, original buildings, bridge and garden remain on the ground. The player walked both stairs in both directions. A sari-snake followed up the east stair and down the south one. Continue kept an older visit flat.
+
+The Grovelands review covers 43 of 43 addresses on seed 65. Of the initial 377 addresses, 334 remain. Start with the two Field Strips and intervening Hedgerows in the north of the Spread. Check all 142 Spread addresses, then the Sodden, Beating and Stump. [Ideas for intermittent liquid spurts](DesignLab/GROVELANDS-SEEPS.md) are design notes only.
 
 ## Review queue
 
 [Designs for each surface chunk type](DesignLab/BiomeLayouts/CHUNK-TYPES.md) cover six Spread, six Beating, six Sodden, four Grovelands, five Stump and four Overwrit layouts. Keep a separate record of within-type variations, actual visits, and named locations. The first thirteen fresh layout passes cover Tendril Fen, Fruiting Wall, spring Grove, Composting Field, Field Strips, Hedgerow, Old Road, Flower Meadow, Fallow, River Meadow, Open Mire, Reed Maze and Peat Cuts. The remaining proposals need their own comparisons.
 
 - **Spread**. Furrows, meadows, wet margins and the scale of farms against towns.
-- **Grovelands**. Review the placement of growth, approaches, sightlines, cover and points of interest in the layout studies. Walk Morrowfast and Cinderhold from the surveyed arrivals. Keep the orchard shade, vine gaps and usable water clear.
+- **Grovelands**. The surface review is recorded by address. Preserve orchard shade, vine gaps, usable water and the protected Woven Doll. The three cave interiors still have separate art work pending.
 - **Sodden**. Recheck vine runs, boardwalk joins, peat edges, shallow pools and rainy settlement silhouettes.
 - **Beating**. Recheck sand steps, salt pans, protected sites and sun-bleached paths around camps.
 - **Overwrit**. Use faint traces and restrained contrast while keeping threats legible. Read the lore first.

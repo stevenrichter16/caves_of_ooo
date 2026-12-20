@@ -215,6 +215,10 @@ If no bank fits, try one loose container up to five cardinal steps away on the s
 
 A rack with its last tool removed shows its empty pegs immediately. The first deposit fills it again. Keep the shelf usable after it empties and across saves. The protected Woven Doll grove stays at grade.
 
+### Spindle · Morrowfast's west-bank produce porch
+
+[See the two exits, storage, spill and pursuit](Verification/WorldVisualPass/Spindle/README.md). On fresh visits the player can sort supplies under the awning, carry a raw hearthbulb down to Pell's ground counter or take the river stair to leave by the bridge. Only the open turf upstream of the courier lane can support the porch. Preserve all 2,000 terrain owners and reservations. Exclude the scene's anchors, footprints and bridge supports. Confirm each stair reaches every free square after installing the walls, roof, boards and crate. Keep both the surface and the terrain beneath it protected. Leave previously visited towns in their saved shape.
+
 ## Headgate · Hedgerow
 
 A sack or crate can anchor a raised packing yard beside the cart track. Walk up from the side to unload and turn towards the field to come down the inset front steps. A separate patch can hold an existing berry bush or a hatchet, with the original ground lane between the two banks. Keep the high thorn screen, gate, crossings and harvest claims intact. The lower road still works when the sack is empty and every upper area has two stairways of its own. [See the shared gate and the long corner](Verification/WorldVisualPass/Headgate/README.md).

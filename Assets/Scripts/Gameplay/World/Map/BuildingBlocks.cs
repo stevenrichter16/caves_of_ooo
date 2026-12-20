@@ -12,7 +12,7 @@ namespace CavesOfOoo.Core
         internal enum Deck { None, Boards, Sill }
         internal enum Roof { None, LeftPitch, Gable, RightPitch, Run, OpenBay, Eave }
         internal enum Frame { None, LeftPost, RightPost, LeftBase, RightBase }
-        internal enum Sign { None, Aid, Timber }
+        internal enum Sign { None, Aid, Timber, Produce }
 
         internal static Deck Flooring(Entity e)=>e?.BlueprintName=="Floor" ?
             (Deck)e.GetIntProperty(Boards) : Deck.None;
@@ -41,7 +41,7 @@ namespace CavesOfOoo.Core
         internal static Entity RoofBlock(EntityFactory factory,Roof roof,Sign sign)
         {
             var panel=Zone.FixedCanopy(factory,Canopy,
-                sign==Sign.Aid?"first-aid shelter roof":sign==Sign.Timber?"timber store roof":"roof panel",
+                sign==Sign.Aid?"first-aid shelter roof":sign==Sign.Timber?"timber store roof":sign==Sign.Produce?"produce porch roof":"roof panel",
                 "This section shelters the square beneath it. Its boards and the surrounding roof sections can be broken separately.");
             if(panel==null)return null;
             panel.SetIntProperty(Canopy,(int)roof);
@@ -76,7 +76,7 @@ namespace CavesOfOoo.Core
                     bool left=i==0,right=i==width-1,front=j==depth-1;
                     var roof=Panel(left,right,i==width/2,j==0,front);
                     var floor=front?Deck.Sill:Deck.Boards;
-                    if(!place(FloorBlock(factory,floor,Post(left,right,front),right && front?use:Sign.None),x,north+j)
+                    if(!place(FloorBlock(factory,floor,Post(left,right,front),right && front && use!=Sign.Produce?use:Sign.None),x,north+j)
                        || !place(RoofBlock(factory,roof,roof==Roof.Gable?use:Sign.None),x,north+j))return false;
                 }
             }

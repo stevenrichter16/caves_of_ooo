@@ -95,6 +95,38 @@ namespace CavesOfOoo.Tests
             Assert.That(door.GetPart<MorrowfastDoorPart>().TrySetOpen(player, town, open), Is.True);
         }
 
+        [Test]
+        public void SpindleCarryAStoredBulbDownToPellsCounter()
+        {
+            Assert.True(town.HasProducePorch);
+            TradeSystem.SetDrams(player, 50);
+            var bulb = factory.CreateEntity("Hearthbulb");
+            Assert.True(player.GetPart<InventoryPart>().AddObject(bulb));
+            MovePlayer(15, 13);
+            for (int n=0; n<3; n++) Assert.True(MovementSystem.TryMove(player,town,0,-1));
+            var porch = town.GetEntityCell(player);
+            Assert.AreEqual(WalkLevel.Upper,porch.Level);
+            Assert.True(ShadePart.CoversFromAbove(town,porch));
+            var slot = town.GetCell(15,9,WalkLevel.Upper);
+            slot.IsVisible = slot.Explored = true;
+            var box = slot.Objects.Single(e=>e.BlueprintName=="Crate");
+            Assert.True(InventorySystem.ExecuteCommand(new PutInContainerCommand(box,bulb),player,town).Success);
+            Assert.AreSame(bulb,box.GetPart<ContainerPart>().Contents.Single());
+            Assert.IsNull(Offer(counter, "WestBankSellHearthbulb"));
+            Assert.True(InventorySystem.ExecuteCommand(new TakeFromContainerCommand(box,bulb),player,town).Success);
+            Assert.IsNull(Offer(counter, "WestBankSellHearthbulb"));
+            for (int n=0; n<6; n++) Assert.True(MovementSystem.TryMove(player,town,1,0));
+            for (int n=0; n<4; n++) Assert.True(MovementSystem.TryMove(player,town,0,1));
+            Assert.AreSame(town.GetCell(21,14),town.GetEntityCell(player));
+            var sale = Offer(counter, "WestBankSellHearthbulb");
+            Assert.NotNull(sale);
+            Assert.True(Choose(counter,sale));
+            Assert.AreSame(bulb,order.ReceivedCrop);
+            Assert.AreEqual(58,TradeSystem.GetDrams(player));
+            Assert.IsEmpty(box.GetPart<ContainerPart>().Contents);
+            Assert.IsNull(Offer(counter, "WestBankSellHearthbulb"));
+        }
+
         private Entity SellFromTwo()
         {
             TradeSystem.SetDrams(player, 50);

@@ -74,10 +74,10 @@ namespace CavesOfOoo.Rendering
                 !layout.TryStair(x,y,out _) && !layout.TrySupport(x,y+1,out _) && Front(x-1,y)!=Front(x+1,y);
             int cuts=0;
             foreach(var pair in layout.Supports) if(CanCut(pair.Key.x,pair.Key.y)) cuts++;
-            int rows=(cuts+layout.Count+layout.StairCount+crates.Length+1+(zone.HasSupplyYard ? 8 : zone.HasRimBank ? BedFrames : zone.HasWaystation ? StationFrames : zone.HasDunePass || zone.HasFirebreak ? DuneFrames : zone.HasSkycup ? SummitFrames : zone.HasPortico ? 1 : farm ? FieldFrames : zone.HasWillowbank ? RiverFrames : zone.HasBellflower || zone.HasStubble ? BellFrames : zone.HasHeadgate ? 4 : zone.HasLoamyard ? LoamFrames+2 : peat || zone.HasSpringwell ? 2 : copse ? 2 : salt ? SaltFrames : 0)+Columns-1)/Columns;
+            int rows=(cuts+layout.Count+layout.StairCount+crates.Length+1+(zone.HasSupplyYard ? 8 : zone.HasRimBank ? BedFrames : zone.HasWaystation ? StationFrames : zone.HasDunePass || zone.HasFirebreak ? DuneFrames : zone.HasProducePorch ? PorchFrames : zone.HasSkycup ? SummitFrames : zone.HasPortico ? 1 : farm ? FieldFrames : zone.HasWillowbank ? RiverFrames : zone.HasBellflower || zone.HasStubble ? BellFrames : zone.HasHeadgate ? 4 : zone.HasLoamyard ? LoamFrames+2 : peat || zone.HasSpringwell ? 2 : copse ? 2 : salt ? SaltFrames : 0)+Columns-1)/Columns;
             sheet=new Texture2D(Stride,rows*frameHeight,TextureFormat.RGBA32,false)
             {
-                name=zone.HasSupplyYard ? "Cinderhold supply yard" : zone.HasWayside ? "Pilgrimage Rim" : zone.HasSuncut ? "Dry Rim terrace" : zone.HasGreenfold ? "Green Rim growing bank" : zone.HasSkycup ? "Summit quartzite" : zone.HasHeartwood ? "Stump fossil wood" : zone.HasWillowbank ? "River Meadow banks" : zone.HasStubble ? "Fallow banks" : zone.HasBellflower ? "Flower Meadow banks" : zone.HasHeadgate ? "Hedgerow packing banks" : zone.HasLoamyard ? "Rot Choir compost beds" : zone.HasSpringwell ? "Spring Grove root bank" : zone.HasSporewalk ? "Fruiting Wall shelf" : zone.HasMossreach ? "Tendril Fen speaking bank" : zone.HasStrandline ? "Brine Lens high water mark" : zone.HasFirebreak ? "Wind Barrens ironstone" : zone.HasWaystation ? "Caravan Road courts" : zone.HasDunePass ? "Windward dune" : zone.HasPortico ? "Ruin Field sandstone" : salt ? "Pale salt outcrops" : copse ? "Drowned copse" : peat ? "Sodden peat rim" : farm ? "Spread grain bank" : crossing ? "Sodden trestles" : "Old Road limestone", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
+                name=zone.HasProducePorch ? "West-bank produce porch" : zone.HasSupplyYard ? "Cinderhold supply yard" : zone.HasWayside ? "Pilgrimage Rim" : zone.HasSuncut ? "Dry Rim terrace" : zone.HasGreenfold ? "Green Rim growing bank" : zone.HasSkycup ? "Summit quartzite" : zone.HasHeartwood ? "Stump fossil wood" : zone.HasWillowbank ? "River Meadow banks" : zone.HasStubble ? "Fallow banks" : zone.HasBellflower ? "Flower Meadow banks" : zone.HasHeadgate ? "Hedgerow packing banks" : zone.HasLoamyard ? "Rot Choir compost beds" : zone.HasSpringwell ? "Spring Grove root bank" : zone.HasSporewalk ? "Fruiting Wall shelf" : zone.HasMossreach ? "Tendril Fen speaking bank" : zone.HasStrandline ? "Brine Lens high water mark" : zone.HasFirebreak ? "Wind Barrens ironstone" : zone.HasWaystation ? "Caravan Road courts" : zone.HasDunePass ? "Windward dune" : zone.HasPortico ? "Ruin Field sandstone" : salt ? "Pale salt outcrops" : copse ? "Drowned copse" : peat ? "Sodden peat rim" : farm ? "Spread grain bank" : crossing ? "Sodden trestles" : "Old Road limestone", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
                 hideFlags=HideFlags.HideAndDontSave
             };
             var pixels=new Color32[Stride*rows*frameHeight];
@@ -87,7 +87,7 @@ namespace CavesOfOoo.Rendering
             {
                 var (x,y)=entry.Key;
                 var surface=new Painter(pixels,tiles.Count,frameHeight);
-                var atlas=zone.HasSupplyYard ? null : LoadTilesetPixels(TilesetKey(zone,x,y,entry.Value));
+                var atlas=zone.HasProducePorch || zone.HasSupplyYard ? null : LoadTilesetPixels(TilesetKey(zone,x,y,entry.Value));
                 bool fromTileset=atlas!=null && surface.TryPaintSupportFromTileset(atlas,layout,x,y);
                 if (fromTileset)
                 {
@@ -101,6 +101,7 @@ namespace CavesOfOoo.Rendering
                 else if(zone.HasMossreach && entry.Value==UpperSupport.Span) surface.CopseBoards(layout,x,y);
                 else if(zone.HasMossreach) surface.DrawMossreach(layout,x,y);
                 else if(zone.HasSporewalk) surface.DrawSporewalk(layout,x,y);
+                else if(zone.HasProducePorch) surface.ProduceCourt(layout,x,y);
                 else if(zone.HasSupplyYard) surface.DrawSupplyDeck(layout,x,y);
                 else if(zone.HasSpringwell) surface.DrawSpringwell(layout,x,y);
                 else if(zone.HasWayside) surface.DrawWayside(layout,x,y);
@@ -160,7 +161,7 @@ namespace CavesOfOoo.Rendering
                 {
                     var steps=new Painter(pixels,tiles.Count,frameHeight);
                     if(fromTileset && foot.y==y && steps.TryPaintSideStairFromTileset(atlas,foot.x<x)) { }
-                    else if(zone.HasWayside) steps.WaysideSteps(foot.x<x);
+                    else if(zone.HasProducePorch || zone.HasWayside) steps.WaysideSteps(foot.x<x);
                     else if(zone.HasDunePass || zone.HasFirebreak) steps.DuneSteps(foot.y==y,foot.x<x);
                     else if(zone.HasPortico || zone.HasWaystation) steps.PorticoSteps(foot.y==y,foot.x<x);
                     else if(salt || zone.HasSuncut || zone.HasSprayfall || zone.HasHeartwood || zone.HasSkycup) steps.SaltSteps(foot.y==y,foot.x<x);
@@ -269,7 +270,7 @@ namespace CavesOfOoo.Rendering
                 }
             }
             if(zone.HasWaystation) MakeStationTiles(pixels,zone);
-            else if(zone.HasSkycup) MakeBuildingTiles(pixels,forest);
+            else if(zone.HasBuildingBlocks) MakeBuildingTiles(pixels,forest,zone.HasProducePorch);
             if(zone.HasDunePass || zone.HasFirebreak) MakeDuneTiles(pixels,layout);
             sheet.SetPixels32(pixels);
             sheet.Apply(false,true);

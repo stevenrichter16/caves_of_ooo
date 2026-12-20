@@ -113,6 +113,14 @@ namespace CavesOfOoo.Core
                         if(bare)summary=stairs ? "Stone steps lead up from the verge."
                             : bed ? "Soft earth between the stones takes seed." : "Small stones hold the turf along the bend.";
                     }
+                    if (zone.HasProducePorch)
+                    {
+                        bool bare=primary==null || !upper && primary.BlueprintName=="TepuiStone";
+                        string place=stairs ? "Market steps" : "West-bank produce porch";
+                        header=$"[{x},{y}] {place} / {(bare ? "flagstones" : primary.GetDisplayName())}";
+                        if(bare)summary=stairs ? "Pale steps lead between the porch and the west bank."
+                            : "The cart lane below leads to Pell's produce counter by the bridge.";
+                    }
                     if (zone.HasSkycup)
                     {
                         bool bare=primary==null || !upper && primary.BlueprintName=="TepuiStone";

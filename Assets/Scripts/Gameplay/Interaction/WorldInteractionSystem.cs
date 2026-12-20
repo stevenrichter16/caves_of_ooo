@@ -40,6 +40,11 @@ namespace CavesOfOoo.Core
         // Target resolution
         // =========================================================
 
+        // A fixed roof is a selectable part of its building. Treat it like
+        // the floor for menu priority only. A portable awning is still gear.
+        private static bool IsStructure(Entity owner) =>
+            IsTerrain(owner) || BuildingBlocks.Roofing(owner) != BuildingBlocks.Roof.None;
+
         /// <summary>
         /// Pick the most interactable entity in a cell.
         ///
@@ -70,7 +75,7 @@ namespace CavesOfOoo.Core
             {
                 var e = cell.Occupants[i];
                 if (!IsQueryable(e) || ReferenceEquals(e, actor)) continue;
-                if (IsTerrain(e))
+                if (IsStructure(e))
                 {
                     if (PreferTerrain(e, topTerrain, cell)) topTerrain = e;
                     continue;
@@ -179,7 +184,7 @@ namespace CavesOfOoo.Core
                 // B.1 (Docs/BREADTH-PASS.md): the player is the one looking, never the thing
                 // described — a title on your own cell names what is underfoot, not "you".
                 if (e.HasTag("Player")) continue;
-                if (IsTerrain(e))
+                if (IsStructure(e))
                 {
                     if (PreferTerrain(e, topTerrain, cell)) topTerrain = e;
                     continue;
@@ -271,7 +276,7 @@ namespace CavesOfOoo.Core
             foreach (var e in cell.Occupants)
             {
                 if (!IsQueryable(e) || ReferenceEquals(e, actor)) continue;
-                if (!IsTerrain(e)) count++;
+                if (!IsStructure(e)) count++;
             }
             return count >= 2;
         }
@@ -776,7 +781,7 @@ namespace CavesOfOoo.Core
                 {
                     Entity e = ordered[i];
                     if (e == null || string.IsNullOrEmpty(e.ID)) continue;
-                    if (IsTerrain(e) != terrainPass) continue;
+                    if (IsStructure(e) != terrainPass) continue;
 
                     rows.Add(new InventoryAction(
                         "PickTarget", GroundChoiceName(e, cell),

@@ -1345,6 +1345,8 @@ namespace CavesOfOoo.Core
                 MireFieldSites.SealRoster(zone);
                 if (AreaCompositionScope.IsGroveMouth(zoneID,WorldMap) && !LairStacks.HasSavedColumn(this,zoneID))
                     zone.FinishCairn();
+                if (zoneID==MorrowfastSceneRuntime.ZoneID && WorldMap.GetPOI(MorrowfastSceneRuntime.WorldX,MorrowfastSceneRuntime.WorldY)?.Profile=="Morrowfast")
+                    zone.FinishProducePorch(Factory);
                 if (zone.PendingDepot!=null) zone.FinishDepot();
                 if (zone.PendingCauseway!=null) zone.FinishCauseway();
                 if (zone.PendingBogFace!=null) zone.FinishBogFace(Factory);

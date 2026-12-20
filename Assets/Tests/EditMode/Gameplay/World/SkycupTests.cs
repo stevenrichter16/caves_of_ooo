@@ -153,6 +153,7 @@ namespace CavesOfOoo.Tests
         }
 
         [TestCase(North)][TestCase(Forest)]
+        [TestCase(MorrowfastSceneRuntime.ZoneID)]
         public void RoofAndFloorRenderSeparatelyAndRespectVisibility(string id)
         {
             using var scope=new DensityLootTestScope();

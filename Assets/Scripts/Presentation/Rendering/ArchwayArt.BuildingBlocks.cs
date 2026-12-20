@@ -12,16 +12,28 @@ namespace CavesOfOoo.Rendering
         // on an address, a building's dimensions, or its neighboring owners.
         const int Conditions=3, BoardCount=2*Conditions, PostCount=4,
             PanelCount=6*Conditions, SignCount=2, SummitFrames=BoardCount+PostCount+PanelCount+2*SignCount;
-        Tile[] boards,posts,panels,signs,stock;
+        Tile[] boards,posts,panels,signs,stock,porchWall;
+        // The produce kit trades the two summit signs and stock displays
+        // for a single emblem, three wall conditions and fallen masonry.
+        const int PorchFrames=BoardCount+PostCount+PanelCount+1+Conditions+1;
+
+        internal Tile PorchWall(Entity owner)
+        {
+            if(porchWall==null || owner==null)return null;
+            if(owner.BlueprintName=="Rubble")return porchWall[Conditions];
+            if(owner.BlueprintName!="StoneWall")return null;
+            int wear=Wear(owner);
+            return wear<0 ? null : porchWall[wear];
+        }
         bool timberStyle;
 
-        void MakeBuildingTiles(Color32[] pixels,bool forest)
+        void MakeBuildingTiles(Color32[] pixels,bool forest,bool produce)
         {
             timberStyle=forest;
             boards=new Tile[BoardCount];
             posts=new Tile[PostCount];
             panels=new Tile[PanelCount];
-            signs=new Tile[SignCount];
+            signs=new Tile[produce ? (int)Sign.Produce : SignCount];
             stock=new Tile[SignCount];
             Painter Next()=>new Painter(pixels,tiles.Count,frameHeight);
             for(int i=0;i<BoardCount;i++)
@@ -36,8 +48,21 @@ namespace CavesOfOoo.Rendering
             }
             for(int i=0;i<PanelCount;i++)
             {
-                Next().RoofPanel((Roof)(1+i/Conditions),forest,i%Conditions);
+                Next().RoofPanel((Roof)(1+i/Conditions),forest,i%Conditions,produce);
                 panels[i]=Frame();
+            }
+            // This porch has a painted bulb sign. No painted inventory.
+            if (produce)
+            {
+                Next().Emblem(Sign.Produce);
+                signs[(int)Sign.Produce-1]=Frame();
+                porchWall=new Tile[Conditions+1];
+                for(int i=0;i<porchWall.Length;i++)
+                {
+                    Next().PorchMasonry(i);
+                    porchWall[i]=Frame();
+                }
+                return;
             }
             for(int i=0;i<SignCount;i++)
             {
@@ -123,6 +148,80 @@ namespace CavesOfOoo.Rendering
             const int BeamInk=0x311b23, BeamShade=0x562929, OakFace=0x985133,
                 BeamLight=0xe0964d, Pin=0xffcd76;
 
+            // Reuse the town's cool stone and warm flagstones. The masonry
+            // courses wrap in world coordinates across all the support cells.
+            internal void ProduceCourt(UpperLevelLayout plan,int x,int y)
+            {
+                bool rear=!plan.TrySupport(x,y-1,out _),front=!plan.TrySupport(x,y+1,out _);
+                bool left=!plan.TrySupport(x-1,y,out _),right=!plan.TrySupport(x+1,y,out _);
+                bool step=plan.TryStair(x,y,out var foot);
+                for(int i=0;i<W;i++)
+                {
+                    int u=x*W+i;
+                    int side=Math.Min(left?i:W,right?W-1-i:W);
+                    int cut=step ? 0 : side switch { 0=>5,1=>3,2=>2,3 or 4=>1,_=>0 };
+                    int bottom=front?cut:0, lip=Lift+bottom, far=Lift+24-(rear?cut:0);
+                    if(front)
+                    {
+                        Fill(i,bottom,1,4,0x15191a,126);
+                        for(int j=4;j<Lift;j++)
+                        {
+                            int row=(j-4)/5, seam=(u+row*9)%17;
+                            int band=(j-4)%5;
+                            int c=band==0 || seam==0 ? 0x343633 : band==4 ? 0x93916a
+                                : Fleck((u+row*9)/17,row)%3==0 ? 0x716f52 : 0x66694e;
+                            if(j<8 && Fleck(u/4,y)%4==0)c=j<6?0x35422b:0x586233;
+                            if(j>=14)c=j==14 ? 0x454135 : j==17 ? 0xd3b57a : 0x877450;
+                            Dot(i,j+bottom,c);
+                        }
+                    }
+                    for(int j=lip;j<far;j++)
+                    {
+                        int v=(Zone.Height-y)*24+j-Lift;
+                        int row=v/8, offset=row%2==0?0:6;
+                        int joint=(u+offset)%13;
+                        int c=(Fleck((u+offset)/13,row)%4) switch {
+                            0=>0x97895e,1=>0xa39367,2=>0x9c9169,_=>0x978661 };
+                        if(joint==0 || v%8==0)c=0x766d4b;
+                        else if(v%8==7 || joint==1)c=0xb1a275;
+                        else if(Fleck(u,v)%37==0)c=0x837a55;
+                        int rim=Math.Min(side,Math.Min(rear?far-1-j:24,front?j-lip:24));
+                        bool opening=step && (foot.y==y ? side<3 : j-lip<4);
+                        if(!opening && rim<3)
+                            c=rim==0 ? 0x716447 : rim==1 ? 0xc7ac76 : 0x938457;
+                        if(y==11 && x>=12 && x<=16 && j>far-4)c=0x736345;
+                        Dot(i,j,c);
+                    }
+                }
+            }
+
+            internal void PorchMasonry(int damage)
+            {
+                if(damage==Conditions)
+                {
+                    for(int i=1;i<=14;i++)
+                    {
+                        int h=2+(i*3+i/4)%4;
+                        Fill(i,1,1,h,0x454035);
+                        Dot(i,h+1,0x93876a);
+                        if(i%4!=0)Dot(i,h+2,0xbaac80);
+                    }
+                    return;
+                }
+                for(int u=0;u<W;u++)
+                for(int v=0;v<24;v++)
+                {
+                    int k=v%6;
+                    int seam=(u+v/6*8)%16;
+                    int c=k==0 || seam==0 ? 0x434335 : k==1 ? 0xaaa17c :
+                        k==5 ? 0x605c48 : 0x78755b;
+                    if(v<4)c=v==0?0x484537:v==1?0xe1c483:v==2?0xaa905f:0x494635;
+                    if(damage>0 && v<damage*8 && u==5+v/4+v%3)c=0x392b29;
+                    if(damage>1 && v<4 && u>=5+v && u<12-v)continue;
+                    BlockPixel(u,v,c);
+                }
+            }
+
             internal void Planks(Deck piece,int damage)
             {
                 for(int v=0;v<24;v++)
@@ -169,7 +268,7 @@ namespace CavesOfOoo.Rendering
                 }
             }
 
-            internal void RoofPanel(Roof kind,bool wood,int damage)
+            internal void RoofPanel(Roof kind,bool wood,int damage,bool produce)
             {
                 // The open front is shown in cutaway. Each bay has a local
                 // beam and casts shade on the actual floor beneath that bay.
@@ -203,6 +302,15 @@ namespace CavesOfOoo.Rendering
                         int light=wood?(left?0xf89642:0xd97136):(left?0x70baa0:0x429284);
                         int edge=wood?0x62272b:0x16353c;
                         int c=seam==0 || h%5==4?edge:h%5==0?light:baseColor;
+                        if(produce)
+                        {
+                            // Folded awning cloth with bound seams and a gold
+                            // stripe following each panel down to its hem.
+                            int fold=u%8;
+                            c=fold==0?0x193638:fold==1?0x48847b:fold<5?0x2a645c:0x23524f;
+                            if(k>=3 && k<=5)c=k==4?0xf2c263:0xa16d34;
+                            if(k==2)c=0x132e35;
+                        }
                         if(h==0 || !cap && !run && inset==0)c=BeamInk;
                         else if(h<=2)c=h==1?Pin:BeamLight;
                         else if(h==3)c=BeamShade;
@@ -225,6 +333,15 @@ namespace CavesOfOoo.Rendering
                     if(b-a>5)continue;
                     int edge=Math.Min(Math.Min(a,8-b),5+a-b);
                     int c=edge==0?BeamInk:edge==1?Pin:sign==Sign.Aid?0x942e30:0x5a3225;
+                    if(sign==Sign.Produce && edge>1)
+                    {
+                        c=0x143c3b;
+                        if(v<=-2 && (u==0 || u==1 || Math.Abs(u+v+2)<=1 && v>=-5 ||
+                            Math.Abs(u-v-1)<=1 && v>=-5))c=u<0?0x89b641:0xc7dc61;
+                        int stem=Math.Abs(u),half=v switch { -2=>1,-1=>3,0 or 1 or 2=>4,3=>3,4=>2,5=>0,_=>-1 };
+                        if(stem<=half)c=v==5?0xf6d07e:stem==half?0xab4827:
+                            u<0 && v<2?0xffd884:v>2?0xd85d2f:0xf9993e;
+                    }
                     if(sign==Sign.Aid && (Math.Abs(u)<=2 && b<=5 || Math.Abs(u)<=5 && b<=2))
                         c=v==5 || v==2 && Math.Abs(u)>2?0xe6ae73:0xfff5dc;
                     if(sign==Sign.Timber)

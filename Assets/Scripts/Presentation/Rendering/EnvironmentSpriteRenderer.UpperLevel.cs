@@ -59,9 +59,9 @@ namespace CavesOfOoo.Rendering
                 bool back=upperZone.GetCell(x,y-1) is { IsVisible:true,Explored:true } &&
                     upperZone.GetCell(x,y-1,WalkLevel.Upper) is { IsVisible:true,Explored:true };
                 layers=upperArt.BuildingAt(deck,back);
-                if(owner?.BlueprintName=="StoneWall")
+                if(owner?.BlueprintName=="StoneWall" || upperZone.HasProducePorch && owner?.BlueprintName=="Rubble")
                 {
-                    wall=_peatWorks?.UpperBody(owner);
+                    wall=upperZone.HasProducePorch ? upperArt.PorchWall(owner) : _peatWorks?.UpperBody(owner);
                     if(wall)owner=null;
                 }
                 if(BuildingBlocks.Flooring(owner)!=BuildingBlocks.Deck.None ||
@@ -86,7 +86,7 @@ namespace CavesOfOoo.Rendering
             if (zone==null) return;
             upperZone=zone;
             upperArt=new ArchwayArt(zone);
-            if(zone.HasSkycup)BeginBuildingLayers();
+            if(zone.HasBuildingBlocks)BeginBuildingLayers();
             masonry=LeafLayer("Raised masonry",OverlaySortingOrder+1);
             // A standing creature at a stair foot belongs above its treads.
             // Keep the vault itself in front of brush on the low street behind.

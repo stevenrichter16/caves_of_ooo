@@ -37,7 +37,7 @@ namespace CavesOfOoo.Rendering
             if (render == null || !render.Visible) return Refused(entity, "native-render-hidden");
             // Module owners retain their identities in the alternate catalog.
             // A portable shade kit never acquires a building recipe.
-            if (zone.HasSkycup && cell.Level==WalkLevel.Upper &&
+            if (zone.HasBuildingBlocks && cell.Level==WalkLevel.Upper &&
                 (entity.BlueprintName=="CampAwning" && entity.GetIntProperty(Zone.SummitCloth)==1 ||
                  BuildingBlocks.Roofing(entity)!=BuildingBlocks.Roof.None ||
                  BuildingBlocks.Flooring(entity)!=BuildingBlocks.Deck.None || entity.BlueprintName=="StoneWall"))
