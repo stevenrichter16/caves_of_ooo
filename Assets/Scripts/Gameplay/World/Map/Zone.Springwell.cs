@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using CavesOfOoo.Diagnostics;
 
@@ -6,198 +7,421 @@ namespace CavesOfOoo.Core
     public partial class Zone
     {
         const string SpringMarker="Grovelands.Springwell";
+        const string LairRootMarker="Grovelands.LairRootBank";
+        internal string SpringBankName(int x,int y) =>
+            GetCell(x,y).Objects[0].GetIntProperty(LairRootMarker)==1 ? "Root bank" : "Spring bank";
         internal GrovelandsCompositionPlan PendingSpring;
+        internal Entity PendingGroveCache;
         public bool HasSpringwell { get; private set; }
 
-        // Lift a living part of the grove in place, after the last population
-        // pass. A bank can carry a voice or part of the harvest and its basket.
-        // Neither the water nor its four drinking places ever change level.
         internal void FinishSpringwell()
         {
             var site=PendingSpring;
+            var stock=PendingGroveCache;
             PendingSpring=null;
-            if(site==null || site.ZoneID!=ZoneID || site.Spring==null || UpperLayout!=null ||
+            PendingGroveCache=null;
+            if(site?.Spring==null || site.ZoneID!=ZoneID || UpperLayout!=null ||
                !GrovelandsCompositionPlan.IsWildernessZone(ZoneID)) return;
-            var source=GetCell(site.FocalX,site.FocalY);
-            if(!source.Objects.Exists(e=>e.BlueprintName=="GroveSeep") ||
-               !TileState.HasCoating(source.X,source.Y,"water")) return;
+            new GroveBanks(this,site,stock).Fit();
+        }
 
-            var west=GetCell(0,site.WestY);
-            if(west.BlocksMovement() || Wet(west)) return;
-            var dry=SurfaceReach(west,dry:true,groundOnly:true);
-            var protectedGround=new List<Cell>();
-            var places=new List<Entity>();
-            var voices=new List<Cell>();
-            var crop=new List<Cell>();
-            foreach(var e in GetReadOnlyEntities())
-            {
-                var c=GetEntityCell(e);
-                if(e.HasPart<StairsDownPart>()) protectedGround.Add(c);
-                if(e.BlueprintName is "GroveSign" or "Bedroll" or "WovenBasket" or "Sack" or
-                    "HollowLog" or "ChoirTendril" or "GroveRedGrowth") places.Add(e);
-                if(e.BlueprintName=="ChoirTendril" && e.HasPart<ConversationPart>()) voices.Add(c);
-                if(e.BlueprintName=="GroveRedGrowth" && e.GetPart<HarvestablePart>()?.YieldBlueprint=="GroveRed")
-                    crop.Add(c);
-            }
-            if(crop.Count<2) return;
-            protectedGround.Add(GetCell(Width-1,site.EastY));
-            protectedGround.Add(GetCell(site.NorthX,0));
-            protectedGround.Add(GetCell(site.SouthX,Height-1));
-            foreach(var n in Cardinal(source)) protectedGround.Add(n);
-            foreach(var c in protectedGround) if(!dry.Contains(c)) return;
+        // A generation-only search. Existing banks use the saved supports,
+        // stair pairs and grass marker, never a fresh placement roll.
+        sealed class GroveBanks
+        {
+            readonly Zone z;
+            readonly GrovelandsCompositionPlan site;
+            readonly Entity stock;
+            readonly Cell start,seep;
+            readonly List<Cell> required=new();
+            readonly List<Entity> places=new();
+            readonly List<Cell> red=new(), voices=new(), stores=new();
+            readonly List<Bank> offers=new();
+            readonly HashSet<Cell> dry;
+            static readonly (int x,int y)[] Directions={(1,0),(-1,0),(0,1),(0,-1)};
 
-            bool Wet(Cell c)=>TileState.Get(c.X,c.Y) is { IsEmpty:false };
-            bool Free(Cell c)=>c!=null && !c.IsInterior && c.Objects.Count==1 && c.Occupants.Count==1 &&
-                c.Objects[0].BlueprintName=="Grass" && dry.Contains(c);
-            static IEnumerable<Cell> Cardinal(Cell c)
+            sealed class Bank
             {
-                var z=c.ParentZone;
-                yield return z.GetCell(c.X-1,c.Y,c.Level);
-                yield return z.GetCell(c.X+1,c.Y,c.Level);
-                yield return z.GetCell(c.X,c.Y-1,c.Level);
-                yield return z.GetCell(c.X,c.Y+1,c.Level);
+                internal readonly List<Cell> Turf=new();
+                internal readonly List<Entity> Lift=new();
+                internal Cell Anchor;
+                internal (Cell top,Cell foot) First,Second;
+                internal int Fruit,Score;
+                internal bool Talk,Store;
             }
+
+            internal GroveBanks(Zone zone,GrovelandsCompositionPlan plan,Entity cache)
+            {
+                z=zone;
+                site=plan;
+                stock=cache;
+                seep=z.GetCell(site.FocalX,site.FocalY);
+                start=stock==null ? z.GetCell(0,site.WestY) : z.GetCell(40,12);
+                dry=z.SurfaceReach(start,dry:true,groundOnly:true);
+            }
+
+            static int Distance(Cell a,Cell b)=>Math.Abs(a.X-b.X)+Math.Abs(a.Y-b.Y);
+            bool Wet(Cell c)=>z.TileState.Get(c.X,c.Y) is { IsEmpty:false };
+            bool Clear(Cell c)=>c!=null && dry.Contains(c) && !c.IsInterior && c.Objects.Count==1 &&
+                c.Occupants.Count==1 && c.Objects[0].BlueprintName=="Grass";
             bool Beside(Cell c,HashSet<Cell> route)
             {
-                foreach(var n in Cardinal(c)) if(n!=null && route.Contains(n)) return true;
+                foreach(var d in Directions)
+                    if(route.Contains(z.GetCell(c.X+d.x,c.Y+d.y,c.Level))) return true;
                 return false;
             }
 
-            // An aisle follows the long line of columns. In an older grove
-            // the turf extends forwards, with one stair cut into that lip.
-            // Try an actual resident first. Empty seats don't qualify.
-            bool aisle=site.Character=="young fringe";
-            foreach(var seat in voices) if(At(seat,true,false)) return;
-            for(int pass=0;pass<2;pass++)
-            foreach(var patch in crop) if(At(patch,false,pass==0)) return;
-
-            bool At(Cell anchor,bool speaking,bool wantStore)
+            internal void Fit()
             {
-                int size=speaking?4:aisle?6:5;
-                for(int width=size;width>=4;width--)
-                for(int side=0;side<3;side++)
-                for(int k=0;k<width;k++)
+                if(start.BlocksMovement() || Wet(start)) return;
+                foreach(var e in z.GetReadOnlyEntities())
                 {
-                    // Try the sheltered middle before the two exposed ends.
-                    int inset=k==width-1 ? 0 : k+1;
-                    int left=anchor.X-inset, y=anchor.Y-(side==1?1:0);
-                    if(left<3 || left+width>Width-3 || y<3 || y>Height-5) continue;
-                    if(TryBank(left,y,width,speaking,wantStore,side==2 ? anchor : null)) return true;
+                    if(e.HasPart<StairsDownPart>()) required.Add(z.GetEntityCell(e));
+                    if(e!=stock && !(e.BlueprintName is "GroveSign" or "Bedroll" or "WovenBasket" or "Sack"
+                        or "HollowLog" or "ChoirTendril" or "GroveRedGrowth")) continue;
+                    places.Add(e);
+                    if(stock!=null) continue;
+                    var c=z.GetEntityCell(e);
+                    if(e.BlueprintName=="ChoirTendril" && e.HasPart<ConversationPart>()) voices.Add(c);
+                    if(e.BlueprintName=="GroveRedGrowth" && e.GetPart<HarvestablePart>()?.YieldBlueprint=="GroveRed")
+                        red.Add(c);
+                    if((e.BlueprintName is "WovenBasket" or "Sack" or "HollowLog") &&
+                       e.GetPart<ContainerPart>()?.Contents.Count>0) stores.Add(c);
+                }
+                if(stock==null)
+                {
+                    if(red.Count<2 || !seep.Objects.Exists(e=>e.BlueprintName=="GroveSeep") ||
+                       !z.TileState.HasCoating(seep.X,seep.Y,"water")) return;
+                    required.Add(z.GetCell(Width-1,site.EastY));
+                    required.Add(z.GetCell(site.NorthX,0));
+                    required.Add(z.GetCell(site.SouthX,Height-1));
+                    foreach(var d in Directions) required.Add(z.GetCell(seep.X+d.x,seep.Y+d.y));
+                    foreach(var c in required) if(!dry.Contains(c)) return;
+                    // A traveler's pack belongs beside the bedroll.
+                    stores.RemoveAll(c=>places.Exists(e=>e.BlueprintName=="Bedroll" && Distance(c,z.GetEntityCell(e))<=2));
+                    foreach(var c in voices) Follow(c);
+                    foreach(var c in red) Follow(c);
+                    foreach(var c in stores) Follow(c);
+                }
+                else
+                {
+                    if(!places.Contains(stock) || stock.GetProperty("LairApproachCacheSurface")!=z.ZoneID ||
+                       stock.GetPart<ContainerPart>()==null || required.Count!=1 || !dry.Contains(required[0])) return;
+                    Entrance();
+                }
+
+                if(TryOffers() || stock!=null) return;
+
+                // Tight hollows sometimes need the aisle to start at
+                // one end of the harvest instead of straddling it.
+                offers.Clear();
+                foreach(var c in red)
+                foreach(var d in Directions)
+                for(int offset=-2;offset<=2;offset++)
+                {
+                    int shift=offset;
+                    Offer(c,q=>
+                    {
+                        int dx=q.X-c.X,dy=q.Y-c.Y;
+                        int along=dx*d.x+dy*d.y;
+                        int across=Math.Abs(dx*d.y-dy*d.x-shift);
+                        return along>=0 && along<=6 && across<=2 && across+along<=7;
+                    });
+                }
+                if(TryOffers()) return;
+
+                // As a last resort shift one edge plant a few cells on
+                // fresh grass. Restore its exact home on a failed fit.
+                for(int radius=1;radius<=4;radius++)
+                for(int i=0;i<red.Count;i++)
+                {
+                    var home=red[i];
+                    if(!CanLift(home)) continue;
+                    var plant=home.Objects[1];
+                    for(int dx=-radius;dx<=radius;dx++)
+                    for(int dy=-radius;dy<=radius;dy++)
+                    {
+                        if(Math.Abs(dx)+Math.Abs(dy)!=radius) continue;
+                        var edge=z.GetCell(home.X+dx,home.Y+dy);
+                        if(!Clear(edge) || !CanLift(edge) || !Clear(z.GetCell(edge.X,edge.Y-1)) ||
+                           !z.PlaceEntity(plant,edge)) continue;
+                        red[i]=edge;
+                        offers.Clear();
+                        Follow(edge);
+                        if(TryOffers()) return;
+                        z.PlaceEntity(plant,home);
+                        red[i]=home;
+                    }
+                }
+            }
+
+            bool TryOffers()
+            {
+                offers.Sort((a,b)=>b.Score.CompareTo(a.Score));
+                foreach(var a in offers)
+                {
+                    if(stock==null && !a.Talk && a.Fruit==0) continue;
+                    if(stock==null)
+                    {
+                        foreach(var b in offers)
+                        {
+                            if(b==a || b.Turf.Count<9 || Distance(a.Anchor,b.Anchor)<14 ||
+                               a.Fruit+b.Fruit>=red.Count || a.Talk && b.Talk ||
+                               a.Store && b.Store && !b.Talk && b.Fruit==0) continue;
+                            if(Open(a,b)) return true;
+                        }
+                    }
+                    if(Open(a,null)) return true;
                 }
                 return false;
             }
 
-            bool TryBank(int left,int y,int width,bool speaking,bool wantStore,Cell spur)
+            // The lair has no spring. Keep the arrival, stair and all
+            // reserved corridors clear. Use a recess beside the chamber.
+            void Entrance()
             {
-                int right=left+width-1;
+                for(int y=8;y<=15;y++)
+                for(int x=34;x<=45;x++)
+                {
+                    var c=z.GetCell(x,y);
+                    if(!Clear(c) || z.GenReservedCells.Contains((x,y)) || Distance(c,start)<3) continue;
+                    for(int side=-1;side<=1;side+=2)
+                    {
+                        int sign=side;
+                        Offer(c,q=>q.X>=34 && q.X<=45 && q.Y>=8 && q.Y<=15 && Distance(q,start)>=2 &&
+                            (q.Y!=13 || Math.Abs(q.X-start.X)>3) &&
+                            !z.GenReservedCells.Contains((q.X,q.Y)) && Math.Abs(c.X-q.X)<=3 &&
+                            (q.Y-y)*sign is >=0 and <=2 && Distance(c,q)<=4);
+                    }
+                }
+            }
+
+            // Follow the column aisles in the fringe. Bend round the
+            // sanctuary, and let the thicket grow out along a sloping spur.
+            void Follow(Cell c)
+            {
+                int roll=site.Roll(c.X,c.Y,211);
+                int dir=c.X<seep.X ? 1 : -1;
+                for(int pass=0;pass<3;pass++)
+                for(int side=-1;side<=1;side+=2)
+                {
+                    int sign=side;
+                    Offer(c,q=>
+                    {
+                        int u=(q.X-c.X)*dir,v=(q.Y-c.Y)*sign;
+                        int w=Math.Abs(u);
+                        if(pass==2) return w<=2 && v>=0 && v<=2 && w+v<=3;
+                        if(pass==1) return w<=4 && v>=0 && v<=3 && w+v<=5;
+                        if(site.Character=="young fringe")
+                            return w<=6+roll%3 && v>=0 && v<=2+roll%2 && w+v<=8;
+                        if(site.Character=="mature sanctuary")
+                        {
+                            int bend=(u+2)*(u+2)/11;
+                            return u>=-6 && u<=5 && v>=bend-1 && v<=bend+3 && v+w<=8;
+                        }
+                        int shift=(v+1)/2;
+                        return v>=-1 && v<=5 && Math.Abs(u-shift)<=4 && v+Math.Abs(u-shift)<=7;
+                    });
+                }
+            }
+
+            bool CanLift(Cell c)
+            {
+                if(c==null || c.X<3 || c.X>=Width-3 || c.Y<2 || c.Y>=Height-2 ||
+                   c==start || (c.X==40 && c.Y==12)) return false;
+                if(stock!=null) return Clear(c);
+                if(site.IsApproach(c.X,c.Y) || Distance(c,seep)<3) return false;
+                if(Clear(c)) return true;
+                return !c.IsInterior && !Wet(c) && c.Occupants.Count==2 && c.Objects.Count==2 &&
+                    c.Objects[0].BlueprintName=="Grass" && (red.Contains(c) || voices.Contains(c) || stores.Contains(c));
+            }
+
+            void Offer(Cell anchor,Func<Cell,bool> shape)
+            {
+                if(!CanLift(anchor) || !shape(anchor)) return;
+                var bank=new Bank{Anchor=anchor};
+                var cells=new HashSet<Cell>{anchor};
+                bank.Turf.Add(anchor);
+                // Leave an outermost red plant at ground height. Starting
+                // at the selected plant lets the low shoulder change sides.
+                for(int i=0;i<bank.Turf.Count;i++)
+                {
+                    var c=bank.Turf[i];
+                    foreach(var d in Directions)
+                    {
+                        var n=z.GetCell(c.X+d.x,c.Y+d.y);
+                        if(cells.Contains(n) || !shape(n) || !CanLift(n)) continue;
+                        cells.Add(n);
+                        bank.Turf.Add(n);
+                    }
+                }
+                if(stock==null && red.TrueForAll(cells.Contains))
+                {
+                    // A whole patch on one shelf would remove the low
+                    // harvest. Keep one edge plant and its way out.
+                    Cell low=null, gap=null;
+                    foreach(var r in red)
+                    {
+                        if(r==anchor) continue;
+                        foreach(var d in Directions)
+                        {
+                            var n=z.GetCell(r.X+d.x,r.Y+d.y);
+                            if(!cells.Contains(n) && dry.Contains(n)) { low=r; gap=null; break; }
+                            var next=z.GetCell(n.X+d.x,n.Y+d.y);
+                            if(n!=anchor && Clear(n) && cells.Contains(n) && !cells.Contains(next) && dry.Contains(next))
+                            { low=r; gap=n; }
+                        }
+                        if(low!=null && gap==null) break;
+                    }
+                    if(low==null) return;
+                    bank.Turf.Remove(low); cells.Remove(low);
+                    if(gap!=null){bank.Turf.Remove(gap); cells.Remove(gap);}
+                }
+                // The raised surface projects one row north. Trim its
+                // back edge wherever it would bury a ground object.
+                bool trimmed;
+                do
+                {
+                    trimmed=false;
+                    for(int i=bank.Turf.Count-1;i>=0;i--)
+                    {
+                        var c=bank.Turf[i];
+                        var behind=z.GetCell(c.X,c.Y-1);
+                        if(cells.Contains(behind) || Clear(behind)) continue;
+                        if(c==anchor) return;
+                        bank.Turf.RemoveAt(i); cells.Remove(c);
+                        trimmed=true;
+                    }
+                } while(trimmed);
+                foreach(var c in bank.Turf)
+                {
+                    if(red.Contains(c)) bank.Fruit++;
+                    if(voices.Contains(c)) bank.Talk=true;
+                    if(stores.Contains(c)) bank.Store=true;
+                    if(!Clear(c)) bank.Lift.Add(c.Objects[1]);
+                }
+                // Keep the silhouette full at the ends and avoid narrow
+                // fingers of empty turf between the columns.
+                for(int i=bank.Turf.Count-1;i>=1 && bank.Turf.Count>8;i--)
+                {
+                    var c=bank.Turf[i];
+                    if(!Clear(c)) continue;
+                    int joins=0;
+                    foreach(var d in Directions) if(cells.Contains(z.GetCell(c.X+d.x,c.Y+d.y))) joins++;
+                    if(joins>=2) continue;
+                    bank.Turf.RemoveAt(i); cells.Remove(c);
+                }
+                if(cells.Count<6) return;
+                var exits=new List<(Cell top,Cell foot)>();
+                foreach(var c in bank.Turf)
+                {
+                    if(c==anchor || !Clear(c)) continue;
+                    foreach(var d in Directions)
+                    {
+                        if(d.y<0) continue;
+                        var inner=z.GetCell(c.X-d.x,c.Y-d.y);
+                        var foot=z.GetCell(c.X+d.x,c.Y+d.y);
+                        var approach=z.GetCell(c.X+2*d.x,c.Y+2*d.y);
+                        if(!cells.Contains(inner) || stock!=null && inner==anchor ||
+                           !Clear(inner) && (!red.Contains(inner) || inner.BlocksMovement()) ||
+                           !Clear(foot) || cells.Contains(foot) || !Clear(approach) || cells.Contains(approach)) continue;
+                        exits.Add((c,foot));
+                    }
+                }
+                int best=0;
+                for(int i=0;i<exits.Count;i++)
+                for(int j=0;j<i;j++)
+                {
+                    var a=exits[i]; var b=exits[j];
+                    if(Distance(a.foot,b.foot)<2 || Distance(a.top,b.top)<2) continue;
+                    int score=Distance(a.foot,b.foot)+Distance(a.top,b.top);
+                    if(a.top.X-a.foot.X!=b.top.X-b.foot.X) score+=3;
+                    if(site.Character!="young fringe" && (a.top.X==a.foot.X || b.top.X==b.foot.X)) score+=3;
+                    if(score<=best) continue;
+                    best=score; bank.First=a; bank.Second=b;
+                }
+                if(best==0) return;
+                bank.Score=(bank.Fruit>0 ? 120 : 0)+(bank.Talk ? 90 : 0)+(bank.Store ? 26 : 0)
+                    +Math.Min(cells.Count,38)+best;
+                offers.Add(bank);
+            }
+
+            bool Open(Bank a,Bank b)
+            {
                 var plan=new UpperLevelLayout();
-                var moved=new List<Entity>();
-                int fruit=0;
-                bool store=false;
-                bool Cap(int x,int row)
+                var lift=new List<Entity>();
+                bool Add(Bank bank)
                 {
-                    if(site.IsApproach(x,row) || (x==Width/2 && row==Height/2) ||
-                       System.Math.Abs(x-source.X)+System.Math.Abs(row-source.Y)<3) return false;
-                    var c=GetCell(x,row);
-                    if(!Free(c))
-                    {
-                        if(c.IsInterior || Wet(c) || c.Occupants.Count!=2 || c.Objects.Count!=2 ||
-                            c.Objects[0].BlueprintName!="Grass") return false;
-                        var e=c.Objects[1];
-                        if(crop.Contains(c)) fruit++;
-                        else if(!speaking && e.BlueprintName is "WovenBasket" or "Sack" &&
-                            e.HasPart<ContainerPart>()) store=true;
-                        else if(!speaking || !voices.Contains(c)) return false;
-                        moved.Add(e);
-                    }
-                    return plan.TryAddSurface(x,row,UpperSupport.Solid);
+                    foreach(var c in bank.Turf)
+                        if(!plan.TryAddSurface(c.X,c.Y,UpperSupport.Solid)) return false;
+                    lift.AddRange(bank.Lift);
+                    bool Stair((Cell top,Cell foot) f)=>plan.TryAddStair(f.foot.X,f.foot.Y,f.top.X,f.top.Y);
+                    return Stair(bank.First) && Stair(bank.Second);
                 }
-                // Where the red patch meets a turn, retain only the part
-                // of the back row with clear sightlines. Keep a through
-                // route across the front even with a resident on the spur.
-                for(int x=left;x<=right;x++)
-                {
-                    if(!Cap(x,y+1)) return false;
-                    if(spur==null || x==spur.X)
-                    {
-                        if(!Free(GetCell(x,y-1)) || !Cap(x,y)) return false;
-                    }
-                    else if(!Free(GetCell(x,y))) return false;
-                }
-                if(spur!=null)
-                {
-                    foreach(int d in new[]{-1,1})
-                    for(int x=spur.X+d;x>=left && x<=right;x+=d)
-                    {
-                        if(!Free(GetCell(x,y-1)) || !Cap(x,y)) break;
-                    }
-                    if(plan.Count<width+2) return false;
-                }
-                if(fruit>=crop.Count || wantStore && !store) return false;
-                if(!speaking && !aisle && width>=5 && Free(GetCell(left+1,y+2)) &&
-                   Free(GetCell(left+2,y+2)) && !site.IsApproach(left+1,y+2) && !site.IsApproach(left+2,y+2))
-                {
-                    if(!Cap(left+1,y+2) || !Cap(left+2,y+2)) return false;
-                }
-                bool Flight(int x,int row,int dx,int dy)
-                {
-                    // Stair ends stay empty. A soft harvest one step
-                    // beyond the landing is walkable before and after picking.
-                    var beyond=GetCell(x-dx,row-dy);
-                    if(!plan.TrySupport(x,row,out _) || !plan.TrySupport(x-dx,row-dy,out _) ||
-                       !Free(GetCell(x,row)) || (!Free(beyond) && (!crop.Contains(beyond) || beyond.BlocksMovement())) ||
-                       !Free(GetCell(x+dx,row+dy)) || !Free(GetCell(x+2*dx,row+2*dy))) return false;
-                    return plan.TryAddStair(x+dx,row+dy,x,row);
-                }
-                bool Side(int x,int d)=>Flight(x,y+1,d,0) || Flight(x,y,d,0);
-                bool Front(int x)=>Flight(x,y+2,0,1) || Flight(x,y+1,0,1);
-                if(!Side(left,-1) && !Front(left) && !Front(left+1)) return false;
-                if(!(aisle || speaking ? Side(right,1) || Front(right)
-                    : Front(right) || Side(right,1)) && !Front(right-1)) return false;
-                if(!InstallUpperLevel(plan,false,moved)) return false;
-                bool accepted=false;
+                if(!Add(a) || b!=null && !Add(b) || !z.InstallUpperLevel(plan,false,lift)) return false;
+                bool keep=false;
+                var original=stock==null ? null : z.GetEntityCell(stock);
+                Cell Top(Cell c)=>z.GetCell(c.X,c.Y,WalkLevel.Upper);
                 try
                 {
-                    foreach(var e in moved)
-                    {
-                        var at=GetEntityCell(e);
-                        if(!PlaceEntity(e,GetCell(at.X,at.Y,WalkLevel.Upper))) return false;
-                    }
-                    var low=SurfaceReach(west,dry:true,groundOnly:true);
+                    var low=z.SurfaceReach(start,dry:true,groundOnly:true);
                     foreach(var c in dry) if(!c.IsFoundation && !low.Contains(c)) return false;
-                    foreach(var c in protectedGround) if(!low.Contains(c)) return false;
-                    HashSet<Cell> high=null;
-                    foreach(var c in UpperCells)
+                    foreach(var c in required) if(!low.Contains(c)) return false;
+                    if(stock!=null && !z.PlaceEntity(stock,Top(a.Anchor))) return false;
+                    foreach(var e in lift)
+                        if(!z.PlaceEntity(e,Top(z.GetEntityCell(e)))) return false;
+                    bool Check(Bank bank)
                     {
-                        if(!plan.TryStair(c.X,c.Y,out var f)) continue;
-                        var foot=GetCell(f.x,f.y);
-                        if(!low.Contains(foot) || !low.Contains(GetCell(2*f.x-c.X,2*f.y-c.Y)) ||
-                           StepDestination(foot,c.X,c.Y)!=c || StepDestination(c,f.x,f.y)!=foot) return false;
-                        high??=SurfaceReach(c,sameLevel:true);
+                        var high=z.SurfaceReach(Top(bank.First.top),sameLevel:true);
+                        int count=0;
+                        foreach(var c in bank.Turf)
+                        {
+                            var u=Top(c);
+                            if(!Beside(u,high)) return false;
+                            if(u.BlocksMovement()) continue;
+                            if(!high.Contains(u)) return false;
+                            count++;
+                        }
+                        // No combined flight through a second proposed bank.
+                        if(high.Count!=count) return false;
+                        bool Stair((Cell top,Cell foot) f)
+                        {
+                            var c=Top(f.top);
+                            var foot=f.foot;
+                            return low.Contains(foot) && low.Contains(z.GetCell(2*foot.X-c.X,2*foot.Y-c.Y)) &&
+                                high.Contains(c) && high.Contains(z.GetCell(2*c.X-foot.X,2*c.Y-foot.Y,WalkLevel.Upper)) &&
+                                z.StepDestination(foot,c.X,c.Y)==c && z.StepDestination(c,foot.X,foot.Y)==foot;
+                        }
+                        return Stair(bank.First) && Stair(bank.Second);
                     }
-                    if(high==null) return false;
-                    foreach(var c in UpperCells) if(!c.BlocksMovement() && !high.Contains(c)) return false;
+                    if(!Check(a) || b!=null && !Check(b)) return false;
                     foreach(var e in places)
                     {
-                        var c=GetEntityCell(e);
-                        if(!Beside(c,c.Level==WalkLevel.Upper ? high : low)) return false;
+                        var c=z.GetEntityCell(e);
+                        if(c.Level==WalkLevel.Ground && !Beside(c,low)) return false;
                     }
                     foreach(var p in plan.Supports)
-                        GetCell(p.Key.x,p.Key.y).Objects[0].SetIntProperty(SpringMarker,1);
-                    RegisterSurfaceAccess(plan,spring:true);
-                    accepted=true;
-                    Diag.Record("worldgen","SpringwellOpened",payload:new {zoneId=ZoneID,speaking,fruit,store,cells=plan.Count});
+                    {
+                        var grass=z.GetCell(p.Key.x,p.Key.y).Objects[0];
+                        grass.SetIntProperty(SpringMarker,1);
+                        if(stock!=null) grass.SetIntProperty(LairRootMarker,1);
+                    }
+                    z.RegisterSurfaceAccess(plan,spring:true);
+                    keep=true;
+                    Diag.Record("worldgen","SpringwellOpened",payload:new {zoneId=z.ZoneID,banks=b==null ? 1 : 2,
+                        speaking=a.Talk || b?.Talk==true,fruit=a.Fruit+(b?.Fruit??0),store=stock!=null || a.Store || b?.Store==true,cells=plan.Count});
                     return true;
                 }
                 finally
                 {
-                    if(!accepted)
+                    if(!keep)
                     {
-                        RemoveUnoccupiedSurface(plan);
-                        foreach(var e in moved)
+                        z.RemoveUnoccupiedSurface(plan);
+                        if(stock!=null && z.GetEntityCell(stock)!=original) z.PlaceEntity(stock,original);
+                        foreach(var e in lift)
                         {
-                            var c=GetEntityCell(e);
-                            if(c.Level==WalkLevel.Upper) PlaceEntity(e,GetCell(c.X,c.Y));
+                            var c=z.GetEntityCell(e);
+                            if(c.Level==WalkLevel.Upper) z.PlaceEntity(e,z.GetCell(c.X,c.Y));
                         }
                     }
                 }

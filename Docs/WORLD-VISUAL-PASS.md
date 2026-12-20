@@ -62,7 +62,7 @@ The [seed 65 inventory](Verification/WorldVisualPass/Wayside/AddressReview.md) r
 
 | Biome | Addresses to check | Previously sampled | Ground graphics review | Playable height review |
 |---|---:|---:|---|---|
-| [Grovelands](Verification/WorldVisualPass/Wayside/AddressReview.md#grovelands) | 43 | 39 | [Seven Tendril Fens](Verification/WorldVisualPass/Stillwater/README.md) compared at desktop zoom | Seven revisited, 36 pending. Opening inventory had 19 raised and 24 flat. |
+| [Grovelands](Verification/WorldVisualPass/Wayside/AddressReview.md#grovelands) | 43 | 39 | [Seven Tendril Fens](Verification/WorldVisualPass/Stillwater/README.md) and [thirteen Groves](Verification/WorldVisualPass/Bough/README.md) compared at desktop zoom | 20 revisited, 23 pending. Opening inventory had 19 raised and 24 flat. |
 | [Spread](Verification/WorldVisualPass/Wayside/AddressReview.md#spread) | 142 | 16 | Pending | 25 raised and 117 flat on seed 65. Play review pending. |
 | [Sodden](Verification/WorldVisualPass/Wayside/AddressReview.md#sodden) | 63 | 12 | Pending | 19 raised and 44 flat on seed 65. Play review pending. |
 | [Beating](Verification/WorldVisualPass/Wayside/AddressReview.md#beating) | 107 | 24 | Pending | 88 raised and 19 flat on seed 65. Play review pending. |
@@ -72,7 +72,11 @@ The [seed 65 inventory](Verification/WorldVisualPass/Wayside/AddressReview.md) r
 
 [Seven Tendril Fen comparisons, stair routes and field checks](Verification/WorldVisualPass/Stillwater/README.md). The earlier ground pass was visible at each location. Five flat layouts now have usable height, and both earlier rises were revisited. A lone voice stays in the water. Separate banks have real harvests and their own exits. The opening inventory keeps its original counts.
 
-370 of the initial 377 addresses still need review. Continue with the 13 Grove addresses, then the 11 Fruiting Walls and six Composting Fields. Inspect each of the six special Grovelands addresses separately. Preserve the Woven Doll. Keep the existing map of previous visits and check the Spread, Sodden, Beating and Stump afterward.
+### December 19 • Bough, all thirteen Groves
+
+[Ground comparisons, access checks and the walk](Verification/WorldVisualPass/Bough/README.md). The updated terrain was already present. Eight early rises and five flat sites were revisited. The chambers at (1,0) and (7,0) use the lair builder. The fresh approach cache now has two stairs of its own, away from the descent. The sequential player visit found 16 banks across 13 sites. The generation checks covered 63 ordinary groves and two lair approaches.
+
+357 of the initial 377 addresses still need review. Continue with the 11 Fruiting Walls and six Composting Fields. Inspect each of the six special Grovelands addresses separately. Preserve the Woven Doll. Keep the existing map of previous visits and check the Spread, Sodden, Beating and Stump afterward.
 
 ## Review queue
 

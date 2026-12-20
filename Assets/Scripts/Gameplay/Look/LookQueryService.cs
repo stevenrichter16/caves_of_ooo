@@ -184,7 +184,7 @@ namespace CavesOfOoo.Core
                     }
                     if (zone.HasSpringwell)
                     {
-                        string place=upper ? "Spring bank" : "Timber steps";
+                        string place=upper ? zone.SpringBankName(x,y) : "Timber steps";
                         bool bare=primary==null || primary.HasTag("Terrain");
                         string materialName=upper ? "root mat" : "wood";
                         header=$"[{x},{y}] {place} / {(bare ? materialName : primary.GetDisplayName())}";

@@ -173,6 +173,14 @@ In an ordinary new grove a short shelf of turf can carry a real harvest, a harve
 
 The four paths, drinking places, sign, camp and cave stairs stay below. Population finishes first. The trial raises occupants at their existing coordinates, retains a lower harvest, checks unobstructed approaches and routes on both levels, then commits only a useful connected surface. A failed trial leaves the grove flat. Existing groves stay as visited. [Walk the two stairways and pick the red growth](Verification/WorldVisualPass/Springwell/README.md).
 
+### Bough · returning to all the groves
+
+[Thirteen Grove addresses](Verification/WorldVisualPass/Bough/README.md) include two lair chambers on seed 65. Decide after population. Follow a long aisle between young columns, curve around a mature sanctuary, or extend a spur into a reclaiming thicket. Leave enough flat ground around the drinking place, the four approaches and at least one red growth. Preserve camp supplies beside a bedroll. Keep the north edge back from low objects that a raised surface would hide. In a tight patch, try shifting the aisle sideways. If that fails, let one existing edge plant move at most four cells to clear grass. Restore its original position whenever placement fails.
+
+Try a separate second bank only when it carries a harvest, a conversation or stocked storage. Validate both together. Every walkable part needs a route to both stairs and every interaction needs a reachable neighbor on its own floor. Keep the land between banks open. Repeat the dry ground search after installing the whole layout. Drop the proposal if any remaining dry tile loses its connection.
+
+On a fresh Grove lair approach, move the existing cache to a root bank outside the reserved routes. The cave entrance stays below. The chamber has no seep. Leave deeper floors, reward generation and existing visits alone. Continue uses the saved supports and the marker on the grass beneath them.
+
 ## Loamyard · Composting Field
 
 A field can have a search bed and a separate packing bed across the aisle. Both rise exactly one block. Take either flight down, cross the clearing at ground level and climb the other platform. In the open square the stair can turn in before the end of the planted row to leave loading space. The front flight sits inside the bank. Each separate rise has its own pair of stairs.

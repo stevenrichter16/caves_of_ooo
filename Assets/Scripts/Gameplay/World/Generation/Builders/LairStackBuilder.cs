@@ -111,6 +111,15 @@ namespace CavesOfOoo.Core
                 || (loose != null && zone.GetEntityCell(loose) == null))
                 return Reject(zone, "owner-removed-during-generation");
             LairStacks.Stage(zone, plan, depth, boss, reward, up, down, loose);
+            // A new grove entrance may lift its own approach cache once
+            // population and the stack ledger have both been accepted.
+            if(depth==0 && plan.GeneratedMask==0 && !plan.Legacy && plan.Biome==BiomeType.Grovelands &&
+               GrovelandsCompositionPlan.IsWildernessZone(zone.ZoneID) &&
+               FormationSelector.For(plan.Biome,zone.ZoneID)==Formation.Grove)
+            {
+                zone.PendingSpring=GrovelandsCompositionPlan.Create(zone.ZoneID,manager.WorldSeed,Formation.Grove);
+                zone.PendingGroveCache=reward;
+            }
             return true;
         }
         private static bool Safe(Zone zone, Entity entity, int x, int y)

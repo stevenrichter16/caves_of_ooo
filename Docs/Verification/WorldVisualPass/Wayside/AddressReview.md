@@ -21,34 +21,34 @@ Each row came from a fresh detached world at seed 65, with normal population, in
 
 ## Grovelands
 
-[Stillwater](../Stillwater/README.md) revisited seven Tendril Fens. Each Play entry gives the number of banks crossed on foot in the sequential player visit. The original geometry columns remain as recorded before this pass. 36 addresses remain to check here.
+[Stillwater](../Stillwater/README.md) revisited seven Tendril Fens. Each Play entry gives the number of banks crossed on foot in the sequential player visit. The original geometry columns remain as recorded before this pass. [Bough](../Bough/README.md) covers the 13 Grove addresses, including two confirmed lairs. 23 addresses remain to check here.
 
 | Address | Layout or site | Down | Top | Sections | Open / stairs | Ground | Play |
 |---|---|---:|---:|---:|---:|---|---|
 | (0,0) | TendrilFen | 0 | 0 | 0 | 0 / 0 | [Compared](../Stillwater/north.png) | [1 walked](../Stillwater/README.md#foreground-walks) |
-| (1,0) | Grove | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
-| (2,0) | Grove | 0 | 10 | 1 | 2 / 2 | Pending | Pending |
+| (1,0) | Grove · Lair | 1 | 0 | 0 | 0 / 0 | [Compared](../Bough/a10.png) | [1 walked](../Bough/README.md#foreground-walks) |
+| (2,0) | Grove | 0 | 10 | 1 | 2 / 2 | [Compared](../Bough/b20.png) | [2 walked](../Bough/README.md#foreground-walks) |
 | (3,0) | FruitingWall | 0 | 8 | 1 | 2 / 2 | Pending | Pending |
 | (4,0) | CompostingField | 1 | 26 | 1 | 2 / 2 | Pending | Pending |
 | (5,0) | TendrilFen | 0 | 0 | 0 | 0 / 0 | [Compared](../Stillwater/head.png) | [1 walked](../Stillwater/README.md#foreground-walks) |
 | (6,0) | FruitingWall | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
-| (7,0) | Grove | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
+| (7,0) | Grove · Lair | 1 | 0 | 0 | 0 / 0 | [Compared](../Bough/c70.png) | [1 walked](../Bough/README.md#foreground-walks) |
 | (0,1) | TendrilFen | 1 | 0 | 0 | 0 / 0 | [Compared](../Stillwater/west.png) | [2 walked](../Stillwater/README.md#foreground-walks) |
 | (1,1) | CompostingField | 0 | 24 | 1 | 2 / 2 | Pending | Pending |
 | (5,1) | TendrilFen | 1 | 0 | 0 | 0 / 0 | [Compared](../Stillwater/pond.png) | [2 walked](../Stillwater/README.md#foreground-walks) |
 | (6,1) | FruitingWall | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
-| (0,2) | Grove | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
+| (0,2) | Grove | 1 | 0 | 0 | 0 / 0 | [Compared](../Bough/d02.png) | [1 walked](../Bough/README.md#foreground-walks) |
 | (6,2) | CompostingField | 0 | 48 | 2 | 4 / 4 | Pending | Pending |
-| (0,3) | Grove | 0 | 10 | 1 | 2 / 2 | Pending | Pending |
-| (6,3) | Grove | 1 | 10 | 1 | 2 / 2 | Pending | Pending |
+| (0,3) | Grove | 0 | 10 | 1 | 2 / 2 | [Compared](../Bough/e03.png) | [1 walked](../Bough/README.md#foreground-walks) |
+| (6,3) | Grove | 1 | 10 | 1 | 2 / 2 | [Compared](../Bough/f63.png) | [1 walked](../Bough/README.md#foreground-walks) |
 | (7,3) | TendrilFen | 1 | 14 | 1 | 2 / 2 | [Compared](../Stillwater/fork.png) | [2 walked](../Stillwater/README.md#foreground-walks) |
 | (0,4) | CompostingField | 1 | 44 | 2 | 4 / 4 | Pending | Pending |
 | (5,4) | the Deepest Cathedral | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
-| (6,4) | Grove | 1 | 12 | 1 | 2 / 2 | Pending | Pending |
+| (6,4) | Grove | 1 | 12 | 1 | 2 / 2 | [Compared](../Bough/g64.png) | [1 walked](../Bough/README.md#foreground-walks) |
 | (7,4) | FruitingWall | 1 | 8 | 1 | 2 / 2 | Pending | Pending |
-| (0,5) | Grove | 1 | 12 | 1 | 2 / 2 | Pending | Pending |
+| (0,5) | Grove | 1 | 12 | 1 | 2 / 2 | [Compared](../Bough/h05.png) | [1 walked](../Bough/README.md#foreground-walks) |
 | (1,5) | TendrilFen | 1 | 0 | 0 | 0 / 0 | [Compared](../Stillwater/deep.png) | [2 walked](../Stillwater/README.md#foreground-walks) |
-| (6,5) | Grove | 1 | 8 | 1 | 2 / 2 | Pending | Pending |
+| (6,5) | Grove | 1 | 8 | 1 | 2 / 2 | [Compared](../Bough/i65.png) | [1 walked](../Bough/README.md#foreground-walks) |
 | (7,5) | FruitingWall | 1 | 7 | 1 | 2 / 2 | Pending | Pending |
 | (0,6) | FruitingWall | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (1,6) | Woven Doll | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
@@ -58,13 +58,13 @@ Each row came from a fresh detached world at seed 65, with normal population, in
 | (5,6) | FruitingWall | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (6,6) | Cinderhold | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (0,7) | FruitingWall | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
-| (1,7) | Grove | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
+| (1,7) | Grove | 0 | 0 | 0 | 0 / 0 | [Compared](../Bough/j17.png) | [1 walked](../Bough/README.md#foreground-walks) |
 | (2,7) | Ginmere | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
-| (4,7) | Grove | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
+| (4,7) | Grove | 0 | 0 | 0 | 0 / 0 | [Compared](../Bough/k47.png) | [2 walked](../Bough/README.md#foreground-walks) |
 | (5,7) | FruitingWall | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (0,8) | TendrilFen | 1 | 8 | 1 | 2 / 2 | [Compared](../Stillwater/tail.png) | [2 walked](../Stillwater/README.md#foreground-walks) |
-| (1,8) | Grove | 0 | 10 | 1 | 2 / 2 | Pending | Pending |
-| (2,8) | Grove | 1 | 12 | 1 | 2 / 2 | Pending | Pending |
+| (1,8) | Grove | 0 | 10 | 1 | 2 / 2 | [Compared](../Bough/l18.png) | [2 walked](../Bough/README.md#foreground-walks) |
+| (2,8) | Grove | 1 | 12 | 1 | 2 / 2 | [Compared](../Bough/m28.png) | [1 walked](../Bough/README.md#foreground-walks) |
 | (3,8) | FruitingWall | 0 | 8 | 1 | 2 / 2 | Pending | Pending |
 | (4,8) | CompostingField | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (3,9) | FruitingWall | 1 | 9 | 1 | 2 / 2 | Pending | Pending |
