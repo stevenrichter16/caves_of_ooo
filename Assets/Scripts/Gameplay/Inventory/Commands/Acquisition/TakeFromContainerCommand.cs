@@ -261,7 +261,12 @@ namespace CavesOfOoo.Core.Inventory.Commands
             else Announce();
             var visitZone = context.Zone ?? context.Actor.SpatialZone;
             var visitCell = visitZone?.GetEntityCell(_container);
-            transaction.AfterCommit(() => containerPart.ObserveStorage(context.Actor, visitZone, visitCell));
+            transaction.AfterCommit(() =>
+            {
+                containerPart.ObserveStorage(context.Actor, visitZone, visitCell);
+                if (visitCell?.Level == WalkLevel.Upper && containerPart.Contents.Count == 0)
+                    ZoneRenderHooks.MarkCellDirty(visitCell, "UpperStorage.Emptied");
+            });
             LocalGatheringClaims.RecordTake(gathering, transaction);
             ConnectedSpreadProgress.RecordTransfer(progress, transaction);
             return InventoryCommandResult.Ok();

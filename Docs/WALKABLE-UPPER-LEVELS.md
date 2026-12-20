@@ -209,6 +209,12 @@ If every planted row with a find would cover an approach, split a bed or take th
 
 If no bank fits, try one loose container up to five cardinal steps away on the same side of both axes. Its contents travel with it. Keep the original spot when a candidate fails. Never change a previously generated layout. See the [liquid studies](DesignLab/GROVELANDS-SEEPS.md) for possible future interactions beyond these approaches.
 
+### Bower · Cinderhold receiving yards
+
+[Walk the receiving yard and move the hatchet](Verification/WorldVisualPass/Bower/README.md). Look for existing outdoor stock after the settlement fills. Bend the north yard around the office. The other yard turns beside the inn. Each needs its own two stairs, clear approaches and a stocked container. Allow one, both or neither. Leave the doors, workshop, mine pump, well square, porter stop and both haul lanes on reachable ground. Authored fixtures stay where the settlement put them. Never add cargo just to justify a platform.
+
+A rack with its last tool removed shows its empty pegs immediately. The first deposit fills it again. Keep the shelf usable after it empties and across saves. The protected Woven Doll grove stays at grade.
+
 ## Headgate · Hedgerow
 
 A sack or crate can anchor a raised packing yard beside the cart track. Walk up from the side to unload and turn towards the field to come down the inset front steps. A separate patch can hold an existing berry bush or a hatchet, with the original ground lane between the two banks. Keep the high thorn screen, gate, crossings and harvest claims intact. The lower road still works when the sack is empty and every upper area has two stairways of its own. [See the shared gate and the long corner](Verification/WorldVisualPass/Headgate/README.md).

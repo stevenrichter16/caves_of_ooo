@@ -295,6 +295,7 @@ namespace CavesOfOoo.Core
             foreach(var s in staged)
             {if(!zone.AddEntity(s.e,s.x,s.y)){foreach(var owner in added)zone.RemoveEntity(owner);return Reject(zone,"profile-placement-refused");}added.Add(s.e);}
             CinderholdReclamation.StockWorkshopCrate(zone, terrain.Plan, factory);
+            zone.PendingDepot=terrain.Plan;
             terrain.ProfileRealized=true;Diag.Record("worldgen","CinderholdProfilePlaced",payload:new{zoneId=zone.ZoneID,owners=added.Count});return true;
         }
         private static bool Reject(Zone zone,string reason)

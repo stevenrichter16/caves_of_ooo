@@ -182,6 +182,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
                     "Item is not in inventory.");
             }
 
+            bool wasEmpty = containerPart.Contents.Count == 0;
             var destination = InventoryTransferSnapshot.Capture(containerPart, _item);
             transaction.Do(apply: null, undo: destination.Restore);
             if (!destination.Apply(() => containerPart.AddItem(_item)))
@@ -196,7 +197,12 @@ namespace CavesOfOoo.Core.Inventory.Commands
             if (!destination.ClaimChanges(transaction, context.Actor, Name))
                 return InventoryCommandResult.Fail(InventoryCommandErrorCode.ExecutionFailed, "A destination stack is already being transferred.");
             if (_packAccess != null || _cargo != null || repair != null) destination.WatchChangedOwners(transaction);
-            transaction.AfterCommit(() => containerPart.ForgetEmptyVisit(context.Actor));
+            transaction.AfterCommit(() =>
+            {
+                containerPart.ForgetEmptyVisit(context.Actor);
+                if (wasEmpty && _container.SpatialZone?.GetEntityCell(_container) is { Level: WalkLevel.Upper } shelf)
+                    ZoneRenderHooks.MarkCellDirty(shelf, "UpperStorage.Filled");
+            });
             if (_packAccess != null || delivery != null || _cargo != null || repair != null) transaction.AfterCommit(Announce);
             else Announce();
             return InventoryCommandResult.Ok();

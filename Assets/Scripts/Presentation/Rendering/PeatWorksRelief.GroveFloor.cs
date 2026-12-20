@@ -175,6 +175,7 @@ namespace CavesOfOoo.Rendering
 
         private static bool GroveProp(Entity owner)
             => AllotmentPiece(owner).HasValue || FlatPixelGrovelandsMaterialsCatalog.WallPlant(owner) || owner.BlueprintName=="MendleafPlant" || HasBeam(owner) || GrovePlot(owner)
+                || owner.BlueprintName=="WovenDoll" && PlainForm(owner,"i") && owner.HasTag("Item")
                 || owner.BlueprintName=="HollowLog" && PlainForm(owner,"=") && owner.HasPart<ContainerPart>();
 
         // Respect the same visible, topmost remnant as the foreground and the
@@ -211,6 +212,10 @@ namespace CavesOfOoo.Rendering
             int v=(Pattern(x,y/3)+3*y)%8;
             switch(owner.BlueprintName)
             {
+                case "WovenDoll" when zone.ZoneID==OverworldZoneManager.WovenDollZoneID && GroveProp(owner):
+                    var column=VisibleSource(zone,x-1,y,"MycelialColumn");
+                    return PeatWorksPalette.WovenFigure+(column?.BlueprintName=="MycelialColumn" &&
+                        FlatPixelGrovelandsMaterialsCatalog.ForegroundFrame(column,zone,zone.GetCell(x-1,y),x-1,y)>=0 ? 1 : 0);
                 case "HollowLog" when GroveProp(owner) && HasMarshGrass(zone,owner):
                     return PeatWorksPalette.ChoirLog;
                 case "VineWall":

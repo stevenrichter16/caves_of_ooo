@@ -187,7 +187,7 @@ namespace CavesOfOoo.Rendering
                 {
                     // This yard has separate tied and empty sacks. The common
                     // bag frame would hide changes to the actual contents.
-                    tile=(upperZone.HasHeadgate || upperZone.HasBellflower || upperZone.HasStubble || upperZone.HasWillowbank) && owner.BlueprintName=="Sack"
+                    tile=(upperZone.HasSupplyYard || upperZone.HasHeadgate || upperZone.HasBellflower || upperZone.HasStubble || upperZone.HasWillowbank) && owner.BlueprintName=="Sack"
                         ? upperArt.Item(owner) : _peatWorks?.UpperBody(owner);
                     if (!tile && owner.HasTag("Creature") && _flatPixelGreybox!=null &&
                         _flatPixelGreybox.TryGetPresentationSubjectSprite(upperZone,owner,x,y,out var sprite,out _))

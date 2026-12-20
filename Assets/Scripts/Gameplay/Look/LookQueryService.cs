@@ -186,9 +186,11 @@ namespace CavesOfOoo.Core
                     {
                         string place=upper ? zone.SpringBankName(x,y) : "Timber steps";
                         bool bare=primary==null || primary.HasTag("Terrain");
-                        string materialName=upper ? "root mat" : "wood";
+                        string materialName=upper ? (zone.HasSupplyYard ? "planks" : "root mat") : "wood";
                         header=$"[{x},{y}] {place} / {(bare ? materialName : primary.GetDisplayName())}";
-                        if(bare) summary=upper ? "Pale roots hold the damp turf together."
+                        if(bare && zone.HasSupplyYard) summary=upper ? "Hooped posts support a raised plank floor for supplies."
+                            : "Timber steps lead up to the supply yard.";
+                        else if(bare) summary=upper ? "Pale roots hold the damp turf together."
                             : "Broad steps climb into the roots beside the grove.";
                     }
                     if (zone.HasSporewalk)

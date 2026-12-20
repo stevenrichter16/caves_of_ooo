@@ -8,12 +8,24 @@ namespace CavesOfOoo.Core
     {
         const string SpringMarker="Grovelands.Springwell";
         const string LairRootMarker="Grovelands.LairRootBank";
+        internal CinderholdCompositionPlan PendingDepot;
+        public bool HasSupplyYard=>HasSpringwell && ZoneID==CinderholdCompositionPlan.ZoneID;
+
+        internal void FinishDepot()
+        {
+            var plan=PendingDepot;
+            PendingDepot=null;
+            if(UpperLayout==null && plan!=null && ZoneID==CinderholdCompositionPlan.ZoneID)
+                new GroveBanks(this,plan).FitDepot();
+        }
+
         internal void FinishCairn()
         {
             if(UpperLayout==null) new GroveBanks(this).FitMouth();
         }
 
         internal string SpringBankName(int x,int y) =>
+            HasSupplyYard ? (y<12 ? "North receiving yard" : "Inn supply yard") :
             ZoneID=="Overworld.5.4.0" ? "Pilgrim bank" :
             ZoneID=="Overworld.4.6.0" ? "Shelter bank" :
             ZoneID=="Overworld.2.7.0" ? "Shale bank" :
@@ -39,6 +51,7 @@ namespace CavesOfOoo.Core
         {
             readonly Zone z;
             readonly GrovelandsCompositionPlan site;
+            readonly CinderholdCompositionPlan depot;
             readonly Entity stock;
             readonly Cell start,seep;
             readonly List<Cell> required=new();
@@ -86,6 +99,54 @@ namespace CavesOfOoo.Core
                 z=mouth;
                 start=z.GetCell(40,12);
                 dry=z.SurfaceReach(start,dry:true,groundOnly:true);
+            }
+
+            internal GroveBanks(Zone town,CinderholdCompositionPlan plan)
+            {
+                z=town;
+                depot=plan;
+                start=z.GetCell(39,11);
+                dry=z.SurfaceReach(start,dry:true,groundOnly:true);
+            }
+
+            internal void FitDepot()
+            {
+                if(start.BlocksMovement() || Wet(start)) return;
+                foreach(var room in depot.Rooms) required.Add(z.GetCell(room.DoorX,room.DoorY));
+                required.Add(z.GetCell(34,15));
+                foreach(var e in z.GetReadOnlyEntities())
+                {
+                    var c=z.GetEntityCell(e);
+                    if(e.HasPart<StairsDownPart>()) required.Add(c);
+                    if(e.BlueprintName is not ("WeaponRack" or "AlchemyShelf" or "WoodenBarrel" or "Sack" or "Crate")
+                       || c.IsInterior || depot.ObjectAt(c.X,c.Y)!=null ||
+                       e.GetPart<ContainerPart>()?.Contents.Count is not >0) continue;
+                    stores.Add(c);
+                }
+                foreach(var anchor in stores)
+                {
+                    if(anchor.Y<9)
+                    {
+                        // Wrap the outside of the office, leaving the pump
+                        // and the well square together on the low road.
+                        Offer(anchor,c=>c.X>=32 && c.X<=39 && c.Y>=2 && c.Y<=6 &&
+                            (c.Y<=4 || c.X>=34) && c.X+c.Y<=44);
+                    }
+                    else
+                    {
+                        // A long loading head and a return beside the inn.
+                        Offer(anchor,c=>c.X>=44 && c.X<=51 && c.Y>=17 && c.Y<=22 &&
+                            (c.Y<=19 || c.X>=47) && c.X+c.Y<=72 && c.X+c.Y>=62);
+                    }
+                }
+                offers.Sort((a,b)=>b.Score.CompareTo(a.Score));
+                foreach(var a in offers)
+                {
+                    if(!a.Store || a.Turf.Count<10) continue;
+                    foreach(var b in offers)
+                        if(b.Store && b.Turf.Count>=10 && (a.Anchor.Y<9)!=(b.Anchor.Y<9) && Open(a,b)) return;
+                    if(Open(a,null)) return;
+                }
             }
 
             internal void FitMouth()
@@ -335,7 +396,12 @@ namespace CavesOfOoo.Core
                 if(c==null || c.X<3 || c.X>=Width-3 || c.Y<2 || c.Y>=Height-2 ||
                    c==start || (c.X==40 && c.Y==12)) return false;
                 if(stock!=null) return Clear(c);
-                if(site==null)
+                if(depot!=null)
+                {
+                    if(depot.IsReserved(c.X,c.Y) || depot.IsApproach(c.X,c.Y) ||
+                       z.GenReservedCells.Contains((c.X,c.Y)) || (c.X,c.Y)==(34,15)) return false;
+                }
+                else if(site==null)
                 {
                     // Keep all four lanes, the stair approach, the native
                     // stone ring and a strip of low ground beside it.
@@ -435,6 +501,9 @@ namespace CavesOfOoo.Core
                         var inner=z.GetCell(c.X-d.x,c.Y-d.y);
                         var foot=z.GetCell(c.X+d.x,c.Y+d.y);
                         var approach=z.GetCell(c.X+2*d.x,c.Y+2*d.y);
+                        if(depot!=null && (Wet(foot) || Wet(approach) ||
+                            depot.IsReserved(foot.X,foot.Y) || depot.IsReserved(approach.X,approach.Y) ||
+                            z.GenReservedCells.Contains((foot.X,foot.Y)) || z.GenReservedCells.Contains((approach.X,approach.Y)))) continue;
                         if(!cells.Contains(inner) || stock!=null && inner==anchor ||
                            !Clear(inner) && (!red.Contains(inner) || inner.BlocksMovement()) ||
                            !Clear(foot) || cells.Contains(foot) || !Clear(approach) || cells.Contains(approach)) continue;
@@ -521,7 +590,7 @@ namespace CavesOfOoo.Core
                     }
                     z.RegisterSurfaceAccess(plan,spring:true);
                     keep=true;
-                    Diag.Record("worldgen",site==null?"CairnOpened":"SpringwellOpened",payload:new {zoneId=z.ZoneID,banks=b==null ? 1 : 2,
+                    Diag.Record("worldgen",depot!=null?"DepotOpened":site==null?"CairnOpened":"SpringwellOpened",payload:new {zoneId=z.ZoneID,banks=b==null ? 1 : 2,
                         speaking=a.Talk || b?.Talk==true,fruit=a.Fruit+(b?.Fruit??0),store=stock!=null || a.Store || b?.Store==true,cells=plan.Count});
                     return true;
                 }

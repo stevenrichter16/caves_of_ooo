@@ -1227,8 +1227,9 @@ namespace CavesOfOoo.Core
             if(tally)population.PreferredServiceCell=(zone,blueprint)=>tallyBase.TryGetServiceCell(blueprint,out int x,out int y)?zone.GetCell(x,y):null;
             pipeline.AddBuilder(population);
             pipeline.AddBuilder(new TradeStockBuilder(SettlementManager));
-            pipeline.AddBuilder(new ContainerBuilder(BiomeType.Cave, 1,
-                ContainerPlacementService.ZoneKind.Village));
+            var villageStores=new ContainerBuilder(BiomeType.Cave, 1, ContainerPlacementService.ZoneKind.Village);
+            if(cinderhold) villageStores.PlacementScore=(kind,c)=>post.Plan?.DepotScore(kind,c)??0;
+            pipeline.AddBuilder(villageStores);
 
             // Seed a House Drama into this village if any dramas are loaded.
             // Uses WorldSeed XOR'd with the zone string ID hash (matching ZoneManager's
@@ -1344,6 +1345,7 @@ namespace CavesOfOoo.Core
                 MireFieldSites.SealRoster(zone);
                 if (AreaCompositionScope.IsGroveMouth(zoneID,WorldMap) && !LairStacks.HasSavedColumn(this,zoneID))
                     zone.FinishCairn();
+                if (zone.PendingDepot!=null) zone.FinishDepot();
                 if (zone.PendingCauseway!=null) zone.FinishCauseway();
                 if (zone.PendingBogFace!=null) zone.FinishBogFace(Factory);
                 if (zone.PendingCopse!=null) zone.FinishCopse(Factory);

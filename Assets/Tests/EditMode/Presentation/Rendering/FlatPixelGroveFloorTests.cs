@@ -19,6 +19,45 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(Tile.ColliderType.None,tile.colliderType);
         }
 
+        [TestCase(1)][TestCase(65)][TestCase(777)]
+        public void BowerKeepsTheQuietGroveAndOnlyShowsTheHeldArmInSight(int seed)
+        {
+            manager=OverworldZoneManager.CreateDetached(content.Factory,seed,true);
+            zone=manager.GetZone(OverworldZoneManager.WovenDollZoneID);
+            manager.SetActiveZone(zone);
+            Reveal(zone);
+            Assert.IsNull(zone.UpperLayout);
+            Assert.True(Supported(zone));
+            Entity doll=null;
+            foreach(var e in zone.GetReadOnlyEntities())
+                if(e.BlueprintName=="WovenDoll") { Assert.IsNull(doll); doll=e; }
+            Assert.NotNull(doll);
+            var spot=zone.GetEntityCell(doll);
+            int x=spot.X,y=spot.Y;
+            var arm=zone.GetCell(x-1,y);
+            var version=zone.EntityVersion;
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var held=paint.At(x,y);
+            WoodlandSurface(held);
+            WoodlandSurface(paint.At(x-1,y));
+            arm.IsVisible=false;
+            paint.Dirty(x-1,y);paint.Dirty(x,y);paint.Step();
+            var loose=paint.At(x,y);
+            WoodlandSurface(loose);
+            Assert.AreNotSame(held,loose);
+            arm.IsVisible=true;
+            paint.Dirty(x-1,y);paint.Dirty(x,y);paint.Step();
+            Assert.AreSame(held,paint.At(x,y));
+            Assert.AreEqual(version,zone.EntityVersion);
+            Assert.True(zone.RemoveEntity(doll));
+            paint.Dirty(x,y);paint.Step();
+            Assert.AreNotSame(held,paint.At(x,y));
+            Assert.True(Supported(zone));
+            manager.WorldMap.POIs[1,6]=new PointOfInterest(POIType.Lair,"other");
+            Assert.False(Supported(zone));
+        }
+
         [TestCase("Overworld.5.4.0","SandstoneFloor")]
         [TestCase("Overworld.4.6.0","StoneFloor")]
         [TestCase("Overworld.2.7.0","SandstoneFloor")]

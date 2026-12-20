@@ -33,6 +33,9 @@ namespace CavesOfOoo.Rendering
         static Dictionary<string, Vector2Int> BuildCoordinates()
         {
             var result = new Dictionary<string, Vector2Int>(StringComparer.Ordinal);
+            // The doll's grove has its own generator and no associated depths.
+            // Allow forest rendering without admitting it to wilderness generation.
+            result.Add(OverworldZoneManager.WovenDollZoneID, new Vector2Int(1,6));
             for (int x = 0; x < WorldMap.Width; x++)
                 for (int y = 0; y < WorldMap.Height; y++)
                 {
@@ -107,6 +110,11 @@ namespace CavesOfOoo.Rendering
                 || map.POIs.GetLength(0) != WorldMap.Width || map.POIs.GetLength(1) != WorldMap.Height) return false;
             if (map.GetBiome(point.x, point.y) != BiomeType.Grovelands) return false;
             var poi = map.GetPOI(point.x, point.y);
+            if (zone.ZoneID == OverworldZoneManager.WovenDollZoneID)
+                // There is a ground owner on every cell. A partial preview or
+                // a lone column must not qualify. Picking up the doll is safe.
+                return poi == null && zone.EntityCount >= Zone.Width * Zone.Height
+                    && !LairStacks.HasSavedColumn(manager, zone.ZoneID);
             // A generated lair replaces the layout, but its entrance still uses native surface materials.
             // A label or a saved claim alone cannot establish which graph is on screen.
             if (IsBelowSurface(zone))

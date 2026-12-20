@@ -22,6 +22,7 @@ namespace CavesOfOoo.Rendering
             AllotCloth=AllotCord+1, AllotEnd=AllotCloth+4;
 
         internal const int CairnFloor=AllotEnd, CairnLip=CairnFloor+36, CairnEnd=CairnLip+96;
+        internal const int WovenFigure=CairnEnd, DollEnd=WovenFigure+2;
 
         private Tile GroveMotion(int slot,int poses,float frequency)
         {
@@ -105,8 +106,37 @@ namespace CavesOfOoo.Rendering
                 }
             }
 
-            // The allotment is in use even when it rains. The cut in the
-            // lining and the broken hoist need different, readable outlines.
+            // Hand-sized rushes. The arm runs west into the live column only
+            // when both objects are disclosed. No marker or extra ground tint.
+            void DrawFigure()
+            {
+                int straw=dusk?0xb7946a:0xe9bd6e, end=dusk?0xdab790:0xffe39a;
+                int reed=dusk?0x60404a:0x975334, thread=dusk?0x963c46:0xcc4934;
+                for(int held=0;held<2;held++)
+                {
+                    Start(WovenFigure+held,124);
+                    Span(2,20,9,Ink,105);
+                    for(int side=0;side<2;side++)
+                    {
+                        int x=4+3*side;
+                        Rect(x-1,16,4,4,Ink);
+                        Rect(x,17,2,2,reed);Dot(x,18,straw);
+                    }
+                    Rect(3,12,7,6,Ink);Rect(4,13,5,4,reed);
+                    Rect(5,13,2,4,straw);Span(4,15,5,thread);Dot(7,16,end);
+                    Rect(9,13,3,4,Ink);Span(9,14,2,straw);Dot(10,15,reed);
+                    if(held==1)
+                    {
+                        Rect(0,12,5,3,Ink);Span(0,13,5,straw);
+                        Dot(0,12,0x8db95d);Dot(1,13,0x86a657);Dot(2,14,reed);
+                    }
+                    else { Rect(1,13,3,4,Ink);Span(2,14,2,straw);Dot(2,15,reed); }
+                    Rect(3,9,7,3,Ink);Rect(4,8,5,5,Ink);
+                    Rect(4,10,5,1,straw);Span(5,9,3,end);Span(5,11,3,reed);
+                    Dot(6,11,straw);Span(5,12,3,thread);
+                }
+            }
+
             // Three natural stone surfaces. Keep these flat. Only the solid
             // lip casts a shadow or has a visible face. The regular courses
             // in the Cathedral share their joints with the next stone.
@@ -333,6 +363,7 @@ namespace CavesOfOoo.Rendering
                 DrawWallPlants();
                 DrawAllotment();
                 DrawCairn();
+                DrawFigure();
                 for(int v=0;v<ColumnForms;v++)
                 {
                     for(int i=0;i<PulseFrames;i++)

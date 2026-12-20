@@ -51,6 +51,7 @@ namespace CavesOfOoo.Rendering
         // Keep the plain face for a neighboring staircase still hidden in fog.
         internal readonly Dictionary<(int x,int y),(int stairX,Tile tile)> Cuts=new();
         readonly Tile[] crates=new Tile[4];
+        readonly Tile[] stores;
         readonly Tile Parcel;
         readonly Dictionary<Sprite,Tile> icons=new();
 
@@ -73,10 +74,10 @@ namespace CavesOfOoo.Rendering
                 !layout.TryStair(x,y,out _) && !layout.TrySupport(x,y+1,out _) && Front(x-1,y)!=Front(x+1,y);
             int cuts=0;
             foreach(var pair in layout.Supports) if(CanCut(pair.Key.x,pair.Key.y)) cuts++;
-            int rows=(cuts+layout.Count+layout.StairCount+crates.Length+1+(zone.HasRimBank ? BedFrames : zone.HasWaystation ? StationFrames : zone.HasDunePass || zone.HasFirebreak ? DuneFrames : zone.HasSkycup ? SummitFrames : zone.HasPortico ? 1 : farm ? FieldFrames : zone.HasWillowbank ? RiverFrames : zone.HasBellflower || zone.HasStubble ? BellFrames : zone.HasHeadgate ? 4 : zone.HasLoamyard ? LoamFrames+2 : peat || zone.HasSpringwell ? 2 : copse ? 2 : salt ? SaltFrames : 0)+Columns-1)/Columns;
+            int rows=(cuts+layout.Count+layout.StairCount+crates.Length+1+(zone.HasSupplyYard ? 8 : zone.HasRimBank ? BedFrames : zone.HasWaystation ? StationFrames : zone.HasDunePass || zone.HasFirebreak ? DuneFrames : zone.HasSkycup ? SummitFrames : zone.HasPortico ? 1 : farm ? FieldFrames : zone.HasWillowbank ? RiverFrames : zone.HasBellflower || zone.HasStubble ? BellFrames : zone.HasHeadgate ? 4 : zone.HasLoamyard ? LoamFrames+2 : peat || zone.HasSpringwell ? 2 : copse ? 2 : salt ? SaltFrames : 0)+Columns-1)/Columns;
             sheet=new Texture2D(Stride,rows*frameHeight,TextureFormat.RGBA32,false)
             {
-                name=zone.HasWayside ? "Pilgrimage Rim" : zone.HasSuncut ? "Dry Rim terrace" : zone.HasGreenfold ? "Green Rim growing bank" : zone.HasSkycup ? "Summit quartzite" : zone.HasHeartwood ? "Stump fossil wood" : zone.HasWillowbank ? "River Meadow banks" : zone.HasStubble ? "Fallow banks" : zone.HasBellflower ? "Flower Meadow banks" : zone.HasHeadgate ? "Hedgerow packing banks" : zone.HasLoamyard ? "Rot Choir compost beds" : zone.HasSpringwell ? "Spring Grove root bank" : zone.HasSporewalk ? "Fruiting Wall shelf" : zone.HasMossreach ? "Tendril Fen speaking bank" : zone.HasStrandline ? "Brine Lens high water mark" : zone.HasFirebreak ? "Wind Barrens ironstone" : zone.HasWaystation ? "Caravan Road courts" : zone.HasDunePass ? "Windward dune" : zone.HasPortico ? "Ruin Field sandstone" : salt ? "Pale salt outcrops" : copse ? "Drowned copse" : peat ? "Sodden peat rim" : farm ? "Spread grain bank" : crossing ? "Sodden trestles" : "Old Road limestone", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
+                name=zone.HasSupplyYard ? "Cinderhold supply yard" : zone.HasWayside ? "Pilgrimage Rim" : zone.HasSuncut ? "Dry Rim terrace" : zone.HasGreenfold ? "Green Rim growing bank" : zone.HasSkycup ? "Summit quartzite" : zone.HasHeartwood ? "Stump fossil wood" : zone.HasWillowbank ? "River Meadow banks" : zone.HasStubble ? "Fallow banks" : zone.HasBellflower ? "Flower Meadow banks" : zone.HasHeadgate ? "Hedgerow packing banks" : zone.HasLoamyard ? "Rot Choir compost beds" : zone.HasSpringwell ? "Spring Grove root bank" : zone.HasSporewalk ? "Fruiting Wall shelf" : zone.HasMossreach ? "Tendril Fen speaking bank" : zone.HasStrandline ? "Brine Lens high water mark" : zone.HasFirebreak ? "Wind Barrens ironstone" : zone.HasWaystation ? "Caravan Road courts" : zone.HasDunePass ? "Windward dune" : zone.HasPortico ? "Ruin Field sandstone" : salt ? "Pale salt outcrops" : copse ? "Drowned copse" : peat ? "Sodden peat rim" : farm ? "Spread grain bank" : crossing ? "Sodden trestles" : "Old Road limestone", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
                 hideFlags=HideFlags.HideAndDontSave
             };
             var pixels=new Color32[Stride*rows*frameHeight];
@@ -86,7 +87,7 @@ namespace CavesOfOoo.Rendering
             {
                 var (x,y)=entry.Key;
                 var surface=new Painter(pixels,tiles.Count,frameHeight);
-                var atlas=LoadTilesetPixels(TilesetKey(zone,x,y,entry.Value));
+                var atlas=zone.HasSupplyYard ? null : LoadTilesetPixels(TilesetKey(zone,x,y,entry.Value));
                 bool fromTileset=atlas!=null && surface.TryPaintSupportFromTileset(atlas,layout,x,y);
                 if (fromTileset)
                 {
@@ -100,6 +101,7 @@ namespace CavesOfOoo.Rendering
                 else if(zone.HasMossreach && entry.Value==UpperSupport.Span) surface.CopseBoards(layout,x,y);
                 else if(zone.HasMossreach) surface.DrawMossreach(layout,x,y);
                 else if(zone.HasSporewalk) surface.DrawSporewalk(layout,x,y);
+                else if(zone.HasSupplyYard) surface.DrawSupplyDeck(layout,x,y);
                 else if(zone.HasSpringwell) surface.DrawSpringwell(layout,x,y);
                 else if(zone.HasWayside) surface.DrawWayside(layout,x,y);
                 else if(zone.HasGreenfold) surface.DrawGreenfold(layout,x,y);
@@ -228,7 +230,20 @@ namespace CavesOfOoo.Rendering
                 new Painter(pixels,tiles.Count,frameHeight).BerryBriar();
                 briar=Frame();
             }
-            if (peat || zone.HasSpringwell || zone.HasLoamyard)
+            if(zone.HasSupplyYard)
+            {
+                stores=new Tile[6];
+                for(int i=0;i<stores.Length;i++)
+                {
+                    new Painter(pixels,tiles.Count,frameHeight).ReceivingStock(i/2,(i&1)!=0);
+                    stores[i]=Frame();
+                }
+                new Painter(pixels,tiles.Count,frameHeight).Hessian(true);
+                loadedSack=Frame();
+                new Painter(pixels,tiles.Count,frameHeight).Hessian(false);
+                emptySack=Frame();
+            }
+            else if (peat || zone.HasSpringwell || zone.HasLoamyard)
             {
                 rushBaskets=new Tile[2];
                 for(int i=0;i<2;i++)
@@ -286,6 +301,11 @@ namespace CavesOfOoo.Rendering
             if(beds!=null && (e.BlueprintName=="OverwritGround" || e.HasPart<CropPart>()))return GreenfoldItem(e);
             if(meadowIcons!=null && MeadowItem(e) is Tile meadow) return meadow;
             if(briar && e.BlueprintName=="BerryBush") return briar;
+            if(stores!=null && e.GetPart<ContainerPart>() is { } stock)
+            {
+                int index=e.BlueprintName switch { "WeaponRack"=>0, "WoodenBarrel"=>2, "AlchemyShelf"=>4, _=>-1 };
+                if(index>=0) return stores[index+(stock.Contents.Count>0 ? 1 : 0)];
+            }
             if(loadedSack && e.BlueprintName=="Sack")
                 return e.GetPart<ContainerPart>()?.Contents.Count>0 ? loadedSack : emptySack;
             if(loam!=null && e.BlueprintName is "CompostRow" or "CompostCache")

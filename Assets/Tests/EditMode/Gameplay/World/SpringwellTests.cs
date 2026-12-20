@@ -1,5 +1,6 @@
 using System.Linq;
 using CavesOfOoo.Core;
+using CavesOfOoo.Core.Inventory.Commands;
 using NUnit.Framework;
 using static CavesOfOoo.Tests.GroveRoutes;
 
@@ -7,6 +8,70 @@ namespace CavesOfOoo.Tests
 {
     public class SpringwellTests
     {
+        [Test]
+        public void BowerLastWithdrawalAndFirstDepositRefreshTheRack()
+        {
+            using var scope=new DensityLootTestScope();
+            var world=OverworldZoneManager.CreateDetached(scope.Factory,65,true);
+            var z=world.GetZone(CinderholdCompositionPlan.ZoneID);
+            world.SetActiveZone(z);
+            var rack=z.GetReadOnlyEntities().Single(e=>e.BlueprintName=="WeaponRack");
+            var c=z.GetEntityCell(rack);
+            Assert.AreEqual(WalkLevel.Upper,c.Level);
+            var item=rack.GetPart<ContainerPart>().Contents.Single();
+            var player=scope.Factory.CreateEntity("Player");
+            Assert.True(z.AddEntity(player,c.X+1,c.Y,WalkLevel.Upper));
+            player.GetPart<InventoryPart>().MaxWeight=150;
+            c.Explored=c.IsVisible=true;
+            var previous=ZoneRenderHooks.CellDirtyCallback;
+            int changes=0;
+            try
+            {
+                ZoneRenderHooks.CellDirtyCallback=(x,y,reason)=>{
+                    if(x==c.X && y==c.Y && reason.StartsWith("UpperStorage."))changes++;
+                };
+                Assert.True(InventorySystem.ExecuteCommand(new TakeFromContainerCommand(rack,item),player,z).Success);
+                Assert.AreEqual(1,changes);
+                Assert.False(InventorySystem.ExecuteCommand(new TakeFromContainerCommand(rack,item),player,z).Success);
+                Assert.AreEqual(1,changes);
+                Assert.True(InventorySystem.ExecuteCommand(new PutInContainerCommand(rack,item),player,z).Success);
+                Assert.AreEqual(2,changes);
+            }
+            finally { ZoneRenderHooks.CellDirtyCallback=previous; }
+        }
+
+        [TestCase(1)][TestCase(2)][TestCase(17)][TestCase(64)][TestCase(65)][TestCase(777)]
+        public void BowerDepotKeepsBothHaulLanesAndAllFourBuildings(int seed)
+        {
+            using var scope=new DensityLootTestScope();
+            var world=OverworldZoneManager.CreateDetached(scope.Factory,seed,true);
+            var id=CinderholdCompositionPlan.ZoneID;
+            var z=world.GetZone(id);
+            var plan=CinderholdCompositionPlan.Create(id,seed);
+            var start=z.GetCell(39,11);
+            var low=Dry(z,start,true);
+            var stores=z.GetReadOnlyEntities().Where(e=>e.HasPart<ContainerPart>()).ToArray();
+            TestContext.WriteLine($"Depot {seed} {z.Cells.Cast<Cell>().Count(c=>c.IsFoundation)} tiles {(z.UpperLayout==null?0:Feet(z).Length)} stairs "+
+                string.Join(" ",stores.Select(e=>{
+                    var c=z.GetEntityCell(e);
+                    return $"{e.BlueprintName}({c.X},{c.Y}){c.Level}:{e.GetPart<ContainerPart>().Contents.Count}";
+                })));
+            foreach(var room in plan.Rooms)
+                Assert.True(low.Contains(z.GetCell(room.DoorX,room.DoorY)),room.Role);
+            Assert.True(low.Contains(z.GetCell(34,15)),"porter loading verge");
+            foreach(var p in z.Cells.Cast<Cell>().Where(c=>c.IsFoundation))
+            {
+                Assert.False(p.IsInterior || plan.IsApproach(p.X,p.Y) || plan.IsReserved(p.X,p.Y));
+                Assert.AreEqual("Grass",p.Objects.Single().BlueprintName);
+            }
+            Assert.True(z.HasSupplyYard);
+            Assert.AreEqual(seed is 64 or 65 ? 2 : 4, Feet(z).Length);
+            Assert.True(low.Contains(z.GetCell(0,11)) || low.Contains(z.GetCell(0,12)));
+            Routes(z,start,true);
+            Assert.True(stores.Any(e=>z.LevelOf(e)==WalkLevel.Ground));
+            Assert.AreSame(z,world.GetZone(id));
+        }
+
         static void Check(Zone z,GrovelandsCompositionPlan site,bool requireUse=true)
         {
             var start=z.GetCell(0,site.WestY);
@@ -199,6 +264,7 @@ namespace CavesOfOoo.Tests
         }
 
         [TestCaseSource(nameof(Mouths))]
+        [TestCase(CinderholdCompositionPlan.ZoneID)]
         public void CairnSavedStockAndTheReturnToTheCourt(string id)
         {
             using var scope=new DensityLootTestScope();
@@ -225,11 +291,15 @@ namespace CavesOfOoo.Tests
             Assert.True(MovementSystem.TryMove(saved.Player,back,step.X-t.x,step.Y-t.y));
             Assert.True(back.RemoveEntity(saved.Player));
             Assert.False(back.RemoveEntity(back.GetCell(t.x,t.y).Objects.Single()));
-            Routes(back,back.GetCell(40,12),true);
-            Assert.True(Dry(back,back.GetCell(step.X,step.Y),true).Contains(back.GetCell(52,12)));
+            bool depot=id==CinderholdCompositionPlan.ZoneID;
+            Assert.AreEqual(depot,back.HasSupplyYard);
+            Routes(back,depot ? back.GetCell(39,11) : back.GetCell(40,12),true);
+            Assert.True(Dry(back,back.GetCell(step.X,step.Y),true).Contains(
+                depot ? back.GetCell(34,15) : back.GetCell(52,12)));
         }
 
         [TestCaseSource(nameof(Mouths))]
+        [TestCase(CinderholdCompositionPlan.ZoneID)]
         [TestCase(Home)]
         [TestCase("Overworld.1.0.0")][TestCase("Overworld.2.0.0")][TestCase("Overworld.7.0.0")]
         [TestCase("Overworld.0.2.0")][TestCase("Overworld.6.3.0")][TestCase("Overworld.6.4.0")]
@@ -242,7 +312,8 @@ namespace CavesOfOoo.Tests
             var z=world.GetZone(id);
             Assert.NotNull(z.UpperLayout);
             var at=WorldMap.FromZoneID(id);
-            var start=Mouths.Contains(id) ? z.GetCell(40,12) : world.WorldMap.GetPOI(at.x,at.y)?.Type==POIType.Lair ? z.GetCell(44,12)
+            var start=id==CinderholdCompositionPlan.ZoneID ? z.GetCell(39,11) :
+                Mouths.Contains(id) ? z.GetCell(40,12) : world.WorldMap.GetPOI(at.x,at.y)?.Type==POIType.Lair ? z.GetCell(44,12)
                 : z.GetCell(0,GrovelandsCompositionPlan.Create(id,65,Formation.Grove).WestY);
             foreach(var foot in Feet(z))
             {

@@ -207,6 +207,18 @@ namespace CavesOfOoo.Core
         public bool IsInterior(int x,int y)=>InBounds(x,y)&&interior[x,y];
         public bool IsApproach(int x,int y)=>InBounds(x,y)&&approach[x,y];
         public bool IsReserved(int x,int y)=>InBounds(x,y)&&reserved[x,y];
+        // Only rank otherwise legal settlement stock. Prefer the receiving
+        // side of the current haul lane, then the opposite end of town.
+        internal int DepotScore(string kind,Cell c)
+        {
+            if(c.Objects.Count!=1 || c.Objects[0].BlueprintName!="Grass" || c.IsInterior ||
+                IsReserved(c.X,c.Y) || IsApproach(c.X,c.Y) || (c.X,c.Y)==(34,15)) return 0;
+            bool north=ObjectAt(45,8)=="SandstoneWall";
+            int gate=Math.Abs(c.X-36)+Math.Abs(c.Y-4);
+            int inn=Math.Abs(c.X-48)+Math.Abs(c.Y-19);
+            return Math.Max(0,100-10*Math.Min(gate+(north ? 0 : 1),inn+(north ? 1 : 0)));
+        }
+
         public string Signature()
         {
             var s=new StringBuilder(ZoneID);
