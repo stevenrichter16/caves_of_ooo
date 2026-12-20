@@ -86,10 +86,36 @@ namespace CavesOfOoo.Core
                 return End(-1) && End(1);
             }
 
+            // Follow a north screen lengthwise. The aisle outside the hedge
+            // remains usable even when the short loading spur is occupied.
+            bool HedgeAt(int x,int y)
+            {
+                foreach(var e in GetCell(x,y).Objects) if(e.BlueprintName=="Hedge") return true;
+                return false;
+            }
+            bool Screen(UpperLevelLayout plan,Entity crate)
+            {
+                var c=GetEntityCell(crate);
+                int x=c.X,y=c.Y;
+                if(crate.BlueprintName!="Crate" || y<6 || y>10 || x<6 || x>=Width-4 ||
+                    !HedgeAt(x+2,y-1)) return false;
+                int west=Buildable(x-1,y-2,crate) ? x-1 : x;
+                for(int j=y-4;j<=y;j++)
+                for(int i=west;i<=x+1;i++)
+                {
+                    if(j==y-4 && i==west && west<x) continue;
+                    if(!Buildable(i,j,crate) || !plan.TryAddSurface(i,j,UpperSupport.Solid)) return false;
+                }
+                return Clear(GetCell(west-1,y-2)) && Clear(GetCell(west-2,y-2)) &&
+                    Clear(GetCell(x+1,y+1)) && Clear(GetCell(x+1,y+2)) &&
+                    plan.TryAddStair(west-1,y-2,west,y-2) && plan.TryAddStair(x+1,y+1,x+1,y);
+            }
+
             bool TrySite(Entity cargo,int dx,int dy,int width,Entity other)
             {
                 var plan=new UpperLevelLayout();
-                if(!Yard(plan,cargo,dx,dy,width)) return false;
+                bool fits=width==0 ? Screen(plan,cargo) : Yard(plan,cargo,dx,dy,width);
+                if(!fits) return false;
                 var lifted=new List<Entity>{cargo};
                 int packing=plan.Count;
                 if(other!=null)
@@ -101,7 +127,11 @@ namespace CavesOfOoo.Core
                     int reach=other.BlueprintName=="Hatchet" ? 3 : 4;
                     if(b.X+reach+3>=System.Math.Min(a.X,end) && b.X-reach-3<=System.Math.Max(a.X,end)
                        && System.Math.Abs(a.Y-b.Y)<8) return false;
-                    if(other.BlueprintName=="Hatchet")
+                    if(other.BlueprintName=="Crate")
+                    {
+                        if(!Screen(plan,other)) return false;
+                    }
+                    else if(other.BlueprintName=="Hatchet")
                     {
                         if(!ToolWalk(plan,other)) return false;
                     }
@@ -125,10 +155,12 @@ namespace CavesOfOoo.Core
                         area.Contains(GetCell(at.X-1,at.Y,at.Level)) || area.Contains(GetCell(at.X,at.Y+1,at.Level)) ||
                         area.Contains(GetCell(at.X,at.Y-1,at.Level));
                     foreach(var e in loads)
-                        if(e!=cargo && !Beside(GetEntityCell(e),low)) return false;
+                        if(e!=cargo && e!=other && !Beside(GetEntityCell(e),low)) return false;
 
                     var yard=SurfaceReach(GetCell(GetEntityCell(cargo).X,GetEntityCell(cargo).Y+dy,WalkLevel.Upper),sameLevel:true);
-                    var grove=other==null ? null : SurfaceReach(GetEntityCell(other),sameLevel:true);
+                    var second=other==null ? null : GetEntityCell(other);
+                    var grove=second==null ? null : SurfaceReach(other.BlueprintName=="Crate"
+                        ? GetCell(second.X,second.Y-1,WalkLevel.Upper) : second,sameLevel:true);
                     if(!Beside(GetEntityCell(cargo),yard) || grove!=null &&
                        (grove.Overlaps(yard) || !Beside(GetEntityCell(other),grove))) return false;
                     int doors=0,outer=0;
@@ -136,7 +168,7 @@ namespace CavesOfOoo.Core
                     {
                         if(c.BlocksMovement())
                         {
-                            if(!c.Objects.Contains(cargo) || cargo.BlueprintName!="Crate") return false;
+                            if(!(c.Objects.Contains(cargo) && cargo.BlueprintName=="Crate" || other?.BlueprintName=="Crate" && c.Objects.Contains(other))) return false;
                             continue;
                         }
                         var area=yard.Contains(c) ? yard : grove;
@@ -150,7 +182,7 @@ namespace CavesOfOoo.Core
                     }
                     if(doors!=2 || outer!=(other==null ? 0 : 2)) return false;
                     foreach(var c in UpperCells)
-                        GetCell(c.X,c.Y).Objects[0].SetIntProperty(HeadgateMarker,grove?.Contains(c)==true ? 2 : 1);
+                        GetCell(c.X,c.Y).Objects[0].SetIntProperty(HeadgateMarker,other?.BlueprintName!="Crate" && grove?.Contains(c)==true ? 2 : 1);
                     RegisterSurfaceAccess(plan,headgate:true);
                     accepted=true;
                     Diag.Record("worldgen","HeadgateOpened",payload:new {zoneId=ZoneID,packing,second=other?.BlueprintName,area=plan.Count});
@@ -181,9 +213,13 @@ namespace CavesOfOoo.Core
                 for(int width=size;width>=4;width--)
                 {
                     foreach(var extra in orchard) if(TrySite(e,dx,dy,width,extra)) return;
+                    if(at.Y>=15)
+                        foreach(var load in loads)
+                            if(load.BlueprintName=="Crate" && GetEntityCell(load).Y<11 && TrySite(e,dx,dy,width,load)) return;
                     if(TrySite(e,dx,dy,width,null)) return;
                 }
             }
+            foreach(var e in loads) if(TrySite(e,0,-1,0,null)) return;
         }
     }
 }

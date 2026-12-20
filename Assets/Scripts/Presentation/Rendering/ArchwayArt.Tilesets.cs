@@ -49,7 +49,7 @@ namespace CavesOfOoo.Rendering
         {
             if (zone == null) return null;
             if (support == UpperSupport.Span && zone.HasMossreach) return null;
-            if (zone.HasBellflower || zone.HasStubble || zone.HasGrainBank) return "upper-spread-meadow";
+            if (zone.HasBellflower || zone.HasStubble || zone.HasGrainBank || zone.HasGleanbank) return "upper-spread-meadow";
             if (zone.HasLoamyard || zone.HasSpringwell || zone.HasSporewalk || zone.HasMossreach) return "upper-grovelands-moss";
             if (zone.HasPeatRim || (zone.HasCopseWalk && support == UpperSupport.Solid && zone.IsCopseKnoll(x, y))) return "upper-sodden-peat";
             if (zone.HasSaltShelf || zone.HasDunePass || zone.HasFirebreak) return "upper-beating-sandstone";

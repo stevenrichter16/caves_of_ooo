@@ -23,6 +23,11 @@ namespace CavesOfOoo.Rendering
         readonly FlatPixelFallbackCatalog selector;
         public const string ConjuredFlowersResourcePath="Sprites/Live16x24/conjured-flowers";
         readonly Tile[] turf, road, hedges, tree, berry, bush, flowers, conjured, signpost, fieldSoil, fieldRows, plainWalls, reeds;
+        // Only the default catalog may load the optional kitchen sheets.
+        // Explicitly injected atlases keep their own resource boundaries.
+        bool allowKitchen;
+        FlatPixelEastKitchenCatalog kitchen;
+        readonly Tile[] shelterWall;
         bool disposed;
         static readonly Dictionary<string,Vector2Int> addresses=BuildAddresses();
         static Dictionary<string,Vector2Int> BuildAddresses()
@@ -47,7 +52,7 @@ namespace CavesOfOoo.Rendering
                 Resources.Load<Texture2D>(FlatPixelEastKitchenCatalog.ResourcePath),
                 Resources.Load<Texture2D>(ConjuredFlowersResourcePath),
                 Resources.Load<Texture2D>(FlatPixelOpeningArtCatalog.AnchorsResourcePath),
-                Resources.Load<Texture2D>(FlatPixelEastFixtureCatalog.CellarResourcePath),borrowedSelector){ }
+                Resources.Load<Texture2D>(FlatPixelEastFixtureCatalog.CellarResourcePath),borrowedSelector){ allowKitchen = borrowedSelector != null; }
 
         /// <summary>Independent optional groups: Sill turf0–3 of9, opening road16/17 of21,
         /// sixteen hedge masks, north Tree0 of4, base Bush5 of10. Null/wrong-sized
@@ -82,6 +87,7 @@ namespace CavesOfOoo.Rendering
             conjured=Frames(conjured2,2,0,2);signpost=Frames(anchors12,12,8,1);
             fieldSoil=Frames(ground21,21,18,1);fieldRows=Frames(base10,10,7,2);
             plainWalls=Frames(cellar9,9,8,1);
+            shelterWall=Frames(turf9,9,8,1);
             reeds=Frames(base10,10,3,2);
         }
         public static bool IsSupportedZone(Zone zone)
@@ -145,9 +151,35 @@ namespace CavesOfOoo.Rendering
                 if(Placed(zone,cell,owner)&&VisiblePhysicalOwner(owner)&&!ReferenceEquals(owner,source)&&!ReferenceEquals(owner,floor))return false;
             return true;
         }
+        // A wayside kitchen is an ordinary wilderness stop. Do not admit the
+        // connected kitchen, its services or the rest of its enclosing region.
+        bool Wayside(Zone zone, Entity owner, int x, int y, out Tile tile)
+        {
+            tile = null;
+            string role = owner?.BlueprintName switch
+            {
+                "SpreadWaysideCook" => "resident",
+                "StoneWall" => "shelter",
+                "Oven" => "oven",
+                _ => null
+            };
+            if (role == null || owner.GetProperty(SpreadExplorationResidents.RoleKey) != role ||
+                !IsSupportedZone(zone) || !Placed(zone,zone.GetCell(x,y),owner)) return false;
+            if (role == "shelter")
+            {
+                if (shelterWall == null || FlatPixelSillEnvelopeCatalog.ForegroundFrame(owner) != 8) return false;
+                tile = shelterWall[0];
+                return true;
+            }
+            if (!allowKitchen) return false;
+            kitchen ??= new FlatPixelEastKitchenCatalog();
+            return kitchen.TryResolve(owner,out tile);
+        }
+
         public bool TryResolveForeground(Zone zone,int x,int y,Entity owner,out Tile tile)
         {
             tile=null;if(!ReadyCell(zone,x,y,out _)||!Selected(zone,x,y,owner))return false;
+            if(Wayside(zone,owner,x,y,out tile))return true;
             if(owner.BlueprintName=="Reeds")
             {
                 if(reeds==null||!IsSupportedZone(zone)||!IsEligibleReed(owner))return false;
@@ -191,6 +223,7 @@ namespace CavesOfOoo.Rendering
         public bool TryGetSubjectSprite(Zone zone,Entity owner,int x,int y,out Sprite sprite)
         {
             sprite=null;if(owner==null||!ReadyCell(zone,x,y,out _))return false;
+            if(Wayside(zone,owner,x,y,out var stop)){sprite=stop.sprite;return sprite!=null;}
             // The exact reader subject may be under the Player without becoming
             // the selected world foreground. Never substitute the Player's body.
             if(owner.BlueprintName=="Reeds")
@@ -454,7 +487,7 @@ namespace CavesOfOoo.Rendering
             }
             return result;
         }
-        public void Dispose(){if(disposed)return;disposed=true;Release(turf);Release(road);Release(hedges);Release(tree);Release(berry);Release(bush);Release(flowers);Release(conjured);Release(signpost);Release(fieldSoil);Release(fieldRows);Release(plainWalls);Release(reeds);}
+        public void Dispose(){if(disposed)return;disposed=true;Release(turf);Release(road);Release(hedges);Release(tree);Release(berry);Release(bush);Release(flowers);Release(conjured);Release(signpost);Release(fieldSoil);Release(fieldRows);Release(plainWalls);Release(reeds);Release(shelterWall);kitchen?.Dispose();}
         static void Release(Tile[] tiles){if(tiles==null)return;foreach(var tile in tiles)if(tile!=null){Destroy(tile.sprite);Destroy(tile);}}
         static void Destroy(Object value){if(value==null)return;if(Application.isPlaying)Object.Destroy(value);else Object.DestroyImmediate(value);}
     }

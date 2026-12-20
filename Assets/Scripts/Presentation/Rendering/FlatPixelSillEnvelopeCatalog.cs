@@ -232,7 +232,7 @@ namespace CavesOfOoo.Rendering
                 && selector.TryResolve(zone, x, y, out var value) && !value.Remembered
                 && value.Owner?.BlueprintName == "VineWall" && ForegroundFrame(value.Owner) == 0;
         }
-        static int ForegroundFrame(Entity owner)
+        internal static int ForegroundFrame(Entity owner)
         {
             if (!PlainOwner(owner, false)) return -1;
             var physics = Owned<PhysicsPart>(owner);

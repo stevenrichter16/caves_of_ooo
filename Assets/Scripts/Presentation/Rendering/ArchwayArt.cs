@@ -61,7 +61,7 @@ namespace CavesOfOoo.Rendering
             // Keep each vault anchored to the cell whose visibility owns it.
             // Only Ruin Field needs extra headroom above the regular tile.
             frameHeight=zone.HasPortico ? 76 : H;
-            bool farm=zone.HasGrainBank, crossing=zone.HasCauseway, peat=zone.HasPeatRim, copse=zone.HasCopseWalk, salt=zone.HasSaltShelf;
+            bool farm=zone.HasGrainBank || zone.HasGleanbank, crossing=zone.HasCauseway, peat=zone.HasPeatRim, copse=zone.HasCopseWalk, salt=zone.HasSaltShelf;
             if(zone.HasDunePass || zone.HasWaystation || zone.HasSkycup) LocateAwning(zone);
             bool forest=zone.HasSkycup && FormationSelector.ForStump(StumpBand.Summit,zone.ZoneID)==Formation.RimForest;
             bool buttress=zone.HasHeartwood && FormationSelector.ForStump(StumpBand.Slopes,zone.ZoneID)==Formation.ButtressRidge;
@@ -74,7 +74,7 @@ namespace CavesOfOoo.Rendering
                 !layout.TryStair(x,y,out _) && !layout.TrySupport(x,y+1,out _) && Front(x-1,y)!=Front(x+1,y);
             int cuts=0;
             foreach(var pair in layout.Supports) if(CanCut(pair.Key.x,pair.Key.y)) cuts++;
-            int rows=(cuts+layout.Count+layout.StairCount+crates.Length+1+(zone.HasSupplyYard ? 8 : zone.HasRimBank ? BedFrames : zone.HasWaystation ? StationFrames : zone.HasDunePass || zone.HasFirebreak ? DuneFrames : zone.HasProducePorch ? PorchFrames : zone.HasSkycup ? SummitFrames : zone.HasPortico ? 1 : farm ? FieldFrames : zone.HasWillowbank ? RiverFrames : zone.HasBellflower || zone.HasStubble ? BellFrames : zone.HasHeadgate ? 4 : zone.HasLoamyard ? LoamFrames+2 : peat || zone.HasSpringwell ? 2 : copse ? 2 : salt ? SaltFrames : 0)+Columns-1)/Columns;
+            int rows=(cuts+layout.Count+layout.StairCount+crates.Length+1+(zone.HasSupplyYard ? 8 : zone.HasRimBank ? BedFrames : zone.HasWaystation ? StationFrames : zone.HasDunePass || zone.HasFirebreak ? DuneFrames : zone.HasProducePorch ? PorchFrames : zone.HasSkycup ? SummitFrames : zone.HasPortico ? 1 : farm ? FieldFrames+(zone.HasGleanbank ? 4 : 0) : zone.HasWillowbank ? RiverFrames : zone.HasBellflower || zone.HasStubble ? BellFrames : zone.HasHeadgate ? 4 : zone.HasLoamyard ? LoamFrames+2 : peat || zone.HasSpringwell ? 2 : copse ? 2 : salt ? SaltFrames : 0)+Columns-1)/Columns;
             sheet=new Texture2D(Stride,rows*frameHeight,TextureFormat.RGBA32,false)
             {
                 name=zone.HasProducePorch ? "West-bank produce porch" : zone.HasSupplyYard ? "Cinderhold supply yard" : zone.HasWayside ? "Pilgrimage Rim" : zone.HasSuncut ? "Dry Rim terrace" : zone.HasGreenfold ? "Green Rim growing bank" : zone.HasSkycup ? "Summit quartzite" : zone.HasHeartwood ? "Stump fossil wood" : zone.HasWillowbank ? "River Meadow banks" : zone.HasStubble ? "Fallow banks" : zone.HasBellflower ? "Flower Meadow banks" : zone.HasHeadgate ? "Hedgerow packing banks" : zone.HasLoamyard ? "Rot Choir compost beds" : zone.HasSpringwell ? "Spring Grove root bank" : zone.HasSporewalk ? "Fruiting Wall shelf" : zone.HasMossreach ? "Tendril Fen speaking bank" : zone.HasStrandline ? "Brine Lens high water mark" : zone.HasFirebreak ? "Wind Barrens ironstone" : zone.HasWaystation ? "Caravan Road courts" : zone.HasDunePass ? "Windward dune" : zone.HasPortico ? "Ruin Field sandstone" : salt ? "Pale salt outcrops" : copse ? "Drowned copse" : peat ? "Sodden peat rim" : farm ? "Spread grain bank" : crossing ? "Sodden trestles" : "Old Road limestone", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
@@ -220,7 +220,7 @@ namespace CavesOfOoo.Rendering
                     meadowIcons[i]=Frame();
                 }
             }
-            if(zone.HasHeadgate)
+            if(zone.HasHeadgate || zone.HasGleanbank)
             {
                 new Painter(pixels,tiles.Count,frameHeight).Axe();
                 workingAxe=Frame();

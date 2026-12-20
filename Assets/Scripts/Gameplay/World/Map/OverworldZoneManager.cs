@@ -1367,6 +1367,7 @@ namespace CavesOfOoo.Core
                 if (zone.PendingStubble!=null) zone.FinishStubble();
                 if (zone.PendingBellflower!=null) zone.FinishBellflower();
                 if (zone.PendingHeadgate!=null) zone.FinishHeadgate();
+                if (zone.PendingGleanbank!=null) zone.FinishGleanbank();
                 if (zone.PendingCompost!=null) zone.FinishLoamyard();
                 if (zone.PendingLens!=null) zone.FinishStrandline(Factory);
             }

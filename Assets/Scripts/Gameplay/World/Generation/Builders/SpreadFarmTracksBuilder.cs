@@ -34,6 +34,9 @@ namespace CavesOfOoo.Core
             completed=p;
             new Yard(zone,p).Finish(zone);
             if(p.Hedges!=null) zone.PendingHeadgate=p;
+            else if(p.Formation==Formation.FieldStrips &&
+                    e.Family is SpreadExplorationFamily.LastGleanings or SpreadExplorationFamily.CoolingWorkPatch)
+                zone.PendingGleanbank=p;
             return true;
         }
 

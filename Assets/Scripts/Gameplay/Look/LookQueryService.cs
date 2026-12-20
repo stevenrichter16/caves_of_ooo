@@ -79,7 +79,7 @@ namespace CavesOfOoo.Core
                 bool stairs=zone.UpperLayout.TryStair(x,y,out var other);
                 if (upper || shared || stairs)
                 {
-                    bool bank=zone.HasGrainBank, crossing=zone.HasCauseway, peat=zone.HasPeatRim;
+                    bool bank=zone.HasGrainBank || zone.HasGleanbank, crossing=zone.HasCauseway, peat=zone.HasPeatRim;
                     bool salt=zone.HasSaltShelf, copse=zone.HasCopseWalk, knoll=zone.IsCopseKnoll(x,y);
                     string surface=upper ? (salt ? "Salt shelf" : knoll ? "Knoll" : copse ? "Salvage walk" : peat ? "Peat rim" : bank ? "Grain bank" : crossing ? "Causeway" : shared ? "Bridge" : "Court") : (stairs ? "Steps" : copse ? "Shallows" : crossing ? "Mire" : "Road");
                     string subject=primary?.GetDisplayName() ?? (salt ? "salt limestone" : knoll ? "sedge" : copse ? "split planks" : peat ? "mossy turf" : bank ? "turf" : crossing ? "timber deck" : "limestone");
