@@ -35,6 +35,11 @@ namespace CavesOfOoo.Tests
         [TestCase(0,13)]
         [TestCase(1,13)]
         [TestCase(2,14)]
+        [TestCase(3,10)]
+        [TestCase(4,11)]
+        [TestCase(4,12)]
+        [TestCase(3,13)]
+        [TestCase(3,14)]
         public void ABlockedStairLeavesARealSecondWayOut(int x,int y)
         {
             using var scope=new DensityLootTestScope();

@@ -54,19 +54,19 @@ The playtest map above records visits. Track the **current ground graphics** and
 |---|---|---|---|
 | Green Rim | (0,9) (1,9) (2,9) | [Greenfold](Verification/WorldVisualPass/Greenfold/README.md) and Lastlight, all three | Two stairs and two working beds at each address across seven seeds |
 | Dry Rim | (0,13) (1,13) (2,14) | [Suncut](Verification/WorldVisualPass/Suncut/README.md) compared all three | Two flights, working soil and a lower return at each address on seven seeds |
-| Pilgrimage Rim | (3,10) (4,11) (4,12) (3,13) (3,14) | Lastlight sampled the first three. Suncut checked the two southern arrivals. | Pending. Keep the gathering at (4,12) open. |
+| Pilgrimage Rim | (3,10) (4,11) (4,12) (3,13) (3,14) | [Wayside](Verification/WorldVisualPass/Wayside/README.md) compared all five | Two stairs and two working beds at each of 35 sites. The gathering and through road stay low. |
 | Blank | (0–2,10) (0–1,11) (3,11) (0–3,12) (2,13) | (1,10) sampled. Preserve quiet ground across all eleven. | Deliberately flat |
 | Unsaying | (2,11) | Reserved outside the ordinary builder | Protected |
 
-Next review **all 377 remaining addresses** in the five previously improved biomes. The counts below are the starting scope. Carry forward verified evidence, recheck earlier single rises and account for special builders, settlements, named sites, mouths, edges and default layouts that can bypass ordinary generation. Use the address map above for the full inventory. Record each batch with its coordinates, generator, seed, both results and remaining gaps.
+The [seed 65 inventory](Verification/WorldVisualPass/Wayside/AddressReview.md) records the starting geometry for **all 377 remaining addresses** in the five previously improved biomes. 434 stair pairs opened in both directions locally. Check full access, interaction and purpose on foot. Carry forward verified evidence, recheck earlier single rises and account for special builders, settlements, named sites, mouths, edges and default layouts that can bypass ordinary generation. Use the visit map above for the previous samples. Record each batch with its coordinates, generator, seed, both results and remaining gaps.
 
 | Biome | Addresses to check | Previously sampled | Ground graphics review | Playable height review |
 |---|---:|---:|---|---|
-| Grovelands | 43 | 39 | Pending | Pending |
-| Spread | 142 | 16 | Pending | Pending |
-| Sodden | 63 | 12 | Pending | Pending |
-| Beating | 107 | 24 | Pending | Pending |
-| Stump | 22 | 9 | Pending | Pending |
+| [Grovelands](Verification/WorldVisualPass/Wayside/AddressReview.md#grovelands) | 43 | 39 | Pending | 19 raised and 24 flat on seed 65. Play review pending. |
+| [Spread](Verification/WorldVisualPass/Wayside/AddressReview.md#spread) | 142 | 16 | Pending | 25 raised and 117 flat on seed 65. Play review pending. |
+| [Sodden](Verification/WorldVisualPass/Wayside/AddressReview.md#sodden) | 63 | 12 | Pending | 19 raised and 44 flat on seed 65. Play review pending. |
+| [Beating](Verification/WorldVisualPass/Wayside/AddressReview.md#beating) | 107 | 24 | Pending | 88 raised and 19 flat on seed 65. Play review pending. |
+| [Stump](Verification/WorldVisualPass/Wayside/AddressReview.md#stump) | 22 | 9 | Pending | 18 raised and 4 flat on seed 65. Play review pending. |
 
 ## Review queue
 
@@ -525,3 +525,9 @@ Steven moved [Combat Momentum](COMBAT-MOMENTUM.md) ahead of the next raised farm
 - [Matched Dry Rim views, walks and tests](Verification/WorldVisualPass/Suncut/README.md). Inspected (0,13) first and compared all three Dry Rim addresses with the existing Lastlight ground. The western fan, middle crop terrace and curved shoulder now join two low approaches. Harvested Absentmint at (1,13), collected the seed after Continue, descended, fought on the lower route and walked to the old cave stair. Planted and watered that seed at (0,13). Travel between chunks was staged.
 - Across seven seeds, all 21 placements had two usable flights, a shorter crossing with diagonal movement and two growing beds. All 12 descents stayed reachable. Old flat and Greenfold visits retained their terrain. The western arrival took more render time. Both versions had zero idle map passes and fog uploads.
 - Visits to (0,13), (3,13) and (3,14) bring the running total to 112/400, including 12/23 Overwrit. Both southern Pilgrimage Rim addresses have the new ground. Next check all five Pilgrimage Rim layouts for useful routes. Preserve the gathering at (4,12), the Blank and the Unsaying. Then [review every address](#address-review-after-the-overwrit) across the five earlier biomes, tracking ground and playable height separately.
+
+### Overwrit · Wayside
+
+- [Five comparisons, walking film, save checks and timings](Verification/WorldVisualPass/Wayside/README.md). Compared the Pilgrimage Rim at all five addresses. Kept the last two road columns, the gathering and its approaches low. At (3,14), the Binderroot pair sits across the entry road. Harvested below, walked the seed up, planted it, watered it and returned both ways after Continue. At (4,12) harvested above the gathering, descended the front flight and broke the waymarker in the isolated player. Loaded the changed site and walked out. Crossed (4,11) by day and returned at night. The two remaining addresses have automated movement checks.
+- Across seven seeds all 35 terraces had two growing beds and two working flights. All 14 descents remained accessible. The original quiet interior remains flat and the Unsaying stays reserved. All eleven inhabited rim addresses have initial comparisons and height checks. The playtest map is unchanged at 112/400. Generated surveys are tracked separately.
+- [Seed 65 address review](Verification/WorldVisualPass/Wayside/AddressReview.md). All 377 earlier addresses now have an opening inventory. There were 169 with an upper surface, including 48 with more than one separate section, and 208 flat. All 434 stair pairs were locally clear in both directions. The inventory does not count as an on-foot review or a visual pass. Begin with the seven Grovelands Tendril Fens. Five generated flat. Compare the ground and the two earlier rises at (7,3) and (0,8) against the flat locations at (0,0), (5,0), (0,1), (5,1) and (1,5). Then review the rest of the Grovelands and the other four biomes, including sites with their own builders.

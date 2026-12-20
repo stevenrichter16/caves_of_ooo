@@ -94,7 +94,8 @@ namespace CavesOfOoo.Tests
                     var z=world.GetZone(WorldMap.ToZoneID(address.Item1,address.Item2));
                     Assert.False(z.HasGreenfold);
                     if (address == (1,13)) Assert.True(z.HasSuncut);
-                    else Assert.Null(z.UpperLayout);
+                    else if(address==(1,10))Assert.Null(z.UpperLayout);
+                    else Assert.True(z.HasWayside);
                 }
             }
             TestContext.WriteLine($"Greenfold {visits} visits, {eligible} pairs, {banks} banks, {caves} descents");
@@ -105,13 +106,16 @@ namespace CavesOfOoo.Tests
         [TestCase(1,9)]
         [TestCase(0,13)]
         [TestCase(2,14)]
+        [TestCase(3,10)]
+        [TestCase(4,11)]
+        [TestCase(3,13)]
         public void APlantableShoulderOffersNoFreeStockAndRefusesCorruptFoundations(int wx,int wy)
         {
             using var scope=new DensityLootTestScope();
             var world=OverworldZoneManager.CreateDetached(scope.Factory,65,true);
             string id=WorldMap.ToZoneID(wx,wy);
             var z=world.GetZone(id);
-            Assert.True(wy==9 ? z.HasGreenfold : z.HasSuncut);
+            Assert.True(wy==9 ? z.HasGreenfold : wx>=3 ? z.HasWayside : z.HasSuncut);
             Assert.False(z.GetReadOnlyEntities().Any(e=>e.HasPart<CropPart>() || e.HasPart<BiomeCropPatchPart>()));
             world.SetActiveZone(z);
             var actor=scope.Factory.CreateEntity("Player");
@@ -146,6 +150,8 @@ namespace CavesOfOoo.Tests
         [TestCase(2,9,true)]
         [TestCase(1,13,false)]
         [TestCase(1,13,true)]
+        [TestCase(4,12,true)]
+        [TestCase(4,12,false)]
         public void HarvestPlantWaterAndContinueAboveTheFoundation(int wx,int wy,bool gather)
         {
             using var scope=new DensityLootTestScope();
@@ -207,7 +213,7 @@ namespace CavesOfOoo.Tests
                 stream.Position=0;
                 var state=GameSessionState.Load(new SaveReader(stream,scope.Factory));
                 var loaded=state.ZoneManager.GetZone(id);
-                Assert.True(wy==9 ? loaded.HasGreenfold : loaded.HasSuncut);
+                Assert.True(wy==9 ? loaded.HasGreenfold : wx>=3 ? loaded.HasWayside : loaded.HasSuncut);
                 var restored=loaded.GetEntityCell(state.Player);
                 Assert.AreEqual(WalkLevel.Upper,restored.Level);
                 Assert.True(CultivatedSoilPart.IsCultivated(loaded,restored));

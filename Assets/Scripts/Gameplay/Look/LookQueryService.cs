@@ -104,6 +104,15 @@ namespace CavesOfOoo.Core
                         if(bare)summary=stairs ? "Stone steps rise to the terrace."
                             : bed ? "A pocket of soil is ready for seed." : "A pale seam runs along the red stone.";
                     }
+                    if (zone.HasWayside)
+                    {
+                        bool bare=primary==null || primary.BlueprintName=="OverwritGround";
+                        bool bed=upper && CultivatedSoilPart.IsCultivated(zone,cell);
+                        string place=stairs ? "Worn steps" : "Pilgrimage Rim";
+                        header=$"[{x},{y}] {place} / {(bare ? (bed ? "cultivated soil" : "turf") : primary.GetDisplayName())}";
+                        if(bare)summary=stairs ? "Stone steps lead up from the verge."
+                            : bed ? "Soft earth between the stones takes seed." : "Small stones hold the turf along the bend.";
+                    }
                     if (zone.HasSkycup)
                     {
                         bool bare=primary==null || !upper && primary.BlueprintName=="TepuiStone";

@@ -158,9 +158,17 @@ namespace CavesOfOoo.Tests
                 var c = zone.GetEntityCell(crop); var floor = c.Objects.Single(e => e.BlueprintName == Floor);
                 var soil = floor.GetPart<CultivatedSoilPart>(); Assert.NotNull(soil); Assert.AreSame(floor, soil.ParentEntity); Assert.True(floor.HasTag("Plantable"));
                 Assert.False(Ground(out _, out _, c.X, c.Y)); Assert.False(View(c.X, c.Y).LocalGround);
-                if (zone.HasRimBank)
+                // Binderroot straddles the east approach. Both plants must stay
+                // on the ground while the separate seed beds rise nearby.
+                if (cropName=="BinderrootCrop")
                 {
-                    Assert.AreEqual(WalkLevel.Upper, c.Level);
+                    Assert.True(zone.HasWayside);
+                    Assert.AreEqual(WalkLevel.Ground,c.Level);
+                    Assert.False(c.IsFoundation);
+                }
+                else Assert.AreEqual(WalkLevel.Upper,c.Level);
+                if (c.Level==WalkLevel.Upper)
+                {
                     Assert.True(zone.GetCell(c.X, c.Y).IsFoundation);
                     Assert.IsNull(View(c.X, c.Y).Owner, "The ground presentation must not duplicate the upper crop.");
                     var bed = UpperItem(floor);
@@ -369,6 +377,32 @@ namespace CavesOfOoo.Tests
             int start=(int)t.GetField(growth?"VergeSprig":"Scrape",S).GetRawConstantValue();
             int local=(int)t.GetMethod("LocalFrame",S).Invoke(null,new object[]{tile.sprite.rect});
             Assert.That(local,Is.InRange(start,start+(growth?7:15)));
+        }
+
+        [Test] public void PilgrimRubbleFollowsTheVisibleOwnerThroughFogAndRemoval()
+        {
+            zone=Attach("Overworld.4.12.0");
+            var floor=Add(Floor);
+            var rubble=Add("Rubble");
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            Assert.AreSame(rubble,View().Owner);
+            var stone=paint.At(X,Y);
+            Assert.NotNull(stone);
+            StringAssert.StartsWith("Peat Works ",stone.sprite.name);
+            zone.GetCell(X,Y).IsVisible=false;
+            paint.Dirty(X,Y);
+            paint.Step();
+            Assert.AreNotSame(stone,paint.At(X,Y));
+            zone.GetCell(X,Y).IsVisible=true;
+            paint.Dirty(X,Y);
+            paint.Step();
+            Assert.AreSame(stone,paint.At(X,Y));
+            Assert.True(zone.RemoveEntity(rubble));
+            paint.Dirty(X,Y);
+            paint.Step();
+            Assert.AreSame(floor,View().Owner);
+            Assert.IsNull(paint.At(X,Y));
         }
 
         [Test] public void SubmittedDestructionClearsBodyRetainsFloorAndUsesDirtyPass()

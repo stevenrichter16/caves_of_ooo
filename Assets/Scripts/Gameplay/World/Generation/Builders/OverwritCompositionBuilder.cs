@@ -59,7 +59,7 @@ namespace CavesOfOoo.Core
                     zone.GenReservedCells.Add((x + dx, y + dy));
             }
             Plan = plan;
-            if (plan.Formation is OverwritFormation.GreenRim or OverwritFormation.DryRim)
+            if (plan.Formation is OverwritFormation.GreenRim or OverwritFormation.DryRim or OverwritFormation.PilgrimageRim)
                 zone.PendingRimBank = plan;
             Diag.Record("worldgen", "OverwritCompositionPlanned", payload: new {
                 zoneId = zone.ZoneID, seed, role = plan.Role.ToString(), formation = plan.Formation.ToString(),

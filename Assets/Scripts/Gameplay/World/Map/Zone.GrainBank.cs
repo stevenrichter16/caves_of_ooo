@@ -143,7 +143,8 @@ namespace CavesOfOoo.Core
             HasHeartwood=wood;
             HasSkycup=sky;
             HasSuncut=rimBank && OverwritCompositionPlan.RimFormation(ZoneID)==OverwritFormation.DryRim;
-            HasGreenfold=rimBank && !HasSuncut;
+            HasWayside=rimBank && OverwritCompositionPlan.RimFormation(ZoneID)==OverwritFormation.PilgrimageRim;
+            HasGreenfold=rimBank && !HasSuncut && !HasWayside;
             HasLoamyard=loam;
             HasFirebreak=firebreak;
             StationKind=station;

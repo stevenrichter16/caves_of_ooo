@@ -10,7 +10,7 @@ namespace CavesOfOoo.Core
         internal OverwritCompositionPlan PendingRimBank;
         public bool HasGreenfold { get; private set; }
         public bool HasSuncut { get; private set; }
-        public bool HasRimBank => HasGreenfold || HasSuncut;
+        public bool HasRimBank => HasGreenfold || HasSuncut || HasWayside;
 
         internal static bool RimBankFoundation(Cell ground,Entity owner)
             => ground.Objects.Count==1 && ground.Objects[0]==owner && owner?.BlueprintName=="OverwritGround"
@@ -18,6 +18,7 @@ namespace CavesOfOoo.Core
                 {
                     OverwritFormation.GreenRim => owner.GetIntProperty(GreenfoldMarker)==1,
                     OverwritFormation.DryRim => owner.GetIntProperty(SuncutMarker)==1,
+                    OverwritFormation.PilgrimageRim => owner.GetIntProperty(WaysideMarker)==1,
                     _ => false
                 }) && owner.HasTag("Terrain")
                 && !owner.HasTag("Solid") && !owner.HasTag("Creature") && !owner.HasTag("Item")
@@ -64,7 +65,8 @@ namespace CavesOfOoo.Core
             if(p==null || LairStacks.HasSavedColumn(manager,ZoneID) || p.ZoneID!=ZoneID || UpperLayout!=null) return;
             bool green=p.Formation==OverwritFormation.GreenRim && (p.OutwardY==-1 || p.OutwardX==1);
             bool south=p.Formation==OverwritFormation.DryRim && p.OutwardY==1;
-            if(!green && !south)return;
+            bool pilgrim=p.Formation==OverwritFormation.PilgrimageRim && p.OutwardX==1;
+            if(!green && !south && !pilgrim)return;
             var origin=GetCell(Width/2,Height/2);
             var keep=new List<Cell>{GetCell(0,p.WestY),GetCell(Width-1,p.EastY),
                 GetCell(p.NorthX,0),GetCell(p.SouthX,Height-1)};
@@ -85,17 +87,6 @@ namespace CavesOfOoo.Core
             if(fallow)
             {
                 if(plants.Count!=0 || BiomeCropPlan.ForZone(manager,ZoneID)!=null)return;
-                // A good-looking pocket can cut off a stretch of low ground.
-                // Try another part of the rim before abandoning the whole bank.
-                var options=FindRimBeds(p,dry);
-                for(int i=0;i<Math.Min(8,options.Count);i++)
-                {
-                    plants.Clear();
-                    plants.Add(options[i].first);
-                    plants.Add(options[i].second);
-                    FitRimBank(p,origin,keep,dry,plants,null);
-                    if(HasRimBank)return;
-                }
             }
             else
             {
@@ -106,6 +97,21 @@ namespace CavesOfOoo.Core
                 foreach(var c in plants)
                     if(!dry.Contains(c) || !p.IsRim(c.X,c.Y) || CultivatedSoilPart.ExactBed(this,c)==null) return;
                 FitRimBank(p,origin,keep,dry,plants,receipt);
+                if(!pilgrim || HasRimBank)return;
+                // Wild beds can flank opposite sides of the protected road.
+                // Keep the whole pair at ground level in that case.
+                keep.AddRange(plants);
+            }
+            // A good-looking pocket can cut off a stretch of low ground.
+            // Try another part of the rim before abandoning the whole bank.
+            var options=pilgrim ? WaysideBeds(p,dry) : FindRimBeds(p,dry);
+            for(int i=0;i<Math.Min(pilgrim?16:8,options.Count);i++)
+            {
+                plants.Clear();
+                plants.Add(options[i].first);
+                plants.Add(options[i].second);
+                FitRimBank(p,origin,keep,dry,plants,null);
+                if(HasRimBank)return;
             }
         }
 
@@ -158,12 +164,14 @@ namespace CavesOfOoo.Core
         {
             bool fallow=receipt==null;
             bool south=p.Formation==OverwritFormation.DryRim;
-            for(int trim=0;trim<3;trim++)
+            bool pilgrim=p.Formation==OverwritFormation.PilgrimageRim;
+            for(int trim=0;trim<(pilgrim?5:3);trim++)
             {
                 var layout=new UpperLevelLayout();
                 var approved=new List<Entity>();
                 var move=new List<Entity>();
-                var shape=south ? DryShoulder(p,plants,keep,trim) : GreenShoulder(p,plants,fallow,trim);
+                var shape=pilgrim ? WaysideShoulder(p,plants,keep,trim) :
+                    south ? DryShoulder(p,plants,keep,trim) : GreenShoulder(p,plants,fallow,trim);
                 foreach(var c in shape)
                 {
                     if(!dry.Contains(c) || c.IsInterior || !p.IsRim(c.X,c.Y) || keep.Contains(c)
@@ -197,7 +205,7 @@ namespace CavesOfOoo.Core
                         !layout.TrySupport(x-dx,y-dy,out _)) return;
                     // The near lip can hide the foot of a side stair. The
                     // far face can cut across its top two treads as well.
-                    if(south && dx!=0 && (layout.TrySupport(foot.X,foot.Y-1,out _) ||
+                    if((south || pilgrim) && dx!=0 && (layout.TrySupport(foot.X,foot.Y-1,out _) ||
                         layout.TrySupport(foot.X,foot.Y+1,out _) ||
                         layout.TrySupport(away.X,away.Y+1,out _)))return;
                     // A recessed flight needs both cheeks on the same face.
@@ -234,6 +242,8 @@ namespace CavesOfOoo.Core
                             if(direct)score+=10;
                         }
                     }
+                    if(pilgrim)
+                        score+=WaysideScore(left.top,left.foot,right.top,right.foot);
                     if(score>best){best=score;a=i;b=j;}
                 }
                 bool Add(int i)=>layout.TryAddStair(exits[i].foot.X,exits[i].foot.Y,exits[i].top.X,exits[i].top.Y);
@@ -279,11 +289,11 @@ namespace CavesOfOoo.Core
                     foreach(var pair in layout.Supports)
                     {
                         var baseCell=GetCell(pair.Key.x,pair.Key.y);
-                        if(baseCell.Objects.Count!=0)baseCell.Objects[0].SetIntProperty(south?SuncutMarker:GreenfoldMarker,1);
+                        if(baseCell.Objects.Count!=0)baseCell.Objects[0].SetIntProperty(pilgrim?WaysideMarker:south?SuncutMarker:GreenfoldMarker,1);
                     }
                     RegisterSurfaceAccess(layout,rimBank:true);
                     accepted=true;
-                    Diag.Record("worldgen",south?"SuncutOpened":"GreenfoldOpened",payload:new{zoneId=ZoneID,area=layout.Count,bed=receipt?.ID});
+                    Diag.Record("worldgen",pilgrim?"WaysideOpened":south?"SuncutOpened":"GreenfoldOpened",payload:new{zoneId=ZoneID,area=layout.Count,bed=receipt?.ID});
                     return;
                 }
                 finally

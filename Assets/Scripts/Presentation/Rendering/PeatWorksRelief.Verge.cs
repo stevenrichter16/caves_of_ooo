@@ -107,6 +107,12 @@ namespace CavesOfOoo.Rendering
                 else if(owner?.BlueprintName=="OverwritWaymarker" && i==7)
                     front=At(PeatWorksPalette.PilgrimPost+PilgrimDamage(owner));
             }
+            // The marker becomes ordinary rubble. Share the broken stone
+            // frame and leave other occupants and remembered cells alone.
+            if(verge.Kind==OverwritFormation.PilgrimageRim && !flat.Remembered &&
+                owner?.BlueprintName=="Rubble" && owner.GetPart<RenderPart>() is {Visible:true,RenderString:","} rock &&
+                string.IsNullOrEmpty(rock.VisualID) && rock.ParentEntity==owner)
+                front=At(PeatWorksPalette.Windbreak+6);
             if(!flat.Remembered && owner?.BlueprintName=="StairsDown" && FieldDescent(owner).HasValue)
                 front=At(PeatWorksPalette.Descent);
             Fog.Observe(x,y,seen);
