@@ -1,0 +1,113 @@
+{
+  "control": {
+    "seed": 2026,
+    "mode": "control",
+    "weight": 1,
+    "before": 3,
+    "cachedAfter": 3,
+    "upper": 0,
+    "version": 8,
+    "wire": 7585475,
+    "setupMs": 643.5526,
+    "setupBytes": 252559568,
+    "elapsed": 0.0,
+    "allocated": 0,
+    "sampledHeapPeakDelta": 0,
+    "retained": 40,
+    "updates": [],
+    "saveMs": 20.7089,
+    "restoreMs": 129.084,
+    "visited": 0,
+    "idsConsumed": 0
+  },
+  "founded": {
+    "seed": 2026,
+    "mode": "founded",
+    "weight": 1,
+    "before": 3,
+    "cachedAfter": 7,
+    "upper": 1,
+    "version": 9,
+    "wire": 15516209,
+    "setupMs": 577.5207,
+    "setupBytes": 252494896,
+    "elapsed": 938.8689,
+    "allocated": 637331408,
+    "sampledHeapPeakDelta": 58401576,
+    "retained": 22974584,
+    "updates": [
+      {
+        "zone": "Overworld.10.9.0",
+        "ms": 94.9746,
+        "bytes": 16919256,
+        "state": "Pending"
+      },
+      {
+        "zone": "Overworld.11.9.0",
+        "ms": 689.2772,
+        "bytes": 588378608,
+        "state": "Pending"
+      },
+      {
+        "zone": "Overworld.12.9.0",
+        "ms": 45.8398,
+        "bytes": 12391424,
+        "state": "Pending"
+      },
+      {
+        "zone": "Overworld.13.9.0",
+        "ms": 56.3607,
+        "bytes": 15944072,
+        "state": "Pending"
+      },
+      {
+        "zone": null,
+        "ms": 47.8777,
+        "bytes": 3009160,
+        "state": "Ready"
+      }
+    ],
+    "saveMs": 34.378,
+    "restoreMs": 271.0815,
+    "visited": 0,
+    "idsConsumed": 9028,
+    "steps": [
+      347,
+      347
+    ],
+    "addresses": "0309cfd3b02d3b19f3b523962759156d25777d34cb25079eb84292c32f4c5fdb"
+  },
+  "full": {
+    "seed": 2026,
+    "mode": "full",
+    "weight": 1,
+    "before": 3,
+    "cachedAfter": 19,
+    "upper": 1,
+    "version": 0,
+    "wire": 0,
+    "setupMs": 638.293,
+    "setupBytes": 252527120,
+    "elapsed": 2381.7371,
+    "allocated": 2296903688,
+    "sampledHeapPeakDelta": 157526416,
+    "retained": 90470264,
+    "updates": [
+      {
+        "zone": null,
+        "ms": 64.7432,
+        "bytes": 2938376,
+        "state": "Ready"
+      }
+    ],
+    "saveMs": 0.0,
+    "restoreMs": 0.0,
+    "visited": 0,
+    "idsConsumed": 35808,
+    "steps": [
+      347,
+      347
+    ],
+    "addresses": "0309cfd3b02d3b19f3b523962759156d25777d34cb25079eb84292c32f4c5fdb"
+  }
+}

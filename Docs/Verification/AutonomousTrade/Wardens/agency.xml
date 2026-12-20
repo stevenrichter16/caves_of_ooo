@@ -1,0 +1,31 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/tmp/road-wardens.5WGEeI31/travel/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="781" result="Passed" start-time="2026-12-20T08:42:52.3271230Z" end-time="2026-12-20T08:43:13.4612440Z" duration="21.133957" total="5" passed="5" failed="0" inconclusive="0" skipped="0" warnings="0" asserts="99" random-seed="1545890846">
+  <command-line><![CDATA[/private/tmp/road-wardens.5WGEeI31/travel/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --result=agency2.xml --where "test =~ /WardensFounding|WardensGuardhouse/"]]></command-line>
+  <filter>
+    <test re="1">WardensFounding|WardensGuardhouse</test>
+  </filter>
+  <test-suite type="Assembly" id="1979" name="EditModeRunner.dll" fullname="/private/tmp/road-wardens.5WGEeI31/travel/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="781" result="Passed" start-time="2026-12-20T08:42:52.3271230Z" end-time="2026-12-20T08:43:13.4612440Z" duration="21.133957" total="5" passed="5" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="99">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/tmp/road-wardens.5WGEeI31/travel" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/tmp/road-wardens.5WGEeI31/travel" />
+    </settings>
+    <properties>
+      <property name="_PID" value="48732" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <test-suite type="TestSuite" id="1980" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="781" result="Passed" start-time="2026-12-20T08:42:52.3315460Z" end-time="2026-12-20T08:43:13.4612380Z" duration="21.129553" total="5" passed="5" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="99">
+      <test-suite type="TestSuite" id="1981" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="781" result="Passed" start-time="2026-12-20T08:42:52.3319670Z" end-time="2026-12-20T08:43:13.4612140Z" duration="21.129108" total="5" passed="5" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="99">
+        <test-suite type="TestFixture" id="1112" name="TradeFoundingTests" fullname="CavesOfOoo.Tests.TradeFoundingTests" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="39" result="Passed" start-time="2026-12-20T08:42:52.3326960Z" end-time="2026-12-20T08:43:13.4611940Z" duration="21.128360" total="5" passed="5" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="99">
+          <test-case id="1131" name="WardensFoundingCannotReassignAnotherDesksAuthority" fullname="CavesOfOoo.Tests.TradeFoundingTests.WardensFoundingCannotReassignAnotherDesksAuthority" methodname="WardensFoundingCannotReassignAnotherDesksAuthority" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1039561588" result="Passed" start-time="2026-12-20T08:42:52.3367750Z" end-time="2026-12-20T08:42:56.9037970Z" duration="4.567063" asserts="9" />
+          <test-suite type="ParameterizedMethod" id="1136" name="WardensGuardhouseRequiresRealAuthorityAndKeepsSignedWorkAfterClosure" fullname="CavesOfOoo.Tests.TradeFoundingTests.WardensGuardhouseRequiresRealAuthorityAndKeepsSignedWorkAfterClosure" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-20T08:42:56.9053780Z" end-time="2026-12-20T08:43:13.4605810Z" duration="16.555094" total="4" passed="4" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="90">
+            <test-case id="1132" name="WardensGuardhouseRequiresRealAuthorityAndKeepsSignedWorkAfterClosure(&quot;close&quot;)" fullname="CavesOfOoo.Tests.TradeFoundingTests.WardensGuardhouseRequiresRealAuthorityAndKeepsSignedWorkAfterClosure(&quot;close&quot;)" methodname="WardensGuardhouseRequiresRealAuthorityAndKeepsSignedWorkAfterClosure" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1251932850" result="Passed" start-time="2026-12-20T08:42:56.9056550Z" end-time="2026-12-20T08:43:00.7638080Z" duration="3.858128" asserts="25" />
+            <test-case id="1133" name="WardensGuardhouseRequiresRealAuthorityAndKeepsSignedWorkAfterClosure(&quot;gone&quot;)" fullname="CavesOfOoo.Tests.TradeFoundingTests.WardensGuardhouseRequiresRealAuthorityAndKeepsSignedWorkAfterClosure(&quot;gone&quot;)" methodname="WardensGuardhouseRequiresRealAuthorityAndKeepsSignedWorkAfterClosure" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1574556396" result="Passed" start-time="2026-12-20T08:43:00.7638770Z" end-time="2026-12-20T08:43:04.2060940Z" duration="3.442195" asserts="25" />
+            <test-case id="1134" name="WardensGuardhouseRequiresRealAuthorityAndKeepsSignedWorkAfterClosure(&quot;withdrawn&quot;)" fullname="CavesOfOoo.Tests.TradeFoundingTests.WardensGuardhouseRequiresRealAuthorityAndKeepsSignedWorkAfterClosure(&quot;withdrawn&quot;)" methodname="WardensGuardhouseRequiresRealAuthorityAndKeepsSignedWorkAfterClosure" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1632770826" result="Passed" start-time="2026-12-20T08:43:04.2061560Z" end-time="2026-12-20T08:43:06.9742720Z" duration="2.768098" asserts="20" />
+            <test-case id="1135" name="WardensGuardhouseRequiresRealAuthorityAndKeepsSignedWorkAfterClosure(&quot;expired&quot;)" fullname="CavesOfOoo.Tests.TradeFoundingTests.WardensGuardhouseRequiresRealAuthorityAndKeepsSignedWorkAfterClosure(&quot;expired&quot;)" methodname="WardensGuardhouseRequiresRealAuthorityAndKeepsSignedWorkAfterClosure" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="160213153" result="Passed" start-time="2026-12-20T08:43:06.9743570Z" end-time="2026-12-20T08:43:13.4595300Z" duration="6.485131" asserts="20" />
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

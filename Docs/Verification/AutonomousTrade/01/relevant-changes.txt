@@ -1,0 +1,76 @@
+ M Assets/Resources/Content/Blueprints/Objects.json
+ M Assets/Resources/Content/Data/PackableFixtures.json
+ M Assets/Scripts/Gameplay/Farming/FieldHarvestPart.cs
+ M Assets/Scripts/Gameplay/Farming/FieldHarvestService.cs
+ M Assets/Scripts/Gameplay/Installations/HeldFixtureActions.cs
+ M Assets/Scripts/Gameplay/Installations/HeldFixtureReader.cs
+ M Assets/Scripts/Gameplay/Installations/HeldPlaces.cs
+ M Assets/Scripts/Gameplay/Installations/PackableFixtures.cs
+ M Assets/Scripts/Gameplay/Interaction/WorldMenuLayout.cs
+ M Assets/Scripts/Gameplay/Inventory/PackRecipeEffects.cs
+ M Assets/Scripts/Gameplay/Items/CookablePart.cs
+ M Assets/Scripts/Gameplay/Items/CookingService.cs
+ M Assets/Scripts/Gameplay/Preparation/PreparationRecipePart.cs
+ M Assets/Scripts/Gameplay/Settlements/RestSystem.cs
+ M Assets/Scripts/Gameplay/World/Generation/Builders/LandmarkBuilder.cs
+ M Assets/Scripts/Gameplay/World/Map/BuildingBlocks.cs
+ M Assets/Scripts/Gameplay/World/Map/OverworldZoneManager.cs
+ M Assets/Scripts/Gameplay/World/Map/Zone.GrainBank.cs
+ M Assets/Scripts/Gameplay/World/Map/Zone.Holloway.cs
+ M Assets/Scripts/Gameplay/World/Map/Zone.Skycup.cs
+ M Assets/Scripts/Gameplay/World/Map/Zone.Spindle.cs
+ M Assets/Scripts/Gameplay/World/Map/Zone.Waypost.cs
+ M Assets/Scripts/Presentation/Rendering/AnimatedEntityRenderer.Melee.cs
+ M Assets/Scripts/Presentation/Rendering/AnimatedEntityRenderer.Tools.cs
+ M Assets/Scripts/Presentation/Rendering/AnimatedEntityRenderer.cs
+ M Assets/Scripts/Presentation/Rendering/ArchwayArt.cs
+ M Assets/Scripts/Presentation/Rendering/EnvironmentSpriteRenderer.Melee.cs
+ M Assets/Scripts/Presentation/Rendering/EnvironmentSpriteRenderer.UpperLevel.cs
+ M Assets/Scripts/Presentation/Rendering/FlatPixelGreyboxCatalog.cs
+ M Assets/Scripts/Presentation/Rendering/FlatPixelWildFaunaCatalog.cs
+ M Assets/Scripts/Presentation/Rendering/InventoryItemIcons.cs
+ M Assets/Scripts/Presentation/Rendering/MeleeImpact.cs
+ M Assets/Scripts/Presentation/Rendering/MeleeTargetBody.cs
+ M Assets/Scripts/Presentation/Rendering/PeatWorksFigures.Hatchet.cs
+ M Assets/Scripts/Presentation/Rendering/PeatWorksFigures.Melee.cs
+ M Assets/Scripts/Presentation/Rendering/PeatWorksRelief.Field.cs
+ M Assets/Scripts/Presentation/Rendering/ToolFieldGuide.Camp.cs
+ M Assets/Scripts/Presentation/Rendering/ToolFieldGuide.CampWork.cs
+ M Assets/Scripts/Presentation/Rendering/ToolFieldGuide.Contact.cs
+ M Assets/Scripts/Presentation/Rendering/ToolFieldGuide.FieldWork.cs
+ M Assets/Scripts/Presentation/Rendering/ToolFieldGuide.FireWork.cs
+ M Assets/Scripts/Presentation/Rendering/ToolFieldGuide.Flow.cs
+ M Assets/Scripts/Presentation/Rendering/ToolFieldGuide.InkWork.cs
+ M Assets/Scripts/Presentation/Rendering/ToolFieldGuide.Melee.cs
+ M Assets/Scripts/Presentation/Rendering/ToolFieldGuide.MeleeMotion.cs
+ M Assets/Scripts/Presentation/Rendering/ToolFieldGuide.MeleeNorth.cs
+ M Assets/Scripts/Presentation/Rendering/ToolFieldGuide.MeleeSteel.cs
+ M Assets/Scripts/Presentation/Rendering/ToolFieldGuide.Overhead.cs
+ M Assets/Scripts/Presentation/Rendering/ToolFieldGuide.Pixels.cs
+ M Assets/Scripts/Presentation/Rendering/ToolFieldGuide.Processing.cs
+ M Assets/Scripts/Presentation/Rendering/ToolFieldGuide.Route.cs
+ M Assets/Scripts/Presentation/Rendering/ToolFieldGuide.Smithing.cs
+ M Assets/Scripts/Presentation/Rendering/ToolFieldGuide.Work.cs
+ M Assets/Scripts/Presentation/Rendering/ToolFieldGuide.cs
+ M Assets/Scripts/Presentation/Rendering/WorldAudioPlayer.cs
+ M Assets/Tests/EditMode/Gameplay/AI/DensityPlayerBedTests.cs
+ M Assets/Tests/EditMode/Gameplay/Inventory/GameAuditSeparateOneAdversarialTests.cs
+ M Assets/Tests/EditMode/Gameplay/Items/FiniteCookingSourceTests.cs
+ M Assets/Tests/EditMode/Gameplay/World/CampKitVerbsTests.cs
+ M Assets/Tests/EditMode/Gameplay/World/GleanbankTests.cs
+ M Assets/Tests/EditMode/Gameplay/World/HeldFixtureActionTests.cs
+ M Assets/Tests/EditMode/Gameplay/World/SkycupTests.cs
+ M Assets/Tests/EditMode/Gameplay/World/SpindleTests.cs
+ M Assets/Tests/EditMode/Gameplay/World/WaypostTests.cs
+ M Assets/Tests/EditMode/Presentation/Rendering/FlatPixelActorMotionTests.cs
+ M Assets/Tests/EditMode/Presentation/Rendering/MeleeWeaponSwingAnimationTests.cs
+?? Assets/Scripts/Gameplay/World/Map/Zone.Thornstep.cs
+?? Assets/Scripts/Presentation/Rendering/PeatWorksFigures.Work.cs
+?? Assets/Scripts/Presentation/Rendering/ToolFieldGuide.BladeBlood.cs
+?? Assets/Scripts/Presentation/Rendering/ToolFieldGuide.Mace.cs
+?? Assets/Scripts/Presentation/Rendering/ToolFieldGuide.Sword.cs
+?? Assets/Scripts/Presentation/Rendering/ToolFieldGuide.WorkPose.cs
+?? Assets/Tests/EditMode/Gameplay/Inventory/ExternalCargoBaselineTests.cs
+?? Assets/Tests/EditMode/Gameplay/World/GatheringGrainTests.cs
+?? Assets/Tests/EditMode/Gameplay/World/HousingBedrollTests.cs
+?? Tools/TradeRouteStudy/

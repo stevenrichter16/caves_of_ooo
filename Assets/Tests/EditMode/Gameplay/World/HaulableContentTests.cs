@@ -32,6 +32,7 @@ namespace CavesOfOoo.Tests
         /// table should FAIL rather than silently agree with them.</summary>
         internal static readonly (string blueprint, int weight, int needsStrength)[] Haulables =
         {
+            ("FreightBox", 12, 2),
             ("FallenBeam", 60, 8),
             ("HaulBarrel", 75, 10),
             ("SaltCuredBody", 90, 12),

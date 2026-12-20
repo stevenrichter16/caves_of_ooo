@@ -13,7 +13,7 @@ namespace CavesOfOoo.Core
     /// Qud's actual formula: entities gain Speed energy per tick, act at 1000.
     /// Speed 100 = normal. Speed 200 = twice as fast. Speed 50 = half speed.
     /// </summary>
-    public class TurnManager
+    public partial class TurnManager
     {
         public const int ActionThreshold = 1000;
         public const int DefaultSpeed = 100;
@@ -170,6 +170,11 @@ namespace CavesOfOoo.Core
         {
             if (entity == null) return;
             if (FindEntry(entity) != null) return;
+            if (entity.GetPart<JourneyPart>() is { Enrolled: true } journey)
+            {
+                AdmitJourney(entity, journey);
+                return;
+            }
             _entries.Add(new TurnEntry { Entity = entity, Energy = 0 });
         }
 
@@ -228,6 +233,7 @@ namespace CavesOfOoo.Core
         {
             using (PerformanceMarkers.Turns.Tick.Auto())
             {
+                if (advancingWork) return null;
                 TickCount++;
 
                 // Grant energy to all entities. Saturating add — an
@@ -249,15 +255,17 @@ namespace CavesOfOoo.Core
                     _entries[i].Energy = SaturatingAdd(_entries[i].Energy, speed);
                 }
 
-                // Find the entity with the most energy that meets the threshold
+                // Registered travelers already received their grant. Only
+                // dormant workers need a separate opportunity on a normal tick.
+                AdvanceScheduledWork(skipping: false);
                 return FindNextActor();
             }
         }
 
         /// <summary>
         /// Advance the global clock by <paramref name="additionalTicks"/>
-        /// WITHOUT running an energy-allocation loop or giving any actor
-        /// a turn. Used for non-tactical time elapsing — e.g., the
+        /// without assigning tactical player actions. Explicitly scheduled
+        /// work continues during elapsed time, for example when the
         /// player taking a single step on the world-map zone represents
         /// many in-world ticks of long-distance travel. Mirrors Qud's
         /// <c>Game.TimeTicks += N</c> pattern (TerrainTravel.cs:222-264)
@@ -268,9 +276,14 @@ namespace CavesOfOoo.Core
         /// </summary>
         public void AdvanceClock(int additionalTicks)
         {
-            if (additionalTicks <= 0) return;
-            TickCount += additionalTicks;
-            SettlementRuntime.ReconcileActiveStructurePatches(SettlementRuntime.ActiveZone, this);
+            if (additionalTicks <= 0 || advancingWork) return;
+            int target = SaturatingAdd(TickCount, additionalTicks);
+            while (TickCount < target)
+            {
+                TickCount = NextWorkTick(target);
+                SettlementRuntime.ReconcileActiveStructurePatches(SettlementRuntime.ActiveZone, this);
+                AdvanceScheduledWork(skipping: true);
+            }
         }
 
         /// <summary>
@@ -374,6 +387,8 @@ namespace CavesOfOoo.Core
 
                     // Qud-style pre-action event seam: status effects and other parts can
                     // block the action before AI/input executes.
+                    if (actor.GetPart<JourneyPart>()?.Enrolled == true)
+                        JourneyEnvironment.PrepareStatus(actor, TickCount);
                     var beginTakeAction = GameEvent.New("BeginTakeAction");
                     if (actorZone != null)
                         beginTakeAction.SetParameter("Zone", (object)actorZone);
@@ -404,6 +419,12 @@ namespace CavesOfOoo.Core
                         return actor;
                     }
 
+                    if (ReactOnJourney(actor, actorZone))
+                    {
+                        EndTurn(actor, actor.SpatialZone ?? actorZone);
+                        continue;
+                    }
+
                     // NPC: fire a TakeTurn event so AI parts can decide actions
                     var turnEvent = GameEvent.New("TakeTurn");
                     turnEvent.SetParameter("BeginTakeActionProcessed", true);
@@ -419,7 +440,7 @@ namespace CavesOfOoo.Core
                         && WorldLocationContext.For(afterAction) == world;
                     EndTurn(actor, leftActiveZone ? afterAction : actorZone);
                     if (leftActiveZone && actor.SpatialZone == afterAction
-                        && WorldLocationContext.For(afterAction)?.ActiveZone != afterAction) RemoveEntity(actor);
+                        && WorldLocationContext.For(afterAction)?.ActiveZone != afterAction) LeaveActiveZone(actor);
                 }
             }
         }
@@ -516,7 +537,9 @@ namespace CavesOfOoo.Core
                     }
                 }
 
-                if (World != null)
+                if (ownerBoundary && actor.GetPart<JourneyPart>()?.Arrived == true)
+                    World?.GetPart<JourneySchedulePart>()?.CompleteIfHome(actor);
+                if (World != null && scheduledActor == null)
                 {
                     var tickEnd = GameEvent.New("TickEnd");
                     // Wx opt review §0 — TickEnd fires once per ACTOR, and
@@ -577,7 +600,8 @@ namespace CavesOfOoo.Core
                 else if (entry.Energy == bestEnergy && best != null)
                 {
                     // Tie-break: higher speed acts first
-                    if (GetSpeed(entry.Entity) > GetSpeed(best.Entity))
+                    if (GetSpeed(entry.Entity) > GetSpeed(best.Entity)
+                        || GetSpeed(entry.Entity) == GetSpeed(best.Entity) && FirstJourney(entry.Entity, best.Entity))
                         best = entry;
                 }
             }

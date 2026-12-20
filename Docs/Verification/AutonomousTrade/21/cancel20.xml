@@ -1,0 +1,31 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="184" result="Passed" start-time="2026-12-20T07:21:54.5466000Z" end-time="2026-12-20T07:22:01.9827120Z" duration="7.435986" total="5" passed="5" failed="0" inconclusive="0" skipped="0" warnings="0" asserts="137" random-seed="686237155">
+  <command-line><![CDATA[/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --result=cancel20.xml --where "class =~ /FirstFreightCircuitTests/"]]></command-line>
+  <filter>
+    <class re="1">FirstFreightCircuitTests</class>
+  </filter>
+  <test-suite type="Assembly" id="1227" name="EditModeRunner.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="184" result="Passed" start-time="2026-12-20T07:21:54.5466000Z" end-time="2026-12-20T07:22:01.9827120Z" duration="7.435986" total="5" passed="5" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="137">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn" />
+    </settings>
+    <properties>
+      <property name="_PID" value="17535" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <test-suite type="TestSuite" id="1228" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="184" result="Passed" start-time="2026-12-20T07:21:54.5481440Z" end-time="2026-12-20T07:22:01.9826870Z" duration="7.434432" total="5" passed="5" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="137">
+      <test-suite type="TestSuite" id="1229" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="184" result="Passed" start-time="2026-12-20T07:21:54.5482530Z" end-time="2026-12-20T07:22:01.9826830Z" duration="7.434321" total="5" passed="5" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="137">
+        <test-suite type="TestFixture" id="1220" name="FirstFreightCircuitTests" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-20T07:21:54.5485790Z" end-time="2026-12-20T07:22:01.9826620Z" duration="7.433973" total="5" passed="5" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="137">
+          <test-case id="1226" name="CrossAndCancelTheSecondPurchaseAfterContinueWithoutSellingTheWorkerTwice" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests.CrossAndCancelTheSecondPurchaseAfterContinueWithoutSellingTheWorkerTwice" methodname="CrossAndCancelTheSecondPurchaseAfterContinueWithoutSellingTheWorkerTwice" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" seed="1569983869" result="Passed" start-time="2026-12-20T07:21:54.5510500Z" end-time="2026-12-20T07:21:56.7177610Z" duration="2.166708" asserts="23" />
+          <test-suite type="ParameterizedMethod" id="1225" name="RealWorkAndTenderFlowWithoutAnyPlayerVisit" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests.RealWorkAndTenderFlowWithoutAnyPlayerVisit" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-20T07:21:56.7184410Z" end-time="2026-12-20T07:22:01.0926850Z" duration="4.374180" total="3" passed="3" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="93">
+            <test-case id="1222" name="RealWorkAndTenderFlowWithoutAnyPlayerVisit(False,False)" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests.RealWorkAndTenderFlowWithoutAnyPlayerVisit(False,False)" methodname="RealWorkAndTenderFlowWithoutAnyPlayerVisit" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" seed="1675481250" result="Passed" start-time="2026-12-20T07:21:56.7185240Z" end-time="2026-12-20T07:21:57.5395590Z" duration="0.821023" asserts="29" />
+            <test-case id="1223" name="RealWorkAndTenderFlowWithoutAnyPlayerVisit(True,False)" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests.RealWorkAndTenderFlowWithoutAnyPlayerVisit(True,False)" methodname="RealWorkAndTenderFlowWithoutAnyPlayerVisit" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" seed="522078312" result="Passed" start-time="2026-12-20T07:21:57.5396030Z" end-time="2026-12-20T07:21:58.4378950Z" duration="0.898279" asserts="32" />
+            <test-case id="1224" name="RealWorkAndTenderFlowWithoutAnyPlayerVisit(True,True)" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests.RealWorkAndTenderFlowWithoutAnyPlayerVisit(True,True)" methodname="RealWorkAndTenderFlowWithoutAnyPlayerVisit" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" seed="863415627" result="Passed" start-time="2026-12-20T07:21:58.4379210Z" end-time="2026-12-20T07:22:01.0921590Z" duration="2.654200" asserts="32" />
+          </test-suite>
+          <test-case id="1221" name="RepeatedQuotesOwnNothingAndStaleRoadSpendsNothing" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests.RepeatedQuotesOwnNothingAndStaleRoadSpendsNothing" methodname="RepeatedQuotesOwnNothingAndStaleRoadSpendsNothing" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" seed="932220621" result="Passed" start-time="2026-12-20T07:22:01.0928620Z" end-time="2026-12-20T07:22:01.9825980Z" duration="0.889724" asserts="21" />
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

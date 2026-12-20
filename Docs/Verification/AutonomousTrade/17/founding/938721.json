@@ -1,0 +1,113 @@
+{
+  "control": {
+    "seed": 938721,
+    "mode": "control",
+    "weight": 1,
+    "before": 3,
+    "cachedAfter": 3,
+    "upper": 0,
+    "version": 8,
+    "wire": 7619682,
+    "setupMs": 638.629,
+    "setupBytes": 254693432,
+    "elapsed": 0.0,
+    "allocated": 0,
+    "sampledHeapPeakDelta": 0,
+    "retained": 40,
+    "updates": [],
+    "saveMs": 20.6195,
+    "restoreMs": 128.7117,
+    "visited": 0,
+    "idsConsumed": 0
+  },
+  "founded": {
+    "seed": 938721,
+    "mode": "founded",
+    "weight": 1,
+    "before": 3,
+    "cachedAfter": 7,
+    "upper": 0,
+    "version": 8,
+    "wire": 15517494,
+    "setupMs": 576.856,
+    "setupBytes": 254587528,
+    "elapsed": 900.0486,
+    "allocated": 657986232,
+    "sampledHeapPeakDelta": 75651720,
+    "retained": 22802960,
+    "updates": [
+      {
+        "zone": "Overworld.10.9.0",
+        "ms": 59.3581,
+        "bytes": 20346240,
+        "state": "Pending"
+      },
+      {
+        "zone": "Overworld.11.9.0",
+        "ms": 659.6455,
+        "bytes": 606290648,
+        "state": "Pending"
+      },
+      {
+        "zone": "Overworld.12.9.0",
+        "ms": 53.787,
+        "bytes": 12795848,
+        "state": "Pending"
+      },
+      {
+        "zone": "Overworld.13.9.0",
+        "ms": 74.7645,
+        "bytes": 14860544,
+        "state": "Pending"
+      },
+      {
+        "zone": null,
+        "ms": 47.8095,
+        "bytes": 3009776,
+        "state": "Ready"
+      }
+    ],
+    "saveMs": 33.8443,
+    "restoreMs": 265.9683,
+    "visited": 0,
+    "idsConsumed": 9013,
+    "steps": [
+      344,
+      344
+    ],
+    "addresses": "420a56ef5e740127df8fcba9a111099b08e70c08ce170c6898a04622469da0a0"
+  },
+  "full": {
+    "seed": 938721,
+    "mode": "full",
+    "weight": 1,
+    "before": 3,
+    "cachedAfter": 19,
+    "upper": 0,
+    "version": 0,
+    "wire": 0,
+    "setupMs": 627.5455,
+    "setupBytes": 254638984,
+    "elapsed": 2213.7698,
+    "allocated": 2186624232,
+    "sampledHeapPeakDelta": 123872304,
+    "retained": 90692248,
+    "updates": [
+      {
+        "zone": null,
+        "ms": 68.9198,
+        "bytes": 2929456,
+        "state": "Ready"
+      }
+    ],
+    "saveMs": 0.0,
+    "restoreMs": 0.0,
+    "visited": 0,
+    "idsConsumed": 35814,
+    "steps": [
+      344,
+      344
+    ],
+    "addresses": "420a56ef5e740127df8fcba9a111099b08e70c08ce170c6898a04622469da0a0"
+  }
+}

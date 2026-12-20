@@ -1,0 +1,31 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="139" result="Passed" start-time="2026-12-20T06:57:13.8037020Z" end-time="2026-12-20T06:57:14.4254980Z" duration="0.621777" total="5" passed="5" failed="0" inconclusive="0" skipped="0" warnings="0" asserts="151" random-seed="1570145721">
+  <command-line><![CDATA[/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --result=order08.xml --where "class =~ /CommercialOrderTests/"]]></command-line>
+  <filter>
+    <class re="1">CommercialOrderTests</class>
+  </filter>
+  <test-suite type="Assembly" id="1169" name="EditModeRunner.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="139" result="Passed" start-time="2026-12-20T06:57:13.8037020Z" end-time="2026-12-20T06:57:14.4254980Z" duration="0.621777" total="5" passed="5" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="151">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn" />
+    </settings>
+    <properties>
+      <property name="_PID" value="90180" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <test-suite type="TestSuite" id="1170" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="139" result="Passed" start-time="2026-12-20T06:57:13.8054500Z" end-time="2026-12-20T06:57:14.4154370Z" duration="0.609978" total="5" passed="5" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="151">
+      <test-suite type="TestSuite" id="1171" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="139" result="Passed" start-time="2026-12-20T06:57:13.8055550Z" end-time="2026-12-20T06:57:14.4053880Z" duration="0.599824" total="5" passed="5" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="151">
+        <test-suite type="TestFixture" id="1162" name="CommercialOrderTests" fullname="CavesOfOoo.Tests.CommercialOrderTests" classname="CavesOfOoo.Tests.CommercialOrderTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-20T06:57:13.8069460Z" end-time="2026-12-20T06:57:14.4053800Z" duration="0.598426" total="5" passed="5" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="151">
+          <test-case id="1168" name="ConsentCannotSubstituteOtherTermsOrAnotherWorker" fullname="CavesOfOoo.Tests.CommercialOrderTests.ConsentCannotSubstituteOtherTermsOrAnotherWorker" methodname="ConsentCannotSubstituteOtherTermsOrAnotherWorker" classname="CavesOfOoo.Tests.CommercialOrderTests" runstate="Runnable" seed="308844414" result="Passed" start-time="2026-12-20T06:57:13.8093710Z" end-time="2026-12-20T06:57:13.9859330Z" duration="0.176619" asserts="20" />
+          <test-case id="1166" name="IndependentNestedClaimForTheSameJobCannotWinDuringConsent" fullname="CavesOfOoo.Tests.CommercialOrderTests.IndependentNestedClaimForTheSameJobCannotWinDuringConsent" methodname="IndependentNestedClaimForTheSameJobCannotWinDuringConsent" classname="CavesOfOoo.Tests.CommercialOrderTests" runstate="Runnable" seed="132106795" result="Passed" start-time="2026-12-20T06:57:14.0073090Z" end-time="2026-12-20T06:57:14.1816030Z" duration="0.174292" asserts="27" />
+          <test-suite type="ParameterizedMethod" id="1165" name="LastOpeningHasOneWinnerAndExpiryRefundsOnce" fullname="CavesOfOoo.Tests.CommercialOrderTests.LastOpeningHasOneWinnerAndExpiryRefundsOnce" classname="CavesOfOoo.Tests.CommercialOrderTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-20T06:57:14.1816340Z" end-time="2026-12-20T06:57:14.3088670Z" duration="0.127231" total="2" passed="2" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="76">
+            <test-case id="1163" name="LastOpeningHasOneWinnerAndExpiryRefundsOnce(False)" fullname="CavesOfOoo.Tests.CommercialOrderTests.LastOpeningHasOneWinnerAndExpiryRefundsOnce(False)" methodname="LastOpeningHasOneWinnerAndExpiryRefundsOnce" classname="CavesOfOoo.Tests.CommercialOrderTests" runstate="Runnable" seed="283313450" result="Passed" start-time="2026-12-20T06:57:14.1817550Z" end-time="2026-12-20T06:57:14.2569570Z" duration="0.075201" asserts="38" />
+            <test-case id="1164" name="LastOpeningHasOneWinnerAndExpiryRefundsOnce(True)" fullname="CavesOfOoo.Tests.CommercialOrderTests.LastOpeningHasOneWinnerAndExpiryRefundsOnce(True)" methodname="LastOpeningHasOneWinnerAndExpiryRefundsOnce" classname="CavesOfOoo.Tests.CommercialOrderTests" runstate="Runnable" seed="792447752" result="Passed" start-time="2026-12-20T06:57:14.2569830Z" end-time="2026-12-20T06:57:14.3057870Z" duration="0.048804" asserts="38" />
+          </test-suite>
+          <test-case id="1167" name="SplitIsExactAndRollbackRestoresEverything" fullname="CavesOfOoo.Tests.CommercialOrderTests.SplitIsExactAndRollbackRestoresEverything" methodname="SplitIsExactAndRollbackRestoresEverything" classname="CavesOfOoo.Tests.CommercialOrderTests" runstate="Runnable" seed="1454872010" result="Passed" start-time="2026-12-20T06:57:14.3090430Z" end-time="2026-12-20T06:57:14.4053340Z" duration="0.096289" asserts="28" />
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

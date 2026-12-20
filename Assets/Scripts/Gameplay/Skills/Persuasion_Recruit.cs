@@ -159,6 +159,12 @@ namespace CavesOfOoo.Skills
                 return false;
             }
 
+            if (WorkerCalendarPart.Booked(target))
+            {
+                EmitSkillRejectedDiag(ctx, "committed_to_work");
+                return false;
+            }
+
             // Veto #6 — already following someone else (PartyLeader set
             // bypassing the Effect path — e.g. via direct SetPartyLeader
             // from a test, mutation, or future faction-allegiance code).

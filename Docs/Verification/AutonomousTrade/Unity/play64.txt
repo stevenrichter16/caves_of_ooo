@@ -1,0 +1,46 @@
+SampleScene, Unity 6000.3.4f1, Play Mode through MCP, NativeSaveIsolation, 20 December 2026
+Seed 64. Tick 10. Active area Overworld.11.10.0. Published roads 6. Nell, road porter at step 2. After 110 ticks, step 13. Reload tick 10, step 2, same order: True. At tick 23999, 0 active travelers.
+sill-quillhold 1 departures, 1 paid uses, None
+cinderhold-gantry 1 departures, 1 paid uses, None
+sill-gantry 1 departures, 1 paid uses, None
+sill-tally 1 departures, 1 paid uses, None
+tally-wellmeet 1 departures, 1 returns, None
+tally-marrowstye 1 departures, 1 paid uses, None
+Sill.approach 1 commissions, NoDemand
+
+Second live inspection restored the same tick-10 save. The test placed the observer
+in Overworld.11.9.0 using the normal zone transition callback and debug positioning.
+The porter moved on the ordinary clock. Look at tick 1070, cell 37,2, read
+"Carrying lamp oil to Quillhold. Heading east." See oil64.png.
+Nell left the player's zone, visited Quillhold, came back, and at tick 5710, cell
+43,11, Look read "Carrying vial of ink to Sill. Heading west." See ink64.png.
+The return order sill-quillhold.0.home was accepted at tick 6930. At 7490,
+Nell had earned four drams, the duty had ended and the ink had not yet been used.
+
+Interactive boot with a private marker and build selection enabled.
+Before New Game, the menu had one zone, tick 0 and no roads. Keyboard N created
+26 zones, enrolled roads and reached the picker before the first player action.
+Enter chose the Duelist and created a 1,423,877-byte gzip checkpoint. A separate
+Play session with a copy of that checkpoint began at the same single-zone menu.
+Keyboard C restored tick 10, 26 zones, six roads, one opening departure, actor 8001
+and sill-quillhold.0 at step 2. No build picker opened on Continue.
+
+Two Unity graphics messages about ignoring memoryless depth load and store actions
+appeared after scene inspection. Both strings also predate the test in Editor.log.
+Boot and the initial trade trial reported no console errors. The test used isolated
+save roots and Unity's NativeSaveIsolation cleanup, with no player saves as inputs.
+
+Player-funded shift on the fresh opening, with the player placed next to
+Dovrin Lowbank in Sill via the test's zone transition and positioning helpers.
+At tick 20 the menu offered an individual hire, a shared one-dram contribution
+and capped three-shift versions of each. See guard64.png. Down and Enter on
+the live menu chose the single hire. At tick 30 the wallet held 48 drams with
+two held separately. The player left Sill, saved, then loaded the same order.
+
+Before the correction, the future duty recorded the guard's temporary position
+on the opening shift. No check-in, zero service and a two-dram refund.
+After the correction, actor 60923 worked the first 3000 ticks, then checked in
+at tick 12060 and supplied the full 3000 ticks of the player's shift. At 15400
+the shift was closed, escrow cleared and 48 drams remained in the wallet.
+The original appointment kept its signed times. A genuinely displaced guard
+still owes a refund. Every isolated Play session ended with cleanup exit 0.

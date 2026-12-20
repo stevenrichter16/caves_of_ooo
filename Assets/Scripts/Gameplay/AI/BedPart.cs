@@ -43,6 +43,30 @@ namespace CavesOfOoo.Core
             Occupied = _reservation != null;
         }
 
+        // A paid visitor must already be on the bed. Use the same physical
+        // reservation as idle sleep so Continue and standing release it.
+        internal bool TryRestGuest(Entity guest, InventoryTransaction tx)
+        {
+            var bed = ParentEntity;
+            var zone = bed?.SpatialZone;
+            if (tx == null || zone == null || guest?.SpatialZone != zone || guest.HasTag("Player")
+                || zone.GetEntityCell(guest) != zone.GetEntityCell(bed) || guest.HasEffect<SittingEffect>()
+                || Occupied || !tx.TryClaim(bed, guest, "RestGuest")) return false;
+            var seat = new SittingEffect(bed);
+            tx.Do(null, () =>
+            {
+                guest.GetPart<StatusEffectsPart>()?.RemoveEffect(seat);
+                Release(seat);
+            });
+            _reservation = seat;
+            Occupied = true;
+            guest.ApplyEffect(seat);
+            bool Seated() => Occupied && bed.GetPart<BedPart>() == this && _reservation == seat
+                && guest.GetEffect<SittingEffect>() == seat && seat.Furniture == bed;
+            tx.BeforeCommit(Seated);
+            return Seated();
+        }
+
         internal void Release(SittingEffect reservation)
         {
             if (reservation == null || _reservation != reservation || ParentEntity?.GetPart<BedPart>() != this) return;

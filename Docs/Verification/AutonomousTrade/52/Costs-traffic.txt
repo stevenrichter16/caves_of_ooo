@@ -1,0 +1,20 @@
+Separate seed 1 all-services diagnostic. Unmodified ordinary actors through tick 111000.
+Then 64 ordinary player turns plus two more days of elapsed time. Selected physical observations.
+Each row gives tick, road, departure count, service hold, freight stage, journey cursor and worker state.
+For shared Sill workers the current journey can belong to a different service in the same roster.
+
+10 sill-quillhold 1 None Outbound 2 suspended=False dead=False at=Overworld.10.10.0 43/6 next=Overworld.10.10.0@42/6 [Grass:grass|StoneFloor:stone floor] active=False sched=True
+650 sill-quillhold 1 None Outbound 65 suspended=False dead=False at=Overworld.11.10.0 16/14 next=Overworld.11.10.0@17/14 [Grass:grass] active=True sched=True
+1691 sill-quillhold 1 None Outbound 69 suspended=False dead=False at=Overworld.11.10.0 20/14 next=Overworld.11.10.0@21/14 [Grass:grass|PetDog:dog] active=True sched=True
+7691 sill-quillhold 1 None Outbound 69 suspended=False dead=False at=Overworld.11.10.0 20/14 next=Overworld.11.10.0@21/14 [Grass:grass|PetDog:dog] active=True sched=True
+13691 sill-quillhold 1 None Outbound 69 suspended=False dead=False at=Overworld.11.10.0 20/14 next=Overworld.11.10.0@21/14 [Grass:grass|PetDog:dog] active=True sched=True
+19691 sill-quillhold 1 None Outbound 69 suspended=False dead=False at=Overworld.11.10.0 20/14 next=Overworld.11.10.0@21/14 [Grass:grass|PetDog:dog] active=True sched=True
+111000 sill-quillhold 1 Occupied Outbound 69 suspended=False dead=False at=Overworld.11.10.0 20/14 next=Overworld.11.10.0@21/14 [Grass:grass|PetDog:dog] active=True sched=True
+111010 sill-quillhold 1 Occupied Outbound 69 suspended=False dead=False at=Overworld.11.10.0 20/14 next=Overworld.11.10.0@21/14 [Grass:grass] active=True sched=True
+111020 sill-quillhold 1 Occupied Outbound 70 suspended=False dead=False at=Overworld.11.10.0 21/14 next=Overworld.11.10.0@22/14 [Grass:grass] active=True sched=True
+111030 sill-quillhold 1 Occupied Outbound 71 suspended=False dead=False at=Overworld.11.10.0 22/14 next=Overworld.11.10.0@22/15 [Grass:grass|BrokenColumn:broken column] active=True sched=True
+135640 sill-quillhold 1 NoDemand Outbound 113 suspended=False dead=False at=Overworld.9.9.0 29/14 next=Overworld.9.9.0@28/14 [Grass:grass] active=False sched=True
+135640 cinderhold-gantry 6 None   suspended= dead=False at=Overworld.6.6.0 56/8 next=none active=False sched=False
+135640 sill-gantry 1 None Outbound 113 suspended=False dead=False at=Overworld.9.9.0 29/14 next=Overworld.9.9.0@28/14 [Grass:grass] active=False sched=True
+135640 sill-tally 1 None Outbound 113 suspended=False dead=False at=Overworld.9.9.0 29/14 next=Overworld.9.9.0@28/14 [Grass:grass] active=False sched=True
+135640 tally-marrowstye 0 NoSurplus  462 suspended=False dead=False at=Overworld.9.14.0 67/8 next=Overworld.9.14.0@68/8 [Grass:grass] active=False sched=True

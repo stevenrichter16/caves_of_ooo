@@ -17,7 +17,7 @@ namespace CavesOfOoo.Core
     /// ceilings a shortage delivery keeps (<see cref="MerchantKitchenPart.ShortageOffer"/>),
     /// so a shop still sells dearer than it buys and no counter can be drained.
     /// </summary>
-    public sealed class PlaceDemandPart : Part, IDescribeState
+    public sealed class PlaceDemandPart : Part, IDescribeState, ICommercialNeed
     {
         public override string Name => "PlaceDemand";
         public ReaderScope Scope => ReaderScope.Both;
@@ -47,6 +47,22 @@ namespace CavesOfOoo.Core
         }
 
         private RepairableSiteState Site() => SettlementManager.Current?.GetSite(ParentEntity?.SpatialZone?.ZoneID, SiteId);
+
+        string ICommercialNeed.Purpose => "site." + SiteId;
+
+        // Remaining can synchronise a relapse or complete a patch. A quote
+        // must leave both actions to the owner, even when it is already due.
+        int ICommercialNeed.OpenUnits(Entity sample, int tick)
+        {
+            var demand = Definition();
+            var zone = ParentEntity?.SpatialZone;
+            var settlements = WorldLocationContext.For(zone)?.SettlementManager ?? SettlementManager.Current;
+            if (demand == null || !demand.Finite || !demand.Accepts(sample?.BlueprintName)
+                || Units < 0 || Staked || settlements == null || zone == null
+                || !settlements.TryGetExistingSite(zone.ZoneID, SiteId, out var site)
+                || site.Stage >= RepairStage.TemporarilyPurified) return 0;
+            return Math.Max(0, demand.Need - Units);
+        }
 
         /// <summary>
         /// Brings a finite need up to date with the site, lazily, when someone looks or

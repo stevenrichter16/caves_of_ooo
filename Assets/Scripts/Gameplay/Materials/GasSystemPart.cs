@@ -37,6 +37,8 @@ namespace CavesOfOoo.Core
             // TickEndActorGateTests.
             var actor = e.GetParameter<Entity>("Actor");
             if (actor != null && !actor.HasTag("Player")) return true;
+            if (actor != null && JourneyEnvironment.ConsumeElapsedRound(SettlementRuntime.ActiveZone,
+                WorldClock.CurrentTick)) return true;
             GasSystem.OnTickEnd(SettlementRuntime.ActiveZone);
             return true;
         }

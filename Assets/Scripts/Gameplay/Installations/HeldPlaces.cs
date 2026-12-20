@@ -336,7 +336,7 @@ namespace CavesOfOoo.Core
             return false;
         }
 
-        internal static bool CompactKind(string kind) => kind is CampKinds.Box or CampKinds.Chest or CampKinds.Bench or CampKinds.Awning;
+        internal static bool CompactKind(string kind) => kind is CampKinds.Box or CampKinds.Chest or CampKinds.Bench or CampKinds.Awning or CampKinds.Bedroll;
         static bool Compact(Entity item) => CompactKind(item?.GetPart<PackableFixturePart>()?.Kind);
 
         internal static bool RouteSurface(Entity owner) => Array.IndexOf(RouteGround, owner.BlueprintName) >= 0;
@@ -437,7 +437,7 @@ namespace CavesOfOoo.Core
         static bool BesideStorage(Zone zone, Cell neighbor, Entity work)
         {
             if (work?.GetPart<PackableFixturePart>() is not { } kit
-                || kit.Kind is not (CampKinds.Awning or CampKinds.Bench)
+                || kit.Kind is not (CampKinds.Awning or CampKinds.Bench or CampKinds.Bedroll)
                 || PackableFixtureRegistry.Get(kit.Kind)?.Blueprint != work.BlueprintName
                 || !RouteWorkMenu.Visible(neighbor)) return false;
             foreach (var e in neighbor.Occupants)

@@ -123,7 +123,9 @@ namespace CavesOfOoo.Core
         /// at a moment, and this answers the question about the two entities
         /// alone.</para>
         /// </summary>
-        public static DragVerdict CanDrag(Entity actor, Entity target)
+        public static DragVerdict CanDrag(Entity actor, Entity target) => CanDrag(actor, target, null);
+
+        internal static DragVerdict CanDrag(Entity actor, Entity target, Entity prospectiveSupport)
         {
             if (actor == null) return DragVerdict.NoActor;
             if (target == null) return DragVerdict.NoTarget;
@@ -131,14 +133,15 @@ namespace CavesOfOoo.Core
             // The brief's one hard line: non-living only.
             if (target.HasTag("Creature")) return DragVerdict.Living;
 
-            if (IsRooted(target) || LocalPorterReservationPart.Blocks(target)) return DragVerdict.Rooted;
+            if (target.HasPart<CargoWreckPart>() || IsRooted(target) || LocalPorterReservationPart.Blocks(target) || !CargoPermitPart.CanHaul(target, actor)) return DragVerdict.Rooted;
 
             // Ask the pickup path its own question rather than guessing at it.
             // Reported as its own outcome rather than a refusal so the UI can
             // offer "take" instead of saying no.
             if (HandlingService.CanLift(actor, target, out _)) return DragVerdict.CarryInstead;
 
-            if (WeightOf(target) > MaxDragWeight(actor)) return DragVerdict.TooHeavy;
+            if (!CargoCapacityRules.Safe(target, prospectiveSupport, prospectiveSupport != null)
+                || WeightOf(target) > MaxDragWeight(actor)) return DragVerdict.TooHeavy;
 
             var handling = target.GetPart<HandlingPart>();
             if (handling != null && handling.MinLiftStrength > 0)

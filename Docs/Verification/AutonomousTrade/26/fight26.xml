@@ -1,0 +1,25 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="209" result="Passed" start-time="2026-12-20T07:33:34.3302540Z" end-time="2026-12-20T07:33:34.5734130Z" duration="0.243149" total="1" passed="1" failed="0" inconclusive="0" skipped="0" warnings="0" asserts="35" random-seed="909950566">
+  <command-line><![CDATA[/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --result=fight26.xml --where "class =~ /TravelerEncounterTests/"]]></command-line>
+  <filter>
+    <class re="1">TravelerEncounterTests</class>
+  </filter>
+  <test-suite type="Assembly" id="1263" name="EditModeRunner.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="209" result="Passed" start-time="2026-12-20T07:33:34.3302540Z" end-time="2026-12-20T07:33:34.5734130Z" duration="0.243149" total="1" passed="1" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="35">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn" />
+    </settings>
+    <properties>
+      <property name="_PID" value="21981" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <test-suite type="TestSuite" id="1264" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="209" result="Passed" start-time="2026-12-20T07:33:34.3318480Z" end-time="2026-12-20T07:33:34.5734110Z" duration="0.241563" total="1" passed="1" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="35">
+      <test-suite type="TestSuite" id="1265" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="209" result="Passed" start-time="2026-12-20T07:33:34.3319440Z" end-time="2026-12-20T07:33:34.5734040Z" duration="0.241460" total="1" passed="1" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="35">
+        <test-suite type="TestFixture" id="1253" name="TravelerEncounterTests" fullname="CavesOfOoo.Tests.TravelerEncounterTests" classname="CavesOfOoo.Tests.TravelerEncounterTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-20T07:33:34.3322830Z" end-time="2026-12-20T07:33:34.5733050Z" duration="0.241021" total="1" passed="1" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="35">
+          <test-case id="1254" name="AdjacentAttackUsesOneOpportunityAndTheSameRollWithOrWithoutAnObserver" fullname="CavesOfOoo.Tests.TravelerEncounterTests.AdjacentAttackUsesOneOpportunityAndTheSameRollWithOrWithoutAnObserver" methodname="AdjacentAttackUsesOneOpportunityAndTheSameRollWithOrWithoutAnObserver" classname="CavesOfOoo.Tests.TravelerEncounterTests" runstate="Runnable" seed="227890971" result="Passed" start-time="2026-12-20T07:33:34.3334250Z" end-time="2026-12-20T07:33:34.5724060Z" duration="0.239008" asserts="35" />
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

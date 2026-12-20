@@ -84,9 +84,12 @@ namespace CavesOfOoo.Core.Inventory
             _currencyDeltas[balance] = pending + amount;
         }
 
+        bool claimedCommercialLot;
+
         /// <summary>Protect a participating item until commit/rollback. Direct nested
         /// commands sharing this transaction remain allowed; separate reentrant commands
         /// on that item refuse. Independent items may still transfer.</summary>
+
         internal bool TryClaim(Entity item, Entity actor, string action)
         {
             if (item == null || _completed) return false;
@@ -97,7 +100,10 @@ namespace CavesOfOoo.Core.Inventory
                     payload: new { action, reason = "transfer_in_progress" });
                 return false;
             }
-            ActiveTransfers.Add(item, this); _claimedItems.Add(item); return true;
+            ActiveTransfers.Add(item, this);
+            _claimedItems.Add(item);
+            if (item.HasPart<CommercialLotPart>()) claimedCommercialLot = true;
+            return true;
         }
         /// <summary>Guard a forced cleanup through its callbacks without vetoing
         /// injury/death. An existing command already guards this item; return
@@ -182,6 +188,7 @@ namespace CavesOfOoo.Core.Inventory
 
         private List<CurrencyChange> PrepareCommit()
         {
+            if (_custodyLost) throw new InvalidOperationException("The holder was lost during the transfer.");
             if (_commitConditions != null)
                 foreach (var condition in _commitConditions)
                     if (!condition())
@@ -274,25 +281,33 @@ namespace CavesOfOoo.Core.Inventory
             { Actor = actor; Property = property; Before = before; After = after; }
         }
 
+        // Once a claimed container is really destroyed, retract its pending
+        // transfer *before* spilling. Keep claims until the executor unwinds.
+        // Otherwise a later snapshot restore could also put a spilled item
+        // back into a pack, or reinsert it into an already removed container.
+        internal static void BeforeWorkerLoss(Entity worker)
+        {
+            if (ActiveTransfers.TryGetValue(worker, out var tx) && (tx.claimedCommercialLot || tx._claimedItems.Exists(item =>
+                item.HasPart<PublicCargoStoragePart>() || item.HasPart<CargoFittingsPart>() || item.HasPart<CargoPermitPart>()
+                || item.HasPart<RoadsideOfferPart>())))
+                BeforeCustodyLoss(worker);
+        }
+
+        internal static void BeforeCustodyLoss(Entity owner)
+        {
+            if (!ActiveTransfers.TryGetValue(owner, out var tx) || tx.ActionCommitted || tx._completed || tx._custodyLost) return;
+            tx._custodyLost = true;
+            tx.UndoPending();
+        }
+
+        bool _custodyLost;
+
         public void Rollback()
         {
             if (_completed)
                 return;
             if (ActionCommitted) { Commit(); return; }
-
-            for (int i = _undoActions.Count - 1; i >= 0; i--)
-            {
-                try
-                {
-                    _undoActions[i]?.Invoke();
-                }
-                catch
-                {
-                    // Best-effort rollback. Continue attempting remaining steps.
-                }
-            }
-
-            _undoActions.Clear();
+            UndoPending();
             _itemActionRollbacks = null;
             _currencyDeltas.Clear();
             _committedObservers = null;
@@ -303,6 +318,21 @@ namespace CavesOfOoo.Core.Inventory
             IsCommitted = false;
             IsRolledBack = true;
             ReleaseActions();
+        }
+
+        void UndoPending()
+        {
+            while (_undoActions.Count > 0)
+            {
+                int last = _undoActions.Count - 1;
+                var undo = _undoActions[last];
+                _undoActions.RemoveAt(last);
+                try { undo?.Invoke(); }
+                catch
+                {
+                    // Best-effort rollback. Continue attempting remaining steps.
+                }
+            }
         }
     }
 }

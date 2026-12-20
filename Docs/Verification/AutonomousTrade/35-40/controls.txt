@@ -1,0 +1,61 @@
+NUnitLite 3.14.0 (.NET Standard 2.0)
+Copyright (c) 2023 Charlie Poole, Rob Prouse
+
+Runtime Environment
+   OS Version: macOS 26.0.0
+  CLR Version: 10.0.5
+
+Test Files
+    /private/tmp/ooo-roadside.AYDbQ0Oo/bin/Debug/net8.0/EditModeRunner.dll
+
+Test Discovery
+  Start time: 2026-12-20 08:42:25Z
+    End time: 2026-12-20 08:42:25Z
+    Duration: 0.130 seconds
+
+Test Filters
+    Where: test =~ /Roadside|PeatWorks|DirectLiquidPumpTests|WayReportsTests|RoadWearTests|FieldSiteAssignmentTests|BedReservationLoadTests|DensityPlayerBedTests|TravelCareTests|AnActualBlow|ExternalCargo|PublicCargoStorage|CargoSledTests|DragRulesTests|HaulableContentTests|CargoRouteTests/
+
+=> CavesOfOoo.Tests.DirectLiquidPumpTests.ContaminatingTheBoundMireInvalidatesTheMountedStrokeWithoutMovingStock
+[Warn] [LootTableRegistry] Unknown loot table 'WaysiteCampSack'
+[Warn] [LootTableRegistry] Unknown loot table 'WaysiteFrogOilCache'
+[Warn] [LootTableRegistry] Unknown loot table 'HollowLogT2'
+[Warn] [LootTableRegistry] Unknown loot table 'BasketT2'
+[Warn] [LootTableRegistry] Unknown loot table 'HollowLogT2'
+=> CavesOfOoo.Tests.DirectLiquidPumpTests.IntakeGroupsClearOutletsAndRefreshesTheRemainingChoice
+[Warn] [LootTableRegistry] Unknown loot table 'WaysiteCampSack'
+[Warn] [LootTableRegistry] Unknown loot table 'WaysiteFrogOilCache'
+[Warn] [LootTableRegistry] Unknown loot table 'HollowLogT2'
+[Warn] [LootTableRegistry] Unknown loot table 'BasketT2'
+[Warn] [LootTableRegistry] Unknown loot table 'HollowLogT2'
+=> CavesOfOoo.Tests.DirectLiquidPumpTests.MountedIntakeMovesTheNativeMireStockAndLeavesTheExhaustedBedInPlace
+[Warn] [LootTableRegistry] Unknown loot table 'WaysiteCampSack'
+[Warn] [LootTableRegistry] Unknown loot table 'WaysiteFrogOilCache'
+[Warn] [LootTableRegistry] Unknown loot table 'HollowLogT2'
+[Warn] [LootTableRegistry] Unknown loot table 'BasketT2'
+[Warn] [LootTableRegistry] Unknown loot table 'HollowLogT2'
+=> CavesOfOoo.Tests.TradeFoundingTests.RoadsideOnGeneratedCorridor(2,False)
+[Log] [FactionLoader] Loaded 15 factions.
+[Log] [Conversation] Loaded 80 conversations from 31 files.
+[Log] [StoryletRegistry] Loaded 31 storylet(s).
+Box Overworld.13.9.0 (76,10), bench (75,9) beside (77,11)
+=> CavesOfOoo.Tests.TradeFoundingTests.RoadsideOnGeneratedCorridor(5,False)
+[Log] [FactionLoader] Loaded 15 factions.
+Box Overworld.13.9.0 (76,10), bench (75,9) beside (77,11)
+=> CavesOfOoo.Tests.TradeFoundingTests.RoadsideOnGeneratedCorridor(2,True)
+[Log] [FactionLoader] Loaded 15 factions.
+Box Overworld.13.9.0 (76,10), bench (75,9) beside (77,11)
+
+Run Settings
+    Number of Test Workers: 1
+    Work Directory: /private/tmp/ooo-roadside.AYDbQ0Oo
+    Internal Trace: Off
+
+Test Run Summary
+  Overall result: Passed
+  Test Count: 505, Passed: 505, Failed: 0, Warnings: 0, Inconclusive: 0, Skipped: 0
+  Start time: 2026-12-20 08:42:25Z
+    End time: 2026-12-20 08:43:25Z
+    Duration: 60.157 seconds
+
+Results (nunit3) saved as /private/tmp/ooo-roadside.AYDbQ0Oo/Results.xml

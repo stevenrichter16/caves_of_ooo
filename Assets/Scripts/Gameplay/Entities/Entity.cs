@@ -434,6 +434,8 @@ namespace CavesOfOoo.Core
         /// </summary>
         public Entity CloneForStack()
         {
+            if (CommercialLotPart.Held(this))
+                throw new InvalidOperationException("A reserved delivery cannot be copied.");
             if (MaterialProcessService.IsProtected(this) || !MaterialProcessPayloadPolicies.CanSplitProcessingInput(this) || !CuttingToolPart.CanSplitInstance(this))
                 throw new InvalidOperationException("This processing instance cannot be cloned without losing its behavior.");
             var torch = GetPart<TorchLightPart>();

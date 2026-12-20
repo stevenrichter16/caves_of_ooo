@@ -15,11 +15,12 @@ namespace CavesOfOoo.Core
         public static Entity Speaker;
         public static Entity Listener;
         public static bool IsActive => CurrentConversation != null;
+        internal static WayReport HeardRoadReport;
 
         /// <summary>Per-speaker presentation; shared authored nodes remain immutable.</summary>
         public static string CurrentText => CurrentNode?.ID == "KitchenPrices"
             && Speaker?.GetPart<MerchantKitchenPart>()?.CounterTerms(Listener) is string terms ? terms
-            : QuartermasterRentalDialogue.PresentText(Speaker, Listener, CurrentConversation?.ID, CurrentNode?.ID, CurrentTextWithContext);
+            : RoadNews.Answer(QuartermasterRentalDialogue.PresentText(Speaker, Listener, CurrentConversation?.ID, CurrentNode?.ID, CurrentTextWithContext));
 
         private static string AuthoredText
         {
@@ -185,6 +186,7 @@ namespace CavesOfOoo.Core
 
         private static void EnterNode(NodeData node)
         {
+            HeardRoadReport = null;
             CurrentNode = node;
             if (node.Reveals != null)
                 foreach (string topic in node.Reveals)
@@ -206,6 +208,7 @@ namespace CavesOfOoo.Core
             }
 
             CurrentConversation = null;
+            HeardRoadReport = null;
             CurrentNode = null;
             Speaker = null;
             Listener = null;
@@ -273,6 +276,7 @@ namespace CavesOfOoo.Core
             RegionalGuidance.AppendChoices(_visibleChoices);
             CavesOfOoo.Concerns.ConcernConversation.AppendChoices(_visibleChoices);
             SpreadDiscoveryReports.AppendChoices(_visibleChoices);
+            RoadNews.AppendChoices(_visibleChoices);
             // EC7: a Concord post-keeper's greeting offers credit (a Factor) and settlement (any post).
             ConcordAccount.AppendChoices(_visibleChoices, Speaker, Listener, CurrentNode.ID);
             // The carriage at a post that runs one: collect what has arrived, send a parcel to the other post.

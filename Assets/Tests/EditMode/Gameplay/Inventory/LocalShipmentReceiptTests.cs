@@ -259,18 +259,19 @@ namespace CavesOfOoo.Tests
             var receipt = Arrange(delivered: false, atSource: true);
             var order = receipt.Ledger.GetPart<LocalPorterLedgerPart>();
             var source = Sponsor(receipt.Ledger, 8);
-            Clock.AdvanceClock(1170);
+            const int start = WorldClock.DayLengthTicks - 30;
+            Clock.AdvanceClock(start);
             Assert.That(order.Worker.GetPart<LocalPorterPart>()
                 .TryQuote(source, order.Box, order.Shelf, Zone, out var quote, out _), Is.True);
 
             Assert.That(AIBoredEvent.Check(source), Is.False);
             Assert.That(receipt.ExpectedOrderID, Is.EqualTo(order.OrderID));
-            Assert.That(receipt.ExpectedByTick, Is.EqualTo(1170 + (quote.Steps.Count + 2) * 10));
+            Assert.That(receipt.ExpectedByTick, Is.EqualTo(start + (quote.Steps.Count + 2) * 10));
             Assert.That(receipt.ConcernOpenedAtTick, Is.EqualTo(-1));
             var lines = new System.Collections.Generic.List<string>();
             StateReader.Collect(order.ParentEntity, true, Zone, Zone.GetEntityCell(order.ParentEntity), Actor, lines);
             Assert.That(string.Join(" ", lines), Does.Contain("day 2").And.Contain("40 ticks"));
-            Assert.That(Clock.TickCount, Is.EqualTo(1170), "Reading must be free.");
+            Assert.That(Clock.TickCount, Is.EqualTo(start), "Reading must be free.");
         }
 
         [Test]

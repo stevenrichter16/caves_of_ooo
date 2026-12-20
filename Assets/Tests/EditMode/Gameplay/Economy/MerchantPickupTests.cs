@@ -267,6 +267,36 @@ namespace CavesOfOoo.Tests
             Assert.That(TradeSystem.GetDrams(buyer), Is.EqualTo(25));
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void MerchantPickupAndReservedJourneyAreExclusiveInEitherOrder(bool journeyFirst)
+        {
+            var booking = Row(buyer, Book);
+            var tx = new Core.Inventory.InventoryTransaction();
+            bool Reserve() => WorkerCalendarPart.TryReserve(worker, "trip", "carrier", 0, 400, tx);
+            if (journeyFirst)
+            {
+                Assert.True(Reserve());
+                Assert.IsEmpty(Rows(buyer, Book));
+                tx.Commit();
+                Assert.False(Act(buyer, booking.Command));
+                Assert.AreEqual(25, TradeSystem.GetDrams(buyer));
+                Assert.False(LocalPorterReservationPart.Blocks(moss));
+                var release = new Core.Inventory.InventoryTransaction();
+                Assert.True(WorkerCalendarPart.TryRelease(worker, "trip", "carrier", release));
+                release.Commit();
+                Assert.True(Act(buyer, Row(buyer, Book).Command));
+            }
+            else
+            {
+                Assert.True(Act(buyer, booking.Command));
+                Assert.False(Reserve());
+                Assert.True(Act(buyer, Row(buyer, Cancel).Command));
+                Assert.True(Reserve());
+                tx.Rollback();
+            }
+        }
+
         [Test]
         public void PorterCarriesExactStackAndOnlyReceiptOpensPayment()
         {

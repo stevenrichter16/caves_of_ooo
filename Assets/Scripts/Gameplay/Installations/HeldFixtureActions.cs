@@ -56,6 +56,12 @@ namespace CavesOfOoo.Core
             return Reason(code);
         }
 
+        const string BedBusy = "bed-in-use";
+        static bool BedInUse(Entity actor, Entity fixture, Zone zone)
+            => fixture.GetPart<PackableFixturePart>()?.Kind == CampKinds.Bedroll
+                && (fixture.GetPart<BedPart>() is not { Occupied: false } bed || bed.Owner != actor.ID
+                    || PlayerFurnitureUse.HasOtherCreature(actor, fixture, zone));
+
         const string DoorBusy = "occupied-doorway";
         static bool ObstructedDoor(Entity fixture, Zone zone, Cell cell)
             => PackableFixturePart.IsDoorway(fixture) && (cell == null
@@ -68,6 +74,7 @@ namespace CavesOfOoo.Core
             switch (code)
             {
                 case PlacementCheck.DoorAccess: return "Leave a clear way through both sides of the door.";
+                case BedBusy: return "That bedroll is in use or reserved for someone else.";
                 case DoorBusy: return "Clear the doorway and remove any brace first.";
                 case PlacementCheck.PoiZone: return "Nothing can be set down in a place like this.";
                 case PlacementCheck.ProtectedGround: return "Nothing can be set down on this ground.";
@@ -120,10 +127,11 @@ namespace CavesOfOoo.Core
             var cell = zone.GetEntityCell(fixture); var origin = zone.GetEntityCell(actor);
             if (origin == null || Math.Abs(cell.X - origin.X) > 1 || Math.Abs(cell.Y - origin.Y) > 1) return;
             string tail = Uri.EscapeDataString(zone.ZoneID ?? "") + "|" + fixture.ID;
-            if (ObstructedDoor(fixture, zone, cell))
+            string busy = BedInUse(actor, fixture, zone) ? BedBusy : ObstructedDoor(fixture, zone, cell) ? DoorBusy : null;
+            if (busy != null)
             {
-                actions.AddDisabled("TakeUpFixture", "take up", DoorBusy, Reason(DoorBusy), '\0', 22);
-                actions.AddDisabled("MoveFixture", "move", DoorBusy, Reason(DoorBusy), 'm', 2);
+                actions.AddDisabled("TakeUpFixture", "take up", busy, Reason(busy), '\0', 22);
+                actions.AddDisabled("MoveFixture", "move", busy, Reason(busy), 'm', 2);
                 return;
             }
             bool reserved = IsReservedCampBox(fixture);
@@ -141,17 +149,22 @@ namespace CavesOfOoo.Core
                 AddMoveRows(actor, fixture, zone, part, cell, actions);
                 return;
             }
-            // The label states the consequence plainly, since there is no confirmation step: the hold ends, the object stays, and it can no longer be taken up.
-            if (reserved)
-                actions.AddDisabled("HandOverFixture", "hand over", PickupReserved, Reason(PickupReserved), '\0', 3);
-            else
-                actions.AddAction("HandOverFixture", "hand over (you can no longer take it up)", HandOverPrefix + tail, '\0', 3, false, ActionTime.OneAction);
+            if (part.Kind != CampKinds.Bedroll)
+            {
+                // The label states the consequence plainly, since there is no confirmation step: the hold ends, the object stays, and it can no longer be taken up.
+                if (reserved)
+                    actions.AddDisabled("HandOverFixture", "hand over", PickupReserved, Reason(PickupReserved), '\0', 3);
+                else
+                    actions.AddAction("HandOverFixture", "hand over (you can no longer take it up)", HandOverPrefix + tail, '\0', 3, false, ActionTime.OneAction);
+            }
             var camp = HeldWithin(zone, origin, PackUpReach);
             if (camp.Count >= 2)
             {
                 string label = "pack up camp (" + camp.Count + " things)";
                 if (camp.Any(IsReservedCampBox))
                     actions.AddDisabled("PackUpCamp", label, PickupReserved, Reason(PickupReserved), '\0', 21);
+                else if (camp.Any(piece => BedInUse(actor, piece, zone)))
+                    actions.AddDisabled("PackUpCamp", label, BedBusy, Reason(BedBusy), '\0', 21);
                 else if (!CanLiftCamp(actor.GetPart<InventoryPart>(), camp))
                     actions.AddDisabled("PackUpCamp", label, "overweight-load",
                         "The fittings and their contents would put you over your carry limit. Take up what you can separately.", '\0', 21);
@@ -213,6 +226,7 @@ namespace CavesOfOoo.Core
             var origin = actor == null || zone == null ? null : zone.GetEntityCell(actor); var cell = fixture == null || zone == null ? null : zone.GetEntityCell(fixture);
             if (def == null || def.Class != PackableFixtureDefinition.Carried || zone == null || !WorldResourceActions.ActorCurrent(actor, zone) || origin == null || cell == null
                 || fixture.SpatialZone != zone || !IsPlayerHeld(fixture) || Math.Abs((long)cell.X - origin.X) > 1 || Math.Abs((long)cell.Y - origin.Y) > 1) { code = "stale-selection"; return false; }
+            if (BedInUse(actor, fixture, zone)) { code = BedBusy; return false; }
             if (ObstructedDoor(fixture, zone, cell)) { code = DoorBusy; return false; }
             if (IsReservedCampBox(fixture)) { code = PickupReserved; return false; }
             if (!zone.InBounds(x, y) || Math.Abs((long)x - origin.X) > MoveReach || Math.Abs((long)y - origin.Y) > MoveReach) { code = "out-of-reach"; return false; }
@@ -554,6 +568,18 @@ namespace CavesOfOoo.Core
                 if (hadOwned) kit.SetTag(OwnedTag, ownedValue); else kit.Tags.Remove(OwnedTag);
             });
             physics.Takeable = false; physics.Solid = def.Solid; kit.SetTag(OwnedTag, "true");
+            // A loose roll must never advertise a bed to an idle resident.
+            if (def.Kind == CampKinds.Bedroll)
+            {
+                if (!actor.HasTag("Player") || string.IsNullOrEmpty(actor.ID) || kit.HasPart<BedPart>()
+                    || kit.BlueprintName != def.Blueprint || def.Solid)
+                    return Reject(actor, kit, command, PlacementCheck.State);
+                var bed = new BedPart { Owner = actor.ID };
+                tx.Do(() => kit.AddPart(bed), () => kit.RemovePart(bed));
+                tx.BeforeCommit(() => zone.GetEntityCell(kit) == target && IsPlayerHeld(kit)
+                    && kit.GetPart<BedPart>() == bed && !BedInUse(actor, kit, zone)
+                    && kit.GetPart<PhysicsPart>() == physics && !physics.Takeable && !physics.Solid);
+            }
             DoorPart fitted = null;
             if (def.Structure)
             {
@@ -678,6 +704,7 @@ namespace CavesOfOoo.Core
             var def = PackableFixtureRegistry.Get(part.Kind);
             if (def == null || def.Class != PackableFixtureDefinition.Carried) return Reject(actor, fixture, command, "unknown-kind");
             if (!tx.TryClaim(actor, actor, command) || !tx.TryClaim(fixture, actor, command)) return Reject(actor, fixture, command, "in-progress");
+            if (BedInUse(actor, fixture, zone)) return Reject(actor, fixture, command, BedBusy);
             if (!InstallEvents.Allow(InstallEvents.BeforeUninstall, actor, fixture, zone, cell.X, cell.Y, PlayerOrigin, tx)) return Reject(actor, fixture, command, "vetoed");
             if (!WorldResourceActions.ActorCurrent(actor, zone) || actor.GetPart<InventoryPart>() != pack
                 || actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true
@@ -685,6 +712,7 @@ namespace CavesOfOoo.Core
                 || fixture.GetPart<PackableFixturePart>() != part || !IsPlayerHeld(fixture))
                 return Reject(actor, fixture, command, "stale-selection");
             if (IsReservedCampBox(fixture)) return Reject(actor, fixture, command, PickupReserved);
+            if (BedInUse(actor, fixture, zone)) return Reject(actor, fixture, command, BedBusy);
             if (ObstructedDoor(fixture, zone, cell)) return Reject(actor, fixture, command, DoorBusy);
             WatchCampBoxReservation(fixture, tx);
             if (CarriedStorage.UsesCarriedContents(fixture) && !CanLift(actor, fixture))
@@ -711,6 +739,11 @@ namespace CavesOfOoo.Core
                     fixture.AddPart(new InstallationMarkerPart { InstallationId = markerId, Origin = markerOrigin, RetainZone = markerRetain, Revision = markerRevision });
             });
             physics.Takeable = true; physics.Solid = false; fixture.Tags.Remove(OwnedTag);
+            if (def.Kind == CampKinds.Bedroll)
+            {
+                var bed = fixture.GetPart<BedPart>();
+                tx.Do(() => fixture.RemovePart(bed), () => fixture.AddPart(bed));
+            }
             if (def.Structure)
             {
                 if (def.Doorway)
@@ -753,7 +786,7 @@ namespace CavesOfOoo.Core
 
         static bool HandOver(Entity actor, Entity fixture, PackableFixturePart part, Zone zone, string command, InventoryTransaction tx)
         {
-            if (PackableFixturePart.IsStructure(fixture)) return Reject(actor, fixture, command, "stale-selection");
+            if (part.Kind == CampKinds.Bedroll || PackableFixturePart.IsStructure(fixture)) return Reject(actor, fixture, command, "stale-selection");
             string[] f = command.Split('|');
             if (zone == null || !WorldResourceActions.ActorCurrent(actor, zone)) return Reject(actor, fixture, command, "actor-unavailable");
             var cell = zone.GetEntityCell(fixture); var origin = zone.GetEntityCell(actor);
@@ -860,6 +893,7 @@ namespace CavesOfOoo.Core
                 || Math.Abs(cell.X - origin.X) > 1 || Math.Abs(cell.Y - origin.Y) > 1) return Reject(actor, trigger, command, "stale-selection");
             if (PackableFixturePart.IsStructure(trigger)) return Reject(actor, trigger, command, "stale-selection");
             var camp = HeldWithin(zone, origin, PackUpReach); if (camp.Count < 2) return Reject(actor, trigger, command, "stale-selection");
+            if (camp.Any(piece => BedInUse(actor, piece, zone))) return Reject(actor, trigger, command, BedBusy);
             if (camp.Any(IsReservedCampBox)) return Reject(actor, trigger, command, PickupReserved);
             var pack = actor.GetPart<InventoryPart>();
             bool carriesStorage = camp.Any(CarriedStorage.UsesCarriedContents);

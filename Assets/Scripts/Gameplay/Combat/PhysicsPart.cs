@@ -175,6 +175,8 @@ namespace CavesOfOoo.Core
         private bool CheckCellBeforeMove(GameEvent e, Cell targetCell)
         {
             var other = FirstBlocker(targetCell, out bool authored);
+            if (!authored && e.GetParameter<Zone.CargoStep>("CargoStep")?.Vacates(ParentEntity, targetCell, other) == true)
+                return !targetCell.BlocksMovement(other);
             if (other == null) return true;
 
             // An unlock uses the turn and leaves movement for the next step.

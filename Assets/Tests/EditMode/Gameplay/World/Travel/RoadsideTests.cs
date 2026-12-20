@@ -1,0 +1,285 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using CavesOfOoo.Core;
+using CavesOfOoo.Core.Inventory;
+using NUnit.Framework;
+
+namespace CavesOfOoo.Tests
+{
+    public sealed partial class RoadsideTests
+    {
+        FirstHourAmbushSaveTests.Fixture f;
+        Entity oldWorld, box;
+        TurnManager oldTurns;
+        Zone oldZone;
+        Entity Worker => f.Actor;
+        Entity Player => f.Player;
+        RoadsideVisitorPart Visitor => Worker.GetPart<RoadsideVisitorPart>();
+        Zone Zone => f.Zone;
+
+        [SetUp] public void Start()
+        {
+            oldTurns = TurnManager.Active;
+            oldWorld = TurnManager.World;
+            oldZone = SettlementRuntime.ActiveZone;
+            FactionManager.Initialize();
+            f = new FirstHourAmbushSaveTests.Fixture("GleanersPorter", false);
+            SettlementRuntime.ActiveZone = f.Zone;
+            JourneyBindingTests.Prepare(f);
+            Worker.AddPart(new RoadsideVisitorPart());
+            TradeSystem.SetDrams(Worker, 8);
+            TradeSystem.SetDrams(Player, 1);
+            Assert.True(Zone.MoveEntity(Player, 19, 10));
+            TurnManager.World = new Entity { ID = "road-test", BlueprintName = "World" };
+            TurnManager.World.AddPart(new JourneySchedulePart());
+            box = Fixture(f.Manager, Zone, Player, "CampBox", 19, 9);
+        }
+
+        [TearDown] public void End()
+        {
+            f?.Dispose();
+            TurnManager.World = oldWorld;
+            SettlementRuntime.ActiveZone = oldZone;
+            typeof(TurnManager).GetProperty("Active").SetValue(null, oldTurns);
+            FactionManager.Reset();
+        }
+
+        internal static Entity Fixture(OverworldZoneManager map, Zone zone, Entity player, string blueprint, int x, int y)
+        {
+            var item = map.Factory.CreateEntity(blueprint);
+            Assert.True(zone.AddEntity(item, x, y));
+            item.AddPart(new InstallablePart { State = InstallablePart.Installed, Mode = InstallablePart.Portable });
+            item.AddPart(new InstallationMarkerPart { Origin = HeldFixtureActions.PlayerOrigin, InstallationId = "player:" + item.ID });
+            item.GetPart<PackableFixturePart>().SetTick = WorldClock.CurrentTick;
+            if (blueprint == "CampBedroll") item.AddPart(new BedPart { Owner = player.ID });
+            item.GetPart<PhysicsPart>().Solid = blueprint == "CampBox";
+            item.GetPart<PhysicsPart>().Takeable = false;
+            zone.GetEntityCell(item).Explored = zone.GetEntityCell(item).IsVisible = true;
+            return item;
+        }
+
+        internal static void Post(Entity host, Entity target, string key, int fee)
+        {
+            var zone = target.SpatialZone;
+            var cell = zone.GetEntityCell(target);
+            var actions = WorldInteractionSystem.GatherCellActions(target, cell, host);
+            string prefix = "Roadside|" + target.ID + "|" + key + "|" + (fee < 0 ? "cancel" : "offer|" + fee) + "|";
+            var row = actions.SingleOrDefault(a => a.Command?.StartsWith(prefix, StringComparison.Ordinal) == true);
+            Assert.NotNull(row, prefix + " among " + string.Join(", ", actions.Select(a => a.Command)));
+            Assert.True(InventorySystem.PerformAction(host, row.Via ?? target, row.Command, zone), row.Command);
+        }
+
+        Entity Supply(string kind, int count = 1)
+        {
+            var item = f.Manager.Factory.CreateEntity(kind);
+            if (item.GetPart<StackerPart>() is { } stack) stack.StackCount = count;
+            if (item.GetPart<WaterskinPart>() is { } skin) skin.Charges = count;
+            Assert.True(box.GetPart<ContainerPart>().AddItem(item));
+            return item;
+        }
+
+        void Begin(int tick = 0, TravelPoint[] path = null)
+        {
+            TurnManager.Active.RestoreSavedState(tick, true, Player, new List<TurnManager.SavedTurnEntry>
+                { new TurnManager.SavedTurnEntry { Entity = Player, Energy = 1000 } });
+            JourneyBindingTests.Bind(f, path ?? new[] { new TravelPoint(Zone.ZoneID,20,10), new TravelPoint(Zone.ZoneID,21,10) });
+            Assert.True(BusinessAction.Try(tx => TurnManager.World.GetPart<JourneySchedulePart>().TryEnroll(Worker, tx)));
+        }
+
+        void Away()
+        {
+            var away = new Zone("Overworld.1.0.0");
+            Assert.True(Zone.TryTransferEntityTo(Player, away, 2, 2));
+            f.Manager.SetActiveZone(away);
+            SettlementRuntime.ActiveZone = away;
+        }
+
+        void Resume()
+        {
+            var state = HotbarSaveFixture.RoundTrip(GameSessionState.Capture("post", "road", f.Manager,
+                TurnManager.Active, Player, world: TurnManager.World));
+            TurnManager.World = state.World;
+            f.Manager = state.ZoneManager;
+            SettlementRuntime.ActiveZone = f.Manager.ActiveZone;
+            f.Actor = state.World.GetPart<JourneySchedulePart>().Workers.Single();
+            f.Player = state.Player;
+            f.Zone = Worker.SpatialZone;
+            box = Zone.GetReadOnlyEntities().Single(e => e.BlueprintName == "CampBox");
+        }
+
+        RoadsideOfferPart Grant(string key) => box.Parts.OfType<RoadsideOfferPart>().Single(x => x.Service == key);
+
+        [Test]
+        public void RepostingCannotBillTheSameWorkerForTwoServingsOnOneDuty()
+        {
+            Begin();
+            Worker.GetStat("Hitpoints").BaseValue = 10;
+            Supply("DriedMeat", 3);
+            Post(Player, box, "Meal", 1);
+            Assert.True(BusinessAction.Try(tx => Visitor.TryStage(Grant("Meal"), tx)));
+            string first = box.GetProperty("RoadsideReceipt");
+            Post(Player, box, "Meal", 1);
+            Resume();
+            Assert.False(BusinessAction.Try(tx => Visitor.TryStage(Grant("Meal"), tx)));
+            Assert.AreEqual(first, box.GetProperty("RoadsideReceipt"));
+            Assert.AreEqual(2, BarterDeal.Units(Grant("Meal").Stock));
+            Assert.AreEqual(2, TradeSystem.GetDrams(Player));
+            Assert.AreEqual(1, Visitor.Purchases);
+        }
+
+        [Test]
+        public void NamedGuestKeepsTheServingAndNeverPaysTwice()
+        {
+            Begin();
+            Worker.AddPart(new TravelCarePart());
+            Worker.GetStat("Hitpoints").BaseValue = 10;
+            Zone.GetEntityCell(Worker).IsVisible = Zone.GetEntityCell(Worker).Explored = true;
+            var meat = Supply("DriedMeat", 2);
+            Post(Player, box, "Meal", 1);
+            var board = Grant("Meal");
+            var list = new InventoryActionList();
+            PorterMealCache.AddActions(Player, box, Zone, list);
+            var row = list.Actions.Single(r => r.Command.StartsWith("RoadMeal|") && r.Command.EndsWith("|1"));
+            Assert.True(BusinessAction.Try(tx => PorterMealCache.TryAct(Player, box, Zone, row.Command, tx)));
+            Assert.False(BusinessAction.Try(tx => Visitor.TryStage(board, tx)));
+            Assert.True(BusinessAction.Try(tx => PorterMealCache.StageRoadMeal(Worker, box, Zone, tx)));
+            Assert.False(BusinessAction.Try(tx => Visitor.TryStage(board, tx)));
+            Assert.AreEqual(1, BarterDeal.Units(meat));
+            Assert.AreEqual(2, TradeSystem.GetDrams(Player));
+            Assert.AreEqual(7, TradeSystem.GetDrams(Worker));
+            Assert.AreEqual(1, Worker.GetPart<TravelCarePart>().Meals);
+            Assert.AreEqual(0, Visitor.Purchases);
+            Assert.AreSame(board, Grant("Meal"));
+        }
+
+        [Test]
+        public void MealOnlyDutyDeclinesAFreeDrinkEvenAfterStaging()
+        {
+            Begin();
+            Worker.ApplyEffect(new ParchedEffect());
+            var bottle = Supply("Waterskin", 2);
+            Post(Player, box, "Water", 0);
+            var tx = new InventoryTransaction();
+            Assert.True(Visitor.TryStage(Grant("Water"), tx));
+            Visitor.AllowedService = "Meal";
+            Assert.Throws<InvalidOperationException>(() => tx.Commit());
+            tx.Rollback();
+            Assert.False(BusinessAction.Try(t => Visitor.TryStage(Grant("Water"), t)));
+            Away();
+            TurnManager.Active.AdvanceClock(10);
+            Assert.AreEqual(1, Worker.GetPart<JourneyPart>().Cursor);
+            Assert.AreEqual(0, Visitor.Purchases);
+            Assert.AreEqual(2, bottle.GetPart<WaterskinPart>().Charges);
+        }
+
+        [TestCase(true)] [TestCase(false)]
+        public void AWorkingBenchTreatsTheSameConditionsAsApplyingACarriedDressing(bool working)
+        {
+            Begin();
+            void Wound(Entity patient)
+            {
+                Assert.True(patient.ApplyEffect(new PoisonedEffect(10, "1d1")));
+                Assert.True(patient.ApplyEffect(new BleedingEffect()));
+            }
+            Player.AddPart(new InventoryPart());
+            Wound(Player);
+            var carried = f.Manager.Factory.CreateEntity("SoddenFieldDressing");
+            Assert.True(Player.GetPart<InventoryPart>().AddObject(carried));
+            Assert.True(InventorySystem.PerformAction(Player, carried, SoddenDressingPart.ApplyCommand, Zone));
+            Assert.False(Player.HasEffect<PoisonedEffect>() || Player.HasEffect<BleedingEffect>());
+            Assert.False(Player.GetPart<InventoryPart>().Objects.Contains(carried));
+            Wound(Worker);
+            var bench = Fixture(f.Manager, Zone, Player, "CampBench", 20, 9);
+            Supply("SoddenFieldDressing");
+            Post(Player, box, "Dressing", 2);
+            if (!working) bench.GetPart<InstallablePart>().State = InstallablePart.Loose;
+            Away();
+            TurnManager.Active.AdvanceClock(10);
+            Assert.AreEqual(!working, Worker.HasEffect<PoisonedEffect>());
+            Assert.AreEqual(!working, Worker.HasEffect<BleedingEffect>());
+            Assert.AreEqual(working ? 0 : 1, Worker.GetPart<JourneyPart>().Cursor);
+            Assert.AreEqual(working ? 0 : 1, box.GetPart<ContainerPart>().Contents.Count);
+            Assert.AreEqual(working ? 3 : 1, TradeSystem.GetDrams(Player));
+            TurnManager.Active.AdvanceClock(10);
+            Assert.AreEqual(1, Worker.GetPart<JourneyPart>().Cursor);
+        }
+
+        [TestCase("Meal", "DriedMeat", 1)]
+        [TestCase("Water", "Waterskin", 1)]
+        [TestCase("Dressing", "SoddenFieldDressing", 2)]
+        [TestCase("Bed", null, 1)]
+        public void FailedOuterPaymentReversesTheWholeService(string key, string material, int price)
+        {
+            Begin(WorldClock.DayLengthTicks - 30);
+            if (key == "Bed") Fixture(f.Manager, Zone, Player, "CampBedroll", 20, 10);
+            if (key == "Dressing") Fixture(f.Manager, Zone, Player, "CampBench", 20, 9);
+            Worker.GetStat("Hitpoints").BaseValue = 30;
+            Worker.ApplyEffect(new ParchedEffect());
+            Worker.ApplyEffect(new BleedingEffect());
+            Entity stock = material == null ? null : Supply(material);
+            Post(Player, box, key, price);
+            var tx = new InventoryTransaction();
+            var offer = Grant(key);
+            Assert.True(Visitor.TryStage(offer, tx));
+            Assert.False(Visitor.TryStage(offer, tx));
+            tx.DeferCurrencyDebit(Worker, 8);
+            Assert.Throws<InvalidOperationException>(() => tx.Commit());
+            tx.Rollback();
+            Assert.AreSame(offer, Grant(key));
+            Assert.AreEqual(8, TradeSystem.GetDrams(Worker));
+            Assert.AreEqual(1, TradeSystem.GetDrams(Player));
+            Assert.AreEqual(30, Worker.GetStatValue("Hitpoints"));
+            Assert.True(Worker.HasEffect<ParchedEffect>());
+            Assert.True(Worker.HasEffect<BleedingEffect>());
+            Assert.False(Worker.HasEffect<SittingEffect>());
+            Assert.AreEqual(0, Visitor.WakeTick);
+            Assert.IsNull(box.GetProperty("RoadsideReceipt"));
+            if (stock != null) Assert.AreSame(stock, offer.Stock);
+            if (key == "Water") Assert.AreEqual(1, stock.GetPart<WaterskinPart>().Charges);
+            Assert.True(BusinessAction.Try(t => Visitor.TryStage(offer, t)));
+            Assert.False(BusinessAction.Try(t => Visitor.TryStage(offer, t)));
+            Assert.AreEqual(1 + price, TradeSystem.GetDrams(Player));
+            Assert.AreEqual(8 - price, TradeSystem.GetDrams(Worker));
+            Assert.AreEqual(1, Visitor.Purchases);
+            Assert.False(box.HasPart<RoadsideOfferPart>());
+            if (key == "Meal") Assert.Greater(Worker.GetStatValue("Hitpoints"), 30);
+            if (key == "Water") Assert.False(Worker.HasEffect<ParchedEffect>());
+            if (key == "Dressing") Assert.False(Worker.HasEffect<BleedingEffect>());
+            if (key == "Bed") Assert.True(Worker.HasEffect<SittingEffect>());
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void OneActionPerServiceAndARealBedUntilDawn(bool denied)
+        {
+            Begin(WorldClock.DayLengthTicks - 60);
+            var roll = Fixture(f.Manager, Zone, Player, "CampBedroll", 20, 10);
+            Worker.GetStat("Hitpoints").BaseValue = 30;
+            Worker.ApplyEffect(new ParchedEffect());
+            Supply("Waterskin", 2); Supply("DriedMeat", 2);
+            Post(Player, box, "Water", 1);
+            Post(Player, box, "Meal", 0);
+            Post(Player, box, "Bed", 1);
+            if (denied) roll.GetPart<BedPart>().Owner = "private";
+            Away();
+            TurnManager.Active.AdvanceClock(10);
+            Assert.AreEqual(1, Visitor.Purchases);
+            Assert.AreEqual(1, TradeSystem.GetDrams(Player));
+            Assert.AreEqual(0, Worker.GetPart<JourneyPart>().Cursor);
+            Resume();
+            TurnManager.Active.AdvanceClock(20);
+            Assert.AreEqual(denied ? 2 : 3, Visitor.Purchases);
+            Assert.AreEqual(denied ? 2 : 3, TradeSystem.GetDrams(Player));
+            Assert.False(Worker.HasEffect<ParchedEffect>());
+            Assert.AreEqual(denied ? 0 : WorldClock.DayLengthTicks, Visitor.WakeTick);
+            Assert.AreEqual(WorldClock.DayLengthTicks - 30, WorldClock.CurrentTick);
+            Assert.AreEqual(denied ? 1 : 0, Worker.GetPart<JourneyPart>().Cursor);
+            Resume();
+            TurnManager.Active.AdvanceClock(50);
+            Assert.False(Worker.HasEffect<SittingEffect>());
+            Assert.False(Zone.GetReadOnlyEntitiesWithPart<BedPart>().Single().GetPart<BedPart>().Occupied);
+            Assert.AreEqual(1, Worker.GetPart<JourneyPart>().Cursor);
+            Assert.AreEqual(denied ? 2 : 3, TradeSystem.GetDrams(Player));
+        }
+    }
+}

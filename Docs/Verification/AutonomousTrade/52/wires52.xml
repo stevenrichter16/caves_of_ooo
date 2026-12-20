@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="231" result="Passed" start-time="2026-12-20T08:12:40.2415810Z" end-time="2026-12-20T08:12:53.2696830Z" duration="13.028076" total="4" passed="4" failed="0" inconclusive="0" skipped="0" warnings="0" asserts="52" random-seed="58721720">
+  <command-line><![CDATA[/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --result=wires52.xml --where "test =~ /OldPaidShipments|RepeatWorkRequires|OrdinaryFreshStart/"]]></command-line>
+  <filter>
+    <test re="1">OldPaidShipments|RepeatWorkRequires|OrdinaryFreshStart</test>
+  </filter>
+  <test-suite type="Assembly" id="1292" name="EditModeRunner.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="231" result="Passed" start-time="2026-12-20T08:12:40.2415810Z" end-time="2026-12-20T08:12:53.2696830Z" duration="13.028076" total="4" passed="4" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="52">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn" />
+    </settings>
+    <properties>
+      <property name="_PID" value="35968" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <test-suite type="TestSuite" id="1293" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="231" result="Passed" start-time="2026-12-20T08:12:40.2432120Z" end-time="2026-12-20T08:12:53.2696760Z" duration="13.026453" total="4" passed="4" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="52">
+      <test-suite type="TestSuite" id="1294" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="231" result="Passed" start-time="2026-12-20T08:12:40.2433370Z" end-time="2026-12-20T08:12:53.2696400Z" duration="13.026291" total="4" passed="4" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="52">
+        <test-suite type="TestFixture" id="1230" name="TradeFoundingTests" fullname="CavesOfOoo.Tests.TradeFoundingTests" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="25" result="Passed" start-time="2026-12-20T08:12:40.2436830Z" end-time="2026-12-20T08:12:53.2695800Z" duration="13.025886" total="4" passed="4" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="52">
+          <test-suite type="ParameterizedMethod" id="1260" name="OldPaidShipmentsStayClosedAfterContinue" fullname="CavesOfOoo.Tests.TradeFoundingTests.OldPaidShipmentsStayClosedAfterContinue" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-20T08:12:40.2445780Z" end-time="2026-12-20T08:12:44.7405500Z" duration="4.495968" total="2" passed="2" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="30">
+            <test-case id="1258" name="OldPaidShipmentsStayClosedAfterContinue(938721,8)" fullname="CavesOfOoo.Tests.TradeFoundingTests.OldPaidShipmentsStayClosedAfterContinue(938721,8)" methodname="OldPaidShipmentsStayClosedAfterContinue" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="808701314" result="Passed" start-time="2026-12-20T08:12:40.2446580Z" end-time="2026-12-20T08:12:42.8434900Z" duration="2.598857" asserts="15" />
+            <test-case id="1259" name="OldPaidShipmentsStayClosedAfterContinue(64,9)" fullname="CavesOfOoo.Tests.TradeFoundingTests.OldPaidShipmentsStayClosedAfterContinue(64,9)" methodname="OldPaidShipmentsStayClosedAfterContinue" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="532625486" result="Passed" start-time="2026-12-20T08:12:42.8441550Z" end-time="2026-12-20T08:12:44.7400700Z" duration="1.895913" asserts="15" />
+          </test-suite>
+          <test-case id="1262" name="OrdinaryFreshStartKeepsPlayerPlacementAndGeneratesNoSecondOpening" fullname="CavesOfOoo.Tests.TradeFoundingTests.OrdinaryFreshStartKeepsPlayerPlacementAndGeneratesNoSecondOpening" methodname="OrdinaryFreshStartKeepsPlayerPlacementAndGeneratesNoSecondOpening" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="615133298" result="Passed" start-time="2026-12-20T08:12:44.7407710Z" end-time="2026-12-20T08:12:49.3315710Z" duration="4.590796" asserts="11" />
+          <test-case id="1261" name="RepeatWorkRequiresRecentPaidUseAndReserve" fullname="CavesOfOoo.Tests.TradeFoundingTests.RepeatWorkRequiresRecentPaidUseAndReserve" methodname="RepeatWorkRequiresRecentPaidUseAndReserve" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1830999485" result="Passed" start-time="2026-12-20T08:12:49.3316040Z" end-time="2026-12-20T08:12:53.2694450Z" duration="3.937838" asserts="11" />
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

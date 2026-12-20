@@ -109,6 +109,17 @@
       "Voice": ""
     },
     {
+      "Kind": "camp-bedroll",
+      "Class": "Carried",
+      "Blueprint": "CampBedroll",
+      "Solid": false,
+      "GroundClass": "OpenGround",
+      "Rounds": 1,
+      "Protects": [],
+      "Manifest": [],
+      "Voice": ""
+    },
+    {
       "Kind": "camp-awning",
       "Class": "Carried",
       "Blueprint": "CampAwning",

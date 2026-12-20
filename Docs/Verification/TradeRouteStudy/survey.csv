@@ -1,0 +1,321 @@
+seed,from,to,roleA,roleB,itemA,itemB,unitsA,unitsB,center,flexible,detour,path,priceA,offerB,priceB,offerA,exposed,clearA,clearB
+1,Cinderhold,Gantry,Weaponsmith,Merchant,IronSpikeComponent,FireClay,2,1,170,140,140,6.6/56.7 6.7/79.0 7.7/0.0 7.8/53.0,55,1,7,1,0,4,4
+1,Sill,Quillhold,Provisioner,Scribe,LampOil,InkVial,3,4,387,343,343,10.10/46.6 11.10/0.9 12.10/0.0 13.10/0.0 14.10/0.0 14.9/0.24,41,1,72,1,42,2,4
+1,Sill,Tally,Provisioner,Merchant,DriedMeat,WardOil,4,1,0,0,175,10.10/46.6 11.10/0.11 11.11/0.0 11.12/0.0 11.13/0.0 11.14/0.0 10.14/79.8,48,1,36,1,0,2,4
+1,Tally,Wellmeet,Merchant,Merchant,SilverSand,PaleSalt,1,13,269,269,269,10.14/56.3 9.14/79.23 8.14/79.24 8.15/79.0 8.16/79.0,8,1,56,1,52,4,3
+1,Sill,Gantry,Farmer,Merchant,EmberwheatSeed,WardOil,2,1,320,260,260,10.10/22.3 9.10/79.0 8.10/79.0 7.10/79.0 7.9/79.24 7.8/79.24,34,1,34,1,40,3,4
+1,Tally,Marrowstye,Merchant,Scribe,PaleSalt,InkVial,0,4,272,224,224,10.14/56.3 10.13/75.24 10.12/75.24 11.12/0.11 12.12/0.11,69,1,72,1,31,4,3
+1,Gantry,Posy,Merchant,Innkeeper,FireClay,Honeycomb,1,1,250,234,234,7.8/61.6 7.9/54.0 6.9/79.3 5.9/79.3,7,1,43,1,27,4,2
+1,Sumphold,Tine,Merchant,Innkeeper,SalvagedTimber,RoastedLakePerch,0,0,246,230,230,15.6/44.3 14.6/79.24 14.7/79.0 13.7/79.0,21,1,34,1,0,2,4
+1,Tine,Quillhold,Innkeeper,Scribe,RoastedLakePerch,InkVial,0,4,150,144,144,13.7/15.19 13.8/79.0 13.9/79.0 14.9/0.0,34,1,72,1,10,4,4
+1,Morrowfast,Cinderhold,MorrowfastOrrit,Weaponsmith,KnotflaxCord,IronSpikeComponent,3,2,363,309,309,3.6/32.22 3.7/33.0 4.7/0.0 5.7/0.0 6.7/0.0 6.6/0.24,22,1,55,1,32,2,4
+64,Cinderhold,Gantry,Weaponsmith,Merchant,IronSpikeComponent,FireClay,2,1,171,141,141,6.6/56.7 6.7/79.0 7.7/0.0 7.8/54.0,55,1,7,1,0,4,4
+64,Sill,Quillhold,Provisioner,Scribe,LampOil,InkVial,3,5,391,341,341,10.10/46.6 11.10/0.7 12.10/0.1 13.10/0.1 14.10/0.1 14.9/1.24,41,1,72,1,58,2,4
+64,Sill,Tally,Provisioner,Merchant,DriedMeat,WardOil,2,1,0,0,178,10.10/46.6 9.10/79.19 10.10/0.24 10.11/3.0 10.12/3.0 10.13/3.0 10.14/4.0,48,1,36,1,0,2,4
+64,Tally,Wellmeet,Merchant,Merchant,SilverSand,PaleSalt,1,13,229,193,193,10.14/11.3 9.14/79.24 8.14/79.24 8.15/79.0 8.16/79.0,8,1,56,1,24,4,2
+64,Sill,Gantry,Farmer,Merchant,EmberwheatSeed,WardOil,2,1,365,313,313,10.10/72.19 9.10/79.0 8.10/79.0 7.10/79.0 7.9/79.24 7.8/79.24,34,1,34,1,10,2,4
+64,Tally,Marrowstye,Merchant,Scribe,PaleSalt,InkVial,0,5,257,251,251,10.14/11.3 10.13/30.24 10.12/35.24 11.12/0.12 12.12/0.12,69,1,72,1,19,4,2
+64,Gantry,Posy,Merchant,Innkeeper,FireClay,Honeycomb,1,0,0,0,0,blocked,7,1,43,1,-1,4,1
+64,Sumphold,Tine,Merchant,Innkeeper,SalvagedTimber,RoastedLakePerch,0,0,272,256,256,15.6/72.5 14.6/79.24 14.7/79.0 13.7/79.0,21,1,34,1,30,3,3
+64,Tine,Quillhold,Innkeeper,Scribe,RoastedLakePerch,InkVial,0,5,144,140,140,13.7/16.20 13.8/79.0 13.9/79.0 14.9/0.0,34,1,72,1,0,3,4
+64,Morrowfast,Cinderhold,MorrowfastOrrit,Weaponsmith,KnotflaxCord,IronSpikeComponent,3,2,365,307,307,3.6/32.22 3.7/33.0 4.7/0.0 5.7/0.0 6.7/0.0 6.6/0.24,22,1,55,1,29,2,4
+1729,Cinderhold,Gantry,Weaponsmith,Merchant,IronSpikeComponent,FireClay,2,1,175,93,93,6.6/58.7 6.7/79.0 7.7/0.0 7.8/8.0,55,1,7,1,0,4,4
+1729,Sill,Quillhold,Provisioner,Scribe,LampOil,InkVial,3,5,393,345,345,10.10/46.6 11.10/0.3 12.10/0.0 13.10/0.0 14.10/0.0 14.9/0.24,41,1,72,1,54,2,3
+1729,Sill,Tally,Provisioner,Merchant,DriedMeat,WardOil,2,1,0,0,179,10.10/46.6 9.10/79.19 10.10/0.24 10.11/5.0 10.12/5.0 10.13/5.0 10.14/5.0,48,1,36,1,4,2,4
+1729,Tally,Wellmeet,Merchant,Merchant,SilverSand,PaleSalt,1,13,231,231,231,10.14/12.3 9.14/79.24 8.14/79.24 8.15/79.0 8.16/79.0,8,1,56,1,0,4,2
+1729,Sill,Gantry,Farmer,Merchant,EmberwheatSeed,WardOil,2,1,306,298,298,10.10/11.13 9.10/79.0 8.10/79.0 7.10/79.0 7.9/79.24 7.8/79.24,34,1,34,1,32,2,4
+1729,Tally,Marrowstye,Merchant,Scribe,PaleSalt,InkVial,0,4,283,275,275,10.14/12.3 10.13/31.24 10.12/35.24 11.12/0.11 12.12/0.11,69,1,72,1,65,4,3
+1729,Gantry,Posy,Merchant,Innkeeper,FireClay,Honeycomb,1,1,237,187,187,7.8/16.6 7.9/7.0 6.9/79.11 5.9/79.11,7,1,43,1,12,4,3
+1729,Sumphold,Tine,Merchant,Innkeeper,SalvagedTimber,RoastedLakePerch,0,0,173,169,169,15.6/39.6 14.6/79.24 14.7/79.0 13.7/79.10,21,1,34,1,0,4,4
+1729,Tine,Quillhold,Innkeeper,Scribe,RoastedLakePerch,InkVial,0,5,191,99,99,13.7/63.6 13.8/79.0 13.9/79.0 14.9/0.0,34,1,72,1,0,4,3
+1729,Morrowfast,Cinderhold,MorrowfastOrrit,Weaponsmith,KnotflaxCord,IronSpikeComponent,3,2,365,309,309,3.6/32.22 3.7/33.0 4.7/0.0 5.7/0.0 6.7/0.0 6.6/0.24,22,1,55,1,26,2,4
+2026,Cinderhold,Gantry,Weaponsmith,Merchant,IronSpikeComponent,FireClay,2,1,182,100,100,6.6/57.7 6.7/79.0 7.7/0.0 7.8/8.0,55,1,7,1,0,4,4
+2026,Sill,Quillhold,Provisioner,Scribe,LampOil,InkVial,3,5,397,341,341,10.10/46.6 11.10/0.6 12.10/0.1 13.10/0.0 14.10/0.0 14.9/0.24,41,1,72,1,39,2,4
+2026,Sill,Tally,Provisioner,Merchant,DriedMeat,WardOil,4,1,0,0,178,10.10/46.6 9.10/79.19 10.10/0.24 10.11/1.0 10.12/2.0 10.13/2.0 10.14/4.0,48,1,36,1,0,2,4
+2026,Tally,Wellmeet,Merchant,Merchant,SilverSand,PaleSalt,1,13,228,228,228,10.14/11.3 9.14/79.24 8.14/79.24 8.15/79.0 8.16/79.0,8,1,56,1,22,4,4
+2026,Sill,Gantry,Farmer,Merchant,EmberwheatSeed,WardOil,2,1,349,341,341,10.10/58.19 9.10/79.0 8.10/79.0 7.10/79.0 7.9/79.24 7.8/79.24,34,1,34,1,17,2,4
+2026,Tally,Marrowstye,Merchant,Scribe,PaleSalt,InkVial,0,4,275,265,265,10.14/11.3 10.13/30.24 10.12/41.24 11.12/0.24 12.12/0.24,69,1,72,1,0,4,3
+2026,Gantry,Posy,Merchant,Innkeeper,FireClay,Honeycomb,1,0,232,178,178,7.8/15.19 7.9/7.0 6.9/79.10 5.9/79.10,7,1,43,1,31,4,3
+2026,Sumphold,Tine,Merchant,Innkeeper,SalvagedTimber,RoastedLakePerch,0,0,179,175,175,15.6/35.2 14.6/79.24 14.7/79.0 13.7/79.10,21,1,34,1,16,2,4
+2026,Tine,Quillhold,Innkeeper,Scribe,RoastedLakePerch,InkVial,0,5,185,97,97,13.7/63.6 13.8/79.0 13.9/79.0 14.9/0.0,34,1,72,1,3,4,4
+2026,Morrowfast,Cinderhold,MorrowfastOrrit,Weaponsmith,KnotflaxCord,IronSpikeComponent,3,2,364,310,310,3.6/32.22 3.7/33.0 4.7/0.0 5.7/0.0 6.7/0.0 6.6/0.24,22,1,55,1,26,2,4
+729490642,Cinderhold,Gantry,Weaponsmith,Merchant,IronSpikeComponent,FireClay,2,1,173,95,95,6.6/56.7 6.7/79.0 7.7/0.0 7.8/8.0,55,1,7,1,1,4,4
+729490642,Sill,Quillhold,Provisioner,Scribe,LampOil,InkVial,3,4,388,340,340,10.10/46.6 11.10/0.8 12.10/0.0 13.10/0.0 14.10/0.0 14.9/0.24,41,1,72,1,51,2,4
+729490642,Sill,Tally,Provisioner,Merchant,DriedMeat,WardOil,4,1,0,0,180,10.10/46.6 9.10/79.19 10.10/0.24 10.11/3.0 10.12/3.0 10.13/3.0 10.14/6.0,48,1,36,1,27,2,4
+729490642,Tally,Wellmeet,Merchant,Merchant,SilverSand,PaleSalt,1,13,226,196,196,10.14/13.3 9.14/79.24 8.14/79.24 8.15/79.0 8.16/79.0,8,1,56,1,29,4,3
+729490642,Sill,Gantry,Farmer,Merchant,EmberwheatSeed,WardOil,2,1,344,334,334,10.10/35.19 9.10/79.0 8.10/79.0 7.10/79.0 7.9/79.24 7.8/79.24,34,1,34,1,34,1,4
+729490642,Tally,Marrowstye,Merchant,Scribe,PaleSalt,InkVial,0,3,255,245,245,10.14/13.3 10.13/32.24 10.12/51.24 11.12/0.11 12.12/0.11,69,1,72,1,36,4,3
+729490642,Gantry,Posy,Merchant,Innkeeper,FireClay,Honeycomb,1,1,0,0,0,blocked,7,1,43,1,-1,4,0
+729490642,Sumphold,Tine,Merchant,Innkeeper,SalvagedTimber,RoastedLakePerch,0,0,253,249,249,15.6/69.7 14.6/79.24 14.7/79.0 13.7/79.10,21,1,34,1,36,3,4
+729490642,Tine,Quillhold,Innkeeper,Scribe,RoastedLakePerch,InkVial,0,4,155,153,153,13.7/12.6 13.8/79.0 13.9/79.0 14.9/0.0,34,1,72,1,0,4,4
+729490642,Morrowfast,Cinderhold,MorrowfastOrrit,Weaponsmith,KnotflaxCord,IronSpikeComponent,3,2,359,309,309,3.6/32.22 3.7/33.0 4.7/0.0 5.7/0.1 6.7/0.0 6.6/0.24,22,1,55,1,42,2,4
+42,Cinderhold,Gantry,Weaponsmith,Merchant,IronSpikeComponent,FireClay,2,1,179,103,103,6.6/56.7 6.7/79.0 7.7/0.0 7.8/9.0,55,1,7,1,0,4,4
+42,Sill,Quillhold,Provisioner,Scribe,LampOil,InkVial,3,5,389,343,343,10.10/46.6 11.10/0.9 12.10/0.0 13.10/0.0 14.10/0.0 14.9/0.24,41,1,72,1,51,2,4
+42,Sill,Tally,Provisioner,Merchant,DriedMeat,WardOil,3,1,0,0,174,10.10/46.6 11.10/0.12 11.11/0.0 11.12/0.0 11.13/0.0 11.14/0.0 10.14/79.9,48,1,36,1,9,2,4
+42,Tally,Wellmeet,Merchant,Merchant,SilverSand,PaleSalt,1,13,271,271,271,10.14/57.3 9.14/79.23 8.14/79.24 8.15/79.0 8.16/79.0,8,1,56,1,16,4,3
+42,Sill,Gantry,Farmer,Merchant,EmberwheatSeed,WardOil,2,1,335,325,325,10.10/51.14 9.10/79.0 8.10/79.0 7.10/79.0 7.9/79.24 7.8/79.24,34,1,34,1,49,1,4
+42,Tally,Marrowstye,Merchant,Scribe,PaleSalt,InkVial,0,5,277,223,223,10.14/57.3 10.13/76.24 10.12/78.24 11.12/0.23 12.12/0.23,69,1,72,1,0,4,3
+42,Gantry,Posy,Merchant,Innkeeper,FireClay,Honeycomb,1,0,233,187,187,7.8/17.19 7.9/9.0 6.9/79.12 5.9/79.12,7,1,43,1,26,4,1
+42,Sumphold,Tine,Merchant,Innkeeper,SalvagedTimber,RoastedLakePerch,0,0,203,199,199,15.6/16.4 14.6/79.24 14.7/79.0 13.7/79.10,21,1,34,1,0,3,4
+42,Tine,Quillhold,Innkeeper,Scribe,RoastedLakePerch,InkVial,0,5,160,152,152,13.7/12.6 13.8/78.0 13.9/78.0 14.9/0.1,34,1,72,1,0,4,4
+42,Morrowfast,Cinderhold,MorrowfastOrrit,Weaponsmith,KnotflaxCord,IronSpikeComponent,3,2,361,307,307,3.6/32.22 3.7/33.0 4.7/0.0 5.7/0.0 6.7/0.0 6.6/0.24,22,1,55,1,1,2,4
+718,Cinderhold,Gantry,Weaponsmith,Merchant,IronSpikeComponent,FireClay,2,1,170,140,140,6.6/56.7 6.7/79.0 7.7/0.0 7.8/53.0,55,1,7,1,0,4,4
+718,Sill,Quillhold,Provisioner,Scribe,LampOil,InkVial,3,4,393,339,339,10.10/46.6 11.10/0.8 12.10/0.1 13.10/0.0 14.10/0.0 14.9/0.24,41,1,72,1,34,2,4
+718,Sill,Tally,Provisioner,Merchant,DriedMeat,WardOil,4,1,0,0,173,10.10/46.6 11.10/0.8 11.11/0.0 11.12/0.0 11.13/0.0 11.14/0.0 10.14/79.9,48,1,36,1,0,2,4
+718,Tally,Wellmeet,Merchant,Merchant,SilverSand,PaleSalt,1,13,255,253,253,10.14/58.3 9.14/79.24 8.14/79.24 8.15/79.0 8.16/79.0,8,1,56,1,38,4,2
+718,Sill,Gantry,Farmer,Merchant,EmberwheatSeed,WardOil,2,1,372,320,320,10.10/72.17 9.10/79.0 8.10/79.0 7.10/79.0 7.9/79.24 7.8/79.24,34,1,34,1,19,3,4
+718,Tally,Marrowstye,Merchant,Scribe,PaleSalt,InkVial,0,3,280,226,226,10.14/58.3 10.13/77.24 10.12/77.24 11.12/0.11 12.12/0.11,69,1,72,1,34,4,4
+718,Gantry,Posy,Merchant,Innkeeper,FireClay,Honeycomb,1,1,207,207,207,7.8/61.6 7.9/54.0 6.9/79.13 5.9/79.13,7,1,43,1,15,4,1
+718,Sumphold,Tine,Merchant,Innkeeper,SalvagedTimber,RoastedLakePerch,0,0,199,195,195,15.6/13.7 14.6/79.24 14.7/79.0 13.7/79.10,21,1,34,1,11,2,4
+718,Tine,Quillhold,Innkeeper,Scribe,RoastedLakePerch,InkVial,0,4,154,150,150,13.7/12.6 13.8/79.0 13.9/79.0 14.9/0.0,34,1,72,1,0,4,4
+718,Morrowfast,Cinderhold,MorrowfastOrrit,Weaponsmith,KnotflaxCord,IronSpikeComponent,3,2,355,307,307,3.6/32.22 3.7/33.0 4.7/0.0 5.7/0.0 6.7/0.0 6.6/0.24,22,1,55,1,16,2,4
+314159,Cinderhold,Gantry,Weaponsmith,Merchant,IronSpikeComponent,FireClay,2,1,174,94,94,6.6/58.7 6.7/79.0 7.7/0.0 7.8/9.0,55,1,7,1,9,4,4
+314159,Sill,Quillhold,Provisioner,Scribe,LampOil,InkVial,3,4,387,341,341,10.10/46.6 11.10/0.9 12.10/0.1 13.10/0.1 14.10/0.0 14.9/0.24,41,1,72,1,80,2,4
+314159,Sill,Tally,Provisioner,Merchant,DriedMeat,WardOil,3,1,0,0,178,10.10/46.6 9.10/79.19 10.10/0.24 10.11/1.0 10.12/1.0 10.13/1.0 10.14/4.0,48,1,36,1,14,2,4
+314159,Tally,Wellmeet,Merchant,Merchant,SilverSand,PaleSalt,1,13,224,176,176,10.14/11.3 9.14/79.24 8.14/79.24 8.15/79.0 8.16/79.0,8,1,56,1,34,4,4
+314159,Sill,Gantry,Farmer,Merchant,EmberwheatSeed,WardOil,2,1,0,0,0,blocked,34,1,34,1,-1,1,4
+314159,Tally,Marrowstye,Merchant,Scribe,PaleSalt,InkVial,0,3,282,272,272,10.14/11.3 10.13/30.24 10.12/35.24 11.12/0.18 12.12/0.11,69,1,72,1,33,4,3
+314159,Gantry,Posy,Merchant,Innkeeper,FireClay,Honeycomb,1,1,0,0,0,blocked,7,1,43,1,-1,4,3
+314159,Sumphold,Tine,Merchant,Innkeeper,SalvagedTimber,RoastedLakePerch,0,0,153,149,149,15.6/17.4 14.6/79.24 14.7/79.0 13.7/79.10,21,1,34,1,0,3,4
+314159,Tine,Quillhold,Innkeeper,Scribe,RoastedLakePerch,InkVial,0,4,179,103,103,13.7/63.6 13.8/79.0 13.9/79.0 14.9/0.0,34,1,72,1,0,4,4
+314159,Morrowfast,Cinderhold,MorrowfastOrrit,Weaponsmith,KnotflaxCord,IronSpikeComponent,3,2,363,309,309,3.6/32.22 3.7/33.0 4.7/0.0 5.7/0.0 6.7/0.0 6.6/0.24,22,1,55,1,24,2,4
+8675309,Cinderhold,Gantry,Weaponsmith,Merchant,IronSpikeComponent,FireClay,2,1,182,100,100,6.6/57.7 6.7/79.0 7.7/0.0 7.8/7.0,55,1,7,1,17,4,4
+8675309,Sill,Quillhold,Provisioner,Scribe,LampOil,InkVial,3,4,389,343,343,10.10/46.6 11.10/0.9 12.10/0.1 13.10/0.1 14.10/0.0 14.9/0.24,41,1,72,1,52,2,4
+8675309,Sill,Tally,Provisioner,Merchant,DriedMeat,WardOil,2,1,0,0,176,10.10/46.6 11.10/0.11 11.11/0.0 11.12/0.0 11.13/0.0 11.14/0.0 10.14/79.9,48,1,36,1,7,2,4
+8675309,Tally,Wellmeet,Merchant,Merchant,SilverSand,PaleSalt,1,13,273,273,273,10.14/57.3 9.14/79.23 8.14/79.24 8.15/79.0 8.16/79.0,8,1,56,1,46,4,3
+8675309,Sill,Gantry,Farmer,Merchant,EmberwheatSeed,WardOil,2,1,366,358,358,10.10/70.14 9.10/79.0 8.10/79.0 7.10/79.0 7.9/79.24 7.8/79.24,34,1,34,1,17,3,4
+8675309,Tally,Marrowstye,Merchant,Scribe,PaleSalt,InkVial,0,3,272,226,226,10.14/57.3 10.13/76.24 10.12/76.24 11.12/0.11 12.12/0.11,69,1,72,1,0,4,3
+8675309,Gantry,Posy,Merchant,Innkeeper,FireClay,Honeycomb,1,0,198,146,146,7.8/15.19 7.9/7.0 6.9/79.10 5.9/79.11,7,1,43,1,34,4,2
+8675309,Sumphold,Tine,Merchant,Innkeeper,SalvagedTimber,RoastedLakePerch,0,0,178,174,174,15.6/38.3 14.6/79.24 14.7/79.0 13.7/79.10,21,1,34,1,17,3,3
+8675309,Tine,Quillhold,Innkeeper,Scribe,RoastedLakePerch,InkVial,0,4,180,102,102,13.7/61.7 13.8/79.0 13.9/79.0 14.9/0.0,34,1,72,1,0,3,4
+8675309,Morrowfast,Cinderhold,MorrowfastOrrit,Weaponsmith,KnotflaxCord,IronSpikeComponent,3,2,366,310,310,3.6/32.22 3.7/33.0 4.7/0.0 5.7/0.0 6.7/0.0 6.6/0.24,22,1,55,1,23,2,4
+704860946,Cinderhold,Gantry,Weaponsmith,Merchant,IronSpikeComponent,FireClay,2,1,169,139,139,6.6/56.7 6.7/79.0 7.7/0.0 7.8/52.0,55,1,7,1,0,4,4
+704860946,Sill,Quillhold,Provisioner,Scribe,LampOil,InkVial,3,4,389,337,337,10.10/46.6 11.10/0.8 12.10/0.0 13.10/0.0 14.10/0.0 14.9/0.24,41,1,72,1,85,2,4
+704860946,Sill,Tally,Provisioner,Merchant,DriedMeat,WardOil,3,1,0,0,180,10.10/46.6 9.10/79.19 10.10/0.24 10.11/1.0 10.12/1.0 10.13/4.0 10.14/6.0,48,1,36,1,9,2,4
+704860946,Tally,Wellmeet,Merchant,Merchant,SilverSand,PaleSalt,1,13,205,205,205,10.14/13.3 9.14/79.24 8.14/79.24 8.15/79.0 8.16/79.0,8,1,56,1,18,4,4
+704860946,Sill,Gantry,Farmer,Merchant,EmberwheatSeed,WardOil,2,1,299,257,257,10.10/21.12 9.10/79.0 8.10/79.0 7.10/79.0 7.9/79.24 7.8/79.24,34,1,34,1,30,2,4
+704860946,Tally,Marrowstye,Merchant,Scribe,PaleSalt,InkVial,0,5,274,268,268,10.14/13.3 10.13/32.24 10.12/35.24 11.12/0.12 12.12/0.11,69,1,72,1,24,4,3
+704860946,Gantry,Posy,Merchant,Innkeeper,FireClay,Honeycomb,1,0,237,237,237,7.8/60.6 7.9/52.0 6.9/79.15 5.9/79.19,7,1,43,1,39,4,3
+704860946,Sumphold,Tine,Merchant,Innkeeper,SalvagedTimber,RoastedLakePerch,0,0,255,251,251,15.6/62.6 14.6/79.24 14.7/79.0 13.7/79.10,21,1,34,1,21,2,3
+704860946,Tine,Quillhold,Innkeeper,Scribe,RoastedLakePerch,InkVial,0,4,152,152,152,13.7/12.6 13.8/79.0 13.9/79.0 14.9/0.0,34,1,72,1,0,3,4
+704860946,Morrowfast,Cinderhold,MorrowfastOrrit,Weaponsmith,KnotflaxCord,IronSpikeComponent,3,2,361,307,307,3.6/32.22 3.7/33.0 4.7/0.0 5.7/0.0 6.7/0.0 6.6/0.24,22,1,55,1,30,2,4
+224401440,Cinderhold,Gantry,Weaponsmith,Merchant,IronSpikeComponent,FireClay,2,1,171,139,139,6.6/57.7 6.7/79.0 7.7/0.0 7.8/53.0,55,1,7,1,0,4,4
+224401440,Sill,Quillhold,Provisioner,Scribe,LampOil,InkVial,3,4,389,343,343,10.10/46.6 11.10/0.3 12.10/0.0 13.10/0.0 14.10/0.0 14.9/0.24,41,1,72,1,34,2,4
+224401440,Sill,Tally,Provisioner,Merchant,DriedMeat,WardOil,2,1,0,0,178,10.10/46.6 9.10/79.19 10.10/0.24 10.11/2.0 10.12/3.0 10.13/3.0 10.14/4.0,48,1,36,1,14,2,4
+224401440,Tally,Wellmeet,Merchant,Merchant,SilverSand,PaleSalt,1,13,225,225,225,10.14/11.3 9.14/79.24 8.14/79.24 8.15/79.0 8.16/79.0,8,1,56,1,16,4,2
+224401440,Sill,Gantry,Farmer,Merchant,EmberwheatSeed,WardOil,2,1,346,302,302,10.10/59.14 9.10/79.0 8.10/79.0 7.10/79.0 7.9/79.24 7.8/79.24,34,1,34,1,0,3,4
+224401440,Tally,Marrowstye,Merchant,Scribe,PaleSalt,InkVial,0,5,270,268,268,10.14/11.3 10.13/30.24 10.12/40.24 11.12/0.11 12.12/0.11,69,1,72,1,7,4,3
+224401440,Gantry,Posy,Merchant,Innkeeper,FireClay,Honeycomb,1,1,205,205,205,7.8/61.6 7.9/52.0 6.9/79.15 5.9/79.15,7,1,43,1,34,4,3
+224401440,Sumphold,Tine,Merchant,Innkeeper,SalvagedTimber,RoastedLakePerch,0,0,200,196,196,15.6/16.7 14.6/79.24 14.7/79.0 13.7/79.10,21,1,34,1,17,4,4
+224401440,Tine,Quillhold,Innkeeper,Scribe,RoastedLakePerch,InkVial,0,4,154,152,152,13.7/12.6 13.8/79.0 13.9/79.0 14.9/0.0,34,1,72,1,0,4,4
+224401440,Morrowfast,Cinderhold,MorrowfastOrrit,Weaponsmith,KnotflaxCord,IronSpikeComponent,3,2,364,310,310,3.6/32.22 3.7/33.0 4.7/0.0 5.7/0.0 6.7/0.0 6.6/0.24,22,1,55,1,37,2,4
+123456789,Cinderhold,Gantry,Weaponsmith,Merchant,IronSpikeComponent,FireClay,2,1,174,94,94,6.6/58.7 6.7/79.0 7.7/0.0 7.8/9.0,55,1,7,1,1,4,4
+123456789,Sill,Quillhold,Provisioner,Scribe,LampOil,InkVial,3,3,395,341,341,10.10/46.6 11.10/0.8 12.10/0.1 13.10/0.0 14.10/0.0 14.9/0.24,41,1,72,1,62,2,4
+123456789,Sill,Tally,Provisioner,Merchant,DriedMeat,WardOil,3,1,0,0,178,10.10/46.6 9.10/79.19 10.10/0.24 10.11/1.0 10.12/4.0 10.13/4.0 10.14/4.0,48,1,36,1,3,2,4
+123456789,Tally,Wellmeet,Merchant,Merchant,SilverSand,PaleSalt,1,13,204,204,204,10.14/11.3 9.14/79.24 8.14/79.24 8.15/79.0 8.16/79.0,8,1,56,1,22,4,4
+123456789,Sill,Gantry,Farmer,Merchant,EmberwheatSeed,WardOil,2,1,309,297,297,10.10/6.16 9.10/79.1 8.10/79.0 7.10/79.0 7.9/79.24 7.8/79.24,34,1,34,1,18,4,4
+123456789,Tally,Marrowstye,Merchant,Scribe,PaleSalt,InkVial,0,5,275,273,273,10.14/11.3 10.13/30.24 10.12/30.24 11.12/0.11 12.12/0.11,69,1,72,1,44,4,2
+123456789,Gantry,Posy,Merchant,Innkeeper,FireClay,Honeycomb,1,0,211,165,165,7.8/17.6 7.9/8.0 6.9/79.14 5.9/79.14,7,1,43,1,17,4,2
+123456789,Sumphold,Tine,Merchant,Innkeeper,SalvagedTimber,RoastedLakePerch,0,0,200,196,196,15.6/15.6 14.6/79.24 14.7/79.0 13.7/79.10,21,1,34,1,20,4,3
+123456789,Tine,Quillhold,Innkeeper,Scribe,RoastedLakePerch,InkVial,0,3,154,150,150,13.7/12.6 13.8/79.0 13.9/79.0 14.9/0.0,34,1,72,1,15,3,4
+123456789,Morrowfast,Cinderhold,MorrowfastOrrit,Weaponsmith,KnotflaxCord,IronSpikeComponent,3,2,361,311,311,3.6/32.22 3.7/33.0 4.7/0.0 5.7/0.0 6.7/0.0 6.6/0.24,22,1,55,1,42,2,4
+2,Cinderhold,Gantry,Weaponsmith,Merchant,IronSpikeComponent,FireClay,2,1,182,100,100,6.6/58.7 6.7/79.0 7.7/0.0 7.8/9.0,55,1,7,1,22,4,4
+2,Sill,Quillhold,Provisioner,Scribe,LampOil,InkVial,3,4,389,381,381,10.10/46.6 11.10/0.9 12.10/0.0 13.10/0.0 14.10/0.0 14.9/0.24,41,1,72,1,61,2,4
+2,Sill,Tally,Provisioner,Merchant,DriedMeat,WardOil,2,1,0,0,174,10.10/46.6 11.10/0.9 11.11/0.0 11.12/0.0 11.13/0.0 11.14/0.0 10.14/79.9,48,1,36,1,0,2,3
+2,Tally,Wellmeet,Merchant,Merchant,SilverSand,PaleSalt,1,13,275,275,275,10.14/57.3 9.14/79.24 8.14/79.24 8.15/79.0 8.16/79.0,8,1,56,1,29,3,2
+2,Sill,Gantry,Farmer,Merchant,EmberwheatSeed,WardOil,2,1,311,301,301,10.10/20.14 9.10/79.0 8.10/79.0 7.10/79.0 7.9/79.24 7.8/79.24,34,1,34,1,0,3,4
+2,Tally,Marrowstye,Merchant,Scribe,PaleSalt,InkVial,0,3,0,225,225,10.14/57.3 10.13/76.24 10.12/78.24 11.12/0.11 12.12/0.11,69,1,72,1,3,3,3
+2,Gantry,Posy,Merchant,Innkeeper,FireClay,Honeycomb,1,0,224,176,176,7.8/16.19 7.9/8.0 6.9/79.15 5.9/79.15,7,1,43,1,17,4,2
+2,Sumphold,Tine,Merchant,Innkeeper,SalvagedTimber,RoastedLakePerch,0,0,228,224,224,15.6/35.2 14.6/79.24 14.7/79.0 13.7/79.10,21,1,34,1,17,2,4
+2,Tine,Quillhold,Innkeeper,Scribe,RoastedLakePerch,InkVial,0,4,216,192,192,13.7/12.6 13.8/79.0 13.9/79.0 14.9/0.0,34,1,72,1,0,4,4
+2,Morrowfast,Cinderhold,MorrowfastOrrit,Weaponsmith,KnotflaxCord,IronSpikeComponent,3,2,361,309,309,3.6/32.22 3.7/33.0 4.7/0.0 5.7/0.0 6.7/0.0 6.6/0.24,22,1,55,1,16,2,4
+3,Cinderhold,Gantry,Weaponsmith,Merchant,IronSpikeComponent,FireClay,2,1,181,101,101,6.6/58.7 6.7/79.0 7.7/0.0 7.8/9.0,55,1,7,1,17,4,4
+3,Sill,Quillhold,Provisioner,Scribe,LampOil,InkVial,3,4,395,341,341,10.10/46.6 11.10/0.4 12.10/0.0 13.10/0.0 14.10/0.0 14.9/0.24,41,1,72,1,56,2,4
+3,Sill,Tally,Provisioner,Merchant,DriedMeat,WardOil,2,1,0,0,178,10.10/46.6 9.10/79.19 10.10/0.24 10.11/2.0 10.12/4.0 10.13/4.0 10.14/4.0,48,1,36,1,10,2,4
+3,Tally,Wellmeet,Merchant,Merchant,SilverSand,PaleSalt,1,13,226,188,188,10.14/11.3 9.14/79.24 8.14/79.24 8.15/79.0 8.16/79.0,8,1,56,1,37,4,4
+3,Sill,Gantry,Farmer,Merchant,EmberwheatSeed,WardOil,2,1,319,289,289,10.10/24.5 9.10/79.0 8.10/79.0 7.10/79.0 7.9/79.24 7.8/79.24,34,1,34,1,41,3,4
+3,Tally,Marrowstye,Merchant,Scribe,PaleSalt,InkVial,0,4,273,263,263,10.14/11.3 10.13/30.24 10.12/41.24 11.12/0.24 12.12/0.24,69,1,72,1,43,4,4
+3,Gantry,Posy,Merchant,Innkeeper,FireClay,Honeycomb,1,0,196,134,134,7.8/17.19 7.9/9.0 6.9/79.1 5.9/79.1,7,1,43,1,11,4,4
+3,Sumphold,Tine,Merchant,Innkeeper,SalvagedTimber,RoastedLakePerch,0,0,203,199,199,15.6/13.5 14.6/79.24 14.7/79.0 13.7/79.10,21,1,34,1,17,4,3
+3,Tine,Quillhold,Innkeeper,Scribe,RoastedLakePerch,InkVial,0,4,150,150,150,13.7/12.6 13.8/79.0 13.9/79.0 14.9/0.0,34,1,72,1,12,3,4
+3,Morrowfast,Cinderhold,MorrowfastOrrit,Weaponsmith,KnotflaxCord,IronSpikeComponent,3,2,371,309,309,3.6/32.22 3.7/33.0 4.7/0.0 5.7/0.0 6.7/0.0 6.6/0.24,22,1,55,1,5,2,4
+4,Cinderhold,Gantry,Weaponsmith,Merchant,IronSpikeComponent,FireClay,2,1,173,95,95,6.6/56.7 6.7/79.0 7.7/0.0 7.8/8.0,55,1,7,1,0,4,4
+4,Sill,Quillhold,Provisioner,Scribe,LampOil,InkVial,3,5,392,340,340,10.10/46.6 11.10/0.9 12.10/0.0 13.10/0.0 14.10/0.0 14.9/0.24,41,1,72,1,34,2,4
+4,Sill,Tally,Provisioner,Merchant,DriedMeat,WardOil,4,1,0,0,180,10.10/46.6 9.10/79.19 10.10/0.24 10.11/1.0 10.12/3.0 10.13/3.0 10.14/6.0,48,1,36,1,7,2,4
+4,Tally,Wellmeet,Merchant,Merchant,SilverSand,PaleSalt,1,13,236,194,194,10.14/13.3 9.14/79.24 8.14/79.24 8.15/79.0 8.16/79.0,8,1,56,1,26,4,3
+4,Sill,Gantry,Farmer,Merchant,EmberwheatSeed,WardOil,2,1,361,355,355,10.10/68.13 9.10/79.1 8.10/79.0 7.10/79.0 7.9/79.24 7.8/79.24,34,1,34,1,45,4,4
+4,Tally,Marrowstye,Merchant,Scribe,PaleSalt,InkVial,0,4,276,264,264,10.14/13.3 10.13/33.24 10.12/36.24 11.12/0.23 12.12/0.23,69,1,72,1,37,4,2
+4,Gantry,Posy,Merchant,Innkeeper,FireClay,Honeycomb,1,0,241,181,181,7.8/16.6 7.9/9.0 6.9/79.2 5.9/79.6,7,1,43,1,0,4,2
+4,Sumphold,Tine,Merchant,Innkeeper,SalvagedTimber,RoastedLakePerch,0,0,254,250,250,15.6/63.4 14.6/79.24 14.7/79.0 13.7/79.10,21,1,34,1,17,2,4
+4,Tine,Quillhold,Innkeeper,Scribe,RoastedLakePerch,InkVial,0,5,161,151,151,13.7/12.6 13.8/79.0 13.9/79.0 14.9/0.0,34,1,72,1,0,4,4
+4,Morrowfast,Cinderhold,MorrowfastOrrit,Weaponsmith,KnotflaxCord,IronSpikeComponent,3,2,361,307,307,3.6/32.22 3.7/33.0 4.7/0.0 5.7/0.0 6.7/0.0 6.6/0.24,22,1,55,1,34,2,4
+5,Cinderhold,Gantry,Weaponsmith,Merchant,IronSpikeComponent,FireClay,2,1,183,99,99,6.6/58.7 6.7/79.0 7.7/0.0 7.8/8.0,55,1,7,1,15,4,4
+5,Sill,Quillhold,Provisioner,Scribe,LampOil,InkVial,3,4,391,383,383,10.10/46.6 11.10/0.8 12.10/0.1 13.10/0.0 14.10/0.0 14.9/0.24,41,1,72,1,34,2,4
+5,Sill,Tally,Provisioner,Merchant,DriedMeat,WardOil,4,1,0,0,170,10.10/46.6 9.10/79.19 10.10/0.24 10.11/2.0 10.12/4.0 10.13/4.0 10.14/6.0,48,1,36,1,0,2,4
+5,Tally,Wellmeet,Merchant,Merchant,SilverSand,PaleSalt,1,13,216,208,208,10.14/10.18 9.14/79.24 8.14/79.24 8.15/79.0 8.16/79.0,8,1,56,1,38,4,3
+5,Sill,Gantry,Farmer,Merchant,EmberwheatSeed,WardOil,2,1,0,0,0,blocked,34,1,34,1,-1,2,4
+5,Tally,Marrowstye,Merchant,Scribe,PaleSalt,InkVial,0,3,273,273,273,10.14/10.18 10.13/26.24 10.12/40.24 11.12/0.11 12.12/0.11,69,1,72,1,52,4,3
+5,Gantry,Posy,Merchant,Innkeeper,FireClay,Honeycomb,1,1,247,187,187,7.8/15.19 7.9/7.0 6.9/79.1 5.9/79.1,7,1,43,1,9,4,1
+5,Sumphold,Tine,Merchant,Innkeeper,SalvagedTimber,RoastedLakePerch,0,0,0,0,0,blocked,21,1,34,1,-1,0,4
+5,Tine,Quillhold,Innkeeper,Scribe,RoastedLakePerch,InkVial,0,4,205,183,183,13.7/16.19 13.8/79.0 13.9/79.0 14.9/0.0,34,1,72,1,0,4,4
+5,Morrowfast,Cinderhold,MorrowfastOrrit,Weaponsmith,KnotflaxCord,IronSpikeComponent,3,2,361,309,309,3.6/32.22 3.7/33.0 4.7/0.0 5.7/0.0 6.7/0.0 6.6/0.24,22,1,55,1,17,2,4
+6,Cinderhold,Gantry,Weaponsmith,Merchant,IronSpikeComponent,FireClay,2,1,183,99,99,6.6/58.7 6.7/79.0 7.7/0.0 7.8/7.0,55,1,7,1,0,4,4
+6,Sill,Quillhold,Provisioner,Scribe,LampOil,InkVial,3,4,390,344,344,10.10/46.6 11.10/0.4 12.10/0.0 13.10/0.0 14.10/0.0 14.9/0.24,41,1,72,1,75,2,4
+6,Sill,Tally,Provisioner,Merchant,DriedMeat,WardOil,3,1,0,0,171,10.10/46.6 9.10/79.19 10.10/0.24 10.11/1.0 10.12/4.0 10.13/4.0 10.14/5.0,48,1,36,1,11,2,4
+6,Tally,Wellmeet,Merchant,Merchant,SilverSand,PaleSalt,1,13,213,157,157,10.14/11.18 9.14/79.24 8.14/79.24 8.15/79.0 8.16/79.0,8,1,56,1,22,4,3
+6,Sill,Gantry,Farmer,Merchant,EmberwheatSeed,WardOil,2,1,342,326,326,10.10/54.8 9.10/79.0 8.10/79.0 7.10/79.0 7.9/79.24 7.8/79.24,34,1,34,1,17,3,4
+6,Tally,Marrowstye,Merchant,Scribe,PaleSalt,InkVial,0,3,283,277,277,10.14/11.18 10.13/25.24 10.12/35.24 11.12/0.11 12.12/0.11,69,1,72,1,16,4,3
+6,Gantry,Posy,Merchant,Innkeeper,FireClay,Honeycomb,1,0,193,133,133,7.8/15.19 7.9/7.0 6.9/79.1 5.9/79.3,7,1,43,1,9,4,2
+6,Sumphold,Tine,Merchant,Innkeeper,SalvagedTimber,RoastedLakePerch,0,0,253,249,249,15.6/69.7 14.6/79.24 14.7/79.0 13.7/79.10,21,1,34,1,0,3,3
+6,Tine,Quillhold,Innkeeper,Scribe,RoastedLakePerch,InkVial,0,4,157,151,151,13.7/11.7 13.8/79.0 13.9/79.0 14.9/0.0,34,1,72,1,0,3,4
+6,Morrowfast,Cinderhold,MorrowfastOrrit,Weaponsmith,KnotflaxCord,IronSpikeComponent,3,2,361,309,309,3.6/32.22 3.7/33.0 4.7/0.0 5.7/0.0 6.7/0.0 6.6/0.24,22,1,55,1,22,2,4
+7,Cinderhold,Gantry,Weaponsmith,Merchant,IronSpikeComponent,FireClay,2,1,181,101,101,6.6/57.7 6.7/79.0 7.7/0.0 7.8/6.0,55,1,7,1,19,4,4
+7,Sill,Quillhold,Provisioner,Scribe,LampOil,InkVial,3,5,391,383,383,10.10/46.6 11.10/0.8 12.10/0.1 13.10/0.0 14.10/0.0 14.9/0.24,41,1,72,1,17,2,4
+7,Sill,Tally,Provisioner,Merchant,DriedMeat,WardOil,4,1,0,0,175,10.10/46.6 11.10/0.8 11.11/0.0 11.12/0.0 10.12/79.1 10.13/79.0 10.14/79.0,48,1,36,1,0,2,4
+7,Tally,Wellmeet,Merchant,Merchant,SilverSand,PaleSalt,1,13,284,232,232,10.14/58.3 9.14/79.24 8.14/79.24 8.15/79.0 8.16/79.0,8,1,56,1,5,4,2
+7,Sill,Gantry,Farmer,Merchant,EmberwheatSeed,WardOil,2,1,0,0,0,blocked,34,1,34,1,-1,3,4
+7,Tally,Marrowstye,Merchant,Scribe,PaleSalt,InkVial,0,5,272,218,218,10.14/58.3 10.13/78.24 10.12/78.24 11.12/0.24 12.12/0.24,69,1,72,1,17,4,3
+7,Gantry,Posy,Merchant,Innkeeper,FireClay,Honeycomb,1,0,0,0,0,blocked,7,1,43,1,-1,4,3
+7,Sumphold,Tine,Merchant,Innkeeper,SalvagedTimber,RoastedLakePerch,0,0,152,148,148,15.6/11.6 14.6/79.24 14.7/79.0 13.7/79.10,21,1,34,1,0,4,4
+7,Tine,Quillhold,Innkeeper,Scribe,RoastedLakePerch,InkVial,0,5,244,144,144,13.7/62.6 13.8/79.0 13.9/79.0 14.9/0.0,34,1,72,1,0,4,4
+7,Morrowfast,Cinderhold,MorrowfastOrrit,Weaponsmith,KnotflaxCord,IronSpikeComponent,3,2,356,308,308,3.6/32.22 3.7/33.0 4.7/0.0 5.7/0.0 6.7/0.0 6.6/0.24,22,1,55,1,13,2,4
+8,Cinderhold,Gantry,Weaponsmith,Merchant,IronSpikeComponent,FireClay,2,1,182,100,100,6.6/58.7 6.7/79.0 7.7/0.0 7.8/7.0,55,1,7,1,0,4,4
+8,Sill,Quillhold,Provisioner,Scribe,LampOil,InkVial,3,4,389,343,343,10.10/46.6 11.10/0.7 12.10/0.0 13.10/0.0 14.10/0.0 14.9/0.24,41,1,72,1,44,2,4
+8,Sill,Tally,Provisioner,Merchant,DriedMeat,WardOil,2,1,0,0,175,10.10/46.6 11.10/0.13 11.11/0.0 11.12/0.0 11.13/0.0 11.14/0.0 10.14/79.9,48,1,36,1,33,2,4
+8,Tally,Wellmeet,Merchant,Merchant,SilverSand,PaleSalt,1,13,279,279,279,10.14/56.3 9.14/79.24 8.14/79.24 8.15/79.0 8.16/79.0,8,1,56,1,17,4,4
+8,Sill,Gantry,Farmer,Merchant,EmberwheatSeed,WardOil,2,1,347,337,337,10.10/60.8 9.10/79.0 8.10/79.0 7.10/79.0 7.9/79.24 7.8/79.24,34,1,34,1,53,2,4
+8,Tally,Marrowstye,Merchant,Scribe,PaleSalt,InkVial,0,3,274,224,224,10.14/56.3 10.13/75.24 10.12/77.24 11.12/0.11 12.12/0.11,69,1,72,1,28,4,4
+8,Gantry,Posy,Merchant,Innkeeper,FireClay,Honeycomb,1,0,0,0,0,blocked,7,1,43,1,-1,4,0
+8,Sumphold,Tine,Merchant,Innkeeper,SalvagedTimber,RoastedLakePerch,0,0,153,149,149,15.6/9.4 14.6/79.24 14.7/79.0 13.7/79.10,21,1,34,1,17,3,3
+8,Tine,Quillhold,Innkeeper,Scribe,RoastedLakePerch,InkVial,0,4,177,101,101,13.7/63.6 13.8/79.0 13.9/79.0 14.9/0.0,34,1,72,1,0,3,4
+8,Morrowfast,Cinderhold,MorrowfastOrrit,Weaponsmith,KnotflaxCord,IronSpikeComponent,3,2,367,313,313,3.6/32.22 3.7/33.0 4.7/0.0 5.7/0.0 6.7/0.0 6.6/0.24,22,1,55,1,19,2,4
+9,Cinderhold,Gantry,Weaponsmith,Merchant,IronSpikeComponent,FireClay,2,1,181,101,101,6.6/58.7 6.7/79.0 7.7/0.0 7.8/9.0,55,1,7,1,0,4,4
+9,Sill,Quillhold,Provisioner,Scribe,LampOil,InkVial,3,3,391,345,345,10.10/46.6 11.10/0.3 12.10/0.1 13.10/0.0 14.10/0.0 14.9/0.24,41,1,72,1,33,2,4
+9,Sill,Tally,Provisioner,Merchant,DriedMeat,WardOil,2,1,0,0,179,10.10/46.6 9.10/79.19 10.10/0.24 10.11/5.0 10.12/5.0 10.13/5.0 10.14/5.0,48,1,36,1,17,2,4
+9,Tally,Wellmeet,Merchant,Merchant,SilverSand,PaleSalt,1,13,224,192,192,10.14/12.3 9.14/79.24 8.14/79.24 8.15/79.0 8.16/79.0,8,1,56,1,14,4,4
+9,Sill,Gantry,Farmer,Merchant,EmberwheatSeed,WardOil,2,1,359,351,351,10.10/70.17 9.10/79.1 8.10/79.0 7.10/79.0 7.9/79.24 7.8/79.24,34,1,34,1,17,2,4
+9,Tally,Marrowstye,Merchant,Scribe,PaleSalt,InkVial,0,4,268,266,266,10.14/12.3 10.13/31.24 10.12/40.24 11.12/0.12 12.12/0.12,69,1,72,1,31,4,3
+9,Gantry,Posy,Merchant,Innkeeper,FireClay,Honeycomb,1,1,224,176,176,7.8/17.19 7.9/9.0 6.9/79.11 5.9/79.11,7,1,43,1,17,4,2
+9,Sumphold,Tine,Merchant,Innkeeper,SalvagedTimber,RoastedLakePerch,0,0,214,198,198,15.6/14.4 14.6/79.24 14.7/79.0 13.7/79.0,21,1,34,1,0,4,4
+9,Tine,Quillhold,Innkeeper,Scribe,RoastedLakePerch,InkVial,0,3,151,143,143,13.7/16.19 13.8/79.0 13.9/79.0 14.9/0.0,34,1,72,1,0,4,4
+9,Morrowfast,Cinderhold,MorrowfastOrrit,Weaponsmith,KnotflaxCord,IronSpikeComponent,3,2,365,311,311,3.6/32.22 3.7/33.0 4.7/0.0 5.7/0.1 6.7/0.0 6.6/0.24,22,1,55,1,17,2,4
+10,Cinderhold,Gantry,Weaponsmith,Merchant,IronSpikeComponent,FireClay,2,1,173,139,139,6.6/58.7 6.7/79.0 7.7/0.0 7.8/54.0,55,1,7,1,26,4,4
+10,Sill,Quillhold,Provisioner,Scribe,LampOil,InkVial,3,3,391,385,385,10.10/46.6 11.10/0.9 12.10/0.0 13.10/0.0 14.10/0.0 14.9/0.24,41,1,72,1,30,2,4
+10,Sill,Tally,Provisioner,Merchant,DriedMeat,WardOil,4,1,0,0,179,10.10/46.6 9.10/79.19 10.10/0.24 10.11/4.0 10.12/4.0 10.13/4.0 10.14/5.0,48,1,36,1,33,2,4
+10,Tally,Wellmeet,Merchant,Merchant,SilverSand,PaleSalt,1,13,225,225,225,10.14/12.3 9.14/79.24 8.14/79.24 8.15/79.0 8.16/79.0,8,1,56,1,36,4,4
+10,Sill,Gantry,Farmer,Merchant,EmberwheatSeed,WardOil,2,1,0,0,0,blocked,34,1,34,1,-1,3,4
+10,Tally,Marrowstye,Merchant,Scribe,PaleSalt,InkVial,0,3,259,251,251,10.14/12.3 10.13/31.24 10.12/35.24 11.12/0.11 12.12/0.11,69,1,72,1,17,4,1
+10,Gantry,Posy,Merchant,Innkeeper,FireClay,Honeycomb,1,0,0,0,0,blocked,7,1,43,1,-1,4,1
+10,Sumphold,Tine,Merchant,Innkeeper,SalvagedTimber,RoastedLakePerch,0,0,253,249,249,15.6/69.7 14.6/79.24 14.7/79.0 13.7/79.10,21,1,34,1,10,3,3
+10,Tine,Quillhold,Innkeeper,Scribe,RoastedLakePerch,InkVial,0,3,218,194,194,13.7/12.6 13.8/79.0 13.9/79.0 14.9/0.0,34,1,72,1,1,3,4
+10,Morrowfast,Cinderhold,MorrowfastOrrit,Weaponsmith,KnotflaxCord,IronSpikeComponent,3,2,367,311,311,3.6/32.22 3.7/33.0 4.7/0.0 5.7/0.0 6.7/0.0 6.6/0.24,22,1,55,1,29,2,4
+11,Cinderhold,Gantry,Weaponsmith,Merchant,IronSpikeComponent,FireClay,2,1,183,99,99,6.6/58.7 6.7/79.0 7.7/0.0 7.8/8.0,55,1,7,1,10,4,4
+11,Sill,Quillhold,Provisioner,Scribe,LampOil,InkVial,3,5,389,345,345,10.10/46.6 11.10/0.1 12.10/0.0 13.10/0.0 14.10/0.0 14.9/0.24,41,1,72,1,17,2,4
+11,Sill,Tally,Provisioner,Merchant,DriedMeat,WardOil,4,1,0,0,175,10.10/46.6 11.10/0.13 11.11/0.0 11.12/0.0 11.13/0.0 11.14/0.0 10.14/79.9,48,1,36,1,0,2,4
+11,Tally,Wellmeet,Merchant,Merchant,SilverSand,PaleSalt,1,13,271,221,221,10.14/56.3 9.14/79.24 8.14/79.24 8.15/79.0 8.16/79.0,8,1,56,1,0,4,4
+11,Sill,Gantry,Farmer,Merchant,EmberwheatSeed,WardOil,2,1,348,322,322,10.10/55.5 9.10/79.0 8.10/79.0 7.10/79.0 7.9/79.24 7.8/79.24,34,1,34,1,27,2,4
+11,Tally,Marrowstye,Merchant,Scribe,PaleSalt,InkVial,0,3,277,225,225,10.14/56.3 10.13/75.24 10.12/75.24 11.12/0.14 12.12/0.11,69,1,72,1,16,4,3
+11,Gantry,Posy,Merchant,Innkeeper,FireClay,Honeycomb,1,0,184,134,134,7.8/15.19 7.9/7.0 6.9/79.13 5.9/79.13,7,1,43,1,31,4,4
+11,Sumphold,Tine,Merchant,Innkeeper,SalvagedTimber,RoastedLakePerch,0,0,244,228,228,15.6/43.4 14.6/79.24 14.7/79.0 13.7/79.0,21,1,34,1,0,3,4
+11,Tine,Quillhold,Innkeeper,Scribe,RoastedLakePerch,InkVial,0,5,150,142,142,13.7/15.19 13.8/79.0 13.9/79.0 14.9/0.0,34,1,72,1,0,4,4
+11,Morrowfast,Cinderhold,MorrowfastOrrit,Weaponsmith,KnotflaxCord,IronSpikeComponent,3,2,361,309,309,3.6/32.22 3.7/33.0 4.7/0.0 5.7/0.0 6.7/0.0 6.6/0.24,22,1,55,1,0,2,4
+12,Cinderhold,Gantry,Weaponsmith,Merchant,IronSpikeComponent,FireClay,2,1,171,139,139,6.6/57.7 6.7/79.0 7.7/0.0 7.8/53.0,55,1,7,1,17,4,4
+12,Sill,Quillhold,Provisioner,Scribe,LampOil,InkVial,3,4,389,381,381,10.10/46.6 11.10/0.8 12.10/0.0 13.10/0.0 14.10/0.0 14.9/0.24,41,1,72,1,67,2,4
+12,Sill,Tally,Provisioner,Merchant,DriedMeat,WardOil,3,1,0,0,173,10.10/46.6 11.10/0.8 11.11/0.0 11.12/0.0 11.13/0.0 11.14/0.0 10.14/79.9,48,1,36,1,23,2,4
+12,Tally,Wellmeet,Merchant,Merchant,SilverSand,PaleSalt,1,13,273,273,273,10.14/58.3 9.14/79.24 8.14/79.24 8.15/79.0 8.16/79.0,8,1,56,1,17,4,4
+12,Sill,Gantry,Farmer,Merchant,EmberwheatSeed,WardOil,2,1,365,309,309,10.10/59.15 9.10/79.0 8.10/79.0 7.10/79.0 7.9/79.24 7.8/79.24,34,1,34,1,18,2,4
+12,Tally,Marrowstye,Merchant,Scribe,PaleSalt,InkVial,0,3,273,221,221,10.14/58.3 10.13/77.24 10.12/78.24 11.12/0.11 12.12/0.11,69,1,72,1,47,4,3
+12,Gantry,Posy,Merchant,Innkeeper,FireClay,Honeycomb,1,0,257,253,253,7.8/61.6 7.9/52.0 6.9/79.10 5.9/79.10,7,1,43,1,38,4,3
+12,Sumphold,Tine,Merchant,Innkeeper,SalvagedTimber,RoastedLakePerch,0,0,211,195,195,15.6/14.7 14.6/79.24 14.7/79.0 13.7/79.0,21,1,34,1,0,3,4
+12,Tine,Quillhold,Innkeeper,Scribe,RoastedLakePerch,InkVial,0,4,199,181,181,13.7/16.19 13.8/79.0 13.9/79.0 14.9/0.0,34,1,72,1,0,4,4
+12,Morrowfast,Cinderhold,MorrowfastOrrit,Weaponsmith,KnotflaxCord,IronSpikeComponent,3,2,362,308,308,3.6/32.22 3.7/33.0 4.7/0.0 5.7/0.0 6.7/0.0 6.6/0.24,22,1,55,1,17,2,4
+13,Cinderhold,Gantry,Weaponsmith,Merchant,IronSpikeComponent,FireClay,2,1,180,102,102,6.6/57.7 6.7/79.0 7.7/0.0 7.8/9.0,55,1,7,1,17,4,4
+13,Sill,Quillhold,Provisioner,Scribe,LampOil,InkVial,3,5,0,339,339,10.10/46.6 11.10/0.9 12.10/0.1 13.10/0.0 14.10/0.0 14.9/0.24,41,1,72,1,17,2,4
+13,Sill,Tally,Provisioner,Merchant,DriedMeat,WardOil,4,1,0,0,172,10.10/46.6 9.10/79.19 10.10/0.24 10.11/4.0 10.12/4.0 10.13/5.0 10.14/6.0,48,1,36,1,41,2,4
+13,Tally,Wellmeet,Merchant,Merchant,SilverSand,PaleSalt,1,13,212,172,172,10.14/12.18 9.14/79.23 8.14/79.24 8.15/79.0 8.16/79.0,8,1,56,1,38,4,4
+13,Sill,Gantry,Farmer,Merchant,EmberwheatSeed,WardOil,2,1,357,333,333,10.10/66.7 9.10/79.1 8.10/79.0 7.10/79.0 7.9/79.24 7.8/79.24,34,1,34,1,23,2,4
+13,Tally,Marrowstye,Merchant,Scribe,PaleSalt,InkVial,0,5,285,277,277,10.14/12.18 10.13/26.24 10.12/35.24 11.12/0.11 12.12/0.11,69,1,72,1,7,4,2
+13,Gantry,Posy,Merchant,Innkeeper,FireClay,Honeycomb,1,1,253,201,201,7.8/17.19 7.9/9.0 6.9/79.1 5.9/79.9,7,1,43,1,9,4,1
+13,Sumphold,Tine,Merchant,Innkeeper,SalvagedTimber,RoastedLakePerch,0,0,151,147,147,15.6/17.7 14.6/79.24 14.7/79.0 13.7/79.10,21,1,34,1,17,3,4
+13,Tine,Quillhold,Innkeeper,Scribe,RoastedLakePerch,InkVial,0,5,186,102,102,13.7/62.6 13.8/79.0 13.9/79.0 14.9/0.0,34,1,72,1,1,4,4
+13,Morrowfast,Cinderhold,MorrowfastOrrit,Weaponsmith,KnotflaxCord,IronSpikeComponent,3,2,366,308,308,3.6/32.22 3.7/33.0 4.7/0.0 5.7/0.0 6.7/0.0 6.6/0.24,22,1,55,1,34,2,4
+14,Cinderhold,Gantry,Weaponsmith,Merchant,IronSpikeComponent,FireClay,2,1,176,92,92,6.6/58.7 6.7/79.0 7.7/0.0 7.8/7.0,55,1,7,1,1,4,4
+14,Sill,Quillhold,Provisioner,Scribe,LampOil,InkVial,3,4,392,338,338,10.10/46.6 11.10/0.8 12.10/0.0 13.10/0.0 14.10/0.0 14.9/0.24,41,1,72,1,74,2,4
+14,Sill,Tally,Provisioner,Merchant,DriedMeat,WardOil,4,1,0,0,174,10.10/46.6 11.10/0.8 11.11/0.0 11.12/0.0 11.13/0.0 11.14/0.0 10.14/79.9,48,1,36,1,14,2,4
+14,Tally,Wellmeet,Merchant,Merchant,SilverSand,PaleSalt,1,13,251,251,251,10.14/57.3 9.14/79.24 8.14/79.24 8.15/79.0 8.16/79.0,8,1,56,1,17,4,4
+14,Sill,Gantry,Farmer,Merchant,EmberwheatSeed,WardOil,2,1,296,288,288,10.10/5.12 9.10/79.1 8.10/79.0 7.10/79.0 7.9/79.24 7.8/79.24,34,1,34,1,30,2,4
+14,Tally,Marrowstye,Merchant,Scribe,PaleSalt,InkVial,0,3,274,228,228,10.14/57.3 10.13/77.24 10.12/78.24 11.12/0.11 12.12/0.11,69,1,72,1,17,4,2
+14,Gantry,Posy,Merchant,Innkeeper,FireClay,Honeycomb,1,0,241,191,191,7.8/15.6 7.9/7.0 6.9/79.14 5.9/79.18,7,1,43,1,40,4,2
+14,Sumphold,Tine,Merchant,Innkeeper,SalvagedTimber,RoastedLakePerch,0,0,267,251,251,15.6/64.7 14.6/79.24 14.7/79.0 13.7/79.0,21,1,34,1,0,2,4
+14,Tine,Quillhold,Innkeeper,Scribe,RoastedLakePerch,InkVial,0,4,146,138,138,13.7/16.19 13.8/79.0 13.9/79.0 14.9/0.0,34,1,72,1,0,4,4
+14,Morrowfast,Cinderhold,MorrowfastOrrit,Weaponsmith,KnotflaxCord,IronSpikeComponent,3,2,369,309,309,3.6/32.22 3.7/33.0 4.7/0.0 5.7/0.0 6.7/0.0 6.6/0.24,22,1,55,1,2,2,4
+15,Cinderhold,Gantry,Weaponsmith,Merchant,IronSpikeComponent,FireClay,2,1,169,139,139,6.6/56.7 6.7/79.0 7.7/0.0 7.8/52.0,55,1,7,1,39,4,4
+15,Sill,Quillhold,Provisioner,Scribe,LampOil,InkVial,3,5,391,337,337,10.10/46.6 11.10/0.8 12.10/0.0 13.10/0.0 14.10/0.0 14.9/0.24,41,1,72,1,28,2,4
+15,Sill,Tally,Provisioner,Merchant,DriedMeat,WardOil,2,1,0,0,170,10.10/46.6 9.10/79.19 10.10/0.24 10.11/4.0 10.12/5.0 10.13/5.0 10.14/5.0,48,1,36,1,21,2,4
+15,Tally,Wellmeet,Merchant,Merchant,SilverSand,PaleSalt,1,13,217,209,209,10.14/10.18 9.14/79.24 8.14/79.24 8.15/79.0 8.16/79.0,8,1,56,1,34,4,2
+15,Sill,Gantry,Farmer,Merchant,EmberwheatSeed,WardOil,2,1,357,305,305,10.10/70.11 9.10/79.0 8.10/79.0 7.10/79.0 7.9/79.24 7.8/79.24,34,1,34,1,9,1,4
+15,Tally,Marrowstye,Merchant,Scribe,PaleSalt,InkVial,0,3,281,271,271,10.14/10.18 10.13/26.24 10.12/26.24 11.12/0.24 12.12/0.24,69,1,72,1,0,4,4
+15,Gantry,Posy,Merchant,Innkeeper,FireClay,Honeycomb,1,1,0,0,0,blocked,7,1,43,1,-1,4,3
+15,Sumphold,Tine,Merchant,Innkeeper,SalvagedTimber,RoastedLakePerch,0,0,174,170,170,15.6/37.6 14.6/79.24 14.7/79.0 13.7/79.10,21,1,34,1,17,3,4
+15,Tine,Quillhold,Innkeeper,Scribe,RoastedLakePerch,InkVial,0,5,178,100,100,13.7/62.6 13.8/79.0 13.9/79.0 14.9/0.0,34,1,72,1,0,4,4
+15,Morrowfast,Cinderhold,MorrowfastOrrit,Weaponsmith,KnotflaxCord,IronSpikeComponent,3,2,363,307,307,3.6/32.22 3.7/33.0 4.7/0.0 5.7/0.0 6.7/0.0 6.6/0.24,22,1,55,1,7,2,4
+16,Cinderhold,Gantry,Weaponsmith,Merchant,IronSpikeComponent,FireClay,2,1,181,101,101,6.6/57.7 6.7/79.0 7.7/0.0 7.8/7.0,55,1,7,1,0,4,4
+16,Sill,Quillhold,Provisioner,Scribe,LampOil,InkVial,3,5,392,342,342,10.10/46.6 11.10/0.9 12.10/0.0 13.10/0.0 14.10/0.0 14.9/0.24,41,1,72,1,41,2,4
+16,Sill,Tally,Provisioner,Merchant,DriedMeat,WardOil,2,1,0,0,170,10.10/46.6 9.10/79.19 10.10/0.24 10.11/2.0 10.12/4.0 10.13/4.0 10.14/5.0,48,1,36,1,30,2,4
+16,Tally,Wellmeet,Merchant,Merchant,SilverSand,PaleSalt,1,13,214,206,206,10.14/10.18 9.14/79.24 8.14/79.24 8.15/79.0 8.16/79.0,8,1,56,1,23,4,3
+16,Sill,Gantry,Farmer,Merchant,EmberwheatSeed,WardOil,2,1,311,285,285,10.10/21.3 9.10/79.0 8.10/79.0 7.10/79.0 7.9/79.24 7.8/79.24,34,1,34,1,10,3,4
+16,Tally,Marrowstye,Merchant,Scribe,PaleSalt,InkVial,0,3,284,270,270,10.14/10.18 10.13/25.24 10.12/35.24 11.12/0.24 12.12/0.24,69,1,72,1,17,4,3
+16,Gantry,Posy,Merchant,Innkeeper,FireClay,Honeycomb,1,0,235,185,185,7.8/16.19 7.9/8.0 6.9/79.11 5.9/79.11,7,1,43,1,17,4,3
+16,Sumphold,Tine,Merchant,Innkeeper,SalvagedTimber,RoastedLakePerch,0,0,230,226,226,15.6/42.3 14.6/79.24 14.7/79.0 13.7/79.10,21,1,34,1,6,1,4
+16,Tine,Quillhold,Innkeeper,Scribe,RoastedLakePerch,InkVial,0,5,161,151,151,13.7/11.7 13.8/79.0 13.9/79.0 14.9/0.0,34,1,72,1,0,4,4
+16,Morrowfast,Cinderhold,MorrowfastOrrit,Weaponsmith,KnotflaxCord,IronSpikeComponent,3,2,362,308,308,3.6/32.22 3.7/33.0 4.7/0.0 5.7/0.0 6.7/0.0 6.6/0.24,22,1,55,1,12,2,4
+17,Cinderhold,Gantry,Weaponsmith,Merchant,IronSpikeComponent,FireClay,2,1,173,139,139,6.6/58.7 6.7/79.0 7.7/0.0 7.8/54.0,55,1,7,1,17,4,4
+17,Sill,Quillhold,Provisioner,Scribe,LampOil,InkVial,3,5,392,342,342,10.10/46.6 11.10/0.9 12.10/0.0 13.10/0.0 14.10/0.0 14.9/0.24,41,1,72,1,28,2,4
+17,Sill,Tally,Provisioner,Merchant,DriedMeat,WardOil,4,1,0,0,179,10.10/46.6 9.10/79.19 10.10/0.24 10.11/3.0 10.12/4.0 10.13/4.0 10.14/4.0,48,1,36,1,0,2,4
+17,Tally,Wellmeet,Merchant,Merchant,SilverSand,PaleSalt,1,13,208,206,206,10.14/12.3 9.14/79.24 8.14/79.24 8.15/79.0 8.16/79.0,8,1,56,1,0,4,2
+17,Sill,Gantry,Farmer,Merchant,EmberwheatSeed,WardOil,2,1,310,256,256,10.10/17.17 9.10/79.0 8.10/79.0 7.10/79.0 7.9/79.24 7.8/78.24,34,1,34,1,52,1,4
+17,Tally,Marrowstye,Merchant,Scribe,PaleSalt,InkVial,0,4,281,275,275,10.14/12.3 10.13/31.24 10.12/35.24 11.12/0.11 12.12/0.11,69,1,72,1,17,4,2
+17,Gantry,Posy,Merchant,Innkeeper,FireClay,Honeycomb,1,0,211,195,195,7.8/62.6 7.9/54.0 6.9/79.1 5.9/79.5,7,1,43,1,16,4,1
+17,Sumphold,Tine,Merchant,Innkeeper,SalvagedTimber,RoastedLakePerch,0,0,206,204,204,15.6/21.6 14.6/79.24 14.7/79.0 13.7/79.11,21,1,34,1,10,4,4
+17,Tine,Quillhold,Innkeeper,Scribe,RoastedLakePerch,InkVial,0,5,151,149,149,13.7/12.6 13.8/79.0 13.9/79.0 14.9/0.0,34,1,72,1,1,4,4
+17,Morrowfast,Cinderhold,MorrowfastOrrit,Weaponsmith,KnotflaxCord,IronSpikeComponent,3,2,365,309,309,3.6/32.22 3.7/33.0 4.7/0.0 5.7/0.0 6.7/0.0 6.6/0.24,22,1,55,1,17,2,4
+18,Cinderhold,Gantry,Weaponsmith,Merchant,IronSpikeComponent,FireClay,2,1,181,101,101,6.6/58.7 6.7/79.0 7.7/0.0 7.8/8.0,55,1,7,1,0,4,4
+18,Sill,Quillhold,Provisioner,Scribe,LampOil,InkVial,3,3,387,337,337,10.10/46.6 11.10/0.8 12.10/0.0 13.10/0.0 14.10/0.0 14.9/0.24,41,1,72,1,34,2,4
+18,Sill,Tally,Provisioner,Merchant,DriedMeat,WardOil,4,1,0,0,173,10.10/46.6 9.10/79.19 10.10/0.24 10.11/3.0 10.12/4.0 10.13/4.0 10.14/5.0,48,1,36,1,17,2,3
+18,Tally,Wellmeet,Merchant,Merchant,SilverSand,PaleSalt,1,13,219,169,169,10.14/12.19 9.14/79.24 8.14/79.24 8.15/79.0 8.16/79.0,8,1,56,1,0,3,3
+18,Sill,Gantry,Farmer,Merchant,EmberwheatSeed,WardOil,2,1,304,290,290,10.10/17.9 9.10/79.1 8.10/79.0 7.10/79.0 7.9/79.24 7.8/79.24,34,1,34,1,36,4,4
+18,Tally,Marrowstye,Merchant,Scribe,PaleSalt,InkVial,0,5,278,276,276,10.14/12.19 10.13/25.24 10.12/40.24 11.12/0.12 12.12/0.11,69,1,72,1,48,3,2
+18,Gantry,Posy,Merchant,Innkeeper,FireClay,Honeycomb,1,1,0,0,0,blocked,7,1,43,1,-1,4,1
+18,Sumphold,Tine,Merchant,Innkeeper,SalvagedTimber,RoastedLakePerch,0,0,241,225,225,15.6/37.5 14.6/79.24 14.7/79.0 13.7/79.0,21,1,34,1,17,4,3
+18,Tine,Quillhold,Innkeeper,Scribe,RoastedLakePerch,InkVial,0,3,142,142,142,13.7/15.19 13.8/79.0 13.9/79.0 14.9/0.0,34,1,72,1,0,3,4
+18,Morrowfast,Cinderhold,MorrowfastOrrit,Weaponsmith,KnotflaxCord,IronSpikeComponent,3,2,361,309,309,3.6/32.22 3.7/33.0 4.7/0.0 5.7/0.0 6.7/0.0 6.6/0.24,22,1,55,1,1,2,4
+19,Cinderhold,Gantry,Weaponsmith,Merchant,IronSpikeComponent,FireClay,2,1,180,102,102,6.6/56.7 6.7/79.0 7.7/0.0 7.8/8.0,55,1,7,1,0,4,4
+19,Sill,Quillhold,Provisioner,Scribe,LampOil,InkVial,3,5,389,345,345,10.10/46.6 11.10/0.3 12.10/0.0 13.10/0.0 14.10/0.0 14.9/0.24,41,1,72,1,31,2,3
+19,Sill,Tally,Provisioner,Merchant,DriedMeat,WardOil,4,1,0,0,178,10.10/46.6 9.10/79.19 10.10/0.24 10.11/1.0 10.12/1.0 10.13/1.0 10.14/4.0,48,1,36,1,0,2,4
+19,Tally,Wellmeet,Merchant,Merchant,SilverSand,PaleSalt,1,13,229,229,229,10.14/11.3 9.14/79.24 8.14/79.24 8.15/79.0 8.16/79.0,8,1,56,1,31,4,4
+19,Sill,Gantry,Farmer,Merchant,EmberwheatSeed,WardOil,2,1,0,0,0,blocked,34,1,34,1,-1,3,4
+19,Tally,Marrowstye,Merchant,Scribe,PaleSalt,InkVial,0,5,275,273,273,10.14/11.3 10.13/30.24 10.12/30.24 11.12/0.11 12.12/0.11,69,1,72,1,34,4,1
+19,Gantry,Posy,Merchant,Innkeeper,FireClay,Honeycomb,1,0,0,0,0,blocked,7,1,43,1,-1,4,2
+19,Sumphold,Tine,Merchant,Innkeeper,SalvagedTimber,RoastedLakePerch,0,0,219,203,203,15.6/20.5 14.6/79.24 14.7/79.0 13.7/79.0,21,1,34,1,0,4,4
+19,Tine,Quillhold,Innkeeper,Scribe,RoastedLakePerch,InkVial,0,5,151,143,143,13.7/16.19 13.8/79.0 13.9/79.0 14.9/0.0,34,1,72,1,11,4,3
+19,Morrowfast,Cinderhold,MorrowfastOrrit,Weaponsmith,KnotflaxCord,IronSpikeComponent,3,2,359,309,309,3.6/32.22 3.7/33.0 4.7/0.0 5.7/0.0 6.7/0.0 6.6/0.24,22,1,55,1,13,2,4
+20,Cinderhold,Gantry,Weaponsmith,Merchant,IronSpikeComponent,FireClay,2,1,174,94,94,6.6/58.7 6.7/79.0 7.7/0.0 7.8/9.0,55,1,7,1,12,4,4
+20,Sill,Quillhold,Provisioner,Scribe,LampOil,InkVial,3,5,391,387,387,10.10/46.6 11.10/0.9 12.10/0.0 13.10/0.0 14.10/0.0 14.9/0.24,41,1,72,1,46,2,4
+20,Sill,Tally,Provisioner,Merchant,DriedMeat,WardOil,4,1,0,0,180,10.10/46.6 9.10/79.19 10.10/0.24 10.11/5.0 10.12/5.0 10.13/5.0 10.14/6.0,48,1,36,1,30,2,4
+20,Tally,Wellmeet,Merchant,Merchant,SilverSand,PaleSalt,1,13,229,175,175,10.14/13.3 9.14/79.24 8.14/79.24 8.15/79.0 8.16/79.0,8,1,56,1,17,4,4
+20,Sill,Gantry,Farmer,Merchant,EmberwheatSeed,WardOil,2,1,329,325,325,10.10/41.17 9.10/79.0 8.10/79.0 7.10/79.0 7.9/79.24 7.8/79.24,34,1,34,1,22,3,4
+20,Tally,Marrowstye,Merchant,Scribe,PaleSalt,InkVial,0,5,270,260,260,10.14/13.3 10.13/32.24 10.12/41.24 11.12/0.24 12.12/0.24,69,1,72,1,0,4,3
+20,Gantry,Posy,Merchant,Innkeeper,FireClay,Honeycomb,1,0,193,139,139,7.8/17.6 7.9/7.0 6.9/79.8 5.9/79.8,7,1,43,1,35,4,2
+20,Sumphold,Tine,Merchant,Innkeeper,SalvagedTimber,RoastedLakePerch,0,0,200,198,198,15.6/66.7 14.6/79.24 14.7/79.0 13.7/79.11,21,1,34,1,0,4,4
+20,Tine,Quillhold,Innkeeper,Scribe,RoastedLakePerch,InkVial,0,5,240,222,222,13.7/61.7 13.8/79.0 13.9/79.0 14.9/0.0,34,1,72,1,0,4,4
+20,Morrowfast,Cinderhold,MorrowfastOrrit,Weaponsmith,KnotflaxCord,IronSpikeComponent,3,2,361,309,309,3.6/32.22 3.7/33.0 4.7/0.0 5.7/0.0 6.7/0.0 6.6/0.24,22,1,55,1,20,2,4
+21,Cinderhold,Gantry,Weaponsmith,Merchant,IronSpikeComponent,FireClay,2,1,174,94,94,6.6/58.7 6.7/79.0 7.7/0.0 7.8/9.0,55,1,7,1,30,4,4
+21,Sill,Quillhold,Provisioner,Scribe,LampOil,InkVial,3,3,392,338,338,10.10/46.6 11.10/0.9 12.10/0.0 13.10/0.0 14.10/0.0 14.9/0.24,41,1,72,1,52,2,3
+21,Sill,Tally,Provisioner,Merchant,DriedMeat,WardOil,3,1,0,0,171,10.10/46.6 9.10/79.19 10.10/0.24 10.11/3.0 10.12/4.0 10.13/4.0 10.14/4.0,48,1,36,1,24,2,4
+21,Tally,Wellmeet,Merchant,Merchant,SilverSand,PaleSalt,1,13,193,181,181,10.14/11.18 9.14/79.24 8.14/79.24 8.15/79.0 8.16/79.0,8,1,56,1,28,4,4
+21,Sill,Gantry,Farmer,Merchant,EmberwheatSeed,WardOil,2,1,350,348,348,10.10/61.12 9.10/79.0 8.10/79.0 7.10/79.0 7.9/79.24 7.8/79.24,34,1,34,1,0,1,4
+21,Tally,Marrowstye,Merchant,Scribe,PaleSalt,InkVial,0,5,285,281,281,10.14/11.18 10.13/24.24 10.12/24.24 11.12/0.11 12.12/0.11,69,1,72,1,17,4,2
+21,Gantry,Posy,Merchant,Innkeeper,FireClay,Honeycomb,1,0,248,202,202,7.8/17.6 7.9/7.0 6.9/79.12 5.9/79.13,7,1,43,1,17,4,3
+21,Sumphold,Tine,Merchant,Innkeeper,SalvagedTimber,RoastedLakePerch,0,0,212,196,196,15.6/15.8 14.6/79.24 14.7/79.0 13.7/79.0,21,1,34,1,17,4,4
+21,Tine,Quillhold,Innkeeper,Scribe,RoastedLakePerch,InkVial,0,3,147,139,139,13.7/15.19 13.8/79.0 13.9/79.0 14.9/0.0,34,1,72,1,0,4,3
+21,Morrowfast,Cinderhold,MorrowfastOrrit,Weaponsmith,KnotflaxCord,IronSpikeComponent,3,2,371,311,311,3.6/32.22 3.7/33.0 4.7/0.0 5.7/0.1 6.7/0.0 6.6/0.24,22,1,55,1,25,2,4

@@ -1,0 +1,31 @@
+NUnitLite 3.14.0 (.NET Standard 2.0)
+Copyright (c) 2023 Charlie Poole, Rob Prouse
+
+Runtime Environment
+   OS Version: macOS 26.0.0
+  CLR Version: 10.0.5
+
+
+Test Discovery
+  Start time: 2026-12-20 08:43:16Z
+    End time: 2026-12-20 08:43:16Z
+    Duration: 0.119 seconds
+
+Test Filters
+    Where: method == SaltExchangeLeavesTheWellKeeperOpenForWaterAndConversation || class == CavesOfOoo.Tests.WellKeeperPurificationDepthTests
+
+=> CavesOfOoo.Tests.TradeFoundingTests.SaltExchangeLeavesTheWellKeeperOpenForWaterAndConversation(7)
+Seed 7, salt at Quartermaster, stocked RainwardBeadTrinket, LiquidFlask, Waterskin, WaterTonic. sill-quillhold 50/50/50 None  (50) · cinderhold-gantry 50/50/50 None  (500) · sill-gantry 50/50/50 None  (500) · sill-tally 50/50/50 None  (550) · tally-wellmeet 50/50 None  · tally-marrowstye 50/50/50 None  (88)
+=> CavesOfOoo.Tests.TradeFoundingTests.SaltExchangeLeavesTheWellKeeperOpenForWaterAndConversation(718)
+Seed 718, salt at Quartermaster, stocked LiquidFlask, Waterskin, WaterTonic, HealingTonic. sill-quillhold 50/50/50 None  (50) · cinderhold-gantry 50/50/50 None  (500) · sill-gantry 50/50/50 None  (500) · sill-tally 50/50/50 None  (550) · tally-wellmeet 50/50 None  · tally-marrowstye 50/50/50 None  (88)
+
+Run Settings
+    Number of Test Workers: 1
+    Internal Trace: Off
+
+Test Run Summary
+  Overall result: Passed
+  Test Count: 34, Passed: 34, Failed: 0, Warnings: 0, Inconclusive: 0, Skipped: 0
+  Start time: 2026-12-20 08:43:16Z
+    End time: 2026-12-20 08:44:19Z
+    Duration: 63.113 seconds

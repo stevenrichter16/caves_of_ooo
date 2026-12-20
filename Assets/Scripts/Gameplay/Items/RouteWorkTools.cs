@@ -29,9 +29,9 @@ namespace CavesOfOoo.Core
             && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked()!=true;
         internal static Func<bool> Identity(Entity e)
         {string id=e.ID,bp=e.BlueprintName;var parts=e.Parts.ToArray();return ()=>e.ID==id && e.BlueprintName==bp && e.Parts.SequenceEqual(parts) && parts.All(p=>p.ParentEntity==e);}
-        internal static void Rows(Entity owner,Entity actor,Zone zone,InventoryActionList rows,IEnumerable<Entry> entries,bool retain,int priority=19,Part packSource=null)
+        internal static void Rows(Entity owner,Entity actor,Zone zone,InventoryActionList rows,IEnumerable<Entry> entries,bool retain,int priority=19,Part packSource=null, Part producer=null)
         {
-            if(rows==null)return;var cache=retain?Menus.GetValue((object)packSource??owner,_=>new Dictionary<string,Entry>()):null;
+            if(rows==null)return;var cache=retain?Menus.GetValue((object)producer??(object)packSource??owner,_=>new Dictionary<string,Entry>()):null;
             var old=cache?.Values.ToArray()??Array.Empty<Entry>();cache?.Clear();
             foreach(var next in entries)
             {
@@ -47,13 +47,23 @@ namespace CavesOfOoo.Core
                 else if(packSource==null)row.AtCell(q.Cell.X,q.Cell.Y);
             }
         }
-        internal static bool Act(Entity owner,GameEvent e,Part packSource=null)
+        internal static bool Act(Entity owner,GameEvent e,Part packSource=null, Part producer=null)
         {
             string command=e.GetStringParameter("Command");
-            if(command==null || !Menus.TryGetValue((object)packSource??owner,out var rows) || !rows.TryGetValue(command,out var q))return false;
+            if(command==null || !Menus.TryGetValue((object)producer??(object)packSource??owner,out var rows) || !rows.TryGetValue(command,out var q))return false;
             rows.Remove(command);var actor=e.GetParameter<Entity>("Actor");var zone=PreparationActions.ZoneFor(e,actor);
             var tx=e.GetParameter<InventoryTransaction>("InventoryTransaction");
-            if(tx==null || q.Actor!=actor || q.Zone!=zone || !q.Before() || !tx.TryClaimAction(actor)
+            if(tx==null || q.Actor!=actor || q.Zone!=zone || !q.Before() || !tx.TryClaimAction(actor)) return false;
+            return Stage(owner, actor, zone, q, tx);
+        }
+
+        // The caller owns one action, either a menu action or an enrolled
+        // worker visit. Both share the same material, location and veto checks.
+        internal static bool Stage(Entity owner, Entity actor, Zone zone, Entry q, InventoryTransaction tx)
+        {
+            if (q == null || tx == null || q.Actor != actor || q.Zone != zone) return false;
+            string command = q.Command ?? q.Key;
+            if (string.IsNullOrEmpty(command)
                 || !tx.TryClaim(actor,actor,command) || !tx.TryClaim(owner,actor,command))return false;
             foreach(var claim in q.Claims.Distinct())if(claim!=actor && claim!=owner && !tx.TryClaim(claim,actor,command))return false;
             if(!q.Before())return false;

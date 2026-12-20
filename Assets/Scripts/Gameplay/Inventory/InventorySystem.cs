@@ -257,7 +257,9 @@ namespace CavesOfOoo.Core
                     for (int i = 0; i < objects.Count; i++)
                         if (objects[i] != actor && objects[i].GetPart<ContainerPart>() != null && !result.Contains(objects[i])
                             && (HeldFixtureActions.IsPlayerHeld(objects[i]) || objects[i].GetPart<DeliveryStoragePart>()?.CanReach(actor, zone) == true
-                                || objects[i].GetPart<PublicCargoStoragePart>()?.CanReach(actor, zone) == true))
+                                || objects[i].GetPart<PublicCargoStoragePart>()?.CanReach(actor, zone) == true
+                                    && CargoPermitPart.Allows(objects[i], actor, CargoUse.Deposit)
+                                    && !objects[i].HasPart<CargoWreckPart>()))
                             result.Add(objects[i]);
                 }
             return result;

@@ -1,0 +1,52 @@
+NUnitLite 3.14.0 (.NET Standard 2.0)
+Copyright (c) 2023 Charlie Poole, Rob Prouse
+
+Runtime Environment
+   OS Version: macOS 26.0.0
+  CLR Version: 10.0.5
+
+
+Test Discovery
+  Start time: 2026-12-20 08:33:49Z
+    End time: 2026-12-20 08:33:49Z
+    Duration: 0.092 seconds
+
+Test Filters
+    Where: method == CheckSubs
+
+Run Settings
+    Number of Test Workers: 1
+    Internal Trace: Off
+
+Test Run Summary
+  Overall result: Passed
+  Test Count: 2, Passed: 2, Failed: 0, Warnings: 0, Inconclusive: 0, Skipped: 0
+  Start time: 2026-12-20 08:33:49Z
+    End time: 2026-12-20 08:35:04Z
+    Duration: 74.574 seconds
+
+Seed 16
+sill-quillhold held Danger · cinderhold-gantry 0/0/0 None  (500) · sill-gantry held Danger · sill-tally 0/0/0 None  (500) · tally-wellmeet 0/0 None  · tally-marrowstye 0/0/0 None  (100) RoadHold:sill-quillhold=Danger RoadHold:sill-gantry=Danger
+Original roster Merchant, Farmer
+sill-quillhold held Danger · cinderhold-gantry 1/1/1 None  (500) · sill-gantry held Danger · sill-tally 1/1/1 None  (501) · tally-wellmeet 1/1 None  · tally-marrowstye 1/1/1 None  (100) RoadHold:sill-quillhold=Danger RoadHold:sill-gantry=Danger
+sill-quillhold held Danger · cinderhold-gantry 2/2/2 None  (500) · sill-gantry held Danger · sill-tally 2/2/2 None  (502) · tally-wellmeet 2/2 None  · tally-marrowstye 2/2/2 None  (100) RoadHold:sill-quillhold=Danger RoadHold:sill-gantry=Danger
+sill-quillhold held Danger · cinderhold-gantry 3/3/3 None  (500) · sill-gantry held Danger · sill-tally 3/3/3 None  (503) · tally-wellmeet 3/3 None  · tally-marrowstye 3/3/3 None  (100) RoadHold:sill-quillhold=Danger RoadHold:sill-gantry=Danger
+sill-quillhold held Danger · cinderhold-gantry 10/10/10 None  (500) · sill-gantry held Danger · sill-tally 10/10/10 None  (510) · tally-wellmeet 10/10 None  · tally-marrowstye 10/10/10 None  (98) RoadHold:sill-quillhold=Danger RoadHold:sill-gantry=Danger
+sill-quillhold held Danger · cinderhold-gantry 20/20/20 None  (500) · sill-gantry held Danger · sill-tally 20/20/20 None  (520) · tally-wellmeet 20/20 None  · tally-marrowstye 20/20/20 None  (95) RoadHold:sill-quillhold=Danger RoadHold:sill-gantry=Danger
+sill-quillhold held Danger · cinderhold-gantry 30/30/30 None  (500) · sill-gantry held Danger · sill-tally 30/30/30 None  (530) · tally-wellmeet 30/30 None  · tally-marrowstye 30/30/30 None  (93) RoadHold:sill-quillhold=Danger RoadHold:sill-gantry=Danger
+sill-quillhold held Danger · cinderhold-gantry 40/40/40 None  (500) · sill-gantry held Danger · sill-tally 40/40/40 None  (540) · tally-wellmeet 40/40 None  · tally-marrowstye 40/40/40 None  (90) RoadHold:sill-quillhold=Danger RoadHold:sill-gantry=Danger
+sill-quillhold held Danger · cinderhold-gantry 50/50/50 None  (500) · sill-gantry held Danger · sill-tally 50/50/50 None  (550) · tally-wellmeet 50/50 None  · tally-marrowstye 50/50/50 None  (88) RoadHold:sill-quillhold=Danger RoadHold:sill-gantry=Danger
+Conserved funds 16500
+
+Seed 20
+sill-quillhold held Danger · cinderhold-gantry 0/0/0 None  (500) · sill-gantry held Danger · sill-tally 0/0/0 None  (500) · tally-wellmeet 0/0 None  · tally-marrowstye 0/0/0 None  (100) RoadHold:sill-quillhold=Danger RoadHold:sill-gantry=Danger
+Original roster Innkeeper, Quartermaster
+sill-quillhold held Danger · cinderhold-gantry 1/1/1 None  (500) · sill-gantry held Danger · sill-tally 1/1/1 None  (501) · tally-wellmeet 1/1 None  · tally-marrowstye 1/1/1 None  (100) RoadHold:sill-quillhold=Danger RoadHold:sill-gantry=Danger
+sill-quillhold held Danger · cinderhold-gantry 2/2/2 None  (500) · sill-gantry held Danger · sill-tally 2/2/2 None  (502) · tally-wellmeet 2/2 None  · tally-marrowstye 2/2/2 None  (100) RoadHold:sill-quillhold=Danger RoadHold:sill-gantry=Danger
+sill-quillhold held Danger · cinderhold-gantry 3/3/3 None  (500) · sill-gantry held Danger · sill-tally 3/3/3 None  (503) · tally-wellmeet 3/3 None  · tally-marrowstye 3/3/3 None  (100) RoadHold:sill-quillhold=Danger RoadHold:sill-gantry=Danger
+sill-quillhold held Danger · cinderhold-gantry 10/10/10 None  (500) · sill-gantry held Danger · sill-tally 10/10/10 None  (510) · tally-wellmeet 10/10 None  · tally-marrowstye 10/10/10 None  (98) RoadHold:sill-quillhold=Danger RoadHold:sill-gantry=Danger
+sill-quillhold held Danger · cinderhold-gantry 20/20/20 None  (500) · sill-gantry held Danger · sill-tally 20/20/20 None  (520) · tally-wellmeet 20/20 None  · tally-marrowstye 20/20/20 None  (95) RoadHold:sill-quillhold=Danger RoadHold:sill-gantry=Danger
+sill-quillhold held Danger · cinderhold-gantry 30/30/30 None  (500) · sill-gantry held Danger · sill-tally 30/30/30 None  (530) · tally-wellmeet 30/30 None  · tally-marrowstye 30/30/30 None  (93) RoadHold:sill-quillhold=Danger RoadHold:sill-gantry=Danger
+sill-quillhold held Danger · cinderhold-gantry 40/40/40 None  (500) · sill-gantry held Danger · sill-tally 40/40/40 None  (540) · tally-wellmeet 40/40 None  · tally-marrowstye 40/40/40 None  (90) RoadHold:sill-quillhold=Danger RoadHold:sill-gantry=Danger
+sill-quillhold held Danger · cinderhold-gantry 50/50/50 None  (500) · sill-gantry held Danger · sill-tally 50/50/50 None  (550) · tally-wellmeet 50/50 None  · tally-marrowstye 50/50/50 None  (88) RoadHold:sill-quillhold=Danger RoadHold:sill-gantry=Danger
+Conserved funds 16590

@@ -205,7 +205,7 @@ namespace CavesOfOoo.Tests
             Assert.That(seller.GetPart<InventoryPart>().Objects.Any(item => item.BlueprintName == "PaleSalt"), Is.True);
             var site = manager.SettlementManager.GetSite(zone.ZoneID, "Scales");
             Assert.That(site.Stage, Is.EqualTo(RepairStage.TemporarilyPurified));
-            Assert.That(site.RelapseAtTurn - site.ResolvedAtTurn, Is.EqualTo(1800));
+            Assert.That(site.RelapseAtTurn - site.ResolvedAtTurn, Is.EqualTo(WorldClock.DayLengthTicks * 3 / 2));
             Assert.That(offer.Wanted(grit), Is.False);
             Assert.That(BarterDeal.Units(grit), Is.EqualTo(1));
             Assert.That(PlaceConsequences.PriceModifier(buyer), Is.EqualTo(0.97).Within(0.0001));

@@ -1,0 +1,29 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-network-pre5k1l7/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="60" result="Passed" start-time="2026-12-20T15:09:46.7680390Z" end-time="2026-12-20T15:16:27.1136960Z" duration="400.340203" total="1" passed="1" failed="0" inconclusive="0" skipped="0" warnings="0" asserts="160" random-seed="382155378">
+  <command-line><![CDATA[/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-network-pre5k1l7/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --result=RenewalRange.xml --where "method == RenewalRange"]]></command-line>
+  <filter>
+    <method>RenewalRange</method>
+  </filter>
+  <test-suite type="Assembly" id="1076" name="EditModeRunner.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-network-pre5k1l7/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="60" result="Passed" start-time="2026-12-20T15:09:46.7680390Z" end-time="2026-12-20T15:16:27.1136960Z" duration="400.340203" total="1" passed="1" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="160">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-network-pre5k1l7" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-network-pre5k1l7" />
+    </settings>
+    <properties>
+      <property name="_PID" value="10757" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <test-suite type="TestSuite" id="1077" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="60" result="Passed" start-time="2026-12-20T15:09:46.7697400Z" end-time="2026-12-20T15:16:27.1136840Z" duration="400.338566" total="1" passed="1" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="160">
+      <test-suite type="TestSuite" id="1078" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="60" result="Passed" start-time="2026-12-20T15:09:46.7698510Z" end-time="2026-12-20T15:16:27.1136490Z" duration="400.338418" total="1" passed="1" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="160">
+        <test-suite type="TestFixture" id="1000" name="TradeFoundingTests" fullname="CavesOfOoo.Tests.TradeFoundingTests" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="44" result="Passed" start-time="2026-12-20T15:09:46.7701990Z" end-time="2026-12-20T15:16:27.1131480Z" duration="400.337571" total="1" passed="1" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="160">
+          <test-case id="1008" name="RenewalRange" fullname="CavesOfOoo.Tests.TradeFoundingTests.RenewalRange" methodname="RenewalRange" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="724495615" result="Passed" start-time="2026-12-20T15:09:46.7711480Z" end-time="2026-12-20T15:16:27.1085940Z" duration="400.332364" asserts="160">
+            <properties>
+              <property name="Timeout" value="1800000" />
+            </properties>
+          </test-case>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

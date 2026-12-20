@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="4" result="Passed" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-20 16:24:25Z" end-time="2026-12-20 16:24:53Z" duration="27.676272">
+  <test-suite type="TestSuite" id="1000" name="caves-of-ooo" fullname="caves-of-ooo" runstate="Runnable" testcasecount="51310" result="Passed" start-time="2026-12-20 16:24:25Z" end-time="2026-12-20 16:24:53Z" duration="27.676272" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="62388" name="EditModeTests.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-decade-native-dqzTGi/Library/ScriptAssemblies/EditModeTests.dll" runstate="Runnable" testcasecount="51310" result="Passed" start-time="2026-12-20 16:24:26Z" end-time="2026-12-20 16:24:53Z" duration="27.235732" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="23042" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="62389" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="51310" result="Passed" start-time="2026-12-20 16:24:26Z" end-time="2026-12-20 16:24:53Z" duration="26.876030" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="62390" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="51310" result="Passed" start-time="2026-12-20 16:24:27Z" end-time="2026-12-20 16:24:53Z" duration="26.296416" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="12919" name="TradeFoundingTests" fullname="CavesOfOoo.Tests.TradeFoundingTests" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="120" result="Passed" start-time="2026-12-20 16:24:27Z" end-time="2026-12-20 16:24:53Z" duration="25.807335" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="ParameterizedMethod" id="12925" name="BenchmarkUnityContinue" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkUnityContinue" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-20 16:24:27Z" end-time="2026-12-20 16:24:53Z" duration="25.803431" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="12921" name="BenchmarkUnityContinue(17)" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkUnityContinue(17)" methodname="BenchmarkUnityContinue" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="686701132" result="Passed" start-time="2026-12-20 16:24:27Z" end-time="2026-12-20 16:24:34Z" duration="6.576999" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+[Conversation] Loaded 80 conversations from 31 files.
+[StoryletRegistry] Loaded 31 storylet(s).
+]]></output>
+              </test-case>
+              <test-case id="12922" name="BenchmarkUnityContinue(18)" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkUnityContinue(18)" methodname="BenchmarkUnityContinue" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="368919992" result="Passed" start-time="2026-12-20 16:24:34Z" end-time="2026-12-20 16:24:40Z" duration="6.418227" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+              <test-case id="12923" name="BenchmarkUnityContinue(19)" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkUnityContinue(19)" methodname="BenchmarkUnityContinue" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="396366905" result="Passed" start-time="2026-12-20 16:24:40Z" end-time="2026-12-20 16:24:47Z" duration="6.541060" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+              <test-case id="12924" name="BenchmarkUnityContinue(21)" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkUnityContinue(21)" methodname="BenchmarkUnityContinue" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1573416610" result="Passed" start-time="2026-12-20 16:24:47Z" end-time="2026-12-20 16:24:53Z" duration="6.262479" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+<b><color=#2EA3FF>MCP-FOR-UNITY</color></b>: [TestRunnerNoThrottle] Restored Interaction Mode after test run.
+Saving results to: /Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -73,7 +73,7 @@ namespace CavesOfOoo.Core
         public static DestroyVerdict Damage(Entity target, int amount, Entity source, Zone zone)
             => ApplyStructuralDamage(target, amount, source, zone, narrateStrike: true);
 
-        static DestroyVerdict ApplyStructuralDamage(Entity target, int amount, Entity source, Zone zone, bool narrateStrike)
+        static DestroyVerdict ApplyStructuralDamage(Entity target, int amount, Entity source, Zone zone, bool narrateStrike, int guard = 0)
         {
             if (target == null) return DestroyVerdict.NoTarget;
             if (target.HasTag("Creature")) return DestroyVerdict.Living;
@@ -90,7 +90,7 @@ namespace CavesOfOoo.Core
             // Hardness never fully absorbs: a hit that connects always does
             // something, or a stone wall becomes literally unbreakable by
             // arithmetic rather than by design.
-            int applied = amount - part.Hardness;
+            int applied = amount - part.Hardness - guard;
             if (applied < 1) applied = 1;
 
             part.HP -= applied;
@@ -197,6 +197,15 @@ namespace CavesOfOoo.Core
             // including a due kitchen meal's creation before contents spill.
             if (part != null) part.Gone = true;
 
+            bool freight = target.HasPart<PublicCargoStoragePart>();
+            bool observed = CargoCustody.Observed(target, zone);
+            if (target.HasPart<RoadsideOfferPart>()) Inventory.InventoryTransaction.BeforeCustodyLoss(target);
+            if (freight)
+            {
+                Inventory.InventoryTransaction.BeforeCustodyLoss(target);
+                CargoSledSupport.Separate(target);
+                DragSystem.DetachRemovedEntity(target);
+            }
             KitchenBatchPart.BeforeOwnerInvalidated(target, zone);
 
             // Position must be read BEFORE removal — it is where the
@@ -205,6 +214,7 @@ namespace CavesOfOoo.Core
 
             var level = zone?.LevelOf(target) ?? WalkLevel.Ground;
             int spilled = SpillContents(target, zone, x, y, level);
+            bool stranded = freight && CargoCustody.RetainBlocked(target, zone);
 
             // Not vetoable — this is notification that it HAS happened, so
             // listeners can react without being able to rewrite history.
@@ -216,7 +226,7 @@ namespace CavesOfOoo.Core
             target.FireEventAndRelease(destroyed);
 
             string name = target.GetDisplayName();
-            zone?.RemoveEntity(target);
+            if (!stranded) zone?.RemoveEntity(target);
 
             // Wreckage AFTER removal, so the replacement is not competing
             // with the thing it replaces for the same cell.
@@ -224,13 +234,13 @@ namespace CavesOfOoo.Core
             // Plant walls inherit the stone Wall default, including in old saves.
             if (wreckage == "Rubble" && target.HasTag("Wall") && target.HasTag("Vegetation")
                 && target.GetPart<MaterialPart>()?.MaterialID == "Plant") wreckage = null;
-            if (!string.IsNullOrEmpty(wreckage) && zone != null && x >= 0)
+            if (!stranded && !string.IsNullOrEmpty(wreckage) && zone != null && x >= 0)
                 BuilderSpawn.TryPlace(zone, EntityFactoryRef, wreckage, x, y, level);
 
             if (x >= 0 && y >= 0)
                 ZoneRenderHooks.MarkCellDirty(x, y, "Destruction");
 
-            MessageLog.Add($"{name} is destroyed.");
+            if (observed) MessageLog.Add(stranded ? "The wreck still holds some goods." : $"{name} is destroyed.");
             Record("Destroyed", target, source,
                 new { blueprintName = target.BlueprintName, cause, spilled, wreckage });
 
@@ -277,17 +287,25 @@ namespace CavesOfOoo.Core
                     takeDamage.SetParameter("Source", (object)source);
                     takeDamage.SetParameter("Amount", damage.Amount);
                     takeDamage.SetParameter("Damage", (object)damage);
-                    target.FireEventAndRelease(takeDamage);
+                    bool allowed = target.FireEventAndRelease(takeDamage);
+                    if ((!allowed && (target.HasPart<CargoFittingsPart>() || target.HasPart<PublicCargoStoragePart>()))
+                        || target.GetPart<DestructiblePart>() != part || part.Gone) return 0;
                     int amount = System.Math.Max(0, damage.Amount);
                     if (amount <= 0) return 0;
 
                     int before = part.HP;
                     SpellFxCapture.Target(zone, target);
-                    var verdict = ApplyStructuralDamage(target, amount, source, zone, narrateStrike);
+                    var verdict = ApplyStructuralDamage(target, amount, source, zone, narrateStrike, CargoProtectionRules.Cover(target, damage));
                     SpellFxCapture.RecordDamage(zone, target, System.Math.Max(0, before - part.HP),
                         resisted: verdict != DestroyVerdict.Damaged && verdict != DestroyVerdict.Destroyed);
                     return System.Math.Max(0, before - part.HP);
                 }
+            }
+
+            if (CargoProtectionRules.Runners(target))
+            {
+                CargoProtectionRules.HitRunners(target, damage, source, zone);
+                return 0;
             }
 
             int hpBefore = target.GetStatValue("Hitpoints", 0);
@@ -318,6 +336,7 @@ namespace CavesOfOoo.Core
 
         internal static void StrikeStructure(Entity target, Entity striker, Zone zone, System.Random rng, MeleeWeaponPart naturalWeapon)
         {
+            if (CargoProtectionRules.Runners(target) && !CargoProtectionRules.CanStrikeRunners(target, striker, zone)) return;
             var blow = new Damage(ComputeStructuralBlow(striker, rng, naturalWeapon));
             if (string.IsNullOrWhiteSpace(naturalWeapon?.Attributes)) blow.AddAttribute("Bludgeoning");
             else
@@ -420,12 +439,13 @@ namespace CavesOfOoo.Core
                 if (item == null) continue;
                 if (!zone.AddEntity(item, x, y, level)) continue;
                 container.Contents.RemoveAt(i);
+                if (target.HasPart<PublicCargoStoragePart>()) CargoCustody.MarkLanding(item);
                 var physics = item.GetPart<PhysicsPart>();
                 if (physics != null) physics.InInventory = null;
                 count++;
             }
 
-            if (count > 0)
+            if (count > 0 && CargoCustody.Observed(target, zone))
             {
                 string surface = level == WalkLevel.Upper ? "paving" : "ground";
                 MessageLog.Add(count == 1

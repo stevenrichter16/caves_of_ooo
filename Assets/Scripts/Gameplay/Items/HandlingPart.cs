@@ -45,7 +45,8 @@ namespace CavesOfOoo.Core
 
             var box = load.GetPart<ContainerPart>();
             var cargo = load.GetPart<ContainerLoadPart>();
-            if (box?.IsLocked == true || cargo != null && (cargo.ParentEntity != load || box?.ParentEntity != load)
+            if (!CargoPermitPart.Allows(load, context.Viewer, CargoUse.Open)
+                || box?.IsLocked == true || cargo != null && (cargo.ParentEntity != load || box?.ParentEntity != load)
                 || load.GetPart<SledLoadPart>() is SledLoadPart link && !CargoSledSupport.Paired(load, link.Sled))
                 return null;
 

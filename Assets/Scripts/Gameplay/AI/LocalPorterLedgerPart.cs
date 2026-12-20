@@ -751,7 +751,8 @@ namespace CavesOfOoo.Core
         public override string Name => "LocalPorterReservation";
         public Entity Ledger;
         public string OrderID;
-        public static bool Blocks(Entity item) => item?.HasPart<LocalPorterReservationPart>() == true;
+        public static bool Blocks(Entity item) => item?.HasPart<LocalPorterReservationPart>() == true
+            || CommercialLotPart.Held(item);
         public override bool HandleEvent(GameEvent e) => e.ID != "CanBeTraded";
     }
 }

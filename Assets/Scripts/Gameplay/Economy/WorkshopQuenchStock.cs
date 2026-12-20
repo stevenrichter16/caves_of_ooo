@@ -49,6 +49,7 @@ namespace CavesOfOoo.Core
 
         /// <summary>The most unspent quenching stock a workshop will commission at once.</summary>
         public const int Commission = 3;
+        internal const string Purpose = "workshop.quench";
         internal const string OreCounterAdvice = "Sell choir-iron ore at the weaponsmith’s counter.";
 
         // The daily lot includes the smith's ration of dry knotflax chaff. Fire-moss
@@ -120,7 +121,13 @@ namespace CavesOfOoo.Core
         /// Units of quenching stock this shop would still commission: what is left of
         /// <see cref="Commission"/> after what it holds and what is already on the road.
         /// </summary>
-        public static int Room(Entity merchant) => (int)Math.Max(0L, Commission - (long)Held(merchant) - InTransit(merchant));
+        internal static int LocalRoom(Entity merchant) =>
+            (int)Math.Max(0L, Commission - (long)Held(merchant) - InTransit(merchant));
+
+        // Keep the recipe's local pickup priority separate. An expected delivery
+        // takes room in the commission but is never an ingredient on the bench.
+        public static int Room(Entity merchant) => merchant == null ? Commission
+            : Math.Max(0, LocalRoom(merchant) - CommercialNeed.Inbound(merchant, Purpose));
 
         /// <summary>
         /// The units a porter order may book in one go. A quenching order is held to what

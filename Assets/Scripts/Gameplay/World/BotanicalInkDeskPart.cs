@@ -16,7 +16,7 @@ namespace CavesOfOoo.Core
         public const string PrepareMeasuredCommand = "PrepareBotanicalMeasuredInk";
         private const string LegacyVial = "InkVial", MeasuredVial = "WritingInkVial";
         public const int Fee=3;
-        const int PulpRequired = 2, ResinRequired = 1;
+        internal const int PulpRequired = 2, ResinRequired = 1;
         const string AttendantUnavailable = "The desk needs its attendant beside it.";
         public Entity Worker;
         public string WorkerID="",ZoneID="",DeskID="";
@@ -118,7 +118,7 @@ namespace CavesOfOoo.Core
             return default;
         }
 
-        static bool CanSpend(Entity actor, InventoryPart pack, Entity item) =>
+        internal static bool CanSpend(Entity actor, InventoryPart pack, Entity item) =>
             InkActionRules.Carried(actor, pack, item) && pack.CanConsumeOne(item) && !LocalPorterReservationPart.Blocks(item);
 
         static List<Entity> SelectPayment(Entity actor, InventoryPart pack, out long pulp, out long resin)
@@ -210,7 +210,7 @@ namespace CavesOfOoo.Core
                     LiquidId: MeasuredGrimoireInk.LiquidId } liquid && liquid.ParentEntity == output
                 && output.Parts.Count(part => part is LiquidVesselPart) == 1;
 
-        static bool FreshInk(Entity output, string blueprint)
+        internal static bool FreshInk(Entity output, string blueprint)
         {
             var physical=output?.GetPart<PhysicsPart>();var stack=output?.GetPart<StackerPart>();var ink=output?.GetPart<InkVialPart>();
             return output!=null&&output.BlueprintName==blueprint&&!string.IsNullOrEmpty(output.ID)&&output.HasTag("Item")

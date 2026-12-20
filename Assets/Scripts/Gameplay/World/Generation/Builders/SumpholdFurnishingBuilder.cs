@@ -153,6 +153,7 @@ namespace CavesOfOoo.Core
             crate.AddPart(new HandlingPart { Weight = CargoShellWeight, Carryable = false, Throwable = false, BulkClass = "Massive" });
             crate.AddPart(new ContainerLoadPart());
             crate.AddPart(new PublicCargoStoragePart());
+            crate.AddPart(new CargoFittingsPart());
             crate.GetPart<ExaminablePart>().Description = "The yard leaves its spare timber here for anyone who can use it. Take the loose stock, or haul the whole crate to dry ground nearer the road and keep it there as storage.";
         }
 

@@ -50,7 +50,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
                     "Drop requires a valid item.");
             }
 
-            if (LocalPorterReservationPart.Blocks(_item))
+            if (LocalPorterReservationPart.Blocks(_item) && !CommercialLotPart.Movable(_item))
                 return InventoryValidationResult.Invalid(InventoryValidationErrorCode.BlockedByRule, "That box is reserved for a delivery.");
             if (!context.Inventory.Contains(_item))
             {
@@ -114,7 +114,13 @@ namespace CavesOfOoo.Core.Inventory.Commands
                 return Interrupted();
 
             var source = InventoryTransferSnapshot.Capture(inventory);
-            transaction.Do(apply: null, undo: source.Restore);
+            bool marked = _item.HasPart<CommercialLotPart>();
+            bool relocated = false;
+            transaction.Do(apply: null, undo: () =>
+            {
+                if (relocated) source.RestoreExcept(new System.Collections.Generic.HashSet<Entity> { _item });
+                else source.Restore();
+            });
             if (!source.Apply(() => inventory.RemoveObject(_item)))
             {
                 return InventoryCommandResult.Fail(
@@ -132,7 +138,12 @@ namespace CavesOfOoo.Core.Inventory.Commands
             }
             transaction.Do(
                 apply: null,
-                undo: () => zone.RemoveEntity(_item));
+                undo: () =>
+                {
+                    relocated = marked && (zone.GetEntityCell(_item) != cell || physics?.InInventory != null
+                        || physics?.Equipped != null);
+                    if (!relocated) zone.RemoveEntity(_item);
+                });
 
             if (_item.BlueprintName == "PeatlanternCup")
                 transaction.AfterCommit(() => EntityVisualHooks.EmitTool(actor,zone,cell,ToolGesture.PlaceLantern));

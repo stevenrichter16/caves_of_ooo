@@ -1,0 +1,38 @@
+NUnitLite 3.14.0 (.NET Standard 2.0)
+Copyright (c) 2023 Charlie Poole, Rob Prouse
+
+Runtime Environment
+   OS Version: macOS 26.0.0
+  CLR Version: 10.0.5
+
+Test Files
+    /private/tmp/trade-gantry.c95NolFS/bin/Debug/net8.0/EditModeRunner.dll
+
+Test Discovery
+  Start time: 2026-12-20 07:53:22Z
+    End time: 2026-12-20 07:53:22Z
+    Duration: 0.046 seconds
+
+Test Filters
+    Where: class == CavesOfOoo.Tests.GantryTradeTests
+
+=> CavesOfOoo.Tests.GantryTradeTests.BothServicesOperateWithoutAPlayerPurchase(False)
+cinderhold-gantry 1/1, None, worker Overworld.6.6.0 , produced 1, payer 500, sill-gantry 1/1, None, worker Overworld.10.10.0 , produced 1, payer 500 case 1 light 1
+cinderhold-gantry 15/15, None, worker Overworld.6.6.0 , produced 15, payer 500, sill-gantry 15/15, None, worker Overworld.10.10.0 , produced 15, payer 500 case 15 light 15
+=> CavesOfOoo.Tests.GantryTradeTests.BothServicesOperateWithoutAPlayerPurchase(True)
+sill-quillhold 2/2, None, worker Overworld.10.10.0 0, produced 2, payer 77, cinderhold-gantry 1/1, None, worker Overworld.6.6.0 , produced 1, payer 500, sill-gantry 1/1, None, worker Overworld.10.10.0 0, produced 2, payer 500 case 1 light 1
+sill-quillhold 16/16, None, worker Overworld.10.10.0 0, produced 30, payer 35, cinderhold-gantry 15/15, None, worker Overworld.6.6.0 , produced 15, payer 500, sill-gantry 15/15, None, worker Overworld.10.10.0 0, produced 30, payer 500 case 15 light 15
+
+Run Settings
+    Number of Test Workers: 1
+    Work Directory: /private/tmp/trade-gantry.c95NolFS
+    Internal Trace: Off
+
+Test Run Summary
+  Overall result: Passed
+  Test Count: 10, Passed: 10, Failed: 0, Warnings: 0, Inconclusive: 0, Skipped: 0
+  Start time: 2026-12-20 07:53:22Z
+    End time: 2026-12-20 07:53:39Z
+    Duration: 16.414 seconds
+
+Results (nunit3) saved as /private/tmp/trade-gantry.c95NolFS/test.xml

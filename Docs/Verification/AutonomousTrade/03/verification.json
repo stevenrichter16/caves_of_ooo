@@ -1,0 +1,40 @@
+{
+  "revision": "c1435edc6cf5be11eecf85bf0261fb3d80825410",
+  "passed": {
+    "canonical": "SurveyTerrain",
+    "consume": "SurveySentinel",
+    "control": "SurveySentinel",
+    "footprint": "SurveyFootprint",
+    "forward": "SurveyTerrain",
+    "geometry": "SurveyGeometry",
+    "network": "SurveyEndpoints",
+    "pair": "SurveyEndpoints",
+    "reverse": "SurveyTerrain",
+    "sentinel-canonical": "SurveyTerrain",
+    "sentinel-forward": "SurveyTerrain",
+    "sentinel-reverse": "SurveyTerrain",
+    "start": "SurveyEndpoints",
+    "surveyed": "SurveyFootprint"
+  },
+  "liveBeforeInspection": {
+    "nextEntity": 2986,
+    "nextBody": 22,
+    "messages": 0,
+    "active": "Overworld.10.10.0",
+    "tick": 0,
+    "zones": [
+      {
+        "ZoneID": "Overworld.10.10.0",
+        "upper": false,
+        "entities": 2628
+      }
+    ],
+    "visited": 0
+  },
+  "liveAndThirdShopDigest": {
+    "control": "16354596fdbc10fec10ebace979ceb4342df2c9cf2c64207f14db21424548091",
+    "consume": "16354596fdbc10fec10ebace979ceb4342df2c9cf2c64207f14db21424548091"
+  },
+  "sentinelDifferences": [],
+  "terrainDifferences": []
+}

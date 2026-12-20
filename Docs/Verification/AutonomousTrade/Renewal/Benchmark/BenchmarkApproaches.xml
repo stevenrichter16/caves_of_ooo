@@ -1,0 +1,31 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-network-51kns5t2/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="66" result="Passed" start-time="2026-12-20T15:36:43.1283700Z" end-time="2026-12-20T15:42:06.2791490Z" duration="323.145027" total="5" passed="5" failed="0" inconclusive="0" skipped="0" warnings="0" asserts="70" random-seed="653010644">
+  <command-line><![CDATA[/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-network-51kns5t2/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --result=BenchmarkApproaches.xml --where "method == BenchmarkApproaches"]]></command-line>
+  <filter>
+    <method>BenchmarkApproaches</method>
+  </filter>
+  <test-suite type="Assembly" id="1083" name="EditModeRunner.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-network-51kns5t2/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="66" result="Passed" start-time="2026-12-20T15:36:43.1283700Z" end-time="2026-12-20T15:42:06.2791490Z" duration="323.145027" total="5" passed="5" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="70">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-network-51kns5t2" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-network-51kns5t2" />
+    </settings>
+    <properties>
+      <property name="_PID" value="15782" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <test-suite type="TestSuite" id="1084" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="66" result="Passed" start-time="2026-12-20T15:36:43.1315670Z" end-time="2026-12-20T15:42:06.2791390Z" duration="323.141833" total="5" passed="5" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="70">
+      <test-suite type="TestSuite" id="1085" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="66" result="Passed" start-time="2026-12-20T15:36:43.1318400Z" end-time="2026-12-20T15:42:06.2790520Z" duration="323.141475" total="5" passed="5" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="70">
+        <test-suite type="TestFixture" id="1000" name="TradeFoundingTests" fullname="CavesOfOoo.Tests.TradeFoundingTests" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="50" result="Passed" start-time="2026-12-20T15:36:43.1324740Z" end-time="2026-12-20T15:42:06.2789900Z" duration="323.140779" total="5" passed="5" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="70">
+          <test-suite type="ParameterizedMethod" id="1017" name="BenchmarkApproaches" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkApproaches" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-20T15:36:43.1343820Z" end-time="2026-12-20T15:42:06.2786050Z" duration="323.138486" total="5" passed="5" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="70">
+            <test-case id="1012" name="BenchmarkApproaches(6)" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkApproaches(6)" methodname="BenchmarkApproaches" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1698631642" result="Passed" start-time="2026-12-20T15:36:43.1344840Z" end-time="2026-12-20T15:37:35.3127960Z" duration="52.177415" asserts="13" />
+            <test-case id="1013" name="BenchmarkApproaches(16)" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkApproaches(16)" methodname="BenchmarkApproaches" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1151860659" result="Passed" start-time="2026-12-20T15:37:35.3141310Z" end-time="2026-12-20T15:38:39.1533780Z" duration="63.838114" asserts="13" />
+            <test-case id="1014" name="BenchmarkApproaches(20)" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkApproaches(20)" methodname="BenchmarkApproaches" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="298535576" result="Passed" start-time="2026-12-20T15:38:39.1634950Z" end-time="2026-12-20T15:39:53.6263520Z" duration="74.461535" asserts="13" />
+            <test-case id="1015" name="BenchmarkApproaches(1729)" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkApproaches(1729)" methodname="BenchmarkApproaches" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1194890492" result="Passed" start-time="2026-12-20T15:39:53.6265730Z" end-time="2026-12-20T15:41:01.3459010Z" duration="67.718126" asserts="13" />
+            <test-case id="1016" name="BenchmarkApproaches(11)" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkApproaches(11)" methodname="BenchmarkApproaches" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="416335111" result="Passed" start-time="2026-12-20T15:41:01.3494480Z" end-time="2026-12-20T15:42:06.2777950Z" duration="64.927194" asserts="18" />
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

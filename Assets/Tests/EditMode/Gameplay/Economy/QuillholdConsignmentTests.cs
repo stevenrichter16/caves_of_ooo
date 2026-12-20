@@ -77,8 +77,10 @@ namespace CavesOfOoo.Tests
         {
             var e = Scribe(); var s = Start(e); var ids = s.Specials.ToArray(); State(Lit);
             StringAssert.Contains("next consignment", MerchantStockService.ProjectBenefit(e));
-            MerchantStockService.Reconcile(e, Zone, 11); CollectionAssert.AreEqual(ids, s.Specials); Assert.False(s.BonusApplied);
-            Assert.True(MerchantStockService.Reconcile(e, Zone, 1210)); Assert.True(s.BonusApplied); Assert.AreEqual(3, s.Specials.Count);
+            MerchantStockService.Reconcile(e, Zone, 10 + WorldClock.DayLengthTicks - 1);
+            CollectionAssert.AreEqual(ids, s.Specials); Assert.False(s.BonusApplied);
+            Assert.AreEqual(0, s.Generation); Assert.AreEqual(10, s.LastSpecialTick);
+            Assert.True(MerchantStockService.Reconcile(e, Zone, 10 + WorldClock.DayLengthTicks)); Assert.True(s.BonusApplied); Assert.AreEqual(3, s.Specials.Count);
             Assert.AreEqual(1, s.Specials.Count(i => i.BlueprintName == "DryingBreezeGrimoire"));
             StringAssert.Contains("included", MerchantStockService.ProjectBenefit(e));
         }
@@ -102,7 +104,7 @@ namespace CavesOfOoo.Tests
             var e = Scribe(); var s = Start(e); var seen = new HashSet<string>(); string previous = null;
             for (int n = 0; n < 4; n++)
             {
-                if (n > 0) Assert.True(MerchantStockService.Reconcile(e, Zone, 10 + 1200 * n));
+                if (n > 0) Assert.True(MerchantStockService.Reconcile(e, Zone, 10 + WorldClock.DayLengthTicks * n));
                 Assert.AreNotEqual(previous, s.SelectionRaw); previous = s.SelectionRaw;
                 foreach (var item in s.Specials) { seen.Add(item.BlueprintName); Assert.True(MerchantStockService.IsSpecial(e, item)); }
             }
@@ -156,23 +158,23 @@ namespace CavesOfOoo.Tests
         {
             var e = Scribe(); var s = Start(e); var ids = s.Specials.ToArray(); State(Lit); var oil = Carry("LampOil");
             e.GetPart<InventoryPart>().MaxWeight = 0;
-            Assert.False(MerchantStockService.Reconcile(e, Zone, 1210)); CollectionAssert.AreEqual(ids, s.Specials); Assert.Contains(oil, Pack.Objects);
+            Assert.False(MerchantStockService.Reconcile(e, Zone, 10 + WorldClock.DayLengthTicks)); CollectionAssert.AreEqual(ids, s.Specials); Assert.Contains(oil, Pack.Objects);
             Assert.AreEqual(10, s.LastSpecialTick);
         }
         [Test] public void BothProjectMessagesFitTheReservedStatusLine()
         {
             var e = Scribe(); Start(e); Assert.LessOrEqual(MerchantStockService.ProjectBenefit(e).Length, 78);
             State(Lit); Assert.LessOrEqual(MerchantStockService.ProjectBenefit(e).Length, 78);
-            MerchantStockService.Reconcile(e, Zone, 1210); Assert.LessOrEqual(MerchantStockService.ProjectBenefit(e).Length, 78);
+            MerchantStockService.Reconcile(e, Zone, 10 + WorldClock.DayLengthTicks); Assert.LessOrEqual(MerchantStockService.ProjectBenefit(e).Length, 78);
         }
         [Test] public void MovingAnExistingScribePreservesTheCurrentLotAndCannotRefreshIt()
         {
             State(Lit); var e = Scribe(); var s = Start(e); var stock = e.GetPart<InventoryPart>().Objects.ToArray();
             var ids = s.Specials.ToArray(); Zone.ZoneID = "Overworld.10.10.0";
-            Assert.False(MerchantStockService.Reconcile(e, Zone, 1210)); Assert.AreEqual(0, s.Generation);
+            Assert.False(MerchantStockService.Reconcile(e, Zone, 10 + WorldClock.DayLengthTicks)); Assert.AreEqual(0, s.Generation);
             CollectionAssert.AreEqual(stock, e.GetPart<InventoryPart>().Objects); CollectionAssert.AreEqual(ids, s.Specials);
             Assert.IsEmpty(MerchantStockService.ProjectBenefit(e));
-            Zone.ZoneID = City; Assert.True(MerchantStockService.Reconcile(e, Zone, 1210)); Assert.True(s.BonusApplied);
+            Zone.ZoneID = City; Assert.True(MerchantStockService.Reconcile(e, Zone, 10 + WorldClock.DayLengthTicks)); Assert.True(s.BonusApplied);
         }
         [TestCase("empty-ink")] [TestCase("negative-ink")] [TestCase("missing-document")] [TestCase("wrong-document")]
         [TestCase("unknown-ink")]

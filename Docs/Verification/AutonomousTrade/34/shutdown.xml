@@ -1,0 +1,29 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="234" result="Passed" start-time="2026-12-20T08:20:27.8255860Z" end-time="2026-12-20T08:20:45.1077820Z" duration="17.281987" total="3" passed="3" failed="0" inconclusive="0" skipped="0" warnings="0" asserts="167" random-seed="526098303">
+  <command-line><![CDATA[/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --result=shutdown.xml --where "test =~ /DrainBeforePickup|ObserveBothWays/"]]></command-line>
+  <filter>
+    <test re="1">DrainBeforePickup|ObserveBothWays</test>
+  </filter>
+  <test-suite type="Assembly" id="1296" name="EditModeRunner.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="234" result="Passed" start-time="2026-12-20T08:20:27.8255860Z" end-time="2026-12-20T08:20:45.1077820Z" duration="17.281987" total="3" passed="3" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="167">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn" />
+    </settings>
+    <properties>
+      <property name="_PID" value="38924" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <test-suite type="TestSuite" id="1297" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="234" result="Passed" start-time="2026-12-20T08:20:27.8284860Z" end-time="2026-12-20T08:20:45.1077660Z" duration="17.279098" total="3" passed="3" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="167">
+      <test-suite type="TestSuite" id="1298" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="234" result="Passed" start-time="2026-12-20T08:20:27.8287280Z" end-time="2026-12-20T08:20:45.1077200Z" duration="17.278811" total="3" passed="3" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="167">
+        <test-suite type="TestFixture" id="1230" name="TradeFoundingTests" fullname="CavesOfOoo.Tests.TradeFoundingTests" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="28" result="Passed" start-time="2026-12-20T08:20:27.8294840Z" end-time="2026-12-20T08:20:45.1077130Z" duration="17.278048" total="3" passed="3" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="167">
+          <test-case id="1263" name="DrainBeforePickupAndFinishAnActiveLoadWithoutNewPurchases" fullname="CavesOfOoo.Tests.TradeFoundingTests.DrainBeforePickupAndFinishAnActiveLoadWithoutNewPurchases" methodname="DrainBeforePickupAndFinishAnActiveLoadWithoutNewPurchases" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="153677103" result="Passed" start-time="2026-12-20T08:20:27.8311520Z" end-time="2026-12-20T08:20:35.6608160Z" duration="7.829611" asserts="18" />
+          <test-suite type="ParameterizedMethod" id="1266" name="ObserveBothWaysAndContinueFromAnOccupiedBorder" fullname="CavesOfOoo.Tests.TradeFoundingTests.ObserveBothWaysAndContinueFromAnOccupiedBorder" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-20T08:20:35.6622200Z" end-time="2026-12-20T08:20:45.1075060Z" duration="9.445186" total="2" passed="2" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="149">
+            <test-case id="1264" name="ObserveBothWaysAndContinueFromAnOccupiedBorder(False)" fullname="CavesOfOoo.Tests.TradeFoundingTests.ObserveBothWaysAndContinueFromAnOccupiedBorder(False)" methodname="ObserveBothWaysAndContinueFromAnOccupiedBorder" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="666331817" result="Passed" start-time="2026-12-20T08:20:35.6624040Z" end-time="2026-12-20T08:20:39.8700180Z" duration="4.207570" asserts="71" />
+            <test-case id="1265" name="ObserveBothWaysAndContinueFromAnOccupiedBorder(True)" fullname="CavesOfOoo.Tests.TradeFoundingTests.ObserveBothWaysAndContinueFromAnOccupiedBorder(True)" methodname="ObserveBothWaysAndContinueFromAnOccupiedBorder" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1851720861" result="Passed" start-time="2026-12-20T08:20:39.8701450Z" end-time="2026-12-20T08:20:45.1068420Z" duration="5.236642" asserts="78" />
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

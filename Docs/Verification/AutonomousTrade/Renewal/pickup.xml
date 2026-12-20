@@ -1,0 +1,28 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-network-wzt4_ji7/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="59" result="Passed" start-time="2026-12-20T15:04:47.9200800Z" end-time="2026-12-20T15:05:11.7699210Z" duration="23.846295" total="2" passed="2" failed="0" inconclusive="0" skipped="0" warnings="0" asserts="41" random-seed="118101423">
+  <command-line><![CDATA[/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-network-wzt4_ji7/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --result=AWaitingReturnCanHireAnEmptyOutwardWalk.xml --where "method == AWaitingReturnCanHireAnEmptyOutwardWalk"]]></command-line>
+  <filter>
+    <method>AWaitingReturnCanHireAnEmptyOutwardWalk</method>
+  </filter>
+  <test-suite type="Assembly" id="1075" name="EditModeRunner.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-network-wzt4_ji7/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="59" result="Passed" start-time="2026-12-20T15:04:47.9200800Z" end-time="2026-12-20T15:05:11.7699210Z" duration="23.846295" total="2" passed="2" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="41">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-network-wzt4_ji7" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-network-wzt4_ji7" />
+    </settings>
+    <properties>
+      <property name="_PID" value="9555" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <test-suite type="TestSuite" id="1076" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="59" result="Passed" start-time="2026-12-20T15:04:47.9217580Z" end-time="2026-12-20T15:05:11.7699190Z" duration="23.844670" total="2" passed="2" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="41">
+      <test-suite type="TestSuite" id="1077" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="59" result="Passed" start-time="2026-12-20T15:04:47.9218960Z" end-time="2026-12-20T15:05:11.7699160Z" duration="23.844529" total="2" passed="2" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="41">
+        <test-suite type="TestFixture" id="1000" name="TradeFoundingTests" fullname="CavesOfOoo.Tests.TradeFoundingTests" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="43" result="Passed" start-time="2026-12-20T15:04:47.9222520Z" end-time="2026-12-20T15:05:11.7699030Z" duration="23.844159" total="2" passed="2" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="41">
+          <test-suite type="ParameterizedMethod" id="1055" name="AWaitingReturnCanHireAnEmptyOutwardWalk" fullname="CavesOfOoo.Tests.TradeFoundingTests.AWaitingReturnCanHireAnEmptyOutwardWalk" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-20T15:04:47.9231050Z" end-time="2026-12-20T15:05:11.7696820Z" duration="23.843087" total="2" passed="2" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="41">
+            <test-case id="1053" name="AWaitingReturnCanHireAnEmptyOutwardWalk(True)" fullname="CavesOfOoo.Tests.TradeFoundingTests.AWaitingReturnCanHireAnEmptyOutwardWalk(True)" methodname="AWaitingReturnCanHireAnEmptyOutwardWalk" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1528325858" result="Passed" start-time="2026-12-20T15:04:47.9231760Z" end-time="2026-12-20T15:05:00.6637810Z" duration="12.738201" asserts="22" />
+            <test-case id="1054" name="AWaitingReturnCanHireAnEmptyOutwardWalk(False)" fullname="CavesOfOoo.Tests.TradeFoundingTests.AWaitingReturnCanHireAnEmptyOutwardWalk(False)" methodname="AWaitingReturnCanHireAnEmptyOutwardWalk" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1318618" result="Passed" start-time="2026-12-20T15:05:00.6644470Z" end-time="2026-12-20T15:05:11.7692670Z" duration="11.103764" asserts="19" />
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -75,6 +75,8 @@ namespace CavesOfOoo.Core
 
             var targetCell = zone.StepDestination(currentCell,newX,newY);
             if (targetCell == null) return new MoveResult(false,false,null);
+            using var cargo = Zone.CargoStep.Claim(zone, entity, currentCell, targetCell);
+            if (cargo?.Blocked == true) return new MoveResult(false,false,null);
 
             // Fire BeforeMove event
             var beforeMove = GameEvent.New("BeforeMove");
@@ -102,7 +104,8 @@ namespace CavesOfOoo.Core
             // Perform the move
             int oldX = currentCell.X;
             int oldY = currentCell.Y;
-            if (!zone.CommitStep(entity,currentCell,targetCell)) return new MoveResult(false,false,null);
+            if (cargo != null ? !cargo.Commit(currentChoice) : !zone.CommitStep(entity,currentCell,targetCell))
+                return new MoveResult(false,false,null);
             if (dx != 0 || dy != 0)
                 TurnManager.Active?.RecordWalkingFooting(entity, targetCell);
 
@@ -125,10 +128,13 @@ namespace CavesOfOoo.Core
             afterMove.SetParameter("OldY", oldY);
             afterMove.SetParameter("NewX", newX);
             afterMove.SetParameter("NewY", newY);
+            if (cargo != null) afterMove.SetParameter("DragFollowActor", (object)entity);
             entity.FireEventAndRelease(afterMove);
 
             FireCellEnteredEvents(entity, currentCell, targetCell);
+            cargo?.Publish();
             LiquidSlipSystem.ResolveAfterMove(entity, zone, targetCell);
+            if (cargo != null) DragSystem.ValidateLink(entity, zone);
 
             return new MoveResult(true,false,null);
         }
@@ -149,6 +155,9 @@ namespace CavesOfOoo.Core
                 zone.GetCell(x,y,currentCell?.Level ?? WalkLevel.Ground);
             if (targetCell == null || targetCell.IsFoundation) return false;
 
+            using var cargo = Zone.CargoStep.Claim(zone, entity, currentCell, targetCell);
+            if (cargo?.Blocked == true) return false;
+
             // Fire BeforeMove event — parts can block this
             var beforeMove = GameEvent.New("BeforeMove");
             beforeMove.SetParameter("Actor", (object)entity);
@@ -167,7 +176,8 @@ namespace CavesOfOoo.Core
             // Perform the move
             int oldX = currentCell?.X ?? -1;
             int oldY = currentCell?.Y ?? -1;
-            if (!(recordWalk ? zone.CommitStep(entity,currentCell,targetCell) : zone.MoveEntity(entity,x,y))) return false;
+            if (cargo != null ? !cargo.Commit() : !(recordWalk ? zone.CommitStep(entity,currentCell,targetCell) : zone.MoveEntity(entity,x,y)))
+                return false;
 
             if (recordWalk)
             {
@@ -188,10 +198,13 @@ namespace CavesOfOoo.Core
             afterMove.SetParameter("OldY", oldY);
             afterMove.SetParameter("NewX", x);
             afterMove.SetParameter("NewY", y);
+            if (cargo != null) afterMove.SetParameter("DragFollowActor", (object)entity);
             entity.FireEventAndRelease(afterMove);
 
             FireCellEnteredEvents(entity, currentCell, targetCell);
+            cargo?.Publish();
             LiquidSlipSystem.ResolveAfterMove(entity, zone, targetCell);
+            if (cargo != null) DragSystem.ValidateLink(entity, zone);
 
             return true;
         }
@@ -227,6 +240,12 @@ namespace CavesOfOoo.Core
         /// callers — knockbacks, pulls — pass nothing: a shove onto ice
         /// starts a fresh chain, which is correct and delicious.</param>
         public static bool ForceMoveTo(Entity entity, Zone zone, int x, int y, int slipChain = 0)
+            => ForceMoveCore(entity, zone, x, y, slipChain, null);
+
+        internal static bool FollowOnSled(Entity load, Entity sled, Zone zone, int x, int y)
+            => ForceMoveCore(load, zone, x, y, 0, sled);
+
+        static bool ForceMoveCore(Entity entity, Zone zone, int x, int y, int slipChain, Entity sled)
         {
             if (entity == null || zone == null) return false;
             if (!zone.InBounds(x, y)) return false;
@@ -237,7 +256,7 @@ namespace CavesOfOoo.Core
 
             int oldX = currentCell?.X ?? -1;
             int oldY = currentCell?.Y ?? -1;
-            if (!zone.MoveEntity(entity, x, y)) return false;
+            if (sled != null ? !zone.TryMoveCargo(entity, sled, targetCell) : !zone.MoveEntity(entity, x, y)) return false;
 
             NotifyVisualMove(entity, zone, oldX, oldY, x, y, true);
 
@@ -271,16 +290,29 @@ namespace CavesOfOoo.Core
             var actorCell = zone.GetEntityCell(actor);
             var targetCell = zone.GetEntityCell(target);
             if (actorCell == null || targetCell == null || !zone.TrySwapEntities(actor, target)) return false;
-            CompleteSwapLanding(actor, zone, actorCell, targetCell, false);
-            CompleteSwapLanding(target, zone, targetCell, actorCell, true);
+            CompleteLanding(actor, zone, actorCell, targetCell, false);
+            CompleteLanding(target, zone, targetCell, actorCell, true);
             return true;
         }
 
-        private static void CompleteSwapLanding(Entity owner, Zone zone, Cell source, Cell destination, bool forced)
+        internal static void CompleteLanding(Entity owner, Zone zone, Cell source, Cell destination, bool forced,
+            bool followersPlaced = false)
         {
             if (zone.GetEntityCell(owner) != destination || owner.GetStatValue("Hitpoints", 1) <= 0) return;
-            NotifyVisualMove(owner, zone, source.X, source.Y, destination.X, destination.Y, forced);
-            DirtyForMove(owner, source.X, source.Y, destination.X, destination.Y);
+            if (source.ParentZone == zone)
+            {
+                NotifyVisualMove(owner, zone, source.X, source.Y, destination.X, destination.Y, forced);
+                DirtyForMove(owner, source.X, source.Y, destination.X, destination.Y);
+            }
+            else
+            {
+                // The wrapped coordinates span two different render grids.
+                // Face through the edge without a screen-wide tween.
+                if (owner.GetPart<RenderPart>() is { } render)
+                    render.VisualFacing = FacingForDelta(source.X - destination.X, source.Y - destination.Y, render.VisualFacing);
+                ZoneRenderHooks.MarkCellDirty(source, "Move.Departure");
+                ZoneRenderHooks.MarkCellDirty(destination, "Move.Arrival");
+            }
             Noise.MarkStep(owner, destination); // P5: what moves can be heard (not on a hush strip)
             var afterMove = GameEvent.New("AfterMove");
             afterMove.SetParameter("Actor", (object)owner);
@@ -290,6 +322,7 @@ namespace CavesOfOoo.Core
             afterMove.SetParameter("NewX", destination.X);
             afterMove.SetParameter("NewY", destination.Y);
             afterMove.SetParameter("Forced", forced);
+            if (followersPlaced) afterMove.SetParameter("DragFollowActor", (object)owner);
             owner.FireEventAndRelease(afterMove);
             FireCellEnteredEvents(owner, source, destination);
             LiquidSlipSystem.ResolveAfterMove(owner, zone, destination);

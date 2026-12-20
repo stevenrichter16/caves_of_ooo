@@ -130,6 +130,7 @@ namespace CavesOfOoo.Core
             {
                 // Direct world/conversation callers retain their synchronous contract.
                 // PlayerBedService owns its reservation across these callbacks.
+                PlayerWatchPart.Suspend(actor);
                 Heal(); CureBleeding(); clock.AdvanceClock(clockAdvance); Report();
                 return true;
             }
@@ -151,6 +152,7 @@ namespace CavesOfOoo.Core
                 // the accepted rest still pays its already-committed world time.
                 benefitsAllowed = !CombatSystem.IsDeathHandled(actor)
                     && (!(actor.GetStat("Hitpoints") is Stat committedHp) || committedHp.Value > 0);
+                PlayerWatchPart.Suspend(actor);
                 clock.AdvanceClock(clockAdvance);
             });
             transaction.AfterCommit(() => { if (benefitsAllowed) Heal(); });

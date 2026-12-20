@@ -52,6 +52,7 @@ namespace CavesOfOoo.Core
         public bool CanStackWith(Entity other)
         {
             if (other == null || other == ParentEntity) return false;
+            if (CommercialLotPart.Held(ParentEntity) || CommercialLotPart.Held(other)) return false;
             var otherStacker = other.GetPart<StackerPart>();
             if (otherStacker == null) return false;
             if (string.IsNullOrEmpty(ParentEntity.BlueprintName)) return false;
@@ -84,8 +85,13 @@ namespace CavesOfOoo.Core
         /// Merge another stackable entity into this one.
         /// Returns the number actually merged (may be less if max reached).
         /// </summary>
-        public int MergeFrom(Entity other)
+        public int MergeFrom(Entity other) => MergeAdmitted(other, null);
+
+        internal int MergeAdmitted(Entity other, ContainerPart admitted)
         {
+            var host = ParentEntity?.GetPart<PhysicsPart>()?.InInventory;
+            if (host?.HasPart<PublicCargoStoragePart>() == true
+                && (admitted == null || admitted.ParentEntity != host || !admitted.Contents.Contains(ParentEntity))) return 0;
             if (!CanStackWith(other)) return 0;
             if (MaterialProcessService.IsProtected(other) || MaterialProcessService.IsProtected(ParentEntity)
                 || ContainedLiquidSourcePart.IsRecoveryCustodyProtected(other)
@@ -144,6 +150,7 @@ namespace CavesOfOoo.Core
         /// </summary>
         public Entity RemoveOne()
         {
+            if (CommercialLotPart.Held(ParentEntity)) return null;
             if (StackCount > 1 && !CanSplitPayload(ParentEntity)) return null;
             if (MaterialProcessService.IsProtected(ParentEntity) || ContainedLiquidSourcePart.IsRecoveryCustodyProtected(ParentEntity)) return null;
             if (StackCount <= 1) return ParentEntity;
@@ -160,6 +167,7 @@ namespace CavesOfOoo.Core
         }
 
         internal static bool CanSplitPayload(Entity owner) => !ConcernItems.IsConsignment(owner)
+            && !CommercialLotPart.Held(owner)
             && MaterialProcessPayloadPolicies.CanSplitProcessingInput(owner) && CuttingToolPart.CanSplitInstance(owner);
 
         // Counts remain public fields for blueprint/save compatibility. Primitive quantity

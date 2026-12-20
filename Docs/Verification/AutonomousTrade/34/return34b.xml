@@ -1,0 +1,27 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="227" result="Passed" start-time="2026-12-20T08:06:08.0895440Z" end-time="2026-12-20T08:06:15.5658260Z" duration="7.476250" total="1" passed="1" failed="0" inconclusive="0" skipped="0" warnings="0" asserts="28" random-seed="132234997">
+  <command-line><![CDATA[/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --result=return34b.xml --where "test =~ /OneRealSwap.*recover/"]]></command-line>
+  <filter>
+    <test re="1">OneRealSwap.*recover</test>
+  </filter>
+  <test-suite type="Assembly" id="1287" name="EditModeRunner.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="227" result="Passed" start-time="2026-12-20T08:06:08.0895440Z" end-time="2026-12-20T08:06:15.5658260Z" duration="7.476250" total="1" passed="1" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="28">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn" />
+    </settings>
+    <properties>
+      <property name="_PID" value="33353" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <test-suite type="TestSuite" id="1288" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="227" result="Passed" start-time="2026-12-20T08:06:08.0921500Z" end-time="2026-12-20T08:06:15.5658150Z" duration="7.473658" total="1" passed="1" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="28">
+      <test-suite type="TestSuite" id="1289" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="227" result="Passed" start-time="2026-12-20T08:06:08.0924030Z" end-time="2026-12-20T08:06:15.5657760Z" duration="7.473366" total="1" passed="1" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="28">
+        <test-suite type="TestFixture" id="1230" name="TradeFoundingTests" fullname="CavesOfOoo.Tests.TradeFoundingTests" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="21" result="Passed" start-time="2026-12-20T08:06:08.0930580Z" end-time="2026-12-20T08:06:15.5657470Z" duration="7.472683" total="1" passed="1" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="28">
+          <test-suite type="ParameterizedMethod" id="1253" name="OneRealSwapHasSeparateCustodyAndAHomeOnlyWage" fullname="CavesOfOoo.Tests.TradeFoundingTests.OneRealSwapHasSeparateCustodyAndAHomeOnlyWage" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-20T08:06:08.0944890Z" end-time="2026-12-20T08:06:15.5652640Z" duration="7.470769" total="1" passed="1" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="28">
+            <test-case id="1252" name="OneRealSwapHasSeparateCustodyAndAHomeOnlyWage(&quot;recover&quot;)" fullname="CavesOfOoo.Tests.TradeFoundingTests.OneRealSwapHasSeparateCustodyAndAHomeOnlyWage(&quot;recover&quot;)" methodname="OneRealSwapHasSeparateCustodyAndAHomeOnlyWage" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="983520624" result="Passed" start-time="2026-12-20T08:06:08.0946010Z" end-time="2026-12-20T08:06:15.5631880Z" duration="7.468612" asserts="28" />
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

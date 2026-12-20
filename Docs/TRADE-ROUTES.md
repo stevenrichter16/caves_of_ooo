@@ -1,8 +1,23 @@
 # Trade routes
 
+For the current game, see [how renewable trade works](DesignLab/TRADE-ROUTE-RENEWAL.md),
+[how to participate](Verification/AutonomousTrade/README.md#play-it) and the
+[ten-year results](Verification/AutonomousTrade/Renewal/Decade/README.md).
+
 November 29, 2026. Architecture proposal for physical trade between
 settlements and field fittings. The working foundations below describe
 the current game. Each later milestone states what remains proposed.
+
+For recurring trade that runs while the player is away, see the
+[next-agent handoff](DesignLab/TRADE-ROUTE-HANDOFF.md),
+[roadmap and dependencies](DesignLab/TRADE-ROUTE-ROADMAP.md),
+[autonomous trade design](DesignLab/TRADE-ROUTE-DESIGN.md),
+[composable architecture](DesignLab/TRADE-ROUTE-COMPOSITION.md),
+[Road Wardens and shared patrol shifts](DesignLab/TRADE-ROUTE-WARDENS.md),
+[sled and movable container upgrades](DesignLab/TRADE-ROUTE-CARGO.md),
+[implementation plan for trade, cargo and patrols](DesignLab/TRADE-ROUTE-IMPLEMENTATION.md),
+[84-iteration review and resolution checks](DesignLab/TRADE-ROUTE-84-REVIEW.md)
+and [isolated six-route study](DesignLab/AUTONOMOUS-TRADE-ROUTES.md).
 
 A traveler can also carry a fitting’s output to a supply customer in person. At the counter, the request shows how much of the order is already in the pack and what the customer pays on delivery. A piece of ore screened from Cinderhold pump washings earned 24 drams and one fire clay at Orrit’s rope shop. Ordinary trade offered six drams. [The same ore at the same counter](Verification/MachineSystems/PumpOreRequest20261213/README.md)
 

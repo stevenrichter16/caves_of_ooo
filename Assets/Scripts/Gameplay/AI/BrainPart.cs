@@ -156,6 +156,12 @@ namespace CavesOfOoo.Core
                 return true;
             }
 
+            if (newLeader != null && WorkerCalendarPart.Booked(ParentEntity))
+            {
+                Think("already committed to work");
+                return false;
+            }
+
             // Cycle detection: if newLeader (or anyone in its chain) is led
             // by this entity, accepting would create a loop.
             // Walks newLeader's leader chain looking for ParentEntity.

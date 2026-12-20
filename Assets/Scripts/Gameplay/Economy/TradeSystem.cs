@@ -270,7 +270,7 @@ namespace CavesOfOoo.Core
                     return InventoryCommandResult.Fail(InventoryCommandErrorCode.ExecutionFailed, "Item transfer is already in progress.");
                 if (!stock.CanConsumeOne(_item))
                     return InventoryCommandResult.Fail(InventoryCommandErrorCode.ExecutionFailed, "That item is no longer in the trader's stock.");
-                if (!CanBeTraded(_item, buyer, _trader, "Buy"))
+                if (EarnedStockPart.Committed(_trader, _item) || !CanBeTraded(_item, buyer, _trader, "Buy"))
                     return InventoryCommandResult.Fail(InventoryCommandErrorCode.ExecutionFailed, $"You can't trade {_item.GetDisplayName()}.");
                 Performance = GetTradePerformance(buyer); Price = GetBuyPrice(_item, Performance, _trader);
                 if (GetDrams(buyer) < Price)
@@ -290,6 +290,8 @@ namespace CavesOfOoo.Core
                     return InventoryCommandResult.Fail(InventoryCommandErrorCode.ExecutionFailed, "You can't afford that.");
                 if ((long)traderDrams + Price > int.MaxValue)
                     return InventoryCommandResult.Fail(InventoryCommandErrorCode.ExecutionFailed, "The trader cannot carry that much currency.");
+                if (EarnedStockPart.Committed(_trader, _item) || CommercialLotPart.Held(_item))
+                    return InventoryCommandResult.Fail(InventoryCommandErrorCode.ExecutionFailed, "That item has been set aside.");
                 MerchantStockService.ReleaseForTransfer(_trader, _item, transaction);
                 var source = InventoryTransferSnapshot.Capture(stock);
                 transaction.Do(apply: null, undo: source.Restore);
@@ -497,7 +499,8 @@ namespace CavesOfOoo.Core
         /// </summary>
         public static bool CanBeTraded(Entity item, Entity actor, Entity trader, string direction)
         {
-            if (item == null) return false;
+            if (item == null || CommercialLotPart.Held(item)) return false;
+            if (direction == "Buy" && actor?.HasTag("Player") == true && EarnedStockPart.Committed(trader, item)) return false;
 
             // 1. Tag-based fast-path veto.
             if (item.HasTag("NoTrade")) return false;
@@ -553,7 +556,8 @@ namespace CavesOfOoo.Core
             for (int i = 0; i < inv.Objects.Count; i++)
             {
                 var item = inv.Objects[i];
-                if (item.GetPart<CommercePart>() != null && AllowsTraderItem(trader, item, fromTrader: true))
+                if (item.GetPart<CommercePart>() != null && AllowsTraderItem(trader, item, fromTrader: true)
+                    && !EarnedStockPart.Committed(trader, item))
                     result.Add(item);
             }
             return result;

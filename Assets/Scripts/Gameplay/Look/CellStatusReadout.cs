@@ -356,9 +356,10 @@ namespace CavesOfOoo.Core
                 ? (withCounts ? PoisonGasAdvice : "poison gas") : null;
             string fishActivity = includeFishActivity ? FishPond.DescribeVisibleActivity(zone, cell, WorldClock.CurrentTick) : null;
             string tracks = SandPrintPart.Read(zone, cell);
+            string road = RoadWearPart.Disclosed(zone, cell);
             if (state == null)
             {
-                if (!deck && plantingBed == null && loadingVerge == null && fishActivity == null && poisonGas == null && tracks == null) return null;
+                if (!deck && plantingBed == null && loadingVerge == null && fishActivity == null && poisonGas == null && tracks == null && road == null) return null;
                 var visible = new List<string>();
                 if (deck) visible.Add("bridge deck");
                 if (loadingVerge != null) visible.Add(loadingVerge);
@@ -366,6 +367,7 @@ namespace CavesOfOoo.Core
                 if (plantingBed != null) visible.Add(plantingBed);
                 if (fishActivity != null) visible.Add(fishActivity);
                 if (tracks != null) visible.Add(tracks);
+                if (road != null) visible.Add(road);
                 return visible;
             }
 
@@ -407,6 +409,7 @@ namespace CavesOfOoo.Core
             if (plantingBed != null) parts.Add(plantingBed);
             if (fishActivity != null) parts.Add(fishActivity);
             if (tracks != null) parts.Add(tracks);
+            if (road != null) parts.Add(road);
             return parts;
         }
 

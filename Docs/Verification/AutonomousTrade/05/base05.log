@@ -1,0 +1,49 @@
+NUnitLite 3.14.0 (.NET Standard 2.0)
+Copyright (c) 2023 Charlie Poole, Rob Prouse
+
+Runtime Environment
+   OS Version: macOS 26.0.0
+  CLR Version: 10.0.5
+
+Test Files
+    /private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/bin/Debug/net8.0/EditModeRunner.dll
+
+Test Discovery
+  Start time: 2026-12-20 06:39:37Z
+    End time: 2026-12-20 06:39:37Z
+    Duration: 0.044 seconds
+
+Test Filters
+    Where: class =~ /QuillholdConsignmentTests|WorkshopQuenchMaterialTests/
+
+Errors, Failures and Warnings
+
+1) Failed : CavesOfOoo.Tests.QuillholdConsignmentTests.EveryUtilityChoiceWorksAcrossTheCompleteCycle
+  Expected: not equal to "PurifyWaterGrimoire|MendingRiteGrimoire"
+  But was:  "PurifyWaterGrimoire|MendingRiteGrimoire"
+   at CavesOfOoo.Tests.QuillholdConsignmentTests.EveryUtilityChoiceWorksAcrossTheCompleteCycle() in /Users/steven/caves-of-ooo/Assets/Tests/EditMode/Gameplay/Economy/QuillholdConsignmentTests.cs:line 106
+
+2) Failed : CavesOfOoo.Tests.QuillholdConsignmentTests.FailedBonusPreparationKeepsOldLotAndDoesNotConsumePlayerOil
+  Expected: False
+  But was:  True
+   at CavesOfOoo.Tests.QuillholdConsignmentTests.FailedBonusPreparationKeepsOldLotAndDoesNotConsumePlayerOil() in /Users/steven/caves-of-ooo/Assets/Tests/EditMode/Gameplay/Economy/QuillholdConsignmentTests.cs:line 159
+
+3) Failed : CavesOfOoo.Tests.QuillholdConsignmentTests.OnlyOilSuppliedLampsExpandTheNextLot
+  Expected: True
+  But was:  False
+   at CavesOfOoo.Tests.QuillholdConsignmentTests.OnlyOilSuppliedLampsExpandTheNextLot() in /Users/steven/caves-of-ooo/Assets/Tests/EditMode/Gameplay/Economy/QuillholdConsignmentTests.cs:line 81
+
+Run Settings
+    Number of Test Workers: 1
+    Work Directory: /private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn
+    Internal Trace: Off
+
+Test Run Summary
+  Overall result: Failed
+  Test Count: 62, Passed: 59, Failed: 3, Warnings: 0, Inconclusive: 0, Skipped: 0
+    Failed Tests - Failures: 3, Errors: 0, Invalid: 0
+  Start time: 2026-12-20 06:39:37Z
+    End time: 2026-12-20 06:39:39Z
+    Duration: 2.163 seconds
+
+Results (nunit3) saved as /private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/base05.xml

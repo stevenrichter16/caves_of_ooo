@@ -38,6 +38,7 @@ namespace CavesOfOoo.Core
                 return true;
 
             // Advance the global clock — no actor-energy ticks.
+            PlayerWatchPart.Suspend(actor);
             TurnManager.Active?.AdvanceClock(WorldMapStepTurns);
 
             if (Diag.IsChannelEnabled("worldmap"))

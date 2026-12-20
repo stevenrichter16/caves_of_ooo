@@ -1,0 +1,31 @@
+NUnitLite 3.14.0 (.NET Standard 2.0)
+Copyright (c) 2023 Charlie Poole, Rob Prouse
+
+Runtime Environment
+   OS Version: macOS 26.0.0
+  CLR Version: 10.0.5
+
+Test Files
+    /private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-generation-dqpfovs6/bin/Debug/net8.0/EditModeRunner.dll
+
+Test Discovery
+  Start time: 2026-12-20 06:36:57Z
+    End time: 2026-12-20 06:36:57Z
+    Duration: 0.061 seconds
+
+Test Filters
+    Where: test == CavesOfOoo.Tests.RouteStudyTests.ReviewGeneration
+
+Run Settings
+    Number of Test Workers: 1
+    Work Directory: /private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-generation-dqpfovs6/extra
+    Internal Trace: Off
+
+Test Run Summary
+  Overall result: Passed
+  Test Count: 1, Passed: 1, Failed: 0, Warnings: 0, Inconclusive: 0, Skipped: 0
+  Start time: 2026-12-20 06:36:57Z
+    End time: 2026-12-20 06:36:58Z
+    Duration: 0.470 seconds
+
+Results (nunit3) saved as /private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-generation-dqpfovs6/extra/test.xml

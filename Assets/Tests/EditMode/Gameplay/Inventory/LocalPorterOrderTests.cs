@@ -11,6 +11,33 @@ namespace CavesOfOoo.Tests
 {
     public sealed class LocalPorterOrderTests : FiftyWorldFixture
     {
+        [TestCase(false)]
+        [TestCase(true)]
+        public void LocalHireAndReservedJourneyAreExclusiveInEitherOrder(bool journeyFirst)
+        {
+            var ledger = Arrange();
+            var hire = Hire(ledger);
+            var tx = new Core.Inventory.InventoryTransaction();
+            bool Reserve() => WorkerCalendarPart.TryReserve(ledger.Worker, "trip", "carrier", 0, 400, tx);
+            if (journeyFirst)
+            {
+                Assert.True(Reserve());
+                Assert.False(Act(ledger.ParentEntity, hire));
+                Assert.AreEqual(50, TradeSystem.GetDrams(Actor));
+                tx.Rollback();
+                Assert.True(Act(ledger.ParentEntity, Hire(ledger)));
+            }
+            else
+            {
+                Assert.True(Act(ledger.ParentEntity, hire));
+                Assert.False(Reserve());
+                Assert.True(Act(ledger.ParentEntity, Cancel(ledger)));
+                Assert.True(Reserve());
+                tx.Commit();
+                Assert.False(Act(ledger.ParentEntity, hire));
+            }
+        }
+
         [Test]
         public void HirerCanTreatAnInjuredPorterAndTheFundedDeliveryStillCompletes()
         {

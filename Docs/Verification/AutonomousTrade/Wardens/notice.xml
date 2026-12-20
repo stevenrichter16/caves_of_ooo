@@ -1,0 +1,28 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/tmp/road-wardens.5WGEeI31/network/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="679" result="Passed" start-time="2026-12-20T08:43:38.5522450Z" end-time="2026-12-20T08:43:49.5762420Z" duration="11.023884" total="1" passed="1" failed="0" inconclusive="0" skipped="0" warnings="0" asserts="15" random-seed="1405596333">
+  <command-line><![CDATA[/private/tmp/road-wardens.5WGEeI31/network/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --result=notice.xml --where "test =~ /WatchNetworkOneNotice/"]]></command-line>
+  <filter>
+    <test re="1">WatchNetworkOneNotice</test>
+  </filter>
+  <test-suite type="Assembly" id="1856" name="EditModeRunner.dll" fullname="/private/tmp/road-wardens.5WGEeI31/network/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="679" result="Passed" start-time="2026-12-20T08:43:38.5522450Z" end-time="2026-12-20T08:43:49.5762420Z" duration="11.023884" total="1" passed="1" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="15">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/tmp/road-wardens.5WGEeI31/network" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/tmp/road-wardens.5WGEeI31/network" />
+    </settings>
+    <properties>
+      <property name="_PID" value="49084" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <test-suite type="TestSuite" id="1857" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="679" result="Passed" start-time="2026-12-20T08:43:38.5567580Z" end-time="2026-12-20T08:43:49.5762130Z" duration="11.019381" total="1" passed="1" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="15">
+      <test-suite type="TestSuite" id="1858" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="679" result="Passed" start-time="2026-12-20T08:43:38.5569490Z" end-time="2026-12-20T08:43:49.5761980Z" duration="11.019178" total="1" passed="1" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="15">
+        <test-suite type="TestFixture" id="1008" name="TradeFoundingTests" fullname="CavesOfOoo.Tests.TradeFoundingTests" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="36" result="Passed" start-time="2026-12-20T08:43:38.5579240Z" end-time="2026-12-20T08:43:49.5759750Z" duration="11.017979" total="1" passed="1" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="15">
+          <test-case id="1039" name="WatchNetworkOneNoticeMatchesOnlyReachableAppointments" fullname="CavesOfOoo.Tests.TradeFoundingTests.WatchNetworkOneNoticeMatchesOnlyReachableAppointments" methodname="WatchNetworkOneNoticeMatchesOnlyReachableAppointments" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1019717541" result="Passed" start-time="2026-12-20T08:43:38.5622010Z" end-time="2026-12-20T08:43:49.5739710Z" duration="11.011754" asserts="15">
+            <output><![CDATA[watch Overworld.10.10.0 (42,1) Ground at 8, shared with oil True, actual departure 14500
+]]></output>
+          </test-case>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

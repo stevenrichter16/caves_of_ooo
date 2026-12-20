@@ -185,7 +185,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
             bool wasEmpty = containerPart.Contents.Count == 0;
             var destination = InventoryTransferSnapshot.Capture(containerPart, _item);
             transaction.Do(apply: null, undo: destination.Restore);
-            if (!destination.Apply(() => containerPart.AddItem(_item)))
+            if (!destination.Apply(() => containerPart.AddItem(_item, context.Actor)))
             {
                 if (CanNarrate(context)) MessageLog.Add($"The {_container.GetDisplayName()} is full.");
                 DispositionDiagnostics.Record(context, _item, Name, quantity, _container.ID, "container_full");

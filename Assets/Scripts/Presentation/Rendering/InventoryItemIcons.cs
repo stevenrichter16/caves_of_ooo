@@ -54,6 +54,8 @@ namespace CavesOfOoo.Rendering
                     Frames.TryAdd(row.Blueprint, row.Frame);
         }
 
+        static Sprite bedroll;
+
         public static Sprite For(Entity item)
         {
             if (!InventoryIconSettings.Enabled || item == null) return null;
@@ -64,6 +66,11 @@ namespace CavesOfOoo.Rendering
         // The field guide depicts known equipment without creating inventory entities.
         internal static Sprite ForBlueprint(string blueprint, bool allowFallback=false)
         {
+            if (blueprint == "CampBedroll")
+            {
+                if (bedroll == null) bedroll = FlatPixelWildFaunaCatalog.PropIcon("Bedroll");
+                if (bedroll != null) return bedroll;
+            }
             Load();
             if (!Frames.TryGetValue(blueprint ?? "", out int frame) && (!allowFallback || !Frames.TryGetValue(Fallback, out frame)))
                 return null;

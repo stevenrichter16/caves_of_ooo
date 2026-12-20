@@ -58,6 +58,7 @@ namespace CavesOfOoo.Core
         internal void ObserveStorage(Entity actor, Zone zone, Cell cell)
         {
             if (actor?.HasTag("Player") != true || !OffersStorageView || Contents == null
+                || !CargoPermitPart.Allows(ParentEntity, actor, CargoUse.Open)
                 || IsLocked || !AllowsCleanAccess || !InStorageReach(actor, zone, cell)
                 || !WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, cell)) return;
             RememberVisit(actor);
@@ -86,6 +87,7 @@ namespace CavesOfOoo.Core
         public string DescribeState(DescribeContext context)
         {
             if (context?.Viewer == null || context.Owner != ParentEntity || !OffersStorageView
+                || !CargoPermitPart.Allows(ParentEntity, context.Viewer, CargoUse.Open)
                 || ParentEntity.GetPart<ContainerPart>() != this
                 || !WorldResourceActions.Ground(context.Viewer, context.Zone)
                 || !WorldResourceActions.DisclosedGroundOccupant(ParentEntity, context.Zone, context.Cell))
@@ -121,10 +123,13 @@ namespace CavesOfOoo.Core
         /// <summary>
         /// Add an item to this container. Returns false if full.
         /// </summary>
-        public bool AddItem(Entity item)
+        public bool AddItem(Entity item) => AddItem(item, null);
+
+        internal bool AddItem(Entity item, Entity actor)
         {
             if (item == null) return false;
 
+            if (!CargoCapacityRules.Admits(this, item, actor, true)) return false;
             var itemStacker = item.GetPart<StackerPart>();
             if (itemStacker != null)
             {
@@ -155,16 +160,29 @@ namespace CavesOfOoo.Core
                     if (existingStacker == null || !existingStacker.CanStackWith(item))
                         continue;
 
-                    existingStacker.MergeFrom(item);
+                    existingStacker.MergeAdmitted(item, this);
                     if (itemStacker.StackCount <= 0)
                         return true;
                 }
             }
 
-            return AddExactItem(item);
+            return InsertAdmitted(item);
         }
 
-        internal bool AddExactItem(Entity item)
+        internal bool AddExactItem(Entity item) => item != null && CargoCapacityRules.Admits(this, item, null, false)
+            && InsertAdmitted(item);
+
+        internal bool AddReservedLot(CommercialOrderPart order)
+        {
+            var item = order.Cargo;
+            return order.ExternalBox == ParentEntity && ParentEntity.GetPart<ContainerPart>() == this
+                && order.Phase == CommercialPhase.Reserved && item.GetPart<CommercialLotPart>()?.OrderID == order.OrderID
+                && item.GetPart<PhysicsPart>() is { InInventory: null, Equipped: null } && item.SpatialZone == null
+                && CargoAssignmentPart.Ready(order, true)
+                && CargoCapacityRules.Measure(ParentEntity, order.Worker, item, false).Fits && InsertAdmitted(item);
+        }
+
+        bool InsertAdmitted(Entity item)
         {
             if (item == null || (MaxItems >= 0 && Contents.Count >= MaxItems)) return false;
 
@@ -184,7 +202,7 @@ namespace CavesOfOoo.Core
         /// </summary>
         public bool RemoveItem(Entity item)
         {
-            if (item == null) return false;
+            if (item == null || item.HasPart<CommercialLotPart>()) return false;
             if (!Contents.Remove(item)) return false;
             if (Contents.Count==0) RefreshContainerArt();
 
@@ -215,7 +233,7 @@ namespace CavesOfOoo.Core
             if (e.ID == "GetInventoryActions")
             {
                 var actions = e.GetParameter<InventoryActionList>("Actions");
-                if (actions != null)
+                if (actions != null && CargoPermitPart.Allows(ParentEntity, e.GetParameter<Entity>("Actor"), CargoUse.Open))
                 {
                     if (NeedsRepair)
                         actions.AddDisabled("Open", "open", "container-needs-repair", RepairAccessMessage, 'o', 30);
@@ -249,7 +267,7 @@ namespace CavesOfOoo.Core
                 if (command == "OpenContainer")
                 {
                     var actor = e.GetParameter<Entity>("Actor");
-                    if (actor == null) return true;
+                    if (actor == null || !CargoPermitPart.Allows(ParentEntity, actor, CargoUse.Open)) return true;
 
                     if (RepairAccessFailure(actor, e.GetParameter<Zone>("Zone") ?? actor.SpatialZone) is string failure)
                     {

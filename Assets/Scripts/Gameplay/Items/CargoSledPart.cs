@@ -13,15 +13,17 @@ namespace CavesOfOoo.Core
     {
         public override string Name => "CargoSled";
         public Entity Load;
+        public bool Separated;
+        public int Connection;
         public int Order => 40;
         public ReaderScope Scope => ReaderScope.Both;
-        public string DescribeState(DescribeContext context) => Load == null ? null
+        public string DescribeState(DescribeContext context) => Load == null && !Separated ? null
             : CargoSledSupport.Paired(Load, ParentEntity) ? "Fitted beneath " + Load.GetDisplayName() + "."
             : "Separated from its load.";
         public void DescribeUse(DescribeContext context, UseGuide guide)
         {
             bool paired = CargoSledSupport.Paired(Load, ParentEntity);
-            if (Load == null)
+            if (Load == null && !Separated)
             {
                 guide.How.Add("Carry this to a load you can already haul. In the load's menu, choose Fit sled beneath, then Haul.");
                 guide.WhyNot = "carry the sled beside a load you can haul";
@@ -43,12 +45,19 @@ namespace CavesOfOoo.Core
                     ? "At the load, choose Everything here, then the sled. Choose Recover cargo sled."
                     : "Open the sled's menu and choose Recover cargo sled.");
             }
-            if (Load == null || paired)
+            if (Load == null && !Separated || paired)
                 guide.Limits.Add(CargoSledSupport.Sound(ParentEntity)
-                    ? $"Adds {CargoSledSupport.SledWeight} lb and halves hauling slowdown."
-                    : $"Adds {CargoSledSupport.SledWeight} lb. In its current condition it gives no hauling assistance.");
+                    ? $"Adds {HandlingService.GetWeight(ParentEntity)} lb and halves hauling slowdown."
+                    : $"Adds {HandlingService.GetWeight(ParentEntity)} lb. In its current condition it gives no hauling assistance.");
             guide.Notes.Add("Fitting and recovering each take one action. The normal hauling limit and obstacles still apply. The sled follows the load during a local haul.");
             guide.Notes.Add("A broken or frozen sled gives no assistance. If the load moves without being hauled, the sled stays behind.");
+            if (ParentEntity.GetPart<CargoFittingsPart>() is { } fittings)
+            {
+                if (fittings.RunnerFault)
+                    guide.How.Add("Repair sled runners with a carried hatchet, one salvaged timber and one knotflax cord.");
+                guide.Notes.Add("Build a light freight box at a camp bench. Carry the sled or leave it fitted to improve it.");
+                guide.Notes.Add(CargoWorkService.Instructions);
+            }
         }
         public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<CargoSledPart>() == this
             && command != null && (command.StartsWith("FitCargoSled|", StringComparison.Ordinal)
@@ -68,33 +77,42 @@ namespace CavesOfOoo.Core
         IEnumerable<RouteWorkMenu.Entry> Choices(Entity actor,Zone zone)
         {
             var sled=ParentEntity;
-            if(!RouteWorkMenu.ActorReady(actor,zone) || !CargoSledSupport.PlainSled(sled))yield break;
+            if(!RouteWorkMenu.ActorReady(actor,zone) || !CargoSledSupport.PlainSled(sled)
+                || !CargoPermitPart.Allows(sled, actor, CargoUse.Couple))yield break;
             var origin=zone.GetEntityCell(actor);var sameSled=RouteWorkMenu.Identity(sled);
             var pack=actor.GetPart<InventoryPart>();var physics=sled.GetPart<PhysicsPart>();
             bool ActorHere()=>RouteWorkMenu.ActorReady(actor,zone) && actor.GetPart<InventoryPart>()==pack
                 && zone.GetEntityCell(actor)==origin && sameSled();
-            if(Load==null && WorldResourceActions.Carried(actor,sled) && pack.Objects.Contains(sled) && CargoSledSupport.Sound(sled))
+            int serial=Connection;
+            var sledState=CargoFittingsPart.Snapshot(sled);
+            var permit=CargoPermitPart.Snapshot(sled);
+            bool Authorized()=>permit() && CargoPermitPart.Allows(sled, actor, CargoUse.Couple);
+            if(Load==null && !Separated && WorldResourceActions.Carried(actor,sled) && pack.Objects.Contains(sled) && CargoSledSupport.Sound(sled))
             {
                 foreach(var load in zone.GetReadOnlyEntities().ToArray())
                 {
                     if(!CargoSledSupport.CanFit(actor,sled,load,zone))continue;
                     var at=zone.GetEntityCell(load);var parts=load.Parts.ToArray();SledLoadPart support=null;
-                    bool Before()=>ActorHere() && Load==null && WorldResourceActions.Carried(actor,sled) && pack.Objects.Contains(sled)
+                    var loadState=CargoFittingsPart.Snapshot(load);
+                    var loadPermit=CargoPermitPart.Snapshot(load);
+                    bool Before()=>ActorHere() && permit() && loadPermit() && sledState() && loadState() && Load==null && !Separated && serial==Connection && serial<int.MaxValue && WorldResourceActions.Carried(actor,sled) && pack.Objects.Contains(sled)
                         && load.Parts.SequenceEqual(parts) && zone.GetEntityCell(load)==at && CargoSledSupport.CanFit(actor,sled,load,zone);
-                    bool After()=>ActorHere() && CargoSledSupport.Paired(load,sled) && zone.GetEntityCell(load)==at
+                    bool After()=>ActorHere() && Authorized() && loadPermit() && CargoPermitPart.Allows(load, actor, CargoUse.Couple)
+                        && CargoSledSupport.Paired(load,sled) && zone.GetEntityCell(load)==at
                         && load.GetPart<SledLoadPart>()==support && load.Parts.SequenceEqual(parts.Concat(new[]{support}))
                         && DragRules.CanDrag(actor,load)==DragVerdict.Ok
                         && !pack.Objects.Any(e=>e==sled || e?.ID==sled.ID);
                     yield return new RouteWorkMenu.Entry{Actor=actor,Zone=zone,Cell=at,Key="FitCargoSled|"+load.ID,
-                        Label=$"fit sled beneath {load.GetDisplayName()} (+{CargoSledSupport.SledWeight} lb)",
-                        Hint=CargoSledSupport.FitHint(actor, load),
+                        Label=$"fit sled beneath {load.GetDisplayName()} (+{HandlingService.GetWeight(sled)} lb)",
+                        Hint=CargoSledSupport.FitHint(actor, load, sled),
                         Claims=new[]{load},Before=Before,After=After,Apply=tx=>
                         {
-                            support=new SledLoadPart{Sled=sled};
+                            support=new SledLoadPart{Sled=sled, Connection=serial+1};
                             tx.Do(null,()=>
                             {
                                 if(load.GetPart<SledLoadPart>()==support)load.RemovePart(support);
                                 if(Load==load)Load=null;
+                                if(Connection==serial+1 && Load==null) { Connection=serial; Separated=false; }
                                 if(Load!=null || sled.GetPart<PhysicsPart>()!=physics || sled.GetPart<CargoSledPart>()!=this)return;
                                 var p=physics;
                                 // Undo our pickup prohibition without undoing an
@@ -109,21 +127,25 @@ namespace CavesOfOoo.Core
                                 {p.Takeable=true;if(!pack.AddRetrievedObject(sled))zone.AddEntity(sled,at.X,at.Y);}
                             });
                             if(!Before() || !pack.RemoveObject(sled))return false;
-                            sled.GetPart<PhysicsPart>().Takeable=false;Load=load;load.AddPart(support);
+                            sled.GetPart<PhysicsPart>().Takeable=false;Load=load;Connection=serial+1;load.AddPart(support);
                             return zone.AddEntity(sled,at.X,at.Y) && After();
                         },Publish=()=>{ZoneRenderHooks.MarkCellDirty(at,"CargoSled.Fit");
                             EntityVisualHooks.EmitTool(actor,zone,at,ToolGesture.FitSled,load.BlueprintName);
                             MessageLog.Add("You fit the sled beneath "+load.GetDisplayName()+".");}};
                 }
             }
-            var current=Load;
-            if(current==null || !WorldResourceActions.Nearby(actor,sled,zone) || DragSystem.IsBeingDragged(sled)
+            var current=Load ?? (Separated ? sled : null);
+            if(current==null || !CargoPermitPart.Allows(current, actor, CargoUse.Couple) || !WorldResourceActions.Nearby(actor,sled,zone) || DragSystem.IsBeingDragged(sled)
                 || CargoSledSupport.Paired(current,sled) && DragSystem.IsBeingDragged(current))yield break;
             var ground=zone.GetEntityCell(sled);var oldSupport=current.GetPart<SledLoadPart>();
-            bool TakeBefore()=>ActorHere() && Load==current && WorldResourceActions.Nearby(actor,sled,zone)
+            var currentPermit=CargoPermitPart.Snapshot(current);
+            bool TakeBefore()=>ActorHere() && permit() && currentPermit() && sledState() && CargoPermitPart.Allows(current, actor, CargoUse.Couple)
+                && CargoCapacityRules.Safe(current, null, true)
+                && CargoPermitPart.Allows(sled, actor, CargoUse.Couple) && Connection==serial && (current==sled ? Separated && Load==null : Load==current) && WorldResourceActions.Nearby(actor,sled,zone)
                 && zone.GetEntityCell(sled)==ground && !DragSystem.IsBeingDragged(sled)
                 && !(CargoSledSupport.Paired(current,sled) && DragSystem.IsBeingDragged(current));
-            bool TakeAfter()=>ActorHere() && Load==null && WorldResourceActions.Carried(actor,sled) && pack.Objects.Contains(sled)
+            bool TakeAfter()=>ActorHere() && Authorized() && currentPermit()
+                && CargoPermitPart.Allows(current, actor, CargoUse.Couple) && Load==null && !Separated && Connection==serial && WorldResourceActions.Carried(actor,sled) && pack.Objects.Contains(sled)
                 && (oldSupport==null || current.GetPart<SledLoadPart>()!=oldSupport || oldSupport.Sled!=sled);
             yield return new RouteWorkMenu.Entry{Actor=actor,Zone=zone,Cell=ground,Key="TakeCargoSled|"+sled.ID,
                 Label="recover cargo sled",Hint="One action returns the same sled. Release a current haul first; no load is reconstructed.",
@@ -138,10 +160,11 @@ namespace CavesOfOoo.Core
                         if(!zone.AddEntity(sled,ground.X,ground.Y)){pack.AddRetrievedObject(sled);return;}
                         sled.GetPart<PhysicsPart>().Takeable=false;
                         if(oldSupport!=null && oldSupport.Sled==sled && current.GetPart<SledLoadPart>()==null)current.AddPart(oldSupport);
-                        Load=current;
+                        Separated=current==sled;
+                        Load=Separated ? null : current;
                     });
                     if(!TakeBefore() || !zone.RemoveEntity(sled))return false;
-                    sled.GetPart<PhysicsPart>().Takeable=true;Load=null;
+                    sled.GetPart<PhysicsPart>().Takeable=true;Load=null;Separated=false;
                     if(oldSupport?.Sled==sled && current.GetPart<SledLoadPart>()==oldSupport)current.RemovePart(oldSupport);
                     return pack.AddRetrievedObject(sled) && TakeAfter();
                 },Publish=()=>{ZoneRenderHooks.MarkCellDirty(ground,"CargoSled.Take");MessageLog.Add("You recover the same cargo sled.");}};
@@ -151,6 +174,7 @@ namespace CavesOfOoo.Core
     {
         public override string Name=>"SledLoad";
         public Entity Sled;
+        public int Connection;
     }
     internal static class CargoSledSupport
     {
@@ -159,13 +183,15 @@ namespace CavesOfOoo.Core
         internal static bool PlainSled(Entity sled)=>sled!=null && sled.GetPart<CargoSledPart>()?.ParentEntity==sled
             && sled.Parts.Count(p=>p is CargoSledPart)==1 && sled.GetPart<PhysicsPart>()?.ParentEntity==sled
             && sled.GetPart<PhysicsPart>().Weight==SledWeight && !sled.GetPart<PhysicsPart>().Solid && !sled.HasPart<StackerPart>()
+            && !sled.HasPart<ContainerLoadPart>() && !sled.HasPart<SledLoadPart>()
             && !sled.HasPart<HandlingPart>() && !sled.HasPart<ContainerPart>() && !sled.HasTag("Creature")
             && !sled.HasPart<SpatialFootprintPart>() && !sled.HasPart<MultiCellPilotPropPart>();
-        internal static bool Sound(Entity sled)=>!sled.HasEffect<BrokenEffect>() && !sled.HasEffect<FrozenEffect>()
+        internal static bool Sound(Entity sled)=>sled.GetPart<CargoFittingsPart>()?.RunnerFault!=true && !sled.HasEffect<BrokenEffect>() && !sled.HasEffect<FrozenEffect>()
             && !RepairablePart.BlocksFunction(sled) && sled.GetPart<DestructiblePart>()?.Gone!=true;
-        static bool Link(Entity load,Entity sled)=>load!=null && PlainSled(sled)
+        static bool Link(Entity load,Entity sled)=>load!=null && PlainSled(sled) && load.ID!=sled.ID
             && load.GetPart<SledLoadPart>() is SledLoadPart support && support.ParentEntity==load && support.Sled==sled
-            && load.Parts.Count(p=>p is SledLoadPart)==1 && sled.GetPart<CargoSledPart>().Load==load
+            && load.Parts.Count(p=>p is SledLoadPart)==1 && sled.GetPart<CargoSledPart>() is { Separated: false } link
+            && link.Load==load && link.Connection==support.Connection
             && !sled.GetPart<PhysicsPart>().Takeable && !load.HasTag("Creature")
             && !load.HasPart<SpatialFootprintPart>() && !load.HasPart<MultiCellPilotPropPart>();
         internal static bool Paired(Entity load,Entity sled)
@@ -174,17 +200,18 @@ namespace CavesOfOoo.Core
             return zone!=null && Link(load,sled) && WorldResourceActions.Ground(load,zone)
                 && WorldResourceActions.Ground(sled,zone) && zone.GetEntityCell(load)==zone.GetEntityCell(sled);
         }
-        internal static int Weight(Entity load)=>Paired(load,load?.GetPart<SledLoadPart>()?.Sled)?SledWeight:0;
+        internal static int Weight(Entity load)=>Paired(load,load?.GetPart<SledLoadPart>()?.Sled)?HandlingService.GetWeight(load.GetPart<SledLoadPart>().Sled):0;
         internal static bool Assists(Entity load)=>Paired(load,load?.GetPart<SledLoadPart>()?.Sled)
             && Sound(load.GetPart<SledLoadPart>().Sled);
 
-        internal static string FitHint(Entity actor, Entity load)
+        internal static string FitHint(Entity actor, Entity load, Entity sled)
         {
             const string cost = "Fitting takes one action.";
-            if (load.GetPart<ContainerPart>()?.IsLocked == true || load.HasPart<GuestLockerPart>()) return cost;
+            if (load.GetPart<ContainerPart>()?.IsLocked == true || load.HasPart<GuestLockerPart>()
+                || !CargoPermitPart.Allows(load, actor, CargoUse.Open)) return cost;
             int weight = DragRules.WeightOf(load);
             int plain = DragSystem.PreviewSpeed(actor, weight, false);
-            int fitted = DragSystem.PreviewSpeed(actor, weight + SledWeight, true);
+            int fitted = DragSystem.PreviewSpeed(actor, weight + HandlingService.GetWeight(sled), true);
             return $"Hauling Speed {plain} without the sled, {fitted} with it. {cost}";
         }
 
@@ -193,6 +220,7 @@ namespace CavesOfOoo.Core
             var cell = zone?.GetEntityCell(load);
             if(!CellStatusReadout.IsDisclosedCell(zone, cell)
                 || !WorldResourceActions.DisclosedGroundOccupant(load, zone, cell) || !WorldResourceActions.Nearby(actor,load,zone)
+                || !CargoPermitPart.Allows(load, actor, CargoUse.Couple) || !CargoPermitPart.Allows(sled, actor, CargoUse.Couple)
                 || !PlainSled(sled) || !Sound(sled) || load==sled || actor==load
                 || load.ID==sled.ID || load.ID==actor.ID || sled.ID==actor.ID
                 || SecondExplorationActions.Special(load) || SecondExplorationActions.Special(sled)
@@ -201,20 +229,25 @@ namespace CavesOfOoo.Core
                 || load.GetPart<DestructiblePart>()?.Gone==true || load.HasPart<InventoryPart>()
                 || load.HasPart<ContainerPart>() && !load.HasPart<ContainerLoadPart>()
                 || DragSystem.IsDragging(actor) || DragSystem.IsBeingDragged(load) || DragSystem.IsDragging(load)
-                || DragRules.CanDrag(actor,load)!=DragVerdict.Ok || (long)HandlingService.GetWeight(load)+SledWeight>DragRules.MaxDragWeight(actor))return false;
+                || DragRules.CanDrag(actor,load,sled)!=DragVerdict.Ok || (long)HandlingService.GetWeight(load)+HandlingService.GetWeight(sled)>DragRules.MaxDragWeight(actor))return false;
             var at=zone.GetEntityCell(load);
             return !at.BlocksMovement(load) && !at.Objects.Any(e=>e!=load && (e.HasTag("Creature") || e.HasPart<LiquidPoolPart>()))
                 && zone.GetReadOnlyEntities().Count(e=>e==load || e?.ID==load.ID)==1;
         }
-        /// <summary>Called only by a successful ordinary hauling follow. A
-        /// shove uses the same movement event but must not teleport the sled.</summary>
-        internal static void Follow(Entity load,Entity sled,Zone zone,Cell from,Cell destination)
+        // Only the coordinated hauling primitive may relocate the pair together.
+        // Ordinary movement/removal severs both references permanently. No amount
+        // of future co-location can revive the old connection or a retained menu.
+        internal static void Separate(Entity moved)
         {
-            if(sled==null || !Link(load,sled) || load.SpatialZone!=zone || sled.SpatialZone!=zone
-                || zone.GetEntityCell(load)!=destination || zone.GetEntityCell(sled)!=from
-                || !WorldResourceActions.Ground(load,zone) || !WorldResourceActions.Ground(sled,zone))return;
-            zone.MoveEntity(sled,destination.X,destination.Y);
-            ZoneRenderHooks.MarkCellDirty(from,"CargoSled.FollowFrom");ZoneRenderHooks.MarkCellDirty(destination,"CargoSled.FollowTo");
+            var sled = moved.GetPart<SledLoadPart>()?.Sled ?? moved;
+            var link = sled.GetPart<CargoSledPart>();
+            var load = link?.Load;
+            var support = load?.GetPart<SledLoadPart>();
+            if (support == null || support.Sled != sled || support.Connection != link.Connection
+                || moved != load && moved != sled) return;
+            link.Load = null;
+            link.Separated = true;
+            load.RemovePart(support);
         }
     }
 }

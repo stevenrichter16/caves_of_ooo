@@ -125,6 +125,28 @@ namespace CavesOfOoo.Core
         }
         internal static bool ManagesStaples(Entity merchant) => ProfileFor(merchant)?.Staples.Length > 0;
 
+        // A preview must neither create an activity nor prune pending player offers.
+        internal static bool CounterAvailable(Entity merchant)
+        {
+            if (merchant == null || TradeSystem.TraderUnableToTrade(merchant, out _)
+                || merchant.SpatialZone is not { } zone || !zone.GetReadOnlyEntities().Contains(merchant)
+                || merchant.GetPart<TraderPart>()?.ParentEntity != merchant
+                || merchant.GetPart<InventoryPart>()?.ParentEntity != merchant
+                || ChoirOffering.KeepsNoShop(merchant)) return false;
+            var state = merchant.GetPart<MerchantStockPart>();
+            if (state != null && (ProfileFor(merchant) is not { } profile || !ValidState(state, merchant, profile))) return false;
+            return !Activities.TryGetValue(merchant, out var a)
+                || (!a.StockBusy && a.Trades == 0 && a.Views == 0
+                    && !a.Offers.Any(w => w.TryGetTarget(out var deal) && !deal.IsEmpty));
+        }
+
+        internal static int RetailMinimum(Entity merchant, string blueprint)
+        {
+            var profile = ProfileFor(merchant);
+            int line = profile == null ? -1 : Array.IndexOf(profile.Staples, blueprint);
+            return Math.Max(line < 0 ? 0 : profile.Floors[line], PlaceConsequences.LocalMinimum(merchant, blueprint));
+        }
+
         /// <summary>
         /// Every authored staple line, as (stock table, blueprint, floor). Public so a
         /// test can hold the authored content to what the consignment can actually build:
@@ -155,12 +177,13 @@ namespace CavesOfOoo.Core
 
         // A projection fingerprint grants only consignment withdrawal permission.
         // It never grants stacking, crafting or generic item serialization permission.
-        internal static string Key(Entity owner, Entity item)
+        internal static string Key(Entity owner, Entity item) => LotKey(owner, item, null);
+        internal static string LotKey(Entity owner, Entity item, CommercialLotPart reservation)
         {
             if (item == null || item.HasTag("NoTrade") || item.GetPart<CommercePart>()?.Value <= 0
                 || item.GetPart<CommercePart>() == null || item.GetStatValue("Hitpoints", 1) <= 0) return null;
             return InventoryItemGroups.CaptureMerchantIdentity(owner, new InventoryScreenData.ItemDisplay
-            { Item = item, Name = item.GetDisplayName(), Category = "", State = "", StackCount = BarterDeal.Units(item) });
+            { Item = item, Name = item.GetDisplayName(), Category = "", State = "", StackCount = BarterDeal.Units(item) }, reservation);
         }
         public static bool IsSpecial(Entity merchant, Entity item)
         {
@@ -169,7 +192,9 @@ namespace CavesOfOoo.Core
                 && state.Specials.Contains(item) && merchant.GetPart<InventoryPart>()?.Objects.Contains(item) == true
                 && item.GetPart<PhysicsPart>()?.InInventory == merchant;
         }
-        internal static bool ProtectsMerge(Entity owner, Entity first, Entity second) => IsSpecial(owner, first) || IsSpecial(owner, second);
+        internal static bool ProtectsMerge(Entity owner, Entity first, Entity second) =>
+            IsSpecial(owner, first) || IsSpecial(owner, second)
+            || EarnedStockPart.Committed(owner, first) || EarnedStockPart.Committed(owner, second);
         public static IDisposable BeginView(Entity merchant)
         {
             if (merchant == null) return new Lease(null);
@@ -222,14 +247,16 @@ namespace CavesOfOoo.Core
                 && (site.Stage == RepairStage.StableRepair || site.Stage == RepairStage.ImprovedWithCaretaker
                     || project.WorksWhilePatched && site.Stage == RepairStage.TemporarilyPurified && site.RelapseAtTurn > tick);
         }
-        static uint StableHash(string value)
+        internal static uint StableHash(string value)
         { uint h = 2166136261; foreach (char c in value) { h = unchecked((h ^ c) * 16777619); } return h; }
         static string[] Selection(Profile profile, Entity merchant, int generation, bool bonus)
         {
             var result = new List<string>(3);
             if (profile.Choices.Length > 0)
             {
-                int start = (int)((StableHash(merchant.ID + ":" + profile.Id) + (ulong)generation) % (ulong)profile.Choices.Length);
+                var origin = merchant.GetProperty(TraderRestockSystem.StockOrigin);
+                var key = (origin == null ? merchant.ID : origin + ":rotation") + ":" + profile.Id;
+                int start = (int)((StableHash(key) + (ulong)generation) % (ulong)profile.Choices.Length);
                 result.Add(profile.Choices[start]);
                 result.Add(profile.Choices[(start + 1) % profile.Choices.Length]);
             }
@@ -244,28 +271,31 @@ namespace CavesOfOoo.Core
         /// shelf holding both materials spends the fire first and the readout can say so
         /// before the traveller pays for the sword in the case.
         /// </summary>
-        static Entity WorkshopQuench(Entity merchant)
+        static Entity WorkshopQuench(Entity merchant, bool physicalForge = false)
         {
             var pack = merchant.GetPart<InventoryPart>();
             if (pack == null) return null;
             foreach (var material in WorkshopQuenchStock.Supported)
                 foreach (var item in pack.Objects)
-                    if (item?.BlueprintName == material.Blueprint && CanUseQuenchStock(merchant, item))
+                    if (item?.BlueprintName == material.Blueprint && CanUseQuenchStock(merchant, item)
+                        && (physicalForge || !CommercialOrderPart.RequiresForge(item)))
                         return item;
             return null;
         }
 
         internal static bool CanUseQuenchStock(Entity merchant, Entity item) =>
-            WorkshopQuenchStock.MaterialOf(item) != null && CanSpendWorkshopUnit(merchant, item);
+            WorkshopQuenchStock.MaterialOf(item) != null && (CanSpendWorkshopUnit(merchant, item)
+                || CommercialOrderPart.RequiresForge(item) && Key(merchant, item) != null
+                    && !item.HasPart<LocalPorterReservationPart>() && !item.HasPart<CommercialLotPart>());
 
         static bool CanSpendWorkshopUnit(Entity merchant, Entity item) => !LocalPorterReservationPart.Blocks(item)
             && merchant?.GetPart<InventoryPart>()?.CanConsumeOne(item) == true && Key(merchant, item) != null;
 
         // The carrier's contract is for quench reagents. A counter sale or a local
         // supply request can put ore on the same shelf without changing that contract.
-        static Entity NextWorkshopInput(Entity merchant)
+        static Entity NextWorkshopInput(Entity merchant, bool physicalForge = false)
         {
-            var quench = WorkshopQuench(merchant);
+            var quench = WorkshopQuench(merchant, physicalForge);
             if (quench != null || WorkshopQuenchStock.InTransit(merchant) > 0) return quench;
             return merchant.GetPart<InventoryPart>()?.Objects.FirstOrDefault(item =>
                 item?.BlueprintName == "ChoirIron" && item.GetPart<MineralPreparationPart>()?.ParentEntity == item
@@ -342,7 +372,7 @@ namespace CavesOfOoo.Core
         // Fresh supply must retain the catalogue's intended use/content. A
         // post-creation callback must not redefine the baseline sample itself.
         // Resident altered goods remain intact and are compared by their key.
-        static bool ValidFreshPayload(Entity item)
+        internal static bool ValidFreshPayload(Entity item)
         {
             if (item.BlueprintName == "PaleSalt")
                 return item.GetPart<MineralPreparationPart>() != null
@@ -480,7 +510,7 @@ namespace CavesOfOoo.Core
                 || atCounter && tick < activity.NextWorkshopAttempt) return false;
             var workCell = zone.GetEntityCell(smith);
             var forge = atCounter ? CounterForge(smith, zone) : null;
-            if (atCounter && forge == null || (atCounter ? NextWorkshopInput(smith) : WorkshopQuench(smith)) == null) return false;
+            if (atCounter && forge == null || (atCounter ? NextWorkshopInput(smith, true) : WorkshopQuench(smith)) == null) return false;
             bool CanWork()
             {
                 var world = WorldLocationContext.For(zone);
@@ -489,7 +519,7 @@ namespace CavesOfOoo.Core
                     && LocalPorterPart.CanDoLocalWork(smith, zone);
             }
             if (!CanWork()) return false;
-            if (!Reconcile(smith, zone, tick, CanWork))
+            if (!Reconcile(smith, zone, tick, CanWork, atCounter))
             {
                 // A full or otherwise unavailable shelf can be tried again shortly.
                 if (atCounter) activity.NextWorkshopAttempt = (long)tick + 50;
@@ -509,7 +539,7 @@ namespace CavesOfOoo.Core
         /// by arrival, opening trade, or the working shop's scheduled pickup.</summary>
         public static bool Reconcile(Entity merchant, Zone zone, int tick) => Reconcile(merchant, zone, tick, null);
 
-        static bool Reconcile(Entity merchant, Zone zone, int tick, Func<bool> canWork)
+        static bool Reconcile(Entity merchant, Zone zone, int tick, Func<bool> canWork, bool physicalForge = false)
         {
             var profile = ProfileFor(merchant); var factory = TraderRestockSystem.Factory;
             if (tick < 0 || factory == null || !Valid(merchant, zone, profile)) return false;
@@ -520,6 +550,8 @@ namespace CavesOfOoo.Core
             bool staplesDue = state == null || profile.Staples.Length > 0
                 && (long)tick - state.LastStapleTick > TraderRestockSystem.RestockIntervalTurns;
             bool specialDue = state == null || (long)tick - state.LastSpecialTick >= WorldClock.DayLengthTicks;
+            if (specialDue && !physicalForge && HasWeaponWorkshop(profile) && NextWorkshopInput(merchant) == null
+                && WorkshopQuench(merchant, true) != null) specialDue = false;
             if (!staplesDue && !specialDue || specialDue && state?.Generation == int.MaxValue) return false;
             var pack = merchant.GetPart<InventoryPart>();
             var transaction = new InventoryTransaction();
@@ -527,7 +559,7 @@ namespace CavesOfOoo.Core
             try
             {
                 if (!transaction.TryClaim(merchant, merchant, "MerchantConsignment")) return false;
-                var workshopInput = specialDue && HasWeaponWorkshop(profile) ? NextWorkshopInput(merchant) : null;
+                var workshopInput = specialDue && HasWeaponWorkshop(profile) ? NextWorkshopInput(merchant, physicalForge) : null;
                 string inputId = workshopInput?.ID;
                 string inputKey = workshopInput == null ? null : Key(merchant, workshopInput);
                 int inputUnits = workshopInput == null ? 0 : BarterDeal.Units(workshopInput);
@@ -561,7 +593,7 @@ namespace CavesOfOoo.Core
                         long held = UsableUnits(merchant, profile.Staples[n], sampleKey);
                         stapleKeys[n] = sampleKey; heldUnits[n] = held;
                         int missing = (int)Math.Max(0, profile.Floors[n] - held);
-                        if (missing == 0) continue;
+                        if (missing == 0 || EarnedStockPart.Supplies(merchant,profile.Staples[n])) continue;
                         var stack = sample.GetPart<StackerPart>();
                         if (missing > 1 && (stack == null || stack.MaxStack < missing)) throw new InvalidOperationException("Invalid staple stack.");
                         if (stack != null) stack.StackCount = missing;
@@ -641,7 +673,7 @@ namespace CavesOfOoo.Core
                 if (!Valid(merchant, zone, profile) || TraderRestockSystem.Factory != factory
                     || merchant.GetPart<InventoryPart>() != pack || merchant.GetPart<MerchantStockPart>() != state
                     || activity.Views > 0 || activity.Trades > 0 || HasOffer(activity)
-                    || specialDue && HasWeaponWorkshop(profile) && NextWorkshopInput(merchant) != workshopInput
+                    || specialDue && HasWeaponWorkshop(profile) && NextWorkshopInput(merchant, physicalForge) != workshopInput
                     || workshopInput != null && (workshopInput.ID != inputId || Key(merchant, workshopInput) != inputKey || BarterDeal.Units(workshopInput) != inputUnits)
                     || specialDue && ProjectBonus(profile, zone, tick) != bonus
                     || staplesDue && Enumerable.Range(0, profile.Staples.Length).Any(n => UsableUnits(merchant, profile.Staples[n], stapleKeys[n]) != heldUnits[n])
@@ -653,6 +685,9 @@ namespace CavesOfOoo.Core
                 foreach (var item in retire.Concat(products))
                     if (!transaction.TryClaim(item, merchant, "MerchantConsignment")) return false;
                 if (workshopInput != null && !transaction.TryClaim(workshopInput, merchant, "MerchantConsignment")) return false;
+                var delivered = CommercialOrderPart.Unspent(merchant, workshopInput);
+                if (delivered != null && !delivered.TryStageUse(tick,
+                    physicalForge ? "forge" : canWork != null ? "pickup" : "counter", transaction)) return false;
                 var receipt = InventoryTransferSnapshot.Capture(pack, products.ToArray());
                 transaction.Do(null, receipt.Restore);
                 if (!receipt.Apply(() =>

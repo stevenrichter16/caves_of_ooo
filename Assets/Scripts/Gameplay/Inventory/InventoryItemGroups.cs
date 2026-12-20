@@ -113,7 +113,8 @@ namespace CavesOfOoo.Core
         // Consignment withdrawal also audits exact built-in mask/ink/document payloads.
         // Ordinary grouping keeps its original closed whitelist; this grants no
         // merge/split/crafting permission and accepts no payload subclass.
-        internal static string CaptureMerchantIdentity(Entity actor, InventoryScreenData.ItemDisplay display) => CaptureIdentity(actor, display, true);
+        internal static string CaptureMerchantIdentity(Entity actor, InventoryScreenData.ItemDisplay display,
+            CommercialLotPart reservation = null) => CaptureIdentity(actor, display, true, reservation: reservation);
 
         static readonly FieldInfo[] BenchFields = typeof(ForgePart)
             .GetFields(BindingFlags.Public | BindingFlags.Instance).OrderBy(f => f.Name, StringComparer.Ordinal).ToArray();
@@ -137,12 +138,15 @@ namespace CavesOfOoo.Core
             return CaptureIdentity(actor, new InventoryScreenData.ItemDisplay { Item = item, StackCount = 1 }, false, true);
         }
 
-        static string CaptureIdentity(Entity actor, InventoryScreenData.ItemDisplay display, bool merchantExtras, bool panel = false)
+        static string CaptureIdentity(Entity actor, InventoryScreenData.ItemDisplay display, bool merchantExtras,
+            bool panel = false, CommercialLotPart reservation = null)
         {
             var item = display.Item; var pack = actor?.GetPart<InventoryPart>(); var physics = item?.GetPart<PhysicsPart>();
             var render = item?.GetPart<RenderPart>();
             if (display.IsEquipped || item == null || item.HasTag("Creature") || item.HasTag("Terrain")
-                || string.IsNullOrEmpty(item.BlueprintName) || pack?.ParentEntity != actor || !pack.Objects.Contains(item)
+                || string.IsNullOrEmpty(item.BlueprintName)
+                || (pack == null || pack.ParentEntity != actor || !pack.Objects.Contains(item))
+                    && !CommercialLotPart.Boxed(actor, item, reservation)
                 || physics?.ParentEntity != item || physics.InInventory != actor || physics.Equipped != null || !physics.Takeable
                 || item.SpatialZone != null || render?.ParentEntity != item || !render.Visible || display.StackCount <= 0
                 || MaterialProcessService.IsProtected(item)) return null;
@@ -186,6 +190,7 @@ namespace CavesOfOoo.Core
             foreach (var part in item.Parts)
             {
                 if (part?.ParentEntity != item) return null;
+                if (reservation != null && part == reservation) continue;
                 if (MaterialProcessPayloadPolicies.IsInertTracking(part)) continue;
                 var type = part.GetType();
                 bool mask = merchantExtras && type == typeof(GasMaskPart);

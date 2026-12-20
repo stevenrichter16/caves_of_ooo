@@ -1,0 +1,92 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using CavesOfOoo.Core;
+using CavesOfOoo.Core.Inventory;
+using CavesOfOoo.Core.Inventory.Commands;
+using NUnit.Framework;
+namespace CavesOfOoo.Tests;
+public partial class RouteStudyTests
+{
+    [Test]
+    public void ReviewComposition()
+    {
+        using var output = new StreamWriter("checks.txt") { AutoFlush = true };
+        using var scope = new DensityLootTestScope();
+        Initialize(scope);
+        var m = new Map(scope,64);
+        var seller = m.Shop(Lines[1].A);
+        var zone = seller.SpatialZone;
+        int escrow = 0;
+        TradeSystem.SetDrams(seller,100);
+        output.WriteLine($"Sill {seller.BlueprintName} seed 64. initial {TradeSystem.GetDrams(seller)} drams, {Units(seller,"LampOil")} oil.");
+        Commit(tx=>{ tx.DeferCurrencyDebit(seller,12);tx.ApplyAtCommit(()=>escrow=12,()=>escrow=0);});
+        output.WriteLine($"Booked {TradeSystem.GetDrams(seller)} escrow {escrow}");
+        foreach(int t in new[]{300,301}){
+           TraderRestockSystem.RestockZone(zone,t);
+           output.WriteLine($"Restock at {t} wallet {TradeSystem.GetDrams(seller)} escrow {escrow}");
+        }
+        Commit(tx=>{tx.DeferCurrencyCredit(seller,escrow);tx.ApplyAtCommit(()=>escrow=0,()=>escrow=12);});
+        output.WriteLine($"Refund {TradeSystem.GetDrams(seller)} escrow {escrow}");
+
+        var worker = m.Worker;
+        var cell = m.Stances(seller).First();
+        Check(zone.AddEntity(worker,cell.X,cell.Y),"worker placement");
+        var salt=scope.Factory.CreateEntity("PaleSalt");
+        Check(zone.AddEntity(salt,cell.X,cell.Y),"salt placement");
+        var ctx = new InventoryContext(worker,zone);
+        var cmd = new PickupCommand(salt);
+        output.WriteLine($"Free salt pickup valid {cmd.Validate(ctx).IsValid} {cmd.Validate(ctx).ErrorMessage}");
+        var mark=new LocalPorterReservationPart{ Ledger=seller, OrderID="example" };
+        salt.AddPart(mark);
+        var marked=cmd.Validate(ctx);
+        output.WriteLine($"Marked salt pickup valid {marked.IsValid} ({marked.ErrorCode}) {marked.ErrorMessage}");
+        salt.RemovePart(mark);
+        output.WriteLine($"After removal pickup valid {cmd.Validate(ctx).IsValid}");
+        var tempZone = new Zone("TradeReview");
+        var paid = new Entity{ID="review-worker", BlueprintName="TestWorker"};
+        paid.Tags["Creature"]="1";
+        paid.Tags["Faction"]="Villagers";
+        TradeSystem.SetDrams(paid,2);
+        Check(tempZone.AddEntity(paid,10,10),"synthetic worker placement");
+        TraderRestockSystem.RestockZone(tempZone,0);
+        output.WriteLine($"Synthetic Villagers creature, unrecognized work role, 2 -> {TradeSystem.GetDrams(paid)}");
+        var clock=TurnManager.Active;
+        clock.AddEntity(worker);
+        for (int i=0;i<9;i++)clock.Tick();
+        int priorEnergy=clock.GetEnergy(worker);
+        clock.RemoveEntity(worker);
+        clock.AddEntity(worker);
+        output.WriteLine($"Roster remove/add {priorEnergy} -> {clock.GetEnergy(worker)}");
+    }
+
+    [Test]
+    public void Opening()
+    {
+        using var output = new StreamWriter("opening.csv") { AutoFlush = true };
+        output.WriteLine("seed,oil,spikes,meat,ink,salt");
+        using var scope = new DensityLootTestScope();
+        Initialize(scope);
+        foreach (var seed in Seeds) {
+            var m = new Map(scope,seed);
+            var smith = m.Shop(Lines[0].A);
+            var seller = m.Shop(Lines[1].A);
+            var scribe = m.Shop(Lines[1].B);
+            var tally = m.Shop(Lines[3].A);
+            output.WriteLine($"{seed},{Units(seller,"LampOil")},{Units(smith,"IronSpikeComponent")},{Units(seller,"DriedMeat")},{Units(scribe,"InkVial")},{Units(tally,"PaleSalt")}");
+        }
+    }
+    [Test]
+    public void ReviewGeneration()
+    {
+        using var output = new StreamWriter("generation.txt") { AutoFlush = true };
+        using var scope = new DensityLootTestScope();
+        Initialize(scope);
+        var m = new Map(scope,64);
+        if (Environment.GetEnvironmentVariable("EXTRA_PORTER")=="1") scope.Factory.CreateEntity("GleanersPorter");
+        if (Environment.GetEnvironmentVariable("EARLY_TOWN")=="1") m.Shop(Lines[0].B);
+        var shop = m.Shop(Lines[1].B);
+        output.WriteLine($"merchant {shop.ID} stock: "+string.Join(", ",shop.GetPart<InventoryPart>().Objects.Select(item=>item.BlueprintName+"("+BarterDeal.Units(item)+")")));
+    }
+}

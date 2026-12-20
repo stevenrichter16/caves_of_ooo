@@ -23,6 +23,10 @@ namespace CavesOfOoo
 
         [Tooltip("Fresh games: leave empty for a safe generated Spread start, or set an explicit scenario destination. Continue uses the saved location.")]
         public string FreshGameZoneID = "";
+        [Tooltip("Establish and fund autonomous roads on new games. Saved games keep their existing appointments.")]
+        public bool EstablishTradeRoads = true;
+        [Tooltip("Allow a funded watch on a safe approach. Player contracts remain separate.")]
+        public bool HireRoadWardens = true;
         /// <summary>The fresh-start destination actually used: the scene's setting, a pending scenario's wild start, or empty for the ordinary Spread policy. Set when the starting zone is generated.</summary>
         private string _freshStartZoneId;
         [Min(0.1f)] public float GameplayZoomMultiplier = 1f;
@@ -416,12 +420,27 @@ namespace CavesOfOoo
                 Storylets.StoryletPart.LocalPlayer = _player;
 
                 Debug.Log("[Bootstrap] Step 7/9: Setting up turns...");
+                // The Continue menu owns the choice. Never build a second,
+                // disposable trade network while a saved world is waiting.
+                bool establishRoads = EstablishTradeRoads && CavesOfOoo.Scenarios.ScenarioRunner.PendingScenario == null;
+                bool waitForChoice = establishRoads && _awaitingBuildChoice;
+                if (waitForChoice)
+                {
+                    SaveGameService.ResolveActiveGameIDOnBoot();
+                    waitForChoice = SaveGameService.HasQuickSave();
+                }
+                void PrepareFreshTurns()
+                {
+                    if (establishRoads)
+                        TradeFounding.Enroll(_zoneManager, _turnManager, _world, watches: HireRoadWardens, rounds: 50, renewable: true);
+                    RegisterCreaturesForTurns();
+                }
                 PerformanceDiagnostics.MeasureStartupPhase("SetupTurns", PerformanceMarkers.Bootstrap.SetupTurns, () =>
                 {
                     _turnManager = new TurnManager();
                     _zoneManager.SetTurnProvider(() => _turnManager != null ? _turnManager.TickCount : 0);
                     MessageLog.TickProvider = () => _turnManager != null ? _turnManager.TickCount : 0;
-                    RegisterCreaturesForTurns();
+                    if (!waitForChoice) PrepareFreshTurns();
                 });
 
                 Debug.Log("[Bootstrap] Step 8/9: Wiring renderer...");
@@ -742,12 +761,14 @@ namespace CavesOfOoo
                     inputHandler.StartingBuildMenuUI = startingBuildMenuUI;
                 });
 
-                _turnManager.ProcessUntilPlayerTurn();
-                CropTime.ReconcileZone(_zone, _turnManager.TickCount);
-                KitchenBatchPart.ReconcileZone(_zone);
-
-                if (_zoneManager.SettlementManager != null)
-                    _zoneManager.SettlementManager.RefreshActiveZonePresentation(_zone);
+                void FirstTurn()
+                {
+                    _turnManager.ProcessUntilPlayerTurn();
+                    CropTime.ReconcileZone(_zone, _turnManager.TickCount);
+                    KitchenBatchPart.ReconcileZone(_zone);
+                    _zoneManager.SettlementManager?.RefreshActiveZonePresentation(_zone);
+                }
+                if (!waitForChoice) FirstTurn();
 
                 // Fire the after-bootstrap event so scenario runners (and any future
                 // post-init hooks) can apply pending state. Wrapped in try/catch so a
@@ -775,6 +796,15 @@ namespace CavesOfOoo
 
                 var inputHandlerForBoot = GetComponent<InputHandler>();
                 bool hasQuickSave = SaveGameService.HasQuickSave();
+                string pendingID = _gameID;
+                void StartPendingWorld()
+                {
+                    if (!waitForChoice || _gameID != pendingID) return;
+                    waitForChoice = false;
+                    PrepareFreshTurns();
+                    FirstTurn();
+                }
+                if (!hasQuickSave || inputHandlerForBoot == null) StartPendingWorld();
                 bool buildPickerOpen = false;
                 if (inputHandlerForBoot != null)
                 {
@@ -783,7 +813,7 @@ namespace CavesOfOoo
                         // With a save, the boot menu runs first and its "New game"
                         // opens the picker; without one, ask immediately. Either way
                         // the character is checkpointed only AFTER a build is chosen.
-                        inputHandlerForBoot.EnableStartingBuildChoice();
+                        inputHandlerForBoot.EnableStartingBuildChoice(waitForChoice ? (Action)StartPendingWorld : null);
                         if (!hasQuickSave)
                             buildPickerOpen = inputHandlerForBoot.BeginStartingBuildSelection();
                     }
@@ -1516,11 +1546,11 @@ namespace CavesOfOoo
                 if (brain != null)
                 {
                     brain.CurrentZone = _zone;
-                    brain.Rng = new System.Random();
+                    if (!creature.HasPart<JourneyPart>()) brain.Rng = new System.Random();
 
                     // Set starting cell eagerly so it's available before first turn
                     var pos = _zone.GetEntityPosition(creature);
-                    if (pos.x >= 0)
+                    if (pos.x >= 0 && !creature.HasPart<JourneyPart>())
                     {
                         brain.StartingCellX = pos.x;
                         brain.StartingCellY = pos.y;

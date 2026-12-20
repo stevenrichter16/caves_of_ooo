@@ -96,7 +96,9 @@ namespace CavesOfOoo.Core
             if (success)
                 OnZoneGenerated(zone, zoneID);
 
-            return success && CommitGeneratedZone(zone, zoneID) ? zone : null;
+            if (!success || !CommitGeneratedZone(zone, zoneID)) return null;
+            TraderRestockSystem.BindGeneratedShops(zone, WorldSeed);
+            return zone;
         }
 
         /// <summary>Final acceptance after generation callbacks; false discards the staged zone.</summary>
@@ -124,7 +126,8 @@ namespace CavesOfOoo.Core
 
         public void UnloadZone(string zoneID)
         {
-            if (!CanUnloadZone(zoneID)) return;
+            if (!CanUnloadZone(zoneID) || CachedZones.TryGetValue(zoneID, out var existing)
+                && ZoneRetention.Retains(existing)) return;
             CachedZones.Remove(zoneID);
             if (ActiveZone?.ZoneID == zoneID)
                 ActiveZone = null;

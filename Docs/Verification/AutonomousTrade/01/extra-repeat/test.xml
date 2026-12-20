@@ -1,0 +1,25 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-generation-z6q85pt2/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="20" result="Passed" start-time="2026-12-20T06:35:24.6560040Z" end-time="2026-12-20T06:35:25.0372210Z" duration="0.381202" total="1" passed="1" failed="0" inconclusive="0" skipped="0" warnings="0" asserts="6" random-seed="1324797138">
+  <command-line><![CDATA[/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-generation-z6q85pt2/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --result=test.xml --where "test == CavesOfOoo.Tests.RouteStudyTests.ReviewGeneration"]]></command-line>
+  <filter>
+    <test>CavesOfOoo.Tests.RouteStudyTests.ReviewGeneration</test>
+  </filter>
+  <test-suite type="Assembly" id="1024" name="EditModeRunner.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-generation-z6q85pt2/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-12-20T06:35:24.6560040Z" end-time="2026-12-20T06:35:25.0372210Z" duration="0.381202" total="1" passed="1" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="6">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-generation-z6q85pt2/extra-repeat" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-generation-z6q85pt2/extra-repeat" />
+    </settings>
+    <properties>
+      <property name="_PID" value="45106" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <test-suite type="TestSuite" id="1025" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-12-20T06:35:24.6576660Z" end-time="2026-12-20T06:35:25.0372190Z" duration="0.379549" total="1" passed="1" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="6">
+      <test-suite type="TestSuite" id="1026" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-12-20T06:35:24.6577940Z" end-time="2026-12-20T06:35:25.0372100Z" duration="0.379413" total="1" passed="1" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="6">
+        <test-suite type="TestFixture" id="1019" name="RouteStudyTests" fullname="CavesOfOoo.Tests.RouteStudyTests" classname="CavesOfOoo.Tests.RouteStudyTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-20T06:35:24.6581700Z" end-time="2026-12-20T06:35:25.0370940Z" duration="0.378921" total="1" passed="1" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="6">
+          <test-case id="1023" name="ReviewGeneration" fullname="CavesOfOoo.Tests.RouteStudyTests.ReviewGeneration" methodname="ReviewGeneration" classname="CavesOfOoo.Tests.RouteStudyTests" runstate="Runnable" seed="279111247" result="Passed" start-time="2026-12-20T06:35:24.6589470Z" end-time="2026-12-20T06:35:25.0361570Z" duration="0.377234" asserts="6" />
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -1,0 +1,22 @@
+<Project><ItemGroup>
+<Compile Include="$(RepoRoot)/Assets/Tests/EditMode/Gameplay/World/DensityLootCensusTests.cs" />
+<Compile Include="$(RepoRoot)/Assets/Tests/EditMode/Gameplay/Economy/TraderStockDeterminismTests.cs" />
+<Compile Include="$(RepoRoot)/Assets/Tests/EditMode/Gameplay/Economy/GeneratedShopStockTests.cs" />
+<Compile Include="$(RepoRoot)/Assets/Tests/EditMode/Gameplay/Economy/UsefulTraderRestockTests.cs" />
+<Compile Include="$(RepoRoot)/Assets/Tests/EditMode/Gameplay/Economy/UsefulTraderRestockAdversarialTests.cs" />
+<Compile Include="$(RepoRoot)/Assets/Tests/EditMode/Gameplay/World/FiftyWorldFixture.cs" />
+<Compile Include="$(RepoRoot)/Assets/Tests/EditMode/Gameplay/Economy/QuillholdConsignmentTests.cs" />
+<Compile Include="$(RepoRoot)/Assets/Tests/EditMode/Gameplay/Economy/WorkshopQuenchMaterialTests.cs" />
+<Compile Include="$(RepoRoot)/Assets/Tests/EditMode/Gameplay/Economy/CommercialStockTests.cs" />
+<Compile Include="$(RepoRoot)/Assets/Tests/EditMode/Gameplay/Economy/OpeningStockTests.cs" />
+<Compile Include="$(RepoRoot)/Assets/Tests/EditMode/Gameplay/Economy/CommercialNeedTests.cs" />
+<Compile Include="$(RepoRoot)/Assets/Tests/EditMode/Gameplay/Economy/WorkEscrowTests.cs" />
+<Compile Include="$(RepoRoot)/Assets/Tests/EditMode/Gameplay/Economy/CommercialOrderTests.cs" />
+<Compile Include="$(RepoRoot)/Assets/Tests/EditMode/Gameplay/Economy/CommercialOrderTests.Exchange.cs" />
+<Compile Include="$(RepoRoot)/Assets/Tests/EditMode/Gameplay/Economy/CommercialOrderTests.Handoff.cs" />
+<Compile Include="$(RepoRoot)/Assets/Tests/EditMode/Gameplay/AI/FirstHourAmbushSaveTests.cs" />
+<Compile Include="$(RepoRoot)/Assets/Tests/EditMode/Gameplay/World/Travel/JourneyBindingTests.cs" />
+<Compile Include="$(RepoRoot)/Assets/Tests/EditMode/Gameplay/World/Travel/JourneyOwnershipTests.cs" />
+<Compile Include="$(RepoRoot)/Assets/Tests/EditMode/Gameplay/World/Travel/JourneyTimeTests.cs" />
+<Compile Include="$(RepoRoot)/Assets/Tests/EditMode/Gameplay/Economy/FirstFreightCircuitTests.cs" />
+</ItemGroup></Project>

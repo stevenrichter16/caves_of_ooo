@@ -96,7 +96,10 @@ namespace CavesOfOoo.Core
         /// False means the caller should perform its ordinary attack/movement.
         /// All randomness comes from rng; a refused command never consumes a second action.
         /// </summary>
-        public bool TryUseAbility(Entity target, Zone zone, Random rng)
+        public bool TryUseAbility(Entity target, Zone zone, Random rng) =>
+            TryUseAbility(target, zone, rng, projectilesOnly: false);
+
+        internal bool TryUseAbility(Entity target, Zone zone, Random rng, bool projectilesOnly)
         {
             var actor = ParentEntity;
             if (actor == null || zone == null || rng == null)
@@ -117,7 +120,7 @@ namespace CavesOfOoo.Core
             for (int i = 0; i < skills.SkillList.Count; i++)
             {
                 var skill = skills.SkillList[i];
-                if (skill == null || !SetupEligible(skill, target)) continue;
+                if (skill == null || (projectilesOnly && !IsProjectile(skill)) || !SetupEligible(skill, target)) continue;
                 var ability = abilities.GetAbility(skill.ActivatedAbilityID);
                 if (ability == null) { Reject(target, null, "unregistered-skill"); continue; }
                 if (!ability.IsUsable) { Reject(target, ability, "cooldown"); continue; }
@@ -260,9 +263,16 @@ namespace CavesOfOoo.Core
         }
 
         /// <summary>One ordinary step or a deliberate cooldown wait. Never moves and casts together.</summary>
-        public bool TryPositionForShot(Entity target, Zone zone)
+        public bool TryPositionForShot(Entity target, Zone zone) =>
+            TryPositionForShot(target, zone, null, null);
+
+        // A bounded job supplies both the candidate filter and the actual
+        // checked move. Never fall through to a free step or door action.
+        internal bool TryPositionForShot(Entity target, Zone zone, Func<Cell, bool> permits, Func<Cell, bool> move)
         {
             var actor = ParentEntity; var brain = actor?.GetPart<BrainPart>();
+            if ((permits == null) != (move == null)
+                || (move == null && actor?.GetPart<GuardDutyPart>()?.HasActiveDuty == true)) return false;
             if ((!RepositionForShot && PreferredRange <= 0) || actor == null || zone == null || target == null
                 || actor.HasTag("Player") || actor.SpatialZone != zone || target.SpatialZone != zone
                 || actor.GetStatValue("Hitpoints") <= 0 || target.GetStatValue("Hitpoints") <= 0
@@ -290,9 +300,20 @@ namespace CavesOfOoo.Core
                 return false;
             }
             int preferred = Math.Min(4, Math.Max(0, PreferredRange));
-            if (preferred > 0 && distance < preferred
-                && AIHelpers.TryStepAway(actor,zone,source.X,source.Y,aim.X,aim.Y))
-            { Record("TacticPositioned",target,"","backstep"); return true; }
+            if (preferred > 0 && distance < preferred)
+            {
+                if (move == null && AIHelpers.TryStepAway(actor,zone,source.X,source.Y,aim.X,aim.Y))
+                { Record("TacticPositioned",target,"","backstep"); return true; }
+                if (move != null)
+                    for (int dir = 0; dir < 8; dir++)
+                    {
+                        var next = zone.GetCellInDirection(source.X, source.Y, dir);
+                        if (next == null || AIHelpers.ChebyshevDistance(next.X, next.Y, aim.X, aim.Y) <= distance
+                            || !permits(next)) continue;
+                        if (move(next)) Record("TacticPositioned", target, "", "backstep");
+                        return true; // the attempt used this opportunity, even on a veto
+                    }
+            }
             bool clear = Clear(source);
             if (preferred > 0 && distance == preferred && clear)
             { Record("TacticPositioned",target,"","hold-range"); return true; }
@@ -306,7 +327,7 @@ namespace CavesOfOoo.Core
                 {
                     if ((attempted & (1 << dir)) != 0) continue;
                     var next = zone.GetCellInDirection(source.X, source.Y, dir);
-                    if (next == null || !zone.CanPlaceFootprint(actor, next.X, next.Y)
+                    if (next == null || (permits != null && !permits(next)) || !zone.CanPlaceFootprint(actor, next.X, next.Y)
                         || MultiCellAbilityQueries.CreatureAtPlacement(zone, actor, next.X, next.Y) != null || !Clear(next)) continue;
                     int cost = TerrainNavigationWeight.ForStep(zone, next.X, next.Y, actor);
                     if (cost >= bestCost) continue;
@@ -317,6 +338,11 @@ namespace CavesOfOoo.Core
                 }
                 if (best == null) break;
                 attempted |= 1 << bestDirection;
+                if (move != null)
+                {
+                    if (move(best)) Record("TacticPositioned", target, "", "clear-shot-step");
+                    return true;
+                }
                 if (MovementSystem.TryMoveTo(actor, zone, best.X, best.Y))
                 { Record("TacticPositioned",target,"","clear-shot-step"); return true; }
             }
@@ -350,6 +376,7 @@ namespace CavesOfOoo.Core
                 if (!tactics.AssistAllies || brain == null || brain.Passive || ally.HasTag("Player") ||
                     ally.GetStatValue("Hitpoints") <= 0) reason = "receiver-unwilling";
                 else if (FactionManager.GetFaction(ally) != faction) reason = "different-faction";
+                else if (ally.GetPart<GuardDutyPart>()?.HasActiveDuty == true) reason = "independent-watch";
                 else if (BrainPart.ArePartyAligned(ally, target) || brain.PartyLeader != null) reason = "party";
                 else if (brain.Target != null) reason = "already-engaged";
                 else if (brain.PeekGoal() is NoFightGoal calm && (calm.Duration <= 0 || calm.Age < calm.Duration))

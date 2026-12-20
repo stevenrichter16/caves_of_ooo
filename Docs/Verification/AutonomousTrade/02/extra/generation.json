@@ -1,0 +1,153 @@
+{
+  "extra": true,
+  "early": false,
+  "observed": {
+    "site": "Quillhold",
+    "role": "Scribe",
+    "ZoneID": "Overworld.14.9.0",
+    "X": 13,
+    "Y": 6,
+    "floor": "Ground",
+    "purse": 100,
+    "visited": [],
+    "ProfileId": "ScribeStock",
+    "Generation": 0,
+    "BonusApplied": false,
+    "SelectionRaw": "WateringGrimoire|PurifyWaterGrimoire",
+    "stock": [
+      {
+        "blueprint": "Codex04",
+        "special": false,
+        "units": 1,
+        "document": "codex-04",
+        "skill": null,
+        "ink": null,
+        "broken": false,
+        "hp": null
+      },
+      {
+        "blueprint": "GrimoireCopy",
+        "special": false,
+        "units": 1,
+        "document": null,
+        "skill": "",
+        "ink": null,
+        "broken": false,
+        "hp": null
+      },
+      {
+        "blueprint": "InkVial",
+        "special": false,
+        "units": 5,
+        "document": null,
+        "skill": null,
+        "ink": 25,
+        "broken": false,
+        "hp": null
+      },
+      {
+        "blueprint": "PalimpsestSealTrinket",
+        "special": false,
+        "units": 1,
+        "document": null,
+        "skill": null,
+        "ink": null,
+        "broken": false,
+        "hp": null
+      },
+      {
+        "blueprint": "PurifyWaterGrimoire",
+        "special": true,
+        "units": 1,
+        "document": null,
+        "skill": "",
+        "ink": null,
+        "broken": false,
+        "hp": null
+      },
+      {
+        "blueprint": "WateringGrimoire",
+        "special": true,
+        "units": 1,
+        "document": null,
+        "skill": "Hydromancy_ConjureRain",
+        "ink": null,
+        "broken": false,
+        "hp": null
+      }
+    ]
+  },
+  "diagnostic": {
+    "ID": "2272",
+    "original": [
+      {
+        "blueprint": "PalimpsestSealTrinket",
+        "special": false,
+        "units": 1,
+        "document": null,
+        "skill": null,
+        "ink": null,
+        "broken": false,
+        "hp": null
+      },
+      {
+        "blueprint": "InkVial",
+        "special": false,
+        "units": 5,
+        "document": null,
+        "skill": null,
+        "ink": 25,
+        "broken": false,
+        "hp": null
+      },
+      {
+        "blueprint": "GrimoireCopy",
+        "special": false,
+        "units": 1,
+        "document": null,
+        "skill": "",
+        "ink": null,
+        "broken": false,
+        "hp": null
+      },
+      {
+        "blueprint": "Codex04",
+        "special": false,
+        "units": 1,
+        "document": "codex-04",
+        "skill": null,
+        "ink": null,
+        "broken": false,
+        "hp": null
+      },
+      {
+        "blueprint": "WateringGrimoire",
+        "special": true,
+        "units": 1,
+        "document": null,
+        "skill": "Hydromancy_ConjureRain",
+        "ink": null,
+        "broken": false,
+        "hp": null
+      },
+      {
+        "blueprint": "PurifyWaterGrimoire",
+        "special": true,
+        "units": 1,
+        "document": null,
+        "skill": "",
+        "ink": null,
+        "broken": false,
+        "hp": null
+      }
+    ],
+    "ids": [
+      "2273",
+      "2274",
+      "2277",
+      "2278",
+      "2319",
+      "2320"
+    ]
+  }
+}

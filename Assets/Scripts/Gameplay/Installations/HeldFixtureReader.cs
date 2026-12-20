@@ -20,6 +20,10 @@ namespace CavesOfOoo.Core
             var installable = fixture.GetPart<InstallablePart>();
             bool standing = fixture.SpatialZone != null;
             if (def == null) return "You cannot tell how this was meant to be moved. It can be left where it is.";
+            if (part.Kind == CampKinds.Bedroll)
+                return fixture.GetPart<BedPart>() is BedPart bed
+                    ? (bed.Occupied ? "In use." : "Your bedroll. Stand on it to sleep.")
+                    : (standing ? "Rolled up. Pick it up first." : "Rolled up. Set it down to sleep.");
             if (def.Doorway)
                 return fixture.GetPart<DoorPart>() is DoorPart door
                     ? (door.IsClosed ? "Closed. Blocks movement and sight." : "Open. Keep the doorway clear to close it.")

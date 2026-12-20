@@ -4,7 +4,7 @@ namespace CavesOfOoo.Core
 {
     /// <summary>Saved ownership of a small, ordinary consignment. Loading this
     /// record never creates, destroys or restocks goods.</summary>
-    public sealed class MerchantStockPart : Part
+    public sealed class MerchantStockPart : Part, ICommercialNeed
     {
         public string ProfileId;
         public int Generation;
@@ -14,6 +14,10 @@ namespace CavesOfOoo.Core
         public bool BonusApplied;
         public List<Entity> Specials = new List<Entity>();
         public List<string> SpecialKeys = new List<string>();
+
+        string ICommercialNeed.Purpose => ProfileId == "WeaponsmithStock" ? WorkshopQuenchStock.Purpose : null;
+        int ICommercialNeed.OpenUnits(Entity sample, int tick) =>
+            WorkshopQuenchStock.MaterialOf(sample) != null ? WorkshopQuenchStock.LocalRoom(ParentEntity) : 0;
 
         public override bool HandleEvent(GameEvent e)
         {

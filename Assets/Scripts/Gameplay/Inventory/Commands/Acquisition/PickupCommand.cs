@@ -11,6 +11,12 @@ namespace CavesOfOoo.Core.Inventory.Commands
         private readonly bool _requireAlliedRecipient;
         private readonly bool _selfRecovery;
         private readonly Cell _offeredPileCell;
+        private System.Func<bool> _claimCurrent;
+        private bool Reserved(InventoryContext context) => LocalPorterReservationPart.Blocks(_item)
+            && !(CommercialLotPart.Movable(_item) && WorldResourceActions.Nearby(context.Actor, _item, context.Zone));
+
+        internal static PickupCommand ForMarkedLot(Entity item, System.Func<bool> current) =>
+            new PickupCommand(item, false) { _claimCurrent = current };
 
         // Menu pickups belong to one disclosed pile, even across world callbacks.
         // Programmatic transfers and retrieval have their own source rules.
@@ -80,7 +86,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
             if (context.Zone.UpperLayout!=null && context.Zone.GetEntityCell(_item) is Cell anchor
                 && context.Zone.LevelOf(context.Actor)!=anchor.Level)
                 return InventoryValidationResult.Invalid(InventoryValidationErrorCode.BlockedByRule, "That item is on another floor.");
-            if (LocalPorterReservationPart.Blocks(_item))
+            if (Reserved(context))
                 return InventoryValidationResult.Invalid(InventoryValidationErrorCode.BlockedByRule, "That box is reserved for a delivery.");
             var physics = _item.GetPart<PhysicsPart>();
             if (physics == null || !physics.Takeable)
@@ -160,7 +166,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
             }
 
             // Veto hooks can move/remove the source or change its quantity.
-            if (LocalPorterReservationPart.Blocks(_item) || !IsGroundSource(context) || (_retainIdentity && !RetrievalSourceCurrent(context)))
+            if (Reserved(context) || !IsGroundSource(context) || (_retainIdentity && !RetrievalSourceCurrent(context)))
                 return Refuse(context, "source_changed", "That item is no longer on this ground.");
             if (basketCell != null && (zone.GetEntityCell(_item) != basketCell || !WorldResourceActions.Nearby(actor, _item, zone)
                 || disclosed && !WorldResourceActions.DisclosedGroundOccupant(_item, zone, basketCell)))
@@ -176,7 +182,8 @@ namespace CavesOfOoo.Core.Inventory.Commands
             var stacker = _item.GetPart<StackerPart>();
             int quantity = stacker?.StackCount ?? 1;
             if (quantity <= 0) return Refuse(context, "empty_stack", "There is no positive unit to pick up.");
-            bool gold = !_retainIdentity && _item.BlueprintName == "GoldCoin";
+            bool marked = CommercialLotPart.Movable(_item);
+            bool gold = !_retainIdentity && !marked && _item.BlueprintName == "GoldCoin";
             long credit = gold ? (long)quantity * TakeFromContainerCommand.DramsPerCoin : 0;
             int purse = TradeSystem.GetDrams(actor);
             if (gold && (long)purse + credit > int.MaxValue)
@@ -189,7 +196,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
                 return Refuse(context, "removal_refused", "The item could not be removed from the ground.");
             // A callback can perform an independent move. Never reclaim that basket
             // from another holder or cell while rolling back our own transfer.
-            bool MovedElsewhere() => basketCell != null && (_item.SpatialZone != null
+            bool MovedElsewhere() => (basketCell != null || marked) && (_item.SpatialZone != null
                 || _item.GetPart<PhysicsPart>()?.InInventory is Entity owner && owner != actor
                 || _item.GetPart<PhysicsPart>()?.Equipped != null);
             // A detached item has no floor. Use its actual source even when
@@ -218,7 +225,8 @@ namespace CavesOfOoo.Core.Inventory.Commands
                     if (MovedElsewhere()) destination.RestoreExcept(new System.Collections.Generic.HashSet<Entity> { _item });
                     else destination.Restore();
                 });
-                if (!destination.Apply(() => _retainIdentity ? inventory.AddRetrievedObject(_item) : inventory.AddObject(_item)))
+                if (!destination.Apply(() => _retainIdentity || marked
+                    ? inventory.AddRetrievedObject(_item) : inventory.AddObject(_item)))
                 {
                     MessageLog.Add($"You can't carry {itemName}: too heavy!");
                     return Refuse(context, "weight_limit", "Weight limit exceeded.");
@@ -231,6 +239,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
             // TakenEvent). World-object quest Parts (CompleteObjectiveOnTaken /
             // QuestStarter) live on the item and hook this. Fires before
             // AutoEquip; ground gold has a spent source and a pending commit credit.
+            if (_item.HasPart<CargoGroundLotPart>()) transaction.AfterCommit(() => CargoCustody.ClearLanding(_item));
             Notify("Taken", _item, actor, _item, transaction);
 
             MessageLog.Add(gold ? $"You pocket {quantity} gold ({credit} drams)."
@@ -238,7 +247,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
 
             // Preserve auto-equip-on-pickup behavior through command-native flow.
             // Failures are non-fatal for pickup and simply mean "left carried".
-            if (!gold && !_retainIdentity && _autoEquip) new AutoEquipCommand(_item).Execute(context, transaction);
+            if (!gold && !marked && !_retainIdentity && _autoEquip) new AutoEquipCommand(_item).Execute(context, transaction);
 
             // Fire AfterPickup on actor.
             Notify("AfterPickup", actor, actor, _item);
@@ -267,6 +276,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
         private bool IsGroundSource(InventoryContext context)
         {
             // Pickup hooks can move either participant after validation.
+            if (_claimCurrent != null && !_claimCurrent()) return false;
             var source = context.Zone.GetEntityCell(_item);
             if (source == null || (context.Zone.UpperLayout != null
                 && context.Zone.LevelOf(context.Actor) != source.Level)) return false;

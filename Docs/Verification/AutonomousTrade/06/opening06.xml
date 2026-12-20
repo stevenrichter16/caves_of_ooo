@@ -1,0 +1,33 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="126" result="Passed" start-time="2026-12-20T06:48:26.1680720Z" end-time="2026-12-20T06:48:27.2886820Z" duration="1.120562" total="7" passed="7" failed="0" inconclusive="0" skipped="0" warnings="0" asserts="71" random-seed="1255936466">
+  <command-line><![CDATA[/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --result=opening06.xml --where "class =~ /OpeningStockTests|CommercialStockTests/"]]></command-line>
+  <filter>
+    <class re="1">OpeningStockTests|CommercialStockTests</class>
+  </filter>
+  <test-suite type="Assembly" id="1150" name="EditModeRunner.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="126" result="Passed" start-time="2026-12-20T06:48:26.1680720Z" end-time="2026-12-20T06:48:27.2886820Z" duration="1.120562" total="7" passed="7" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="71">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn" />
+    </settings>
+    <properties>
+      <property name="_PID" value="73372" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <test-suite type="TestSuite" id="1151" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="126" result="Passed" start-time="2026-12-20T06:48:26.1714770Z" end-time="2026-12-20T06:48:27.2886550Z" duration="1.117168" total="7" passed="7" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="71">
+      <test-suite type="TestSuite" id="1152" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="126" result="Passed" start-time="2026-12-20T06:48:26.1717860Z" end-time="2026-12-20T06:48:27.2864860Z" duration="1.114691" total="7" passed="7" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="71">
+        <test-suite type="TestFixture" id="1141" name="CommercialStockTests" fullname="CavesOfOoo.Tests.CommercialStockTests" classname="CavesOfOoo.Tests.CommercialStockTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-20T06:48:26.1725510Z" end-time="2026-12-20T06:48:26.6360090Z" duration="0.463454" total="4" passed="4" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="48">
+          <test-case id="1145" name="LitArchiveGrantFillsTheRetailMinimumOnce" fullname="CavesOfOoo.Tests.CommercialStockTests.LitArchiveGrantFillsTheRetailMinimumOnce" methodname="LitArchiveGrantFillsTheRetailMinimumOnce" classname="CavesOfOoo.Tests.CommercialStockTests" runstate="Runnable" seed="1542955521" result="Passed" start-time="2026-12-20T06:48:26.1743130Z" end-time="2026-12-20T06:48:26.4038830Z" duration="0.229602" asserts="12" />
+          <test-case id="1144" name="NoTradeEventsDuringInspection" fullname="CavesOfOoo.Tests.CommercialStockTests.NoTradeEventsDuringInspection" methodname="NoTradeEventsDuringInspection" classname="CavesOfOoo.Tests.CommercialStockTests" runstate="Runnable" seed="810291313" result="Passed" start-time="2026-12-20T06:48:26.4247070Z" end-time="2026-12-20T06:48:26.4962390Z" duration="0.071532" asserts="8" />
+          <test-case id="1143" name="OneLotWithOverlappingExclusionsIsNeverCounted" fullname="CavesOfOoo.Tests.CommercialStockTests.OneLotWithOverlappingExclusionsIsNeverCounted" methodname="OneLotWithOverlappingExclusionsIsNeverCounted" classname="CavesOfOoo.Tests.CommercialStockTests" runstate="Runnable" seed="1274434295" result="Passed" start-time="2026-12-20T06:48:26.5163180Z" end-time="2026-12-20T06:48:26.5758040Z" duration="0.059486" asserts="10" />
+          <test-case id="1142" name="TwoBuyersSeeTheSameOneAndAPlayerViewHasPriority" fullname="CavesOfOoo.Tests.CommercialStockTests.TwoBuyersSeeTheSameOneAndAPlayerViewHasPriority" methodname="TwoBuyersSeeTheSameOneAndAPlayerViewHasPriority" classname="CavesOfOoo.Tests.CommercialStockTests" runstate="Runnable" seed="666675924" result="Passed" start-time="2026-12-20T06:48:26.5861400Z" end-time="2026-12-20T06:48:26.6355370Z" duration="0.049397" asserts="18" />
+        </test-suite>
+        <test-suite type="TestFixture" id="1146" name="OpeningStockTests" fullname="CavesOfOoo.Tests.OpeningStockTests" classname="CavesOfOoo.Tests.OpeningStockTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-20T06:48:26.6447650Z" end-time="2026-12-20T06:48:27.2859730Z" duration="0.641203" total="3" passed="3" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="23">
+          <test-case id="1149" name="CapacityAndBudgetFailuresLeaveTheGrantAndStockIntact" fullname="CavesOfOoo.Tests.OpeningStockTests.CapacityAndBudgetFailuresLeaveTheGrantAndStockIntact" methodname="CapacityAndBudgetFailuresLeaveTheGrantAndStockIntact" classname="CavesOfOoo.Tests.OpeningStockTests" runstate="Runnable" seed="1134385043" result="Passed" start-time="2026-12-20T06:48:26.6557700Z" end-time="2026-12-20T06:48:26.9568300Z" duration="0.301057" asserts="5" />
+          <test-case id="1148" name="ExistingSurplusClosesTheOpeningWithoutMintingASecondUnit" fullname="CavesOfOoo.Tests.OpeningStockTests.ExistingSurplusClosesTheOpeningWithoutMintingASecondUnit" methodname="ExistingSurplusClosesTheOpeningWithoutMintingASecondUnit" classname="CavesOfOoo.Tests.OpeningStockTests" runstate="Runnable" seed="1659321312" result="Passed" start-time="2026-12-20T06:48:26.9609290Z" end-time="2026-12-20T06:48:27.1215150Z" duration="0.160584" asserts="6" />
+          <test-case id="1147" name="FirstTripKeepsThreeAfterSaleAndCannotRefreshThroughEntryOrSave" fullname="CavesOfOoo.Tests.OpeningStockTests.FirstTripKeepsThreeAfterSaleAndCannotRefreshThroughEntryOrSave" methodname="FirstTripKeepsThreeAfterSaleAndCannotRefreshThroughEntryOrSave" classname="CavesOfOoo.Tests.OpeningStockTests" runstate="Runnable" seed="1784312185" result="Passed" start-time="2026-12-20T06:48:27.1247420Z" end-time="2026-12-20T06:48:27.2854990Z" duration="0.160755" asserts="12" />
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -13,7 +13,7 @@ namespace CavesOfOoo.Tests
     /// Quality-of-life verbs for the set-down kits (Docs/MACHINE-INVENTED-USES.md section 3e): hints on where a kit is best set down, "make camp" (lay the kits out in one action, in a layout
     /// that already satisfies the rules), "pack up camp" (take up everything of yours within reach in one action) and "move" (relocate one kit a cell). Every composite is one transaction.
     /// </summary>
-    public sealed class CampKitVerbsTests : FiftyWorldFixture
+    public sealed partial class CampKitVerbsTests : FiftyWorldFixture
     {
         OverworldZoneManager manager; string wildId; Zone wild; const int AX = 20, AY = 12;
 
@@ -785,7 +785,7 @@ namespace CavesOfOoo.Tests
             Assert.False(MovementSystem.TryMove(Actor, Zone, -1, -1));
         }
 
-        [TestCase("CampBench")] [TestCase("CampAwning")] [TestCase("CampBox")] [TestCase("BaseChest")]
+        [TestCase("CampBench")] [TestCase("CampAwning")] [TestCase("CampBedroll")] [TestCase("CampBox")] [TestCase("BaseChest")]
         public void HousingRoomLossOfTheBackingAtCommitKeepsTheKit(string kind)
         {
             RevealPanelSite();
@@ -1475,7 +1475,7 @@ namespace CavesOfOoo.Tests
         private static readonly string[] CampBlueprints =
         {
             "BaseChest", "CampBox", "CampHearth", "CampBench", "CampTrough", "CampFishTrap",
-            "WovenFishTrap", "CampSettlingTray", "CampAwning", "CampGuard", "CampPumpIntake", "CampStill"
+            "WovenFishTrap", "CampSettlingTray", "CampAwning", "CampBedroll", "CampGuard", "CampPumpIntake", "CampStill"
         };
 
         private static readonly string[] MovableBlueprints =

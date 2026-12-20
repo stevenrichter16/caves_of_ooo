@@ -1,0 +1,48 @@
+NUnitLite 3.14.0 (.NET Standard 2.0)
+Copyright (c) 2023 Charlie Poole, Rob Prouse
+
+Runtime Environment
+   OS Version: macOS 26.0.0
+  CLR Version: 10.0.5
+
+Test Files
+    /private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/bin/Debug/net8.0/EditModeRunner.dll
+
+Test Discovery
+  Start time: 2026-12-20 07:26:16Z
+    End time: 2026-12-20 07:26:16Z
+    Duration: 0.060 seconds
+
+Test Filters
+    Where: class =~ /FirstFreightCircuitTests/
+
+=> CavesOfOoo.Tests.FirstFreightCircuitTests.BothBusinessesWorkThroughTheLastWeekOfAnUnvisitedMonth
+window 1 None at Overworld.10.10.0 stage  step  outcome  Provisioner made 1 used 1 fees 17 purse 197 worker 1 shelf 4/4 input 0 Scribe made 1 used 1 fees 11 purse 97 worker 1 shelf 5/5 input 0
+window 2 None at Overworld.10.10.0 stage  step  outcome  Provisioner made 2 used 2 fees 34 purse 194 worker 2 shelf 4/4 input 0 Scribe made 2 used 2 fees 22 purse 94 worker 2 shelf 5/5 input 0
+window 3 None at Overworld.10.10.0 stage  step  outcome  Provisioner made 3 used 3 fees 51 purse 191 worker 3 shelf 4/4 input 0 Scribe made 3 used 3 fees 33 purse 91 worker 3 shelf 5/5 input 0
+window 4 None at Overworld.10.10.0 stage  step  outcome  Provisioner made 4 used 4 fees 68 purse 188 worker 4 shelf 4/4 input 0 Scribe made 4 used 4 fees 44 purse 88 worker 4 shelf 5/5 input 0
+window 5 None at Overworld.10.10.0 stage  step  outcome  Provisioner made 5 used 5 fees 85 purse 185 worker 5 shelf 4/4 input 0 Scribe made 5 used 5 fees 55 purse 85 worker 5 shelf 5/5 input 0
+window 6 None at Overworld.10.10.0 stage  step  outcome  Provisioner made 6 used 6 fees 102 purse 182 worker 6 shelf 4/4 input 0 Scribe made 6 used 6 fees 66 purse 82 worker 6 shelf 5/5 input 0
+window 7 None at Overworld.10.10.0 stage  step  outcome  Provisioner made 7 used 7 fees 119 purse 179 worker 7 shelf 4/4 input 0 Scribe made 7 used 7 fees 77 purse 79 worker 7 shelf 5/5 input 0
+window 8 None at Overworld.10.10.0 stage  step  outcome  Provisioner made 8 used 8 fees 136 purse 176 worker 8 shelf 4/4 input 0 Scribe made 8 used 8 fees 88 purse 76 worker 8 shelf 5/5 input 0
+window 9 None at Overworld.10.10.0 stage  step  outcome  Provisioner made 9 used 9 fees 153 purse 173 worker 9 shelf 4/4 input 0 Scribe made 9 used 9 fees 99 purse 73 worker 9 shelf 5/5 input 0
+window 10 None at Overworld.10.10.0 stage  step  outcome  Provisioner made 10 used 10 fees 170 purse 170 worker 10 shelf 4/4 input 0 Scribe made 10 used 10 fees 110 purse 70 worker 10 shelf 5/5 input 0
+window 11 None at Overworld.10.10.0 stage  step  outcome  Provisioner made 11 used 11 fees 187 purse 167 worker 11 shelf 4/4 input 0 Scribe made 11 used 11 fees 121 purse 67 worker 11 shelf 5/5 input 0
+window 12 None at Overworld.10.10.0 stage  step  outcome  Provisioner made 12 used 12 fees 204 purse 164 worker 12 shelf 4/4 input 0 Scribe made 12 used 12 fees 132 purse 64 worker 12 shelf 5/5 input 0
+window 13 None at Overworld.10.10.0 stage  step  outcome  Provisioner made 13 used 13 fees 221 purse 161 worker 13 shelf 4/4 input 0 Scribe made 13 used 13 fees 143 purse 61 worker 13 shelf 5/5 input 0
+window 14 None at Overworld.10.10.0 stage  step  outcome  Provisioner made 14 used 14 fees 238 purse 158 worker 14 shelf 4/4 input 0 Scribe made 14 used 14 fees 154 purse 58 worker 14 shelf 5/5 input 0
+window 15 None at Overworld.10.10.0 stage  step  outcome  Provisioner made 15 used 15 fees 255 purse 155 worker 15 shelf 4/4 input 0 Scribe made 15 used 15 fees 165 purse 55 worker 15 shelf 5/5 input 0
+
+Run Settings
+    Number of Test Workers: 1
+    Work Directory: /private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn
+    Internal Trace: Off
+
+Test Run Summary
+  Overall result: Passed
+  Test Count: 8, Passed: 8, Failed: 0, Warnings: 0, Inconclusive: 0, Skipped: 0
+  Start time: 2026-12-20 07:26:16Z
+    End time: 2026-12-20 07:26:27Z
+    Duration: 11.084 seconds
+
+Results (nunit3) saved as /private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/month21.xml

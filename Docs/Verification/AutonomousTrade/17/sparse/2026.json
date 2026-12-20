@@ -1,0 +1,157 @@
+{
+  "elapsedMs": 2311.8590830126777,
+  "live": {
+    "seed": 2026,
+    "first": "Overworld.11.10.0",
+    "weight": 1,
+    "cached": 3,
+    "setupMs": 661.7412,
+    "setupBytes": 252514992,
+    "planMs": 1435.068,
+    "planBytes": 9667312,
+    "requested": 4,
+    "passes": 6
+  },
+  "full": {
+    "seed": 2026,
+    "first": "Overworld.11.10.0",
+    "weight": 1,
+    "cached": 19,
+    "setupMs": 3357.35,
+    "setupBytes": 2546002624,
+    "planMs": 74.891,
+    "planBytes": 2942064,
+    "requested": 0,
+    "passes": 0
+  },
+  "outward": {
+    "Version": 1,
+    "Success": true,
+    "Refusal": 0,
+    "Steps": 349,
+    "Cost": 389,
+    "Crossings": 5,
+    "ExposedVisits": 0
+  },
+  "back": {
+    "Version": 1,
+    "Success": true,
+    "Refusal": 0,
+    "Steps": 349,
+    "Cost": 389,
+    "Crossings": 5,
+    "ExposedVisits": 0
+  },
+  "samples": [
+    {
+      "Key": {
+        "Seed": 2026,
+        "Zone": "Overworld.10.9.0",
+        "Weight": 1,
+        "Policy": 31,
+        "Profile": "GleanersPorter"
+      },
+      "Refused": false,
+      "Cached": 1,
+      "InitMs": 16.7335,
+      "InitBytes": 1708752,
+      "GenerateMs": 149.8446,
+      "GenerateBytes": 16088216,
+      "PackMs": 18.4554,
+      "PackBytes": 5544
+    },
+    {
+      "Key": {
+        "Seed": 2026,
+        "Zone": "Overworld.11.9.0",
+        "Weight": 1,
+        "Policy": 31,
+        "Profile": "GleanersPorter"
+      },
+      "Refused": false,
+      "Cached": 1,
+      "InitMs": 1.679,
+      "InitBytes": 1053352,
+      "GenerateMs": 988.9321,
+      "GenerateBytes": 587441376,
+      "PackMs": 8.6303,
+      "PackBytes": 5456
+    },
+    {
+      "Key": {
+        "Seed": 2026,
+        "Zone": "Overworld.12.9.0",
+        "Weight": 1,
+        "Policy": 31,
+        "Profile": "GleanersPorter"
+      },
+      "Refused": false,
+      "Cached": 1,
+      "InitMs": 1.9245,
+      "InitBytes": 1053352,
+      "GenerateMs": 36.1812,
+      "GenerateBytes": 10947824,
+      "PackMs": 8.4898,
+      "PackBytes": 5456
+    },
+    {
+      "Key": {
+        "Seed": 2026,
+        "Zone": "Overworld.13.9.0",
+        "Weight": 1,
+        "Policy": 31,
+        "Profile": "GleanersPorter"
+      },
+      "Refused": false,
+      "Cached": 1,
+      "InitMs": 1.5677,
+      "InitBytes": 1053352,
+      "GenerateMs": 50.3146,
+      "GenerateBytes": 14469368,
+      "PackMs": 8.4801,
+      "PackBytes": 5440
+    }
+  ],
+  "omitted": [
+    {
+      "Zone": "Overworld.10.9.0",
+      "changes": 1,
+      "risk": 0,
+      "landing": 0,
+      "Refused": false,
+      "omissionRefused": false,
+      "GenerateMs": 122.1374,
+      "GenerateBytes": 15513240
+    },
+    {
+      "Zone": "Overworld.11.9.0",
+      "changes": 0,
+      "risk": 0,
+      "landing": 0,
+      "Refused": false,
+      "omissionRefused": false,
+      "GenerateMs": 758.7093,
+      "GenerateBytes": 586428848
+    },
+    {
+      "Zone": "Overworld.12.9.0",
+      "changes": 0,
+      "risk": 0,
+      "landing": 0,
+      "Refused": false,
+      "omissionRefused": false,
+      "GenerateMs": 32.8482,
+      "GenerateBytes": 10839952
+    },
+    {
+      "Zone": "Overworld.13.9.0",
+      "changes": 0,
+      "risk": 0,
+      "landing": 0,
+      "Refused": false,
+      "omissionRefused": false,
+      "GenerateMs": 37.3121,
+      "GenerateBytes": 14330432
+    }
+  ]
+}

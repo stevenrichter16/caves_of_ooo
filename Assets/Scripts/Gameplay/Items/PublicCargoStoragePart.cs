@@ -6,7 +6,7 @@ using CavesOfOoo.Core.Inventory;
 namespace CavesOfOoo.Core
 {
     /// <summary>Authorizes use of an adjacent, movable public stock crate.</summary>
-    public sealed class PublicCargoStoragePart : Part, IDescribeState, IPostCommitInventoryActionNotification
+    public sealed class PublicCargoStoragePart : Part, IDescribeState, IDescribeUse, IPostCommitInventoryActionNotification
     {
         public override string Name => "PublicCargoStorage";
         public const int CargoLimit = 24;
@@ -15,12 +15,24 @@ namespace CavesOfOoo.Core
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 24;
 
+        public void DescribeUse(DescribeContext context, UseGuide guide)
+        {
+            if (ParentEntity.HasPart<CargoWreckPart>()
+                || !CargoPermitPart.Allows(ParentEntity, context?.Viewer, CargoUse.Open)) return;
+            guide.How.Add("Stand beside the box and press C to open or haul it. Let go before moving goods or working on the box.");
+            guide.Notes.Add("Make a sled at a forge from an iron spike, two salvaged timber and two knotflax cord. Carry it to the box and choose Fit sled beneath.");
+            if (ParentEntity.HasPart<CargoFittingsPart>()) guide.Notes.Add(CargoWorkService.Instructions);
+        }
+
         public string DescribeState(DescribeContext context)
         {
             var container = ParentEntity?.GetPart<ContainerPart>();
             int packed = PackedWeight();
-            if (container == null || packed < 0) return null;
-            return $"Public cargo crate. {packed}/{CargoLimit} lb of goods, {container.Contents.Count}/{container.MaxItems} entries. "
+            if (container == null || packed < 0 || container.IsLocked
+                || !CargoPermitPart.Allows(ParentEntity, context?.Viewer, CargoUse.Open)) return null;
+            if (ParentEntity.HasPart<CargoWreckPart>()) return $"Wrecked cargo box. Recover the remaining {packed} lb of goods.";
+            string kind = ParentEntity.HasPart<CargoPermitPart>() ? "Restricted cargo box" : "Public cargo crate";
+            return $"{kind}. {packed}/{CargoCapacityRules.Limit(ParentEntity)} lb of goods, {container.Contents.Count}/{container.MaxItems} entries. "
                 + "Open from beside it to take goods, or take one board from an eligible timber stack. "
                 + "Put loose goods in from your pack. Set the crate down before transferring anything.";
         }
@@ -55,6 +67,7 @@ namespace CavesOfOoo.Core
             var from = zone.GetEntityCell(actor);
             var at = zone.GetEntityCell(owner);
             var ownerIdentity = RouteWorkMenu.Identity(owner);
+            var access = CargoPermitPart.Snapshot(owner);
             int packed = PackedWeight();
             if (packed < 0) yield break;
             var factory = WorldLocationContext.For(zone)?.Factory ?? HarvestablePart.Factory;
@@ -74,7 +87,7 @@ namespace CavesOfOoo.Core
                 Entity unit = null;
                 InventoryUnitOutputReceipt destination = null;
 
-                bool Context() => ParentEntity == owner && ownerIdentity() && container.Contents == contents
+                bool Context() => ParentEntity == owner && ownerIdentity() && access() && container.Contents == contents
                     && zone.GetEntityCell(owner) == at && zone.GetEntityCell(actor) == from && actor.GetPart<InventoryPart>() == pack
                     && contents.SequenceEqual(entries) && CanWithdraw(actor, stock, zone) && payload.Matches()
                     && StorageLabels.TryRead(stock, out var currentLabel) && currentLabel.Equals(label);
@@ -129,8 +142,10 @@ namespace CavesOfOoo.Core
                 || owner.Parts.Count(part => part is PublicCargoStoragePart) != 1 || SecondExplorationActions.Special(owner)
                 || owner.HasPart<DeliveryStoragePart>() || owner.HasPart<ContainedLiquidSourcePart>() || owner.HasPart<InstallationMarkerPart>()
                 || LocalPorterReservationPart.Blocks(owner) || DragSystem.IsBeingDragged(owner)
-                || owner.GetPart<PhysicsPart>() is not { Solid: true, Takeable: false }
-                || owner.GetPart<ContainerPart>() is not { IsLocked: false, MaxItems: > 0 and <= 8 } container
+                || owner.GetPart<PhysicsPart>() is not { Takeable: false } physics
+                || !physics.Solid && !owner.HasPart<CargoWreckPart>()
+                || owner.GetPart<ContainerPart>() is not { IsLocked: false, MaxItems: > 0 } container
+                || (owner.GetPart<CargoProfilePart>() is { } profile ? !profile.Valid : container.MaxItems > 8)
                 || container.ParentEntity != owner || container.Contents == null
                 || owner.GetPart<ContainerLoadPart>()?.ParentEntity != owner
                 || owner.GetPart<HandlingPart>() is not { Weight: > 0 } handling || handling.ParentEntity != owner
@@ -149,6 +164,8 @@ namespace CavesOfOoo.Core
 
         internal string RefuseDeposit(Entity actor, Entity item, Zone zone)
         {
+            if (ParentEntity.HasPart<CargoWreckPart>()) return "Recover the remaining stock before leaving the wreck.";
+            if (!CargoPermitPart.Allows(ParentEntity, actor, CargoUse.Deposit)) return "You do not have permission to load this crate.";
             if (!CanReach(actor, zone)) return "Stand beside the unlocked cargo crate after letting go of it.";
             if (!PreparationActions.Carried(actor, item) || !LooseGoods(item) || item.ID == actor.ID || item.ID == ParentEntity.ID)
                 return "The cargo crate takes loose goods you are carrying.";
@@ -156,13 +173,14 @@ namespace CavesOfOoo.Core
             if (contents.Any(entry => entry?.ID == item.ID) || zone.GetReadOnlyEntities().Any(entry => entry.ID == item.ID))
                 return "That item's custody has changed.";
             int packed = PackedWeight();
-            return packed >= 0 && packed + (long)WeightOfStack(item) <= CargoLimit
-                ? null : $"The cargo crate holds up to {CargoLimit} lb of goods. Separate a smaller stack first.";
+            return packed >= 0 && CargoCapacityRules.Measure(ParentEntity, actor, item).Fits
+                ? null : $"The cargo crate holds up to {CargoCapacityRules.Limit(ParentEntity)} lb of goods. Separate a smaller stack first.";
         }
 
         internal bool CanWithdraw(Entity actor, Entity item, Zone zone)
         {
-            if (!CanReach(actor, zone) || !LooseGoods(item) || item.ID == ParentEntity.ID || item.ID == actor.ID
+            if (!CargoPermitPart.Allows(ParentEntity, actor, CargoUse.Withdraw | CargoUse.Open)
+                || !CanReach(actor, zone) || !LooseGoods(item) || item.ID == ParentEntity.ID || item.ID == actor.ID
                 || item.SpatialZone != null || item.GetPart<PhysicsPart>() is not { } physics
                 || physics.ParentEntity != item || physics.InInventory != ParentEntity || physics.Equipped != null) return false;
             var pack = actor.GetPart<InventoryPart>();
@@ -176,8 +194,15 @@ namespace CavesOfOoo.Core
         {
             int packed = PackedWeight();
             int weight = WeightOfStack(item);
+            CargoUse action = deposit ? CargoUse.Deposit : CargoUse.Withdraw | CargoUse.Open;
+            var permit = ParentEntity.GetPart<CargoPermitPart>();
+            int revision = permit?.Revision ?? 0;
             long expected = packed + (deposit ? (long)weight : -(long)weight);
-            if (packed < 0 || weight < 0 || expected < 0 || deposit && expected > CargoLimit) return false;
+            int limit = CargoCapacityRules.Limit(ParentEntity);
+            var unchanged = CargoFittingsPart.Snapshot(ParentEntity);
+            if (packed < 0 || weight < 0 || expected < 0 || deposit && expected > limit
+                || !tx.TryClaim(ParentEntity, actor, "MoveCargo") || !tx.TryClaim(actor, actor, "MoveCargo")) return false;
+            if (!deposit) CargoCustody.ClearWreckWhenEmpty(ParentEntity, zone, tx);
             var owner = ParentEntity;
             var container = owner.GetPart<ContainerPart>();
             var load = owner.GetPart<ContainerLoadPart>();
@@ -186,9 +211,11 @@ namespace CavesOfOoo.Core
             var from = zone.GetEntityCell(actor);
             var pack = actor.GetPart<InventoryPart>();
             var packItems = pack.Objects;
-            tx.BeforeCommit(() => ParentEntity == owner && CanReach(actor, zone) && zone.GetEntityCell(actor) == from
+            tx.BeforeCommit(() => ParentEntity == owner && owner.GetPart<CargoPermitPart>() == permit
+                && (permit?.Revision ?? 0) == revision && CargoPermitPart.Allows(owner, actor, action) && CanReach(actor, zone) && zone.GetEntityCell(actor) == from
                 && zone.GetEntityCell(owner) == at && owner.GetPart<ContainerPart>() == container && container.Contents == contents
                 && owner.GetPart<ContainerLoadPart>() == load && actor.GetPart<InventoryPart>() == pack && pack.Objects == packItems
+                && unchanged() && (!deposit || CargoCapacityRules.Limit(owner) == limit && CargoCapacityRules.Measure(owner, actor).Fits)
                 && PackedWeight() == expected && (deposit
                     ? !pack.Objects.Contains(item) && !pack.EquippedItems.ContainsValue(item) && item.SpatialZone == null
                     : !contents.Contains(item) && CarriedStorage.FitsCombinedLoad(pack, 0)));
@@ -203,7 +230,8 @@ namespace CavesOfOoo.Core
             return weight == int.MaxValue ? -1 : weight;
         }
 
-        private static bool LooseGoods(Entity item) => !SecondExplorationActions.Special(item) && item.HasTag("Item")
+        internal static bool LooseGoods(Entity item) => item != null && !CommercialLotPart.Held(item)
+            && !CargoFittingsPart.Installed(item) && !item.HasPart<CargoPermitPart>() && !SecondExplorationActions.Special(item) && item.HasTag("Item")
             && !item.HasTag("Currency") && !item.HasPart<ContainerPart>() && !item.HasPart<RentalPart>() && !item.HasPart<SpatialFootprintPart>()
             && !item.HasPart<InstallationMarkerPart>() && !LocalPorterReservationPart.Blocks(item) && WeightOfStack(item) >= 0;
 

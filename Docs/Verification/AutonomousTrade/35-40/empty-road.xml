@@ -1,0 +1,40 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/tmp/ooo-roadside.AYDbQ0Oo/fixed-bin/EditModeRunner.dll" testcasecount="1693" result="Passed" start-time="2026-12-20T08:42:53.6222990Z" end-time="2026-12-20T08:43:04.0540400Z" duration="10.431610" total="3" passed="3" failed="0" inconclusive="0" skipped="0" warnings="0" asserts="60" random-seed="1361039778">
+  <command-line><![CDATA[/private/tmp/ooo-roadside.AYDbQ0Oo/fixed-bin/EditModeRunner.dll --workers=1 --where "method == RealOpeningStartsUnderwayAndKeepsTheSameDebitThroughContinue" --result=road-control.xml]]></command-line>
+  <filter>
+    <method>RealOpeningStartsUnderwayAndKeepsTheSameDebitThroughContinue</method>
+  </filter>
+  <test-suite type="Assembly" id="2990" name="EditModeRunner.dll" fullname="/private/tmp/ooo-roadside.AYDbQ0Oo/fixed-bin/EditModeRunner.dll" runstate="Runnable" testcasecount="1693" result="Passed" start-time="2026-12-20T08:42:53.6222990Z" end-time="2026-12-20T08:43:04.0540400Z" duration="10.431610" total="3" passed="3" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="60">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/tmp/ooo-roadside.AYDbQ0Oo" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/tmp/ooo-roadside.AYDbQ0Oo" />
+    </settings>
+    <properties>
+      <property name="_PID" value="48738" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <test-suite type="TestSuite" id="2991" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="1693" result="Passed" start-time="2026-12-20T08:42:53.6268750Z" end-time="2026-12-20T08:43:04.0540280Z" duration="10.427085" total="3" passed="3" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="60">
+      <test-suite type="TestSuite" id="2992" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="1693" result="Passed" start-time="2026-12-20T08:42:53.6271520Z" end-time="2026-12-20T08:43:04.0539670Z" duration="10.426747" total="3" passed="3" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="60">
+        <test-suite type="TestFixture" id="2619" name="TradeFoundingTests" fullname="CavesOfOoo.Tests.TradeFoundingTests" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="12" result="Passed" start-time="2026-12-20T08:42:53.6282170Z" end-time="2026-12-20T08:43:04.0537810Z" duration="10.425495" total="3" passed="3" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="60">
+          <test-suite type="ParameterizedMethod" id="2627" name="RealOpeningStartsUnderwayAndKeepsTheSameDebitThroughContinue" fullname="CavesOfOoo.Tests.TradeFoundingTests.RealOpeningStartsUnderwayAndKeepsTheSameDebitThroughContinue" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-20T08:42:53.6302080Z" end-time="2026-12-20T08:43:04.0535530Z" duration="10.423277" total="3" passed="3" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="60">
+            <test-case id="2624" name="RealOpeningStartsUnderwayAndKeepsTheSameDebitThroughContinue(64)" fullname="CavesOfOoo.Tests.TradeFoundingTests.RealOpeningStartsUnderwayAndKeepsTheSameDebitThroughContinue(64)" methodname="RealOpeningStartsUnderwayAndKeepsTheSameDebitThroughContinue" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="2009728671" result="Passed" start-time="2026-12-20T08:42:53.6304390Z" end-time="2026-12-20T08:42:58.5717230Z" duration="4.941310" asserts="20">
+              <output><![CDATA[[Log] [FactionLoader] Loaded 15 factions.
+[Log] [Conversation] Loaded 80 conversations from 31 files.
+[Log] [StoryletRegistry] Loaded 31 storylet(s).
+]]></output>
+            </test-case>
+            <test-case id="2625" name="RealOpeningStartsUnderwayAndKeepsTheSameDebitThroughContinue(2026)" fullname="CavesOfOoo.Tests.TradeFoundingTests.RealOpeningStartsUnderwayAndKeepsTheSameDebitThroughContinue(2026)" methodname="RealOpeningStartsUnderwayAndKeepsTheSameDebitThroughContinue" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="186421288" result="Passed" start-time="2026-12-20T08:42:58.5732900Z" end-time="2026-12-20T08:43:01.8421270Z" duration="3.268815" asserts="20">
+              <output><![CDATA[[Log] [FactionLoader] Loaded 15 factions.
+]]></output>
+            </test-case>
+            <test-case id="2626" name="RealOpeningStartsUnderwayAndKeepsTheSameDebitThroughContinue(938721)" fullname="CavesOfOoo.Tests.TradeFoundingTests.RealOpeningStartsUnderwayAndKeepsTheSameDebitThroughContinue(938721)" methodname="RealOpeningStartsUnderwayAndKeepsTheSameDebitThroughContinue" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="393916124" result="Passed" start-time="2026-12-20T08:43:01.8424760Z" end-time="2026-12-20T08:43:04.0527700Z" duration="2.210280" asserts="20">
+              <output><![CDATA[[Log] [FactionLoader] Loaded 15 factions.
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

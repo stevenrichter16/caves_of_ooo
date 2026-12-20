@@ -53,7 +53,7 @@ namespace CavesOfOoo.Core
             // refreshes the Duration, doesn't add to it.
             target.GetPart<StatusEffectsPart>()?.RemoveEffect<PoisonedByGasEffect>();
 
-            var rng = TestRng ?? _defaultRng;
+            var rng = GasSystem.ScheduledDose(zone, target) ?? TestRng ?? _defaultRng;
             int duration = rng.Next(DURATION_MIN, DURATION_MAX + 1);
             int damage = BaseGas.Level * DAMAGE_PER_LEVEL;
             int gasTypeId = GasTypeStringToId(BaseGas.GasType);

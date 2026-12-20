@@ -71,6 +71,9 @@ namespace CavesOfOoo.Core
 
         public RecruitedEffect() { Duration = DURATION_INDEFINITE; }
 
+        public override bool CanBeAppliedTo(Entity target) =>
+            !WorkerCalendarPart.Booked(target) && base.CanBeAppliedTo(target);
+
         public RecruitedEffect(Entity recruiter) : this()
         {
             Recruiter = recruiter;

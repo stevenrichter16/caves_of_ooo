@@ -107,6 +107,33 @@ namespace CavesOfOoo.Core
         static string StockKey(PlaceConditionData rule, PlaceStockData stock)
             => StockStamp + rule.Condition + ":" + stock.Blueprint;
 
+        // Entry and counter grants fill a local shelf to a target. Protect that
+        // quantity once even if several benefits supply the same retail goods.
+        internal static int LocalMinimum(Entity owner, string blueprint)
+        {
+            var zone = owner?.SpatialZone;
+            if (zone == null) return 0;
+            string place = PlaceSiteCatalog.PlaceAt(zone.ZoneID);
+            if (place == null) return 0;
+            int count = 0;
+            foreach (var rule in PlaceConditionCatalog.All)
+            {
+                if (rule.Place != place || rule.Stock == null) continue;
+                foreach (var stock in rule.Stock)
+                {
+                    if (stock?.Owner != owner.BlueprintName || stock.Blueprint != blueprint) continue;
+                    var settlements = WorldLocationContext.For(zone)?.SettlementManager ?? SettlementManager.Current;
+                    bool eligible = string.IsNullOrEmpty(stock.StableSite)
+                        ? settlements?.HasExistingCondition(zone.ZoneID, rule.Condition) == true
+                        : settlements != null && settlements.TryGetExistingSite(zone.ZoneID, stock.StableSite, out var site)
+                            && (site.Stage == RepairStage.StableRepair || site.Stage == RepairStage.ImprovedWithCaretaker);
+                    if (eligible || owner.GetIntProperty(StockKey(rule, stock), int.MinValue) != int.MinValue)
+                        count = Math.Max(count, stock.Count);
+                }
+            }
+            return count;
+        }
+
         static int TopUp(Entity owner, PlaceConditionData rule, PlaceStockData stock, int turn, bool firstCounterVisit = false)
         {
             string key = StockKey(rule, stock);

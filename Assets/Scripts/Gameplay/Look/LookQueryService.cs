@@ -307,6 +307,8 @@ namespace CavesOfOoo.Core
             string subjectDetail = BuildPrimaryDetail(player, primary);
             if (!string.IsNullOrEmpty(subjectDetail))
                 details.Add(subjectDetail);
+            string road = RoadReadout.Inspect(player, primary, cell);
+            if (road != null) details.Add(road);
 
             // Live afflictions on the hovered target — from CellStatusReadout,
             // the single source of status text for every surface (the 'c'

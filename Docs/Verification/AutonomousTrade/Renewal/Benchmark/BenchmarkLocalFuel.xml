@@ -1,0 +1,25 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-network-pc_woo9v/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="67" result="Passed" start-time="2026-12-20T15:38:56.9256900Z" end-time="2026-12-20T15:39:24.4172400Z" duration="27.491033" total="1" passed="1" failed="0" inconclusive="0" skipped="0" warnings="0" asserts="35" random-seed="613082056">
+  <command-line><![CDATA[/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-network-pc_woo9v/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --result=BenchmarkLocalFuel.xml --where "method == BenchmarkLocalFuel"]]></command-line>
+  <filter>
+    <method>BenchmarkLocalFuel</method>
+  </filter>
+  <test-suite type="Assembly" id="1084" name="EditModeRunner.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-network-pc_woo9v/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="67" result="Passed" start-time="2026-12-20T15:38:56.9256900Z" end-time="2026-12-20T15:39:24.4172400Z" duration="27.491033" total="1" passed="1" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="35">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-network-pc_woo9v" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-network-pc_woo9v" />
+    </settings>
+    <properties>
+      <property name="_PID" value="16413" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <test-suite type="TestSuite" id="1085" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="67" result="Passed" start-time="2026-12-20T15:38:56.9412960Z" end-time="2026-12-20T15:39:24.4171550Z" duration="27.475371" total="1" passed="1" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="35">
+      <test-suite type="TestSuite" id="1086" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="67" result="Passed" start-time="2026-12-20T15:38:56.9490940Z" end-time="2026-12-20T15:39:24.4165690Z" duration="27.466987" total="1" passed="1" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="35">
+        <test-suite type="TestFixture" id="1000" name="TradeFoundingTests" fullname="CavesOfOoo.Tests.TradeFoundingTests" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="51" result="Passed" start-time="2026-12-20T15:38:56.9613930Z" end-time="2026-12-20T15:39:24.4059160Z" duration="27.444036" total="1" passed="1" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="35">
+          <test-case id="1012" name="BenchmarkLocalFuel" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkLocalFuel" methodname="BenchmarkLocalFuel" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="65735281" result="Passed" start-time="2026-12-20T15:38:56.9776760Z" end-time="2026-12-20T15:39:24.3949660Z" duration="27.416855" asserts="35" />
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

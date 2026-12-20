@@ -37,7 +37,7 @@ namespace CavesOfOoo.Core
 
         public override string Name => "OilStraining";
         public const string Blueprint="PeatOilStrainer", CommandPrefix="StrainFrogOil|";
-        const int InputGourds = 2;
+        internal const int InputGourds = 2;
         public static bool IsCommand(string command)=>command?.StartsWith(CommandPrefix,StringComparison.Ordinal)==true;
         static bool Parts(Entity e,params string[] names)=>e!=null&&e.Parts.Count==names.Length
             &&names.All(n=>e.Parts.Count(p=>p!=null&&p.Name==n&&p.ParentEntity==e)==1);
@@ -66,7 +66,7 @@ namespace CavesOfOoo.Core
             ("Commerce", typeof(CommercePart)), ("Reagent", typeof(ReagentPart)),
             ("TorchRefuel", typeof(TorchRefuelPart)), ("MaterialProcessInput", typeof(MaterialProcessInputPart))
         };
-        static bool OutputTemplate(EntityFactory factory)
+        internal static bool OutputTemplate(EntityFactory factory)
         {
             if (factory == null || !factory.Blueprints.TryGetValue(MaterialProcessInputPart.WardOilSource, out var bp)
                 || bp?.Parts == null || bp.Parts.Count != OilParts.Length) return false;
@@ -95,14 +95,14 @@ namespace CavesOfOoo.Core
         static bool Raw(Entity e)=>e?.BlueprintName=="FrogOil"&&Parts(e,"Render","Physics","Examinable","Commerce")
             &&!e.HasTag("Creature")&&!e.HasTag("Terrain")&&e.GetPart<RenderPart>().Visible&&e.GetPart<PhysicsPart>().Weight==1
             &&!e.GetPart<PhysicsPart>().Solid&&e.GetPart<CommercePart>().Value==8;
-        static bool Oil(Entity e) => e?.BlueprintName == MaterialProcessInputPart.WardOilSource
+        internal static bool Oil(Entity e) => e?.BlueprintName == MaterialProcessInputPart.WardOilSource
             && e.Parts.Count == OilParts.Length
             && OilParts.All(entry => e.Parts.Any(part => part != null && part.ParentEntity == e && part.GetType() == entry.Type))
             && e.GetPart<MaterialProcessInputPart>()?.ProcessIds == MaterialProcessInputPart.WardOilRecipeId
             &&e.HasTag("Item")&&!e.HasTag("Creature")&&!e.HasTag("Terrain")&&e.GetPart<RenderPart>().Visible&&e.GetPart<PhysicsPart>().Weight==1
             &&!e.GetPart<PhysicsPart>().Solid&&e.GetPart<CommercePart>().Value==6
             &&e.GetPart<StackerPart>().MaxStack==99&&e.GetPart<ReagentPart>().PropertiesRaw=="combustible:3, viscous:1";
-        static bool RawCarried(Entity actor,Entity e)=>Raw(e)&&WorldResourceActions.Carried(actor,e)&&actor.GetPart<InventoryPart>().CanConsumeOne(e);
+        internal static bool RawCarried(Entity actor,Entity e)=>Raw(e)&&WorldResourceActions.Carried(actor,e)&&actor.GetPart<InventoryPart>().CanConsumeOne(e);
         static bool OilCarried(Entity actor,Entity e)=>Oil(e)&&PreparationActions.Carried(actor,e);
         static Entity[] EligibleInputs(Entity actor) => actor.GetPart<InventoryPart>()?.Objects
             .Where(o => RawCarried(actor, o)).Take(InputGourds).ToArray() ?? Array.Empty<Entity>();

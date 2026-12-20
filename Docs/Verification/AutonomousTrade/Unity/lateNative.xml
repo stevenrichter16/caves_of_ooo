@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="16" result="Passed" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-20 08:55:40Z" end-time="2026-12-20 08:57:20Z" duration="100.2706261">
+  <test-suite type="TestSuite" id="1000" name="caves-of-ooo" fullname="caves-of-ooo" runstate="Runnable" testcasecount="96" result="Passed" start-time="2026-12-20 08:55:40Z" end-time="2026-12-20 08:57:20Z" duration="100.270626" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1121" name="EditModeTests.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-quick.mjowJB/Library/ScriptAssemblies/EditModeTests.dll" runstate="Runnable" testcasecount="96" result="Passed" start-time="2026-12-20 08:55:40Z" end-time="2026-12-20 08:57:20Z" duration="100.267709" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="53153" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1122" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="96" result="Passed" start-time="2026-12-20 08:55:40Z" end-time="2026-12-20 08:57:20Z" duration="100.267215" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1123" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="96" result="Passed" start-time="2026-12-20 08:55:40Z" end-time="2026-12-20 08:57:20Z" duration="100.266748" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="1071" name="JourneyBindingTests" fullname="CavesOfOoo.Tests.JourneyBindingTests" classname="CavesOfOoo.Tests.JourneyBindingTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-12-20 08:55:40Z" end-time="2026-12-20 08:55:41Z" duration="0.427069" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1074" name="AmbiguousStopProvidersCannotConsumeTheVisit" fullname="CavesOfOoo.Tests.JourneyBindingTests.AmbiguousStopProvidersCannotConsumeTheVisit" methodname="AmbiguousStopProvidersCannotConsumeTheVisit" classname="CavesOfOoo.Tests.JourneyBindingTests" runstate="Runnable" seed="1692991470" result="Passed" start-time="2026-12-20 08:55:40Z" end-time="2026-12-20 08:55:40Z" duration="0.097723" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="1080" name="DisplacedFootCarrierPaysToRejoinBeforeProgressOrHandoff" fullname="CavesOfOoo.Tests.JourneyBindingTests.DisplacedFootCarrierPaysToRejoinBeforeProgressOrHandoff" classname="CavesOfOoo.Tests.JourneyBindingTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-20 08:55:40Z" end-time="2026-12-20 08:55:40Z" duration="0.140632" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1077" name="DisplacedFootCarrierPaysToRejoinBeforeProgressOrHandoff(False,False)" fullname="CavesOfOoo.Tests.JourneyBindingTests.DisplacedFootCarrierPaysToRejoinBeforeProgressOrHandoff(False,False)" methodname="DisplacedFootCarrierPaysToRejoinBeforeProgressOrHandoff" classname="CavesOfOoo.Tests.JourneyBindingTests" runstate="Runnable" seed="2099475892" result="Passed" start-time="2026-12-20 08:55:40Z" end-time="2026-12-20 08:55:40Z" duration="0.045725" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1078" name="DisplacedFootCarrierPaysToRejoinBeforeProgressOrHandoff(True,False)" fullname="CavesOfOoo.Tests.JourneyBindingTests.DisplacedFootCarrierPaysToRejoinBeforeProgressOrHandoff(True,False)" methodname="DisplacedFootCarrierPaysToRejoinBeforeProgressOrHandoff" classname="CavesOfOoo.Tests.JourneyBindingTests" runstate="Runnable" seed="1329795335" result="Passed" start-time="2026-12-20 08:55:40Z" end-time="2026-12-20 08:55:40Z" duration="0.054678" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1079" name="DisplacedFootCarrierPaysToRejoinBeforeProgressOrHandoff(True,True)" fullname="CavesOfOoo.Tests.JourneyBindingTests.DisplacedFootCarrierPaysToRejoinBeforeProgressOrHandoff(True,True)" methodname="DisplacedFootCarrierPaysToRejoinBeforeProgressOrHandoff" classname="CavesOfOoo.Tests.JourneyBindingTests" runstate="Runnable" seed="1067099739" result="Passed" start-time="2026-12-20 08:55:40Z" end-time="2026-12-20 08:55:40Z" duration="0.039031" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-case id="1076" name="DisplacedPedestrianCannotBypassAVetoOrTakeALoadAlong" fullname="CavesOfOoo.Tests.JourneyBindingTests.DisplacedPedestrianCannotBypassAVetoOrTakeALoadAlong" methodname="DisplacedPedestrianCannotBypassAVetoOrTakeALoadAlong" classname="CavesOfOoo.Tests.JourneyBindingTests" runstate="Runnable" seed="1975319983" result="Passed" start-time="2026-12-20 08:55:40Z" end-time="2026-12-20 08:55:40Z" duration="0.039641" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1073" name="RejectWrongWorkerMalformedWalkStolenClaimAndRollbackEverything" fullname="CavesOfOoo.Tests.JourneyBindingTests.RejectWrongWorkerMalformedWalkStolenClaimAndRollbackEverything" methodname="RejectWrongWorkerMalformedWalkStolenClaimAndRollbackEverything" classname="CavesOfOoo.Tests.JourneyBindingTests" runstate="Runnable" seed="1999864963" result="Passed" start-time="2026-12-20 08:55:40Z" end-time="2026-12-20 08:55:40Z" duration="0.037099" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1072" name="ResumeOrderedRepeatAndRequireASeparateCommittedVisit" fullname="CavesOfOoo.Tests.JourneyBindingTests.ResumeOrderedRepeatAndRequireASeparateCommittedVisit" methodname="ResumeOrderedRepeatAndRequireASeparateCommittedVisit" classname="CavesOfOoo.Tests.JourneyBindingTests" runstate="Runnable" seed="1749281663" result="Passed" start-time="2026-12-20 08:55:40Z" end-time="2026-12-20 08:55:40Z" duration="0.050753" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1075" name="WaitWhenSuspendedOrDisplacedWithoutInventingProgress" fullname="CavesOfOoo.Tests.JourneyBindingTests.WaitWhenSuspendedOrDisplacedWithoutInventingProgress" methodname="WaitWhenSuspendedOrDisplacedWithoutInventingProgress" classname="CavesOfOoo.Tests.JourneyBindingTests" runstate="Runnable" seed="932792204" result="Passed" start-time="2026-12-20 08:55:40Z" end-time="2026-12-20 08:55:41Z" duration="0.056403" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1081" name="TradeFoundingTests" fullname="CavesOfOoo.Tests.TradeFoundingTests" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="32" result="Passed" start-time="2026-12-20 08:55:41Z" end-time="2026-12-20 08:57:20Z" duration="99.835860" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1100" name="DeathBeforePickupReleasesUncollectedCargoAfterSchedulerWithdrawal" fullname="CavesOfOoo.Tests.TradeFoundingTests.DeathBeforePickupReleasesUncollectedCargoAfterSchedulerWithdrawal" methodname="DeathBeforePickupReleasesUncollectedCargoAfterSchedulerWithdrawal" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1264335859" result="Passed" start-time="2026-12-20 08:55:41Z" end-time="2026-12-20 08:55:51Z" duration="10.675161" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[FactionLoader] Loaded 15 factions.
+[Conversation] Loaded 80 conversations from 31 files.
+[StoryletRegistry] Loaded 31 storylet(s).
+]]></output>
+            </test-case>
+            <test-case id="1098" name="ExpiredExchangeBeforePickupReleasesBothLotsEvenWhenOfferIsWithdrawn" fullname="CavesOfOoo.Tests.TradeFoundingTests.ExpiredExchangeBeforePickupReleasesBothLotsEvenWhenOfferIsWithdrawn" methodname="ExpiredExchangeBeforePickupReleasesBothLotsEvenWhenOfferIsWithdrawn" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="171952733" result="Passed" start-time="2026-12-20 08:55:51Z" end-time="2026-12-20 08:56:06Z" duration="14.319666" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="1097" name="LateCarrierDeliversOnlyAlreadyCollectedGoodsAfterContinue" fullname="CavesOfOoo.Tests.TradeFoundingTests.LateCarrierDeliversOnlyAlreadyCollectedGoodsAfterContinue" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-20 08:56:06Z" end-time="2026-12-20 08:56:33Z" duration="27.410691" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1095" name="LateCarrierDeliversOnlyAlreadyCollectedGoodsAfterContinue(False)" fullname="CavesOfOoo.Tests.TradeFoundingTests.LateCarrierDeliversOnlyAlreadyCollectedGoodsAfterContinue(False)" methodname="LateCarrierDeliversOnlyAlreadyCollectedGoodsAfterContinue" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1370673511" result="Passed" start-time="2026-12-20 08:56:06Z" end-time="2026-12-20 08:56:19Z" duration="13.966612" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+              <test-case id="1096" name="LateCarrierDeliversOnlyAlreadyCollectedGoodsAfterContinue(True)" fullname="CavesOfOoo.Tests.TradeFoundingTests.LateCarrierDeliversOnlyAlreadyCollectedGoodsAfterContinue(True)" methodname="LateCarrierDeliversOnlyAlreadyCollectedGoodsAfterContinue" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="2034269676" result="Passed" start-time="2026-12-20 08:56:19Z" end-time="2026-12-20 08:56:33Z" duration="13.442560" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-case id="1094" name="PrivateFreightTraceRecordsCommittedHoldsAndRefundsOnlyOnce" fullname="CavesOfOoo.Tests.TradeFoundingTests.PrivateFreightTraceRecordsCommittedHoldsAndRefundsOnlyOnce" methodname="PrivateFreightTraceRecordsCommittedHoldsAndRefundsOnlyOnce" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="369730535" result="Passed" start-time="2026-12-20 08:56:33Z" end-time="2026-12-20 08:56:45Z" duration="11.679050" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+            </test-case>
+            <test-case id="1099" name="RepeatedRefundsStayClosedAndDoNotCountAsSales" fullname="CavesOfOoo.Tests.TradeFoundingTests.RepeatedRefundsStayClosedAndDoNotCountAsSales" methodname="RepeatedRefundsStayClosedAndDoNotCountAsSales" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="958430625" result="Passed" start-time="2026-12-20 08:56:45Z" end-time="2026-12-20 08:57:02Z" duration="17.126355" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+            </test-case>
+            <test-case id="1110" name="RoadPursesStayFiniteAcrossPaymentsRestockAndContinue" fullname="CavesOfOoo.Tests.TradeFoundingTests.RoadPursesStayFiniteAcrossPaymentsRestockAndContinue" methodname="RoadPursesStayFiniteAcrossPaymentsRestockAndContinue" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="372176699" result="Passed" start-time="2026-12-20 08:57:02Z" end-time="2026-12-20 08:57:20Z" duration="18.565967" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+            </test-case>
+            <test-case id="1111" name="UnpaidGuardAndPorterGetNoRestockButVillageTradeStillDoes" fullname="CavesOfOoo.Tests.TradeFoundingTests.UnpaidGuardAndPorterGetNoRestockButVillageTradeStillDoes" methodname="UnpaidGuardAndPorterGetNoRestockButVillageTradeStillDoes" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1483910506" result="Passed" start-time="2026-12-20 08:57:20Z" end-time="2026-12-20 08:57:20Z" duration="0.052183" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[FactionLoader] Loaded 15 factions.
+<b><color=#2EA3FF>MCP-FOR-UNITY</color></b>: [TestRunnerNoThrottle] Restored Interaction Mode after test run.
+Saving results to: /Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

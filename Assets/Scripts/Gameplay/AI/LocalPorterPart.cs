@@ -5,10 +5,12 @@ using System.Linq;
 namespace CavesOfOoo.Core
 {
     /// <summary>A local worker who may quote for a physical handover.</summary>
-    public sealed class LocalPorterPart : Part, IInventoryActionReceiptOwner, IDescribeState, IAcceptsWorkCrewCare
+    public sealed class LocalPorterPart : Part, IInventoryActionReceiptOwner, IDescribeState, IAcceptsWorkCrewCare, IPorterDuty
     {
         public override string Name => "LocalPorter";
         public Entity Ledger;
+        bool IPorterDuty.HasActiveDuty => Ledger?.GetPart<LocalPorterLedgerPart>() is { Active: true } job
+            && job.Worker == ParentEntity;
         public Entity FamiliarPost, FamiliarShelf;
         public int FamiliarShelfX, FamiliarShelfY;
         public RecordedRoute PracticedWalk, RememberedWalk;
@@ -149,11 +151,14 @@ namespace CavesOfOoo.Core
 
         internal bool Available(Entity worker, Zone zone) =>
             worker?.GetPart<LocalPorterPart>() == this && worker.GetStatValue("Strength") > 0
+            && worker.GetPart<MerchantPickupCarrierPart>()?.HasActiveOrder != true
             && CanDoLocalWork(worker, zone);
 
         internal static bool CanDoLocalWork(Entity worker, Zone zone)
         {
             if (!LocalGatheringClaims.Alive(worker) || !PreparationActions.CurrentActor(worker, zone)
+                || worker.GetPart<WorkerCalendarPart>()?.Occupied == true
+                || worker.GetPart<GuardDutyPart>()?.HasActiveDuty == true
                 || !worker.HasTag("Creature") || worker.HasTag("Player") || worker.HasPart<SpatialFootprintPart>()
                 || worker.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true
                 || worker.HasEffect<RootedEffect>() || worker.GetEffect<GrappledEffect>() is { Broken: false }
@@ -224,7 +229,8 @@ namespace CavesOfOoo.Core
             return null;
         }
 
-        internal static bool ClearStep(Entity worker, Zone zone, Cell step) => UnobstructedStep(worker, zone, step)
+        internal static bool ClearStep(Entity worker, Zone zone, Cell step, Entity vacated = null)
+            => UnobstructedStep(worker, zone, step, vacated)
             && HasUsableFooting(step, zone.TileState.Get(step.X, step.Y), step, firm: FirmMirePart.Safe(step,worker))
             && TerrainNavigationWeight.ForStep(zone, step.X, step.Y, worker) == 0;
 

@@ -1,0 +1,29 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="212" result="Passed" start-time="2026-12-20T07:37:40.5749150Z" end-time="2026-12-20T07:37:40.8548310Z" duration="0.279905" total="3" passed="3" failed="0" inconclusive="0" skipped="0" warnings="0" asserts="66" random-seed="1712494706">
+  <command-line><![CDATA[/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --result=meal26.xml --where "class =~ /TravelCareTests/"]]></command-line>
+  <filter>
+    <class re="1">TravelCareTests</class>
+  </filter>
+  <test-suite type="Assembly" id="1268" name="EditModeRunner.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="212" result="Passed" start-time="2026-12-20T07:37:40.5749150Z" end-time="2026-12-20T07:37:40.8548310Z" duration="0.279905" total="3" passed="3" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="66">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn" />
+    </settings>
+    <properties>
+      <property name="_PID" value="23518" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <test-suite type="TestSuite" id="1269" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="212" result="Passed" start-time="2026-12-20T07:37:40.5768010Z" end-time="2026-12-20T07:37:40.8548290Z" duration="0.278027" total="3" passed="3" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="66">
+      <test-suite type="TestSuite" id="1270" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="212" result="Passed" start-time="2026-12-20T07:37:40.5769820Z" end-time="2026-12-20T07:37:40.8548270Z" duration="0.277844" total="3" passed="3" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="66">
+        <test-suite type="TestFixture" id="1263" name="TravelCareTests" fullname="CavesOfOoo.Tests.TravelCareTests" classname="CavesOfOoo.Tests.TravelCareTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-20T07:37:40.5778060Z" end-time="2026-12-20T07:37:40.8548130Z" duration="0.277006" total="3" passed="3" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="66">
+          <test-suite type="ParameterizedMethod" id="1267" name="OnlyInjurySpendsTheServingAndPaymentAfterContinue" fullname="CavesOfOoo.Tests.TravelCareTests.OnlyInjurySpendsTheServingAndPaymentAfterContinue" classname="CavesOfOoo.Tests.TravelCareTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-20T07:37:40.5787690Z" end-time="2026-12-20T07:37:40.8546000Z" duration="0.275830" total="3" passed="3" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="66">
+            <test-case id="1264" name="OnlyInjurySpendsTheServingAndPaymentAfterContinue(0,False)" fullname="CavesOfOoo.Tests.TravelCareTests.OnlyInjurySpendsTheServingAndPaymentAfterContinue(0,False)" methodname="OnlyInjurySpendsTheServingAndPaymentAfterContinue" classname="CavesOfOoo.Tests.TravelCareTests" runstate="Runnable" seed="1650532390" result="Passed" start-time="2026-12-20T07:37:40.5788470Z" end-time="2026-12-20T07:37:40.7709910Z" duration="0.192170" asserts="24" />
+            <test-case id="1265" name="OnlyInjurySpendsTheServingAndPaymentAfterContinue(1,False)" fullname="CavesOfOoo.Tests.TravelCareTests.OnlyInjurySpendsTheServingAndPaymentAfterContinue(1,False)" methodname="OnlyInjurySpendsTheServingAndPaymentAfterContinue" classname="CavesOfOoo.Tests.TravelCareTests" runstate="Runnable" seed="481917191" result="Passed" start-time="2026-12-20T07:37:40.7716210Z" end-time="2026-12-20T07:37:40.8089940Z" duration="0.037373" asserts="24" />
+            <test-case id="1266" name="OnlyInjurySpendsTheServingAndPaymentAfterContinue(1,True)" fullname="CavesOfOoo.Tests.TravelCareTests.OnlyInjurySpendsTheServingAndPaymentAfterContinue(1,True)" methodname="OnlyInjurySpendsTheServingAndPaymentAfterContinue" classname="CavesOfOoo.Tests.TravelCareTests" runstate="Runnable" seed="547810942" result="Passed" start-time="2026-12-20T07:37:40.8091590Z" end-time="2026-12-20T07:37:40.8542510Z" duration="0.045092" asserts="18" />
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

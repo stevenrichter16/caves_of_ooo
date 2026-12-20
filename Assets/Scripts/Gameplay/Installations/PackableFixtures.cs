@@ -127,6 +127,7 @@ namespace CavesOfOoo.Core
     /// <summary>The kinds the camp verbs know by name ("make camp" lays them out in this order, the readers say what a hearth or box holds). Data in PackableFixtures.json; named once here.</summary>
     public static class CampKinds
     {
+        public const string Bedroll = "camp-bedroll";
         public const string Hearth = "camp-hearth", Still = "camp-still", Bench = "camp-bench", Box = "camp-box", FishTrap = "camp-fishtrap", Awning = "camp-awning", Tray = "camp-tray";
         public const string Guard = "camp-guard";
         public const string Wall = "timber-wall";
@@ -163,8 +164,10 @@ namespace CavesOfOoo.Core
             && command?.StartsWith(FairWeatherDryingPart.AwningPrefix, StringComparison.Ordinal) == true;
         public bool OwnsInventoryReceipt(string command) => SupportsGuardAssignment && FieldSiteAssignments.IsCommand(command)
             || SupportsPickupPlan && FieldPickupPlanPart.IsCommand(command)
+            || Kind == CampKinds.Bench && FreightBoxWork.IsCommand(command)
             || Kind == CampKinds.Box && (PeatWorksClayOrderPart.IsSupplyCommand(command)
-                || PeatWorksClayOrderPart.IsBoxPayout(command) || PorterMealCache.IsCommand(command))
+                || PeatWorksClayOrderPart.IsBoxPayout(command) || PorterMealCache.IsCommand(command)
+                || RoadsideActions.IsCommand(command))
             || IsDryingCommand(command);
 
         /// <summary>
@@ -246,6 +249,7 @@ namespace CavesOfOoo.Core
             var zone = context.Zone;
             if (Kind != CampKinds.Box || context.Viewer?.HasTag("Player") != true || !FieldSitePart.StandingBox(box, zone)) return;
             if (PorterMealCache.Describe(context.Viewer, box, zone) is string meal) lines.Add(meal);
+            RoadsideActions.Describe(box, lines);
             PeatWorksClayOrderPart.At(zone)?.AppendPickupStatus(context, lines, box);
             foreach (var buyer in zone.GetReadOnlyEntitiesWithPart<MerchantPickupPart>())
                 buyer.GetPart<MerchantPickupPart>()?.AppendPickupStatus(context, lines, box);
@@ -263,6 +267,13 @@ namespace CavesOfOoo.Core
             var def = PackableFixtureRegistry.Get(Kind); if (def == null || def.Class != PackableFixtureDefinition.Carried) return;
             var installable = ParentEntity?.GetPart<InstallablePart>();
             bool installed = installable != null && installable.State == InstallablePart.Installed;
+            if (Kind == CampKinds.Bedroll)
+            {
+                guide.How.Add(installed ? "Stand on the bedroll and press C to sleep. Choose Take up to pack it."
+                    : ParentEntity?.SpatialZone != null ? "Pick it up, then choose Set down to unroll it."
+                    : "Choose Set down on open ground. Dropping it leaves it rolled up.");
+                return;
+            }
             bool pumpIntake = Kind == CampKinds.PumpIntake;
             if (def.Doorway)
             {
@@ -316,9 +327,12 @@ namespace CavesOfOoo.Core
                     guide.Notes.Add("Use Fit guard spar from this frame's C menu. It takes one salvaged timber and one action.");
             }
             if (ParentEntity.GetPart<ContainerPart>() is ContainerPart box) guide.How.Add("Open it from its menu to put things in or take them out" + (box.MaxItems >= 0 ? " (it takes up to " + box.MaxItems + " separate things; a stack counts as one)." : "."));
+            if (Kind == CampKinds.Bench)
+                guide.How.Add("Carry eight salvaged timber and four knotflax cord. Press C at the bench to build a light freight box on open ground.");
             if (Kind == CampKinds.Box && ParentEntity.BlueprintName == "CampBox")
             {
                 guide.How.Add("Press C beside the box to work with its direct contents. A sieve can stay in the box with its packets. Carry other required tools. Forge work needs a nearby working forge.");
+                guide.How.Add("Choose Offer roadside to let one passing worker use a specific supply. You can withdraw each offer separately.");
                 guide.How.Add("An oil flask stored here can refill an unlit torch in your pack. The flask stays in the box.");
                 guide.Limits.Add("Each shown work action spends its declared materials and one action.");
             }
@@ -363,11 +377,16 @@ namespace CavesOfOoo.Core
             HeldFixtureActions.AddActions(actor, ParentEntity, rows);
             if (SupportsGuardAssignment) FieldSiteAssignments.AddActions(actor, ParentEntity, actor?.SpatialZone, rows);
             if (SupportsPickupPlan) FieldPickupPlanPart.AddActions(actor, ParentEntity, actor?.SpatialZone, rows);
+            if (Kind == CampKinds.Bench)
+                RouteWorkMenu.Rows(ParentEntity, actor, zone, rows, FreightBoxWork.Choices(this, actor, zone),
+                    retain, producer: this);
             if (Kind == CampKinds.Box)
             {
                 PeatWorksClayOrderPart.AddSupplyActions(actor, ParentEntity, actor?.SpatialZone, rows);
                 PeatWorksClayOrderPart.At(zone)?.AddBoxPayment(actor, ParentEntity, zone, rows);
                 PorterMealCache.AddActions(actor, ParentEntity, zone, rows);
+                RouteWorkMenu.Rows(ParentEntity, actor, zone, rows, RoadsideActions.Choices(actor, ParentEntity, zone),
+                    retain, priority: 16, producer: this);
             }
             if (SupportsShelteredDrying)
                 RouteWorkMenu.Rows(ParentEntity, actor, zone, rows, DryingChoices(actor, zone), retain);
@@ -408,6 +427,12 @@ namespace CavesOfOoo.Core
                 if (IsDryingCommand(command))
                 {
                     e.Handled = RouteWorkMenu.Act(ParentEntity, e);
+                    return !e.Handled;
+                }
+                if (Kind == CampKinds.Box && RoadsideActions.IsCommand(command)
+                    || Kind == CampKinds.Bench && FreightBoxWork.IsCommand(command))
+                {
+                    e.Handled = RouteWorkMenu.Act(ParentEntity, e, producer: this);
                     return !e.Handled;
                 }
                 if (Kind == CampKinds.Box && PorterMealCache.IsCommand(command))

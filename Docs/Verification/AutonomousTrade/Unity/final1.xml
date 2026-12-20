@@ -1,0 +1,391 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="34" result="Passed" total="34" passed="34" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-20 09:17:32Z" end-time="2026-12-20 09:28:34Z" duration="661.3990103">
+  <test-suite type="TestSuite" id="1000" name="caves-of-ooo" fullname="caves-of-ooo" runstate="Runnable" testcasecount="1545" result="Passed" start-time="2026-12-20 09:17:32Z" end-time="2026-12-20 09:28:34Z" duration="661.399010" total="34" passed="34" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="2919" name="EditModeTests.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-quick.mjowJB/Library/ScriptAssemblies/EditModeTests.dll" runstate="Runnable" testcasecount="1545" result="Passed" start-time="2026-12-20 09:17:32Z" end-time="2026-12-20 09:28:34Z" duration="661.385344" total="34" passed="34" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="59220" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="2920" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="1545" result="Passed" start-time="2026-12-20 09:17:32Z" end-time="2026-12-20 09:28:34Z" duration="661.375165" total="34" passed="34" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="2921" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="1545" result="Passed" start-time="2026-12-20 09:17:32Z" end-time="2026-12-20 09:28:34Z" duration="661.365432" total="34" passed="34" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="2573" name="TradeFoundingTests" fullname="CavesOfOoo.Tests.TradeFoundingTests" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="96" result="Passed" start-time="2026-12-20 09:17:33Z" end-time="2026-12-20 09:28:34Z" duration="661.133394" total="34" passed="34" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="ParameterizedMethod" id="2605" name="AllSixTradeAcrossTheSameCalendar" fullname="CavesOfOoo.Tests.TradeFoundingTests.AllSixTradeAcrossTheSameCalendar" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-20 09:17:33Z" end-time="2026-12-20 09:19:17Z" duration="104.059095" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="2602" name="AllSixTradeAcrossTheSameCalendar(3,False)" fullname="CavesOfOoo.Tests.TradeFoundingTests.AllSixTradeAcrossTheSameCalendar(3,False)" methodname="AllSixTradeAcrossTheSameCalendar" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="195236883" result="Passed" start-time="2026-12-20 09:17:33Z" end-time="2026-12-20 09:17:50Z" duration="17.543279" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+[Conversation] Loaded 80 conversations from 31 files.
+[StoryletRegistry] Loaded 31 storylet(s).
+sill-quillhold 1/0/0 None 1 (80) · cinderhold-gantry 0/0/0 None  (500) · sill-gantry 0/0/0 None 1 (500) · sill-tally 0/0/0 None 1 (500) · tally-wellmeet 0/0 None  · tally-marrowstye 0/0/0 None  (100) 
+day 2 total 15198 sill-quillhold 1/1/1 None  (99) · cinderhold-gantry 1/1/1 None  (500) · sill-gantry 1/1/1 None  (500) · sill-tally 1/1/1 None  (501) · tally-wellmeet 1/1 None  · tally-marrowstye 1/1/1 None  (100) 
+day 4 total 15198 sill-quillhold 2/2/2 None  (98) · cinderhold-gantry 2/2/2 None  (500) · sill-gantry 2/2/2 None  (500) · sill-tally 2/2/2 None  (502) · tally-wellmeet 2/2 None  · tally-marrowstye 2/2/2 None  (100) 
+day 6 total 15198 sill-quillhold 3/3/3 None  (97) · cinderhold-gantry 3/3/3 None  (500) · sill-gantry 3/3/3 None  (500) · sill-tally 3/3/3 None  (503) · tally-wellmeet 3/3 None  · tally-marrowstye 3/3/3 None  (100) 
+]]></output>
+              </test-case>
+              <test-case id="2603" name="AllSixTradeAcrossTheSameCalendar(15,True)" fullname="CavesOfOoo.Tests.TradeFoundingTests.AllSixTradeAcrossTheSameCalendar(15,True)" methodname="AllSixTradeAcrossTheSameCalendar" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="398580965" result="Passed" start-time="2026-12-20 09:17:50Z" end-time="2026-12-20 09:18:18Z" duration="28.146196" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+sill-quillhold 1/0/0 None 1 (80) · cinderhold-gantry 0/0/0 None  (500) · sill-gantry 0/0/0 None 1 (500) · sill-tally 0/0/0 None 1 (500) · tally-wellmeet 0/0 None  · tally-marrowstye 0/0/0 None  (100) 
+day 2 total 15750 sill-quillhold 1/1/1 None  (99) · cinderhold-gantry 1/1/1 None  (500) · sill-gantry 1/1/1 None  (500) · sill-tally 1/1/1 None  (501) · tally-wellmeet 1/1 None  · tally-marrowstye 1/1/1 None  (100) 
+day 4 total 15750 sill-quillhold 2/2/2 None  (98) · cinderhold-gantry 2/2/2 None  (500) · sill-gantry 2/2/2 None  (500) · sill-tally 2/2/2 None  (502) · tally-wellmeet 2/2 None  · tally-marrowstye 2/2/2 None  (100) 
+day 6 total 15750 sill-quillhold 3/3/3 None  (97) · cinderhold-gantry 3/3/3 None  (500) · sill-gantry 3/3/3 None  (500) · sill-tally 3/3/3 None  (503) · tally-wellmeet 3/3 None  · tally-marrowstye 3/3/3 None  (100) 
+day 10 total 15750 sill-quillhold 5/5/5 None  (95) · cinderhold-gantry 5/5/5 None  (500) · sill-gantry 5/5/5 None  (500) · sill-tally 5/5/5 None  (505) · tally-wellmeet 5/5 None  · tally-marrowstye 5/5/5 None  (99) 
+day 20 total 15750 sill-quillhold 10/10/10 None  (90) · cinderhold-gantry 10/10/10 None  (500) · sill-gantry 10/10/10 None  (500) · sill-tally 10/10/10 None  (510) · tally-wellmeet 10/10 None  · tally-marrowstye 10/10/10 None  (98) 
+day 30 total 15750 sill-quillhold 15/15/15 None  (85) · cinderhold-gantry 15/15/15 None  (500) · sill-gantry 15/15/15 None  (500) · sill-tally 15/15/15 None  (515) · tally-wellmeet 15/15 None  · tally-marrowstye 15/15/15 None  (97) 
+]]></output>
+              </test-case>
+              <test-case id="2604" name="AllSixTradeAcrossTheSameCalendar(50,False)" fullname="CavesOfOoo.Tests.TradeFoundingTests.AllSixTradeAcrossTheSameCalendar(50,False)" methodname="AllSixTradeAcrossTheSameCalendar" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="135533447" result="Passed" start-time="2026-12-20 09:18:18Z" end-time="2026-12-20 09:19:17Z" duration="58.360809" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+sill-quillhold 1/0/0 None 1 (80) · cinderhold-gantry 0/0/0 None  (500) · sill-gantry 0/0/0 None 1 (500) · sill-tally 0/0/0 None 1 (500) · tally-wellmeet 0/0 None  · tally-marrowstye 0/0/0 None  (100) 
+day 2 total 17360 sill-quillhold 1/1/1 None  (99) · cinderhold-gantry 1/1/1 None  (500) · sill-gantry 1/1/1 None  (500) · sill-tally 1/1/1 None  (501) · tally-wellmeet 1/1 None  · tally-marrowstye 1/1/1 None  (100) 
+day 4 total 17360 sill-quillhold 2/2/2 None  (98) · cinderhold-gantry 2/2/2 None  (500) · sill-gantry 2/2/2 None  (500) · sill-tally 2/2/2 None  (502) · tally-wellmeet 2/2 None  · tally-marrowstye 2/2/2 None  (100) 
+day 6 total 17360 sill-quillhold 3/3/3 None  (97) · cinderhold-gantry 3/3/3 None  (500) · sill-gantry 3/3/3 None  (500) · sill-tally 3/3/3 None  (503) · tally-wellmeet 3/3 None  · tally-marrowstye 3/3/3 None  (100) 
+day 10 total 17360 sill-quillhold 5/5/5 None  (95) · cinderhold-gantry 5/5/5 None  (500) · sill-gantry 5/5/5 None  (500) · sill-tally 5/5/5 None  (505) · tally-wellmeet 5/5 None  · tally-marrowstye 5/5/5 None  (99) 
+day 20 total 17360 sill-quillhold 10/10/10 None  (90) · cinderhold-gantry 10/10/10 None  (500) · sill-gantry 10/10/10 None  (500) · sill-tally 10/10/10 None  (510) · tally-wellmeet 10/10 None  · tally-marrowstye 10/10/10 None  (98) 
+day 30 total 17360 sill-quillhold 15/15/15 None  (85) · cinderhold-gantry 15/15/15 None  (500) · sill-gantry 15/15/15 None  (500) · sill-tally 15/15/15 None  (515) · tally-wellmeet 15/15 None  · tally-marrowstye 15/15/15 None  (97) 
+day 40 total 17360 sill-quillhold 20/20/20 None  (80) · cinderhold-gantry 20/20/20 None  (500) · sill-gantry 20/20/20 None  (500) · sill-tally 20/20/20 None  (520) · tally-wellmeet 20/20 None  · tally-marrowstye 20/20/20 None  (95) 
+day 50 total 17360 sill-quillhold 25/25/25 None  (75) · cinderhold-gantry 25/25/25 None  (500) · sill-gantry 25/25/25 None  (500) · sill-tally 25/25/25 None  (525) · tally-wellmeet 25/25 None  · tally-marrowstye 25/25/25 None  (94) 
+day 60 total 17360 sill-quillhold 30/30/30 None  (70) · cinderhold-gantry 30/30/30 None  (500) · sill-gantry 30/30/30 None  (500) · sill-tally 30/30/30 None  (530) · tally-wellmeet 30/30 None  · tally-marrowstye 30/30/30 None  (93) 
+day 70 total 17360 sill-quillhold 35/35/35 None  (65) · cinderhold-gantry 35/35/35 None  (500) · sill-gantry 35/35/35 None  (500) · sill-tally 35/35/35 None  (535) · tally-wellmeet 35/35 None  · tally-marrowstye 35/35/35 None  (92) 
+day 80 total 17360 sill-quillhold 40/40/40 None  (60) · cinderhold-gantry 40/40/40 None  (500) · sill-gantry 40/40/40 None  (500) · sill-tally 40/40/40 None  (540) · tally-wellmeet 40/40 None  · tally-marrowstye 40/40/40 None  (90) 
+day 90 total 17360 sill-quillhold 45/45/45 None  (55) · cinderhold-gantry 45/45/45 None  (500) · sill-gantry 45/45/45 None  (500) · sill-tally 45/45/45 None  (545) · tally-wellmeet 45/45 None  · tally-marrowstye 45/45/45 None  (89) 
+day 100 total 17360 sill-quillhold 50/50/50 None  (50) · cinderhold-gantry 50/50/50 None  (500) · sill-gantry 50/50/50 None  (500) · sill-tally 50/50/50 None  (550) · tally-wellmeet 50/50 None  · tally-marrowstye 50/50/50 None  (88) 
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="2690" name="AWorkshopCannotClaimTheShopHammerAfterAFailedOpening" fullname="CavesOfOoo.Tests.TradeFoundingTests.AWorkshopCannotClaimTheShopHammerAfterAFailedOpening" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-20 09:19:17Z" end-time="2026-12-20 09:19:40Z" duration="23.189455" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="2687" name="AWorkshopCannotClaimTheShopHammerAfterAFailedOpening(&quot;protected&quot;)" fullname="CavesOfOoo.Tests.TradeFoundingTests.AWorkshopCannotClaimTheShopHammerAfterAFailedOpening(&quot;protected&quot;)" methodname="AWorkshopCannotClaimTheShopHammerAfterAFailedOpening" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="502464857" result="Passed" start-time="2026-12-20 09:19:17Z" end-time="2026-12-20 09:19:25Z" duration="8.275600" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+              <test-case id="2688" name="AWorkshopCannotClaimTheShopHammerAfterAFailedOpening(&quot;overweight&quot;)" fullname="CavesOfOoo.Tests.TradeFoundingTests.AWorkshopCannotClaimTheShopHammerAfterAFailedOpening(&quot;overweight&quot;)" methodname="AWorkshopCannotClaimTheShopHammerAfterAFailedOpening" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="242123793" result="Passed" start-time="2026-12-20 09:19:25Z" end-time="2026-12-20 09:19:33Z" duration="7.758928" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+              <test-case id="2689" name="AWorkshopCannotClaimTheShopHammerAfterAFailedOpening(&quot;withdrawn&quot;)" fullname="CavesOfOoo.Tests.TradeFoundingTests.AWorkshopCannotClaimTheShopHammerAfterAFailedOpening(&quot;withdrawn&quot;)" methodname="AWorkshopCannotClaimTheShopHammerAfterAFailedOpening" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1775058928" result="Passed" start-time="2026-12-20 09:19:33Z" end-time="2026-12-20 09:19:40Z" duration="7.125969" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="2601" name="DeathAtTheNextStopLeavesOneLotWithNoNewsOrImaginaryDischarge" fullname="CavesOfOoo.Tests.TradeFoundingTests.DeathAtTheNextStopLeavesOneLotWithNoNewsOrImaginaryDischarge" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-20 09:19:40Z" end-time="2026-12-20 09:19:51Z" duration="11.327337" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="2599" name="DeathAtTheNextStopLeavesOneLotWithNoNewsOrImaginaryDischarge(False)" fullname="CavesOfOoo.Tests.TradeFoundingTests.DeathAtTheNextStopLeavesOneLotWithNoNewsOrImaginaryDischarge(False)" methodname="DeathAtTheNextStopLeavesOneLotWithNoNewsOrImaginaryDischarge" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1360066793" result="Passed" start-time="2026-12-20 09:19:40Z" end-time="2026-12-20 09:19:45Z" duration="5.406902" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+              <test-case id="2600" name="DeathAtTheNextStopLeavesOneLotWithNoNewsOrImaginaryDischarge(True)" fullname="CavesOfOoo.Tests.TradeFoundingTests.DeathAtTheNextStopLeavesOneLotWithNoNewsOrImaginaryDischarge(True)" methodname="DeathAtTheNextStopLeavesOneLotWithNoNewsOrImaginaryDischarge" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="172895953" result="Passed" start-time="2026-12-20 09:19:45Z" end-time="2026-12-20 09:19:51Z" duration="5.918154" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-case id="2591" name="ExpiredExchangeBeforePickupReleasesBothLotsEvenWhenOfferIsWithdrawn" fullname="CavesOfOoo.Tests.TradeFoundingTests.ExpiredExchangeBeforePickupReleasesBothLotsEvenWhenOfferIsWithdrawn" methodname="ExpiredExchangeBeforePickupReleasesBothLotsEvenWhenOfferIsWithdrawn" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="752816946" result="Passed" start-time="2026-12-20 09:19:51Z" end-time="2026-12-20 09:20:05Z" duration="13.771390" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="2590" name="LateCarrierDeliversOnlyAlreadyCollectedGoodsAfterContinue" fullname="CavesOfOoo.Tests.TradeFoundingTests.LateCarrierDeliversOnlyAlreadyCollectedGoodsAfterContinue" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-20 09:20:05Z" end-time="2026-12-20 09:20:32Z" duration="26.906999" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="2588" name="LateCarrierDeliversOnlyAlreadyCollectedGoodsAfterContinue(False)" fullname="CavesOfOoo.Tests.TradeFoundingTests.LateCarrierDeliversOnlyAlreadyCollectedGoodsAfterContinue(False)" methodname="LateCarrierDeliversOnlyAlreadyCollectedGoodsAfterContinue" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="352303119" result="Passed" start-time="2026-12-20 09:20:05Z" end-time="2026-12-20 09:20:18Z" duration="13.469947" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+              <test-case id="2589" name="LateCarrierDeliversOnlyAlreadyCollectedGoodsAfterContinue(True)" fullname="CavesOfOoo.Tests.TradeFoundingTests.LateCarrierDeliversOnlyAlreadyCollectedGoodsAfterContinue(True)" methodname="LateCarrierDeliversOnlyAlreadyCollectedGoodsAfterContinue" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1138500487" result="Passed" start-time="2026-12-20 09:20:18Z" end-time="2026-12-20 09:20:32Z" duration="13.435623" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="2642" name="OneRealSwapHasSeparateCustodyAndAHomeOnlyWage" fullname="CavesOfOoo.Tests.TradeFoundingTests.OneRealSwapHasSeparateCustodyAndAHomeOnlyWage" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-20 09:20:32Z" end-time="2026-12-20 09:21:08Z" duration="36.576356" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="2638" name="OneRealSwapHasSeparateCustodyAndAHomeOnlyWage(&quot;return&quot;)" fullname="CavesOfOoo.Tests.TradeFoundingTests.OneRealSwapHasSeparateCustodyAndAHomeOnlyWage(&quot;return&quot;)" methodname="OneRealSwapHasSeparateCustodyAndAHomeOnlyWage" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1548673787" result="Passed" start-time="2026-12-20 09:20:32Z" end-time="2026-12-20 09:20:40Z" duration="8.514016" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+              <test-case id="2639" name="OneRealSwapHasSeparateCustodyAndAHomeOnlyWage(&quot;cancel&quot;)" fullname="CavesOfOoo.Tests.TradeFoundingTests.OneRealSwapHasSeparateCustodyAndAHomeOnlyWage(&quot;cancel&quot;)" methodname="OneRealSwapHasSeparateCustodyAndAHomeOnlyWage" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="413770938" result="Passed" start-time="2026-12-20 09:20:40Z" end-time="2026-12-20 09:20:49Z" duration="8.187870" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+              <test-case id="2640" name="OneRealSwapHasSeparateCustodyAndAHomeOnlyWage(&quot;loss&quot;)" fullname="CavesOfOoo.Tests.TradeFoundingTests.OneRealSwapHasSeparateCustodyAndAHomeOnlyWage(&quot;loss&quot;)" methodname="OneRealSwapHasSeparateCustodyAndAHomeOnlyWage" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="945449625" result="Passed" start-time="2026-12-20 09:20:49Z" end-time="2026-12-20 09:20:58Z" duration="9.187955" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+              <test-case id="2641" name="OneRealSwapHasSeparateCustodyAndAHomeOnlyWage(&quot;recover&quot;)" fullname="CavesOfOoo.Tests.TradeFoundingTests.OneRealSwapHasSeparateCustodyAndAHomeOnlyWage(&quot;recover&quot;)" methodname="OneRealSwapHasSeparateCustodyAndAHomeOnlyWage" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="2012910437" result="Passed" start-time="2026-12-20 09:20:58Z" end-time="2026-12-20 09:21:08Z" duration="10.683111" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-case id="2587" name="PrivateFreightTraceRecordsCommittedHoldsAndRefundsOnlyOnce" fullname="CavesOfOoo.Tests.TradeFoundingTests.PrivateFreightTraceRecordsCommittedHoldsAndRefundsOnlyOnce" methodname="PrivateFreightTraceRecordsCommittedHoldsAndRefundsOnlyOnce" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="2066845805" result="Passed" start-time="2026-12-20 09:21:08Z" end-time="2026-12-20 09:21:21Z" duration="12.367849" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="2586" name="RealOpeningStartsUnderwayAndKeepsTheSameDebitThroughContinue" fullname="CavesOfOoo.Tests.TradeFoundingTests.RealOpeningStartsUnderwayAndKeepsTheSameDebitThroughContinue" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-20 09:21:21Z" end-time="2026-12-20 09:21:42Z" duration="21.315755" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="2583" name="RealOpeningStartsUnderwayAndKeepsTheSameDebitThroughContinue(64)" fullname="CavesOfOoo.Tests.TradeFoundingTests.RealOpeningStartsUnderwayAndKeepsTheSameDebitThroughContinue(64)" methodname="RealOpeningStartsUnderwayAndKeepsTheSameDebitThroughContinue" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1950096313" result="Passed" start-time="2026-12-20 09:21:21Z" end-time="2026-12-20 09:21:28Z" duration="6.706244" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+              <test-case id="2584" name="RealOpeningStartsUnderwayAndKeepsTheSameDebitThroughContinue(2026)" fullname="CavesOfOoo.Tests.TradeFoundingTests.RealOpeningStartsUnderwayAndKeepsTheSameDebitThroughContinue(2026)" methodname="RealOpeningStartsUnderwayAndKeepsTheSameDebitThroughContinue" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="668670873" result="Passed" start-time="2026-12-20 09:21:28Z" end-time="2026-12-20 09:21:37Z" duration="9.008891" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+              <test-case id="2585" name="RealOpeningStartsUnderwayAndKeepsTheSameDebitThroughContinue(938721)" fullname="CavesOfOoo.Tests.TradeFoundingTests.RealOpeningStartsUnderwayAndKeepsTheSameDebitThroughContinue(938721)" methodname="RealOpeningStartsUnderwayAndKeepsTheSameDebitThroughContinue" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="48601979" result="Passed" start-time="2026-12-20 09:21:37Z" end-time="2026-12-20 09:21:42Z" duration="5.598060" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="2582" name="RemovingEitherBenchStopsPaidReplacementsWithoutInventingNewInputs" fullname="CavesOfOoo.Tests.TradeFoundingTests.RemovingEitherBenchStopsPaidReplacementsWithoutInventingNewInputs" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-20 09:21:42Z" end-time="2026-12-20 09:21:53Z" duration="10.946766" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="2580" name="RemovingEitherBenchStopsPaidReplacementsWithoutInventingNewInputs(True)" fullname="CavesOfOoo.Tests.TradeFoundingTests.RemovingEitherBenchStopsPaidReplacementsWithoutInventingNewInputs(True)" methodname="RemovingEitherBenchStopsPaidReplacementsWithoutInventingNewInputs" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="342156807" result="Passed" start-time="2026-12-20 09:21:42Z" end-time="2026-12-20 09:21:48Z" duration="5.547438" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+              <test-case id="2581" name="RemovingEitherBenchStopsPaidReplacementsWithoutInventingNewInputs(False)" fullname="CavesOfOoo.Tests.TradeFoundingTests.RemovingEitherBenchStopsPaidReplacementsWithoutInventingNewInputs(False)" methodname="RemovingEitherBenchStopsPaidReplacementsWithoutInventingNewInputs" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="197358305" result="Passed" start-time="2026-12-20 09:21:48Z" end-time="2026-12-20 09:21:53Z" duration="5.390387" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="2674" name="SaltExchangeLeavesTheWellKeeperOpenForWaterAndConversation" fullname="CavesOfOoo.Tests.TradeFoundingTests.SaltExchangeLeavesTheWellKeeperOpenForWaterAndConversation" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-20 09:21:53Z" end-time="2026-12-20 09:23:52Z" duration="119.158411" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="2672" name="SaltExchangeLeavesTheWellKeeperOpenForWaterAndConversation(7)" fullname="CavesOfOoo.Tests.TradeFoundingTests.SaltExchangeLeavesTheWellKeeperOpenForWaterAndConversation(7)" methodname="SaltExchangeLeavesTheWellKeeperOpenForWaterAndConversation" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="762934810" result="Passed" start-time="2026-12-20 09:21:53Z" end-time="2026-12-20 09:22:56Z" duration="63.085705" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+Seed 7, salt at WellKeeper, stocked RainwardBeadTrinket, LiquidFlask, Waterskin, WaterTonic, GlimmerBrine. sill-quillhold 50/50/50 None  (50) · cinderhold-gantry 50/50/50 None  (500) · sill-gantry 50/50/50 None  (500) · sill-tally 50/50/50 None  (550) · tally-wellmeet 50/50 None  · tally-marrowstye 50/50/50 None  (88) 
+]]></output>
+              </test-case>
+              <test-case id="2673" name="SaltExchangeLeavesTheWellKeeperOpenForWaterAndConversation(718)" fullname="CavesOfOoo.Tests.TradeFoundingTests.SaltExchangeLeavesTheWellKeeperOpenForWaterAndConversation(718)" methodname="SaltExchangeLeavesTheWellKeeperOpenForWaterAndConversation" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1443949463" result="Passed" start-time="2026-12-20 09:22:56Z" end-time="2026-12-20 09:23:52Z" duration="56.071488" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+[Conversation] Loaded 80 conversations from 31 files.
+Seed 718, salt at WellKeeper, stocked RainwardBeadTrinket, LiquidFlask, Waterskin, WaterTonic. sill-quillhold 50/50/50 None  (50) · cinderhold-gantry 50/50/50 None  (500) · sill-gantry 50/50/50 None  (500) · sill-tally 50/50/50 None  (550) · tally-wellmeet 50/50 None  · tally-marrowstye 50/50/50 None  (88) 
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="2623" name="SupplyRequestReturnsUnusedPrincipalBeforeTheCurerSellsOnTime" fullname="CavesOfOoo.Tests.TradeFoundingTests.SupplyRequestReturnsUnusedPrincipalBeforeTheCurerSellsOnTime" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-20 09:23:52Z" end-time="2026-12-20 09:24:20Z" duration="28.045002" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="2621" name="SupplyRequestReturnsUnusedPrincipalBeforeTheCurerSellsOnTime(False)" fullname="CavesOfOoo.Tests.TradeFoundingTests.SupplyRequestReturnsUnusedPrincipalBeforeTheCurerSellsOnTime(False)" methodname="SupplyRequestReturnsUnusedPrincipalBeforeTheCurerSellsOnTime" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="231553110" result="Passed" start-time="2026-12-20 09:23:52Z" end-time="2026-12-20 09:24:06Z" duration="14.211258" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+[Conversation] Loaded 80 conversations from 31 files.
+]]></output>
+              </test-case>
+              <test-case id="2622" name="SupplyRequestReturnsUnusedPrincipalBeforeTheCurerSellsOnTime(True)" fullname="CavesOfOoo.Tests.TradeFoundingTests.SupplyRequestReturnsUnusedPrincipalBeforeTheCurerSellsOnTime(True)" methodname="SupplyRequestReturnsUnusedPrincipalBeforeTheCurerSellsOnTime" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="823944555" result="Passed" start-time="2026-12-20 09:24:06Z" end-time="2026-12-20 09:24:20Z" duration="13.830346" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-case id="2651" name="WardensDoNotBackfillAnExistingSave" fullname="CavesOfOoo.Tests.TradeFoundingTests.WardensDoNotBackfillAnExistingSave" methodname="WardensDoNotBackfillAnExistingSave" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="120494667" result="Passed" start-time="2026-12-20 09:24:20Z" end-time="2026-12-20 09:24:26Z" duration="5.366775" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+            </test-case>
+            <test-case id="2643" name="WardensPersonalMemoryHasOneEntryPerCommittedStopAcrossRepeatedTrips" fullname="CavesOfOoo.Tests.TradeFoundingTests.WardensPersonalMemoryHasOneEntryPerCommittedStopAcrossRepeatedTrips" methodname="WardensPersonalMemoryHasOneEntryPerCommittedStopAcrossRepeatedTrips" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1555607489" result="Passed" start-time="2026-12-20 09:24:26Z" end-time="2026-12-20 09:24:31Z" duration="5.597525" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="2671" name="WatchNetworkComparesOneSiteAcrossTheSixServices" fullname="CavesOfOoo.Tests.TradeFoundingTests.WatchNetworkComparesOneSiteAcrossTheSixServices" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-20 09:24:31Z" end-time="2026-12-20 09:28:24Z" duration="233.016245" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="2665" name="WatchNetworkComparesOneSiteAcrossTheSixServices(&quot;staffed&quot;,50)" fullname="CavesOfOoo.Tests.TradeFoundingTests.WatchNetworkComparesOneSiteAcrossTheSixServices(&quot;staffed&quot;,50)" methodname="WatchNetworkComparesOneSiteAcrossTheSixServices" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1747315367" result="Passed" start-time="2026-12-20 09:24:31Z" end-time="2026-12-20 09:25:31Z" duration="59.280709" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+staffed day 2 funds 17360 sill-quillhold 1/1/1 None  (99) · cinderhold-gantry 1/1/1 None  (500) · sill-gantry 1/1/1 None  (500) · sill-tally 1/1/1 None  (501) · tally-wellmeet 1/1 None  · tally-marrowstye 1/1/1 None  (100)  NPC hires 1, booked 3000, served 3000, gaps 0, paid 2
+staffed day 4 funds 17360 sill-quillhold 2/2/2 None  (98) · cinderhold-gantry 2/2/2 None  (500) · sill-gantry 2/2/2 None  (500) · sill-tally 2/2/2 None  (502) · tally-wellmeet 2/2 None  · tally-marrowstye 2/2/2 None  (100)  NPC hires 2, booked 6000, served 6000, gaps 0, paid 4
+staffed day 6 funds 17360 sill-quillhold 3/3/3 None  (97) · cinderhold-gantry 3/3/3 None  (500) · sill-gantry 3/3/3 None  (500) · sill-tally 3/3/3 None  (503) · tally-wellmeet 3/3 None  · tally-marrowstye 3/3/3 None  (100)  NPC hires 3, booked 9000, served 9000, gaps 0, paid 6
+staffed day 8 funds 17360 sill-quillhold 4/4/4 None  (96) · cinderhold-gantry 4/4/4 None  (500) · sill-gantry 4/4/4 None  (500) · sill-tally 4/4/4 None  (504) · tally-wellmeet 4/4 None  · tally-marrowstye 4/4/4 None  (99)  NPC hires 3, booked 9000, served 9000, gaps 0, paid 6
+staffed day 30 funds 17360 sill-quillhold 15/15/15 None  (85) · cinderhold-gantry 15/15/15 None  (500) · sill-gantry 15/15/15 None  (500) · sill-tally 15/15/15 None  (515) · tally-wellmeet 15/15 None  · tally-marrowstye 15/15/15 None  (97)  NPC hires 3, booked 9000, served 9000, gaps 0, paid 6
+staffed day 100 funds 17360 sill-quillhold 50/50/50 None  (50) · cinderhold-gantry 50/50/50 None  (500) · sill-gantry 50/50/50 None  (500) · sill-tally 50/50/50 None  (550) · tally-wellmeet 50/50 None  · tally-marrowstye 50/50/50 None  (88)  NPC hires 3, booked 9000, served 9000, gaps 0, paid 6
+]]></output>
+              </test-case>
+              <test-case id="2666" name="WatchNetworkComparesOneSiteAcrossTheSixServices(&quot;late&quot;,50)" fullname="CavesOfOoo.Tests.TradeFoundingTests.WatchNetworkComparesOneSiteAcrossTheSixServices(&quot;late&quot;,50)" methodname="WatchNetworkComparesOneSiteAcrossTheSixServices" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1514719193" result="Passed" start-time="2026-12-20 09:25:31Z" end-time="2026-12-20 09:26:31Z" duration="60.129182" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+late day 2 funds 17360 sill-quillhold 1/1/1 None  (99) · cinderhold-gantry 1/1/1 None  (500) · sill-gantry 1/1/1 None  (500) · sill-tally 1/1/1 None  (501) · tally-wellmeet 1/1 None  · tally-marrowstye 1/1/1 None  (100)  NPC hires 1, booked 3000, served 2980, gaps 20, paid 1
+late day 4 funds 17360 sill-quillhold 2/2/2 None  (98) · cinderhold-gantry 2/2/2 None  (500) · sill-gantry 2/2/2 None  (500) · sill-tally 2/2/2 None  (502) · tally-wellmeet 2/2 None  · tally-marrowstye 2/2/2 None  (100)  NPC hires 2, booked 6000, served 5980, gaps 20, paid 3
+late day 6 funds 17360 sill-quillhold 3/3/3 None  (97) · cinderhold-gantry 3/3/3 None  (500) · sill-gantry 3/3/3 None  (500) · sill-tally 3/3/3 None  (503) · tally-wellmeet 3/3 None  · tally-marrowstye 3/3/3 None  (100)  NPC hires 3, booked 9000, served 8980, gaps 20, paid 5
+late day 8 funds 17360 sill-quillhold 4/4/4 None  (96) · cinderhold-gantry 4/4/4 None  (500) · sill-gantry 4/4/4 None  (500) · sill-tally 4/4/4 None  (504) · tally-wellmeet 4/4 None  · tally-marrowstye 4/4/4 None  (99)  NPC hires 3, booked 9000, served 8980, gaps 20, paid 5
+late day 30 funds 17360 sill-quillhold 15/15/15 None  (85) · cinderhold-gantry 15/15/15 None  (500) · sill-gantry 15/15/15 None  (500) · sill-tally 15/15/15 None  (515) · tally-wellmeet 15/15 None  · tally-marrowstye 15/15/15 None  (97)  NPC hires 3, booked 9000, served 8980, gaps 20, paid 5
+late day 100 funds 17360 sill-quillhold 50/50/50 None  (50) · cinderhold-gantry 50/50/50 None  (500) · sill-gantry 50/50/50 None  (500) · sill-tally 50/50/50 None  (550) · tally-wellmeet 50/50 None  · tally-marrowstye 50/50/50 None  (88)  NPC hires 3, booked 9000, served 8980, gaps 20, paid 5
+]]></output>
+              </test-case>
+              <test-case id="2667" name="WatchNetworkComparesOneSiteAcrossTheSixServices(&quot;interrupted&quot;,50)" fullname="CavesOfOoo.Tests.TradeFoundingTests.WatchNetworkComparesOneSiteAcrossTheSixServices(&quot;interrupted&quot;,50)" methodname="WatchNetworkComparesOneSiteAcrossTheSixServices" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="662816047" result="Passed" start-time="2026-12-20 09:26:31Z" end-time="2026-12-20 09:27:26Z" duration="55.242056" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+interrupted day 2 funds 17360 sill-quillhold 1/1/1 None  (99) · cinderhold-gantry 1/1/1 None  (500) · sill-gantry 1/1/1 None  (500) · sill-tally 1/1/1 None  (501) · tally-wellmeet 1/1 None  · tally-marrowstye 1/1/1 None  (100)  NPC hires 1, booked 3000, served 1500, gaps 1500, paid 1
+interrupted day 4 funds 17360 sill-quillhold 2/2/2 None  (98) · cinderhold-gantry 2/2/2 None  (500) · sill-gantry 2/2/2 None  (500) · sill-tally 2/2/2 None  (502) · tally-wellmeet 2/2 None  · tally-marrowstye 2/2/2 None  (100)  NPC hires 2, booked 6000, served 4500, gaps 1500, paid 3
+interrupted day 6 funds 17360 sill-quillhold 3/3/3 None  (97) · cinderhold-gantry 3/3/3 None  (500) · sill-gantry 3/3/3 None  (500) · sill-tally 3/3/3 None  (503) · tally-wellmeet 3/3 None  · tally-marrowstye 3/3/3 None  (100)  NPC hires 3, booked 9000, served 7500, gaps 1500, paid 5
+interrupted day 8 funds 17360 sill-quillhold 4/4/4 None  (96) · cinderhold-gantry 4/4/4 None  (500) · sill-gantry 4/4/4 None  (500) · sill-tally 4/4/4 None  (504) · tally-wellmeet 4/4 None  · tally-marrowstye 4/4/4 None  (99)  NPC hires 3, booked 9000, served 7500, gaps 1500, paid 5
+interrupted day 30 funds 17360 sill-quillhold 15/15/15 None  (85) · cinderhold-gantry 15/15/15 None  (500) · sill-gantry 15/15/15 None  (500) · sill-tally 15/15/15 None  (515) · tally-wellmeet 15/15 None  · tally-marrowstye 15/15/15 None  (97)  NPC hires 3, booked 9000, served 7500, gaps 1500, paid 5
+interrupted day 100 funds 17360 sill-quillhold 50/50/50 None  (50) · cinderhold-gantry 50/50/50 None  (500) · sill-gantry 50/50/50 None  (500) · sill-tally 50/50/50 None  (550) · tally-wellmeet 50/50 None  · tally-marrowstye 50/50/50 None  (88)  NPC hires 3, booked 9000, served 7500, gaps 1500, paid 5
+]]></output>
+              </test-case>
+              <test-case id="2668" name="WatchNetworkComparesOneSiteAcrossTheSixServices(&quot;player&quot;,4)" fullname="CavesOfOoo.Tests.TradeFoundingTests.WatchNetworkComparesOneSiteAcrossTheSixServices(&quot;player&quot;,4)" methodname="WatchNetworkComparesOneSiteAcrossTheSixServices" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="645690759" result="Passed" start-time="2026-12-20 09:27:26Z" end-time="2026-12-20 09:27:46Z" duration="20.059143" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+player day 2 funds 15202 sill-quillhold 1/1/1 None  (99) · cinderhold-gantry 1/1/1 None  (500) · sill-gantry 1/1/1 None  (500) · sill-tally 1/1/1 None  (501) · tally-wellmeet 1/1 None  · tally-marrowstye 1/1/1 None  (100)  NPC hires 1, booked 6000, served 6000, gaps 0, paid 4
+player day 4 funds 15202 sill-quillhold 2/2/2 None  (98) · cinderhold-gantry 2/2/2 None  (500) · sill-gantry 2/2/2 None  (500) · sill-tally 2/2/2 None  (502) · tally-wellmeet 2/2 None  · tally-marrowstye 2/2/2 None  (100)  NPC hires 2, booked 9000, served 9000, gaps 0, paid 6
+player day 6 funds 15202 sill-quillhold 3/3/3 None  (97) · cinderhold-gantry 3/3/3 None  (500) · sill-gantry 3/3/3 None  (500) · sill-tally 3/3/3 None  (503) · tally-wellmeet 3/3 None  · tally-marrowstye 3/3/3 None  (100)  NPC hires 3, booked 12000, served 12000, gaps 0, paid 8
+player day 8 funds 15202 sill-quillhold 4/4/4 None  (96) · cinderhold-gantry 4/4/4 None  (500) · sill-gantry 4/4/4 None  (500) · sill-tally 4/4/4 None  (504) · tally-wellmeet 4/4 None  · tally-marrowstye 4/4/4 None  (99)  NPC hires 3, booked 12000, served 12000, gaps 0, paid 8
+]]></output>
+              </test-case>
+              <test-case id="2669" name="WatchNetworkComparesOneSiteAcrossTheSixServices(&quot;cofund&quot;,4)" fullname="CavesOfOoo.Tests.TradeFoundingTests.WatchNetworkComparesOneSiteAcrossTheSixServices(&quot;cofund&quot;,4)" methodname="WatchNetworkComparesOneSiteAcrossTheSixServices" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="504223586" result="Passed" start-time="2026-12-20 09:27:46Z" end-time="2026-12-20 09:28:06Z" duration="19.760866" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+cofund day 2 funds 15202 sill-quillhold 1/1/1 None  (99) · cinderhold-gantry 1/1/1 None  (500) · sill-gantry 1/1/1 None  (500) · sill-tally 1/1/1 None  (501) · tally-wellmeet 1/1 None  · tally-marrowstye 1/1/1 None  (100)  NPC hires 1, booked 6000, served 6000, gaps 0, paid 4
+cofund day 4 funds 15202 sill-quillhold 2/2/2 None  (98) · cinderhold-gantry 2/2/2 None  (500) · sill-gantry 2/2/2 None  (500) · sill-tally 2/2/2 None  (502) · tally-wellmeet 2/2 None  · tally-marrowstye 2/2/2 None  (100)  NPC hires 2, booked 9000, served 9000, gaps 0, paid 6
+cofund day 6 funds 15202 sill-quillhold 3/3/3 None  (97) · cinderhold-gantry 3/3/3 None  (500) · sill-gantry 3/3/3 None  (500) · sill-tally 3/3/3 None  (503) · tally-wellmeet 3/3 None  · tally-marrowstye 3/3/3 None  (100)  NPC hires 2, booked 9000, served 9000, gaps 0, paid 6
+cofund day 8 funds 15202 sill-quillhold 4/4/4 None  (96) · cinderhold-gantry 4/4/4 None  (500) · sill-gantry 4/4/4 None  (500) · sill-tally 4/4/4 None  (504) · tally-wellmeet 4/4 None  · tally-marrowstye 4/4/4 None  (99)  NPC hires 2, booked 9000, served 9000, gaps 0, paid 6
+]]></output>
+              </test-case>
+              <test-case id="2670" name="WatchNetworkComparesOneSiteAcrossTheSixServices(&quot;town&quot;,4)" fullname="CavesOfOoo.Tests.TradeFoundingTests.WatchNetworkComparesOneSiteAcrossTheSixServices(&quot;town&quot;,4)" methodname="WatchNetworkComparesOneSiteAcrossTheSixServices" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="685228128" result="Passed" start-time="2026-12-20 09:28:06Z" end-time="2026-12-20 09:28:24Z" duration="18.540719" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+town day 2 funds 15250 sill-quillhold 1/1/1 None  (99) · cinderhold-gantry 1/1/1 None  (500) · sill-gantry 1/1/1 None  (500) · sill-tally 1/1/1 None  (501) · tally-wellmeet 1/1 None  · tally-marrowstye 1/1/1 None  (100)  NPC hires 2, booked 6000, served 6000, gaps 0, paid 4
+town day 4 funds 15250 sill-quillhold 2/2/2 None  (98) · cinderhold-gantry 2/2/2 None  (500) · sill-gantry 2/2/2 None  (500) · sill-tally 2/2/2 None  (502) · tally-wellmeet 2/2 None  · tally-marrowstye 2/2/2 None  (100)  NPC hires 4, booked 12000, served 12000, gaps 0, paid 8
+town day 6 funds 15250 sill-quillhold 3/3/3 None  (97) · cinderhold-gantry 3/3/3 None  (500) · sill-gantry 3/3/3 None  (500) · sill-tally 3/3/3 None  (503) · tally-wellmeet 3/3 None  · tally-marrowstye 3/3/3 None  (100)  NPC hires 4, booked 12000, served 12000, gaps 0, paid 8
+town day 8 funds 15250 sill-quillhold 4/4/4 None  (96) · cinderhold-gantry 4/4/4 None  (500) · sill-gantry 4/4/4 None  (500) · sill-tally 4/4/4 None  (504) · tally-wellmeet 4/4 None  · tally-marrowstye 4/4/4 None  (99)  NPC hires 4, booked 12000, served 12000, gaps 0, paid 8
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-case id="2658" name="WatchNetworkOneNoticeMatchesOnlyReachableAppointments" fullname="CavesOfOoo.Tests.TradeFoundingTests.WatchNetworkOneNoticeMatchesOnlyReachableAppointments" methodname="WatchNetworkOneNoticeMatchesOnlyReachableAppointments" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1421685596" result="Passed" start-time="2026-12-20 09:28:24Z" end-time="2026-12-20 09:28:34Z" duration="9.459357" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[FactionLoader] Loaded 15 factions.
+watch Overworld.10.10.0 (42,1) Ground at 8, shared with oil True, actual departure 14500
+<b><color=#2EA3FF>MCP-FOR-UNITY</color></b>: [TestRunnerNoThrottle] Restored Interaction Mode after test run.
+Saving results to: /Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -1,0 +1,60 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="227" result="Passed" start-time="2026-12-20T08:08:16.5493670Z" end-time="2026-12-20T08:08:50.2142860Z" duration="33.664877" total="3" passed="3" failed="0" inconclusive="0" skipped="0" warnings="0" asserts="2327" random-seed="602014195">
+  <command-line><![CDATA[/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --result=history52.xml --where "test =~ /AllSixTradeAcrossTheSameCalendar/"]]></command-line>
+  <filter>
+    <test re="1">AllSixTradeAcrossTheSameCalendar</test>
+  </filter>
+  <test-suite type="Assembly" id="1287" name="EditModeRunner.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="227" result="Passed" start-time="2026-12-20T08:08:16.5493670Z" end-time="2026-12-20T08:08:50.2142860Z" duration="33.664877" total="3" passed="3" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="2327">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn" />
+    </settings>
+    <properties>
+      <property name="_PID" value="34135" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <test-suite type="TestSuite" id="1288" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="227" result="Passed" start-time="2026-12-20T08:08:16.5509270Z" end-time="2026-12-20T08:08:50.2142830Z" duration="33.663327" total="3" passed="3" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="2327">
+      <test-suite type="TestSuite" id="1289" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="227" result="Passed" start-time="2026-12-20T08:08:16.5510220Z" end-time="2026-12-20T08:08:50.2142790Z" duration="33.663228" total="3" passed="3" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="2327">
+        <test-suite type="TestFixture" id="1230" name="TradeFoundingTests" fullname="CavesOfOoo.Tests.TradeFoundingTests" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="21" result="Passed" start-time="2026-12-20T08:08:16.5513480Z" end-time="2026-12-20T08:08:50.2142640Z" duration="33.662888" total="3" passed="3" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="2327">
+          <test-suite type="ParameterizedMethod" id="1257" name="AllSixTradeAcrossTheSameCalendar" fullname="CavesOfOoo.Tests.TradeFoundingTests.AllSixTradeAcrossTheSameCalendar" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-20T08:08:16.5522510Z" end-time="2026-12-20T08:08:50.2138190Z" duration="33.661540" total="3" passed="3" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="2327">
+            <test-case id="1254" name="AllSixTradeAcrossTheSameCalendar(3,False)" fullname="CavesOfOoo.Tests.TradeFoundingTests.AllSixTradeAcrossTheSameCalendar(3,False)" methodname="AllSixTradeAcrossTheSameCalendar" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="997643757" result="Passed" start-time="2026-12-20T08:08:16.5523340Z" end-time="2026-12-20T08:08:21.7127400Z" duration="5.160428" asserts="107">
+              <output><![CDATA[sill-quillhold 1/0/0 None 1 (80) · cinderhold-gantry 0/0/0 None  (500) · sill-gantry 0/0/0 None 1 (500) · sill-tally 0/0/0 None 1 (500) · tally-wellmeet 0/0 None  · tally-marrowstye 0/0/0 None  (100) 
+day 2 total 15238 sill-quillhold 1/1/1 None  (99) · cinderhold-gantry 1/1/1 None  (500) · sill-gantry 1/1/1 None  (500) · sill-tally 1/1/1 None  (501) · tally-wellmeet 1/1 None  · tally-marrowstye 1/1/1 None  (100) 
+day 4 total 15238 sill-quillhold 2/2/2 None  (98) · cinderhold-gantry 2/2/2 None  (500) · sill-gantry 2/2/2 None  (500) · sill-tally 2/2/2 None  (502) · tally-wellmeet 2/2 None  · tally-marrowstye 2/2/2 None  (100) 
+day 6 total 15238 sill-quillhold 3/3/3 None  (97) · cinderhold-gantry 3/3/3 None  (500) · sill-gantry 3/3/3 None  (500) · sill-tally 3/3/3 None  (503) · tally-wellmeet 3/3 None  · tally-marrowstye 3/3/3 None  (100) 
+]]></output>
+            </test-case>
+            <test-case id="1255" name="AllSixTradeAcrossTheSameCalendar(15,True)" fullname="CavesOfOoo.Tests.TradeFoundingTests.AllSixTradeAcrossTheSameCalendar(15,True)" methodname="AllSixTradeAcrossTheSameCalendar" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="763784101" result="Passed" start-time="2026-12-20T08:08:21.7135250Z" end-time="2026-12-20T08:08:28.0581300Z" duration="6.344600" asserts="515">
+              <output><![CDATA[sill-quillhold 1/0/0 None 1 (80) · cinderhold-gantry 0/0/0 None  (500) · sill-gantry 0/0/0 None 1 (500) · sill-tally 0/0/0 None 1 (500) · tally-wellmeet 0/0 None  · tally-marrowstye 0/0/0 None  (100) 
+day 2 total 15790 sill-quillhold 1/1/1 None  (99) · cinderhold-gantry 1/1/1 None  (500) · sill-gantry 1/1/1 None  (500) · sill-tally 1/1/1 None  (501) · tally-wellmeet 1/1 None  · tally-marrowstye 1/1/1 None  (100) 
+day 4 total 15790 sill-quillhold 2/2/2 None  (98) · cinderhold-gantry 2/2/2 None  (500) · sill-gantry 2/2/2 None  (500) · sill-tally 2/2/2 None  (502) · tally-wellmeet 2/2 None  · tally-marrowstye 2/2/2 None  (100) 
+day 6 total 15790 sill-quillhold 3/3/3 None  (97) · cinderhold-gantry 3/3/3 None  (500) · sill-gantry 3/3/3 None  (500) · sill-tally 3/3/3 None  (503) · tally-wellmeet 3/3 None  · tally-marrowstye 3/3/3 None  (100) 
+day 10 total 15790 sill-quillhold 5/5/5 None  (95) · cinderhold-gantry 5/5/5 None  (500) · sill-gantry 5/5/5 None  (500) · sill-tally 5/5/5 None  (505) · tally-wellmeet 5/5 None  · tally-marrowstye 5/5/5 None  (99) 
+day 20 total 15790 sill-quillhold 10/10/10 None  (90) · cinderhold-gantry 10/10/10 None  (500) · sill-gantry 10/10/10 None  (500) · sill-tally 10/10/10 None  (510) · tally-wellmeet 10/10 None  · tally-marrowstye 10/10/10 None  (98) 
+day 30 total 15790 sill-quillhold 15/15/15 None  (85) · cinderhold-gantry 15/15/15 None  (500) · sill-gantry 15/15/15 None  (500) · sill-tally 15/15/15 None  (515) · tally-wellmeet 15/15 None  · tally-marrowstye 15/15/15 None  (97) 
+]]></output>
+            </test-case>
+            <test-case id="1256" name="AllSixTradeAcrossTheSameCalendar(50,False)" fullname="CavesOfOoo.Tests.TradeFoundingTests.AllSixTradeAcrossTheSameCalendar(50,False)" methodname="AllSixTradeAcrossTheSameCalendar" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="285317580" result="Passed" start-time="2026-12-20T08:08:28.0582240Z" end-time="2026-12-20T08:08:50.2131650Z" duration="22.154922" asserts="1705">
+              <output><![CDATA[sill-quillhold 1/0/0 None 1 (80) · cinderhold-gantry 0/0/0 None  (500) · sill-gantry 0/0/0 None 1 (500) · sill-tally 0/0/0 None 1 (500) · tally-wellmeet 0/0 None  · tally-marrowstye 0/0/0 None  (100) 
+day 2 total 17400 sill-quillhold 1/1/1 None  (99) · cinderhold-gantry 1/1/1 None  (500) · sill-gantry 1/1/1 None  (500) · sill-tally 1/1/1 None  (501) · tally-wellmeet 1/1 None  · tally-marrowstye 1/1/1 None  (100) 
+day 4 total 17400 sill-quillhold 2/2/2 None  (98) · cinderhold-gantry 2/2/2 None  (500) · sill-gantry 2/2/2 None  (500) · sill-tally 2/2/2 None  (502) · tally-wellmeet 2/2 None  · tally-marrowstye 2/2/2 None  (100) 
+day 6 total 17400 sill-quillhold 3/3/3 None  (97) · cinderhold-gantry 3/3/3 None  (500) · sill-gantry 3/3/3 None  (500) · sill-tally 3/3/3 None  (503) · tally-wellmeet 3/3 None  · tally-marrowstye 3/3/3 None  (100) 
+day 10 total 17400 sill-quillhold 5/5/5 None  (95) · cinderhold-gantry 5/5/5 None  (500) · sill-gantry 5/5/5 None  (500) · sill-tally 5/5/5 None  (505) · tally-wellmeet 5/5 None  · tally-marrowstye 5/5/5 None  (99) 
+day 20 total 17400 sill-quillhold 10/10/10 None  (90) · cinderhold-gantry 10/10/10 None  (500) · sill-gantry 10/10/10 None  (500) · sill-tally 10/10/10 None  (510) · tally-wellmeet 10/10 None  · tally-marrowstye 10/10/10 None  (98) 
+day 30 total 17400 sill-quillhold 15/15/15 None  (85) · cinderhold-gantry 15/15/15 None  (500) · sill-gantry 15/15/15 None  (500) · sill-tally 15/15/15 None  (515) · tally-wellmeet 15/15 None  · tally-marrowstye 15/15/15 None  (97) 
+day 40 total 17400 sill-quillhold 20/20/20 None  (80) · cinderhold-gantry 20/20/20 None  (500) · sill-gantry 20/20/20 None  (500) · sill-tally 20/20/20 None  (520) · tally-wellmeet 20/20 None  · tally-marrowstye 20/20/20 None  (95) 
+day 50 total 17400 sill-quillhold 25/25/25 None  (75) · cinderhold-gantry 25/25/25 None  (500) · sill-gantry 25/25/25 None  (500) · sill-tally 25/25/25 None  (525) · tally-wellmeet 25/25 None  · tally-marrowstye 25/25/25 None  (94) 
+day 60 total 17400 sill-quillhold 30/30/30 None  (70) · cinderhold-gantry 30/30/30 None  (500) · sill-gantry 30/30/30 None  (500) · sill-tally 30/30/30 None  (530) · tally-wellmeet 30/30 None  · tally-marrowstye 30/30/30 None  (93) 
+day 70 total 17400 sill-quillhold 35/35/35 None  (65) · cinderhold-gantry 35/35/35 None  (500) · sill-gantry 35/35/35 None  (500) · sill-tally 35/35/35 None  (535) · tally-wellmeet 35/35 None  · tally-marrowstye 35/35/35 None  (92) 
+day 80 total 17400 sill-quillhold 40/40/40 None  (60) · cinderhold-gantry 40/40/40 None  (500) · sill-gantry 40/40/40 None  (500) · sill-tally 40/40/40 None  (540) · tally-wellmeet 40/40 None  · tally-marrowstye 40/40/40 None  (90) 
+day 90 total 17400 sill-quillhold 45/45/45 None  (55) · cinderhold-gantry 45/45/45 None  (500) · sill-gantry 45/45/45 None  (500) · sill-tally 45/45/45 None  (545) · tally-wellmeet 45/45 None  · tally-marrowstye 45/45/45 None  (89) 
+day 100 total 17400 sill-quillhold 50/50/50 None  (50) · cinderhold-gantry 50/50/50 None  (500) · sill-gantry 50/50/50 None  (500) · sill-tally 50/50/50 None  (550) · tally-wellmeet 50/50 None  · tally-marrowstye 50/50/50 None  (88) 
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

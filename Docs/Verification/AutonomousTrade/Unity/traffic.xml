@@ -1,0 +1,462 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="54" result="Passed" total="54" passed="54" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:05:14Z" duration="136.5775633">
+  <test-suite type="TestSuite" id="1000" name="caves-of-ooo" fullname="caves-of-ooo" runstate="Runnable" testcasecount="148" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:05:14Z" duration="136.577563" total="54" passed="54" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1182" name="EditModeTests.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-quick.mjowJB/Library/ScriptAssemblies/EditModeTests.dll" runstate="Runnable" testcasecount="148" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:05:14Z" duration="136.574514" total="54" passed="54" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="55547" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1183" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="148" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:05:14Z" duration="136.573862" total="54" passed="54" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1184" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="148" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:05:14Z" duration="136.573453" total="54" passed="54" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1185" name="EditMode" fullname="CavesOfOoo.Tests.EditMode" runstate="Runnable" testcasecount="30" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.020134" total="30" passed="30" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestSuite" id="1186" name="Presentation" fullname="CavesOfOoo.Tests.EditMode.Presentation" runstate="Runnable" testcasecount="30" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.019843" total="30" passed="30" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="TestSuite" id="1187" name="UI" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI" runstate="Runnable" testcasecount="30" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.019457" total="30" passed="30" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-suite type="TestFixture" id="1149" name="BootMenuControllerTests" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI.BootMenuControllerTests" classname="CavesOfOoo.Tests.EditMode.Presentation.UI.BootMenuControllerTests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.012110" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1150" name="NewController_IsInactive" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI.BootMenuControllerTests.NewController_IsInactive" methodname="NewController_IsInactive" classname="CavesOfOoo.Tests.EditMode.Presentation.UI.BootMenuControllerTests" runstate="Runnable" seed="1770895028" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.003627" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1158" name="Tick_BothKeysSameFrame_PrioritizesContinue" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI.BootMenuControllerTests.Tick_BothKeysSameFrame_PrioritizesContinue" methodname="Tick_BothKeysSameFrame_PrioritizesContinue" classname="CavesOfOoo.Tests.EditMode.Presentation.UI.BootMenuControllerTests" runstate="Runnable" seed="2041545741" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.001591" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1154" name="Tick_ContinueKey_CallsQuickLoad_AndDeactivates" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI.BootMenuControllerTests.Tick_ContinueKey_CallsQuickLoad_AndDeactivates" methodname="Tick_ContinueKey_CallsQuickLoad_AndDeactivates" classname="CavesOfOoo.Tests.EditMode.Presentation.UI.BootMenuControllerTests" runstate="Runnable" seed="438096082" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.000112" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1155" name="Tick_ContinueKey_SaveVanishedBetweenActivateAndTick_StaysActive_LogsMessage" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI.BootMenuControllerTests.Tick_ContinueKey_SaveVanishedBetweenActivateAndTick_StaysActive_LogsMessage" methodname="Tick_ContinueKey_SaveVanishedBetweenActivateAndTick_StaysActive_LogsMessage" classname="CavesOfOoo.Tests.EditMode.Presentation.UI.BootMenuControllerTests" runstate="Runnable" seed="203201466" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.000342" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1156" name="Tick_NewGameKey_DeactivatesWithoutLoading" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI.BootMenuControllerTests.Tick_NewGameKey_DeactivatesWithoutLoading" methodname="Tick_NewGameKey_DeactivatesWithoutLoading" classname="CavesOfOoo.Tests.EditMode.Presentation.UI.BootMenuControllerTests" runstate="Runnable" seed="372813667" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.000072" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1159" name="Tick_NoKeyPressed_StaysActive_NoDispatch" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI.BootMenuControllerTests.Tick_NoKeyPressed_StaysActive_NoDispatch" methodname="Tick_NoKeyPressed_StaysActive_NoDispatch" classname="CavesOfOoo.Tests.EditMode.Presentation.UI.BootMenuControllerTests" runstate="Runnable" seed="64204065" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.000106" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1157" name="Tick_WhenInactive_DoesNothing" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI.BootMenuControllerTests.Tick_WhenInactive_DoesNothing" methodname="Tick_WhenInactive_DoesNothing" classname="CavesOfOoo.Tests.EditMode.Presentation.UI.BootMenuControllerTests" runstate="Runnable" seed="2105800912" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.000052" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1153" name="TryActivate_AlreadyActive_DoesNotDoubleLogPrompt" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI.BootMenuControllerTests.TryActivate_AlreadyActive_DoesNotDoubleLogPrompt" methodname="TryActivate_AlreadyActive_DoesNotDoubleLogPrompt" classname="CavesOfOoo.Tests.EditMode.Presentation.UI.BootMenuControllerTests" runstate="Runnable" seed="1659829202" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.000056" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1151" name="TryActivate_NoSaveExists_ReturnsFalse_StaysInactive" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI.BootMenuControllerTests.TryActivate_NoSaveExists_ReturnsFalse_StaysInactive" methodname="TryActivate_NoSaveExists_ReturnsFalse_StaysInactive" classname="CavesOfOoo.Tests.EditMode.Presentation.UI.BootMenuControllerTests" runstate="Runnable" seed="500681485" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.000061" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1152" name="TryActivate_SaveExists_ReturnsTrue_ActivatesAndLogsPrompt" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI.BootMenuControllerTests.TryActivate_SaveExists_ReturnsTrue_ActivatesAndLogsPrompt" methodname="TryActivate_SaveExists_ReturnsTrue_ActivatesAndLogsPrompt" classname="CavesOfOoo.Tests.EditMode.Presentation.UI.BootMenuControllerTests" runstate="Runnable" seed="2040343707" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.000102" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+                <test-suite type="TestFixture" id="1160" name="StartingBuildMenuControllerTests" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests" classname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests" runstate="Runnable" testcasecount="20" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.006548" total="20" passed="20" failed="0" inconclusive="0" skipped="0" asserts="0">
+                  <properties />
+                  <test-case id="1177" name="ANullCallback_IsSafe" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests.ANullCallback_IsSafe" methodname="ANullCallback_IsSafe" classname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests" runstate="Runnable" seed="1697416244" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.001010" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1181" name="BootMenu_Continue_NeverOpensThePicker" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests.BootMenu_Continue_NeverOpensThePicker" methodname="BootMenu_Continue_NeverOpensThePicker" classname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests" runstate="Runnable" seed="623532309" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.000246" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1179" name="BootMenu_NewGame_WhenTheGateDeclines_CheckpointsAsBefore" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests.BootMenu_NewGame_WhenTheGateDeclines_CheckpointsAsBefore" methodname="BootMenu_NewGame_WhenTheGateDeclines_CheckpointsAsBefore" classname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests" runstate="Runnable" seed="107518110" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.000114" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1178" name="BootMenu_NewGame_WithAGate_HandsOverToThePicker_AndDoesNotCheckpoint" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests.BootMenu_NewGame_WithAGate_HandsOverToThePicker_AndDoesNotCheckpoint" methodname="BootMenu_NewGame_WithAGate_HandsOverToThePicker_AndDoesNotCheckpoint" classname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests" runstate="Runnable" seed="1439842986" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.000125" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1180" name="BootMenu_NewGame_WithNoGate_IsUnchanged" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests.BootMenu_NewGame_WithNoGate_IsUnchanged" methodname="BootMenu_NewGame_WithNoGate_IsUnchanged" classname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests" runstate="Runnable" seed="353754268" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.000085" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1174" name="ClickConfirm_OnAClosedMenu_DoesNothing" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests.ClickConfirm_OnAClosedMenu_DoesNothing" methodname="ClickConfirm_OnAClosedMenu_DoesNothing" classname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests" runstate="Runnable" seed="270029289" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.000079" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1173" name="ClickConfirm_SelectsAndChooses" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests.ClickConfirm_SelectsAndChooses" methodname="ClickConfirm_SelectsAndChooses" classname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests" runstate="Runnable" seed="1272407766" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.000117" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-suite type="ParameterizedMethod" id="1172" name="ConfirmKeys_ChooseTheHighlightedBuild_ExactlyOnce_AndClose" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests.ConfirmKeys_ChooseTheHighlightedBuild_ExactlyOnce_AndClose" classname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.001466" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+                    <properties />
+                    <test-case id="1169" name="ConfirmKeys_ChooseTheHighlightedBuild_ExactlyOnce_AndClose(Return)" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests.ConfirmKeys_ChooseTheHighlightedBuild_ExactlyOnce_AndClose(Return)" methodname="ConfirmKeys_ChooseTheHighlightedBuild_ExactlyOnce_AndClose" classname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests" runstate="Runnable" seed="1834414164" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.000376" asserts="0">
+                      <properties>
+                        <property name="retryIteration" value="0" />
+                        <property name="repeatIteration" value="0" />
+                      </properties>
+                    </test-case>
+                    <test-case id="1170" name="ConfirmKeys_ChooseTheHighlightedBuild_ExactlyOnce_AndClose(KeypadEnter)" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests.ConfirmKeys_ChooseTheHighlightedBuild_ExactlyOnce_AndClose(KeypadEnter)" methodname="ConfirmKeys_ChooseTheHighlightedBuild_ExactlyOnce_AndClose" classname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests" runstate="Runnable" seed="595833586" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.000193" asserts="0">
+                      <properties>
+                        <property name="retryIteration" value="0" />
+                        <property name="repeatIteration" value="0" />
+                      </properties>
+                    </test-case>
+                    <test-case id="1171" name="ConfirmKeys_ChooseTheHighlightedBuild_ExactlyOnce_AndClose(Space)" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests.ConfirmKeys_ChooseTheHighlightedBuild_ExactlyOnce_AndClose(Space)" methodname="ConfirmKeys_ChooseTheHighlightedBuild_ExactlyOnce_AndClose" classname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests" runstate="Runnable" seed="1490333084" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.000114" asserts="0">
+                      <properties>
+                        <property name="retryIteration" value="0" />
+                        <property name="repeatIteration" value="0" />
+                      </properties>
+                    </test-case>
+                  </test-suite>
+                  <test-case id="1166" name="DigitKeys_JumpToThatRow_AndIgnoreRowsThatDoNotExist" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests.DigitKeys_JumpToThatRow_AndIgnoreRowsThatDoNotExist" methodname="DigitKeys_JumpToThatRow_AndIgnoreRowsThatDoNotExist" classname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests" runstate="Runnable" seed="1642956412" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.000123" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1164" name="DownAndUp_MoveAndWrap" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests.DownAndUp_MoveAndWrap" methodname="DownAndUp_MoveAndWrap" classname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests" runstate="Runnable" seed="196796912" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.000076" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1175" name="Escape_DoesNotCancel_ThereIsNothingToGoBackTo" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests.Escape_DoesNotCancel_ThereIsNothingToGoBackTo" methodname="Escape_DoesNotCancel_ThereIsNothingToGoBackTo" classname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests" runstate="Runnable" seed="1769551667" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.000047" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1167" name="HoverSelect_MovesTheHighlight_ButNeverChooses" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests.HoverSelect_MovesTheHighlight_ButNeverChooses" methodname="HoverSelect_MovesTheHighlight_ButNeverChooses" classname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests" runstate="Runnable" seed="1800071430" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.000074" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1161" name="NewController_IsClosed_AndConsumesNothing" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests.NewController_IsClosed_AndConsumesNothing" methodname="NewController_IsClosed_AndConsumesNothing" classname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests" runstate="Runnable" seed="272463928" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.000045" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1163" name="Open_StartsOnTheFirstOption" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests.Open_StartsOnTheFirstOption" methodname="Open_StartsOnTheFirstOption" classname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests" runstate="Runnable" seed="671459687" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.000049" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1162" name="Open_WithNoOptions_StaysClosed" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests.Open_WithNoOptions_StaysClosed" methodname="Open_WithNoOptions_StaysClosed" classname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests" runstate="Runnable" seed="786663520" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.000066" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1168" name="StationaryHoveredRowDoesNotUndoKeyboardChoice" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests.StationaryHoveredRowDoesNotUndoKeyboardChoice" methodname="StationaryHoveredRowDoesNotUndoKeyboardChoice" classname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests" runstate="Runnable" seed="897309014" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.000071" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1176" name="TheModalIsClosed_BeforeTheCallbackRuns" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests.TheModalIsClosed_BeforeTheCallbackRuns" methodname="TheModalIsClosed_BeforeTheCallbackRuns" classname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests" runstate="Runnable" seed="85408814" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.000066" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                  <test-case id="1165" name="WAndS_AreAlternateUpAndDown" fullname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests.WAndS_AreAlternateUpAndDown" methodname="WAndS_AreAlternateUpAndDown" classname="CavesOfOoo.Tests.EditMode.Presentation.UI.StartingBuildMenuControllerTests" runstate="Runnable" seed="1452475329" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:02:58Z" duration="0.000054" asserts="0">
+                    <properties>
+                      <property name="retryIteration" value="0" />
+                      <property name="repeatIteration" value="0" />
+                    </properties>
+                  </test-case>
+                </test-suite>
+              </test-suite>
+            </test-suite>
+          </test-suite>
+          <test-suite type="TestFixture" id="1020" name="FirstFreightCircuitTests" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" testcasecount="21" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:04:29Z" duration="90.901652" total="21" passed="21" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="ParameterizedMethod" id="1040" name="ALongPedestrianStopPermitsOnlyALocalAuthorizedReconnect" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests.ALongPedestrianStopPermitsOnlyALocalAuthorizedReconnect" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:03:17Z" duration="19.147617" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties>
+                <property name="Category" value="TradeDiversion" />
+              </properties>
+              <test-case id="1035" name="ALongPedestrianStopPermitsOnlyALocalAuthorizedReconnect(&quot;pet&quot;)" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests.ALongPedestrianStopPermitsOnlyALocalAuthorizedReconnect(&quot;pet&quot;)" methodname="ALongPedestrianStopPermitsOnlyALocalAuthorizedReconnect" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" seed="1474103744" result="Passed" start-time="2026-12-20 09:02:58Z" end-time="2026-12-20 09:03:02Z" duration="4.248650" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+[Conversation] Loaded 80 conversations from 31 files.
+[StoryletRegistry] Loaded 31 storylet(s).
+]]></output>
+              </test-case>
+              <test-case id="1036" name="ALongPedestrianStopPermitsOnlyALocalAuthorizedReconnect(&quot;save&quot;)" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests.ALongPedestrianStopPermitsOnlyALocalAuthorizedReconnect(&quot;save&quot;)" methodname="ALongPedestrianStopPermitsOnlyALocalAuthorizedReconnect" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" seed="956291285" result="Passed" start-time="2026-12-20 09:03:02Z" end-time="2026-12-20 09:03:06Z" duration="4.139208" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+              <test-case id="1037" name="ALongPedestrianStopPermitsOnlyALocalAuthorizedReconnect(&quot;player&quot;)" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests.ALongPedestrianStopPermitsOnlyALocalAuthorizedReconnect(&quot;player&quot;)" methodname="ALongPedestrianStopPermitsOnlyALocalAuthorizedReconnect" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" seed="1780909493" result="Passed" start-time="2026-12-20 09:03:06Z" end-time="2026-12-20 09:03:10Z" duration="3.460135" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+              <test-case id="1038" name="ALongPedestrianStopPermitsOnlyALocalAuthorizedReconnect(&quot;fixed&quot;)" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests.ALongPedestrianStopPermitsOnlyALocalAuthorizedReconnect(&quot;fixed&quot;)" methodname="ALongPedestrianStopPermitsOnlyALocalAuthorizedReconnect" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" seed="1195957734" result="Passed" start-time="2026-12-20 09:03:10Z" end-time="2026-12-20 09:03:13Z" duration="3.635846" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+              <test-case id="1039" name="ALongPedestrianStopPermitsOnlyALocalAuthorizedReconnect(&quot;closed&quot;)" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests.ALongPedestrianStopPermitsOnlyALocalAuthorizedReconnect(&quot;closed&quot;)" methodname="ALongPedestrianStopPermitsOnlyALocalAuthorizedReconnect" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" seed="275322483" result="Passed" start-time="2026-12-20 09:03:13Z" end-time="2026-12-20 09:03:17Z" duration="3.663162" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-case id="1041" name="BothBusinessesWorkThroughTheLastWeekOfAnUnvisitedMonth" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests.BothBusinessesWorkThroughTheLastWeekOfAnUnvisitedMonth" methodname="BothBusinessesWorkThroughTheLastWeekOfAnUnvisitedMonth" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" seed="1438805652" result="Passed" start-time="2026-12-20 09:03:17Z" end-time="2026-12-20 09:03:23Z" duration="6.291538" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[FactionLoader] Loaded 15 factions.
+window 1 None at Overworld.10.10.0 stage  step  outcome  Provisioner made 1 used 1 fees 17 purse 197 worker 1 shelf 4/4 input 0 Scribe made 1 used 1 fees 11 purse 97 worker 1 shelf 5/5 input 0
+window 2 None at Overworld.10.10.0 stage  step  outcome  Provisioner made 2 used 2 fees 34 purse 194 worker 2 shelf 4/4 input 0 Scribe made 2 used 2 fees 22 purse 94 worker 2 shelf 5/5 input 0
+window 3 None at Overworld.10.10.0 stage  step  outcome  Provisioner made 3 used 3 fees 51 purse 191 worker 3 shelf 4/4 input 0 Scribe made 3 used 3 fees 33 purse 91 worker 3 shelf 5/5 input 0
+window 4 None at Overworld.10.10.0 stage  step  outcome  Provisioner made 4 used 4 fees 68 purse 188 worker 4 shelf 4/4 input 0 Scribe made 4 used 4 fees 44 purse 88 worker 4 shelf 5/5 input 0
+window 5 None at Overworld.10.10.0 stage  step  outcome  Provisioner made 5 used 5 fees 85 purse 185 worker 5 shelf 4/4 input 0 Scribe made 5 used 5 fees 55 purse 85 worker 5 shelf 5/5 input 0
+window 6 None at Overworld.10.10.0 stage  step  outcome  Provisioner made 6 used 6 fees 102 purse 182 worker 6 shelf 4/4 input 0 Scribe made 6 used 6 fees 66 purse 82 worker 6 shelf 5/5 input 0
+window 7 None at Overworld.10.10.0 stage  step  outcome  Provisioner made 7 used 7 fees 119 purse 179 worker 7 shelf 4/4 input 0 Scribe made 7 used 7 fees 77 purse 79 worker 7 shelf 5/5 input 0
+window 8 None at Overworld.10.10.0 stage  step  outcome  Provisioner made 8 used 8 fees 136 purse 176 worker 8 shelf 4/4 input 0 Scribe made 8 used 8 fees 88 purse 76 worker 8 shelf 5/5 input 0
+window 9 None at Overworld.10.10.0 stage  step  outcome  Provisioner made 9 used 9 fees 153 purse 173 worker 9 shelf 4/4 input 0 Scribe made 9 used 9 fees 99 purse 73 worker 9 shelf 5/5 input 0
+window 10 None at Overworld.10.10.0 stage  step  outcome  Provisioner made 10 used 10 fees 170 purse 170 worker 10 shelf 4/4 input 0 Scribe made 10 used 10 fees 110 purse 70 worker 10 shelf 5/5 input 0
+window 11 None at Overworld.10.10.0 stage  step  outcome  Provisioner made 11 used 11 fees 187 purse 167 worker 11 shelf 4/4 input 0 Scribe made 11 used 11 fees 121 purse 67 worker 11 shelf 5/5 input 0
+window 12 None at Overworld.10.10.0 stage  step  outcome  Provisioner made 12 used 12 fees 204 purse 164 worker 12 shelf 4/4 input 0 Scribe made 12 used 12 fees 132 purse 64 worker 12 shelf 5/5 input 0
+window 13 None at Overworld.10.10.0 stage  step  outcome  Provisioner made 13 used 13 fees 221 purse 161 worker 13 shelf 4/4 input 0 Scribe made 13 used 13 fees 143 purse 61 worker 13 shelf 5/5 input 0
+window 14 None at Overworld.10.10.0 stage  step  outcome  Provisioner made 14 used 14 fees 238 purse 158 worker 14 shelf 4/4 input 0 Scribe made 14 used 14 fees 154 purse 58 worker 14 shelf 5/5 input 0
+window 15 None at Overworld.10.10.0 stage  step  outcome  Provisioner made 15 used 15 fees 255 purse 155 worker 15 shelf 4/4 input 0 Scribe made 15 used 15 fees 165 purse 55 worker 15 shelf 5/5 input 0
+]]></output>
+            </test-case>
+            <test-case id="1026" name="CrossAndCancelTheSecondPurchaseAfterContinueWithoutSellingTheWorkerTwice" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests.CrossAndCancelTheSecondPurchaseAfterContinueWithoutSellingTheWorkerTwice" methodname="CrossAndCancelTheSecondPurchaseAfterContinueWithoutSellingTheWorkerTwice" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" seed="1759228826" result="Passed" start-time="2026-12-20 09:03:23Z" end-time="2026-12-20 09:03:29Z" duration="5.490768" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+            </test-case>
+            <test-case id="1042" name="IdleClockWakesAWindowAndAnUnusedDeliveryFillsDemand" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests.IdleClockWakesAWindowAndAnUnusedDeliveryFillsDemand" methodname="IdleClockWakesAWindowAndAnUnusedDeliveryFillsDemand" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" seed="1300408566" result="Passed" start-time="2026-12-20 09:03:29Z" end-time="2026-12-20 09:03:33Z" duration="4.429644" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="1029" name="LossNeverGivesTheCarrierAnExtraStepOrAnExtraParcel" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests.LossNeverGivesTheCarrierAnExtraStepOrAnExtraParcel" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-20 09:03:33Z" end-time="2026-12-20 09:03:42Z" duration="9.185251" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1027" name="LossNeverGivesTheCarrierAnExtraStepOrAnExtraParcel(False)" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests.LossNeverGivesTheCarrierAnExtraStepOrAnExtraParcel(False)" methodname="LossNeverGivesTheCarrierAnExtraStepOrAnExtraParcel" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" seed="595060513" result="Passed" start-time="2026-12-20 09:03:33Z" end-time="2026-12-20 09:03:38Z" duration="4.593819" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+              <test-case id="1028" name="LossNeverGivesTheCarrierAnExtraStepOrAnExtraParcel(True)" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests.LossNeverGivesTheCarrierAnExtraStepOrAnExtraParcel(True)" methodname="LossNeverGivesTheCarrierAnExtraStepOrAnExtraParcel" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" seed="333536008" result="Passed" start-time="2026-12-20 09:03:38Z" end-time="2026-12-20 09:03:42Z" duration="4.587449" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-case id="1034" name="OccupiedLandingYieldsThenTakesTheOriginalWay" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests.OccupiedLandingYieldsThenTakesTheOriginalWay" methodname="OccupiedLandingYieldsThenTakesTheOriginalWay" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" seed="172390741" result="Passed" start-time="2026-12-20 09:03:42Z" end-time="2026-12-20 09:03:46Z" duration="4.093025" asserts="0">
+              <properties>
+                <property name="Category" value="TradeDiversion" />
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+            </test-case>
+            <test-case id="1043" name="PaymentAndExactUnitSettleTogetherAndFirstNewOrderNeedsEarnedCash" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests.PaymentAndExactUnitSettleTogetherAndFirstNewOrderNeedsEarnedCash" methodname="PaymentAndExactUnitSettleTogetherAndFirstNewOrderNeedsEarnedCash" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" seed="486914865" result="Passed" start-time="2026-12-20 09:03:46Z" end-time="2026-12-20 09:03:51Z" duration="4.087785" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="1025" name="RealWorkAndTenderFlowWithoutAnyPlayerVisit" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests.RealWorkAndTenderFlowWithoutAnyPlayerVisit" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-20 09:03:51Z" end-time="2026-12-20 09:04:03Z" duration="12.276621" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1022" name="RealWorkAndTenderFlowWithoutAnyPlayerVisit(False,False)" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests.RealWorkAndTenderFlowWithoutAnyPlayerVisit(False,False)" methodname="RealWorkAndTenderFlowWithoutAnyPlayerVisit" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" seed="1487745600" result="Passed" start-time="2026-12-20 09:03:51Z" end-time="2026-12-20 09:03:54Z" duration="3.680330" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+              <test-case id="1023" name="RealWorkAndTenderFlowWithoutAnyPlayerVisit(True,False)" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests.RealWorkAndTenderFlowWithoutAnyPlayerVisit(True,False)" methodname="RealWorkAndTenderFlowWithoutAnyPlayerVisit" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" seed="66726161" result="Passed" start-time="2026-12-20 09:03:54Z" end-time="2026-12-20 09:03:58Z" duration="3.667143" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+              <test-case id="1024" name="RealWorkAndTenderFlowWithoutAnyPlayerVisit(True,True)" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests.RealWorkAndTenderFlowWithoutAnyPlayerVisit(True,True)" methodname="RealWorkAndTenderFlowWithoutAnyPlayerVisit" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" seed="68201991" result="Passed" start-time="2026-12-20 09:03:58Z" end-time="2026-12-20 09:04:03Z" duration="4.926809" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-case id="1021" name="RepeatedQuotesOwnNothingAndStaleRoadSpendsNothing" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests.RepeatedQuotesOwnNothingAndStaleRoadSpendsNothing" methodname="RepeatedQuotesOwnNothingAndStaleRoadSpendsNothing" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" seed="1450567745" result="Passed" start-time="2026-12-20 09:04:03Z" end-time="2026-12-20 09:04:06Z" duration="3.425178" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+            </test-case>
+            <test-suite type="ParameterizedMethod" id="1033" name="SameClosedLandingKeepsEveryAppointment" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests.SameClosedLandingKeepsEveryAppointment" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-20 09:04:06Z" end-time="2026-12-20 09:04:18Z" duration="11.936983" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties>
+                <property name="Category" value="TradeDiversion" />
+              </properties>
+              <test-case id="1030" name="SameClosedLandingKeepsEveryAppointment(False,False)" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests.SameClosedLandingKeepsEveryAppointment(False,False)" methodname="SameClosedLandingKeepsEveryAppointment" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" seed="2875638" result="Passed" start-time="2026-12-20 09:04:06Z" end-time="2026-12-20 09:04:10Z" duration="3.568713" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+              <test-case id="1031" name="SameClosedLandingKeepsEveryAppointment(True,False)" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests.SameClosedLandingKeepsEveryAppointment(True,False)" methodname="SameClosedLandingKeepsEveryAppointment" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" seed="373441826" result="Passed" start-time="2026-12-20 09:04:10Z" end-time="2026-12-20 09:04:14Z" duration="3.827377" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+              <test-case id="1032" name="SameClosedLandingKeepsEveryAppointment(True,True)" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests.SameClosedLandingKeepsEveryAppointment(True,True)" methodname="SameClosedLandingKeepsEveryAppointment" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" seed="928399488" result="Passed" start-time="2026-12-20 09:04:14Z" end-time="2026-12-20 09:04:18Z" duration="4.531217" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-suite type="ParameterizedMethod" id="1046" name="TwoCompletedLoadedJourneysOnOneRevisionConfirmAnOptionalWay" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests.TwoCompletedLoadedJourneysOnOneRevisionConfirmAnOptionalWay" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-20 09:04:18Z" end-time="2026-12-20 09:04:29Z" duration="10.535551" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties>
+                <property name="Category" value="TradeWear" />
+              </properties>
+              <test-case id="1044" name="TwoCompletedLoadedJourneysOnOneRevisionConfirmAnOptionalWay(True)" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests.TwoCompletedLoadedJourneysOnOneRevisionConfirmAnOptionalWay(True)" methodname="TwoCompletedLoadedJourneysOnOneRevisionConfirmAnOptionalWay" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" seed="796104742" result="Passed" start-time="2026-12-20 09:04:18Z" end-time="2026-12-20 09:04:23Z" duration="5.352845" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+              <test-case id="1045" name="TwoCompletedLoadedJourneysOnOneRevisionConfirmAnOptionalWay(False)" fullname="CavesOfOoo.Tests.FirstFreightCircuitTests.TwoCompletedLoadedJourneysOnOneRevisionConfirmAnOptionalWay(False)" methodname="TwoCompletedLoadedJourneysOnOneRevisionConfirmAnOptionalWay" classname="CavesOfOoo.Tests.FirstFreightCircuitTests" runstate="Runnable" seed="489800775" result="Passed" start-time="2026-12-20 09:04:23Z" end-time="2026-12-20 09:04:29Z" duration="5.181419" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+          <test-suite type="TestFixture" id="1108" name="TradeFoundingTests" fullname="CavesOfOoo.Tests.TradeFoundingTests" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="33" result="Passed" start-time="2026-12-20 09:04:29Z" end-time="2026-12-20 09:05:14Z" duration="45.648557" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="ParameterizedMethod" id="1113" name="ObserveBothWaysAndContinueFromAnOccupiedBorder" fullname="CavesOfOoo.Tests.TradeFoundingTests.ObserveBothWaysAndContinueFromAnOccupiedBorder" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-20 09:04:29Z" end-time="2026-12-20 09:04:55Z" duration="26.332679" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1111" name="ObserveBothWaysAndContinueFromAnOccupiedBorder(False)" fullname="CavesOfOoo.Tests.TradeFoundingTests.ObserveBothWaysAndContinueFromAnOccupiedBorder(False)" methodname="ObserveBothWaysAndContinueFromAnOccupiedBorder" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1807938491" result="Passed" start-time="2026-12-20 09:04:29Z" end-time="2026-12-20 09:04:41Z" duration="11.929813" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+              <test-case id="1112" name="ObserveBothWaysAndContinueFromAnOccupiedBorder(True)" fullname="CavesOfOoo.Tests.TradeFoundingTests.ObserveBothWaysAndContinueFromAnOccupiedBorder(True)" methodname="ObserveBothWaysAndContinueFromAnOccupiedBorder" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1494746482" result="Passed" start-time="2026-12-20 09:04:41Z" end-time="2026-12-20 09:04:55Z" duration="14.402153" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[[FactionLoader] Loaded 15 factions.
+]]></output>
+              </test-case>
+            </test-suite>
+            <test-case id="1133" name="OrdinaryFreshStartKeepsPlayerPlacementAndGeneratesNoSecondOpening" fullname="CavesOfOoo.Tests.TradeFoundingTests.OrdinaryFreshStartKeepsPlayerPlacementAndGeneratesNoSecondOpening" methodname="OrdinaryFreshStartKeepsPlayerPlacementAndGeneratesNoSecondOpening" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="665899835" result="Passed" start-time="2026-12-20 09:04:55Z" end-time="2026-12-20 09:05:14Z" duration="19.311216" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[FactionLoader] Loaded 15 factions.
+<b><color=#2EA3FF>MCP-FOR-UNITY</color></b>: [TestRunnerNoThrottle] Restored Interaction Mode after test run.
+Saving results to: /Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

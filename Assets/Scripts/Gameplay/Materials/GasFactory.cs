@@ -105,7 +105,8 @@ namespace CavesOfOoo.Core
 
             var entity = new Entity
             {
-                ID = $"gas_{gasId}_{x}_{y}_{System.Guid.NewGuid().ToString("N").Substring(0, 6)}",
+                ID = GasSystem.ScheduledCloudID(zone)
+                    ?? $"gas_{gasId}_{x}_{y}_{System.Guid.NewGuid().ToString("N").Substring(0, 6)}",
                 BlueprintName = gasId + "Cloud",
             };
             entity.Tags["Gas"] = "";

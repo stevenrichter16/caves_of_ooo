@@ -346,7 +346,14 @@ namespace CavesOfOoo.Rendering
         /// Route the boot menu's "New game" to the build picker. Called by
         /// <c>GameBootstrap</c> when the fresh character has no kit yet.
         /// </summary>
-        public void EnableStartingBuildChoice() => _bootMenuController.NewGameGate = OpenStartingBuildPicker;
+        public void EnableStartingBuildChoice(System.Action prepareNewGame = null)
+        {
+            _bootMenuController.NewGameGate = () =>
+            {
+                prepareNewGame?.Invoke();
+                return OpenStartingBuildPicker();
+            };
+        }
 
         /// <summary>Open the picker now (fresh game, no save to continue). Returns true if it opened.</summary>
         public bool BeginStartingBuildSelection() => OpenStartingBuildPicker();
@@ -1297,7 +1304,7 @@ namespace CavesOfOoo.Rendering
             foreach (var creature in oldCreatures)
             {
                 if (creature != PlayerEntity)
-                    TurnManager.RemoveEntity(creature);
+                    TurnManager.LeaveActiveZone(creature);
             }
 
             // Switch to new zone
@@ -1325,15 +1332,7 @@ namespace CavesOfOoo.Rendering
             foreach (var creature in newCreatures)
             {
                 if (creature != PlayerEntity)
-                {
-                    TurnManager.AddEntity(creature);
-                    var brain = creature.GetPart<BrainPart>();
-                    if (brain != null)
-                    {
-                        brain.CurrentZone = result.NewZone;
-                        brain.Rng = new System.Random();
-                    }
-                }
+                    TurnManager.EnterActiveZone(creature, result.NewZone);
             }
 
             // Update renderer
@@ -1368,19 +1367,17 @@ namespace CavesOfOoo.Rendering
             SariAmbience.OnZoneEntered(PlayerEntity, result.NewZone);
             RouteRecording.RecordGapIfMoved(PlayerEntity, result.NewZone);
 
-            // ALPHA save-lifeline SM4: autosave on every successful zone
-            // transition (this method only runs for successful results —
-            // both call sites gate on the transition succeeding). Death
-            // is now recoverable even for a player who never learned F5.
-            if (requestAutosave && !SaveGameService.RequestQuickSave())
-                MessageLog.Add("Autosave failed.");
-
             // ALPHA economy-renewables SM3: traders the player sold out
             // regain buying power over time (floor top-up, save-safe
             // per-entity turn stamp).
             // EC7: and a Concord debt past its day is found in default when the player travels.
             EconomyUpkeep.OnZoneEntered(PlayerEntity, result.NewZone,
                 TurnManager != null ? TurnManager.TickCount : 0);
+
+            // A quick save can capture synchronously. Include the actual
+            // arrival and completed economy upkeep in this same snapshot.
+            if (requestAutosave && !SaveGameService.RequestQuickSave())
+                MessageLog.Add("Autosave failed.");
 
             Debug.Log($"[Zone] Transitioned to {result.NewZone.ZoneID}");
         }

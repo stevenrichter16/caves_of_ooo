@@ -564,6 +564,10 @@
           "Params": []
         },
         {
+          "Name": "CargoFittings",
+          "Params": []
+        },
+        {
           "Name": "Commerce",
           "Params": [
             {
@@ -6591,6 +6595,41 @@
           ]
         },
         { "Name": "PackableFixture", "Params": [ { "Key": "Kind", "Value": "camp-woven-fishtrap" } ] }
+      ],
+      "Stats": [],
+      "Tags": [
+        { "Key": "Item", "Value": "true" },
+        { "Key": "Tier", "Value": "1" }
+      ]
+    },
+    {
+      "Name": "CampBedroll",
+      "Inherits": "PhysicalObject",
+      "Parts": [
+        {
+          "Name": "Render",
+          "Params": [
+            { "Key": "DisplayName", "Value": "woven bedroll" },
+            { "Key": "RenderString", "Value": "=" },
+            { "Key": "ColorString", "Value": "&w" },
+            { "Key": "RenderLayer", "Value": "5" }
+          ]
+        },
+        {
+          "Name": "Physics",
+          "Params": [
+            { "Key": "Takeable", "Value": "true" },
+            { "Key": "Weight", "Value": "3" }
+          ]
+        },
+        { "Name": "Commerce", "Params": [ { "Key": "Value", "Value": "9" } ] },
+        {
+          "Name": "Examinable",
+          "Params": [
+            { "Key": "Description", "Value": "A sleeping mat woven from knotflax cord." }
+          ]
+        },
+        { "Name": "PackableFixture", "Params": [ { "Key": "Kind", "Value": "camp-bedroll" } ] }
       ],
       "Stats": [],
       "Tags": [
@@ -33666,6 +33705,29 @@
             }
           ]
         }
+      ]
+    },
+    {
+      "Name": "FreightBox",
+      "Inherits": "Crate",
+      "Parts": [
+        { "Name": "Render", "Params": [{ "Key": "DisplayName", "Value": "light freight box" }] },
+        { "Name": "Physics", "Params": [{ "Key": "Weight", "Value": "12" }, { "Key": "Solid", "Value": "true" }] },
+        { "Name": "Handling", "Params": [
+          { "Key": "Carryable", "Value": "false" }, { "Key": "Throwable", "Value": "false" },
+          { "Key": "Weight", "Value": "12" }
+        ] },
+        { "Name": "Container", "Params": [{ "Key": "MaxItems", "Value": "2" }] },
+        { "Name": "ContainerLoad", "Params": [] },
+        { "Name": "CargoProfile", "Params": [
+          { "Key": "Profile", "Value": "field" }, { "Key": "BasePayload", "Value": "16" },
+          { "Key": "MaxPayload", "Value": "28" }, { "Key": "Entries", "Value": "2" }
+        ] },
+        { "Name": "PublicCargoStorage", "Params": [] },
+        { "Name": "CargoFittings", "Params": [] },
+        { "Name": "Examinable", "Params": [
+          { "Key": "Description", "Value": "A low timber box for two stacks of field supplies. Its runners can be detached." }
+        ] }
       ]
     },
     {

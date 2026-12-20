@@ -1,0 +1,206 @@
+<benchmark>
+  <run mode="compact" world="1" sha256="25e3d3abd5ef211797204b72e82be2f79892a24da95f26538a0784e31f8f8303">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1364385746" result="Passed" start-time="2026-12-20T15:30:07.9058180Z" end-time="2026-12-20T15:31:27.7581090Z" duration="79.850932" asserts="57" />
+  </run>
+  <run mode="compact" world="64" sha256="979391ae925001e5fcff38803be12ec1492b4b6aa807dd671768884af4039b92">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1505183508" result="Passed" start-time="2026-12-20T15:30:07.9090480Z" end-time="2026-12-20T15:31:25.8573490Z" duration="77.946971" asserts="57" />
+  </run>
+  <run mode="compact" world="1729" sha256="1bb7c6bfcea951fdfd63b6842c1be46fb941c71d6429e4ff110facb320e4a7d9">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1273268535" result="Passed" start-time="2026-12-20T15:30:07.9198040Z" end-time="2026-12-20T15:30:49.9893620Z" duration="42.068878" asserts="57" />
+  </run>
+  <run mode="compact" world="2026" sha256="746ed16436a3ddf243ce467047b0a280d698e4b27bef3c3eba6c958f000a0267">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="2010874629" result="Passed" start-time="2026-12-20T15:30:07.9187880Z" end-time="2026-12-20T15:31:26.8116740Z" duration="78.891515" asserts="57" />
+  </run>
+  <run mode="compact" world="729490642" sha256="c076d4c218b9fd5d05467620ff96808095958b3e4030d42c4f0fc72e5ccc844b">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="2052400924" result="Passed" start-time="2026-12-20T15:30:07.8980470Z" end-time="2026-12-20T15:31:28.1068090Z" duration="80.207369" asserts="57" />
+  </run>
+  <run mode="compact" world="42" sha256="dbf3fe264f27858f9abb5d3475d5a642fb6469881783320e0e78336554db6008">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="869252731" result="Passed" start-time="2026-12-20T15:30:07.9170770Z" end-time="2026-12-20T15:31:26.1823470Z" duration="78.263909" asserts="57" />
+  </run>
+  <run mode="compact" world="718" sha256="6026510602569bd76ebcdb547af339a7371bdd4a43b506fde281639f644889b3">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1395697123" result="Passed" start-time="2026-12-20T15:30:50.2025200Z" end-time="2026-12-20T15:32:08.8976240Z" duration="78.693765" asserts="57" />
+  </run>
+  <run mode="compact" world="314159" sha256="60d852d5371e28933acc2bcd382caae2b52f0b641701fb8a618f0e06fb2287b1">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1415175742" result="Passed" start-time="2026-12-20T15:31:26.0426910Z" end-time="2026-12-20T15:32:52.2481720Z" duration="86.203980" asserts="57" />
+  </run>
+  <run mode="compact" world="8675309" sha256="cdbf10dc2fe5154333403c327483fb0cb747c9bd7a6f6c614a0899a107e91b1a">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="820475925" result="Passed" start-time="2026-12-20T15:31:26.4023120Z" end-time="2026-12-20T15:32:53.5895270Z" duration="87.185700" asserts="57" />
+  </run>
+  <run mode="compact" world="704860946" sha256="8e5b0d9313eebf724ecca35bb113eb80c093289c7f32becb5b8bba7288407f64">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1032903636" result="Passed" start-time="2026-12-20T15:31:27.0107740Z" end-time="2026-12-20T15:32:53.6729840Z" duration="86.660725" asserts="57" />
+  </run>
+  <run mode="compact" world="224401440" sha256="dadbead881898261f89439bacf68b23d4414301c13dad36f2ab4a233f0a86984">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="2112952348" result="Passed" start-time="2026-12-20T15:31:27.9482220Z" end-time="2026-12-20T15:32:53.6791870Z" duration="85.729474" asserts="57" />
+  </run>
+  <run mode="compact" world="123456789" sha256="7e9bf7216f54a9c86de461c0e5062f535b315b33dd1e6073f6c31de682ebddba">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="652683365" result="Passed" start-time="2026-12-20T15:31:28.3076730Z" end-time="2026-12-20T15:32:57.9390150Z" duration="89.629782" asserts="57" />
+  </run>
+  <run mode="compact" world="2" sha256="06a9b1c812d39030ed589feddc9d7f182637df07f298d57bf9aa14e8232adfaa">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="2136071286" result="Passed" start-time="2026-12-20T15:32:09.1029280Z" end-time="2026-12-20T15:33:39.6516340Z" duration="90.547151" asserts="57" />
+  </run>
+  <run mode="compact" world="3" sha256="bcc06a2946d022704e7bf68568b164b70347572b57acdf970194f0ca09f0c636">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1500415734" result="Passed" start-time="2026-12-20T15:32:52.4463350Z" end-time="2026-12-20T15:34:18.0720930Z" duration="85.624268" asserts="57" />
+  </run>
+  <run mode="compact" world="4" sha256="fefc7f0e14a332af51f0418086d7184facc9065f94bea2df9e8be0f5c0e3f452">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="607924090" result="Passed" start-time="2026-12-20T15:32:53.7672540Z" end-time="2026-12-20T15:34:20.5968470Z" duration="86.828108" asserts="57" />
+  </run>
+  <run mode="compact" world="5" sha256="45d63e7298c72cad6fbcc77b770d96abebe02339701edd4175c2e668feb0310f">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1960638706" result="Passed" start-time="2026-12-20T15:32:53.8750030Z" end-time="2026-12-20T15:34:25.0342470Z" duration="91.157658" asserts="57" />
+  </run>
+  <run mode="compact" world="6" sha256="895f0a1d57c5b59cb18540645bd01f86e41fa8a87103047c3531a6d9656ac3b1">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="353667076" result="Passed" start-time="2026-12-20T15:32:53.8715610Z" end-time="2026-12-20T15:33:41.8538810Z" duration="47.981500" asserts="57" />
+  </run>
+  <run mode="compact" world="7" sha256="ffc3a4f6c6df1021d2e9b4674b23cc327d8c1458879c27f5b836296cdbd2d559">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="332338855" result="Passed" start-time="2026-12-20T15:32:58.1582400Z" end-time="2026-12-20T15:34:29.6774360Z" duration="91.517627" asserts="57" />
+  </run>
+  <run mode="compact" world="8" sha256="f95b413c4740788a8092a7651e1b74fcd0878eebf509a6400e8810895efd5c7d">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1942140274" result="Passed" start-time="2026-12-20T15:33:39.8778280Z" end-time="2026-12-20T15:35:06.9776410Z" duration="87.098298" asserts="57" />
+  </run>
+  <run mode="compact" world="9" sha256="e7d92e95593e43d9018502f74ac49f7ed60ec971cc2a80a932bea4ed782a7097">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="51964300" result="Passed" start-time="2026-12-20T15:33:42.0631070Z" end-time="2026-12-20T15:35:08.8900790Z" duration="86.825521" asserts="57" />
+  </run>
+  <run mode="compact" world="10" sha256="b470b7766544aef212da1f3ac46fb10effe76d86617f06d9a147366c3013681e">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="765313644" result="Passed" start-time="2026-12-20T15:34:18.2619580Z" end-time="2026-12-20T15:35:46.7320880Z" duration="88.468594" asserts="57" />
+  </run>
+  <run mode="compact" world="11" sha256="9126bb7f9d758e038b325003b7e658b7bdb1e0a9b410b95de2e98b48ba8a345f">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1527370925" result="Passed" start-time="2026-12-20T15:34:20.8120780Z" end-time="2026-12-20T15:35:10.4039470Z" duration="49.591019" asserts="57" />
+  </run>
+  <run mode="compact" world="12" sha256="6f856a6cabfb10dbc1d9112a2354043945492ad01e6dda1a4e00a11ec18de2c1">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1898644790" result="Passed" start-time="2026-12-20T15:34:25.2332710Z" end-time="2026-12-20T15:35:50.2537540Z" duration="85.019008" asserts="57" />
+  </run>
+  <run mode="compact" world="13" sha256="152aa4533637a7b96561aebf43f13c59a4c42f451cdaf8f1f8cfc9c340805635">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1942108578" result="Passed" start-time="2026-12-20T15:34:29.8653230Z" end-time="2026-12-20T15:35:57.9640230Z" duration="88.097166" asserts="57" />
+  </run>
+  <run mode="compact" world="14" sha256="4e50d3a21a616d929da633ffe6bfce8ef41a8cca237f03b1108e377cb370772e">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1892152369" result="Passed" start-time="2026-12-20T15:35:07.1797550Z" end-time="2026-12-20T15:36:30.0038200Z" duration="82.822674" asserts="57" />
+  </run>
+  <run mode="compact" world="15" sha256="b80dd7f26b6567da69d17235f360c2a222e006f47ce91424a18ad7e55ba9ef7f">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="438841262" result="Passed" start-time="2026-12-20T15:35:09.1103070Z" end-time="2026-12-20T15:36:30.0010620Z" duration="80.889373" asserts="57" />
+  </run>
+  <run mode="compact" world="16" sha256="2ffc3926974fa15753a615892f8196e63329471d99b2248b3bec05528c476dec">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="138777715" result="Passed" start-time="2026-12-20T15:35:10.8303010Z" end-time="2026-12-20T15:35:55.6484080Z" duration="44.817479" asserts="57" />
+  </run>
+  <run mode="compact" world="17" sha256="f75ded328e0b1308babb7e8524be2290c17bd31d376d399ebf506e1616041f6d">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1596623517" result="Passed" start-time="2026-12-20T15:35:46.9471550Z" end-time="2026-12-20T15:37:07.1887450Z" duration="80.240195" asserts="57" />
+  </run>
+  <run mode="compact" world="18" sha256="d51099b18fd0c5dd203268c0ce4986115c5882461b9443042873d91980957d7d">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1503555457" result="Passed" start-time="2026-12-20T15:35:50.4514940Z" end-time="2026-12-20T15:37:10.4393840Z" duration="79.986660" asserts="57" />
+  </run>
+  <run mode="compact" world="19" sha256="249a5b0a82e9bf904e4404f5f1f71c021a9f327efa221bf14133995c5f63e138">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="908741383" result="Passed" start-time="2026-12-20T15:35:55.8500930Z" end-time="2026-12-20T15:37:17.5233700Z" duration="81.671857" asserts="57" />
+  </run>
+  <run mode="compact" world="20" sha256="1b9f88d7b7a5c987bb1f5d50f527b8959f61aa4feeecd915edb6135b7dace1aa">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="384502060" result="Passed" start-time="2026-12-20T15:35:58.1774490Z" end-time="2026-12-20T15:36:42.1116350Z" duration="43.933459" asserts="57" />
+  </run>
+  <run mode="compact" world="21" sha256="24fb4cda7d40277601bf53b523b86d97e2a745eed29c04bc32e19f9f9be829cf">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1473248708" result="Passed" start-time="2026-12-20T15:36:30.2004260Z" end-time="2026-12-20T15:37:45.5697440Z" duration="75.368010" asserts="57" />
+  </run>
+  <run mode="continuous" world="6" sha256="895f0a1d57c5b59cb18540645bd01f86e41fa8a87103047c3531a6d9656ac3b1">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="229987909" result="Passed" start-time="2026-12-20T15:32:28.4338490Z" end-time="2026-12-20T15:33:07.7909250Z" duration="39.356431" asserts="47" />
+  </run>
+  <run mode="continuous" world="11" sha256="9126bb7f9d758e038b325003b7e658b7bdb1e0a9b410b95de2e98b48ba8a345f">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="349689055" result="Passed" start-time="2026-12-20T15:32:28.4332580Z" end-time="2026-12-20T15:33:12.6562410Z" duration="44.222233" asserts="47" />
+  </run>
+  <run mode="continuous" world="16" sha256="2ffc3926974fa15753a615892f8196e63329471d99b2248b3bec05528c476dec">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1123369852" result="Passed" start-time="2026-12-20T15:32:28.4302380Z" end-time="2026-12-20T15:33:05.3911670Z" duration="36.960335" asserts="47" />
+  </run>
+  <run mode="continuous" world="20" sha256="1b9f88d7b7a5c987bb1f5d50f527b8959f61aa4feeecd915edb6135b7dace1aa">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1732880035" result="Passed" start-time="2026-12-20T15:33:05.6114720Z" end-time="2026-12-20T15:33:44.9508820Z" duration="39.338769" asserts="47" />
+  </run>
+  <run mode="continuous" world="1729" sha256="1bb7c6bfcea951fdfd63b6842c1be46fb941c71d6429e4ff110facb320e4a7d9">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="496371860" result="Passed" start-time="2026-12-20T15:33:07.9740410Z" end-time="2026-12-20T15:33:48.4134810Z" duration="40.438756" asserts="47" />
+  </run>
+  <run mode="continuous" world="64" sha256="979391ae925001e5fcff38803be12ec1492b4b6aa807dd671768884af4039b92">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="160047787" result="Passed" start-time="2026-12-20T15:33:12.9049380Z" end-time="2026-12-20T15:34:32.0194410Z" duration="79.113153" asserts="47" />
+  </run>
+  <run mode="continuous" world="1" sha256="25e3d3abd5ef211797204b72e82be2f79892a24da95f26538a0784e31f8f8303">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1368206577" result="Passed" start-time="2026-12-20T15:37:32.4680480Z" end-time="2026-12-20T15:38:50.9255180Z" duration="78.456206" asserts="47" />
+  </run>
+  <run mode="continuous" world="2026" sha256="746ed16436a3ddf243ce467047b0a280d698e4b27bef3c3eba6c958f000a0267">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1627942985" result="Passed" start-time="2026-12-20T15:37:32.4714820Z" end-time="2026-12-20T15:38:50.3915320Z" duration="77.918697" asserts="47" />
+  </run>
+  <run mode="continuous" world="729490642" sha256="c076d4c218b9fd5d05467620ff96808095958b3e4030d42c4f0fc72e5ccc844b">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="35553071" result="Passed" start-time="2026-12-20T15:37:32.4896670Z" end-time="2026-12-20T15:38:51.6020960Z" duration="79.111064" asserts="47" />
+  </run>
+  <run mode="continuous" world="42" sha256="dbf3fe264f27858f9abb5d3475d5a642fb6469881783320e0e78336554db6008">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="213213470" result="Passed" start-time="2026-12-20T15:37:32.4708510Z" end-time="2026-12-20T15:38:50.7681580Z" duration="78.295947" asserts="47" />
+  </run>
+  <run mode="continuous" world="718" sha256="6026510602569bd76ebcdb547af339a7371bdd4a43b506fde281639f644889b3">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1075999850" result="Passed" start-time="2026-12-20T15:37:32.4680390Z" end-time="2026-12-20T15:38:49.3879320Z" duration="76.918595" asserts="47" />
+  </run>
+  <run mode="continuous" world="314159" sha256="60d852d5371e28933acc2bcd382caae2b52f0b641701fb8a618f0e06fb2287b1">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="558185134" result="Passed" start-time="2026-12-20T15:37:32.4857180Z" end-time="2026-12-20T15:38:49.7025140Z" duration="77.215458" asserts="47" />
+  </run>
+  <run mode="continuous" world="8675309" sha256="cdbf10dc2fe5154333403c327483fb0cb747c9bd7a6f6c614a0899a107e91b1a">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="511128710" result="Passed" start-time="2026-12-20T15:38:49.5693350Z" end-time="2026-12-20T15:40:09.4421560Z" duration="79.871434" asserts="47" />
+  </run>
+  <run mode="continuous" world="704860946" sha256="8e5b0d9313eebf724ecca35bb113eb80c093289c7f32becb5b8bba7288407f64">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="729045215" result="Passed" start-time="2026-12-20T15:38:49.9103300Z" end-time="2026-12-20T15:40:11.2370160Z" duration="81.325274" asserts="47" />
+  </run>
+  <run mode="continuous" world="224401440" sha256="dadbead881898261f89439bacf68b23d4414301c13dad36f2ab4a233f0a86984">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="793610825" result="Passed" start-time="2026-12-20T15:38:50.5925470Z" end-time="2026-12-20T15:40:13.1253350Z" duration="82.531376" asserts="47" />
+  </run>
+  <run mode="continuous" world="123456789" sha256="7e9bf7216f54a9c86de461c0e5062f535b315b33dd1e6073f6c31de682ebddba">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1382870748" result="Passed" start-time="2026-12-20T15:38:51.0182510Z" end-time="2026-12-20T15:40:13.0631950Z" duration="82.043518" asserts="47" />
+  </run>
+  <run mode="continuous" world="2" sha256="06a9b1c812d39030ed589feddc9d7f182637df07f298d57bf9aa14e8232adfaa">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1647677382" result="Passed" start-time="2026-12-20T15:38:51.1895690Z" end-time="2026-12-20T15:40:10.6857700Z" duration="79.494886" asserts="47" />
+  </run>
+  <run mode="continuous" world="3" sha256="bcc06a2946d022704e7bf68568b164b70347572b57acdf970194f0ca09f0c636">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="341274467" result="Passed" start-time="2026-12-20T15:38:52.0847120Z" end-time="2026-12-20T15:40:12.8689890Z" duration="80.782873" asserts="47" />
+  </run>
+  <run mode="continuous" world="4" sha256="fefc7f0e14a332af51f0418086d7184facc9065f94bea2df9e8be0f5c0e3f452">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1410929512" result="Passed" start-time="2026-12-20T15:40:09.6713510Z" end-time="2026-12-20T15:41:28.5894900Z" duration="78.916829" asserts="47" />
+  </run>
+  <run mode="continuous" world="5" sha256="45d63e7298c72cad6fbcc77b770d96abebe02339701edd4175c2e668feb0310f">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1039801468" result="Passed" start-time="2026-12-20T15:40:10.9206680Z" end-time="2026-12-20T15:41:33.0266750Z" duration="82.104612" asserts="47" />
+  </run>
+  <run mode="continuous" world="7" sha256="ffc3a4f6c6df1021d2e9b4674b23cc327d8c1458879c27f5b836296cdbd2d559">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1354889216" result="Passed" start-time="2026-12-20T15:40:11.4474850Z" end-time="2026-12-20T15:41:32.2182980Z" duration="80.769411" asserts="47" />
+  </run>
+  <run mode="continuous" world="8" sha256="f95b413c4740788a8092a7651e1b74fcd0878eebf509a6400e8810895efd5c7d">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1813707775" result="Passed" start-time="2026-12-20T15:40:13.1364820Z" end-time="2026-12-20T15:41:32.7986300Z" duration="79.660789" asserts="47" />
+  </run>
+  <run mode="continuous" world="9" sha256="e7d92e95593e43d9018502f74ac49f7ed60ec971cc2a80a932bea4ed782a7097">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1029538808" result="Passed" start-time="2026-12-20T15:40:13.3137170Z" end-time="2026-12-20T15:41:33.5509500Z" duration="80.235848" asserts="47" />
+  </run>
+  <run mode="continuous" world="10" sha256="b470b7766544aef212da1f3ac46fb10effe76d86617f06d9a147366c3013681e">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1126898103" result="Passed" start-time="2026-12-20T15:40:13.3368150Z" end-time="2026-12-20T15:41:35.5254630Z" duration="82.187231" asserts="47" />
+  </run>
+  <run mode="continuous" world="12" sha256="6f856a6cabfb10dbc1d9112a2354043945492ad01e6dda1a4e00a11ec18de2c1">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="89554386" result="Passed" start-time="2026-12-20T15:41:28.7823580Z" end-time="2026-12-20T15:42:42.1332440Z" duration="73.349632" asserts="47" />
+  </run>
+  <run mode="continuous" world="13" sha256="152aa4533637a7b96561aebf43f13c59a4c42f451cdaf8f1f8cfc9c340805635">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1902818825" result="Passed" start-time="2026-12-20T15:41:32.4060270Z" end-time="2026-12-20T15:42:48.5460670Z" duration="76.138720" asserts="47" />
+  </run>
+  <run mode="continuous" world="14" sha256="4e50d3a21a616d929da633ffe6bfce8ef41a8cca237f03b1108e377cb370772e">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="179241363" result="Passed" start-time="2026-12-20T15:41:32.9862260Z" end-time="2026-12-20T15:42:49.4094860Z" duration="76.421933" asserts="47" />
+  </run>
+  <run mode="continuous" world="15" sha256="b80dd7f26b6567da69d17235f360c2a222e006f47ce91424a18ad7e55ba9ef7f">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="402766075" result="Passed" start-time="2026-12-20T15:41:33.2154310Z" end-time="2026-12-20T15:42:41.7172020Z" duration="68.500672" asserts="47" />
+  </run>
+  <run mode="continuous" world="17" sha256="f75ded328e0b1308babb7e8524be2290c17bd31d376d399ebf506e1616041f6d">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1394103855" result="Passed" start-time="2026-12-20T15:41:33.7575900Z" end-time="2026-12-20T15:42:48.4363960Z" duration="74.677536" asserts="47" />
+  </run>
+  <run mode="continuous" world="18" sha256="d51099b18fd0c5dd203268c0ce4986115c5882461b9443042873d91980957d7d">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1594215450" result="Passed" start-time="2026-12-20T15:41:35.7127830Z" end-time="2026-12-20T15:42:48.6917530Z" duration="72.977732" asserts="47" />
+  </run>
+  <run mode="continuous" world="19" sha256="249a5b0a82e9bf904e4404f5f1f71c021a9f327efa221bf14133995c5f63e138">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="441607971" result="Passed" start-time="2026-12-20T15:42:41.9118210Z" end-time="2026-12-20T15:43:31.5466970Z" duration="49.634022" asserts="47" />
+  </run>
+  <run mode="continuous" world="21" sha256="24fb4cda7d40277601bf53b523b86d97e2a745eed29c04bc32e19f9f9be829cf">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1179104199" result="Passed" start-time="2026-12-20T15:42:42.4090460Z" end-time="2026-12-20T15:43:31.2903300Z" duration="48.880445" asserts="47" />
+  </run>
+  <run mode="extra" world="2026" sha256="9c3baa634850f45761cd82aa28246fcde398b5b5796dc381700df5c2393040ad">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="596910680" result="Passed" start-time="2026-12-20T15:38:19.1264500Z" end-time="2026-12-20T15:39:53.9256940Z" duration="94.797614" asserts="60" />
+  </run>
+  <run mode="extra" world="17" sha256="4fe6cba20ed3d03660418f4e8ab603bedcc2ee67db540e341b715e806520f6a6">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="433540350" result="Passed" start-time="2026-12-20T15:38:19.1214820Z" end-time="2026-12-20T15:39:53.1535810Z" duration="94.030483" asserts="60" />
+  </run>
+  <run mode="extra" world="19" sha256="d88996bc15638c96b7e4cc0b6ca156ff379f7ef2fb737c132431307072cc8c11">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1134242351" result="Passed" start-time="2026-12-20T15:39:53.3602620Z" end-time="2026-12-20T15:41:26.7178390Z" duration="93.355972" asserts="60" />
+  </run>
+  <run mode="extra" world="64" sha256="75813519b43d5f13501b0205ed9a1166c563162e46e0575010af28642613e425">
+    <test-case id="1011" name="BenchmarkEndurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.BenchmarkEndurance" methodname="BenchmarkEndurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="909240120" result="Passed" start-time="2026-12-20T15:39:54.1238830Z" end-time="2026-12-20T15:41:27.7346870Z" duration="93.609181" asserts="60" />
+  </run>
+</benchmark>

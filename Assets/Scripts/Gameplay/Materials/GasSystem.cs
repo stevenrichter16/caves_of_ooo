@@ -57,6 +57,43 @@ namespace CavesOfOoo.Core
 
         private static System.Random _rng = new System.Random();
 
+        // The regular owner keeps its existing RNG. Scheduled passes must
+        // replay across Continue without perturbing that owner's next roll.
+        sealed class ScheduledRound
+        {
+            internal Zone Zone;
+            internal int Tick, Seed, Spawned;
+            internal System.Random Random;
+        }
+
+        [System.ThreadStatic] static ScheduledRound scheduled;
+        static System.Random Rolls(Zone zone) =>
+            scheduled != null && scheduled.Zone == zone ? scheduled.Random : _rng;
+
+        internal static void AdvanceScheduled(Zone zone, int seed, int tick)
+        {
+            var prior = scheduled;
+            scheduled = new ScheduledRound { Zone = zone, Tick = tick, Seed = seed, Random = new System.Random(seed) };
+            try { OnTickEnd(zone); }
+            finally { scheduled = prior; }
+        }
+
+        internal static string ScheduledCloudID(Zone zone) =>
+            scheduled != null && scheduled.Zone == zone
+                ? $"gas_elapsed_{zone.ZoneID}_{scheduled.Tick}_{++scheduled.Spawned}" : null;
+
+        internal static System.Random ScheduledDose(Zone zone, Entity target)
+        {
+            var work = target.GetPart<JourneyPart>();
+            if (scheduled != null && scheduled.Zone == zone)
+                return new System.Random(JourneyEnvironment.Seed(scheduled.Seed, scheduled.Tick,
+                    work?.WorkID ?? target.ID ?? ""));
+            if (work?.Enrolled != true || TurnManager.Active?.CurrentActor != target) return null;
+            // An ordinary movement entry also applies the native dose, once.
+            return new System.Random(JourneyEnvironment.Seed(WorldLocationContext.For(zone)?.WorldSeed ?? 0,
+                WorldClock.CurrentTick, "entry/" + work.WorkID));
+        }
+
         /// <summary>TEST-ONLY: replace the RNG with a deterministically
         /// seeded one. Tests that want repeatable dispersal/merge outcomes
         /// call this in [SetUp].</summary>
@@ -72,6 +109,17 @@ namespace CavesOfOoo.Core
             // bounded and per-turn cost (not per-frame). Same convention
             // as Zone.GetAllEntities documents.
             var snapshot = zone.GetEntitiesWithTag("Gas");
+            if (scheduled != null && scheduled.Zone == zone)
+                snapshot.Sort((a, b) =>
+                {
+                    var left = zone.GetEntityPosition(a);
+                    var right = zone.GetEntityPosition(b);
+                    int order = left.y.CompareTo(right.y);
+                    if (order == 0) order = left.x.CompareTo(right.x);
+                    if (order == 0) order = string.CompareOrdinal(a.GetPart<GasPoolPart>()?.GasId,
+                        b.GetPart<GasPoolPart>()?.GasId);
+                    return order == 0 ? string.CompareOrdinal(a.ID, b.ID) : order;
+                });
             var doses=UnityEngine.Pool.ListPool<SpatialGasExposure.Dose>.Get();
             try
             {
@@ -153,9 +201,9 @@ namespace CavesOfOoo.Core
             // 236 entities in 30 ticks). See GasShowcaseProliferationTests.
             if (!pool.Stable &&
                 pool.Density > LOW_DENSITY_THRESHOLD &&
-                _rng.Next(100) < BASE_SPREAD_CHANCE + windSpeed)
+                Rolls(zone).Next(100) < BASE_SPREAD_CHANCE + windSpeed)
             {
-                int attempts = ComputeSpreadAttempts(windSpeed, _rng); // Qud Gas.cs:229
+                int attempts = ComputeSpreadAttempts(windSpeed, Rolls(zone)); // Qud Gas.cs:229
                 for (int i = 0; i < attempts; i++)
                 {
                     if (pool.Density <= 0) break;
@@ -179,7 +227,7 @@ namespace CavesOfOoo.Core
             // place. Only unstable gas flickers out at low density.
             if (pool.Density <= 0 ||
                 (!pool.Stable && pool.Density <= LOW_DENSITY_THRESHOLD &&
-                 _rng.Next(100) < LOW_DENSITY_DISSIPATE_CHANCE + windSpeed))
+                 Rolls(zone).Next(100) < LOW_DENSITY_DISSIPATE_CHANCE + windSpeed))
             {
                 Dissipate(gas, pool, zone, pool.Density <= 0 ? "ZeroDensity" : "LowDensityFlicker");
             }
@@ -191,7 +239,7 @@ namespace CavesOfOoo.Core
         private static void TrySpreadOnce(Entity gas, GasPoolPart pool, int x, int y, Zone zone,
             int windSpeed, int windDirIndex)
         {
-            int dir = PickSpreadDirection(windSpeed, windDirIndex, _rng);
+            int dir = PickSpreadDirection(windSpeed, windDirIndex, Rolls(zone));
             int nx = x + DX[dir], ny = y + DY[dir];
             if (!zone.InBounds(nx, ny)) return;
             var destCell = zone.GetCell(nx, ny);
@@ -202,7 +250,7 @@ namespace CavesOfOoo.Core
             // Chunk size for this step — Qud Gas.cs:273.
             int maxChunk = pool.Density < MAX_SPREAD_CHUNK ? pool.Density : MAX_SPREAD_CHUNK;
             if (maxChunk <= 0) return;
-            int chunk = _rng.Next(1, maxChunk + 1);
+            int chunk = Rolls(zone).Next(1, maxChunk + 1);
 
             // G.4 merge check: any compatible gas in destCell?
             var existing = FindCompatibleGas(destCell, pool, gas);
@@ -260,7 +308,7 @@ namespace CavesOfOoo.Core
         /// Qud Gas.cs:342-352.</summary>
         public static int GetDispersalRate(GasPoolPart pool)
         {
-            int rate = _rng.Next(MIN_DISPERSAL_RATE, MAX_DISPERSAL_RATE + 1);
+            int rate = Rolls(pool?.ParentEntity?.SpatialZone).Next(MIN_DISPERSAL_RATE, MAX_DISPERSAL_RATE + 1);
             if (pool.Creator == null) return rate;
             var e = GameEvent.New("CreatorModifyGasDispersal");
             e.SetParameter("Rate", (object)rate);

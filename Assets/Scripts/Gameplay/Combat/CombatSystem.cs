@@ -1099,6 +1099,8 @@ namespace CavesOfOoo.Core
             using (PerformanceMarkers.Combat.ApplyDamage.Auto())
             {
                 if (target == null || damage == null) return default;
+                using var observation = !target.HasTag("Player") && source?.HasTag("Player") != true
+                    && MessageLog.AwayFromPlayer(zone) ? MessageLog.WithoutObserver() : null;
                 if(damage.Provenance.IsEmpty && !MeleeStrikeScope.Current.IsEmpty)
                     damage.Provenance=MeleeStrikeScope.Current.Child(MeleeStrikeOrigin.BonusDamage);
                 if (DebugInvincibility.Blocks(target, "damage", source)) return default;
@@ -1579,11 +1581,14 @@ namespace CavesOfOoo.Core
         {
             if (DebugInvincibility.Blocks(target, "death", killer)) return;
             if (IsDeathHandled(target)) return;
+            using var observation = !target.HasTag("Player") && killer?.HasTag("Player") != true
+                && MessageLog.AwayFromPlayer(zone) ? MessageLog.WithoutObserver() : null;
             target.Tags[DEATH_HANDLED_TAG] = "";
             var hp = target.GetStat("Hitpoints");
             if (hp != null)
                 hp.BaseValue = Math.Min(hp.BaseValue, 0);
 
+            Inventory.InventoryTransaction.BeforeWorkerLoss(target);
             KitchenBatchPart.BeforeOwnerInvalidated(target, zone);
 
             var deathView = new MessageLog.CombatView(killer, target, zone);

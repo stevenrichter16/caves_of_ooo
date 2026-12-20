@@ -1,0 +1,28 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-network-xi9ik0zs/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="56" result="Passed" start-time="2026-12-20T14:56:46.1170270Z" end-time="2026-12-20T14:57:22.4769080Z" duration="36.359783" total="2" passed="2" failed="0" inconclusive="0" skipped="0" warnings="0" asserts="85" random-seed="549245190">
+  <command-line><![CDATA[/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-network-xi9ik0zs/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --where "method == FiniteTrace" --result=FiniteTrace.xml]]></command-line>
+  <filter>
+    <method>FiniteTrace</method>
+  </filter>
+  <test-suite type="Assembly" id="1071" name="EditModeRunner.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-network-xi9ik0zs/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="56" result="Passed" start-time="2026-12-20T14:56:46.1170270Z" end-time="2026-12-20T14:57:22.4769080Z" duration="36.359783" total="2" passed="2" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="85">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-network-xi9ik0zs" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-network-xi9ik0zs" />
+    </settings>
+    <properties>
+      <property name="_PID" value="8294" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <test-suite type="TestSuite" id="1072" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="56" result="Passed" start-time="2026-12-20T14:56:46.1215510Z" end-time="2026-12-20T14:57:22.4768820Z" duration="36.355250" total="2" passed="2" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="85">
+      <test-suite type="TestSuite" id="1073" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="56" result="Passed" start-time="2026-12-20T14:56:46.1224520Z" end-time="2026-12-20T14:57:22.4768530Z" duration="36.354320" total="2" passed="2" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="85">
+        <test-suite type="TestFixture" id="1000" name="TradeFoundingTests" fullname="CavesOfOoo.Tests.TradeFoundingTests" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="40" result="Passed" start-time="2026-12-20T14:56:46.1233730Z" end-time="2026-12-20T14:57:22.4768100Z" duration="36.353356" total="2" passed="2" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="85">
+          <test-suite type="ParameterizedMethod" id="1007" name="FiniteTrace" fullname="CavesOfOoo.Tests.TradeFoundingTests.FiniteTrace" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-20T14:56:46.1249230Z" end-time="2026-12-20T14:57:22.4764890Z" duration="36.351485" total="2" passed="2" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="85">
+            <test-case id="1005" name="FiniteTrace(3)" fullname="CavesOfOoo.Tests.TradeFoundingTests.FiniteTrace(3)" methodname="FiniteTrace" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1342404270" result="Passed" start-time="2026-12-20T14:56:46.1251120Z" end-time="2026-12-20T14:56:55.0566250Z" duration="8.931526" asserts="19" />
+            <test-case id="1006" name="FiniteTrace(50)" fullname="CavesOfOoo.Tests.TradeFoundingTests.FiniteTrace(50)" methodname="FiniteTrace" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="73430494" result="Passed" start-time="2026-12-20T14:56:55.0583340Z" end-time="2026-12-20T14:57:22.4758710Z" duration="27.417477" asserts="66" />
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

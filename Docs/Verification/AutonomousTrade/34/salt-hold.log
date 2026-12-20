@@ -1,0 +1,31 @@
+NUnitLite 3.14.0 (.NET Standard 2.0)
+Copyright (c) 2023 Charlie Poole, Rob Prouse
+
+Runtime Environment
+   OS Version: macOS 26.0.0
+  CLR Version: 10.0.5
+
+Test Files
+    /private/tmp/trade-constrained.FgclO42M/bin/Debug/net8.0/EditModeRunner.dll
+
+Test Discovery
+  Start time: 2026-12-20 08:26:07Z
+    End time: 2026-12-20 08:26:07Z
+    Duration: 0.062 seconds
+
+Test Filters
+    Where: method == BothWellmeetCountersHoldWhenTheOnlyApproachIsExposed
+
+Run Settings
+    Number of Test Workers: 1
+    Work Directory: /private/tmp/trade-constrained.FgclO42M
+    Internal Trace: Off
+
+Test Run Summary
+  Overall result: Passed
+  Test Count: 1, Passed: 1, Failed: 0, Warnings: 0, Inconclusive: 0, Skipped: 0
+  Start time: 2026-12-20 08:26:07Z
+    End time: 2026-12-20 08:26:13Z
+    Duration: 5.474 seconds
+
+Results (nunit3) saved as /private/tmp/trade-constrained.FgclO42M/test.xml

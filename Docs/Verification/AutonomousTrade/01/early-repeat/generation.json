@@ -1,0 +1,153 @@
+{
+  "extra": false,
+  "early": true,
+  "observed": {
+    "site": "Quillhold",
+    "role": "Scribe",
+    "ZoneID": "Overworld.14.9.0",
+    "X": 13,
+    "Y": 6,
+    "floor": "Ground",
+    "purse": 100,
+    "visited": [],
+    "ProfileId": "ScribeStock",
+    "Generation": 0,
+    "BonusApplied": false,
+    "SelectionRaw": "WardGleamGrimoire|WateringGrimoire",
+    "stock": [
+      {
+        "blueprint": "Codex04",
+        "special": false,
+        "units": 1,
+        "document": "codex-04",
+        "skill": null,
+        "ink": null,
+        "broken": false,
+        "hp": null
+      },
+      {
+        "blueprint": "GrimoireCopy",
+        "special": false,
+        "units": 1,
+        "document": null,
+        "skill": "",
+        "ink": null,
+        "broken": false,
+        "hp": null
+      },
+      {
+        "blueprint": "InkVial",
+        "special": false,
+        "units": 5,
+        "document": null,
+        "skill": null,
+        "ink": 25,
+        "broken": false,
+        "hp": null
+      },
+      {
+        "blueprint": "PalimpsestSealTrinket",
+        "special": false,
+        "units": 1,
+        "document": null,
+        "skill": null,
+        "ink": null,
+        "broken": false,
+        "hp": null
+      },
+      {
+        "blueprint": "WardGleamGrimoire",
+        "special": true,
+        "units": 1,
+        "document": null,
+        "skill": "Spellcraft_WardGleam",
+        "ink": null,
+        "broken": false,
+        "hp": null
+      },
+      {
+        "blueprint": "WateringGrimoire",
+        "special": true,
+        "units": 1,
+        "document": null,
+        "skill": "Hydromancy_ConjureRain",
+        "ink": null,
+        "broken": false,
+        "hp": null
+      }
+    ]
+  },
+  "diagnostic": {
+    "ID": "4654",
+    "original": [
+      {
+        "blueprint": "PalimpsestSealTrinket",
+        "special": false,
+        "units": 1,
+        "document": null,
+        "skill": null,
+        "ink": null,
+        "broken": false,
+        "hp": null
+      },
+      {
+        "blueprint": "InkVial",
+        "special": false,
+        "units": 5,
+        "document": null,
+        "skill": null,
+        "ink": 25,
+        "broken": false,
+        "hp": null
+      },
+      {
+        "blueprint": "GrimoireCopy",
+        "special": false,
+        "units": 1,
+        "document": null,
+        "skill": "",
+        "ink": null,
+        "broken": false,
+        "hp": null
+      },
+      {
+        "blueprint": "Codex04",
+        "special": false,
+        "units": 1,
+        "document": "codex-04",
+        "skill": null,
+        "ink": null,
+        "broken": false,
+        "hp": null
+      },
+      {
+        "blueprint": "WardGleamGrimoire",
+        "special": true,
+        "units": 1,
+        "document": null,
+        "skill": "Spellcraft_WardGleam",
+        "ink": null,
+        "broken": false,
+        "hp": null
+      },
+      {
+        "blueprint": "WateringGrimoire",
+        "special": true,
+        "units": 1,
+        "document": null,
+        "skill": "Hydromancy_ConjureRain",
+        "ink": null,
+        "broken": false,
+        "hp": null
+      }
+    ],
+    "ids": [
+      "4655",
+      "4656",
+      "4659",
+      "4660",
+      "4701",
+      "4702"
+    ]
+  }
+}

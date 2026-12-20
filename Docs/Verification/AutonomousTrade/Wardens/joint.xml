@@ -1,0 +1,58 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/tmp/road-wardens.5WGEeI31/travel/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="780" result="Passed" start-time="2026-12-20T08:37:28.0434610Z" end-time="2026-12-20T08:37:30.0922550Z" duration="2.048745" total="12" passed="12" failed="0" inconclusive="0" skipped="0" warnings="0" asserts="1103" random-seed="1717260961">
+  <command-line><![CDATA[/private/tmp/road-wardens.5WGEeI31/travel/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --result=joint4.xml --where "test =~ /JointRoadWatch/"]]></command-line>
+  <filter>
+    <test re="1">JointRoadWatch</test>
+  </filter>
+  <test-suite type="Assembly" id="1978" name="EditModeRunner.dll" fullname="/private/tmp/road-wardens.5WGEeI31/travel/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="780" result="Passed" start-time="2026-12-20T08:37:28.0434610Z" end-time="2026-12-20T08:37:30.0922550Z" duration="2.048745" total="12" passed="12" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="1103">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/tmp/road-wardens.5WGEeI31/travel" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/tmp/road-wardens.5WGEeI31/travel" />
+    </settings>
+    <properties>
+      <property name="_PID" value="46958" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <test-suite type="TestSuite" id="1979" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="780" result="Passed" start-time="2026-12-20T08:37:28.0467870Z" end-time="2026-12-20T08:37:30.0922490Z" duration="2.045440" total="12" passed="12" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="1103">
+      <test-suite type="TestSuite" id="1980" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="780" result="Passed" start-time="2026-12-20T08:37:28.0470070Z" end-time="2026-12-20T08:37:30.0922410Z" duration="2.045212" total="12" passed="12" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="1103">
+        <test-suite type="TestFixture" id="1055" name="CommercialOrderTests" fullname="CavesOfOoo.Tests.CommercialOrderTests" classname="CavesOfOoo.Tests.CommercialOrderTests" runstate="Runnable" testcasecount="44" result="Passed" start-time="2026-12-20T08:37:28.0477090Z" end-time="2026-12-20T08:37:30.0922260Z" duration="2.044496" total="12" passed="12" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="1103">
+          <test-case id="1101" name="JointRoadWatchAddsNoCapacityAndCannotSpendOverweightFreight" fullname="CavesOfOoo.Tests.CommercialOrderTests.JointRoadWatchAddsNoCapacityAndCannotSpendOverweightFreight" methodname="JointRoadWatchAddsNoCapacityAndCannotSpendOverweightFreight" classname="CavesOfOoo.Tests.CommercialOrderTests" runstate="Runnable" seed="771417423" result="Passed" start-time="2026-12-20T08:37:28.0496390Z" end-time="2026-12-20T08:37:28.3612960Z" duration="0.311683" asserts="51" />
+          <test-suite type="ParameterizedMethod" id="1100" name="JointRoadWatchAnActualDefenseCanPreventTheSameAttemptedHit" fullname="CavesOfOoo.Tests.CommercialOrderTests.JointRoadWatchAnActualDefenseCanPreventTheSameAttemptedHit" classname="CavesOfOoo.Tests.CommercialOrderTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-20T08:37:28.3622640Z" end-time="2026-12-20T08:37:28.6462880Z" duration="0.284021" total="2" passed="2" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="98">
+            <test-case id="1098" name="JointRoadWatchAnActualDefenseCanPreventTheSameAttemptedHit(&quot;absent&quot;)" fullname="CavesOfOoo.Tests.CommercialOrderTests.JointRoadWatchAnActualDefenseCanPreventTheSameAttemptedHit(&quot;absent&quot;)" methodname="JointRoadWatchAnActualDefenseCanPreventTheSameAttemptedHit" classname="CavesOfOoo.Tests.CommercialOrderTests" runstate="Runnable" seed="1768371147" result="Passed" start-time="2026-12-20T08:37:28.3624990Z" end-time="2026-12-20T08:37:28.5166920Z" duration="0.154192" asserts="45" />
+            <test-case id="1099" name="JointRoadWatchAnActualDefenseCanPreventTheSameAttemptedHit(&quot;staffed&quot;)" fullname="CavesOfOoo.Tests.CommercialOrderTests.JointRoadWatchAnActualDefenseCanPreventTheSameAttemptedHit(&quot;staffed&quot;)" methodname="JointRoadWatchAnActualDefenseCanPreventTheSameAttemptedHit" classname="CavesOfOoo.Tests.CommercialOrderTests" runstate="Runnable" seed="576644310" result="Passed" start-time="2026-12-20T08:37:28.5170760Z" end-time="2026-12-20T08:37:28.6455920Z" duration="0.128515" asserts="53" />
+          </test-suite>
+          <test-suite type="ParameterizedMethod" id="1111" name="JointRoadWatchProtectsANonpayerWithoutReceivingFreightAuthority" fullname="CavesOfOoo.Tests.CommercialOrderTests.JointRoadWatchProtectsANonpayerWithoutReceivingFreightAuthority" classname="CavesOfOoo.Tests.CommercialOrderTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-12-20T08:37:28.6465980Z" end-time="2026-12-20T08:37:30.0920990Z" duration="1.445485" total="9" passed="9" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="954">
+            <test-case id="1102" name="JointRoadWatchProtectsANonpayerWithoutReceivingFreightAuthority(&quot;absent&quot;,False)" fullname="CavesOfOoo.Tests.CommercialOrderTests.JointRoadWatchProtectsANonpayerWithoutReceivingFreightAuthority(&quot;absent&quot;,False)" methodname="JointRoadWatchProtectsANonpayerWithoutReceivingFreightAuthority" classname="CavesOfOoo.Tests.CommercialOrderTests" runstate="Runnable" seed="640978976" result="Passed" start-time="2026-12-20T08:37:28.6466520Z" end-time="2026-12-20T08:37:28.8402040Z" duration="0.193551" asserts="93" />
+            <test-case id="1103" name="JointRoadWatchProtectsANonpayerWithoutReceivingFreightAuthority(&quot;staffed&quot;,False)" fullname="CavesOfOoo.Tests.CommercialOrderTests.JointRoadWatchProtectsANonpayerWithoutReceivingFreightAuthority(&quot;staffed&quot;,False)" methodname="JointRoadWatchProtectsANonpayerWithoutReceivingFreightAuthority" classname="CavesOfOoo.Tests.CommercialOrderTests" runstate="Runnable" seed="774317845" result="Passed" start-time="2026-12-20T08:37:28.8429000Z" end-time="2026-12-20T08:37:29.0039400Z" duration="0.161039" asserts="110">
+              <output><![CDATA[staffed · fitted False · saved True · served 80 of 80 · earned 6
+]]></output>
+            </test-case>
+            <test-case id="1104" name="JointRoadWatchProtectsANonpayerWithoutReceivingFreightAuthority(&quot;late&quot;,False)" fullname="CavesOfOoo.Tests.CommercialOrderTests.JointRoadWatchProtectsANonpayerWithoutReceivingFreightAuthority(&quot;late&quot;,False)" methodname="JointRoadWatchProtectsANonpayerWithoutReceivingFreightAuthority" classname="CavesOfOoo.Tests.CommercialOrderTests" runstate="Runnable" seed="1417767299" result="Passed" start-time="2026-12-20T08:37:29.0042050Z" end-time="2026-12-20T08:37:29.1428890Z" duration="0.138683" asserts="113">
+              <output><![CDATA[late · fitted False · saved True · served 59 of 80 · earned 4
+]]></output>
+            </test-case>
+            <test-case id="1105" name="JointRoadWatchProtectsANonpayerWithoutReceivingFreightAuthority(&quot;absent&quot;,True)" fullname="CavesOfOoo.Tests.CommercialOrderTests.JointRoadWatchProtectsANonpayerWithoutReceivingFreightAuthority(&quot;absent&quot;,True)" methodname="JointRoadWatchProtectsANonpayerWithoutReceivingFreightAuthority" classname="CavesOfOoo.Tests.CommercialOrderTests" runstate="Runnable" seed="147394475" result="Passed" start-time="2026-12-20T08:37:29.1433960Z" end-time="2026-12-20T08:37:29.2573340Z" duration="0.113937" asserts="93" />
+            <test-case id="1106" name="JointRoadWatchProtectsANonpayerWithoutReceivingFreightAuthority(&quot;staffed&quot;,True)" fullname="CavesOfOoo.Tests.CommercialOrderTests.JointRoadWatchProtectsANonpayerWithoutReceivingFreightAuthority(&quot;staffed&quot;,True)" methodname="JointRoadWatchProtectsANonpayerWithoutReceivingFreightAuthority" classname="CavesOfOoo.Tests.CommercialOrderTests" runstate="Runnable" seed="1404195727" result="Passed" start-time="2026-12-20T08:37:29.2574130Z" end-time="2026-12-20T08:37:29.4207970Z" duration="0.163383" asserts="110">
+              <output><![CDATA[staffed · fitted True · saved True · served 80 of 80 · earned 6
+]]></output>
+            </test-case>
+            <test-case id="1107" name="JointRoadWatchProtectsANonpayerWithoutReceivingFreightAuthority(&quot;late&quot;,True)" fullname="CavesOfOoo.Tests.CommercialOrderTests.JointRoadWatchProtectsANonpayerWithoutReceivingFreightAuthority(&quot;late&quot;,True)" methodname="JointRoadWatchProtectsANonpayerWithoutReceivingFreightAuthority" classname="CavesOfOoo.Tests.CommercialOrderTests" runstate="Runnable" seed="243322443" result="Passed" start-time="2026-12-20T08:37:29.4208350Z" end-time="2026-12-20T08:37:29.6242320Z" duration="0.203395" asserts="113">
+              <output><![CDATA[late · fitted True · saved True · served 59 of 80 · earned 4
+]]></output>
+            </test-case>
+            <test-case id="1108" name="JointRoadWatchProtectsANonpayerWithoutReceivingFreightAuthority(&quot;staffed&quot;,False,False)" fullname="CavesOfOoo.Tests.CommercialOrderTests.JointRoadWatchProtectsANonpayerWithoutReceivingFreightAuthority(&quot;staffed&quot;,False,False)" methodname="JointRoadWatchProtectsANonpayerWithoutReceivingFreightAuthority" classname="CavesOfOoo.Tests.CommercialOrderTests" runstate="Runnable" seed="387382120" result="Passed" start-time="2026-12-20T08:37:29.6243500Z" end-time="2026-12-20T08:37:29.7868370Z" duration="0.162488" asserts="99" />
+            <test-case id="1109" name="JointRoadWatchProtectsANonpayerWithoutReceivingFreightAuthority(&quot;staffed&quot;,False,True,False)" fullname="CavesOfOoo.Tests.CommercialOrderTests.JointRoadWatchProtectsANonpayerWithoutReceivingFreightAuthority(&quot;staffed&quot;,False,True,False)" methodname="JointRoadWatchProtectsANonpayerWithoutReceivingFreightAuthority" classname="CavesOfOoo.Tests.CommercialOrderTests" runstate="Runnable" seed="1375406880" result="Passed" start-time="2026-12-20T08:37:29.7868920Z" end-time="2026-12-20T08:37:29.9455750Z" duration="0.158681" asserts="110">
+              <output><![CDATA[staffed · fitted False · saved False · served 80 of 80 · earned 6
+]]></output>
+            </test-case>
+            <test-case id="1110" name="JointRoadWatchProtectsANonpayerWithoutReceivingFreightAuthority(&quot;late&quot;,True,True,False)" fullname="CavesOfOoo.Tests.CommercialOrderTests.JointRoadWatchProtectsANonpayerWithoutReceivingFreightAuthority(&quot;late&quot;,True,True,False)" methodname="JointRoadWatchProtectsANonpayerWithoutReceivingFreightAuthority" classname="CavesOfOoo.Tests.CommercialOrderTests" runstate="Runnable" seed="1855407226" result="Passed" start-time="2026-12-20T08:37:29.9456860Z" end-time="2026-12-20T08:37:30.0920220Z" duration="0.146335" asserts="113">
+              <output><![CDATA[late · fitted True · saved False · served 59 of 80 · earned 4
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

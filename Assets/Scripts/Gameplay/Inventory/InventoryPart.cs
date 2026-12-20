@@ -187,6 +187,7 @@ namespace CavesOfOoo.Core
         {
             if (item == null) return "missing_item";
             if (Objects == null || !Objects.Contains(item)) return "not_carried";
+            if (CommercialLotPart.Held(item)) return "reserved_delivery";
             if (!ownsProcess && MaterialProcessService.IsProtected(item)) return "process_in_progress";
             return (item.GetPart<StackerPart>()?.StackCount ?? 1) > 0 ? null : "empty_stack";
         }

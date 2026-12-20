@@ -1,0 +1,45 @@
+.NET SDK:
+ Version:           10.0.105
+ Commit:            a612c2a105
+ Workload version:  10.0.100-manifests.0793c108
+ MSBuild version:   18.0.11+a612c2a10
+
+Runtime Environment:
+ OS Name:     Mac OS X
+ OS Version:  26.0
+ OS Platform: Darwin
+ RID:         osx-arm64
+ Base Path:   /opt/homebrew/Cellar/dotnet/10.0.105/libexec/sdk/10.0.105/
+
+.NET workloads installed:
+There are no installed workloads to display.
+Configured to use workload sets when installing new manifests.
+No workload sets are installed. Run "dotnet workload restore" to install a workload set.
+
+Host:
+  Version:      10.0.5
+  Architecture: arm64
+  Commit:       a612c2a105
+
+.NET SDKs installed:
+  10.0.105 [/opt/homebrew/Cellar/dotnet/10.0.105/libexec/sdk]
+
+.NET runtimes installed:
+  Microsoft.AspNetCore.App 10.0.5 [/opt/homebrew/Cellar/dotnet/10.0.105/libexec/shared/Microsoft.AspNetCore.App]
+  Microsoft.NETCore.App 10.0.5 [/opt/homebrew/Cellar/dotnet/10.0.105/libexec/shared/Microsoft.NETCore.App]
+
+Other architectures found:
+  x64   [/usr/local/share/dotnet/x64]
+    registered at [/etc/dotnet/install_location_x64]
+
+Environment variables:
+  DOTNET_ROOT                              [/opt/homebrew/Cellar/dotnet/10.0.105/libexec]
+
+global.json file:
+  Not found
+
+Learn more:
+  https://aka.ms/dotnet/info
+
+Download .NET:
+  https://aka.ms/dotnet/download

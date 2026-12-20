@@ -35,6 +35,31 @@ namespace CavesOfOoo.Core
         /// items are retained but do not block useful stock.</summary>
         public const int ShelfLowWaterMark = 3;
         public const string ShopStockTableProp = "ShopStockTable";
+        internal const string StockOrigin = "GeneratedStockOrigin";
+
+        // Bind once on successful generation. Cached zones, restored saves and
+        // itinerant traders keep their existing identities and selection streams.
+        internal static void BindGeneratedShops(Zone zone, int worldSeed)
+        {
+            foreach (var actor in zone.GetEntitiesWithTag("Creature"))
+            {
+                string table = actor.GetProperty(ShopStockTableProp);
+                if (string.IsNullOrEmpty(table) || actor.Properties.ContainsKey(StockOrigin)) continue;
+                var at = zone.GetEntityCell(actor);
+                if (at == null) continue;
+                // A cell's placement order distinguishes otherwise identical
+                // counters without relying on the tag index's enumeration order.
+                int slot = 0;
+                foreach (var prior in at.Objects)
+                {
+                    if (prior == actor) break;
+                    if (prior.BlueprintName == actor.BlueprintName && prior.GetProperty(ShopStockTableProp) == table)
+                        slot++;
+                }
+                actor.Properties[StockOrigin] = System.FormattableString.Invariant(
+                    $"shop-v1:{worldSeed}:{zone.ZoneID}:{at.X}:{at.Y}:{(int)at.Level}:{actor.BlueprintName}:{table}:{slot}");
+            }
+        }
 
         /// <summary>
         /// STARTING TOWN — factory for shelf refills, wired by
@@ -42,6 +67,15 @@ namespace CavesOfOoo.Core
         /// original drams-only restock (documented A6 behavior).
         /// </summary>
         public static CavesOfOoo.Data.EntityFactory Factory;
+
+        // The role is present before the first wage and survives Continue.
+        // A commission or a workshop payment can bypass wage escrow, and a
+        // customer can spend the last dram of a finite opening budget.
+        static bool HasWorkAccount(Entity actor) =>
+            actor.HasPart<LocalPorterPart>() || actor.HasPart<GuardDutyPart>()
+            || actor.HasPart<LocalProducerPart>() || actor.HasPart<FieldEquipmentOrderPart>()
+            || actor.HasPart<LocalShipmentSponsorPart>() || actor.HasPart<LocalShipmentEmploymentPart>()
+            || actor.GetIntProperty(WorkEscrowPart.Earnings, 0) != 0;
 
         /// <summary>Restock eligible traders in the zone. Returns the
         /// number of purse top-ups plus shelf refill attempts; one trader
@@ -63,11 +97,7 @@ namespace CavesOfOoo.Core
                 bool authoredTrader = declaredTrader != null && !string.IsNullOrEmpty(declaredTrader.StockTable);
                 if ((!e.Tags.TryGetValue("Faction", out faction) || faction != "Villagers") && !authoredTrader)
                     continue;
-                // Work accounts are finite. Receiving a wage or a supply
-                // budget does not enroll an ordinary carrier in trade.
-                if (!authoredTrader && (e.HasPart<LocalPorterPart>() || e.HasPart<LocalShipmentSponsorPart>()
-                    || e.HasPart<LocalShipmentEmploymentPart>()))
-                    continue;
+                if (!authoredTrader && HasWorkAccount(e)) continue;
                 // "Is a trader" = carries the Drams property at all
                 // (blueprint-seeded); ordinary villagers have none.
                 int drams = e.GetIntProperty(TradeSystem.CURRENCY_PROP, -1);
@@ -87,14 +117,14 @@ namespace CavesOfOoo.Core
 
                 // EC6 (Docs/ECONOMY-SYSTEM.md §12.3): drams are dead weight to a barter trader, so its
                 // buying power is salt: topped up to DramsFloor worth at its local salt price.
-                if (Tender.For(e) == TenderKind.Barter)
+                if (!e.HasPart<EarnedStockPart>() && Tender.For(e) == TenderKind.Barter)
                 {
                     if (TopUpSalt(e)) restocked++;
                 }
-                else if (drams < DramsFloor)
+                else if (!e.HasPart<EarnedStockPart>())
                 {
-                    Ledger.TryCredit(e, DramsFloor - drams, "trader-restock", out _);
-                    restocked++;
+                    int balance = WorkEscrowPart.RetailBalance(e);
+                    if (balance < DramsFloor && Ledger.TryCredit(e, DramsFloor - balance, "trader-restock", out _)) restocked++;
                 }
 
                 // STARTING TOWN: a shopkeeper whose shelf has run low
@@ -106,11 +136,13 @@ namespace CavesOfOoo.Core
                     var inv = e.GetPart<InventoryPart>();
                     if (inv != null && CountStockUnits(inv, stockTable) < ShelfLowWaterMark)
                     {
-                        var rng = new System.Random(
-                            unchecked(currentTurn * 31 + e.ID.GetHashCode()));
+                        var origin = e.GetProperty(StockOrigin);
+                        int offset = origin == null ? e.ID.GetHashCode()
+                            : unchecked((int)MerchantStockService.StableHash(origin + ":shelf:" + stockTable));
+                        var rng = new System.Random(unchecked(currentTurn * 31 + offset));
                         foreach (var bp in CavesOfOoo.Data.LootTableRegistry.Roll(stockTable, rng))
                         {
-                            if (!Factory.Blueprints.ContainsKey(bp)) continue;
+                            if (!Factory.Blueprints.ContainsKey(bp) || EarnedStockPart.Supplies(e,bp)) continue;
                             var item = Factory.CreateEntity(bp);
                             if (item != null) inv.AddObject(item);
                         }

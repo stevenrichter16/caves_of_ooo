@@ -125,6 +125,8 @@ namespace CavesOfOoo.Core
         // Queries
         // ════════════════════════════════════════════════════════
 
+        static bool PersonalGrip(Entity actor) => actor != null && (actor.HasTag("Player") || !actor.HasPart<BrainPart>());
+
         public static Entity GetDragged(Entity actor) => actor?.GetPart<DragPart>()?.Dragged;
 
         public static Entity GetDragger(Entity target) => target?.GetPart<DraggedPart>()?.Dragger;
@@ -189,7 +191,7 @@ namespace CavesOfOoo.Core
                     dragCapacity = DragRules.MaxDragWeight(actor),
                 });
 
-            MessageLog.Add($"You take hold of {target.GetDisplayName()}.");
+            if (PersonalGrip(actor)) MessageLog.Add($"You take hold of {target.GetDisplayName()}.");
             return DragVerdict.Ok;
         }
 
@@ -327,6 +329,8 @@ namespace CavesOfOoo.Core
                 || zone.GetEntityPosition(actor).x < 0
                 || zone.GetEntityPosition(load).x < 0
                 || !ReferenceEquals(GetDragger(load), actor)
+                || !CargoPermitPart.CanHaul(load, actor)
+                || load.HasPart<PublicCargoStoragePart>() && DragRules.CanDrag(actor, load) != DragVerdict.Ok
                 || IsGone(actor) || IsGone(load);
 
             if (broken) Slip(actor, load, "link no longer valid");
@@ -421,11 +425,11 @@ namespace CavesOfOoo.Core
             // straight through another millstone.
             if (destination.BlocksMovement(load)) { Slip(hauler, load, "blocked"); return; }
 
-            var from = zone.GetEntityCell(load);
             var sled = load.GetPart<SledLoadPart>()?.Sled;
-            if (!MovementSystem.ForceMoveTo(load, zone, x, y))
-                Slip(hauler, load, "could not move");
-            else CargoSledSupport.Follow(load, sled, zone, from, destination);
+            bool moved = CargoSledSupport.Paired(load, sled)
+                ? MovementSystem.FollowOnSled(load, sled, zone, x, y)
+                : MovementSystem.ForceMoveTo(load, zone, x, y);
+            if (!moved) Slip(hauler, load, "could not move");
         }
 
         /// <summary>Lose the grip, and say so. One record, one message.</summary>
@@ -455,7 +459,7 @@ namespace CavesOfOoo.Core
             if (draggedPart != null && ReferenceEquals(draggedPart.Dragger, hauler))
                 load.RemovePart(draggedPart);
 
-            if (load != null)
+            if (load != null && PersonalGrip(hauler))
                 MessageLog.Add($"{load.GetDisplayName()} slips from your grip.");
         }
 
@@ -492,7 +496,7 @@ namespace CavesOfOoo.Core
                 target: load,
                 payload: new { blueprintName = load?.BlueprintName });
 
-            if (load != null)
+            if (load != null && PersonalGrip(actor))
                 MessageLog.Add($"You let go of {load.GetDisplayName()}.");
             return true;
         }

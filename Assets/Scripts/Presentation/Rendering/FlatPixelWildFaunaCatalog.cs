@@ -270,23 +270,44 @@ namespace CavesOfOoo.Rendering
             return "";
         }
 
+        static Sprite IconSprite(IconIndex index, Texture2D atlas, IconRow row, string label, int frame)
+        {
+            if (atlas == null) return null;
+            int h = index.FrameHeight;
+            int cx = frame % index.Columns, cy = frame / index.Columns, rows = atlas.height / h;
+            if (cy >= rows || (cx + 1) * 16 > atlas.width) return null;
+            var sprite = Sprite.Create(atlas, new Rect(cx * 16, (rows - 1 - cy) * h, 16, h), new Vector2(.5f, .5f), 16, 0, SpriteMeshType.FullRect);
+            sprite.name = "Live16x24 " + label + " " + row.Blueprint + (string.IsNullOrEmpty(row.State) ? "" : " " + row.State);
+            sprite.hideFlags = HideFlags.HideAndDontSave;
+            return sprite;
+        }
+
+        internal static Sprite PropIcon(string blueprint)
+            => Props.TryGet(blueprint, "", out var row)
+                ? IconSprite(Props, Resources.Load<Texture2D>(PropAtlasResourcePath), row, "prop", row.Frame) : null;
+
+        internal bool TryBedroll(Zone zone, Entity owner, out Tile tile)
+        {
+            tile = null;
+            if (disposed || owner?.SpatialZone != zone || owner.BlueprintName != "CampBedroll"
+                || Owned<RenderPart>(owner) is not { Visible: true } r || !string.IsNullOrEmpty(r.VisualID)
+                || !string.IsNullOrEmpty(r.VisualVariant) || !string.IsNullOrEmpty(r.BackgroundColor)
+                || Owned<StatusEffectsPart>(owner)?.GetRenderColorOverride() != null
+                || !Props.TryGet("Bedroll", "", out var row) || r.RenderString != row.Glyph || r.ColorString != row.Color) return false;
+            tile = PropTile(row, 0);
+            return tile != null;
+        }
+
         Tile IconTile(IconIndex index, string atlasPath, ref Texture2D atlas, System.Collections.Generic.Dictionary<int, Tile> cache, IconRow row, string label, int variant = 0)
         {
             int frame = row.Frame + variant;
             if (cache.TryGetValue(frame, out var tile)) return tile;
             if (loadUpper && atlas == null) atlas = Resources.Load<Texture2D>(atlasPath);
             tile = null;
-            int h = index.FrameHeight;
-            if (atlas != null)
+            if (IconSprite(index, atlas, row, label, frame) is Sprite sprite)
             {
-                int cx = frame % index.Columns, cy = frame / index.Columns, rows = atlas.height / h;
-                if (cy < rows && (cx + 1) * 16 <= atlas.width)
-                {
-                    var sprite = Sprite.Create(atlas, new Rect(cx * 16, (rows - 1 - cy) * h, 16, h), new Vector2(.5f, .5f), 16, 0, SpriteMeshType.FullRect);
-                    sprite.name = "Live16x24 " + label + " " + row.Blueprint + (string.IsNullOrEmpty(row.State) ? "" : " " + row.State); sprite.hideFlags = HideFlags.HideAndDontSave;
-                    tile = ScriptableObject.CreateInstance<Tile>(); tile.name = sprite.name; tile.hideFlags = HideFlags.HideAndDontSave;
-                    tile.sprite = sprite; tile.flags = TileFlags.None; tile.colliderType = Tile.ColliderType.None;
-                }
+                tile = ScriptableObject.CreateInstance<Tile>(); tile.name = sprite.name; tile.hideFlags = HideFlags.HideAndDontSave;
+                tile.sprite = sprite; tile.flags = TileFlags.None; tile.colliderType = Tile.ColliderType.None;
             }
             cache[frame] = tile;
             return tile;

@@ -99,6 +99,7 @@ namespace CavesOfOoo.Core
                 "TonicFlask" => "Carry up to four units of liquid or use it to bottle one dose of a brew.",
                 "ClayFlask" => "Carry up to twelve units of liquid or use it to bottle one dose of a brew.",
                 "HingedTimberDoor" => "Set it in a gap. Walk through when open. Close it to block movement and sight.",
+                "CampBedroll" => "Set it down and stand on it to sleep. Take it up to carry it again.",
                 "TimberWallPanel" => "Set it down to block movement and sight. Take it up to carry it again.",
                 "CampGuard" => "Set it near camp equipment to protect the site.",
                 "CampPumpIntake" => "Brace a hand pump beside mire to move liquid to a nearby outlet.",

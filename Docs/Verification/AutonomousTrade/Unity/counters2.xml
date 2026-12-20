@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="2" result="Passed" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-20 08:32:49Z" end-time="2026-12-20 08:34:17Z" duration="88.7001727">
+  <test-suite type="TestSuite" id="1000" name="caves-of-ooo" fullname="caves-of-ooo" runstate="Runnable" testcasecount="1391" result="Passed" start-time="2026-12-20 08:32:49Z" end-time="2026-12-20 08:34:17Z" duration="88.700173" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="2746" name="EditModeTests.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/coo-native-trade.QhNTXd/Library/ScriptAssemblies/EditModeTests.dll" runstate="Runnable" testcasecount="1391" result="Passed" start-time="2026-12-20 08:32:49Z" end-time="2026-12-20 08:34:17Z" duration="88.697412" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="44878" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="2747" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="1391" result="Passed" start-time="2026-12-20 08:32:49Z" end-time="2026-12-20 08:34:17Z" duration="88.697203" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="2748" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="1391" result="Passed" start-time="2026-12-20 08:32:49Z" end-time="2026-12-20 08:34:17Z" duration="88.697013" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="1001" name="AddressProbe" fullname="CavesOfOoo.Tests.AddressProbe" classname="CavesOfOoo.Tests.AddressProbe" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-20 08:32:49Z" end-time="2026-12-20 08:32:49Z" duration="0.011760" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1002" name="PrintAddresses" fullname="CavesOfOoo.Tests.AddressProbe.PrintAddresses" methodname="PrintAddresses" classname="CavesOfOoo.Tests.AddressProbe" runstate="Runnable" seed="503677979" result="Passed" start-time="2026-12-20 08:32:49Z" end-time="2026-12-20 08:32:49Z" duration="0.004281" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="2494" name="TradeFoundingTests" fullname="CavesOfOoo.Tests.TradeFoundingTests" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="77" result="Passed" start-time="2026-12-20 08:32:49Z" end-time="2026-12-20 08:34:17Z" duration="88.641645" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="2495" name="CounterOptions" fullname="CavesOfOoo.Tests.TradeFoundingTests.CounterOptions" methodname="CounterOptions" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1104154836" result="Passed" start-time="2026-12-20 08:32:49Z" end-time="2026-12-20 08:34:17Z" duration="88.632760" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[[FactionLoader] Loaded 15 factions.
+[Conversation] Loaded 80 conversations from 31 files.
+[StoryletRegistry] Loaded 31 storylet(s).
+<b><color=#2EA3FF>MCP-FOR-UNITY</color></b>: [TestRunnerNoThrottle] Restored Interaction Mode after test run.
+Saving results to: /Users/steven/Library/Application Support/DefaultCompany/caves-of-ooo/TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

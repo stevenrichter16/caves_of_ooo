@@ -1,0 +1,28 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" name="EditModeRunner.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/bin/Debug/net8.0/EditModeRunner.dll" testcasecount="229" result="Passed" start-time="2026-12-20T08:09:16.7766720Z" end-time="2026-12-20T08:09:58.9955760Z" duration="42.218848" total="2" passed="2" failed="0" inconclusive="0" skipped="0" warnings="0" asserts="82" random-seed="448561624">
+  <command-line><![CDATA[/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/bin/Debug/net8.0/EditModeRunner.dll --workers=1 --result=long52.xml --where "test =~ /Endurance/"]]></command-line>
+  <filter>
+    <test re="1">Endurance</test>
+  </filter>
+  <test-suite type="Assembly" id="1290" name="EditModeRunner.dll" fullname="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn/bin/Debug/net8.0/EditModeRunner.dll" runstate="Runnable" testcasecount="229" result="Passed" start-time="2026-12-20T08:09:16.7766720Z" end-time="2026-12-20T08:09:58.9955760Z" duration="42.218848" total="2" passed="2" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="82">
+    <environment framework-version="3.14.0.0" clr-version="10.0.5" os-version="macOS 26.0.0" platform="Unix" cwd="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn" machine-name="Mac" user="steven" user-domain="Mac" culture="en-US" uiculture="en-US" os-architecture="x64" />
+    <settings>
+      <setting name="NumberOfTestWorkers" value="1" />
+      <setting name="WorkDirectory" value="/private/var/folders/rz/pncy35b16zs05n4vzkj7vmkr0000gn/T/trade-tests.DG20yn" />
+    </settings>
+    <properties>
+      <property name="_PID" value="34565" />
+      <property name="_APPDOMAIN" value="EditModeRunner" />
+    </properties>
+    <test-suite type="TestSuite" id="1291" name="CavesOfOoo" fullname="CavesOfOoo" runstate="Runnable" testcasecount="229" result="Passed" start-time="2026-12-20T08:09:16.7789500Z" end-time="2026-12-20T08:09:58.9955730Z" duration="42.216587" total="2" passed="2" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="82">
+      <test-suite type="TestSuite" id="1292" name="Tests" fullname="CavesOfOoo.Tests" runstate="Runnable" testcasecount="229" result="Passed" start-time="2026-12-20T08:09:16.7790620Z" end-time="2026-12-20T08:09:58.9955690Z" duration="42.216471" total="2" passed="2" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="82">
+        <test-suite type="TestFixture" id="1230" name="TradeFoundingTests" fullname="CavesOfOoo.Tests.TradeFoundingTests" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="23" result="Passed" start-time="2026-12-20T08:09:16.7794340Z" end-time="2026-12-20T08:09:58.9955590Z" duration="42.216090" total="2" passed="2" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="82">
+          <test-suite type="ParameterizedMethod" id="1260" name="Endurance" fullname="CavesOfOoo.Tests.TradeFoundingTests.Endurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-20T08:09:16.7804260Z" end-time="2026-12-20T08:09:58.9952340Z" duration="42.214772" total="2" passed="2" failed="0" warnings="0" inconclusive="0" skipped="0" asserts="82">
+            <test-case id="1258" name="Endurance(True)" fullname="CavesOfOoo.Tests.TradeFoundingTests.Endurance(True)" methodname="Endurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="48235075" result="Passed" start-time="2026-12-20T08:09:16.7805560Z" end-time="2026-12-20T08:09:39.8743120Z" duration="23.093786" asserts="44" />
+            <test-case id="1259" name="Endurance(False)" fullname="CavesOfOoo.Tests.TradeFoundingTests.Endurance(False)" methodname="Endurance" classname="CavesOfOoo.Tests.TradeFoundingTests" runstate="Runnable" seed="1913562551" result="Passed" start-time="2026-12-20T08:09:39.8751460Z" end-time="2026-12-20T08:09:58.9944500Z" duration="19.119287" asserts="38" />
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

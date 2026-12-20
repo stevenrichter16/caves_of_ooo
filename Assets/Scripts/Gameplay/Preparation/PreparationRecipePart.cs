@@ -70,6 +70,7 @@ namespace CavesOfOoo.Core
                 || recipe.Id.StartsWith("sling_fork_",StringComparison.Ordinal) && Array.IndexOf(authored,"braid_binding")>=0
                 || PreparationRecipeService.UsesSoundTimber(recipe.Id) && Array.IndexOf(authored, "shape_haft") >= 0
                 || (recipe.Id == PreparationRecipeService.FieldSatchelRecipe
+                        || recipe.Id == PreparationRecipeService.BedrollRecipe
                         || recipe.Id == PreparationRecipeService.WovenTrapRecipe || recipe.Id == PreparationRecipeService.CastNetRecipe)
                     && Array.IndexOf(authored, "braid_binding") >= 0;
         }
@@ -139,6 +140,7 @@ namespace CavesOfOoo.Core
         internal const string PanelRecipe = "make_timber_wall";
         internal const string WoodenHoeRecipe = "make_wooden_hoe";
         internal const string CastNetRecipe = "weave_cast_net";
+        internal const string BedrollRecipe = "weave_bedroll";
         internal const string WovenTrapRecipe = "weave_fish_trap";
         private const string CampBoxBlueprint = "CampBox";
 
@@ -171,6 +173,7 @@ namespace CavesOfOoo.Core
             new Recipe(PanelRecipe, "SalvagedTimber", "TimberWallPanel", 1, false, "make timber wall panel · 1 timber", PackRecipeCategory.FieldSupplies),
             new Recipe(WoodenHoeRecipe, "SalvagedTimber", "WoodenHoe", 2, false, "make wooden hoe · 2 timber", PackRecipeCategory.ToolsAndGear),
             new Recipe(CastNetRecipe, "KnotflaxCord", "KnotflaxCastNet", 2, false, "weave cast net · 2 knotflax cord", PackRecipeCategory.ToolsAndGear),
+            new Recipe(BedrollRecipe, "KnotflaxCord", "CampBedroll", 3, false, "weave bedroll · 3 knotflax cord", PackRecipeCategory.FieldSupplies),
             new Recipe(WovenTrapRecipe, "KnotflaxCord", "WovenFishTrap", 3, false, "weave fish trap · 3 knotflax cord", PackRecipeCategory.FieldSupplies),
             new Recipe("make_tonic_flask", "FireClay", "TonicFlask", 1, false, "fire a tonic flask · 1 fire clay", PackRecipeCategory.AlchemySupplies, forge: true),
             new Recipe("make_clay_flask", "FireClay", "ClayFlask", 2, false, "fire a clay flask · 2 fire clay", PackRecipeCategory.AlchemySupplies, forge: true),
@@ -284,6 +287,9 @@ namespace CavesOfOoo.Core
                         && product.GetPart<InstallablePart>() is null or { Mode: InstallablePart.Portable, IsLoose: true }
                         && !product.HasPart<InstallationMarkerPart>()
                         && StorageFits(actor, input, recipe, product),
+                    BedrollRecipe => product.GetPart<PackableFixturePart>() is { Kind: CampKinds.Bedroll, SetTick: -1 }
+                        && product.GetPart<PhysicsPart>() is { Takeable: true, Solid: false, Weight: 3 }
+                        && !product.HasPart<BedPart>() && !product.HasPart<StackerPart>() && !product.HasPart<InstallationMarkerPart>(),
                     WovenTrapRecipe => product.GetPart<FishTrapPart>() is { Capacity: 2, Held: 0, LastTick: -1 } trap
                         && trap.ParentEntity == product
                         && product.GetPart<PackableFixturePart>() is { Kind: CampKinds.WovenFishTrap, SetTick: -1 }

@@ -158,7 +158,7 @@ namespace CavesOfOoo.Core
                     && pack.EquippedItems.TryGetValue(hand.Id.ToString(), out var item) && item == hammer);
         }
 
-        static bool Available(Entity actor, Entity source, Entity anvil, Entity hammer, Zone zone, EntityFactory factory)
+        internal static bool Available(Entity actor, Entity source, Entity anvil, Entity hammer, Zone zone, EntityFactory factory)
         {
             if (string.IsNullOrEmpty(hammer?.ID) || hammer.ID == actor.ID || hammer.ID == source.ID || hammer.ID == anvil.ID
                 || !HasHammer(actor, hammer) || hammer.GetPart<PhysicsPart>().Solid

@@ -114,12 +114,16 @@ namespace CavesOfOoo.Core
                 && target.GetPart<DestructiblePart>() is { Gone: false, Indestructible: false, HP: > 0 }
                 && (WorldLocationContext.For(zone) is not { } manager || manager.ActiveZone == zone);
 
-        internal static bool StandingBox(Entity box, Zone zone) => WorldResourceActions.Ground(box, zone)
+        internal static bool StandingBox(Entity box, Zone zone) => PlacedBox(box, zone)
+            && (WorldLocationContext.For(zone) is not { } manager || manager.ActiveZone == zone);
+
+        // A place-bound visitor can verify physical placement in a loaded
+        // zone. Player management still requires the active zone above.
+        internal static bool PlacedBox(Entity box, Zone zone) => WorldResourceActions.Ground(box, zone)
             && box.BlueprintName == "CampBox" && HeldFixtureActions.IsPlayerHeld(box)
             && box.GetPart<PackableFixturePart>() is { Kind: CampKinds.Box, SetTick: >= 0 }
             && box.GetPart<PhysicsPart>() is { Solid: true, Takeable: false }
-            && box.GetPart<DestructiblePart>() is { Gone: false, Indestructible: false, HP: > 0 }
-            && (WorldLocationContext.For(zone) is not { } manager || manager.ActiveZone == zone);
+            && box.GetPart<DestructiblePart>() is { Gone: false, Indestructible: false, HP: > 0 };
 
         internal bool HasStock()
         {

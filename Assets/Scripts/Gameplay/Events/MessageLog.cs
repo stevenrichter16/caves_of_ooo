@@ -92,9 +92,15 @@ namespace CavesOfOoo.Core
         }
 
         // A lethal effect may remove its subject from the zone before it can be reported.
+        // A cached departure cell can retain last frame's visibility bits.
+        // Those bits are never an observer of a later incident.
+        internal static bool AwayFromPlayer(Zone zone) => zone != null
+            && WorldLocationContext.For(zone) is { } map && map.ActiveZone != zone
+            && map.CachedZones.TryGetValue(zone.ZoneID, out var attached) && attached == zone;
+
         internal static bool CanObserve(Entity owner)
         {
-            if (owner == null) return false;
+            if (owner == null || unobserved > 0) return false;
             if (owner.HasTag("Player")) return true;
             var zone = owner.SpatialZone;
             if (zone == null)
@@ -109,6 +115,7 @@ namespace CavesOfOoo.Core
                 return InventorySystem.IsEquipped(carrier, owner);
             }
 
+            if (AwayFromPlayer(zone)) return false;
             var cell = zone.GetEntityCell(owner);
             if (cell == null || cell.ParentZone != zone || !cell.Objects.Contains(owner)
                 || owner.GetPart<RenderPart>()?.Visible == false) return false;
@@ -239,8 +246,26 @@ namespace CavesOfOoo.Core
             return name;
         }
 
+        // During an unobserved world action even legacy unconditional messages
+        // and announcements must stay out of the player's saved history.
+        // Keep diagnostics and simulation active, and restore scope on throws.
+        [ThreadStatic] static int unobserved;
+        internal static IDisposable WithoutObserver() => new UnobservedScope();
+        sealed class UnobservedScope : IDisposable
+        {
+            bool open = true;
+            internal UnobservedScope() { unobserved++; }
+            public void Dispose()
+            {
+                if (!open) return;
+                open = false;
+                unobserved--;
+            }
+        }
+
         private static void AddRaw(string message)
         {
+            if (unobserved > 0) return;
             Messages.Add(message);
             Ticks.Add(TickProvider != null ? TickProvider() : 0);
             Serials.Add(NextSerial++);
@@ -259,6 +284,7 @@ namespace CavesOfOoo.Core
             =>EnqueueAnnouncement(message,null,presentation);
         private static void EnqueueAnnouncement(string message,DocumentReadAudio reading,AnnouncementDocument presentation)
         {
+            if (unobserved > 0) return;
             // The popup queue retains the full fallback text. For an Examine with
             // optional details, the sidebar records the action instead of repeating the reader.
             AddRaw(presentation?.HasDetails == true && presentation.Kind == "EXAMINE"

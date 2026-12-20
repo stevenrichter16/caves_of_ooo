@@ -1444,6 +1444,9 @@ namespace CavesOfOoo.Rendering
             if (!fallback.Remembered && cell.IsVisible && owner?.HasTag("Wall") == true
                 && PackableFixturePart.IsStructure(owner) && WildFaunaArt() is { } panels)
                 wildNative = panels.TryPanel(zone, owner, out wildArt);
+            if (!fallback.Remembered && cell.IsVisible && owner?.BlueprintName == "CampBedroll"
+                && WildFaunaArt() is { } rolls)
+                wildNative = rolls.TryBedroll(zone, owner, out wildArt);
             if (wildNative) art = wildArt;
             if (!fallback.Remembered && cell.IsVisible && owner?.GetPart<DoorPart>() is DoorPart hinge
                 && owner.SpatialZone == zone && owner.GetPart<RenderPart>()?.Visible == true

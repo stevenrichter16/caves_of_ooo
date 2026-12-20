@@ -54,7 +54,7 @@ namespace CavesOfOoo.Core
             var physics = item.GetPart<PhysicsPart>();
             int shell = handling != null && handling.Weight > 0 ? handling.Weight : physics?.Weight ?? 0;
             int weight = item.GetPart<ContainerLoadPart>() is ContainerLoadPart cargo ? cargo.Weight(shell) : shell;
-            return (int)Math.Min(int.MaxValue, (long)weight + CargoSledSupport.Weight(item));
+            return (int)Math.Min(int.MaxValue, (long)weight + CargoFittingsPart.Mass(item) + CargoSledSupport.Weight(item));
         }
 
         public static int GetLiftStrengthRequirement(Entity item)

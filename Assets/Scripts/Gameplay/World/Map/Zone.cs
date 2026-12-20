@@ -297,12 +297,15 @@ namespace CavesOfOoo.Core
         {
             var ac=a==null?null:GetEntityCell(a); var bc=b==null?null:GetEntityCell(b);
             if(ac==null || bc==null || ac.Level!=bc.Level || a==b) return false;
+            if (a.HasPart<CargoWreckPart>() || b.HasPart<CargoWreckPart>()) return false;
             if(a.GetPart<MultiCellPilotPropPart>()?.IsStationary==true
                 || b.GetPart<MultiCellPilotPropPart>()?.IsStationary==true) return false;
             if(!CanPlaceFootprint(a,bc.X,bc.Y,ignoring:b) || !CanPlaceFootprint(b,ac.X,ac.Y,ignoring:a)) return false;
             var nextA=GetOccupiedCells(a,bc.X,bc.Y);var nextB=GetOccupiedCells(b,ac.X,ac.Y);
             foreach(var x in nextA) foreach(var y in nextB) if(x==y) return false;
             var oldA=GetOccupiedCells(a);var oldB=GetOccupiedCells(b);
+            CargoSledSupport.Separate(a);
+            CargoSledSupport.Separate(b);
             UnprojectPool(a,b);UnprojectPool(b,a);
             _spatial?.Unregister(a);_spatial?.Unregister(b);
             ac.RemoveObject(a);bc.RemoveObject(b);bc.AddObject(a);ac.AddObject(b);
@@ -348,6 +351,7 @@ namespace CavesOfOoo.Core
             var ac = actor == null ? null : GetEntityCell(actor);
             var lc = load == null ? null : GetEntityCell(load);
             if (ac == null || lc == null || actor == load || destination == null || destination == this
+                || load.HasPart<SledLoadPart>() || load.GetPart<CargoSledPart>()?.Load != null
                 || actorTarget == null || loadTarget == null || actorTarget == loadTarget
                 || ac.Level!=WalkLevel.Ground || lc.Level!=WalkLevel.Ground || actorTarget.IsFoundation || loadTarget.IsFoundation
                 || actorTarget.ParentZone != destination || loadTarget.ParentZone != destination
@@ -498,6 +502,7 @@ namespace CavesOfOoo.Core
 
         private bool PlaceEntity(Entity entity,Cell cell)
         {
+            if (entity.HasPart<CargoWreckPart>() && GetEntityCell(entity) is { } site && site != cell) return false;
             int x=cell.X,y=cell.Y;
             if ((HasMossreach || HasSporewalk || HasSpringwell || HasGleanbank || HasHeadgate || HasBellflower || HasStubble || HasWillowbank || HasSprayfall || HasHeartwood || HasBuildingBlocks || HasRimBank || HasLoamyard || (HasDunePass || HasWaystation || HasFirebreak || HasSaltShelf) &&
                 (entity.BlueprintName is "Sand" or "DuneCrest")) &&
@@ -528,6 +533,7 @@ namespace CavesOfOoo.Core
             {
                 UnprojectPool(entity);
                 _spatial?.Unregister(entity);
+                if (oldCell != cell) CargoSledSupport.Separate(entity);
                 oldCell.RemoveObject(entity);
             }
 
@@ -572,10 +578,12 @@ namespace CavesOfOoo.Core
         public bool RemoveEntity(Entity entity)
         {
             if ((HasDunePass || HasWaystation || HasFirebreak || HasSaltShelf || HasMossreach || HasSporewalk || HasSpringwell || HasGleanbank || HasHeadgate || HasBellflower || HasStubble || HasWillowbank || HasSprayfall || HasHeartwood || HasBuildingBlocks || HasRimBank || HasLoamyard) && entity!=null && GetEntityCell(entity)?.IsFoundation==true) return false;
+            if (entity?.HasPart<CargoWreckPart>() == true && entity.GetPart<ContainerPart>()?.Contents?.Count > 0) return false;
             // Un-project first: the cell lookup still works here.
             UnprojectPool(entity);
             if (_entityCells.TryGetValue(entity, out Cell cell))
             {
+                CargoSledSupport.Separate(entity);
                 var oldBody=GetOccupiedCells(entity);
                 bool hasFootprint=entity.HasPart<SpatialFootprintPart>();
                 _spatial?.Unregister(entity);

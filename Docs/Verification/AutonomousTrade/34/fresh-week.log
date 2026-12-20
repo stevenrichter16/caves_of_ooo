@@ -1,0 +1,42 @@
+NUnitLite 3.14.0 (.NET Standard 2.0)
+Copyright (c) 2023 Charlie Poole, Rob Prouse
+
+Runtime Environment
+   OS Version: macOS 26.0.0
+  CLR Version: 10.0.5
+
+Test Files
+    /private/tmp/trade-constrained.gPJlOp3p/bin/Debug/net8.0/EditModeRunner.dll
+
+Test Discovery
+  Start time: 2026-12-20 08:27:24Z
+    End time: 2026-12-20 08:27:24Z
+    Duration: 0.055 seconds
+
+Test Filters
+    Where: method == OrdinaryFirstWeekKeepsThePlayerAndAllEligibleDeliveries
+
+=> CavesOfOoo.Tests.TradeFoundingTests.OrdinaryFirstWeekKeepsThePlayerAndAllEligibleDeliveries(9,6)
+Seed 9 sill-quillhold 4/4/4 None  (96) · cinderhold-gantry 4/4/4 None  (500) · sill-gantry 3/3/3 None  (500) · sill-tally 4/4/3 None  (492) · tally-wellmeet 4/3 None Loaded · tally-marrowstye 3/3/3 None 99 (100) 
+=> CavesOfOoo.Tests.TradeFoundingTests.OrdinaryFirstWeekKeepsThePlayerAndAllEligibleDeliveries(10,4)
+Seed 10 sill-quillhold held Danger · cinderhold-gantry 4/4/4 None  (500) · sill-gantry held Danger · sill-tally 4/4/3 None  (492) · tally-wellmeet 4/3 None Loaded · tally-marrowstye 3/3/3 None 99 (100) RoadHold:sill-quillhold=Danger RoadHold:sill-gantry=Danger
+=> CavesOfOoo.Tests.TradeFoundingTests.OrdinaryFirstWeekKeepsThePlayerAndAllEligibleDeliveries(13,6)
+Seed 13 sill-quillhold 4/4/4 None  (96) · cinderhold-gantry 4/4/4 None  (500) · sill-gantry 3/3/3 None  (500) · sill-tally 4/4/3 None  (492) · tally-wellmeet 4/3 None Loaded · tally-marrowstye 3/3/3 None 99 (100) 
+=> CavesOfOoo.Tests.TradeFoundingTests.OrdinaryFirstWeekKeepsThePlayerAndAllEligibleDeliveries(16,4)
+Seed 16 sill-quillhold 4/4/4 None  (88) · cinderhold-gantry 4/4/4 None  (500) · sill-gantry 3/3/3 None  (500) · sill-tally 1/1/0 NoSurplus  (491) · tally-wellmeet held Danger · tally-marrowstye held missing RoadHold:tally-wellmeet=Danger
+=> CavesOfOoo.Tests.TradeFoundingTests.OrdinaryFirstWeekKeepsThePlayerAndAllEligibleDeliveries(20,4)
+Seed 20 sill-quillhold held NoWalk · cinderhold-gantry 4/4/4 None  (500) · sill-gantry held NoWalk · sill-tally 4/4/3 None  (492) · tally-wellmeet 4/3 None Loaded · tally-marrowstye 3/3/3 None 99 (100) RoadHold:sill-quillhold=NoWalk RoadHold:sill-gantry=NoWalk
+
+Run Settings
+    Number of Test Workers: 1
+    Work Directory: /private/tmp/trade-constrained.gPJlOp3p
+    Internal Trace: Off
+
+Test Run Summary
+  Overall result: Passed
+  Test Count: 5, Passed: 5, Failed: 0, Warnings: 0, Inconclusive: 0, Skipped: 0
+  Start time: 2026-12-20 08:27:24Z
+    End time: 2026-12-20 08:27:48Z
+    Duration: 23.403 seconds
+
+Results (nunit3) saved as /private/tmp/trade-constrained.gPJlOp3p/test.xml

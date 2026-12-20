@@ -1,0 +1,266 @@
+{
+  "extra": {
+    "SelectionRaw": [
+      "MendingRiteGrimoire|WardGleamGrimoire",
+      "PurifyWaterGrimoire|MendingRiteGrimoire"
+    ],
+    "stock": [
+      [
+        {
+          "blueprint": "Codex04",
+          "special": false,
+          "units": 1,
+          "document": "codex-04",
+          "skill": null,
+          "ink": null,
+          "broken": false,
+          "hp": null
+        },
+        {
+          "blueprint": "GrimoireCopy",
+          "special": false,
+          "units": 1,
+          "document": null,
+          "skill": "",
+          "ink": null,
+          "broken": false,
+          "hp": null
+        },
+        {
+          "blueprint": "InkVial",
+          "special": false,
+          "units": 5,
+          "document": null,
+          "skill": null,
+          "ink": 25,
+          "broken": false,
+          "hp": null
+        },
+        {
+          "blueprint": "MendingRiteGrimoire",
+          "special": true,
+          "units": 1,
+          "document": null,
+          "skill": "",
+          "ink": null,
+          "broken": false,
+          "hp": null
+        },
+        {
+          "blueprint": "PalimpsestSealTrinket",
+          "special": false,
+          "units": 1,
+          "document": null,
+          "skill": null,
+          "ink": null,
+          "broken": false,
+          "hp": null
+        },
+        {
+          "blueprint": "WardGleamGrimoire",
+          "special": true,
+          "units": 1,
+          "document": null,
+          "skill": "Spellcraft_WardGleam",
+          "ink": null,
+          "broken": false,
+          "hp": null
+        }
+      ],
+      [
+        {
+          "blueprint": "Codex04",
+          "special": false,
+          "units": 1,
+          "document": "codex-04",
+          "skill": null,
+          "ink": null,
+          "broken": false,
+          "hp": null
+        },
+        {
+          "blueprint": "GrimoireCopy",
+          "special": false,
+          "units": 1,
+          "document": null,
+          "skill": "",
+          "ink": null,
+          "broken": false,
+          "hp": null
+        },
+        {
+          "blueprint": "InkVial",
+          "special": false,
+          "units": 5,
+          "document": null,
+          "skill": null,
+          "ink": 25,
+          "broken": false,
+          "hp": null
+        },
+        {
+          "blueprint": "MendingRiteGrimoire",
+          "special": true,
+          "units": 1,
+          "document": null,
+          "skill": "",
+          "ink": null,
+          "broken": false,
+          "hp": null
+        },
+        {
+          "blueprint": "PalimpsestSealTrinket",
+          "special": false,
+          "units": 1,
+          "document": null,
+          "skill": null,
+          "ink": null,
+          "broken": false,
+          "hp": null
+        },
+        {
+          "blueprint": "PurifyWaterGrimoire",
+          "special": true,
+          "units": 1,
+          "document": null,
+          "skill": "",
+          "ink": null,
+          "broken": false,
+          "hp": null
+        }
+      ]
+    ]
+  },
+  "early": {
+    "SelectionRaw": [
+      "MendingRiteGrimoire|WardGleamGrimoire",
+      "WardGleamGrimoire|WateringGrimoire"
+    ],
+    "stock": [
+      [
+        {
+          "blueprint": "Codex04",
+          "special": false,
+          "units": 1,
+          "document": "codex-04",
+          "skill": null,
+          "ink": null,
+          "broken": false,
+          "hp": null
+        },
+        {
+          "blueprint": "GrimoireCopy",
+          "special": false,
+          "units": 1,
+          "document": null,
+          "skill": "",
+          "ink": null,
+          "broken": false,
+          "hp": null
+        },
+        {
+          "blueprint": "InkVial",
+          "special": false,
+          "units": 5,
+          "document": null,
+          "skill": null,
+          "ink": 25,
+          "broken": false,
+          "hp": null
+        },
+        {
+          "blueprint": "MendingRiteGrimoire",
+          "special": true,
+          "units": 1,
+          "document": null,
+          "skill": "",
+          "ink": null,
+          "broken": false,
+          "hp": null
+        },
+        {
+          "blueprint": "PalimpsestSealTrinket",
+          "special": false,
+          "units": 1,
+          "document": null,
+          "skill": null,
+          "ink": null,
+          "broken": false,
+          "hp": null
+        },
+        {
+          "blueprint": "WardGleamGrimoire",
+          "special": true,
+          "units": 1,
+          "document": null,
+          "skill": "Spellcraft_WardGleam",
+          "ink": null,
+          "broken": false,
+          "hp": null
+        }
+      ],
+      [
+        {
+          "blueprint": "Codex04",
+          "special": false,
+          "units": 1,
+          "document": "codex-04",
+          "skill": null,
+          "ink": null,
+          "broken": false,
+          "hp": null
+        },
+        {
+          "blueprint": "GrimoireCopy",
+          "special": false,
+          "units": 1,
+          "document": null,
+          "skill": "",
+          "ink": null,
+          "broken": false,
+          "hp": null
+        },
+        {
+          "blueprint": "InkVial",
+          "special": false,
+          "units": 5,
+          "document": null,
+          "skill": null,
+          "ink": 25,
+          "broken": false,
+          "hp": null
+        },
+        {
+          "blueprint": "PalimpsestSealTrinket",
+          "special": false,
+          "units": 1,
+          "document": null,
+          "skill": null,
+          "ink": null,
+          "broken": false,
+          "hp": null
+        },
+        {
+          "blueprint": "WardGleamGrimoire",
+          "special": true,
+          "units": 1,
+          "document": null,
+          "skill": "Spellcraft_WardGleam",
+          "ink": null,
+          "broken": false,
+          "hp": null
+        },
+        {
+          "blueprint": "WateringGrimoire",
+          "special": true,
+          "units": 1,
+          "document": null,
+          "skill": "Hydromancy_ConjureRain",
+          "ink": null,
+          "broken": false,
+          "hp": null
+        }
+      ]
+    ]
+  }
+}
