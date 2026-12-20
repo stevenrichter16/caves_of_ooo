@@ -48,6 +48,8 @@ Coordinates start at (0,0) in the northwest. An uppercase letter is awaiting a v
 
 ### Address review after the Overwrit
 
+[Ten Concord town concepts](DesignLab/ConcordWest/README.md) explore the Hedgerow wilderness at (9,14) west of Tally. This is a design study only. The seed 65 review count and playable coverage stay unchanged.
+
 The playtest map above records visits. Track the **current ground graphics** and **working upper routes** separately for each address below. Start with fresh seed 65, then check alternate layouts on other seeds. Tie each verified entry to a comparison and a movement test. Retain each address until both questions are settled. Count a protected flat site explicitly and explain the exception. Preserve already visited worlds.
 
 | Overwrit area | World addresses (x,y) | Ground comparison | Upper routes |
