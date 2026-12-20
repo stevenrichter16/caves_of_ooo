@@ -164,48 +164,48 @@ namespace CavesOfOoo.Tests
             using var sheet=(System.IDisposable)System.Activator.CreateInstance(art,
                 flags|BindingFlags.Public,null,new object[]{z},null);
             var draw=art.GetMethod("BuildingAt",flags);
-            object Layer(Cell target,string key,bool back=true)
+            object Layer(Cell target,string key)
             {
-                var row=draw.Invoke(sheet,new object[]{target,back});
+                var row=draw.Invoke(sheet,new object[]{target});
                 return row.GetType().GetField(key,flags).GetValue(row);
             }
-            var panel=z.GetReadOnlyEntities().Single(e=>e.BlueprintName=="CampAwning" &&
-                z.LevelOf(e)==High && e.GetIntProperty("Building.Trade")>0);
-            var gable=z.GetEntityCell(panel);
-            var ground=z.GetCell(gable.X,gable.Y);
-            ground.Explored=ground.IsVisible=gable.Explored=gable.IsVisible=true;
-            var ceiling=Layer(gable,"Overhead");
-            var boards=Layer(gable,"Floor");
+            var tiles=z.GetReadOnlyEntities().Where(e=>e.BlueprintName=="CampAwning" &&
+                z.LevelOf(e)==High).Select(z.GetEntityCell).ToList();
+            Assert.False(tiles.Any(c=>c.Objects.Any(e=>e.GetIntProperty("Building.Trade")!=0)));
+            var room=tiles.First(c=>tiles.Contains(z.GetCell(c.X+1,c.Y,High)) &&
+                z.GetCell(c.X+1,c.Y-1,High)?.Objects.Any(o=>o.BlueprintName=="StoneWall")==true);
+            var panel=room.Objects.Single(o=>o.BlueprintName=="CampAwning");
+            var ground=z.GetCell(room.X,room.Y);
+            ground.Explored=ground.IsVisible=room.Explored=room.IsVisible=true;
+            var ceiling=Layer(room,"Overhead");
+            var boards=Layer(room,"Floor");
             Assert.NotNull(ceiling);
             Assert.NotNull(boards);
             Assert.AreNotSame(ceiling,boards);
-            Assert.NotNull(Layer(gable,"Detail"));
-            Assert.IsNull(Layer(gable,"Detail",false));
-            Assert.AreSame(ceiling,Layer(gable,"Overhead"));
+            Assert.AreSame(ceiling,Layer(room,"Overhead"));
             ground.IsVisible=false;
-            Assert.IsNull(Layer(gable,"Overhead"));
+            Assert.IsNull(Layer(room,"Overhead"));
             ground.IsVisible=true;
-            gable.IsVisible=false;
-            Assert.IsNull(Layer(gable,"Floor"));
-            gable.IsVisible=true;
+            room.IsVisible=false;
+            Assert.IsNull(Layer(room,"Floor"));
+            room.IsVisible=true;
             panel.GetPart<DestructiblePart>().HP=1;
-            Assert.AreNotSame(ceiling,Layer(gable,"Overhead"));
-            Assert.AreSame(boards,Layer(gable,"Floor"));
+            Assert.AreNotSame(ceiling,Layer(room,"Overhead"));
+            Assert.AreSame(boards,Layer(room,"Floor"));
             DestructionSystem.Destroy(panel,null,z,"test");
-            Assert.IsNull(Layer(gable,"Overhead"));
-            Assert.IsNull(Layer(gable,"Detail"));
-            Assert.AreSame(boards,Layer(gable,"Floor"));
-            var next=z.GetCell(gable.X+1,gable.Y,High);
+            Assert.IsNull(Layer(room,"Overhead"));
+            Assert.AreSame(boards,Layer(room,"Floor"));
+            var next=z.GetCell(room.X+1,room.Y,High);
             var stone=z.GetCell(next.X,next.Y-1,High);
             z.GetCell(next.X,next.Y).IsVisible=z.GetCell(next.X,next.Y).Explored=true;
             next.Explored=next.IsVisible=true;
-            var pitch=Layer(next,"Overhead");
-            Assert.NotNull(pitch);
+            var shadeTile=Layer(next,"Overhead");
+            Assert.NotNull(shadeTile);
             DestructionSystem.Destroy(stone.Objects.Single(e=>e.BlueprintName=="StoneWall"),null,z,"test");
-            Assert.AreSame(pitch,Layer(next,"Overhead"));
+            Assert.AreSame(shadeTile,Layer(next,"Overhead"));
             Assert.True(ShadePart.CoversFromAbove(z,next));
             DestructionSystem.Destroy(next.Objects.Single(e=>e.BlueprintName=="Floor"),null,z,"test");
-            Assert.AreSame(pitch,Layer(next,"Overhead"));
+            Assert.AreSame(shadeTile,Layer(next,"Overhead"));
             Assert.IsNull(Layer(next,"Floor"));
         }
 
@@ -237,17 +237,16 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
-        public void SameKitBuildsAWiderPorchAndSurvivesOpenBays()
+        public void SameKitBuildsAWiderRoomAndSurvivesOpenBays()
         {
             using var scope=new DensityLootTestScope();
             var kit=typeof(Zone).Assembly.GetType("CavesOfOoo.Core.BuildingBlocks");
             var test=new Zone();
-            var label=kit.GetNestedType("Sign",BindingFlags.NonPublic);
-            var assemble=kit.GetMethod("Porch",BindingFlags.Static|BindingFlags.NonPublic);
+            var assemble=kit.GetMethod("Room",BindingFlags.Static|BindingFlags.NonPublic);
             System.Func<Entity,int,int,bool> add=(e,x,y)=>test.AddEntity(e,x,y);
-            Assert.True((bool)assemble.Invoke(null,new object[]{scope.Factory,10,6,5,4,System.Enum.Parse(label,"Aid"),add}));
+            Assert.True((bool)assemble.Invoke(null,new object[]{scope.Factory,9,5,add,new[]{"#######","#fffff#","#mmooo#","#mmooo#","#bbbbb#"}}));
             var entries=test.GetReadOnlyEntities();
-            Assert.AreEqual(5,entries.Count(e=>e.BlueprintName=="StoneWall"));
+            Assert.AreEqual(15,entries.Count(e=>e.BlueprintName=="StoneWall"));
             Assert.AreEqual(20,entries.Count(e=>e.BlueprintName=="Floor"));
             Assert.AreEqual(20,entries.Count(e=>e.BlueprintName=="CampAwning"));
             var remove=test.GetCell(11,7);
@@ -275,8 +274,11 @@ namespace CavesOfOoo.Tests
                 Assert.True(c.Objects.Single(e=>e.BlueprintName=="Floor").GetIntProperty("Building.Boards")>0);
                 Assert.True(ShadePart.CoversFromAbove(z,c));
             }
-            var hole=panels[4];
-            var bare=panels[6];
+            // Sorting an L-shaped work area by column no longer puts the
+            // middle of the aisle at index four. Use the actual interior with
+            // four covered neighbors, then step south onto the missing board.
+            var hole=panels.Single(c=>Steps.All(d=>panels.Contains(z.GetCell(c.X+d.dx,c.Y+d.dy,High))));
+            var bare=z.GetCell(hole.X,hole.Y+1,High);
             var roof=hole.Objects.Single(e=>e.BlueprintName=="CampAwning");
             var boards=bare.Objects.Single(e=>e.BlueprintName=="Floor");
             DestructionSystem.Destroy(roof,null,z,"test");
@@ -303,6 +305,7 @@ namespace CavesOfOoo.Tests
             Check(back);
             Assert.AreEqual(High,back.LevelOf(state.Player));
             Assert.True(MovementSystem.TryMove(state.Player,back,0,1));
+            Assert.AreSame(back.GetCell(bare.X,bare.Y,High),back.GetEntityCell(state.Player));
             Assert.True(ShadePart.CoversFromAbove(back,back.GetEntityCell(state.Player)));
         }
 

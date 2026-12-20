@@ -9,7 +9,7 @@ namespace CavesOfOoo.Core
         const string ProduceMarker = "Morrowfast.ProducePorch";
 
         public bool HasProducePorch { get; private set; }
-        public bool HasBuildingBlocks => HasSkycup || HasProducePorch || HasFarmstead;
+        public bool HasBuildingBlocks => HasSkycup || HasProducePorch || HasFarmstead || HasWaypost;
 
         // A retaining course on the west bank follows the bend upstream of
         // the bridge. Its southern lip stops short of Nell's entire haul lane.
@@ -91,7 +91,12 @@ namespace CavesOfOoo.Core
                 label.DisplayName = "produce crate";
                 if (crate.GetPart<ExaminablePart>() is ExaminablePart look)
                     look.Text = "A dry place to leave produce. Pell buys hearthbulbs at the counter by the bridge.";
-                if (!BuildingBlocks.Porch(factory,12,8,5,3,BuildingBlocks.Sign.Produce,Place) ||
+                if (!BuildingBlocks.Room(factory,12,7,Place,
+                    "######",
+                    "#oooo#",
+                    "#ommo#",
+                    "oooooo",
+                    "###o##") ||
                     !Place(crate,15,9)) return;
 
                 // Check the completed structure from each landing on its own,

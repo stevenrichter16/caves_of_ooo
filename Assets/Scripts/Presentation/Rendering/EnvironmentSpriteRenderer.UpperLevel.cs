@@ -16,7 +16,7 @@ namespace CavesOfOoo.Rendering
         // Structural owners and actors can share a cell. Sort local building
         // layers together between the platform and the character sprites.
         private GameObject buildingRoot;
-        private Tilemap planks,frames,roofing,signage;
+        private Tilemap planks,roofing,damage;
         private readonly HashSet<Vector3Int> buildingCells=new HashSet<Vector3Int>();
 
         private void BeginBuildingLayers()
@@ -34,9 +34,8 @@ namespace CavesOfOoo.Rendering
                 return map;
             }
             planks=Layer("Boards and masonry",0);
-            frames=Layer("Posts",1);
-            roofing=Layer("Roof sections",2);
-            signage=Layer("Trade signs",3);
+            roofing=Layer("Interior cover",1);
+            damage=Layer("Masonry damage",2);
         }
 
         private void EndBuildingLayers()
@@ -46,36 +45,23 @@ namespace CavesOfOoo.Rendering
             if(Application.isPlaying)Destroy(buildingRoot);else DestroyImmediate(buildingRoot);
             buildingRoot=null;
             buildingCells.Clear();
-            planks=frames=roofing=signage=null;
+            planks=roofing=damage=null;
         }
 
         private void DrawBuilding(Cell deck,Vector3Int pos,Color tint,ref Entity owner)
         {
-            ArchwayArt.Layers layers=default;
-            Tile wall=null;
-            if(deck!=null)
-            {
-                int x=deck.X,y=deck.Y;
-                bool back=upperZone.GetCell(x,y-1) is { IsVisible:true,Explored:true } &&
-                    upperZone.GetCell(x,y-1,WalkLevel.Upper) is { IsVisible:true,Explored:true };
-                layers=upperArt.BuildingAt(deck,back);
-                if(owner?.BlueprintName=="StoneWall" || (upperZone.HasProducePorch || upperZone.HasFarmstead) && owner?.BlueprintName=="Rubble")
-                {
-                    wall=(upperZone.HasProducePorch || upperZone.HasFarmstead) ? upperArt.PorchWall(owner) : _peatWorks?.UpperBody(owner);
-                    if(wall)owner=null;
-                }
-                if(BuildingBlocks.Flooring(owner)!=BuildingBlocks.Deck.None ||
-                   BuildingBlocks.Roofing(owner)!=BuildingBlocks.Roof.None)owner=null;
-            }
-            // Only touch all four maps for a real module or a former one
-            // that must disappear because of fog, damage or removal.
-            if(wall || layers.Floor || layers.Post || layers.Overhead || layers.Detail)
+            var layers=upperArt.BuildingAt(deck);
+            var wall=layers.Wall ? _peatWorks?.RoomWall(deck) : null;
+            if(owner?.BlueprintName is "StoneWall" or "Rubble" ||
+                BuildingBlocks.Flooring(owner)!=BuildingBlocks.Deck.None ||
+                BuildingBlocks.Roofing(owner)!=BuildingBlocks.Roof.None)owner=null;
+            if(wall || layers.Floor || layers.Overhead || layers.Damage)
                 buildingCells.Add(pos);
             else if(!buildingCells.Remove(pos))return;
-            PutUpper(planks,pos,wall ?? layers.Floor,tint);
-            PutUpper(frames,pos,layers.Post,tint);
+            // Town stone already has a time-of-day palette.
+            PutUpper(planks,pos,wall ?? layers.Floor,wall ? Color.white : tint);
             PutUpper(roofing,pos,layers.Overhead,tint);
-            PutUpper(signage,pos,layers.Detail,tint);
+            PutUpper(damage,pos,layers.Damage,tint);
         }
 
         private void BeginUpperFloor(Zone zone)
@@ -147,7 +133,9 @@ namespace CavesOfOoo.Rendering
                 bool span=plan.TrySupport(x,y,out var support) && support==UpperSupport.Span;
                 bool rimBack=!span && y>0 && !plan.TrySupport(x,y-1,out _);
                 bool hasCut=upperArt.Cuts.TryGetValue(pair.Key,out var cut);
-                if (dirty!=null && !(hasCut && dirty.Contains(y*Zone.Width+cut.stairX)) && !(changed && span) && !((rimBack || buildingRoot) && dirty.Contains((y-1)*Zone.Width+x)) && !dirty.Contains(y*Zone.Width+x)
+                if (dirty!=null && !(hasCut && dirty.Contains(y*Zone.Width+cut.stairX)) && !(changed && span) && !((rimBack || buildingRoot) && dirty.Contains((y-1)*Zone.Width+x))
+                    && !(buildingRoot && (dirty.Contains((y+1)*Zone.Width+x) ||
+                        x>0 && dirty.Contains(y*Zone.Width+x-1) || x+1<Zone.Width && dirty.Contains(y*Zone.Width+x+1))) && !dirty.Contains(y*Zone.Width+x)
                     && !(clothChanged && upperArt.UnderAwning(x,y))) continue;
                 var baseCell=upperZone.GetCell(x,y);
                 var deck=upperZone.GetCell(x,y,WalkLevel.Upper);
@@ -187,7 +175,9 @@ namespace CavesOfOoo.Rendering
                 {
                     // This yard has separate tied and empty sacks. The common
                     // bag frame would hide changes to the actual contents.
-                    if(upperZone.HasFarmstead && owner.BlueprintName is "Cistern" or "BerryBush" or "Oven" or "SpreadWaysideCook")
+                    if(upperZone.HasWaypost && owner.BlueprintName is "SalvagedTimber" or "Cistern" or "Waterskin" or "BerryBush" or "WovenBasket" or "HealingTonic")
+                        tile=upperArt.Item(owner);
+                    else if(upperZone.HasFarmstead && owner.BlueprintName is "Cistern" or "BerryBush" or "Oven" or "SpreadWaysideCook")
                         tile=upperArt.Item(owner);
                     else tile=(upperZone.HasSupplyYard || upperZone.HasHeadgate || upperZone.HasGleanbank || upperZone.HasBellflower || upperZone.HasStubble || upperZone.HasWillowbank) && owner.BlueprintName=="Sack"
                         ? upperArt.Item(owner) : _peatWorks?.UpperBody(owner);

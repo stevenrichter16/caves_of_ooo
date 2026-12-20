@@ -104,6 +104,11 @@ namespace CavesOfOoo.Core
                 var wallCell = target.HasTag("Wall") ? zone?.GetEntityCell(target) : null;
                 if (wallCell != null)
                     ZoneRenderHooks.MarkCellDirty(wallCell, "Wall damage");
+                else if (target.BlueprintName is "GleanersBuckledWicket" or "SpreadFieldGate")
+                {
+                    if (CrateDamage(part.HP,part.MaxHP)!=CrateDamage((long)part.HP+applied,part.MaxHP))
+                        ZoneRenderHooks.MarkCellDirty(zone?.GetEntityCell(target),"Wicket damage");
+                }
                 else if (target.BlueprintName=="Crate" && zone?.LevelOf(target)==WalkLevel.Upper)
                 {
                     if (CrateDamage(part.HP,part.MaxHP)!=CrateDamage((long)part.HP+applied,part.MaxHP))

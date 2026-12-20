@@ -23,9 +23,9 @@ namespace CavesOfOoo.Rendering
         readonly FlatPixelFallbackCatalog selector;
         public const string ConjuredFlowersResourcePath="Sprites/Live16x24/conjured-flowers";
         readonly Tile[] turf, road, hedges, tree, berry, bush, flowers, conjured, signpost, fieldSoil, fieldRows, plainWalls, reeds;
-        // Only the default catalog may load the optional kitchen sheets.
+        // Only the default catalog may load optional local artwork.
         // Explicitly injected atlases keep their own resource boundaries.
-        bool allowKitchen;
+        bool allowLocalArt;
         FlatPixelEastKitchenCatalog kitchen;
         readonly Tile[] shelterWall;
         bool disposed;
@@ -52,7 +52,7 @@ namespace CavesOfOoo.Rendering
                 Resources.Load<Texture2D>(FlatPixelEastKitchenCatalog.ResourcePath),
                 Resources.Load<Texture2D>(ConjuredFlowersResourcePath),
                 Resources.Load<Texture2D>(FlatPixelOpeningArtCatalog.AnchorsResourcePath),
-                Resources.Load<Texture2D>(FlatPixelEastFixtureCatalog.CellarResourcePath),borrowedSelector){ allowKitchen = borrowedSelector != null; }
+                Resources.Load<Texture2D>(FlatPixelEastFixtureCatalog.CellarResourcePath),borrowedSelector){ allowLocalArt = borrowedSelector != null; }
 
         /// <summary>Independent optional groups: Sill turf0–3 of9, opening road16/17 of21,
         /// sixteen hedge masks, north Tree0 of4, base Bush5 of10. Null/wrong-sized
@@ -174,15 +174,106 @@ namespace CavesOfOoo.Rendering
                 tile = shelterWall[0];
                 return true;
             }
-            if (!allowKitchen) return false;
+            if (!allowLocalArt) return false;
             kitchen ??= new FlatPixelEastKitchenCatalog();
             return kitchen.TryResolve(owner,out tile);
+        }
+
+        // The hinge repair is independent of impact damage. Both survive Continue.
+        Texture2D wicketSheet;
+        Tile[] wickets;
+        bool Wicket(Zone zone,int x,int y,Entity e,out Tile tile)
+        {
+            tile=null;
+            if(!allowLocalArt || !IsSupportedZone(zone) || !Placed(zone,zone.GetCell(x,y),e) || !Plain(e)
+                || Owned<DoorPart>(e) is not DoorPart door || !string.IsNullOrEmpty(door.OwnerId)
+                || Owned<DestructiblePart>(e) is not DestructiblePart hp || hp.Gone || hp.HP<=0 || hp.MaxHP<=0
+                || e.HasPart<LockPart>() || e.HasPart<SpatialFootprintPart>()
+                || Owned<RenderPart>(e).RenderString!=(door.IsClosed ? "+" : "/")) return false;
+            bool bent=false;
+            if(e.BlueprintName=="GleanersBuckledWicket")
+            {
+                if(Owned<RepairablePart>(e) is not {PortableEquipment:false,RecipeId:"timber-wicket-hinge"}) return false;
+                bent=RepairablePart.BlocksFunction(e);
+            }
+            if(wickets==null)
+            {
+                wicketSheet=new Texture2D(Width*12,Height,TextureFormat.RGBA32,false)
+                {
+                    name="Field wicket",filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp,
+                    hideFlags=HideFlags.HideAndDontSave
+                };
+                var pixels=new Color32[Width*12*Height];
+                for(int i=0;i<12;i++) DrawWicket(pixels,i);
+                wicketSheet.SetPixels32(pixels);
+                wicketSheet.Apply(false,true);
+                wickets=Frames(wicketSheet,12,0,12);
+            }
+            int wear=DestructionSystem.CrateDamage(hp.HP,hp.MaxHP);
+            tile=wickets[(bent ? 0 : door.IsClosed ? 4 : 8)+wear];
+            return true;
+        }
+
+        static void DrawWicket(Color32[] sheet,int frame)
+        {
+            int wear=frame%4;
+            bool broken=frame<4,open=frame>=8;
+            void Dot(int x,int y,int tint,byte alpha=255)
+            {
+                sheet[frame*Width+x+y*Width*12]=new Color32((byte)(tint>>16),(byte)(tint>>8),(byte)tint,alpha);
+            }
+            // Chopped oak posts with end grain, a cast foot shadow and iron straps.
+            for(int i=0;i<2;i++)
+            {
+                int x=i*13;
+                for(int u=0;u<3;u++)
+                {
+                    Dot(x+u,2,0x21180e,104);
+                    for(int y=3;y<=17;y++) Dot(x+u,y,u==2 || y==3 ? 0x372116 :
+                        y==17 ? 0x59341a : y==16 ? 0xe8bf73 : u==0 ? 0xb57b36 : 0x815127);
+                }
+                Dot(x+1,16,0xce9443);
+                Dot(x,4,0x654328);
+                if(i==1 && wear>=2) { Dot(x,13,0x372315);Dot(x+1,12,0xe2ac5c); }
+            }
+            for(int u=3;u<=12;u++)
+            {
+                if(open && u>5) break;
+                int drop=broken ? (u-3)/2 : 0;
+                if(!open) Dot(u,2,0x2c1b13,66);
+                int x=u;
+                if((u-3)%3==0 && (wear<2 || u!=9))
+                {
+                    for(int j=5;j<=14;j++)Dot(x,j-drop,j==14 ? 0xf0be67 : j==5 ? 0x36221a : 0x764121);
+                    if(x<12)for(int j=5;j<=14;j++)Dot(x+1,j-drop,0x51321c);
+                }
+                for(int rail=7;rail<=12;rail+=5)
+                {
+                    if(rail==12 && (wear>=1 && u>=8 && u<=9 || wear>=2 && u==10))continue;
+                    if(rail==7 && wear==3 && u>=6 && u<=10)continue;
+                    int y=rail-drop+(open ? 4*(u-3) : 0);
+                    Dot(x,y-1,0x301a11);
+                    Dot(x,y,0xa46527);
+                    Dot(x,y+1,0xe1a455);
+                }
+                if(!open && wear<3)Dot(x,7+(u-3)*5/9-drop,0xc8863d);
+            }
+            for(int h=0;h<2;h++)
+            {
+                int y=7+h*5;
+                for(int i=1;i<5;i++)Dot(i,y,0x353432);
+                Dot(2,y,0xc2c7ad);
+                Dot(3,y,0x787a69);
+            }
+            if(broken) { Dot(12,12,0x362214);Dot(12,11,0xc2813c); }
+            else if(!open){Dot(12,11,0x34281c);Dot(13,11,0xe2c477);}
         }
 
         public bool TryResolveForeground(Zone zone,int x,int y,Entity owner,out Tile tile)
         {
             tile=null;if(!ReadyCell(zone,x,y,out _)||!Selected(zone,x,y,owner))return false;
             if(Wayside(zone,owner,x,y,out tile))return true;
+            if(owner.BlueprintName is "GleanersBuckledWicket" or "SpreadFieldGate") return Wicket(zone,x,y,owner,out tile);
             if(owner.BlueprintName=="Reeds")
             {
                 if(reeds==null||!IsSupportedZone(zone)||!IsEligibleReed(owner))return false;
@@ -490,7 +581,7 @@ namespace CavesOfOoo.Rendering
             }
             return result;
         }
-        public void Dispose(){if(disposed)return;disposed=true;Release(turf);Release(road);Release(hedges);Release(tree);Release(berry);Release(bush);Release(flowers);Release(conjured);Release(signpost);Release(fieldSoil);Release(fieldRows);Release(plainWalls);Release(reeds);Release(shelterWall);kitchen?.Dispose();}
+        public void Dispose(){if(disposed)return;disposed=true;Release(turf);Release(road);Release(hedges);Release(tree);Release(berry);Release(bush);Release(flowers);Release(conjured);Release(signpost);Release(fieldSoil);Release(fieldRows);Release(plainWalls);Release(reeds);Release(shelterWall);Release(wickets);if(wicketSheet)Destroy(wicketSheet);kitchen?.Dispose();}
         static void Release(Tile[] tiles){if(tiles==null)return;foreach(var tile in tiles)if(tile!=null){Destroy(tile.sprite);Destroy(tile);}}
         static void Destroy(Object value){if(value==null)return;if(Application.isPlaying)Object.Destroy(value);else Object.DestroyImmediate(value);}
     }

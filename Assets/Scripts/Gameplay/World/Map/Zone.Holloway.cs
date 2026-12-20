@@ -134,22 +134,12 @@ namespace CavesOfOoo.Core
                 }
                 if(kitchen)
                 {
-                    // Reuse the existing stone back wall. Leave the serving
-                    // edge open for a customer on the stair landing.
-                    for(int i=-4;i<=0;i++)
-                    for(int j=-1;j<=0;j++)
-                    {
-                        bool left=i==-4,right=i==0,front=j==0;
-                        var panel=BuildingBlocks.RoofBlock(factory,BuildingBlocks.Panel(left,right,i==-2,!front,front),
-                            BuildingBlocks.Sign.None);
-                        if(panel==null) return false;
-                        // The oven is a layer-one fixture. Draw the eaves on their
-                        // own building map without claiming the oven's Look target.
-                        panel.GetPart<RenderPart>().RenderLayer=0;
-                        if(!Place(BuildingBlocks.FloorBlock(factory,front ? BuildingBlocks.Deck.Sill : BuildingBlocks.Deck.Boards,
-                           BuildingBlocks.Post(left,right,front),BuildingBlocks.Sign.None),x+i,y+j) ||
-                           !Place(panel,x+i,y+j)) return false;
-                    }
+                    // Build around the two surviving stones. The oven opens
+                    // onto a brick service aisle between the orchard and cook.
+                    if(!BuildingBlocks.Room(factory,x-5,y-2,Place,
+                        " ##  #",
+                        " bbbbb",
+                        "##bbmo") || !Place(factory.CreateEntity("Chair"),x-3,y-1))return false;
                     foreach(var (dx,dy) in new[]{(-7,-3),(-5,-3),(-8,0),(-6,0)})
                         if(!Place(factory.CreateEntity("BerryBush"),x+dx,y+dy)) return false;
                     if(!Place(factory.CreateEntity("Cistern"),x-6,y-2)) return false;
@@ -159,7 +149,11 @@ namespace CavesOfOoo.Core
                     var skin=factory.CreateEntity("Waterskin");
                     if(skin?.GetPart<WaterskinPart>() is not WaterskinPart bottle) return false;
                     bottle.Charges=0;
-                    if(!BuildingBlocks.Porch(factory,x-1,y-4,5,3,BuildingBlocks.Sign.Produce,Place) ||
+                    if(!BuildingBlocks.Room(factory,x-1,y-5,Place,
+                        "#####",
+                        "#ooo#",
+                        "#omoo",
+                        "#oo# ") ||
                        !Place(factory.CreateEntity("Cistern"),x+4,y-2) || !Place(skin,x+3,y-2) ||
                        !Place(factory.CreateEntity("WovenBasket"),x,y-3)) return false;
                 }
@@ -174,7 +168,8 @@ namespace CavesOfOoo.Core
                     high.Contains(GetCell(c.X,c.Y-1,top)) || high.Contains(GetCell(c.X,c.Y+1,top));
                 foreach(var c in UpperCells)
                 {
-                    if(!high.Contains(c) && (!c.BlocksMovement() || !Beside(c))) return false;
+                    if(!high.Contains(c) && (!c.BlocksMovement() ||
+                       !Beside(c) && !c.Objects.Exists(o=>o.BlueprintName=="StoneWall")))return false;
                     if(!plan.TryStair(c.X,c.Y,out var f)) continue;
                     var foot=GetCell(f.x,f.y);
                     if(!high.Contains(c) || !low.Contains(foot) || !low.Contains(GetCell(2*f.x-c.X,2*f.y-c.Y)) ||

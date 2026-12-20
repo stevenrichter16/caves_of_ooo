@@ -154,6 +154,9 @@ namespace CavesOfOoo.Rendering
             return pct<=10?5:pct<=25?4:pct<=50?3:pct<=75?2:1;
         }
 
+        // Reuse the town atlas, including its dusk pages. No second wall sheet.
+        internal Tile RoomWall(Cell c) => At(PeatWorksPalette.WallFrame(c.X,c.Y,ArchwayArt.RoomMask(c)));
+
         internal Tile UpperBody(Entity e) => e.BlueprintName switch
         {
             "OverwritNewGrowth" when verge.Active && e.SpatialZone?.HasRimBank==true &&
@@ -161,6 +164,8 @@ namespace CavesOfOoo.Rendering
                 => At(PeatWorksPalette.VergeSprig+((int)verge.Kind-1)*8+Pattern(shoot.X,shoot.Y)%8),
             "TankBrocchinia" when summit!=Formation.None && e.SpatialZone?.GetEntityCell(e) is Cell cup
                 => At(PeatWorksPalette.Cup+Pattern(cup.X,cup.Y)%4),
+            "Bed" when e.HasPart<BedPart>() => At(PeatWorksPalette.Cot),
+            "Chair" when e.HasPart<ChairPart>() => At(PeatWorksPalette.Seat),
             "StoneWall" when summit!=Formation.None => At(PeatWorksPalette.Windbreak+WindbreakDamage(e)),
             "Rubble" when summit!=Formation.None => At(PeatWorksPalette.Windbreak+6),
             "CharmFlowers" when flowerMeadow && e.SpatialZone is Zone z && z.HasBellflower &&

@@ -63,7 +63,7 @@ The [seed 65 inventory](Verification/WorldVisualPass/Wayside/AddressReview.md) r
 | Biome | Addresses to check | Previously sampled | Ground graphics review | Playable height review |
 |---|---:|---:|---|---|
 | [Grovelands](Verification/WorldVisualPass/Wayside/AddressReview.md#grovelands) | 43 | 39 | [Seven Tendril Fens](Verification/WorldVisualPass/Stillwater/README.md), [thirteen Groves](Verification/WorldVisualPass/Bough/README.md), [eleven Fruiting Walls](Verification/WorldVisualPass/Bract/README.md), [six Composting Fields](Verification/WorldVisualPass/Windrow/README.md) and [three cave mouths](Verification/WorldVisualPass/Cairn/README.md) compared at desktop zoom. [Woven Doll and Cinderhold](Verification/WorldVisualPass/Bower/README.md) compared. [Morrowfast](Verification/WorldVisualPass/Spindle/bridge.png) compared. | 43 revisited. The protected grove at (1,6) stays flat. Opening inventory had 19 raised and 24 flat. |
-| [Spread](Verification/WorldVisualPass/Wayside/AddressReview.md#spread) | 142 | 16 | [Four northern farms](Verification/WorldVisualPass/Holloway/README.md) | Five banks walked at four addresses. 138 addresses remain. |
+| [Spread](Verification/WorldVisualPass/Wayside/AddressReview.md#spread) | 142 | 16 | [Four northern farms](Verification/WorldVisualPass/Holloway/README.md), [the fork and the timber shed](Verification/WorldVisualPass/Waypost/README.md) | Seven raised areas at six addresses. 136 addresses remain. |
 | [Sodden](Verification/WorldVisualPass/Wayside/AddressReview.md#sodden) | 63 | 12 | Pending | 19 raised and 44 flat on seed 65. Play review pending. |
 | [Beating](Verification/WorldVisualPass/Wayside/AddressReview.md#beating) | 107 | 24 | Pending | 88 raised and 19 flat on seed 65. Play review pending. |
 | [Stump](Verification/WorldVisualPass/Wayside/AddressReview.md#stump) | 22 | 9 | Pending | 18 raised and 4 flat on seed 65. Play review pending. |
@@ -91,6 +91,16 @@ The [seed 65 inventory](Verification/WorldVisualPass/Wayside/AddressReview.md) r
 ### December 19 • Bower, Cinderhold and the Woven Doll
 
 [See the receiving yard, weapon rack and protected grove](Verification/WorldVisualPass/Bower/README.md). In Cinderhold (6,6) the existing mine settlement ground already rendered. Ten stocked yards fit on six fresh seeds. On seed 65, take the east stair, take or leave a tool on the rack and come down beside the office. Ground workshops and haul roads remain in use. The Woven Doll (1,6) now has woodland ground and a small bound figure. It stays flat. The Morrowfast (3,6) arrival is a reference only.
+
+### December 20 • Waypost, rooms with town walls
+
+[See the infirmary and the other rooms](Verification/WorldVisualPass/Waypost/README.md). Steven retired the peaked storefront, including multipart versions. Use the [current building handoff](BUILDING-SPRITE-HANDOFF.md) for all future structures. The infirmary has a bed, usable chair, supplies and three entrances. The same change reached the timber store, grain barn, orchard kitchen, Morrowfast produce room and summit shelters. Preserve saved collision and cover. Historical Joinery and Holloway pictures show earlier art.
+
+### December 19 • Waypost, the Old Road fork and the broken gate
+
+[Walks, comparisons and checks](Verification/WorldVisualPass/Waypost/README.md). On seed 65 the stop at (12,0) bridges both arms of a paved junction. The timber shed at (7,1) connects two sides of a hedge and stocks exactly what the remote wicket needs. Both retain their active ground routes. The existing paving, hedges and field tracks had the recent art. Replaced the placeholder at the hinge before adding the crossing. A rejected fifth bay exposed a ground pocket behind a strongbox. Check the entire reachable ground outside the new foundations on future passes.
+
+Six of 142 Spread addresses reviewed, 328 of the original 377 across regions still to review. Next inspect Fallow (8,1) and Flower Meadow (9,1), protecting the hunt and cave. Old Road forks and mills are conditional. Review other forms separately.
 
 ### December 19 • Holloway, northern Spread revision
 

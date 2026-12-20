@@ -18,7 +18,7 @@ namespace CavesOfOoo.Core
             var p=PendingHeadgate;
             PendingHeadgate=null;
             if(p?.Hedges==null || p.ZoneID!=ZoneID || UpperLayout!=null) return;
-            if(TryBakehouse(p,factory)) return;
+            if(TryBakehouse(p,factory) || TryWicketMill(p,factory)) return;
             var loads=new List<Entity>();
             var orchard=new List<Entity>();
             var route=new List<Cell>{GetCell(0,p.WestY),GetCell(Width-1,p.EastY),

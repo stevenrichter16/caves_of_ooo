@@ -77,8 +77,8 @@ Each row came from a fresh detached world at seed 65, with normal population, in
 | (9,0) | Hedgerow | 1 | 11 | 1 | 2 / 2 | [Compared](../Holloway/crossing.png) | [2 walked](../Holloway/README.md) |
 | (10,0) | Hedgerow | 0 | 0 | 0 | 0 / 0 | [Compared](../Holloway/kitchen.png) | [1 walked](../Holloway/README.md) |
 | (11,0) | FieldStrips | 1 | 0 | 0 | 0 / 0 | [Compared](../Holloway/east.png) | [1 walked](../Holloway/README.md) |
-| (12,0) | OldRoad | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
-| (7,1) | Hedgerow | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
+| (12,0) | OldRoad | 1 | 0 | 0 | 0 / 0 | [Compared](../Waypost/road.png) | [Both levels](../Waypost/README.md) |
+| (7,1) | Hedgerow | 0 | 0 | 0 | 0 / 0 | [Compared](../Waypost/shed.png) | [Both levels](../Waypost/README.md) |
 | (8,1) | Fallow | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (9,1) | FlowerMeadow | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (10,1) | FlowerMeadow | 0 | 0 | 0 | 0 / 0 | Pending | Pending |

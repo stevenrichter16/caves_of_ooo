@@ -1,29 +1,25 @@
 # Caves of Ooo • Building and terrain sprite handoff
 
-**Start with the footprint.** Every building in every biome is assembled from reusable wall, roof and floor or ground sprites on real cells. This applies to huts, houses, workshops, shelters and infrastructure at ground level and on raised ground. Never paint a whole building into one sprite or slice a finished illustration into tiles. An atlas may hold many independent parts.
+**Build rooms in plan view, like the towns and caves.** Steven retired the peaked storefront on December 19. This applies to every biome, including buildings on platforms. A façade assembled from individual pieces still fails the brief. Leave out the pitched silhouette, false front, built-in shop emblem and painted goods. Never paint a whole building or slice an illustration into tiles.
 
-**The quickest review** is to widen the building by a bay, then take out a roof panel and a different floor tile. The remaining parts must still fit. The opening changes cover on its own square. Removing the boards exposes the surface below them. The neighboring wall, doorway, other roof sections and stored goods keep their own state. If that requires repainting the entire house, split the design into smaller parts.
+![The Old Road infirmary seen from above](Verification/WorldVisualPass/Waypost/ward.png)
 
-![Two real desktop shelters, first aid on the left and timber on the right](Verification/WorldVisualPass/Joinery/Shelters.png)
+The room should explain its use when the player walks in. At the infirmary, the path from the west stairs to the cistern passes the bed, chair, chest and tonic. A third opening leads toward the bridge. The chair can be approached and the tonic can leave the room. Taking the tonic must leave its square empty of medicine.
 
-The white cross and medicine bundle mark first aid. The three cut log ends mark the timber store. The real supply crate sits beside each entrance. Use these as a readability check. A house in a different region should have its own materials, outline, work and approach. [See the playthrough and independent removal test](Verification/WorldVisualPass/Joinery/README.md).
-
-![Intact shelter, one missing roof section, then one missing floor tile in a different bay](Verification/WorldVisualPass/Joinery/Blocks.png)
-
-The left view shows the intact building. In the middle view, the missing roof section reveals the lantern and windbreak. In the right view, the missing board beside the traveler reveals shaded stone.
+**Review the footprint before the illustration.** Walk each entrance. Remove a wall at a corner, one roof panel and a different floor block. Check the new opening, adjacent masonry, local coverage, exposed ground, furniture and inventory. A changed piece should never force a repaint or replacement of the whole house.
 
 ## Plan the place before drawing
 
 1. Read the latest [visual ledger entry](WORLD-VISUAL-PASS.md), [formation list](DesignLab/BiomeLayouts/CHUNK-TYPES.md), [biome notes](DesignLab/BIOME-LAYOUTS.md) and [height rules](WALKABLE-UPPER-LEVELS.md). Trace the actual zone builder and check the lore, special sites and protected exits. Look at two real arrivals at normal desktop zoom. If the variation missed the recent ground art pass, update and verify that first.
 2. Decide what someone does here. Sketch the approach, threshold, usable floor, object or resident, sightlines and return route. A house needs a recognizable entrance. A workshop needs a place to work and room to use it. Keep a believable empty area around the main action. Avoid implying that painted stock can be picked up. A promised service, shelter or container must actually work.
-3. Draw the footprint by cell and height. Distinguish solid walls, corners, returns, openings, floor or exposed ground, roof pitches, runs, gables and eaves. Give each part its own role and anchor. Posts, thresholds, lamps and trade signs can be separate details attached to the part that supports them. Define which pieces remain after that part is removed.
+3. Design wall runs, returns, alcoves, partitions and openings by cell and height. Let the flooring follow the work. Use brick around an oven, rush matting beside beds and wood for dry storage. Keep a real, individually removable roof panel above each covered tile. Show its local shade in cutaway so the interior remains readable from above.
 4. Fit the finished footprint after population. Reserve the approach, landing and usable interaction cells. Protect existing ownership, active sites, wildlife, quest objects, water access, map exits and cave descents. Try a different legal site or omit an optional building if it cannot fit. Never force supplies into place or move an occupied container to make a composition work.
 
 ## Make the job legible at game scale
 
-- Start with a silhouette, a clear opening and one large identifying detail. Distinguish roof pitch, wall plane and threshold through shape, light and material. Anchor the posts, show the underside of an eave, and let contact shadows meet the floor. Keep the center of the entrance clear for the player. A lantern, cross or stack of log ends should read without opening Look or zooming in.
+- Give each room a different plan and an identifiable work area. Decide how the occupants use it before adding furniture. New fixtures are welcome. Give a functional object its own owner, interaction, state, placement and save behavior. Keep the approaches clear. A chair needs a place to sit. A store needs room to move goods. Avoid repeating the same floor plan with changed colors.
 - Use original pixel art and the local palette. Draw the change of material in the grain, joints, edges and wear. A palette swap alone cannot distinguish timber from woven cloth or masonry. Give the walking surface quieter contrast than people, threats, stairs and usable objects. Keep transparency clean, with no black rectangle, stray pixel seams, placeholder letters or identical stamped patches.
-- Match courses, roof slopes, grain and outlines across shared edges. Draw ends, bends, junctions and damaged or missing neighbors. Check both interior and exterior corners. A continuous dark line through a level floor reads as an extra ridge. Keep surface markings flat. Avoid misleading painted ladders, doorways, loot and routes.
+- Match courses, floor joints, grain and outlines across shared edges. Draw ends, bends, junctions and damaged or missing neighbors. Check both interior and exterior corners. A continuous dark line through a level floor reads as an extra ridge. Keep surface markings flat. Avoid misleading painted ladders, doorways, loot and routes.
 - Check midday, dusk or night, local light, weather, seasons and fog. Compare the whole view before enlarging a crop. A player should be able to point to the door, identify the job, walk in and still see their feet. Retain a cutaway or appropriate foreground occlusion where a roof would hide play. Do not alter collision to conceal a drawing error.
 
 ## One playable rise
@@ -35,33 +31,13 @@ The left view shows the intact building. In the middle view, the missing roof se
 - Follow soft contours on natural hills. Give *every* edge, including the far side and inside bends, a narrow, softly shaded slope distinguishable from the ground below. Keep a slightly stronger grounding shadow at the base of actual banks, piers and supports. Preserve the nearly straight stepped sand ledges of the Beating. See [Bellflower](Verification/WorldVisualPass/Bellflower/README.md).
 - Recess front stairs into the face. Show a lit tread and shaded riser on each step. Keep the landing flush. Check uphill and downhill from the front, left and right, with a player and a creature. Feet and contact shadows should move together and meet the tread. Avoid ladder rungs or a character sliding in front of the wall. See [Sporewalk](Verification/WorldVisualPass/Sporewalk/README.md).
 
-## How Joinery works in the current code
+## Building a room in the current game
 
-These are implementation details of the summit example. The number of bays, palette, shelter shape and durability can change for other buildings.
-
-| Start here | What to carry forward |
-| --- | --- |
-| [BuildingBlocks.cs](../Assets/Scripts/Gameplay/World/Map/BuildingBlocks.cs) | The recipe places independent owners. Keep saved role values stable and append new ones. A rear row of StoneWall blocks, Floor boards and CampAwning panels make the open porch. Posts follow the supporting boards. The emblem follows its gable. |
-| [Zone.Skycup.cs](../Assets/Scripts/Gameplay/World/Map/Zone.Skycup.cs) | Validate terrain, provision actual cover and storage, place at the right level, and roll back partial installation. The caller owns placement. Try the same components at another size. |
-| [ArchwayArt.BuildingBlocks.cs](../Assets/Scripts/Presentation/Rendering/ArchwayArt.BuildingBlocks.cs) and [sheet setup](../Assets/Scripts/Presentation/Rendering/ArchwayArt.cs) | Create reusable material tiles once. A desktop cell is 16 × 24 pixels. This sheet uses 16 × 48 frames at 16 pixels per unit, point filtering and a pivot 12 pixels above the frame bottom. A tall section may project one row back. The 18-pixel lift belongs to upper presentation. Never apply it twice. |
-| [EnvironmentSpriteRenderer.UpperLevel.cs](../Assets/Scripts/Presentation/Rendering/EnvironmentSpriteRenderer.UpperLevel.cs) | Draw boards or masonry, posts, overhead sections and trade details separately. An actor or dropped item sharing the tile must leave the structural owners intact. Clear stale layers after removal, fog or zone changes. The current upper building maps are enabled for Skycup and [Morrowfast's produce porch](Verification/WorldVisualPass/Spindle/README.md). Wire and test the appropriate renderer when adding another region or a ground building. |
-| [DestructionSystem.cs](../Assets/Scripts/Gameplay/World/DestructionSystem.cs) and [ShadePart.cs](../Assets/Scripts/Gameplay/Items/ShadePart.cs) | Each new roof section protects its own square, including from a dive. Refresh on the first hit, at half HP and on removal, even when the player stands still. Floor and roof can break independently. A bare platform is still walkable. |
-| [SkycupTests.cs](../Assets/Tests/EditMode/Gameplay/World/SkycupTests.cs) | Compare the normal 3 × 3 porch with a 5 × 4 assembly. Assert owners, layer selection, visibility, local damage, cover, safe routes and save round trips. Extend these checks for new roles and footprints. |
-
-### Worked example • Summit Scrub (3,4), seed 65
-
-Read each column as a world coordinate. Each row below the windbreak contains one floor owner **and** one roof owner on the same playable cell. The parts can overlap on screen without sharing health. The side posts belong to the outside boards. They leave the opening walkable.
-
-| Row | x = 47 | x = 48 | x = 49 |
-| --- | --- | --- | --- |
-| y = 14, windbreak | Stone wall | Stone wall | Stone wall |
-| y = 15, back | Boards + left pitch | Boards + gable with cross | Boards + right pitch |
-| y = 16, interior | Boards + open bay | Boards + open bay | Boards + open bay |
-| y = 17, threshold | Sill + eave | Sill + eave | Sill with bundle + eave |
-
-The bandage crate at (46,16) is a separate container. Start at (47,19), climb toward the cross and stand at (47,16). Use **C** and aim west to open the crate. Aim north to damage the left pitch. Aim east and choose **everything here** to target the middle floor instead of its panel. Changes at those two addresses produce the three pictures above.
-
-New summit shelters use separate physical pieces. Older visited Skycup saves retain the original shade provider. Their display uses the reusable pieces without rewriting the stored layout or granting new objects. Respect old flat visits as well. This example does not establish that every legacy building in the world has been converted.
+- [BuildingBlocks.Room](../Assets/Scripts/Gameplay/World/Map/BuildingBlocks.cs) takes a row plan. Each mark selects a real entity or pair of entities. Space preserves existing objects and approaches. `#` places a StoneWall. Each of `o`, `f`, `b` and `m` places an oak, flagstone, brick or mat floor plus one CampAwning panel for overhead cover. Use these as construction instructions only. Players see native tiles.
+- [Waypost](../Assets/Scripts/Gameplay/World/Map/Zone.Waypost.cs), [Holloway](../Assets/Scripts/Gameplay/World/Map/Zone.Holloway.cs), [Spindle](../Assets/Scripts/Gameplay/World/Map/Zone.Spindle.cs) and [Skycup](../Assets/Scripts/Gameplay/World/Map/Zone.Skycup.cs) own placement and rollback. Keep furniture, the contents of storage and the structure independent. An outdoor supply, passing animal or customer must have its own accessible square.
+- [Upper rendering](../Assets/Scripts/Presentation/Rendering/EnvironmentSpriteRenderer.UpperLevel.cs) gets real town wall tiles from [PeatWorksRelief](../Assets/Scripts/Presentation/Rendering/PeatWorksRelief.cs). [RoomMask and BuildingAt](../Assets/Scripts/Presentation/Rendering/ArchwayArt.BuildingBlocks.cs) read disclosed neighbors on the same level. Check both levels for visibility. Invalidate affected joins after wear, demolition and fog changes. Never attach a high wall to a wall underneath it.
+- [Destruction](../Assets/Scripts/Gameplay/World/DestructionSystem.cs) and [shade](../Assets/Scripts/Gameplay/Items/ShadePart.cs) treat each part individually. Old saved roofs keep their physical cover. Render saved floor and wall positions in cutaway, leave removed pieces missing and never spawn new furnishings into a visited place.
+- [Skycup tests](../Assets/Tests/EditMode/Gameplay/World/SkycupTests.cs) and [Waypost tests](../Assets/Tests/EditMode/Gameplay/World/WaypostTests.cs) cover independent damage, occupied approaches, alternate exits, visibility and loading. Check the [walks](Verification/WorldVisualPass/Waypost/README.md) for scale. Earlier Joinery pictures are historical evidence of a retired design.
 
 ## Keep the surroundings honest
 
@@ -77,5 +53,3 @@ New summit shelters use separate physical pieces. Older visited Skycup saves ret
 - [ ] Break or change one part, check the visible consequence and neighboring state, save, exit the process and Continue. Compare with the saved state and load a pre-change visit. Check UI targeting and visibility at the edge of fog. Exercise the relevant automated suites in an [isolated clone](../Tools/CloneVerification/README.md). Leave the primary Editor and personal saves alone.
 - [ ] Record what was sampled, walked, changed and still untested separately in the [ledger](WORLD-VISUAL-PASS.md). Include matched stills, a readable close view and a short playable clip of the action and consequence. Label staging and keep images readable on a phone. Link relative repository paths so another checkout works.
 - [ ] Stage the verified source, Unity metadata, tests, handoff and evidence by explicit path. Keep unrelated drafts out. Check the diff and remote main hash. Follow the [local Mac release procedure](NEW-SESSION-HANDOFF-2026-12-18.md#local-verification-and-delivery) and verify the published app.
-
-**Next area at this handoff** · Check the Overwrit ground in Pilgrimage Rim, Green Rim and Dry Rim before proposing construction. Preserve the Blank. Use the latest ledger entry for progress after this pass.

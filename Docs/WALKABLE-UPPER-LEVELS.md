@@ -259,9 +259,9 @@ Keep a full seam at ground level close to the crossing. Work the other two from 
 
 Use buildings where they earn their footprint. A house, workshop, wall or other infrastructure can stand above the first rise when it fits the place. Keep the door, work and any walkable interior on that same upper floor. Check the full route with the structure in place. Its roof, wall caps and any higher storey have no walking cells.
 
-## Joinery · Building blocks
+## Building from reusable blocks
 
-[Recipe and verification](Verification/WorldVisualPass/Joinery/README.md). The summit’s first-aid shelter and timber store use the same floorboards, sill, posts, pitched ends, gables, beams and signs. Each square of a new roof shields only the tile below it. A broken board exposes the existing platform, leaving the supporting stone and the overhead panel in place. The terrace itself remains a single walkable rise. Keep the two-way stairs and usable ground after placing the whole structure.
+Follow the [building handoff](BUILDING-SPRITE-HANDOFF.md). As of December 19, build top-down rooms using the connected town walls and floor layouts. Furnish for the local work. Leave the rooms visible under independent cutaway cover. The early Joinery storefront and overhead trade emblem are retired.
 
 ## Next playable places
 
@@ -284,3 +284,9 @@ Hedgerows can fit a narrow store along the hedge beside the cart lane. An indepe
 [See the four field comparisons](Verification/WorldVisualPass/Holloway/README.md). A lone sack or crate is a poor reason for a rise. For new layouts, explain the route, activity or behavior that would be lost by flattening the land. Use working resources, physical states, residents, animals and infrastructure where they make sense together. A store beside a real crossing, a cistern near an empty waterskin, or an oven reached before its fuel expires gives the player a reason to return.
 
 On these farms, the cart lane stays walkable below the grain bridge, a traveler can cross an intact hedge and a cook can serve the field above the public lane. All buildings use separate structural owners. Gleanbank's generic crop and sack rectangle and standalone narrow crate strip are retired from new generation. Old material markers remain readable. Only lift the actual target row when the cooling encounter has accepted it. Keep all four approach budgets. Resolve explicit cooking targets on the actor's physical floor and preserve the target ID.
+
+### Waypost · two crossings on a bend and a timber run
+
+[The northern fork and the joiner's yard](Verification/WorldVisualPass/Waypost/README.md). Look for the road that leads to a real job. An injured traveler can step off the northern carriageway for a tonic and fresh water, then take the high route over both arms of the junction. The lower roads and the cave remain usable. A timber yard can answer a buckled gate elsewhere in the chunk. Its two usable pieces are the same salvaged timber the repair consumes. They do not replenish when returning to the zone.
+
+Check the ground outside the footprint too. The initial five-bay store trapped a square between a wall, a hedge and a strongbox. Compare the full set of previously reachable ground squares after placement, excluding only the solid foundations. Reject the plan on any other lost ground. The finished four-bay version leaves that approach open. Supports protect the route independently of whether every board or roof panel survives.

@@ -214,13 +214,28 @@ namespace CavesOfOoo.Core
                 if(!PlaceEntity(cup,GetCell(source.X,source.Y,high)))return false;
                 int x=stop.X,y=stop.Y;
                 var box=factory.CreateEntity("Crate");
-                var sign=forest ? BuildingBlocks.Sign.Timber : BuildingBlocks.Sign.Aid;
+                // Turn the back wall into the wind and stop the low wall
+                // before the stair. The ninth panel covers the crate approach.
+                // The open end of the aisle always faces the actual supply.
+                var room=forest ? new[]{" ### "," #oo "," oom "," oooo"," ##  "}
+                                : new[]{" ### "," #mf "," mff "," ffff","###  "};
+                if(stop.Side<0)
+                    for(int j=0;j<room.Length;j++)
+                    {
+                        var row=room[j].ToCharArray();
+                        Array.Reverse(row);
+                        room[j]=new string(row);
+                    }
                 if(box?.GetPart<ContainerPart>()?.AddItem(factory.CreateEntity(forest?"SalvagedTimber":"KnotflaxBandage"))!=true ||
-                   !BuildingBlocks.Porch(factory,x-1,y-1,3,3,sign,Fixture) ||
+                   !BuildingBlocks.Room(factory,x-2,y-2,Fixture,room) ||
                    !Fixture(box,x+2*stop.Side,y))return false;
                 var both=SurfaceReach(origin,true);
-                for(int j=y-1;j<=y+1;j++)for(int i=x-1;i<=x+1;i++)
-                    if(!both.Contains(GetCell(i,j,high)) || !ShadePart.CoversFromAbove(this,GetCell(i,j,high)))return false;
+                foreach(var e in added)
+                {
+                    if(BuildingBlocks.Flooring(e)==BuildingBlocks.Deck.None)continue;
+                    var work=GetEntityCell(e);
+                    if(!both.Contains(work) || !ShadePart.CoversFromAbove(this,work))return false;
+                }
                 foreach(var c in UpperCells)
                 {
                     if(both.Contains(c))continue;

@@ -181,6 +181,19 @@ namespace CavesOfOoo.Core
                         if(bare) summary=upper ? "Roots and woven hazel hold the bank above the field."
                             : "Broad treads lead up from the lane.";
                     }
+                    if(zone.HasWaypost)
+                    {
+                        bool overLane=zone.UpperLayout.TrySupport(x,y,out var way) && way==UpperSupport.Span;
+                        string site=overLane ? (upper ? "High crossing" : "Under the crossing") :
+                            stairs ? "Steps" : zone.HasWicketMill ? "Timber yard" : "Roadside infirmary";
+                        bool bare=primary==null || primary.HasTag("Terrain");
+                        string material=zone.HasWicketMill ? "oak" : "limestone";
+                        header=$"[{x},{y}] {site} / {(bare ? material : primary.GetDisplayName())}";
+                        if(bare)summary=overLane ? (upper ? "The crossing keeps traffic moving below." : "A sheltered passage under the crossing.")
+                            : stairs ? "Recessed steps connect the yard to the road." :
+                            zone.HasWicketMill ? "Split oak and hedge trimmings lie pressed into the earth." :
+                            "Pale flagstones are worn smooth between the court and the road.";
+                    }
                     if(zone.HasFarmstead || zone.HasHeadgate && shared)
                     {
                         bool bridge=zone.UpperLayout.TrySupport(x,y,out var under) && under==UpperSupport.Span;

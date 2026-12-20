@@ -48,6 +48,7 @@ namespace CavesOfOoo.Core
             }
             new Verge(p,zone).LayOut(factory,entry.Family==SpreadExplorationFamily.RoadSpill);
             if (zone.ZoneID=="Overworld.8.7.0") TryBuildArch(zone,factory);
+            else if(entry.Family==SpreadExplorationFamily.RoadSpill) zone.PendingWaypost=p;
             return true;
         }
 

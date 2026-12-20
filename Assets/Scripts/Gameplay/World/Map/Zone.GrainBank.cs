@@ -13,6 +13,11 @@ namespace CavesOfOoo.Core
             {
                 if (pair.Value != UpperSupport.Solid) continue;
                 var ground = GetCell(pair.Key.x, pair.Key.y);
+                if(ground.Objects.Count==1 && ground.Objects[0].GetIntProperty(WaypostMarker) is 1 or 2)
+                {
+                    RegisterWaypost(UpperLayout,ground.Objects[0].GetIntProperty(WaypostMarker)==2);
+                    return;
+                }
                 if (ground.Objects.Count==1 && ground.Objects[0].GetIntProperty(FarmsteadMarker) is 1 or 2)
                 {
                     RegisterFarmstead(UpperLayout,ground.Objects[0].GetIntProperty(FarmsteadMarker));
@@ -167,7 +172,7 @@ namespace CavesOfOoo.Core
             HasDunePass=dune;
             HasPortico=portico;
             HasGleanbank=glean;
-            HasGrainBank=!glean && !produce && !rimBank && !sky && !causeway && !peat && !copse && !salt && !portico && !dune && !HasWaystation && !firebreak && !fen && !spore && !spring && !loam && !headgate && !meadow && !stubble && !river && !gorge && !wood;
+            HasGrainBank=!HasWaypost && !glean && !produce && !rimBank && !sky && !causeway && !peat && !copse && !salt && !portico && !dune && !HasWaystation && !firebreak && !fen && !spore && !spring && !loam && !headgate && !meadow && !stubble && !river && !gorge && !wood;
             HasCopseWalk=copse;
             HasPeatRim=peat;
             surfaceAccess=new HashSet<(int,int)>();
