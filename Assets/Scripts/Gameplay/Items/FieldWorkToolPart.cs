@@ -121,7 +121,9 @@ namespace CavesOfOoo.Core
                                 tx.Do(null,()=>{if(source.GetPart<FuelPart>()==fuel && fuel.ParentEntity==source && fuel.MaxFuel==max
                                     && WorldResourceActions.Finite(fuel.FuelMass) && fuel.FuelMass>=0 && fuel.FuelMass<=max-HeatFuel)fuel.FuelMass+=HeatFuel;});return true;
                             },()=>{ZoneTileStateSystem.ApplyFireToTile(zone,target.X,target.Y,actor,"HearthNozzle");ZoneTileStateSystem.ResolveAfterAbility(zone,actor);
-                                source.GetPart<HearthGlowPart>()?.SyncLight();MessageLog.Add("You direct heat from the hearth. Five fuel spent.");},initialCharge,
+                                source.GetPart<HearthGlowPart>()?.SyncLight();
+                                EntityVisualHooks.EmitTool(actor,zone,target,ToolGesture.DirectHeat,icy ? "ice" : "fire");
+                                MessageLog.Add("You direct heat from the hearth. Five fuel spent.");},initialCharge,
                             ignitable ? ToolGroups.Ignite : "");
                     }
                 }
@@ -146,7 +148,7 @@ namespace CavesOfOoo.Core
                         {
                             if(!MaterialProcessService.ReserveInput(root,tx) || !MaterialProcessPayment.Spend(actor,root,actor,zone,tx,Payload))return false;
                             Charge=1;tx.Do(null,()=>{if(owner.GetPart<FieldWorkToolPart>()==this && Kind==kind && Charge==1)Charge=0;});return true;
-                        },()=>MessageLog.Add("You seat one spark-root in the rod. One discharge ready."),1);
+                        },()=>{ EntityVisualHooks.EmitTool(actor,zone,origin,ToolGesture.ChargeRod); MessageLog.Add("You seat one spark-root in the rod. One discharge ready."); },1);
                 }
             }
             if(kind=="shock" && initialCharge==1 && TileReactionSystem.IsInitialized)
@@ -160,7 +162,9 @@ namespace CavesOfOoo.Core
                     yield return Make(Shock,"discharge rod at "+target.X+","+target.Y+" (1 charge, 1 action)",
                         "One stored charge. Conductive water and metal can carry it to you or bystanders; stand clear of the connected path.",target,Array.Empty<Entity>(),Target,Target,tx=>
                         {Charge=0;tx.Do(null,()=>{if(owner.GetPart<FieldWorkToolPart>()==this && Kind==kind && Charge==0)Charge=1;});return true;},()=>
-                        {ZoneTileStateSystem.AddCharge(zone,target.X,target.Y,1,actor,"DischargeRod");ZoneTileStateSystem.ResolveAfterAbility(zone,actor);MessageLog.Add("The rod discharges. Its root is spent.");},0);
+                        {ZoneTileStateSystem.AddCharge(zone,target.X,target.Y,1,actor,"DischargeRod");ZoneTileStateSystem.ResolveAfterAbility(zone,actor);
+                            EntityVisualHooks.EmitTool(actor,zone,target,ToolGesture.Discharge);
+                            MessageLog.Add("The rod discharges. Its root is spent.");},0);
                 }
             }
             if(kind=="water" && LiquidRegistry.IsInitialized && LiquidRegistry.Get("water")!=null)

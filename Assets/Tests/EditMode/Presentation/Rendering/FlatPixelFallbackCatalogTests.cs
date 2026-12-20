@@ -57,6 +57,23 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [Test] public void LooseCloudUsesItsActualDensityAndKeepsItsColor()
+        {
+            var resolve=BindResolve(New(source));
+            var cloud=Add("poison-vaporCloud","°",4);
+            cloud.GetPart<RenderPart>().ColorString="&g";
+            var pool=new GasPoolPart { GasId="poison-vapor",Density=24 };
+            cloud.AddPart(pool);
+            Assert.True(resolve(zone,X,Y,out var thick));
+            pool.Density=19;
+            Assert.True(resolve(zone,X,Y,out var thin));
+            Assert.AreSame(cloud,thin.Owner);
+            Assert.AreNotSame(thick.ForegroundTile,thin.ForegroundTile);
+            Assert.AreSame(thick.GroundTile,thin.GroundTile);
+            Assert.AreEqual(thick.ForegroundColor,thin.ForegroundColor);
+            Assert.AreNotEqual(Color.white,thin.ForegroundColor);
+        }
+
         [Test] public void NativeFramesCopyActualInkWithoutStretchingAndOwnOnlyTheirCopies()
         {
             var instance = New(source); var resolve = BindResolve(instance); var first = Add("UnfamiliarCreatureA", "A", 5);

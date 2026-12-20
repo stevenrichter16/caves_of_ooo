@@ -244,3 +244,13 @@ do
 done
 python3 "$kit/capture.py" join "$media" Five-Tools-2x --recipes "$kit/ink-fire.json" --clips Ink-Vial Writing-Ink Flint-Striker Torch Wickrush-Candle
 ```
+
+## Field tools and equipment
+
+[Five gameplay reels and staging notes](Verification/WorldVisualPass/ToolActions/Field/README.md) cover chapters 37–60. The [capture recipes](../Tools/Live16x24/ToolActions/field.json) include the expected gesture, keyboard timing and first visible frame. The combat work has its own [handoff](COMBAT-ANIMATION-HANDOFF.md).
+
+* Follow a successful command into `EntityVisualHooks.EmitTool`. The source cell is the selected site. A discharge may reach two cells. Bellows carry the exact gas ID so a different cloud cannot inherit the displacement. The same box, door, fixture or gas tile seen by the player is the one the renderer moves or retains.
+* `AnimatedEntityRenderer.Tools` captures the action and restores the view after an inventory transfer. `EnvironmentSpriteRenderer.Tools` owns the transient map transform. Check cancellation before contact, a normal dirty repaint and the final identity transform. `FlatPixelFallbackCatalog.Fixtures` supplies the native silhouettes where a site has no more specific art.
+* Begin in `ToolFieldGuide.FieldWork` for placement, posture and contact. Follow the dispatch to `RouteWork` for storage, surveying and doors, or `EquipmentWork` for mechanisms, gas and equipment. Keep world positions in the actor's mirrored pixel coordinates. The selected terrain stays in world coordinates.
+* `Present` moves the feet and tilts the shoulder under the requested grip. `WorkGrip` corrects the pixel rounding and uses a two-segment solve with five pixels per bone. The second palm is limited from its own shoulder. Keep the elbow on the same side through the stroke. For two-handed tools, set the support point before drawing the working grip.
+* Run `FieldToolsKeepBentElbowsAndPlantTheirFeetAgain` in Edit Mode. It samples 49 frames per case at 60 Hz, checks both bone lengths and the elbow direction, then verifies that scale and translation return to rest. Recheck the still and ignition tests when changing shared math. For map changes run `FlatPixelShallowCavesTests` and `FlatPixelFallbackCatalogTests` as well.

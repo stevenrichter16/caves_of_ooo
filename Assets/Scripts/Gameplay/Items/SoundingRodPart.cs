@@ -258,6 +258,7 @@ namespace CavesOfOoo.Core
                 () => { LastReading = beforeReading; LastTick = beforeTick; Log = beforeLog; if (noise == int.MinValue) actor.IntProperties.Remove(Noise.Property); else actor.IntProperties[Noise.Property] = noise; });
                 tx.AfterCommit(() =>
                 {
+                    EntityVisualHooks.EmitTool(actor,zone,origin,ToolGesture.SoundFloor);
                     MessageLog.Add("You drive the rod into the floor and strike it. The stone rings.");
                     MessageLog.Add(leads.Count == 0 ? "The stone answers, and there is nothing in reach that you have not already seen." : "The stone answers: " + reading);
                     CavesOfOoo.Diagnostics.Diag.Record("skill", "Sounded", actor, ParentEntity, new { zone = zone.ZoneID, reach, hollow = leads.Exists(l => l.Kind == "hollow"), bore = leads.Exists(l => l.Kind == "bore"), seam = leads.Exists(l => l.Kind == "seam") });

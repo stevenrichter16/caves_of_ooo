@@ -215,6 +215,8 @@ namespace CavesOfOoo.Core
                 tx.BeforeCommit(() => SamePlace() && Heat() && Paid() && Available(Food, tx)
                     && receipt.Current() && Available(receipt.Recipient, tx));
                 tx.AfterCommit(() => audio?.Publish());
+                if (Fire.BlueprintName == "CampHearth")
+                    tx.AfterCommit(() => EntityVisualHooks.EmitTool(Actor, Zone, fireCell, ToolGesture.CookMeal, Food.BlueprintName));
                 tx.AfterCommit(() => Diag.Record("event", "FoodCooked", Actor, Food,
                     new { from = blueprint, into, count = 1, station = Fire.BlueprintName, box = stock.Box.ID }));
                 tx.AfterCommit(() => GuidedLesson.Accomplish(Actor, GuidedLesson.Supper));

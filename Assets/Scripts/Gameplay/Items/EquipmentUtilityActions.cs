@@ -206,6 +206,16 @@ namespace CavesOfOoo.Core
             tx.AfterCommit(() =>
             {
                 Diag.Record("event", "EquipmentUtilityApplied", actor, item, new { verb, x, y });
+                ToolGesture? gesture = verb switch
+                {
+                    "FanGas" => ToolGesture.FanCloud,
+                    "GroundCharge" => ToolGesture.GroundCharge,
+                    "BraceGrip" => ToolGesture.BraceWall,
+                    "BraceBoots" => ToolGesture.PlantBoots,
+                    _ => null
+                };
+                if (gesture.HasValue)
+                    EntityVisualHooks.EmitTool(actor,zone,zone.GetCell(x,y),gesture.Value,item.BlueprintName);
                 if (verb != "FanGas") MessageLog.Add(verb == "TouchTorch" && target == null
                     ? "You light the surface. Fire can spread." : Feedback(verb));
             });
@@ -238,6 +248,7 @@ namespace CavesOfOoo.Core
                 &&beacon.GetPart<LifespanPart>()==lifetime&&lifetime.TurnsRemaining==30
                 && zone.GetCell(x,y).IsVisible&&zone.GetCell(x,y).IsPassable()&&zone.GetCell(x,y).Occupants.All(e=>e==beacon||e.HasTag("Terrain")&&!e.HasTag("Creature")));
             tx.AfterCommit(()=> { light.Enabled=true; EquipmentChangeBus.NotifyChanged(actor); ZoneRenderHooks.MarkCellDirty(zone.GetCell(x,y),"CrackedGlowQuartz");
+                EntityVisualHooks.EmitTool(actor,zone,zone.GetCell(x,y),ToolGesture.CrackQuartz,GlowBlueprint);
                 Diag.Record("event","QuartzLightPlaced",actor,beacon,new{x,y,turns=30}); MessageLog.Add("The cracked quartz lights the ground for 30 turns. Its fragments cannot be recovered."); });
             return true;
         }

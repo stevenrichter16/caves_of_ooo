@@ -146,6 +146,11 @@ namespace CavesOfOoo.Core
                     }
                 }
                 transaction.AfterCommit(()=>audio?.Publish());
+                if (station.BlueprintName == "CampHearth")
+                {
+                    var hearth = zone.GetEntityCell(station);
+                    transaction.AfterCommit(() => EntityVisualHooks.EmitTool(actor, zone, hearth, ToolGesture.CookMeal, food.BlueprintName));
+                }
                 transaction.AfterCommit(() => Diag.Record("event", "FoodCooked", actor, food,
                     new { from = food.BlueprintName, into, count, station = station.BlueprintName }));
                 transaction.AfterCommit(() => GuidedLesson.Accomplish(actor, GuidedLesson.Supper));

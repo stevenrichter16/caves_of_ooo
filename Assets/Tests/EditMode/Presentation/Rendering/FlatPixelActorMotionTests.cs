@@ -250,6 +250,10 @@ namespace CavesOfOoo.Tests
             f.Idle();
         }
 
+        [TestCase(ToolGesture.PlaceLantern,null)]
+        [TestCase(ToolGesture.LoadTrap,"cold")]
+        [TestCase(ToolGesture.ChargeRod,null)]
+        [TestCase(ToolGesture.MarkTrail,"north")]
         [TestCase(ToolGesture.BottleInk,"iron-gall-ink")]
         [TestCase(ToolGesture.ReinkGrimoire,"iron-gall-ink")]
         [TestCase(ToolGesture.LightTorch,"FlintStriker")]
@@ -543,6 +547,71 @@ namespace CavesOfOoo.Tests
             light.Enabled = false;
             f.Tick(.02f);
             Assert.False(layer.enabled);
+        }
+
+        [TestCase(ToolGesture.SetCampFixture,1,0,"CampHearth")]
+        [TestCase(ToolGesture.SetCampFixture,0,-1,"CampBedroll")]
+        [TestCase(ToolGesture.SetCampFixture,1,1,"CampAwning")]
+        [TestCase(ToolGesture.SetCampFixture,0,1,"CampBox")]
+        [TestCase(ToolGesture.SetCampFixture,-1,0,"BaseChest")]
+        [TestCase(ToolGesture.SetCampFixture,-1,-1,"CampGuard")]
+        [TestCase(ToolGesture.SetCampFixture,1,0,"TimberWallPanel")]
+        [TestCase(ToolGesture.SetCampFixture,-1,1,"HingedTimberDoor")]
+        [TestCase(ToolGesture.CookMeal,1,0,"CutlassPerch")]
+        [TestCase(ToolGesture.DirectHeat,0,1,"ice")]
+        [TestCase(ToolGesture.PlaceLantern,0,0)]
+        [TestCase(ToolGesture.CrackQuartz,1,-1)]
+        [TestCase(ToolGesture.SleepOnRoll,0,0)]
+        [TestCase(ToolGesture.StoreInBox,1,0,"KnotflaxCord")]
+        [TestCase(ToolGesture.StoreInChest,0,1,"IronSpikeComponent")]
+        [TestCase(ToolGesture.AssignGuard,-1,0)]
+        [TestCase(ToolGesture.SwingDoor,1,0,"open")]
+        [TestCase(ToolGesture.SwingDoor,-1,0,"close")]
+        [TestCase(ToolGesture.SpikeDoor,0,-1)]
+        [TestCase(ToolGesture.WedgeDoor,0,1)]
+        [TestCase(ToolGesture.FitSled,1,0)]
+        [TestCase(ToolGesture.SoundFloor,0,0)]
+        [TestCase(ToolGesture.MarkTrail,0,0,"east")]
+        [TestCase(ToolGesture.PushCloud,0,-1)]
+        [TestCase(ToolGesture.FanCloud,0,1)]
+        [TestCase(ToolGesture.ChargeRod,0,0)]
+        [TestCase(ToolGesture.Discharge,2,0)]
+        [TestCase(ToolGesture.Discharge,0,2)]
+        [TestCase(ToolGesture.GroundCharge,-1,0)]
+        [TestCase(ToolGesture.BraceWall,0,-1)]
+        [TestCase(ToolGesture.PlantBoots,0,0)]
+        [TestCase(ToolGesture.LayHush,-1,0)]
+        [TestCase(ToolGesture.LoadTrap,0,0,"cold")]
+        [TestCase(ToolGesture.LayTrap,1,1,"cold")]
+        public void FieldToolsKeepBentElbowsAndPlantTheirFeetAgain(ToolGesture gesture,int dx,int dy,string material=null)
+        {
+            using var f = new Fixture();
+            var site = f.Zone.GetCell(8+dx,9+dy);
+            site.IsVisible = site.Explored = true;
+            EntityVisualHooks.EmitTool(f.Actor,f.Zone,site,gesture,material);
+            var art = typeof(AnimatedEntityRenderer).GetField("_work",I).GetValue(f.Actors);
+            Vector2 Point(string field) => (Vector2)art.GetType().GetField(field,I).GetValue(art);
+            var layer = f.Actors.transform.Find("Tool action").GetComponent<SpriteRenderer>();
+            for(int frame=1;frame<=49;frame++)
+            {
+                f.Tick(1f/60f);
+                Assert.True(layer.enabled);
+                Assert.True((bool)art.GetType().GetField("armDrawn",I).GetValue(art));
+                var shoulder=Point("shoulder");
+                var elbow=Point("workElbow");
+                var hand=Point("workWrist");
+                Assert.AreEqual(5f,Vector2.Distance(shoulder,elbow),.01f,$"upper arm frame {frame}");
+                Assert.AreEqual(5f,Vector2.Distance(elbow,hand),.01f,$"forearm frame {frame}");
+                Assert.Less(Vector2.Distance(shoulder,hand),9.2f,$"reach frame {frame}");
+                var span=hand-shoulder;
+                Assert.Greater(span.x,1.9f,$"wrist folded behind shoulder at {frame}");
+                Assert.Greater(Vector2.Dot(elbow-shoulder,new Vector2(span.y,-span.x)),0,$"elbow flipped at {frame}");
+                Assert.AreEqual((8,9),f.Zone.GetEntityPosition(f.Actor));
+            }
+            f.Tick(1f/60f);
+            Assert.False(layer.enabled);
+            Assert.AreEqual(Vector3.zero,f.Body.transform.localPosition);
+            Assert.AreEqual(Vector3.one,f.Body.transform.localScale);
         }
 
         [TestCase(ToolGesture.BottleInk,0,0,"iron-gall-ink")]

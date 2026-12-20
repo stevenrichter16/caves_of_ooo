@@ -17,12 +17,7 @@ namespace CavesOfOoo.Rendering
 
             void Support(Vector2 palm)
             {
-                int x=R(palm.x),y=R(palm.y);
-                back.Line(actorX,actorY+10,x,y,Ink,4);
-                back.Line(actorX,actorY+10,x,y,Umber,2);
-                front.Oval(x,y,2,2,Ink);
-                front.Box(x-1,y-1,3,2,Tan);
-                front.Box(x-1,y+1,2,1,Straw);
+                supportHand = palm;
             }
 
             void CutLeather()

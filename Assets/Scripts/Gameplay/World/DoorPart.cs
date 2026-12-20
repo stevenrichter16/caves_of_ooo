@@ -76,6 +76,8 @@ namespace CavesOfOoo.Core
             IsOpen=open;RefreshGlyph();zone.MarkDoorOcclusionChanged();
             var soundCell=zone.GetEntityCell(ParentEntity);
             if(soundCell!=null)WorldAudioHooks.Emit(open?WorldAudioCue.DoorOpen:WorldAudioCue.DoorClose,actor,zone,soundCell.X,soundCell.Y);
+            if (ParentEntity.BlueprintName == "HingedTimberDoor")
+                EntityVisualHooks.EmitTool(actor,zone,soundCell,ToolGesture.SwingDoor,open ? "open" : "close");
             ZoneRenderHooks.MarkFullDirty("Door.State");
             if (!invited || zone.GetEntityCell(actor)?.ShowsOccupant(actor) == true && soundCell?.IsVisible == true)
                 MessageLog.Add(actor.HasTag("Player")?(open?"You open the door.":"You close the door.")

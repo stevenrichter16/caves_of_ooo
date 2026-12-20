@@ -56,7 +56,7 @@ namespace CavesOfOoo.Rendering
     {
         private const int Width = 16, Height = 24, GlyphHeight = 16, Padding = 4;
         private const int Columns = 16, GlyphCount = 256, BackgroundIndex = GlyphCount;
-        private const int AtlasWidth = Columns * Width, AtlasHeight = 17 * Height;
+        private const int AtlasWidth = Columns * Width, AtlasHeight = (LastFixture / Columns + 1) * Height;
         private const float MemoryDim = .35f;
         private readonly Tile[] _tiles = new Tile[LastFixture + 1];
         private readonly Sprite[] _sprites = new Sprite[LastFixture + 1];
@@ -142,7 +142,7 @@ namespace CavesOfOoo.Rendering
             if (fixture)
             {
                 foreground = fixture;
-                foregroundColor = Color.white;
+                if (!owner.HasPart<GasPoolPart>()) foregroundColor = Color.white;
             }
             if (!remembered && owner?.BlueprintName is ("WovenFishTrap" or "CampFishTrap")
                 && selectedRender?.RenderString == "u" && string.IsNullOrEmpty(selectedRender.VisualID)
@@ -262,7 +262,7 @@ namespace CavesOfOoo.Rendering
             int backgroundBottom = BackgroundIndex / Columns * Height;
             for (int y = 0; y < Height; y++) for (int x = 0; x < Width; x++)
                 pixels[(backgroundBottom + y) * AtlasWidth + x] = new Color32(255, 255, 255, 255);
-            PaintFixtures(pixels, backgroundBottom);
+            PaintFixtures(pixels);
             _atlas = new Texture2D(AtlasWidth, AtlasHeight, TextureFormat.RGBA32, false)
             {
                 name = "Live16x24 World Glyph Fallback", filterMode = FilterMode.Point,

@@ -287,7 +287,9 @@ namespace CavesOfOoo.Rendering
                 if (_worker == null && _meleeActor == null && view.Flat && view.Entity.HasTag("Player"))
                     CarryLight(view);
                 if (!view.BodyTransform.localRotation.Equals(rotation)) view.BodyTransform.localRotation = rotation;
-                if (view.BodyTransform.localScale != scale) view.BodyTransform.localScale = scale;
+                // Vector3's approximate inequality can leave the last fraction of
+                // a recovering crouch on the body after the tool has gone away.
+                if (!view.BodyTransform.localScale.Equals(scale)) view.BodyTransform.localScale = scale;
                 view.LastAffliction = pose;
                 if (view.Dying && view.StateTime >= DeathDuration)
                     _releaseScratch.Add(pair.Key);

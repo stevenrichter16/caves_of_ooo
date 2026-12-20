@@ -10,14 +10,19 @@ namespace CavesOfOoo.Core
         FillFlask, FillClayFlask, FillTonicFlask, PourCup, HandPump,
         SetIntake, PumpMire, CondenseSteam, DressWithHammer, DressWithMallet, ShapeNozzle,
         SetBench, WindRod, PatchRig, BrewWardOil, SetStill, SettleMire, SetTrough, ProofGarment,
-        BottleInk, ReinkGrimoire, StrikeFlint, LightTorch, LightCandle
+        BottleInk, ReinkGrimoire, StrikeFlint, LightTorch, LightCandle,
+        SetCampFixture, CookMeal, DirectHeat, PlaceLantern, CrackQuartz, SleepOnRoll,
+        StoreInBox, StoreInChest, AssignGuard, SwingDoor, SpikeDoor, WedgeDoor, FitSled,
+        SoundFloor, MarkTrail, PushCloud, FanCloud, ChargeRod, Discharge, GroundCharge,
+        BraceWall, PlantBoots, LayHush, LoadTrap, LayTrap
     }
 
     internal static class ToolPlacement
     {
         internal static bool IsPlacement(this ToolGesture gesture) => gesture is ToolGesture.SetTray
             or ToolGesture.SetFishTrap or ToolGesture.SetIntake or ToolGesture.SetBench
-            or ToolGesture.SetStill or ToolGesture.SetTrough;
+            or ToolGesture.SetStill or ToolGesture.SetTrough or ToolGesture.SetCampFixture
+            or ToolGesture.CrackQuartz or ToolGesture.LayHush or ToolGesture.LayTrap;
     }
 
     public delegate void EntityMovedVisualHandler(
@@ -51,9 +56,9 @@ namespace CavesOfOoo.Core
         // its bank fitting, so the outlet can be two cells from the player.
         public static Action<Entity, Zone, Cell, Cell, string, Cell> PumpCallback { get; set; }
 
-        private static bool InReach(Zone zone, Cell origin, Cell target)
+        private static bool InReach(Zone zone, Cell origin, Cell target, int range = 1)
             => target != null && zone.GetCell(target.X, target.Y, target.Level) == target && origin.Level == target.Level
-                && Math.Abs(origin.X - target.X) <= 1 && Math.Abs(origin.Y - target.Y) <= 1;
+                && Math.Abs(origin.X - target.X) <= range && Math.Abs(origin.Y - target.Y) <= range;
 
         public static void EmitPump(Entity actor, Zone zone, Cell from, Cell to, string liquid, Cell fitting = null)
         {
@@ -68,7 +73,7 @@ namespace CavesOfOoo.Core
         public static void EmitTool(Entity actor, Zone zone, Cell target, ToolGesture gesture, string material = null)
         {
             if (ToolCallback == null || actor == null || !actor.HasTag("Player") || target == null
-                || zone?.GetEntityCell(actor) is not Cell origin || !InReach(zone, origin, target)) return;
+                || zone?.GetEntityCell(actor) is not Cell origin || !InReach(zone, origin, target, gesture == ToolGesture.Discharge ? 2 : 1)) return;
             ToolCallback.Invoke(actor, zone, target, gesture, material);
         }
 

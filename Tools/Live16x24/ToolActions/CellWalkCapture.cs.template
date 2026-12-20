@@ -156,6 +156,62 @@ namespace CavesOfOoo.Editor
                 if(!pack.AddObject(obj))Debug.LogError("[Work] failed to carry "+bp);
                 return pack.Objects.First(o=>o.BlueprintName==bp);
             }
+            if(action.StartsWith("Field:"))
+            {
+                // Field:<blueprint>:... sets up a fresh pack and test site.
+                // Additional "Add:" directives preserve placed camp fixtures.
+                foreach(var pair in pack.EquippedItems.ToArray())
+                    if(pair.Value!=null) pack.Unequip(pair.Key);
+                foreach(var old in pack.Objects.ToArray())pack.RemoveObject(old);
+                actor.RemoveEffect<ElectrifiedEffect>();
+                actor.RemoveEffect<StunnedEffect>();
+            }
+            if(action.StartsWith("Field:") || action.StartsWith("Add:"))
+            {
+                foreach(var spec in action.Split(':').Skip(1))
+                {
+                    var parts=spec.Split(',');
+                    var site=z.GetCell(pos.X+(parts.Length>1 ? int.Parse(parts[1]) : 1),
+                        pos.Y+(parts.Length>2 ? int.Parse(parts[2]) : 0));
+                    switch(parts[0])
+                    {
+                        case "gas": GasFactory.SpawnGas(z,site.X,site.Y,"poison-vapor",24,2,actor);break;
+                        case "ice": case "water": z.TileState.WriteCoating(site.X,site.Y,parts[0],24);break;
+                        case "charged":actor.ApplyEffect(new ElectrifiedEffect(1));actor.RemoveEffect<StunnedEffect>();break;
+                        case "hearth":
+                            var fire=site.Objects.First(o=>o.BlueprintName=="CampHearth");
+                            fire.GetPart<FuelPart>().FuelMass=22;
+                            fire.GetPart<ThermalPart>().Temperature=450;
+                            fire.GetPart<LightSourcePart>().Enabled=true;
+                            break;
+                        default:
+                            if(parts[0].StartsWith("+"))
+                            {
+                                var obj=input.EntityFactory.CreateEntity(parts[0].Substring(1));
+                                if(!z.AddEntity(obj,site.X,site.Y))Debug.LogError("[Field] cannot place "+spec);
+                            }
+                            else if(parts[0].StartsWith("!"))
+                            {
+                                if(!InventorySystem.Equip(actor,Carry(parts[0].Substring(1)))) Debug.LogWarning("[Field] cannot equip "+spec);
+                            }
+                            else Carry(parts[0]);
+                            break;
+                    }
+                }
+                ZoneRenderHooks.MarkFullDirty("Field setup");
+                return;
+            }
+            if(action=="Choices")
+            {
+                foreach(var item in pack.Objects.Concat(pack.EquippedItems.Values).Where(o=>o!=null).Distinct())
+                    Debug.Log("[Field] pack "+item.BlueprintName+" "+string.Join(" / ",InventorySystem.GetActions(actor,item).Select(a=>a.Display)));
+                foreach(var c in new[]{pos,z.GetCell(pos.X+1,pos.Y),z.GetCell(pos.X-1,pos.Y),z.GetCell(pos.X,pos.Y+1),z.GetCell(pos.X,pos.Y-1)})
+                {
+                    var who=WorldInteractionSystem.ResolveTarget(c,actor);
+                    Debug.Log("[Field] "+(c.X-pos.X)+","+(c.Y-pos.Y)+" "+string.Join("+",c.Objects.Select(o=>o.BlueprintName))+" / "+string.Join(" / ",WorldMenuLayout.Target(who,c,actor).Select(a=>a.Display)));
+                }
+                return;
+            }
             void Advance(int n) {input.TurnManager.AdvanceClock(n);ZoneRenderHooks.MarkFullDirty("Fixture clock");}
             if(action=="Noon"){Advance(WorldClock.DayLengthTicks/2);return;}
             if(action=="Wait"){Advance(SettlingTrayPart.CatchTicks);return;}
@@ -470,6 +526,13 @@ namespace CavesOfOoo.Editor
                         Press(Key.None);
                         if(sampling) {AudioRenderer.Stop();sampling=false;}
                         if(record)ReportKit("after");
+                        var menu=input.WorldActionMenuUI;
+                        if(menu!=null && menu.IsOpen)
+                        {
+                            var rows=(System.Collections.Generic.List<InventoryAction>)menu.GetType().GetField("_actions",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(menu);
+                            Debug.Log("[Field] "+menu.HighlightedAction?.Display+" => "+string.Join(" / ",rows.Select(a=>a.Display)));
+                        }
+                        Debug.Log("[Field] latest "+string.Join(" / ",MessageLog.GetRecent(2)));
                         evidence=null;
                         Time.captureDeltaTime=oldDelta;
                         EntityVisualHooks.MovedCallback-=Movement;

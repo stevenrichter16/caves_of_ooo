@@ -19,7 +19,11 @@ namespace CavesOfOoo.Rendering
                 back.Clear();
                 front.Clear();
                 lean=0;
+                armDrawn=false;
+                supportHand=null;
                 Vector2 point=new(x,y);
+                if (gesture >= Core.ToolGesture.SetCampFixture) FieldAction(point);
+                else
                 switch(tool)
                 {
                     case Tool.KnotflaxCastNet: CastNet(x,y,true); break;
@@ -79,7 +83,7 @@ namespace CavesOfOoo.Rendering
 
             private void Grip(Vector2 hand)
             {
-                ArmTo(Vector2.Lerp(shoulder,hand,.48f)+Vector2.down*1.5f,hand);
+                WorkGrip(hand);
             }
 
             private void ArmTo(Vector2 elbow,Vector2 hand)

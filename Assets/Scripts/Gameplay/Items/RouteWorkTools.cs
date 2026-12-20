@@ -175,6 +175,7 @@ namespace CavesOfOoo.Core
                         {
                             ZoneRenderHooks.MarkCellDirty(from, "Bellows.From");
                             ZoneRenderHooks.MarkCellDirty(to, "Bellows.To");
+                            EntityVisualHooks.EmitTool(actor,zone,from,ToolGesture.PushCloud,gas.ID);
                             Diag.Record("gas", "DirectedCloudMoved", actor, gas, new { density, fromX = from.X, fromY = from.Y, x = to.X, y = to.Y });
                             MessageLog.Add("You push the cloud aside. The gas is still there.");
                         }
@@ -275,7 +276,9 @@ namespace CavesOfOoo.Core
                         part.Note=note;part.Refresh();
                         tx.Do(null,()=>{if(mark.SpatialZone==zone && zone.GetEntityCell(mark)==origin && mark.GetPart<TrailMarkPart>()==part && part.Note==note)zone.RemoveEntity(mark);});
                         return Paid() && Floor(zone,origin,actor) && zone.AddEntity(mark,origin.X,origin.Y);
-                    },Publish=()=>{ZoneRenderHooks.MarkCellDirty(origin,"TrailMark.Placed");MessageLog.Add("You leave a sand mark: "+note+". It is your note, not a surveyed fact.");}};
+                    },Publish=()=>{ZoneRenderHooks.MarkCellDirty(origin,"TrailMark.Placed");
+                    EntityVisualHooks.EmitTool(actor,zone,origin,ToolGesture.MarkTrail,note);
+                    MessageLog.Add("You leave a sand mark: "+note+". It is your note, not a surveyed fact.");}};
             }
         }
         public override bool HandleEvent(GameEvent e)
@@ -407,7 +410,9 @@ namespace CavesOfOoo.Core
                             if(actor.GetPart<InventoryPart>()==pack && !pack.Objects.Any(e=>e==spike || e?.ID==id)){pack.Objects.Insert(Math.Min(oldIndex,pack.Objects.Count),spike);physics.InInventory=actor;pack.RefreshHandlingCarryPenalty();}
                             else zone.AddEntity(spike,doorCell.X,doorCell.Y);});
                         if(!pack.RemoveObject(spike))return false;physics.Takeable=false;spike.AddPart(installed);return zone.AddEntity(spike,doorCell.X,doorCell.Y);
-                    },Publish=()=>{ZoneRenderHooks.MarkCellDirty(doorCell,"DoorBrace.Fitted");MessageLog.Add("You wedge the "+braceName+" into the door. Remove it to open the door again.");}};
+                    },Publish=()=>{ZoneRenderHooks.MarkCellDirty(doorCell,"DoorBrace.Fitted");
+                    EntityVisualHooks.EmitTool(actor,zone,doorCell,blueprint == "FieldHaftComponent" ? ToolGesture.WedgeDoor : ToolGesture.SpikeDoor,blueprint);
+                    MessageLog.Add("You wedge the "+braceName+" into the door. Remove it to open the door again.");}};
             }
         }
         internal static void AddUseRows(Entity spike,Entity actor,Zone zone,InventoryActionList rows)=>RouteWorkMenu.Rows(spike,actor,zone,rows,Choices(spike,actor,zone),false);

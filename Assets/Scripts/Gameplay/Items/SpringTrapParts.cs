@@ -125,7 +125,7 @@ namespace CavesOfOoo.Core
                 if (!receipt.Apply(() => pack.TryConsumeOne(item)) || !receipt.ClaimChanges(tx, actor, command)) return Block(actor, "payment-refused", "You could not spare it.");
                 string loadedBefore = Loaded, kindBefore = Kind;
                 tx.Do(() => { Loaded = blueprint; Kind = kind; }, () => { Loaded = loadedBefore; Kind = kindBefore; });
-                tx.AfterCommit(() => { MessageLog.Add("You load the spring trap with " + word + "."); Diag.Record("furniture", "SpringTrapLoaded", actor, ParentEntity, new { kind }); });
+                tx.AfterCommit(() => { EntityVisualHooks.EmitTool(actor,zone,zone.GetEntityCell(actor),ToolGesture.LoadTrap,kind); MessageLog.Add("You load the spring trap with " + word + "."); Diag.Record("furniture", "SpringTrapLoaded", actor, ParentEntity, new { kind }); });
                 if (own) tx.Commit(); return true;
             }
             finally { if (own) tx.Rollback(); }
@@ -160,6 +160,7 @@ namespace CavesOfOoo.Core
                 {
                     if (device.SpatialZone != zone) return;
                     trigger.Armed = true; ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(device), "TrapLaid");
+                    EntityVisualHooks.EmitTool(actor,zone,zone.GetEntityCell(device),ToolGesture.LayTrap,kind);
                     MessageLog.Add("You lay the " + WordFor(kind) + " trap. It springs on the next thing to step there, you included.");
                     Diag.Record("furniture", "SpringTrapLaid", actor, device, new { kind, x, y });
                 });

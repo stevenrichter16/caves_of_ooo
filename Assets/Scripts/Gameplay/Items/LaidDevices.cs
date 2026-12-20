@@ -134,6 +134,8 @@ namespace CavesOfOoo.Core
                 tx.AfterCommit(() =>
                 {
                     ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(device), "DeviceLaid");
+                    if (deviceBlueprint == "HushStripLaid")
+                        EntityVisualHooks.EmitTool(actor,zone,zone.GetEntityCell(device),ToolGesture.LayHush,deviceBlueprint);
                     MessageLog.Add("You lay a " + label + " on the ground.");
                     Diag.Record("furniture", "DeviceLaid", actor, device, new { device = deviceBlueprint, x, y });
                 });

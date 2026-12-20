@@ -75,7 +75,25 @@ def controls(recipe, keys):
     return ",".join(filters)
 
 
+def check_action(folder, recipe):
+    """A key sequence is not evidence of a successful transaction."""
+    if "gesture" not in recipe:
+        return
+    commits = set()
+    for line in (folder / "state.tsv").read_text(encoding="utf-8-sig").splitlines():
+        # Message log entries can span several lines.
+        match = re.match(r"^(\d+)\tcommit (\w+) ", line)
+        if match:
+            commits.add((int(match[1]), match[2]))
+    if len(commits) != 1:
+        raise ValueError(f"Expected one successful action, saw {commits}")
+    frame, gesture = commits.pop()
+    if gesture != recipe["gesture"] or frame > recipe["action_frame"] + 2:
+        raise ValueError(f"Wrong action or timing in {folder.name}: {gesture} on {frame}")
+
+
 def encode(folder, name, recipe, out):
+    check_action(folder, recipe)
     _, keys, frames = sequence(recipe)
     actual = [(int(n), k) for n, k in (line.split() for line in (folder / "keys.tsv").read_text(encoding="utf-8-sig").splitlines())]
     if keys != actual or len(list(folder.glob("*.png"))) != frames:
@@ -95,7 +113,7 @@ def encode(folder, name, recipe, out):
     finish(movie, [recipe])
 
 
-def join(folder, name, recipes, names):
+def join(folder, name, recipes, names, preview=True):
     if len(names) < 2 or name in names:
         raise SystemExit("Give at least two input names and a distinct output name.")
     movie = folder / (name+".mp4")
@@ -115,7 +133,8 @@ def join(folder, name, recipes, names):
                     "-filter_complex", graph, "-map", "[v]", "-map", "[a]", "-c:v", "libx264",
                     "-preset", "veryfast", "-crf", "15", "-pix_fmt", "yuv420p", "-r", "60",
                     "-movflags", "+faststart", "-c:a", "aac", "-b:a", "160k", str(movie)], check=True)
-    finish(movie, [recipes[entry] for entry in names])
+    if preview:
+        finish(movie, [recipes[entry] for entry in names])
 
 
 def finish(movie, recipes):

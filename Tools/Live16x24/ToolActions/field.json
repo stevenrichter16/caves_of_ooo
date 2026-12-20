@@ -1,0 +1,1594 @@
+{
+  "Set-Hearth": {
+    "lead": 15,
+    "beats": [
+      [
+        "C",
+        26
+      ],
+      [
+        "RightArrow",
+        26
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        38
+      ],
+      [
+        "Enter",
+        4
+      ]
+    ],
+    "end": 75,
+    "crop": [
+      416,
+      273
+    ],
+    "captions": [
+      "Set the hearth",
+      "Carry a camp hearth to open ground",
+      [
+        "Interact",
+        "Look east",
+        "Choose Set down",
+        "Lower the hearth"
+      ],
+      "The hearth is in place"
+    ],
+    "action_frame": 113,
+    "gesture": "SetCampFixture"
+  },
+  "Camp-Hearth": {
+    "lead": 15,
+    "beats": [
+      [
+        "C",
+        26
+      ],
+      [
+        "RightArrow",
+        26
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        44
+      ],
+      [
+        "Enter",
+        4
+      ]
+    ],
+    "end": 75,
+    "crop": [
+      416,
+      273
+    ],
+    "captions": [
+      "Camp hearth",
+      "Bring a perch to a burning hearth",
+      [
+        "Interact",
+        "Look east",
+        "Choose Cook",
+        "Turn the fish over the fire"
+      ],
+      "One roasted cutlass perch"
+    ],
+    "action_frame": 135,
+    "gesture": "CookMeal"
+  },
+  "Timber-Wall": {
+    "lead": 16,
+    "beats": [
+      [
+        "C",
+        26
+      ],
+      [
+        "RightArrow",
+        26
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        39
+      ],
+      [
+        "Enter",
+        4
+      ]
+    ],
+    "end": 71,
+    "crop": [
+      416,
+      273
+    ],
+    "captions": [
+      "Timber wall",
+      "Find a clear building site",
+      [
+        "Interact",
+        "Look east",
+        "Choose Set down",
+        "Raise the panel"
+      ],
+      "The wall blocks the path"
+    ],
+    "action_frame": 115,
+    "gesture": "SetCampFixture"
+  },
+  "Set-Door": {
+    "lead": 16,
+    "beats": [
+      [
+        "C",
+        26
+      ],
+      [
+        "LeftArrow",
+        26
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        36
+      ],
+      [
+        "Enter",
+        4
+      ]
+    ],
+    "end": 71,
+    "crop": [
+      416,
+      273
+    ],
+    "captions": [
+      "Set the door",
+      "Choose level ground beside the path",
+      [
+        "Interact",
+        "Look west",
+        "Choose Set down",
+        "Seat the frame"
+      ],
+      "The door stands open"
+    ],
+    "action_frame": 112,
+    "gesture": "SetCampFixture"
+  },
+  "Gripfrond": {
+    "lead": 16,
+    "beats": [
+      [
+        "C",
+        26
+      ],
+      [
+        "RightArrow",
+        26
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        44
+      ],
+      [
+        "Enter",
+        4
+      ]
+    ],
+    "end": 71,
+    "crop": [
+      416,
+      273
+    ],
+    "captions": [
+      "Gripfrond wraps",
+      "Wear the wraps beside a wall",
+      [
+        "Interact",
+        "Look east",
+        "Choose Brace",
+        "Plant a hand on the timber"
+      ],
+      "Braced against one shove for 3 turns"
+    ],
+    "action_frame": 128,
+    "gesture": "BraceWall"
+  },
+  "Close-Door": {
+    "lead": 16,
+    "beats": [
+      [
+        "C",
+        26
+      ],
+      [
+        "LeftArrow",
+        42
+      ],
+      [
+        "Enter",
+        4
+      ]
+    ],
+    "end": 71,
+    "crop": [
+      416,
+      273
+    ],
+    "captions": [
+      "Close the door",
+      "Stand beside the open door",
+      [
+        "Interact",
+        "Look west",
+        "Close the door"
+      ],
+      "The latch catches"
+    ],
+    "action_frame": 84,
+    "gesture": "SwingDoor"
+  },
+  "Hinged-Door": {
+    "lead": 16,
+    "beats": [
+      [
+        "C",
+        26
+      ],
+      [
+        "LeftArrow",
+        42
+      ],
+      [
+        "Enter",
+        4
+      ]
+    ],
+    "end": 71,
+    "crop": [
+      416,
+      273
+    ],
+    "captions": [
+      "Hinged door",
+      "Stand beside the closed door",
+      [
+        "Interact",
+        "Look west",
+        "Open the door"
+      ],
+      "The doorway is passable"
+    ],
+    "action_frame": 84,
+    "gesture": "SwingDoor"
+  },
+  "Iron-Spike": {
+    "lead": 16,
+    "beats": [
+      [
+        "C",
+        26
+      ],
+      [
+        "LeftArrow",
+        26
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        37
+      ],
+      [
+        "Enter",
+        4
+      ]
+    ],
+    "end": 71,
+    "crop": [
+      416,
+      273
+    ],
+    "captions": [
+      "Iron spike",
+      "Bring a spike to a closed door",
+      [
+        "Interact",
+        "Look west",
+        "Choose Brace",
+        "Drive the spike home"
+      ],
+      "The spike holds the door shut"
+    ],
+    "action_frame": 129,
+    "gesture": "SpikeDoor"
+  },
+  "Shade-Awning": {
+    "lead": 16,
+    "beats": [
+      [
+        "C",
+        26
+      ],
+      [
+        "RightArrow",
+        26
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        35
+      ],
+      [
+        "Enter",
+        66
+      ],
+      [
+        "RightArrow",
+        10
+      ]
+    ],
+    "end": 42,
+    "crop": [
+      416,
+      273
+    ],
+    "captions": [
+      "Shade awning",
+      "Find open ground in the sun",
+      [
+        "Interact",
+        "Look east",
+        "Choose Set down",
+        "Stand the awning up",
+        "Step beneath the cloth"
+      ],
+      "The awning shelters the player"
+    ],
+    "action_frame": 111,
+    "gesture": "SetCampFixture"
+  },
+  "Place-Bedroll": {
+    "lead": 16,
+    "beats": [
+      [
+        "C",
+        26
+      ],
+      [
+        "RightArrow",
+        26
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        40
+      ],
+      [
+        "Enter",
+        64
+      ],
+      [
+        "RightArrow",
+        10
+      ]
+    ],
+    "end": 30,
+    "crop": [
+      416,
+      273
+    ],
+    "captions": [
+      "Woven bedroll",
+      "Carry the roll to a safe clearing",
+      [
+        "Interact",
+        "Look east",
+        "Choose Set down",
+        "Lower the bedroll",
+        "Step onto the mat"
+      ],
+      "The bedroll is ready to sleep on"
+    ],
+    "action_frame": 116,
+    "gesture": "SetCampFixture"
+  },
+  "Set-Box": {
+    "lead": 16,
+    "beats": [
+      [
+        "C",
+        26
+      ],
+      [
+        "RightArrow",
+        26
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        39
+      ],
+      [
+        "Enter",
+        4
+      ]
+    ],
+    "end": 71,
+    "crop": [
+      416,
+      273
+    ],
+    "captions": [
+      "Camp box",
+      "Find clear ground for the box",
+      [
+        "Interact",
+        "Look east",
+        "Choose Set down",
+        "Lower the box"
+      ],
+      "The camp box can hold supplies"
+    ],
+    "action_frame": 115,
+    "gesture": "SetCampFixture"
+  },
+  "Set-Guard": {
+    "lead": 16,
+    "beats": [
+      [
+        "C",
+        26
+      ],
+      [
+        "LeftArrow",
+        26
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        39
+      ],
+      [
+        "Enter",
+        4
+      ]
+    ],
+    "end": 71,
+    "crop": [
+      416,
+      273
+    ],
+    "captions": [
+      "Guard frame",
+      "Pick a spot near the camp box",
+      [
+        "Interact",
+        "Look west",
+        "Choose Set down",
+        "Raise the frame"
+      ],
+      "The guard frame is ready"
+    ],
+    "action_frame": 115,
+    "gesture": "SetCampFixture"
+  },
+  "Assign-Guard": {
+    "lead": 16,
+    "beats": [
+      [
+        "C",
+        26
+      ],
+      [
+        "RightArrow",
+        26
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        40
+      ],
+      [
+        "Enter",
+        4
+      ]
+    ],
+    "end": 71,
+    "crop": [
+      416,
+      273
+    ],
+    "captions": [
+      "Assign the guard",
+      "Stand between the box and the frame",
+      [
+        "Interact",
+        "Look east",
+        "Select the nearby guard",
+        "Assign the frame to this box"
+      ],
+      "The frame now guards the camp box"
+    ],
+    "action_frame": 140,
+    "gesture": "AssignGuard"
+  },
+  "Store-Cord": {
+    "lead": 16,
+    "beats": [
+      [
+        "I",
+        33
+      ],
+      [
+        "Tab",
+        27
+      ],
+      [
+        "Enter",
+        38
+      ],
+      [
+        "U",
+        24
+      ],
+      [
+        "Escape",
+        4
+      ]
+    ],
+    "end": 71,
+    "crop": [
+      416,
+      273
+    ],
+    "captions": [
+      "Store cord",
+      "Stand beside a camp box with cord",
+      [
+        "Open inventory",
+        "Open the pack",
+        "Choose knotflax cord",
+        "Put it in the camp box",
+        "Close the pack"
+      ],
+      "The cord is stored"
+    ],
+    "menus": [
+      [
+        16,
+        "1920:1080:0:0"
+      ]
+    ],
+    "action_frame": 138,
+    "gesture": "StoreInBox"
+  },
+  "Set-Chest": {
+    "lead": 16,
+    "beats": [
+      [
+        "C",
+        26
+      ],
+      [
+        "RightArrow",
+        26
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        39
+      ],
+      [
+        "Enter",
+        4
+      ]
+    ],
+    "end": 71,
+    "crop": [
+      416,
+      273
+    ],
+    "captions": [
+      "Wooden chest",
+      "Pick a tile beside the path",
+      [
+        "Interact",
+        "Look east",
+        "Choose Set down",
+        "Lower the wooden chest"
+      ],
+      "The wooden chest is ready"
+    ],
+    "action_frame": 115,
+    "gesture": "SetCampFixture"
+  },
+  "Store-Spike": {
+    "lead": 16,
+    "beats": [
+      [
+        "I",
+        30
+      ],
+      [
+        "Tab",
+        28
+      ],
+      [
+        "Enter",
+        28
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        27
+      ],
+      [
+        "Enter",
+        24
+      ],
+      [
+        "Escape",
+        4
+      ]
+    ],
+    "end": 71,
+    "crop": [
+      416,
+      273
+    ],
+    "captions": [
+      "Stow a spike",
+      "Bring a spare spike to the chest",
+      [
+        "Open inventory",
+        "Open the pack",
+        "Select the spike",
+        "Choose Put in wooden chest",
+        "Stow the spike",
+        "Close the pack"
+      ],
+      "The spike is in the wooden chest"
+    ],
+    "menus": [
+      [
+        16,
+        "1920:1080:0:0"
+      ]
+    ],
+    "action_frame": 177,
+    "gesture": "StoreInChest"
+  },
+  "Field-Haft": {
+    "lead": 16,
+    "beats": [
+      [
+        "C",
+        26
+      ],
+      [
+        "LeftArrow",
+        26
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        43
+      ],
+      [
+        "Enter",
+        4
+      ]
+    ],
+    "end": 71,
+    "crop": [
+      416,
+      273
+    ],
+    "captions": [
+      "Field haft",
+      "Stand by a closed timber door",
+      [
+        "Interact",
+        "Look west",
+        "Choose Brace with haft",
+        "Wedge the door shut"
+      ],
+      "Remove the haft to open the door"
+    ],
+    "action_frame": 135,
+    "gesture": "WedgeDoor"
+  },
+  "Sounding-Rod": {
+    "lead": 16,
+    "beats": [
+      [
+        "C",
+        26
+      ],
+      [
+        "Period",
+        26
+      ],
+      [
+        "DownArrow",
+        35
+      ],
+      [
+        "Enter",
+        4
+      ]
+    ],
+    "end": 71,
+    "crop": [
+      416,
+      273
+    ],
+    "captions": [
+      "Sounding rod",
+      "Find exposed sandstone in a cave",
+      [
+        "Interact",
+        "Check underfoot",
+        "Choose Sound the ground",
+        "Drive the rod into the stone"
+      ],
+      "The survey reports open ground southwest"
+    ],
+    "action_frame": 103,
+    "gesture": "SoundFloor"
+  },
+  "Silver-Sand": {
+    "lead": 16,
+    "beats": [
+      [
+        "C",
+        26
+      ],
+      [
+        "Period",
+        26
+      ],
+      [
+        "DownArrow",
+        26
+      ],
+      [
+        "Enter",
+        28
+      ],
+      [
+        "DownArrow",
+        31
+      ],
+      [
+        "Enter",
+        4
+      ]
+    ],
+    "end": 71,
+    "crop": [
+      416,
+      273
+    ],
+    "captions": [
+      "Silver sand",
+      "Carry a measure of silver sand",
+      [
+        "Interact",
+        "Check underfoot",
+        "Select Mark trail",
+        "Choose a sign",
+        "Select east",
+        "Trace the mark"
+      ],
+      "An eastward arrow remains here"
+    ],
+    "action_frame": 153,
+    "gesture": "MarkTrail"
+  },
+  "Peatlantern": {
+    "lead": 16,
+    "beats": [
+      [
+        "I",
+        27
+      ],
+      [
+        "Tab",
+        23
+      ],
+      [
+        "Enter",
+        27
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        26
+      ],
+      [
+        "Enter",
+        23
+      ],
+      [
+        "Escape",
+        60
+      ],
+      [
+        "LeftArrow",
+        9
+      ]
+    ],
+    "end": 38,
+    "crop": [
+      416,
+      273
+    ],
+    "captions": [
+      "Peatlantern cup",
+      "Carry a peatlantern into a cave",
+      [
+        "Open inventory",
+        "Open the pack",
+        "Choose the cup",
+        "Select Drop",
+        "Put it down",
+        "Close the pack",
+        "Step away"
+      ],
+      "The cup lights the ground"
+    ],
+    "menus": [
+      [
+        16,
+        "1920:1080:0:0"
+      ]
+    ],
+    "action_frame": 190,
+    "gesture": "PlaceLantern"
+  },
+  "Groundwire": {
+    "lead": 16,
+    "beats": [
+      [
+        "C",
+        26
+      ],
+      [
+        "RightArrow",
+        26
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        35
+      ],
+      [
+        "Enter",
+        4
+      ]
+    ],
+    "end": 71,
+    "crop": [
+      416,
+      273
+    ],
+    "captions": [
+      "Groundwire",
+      "Equip the screen while charged",
+      [
+        "Interact",
+        "Look east",
+        "Select Ground held charge",
+        "Touch the screen to ground"
+      ],
+      "The held charge is gone"
+    ],
+    "action_frame": 111,
+    "gesture": "GroundCharge"
+  },
+  "Ironshod-Boots": {
+    "lead": 16,
+    "beats": [
+      [
+        "I",
+        26
+      ],
+      [
+        "Tab",
+        24
+      ],
+      [
+        "Enter",
+        25
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        33
+      ],
+      [
+        "Enter",
+        4
+      ]
+    ],
+    "end": 71,
+    "crop": [
+      416,
+      273
+    ],
+    "captions": [
+      "Ironshod boots",
+      "Wear the boots on dry stone",
+      [
+        "Open inventory",
+        "Open the pack",
+        "Select ironshod boots",
+        "Choose Plant feet",
+        "Set both soles"
+      ],
+      "The stance resists a shove or pull"
+    ],
+    "menus": [
+      [
+        16,
+        "1920:1080:0:0"
+      ]
+    ],
+    "action_frame": 140,
+    "gesture": "PlantBoots"
+  },
+  "Sleep": {
+    "lead": 16,
+    "beats": [
+      [
+        "C",
+        26
+      ],
+      [
+        "Period",
+        26
+      ],
+      [
+        "DownArrow",
+        38
+      ],
+      [
+        "Enter",
+        4
+      ]
+    ],
+    "end": 71,
+    "crop": [
+      416,
+      273
+    ],
+    "captions": [
+      "Bedroll rest",
+      "Stand on the mat after placing it",
+      [
+        "Interact",
+        "Check underfoot",
+        "Choose Sleep",
+        "Lie down on the roll"
+      ],
+      "Time passes while you rest"
+    ],
+    "action_frame": 106,
+    "gesture": "SleepOnRoll"
+  },
+  "Hearth-Nozzle": {
+    "lead": 16,
+    "beats": [
+      [
+        "C",
+        26
+      ],
+      [
+        "LeftArrow",
+        26
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        37
+      ],
+      [
+        "Enter",
+        4
+      ]
+    ],
+    "end": 71,
+    "crop": [
+      416,
+      273
+    ],
+    "captions": [
+      "Hearth nozzle",
+      "Stand between fire and ice",
+      [
+        "Interact",
+        "Look west",
+        "Choose Heat ice",
+        "Aim at the ice"
+      ],
+      "The ice melts and the hearth spends 5 fuel"
+    ],
+    "action_frame": 113,
+    "gesture": "DirectHeat"
+  },
+  "Cargo-Sled": {
+    "lead": 16,
+    "beats": [
+      [
+        "C",
+        18
+      ],
+      [
+        "RightArrow",
+        19
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        26
+      ],
+      [
+        "Enter",
+        56
+      ],
+      [
+        "C",
+        18
+      ],
+      [
+        "RightArrow",
+        21
+      ],
+      [
+        "DownArrow",
+        20
+      ],
+      [
+        "Enter",
+        24
+      ],
+      [
+        "DownArrow",
+        20
+      ],
+      [
+        "Enter",
+        26
+      ],
+      [
+        "Enter",
+        23
+      ],
+      [
+        "LeftArrow",
+        19
+      ]
+    ],
+    "end": 34,
+    "crop": [
+      416,
+      273
+    ],
+    "captions": [
+      "Cargo sled",
+      "Carry a sled to a fallen beam",
+      [
+        "Interact",
+        "Look east",
+        "Choose Fit sled",
+        "Slide the runners underneath",
+        "Interact again",
+        "Look at the load",
+        "Select Everything here",
+        "List the objects",
+        "Select the beam",
+        "Open its actions",
+        "Start hauling",
+        "Pull the load west"
+      ],
+      "The same beam moves with its sled"
+    ],
+    "action_frame": 95,
+    "gesture": "FitSled"
+  },
+  "Hush-Strip": {
+    "lead": 16,
+    "beats": [
+      [
+        "C",
+        26
+      ],
+      [
+        "RightArrow",
+        26
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        33
+      ],
+      [
+        "Enter",
+        61
+      ],
+      [
+        "RightArrow",
+        10
+      ]
+    ],
+    "end": 37,
+    "crop": [
+      416,
+      273
+    ],
+    "captions": [
+      "Hush strip",
+      "Bring a felt strip into the cave",
+      [
+        "Interact",
+        "Look east",
+        "Select Lay hush strip",
+        "Press the strip flat",
+        "Step onto the felt"
+      ],
+      "The strip muffles footsteps"
+    ],
+    "action_frame": 109,
+    "gesture": "LayHush"
+  },
+  "Glow-Quartz": {
+    "lead": 16,
+    "beats": [
+      [
+        "C",
+        26
+      ],
+      [
+        "RightArrow",
+        26
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        35
+      ],
+      [
+        "Enter",
+        4
+      ]
+    ],
+    "end": 71,
+    "crop": [
+      416,
+      273
+    ],
+    "captions": [
+      "Glow quartz",
+      "Choose an empty tile in the cave",
+      [
+        "Interact",
+        "Look east",
+        "Select Crack quartz",
+        "Break the quartz on stone"
+      ],
+      "Light lasts for 30 world turns"
+    ],
+    "action_frame": 111,
+    "gesture": "CrackQuartz"
+  },
+  "Hand-Bellows": {
+    "lead": 16,
+    "beats": [
+      [
+        "C",
+        26
+      ],
+      [
+        "RightArrow",
+        26
+      ],
+      [
+        "DownArrow",
+        37
+      ],
+      [
+        "Enter",
+        4
+      ]
+    ],
+    "end": 71,
+    "crop": [
+      416,
+      273
+    ],
+    "captions": [
+      "Hand bellows",
+      "Line up a thin cloud and a clear tile",
+      [
+        "Interact",
+        "Look east",
+        "Select Push vapor east",
+        "Compress the bellows"
+      ],
+      "The same cloud moves one tile east"
+    ],
+    "action_frame": 105,
+    "gesture": "PushCloud"
+  },
+  "Load-Trap": {
+    "lead": 16,
+    "beats": [
+      [
+        "I",
+        32
+      ],
+      [
+        "Tab",
+        29
+      ],
+      [
+        "DownArrow",
+        23
+      ],
+      [
+        "Enter",
+        28
+      ],
+      [
+        "DownArrow",
+        36
+      ],
+      [
+        "Enter",
+        4
+      ]
+    ],
+    "end": 71,
+    "crop": [
+      416,
+      273
+    ],
+    "captions": [
+      "Load the trap",
+      "Carry a spring trap and frost lichen",
+      [
+        "Open inventory",
+        "Open the pack",
+        "Select the trap",
+        "Open item actions",
+        "Choose Load",
+        "Seat the frost lichen"
+      ],
+      "One cold trap is ready to lay"
+    ],
+    "menus": [
+      [
+        16,
+        "1920:1080:0:0"
+      ]
+    ],
+    "action_frame": 164,
+    "gesture": "LoadTrap"
+  },
+  "Spring-Trap": {
+    "lead": 16,
+    "beats": [
+      [
+        "C",
+        25
+      ],
+      [
+        "RightArrow",
+        33
+      ],
+      [
+        "DownArrow",
+        8
+      ],
+      [
+        "DownArrow",
+        36
+      ],
+      [
+        "Enter",
+        67
+      ],
+      [
+        "RightArrow",
+        14
+      ]
+    ],
+    "end": 40,
+    "crop": [
+      416,
+      273
+    ],
+    "captions": [
+      "Spring trap",
+      "Choose a wet tile beside the path",
+      [
+        "Interact",
+        "Look east",
+        "Select Lay frost lichen trap",
+        "Set the spring",
+        "Step on the trap"
+      ],
+      "The trap freezes the player"
+    ],
+    "action_frame": 118,
+    "gesture": "LayTrap"
+  },
+  "Charge-Rod": {
+    "lead": 16,
+    "beats": [
+      [
+        "C",
+        24
+      ],
+      [
+        "Period",
+        30
+      ],
+      [
+        "DownArrow",
+        30
+      ],
+      [
+        "Enter",
+        4
+      ]
+    ],
+    "end": 71,
+    "crop": [
+      416,
+      273
+    ],
+    "captions": [
+      "Load the rod",
+      "Bring a spark-root and an empty rod",
+      [
+        "Interact",
+        "Check underfoot",
+        "Choose Load discharge rod",
+        "Seat the spark-root"
+      ],
+      "The rod holds one charge"
+    ],
+    "action_frame": 100,
+    "gesture": "ChargeRod"
+  },
+  "Discharge": {
+    "lead": 16,
+    "beats": [
+      [
+        "I",
+        27
+      ],
+      [
+        "Tab",
+        28
+      ],
+      [
+        "Enter",
+        41
+      ],
+      [
+        "Enter",
+        4
+      ]
+    ],
+    "end": 71,
+    "crop": [
+      416,
+      273
+    ],
+    "captions": [
+      "Discharge rod",
+      "Stand two cells from wet ground",
+      [
+        "Open inventory",
+        "Open the pack",
+        "Select the charged rod",
+        "Fire at the wet tile"
+      ],
+      "The rod has spent its charge"
+    ],
+    "menus": [
+      [
+        16,
+        "1920:1080:0:0"
+      ]
+    ],
+    "action_frame": 112,
+    "gesture": "Discharge"
+  },
+  "Lampvein-Fan": {
+    "lead": 16,
+    "beats": [
+      [
+        "C",
+        27
+      ],
+      [
+        "RightArrow",
+        34
+      ],
+      [
+        "DownArrow",
+        42
+      ],
+      [
+        "Enter",
+        4
+      ]
+    ],
+    "end": 71,
+    "crop": [
+      416,
+      273
+    ],
+    "captions": [
+      "Lampvein fan",
+      "Equip the fan beside poison vapor",
+      [
+        "Interact",
+        "Look east",
+        "Choose Thin this cloud",
+        "Sweep the fan"
+      ],
+      "Density falls from 24 to 19 before drift"
+    ],
+    "action_frame": 119,
+    "gesture": "FanCloud"
+  }
+}

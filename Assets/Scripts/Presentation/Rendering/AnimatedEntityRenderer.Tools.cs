@@ -12,6 +12,8 @@ namespace CavesOfOoo.Rendering
         private ToolFieldGuide.WorkArt _work;
         private EntityView _worker;
         private Cell _worksite, _inlet, _fitting;
+        private Cell _cloudLanding;
+        private Vector2 _cloudShift;
         private SpriteRenderer _workBack, _workFront;
         private const float ToolPlaybackSpeed = 2f;
         private float _workTime;
@@ -69,16 +71,16 @@ namespace CavesOfOoo.Rendering
             if (_workFront) _workFront.enabled = false;
         }
 
-        // Inventory commits while the fullscreen pack owns the canvas. Its
-        // input handler closes the pack in the same frame, but the player view
-        // and the placed fixture only exist again after the world paint.
-        private (Entity Actor, Cell Origin, Cell Site, ToolGesture Gesture, string Material, Cell Inlet, Cell Fitting, int Frame) _packWork;
+        // Some transfer menus stay open after a commit. Keep only the most
+        // recent gesture for the next world paint. Motion, damage, a zone
+        // change and leaving flat mode all clear pending work.
+        private (Entity Actor, Cell Origin, Cell Site, ToolGesture Gesture, string Material, Cell Inlet, Cell Fitting) _packWork;
 
         private void ResumePackWork()
         {
             var pending = _packWork;
             _packWork = default;
-            if (pending.Actor == null || pending.Frame != Time.frameCount || !_presentationVisible
+            if (pending.Actor == null || !_presentationVisible
                 || _zone?.GetEntityCell(pending.Actor) != pending.Origin
                 || pending.Site.ParentZone != _zone) return;
             StartWork(pending.Actor, _zone, pending.Site, pending.Gesture, pending.Material, pending.Inlet, pending.Fitting);
@@ -101,7 +103,7 @@ namespace CavesOfOoo.Rendering
             if (!_presentationVisible)
             {
                 if (zone.GetEntityCell(actor) is Cell startCell)
-                    _packWork = (actor, startCell, cell, gesture, material, inlet, fitting, Time.frameCount);
+                    _packWork = (actor, startCell, cell, gesture, material, inlet, fitting);
                 return;
             }
             if (!TryFlatEventView(actor, zone, false, out var view)) return;
@@ -118,6 +120,36 @@ namespace CavesOfOoo.Rendering
             EnsureWorkPlanes(view);
             _work.tool = gesture switch
             {
+                ToolGesture.SetCampFixture => material switch
+                {
+                    "CampHearth" => Tool.CampHearth, "CampBedroll" => Tool.CampBedroll,
+                    "CampAwning" => Tool.CampAwning, "CampBox" => Tool.CampBox,
+                    "BaseChest" => Tool.BaseChest, "CampGuard" => Tool.CampGuard,
+                    "TimberWallPanel" => Tool.TimberWallPanel, "HingedTimberDoor" => Tool.HingedTimberDoor,
+                    _ => throw new System.ArgumentOutOfRangeException(nameof(material))
+                },
+                ToolGesture.CookMeal => Tool.CampHearth,
+                ToolGesture.DirectHeat => Tool.HearthNozzle,
+                ToolGesture.PlaceLantern => Tool.PeatlanternCup,
+                ToolGesture.CrackQuartz => Tool.GlowQuartz,
+                ToolGesture.SleepOnRoll => Tool.CampBedroll,
+                ToolGesture.StoreInBox => Tool.CampBox,
+                ToolGesture.StoreInChest => Tool.BaseChest,
+                ToolGesture.AssignGuard => Tool.CampGuard,
+                ToolGesture.SwingDoor => Tool.HingedTimberDoor,
+                ToolGesture.SpikeDoor => Tool.IronSpikeComponent,
+                ToolGesture.WedgeDoor => Tool.FieldHaftComponent,
+                ToolGesture.FitSled => Tool.CargoSled,
+                ToolGesture.SoundFloor => Tool.SoundingRod,
+                ToolGesture.MarkTrail => Tool.SilverSand,
+                ToolGesture.PushCloud => Tool.HandBellows,
+                ToolGesture.FanCloud => Tool.LampveinFan,
+                ToolGesture.ChargeRod or ToolGesture.Discharge => Tool.DischargeRod,
+                ToolGesture.GroundCharge => Tool.GroundwireScreen,
+                ToolGesture.BraceWall => Tool.GripfrondWrap,
+                ToolGesture.PlantBoots => Tool.IronshodBoots,
+                ToolGesture.LayHush => Tool.HushStrip,
+                ToolGesture.LoadTrap or ToolGesture.LayTrap => Tool.SpringTrap,
                 ToolGesture.FillFlask => Tool.LiquidFlask,
                 ToolGesture.FillClayFlask => Tool.ClayFlask,
                 ToolGesture.FillTonicFlask => Tool.TonicFlask,
@@ -169,13 +201,28 @@ namespace CavesOfOoo.Rendering
             var delta = Relative(cell);
             var pivot = fitting != null ? Relative(fitting) : delta;
             _workFacing = pivot.x < 0 || pivot.x == 0 && _previousFlip ? -1 : 1;
-            var contact = WorkTerrain ? WorkTerrain.ContactPoint(cell,gesture,material) : new Vector2(0,8);
+            // A bellows moves a specific cloud one cell along the line of
+            // aim. Start with the actual destination tile over its old cell.
+            if (gesture == ToolGesture.PushCloud && WorkTerrain)
+            {
+                var start = zone.GetEntityCell(actor);
+                var to = zone.GetCell(cell.X*2-start.X,cell.Y*2-start.Y);
+                if (to is { IsVisible:true, Explored:true })
+                {
+                    _cloudLanding = to;
+                    _cloudShift = delta - Relative(to);
+                    WorkTerrain.ContactPoint(to,gesture,material);
+                    WorkTerrain.LowerFixture(_cloudShift);
+                }
+            }
+            var contact = gesture == ToolGesture.PushCloud ? new Vector2(0,10) :
+                WorkTerrain ? WorkTerrain.ContactPoint(cell,gesture,material) : new Vector2(0,8);
             _workX = 76 + Mathf.RoundToInt((delta.x + contact.x) * _workFacing);
             _workY = 44 + Mathf.RoundToInt(delta.y + contact.y);
             bool lighting = gesture is ToolGesture.LightTorch or ToolGesture.LightCandle;
             _work.heldIgniter = lighting && cell == zone.GetEntityCell(actor)
                 && material is "FlintStriker" or "Torch" or "WickrushCandle" or "FireMoss";
-            if (!lighting && delta.x == 0 && delta.y == 0) { _workX += 7; _workY -= 6; }
+            if (!lighting && gesture < ToolGesture.SetCampFixture && delta.x == 0 && delta.y == 0) { _workX += 7; _workY -= 6; }
             if (gesture == ToolGesture.CastNet && delta.x != 0) _workX += 4;
             // The terrain is never flipped. The visible tail is two pixels
             // east of the creel's centre even on a westward reach.
@@ -189,6 +236,18 @@ namespace CavesOfOoo.Rendering
                         44 + Mathf.RoundToInt(pivot.y) + FlatPixelFallbackCatalog.IntakeHeight);
             }
             _work.source = material ?? cell.GetTopVisibleObject()?.BlueprintName;
+            _work.gesture = gesture;
+            _work.guard = Vector2.zero;
+            if (gesture == ToolGesture.AssignGuard)
+            {
+                foreach (var candidate in zone.GetReadOnlyEntities())
+                    if (candidate.ID == material && zone.GetEntityCell(candidate) is { IsVisible: true, Explored: true } post)
+                    {
+                        var offset = Relative(post);
+                        _work.guard = new Vector2(76 + offset.x * _workFacing, 56 + offset.y);
+                        break;
+                    }
+            }
             _work.drinking = gesture == ToolGesture.DrinkGourd;
             _work.fixtureFacing = _workFacing;
             _work.placingFixture = gesture.IsPlacement();
@@ -222,6 +281,7 @@ namespace CavesOfOoo.Rendering
             _workTime += delta * ToolPlaybackSpeed;
             float time = .7f + _workTime * 2.6f;
             if (time >= 4.98f || !_worksite.IsVisible || !_worksite.Explored
+                || _cloudLanding != null && (!_cloudLanding.IsVisible || !_cloudLanding.Explored)
                 || _inlet != null && (!_inlet.IsVisible || !_inlet.Explored)
                 || _fitting != null && (!_fitting.IsVisible || !_fitting.Explored))
             {
@@ -234,7 +294,15 @@ namespace CavesOfOoo.Rendering
                 ZoneRenderHooks.MarkCellDirty(_worksite, "Flint spark");
             if (WorkTerrain)
             {
-                if ((_work.tool is Tool.HandPump or Tool.GreybladderCup || _fitting != null) && time >= ToolFieldGuide.WorkArt.FlowContact)
+                if (_cloudLanding != null && time < 3.33f)
+                {
+                    float f = Mathf.SmoothStep(0,1,Mathf.InverseLerp(1.8f,3.33f,time));
+                    WorkTerrain.LowerFixture(_cloudShift*(1-f));
+                }
+                else if (_cloudLanding != null || _work.gesture == ToolGesture.FanCloud && time >= 2.03f
+                    || _work.gesture == ToolGesture.SwingDoor && time >= ToolFieldGuide.WorkArt.LatchTime)
+                    WorkTerrain.RevealWorkResult();
+                else if ((_work.tool is Tool.HandPump or Tool.GreybladderCup || _fitting != null) && time >= ToolFieldGuide.WorkArt.FlowContact)
                     WorkTerrain.RevealWorkResult();
                 else if (_work.tool == Tool.AbandonedFieldWorkRig && time >= ToolFieldGuide.WorkArt.SealRig)
                     WorkTerrain.RevealWorkResult();
@@ -276,6 +344,25 @@ namespace CavesOfOoo.Rendering
             float pan = .18f * _workFacing;
             switch (_work.tool)
             {
+                case Tool.IronSpikeComponent: case Tool.GlowQuartz: case Tool.SoundingRod:
+                case Tool.DischargeRod: case Tool.GroundwireScreen: case Tool.SpringTrap:
+                    if (Crossed(ToolFieldGuide.WorkArt.FixtureContact)) player.TryPlay(WorldAudioCue.HandleMetal,pan);
+                    break;
+                case Tool.HearthNozzle:
+                    if (Crossed(1.92f)) player.TryPlayDetail("fire",pan,.46f);
+                    break;
+                case Tool.LampveinFan: case Tool.HandBellows:
+                    if (Crossed(1.85f) || Crossed(2.92f)) player.TryPlayDetail("reed-rustle",pan);
+                    break;
+                case Tool.HushStrip: case Tool.SilverSand: case Tool.CampAwning: case Tool.CampBedroll:
+                case Tool.GripfrondWrap:
+                    if (Crossed(2.2f)) player.TryPlayDetail("reed-rustle",pan);
+                    break;
+                case Tool.TimberWallPanel: case Tool.FieldHaftComponent: case Tool.CargoSled:
+                case Tool.CampGuard: case Tool.CampBox: case Tool.BaseChest: case Tool.IronshodBoots:
+                case Tool.PeatlanternCup:
+                    if (Crossed(ToolFieldGuide.WorkArt.FixtureContact)) player.TryPlay(WorldAudioCue.HandleWood,pan);
+                    break;
                 case Tool.InkVial:
                     if (Crossed(1.64f)) player.TryPlay(WorldAudioCue.WaterPour,pan);
                     if (Crossed(3.15f)) player.TryPlay(WorldAudioCue.HandleSoft,pan);
@@ -373,7 +460,7 @@ namespace CavesOfOoo.Rendering
             if (WorkTerrain) WorkTerrain.RevealWorkResult();
             _worker.Body.flipX = _previousFlip;
             _workBack.enabled = _workFront.enabled = false;
-            _worksite = _inlet = _fitting = null;
+            _worksite = _inlet = _fitting = _cloudLanding = null;
             _worker = null;
         }
 

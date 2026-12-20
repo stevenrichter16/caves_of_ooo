@@ -261,6 +261,22 @@ namespace CavesOfOoo.Tests
             var rubble=Add("Rubble");Native(rubble);Assert.False(Ground(out _,out _));Assert.False(View().LocalGround);
             var floor=Add(Floor);Assert.True(Ground(out _,out var actual));Assert.AreSame(floor,actual);Assert.True(zone.RemoveEntity(floor));Assert.False(Ground(out _,out _));Native(rubble);
         }
+        [TestCase("HushStripLaid")]
+        [TestCase("SpringTrapLaid")]
+        public void LaidDevicesPreserveTheRockUnderneathAndKeepHazardMarks(string blueprint)
+        {
+            var floor=Add(Floor);
+            Assert.True(Ground(out var before,out _));
+            var device=Add(blueprint);
+            Assert.True(Ground(out var after,out var owner));
+            Assert.AreSame(floor,owner);
+            Assert.AreSame(before,after);
+            Assert.AreSame(device,View().Owner);
+            zone.TileState.WriteCoating(X,Y,"water",8);
+            Assert.False(Ground(out _,out _));
+            Assert.True(zone.TileState.HasCoating(X,Y,"water"));
+        }
+
         [TestCase("water")] [TestCase("heat")] [TestCase("charge")] [TestCase("cultivation")] [TestCase("competing-floor")]
         public void ActualHazardsCultivationAndCompetingMaterialVetoPlainGroundWithoutHidingCover(string fault)
         {

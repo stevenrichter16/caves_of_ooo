@@ -150,6 +150,7 @@ namespace CavesOfOoo.Core
                 && (!intake || MireFieldSites.FindSource(target, zone) == source)
                 && PlayerAssignment(binding) == response && Candidate(response, target, zone)
                 && response.AssignmentSerial == assignmentSerial && command == Quote(Assign, actor, target, guard, zone, previousSerial, source));
+            tx.AfterCommit(() => EntityVisualHooks.EmitTool(actor,zone,zone.GetEntityCell(target),ToolGesture.AssignGuard,guard.ID));
             tx.AfterCommit(() => MessageLog.Add(intake ? "You assign the camp guard frame. Examine the intake to see when the frame can respond."
                 : "You assign the camp guard frame. Examine the box to see its coverage."));
             return true;

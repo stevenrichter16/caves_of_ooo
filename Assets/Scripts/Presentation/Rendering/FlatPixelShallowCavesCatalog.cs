@@ -171,6 +171,12 @@ namespace CavesOfOoo.Rendering
                 { if (!OrdinaryInhabitedThreshold(owner) || ++thresholds > 1 || hearths != 0) return false; }
                 else if (foundingPlumeBacking && zone.ZoneID == "Overworld.4.6.2" && owner.BlueprintName == "FoundingPlume")
                 { if (!OrdinaryFoundingPlume(owner) || ++plumes > 1) return false; }
+                // Felt and drifting vapor lie over the rock. Neither owns the
+                // floor. Keep blocking other competing terrain as before.
+                else if (owner.GetPart<PhysicsPart>() is { Solid:false }
+                    && (owner.BlueprintName=="HushStripLaid" && owner.HasPart<HushStripPart>() && owner.HasPart<LaidDevicePart>()
+                        || owner.BlueprintName=="SpringTrapLaid" && owner.HasPart<SpringTrapPart>())
+                    || FlatPixelFallbackCatalog.LooseCloud(owner)) continue;
                 else if (!(frostFloor && FlatPixelFrostVentCatalog.Eligible(owner)) && CompetingGround(owner)) return false;
             }
             if (actual == null || plumes != 0 && actual.BlueprintName != "StoneFloor") return false;

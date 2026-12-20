@@ -112,6 +112,8 @@ namespace CavesOfOoo.Core.Inventory.Commands
             transaction.Do(
                 apply: null,
                 undo: () => zone.RemoveEntity(split));
+            if (split.BlueprintName == "PeatlanternCup")
+                transaction.AfterCommit(() => EntityVisualHooks.EmitTool(actor,zone,cell,ToolGesture.PlaceLantern));
 
             MessageLog.Add($"{actor.GetDisplayName()} drops {split.GetDisplayName()}.");
             DispositionDiagnostics.Record(context, _item, Name, _count, zone.ZoneID);

@@ -6,15 +6,53 @@ namespace CavesOfOoo.Rendering
 {
     public sealed partial class FlatPixelFallbackCatalog
     {
-        // Spare cells in the final atlas row. The placement, opportunity cue,
+        // Extra cells after the world glyph bank. The placement, opportunity cue,
         // lighting, visibility and collision still belong to the world owner.
         const int Tray = BackgroundIndex+1, Frame = Tray+3, Intake = Frame+4;
-        const int Bench = Intake+1, Pot = Bench+1, Trough = Pot+1, LastFixture = Trough;
+        const int Bench = Intake+1, Pot = Bench+1, Trough = Pot+1;
+        const int Box = Trough+1, Chest = Box+1, Guard = Chest+1, Felt = Guard+1, Spring = Felt+1;
+        const int Lamp = Spring+1, Quartz = Lamp+1, Beam = Quartz+1, OnSled = Beam+1, Vapor = OnSled+1, LastFixture = Vapor+3;
         internal const int BenchTop = 12, StillMouth = 14, TroughRim = 9;
         internal const int PanHeight = 8, ClothHeight = 12, IntakeHeight = 8;
 
         Tile WorkFixture(Entity owner, char? cue)
         {
+            // Keep explicit visual variants and remembered cells on their
+            // existing paths. Carryable kits acquire their silhouette on site.
+            if (owner.GetPart<RenderPart>() is { } art && string.IsNullOrEmpty(art.VisualID)
+                && string.IsNullOrEmpty(art.VisualVariant) && string.IsNullOrEmpty(art.GlyphVariants))
+            {
+                if (owner.GetPart<InstallablePart>()?.State == InstallablePart.Installed && owner.HasPart<PackableFixturePart>())
+                {
+                    if (owner.BlueprintName == "CampBox" && art.RenderString == "=" && owner.HasPart<ContainerPart>()) return _tiles[Box];
+                    if (owner.BlueprintName == "BaseChest" && owner.HasPart<ContainerPart>()) return _tiles[Chest];
+                    if (owner.BlueprintName == "CampGuard" && art.RenderString == "^" && owner.HasPart<FieldSiteDefensePart>()) return _tiles[Guard];
+                }
+                if (owner.HasPart<GasPoolPart>() && LooseCloud(owner))
+                {
+                    int density=owner.GetPart<GasPoolPart>().Density;
+                    return _tiles[Vapor + (density<6 ? 0 : density<15 ? 1 : density<21 ? 2 : 3)];
+                }
+                // Both the beam and its runner kit can win the tile draw.
+                // Preserve the load silhouette when their ordering changes.
+                if (owner.BlueprintName is "CargoSled" or "FallenBeam")
+                {
+                    var load = owner.GetPart<CargoSledPart>()?.Load ?? owner;
+                    if (load.BlueprintName == "FallenBeam")
+                    {
+                        var sled = load.GetPart<SledLoadPart>()?.Sled;
+                        if (sled != null && sled.GetPart<CargoSledPart>()?.Load == load
+                            && load.SpatialZone == sled.SpatialZone && load.SpatialZone is Zone zone
+                            && zone.GetEntityCell(load) == zone.GetEntityCell(sled))
+                            return _tiles[OnSled];
+                        if (owner == load) return _tiles[Beam];
+                    }
+                }
+                if (owner.BlueprintName == "HushStripLaid" && art.RenderString == "=" && owner.HasPart<HushStripPart>()) return _tiles[Felt];
+                if (owner.BlueprintName == "SpringTrapLaid" && art.RenderString == "v" && owner.HasPart<SpringTrapPart>()) return _tiles[Spring];
+                if (owner.BlueprintName == "PeatlanternCup" && art.RenderString == "!" && owner.HasPart<LightSourcePart>()) return _tiles[Lamp];
+                if (owner.BlueprintName == EquipmentUtilityActions.GlowBlueprint && art.RenderString == "*" && owner.HasPart<LightSourcePart>()) return _tiles[Quartz];
+            }
             if (owner.BlueprintName == "AlchemyStill" && owner.GetProperty(SpreadExplorationWorksites.RoleKey) == "still"
                 && owner.HasPart<AlchemyStillPart>()
                 && owner.HasPart<LiquidSettlingPart>() && owner.GetPart<RenderPart>() is { RenderString: "&" } still
@@ -42,16 +80,140 @@ namespace CavesOfOoo.Rendering
             return null;
         }
 
-        static void PaintFixtures(Color32[] pixels, int bottom)
+        internal static bool LooseCloud(Entity owner)
+            => owner.GetPart<GasPoolPart>() is { Stable:false, Density:>0 } gas
+               && gas.ParentEntity == owner && owner.BlueprintName == gas.GasId+"Cloud"
+               && owner.GetPart<RenderPart>() is { RenderString:"°" } art
+               && string.IsNullOrEmpty(art.VisualID) && string.IsNullOrEmpty(art.VisualVariant)
+               && string.IsNullOrEmpty(art.GlyphVariants);
+
+        static void PaintFixtures(Color32[] pixels)
         {
             const int ink=0x241627, bark=0x573036, oak=0x9e5332, rim=0xe09a55, sun=0xffdc88;
             for (int i=Tray; i<=LastFixture; ++i)
             {
-                int start=bottom*AtlasWidth+i%Columns*Width;
+                int start=i/Columns*Height*AtlasWidth+i%Columns*Width;
                 void Row(int x,int y,int n,int rgb)
                 {
                     for(int k=0;k<n;k++)
                         pixels[start+x+k+y*AtlasWidth]=new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,255);
+                }
+                const int steel=0x59727b, silver=0xbdd9cb;
+                if (i == Box || i == Chest)
+                {
+                    int top=i==Box ? 12 : 15;
+                    for(int y=2;y<=top;y++)
+                    {
+                        int edge=y==top ? 2 : y==top-1 ? 1 : 0;
+                        Row(edge,y,16-edge*2,ink);
+                        if(y==2 || y==top || y==9) continue;
+                        Row(1+edge,y,14-2*edge,y%3==0 ? bark : y==top-1 || y==10 ? rim : oak);
+                        for(int x=2;x<14;x+=10)
+                        {
+                            Row(x,y,2,steel);
+                            if(y==4 || y==10) Row(x,y,1,silver);
+                        }
+                    }
+                    Row(6,8,4,ink); Row(6,9,4,ink); Row(7,9,2,sun); Row(7,8,2,rim);
+                    continue;
+                }
+                if (i == Guard)
+                {
+                    for(int y=2;y<21;y++)
+                    {
+                        int x=1+(y-2)/4;
+                        Row(x,y,3,ink); Row(13-x,y,3,ink);
+                        Row(x+1,y,1,rim); Row(14-x,y,1,oak);
+                        if(y>=9 && y<=15)
+                        {
+                            int width=y==9 ? 1 : y==10 ? 3 : 4;
+                            Row(8-width,y,2*width,ink);
+                            Row(9-width,y,2*width-2,y==14 ? sun : bark);
+                            Row(7,y,1,steel);
+                        }
+                    }
+                    Row(0,17,16,ink); Row(1,18,14,rim); Row(3,19,9,ink);
+                    Row(5,16,6,oak); Row(7,12,2,silver);
+                    continue;
+                }
+                if (i >= Vapor)
+                {
+                    // Independent curls disappear from the outside as the
+                    // actual cloud loses density. The gas owns its tint.
+                    for(int puff=0;puff<=i-Vapor;puff++)
+                    {
+                        int x=puff switch { 0=>6, 1=>2, 2=>9, _=>4 };
+                        int y=6+3*puff;
+                        Row(x-1,y,5,0xb1b1b1); Row(x+4,y+1,2,0xffffff);
+                        Row(x+5,y+2,1,0xffffff); Row(x+1,y+3,4,0xcfcfcf);
+                        Row(x,y+2,1,0xffffff); Row(x+1,y+1,2,0x9f9f9f);
+                    }
+                    continue;
+                }
+                if (i == Beam || i == OnSled)
+                {
+                    if (i == OnSled)
+                    {
+                        Row(0,1,15,ink); Row(1,2,14,rim); Row(1,3,14,bark);
+                        Row(13,4,3,oak); Row(14,5,2,rim);
+                    }
+                    int h0=i==Beam ? 2 : 4;
+                    for(int k=0;k<13;k++)
+                    {
+                        int y=h0+k/4;
+                        for(int j=0;j<7;j++) Row(k,y+j,1,j==0 || j==6 ? ink :
+                            k==4 || k==9 ? steel : j==5 ? rim : j==1 || j==3 ? bark : oak);
+                    }
+                    Row(12,h0+4,3,ink); Row(12,h0+5,3,rim); Row(12,h0+6,3,oak);
+                    Row(12,h0+7,3,rim); Row(12,h0+8,3,ink);
+                    continue;
+                }
+                if (i == Felt)
+                {
+                    for(int y=1;y<=7;y++)
+                    {
+                        Row(0,y,16,ink);
+                        if(y==1 || y==7) continue;
+                        Row(1,y,14,y%2==0 ? 0x43415a : 0x292638);
+                        for(int x=2;x<=13;x+=11) Row(x,y,1,y%2==0 ? silver : steel);
+                    }
+                    continue;
+                }
+                if (i == Spring)
+                {
+                    Row(2,1,12,ink); Row(0,2,16,ink); Row(1,3,14,steel); Row(2,4,12,ink);
+                    Row(5,4,6,oak); Row(6,5,4,rim);
+                    for(int x=1;x<16;x+=3)
+                    {
+                        Row(x,4,2,steel); Row(x,5,1,silver); Row(x,6,1,ink);
+                    }
+                    continue;
+                }
+                if (i == Lamp)
+                {
+                    for(int y=1;y<7;y++)
+                    {
+                        int d=y==1 ? 2 : y==2 ? 1 : 0;
+                        Row(3+d,y,10-d*2,ink);
+                        if(y>1) Row(4+d,y,8-d*2,y==6 ? sun : y==5 ? 0xbee881 : bark);
+                    }
+                    Row(6,7,4,0x74b074); Row(7,8,2,0xdefaac); Row(8,9,1,sun);
+                    continue;
+                }
+                if (i == Quartz)
+                {
+                    Row(3,1,10,ink);
+                    for(int x=3;x<=12;x+=4)
+                    {
+                        int peak=x==7?9:6;
+                        for(int y=2;y<peak;y++)
+                        {
+                            int dx=x+y/4;
+                            Row(dx-1,y,y==peak-1 ? 2 : 4,0x397496);
+                            Row(dx,y,1,y==peak-1 ? 0xfafff4 : 0x91f5ef);
+                        }
+                    }
+                    continue;
                 }
                 if (i == Bench || i == Trough)
                 {

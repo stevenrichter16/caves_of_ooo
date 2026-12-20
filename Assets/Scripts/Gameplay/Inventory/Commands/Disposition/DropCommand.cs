@@ -134,6 +134,8 @@ namespace CavesOfOoo.Core.Inventory.Commands
                 apply: null,
                 undo: () => zone.RemoveEntity(_item));
 
+            if (_item.BlueprintName == "PeatlanternCup")
+                transaction.AfterCommit(() => EntityVisualHooks.EmitTool(actor,zone,cell,ToolGesture.PlaceLantern));
             if (_contact == null)
             {
                 MessageLog.Add($"{actor.GetDisplayName()} drops {_item.GetDisplayName()}.");

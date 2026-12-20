@@ -651,6 +651,9 @@ namespace CavesOfOoo.Core
                     EntityVisualHooks.EmitTool(actor, zone, target, ToolGesture.SetTray);
                 else if (reach == 1 && kit.HasPart<FishTrapPart>() && kit.BlueprintName is ("CampFishTrap" or "WovenFishTrap"))
                     EntityVisualHooks.EmitTool(actor, zone, target, ToolGesture.SetFishTrap, kit.BlueprintName);
+                else if (reach == 1 && kit.BlueprintName is ("CampHearth" or "CampBedroll" or "CampAwning" or "CampBox"
+                    or "BaseChest" or "CampGuard" or "TimberWallPanel" or "HingedTimberDoor"))
+                    EntityVisualHooks.EmitTool(actor, zone, target, ToolGesture.SetCampFixture, kit.BlueprintName);
                 Diag.Record("furniture", "SetDown", actor, kit, new { kind = part.Kind, zone = zone.ZoneID, x, y, contents = Contents(kit) });
                 InstallEvents.Notify(InstallEvents.Installed, actor, kit, zone, x, y, PlayerOrigin);
                 MessageLog.Add("You set " + kit.GetDisplayName() + " down.");

@@ -16,9 +16,10 @@ namespace CavesOfOoo.Rendering
             public Color GroundTint, ObjectTint, DetailTint;
             public Vector3Int Position;
             public ToolGesture Gesture;
+            public string Blueprint;
             public Vector2 Offset;
             public bool FillingGround => Gesture is ToolGesture.PourCup or ToolGesture.HandPump or ToolGesture.PumpMire;
-            public bool Placing => Gesture.IsPlacement();
+            public bool Placing => Gesture.IsPlacement() || Gesture == ToolGesture.PushCloud;
         }
         private WorkContact _contact;
 
@@ -44,6 +45,19 @@ namespace CavesOfOoo.Rendering
                     "Torch" or "WickrushCandle" => 15,
                     _ => 10
                 },
+                ToolGesture.SetCampFixture => material switch
+                {
+                    "CampBedroll" => 4, "CampAwning" or "CampGuard" => 14,
+                    "HingedTimberDoor" or "TimberWallPanel" => 12, _ => 9
+                },
+                ToolGesture.SwingDoor or ToolGesture.SpikeDoor or ToolGesture.WedgeDoor => 11,
+                ToolGesture.StoreInBox or ToolGesture.StoreInChest or ToolGesture.AssignGuard => 10,
+                ToolGesture.Discharge or ToolGesture.DirectHeat => 11,
+                ToolGesture.BraceWall => 12,
+                ToolGesture.CookMeal => 11,
+                ToolGesture.PushCloud or ToolGesture.FanCloud => 10,
+                ToolGesture.CrackQuartz or ToolGesture.LayHush or ToolGesture.LayTrap or ToolGesture.MarkTrail
+                    or ToolGesture.FitSled or ToolGesture.PlaceLantern or ToolGesture.SoundFloor => 3,
                 ToolGesture.SetIntake => FlatPixelFallbackCatalog.IntakeHeight,
                 ToolGesture.CondenseSteam => 9,
                 ToolGesture.Till => 9,
@@ -69,11 +83,11 @@ namespace CavesOfOoo.Rendering
                 };
                 return aim;
             }
-            if (gesture.IsPlacement())
+            if (gesture.IsPlacement() || gesture == ToolGesture.PushCloud)
             {
                 _contact = new WorkContact
                 {
-                    Cell = cell, Gesture = gesture,
+                    Cell = cell, Gesture = gesture, Blueprint = material,
                     Position = new Vector3Int(cell.X, Zone.Height - 1 - cell.Y, 0)
                 };
                 return aim;
@@ -88,7 +102,12 @@ namespace CavesOfOoo.Rendering
                 // Strike the trunk, never the canopy.
                 if (receipt.Owner.BlueprintName is "Tree" or "DeadTree") aim = new Vector2(0,5);
             }
-            if (gesture == ToolGesture.PatchRig && front && receipt.Owner.BlueprintName == "AbandonedFieldWorkRig"
+            if (gesture is ToolGesture.StoreInBox or ToolGesture.StoreInChest or ToolGesture.BraceWall
+                or ToolGesture.SwingDoor or ToolGesture.SpikeDoor or ToolGesture.WedgeDoor)
+                if (front && front.sprite) aim = ObjectContact(front.sprite, aim);
+            if (gesture == ToolGesture.FanCloud && front && receipt.Owner.HasPart<GasPoolPart>()
+                || gesture == ToolGesture.SwingDoor && front && receipt.Owner.HasPart<DoorPart>()
+                || gesture == ToolGesture.PatchRig && front && receipt.Owner.BlueprintName == "AbandonedFieldWorkRig"
                 || gesture == ToolGesture.Chop && front && receipt.Owner.HasPart<HarvestablePart>()
                 || gesture == ToolGesture.Till && receipt.Owner.HasTag("Plantable")
                 || gesture == ToolGesture.GatherTray && front && receipt.Owner.HasPart<SettlingTrayPart>()
@@ -213,6 +232,11 @@ namespace CavesOfOoo.Rendering
             if (receipt.Cell != cell || receipt.Owner == null) return;
             bool matches = _contact.Gesture switch
             {
+                ToolGesture.PushCloud => receipt.Owner.ID == _contact.Blueprint && receipt.Owner.HasPart<GasPoolPart>(),
+                ToolGesture.SetCampFixture => receipt.Owner.BlueprintName == _contact.Blueprint,
+                ToolGesture.CrackQuartz => receipt.Owner.BlueprintName == EquipmentUtilityActions.GlowBlueprint,
+                ToolGesture.LayHush => receipt.Owner.BlueprintName == "HushStripLaid",
+                ToolGesture.LayTrap => receipt.Owner.BlueprintName == "SpringTrapLaid",
                 ToolGesture.SetFishTrap => receipt.Owner.HasPart<FishTrapPart>(),
                 ToolGesture.SetIntake => receipt.Owner.HasPart<CampPumpIntakePart>(),
                 ToolGesture.SetBench => receipt.Owner.BlueprintName == "CampBench",

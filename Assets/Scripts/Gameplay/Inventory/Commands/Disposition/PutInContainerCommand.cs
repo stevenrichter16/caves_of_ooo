@@ -200,6 +200,9 @@ namespace CavesOfOoo.Core.Inventory.Commands
             transaction.AfterCommit(() =>
             {
                 containerPart.ForgetEmptyVisit(context.Actor);
+                if (_container.BlueprintName is "BaseChest" or "CampBox")
+                    EntityVisualHooks.EmitTool(context.Actor, zone, zone?.GetEntityCell(_container),
+                        _container.BlueprintName == "CampBox" ? ToolGesture.StoreInBox : ToolGesture.StoreInChest, _item.BlueprintName);
                 if (wasEmpty && _container.SpatialZone?.GetEntityCell(_container) is { Level: WalkLevel.Upper } shelf)
                     ZoneRenderHooks.MarkCellDirty(shelf, "UpperStorage.Filled");
             });

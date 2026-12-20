@@ -111,7 +111,9 @@ namespace CavesOfOoo.Core
                             if(!Before() || !pack.RemoveObject(sled))return false;
                             sled.GetPart<PhysicsPart>().Takeable=false;Load=load;load.AddPart(support);
                             return zone.AddEntity(sled,at.X,at.Y) && After();
-                        },Publish=()=>{ZoneRenderHooks.MarkCellDirty(at,"CargoSled.Fit");MessageLog.Add("You fit the sled beneath "+load.GetDisplayName()+".");}};
+                        },Publish=()=>{ZoneRenderHooks.MarkCellDirty(at,"CargoSled.Fit");
+                            EntityVisualHooks.EmitTool(actor,zone,at,ToolGesture.FitSled,load.BlueprintName);
+                            MessageLog.Add("You fit the sled beneath "+load.GetDisplayName()+".");}};
                 }
             }
             var current=Load;

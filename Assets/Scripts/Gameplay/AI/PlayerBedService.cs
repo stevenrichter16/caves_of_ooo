@@ -77,9 +77,12 @@ namespace CavesOfOoo.Core
                 bed.Occupied = true;
                 try
                 {
-                    return command == RestCommand
+                    bool slept = command == RestCommand
                         ? RestSystem.TryRest(actor, zone, "bed", out _)
                         : RestSystem.TryRestUntilNextBand(actor, zone, "bed", out _);
+                    if (slept && furniture.BlueprintName is ("CampBedroll" or "Bedroll"))
+                        EntityVisualHooks.EmitTool(actor,zone,zone.GetEntityCell(furniture),ToolGesture.SleepOnRoll);
+                    return slept;
                 }
                 finally { bed.Occupied = false; }
             }
