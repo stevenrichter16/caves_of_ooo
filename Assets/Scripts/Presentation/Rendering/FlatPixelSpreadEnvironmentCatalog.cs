@@ -156,6 +156,7 @@ namespace CavesOfOoo.Rendering
         bool Wayside(Zone zone, Entity owner, int x, int y, out Tile tile)
         {
             tile = null;
+            if(owner?.BlueprintName is "DroversTrough" or "HitchingPost")return Drovers(zone,owner,x,y,out tile);
             string role = owner?.BlueprintName switch
             {
                 "SpreadWaysideCook" => "resident",
@@ -177,6 +178,80 @@ namespace CavesOfOoo.Rendering
             if (!allowLocalArt) return false;
             kitchen ??= new FlatPixelEastKitchenCatalog();
             return kitchen.TryResolve(owner,out tile);
+        }
+
+        Texture2D droversSheet;
+        Tile[] drovers;
+        bool Drovers(Zone zone,Entity owner,int x,int y,out Tile tile)
+        {
+            tile=null;
+            bool post=owner.BlueprintName=="HitchingPost";
+            if(!allowLocalArt || !IsSupportedZone(zone) || !Placed(zone,zone.GetCell(x,y),owner) ||
+                !Plain(owner) || !Owned<PhysicsPart>(owner).Solid || !owner.HasTag("Solid") ||
+                Owned<RenderPart>(owner) is not {RenderLayer:1} r || r.RenderString!=(post ? "|" : "O") ||
+                r.ColorString!=(post ? "&w" : "&C") || !string.IsNullOrEmpty(r.BackgroundColor) ||
+                !string.IsNullOrEmpty(r.GlyphVariants))return false;
+            int frame=4;
+            if(post)
+            {
+                var hp=Owned<DestructiblePart>(owner);
+                if(hp==null || hp.Gone || hp.HP<=0 || hp.MaxHP<=0)return false;
+                frame=DestructionSystem.CrateDamage(hp.HP,hp.MaxHP);
+            }
+            else if(Owned<WellPart>(owner)==null)return false;
+            if(drovers==null)
+            {
+                droversSheet=new Texture2D(Width*5,Height,TextureFormat.RGBA32,false)
+                {
+                    name="Drovers' stop",filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp,
+                    hideFlags=HideFlags.HideAndDontSave
+                };
+                var pixels=new Color32[Width*5*Height];
+                for(int f=0;f<=4;f++)DrawDrovers(pixels,f);
+                droversSheet.SetPixels32(pixels);
+                droversSheet.Apply(false,true);
+                drovers=Frames(droversSheet,5,0,5);
+            }
+            tile=drovers[frame];
+            return true;
+        }
+
+        static void DrawDrovers(Color32[] sheet,int f)
+        {
+            void Bar(int x,int y,int w,int h,int rgb,byte a=255)
+            {
+                var color=new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,a);
+                for(int j=y;j<y+h;j++)
+                for(int i=x;i<x+w;i++)sheet[f*Width+i+j*Width*5]=color;
+            }
+            const int iron=0x212025,oak=0x442519;
+            if(f==4)
+            {
+                // Stone feet, curved end cheeks, polished lip and a split reed.
+                Bar(1,2,14,3,0x1e170f,123);
+                Bar(2,3,3,2,iron);Bar(11,3,3,2,iron);
+                Bar(0,5,16,7,iron);Bar(1,4,14,9,iron);
+                Bar(1,6,14,6,0x766956);Bar(2,5,11,1,0x544b47);
+                Bar(2,6,3,1,0xaa9266);Bar(10,5,1,3,0x473d34);
+                Bar(1,8,14,4,0xe7ca91);Bar(2,9,12,3,0x194153);
+                Bar(2,9,12,2,0x408f98);Bar(3,10,4,1,0x96dbd2);
+                Bar(13,6,2,3,0x928064);Bar(0,12,4,5,oak);Bar(1,12,2,4,0xb97934);
+                Bar(1,14,6,3,oak);Bar(1,15,5,1,0xf7c47a);Bar(5,12,1,2,0x8fcdda);
+                Bar(5,9,2,1,0xe5ffff);Bar(10,10,2,1,0xcafff1);
+                return;
+            }
+            // A splintering rail and worn ring. The iron survives the last chip.
+            Bar(3,2,10,2,0x201708,121);
+            Bar(4,3,6,16,oak);Bar(5,4,3,14,0xb7793c);Bar(5,7,1,9,0xd3a756);
+            Bar(5,17,4,1,0xffdc90);Bar(4,5,6,2,iron);Bar(5,6,3,1,0x897b66);
+            int start=1+f;
+            Bar(start,12,13-start,4,oak);Bar(start+1,13,11-start,2,0xa96d39);
+            Bar(start+1,14,9-start,1,0xf4c578);Bar(7,11,5,2,iron);
+            Bar(8,8,1,4,iron);Bar(12,8,1,4,iron);Bar(9,7,3,1,iron);
+            Bar(9,8,1,4,0xb4b6ad);Bar(10,8,2,1,0x777977);Bar(11,10,1,2,0xf3e1b9);
+            if(f>0){Bar(5,10,2,1,oak);Bar(6,9,1,1,0xffd693);}
+            if(f>1){Bar(4,16,2,3,0,0);Bar(6,16,1,2,oak);Bar(5,11,1,1,oak);}
+            if(f>2){Bar(4,8,2,4,0,0);Bar(6,7,1,4,oak);Bar(2,3,2,1,0xd99a4c);}
         }
 
         // The hinge repair is independent of impact damage. Both survive Continue.
@@ -581,7 +656,7 @@ namespace CavesOfOoo.Rendering
             }
             return result;
         }
-        public void Dispose(){if(disposed)return;disposed=true;Release(turf);Release(road);Release(hedges);Release(tree);Release(berry);Release(bush);Release(flowers);Release(conjured);Release(signpost);Release(fieldSoil);Release(fieldRows);Release(plainWalls);Release(reeds);Release(shelterWall);Release(wickets);if(wicketSheet)Destroy(wicketSheet);kitchen?.Dispose();}
+        public void Dispose(){if(disposed)return;disposed=true;Release(turf);Release(road);Release(hedges);Release(tree);Release(berry);Release(bush);Release(flowers);Release(conjured);Release(signpost);Release(fieldSoil);Release(fieldRows);Release(plainWalls);Release(reeds);Release(shelterWall);Release(drovers);if(droversSheet)Destroy(droversSheet);Release(wickets);if(wicketSheet)Destroy(wicketSheet);kitchen?.Dispose();}
         static void Release(Tile[] tiles){if(tiles==null)return;foreach(var tile in tiles)if(tile!=null){Destroy(tile.sprite);Destroy(tile);}}
         static void Destroy(Object value){if(value==null)return;if(Application.isPlaying)Object.Destroy(value);else Object.DestroyImmediate(value);}
     }

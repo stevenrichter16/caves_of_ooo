@@ -65,7 +65,7 @@ namespace CavesOfOoo.Rendering
             if(zone.HasDunePass || zone.HasWaystation || zone.HasSkycup) LocateAwning(zone);
             bool forest=zone.HasSkycup && FormationSelector.ForStump(StumpBand.Summit,zone.ZoneID)==Formation.RimForest;
             bool buttress=zone.HasHeartwood && FormationSelector.ForStump(StumpBand.Slopes,zone.ZoneID)==Formation.ButtressRidge;
-            bool wood=zone.HasWicketMill || zone.HasGreenfold || farm || crossing || peat || copse || zone.HasMossreach || zone.HasSporewalk || zone.HasSpringwell || zone.HasHeadgate || zone.HasMeadowBank || zone.HasFallowBank || zone.HasRushPier || zone.HasWillowbank || zone.HasLoamyard;
+            bool wood=zone.HasKitchenWalk || zone.HasWicketMill || zone.HasGreenfold || farm || crossing || peat || copse || zone.HasMossreach || zone.HasSporewalk || zone.HasSpringwell || zone.HasHeadgate || zone.HasMeadowBank || zone.HasFallowBank || zone.HasRushPier || zone.HasWillowbank || zone.HasLoamyard;
             bool brick=zone.HasPortico || zone.HasWaystation;
             bool pale=salt || !wood && !brick && !zone.HasDunePass && !zone.HasFirebreak;
             Tile threshold=null;
@@ -74,10 +74,11 @@ namespace CavesOfOoo.Rendering
                 !layout.TryStair(x,y,out _) && !layout.TrySupport(x,y+1,out _) && Front(x-1,y)!=Front(x+1,y);
             int cuts=0;
             foreach(var pair in layout.Supports) if(CanCut(pair.Key.x,pair.Key.y)) cuts++;
-            int rows=((zone.HasRillway ? RillFrames : 0)+(zone.HasLarkspur ? LarkspurFrames+RoomFrames : 0)+(zone.HasThornstep ? 8+(zone.HasFallowBank ? FieldFrames : 0) : 0)+(zone.HasWaypost ? RoomFrames+(zone.HasWicketMill ? 1 : 8) : 0)+(zone.HasFarmstead ? RoomFrames+(zone.HasBakehouse ? 4 : 6) : 0)+cuts+layout.Count+layout.StairCount+crates.Length+1+(zone.HasSupplyYard ? 8 : zone.HasRimBank ? BedFrames : zone.HasWaystation ? StationFrames : zone.HasDunePass || zone.HasFirebreak ? DuneFrames : zone.HasProducePorch ? RoomFrames : zone.HasSkycup ? RoomFrames : zone.HasPortico ? 1 : farm ? FieldFrames+(zone.HasGleanbank ? 4 : 0) : zone.HasWillowbank ? RiverFrames : zone.HasMeadowBank || zone.HasFallowBank ? BellFrames : zone.HasHeadgate ? 4 : zone.HasLoamyard ? LoamFrames+2 : peat || zone.HasSpringwell ? 2 : copse ? 2 : salt ? SaltFrames : 0)+Columns-1)/Columns;
+            int bridleFrames=zone.HasKitchenWalk ? 8+FieldFrames : zone.HasDroversYard ? RoomFrames+LarkspurFrames+6 : 0;
+            int rows=(bridleFrames+(zone.HasRillway ? RillFrames : 0)+(zone.HasLarkspur ? LarkspurFrames+RoomFrames : 0)+(zone.HasThornstep ? 8+(zone.HasFallowBank ? FieldFrames : 0) : 0)+(zone.HasWaypost ? RoomFrames+(zone.HasWicketMill ? 1 : 8) : 0)+(zone.HasFarmstead ? RoomFrames+(zone.HasBakehouse ? 4 : 6) : 0)+cuts+layout.Count+layout.StairCount+crates.Length+1+(zone.HasSupplyYard ? 8 : zone.HasRimBank ? BedFrames : zone.HasWaystation ? StationFrames : zone.HasDunePass || zone.HasFirebreak ? DuneFrames : zone.HasProducePorch ? RoomFrames : zone.HasSkycup ? RoomFrames : zone.HasPortico ? 1 : farm ? FieldFrames+(zone.HasGleanbank ? 4 : 0) : zone.HasWillowbank ? RiverFrames : zone.HasMeadowBank || zone.HasFallowBank ? BellFrames : zone.HasHeadgate ? 4 : zone.HasLoamyard ? LoamFrames+2 : peat || zone.HasSpringwell ? 2 : copse ? 2 : salt ? SaltFrames : 0)+Columns-1)/Columns;
             sheet=new Texture2D(Stride,rows*frameHeight,TextureFormat.RGBA32,false)
             {
-                name=zone.HasRillway ? (zone.HasRushPier ? "Wickrush pier" : "Hive walk") : zone.HasLarkspur ? (zone.HasLampWalk ? "Lamp walk" : "Herb walk") : zone.HasWaypost ? (zone.HasWicketMill ? "Joinery crossing" : "Old Road aid post") : zone.HasProducePorch ? "West-bank produce porch" : zone.HasSupplyYard ? "Cinderhold supply yard" : zone.HasWayside ? "Pilgrimage Rim" : zone.HasSuncut ? "Dry Rim terrace" : zone.HasGreenfold ? "Green Rim growing bank" : zone.HasSkycup ? "Summit quartzite" : zone.HasHeartwood ? "Stump fossil wood" : zone.HasWillowbank ? "River Meadow banks" : zone.HasFallowBank ? "Fallow banks" : zone.HasMeadowBank ? "Flower Meadow banks" : zone.HasHeadgate ? "Hedgerow packing banks" : zone.HasLoamyard ? "Rot Choir compost beds" : zone.HasSpringwell ? "Spring Grove root bank" : zone.HasSporewalk ? "Fruiting Wall shelf" : zone.HasMossreach ? "Tendril Fen speaking bank" : zone.HasStrandline ? "Brine Lens high water mark" : zone.HasFirebreak ? "Wind Barrens ironstone" : zone.HasWaystation ? "Caravan Road courts" : zone.HasDunePass ? "Windward dune" : zone.HasPortico ? "Ruin Field sandstone" : salt ? "Pale salt outcrops" : copse ? "Drowned copse" : peat ? "Sodden peat rim" : farm ? "Spread grain bank" : crossing ? "Sodden trestles" : "Old Road limestone", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
+                name=zone.HasKitchenWalk ? "Kitchen walk" : zone.HasDroversYard ? "Drovers’ yard" : zone.HasRillway ? (zone.HasRushPier ? "Wickrush pier" : "Hive walk") : zone.HasLarkspur ? (zone.HasLampWalk ? "Lamp walk" : "Herb walk") : zone.HasWaypost ? (zone.HasWicketMill ? "Joinery crossing" : "Old Road aid post") : zone.HasProducePorch ? "West-bank produce porch" : zone.HasSupplyYard ? "Cinderhold supply yard" : zone.HasWayside ? "Pilgrimage Rim" : zone.HasSuncut ? "Dry Rim terrace" : zone.HasGreenfold ? "Green Rim growing bank" : zone.HasSkycup ? "Summit quartzite" : zone.HasHeartwood ? "Stump fossil wood" : zone.HasWillowbank ? "River Meadow banks" : zone.HasFallowBank ? "Fallow banks" : zone.HasMeadowBank ? "Flower Meadow banks" : zone.HasHeadgate ? "Hedgerow packing banks" : zone.HasLoamyard ? "Rot Choir compost beds" : zone.HasSpringwell ? "Spring Grove root bank" : zone.HasSporewalk ? "Fruiting Wall shelf" : zone.HasMossreach ? "Tendril Fen speaking bank" : zone.HasStrandline ? "Brine Lens high water mark" : zone.HasFirebreak ? "Wind Barrens ironstone" : zone.HasWaystation ? "Caravan Road courts" : zone.HasDunePass ? "Windward dune" : zone.HasPortico ? "Ruin Field sandstone" : salt ? "Pale salt outcrops" : copse ? "Drowned copse" : peat ? "Sodden peat rim" : farm ? "Spread grain bank" : crossing ? "Sodden trestles" : "Old Road limestone", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
                 hideFlags=HideFlags.HideAndDontSave
             };
             var pixels=new Color32[Stride*rows*frameHeight];
@@ -89,16 +90,17 @@ namespace CavesOfOoo.Rendering
                 var surface=new Painter(pixels,tiles.Count,frameHeight);
                 int style=entry.Value==UpperSupport.Span && (zone.HasHeadgate || zone.HasFarmstead || zone.HasThornstep || zone.HasLarkspur) ? 3
                     : zone.HasFarmstead ? zone.FarmsteadKind : zone.HasGleanbank ? 4 : 0;
-                var atlas=zone.HasRillway || zone.HasLarkspur || zone.HasThornstep || zone.HasWaypost || style!=0 || zone.HasProducePorch || zone.HasSupplyYard ? null : LoadTilesetPixels(TilesetKey(zone,x,y,entry.Value));
+                var atlas=zone.HasBridleway || zone.HasRillway || zone.HasLarkspur || zone.HasThornstep || zone.HasWaypost || style!=0 || zone.HasProducePorch || zone.HasSupplyYard ? null : LoadTilesetPixels(TilesetKey(zone,x,y,entry.Value));
                 bool fromTileset=atlas!=null && surface.TryPaintSupportFromTileset(atlas,layout,x,y);
-                if(zone.HasRillway && entry.Value==UpperSupport.Span)surface.RillBoards(layout,x,y);
+                if((zone.HasRillway || zone.HasKitchenWalk) && entry.Value==UpperSupport.Span)surface.RillBoards(layout,x,y);
                 else if(zone.HasRushPier)surface.DrawWillowBank(layout,x,y);
                 else if(zone.HasWicketMill)
                 {
                     if(entry.Value==UpperSupport.Span) surface.DrawHolloway(layout,x,y,3);
                     else surface.DrawHeadgate(layout,x,y,true);
                 }
-                else if(zone.HasWaypost)surface.WaypostPaving(layout,x,y,entry.Value==UpperSupport.Span);
+                else if(zone.HasKitchenWalk)surface.DrawHeadgate(layout,x,y,false);
+                else if(zone.HasWaypost || zone.HasDroversYard)surface.WaypostPaving(layout,x,y,entry.Value==UpperSupport.Span);
                 else if(style!=0) surface.DrawHolloway(layout,x,y,style);
                 else if (fromTileset)
                 {
@@ -178,8 +180,8 @@ namespace CavesOfOoo.Rendering
                 {
                     var steps=new Painter(pixels,tiles.Count,frameHeight);
                     if(fromTileset && foot.y==y && steps.TryPaintSideStairFromTileset(atlas,foot.x<x)) { }
-                    else if(zone.HasWicketMill) steps.TimberFlight(foot.x<x);
-                    else if(zone.HasWaypost || zone.HasProducePorch || zone.HasWayside) steps.WaysideSteps(foot.x<x);
+                    else if(zone.HasKitchenWalk || zone.HasWicketMill) steps.TimberFlight(foot.x<x);
+                    else if(zone.HasDroversYard || zone.HasWaypost || zone.HasProducePorch || zone.HasWayside) steps.WaysideSteps(foot.x<x);
                     else if(zone.HasDunePass || zone.HasFirebreak) steps.DuneSteps(foot.y==y,foot.x<x);
                     else if(zone.HasPortico || zone.HasWaystation) steps.PorticoSteps(foot.y==y,foot.x<x);
                     else if(salt || zone.HasSuncut || zone.HasSprayfall || zone.HasHeartwood || zone.HasSkycup) steps.SaltSteps(foot.y==y,foot.x<x);
@@ -211,7 +213,7 @@ namespace CavesOfOoo.Rendering
                     beds[i]=Frame();
                 }
             }
-            if(farm || zone.HasThornstep && zone.HasFallowBank)
+            if(farm || zone.HasKitchenWalk || zone.HasThornstep && zone.HasFallowBank)
             {
                 crops=new Tile[FieldFrames];
                 for(int i=0;i<crops.Length;i++)
@@ -258,7 +260,7 @@ namespace CavesOfOoo.Rendering
                     rill[i]=Frame();
                 }
             }
-            if(zone.HasLarkspur)
+            if(zone.HasLarkspur || zone.HasDroversYard)
             {
                 supplies=new Tile[LarkspurFrames];
                 for(int i=0;i<supplies.Length;i++)
@@ -312,7 +314,7 @@ namespace CavesOfOoo.Rendering
                 new Painter(pixels,tiles.Count,frameHeight).Salvage();
                 splitWood=Frame();
             }
-            if(zone.HasThornstep || zone.HasFarmstead || zone.HasWaypost && !zone.HasWicketMill)
+            if(zone.HasBridleway || zone.HasThornstep || zone.HasFarmstead || zone.HasWaypost && !zone.HasWicketMill)
             {
                 if(zone.HasBakehouse) kitchen=new FlatPixelEastKitchenCatalog();
                 else
@@ -327,7 +329,7 @@ namespace CavesOfOoo.Rendering
                         loads[i]=Frame();
                     }
                 }
-                garden=new Tile[zone.HasBakehouse || zone.HasWaypost || zone.HasThornstep ? 4 : 2];
+                garden=new Tile[zone.HasKitchenWalk || zone.HasBakehouse || zone.HasWaypost || zone.HasThornstep ? 4 : 2];
                 for(int i=0;i<garden.Length;i++)
                 {
                     var painter=new Painter(pixels,tiles.Count,frameHeight);

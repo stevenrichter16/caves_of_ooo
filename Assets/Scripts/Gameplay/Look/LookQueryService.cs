@@ -186,6 +186,18 @@ namespace CavesOfOoo.Core
                         if(bare) summary=upper ? "Roots and woven hazel hold the bank above the field."
                             : "Broad treads lead up from the lane.";
                     }
+                    if(zone.HasBridleway)
+                    {
+                        bool bare=primary==null || primary.HasTag("Terrain");
+                        string site=shared ? (upper ? "Crossing" : "Under the crossing") :
+                            stairs ? "Steps" : zone.HasKitchenWalk ? "Kitchen garden" : "Drovers' yard";
+                        string material=zone.HasKitchenWalk ? (stairs || shared ? "oak" : "turf") : "limestone";
+                        header=$"[{x},{y}] {site} / {(bare ? material : primary.GetDisplayName())}";
+                        if(bare)summary=shared ? (upper ? "A high path crosses the lane." : "The lane continues under the crossing.") :
+                            stairs ? "Broad steps lead up to the landing." :
+                            zone.HasKitchenWalk ? "Thick roots hold the growing beds above the path." :
+                            "Sledge runners have scored the paving.";
+                    }
                     if(zone.HasWaypost)
                     {
                         bool overLane=zone.UpperLayout.TrySupport(x,y,out var way) && way==UpperSupport.Span;

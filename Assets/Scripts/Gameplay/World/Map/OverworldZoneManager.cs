@@ -1378,6 +1378,7 @@ namespace CavesOfOoo.Core
                 zone.FinishThornstep(this);
                 zone.FinishLarkspur(this);
                 zone.FinishRillway(this);
+                zone.FinishBridleway(this);
             }
             return accepted;
         }

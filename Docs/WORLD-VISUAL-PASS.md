@@ -65,7 +65,7 @@ The [seed 65 inventory](Verification/WorldVisualPass/Wayside/AddressReview.md) r
 | Biome | Addresses to check | Previously sampled | Ground graphics review | Playable height review |
 |---|---:|---:|---|---|
 | [Grovelands](Verification/WorldVisualPass/Wayside/AddressReview.md#grovelands) | 43 | 39 | [Seven Tendril Fens](Verification/WorldVisualPass/Stillwater/README.md), [thirteen Groves](Verification/WorldVisualPass/Bough/README.md), [eleven Fruiting Walls](Verification/WorldVisualPass/Bract/README.md), [six Composting Fields](Verification/WorldVisualPass/Windrow/README.md) and [three cave mouths](Verification/WorldVisualPass/Cairn/README.md) compared at desktop zoom. [Woven Doll and Cinderhold](Verification/WorldVisualPass/Bower/README.md) compared. [Morrowfast](Verification/WorldVisualPass/Spindle/bridge.png) compared. | 43 revisited. The protected grove at (1,6) stays flat. Opening inventory had 19 raised and 24 flat. |
-| [Spread](Verification/WorldVisualPass/Wayside/AddressReview.md#spread) | 142 | 16 | [Four northern farms](Verification/WorldVisualPass/Holloway/README.md), [the fork and the timber shed](Verification/WorldVisualPass/Waypost/README.md), [two crofts and the kitchen garden](Verification/WorldVisualPass/Thornstep/README.md), [dispensary and cave walk](Verification/WorldVisualPass/Larkspur/README.md), [river and crofts](Verification/WorldVisualPass/Rillway/README.md) | Fifteen raised areas at thirteen addresses. 129 addresses remain. |
+| [Spread](Verification/WorldVisualPass/Wayside/AddressReview.md#spread) | 142 | 16 | [Four northern farms](Verification/WorldVisualPass/Holloway/README.md), [the fork and the timber shed](Verification/WorldVisualPass/Waypost/README.md), [two crofts and the kitchen garden](Verification/WorldVisualPass/Thornstep/README.md), [dispensary and cave walk](Verification/WorldVisualPass/Larkspur/README.md), [river and crofts](Verification/WorldVisualPass/Rillway/README.md), [kitchen and watering stop](Verification/WorldVisualPass/Bridleway/README.md) | Seventeen raised areas at fifteen addresses. 127 addresses remain. |
 | [Sodden](Verification/WorldVisualPass/Wayside/AddressReview.md#sodden) | 63 | 12 | Pending | 19 raised and 44 flat on seed 65. Play review pending. |
 | [Beating](Verification/WorldVisualPass/Wayside/AddressReview.md#beating) | 107 | 24 | Pending | 88 raised and 19 flat on seed 65. Play review pending. |
 | [Stump](Verification/WorldVisualPass/Wayside/AddressReview.md#stump) | 22 | 9 | Pending | 18 raised and 4 flat on seed 65. Play review pending. |
@@ -93,6 +93,10 @@ The [seed 65 inventory](Verification/WorldVisualPass/Wayside/AddressReview.md) r
 ### December 19 • Bower, Cinderhold and the Woven Doll
 
 [See the receiving yard, weapon rack and protected grove](Verification/WorldVisualPass/Bower/README.md). In Cinderhold (6,6) the existing mine settlement ground already rendered. Ten stocked yards fit on six fresh seeds. On seed 65, take the east stair, take or leave a tool on the rack and come down beside the office. Ground workshops and haul roads remain in use. The Woven Doll (1,6) now has woodland ground and a small bound figure. It stays flat. The Morrowfast (3,6) arrival is a reference only.
+
+### December 20 • Bridleway and the south fork
+
+[Walk both crossings](Verification/WorldVisualPass/Bridleway/README.md). The Spread has a raised kitchen garden at Hedgerow (8,2) and an enclosed oil store and watering stop at Old Road (9,2). Seven stairways serve those two crossings. The five-seed Spread sample had two new layouts, three earlier rises and 29 flats among 34 ordinary roads and wayside kitchens. The remaining flats need their own survey. Reviewed 15 of 142 Spread addresses and 43 of 43 Grovelands on seed 65. Of the original 377, 319 remain. Next check Old Road (10,2) and Hedgerow (11,2). Reserve the Concord town site at (9,14).
 
 ### December 20 • Rillway, spring water and two harvests
 

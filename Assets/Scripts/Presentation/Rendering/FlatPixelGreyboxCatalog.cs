@@ -1438,7 +1438,8 @@ namespace CavesOfOoo.Rendering
             bool lipNative = sinkholeLip != null && sinkholeLip.TryResolveForeground(zone, x, y, owner, out lipArt);
             if (lipNative) art = lipArt;
             // Wild fauna outside the opening (2026-10-30); opening zones keep their own routes.
-            var wild = !fallback.Remembered && FlatPixelWildFaunaCatalog.HasKnownRole(owner) && FlatPixelWildFaunaCatalog.AppliesTo(zone)
+            var wild = !fallback.Remembered && !(spreadNative && owner?.BlueprintName is "HitchingPost" or "DroversTrough")
+                && FlatPixelWildFaunaCatalog.HasKnownRole(owner) && FlatPixelWildFaunaCatalog.AppliesTo(zone)
                 ? WildFaunaArt() : null;
             Tile wildArt = null;
             bool wildNative = wild != null && wild.TryResolve(zone, owner, out wildArt);

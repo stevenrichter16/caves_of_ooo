@@ -179,9 +179,9 @@ namespace CavesOfOoo.Rendering
                     // bag frame would hide changes to the actual contents.
                     if(upperZone.HasRillway && owner.BlueprintName is "Beehive" or "Honeycomb" or "BerryBush" or "WickrushCandle" or "Waterskin" or "WovenBasket")
                         tile=upperArt.Item(owner);
-                    else if(upperZone.HasLarkspur && owner.BlueprintName is "Torch" or "LanternOil" or "Antidote" or "AlchemyShelf" or "WoodenBarrel" or "Hatchet")
+                    else if((upperZone.HasLarkspur || upperZone.HasDroversYard) && owner.BlueprintName is "Torch" or "LanternOil" or "Antidote" or "AlchemyShelf" or "WoodenBarrel" or "Hatchet")
                         tile=upperArt.Item(owner);
-                    else if((upperZone.HasWaypost || upperZone.HasThornstep) && owner.BlueprintName is "SalvagedTimber" or "Cistern" or "Waterskin" or "BerryBush" or "WovenBasket" or "HealingTonic")
+                    else if((upperZone.HasBridleway || upperZone.HasWaypost || upperZone.HasThornstep) && owner.BlueprintName is "SalvagedTimber" or "Cistern" or "Waterskin" or "BerryBush" or "WovenBasket" or "HealingTonic")
                         tile=upperArt.Item(owner);
                     else if(upperZone.HasFarmstead && owner.BlueprintName is "Cistern" or "BerryBush" or "Oven" or "SpreadWaysideCook")
                         tile=upperArt.Item(owner);

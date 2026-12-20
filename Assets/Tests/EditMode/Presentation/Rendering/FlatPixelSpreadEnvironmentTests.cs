@@ -78,6 +78,32 @@ namespace CavesOfOoo.Tests
             {Assert.True(v.LocalGround,"Ordinary Spread ground still uses the glyph field.");Frame(v.GroundTile,role=="Grass"?Turf:Road,role=="Grass"?0:16,role=="Grass"?3:17);}
             else{Assert.True(v.NativeForeground,"Ordinary Spread environmental owner still uses a glyph.");Frame(v.ForegroundTile,role=="Hedge"?Hedge:role=="Tree"?Trees:Bush,role=="Bush"?5:0,role=="Hedge"?15:role=="Bush"?5:0);}
         }
+        [TestCase("HitchingPost")][TestCase("DroversTrough")]
+        public void VisibleDroversStopUsesSharedFramesAndHonorsFog(string name)
+        {
+            Add("Grass");
+            var e=Add(name);
+            var tile=View().ForegroundTile;
+            Assert.AreSame(e,View().Owner);
+            Assert.AreEqual("Drovers' stop",tile.sprite.texture.name);
+            Assert.AreSame(tile,View().ForegroundTile);
+            if(name=="HitchingPost")
+            {
+                int frame=0;
+                foreach(int hp in new[]{8,7,4,2})
+                {
+                    e.GetPart<DestructiblePart>().HP=hp;
+                    Assert.AreEqual(16*frame++,View().ForegroundTile.sprite.rect.x);
+                }
+            }
+            using var fallback=new FlatPixelFallbackCatalog();
+            using var art=new FlatPixelSpreadEnvironmentCatalog(fallback);
+            Assert.True(art.TryGetSubjectSprite(zone,e,X,Y,out _));
+            zone.GetCell(X,Y).IsVisible=false;
+            Assert.False(art.TryResolveForeground(zone,X,Y,e,out _));
+            Assert.False(art.TryGetSubjectSprite(zone,e,X,Y,out _));
+        }
+
         void Create(Texture2D[] inputs=null,bool inject=false)
         {
             var type=typeof(ZoneRenderer).Assembly.GetType("CavesOfOoo.Rendering.FlatPixelSpreadEnvironmentCatalog");

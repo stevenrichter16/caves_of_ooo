@@ -9,7 +9,7 @@ namespace CavesOfOoo.Core
         const string ProduceMarker = "Morrowfast.ProducePorch";
 
         public bool HasProducePorch { get; private set; }
-        public bool HasBuildingBlocks => HasSkycup || HasProducePorch || HasFarmstead || HasWaypost || HasLarkspur;
+        public bool HasBuildingBlocks => HasSkycup || HasProducePorch || HasFarmstead || HasWaypost || HasLarkspur || HasDroversYard;
 
         // A retaining course on the west bank follows the bend upstream of
         // the bridge. Its southern lip stops short of Nell's entire haul lane.
