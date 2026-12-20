@@ -41,7 +41,7 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
-        public void InfirmaryRoomHasOpenAislesUsableFurnitureAndLocalWallJoins()
+        public void InfirmaryRoomHasThroughDoorsUsableFurnitureAndLocalWallJoins()
         {
             using var scope=new DensityLootTestScope();
             var world=OverworldZoneManager.CreateDetached(scope.Factory,65,true);
@@ -85,6 +85,7 @@ namespace CavesOfOoo.Tests
             Assert.False(Top(43,7).BlocksMovement());
             Assert.True(Top(44,7).BlocksMovement());
             Assert.False(z.GetReadOnlyEntities().Any(o=>o.GetIntProperty("Building.Trade")!=0));
+            Assert.True(Top(43,7).Objects.Any(o=>o.HasPart<DoorPart>()));
             Assert.AreEqual(3,z.GetReadOnlyEntities().Where(o=>o.BlueprintName=="Floor" && z.LevelOf(o)==WalkLevel.Upper)
                 .Select(o=>o.GetIntProperty("Building.Boards")).Distinct().Count());
             DestructionSystem.Destroy(side.Objects.Single(o=>o.BlueprintName=="StoneWall"),hero,z,"test");

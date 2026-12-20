@@ -52,14 +52,16 @@ namespace CavesOfOoo.Rendering
         {
             var layers=upperArt.BuildingAt(deck);
             var wall=layers.Wall ? _peatWorks?.RoomWall(deck) : null;
-            if(owner?.BlueprintName is "StoneWall" or "Rubble" ||
+            var leaf=deck?.Objects.Find(e=>e.BlueprintName=="VillageDoor" && e.GetPart<RenderPart>() is {Visible:true});
+            var door=leaf?.GetPart<DoorPart>() is DoorPart hinge ? _flatPixelGreybox?.RoomDoor(hinge) : null;
+            if(door && owner==leaf || owner?.BlueprintName is "StoneWall" or "Rubble" ||
                 BuildingBlocks.Flooring(owner)!=BuildingBlocks.Deck.None ||
                 BuildingBlocks.Roofing(owner)!=BuildingBlocks.Roof.None)owner=null;
-            if(wall || layers.Floor || layers.Overhead || layers.Damage)
+            if(wall || door || layers.Floor || layers.Overhead || layers.Damage)
                 buildingCells.Add(pos);
             else if(!buildingCells.Remove(pos))return;
             // Town stone already has a time-of-day palette.
-            PutUpper(planks,pos,wall ?? layers.Floor,wall ? Color.white : tint);
+            PutUpper(planks,pos,wall ?? door ?? layers.Floor,wall ? Color.white : tint);
             PutUpper(roofing,pos,layers.Overhead,tint);
             PutUpper(damage,pos,layers.Damage,tint);
         }
@@ -175,11 +177,11 @@ namespace CavesOfOoo.Rendering
                 {
                     // This yard has separate tied and empty sacks. The common
                     // bag frame would hide changes to the actual contents.
-                    if(upperZone.HasWaypost && owner.BlueprintName is "SalvagedTimber" or "Cistern" or "Waterskin" or "BerryBush" or "WovenBasket" or "HealingTonic")
+                    if((upperZone.HasWaypost || upperZone.HasThornstep) && owner.BlueprintName is "SalvagedTimber" or "Cistern" or "Waterskin" or "BerryBush" or "WovenBasket" or "HealingTonic")
                         tile=upperArt.Item(owner);
                     else if(upperZone.HasFarmstead && owner.BlueprintName is "Cistern" or "BerryBush" or "Oven" or "SpreadWaysideCook")
                         tile=upperArt.Item(owner);
-                    else tile=(upperZone.HasSupplyYard || upperZone.HasHeadgate || upperZone.HasGleanbank || upperZone.HasBellflower || upperZone.HasStubble || upperZone.HasWillowbank) && owner.BlueprintName=="Sack"
+                    else tile=(upperZone.HasSupplyYard || upperZone.HasHeadgate || upperZone.HasGleanbank || upperZone.HasMeadowBank || upperZone.HasFallowBank || upperZone.HasWillowbank) && owner.BlueprintName=="Sack"
                         ? upperArt.Item(owner) : _peatWorks?.UpperBody(owner);
                     if (!tile && owner.HasTag("Creature") && _flatPixelGreybox!=null &&
                         _flatPixelGreybox.TryGetPresentationSubjectSprite(upperZone,owner,x,y,out var sprite,out _))

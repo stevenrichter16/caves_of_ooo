@@ -290,3 +290,11 @@ On these farms, the cart lane stays walkable below the grain bridge, a traveler 
 [The northern fork and the joiner's yard](Verification/WorldVisualPass/Waypost/README.md). Look for the road that leads to a real job. An injured traveler can step off the northern carriageway for a tonic and fresh water, then take the high route over both arms of the junction. The lower roads and the cave remain usable. A timber yard can answer a buckled gate elsewhere in the chunk. Its two usable pieces are the same salvaged timber the repair consumes. They do not replenish when returning to the zone.
 
 Check the ground outside the footprint too. The initial five-bay store trapped a square between a wall, a hedge and a strongbox. Compare the full set of previously reachable ground squares after placement, excluding only the solid foundations. Reject the plan on any other lost ground. The finished four-bay version leaves that approach open. Supports protect the route independently of whether every board or roof panel survives.
+
+### Thornstep · harvest over thorns and a working flower garden
+
+[Play and route checks](Verification/WorldVisualPass/Thornstep/README.md). At (8,1) the surviving crop grows inside a closed row of thorns. A picker can cross the hedge to the packing apron, reach the existing crate below and return without cutting a hole in the hunt cover. At (9,1) the public lane runs under a timber crossing. Pick berries on one side, take the empty skin to the cistern on the other and descend near the farmhouse. Every stair connects ground to the same single elevation.
+
+When an anchored layout cannot fit, trace the local hedge or living flower stand. Fit the run between clear landings and carry it across a real hedge where a return landing is possible. No work may strand a previously reachable ground cell outside the supports. Check all four exits, the arrival, every cave descent, every usable upper tile and the approach to each fixture. Commit the surface markers only after the last check succeeds. A visited map keeps its geometry.
+
+Build intact interiors behind walls on every side. A functioning door needs two jambs, an interior, an approach and a threshold clear of floor blocks or loose gear. A missing wall is appropriate in a ruin or a damaged structure. The [building handoff](BUILDING-SPRITE-HANDOFF.md) covers these rules.

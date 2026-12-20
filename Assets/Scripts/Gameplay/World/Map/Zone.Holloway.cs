@@ -134,15 +134,16 @@ namespace CavesOfOoo.Core
                 }
                 if(kitchen)
                 {
-                    // Build around the two surviving stones. The oven opens
-                    // onto a brick service aisle between the orchard and cook.
-                    if(!BuildingBlocks.Room(factory,x-5,y-2,Place,
-                        " ##  #",
-                        " bbbbb",
-                        "##bbmo") || !Place(factory.CreateEntity("Chair"),x-3,y-1))return false;
-                    foreach(var (dx,dy) in new[]{(-7,-3),(-5,-3),(-8,0),(-6,0)})
+                    // The two original stones back the open oven yard.
+                    // Walk through the prep room from orchard to cook.
+                    if(!BuildingBlocks.Room(factory,x-6,y-2,Place,
+                        "####",
+                        "|bb|",
+                        "#mb#",
+                        "####") || !Place(factory.CreateEntity("Chair"),x-5,y))return false;
+                    foreach(var (dx,dy) in new[]{(-7,-3),(-5,-3),(-8,0),(-7,0)})
                         if(!Place(factory.CreateEntity("BerryBush"),x+dx,y+dy)) return false;
-                    if(!Place(factory.CreateEntity("Cistern"),x-6,y-2)) return false;
+                    if(!Place(factory.CreateEntity("Cistern"),x-7,y-2)) return false;
                 }
                 else
                 {
@@ -152,8 +153,8 @@ namespace CavesOfOoo.Core
                     if(!BuildingBlocks.Room(factory,x-1,y-5,Place,
                         "#####",
                         "#ooo#",
-                        "#omoo",
-                        "#oo# ") ||
+                        "#omo|",
+                        "##-##") ||
                        !Place(factory.CreateEntity("Cistern"),x+4,y-2) || !Place(skin,x+3,y-2) ||
                        !Place(factory.CreateEntity("WovenBasket"),x,y-3)) return false;
                 }

@@ -59,7 +59,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(3,WorldInteractionSystem.BuildTargetPickerActions(slot).Count);
             Assert.True(z.AddEntity(scope.Factory.CreateEntity("Dagger"),slot.X,slot.Y,High));
             Assert.True(WorldInteractionSystem.IsPileCell(slot));
-            Assert.AreEqual(15,z.GetReadOnlyEntities().Count(e=>e.BlueprintName=="CampAwning" && z.LevelOf(e)==High));
+            Assert.AreEqual(12,z.GetReadOnlyEntities().Count(e=>e.BlueprintName=="CampAwning" && z.LevelOf(e)==High));
             foreach (var f in Feet(z))
             {
                 z.UpperLayout.TryStair(f.X,f.Y,out var t);

@@ -504,7 +504,7 @@ namespace CavesOfOoo.Core
         {
             if (entity.HasPart<CargoWreckPart>() && GetEntityCell(entity) is { } site && site != cell) return false;
             int x=cell.X,y=cell.Y;
-            if ((HasMossreach || HasSporewalk || HasSpringwell || HasGleanbank || HasHeadgate || HasBellflower || HasStubble || HasWillowbank || HasSprayfall || HasHeartwood || HasBuildingBlocks || HasRimBank || HasLoamyard || (HasDunePass || HasWaystation || HasFirebreak || HasSaltShelf) &&
+            if ((HasMossreach || HasSporewalk || HasSpringwell || HasGleanbank || HasHeadgate || HasBellflower || HasStubble || HasThornstep || HasWillowbank || HasSprayfall || HasHeartwood || HasBuildingBlocks || HasRimBank || HasLoamyard || (HasDunePass || HasWaystation || HasFirebreak || HasSaltShelf) &&
                 (entity.BlueprintName is "Sand" or "DuneCrest")) &&
                 GetEntityCell(entity)?.IsFoundation==true) return false;
             if (cell.Level==WalkLevel.Upper && entity.HasPart<LiquidPoolPart>() && !IsBankPool(entity,cell)) return false;
@@ -577,7 +577,7 @@ namespace CavesOfOoo.Core
         /// </summary>
         public bool RemoveEntity(Entity entity)
         {
-            if ((HasDunePass || HasWaystation || HasFirebreak || HasSaltShelf || HasMossreach || HasSporewalk || HasSpringwell || HasGleanbank || HasHeadgate || HasBellflower || HasStubble || HasWillowbank || HasSprayfall || HasHeartwood || HasBuildingBlocks || HasRimBank || HasLoamyard) && entity!=null && GetEntityCell(entity)?.IsFoundation==true) return false;
+            if ((HasDunePass || HasWaystation || HasFirebreak || HasSaltShelf || HasMossreach || HasSporewalk || HasSpringwell || HasGleanbank || HasHeadgate || HasBellflower || HasStubble || HasThornstep || HasWillowbank || HasSprayfall || HasHeartwood || HasBuildingBlocks || HasRimBank || HasLoamyard) && entity!=null && GetEntityCell(entity)?.IsFoundation==true) return false;
             if (entity?.HasPart<CargoWreckPart>() == true && entity.GetPart<ContainerPart>()?.Contents?.Count > 0) return false;
             // Un-project first: the cell lookup still works here.
             UnprojectPool(entity);

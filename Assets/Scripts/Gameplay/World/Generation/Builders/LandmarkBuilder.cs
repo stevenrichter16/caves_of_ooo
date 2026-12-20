@@ -326,16 +326,17 @@ namespace CavesOfOoo.Core
                 ClearsVegetation = true,
                 Rows = new[]
                 {
-                    "##.##",
+                    "##D##",
                     "#M.c#",
                     "#...#",
-                    "##.##",
+                    "##D##",
                     ".W...",
                     "..f..",
                 },
                 Legend = new Dictionary<char, string>
                 {
                     { '#', wall },
+                    { 'D', "VillageDoor" },
                     { 'M', "spawn:Merchant" },
                     { 'W', "spawn:Warden" },
                     { 'c', "chest:CampGoodsT1" },
@@ -368,7 +369,7 @@ namespace CavesOfOoo.Core
                 {
                     { '#', wall },
                     { 'h', "spawn:" + hermit },
-                    { '+', "" },
+                    { '+', "VillageDoor" },
                     { 'f', "Campfire" },
                 },
             };
@@ -793,8 +794,7 @@ namespace CavesOfOoo.Core
                 },
             },
             // "One big stamp... a lived-in place; owners; doors."
-            // Reuses the same walled-footprint idiom every other camp
-            // stamp already uses (door gap in the top row).
+            // A working north door protects the farmhouse and its chest.
             new StructureStamp
             {
                 Name = "MillStead",
@@ -802,7 +802,7 @@ namespace CavesOfOoo.Core
                 MinTier = 1,
                 Rows = new[]
                 {
-                    "##.##",
+                    "##D##",
                     "#...#",
                     "#.F.#",
                     "#..c#",
@@ -811,6 +811,7 @@ namespace CavesOfOoo.Core
                 Legend = new Dictionary<char, string>
                 {
                     { '#', "Wall" },
+                    { 'D', "VillageDoor" },
                     { 'F', "spawn:Farmer" },
                     { 'c', "chest:CampGoodsT1" },
                 },
@@ -1566,6 +1567,11 @@ namespace CavesOfOoo.Core
                     if (marker.StartsWith("spawn:") && !ZoneTierFloor.Admits(factory, bp, ZoneTierPolicy.TierFor(zone.ZoneID)))
                         continue;
                     var entity = factory.CreateEntity(bp);
+                    if (bp=="VillageDoor" && entity?.GetPart<DoorPart>() is DoorPart hinge)
+                    {
+                        hinge.QuarterTurns=ch=='+' ? 1 : 0;
+                        entity.SetIntProperty("Building.Threshold",1);
+                    }
                     if (entity != null && stamp.Name == "AbandonedCounter")
                         entity.Properties["SecondExploration.Stamp"] = stamp.Name;
                     if (entity != null)

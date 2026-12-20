@@ -206,8 +206,8 @@ namespace CavesOfOoo.Tests
             }
             finally { MaterialReactionResolver.Factory=prior; }
             Assert.True(MovementSystem.TryMove(actor,z,0,-1));
-            for(int i=0;i<5;i++) Assert.True(MovementSystem.TryMove(actor,z,-1,0));
-            var cistern=z.GetCell(14,7,deck).Objects.Single(e=>e.BlueprintName=="Cistern");
+            for(int i=0;i<6;i++) Assert.True(MovementSystem.TryMove(actor,z,-1,0));
+            var cistern=z.GetCell(13,7,deck).Objects.Single(e=>e.BlueprintName=="Cistern");
             var well=cistern.GetPart<WellPart>();
             for(int i=3;i>0;i--)
             {

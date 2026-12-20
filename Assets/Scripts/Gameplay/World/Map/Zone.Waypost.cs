@@ -78,11 +78,12 @@ namespace CavesOfOoo.Core
                    !GetCell(x+i,y+2).Objects.Exists(o=>o.GetIntProperty(SpreadFieldLayout.WearKey)!=0)) return false;
                 for(int j=0;j<=4;j++)plan.TryAddSurface(x+i,y+j,UpperSupport.Span);
             }
-            for(int j=-4;j<=-1;j++)
-            for(int i=-1;i<=2;i++)plan.TryAddSurface(x+i,y+j,UpperSupport.Solid);
+            for(int j=-4;j<=-2;j++)
+            for(int i=-1;i<=3;i++)plan.TryAddSurface(x+i,y+j,UpperSupport.Solid);
+            for(int i=-1;i<=3;i++) plan.TryAddSurface(x+i,y-1,UpperSupport.Solid);
             for(int i=-1;i<=2;i++) plan.TryAddSurface(x+i,y+5,UpperSupport.Solid);
             for(int i=0;i<=2;i++) plan.TryAddSurface(x+i,y+6,UpperSupport.Solid);
-            return plan.TryAddStair(x-2,y-2,x-1,y-2) && plan.TryAddStair(x+1,y+7,x+1,y+6) &&
+            return plan.TryAddStair(x-2,y-1,x-1,y-1) && plan.TryAddStair(x+1,y+7,x+1,y+6) &&
                 FitWaypost(p,factory,plan,x,y,true);
         }
 
@@ -135,11 +136,10 @@ namespace CavesOfOoo.Core
                 if(timber)
                 {
                     if(!BuildingBlocks.Room(factory,x-1,y-4,Place,
-                        "####",
-                        "#oo#",
-                        "oooo",
-                        "#oo#") ||
-                       !Add("Crate",2,-2) ||
+                        "#####",
+                        "#ooo#",
+                        "##-##") ||
+                       !Add("Crate",2,-3) ||
                        !Add("SalvagedTimber",0,-3) || !Add("SalvagedTimber",1,-3))return false;
                 }
                 else
@@ -147,19 +147,19 @@ namespace CavesOfOoo.Core
                     var skin=factory.CreateEntity("Waterskin");
                     if(skin?.GetPart<WaterskinPart>() is not WaterskinPart bottle)return false;
                     bottle.Charges=0;
-                    if(!BuildingBlocks.Room(factory,x+2,3,Place,
-                        " ######",
-                        "##mmff#",
-                        "#omfff#",
-                        "fffffff",
-                        "###f###") ||
+                    if(!BuildingBlocks.Room(factory,x+3,3,Place,
+                        "######",
+                        "#mmff#",
+                        "#mfff#",
+                        "|offf|",
+                        "##-###") ||
                        !Add("Bed",4,4) || !Add("Chair",6,4) || !Add("Crate",7,4) ||
                        !Add("HealingTonic",5,5) || !Add("Cistern",9,5) || !Place(skin,x+10,5) ||
                        !Add("WovenBasket",-1,19) || !Add("BerryBush",8,17) || !Add("BerryBush",10,17))return false;
                 }
                 // Check the furnished high route without permitting a detour
                 // on the ground. Every step has a clear landing on both sides.
-                var first=GetCell(x,timber ? y-2 : 9,top);
+                var first=GetCell(x,timber ? y-1 : 9,top);
                 if(first.BlocksMovement())return false;
                 var high=SurfaceReach(first,sameLevel:true);
                 foreach(var c in UpperCells)

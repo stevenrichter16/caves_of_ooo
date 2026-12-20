@@ -2,9 +2,11 @@
 
 **Build rooms in plan view, like the towns and caves.** Steven retired the peaked storefront on December 19. This applies to every biome, including buildings on platforms. A façade assembled from individual pieces still fails the brief. Leave out the pitched silhouette, false front, built-in shop emblem and painted goods. Never paint a whole building or slice an illustration into tiles.
 
-![The Old Road infirmary seen from above](Verification/WorldVisualPass/Waypost/ward.png)
+**Enclose intact buildings on every side, including corners.** Use working doors, or another usable entrance that fits the place and closes the boundary. Reserve breaches for abandoned or dilapidated structures. Outdoor work areas can remain outside the walls. Existing saved buildings stay as built.
 
-The room should explain its use when the player walks in. At the infirmary, the path from the west stairs to the cistern passes the bed, chair, chest and tonic. A third opening leads toward the bridge. The chair can be approached and the tonic can leave the room. Taking the tonic must leave its square empty of medicine.
+![The Old Road infirmary with a working door](Verification/WorldVisualPass/Thornstep/ward.png)
+
+The room should explain its use when the player walks in. At the infirmary, the path from the west stairs to the cistern passes the bed, chair, chest and tonic. A third door leads toward the bridge. The chair can be approached and the tonic can leave the room. Taking the tonic must leave its square empty of medicine.
 
 **Review the footprint before the illustration.** Walk each entrance. Remove a wall at a corner, one roof panel and a different floor block. Check the new opening, adjacent masonry, local coverage, exposed ground, furniture and inventory. A changed piece should never force a repaint or replacement of the whole house.
 
@@ -33,7 +35,7 @@ The room should explain its use when the player walks in. At the infirmary, the 
 
 ## Building a room in the current game
 
-- [BuildingBlocks.Room](../Assets/Scripts/Gameplay/World/Map/BuildingBlocks.cs) takes a row plan. Each mark selects a real entity or pair of entities. Space preserves existing objects and approaches. `#` places a StoneWall. Each of `o`, `f`, `b` and `m` places an oak, flagstone, brick or mat floor plus one CampAwning panel for overhead cover. Use these as construction instructions only. Players see native tiles.
+- [BuildingBlocks.Room](../Assets/Scripts/Gameplay/World/Map/BuildingBlocks.cs) takes a row plan. Each mark selects a real entity or pair of entities. Space leaves the exterior untouched. `#` places a StoneWall. Use `|` for an east–west passage and `-` for a north–south passage. Each places a real VillageDoor between two walls, with a floor inside and clear space outside. Leave the threshold free of furnishings, extra floor blocks and shade panels so it can close. Each of `o`, `f`, `b` and `m` places an oak, flagstone, brick or mat floor plus one CampAwning panel for overhead cover. Use these as construction instructions only. Players see native tiles.
 - [Waypost](../Assets/Scripts/Gameplay/World/Map/Zone.Waypost.cs), [Holloway](../Assets/Scripts/Gameplay/World/Map/Zone.Holloway.cs), [Spindle](../Assets/Scripts/Gameplay/World/Map/Zone.Spindle.cs) and [Skycup](../Assets/Scripts/Gameplay/World/Map/Zone.Skycup.cs) own placement and rollback. Keep furniture, the contents of storage and the structure independent. An outdoor supply, passing animal or customer must have its own accessible square.
 - [Upper rendering](../Assets/Scripts/Presentation/Rendering/EnvironmentSpriteRenderer.UpperLevel.cs) gets real town wall tiles from [PeatWorksRelief](../Assets/Scripts/Presentation/Rendering/PeatWorksRelief.cs). [RoomMask and BuildingAt](../Assets/Scripts/Presentation/Rendering/ArchwayArt.BuildingBlocks.cs) read disclosed neighbors on the same level. Check both levels for visibility. Invalidate affected joins after wear, demolition and fog changes. Never attach a high wall to a wall underneath it.
 - [Destruction](../Assets/Scripts/Gameplay/World/DestructionSystem.cs) and [shade](../Assets/Scripts/Gameplay/Items/ShadePart.cs) treat each part individually. Old saved roofs keep their physical cover. Render saved floor and wall positions in cutaway, leave removed pieces missing and never spawn new furnishings into a visited place.
@@ -47,6 +49,8 @@ The room should explain its use when the player walks in. At the infirmary, the 
 - **Time and cost.** Ambient animation can run while idle. Only game time changes supply, rewards and other simulation state. Cache the sheet and redraw changed cells and affected neighbors. Preserve legitimate full refreshes for lighting, visibility, mode or zone changes. Measure idle, a stationary hit, walking, UI return and arrival against a matched baseline. Record writes, timings, fog uploads and any remaining full scans. Check that old sprites and textures are released.
 
 ## Review before calling a pass complete
+
+- [ ] Check each corner and every neighbor of the interior. Close the door, bump it open, step through, then check that it refuses to close on the player. Leave space on both sides and at the next stair. [Thornstep tests](../Assets/Tests/EditMode/Gameplay/World/ThornstepTests.cs) exercise six complete rooms.
 
 - [ ] Save a matched before view. Record seed, zone, clock, weather, camera, build and any staged starting positions. Treat concepts as references only.
 - [ ] Verify generation on multiple seeds. Walk in from both directions, climb, use the building, leave, approach with a creature and check every exit. Test a blocked landing and a missing piece. Inspect the actual normal-zoom desktop player.

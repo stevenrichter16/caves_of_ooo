@@ -95,8 +95,8 @@ namespace CavesOfOoo.Core
                     "######",
                     "#oooo#",
                     "#ommo#",
-                    "oooooo",
-                    "###o##") ||
+                    "#oooo|",
+                    "###-##") ||
                     !Place(crate,15,9)) return;
 
                 // Check the completed structure from each landing on its own,

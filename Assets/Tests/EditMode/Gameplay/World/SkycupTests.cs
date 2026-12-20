@@ -72,7 +72,7 @@ namespace CavesOfOoo.Tests
                 }
                 if(ShadePart.CoversFromAbove(z,t))shade++;
                 if(!t.BlocksMovement())Assert.True(both.Contains(t),context);
-                else Assert.True(Steps.Any(d=>both.Contains(z.GetCell(g.X+d.dx,g.Y+d.dy,High))),context);
+                else if(!t.Objects.Any(o=>o.BlueprintName=="StoneWall")) Assert.True(Steps.Any(d=>both.Contains(z.GetCell(g.X+d.dx,g.Y+d.dy,High))),context);
                 if(!Steps.Any(d=>d.dx!=0 && z.GetCell(g.X+d.dx,g.Y,High)!=null) &&
                    !t.Objects.Any(e=>e.BlueprintName=="TankBrocchinia") &&
                    Steps.Count(d=>z.GetCell(g.X+d.dx,g.Y+d.dy,High)!=null)==1)
@@ -237,16 +237,18 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
-        public void SameKitBuildsAWiderRoomAndSurvivesOpenBays()
+        public void RejectOpenBaysBeforeBuildingAndAllowLaterRemoval()
         {
             using var scope=new DensityLootTestScope();
             var kit=typeof(Zone).Assembly.GetType("CavesOfOoo.Core.BuildingBlocks");
             var test=new Zone();
             var assemble=kit.GetMethod("Room",BindingFlags.Static|BindingFlags.NonPublic);
             System.Func<Entity,int,int,bool> add=(e,x,y)=>test.AddEntity(e,x,y);
-            Assert.True((bool)assemble.Invoke(null,new object[]{scope.Factory,9,5,add,new[]{"#######","#fffff#","#mmooo#","#mmooo#","#bbbbb#"}}));
+            Assert.False((bool)assemble.Invoke(null,new object[]{scope.Factory,9,5,add,new[]{"#######","#fffff#","#mmooo#","#mmooo#","#bbbbb#"}}));
+            Assert.IsEmpty(test.GetReadOnlyEntities());
+            Assert.True((bool)assemble.Invoke(null,new object[]{scope.Factory,9,5,add,new[]{"#######","#fffff#","#mmooo#","#mmooo#","#bbbbb#","###-###"}}));
             var entries=test.GetReadOnlyEntities();
-            Assert.AreEqual(15,entries.Count(e=>e.BlueprintName=="StoneWall"));
+            Assert.AreEqual(21,entries.Count(e=>e.BlueprintName=="StoneWall"));
             Assert.AreEqual(20,entries.Count(e=>e.BlueprintName=="Floor"));
             Assert.AreEqual(20,entries.Count(e=>e.BlueprintName=="CampAwning"));
             var remove=test.GetCell(11,7);

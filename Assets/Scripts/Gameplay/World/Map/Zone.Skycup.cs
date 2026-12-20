@@ -20,10 +20,7 @@ namespace CavesOfOoo.Core
         {
             internal readonly List<(int x,int y)> Cells=new();
             internal int X,Y,Left,Right,Score,Side;
-            internal bool Camp;
             internal Cell Tank;
-            internal int Front=>X+Side;
-            internal int End=>Side>0?Left:Right;
 
             // Trim a narrow projection from its tip toward the spine only
             // if exposed ground connects back into the low route. Otherwise
@@ -43,9 +40,7 @@ namespace CavesOfOoo.Core
                 }
                 foreach(var p in Cells)
                     if(keep.Contains(p) && !plan.TryAddSurface(p.x,p.y,UpperSupport.Solid))return false;
-                return Camp
-                    ? plan.TryAddStair(End-Side,Y,End,Y) && plan.TryAddStair(Front,Y+3,Front,Y+2)
-                    : plan.TryAddStair(Left-1,Y,Left,Y) && plan.TryAddStair(Right+1,Y,Right,Y);
+                return plan.TryAddStair(Left-1,Y,Left,Y) && plan.TryAddStair(Right+1,Y,Right,Y);
             }
         }
 
@@ -138,8 +133,6 @@ namespace CavesOfOoo.Core
             for(int x=6;x<=73;x++)
             {
                 int side=wx==4 || wy==4?-1:1;
-                int front=x+side;
-                if(!clear[front,y+3] || !clear[front,y+4])continue;
                 bool room=true;
                 for(int i=x-2;i<=x+2 && room;i++)
                     for(int j=y-2;j<=y+2;j++)
@@ -148,10 +141,10 @@ namespace CavesOfOoo.Core
                 int l=x-2,r=x+2;
                 while(open[l-1,y] && x-l<(forest?10:wy==2?8:5))l--;
                 while(open[r+1,y] && r-x<(wx==4?10:wy==4?7:5))r++;
-                if(side>0)while(l<x-2 && (!clear[l-1,y] || !clear[l-2,y]))l++;
-                else while(r>x+2 && (!clear[r+1,y] || !clear[r+2,y]))r--;
+                while(l<x-2 && (!clear[l-1,y] || !clear[l-2,y]))l++;
+                while(r>x+2 && (!clear[r+1,y] || !clear[r+2,y]))r--;
                 if(x-l<3 || r-x<3)continue;
-                var s=new SummitShelf{Camp=true,X=x,Y=y,Left=l,Right=r,Side=side};
+                var s=new SummitShelf{X=x,Y=y,Left=l,Right=r,Side=side};
                 for(int i=l;i<=r;i++)
                 {
                     s.Cells.Add((i,y));
@@ -214,11 +207,10 @@ namespace CavesOfOoo.Core
                 if(!PlaceEntity(cup,GetCell(source.X,source.Y,high)))return false;
                 int x=stop.X,y=stop.Y;
                 var box=factory.CreateEntity("Crate");
-                // Turn the back wall into the wind and stop the low wall
-                // before the stair. The ninth panel covers the crate approach.
-                // The open end of the aisle always faces the actual supply.
-                var room=forest ? new[]{" ### "," #oo "," oom "," oooo"," ##  "}
-                                : new[]{" ### "," #mf "," mff "," ffff","###  "};
+                // Leave an outside landing at either end of the traverse.
+                // Keep the supply against the back wall, clear of the aisle.
+                var room=forest ? new[]{"#####","#oom#","|ooo|","#mmo#","#####"}
+                                : new[]{"#####","#mff#","|fff|","#mmf#","#####"};
                 if(stop.Side<0)
                     for(int j=0;j<room.Length;j++)
                     {
@@ -228,17 +220,17 @@ namespace CavesOfOoo.Core
                     }
                 if(box?.GetPart<ContainerPart>()?.AddItem(factory.CreateEntity(forest?"SalvagedTimber":"KnotflaxBandage"))!=true ||
                    !BuildingBlocks.Room(factory,x-2,y-2,Fixture,room) ||
-                   !Fixture(box,x+2*stop.Side,y))return false;
+                   !Fixture(box,x+stop.Side,y-1))return false;
                 var both=SurfaceReach(origin,true);
                 foreach(var e in added)
                 {
                     if(BuildingBlocks.Flooring(e)==BuildingBlocks.Deck.None)continue;
                     var work=GetEntityCell(e);
-                    if(!both.Contains(work) || !ShadePart.CoversFromAbove(this,work))return false;
+                    if(!both.Contains(work) && !work.Objects.Contains(box) || !ShadePart.CoversFromAbove(this,work))return false;
                 }
                 foreach(var c in UpperCells)
                 {
-                    if(both.Contains(c))continue;
+                    if(both.Contains(c) || c.Objects.Exists(o=>o.BlueprintName=="StoneWall"))continue;
                     if(!c.BlocksMovement() || !both.Contains(GetCell(c.X-1,c.Y,high)) &&
                        !both.Contains(GetCell(c.X+1,c.Y,high)) && !both.Contains(GetCell(c.X,c.Y-1,high)) &&
                        !both.Contains(GetCell(c.X,c.Y+1,high)))return false;

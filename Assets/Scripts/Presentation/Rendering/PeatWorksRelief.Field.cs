@@ -257,11 +257,12 @@ namespace CavesOfOoo.Rendering
             if((flowerMeadow||fallow||fieldStrips||hedgerow||oldRoad)
                 &&e.BlueprintName=="StairsDown"&&FieldDescent(e) is int stair)return At(stair);
             if(!(flowerMeadow||fallow))return null;
-            if(e.IntProperties.Count==0)return null;
+            // Hunts and resident sites keep the original object receipts. Match
+            // approved native plants without stamping or moving their owners.
             int frame=(int)approved.rect.x/16;
             if(fallow)
             {
-                if(e.GetIntProperty(SpreadFallowBuilder.PlantKey)!=1)return null;
+                if(e.GetIntProperty(SpreadFallowBuilder.PlantKey) is not (0 or 1))return null;
                 if(e.BlueprintName=="Tree"&&approved.texture==orchardSheet&&frame==0)
                     return At(PeatWorksPalette.CroftTree+Pattern(x,y)%5);
                 if(e.BlueprintName=="Bush"&&approved.texture==brushSheet&&frame==5)
@@ -269,6 +270,7 @@ namespace CavesOfOoo.Rendering
                 return null;
             }
             int bank=e.GetIntProperty(SpreadMeadowBuilder.BankKey);
+            if(bank==0)bank=e.BlueprintName=="CharmFlowers" ? 1 : 4;
             if(e.BlueprintName=="CharmFlowers"&&bank is 1 or 2&&approved.texture==bellSheet&&frame==14)
                 return At(PeatWorksPalette.Bells+12*(bank-1)+Pattern(x,y)%12);
             if(e.BlueprintName=="Tree"&&bank is 3 or 4&&approved.texture==orchardSheet&&frame==0)
@@ -400,7 +402,7 @@ namespace CavesOfOoo.Rendering
                 && Frame(front,hedgeSheet,out int mask) && (uint)mask<16)
             {
                 int height=flat.Owner.GetIntProperty(SpreadHedgerowLayout.WovenKey);
-                if(fieldStrips||((hedgerow||oldRoad||fallow)&&height is 1 or 2))
+                if(fieldStrips || fallow && height==0 || (hedgerow||oldRoad||fallow) && height is 1 or 2)
                 {
                     int start=height==2?PeatWorksPalette.Woven:PeatWorksPalette.FieldFence;
                     front=At(start+mask+16*(Pattern(x,y)%3));

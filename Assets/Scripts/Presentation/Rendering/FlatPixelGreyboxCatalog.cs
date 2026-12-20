@@ -1450,7 +1450,7 @@ namespace CavesOfOoo.Rendering
             if (wildNative) art = wildArt;
             if (!fallback.Remembered && cell.IsVisible && owner?.GetPart<DoorPart>() is DoorPart hinge
                 && owner.SpatialZone == zone && owner.GetPart<RenderPart>()?.Visible == true
-                && PackableFixturePart.IsDoorway(owner) && EnvelopeArt()?.HomeDoorTile(hinge) is Tile homeDoor)
+                && (PackableFixturePart.IsDoorway(owner) || owner.GetIntProperty("Building.Threshold")==1) && RoomDoor(hinge) is Tile homeDoor)
             {
                 art = homeDoor;
                 wildNative = true;
@@ -2038,6 +2038,8 @@ namespace CavesOfOoo.Rendering
             if (!FlatPixelSillEnvelopeCatalog.IsSupportedZone(zone)) return null;
             return EnvelopeArt();
         }
+
+        internal Tile RoomDoor(DoorPart hinge)=>EnvelopeArt()?.HomeDoorTile(hinge);
 
         private FlatPixelSillEnvelopeCatalog EnvelopeArt()
         {

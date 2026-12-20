@@ -168,7 +168,10 @@ namespace CavesOfOoo.Rendering
             "Chair" when e.HasPart<ChairPart>() => At(PeatWorksPalette.Seat),
             "StoneWall" when summit!=Formation.None => At(PeatWorksPalette.Windbreak+WindbreakDamage(e)),
             "Rubble" when summit!=Formation.None => At(PeatWorksPalette.Windbreak+6),
-            "CharmFlowers" when flowerMeadow && e.SpatialZone is Zone z && z.HasBellflower &&
+            "CharmFlowers" when flowerMeadow && e.SpatialZone is { HasThornstep:true, HasMeadowBank:true } garden &&
+                garden.GetEntityCell(e) is {Level:WalkLevel.Upper} bed && e.GetIntProperty(SpreadMeadowBuilder.BankKey)==0
+                => At(PeatWorksPalette.Bells+Pattern(bed.X,bed.Y)%12),
+            "CharmFlowers" when flowerMeadow && e.SpatialZone is Zone z && z.HasMeadowBank &&
                 z.GetEntityCell(e) is {Level:WalkLevel.Upper} c && e.GetIntProperty(SpreadMeadowBuilder.BankKey) is 1 or 2
                 => At(PeatWorksPalette.Bells+12*(e.GetIntProperty(SpreadMeadowBuilder.BankKey)-1)+Pattern(c.X,c.Y)%12),
             "Sack" when e.GetPart<DestructiblePart>() is not { Gone:true } => At(PeatWorksPalette.Bag),

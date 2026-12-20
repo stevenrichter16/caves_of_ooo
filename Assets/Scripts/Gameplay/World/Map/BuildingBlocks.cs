@@ -48,19 +48,59 @@ namespace CavesOfOoo.Core
             return panel;
         }
 
-        // A construction plan, never an image. Empty positions preserve existing
-        // fixtures, walls and open approaches. The caller owns the transaction.
+        // An intact room needs a complete shell, including its corners. Test
+        // the plan before allocating anything. A door is framed by two walls,
+        // with a floor on one side and the exterior on the other.
+        static bool Enclosed(string[] rows)
+        {
+            char At(int i,int j)=>j>=0 && j<rows.Length && i>=0 && i<rows[j].Length ? rows[j][i] : ' ';
+            bool Inside(char c)=>c is 'o' or 'f' or 'b' or 'm';
+            bool door=false;
+            for(int j=0;j<rows.Length;j++)
+            for(int i=0;i<rows[j].Length;i++)
+            {
+                char c=At(i,j);
+                if(c==' ' || c=='#')continue;
+                if(Inside(c))
+                {
+                    for(int u=i-1;u<=i+1;u++)
+                    for(int v=j-1;v<=j+1;v++)
+                        if(At(u,v)==' ')return false;
+                    continue;
+                }
+                if(c is not ('|' or '-'))return false;
+                int dx=c=='|' ? 1 : 0,dy=1-dx;
+                if(At(i+dy,j+dx)!='#' || At(i-dy,j-dx)!='#')return false;
+                char a=At(i+dx,j+dy),b=At(i-dx,j-dy);
+                if(!(Inside(a) && b==' ' || Inside(b) && a==' '))return false;
+                door=true;
+            }
+            return door;
+        }
+
+        // | crosses east-west, - crosses north-south. Thresholds stay bare
+        // so closing the leaf can still reject a body or a dropped item.
+        // The caller owns the transaction.
         // # stone wall, o oak, f flags, b brick, m mat. Each indoor square
         // has its own destructible floor and independently removable cover.
         internal static bool Room(EntityFactory factory,int west,int north,
             Func<Entity,int,int,bool> place,params string[] rows)
         {
+            if(!Enclosed(rows))return false;
             for(int j=0;j<rows.Length;j++)
             for(int i=0;i<rows[j].Length;i++)
             {
                 int x=west+i,y=north+j;
                 var part=rows[j][i];
                 if(part==' ')continue;
+                if(part is '|' or '-')
+                {
+                    var leaf=factory.CreateEntity("VillageDoor");
+                    if(leaf?.GetPart<DoorPart>() is not DoorPart hinge || hinge.IsClosed)return false;
+                    hinge.QuarterTurns=part=='|' ? 1 : 0;
+                    if(!place(leaf,x,y))return false;
+                    continue;
+                }
                 if(part=='#')
                 {
                     if(!place(factory.CreateEntity("StoneWall"),x,y))return false;

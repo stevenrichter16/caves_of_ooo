@@ -79,8 +79,8 @@ Each row came from a fresh detached world at seed 65, with normal population, in
 | (11,0) | FieldStrips | 1 | 0 | 0 | 0 / 0 | [Compared](../Holloway/east.png) | [1 walked](../Holloway/README.md) |
 | (12,0) | OldRoad | 1 | 0 | 0 | 0 / 0 | [Compared](../Waypost/road.png) | [Both levels](../Waypost/README.md) |
 | (7,1) | Hedgerow | 0 | 0 | 0 | 0 / 0 | [Compared](../Waypost/shed.png) | [Both levels](../Waypost/README.md) |
-| (8,1) | Fallow | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
-| (9,1) | FlowerMeadow | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
+| (8,1) | Fallow | 0 | 0 | 0 | 0 / 0 | [Compared](../Thornstep/ground.png) | [Harvest crossing](../Thornstep/README.md) |
+| (9,1) | FlowerMeadow | 1 | 0 | 0 | 0 / 0 | [Compared](../Thornstep/bells.png) | [Garden and lane](../Thornstep/README.md) |
 | (10,1) | FlowerMeadow | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (11,1) | Fallow | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (12,1) | RiverMeadow | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
@@ -110,7 +110,7 @@ Each row came from a fresh detached world at seed 65, with normal population, in
 | (9,6) | FieldStrips | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (10,6) | FieldStrips | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (11,6) | RiverMeadow | 0 | 72 | 2 | 4 / 4 | Pending | Pending |
-| (12,6) | Fallow | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
+| (12,6) | Fallow | 1 | 0 | 0 | 0 / 0 | [Compared](../Thornstep/hunt.png) | [Hedge return](../Thornstep/README.md) |
 | (13,6) | FlowerMeadow | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (14,6) | OldRoad | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (15,6) | Sumphold | 0 | 0 | 0 | 0 / 0 | Pending | Pending |

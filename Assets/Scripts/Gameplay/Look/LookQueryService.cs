@@ -157,7 +157,7 @@ namespace CavesOfOoo.Core
                         if(bare) summary=upper ? "Pale seed heads and river stones lie above the wet meadow."
                             : "Short wooden steps lead up from the river meadow.";
                     }
-                    if (zone.HasStubble)
+                    if (zone.HasFallowBank)
                     {
                         bool bare=primary==null || !upper && primary.HasTag("Terrain");
                         string place=upper ? "Fallow bank" : "Croft steps";
@@ -165,7 +165,7 @@ namespace CavesOfOoo.Core
                         if(bare) summary=upper ? "Dry straw lies in the turf above the old fields."
                             : "Timber steps lead up from the fallow field.";
                     }
-                    if (zone.HasBellflower)
+                    if (zone.HasMeadowBank)
                     {
                         bool bare=primary==null || !upper && primary.HasTag("Terrain");
                         string place=upper ? "Flower bank" : "Meadow steps";

@@ -1371,6 +1371,7 @@ namespace CavesOfOoo.Core
                 if (zone.PendingGleanbank!=null) zone.FinishGleanbank(Factory);
                 if (zone.PendingCompost!=null) zone.FinishLoamyard();
                 if (zone.PendingLens!=null) zone.FinishStrandline(Factory);
+                zone.FinishThornstep(this);
             }
             return accepted;
         }
