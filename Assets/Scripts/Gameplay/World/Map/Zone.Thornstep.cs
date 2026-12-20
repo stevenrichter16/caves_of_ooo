@@ -249,7 +249,7 @@ namespace CavesOfOoo.Core
             return true;
         }
 
-        bool CheckSpreadWalk(SpreadCompositionPlan p,UpperLevelLayout plan,Cell west,HashSet<Cell> before,Cell first,Cell second=null)
+        bool CheckSpreadWalk(SpreadCompositionPlan p,UpperLevelLayout plan,Cell west,HashSet<Cell> before,Cell first,Cell second=null,bool bendWest=false)
         {
             var low=SurfaceReach(west,true,true);
             foreach(var c in before)if(!c.IsFoundation && !low.Contains(c))return false;
@@ -258,10 +258,10 @@ namespace CavesOfOoo.Core
             foreach(var e in GetReadOnlyEntities())
                 if(e.HasPart<StairsDownPart>() && !low.Contains(GetEntityCell(e)))return false;
 
-            return CheckLandings(plan,low,first,second);
+            return CheckLandings(plan,low,first,second,bendWest);
         }
 
-        bool CheckLandings(UpperLevelLayout plan,HashSet<Cell> low,Cell first,Cell second=null)
+        bool CheckLandings(UpperLevelLayout plan,HashSet<Cell> low,Cell first,Cell second=null,bool bendWest=false)
         {
             const WalkLevel top=WalkLevel.Upper;
             if(first==null || first.BlocksMovement())return false;
@@ -279,7 +279,8 @@ namespace CavesOfOoo.Core
                    !high.Contains(GetCell(c.X,c.Y-1,top))))return false;
                 if(!plan.TryStair(c.X,c.Y,out var f))continue;
                 var foot=GetCell(f.x,f.y);
-                var approach=GetCell(2*f.x-c.X,2*f.y-c.Y);
+                var apron=StairApproach(f,c.X,c.Y,bendWest);
+                var approach=GetCell(apron.x,apron.y);
                 if(!high.Contains(c) || !high.Contains(GetCell(2*c.X-f.x,2*c.Y-f.y,top)) ||
                    !low.Contains(foot) || !low.Contains(approach) || foot.Occupants.Count!=1 ||
                    approach.Occupants.Count!=1 || foot.Objects[0].BlueprintName!="Grass" ||

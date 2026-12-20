@@ -13,6 +13,11 @@ namespace CavesOfOoo.Core
             {
                 if (pair.Value != UpperSupport.Solid) continue;
                 var ground = GetCell(pair.Key.x, pair.Key.y);
+                if(ground.Objects.Count==1 && ground.Objects[0].GetIntProperty(PollenMarker) is >=1 and <=4)
+                {
+                    RegisterPollen(UpperLayout,(PollenSite)ground.Objects[0].GetIntProperty(PollenMarker));
+                    return;
+                }
                 if(ground.Objects.Count==1 && ground.Objects[0].GetIntProperty(HaywaterMarker) is >=1 and <=4)
                 {
                     RegisterHaywater(UpperLayout,(HaywaterSite)ground.Objects[0].GetIntProperty(HaywaterMarker));
@@ -175,6 +180,10 @@ namespace CavesOfOoo.Core
         public bool HasGrainBank { get; private set; }
         HashSet<(int x,int y)> surfaceAccess;
 
+        // Keep the same approach clear on generation, placement and reload.
+        internal static (int x,int y) StairApproach((int x,int y) foot,int x,int y,bool bendWest)
+            => bendWest && foot.x<x ? (foot.x,foot.y-1) : (2*foot.x-x,2*foot.y-y);
+
         void RegisterSurfaceAccess(UpperLevelLayout plan, bool causeway = false, bool peat = false, bool copse = false, bool salt = false, bool portico = false, bool dune = false, int station = 0, bool firebreak = false, bool fen = false, bool spore = false, bool spring = false, bool loam = false, bool headgate = false, bool meadow = false, bool stubble = false, bool river = false, bool gorge = false, bool wood = false, bool sky = false, bool rimBank = false, bool produce = false, bool glean = false)
         {
             HasCauseway=causeway;
@@ -211,7 +220,9 @@ namespace CavesOfOoo.Core
                 surfaceAccess.Add(pair.Key);
                 if(!plan.TryStair(x,y,out var foot)) continue;
                 int dx=foot.x-x,dy=foot.y-y;
-                for(int n=-1;n<=2;n++) surfaceAccess.Add((x+n*dx,y+n*dy));
+                surfaceAccess.Add((x-dx,y-dy));
+                surfaceAccess.Add(foot);
+                surfaceAccess.Add(StairApproach(foot,x,y,Pollen==PollenSite.Grain));
             }
         }
 

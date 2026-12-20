@@ -141,6 +141,18 @@ namespace CavesOfOoo.Tests
                     Assert.True(stock.Any(o=>o.BlueprintName=="Torch") && stock.Any(o=>o.BlueprintName=="Hatchet"));
                     Assert.AreEqual(2,Upper(z).Count(c=>!z.GetCell(c.X,c.Y).IsFoundation));
                 }
+                else if(z.Pollen==Zone.PollenSite.Forage)
+                {
+                    // The crescent shares the meadow art. Its flower drift
+                    // stays below and the high route supplies a descent.
+                    var flowers=z.GetReadOnlyEntities().Where(o=>o.BlueprintName=="CharmFlowers").ToArray();
+                    Assert.GreaterOrEqual(flowers.Length,5);
+                    Assert.True(flowers.All(o=>z.GetEntityCell(o).Level==WalkLevel.Ground));
+                    Assert.True(stock.Any(o=>o.BlueprintName=="Torch"));
+                    foreach(var pair in new[]{("AlchemyShelf","Antidote"),("WoodenBarrel","LanternOil")})
+                        Assert.AreEqual(pair.Item2,stock.Single(o=>o.BlueprintName==pair.Item1)
+                            .GetPart<ContainerPart>().Contents.Single().BlueprintName);
+                }
                 else
                 {
                     Assert.True(stock.Any(o=>o.BlueprintName=="Antidote" || o.BlueprintName=="AlchemyShelf"));

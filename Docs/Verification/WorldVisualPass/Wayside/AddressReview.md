@@ -94,10 +94,10 @@ Each row came from a fresh detached world at seed 65, with normal population, in
 | (10,3) | RiverMeadow | 1 | 0 | 0 | 0 / 0 | [Compared](../Haywater/Beam.png) | [Timber landing](../Haywater/README.md) |
 | (11,3) | FieldStrips | 0 | 0 | 0 | 0 / 0 | [Compared](../Haywater/Shed.png) | [Harvest station and hedge walk](../Haywater/README.md) |
 | (12,3) | Lampwell | 1 | 0 | 0 | 0 / 0 | [Compared](../Lamplight/Rim.png) | [Lamp house and recovery court](../Lamplight/README.md) |
-| (8,4) | FlowerMeadow | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
-| (9,4) | Fallow | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
-| (10,4) | Fallow | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
-| (11,4) | FlowerMeadow | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
+| (8,4) | FlowerMeadow | 1 | 0 | 0 | 0 / 0 | [Compared](../Pollen/Crescent.png) | [Forage and cave supplies](../Pollen/README.md) |
+| (9,4) | Fallow | 0 | 0 | 0 | 0 / 0 | [Compared](../Pollen/Loft.png) | [Trapper’s room and hedge gate](../Pollen/README.md) |
+| (10,4) | Fallow | 0 | 0 | 0 | 0 / 0 | [Compared](../Pollen/Kitchen.png) | [Grain and the kitchen crossing](../Pollen/README.md) |
+| (11,4) | FlowerMeadow | 0 | 0 | 0 | 0 / 0 | [Compared](../Pollen/Honey.png) | [Hive bank and croft](../Pollen/README.md) |
 | (12,4) | FieldStrips | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (8,5) | Hedgerow | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (9,5) | FieldStrips | 0 | 0 | 0 | 0 / 0 | Pending | Pending |

@@ -260,6 +260,15 @@ namespace CavesOfOoo.Rendering
             // Hunts and resident sites keep the original object receipts. Match
             // approved native plants without stamping or moving their owners.
             int frame=(int)approved.rect.x/16;
+            // Keep the live catalog's fixture checks and the very same
+            // frame for the world and Look. No heat or occupation is implied.
+            if(fallow && approved.texture==bellSheet)
+            {
+                if(e.BlueprintName=="Oven" && frame==1)return At(PeatWorksPalette.BreadOven);
+                if(e.BlueprintName=="MillStone" && frame==17)return At(PeatWorksPalette.HandMill);
+            }
+            if(flowerMeadow && e.BlueprintName is "Crate" or "Sack" && e.SpatialZone is Zone z &&
+               VisibleSource(z,x,y)==e && CutSubject(z,e) is int stock)return At(stock);
             if(fallow)
             {
                 if(e.GetIntProperty(SpreadFallowBuilder.PlantKey) is not (0 or 1))return null;

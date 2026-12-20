@@ -317,6 +317,12 @@ Use the existing finite water transfer at the river and restore its marker on Co
 
 Check the dry route from the western entry, including every formerly reachable low cell outside the new fill. Check the connected upper floor again after furnishings and crops. Reserve the full approaches and protect the supports. Save the material on the foundations so Continue reconstructs the same access and art without running a generator. Keep the original arch at (8,7) and the proposed western trading town at (9,14) out of this pass.
 
+### Pollen • crossings for meadow and croft work
+
+[Follow the four routes](Verification/WorldVisualPass/Pollen/README.md). In the two meadows, look for actual berries and a nearby viper or an existing hive and a clear margin. Keep the cave trail and older foraging sites low. In fallow land the sorting room needs an open hedge gate across the lane from a strongbox. Skip a committed worksite. Use separate wall blocks, floor tiles, cutaway panels and doors. The kitchen spans living hedge beside a real mill, oven and cook. Side stairs make the short crossing useful even when the south lane is clear.
+
+Fit only after earlier plans and population. Refuse a blocked apron, inaccessible furnishing, isolated return or loss of a dry route. Keep the surface and its stair approaches reserved, including after reload. The marker lives on solid support. Reopening a previous flat visit does not run the placement again.
+
 ### Lamplight • outfit a descent
 
 [Lampwell at (12,3)](Verification/WorldVisualPass/Lamplight/README.md) keeps a straight choice at the mouth. Stay on the ground to reach the cave. Take the stairs to find light and medicine. On an open approach, two limestone courts share a high crossing over the lane. A narrower site can fit the oil house with the antidote shelf on its front porch. Both plans use the same town walls, two operable doors, individual floor squares and removable shade panels. Only the ground and the first rise carry actors.

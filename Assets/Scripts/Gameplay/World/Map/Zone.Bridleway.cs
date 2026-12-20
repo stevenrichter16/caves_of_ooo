@@ -7,14 +7,15 @@ namespace CavesOfOoo.Core
     {
         const string BridleMarker="Spread.Bridleway";
         // Values 1 and 2 are already present in saved kitchen and spring visits.
-        enum BridleSite { None, Kitchen=1, Drovers=2, HoneyBank=3, WheelYard=4, LampHouse=5 }
+        enum BridleSite { None, Kitchen=1, Drovers=2, HoneyBank=3, WheelYard=4, LampHouse=5, Trapper=6 }
         BridleSite bridleSite;
         public bool HasKitchenWalk=>bridleSite==BridleSite.Kitchen;
         public bool HasDroversYard=>bridleSite==BridleSite.Drovers;
         public bool HasHoneyBank=>bridleSite==BridleSite.HoneyBank;
         public bool HasWheelYard=>bridleSite==BridleSite.WheelYard;
         public bool HasLampHouse=>bridleSite==BridleSite.LampHouse;
-        public bool HasStoneYard=>HasDroversYard || HasWheelYard || HasLampHouse;
+        public bool HasTrapperLoft=>bridleSite==BridleSite.Trapper;
+        public bool HasStoneYard=>HasDroversYard || HasWheelYard || HasLampHouse || HasTrapperLoft;
         public bool HasBridleway=>bridleSite!=BridleSite.None;
 
         void RegisterBridleway(UpperLevelLayout plan,BridleSite kind)
@@ -35,6 +36,11 @@ namespace CavesOfOoo.Core
             }
             var e=world.Exploration?.Find(ZoneID);
             if(e?.PlacementEligible!=true)return;
+            if(PollenEligible(e))
+            {
+                FinishPollen(world,e);
+                return;
+            }
             if(SpreadRiverMeadowBuilder.Eligible(e) ||
                e.Family is SpreadExplorationFamily.LastGleanings or SpreadExplorationFamily.CoolingWorkPatch &&
                SpreadFieldLayout.Eligible(ZoneID,e.Topology))
