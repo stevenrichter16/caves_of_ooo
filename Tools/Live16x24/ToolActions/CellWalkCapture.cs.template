@@ -34,6 +34,7 @@ namespace CavesOfOoo.Editor
         static InputHandler input;
         static int frame;
         static StreamWriter moves;
+        static StreamWriter evidence;
         static CellWalkCapture()
         {
             if (Token.Length > 0) Bind();
@@ -229,8 +230,63 @@ namespace CavesOfOoo.Editor
                 {var at=z.GetEntityCell(o);Debug.Log("[Work] map "+o.BlueprintName+" "+at.X+","+at.Y+" stock "+o.GetPart<SourceStockPart>()?.Available);}
                 Debug.Log("[Work] items "+string.Join(",",pack.Objects.Select(o=>o.BlueprintName)));
             }
+            // Preparations are rejected during filming. Keep the measured vial
+            // from the first take when filming both ink operations in order.
+            if(action is "Ink" or "Book" or "Flint" or "Torch" or "TorchPack" or "Candle" or "CandlePack")
+            {
+                foreach(var old in pack.EquippedItems.Values.Where(o=>o?.HasPart<TorchLightPart>()==true).Distinct().ToArray())
+                    if(!InventorySystem.UnequipItem(actor,old))Debug.LogError("[Work] cannot put away "+old.BlueprintName);
+                Entity writing=action=="Book"?pack.Objects.FirstOrDefault(o=>o.BlueprintName=="WritingInkVial"
+                    && o.GetPart<LiquidVesselPart>()?.Volume==25):null;
+                foreach(var old in pack.Objects.Where(o=>o!=writing && (o.HasPart<TorchLightPart>()||o.HasPart<FlintStrikerPart>()
+                    || o.HasPart<InkVialPart>()||o.HasPart<GrimoireChargePart>()||o.BlueprintName=="WritingInkVial")).ToArray())
+                    pack.RemoveObject(old);
+                if(action=="Ink")Carry("InkVial");
+                else if(action=="Book")
+                {
+                    Carry("WritingInkVial");
+                    Carry("StormAnvilGrimoire").GetPart<GrimoireChargePart>().Charges=9;
+                }
+                else if(action=="Flint")
+                {
+                    Carry("FlintStriker");
+                    var east=z.GetCell(pos.X+1,pos.Y);
+                    if(east==null||!east.IsVisible||east.BlocksMovement()||east.Objects.Any(o=>o.HasTag("Creature")))
+                        Debug.LogError("[Work] choose clear ground east for the slick");
+                    else if(!east.Objects.Any(o=>o.HasPart<FiniteLiquidFilmPart>() && o.GetPart<LiquidPoolPart>()?.LiquidId=="oil"))
+                    {
+                        // Use the shattered-flask path. Zone.AddEntity projects the film's
+                        // coating, and the ignition reaction retires this same owner.
+                        var create=typeof(FiniteLiquidFilmPart).GetMethod("Create",BindingFlags.NonPublic|BindingFlags.Static);
+                        var film=create?.Invoke(null,new object[]{z,east,"oil",2,actor.ID,"ink-fire"}) as Entity;
+                        if(film==null||!z.TileState.HasCoating(east.X,east.Y,"oil"))
+                            Debug.LogError("[Work] oil film did not project");
+                    }
+                }
+                else
+                {
+                    var wick=Carry(action.StartsWith("Torch")?"Torch":"WickrushCandle");
+                    if(wick.GetPart<LightSourcePart>().Enabled && !InventorySystem.PerformAction(actor,wick,TorchLightPart.ExtinguishCommand,z))
+                        Debug.LogError("[Work] could not extinguish "+wick.BlueprintName);
+                    if(!action.EndsWith("Pack") && !InventorySystem.Equip(actor,wick))
+                        Debug.LogError("[Work] could not equip "+wick.BlueprintName);
+                }
+            }
+            if(action=="Fire")
+            {
+                var east=z.GetCell(pos.X+1,pos.Y);
+                if(east!=null && !east.Objects.Any(o=>o.HasPart<CampfirePart>()))
+                {
+                    if(!east.IsVisible||east.BlocksMovement()||east.Objects.Any(o=>o.HasTag("Creature"))
+                        || z.TileState.HasCoating(east.X,east.Y,"oil") || !z.AddEntity(input.EntityFactory.CreateEntity("Campfire"),east.X,east.Y))
+                        Debug.LogError("[Work] choose clear visible ground east for a campfire");
+                }
+            }
             if(action=="Rows")
             {
+                ReportKit("rows");
+                foreach(var o in pack.Objects.Concat(pack.EquippedItems.Values).Distinct().Where(IsKit))
+                    Debug.Log("[Kit] "+o.BlueprintName+" actions "+string.Join(" / ",InventorySystem.GetActions(actor,o).Select(a=>a.Display)));
                 foreach(var v in pack.Objects.Where(o=>o.HasPart<LiquidVesselPart>())){var p=v.GetPart<LiquidVesselPart>();Debug.Log("[Work] "+v.BlueprintName+" "+p.LiquidId+" "+p.Volume+"/"+p.Capacity);}
                 foreach(var at in new[]{(-1,0),(1,0),(0,-1),(0,1),(0,0)})
                 {
@@ -238,13 +294,51 @@ namespace CavesOfOoo.Editor
                     if(c==null)continue;
                     var who=WorldInteractionSystem.ResolveTarget(c,actor);
                     var pool=c.Objects.FirstOrDefault(o=>o.HasPart<LiquidPoolPart>())?.GetPart<LiquidPoolPart>();
-                    if(who!=null) Debug.Log("[Work] "+who.BlueprintName+" "+pool?.LiquidId+" "+pool?.Volume+" at "+c.X+","+c.Y+" "+string.Join(" / ", WorldMenuLayout.Target(who,c,actor).Select(a=>a.Display)));
+                    if(who!=null || z.TileState.HasCoating(c.X,c.Y,"oil")) Debug.Log("[Work] "+(who?.BlueprintName??"ground")+" "+pool?.LiquidId+" "+pool?.Volume+" at "+c.X+","+c.Y+" "+string.Join(" / ", WorldMenuLayout.Target(who,c,actor).Select(a=>a.Display)));
                 }
             }
             ZoneRenderHooks.MarkFullDirty("Test save");
         }
+        static bool IsKit(Entity o) => o!=null && (o.HasPart<TorchLightPart>()||o.HasPart<FlintStrikerPart>()
+            ||o.HasPart<InkVialPart>()||o.HasPart<GrimoireChargePart>()||o.BlueprintName=="WritingInkVial");
+        static void ReportKit(string phase)
+        {
+            var z=input.CurrentZone;
+            var actor=input.PlayerEntity;
+            var pack=actor.GetPart<InventoryPart>();
+            var pos=z.GetEntityCell(actor);
+            void Write(string s)
+            {
+                evidence?.WriteLine($"{frame}\t{phase}\t{s}");
+                Debug.Log($"[Kit] {phase} frame {frame} {s}");
+            }
+            Write($"{z.ZoneID} player={pos.X},{pos.Y} rental={RentalSystem.GetInk(actor)}");
+            foreach(var o in pack.Objects.Concat(pack.EquippedItems.Values).Distinct().Where(IsKit))
+            {
+                var vial=o.GetPart<LiquidVesselPart>();
+                var book=o.GetPart<GrimoireChargePart>();
+                Write($"{o.BlueprintName} id={o.ID} count={o.GetPart<StackerPart>()?.StackCount??1} equipped={pack.EquippedItems.ContainsValue(o)}"
+                    + (book==null?"":$" charges={book.Charges}/{book.MaxCharges}")
+                    + (vial==null?"":$" liquid={vial.LiquidId} volume={vial.Volume}/{vial.Capacity}")
+                    + (o.HasPart<FlintStrikerPart>()?$" strikes={o.GetPart<FlintStrikerPart>().Strikes}":"")
+                    + (o.HasPart<TorchLightPart>()?$" lit={o.GetPart<TorchLightPart>().ControlledFlameActive} fuel={o.GetPart<FuelPart>()?.FuelMass}":""));
+            }
+            for(int y=pos.Y-1;y<=pos.Y+1;y++)for(int x=pos.X-1;x<=pos.X+1;x++)
+            {
+                var c=z.GetCell(x,y);
+                if(c==null)continue;
+                bool oil=z.TileState.HasCoating(x,y,"oil"), embers=z.TileState.HasResidue(x,y,"embers");
+                if(oil||embers || (x==pos.X+1 && y==pos.Y))Write($"ground={x},{y} oil={oil} embers={embers}");
+                foreach(var o in c.Objects.Where(o=>o.HasPart<FiniteLiquidFilmPart>()))
+                    Write($"film={o.ID} at={x},{y} liquid={o.GetPart<LiquidPoolPart>()?.LiquidId} volume={o.GetPart<LiquidPoolPart>()?.Volume}");
+                foreach(var o in c.Objects.Where(o=>o.HasPart<CampfirePart>()))
+                    Write($"{o.BlueprintName} at={x},{y} visible={c.IsVisible} fuel={o.GetPart<FuelPart>()?.FuelMass} heat={o.GetPart<ThermalPart>()?.Temperature}");
+            }
+            Write("log "+string.Join(" / ",MessageLog.GetRecent(3)));
+        }
         static void ObservedTool(Entity actor,Zone z,Cell cell,ToolGesture gesture,string material)
         {
+            if(evidence!=null && actor==input.PlayerEntity)ReportKit($"commit {gesture} {material} at {cell.X},{cell.Y}");
             Debug.Log("[Work] committed "+gesture+" "+material+" in "+z.ZoneID+" at "+cell.X+","+cell.Y+" frame "+frame);
             Debug.Log("[Work] pack "+string.Join(",",actor.GetPart<InventoryPart>().Objects.Select(e=>e.BlueprintName+"x"+(e.GetPart<StackerPart>()?.StackCount??1))));
         }
@@ -335,8 +429,11 @@ namespace CavesOfOoo.Editor
                         log.AutoFlush=true;
                         moves=log;
                         using var keys=new StreamWriter(take+"/keys.tsv"){AutoFlush=true};
+                        using var states=new StreamWriter(take+"/state.tsv"){AutoFlush=true};
+                        evidence=states;
                         EntityVisualHooks.MovedCallback+=Movement;
                         frame=0;
+                        if(record)ReportKit("before");
                         Time.captureFramerate=60;
                         yield return null;
                         using var mix=new BinaryWriter(File.Create(take+"/mix-"+AudioSettings.outputSampleRate+".f32"));
@@ -372,6 +469,8 @@ namespace CavesOfOoo.Editor
                         }
                         Press(Key.None);
                         if(sampling) {AudioRenderer.Stop();sampling=false;}
+                        if(record)ReportKit("after");
+                        evidence=null;
                         Time.captureDeltaTime=oldDelta;
                         EntityVisualHooks.MovedCallback-=Movement;
                         Debug.Log("[Walk] Completed "+take+" frames "+frame);

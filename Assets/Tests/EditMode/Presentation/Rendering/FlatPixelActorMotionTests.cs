@@ -250,6 +250,10 @@ namespace CavesOfOoo.Tests
             f.Idle();
         }
 
+        [TestCase(ToolGesture.BottleInk,"iron-gall-ink")]
+        [TestCase(ToolGesture.ReinkGrimoire,"iron-gall-ink")]
+        [TestCase(ToolGesture.LightTorch,"FlintStriker")]
+        [TestCase(ToolGesture.LightCandle,"Torch")]
         [TestCase(ToolGesture.CutWithDagger,"CuredLeatherOffcut")]
         [TestCase(ToolGesture.CutWithSword,"LeatherArmor")]
         [TestCase(ToolGesture.Screen,"QuarrySweepings")]
@@ -486,6 +490,69 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(Vector3.zero,f.Body.transform.localPosition);
         }
 
+        [TestCase(ToolGesture.LightTorch,1,0,"SpreadCookingCoals")]
+        [TestCase(ToolGesture.LightTorch,0,-1,"Campfire")]
+        [TestCase(ToolGesture.LightCandle,-1,0,"Campfire")]
+        [TestCase(ToolGesture.LightCandle,0,1,"FieldCampfire")]
+        public void WickMeetsTheSelectedFireWithoutStraighteningTheArm(ToolGesture gesture,int dx,int dy,string source)
+        {
+            using var f = new Fixture();
+            var site = f.Zone.GetCell(8+dx,9+dy);
+            EntityVisualHooks.EmitTool(f.Actor,f.Zone,site,gesture,source);
+            object Field(string name) => typeof(AnimatedEntityRenderer).GetField(name,I).GetValue(f.Actors);
+            var art = Field("_work");
+            Vector2 Point(string name) => (Vector2)art.GetType().GetField(name,I).GetValue(art);
+            var target = new Vector2((int)Field("_workX"),(int)Field("_workY"));
+            for (int frame=1; frame<=49; ++frame)
+            {
+                f.Tick(1f/60f);
+                var shoulder=Point("shoulder");
+                var elbow=Point("fireElbow");
+                var hand=Point("fireWrist");
+                Assert.AreEqual(5f,Vector2.Distance(shoulder,elbow),.01f,$"upper arm frame {frame}");
+                Assert.AreEqual(5f,Vector2.Distance(elbow,hand),.01f,$"forearm frame {frame}");
+                Assert.LessOrEqual(Vector2.Distance(shoulder,hand),8.41f,$"reach frame {frame}");
+                // From first ignition until the wick catches at double speed.
+                if (frame>=17 && frame<=20)
+                    Assert.Less(Vector2.Distance(target,Point("fireContact")),.1f,$"missed flame frame {frame}");
+            }
+        }
+
+        [TestCase("Torch")]
+        [TestCase("WickrushCandle")]
+        public void EquippedLightFollowsTheMovingBodyAndGoesOutWhenExtinguished(string blueprint)
+        {
+            using var f = new Fixture();
+            var pack = new InventoryPart();
+            f.Actor.AddPart(pack);
+            var item = new Entity { BlueprintName=blueprint };
+            var light = new LightSourcePart { Enabled=true };
+            item.AddPart(light);
+            item.AddPart(new FuelPart { FuelMass=20, BurnRate=.2f });
+            item.AddPart(new ThermalPart { Temperature=500 });
+            item.AddPart(new TorchLightPart());
+            pack.EquippedItems["Hand"] = item;
+            f.Tick(.1f);
+            var layer = f.Actors.transform.Find("Tool action").GetComponent<SpriteRenderer>();
+            Assert.True(layer.enabled);
+            var offset = layer.transform.position - f.Body.transform.position;
+            Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,1,0));
+            f.Tick(.065f);
+            Assert.True(layer.enabled);
+            Assert.Less(Vector3.Distance(offset,layer.transform.position-f.Body.transform.position),.001f);
+            light.Enabled = false;
+            f.Tick(.02f);
+            Assert.False(layer.enabled);
+        }
+
+        [TestCase(ToolGesture.BottleInk,0,0,"iron-gall-ink")]
+        [TestCase(ToolGesture.ReinkGrimoire,0,0,"iron-gall-ink")]
+        [TestCase(ToolGesture.StrikeFlint,1,0,"oil")]
+        [TestCase(ToolGesture.StrikeFlint,-1,-1,"oil")]
+        [TestCase(ToolGesture.LightTorch,-1,0,"Campfire")]
+        [TestCase(ToolGesture.LightTorch,0,-1,"SpreadCookingCoals")]
+        [TestCase(ToolGesture.LightCandle,0,1,"FieldCampfire")]
+        [TestCase(ToolGesture.LightCandle,1,0,"Campfire")]
         [TestCase(ToolGesture.FillFlask,-1,0,"brine")]
         [TestCase(ToolGesture.CondenseSteam,-1,0,"LiquidFlask")]
         [TestCase(ToolGesture.CondenseSteam,0,1,"Waterskin")]
@@ -561,6 +628,27 @@ namespace CavesOfOoo.Tests
             Assert.False(layer.enabled, "A new move must not drag the previous action across the map.");
             f.Tick(StrideSeconds);
             f.Idle();
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void OilRemainsOnTheTargetUntilSparkOrInterruption(bool interrupt)
+        {
+            using var f = new Fixture(sill:true);
+            var slick = f.Zone.GetCell(9,9);
+            f.Zone.TileState.WriteResidue(9,9,"embers",3);
+            EntityVisualHooks.EmitTool(f.Actor,f.Zone,slick,ToolGesture.StrikeFlint,"oil");
+            f.Tick(.15f);
+            f.Renderer.MarkDirty("repaint during spark");
+            f.Frame();
+            var oil = f.Hazard(9,9);
+            Assert.NotNull(oil);
+            Assert.AreNotSame(CP437TilesetGenerator.GetTile('"'),oil);
+            Assert.IsTrue(f.Zone.TileState.HasResidue(9,9,"embers"), "Presentation must not defer the committed fire.");
+            if (interrupt) Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,-1,0));
+            else f.Tick(.14f);
+            f.Frame();
+            Assert.AreSame(CP437TilesetGenerator.GetTile('"'),f.Hazard(9,9));
         }
 
         [Test] public void BlockedNativeMoveDoesNotStartAnimation()
@@ -792,8 +880,16 @@ namespace CavesOfOoo.Tests
                 var target=Actor("defender","PetDog");target.Statistics["DV"]=new Stat{Name="DV",BaseValue=10000};f.Zone.AddEntity(target,9,9);
                 f.Actor.AddPart(new MeleeWeaponPart{BaseDamage="1d2"});int hp=target.GetStat("Hitpoints").Value;
                 Assert.True(CombatSystem.PerformMeleeAttack(f.Actor,target,f.Zone,new System.Random(7)));f.Pose(2);
-                Assert.AreEqual(hp,target.GetStat("Hitpoints").Value);f.Tick(.2f);f.Idle();
-                f.Actor.AddPart(new VetoAttack());Assert.False(CombatSystem.PerformMeleeAttack(f.Actor,target,f.Zone,new System.Random(7)));f.Idle();
+                Assert.AreEqual(hp,target.GetStat("Hitpoints").Value);
+                var punch = ToolFieldGuide.ResolveMeleeWeapon(null);
+                f.Tick(punch.Duration - .001f);
+                Assert.IsTrue(f.Actors.IsMeleeSwingActive, "A miss must finish the return to guard");
+                f.Tick(.002f);
+                Assert.IsFalse(f.Actors.IsMeleeSwingActive);
+                f.Idle();
+                f.Actor.AddPart(new VetoAttack());Assert.False(CombatSystem.PerformMeleeAttack(f.Actor,target,f.Zone,new System.Random(7)));
+                Assert.IsFalse(f.Actors.IsMeleeSwingActive);
+                f.Idle();
             }
         }
         [Test] public void PositiveNativeDamageShowsHurtWhileZeroDamageDoesNot()

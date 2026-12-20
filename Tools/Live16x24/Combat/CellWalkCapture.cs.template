@@ -1,0 +1,401 @@
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using CavesOfOoo.Core;
+using CavesOfOoo.Data;
+using CavesOfOoo.Rendering;
+using Unity.Collections;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.SceneManagement;
+using Object = UnityEngine.Object;
+
+namespace CavesOfOoo.Editor
+{
+    // The ordinary bootstrap, keyboard, turn manager, AI and game cameras run in Play Mode.
+    // Stage the seed, position and inventory in an isolated save between takes.
+    // During filming only game input drives the action.
+    [InitializeOnLoad]
+    public static class CellWalkCapture
+    {
+        const string Prefix = "Walk.Capture.";
+        const string Root = "Library/WalkCapture";
+        static string Token => SessionState.GetString(Prefix + "token", "");
+        static string Folder => Root + "/" + Token;
+        static Keyboard keyboard, previous;
+        static InputSettings settings, original;
+        static bool oldBackground, sampling;
+        static float oldDelta;
+        static InputHandler input;
+        static int frame;
+        static StreamWriter moves;
+        static CellWalkCapture()
+        {
+            if (Token.Length > 0) Bind();
+            EditorApplication.update += CheckStop;
+        }
+        static void CheckStop()
+        {
+            if (SessionState.GetBool(Prefix+"close",false) && !EditorApplication.isPlayingOrWillChangePlaymode
+                && !SessionState.GetBool("CavesOfOoo.NativeSaveIsolation.active",false))
+            {
+                SessionState.EraseBool(Prefix+"close");
+                EditorApplication.Exit(0);
+            }
+        }
+
+        public static void Launch()
+        {
+            double next=EditorApplication.timeSinceStartup+9;
+            void Ready()
+            {
+                if (EditorApplication.timeSinceStartup<next || EditorApplication.isUpdating || EditorApplication.isCompiling) return;
+                EditorApplication.update-=Ready;
+                Begin();
+            }
+            EditorApplication.update+=Ready;
+        }
+        public static void Begin()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode || Token.Length > 0)
+                throw new InvalidOperationException("Already playing or recording.");
+            string token = NativeSaveIsolation.Begin(Prefix, "walk-marker-" + Guid.NewGuid().ToString("N"), false);
+            SessionState.SetString(Prefix+"token", token);
+            SessionState.SetString(Prefix+"old", AssetDatabase.GetAssetPath(EditorSceneManager.playModeStartScene) ?? "");
+            SessionState.SetInt(Prefix+"seed", NativeAuditBootstrapSettings.RequestedSeed);
+            try
+            {
+                Directory.CreateDirectory(Folder);
+                NativeSaveIsolation.SetPresentation(Prefix, token, WorldPresentationMode.Flat16x24);
+                Bind();
+                EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>("Assets/Scenes/Main/SampleScene.unity");
+                EditorApplication.EnterPlaymode();
+            }
+            catch { Finish(1); throw; }
+        }
+
+        static void Bind()
+        {
+            NativeSaveIsolation.Restore(Prefix, Token, Finish);
+            NativeAuditBootstrapSettings.RequestedSeed = 64;
+            GameBootstrap.OnAfterBootstrap -= Start;
+            GameBootstrap.OnAfterBootstrap += Start;
+        }
+
+        static void Start(Zone zone, EntityFactory factory, Entity player, TurnManager turns)
+        {
+            GameBootstrap.OnAfterBootstrap -= Start;
+            input = Object.FindFirstObjectByType<InputHandler>();
+            input.StartCoroutine(Drive());
+        }
+
+        static void Finish(int code)
+        {
+            if (Token.Length == 0) return;
+            string token = Token;
+            GameBootstrap.OnAfterBootstrap -= Start;
+            SessionState.EraseString(Prefix+"token");
+            NativeAuditBootstrapSettings.RequestedSeed = SessionState.GetInt(Prefix+"seed", 0);
+            string old = SessionState.GetString(Prefix+"old","");
+            EditorSceneManager.playModeStartScene = old.Length == 0 ? null : AssetDatabase.LoadAssetAtPath<SceneAsset>(old);
+            SaveGameService.RegisterRuntime(null,null);
+            SessionState.SetBool(Prefix+"close",true);
+            NativeSaveIsolation.Finish(Prefix, token, code);
+        }
+
+        static void Press(Key key)
+        {
+            keyboard.MakeCurrent();
+            InputSystem.QueueStateEvent(keyboard, key == Key.None ? new KeyboardState() : new KeyboardState(key));
+        }
+
+        static void Movement(Entity actor, Zone zone, int x, int y, int dx, int dy, bool forced)
+        {
+            if (zone != input.CurrentZone) return;
+            moves.WriteLine($"{frame}\t{actor.BlueprintName}\t{x}\t{y}\t{dx}\t{dy}\t{forced}\t{zone.GetCell(dx,dy)?.IsVisible}");
+        }
+
+        static void Chart(Zone z)
+        {
+            using var layout = new StreamWriter(Folder+"/layout.txt");
+            layout.WriteLine("   "+new string(Enumerable.Range(0,Zone.Width).Select(v=>(char)('0'+v%10)).ToArray()));
+            for(int y=0;y<Zone.Height;y++)
+            {
+                layout.Write(y.ToString("00")+" ");
+                for(int x=0;x<Zone.Width;x++)
+                {
+                    var c=z.GetCell(x,y);
+                    var a=c.Objects.FirstOrDefault(e=>e.GetPart<BrainPart>()!=null);
+                    layout.Write(c.Objects.Contains(input.PlayerEntity)?'@':a!=null?'A':c.BlocksMovement()?'#':c.Objects.Count==0?'.':'+');
+                }
+                layout.WriteLine();
+            }
+            using var o=new StreamWriter(Folder+"/objects.tsv");
+            foreach(var e in z.GetReadOnlyEntities())
+            {
+                var c=z.GetEntityCell(e);
+                if(c!=null)o.WriteLine($"{c.X} {c.Y} {e.BlueprintName} {c.IsVisible} {e.GetPart<BrainPart>()!=null}");
+            }
+        }
+        static Entity rival;
+        static Zone arena;
+        static AnimatedEntityRenderer active;
+        static void WatchBlow(Entity a,Entity d,Zone z)
+        {
+            Debug.Log($"[Duel] attack {frame} {a?.BlueprintName} -> {d?.BlueprintName} at {z.GetEntityPosition(d)} key={active?.ActiveMeleeWeaponKey}");
+        }
+        static void WatchDamage(Entity d,Entity a,Zone z,int amount,bool lethal)
+        {
+            if(d==input.PlayerEntity || d==rival)
+                Debug.Log($"[Duel] damage {frame} {d?.BlueprintName} {amount} lethal={lethal}");
+        }
+        static void Worksite(string action)
+        {
+            var actor=input.PlayerEntity; var z=input.CurrentZone; var pack=actor.GetPart<InventoryPart>();
+            if(rival!=null) {
+                input.TurnManager.RemoveEntity(rival);
+                if(arena.GetEntityCell(rival)!=null) arena.RemoveEntity(rival);
+                rival=null;
+            }
+            if(action=="Clear"){ZoneRenderHooks.MarkFullDirty("Capture end");return;}
+            if(action=="Light"){input.TurnManager.AdvanceClock(WorldClock.DayLengthTicks/4);ZoneRenderHooks.MarkFullDirty("Light");return;}
+            var p=action.Split(':');
+            typeof(InputHandler).GetField("_combatRng",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(input,new System.Random(p.Length>4?int.Parse(p[4]):64));
+            if(p.Length<4)return;
+            foreach(var held in pack.EquippedItems.Values.Distinct().Where(x=>x!=null && x.HasPart<MeleeWeaponPart>()).ToList())
+                if(!InventorySystem.UnequipItem(actor,held)) Debug.LogError("[Duel] Cannot remove "+held.BlueprintName);
+            Entity item=null;
+            if(p[0]!="Unarmed"){
+                item=pack.Objects.FirstOrDefault(x=>x.BlueprintName==p[0]);
+                if(item==null){
+                    item=input.EntityFactory.CreateEntity(p[0]);
+                    if(!pack.AddObject(item)){ Debug.LogError("[Duel] bag failure "+p[0]);return; }
+                }
+                if(!InventorySystem.Equip(actor,item)){Debug.LogError("[Duel] equip failure "+p[0]);return;}
+            }
+            var pos=z.GetEntityCell(actor);
+            var dest=z.GetCell(pos.X+int.Parse(p[2]),pos.Y+int.Parse(p[3]));
+            arena=z; rival=input.EntityFactory.CreateEntity(p[1]);
+            if (dest==null || dest.BlocksMovement() || !z.AddEntity(rival,dest.X,dest.Y)){
+                Debug.LogWarning("[Duel] Target blocked");return;
+            }
+            var brain=rival.GetPart<BrainPart>();
+            if(brain!=null){
+                brain.CurrentZone=z;
+                brain.Rng=new System.Random(64+dest.X+dest.Y*Zone.Width);
+                if(!FactionManager.IsHostile(actor,rival))brain.SetPersonallyHostile(actor,false);
+            }
+            input.TurnManager.AddEntity(rival);
+            var v=ToolFieldGuide.ResolveMeleeWeapon(item);
+            Debug.Log($"[Duel] setup {v.Key} {v.Motion} duration={v.Duration} player=({pos.X},{pos.Y}) hp={actor.GetStatValue("Hitpoints")} {p[1]}=({dest.X},{dest.Y}) hp={rival.GetStatValue("Hitpoints")} visible={dest.IsVisible} hostile={FactionManager.IsHostile(actor,rival)}");
+            ZoneRenderHooks.MarkFullDirty("Duel setup");
+        }
+        static void ObservedTool(Entity actor,Zone z,Cell cell,ToolGesture gesture,string material)
+        {
+            Debug.Log("[Work] committed "+gesture+" "+material+" in "+z.ZoneID+" at "+cell.X+","+cell.Y+" frame "+frame);
+            Debug.Log("[Work] pack "+string.Join(",",actor.GetPart<InventoryPart>().Objects.Select(e=>e.BlueprintName+"x"+(e.GetPart<StackerPart>()?.StackCount??1))));
+        }
+        static void ObservedPump(Entity actor,Zone zone,Cell from,Cell to,string liquid,Cell fitting)
+        {
+            Debug.Log("[Work] inlet "+from.X+","+from.Y);
+            ObservedTool(actor,zone,to,fitting==null?ToolGesture.HandPump:ToolGesture.PumpMire,liquid);
+        }
+        static void Report()
+        {
+            var z = input.CurrentZone;
+            var pos = z.GetEntityCell(input.PlayerEntity);
+            var actors = z.GetReadOnlyEntities().Where(e=>e.GetPart<BrainPart>()!=null || e==input.PlayerEntity)
+                .Select(e=>e.BlueprintName + " " + z.GetEntityPosition(e) + " " + z.GetEntityCell(e)?.IsVisible);
+            File.WriteAllLines(Folder + "/scene.txt", new[] { z.ZoneID + " player " + pos.X + " " + pos.Y }.Concat(actors));
+            Chart(z);
+            Debug.Log("[Walk] Ready " + Folder + " in " + z.ZoneID);
+        }
+        static IEnumerator Drive()
+        {
+            original = InputSystem.settings;
+            settings = Object.Instantiate(original);
+            settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            InputSystem.settings = settings;
+            previous = Keyboard.current;
+            keyboard = InputSystem.AddDevice<Keyboard>();
+            oldBackground = Application.runInBackground;
+            Application.runInBackground = true;
+            oldDelta = Time.captureDeltaTime;
+            var end = new WaitForEndOfFrame();
+            double timeout = Time.realtimeSinceStartupAsDouble + 2300;
+            int code = 1;
+            try
+            {
+                yield return new WaitForSecondsRealtime(1);
+                Press(Key.N);
+                yield return null;
+                Press(Key.None);
+                yield return new WaitForSecondsRealtime(1);
+                yield return end;
+                foreach (var actor in input.CurrentZone.GetReadOnlyEntities())
+                {
+                    var brain = actor.GetPart<BrainPart>();
+                    var cell = input.CurrentZone.GetEntityCell(actor);
+                    if (brain != null && cell != null)
+                        brain.Rng = new System.Random(64 + cell.X + cell.Y * Zone.Width);
+                }
+                EntityVisualHooks.ToolCallback+=ObservedTool;
+                EntityVisualHooks.PumpCallback+=ObservedPump;
+                EntityVisualHooks.AttackCallback+=WatchBlow;
+                EntityVisualHooks.DamageCallback+=WatchDamage;
+                active=Object.FindFirstObjectByType<AnimatedEntityRenderer>();
+                Snapshot();
+                Report();
+                int id=0;
+                while(Time.realtimeSinceStartupAsDouble < timeout)
+                {
+                    string path = Folder + "/run-" + id + ".txt";
+                    if(!File.Exists(path)) {yield return null; continue;}
+                    ++id;
+                    Debug.Log("[Walk] Command " + id);
+                    string commands = File.ReadAllText(path).Trim();
+                    if(commands=="quit"){code = 0;break;}
+                    if(commands.StartsWith("chart "))
+                    {
+                        var place=((OverworldZoneManager)input.ZoneManager).GetZone(commands.Substring(6));
+                        Chart(place);continue;
+                    }
+                    else if(commands.StartsWith("approach "))
+                    {
+                        var data=commands.Split(' ');
+                        var next=((OverworldZoneManager)input.ZoneManager).GetZone(data[1]);
+                        var visitor=input.PlayerEntity;
+                        int x=int.Parse(data[2]), y=int.Parse(data[3]);
+                        if(next.GetCell(x,y).BlocksMovement() || !input.CurrentZone.TryTransferEntityTo(visitor,next,x,y))
+                        {Debug.LogWarning("[Walk] arrival blocked");continue;}
+                        typeof(InputHandler).GetMethod("HandleZoneTransition",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(input,
+                            new object[]{ new ZoneTransitionResult{Success=true,NewZone=next,NewPlayerX=x,NewPlayerY=y} });
+                        input.CameraFollow?.SnapToPlayer();
+                        ZoneRenderHooks.MarkFullDirty("Walk capture arrival");
+                        yield return new WaitForSecondsRealtime(.6f);
+                    }
+                    else
+                    {
+                        bool record=commands.StartsWith("film ");
+                        if(record) commands=commands.Substring(5);
+                        string take = Folder + "/take-" + id;
+                        Directory.CreateDirectory(take);
+                        using var swings=new StreamWriter(take+"/swing.tsv"){AutoFlush=true};
+                        using var log=new StreamWriter(take+"/movement.tsv");
+                        log.AutoFlush=true;
+                        moves=log;
+                        using var keys=new StreamWriter(take+"/keys.tsv"){AutoFlush=true};
+                        EntityVisualHooks.MovedCallback+=Movement;
+                        frame=0;
+                        var shots=new System.Collections.Generic.List<RenderTexture>();
+                        int idx=0;
+                        if(record) {
+                            int total=commands.Split(' ').Sum(v=>int.Parse(v.Split('/')[1]));
+                            for(int j=0;j<total;j++) {
+                                var target=new RenderTexture(Screen.width,Screen.height,0,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);
+                                target.Create();
+                                shots.Add(target);
+                            }
+                        }
+                        using var timers=new StreamWriter(take+"/time.tsv");
+                        using var trace=new StreamWriter(take+"/trace.tsv"){AutoFlush=true};
+                        Time.captureFramerate=60;
+                        yield return null;
+                        using var mix=new BinaryWriter(File.Create(take+"/mix-"+AudioSettings.outputSampleRate+".f32"));
+                        sampling=record && AudioRenderer.Start();
+                        foreach(string beat in commands.Split(' '))
+                        {
+                            string[] fields=beat.Split('/');
+                            Key key=Key.None;
+                            if(fields[0].StartsWith("Prep") && !record) Worksite(fields[0].Substring(4));
+                            else key=(Key)Enum.Parse(typeof(Key),fields[0]);
+                            if(key!=Key.None) keys.WriteLine(frame+" "+key);
+                            int count=int.Parse(fields[1]);
+                            Press(key);
+                            for(int k=0;k<count;k++)
+                            {
+                                yield return null;
+                                yield return end;
+                                if(record)
+                                {
+                                    if(active!=null && active.IsMeleeSwingActive)
+                                        {
+                                        swings.WriteLine(frame+" "+active.ActiveMeleeWeaponKey);
+                                        object Read(object o, string key)=>o?.GetType().GetField(key,BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance)?.GetValue(o);
+                                        var work=Read(active,"_work");
+                                        var sound=Read(active,"_meleeAudio");
+                                        var cues=Read(sound,"sounds") is AudioSource[] audio ? string.Join(",",audio.Where(a=>a!=null&&a.clip!=null).Select(a=>a.clip.name)) : "-";
+                                        trace.WriteLine($"{frame} {Read(active,"_meleeTime")} {Read(active,"_meleeX")} {Read(active,"_meleeY")} {Read(active,"_impactMaterial")} {Read(work,"lodgeDepth")} {Read(work,"meleeEdge")} {Read(work,"meleeHand")} {Read(work,"farHand")} {Read(work,"meleeElbow")} {Read(work,"farElbow")} {Read(work,"actorX")} {Read(work,"actorY")} {Read(work,"meleePhase")} {cues}");
+                                    }
+                                    timers.WriteLine($"{frame} {Time.unscaledDeltaTime} {Time.captureDeltaTime}");
+                                    ScreenCapture.CaptureScreenshotIntoRenderTexture(shots[idx++]);
+                                    if(sampling)
+                                    {
+                                        var buf=new NativeArray<float>(AudioRenderer.GetSampleCountForCaptureFrame()*2,Allocator.Temp);
+                                        if(!AudioRenderer.Render(buf)) throw new Exception("Audio readback failed");
+                                        mix.Write(buf.Reinterpret<byte>(sizeof(float)).ToArray());
+                                        buf.Dispose();
+                                    }
+                                }
+                                frame++;
+                            }
+                        }
+                        Press(Key.None);
+                        if(sampling) {AudioRenderer.Stop();sampling=false;}
+                        Time.captureDeltaTime=oldDelta;
+                        EntityVisualHooks.MovedCallback-=Movement;
+                        if(record) {
+                            var oldrt=RenderTexture.active;
+                            var buf=new Texture2D(Screen.width,Screen.height,TextureFormat.RGB24,false);
+                            Debug.Log("[Duel] Complete. Writing "+idx+" frames to "+take);
+                            for(int j=0;j<idx;j++){
+                                RenderTexture.active=shots[j];
+                                buf.ReadPixels(new Rect(0,0,Screen.width,Screen.height),0,0,false);
+                                RenderTexture.active=oldrt;
+                                File.WriteAllBytes($"{take}/{j:D4}.png",buf.EncodeToPNG());
+                                shots[j].Release();
+                                Object.Destroy(shots[j]);
+                                if(j%15==14)yield return null;
+                            }
+                            Object.Destroy(buf);
+                        }
+                        Debug.Log("[Walk] Completed "+take+" frames "+frame);
+                    }
+                    yield return new WaitForSecondsRealtime(.4f);
+                    yield return end;
+                    Snapshot();
+                    Report();
+                }
+            }
+            finally
+            {
+                EntityVisualHooks.ToolCallback-=ObservedTool;
+                EntityVisualHooks.PumpCallback-=ObservedPump;
+                EntityVisualHooks.AttackCallback-=WatchBlow;
+                EntityVisualHooks.DamageCallback-=WatchDamage;
+                EntityVisualHooks.MovedCallback-=Movement;
+                if(sampling) AudioRenderer.Stop();
+                Time.captureDeltaTime=oldDelta;
+                Application.runInBackground=oldBackground;
+                InputSystem.RemoveDevice(keyboard);
+                previous?.MakeCurrent();
+                InputSystem.settings=original;
+                Object.Destroy(settings);
+                Finish(code);
+            }
+        }
+
+        static void Snapshot()
+        {
+            var image=ScreenCapture.CaptureScreenshotAsTexture();
+            File.WriteAllBytes(Folder+"/screen.png",image.EncodeToPNG());
+            Object.Destroy(image);
+        }
+    }
+}

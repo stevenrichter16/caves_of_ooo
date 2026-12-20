@@ -161,16 +161,23 @@ namespace CavesOfOoo.Rendering
         {if(!CheckSources())return;CurrentMusicId=context.MusicId;music.Select(intermission.WaitFor(context.MusicId)?null:sequence.Select(context.MusicId));ambience.Select(library.Ambience(context.AmbienceId));}
         /// <summary>Retire a source-dependent bed immediately when that source ceases to exist.</summary>
         public void InvalidateAmbience(string id){if(!disposed)ambience.Invalidate(library.Ambience(id));}
-        public bool TryPlay(WorldAudioCue cue,float pan=0)
+        public bool TryPlay(WorldAudioCue cue,float pan=0) => TryCue(cue,pan,null);
+        bool TryCue(WorldAudioCue cue,float pan,WorldAudioLibrary.Entry take)
         {
             int c=(int)cue;if(disposed||Root==null||AudioListener.pause||WorldAudioSettings.SfxVolume<=0||c<0||c>=cooldown.Length||cooldown[c]>0)return false;
-            var entry=library.Sound(cue,variants[c]);if(entry?.Clip==null)return false;
+            var entry=take?.Clip!=null?take:library.Sound(cue,variants[c]);
+            if(!TryAction(entry,pan))return false;
+            variants[c]++;cooldown[c]=c<=2?.12f:.06f;
+            return true;
+        }
+        bool TryAction(WorldAudioLibrary.Entry entry,float pan)
+        {
+            if(entry?.Clip==null)return false;
             int slot=-1;
             for(int i=0;i<SoundCapacity;i++)if(remaining[i]<=0&&sounds[i]!=null){slot=i;break;}
             // Combat/input feedback may reclaim a decorative voice; nature never steals an action.
             if(slot<0)for(int i=0;i<SoundCapacity;i++)if(detailVoice[i]){slot=i;break;}
             if(slot<0)return false;
-            variants[c]++;cooldown[c]=c<=2?.12f:.06f;
             StartSound(slot,entry,pan,1,false);AcceptedSoundCount++;return true;
         }
         /// <summary>Only the typed perceived combat route calls this. Refused audio never creates a background dip.</summary>
@@ -184,8 +191,75 @@ namespace CavesOfOoo.Rendering
                 case WorldAudioCue.HitPiercing:case WorldAudioCue.HitBlunt:case WorldAudioCue.HitNatural:break;
                 default:return false;
             }
-            if(!CheckSources()||!TryPlay(cue,pan))return false;
+            return StartCombat(cue,pan,null);
+        }
+        bool StartCombat(WorldAudioCue cue,float pan,WorldAudioLibrary.Entry take)
+        {
+            if(!CheckSources()||!TryCue(cue,pan,take))return false;
             focusRemaining=FocusHoldSeconds;CombatFocusCount++;return true;
+        }
+
+        // Short overhead attacks carry the wrench in the same recording.
+        internal bool TryPlayOverheadHit(WorldAudioCue cue, float pan, ThrustMaterial material, bool hammer)
+        {
+            if (cue != (hammer ? WorldAudioCue.HitBlunt : WorldAudioCue.HitCutting))
+                return TryPlayCombat(cue, pan);
+            var take = library.Overhead(material, hammer, variants[(int)cue]);
+            return StartCombat(cue, pan * 2.4f, take);
+        }
+
+        // The actor owns the matching release until the hatchet starts moving
+        // again. An interruption can drop it without leaving a delayed sound.
+        internal WorldAudioLibrary.Entry PlayHatchetHit(WorldAudioCue cue, float pan, ThrustMaterial material)
+        {
+            if (cue != WorldAudioCue.HitCutting || material == ThrustMaterial.Metal)
+            {
+                TryPlayOverheadHit(cue, pan, material, hammer: false);
+                return null;
+            }
+            int variant = variants[(int)cue];
+            var hit = library.Hatchet(material, variant, release: false);
+            if (!StartCombat(cue, pan * 2.4f, hit) || hit?.Clip == null) return null;
+            return library.Hatchet(material, variant, release: true);
+        }
+
+        internal bool TryPlayHatchetRelease(WorldAudioLibrary.Entry take, float pan)
+            => take != null && CheckSources() && !AudioListener.pause && WorldAudioSettings.SfxVolume > 0
+                && TryAction(take, pan * 2.4f);
+
+        // Move the short rush out from the listener, land at the target, then
+        // ease the much softer release back inward. Only a confirmed impact
+        // arms a release, and that tail never creates another combat focus dip.
+        int thrustTake;
+        WorldAudioLibrary.Entry thrustRelease;
+        internal bool TryPlayThrustRush(WorldAudioCue cue, float pan, bool spear = false)
+        {
+            thrustRelease = null;
+            if (cue != WorldAudioCue.SwingBlade) return TryPlayCombat(cue, pan);
+            thrustTake ^= 1;
+            return StartCombat(cue, pan * 1.5f, library.Thrust(spear)?.Rush(thrustTake));
+        }
+
+        internal bool TryPlayThrustHit(WorldAudioCue cue, float pan, ThrustMaterial material, bool spear = false)
+        {
+            thrustRelease = null;
+            // Forged weapons can share a thrust silhouette but report a
+            // different damage family. Preserve that weapon's actual receipt.
+            if (cue != WorldAudioCue.HitPiercing) return TryPlayCombat(cue, pan);
+            var bank = library.Thrust(spear);
+            var impact = bank?.Contact(material, thrustTake, false);
+            if (!StartCombat(cue, pan * 2.4f, impact)) return false;
+            if (impact?.Clip != null) thrustRelease = bank.Contact(material, thrustTake, true);
+            return true;
+        }
+
+        internal bool TryPlayThrustDraw(float pan, ThrustMaterial material, bool spear = false)
+        {
+            var take = thrustRelease;
+            thrustRelease = null;
+            return take != null && take == library.Thrust(spear)?.Contact(material, thrustTake, true)
+                && CheckSources() && !AudioListener.pause && WorldAudioSettings.SfxVolume > 0
+                && TryAction(take, pan);
         }
         void AdvanceFocus(float delta)
         {
@@ -246,7 +320,7 @@ namespace CavesOfOoo.Rendering
             for(int i=0;i<SoundCapacity&&complete;i++)complete=sounds[i]!=null;
             if(!complete)Dispose();return complete;
         }
-        public void ClearSounds(){focusRemaining=0;AtmosphereMix=1;for(int i=0;i<SoundCapacity;i++){Stop(sounds[i]);remaining[i]=0;detailVoice[i]=false;}Array.Clear(cooldown,0,cooldown.Length);}
+        public void ClearSounds(){thrustRelease=null;focusRemaining=0;AtmosphereMix=1;for(int i=0;i<SoundCapacity;i++){Stop(sounds[i]);remaining[i]=0;detailVoice[i]=false;}Array.Clear(cooldown,0,cooldown.Length);}
         static void Stop(AudioSource source){if(source==null)return;if(Application.isPlaying)source.Stop();source.clip=null;source.volume=0;}
         public void Dispose()
         {

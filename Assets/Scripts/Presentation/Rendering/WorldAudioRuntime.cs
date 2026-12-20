@@ -42,6 +42,7 @@ namespace CavesOfOoo.Rendering
             bool worldVisible=input.isActiveAndEnabled&&(input.ZoneRenderer==null||(input.ZoneRenderer.isActiveAndEnabled&&!input.ZoneRenderer.Paused));
             bool resumed=worldVisible&&!wasWorldVisible;wasWorldVisible=worldVisible;
             router.SetWorld(current,listener,worldVisible);
+            router.CombatActors = input.ZoneRenderer ? input.ZoneRenderer.CombatActors : null;
             if(changed||turn!=tick||map!=currentMap||resumed)
             {
                 zone=current;actor=listener;tick=turn;map=currentMap;

@@ -25,6 +25,9 @@ namespace CavesOfOoo.Core
 
         private int _flashFramesRemaining;
 
+        /// <summary>A timed impact on the visible body replaces the generic render tint.</summary>
+        public void ConsumeRenderFlash() => _flashFramesRemaining = 0;
+
         private const int FlashDuration = 3;
         private const string FlashColor = "&R";
 

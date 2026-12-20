@@ -186,6 +186,9 @@ namespace CavesOfOoo.Rendering
 
         private Tile At(int index) => atlas.Get(index);
 
+        // LitFooting also carries the lamp glow, which stays fixed to the floor.
+        internal bool IsActorFooting(TileBase tile) => tile && tile == At(PeatWorksPalette.Footing);
+
         internal Tile BareSoil(Zone zone,int x,int y)
             => At(zone.ZoneID==MorrowfastSceneRuntime.ZoneID ? PeatWorksPalette.CourtGrass(x,y)
                 : zone.ZoneID==CinderholdCompositionPlan.ZoneID ? PeatWorksPalette.ShoulderFrame(x,y)

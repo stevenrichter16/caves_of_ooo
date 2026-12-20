@@ -33,7 +33,7 @@ namespace CavesOfOoo.Core
             // Ghost fade for undead creatures
             if (target.HasTag("GhostDeath"))
             {
-                EmitGhostFade(zone, x, y, rng);
+                EmitGhostFade(target, zone, x, y, rng);
                 return;
             }
 
@@ -62,27 +62,27 @@ namespace CavesOfOoo.Core
             // Pick a random variation (weighted toward simpler ones)
             int roll = rng.Next(100);
             if (roll < 20)
-                EmitDirectionalSpray(zone, x, y, dx, dy, bloodColor, multiplier, rng);
+                EmitDirectionalSpray(target, zone, x, y, dx, dy, bloodColor, multiplier, rng);
             else if (roll < 40)
-                EmitRadialBurst(zone, x, y, bloodColor, multiplier, rng);
+                EmitRadialBurst(target, zone, x, y, bloodColor, multiplier, rng);
             else if (roll < 55)
-                EmitPoolingDrip(zone, x, y, bloodColor, multiplier, rng);
+                EmitPoolingDrip(target, zone, x, y, bloodColor, multiplier, rng);
             else if (roll < 65)
-                EmitGibletScatter(zone, x, y, bloodColor, multiplier, rng);
+                EmitGibletScatter(target, zone, x, y, bloodColor, multiplier, rng);
             else if (roll < 75)
-                EmitVerticalSplash(zone, x, y, bloodColor, multiplier, rng);
+                EmitVerticalSplash(target, zone, x, y, bloodColor, multiplier, rng);
             else if (roll < 82)
-                EmitLingeringStain(zone, x, y, bloodColor, rng);
+                EmitLingeringStain(target, zone, x, y, bloodColor, rng);
             else if (roll < 89)
-                EmitColorFadeCascade(zone, x, y, multiplier, rng);
+                EmitColorFadeCascade(target, zone, x, y, multiplier, rng);
             else
-                EmitRadialBurst(zone, x, y, bloodColor, multiplier, rng);
+                EmitRadialBurst(target, zone, x, y, bloodColor, multiplier, rng);
         }
 
         /// <summary>
         /// 1. Directional Spray — blood particles fly away from the killer.
         /// </summary>
-        private static void EmitDirectionalSpray(Zone zone, int x, int y,
+        private static void EmitDirectionalSpray(Entity target, Zone zone, int x, int y,
             int dx, int dy, string color, int multiplier, Random rng)
         {
             if (dx == 0 && dy == 0) { dx = 1; dy = 0; }
@@ -100,14 +100,14 @@ namespace CavesOfOoo.Core
                 char glyph = BloodGlyphs[rng.Next(BloodGlyphs.Length)];
                 float delay = i * 0.03f;
                 float lifetime = 0.4f + (float)rng.NextDouble() * 0.3f;
-                AsciiFxBus.EmitParticle(zone, px, py, glyph, color, lifetime, delay: delay);
+                AsciiFxBus.EmitParticle(zone, px, py, glyph, color, lifetime, delay: delay, impactTarget: target);
             }
         }
 
         /// <summary>
         /// 2. Radial Burst — blood splatters in all directions from death point.
         /// </summary>
-        private static void EmitRadialBurst(Zone zone, int x, int y,
+        private static void EmitRadialBurst(Entity target, Zone zone, int x, int y,
             string color, int multiplier, Random rng)
         {
             int count = 4 * multiplier;
@@ -120,18 +120,18 @@ namespace CavesOfOoo.Core
                 char glyph = BloodGlyphs[rng.Next(BloodGlyphs.Length)];
                 float delay = (float)rng.NextDouble() * 0.08f;
                 float lifetime = 0.3f + (float)rng.NextDouble() * 0.4f;
-                AsciiFxBus.EmitParticle(zone, px, py, glyph, color, lifetime, delay: delay);
+                AsciiFxBus.EmitParticle(zone, px, py, glyph, color, lifetime, delay: delay, impactTarget: target);
             }
         }
 
         /// <summary>
         /// 3. Pooling Drip — particles appear at center then slowly spread downward.
         /// </summary>
-        private static void EmitPoolingDrip(Zone zone, int x, int y,
+        private static void EmitPoolingDrip(Entity target, Zone zone, int x, int y,
             string color, int multiplier, Random rng)
         {
             // Center stain
-            AsciiFxBus.EmitParticle(zone, x, y, '.', color, 0.8f);
+            AsciiFxBus.EmitParticle(zone, x, y, '.', color, 0.8f, impactTarget: target);
 
             int drips = 2 * multiplier;
             for (int i = 0; i < drips; i++)
@@ -143,14 +143,14 @@ namespace CavesOfOoo.Core
                 char glyph = BloodGlyphs[rng.Next(3)]; // smaller glyphs
                 float delay = 0.1f + i * 0.08f;
                 AsciiFxBus.EmitParticle(zone, px, py, glyph, color, 0.6f,
-                    dy: 1, moveInterval: 0.2f, delay: delay);
+                    dy: 1, moveInterval: 0.2f, delay: delay, impactTarget: target);
             }
         }
 
         /// <summary>
         /// 4. Giblet Scatter — chunky debris flies outward.
         /// </summary>
-        private static void EmitGibletScatter(Zone zone, int x, int y,
+        private static void EmitGibletScatter(Entity target, Zone zone, int x, int y,
             string color, int multiplier, Random rng)
         {
             int count = 3 * multiplier;
@@ -163,14 +163,14 @@ namespace CavesOfOoo.Core
                 char glyph = GibGlyphs[rng.Next(GibGlyphs.Length)];
                 float delay = i * 0.02f;
                 float lifetime = 0.3f + (float)rng.NextDouble() * 0.3f;
-                AsciiFxBus.EmitParticle(zone, px, py, glyph, color, lifetime, delay: delay);
+                AsciiFxBus.EmitParticle(zone, px, py, glyph, color, lifetime, delay: delay, impactTarget: target);
             }
         }
 
         /// <summary>
         /// 5. Vertical Splash — blood rises upward briefly then fades.
         /// </summary>
-        private static void EmitVerticalSplash(Zone zone, int x, int y,
+        private static void EmitVerticalSplash(Entity target, Zone zone, int x, int y,
             string color, int multiplier, Random rng)
         {
             int count = 2 * multiplier;
@@ -182,14 +182,14 @@ namespace CavesOfOoo.Core
                 char glyph = BloodGlyphs[rng.Next(BloodGlyphs.Length)];
                 float delay = i * 0.04f;
                 AsciiFxBus.EmitParticle(zone, px, y, glyph, color, 0.5f,
-                    dy: -1, moveInterval: 0.12f, delay: delay);
+                    dy: -1, moveInterval: 0.12f, delay: delay, impactTarget: target);
             }
         }
 
         /// <summary>
         /// 6. Lingering Stain — a long-lived blood mark at the death spot.
         /// </summary>
-        private static void EmitLingeringStain(Zone zone, int x, int y,
+        private static void EmitLingeringStain(Entity target, Zone zone, int x, int y,
             string color, Random rng)
         {
             char[] stainGlyphs = { '.', ',', ';' };
@@ -202,7 +202,7 @@ namespace CavesOfOoo.Core
                 if (!zone.InBounds(px, py)) continue;
 
                 char glyph = stainGlyphs[rng.Next(stainGlyphs.Length)];
-                AsciiFxBus.EmitParticle(zone, px, py, glyph, color, 3.0f);
+                AsciiFxBus.EmitParticle(zone, px, py, glyph, color, 3.0f, impactTarget: target);
             }
         }
 
@@ -210,7 +210,7 @@ namespace CavesOfOoo.Core
         /// 7. Color Fade Cascade — blood starts bright red, shifts to dark.
         /// Three waves with progressively darker color codes.
         /// </summary>
-        private static void EmitColorFadeCascade(Zone zone, int x, int y,
+        private static void EmitColorFadeCascade(Entity target, Zone zone, int x, int y,
             int multiplier, Random rng)
         {
             string[] fadeColors = { "&R", "&r", "&K" };
@@ -228,7 +228,7 @@ namespace CavesOfOoo.Core
                     float delay = wave * 0.15f + i * 0.03f;
                     float lifetime = 0.25f + (float)rng.NextDouble() * 0.2f;
                     AsciiFxBus.EmitParticle(zone, px, py, glyph, fadeColors[wave],
-                        lifetime, delay: delay);
+                        lifetime, delay: delay, impactTarget: target);
                 }
             }
         }
@@ -236,7 +236,7 @@ namespace CavesOfOoo.Core
         /// <summary>
         /// 10. Ghost Fade — ethereal wisps rise and vanish (for undead/spectral creatures).
         /// </summary>
-        private static void EmitGhostFade(Zone zone, int x, int y, Random rng)
+        private static void EmitGhostFade(Entity target, Zone zone, int x, int y, Random rng)
         {
             string[] ghostColors = { "&C", "&B", "&K" };
             int count = 4 + rng.Next(3);
@@ -249,7 +249,7 @@ namespace CavesOfOoo.Core
                 string color = ghostColors[rng.Next(ghostColors.Length)];
                 float delay = i * 0.06f;
                 AsciiFxBus.EmitParticle(zone, px, y, glyph, color, 0.6f,
-                    dy: -1, moveInterval: 0.1f, delay: delay);
+                    dy: -1, moveInterval: 0.1f, delay: delay, impactTarget: target);
             }
         }
     }

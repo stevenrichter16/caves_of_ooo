@@ -80,6 +80,8 @@ namespace CavesOfOoo.Rendering
         /// their cells while a visible body is moving between them. The exact
         /// except owner is allowed through an attribution corridor, never a row.</summary>
         public Func<Zone, int, int, Entity, bool> MovingBodyOverlapsCell { get; set; }
+        internal Func<Entity, Cell, bool> WaitingForContact;
+        internal Func<int, int, bool> WaitingForMiss;
 
         public AsciiFxRenderer(Tilemap tilemap)
         {
@@ -269,8 +271,14 @@ namespace CavesOfOoo.Rendering
                     break;
 
                 case AsciiFxRequestType.Particle:
+                    bool holdHit = request.Anchor != null &&
+                        WaitingForContact?.Invoke(request.Anchor, request.OriginCell) == true;
                     _particles.Add(new ParticleFxInstance
                     {
+                        HitTarget = holdHit ? request.Anchor : null,
+                        HitOrigin = holdHit ? request.OriginCell : null,
+                        HeldMiss = request.Glyph == '-' && request.ColorString == "&y" &&
+                            WaitingForMiss?.Invoke(request.X, request.Y) == true,
                         X = request.X,
                         Y = request.Y,
                         Glyph = request.Glyph,
@@ -330,6 +338,9 @@ namespace CavesOfOoo.Rendering
                 Anchor = request.Anchor, Text = request.Text, Color = request.ColorString,
                 OriginCell = request.OriginCell, OriginX = request.X, OriginY = request.Y, Lane = -1,
                 Numeric = numeric, Number = request.Number, AllowOriginOnly = numeric && request.AllowOriginOnly,
+                // A status such as Stunned arrives in the same simulation turn
+                // as the damage that caused it. Reveal both on the impact frame.
+                Held = WaitingForContact?.Invoke(request.Anchor, request.OriginCell) == true,
                 Duration = request.Lifetime, Remaining = request.Lifetime,
                 DelayRemaining = Math.Max(0f, request.Delay)
             };
@@ -377,7 +388,8 @@ namespace CavesOfOoo.Rendering
             for (int i = _eventTexts.Count - 1; i >= 0; i--)
             {
                 var text = _eventTexts[i];
-                float elapsed = delta;
+                if (text.Held) text.Held = WaitingForContact?.Invoke(text.Anchor, text.OriginCell) == true;
+                float elapsed = text.Held ? 0 : delta;
                 if (text.DelayRemaining > 0f)
                 {
                     float delayElapsed = Math.Min(elapsed, text.DelayRemaining);
@@ -438,7 +450,7 @@ namespace CavesOfOoo.Rendering
             for (int i = 0; i < _eventTexts.Count;)
             {
                 var text = _eventTexts[i];
-                if (text.DelayRemaining > 0f) { i++; continue; }
+                if (text.Held || text.DelayRemaining > 0f) { i++; continue; }
                 int previousLane = text.Lane;
                 bool placed = previousLane >= 0 && CanPlaceEventText(text, previousLane, i);
                 if (!placed)
@@ -842,6 +854,17 @@ namespace CavesOfOoo.Rendering
                 for (int i = _particles.Count - 1; i >= 0; i--)
                 {
                     ParticleFxInstance particle = _particles[i];
+                    if (particle.HitTarget != null)
+                    {
+                        if (WaitingForContact?.Invoke(particle.HitTarget, particle.HitOrigin) == true) continue;
+                        particle.HitTarget = null;
+                        particle.HitOrigin = null;
+                    }
+                    if (particle.HeldMiss)
+                    {
+                        particle.HeldMiss = WaitingForMiss?.Invoke(particle.X, particle.Y) == true;
+                        if (particle.HeldMiss) continue;
+                    }
 
                     // Handle delay before particle becomes active
                     if (particle.DelayRemaining > 0f)
@@ -1104,7 +1127,7 @@ namespace CavesOfOoo.Rendering
 
         private void RenderParticle(ParticleFxInstance particle)
         {
-            if (particle.DelayRemaining > 0f)
+            if (particle.HitTarget != null || particle.HeldMiss || particle.DelayRemaining > 0f)
                 return;
             RenderGlyphAt(particle.X, particle.Y, particle.Glyph, particle.ColorString, particle.IsAura);
         }
@@ -1396,7 +1419,9 @@ namespace CavesOfOoo.Rendering
             public string ColorString;
             public float Remaining;
             public float DelayRemaining;
-            public bool IsAura;
+            public bool IsAura, HeldMiss;
+            public Entity HitTarget;
+            public Cell HitOrigin;
             // Rising particle support
             public int DY;
             public float MoveInterval;
@@ -1410,7 +1435,7 @@ namespace CavesOfOoo.Rendering
             public string Text, Color;
             public int OriginX, OriginY, StartX, BaseY, Lane, Number, Width, RecipientX;
             public float Duration, Remaining, DelayRemaining;
-            public bool Numeric, AllowOriginOnly, Placed, Below;
+            public bool Numeric, AllowOriginOnly, Placed, Below, Held;
         }
 
         private class AuraEmitterInstance

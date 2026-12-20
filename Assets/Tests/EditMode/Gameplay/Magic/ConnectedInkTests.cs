@@ -268,6 +268,62 @@ namespace CavesOfOoo.Tests
         private const string Measured = "ReinkGrimoire|measured|";
         private const string Bottle = "BottleWritingInk|";
 
+        [Test]
+        public void BottlingAndReinkingAnimateOnceAtThePackAfterEachPayment()
+        {
+            var legacy = Carry("InkVial");
+            var book = Carry("ShatteredRimeGrimoire");
+            var charge = book.GetPart<GrimoireChargePart>();
+            charge.Charges = 9;
+            var seen = new List<(Entity, Zone, Cell, ToolGesture, string, int, int)>();
+            void Observe(Entity actor, Zone zone, Cell site, ToolGesture action, string ink)
+            {
+                var bottle = Pack.Objects.SingleOrDefault(x => x.BlueprintName == "WritingInkVial");
+                seen.Add((actor, zone, site, action, ink, bottle == null ? -1 : Units(bottle), charge.Charges));
+            }
+            EntityVisualHooks.ToolCallback += Observe;
+            try
+            {
+                string bottle = Choice(legacy, Bottle);
+                Assert.IsEmpty(seen);
+                Assert.True(Act(legacy, bottle));
+                Assert.False(Act(legacy, bottle));
+                string write = Choice(book, Measured);
+                Assert.True(Act(book, write));
+                Assert.False(Act(book, write));
+                var here = Zone.GetEntityCell(Actor);
+                CollectionAssert.AreEqual(new[]
+                {
+                    (Actor, Zone, here, ToolGesture.BottleInk, Ink, 25, 9),
+                    (Actor, Zone, here, ToolGesture.ReinkGrimoire, Ink, 20, 10)
+                }, seen);
+            }
+            finally { EntityVisualHooks.ToolCallback -= Observe; }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void RolledBackInkActionsNeverShowACompletedGesture(bool write)
+        {
+            var item = Carry(write ? "ShatteredRimeGrimoire" : "InkVial");
+            if (write)
+            {
+                item.GetPart<GrimoireChargePart>().Charges = 9;
+                Carry("WritingInkVial");
+            }
+            string command = Choice(item, write ? Measured : Bottle);
+            FailAfter();
+            int count = 0;
+            void Observe(Entity actor, Zone zone, Cell site, ToolGesture action, string ink) => count++;
+            EntityVisualHooks.ToolCallback += Observe;
+            try
+            {
+                Assert.False(Act(item, command));
+                Assert.AreEqual(0, count);
+            }
+            finally { EntityVisualHooks.ToolCallback -= Observe; }
+        }
+
         [TestCase(1)]
         [TestCase(3)]
         public void OldVialCanBottleOneExactUnitWithItsLabelAndNoWalletCredit(int count)

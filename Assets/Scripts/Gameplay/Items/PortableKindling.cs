@@ -78,6 +78,7 @@ namespace CavesOfOoo.Core
                 MessageLog.Add($"You light the {TorchLightPart.LightName(target)} from the lamp.");
                 Diag.Record("event", "TorchLit", actor, target, new { source = wick.ID, fuel = state.Fuel.FuelMass });
             });
+            state.Torch.QueueWickContact(actor, zone, wick, zone.GetEntityCell(wick), tx);
             return true;
         }
 
@@ -262,6 +263,7 @@ namespace CavesOfOoo.Core
                 MessageLog.Add($"You spend one fire-moss to light the {name}. Its own fuel keeps it burning.");
                 Diag.Record("event", "KindlingLit", actor, target, new { source = moss.ID, remaining = count - 1 });
             });
+            state.Torch?.QueueWickContact(actor, zone, moss, null, tx);
             return true;
         }
 

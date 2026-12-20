@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using CavesOfOoo.Core;
 using CavesOfOoo.Core.Inventory;
+using CavesOfOoo.Core.Inventory.Commands;
 using CavesOfOoo.Data;
 using CavesOfOoo.Diagnostics;
 using NUnit.Framework;
@@ -142,6 +143,86 @@ namespace CavesOfOoo.Tests
             Assert.True(Act(s, SparkRow(s, "east")), string.Join("|", MessageLog.GetRecent(2)));
             Assert.False(Zone.TileState.HasCoating(11, 10, Oil), "the slick burned"); Assert.True(Zone.TileState.HasResidue(11, 10, "embers")); Assert.AreEqual(19, Strikes(s));
             Assert.AreEqual(1, Records("StrikerSpark"));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void FlintGestureUsesThePaidCellAfterTheOilIsConsumed(bool rollback)
+        {
+            var tool = Striker();
+            ExposeOil(9);
+            var target = Zone.GetCell(9, 10);
+            var calls = new List<(Cell, ToolGesture, string, int, bool)>();
+            void Observe(Entity actor, Zone zone, Cell site, ToolGesture action, string material)
+                => calls.Add((site, action, material, Strikes(tool), zone.TileState.HasResidue(9, 10, "embers")));
+            EntityVisualHooks.ToolCallback += Observe;
+            try
+            {
+                var row = CellMenu(9, 10).Single(a => a.Name == "LightCell" && a.Via == tool);
+                Assert.IsEmpty(calls);
+                if (rollback) FailAfter();
+                Assert.That(ChooseRow(row, 9, 10), Is.EqualTo(!rollback));
+                Assert.That(Zone.TileState.HasCoating(9, 10, Oil), Is.EqualTo(rollback));
+                if (rollback) { Assert.IsEmpty(calls); Assert.AreEqual(20, Strikes(tool)); }
+                else CollectionAssert.AreEqual(new[] { (target, ToolGesture.StrikeFlint, Oil, 19, true) }, calls);
+            }
+            finally { EntityVisualHooks.ToolCallback -= Observe; }
+        }
+
+        [TestCase("Torch", ToolGesture.LightTorch)]
+        [TestCase("WickrushCandle", ToolGesture.LightCandle)]
+        public void HeldLightMeetsOnlyTheSelectedFlame(string id, ToolGesture gesture)
+        {
+            var item = Carry(id);
+            Assert.True(InventorySystem.Equip(Actor,item));
+            if (item.GetPart<LightSourcePart>().Enabled) Assert.True(Act(item,"ExtinguishTorch"));
+            // The free flame selected from the pack would be west. Select east
+            // explicitly, then cool it while the old menu row is still open.
+            Place("SpreadCookingCoals",9,10);
+            var east = Place("SpreadCookingCoals",11,10);
+            foreach (var x in new[] { 9,11 })
+                Zone.GetCell(x,10).IsVisible = Zone.GetCell(x,10).Explored = true;
+            var target = Zone.GetEntityCell(east);
+            var calls = new List<(Cell, ToolGesture, string, bool)>();
+            void Observe(Entity actor, Zone zone, Cell site, ToolGesture action, string material)
+                => calls.Add((site, action, material, item.GetPart<TorchLightPart>().ControlledFlameActive));
+            EntityVisualHooks.ToolCallback += Observe;
+            try
+            {
+                var row = CellMenu(11,10).Single(a => a.Name == "Light" && a.Via == item);
+                bool Light() => InventorySystem.ExecuteCommand(
+                    new PerformInventoryActionCommand(item,row.Command,target), Actor,Zone).Success;
+                StringAssert.Contains(east.ID,row.Command);
+                east.GetPart<ThermalPart>().Temperature = 25;
+                Assert.False(Light());
+                Assert.IsEmpty(calls);
+                east.GetPart<ThermalPart>().Temperature = 500;
+                Assert.True(Light());
+                Assert.False(Light());
+                CollectionAssert.AreEqual(new[] { (target, gesture, east.BlueprintName, true) }, calls);
+            }
+            finally { EntityVisualHooks.ToolCallback -= Observe; }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void CarriedStrikerMeetsAnEquippedWickOnlyAfterPayment(bool rollback)
+        {
+            var light = Carry("WickrushCandle");
+            Assert.True(InventorySystem.Equip(Actor,light));
+            var flint = Striker();
+            var calls = new List<(Cell, ToolGesture, string, int)>();
+            void Observe(Entity actor, Zone zone, Cell site, ToolGesture action, string material)
+                => calls.Add((site, action, material, Strikes(flint)));
+            EntityVisualHooks.ToolCallback += Observe;
+            try
+            {
+                if (rollback) FailAfter();
+                Assert.That(Act(light,"LightTorch"), Is.EqualTo(!rollback));
+                if (rollback) { Assert.IsEmpty(calls); Assert.AreEqual(20,Strikes(flint)); }
+                else CollectionAssert.AreEqual(new[] { (Zone.GetEntityCell(Actor), ToolGesture.LightCandle, "FlintStriker", 19) }, calls);
+            }
+            finally { EntityVisualHooks.ToolCallback -= Observe; }
         }
 
         [Test] public void ASparkIntoACellWithNothingToCatchIsRefusedAndKeepsTheStrike_Counter()

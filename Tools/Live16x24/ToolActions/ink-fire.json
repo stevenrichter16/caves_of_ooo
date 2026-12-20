@@ -1,0 +1,157 @@
+{
+  "Ink-Vial": {
+    "lead": 27,
+    "beats": [
+      ["I", 31],
+      ["Tab", 31],
+      ["End", 33],
+      ["Enter", 32],
+      ["DownArrow", 65],
+      ["Enter", 2]
+    ],
+    "end": 88,
+    "captions": [
+      "Ink vial",
+      "Keep a sealed vial in the pack",
+      [
+        "Open the pack",
+        "Switch to Inventory",
+        "Select the vial of ink",
+        "Open Item Actions",
+        "Choose Bottle 25 blots",
+        "Pour ink into the writing vial"
+      ],
+      "Writing ink vial filled with 25 blots"
+    ],
+    "crop": [
+      434,
+      271
+    ],
+    "menus": [
+      [
+        58,
+        "1472:828:0:0"
+      ],
+      [
+        122,
+        "1024:576:448:246"
+      ]
+    ]
+  },
+  "Writing-Ink": {
+    "lead": 26,
+    "beats": [
+      ["I", 30],
+      ["Tab", 31],
+      ["End", 33],
+      ["Enter", 31],
+      ["DownArrow", 81],
+      ["Enter", 2]
+    ],
+    "end": 86,
+    "captions": [
+      "Writing ink vial",
+      "Carry the writing vial and a depleted grimoire",
+      [
+        "Open the pack",
+        "Switch to Inventory",
+        "Select Rite of the Storm Anvil",
+        "Open Item Actions",
+        "Choose Re-ink for 5 blots",
+        "Trace the rune with the quill"
+      ],
+      "10 of 10 charges, 20 blots left"
+    ],
+    "crop": [
+      434,
+      271
+    ],
+    "menus": [
+      [
+        56,
+        "1472:828:0:0"
+      ],
+      [
+        120,
+        "1120:630:400:212"
+      ]
+    ]
+  },
+  "Flint-Striker": {
+    "lead": 34,
+    "beats": [
+      ["C", 32],
+      ["RightArrow", 31],
+      ["DownArrow", 71],
+      ["Enter", 2]
+    ],
+    "end": 87,
+    "captions": [
+      "Flint striker",
+      "Stand beside a thin film of oil",
+      [
+        "Interact",
+        "Face the slick",
+        "Select Light the surface",
+        "Strike flint over the oil"
+      ],
+      "Embers on the ground, 19 strikes left"
+    ],
+    "crop": [
+      449,
+      267
+    ]
+  },
+  "Torch": {
+    "lead": 33,
+    "beats": [
+      ["C", 32],
+      ["RightArrow", 32],
+      ["DownArrow", 67],
+      ["Enter", 2]
+    ],
+    "end": 92,
+    "captions": [
+      "Torch",
+      "Hold an unlit torch beside hot coals",
+      [
+        "Interact",
+        "Face the cooking coals",
+        "Select Light torch at nearby fire",
+        "Turn the torch head into the coals"
+      ],
+      "The equipped torch is burning"
+    ],
+    "crop": [
+      449,
+      267
+    ]
+  },
+  "Wickrush-Candle": {
+    "lead": 32,
+    "beats": [
+      ["C", 31],
+      ["RightArrow", 28],
+      ["DownArrow", 12],
+      ["DownArrow", 12],
+      ["DownArrow", 69],
+      ["Enter", 2]
+    ],
+    "end": 89,
+    "captions": [
+      "Wickrush candle",
+      "Hold a wickrush candle beside a campfire",
+      [
+        "Interact",
+        "Face the campfire",
+        "Select Light wickrush candle",
+        "Touch the wick to the flame"
+      ],
+      "The lit candle stays in hand"
+    ],
+    "crop": [
+      449,
+      267
+    ]
+  }
+}

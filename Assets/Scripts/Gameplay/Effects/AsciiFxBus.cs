@@ -389,7 +389,8 @@ namespace CavesOfOoo.Core
             float lifetime,
             int dy = 0,
             float moveInterval = 0f,
-            float delay = 0f)
+            float delay = 0f,
+            Entity impactTarget = null)
         {
             if (zone == null || !zone.InBounds(x, y) || lifetime <= 0f)
                 return;
@@ -397,6 +398,13 @@ namespace CavesOfOoo.Core
             var req = Rent();
             req.Type = AsciiFxRequestType.Particle;
             req.Zone = zone;
+            // A death spray can land several cells away from the strike.
+            // Capture its owner before removal, independently of its draw cell.
+            if (impactTarget != null)
+            {
+                req.Anchor = impactTarget;
+                req.OriginCell = zone.GetEntityCell(impactTarget);
+            }
             req.X = x;
             req.Y = y;
             req.Glyph = glyph;

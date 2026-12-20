@@ -219,3 +219,28 @@ python3 "$kit/capture.py" join "$media" Five-Tools-2x --recipes "$kit/workshop.j
 ```
 
 In `ToolFieldGuide.CampWork.cs`, both stills use `DistillAt`. Calculate the grip from the inlet and outlet on the fixture. When the hand would reach farther than 8.4 sprite pixels, `FitStillArm` shifts the rendered stance toward the grip, rounding the step to whole pixels. It solves the bent elbow with two five-pixel segments. The simulation cell stays fixed. Run `StillReachKeepsBentElbowAndFixedBonesThroughPourAndCollection` to check 49 frames across eight cases, including mirrored, vertical and diagonal targets. Also watch the transfer at full speed to check the grip on the glass and the return to idle.
+
+## Ink and fire
+
+Use the [session order](../Tools/Live16x24/ToolActions/ink-fire-session.txt) in a fresh seed 64 session. Pass `--recipes "$kit/ink-fire.json"` to each `film` and `encode` command. The [recipes](../Tools/Live16x24/ToolActions/ink-fire.json) specify the keys, timing, menu framing and captions. Setup moves the player between generated locations and prepares the inventory, oil film and campfire between takes. The coals are part of the generated farm. The recordings use the normal inventory and directional interaction menus. The [full recording](Verification/WorldVisualPass/ToolActions/InkAndFire/Five-Tools-2x.mp4) runs for 1,419 frames at 60 fps with live audio and input captions.
+
+| Take and recipe | Player position | Check the confirmation and the before/after rows in `state.tsv` |
+| --- | --- | --- |
+| 3 · Ink-Vial | Overworld.17.7.0 (57,7) | In the pack choose Bottle 25 blots as writing ink. The sealed vial becomes 25/25 iron-gall ink. Rental ink stays at 50. |
+| 5 · Writing-Ink | Same spot | Choose Re-ink on Rite of the Storm Anvil. Charges rise from 9 to 10. Check the same writing vial ID now has 20 blots. |
+| 9 · Flint-Striker | Overworld.10.13.0 (37,12) | Interact east and light the surface. Two measures of oil disappear at (38,12), embers remain and the striker falls from 20 to 19 strikes. |
+| 13 · Torch | Overworld.5.11.0 (50,15) | Interact east and light the torch at the cooking coals. The equipped torch stays lit with 49.7 fuel. |
+| 17 · Wickrush-Candle | Overworld.10.13.0 (33,12) | Interact east and choose Light wickrush candle at nearby fire. The equipped candle stays lit with 23.5 fuel. |
+
+`ToolFieldGuide.InkWork.cs` draws the glass, book and quill relative to the actor's hands. For the two pack actions, confirm the pack closes and `ResumePackWork` restores the visible player in the same frame. The ink transfer and charge increase each publish one gesture after the transaction succeeds.
+
+`ToolFieldGuide.FireWork.cs` solves the wrist against the selected fire's contact point. At 2×, guide time advances from 0.70 at 5.2 units per second. At 2.10 the wick starts to catch or sparks light the oil. The simulation has already committed. During the approach, the tile renderer retains the slick and repaints the cell on contact or interruption. A lit, equipped torch or candle continues to use the front plane while idle and walking. Verify the arm and wick in `WickMeetsTheSelectedFireWithoutStraighteningTheArm`, then check `EquippedLightFollowsTheMovingBodyAndGoesOutWhenExtinguished` and `OilRemainsOnTheTargetUntilSparkOrInterruption`.
+
+```bash
+media="$COO_RESULTS/$name-media"
+for pair in 3:Ink-Vial 5:Writing-Ink 9:Flint-Striker 13:Torch 17:Wickrush-Candle
+do
+  python3 "$kit/capture.py" encode "$session/take-${pair%%:*}" "${pair#*:}" --recipes "$kit/ink-fire.json" --out "$media"
+done
+python3 "$kit/capture.py" join "$media" Five-Tools-2x --recipes "$kit/ink-fire.json" --clips Ink-Vial Writing-Ink Flint-Striker Torch Wickrush-Candle
+```

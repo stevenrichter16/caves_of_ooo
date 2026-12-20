@@ -22,7 +22,7 @@ namespace CavesOfOoo.Rendering
         }
         private WorkContact _contact;
 
-        internal Vector2 ContactPoint(Cell cell, ToolGesture gesture)
+        internal Vector2 ContactPoint(Cell cell, ToolGesture gesture, string material = null)
         {
             var aim = new Vector2(0, gesture switch
             {
@@ -34,6 +34,16 @@ namespace CavesOfOoo.Rendering
                 ToolGesture.SetStill or ToolGesture.SettleMire or ToolGesture.BrewWardOil => FlatPixelFallbackCatalog.StillMouth,
                 ToolGesture.SetTrough or ToolGesture.ProofGarment => FlatPixelFallbackCatalog.TroughRim,
                 ToolGesture.PatchRig => 9, // PeatWorksPalette.Workshop, split at rows 13 to 16.
+                ToolGesture.StrikeFlint => 5, // The dense centre of ZoneRenderer.SpillTile.
+                // Anchor to the stable core, below the curling tip. The low
+                // coals glow at row 15 and the camp hearth at row 12.
+                ToolGesture.LightTorch or ToolGesture.LightCandle => material switch
+                {
+                    "SpreadCookingCoals" => 8,
+                    "FieldCampfire" or "CampHearth" => 11,
+                    "Torch" or "WickrushCandle" => 15,
+                    _ => 10
+                },
                 ToolGesture.SetIntake => FlatPixelFallbackCatalog.IntakeHeight,
                 ToolGesture.CondenseSteam => 9,
                 ToolGesture.Till => 9,

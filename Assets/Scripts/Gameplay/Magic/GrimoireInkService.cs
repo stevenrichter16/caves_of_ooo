@@ -109,6 +109,7 @@ namespace CavesOfOoo.Core
             {
                 MessageLog.Add("You re-ink "+book.GetDisplayName()+". (+"+gain+" charges, "+charge.Charges+"/"+maximum+")");
                 Diag.Record("event","GrimoireReinked",actor,book,new{vialId=vial.ID,amount=gain,charges=charge.Charges,maximum});
+                EntityVisualHooks.EmitTool(actor, zone, at, ToolGesture.ReinkGrimoire, MeasuredGrimoireInk.LiquidId);
             });
             return true;
         }
@@ -207,6 +208,7 @@ namespace CavesOfOoo.Core
             {
                 MessageLog.Add($"You re-ink {book.GetDisplayName()} for {cost} blots. Charges {before + gain}/{max}. {remaining} blots left in the vessel.");
                 Diag.Record("event", "GrimoireReinked", actor, book, new { vialId = source.ID, amount = gain, blots = cost, remaining });
+                EntityVisualHooks.EmitTool(actor, zone, anchor, ToolGesture.ReinkGrimoire, LiquidId);
             });
             return true;
         }

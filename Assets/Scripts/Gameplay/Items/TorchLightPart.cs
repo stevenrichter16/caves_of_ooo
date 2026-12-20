@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using CavesOfOoo.Core.Inventory;
 using CavesOfOoo.Diagnostics;
 
@@ -56,7 +57,7 @@ namespace CavesOfOoo.Core
                 var actor = e.GetParameter<Entity>("Actor");
                 PortableKindling.AddActions(actor, ParentEntity, actor?.SpatialZone, e.GetParameter<InventoryActionList>("Actions"));
                 PublicLampWicks.AddActions(actor, ParentEntity, e.GetParameter<InventoryActionList>("Actions"));
-                AddFlameAction(actor, e.GetParameter<InventoryActionList>("Actions"));
+                AddFlameAction(actor, e.GetParameter<InventoryActionList>("Actions"), e.GetParameter<Cell>("WorldToolCell"));
             }
             if (e.ID == "InventoryAction")
             {
@@ -71,7 +72,7 @@ namespace CavesOfOoo.Core
                 if (IsLightCommand(command) || command == ExtinguishCommand)
                 {
                     if (TryAct(e.GetParameter<Entity>("Actor"), e.GetParameter<Zone>("Zone"), command,
-                        e.GetParameter<InventoryTransaction>("InventoryTransaction")))
+                        e.GetParameter<InventoryTransaction>("InventoryTransaction"), e.GetParameter<Cell>("WorldToolCell")))
                     { e.Handled = true; return false; }
                 }
             }
@@ -100,7 +101,7 @@ namespace CavesOfOoo.Core
             else thermal.Temperature = Math.Max(LightTemperature, thermal.FlameTemperature);
         }
 
-        private void AddFlameAction(Entity actor, InventoryActionList actions)
+        private void AddFlameAction(Entity actor, InventoryActionList actions, Cell at)
         {
             var zone = actor?.SpatialZone;
             if (actions == null || zone == null) return;
@@ -119,7 +120,7 @@ namespace CavesOfOoo.Core
                 actions.AddDisabled("Light", label, "hold_light", "Hold it or place it on the ground beside you to light it.", 'l', 15);
                 return;
             }
-            var (code, reason) = LightingRefusal(actor, zone, out var source);
+            var (code, reason) = LightingRefusal(actor, zone, at, out var source);
             if (code == "no_fire" && actions.Actions.Exists(a => !a.IsDisabled
                 && (a.Name == "KindleFuel" || a.Name == "LightTorchAtWick"))) return;
             if (source?.SpatialZone == zone) label += " at nearby fire";
@@ -127,12 +128,14 @@ namespace CavesOfOoo.Core
             var row = reason == null ? actions.AddAction("Light", label, Quote(source), 'l', 15, time: ActionTime.OneAction)
                 : actions.AddDisabled("Light", label, code, reason, 'l', 15);
             // Fire-side entry points belong only to a held target and a visible flame.
-            if (ParentEntity.SpatialZone == null)
+            if (at != null && ParentEntity.SpatialZone == null && source?.SpatialZone == zone)
+                row.AtCell(at.X, at.Y);
+            else if (at == null && ParentEntity.SpatialZone == null)
                 foreach (var fire in IgnitionSources.GroundFiresBeside(actor, zone, ParentEntity))
                     row.AtEntity(zone, fire);
         }
 
-        private (string code, string reason) LightingRefusal(Entity actor, Zone zone, out Entity source)
+        private (string code, string reason) LightingRefusal(Entity actor, Zone zone, Cell at, out Entity source)
         {
             source = null;
             var fuel = ParentEntity.GetPart<FuelPart>();
@@ -145,13 +148,20 @@ namespace CavesOfOoo.Core
             var wet = ParentEntity.GetEffect<WetEffect>();
             if (wet != null && (!Finite(wet.Moisture) || wet.SuppressesIgnition))
                 return ("wet", "Too wet. Dry it to 35% moisture or less.");
-            source = FindFire(actor, zone);
+            // The pack uses the normal free-flame priority. A fire's own menu
+            // quotes and revalidates that flame even if another is closer.
+            if (at != null && ParentEntity.SpatialZone == null)
+            {
+                foreach (var fire in IgnitionSources.GroundFiresBeside(actor, zone, ParentEntity))
+                    if (zone.GetOccupiedCells(fire).Contains(at)) { source = fire; break; }
+            }
+            else source = IgnitionSources.Find(actor, zone, ParentEntity);
             if (source == null)
                 return ("no_fire", "Stand beside a burning fire or bring a lit torch or flint striker." + FlintStrikerPart.WornHint(actor));
             return (null, null);
         }
 
-        private bool TryAct(Entity actor, Zone zone, string command, InventoryTransaction transaction)
+        private bool TryAct(Entity actor, Zone zone, string command, InventoryTransaction transaction, Cell at)
         {
             if (actor == null || CombatSystem.IsDeathHandled(actor)
                 || (actor.GetStat("Hitpoints") is Stat hp && hp.Value <= 0))
@@ -170,7 +180,7 @@ namespace CavesOfOoo.Core
             Entity source = null;
             if (lighting)
             {
-                var (code, reason) = LightingRefusal(actor, zone, out source);
+                var (code, reason) = LightingRefusal(actor, zone, at, out source);
                 if (reason != null) return Reject(actor, code, reason);
                 if (command != LightCommand && command != Quote(source))
                     return Reject(actor, "source_changed", "The fire source changed. Choose how to light it again.");
@@ -216,6 +226,7 @@ namespace CavesOfOoo.Core
                     new { fuel = fuel.FuelMass }));
                 string name = LightName(ParentEntity);
                 transaction.AfterCommit(() => MessageLog.Add(lighting ? $"You light the {name}." : $"You extinguish the {name}."));
+                if (lighting) QueueWickContact(actor, zone, source, at, transaction);
                 if (own) transaction.Commit();
                 return true;
             }
@@ -303,7 +314,16 @@ namespace CavesOfOoo.Core
                 && zone?.GetEntityCell(actor) != null && zone.GetEntityCell(ParentEntity) != null
                 && SpatialQuery.Distance(zone, actor, ParentEntity) <= 1;
         }
-        private Entity FindFire(Entity actor, Zone zone) => IgnitionSources.Find(actor, zone, ParentEntity);
+        internal void QueueWickContact(Entity actor, Zone zone, Entity flame, Cell at, InventoryTransaction tx)
+        {
+            // A loose torch stays on its tile. An equipped light meets the
+            // selected world flame or the other hand's ignition source.
+            if (ParentEntity.SpatialZone != null || flame == null) return;
+            var source = flame.SpatialZone == null ? zone.GetEntityCell(actor) : at ?? zone.GetEntityCell(flame);
+            var gesture = ParentEntity.BlueprintName == "WickrushCandle" ? ToolGesture.LightCandle : ToolGesture.LightTorch;
+            string material = flame.BlueprintName;
+            tx.AfterCommit(() => EntityVisualHooks.EmitTool(actor, zone, source, gesture, material));
+        }
         private static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
         private static bool UsableFuel(FuelPart fuel) => Finite(fuel.FuelMass) && fuel.FuelMass > 0
             && Finite(fuel.BurnRate) && fuel.BurnRate > 0;

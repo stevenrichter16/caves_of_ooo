@@ -1,0 +1,18 @@
+send approach Overworld.17.7.0 57 7
+send PageUp/2 None/8 PageUp/2 None/10 PrepInk/11 PrepRows/11
+film Ink-Vial
+send PrepBook/12 PrepRows/10
+film Writing-Ink
+send PrepRows/10
+send approach Overworld.10.13.0 37 12
+send PrepFlint/10 PrepRows/10
+film Flint-Striker
+send PrepRows/10
+send approach Overworld.5.11.0 50 15
+send PrepTorch/10 PrepRows/10
+film Torch
+send PrepRows/10
+send approach Overworld.10.13.0 33 12
+send PrepCandle/10 PrepFire/10 PrepRows/10
+film Wickrush-Candle
+send PrepRows/10

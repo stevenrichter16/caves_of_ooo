@@ -529,6 +529,7 @@ namespace CavesOfOoo.Rendering
                 ? _flatStateOwner.ApplyFlatLighting(color, x, y) : color;
         private void OnDestroy()
         {
+            _meleeBody?.Dispose();
             ReleaseFurrow();
             DisposeUpperFloor();
             DisposeFoliage();
@@ -1555,7 +1556,12 @@ namespace CavesOfOoo.Rendering
                             || FlatPixelPatchbearerMotionCatalog.IsLocalActor(zone, flat.Owner))
                             || SurfaceReliefActive && PeatWorksFigures.LocalBody(zone,flat.Owner)!=0)
                         && _flatActorObserver?.Invoke(zone, flat.Owner, x, zoneY) == true;
-                    if (!actorAccepted && front != null)
+                    if (_struck.Cell == cell && _struck.Lethal && !flat.Remembered && CanHoldMeleeTile(flat.Owner))
+                    {
+                        ClaimCell(pos, _struck.Tile, _struck.Before);
+                        ApplyMeleeTile();
+                    }
+                    else if (!actorAccepted && front != null)
                     {
                         bool replacedGlyph = !flat.NativeForeground && front != flat.ForegroundTile;
                         var ink=FlatForegroundTint(zone, x, zoneY, flat, replacedGlyph);
@@ -1565,6 +1571,7 @@ namespace CavesOfOoo.Rendering
                         if (_contact.Cell == cell && _contact.Placing && !flat.Remembered)
                             LowerFixture(_contact.Offset);
                         if (!flat.Remembered) TrackStaticAfflictionBody(cell, flat.Owner, pos, front);
+                        if (_struck.Cell == cell && flat.Owner == _struck.Owner && !flat.Remembered) ApplyMeleeTile();
                     }
                     else ClaimMainCellWithoutOverlay(pos);
                     // The sandstone memory page is already dimmed. A moving

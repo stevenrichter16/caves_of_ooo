@@ -67,6 +67,7 @@ namespace CavesOfOoo.Rendering
         private FlatThreatCueLayer _threatCueLayer;
         private AnimatedEnvironmentRenderer _animatedEnvRenderer; // Pass 5
         private AnimatedEntityRenderer _entityVisualRenderer;
+        internal AnimatedEntityRenderer CombatActors => _entityVisualRenderer;
         // Pass 6 (GlyphGhostRenderer — motion-ghost trails) REMOVED.
         // It painted a fading CP437 copy of a mover at its previous cell.
         // Two defects made it unshippable and one made it unwanted:
@@ -428,6 +429,8 @@ namespace CavesOfOoo.Rendering
                 _entityVisualRenderer.TileActorMoved = _envSpriteRenderer.MoveTileActor;
                 if (_flatCamera) _flatCamera.Actors = _entityVisualRenderer;
                 _asciiFxRenderer.MovingBodyOverlapsCell = _entityVisualRenderer.HasDisclosedMovingBodyAt;
+                _asciiFxRenderer.WaitingForContact = _entityVisualRenderer.WaitingForMeleeContact;
+                _asciiFxRenderer.WaitingForMiss = _entityVisualRenderer.WaitingForMeleeMiss;
                 _entityVisualRenderer.SetSourceEntityPredicate(IsSourceSceneBody);
                 _envSpriteRenderer.SetEntityVisualPredicate(_entityVisualRenderer.CanRender);
                 _envSpriteRenderer.SetFlatActorObserver(_entityVisualRenderer.ObserveFlatCell);
@@ -1613,6 +1616,14 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
+            // The committed spark consumes the oil before the hand reaches
+            // the slick. Retain its footprint on the real hazard layer until
+            // contact, even when the pack has cleared the previous tiles.
+            if (FlatPixelModeActive && _entityVisualRenderer && _entityVisualRenderer.WaitingForOilSpark(cell))
+            {
+                PaintLiquidFilm(tilePos, "oil");
+                return;
+            }
             var state = CurrentZone.TileState.Get(x, y);
             if (state == null)
             {

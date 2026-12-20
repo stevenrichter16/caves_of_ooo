@@ -24,14 +24,18 @@ namespace CavesOfOoo.Rendering
             foreach(var owner in cell.Occupants)
             {
                 if(!ActiveFilm(owner,id) || CurrentZone.GetEntityCell(owner)!=cell) continue;
-                var tile=LiquidPatch(id);
-                _tileStateTilemap.SetTile(pos,tile);
-                _tileStateTilemap.SetTileFlags(pos,TileFlags.None);
-                _tileStateTilemap.SetColor(pos,Color.white);
-                _tileStateTilemap.SetTransformMatrix(pos,Matrix4x4.identity);
+                PaintLiquidFilm(pos,id);
                 return true;
             }
             return false;
+        }
+
+        void PaintLiquidFilm(Vector3Int pos,string id)
+        {
+            _tileStateTilemap.SetTile(pos,LiquidPatch(id));
+            _tileStateTilemap.SetTileFlags(pos,TileFlags.None);
+            _tileStateTilemap.SetColor(pos,Color.white);
+            _tileStateTilemap.SetTransformMatrix(pos,Matrix4x4.identity);
         }
 
         // The dry-ground tile and the pickup both refer to the same live

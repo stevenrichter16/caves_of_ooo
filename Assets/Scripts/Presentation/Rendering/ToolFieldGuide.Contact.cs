@@ -34,6 +34,9 @@ namespace CavesOfOoo.Rendering
                     case Tool.AbandonedFieldWorkRig: PatchAt(point); break;
                     case Tool.AlchemyStill: case Tool.CampStill: DistillAt(point); break;
                     case Tool.CampTrough: SteepAt(point); break;
+                    case Tool.InkVial: BottleInk(); break;
+                    case Tool.WritingInkVial: ReinkGrimoire(); break;
+                    case Tool.FlintStriker: case Tool.Torch: case Tool.WickrushCandle: FireWorkAt(point); break;
                     case Tool.HandPump: case Tool.CampPumpIntake: PumpAt(point); break;
                     case Tool.SteamCondenser: CondenseAt(point); break;
                     case Tool.Warhammer: case Tool.PeatMallet: DressPoint(point); break;

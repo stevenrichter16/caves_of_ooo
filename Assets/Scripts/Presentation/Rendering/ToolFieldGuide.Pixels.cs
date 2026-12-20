@@ -31,6 +31,10 @@ namespace CavesOfOoo.Rendering
                 renderer.sprite=sprite;
             }
             internal void Clear() => Array.Clear(pixels,0,pixels.Length);
+            internal void Erase(int x, int y)
+            {
+                if ((uint)x < W && (uint)y < H) pixels[x + y * W] = default;
+            }
             internal void Flush() { texture.SetPixels32(pixels); texture.Apply(false,false); }
             public void Dispose()
             {

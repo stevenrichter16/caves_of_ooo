@@ -11,6 +11,7 @@ namespace CavesOfOoo.Rendering
         readonly WorldAudioPlayer audio;Zone zone;Entity player;bool visible,disposed;
         static readonly HashSet<string> StoneFloors=new HashSet<string>(StringComparer.Ordinal)
         {"StoneFloor","SandstoneFloor","LimestoneFloor","ShaleFloor","SlateFloor","QuartziteFloor","ObsidianFloor","RoadStone","TepuiStone"};
+        internal AnimatedEntityRenderer CombatActors;
         public int AcceptedPlayerSteps{get;private set;}
         public WorldAudioEventRouter(WorldAudioPlayer playerAudio)
         {
@@ -74,7 +75,9 @@ namespace CavesOfOoo.Rendering
                 // defense contacts arrive after resolution, before any counterstrike.
                 // A dead/removed-owner fallback would incorrectly bless a lethal
                 // callback that first moved or hid the target.
-                audio.TryPlayCombat(receipt.Cue,Pan(contact.X));
+                float pan = Pan(contact.X);
+                if (CombatActors && CombatActors.QueueMeleeAudio(receipt, audio, pan)) return;
+                audio.TryPlayCombat(receipt.Cue,pan);
             }
             catch(Exception){ }
         }

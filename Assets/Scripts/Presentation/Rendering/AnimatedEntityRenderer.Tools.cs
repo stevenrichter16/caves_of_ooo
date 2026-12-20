@@ -18,6 +18,56 @@ namespace CavesOfOoo.Rendering
         private int _workX, _workY, _workFacing;
         private bool _previousFlip;
         private WorldAudioRuntime _workAudio;
+        private EntityView _wickBearer;
+        private int _wickFrame;
+
+        // The work plane can carry the settled grip at rest and through a
+        // stride. Check the equipped light itself so reloading, running out of
+        // fuel, putting it away or extinguishing it never needs a second event.
+        private void CarryLight(EntityView view)
+        {
+            Entity light = null;
+            if (!view.Dying && view.Body.enabled && view.State is EntityVisualState.Idle or EntityVisualState.Walk
+                && view.Entity.GetPart<InventoryPart>() is { } pack)
+            {
+                foreach (var pair in pack.EquippedItems)
+                {
+                    var item = pair.Value;
+                    if (item?.BlueprintName is not ("Torch" or "WickrushCandle")
+                        || item.GetPart<TorchLightPart>()?.ControlledFlameActive != true) continue;
+                    light = item;
+                    break;
+                }
+            }
+            if (light == null)
+            {
+                ReleaseLight(view);
+                return;
+            }
+            EnsureWorkPlanes(view);
+            bool candle = light.BlueprintName == "WickrushCandle";
+            int phase = Mathf.FloorToInt(view.StateTime * 10) % 6;
+            int frame = phase + (candle ? 6 : 0);
+            if (_wickBearer != view || _wickFrame != frame)
+            {
+                _work.CarryWick(candle,phase);
+                _wickBearer = view;
+                _wickFrame = frame;
+            }
+            int facing = view.Body.flipX ? -1 : 1;
+            _workFront.transform.position = view.BodyTransform.position - new Vector3(76 * facing,44,0) / PixelsPerWorldUnit;
+            _workFront.transform.localScale = new Vector3(facing,1,1);
+            _workFront.sortingOrder = view.Body.sortingOrder + 2;
+            _workFront.color = Color.white;
+            _workFront.enabled = true;
+        }
+
+        private void ReleaseLight(EntityView view)
+        {
+            if (view != _wickBearer) return;
+            _wickBearer = null;
+            if (_workFront) _workFront.enabled = false;
+        }
 
         // Inventory commits while the fullscreen pack owns the canvas. Its
         // input handler closes the pack in the same frame, but the player view
@@ -83,6 +133,11 @@ namespace CavesOfOoo.Rendering
                 ToolGesture.BrewWardOil => Tool.AlchemyStill,
                 ToolGesture.SetStill or ToolGesture.SettleMire => Tool.CampStill,
                 ToolGesture.SetTrough or ToolGesture.ProofGarment => Tool.CampTrough,
+                ToolGesture.BottleInk => Tool.InkVial,
+                ToolGesture.ReinkGrimoire => Tool.WritingInkVial,
+                ToolGesture.StrikeFlint => Tool.FlintStriker,
+                ToolGesture.LightTorch => Tool.Torch,
+                ToolGesture.LightCandle => Tool.WickrushCandle,
                 ToolGesture.CastNet => Tool.KnotflaxCastNet,
                 ToolGesture.Chop => Tool.Hatchet,
                 ToolGesture.Till => Tool.WoodenHoe,
@@ -114,10 +169,13 @@ namespace CavesOfOoo.Rendering
             var delta = Relative(cell);
             var pivot = fitting != null ? Relative(fitting) : delta;
             _workFacing = pivot.x < 0 || pivot.x == 0 && _previousFlip ? -1 : 1;
-            var contact = WorkTerrain ? WorkTerrain.ContactPoint(cell,gesture) : new Vector2(0,8);
+            var contact = WorkTerrain ? WorkTerrain.ContactPoint(cell,gesture,material) : new Vector2(0,8);
             _workX = 76 + Mathf.RoundToInt((delta.x + contact.x) * _workFacing);
             _workY = 44 + Mathf.RoundToInt(delta.y + contact.y);
-            if (delta.x == 0 && delta.y == 0) { _workX += 7; _workY -= 6; }
+            bool lighting = gesture is ToolGesture.LightTorch or ToolGesture.LightCandle;
+            _work.heldIgniter = lighting && cell == zone.GetEntityCell(actor)
+                && material is "FlintStriker" or "Torch" or "WickrushCandle" or "FireMoss";
+            if (!lighting && delta.x == 0 && delta.y == 0) { _workX += 7; _workY -= 6; }
             if (gesture == ToolGesture.CastNet && delta.x != 0) _workX += 4;
             // The terrain is never flipped. The visible tail is two pixels
             // east of the creel's centre even on a westward reach.
@@ -154,6 +212,9 @@ namespace CavesOfOoo.Rendering
         private void PositionFixture(Vector2 offset)
             => WorkTerrain.LowerFixture(new Vector2(offset.x * _workFacing, offset.y));
 
+        internal bool WaitingForOilSpark(Cell cell) => _worksite == cell && _worker != null
+            && _work.tool == Tool.FlintStriker && _work.source == "oil" && _work.t < ToolFieldGuide.WorkArt.FlintContact;
+
         private void AdvanceWork(float delta, ref Vector3 scale, ref Quaternion rotation)
         {
             // Trim the guide's lead-in and caption hold. Keep every anticipation,
@@ -169,6 +230,8 @@ namespace CavesOfOoo.Rendering
             }
             var view = _worker;
             if (_workAudio && _workAudio.Player != null) PlayWorkCues(_workAudio.Player, _work.t, time);
+            if (WaitingForOilSpark(_worksite) && time >= ToolFieldGuide.WorkArt.FlintContact)
+                ZoneRenderHooks.MarkCellDirty(_worksite, "Flint spark");
             if (WorkTerrain)
             {
                 if ((_work.tool is Tool.HandPump or Tool.GreybladderCup || _fitting != null) && time >= ToolFieldGuide.WorkArt.FlowContact)
@@ -200,7 +263,8 @@ namespace CavesOfOoo.Rendering
                 _work.actorY - 44,0) / PixelsPerWorldUnit;
             scale.y *= 1 - _work.crouch * .18f;
             rotation *= Quaternion.Euler(0,0,_work.lean * _workFacing);
-            float opacity = Mathf.Min(Mathf.Clamp01(_workTime / .075f), Mathf.Clamp01((4.98f - time) / .38f));
+            float recovery = _work.tool is Tool.Torch or Tool.WickrushCandle ? 1f : Mathf.Clamp01((4.98f - time) / .38f);
+            float opacity = Mathf.Min(Mathf.Clamp01(_workTime / .075f), recovery);
             _workBack.color = _workFront.color = new Color(1,1,1,opacity);
         }
 
@@ -212,6 +276,24 @@ namespace CavesOfOoo.Rendering
             float pan = .18f * _workFacing;
             switch (_work.tool)
             {
+                case Tool.InkVial:
+                    if (Crossed(1.64f)) player.TryPlay(WorldAudioCue.WaterPour,pan);
+                    if (Crossed(3.15f)) player.TryPlay(WorldAudioCue.HandleSoft,pan);
+                    break;
+                case Tool.WritingInkVial:
+                    if (Crossed(1.81f)) player.TryPlay(WorldAudioCue.Page,pan);
+                    if (Crossed(3.03f)) player.TryPlay(WorldAudioCue.HandleSoft,pan);
+                    break;
+                case Tool.FlintStriker:
+                    if (Crossed(ToolFieldGuide.WorkArt.FlintContact - .13f)) player.TryPlay(WorldAudioCue.HandleMetal,pan);
+                    if (Crossed(ToolFieldGuide.WorkArt.FlintContact)) player.TryPlayDetail("fire",pan,.44f);
+                    break;
+                case Tool.Torch: case Tool.WickrushCandle:
+                    if (_work.source == "FlintStriker" && Crossed(ToolFieldGuide.WorkArt.WickContact - .08f))
+                        player.TryPlay(WorldAudioCue.HandleMetal,pan);
+                    if (Crossed(ToolFieldGuide.WorkArt.WickContact))
+                        player.TryPlayDetail("fire",pan,_work.tool == Tool.Torch ? .32f : .16f);
+                    break;
                 case Tool.CampBench or Tool.CampStill or Tool.CampTrough when _work.placingFixture:
                 case Tool.CampPumpIntake when _work.placingFixture:
                     if (Crossed(ToolFieldGuide.WorkArt.FixtureContact)) player.TryPlay(WorldAudioCue.HandleWood,pan);
@@ -287,6 +369,7 @@ namespace CavesOfOoo.Rendering
         private void EndWork()
         {
             if (_worker == null) return;
+            if (WaitingForOilSpark(_worksite)) ZoneRenderHooks.MarkCellDirty(_worksite, "Interrupted spark");
             if (WorkTerrain) WorkTerrain.RevealWorkResult();
             _worker.Body.flipX = _previousFlip;
             _workBack.enabled = _workFront.enabled = false;

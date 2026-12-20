@@ -273,7 +273,10 @@ namespace CavesOfOoo.Core
                     && WorldResourceActions.Carried(actor, owner, false) && Dry(owner)
                     && Strikes == before - 1 && FireStarting.Ignitable(actor, zone, x, y));
                 // The world write happens once, after the action commits: tile heat cannot be undone, so an outer failure must never leave a fire with the strike returned.
+                var slick = zone.GetCell(x, y);
+                string coating = zone.TileState.HasCoating(x, y, "oil") ? "oil" : null;
                 FireStarting.QueueIgnite(actor, zone, x, y, transaction, owner, "You strike a spark.", "FlintStriker", "StrikerSpark", () => new { x, y, remaining = Strikes });
+                transaction.AfterCommit(() => EntityVisualHooks.EmitTool(actor, zone, slick, ToolGesture.StrikeFlint, coating));
                 if (own) transaction.Commit();
                 return true;
             }

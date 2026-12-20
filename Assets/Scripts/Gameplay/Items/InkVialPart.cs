@@ -146,7 +146,11 @@ namespace CavesOfOoo.Core
                         && !pack.Objects.Any(item => item?.ID == legacyId))
                 && Full() && InkActionRules.Carried(actor, pack, output)
                 && StorageLabels.TryRead(output, out var currentLabel) && currentLabel.Equals(label));
-            transaction.AfterCommit(() => MessageLog.Add("You bottle 25 blots of writing ink."));
+            transaction.AfterCommit(() =>
+            {
+                MessageLog.Add("You bottle 25 blots of writing ink.");
+                EntityVisualHooks.EmitTool(actor, zone, anchor, ToolGesture.BottleInk, MeasuredGrimoireInk.LiquidId);
+            });
             return true;
         }
     }

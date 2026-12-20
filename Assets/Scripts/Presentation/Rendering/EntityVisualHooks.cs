@@ -9,7 +9,8 @@ namespace CavesOfOoo.Core
         SetFishTrap, TakeTrapFish, FillGourd, DrinkGourd,
         FillFlask, FillClayFlask, FillTonicFlask, PourCup, HandPump,
         SetIntake, PumpMire, CondenseSteam, DressWithHammer, DressWithMallet, ShapeNozzle,
-        SetBench, WindRod, PatchRig, BrewWardOil, SetStill, SettleMire, SetTrough, ProofGarment
+        SetBench, WindRod, PatchRig, BrewWardOil, SetStill, SettleMire, SetTrough, ProofGarment,
+        BottleInk, ReinkGrimoire, StrikeFlint, LightTorch, LightCandle
     }
 
     internal static class ToolPlacement
