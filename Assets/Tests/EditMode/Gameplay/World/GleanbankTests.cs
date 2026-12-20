@@ -98,13 +98,20 @@ namespace CavesOfOoo.Tests
                 var both=Dry(z,z.GetCell(0,p.WestY),false);
                 Assert.True(low.Contains(z.GetCell(79,p.EastY)) && low.Contains(z.GetCell(p.NorthX,0)) &&
                     low.Contains(z.GetCell(p.SouthX,24)) && low.Contains(z.GetCell(40,12)),id);
-                Assert.That(Feet(z).Length,Is.InRange(2,3));
+                // Two independent work areas on the cooling farm. Keep the
+                // original single-bank bounds for all earlier layouts.
+                bool mill=z.Haywater==Zone.HaywaterSite.Mill;
+                if(z.Haywater==Zone.HaywaterSite.Barn)Assert.AreEqual(4,Feet(z).Length,id);
+                else if(mill)Assert.AreEqual(2,Feet(z).Length,id);
+                else Assert.That(Feet(z).Length,Is.InRange(2,3),id);
                 foreach(var c in z.Cells.Cast<Cell>().Where(c=>c.IsFoundation))
                 {
                     cells++;
                     var upper=z.GetCell(c.X,c.Y,WalkLevel.Upper);
                     if(!upper.BlocksMovement()) Assert.True(both.Contains(upper),id);
-                    else Assert.True(upper.Objects.Any(o=>o.BlueprintName is "StoneWall" or "Cistern" or "PetDog"),id);
+                    else Assert.True(upper.Objects.Any(o=>o.BlueprintName is "StoneWall" or "Cistern" or "PetDog" ||
+                        mill && (o.BlueprintName=="Oven" && o.HasPart<CampfirePart>() ||
+                            o.BlueprintName=="BerryBush" && o.HasPart<HarvestablePart>())), $"{id} {c.X},{c.Y}");
                     Assert.AreEqual(0,c.Objects.Single().GetIntProperty("Spread.FieldWear"));
                 }
                 bool useful=false;
@@ -121,7 +128,8 @@ namespace CavesOfOoo.Tests
                         Assert.True(low.Contains(z.GetEntityCell(g.ReservedRow)),id);
                     }
                     if(z.LevelOf(o)==WalkLevel.Upper)
-                        useful|=o.BlueprintName=="Sack" && o.HasPart<ContainerPart>() ||
+                        useful|=mill ? o.BlueprintName=="BerryBush" && o.GetPart<HarvestablePart>() is {Harvested:false} :
+                            o.BlueprintName=="Sack" && o.HasPart<ContainerPart>() ||
                             o.GetPart<FieldHarvestPart>() is {Harvested:false,YieldCount:>0};
                 }
                 Assert.True(useful,id);

@@ -183,7 +183,12 @@ namespace CavesOfOoo.Rendering
                         tile=upperArt.Item(owner);
                     else if((upperZone.HasBridleway || upperZone.HasWaypost || upperZone.HasThornstep) && owner.BlueprintName is "SalvagedTimber" or "Cistern" or "Waterskin" or "BerryBush" or "WovenBasket" or "HealingTonic")
                         tile=upperArt.Item(owner);
-                    else if(upperZone.HasFarmstead && owner.BlueprintName is "Cistern" or "BerryBush" or "Oven" or "SpreadWaysideCook")
+                    else if(upperZone.HasFarmstead && owner.BlueprintName=="Oven")
+                    {
+                        tile=upperArt.Item(owner);
+                        if(_peatWorks!=null)tile=_peatWorks.FarmOven(tile);
+                    }
+                    else if(upperZone.HasFarmstead && owner.BlueprintName is "Cistern" or "BerryBush" or "SpreadWaysideCook")
                         tile=upperArt.Item(owner);
                     else tile=(upperZone.HasSupplyYard || upperZone.HasHeadgate || upperZone.HasGleanbank || upperZone.HasMeadowBank || upperZone.HasFallowBank || upperZone.HasWillowbank) && owner.BlueprintName=="Sack"
                         ? upperArt.Item(owner) : _peatWorks?.UpperBody(owner);

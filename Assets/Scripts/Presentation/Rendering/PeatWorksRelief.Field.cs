@@ -243,6 +243,8 @@ namespace CavesOfOoo.Rendering
                 int mask=(int)approved.rect.x/16;
                 return (uint)mask<16?DamagedHedge(e,mask):null;
             }
+            if((riverMeadow||flowerMeadow||fallow||fieldStrips||hedgerow||oldRoad)
+                &&e.BlueprintName=="StairsDown"&&FieldDescent(e) is int stair)return At(stair);
             if(riverMeadow)
             {
                 int index=(int)approved.rect.x/16;
@@ -254,8 +256,6 @@ namespace CavesOfOoo.Rendering
                     return At(pocket);
                 return null;
             }
-            if((flowerMeadow||fallow||fieldStrips||hedgerow||oldRoad)
-                &&e.BlueprintName=="StairsDown"&&FieldDescent(e) is int stair)return At(stair);
             if(!(flowerMeadow||fallow))return null;
             // Hunts and resident sites keep the original object receipts. Match
             // approved native plants without stamping or moving their owners.
@@ -371,6 +371,12 @@ namespace CavesOfOoo.Rendering
             return At(PeatWorksPalette.CutHedge+mask+16*(WallArt.DamageStage(body)-1+(tall?5:0)));
         }
 
+        // Keep native fixture selection, ownership and state checks. Only
+        // replace an approved frame in the original kitchen texture.
+        internal Tile FarmOven(Tile native)
+            => fields && Frame(native,bellSheet,out int slot) && slot==1
+                ? At(PeatWorksPalette.BreadOven) : native;
+
         private void PaintField(Zone zone,int x,int y,in FlatPixelGreyboxCell flat,ref Tile ground,ref Tile front)
         {
             // Match the ground already admitted by the ordinary Spread catalog.
@@ -382,6 +388,12 @@ namespace CavesOfOoo.Rendering
             if(oldRoad && earth && soil is 16 or 17)ground=RoadFloor(zone,x,y)??ground;
             Fog.Observe(x,y,pasture ? SeenTerrain.Grass : SeenTerrain.Unknown);
             if (pasture || bed) ground=FieldFloor(zone,x,y,bed,flat.Owner);
+            if(fieldStrips && front && flat.Owner?.BlueprintName=="MillStone" &&
+               Frame(front,bellSheet,out int fixture) && fixture==17 && flat.Owner==VisibleSource(zone,x,y))
+            {
+                front=At(PeatWorksPalette.HandMill);
+                return;
+            }
             if (front && (riverMeadow || flowerMeadow || fallow || flat.Owner?.BlueprintName is "Hedge" or "StairsDown")
                 && FieldPlant(flat.Owner,x,y,front.sprite) is Tile plant)
             {

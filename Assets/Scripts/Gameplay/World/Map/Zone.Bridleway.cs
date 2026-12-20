@@ -29,6 +29,13 @@ namespace CavesOfOoo.Core
                ZoneID is "Overworld.9.14.0" or "Overworld.8.7.0")return;
             var e=world.Exploration?.Find(ZoneID);
             if(e?.PlacementEligible!=true)return;
+            if(SpreadRiverMeadowBuilder.Eligible(e) ||
+               e.Family is SpreadExplorationFamily.LastGleanings or SpreadExplorationFamily.CoolingWorkPatch &&
+               SpreadFieldLayout.Eligible(ZoneID,e.Topology))
+            {
+                FinishHaywater(world,e);
+                return;
+            }
             bool orchard=e.Family==SpreadExplorationFamily.None && SpreadHedgerowLayout.Eligible(ZoneID,e.Topology);
             if(orchard || e.Family==SpreadExplorationFamily.RoadSpill && SpreadOldRoadBuilder.Eligible(e))
             {

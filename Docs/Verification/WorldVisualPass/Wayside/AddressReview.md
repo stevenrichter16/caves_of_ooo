@@ -89,10 +89,10 @@ Each row came from a fresh detached world at seed 65, with normal population, in
 | (9,2) | OldRoad | 0 | 0 | 0 | 0 / 0 | [Compared](../Bridleway/road.png) | [Loading shed and watering stop](../Bridleway/README.md) |
 | (10,2) | OldRoad | 0 | 0 | 0 | 0 / 0 | [Compared](../Sheafgate/road.png) | [Twin carriage yards](../Sheafgate/README.md) |
 | (11,2) | Hedgerow | 0 | 0 | 0 | 0 / 0 | [Compared](../Sheafgate/honey.png) | [Hive beds and two crossings](../Sheafgate/README.md) |
-| (8,3) | FieldStrips | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
-| (9,3) | RiverMeadow | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
-| (10,3) | RiverMeadow | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
-| (11,3) | FieldStrips | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
+| (8,3) | FieldStrips | 1 | 0 | 0 | 0 / 0 | [Compared](../Haywater/Mill.png) | [Mill orchard](../Haywater/README.md) |
+| (9,3) | RiverMeadow | 1 | 0 | 0 | 0 / 0 | [Compared](../Haywater/Camp.png) | [Drovers’ crossing](../Haywater/README.md) |
+| (10,3) | RiverMeadow | 1 | 0 | 0 | 0 / 0 | [Compared](../Haywater/Beam.png) | [Timber landing](../Haywater/README.md) |
+| (11,3) | FieldStrips | 0 | 0 | 0 | 0 / 0 | [Compared](../Haywater/Shed.png) | [Harvest station and hedge walk](../Haywater/README.md) |
 | (12,3) | Lampwell | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (8,4) | FlowerMeadow | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (9,4) | Fallow | 0 | 0 | 0 | 0 / 0 | Pending | Pending |

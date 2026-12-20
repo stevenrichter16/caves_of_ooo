@@ -152,9 +152,14 @@ namespace CavesOfOoo.Core
                     if (zone.HasWillowbank || zone.HasRushPier)
                     {
                         bool bare=primary==null || !upper && primary.HasTag("Terrain");
-                        string place=upper ? "River bank" : "River steps";
-                        header=$"[{x},{y}] {place} / {(bare ? (upper ? "turf" : "wood") : primary.GetDisplayName())}";
-                        if(bare) summary=upper ? "Pale seed heads and river stones lie above the wet meadow."
+                        bool pier=zone.HasRushPier && zone.UpperLayout.TrySupport(x,y,out var support) && support==UpperSupport.Span;
+                        string place=pier ? (upper ? "River walk" : "Under the river walk") :
+                            !upper ? "River steps" : zone.Haywater==Zone.HaywaterSite.Timber ? "Timber landing" :
+                            zone.Haywater==Zone.HaywaterSite.Camp ? "Drovers’ crossing" : "River bank";
+                        string material=pier ? (upper ? "planks" : "river margin") : upper ? "turf" : "wood";
+                        header=$"[{x},{y}] {place} / {(bare ? material : primary.GetDisplayName())}";
+                        if(bare) summary=pier ? (upper ? "Oak planks run out over the shallows." : "A timber walk passes overhead.")
+                            : upper ? "Pale seed heads and river stones lie above the wet meadow."
                             : "Short wooden steps lead up from the river meadow.";
                     }
                     if (zone.HasFallowBank)
@@ -219,7 +224,9 @@ namespace CavesOfOoo.Core
                     {
                         bool bridge=zone.UpperLayout.TrySupport(x,y,out var under) && under==UpperSupport.Span;
                         string site=bridge ? (upper ? "Timber crossing" : "Under the crossing") :
-                            stairs ? "Farm steps" : zone.HasBakehouse ? "Orchard kitchen" : "Threshing yard";
+                            stairs ? "Farm steps" : zone.Haywater==Zone.HaywaterSite.Mill ? "Mill orchard" :
+                            zone.Haywater==Zone.HaywaterSite.Barn ? "Harvest station" :
+                            zone.HasBakehouse ? "Orchard kitchen" : "Threshing yard";
                         bool plain=primary==null || primary.HasTag("Terrain");
                         string material=bridge && upper ? "planks" : stairs ? "oak" : "turf";
                         header=$"[{x},{y}] {site} / {(plain ? material : primary.GetDisplayName())}";

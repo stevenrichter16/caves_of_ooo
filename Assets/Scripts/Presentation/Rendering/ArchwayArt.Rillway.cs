@@ -5,7 +5,7 @@ namespace CavesOfOoo.Rendering
 {
     internal sealed partial class ArchwayArt
     {
-        const int RillFrames=9;
+        const int RillFrames=10;
         readonly Tile[] rill;
 
         Tile RillItem(Entity item)
@@ -18,6 +18,7 @@ namespace CavesOfOoo.Rendering
                 "Beehive"=>6,
                 "Honeycomb"=>7,
                 "BerryBush"=>8,
+                "Hatchet"=>9,
                 _=>-1
             };
             return frame<0 ? null : rill[frame];
@@ -76,6 +77,7 @@ namespace CavesOfOoo.Rendering
                 if(frame<2){FreightBasket(frame==1);return;}
                 if(frame<4){RoadSkin(frame==3);return;}
                 if(frame==8){OrchardBush(false);return;}
+                if(frame==9){Axe();return;}
                 Fill(1,2,14,2,0x311d13,106);
                 if(frame<6)
                 {

@@ -317,6 +317,12 @@ Use the existing finite water transfer at the river and restore its marker on Co
 
 Check the dry route from the western entry, including every formerly reachable low cell outside the new fill. Check the connected upper floor again after furnishings and crops. Reserve the full approaches and protect the supports. Save the material on the foundations so Continue reconstructs the same access and art without running a generator. Keep the original arch at (8,7) and the proposed western trading town at (9,14) out of this pass.
 
+### Haywater • two work sites and two river routes
+
+[Haywater field notes and walks](Verification/WorldVisualPass/Haywater/README.md) cover the two Field Strips and two River Meadows north of the Spread’s interior. The orchard hugs a working millstone and leaves the grazer’s original grain alone. On a cooling plot, a short span carries harvested grain across a living hedge. A separate walled rest stop serves the same lane. Each building square uses the shared town and cave parts. The three doors meet open floor on one side and the raised yard on the other.
+
+At a drovers’ camp the crossing reaches the opposite shore. At a fallen beam the landing wraps around the work area with a tool on the upper face and two approaches to the timber below. Check the dry tile beside the beam as well as the beam itself. A foundation there can leave the tile visible but unreachable. Both river variants use the existing finite spring and plunge pool. Only a plank span can cross a reserved water cell. All stairs land on a solid bank.
+
 ### Sheafgate • two aprons on a carriage road and a hive bank
 
 [Walk the yards and the clover bank](Verification/WorldVisualPass/Sheafgate/README.md). Follow the active cargo at a spill to the north branch. Keep all three paving rows open to traffic. Give the workshop and the outdoor first-aid stop their own entrances from the road and the verges. Work from the bite back to the remedy. A traveller stepping onto the eastern apron needs the shelf within reach on that step. Keep the resting mat and furniture clear of that line. Use the wheel on the bin as a permanent marker and show what is left inside. The shop has three hinged doors, fitted walls, three kinds of floor and separate cover panels.
