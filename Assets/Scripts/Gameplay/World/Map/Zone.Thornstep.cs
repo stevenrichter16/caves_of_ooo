@@ -251,7 +251,6 @@ namespace CavesOfOoo.Core
 
         bool CheckSpreadWalk(SpreadCompositionPlan p,UpperLevelLayout plan,Cell west,HashSet<Cell> before,Cell first,Cell second=null)
         {
-            const WalkLevel top=WalkLevel.Upper;
             var low=SurfaceReach(west,true,true);
             foreach(var c in before)if(!c.IsFoundation && !low.Contains(c))return false;
             if(!low.Contains(GetCell(79,p.EastY)) || !low.Contains(GetCell(p.NorthX,0)) ||
@@ -259,7 +258,13 @@ namespace CavesOfOoo.Core
             foreach(var e in GetReadOnlyEntities())
                 if(e.HasPart<StairsDownPart>() && !low.Contains(GetEntityCell(e)))return false;
 
-            if(first.BlocksMovement())return false;
+            return CheckLandings(plan,low,first,second);
+        }
+
+        bool CheckLandings(UpperLevelLayout plan,HashSet<Cell> low,Cell first,Cell second=null)
+        {
+            const WalkLevel top=WalkLevel.Upper;
+            if(first==null || first.BlocksMovement())return false;
             var high=SurfaceReach(first,sameLevel:true);
             if(second!=null)
             {

@@ -1648,6 +1648,17 @@ namespace CavesOfOoo.Rendering
             }
             else if (state.Residues.Count > 0)
             {
+                if (FlatPixelModeActive && cell.IsVisible && cell.Explored &&
+                    CurrentZone.ZoneID==PeatWorksRelief.LampwellMouth &&
+                    FlatPixelSpreadEnvironmentCatalog.SolePetals(state) &&
+                    _envSpriteRenderer && _envSpriteRenderer.LampwellPetals(CurrentZone) is Tile petals)
+                {
+                    _tileStateTilemap.SetTile(tilePos,petals);
+                    _tileStateTilemap.SetTileFlags(tilePos,TileFlags.None);
+                    _tileStateTilemap.SetColor(tilePos,Color.white);
+                    _tileStateTilemap.SetTransformMatrix(tilePos,Matrix4x4.identity);
+                    return;
+                }
                 // Generalized (status study §7 fix 6): the old check
                 // matched the literal id "embers", so any NEW residue id
                 // shipped invisible even on the map. Known residues keep

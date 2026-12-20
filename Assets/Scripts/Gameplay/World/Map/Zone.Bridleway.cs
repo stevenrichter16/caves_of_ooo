@@ -7,13 +7,14 @@ namespace CavesOfOoo.Core
     {
         const string BridleMarker="Spread.Bridleway";
         // Values 1 and 2 are already present in saved kitchen and spring visits.
-        enum BridleSite { None, Kitchen=1, Drovers=2, HoneyBank=3, WheelYard=4 }
+        enum BridleSite { None, Kitchen=1, Drovers=2, HoneyBank=3, WheelYard=4, LampHouse=5 }
         BridleSite bridleSite;
         public bool HasKitchenWalk=>bridleSite==BridleSite.Kitchen;
         public bool HasDroversYard=>bridleSite==BridleSite.Drovers;
         public bool HasHoneyBank=>bridleSite==BridleSite.HoneyBank;
         public bool HasWheelYard=>bridleSite==BridleSite.WheelYard;
-        public bool HasStoneYard=>HasDroversYard || HasWheelYard;
+        public bool HasLampHouse=>bridleSite==BridleSite.LampHouse;
+        public bool HasStoneYard=>HasDroversYard || HasWheelYard || HasLampHouse;
         public bool HasBridleway=>bridleSite!=BridleSite.None;
 
         void RegisterBridleway(UpperLevelLayout plan,BridleSite kind)
@@ -27,6 +28,11 @@ namespace CavesOfOoo.Core
         {
             if(UpperLayout!=null || ZoneID==KitchenBatchPart.KitchenZoneID ||
                ZoneID is "Overworld.9.14.0" or "Overworld.8.7.0")return;
+            if(ZoneID==LampwellSurface)
+            {
+                FinishLamplight(world);
+                return;
+            }
             var e=world.Exploration?.Find(ZoneID);
             if(e?.PlacementEligible!=true)return;
             if(SpreadRiverMeadowBuilder.Eligible(e) ||

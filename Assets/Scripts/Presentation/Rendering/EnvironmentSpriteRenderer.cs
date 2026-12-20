@@ -1531,10 +1531,11 @@ namespace CavesOfOoo.Rendering
                                 ground = _peatWorks.BareSoil(zone,x,zoneY);
                                 baseTint = Color.white;
                             }
-                            else if (!flat.LocalGround && ground!=flat.GroundTile && zone.ZoneID==MorrowfastSceneRuntime.ZoneID)
+                            else if (!flat.LocalGround && ground!=flat.GroundTile &&
+                                (zone.ZoneID==MorrowfastSceneRuntime.ZoneID || zone.ZoneID==PeatWorksRelief.LampwellMouth))
                             {
-                                // A planter mounted on masonry displaces the
-                                // black backdrop. Light the revealed wall too.
+                                // A planter on masonry or a lip over turf replaces
+                                // the glyph backdrop. Light the disclosed ground.
                                 baseTint=Color.white;
                                 bare=true;
                             }

@@ -481,7 +481,7 @@ namespace CavesOfOoo.Rendering
                 ||source.Heat!=0||source.Cold!=0||source.Charge!=0)return false;
             return state==null||state.IsEmpty||SolePetals(state);
         }
-        static bool SolePetals(ZoneTileState.TileState state)
+        internal static bool SolePetals(ZoneTileState.TileState state)
             =>state!=null&&state.Coatings.Count==0&&state.Residues.Count==1&&state.Residues[0].Id=="petals"&&state.Residues[0].Turns>0
                 &&state.Heat==0&&state.Cold==0&&state.Charge==0&&string.IsNullOrEmpty(state.Cloud);
         static bool EligibleBody(Entity owner)

@@ -128,7 +128,7 @@ namespace CavesOfOoo.Rendering
                 if (boatyard == null || seed != yardSeed)
                     boatyard = SumpholdCompositionPlan.Create(zone.ZoneID, yardSeed = seed);
             }
-            else if (verge.Active || fields || grove || gorge || slope!=Formation.None || summit!=Formation.None || zone.ZoneID == MorrowfastSceneRuntime.ZoneID || zone.ZoneID == CinderholdCompositionPlan.ZoneID || zone.ZoneID == SoddenDistrictPlan.WorksZoneID || zone.ZoneID == OilCut || marsh) wornLanes = null;
+            else if (zone.ZoneID==LampwellMouth || verge.Active || fields || grove || gorge || slope!=Formation.None || summit!=Formation.None || zone.ZoneID == MorrowfastSceneRuntime.ZoneID || zone.ZoneID == CinderholdCompositionPlan.ZoneID || zone.ZoneID == SoddenDistrictPlan.WorksZoneID || zone.ZoneID == OilCut || marsh) wornLanes = null;
             else if (wornLanes?.ZoneID != zone.ZoneID)
                 wornLanes = SoddenDistrictPlan.Create(zone.ZoneID, WorldLocationContext.For(zone).WorldSeed);
             Fog ??= new PeatWorksFog(grid,atlas);
@@ -317,6 +317,12 @@ namespace CavesOfOoo.Rendering
             RearWood=ForegroundBranch=null;
             BranchAlpha=IsActor(flat) ? .84f : 1f;
             WatchRow=0;
+            if (zone.ZoneID==LampwellMouth)
+            {
+                detailColor=Color.white;
+                PaintLampwell(zone,x,y,flat,ref ground,ref front);
+                return;
+            }
             if(verge.Active)
             {
                 detailColor=Color.white;
@@ -821,6 +827,8 @@ namespace CavesOfOoo.Rendering
         internal Sprite ResidentPortrait(Zone zone,Entity owner,int x,int y,FlatPixelGreyboxCatalog catalog)
         {
             if (!Supports(zone) || owner==null || !ReferenceEquals(VisibleSource(zone,x,y),owner)) return null;
+            if (zone.ZoneID==LampwellMouth && LampwellBody(zone,x,y,owner) is int lamp)
+                return At(lamp).sprite;
             if (zone.ZoneID==CinderholdCompositionPlan.ZoneID && TownSubject(zone,owner) is int town)
                 return At(town).sprite;
             if (grove && zone.ZoneID==gladeID && FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone)

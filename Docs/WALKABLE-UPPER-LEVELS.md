@@ -317,6 +317,12 @@ Use the existing finite water transfer at the river and restore its marker on Co
 
 Check the dry route from the western entry, including every formerly reachable low cell outside the new fill. Check the connected upper floor again after furnishings and crops. Reserve the full approaches and protect the supports. Save the material on the foundations so Continue reconstructs the same access and art without running a generator. Keep the original arch at (8,7) and the proposed western trading town at (9,14) out of this pass.
 
+### Lamplight • outfit a descent
+
+[Lampwell at (12,3)](Verification/WorldVisualPass/Lamplight/README.md) keeps a straight choice at the mouth. Stay on the ground to reach the cave. Take the stairs to find light and medicine. On an open approach, two limestone courts share a high crossing over the lane. A narrower site can fit the oil house with the antidote shelf on its front porch. Both plans use the same town walls, two operable doors, individual floor squares and removable shade panels. Only the ground and the first rise carry actors.
+
+Start with the populated mouth and its actual down stair. Reject a foundation on a reservation, fixture, coating, tree or occupant. Keep every previously reachable dry square outside the foundation connected to that stair. Check both ends of every flight and the furnished interior before accepting a plan. The material marker on the supporting grass restores access protections on load. A failed fit leaves the original ground alone.
+
 ### Haywater • two work sites and two river routes
 
 [Haywater field notes and walks](Verification/WorldVisualPass/Haywater/README.md) cover the two Field Strips and two River Meadows north of the Spread’s interior. The orchard hugs a working millstone and leaves the grazer’s original grain alone. On a cooling plot, a short span carries harvested grain across a living hedge. A separate walled rest stop serves the same lane. Each building square uses the shared town and cave parts. The three doors meet open floor on one side and the raised yard on the other.

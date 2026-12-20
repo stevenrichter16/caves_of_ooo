@@ -19,7 +19,7 @@ namespace CavesOfOoo.Core
                     if(HasRushPier)RestoreSpillway();
                     return;
                 }
-                if(ground.Objects.Count==1 && ground.Objects[0].GetIntProperty(BridleMarker) is >=1 and <=4)
+                if(ground.Objects.Count==1 && ground.Objects[0].GetIntProperty(BridleMarker) is >=1 and <=5)
                 {
                     RegisterBridleway(UpperLayout,(BridleSite)ground.Objects[0].GetIntProperty(BridleMarker));
                     return;
