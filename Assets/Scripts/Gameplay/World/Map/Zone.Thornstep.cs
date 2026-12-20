@@ -11,7 +11,7 @@ namespace CavesOfOoo.Core
         // Share the surface material with ordinary banks without claiming
         // the original Bellflower or Stubble encounter or editing its tags.
         bool thornstepField;
-        public bool HasFallowBank=>HasStubble || HasLampWalk || HasThornstep && thornstepField;
+        public bool HasFallowBank=>HasRillway && !HasRushPier || HasStubble || HasLampWalk || HasThornstep && thornstepField;
         public bool HasMeadowBank=>HasBellflower || HasLarkspur && !HasLampWalk || HasThornstep && !thornstepField;
 
         void RegisterThornstep(UpperLevelLayout plan,bool field)
@@ -249,7 +249,7 @@ namespace CavesOfOoo.Core
             return true;
         }
 
-        bool CheckSpreadWalk(SpreadCompositionPlan p,UpperLevelLayout plan,Cell west,HashSet<Cell> before,Cell first)
+        bool CheckSpreadWalk(SpreadCompositionPlan p,UpperLevelLayout plan,Cell west,HashSet<Cell> before,Cell first,Cell second=null)
         {
             const WalkLevel top=WalkLevel.Upper;
             var low=SurfaceReach(west,true,true);
@@ -261,6 +261,11 @@ namespace CavesOfOoo.Core
 
             if(first.BlocksMovement())return false;
             var high=SurfaceReach(first,sameLevel:true);
+            if(second!=null)
+            {
+                if(second.BlocksMovement() || high.Contains(second))return false;
+                high.UnionWith(SurfaceReach(second,sameLevel:true));
+            }
             foreach(var c in UpperCells)
             {
                 if(!high.Contains(c) && !c.Objects.Exists(o=>o.BlueprintName=="StoneWall") &&

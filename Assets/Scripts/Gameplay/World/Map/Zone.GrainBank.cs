@@ -13,6 +13,12 @@ namespace CavesOfOoo.Core
             {
                 if (pair.Value != UpperSupport.Solid) continue;
                 var ground = GetCell(pair.Key.x, pair.Key.y);
+                if(ground.Objects.Count==1 && ground.Objects[0].GetIntProperty(RillMarker) is 1 or 2)
+                {
+                    RegisterRillway(UpperLayout,ground.Objects[0].GetIntProperty(RillMarker)==1);
+                    if(HasRushPier)RestoreSpillway();
+                    return;
+                }
                 if(ground.Objects.Count==1 && ground.Objects[0].GetIntProperty(LarkspurMarker) is 1 or 2)
                 {
                     RegisterLarkspur(UpperLayout,ground.Objects[0].GetIntProperty(LarkspurMarker)==1);
@@ -182,7 +188,7 @@ namespace CavesOfOoo.Core
             HasDunePass=dune;
             HasPortico=portico;
             HasGleanbank=glean;
-            HasGrainBank=!HasLarkspur && !HasThornstep && !HasWaypost && !glean && !produce && !rimBank && !sky && !causeway && !peat && !copse && !salt && !portico && !dune && !HasWaystation && !firebreak && !fen && !spore && !spring && !loam && !headgate && !meadow && !stubble && !river && !gorge && !wood;
+            HasGrainBank=!HasRillway && !HasLarkspur && !HasThornstep && !HasWaypost && !glean && !produce && !rimBank && !sky && !causeway && !peat && !copse && !salt && !portico && !dune && !HasWaystation && !firebreak && !fen && !spore && !spring && !loam && !headgate && !meadow && !stubble && !river && !gorge && !wood;
             HasCopseWalk=copse;
             HasPeatRim=peat;
             surfaceAccess=new HashSet<(int,int)>();

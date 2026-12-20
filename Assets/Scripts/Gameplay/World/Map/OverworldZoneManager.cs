@@ -1377,6 +1377,7 @@ namespace CavesOfOoo.Core
                 if (zone.PendingLens!=null) zone.FinishStrandline(Factory);
                 zone.FinishThornstep(this);
                 zone.FinishLarkspur(this);
+                zone.FinishRillway(this);
             }
             return accepted;
         }

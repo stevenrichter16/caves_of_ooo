@@ -224,7 +224,7 @@ namespace CavesOfOoo.Core
                 ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(owner),"Sack fill");
             else if(zone.HasWillowbank && owner.BlueprintName=="StrongBox")
                 ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(owner),"Strongbox fill");
-            else if(zone.HasPeatRim && owner.BlueprintName=="WovenBasket")
+            else if((zone.HasRillway || zone.HasPeatRim) && owner.BlueprintName=="WovenBasket")
                 ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(owner),"Basket fill");
         }
 

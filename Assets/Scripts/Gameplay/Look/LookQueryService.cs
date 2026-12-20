@@ -149,7 +149,7 @@ namespace CavesOfOoo.Core
                         if(bare) summary=log ? "A split trunk spans the pool. Water moves below the wood."
                             : stairs ? "Worn steps cut into the rock." : "Pale quartz runs through the old stone.";
                     }
-                    if (zone.HasWillowbank)
+                    if (zone.HasWillowbank || zone.HasRushPier)
                     {
                         bool bare=primary==null || !upper && primary.HasTag("Terrain");
                         string place=upper ? "River bank" : "River steps";
@@ -164,6 +164,11 @@ namespace CavesOfOoo.Core
                         header=$"[{x},{y}] {place} / {(bare ? (upper ? "cut grass" : "wood") : primary.GetDisplayName())}";
                         if(bare) summary=upper ? "Dry straw lies in the turf above the old fields."
                             : "Timber steps lead up from the fallow field.";
+                    }
+                    if (zone.HasRillway && shared && upper)
+                    {
+                        header=$"[{x},{y}] Plank crossing / {primary?.GetDisplayName() ?? "oak boards"}";
+                        if(primary==null)summary="The boards are pegged to the beams below.";
                     }
                     if (zone.HasMeadowBank)
                     {

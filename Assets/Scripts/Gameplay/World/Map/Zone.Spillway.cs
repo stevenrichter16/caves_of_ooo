@@ -21,7 +21,7 @@ namespace CavesOfOoo.Core
                 && !source.HasPart<SpatialFootprintPart>() && !source.HasPart<FiniteLiquidFilmPart>()
                 && UpperLayout!=null && UpperLayout.TrySupport(cell.X,cell.Y,out var support)
                 && support==UpperSupport.Solid && !UpperLayout.TryStair(cell.X,cell.Y,out _)
-                && (source==installingPool || GetCell(cell.X,cell.Y).Objects.Exists(e=>e.GetIntProperty(WillowMarker)>0 || SprayFoundation(GetCell(cell.X,cell.Y),e)))
+                && (source==installingPool || GetCell(cell.X,cell.Y).Objects.Exists(e=>e.GetIntProperty(RillMarker)==1 || e.GetIntProperty(WillowMarker)>0 || SprayFoundation(GetCell(cell.X,cell.Y),e)))
                 && (GetEntityCell(source)==null || GetEntityCell(source)==cell);
         }
 
@@ -49,7 +49,7 @@ namespace CavesOfOoo.Core
         // recoverable dram is drawn. Never classify other pools as turf.
         internal bool IsSpillReceiver(Entity e)
         {
-            return HasWillowbank && e.GetIntProperty(Outlet)==2 &&
+            return (HasWillowbank || HasRushPier) && e.GetIntProperty(Outlet)==2 &&
                 e.GetPart<LiquidPoolPart>() is {LiquidId:"water",Volume:>=0} pool && pool.ParentEntity==e &&
                 GetEntityCell(e) is Cell c && c.Level==WalkLevel.Ground &&
                 e.GetIntProperty(SpreadRiverMeadowBuilder.Channel)>0;

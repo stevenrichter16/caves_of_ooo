@@ -83,8 +83,8 @@ Each row came from a fresh detached world at seed 65, with normal population, in
 | (9,1) | FlowerMeadow | 1 | 0 | 0 | 0 / 0 | [Compared](../Thornstep/bells.png) | [Garden and lane](../Thornstep/README.md) |
 | (10,1) | FlowerMeadow | 0 | 0 | 0 | 0 / 0 | [Compared](../Larkspur/herbs.png) | [Dispensary](../Larkspur/README.md) |
 | (11,1) | Fallow | 1 | 0 | 0 | 0 / 0 | [Compared](../Larkspur/croft.png) | [Cave and hedge crossing](../Larkspur/README.md) |
-| (12,1) | RiverMeadow | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
-| (7,2) | Fallow | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
+| (12,1) | RiverMeadow | 1 | 0 | 0 | 0 / 0 | [Compared](../Rillway/river.png) | [Spring and farm crossing](../Rillway/README.md) |
+| (7,2) | Fallow | 1 | 0 | 0 | 0 / 0 | [Gate corrected](../Rillway/gate.png) | [Berry stand and hive walk](../Rillway/README.md) |
 | (8,2) | Hedgerow | 1 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (9,2) | OldRoad | 0 | 0 | 0 | 0 / 0 | Pending | Pending |
 | (10,2) | OldRoad | 0 | 0 | 0 | 0 / 0 | Pending | Pending |

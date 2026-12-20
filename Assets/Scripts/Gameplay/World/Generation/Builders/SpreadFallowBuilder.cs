@@ -129,6 +129,28 @@ namespace CavesOfOoo.Core
                 return Array.IndexOf(path,true)>=0;
             }
 
+            // A compulsory waypoint inside a stand can send an otherwise
+            // open lane into and back out of the same break in the hedge.
+            bool ReentersGate()
+            {
+                for(int y=2;y<H-2;y++)
+                {
+                    int left=-1,crossings=0;
+                    for(int x=2;x<W-2;x++)
+                    {
+                        int k=y*W+x;
+                        if(growth[k]?.BlueprintName=="Hedge")
+                        {
+                            if(left>=0 && x-left<=8 && crossings>1)return true;
+                            left=x;
+                            crossings=0;
+                        }
+                        else if(path[k] && path[k-W] && path[k+W])crossings++;
+                    }
+                }
+                return false;
+            }
+
             bool Paths()
             {
                 FindStops(zone,plan,island?18:9,island?17:6);
@@ -155,6 +177,15 @@ namespace CavesOfOoo.Core
                     if(!Trace(West,Near(29,9),store>=0?store:gate,gate,Near(stand+step*7,standY),East))return false;
                 }
                 FinishWalk();
+                if(!island && ReentersGate())
+                {
+                    // Rejoin the two working destinations directly. Retain
+                    // a store as a real branch instead of a second gate leg.
+                    Array.Clear(path,0,path.Length);
+                    if(!Trace(West,East))return false;
+                    Branch(Stop(34,12,25,42,9,16,"Sack"));
+                    FinishWalk();
+                }
                 return true;
             }
 
