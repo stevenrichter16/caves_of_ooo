@@ -459,6 +459,60 @@ namespace CavesOfOoo.Tests.Presentation.Rendering
         }
 
         [Test]
+        public void ApprovedWeaponsMeetAndReleaseTheTargetInEveryDirection(
+            [Values("Hatchet", "Dagger", "Spear")] string blueprint,
+            [NUnit.Framework.Range(0,7)] int direction)
+        {
+            var (dx,dy) = new[] { (0,-1),(1,-1),(1,0),(1,1),(0,1),(-1,1),(-1,0),(-1,-1) }[direction];
+            using var f = new MeleeFixture();
+            var v = ToolFieldGuide.ResolveMeleeWeapon(f.EquipWeapon(blueprint));
+            var foe = f.SpawnFoe(8+dx,9+dy);
+            foe.AddPart(new MaterialPart { MaterialID="Flesh", MaterialTagsRaw="Organic" });
+            var flipped = f.Body.flipX;
+            EntityVisualHooks.EmitAttack(f.Player,foe,f.Zone);
+            EntityVisualHooks.EmitDamage(foe,f.Player,f.Zone,3,false);
+            var art = ReadField<object>(f.Actors,"_work");
+            Vector2 Point(string field) => ReadField<Vector2>(art,field);
+            float Depth() => blueprint == "Hatchet" ? LodgeDepth(art) : ThrustDepth(art);
+            var contact = SecondsAt(v,v.Contact);
+            var total = SecondsAt(v,1) + ExtraLodgedSeconds(v);
+            float maximum = 0, elapsed = 0;
+            void Sample(float at)
+            {
+                f.Tick(at-elapsed);
+                elapsed = at;
+                Assert.IsTrue(f.Actors.IsMeleeSwingActive);
+                AssertMeleeFacing(f, dx == 0 && dy == -1);
+                if (dx != 0) Assert.AreEqual(dx < 0,f.Body.flipX);
+                if (blueprint == "Hatchet")
+                {
+                    Assert.That(Vector2.Distance(Point("shoulder"),Point("chopElbow")), Is.EqualTo(4.5f).Within(.02f));
+                    Assert.That(Vector2.Distance(Point("chopElbow"),Point("chopHand")), Is.EqualTo(4.5f).Within(.02f));
+                }
+                else AssertArticulatedArms(art);
+                if (blueprint == "Spear")
+                {
+                    var shaft = Point("meleeEdge") - Point("farHand");
+                    var grip = Point("farHand") - Point("meleeHand");
+                    Assert.Greater(grip.magnitude,1f);
+                    Assert.Greater(Vector2.Dot(shaft.normalized,grip.normalized),.999f);
+                }
+                if (at < contact) Assert.AreEqual(0,Depth());
+                maximum = Mathf.Max(maximum, Depth());
+            }
+            for (float at = 1f/60; at < contact; at += 1f/60) Sample(at);
+            Sample(contact + .0001f);
+            AssertContact(f,v);
+            for (float at = contact+1f/60; at < total-.001f; at += 1f/60) Sample(at);
+            Assert.Greater(maximum,blueprint == "Hatchet" ? 1f : 2f);
+            Assert.AreEqual(0,Depth());
+            f.Tick(total-elapsed+.002f);
+            Assert.IsFalse(f.Actors.IsMeleeSwingActive);
+            Assert.AreEqual(flipped,f.Body.flipX);
+            Assert.AreEqual((8,9),f.Zone.GetEntityPosition(f.Player));
+        }
+
+        [Test]
         public void MovingDefenderReleasesTheHeldHatchet()
         {
             using var f = new MeleeFixture();
