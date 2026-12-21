@@ -389,11 +389,22 @@ def palette_for(code):
     return pal
 
 def already_drawn():
-    """Items some flat catalog already names keep their approved art: never indexed here."""
+    """Keep dedicated art with its catalog. Match FlatPixelItemIconsTests."""
     import glob
-    src = "".join(open(f).read() for f in glob.glob(os.path.join(ROOT, "Assets", "Scripts", "Presentation", "Rendering", "FlatPixel*.cs"))
-                  if not f.endswith("FlatPixelWildFaunaCatalog.cs"))
-    return set(re.findall(r'"([A-Z][A-Za-z0-9]+)"', src))
+    # A fallback lamp and local windfall still need portable icons.
+    local_uses = {
+        ("FlatPixelFallbackCatalog.Fixtures.cs", "PeatlanternCup"),
+        ("FlatPixelGrovelandsMaterialsCatalog.Windfall.cs", "Starapple"),
+    }
+    named = set()
+    for path in glob.glob(os.path.join(ROOT, "Assets", "Scripts", "Presentation", "Rendering", "FlatPixel*.cs")):
+        file = os.path.basename(path)
+        if file == "FlatPixelWildFaunaCatalog.cs":
+            continue
+        with open(path, encoding="utf-8") as source:
+            names = re.findall(r'"([A-Z][A-Za-z0-9]+)"', source.read())
+        named.update(name for name in names if (file, name) not in local_uses)
+    return named
 
 WARM_OUTLINE = (52, 46, 37, 255)   # the approved opening chest and barrel outline
 FRAME_H, FLOOR_ROW = 24, 22         # 16x24 cells; small things rest on row 22, where the player stands

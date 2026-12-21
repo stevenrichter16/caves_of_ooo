@@ -37,6 +37,8 @@ namespace CavesOfOoo.Core
             ConversationActions.RegisterRequired("StillleafArchive", (speaker, player, command) =>
                 TryConversation(speaker, player, command) ? null : "stillleaf_archive_unavailable");
             ConversationPredicates.Register("IfStillleafArchiveCan", CanConversation);
+            ConversationPredicates.Register("IfStillleafPromise", (_, player, value) =>
+                player != null && value == StillleafSaltVault.Promise(player));
             // Bootstrap loads every file under these folders; detached contexts
             // (tests, saves loaded before bootstrap) load the chain's own files.
             if (ConversationLoader.Get(ConversationId) == null)

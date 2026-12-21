@@ -469,6 +469,14 @@ namespace CavesOfOoo.Rendering
             return tile != null;
         }
 
+        // Delivery fixes the original book in place at Quillhold. Its cover stays the same.
+        static bool SealedRegister(Zone zone, Entity owner, PhysicsPart physics)
+            => owner.BlueprintName == StillleafArchive.RegisterBlueprint && owner.ID == StillleafArchive.RegisterId
+                && zone.ZoneID == StillleafArchiveContent.QuillholdZoneId && !physics.Solid && owner.HasTag("Item")
+                && Owned<StillleafRegisterPart>(owner) != null
+                && zone.GetEntityCell(owner) is { IsVisible: true, Explored: true } cell
+                && FlatPixelFallbackCatalog.CurrentOwner(zone, cell, owner, out _);
+
         public bool TryResolve(Zone zone, Entity owner, out Tile tile)
         {
             tile = null;
@@ -478,10 +486,11 @@ namespace CavesOfOoo.Rendering
             var r = Owned<RenderPart>(owner); var p = Owned<PhysicsPart>(owner);
             if (ItemRole(owner.BlueprintName, out var itemRow) && !UpperRole(owner.BlueprintName, out _))
             {
-                // An item lying where it fell: takeable, not carried or worn, canonical, untinted.
+                // Only canonical, untinted items on the ground.
                 if (r == null || !r.Visible || r.RenderString != glyph || r.ColorString != color
                     || !string.IsNullOrEmpty(r.BackgroundColor) || !string.IsNullOrEmpty(r.VisualID) || !string.IsNullOrEmpty(r.VisualVariant)
-                    || p == null || !p.Takeable || p.InInventory != null || p.Equipped != null || owner.HasTag("Creature") || owner.HasTag("Player")
+                    || p == null || (!p.Takeable && !SealedRegister(zone, owner, p))
+                    || p.InInventory != null || p.Equipped != null || owner.HasTag("Creature") || owner.HasTag("Player")
                     || Owned<StatusEffectsPart>(owner)?.GetRenderColorOverride() != null) return false;
                 tile = AssemblyItemTile(owner,itemRow); return tile != null;
             }

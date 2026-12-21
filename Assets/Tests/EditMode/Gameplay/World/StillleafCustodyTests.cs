@@ -4,6 +4,7 @@ using CavesOfOoo.Core.Inventory.Commands;
 using CavesOfOoo.Data;
 using CavesOfOoo.Diagnostics;
 using CavesOfOoo.Storylets;
+using CavesOfOoo.Rendering;
 using NUnit.Framework;
 
 namespace CavesOfOoo.Tests
@@ -78,6 +79,36 @@ namespace CavesOfOoo.Tests
         // ════════════════════════════════════════════════════════════
         //   Deliver to Quillhold
         // ════════════════════════════════════════════════════════════
+
+        [TestCase(StillleafSaltVault.TermsAgreed, "agreed to file", "promised to file")]
+        [TestCase(StillleafSaltVault.TermsBargained, "custody open", "promised to bring")]
+        [TestCase(StillleafSaltVault.TermsRefused, "declined", "Here is")]
+        [TestCase(0, null, "Here is")]
+        public void TheTravelerCanRecallTheirOwnTermsBeforeDelivery(int terms, string reminder, string offer)
+        {
+            AtCustodyStage(); Go(quillhold, searcher); CarryRegister();
+            if (terms != 0) player.SetIntProperty(StillleafSaltVault.Terms, terms);
+            var journal = StoryletPart.Current;
+            string Note(StoryletPart source) => QuestLogStateBuilder.Build(source).Active.Single().CurrentObjectives.Single().Text;
+            var other = new StoryletPart();
+            other.StartQuest(new QuestState { QuestId = StillleafArchiveContent.QuestId, CurrentStageIndex = 3 });
+            var note = Note(journal);
+            StringAssert.Contains("resealed", note);
+            if (reminder == null) Assert.AreEqual(Note(other), note);
+            else
+            {
+                StringAssert.Contains(reminder, note);
+                StringAssert.DoesNotContain(reminder, Note(other));
+            }
+            Assert.True(ConversationManager.StartConversation(searcher, player));
+            var row = ConversationManager.VisibleChoices.Single(c => c.Target == "Delivered");
+            StringAssert.Contains(offer, row.Text);
+            ConversationManager.EndConversation();
+            Assert.AreSame(register, StillleafCustody.CarriedRegister(player));
+            Assert.Zero(player.GetIntProperty(StillleafCustody.Outcome));
+            Assert.AreEqual(terms, player.GetIntProperty(StillleafSaltVault.Terms));
+            Assert.Zero(Rep(StillleafCustody.CurationFaction));
+        }
 
         [Test]
         public void DeliverToQuillhold_SealsTheRegisterBesideHollin_PaysRecension_AndCompletesTheJournal()

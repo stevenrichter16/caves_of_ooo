@@ -149,6 +149,8 @@ All execution in the independent clone; the user's editor stays open. Guard chec
 
 **Status:** shipped. RED gate `SA4-red` (CS0103, `StillleafCustody` did not exist); focused GREEN `SA4-green` 887/888, the one failure a self-contradictory setup of mine (below); full EditMode suite in the clone: 15,083 tests, 15,083 passed (`SA4-full`).
 
+At custody, the journal remembers the bearer’s own terms. The offer at Quillhold distinguishes a promise to file from a promise to bring the book. The sealed original keeps its portable book art. [Field trials](Verification/FirstTenHours/Promise.md).
+
 **What the player can now do.** With the register in hand — or deliberately left inside — the player enacts one of the three testimonies, physically and once:
 - **Deliver it to Quillhold.** Through Hollin's conversation the register leaves the pack and lies sealed at her desk (`Takeable` off, "(sealed)" in its name, examine text saying who sealed it and that nobody will say what the entries said). Standing with the Recension rises by 10. If Curation was promised the record, that promise is broken in words and in standing: −10 for *agreed*, −4 for *custody not promised*, nothing if nothing was promised or the request was refused.
 - **File it at the Salt-Vault.** Through the Indexer's conversation it goes into the salt file beside its keeper, unread; the drawer locks again; Curation standing rises by 10. Hollin promised nothing for its absence and loses nothing.

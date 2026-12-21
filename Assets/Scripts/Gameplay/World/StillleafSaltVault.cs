@@ -38,6 +38,23 @@ namespace CavesOfOoo.Core
 
         public static bool Owns(string command) => command == "retrieve" || command == "agree" || command == "bargain" || command == "refuse";
 
+        // Only the bearer is recalling these words. The Searcher has no
+        // account of what was said in another settlement until told.
+        internal static string Promise(Entity bearer) => bearer?.GetIntProperty(Terms) switch
+        {
+            TermsAgreed => "file",
+            TermsBargained => "visit",
+            _ => "none"
+        };
+
+        public static string CustodyReminder(Entity bearer) => bearer?.GetIntProperty(Terms) switch
+        {
+            TermsAgreed => "You agreed to file the register unread at the Salt-Vault. ",
+            TermsBargained => "You promised to bring it to the Salt-Vault and left custody open. ",
+            TermsRefused => "You declined the Indexer's terms. ",
+            _ => string.Empty
+        };
+
         public static Entity FindCabinet(Zone zone)
         {
             if (zone == null) return null;

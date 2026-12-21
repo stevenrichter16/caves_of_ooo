@@ -110,6 +110,9 @@ namespace CavesOfOoo.Rendering
                                 }
 
                                 string text = o.Text;
+                                if (!done && s.QuestId == StillleafArchiveContent.QuestId && o.ID == "choose"
+                                    && part == StoryletPart.Current && narrativeState == NarrativeStatePart.Current)
+                                    text = StillleafSaltVault.CustodyReminder(StoryletPart.LocalPlayer) + text;
                                 if (!done && reading?.Id == o.ID)
                                 {
                                     string issuer = concern.PersonalGiver ? part.GetClosure(s.QuestId)?.GiverName : null;
