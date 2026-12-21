@@ -236,7 +236,7 @@ namespace CavesOfOoo.Tests
             for (int x = 1; x < Zone.Width - 1; x++)
                 for (int y = 1; y < Zone.Height - 1; y++)
                     if (FishPond.StructuralAt(zone, x, y) == null && FishPond.TryFind(zone, x, y, out _)
-                        && zone.GetCell(x, y) is { IsInterior: false } dry
+                        && zone.GetCell(x, y) is { IsInterior: false, IsFoundation: false } dry
                         && !dry.Occupants.Any(item => item.GetPart<PhysicsPart>() is { Solid: true }))
                         return (x, y);
             return null;

@@ -111,7 +111,7 @@ namespace CavesOfOoo.Core
         /// <summary>Provisional caps (design section 5.4): profile before raising.</summary>
         public const int ZoneCap = 8, WorldCap = 32;
         public const int PanelZoneCap = 48, PanelWorldCap = 192;
-        public const string DoorAccess = "door-access";
+        public const string DoorAccess = "door-access", Foundation = "foundation";
         public const string Passage = "keep-passage", PanelLimit = "panel-limit", OutOfSight = "out-of-sight";
 
         public static PlacementResult Evaluate(OverworldZoneManager manager, Zone zone, int x, int y, PlacementSpec spec,
@@ -185,8 +185,7 @@ namespace CavesOfOoo.Core
                 if (!intake)
                 {
                     // 2–4. Open, empty ground with clear neighbours.
-                    if (!GroundIsOpen(zone, cell, fixture)) result.Reasons.Add(Ground);
-                    if (Occupied(cell, fixture)) result.Reasons.Add(CellOccupied);
+                    CheckGround(zone, cell, fixture, result);
                     if (panel)
                     {
                         if (result.Ok && PackableFixturePart.IsDoorway(fixture))
@@ -238,8 +237,7 @@ namespace CavesOfOoo.Core
 
             var source = FindPumpIntakeSource(zone, bank);
             result.PumpIntakeSource = source;
-            if (!GroundIsOpen(zone, bank, fixture)) result.Reasons.Add(Ground);
-            if (Occupied(bank, fixture)) result.Reasons.Add(CellOccupied);
+            CheckGround(zone, bank, fixture, result);
             if (!NeighboursOpen(zone, bank.X, bank.Y, false, fixture, false, source == null ? null : zone.GetEntityCell(source), out _))
                 result.Reasons.Add(OpenNeighbours);
             if (source == null) result.Reasons.Add(ClassSpecific);
@@ -293,6 +291,15 @@ namespace CavesOfOoo.Core
                 if (o.GetPart<DoorPart>()?.IsClosed == true || o.GetPart<SealedLibraryBarrierPart>()?.IsClosed == true) return true;
             }
             return false;
+        }
+
+        static void CheckGround(Zone zone, Cell cell, Entity fixture, PlacementResult result)
+        {
+            // A solid support keeps its terrain for drawing, but Zone.AddEntity
+            // cannot put anything there. A span can still have usable ground below.
+            if (cell.IsFoundation) result.Reasons.Add(Foundation);
+            else if (!GroundIsOpen(zone, cell, fixture)) result.Reasons.Add(Ground);
+            if (Occupied(cell, fixture)) result.Reasons.Add(CellOccupied);
         }
 
         /// <summary>Open ground: a hazard-free cell with at least one terrain object, none of them solid or the public route. Other occupants are the occupancy rule's business.</summary>

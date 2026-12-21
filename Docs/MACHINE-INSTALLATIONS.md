@@ -1,5 +1,7 @@
 # Machine installations: marker, retention, registry, placement
 
+**Cascade shores.** A solid support can show the same pink stone as the open bank next to it. Placement checks foundations before transfer. A visible footing can explain a disabled directional action while another bank still offers the trap. An overhead span alone does not exclude the ground underneath. The packed guide points to the near and outer basins, Sill’s awning seller and the danger of a dive. [Ordinary basin comparison](Verification/FirstTenHours/Shore.md)
+
 Living record for slices S1, S2, S6 and S7 of the machine architecture spec (`MACHINE-ARCHITECTURE-SPEC.md`, copied from the
 session design `ARCHITECTURE-SPEC.md` on acceptance). Standing direction: compose machines from Parts and shared contracts, put
 usable machines in every town and village, keep ordinary convenience, keep saves additive. The user's twelve-machine pitch is in

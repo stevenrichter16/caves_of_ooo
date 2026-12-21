@@ -223,6 +223,14 @@ namespace CavesOfOoo.Core
                 MorrowfastContent.EnsureRegistered();
                 RestoreInteriors(zone);
                 NameTerrain(zone, MorrowfastSceneDefinition.Load());
+                RefreshGuestBed("guest-bed-west", "A separate paid bed with a green cover, blanket and wooden frame.");
+                RefreshGuestBed("guest-bed-east", "The second bed is its own owner; booking or moving one bed does not change the other.");
+                void RefreshGuestBed(string id, string previous)
+                {
+                    var text = FindOwner(zone, id)?.GetPart<ExaminablePart>();
+                    if (text?.Text == previous && MorrowfastSceneDefinition.Load()?.FindOwner(id)?.description is string current)
+                        text.Text = current;
+                }
                 bool habitatComplete = MorrowfastFaunaPart.EnsureHabitat(zone);
                 DryHemServingPart.Ensure(zone);
                 MorrowfastContent.EnsureSecondBowl(zone);

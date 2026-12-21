@@ -437,6 +437,26 @@ namespace CavesOfOoo.Tests
             Assert.IsTrue(Talk("farra-sprig", "report-supper")); Assert.IsTrue(StoryletPart.Current.IsQuestCompleted(MorrowfastQuests.SupperQuestId));
             Assert.IsFalse(Act("guest-stool-south", MorrowfastQuests.MoveStoolCommand, out labor)); Assert.AreEqual(0, labor);
         }
+        [TestCase("guest-bed-east")]
+        [TestCase("guest-bed-west")]
+        public void GuestBedsExplainOneFreeServiceAndKeepPlayerNotes(string id)
+        {
+            var bed = Approach(id);
+            var rows = WorldInteractionSystem.GatherActions(bed, player);
+            Assert.True(rows.Any(a => a.Command == MorrowfastQuests.RestCommand && a.Display.Contains("free")));
+            Assert.True(rows.Any(a => a.Command == MorrowfastQuests.RestNextBandCommand));
+            Assert.False(rows.Any(a => a.Name == "Sleep" || a.Name == "SleepNextBand"));
+            var text = bed.GetPart<ExaminablePart>();
+            StringAssert.Contains("free", text.Text);
+            text.Text = id == "guest-bed-west" ? "A separate paid bed with a green cover, blanket and wooden frame."
+                : "The second bed is its own owner; booking or moving one bed does not change the other.";
+            MorrowfastSceneRuntime.UpgradeCachedZone(zone, factory);
+            StringAssert.Contains("free", text.Text);
+            text.Text = "A borrowed blanket.";
+            MorrowfastSceneRuntime.UpgradeCachedZone(zone, factory);
+            Assert.AreEqual("A borrowed blanket.", text.Text);
+        }
+
         [Test] public void GuestRestUsesNativeHealingAndHostileRefusalWithoutChargingMoney()
         {
             var previousClock = TurnManager.Active;

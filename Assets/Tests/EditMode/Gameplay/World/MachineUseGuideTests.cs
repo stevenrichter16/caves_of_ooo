@@ -548,6 +548,8 @@ namespace CavesOfOoo.Tests
             var carried = ExamineDocumentBuilder.BuildInventory(Carry("CampFishTrap"), Actor);
             Assert.That(Section(carried, UseGuides.Heading).OverviewText, Does.Contain("Choose Set down from your pack")
                 .And.Contain("cascade basin").And.Contain("Take the fish").And.Not.Contain("Press C toward open ground"));
+            Assert.That(Section(carried, UseGuides.Heading).OverviewText, Does.Contain("northwest of Morrowfast")
+                .And.Contain("shadow").And.Contain("outer").And.Contain("Sill"));
             var awning = Standing("CampAwning"); var a = Guide(awning); int reach = System.Math.Min(awning.GetPart<ShadePart>().Radius, ShadePart.MaxRadius);
             StringAssert.Contains("within " + reach + " of it", Line(a, "How to use")); StringAssert.Contains("every " + BeatingGlareSystem.ExposureTurnsPerStack + " turns", Line(a, "Cost and limits"));
         }

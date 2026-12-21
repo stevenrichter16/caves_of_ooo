@@ -43,6 +43,8 @@ namespace CavesOfOoo.Core
         {
             if (code == PlacementCheck.OpenNeighbours && PlacementCheck.CompactKind(kit?.Kind))
                 return "Leave a clear working side. A timber panel or three visible stone walls in a row can form the back.";
+            if (code == PlacementCheck.Foundation && kit?.GroundClass is PlacementCheck.ShoreGround or PlacementCheck.IntakeGround)
+                return "A support fills this spot. Try a clear stretch of bank beside the water.";
             if (code == PlacementCheck.ClassSpecific && kit?.GroundClass == PlacementCheck.ShoreGround)
                 return "It needs open ground right beside water it can fish: a wide pool of falling water, such as a cascade basin.";
             if (kit?.GroundClass == PlacementCheck.IntakeGround && code is PlacementCheck.ClassSpecific or PlacementCheck.OpenNeighbours)
@@ -83,6 +85,7 @@ namespace CavesOfOoo.Core
                 case PlacementCheck.ColumnPending: return "Nothing can be set down underground yet.";
                 case PlacementCheck.UnsupportedZone: return "Nothing can be set down here.";
                 case NoTraySite: return "No open spot near a visible source. Move closer to a vent or use Set down to place a tray by hand.";
+                case PlacementCheck.Foundation: return "A support fills this spot. Choose open ground nearby.";
                 case PlacementCheck.Ground: return "The ground here will not hold it.";
                 case PlacementCheck.CellOccupied: return "That spot is occupied. Choose clear ground nearby.";
                 case PlacementCheck.Passage: return "Leave a way around the wall and space to use nearby equipment.";
@@ -110,7 +113,7 @@ namespace CavesOfOoo.Core
         // ── rows ──
 
         /// <summary>Called from the fixture's own Part. A carried kit offers "set down" in the pack menu; a standing, player-held fixture offers "take up" and "hand over" to an adjacent actor.</summary>
-        public static void AddActions(Entity actor, Entity fixture, InventoryActionList actions)
+        public static void AddActions(Entity actor, Entity fixture, InventoryActionList actions, Cell worldToolCell = null)
         {
             if (actions == null || actor == null || fixture == null) return;
             var zone = actor.SpatialZone; var part = fixture.GetPart<PackableFixturePart>();
@@ -120,7 +123,7 @@ namespace CavesOfOoo.Core
             if (!standing)
             {
                 if (installable != null && !installable.IsLoose) return;
-                AddSetDownRows(actor, fixture, zone, part, actions);
+                AddSetDownRows(actor, fixture, zone, part, actions, worldToolCell);
                 return;
             }
             if (!IsPlayerHeld(fixture)) return;
@@ -391,7 +394,7 @@ namespace CavesOfOoo.Core
             }
         }
 
-        static void AddSetDownRows(Entity actor, Entity kit, Zone zone, PackableFixturePart part, InventoryActionList actions)
+        static void AddSetDownRows(Entity actor, Entity kit, Zone zone, PackableFixturePart part, InventoryActionList actions, Cell worldToolCell)
         {
             var pack = actor.GetPart<InventoryPart>();
             if (pack == null || !pack.Objects.Contains(kit)) return;
@@ -406,7 +409,15 @@ namespace CavesOfOoo.Core
                 int x = origin.X + d.x, y = origin.Y + d.y;
                 if (!RouteWorkMenu.Visible(zone.GetCell(x, y))) fullView = false;
                 var result = batch.Evaluate(x, y, def.Spec, kit, requireVisibleIntake: true);
-                if (!result.Ok) { if (firstReason == null) firstReason = result.First; continue; }
+                if (!result.Ok)
+                {
+                    firstReason ??= result.First;
+                    // Explain an otherwise usable spot only when the player points at it.
+                    if (result.First == PlacementCheck.Foundation && result.Others == 0
+                        && worldToolCell == zone.GetCell(x, y) && RouteWorkMenu.Visible(worldToolCell))
+                        actions.AddDisabled("SetDownFixture", "set down " + d.label, result.First, Reason(result.First, def), '\0', 17).AtCell(x, y);
+                    continue;
+                }
                 legal++;
                 string hint;
                 if (tray)

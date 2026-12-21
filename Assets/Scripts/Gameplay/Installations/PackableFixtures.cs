@@ -375,9 +375,9 @@ namespace CavesOfOoo.Core
             if (Kind == CampKinds.Guard) ParentEntity?.GetPart<FieldSiteDefensePart>()?.AddSparAction(actor, zone, rows);
         }
 
-        void AddActions(Entity actor, Zone zone, InventoryActionList rows, bool retain)
+        void AddActions(Entity actor, Zone zone, InventoryActionList rows, bool retain, Cell worldToolCell = null)
         {
-            HeldFixtureActions.AddActions(actor, ParentEntity, rows);
+            HeldFixtureActions.AddActions(actor, ParentEntity, rows, worldToolCell);
             if (SupportsGuardAssignment) FieldSiteAssignments.AddActions(actor, ParentEntity, actor?.SpatialZone, rows);
             if (SupportsPickupPlan) FieldPickupPlanPart.AddActions(actor, ParentEntity, actor?.SpatialZone, rows);
             if (Kind == CampKinds.Bench)
@@ -419,7 +419,8 @@ namespace CavesOfOoo.Core
             if (e.ID == "GetInventoryActions")
             {
                 var actor = e.GetParameter<Entity>("Actor");
-                AddActions(actor, PreparationActions.ZoneFor(e, actor), e.GetParameter<InventoryActionList>("Actions"), retain: true);
+                AddActions(actor, PreparationActions.ZoneFor(e, actor), e.GetParameter<InventoryActionList>("Actions"),
+                    retain: true, worldToolCell: e.GetParameter<Cell>("WorldToolCell"));
                 return true;
             }
             if (e.ID == "InventoryAction")

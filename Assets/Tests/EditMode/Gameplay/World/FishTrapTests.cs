@@ -1333,6 +1333,58 @@ namespace CavesOfOoo.Tests
             Assert.False(PackableFixturePart.IsInertKit(kit), "and it stands, fishing");
         }
 
+        Entity AtSprayfallBank(int x)
+        {
+            using (var scope = new DensityLootTestScope())
+            {
+                manager = OverworldZoneManager.CreateDetached(scope.Factory, 196660964, true);
+                manager.SetActiveZone("Overworld.2.5.0");
+            }
+            Assert.True(Zone.RemoveEntity(Actor));
+            Zone = wild = SettlementRuntime.ActiveZone = manager.ActiveZone;
+            Assert.True(wild.HasSprayfall);
+            Assert.True(wild.AddEntity(Actor, x, 12));
+            for (int i = x - 1; i <= x + 1; i++)
+                for (int j = 11; j <= 13; j++)
+                    wild.GetCell(i, j).IsVisible = wild.GetCell(i, j).Explored = true;
+            return Carry("CampFishTrap");
+        }
+
+        [TestCase(40)]
+        [TestCase(38)]
+        public void SprayfallSupportExplainsTheBlockedBankInTheCellMenu(int x)
+        {
+            var kit = AtSprayfallBank(x);
+            Assert.True(wild.GetCell(x, 11).IsFoundation);
+            var row = CellMenu(x, 11).Single(a => a.Name == "SetDownFixture" && a.Via == kit);
+            Assert.True(row.IsDisabled, row.Display);
+            Assert.That(row.DisabledReason, Does.Contain("support").And.Contain("bank"));
+            Assert.False(SetDownRows(kit).Any(r => Dir(r) == "north"));
+            Assert.Contains(kit, Pack.Objects);
+        }
+
+        [Test] public void SprayfallSupportRejectsAnOldSetDownCommandWithTheSameAdvice()
+        {
+            var kit = AtSprayfallBank(40);
+            int tick = Clock.TickCount;
+            Assert.False(Act(kit, $"SetDown|{wild.ZoneID}|40|12|40|11|{kit.ID}"));
+            Assert.That(string.Join(" ", MessageLog.GetRecent(2)), Does.Contain("support").And.Contain("bank"));
+            Assert.AreEqual(tick, Clock.TickCount);
+            Assert.Contains(kit, Pack.Objects);
+            Assert.IsNull(wild.GetEntityCell(kit));
+        }
+
+        [Test] public void SprayfallFirstOpenBankTakesTheTrapButMoveCannotUseTheSupport()
+        {
+            var kit = AtSprayfallBank(37);
+            var row = CellMenu(37, 11).Single(a => a.Name == "SetDownFixture" && a.Via == kit);
+            Assert.False(row.IsDisabled);
+            Assert.True(ChooseRow(row, 37, 11), string.Join(" ", MessageLog.GetRecent(3)));
+            Assert.AreSame(wild.GetCell(37, 11), wild.GetEntityCell(kit));
+            Assert.False(HeldFixtureActions.CanMoveTo(Actor, kit, wild, 38, 11, out var code));
+            StringAssert.Contains("support", HeldFixtureActions.Reason(code));
+        }
+
         [Test] public void AwayFromFishableWaterTheSetDownRowSaysWhatTheTrapNeeds_NotJustThatTheGroundIsWrong()
         {
             wild.RemoveEntity(Actor); Assert.True(wild.AddEntity(Actor, 5, 5)); var kit = Carry("CampFishTrap");
