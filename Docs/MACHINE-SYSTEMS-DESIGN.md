@@ -847,6 +847,11 @@ The source keeps its ordinary local conditions and finite yield. The action
 keeps the hatchet and checks the same tool through completion. Already loose
 timber remains ordinary pickup stock.
 
+In the player's pack, picking up another wood-cutting tool leaves a
+single tool separate and usable. Shop stock still stacks. At a timber
+source an eligible bundle in an older pack points to **Separate one**.
+Separating the tool costs no turn and does not repair it.
+
 Dead trees yield two timber and hollow logs yield one when chopped. Chopping
 removes the obstacle and spills the log’s existing contents on its tile.
 The spill keeps each item and stack intact, even with a full pack. A failed

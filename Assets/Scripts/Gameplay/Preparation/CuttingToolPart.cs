@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using CavesOfOoo.Core.Inventory;
+using CavesOfOoo.Core.Inventory.Commands;
 using CavesOfOoo.Core.Anatomy;
 
 namespace CavesOfOoo.Core
@@ -185,6 +186,8 @@ namespace CavesOfOoo.Core
             if (WoodStock)
             {
                 bool carried = UseGuides.CarriedBy(context.Viewer, owner);
+                if (carried && MaterialCuttingWorkReceipt.CanSeparateWoodTool(context.Viewer, owner, context.Zone))
+                    guide.WhyNot = MaterialCuttingWorkReceipt.SeparateWoodTool;
                 bool ready = carried && MaterialCuttingWorkReceipt.Usable(context.Viewer, owner, context.Zone, woodStock: true);
                 string nearby = ready ? TimberGuide(context.Viewer, context.Zone) : null;
                 var barrier = ready ? BarrierChoices(context.Viewer, context.Zone).FirstOrDefault() : null;
@@ -295,7 +298,14 @@ namespace CavesOfOoo.Core
         }
         static BodyPart[] Slots(Entity actor,Entity item)=>actor.GetPart<Body>()?.GetParts().Where(p=>p._Equipped==item).ToArray()??Array.Empty<BodyPart>();
         static string[] Keys(InventoryPart pack,Entity item)=>pack.EquippedItems.Where(p=>p.Value==item).Select(p=>p.Key).OrderBy(k=>k,StringComparer.Ordinal).ToArray();
-        static bool Available(Entity actor,Entity source,Entity item,Zone zone,bool woodStock)
+        internal const string SeparateWoodTool = "Open the hatchets in your pack and choose Separate one.";
+
+        internal static bool CanSeparateWoodTool(Entity actor, Entity tool, Zone zone)
+            => tool?.GetPart<StackerPart>() is { StackCount: > 1 } stack && stack.StackCount <= stack.MaxStack
+                && Available(actor, null, tool, zone, woodStock: true, bundle: true)
+                && new SeparateOneCommand(tool).Validate(new InventoryContext(actor, zone)).IsValid;
+
+        static bool Available(Entity actor,Entity source,Entity item,Zone zone,bool woodStock, bool bundle = false)
         {
             var pack=actor?.GetPart<InventoryPart>();var p=item?.GetPart<PhysicsPart>();
             var cutting=item?.GetPart<CuttingToolPart>();
@@ -306,7 +316,7 @@ namespace CavesOfOoo.Core
                 || item.Parts.Count(v=>v is CuttingToolPart)!=1 || cutting?.ParentEntity!=item
                 || !(woodStock ? cutting.WoodStock : cutting.FlexibleStock) || item.HasEffect<BrokenEffect>()
                 || CombatSystem.IsDeathHandled(item) || item.GetStat("Hitpoints")!=null && item.GetStatValue("Hitpoints")<=0
-                || (item.GetPart<StackerPart>()?.StackCount??1)!=1
+                || !bundle && (item.GetPart<StackerPart>()?.StackCount??1)!=1
                 || (item.GetPart<StackerPart>()?.MaxStack??1)<1
                 || item.GetPart<DestructiblePart>() is DestructiblePart d && (d.Gone || d.HP<=0))return false;
             var limbs=Slots(actor,item);var keys=Keys(pack,item);int copies=pack.Objects.Count(e=>e==item);

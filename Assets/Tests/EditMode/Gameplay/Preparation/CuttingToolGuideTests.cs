@@ -18,6 +18,51 @@ namespace CavesOfOoo.Tests
         }
         static bool Cut(InventoryAction row) => row.Command?.StartsWith("CutBarrier|", StringComparison.Ordinal) == true;
 
+        [Test]
+        public void SpareHatchetPreservesTheWorkingToolAndTheIdentityOfBothDrops()
+        {
+            var first = Carry("Hatchet");
+            var tree = Place("Tree");
+            var chop = Actions(first).Single(row => row.Command.StartsWith("CutTimber|"));
+            int before = Pack.GetCarriedWeight();
+            var spare = Carry("Hatchet");
+            Assert.True(Pack.Objects.Contains(spare));
+            Assert.AreEqual(before * 2, Pack.GetCarriedWeight());
+            Assert.AreEqual(1, first.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(1, spare.GetPart<StackerPart>().StackCount);
+            Assert.True(spare.ApplyEffect(new BrokenEffect()));
+            Assert.False(Actions(tree).Single(row => row.Name == "Harvest").IsDisabled);
+            Assert.True(Act(first, chop.Command));
+            Assert.AreEqual(3, PackCount("SalvagedTimber"));
+            Assert.True(spare.HasEffect<BrokenEffect>());
+            Assert.AreEqual(2, PackCount("Hatchet"));
+            Carry("Dagger"); Carry("Dagger");
+            Assert.AreEqual(2, Pack.Objects.Single(e => e.BlueprintName == "Dagger").GetPart<StackerPart>().StackCount);
+        }
+
+        [TestCase(2)] [TestCase(3)]
+        public void ExistingHatchetBundleExplainsSeparationWithoutCuttingOrSpending(int count)
+        {
+            var pair = Stock("Hatchet", count);
+            var tree = Place("Tree");
+            int before = Pack.GetCarriedWeight();
+            var row = Actions(tree).Single(a => a.Name == "Harvest");
+            Assert.True(row.IsDisabled);
+            StringAssert.Contains("Separate one", row.DisabledReason);
+            StringAssert.Contains("Separate one", Guide(pair));
+            Assert.AreEqual(count, pair.GetPart<StackerPart>().StackCount);
+            Assert.False(tree.GetPart<HarvestablePart>().Harvested);
+            Assert.AreEqual(before, Pack.GetCarriedWeight());
+            var split = new CavesOfOoo.Core.Inventory.Commands.SeparateOneCommand(pair);
+            Assert.True(InventorySystem.ExecuteCommand(split, Actor, Zone).Success);
+            Assert.AreEqual(before, Pack.GetCarriedWeight());
+            Assert.False(Actions(tree).Single(a => a.Name == "Harvest").IsDisabled);
+            Assert.AreSame(pair, Pack.Objects.Single(e => e == pair));
+            Assert.AreEqual(1, split.SeparatedItem.GetPart<StackerPart>().StackCount);
+            Assert.True(pair.ApplyEffect(new BrokenEffect()));
+            StringAssert.DoesNotContain("Separate one", Guide(pair));
+        }
+
         [TestCase("VineWall", false)] [TestCase("VineWall", true)]
         [TestCase("Hedge", false)] [TestCase("Hedge", true)]
         public void HatchetMakesOneCutOnExactlyOnePlantBarrier(string blueprint, bool fromPack)

@@ -35,6 +35,12 @@ namespace CavesOfOoo.Core
         private bool NeedsHatchet => YieldBlueprint == "SalvagedTimber";
         internal bool IsTimberChop => GetType() == typeof(HarvestablePart) && !Harvested && NeedsHatchet;
         private const string HatchetRequired = "Salvaging timber requires a sound hatchet in your pack or hand.";
+        private static string HatchetHint(Entity actor, Zone zone, Entity selected = null)
+        {
+            bool CanSplit(Entity tool) => MaterialCuttingWorkReceipt.CanSeparateWoodTool(actor, tool, zone);
+            bool split = selected != null ? CanSplit(selected) : actor?.GetPart<InventoryPart>()?.Objects.Any(CanSplit) == true;
+            return split ? MaterialCuttingWorkReceipt.SeparateWoodTool : HatchetRequired;
+        }
         private const string ChopSalvageSeen = "ChopSalvageDefinitionSeen";
         private static bool IsLooseTimber(Entity owner) => owner?.BlueprintName is "FallenBeam" or "OverturnedCart";
         private static bool HasChopDefinition(Entity owner) => IsLooseTimber(owner)
@@ -433,7 +439,7 @@ namespace CavesOfOoo.Core
                     }
                     else if (blocker != null) actions?.AddDisabled("Harvest", label, "timber-unavailable", blocker, 'h', 20);
                     else if (actions != null && NeedsHatchet && MaterialCuttingWorkReceipt.Resolve(actor, ParentEntity, zone, woodStock: true) == null)
-                        actions.AddDisabled("Harvest", label, "missing-hatchet", HatchetRequired, 'h', 20);
+                        actions.AddDisabled("Harvest", label, "missing-hatchet", HatchetHint(actor, zone), 'h', 20);
                     else if (NeedsHatchet && TimberWarning is string warning)
                         actions?.AddActionWithHint("Harvest", label, "Harvest", warning, 'h', 20, time: ActionTime.OneAction);
                     else if (SearchAction != null)
@@ -517,7 +523,7 @@ namespace CavesOfOoo.Core
                 : MaterialCuttingWorkReceipt.Resolve(actor, source, zone, woodStock: true);
             if (needsHatchet && hatchet == null)
             {
-                MessageLog.Add(HatchetRequired);
+                MessageLog.Add(HatchetHint(actor, zone, selectedTool));
                 return Reject(actor, "missing-hatchet");
             }
             var seasonalProof = (this as SeasonalHarvestPart)?.CaptureSeason(zone, sourceCell, seasonalYield?.Season);

@@ -48,7 +48,7 @@ namespace CavesOfOoo.Core
         /// <summary>
         /// Add an item to the carried list. Sets InInventory back-reference.
         /// Returns false if weight would be exceeded.
-        /// If the item is stackable and matches an existing stack, merges automatically.
+        /// Compatible items normally merge. A loose woodcutter remains usable as a single tool.
         /// </summary>
         public bool AddObject(Entity item) => AddObjectCore(item, false, out _);
 
@@ -111,9 +111,14 @@ namespace CavesOfOoo.Core
             var itemStacker = item.GetPart<StackerPart>();
             if (merge && itemStacker != null)
             {
+                // Wood work needs one exact tool. Picking up a spare or a bundle
+                // must not take a loose tool out of service. Leave shop stock alone.
+                bool cuttingTool = ParentEntity?.HasTag("Player") == true && item.GetPart<CuttingToolPart>()?.WoodStock == true;
                 for (int i = 0; i < Objects.Count; i++)
                 {
+                    if (cuttingTool && itemStacker.StackCount == 1) break;
                     var existingStacker = Objects[i].GetPart<StackerPart>();
+                    if (cuttingTool && existingStacker?.StackCount == 1) continue;
                     if (existingStacker != null && !MerchantStockService.ProtectsMerge(ParentEntity, Objects[i], item)
                         && (!deferCapacity || existingStacker.StackCount > 0)
                         // Do not split an explicitly chosen crafting input into
