@@ -221,6 +221,8 @@ namespace CavesOfOoo.Tests
             Assert.That(Talk(Cook), Does.Contain("vouch"));
             Assert.True(Introduce());
             Assert.That(Talk(Cook), Does.Not.Contain("vouch").And.Contain("pan"));
+            Assert.That(Talk(Cook), Does.Contain("one sheaf").And.Contain("toast")
+                .And.Contain("two").And.Contain("claspbean").And.Contain("bleed"));
             Assert.False(Introduce());
             Kitchen.RemoveEntity(Pan);
             Assert.AreEqual("ordinary greeting", Talk(Cook));

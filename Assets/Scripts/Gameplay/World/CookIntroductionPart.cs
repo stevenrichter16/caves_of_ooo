@@ -98,7 +98,7 @@ namespace CavesOfOoo.Core
                 if (KitchenBatchPart.TryGetPresentation(zone, batch.Pickup, out _))
                     return "Yours is the wrapped one on the pickup tray. Take it before you go.";
             }
-            return "The pan holds. I'd toast the grain if I had time to sit down. On the road, one bite of a parcel can stop a bleed.";
+            return "Got one sheaf? Use the oven for free and toast it. Bring two and some claspbean pulp to the pan with two drams, and I'll wrap you a parcel. One bite can stop a bleed.";
         }
 
         public static bool IsCommand(string command) => command == IntroductionCommand;
