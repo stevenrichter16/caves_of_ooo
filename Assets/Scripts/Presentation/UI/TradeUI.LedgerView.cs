@@ -258,17 +258,19 @@ namespace CavesOfOoo.Rendering
                 TradeButton(new Rect(x + MinusStart, y, MinusEnd - MinusStart, TradeRowHeight), "−", false);
             TradeText(new Rect(x + (marked > 0 ? MinusEnd : 407), y, marked > 0 ? 66 : 86, TradeRowHeight), count, marked > 0 ? LGreen : LMuted,
                 16, FontStyle.Normal, TextAnchor.MiddleRight);
-            string value = (RowPrice(row, buying, marked)).ToString();
+            string value = RentalSystem.IsRented(row.Item) ? "On loan" : RowPrice(row, buying, marked).ToString();
             TradeText(new Rect(x + 506, y, 86, TradeRowHeight), value, LInk, 17, FontStyle.Normal, TextAnchor.MiddleRight);
         }
 
         private void RenderTradeSelection()
         {
             var row = SelectedRow();
+            string loan = InventoryDecisionDetails.TradeLoanTerms(row.Item);
             TradeFrame(new Rect(24, 648, 1232, 85), LBorder, LPanel);
-            if (row.Item != null)
+            if (loan != null)
+                TradeText(new Rect(38, 683, 805, 23), $"{row.TotalWeight} lb   ·   {loan}", LGold, 17);
+            else if (row.Item != null)
             {
-                TradeText(new Rect(38, 653, 805, 29), row.Name, LInk, 21, FontStyle.Bold);
                 bool buying = _panel == 0;
                 int units = row.Units;
                 int marked = _deal == null ? 0 : MarkedCount(row, buying);
@@ -287,9 +289,13 @@ namespace CavesOfOoo.Rendering
                     if (previous != null)
                         TradeText(new Rect(38, 707, 1180, 23), "Last trade   " + previous, LGold, 17);
                 }
+            }
+            if (row.Item != null)
+            {
+                TradeText(new Rect(38, 653, 805, 29), row.Name, LInk, 21, FontStyle.Bold);
                 if (CanOrderParts) TradeButton(OrderPartsButton, "Order parts   [P / X]", true);
                 else if (_deal != null && !_deal.IsEmpty) TradeButton(OrderPartsButton, "Offer   [O / X]", false);
-                TradeButton(TradeExamineButton, "Examine   [F1]", false);
+                TradeButton(TradeExamineButton, NativeGamepadInput.IsConnected ? "Examine   [LT+RT]" : "Examine   [F1]", false);
             }
             if (_deal != null)
             {
@@ -301,8 +307,11 @@ namespace CavesOfOoo.Rendering
             }
             TradeText(new Rect(24, 735, 1232, 26), _statusMessage, LRed, 18, FontStyle.Bold);
             string controls = _deal != null
-                ? "[Enter / →] Add one     [←] Remove one     [A] All     [S] Add salt     [O] Offer     [Tab] Switch side     [Esc] Close"
-                : (_panel == 0 ? "[Enter] Buy" : "[Enter] Sell") + "     [Tab] Switch side     [D] Compose deal     [Esc] Close";
+                ? (loan == null ? "[Enter / →] Add one     [←] Remove one     [A] All     " : "")
+                    + "[S] Add salt     [O] Offer     [Tab] Switch side     [Esc] Close"
+                : (loan != null ? "" : _panel == 0 ? "[Enter] Buy     " : "[Enter] Sell     ")
+                    + "[Tab] Switch side     [D] Compose deal     [Esc] Close";
+            if (loan != null && NativeGamepadInput.IsConnected) controls = "[Y] Switch side     [B] Close";
             TradeText(new Rect(24, 766, 1232, 28), controls, LMuted, 17);
         }
 

@@ -78,6 +78,71 @@ namespace CavesOfOoo.Tests
             typeof(TradeUI).GetField(panel == 0 ? "_leftCursor" : "_rightCursor", Private).SetValue(ui, index);
         }
 
+        static Entity BorrowNet(Entity player)
+        {
+            var net = Give(player, "KnotflaxCastNet");
+            net.GetPart<StackerPart>().MaxStack = 1;
+            net.SetTag("Rentable");
+            net.SetTag("FieldToolLoan");
+            net.AddPart(new RentalPart { InkPaid = 3, LessorBlueprintName = "Quartermaster" });
+            return net;
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void LoanShowsTheReturnInsteadOfAQuote(bool compose)
+        {
+            var (_, player, trader, ui) = Screen(Spread);
+            BorrowNet(player);
+            ui.Open(trader);
+            Select(ui, 1, 0);
+            if (compose) ui.DealKey(KeyCode.D);
+            else Command(ui, "Render");
+            Assert.True(TradeLedgerTestReader.VisibleLabels(ui).Any(label => label.text == "On loan"));
+            Assert.That(ScreenText(ui), Does.Contain("1 Ink back").And.Not.Contain("[Enter] Sell").And.Not.Contain("Add one"));
+            Assert.That(ui.SelectedDecisionDetails(), Does.Contain("knotflax cast net").And.Contain("quartermaster")
+                .And.Contain("1 Ink back").And.Not.Contain("Price:").And.Not.Contain("For one:"));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void LoanRefusedBeforeCheckoutButTheSameNetCanBeSoldOnceOwned(bool barter)
+        {
+            var (_, player, trader, ui) = Screen(barter ? Deep : Spread);
+            var net = BorrowNet(player);
+            ui.Open(trader);
+            Select(ui, 1, 0);
+            if (barter)
+            {
+                ui.DealKey(KeyCode.Return);
+                ui.DealKey(KeyCode.RightArrow);
+                ui.DealKey(KeyCode.A);
+                Assert.True(ui.Deal.IsEmpty);
+            }
+            else
+            {
+                Command(ui, "ShowConfirmation");
+                Assert.AreEqual(false, typeof(TradeUI).GetField("_confirmActive", Private).GetValue(ui));
+            }
+            Assert.That(ui.StatusMessage, Does.Contain("loan"));
+            Assert.True(player.GetPart<InventoryPart>().Contains(net));
+            // Buying out a loan removes the part. Its rack tags are not a trade veto.
+            net.RemovePart(net.GetPart<RentalPart>());
+            ui.Open(trader);
+            Select(ui, 1, 0);
+            if (barter)
+            {
+                ui.DealKey(KeyCode.Return);
+                Assert.AreEqual(1, ui.Deal.Giving(net));
+            }
+            else
+            {
+                Command(ui, "ShowConfirmation");
+                Command(ui, "ConfirmTrade");
+                Assert.True(trader.GetPart<InventoryPart>().Contains(net));
+            }
+        }
+
         [TestCase(true)]
         [TestCase(false)]
         public void ADramDealShowsWhoIsShortBeforeTheOffer(bool playerPays)

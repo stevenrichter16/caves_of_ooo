@@ -225,6 +225,8 @@ namespace CavesOfOoo.Core
             string line = count > 0 ? $" On the shelf: {count} {dish}." : "";
             if (listener?.SpatialZone != keeper.SpatialZone || listener?.GetPart<InventoryPart>() is not { } pack
                 || Tender.For(keeper) == TenderKind.Barter) return line;
+            if (demand.Accepts(FishBladeActions.Fish) && FishBladeActions.Blades(listener).Any())
+                line += ThawLead(keeper.SpatialZone);
             foreach (var lot in pack.Objects)
             {
                 if (!demand.Accepts(lot?.BlueprintName) || lot.GetPart<CommercePart>() == null
@@ -237,6 +239,21 @@ namespace CavesOfOoo.Core
                     + (price == 1 ? "dram." : "drams.");
             }
             return line;
+        }
+
+        // A route to a public oven, never a claim to know the heat or stock there.
+        private static string ThawLead(Zone zone)
+        {
+            const string kitchen = KitchenBatchPart.KitchenZoneID;
+            var world = WorldLocationContext.For(zone);
+            if (world?.Exploration is not { Enabled: true } plan || world.ActiveZone != zone
+                || !plan.TryGetPlacement(world, kitchen, out var entry)
+                || entry.Family != SpreadExplorationFamily.WaysideKitchen || plan.DispositionFor(kitchen) == 1
+                || !WorldMap.IsOverworldZoneID(zone.ZoneID) || zone.ZoneID == kitchen) return "";
+            var from = WorldMap.FromZoneID(zone.ZoneID);
+            var to = WorldMap.FromZoneID(kitchen);
+            var steps = RegionalGuidance.MapSteps(to.x - from.x, to.y - from.y);
+            return $" Thaw that blade first. Try the public oven at the Wayside kitchen, {steps} on the map.";
         }
 
         public string DescribeState(DescribeContext context)

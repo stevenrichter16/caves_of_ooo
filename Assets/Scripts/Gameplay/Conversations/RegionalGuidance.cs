@@ -71,13 +71,17 @@ namespace CavesOfOoo.Core
         }
         private static int Distance(int x,int y,RegionalTravelLead l){var p=WorldMap.FromZoneID(l.DestinationZoneID);return Math.Abs(p.x-x)+Math.Abs(p.y-y);}
         internal static bool Available(string quest)=>!string.IsNullOrEmpty(quest)&&!(StoryletPart.Current?.IsQuestActive(quest)??false)&&!(StoryletPart.Current?.IsQuestCompleted(quest)??false);
+        internal static string MapSteps(int dx, int dy)
+        {
+            var directions=new List<string>();
+            if(dx!=0)directions.Add(Math.Abs(dx)+" "+(dx>0?"east":"west"));
+            if(dy!=0)directions.Add(Math.Abs(dy)+" "+(dy>0?"south":"north"));
+            return string.Join(", ",directions);
+        }
         internal static string Describe(RegionalTravelLead lead)
         {
             var from=WorldMap.FromZoneID(lead.OriginZoneID);var to=WorldMap.FromZoneID(lead.DestinationZoneID);
-            var directions=new List<string>();int dx=to.x-from.x,dy=to.y-from.y;
-            if(dx!=0)directions.Add(Math.Abs(dx)+" "+(dx>0?"east":"west"));
-            if(dy!=0)directions.Add(Math.Abs(dy)+" "+(dy>0?"south":"north"));
-            string text=lead.DestinationName+" ("+to.x+","+to.y+"): from ("+from.x+","+from.y+"), "+string.Join(", ",directions)+" world-map cells.";
+            string text=lead.DestinationName+" ("+to.x+","+to.y+"): from ("+from.x+","+from.y+"), "+MapSteps(to.x-from.x,to.y-from.y)+" world-map cells.";
             if(Available(lead.QuestID))text+=" Local lead: "+StoryletPart.QuestDisplayName(lead.QuestID)+".";
             return text;
         }
