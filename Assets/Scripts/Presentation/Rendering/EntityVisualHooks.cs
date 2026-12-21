@@ -14,7 +14,7 @@ namespace CavesOfOoo.Core
         SetCampFixture, CookMeal, DirectHeat, PlaceLantern, CrackQuartz, SleepOnRoll,
         StoreInBox, StoreInChest, AssignGuard, SwingDoor, SpikeDoor, WedgeDoor, FitSled,
         SoundFloor, MarkTrail, PushCloud, FanCloud, ChargeRod, Discharge, GroundCharge,
-        BraceWall, PlantBoots, LayHush, LoadTrap, LayTrap
+        BraceWall, PlantBoots, LayHush, LoadTrap, LayTrap, SaltMeat
     }
 
     internal static class ToolPlacement
@@ -74,7 +74,14 @@ namespace CavesOfOoo.Core
         {
             if (ToolCallback == null || actor == null || target == null
                 || zone?.GetEntityCell(actor) is not Cell origin || !InReach(zone, origin, target, gesture == ToolGesture.Discharge ? 2 : 1)) return;
-            if (!actor.HasTag("Player"))
+            if (gesture == ToolGesture.SaltMeat)
+            {
+                if (origin != target || material != "PaleSalt" || !actor.HasTag("IntakeProvisioner")
+                    || TurnManager.World?.GetPart<PreservationPart>() is not { } work || work.Customer != actor
+                    || !LocalLabor.AtStation(actor, work.Rack)
+                    || work.Counter?.GetPart<PaidCounterWorkPart>()?.LastWorked != WorldClock.CurrentTick) return;
+            }
+            else if (!actor.HasTag("Player"))
             {
                 var visit = actor.GetPart<GatheringVisitPart>();
                 if (visit?.Source == null || visit.Goods != material) return;

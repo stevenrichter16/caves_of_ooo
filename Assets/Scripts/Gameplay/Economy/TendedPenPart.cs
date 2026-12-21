@@ -85,14 +85,19 @@ namespace CavesOfOoo.Core
             return true;
         }
 
+        internal static IEnumerable<(int x, int y, int dx, int dy)> Plots(Entity world, Entity anchor,
+            bool staffed, bool plantPasture) =>
+            WorksitePlots.Find(world, anchor, staffed, plantPasture ? "Floor" : "Grass", 2, 4);
+
         internal static Entity Place(Entity world, Entity anchor, string species, string name, bool staffed = true,
-            int growingTicks = 0)
+            int growingTicks = 0, bool plantPasture = false)
         {
             var zone = anchor?.SpatialZone;
             var origin = zone?.GetEntityCell(anchor);
             var map = WorldLocationContext.For(zone);
             if (origin == null || map?.Factory == null) return null;
-            foreach (var (x, y, dx, dy) in WorksitePlots.Find(world, anchor, staffed, "Grass", 2, 4))
+            if (plantPasture && !map.Factory.Blueprints.ContainsKey("Grass")) return null;
+            foreach (var (x, y, dx, dy) in Plots(world, anchor, staffed, plantPasture))
             {
                 (int x,int y) At(int side, int depth) => (x + depth*dx - side*dy, y + depth*dy + side*dx);
                 var pen = new TendedPenPart { Species = species, InwardX = dx, InwardY = dy };
@@ -111,6 +116,21 @@ namespace CavesOfOoo.Core
                     for (int side = -2; side <= 2; side++)
                     {
                         var p = At(side, row);
+                        // Dry settlements can lay turf inside the enclosure at founding.
+                        // Never replace a road, a building, or grass lost during play.
+                        if (plantPasture && row is 1 or 2 && Math.Abs(side) < 2)
+                        {
+                            var floor = zone.GetCell(p.x, p.y).Objects.Single();
+                            var grass = map.Factory.CreateEntity("Grass");
+                            if (grass == null || floor.BlueprintName != "Floor") return false;
+                            bool lifted = false, planted = false;
+                            tx.Do(() => lifted = zone.RemoveEntity(floor),
+                                () => { if (lifted) zone.AddEntity(floor, p.x, p.y); });
+                            if (!lifted) return false;
+                            tx.Do(() => planted = zone.AddEntity(grass, p.x, p.y),
+                                () => { if (planted) zone.RemoveEntity(grass); });
+                            if (!planted) return false;
+                        }
                         bool animal = row == 1 && (Math.Abs(side) == 1 || side == 0 && breeding != null);
                         if (!animal && row != 0 && row != 3 && Math.Abs(side) < 2) continue;
                         var piece = row == 0 && side == 0 ? gate : map.Factory.CreateEntity(animal ? species : "Hedge");

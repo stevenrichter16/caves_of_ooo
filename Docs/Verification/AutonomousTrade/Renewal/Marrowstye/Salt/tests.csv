@@ -1,0 +1,247 @@
+run,case,result,seconds
+"Before changes, worksite tests","BusinessMustHaveRoomFundsAndAnAvailableWorker(""LampOil"")",Passed,0.149144
+"Before changes, worksite tests","BusinessMustHaveRoomFundsAndAnAvailableWorker(""InkVial"")",Passed,0.036277
+"Before changes, worksite tests","MovedWorkerBeforeCommitRestoresExactIngredientsAndOutput(""LampOil"")",Passed,0.042201
+"Before changes, worksite tests","MovedWorkerBeforeCommitRestoresExactIngredientsAndOutput(""InkVial"")",Passed,0.031350
+"Before changes, worksite tests","NoBenchNoWorkerNoMaterialsNoBusiness(""LampOil"")",Passed,0.039659
+"Before changes, worksite tests","NoBenchNoWorkerNoMaterialsNoBusiness(""InkVial"")",Passed,0.029372
+"Before changes, worksite tests",ProtectedApproachesAndOverweightOpeningStockLeaveNoWorkshop,Passed,0.036378
+"Before changes, worksite tests",ShopOilSurvivesShortageReservationCapacityFailureAndLateRollback,Passed,0.038979
+"Before changes, worksite tests","StrainerUsesOwnOilFirstAndIsPaidOnlyForLaborAndPersonalInputs(0,2)",Passed,0.038831
+"Before changes, worksite tests","StrainerUsesOwnOilFirstAndIsPaidOnlyForLaborAndPersonalInputs(1,10)",Passed,0.032104
+"Before changes, worksite tests","StrainerUsesOwnOilFirstAndIsPaidOnlyForLaborAndPersonalInputs(2,18)",Passed,0.036754
+"Before changes, worksite tests","ThirtyDayFundedRunUsesFiniteInputsAndNeverRestocksForFree(""LampOil"",18,2)",Passed,0.041234
+"Before changes, worksite tests","ThirtyDayFundedRunUsesFiniteInputsAndNeverRestocksForFree(""InkVial"",12,3)",Passed,0.039136
+"Before changes, worksite tests",BilateralWorkSurvivesBothOpeningKits,Passed,3.499642
+"Before changes, worksite tests",CuringDoesNotCreditASubstitutedPortionWithElapsedTime,Passed,2.534535
+"Before changes, worksite tests",CuringDoesNotCullWhenAPlayerFilledTheBidDuringTheWalk,Passed,1.907888
+"Before changes, worksite tests",CuringFollowsOneAnimalOnePortionAndOneSaleThroughContinue,Passed,4.718915
+"Before changes, worksite tests",CuringRejoinsTheExactStepAfterFleeingSeveralTiles(False),Passed,2.067368
+"Before changes, worksite tests",CuringRejoinsTheExactStepAfterFleeingSeveralTiles(True),Passed,2.285066
+"Before changes, worksite tests",CuringRestartsAfterLossAndReturnOfABreeder(6),Passed,1.481414
+"Before changes, worksite tests",CuringRestartsAfterLossAndReturnOfABreeder(16),Passed,1.571959
+"Before changes, worksite tests",CuringRestartsAfterLossAndReturnOfABreeder(20),Passed,1.923950
+"Before changes, worksite tests",CuringRestartsAfterLossAndReturnOfABreeder(1729),Passed,2.458740
+"Before changes, worksite tests",CuringRestartsAfterLossAndReturnOfABreeder(64),Passed,3.371032
+"Before changes, worksite tests",CuringRollsBackTheAnimalIfTheInventoryCommitIsVetoed,Passed,1.587864
+"Before changes, worksite tests",CuringStopsAtABrokenRackAndResumesWithTheSamePortion,Passed,1.614984
+"Before changes, worksite tests",CuringWithoutADownstreamMarketHasNoInventedBusiness,Passed,1.331321
+"Before changes, worksite tests",EquipmentWorkAndActualReturnLoads(1),Passed,2.478119
+"Before changes, worksite tests",EquipmentWorkAndActualReturnLoads(3),Passed,2.375886
+"Before changes, worksite tests",FreightRecoverySellsFinishedOilAfterTheSharedPorterWitnessesDeath(0),Passed,2.251752
+"Before changes, worksite tests",FreightRecoverySellsFinishedOilAfterTheSharedPorterWitnessesDeath(2),Passed,1.682479
+"Before changes, worksite tests",FreightRecoveryWitnessesAtTradePostsStayInPlaceDuringActiveTurns,Passed,1.301119
+"Before changes, worksite tests",HarvestRequiresAccessTimeLaborSpaceAndCommit,Passed,1.955563
+"Before changes, worksite tests",InkGardenDryBedsStayDryUntilWaterReturns,Passed,2.370211
+"Before changes, worksite tests",InkGardenHeadOnWalkersSeparateAndKeepTrading(17),Passed,2.155010
+"Before changes, worksite tests",InkGardenHeadOnWalkersSeparateAndKeepTrading(729490642),Passed,1.974684
+"Before changes, worksite tests",InkGardenOnlyACommittedVisibleBatchSignalsBottling,Passed,1.465791
+"Before changes, worksite tests",InkGardenPlayerCanTakeTheHarvestAndSowTheSavedSeed,Passed,1.600627
+"Before changes, worksite tests",InkGardenReplantGestureRequiresTheCurrentVisibleVisit,Passed,1.347889
+"Before changes, worksite tests",InkGardenRollbackReturnsTheOriginalRipePlant,Passed,1.339745
+"Before changes, worksite tests",InkGardenScribeReturnsFromASeatBeforeAcceptingTheWaitingLoad,Passed,1.352811
+"Before changes, worksite tests",InkGardenTwoWalksAndOneSharedSeedSurviveContinue,Passed,2.810689
+"Before changes, worksite tests",InkGardenWithoutTheRoadHasPlantsAndNoPhantomWorker,Passed,1.388113
+"Before changes, worksite tests",IntakePenFiniteControlKeepsItsOpeningStock,Passed,1.357868
+"Before changes, worksite tests",IntakePenLostDeliveryDuringTheWalkSparesTheRabbit,Passed,1.427309
+"Before changes, worksite tests",IntakePenNoSaltRoadLeavesTheMatureRabbitAlone,Passed,2.488910
+"Before changes, worksite tests",IntakePenNurseryNeedsRealTurfAfterFounding,Passed,1.784903
+"Before changes, worksite tests",IntakePenOnlyAVisibleCommittedBatchSignalsSalting,Passed,1.458208
+"Before changes, worksite tests",IntakePenPaidLotWaitsForTheRoundTripAcrossContinue(64),Passed,2.541745
+"Before changes, worksite tests",IntakePenPaidLotWaitsForTheRoundTripAcrossContinue(18),Passed,3.080690
+"Before changes, worksite tests",IntakePenRackLostAtCommitKeepsMeatSaltAndMoney,Passed,1.413986
+"Before changes, worksite tests",KitchenNeedsTheOriginalPryAndLeavesTheRepairedCaseIntact,Passed,2.486538
+"Before changes, worksite tests",KitchenPenCookWalksBackWithTheOnlyPortionThroughContinue,Passed,2.690512
+"Before changes, worksite tests",KitchenPenEarlyRefillCannotAccelerateMaturity,Passed,1.796559
+"Before changes, worksite tests",KitchenPenNoFuelContractLeavesTheRepairCustomerAlone,Passed,1.672099
+"Before changes, worksite tests","KitchenPenShortagePreservesThePaidRefillUntilRecovery(""gate"")",Passed,1.764903
+"Before changes, worksite tests","KitchenPenShortagePreservesThePaidRefillUntilRecovery(""breeder"")",Passed,1.799836
+"Before changes, worksite tests","KitchenPenShortagePreservesThePaidRefillUntilRecovery(""hearth"")",Passed,1.809097
+"Before changes, worksite tests",OneLocalCropWithOrWithoutAnObserver(True),Passed,1.987503
+"Before changes, worksite tests",OneLocalCropWithOrWithoutAnObserver(False),Passed,2.013351
+"Before changes, worksite tests","OneRealSwapHasSeparateCustodyAndAHomeOnlyWage(""return"")",Passed,1.347197
+"Before changes, worksite tests","OneRealSwapHasSeparateCustodyAndAHomeOnlyWage(""cancel"")",Passed,0.992023
+"Before changes, worksite tests","OneRealSwapHasSeparateCustodyAndAHomeOnlyWage(""loss"")",Passed,1.235374
+"Before changes, worksite tests","OneRealSwapHasSeparateCustodyAndAHomeOnlyWage(""recover"")",Passed,1.647501
+"Before changes, worksite tests",ReedfrogPenBlockedApproachRespectsPlayerAndWalls(True),Passed,1.350009
+"Before changes, worksite tests",ReedfrogPenBlockedApproachRespectsPlayerAndWalls(False),Passed,1.338570
+"Before changes, worksite tests",ReedfrogPenHasOneGateAndOnlyItsLivingStockProvidesOil,Passed,1.309112
+"Before changes, worksite tests","ReedfrogPenMissedVisitReturnsEmptyAndRetries(""animals"")",Passed,1.419588
+"Before changes, worksite tests","ReedfrogPenMissedVisitReturnsEmptyAndRetries(""capacity"")",Passed,1.320645
+"Before changes, worksite tests","ReedfrogPenMissedVisitReturnsEmptyAndRetries(""closed"")",Passed,1.315669
+"Before changes, worksite tests",ReedfrogPenPlayerSalesKeepBothOilRoadsSuppliedAfterTheLastFrogDies,Passed,2.224791
+"Before changes, worksite tests",ReedfrogPenReplacementWorkerUsesOilBoughtDuringVacancyThenReturnsToLiveHarvests(64),Passed,3.130176
+"Before changes, worksite tests",ReedfrogPenReplacementWorkerUsesOilBoughtDuringVacancyThenReturnsToLiveHarvests(1),Passed,3.363278
+"Before changes, worksite tests",ReedfrogPenRestockCarriesRealWildAnimalsThroughSaveAndResumesHarvest,Passed,2.781683
+"Before changes, worksite tests",ReedfrogPenRestockRechecksBothOwnersAfterActionObservers,Passed,1.096751
+"Before changes, worksite tests",ReedfrogPenRestockRefusesTheftAndOverfillingAndAllowsRelease,Passed,1.460523
+"Before changes, worksite tests",ReedfrogPenSavesAnOpenGateAndReturnsTheSameGourdsToTheBench,Passed,2.759301
+"Before changes, worksite tests",ReedfrogPenWithoutAnOilServiceHasNoPhantomKeeper(6),Passed,1.167704
+"Before changes, worksite tests",ReedfrogPenWithoutAnOilServiceHasNoPhantomKeeper(16),Passed,1.511851
+"Before changes, worksite tests",ReedfrogPenWithoutAnOilServiceHasNoPhantomKeeper(20),Passed,1.636896
+"Before changes, worksite tests",ReedfrogPenWithoutAnOilServiceHasNoPhantomKeeper(1729),Passed,1.377677
+"Before changes, worksite tests",RetailSaltCannotReplaceThePanCrewsContractedExport,Passed,0.803407
+"Before changes, worksite tests",SaltPanBlockedRimPreservesTheDeliveryAndRetries(True),Passed,1.608920
+"Before changes, worksite tests",SaltPanBlockedRimPreservesTheDeliveryAndRetries(False),Passed,1.534427
+"Before changes, worksite tests",SaltPanDoesNotDryFrozenOrContaminatedLiquid,Passed,1.402001
+"Before changes, worksite tests",SaltPanFiniteControlKeepsItsOpeningKitAndNoRenewal,Passed,1.526346
+"Before changes, worksite tests",SaltPanIdleTownKeepsOneDepositWithoutCreatingAWorker,Passed,1.588243
+"Before changes, worksite tests",SaltPanKeepsTheCrustIfTheInventoryCommitFails,Passed,1.303927
+"Before changes, worksite tests",SaltPanMissingReceiptNeverConsumesAnotherMeal(False),Passed,1.528424
+"Before changes, worksite tests",SaltPanMissingReceiptNeverConsumesAnotherMeal(True),Passed,1.517645
+"Before changes, worksite tests",SaltPanPlayerCanDrawBrineAndDelayProductionWithoutDrainingWells,Passed,2.082076
+"Before changes, worksite tests",SaltPanRequiresTheTripAndTheSameMeasureReturnsToTallyAfterContinue,Passed,3.579638
+"Before changes, worksite tests",SaltPanShortage,Passed,96.088709
+"Before changes, worksite tests",WorkshopHireAfterLossAtPenDoesNotInheritTripOrDuplicateHarvest,Passed,1.874050
+"Before changes, worksite tests",WorkshopHireRequiresRealVacancyAndPaymentAndCanFillASecondVacancy,Passed,1.478374
+"Before changes, worksite tests",WorkshopHireRestoresScheduledGatheringAndProductionAcrossContinue(True),Passed,3.017925
+"Before changes, worksite tests",WorkshopHireRestoresScheduledGatheringAndProductionAcrossContinue(False),Passed,3.447141
+"Before final outlet checks, worksite tests","BusinessMustHaveRoomFundsAndAnAvailableWorker(""LampOil"")",Passed,0.235279
+"Before final outlet checks, worksite tests","BusinessMustHaveRoomFundsAndAnAvailableWorker(""InkVial"")",Passed,0.063455
+"Before final outlet checks, worksite tests","MovedWorkerBeforeCommitRestoresExactIngredientsAndOutput(""LampOil"")",Passed,0.074383
+"Before final outlet checks, worksite tests","MovedWorkerBeforeCommitRestoresExactIngredientsAndOutput(""InkVial"")",Passed,0.042966
+"Before final outlet checks, worksite tests","NoBenchNoWorkerNoMaterialsNoBusiness(""LampOil"")",Passed,0.053378
+"Before final outlet checks, worksite tests","NoBenchNoWorkerNoMaterialsNoBusiness(""InkVial"")",Passed,0.044660
+"Before final outlet checks, worksite tests",ProtectedApproachesAndOverweightOpeningStockLeaveNoWorkshop,Passed,0.065918
+"Before final outlet checks, worksite tests",ShopOilSurvivesShortageReservationCapacityFailureAndLateRollback,Passed,0.061693
+"Before final outlet checks, worksite tests","StrainerUsesOwnOilFirstAndIsPaidOnlyForLaborAndPersonalInputs(0,2)",Passed,0.062670
+"Before final outlet checks, worksite tests","StrainerUsesOwnOilFirstAndIsPaidOnlyForLaborAndPersonalInputs(1,10)",Passed,0.060563
+"Before final outlet checks, worksite tests","StrainerUsesOwnOilFirstAndIsPaidOnlyForLaborAndPersonalInputs(2,18)",Passed,0.065016
+"Before final outlet checks, worksite tests","ThirtyDayFundedRunUsesFiniteInputsAndNeverRestocksForFree(""LampOil"",18,2)",Passed,0.061951
+"Before final outlet checks, worksite tests","ThirtyDayFundedRunUsesFiniteInputsAndNeverRestocksForFree(""InkVial"",12,3)",Passed,0.060417
+"Before final outlet checks, worksite tests",BilateralWorkSurvivesBothOpeningKits,Passed,6.260544
+"Before final outlet checks, worksite tests",CuringDoesNotCreditASubstitutedPortionWithElapsedTime,Passed,7.325150
+"Before final outlet checks, worksite tests",CuringDoesNotCullWhenAPlayerFilledTheBidDuringTheWalk,Passed,5.516357
+"Before final outlet checks, worksite tests",CuringFollowsOneAnimalOnePortionAndOneSaleThroughContinue,Passed,11.951315
+"Before final outlet checks, worksite tests",CuringRejoinsTheExactStepAfterFleeingSeveralTiles(False),Passed,3.776368
+"Before final outlet checks, worksite tests",CuringRejoinsTheExactStepAfterFleeingSeveralTiles(True),Passed,3.251376
+"Before final outlet checks, worksite tests",CuringRestartsAfterLossAndReturnOfABreeder(6),Passed,2.613761
+"Before final outlet checks, worksite tests",CuringRestartsAfterLossAndReturnOfABreeder(16),Passed,2.193193
+"Before final outlet checks, worksite tests",CuringRestartsAfterLossAndReturnOfABreeder(20),Passed,2.766996
+"Before final outlet checks, worksite tests",CuringRestartsAfterLossAndReturnOfABreeder(1729),Passed,4.110820
+"Before final outlet checks, worksite tests",CuringRestartsAfterLossAndReturnOfABreeder(64),Passed,7.021850
+"Before final outlet checks, worksite tests",CuringRollsBackTheAnimalIfTheInventoryCommitIsVetoed,Passed,3.115491
+"Before final outlet checks, worksite tests",CuringStopsAtABrokenRackAndResumesWithTheSamePortion,Passed,3.121982
+"Before final outlet checks, worksite tests",CuringWithoutADownstreamMarketHasNoInventedBusiness,Passed,4.070338
+"Before final outlet checks, worksite tests",EquipmentWorkAndActualReturnLoads(1),Passed,5.922449
+"Before final outlet checks, worksite tests",EquipmentWorkAndActualReturnLoads(3),Passed,5.456708
+"Before final outlet checks, worksite tests",FreightRecoverySellsFinishedOilAfterTheSharedPorterWitnessesDeath(0),Passed,7.209541
+"Before final outlet checks, worksite tests",FreightRecoverySellsFinishedOilAfterTheSharedPorterWitnessesDeath(2),Passed,4.071973
+"Before final outlet checks, worksite tests",FreightRecoveryWitnessesAtTradePostsStayInPlaceDuringActiveTurns,Passed,3.114303
+"Before final outlet checks, worksite tests",HarvestRequiresAccessTimeLaborSpaceAndCommit,Passed,9.082385
+"Before final outlet checks, worksite tests",InkGardenDryBedsStayDryUntilWaterReturns,Passed,5.977880
+"Before final outlet checks, worksite tests",InkGardenHeadOnWalkersSeparateAndKeepTrading(17),Passed,5.722239
+"Before final outlet checks, worksite tests",InkGardenHeadOnWalkersSeparateAndKeepTrading(729490642),Passed,5.605300
+"Before final outlet checks, worksite tests",InkGardenOnlyACommittedVisibleBatchSignalsBottling,Passed,3.437666
+"Before final outlet checks, worksite tests",InkGardenPlayerCanTakeTheHarvestAndSowTheSavedSeed,Passed,4.484940
+"Before final outlet checks, worksite tests",InkGardenReplantGestureRequiresTheCurrentVisibleVisit,Passed,3.198154
+"Before final outlet checks, worksite tests",InkGardenRollbackReturnsTheOriginalRipePlant,Passed,2.803112
+"Before final outlet checks, worksite tests",InkGardenScribeReturnsFromASeatBeforeAcceptingTheWaitingLoad,Passed,3.128405
+"Before final outlet checks, worksite tests",InkGardenTwoWalksAndOneSharedSeedSurviveContinue,Passed,7.303834
+"Before final outlet checks, worksite tests",InkGardenWithoutTheRoadHasPlantsAndNoPhantomWorker,Passed,4.084352
+"Before final outlet checks, worksite tests",IntakeBidFirstSellerWinsAndMustLeaveTheKeepersExitClear,Passed,5.533754
+"Before final outlet checks, worksite tests",IntakeBidLostRackDuringSettlementRollsBackTheUnitAndPayment,Passed,3.053037
+"Before final outlet checks, worksite tests",IntakeBidMerchantNeverSuppliesReservedOrReplacedStock,Passed,3.117571
+"Before final outlet checks, worksite tests",IntakeBidMerchantWalksOwnSurplusAcrossContinue,Passed,3.699572
+"Before final outlet checks, worksite tests",IntakeBidMissingAcceptedSaltOrBusyOutputNeverCreatesASecondOrder,Passed,5.391719
+"Before final outlet checks, worksite tests",IntakeBidPlayerHandsOverOneProtectedLotAcrossContinue,Passed,6.773747
+"Before final outlet checks, worksite tests",IntakeBidRepeatedShortagesPreserveOneReceiptAndCapEachWindow,Passed,13.162600
+"Before final outlet checks, worksite tests",IntakeBidStaleOrReservedOffersLeaveBothPursesAlone,Passed,7.276511
+"Before final outlet checks, worksite tests",IntakeBidWorkerAndRackPointToTheBuyerOnlyWhileTheBusinessCanPay,Passed,5.423092
+"Before final outlet checks, worksite tests",IntakePenFiniteControlKeepsItsOpeningStock,Passed,3.486906
+"Before final outlet checks, worksite tests",IntakePenLostDeliveryDuringTheWalkSparesTheRabbit,Passed,3.774066
+"Before final outlet checks, worksite tests",IntakePenNoSaltRoadLeavesTheMatureRabbitAlone,Passed,6.135071
+"Before final outlet checks, worksite tests",IntakePenNurseryNeedsRealTurfAfterFounding,Passed,4.270403
+"Before final outlet checks, worksite tests",IntakePenOnlyAVisibleCommittedBatchSignalsSalting,Passed,3.532971
+"Before final outlet checks, worksite tests",IntakePenPaidLotWaitsForTheRoundTripAcrossContinue(64),Passed,9.390402
+"Before final outlet checks, worksite tests",IntakePenPaidLotWaitsForTheRoundTripAcrossContinue(18),Passed,6.964067
+"Before final outlet checks, worksite tests",IntakePenRackLostAtCommitKeepsMeatSaltAndMoney,Passed,3.918672
+"Before final outlet checks, worksite tests",KitchenNeedsTheOriginalPryAndLeavesTheRepairedCaseIntact,Passed,5.092114
+"Before final outlet checks, worksite tests",KitchenPenCookWalksBackWithTheOnlyPortionThroughContinue,Passed,8.508144
+"Before final outlet checks, worksite tests",KitchenPenEarlyRefillCannotAccelerateMaturity,Passed,5.985414
+"Before final outlet checks, worksite tests",KitchenPenNoFuelContractLeavesTheRepairCustomerAlone,Passed,5.332897
+"Before final outlet checks, worksite tests","KitchenPenShortagePreservesThePaidRefillUntilRecovery(""gate"")",Passed,6.973853
+"Before final outlet checks, worksite tests","KitchenPenShortagePreservesThePaidRefillUntilRecovery(""breeder"")",Passed,5.592486
+"Before final outlet checks, worksite tests","KitchenPenShortagePreservesThePaidRefillUntilRecovery(""hearth"")",Passed,4.594377
+"Before final outlet checks, worksite tests",OneLocalCropWithOrWithoutAnObserver(True),Passed,5.876818
+"Before final outlet checks, worksite tests",OneLocalCropWithOrWithoutAnObserver(False),Passed,6.288675
+"Before final outlet checks, worksite tests","OneRealSwapHasSeparateCustodyAndAHomeOnlyWage(""return"")",Passed,7.235675
+"Before final outlet checks, worksite tests","OneRealSwapHasSeparateCustodyAndAHomeOnlyWage(""cancel"")",Passed,2.450663
+"Before final outlet checks, worksite tests","OneRealSwapHasSeparateCustodyAndAHomeOnlyWage(""loss"")",Passed,3.194849
+"Before final outlet checks, worksite tests","OneRealSwapHasSeparateCustodyAndAHomeOnlyWage(""recover"")",Passed,4.510014
+"Before final outlet checks, worksite tests",ReedfrogPenBlockedApproachRespectsPlayerAndWalls(True),Passed,3.126270
+"Before final outlet checks, worksite tests",ReedfrogPenBlockedApproachRespectsPlayerAndWalls(False),Passed,3.899595
+"Before final outlet checks, worksite tests",ReedfrogPenHasOneGateAndOnlyItsLivingStockProvidesOil,Passed,3.923925
+"Before final outlet checks, worksite tests","ReedfrogPenMissedVisitReturnsEmptyAndRetries(""animals"")",Passed,5.724342
+"Before final outlet checks, worksite tests","ReedfrogPenMissedVisitReturnsEmptyAndRetries(""capacity"")",Passed,1.788363
+"Before final outlet checks, worksite tests","ReedfrogPenMissedVisitReturnsEmptyAndRetries(""closed"")",Passed,2.211857
+"Before final outlet checks, worksite tests",ReedfrogPenPlayerSalesKeepBothOilRoadsSuppliedAfterTheLastFrogDies,Passed,3.187638
+"Before final outlet checks, worksite tests",ReedfrogPenReplacementWorkerUsesOilBoughtDuringVacancyThenReturnsToLiveHarvests(64),Passed,6.792573
+"Before final outlet checks, worksite tests",ReedfrogPenReplacementWorkerUsesOilBoughtDuringVacancyThenReturnsToLiveHarvests(1),Passed,5.461093
+"Before final outlet checks, worksite tests",ReedfrogPenRestockCarriesRealWildAnimalsThroughSaveAndResumesHarvest,Passed,5.483500
+"Before final outlet checks, worksite tests",ReedfrogPenRestockRechecksBothOwnersAfterActionObservers,Passed,2.905704
+"Before final outlet checks, worksite tests",ReedfrogPenRestockRefusesTheftAndOverfillingAndAllowsRelease,Passed,1.994080
+"Before final outlet checks, worksite tests",ReedfrogPenSavesAnOpenGateAndReturnsTheSameGourdsToTheBench,Passed,3.122688
+"Before final outlet checks, worksite tests",ReedfrogPenWithoutAnOilServiceHasNoPhantomKeeper(6),Passed,1.519137
+"Before final outlet checks, worksite tests",ReedfrogPenWithoutAnOilServiceHasNoPhantomKeeper(16),Passed,2.009999
+"Before final outlet checks, worksite tests",ReedfrogPenWithoutAnOilServiceHasNoPhantomKeeper(20),Passed,1.797348
+"Before final outlet checks, worksite tests",ReedfrogPenWithoutAnOilServiceHasNoPhantomKeeper(1729),Passed,1.739769
+"Before final outlet checks, worksite tests",RetailSaltCannotReplaceThePanCrewsContractedExport,Passed,1.040520
+"Before final outlet checks, worksite tests",SaltPanBlockedRimPreservesTheDeliveryAndRetries(True),Passed,1.706909
+"Before final outlet checks, worksite tests",SaltPanBlockedRimPreservesTheDeliveryAndRetries(False),Passed,3.338708
+"Before final outlet checks, worksite tests",SaltPanDoesNotDryFrozenOrContaminatedLiquid,Passed,1.888601
+"Before final outlet checks, worksite tests",SaltPanFiniteControlKeepsItsOpeningKitAndNoRenewal,Passed,2.558542
+"Before final outlet checks, worksite tests",SaltPanIdleTownKeepsOneDepositWithoutCreatingAWorker,Passed,3.318835
+"Before final outlet checks, worksite tests",SaltPanKeepsTheCrustIfTheInventoryCommitFails,Passed,4.150517
+"Before final outlet checks, worksite tests",SaltPanMissingReceiptNeverConsumesAnotherMeal(False),Passed,2.251596
+"Before final outlet checks, worksite tests",SaltPanMissingReceiptNeverConsumesAnotherMeal(True),Passed,2.459938
+"Before final outlet checks, worksite tests",SaltPanPlayerCanDrawBrineAndDelayProductionWithoutDrainingWells,Passed,3.076419
+"Before final outlet checks, worksite tests",SaltPanRequiresTheTripAndTheSameMeasureReturnsToTallyAfterContinue,Passed,6.405973
+"Before final outlet checks, worksite tests",SaltPanShortage,Passed,191.931768
+"Before final outlet checks, worksite tests",SupplyRequestPaysOnlyForOneRealServingAfterContinue(1),Passed,11.095374
+"Before final outlet checks, worksite tests",SupplyRequestPaysOnlyForOneRealServingAfterContinue(3),Passed,8.076402
+"Before final outlet checks, worksite tests",SupplyRequestReturnsUnusedPrincipalBeforeTheCurerSellsOnTime(False),Passed,5.777465
+"Before final outlet checks, worksite tests",SupplyRequestReturnsUnusedPrincipalBeforeTheCurerSellsOnTime(True),Passed,6.051527
+"Before final outlet checks, worksite tests",WorkshopHireAfterLossAtPenDoesNotInheritTripOrDuplicateHarvest,Passed,6.365878
+"Before final outlet checks, worksite tests",WorkshopHireRequiresRealVacancyAndPaymentAndCanFillASecondVacancy,Passed,4.819325
+"Before final outlet checks, worksite tests",WorkshopHireRestoresScheduledGatheringAndProductionAcrossContinue(True),Passed,9.130156
+"Before final outlet checks, worksite tests",WorkshopHireRestoresScheduledGatheringAndProductionAcrossContinue(False),Passed,8.275824
+"Unity, pen and market regression",IntakeBidMerchantWalksOwnSurplusAcrossContinue,Passed,24.379851
+"Unity, pen and market regression",IntakeBidPlayerHandsOverOneProtectedLotAcrossContinue,Passed,35.022800
+"Unity, pen and market regression",IntakePenFiniteControlKeepsItsOpeningStock,Passed,12.962267
+"Unity, pen and market regression",IntakePenLostDeliveryDuringTheWalkSparesTheRabbit,Passed,16.845348
+"Unity, pen and market regression",IntakePenNoSaltRoadLeavesTheMatureRabbitAlone,Passed,25.126681
+"Unity, pen and market regression",IntakePenNurseryNeedsRealTurfAfterFounding,Passed,21.361104
+"Unity, pen and market regression",IntakePenOnlyAVisibleCommittedBatchSignalsSalting,Passed,15.199196
+"Unity, pen and market regression",IntakePenPaidLotWaitsForTheRoundTripAcrossContinue(64),Passed,21.015571
+"Unity, pen and market regression",IntakePenPaidLotWaitsForTheRoundTripAcrossContinue(18),Passed,24.585561
+"Unity, pen and market regression",IntakePenRackIsVisibleOnlyAtTheCurrentWorksite,Passed,18.057536
+"Unity, pen and market regression",IntakePenRackLostAtCommitKeepsMeatSaltAndMoney,Passed,16.531194
+"Unity, pen and market regression",RetailSaltCannotReplaceThePanCrewsContractedExport,Passed,7.757282
+"Unity, pen and market regression",SupplyRequestPaysOnlyForOneRealServingAfterContinue(1),Passed,19.352516
+"Unity, pen and market regression",SupplyRequestPaysOnlyForOneRealServingAfterContinue(3),Passed,24.293837
+"Unity, pen and market regression",SupplyRequestReturnsUnusedPrincipalBeforeTheCurerSellsOnTime(False),Passed,16.093863
+"Unity, pen and market regression",SupplyRequestReturnsUnusedPrincipalBeforeTheCurerSellsOnTime(True),Passed,15.065041
+"Final counter tests, .NET",IntakeBidFirstSellerWinsAndMustLeaveTheKeepersExitClear,Passed,9.085987
+"Final counter tests, .NET",IntakeBidLostRackDuringSettlementRollsBackTheUnitAndPayment,Passed,8.123258
+"Final counter tests, .NET",IntakeBidMerchantNeverSuppliesReservedOrReplacedStock,Passed,4.648754
+"Final counter tests, .NET",IntakeBidMerchantResellsARealRetailPurchaseWhenPlayerLeavesTown,Passed,6.186290
+"Final counter tests, .NET",IntakeBidMerchantWalksOwnSurplusAcrossContinue,Passed,5.966957
+"Final counter tests, .NET",IntakeBidMissingAcceptedSaltOrBusyOutputNeverCreatesASecondOrder,Passed,6.907603
+"Final counter tests, .NET",IntakeBidPlayerHandsOverOneProtectedLotAcrossContinue,Passed,4.906312
+"Final counter tests, .NET",IntakeBidStaleOrReservedOffersLeaveBothPursesAlone,Passed,3.897059
+"Final counter tests, .NET",IntakeBidWaitsForTheFinalOutletAndRecoversTheRegularCadence,Passed,5.247192
+"Final counter tests, .NET",IntakeBidWorkerAndRackPointToTheBuyerOnlyWhileTheBusinessCanPay,Passed,3.852520
+"Final counter tests, Unity",IntakeBidFirstSellerWinsAndMustLeaveTheKeepersExitClear,Passed,15.960515
+"Final counter tests, Unity",IntakeBidLostRackDuringSettlementRollsBackTheUnitAndPayment,Passed,14.821519
+"Final counter tests, Unity",IntakeBidMerchantNeverSuppliesReservedOrReplacedStock,Passed,16.045832
+"Final counter tests, Unity",IntakeBidMerchantResellsARealRetailPurchaseWhenPlayerLeavesTown,Passed,14.573149
+"Final counter tests, Unity",IntakeBidMerchantWalksOwnSurplusAcrossContinue,Passed,17.082603
+"Final counter tests, Unity",IntakeBidMissingAcceptedSaltOrBusyOutputNeverCreatesASecondOrder,Passed,23.285400
+"Final counter tests, Unity",IntakeBidPlayerHandsOverOneProtectedLotAcrossContinue,Passed,30.292654
+"Final counter tests, Unity",IntakeBidStaleOrReservedOffersLeaveBothPursesAlone,Passed,20.292222
+"Final counter tests, Unity",IntakeBidWaitsForTheFinalOutletAndRecoversTheRegularCadence,Passed,35.895211
+"Final counter tests, Unity",IntakeBidWorkerAndRackPointToTheBuyerOnlyWhileTheBusinessCanPay,Passed,15.106098
+Previous save,BenchmarkUnityContinue(64),Passed,8.761975
+"Interrupted supply, 32 seeds",IntakeCounterSupply,Passed,213.777750
+"Return capacity, 730 days",IntakeOutletRecovery,Passed,70.473603

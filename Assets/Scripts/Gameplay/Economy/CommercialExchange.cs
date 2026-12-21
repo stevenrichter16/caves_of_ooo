@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using CavesOfOoo.Core.Inventory;
 
 namespace CavesOfOoo.Core
@@ -43,6 +44,20 @@ namespace CavesOfOoo.Core
             before.SetParameter("Item", (object)goods);
             before.SetParameter("Price", price);
             return buyer.FireEventAndRelease(before);
+        }
+
+        internal static bool OfferedUnit(Entity actor, Entity buyer, Entity item, string goods)
+        {
+            if (actor == null || item == null || item.BlueprintName != goods || string.IsNullOrEmpty(item.ID)
+                || item.GetPart<PhysicsPart>()?.InInventory != actor
+                || actor.GetPart<InventoryPart>() is not { } pack || !pack.Objects.Contains(item)
+                || pack.Objects.Count(i => i?.ID == item.ID) != 1
+                || BarterDeal.Units(item) < 1 || !LooseStock.IsFree(item) || CommercialLotPart.Held(item)
+                || EarnedStockPart.Committed(actor, item)
+                || !MerchantStockService.ValidFreshPayload(item) || MerchantStockService.Key(actor, item) == null
+                || !TradeSystem.AllowsTraderItem(buyer, item, false)) return false;
+            return !LooseStock.ListedInGroundedInventory(actor.SpatialZone, item, actor)
+                && !MaterialProcessStock.ListedInGroundedContainer(actor.SpatialZone, item);
         }
 
         internal static bool MoveExact(Entity from, Entity to, Entity item, InventoryTransaction tx)

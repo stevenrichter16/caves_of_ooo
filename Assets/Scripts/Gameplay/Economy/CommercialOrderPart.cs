@@ -60,20 +60,20 @@ namespace CavesOfOoo.Core
 
     /// <summary>One paid purchase. This buyer-owned record is also the source
     /// of truth for incoming units. A walk and the worker's calendar are separate.</summary>
-    public sealed partial class CommercialOrderPart : Part, IInboundStock
+    public sealed partial class CommercialOrderPart : PurchaseReceiptPart, IInboundStock
     {
-        public Entity Seller, Worker, Cargo;
+        public Entity Worker;
         public Entity ExternalBox;
-        public string OrderID, Purpose, SellerID, WorkerID, BuyerID, LotID, Signature;
+        public string WorkerID;
         public string DutyID, EmployerID;
-        public int Units, Price, Wage, Deadline, Retain;
+        public int Wage, Deadline, Retain;
         public CommercialPhase Phase;
         private bool transitioning;
         string IInboundStock.Allocation => OrderID;
         string IInboundStock.Purpose => Purpose;
         int IInboundStock.Outstanding => Phase is CommercialPhase.Proposed or CommercialPhase.Reserved
             or CommercialPhase.InTransit ? Units : 0;
-        internal Entity Buyer => ParentEntity;
+        internal override bool Accepted => Phase == CommercialPhase.Accepted;
         internal int Cost => Price + Wage;
 
         internal static bool FitForHire(Entity worker, Entity cargo, int units, bool external = false)

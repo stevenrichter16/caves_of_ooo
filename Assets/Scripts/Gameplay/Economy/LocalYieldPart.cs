@@ -105,6 +105,10 @@ namespace CavesOfOoo.Core
             && !fixture.HasEffect<BrokenEffect>() && !fixture.HasEffect<BurningEffect>()
             && fixture.GetPart<ThermalPart>()?.IsAflame != true;
 
+        internal static bool AtStation(Entity worker, Entity station) =>
+            Sound(station) && worker?.SpatialZone is { } zone && station.SpatialZone == zone
+            && zone.GetEntityCell(worker) is { } cell && zone.GetEntityCell(station) == cell;
+
         internal static bool Ready(Entity actor, Entity site, int now) =>
             actor != null && site != null && !actor.HasTag("Player") && LocalGatheringClaims.Alive(actor)
             && actor.GetPart<BrainPart>() is { Target: null } && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true
@@ -153,11 +157,26 @@ namespace CavesOfOoo.Core
     {
         public Entity Source, Worker, Workplace, Market;
         public string Goods, Product;
+        public string Delivery, Export; // Optional incoming and outgoing order purposes.
 
         // Do not take more stock while a portion is drying, on hand, or
         // already supplied at the counter (including by the player).
+        internal bool HasOutputRoom() => Market != null && LocalLabor.Sound(Workplace)
+            && Workplace.SpatialZone == Market.SpatialZone
+            && LocalExportPart.Find(Market, Export) is { Full: false } sale && sale.Maker == Worker;
+
         internal bool NeedsInput()
         {
+            // A consignment needs its actual paid input and room for the return lot.
+            // Check again at the gate before spending a mature animal.
+            if (!string.IsNullOrEmpty(Delivery))
+            {
+                if (!HasOutputRoom()
+                    || ForwardStockPart.Unused(Market, Delivery) is not { Cargo: { } unit } order
+                    || unit.ID != order.LotID || BarterDeal.Units(unit) != 1
+                    || ShopSupplyPart.Find(Market, Delivery) is not { } job
+                    || !CommercialStock.Read(Market, job.Goods).Offers(unit, 1)) return false;
+            }
             if (string.IsNullOrEmpty(Product)) return true;
             if (Market == null || Worker?.GetPart<InventoryPart>() is not { } pack || !LocalLabor.Sound(Workplace)
                 || pack.Objects.Any(i => i.BlueprintName == Product)) return false;

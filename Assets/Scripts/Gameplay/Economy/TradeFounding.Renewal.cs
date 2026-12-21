@@ -110,26 +110,50 @@ namespace CavesOfOoo.Core
             food.Away.AddPart(new ConsignmentPart { Incoming = work.Sale, Outgoing = supper });
             Table(world, swap.Home, swap.Worker, swap.RoadID, swap.Wage);
             StartCuring(world, curer);
-            Tend(world, Installation(work.Customer, "provisioner's rabbit pen"), work.Customer, "Rabbit pen", "RawMeat", 1);
+            work.RequiresRack = true;
+            var keeper = work.Customer;
+            keeper.SetTag("IntakeProvisioner");
+            keeper.GetPart<ExaminablePart>().Description =
+                "Tends the rabbits and preserves meat with pale salt. If Tally's delivery is late, ask the scribe beside the rack.";
+            var shift = RabbitRun(world, keeper, work.Counter, IntakeRoad, "salting rack", Day - 1600, plantPasture: true);
+            if (shift == null) return;
+            work.Rack = shift.Workplace;
+            work.Rack.SetTag("SaltingRack");
+            shift.Delivery = work.Purpose;
+            shift.Export = work.Sale;
+            work.Rack.AddPart(new CounterBidNoticePart { Counter = work.Counter });
+            keeper.AddPart(new CounterBidNoticePart { Counter = work.Counter });
+            work.Counter.AddPart(new CounterBidPart
+            {
+                Service = salt.ServiceID, Use = work.Purpose, UnitName = "pale salt", WorkName = "salting rack"
+            });
+        }
+
+        static GatheringShiftPart RabbitRun(Entity world, Entity keeper, Entity market, string road, string workplace,
+            int first, bool plantPasture = false)
+        {
+            var pen = Stockyard.Place(world, keeper, "DomesticRabbit", "rabbit pen", growingTicks: Day, plantPasture: plantPasture);
+            var bench = pen == null ? null : Installation(keeper, workplace);
+            if (bench == null)
+            {
+                world.Properties["LocalHold:" + road] = pen == null ? "No safe rabbit pen" : "No workplace";
+                return null;
+            }
+            var shift = Tend(world, pen, keeper, "Rabbit pen", "RawMeat", 1, first);
+            shift.Workplace = bench;
+            shift.Market = market;
+            return shift;
         }
 
         static void StartCuring(Entity world, MarketSupplyPart market)
         {
             var keeper = market.Seller;
-            var pen = Stockyard.Place(world, keeper, "DomesticRabbit", "rabbit pen", growingTicks: Day);
-            if (pen == null)
-            {
-                world.Properties["LocalHold:" + RationRoad] = "No safe rabbit pen";
-                return;
-            }
-            var rack = Installation(keeper, "meat drying rack");
-            if (rack == null) return;
+            var shift = RabbitRun(world, keeper, market.Buyer, RationRoad, "meat drying rack", Day - WorldClock.BandLengthTicks);
+            if (shift == null) return;
+            var rack = shift.Workplace;
             rack.AddPart(new InventoryPart { MaxWeight = 2 });
             rack.AddPart(new DryingRackPart());
             keeper.SetTag("MeatCurer");
-            var shift = Tend(world, pen, keeper, "Rabbit pen", "RawMeat", 1, Day - WorldClock.BandLengthTicks);
-            shift.Workplace = rack;
-            shift.Market = market.Buyer;
             shift.Product = market.Goods;
             world.AddPart(new LocalDryingPart { Worker = keeper, Rack = rack, NextTick = Day - 1600, DryingTicks = 1100 });
         }

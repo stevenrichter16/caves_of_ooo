@@ -160,11 +160,12 @@ namespace CavesOfOoo.Core
             var crop = Source?.Parts.OfType<LocalYieldPart>().FirstOrDefault(c => c.Keeper == ParentEntity && c.Goods == Goods);
             // A missed harvest is an empty walk home. Never create a substitute
             // load, and never consume a new crop early after a faster walk.
-            if (crop == null || crop.Closed || !LocalLabor.Sound(Source) || crop.Room(Limit) <= 0
-                || !TurnManager.World.Parts.OfType<GatheringShiftPart>().Any(s => s.Source == Source
-                    && s.Worker == ParentEntity && s.Goods == Goods && s.NeedsInput())
+            var shift = TurnManager.World.Parts.OfType<GatheringShiftPart>().FirstOrDefault(s => s.Source == Source
+                && s.Worker == ParentEntity && s.Goods == Goods && s.NeedsInput());
+            if (crop == null || crop.Closed || !LocalLabor.Sound(Source) || crop.Room(Limit) <= 0 || shift == null
                 || Source.SpatialZone != ParentEntity.SpatialZone
                 || TurnManager.World.GetPart<JourneySchedulePart>().StopNewDepartures) return true;
+            if (!string.IsNullOrEmpty(shift.Delivery)) tx.BeforeCommit(shift.NeedsInput);
             return crop.TryGather(ParentEntity, Limit, WorldClock.CurrentTick, tx, trip);
         }
 

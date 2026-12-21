@@ -4,6 +4,10 @@
 
 **Physical production.** [Wellmeet’s working salt pan](../Verification/AutonomousTrade/Renewal/Wellmeet/README.md) shares gathering and placement code with [Sill’s reedfrog pen](../Verification/AutonomousTrade/Renewal/Sill/README.md) and [rabbit pen](../Verification/AutonomousTrade/Renewal/Sill/Curing/README.md). The salt worker earns the dried meat shipped through Tally by bringing a harvested measure back to the counter.
 
+**Marrowstye’s salting rack.** The [Intake provisioner](../Verification/AutonomousTrade/Renewal/Marrowstye/README.md) needs a paid salt delivery and space for a return shipment before taking a rabbit. Check access from the worker’s actual standing place when founding another business. The [production checklist](TRADE-ROUTE-RENEWAL.md#moving-a-business-into-the-playable-town) covers placement, ownership, saves, closures and observing repeat work.
+
+**Marrowstye’s salt shortage.** A [direct sale at the scribe’s counter](../Verification/AutonomousTrade/Renewal/Marrowstye/Salt/README.md) can supply the rack when a departure fails. A visiting local trader and the player can compete for the same one-unit purchase. The [implementation notes](TRADE-ROUTE-RENEWAL.md#reusing-the-purchase-rule) cover the buyer’s budget, the worker’s shift and separate accounting for local and freight receipts.
+
 **Engineering plan · 19 December 2026** · [Implementation and measured outcomes · 20 December](../Verification/AutonomousTrade/README.md)
 
 [Start here](TRADE-ROUTE-HANDOFF.md) · [Game design](TRADE-ROUTE-DESIGN.md) · [Composable architecture](TRADE-ROUTE-COMPOSITION.md) · [Road Wardens](TRADE-ROUTE-WARDENS.md) · [Cargo upgrades](TRADE-ROUTE-CARGO.md) · [Measured routes](AUTONOMOUS-TRADE-ROUTES.md) · [84-iteration review](TRADE-ROUTE-84-REVIEW.md) · [Earlier findings](TRADE-ROUTE-REVIEW.md)

@@ -285,7 +285,7 @@ namespace CavesOfOoo.Rendering
 
         internal static bool IsMarketWorker(Entity owner) =>
             owner?.BlueprintName == "Creature" && owner.HasTag("Creature") && !owner.HasTag("Player")
-            && (owner.HasTag("MeatCurer") || owner.HasTag("SaltPanWorker"))
+            && (owner.HasTag("MeatCurer") || owner.HasTag("SaltPanWorker") || owner.HasTag("IntakeProvisioner"))
             && owner.GetPart<RenderPart>() is { Visible: true, RenderString: "@", ColorString: "&g", RenderLayer: 10 } render
             && string.IsNullOrEmpty(render.VisualID) && string.IsNullOrEmpty(render.VisualVariant)
             && string.IsNullOrEmpty(render.GlyphVariants);

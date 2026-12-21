@@ -1,5 +1,9 @@
 # Autonomous trade in Caves of Ooo
 
+**[Supplying pale salt in Marrowstye](Renewal/Marrowstye/Salt/README.md).** Follow a missed shipment, a player sale for 14 drams and the next shift at the pen. Includes a competing local merchant and a 32-world interruption study.
+
+**[Marrowstye’s salting rack](Renewal/Marrowstye/README.md).** Follow a paid lot of pale salt from Tally through the provisioner’s trip to the pen and the sale of one preserved portion.
+
 **[Wellmeet’s salt pan](Renewal/Wellmeet/README.md).** The pan worker walks to the brine bed for each replacement measure. The player can draw from that same brine supply. Includes Unity screenshots, closure tests and production counts.
 
 **[Sill’s rabbit pen and drying rack](Renewal/Sill/Curing/README.md).** The meat curer supplies the dried meat that travels through Tally to pay for Wellmeet’s salt.

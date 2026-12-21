@@ -1,5 +1,9 @@
 # Renewable trade verification
 
+**[Marrowstye’s salt shortage](Marrowstye/Salt/README.md).** A player or local merchant can deliver salt when Tally misses a shipment. Includes the Unity interaction menu, payout and resumption of work.
+
+**[Marrowstye’s salting rack](Marrowstye/README.md).** Follow a paid lot of pale salt from Tally through the provisioner’s trip to the pen and the sale of one preserved portion.
+
 **[Wellmeet’s salt pan and Unity screenshots](Wellmeet/README.md).** The keeper harvests each replacement measure in return for a meal from Tally. [Sill’s rabbit pen and drying rack](Sill/Curing/README.md) supply the outgoing dried meat. The earlier benchmarks below used a 50-measure opening stock for the salt worker.
 
 **[Sill’s reedfrog pen and Unity screenshots](Sill/README.md).** New renewable worlds gather the first two oil gourds at the pen. The three-year and ten-year archives below predate this change.

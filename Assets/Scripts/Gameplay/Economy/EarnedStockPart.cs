@@ -14,8 +14,8 @@ namespace CavesOfOoo.Core
             if (item == null || owner == null || !owner.HasPart<EarnedStockPart>()) return false;
             foreach (var part in owner.Parts)
             {
-                if (part is CommercialOrderPart order && order.Buyer == owner && order.Cargo == item
-                    && order.Phase == CommercialPhase.Accepted && order.UsedAt < 0
+                if (part is PurchaseReceiptPart order && order.Buyer == owner && order.Cargo == item
+                    && order.Accepted && order.UsedAt < 0
                     && ShopSupplyPart.Find(owner, order.Purpose)?.ProtectDelivery == true) return true;
                 if (part is LocalExportPart sale && sale.Lot == item) return true;
                 if (part is ForwardStockPart stock && stock.Returned == item) return true;

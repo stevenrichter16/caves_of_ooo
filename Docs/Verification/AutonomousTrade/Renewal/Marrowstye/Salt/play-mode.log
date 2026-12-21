@@ -1,0 +1,83 @@
+[Intake] launching
+[Intake] seed=64 hold=NoSurplus missed=17000 t=17000 shop=55,5 rack=54,4 gate=52,18
+[Intake] notice 1920x1080
+[Intake] screen quarry sweepings: 1 -> 1 pale-salt + 2 silver sand; discard 2 lb of unusable rock dust (1 action, pack)
+[Intake] before t=17020 player=50 till=100 salt=60715 culled=0 batches=0
+[Intake] rows examine / << everything here / scatter grit west (1 item) [silver sand]
+[Intake] picker Tessel Marn, scribe / roadside starapple espalier / stone floor
+[Intake] picker 1920x1080
+[Intake] scribe Deliver pale salt for the salting rack (14 drams) / chat / examine / scatter grit west (1 item) [silver sand] / << everything here
+[Intake] offer 1920x1080
+[Intake] payment 1920x1080
+[Intake] after t=17030 player=64 till=86 local=1 paid=14 culled=0 batches=0
+[Intake] t=22390 worker=54,4 trip= gateVisible=True rackVisible=False gateClosed=True births=0 culled=0 meat= salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22400 worker=54,4 trip=0 gateVisible=True rackVisible=False gateClosed=True births=0 culled=0 meat= salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22410 worker=54,5 trip=1 gateVisible=True rackVisible=False gateClosed=True births=0 culled=0 meat= salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22420 worker=54,6 trip=2 gateVisible=True rackVisible=False gateClosed=True births=0 culled=0 meat= salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22430 worker=55,6 trip=3 gateVisible=True rackVisible=False gateClosed=True births=0 culled=0 meat= salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22440 worker=55,7 trip=4 gateVisible=True rackVisible=False gateClosed=True births=0 culled=0 meat= salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22450 worker=56,7 trip=5 gateVisible=True rackVisible=False gateClosed=True births=0 culled=0 meat= salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22460 worker=57,7 trip=6 gateVisible=True rackVisible=False gateClosed=True births=0 culled=0 meat= salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22470 worker=58,7 trip=7 gateVisible=True rackVisible=False gateClosed=True births=0 culled=0 meat= salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22480 worker=59,7 trip=8 gateVisible=True rackVisible=False gateClosed=True births=0 culled=0 meat= salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22490 worker=59,8 trip=9 gateVisible=True rackVisible=False gateClosed=True births=0 culled=0 meat= salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22500 worker=59,9 trip=10 gateVisible=True rackVisible=False gateClosed=True births=0 culled=0 meat= salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22510 worker=58,9 trip=11 gateVisible=True rackVisible=False gateClosed=True births=0 culled=0 meat= salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22520 worker=57,9 trip=12 gateVisible=True rackVisible=False gateClosed=True births=0 culled=0 meat= salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22530 worker=56,9 trip=13 gateVisible=True rackVisible=False gateClosed=True births=0 culled=0 meat= salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22540 worker=56,10 trip=14 gateVisible=True rackVisible=False gateClosed=True births=0 culled=0 meat= salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22550 worker=55,10 trip=15 gateVisible=True rackVisible=False gateClosed=True births=0 culled=0 meat= salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22560 worker=54,10 trip=16 gateVisible=True rackVisible=False gateClosed=True births=0 culled=0 meat= salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22570 worker=53,10 trip=17 gateVisible=True rackVisible=False gateClosed=True births=0 culled=0 meat= salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22580 worker=52,10 trip=18 gateVisible=True rackVisible=False gateClosed=True births=0 culled=0 meat= salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22590 worker=52,11 trip=19 gateVisible=True rackVisible=False gateClosed=True births=0 culled=0 meat= salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22600 worker=52,12 trip=20 gateVisible=True rackVisible=False gateClosed=True births=0 culled=0 meat= salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22610 worker=52,13 trip=21 gateVisible=True rackVisible=False gateClosed=True births=0 culled=0 meat= salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22620 worker=52,14 trip=22 gateVisible=True rackVisible=False gateClosed=True births=0 culled=0 meat= salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22630 worker=52,15 trip=23 gateVisible=True rackVisible=False gateClosed=True births=0 culled=0 meat= salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22640 worker=52,16 trip=24 gateVisible=True rackVisible=False gateClosed=True births=0 culled=0 meat= salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22650 worker=52,17 trip=25 gateVisible=True rackVisible=False gateClosed=True births=0 culled=0 meat= salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] approach 1920x1080
+[Intake] t=22660 worker=52,17 trip=25 gateVisible=True rackVisible=False gateClosed=False births=0 culled=0 meat= salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22670 worker=52,18 trip=26 gateVisible=True rackVisible=False gateClosed=False births=0 culled=0 meat= salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] gate 1920x1080
+[Intake] t=22680 worker=52,18 trip=26 gateVisible=True rackVisible=False gateClosed=False births=0 culled=1 meat=60723 salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] harvest 1920x1080
+[Intake] t=22690 worker=52,17 trip=27 gateVisible=True rackVisible=False gateClosed=False births=0 culled=1 meat=60723 salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22700 worker=52,17 trip=27 gateVisible=True rackVisible=False gateClosed=True births=0 culled=1 meat=60723 salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22710 worker=52,16 trip=28 gateVisible=True rackVisible=False gateClosed=True births=0 culled=1 meat=60723 salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22720 worker=52,15 trip=29 gateVisible=True rackVisible=False gateClosed=True births=0 culled=1 meat=60723 salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22730 worker=52,14 trip=30 gateVisible=True rackVisible=False gateClosed=True births=0 culled=1 meat=60723 salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22740 worker=52,13 trip=31 gateVisible=True rackVisible=False gateClosed=True births=0 culled=1 meat=60723 salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22750 worker=52,12 trip=32 gateVisible=True rackVisible=False gateClosed=True births=0 culled=1 meat=60723 salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22760 worker=52,11 trip=33 gateVisible=True rackVisible=False gateClosed=True births=0 culled=1 meat=60723 salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22770 worker=52,10 trip=34 gateVisible=True rackVisible=False gateClosed=True births=0 culled=1 meat=60723 salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22780 worker=53,10 trip=35 gateVisible=True rackVisible=False gateClosed=True births=0 culled=1 meat=60723 salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22790 worker=54,10 trip=36 gateVisible=True rackVisible=False gateClosed=True births=0 culled=1 meat=60723 salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22800 worker=55,10 trip=37 gateVisible=True rackVisible=False gateClosed=True births=0 culled=1 meat=60723 salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22810 worker=56,10 trip=38 gateVisible=True rackVisible=False gateClosed=True births=0 culled=1 meat=60723 salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22820 worker=56,9 trip=39 gateVisible=True rackVisible=False gateClosed=True births=0 culled=1 meat=60723 salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22830 worker=57,9 trip=40 gateVisible=True rackVisible=False gateClosed=True births=0 culled=1 meat=60723 salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22840 worker=58,9 trip=41 gateVisible=True rackVisible=False gateClosed=True births=0 culled=1 meat=60723 salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22850 worker=59,9 trip=42 gateVisible=True rackVisible=False gateClosed=True births=0 culled=1 meat=60723 salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22860 worker=59,8 trip=43 gateVisible=True rackVisible=False gateClosed=True births=0 culled=1 meat=60723 salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22870 worker=59,7 trip=44 gateVisible=True rackVisible=False gateClosed=True births=0 culled=1 meat=60723 salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22880 worker=58,7 trip=45 gateVisible=True rackVisible=False gateClosed=True births=0 culled=1 meat=60723 salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22890 worker=57,7 trip=46 gateVisible=True rackVisible=False gateClosed=True births=0 culled=1 meat=60723 salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22900 worker=56,7 trip=47 gateVisible=True rackVisible=False gateClosed=True births=0 culled=1 meat=60723 salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22910 worker=55,7 trip=48 gateVisible=True rackVisible=False gateClosed=True births=0 culled=1 meat=60723 salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22920 worker=55,6 trip=49 gateVisible=True rackVisible=False gateClosed=True births=0 culled=1 meat=60723 salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22930 worker=54,6 trip=50 gateVisible=True rackVisible=False gateClosed=True births=0 culled=1 meat=60723 salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22940 worker=54,5 trip=51 gateVisible=True rackVisible=False gateClosed=True births=0 culled=1 meat=60723 salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=22950 worker=54,4 trip= gateVisible=True rackVisible=False gateClosed=True births=0 culled=1 meat=60723 salt=60715 paid= batches=0 sold=0 trips=0 hold=NoSurplus
+[Intake] t=23999 worker=54,4 trip= gateVisible=False rackVisible=True gateClosed=True births=0 culled=1 meat= salt= paid=60715 batches=1 sold=1 trips=0 hold=NoSurplus
+[Intake] salting0 1920x1080
+[Intake] salting1 1920x1080
+[Intake] salting2 1920x1080
+[Intake] salting3 1920x1080
+[Intake] salting4 1920x1080
+[Intake] salting5 1920x1080
+[Intake] salting6 1920x1080
+[Intake] salting7 1920x1080
+[Intake] t=96000 worker=54,4 trip= gateVisible=False rackVisible=True gateClosed=True births=3 culled=4 meat= salt= paid=60779 batches=4 sold=4 trips=3 hold=None
+[Intake] finished 0

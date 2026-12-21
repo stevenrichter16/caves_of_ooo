@@ -42,6 +42,8 @@ namespace CavesOfOoo.Rendering
             if (owner.BlueprintName == "DomesticRabbit" && render.RenderString == "r" && render.ColorString == "&y"
                 && owner.HasTag("Creature") && !owner.HasTag("Player") && owner.GetStatValue("Hitpoints") > 0)
                 return owner.GetIntProperty("MatureAt", 0) > WorldClock.CurrentTick ? kit : adult;
+            if (render.RenderString == "%" && owner.BlueprintName == "PhysicalObject" && owner.HasTag("SaltingRack"))
+                return empty;
             if (render.RenderString == "%" && owner.GetPart<DryingRackPart>() is { } rack)
                 return rack.Loaded ? occupied ?? loaded : empty;
             return null;

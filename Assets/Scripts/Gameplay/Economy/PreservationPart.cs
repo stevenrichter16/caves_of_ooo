@@ -7,9 +7,10 @@ namespace CavesOfOoo.Core
     /// the batch of preserved food and the customer fee settle together.</summary>
     public sealed class PreservationPart : Part, IWorldAppointment
     {
-        public Entity Counter, Customer;
+        public Entity Counter, Customer, Rack;
         public string Purpose, Sale;
         public int NextTick, Batches;
+        public bool RequiresRack;
         string IWorldAppointment.AppointmentID => "preserve." + Purpose;
         int IWorldAppointment.Due => NextTick;
 
@@ -48,9 +49,15 @@ namespace CavesOfOoo.Core
         // must be able to fund their purchase before either is credited.
         bool TryCommission(Entity raw, PaidCounterWorkPart job, int tick, InventoryTransaction tx)
         {
-            var market = LocalExportPart.Find(Counter,Sale);
-            var salt = ForwardStockPart.Unused(Counter,Purpose);
-            if (market == null || market.Full || market.Goods != "DriedMeat" || salt == null
+            // Legacy commissions predate the pen. A new keeper cannot fall
+            // back to counter-only work if the rack is missing or destroyed.
+            var station = Rack;
+            bool AtRack() => station == Rack && (station == null ? !RequiresRack : LocalLabor.AtStation(Customer, station));
+            if (!AtRack()) return false;
+            var market = LocalExportPart.Find(Counter, Sale);
+            var salt = ForwardStockPart.Unused(Counter, Purpose);
+            if (market == null || market.Full || market.Goods != "DriedMeat"
+                || salt?.Cargo is not { BlueprintName: "PaleSalt" } measure || measure.ID != salt.LotID
                 || job.Completed != Batches || Batches == int.MaxValue
                 || !LocalLabor.CanTrade(Customer,Counter) || !tx.TryClaimAction(Customer)) return false;
             int prior = job.Tickets, count = Batches;
@@ -59,9 +66,16 @@ namespace CavesOfOoo.Core
             if (!job.TryServe(tick,tx) || !LocalLabor.Consume(Customer.GetPart<InventoryPart>(),raw,tx)) return false;
             var food = LocalLabor.Make(Customer,market.Goods,tx);
             if (food == null || !market.TrySell(Customer,food,salt.LotID,fee,tx)) return false;
-            tx.BeforeCommit(() => Batches == count && job.Tickets == System.Math.Max(prior,count+1)
+            tx.BeforeCommit(() => AtRack() && Batches == count && job.Tickets == System.Math.Max(prior,count+1)
                 && ForwardStockPart.Unused(Counter,Purpose) == salt);
             tx.ApplyAtCommit(() => Batches++, () => Batches = count);
+            if (station != null) tx.AfterCommit(() =>
+            {
+                if (!MessageLog.CanObserve(Customer) || !MessageLog.CanObserve(station)) return;
+                MessageLog.Add($"The {Customer.GetDisplayName()} rubs pale salt into the meat and packs a serving of dried meat.");
+                var zone = station.SpatialZone;
+                EntityVisualHooks.EmitTool(Customer, zone, zone.GetEntityCell(station), ToolGesture.SaltMeat, measure.BlueprintName);
+            });
             return true;
         }
     }

@@ -81,7 +81,7 @@ namespace CavesOfOoo.Rendering
         Tile StockyardArt(Entity owner)
         {
             if (!_loadOptionalResources || owner == null
-                || owner.BlueprintName != "DomesticRabbit" && !owner.HasPart<DryingRackPart>()) return null;
+                || owner.BlueprintName != "DomesticRabbit" && !owner.HasPart<DryingRackPart>() && !owner.HasTag("SaltingRack")) return null;
             return (_stockyard ??= new FlatPixelStockyard()).Resolve(owner);
         }
         Tile SaltworksArt(Entity owner)
@@ -1815,9 +1815,10 @@ namespace CavesOfOoo.Rendering
                     foregroundColor = Color.white;
                     native = true;
                 }
-                if (owner?.HasTag("MeatCurer") == true)
+                if (owner?.HasTag("MeatCurer") == true || owner?.HasTag("IntakeProvisioner") == true)
                     foreach (var fixture in cell.Objects)
-                        if (fixture.HasPart<DryingRackPart>()) rackBehind = StockyardArt(fixture);
+                        if (fixture.HasPart<DryingRackPart>() || fixture.HasTag("SaltingRack"))
+                            rackBehind = StockyardArt(fixture);
             }
             bool harnessCue = native && !fallback.Remembered && owner?.HasPart<CartHarnessPart>() == true
                 && FieldOpportunityAppearance.TryGet(zone, owner, out _, out _);
@@ -1841,7 +1842,11 @@ namespace CavesOfOoo.Rendering
                 && FlatPixelFallbackCatalog.CurrentOwner(zone,cell,subject,out _)
                 && (_honeyBank ??= new HoneyBankGoods()).Resolve(subject) is { } goods)
             { sprite = goods.sprite; return true; }
-            if ((StockyardArt(subject) ?? SaltworksArt(subject)) is { } stock)
+            // A Look request can outlive a visit or refer to a remembered cell.
+            // Do not reveal current stock, maturity or rack state through fog.
+            var stockyard = subject?.SpatialZone == zone && zone.GetEntityCell(subject) is { IsVisible: true, Explored: true } at
+                && at.X == x && at.Y == y ? StockyardArt(subject) : null;
+            if ((stockyard ?? SaltworksArt(subject)) is { } stock)
             { sprite = stock.sprite; return sprite != null; }
             if (FlatPixelOpeningArtCatalog.HasPortableCropRole(subject))
             {

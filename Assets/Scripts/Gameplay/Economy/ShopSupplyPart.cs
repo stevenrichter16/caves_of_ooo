@@ -78,6 +78,30 @@ namespace CavesOfOoo.Core
 
     public static class TradePosts
     {
+        // Furniture offers can keep a resident away indefinitely. A standing
+        // order needs its actual recipient, even between the porter's visits.
+        // Read the world contracts so cancelled posts need no tag cleanup.
+        internal static bool OnDuty(Entity resident)
+        {
+            if (resident?.HasPart<TraderPart>() != true || TurnManager.World is not { } world) return false;
+            foreach (var part in world.Parts)
+                switch (part)
+                {
+                    case TradeServicePart line when line.Home == resident || line.Away == resident:
+                        if (!line.Paused || line.Worker?.GetPart<FreightStopsPart>()?.DutyID == line.LastOrderID
+                            && line.LastOrderID != null) return true;
+                        break;
+                    case BarterCircuitPart swap when swap.Home == resident || swap.Away == resident:
+                        if (!swap.Paused || swap.Worker?.GetPart<ExchangeDutyPart>()?.ID == swap.LastOrderID
+                            && swap.LastOrderID != null) return true;
+                        break;
+                    case CounterSchedulePart schedule when schedule.Merchant == resident && !schedule.Paused:
+                    case MarketSupplyPart market when market.Buyer == resident && market.NextTick >= 0:
+                        return true;
+                }
+            return false;
+        }
+
         // Candidate positions only. The walker tests the body, load and hazards.
         public static IEnumerable<TravelPoint> Stances(Entity counter)
         {

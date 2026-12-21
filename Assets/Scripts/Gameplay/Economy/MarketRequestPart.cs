@@ -71,17 +71,7 @@ namespace CavesOfOoo.Core
             return true;
         }
 
-        bool Eligible(Entity actor, Entity item)
-        {
-            if (item?.BlueprintName != Goods || string.IsNullOrEmpty(item.ID) || item.GetPart<PhysicsPart>()?.InInventory != actor
-                || actor.GetPart<InventoryPart>() is not { } pack || !pack.Objects.Contains(item)
-                || pack.Objects.Count(i => i?.ID == item.ID) != 1
-                || BarterDeal.Units(item) < 1 || !LooseStock.IsFree(item) || CommercialLotPart.Held(item)
-                || !MerchantStockService.ValidFreshPayload(item) || MerchantStockService.Key(actor, item) == null
-                || !TradeSystem.AllowsTraderItem(ParentEntity, item, false)) return false;
-            return !LooseStock.ListedInGroundedInventory(actor.SpatialZone, item, actor)
-                && !MaterialProcessStock.ListedInGroundedContainer(actor.SpatialZone, item);
-        }
+        bool Eligible(Entity actor, Entity item) => CommercialExchange.OfferedUnit(actor, ParentEntity, item, Goods);
 
         bool Deliver(MarketSupplyPart market, Entity actor, Entity item, InventoryTransaction tx, Func<bool> valid)
         {

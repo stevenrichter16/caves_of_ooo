@@ -33,6 +33,7 @@ namespace CavesOfOoo.Core
             NextTick = Interval > 0 && now <= int.MaxValue - Interval ? now + Interval : -1;
             Hold = Attempt(now);
             ReviewWatch(now);
+            if (Hold != ServiceHold.None) Away?.GetPart<CounterBidPart>()?.Review(this);
             FreightTrace.Window(Worker, Home, ServiceID, LastOrderID, RoadRevision, Windows, NextTick, Hold);
             if (Hold is ServiceHold.None or ServiceHold.NoDemand or ServiceHold.Paused) WaitingSince = -1;
             else if (WaitingSince < 0) WaitingSince = now;

@@ -129,6 +129,7 @@ namespace CavesOfOoo.Rendering
                     _ => throw new System.ArgumentOutOfRangeException(nameof(material))
                 },
                 ToolGesture.CookMeal => Tool.CampHearth,
+                ToolGesture.SaltMeat => Tool.CampSettlingTray,
                 ToolGesture.DirectHeat => Tool.HearthNozzle,
                 ToolGesture.PlaceLantern => Tool.PeatlanternCup,
                 ToolGesture.CrackQuartz => Tool.GlowQuartz,

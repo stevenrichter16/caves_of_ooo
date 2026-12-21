@@ -7,7 +7,7 @@ from verify_benchmark import NO_OIL, PRICES, STUDY, read, samples, without
 from verify_decade import recovery_checks
 
 
-def compare(seed, observed, original, curing=False, opening=None, wellmeet=False):
+def compare(seed, observed, original, curing=False, opening=None, wellmeet=False, intake=False):
     days = [w["day"] for w in observed["worlds"]]
     assert days and days[-1] in (130, 1095), seed
     previous = {k: [r for r in rows if r["day"] <= days[-1]] for k, rows in original.items()}
@@ -28,6 +28,9 @@ def compare(seed, observed, original, curing=False, opening=None, wellmeet=False
         before = dict(old, id=new["id"])
         if new["role"] == "LampOil":
             before["weight"] -= max(0, 200 - new["day"] * 2)
+        if intake and new["role"] == "intake":
+            # No reserve in the founding pack or speculative odd-day cut.
+            before["weight"] -= 2 * max(50 - new["day"] // 2, new["day"] % 2)
         if curing and new["role"] == "DriedMeat":
             # The former curer carried 50 finished portions and, after day
             # zero, a permanent raw reserve. Each portion weighs two.
@@ -57,6 +60,7 @@ def compare(seed, observed, original, curing=False, opening=None, wellmeet=False
         assert new == before, (seed, new, before)
     staffed = any(person["role"] == "DriedMeat" for person in previous["accounts"])
     pan_worker = any(person["role"] == "PaleSalt" for person in previous["accounts"])
+    provisioner = any(person["role"] == "intake" for person in previous["accounts"])
     if opening is None:
         opening = previous["worlds"][0]["drams"]
     for new, old in zip(observed["worlds"], previous["worlds"]):
@@ -68,6 +72,8 @@ def compare(seed, observed, original, curing=False, opening=None, wellmeet=False
             before["appointments"] += 1  # natural seep and drying cycle
             if pan_worker:
                 before["saltHarvest"] += min(50, new["day"] // 2) - (new["day"] % 2 if new["day"] > 100 else 0)
+        if intake and provisioner:
+            before["meatHarvest"] += min(50, new["day"] // 2) - (new["day"] % 2 if new["day"] > 100 else 0)
         if curing and staffed:
             # Other towns' meat production is unchanged. The old curer
             # gathered one reserve plus replacements after the first 50.
@@ -94,6 +100,7 @@ def main():
     parser.add_argument("--summary", type=Path, help="Write final counts per world")
     parser.add_argument("--curing", action="store_true", help="Check new worlds with the Sill rabbit pen and drying rack")
     parser.add_argument("--wellmeet", action="store_true", help="Verify physical brine, salt and barter payments")
+    parser.add_argument("--intake", action="store_true", help="Verify Marrowstye's pen, salt receipts and paid preservation")
     parser.add_argument("--control", type=Path, help="Day-zero journals before adding the pen, for towns with changed starting residents")
     args = parser.parse_args()
     fresh = samples(args.directory)
@@ -104,7 +111,7 @@ def main():
         for r in read(args.control):
             assert r["day"] == r["tick"] == r["change"] == 0 and r["seed"] not in opening
             opening[r["seed"]] = r["drams"]
-    rows = [compare(seed, data, original[seed], args.curing, opening.get(seed), args.wellmeet) for seed, data in fresh.items()]
+    rows = [compare(seed, data, original[seed], args.curing, opening.get(seed), args.wellmeet, args.intake) for seed, data in fresh.items()]
     print(len(rows), "worlds,", sum(r["samples"] for r in rows), "samples, oil inputs, accounts and routes verified")
     if args.curing:
         pens = samples(args.directory, files=("curing",))
@@ -139,6 +146,26 @@ def main():
                 assert pan["brineLeft"] == left and pan["brineSupplied"] == 4 * pan["dried"] + left, pan
             row["brineUsed"] = checks[-1]["dried"] * 4
         print(sum(r["saltHarvest"] for r in rows), "salt deliveries verified against brine, crusts and meals")
+    if args.intake:
+        pens = samples(args.directory, files=("intake",))
+        assert pens.keys() == fresh.keys()
+        for row in rows:
+            seed = row["seed"]
+            checks = pens[seed]["intake"]
+            routes = [r for r in fresh[seed]["routes"] if r["service"] == "tally-marrowstye"]
+            assert [p["day"] for p in checks] == [r["day"] for r in routes], seed
+            for pen, route in zip(checks, routes):
+                staffed = int(route["buyer"] != "")
+                batches = staffed * (pen["day"] // 2)
+                births = staffed * max(0, (pen["day"] - 1) // 2)
+                assert pen["staffed"] == staffed and pen["breeders"] == 2 * staffed, pen
+                assert pen["animals"] == 3 * staffed + births - batches and pen["births"] == births, pen
+                assert not staffed or pen["gateClosed"] == "True", pen
+                assert pen["held"] == 0 and route["used"] == route["accepted"] == batches, (pen, route)
+                assert all(pen[k] == batches for k in ("culled", "gathered", "preserved", "paid", "sold")), pen
+            row["intakeRabbits"] = checks[-1]["culled"]
+            row["preserved"] = checks[-1]["preserved"]
+        print(sum(r["preserved"] for r in rows), "Marrowstye batches verified against rabbits and paid salt")
     if (args.directory / "recovery.csv").is_file():
         summary = [r for r in read(STUDY / "summary.csv") if r["seed"] in fresh]
         active = recovery_checks(read(args.directory / "recovery.csv"), fresh, summary)
