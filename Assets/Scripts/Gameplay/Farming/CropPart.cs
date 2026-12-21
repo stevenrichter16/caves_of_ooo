@@ -272,7 +272,9 @@ namespace CavesOfOoo.Core
             return "Growth: " + (stage == 0 ? "seed" : "sprout") + ". Soil is "
                 + (moisture > 0 ? "moist; growth continues." : "dry; growth is paused.") + water
                 + CropRain.Examine(this, zone, cell, moisture)
-                + (moisture >= remaining ? "" : " Conjure Rain nearby, or use a vessel of clean water on a prepared bed.")
+                + (moisture >= remaining ? "" : CultivatedSoilPart.ExactBed(zone, cell) != null
+                    ? " Use a vessel of clean water on this bed or cast Conjure Rain nearby."
+                    : " Cast Conjure Rain nearby. There's no prepared bed here to take water from a vessel.")
                 + (HarvestAtMaturity ? " At maturity, harvest onto the ground or directly into your pack."
                     : " At maturity, produce falls here to pick up.");
         }

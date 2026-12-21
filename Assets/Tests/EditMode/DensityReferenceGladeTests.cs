@@ -24,7 +24,7 @@ namespace CavesOfOoo.Tests
             var pond = zone.GetCell(34, 5);
             var basin = zone.GetCell(36, 9);
             pond.Explored = pond.IsVisible = basin.Explored = basin.IsVisible = true;
-            string hint = "Draw from the reed-bank water basin.";
+            string hint = "Draw from the reed-bank water basin while it lasts.";
             Assert.That(CellStatusReadout.GroundLine(zone, pond), Does.Contain("cannot fill a flask").And.Contain(hint));
             Assert.That(CellStatusReadout.GroundSummary(zone, pond), Is.EqualTo("water"));
             Assert.That(CellStatusReadout.GroundLine(zone, basin) ?? "", Does.Not.Contain(hint));
@@ -35,6 +35,27 @@ namespace CavesOfOoo.Tests
             zone.TileState.WriteCoating(pond.X, pond.Y, "water", ZoneTileState.Permanent);
             pond.IsVisible = false;
             Assert.Null(CellStatusReadout.GroundLine(zone, pond));
+        }
+        [Test] public void EmptyBasinPointsToTheLocalWellWithoutDisclosingItsCondition()
+        {
+            var zone = Build();
+            var basin = zone.GetAllEntities().Single(e => e.BlueprintName == "SpreadDrawPoint");
+            var pool = basin.GetPart<LiquidPoolPart>();
+            pool.Volume = 0;
+            string Read() => SpreadExplorationReadout.Describe(basin);
+            Assert.That(Read(), Does.Not.Contain("well"));
+            var well = Factory().CreateEntity("RepairLinedWell");
+            well.Properties[GleanersDistrict.RoleKey] = "well";
+            Assert.True(zone.AddEntity(well, 41, 8));
+            Assert.That(Read(), Does.Contain("east").And.Contain("well").And.Not.Contain("split"));
+            string hint = Read();
+            well.GetPart<RepairablePart>().Repaired = true;
+            Assert.AreEqual(hint, Read());
+            pool.Volume = 1;
+            Assert.That(Read(), Does.Not.Contain("well"));
+            pool.Volume = 0;
+            zone.RemoveEntity(well);
+            Assert.That(Read(), Does.Not.Contain("well"));
         }
         [Test] public void LayoutRepeatsWithoutRandomStateAndVariesOnlyDressing()
         { var a=ReferenceGladePlan.Create(64);Assert.AreEqual(a.Signature(),ReferenceGladePlan.Create(64).Signature());Assert.AreNotEqual(a.Signature(),ReferenceGladePlan.Create(65).Signature()); }

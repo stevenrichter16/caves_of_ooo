@@ -6,11 +6,11 @@
 
 **PASS · Phase 2** · Launch Cot, Assets 89b266aa174cef57cc5fc1cb51f5d715841228a7 on c60129d66. N → Hurler. Take the clay southeast. Meet Orven, repair the pan and show him the seam. Return through the glade and go north twice to choose what to tell Nella. Or pay eight and keep the first clay for the well.
 
-**REWORK · Phase 3** · [Meal in a fight](Road.md) on Cot at 40743aa9d. Try a third clay use from NeedleExit and repair the water clues. Keep Cold4370 for B and C. Check StoolGreen when it finishes. Phases 4–5 pending. Phase 5 active time is zero.
+**REWORK · Phase 3** · [Meal in a fight](Road.md) on Cot at 40743aa9d. [Fired flask and home garden](Rim.md) on Rim. Continue Cold4370 on Rim from the lichen beside the yard into B and C. Keep Well2870. Check StoolGreen when it finishes. Phases 4–5 pending. Phase 5 active time is zero.
 
 | Journey | Ordinary informed exploration | Guided play | Controlled | Automated | Unverified |
 |---|---|---|---|---|---|
-| A · Clay | Recovered clay, restored well, revisited pan, cooked at oven. Opposite choice and basin on Flask | Boxed walk, spill, introduction, second crop, both repairs, parcel under attack vs loose pulp and toast | — | Stale booking, carried access | Third clay use and return with seed |
+| A · Clay | Recovered clay, restored well, revisited pan, cooked at oven. Opposite choice and basin on Flask | Boxed walk, spill, introduction, second crop, both repairs, parcel under attack vs loose pulp and toast, fired flask, home crop and replacement clay | — | Stale booking, carried access, soil and water leads | Later regression |
 | B · Cold harvest | Yard lichen harvest, retreat, second entrance and deep cache | Sold lichen to the smith | — | — | Make and use coating |
 | C · Timber | Shaped a haft, jammed the teeth, cut both beams | Moved a beam, used cache timber, braced the bench | — | Wedge checks | Full journey |
 | D · Light | — | — | — | — | All |

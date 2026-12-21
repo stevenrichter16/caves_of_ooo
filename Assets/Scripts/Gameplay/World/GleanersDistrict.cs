@@ -186,6 +186,21 @@ namespace CavesOfOoo.Core
                 + " for his pan. Kitchen one stretch southeast. The oven's yours either way.";
         }
 
+        // A local direction scratched in the stone, never a report of an
+        // unseen repair. Older glades need no new scenery or saved flags.
+        internal static string BasinInscription(Entity basin, Zone zone)
+        {
+            if (!ReferenceGladePlan.IsActive(zone)) return "";
+            var origin = zone.GetEntityCell(basin);
+            if (origin == null) return "";
+            foreach (var well in zone.GetReadOnlyEntitiesWithPart<WellPart>())
+                if (well.GetPart<WellPart>() is { Stock: -1 } supply && supply.ParentEntity == well
+                    && !well.HasPart<LiquidPoolPart>() && ResolveWellFlavor(well) == WellFlavor
+                    && zone.GetEntityCell(well).X > origin.X)
+                    return " Cut into the rim: ‘For a second flask, try the well east of here. A sound lining holds for every draw.’";
+            return "";
+        }
+
         internal static string ResolveWellFlavor(Entity owner)
         {
             var well = owner.SpatialZone;

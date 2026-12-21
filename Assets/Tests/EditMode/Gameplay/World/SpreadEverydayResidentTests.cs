@@ -111,6 +111,14 @@ namespace CavesOfOoo.Tests
             return Stock(player, blueprint);
         }
 
+        [Test]
+        public void SeedAdviceDistinguishesSoftGrassFromThePreparedBedWithoutPromisingStock()
+        {
+            var advice = ConversationLoader.Get("SpreadSeedKeeper_1");
+            Assert.That(advice.GetNode("Planting").Text, Does.Contain("grass").And.Contain("prepared bed").And.Not.Contain("I carry"));
+            Assert.That(advice.GetNode("Watering").Text, Does.Contain("Conjure Rain").And.Contain("clean water"));
+        }
+
         [TestCase("SpreadSeedKeeper", "SpreadSeedKeeper_1", 40)]
         [TestCase("SpreadWaysideCook", "SpreadWaysideCook_1", 35)]
         public void OriginalFieldResidentsHaveActualRoleStockAndSmallPurses(string blueprint, string conversation, int purse)
