@@ -21,6 +21,7 @@ Time below excludes the interval from sending an input to receiving the next vie
 | 22:39:10–22:41:31 | 1m44s | 1:40:12 | 15350–15880 | ReedM |
 | 22:42:25–22:56:43 | 10m14s | 1:50:26 | 15880–18240 | ReedN |
 | 22:57:34–23:09:58 | 9m31s | 1:59:58 | 18240–19220 | ReedO |
+| 23:11:13–23:19:17 | 6m22s | 2:06:20 | 19220–19750 | ReedP |
 
 ### Four blades and a bottle
 
@@ -134,3 +135,9 @@ At 50,7 and 54,9, replaced two ripe roots with seamleaf and pitchpod, actually [
 * [First Calm](Reed/Roam01-calmfirst.png) on a snake. [A shadow crossed me](Reed/Roam01-uncoil.png). Stepped away. The [sky-sari](Reed/Roam01-skylore.png) needed a second cast and I'd just spent it. Kept moving, tried to draw it off, counted [three empty dives](Reed/Roam01-peacewing.png) and kept the last [diagonal](Reed/Roam01-calmline.png) straight until I could cast again. [58/58](Reed/Roam01-peacecheck.png). Neither a kill nor a reward needed. [Recalling Calm](Reed/Roam01-reassure.png) on a peaceful target spent the cooldown. Don't know how long it stayed safe.
 * [Doreth](Reed/Roam01-saltsong.png) made the risk of the Choir feel real. [Orren](Reed/Roam01-letlive.png) heard me out but would lock up anyway. Wanted to hear from the other side and ended up defending the people I came to investigate. [Unrecorded](Reed/Roam01-saltjobs.png) drew me through the north door. Took [Teodra's small job](Reed/Roam01-whatsmissing.png). Declined [her big one](Reed/Roam01-sameending.png). Her trade would mean nothing heals. I was still thinking about the bird.
 * Checked the pack [too soon](Reed/Roam01-fileevidence.png). Asked again, [specifically offered to carry](Reed/Roam01-fileagain.png) and [got the card](Reed/Roam01-intakeowned.png). [Teodra files last words](Reed/Roam01-filing.png). [Tessel's directions](Reed/Roam01-wellwhere.png) didn't include Wellmeet. [The same merchant](Reed/Roam01-saltinnrumor.png) and [marching lights](Reed/Roam01-paleclue.png) at a second inn. Saved here. See [recall](Intentions.md).
+
+## ReedP · What I could carry
+
+* Compared recall to [the job](Reed/Roam01-jobboard.png) and [notes](Reed/Roam01-roadmemories.png). Both leads optional. Recognized [Stillleaf](Reed/Roam01-filelook.png) from earlier testing, checked the [lock](Reed/Roam01-lockedfiles.png) and left it alone. Finding [Wellmeet](Reed/Roam01-wellvisible.png) took Look on the next unnamed marker west of the known neighbors. Lucky first guess. Also found a [merchant camp](Reed/Roam01-southcurrent.png) on the way.
+* [Wild pair again](Reed/Roam01-saltdouble.png). Circled after a [hit](Reed/Roam01-wingdrive.png) and [evaded](Reed/Roam01-desertdodge.png) the next marked tile. [Stopped the injured eagle](Reed/Roam01-shakenpeace.png), [stepped back for the club](Reed/Roam01-suntrade.png). Ostrel the warden had a [throwing trinket](Reed/Roam01-slinglore.png) I couldn't justify. Perret Sedgefold remembered [a buyer for glass](Reed/Roam01-shadowswrong.png) but had [no binding](Reed/Roam01-campbarter.png).
+* Barter [priced my salt at two](Reed/Roam01-saltmoney.png) and [protected the intake card](Reed/Roam01-cardrisk.png). Perret offered two tonics. So did the [chest](Reed/Roam01-campstock.png) right beside us. Storing [meat](Reed/Roam01-campcontrib.png) didn't put it [on sale](Reed/Roam01-goodsafter.png). [Taking a tonic](Reed/Roam01-swaptonic.png) didn't change his [two](Reed/Roam01-barterafter.png). Left [ink too](Reed/Roam01-chestbarter.png). No claim or reaction I noticed. The uncertainty made me more interested in what the merchant would think than in his prices.
