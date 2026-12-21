@@ -13,6 +13,7 @@ Time below excludes the interval from sending an input to receiving the next vie
 | 20:33:19–20:47:32 | 11m04s | 0:29:59 | 2310–3960 | ReedE |
 | 20:49:01–21:02:25 | 8m33s | 0:38:32 | 3960–4950 | ReedF |
 | 21:03:48–21:18:36 | 11m24s | 0:49:57 | 4950–6760 | ReedG |
+| 21:20:54–21:33:08 | 10m02s | 1:00:00 | 6760–7730 | ReedH |
 
 ### Four blades and a bottle
 
@@ -71,3 +72,11 @@ Walked out east on the road. [Wayfarer](Reed/Roam01-lost.png) beside [a snake](R
 I took the building for a lake and passed it. [Stone wall](Reed/Roam01-reedwall.png)! Found the door, [failed](Reed/Roam01-turnlatch.png), [unlocked](Reed/Roam01-turnunlock.png), [opened](Reed/Roam01-turninside.png). [Crate](Reed/Roam01-contentsway.png) had a [buckler](Reed/Roam01-wayout.png). I want [glow-quartz](Reed/Roam01-craftbuck.png) from Sill. Swapped Magpie to [main swing](Reed/Roam01-leftmain.png), [shield on right](Reed/Roam01-closegear.png), kept Brinna. [Saved at dusk](Reed/Roam01-turned.png). No extra route knowledge. Familiar Look, selection and recovery controls mattered.
 
 Capture note through G. Twelve private frame labels were reused, losing some intermediate views. Published frames remain separate. New names reject collisions. This segment uses strikeclub for the later impact and guardlake for the later watch.
+
+## The other magpie
+
+[Closed the front](Reed/Roam01-relock.png). [Left berries and key](Reed/Roam01-paid.png) in the crate, [walked out the service opening](Reed/Roam01-backslot.png). [One hurt marlback](Reed/Roam01-secondmarl.png) was still about. Went one world step east for the cellar. [Crops instead](Reed/Roam01-firstplains.png). [Measured dagger killed another sari-snake](Reed/Roam01-cleardag.png). Three such snakes, three 14 damage kills so far. Ranged feels very safe.
+
+[A viper hit a magpie](Reed/Roam01-dinner.png). I wanted this bird to live. [Driving Throw from thirteen away](Reed/Roam01-venomaim.png), [eight and a kill](Reed/Roam01-defender.png). Recovered my weapon. [Found a friendly 5/6 magpie](Reed/Roam01-smallbird.png) south. I can't prove what would have happened. Thought of feeding it but lost sight. [Found a third club](Reed/Roam01-weightclub.png) and [one ripe row](Reed/Roam01-cutwheat.png). Want [heat protection](Reed/Roam01-griddle.png) for exploring below.
+
+[Read](Reed/Roam01-carriage.png) instead of looting. I remembered the contract both merchants sold. [Axle broken](Reed/Roam01-wheelwright.png), [box locked](Reed/Roam01-sunk.png). [Meat and salvage](Reed/Roam01-beans.png), no sign of four sacks of beans. Left it all for H. Took [two combs](Reed/Roam01-comb.png) nearby. Found [a farmer](Reed/Roam01-perretagain.png) sharing a full name with Sill’s well-keeper. [Cracked cistern?](Reed/Roam01-wellwhy.png) No location given. His [shop](Reed/Roam01-farmersware.png) led me to want to fix an oven instead. First hour [here](Reed/Roam01-towardoven.png). I know ovens and special crops from earlier work. The prompt to look for this one came from trade.
