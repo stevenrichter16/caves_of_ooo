@@ -12,6 +12,7 @@ Time below excludes the interval from sending an input to receiving the next vie
 | 20:26:20–20:32:36 | 4m53s | 0:18:55 | 1730–2310 | ReedD |
 | 20:33:19–20:47:32 | 11m04s | 0:29:59 | 2310–3960 | ReedE |
 | 20:49:01–21:02:25 | 8m33s | 0:38:32 | 3960–4950 | ReedF |
+| 21:03:48–21:18:36 | 11m24s | 0:49:57 | 4950–6760 | ReedG |
 
 ### Four blades and a bottle
 
@@ -58,3 +59,15 @@ West to Sill. Perret Lowbank valued the box at 11, [traded it and 17 for the fla
 Gave up draining the settling pocket. Put two gladroot seeds beside it, [dry](Reed/Roam01-gladtime.png) to [39 rounds covered](Reed/Roam01-soilmoist.png) with one spell. Unequipped Magpie, [used salt from pack](Reed/Roam01-saltchoice.png) and [equipped](Reed/Roam01-snowhand.png) with [a new effect](Reed/Roam01-snowfx.png). I want to keep working on this blade.
 
 [Sill](Reed/Roam01-southroad.png) to [village](Reed/Roam01-marrow.png) in two southeast steps toward Turnbank. [The next square east](Reed/Roam01-wlook.png) says the Spread. Stopped here hoping for another merchant. [Whisper](Reed/Roam01-inside.png), [viper by well](Reed/Roam01-sheer.png), [exactly 14 damage](Reed/Roam01-marrowclub.png) with one measured club. Harvested the body. [Poison and wet](Reed/Roam01-sapbite.png) possible if I get a flask. [Save](Reed/Roam01-breathe.png). Informed by familiar throw, plant, rain and harvest controls. Prior experience made me try carrying a corpse.
+
+## The walls I walked past
+
+Marrowstye. Left [the rabbits](Reed/Roam01-pen.png) shut in. [Doreth Tammet](Reed/Roam01-marrowstrange.png) made me want to see the wash-house. [Doreth Ress](Reed/Roam01-ressroute.png) confirmed one east. [The note updated](Reed/Roam01-twoletters.png), replacing Perret. [Halvra](Reed/Roam01-tinkhint.png) mentioned marlbacks, [a bronze disc](Reed/Roam01-tinkmore.png) and [a cellar east](Reed/Roam01-discloc.png). Can't afford [her trap](Reed/Roam01-springmarket.png) yet. [Cooked](Reed/Roam01-sarisupper.png) the meat from the snake. [Toughness](Reed/Roam01-sustenance.png) for 100.
+
+Walked out east on the road. [Wayfarer](Reed/Roam01-lost.png) beside [a snake](Reed/Roam01-orange.png). Remembered losing Brinna. [Threw without a windup](Reed/Roam01-intervene.png), [14 and level 2](Reed/Roam01-hurried.png). [Trader still 20/20](Reed/Roam01-alive.png), uncertain danger. Used [X from help](Reed/Roam01-skillskey.png) to take [Driving Throw](Reed/Roam01-learned.png) over [Focused Splash](Reed/Roam01-splashmaybe.png) as I have two clubs and no empty flasks. [Harvested on the ground and stepped to recover](Reed/Roam01-wayhello.png).
+
+[Sign](Reed/Roam01-signtext.png) matched both accounts. [A shape by the sack](Reed/Roam01-walksign.png) moved. [Marlback](Reed/Roam01-guardlake.png) as warned. [First drive](Reed/Roam01-drivefar.png) from seven away. [14](Reed/Roam01-strikeclub.png), [one left](Reed/Roam01-moved.png) at 31,4 from 30,5. Let it go, recovered the club, [found the key](Reed/Roam01-hatchkey.png). [Kept retreating](Reed/Roam01-bankland.png). Its retreat gave me a reason to spare it.
+
+I took the building for a lake and passed it. [Stone wall](Reed/Roam01-reedwall.png)! Found the door, [failed](Reed/Roam01-turnlatch.png), [unlocked](Reed/Roam01-turnunlock.png), [opened](Reed/Roam01-turninside.png). [Crate](Reed/Roam01-contentsway.png) had a [buckler](Reed/Roam01-wayout.png). I want [glow-quartz](Reed/Roam01-craftbuck.png) from Sill. Swapped Magpie to [main swing](Reed/Roam01-leftmain.png), [shield on right](Reed/Roam01-closegear.png), kept Brinna. [Saved at dusk](Reed/Roam01-turned.png). No extra route knowledge. Familiar Look, selection and recovery controls mattered.
+
+Capture note through G. Twelve private frame labels were reused, losing some intermediate views. Published frames remain separate. New names reject collisions. This segment uses strikeclub for the later impact and guardlake for the later watch.
