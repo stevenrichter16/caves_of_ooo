@@ -145,6 +145,12 @@ namespace CavesOfOoo.Tests
             var site = world.SettlementManager.GetSite(SettlementId, siteId);
             OpenDialogue(elder, player);
             Assert.True(ConversationManager.VisibleChoices.Any(row => row.Target == original), "the first offer remains while broken");
+            if (siteId == "VillageOven")
+            {
+                var offer = ConversationManager.VisibleChoices.Single(row => row.Target == original);
+                Assert.That(offer.Text, Does.Contain("oven").And.Contain("guide"));
+                Assert.True(ConversationManager.VisibleChoices.Any(row => IsFollowUp(row, subject)));
+            }
             site.Stage = RepairStage.TemporarilyPurified;
             site.OutcomeTier = RepairOutcomeTier.Temporary;
             site.RelapseAtTurn = 80; // the lantern's temporary state is valid independent of current weather

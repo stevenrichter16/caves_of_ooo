@@ -64,6 +64,7 @@ namespace CavesOfOoo.Tests
                 .Single(action => action.Name == "RebuildOven");
             Assert.That(row.IsDisabled, Is.True);
             Assert.That(row.DisabledReason, Does.Contain(missing));
+            Assert.That(row.DisabledReason.Contains("elder"), Is.EqualTo(!hasGuide));
         }
 
         [TestCase(OvenGuide)]

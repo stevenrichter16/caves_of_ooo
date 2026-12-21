@@ -748,6 +748,13 @@ Concern outcomes set conditions with `SetPlaceCondition "Place:Condition"`;
 listed in another's `Next` is raised only once that one is completed (reported,
 not merely worked).
 
+A graded repair counts all usable measures in the pack, excluding reserved
+freight. With a surplus the action shows how much will remain. F1 shows
+the proposed payment, using fire clay first. A village firebox still
+requires fire clay. Its disabled action points to the elder for the missing
+guide. Ask for the guide separately from asking about the oven's condition.
+A reminder after the handover cannot replace a lost copy.
+
 **Sill content:** by hand, the well lowers Sill's prices (×0.97), keeps the well
 keeper selling waterskins, and is talked about in Gantry and Tine. The oven keeps
 the farmer selling toasted emberwheat, and the lantern keeps the warden selling

@@ -478,7 +478,7 @@
               ]
             },
             {
-              "Text": "Is there anything else the village needs?",
+              "Text": "Do you have a guide for the oven?",
               "Target": "OvenHint",
               "Predicates": [
                 { "Key": "IfLocalSettlementSiteStage", "Value": "VillageOven:Fouled|TemporarilyPurified" },
@@ -650,7 +650,7 @@
         },
         {
           "ID": "OvenHint",
-          "Text": "Our bread oven cracked weeks ago, and nobody here remembers the old brickwork. I kept the mason's guide — here, take it. You'll also need fire clay from down in the caves. If you know a quick mending trick, that'll at least hold it until we can rebuild.",
+          "Text": "I kept the mason's guide. See the thumbprint? That's fire clay. A measure from the caves should do it. A mending rite might get us through one batch.",
           "Choices": [
             {
               "Text": "I'll take the guide.",
@@ -668,7 +668,7 @@
         },
         {
           "ID": "AlreadyGaveOvenGuide",
-          "Text": "You've already got my copy of the oven guide. Grab some fire clay and talk to the farmer — she'll show you the firebox.",
+          "Text": "I gave you my only copy. Take it and a measure of fire clay to the firebox. The farmer can lend a hand.",
           "Choices": [
             {
               "Text": "Understood.",

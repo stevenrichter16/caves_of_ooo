@@ -132,6 +132,9 @@ namespace CavesOfOoo.Tests
             reserved.AddPart(new LocalPorterReservationPart { Ledger = Actor, OrderID = "booked" });
             var prepared = Carry(Prepared);
             Assert.That(ExamineRepair(well, Actor), Does.Not.Contain("Ready from your pack"));
+            var cell = Zone.GetEntityCell(well);
+            Assert.That(CellMenu(cell.X, cell.Y).Single(row => row.Name == "Repair").Hint,
+                Does.Contain("1 of 2 compatible measures in pack."));
             Assert.False(well.GetPart<RepairablePart>().TryRepair(Actor, Zone));
             Assert.That(Pack.Objects, Does.Contain(reserved));
             Assert.That(Pack.Objects, Does.Contain(prepared));
@@ -292,6 +295,27 @@ namespace CavesOfOoo.Tests
             Assert.That(Pack.Objects, Does.Contain(alternate));
             Assert.That(wrongGrade.GetPart<RepairMaterialPart>().Grade, Is.EqualTo("raw"));
             Assert.False(fixture.GetPart<RepairablePart>().Repaired);
+        }
+
+        [TestCase("RepairLinedWell", 3, 0)]
+        [TestCase("ConnectedBatchPan", 2, 2)]
+        [TestCase("AbandonedFieldWorkRig", 1, 2)]
+        public void GradedRepairShowsAllUsableMeasuresButSpendsOnlyTheDetailedBill(string blueprint, int fire, int prepared)
+        {
+            var fixture = Place(blueprint);
+            var cell = Zone.GetEntityCell(fixture);
+            if (prepared > 0) Carry(Prepared).GetPart<StackerPart>().StackCount = prepared;
+            Carry("FireClay").GetPart<StackerPart>().StackCount = fire;
+            var row = CellMenu(cell.X, cell.Y).Single(a => a.Command == RepairablePart.RepairCommand);
+            var hint = string.Join(" ", WorldActionMenuUI.WrapHint(row.Hint, 44, WorldActionMenuUI.MaxHintRows));
+            Assert.That(hint, Does.Contain("Uses 2 measures"));
+            Assert.That(hint, Does.Contain($"{fire + prepared} compatible measures in pack, {fire + prepared - 2} to spare."));
+
+            string plan = fire >= 2 ? "- 2 fire clay" : "- 1 fire clay\n- 1 prepared lining clay";
+            Assert.That(ExamineRepair(fixture, Actor), Does.Contain("Ready from your pack\n" + plan));
+            Assert.True(ChooseRow(row, cell.X, cell.Y));
+            Assert.AreEqual(Math.Max(0, fire - 2), Count("FireClay"));
+            Assert.AreEqual(prepared - Math.Max(0, 2 - fire), Count(Prepared));
         }
 
         [TestCase("RepairLinedWell")]
