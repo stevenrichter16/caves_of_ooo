@@ -8,7 +8,7 @@
 
 **PASS · Phase 3** · [Release circuit and earlier checkpoints](Circuit.md). Launch Thumbprint at 774068f274e83e290bfaff822934ea3cd66a63a4, Assets c7261e5f0bcbd80a3eca2a5ea70a8a4e528fb4ca. Try Classic, follow the notice southeast and see what Orven will sell. Alternatives include an empty pan and a free oven. [The porter](Minn.md) is a controlled demonstration. No natural rescue seen.
 
-**REWORK · Phase 4** · [Counter and ford](Burrow.md). Next, compare the Sill walk on the counter candidate. Preserve Three1390, Beside2910, Supper2050, PaidPan430, Volley1570, Skillet6350, Strip17570, Paving5060, Roads5600, Oath6080, TrueFile6260, Reported6660, FiledBreach6610 and Logged6630. Phase 5 active time is zero.
+**REWORK · Phase 4** · [Counter and ford](Burrow.md). [One short at Sill](Wicket.md). Next, qualify a missed round and check the return matrix. Preserve Three1390, Beside2910, Supper2050, PaidPan430, Volley1570, Skillet6350, Strip17570, Paving5060, Roads5600, Oath6080, TrueFile6260, Reported6660, FiledBreach6610 and Logged6630. Phase 5 active time is zero.
 
 | Journey | Ordinary informed exploration | Guided play | Controlled | Automated | Unverified |
 |---|---|---|---|---|---|

@@ -338,8 +338,10 @@ namespace CavesOfOoo.Core
                 || !WorldResourceActions.Nearby(actor, worker, zone) || !LocalLabor.AtStation(worker, station)
                 || station.GetPart<PhysicsPart>().Solid || station.Parts.Any(p => p?.ParentEntity != station
                     || p is not (RenderPart or PhysicsPart or ExaminablePart or ProductionBenchPart
-                        or InventoryPart or LocalYieldPart))) return null;
+                        or InventoryPart or LocalYieldPart or DryingRackPart))) return null;
 
+            if (station.HasPart<DryingRackPart>())
+                return RabbitWorkReadout.Rack(worker) == station ? worker : null;
             if (station.GetPart<ProductionBenchPart>() is { } bench
                 && worker.GetPart<LocalProducerPart>() is { } job
                 && !string.IsNullOrEmpty(job.MerchantID) && job.MerchantID == bench.MerchantID

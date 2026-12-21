@@ -17,6 +17,38 @@ namespace CavesOfOoo.Tests
         bool Respond(string command) => InventorySystem.ExecuteCommand(
             new PerformInventoryActionCommand(Supply.Buyer, command), player, Supply.Buyer.SpatialZone).Success;
 
+        [TestCase("gate"), TestCase("cull"), TestCase("broken"), TestCase("two"), TestCase("kit")]
+        public void SillMeatCounterOffersOnlyTheDifferenceOneServingCanStillMake(string situation)
+        {
+            Open(64, true, 50, true, renewable: true);
+            Supply.Price = 8;
+            AtRabbitGate();
+            if (situation == "cull") clock.AdvanceClock(10);
+            if (situation == "broken") Assert.True(Curer.Rack.ApplyEffect(new BrokenEffect()));
+            if (situation == "two") Supply.Target++;
+            if (situation == "kit") Herd.YoungID = null;
+            Meet(Supply.Buyer);
+            var board = Supply.Buyer.GetPart<MarketRequestPart>();
+            string Greeting() => board.DriedMeatGreeting(player, player.SpatialZone);
+            string open = Greeting();
+            StringAssert.Contains("8 drams", open);
+            StringAssert.Contains("Dark", open);
+            Assert.AreEqual(situation == "gate", open.Contains("rabbit"), open);
+            Assert.True(Respond(SupplyAction("accept")));
+            string signed = Greeting();
+            StringAssert.Contains("name", signed);
+            Assert.AreEqual(situation == "gate", signed.Contains("rabbit"), signed);
+            Assert.AreEqual(-1, board.Filled);
+            Assert.AreEqual(0, Supply.Sold);
+            if (situation == "gate")
+            {
+                Assert.True(player.GetPart<InventoryPart>().AddObject(scope.Factory.CreateEntity("DriedMeat")));
+                Assert.True(Respond(SupplyAction("deliver")));
+                StringAssert.Contains("paid", Greeting());
+                StringAssert.DoesNotContain("rabbit", Greeting());
+            }
+        }
+
         EstablishedRoad MeetIdlePorter()
         {
             Open(64, networkRounds: 3);

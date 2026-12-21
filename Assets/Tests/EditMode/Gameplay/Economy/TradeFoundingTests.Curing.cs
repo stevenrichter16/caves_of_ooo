@@ -15,6 +15,147 @@ namespace CavesOfOoo.Tests
         InventoryPart RackStock => Curer.Rack.GetPart<InventoryPart>();
         InventoryPart CurerStock => Curer.Worker.GetPart<InventoryPart>();
 
+        string ReadRabbitWork(Entity subject, bool full = false)
+        {
+            var zone = subject.SpatialZone;
+            var at = zone.GetEntityCell(subject);
+            if (!full) return subject.GetPart<ExaminablePart>().BuildWorldExamineLine(zone, at, player);
+            return string.Join(" ", ExamineDocumentBuilder.BuildWorld(subject, zone, at, player).Sections.Select(s => s.Text));
+        }
+
+        [Test]
+        public void CuringResidentLeadsOnlyOnTheirOwnUnclutteredRack()
+        {
+            Open(64, true, 50, true, renewable: true);
+            var at = Meet(Curer.Worker);
+            Entity Subject() => WorldInteractionSystem.WorkingResident(at, player);
+            Assert.True(WorldInteractionSystem.IsPileCell(at, player));
+            Assert.AreSame(Curer.Worker, Subject());
+            Assert.That(WorldInteractionSystem.BuildTargetPickerActions(at, player).Select(a => a.Command),
+                Does.Contain(WorldInteractionSystem.PickTargetCommandPrefix + Curer.Rack.ID));
+            at.IsVisible = false;
+            Assert.IsNull(Subject());
+            at.IsVisible = true;
+            var worker = Curer.Worker;
+            Curer.Worker = Supply.Buyer;
+            Assert.IsNull(Subject());
+            Curer.Worker = worker;
+            Assert.True(at.ParentZone.AddEntity(scope.Factory.CreateEntity("DriedMeat"), at.X, at.Y));
+            Assert.IsNull(Subject());
+        }
+
+        [Test]
+        public void CuringWorkerShowsTheNightWalkAndOnlyTheRackInSight()
+        {
+            Open(64, true, 50, true, renewable: true);
+            Meet(Curer.Worker);
+            string read = ReadRabbitWork(Curer.Worker, true);
+            Assert.That(read, Does.Contain("Dark").And.Contain("rabbit pen").And.Contain("rack is empty"));
+            Assert.That(read, Does.Not.Contain("regular customer"));
+            RabbitShift.Crop.Closed = true;
+            Assert.That(ReadRabbitWork(Curer.Worker), Does.Not.Contain("Dark"));
+            Curer.Rack.GetPart<RenderPart>().Visible = false;
+            Assert.That(ReadRabbitWork(Curer.Worker), Does.Not.Contain("rack is empty"));
+        }
+
+        [Test]
+        public void CuringVisibleLoadSurvivesContinueAndDisappearsOnRemoval()
+        {
+            Open(64, true, 50, true, renewable: true);
+            AtRabbitGate();
+            clock.AdvanceClock(10);
+            Reload();
+            var at = Meet(Curer.Worker);
+            Assert.That(ReadRabbitWork(Curer.Worker), Does.Contain("raw meat").And.Not.Contain("rack is empty").And.Not.Contain("may visit"));
+            at.IsVisible = false;
+            Assert.That(ReadRabbitWork(Curer.Worker), Does.Not.Contain("raw meat"));
+            at.IsVisible = true;
+            Assert.True(CurerStock.RemoveObject(CurerStock.Objects.Single()));
+            Assert.That(ReadRabbitWork(Curer.Worker, true), Does.Not.Contain("raw meat"));
+        }
+
+        [Test]
+        public void CuringRackSharesItsActualHangingPortionWithTheWorkersReader()
+        {
+            Open(64, true, 50, true, renewable: true);
+            clock.AdvanceClock(Curer.NextTick);
+            Assert.True(Rack.Loaded);
+            Meet(Curer.Worker);
+            Assert.That(ReadRabbitWork(Curer.Worker), Does.Contain("hangs from the rack").And.Not.Contain("raw meat").And.Not.Contain("may visit"));
+            Rack.LotID = "some other strip";
+            Assert.That(ReadRabbitWork(Curer.Worker), Does.Not.Contain("hangs from the rack"));
+        }
+
+        Cell ShowRabbitPen(Entity gate)
+        {
+            var at = Meet(gate);
+            foreach (var animal in gate.GetPart<TendedPenPart>().Stock())
+            {
+                var cell = gate.SpatialZone.GetEntityCell(animal);
+                cell.IsVisible = cell.Explored = true;
+            }
+            return at;
+        }
+
+        [TestCase(64)]
+        [TestCase(11)]
+        public void CuringGateCountsOnlyVisibleBreedersAndAMatureExtra(int seed)
+        {
+            Open(seed, false, 50, true, renewable: true);
+            var zone = map.GetZone(TradeFounding.Sill);
+            var gate = zone.GetReadOnlyEntitiesWithPart<BreedingPenPart>().Single();
+            var pen = gate.GetPart<TendedPenPart>();
+            var at = ShowRabbitPen(gate);
+            string Look() => string.Join(" ", LookQueryService.BuildSnapshot(player, zone, at.X, at.Y).DetailLines);
+            Assert.That(Look(), Does.Contain("breeding pair").And.Contain("third"));
+            var third = pen.HarvestStock().Single();
+            string read = ReadRabbitWork(gate, true);
+            Assert.That(read, Does.Contain("breeding pair").And.Contain("third").And.Not.Contain("ready for gathering"));
+            if (seed == 11) Assert.That(read, Does.Not.Contain("Dark").And.Not.Contain("curer"));
+            var nest = zone.GetEntityCell(third);
+            nest.IsVisible = false;
+            Assert.That(Look(), Does.Not.Contain("third"));
+            Assert.That(ReadRabbitWork(gate), Does.Not.Contain("third").And.Not.Contain("ready for gathering"));
+            nest.IsVisible = true;
+            var adult = pen.Stock().First(a => a.HasTag("Breeder"));
+            adult.GetPart<RenderPart>().Visible = false;
+            Assert.That(ReadRabbitWork(gate), Does.Not.Contain("breeding pair").And.Not.Contain("third"));
+            adult.GetPart<RenderPart>().Visible = true;
+            Assert.True(zone.RemoveEntity(adult));
+            Assert.That(ReadRabbitWork(gate), Does.Not.Contain("breeding pair").And.Not.Contain("third"));
+        }
+
+        [Test]
+        public void CuringGateDistinguishesANewKitFromTheEarlierMatureRabbit()
+        {
+            Open(64, true, 50, true, renewable: true);
+            clock.AdvanceClock(RabbitShift.NextTick);
+            clock.AdvanceClock(RabbitShift.NextTick - clock.TickCount);
+            Assert.AreEqual(1, Herd.Births);
+            ShowRabbitPen(RabbitShift.Source);
+            Assert.That(ReadRabbitWork(RabbitShift.Source), Does.Contain("breeding pair").And.Contain("kit").And.Not.Contain("third"));
+        }
+
+        [Test]
+        public void CuringHealthAtTheRackDistinguishesOldWoundsFromTheGenericCeiling()
+        {
+            Open(64, true, 50, true, renewable: true);
+            string first = HealthReadout.Describe(Curer.Worker);
+            string Restore(int value, int maximum)
+            {
+                var health = Curer.Worker.GetStat("Hitpoints");
+                health.BaseValue = value;
+                health.Max = maximum;
+                Reload();
+                return HealthReadout.Describe(Curer.Worker);
+            }
+            string wounded = Restore(13, 999);
+            string raised = Restore(24, 999);
+            string individual = Restore(16, 34);
+            Assert.AreEqual("HP 20/20, HP 13/20, HP 24/24, HP 16/34",
+                string.Join(", ", first, wounded, raised, individual));
+        }
+
         void AtRabbitGate()
         {
             clock.AdvanceClock(RabbitShift.NextTick - clock.TickCount);

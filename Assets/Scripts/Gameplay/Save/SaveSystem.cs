@@ -1150,9 +1150,9 @@ namespace CavesOfOoo.Core
             int limit;
             if (entity.BlueprintName == "Creature")
             {
-                // LocalSupplyPart creates these producers directly from Creature.
-                if (entity.GetPart<LocalProducerPart>() is not { } job
-                    || string.IsNullOrEmpty(job.MerchantID) || LocalRecipe.For(job.Goods) == null) return;
+                // Both local producers and the curer were founded from Creature.
+                if (!entity.HasTag("MeatCurer") && (entity.GetPart<LocalProducerPart>() is not { } job
+                    || string.IsNullOrEmpty(job.MerchantID) || LocalRecipe.For(job.Goods) == null)) return;
                 limit = 20;
             }
             else

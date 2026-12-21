@@ -783,6 +783,7 @@ namespace CavesOfOoo.Core
                 var board = merchant.GetPart<MarketRequestPart>();
                 if (board?.ParentEntity == merchant && board.DriedMeatGreeting(actor, zone) is string line) return line;
                 int count = stock.Uncommitted;
+                if (board?.ParentEntity == merchant && board.EveningCount(count) is string countLine) return countLine;
                 if (count == 0) return "No dried meat to spare today. Have you any to sell?";
                 string servings = count == 1 ? "one serving" : count + " servings";
                 return $"I count by suppers. I’ve got {servings} of dried meat unclaimed. How far are you going?";

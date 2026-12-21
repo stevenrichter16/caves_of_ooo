@@ -83,6 +83,10 @@ namespace CavesOfOoo.Core
         public string GetDescriptionText()
         {
             var owner = ParentEntity;
+            if (owner?.HasTag("MeatCurer") == true && Text == "A regular customer of the local exchange.")
+                return "The curer dries one strip at a time for the shop.";
+            if (RabbitWorkReadout.IsPen(owner) && Text == "Tended by the meat curer.")
+                return "A worn path leads up to the latch.";
             if (owner?.HasPart<ReadableDocumentPart>() == true && Concerns.ConcernWorld.Amendment(owner) is string amendment)
                 return amendment;
             if (owner?.BlueprintName == "SealedLibraryDoor" && owner.GetPart<ExaminablePart>() == this
