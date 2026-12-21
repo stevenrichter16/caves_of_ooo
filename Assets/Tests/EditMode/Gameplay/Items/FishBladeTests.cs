@@ -209,6 +209,7 @@ namespace CavesOfOoo.Tests
         {
             string hint = ItemTacticalUseDescription.Describe(Carry(Lichen));
             Assert.That(hint, Does.Contain("cutlass perch").And.Contain("forge").And.Contain("brine").And.Contain("bog mire"));
+            Assert.That(hint, Does.Contain("Frost brew").And.Contain("empty flask"));
             var net = Carry("KnotflaxCastNet").GetPart<CastNetPart>();
             var guide = new UseGuide();
             net.DescribeUse(null, guide);

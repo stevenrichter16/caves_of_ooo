@@ -36,7 +36,7 @@ namespace CavesOfOoo.Core
                 case "FireMoss":
                     return Hint("Spend one dry moss to light a fueled torch or camp hearth through its light row when no flame or usable flint is available. Feed the hearth first; moss supplies no ongoing fuel. You can also kindle nearby dry fuel that this small dose can ignite, or an oil film. Bare stone supplies no fuel. Fire can spread and hurt anyone.");
                 case "FrostLichen":
-                    return Hint("One action and one pinch turn water, brine or bog mire underfoot or nearby into slippery ice. Companions can freeze too. Save a pinch for a cutlass perch to make a blade, or brew a freezing coating for the forge.");
+                    return Hint("One action and one pinch turn water, brine or bog mire underfoot or nearby into slippery ice. Companions can freeze too. A pinch can make a blade of a cutlass perch. For a forge coating, choose Frost brew with an empty flask. Pressing makes cold-proofing.");
                 case "GlacierSalt":
                     return Hint("Spend one salt as a cold pack on a nearby hot target. Cooling can put out flames but can also freeze the target; using it on an outsider provokes hostility. It provides no lasting protection.");
                 case "EmberFruit":

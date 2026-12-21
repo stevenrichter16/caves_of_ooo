@@ -267,11 +267,11 @@ namespace CavesOfOoo.Core
             var def = PackableFixtureRegistry.Get(Kind); if (def == null || def.Class != PackableFixtureDefinition.Carried) return;
             var installable = ParentEntity?.GetPart<InstallablePart>();
             bool installed = installable != null && installable.State == InstallablePart.Installed;
-            if (Kind == CampKinds.Bedroll)
+            if (installed && Kind == CampKinds.Bedroll)
             {
-                guide.How.Add(installed ? "Stand on the bedroll and press C to sleep. Choose Take up to pack it."
-                    : ParentEntity?.SpatialZone != null ? "Pick it up, then choose Set down to unroll it."
-                    : "Choose Set down on open ground. Dropping it leaves it rolled up.");
+                guide.How.Add("Stand on the bedroll and press C to sleep.");
+                if (HeldFixtureActions.IsPlayerHeld(ParentEntity))
+                    guide.Notes.Add("Press C and choose Manage fitting to take it up, move it or name this camp. Wait if someone else is using it.");
                 return;
             }
             bool pumpIntake = Kind == CampKinds.PumpIntake;
@@ -311,6 +311,9 @@ namespace CavesOfOoo.Core
                     guide.How.Add(GuardAssignmentInstructions);
                     guide.Notes.Add("Once set down, fit a longer spar with one sound salvaged timber.");
                 }
+                else if (Kind == CampKinds.Bedroll)
+                    guide.How.Add(ParentEntity?.SpatialZone != null ? "Pick it up, then choose Set down to unroll it."
+                        : "Choose Set down on open ground. Dropping it leaves it rolled up.");
                 else if (!pumpIntake && Kind != CampKinds.Tray && !FishingKind && Kind != CampKinds.Trough)
                     guide.How.Add("Press C toward open ground beside you and choose set down, or set it down from your pack.");
                 guide.Notes.Add("Placement needs " + GroundNeeds(def) + ".");

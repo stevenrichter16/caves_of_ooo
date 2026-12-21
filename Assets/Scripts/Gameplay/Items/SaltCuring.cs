@@ -48,7 +48,8 @@ namespace CavesOfOoo.Core
             {
                 string need = fish == null ? "2 fresh perch" : other == null ? "1 more fresh perch" : "";
                 if (salt == null) need += (need.Length == 0 ? "" : " and ") + "1 pale-salt";
-                string help = other == null ? " Lake or cutlass perch works." : "";
+                string help = other == null ? " Lake or cutlass perch works."
+                    : " Try shallow ore caches or barter at Wellmeet in the southern salt lands.";
                 return rows.AddDisabled("SaltCure", action, "missing-ingredients", "Need " + need + "." + help + " No fire needed.");
             }
 

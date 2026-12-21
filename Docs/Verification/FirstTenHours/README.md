@@ -6,13 +6,13 @@
 
 **PASS · Phase 2** · Launch Cot, Assets 89b266aa174cef57cc5fc1cb51f5d715841228a7 on c60129d66. N → Hurler. Take the clay southeast. Meet Orven, repair the pan and show him the seam. Return through the glade and go north twice to choose what to tell Nella. Or pay eight and keep the first clay for the well.
 
-**REWORK · Phase 3** · [Meal in a fight](Road.md) on Cot at 40743aa9d. [Fired flask and home garden](Rim.md) on Rim. [A blade for supper](Ice.md) on Rim. [Banks and Drift](Banks.md) on 4e1e98467. [Three matched returns and a barter trip](Thaw.md) on Loan. Next replay salt and forge leads from Buyer5950 and Salt8650. Keep Thaw6330, Patch6490, Paid6760, Axe8860 and Well2870. Phases 4–5 pending. Phase 5 active time is zero.
+**REWORK · Phase 3** · [Meal in a fight](Road.md) on Cot at 40743aa9d. [Fired flask and home garden](Rim.md) on Rim. [A blade for supper](Ice.md) on Rim. [Banks and Drift](Banks.md) on 4e1e98467. [Three matched returns and a barter trip](Thaw.md) on Loan. [Pinch and Roll](Pinch.md) on 1ab20af95. [First Cutbank return](BankWalk.md). Next use Cord9800 for fishing gear and Bench6995 to check exact spending. West7400 is just before generating the crossing. Keep Thaw6330, Patch6490, Paid6760, Pinch6680 and Well2870. Phases 4–5 pending. Phase 5 active time is zero.
 
 | Journey | Ordinary informed exploration | Guided play | Controlled | Automated | Unverified |
 |---|---|---|---|---|---|
 | A · Clay | Recovered clay, restored well, revisited pan, cooked at oven. Opposite choice and basin on Flask | Boxed walk, spill, introduction, second crop, both repairs, parcel under attack vs loose pulp and toast, fired flask, home crop and replacement clay | — | Stale booking, carried access, soil and water leads | Later regression |
-| B · Cold harvest | Yard lichen harvest, slip, retreat, second entrance and deep cache | Sold lichen to the smith, Tine loan and catch, Stump cutlass, fought, thawed, ate it, retreated with both catches, blade/roast 2, fresh 5 or 2, distant net return, mixed cure and quench | — | Recovery, seasonal cast, heat, loan, oven | Salt and forge leads |
-| C · Timber | Shaped a haft, jammed the teeth, cut both beams | Moved a beam, used cache timber, braced the bench, one-day patch | — | Wedge checks | Full journey |
+| B · Cold harvest | Yard lichen harvest, slip, retreat, second entrance and deep cache | Sold lichen to the smith, Tine loan and catch, Stump cutlass, fought, thawed, ate it, retreated with both catches, blade/roast 2, fresh 5 or 2, distant net return, mixed cure and both forge choices | — | Recovery, seasonal cast, heat, loan, oven | Trap and woven net |
+| C · Timber | Shaped a haft, jammed the teeth, cut both beams | Moved a beam, used cache timber, braced the bench, one-day patch, north paid, east warning, south pursuit, wove bedroll and slept | — | Wedge and placement checks | Revised crossing and repair choices |
 | D · Light | — | — | — | — | All |
 | E · Shelter | — | — | — | — | All |
 | F · Records | — | Quillhold reading, Sill sound, fifth hand, both rulings, words and key both orders | — | Giver, report, terminal custody | Register, remaining route |

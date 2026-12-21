@@ -23,7 +23,7 @@ namespace CavesOfOoo.Core
                 var curing = new InventoryActionList();
                 SaltCuring.AddAction(context.Viewer, ParentEntity, MaterialReactionResolver.Factory, curing);
                 foreach (var row in curing.Actions)
-                    guide.Choices.Add(row.IsDisabled ? "Salt curing needs two fresh perch and one pale-salt." : "Ready to salt-cure: " + row.Hint);
+                    guide.Choices.Add(row.IsDisabled ? "Can't salt-cure yet. " + row.DisabledReason : "Ready to salt-cure: " + row.Hint);
             }
             guide.ReadyText = "Ready to cook.";
             guide.Notes.Add("Stand beside a usable fire. You can also choose Cook from the fire's menu. Camp hearths and coals need heat and fuel.");
