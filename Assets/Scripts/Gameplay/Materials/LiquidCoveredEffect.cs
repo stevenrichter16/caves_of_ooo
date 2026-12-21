@@ -163,8 +163,15 @@ namespace CavesOfOoo.Core
             if (target.HasTag("Player") || target.GetEffect<WetEffect>()?.SuppressesIgnition != true
                 || target.HasEffect<BurningEffect>() || target.HasEffect<ElectrifiedEffect>()) return false;
             var brain = target.GetPart<BrainPart>();
-            return brain == null || (brain.PartyLeader == null && brain.Target == null
-                && !brain.HasGoal<KillGoal>() && !brain.HasGoal<FleeGoal>());
+            if (brain == null) return true;
+            if (brain.PartyLeader != null || brain.Target != null) return false;
+            // A shaken witness can pace above a finished fight until the brain pops it.
+            for (int i = 0; i < brain.GoalCount; i++)
+            {
+                var goal = brain.PeekGoalAt(i);
+                if ((goal is KillGoal || goal is FleeGoal) && !goal.Finished()) return false;
+            }
+            return true;
         }
 
         internal string LiquidName

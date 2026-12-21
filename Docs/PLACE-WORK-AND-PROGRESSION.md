@@ -1399,3 +1399,5 @@ Reading in the issuer’s own town with marked cards in hand leaves the delivery
 A personal concern may supply an `OpeningQuestion` for the offerable reply. Sill’s elder gets “What bridge?” The generic reply remains available for other offers and withheld work. A report with a competing delivery names the item that stays with the traveler.
 
 For the two authored `IfReadCanSettle` alternatives with report effects, the bearer may keep the original parcel and knowledge together until giving an explicit report, completing a delivery or making a supported settlement. Crossing the issuer's town cannot act as a report. The recorded giver still matters. A traveler without the cargo keeps ordinary reading progress. Existing closed work stays closed. [Matched Gantry and Marrowstye trips](Verification/FirstTenHours/Bridge.md).
+
+A fight under a witness's pacing goal can already be over. A bystander wading while drenched then gets the same quiet water refresh as a bystander on an ordinary walk. A live fight or flight anywhere in the goal stack still keeps the coating messages. [Bank replay and controls](Verification/FirstTenHours/Burrow.md).
