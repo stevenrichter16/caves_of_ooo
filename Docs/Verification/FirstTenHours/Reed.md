@@ -11,6 +11,7 @@ Time below excludes the interval from sending an input to receiving the next vie
 | 20:21:45–20:25:26 | 2m46s | 0:14:02 | 1010–1730 | ReedC |
 | 20:26:20–20:32:36 | 4m53s | 0:18:55 | 1730–2310 | ReedD |
 | 20:33:19–20:47:32 | 11m04s | 0:29:59 | 2310–3960 | ReedE |
+| 20:49:01–21:02:25 | 8m33s | 0:38:32 | 3960–4950 | ReedF |
 
 ### Four blades and a bottle
 
@@ -49,3 +50,11 @@ Walked east from the field. [Purple ring and a fenced plot](Reed/Roam01-east.png
 West to Sill. Perret Lowbank valued the box at 11, [traded it and 17 for the flask](Reed/Roam01-exchange.png). [Receipt](Reed/Roam01-proof.png). Kept the sheaves despite an offer of five. Previous experience suggested other uses. [One seed](Reed/Roam01-stone.png) made [a protective brew](Reed/Roam01-shellgame.png). [The elder](Reed/Roam01-elder.png) also carried [two healing tonics at 102](Reed/Roam01-library.png), offered [three for my brew](Reed/Roam01-whatworth.png). No incentive to sell my only bottle. Considered a temper. [Two durability lost](Reed/Roam01-wager.png), [uncertain recipient](Reed/Roam01-preview.png). Kept it.
 
 [Gremlin](Reed/Roam01-scout.png) near [a child](Reed/Roam01-witness2.png). [Measured cudgel did 15](Reed/Roam01-throwsoot.png). No proof it would have attacked. [The innkeeper](Reed/Roam01-slate.png) got my attention with a story and [a second detail](Reed/Roam01-pale.png). [Break](Reed/Roam01-pause.png). [First recall](Intentions.md). My next idea is to look for this procession. I don't know whether it's actually out there.
+
+## Salt and snake
+
+[Reports](Reed/Roam01-reports.png) led to [two notes](Reed/Roam01-mydest.png), neither about lights. Passed up a [102 ink loan](Reed/Roam01-longloan.png) and [a rite](Reed/Roam01-anvil.png). [Spent 51](Reed/Roam01-salt.png) getting ready for possible undead. [Flooded shop](Reed/Roam01-wetshop.png), [wrong-way shadow](Reed/Roam01-shadow.png). Left my [all-recipes book](Reed/Roam01-godshop.png) unread for the pleasure of discovery. Tried to spear a [perch](Reed/Roam01-blackfish.png). [Measured refused ground](Reed/Roam01-speared.png). [Ordinary throw left a dagger among fish](Reed/Roam01-kniferiver.png), [step retrieved it](Reed/Roam01-recovered.png).
+
+Gave up draining the settling pocket. Put two gladroot seeds beside it, [dry](Reed/Roam01-gladtime.png) to [39 rounds covered](Reed/Roam01-soilmoist.png) with one spell. Unequipped Magpie, [used salt from pack](Reed/Roam01-saltchoice.png) and [equipped](Reed/Roam01-snowhand.png) with [a new effect](Reed/Roam01-snowfx.png). I want to keep working on this blade.
+
+[Sill](Reed/Roam01-southroad.png) to [village](Reed/Roam01-marrow.png) in two southeast steps toward Turnbank. [The next square east](Reed/Roam01-wlook.png) says the Spread. Stopped here hoping for another merchant. [Whisper](Reed/Roam01-inside.png), [viper by well](Reed/Roam01-sheer.png), [exactly 14 damage](Reed/Roam01-marrowclub.png) with one measured club. Harvested the body. [Poison and wet](Reed/Roam01-sapbite.png) possible if I get a flask. [Save](Reed/Roam01-breathe.png). Informed by familiar throw, plant, rain and harvest controls. Prior experience made me try carrying a corpse.
