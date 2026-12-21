@@ -68,7 +68,7 @@ namespace CavesOfOoo.Tests
         static bool Has(string text) => ConversationManager.VisibleChoices.Any(c => c.Text.Contains(text));
         static string Q => ConcernRegistry.QuestIdFor("sill.well");
 
-        [TestCase("quillhold.lamps", "3 blots of ink", "50 XP")]
+        [TestCase("quillhold.lamps", "3 Ink (currency)", "50 XP")]
         [TestCase("posy.composition", "20 drams", "50 XP")]
         [TestCase("wellmeet.scales", "2 × pale-salt", "1300 XP")]
         [TestCase("tine.scribe", "copy of Readings from a plaque-wall", "50 XP")]

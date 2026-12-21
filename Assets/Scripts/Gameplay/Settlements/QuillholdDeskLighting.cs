@@ -83,7 +83,18 @@ namespace CavesOfOoo.Core
             if (manager == null || zone.GetEntityCell(owner) is not Cell cell) return null;
             var positions = Sites.GetValue(manager, world => new DeskSites(world)).Positions;
             if (!positions.Contains((cell.X, cell.Y)) || DeskAt(zone, cell) != owner) return null;
-            return Supplied(manager) ? "The desk lamp is lit." : "The desk lamp is out.";
+            if (!Supplied(manager))
+                return manager.SettlementManager.HasExistingCondition(zone.ZoneID, "Quillhold.ReportCollated")
+                    ? "The desk lamp is out. The report is collated. The copyists still work by daylight."
+                    : "The desk lamp is out. The scribe keeps the oil account.";
+
+            // The lamp still lights the room when the desk is too wet or frozen to lend a flame.
+            const string lit = "The desk lamp is lit. ";
+            if (owner.HasEffect<FrozenEffect>()) return lit + "Let the desk thaw before borrowing a flame.";
+            if (owner.GetEffect<WetEffect>()?.SuppressesIgnition == true)
+                return lit + "Let the desk dry before borrowing a flame.";
+            return lit + "Stand beside it. Equip one dry, unlit torch or wickrush candle with fuel, or set it nearby. "
+                + "Choose Light from its item menu or, if equipped, from the desk.";
         }
 
         internal static bool IsWorkFloor(Zone zone, int x, int y)

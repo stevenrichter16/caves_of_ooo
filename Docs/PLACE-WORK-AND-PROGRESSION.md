@@ -20,6 +20,12 @@ stuff. Design first, plan, then implement."
 
 ---
 
+## The two scribes
+
+Tine's personal copy takes three portions of writing ink. Each is one sealed vial or 25 blots together in a suitable vessel. Marrowstye has a root-ink desk. Reading the Felling instead gives the traveler a third hand to bring back to the original scribe. Hollin among Quillhold’s shelves has her own reason to ask about missing words. Her work requires neither copy job.
+
+For the copy lamps at Quillhold, three measures may combine bottled lamp oil and settled oil. The flasks and unused liquid stay with the traveler. Reading the First Account condition report counts on the next turn unless the oil has been handed over first. Only oil lights the original desks. Borrow a flame there with an unlit fueled torch or wickrush candle and check the scribe's next consignment. Both jobs here pay the same 3 Ink in currency and 50 XP on reporting. [Matched readings and payments](Verification/FirstTenHours/Desk.md)
+
 ## Sill’s well and the contract
 
 People named on inspection are visible local residents. Their bearings are measured from the rim and expire when the view closes. A prior word in the water opens a separate question with Sill’s elder. Ordinary repeated water films on a drenched bystander leave room in the log for other events. The player and combat feedback keep the original messages.
@@ -773,7 +779,7 @@ existed, so the order-dependence predates this work.
 | `gantry.manifest` The Sixth Crate | Gantry registrar | Read the posted manifest · Countersign the exchange's count | caravans trust Gantry (Tent-Right +5, Concord −3, Wellmeet hears) · the exchange is grateful (prices ×0.95, Concord +5, Tent-Right −5, Wellmeet warns of short counts) |
 | `gantry.cloth` The Torn Guest-Cloth | Tent-Right host | Restore the guest pole (cloak + oak stake) · Supply four starapples | shade under the cloth again (Tent-Right +5, Wellmeet hears) · the guest bowl filled, the cloth still down |
 | `tine.weir` The Gapped Weir | Elder | Restore the weir with 2 lengths of salvaged timber, 2 sound oak or rough field hafts in any mix, and a carried hatchet. Patch with 1 timber or book the Concord for 45 drams. | Perch sold again (merchant keeps 4), prices ×0.97, Sumphold and Sill hear. Concord catch-tax prices ×1.04. |
-| `tine.scribe` The Scribe's Last Copy | Scribe (retired Palimpsest) | Supply three ink vials · Read the Felling account at Quillhold | she finishes her copy, gap and all · a new margin, Quillhold hears; she gives her old plaque-wall copy (Codex05) |
+| `tine.scribe` The Scribe's Last Copy | Scribe (retired Palimpsest) | Supply three writing ink portions · Read the Felling account at Quillhold | she finishes her copy, gap and all · a new margin, Quillhold hears; she gives her old plaque-wall copy (Codex05) |
 
 New content: two place sites (Tine weir, Gantry guest pole), two place documents
 (the posted manifest, the road-tithe roll), `LakePerch`, eleven place conditions,
@@ -808,7 +814,7 @@ revised to name the W1 place documents.
 | Concern | Owner | Approaches | Each leaves behind |
 |---|---|---|---|
 | `posy.composition` The Unfinished Composition | Elder (Bower-Folk) | Supply 2 pitchpod resin · Settle: be held in the composition for an evening | the piece sealed, Gantry hears (Bower-Folk +4) · people stand where you stood (Bower-Folk +8) |
-| `quillhold.lamps` The Dark Copy-Desks | Scribe | Supply 3 lamp oil · Read the First Account's condition report | desks lit, the scribe sells ink, prices ×0.98 · the report's last line, Tine hears; paid in 3 ink |
+| `quillhold.lamps` The Dark Copy-Desks | Scribe | Supply 3 measures of lamp oil or settled oil · Read the First Account's condition report | desks lit, the scribe sells ink, prices ×0.98 · the report's last line, Tine hears · 3 Ink currency either way |
 | `tally.account` An Outstanding Account | Elder (Concord) | Carry the notice to the farmer at Sill · Settle 25 drams for her | Sill's farmer dunned · her debt cleared (Sill ×0.98, Concord +3); a spoken refusal is a formal default (Concord −3) |
 | `marrowstye.wing` The Disused Wing | Curation intake filer | Read what the Catchers left (codex-08) · Carry the cards to the Salt-Vault indexer | the wing filed under Catchers, the Salt-Vault hears · the cards voided |
 | `sumphold.cut` The East Cut | Peat cutter | Confront three bandfrogs in the cut east of town · Settle 30 drams for the Concord's pest man | the cut worked, prices ×0.97, Tine hears · the pest man's share, prices ×1.03 |

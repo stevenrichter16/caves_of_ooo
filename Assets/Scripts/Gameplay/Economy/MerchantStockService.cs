@@ -39,7 +39,7 @@ namespace CavesOfOoo.Core
             new[] { "InkVial", "GrimoireCopy", "Codex04" }, new[] { 1, 1, 1 },
             new[] { "WardGleamGrimoire", "WateringGrimoire", "PurifyWaterGrimoire", "MendingRiteGrimoire" }, "Quillhold",
             new ProjectSupply("DryingBreezeGrimoire",
-                "Supply the copy-room lamps to add drying books to future consignments.",
+                "Without oil for the copy lamps, no drying books in the next consignment.",
                 "Copy-room lamps supplied: drying joins the next consignment.",
                 "Copy-room supply included: an extra drying book in each new consignment.", condition: "Quillhold.DesksLit"));
         // Heaviest rotating pair is a hearth and a grenade. The inventory
@@ -836,6 +836,9 @@ namespace CavesOfOoo.Core
             if (state.BonusApplied && project.WorksWhilePatched && !supplied)
                 return "The last lot was supplied before the repair failed. " + project.Unmet;
             if (state.BonusApplied) return project.Included;
+            if (!supplied && profile == Scribe && merchant.SpatialZone is { } town
+                && SettlementManager.Current?.HasExistingCondition(town.ZoneID, "Quillhold.ReportCollated") == true)
+                return "First Account report collated. The copy lamps remain dark.";
             return supplied ? project.Ready : project.Unmet;
         }
     }

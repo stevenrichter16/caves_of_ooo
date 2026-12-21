@@ -238,7 +238,7 @@ namespace CavesOfOoo.Concerns
             }
             var terms = new List<string>();
             if (drams > 0) terms.Add(drams == 1 ? "1 dram" : drams + " drams");
-            if (ink > 0) terms.Add(ink == 1 ? "1 blot of ink" : ink + " blots of ink");
+            if (ink > 0) terms.Add(ink + " Ink (currency)");
             foreach (var group in goods.GroupBy(name => name))
                 terms.Add(group.Count() == 1 ? group.Key : group.Count() + " × " + group.Key);
             if (xp > 0) terms.Add(xp + " XP");

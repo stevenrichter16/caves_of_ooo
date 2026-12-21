@@ -687,6 +687,23 @@ namespace CavesOfOoo.Tests
 
         private const string TineScribe = "tine.scribe";
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TineScribeNamesTheInkDeskAndSearcherWhileTheChoiceIsOpen(bool accepted)
+        {
+            var scribe = Who(Place(TineZone, "Scribe"), "Scribe");
+            if (accepted) Assert.IsNull(ConcernConversation.Accept(scribe, player, TineScribe));
+            var node = ConcernConversation.BuildNode((accepted ? "status|" : "pitch|") + TineScribe, scribe, player);
+            var desk = factory.CreateEntity("BotanicalInkDesk").GetDisplayName();
+            var searcher = factory.CreateEntity(StillleafArchiveContent.SearcherBlueprint).GetDisplayName();
+            Assert.That(node.Text, Does.Contain("Marrowstye").And.Contain(desk).And.Contain("writing ink")
+                .And.Contain("25 blots").And.Contain("Quillhold").And.Contain(searcher));
+            if (!accepted)
+                Assert.That(node.Text, Does.Contain("sealed vial").And.Contain("gap").And.Contain("margin"));
+            Assert.Zero(Approach(TineScribe));
+            Assert.False(storylets.IsQuestActive(StillleafArchiveContent.QuestId));
+        }
+
         private Entity OpenTineScribe()
         {
             var zone = Place(TineZone, "Scribe");
@@ -757,6 +774,7 @@ namespace CavesOfOoo.Tests
             Assert.True(Holds(TineZone, condition));
             StringAssert.Contains("third hand", ConversationManager.CurrentText);
             Assert.False(Holds(TineZone, "Tine.ScribeCopyFinished"));
+            StringAssert.Contains("margin", PlaceConsequences.LineFor(TineZone));
             Assert.IsNotEmpty(PlaceConsequences.LineFor(QuillZone));
             Assert.AreEqual(ClosureState.Closed, storylets.GetClosure(quest).State);
             Assert.AreEqual(scribe.ID, storylets.GetClosure(quest).GiverId);
@@ -830,6 +848,8 @@ namespace CavesOfOoo.Tests
             Tick();
             Assert.That(Approach(TineScribe), Is.EqualTo(1));
             Assert.That(Holds(TineZone, "Tine.ScribeCopyFinished"), Is.True);
+            StringAssert.Contains("gap", PlaceConsequences.LineFor(TineZone));
+            Assert.IsNull(PlaceConsequences.LineFor(QuillZone));
             Assert.IsNull(ConcernConversation.Report(scribe, player, TineScribe));
             Assert.That(ConcernItems.CountCarried(player, "Codex05"), Is.EqualTo(1));
         }
@@ -1481,6 +1501,47 @@ namespace CavesOfOoo.Tests
             Take(elder, Status(elder, "posy.composition"), "Stand where she places you");
             Tick(); Assert.AreEqual(2, Approach("posy.composition"));
             Assert.True(Holds(PosyZone, "Posy.YouWereHeld")); Assert.Greater(PlayerReputation.Get("BowerFolk"), 0);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void CopyDesksExplainWhenTheReportWinsAndWhereToLook(bool working)
+        {
+            var zone = Place(QuillZone, "Scribe");
+            var scribe = Who(zone, "Scribe");
+            if (working) Assert.IsNull(ConcernConversation.Accept(scribe, player, CopyDesks));
+            var node = working ? Status(scribe, CopyDesks) : ConcernConversation.BuildNode("pitch|" + CopyDesks, scribe, player);
+            Assert.That(node.Text, Does.Contain("next turn").And.Contain("middle of Quillhold")
+                .And.Contain("First Account").And.Contain("stay dark"));
+            Assert.That(node.Text, Does.Not.Contain("one flask"));
+            if (!working) Assert.That(node.Text, Does.Contain("flasks").And.Contain("3 Ink (currency)"));
+            Assert.That(ConcernRegistry.Get(CopyDesks).Approaches.Single(a => a.Id == "collate").Objective,
+                Does.Contain("middle of Quillhold").And.Contain("Next turn"));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void CopyDesksCreditOnlyOneJobEvenWithAReadReportAndEnoughOil(bool payBeforeTurn)
+        {
+            var zone = Place(QuillZone, "Scribe");
+            var scribe = Who(zone, "Scribe");
+            Give("LampOil", 5);
+            Assert.IsNull(ConcernConversation.Accept(scribe, player, CopyDesks));
+            ReadPlaced(zone, "codex-13");
+            Assert.Zero(Approach(CopyDesks));
+            Assert.True(zone.MoveEntity(player, 11, 10));
+            if (payBeforeTurn) Take(scribe, Status(scribe, CopyDesks), "Hand over 3");
+            Tick();
+            Assert.AreEqual(payBeforeTurn ? 1 : 2, Approach(CopyDesks));
+            Assert.AreEqual(payBeforeTurn, Holds(QuillZone, "Quillhold.DesksLit"));
+            Assert.AreEqual(!payBeforeTurn, Holds(QuillZone, "Quillhold.ReportCollated"));
+            Assert.AreEqual(payBeforeTurn ? 2 : 5, ConcernItems.CountCarried(player, "LampOil"));
+            var response = ConcernConversation.BuildNode("report|" + CopyDesks, scribe, player);
+            Assert.That(response.Text, Does.Contain(payBeforeTurn ? "flame" : "knife"));
+            int ink = RentalSystem.GetInk(player);
+            Assert.IsNull(ConcernConversation.Report(scribe, player, CopyDesks));
+            Assert.NotNull(ConcernConversation.Report(scribe, player, CopyDesks));
+            Assert.AreEqual(ink + 3, RentalSystem.GetInk(player));
         }
 
         [Test] public void QuillholdPaysInInkForLampOil()

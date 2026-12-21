@@ -71,7 +71,8 @@
       "Faction": "Palimpsest",
       "Tier": 1,
       "Title": "The Scribe's Last Copy",
-      "Pitch": "The record of Tine has it that I retired. The record is generous. I am copying one last thing, the Reading's account of the Felling, from memory, and my memory diverges in the middle. Shop ink is for paid work. With three portions of my own I'd finish in my own hand and leave the middle marked unsaid. Failing ink, someone could read the collated account at Quillhold and tell me what the third hand says. The middle is where I stop.",
+      "DecisionNote": "Marrowstye has a root-ink desk. At Quillhold, ask Hollin Vesk among the shelves what a Searcher searches for.",
+      "Pitch": "The record says I retired. The record is generous. My copy of the Felling has a gap where memory fails. Shop ink is for paid work.",
       "Thanks": "Entered. Thank you. You are in the margin now, I am afraid.",
       "Approaches": [
         {
@@ -79,7 +80,7 @@
           "ReportThanks": "Three portions. Enough to rule two fine lines and leave the space between them clean.",
           "AfterReport": "Your ink dried brown. I left the middle blank in my own hand. What shall I copy for you?",
           "Kind": "Supply",
-          "Label": "Bring three portions of writing ink for her final copy. Each portion can be a sealed vial or 25 blots from a reusable vessel.",
+          "Label": "Leave the gap. Bring 3 writing ink portions, each a sealed vial or 25 blots.",
           "Objective": "Bring the scribe at Tine three portions of writing ink",
           "Supply": {
             "Blueprint": "InkVial",
@@ -100,7 +101,7 @@
           "ReportThanks": "Slowly, please. Where does the third hand begin? I'll put your name beside it.",
           "AfterReport": "The third hand runs down the margin now, with your name beneath it. My own line still stops short.",
           "Kind": "Read",
-          "Label": "Read the collated account of the Felling at Quillhold, and carry back what it says.",
+          "Label": "Read the Felling there. Next turn binds me to the third hand in the margin.",
           "Objective": "Read the Reading's account of the Felling at Quillhold",
           "Read": {
             "Document": "codex-01",
