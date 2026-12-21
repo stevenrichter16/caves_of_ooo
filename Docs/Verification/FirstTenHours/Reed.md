@@ -2,7 +2,7 @@
 
 [Campaign](README.md) · 5A · One continuing informed playthrough. Sidelight at 4b3c75a38, private 1280×800 standalone and keyboard bridge. Fresh empty save directory, normal game. Invitation only. Hurler 246653713, slot 5cf59732c46a49d6ab03be3ecd6806e5. I chose ranged reach and the suggestion of hurling something heavy. No forks count.
 
-Time below excludes the interval from sending an input to receiving the next view, breaks, outside tasks and writing. Private active.tsv records intervals from one view to my next decision with further deductions, zero after breaks or gaps over a minute. Inputs, full frames and player log in runs/Roam01. World ticks from receipts after play.
+Time below excludes the interval from sending an input to receiving the next view, breaks, outside tasks and writing. Private active.tsv records intervals from one view to my next decision with further deductions, zero after breaks or gaps over a minute. Inputs, full frames and player log in runs/Roam01 through ReedP and Roam02 from ReedQ. World ticks from receipts after play.
 
 | UTC Dec 21 | Active | Cumulative | World tick | Save |
 |---|---:|---:|---:|---|
@@ -22,6 +22,7 @@ Time below excludes the interval from sending an input to receiving the next vie
 | 22:42:25–22:56:43 | 10m14s | 1:50:26 | 15880–18240 | ReedN |
 | 22:57:34–23:09:58 | 9m31s | 1:59:58 | 18240–19220 | ReedO |
 | 23:11:13–23:19:17 | 6m22s | 2:06:20 | 19220–19750 | ReedP |
+| 23:20:24–23:32:59 | 7m59s | 2:14:20 | 19750–20800 | ReedQ |
 
 ### Four blades and a bottle
 
@@ -141,3 +142,11 @@ At 50,7 and 54,9, replaced two ripe roots with seamleaf and pitchpod, actually [
 * Compared recall to [the job](Reed/Roam01-jobboard.png) and [notes](Reed/Roam01-roadmemories.png). Both leads optional. Recognized [Stillleaf](Reed/Roam01-filelook.png) from earlier testing, checked the [lock](Reed/Roam01-lockedfiles.png) and left it alone. Finding [Wellmeet](Reed/Roam01-wellvisible.png) took Look on the next unnamed marker west of the known neighbors. Lucky first guess. Also found a [merchant camp](Reed/Roam01-southcurrent.png) on the way.
 * [Wild pair again](Reed/Roam01-saltdouble.png). Circled after a [hit](Reed/Roam01-wingdrive.png) and [evaded](Reed/Roam01-desertdodge.png) the next marked tile. [Stopped the injured eagle](Reed/Roam01-shakenpeace.png), [stepped back for the club](Reed/Roam01-suntrade.png). Ostrel the warden had a [throwing trinket](Reed/Roam01-slinglore.png) I couldn't justify. Perret Sedgefold remembered [a buyer for glass](Reed/Roam01-shadowswrong.png) but had [no binding](Reed/Roam01-campbarter.png).
 * Barter [priced my salt at two](Reed/Roam01-saltmoney.png) and [protected the intake card](Reed/Roam01-cardrisk.png). Perret offered two tonics. So did the [chest](Reed/Roam01-campstock.png) right beside us. Storing [meat](Reed/Roam01-campcontrib.png) didn't put it [on sale](Reed/Roam01-goodsafter.png). [Taking a tonic](Reed/Roam01-swaptonic.png) didn't change his [two](Reed/Roam01-barterafter.png). Left [ink too](Reed/Roam01-chestbarter.png). No claim or reaction I noticed. The uncertainty made me more interested in what the merchant would think than in his prices.
+
+## ReedQ · Three Orravas
+
+* Quit and Continue at camp. [Chest](Reed/Roam02-chestresume.png) still has my cooked meat and ink, one tonic. [Perret](Reed/Roam02-traderresume.png) still has two. [Sealed card](Reed/Roam02-cardresume.png) and [both leads](Reed/Roam02-jobresume.png) intact. Followed the map to [Wellmeet](Reed/Roam02-meetroad.png).
+* [Calmed the snake](Reed/Roam02-meetsnake.png) first. Dodged the dives but a [30 damage hit](Reed/Roam02-p1704.png) turned this into survival. [Threw my club](Reed/Roam02-wellpush.png) for space. Drinking [the first tonic](Reed/Roam02-eaglehit.png) cost me more than it healed. [Second one](Reed/Roam02-lastdrops.png) bought time to [spare the bird](Reed/Roam02-starlight.png). Both alive at that point. The encounter started to feel repetitive here until I had to choose how badly I wanted them alive.
+* Orrava Clothward got a copy of the [grove sign](Reed/Roam02-bookreceipt.png) for silver sand toward the cracked ring. Her [missing consignment](Reed/Roam02-reqfull.png) is more of the same, one cell south. Orrava Shadefold [remembered the woman](Reed/Roam02-askaboutwoman.png). I had just [drunk there](Reed/Roam02-badwater.png) so the particular thing she wanted recorded mattered. No evidence the two drinks are related. [Report unlocked](Reed/Roam02-deliverfirst.png) without seeing a slate.
+* I took [Orrava Saltstep's word](Reed/Roam02-guestpromise.png) and accepted [another guest's problem](Reed/Roam02-whatwrong.png). South again. [Three ways forward](Reed/Roam02-truceaccepted.png). I'd rather hear her first. Cost of the final piece for my sword was [steep](Reed/Roam02-trueprice.png). Left my [rainward bead](Reed/Roam02-beadgift.png) in the locker so there's something to come home for.
+* [Holt's accusation](Reed/Roam02-holtanswer.png) and [Petra's account](Reed/Roam02-saltwhere.png) both point to Maren. I want to find Senna's satchel and see what's really in the cellar before repeating either.
