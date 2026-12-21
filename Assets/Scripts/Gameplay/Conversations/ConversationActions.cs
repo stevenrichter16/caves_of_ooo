@@ -261,7 +261,7 @@ namespace CavesOfOoo.Core
                 if (SettlementManager.Current == null) return "missing_settlement_manager";
                 string[] parts = arg.Split(':');
                 if (parts.Length != 2) return "invalid_method";
-                string settlementId = ResolveSettlementId(speaker);
+                string settlementId = SettlementRuntime.SpeakerSettlement(speaker, listener.SpatialZone);
                 if (string.IsNullOrEmpty(settlementId)) return "missing_settlement";
                 if (!Enum.TryParse(parts[1], out RepairMethodId method)) return "unknown_method";
                 if (!SettlementManager.Current.ApplyRepairMethod(settlementId, parts[0], method, listener))
@@ -281,6 +281,8 @@ namespace CavesOfOoo.Core
                 if (parts == null || parts.Length != 3 || !int.TryParse(parts[2], out int cost) || cost < 0) return "invalid_argument";
                 string zoneId = CavesOfOoo.Concerns.PlaceSites.ZoneIdOf(parts[0]);
                 if (zoneId == null) return "unknown_place";
+                if (speaker?.GetProperty("SettlementId") != null && SettlementRuntime.SpeakerSettlement(speaker, listener?.SpatialZone) != zoneId)
+                    return "wrong_giver";
                 var manager = SettlementManager.Current;
                 if (manager == null) return "missing_settlement_manager";
                 var site = manager.GetSite(zoneId, parts[1]);
@@ -342,6 +344,8 @@ namespace CavesOfOoo.Core
                 if (committed != null) return committed;
                 string zoneId = CavesOfOoo.Concerns.PlaceSites.ZoneIdOf(parts[0]);
                 if (zoneId == null) return "unknown_place";
+                if (speaker?.GetProperty("SettlementId") != null && SettlementRuntime.SpeakerSettlement(speaker, listener?.SpatialZone) != zoneId)
+                    return "wrong_giver";
                 if (SettlementManager.Current == null) return "missing_settlement_manager";
                 string reason = SettlementManager.Current.RepairPlaceSite(zoneId, parts[1], parts[2] == "Lasting", listener);
                 if (reason == null && ConversationManager.Speaker != null && ConversationManager.CurrentNode != null
@@ -966,17 +970,6 @@ namespace CavesOfOoo.Core
             }
             MessageLog.Add($"There is no room to receive {name} here.");
             return pos.Item1 < 0 ? "missing_delivery_cell" : "ground_placement_refused";
-        }
-
-        private static string ResolveSettlementId(Entity speaker)
-        {
-            if (speaker == null)
-                return null;
-
-            string settlementId;
-            return speaker.Properties.TryGetValue("SettlementId", out settlementId)
-                ? settlementId
-                : null;
         }
 
         public static void Reset()

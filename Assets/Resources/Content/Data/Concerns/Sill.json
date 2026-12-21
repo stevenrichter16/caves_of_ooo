@@ -21,6 +21,15 @@
           "Kind": "Restore",
           "Label": "Rebuild the filtration ring yourself, with the maintenance manual and silver sand.",
           "Objective": "Rebuild the well's filtration ring with silver sand",
+          "OfferText": "Pack the ring with one silver sand. Keep the manual.",
+          "OfferRequires": [
+            { "Key": "IfHaveItem", "Value": "WellMaintenanceManual" },
+            { "Key": "IfHaveItem", "Value": "SilverSand" },
+            { "Key": "IfNotPlaceSiteStage", "Value": "Sill:MainWell:StableRepair" }
+          ],
+          "Offer": [
+            { "Key": "ResolveSettlementSite", "Value": "MainWell:ManualRepair" }
+          ],
           "Triggers": [
             {
               "Key": "IfPlaceSiteStage",
@@ -58,6 +67,9 @@
               "Key": "ContractPlaceRepair",
               "Value": "Sill:MainWell:60"
             }
+          ],
+          "OfferRequires": [
+            { "Key": "IfNotPlaceSiteStage", "Value": "Sill:MainWell:StableRepair" }
           ],
           "OfferText": "Pay the Concord for a mason: 60 drams",
           "Outcome": [

@@ -190,6 +190,88 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(displaced, Snapshot(town), "Returning must not reposition someone away from work.");
         }
 
+        sealed class FurnitureRoll : Random
+        {
+            internal int Attempts;
+            internal bool Consider = true;
+            public override int Next(int maxValue)
+            {
+                if (maxValue == 100) Attempts++;
+                return Consider ? 0 : maxValue - 1;
+            }
+        }
+
+        [TestCase(0, "Bed")]
+        [TestCase(1, "Chair")]
+        public void SillWellCourtIdleFurnitureFollowsTheResidentsCurrentHome(int index, string blueprint)
+        {
+            const int seed = 207896833;
+            scope.Seed(seed);
+            var manager = new CourtWitness(scope.Factory, seed);
+            var town = manager.GetZone(Sill);
+            var person = manager.Residents[index];
+            var brain = person.GetPart<BrainPart>();
+            var (x, y) = town.GetEntityPosition(person);
+            Assert.True(brain.Staying && brain.HasStartingCell);
+            Assert.AreEqual((x, y), (brain.StartingCellX, brain.StartingCellY));
+
+            // Isolate a single real idle offer without other furniture, errands or threats.
+            var room = new Zone(Sill);
+            Assert.True(town.RemoveEntity(person));
+            Assert.True(room.AddEntity(person, x, y));
+            var seat = scope.Factory.CreateEntity(blueprint);
+            Assert.True(room.AddEntity(seat, x + 6, y + 5));
+            bool Reserved() => seat.GetPart<BedPart>()?.Occupied ?? seat.GetPart<ChairPart>().Occupied;
+            var roll = new FurnitureRoll();
+            brain.CurrentZone = room;
+            brain.Rng = roll;
+            var bored = new BoredGoal();
+            brain.PushGoal(bored);
+            bored.TakeAction();
+            Assert.AreEqual(1, roll.Attempts, "Even distant furniture gets its normal idle roll.");
+            Assert.False(Reserved(), "Do not book an outing six squares from the well post.");
+            Assert.AreSame(bored, brain.PeekGoal());
+
+            Assert.True(room.MoveEntity(person, x + 1, y));
+            brain.Stay(x + 1, y);
+            roll.Consider = false;
+            bored.TakeAction();
+            Assert.False(Reserved(), "Proximity alone cannot grant an offer.");
+            roll.Consider = true;
+            bored.TakeAction();
+            Assert.True(Reserved(), "A seat five squares from the current home is still eligible.");
+            Assert.That(brain.PeekGoal(), Is.TypeOf<MoveToGoal>());
+            brain.ClearGoals();
+            Assert.False(Reserved());
+
+            brain.Staying = false;
+            Assert.True(room.MoveEntity(person, x - 10, y));
+            brain.PushGoal(new BoredGoal());
+            brain.PeekGoal().TakeAction();
+            Assert.True(Reserved(), "The distance limit ends when the resident stops staying at a post.");
+            brain.ClearGoals();
+        }
+
+        [Test]
+        public void SillWellCourtIdleFurnitureLeavesAnOrdinaryStayingElderFreeToVisitADistantBed()
+        {
+            // An existing elder at the same address has no new generation assignment.
+            var room = new Zone(Sill);
+            var elder = scope.Factory.CreateEntity("Elder");
+            var bed = scope.Factory.CreateEntity("Bed");
+            Assert.True(room.AddEntity(elder, 41, 10));
+            Assert.True(room.AddEntity(bed, 62, 10));
+            var brain = elder.GetPart<BrainPart>();
+            brain.Stay(41, 10);
+            brain.CurrentZone = room;
+            brain.Rng = new FurnitureRoll();
+            brain.PushGoal(new BoredGoal());
+            brain.PeekGoal().TakeAction();
+            Assert.True(bed.GetPart<BedPart>().Occupied);
+            Assert.That(brain.PeekGoal(), Is.TypeOf<MoveToGoal>());
+            brain.ClearGoals();
+        }
+
         [Test]
         public void SillWellCourtLeavesObstructedGroundAndOriginalHomesAlone()
         {

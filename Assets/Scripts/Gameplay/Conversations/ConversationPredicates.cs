@@ -257,7 +257,7 @@ namespace CavesOfOoo.Core
             Register("IfLocalSettlementSiteStage", (speaker, listener, arg) =>
             {
                 var zone = speaker?.SpatialZone;
-                if (zone == null || listener?.SpatialZone != zone || ResolveSettlementId(speaker) != zone.ZoneID
+                if (zone == null || listener?.SpatialZone != zone || SettlementRuntime.SpeakerSettlement(speaker, zone) != zone.ZoneID
                     || string.IsNullOrEmpty(arg)) return false;
                 var world = WorldLocationContext.For(zone);
                 if (world?.ActiveZone != zone) return false;
@@ -278,7 +278,7 @@ namespace CavesOfOoo.Core
                 if (parts.Length != 2)
                     return false;
 
-                string settlementId = ResolveSettlementId(speaker);
+                string settlementId = SettlementRuntime.SpeakerSettlement(speaker, listener?.SpatialZone);
                 if (string.IsNullOrEmpty(settlementId))
                     return false;
 
@@ -478,17 +478,6 @@ namespace CavesOfOoo.Core
                 int now = TurnManager.Active?.TickCount ?? 0;
                 return (now - state.EnteredStageAtTurn) <= maxTurns;
             });
-        }
-
-        private static string ResolveSettlementId(Entity speaker)
-        {
-            if (speaker == null)
-                return null;
-
-            string settlementId;
-            return speaker.Properties.TryGetValue("SettlementId", out settlementId)
-                ? settlementId
-                : null;
         }
 
         public static void Reset()

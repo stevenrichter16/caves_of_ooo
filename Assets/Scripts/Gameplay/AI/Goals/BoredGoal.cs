@@ -19,6 +19,9 @@ namespace CavesOfOoo.Core
     /// </summary>
     public class BoredGoal : GoalHandler
     {
+        // Optional, in squares from a staying resident's current home. Absent means unrestricted.
+        internal const string IdleFurnitureRadius = "IdleFurnitureRadius";
+
         public override bool IsBusy() => false;
 
         public override void TakeAction()
@@ -215,6 +218,16 @@ namespace CavesOfOoo.Core
 
                 // 1% chance to consider each piece of furniture per tick
                 if (rng.Next(100) >= 1) continue;
+
+                // Keep the normal roll, but skip distant furniture before QueryOffer reserves it.
+                int radius = ParentBrain.Staying && ParentBrain.HasStartingCell
+                    ? ParentEntity.GetIntProperty(IdleFurnitureRadius) : 0;
+                if (radius > 0)
+                {
+                    var seat = zone.GetEntityCell(entity);
+                    if (seat == null || AIHelpers.ChebyshevDistance(ParentBrain.StartingCellX,
+                        ParentBrain.StartingCellY, seat.X, seat.Y) > radius) continue;
+                }
 
                 var offer = IdleQueryEvent.QueryOffer(entity, ParentEntity);
                 if (offer != null) return offer;

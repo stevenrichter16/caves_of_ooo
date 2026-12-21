@@ -210,3 +210,5 @@ Whoever did not receive the record can be told the truth, once, unpaid and unpun
 ## First ten hours · 21 December 2026
 
 Hollin teaches the words out loud. The drawer no longer supplies the answer on inspection. Halm can consult the ledger even when the drawer has been broken. Only an actual locked file with its original key permits terms. An earlier key counts when the journal reaches that objective. An ended custody decision cannot start another search. See [the before and after playthrough](Verification/FirstTenHours/Records.md).
+
+New Salt-Vault offices prefer a side of the original file where a visitor on foot can speak and open the drawer from one square even if the room's chair is taken. This preserves the chosen building and the file's position. If no such side exists, the original accessible pair stands. [Occupied chair and walk-up comparison](Verification/FirstTenHours/Bank.md)

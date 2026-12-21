@@ -121,7 +121,11 @@ namespace CavesOfOoo.Core
                 {
                     if (ClearGrass(zone, (x, y)) == null || !zone.CanPlaceFootprint(resident, x, y)
                         || !AIHelpers.HasLineOfSight(zone, 39, 11, x, y)) continue;
-                    if (zone.MoveEntity(resident, x, y)) brain.Stay(x, y);
+                    if (zone.MoveEntity(resident, x, y))
+                    {
+                        brain.Stay(x, y);
+                        resident.SetIntProperty(BoredGoal.IdleFurnitureRadius, 5);
+                    }
                     return;
                 }
             }

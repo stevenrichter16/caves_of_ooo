@@ -1358,3 +1358,7 @@ follows its ordinary exchange and obligations.
 ## First ten hours · 21 December 2026
 
 Sill and Marrowstye distinguish private reading from news reported to the original giver. The two approaches use ReportEffects for the latter. A marked outgoing delivery remains possible after reading en route. A registrar's amendment appears on the actual chained roll only. The handover and payment still commit at their source. On new Sill courts with a clear approach the two existing well residents can start on dry ground beside the well. See [the playthrough](Verification/FirstTenHours/Records.md).
+
+[The keeper and the filer](Verification/FirstTenHours/Bank.md) covers same-turn repairs, local and offsite reports and late arrivals at Sill. OfferRequires is checked on display and commitment. A finished site reports its actual method while the journal waits for a turn. A resident assigned to a different settlement cannot spend supplies here on their home site. New Sill court posts limit only idle furniture bookings to five squares from the current home. Fighting, fleeing and other duties can still take people away.
+
+Reading in the issuer’s own town with marked cards in hand leaves the delivery open. The journal names the filer who can take the account. A voluntary report closes that route to the central office without surrendering the physical cards. The central office alone can consume the delivery and void the records. An old choice that has already reached report stays there.

@@ -1994,6 +1994,86 @@ namespace CavesOfOoo.Tests
             Assert.True(Holds(MarrowZone, "Marrowstye.CardsVoided"));
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void MarrowstyeReadingBeforeDepartureLeavesTheBearerAChoice(bool seekRuling)
+        {
+            const string id = "marrowstye.wing", cargo = id + "|cards";
+            var marrow = Place(MarrowZone, "CurationIntakeFiler");
+            var filer = Who(marrow, "CurationIntakeFiler");
+            Assert.IsNull(ConcernConversation.Accept(filer, player, id));
+            Assert.IsNull(ConcernConversation.IssueCargo(filer, player, cargo));
+            var cards = ConcernItems.FindCargo(player, "SealedParcel", cargo);
+            Assert.NotNull(cards);
+            string quest = ConcernRegistry.QuestIdFor(id);
+            string Reading() => CavesOfOoo.Rendering.QuestLogStateBuilder.Build(storylets).Active
+                .Single(e => e.QuestId == quest).CurrentObjectives.Single(o => o.ObjectiveId == "pamphlet").Text;
+            StringAssert.Contains("Read the pamphlet", Reading());
+            ReadPlaced(marrow, "codex-08");
+            Tick();
+            StringAssert.Contains(storylets.GetClosure(quest).GiverName, Reading());
+            StringAssert.Contains("Marrowstye", Reading());
+            StringAssert.DoesNotContain("Read the pamphlet", Reading());
+            Assert.True(marrow.MoveEntity(player, 11, 10));
+            Assert.NotNull(ConcernConversation.BuildNode("report|" + id, filer, player));
+            Tick();
+            Assert.False(Holds(MarrowZone, "Marrowstye.TenantsNamed"));
+            Assert.False(Holds(MarrowZone, "Marrowstye.CardsVoided"));
+            Assert.AreSame(cards, ConcernItems.FindCargo(player, "SealedParcel", cargo));
+
+            int purse = TradeSystem.GetDrams(player);
+            if (seekRuling)
+            {
+                var vault = Place(VaultZone, "StillleafIndexer");
+                Assert.True(vault.MoveEntity(player, 11, 10));
+                var indexer = Who(vault, "StillleafIndexer");
+                foreach (var actor in new[] { player, indexer })
+                    vault.GetEntityCell(actor).IsVisible = vault.GetEntityCell(actor).Explored = true;
+                Assert.True(ConversationManager.StartConversation(indexer, player));
+                int deliver = ConversationManager.VisibleChoices.ToList().FindIndex(choice =>
+                    choice.GetAction(ConcernConversation.DeliverCargoAction) == cargo);
+                Assert.GreaterOrEqual(deliver, 0, "Reading the pamphlet in the yard did not notify intake.");
+                Assert.True(ConversationManager.SelectChoice(deliver));
+                ConversationManager.EndConversation();
+                Assert.IsNull(ConcernItems.FindCargo(player, "SealedParcel", cargo));
+                Tick();
+                Assert.True(Holds(MarrowZone, "Marrowstye.CardsVoided"));
+                Assert.False(Holds(MarrowZone, "Marrowstye.TenantsNamed"));
+                Assert.AreEqual(purse, TradeSystem.GetDrams(player));
+                MoveTo(marrow);
+                Assert.True(marrow.MoveEntity(player, 11, 10));
+                Assert.IsNull(ConcernConversation.Report(filer, player, id));
+            }
+            else
+            {
+                foreach (var actor in new[] { player, filer })
+                    marrow.GetEntityCell(actor).IsVisible = marrow.GetEntityCell(actor).Explored = true;
+                Assert.True(ConversationManager.StartConversation(filer, player));
+                void Choose(string key, string value)
+                {
+                    int choice = ConversationManager.VisibleChoices.ToList().FindIndex(row => row.GetAction(key) == value);
+                    Assert.GreaterOrEqual(choice, 0, value);
+                    Assert.True(ConversationManager.SelectChoice(choice));
+                }
+                Choose(ConcernConversation.OpenAction, "status|" + id);
+                Choose(ConcernConversation.OpenAction, "report|" + id);
+                Assert.True(ConversationManager.VisibleChoices.Any(row => row.Target == "Start" &&
+                    row.GetAction(ConcernConversation.ReportAction) == null), "Preview can be declined.");
+                Assert.AreEqual(0, Approach(id));
+                Assert.False(Holds(MarrowZone, "Marrowstye.TenantsNamed"));
+                Choose(ConcernConversation.ReportAction, id);
+                ConversationManager.EndConversation();
+                Assert.AreSame(cards, ConcernItems.FindCargo(player, "SealedParcel", cargo));
+            }
+
+            Tick();
+            Assert.AreEqual(seekRuling ? 2 : 1, Approach(id));
+            Assert.AreEqual(seekRuling, Holds(MarrowZone, "Marrowstye.CardsVoided"));
+            Assert.AreEqual(!seekRuling, Holds(MarrowZone, "Marrowstye.TenantsNamed"));
+            Assert.IsNotNull(ConcernConversation.Report(filer, player, id));
+            Assert.AreEqual(purse + ConcernRegistry.Get(id).Reward.Drams, TradeSystem.GetDrams(player));
+        }
+
         [Test] public void MarrowstyesCardsAreRuledVoidAtTheSaltVault()
         {
             var marrow = Place(MarrowZone, "CurationIntakeFiler"); var filer = Who(marrow, "CurationIntakeFiler");

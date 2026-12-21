@@ -87,6 +87,9 @@ namespace CavesOfOoo.Rendering
                         if (stage.Objectives != null && stage.Objectives.Count > 0)
                         {
                             var objRows = new List<QuestLogObjectiveRow>(stage.Objectives.Count);
+                            var reading = concern != null && part == StoryletPart.Current
+                                && narrativeState == NarrativeStatePart.Current && stageId == "work"
+                                ? ConcernConversation.HeldReading(concern, StoryletPart.LocalPlayer) : null;
                             for (int k = 0; k < stage.Objectives.Count; k++)
                             {
                                 var o = stage.Objectives[k];
@@ -106,8 +109,14 @@ namespace CavesOfOoo.Rendering
                                     current = raw < 0 ? 0 : (raw > n ? n : raw); // clamp [0, n]
                                 }
 
+                                string text = o.Text;
+                                if (!done && reading?.Id == o.ID)
+                                {
+                                    string issuer = concern.PersonalGiver ? part.GetClosure(s.QuestId)?.GiverName : null;
+                                    text = $"Tell {ConcernConversation.ReturnTo(concern, issuer)} in {concern.Place} what you read";
+                                }
                                 objRows.Add(new QuestLogObjectiveRow(
-                                    o.ID, o.Text, done, o.Optional, hasProgress, current, target));
+                                    o.ID, text, done, o.Optional, hasProgress, current, target));
                             }
                             currentObjectives = objRows;
                         }

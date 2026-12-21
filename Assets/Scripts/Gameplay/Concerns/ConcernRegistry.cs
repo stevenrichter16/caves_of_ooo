@@ -152,6 +152,7 @@ namespace CavesOfOoo.Concerns
                     CheckActions(a.Outcome, aw, problems);
                     CheckActions(a.ReportEffects, aw + "/report", problems);
                     CheckActions(a.Offer, aw + "/offer", problems);
+                    CheckPredicates(a.OfferRequires, aw + "/offer", problems);
                     if ((a.Offer?.Count ?? 0) > 0 && string.IsNullOrWhiteSpace(a.OfferText)) problems.Add(aw + ": an offer needs its text");
                 }
             if (c.Refusal == null || string.IsNullOrWhiteSpace(c.Refusal.Text) || string.IsNullOrWhiteSpace(c.Refusal.Reply))

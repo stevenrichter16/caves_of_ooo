@@ -83,6 +83,8 @@ namespace CavesOfOoo.Concerns
         /// concern is open (e.g. ContractPlaceRepair). Offered as <see cref="OfferText"/>.</summary>
         public List<ConversationParam> Offer = new List<ConversationParam>();
         public string OfferText;
+        /// <summary>Availability checked both on showing the offer and when taking it.</summary>
+        public List<ConversationParam> OfferRequires = new List<ConversationParam>();
         /// <summary>Kind Supply: a counted hand-over to the owner.</summary>
         public ConcernSupplyData Supply = new ConcernSupplyData();
         /// <summary>Kind Carry: a sealed item from the owner to a resident of another place.</summary>

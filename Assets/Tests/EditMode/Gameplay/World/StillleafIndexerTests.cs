@@ -117,14 +117,9 @@ namespace CavesOfOoo.Tests
                 Assert.IsFalse(m.GetZone(other).GetAllEntities().Any(e => e.BlueprintName == StillleafSaltVault.IndexerBlueprint || e.BlueprintName == StillleafSaltVault.CabinetBlueprint), other);
         }
 
-        [Test]
-        public void TheFileDoesNotWallAnyoneIn()
+        private bool[,] FromEdge(System.Func<int, int, bool> Open)
         {
-            // Every passable cell around the file is still reachable from the
-            // zone edge with the file standing (creatures ignored).
-            var fp = salt.GetEntityPosition(cabinet);
             var seen = new bool[Zone.Width, Zone.Height]; var q = new System.Collections.Generic.Queue<(int, int)>();
-            bool Open(int x, int y) { var c = salt.GetCell(x, y); return c != null && !(x == fp.x && y == fp.y) && c.Objects.All(o => o.HasTag("Creature") || o.GetPart<PhysicsPart>()?.Solid != true); }
             for (int x = 0; x < Zone.Width; x++) foreach (int y in new[] { 0, Zone.Height - 1 }) if (Open(x, y) && !seen[x, y]) { seen[x, y] = true; q.Enqueue((x, y)); }
             for (int y = 0; y < Zone.Height; y++) foreach (int x in new[] { 0, Zone.Width - 1 }) if (Open(x, y) && !seen[x, y]) { seen[x, y] = true; q.Enqueue((x, y)); }
             while (q.Count > 0)
@@ -133,6 +128,46 @@ namespace CavesOfOoo.Tests
                 foreach (var (dx, dy) in new[] { (0, -1), (-1, 0), (1, 0), (0, 1) })
                 { int nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= Zone.Width || ny >= Zone.Height || seen[nx, ny] || !Open(nx, ny)) continue; seen[nx, ny] = true; q.Enqueue((nx, ny)); }
             }
+            return seen;
+        }
+
+        [Test]
+        public void AnOccupiedChairCannotCutOffTheIndexersDrawer()
+        {
+            Assert.True(salt.RemoveEntity(player));
+            manager = OverworldZoneManager.CreateDetached(factory, 196660964, enableExploration: true);
+            salt = manager.GetZone(StillleafSaltVault.ZoneId);
+            SettlementRuntime.ActiveZone = salt;
+            indexer = salt.GetAllEntities().Single(e => e.ID == StillleafSaltVault.IndexerId);
+            cabinet = StillleafSaltVault.FindCabinet(salt);
+            var file = salt.GetEntityCell(cabinet); var desk = salt.GetEntityCell(indexer);
+
+            // Every chair could be occupied. No vaulting over a sitter or passing through Teodra.
+            var seen = FromEdge((x, y) => !salt.GetCell(x, y).BlocksMovement()
+                && salt.GetCell(x, y).Objects.All(o => (!o.HasTag("Furniture") || o.HasPart<DoorPart>()) && !o.HasTag("Creature")));
+            var stance = new[] { (0, -1), (-1, 0), (1, 0), (0, 1) }
+                .Select(d => salt.GetCell(file.X + d.Item1, file.Y + d.Item2))
+                .FirstOrDefault(c => seen[c.X, c.Y] && c.Objects.Count == 1 && c.Objects[0].BlueprintName == "StoneFloor"
+                    && System.Math.Max(System.Math.Abs(c.X - desk.X), System.Math.Abs(c.Y - desk.Y)) == 1);
+            Assert.NotNull(stance, $"No walk-up spot for file {file.X},{file.Y} and desk {desk.X},{desk.Y}");
+            Assert.True(salt.AddEntity(player, stance.X, stance.Y));
+            file.IsVisible = file.Explored = desk.IsVisible = desk.Explored = true;
+            KnowTheWords();
+            Assert.True(WorldMenuLayout.Target(indexer, desk, player).Any(a => a.Command == "Chat" && !a.IsDisabled));
+            Assert.True(StillleafSaltVault.TryConversation(indexer, player, "retrieve"));
+            Assert.True(StillleafSaltVault.TryConversation(indexer, player, "agree"));
+            Assert.True(WorldMenuLayout.Target(cabinet, file, player).Any(a => a.Command == "OpenContainer" && !a.IsDisabled));
+            Assert.True(TakeKey());
+        }
+
+        [Test]
+        public void TheFileDoesNotWallAnyoneIn()
+        {
+            // Every passable cell around the file is still reachable from the
+            // zone edge with the file standing (creatures ignored).
+            var fp = salt.GetEntityPosition(cabinet);
+            bool Open(int x, int y) { var c = salt.GetCell(x, y); return c != null && !(x == fp.x && y == fp.y) && c.Objects.All(o => o.HasTag("Creature") || o.GetPart<PhysicsPart>()?.Solid != true); }
+            var seen = FromEdge(Open);
             foreach (var (dx, dy) in new[] { (0, -1), (-1, 0), (1, 0), (0, 1) })
                 if (Open(fp.x + dx, fp.y + dy)) Assert.IsTrue(seen[fp.x + dx, fp.y + dy], $"cell beside the file at {fp.x + dx},{fp.y + dy} is reachable");
             var ip = salt.GetEntityPosition(indexer); Assert.IsTrue(seen[ip.x, ip.y], "the Indexer's desk is reachable");

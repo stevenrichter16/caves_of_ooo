@@ -90,6 +90,8 @@ namespace CavesOfOoo.Concerns
         static bool OwnedBy(ConcernData c, Entity speaker, string place)
         {
             if (speaker == null || c.Place != place || speaker.BlueprintName != c.Owner) return false;
+            if (speaker.GetProperty("SettlementId") != null && SettlementRuntime.SpeakerSettlement(speaker, speaker.SpatialZone) == null)
+                return false;
             // House members borrow resident blueprints. Only work already issued
             // by this person in an older save belongs to them.
             if (speaker.HasPart<HouseDramaPart>())
@@ -106,7 +108,8 @@ namespace CavesOfOoo.Concerns
             ? StoryletPart.Current?.GetClosure(ConcernRegistry.QuestIdFor(c.Id)) : null;
 
         static bool WrongGiver(ConcernData c, Entity speaker, Entity listener)
-            => (c.PersonalGiver || !string.IsNullOrEmpty(c.ExcludedGiverProperty) || speaker?.HasPart<HouseDramaPart>() == true)
+            => (c.PersonalGiver || !string.IsNullOrEmpty(c.ExcludedGiverProperty) || speaker?.HasPart<HouseDramaPart>() == true
+                    || speaker?.GetProperty("SettlementId") != null)
                 && (speaker?.SpatialZone == null || speaker.SpatialZone != listener?.SpatialZone
                     || !OwnedBy(c, speaker, PlaceOf(speaker)));
 
@@ -169,13 +172,19 @@ namespace CavesOfOoo.Concerns
         static bool IsCashSettlement(ConcernApproachData approach) => approach.Kind == "Settle"
             && approach.Offer?.Any(step => step.Key == "PayDrams" && int.TryParse(step.Value, out int amount) && amount > 0) == true;
 
-        // These approaches record their own completed transfer before the journal advances on a turn.
+        static bool SiteOffer(ConcernApproachData a)
+            => a.Offer?.Any(step => step.Key is "ResolveSettlementSite" or "ContractPlaceRepair") == true;
+
+        // Site repairs already have authoritative world predicates. Other transfers
+        // keep a receipt while the journal waits for the next turn.
         static ConcernApproachData CommittedWork(ConcernData concern, ConcernApproachData except = null)
             => concern.Approaches.Find(approach => approach != except
-                && (approach.HasSupply || approach.HasCarry || IsCashSettlement(approach)) && IsDone(concern, approach));
+                && (SiteOffer(approach) ? OfferFulfilled(approach, null)
+                    : (approach.HasSupply || approach.HasCarry || IsCashSettlement(approach)) && IsDone(concern, approach)));
 
         static string CommittedWorkRefusal(ConcernApproachData approach)
-            => approach.HasSupply ? "supply_already_received" : approach.HasCarry ? "cargo_already_delivered" : "payment_already_accepted";
+            => SiteOffer(approach) ? "already_repaired"
+                : approach.HasSupply ? "supply_already_received" : approach.HasCarry ? "cargo_already_delivered" : "payment_already_accepted";
 
         internal static string CommittedRepairRefusal(Entity speaker, Entity listener, string place, string site)
         {
@@ -219,7 +228,7 @@ namespace CavesOfOoo.Concerns
             {
                 case "pitch": return PitchNode(c, speaker, listener);
                 case "status": return StatusNode(c, speaker, listener);
-                case "report": return ReportNode(c);
+                case "report": return ReportNode(c, PendingReading(c, speaker, listener));
                 case "withheld": return WithheldNode(c, speaker);
                 default: return null;
             }
@@ -267,9 +276,10 @@ namespace CavesOfOoo.Concerns
             var text = new StringBuilder(string.IsNullOrWhiteSpace(c.DecisionNote) ? "\"Any word on it?\"" : c.DecisionNote);
             text.Append('\n');
             var quest = StoryletPart.Current?.GetQuestState(ConcernRegistry.QuestIdFor(c.Id));
+            var reading = PendingReading(c, speaker, listener);
             foreach (var a in c.Approaches)
             {
-                bool done = quest?.FinishedObjectives.Contains(a.Id) == true || OfferFulfilled(a, listener);
+                bool done = a == reading || quest?.FinishedObjectives.Contains(a.Id) == true || OfferFulfilled(a, listener);
                 text.Append("\n").Append(done ? "[x] " : "[ ] ").Append(a.Objective);
                 if (a.HasConfront && ConcernWorld.SiteOf(c.Id, a.Id) != null && !string.IsNullOrEmpty(a.Confront.Site))
                     text.Append(" - ").Append(a.Confront.Site);
@@ -297,6 +307,7 @@ namespace CavesOfOoo.Concerns
                 }
             }
             var n = Node("status|" + c.Id, text.ToString());
+            if (reading != null) n.Choices.Add(Open("[I could report what I read instead.]", "report|" + c.Id));
             foreach (var a in c.Approaches)
             {
                 if (IsDone(c, a)) continue;
@@ -321,7 +332,8 @@ namespace CavesOfOoo.Concerns
                         Actions = new List<ConversationParam> { new ConversationParam { Key = IssueCargoAction, Value = c.Id + "|" + a.Id } } });
             }
             foreach (var a in c.Approaches)
-                if (a.Offer != null && a.Offer.Count > 0 && !string.IsNullOrEmpty(a.OfferText) && !OfferFulfilled(a, listener))
+                if (a.Offer != null && a.Offer.Count > 0 && !string.IsNullOrEmpty(a.OfferText) && !OfferFulfilled(a, listener)
+                    && ConversationPredicates.CheckAll(a.OfferRequires, speaker, listener))
                     n.Choices.Add(new ChoiceData { Text = "[" + a.OfferText + "]", Target = IsCashSettlement(a) ? "" : "Start",
                         Actions = new List<ConversationParam> { new ConversationParam { Key = OfferAction, Value = c.Id + "|" + a.Id } } });
             n.Choices.Add(new ChoiceData { Text = "[I'm giving this up. I'm telling you so.]", Target = "",
@@ -338,7 +350,8 @@ namespace CavesOfOoo.Concerns
             var text = new StringBuilder();
             if (deliveryReply != null) text.Append('"').Append(deliveryReply).Append("\"\n\n");
             text.Append("[x] ").Append(approach.Objective).Append("\n\n")
-                .Append(approach.HasSupply ? "Supplies received." : approach.HasCarry ? "Delivery accepted." : "Payment accepted.");
+                .Append(SiteOffer(approach) ? "Repair complete."
+                    : approach.HasSupply ? "Supplies received." : approach.HasCarry ? "Delivery accepted." : "Payment accepted.");
             if (IsCashSettlement(approach))
                 foreach (var alternative in concern.Approaches)
                     if (alternative.HasCarry && ConcernItems.FindCargo(listener, alternative.Carry.Item,
@@ -377,18 +390,20 @@ namespace CavesOfOoo.Concerns
             return original;
         }
 
-        static NodeData ReportNode(ConcernData c)
+        static NodeData ReportNode(ConcernData c, ConcernApproachData reading)
         {
             string terms = c.Reward?.DescribePayment(ConversationActions.Factory) ?? "";
-            var approach = SelectedApproach(c);
+            var approach = reading ?? SelectedApproach(c);
             string response = approach?.ReportThanks;
             string text = "\"" + (string.IsNullOrWhiteSpace(response) ? c.Thanks : response) + "\"";
+            if (reading != null) text += "\n\nReporting ends the delivery. You keep the sealed parcel.";
             var n = Node("report|" + c.Id, terms.Length > 0 ? "On return · " + terms + "\n\n" + text : text);
             string action = terms.Length > 0 ? "[Collect reward.]" : "[Finish the job.]";
             if (approach?.HasRead == true && approach.ReportEffects?.Count > 0)
                 action = terms.Length > 0 ? "[Report what I read and collect the reward.]" : "[Report what I read.]";
             n.Choices.Add(new ChoiceData { Text = action, Target = "Start",
                 Actions = new List<ConversationParam> { new ConversationParam { Key = ReportAction, Value = c.Id } } });
+            if (reading != null) n.Choices.Add(Back());
             return n;
         }
 
@@ -465,6 +480,8 @@ namespace CavesOfOoo.Concerns
             var c = ConcernRegistry.Get(id); var sp = StoryletPart.Current;
             if (c == null || sp == null) return "unknown_concern";
             if (WrongGiver(c, speaker, listener)) return "wrong_giver";
+            if (PendingReading(c, speaker, listener) is { } reading)
+                sp.FinishObjective(ConcernRegistry.QuestIdFor(id), reading.Id, listener);
             if (StateOf(c, speaker, listener) != State.Reportable) return "not_reportable";
             // Complete first and pay only on success: a reward must never be paid for a
             // concern the journal still shows open.
@@ -496,6 +513,7 @@ namespace CavesOfOoo.Concerns
             var a = c.Approaches.Find(x => x.Id == parts[1]);
             if (a == null || a.Offer == null || a.Offer.Count == 0) return "no_offer";
             if (OfferFulfilled(a, listener)) return "already_done";
+            if (!ConversationPredicates.CheckAll(a.OfferRequires, speaker, listener)) return "no_offer";
             if (committed != null) return CommittedWorkRefusal(committed);
             bool cash = IsCashSettlement(a);
             if (cash && NarrativeStatePart.Current == null) return "missing_narrative_state";
@@ -528,13 +546,45 @@ namespace CavesOfOoo.Concerns
             return SplitWords(blueprint).ToLowerInvariant();
         }
 
-        // A private reading en route needn't cancel a sealed delivery.
-        // Returning to the issuer's town still permits the reading route.
+        // Coming home with news from another town can advance the journal. Reading
+        // in the issuer's yard with the parcel still in hand isn't a return trip.
         public static bool ReadCanSettle(Entity listener, string cargo)
         {
             var (c, a) = Resolve(cargo);
-            return listener != null && a?.HasCarry == true && (PlaceOf(listener) == c.Place
-                || ConcernItems.FindCargo(listener, a.Carry.Item, cargo) == null);
+            return listener != null && a?.HasCarry == true && (ConcernItems.FindCargo(listener, a.Carry.Item, cargo) == null
+                || PlaceOf(listener) == c.Place && LocalReading(c, cargo) == null);
+        }
+
+        static ConcernApproachData LocalReading(ConcernData c, string cargo)
+            => c.Approaches.Find(a => a.HasRead && a.Read.Place == c.Place && a.ReportEffects?.Count > 0
+                && a.Triggers?.Any(t => t.Key == "IfReadCanSettle" && t.Value == cargo) == true);
+
+        // Only an explicit report to the issuer can release the held parcel's
+        // gate. Recheck every other condition on preview and again on submission.
+        static ConcernApproachData PendingReading(ConcernData c, Entity speaker, Entity listener)
+        {
+            if (speaker?.SpatialZone == null || speaker.SpatialZone != listener?.SpatialZone
+                || !OwnedBy(c, speaker, PlaceOf(speaker))) return null;
+            return HeldReading(c, listener);
+        }
+
+        // A bearer may have both routes in hand. Their journal can name the
+        // source of the job even when that person is out of sight.
+        internal static ConcernApproachData HeldReading(ConcernData c, Entity listener)
+        {
+            if (listener == null) return null;
+            foreach (var delivery in c.Approaches)
+            {
+                if (!delivery.HasCarry) continue;
+                string cargo = ConcernItems.CargoKey(c.Id, delivery.Id);
+                var reading = LocalReading(c, cargo);
+                if (reading != null && StateOf(c, null, listener) == State.Working && CommittedWork(c) == null
+                    && ConcernItems.FindCargo(listener, delivery.Carry.Item, cargo) != null
+                    && reading.Triggers.All(t => t.Key == "IfReadCanSettle" && t.Value == cargo
+                        || ConversationPredicates.Evaluate(t.Key, null, listener, t.Value)))
+                    return reading;
+            }
+            return null;
         }
 
         static (ConcernData c, ConcernApproachData a) Resolve(string arg)

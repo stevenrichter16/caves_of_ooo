@@ -72,10 +72,20 @@ namespace CavesOfOoo.Core
             }
             if (pairs.Count == 0) return Refuse(zone, "no_free_interior");
             pairs.Sort((a, b) => a.walls != b.walls ? b.walls.CompareTo(a.walls) : a.y != b.y ? a.y.CompareTo(b.y) : a.x != b.x ? a.x.CompareTo(b.x) : a.iy != b.iy ? a.iy.CompareTo(b.iy) : a.ix.CompareTo(b.ix));
-            int before = Reachable(zone, -1, -1);
-            foreach (var p in pairs)
+            int before = Reachable(zone, -1, -1).count;
+            foreach (var original in pairs)
             {
-                if (Reachable(zone, p.x, p.y) != before - 1) continue;
+                if (Reachable(zone, original.x, original.y).count != before - 1) continue;
+                // Preserve the file and its room, even when the original doorway has fallen.
+                // Only the side where Halm sits can change. Check at most four neighbors.
+                var p = original;
+                foreach (var candidate in pairs)
+                    if (candidate.x == original.x && candidate.y == original.y
+                        && CanWalkUp(zone, candidate.x, candidate.y, candidate.ix, candidate.iy))
+                    {
+                        p = candidate;
+                        break;
+                    }
                 var cabinet = factory.CreateEntity(CabinetBlueprint);
                 var key = factory.CreateEntity(StillleafArchive.KeyBlueprint);
                 var indexer = factory.CreateEntity(IndexerBlueprint);
@@ -114,36 +124,44 @@ namespace CavesOfOoo.Core
             return floor;
         }
 
-        /// <summary>Passable cells reachable from the zone edge, treating
-        /// (blockX, blockY) as solid; creatures do not count as blocks.</summary>
-        private static int Reachable(Zone zone, int blockX, int blockY)
+        // One bare spot for both actions: cardinal to the file, within speaking range of the Indexer.
+        private static bool CanWalkUp(Zone zone, int x, int y, int ix, int iy)
+        {
+            var seen = Reachable(zone, x, y, zone.GetCell(ix, iy)).seen;
+            foreach (var (dx, dy) in Four)
+            {
+                int sx = x + dx, sy = y + dy;
+                if (seen[sx, sy] && Math.Abs(sx - ix) <= 1 && Math.Abs(sy - iy) <= 1 && Bare(zone, sx, sy)) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Flood from the edges with the file in place. For a visitor route,
+        /// also block the proposed desk, other residents and potentially occupied furniture.</summary>
+        private static (int count, bool[,] seen) Reachable(Zone zone, int blockX, int blockY, Cell desk = null)
         {
             var seen = new bool[Zone.Width, Zone.Height]; var q = new Queue<(int x, int y)>();
-            for (int x = 0; x < Zone.Width; x++) foreach (int y in new[] { 0, Zone.Height - 1 }) Seed(zone, x, y, blockX, blockY, seen, q);
-            for (int y = 0; y < Zone.Height; y++) foreach (int x in new[] { 0, Zone.Width - 1 }) Seed(zone, x, y, blockX, blockY, seen, q);
-            int count = q.Count;
+            int count = 0;
+            void Visit(int x, int y)
+            {
+                if (!zone.InBounds(x, y) || seen[x, y] || (x == blockX && y == blockY)) return;
+                var c = zone.GetCell(x, y); if (c == null) return;
+                if (desk != null && (c == desk || c.BlocksMovement())) return;
+                foreach (var o in c.Objects)
+                {
+                    if (desk != null && (o.HasTag("Creature") || o.HasTag("Furniture") && !o.HasPart<DoorPart>())) return;
+                    if (!o.HasTag("Creature") && o.GetPart<PhysicsPart>()?.Solid == true) return;
+                }
+                seen[x, y] = true; q.Enqueue((x, y)); count++;
+            }
+            for (int x = 0; x < Zone.Width; x++) { Visit(x, 0); Visit(x, Zone.Height - 1); }
+            for (int y = 0; y < Zone.Height; y++) { Visit(0, y); Visit(Zone.Width - 1, y); }
             while (q.Count > 0)
             {
                 var (x, y) = q.Dequeue();
-                foreach (var (dx, dy) in Four)
-                {
-                    int nx = x + dx, ny = y + dy;
-                    if (nx < 0 || ny < 0 || nx >= Zone.Width || ny >= Zone.Height || seen[nx, ny]) continue;
-                    if (!Open(zone, nx, ny, blockX, blockY)) continue;
-                    seen[nx, ny] = true; q.Enqueue((nx, ny)); count++;
-                }
+                foreach (var (dx, dy) in Four) Visit(x + dx, y + dy);
             }
-            return count;
-        }
-        private static void Seed(Zone zone, int x, int y, int bx, int by, bool[,] seen, Queue<(int x, int y)> q)
-        { if (!seen[x, y] && Open(zone, x, y, bx, by)) { seen[x, y] = true; q.Enqueue((x, y)); } }
-        private static bool Open(Zone zone, int x, int y, int bx, int by)
-        {
-            if (x == bx && y == by) return false;
-            var c = zone.GetCell(x, y); if (c == null) return false;
-            foreach (var o in c.Objects)
-                if (!o.HasTag("Creature") && o.GetPart<PhysicsPart>()?.Solid == true) return false;
-            return true;
+            return (count, seen);
         }
 
         private static Entity Anchor(Zone zone)

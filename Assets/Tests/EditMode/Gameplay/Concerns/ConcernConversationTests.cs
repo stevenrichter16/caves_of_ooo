@@ -312,6 +312,15 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(paid, manager.HasCondition(sill.ZoneID, SettlementManager.ContractCondition("MainWell")));
             Assert.True(manager.HasCondition(sill.ZoneID, SettlementSiteDefinitions.ImprovedWellCondition));
             ConversationManager.EndConversation();
+            if (accepted)
+            {
+                Assert.True(ConversationManager.StartConversation(keeper, player));
+                Choose("About the bitter well");
+                Assert.False(Has("giving this up"), "A finished job cannot be abandoned while waiting on the journal.");
+                StringAssert.Contains("next turn", ConversationManager.CurrentNode.Text);
+                Assert.AreEqual("already_repaired", ConcernConversation.Refuse(keeper, player, "sill.well"));
+                ConversationManager.EndConversation();
+            }
             var narrative = NarrativeStatePart.Current;
             storylets.OnTickEnd(narrative);
 
@@ -340,6 +349,89 @@ namespace CavesOfOoo.Tests
             ConversationManager.SelectChoice(Index("Pay the Concord for a mason"));
             Assert.AreEqual(20, TradeSystem.GetDrams(player));
             Assert.AreEqual(RepairStage.Fouled, PlaceSites.Site("Sill", "MainWell").Stage);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void BitterWellRequiresALivingLocalKeeperButAnotherLocalCanHelp(bool dead)
+        {
+            var away = SettlementManager.Current.GetOrCreateSettlement(WellmeetCompositionPlan.ZoneID,
+                new PointOfInterest(POIType.Village, "Wellmeet", profile: "TentCamp")).GetSite("MainWell");
+            var here = PlaceSites.Site("Sill", "MainWell");
+            var pack = player.GetPart<InventoryPart>();
+            var sand = factory.CreateEntity("SilverSand");
+            Assert.True(pack.AddObject(factory.CreateEntity("WellMaintenanceManual")));
+            Assert.True(pack.AddObject(sand));
+            keeper.Properties["SettlementId"] = sill.ZoneID;
+            Assert.IsNull(ConcernConversation.Accept(keeper, player, "sill.well"));
+
+            var other = factory.CreateEntity("WellKeeper");
+            other.Properties["SettlementId"] = dead ? sill.ZoneID : WellmeetCompositionPlan.ZoneID;
+            Assert.True(sill.AddEntity(other, 10, 11));
+            if (dead) other.GetStat("Hitpoints").BaseValue = 0;
+            Assert.NotNull(ConcernConversation.TakeOffer(other, player, "sill.well|rebuild"));
+            Assert.NotNull(ConcernConversation.TakeOffer(other, player, "sill.well|contract"));
+            Assert.False(ConversationActions.TryExecute("ResolveSettlementSite", other, player, "MainWell:ManualRepair"));
+            Assert.False(ConversationPredicates.Evaluate("IfSettlementSiteStage", other, player, "MainWell:Fouled"));
+            Talk(other);
+            Assert.False(Has("About the bitter well"));
+            Assert.True(pack.Objects.Contains(sand));
+            Assert.AreEqual(100, TradeSystem.GetDrams(player));
+            Assert.AreEqual(RepairStage.Fouled, here.Stage);
+            Assert.AreEqual(RepairStage.Fouled, away.Stage);
+
+            var local = factory.CreateEntity("WellKeeper");
+            local.Properties["SettlementId"] = sill.ZoneID;
+            Assert.True(sill.AddEntity(local, 9, 10));
+            Talk(local);
+            Assert.True(Has("About the bitter well"));
+            Assert.IsNull(ConcernConversation.TakeOffer(local, player, "sill.well|rebuild"));
+            Assert.False(pack.Objects.Contains(sand));
+            Assert.AreEqual(RepairStage.StableRepair, here.Stage);
+            Assert.AreEqual(RepairStage.Fouled, away.Stage);
+        }
+
+        [Test]
+        public void BitterWellOffersTheHandRepairBesideTheContractAndRechecksTheBill()
+        {
+            var pack = player.GetPart<InventoryPart>();
+            var manual = factory.CreateEntity("WellMaintenanceManual");
+            var sand = factory.CreateEntity("SilverSand");
+            Assert.True(pack.AddObject(manual));
+            keeper.Properties["SettlementId"] = sill.ZoneID;
+            ConversationLoader.LoadAll();
+            Assert.True(ConversationManager.StartConversation(keeper, player));
+            void Choose(string words) => Assert.True(ConversationManager.SelectChoice(Index(words)));
+            Choose("Is something wrong here?");
+            Choose("I'll see to it.");
+            Choose("About the bitter well");
+            Assert.False(Has("Pack the ring"));
+            Choose("Back");
+            Assert.True(pack.AddObject(sand));
+            Choose("About the bitter well");
+            Assert.True(Has("Pay the Concord for a mason"));
+            Assert.True(Has("Pack the ring"));
+            var site = PlaceSites.Site("Sill", "MainWell");
+            Assert.True(pack.RemoveObject(manual));
+            Assert.IsNotNull(ConcernConversation.TakeOffer(keeper, player, "sill.well|rebuild"));
+            Assert.AreEqual(RepairStage.Fouled, site.Stage);
+            Assert.True(pack.Objects.Contains(sand));
+            Assert.True(pack.AddObject(manual));
+            Choose("Pack the ring");
+            Choose("About the bitter well");
+            Assert.False(Has("Pay the Concord for a mason"), "This well has already been rebuilt.");
+            Assert.False(Has("Pack the ring"));
+            Assert.False(Has("giving this up"));
+            StringAssert.Contains("next turn", ConversationManager.CurrentNode.Text);
+            Assert.IsNotNull(ConcernConversation.TakeOffer(keeper, player, "sill.well|contract"));
+            Assert.AreEqual(RepairStage.StableRepair, site.Stage);
+            Assert.AreEqual(RepairMethodId.ManualRepair, site.ResolvedByMethod);
+            Assert.True(pack.Objects.Contains(manual));
+            Assert.False(pack.Objects.Contains(sand));
+            Assert.AreEqual(100, TradeSystem.GetDrams(player));
+            Assert.IsNotNull(ConcernConversation.TakeOffer(keeper, player, "sill.well|rebuild"));
+            storylets.OnTickEnd(NarrativeStatePart.Current);
+            Assert.AreEqual(1, NarrativeStatePart.Current.GetFact(ConcernRegistry.ApproachFact("sill.well")));
         }
 
         [Test] public void RebuildingByHandFinishesTheOtherApproach()
