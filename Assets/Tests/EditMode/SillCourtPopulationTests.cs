@@ -201,6 +201,51 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [TestCase("Provisioner", false)]
+        [TestCase("Weaponsmith", false)]
+        [TestCase("Provisioner", true)]
+        public void CounterStaffRestNearbyAndResumeFromAnOldDistantSeat(string owner, bool seated)
+        {
+            var town = Manager(210460402).GetZone(Sill);
+            var person = One(town, owner);
+            var (x, y) = town.GetEntityPosition(person);
+            var brain = person.GetPart<BrainPart>();
+            // A detached room has no first turn to set the starting cell.
+            brain.Stay(x, y);
+            Assert.True(person.HasTag("AllowIdleBehavior"));
+            Assert.True(MerchantStockService.ManagesStaples(person));
+            var room = new Zone(Sill);
+            Assert.True(town.RemoveEntity(person));
+            Assert.True(room.AddEntity(person, seated ? x + 12 : x, y));
+            var chair = scope.Factory.CreateEntity("Chair");
+            Assert.True(room.AddEntity(chair, x + 12, y));
+            var seat = chair.GetPart<ChairPart>();
+            brain.CurrentZone = room;
+            brain.Rng = new FurnitureRoll();
+            brain.ClearGoals();
+            brain.PushGoal(new BoredGoal());
+            if (seated)
+            {
+                seat.Occupied = true;
+                seat.Occupant = person;
+                person.ApplyEffect(new SittingEffect(chair));
+                brain.PeekGoal().TakeAction();
+                Assert.False(person.HasEffect<SittingEffect>());
+                Assert.False(seat.Occupied);
+                Assert.True(At(room, person, x + 12, y), "Getting up doesn't teleport anyone.");
+                if (brain.PeekGoal() is BoredGoal) brain.PeekGoal().TakeAction();
+                Assert.That(brain.PeekGoal(), Is.TypeOf<MoveToGoal>());
+                return;
+            }
+            brain.PeekGoal().TakeAction();
+            Assert.False(seat.Occupied, "A distant chair should not draw someone out of a shop.");
+            Assert.True(room.MoveEntity(chair, x + 1, y));
+            brain.PeekGoal().TakeAction();
+            Assert.True(seat.Occupied, "A nearby chair is still fair game.");
+            brain.ClearGoals();
+            Assert.False(seat.Occupied);
+        }
+
         [TestCase(0, "Bed")]
         [TestCase(1, "Chair")]
         public void SillWellCourtIdleFurnitureFollowsTheResidentsCurrentHome(int index, string blueprint)

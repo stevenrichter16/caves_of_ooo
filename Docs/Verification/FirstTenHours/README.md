@@ -1,10 +1,10 @@
 # First ten hours
 
-[Assignment and gates](../../caves-of-ooo-first-ten-hours-agent-prompt.md) · [Phase 1 field notes](Phase1.md) · [Escort and yard](Yard.md) · [Kit trials and release](Kits.md) · [The tied row](Seed.md) · [The copy and the catch](Tine.md) · [Sella](Shelter.md) · [Sill](Sill.md) · [Four hands](Records.md) · [The keeper and the filer](Bank.md) · [The second hatchet](Spare.md)
+[Assignment and gates](../../caves-of-ooo-first-ten-hours-agent-prompt.md) · [Phase 1 field notes](Phase1.md) · [Escort and yard](Yard.md) · [Kit trials and release](Kits.md) · [The tied row](Seed.md) · [The copy and the catch](Tine.md) · [Sella](Shelter.md) · [Sill](Sill.md) · [Four hands](Records.md) · [The keeper and the filer](Bank.md) · [The second hatchet](Spare.md) · [Sill counters and ten encounters](Suppers.md)
 
 **PASS · Phase 1** · Launch Line at dbdf8327b59d34487d81593c449d962b5fefe7d5, Assets 2229815b4a98240cada6340c24c0619fc1d96b6b. Try N → Warden, walk southwest, C and a direction at the stone steps, X then Details. Descend with Shift+period. Try the southern turn or skip the cellar and go west on the world map with Shift+comma.
 
-**REWORK · Phase 2** · Kindling on 7add5bff7, Assets 95c911090dff839398a7cd5e7fce325f20b1d3df. Both clay routes, Tine, Sella, Sill shop exchange, settling pocket, hand and paid repair, bridge letter, both Marrowstye reports, Hollin and Teodra played. Repeated the early outing without dialogue, blocked a working porter and cut with a spare hatchet. Next bring frost lichen to a smith and check an empty shelf. Rime2050 is the yard fork. Retain Debate23799, Fight240, Pledge3560, Visit3620 and Parcel3870. Phases 3–5 have not started. Phase 5 active time is zero.
+**REWORK · Phase 2** · Supper on 57d94ef48, Assets 9324bc5f2d8b111dc9861ac991eed267bd67e399. Both clay routes, Tine, Sella, Sill shop exchange, settling pocket, hand and paid repair, bridge letter, both Marrowstye reports, Hollin and Teodra played. Repeated the early outing without dialogue, blocked a working porter and cut with a spare hatchet. Sold lichen, emptied the shelf and watched Perret return. Next check the pan line on Pan2260. Keep Sold3210 and Home3640. Retain Debate23799, Fight240, Pledge3560, Visit3620 and Parcel3870. Phases 3–5 have not started. Phase 5 active time is zero.
 
 | Journey | Ordinary informed exploration | Guided play | Controlled | Automated | Unverified |
 |---|---|---|---|---|---|

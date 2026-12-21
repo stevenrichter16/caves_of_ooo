@@ -7,7 +7,7 @@ namespace CavesOfOoo.Core
     /// Mirrors Qud's Bored goal handler.
     ///
     /// Decision order:
-    /// 1. If sitting: hostile → stand up and fight; no hostile → stay seated
+    /// 1. If sitting: check threats, duty work and distance from an assigned post
     /// 2. Scan for hostile → push KillGoal or FleeGoal
     /// 3. Fire AIBoredEvent → if consumed, return
     /// 4. Check WhenBoredReturnToOnce → push MoveToGoal
@@ -19,7 +19,7 @@ namespace CavesOfOoo.Core
     /// </summary>
     public class BoredGoal : GoalHandler
     {
-        // Optional, in squares from a staying resident's current home. Absent means unrestricted.
+        // Optional, in squares from a staying resident's current home.
         internal const string IdleFurnitureRadius = "IdleFurnitureRadius";
 
         public override bool IsBusy() => false;
@@ -71,8 +71,13 @@ namespace CavesOfOoo.Core
                     return;
                 }
 
-                // 1c. No hostile, no duty-bound handler wants this NPC:
-                // genuinely idle at rest. Stay seated.
+                // A saved seat can be far from a current post. Release it
+                // normally. Next turn the usual return-home logic can walk back.
+                if (AwayFromPost(ParentEntity))
+                {
+                    ParentEntity.RemoveEffect<SittingEffect>();
+                    return;
+                }
                 IdleInPlace();
                 return;
             }
@@ -203,6 +208,18 @@ namespace CavesOfOoo.Core
                 PushChildGoal(new WaitGoal(1));
         }
 
+        private bool AwayFromPost(Entity target)
+        {
+            if (!ParentBrain.Staying || !ParentBrain.HasStartingCell) return false;
+            int radius = ParentEntity.GetIntProperty(IdleFurnitureRadius);
+            if (radius == 0 && ParentEntity.HasPart<TraderPart>() && MerchantStockService.ManagesStaples(ParentEntity))
+                radius = 2;
+            if (radius <= 0) return false;
+            var cell = CurrentZone?.GetEntityCell(target);
+            return cell != null && AIHelpers.ChebyshevDistance(ParentBrain.StartingCellX,
+                ParentBrain.StartingCellY, cell.X, cell.Y) > radius;
+        }
+
         private IdleOffer ScanForIdleOffer()
         {
             var zone = CurrentZone;
@@ -220,14 +237,7 @@ namespace CavesOfOoo.Core
                 if (rng.Next(100) >= 1) continue;
 
                 // Keep the normal roll, but skip distant furniture before QueryOffer reserves it.
-                int radius = ParentBrain.Staying && ParentBrain.HasStartingCell
-                    ? ParentEntity.GetIntProperty(IdleFurnitureRadius) : 0;
-                if (radius > 0)
-                {
-                    var seat = zone.GetEntityCell(entity);
-                    if (seat == null || AIHelpers.ChebyshevDistance(ParentBrain.StartingCellX,
-                        ParentBrain.StartingCellY, seat.X, seat.Y) > radius) continue;
-                }
+                if (AwayFromPost(entity)) continue;
 
                 var offer = IdleQueryEvent.QueryOffer(entity, ParentEntity);
                 if (offer != null) return offer;
