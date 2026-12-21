@@ -194,6 +194,33 @@ namespace CavesOfOoo.Tests
 
         // ── Calm: pacify semantics, frozen duration, no damage ───────
 
+        [TestCase("remains")]
+        [TestCase("crate")]
+        [TestCase("hidden")]
+        [TestCase("fog")]
+        public void CalmNamesOnlyTheSeenObstacleThatSpentTheCast(string kind)
+        {
+            var zone = new Zone("Z");
+            var caster = Caster(zone, 5, 5);
+            Learn<Spellcraft_Calm>(caster);
+            Reveal(zone);
+            var obstacle = kind == "crate" ? Crate(zone, 6, 5, "Wood") : ThermalProp(zone, 6, 5);
+            obstacle.AddPart(new RenderPart { DisplayName = "old wood", Visible = kind != "hidden" });
+            zone.GetEntityCell(obstacle).IsVisible = kind != "fog";
+            var behind = MarlbackScrabbler(zone, 7, 5);
+            var brain = new BrainPart();
+            behind.AddPart(brain);
+            var calm = Ability(caster, "CommandCalm");
+
+            Assert.True(Cast(caster, zone, "CommandCalm", dx: 1, range: 6).handled);
+            Assert.False(brain.HasGoal<NoFightGoal>());
+            Assert.Greater(calm.CooldownRemaining, 0);
+            var messages = MessageLog.GetMessages();
+            bool visible = kind == "remains" || kind == "crate";
+            Assert.AreEqual(visible ? 1 : 0, messages.FindAll(m => m.Contains("Calm stops at the old wood")).Count);
+            if (!visible) Assert.False(messages.Exists(m => m.Contains("old wood")));
+        }
+
         [TestCase(false)] [TestCase(true)]
         public void Calm_HiddenImpactRecastAndBreakingPeaceDoNotExposeTheTarget(bool hiddenBody)
         {

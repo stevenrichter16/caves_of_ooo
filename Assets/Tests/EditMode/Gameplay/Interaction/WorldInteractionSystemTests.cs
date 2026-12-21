@@ -262,6 +262,22 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void DescribeCell_DogOnRemainsIsNotPartOfTheLoot()
+        {
+            var dog = _factory.CreateEntity("PetDog");
+            Assert.True(_zone.AddEntity(dog, 5, 5));
+            Assert.True(_zone.AddEntity(_factory.CreateEntity("MarlbackCorpse"), 5, 5));
+            var cell = _zone.GetCell(5, 5);
+            Assert.AreEqual("You see the marlback remains and the dog.", WorldInteractionSystem.DescribeCell(cell));
+            dog.GetPart<RenderPart>().DisplayName = "Bram";
+            Assert.AreEqual("You see the marlback remains and Bram.", WorldInteractionSystem.DescribeCell(cell));
+
+            dog.GetPart<RenderPart>().Visible = false;
+            Assert.True(_zone.AddEntity(_factory.CreateEntity("Dagger"), 5, 5));
+            Assert.AreEqual("A pile of items, including: marlback remains, dagger.", WorldInteractionSystem.DescribeCell(cell));
+        }
+
+        [Test]
         public void DescribeCell_ItemWithVowelName_UsesAn()
         {
             // "apple" isn't a real blueprint; use an entity with an explicit

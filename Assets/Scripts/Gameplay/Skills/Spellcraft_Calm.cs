@@ -37,6 +37,12 @@ namespace CavesOfOoo.Skills
         protected override string ImpactVerb => "calms";
         protected override string AbilityClass => "Spellcraft";
 
+        protected override void ReportContact(Entity actor, Entity target)
+        {
+            if (actor.HasTag("Player") && !target.HasPart<BrainPart>())
+                MessageLog.AddObserved(target, "Calm stops at the " + target.GetDisplayName() + ".");
+        }
+
         protected override void ApplyOnHitEffect(Entity target, Zone zone, System.Random rng)
         {
             if (target == null) return;

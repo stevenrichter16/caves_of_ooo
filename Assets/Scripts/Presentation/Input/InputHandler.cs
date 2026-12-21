@@ -5388,15 +5388,15 @@ namespace CavesOfOoo.Rendering
             if (pile)
             {
                 // The summary names visible current objects, never another owner's full prose.
-                var names = new List<string>();
+                var visible = new List<Entity>();
                 for (int i = 0; i < cell.Occupants.Count; i++)
                 {
                     var owner = cell.Occupants[i];
                     if (IsCurrentExamineOwner(owner, cell) && !owner.HasTag("Player")
-                        && !WorldInteractionSystem.IsTerrain(owner)) names.Add(owner.GetDisplayName());
+                        && !WorldInteractionSystem.IsTerrain(owner)) visible.Add(owner);
                 }
-                text = names.Count > 1 ? "A pile of items, including: " + string.Join(", ", names) + "."
-                    : names.Count == 1 ? "You see " + names[0] + "." : "There are no visible items in this pile.";
+                text = visible.Count > 1 ? WorldInteractionSystem.DescribeGroup(visible)
+                    : visible.Count == 1 ? "You see " + visible[0].GetDisplayName() + "." : "There are no visible items in this pile.";
                 string ground = CellStatusReadout.GroundLine(CurrentZone, cell);
                 if (!string.IsNullOrEmpty(ground)) text += "\n" + ground;
             }

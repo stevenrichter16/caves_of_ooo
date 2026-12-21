@@ -104,6 +104,21 @@ namespace CavesOfOoo.Tests
         }
         [Test] public void CurrentCorpseIsInspectableWithoutALivingActorGate()
         { var corpse=Put("CreatureCorpse"); Open(corpse); Examine(); StringAssert.Contains(corpse.GetDisplayName(),AllText()); }
+        [Test] public void MixedPileExamineNamesTheDogAndRemainsWithoutCallingBothItems()
+        {
+            Put("MarlbackCorpse");
+            var dog = Put("PetDog");
+            dog.GetPart<ExaminablePart>().Text = "DOG-PRIVATE-DETAIL";
+            Put("Dagger").GetPart<RenderPart>().Visible = false;
+            State("_worldActionMenuReturnState", "LookMode");
+            Invoke(input, "OpenWorldActionMenuOrThrow", 15, 4);
+            Assert.True(menu.SelectedCellIsPile);
+            Examine();
+            string summary = AllText();
+            StringAssert.Contains("You see the marlback remains and the dog.", summary);
+            StringAssert.DoesNotContain("dagger", summary);
+            StringAssert.DoesNotContain("DOG-PRIVATE-DETAIL", summary);
+        }
         [Test] public void ActualPileSummaryIsDistinctFromSelectedOwnersFullDetails()
         {
             var one=Put("Dagger"); var two=Put("LeatherCap"); one.GetPart<ExaminablePart>().Text="ONE-PRIVATE-DETAIL"; two.GetPart<ExaminablePart>().Text="TWO-PRIVATE-DETAIL";
