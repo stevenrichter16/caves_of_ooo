@@ -1,0 +1,71 @@
+# How did the traveler know?
+
+A field notebook for the next implementation campaign. [Play records, builds and evidence types](README.md). Use the linked frames to see what was visible **before** the decision. Most readers here already knew the game. Guided success is weak evidence of unaided discovery. “Open” asks for a test by someone new. “Replayed” or “mitigated” identifies the local change seen in play. Screens belong to the build in their linked record.
+
+Start with a few simple requests. Find the elder. Tell me which resource this action will consume. Show me what changed in the other town. Watch where people look first, which wrong turn costs them something and which details they seek out for themselves. A silhouette on the paving, a mark on a document or a resident doing the work can often answer the first question. Keep exact bills, exceptions and timing available in Examine, the journal or the detailed preview.
+
+## Early discoveries · Phases 1 and 2
+
+Evidence comes from the recorded standalone playthroughs. “Mitigated” means a replay showed the change. “Open” marks a question for a new player. These runs included prior knowledge and guided returns.
+
+### Phase 1
+
+* **First read · mitigated.** The [original notice](Baseline/notice-read.png) put distant directions in both the two-page reader and the log, pushing the controls away. The [short notice](Return/read.png) keeps the two uses of clay visible together. [Details](Return/ingredients.png) still spans two pages. In the [first trip](Phase1.md) the player tried walking southeast locally. Check whether “one stretch” suggests the world map.
+* **Approach · partial.** Compare [the little post and dark paving](Baseline/bend.png) with [the taller obstruction and outlined stair](Walk/bend.png). The [first walk](Phase1.md) relied on knowing diagonal movement. Even the later [Needle run](Cot.md) hit the wall three times and snagged on the sign. Can someone point out the gap before moving?
+* **Where to get a tool · partial.** [Flight](Kits.md) used a source hint to locate the smith. Line followed [the old dispatch under Details](Kits/Parry-lead.png) to the forge opposite the larder. Nobody was selling. The landmark worked once read. Finding that optional page unaided remains open.
+* **Invisible results · mitigated.** In [FirstB](Phase1.md) Open twice reported success on a carried box while the well counted zero clay. [The disabled action](Return/advice.png) explained how to unpack underfoot. Another useful pattern came from [Lunge at five](Kits/Measure-pace.png) versus [two](Kits/Measure-ready.png). Seeing the distance let the player wait for the approach.
+
+### Phase 2
+
+* **The pan · partial.** [Two bills](Seed/Said-bill.png) became [one page](Seed/Meal-terms.png), still repeated in the log. [The action](Seed/Roam-resume.png) gives time and fee risk before payment. With both clay types carried, [“2 of 2”](Cot/Needle-materials.png) required [F1](Cot/Needle-units.png) to identify which would go. [Needle](Cot.md) backed out one level and accidentally committed with R.
+* **Permission · mitigated.** Only the [seeds-only choice](Seed/Breach-seedonly.png) omitted Nella’s reserve. It looked like a loophole until she witnessed it. The [replay](Seed/Settle-seedonly.png) names the owner and explains suspension before the cut.
+* **Finding people and work · partial.** [“report”](Tine/HandRead-log.png) became [a name, office and town](Tine/Prior-who.png) after a wrong-scribe visit. [Prior](Tine.md) checked both piers and needed a source hint near the well. Compare the [gray](Tine/Prior-site.png) and [cyan](Tine/Bank-restore.png) weir. [Brinna’s bearing](Tine/Bank-two.png) worked on return.
+* **Ink · open terminology check.** The scribe sells [three vials for 51 drams](Tine/Hands-buy.png). The [net receipt](Tine/Prior-catch.png) charges “3 ink” and returns one. Ask what the borrower expects to spend. Both transactions worked. No mistaken purchase was recorded.
+* **At the counter · open.** [Nerrel counted three](Sill/Onsite-shelf.png). [Two in the first view](Sill/Onsite-whatsonsale.png) and [one after scrolling](Sill/Onsite-tail.png) made the player doubt a correct count. [Trading places](Sill/Room-first.png) solved the doorway. Reaching Nerrel still involved [Everything here](Sill.md).
+* **Dialogue as instructions · partial.** The [keeper’s offer](Sill/Wells-offer.png) repeats the spoken alternatives as objectives. Acceptance is available before [page two’s free source](Sill/Offer-pocket.png). [“Any word on it?”](Bank/Route-either.png) leads into checkboxes and bracketed actions repeating both routes. Both choices are reachable together. Check whether the free lead survives a normal conversation.
+* **Refusal · mitigated.** [The Disused Wing](Records/Intake-refused.png) printed acceptance and closure beside a refused journal entry. [Decline](Records/Decline-closure.png) shows one refusal and the matching journal.
+
+## Phase 3 · Expeditions
+
+These leads come from recorded play and the linked frames. “Open” marks a question for a fresh player. Guided replays show that a route works once known.
+
+### A · What can I plant here?
+
+- **Replayed.** [Nella’s first advice](Rim/Potter-grass.png) sent a pitchpod grower to grass. [Her revised answer](Rim/Rim-answer.png) distinguishes gladroot from bed crops and lets the traveler [ask about water separately](Rim/Rim-pour.png). Keep that conversational split.
+- **Open.** In [Rim](Rim.md), tapping through Plant put gladroot where marlroot was intended. Check whether the seed and bed are obvious before committing. [After recovery](Rim/Rim-replant.png), Examine and Log both show 39 wet rounds for 50 remaining and a 52-round base. Can someone tell at a glance that this crop needs 11 more?
+
+### B · Loan, supper or salt?
+
+- **Replayed, still crowded.** The [untradeable net with a price](Banks/Banks-netdeal.png) became an [explicit loan with refund](Thaw/Loan-marked.png). In [F1](Thaw/Loan-detail.png), finding the refund still means scanning past seasons, fish stocks, trap advice and equipment. Try putting ownership beside the item name.
+- **Open.** [The first trip](Thaw.md) used prior knowledge for Wellmeet and layout help for the tent east of the pan. [The shorter replay](Pinch.md) knew the route. Can a newcomer find the counter from [the perch](Pinch/Pinch-salt.png)? “No fire needed” sits directly above “No usable fire within reach.” Separate curing from cooking.
+
+### C · Choosing a crossing and paying for work
+
+- **Replayed.** Compare [both possible bills](BankWalk/PatchFish-bench.png) with [the exact mix the bench will spend](Brace/MixedHaft-payment.png). At the [weir](Tally/Folding-tools.png) a wielded hatchet failed the pack check. Try asking the player what to put away and which haft counts as a stake.
+- **Open.** [One notice](Ridge/Ridge-directions.png) combines three routes, toll conditions, acid, equipment and wildlife. [Ridge](Ridge.md) used prior layout knowledge. Can someone point out the free dry bank and paid crossing before reading the hazard details? Even with [a bearing on page one](Tally/Mast-both.png), the traveler [missed the moving buyer again](Tally.md).
+
+### D · Who did the work?
+
+- **Replayed.** [Dovrin’s second option](Desk/Vial-margin.png) once sat alone on page two. [Both now precede acceptance](Desk/GapInk-terms.png). [Dremma](Desk/Lend-pitch.png) names Ink as currency and locates the report that [the first reader](Desk.md) knew to seek near the middle. Reading closes the oil route next turn.
+- **Open.** [With a batch](Press/NightRun-today.png) and [without one](Press/QuietGate-stock.png), the same seller offers one bottle. Check whether players find the press record in the log. [The bottle count](Press.md) misled the traveler and cannot establish which bottle was pressed.
+
+### E · Seeing danger and the aftermath
+
+- **Replayed, still crowded.** [First trip](Shore.md) required a basin lookup and two attacks before learning of quieter water. [Packed trap](Shore/Hem-packed.png) now gives both routes and the awning source, but the current placement refusal breaks across pages. [The bank menu](Shore/Hem-bank.png) shows the obstruction and next move together.
+- **Controlled only.** [Learn obscured a live dive](Minn/RescueBefore-rare.png) on Continue. [Replay](Minn/Underfoot-mark.png) leaves it visible. **Open.** [Minn back beside Povra](Minn/NewPath-home.png) and [the shop](Minn/NewPath-wares.png) could not establish the handoff. Only [post-play inspection](Minn.md) confirmed the salt and wage. Check what a returning traveler can learn from the people or their dated records.
+
+### F · Who is the elder talking about?
+
+**Open · the moving square.** On CoverSlip, Warden 207896833, I consulted the [well at 130](Bridge/PayQuiet-well.png), stepped toward the elder and examined empty grass. By [160](Bridge/PayQuiet-last2.png) only the keeper was listed. I mistook the still for a person. A gremlin was attacking, so keeping people in place would erase the scene. At [640](Bridge/PayQuiet-beforepay.png) I read “2 northeast.” From directly west of the well I used Look twice northeast. [The elder](Bridge/PayQuiet-spot.png) was actually one east and two north **of the well**. Compare what “2 northeast” means to a player on this grid. Try a stronger local silhouette and an indication of who is within earshot. Do not reveal unseen residents.
+
+**Open · control feedback.** [Chat looked active](Bridge/PayQuiet-distant.png) at range two. I pressed it. [Only the log](Bridge/PayQuiet-called.png) said the elder was out of reach. One step worked. In a room with several occupants, [a chair can lead the list](Bridge/Clerkless-office.png). Check how often people find an occupant or document under furniture through Everything here. Test the selected tile and distance before adding another instruction.
+
+**Interferes with F · a conversation with twelve replies.** The [elder asked me about a bridge](Bridge/PayQuiet-caught.png). I asked what else the village needed and heard about [the oven](Bridge/PayQuiet-morework.png). “Is something wrong here?” at row nine, below Farewell, led to [the bridge](Bridge/PayQuiet-wrong.png). “What troubles this place?” is the neighboring town list. The elder's words explain three alternatives. Repeating them as objectives put the cost of peace on page two while I could already accept. [Three empty boxes](Bridge/PayQuiet-bill.png) looked like three requirements. [Q called each optional](Bridge/PayQuiet-unpaid.png). [Payment](Bridge/PayQuiet-paid.png) sounded like turn instructions in the elder’s voice. Preserve the timing in a receipt. [The drawing of the bend](Bridge/PayQuiet-award.png) is the line to keep.
+
+**Interferes with F · an invisible commitment.** On the [trip without a report](Bridge.md) I crossed Sill with both the letter and the knowledge. That silently killed the letter route. [Examining the letter](Bridge/Clerkless-obsolete.png) revealed more about handling a weightless envelope than whether anyone would take it. Ask a returning player what action will commit them. The missing signature on [the actual roll](Bridge/Clerkless-roll.png) is an excellent clue. The unsigned roll and the later marginal correction should remain readable together.
+
+**Replayed · promises after a long walk.** [Before](Custody/Delivery-who.png) nothing on the handover recalled my deal. [Q and the actual spoken offer](Promise.md) now distinguish the promises. [Witnessing the cover](Visit.md) gives the visit meaning. Test what a new player expects of “file” and “show” before they try either. On the way in, [the door](Paving/FirstIron-choice.png) reserves the third resolution until the player has reason to ask. On the way home [Look through to the file](Visit/IndexSlip-read.png) saved another scramble around a crowded desk. I already knew that shortcut.
+
+## How to extend this record
+
+Add the specific moment, source build, what the player saw and tried, result, cost and recovery. Label prior knowledge and controlled setups. Retain both frames after a fix. Full menu organization, rewriting how instructions and speech share a window, and a systematic pass over vocabulary belong in the follow-up. A choice going missing during an expedition belongs in the current release.
