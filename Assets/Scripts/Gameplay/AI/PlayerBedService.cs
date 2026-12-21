@@ -40,7 +40,9 @@ namespace CavesOfOoo.Core
             if (!PlayerFurnitureUse.OwnerAllows(actor, bed.Owner))
                 return ("owned", "That bed is reserved for someone else.");
             if (bed.Occupied || PlayerFurnitureUse.HasOtherCreature(actor, furniture, zone))
-                return ("occupied", "That bed is already in use.");
+                return ("occupied", bed.ShortNap
+                    ? "That cot is in use. A nap lasts only a few turns. Wait until the cot clears."
+                    : "That bed is already in use.");
             if (actor.HasEffect<SittingEffect>())
                 return ("already_sitting", "Stand up before using the bed.");
             if (SpatialQuery.Distance(zone, actor, furniture) != 0)

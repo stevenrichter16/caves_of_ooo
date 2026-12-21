@@ -136,6 +136,48 @@ namespace CavesOfOoo.Tests
             Assert.False(bed.GetPart<BedPart>().Occupied);
         }
 
+        [TestCase(true, false)]
+        [TestCase(false, false)]
+        [TestCase(true, true)]
+        public void OnlyAnUnownedFieldCotEndsAnIdleNapAfterContinue(bool field, bool owned)
+        {
+            var bed = InstallGuestBed();
+            if (field) bed.Properties["ConnectedSpread.Role"] = "cot";
+            if (!owned) bed.GetPart<BedPart>().Owner = "";
+            var resident = Resident();
+            var offer = ReserveBed(bed, resident);
+            Assert.True(Zone.MoveEntity(Actor, 10, 10));
+            Assert.True(Zone.MoveEntity(resident, offer.TargetX, offer.TargetY));
+            var arrival = new DelegateGoal(offer.Action, offer.Cleanup, offer.TargetX, offer.TargetY);
+            resident.GetPart<BrainPart>().PushGoal(arrival);
+            arrival.TakeAction();
+            offer.Cleanup(null);
+            bool shared = field && !owned;
+            var action = WorldInteractionSystem.GatherCellActions(bed, Zone.GetEntityCell(bed), Actor)
+                .Single(row => row.Name == "Sleep");
+            Assert.True(action.IsDisabled);
+            Assert.AreEqual(shared, action.DisabledReason.Contains("nap"));
+            for (int i = 0; i < 4; ++i) resident.FireEventAndRelease(GameEvent.New("EndTurn"));
+            int left = resident.GetEffect<SittingEffect>().Duration;
+            if (shared) Assert.That(left, Is.InRange(1, 7));
+            else Assert.AreEqual(Effect.DURATION_INDEFINITE, left);
+
+            var loaded = RoundTrip();
+            var zone = loaded.ZoneManager.ActiveZone;
+            var cot = zone.GetReadOnlyEntities().Single(e => e.ID == bed.ID);
+            var sleeper = zone.GetReadOnlyEntities().Single(e => e.ID == resident.ID);
+            Assert.AreEqual(left, sleeper.GetEffect<SittingEffect>().Duration);
+            for (int i = 0; i < (shared ? left : 16); ++i)
+                sleeper.FireEventAndRelease(GameEvent.New("EndTurn"));
+            Assert.AreEqual(!shared, sleeper.HasEffect<SittingEffect>());
+            Assert.AreEqual(!shared, cot.GetPart<BedPart>().Occupied);
+            Assert.AreSame(zone.GetEntityCell(cot), zone.GetEntityCell(sleeper));
+            var stillThere = WorldInteractionSystem.GatherCellActions(cot, zone.GetEntityCell(cot), loaded.Player)
+                .Single(row => row.Name == "Sleep");
+            Assert.True(stillThere.IsDisabled);
+            Assert.That(stillThere.DisabledReason, Does.Contain("in use"));
+        }
+
         [TestCase(true)]
         [TestCase(false)]
         public void SittingEffectReservesTheExactBedOnlyWhileTheResidentIsThere(bool physicallyThere)

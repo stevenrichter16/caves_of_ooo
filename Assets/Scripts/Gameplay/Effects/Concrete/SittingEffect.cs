@@ -2,7 +2,7 @@ namespace CavesOfOoo.Core
 {
     /// <summary>
     /// Activity effect: the entity is sitting in a chair or resting in a bed.
-    /// Duration is indefinite — removed by AI when hostile detected or NPC decides to stand.
+    /// Normally indefinite. A short nap uses the saved effect duration.
     /// Mirrors Qud's Sitting effect.
     /// </summary>
     public class SittingEffect : Effect
@@ -36,7 +36,10 @@ namespace CavesOfOoo.Core
 
         public override void OnTurnEnd(Entity target)
         {
-            // Do NOT decrement Duration — indefinite until removed by AI
+            // Start on the first full turn, including a sleeper in an older save.
+            if (Furniture?.GetPart<BedPart>()?.Napping(this) != true) return;
+            if (Duration == DURATION_INDEFINITE) Duration = 8;
+            base.OnTurnEnd(target);
         }
     }
 }
