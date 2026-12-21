@@ -83,8 +83,16 @@ namespace CavesOfOoo.Core
         public static string WarningFor(Entity actor, Entity target, Zone zone)
         {
             var claim = ClaimFor(zone, target) ?? ClaimForYield(zone, target, target?.GetPart<ReserveYieldPart>());
-            if (claim == null || claim.GetState(actor) == ReserveAccessState.Granted) return null;
-            return "This is Nella's tied reserve. Taking without leave can suspend local gathering rights if she sees you. The open beds remain public.";
+            if (claim == null) return null;
+            switch (claim.GetState(actor))
+            {
+                case ReserveAccessState.Granted:
+                    return null;
+                case ReserveAccessState.Suspended:
+                    return $"Nella's tied reserve. Your access is suspended. Bring her {LocalGatheringClaimPart.RestitutionGrain} emberwheat to make amends. The open beds remain public.";
+                default:
+                    return "Nella's tied reserve. Ask her first. If she sees you take without leave, you lose access. The open beds remain public.";
+            }
         }
         internal static Receipt CaptureHarvest(Entity actor, Entity crop, Zone zone)
         {

@@ -83,6 +83,11 @@ namespace CavesOfOoo.Core
         public string GetDescriptionText()
         {
             var owner = ParentEntity;
+            // Old saves retain the tray's original instructions even after permission.
+            // The viewer's claim supplies the current warning, if any.
+            if (owner?.BlueprintName == "ConnectedReserveTray" && owner.GetPart<ExaminablePart>() == this
+                && Text == "Two cord loops match the keeper's tied beds. Nella reserves these plants and this tray for gathering partners. Ask her before taking from them. The four open crop beds remain public.")
+                return "Two cord loops match the ties on Nella's beds. Gathering partners may take from both the beds and the tray.";
             if (owner?.HasTag("MeatCurer") == true && Text == "A regular customer of the local exchange.")
                 return "The curer dries one strip at a time for the shop.";
             if (RabbitWorkReadout.IsPen(owner) && Text == "Tended by the meat curer.")
