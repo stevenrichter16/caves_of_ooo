@@ -23,6 +23,7 @@ Time below excludes the interval from sending an input to receiving the next vie
 | 22:57:34–23:09:58 | 9m31s | 1:59:58 | 18240–19220 | ReedO |
 | 23:11:13–23:19:17 | 6m22s | 2:06:20 | 19220–19750 | ReedP |
 | 23:20:24–23:32:59 | 7m59s | 2:14:20 | 19750–20800 | ReedQ |
+| 23:34:28–23:48:51 | 10m51s | 2:25:11 | 20800–23120 | ReedR |
 
 ### Four blades and a bottle
 
@@ -150,3 +151,12 @@ At 50,7 and 54,9, replaced two ripe roots with seamleaf and pitchpod, actually [
 * Orrava Clothward got a copy of the [grove sign](Reed/Roam02-bookreceipt.png) for silver sand toward the cracked ring. Her [missing consignment](Reed/Roam02-reqfull.png) is more of the same, one cell south. Orrava Shadefold [remembered the woman](Reed/Roam02-askaboutwoman.png). I had just [drunk there](Reed/Roam02-badwater.png) so the particular thing she wanted recorded mattered. No evidence the two drinks are related. [Report unlocked](Reed/Roam02-deliverfirst.png) without seeing a slate.
 * I took [Orrava Saltstep's word](Reed/Roam02-guestpromise.png) and accepted [another guest's problem](Reed/Roam02-whatwrong.png). South again. [Three ways forward](Reed/Roam02-truceaccepted.png). I'd rather hear her first. Cost of the final piece for my sword was [steep](Reed/Roam02-trueprice.png). Left my [rainward bead](Reed/Roam02-beadgift.png) in the locker so there's something to come home for.
 * [Holt's accusation](Reed/Roam02-holtanswer.png) and [Petra's account](Reed/Roam02-saltwhere.png) both point to Maren. I want to find Senna's satchel and see what's really in the cellar before repeating either.
+
+## ReedR · She was
+
+* [Escaped downstairs](Reed/Roam02-wellescape.png) beside the snake. [Calm works on bones](Reed/Roam02-calmskull.png). [Two](Reed/Roam02-undercrate.png) [crates](Reed/Roam02-secondcrate.png) yielded 45 drams, acid, a spear and more. [Mined](Reed/Roam02-minequartz.png) a replacement light source. No grain seen.
+* Snake [waiting at the top](Reed/Roam02-backunderstars.png). Got it [onto the marked spot](Reed/Roam02-baitdive.png) but [it moved](Reed/Roam02-divecollision.png). Turned to line up [Calm on the eagle](Reed/Roam02-eaglespare.png). Two critical bites, 19 HP and bleeding. [Killed the snake](Reed/Roam02-truceresult.png). The oath held. [Seamleaf and an empty flask](Reed/Roam02-seambrew.png) paid off mid-crisis. [Healed five, bled one](Reed/Roam02-fielddressing.png). [Stopped naturally](Reed/Roam02-p1913.png) after recovering the club and taking meat. Brewed a spare.
+* [Failed quench](Reed/Roam02-forgeaway.png). Kept the coating. [Named it Sidestep](Reed/Roam02-sidestepsaved.png) for the mistake that cost me my first life. Still want a forge.
+* [Dovrek](Reed/Roam02-keeperdiagnose.png) made that drink sound like a mistake. Elveth [marked the First Tent](Reed/Roam02-travelwhere.png). [Told Torven about the Choir](Reed/Roam02-torvenchoir.png). Got [the manual](Reed/Roam02-wellrecords.png) and heard about [another salt problem](Reed/Roam02-poleproblem.png). Tempting to break open the very consignment I promised to return. I'd rather [check the books](Reed/Roam02-weighttwo.png).
+* [Spent my own sand](Reed/Roam02-keeperoffer.png) via Dovrek. [Color changed](Reed/Roam02-wmonroad.png). Missed the exact handoff prompt going back through familiar choices. Crossing the known road [a dive resolved](Reed/Roam02-greenwell.png) before my next look, [calmed it again](Reed/Roam02-wingagain.png). Keep these stretches shorter even when the road looks clear.
+* [Repaired](Reed/Roam02-greenread.png), [drank again](Reed/Roam02-wmwater.png). Bumped into the [slate](Reed/Roam02-wellstack.png) right there. [What she wrote](Reed/Roam02-lodging.png) was worth more than the [unchanged report objective](Reed/Roam02-slatelate.png). This was the right order for me. I had just made the water good again for the next traveler.
