@@ -122,7 +122,7 @@ namespace CavesOfOoo.Tests
         public void CrossingOffersAnActuallyShorterWetRouteAndConnectedDryDetour(int seed)
         {
             var plan=SoddenDistrictPlan.Create(SoddenDistrictPlan.CrossingZoneID,seed);
-            int wet=Distance(plan,(20,12),(60,12),false),dry=Distance(plan,(20,12),(60,12),true);
+            int wet=Distance(plan,(20,12),(60,12),false),dry=Distance(plan,(20,12),(60,12),true,blocked:(x,y)=>y<12);
             Assert.AreEqual(40,wet,"Unobstructed native wet shortcut.");Assert.GreaterOrEqual(dry,wet+12,"Dry alternative must cost meaningful distance.");
             Assert.Less(dry,85,"Detour remains a local choice.");
             foreach(var exit in new[]{(0,12),(79,12),(40,0),(40,24)})
@@ -132,8 +132,125 @@ namespace CavesOfOoo.Tests
         public void EightWayPlayerMovementStillMakesTheWetShortcutMateriallyShorter(int seed)
         {
             var plan=SoddenDistrictPlan.Create(SoddenDistrictPlan.CrossingZoneID,seed);
-            int wet=Distance(plan,(20,12),(60,12),false,true),dry=Distance(plan,(20,12),(60,12),true,true);
+            int wet=Distance(plan,(20,12),(60,12),false,true),dry=Distance(plan,(20,12),(60,12),true,true,(x,y)=>y<12);
             Assert.AreEqual(40,wet);Assert.GreaterOrEqual(dry,wet+12);Assert.Less(dry,85);
+        }
+
+        [TestCase(18,11,"SoddenRouteNotice")]
+        [TestCase(20,12,"Duckboard")]
+        [TestCase(60,12,"Duckboard")]
+        public void CutbankExplainsBothDryOptionsAndTheRiskBeforeTheFirstWetStep(int x,int y,string blueprint)
+        {
+            var zone=new Zone(SoddenDistrictPlan.CrossingZoneID);
+            Assert.True(new SoddenDistrictBuilder(64).BuildZone(zone,Factory(),new Random(1)));
+            var reader=zone.GetCell(x,y).Objects.Single(e=>e.BlueprintName==blueprint);
+            string words=reader.GetPart<ExaminablePart>().GetDescriptionText();
+            foreach (var cue in new[] { "north boards", "shorter", "four drams", "before", "if", "south bank", "free",
+                "acid", "frog", "skin", "gas", "heat", "armor", "shelter", "works" })
+                Assert.That(words,Does.Contain(cue).IgnoreCase);
+        }
+
+        [Test]
+        public void WatcherAndPostAgreeOnTheFreeOption()
+        {
+            using var scope = new HaulingContentScope();
+            scope.Seed(64);
+            var manager = OverworldZoneManager.CreateDetached(scope.Factory, 64, true);
+            var zone = manager.GetZone(SoddenDistrictPlan.CrossingZoneID);
+            foreach(string name in new[]{"SoddenPassagePost","SoddenPassageGuard"})
+            {
+                var owner=zone.GetReadOnlyEntities().Single(e=>e.BlueprintName==name);
+                var text=owner.GetPart<ExaminablePart>().GetDescriptionText();
+                Assert.That(text, Does.Contain("south bank").IgnoreCase);
+                Assert.That(text, Does.Contain("free").IgnoreCase);
+                Assert.That(text, Does.Not.Contain("longer board"));
+            }
+        }
+
+        [TestCase(5)] [TestCase(1)] [TestCase(2)] [TestCase(3)] [TestCase(64)]
+        public void CutbankPaidBendBeatsEveryFreeDryRouteEvenFromTheZoneEdges(int seed)
+        {
+            using var scope = new HaulingContentScope();
+            scope.Seed(seed);
+            var manager = OverworldZoneManager.CreateDetached(scope.Factory, seed, true);
+            var zone = manager.GetZone(SoddenDistrictPlan.CrossingZoneID);
+            var plan = SoddenDistrictPlan.Create(zone.ZoneID, seed);
+            var guard = zone.GetReadOnlyEntities().Single(e => e.HasPart<LocalPassagePermitPart>());
+            var duty = guard.GetPart<SpreadTerritoryPart>();
+            Assert.True(duty.Configured);
+            foreach (int lip in new[] { 20,60 })
+                Assert.True(zone.GetCell(lip,12).Objects.Any(e => e.BlueprintName == "Duckboard"));
+            bool Solid(int x, int y) => zone.GetCell(x, y).BlocksMovement();
+            bool FreeBlocked(int x, int y) => Solid(x, y)
+                || x >= duty.Left && x <= duty.Right && y >= duty.Top && y <= duty.Bottom;
+            foreach (var (start, end) in new[] { (20,60), (60,20), (0,79), (79,0), (20,79), (79,20) })
+            {
+                var stop = (start < end ? 39 : 41, 9);
+                int approach = Distance(plan, (start,12), stop, true, true, FreeBlocked);
+                int crossing = Distance(plan, stop, (end,12), true, true, Solid);
+                Assert.Greater(approach, 0, "A payment stance must be reachable before entering the claim.");
+                Assert.Greater(crossing, 0);
+                int paid = approach + 1 + crossing;
+                int free = Distance(plan, (start,12), (end,12), true, true, FreeBlocked);
+                int bank = Distance(plan, (start,12), (end,12), true, true, (x,y) => y < 12 || FreeBlocked(x,y));
+                Assert.GreaterOrEqual(paid, Math.Abs(end - start) + 4, "The straight mire must stay tempting.");
+                Assert.GreaterOrEqual(free, paid + 5, $"Diagonal shortcut from {start} to {end}");
+                Assert.That(bank, Is.InRange(free, free + 1), "The south bank is competitive and unclaimed.");
+            }
+        }
+
+        [Test]
+        public void CutbankAllowsPaymentFromEitherEndAndWithdrawalBeforeHostility()
+        {
+            using var scope = new HaulingContentScope();
+            scope.Seed(64);
+            var manager = OverworldZoneManager.CreateDetached(scope.Factory, 64, true);
+            var zone = manager.GetZone(SoddenDistrictPlan.CrossingZoneID);
+            var guard = zone.GetReadOnlyEntities().Single(e => e.HasPart<LocalPassagePermitPart>());
+            var brain = guard.GetPart<BrainPart>();
+            brain.CurrentZone = zone;
+            brain.Rng = new Random(64);
+            var duty = guard.GetPart<SpreadTerritoryPart>();
+            var permit = guard.GetPart<LocalPassagePermitPart>();
+            var player = scope.Factory.CreateEntity("Player");
+            Assert.True(zone.AddEntity(player, 39, 9));
+            bool Offered() => WorldInteractionSystem.GatherActions(guard, player).Any(a => a.Command == "PermitPassage");
+            void Step(int dx, int dy)
+            {
+                Assert.True(MovementSystem.TryMove(player, zone, dx, dy));
+                guard.FireEvent("TakeTurn");
+            }
+
+            TradeSystem.SetDrams(player, 3);
+            Assert.True(Offered());
+            Assert.False(InventorySystem.PerformAction(player, guard, "PermitPassage", zone));
+            Assert.AreEqual(3, TradeSystem.GetDrams(player));
+            Assert.False(permit.Allows(player, zone));
+            Step(0, -1);
+            Assert.AreSame(player, duty.WarningTarget);
+            Assert.False(Offered());
+            Step(0, 1);
+            Assert.IsNull(duty.WarningTarget);
+            TradeSystem.SetDrams(player, 8);
+            foreach (int direction in new[] { 1, -1 })
+            {
+                Assert.True(Offered());
+                Assert.True(InventorySystem.PerformAction(player, guard, "PermitPassage", zone));
+                Assert.False(Offered());
+                foreach (var (dx,dy) in new[] { (0,-1), (0,-1), (direction,-1), (direction,1), (0,1) })
+                {
+                    Step(dx, dy);
+                    Assert.True(permit.Allows(player, zone));
+                    Assert.IsNull(duty.WarningTarget);
+                    var at = zone.GetEntityPosition(player);
+                    Assert.True(AIHelpers.HasLineOfSight(zone, duty.HomeX, duty.HomeY, at.x, at.y));
+                }
+                Step(0, 1);
+                Assert.False(permit.Allows(player, zone));
+                Assert.True(player.GetPart<LocalPassageTokenPart>().Spent);
+                Assert.AreEqual(direction == 1 ? 4 : 0, TradeSystem.GetDrams(player));
+            }
+            Assert.AreSame(zone, manager.GetZone(zone.ZoneID));
         }
         [TestCase(1)] [TestCase(64)] [TestCase(1729)]
         public void NativeOwnersExposeFiniteWorkStockAndAnInhabitedPreparationStop(int seed)
@@ -186,6 +303,20 @@ namespace CavesOfOoo.Tests
             var ordinary=Factory().CreateEntity("PeatCutter").GetPart<BrainPart>();
             Assert.IsTrue(ordinary.Wanders);Assert.IsFalse(ordinary.Staying,"Only the bound dressing keeper receives the station assignment.");
         }
+        [TestCase(1)] [TestCase(64)] [TestCase(1729)]
+        public void DirectCutLeavesRoomForACoatingToDryWithoutJoiningTheBanks(int seed)
+        {
+            var plan=SoddenDistrictPlan.Create(SoddenDistrictPlan.CrossingZoneID,seed);
+            var gaps=Enumerable.Range(21,39).Where(x=>plan.IsWet(x,12)).ToList();
+            Assert.That(gaps,Has.Count.InRange(4,6),"An uninterrupted wade leaves a lethal coating far beyond the far bank.");
+            Assert.That(gaps.First(),Is.GreaterThanOrEqualTo(25));
+            Assert.That(gaps.Last(),Is.LessThanOrEqualTo(55));
+            for (int i=1;i<gaps.Count;i++)
+                Assert.GreaterOrEqual(gaps[i]-gaps[i-1],7,"Give the previous coating time to dry between contacts.");
+            foreach(int x in gaps)
+                Assert.True(plan.IsWet(x,11) && (x==40 || plan.IsWet(x,13)), "Keep the direct line exposed.");
+        }
+
         [Test] public void WetShortcutExposesTheNativeBandfrogWhileTheDryBowStaysClear()
         {
             var factory=Factory();var z=new Zone(SoddenDistrictPlan.CrossingZoneID);var builder=new SoddenDistrictBuilder(64);
@@ -194,7 +325,14 @@ namespace CavesOfOoo.Tests
             var cell=z.GetEntityCell(frogs[0]);Assert.AreEqual(40,cell.X);Assert.AreEqual(13,cell.Y);
             Assert.IsTrue(z.GetCell(40,12).Objects.Any(e=>e.BlueprintName=="MirePool"));
             Assert.IsFalse(z.GetReadOnlyEntities().Any(e=>e.BlueprintName=="Reedfrog"));
-            Assert.GreaterOrEqual(Math.Abs(cell.Y-3),10,"Raised dry bow avoids immediate contact with the starting frog.");
+            int radius = frogs[0].GetPart<BrainPart>().SightRadius;
+            for (int x = cell.X - radius; x <= cell.X + radius; x++)
+            {
+                Assert.True(AIHelpers.HasLineOfSight(z, cell.X, cell.Y, x, 12), "Direct mire stays exposed.");
+                for (int y = cell.Y - radius; y <= cell.Y + radius; y++)
+                    if (builder.Plan.ObjectAt(x,y) == "Duckboard" || y >= 20)
+                        Assert.False(AIHelpers.HasLineOfSight(z, cell.X, cell.Y, x, y), $"Dry cover at {x},{y}");
+            }
             Assert.IsTrue(frogs[0].Parts.Any(p=>p.Name=="CausticSkin"));
         }
         [Test] public void CrossingBandfrogRestsOnItsDryIslandWithoutChangingOrdinaryFrogs()
@@ -294,6 +432,7 @@ namespace CavesOfOoo.Tests
                     Assert.Greater(cluster.Select(p=>p.x).Distinct().Count(),1);Assert.Greater(cluster.Select(p=>p.y).Distinct().Count(),1);
                 }
                 Assert.That(colonies,Is.InRange(6,8),id+" separated shore colonies");
+                if (id == SoddenDistrictPlan.CrossingZoneID) Assert.AreEqual(7, colonies);
             }
         }
         [TestCase(1)][TestCase(64)][TestCase(1729)]
@@ -389,7 +528,8 @@ namespace CavesOfOoo.Tests
             var locker=zone.GetAllEntities().Single(e=>e.BlueprintName=="SoddenWorksLocker");zone.RemoveEntity(locker);
             Assert.IsFalse(builder.ValidateFinal(zone));Assert.IsFalse(zone.GetAllEntities().Contains(locker));
         }
-        internal static int Distance(SoddenDistrictPlan plan,(int x,int y) start,(int x,int y) end,bool dry,bool diagonal=false)
+        internal static int Distance(SoddenDistrictPlan plan,(int x,int y) start,(int x,int y) end,bool dry,bool diagonal=false,
+            Func<int,int,bool> blocked=null)
         {
             var queue=new Queue<((int x,int y) at,int d)>();var seen=new HashSet<(int,int)>{start};queue.Enqueue((start,0));
             while(queue.Count>0)
@@ -399,7 +539,7 @@ namespace CavesOfOoo.Tests
                 {
                     var n=(x:c.at.x+step.Item1,y:c.at.y+step.Item2);
                     if(n.x<0||n.y<0||n.x>=Zone.Width||n.y>=Zone.Height||!seen.Add(n)||dry&&plan.IsWet(n.x,n.y))continue;
-                    string bp=plan.ObjectAt(n.x,n.y);if(bp=="PeatBank"||bp=="StoneWall"||bp=="DeadTree")continue;
+                    string bp=plan.ObjectAt(n.x,n.y);if(bp=="PeatBank"||bp=="StoneWall"||bp=="DeadTree"||bp=="SoddenRouteNotice"||blocked?.Invoke(n.x,n.y)==true)continue;
                     queue.Enqueue((n,c.d+1));
                 }
             }

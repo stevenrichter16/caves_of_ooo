@@ -148,7 +148,8 @@ namespace CavesOfOoo.Core
                 return owner.GetPart<RepairablePart>()?.Repaired == true
                     ? flavor?.Replace("A split-legged dressing bench", "A braced dressing bench") : flavor;
             }
-            if ((owner?.BlueprintName == "SoddenRouteNotice" || owner?.BlueprintName == "SoddenPassagePost")
+            if ((owner?.BlueprintName == "SoddenRouteNotice" || owner?.BlueprintName == "SoddenPassagePost"
+                || owner?.BlueprintName == "SoddenPassageGuard")
                 && owner.GetPart<ExaminablePart>() == this)
                 return SoddenDistrict.DescribeCutbankRoutes(owner, Text);
             if (owner?.GetPart<ExaminablePart>() == this && FieldWorkRigRules.Payload(owner))

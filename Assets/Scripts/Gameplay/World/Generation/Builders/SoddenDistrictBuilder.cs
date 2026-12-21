@@ -81,6 +81,11 @@ namespace CavesOfOoo.Core
                     var owner=Make(bp);string role=plan.RoleAt(x,y);
                     if(role!=null)owner.Properties[RoleKey]=role;
                     if(role=="notice")DescribeNotice(owner,zone.ZoneID);
+                    if(role=="west-landing"||role=="east-landing")
+                    {
+                        owner.GetPart<RenderPart>().DisplayName="duckboard with a warning cut into it";
+                        owner.GetPart<ExaminablePart>().Text=CrossingDirections;
+                    }
                     if(role=="keeper")owner.GetPart<RenderPart>().DisplayName="shelter peat-cutter";
                     if(role=="keeper"||role=="frog")
                     {
@@ -240,6 +245,12 @@ namespace CavesOfOoo.Core
             }
             return true;
         }
+        // Written when the shorter bend is built. A saved straight walk keeps its old directions.
+        const string CrossingDirections =
+            "Dressing shelter west. Peat works east.\n"+
+            "The north boards are the shorter dry way. If the watcher is there, pay four drams before the marked bend. One crossing. The south bank is dry and free.\n"+
+            "Fastest by the broken peat track. Keep to the grass between cuts. Acid clings past the water and builds with every wet step. Boots give armor. Acid still bites. Striking the banded frog's skin can poison you. Heating mire can release poisonous marsh gas.";
+
         static void DescribeNotice(Entity notice,string id)
         {
             var text=notice.GetPart<ExaminablePart>();if(text==null){text=new ExaminablePart();notice.AddPart(text);}
@@ -247,7 +258,7 @@ namespace CavesOfOoo.Core
             text.Text=id==SoddenDistrictPlan.StopZoneID
                 ?"Sumphold lies one stretch north. The cutbank crossing is east, with the abandoned peat works one stretch farther east. Two sound lengths of timber from the works will brace this shelter's dressing bench. The keeper can then bind one sumpsieve pad and one knotflax cord for two drams. The ripe bed has pads; the dry bed can be watered. Dressings treat bleeding and ordinary poison, not marsh gas."
                 :id==SoddenDistrictPlan.CrossingZoneID
-                ?"The dressing shelter is west; the abandoned works are east. A scarlet-banded frog rests beside the direct mire crossing; striking its caustic skin can poison you. Raised boards turn north around the cut; the southern bank also stays dry. Both detours are longer. Heating mire can release poisonous marsh gas. Leather boots are armor, not protection from the mire."
+                ?CrossingDirections
                 :"The works are abandoned. The broken frame still holds four sound lengths of timber; take it apart once. Two lengths will brace the dressing bench two stretches west, beyond the cutbank crossing. Boots, a buckler and two knotflax cords remain in the equipment locker. Its peat mallet head can stun a foe but deals little damage and struggles against armor. An oak haft and leather binding complete an assembly kit. A groundwire screen offers 50 electric resistance while held in one hand; it provides no physical armor and cannot protect you from mire or marsh gas. The dry work lane stays clear of the far copse, where a maw-toad waits.";
         }
         static bool Reject(Zone zone,string reason)

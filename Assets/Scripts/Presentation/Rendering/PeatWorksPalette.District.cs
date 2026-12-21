@@ -60,7 +60,11 @@ namespace CavesOfOoo.Rendering
         // whether the watcher is present or the traveler has paid.
         internal static int BoardFrame(string id,int x,int y,int mask,bool keepGrain=false)
         {
-            if (id==SoddenDistrictPlan.CrossingZoneID && y==3 && x>=35 && x<=45) return Ribbon+mask;
+            // Cached crossings retain their straight span. Both visible boards
+            // and remembered ones follow their own joins, even after a break.
+            if (id==SoddenDistrictPlan.CrossingZoneID &&
+                (y==3 && x>=35 && x<=45 || y==6 && x>=39 && x<=41 ||
+                 (y==7 || y==8) && (x==39 || x==41))) return Ribbon+mask;
             if (id==PeatWorksRelief.Spivenor ||
                 SoddenCompositionPlan.IsWildernessZone(id) && FormationSelector.For(BiomeType.Sodden,id)==Formation.Causeway)
                 return Deck+16*(x%DeckVariants)+mask;
@@ -114,15 +118,7 @@ namespace CavesOfOoo.Rendering
                     }
                     Start(Ribbon+mask,mask);
                     Walk(mask);
-                    if ((mask&10)!=0)
-                    {
-                        for (int x=0;x<W;x+=4)
-                        {
-                            Span(x,6,3,Rust); Span(x,7,3,wood[2]);
-                            Span(x,15,3,Rust); Span(x,16,3,wood[2]);
-                            Dot(x+1,6,Gold); Dot(x+1,15,Gold);
-                        }
-                    }
+                    TollRibbon(mask);
                 }
                 for(int i=0;i<8;i++) { Start(Spine+i,i); Cut(i); }
                 for(int i=0;i<4;i++)
@@ -320,6 +316,45 @@ namespace CavesOfOoo.Rendering
                     Span(x,y,3,g[1]); Stroke(x,y-1,x-2,y-3,g[5]);
                 }
                 if (variant%3==0) { Span(5,8,4,stone[1]); Span(6,7,3,stone[4]); }
+            }
+
+            private void TollRibbon(int mask)
+            {
+                if (mask is 6 or 12)
+                {
+                    // Two stitched edges turn south. Keep the inner one short.
+                    bool east=mask==6;
+                    Across(east?4:0,6,12);
+                    Across(east?12:0,15,4);
+                    Down(east?4:11,8,H);
+                    Down(east?11:4,16,H);
+                }
+                else if ((mask&10)!=0)
+                {
+                    Across(0,6,W);
+                    Across(0,15,W);
+                }
+                else
+                {
+                    int top=(mask&1)!=0?0:8, end=(mask&4)!=0?H:19;
+                    Down(4,top,end);
+                    Down(11,top,end);
+                }
+
+                void Across(int start,int y,int length)
+                {
+                    for(int x=start;x<start+length;x+=4)
+                    {
+                        Span(x,y,3,Rust); Span(x,y+1,3,wood[2]); Dot(x+1,y,Gold);
+                    }
+                }
+                void Down(int x,int start,int end)
+                {
+                    for(int y=start;y<end;y+=4)
+                    {
+                        Rect(x,y,1,3,Rust); Rect(x+1,y,1,3,wood[2]); Dot(x,y+1,Gold);
+                    }
+                }
             }
 
             private void Drapery(int x,bool clinic)

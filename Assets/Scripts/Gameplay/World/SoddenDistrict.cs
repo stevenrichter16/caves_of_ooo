@@ -17,6 +17,11 @@ namespace CavesOfOoo.Core
             if (text == null || zone?.ZoneID != SoddenDistrictPlan.CrossingZoneID)
                 return text;
 
+            if (owner.BlueprintName == "SoddenPassageGuard"
+                && owner.GetProperty(SecondExplorationSites.RoleKey) == "cutbank-guard")
+                return text.Replace("Pay before entering, take the longer boards, or wade.",
+                    "Pay before entering, take the free south bank or wade.");
+
             var cell = zone.GetEntityPosition(owner);
             if (owner.BlueprintName == "SoddenRouteNotice" && cell == (18, 11)
                 && owner.GetProperty(SoddenDistrictBuilder.RoleKey) == "notice")

@@ -210,7 +210,14 @@ namespace CavesOfOoo.Rendering
         // The outer two cells are kept free on every map edge for transfer.
         // Run the worn surface through them only where a real lane meets an edge.
         private bool Lane(int x, int y)
-            => wornLanes.IsApproach(Math.Clamp(x,2,Zone.Width-3),Math.Clamp(y,2,Zone.Height-3));
+        {
+            x=Math.Clamp(x,2,Zone.Width-3);
+            y=Math.Clamp(y,2,Zone.Height-3);
+            // Cutbank's north span moved. Only the shore paths are shared
+            // by both layouts. Let actual planks carry the crossing.
+            return wornLanes.IsApproach(x,y) && !(wornLanes.ZoneID==SoddenDistrictPlan.CrossingZoneID
+                && y<Zone.Height/2 && wornLanes.ObjectAt(x,y)=="Duckboard");
+        }
 
         private Tile Plank(Zone zone,int x,int y,int mask)
         {
