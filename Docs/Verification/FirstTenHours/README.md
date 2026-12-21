@@ -10,7 +10,7 @@
 
 **PASS · Phase 4** · [Sidelight and gate evidence](Sidelight.md), Assets df2710484db6d442327efcbb2aab0e7826fa85ac on 4b3c75a38634d4838e74fc7bced8dbdb04b636a3. N → Duelist. Shift+comma, west, Shift+period. Look for a gate, a rack and someone doing a round at Sill. If the shop is working, compare keeping food and offering it. Or ask about the well.
 
-**REWORK · Phase 5A** · [Brinna](Reed.md). Sidelight, Roam01, Hurler 246653713. F5 ReedA at 240. Active 0:05:32 of 10:00:00. Continue west from the south wall with the raw meat. No contrast run or release verdict yet.
+**REWORK · Phase 5A** · [Brinna](Reed.md). Sidelight, Roam01, Hurler 246653713. F5 ReedC at 1730. Active 0:14:02 of 10:00:00. Explore the fenced meadow. [Independent agent](Guest.md) finished. No contrast run or release verdict yet.
 
 | Journey | Ordinary informed exploration | Guided play | Controlled | Automated | Unverified |
 |---|---|---|---|---|---|

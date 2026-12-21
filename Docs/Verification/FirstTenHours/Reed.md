@@ -7,6 +7,8 @@ Time below excludes the interval from sending an input to receiving the next vie
 | UTC Dec 21 | Active | Cumulative | World tick | Save |
 |---|---:|---:|---:|---|
 | 20:03:58–20:11:17 | 5m32s | 0:05:32 | 10–240 | ReedA |
+| 20:13:08–20:20:44 | 5m44s | 0:11:16 | 240–1010 | ReedB |
+| 20:21:45–20:25:26 | 2m46s | 0:14:02 | 1010–1730 | ReedC |
 
 ### Four blades and a bottle
 
@@ -15,3 +17,15 @@ Time below excludes the interval from sending an input to receiving the next vie
 [Three blades in one pile](Reed/Roam01-pile.png), fourth beside it. [The dropped cudgel weighs just enough](Reed/Roam01-driving.png) for a skill I can't yet afford. Reading about [Focused Splash](Reed/Roam01-focus.png) made me wonder if I'd missed a way to help. [Vellin at 34](Reed/Roam01-vellin.png). [Aimed at grass](Reed/Roam01-adjacent.png). [One bottle broke](Reed/Roam01-splash.png), [40/40](Reed/Roam01-after.png). One left. This makes me want to carry medicine for other people. I checked Brinna's things expecting a tonic from prior play. Took raw meat to try on a dog instead. Recovered a steel blade, three coins worth 15 drams and the lethal short sword. [Named it](Reed/Roam01-bound.png) and equipped it. [Sap](Reed/Roam01-use.png) makes poison or slick. Still looking for a way to make a healing brew. Prior knowledge also helped me use inventory search and diagonal controls.
 
 Save ReedA includes the original checkpoint backup at 20:04:11. Keep it for a separate comparison after this history. Do not rewind this life.
+
+### A retrieval I didn't expect
+
+I left raw meat on a mushroom ring. [Dog, ring and meat identified together](Reed/Roam01-stackdog.png). [Still there afterwards](Reed/Roam01-still.png). The log pulled me away from the field. Vellin had seen another enemy by the pond. [Clear shot with the dead attacker's club](Reed/Roam01-band.png). [Exactly five damage](Reed/Roam01-lob.png) earned 20 XP and changed relations with both sides. Chased down [a shaken observer](Reed/Roam01-circle.png). [No answer](Reed/Roam01-merchant.png).
+
+While I [replanted a gourd](Reed/Roam01-regrow.png), the dog moved. [Pond unsuitable](Reed/Roam01-draw.png). [Basin suitable, dog drops cudgel in log](Reed/Roam01-dip.png). Filled [three drinks](Reed/Roam01-filled.png). Found [a cudgel across the pond](Reed/Roam01-retrieved.png), six tiles east and three north of the impact. [No Recovering Step](Reed/Roam01-recoverTry.png). I threw it straight from the ground. [Now eligible](Reed/Roam01-ground.png). [Recovered](Reed/Roam01-returned.png). Strong circumstantial evidence. I didn't see the pickup, so I can't vouch for the identity of the club.
+
+[Chest](Reed/Roam01-supplies.png) restored my two-tonic reserve. [Tried gladroot](Reed/Roam01-sow.png), learned rain from my book and [watered a second crop alongside it](Reed/Roam01-rain.png). [Wheat still needs 30 moist rounds](Reed/Roam01-moisture.png), [root covered](Reed/Roam01-moistroot.png). [Magic practice and ranged momentum](Reed/Roam01-growth.png) separate from XP. Next intention comes from [the sign](Reed/Roam01-local.png). Look for ingredients east or south, then check the crops. No guided route. Another tester's report arrived during play. Keep their findings separate.
+
+### Flower country
+
+Walked east from the field. [Purple ring and a fenced plot](Reed/Roam01-east.png). [Carved offering and petals](Reed/Roam01-petal.png), still [three turns](Reed/Roam01-approach.png) after I crossed the meadow. Found [directions](Reed/Roam01-offer.png) in the middle. [Tried rain for the river-god](Reed/Roam01-blessing.png). No crops. [Crate](Reed/Roam01-chest.png) yielded [another dagger and 30 drams](Reed/Roam01-windfall.png). [Scrabbler killed a magpie](Reed/Roam01-grazing.png). [Locked at 19](Reed/Roam01-lock.png), [11 damage](Reed/Roam01-raider.png). [The recovered cudgel dealt four](Reed/Roam01-followup.png) on its approach. Now 40 XP. Head for the enclosure. Keep looking for a remedy.

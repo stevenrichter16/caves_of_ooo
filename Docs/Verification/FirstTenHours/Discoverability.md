@@ -160,3 +160,11 @@ Add the specific moment, source build, what the player saw and tried, result, co
 * **Open, interfered twice.** [E throws the spare](Reed/Roam01-options.png) until only one remains. [Craft with takes E](Reed/Roam01-shifted.png). Then D throws the equipped blade. No turn lost. I ended up in crafting twice at the height of the fight. [Measured Throw](Reed/Roam01-measured.png) says one cell and self. The [actual throw](Reed/Roam01-line.png) listed 19, tracked a moving target and worked at eight.
 * **Open.** [Focused Splash](Reed/Roam01-focus.png) describes an authored dose and a finite matter budget. [Short sword](Reed/Roam01-short.png) opens with crafting examples and ice cutting. I was trying to decide what to carry. [What kind of creatures?](Reed/Roam01-creature.png) got generic caution right beside the victim. Preserve the uncertainty of what the warden can see.
 * **Keep.** The cyan footprint let me risk one of two tonics to answer my own question. The short sword's inventory summary explained the lethal bleeding. Item labels let me remember a stranger.
+
+* **Open.** [The witness](Reed/Roam01-merchant.png) looked shaken and had a timer. I chased them to ask about it. No conversation offered. Is there anything a player can do or infer while that lasts?
+* **Keep.** [Mixed occupants](Reed/Roam01-stackdog.png) read distinctly. [The rejected shortcut](Reed/Roam01-recoverTry.png) offered a second use. The ground throw then made the pickup skill available. [Two crops](Reed/Roam01-moisture.png) made the value of another visit clear.
+
+### Eastern meadow and [independent agent](Guest.md)
+
+* **Open.** Petals had a three-turn count before and after the walk. The buried token made me expect a small ritual. The central sign was a generic guide. Preserve room for folklore, check the timer and what a visitor can actually affect.
+* **Independent signals for later replay.** The guest found two intertwined lessons through rain and curiosity. They remembered Sill rather than being directed there once carrying a perch. Check which oven they tried in Tine, why they couldn't use it, the long arcanist chase, visible developer book, and shock deaths with no XP. Distinguish a damaging assist from a player's own lingering effect.
