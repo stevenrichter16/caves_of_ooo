@@ -117,6 +117,16 @@ namespace CavesOfOoo.Tests
             => keeper.GetPart<PlaceDemandPart>()?.DescribeState(new DescribeContext
             { Viewer = town.Player, Zone = town.Zone, Cell = town.Zone.GetEntityCell(keeper) }) ?? "";
 
+        private static string WeirDetails(Town tine)
+        {
+            var weir = tine.Zone.GetAllEntities().Single(item => item.BlueprintName == "FishingWeir");
+            var cell = tine.Zone.GetEntityCell(weir);
+            cell.IsVisible = cell.Explored = true;
+            var document = ExamineDocumentBuilder.BuildWorld(weir, tine.Zone, cell, tine.Player);
+            Assert.NotNull(document);
+            return string.Join("\n", document.Sections.Select(section => section.Text));
+        }
+
         // ════════════════════════════════════════════════════════════════════════
         //  What the quartermaster wants, and says
         // ════════════════════════════════════════════════════════════════════════
@@ -155,6 +165,68 @@ namespace CavesOfOoo.Tests
             Sell(tine, last, tine.Quartermaster);
             Assert.AreEqual(turn + definition.Holds, tine.Site("Weir").RelapseAtTurn);
             Assert.False(tine.Fish.IsShort());
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void TimberDirectionsFollowTheOpenOrderWithoutVisitingTheDistrict(bool atWeir)
+        {
+            var tine = Arrive(TineX, TineY);
+            string Directions() => atWeir ? WeirDetails(tine)
+                : PlaceDemandPart.AppendText("", tine.Quartermaster, "Start", tine.Player);
+            var cached = manager.CachedZones.Keys.ToArray();
+            void CheckLead()
+            {
+                var text = Directions().ToLowerInvariant();
+                Assert.That(text, Does.Contain("sella").And.Contain("shelter").And.Contain("two stretches east")
+                    .And.Contain("peat works").And.Contain("sound hatchet"));
+                Assert.AreEqual(text.IndexOf("peat works", StringComparison.Ordinal), text.LastIndexOf("peat works", StringComparison.Ordinal));
+            }
+
+            CheckLead();
+            Sell(tine, Carry(tine, "SalvagedTimber", Need - 1), tine.Quartermaster);
+            CheckLead();
+            Assert.AreEqual(1, tine.Timber.Remaining);
+            Sell(tine, Carry(tine, "SalvagedTimber", 1), tine.Quartermaster);
+            StringAssert.DoesNotContain("Sella", Directions());
+            turn = tine.Site("Weir").RelapseAtTurn.Value;
+            SettlementManager.Current.AdvanceSettlement(tine.Zone.ZoneID, turn);
+            CheckLead();
+            BookConcord(tine);
+            StringAssert.DoesNotContain("Sella", Directions());
+            CollectionAssert.AreEquivalent(cached, manager.CachedZones.Keys);
+        }
+
+        [TestCase(null)]
+        [TestCase(SoddenDistrictPlan.StopZoneID)]
+        [TestCase(SoddenDistrictPlan.CrossingZoneID)]
+        [TestCase(SoddenDistrictPlan.WorksZoneID)]
+        public void AWorldWithoutTheRouteStillNamesTheLocalTimberBuyer(string absent)
+        {
+            var tine = Arrive(TineX, TineY);
+            if (absent == null) manager.Exploration = SpreadExplorationPlan.Legacy(manager);
+            else
+            {
+                var site = WorldMap.FromZoneID(absent);
+                manager.WorldMap.Tiles[site.x, site.y] = BiomeType.Spread;
+            }
+            Assert.That(WeirDetails(tine), Does.Contain("salvaged timber").And.Not.Contain("Sella"));
+            Assert.That(PlaceDemandPart.AppendText("", tine.Quartermaster, "Start", tine.Player),
+                Does.Contain("4 more lengths").And.Not.Contain("Sella"));
+        }
+
+        [Test]
+        public void TimberDirectionsStayOffTheShortMenuAndTheFishOrder()
+        {
+            var tine = Arrive(TineX, TineY);
+            var weir = tine.Zone.GetAllEntities().Single(item => item.BlueprintName == "FishingWeir");
+            var lines = new List<string>();
+            weir.GetPart<PlaceSiteObjectPart>().AppendMenuStatus(new DescribeContext
+            { Viewer = tine.Player, Zone = tine.Zone, Cell = tine.Zone.GetEntityCell(weir) }, lines);
+            Assert.That(string.Join(" ", lines), Does.Contain("salvaged timber").And.Not.Contain("Sella"));
+            StringAssert.DoesNotContain("Sella", PlaceDemandPart.AppendText("", tine.Innkeeper, "Start", tine.Player));
+            Assert.True(tine.Zone.RemoveEntity(tine.Quartermaster));
+            Assert.That(WeirDetails(tine), Does.Contain("buying lake perch").And.Not.Contain("Sella"));
         }
 
         private static void BookConcord(Town tine)

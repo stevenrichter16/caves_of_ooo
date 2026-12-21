@@ -23,6 +23,54 @@ namespace CavesOfOoo.Tests
         private const string LegacyCrossingNotice = "The dressing shelter is west; the abandoned works are east. A scarlet-banded frog rests beside the direct mire crossing; striking its caustic skin can poison you. Raised boards turn north around the cut; the southern bank also stays dry. Both detours are longer. Heating mire can release poisonous marsh gas. Leather boots are armor, not protection from the mire.";
         private const string LegacyCrossingPost = "A short dry crossing is watched from this post. Four drams buy one local passage. The longer dry boardwalks and the wet crossing remain open.";
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void WorksTallyGivesTheLastInventoryWithoutPromisingTheRemovedFrame(bool visited)
+        {
+            var zone=new Zone(SoddenDistrictPlan.WorksZoneID);
+            Assert.True(new SoddenDistrictBuilder(64).BuildZone(zone,Factory(),new Random(1)));
+            var sign=zone.GetCell(8,11).Objects.Single(e=>e.BlueprintName=="SoddenRouteNotice");
+            var reader=sign.GetPart<ExaminablePart>();
+            if(visited) reader.Text="The works are abandoned. The broken frame still holds four sound lengths of timber; take it apart once. Two lengths will brace the dressing bench two stretches west, beyond the cutbank crossing. Boots, a buckler and two knotflax cords remain in the equipment locker. Its peat mallet head can stun a foe but deals little damage and struggles against armor. An oak haft and leather binding complete an assembly kit. A groundwire screen offers 50 electric resistance while held in one hand; it provides no physical armor and cannot protect you from mire or marsh gas. The dry work lane stays clear of the far copse, where a maw-toad waits.";
+            string saved=reader.Text;
+            foreach(string bp in new[]{"SoddenWorksSalvage","SoddenWorksLocker"})
+                zone.RemoveEntity(zone.GetReadOnlyEntities().Single(e=>e.BlueprintName==bp));
+            string read=reader.GetDescriptionText();
+            foreach(string cue in new[]{"last shift","south shed","drying frame","four","hatchet","north shed","work rig","two knotflax cords","oak haft","leather binding","two stretches west"})
+                Assert.That(read,Does.Contain(cue).IgnoreCase);
+            Assert.That(read,Does.Not.Contain("still holds").And.Not.Contain("remain in"));
+            Assert.That(read.All(c=>c=='\n'||(c>=' '&&c<='~')),Is.True,"Examine also echoes this tally to the bitmap log.");
+            Assert.AreEqual(saved,reader.Text);
+            reader.Text="My count after last week's storm.";
+            Assert.AreEqual(reader.Text,reader.GetDescriptionText());
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ShelterSignPointsBothWaysWithoutGuaranteeingARipeBed(bool visited)
+        {
+            var zone=new Zone(SoddenDistrictPlan.StopZoneID);
+            Assert.True(new SoddenDistrictBuilder(64).BuildZone(zone,Factory(),new Random(1)));
+            var reader=zone.GetCell(24,11).Objects.Single(e=>e.BlueprintName=="SoddenRouteNotice").GetPart<ExaminablePart>();
+            if(visited) reader.Text="Sumphold lies one stretch north. The cutbank crossing is east, with the abandoned peat works one stretch farther east. Two sound lengths of timber from the works will brace this shelter's dressing bench. The keeper can then bind one sumpsieve pad and one knotflax cord for two drams. The ripe bed has pads; the dry bed can be watered. Dressings treat bleeding and ordinary poison, not marsh gas.";
+            string saved=reader.Text;
+            string read=reader.GetDescriptionText();
+            foreach(string cue in new[]{"Tine","two stretches west","east","hatchet","rough field haft","gas","pad","cord","two drams"})
+                Assert.That(read,Does.Contain(cue).IgnoreCase);
+            Assert.That(read,Does.Not.Contain("ripe bed has"));
+            Assert.AreEqual(saved,reader.Text);
+        }
+
+        [Test]
+        public void CarriedScreenDoesNotPromiseAnotherInTheLocker()
+        {
+            var item=Factory().CreateEntity("GroundwireScreen");
+            var reader=item.GetPart<ExaminablePart>();
+            Assert.That(reader.GetDescriptionText(),Does.Not.Contain("Spare screens remain"));
+            reader.Text="Spare screens remain in the abandoned works locker east of the cutbank.";
+            Assert.That(reader.GetDescriptionText(),Does.Not.Contain("Spare screens remain"));
+        }
+
         [TestCase("SoddenRouteNotice", 18, 11, SoddenDistrictBuilder.RoleKey, "notice", LegacyCrossingNotice)]
         [TestCase("SoddenPassagePost", 36, 2, SecondExplorationSites.RoleKey, "cutbank-post", LegacyCrossingPost)]
         public void CutbankReadersClarifyTheWatchedRouteOnExistingOwners(string blueprint, int x, int y,

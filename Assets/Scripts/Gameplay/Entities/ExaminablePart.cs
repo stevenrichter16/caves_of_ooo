@@ -148,10 +148,13 @@ namespace CavesOfOoo.Core
                 return owner.GetPart<RepairablePart>()?.Repaired == true
                     ? flavor?.Replace("A split-legged dressing bench", "A braced dressing bench") : flavor;
             }
+            if (owner?.BlueprintName == "GroundwireScreen" && owner.GetPart<ExaminablePart>() == this)
+                return Text?.Replace("Spare screens remain in the abandoned works locker east of the cutbank.",
+                    "The cutters kept these screens in the north locker at the abandoned works east of Cutbank.");
             if ((owner?.BlueprintName == "SoddenRouteNotice" || owner?.BlueprintName == "SoddenPassagePost"
                 || owner?.BlueprintName == "SoddenPassageGuard")
                 && owner.GetPart<ExaminablePart>() == this)
-                return SoddenDistrict.DescribeCutbankRoutes(owner, Text);
+                return SoddenDistrict.DescribeDistrictDirections(owner, Text);
             if (owner?.GetPart<ExaminablePart>() == this && FieldWorkRigRules.Payload(owner))
                 return (Text ?? "").Replace("It can be hauled locally; release it before working.",
                     "It can be hauled locally. Across a straight area edge, align it behind you on plain, clear ground: "

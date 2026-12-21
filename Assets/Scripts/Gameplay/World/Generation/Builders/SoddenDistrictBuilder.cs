@@ -255,12 +255,23 @@ namespace CavesOfOoo.Core
         {
             var text=notice.GetPart<ExaminablePart>();if(text==null){text=new ExaminablePart();notice.AddPart(text);}
             notice.GetPart<RenderPart>().DisplayName=id==SoddenDistrictPlan.StopZoneID?"dressing shelter route notice":id==SoddenDistrictPlan.CrossingZoneID?"cutbank crossing route notice":"abandoned works tally";
-            text.Text=id==SoddenDistrictPlan.StopZoneID
-                ?"Sumphold lies one stretch north. The cutbank crossing is east, with the abandoned peat works one stretch farther east. Two sound lengths of timber from the works will brace this shelter's dressing bench. The keeper can then bind one sumpsieve pad and one knotflax cord for two drams. The ripe bed has pads; the dry bed can be watered. Dressings treat bleeding and ordinary poison, not marsh gas."
-                :id==SoddenDistrictPlan.CrossingZoneID
-                ?CrossingDirections
-                :"The works are abandoned. The broken frame still holds four sound lengths of timber; take it apart once. Two lengths will brace the dressing bench two stretches west, beyond the cutbank crossing. Boots, a buckler and two knotflax cords remain in the equipment locker. Its peat mallet head can stun a foe but deals little damage and struggles against armor. An oak haft and leather binding complete an assembly kit. A groundwire screen offers 50 electric resistance while held in one hand; it provides no physical armor and cannot protect you from mire or marsh gas. The dry work lane stays clear of the far copse, where a maw-toad waits.";
+            text.Text=id==SoddenDistrictPlan.StopZoneID ? ShelterNotice
+                :id==SoddenDistrictPlan.CrossingZoneID ? CrossingDirections : WorksTally;
         }
+
+        internal const string ShelterNotice =
+            "Sumphold one stretch north. Tine two stretches west. Cutbank one east, then one more east to the old peat works. Take a sound hatchet.\n"+
+            "Brace the bench with two salvaged timber. One rough field haft can replace a length. Check the beds for sumpsieve. Water dry roots.\n"+
+            "With a worker here, one pad, one knotflax cord and two drams buy a dressing for bleeding and ordinary poison. For gas poison, keep a loose pad.";
+
+        internal const string WorksTally =
+            "LAST SHIFT. No one signed for the tools.\n"+
+            "South shed. Four sound lengths in the drying frame. Take a hatchet. Two would brace the dressing bench two stretches west across Cutbank.\n"+
+            "North shed. Two lengths in the work rig if we give up the workshop. Stowed two knotflax cords, a mallet head, oak haft and leather binding in the locker. Boots, buckler and one groundwire screen for the pump crew.\n"+
+            "Watch for the maw-toad by the far copse.";
+
+        internal const string OldShelterNotice = "Sumphold lies one stretch north. The cutbank crossing is east, with the abandoned peat works one stretch farther east. Two sound lengths of timber from the works will brace this shelter's dressing bench. The keeper can then bind one sumpsieve pad and one knotflax cord for two drams. The ripe bed has pads; the dry bed can be watered. Dressings treat bleeding and ordinary poison, not marsh gas.";
+        internal const string OldWorksTally = "The works are abandoned. The broken frame still holds four sound lengths of timber; take it apart once. Two lengths will brace the dressing bench two stretches west, beyond the cutbank crossing. Boots, a buckler and two knotflax cords remain in the equipment locker. Its peat mallet head can stun a foe but deals little damage and struggles against armor. An oak haft and leather binding complete an assembly kit. A groundwire screen offers 50 electric resistance while held in one hand; it provides no physical armor and cannot protect you from mire or marsh gas. The dry work lane stays clear of the far copse, where a maw-toad waits.";
         static bool Reject(Zone zone,string reason)
         {Diag.Record("worldgen","SoddenDistrictRejected",payload:new{zoneId=zone?.ZoneID,reason});return false;}
     }

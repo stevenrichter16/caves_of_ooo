@@ -77,7 +77,7 @@ namespace CavesOfOoo.Core
             if (ContractStatus is string booked) return booked;
             if (site.Stage == RepairStage.TemporarilyPurified) { string left = Remaining(site); return "Patched for now" + (left == "" ? "." : ": it holds " + left + ", then fails.") + (context.Full ? " " + Advice(data, site, context.Viewer) : ""); }
             string pointer = context.Full
-                ? string.Join(" ", PlaceDemandPart.PointerLines(ParentEntity?.SpatialZone, context.Viewer ?? ParentEntity, SiteId)) : "";
+                ? string.Join(" ", PlaceDemandPart.PointerLines(ParentEntity?.SpatialZone, context.Viewer ?? ParentEntity, SiteId, includeSupplyLead: true)) : "";
             return data.Broken + (context.Full ? " " + Advice(data, site, context.Viewer) : "") + (pointer == "" ? "" : " " + pointer);
         }
 
@@ -97,7 +97,7 @@ namespace CavesOfOoo.Core
             // this bill is showing, and the bill is what a player reads at the thing.
             // From the installation itself: whoever reads this bill is standing at it.
             string buyer = site.Stage == RepairStage.Fouled
-                ? string.Join(" ", PlaceDemandPart.PointerLines(zone, ParentEntity, SiteId)) : "";
+                ? string.Join(" ", PlaceDemandPart.PointerLines(zone, ParentEntity, SiteId, includeSupplyLead: true)) : "";
             var lines = new List<string>
             {
                 site.Stage == RepairStage.Fouled ? data.Broken + (buyer == "" ? "" : " " + buyer)

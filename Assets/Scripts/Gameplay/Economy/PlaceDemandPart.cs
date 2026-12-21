@@ -151,23 +151,40 @@ namespace CavesOfOoo.Core
         /// perch it is not catching -- so standing at the broken thing is where a player
         /// can learn there is a living in either.
         /// </summary>
-        public static List<string> PointerLines(Zone zone, Entity origin, string siteId)
+        public static List<string> PointerLines(Zone zone, Entity origin, string siteId, bool includeSupplyLead = false)
         {
             var lines = new List<string>();
             if (zone == null || string.IsNullOrEmpty(siteId)) return lines;
+            string lead = null;
             foreach (var other in zone.GetAllEntities().OrderBy(item => item?.ID, StringComparer.Ordinal))
             {
                 var demand = other?.GetPart<PlaceDemandPart>();
                 if (demand == null || demand.SiteId != siteId || !demand.IsShort()) continue;
-                string pointer = demand.Definition()?.Pointer;
+                var definition = demand.Definition();
+                string pointer = definition?.Pointer;
                 if (string.IsNullOrEmpty(pointer)) continue;
                 // Two counters can be carrying one need -- a part left on an outranked
                 // trader by an older save, say. The need is still one need: say it once.
                 if (lines.Any(line => line.StartsWith(pointer, StringComparison.Ordinal))) continue;
                 string way = Bearing(zone, origin, other);
                 lines.Add(pointer + (way == "" ? "" : way == "close by" ? " They are close by." : " They are somewhere " + way + " of here."));
+                if (includeSupplyLead) lead ??= TimberLead(zone, definition);
             }
+            if (lead != null) lines.Add(lead);
             return lines;
+        }
+
+        // Directions follow the open timber order. Never load the works or look up what remains there.
+        private static string TimberLead(Zone zone, PlaceDemandDefinition demand)
+        {
+            if (zone?.ZoneID != TineCompositionPlan.ZoneID || demand.SiteId != SettlementManager.WeirSiteId
+                || demand.Wants != "SalvagedTimber") return null;
+            var world = WorldLocationContext.For(zone);
+            if (world?.ActiveZone != zone || world.SettlementManager != SettlementManager.Current
+                || !SoddenDistrict.Eligible(world, SoddenDistrictPlan.StopZoneID)
+                || !SoddenDistrict.Eligible(world, SoddenDistrictPlan.CrossingZoneID)
+                || !SoddenDistrict.Eligible(world, SoddenDistrictPlan.WorksZoneID)) return null;
+            return "Try the old peat works with a sound hatchet. Two stretches east to Sella's dressing shelter, then two more across Cutbank.";
         }
 
         /// <summary>Whether this counter is still short.</summary>
@@ -206,6 +223,7 @@ namespace CavesOfOoo.Core
             {
                 string way = Bearing(speaker.SpatialZone, listener, site);
                 if (way.Length > 0) said += $" The {demand.SiteName()} is {way}" + (way == "close by" ? "." : " of here.");
+                if (TimberLead(speaker.SpatialZone, definition) is string lead) said += "\n" + lead;
             }
             var terms = demand.BarterTerms(definition, left);
             if (!string.IsNullOrEmpty(terms)) said += " " + terms;

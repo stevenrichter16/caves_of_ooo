@@ -171,3 +171,7 @@ The first failed run's report and dry-crossing capture remain under `5676870a51e
 Start a new world. At Sumphold, read the work slip on the toll rolls. Go one chunk south to Sella's shelter, then east through the cutbank crossing and east once more to the abandoned works. Harvest the collapsed drying frame, take the locker supplies, return with two timber to repair the bench, then use the staffed preparation action with a sumpsieve pad, knotflax cord and two drams. Resting furniture is usable; the second crop requires ordinary watering/growth. Neither loot nor repair state resets when revisiting.
 
 Equipment follow-up verification (2026-10-03): extended ordinary journey passed **14/14**, zero unexpected errors, including real works components forged/equipped through keyboard UI, exact new model submissions and saved electrical protection. See `EQUIPMENT-DISCOVERIES-DESIGN.md` and `Verification/SpreadDiscoveryExpeditions/Native/c23ecfadb4074ca682959c13af8aa0b8/report.json`. The earlier 11-check evidence below remains the original district baseline.
+
+### The last inventory
+
+The [return trip](Verification/FirstTenHours/Tally.md) distinguishes the four lengths in the southern drying frame from the two in the northern work rig. The count records the last shift. Exact earlier authored notices read this way too, without rewriting saved objects or repopulating a building. Sella gives the free bank, the gas warning and the other use of a rough haft. A loose pad can clear gas poisoning. Staying inside the cloud can waste it.
