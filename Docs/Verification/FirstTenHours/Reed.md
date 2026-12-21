@@ -19,6 +19,7 @@ Time below excludes the interval from sending an input to receiving the next vie
 | 22:19:22–22:25:47 | 4m19s | 1:30:23 | 12910–13980 | ReedK |
 | 22:26:47–22:38:16 | 8m03s | 1:38:27 | 13980–15350 | ReedL |
 | 22:39:10–22:41:31 | 1m44s | 1:40:12 | 15350–15880 | ReedM |
+| 22:42:25–22:56:43 | 10m14s | 1:50:26 | 15880–18240 | ReedN |
 
 ### Four blades and a bottle
 
@@ -118,3 +119,10 @@ At 50,7 and 54,9, replaced two ripe roots with seamleaf and pitchpod, actually [
 ## ReedM · Sari
 
 [Stopped short](Reed/Roam01-reachsun.png) twice by warnings on the way out. Finished the climbs [on foot](Reed/Roam01-nextout.png). [The air](Reed/Roam01-homeair.png) repeated “sari, sari” and there was a [sari-snake](Reed/Roam01-sari.png) by the road. I tried west. It followed. [Brinna](Reed/Roam01-brinnapoised.png) tracked its approach, [14 on 14](Reed/Roam01-brinnahit.png). Wild Beasts −10 again. [Recovered the sword](Reed/Roam01-brinnahome.png) and took [meat and ember-fruit](Reed/Roam01-sarirest.png). No level. Checked the native [digits](Reed/Roam01-threshold.png) after misreading them, 389/505.
+
+## ReedN · One point
+
+* [Bog sap](Reed/Roam01-packingsack.png) led to experimenting. [Fire and ice spat](Reed/Roam01-thermal.png), [stoneburr stabilized them](Reed/Roam01-volatileburr.png). Skipped [poison](Reed/Roam01-toxice.png) and [made a frozen coating](Reed/Roam01-frostjar.png). Needed a [new assembly](Reed/Roam01-tempergoal.png), not just my sword. Went back seven floors to the [body and steel blade](Reed/Roam01-gravevisit.png). The stair spacing paid off on that trip. Took the blade to go with my golem haft. [Still need a binding](Reed/Roam01-untied.png).
+* [Bear](Reed/Roam01-caveanimal.png) on the way out. [Landed meat beside it](Reed/Roam01-bearbribe.png), [it followed me](Reed/Roam01-beartracks.png) anyway. [Drove](Reed/Roam01-bearknock.png) for five and [threw a dagger](Reed/Roam01-daggermeet.png) for four. A claw missed and [two swings](Reed/Roam01-bearfury.png) did 24 and stunned. [Level four](Reed/Roam01-beardone.png). Found [Attributes](Reed/Roam01-levelcalm.png) after all, spent on [Strength](Reed/Roam01-learnstrong.png). [Calm](Reed/Roam01-calmlearned.png) for the next pursuit. [Retrieved the bait](Reed/Roam01-bettersupply.png).
+* Returned west. [The campfire](Reed/Roam01-fieldrisk3.png) went out while I was gone. [Pitchpod](Reed/Roam01-resinhand.png) and [seamleaf](Reed/Roam01-newbed.png) both yielded produce and seed. Replanted both. [Spent a resin](Reed/Roam01-raincoals.png), [lit coals](Reed/Roam01-wetcoals.png) and [cooked](Reed/Roam01-rainlunch.png) that failed bait. Natural rain fell on [dry soil](Reed/Roam01-raincheck.png). Cast between them and [each](Reed/Roam01-aftercloud.png) [bed](Reed/Roam01-resinrain.png) had enough to carry it through.
+* Was afraid I'd be attacked after the faction losses. Found a [friendly magpie at 5/6](Reed/Roam01-maybeher.png) near the same cart. Can't prove identity by sight. Wanted to give back one hit point even if it cost half my healing supply. A [bush would intercept](Reed/Roam01-firstaid.png). Circled south for [a clear lane beside the bird](Reed/Roam01-secondchance.png). [Healed one](Reed/Roam01-onepoint.png). [6/6, still friendly](Reed/Roam01-birdagain.png). I was happier to see that than another full chest.

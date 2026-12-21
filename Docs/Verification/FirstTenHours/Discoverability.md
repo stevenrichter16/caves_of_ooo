@@ -224,3 +224,9 @@ Add the specific moment, source build, what the player saw and tried, result, co
 ### Surfacing · 5A
 
 The cue in [the air](Reed/Roam01-homeair.png) connected beautifully to what I saw and then read in [Look](Reed/Roam01-sari.png). More useful to me than [generic danger](Reed/Roam01-spineafter.png). At reduced preview size I misread 505. This was a viewing error, no evidence of an XP bug.
+
+### Cold steel and a farm return · 5A
+
+* [Slick brew](Reed/Roam01-slickslope.png) → [venom gland selected](Reed/Roam01-bogselect.png). My old selection survived. Even [just bog sap](Reed/Roam01-bogfix.png) previews poison and wetness. Show what choosing a recipe actually does. [Raised floor](Reed/Roam01-uppercrate.png) displaced the crate relative to my sprite. Two directions yielded nothing until Look explained.
+* **Attribute correction.** [After Load and another level](Reed/Roam01-levelcalm.png) I could spend it. Going 14 disciplines right [recreates the short list](Reed/Roam01-endmanual.png). No indication how much is offscreen. [Learn Strength 20](Reed/Roam01-buystrong.png) means raise to 21. [315 soft, 150 hard](Reed/Roam01-carrychoice.png) made the benefit difficult to judge.
+* Harvest [under seeds](Reed/Roam01-pickfresh.png) takes [Everything](Reed/Roam01-buriedplant.png) then [the plant](Reed/Roam01-burywhat.png). Seeds completely mask growth. [Seed](Reed/Roam01-rainseam.png) became [dry](Reed/Roam01-raincheck.png) while it rained. There is an explanation on inspection but the weather implies the opposite. The [healing preview](Reed/Roam01-secondchance.png), by contrast, answered exactly what I wanted to know.
