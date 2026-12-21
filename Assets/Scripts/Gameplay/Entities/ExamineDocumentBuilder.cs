@@ -196,7 +196,12 @@ namespace CavesOfOoo.Core
             foreach(var part in parts)if(part.ParentEntity==owner&&part is IItemEnhancement enhancement)
                 Add(enhancements,enhancement.GetEffectDescription());
             Add(sections,"Enhancements",string.Join("\n",enhancements));
-            Add(sections,"Directions",owner.GetPart<RegionalSignpostPart>()?.GetDirectionsText());
+            bool hasNotes = !string.IsNullOrWhiteSpace(examine?.Notes);
+            if (hasNotes)
+                sections.Add(new AnnouncementSection("Notes", examine.Notes, detailsOnly: true));
+            var directions = owner.GetPart<RegionalSignpostPart>()?.GetDirectionsText();
+            if (!string.IsNullOrWhiteSpace(directions))
+                sections.Add(new AnnouncementSection("Directions", directions, detailsOnly: hasNotes));
             Add(sections,"Local observations",SpreadExplorationReadout.DescribeResident(owner));
 
             if (inWorld && sections.Count == 0)

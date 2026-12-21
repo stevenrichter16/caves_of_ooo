@@ -101,7 +101,9 @@ namespace CavesOfOoo.Core
             {
                 // A stationary strike can change the visible condition of a
                 // wall without changing blocking, visibility or occupancy.
-                var wallCell = target.HasTag("Wall") ? zone?.GetEntityCell(target) : null;
+                // A knee-high masonry wall keeps its blueprint but has no sight-blocking tag.
+                var wallCell = target.HasTag("Wall") || target.BlueprintName == "Wall"
+                    ? zone?.GetEntityCell(target) : null;
                 if (wallCell != null)
                     ZoneRenderHooks.MarkCellDirty(wallCell, "Wall damage");
                 else if (target.BlueprintName is "GleanersBuckledWicket" or "SpreadFieldGate" or "HitchingPost")

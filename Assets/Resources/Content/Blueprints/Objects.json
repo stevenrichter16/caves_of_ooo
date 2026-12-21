@@ -61905,6 +61905,14 @@
             {
               "Key": "SkillClassName",
               "Value": "Acrobatics_Vault"
+            },
+            {
+              "Key": "LearnMessage",
+              "Value": "You learn Vault.\n\nBack in the world, open Abilities (M or LT + X). Select Vault and press Enter or A, even with a full hotbar.\n\nAim up to two cells away. Choose clear ground to cross a low wall, or a creature to land short and strike. Check the yellow landing before you commit."
+            },
+            {
+              "Key": "AlreadyKnownMessage",
+              "Value": "You know Vault. Use it from Abilities (M or LT + X), even with a full hotbar."
             }
           ]
         }

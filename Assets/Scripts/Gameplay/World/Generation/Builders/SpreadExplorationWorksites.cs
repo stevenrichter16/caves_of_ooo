@@ -14,6 +14,17 @@ namespace CavesOfOoo.Core
   internal const string NorthWorksZoneID="Overworld.11.9.0", SeasonalColdForage="seasonal-cold-forage";
   static readonly (int x,int y) Arrival=(40,12);
   const int MaxTrials=256;
+
+  // Keep the stone's hardness, rubble and ordinary strike rules. A short,
+  // crumbling course takes less work than a full wall. Only fresh stamps call this.
+  internal static void DressLowCrossing(Entity wall)
+  {
+   const int lowCourseHP=12;
+   var structure=wall.GetPart<DestructiblePart>();
+   structure.HP=structure.MaxHP=Math.Min(structure.MaxHP,lowCourseHP);
+   wall.Tags.Remove("Wall"); // Solid underfoot, with a visible landing beyond.
+   wall.GetPart<RenderPart>().VisualID="reference-glade-low-wall";
+  }
   public static bool TryPlace(Zone zone,EntityFactory factory,SpreadCompositionBuilder terrain,
    PopulationBuilder population,ContainerBuilder containers,SpreadExplorationFamily family,Func<bool> authority,
    out Entity[] owners,out Func<bool> final,bool opening=false)
@@ -178,8 +189,8 @@ namespace CavesOfOoo.Core
      if(spec.role=="crossing")
      {
       if(!e.GetPart<PhysicsPart>().Solid||!e.HasPart<DestructiblePart>())return false;
-      e.Tags.Remove("Wall"); // Knee-high: solid footing obstacle, but the landing remains visible.
-      e.GetPart<RenderPart>().VisualID="reference-glade-low-wall";e.GetPart<RenderPart>().DisplayName="worn service crossing";
+      DressLowCrossing(e);
+      e.GetPart<RenderPart>().DisplayName="worn service crossing";
       e.GetPart<ExaminablePart>().Text="Scuffed footing lies on both sides of this low barrier. Vault crosses two cells to a clear landing, or walk around. Inside the yard, the spike entrance and fallen beam offer other approaches; enemies can occupy a landing.";
      }
      if(spec.role=="melee")

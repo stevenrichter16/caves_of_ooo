@@ -99,15 +99,16 @@ namespace CavesOfOoo.Core
                     else if(p.role=="crossing")
                     {
                         if(!physics.Solid||!e.HasTag("Solid")||!e.HasPart<DestructiblePart>())return Reject(zone,"invalid-crossing");
-                        e.Tags.Remove("Wall"); // Knee-high: solid footing obstacle, but the landing remains visible.
-                        e.GetPart<RenderPart>().VisualID="reference-glade-low-wall";
+                        SpreadExplorationWorksites.DressLowCrossing(e);
                         e.GetPart<RenderPart>().DisplayName="worn crossing wall";
                         Describe(e,"A low wall with worn footing on either side. Vault crosses two cells when the landing is clear. A gap here could shorten a carrier's walk around the ruin. If the loading marker is in use, check its current fare. A trapped store once stood one stretch south of this glade. These old marks do not promise surviving supplies.");
                     }
                     else if(p.role=="cellar-lead")
                     {
                         e.GetPart<RenderPart>().DisplayName="ditchkeepers' cellar note";
-                        Describe(e,"Ditchkeepers left a book of crossing tricks and repair clay below. Scratching carries from the broad passage; an older service passage winds around it. Read the recovered manual to learn Vault. The worn wall beside these steps leaves room to walk around or try the crossing.");
+                        Describe(e,"Scratching in the broad passage. Take the service passage if you want to give it a wide berth. The ditchkeepers kept repair clay and a book of crossing tricks below.");
+                        e.Properties[ExaminablePart.NotesKey] =
+                            "Read Ditchkeepers' Footwork to learn Vault. Try it across the worn wall beside the steps, or walk around either end.";
                     }
                     else
                     {
@@ -115,7 +116,7 @@ namespace CavesOfOoo.Core
                         string text="WELL LINING SPLIT. Two measures of fire clay needed. Stores below the western ruin; leave the landing clear. A second hand adds: the field alembic is one stretch north, the forge one east. Frost lichen can be brewed into a freezing coating and used to quench a melee weapon at a forge, at a cost to its durability. Put the weapon in your pack first. Sill is west; the wayside kitchen is southeast. Marrowstye's receiving hall lies one stretch farther south from the kitchen.";
                         if(manager.Exploration?.Enabled==true && manager.Exploration.Version>=11)
                             text+=" Another hand notes: the kitchen's batch pan also needs two measures of fire clay, for wrapped field meals. Its public oven and cot need no repair. Clay spent there cannot line this well until more is found.";
-                        if (opening) text = OpeningNotice(manager.Exploration.Version);
+                        if (opening) text = OpeningNotice(manager, e);
                         Describe(e,text);
                     }
                     staged.Add(e);
@@ -140,20 +141,39 @@ namespace CavesOfOoo.Core
             catch(Exception error){return Reject(zone,"staging-"+error.GetType().Name);}
             finally{foreach(var e in added)if(e.SpatialZone==zone)zone.RemoveEntity(e);}
         }
-        static string OpeningNotice(int version)
+        static string OpeningNotice(OverworldZoneManager manager, Entity sign)
         {
             const string cellar = "Crossing tricks and repair clay were stored below the western ruin.";
-            if (version < 26)
+            var plan = manager.Exploration;
+            if (plan.Version < 26)
                 return cellar + " This well and the kitchen's batch pan each need two measures of fire clay; keep them if neither suits your next trip." + OpeningNoticeTail;
 
+            // A historical lead from the placement plan. Never instantiate the kitchen
+            // to inspect the cook, the pan or today's stock.
             var well = RepairRecipeRegistry.Get("clay-well-lining");
-            var pan = RepairRecipeRegistry.Get("clay-batch-pan");
+            bool Planned(string zoneId, SpreadExplorationFamily family) =>
+                plan.TryGetPlacement(manager, zoneId, out var entry) && entry.Family == family
+                && plan.DispositionFor(zoneId) != 1;
+            var pan = Planned(KitchenBatchPart.KitchenZoneID, SpreadExplorationFamily.WaysideKitchen)
+                ? RepairRecipeRegistry.Get("clay-batch-pan") : null;
             string wellBill = RepairablePart.FormatBill(well);
             string panBill = pan == null ? null : RepairablePart.FormatBill(pan);
             string needs = wellBill == panBill
                 ? " The well and the kitchen's batch pan each need " + wellBill + "."
                 : " The well needs " + wellBill + "." + (panBill == null ? "" : " The kitchen's batch pan needs " + panBill + ".");
-            return cellar + needs + " Keep what you find for the work that suits your next trip." + OpeningNoticeTail;
+            sign.Properties[ExaminablePart.NotesKey] =
+                "The old store lies under the western ruin, past the low wall. The service passage skirts the broad one. Look for Ditchkeepers' Footwork, a manual for crossing ditches."
+                + "\n\n" + needs.TrimStart()
+                + (pan == null ? "" : " A wrapped field meal heals and stops ordinary bleeding in one action. Toast both grains for more healing on average and apply the pulp separately. The public oven and cot need no repair.")
+                + (Planned(SpreadExplorationWorksites.NorthWorksZoneID, SpreadExplorationFamily.FieldAlembic) ? "\nThe field alembic is one stretch north." : "")
+                + (Planned("Overworld.12.10.0", SpreadExplorationFamily.TemperingShelter) ? "\nThe forge is one stretch east." : "");
+            string front = "Fire clay stored below the west ruin. "
+                + (well.Quantity == 2 ? "Two measures" : wellBill)
+                + " for the split well lining. Scratching in the broad passage again.";
+            return pan == null ? front : front +
+                "\n\nA second hand squeezes in a line.\nOrven could use "
+                + (pan.Quantity == 2 ? "two" : panBill)
+                + " for his pan. Kitchen southeast. The oven's yours either way.";
         }
 
         internal static string ResolveWellFlavor(Entity owner)

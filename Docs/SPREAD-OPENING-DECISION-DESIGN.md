@@ -329,3 +329,7 @@ Final review scope: new generation/content/reward contracts; damage-only gate; c
 - `Assets/Tests/EditMode/Presentation/Rendering/VaultCursorRendererTests.cs`
 
 Each new C# file has a Unity .meta file. Plan and compact test/native evidence accompany the source.
+
+### First ten hours · first outing
+
+Fresh low walls in the glade and yard have at most 12 HP. They retain their hardness, collision, line of sight and normal destruction. Already placed walls retain saved HP. Visible blows can report progress. The stair and low course reuse existing art. Inspect the short working notice, then use Details for bearings and the repair comparison. These are historical leads. The manual now describes activation from Abilities even when every slot is taken. See [played examples and remaining gates](Verification/FirstTenHours/Phase1.md).

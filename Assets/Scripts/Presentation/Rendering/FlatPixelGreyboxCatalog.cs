@@ -203,7 +203,10 @@ namespace CavesOfOoo.Rendering
             Resources.Load<Texture2D>(FlatPixelOpeningArtCatalog.PlotProductsResourcePath),
             Resources.Load<Texture2D>(FlatPixelOpeningArtCatalog.WorksProductsResourcePath),
             Resources.Load<Texture2D>(FlatPixelOpeningArtCatalog.LongSwordResourcePath))
-        { _loadOptionalResources = true; }
+        {
+            _loadOptionalResources = true;
+            _openingArt.LoadStoreSteps();
+        }
 
         /// <summary>Injects a borrowed opening atlas. Null deliberately exercises
         /// the procedural fallback without consulting Resources.</summary>
@@ -2860,6 +2863,12 @@ namespace CavesOfOoo.Rendering
             // and would otherwise conceal authored variants or invalid state.
             allowNativeFallback = FlatPixelBoundaryCatalog.IsEligible(owner, remembered);
             if (!allowNativeFallback) return null;
+            // An isolated knee-high crossing needs the broken-stone silhouette,
+            // not a connector cap. Keep remembered boundaries on their own path.
+            if (!remembered && _loadOptionalResources && !owner.HasTag("Wall")
+                && owner.GetProperty(GleanersDistrict.RoleKey) == "crossing"
+                && owner.GetPart<RenderPart>().VisualID == "reference-glade-low-wall"
+                && zone.GetEntityCell(owner) is { IsVisible:true, Explored:true }) return null;
             if (_boundaryArt == null && _loadOptionalResources)
             {
                 // Default construction alone opts into this optional group.

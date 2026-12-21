@@ -16,6 +16,36 @@ namespace CavesOfOoo.Tests
         private Zone _zone;
         private const int X = 4, Y = 6;
 
+        [TestCase("StairsDown", "stairs", "grove-steps", 0)]
+        [TestCase("Wall", "crossing", "opening-base", 2)]
+        public void OnlyTheVisibleStoreApproachGetsTheDistinctOpeningSilhouette(
+            string blueprint, string role, string sheet, int frame)
+        {
+            var owner = Add(blueprint, role == "crossing" ? "reference-glade-low-wall" : "");
+            if (role == "crossing") owner.Tags.Remove("Wall");
+            _catalog = new FlatPixelGreyboxCatalog();
+            var expected = Resources.Load<Texture2D>("Sprites/Live16x24/" + sheet);
+            Assert.NotNull(expected);
+            Assert.True(_catalog.TryResolvePresentation(_zone,X,Y,out var before));
+            Assert.AreNotSame(expected, before.ForegroundTile.sprite.texture);
+            owner.Properties[GleanersDistrict.RoleKey] = role;
+            Assert.True(_catalog.TryResolvePresentation(_zone,X,Y,out var after));
+            Assert.AreSame(owner, after.Owner);
+            Assert.AreEqual(role == "crossing", after.BlocksMovement);
+            var sprite = after.ForegroundTile.sprite;
+            Assert.AreSame(expected, sprite.texture);
+            Assert.AreEqual(new Rect(16 * frame, 0, 16, 24), sprite.rect);
+            Assert.True(_catalog.TryGetPresentationSubjectSprite(_zone, owner, X, Y, out var reader, out _));
+            Assert.AreSame(sprite, reader);
+            _zone.GetCell(X,Y).IsVisible = false;
+            if (_catalog.TryResolvePresentation(_zone, X, Y, out var memory))
+                Assert.AreNotSame(sprite, memory.ForegroundTile?.sprite);
+            Reveal(X,Y);
+            owner.GetPart<PhysicsPart>().ParentEntity = new Entity();
+            if (_catalog.TryResolvePresentation(_zone, X, Y, out var malformed))
+                Assert.AreNotSame(sprite, malformed.ForegroundTile?.sprite);
+        }
+
         [OneTimeSetUp]
         public void LoadContent() => _factory = DensityReferenceGladeTests.Factory();
         [SetUp]

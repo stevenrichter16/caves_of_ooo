@@ -14,6 +14,67 @@ namespace CavesOfOoo.Tests
         [SetUp] public void Setup(){scope=new HaulingContentScope();scope.Seed(64);}
         [TearDown] public void Cleanup(){scope.Dispose();}
         static Entity Owner(Zone z,string role)=>z.GetReadOnlyEntities().Single(e=>e.GetProperty(GleanersCellarBuilder.RoleKey)==role);
+
+        [Test] public void FullBarManualTeachesDirectActivationAndKeepsEveryBindingOnReread()
+        {
+            var manager = OverworldZoneManager.CreateDetached(scope.Factory,64,true);
+            var glade = manager.GetZone(GleanersDistrict.SurfaceID);
+            var cellar = manager.GetZone(GleanersCellarBuilder.ZoneID);
+            var crate = Owner(cellar,"supplies").GetPart<ContainerPart>();
+            var manual = crate.Contents.Single(e => e.BlueprintName == "DitchkeepersFootwork");
+            var actor = scope.Factory.CreateEntity("Player");
+            Assert.True(glade.AddEntity(actor,27,17));
+            Assert.True(crate.RemoveItem(manual));
+            Assert.True(actor.GetPart<InventoryPart>().AddObject(manual));
+            var powers = actor.GetPart<ActivatedAbilitiesPart>();
+            if (powers == null) actor.AddPart(powers = new ActivatedAbilitiesPart());
+            for (int i=0; i<ActivatedAbilitiesPart.SlotCount; i++)
+                powers.AddAbility("Bound "+i, "CommandBound"+i, "Test");
+            var bindings = powers.SlotAssignments.ToArray();
+            CollectionAssert.DoesNotContain(bindings, Guid.Empty);
+            var points = actor.GetStatValue("SP");
+            void Read()
+            {
+                var action = GameEvent.New("InventoryAction");
+                action.SetParameter("Actor",(object)actor);
+                action.SetParameter("Command","ReadGrimoire");
+                manual.FireEventAndRelease(action);
+            }
+            MessageLog.Clear();
+            Read();
+            string lesson = MessageLog.ConsumeAnnouncement();
+            var vault = powers.AbilityList.Single(a => a.Command == "CommandVault");
+            Assert.False(bindings.Contains(vault.ID));
+            Read();
+            Assert.AreSame(vault,powers.AbilityList.Single(a => a.Command == "CommandVault"));
+            CollectionAssert.AreEqual(bindings,powers.SlotAssignments);
+            Assert.AreEqual(points,actor.GetStatValue("SP"));
+            Assert.False(manual.HasPart<GrimoireChargePart>());
+            Assert.That(lesson,Does.Contain("Abilities").And.Contain("LT").And.Contain("M").And.Contain("strike")
+                .And.Not.Contain("safe footing"));
+            Assert.That(MessageLog.GetRecent(1).Single(),Does.Contain("Abilities").And.Contain("Vault"));
+            Assert.False(MessageLog.HasPendingAnnouncement);
+        }
+
+        [TestCase(true)] [TestCase(false)]
+        public void CrossingStrikesDiscloseProgressOnlyOnSeenStone(bool seen)
+        {
+            var manager = OverworldZoneManager.CreateDetached(scope.Factory,64,true);
+            var zone = manager.GetZone(GleanersDistrict.SurfaceID);
+            var wall = zone.GetReadOnlyEntities().Single(e => e.GetProperty(GleanersDistrict.RoleKey) == "crossing");
+            var actor = scope.Factory.CreateEntity("Player");
+            Assert.True(zone.AddEntity(actor,27,17));
+            manager.SetActiveZone(zone);
+            var cell = zone.GetEntityCell(wall);
+            cell.Explored = true;
+            cell.IsVisible = seen;
+            var masonry = wall.GetPart<DestructiblePart>();
+            Assert.False(wall.HasTag("Wall"));
+            Assert.AreEqual(DestroyVerdict.Damaged,DestructionSystem.Damage(wall,1,actor,zone));
+            var line = MessageLog.GetRecent(1).Single();
+            Assert.That(line,Does.Contain(wall.GetDisplayName()));
+            Assert.AreEqual(seen,line.Contains($"{masonry.HP}/{masonry.MaxHP} HP left"));
+        }
         [TestCase(10)] [TestCase(11)] [TestCase(12)] [TestCase(15)] [TestCase(16)]
         public void HistoricalUnvisitedGladeAndCellarRemainLiteral(int version)
         {

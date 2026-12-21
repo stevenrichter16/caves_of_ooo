@@ -2,11 +2,11 @@
 
 [Assignment and gates](../../caves-of-ooo-first-ten-hours-agent-prompt.md) · [Phase 1 field notes](Phase1.md)
 
-**REWORK · Phase 1A**. The last playable source is the unmodified baseline `29e90043c6f9527115fcd698e7576fa88b45d292`. Start a Duelist, press L, move the cursor to the sign just northwest of the crops and press Enter twice. Or pick up the skin west of the sign with G and use C toward the basin. Next, separate the two voices on the notice from its directions. All exit checks remain open. Phases 2–5 have not started. Phase 5 active time is zero.
+**REWORK · Phase 1A–C**. Launch FirstA from this checkpoint. On a fresh Stormcaller use L to inspect the sign just above the start, Enter then X. Tab for directions. Or head west to Sill. The crossing, flight past the guard, manual, jump and one paid delivery have been played. Next compare a stronger tool, quote changes and obstruction from Intact840, finish the clay decision and visit the yard. Other builds and the release replay remain open. Phases 2–5 have not started. Phase 5 active time is zero.
 
 | Journey | Ordinary informed exploration | Guided play | Controlled | Automated | Unverified |
 |---|---|---|---|---|---|
-| A · Clay | Read bill, filled skin, descended, withdrew | — | — | — | Acquire, invest, replace, use meal |
+| A · Clay | Read bill, filled skin, descended, withdrew, recovered clay | Box to well | — | — | Acquire, invest, replace, use meal |
 | B · Cold harvest | — | — | — | — | All |
 | C · Timber | — | — | — | — | All |
 | D · Light | — | — | — | — | All |

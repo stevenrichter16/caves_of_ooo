@@ -97,7 +97,10 @@ namespace CavesOfOoo.Core
                 var stairs=Place("StairsUp","stairs",StairsX,StairsY);
                 if(!stairs.HasPart<StairsUpPart>()||stairs.GetPart<PhysicsPart>().Solid)throw new InvalidOperationException("invalid-stairs");
                 var notice=Place("Signpost","notice",39,11);
-                Describe(notice,"gleaners' cellar tally","Fire clay was kept in the far supply crate for the well above. The broad passage is shortest, but fresh marlback scratches cross it. A narrow service passage turns "+(north?"north":"south")+" behind the wall. Its fallen beam can be hauled from the western shoulder; the winding passage beyond that shoulder stays open. The stair returns to the glade. These marks promise supplies, not safety.");
+                Describe(notice,"gleaners' cellar tally",
+                    "Fire clay went in the far crate. Marlback scratches all along the broad passage."
+                    + "\n\nService passage " + (north ? "north" : "south")
+                    + ". Pull the beam from the west side or follow the bend around it. These stairs go back to the glade.");
                 var beam=Place("FallenBeam","beam",48,sideY);
                 if(!beam.GetPart<PhysicsPart>().Solid||beam.GetPart<HandlingPart>()==null||beam.GetPart<PhysicsPart>().Takeable)
                     throw new InvalidOperationException("invalid-haulable-beam");
@@ -116,7 +119,6 @@ namespace CavesOfOoo.Core
                 // malformed duplicate ID cannot disappear into a successful merge.
                 var goods=opening?new[]{Make("FireClay"),Make("FireClay"),Make(reward),Make("DitchkeepersFootwork")}:new[]{Make("FireClay"),Make("FireClay"),Make(reward)};
                 if(opening&&(goods[3].GetPart<GrimoirePart>()?.SkillClassName!="Acrobatics_Vault"||goods[3].HasPart<GrimoireChargePart>()))throw new InvalidOperationException("invalid-opening-manual");
-                if(opening)goods[3].GetPart<GrimoirePart>().LearnMessage="You learn Vault: choose a tile within two cells. Choose a creature to land one cell short and strike it. The worn crossing above the cellar offers safe footing to try it.";
                 foreach(var item in goods)
                     if(!item.GetPart<PhysicsPart>().Takeable||item.HasTag("Creature")
                         ||item.GetPart<StackerPart>() is StackerPart stack&&stack.StackCount!=1)
@@ -152,13 +154,16 @@ namespace CavesOfOoo.Core
                         if(i==1 && !string.IsNullOrEmpty(worldKey) && !ConnectedSpreadProgress.BindDryCrop(root,worldKey))throw new InvalidOperationException("invalid-dry-crop-origin");
                         roots.Add(root);
                     }
-                    Describe(notice,"gleaners' cellar tally",notice.GetPart<ExaminablePart>().Text+" Two sootroot beds survive behind the store: one ripe, one dry. Water the dry seedling; it will keep growing while you travel. Harvested pulp can smother a burn, or take two pulp and pitchpod resin to Ivrin's public ink desk at Marrowstye, southeast of the glade.");
+                    notice.Properties[ExaminablePart.NotesKey] =
+                        "Last tally behind the store — two sootroot beds, one ripe and one dry."
+                        + "\nWater a dry seedling and it can grow while you're away. Pulp smothers burns. Ivrin's public ink desk in Marrowstye takes two pulp and pitchpod resin.";
                 }
                 Entity pallet=null;
                 if(fieldwork)
                 {
                     pallet=Place("GleanersTimberPallet","timber-pallet",storeX+1,MirrorY(8));
-                    Describe(notice,"gleaners' cellar tally",notice.GetPart<ExaminablePart>().Text+" A loose timber pallet stands beside the stores. Haul it as a solid load, or dismantle it for two sound lengths to brace the buckled garden wicket above. Dismantling consumes the pallet; the stone service passage remains open either way.");
+                    notice.Properties[ExaminablePart.NotesKey] +=
+                        "\n\nOne timber pallet left by the stores. Haul it whole or take it apart for two sound lengths. Enough to brace the garden wicket above.";
                 }
                 // Creation hooks may modify an earlier staged owner. Verify the final
                 // collision, useful supplies and fixed identities after the LAST hook,

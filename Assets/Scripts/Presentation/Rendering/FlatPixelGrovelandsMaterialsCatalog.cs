@@ -26,7 +26,7 @@ namespace CavesOfOoo.Rendering
         readonly FlatPixelFallbackCatalog selector;
         readonly Tile[] materials, sill, vegetation, opening, water, forest, fenSurface;
         readonly Tile[] steps;
-        const string StepsPath = "Sprites/Live16x24/grove-steps";
+        internal const string StepsPath = "Sprites/Live16x24/grove-steps";
         bool disposed;
         static readonly Dictionary<string, Vector2Int> coordinates = BuildCoordinates();
 
@@ -137,7 +137,7 @@ namespace CavesOfOoo.Rendering
             return forest != null ? forest[variant] : sill == null ? null : sill[20 + variant];
         }
 
-        static int StairFrame(Entity owner)
+        internal static int StairFrame(Entity owner)
         {
             bool up = owner.BlueprintName == "StairsUp";
             if (!up && owner.BlueprintName != "StairsDown") return -1;

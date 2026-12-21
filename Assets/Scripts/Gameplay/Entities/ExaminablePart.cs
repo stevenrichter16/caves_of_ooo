@@ -39,6 +39,11 @@ namespace CavesOfOoo.Core
         /// </summary>
         public string Text = "";
 
+        // Authored notes travel with the individual object. Old signs with only Text
+        // keep their literal wording and the ordinary reader layout.
+        internal const string NotesKey = "Examine.Notes";
+        internal string Notes => ParentEntity?.GetProperty(NotesKey);
+
         /// <summary>
         /// Alias for <see cref="Text"/>. 40 shipped blueprints author their
         /// examine copy under the JSON key <c>"Description"</c> — a name
@@ -268,6 +273,9 @@ namespace CavesOfOoo.Core
             string flavor = compactGuide && hasGuide ? null : GetDescriptionText();
             if (!string.IsNullOrWhiteSpace(flavor))
                 baseLine += (inWorld || useLines.Count > 0 ? "\n\n" : " ") + flavor.Trim();
+
+            if (!string.IsNullOrWhiteSpace(Notes))
+                baseLine += "\n\n" + Notes;
 
             var carriedReward = ParentEntity?.GetPart<LegendaryIdentityPart>()?.DescribeCarriedReward();
             if (!string.IsNullOrWhiteSpace(carriedReward))
