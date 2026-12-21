@@ -14,6 +14,16 @@ namespace CavesOfOoo.Core
         public static string Describe(Entity speaker, Entity listener, string conversation, string node, string fallback)
         {
             if (!TryContext(speaker, listener, conversation, out var zone)) return fallback;
+            if (conversation == "Strongman_Quest" && node == "Start" &&
+                speaker.GetPart<QuestBeaconPart>()?.Quest == "StrongestInOoo" &&
+                NarrativeStatePart.Current?.GetFact("strongman_lifted") == 0)
+            {
+                var ledger = StoryletPart.Current;
+                if (ledger?.IsQuestActive("StrongestInOoo") == true)
+                    return "'Rest the bar on the wedge. On three, take the weight. I'll get her clear.'";
+                if (ledger?.GetClosure("StrongestInOoo")?.State == ClosureState.Refused)
+                    return "'You came back.' The villager holds out the bar again. 'Can you help us lift the mill-stone?'";
+            }
             if (conversation == StillleafArchiveContent.ConversationId || conversation == StillleafSaltVault.ConversationId)
                 return StillleafCustody.Recollection(speaker, listener, conversation, node, fallback);
             if (conversation == "Shop_Provisioner" && (node == "Start" || node == "LampOil")

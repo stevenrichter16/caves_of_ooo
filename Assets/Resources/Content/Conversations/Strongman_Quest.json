@@ -5,14 +5,22 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Help — please! A mill-stone rolled off the mill-race and pinned my friend against the wall. It's far too heavy for me. You look strong... could you lift it off her?",
+          "Text": "The villager holds out a pry bar. 'A mill-stone's pinned my friend against the wall. I'll pull her clear if you can take the weight.'",
           "Choices": [
             {
-              "Text": "[Accept] I'll try to lift it.",
-              "Target": "Accepted",
+              "Text": "[Accept] I'll try. Stay with me.",
+              "Target": "Start",
               "Predicates": [
                 {
                   "Key": "IfQuestNotStarted",
+                  "Value": "StrongestInOoo"
+                },
+                {
+                  "Key": "IfNotFact",
+                  "Value": "strongman_lifted:=:1"
+                },
+                {
+                  "Key": "IfNotQuestRefused",
                   "Value": "StrongestInOoo"
                 }
               ],
@@ -24,8 +32,76 @@
               ]
             },
             {
-              "Text": "[Lift the boulder] Stand back.",
-              "Target": "Lifted",
+              "Text": "[Accept] I'm back. Let me take the bar.",
+              "Target": "Start",
+              "Predicates": [
+                {
+                  "Key": "IfQuestNotStarted",
+                  "Value": "StrongestInOoo"
+                },
+                {
+                  "Key": "IfNotFact",
+                  "Value": "strongman_lifted:=:1"
+                },
+                {
+                  "Key": "IfQuestRefused",
+                  "Value": "StrongestInOoo"
+                }
+              ],
+              "Actions": [
+                {
+                  "Key": "StartQuest",
+                  "Value": "StrongestInOoo"
+                }
+              ]
+            },
+            {
+              "Text": "[Return] About the day we freed her…",
+              "Target": "Start",
+              "Predicates": [
+                {
+                  "Key": "IfQuestNotStarted",
+                  "Value": "StrongestInOoo"
+                },
+                {
+                  "Key": "IfFact",
+                  "Value": "strongman_lifted:=:1"
+                }
+              ],
+              "Actions": [
+                {
+                  "Key": "StartQuest",
+                  "Value": "StrongestInOoo"
+                },
+                {
+                  "Key": "AdvanceQuestStage",
+                  "Value": "StrongestInOoo"
+                }
+              ]
+            },
+            {
+              "Text": "[Return] Is she all right?",
+              "Target": "Start",
+              "Predicates": [
+                {
+                  "Key": "IfQuestStage",
+                  "Value": "StrongestInOoo:prove"
+                },
+                {
+                  "Key": "IfFact",
+                  "Value": "strongman_lifted:=:1"
+                }
+              ],
+              "Actions": [
+                {
+                  "Key": "AdvanceQuestStage",
+                  "Value": "StrongestInOoo"
+                }
+              ]
+            },
+            {
+              "Text": "[Lift the mill-stone] Put my shoulder to the bar. Pull her out!",
+              "Target": "Start",
               "Predicates": [
                 {
                   "Key": "IfQuestStage",
@@ -34,17 +110,25 @@
                 {
                   "Key": "IfStatAtLeast",
                   "Value": "Strength:18"
+                },
+                {
+                  "Key": "IfNotFact",
+                  "Value": "strongman_lifted:=:1"
                 }
               ],
               "Actions": [
                 {
                   "Key": "SetFact",
                   "Value": "strongman_lifted:1"
+                },
+                {
+                  "Key": "FinishObjective",
+                  "Value": "StrongestInOoo:free_them"
                 }
               ]
             },
             {
-              "Text": "[I'm not strong enough yet] Give me time.",
+              "Text": "[I'm not strong enough] Try to take the weight anyway.",
               "Target": "TooWeak",
               "Predicates": [
                 {
@@ -54,11 +138,15 @@
                 {
                   "Key": "IfNotStatAtLeast",
                   "Value": "Strength:18"
+                },
+                {
+                  "Key": "IfNotFact",
+                  "Value": "strongman_lifted:=:1"
                 }
               ]
             },
             {
-              "Text": "[Report] Your friend is free.",
+              "Text": "[Report] She's free. Can she walk?",
               "Target": "Grateful",
               "Predicates": [
                 {
@@ -96,12 +184,40 @@
               ]
             },
             {
-              "Text": "[Release] I won't be finishing this. I wanted to tell you myself.",
+              "Text": "[Release] Find another pair of hands. I can't do it.",
               "Target": "Released",
               "Predicates": [
                 {
                   "Key": "IfQuestActive",
                   "Value": "StrongestInOoo"
+                },
+                {
+                  "Key": "IfQuestStage",
+                  "Value": "StrongestInOoo:prove"
+                },
+                {
+                  "Key": "IfNotFact",
+                  "Value": "strongman_lifted:=:1"
+                }
+              ],
+              "Actions": [
+                {
+                  "Key": "RefuseQuest",
+                  "Value": "StrongestInOoo"
+                }
+              ]
+            },
+            {
+              "Text": "[Release] Keep the purse for now.",
+              "Target": "Unclaimed",
+              "Predicates": [
+                {
+                  "Key": "IfQuestActive",
+                  "Value": "StrongestInOoo"
+                },
+                {
+                  "Key": "IfQuestStage",
+                  "Value": "StrongestInOoo:report"
                 }
               ],
               "Actions": [
@@ -115,41 +231,25 @@
               "Text": "Goodbye.",
               "Target": "End"
             }
-          ]
-        },
-        {
-          "ID": "Accepted",
-          "Text": "Oh, thank you! She's just over there under the boulder. Grab it low and heave — if you've got the strength for it.",
-          "Choices": [
-            {
-              "Text": "Stand back.",
-              "Target": "End"
-            }
-          ]
-        },
-        {
-          "ID": "Lifted",
-          "Text": "With a roar you get your shoulder under the mill-stone and HEAVE — it rolls aside! She scrambles free, gasping her thanks. Go tell her brother you did it.",
-          "Choices": [
-            {
-              "Text": "Glad I could help.",
-              "Target": "End"
-            }
-          ]
+          ],
+          "TextAfterFact": {
+            "Key": "strongman_lifted",
+            "Value": "The miller's daughter is free. 'I can still feel that bar shaking in my hands. We got her out.'"
+          }
         },
         {
           "ID": "TooWeak",
-          "Text": "You strain against it, but the boulder won't budge — not yet. Come back when you've built more muscle, please. She can breathe, but only just.",
+          "Text": "You lean on the bar until your feet slip. The stone barely rocks. 'Let go. We've got a wedge under it. Try again when you're stronger.'",
           "Choices": [
             {
-              "Text": "I'll get stronger.",
+              "Text": "I'll come back.",
               "Target": "End"
             }
           ]
         },
         {
           "ID": "Grateful",
-          "Text": "You're a hero of the Saccharine Concord today. Take this for your trouble — and know the folk hereabouts won't forget it.",
+          "Text": "'A few steps. That's enough to get her home.' The villager presses a purse into your hand. 'The mill can spare this. We couldn't spare her.'",
           "Choices": [
             {
               "Text": "Take care of her.",
@@ -169,7 +269,17 @@
         },
         {
           "ID": "Released",
-          "Text": "...I understand. I'll find someone else, and quickly. Thank you for saying it instead of walking off.",
+          "Text": "'Then I'll keep asking. If you change your mind, come straight back to me.'",
+          "Choices": [
+            {
+              "Text": "Goodbye.",
+              "Target": "End"
+            }
+          ]
+        },
+        {
+          "ID": "Unclaimed",
+          "Text": "'I'll keep it by for you. You know who to ask.'",
           "Choices": [
             {
               "Text": "Goodbye.",

@@ -21,3 +21,20 @@ West. [Other meat still there](SecondLook/PryBar-there.png), [first timber holdi
 Duelist 212250636 · ReedSong then HeaveNow, about four minutes. Mended17390, [holding](SecondLook/ReedSong-proof.png), NE and east. [Asked to help](SecondLook/ReedSong-alarm.png), accepted and followed [“over there”](SecondLook/ReedSong-lift.png). [Q](SecondLook/ReedSong-pin.png) said Strength 18. Searched the [shrine](SecondLook/ReedSong-identify.png), a crate, oven and [boat frame](SecondLook/ReedSong-wheel.png). Walked east and back. Lost the villager. Source check after the search revealed a conversation feat. Guided replay from Mended17390. [Followed them](SecondLook/HeaveNow-chase.png) [into the inn](SecondLook/HeaveNow-inside.png). Mill17770. Had to [reopen](SecondLook/HeaveNow-plea.png) to [try](SecondLook/HeaveNow-now.png). [Released](SecondLook/HeaveNow-decline.png), then [pleaded again](SecondLook/HeaveNow-after.png). Fix the handoff, preserve retaking, check completion.
 
 **Checks** · MarginGate1 14/14, MarginGate2 29/29, MarginGate3 570/570. Still open for revised play, remaining sites and final gate.
+
+**Mill test** · Can I help straight away, leave without committing, or return after getting stronger? Misleading handoff to an absent object. Keep the conversation feat and the existing price of entry. Use the same villager for the attempt and report. Reuse the lift fact, stage and spoken refusal. Fail if I have to hunt for the stone, rescue twice, lose a way out, or get paid twice.
+
+## In one conversation
+
+Guided with two earned characters at 1024×640. Crank, MarginNote, about three minutes. Cache4216 → four NE, north. [Conked a snake and leveled](SecondLook/Crank-strike.png). Followed a badge to a merchant in the east, then found the [panicked villager in the west](SecondLook/Crank-west.png). F5 Crank5556. Accept, exit, [reopen](SecondLook/Crank-work.png), [lift](SecondLook/Crank-lifted.png), exit. [A second rescue offered](SecondLook/Crank-redo.png) without even moving. F5 Lifted5556 preserves the lag between the dialogue fact and the objective check.
+
+Pry dca97b64f44a6f22058ca39170210782d2d8bded, CinderBar and OldWheel, about a minute. [Lift](SecondLook/CinderBar-effort.png) and [free](SecondLook/CinderBar-free.png) in one chat. Deferred the purse, [repeated the objective message](SecondLook/CinderBar-react.png) and [paid once](SecondLook/CinderBar-receipt.png). [Old save still offered Lift](SecondLook/OldWheel-stuck.png) with the daughter already free. Two failures on MillRed. MillGreen caught a missing explicit active gate on both spoken releases. MillChoice 46/46. MillPast failed for both Strength 16 and 20 on the older state.
+
+### Fulcrum replay
+
+Assets 9a8429a693a1591b0aae4b31c92cdacdf859cc7f. About two active minutes. Same forks.
+
+* SawFix, Lifted5556, NW. [She is free](SecondLook/SawFix-past.png). No second attempt. [One report](SecondLook/SawFix-received.png), [next chat](SecondLook/SawFix-thanks.png).
+* FaintGrip, Mill17770, west. Accept → [brace](SecondLook/FaintGrip-grip.png), [slip](SecondLook/FaintGrip-weak.png), [Q](SecondLook/FaintGrip-where.png), [withdraw](SecondLook/FaintGrip-declined.png). [The bar again](SecondLook/FaintGrip-back.png). Still no rescue or pay for the Duelist.
+* GritBar, Crank5556, NW. [Take her weight](SecondLook/GritBar-bar.png), [freed](SecondLook/GritBar-pull.png), [defer](SecondLook/GritBar-keep.png). F5 Purse5556, Quit, Continue as KeepAside at 1280×800. [Return](SecondLook/KeepAside-purse.png) → [ask about her](SecondLook/KeepAside-ask.png). The greeting stays put as choices change. The objective message no longer fires twice. [Collect](SecondLook/KeepAside-once.png) 160 XP, 50 drams, 8 standing. [No more money](SecondLook/KeepAside-paid.png). This felt like helping the person I was talking to. No disembodied second errand.
+* MillPastGreen 73/73. No new errors in the four native logs. The rescue remains a narrated Strength feat. The quest role label remains “panicked villager” even after the danger passes.
