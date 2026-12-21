@@ -8,7 +8,9 @@
 
 **PASS · Phase 3** · [Release circuit and earlier checkpoints](Circuit.md). Launch Thumbprint at 774068f274e83e290bfaff822934ea3cd66a63a4, Assets c7261e5f0bcbd80a3eca2a5ea70a8a4e528fb4ca. Try Classic, follow the notice southeast and see what Orven will sell. Alternatives include an empty pan and a free oven. [The porter](Minn.md) is a controlled demonstration. No natural rescue seen.
 
-**PASS · Phase 4** · [Sidelight and gate evidence](Sidelight.md), Assets df2710484db6d442327efcbb2aab0e7826fa85ac. N → Duelist. Shift+comma, west, Shift+period. Look for a gate, a rack and someone doing a round at Sill. If the shop is working, compare keeping food and offering it. Or ask about the well. Next, start Phase 5 fresh. Zero active minutes credited.
+**PASS · Phase 4** · [Sidelight and gate evidence](Sidelight.md), Assets df2710484db6d442327efcbb2aab0e7826fa85ac on 4b3c75a38634d4838e74fc7bced8dbdb04b636a3. N → Duelist. Shift+comma, west, Shift+period. Look for a gate, a rack and someone doing a round at Sill. If the shop is working, compare keeping food and offering it. Or ask about the well.
+
+**REWORK · Phase 5A** · [Brinna](Reed.md). Sidelight, Roam01, Hurler 246653713. F5 ReedA at 240. Active 0:05:32 of 10:00:00. Continue west from the south wall with the raw meat. No contrast run or release verdict yet.
 
 | Journey | Ordinary informed exploration | Guided play | Controlled | Automated | Unverified |
 |---|---|---|---|---|---|
