@@ -220,3 +220,7 @@ Add the specific moment, source build, what the player saw and tried, result, co
 * A ten-pound corpse [can be carried](Reed/Roam01-stilldead.png) and [stored](Reed/Roam01-bodyrest.png). Weight met the description but [Drive](Reed/Roam01-bodyoption.png) and [ground interaction](Reed/Roam01-dropthrow.png) excluded it. A hint about what can be thrown would save a long carry. [Measured](Reed/Roam01-measuredlist.png) has no obvious index or count. The order shifted as I moved gear. No visible proof the second tooth adds anything.
 * [Warning](Reed/Roam01-rockrecover.png) worth reading. [Arrows](Reed/Roam01-stoneevade.png) after moving made the safe spot clear. I understood where the hit would land. Nothing I noticed suggested it could take 42 HP. Verify impact, cadence and risk before tuning. A [stone golem](Reed/Roam01-finishstone.png) also cost Wild Beasts standing.
 * [Permanent levels](Reed/Roam01-aftermastery.png) vs [decay until four](Reed/Roam01-progressdetail.png) invites two interpretations. [Another mouth](Reed/Roam01-neighborgreeting.png) offers the correct way out but repeats the lovely rain greeting verbatim. The nearly identical layout made me stop wondering what was inside.
+
+### Surfacing · 5A
+
+The cue in [the air](Reed/Roam01-homeair.png) connected beautifully to what I saw and then read in [Look](Reed/Roam01-sari.png). More useful to me than [generic danger](Reed/Roam01-spineafter.png). At reduced preview size I misread 505. This was a viewing error, no evidence of an XP bug.

@@ -10,7 +10,7 @@
 
 **PASS · Phase 4** · [Sidelight and gate evidence](Sidelight.md), Assets df2710484db6d442327efcbb2aab0e7826fa85ac on 4b3c75a38634d4838e74fc7bced8dbdb04b636a3. N → Duelist. Shift+comma, west, Shift+period. Look for a gate, a rack and someone doing a round at Sill. If the shop is working, compare keeping food and offering it. Or ask about the well.
 
-**REWORK · Phase 5A** · [Brinna](Reed.md). Sidelight, Roam01, Hurler 246653713. F5 ReedL at 15350. Active 1:38:27 of 10:00:00. [Recall](Intentions.md). After golem. Half-Bright. 347/350. Upstairs to find the night lights, see how the fields fared or hear the salt people. Recall at 2h. [Independent agent](Guest.md) finished. No contrast run or release verdict yet.
+**REWORK · Phase 5A** · [Brinna](Reed.md). Sidelight, Roam01, Hurler 246653713. F5 ReedM at 15880. Active 1:40:12 of 10:00:00. [Recall](Intentions.md). On road, 169 drams, 389/505 XP. Check nearby hut, then home fields, merchant lights and salt people. Recall at 2h. [Independent agent](Guest.md) finished. No contrast run or release verdict yet.
 
 | Journey | Ordinary informed exploration | Guided play | Controlled | Automated | Unverified |
 |---|---|---|---|---|---|
