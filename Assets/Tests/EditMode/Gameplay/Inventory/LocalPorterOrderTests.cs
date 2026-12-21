@@ -742,6 +742,51 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void GladeMarkerKeepsTheDetourQuoteWhileTheCrossingApproachIsBlocked()
+        {
+            using var content = new HaulingContentScope();
+            var (ledger, clay, _) = ArrangeHomeFreight(content);
+            var marker = ledger.ParentEntity;
+            var post = Zone.GetEntityCell(marker);
+            post.IsVisible = post.Explored = true;
+            var porter = ledger.Worker.GetPart<LocalPorterPart>();
+            var wall = Zone.GetReadOnlyEntities().Single(e => e.GetProperty(GleanersDistrict.RoleKey) == "crossing");
+            var gap = Zone.GetEntityCell(wall);
+            var blocker = content.Factory.CreateEntity("Wall");
+            Assert.True(Zone.AddEntity(blocker, gap.X, gap.Y + 1));
+
+            LocalPorterQuote Quote()
+            {
+                Assert.True(porter.TryQuote(Actor, ledger.Box, ledger.Shelf, Zone, out var quote, out var reason), reason);
+                string status = string.Join(" ", CavesOfOoo.Rendering.WorldActionMenuUI.BuildStatusLinesFor(
+                    marker, post, Zone, Actor, summarizeCell: false));
+                Assert.That(status, Does.Contain($"{quote.Steps.Count} steps").And.Contain($"{quote.Fare} drams"));
+                return quote;
+            }
+
+            var intact = Quote();
+            var oldFactory = DestructionSystem.EntityFactoryRef;
+            DestructionSystem.EntityFactoryRef = content.Factory;
+            try
+            {
+                Assert.AreEqual(DestroyVerdict.Destroyed, DestructionSystem.Damage(wall, 100, Actor, Zone));
+            }
+            finally { DestructionSystem.EntityFactoryRef = oldFactory; }
+
+            var blocked = Quote();
+            Assert.AreEqual(intact.Steps.Count, blocked.Steps.Count);
+            Assert.AreEqual(intact.Fare, blocked.Fare);
+            string old = Hire(ledger);
+            Assert.True(Zone.RemoveEntity(blocker));
+            var open = Quote();
+            Assert.That(open.Steps, Does.Contain(gap));
+            Assert.Less(open.Steps.Count, blocked.Steps.Count);
+            Assert.False(Act(marker, old));
+            Assert.AreEqual(50, TradeSystem.GetDrams(Actor));
+            Assert.AreSame(clay, ledger.Box.GetPart<ContainerPart>().Contents.Single());
+        }
+
+        [Test]
         public void PackedLoadingMarkerShowsTheLiveWalkAndLetsThePlayerReconsiderWhereTheyStand()
         {
             using var content = new HaulingContentScope();

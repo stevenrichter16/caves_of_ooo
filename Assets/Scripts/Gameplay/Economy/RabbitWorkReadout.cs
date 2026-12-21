@@ -59,9 +59,11 @@ namespace CavesOfOoo.Core
             string line = load == null ? hanging : hanging == null ? load : load + " " + hanging;
             // Give the actual work precedence over the next possible outing.
             if (load != null || hanging != null && rack.GetPart<InventoryPart>().Objects.Count > 0
-                || Shift(owner) is not { } shift) return line;
+                || !LocalLabor.AtStation(owner, rack) || Shift(owner) is not { } shift) return line;
             string band = WorldClock.BandName(WorldClock.GetBand(shift.NextTick), 0);
-            string walk = $"At {band} the curer may visit the rabbit pen if the shop runs short.";
+            int days = WorldClock.DayIndex(shift.NextTick) - WorldClock.DayIndex(WorldClock.CurrentTick);
+            string when = days == 1 ? $"{band} tomorrow" : band;
+            string walk = $"At {when} the curer may visit the rabbit pen if the shop runs short.";
             return line == null ? walk : line + " " + walk;
         }
 

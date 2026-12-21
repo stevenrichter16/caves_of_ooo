@@ -45,6 +45,19 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void CuringAfterASkippedRoundShowsTheNextDayWithoutPromisingWork()
+        {
+            Open(64, true, 50, true, renewable: true);
+            Supply.Target = 0;
+            clock.AdvanceClock(RabbitShift.NextTick);
+            Assert.False(Curer.Worker.HasPart<JourneyPart>());
+            Assert.Zero(Herd.Culled);
+            Meet(Curer.Worker);
+            Assert.That(ReadRabbitWork(Curer.Worker), Does.Contain("tomorrow").And.Contain("Dark"));
+            Assert.Zero(Herd.Culled);
+        }
+
+        [Test]
         public void CuringWorkerShowsTheNightWalkAndOnlyTheRackInSight()
         {
             Open(64, true, 50, true, renewable: true);
@@ -257,6 +270,36 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(1, Herd.Culled);
             Assert.True(RabbitShift.Source.GetPart<DoorPart>().IsClosed);
             Assert.False(Curer.Worker.HasPart<JourneyPart>());
+        }
+
+        [Test]
+        public void CuringCannotHarvestAtAPendingVisitWithoutTheCurer()
+        {
+            Open(64, true, 50, true, renewable: true);
+            AtRabbitGate();
+            var worker = Curer.Worker;
+            var trip = worker.GetPart<JourneyPart>();
+            var zone = worker.SpatialZone;
+            var gate = zone.GetEntityCell(worker);
+            var animal = Rabbits.HarvestStock().Single();
+            var shift = RabbitShift;
+
+            Assert.True(zone.RemoveEntity(worker));
+            Assert.False(Rabbits.CanReach(worker));
+            Assert.False(BusinessAction.Try(tx => shift.Crop.TryGather(worker, shift.Limit, clock.TickCount, tx, trip)));
+            clock.AdvanceClock(10);
+            Assert.AreSame(animal, Rabbits.HarvestStock().Single());
+            Assert.Zero(Herd.Culled);
+            Assert.Zero(shift.Crop.Gathered);
+            Assert.IsEmpty(CurerStock.Objects);
+            Assert.IsEmpty(RackStock.Objects);
+            Assert.Zero(Supply.Sold);
+
+            Assert.True(zone.AddEntity(worker, gate.X, gate.Y));
+            clock.AdvanceClock(10);
+            Assert.AreEqual(1, Herd.Culled);
+            Assert.AreEqual(1, shift.Crop.Gathered);
+            Assert.AreEqual("RawMeat", CurerStock.Objects.Single().BlueprintName);
         }
 
         [Test]
