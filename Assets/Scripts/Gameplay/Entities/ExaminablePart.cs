@@ -88,6 +88,18 @@ namespace CavesOfOoo.Core
             if (owner?.BlueprintName == "SealedLibraryDoor" && owner.GetPart<ExaminablePart>() == this
                 && owner.GetPart<SealedLibraryBarrierPart>() is { IsClosed: false } archive)
                 return archive.OpenDoorText;
+            // Old filings overwrote the attached slate with the drawer's status.
+            // Recover the original wording on inspection without respawning anything.
+            if (owner?.ID == StillleafArchive.RegisterId && owner.BlueprintName == StillleafArchive.RegisterBlueprint
+                && owner.GetPart<ExaminablePart>() == this
+                && Text == "The Stillleaf register, filed beside its keeper's line, unread. Status: continuing.")
+            {
+                var zone = owner.SpatialZone ?? owner.GetPart<PhysicsPart>()?.InInventory?.SpatialZone;
+                var data = WorldLocationContext.For(zone)?.Factory?.Blueprints;
+                if (data != null && data.TryGetValue(owner.BlueprintName, out var book)
+                    && book.Parts.TryGetValue("Examinable", out var cover) && cover.TryGetValue("Description", out var slate))
+                    return slate;
+            }
             // Older saves printed the password on the sealed file before
             // the traveler could learn it. Preserve later custody inscriptions.
             if (owner?.BlueprintName == StillleafSaltVault.CabinetBlueprint && owner.GetPart<ExaminablePart>() == this

@@ -317,6 +317,12 @@
               "Actions": []
             },
             {
+              "Text": "Can you file the register with my things in there?",
+              "Target": "ClearDrawer",
+              "Predicates": [ { "Key": "IfStillleafArchiveCan", "Value": "clearDrawer" } ],
+              "Actions": []
+            },
+            {
               "Text": "Here is the Stillleaf register, to be filed.",
               "Target": "Filed",
               "Predicates": [
@@ -516,6 +522,14 @@
               "Predicates": [],
               "Actions": []
             }
+          ]
+        },
+        {
+          "ID": "ClearDrawer",
+          "Text": "She keeps her hands flat on the desk. 'Once I press the salt in, you would have to break the file to get them back. Take your things out first. Then hand me the register.'",
+          "AllowEscape": true,
+          "Choices": [
+            { "Text": "I'll keep it for now.", "Target": "End", "Predicates": [], "Actions": [] }
           ]
         },
         {

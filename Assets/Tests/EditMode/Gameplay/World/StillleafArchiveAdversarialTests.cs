@@ -425,6 +425,102 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(0, Rep(StillleafCustody.RecensionFaction));
         }
 
+        [TestCase("oldCover")]
+        [TestCase("slate")]
+        [TestCase("returned")]
+        [TestCase("lost")]
+        public void BreakingAfterFilingPreservesTheOriginalAndDoesNotBuyAnotherEnding(string next)
+        {
+            Go(salt, indexer); CarryRegister();
+            var cover = register.GetPart<ExaminablePart>();
+            string original = cover.GetDescriptionText();
+            Assert.True(StillleafCustody.TryConversation(indexer, player, "file"));
+            Assert.AreEqual(DestroyVerdict.Destroyed, DestructionSystem.Destroy(cabinet, player, salt, "test"));
+            Assert.True(salt.GetAllEntities().Contains(register));
+            if (next == "oldCover")
+                cover.Text = "The Stillleaf register, filed beside its keeper's line, unread. Status: continuing.";
+            if (next == "slate" || next == "oldCover") Assert.AreEqual(original, cover.GetDescriptionText());
+            if (next == "lost") Assert.AreEqual(DestroyVerdict.Destroyed, DestructionSystem.Destroy(register, player, salt, "test"));
+            else
+            {
+                Assert.True(salt.RemoveEntity(register));
+                Assert.True(player.GetPart<InventoryPart>().AddObject(register));
+            }
+            Go(quillhold, searcher);
+            Assert.False(StillleafCustody.CanConversation(searcher, player, "deliver"));
+            Assert.True(StillleafCustody.TryConversation(searcher, player, "report"));
+            Assert.That(MessageLog.GetRecent(1).Single(), Does.Contain(next == "lost" ? "destroyed" : "broke the file"));
+            Assert.False(StillleafCustody.CanConversation(searcher, player, "report"));
+            Assert.AreEqual(StillleafCustody.OutcomeFiled, player.GetIntProperty(StillleafCustody.Outcome));
+            Assert.AreEqual(2, Rep(StillleafCustody.CurationFaction));
+            Assert.Zero(Rep(StillleafCustody.RecensionFaction));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void WatchingTheRecordGoInSupersedesAnEmptyVisit(bool oldSave)
+        {
+            KnowTheWords(); Go(salt, indexer);
+            Assert.True(StillleafArchiveContent.TryConversation(indexer, player, "retrieve"));
+            Assert.True(StillleafArchiveContent.TryConversation(indexer, player, "agree"));
+            manager.SetActiveZone(salt);
+            Go(salt, cabinet);
+            var cell = salt.GetEntityCell(cabinet);
+            cell.IsVisible = cell.Explored = true;
+            Assert.True(InventorySystem.ExecuteCommand(new TakeFromContainerCommand(cabinet, Key), player, salt).Success);
+            const string visit = "Storage.LastEmpty." + StillleafSaltVault.CabinetId;
+            Assert.True(player.Properties.ContainsKey(visit));
+            bool SaysEmpty()
+            {
+                var lines = new System.Collections.Generic.List<string>();
+                StateReader.CollectMenuStatus(cabinet, salt, cell, player, lines);
+                return lines.Contains("Empty when you last checked.");
+            }
+            Assert.True(SaysEmpty());
+            CarryRegister(); Go(salt, indexer);
+            Assert.True(StillleafCustody.TryConversation(indexer, player, "file"));
+            if (oldSave) player.Properties[visit] = "";
+            else Assert.False(player.Properties.ContainsKey(visit), "superseded at successful filing");
+            Assert.False(SaysEmpty(), "the viewer knows what went in");
+            Assert.AreEqual(oldSave, player.Properties.ContainsKey(visit), "reading does not mutate memory");
+        }
+
+        [Test]
+        public void FilingCannotLockSomeoneElsesPropertyInTheDrawer()
+        {
+            KnowTheWords(); Go(salt, indexer);
+            Assert.True(StillleafArchiveContent.TryConversation(indexer, player, "retrieve"));
+            Assert.True(StillleafArchiveContent.TryConversation(indexer, player, "agree"));
+            Assert.True(InventorySystem.ExecuteCommand(new TakeFromContainerCommand(cabinet, Key), player, salt).Success);
+            CarryRegister();
+            var sap = factory.CreateEntity("BogSap");
+            var pack = player.GetPart<InventoryPart>();
+            Assert.True(pack.AddObject(sap));
+            var drawer = cabinet.GetPart<ContainerPart>();
+            int capacity = drawer.MaxItems;
+            Assert.True(StillleafCustody.CanConversation(indexer, player, "file"));
+            Assert.True(InventorySystem.ExecuteCommand(new PutInContainerCommand(cabinet, sap), player, salt).Success);
+            Assert.False(StillleafCustody.TryConversation(indexer, player, "file"), "the prior offer is stale");
+            Assert.True(ConversationManager.StartConversation(indexer, player));
+            var rows = ConversationManager.VisibleChoices;
+            Assert.False(rows.Any(c => c.Target == "Filed"));
+            var read = rows.Single(c => c.Target == "ClearDrawer");
+            Assert.True(ConversationManager.SelectChoice(rows.ToList().IndexOf(read)));
+            ConversationManager.EndConversation();
+            Assert.True(pack.Contains(register));
+            Assert.AreSame(sap, drawer.Contents.Single());
+            Assert.False(drawer.Locked);
+            Assert.AreEqual(capacity, drawer.MaxItems);
+            Assert.Zero(player.GetIntProperty(StillleafCustody.Outcome));
+            Assert.Zero(Rep(StillleafCustody.CurationFaction));
+            Assert.True(InventorySystem.ExecuteCommand(new TakeFromContainerCommand(cabinet, sap), player, salt).Success);
+            Assert.True(StillleafCustody.TryConversation(indexer, player, "file"));
+            Assert.True(pack.Contains(sap));
+            Assert.True(drawer.Locked);
+            Assert.AreSame(register, drawer.Contents.Single());
+            Assert.AreEqual(10, Rep(StillleafCustody.CurationFaction));
+        }
+
         [Test]
         public void Adversarial_FilingWithTheKeyStillInside_MakesRoomForTheRecord()
         {

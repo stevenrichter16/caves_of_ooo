@@ -55,6 +55,18 @@ namespace CavesOfOoo.Core
 
         // ── Conversation verbs ────────────────────────────────────────────
 
+        // A file can double as ordinary storage between releasing the key and
+        // filing. The keeper's own key is the only other item that belongs in it.
+        private static bool ReadyToSeal(ContainerPart drawer)
+        {
+            if (drawer.Contents.Count == 0) return true;
+            var key = drawer.Contents[0];
+            return drawer.Contents.Count == 1 && key?.ID == StillleafSaltVault.KeyId
+                && key.BlueprintName == StillleafArchive.KeyBlueprint
+                && key.GetPart<KeyPart>()?.KeyId == SealedLibraryBuilder.KeyID
+                && key.GetPart<PhysicsPart>()?.InInventory == drawer.ParentEntity;
+        }
+
         public static bool CanConversation(Entity speaker, Entity player, string command)
         {
             bool searcher = StillleafArchiveContent.ValidConversation(speaker, player, StillleafArchiveContent.QuillholdZoneId, StillleafArchiveContent.SearcherId, StillleafArchiveContent.SearcherBlueprint, out var zone);
@@ -64,7 +76,13 @@ namespace CavesOfOoo.Core
             switch (command)
             {
                 case "deliver": return searcher && outcome == 0 && CarriedRegister(player) != null;
-                case "file": return indexer && outcome == 0 && CarriedRegister(player) != null && StillleafSaltVault.FindCabinet(zone) != null;
+                case "file":
+                case "clearDrawer":
+                    if (!indexer || outcome != 0 || CarriedRegister(player) == null) return false;
+                    var cabinet = StillleafSaltVault.FindCabinet(zone);
+                    if (cabinet?.BlueprintName != StillleafSaltVault.CabinetBlueprint
+                        || cabinet.GetPart<ContainerPart>() is not { Contents: not null } drawer) return false;
+                    return command == "file" ? ReadyToSeal(drawer) : !drawer.IsLocked && !ReadyToSeal(drawer);
                 case "report":
                     if (outcome == 0 && player.GetIntProperty(StillleafRegisterPart.Destroyed) == 1) outcome = OutcomeLost;
                     if (outcome == 0) return false;
@@ -76,7 +94,7 @@ namespace CavesOfOoo.Core
 
         public static bool TryConversation(Entity speaker, Entity player, string command)
         {
-            if (!CanConversation(speaker, player, command)) return Reject(speaker, player, command, "unavailable");
+            if (!Owns(command) || !CanConversation(speaker, player, command)) return Reject(speaker, player, command, "unavailable");
             var zone = SettlementRuntime.ActiveZone;
             var inventory = player.GetPart<InventoryPart>();
             int terms = player.GetIntProperty(StillleafSaltVault.Terms);
@@ -103,12 +121,19 @@ namespace CavesOfOoo.Core
             {
                 var register = CarriedRegister(player);
                 var cabinet = StillleafSaltVault.FindCabinet(zone); var container = cabinet.GetPart<ContainerPart>();
-                container.MaxItems = Math.Max(container.MaxItems, container.Contents.Count + 1);
                 if (!inventory.RemoveObject(register)) return Reject(speaker, player, command, "transfer_failed");
-                if (!container.AddItem(register)) { inventory.AddObject(register); return Reject(speaker, player, command, "file_refused"); }
+                int capacity = container.MaxItems;
+                if (capacity >= 0) container.MaxItems = Math.Max(capacity, container.Contents.Count + 1);
+                if (!container.AddItem(register))
+                {
+                    container.MaxItems = capacity;
+                    inventory.AddObject(register);
+                    return Reject(speaker, player, command, "file_refused");
+                }
                 container.Locked = true;
-                var examine = register.GetPart<ExaminablePart>();
-                if (examine != null) examine.Text = "The Stillleaf register, filed beside its keeper's line, unread. Status: continuing.";
+                // The traveler watched it go in. The drawer bears the inscription,
+                // leaving the original slate readable if the file is later broken.
+                container.ForgetEmptyVisit(player);
                 var drawer = cabinet.GetPart<ExaminablePart>();
                 if (drawer != null) drawer.Text = "A salt-sealed drawer beside the Indexer's desk. Its lead-line reads \"Keeping is not the same as showing.\" The register that answers to it is filed inside, unread, beside its keeper.";
                 var c = zone.GetEntityCell(cabinet); if (c != null) ZoneRenderHooks.MarkCellDirty(c.X, c.Y, "StillleafFiled");
@@ -136,6 +161,15 @@ namespace CavesOfOoo.Core
         {
             int outcome = player.GetIntProperty(Outcome);
             bool brokeTheFile = player.GetIntProperty(StillleafFilePart.Broken) == 1;
+            if (searcher && outcome == OutcomeFiled)
+            {
+                if (player.GetIntProperty(StillleafRegisterPart.Destroyed) == 1)
+                    return "Hollin: 'Filed, then destroyed.' She takes a fresh slip. 'Would you sit with me and name what you remember?'";
+                if (brokeTheFile)
+                    return "Hollin: 'You filed it unread and then broke the file?' She sets down her pen. 'I asked you to find it. I never asked you to steal it back.'";
+                if (CarriedRegister(player) != null)
+                    return "Hollin: 'That was in the salt file. How did you come by it again?' She leaves the line for its whereabouts blank.";
+            }
             // Report what the traveler did. The key still fits after a reseal.
             // Reopening cannot confer a second claim on either house.
             if (outcome == OutcomeResealed)

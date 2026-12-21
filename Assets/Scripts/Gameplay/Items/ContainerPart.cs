@@ -92,7 +92,13 @@ namespace CavesOfOoo.Core
                 || !WorldResourceActions.Ground(context.Viewer, context.Zone)
                 || !WorldResourceActions.DisclosedGroundOccupant(ParentEntity, context.Zone, context.Cell))
                 return null;
-            return context.Viewer.Properties.ContainsKey(EmptyVisitKey) ? "Empty when you last checked." : null;
+            if (!context.Viewer.Properties.ContainsKey(EmptyVisitKey)) return null;
+            // Older files retained the prior visit after the player witnessed filing.
+            // Use that viewer's decision, never the hidden contents of the drawer.
+            if (ParentEntity.ID == StillleafSaltVault.CabinetId && StillleafFilePart.IsSealedFile(ParentEntity)
+                && context.Viewer.GetIntProperty(StillleafCustody.Outcome) == StillleafCustody.OutcomeFiled)
+                return null;
+            return "Empty when you last checked.";
         }
 
         public void AppendMenuStatus(DescribeContext context, List<string> lines)

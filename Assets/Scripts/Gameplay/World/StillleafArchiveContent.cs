@@ -119,7 +119,7 @@ namespace CavesOfOoo.Core
 
         public static bool CanConversation(Entity speaker, Entity player, string command)
         {
-            if (StillleafCustody.Owns(command)) return StillleafCustody.CanConversation(speaker, player, command);
+            if (command == "clearDrawer" || StillleafCustody.Owns(command)) return StillleafCustody.CanConversation(speaker, player, command);
             if (StillleafSaltVault.Owns(command)) return StillleafSaltVault.CanConversation(speaker, player, command);
             if (!ValidConversation(speaker, player, QuillholdZoneId, SearcherId, SearcherBlueprint, out _)) return false;
             bool active = StoryletPart.Current.IsQuestActive(QuestId);
@@ -135,7 +135,7 @@ namespace CavesOfOoo.Core
         {
             if (StillleafCustody.Owns(command)) return StillleafCustody.TryConversation(speaker, player, command);
             if (StillleafSaltVault.Owns(command)) return StillleafSaltVault.TryConversation(speaker, player, command);
-            if (!CanConversation(speaker, player, command)) return Reject(speaker, player, command, "unavailable");
+            if ((command != "accept" && command != "release") || !CanConversation(speaker, player, command)) return Reject(speaker, player, command, "unavailable");
             if (command == "accept")
             {
                 StoryletPart.Current.StartQuest(new QuestState { QuestId = QuestId, CurrentStageIndex = 0, EnteredStageAtTurn = TurnManager.Active?.TickCount ?? 0 });
