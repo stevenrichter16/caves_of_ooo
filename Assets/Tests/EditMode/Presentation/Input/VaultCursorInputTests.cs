@@ -649,6 +649,149 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual((11,10),zone.GetEntityPosition(actor),"Stop on the first changed approach.");
         }
 
+        ActivatedAbility PendingReach => (ActivatedAbility)typeof(InputHandler).GetField("_pendingAbility", Flags).GetValue(input);
+
+        void BeginReachPreview(bool equipped = true)
+        {
+            var here = zone.GetEntityCell(actor);
+            here.IsVisible = here.Explored = true;
+            if (equipped) Equip(actor, "Cutting LongBlades");
+            var skill = new LongBlades_Lunge();
+            Assert.True(actor.GetPart<SkillsPart>().AddSkill(skill));
+            ability = actor.GetPart<ActivatedAbilitiesPart>().GetAbility(skill.ActivatedAbilityID);
+            Call("TryActivateAbility", 0);
+            Assert.AreSame(ability, PendingReach);
+            Unspent("AwaitingDirection");
+        }
+
+        string ReadReachPreview()
+        {
+            var focus = SidebarStateBuilder.BuildSpellFocus(actor, zone, PendingReach);
+            Assert.NotNull(focus);
+            var rows = SidebarTextFormatter.FormatFocus(focus, 28, 11);
+            foreach (var row in rows) Assert.LessOrEqual(row.Length, 28);
+            return string.Join("\n", rows);
+        }
+
+        [Test]
+        public void ReachPreviewTracksVisibleDistanceAndMarksOnlyTheOutOfReachContact()
+        {
+            other.GetPart<RenderPart>().DisplayName = "walker";
+            BeginReachPreview();
+            for (int distance = 1; distance <= ability.Range + 1; distance++)
+            {
+                var cell = zone.GetCell(10 + distance, 10);
+                cell.IsVisible = cell.Explored = true;
+                if (cell != East) Assert.True(zone.MoveEntity(other, cell.X, cell.Y));
+                string text = ReadReachPreview();
+                StringAssert.Contains("E " + distance, text);
+                StringAssert.Contains("walker", text);
+                Assert.AreEqual(distance > ability.Range, text.ToLowerInvariant().Contains("too far"));
+            }
+            other.GetPart<RenderPart>().Visible = false;
+            string hidden = ReadReachPreview();
+            StringAssert.DoesNotContain("walker", hidden);
+            StringAssert.DoesNotContain("too far", hidden.ToLowerInvariant());
+            Unspent("AwaitingDirection");
+        }
+
+        [TestCase("creature")] [TestCase("furniture")] [TestCase("wall")] [TestCase("loose")]
+        public void ReachPreviewChangesOnlyForDisclosedInterceptors(string kind)
+        {
+            BeginReachPreview();
+            zone.GetCell(12, 10).IsVisible = zone.GetCell(12, 10).Explored = true;
+            Assert.True(zone.MoveEntity(other, 12, 10));
+            string clear = ReadReachPreview();
+            StringAssert.Contains("local farmer", clear);
+            var front = AbilityClarityTestSupport.Actor("interposer");
+            front.Tags.Remove("Player");
+            if (kind != "creature") front.Tags.Remove("Creature");
+            if (kind == "wall") front.Tags["Solid"] = "";
+            front.GetPart<PhysicsPart>().Solid = kind == "furniture";
+            var render = front.GetPart<RenderPart>();
+            render.Visible = false;
+            Assert.True(zone.AddEntity(front, 11, 10));
+            Assert.AreEqual(clear, ReadReachPreview(), "A concealed occupant must not change even the distance or obstruction hint.");
+            render.Visible = true;
+            string observed = ReadReachPreview();
+            if (kind == "loose") Assert.AreEqual(clear, observed);
+            else
+            {
+                StringAssert.DoesNotContain("local farmer", observed);
+                if (kind == "creature") StringAssert.Contains("interposer", observed);
+            }
+            render.Visible = false;
+            Assert.AreEqual(clear, ReadReachPreview());
+            East.IsVisible = false;
+            StringAssert.DoesNotContain("local farmer", ReadReachPreview());
+            East.IsVisible = true;
+            East.Explored = false;
+            StringAssert.DoesNotContain("local farmer", ReadReachPreview());
+            Unspent("AwaitingDirection");
+        }
+
+        [Test]
+        public void ReachPreviewFitsAllEightVisibleLinesInTheSidebar()
+        {
+            BeginReachPreview();
+            int count = 0;
+            for (int dy = -1; dy <= 1; dy++)
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                if (dx == 0 && dy == 0) continue;
+                var cell = zone.GetCell(10 + dx, 10 + dy);
+                cell.IsVisible = cell.Explored = true;
+                if (cell == East) continue;
+                var body = AbilityClarityTestSupport.Actor("scout" + ++count);
+                body.Tags.Remove("Player");
+                Assert.True(zone.AddEntity(body, cell.X, cell.Y));
+            }
+            string text = ReadReachPreview();
+            StringAssert.Contains("local farmer", text);
+            for (int n = 1; n <= count; n++) StringAssert.Contains("scout" + n, text);
+            Unspent("AwaitingDirection");
+        }
+
+        [Test]
+        public void ReachPreviewExplainsMissingWeaponAndRechecksEquipmentWithoutSpending()
+        {
+            BeginReachPreview(equipped: false);
+            string missing = ReadReachPreview().ToLowerInvariant().Replace("-", " ");
+            StringAssert.Contains("long blade", missing);
+            StringAssert.DoesNotContain("local farmer", missing);
+            Equip(actor, "Cutting LongBlades");
+            StringAssert.Contains("local farmer", ReadReachPreview());
+            Unspent("AwaitingDirection");
+            ability.CooldownRemaining = 1;
+            Assert.IsNull(SidebarStateBuilder.BuildSpellFocus(actor, zone, PendingReach));
+        }
+
+        [Test]
+        public void ReachPreviewGamepadCancelClearsThePendingLineForFree()
+        {
+            var devices = new InputTestFixture();
+            devices.Setup();
+            try
+            {
+                var pad = InputSystem.AddDevice<Gamepad>();
+                pad.MakeCurrent();
+                void State(GamepadState state) { InputSystem.QueueStateEvent(pad, state); InputSystem.Update(); }
+                State(new GamepadState());
+                NativeGamepadInput.SetContext(GamepadInputContext.Targeting);
+                State(new GamepadState());
+                BeginReachPreview();
+                State(new GamepadState { leftStick = Vector2.right });
+                Call("HandleAwaitingDirection");
+                StringAssert.Contains("local farmer", ReadReachPreview());
+                State(new GamepadState().WithButton(GamepadButton.East));
+                Call("HandleAwaitingDirection");
+                Assert.IsNull(PendingReach);
+                Assert.IsNull(SidebarStateBuilder.BuildSpellFocus(actor, zone, PendingReach));
+                Unspent();
+            }
+            finally { NativeGamepadInput.SetContext(GamepadInputContext.Menu); devices.TearDown(); }
+        }
+
         void Reach(int dx, int dy, int distance, bool enemy = false, bool equipped = true)
         {
             if (equipped) Equip(actor,"Cutting LongBlades");

@@ -30,7 +30,7 @@ namespace CavesOfOoo.Tests
         void Begin()
         {
             var kind=typeof(InputHandler).GetNestedType("ThrowOriginKind",BindingFlags.NonPublic);
-            Assert.True((bool)Call("BeginThrowTargeting",item,Enum.Parse(kind,"Inventory"),10,10,true));
+            Assert.True((bool)Call("BeginThrowTargeting",item,Enum.Parse(kind,"Inventory"),10,10,true,null));
         }
         InventoryPart QuickPack()
         {
@@ -121,7 +121,7 @@ namespace CavesOfOoo.Tests
         {
             var flask = CarryFlask(QuickPack(), 11);
             var kind = typeof(InputHandler).GetNestedType("ThrowOriginKind", BindingFlags.NonPublic);
-            Assert.True((bool)Call("BeginThrowTargeting", flask, Enum.Parse(kind,"Inventory"), 10,10,true));
+            Assert.True((bool)Call("BeginThrowTargeting", flask, Enum.Parse(kind,"Inventory"), 10,10,true,null));
             StringAssert.Contains("11/12 water", string.Join(" ", Cursor.ThrowFocus.DetailLines));
             flask.GetPart<LiquidVesselPart>().Volume = 9;
             Call("RefreshThrowPreview", false);
@@ -415,6 +415,22 @@ namespace CavesOfOoo.Tests
                 Call("HandleWaitingForFxResolution");Assert.AreEqual(2,counter.Turns);
             });
         }
+        [Test]
+        public void RecoveryRefusalExplainsTheStepWithoutNamingPackItemsOrSpendingTime()
+        {
+            var skill = new Throwing_RecoveringStep();
+            Assert.True(actor.GetPart<SkillsPart>().AddSkill(skill));
+            var ability = actor.GetPart<ActivatedAbilitiesPart>().GetAbility(skill.ActivatedAbilityID);
+            var probe = new ThrowInputTurnProbe();
+            actor.AddPart(probe);
+            Call("ActivateAbilityByID", ability.ID);
+            Assert.That(MessageLog.GetLast(), Does.Contain("clear").And.Contain("adjacent")
+                .And.Contain("you threw").And.Contain("pickup").And.Not.Contain("dagger"));
+            Assert.Zero(probe.Turns);
+            Assert.Zero(ability.CooldownRemaining);
+            Assert.AreSame(actor, item.GetPart<PhysicsPart>().InInventory);
+        }
+
         void OpenMeasuredAim()
         {
             actor.GetPart<SkillsPart>().AddSkill(new Throwing_MeasuredThrow());

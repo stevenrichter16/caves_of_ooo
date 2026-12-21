@@ -115,7 +115,10 @@ namespace CavesOfOoo.Core
                             && entry.Family == SpreadExplorationFamily.TrappersStore
                             && manager.Exploration.DispositionFor(yard) != 1)
                             e.Properties[ExaminablePart.NotesKey] +=
-                                "\n\nOld dispatch tally\nOne load of frost lichen from the trappers' yard, one stretch south of here. Lost a boot to the teeth. Take a hatchet next time. Cut a wedge from the beam.";
+                                "\n\nOld dispatch tally\nOne load of frost lichen from the trappers' yard, one stretch south of here. Lost a boot to the teeth. Next time, cut a wedge from the beam."
+                                + (SillCourtComposition.MatchesSite(manager, WorldMap.StartingZoneID)
+                                    ? " Our last hatchet came from the smithy north of Sill's well, opposite the larder."
+                                    : " Bring a hatchet.");
                     }
                     else
                     {

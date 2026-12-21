@@ -134,8 +134,13 @@ namespace CavesOfOoo.Rendering
                 var source=CurrentZone.GetCell(x,y,cell.Level);if(source==null || !source.IsVisible || !source.Explored)continue;
                 foreach(var item in source.Objects)Add(item);
             }
-            if(popup.Options.Count==0)
-            {MessageLog.Add(request.Kind==ThrowSelectionKind.Recovery?"No adjacent unit from your own throw can be recovered. Ordinary pickup and ground throws remain available.":"No accessible physical item meets this throw's requirements.");return true;}
+            if (popup.Options.Count == 0)
+            {
+                MessageLog.Add(request.Kind == ThrowSelectionKind.Recovery
+                    ? "No recovery here. You need a clear adjacent space with an item you threw. Try ordinary pickup or throw from the ground."
+                    : "No accessible physical item meets this throw's requirements.");
+                return true;
+            }
             _throwPopup=popup;OpenThrowPopup();return true;
         }
 

@@ -1,12 +1,12 @@
 # First ten hours
 
-[Assignment and gates](../../caves-of-ooo-first-ten-hours-agent-prompt.md) · [Phase 1 field notes](Phase1.md) · [Escort and yard](Yard.md)
+[Assignment and gates](../../caves-of-ooo-first-ten-hours-agent-prompt.md) · [Phase 1 field notes](Phase1.md) · [Escort and yard](Yard.md) · [Kit trials and release](Kits.md)
 
-**REWORK · Phase 1**. Launch Yard. The glade escort succeeded on a third approach. Two independent guards turned back, a ranged attacker followed into its own teeth, and the deep timber bought an exit. Next take Flask's pair to the pan, finish the kit comparisons, look for a hatchet and try a missing yard. Phases 2–5 have not started. Phase 5 active time is zero.
+**PASS · Phase 1** · Launch Line, Assets 2229815b4a98240cada6340c24c0619fc1d96b6b. Try N → Warden, walk southwest, C and a direction at the stone steps, X then Details. Descend with Shift+period. Try the southern turn or skip the cellar and go west on the world map with Shift+comma. Phase 2 next. Use the earned Pan1650 fork on Line and compare Orven's conversation and vouch before editing. Phases 2–5 remain open. Phase 5 active time is zero.
 
 | Journey | Ordinary informed exploration | Guided play | Controlled | Automated | Unverified |
 |---|---|---|---|---|---|
-| A · Clay | Recovered clay, restored well, revisited pan, cooked at oven | Boxed walk, spill and recovery | — | Stale booking, carried access | Replace and use meal |
+| A · Clay | Recovered clay, restored well, revisited pan, cooked at oven. Opposite choice and basin on Flask | Boxed walk, spill and recovery | — | Stale booking, carried access | Replace and use meal |
 | B · Cold harvest | Yard lichen harvest, retreat, second entrance and deep cache | — | — | — | Make and use coating |
 | C · Timber | Shaped a haft, jammed the teeth | Moved a beam, used cache timber | — | Wedge checks | Full journey |
 | D · Light | — | — | — | — | All |

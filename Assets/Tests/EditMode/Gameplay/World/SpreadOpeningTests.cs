@@ -99,6 +99,8 @@ namespace CavesOfOoo.Tests
             Assert.That(Front(lead), Does.Contain("scratching").IgnoreCase.And.Not.Contain("world-map"));
             Assert.That(lead.ToPlainText(), Does.Contain("one stretch south").And.Contain("lichen")
                 .And.Contain("teeth").And.Contain("hatchet"));
+            Assert.That(lead.ToPlainText(), Does.Contain("smith").And.Contain("north of Sill"));
+            Assert.False(manager.CachedZones.ContainsKey(WorldMap.StartingZoneID));
             Assert.False(manager.CachedZones.ContainsKey("Overworld.11.11.0"));
             var cellar = manager.GetZone(GleanersCellarBuilder.ZoneID);
             var doc = ReadSign(cellar, Role(cellar,GleanersCellarBuilder.RoleKey,"notice"));

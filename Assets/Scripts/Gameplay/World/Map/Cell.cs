@@ -153,14 +153,21 @@ namespace CavesOfOoo.Core
         /// first shared one; consolidating those is deliberately left out of
         /// the slice that introduced it.</para>
         /// </summary>
-        public bool BlocksMovement(Entity ignoring = null)
+        public bool BlocksMovement(Entity ignoring = null) => CheckMovement(ignoring, false);
+
+        // For a preview on a disclosed cell. A hidden body must neither
+        // block the observed line nor change the label on a farther target.
+        internal bool VisiblyBlocksMovement(Entity ignoring) => CheckMovement(ignoring, true);
+
+        private bool CheckMovement(Entity ignoring, bool visibleOnly)
         {
             if (IsFoundation) return true;
-            if (MorrowfastSceneRuntime.BlockingOwner(this, ignoring) != null) return true;
+            var owner = MorrowfastSceneRuntime.BlockingOwner(this, ignoring);
+            if (owner != null && (!visibleOnly || ShowsOccupant(owner))) return true;
             for (int i = 0; i < Occupants.Count; i++)
             {
                 var o = Occupants[i];
-                if (o == null || o == ignoring) continue;
+                if (o == null || o == ignoring || (visibleOnly && !ShowsOccupant(o))) continue;
                 if (o.HasTag("Solid")) return true;
                 var physics = o.GetPart<PhysicsPart>();
                 if (physics != null && physics.Solid) return true;
