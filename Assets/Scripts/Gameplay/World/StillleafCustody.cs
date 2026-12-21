@@ -69,11 +69,90 @@ namespace CavesOfOoo.Core
                 && key.GetPart<PhysicsPart>()?.InInventory == drawer.ParentEntity;
         }
 
+        private static bool Claimant(Entity speaker, Entity player, out bool searcher, out Zone zone)
+        {
+            searcher = StillleafArchiveContent.ValidConversation(speaker, player, StillleafArchiveContent.QuillholdZoneId, StillleafArchiveContent.SearcherId, StillleafArchiveContent.SearcherBlueprint, out zone);
+            bool indexer = !searcher && StillleafArchiveContent.ValidConversation(speaker, player, StillleafSaltVault.ZoneId, StillleafSaltVault.IndexerId, StillleafSaltVault.IndexerBlueprint, out zone);
+            return searcher || indexer;
+        }
+
+        // A remembered encounter is evidence of the decision, never of who holds
+        // the original today. The two reports are private and independent.
+        internal static string Recollection(Entity speaker, Entity player, string conversation, string node, string fallback)
+        {
+            if (node != "Start" && node != "Reported" && node != "Noted") return fallback;
+            if (!Claimant(speaker, player, out bool searcher, out _)
+                || conversation != (searcher ? StillleafArchiveContent.ConversationId : StillleafSaltVault.ConversationId))
+                return fallback;
+
+            int decision = player.GetIntProperty(Outcome);
+            if (searcher && decision == OutcomeDelivered)
+                return node == "Start" ? "Hollin turns her little notebook round. 'There's your name. See? Just under Stillleaf.'" : fallback;
+            if (!searcher && decision == OutcomeFiled)
+                return node == "Start" ? "She finds the entry without turning a page. 'You filed it unread. Most people ask for one last look.'" : fallback;
+
+            if (player.GetIntProperty(searcher ? ToldSearcher : ToldIndexer) != 1) return fallback;
+            bool first = node == (searcher ? "Reported" : "Noted");
+            if (!first && node != "Start") return fallback;
+            switch (decision)
+            {
+                case OutcomeDelivered:
+                    return QuillholdEntry(player, first);
+                case OutcomeFiled:
+                    if (!first)
+                        return "Hollin moves a pin to make room for your elbow. 'I put the salt file on my map after you told me.'";
+                    if (player.GetIntProperty(StillleafRegisterPart.Destroyed) == 1)
+                        return "'So it survived Stillleaf and the salt file, only to be lost now.' Hollin reaches for a clean slip.";
+                    if (player.GetIntProperty(StillleafFilePart.Broken) == 1 || CarriedRegister(player) != null)
+                        return "Hollin stops drawing. 'Wait. Start again from the part where you put it in the salt file.'";
+                    return "Hollin pulls the pin out of Stillleaf. 'The salt file, then. Twenty years wondering if that book was real.'";
+                case OutcomeResealed:
+                    if (searcher)
+                        return first
+                            ? "'You turned the key on it?' She reaches for the ink. 'Here, draw me the room.'"
+                            : "Hollin runs a finger down a list of shelf numbers. 'I remember the day you told me about the key.'";
+                    return first
+                        ? "Her pen stops. 'Inside when you turned the key? Good. I can give the keeper an answer.'"
+                        : "She taps a line in her ledger. 'Stillleaf. You turned the key yourself.'";
+                case OutcomeLost:
+                    if (searcher)
+                        return first ? "'Gone?' Hollin folds her map along an old crease. 'Give me a minute.'"
+                                     : "'I kept the map.' Hollin unfolds it. 'Even after you told me about the book.'";
+                    return first ? "'Destroyed.' For once she forgets to blot the page."
+                                 : "Halm opens the ledger at an ink stain. 'The day you told me we'd lost Stillleaf.'";
+                default:
+                    return fallback;
+            }
+        }
+
+        private static string QuillholdEntry(Entity player, bool first)
+        {
+            int terms = player.GetIntProperty(StillleafSaltVault.Terms);
+            if (first)
+                return "She writes 'Quillhold' in a narrow hand. " + (terms switch
+                {
+                    StillleafSaltVault.TermsAgreed => "'And here I am with your promise and an empty place beside the keeper.'",
+                    StillleafSaltVault.TermsBargained => player.GetIntProperty(CoverSeen) == 1
+                        ? "'I'd know that binding anywhere now.'"
+                        : "'You were going to show me first.' She puts the pen down.",
+                    StillleafSaltVault.TermsRefused => "'You did warn me. I was hoping you'd reconsider.'",
+                    _ => "'I have no claim on it. You owed me no book.'"
+                });
+            return "She taps the word 'Quillhold'. " + (terms switch
+            {
+                StillleafSaltVault.TermsAgreed => "'You promised me the book. I kept a place for it.'",
+                StillleafSaltVault.TermsBargained => player.GetIntProperty(CoverSeen) == 1
+                    ? "'I saw the cover. That's my signature there.'"
+                    : "'You promised me a look.' The space for her signature is bare.",
+                StillleafSaltVault.TermsRefused => "'You said no when I asked. I wrote that down too.'",
+                _ => "'You never promised me the book. I would have written it down.'"
+            });
+        }
+
         public static bool CanConversation(Entity speaker, Entity player, string command)
         {
-            bool searcher = StillleafArchiveContent.ValidConversation(speaker, player, StillleafArchiveContent.QuillholdZoneId, StillleafArchiveContent.SearcherId, StillleafArchiveContent.SearcherBlueprint, out var zone);
-            bool indexer = !searcher && StillleafArchiveContent.ValidConversation(speaker, player, StillleafSaltVault.ZoneId, StillleafSaltVault.IndexerId, StillleafSaltVault.IndexerBlueprint, out zone);
-            if (!searcher && !indexer) return false;
+            if (!Claimant(speaker, player, out bool searcher, out var zone)) return false;
+            bool indexer = !searcher;
             int outcome = player.GetIntProperty(Outcome);
             switch (command)
             {

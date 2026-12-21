@@ -14,6 +14,8 @@ namespace CavesOfOoo.Core
         public static string Describe(Entity speaker, Entity listener, string conversation, string node, string fallback)
         {
             if (!TryContext(speaker, listener, conversation, out var zone)) return fallback;
+            if (conversation == StillleafArchiveContent.ConversationId || conversation == StillleafSaltVault.ConversationId)
+                return StillleafCustody.Recollection(speaker, listener, conversation, node, fallback);
             if (conversation == "Shop_Provisioner" && (node == "Start" || node == "LampOil")
                 || conversation == "Shop_Weaponsmith" && node == "Start")
                 return MerchantStockService.ShopReply(speaker, listener, zone, conversation, node) ?? fallback;

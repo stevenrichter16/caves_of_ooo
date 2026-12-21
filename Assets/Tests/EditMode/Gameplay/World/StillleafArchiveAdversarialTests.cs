@@ -356,9 +356,16 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(ClosureState.Refused, StoryletPart.Current.GetClosure(StillleafArchiveContent.QuestId)?.State, "ES.1: a reported loss is a spoken end");
             StringAssert.Contains("Destroyed", string.Join("\n", MessageLog.GetRecent(6)));
             Assert.IsFalse(StillleafCustody.CanConversation(searcher, player, "report"), "told once");
+            Assert.True(ConversationManager.StartConversation(searcher, player));
+            StringAssert.Contains("kept the map", ConversationManager.CurrentText);
+            ConversationManager.EndConversation();
+            Assert.AreEqual("unrelated", FirstHourGuidance.Describe(searcher, player, StillleafSaltVault.ConversationId, "Start", "unrelated"));
             Go(salt, indexer);
             Assert.IsTrue(StillleafArchiveContent.TryConversation(indexer, player, "report"));
             StringAssert.Contains("destroyed", string.Join("\n", MessageLog.GetRecent(6)));
+            Assert.True(ConversationManager.StartConversation(indexer, player));
+            StringAssert.Contains("ink stain", ConversationManager.CurrentText);
+            ConversationManager.EndConversation();
             Assert.AreEqual(0, Rep(StillleafCustody.RecensionFaction)); Assert.AreEqual(0, Rep(StillleafCustody.CurationFaction));
             GoOutsideTheDoor(); CarryKey(); MovementSystem.TryMove(player, vault, 1, 0);
             Assert.IsFalse(StillleafCustody.TryWorldAction(door, player, vault, StillleafCustody.ResealCommand, out _), "nothing left to seal in");
