@@ -112,6 +112,11 @@ namespace CavesOfOoo.Core
                 && Math.Max(Math.Abs(pc.X - sc.X), Math.Abs(pc.Y - sc.Y)) <= 1;
         }
 
+        // Custody can be settled independently after the errand is released.
+        internal static bool CanSeekRegister(Entity player) => player != null
+            && player.GetIntProperty(StillleafCustody.Outcome) == 0
+            && player.GetIntProperty(StillleafRegisterPart.Destroyed) == 0;
+
         public static bool CanConversation(Entity speaker, Entity player, string command)
         {
             if (StillleafCustody.Owns(command)) return StillleafCustody.CanConversation(speaker, player, command);
@@ -120,7 +125,7 @@ namespace CavesOfOoo.Core
             bool active = StoryletPart.Current.IsQuestActive(QuestId);
             switch (command)
             {
-                case "accept": return !active && !StoryletPart.Current.IsQuestCompleted(QuestId);
+                case "accept": return !active && !StoryletPart.Current.IsQuestCompleted(QuestId) && CanSeekRegister(player);
                 case "release": return active;
                 default: return false;
             }
@@ -136,14 +141,8 @@ namespace CavesOfOoo.Core
                 StoryletPart.Current.StartQuest(new QuestState { QuestId = QuestId, CurrentStageIndex = 0, EnteredStageAtTurn = TurnManager.Active?.TickCount ?? 0 });
                 StoryletPart.Current.SetGiver(QuestId, speaker, SettlementRuntime.ActiveZone);
                 player.SetIntProperty(WordsKnown, 1);
-                // SA.5: work done before the errand was taken counts, in order
-                // (mirrors Morrowfast's already-recovered parcel), so the journal
-                // never opens at a stage whose objectives can no longer fire.
-                var journal = StoryletPart.Current;
-                if (player.GetIntProperty(StillleafSaltVault.FileFound) == 1) journal.FinishObjective(QuestId, "file", player);
-                if (StillleafCustody.HasKey(player)) journal.FinishObjective(QuestId, "key", player);
-                if (StillleafCustody.CarriedRegister(player) != null) journal.FinishObjective(QuestId, "register", player);
-                MessageLog.Add("Hollin: 'The keeper of Stillleaf was preserved at the Salt-Vault, six chunks south and one east of here. Pale Curation files its dead by their last words, and the keeper's were these: \"" + LastWords + "\" Say them to an Indexer and the file opens; the key should be filed beside the keeper. Whatever Curation asks for it, hear them out. I want the register found. I have not said what should happen to it after.' [Q] keeps these directions.");
+                RecognizePriorWork(player);
+                MessageLog.Add("Hollin: 'The keeper of Stillleaf was preserved at the Salt-Vault, six stretches south and one east of here. Pale Curation files its dead by their last words, and the keeper's were these: \"" + LastWords + "\" Say them to an Indexer and the file opens; the key should be filed beside the keeper. Whatever Curation asks for it, hear them out. I want the register found. I have not said what should happen to it after.' [Q] keeps these directions.");
             }
             else
             {
@@ -152,6 +151,18 @@ namespace CavesOfOoo.Core
             }
             Diag.Record("quest", "StillleafArchiveApplied", actor: player, target: speaker, payload: new { command, questId = QuestId });
             return true;
+        }
+
+        // Taking the key can precede either the contract or the reading. Only
+        // advance an open journal, in order, and leave custody to the player.
+        internal static void RecognizePriorWork(Entity player)
+        {
+            var journal = StoryletPart.Current;
+            if (player.GetIntProperty(StillleafSaltVault.FileFound) != 1
+                || journal?.GetQuestState(QuestId) is not { } state) return;
+            if (state.CurrentStageIndex == 0) journal.FinishObjective(QuestId, "file", player);
+            if (state.CurrentStageIndex == 1 && StillleafCustody.HasKey(player)) journal.FinishObjective(QuestId, "key", player);
+            if (state.CurrentStageIndex == 2 && StillleafCustody.CarriedRegister(player) != null) journal.FinishObjective(QuestId, "register", player);
         }
 
         private static bool Reject(Entity speaker, Entity player, string command, string reason)

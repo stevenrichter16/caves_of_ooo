@@ -180,7 +180,7 @@
         },
         {
           "ID": "Accepted",
-          "Text": "She writes the line on a scrap of paper and hands it over. 'Keeping is not the same as showing. Those were the keeper's last words, not mine. Head south and east to the Salt-Vault and look for the Indexers at the desks. I'll be right here when you get the register.'",
+          "Text": "Hollin makes you say it back to her. 'Keeping is not the same as showing. Every word, in order. Take that to an Indexer at the Salt-Vault, six stretches south and one east. If you find the register, I'd like to see it.'",
           "AllowEscape": true,
           "Choices": [
             {
@@ -306,7 +306,7 @@
               ]
             },
             {
-              "Text": "About the request you made for the key.",
+              "Text": "What are your terms for the key?",
               "Target": "Request",
               "Predicates": [
                 {
@@ -390,7 +390,7 @@
         },
         {
           "ID": "Index",
-          "Text": "'We file everyone by their last words. Exact sentence. Names repeat, towns move, last words don't. Give me the words and I'll pull the drawer. Give me a name and you're wasting both our mornings.'",
+          "Text": "'We file everyone by their last words. Exact sentence. Names repeat, towns move, last words don't. Give me the words and I'll find the entry. Give me a name and we'll be here all week.'",
           "AllowEscape": true,
           "Choices": [
             {
@@ -409,13 +409,18 @@
         },
         {
           "ID": "File",
-          "Text": "She shuts the ledger on the page. 'Found it. Stillleaf keeper, salt-cured, one iron key shelved beside the body. Status: continuing. We can release the key, but we have a request first. Not a toll. A request.'",
+          "Text": "Her gloved finger stops halfway down the page. 'Keeper of Stillleaf, salt-cured. The inventory lists one iron key. Status: continuing.'",
           "AllowEscape": true,
           "Choices": [
             {
-              "Text": "Name it.",
+              "Text": "What are your terms for the key?",
               "Target": "Request",
-              "Predicates": [],
+              "Predicates": [
+                {
+                  "Key": "IfStillleafArchiveCan",
+                  "Value": "agree"
+                }
+              ],
               "Actions": []
             },
             {
@@ -428,7 +433,7 @@
         },
         {
           "ID": "Request",
-          "Text": "'If you get into Stillleaf, bring the register back here to be filed, not read. Paper falls apart when people pass it around; it belongs in the drawer with its keeper. Say yes and I unlock the box. Say no and the key stays put.'",
+          "Text": "'Not a toll. A request. Bring the register here to be filed, not read. Paper falls apart when people pass it around. Say yes and I unlock the drawer. Say no and the key stays put.'",
           "AllowEscape": true,
           "Choices": [
             {
@@ -502,7 +507,7 @@
         },
         {
           "ID": "Refused",
-          "Text": "'Clear no. Easy to log. The key stays in the drawer; if you change your mind, the words still work.'",
+          "Text": "'Clear no. Easy to log. The key stays in the drawer. If you change your mind, ask me about terms.'",
           "AllowEscape": true,
           "Choices": [
             {

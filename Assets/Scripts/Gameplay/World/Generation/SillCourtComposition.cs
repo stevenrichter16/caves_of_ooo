@@ -83,6 +83,60 @@ namespace CavesOfOoo.Core
         internal bool Protects(Zone zone, int x, int y)
             => ReferenceEquals(zone, attemptZone) && cells.Contains((x,y));
 
+        // Assign the two existing residents after stocking and naming. Drawing
+        // different spawn cells earlier would also change the rest of the town.
+        internal static void PlaceWellResidents(OverworldZoneManager manager, Zone zone)
+        {
+            if (!MatchesSite(manager, zone?.ZoneID) || manager.CachedZones.ContainsKey(ZoneID)) return;
+            var wells = zone.GetReadOnlyEntitiesWithPart<WellSitePart>();
+            if (wells.Count != 1 || zone.GetEntityCell(wells[0]) != zone.GetCell(40, 12)
+                || wells[0].GetPart<WellSitePart>() is not { SettlementId: ZoneID, SiteId: SettlementSiteDefinitions.MainWellSiteId })
+                return;
+
+            // The court reserves both lanes only after the facing shops commit.
+            // Leave them clear, including the arrival immediately beside the well.
+            for (int x = 39; x <= 40; x++)
+            for (int y = 8; y <= 11; y++)
+                if (!zone.GenReservedCells.Contains((x, y)) || zone.GetCell(x, y).BlocksMovement()) return;
+
+            Place("WellKeeper", "WellKeeper_1", 38);
+            Place("Elder", "Elder_Well_1", 41);
+
+            void Place(string role, string dialogue, int x)
+            {
+                Entity resident = null;
+                foreach (var person in zone.GetReadOnlyEntitiesWithPart<ConversationPart>())
+                {
+                    if (person.BlueprintName != role || !person.HasTag("Creature") || person.HasTag("Player")
+                        || person.GetProperty("SettlementId") != ZoneID
+                        || person.GetPart<ConversationPart>()?.ConversationID != dialogue
+                        || person.HasPart<HouseDramaPart>() || person.HasTag("DramaNpcId")) continue;
+                    if (resident != null) return;
+                    resident = person;
+                }
+                if (!WorldResourceActions.ActorCurrent(resident, zone) || resident.HasPart<SpatialFootprintPart>()
+                    || resident.GetPart<BrainPart>() is not { Target: null, PartyLeader: null, InConversation: false } brain
+                    || brain.GoalCount > 0 && brain.PeekGoal() is not BoredGoal) return;
+                for (int y = 10; y >= 9; y--)
+                {
+                    if (ClearGrass(zone, (x, y)) == null || !zone.CanPlaceFootprint(resident, x, y)
+                        || !AIHelpers.HasLineOfSight(zone, 39, 11, x, y)) continue;
+                    if (zone.MoveEntity(resident, x, y)) brain.Stay(x, y);
+                    return;
+                }
+            }
+        }
+
+        static Entity ClearGrass(Zone zone, (int x, int y) p)
+        {
+            var cell = zone.GetCell(p.x, p.y);
+            if (cell == null || cell.IsInterior || zone.GenReservedCells.Contains(p)
+                || zone.TileState.Has(p.x, p.y) || cell.Occupants.Count != 1 || cell.BlocksMovement()) return null;
+            var owner = cell.Occupants[0];
+            return owner.BlueprintName == "Grass" && !owner.HasPart<SpatialFootprintPart>()
+                && zone.GetEntityCell(owner) == cell ? owner : null;
+        }
+
         // The new preferred sites are stricter than generic stamps: even a
         // passable loose object or a nonblocking coating must be left alone.
         bool CaptureClearGround(Zone zone, out Entity[] grass)
@@ -90,13 +144,8 @@ namespace CavesOfOoo.Core
             grass = new Entity[cells.Count];
             for (int i = 0; i < cells.Count; i++)
             {
-                var p = cells[i]; var cell = zone.GetCell(p.x,p.y);
-                if (cell == null || cell.IsInterior || zone.GenReservedCells.Contains(p)
-                    || zone.TileState.Has(p.x,p.y) || cell.Occupants.Count != 1) return false;
-                var owner = cell.Occupants[0];
-                if (owner.BlueprintName != "Grass" || owner.HasPart<SpatialFootprintPart>()
-                    || zone.GetEntityCell(owner) != cell || cell.BlocksMovement()) return false;
-                grass[i] = owner;
+                grass[i] = ClearGrass(zone, cells[i]);
+                if (grass[i] == null) return false;
             }
             return true;
         }

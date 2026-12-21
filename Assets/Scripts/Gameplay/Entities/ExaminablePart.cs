@@ -83,6 +83,13 @@ namespace CavesOfOoo.Core
         public string GetDescriptionText()
         {
             var owner = ParentEntity;
+            if (owner?.HasPart<ReadableDocumentPart>() == true && Concerns.ConcernWorld.Amendment(owner) is string amendment)
+                return amendment;
+            // Older saves printed the password on the sealed file before
+            // the traveler could learn it. Preserve later custody inscriptions.
+            if (owner?.BlueprintName == StillleafSaltVault.CabinetBlueprint && owner.GetPart<ExaminablePart>() == this
+                && Text == "A salt-sealed drawer beside the Indexer's desk, its lead-line pressed into the lid: \"" + StillleafArchiveContent.LastWords + "\" Curation's files open for the words, or not at all.")
+                return "Salt crusts the edge of the drawer. A strip of lead covers the keeper's last words. Ask the Indexer how to look up a file.";
             // The old crop profile quotes the unamended time from seed.
             // Live turns remaining, including compost, belong to DescribeGrowth.
             if (owner?.GetPart<ExaminablePart>() == this && owner.HasPart<CropPart>()

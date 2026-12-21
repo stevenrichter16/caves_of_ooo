@@ -19,6 +19,23 @@ namespace CavesOfOoo.Concerns
     public static class ConcernWorld
     {
         public static string DocumentEntityId(string concernId, string approachId) => "concern:" + concernId + ":" + approachId;
+        // A physical annotation belongs to one placed original, never every
+        // reading copy in the catalog. Looking must not create a settlement.
+        public static string Amendment(Entity page)
+        {
+            if (page?.ID?.StartsWith("concern:", StringComparison.Ordinal) != true
+                || page.SpatialZone is not Zone zone || page.GetPart<ReadableDocumentPart>() is not { } readable
+                || zone.GetEntityCell(page) == null) return null;
+            var parts = page.ID.Split(':');
+            if (parts.Length != 3 || ConcernRegistry.Get(parts[1]) is not { } concern) return null;
+            var read = concern.Approaches.Find(a => a.Id == parts[2])?.Read;
+            if (string.IsNullOrEmpty(read?.AmendmentCondition) || read.Document != readable.DocumentId
+                || ReadableDocumentCatalog.Get(read.Document)?.Blueprint != page.BlueprintName
+                || PlaceSites.ZoneIdOf(read.Place) != zone.ZoneID) return null;
+            return SettlementManager.Current?.HasExistingCondition(PlaceSites.ZoneIdOf(concern.Place), read.AmendmentCondition) == true
+                ? read.Amendment : null;
+        }
+
         /// <summary>Set on every foe a Confront approach places: "concern|approach".</summary>
         public const string FoeProperty = "ConcernFoe";
         static string SiteFact(string concernId, string approachId) => ConcernRegistry.QuestPrefix + concernId + "." + approachId + ".site";

@@ -205,6 +205,8 @@ namespace CavesOfOoo.Concerns
             }
             if (a.HasRead)
             {
+                if (string.IsNullOrWhiteSpace(a.Read.Amendment) != string.IsNullOrWhiteSpace(a.Read.AmendmentCondition))
+                    problems.Add(aw + ": an amendment needs both the text and its local condition");
                 var doc = ReadableDocumentCatalog.Get(a.Read.Document);
                 if (doc == null) problems.Add(aw + ": unknown document '" + a.Read.Document + "'");
                 else if (!Known(doc.Blueprint)) problems.Add(aw + ": the document's blueprint '" + doc.Blueprint + "' does not exist");

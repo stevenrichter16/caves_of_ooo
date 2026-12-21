@@ -448,8 +448,10 @@ namespace CavesOfOoo.Concerns
             if (state != State.Offerable && state != State.Working && state != State.Reportable) return "nothing_to_refuse";
             if (CommittedWork(c) is { } committed) return CommittedWorkRefusal(committed);
             string q = ConcernRegistry.QuestIdFor(id);
-            if (state == State.Offerable) { sp.StartQuest(new QuestState { QuestId = q }); sp.SetGiver(q, speaker, speaker?.SpatialZone); }
-            if (!sp.RefuseQuest(q, listener)) return "refuse_failed";
+            bool refused = state == State.Offerable
+                ? sp.DeclineOffer(q, speaker, listener)
+                : sp.RefuseQuest(q, listener);
+            if (!refused) return "refuse_failed";
             ConversationActions.ExecuteAll(c.Refusal.Effects, speaker, listener);
             var n = Node("refused|" + id, "\"" + c.Refusal.Reply + "\"");
             n.Choices.Add(Back());
@@ -524,6 +526,15 @@ namespace CavesOfOoo.Concerns
             foreach (var item in actor.GetPart<InventoryPart>().Objects)
                 if (item != null && item.BlueprintName == blueprint) return InventoryPart.GetUnitDisplayName(item);
             return SplitWords(blueprint).ToLowerInvariant();
+        }
+
+        // A private reading en route needn't cancel a sealed delivery.
+        // Returning to the issuer's town still permits the reading route.
+        public static bool ReadCanSettle(Entity listener, string cargo)
+        {
+            var (c, a) = Resolve(cargo);
+            return listener != null && a?.HasCarry == true && (PlaceOf(listener) == c.Place
+                || ConcernItems.FindCargo(listener, a.Carry.Item, cargo) == null);
         }
 
         static (ConcernData c, ConcernApproachData a) Resolve(string arg)

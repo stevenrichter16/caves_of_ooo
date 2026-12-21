@@ -206,3 +206,7 @@ Whoever did not receive the record can be told the truth, once, unpaid and unpun
 
 **Publication.** GAME-STATE checkpoint and RELEASE-STABILIZATION R5 entry record the chain as shipped with these bounds; roadmap step 3 is met for one chain — "only then multiply large arcs."
 
+
+## First ten hours · 21 December 2026
+
+Hollin teaches the words out loud. The drawer no longer supplies the answer on inspection. Halm can consult the ledger even when the drawer has been broken. Only an actual locked file with its original key permits terms. An earlier key counts when the journal reaches that objective. An ended custody decision cannot start another search. See [the before and after playthrough](Verification/FirstTenHours/Records.md).

@@ -251,7 +251,12 @@ namespace CavesOfOoo.Core
                     {
                         // The key-based lock contributes its own Unlock action.
                         if (ParentEntity?.GetPart<LockPart>()?.IsLocked != true && ParentEntity?.HasPart<GuestLockerPart>() != true)
-                            actions.AddAction("Unlock", "unlock", "Unlock", 'u', 10);
+                        {
+                            if (StillleafFilePart.IsSealedFile(ParentEntity))
+                                actions.AddDisabled("Unlock", "unlock", "stillleaf-sealed", "The Indexer's salt seal holds the drawer shut.", 'u', 10);
+                            else
+                                actions.AddAction("Unlock", "unlock", "Unlock", 'u', 10);
+                        }
                     }
                     else if (OffersStorageView && LocalPorterReservationPart.Blocks(ParentEntity))
                     {

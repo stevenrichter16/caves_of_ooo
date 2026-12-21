@@ -240,6 +240,8 @@
       "Id": "sill.tithe",
       "Place": "Sill",
       "Owner": "Elder",
+      "PersonalGiver": true,
+      "Greeting": "Do you know the bridge at the bend? I can show you the bend.",
       "Faction": "Villagers",
       "Tier": 1,
       "Title": "The Bridge Money",
@@ -248,6 +250,8 @@
       "Approaches": [
         {
           "Id": "letter",
+          "ReportThanks": "What did the registrar make of my letter? Tell it slow. I'll want it word for word at the dock.",
+          "AfterReport": "Five hands on Gantry's roll and it took the fifth to say it. Nothing owing. My grandmother would've liked to see that.",
           "Kind": "Carry",
           "Label": "Carry the elder's letter about the bridge money to the registrar at Gantry.",
           "Objective": "Carry the elder's letter to the registrar at Gantry",
@@ -268,14 +272,32 @@
         },
         {
           "Id": "roll",
+          "ReportThanks": "Who signed for that bridge? Give me the surveyor's name if there's one to give.",
+          "AfterReport": "A blank where the surveyor should sign. Well, the money stays in Sill. Gantry can come and show us the bridge.",
           "Kind": "Read",
           "Label": "Read the road-tithe roll at Gantry and tell the elder what it says.",
-          "Objective": "Read the road-tithe roll at Gantry",
+          "Objective": "Read Gantry's road-tithe roll and return to Sill with your account",
           "Read": {
             "Document": "gantry-tithe",
+            "AmendmentCondition": "Sill.TitheStruck",
+            "Amendment": "A fifth hand strikes through the last line on the chained roll. ‘No bridge. No surveyor. Nothing owing.’",
             "Place": "Gantry"
           },
-          "Outcome": [
+          "Triggers": [
+            {
+              "Key": "IfFact",
+              "Value": "document_read.gantry-tithe:>=:1"
+            },
+            {
+              "Key": "IfReadCanSettle",
+              "Value": "sill.tithe|letter"
+            },
+            {
+              "Key": "IfFact",
+              "Value": "concern.sill.tithe.pay.done:=:0"
+            }
+          ],
+          "ReportEffects": [
             {
               "Key": "SetPlaceCondition",
               "Value": "Sill:Sill.TitheRefused"
@@ -284,6 +306,8 @@
         },
         {
           "Id": "pay",
+          "ReportThanks": "I counted all thirty twice. I'd feel better about taking them if you sat down for a bit.",
+          "AfterReport": "You bought us a quiet season. Next time Gantry asks, I think I'll send them a drawing of the bend.",
           "Kind": "Settle",
           "Label": "Pay the season's bridge money (30 drams) and keep the peace.",
           "Objective": "Pay Sill's bridge money",

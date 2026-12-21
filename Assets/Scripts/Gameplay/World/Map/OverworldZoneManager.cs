@@ -1343,6 +1343,7 @@ namespace CavesOfOoo.Core
                 if (soddenAccepted) PeatWorksCutterSite.TryInstall(zone, this);
                 CausewaySteamSeam.Install(this, zone);
                 SillSettlingPocket.Install(this, zone);
+                SillCourtComposition.PlaceWellResidents(this, zone);
                 BrineRimStockPart.TryInstall(zone, this);
                 SlipEastLighting.Install(this, zone);
                 sumphold?.InstallCargo(zone);

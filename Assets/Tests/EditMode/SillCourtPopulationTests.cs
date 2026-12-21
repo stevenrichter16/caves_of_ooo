@@ -108,6 +108,100 @@ namespace CavesOfOoo.Tests
             Assert.IsNotEmpty(Owners(zone,"Elder")); Assert.IsNotEmpty(Owners(zone,"WellKeeper")); Assert.IsNotEmpty(Owners(zone,"Farmer"));
         }
 
+        sealed class CourtWitness : OverworldZoneManager
+        {
+            readonly bool blocked;
+            internal Entity[] Residents;
+            internal Cell[] Original;
+            internal string[] Names;
+            internal Entity[][] Stock;
+
+            internal CourtWitness(EntityFactory factory, int seed, bool blocked = false)
+                : base(factory, seed, activate: false) { this.blocked = blocked; }
+
+            protected override bool CommitGeneratedZone(Zone zone, string id)
+            {
+                if (id == Sill)
+                {
+                    Residents = new[] { "Elder", "WellKeeper" }.Select(role => Owners(zone, role)
+                        .Single(e => e.GetProperty("SettlementId") == Sill
+                            && e.GetPart<ConversationPart>()?.ConversationID == (role == "Elder" ? "Elder_Well_1" : "WellKeeper_1"))).ToArray();
+                    Original = Residents.Select(e => zone.GetEntityCell(e)).ToArray();
+                    Names = Residents.Select(e => e.GetDisplayName()).ToArray();
+                    Stock = Residents.Select(e => DensityLootTestScope.Gear(e).ToArray()).ToArray();
+                    if (blocked)
+                    {
+                        // Leave two tempting openings, one coated and one with a loose object.
+                        for (int x = 36; x <= 44; x++)
+                        for (int y = 8; y <= 15; y++)
+                            if (y != 10 || x != 38 && x != 41) zone.GenReservedCells.Add((x, y));
+                        zone.TileState.WriteCoating(38, 10, "water", 4);
+                        Assert.True(zone.AddEntity(Factory.CreateEntity("FireClay"), 41, 10));
+                    }
+                }
+                return base.CommitGeneratedZone(zone, id);
+            }
+        }
+
+        [TestCase(64)] [TestCase(196660964)]
+        public void SillWellCourtHasTheOriginalKeeperAndElderWithinSightOnArrival(int seed)
+        {
+            scope.Seed(seed);
+            var manager = new CourtWitness(scope.Factory, seed);
+            var town = manager.GetZone(Sill);
+            FacingPair(town);
+            var reachable = Reachable(town, 40, 11);
+            var inlet = town.GetEntityCell(One(town, SettlingDeposit));
+            Assert.True(reachable[inlet.X, inlet.Y - 1], "Keep the actual settling pocket accessible.");
+            Assert.False(town.GetCell(inlet.X - 1, inlet.Y - 1).BlocksMovement(), "Keep its outlet clear.");
+            foreach (var p in Aprons) Assert.True(reachable[p.x, p.y], "Keep the shop aprons accessible.");
+            for (int y = 8; y <= 11; y++)
+            for (int x = 39; x <= 40; x++)
+                Assert.False(town.GetCell(x, y).BlocksMovement(), "Keep the whole two-wide approach open.");
+
+            var surface = manager.GetZone(WorldMap.WorldMapZoneID);
+            var traveler = scope.Factory.CreateEntity("Player");
+            var (mx, my) = WorldMap.WorldCellToZoneCell(10, 10);
+            Assert.True(surface.AddEntity(traveler, mx, my));
+            var arrival = WorldMapTraversal.Descend(traveler, surface, manager);
+            Assert.True(arrival.Success);
+            Assert.AreSame(town, arrival.NewZone);
+            Assert.AreEqual((39, 11), town.GetEntityPosition(traveler));
+            for (int i = 0; i < manager.Residents.Length; i++)
+            {
+                var person = manager.Residents[i];
+                var at = town.GetEntityCell(person);
+                Assert.NotNull(at);
+                Assert.AreEqual(manager.Names[i], person.GetDisplayName());
+                CollectionAssert.AreEquivalent(manager.Stock[i], DensityLootTestScope.Gear(person));
+                Assert.LessOrEqual(AIHelpers.ChebyshevDistance(at.X, at.Y, 40, 12), 3, person.BlueprintName);
+                Assert.True(AIHelpers.HasLineOfSight(town, arrival.NewPlayerX, arrival.NewPlayerY, at.X, at.Y));
+                Assert.True(TradePosts.Stances(person).Any(p => reachable[p.X, p.Y]));
+                var brain = person.GetPart<BrainPart>();
+                Assert.True(brain.Staying);
+                Assert.AreEqual((at.X, at.Y), (brain.StartingCellX, brain.StartingCellY));
+                Assert.True(person.HasTag("AllowIdleBehavior"), "Keep the residents' normal furniture use.");
+            }
+
+            var keeper = manager.Residents[1];
+            Assert.True(town.MoveEntity(keeper, 40, 10));
+            var displaced = Snapshot(town);
+            Assert.AreSame(town, manager.GetZone(Sill));
+            Assert.AreEqual(displaced, Snapshot(town), "Returning must not reposition someone away from work.");
+        }
+
+        [Test]
+        public void SillWellCourtLeavesObstructedGroundAndOriginalHomesAlone()
+        {
+            scope.Seed(64);
+            var manager = new CourtWitness(scope.Factory, 64, blocked: true);
+            var town = manager.GetZone(Sill);
+            Assert.True(town.TileState.HasCoating(38, 10, "water"));
+            Assert.True(Has(town, 41, 10, "FireClay"));
+            for (int i = 0; i < manager.Residents.Length; i++)
+                Assert.AreSame(manager.Original[i], town.GetEntityCell(manager.Residents[i]));
+        }
+
         [TestCase(false)] [TestCase(true)]
         public void SillAidBelongsToTheOrdinaryResidentAcrossWorldRebuild(bool restore)
         {

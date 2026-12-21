@@ -1295,6 +1295,94 @@ namespace CavesOfOoo.Tests
             Assert.True(Enumerable.Range(0, 4).Any(i => PlaceConsequences.LineFor(GantryZone, i).Contains("Sill's well runs clear")), "both pieces of news are told");
         }
 
+        [Test]
+        public void BridgeMoneyReadingTheRollDoesNotSpeakForSill()
+        {
+            const string id = "sill.tithe";
+            var sill = Place(SillZone, "Elder");
+            var elder = Who(sill, "Elder");
+            storylets.StartQuest(new QuestState { QuestId = ConcernRegistry.QuestIdFor("sill.well") });
+            Assert.True(storylets.CompleteQuest(ConcernRegistry.QuestIdFor("sill.well")));
+            Assert.IsNull(ConcernConversation.Accept(elder, player, id));
+
+            var gantry = Place(GantryZone, "GantryRegistrar");
+            ConcernWorld.OnZoneEntered(player, gantry);
+            var roll = Who(gantry, "GantryTitheRoll");
+            var at = gantry.GetEntityPosition(roll);
+            Assert.True(gantry.MoveEntity(player, at.x - 1, at.y));
+            Assert.True(roll.GetPart<ReadableDocumentPart>().TryRead(player, gantry));
+            Tick();
+            Assert.AreEqual(2, Approach(id));
+            Assert.False(Holds(SillZone, "Sill.TitheRefused"), "The elder has not heard what the roll says.");
+
+            MoveTo(sill);
+            Assert.True(sill.MoveEntity(player, 11, 10));
+            Assert.IsNull(ConcernConversation.Report(elder, player, id));
+            Assert.True(Holds(SillZone, "Sill.TitheRefused"));
+            Assert.False(Holds(SillZone, "Sill.TitheStruck"));
+            Assert.False(Holds(SillZone, "Sill.TithePaid"));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void BridgeMoneyTheRegistrarsFifthHandStaysOnTheActualRoll(bool readFirst)
+        {
+            const string id = "sill.tithe", cargo = id + "|letter";
+            var sill = Place(SillZone, "Elder");
+            var elder = Who(sill, "Elder");
+            storylets.StartQuest(new QuestState { QuestId = ConcernRegistry.QuestIdFor("sill.well") });
+            Assert.True(storylets.CompleteQuest(ConcernRegistry.QuestIdFor("sill.well")));
+            Assert.IsNull(ConcernConversation.Accept(elder, player, id));
+            Assert.IsNull(ConcernConversation.IssueCargo(elder, player, cargo));
+
+            var gantry = Place(GantryZone, "GantryRegistrar");
+            ConcernWorld.OnZoneEntered(player, gantry);
+            var roll = Who(gantry, "GantryTitheRoll");
+            var at = gantry.GetEntityCell(roll);
+            at.IsVisible = at.Explored = true;
+            string Examine() => roll.GetPart<ExaminablePart>().BuildWorldExamineLine(gantry, at, player);
+            string Read(Entity page)
+            {
+                while (MessageLog.HasPendingAnnouncement) MessageLog.ConsumeAnnouncement();
+                Assert.True(page.GetPart<ReadableDocumentPart>().TryRead(player, gantry));
+                return MessageLog.ConsumeAnnouncement();
+            }
+            Assert.True(gantry.MoveEntity(player, at.X - 1, at.Y));
+            Assert.That(Examine(), Does.Not.Contain("fifth").IgnoreCase);
+            if (readFirst)
+            {
+                Assert.That(Read(roll), Does.Contain("owing").IgnoreCase);
+                Tick();
+            }
+
+            Assert.True(gantry.MoveEntity(player, 11, 10));
+            var registrar = Who(gantry, "GantryRegistrar");
+            foreach (var actor in new[] { player, registrar })
+                gantry.GetEntityCell(actor).IsVisible = gantry.GetEntityCell(actor).Explored = true;
+            Assert.True(ConversationManager.StartConversation(registrar, player));
+            int deliver = ConversationManager.VisibleChoices.ToList().FindIndex(choice =>
+                choice.GetAction(ConcernConversation.DeliverCargoAction) == cargo);
+            Assert.GreaterOrEqual(deliver, 0, "Reading the roll should leave the elder's sealed letter deliverable.");
+            Assert.True(ConversationManager.SelectChoice(deliver));
+            ConversationManager.EndConversation();
+            Assert.IsNull(ConcernItems.FindCargo(player, "SealedLetter", cargo));
+            Tick();
+            Assert.AreEqual(1, Approach(id));
+            Assert.True(Holds(SillZone, "Sill.TitheStruck"));
+
+            Assert.True(gantry.MoveEntity(player, at.X - 1, at.Y));
+            string revised = Read(roll);
+            Assert.That(revised, Does.Contain("fifth").IgnoreCase);
+            Assert.That(revised, Does.Match(@"(?i)no tithe|nothing (?:owing|owed|due)|struck|no longer owe"));
+            Assert.That(Examine(), Does.Contain("fifth").IgnoreCase);
+            var copy = factory.CreateEntity("GantryTitheRoll");
+            Assert.True(gantry.AddEntity(copy, at.X - 2, at.Y));
+            Assert.That(Read(copy), Does.Not.Contain("fifth").IgnoreCase);
+            MoveTo(sill);
+            Assert.IsNull(ConcernConversation.Report(elder, player, id));
+            Assert.False(Holds(SillZone, "Sill.TitheRefused"));
+        }
+
         [Test] public void PayingTheBridgeMoneyCostsItAndChangesNothingElse()
         {
             var sill = Place(SillZone, "Elder"); var elder = Who(sill, "Elder");
@@ -1826,6 +1914,84 @@ namespace CavesOfOoo.Tests
                 Assert.That(node.Text, Does.Contain("10 drams").IgnoreCase);
                 Assert.That(node.Text, Does.Contain("40 XP").IgnoreCase);
             }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void MarrowstyePamphletOnlyBecomesNewsWhenReported(bool refuse)
+        {
+            const string id = "marrowstye.wing";
+            var marrow = Place(MarrowZone, "CurationIntakeFiler");
+            var filer = Who(marrow, "CurationIntakeFiler");
+            Assert.IsNull(ConcernConversation.Accept(filer, player, id));
+            ReadPlaced(marrow, "codex-08");
+            Tick();
+            Assert.AreEqual(1, Approach(id));
+            Assert.False(Holds(MarrowZone, "Marrowstye.TenantsNamed"), "Only the reader knows so far.");
+            Assert.IsNull(PlaceConsequences.LineFor(MarrowZone));
+            Assert.IsNull(PlaceConsequences.LineFor(VaultZone));
+
+            Assert.True(marrow.MoveEntity(player, 11, 10));
+            int purse = TradeSystem.GetDrams(player);
+            if (refuse)
+            {
+                Assert.IsNull(ConcernConversation.Refuse(filer, player, id));
+                Assert.AreEqual(ClosureState.Refused, storylets.GetClosure(ConcernRegistry.QuestIdFor(id)).State);
+                Tick();
+                Assert.IsNotNull(ConcernConversation.Report(filer, player, id));
+                Assert.False(Holds(MarrowZone, "Marrowstye.TenantsNamed"));
+                Assert.IsNull(PlaceConsequences.LineFor(VaultZone));
+                Assert.AreEqual(purse, TradeSystem.GetDrams(player));
+            }
+            else
+            {
+                var report = ConcernConversation.BuildNode("report|" + id, filer, player);
+                Assert.NotNull(report);
+                Assert.False(Holds(MarrowZone, "Marrowstye.TenantsNamed"), "Previewing the report commits nothing.");
+                Take(filer, report, "Report what I read");
+                Assert.True(Holds(MarrowZone, "Marrowstye.TenantsNamed"));
+                StringAssert.Contains("Catcher", PlaceConsequences.LineFor(MarrowZone));
+                StringAssert.Contains("Catcher", PlaceConsequences.LineFor(VaultZone));
+                Assert.IsNotNull(ConcernConversation.Report(filer, player, id));
+                Assert.AreEqual(purse + ConcernRegistry.Get(id).Reward.Drams, TradeSystem.GetDrams(player));
+            }
+            Assert.False(Holds(MarrowZone, "Marrowstye.CardsVoided"), "No cards were handed to the indexer.");
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void MarrowstyeRulingSurvivesReadingThePamphletOnTheSameTurn(bool readFirst)
+        {
+            const string id = "marrowstye.wing", cargo = id + "|cards";
+            var marrow = Place(MarrowZone, "CurationIntakeFiler");
+            var filer = Who(marrow, "CurationIntakeFiler");
+            Assert.IsNull(ConcernConversation.Accept(filer, player, id));
+            Assert.IsNull(ConcernConversation.IssueCargo(filer, player, cargo));
+            var pamphlet = Who(marrow, "Codex08");
+            var at = marrow.GetEntityPosition(pamphlet);
+            Assert.True(marrow.MoveEntity(player, at.x, at.y));
+            Assert.True(InventorySystem.Pickup(player, pamphlet, marrow));
+            Tick();
+            Assert.AreEqual(0, Approach(id), "Carrying a pamphlet is not reading it.");
+
+            var vault = Place(VaultZone, "StillleafIndexer");
+            Assert.True(vault.MoveEntity(player, 11, 10));
+            var indexer = Who(vault, "StillleafIndexer");
+            var page = pamphlet.GetPart<ReadableDocumentPart>();
+            if (readFirst) Assert.True(page.TryRead(player, vault));
+            Assert.IsNull(ConcernConversation.DeliverCargo(indexer, player, cargo));
+            Assert.IsNull(ConcernItems.FindCargo(player, "SealedParcel", cargo));
+            if (!readFirst) Assert.True(page.TryRead(player, vault));
+            Tick();
+            Assert.AreEqual(2, Approach(id), "The indexer has already accepted the cards and issued a ruling.");
+            Assert.True(Holds(MarrowZone, "Marrowstye.CardsVoided"));
+            Assert.False(Holds(MarrowZone, "Marrowstye.TenantsNamed"));
+
+            MoveTo(marrow);
+            Assert.True(marrow.MoveEntity(player, 11, 10));
+            Assert.IsNull(ConcernConversation.Report(filer, player, id));
+            Assert.False(Holds(MarrowZone, "Marrowstye.TenantsNamed"), "Report only the approach that settled the case.");
+            Assert.True(Holds(MarrowZone, "Marrowstye.CardsVoided"));
         }
 
         [Test] public void MarrowstyesCardsAreRuledVoidAtTheSaltVault()

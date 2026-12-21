@@ -1,10 +1,10 @@
 # First ten hours
 
-[Assignment and gates](../../caves-of-ooo-first-ten-hours-agent-prompt.md) · [Phase 1 field notes](Phase1.md) · [Escort and yard](Yard.md) · [Kit trials and release](Kits.md) · [The tied row](Seed.md) · [The copy and the catch](Tine.md) · [Sella](Shelter.md) · [Sill](Sill.md)
+[Assignment and gates](../../caves-of-ooo-first-ten-hours-agent-prompt.md) · [Phase 1 field notes](Phase1.md) · [Escort and yard](Yard.md) · [Kit trials and release](Kits.md) · [The tied row](Seed.md) · [The copy and the catch](Tine.md) · [Sella](Shelter.md) · [Sill](Sill.md) · [Four hands](Records.md)
 
 **PASS · Phase 1** · Launch Line at dbdf8327b59d34487d81593c449d962b5fefe7d5, Assets 2229815b4a98240cada6340c24c0619fc1d96b6b. Try N → Warden, walk southwest, C and a direction at the stone steps, X then Details. Descend with Shift+period. Try the southern turn or skip the cellar and go west on the world map with Shift+comma.
 
-**REWORK · Phase 2** · Inlet on 513b69f3f, tested Assets f743f665aa93cb058ee9c30b831f999eb9e4af91. Both clay routes, Tine, Sella, Sill shop exchange and paid well done. C at the well for people in sight, or go north to the court. Next test fresh placement, the sand repair, the bridge and both records routes. Head24659 before the bridge, YardNight23099 and File24079 for before comparisons, West2990 before taking Hollin’s work. Keep Parcel3870 for injury. Phases 3–5 have not started. Phase 5 active time is zero.
+**REWORK · Phase 2** · Margin on 16031f092, tested Assets 7ef63a02eb5c1bbb4e306efb0bb43014b2dedb1e. Both clay routes, Tine, Sella, Sill shop exchange, hand and paid repair, bridge letter, both Marrowstye reports, Hollin and Teodra played. Try west one on the map, C southeast at the well. Next repeat the new hand offer from Manual120, drain the inlet from Court90, try the desk on foot from Words3120, follow the local smith and porter and replay the early outing. Keep Pledge3560, Visit3620, Parcel3870. Phases 3–5 have not started. Phase 5 active time is zero.
 
 | Journey | Ordinary informed exploration | Guided play | Controlled | Automated | Unverified |
 |---|---|---|---|---|---|
@@ -13,7 +13,7 @@
 | C · Timber | Shaped a haft, jammed the teeth | Moved a beam, used cache timber | — | Wedge checks | Full journey |
 | D · Light | — | — | — | — | All |
 | E · Shelter | — | — | — | — | All |
-| F · Records | — | Quillhold reading, spoke to Hollin, Sill first sound and bridge offer | — | Giver, report | Custody, remaining route |
+| F · Records | — | Quillhold reading, Sill sound, fifth hand, both rulings, words and key both orders | — | Giver, report, terminal custody | Register, remaining route |
 
 ## Reproduce a private Mac playtest
 

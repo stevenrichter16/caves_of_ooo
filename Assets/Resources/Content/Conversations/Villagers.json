@@ -451,7 +451,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Morning. Come on in — what's on your mind about the village?",
+          "Text": "Give me a moment. What's on your mind about the village?",
           "Choices": [
             {
               "Text": "Do you have any records about repairing the well?",
@@ -678,7 +678,7 @@
         },
         {
           "ID": "LanternHint",
-          "Text": "Here, take the old warden's lantern oil recipe. You'll need one flask of ward oil. Try a village merchant or brew it at a still. Take both the oil and the recipe to the warden — and if you just need light tonight, there's a kindle spell-book in the village chest.",
+          "Text": "Here, take the old warden's lantern oil recipe. You'll need one flask of ward oil. Try a village merchant or brew it at a still. Take both the oil and the recipe to the warden — and if you just need light tonight, I left a kindle spell-book in the village chest.",
           "Choices": [
             {
               "Text": "I'll take the recipe.",
@@ -749,7 +749,7 @@
         },
         {
           "ID": "AlreadyGaveManual",
-          "Text": "You've got the manual already. Grab a pouch of silver sand and head over to the well-keeper whenever you're ready to mend the ring.",
+          "Text": "I gave you the builders' manual. Bring it and one pouch of silver sand to the well-keeper to mend the ring.",
           "Choices": [
             {
               "Text": "Understood.",

@@ -116,6 +116,49 @@ namespace CavesOfOoo.Tests
         //   File at the Salt-Vault
         // ════════════════════════════════════════════════════════════
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TheSaltFileExplainsItsSealWithoutOfferingADeadUnlockCommand(bool filed)
+        {
+            var drawer = cabinet.GetPart<ContainerPart>();
+            var at = salt.GetEntityCell(cabinet);
+            at.IsVisible = at.Explored = true;
+            var key = drawer.Contents.Single();
+            if (filed)
+            {
+                Go(quillhold, searcher);
+                Assert.True(StillleafArchiveContent.TryConversation(searcher, player, "accept"));
+                Go(salt, indexer);
+                Assert.True(StillleafSaltVault.TryConversation(indexer, player, "retrieve"));
+                Assert.True(StillleafSaltVault.TryConversation(indexer, player, "refuse"));
+                Assert.True(StillleafSaltVault.TryConversation(indexer, player, "bargain"));
+                Go(salt, cabinet);
+                var open = WorldMenuLayout.Target(cabinet, at, player);
+                Assert.True(open.Any(a => a.Command == "OpenContainer" && !a.IsDisabled));
+                Assert.False(open.Any(a => a.Name == "Unlock"));
+                Assert.True(InventorySystem.ExecuteCommand(new TakeFromContainerCommand(cabinet, key), player, salt).Success);
+                CarryRegister();
+                Go(salt, indexer);
+                Assert.True(StillleafCustody.TryConversation(indexer, player, "file"));
+            }
+
+            Go(salt, cabinet);
+            Assert.True(drawer.Locked);
+            var rows = WorldMenuLayout.Target(cabinet, at, player);
+            Assert.False(rows.Any(a => a.Command == "Unlock" || a.Command == "OpenContainer"));
+            var row = rows.Single(a => a.Name == "Unlock");
+            Assert.True(row.IsDisabled);
+            Assert.AreEqual('u', row.Key);
+            Assert.That(row.DisabledReason, Does.Contain("seal").IgnoreCase);
+            Assert.That(row.DisabledReason, Does.Not.Contain(StillleafArchiveContent.LastWords));
+            CavesOfOoo.Rendering.WorldActionMenuUI.ReportDisabled(row);
+            StringAssert.Contains(row.DisabledReason, MessageLog.GetRecent(1).Last());
+            Assert.True(drawer.Locked);
+            Assert.AreSame(filed ? register : key, drawer.Contents.Single());
+            Assert.AreEqual(filed ? StillleafCustody.OutcomeFiled : 0, player.GetIntProperty(StillleafCustody.Outcome));
+            if (!filed) Assert.Zero(player.GetIntProperty(StillleafArchiveContent.WordsKnown));
+        }
+
         [Test]
         public void FileAtTheSaltVault_LocksTheRegisterBesideItsKeeper_PaysCuration_AndCompletesTheJournal()
         {

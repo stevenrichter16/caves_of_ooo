@@ -154,6 +154,63 @@ namespace CavesOfOoo.Tests
             Assert.False(Has("Is something wrong here?"));
         }
 
+        sealed class RefusalWitness : Part
+        {
+            public override string Name => "RefusalWitness";
+            public string QuestId, GiverAtRefusal;
+            public readonly List<string> Events = new List<string>();
+            public override bool WantEvent(int eventID) => true;
+            public override bool HandleEvent(GameEvent e)
+            {
+                if ((e.ID == "QuestStarted" || e.ID == "QuestRefused") && e.GetStringParameter("QuestId") == QuestId)
+                {
+                    Events.Add(e.ID);
+                    if (e.ID == "QuestRefused") GiverAtRefusal = StoryletPart.Current.GetClosure(QuestId)?.GiverId;
+                }
+                return true;
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void RefusingTheDisusedWingOnlySignalsAcceptanceIfActuallyTaken(bool accepted)
+        {
+            const string id = "marrowstye.wing";
+            string q = ConcernRegistry.QuestIdFor(id);
+            var zone = new Zone(MarrowstyeCompositionPlan.ZoneID);
+            var filer = factory.CreateEntity("CurationIntakeFiler");
+            Assert.True(sill.RemoveEntity(player));
+            Assert.True(zone.AddEntity(player, 10, 10));
+            Assert.True(zone.AddEntity(filer, 11, 10));
+            var witness = new RefusalWitness { QuestId = q };
+            player.AddPart(witness);
+
+            Talk(filer);
+            ConversationManager.SelectChoice(Index("Is something wrong here?"));
+            if (accepted)
+            {
+                ConversationManager.SelectChoice(Index("I'll see to it."));
+                ConversationManager.SelectChoice(Index("About the disused wing"));
+                ConversationManager.SelectChoice(Index("giving this up"));
+            }
+            else ConversationManager.SelectChoice(Index("I can't take this on"));
+
+            StringAssert.Contains(ConcernRegistry.Get(id).Refusal.Reply, ConversationManager.CurrentText);
+            Assert.AreEqual("nothing_to_refuse", ConcernConversation.Refuse(filer, player, id));
+            Assert.False(storylets.IsQuestActive(q) || storylets.IsQuestFailed(q) || storylets.IsQuestCompleted(q));
+            var entry = storylets.GetClosure(q);
+            Assert.AreEqual(ClosureState.Refused, entry.State);
+            Assert.True(entry.Spoken && entry.EndedTurn >= 0 && storylets.ReadLedger().Clean);
+            Assert.AreEqual(filer.ID, witness.GiverAtRefusal);
+            Assert.AreEqual(filer.GetDisplayName(), entry.GiverName);
+            Assert.AreEqual(zone.ZoneID, entry.Where);
+            CollectionAssert.AreEqual(accepted ? new[] { "QuestStarted", "QuestRefused" } : new[] { "QuestRefused" }, witness.Events);
+            Assert.AreEqual(accepted ? 1 : 0, DiagQuery.Apply(new DiagQuery.Filter { Category = "closure", Kind = "Undertaken", Limit = 5 }).Records.Count);
+            var messages = MessageLog.GetMessages().Where(m => m.Contains("The Disused Wing")).ToList();
+            Assert.AreEqual(accepted ? 1 : 0, messages.Count(m => m.Contains("Quest accepted")));
+            Assert.True(messages.Any(m => accepted ? m.Contains("Ended aloud") : m.ToLowerInvariant().Contains("declin")));
+        }
+
         [Test] public void RefusingAloudEndsItRefusedAndItIsNotOfferedAgain()
         {
             Talk(keeper); ConversationManager.SelectChoice(Index("Is something wrong here?"));

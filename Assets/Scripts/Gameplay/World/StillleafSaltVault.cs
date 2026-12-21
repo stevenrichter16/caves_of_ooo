@@ -157,14 +157,19 @@ namespace CavesOfOoo.Core
         {
             if (!StillleafArchiveContent.ValidConversation(speaker, player, ZoneId, IndexerId, IndexerBlueprint, out var zone)) return false;
             bool found = player.GetIntProperty(FileFound) == 1;
-            int terms = player.GetIntProperty(Terms);
+            // The ledger survives a broken drawer. Releasing a key still
+            // requires the actual key in the locked file.
+            if (command == "retrieve") return player.GetIntProperty(StillleafArchiveContent.WordsKnown) == 1 && !found;
             var cabinet = FindCabinet(zone);
-            bool locked = cabinet?.GetPart<ContainerPart>()?.Locked == true;
+            if (!found || player.GetIntProperty(StillleafCustody.Outcome) != 0
+                || cabinet?.BlueprintName != CabinetBlueprint || cabinet.GetPart<ContainerPart>() is not { Locked: true } drawer
+                || !drawer.Contents.Exists(key => key?.ID == KeyId && key.BlueprintName == StillleafArchive.KeyBlueprint
+                    && key.GetPart<KeyPart>()?.KeyId == SealedLibraryBuilder.KeyID)) return false;
+            int terms = player.GetIntProperty(Terms);
             switch (command)
             {
-                case "retrieve": return player.GetIntProperty(StillleafArchiveContent.WordsKnown) == 1 && !found;
-                case "agree": case "bargain": return found && locked && terms != TermsAgreed && terms != TermsBargained;
-                case "refuse": return found && locked && terms == 0;
+                case "agree": case "bargain": return terms != TermsAgreed && terms != TermsBargained;
+                case "refuse": return terms == 0;
                 default: return false;
             }
         }
@@ -177,10 +182,9 @@ namespace CavesOfOoo.Core
             {
                 case "retrieve":
                     player.SetIntProperty(FileFound, 1);
-                    // The journal advances only if the errand is open at its first stage.
-                    if (StoryletPart.Current.IsQuestActive(StillleafArchiveContent.QuestId))
-                        StoryletPart.Current.FinishObjective(StillleafArchiveContent.QuestId, "file", player);
-                    MessageLog.Add("Halm runs a gloved finger down a column and stops. 'Entered: \"" + StillleafArchiveContent.LastWords + "\" Keeper, Stillleaf; salt-cured; effects: one iron key, filed beside. Status: continuing.'");
+                    StillleafArchiveContent.RecognizePriorWork(player);
+                    string note = CanConversation(speaker, player, "agree") ? "" : " I have no key to release.";
+                    MessageLog.Add($"Halm reads, '\"{StillleafArchiveContent.LastWords}\" Keeper of Stillleaf. One iron key listed. Status: continuing.{note}'");
                     break;
                 case "agree":
                 case "bargain":
@@ -193,7 +197,7 @@ namespace CavesOfOoo.Core
                     break;
                 default:
                     player.SetIntProperty(Terms, TermsRefused);
-                    MessageLog.Add("Halm: 'Refused, and filed as refused. A clean no. The key stays with its keeper; the words will still open the file if you return.'");
+                    MessageLog.Add("Halm: 'Refused, and filed as refused. A clean no. The key stays with its keeper. If you return, ask me about terms.'");
                     break;
             }
             Diag.Record("quest", "StillleafArchiveApplied", actor: player, target: speaker, payload: new { command, questId = StillleafArchiveContent.QuestId });

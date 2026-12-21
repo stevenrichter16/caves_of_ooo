@@ -139,9 +139,17 @@ namespace CavesOfOoo.Core
                     ? "Hollin: 'Destroyed.' She closes the survey map. 'Then the shelf-marks are all that is left of it, and they were all I had before. That is not your debt. It is only a loss, and the Searchers have kept those before.'"
                     : "Halm: 'Entered: register, destroyed; keeper's file remains open. Status: continuing. The Curation does not grieve on the record. Off it, I would have liked to hold that one.'";
             if (!searcher && brokeTheFile)
-                return outcome == OutcomeResealed
-                    ? "Halm: 'Entered: register sealed in place; salt file broken by the bearer. Correct by other means, and by force. Both are on the record.'"
-                    : "Halm: 'Entered: register at Quillhold; salt file broken by the bearer. Nothing was promised, because nothing was asked; you saw to that. The breakage is filed by name.'";
+            {
+                string termsEntry = terms switch
+                {
+                    StillleafSaltVault.TermsAgreed => "You agreed to file it here.",
+                    StillleafSaltVault.TermsBargained => "You promised to bring it here. Custody not promised.",
+                    StillleafSaltVault.TermsRefused => "You declined my request.",
+                    _ => "No terms entered."
+                };
+                string location = outcome == OutcomeResealed ? "sealed in place" : "at Quillhold";
+                return $"Halm: 'Register {location}. {termsEntry} Salt file broken by the bearer. All three entries stand.'";
+            }
             if (searcher)
                 return outcome == OutcomeFiled
                     ? "Hollin: 'Filed beside its keeper, unread. Then the shelf-marks were true and the library is real, and that is more than the Searchers had yesterday. I said I would pay for the record. I will not pay for its absence, and I will not pretend you owed it to me.'"

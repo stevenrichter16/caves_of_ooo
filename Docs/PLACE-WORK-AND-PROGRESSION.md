@@ -1354,3 +1354,7 @@ the fishing village in the existing geography, and the Concord contract
 follows its ordinary exchange and obligations.
 [Geography](../Lore/History/02_Geography.md) · [Concord](../Lore/Factions/04_SaccharineConcord.md)
 [Verification](Verification/MachineSystems/TineWeirStock20261125/README.md)
+
+## First ten hours · 21 December 2026
+
+Sill and Marrowstye distinguish private reading from news reported to the original giver. The two approaches use ReportEffects for the latter. A marked outgoing delivery remains possible after reading en route. A registrar's amendment appears on the actual chained roll only. The handover and payment still commit at their source. On new Sill courts with a clear approach the two existing well residents can start on dry ground beside the well. See [the playthrough](Verification/FirstTenHours/Records.md).

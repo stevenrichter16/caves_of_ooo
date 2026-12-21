@@ -2,6 +2,12 @@ using CavesOfOoo.Core;
 
 namespace CavesOfOoo.Storylets
 {
+    /// <summary>Optional, read-only veto on a fresh offer by an owner's parts.</summary>
+    internal interface IQuestOfferGuard
+    {
+        bool AllowsOffer(string quest, Entity player);
+    }
+
     /// <summary>
     /// Quest-giver discoverability beacon. On the <c>"Render"</c> event the
     /// ZoneRenderer fires per cell (it reads the event's <c>ColorString</c>
@@ -19,8 +25,7 @@ namespace CavesOfOoo.Storylets
     /// and ongoing markers, without replacing the NPC's themed material.</para>
     ///
     /// <para>Placed on quest-giver (offerer) NPCs by VillagePopulationBuilder.
-    /// The handler is allocation-free and only does dict/set lookups, so it is
-    /// safe on the per-cell render path.</para>
+    /// The per-cell handler and offer guards must stay allocation-free.</para>
     /// </summary>
     public class QuestBeaconPart : Part
     {
@@ -33,6 +38,19 @@ namespace CavesOfOoo.Storylets
         /// Bright yellow — a recognizable "quest available" highlight.</summary>
         public string AvailableColor = "&Y";
 
+        internal QuestCueState CueState(StoryletPart journal, Entity player)
+        {
+            if (journal.IsQuestCompleted(Quest)) return QuestCueState.None;
+            if (journal.IsQuestActive(Quest)) return QuestCueState.Active;
+
+            var parts = ParentEntity?.Parts;
+            if (parts != null)
+                foreach (var part in parts)
+                    if (part is IQuestOfferGuard guard && !guard.AllowsOffer(Quest, player))
+                        return QuestCueState.None;
+            return QuestCueState.Available;
+        }
+
         public override bool HandleEvent(GameEvent e)
         {
             if (e.ID != "Render") return true;
@@ -41,9 +59,7 @@ namespace CavesOfOoo.Storylets
             var sp = StoryletPart.Current;
             if (sp == null) return true;
 
-            // Highlight ONLY while the quest is offerable: neither active nor
-            // already completed. (Mirrors IfQuestNotStarted's definition.)
-            if (!sp.IsQuestActive(Quest) && !sp.IsQuestCompleted(Quest))
+            if (CueState(sp, StoryletPart.LocalPlayer) == QuestCueState.Available)
                 e.SetParameter("ColorString", AvailableColor);
 
             return true;

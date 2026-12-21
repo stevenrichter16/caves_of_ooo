@@ -190,6 +190,9 @@ namespace CavesOfOoo.Concerns
     {
         /// <summary>A ReadableDocumentCatalog id; its blueprint is what stands in the place.</summary>
         public string Document;
+        /// <summary>Optional marginal entry on the original, after a ruling at the owner's place.</summary>
+        public string AmendmentCondition;
+        public string Amendment;
         /// <summary>The place where it stands while the concern is open.</summary>
         public string Place;
     }

@@ -16,6 +16,11 @@ namespace CavesOfOoo.Core
         public const string Broken = "StillleafFileBroken";
         public const int CurationForABrokenFile = -8;
 
+        public static bool IsSealedFile(Entity owner) =>
+            owner?.BlueprintName == StillleafSaltVault.CabinetBlueprint && owner.HasPart<StillleafFilePart>()
+            && owner.SpatialZone is Zone zone && zone.ZoneID == StillleafSaltVault.ZoneId
+            && StillleafSaltVault.FindCabinet(zone) == owner && owner.GetPart<ContainerPart>()?.Locked == true;
+
         public override bool HandleEvent(GameEvent e)
         {
             if (e.ID != "Destroyed") return true;
