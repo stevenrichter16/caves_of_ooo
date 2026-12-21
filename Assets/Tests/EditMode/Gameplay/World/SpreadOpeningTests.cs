@@ -73,7 +73,8 @@ namespace CavesOfOoo.Tests
             Assert.True(doc.HasDetails);
             Assert.That(doc.ToPlainText(), Does.Contain("service passage").And.Contain("Footwork")
                 .And.Contain("prepared lining clay").And.Contain("oven").And.Contain("Sill")
-                .And.Contain("alembic").And.Contain("forge").And.Not.Contain("Eaten separately"));
+                .And.Contain("alembic").And.Contain("forge").And.Not.Contain("Eaten separately")
+                .And.Contain("two emberwheat").And.Contain("claspbean pulp").And.Contain("two drams"));
             Assert.That(sign.GetPart<ExaminablePart>().BuildWorldExamineLine(zone,zone.GetEntityCell(sign)),
                 Does.Contain(first).And.Contain("prepared lining clay"));
             Assert.AreEqual(tick, WorldClock.CurrentTick);

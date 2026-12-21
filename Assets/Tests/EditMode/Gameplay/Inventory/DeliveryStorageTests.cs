@@ -17,6 +17,31 @@ namespace CavesOfOoo.Tests
         private const string TakeOnePrefix = "TakeOneLooseClay|";
         private const string PackOnePrefix = "PackOneClay|";
 
+        [TestCase(Parcel)]
+        [TestCase("GleanersSaleBox")]
+        public void DeliveryBoxExplainsWhyItNeedsGroundAndRejectsAnOldOpenRow(string blueprint)
+        {
+            var box = Place(blueprint, 10, 10);
+            var clay = Carry(Prepared);
+            Assert.True(Put(box, clay).Success);
+            var open = CellMenu(10, 10).Single(a => a.Command == "OpenContainer");
+            Assert.True(Pick(box).Success);
+            int tick = Clock.TickCount;
+
+            var packed = Actions(box).Single(a => a.Name == "Open");
+            Assert.True(packed.IsDisabled);
+            Assert.That(packed.DisabledReason, Does.Contain("Drop").And.Contain("underfoot"));
+            Assert.False(Act(box, open.Command));
+            Assert.AreEqual(tick, Clock.TickCount);
+            Assert.AreSame(clay, box.GetPart<ContainerPart>().Contents.Single());
+            Assert.AreSame(box, clay.GetPart<PhysicsPart>().InInventory);
+
+            Assert.True(InventorySystem.ExecuteCommand(new DropCommand(box), Actor, Zone).Success);
+            Assert.True(CellMenu(10, 10).Any(a => a.Command == open.Command && !a.IsDisabled));
+            Assert.True(Take(box, clay).Success);
+            Assert.AreSame(Actor, clay.GetPart<PhysicsPart>().InInventory);
+        }
+
         [TestCase("FireClay")]
         [TestCase(Prepared)]
         public void OneMeasureSaleBoxCanTakeOneFromAnExactCarriedStack(string blueprint)

@@ -333,3 +333,5 @@ Each new C# file has a Unity .meta file. Plan and compact test/native evidence a
 ### First ten hours · first outing
 
 Fresh low walls in the glade and yard have at most 12 HP. They retain their hardness, collision, line of sight and normal destruction. Already placed walls retain saved HP. Visible blows can report progress. The stair and low course reuse existing art. Inspect the short working notice, then use Details for bearings and the repair comparison. These are historical leads. The manual now describes activation from Abilities even when every slot is taken. See [played examples and remaining gates](Verification/FirstTenHours/Phase1.md).
+
+Look now shows the menu binding for visible, readable signs beyond arm's reach. Physical actions retain their existing range. At the loading marker the payable route shows distance, fare, the free alternative and the effect of standing in the way. The order checks the same walk, actors, cargo, pace, footing and porter capacity through payment. A standard walk can still reroute afterward. Set delivery boxes down to unpack them. See [the obstruction and recovery trials](Verification/FirstTenHours/Phase1.md).

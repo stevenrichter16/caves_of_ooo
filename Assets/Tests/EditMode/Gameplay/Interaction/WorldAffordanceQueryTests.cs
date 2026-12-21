@@ -31,6 +31,25 @@ namespace CavesOfOoo.Tests
   [Test] public void ForeignSameCoordinatesAndSameIdNeverSupplyAQuery(){using(var f=new Fixture()){var row=f.Row();Assert.True(f.Zone.RemoveEntity(row));var other=new Zone(f.Zone.ZoneID);Assert.True(other.AddEntity(row,11,10));Assert.IsNull(f.Find());}}
   [Test] public void DeadOrDetachedPlayerHasNoActionCue(){using(var f=new Fixture()){f.Row();f.Player.GetStat("Hitpoints").BaseValue=0;Assert.IsNull(f.Find());f.Player.GetStat("Hitpoints").BaseValue=40;f.Zone.RemoveEntity(f.Player);Assert.IsNull(f.Find());}}
   [TestCase(false)][TestCase(true)] public void LockedContainerRefusesButContentsNeverChangeHint(bool legacy){using(var f=new Fixture()){var c=f.Owner("cache",11,10);var p=new ContainerPart();c.AddPart(p);Assert.AreEqual("OpenContainer",Fixture.Get(f.Find(),"Command"));p.Contents.Add(new Entity{ID="hidden-stock"});Assert.AreEqual("OpenContainer",Fixture.Get(f.Find(),"Command"));if(legacy)p.Locked=true;else c.AddPart(new LockPart{IsLocked=true});Assert.IsNull(f.Find());}}
+  [Test] public void LookOffersTheMenuForAVisibleDistantSignWithoutExtendingReach()
+  {
+   using var f=new Fixture();
+   var sign=f.Owner("Signpost",11,8);
+   sign.AddPart(new ExaminablePart{Text="Read me"});
+   f.Row(10,8);
+   f.Owner("store",12,8).AddPart(new ContainerPart());
+   Assert.IsNull(f.Find());
+   Assert.IsNull(f.Find(true,10,8));
+   Assert.IsNull(f.Find(true,12,8));
+   var cue=WorldAffordanceQuery.Find(f.Player,f.Zone,true,11,8);
+   Assert.That(cue?.Hint,Is.EqualTo("Enter: menu / read"));
+   Assert.True(WorldAffordanceQuery.Current(f.Player,f.Zone,cue.Value));
+   Assert.True(WorldInteractionSystem.GatherCellActions(sign,cue.Value.Cell,f.Player)
+       .Exists(action=>action.Command==cue.Value.Command&&!action.IsDisabled));
+   cue.Value.Cell.IsVisible=false;
+   Assert.False(WorldAffordanceQuery.Current(f.Player,f.Zone,cue.Value));
+   Assert.IsNull(f.Find(true,11,8));
+  }
   [Test] public void ReadSignRequiresExactExamineProvider(){using(var f=new Fixture()){var s=f.Owner("Signpost",11,10);s.AddPart(new RegionalSignpostPart());Assert.IsNull(f.Find());s.AddPart(new ExaminablePart{Text="Read me"});Assert.AreEqual("Examine",Fixture.Get(f.Find(),"Command"));Assert.AreEqual("C, D: menu / read",Fixture.Get(f.Find(),"Hint"));}}
   [Test] public void DoorUsesCurrentOpenCloseAndCannotCloseOccupiedDoorway(){using(var f=new Fixture()){var d=f.Owner("door",11,10);d.AddPart(new DoorPart{IsOpen=false});Assert.AreEqual(DoorPart.OpenCommand,Fixture.Get(f.Find(),"Command"));d.GetPart<DoorPart>().IsOpen=true;Assert.AreEqual(DoorPart.CloseCommand,Fixture.Get(f.Find(),"Command"));f.Owner("blocker",11,10);Assert.IsNull(f.Find());}}
   [TestCase("locked")][TestCase("foreign-owner")][TestCase("takeable")]

@@ -63,7 +63,26 @@ namespace CavesOfOoo.Core
             return (status + $" {held} drams held here." + course + " " + Note).TrimEnd() + supply;
         }
 
-        public void AppendMenuStatus(DescribeContext context, List<string> lines) => lines.Add(DescribeState(context));
+        public void AppendMenuStatus(DescribeContext context, List<string> lines)
+        {
+            // Only quote at the selected marker. A carried box or an old agreement
+            // is not evidence of a walk the porter can make now.
+            if (context.Owner != ParentEntity || context.Viewer?.HasTag("Player") != true
+                || !WorldResourceActions.DisclosedGroundOccupant(ParentEntity, context.Zone, context.Cell)
+                || !Offer(context.Viewer, context.Zone, out var quote, out _))
+            {
+                lines.Add(DescribeState(context));
+                return;
+            }
+
+            string distance = quote.Steps.Count == 1 ? "1 step" : $"{quote.Steps.Count} steps";
+            lines.Add($"Standard route, {distance} for {quote.Fare} drams.");
+            lines.Add("Porters walk around you. Try another spot.");
+            lines.Add("Carry loose clay yourself for free.");
+            if (!string.IsNullOrEmpty(Note)) lines.Add(Note);
+            string supply = DescribeGritSupply(context.Viewer);
+            if (supply.Length != 0) lines.Add(supply.TrimStart());
+        }
 
         public void DescribeUse(DescribeContext context, UseGuide guide)
         {
@@ -94,7 +113,7 @@ namespace CavesOfOoo.Core
                 }
                 else if (Offer(actor, zone, out var quote, out var refusal))
                 {
-                    actions?.AddActionWithHint("Hire porter", QuoteTitle(quote), OfferKey(actor, quote, OrderID),
+                    actions?.AddActionWithHint("Hire porter", QuoteTitle(quote), OfferKey(actor, zone, quote, OrderID),
                         HireHint(actor, quote), 'h', 50, time: ActionTime.OneAction);
                     if (actions != null)
                         foreach (var choice in GuidedChoices(actor, zone, quote, OrderID))
@@ -134,7 +153,7 @@ namespace CavesOfOoo.Core
             if (sender?.Ledger != ParentEntity || actor?.GetPart<LocalShipmentSponsorPart>() != sender
                 || actor == null || actor.HasTag("Player") || shipment?.Sponsor != actor
                 || !Offer(actor, zone, out var quote, out _, shipment)) return false;
-            return Execute(zone, (z, tx) => Book(actor, z, OfferKey(actor, quote, OrderID), tx, shipment));
+            return Execute(zone, (z, tx) => Book(actor, z, OfferKey(actor, z, quote, OrderID), tx, shipment));
         }
 
         private bool Book(Entity actor, Zone zone, string command, InventoryTransaction tx, LocalShipmentReceiverPart shipment = null)
@@ -651,14 +670,19 @@ namespace CavesOfOoo.Core
                 + $"Porter room {quote.FreeBefore} lb. Hard pack room {packRoom}. "
                 + "One dram at pickup. Rest paid or refunded.";
         }
-        private string OfferKey(Entity actor, LocalPorterQuote quote, string priorOrderID) =>
-            $"{HirePrefix}{priorOrderID}:{actor.ID}:{Worker.ID}:{Shelf.ID}:{Box.ID}:{quote.Fare}:{quote.Steps.Count}:{quote.LoadedWeight}:{quote.LooseWeight}:{CargoText()}";
+        // Equal fares can cover different paths and walking times. Bind the
+        // walk through payment only. A booked standard delivery can still reroute.
+        private string OfferKey(Entity actor, Zone zone, LocalPorterQuote quote, string priorOrderID) =>
+            $"{HirePrefix}{priorOrderID}:{actor.ID}:{Worker.ID}:{Shelf.ID}:{Box.ID}:{quote.Fare}:{quote.Steps.Count}:{quote.LoadedWeight}:{quote.LooseWeight}:{CargoText()}:"
+            + $"{zone.ZoneID}:{ParentEntity.ID}:{WalkIndex(zone.GetEntityCell(ParentEntity))}:{WalkIndex(zone.GetEntityCell(actor))}:"
+            + $"{WalkIndex(zone.GetEntityCell(Worker))}:{WalkIndex(zone.GetEntityCell(Shelf))}:"
+            + $"{quote.FreeBefore}:{quote.Pace}:{quote.WalkingEnergy}:" + string.Join(",", quote.Steps.Select(WalkIndex));
 
         private bool MatchOffer(Entity actor, Zone zone, string command, string priorOrderID, ref LocalPorterQuote quote,
             out BookedFreightWalk walk)
         {
             walk = null;
-            if (command == OfferKey(actor, quote, priorOrderID)) return true;
+            if (command == OfferKey(actor, zone, quote, priorOrderID)) return true;
             if (Shipment != null || !command.StartsWith(GuidedHirePrefix, StringComparison.Ordinal)) return false;
             foreach (var choice in GuidedChoices(actor, zone, quote, priorOrderID))
             {
@@ -693,10 +717,8 @@ namespace CavesOfOoo.Core
             if (TradeSystem.GetDrams(actor) < fare) return null;
             var quote = new LocalPorterQuote(fare, ordinary.LoadedWeight, ordinary.LooseWeight, ordinary.FreeBefore,
                 steps.AsReadOnly(), ordinary.Pace);
-            string key = $"{GuidedHirePrefix}{source}:{OfferKey(actor, quote, priorOrderID)}:{Uri.EscapeDataString(route.Name)}:"
-                + $"{quote.Pace}:{quote.WalkingEnergy}:{WalkIndex(zone.GetEntityCell(Worker))}:"
-                + string.Join(",", walk.Route.Points.Select(point => $"{point.Y * Zone.Width + point.X}/{point.Required}")) + ":"
-                + string.Join(",", steps.Select(WalkIndex));
+            string key = $"{GuidedHirePrefix}{source}:{OfferKey(actor, zone, quote, priorOrderID)}:{Uri.EscapeDataString(route.Name)}:"
+                + string.Join(",", walk.Route.Points.Select(point => $"{point.Y * Zone.Width + point.X}/{point.Required}"));
             return (walk, quote, key, source);
         }
 

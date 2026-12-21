@@ -164,16 +164,16 @@ namespace CavesOfOoo.Core
             sign.Properties[ExaminablePart.NotesKey] =
                 "The old store lies under the western ruin, past the low wall. The service passage skirts the broad one. Look for Ditchkeepers' Footwork, a manual for crossing ditches."
                 + "\n\n" + needs.TrimStart()
-                + (pan == null ? "" : " A wrapped field meal heals and stops ordinary bleeding in one action. Toast both grains for more healing on average and apply the pulp separately. The public oven and cot need no repair.")
+                + (pan == null ? "" : " Bring two emberwheat, one claspbean pulp and two drams for a wrapped field meal. It heals and stops ordinary bleeding in one action. Toast the grain yourself for more healing on average and apply the pulp separately. The public oven and cot need no repair.")
                 + (Planned(SpreadExplorationWorksites.NorthWorksZoneID, SpreadExplorationFamily.FieldAlembic) ? "\nThe field alembic is one stretch north." : "")
                 + (Planned("Overworld.12.10.0", SpreadExplorationFamily.TemperingShelter) ? "\nThe forge is one stretch east." : "");
             string front = "Fire clay stored below the west ruin. "
                 + (well.Quantity == 2 ? "Two measures" : wellBill)
                 + " for the split well lining. Scratching in the broad passage again.";
             return pan == null ? front : front +
-                "\n\nA second hand squeezes in a line.\nOrven could use "
+                "\n\nIn a cramped second hand\nOrven could use "
                 + (pan.Quantity == 2 ? "two" : panBill)
-                + " for his pan. Kitchen southeast. The oven's yours either way.";
+                + " for his pan. Kitchen one stretch southeast. The oven's yours either way.";
         }
 
         internal static string ResolveWellFlavor(Entity owner)

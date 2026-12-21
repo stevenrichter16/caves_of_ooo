@@ -230,6 +230,12 @@ namespace CavesOfOoo.Core
                 ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(owner),"Basket fill");
         }
 
+        // A delivery parcel must be on the ground for either transfer. Hand
+        // storage (satchels, baskets) has its own carried inventory view.
+        private const string SetDownParcel = "Drop the box, then interact underfoot to pack or unpack it.";
+        private bool CarriedParcel => ParentEntity?.HasPart<DeliveryStoragePart>() == true
+            && ParentEntity.GetPart<PhysicsPart>()?.InInventory != null;
+
         public override bool HandleEvent(GameEvent e)
         {
             if(!CampBoxWork.Handle(ParentEntity,e))return false;
@@ -254,7 +260,9 @@ namespace CavesOfOoo.Core
                             actions.AddDisabled("Open", "open", "pickup-reserved",
                                 "This container is reserved for a delivery. Its contents stay here until pickup or cancellation.", 'o', 30);
                     }
-                    else if (AllowsCleanAccess)
+                    else if (CarriedParcel && WorldResourceActions.Carried(e.GetParameter<Entity>("Actor"), ParentEntity))
+                        actions.AddDisabled("Open", "open", "parcel-needs-ground", SetDownParcel, 'o', 30);
+                    else if (AllowsCleanAccess && !CarriedParcel)
                     {
                         if (OffersStorageView)
                             actions.AddActionWithHint("Open", "open", "OpenContainer", "View the contents or store items from your pack.", 'o', 30);
@@ -284,6 +292,12 @@ namespace CavesOfOoo.Core
                         MessageLog.Add($"The {ParentEntity.GetDisplayName()} is locked.");
                         e.Handled = true;
                         return false;
+                    }
+
+                    if (CarriedParcel)
+                    {
+                        if (WorldResourceActions.Carried(actor, ParentEntity)) MessageLog.Add(SetDownParcel);
+                        return true;
                     }
 
                     // Fire OpenContainer event for extensibility

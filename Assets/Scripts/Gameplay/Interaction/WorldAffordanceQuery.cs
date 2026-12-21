@@ -88,7 +88,9 @@ namespace CavesOfOoo.Core
         }
         private static WorldAffordance? At(Entity actor,Zone zone,Cell standing,int x,int y,bool focused)
         {
-            if(!zone.InBounds(x,y)||Math.Abs(x-standing.X)>1||Math.Abs(y-standing.Y)>1)return null;
+            if(!zone.InBounds(x,y))return null;
+            bool distant=Math.Abs(x-standing.X)>1||Math.Abs(y-standing.Y)>1;
+            if(distant&&!focused)return null;
             var cell=zone.GetCell(x,y,standing.Level);
             if(cell==null||!cell.IsVisible||!cell.Explored)return null;
             Entity best=null;int verb=-1,layer=int.MinValue;string harvestLabel=null;
@@ -98,7 +100,10 @@ namespace CavesOfOoo.Core
             {
                 var owner=occupants[i];
                 if(owner==actor||!OwnerCurrent(owner,zone,cell))continue;
-                int candidate=Verb(actor,zone,owner,out var label);
+                // Look can examine visible writing at a distance. Never run
+                // physical offers (opening, hauling, harvesting) beyond reach.
+                string label=null;
+                int candidate=distant ? ReadVerb(owner) : Verb(actor,zone,owner,out label);
                 if(candidate<0)continue;
                 int ownerLayer=owner.GetPart<RenderPart>().RenderLayer;
                 if(best==null||ownerLayer>layer||(ownerLayer==layer&&string.CompareOrdinal(owner.ID,best.ID)<0))
@@ -145,10 +150,15 @@ namespace CavesOfOoo.Core
                     if(other!=owner&&!DoorPart.IsBareGround(other))return -1;
                 return 3;
             }
+            int read=ReadVerb(owner);
+            return read>=0 ? read : HaulVerb(actor,owner);
+        }
+        private static int ReadVerb(Entity owner)
+        {
             var examine=owner.GetPart<ExaminablePart>();var sign=owner.GetPart<RegionalSignpostPart>();
             if(examine!=null&&examine.GetType()==typeof(ExaminablePart)&&examine.ParentEntity==owner
                 &&((sign!=null&&sign.ParentEntity==owner)||owner.BlueprintName=="Signpost"||owner.BlueprintName=="GroveSign"))return 4;
-            return HaulVerb(actor,owner);
+            return -1;
         }
         private static int HaulVerb(Entity actor,Entity owner)
         {

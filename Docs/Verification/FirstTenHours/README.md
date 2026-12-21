@@ -2,12 +2,12 @@
 
 [Assignment and gates](../../caves-of-ooo-first-ten-hours-agent-prompt.md) · [Phase 1 field notes](Phase1.md)
 
-**REWORK · Phase 1A–C**. Launch FirstA from this checkpoint. On a fresh Stormcaller use L to inspect the sign just above the start, Enter then X. Tab for directions. Or head west to Sill. The crossing, flight past the guard, manual, jump and one paid delivery have been played. Next compare a stronger tool, quote changes and obstruction from Intact840, finish the clay decision and visit the yard. Other builds and the release replay remain open. Phases 2–5 have not started. Phase 5 active time is zero.
+**REWORK · Phase 1**. Launch Post at this checkpoint. Start a Breaker or Stormcaller. L, north twice, east once, Enter → Examine the notice. Or head west to Sill. Two cellar returns, a Vault crossing, freight and obstruction, a clay investment, public cooking and a shallow yard withdrawal have been played across the first two increments. Next try the earlier escort from Rime1259, then the yard with timber, the remaining kits and release checks. Phases 2–5 have not started. Phase 5 active time is zero.
 
 | Journey | Ordinary informed exploration | Guided play | Controlled | Automated | Unverified |
 |---|---|---|---|---|---|
-| A · Clay | Read bill, filled skin, descended, withdrew, recovered clay | Box to well | — | — | Acquire, invest, replace, use meal |
-| B · Cold harvest | — | — | — | — | All |
+| A · Clay | Recovered clay, restored well, revisited pan, cooked at oven | Boxed walk, spill and recovery | — | Stale booking, carried access | Replace and use meal |
+| B · Cold harvest | Yard lichen harvest and retreat | — | — | — | Make and use coating |
 | C · Timber | — | — | — | — | All |
 | D · Light | — | — | — | — | All |
 | E · Shelter | — | — | — | — | All |
