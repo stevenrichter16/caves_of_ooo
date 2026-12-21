@@ -299,6 +299,8 @@ namespace CavesOfOoo.Tests
             stock.Available = 0;
             string Reason() => Actions(net).Single(a => a.Name == "CastNet").DisabledReason;
             StringAssert.Contains("quiet", Reason());
+            StringAssert.Contains("one fish a day", Reason());
+            StringAssert.Contains("strong rings", Reason());
             StringAssert.DoesNotContain("trap", Reason());
             Clock.AdvanceClock(FishStockPart.RegenTicks - 1);
             stock.LastTick = WorldClock.CurrentTick;

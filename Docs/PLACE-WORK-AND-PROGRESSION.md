@@ -1368,3 +1368,5 @@ Reading in the issuer’s own town with marked cards in hand leaves the delivery
 [One sheaf or two](Verification/FirstTenHours/Sheaf.md) compares Orven's advice and the real kitchen bill. With a working pan after introductions, he explains the free oven and two-sheaf parcel before trade. This makes no claim about whose grain he has or whether he has any for sale.
 
 [The second filling](Verification/FirstTenHours/Rim.md) connects the glade basin, a fired flask and the tied beds. Only an empty basin with the local lined well to its east gives that direction. It discloses no repair state. The seedkeeper distinguishes soft ground from prepared soil and refers the visitor to current stock. A growing crop offers vessel advice on an exact prepared bed. Public unprepared rows still take Conjure Rain.
+
+[The two banks](Verification/FirstTenHours/Banks.md) pairs a net with the possible uses of frost lichen. Look or preview a cast to check the species. The ordinary one-day dive, thin stocks, empty stock and seasonal cast at Sill have distinct advice. A cold hearth explains the heat requirement with a frozen blade in hand or in the pack.

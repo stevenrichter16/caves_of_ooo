@@ -351,7 +351,8 @@ namespace CavesOfOoo.Tests
             string tools = fishing ? "ShoreTools" : "FieldTools";
             OpenQuartermaster(lessor, player, tools);
             if (fishing)
-                Assert.That(ConversationManager.CurrentText, Does.Contain("fish rings"));
+                Assert.That(ConversationManager.CurrentText, Does.Contain("fish rings").And.Contain("lake perch")
+                    .And.Contain("cutlass").And.Contain("Morrowfast").And.Contain("drams").And.Contain("two"));
             else
             {
                 Assert.True(ConversationManager.SelectChoice(FindChoice(row => row.Target == "FieldWork")));

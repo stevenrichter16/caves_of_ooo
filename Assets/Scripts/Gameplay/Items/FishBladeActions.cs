@@ -94,7 +94,7 @@ namespace CavesOfOoo.Core
             actions.AddActionWithHint("FreezeFishBlade", $"freeze into a blade (1 {cold.GetDisplayName()})",
                 FreezePrefix + Uri.EscapeDataString(item.ID ?? "") + "|" + Uri.EscapeDataString(cold.ID ?? ""),
                 "Freezes one fish stiff with the cold of one " + cold.GetDisplayName()
-                + ". A frozen cutlass perch is a weapon you can hold, and thaws at a fire into one fish again.",
+                + ". Wield it as a cutting weapon. Thaw it at hot coals or a working oven for one fresh fish.",
                 '\0', 17, time: ActionTime.OneAction);
         }
 

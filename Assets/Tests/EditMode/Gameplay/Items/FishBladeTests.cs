@@ -205,12 +205,46 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void LichenAndNetGiveIndependentLeadsBeforeTheFirstCatch()
+        {
+            string hint = ItemTacticalUseDescription.Describe(Carry(Lichen));
+            Assert.That(hint, Does.Contain("cutlass perch").And.Contain("forge").And.Contain("brine").And.Contain("bog mire"));
+            var net = Carry("KnotflaxCastNet").GetPart<CastNetPart>();
+            var guide = new UseGuide();
+            net.DescribeUse(null, guide);
+            string advice = string.Join(" ", guide.How);
+            Assert.That(advice, Does.Contain("Stump").And.Contain("basin").And.Contain("cutlass perch").And.Contain("Flourishing"));
+            Assert.AreEqual(1, Units(Lichen));
+            Assert.AreEqual(0, Units(Fish));
+        }
+
+        [Test]
+        public void ColdHearthExplainsTheMissingThawWhileTheFishIsInHand()
+        {
+            Light(false);
+            Assert.IsEmpty(FireRows("ThawFishBlade"));
+            Carry(Lichen);
+            var blade = Freeze(Carry(Fish));
+            Assert.True(InventorySystem.Equip(player, blade));
+            var row = FireRows("ThawFishBlade").Single();
+            Assert.True(row.IsDisabled);
+            Assert.That(row.DisabledReason, Does.Contain("heat").And.Contain("oven"));
+            Assert.False(Act(fire, "ThawFishBlade|" + Uri.EscapeDataString(blade.ID)));
+            Assert.True(InventorySystem.IsEquipped(player, blade));
+            Assert.AreEqual(0, Units(Fish));
+            Light(true);
+            Thaw(blade);
+            Assert.AreEqual(1, Units(Fish));
+        }
+
+        [Test]
         public void AColdFireThawsNothing()
         {
             Carry(Lichen);
             Freeze(Carry(Fish));
             Light(false);
-            Assert.IsEmpty(FireRows("ThawFishBlade"));
+            Assert.IsEmpty(FireRows("ThawFishBlade").Where(r => !r.IsDisabled));
+            Assert.False(Act(fire, FireRows("ThawFishBlade").Single().Command));
             Assert.AreEqual(1, Units(Blade));
         }
 

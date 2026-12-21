@@ -199,6 +199,9 @@ namespace CavesOfOoo.Core
                 }
             // A thing frozen through is thawed at the same heat that dries a wet coat.
             if (heatForWork) FishBladeActions.AddThawRows(actor, zone, actions);
+            else if (Source(actor, fire, zone) && FishBladeActions.Blades(actor).Any())
+                actions.AddDisabled("ThawFishBlade", "thaw frozen cutlass perch", "no_work_heat",
+                    "Thawing needs real heat. Try hot coals or a working oven. You can keep the blade in hand.", '\0', 17);
             if (!Source(actor, fire, zone) || !Fuel(fire, out var fuel)) return;
             int feedN = FeedCount(fuel, TimberCarried(actor));
             if (feedN >= 1)
