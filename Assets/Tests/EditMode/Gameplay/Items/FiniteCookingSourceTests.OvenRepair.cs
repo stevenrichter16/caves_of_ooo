@@ -10,6 +10,33 @@ namespace CavesOfOoo.Tests
         const string OvenGuide = "OvenBuildersGuide";
         const string OvenClay = "FireClay";
 
+        [Test]
+        public void MendingBookNamesTheOvenAndTheFarmerWhoCanAcceptTheRite()
+        {
+            var book = factory.CreateEntity("MendingRiteGrimoire");
+            var rite = book.GetPart<GrimoirePart>();
+            Assert.AreEqual(SettlementSiteDefinitions.OvenKnowledgeProperty, rite.KnowledgeProperty);
+            StringAssert.Contains("oven", book.GetPart<ExaminablePart>().GetDescriptionText());
+            StringAssert.Contains("farmer", rite.LearnMessage);
+            StringAssert.Contains("oven", rite.LearnMessage);
+        }
+
+        [TestCase(RepairStage.Fouled)]
+        [TestCase(RepairStage.TemporarilyPurified)]
+        [TestCase(RepairStage.StableRepair)]
+        public void OvenDirectsTheMendingRiteToTheFarmerOnlyWhileCracked(RepairStage stage)
+        {
+            var (oven, site) = PlaceVillageCookingOven(stage);
+            string text = ExamineDocumentBuilder.BuildWorld(oven, zone, zone.GetEntityCell(oven), actor).ToPlainText();
+            Assert.AreEqual(stage == RepairStage.Fouled, text.Contains("farmer"));
+            if (stage == RepairStage.Fouled)
+            {
+                StringAssert.Contains("mending rite", text);
+                StringAssert.Contains("oven builder's guide", text);
+            }
+            Assert.AreEqual(stage, site.Stage);
+        }
+
         [TestCase(RepairStage.Fouled, 3)]
         [TestCase(RepairStage.TemporarilyPurified, 1)]
         public void RebuildingAtTheOvenConsumesOneClayKeepsTheGuideAndCannotReplay(RepairStage start, int quantity)

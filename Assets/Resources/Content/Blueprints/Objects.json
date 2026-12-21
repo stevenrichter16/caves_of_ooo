@@ -28882,6 +28882,15 @@
           ]
         },
         {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A floury thumbprint marks a sketch of a cracked oven. A thin line of script stitches the split shut."
+            }
+          ]
+        },
+        {
           "Name": "Grimoire",
           "Params": [
             {
@@ -28890,7 +28899,7 @@
             },
             {
               "Key": "LearnMessage",
-              "Value": "You study the diagrams of force and fracture. The mending rite settles into your hands."
+              "Value": "You learn the mending rite. You can offer the village farmer a temporary seal for a cracked oven."
             },
             {
               "Key": "AlreadyKnownMessage",
