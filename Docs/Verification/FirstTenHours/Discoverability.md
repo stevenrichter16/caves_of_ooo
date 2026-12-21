@@ -171,3 +171,9 @@ Add the specific moment, source build, what the player saw and tried, result, co
 
 * **Broken key.** [J labels](Reed/Roam01-letter.png) according to the menu of eleven actions. [J moved me to Drop](Reed/Roam01-labelkey.png). Up then Enter worked. Verify both J and K, letter assignment, scrolling and the last spare dagger together.
 * **Too explicit.** [The pen gate](Reed/Roam01-rail.png) guarantees a row for travelers and repeatedly calls the grazer and path real. Seeing it emerge when I withdrew was enough. The second row staying ripe was a good surprise to leave to the player. [Forge detail](Reed/Roam01-forge2.png) hides the useful lichen lead after a long equipment list.
+
+### About half an hour
+
+* **Sale and production.** [Fifteen actions](Reed/Roam01-boxcheck.png) from timber, including recipes I could not make. Got a much better view from Craft with. [A deficit of exactly one](Reed/Roam01-price.png) explained when to stop watering. Keep that.
+* **Preview missing.** Sill's red forge and the meadow's stone one looked like different services. [Quench](Reed/Roam01-wager.png) quoted the durability loss. [F1](Reed/Roam01-preview.png) left me unsure who got the protection.
+* **People.** [The word I heard in the water](Reed/Roam01-elder.png) came ninth of 13 responses after seven maintenance questions. The elder's recollection of a missing word in a childhood story was worth the search. Perret the innkeeper and Perret the well-keeper had surnames matching two people from home. Easy to invent a kinship that might have no support.

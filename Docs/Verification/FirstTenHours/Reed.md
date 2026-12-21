@@ -10,6 +10,7 @@ Time below excludes the interval from sending an input to receiving the next vie
 | 20:13:08–20:20:44 | 5m44s | 0:11:16 | 240–1010 | ReedB |
 | 20:21:45–20:25:26 | 2m46s | 0:14:02 | 1010–1730 | ReedC |
 | 20:26:20–20:32:36 | 4m53s | 0:18:55 | 1730–2310 | ReedD |
+| 20:33:19–20:47:32 | 11m04s | 0:29:59 | 2310–3960 | ReedE |
 
 ### Four blades and a bottle
 
@@ -38,3 +39,13 @@ Walked east from the field. [Purple ring and a fenced plot](Reed/Roam01-east.png
 [Gate](Reed/Roam01-rail.png). The [hostile](Reed/Roam01-gazer.png) beast [paced](Reed/Roam01-trail2.png) until I withdrew. [It left the pen](Reed/Roam01-b5.png), [one row went to stubble](Reed/Roam01-eaten.png) and [one stayed ripe](Reed/Roam01-reserved.png). Didn't test which of us, dog or traveler, worried it. No fight. Left the gate open.
 
 [What I'd taken for a marker](Reed/Roam01-idol.png) was a forge. [A clue to frost lichen](Reed/Roam01-forge2.png) and the chance to temper later. [My picks were still there](Reed/Roam01-forgeuse.png). [Made it](Reed/Roam01-craft.png), [too light](Reed/Roam01-made.png) for Driving Throw. [Wore both names](Reed/Roam01-pair.png). 40 HP, 115 drams. The labels are a reason to keep using these particular weapons. No quest asked me to.
+
+### A bottle from two trees
+
+[Protection](Reed/Roam01-burr.png) grew beside the forge. [Two seeds](Reed/Roam01-seed.png). [Mixing venom in](Reed/Roam01-bind.png) would work against me. Wanted a flask. Returned west. [Ready notice](Reed/Roam01-reunion.png), [grain stalled with 30 to go](Reed/Roam01-grainreturn.png), [two roots](Reed/Roam01-earth.png) for [food](Reed/Roam01-rootreturn.png). Left [the all-recipes book](Reed/Roam01-book.png) unread. I wanted to find combinations myself. The independent agent had also noticed it.
+
+[Recovered the hatchet](Reed/Roam01-ax.png) where I saw the arm fall. Gourd after rain magic twice, [one short](Reed/Roam01-covered.png). [Preview](Reed/Roam01-price.png), [one drink spent](Reed/Roam01-third.png) from its predecessor. Returned east by map, [cut](Reed/Roam01-axe.png) two trees. [Six lengths](Reed/Roam01-boxcheck.png) let me [make a box](Reed/Roam01-box.png) and still have two. Gave up a potential slingshot and storage at home to try trading. Back west, [two sheaves](Reed/Roam01-own.png), [paid two for the gate](Reed/Roam01-wicketreturn.png), [through to the ripe crop](Reed/Roam01-shorter.png), planted again, rain spell, [closed it](Reed/Roam01-swing.png).
+
+West to Sill. Perret Lowbank valued the box at 11, [traded it and 17 for the flask](Reed/Roam01-exchange.png). [Receipt](Reed/Roam01-proof.png). Kept the sheaves despite an offer of five. Previous experience suggested other uses. [One seed](Reed/Roam01-stone.png) made [a protective brew](Reed/Roam01-shellgame.png). [The elder](Reed/Roam01-elder.png) also carried [two healing tonics at 102](Reed/Roam01-library.png), offered [three for my brew](Reed/Roam01-whatworth.png). No incentive to sell my only bottle. Considered a temper. [Two durability lost](Reed/Roam01-wager.png), [uncertain recipient](Reed/Roam01-preview.png). Kept it.
+
+[Gremlin](Reed/Roam01-scout.png) near [a child](Reed/Roam01-witness2.png). [Measured cudgel did 15](Reed/Roam01-throwsoot.png). No proof it would have attacked. [The innkeeper](Reed/Roam01-slate.png) got my attention with a story and [a second detail](Reed/Roam01-pale.png). [Break](Reed/Roam01-pause.png). [First recall](Intentions.md). My next idea is to look for this procession. I don't know whether it's actually out there.
