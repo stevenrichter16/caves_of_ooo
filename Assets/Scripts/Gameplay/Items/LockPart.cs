@@ -139,6 +139,8 @@ namespace CavesOfOoo.Core
             var door=ParentEntity?.GetPart<DoorPart>();
             if(door!=null&&!door.CanUnlock(actor,e.GetParameter<Zone>("Zone")??ParentEntity.SpatialZone))
             {e.SetParameter("Unlocked",false);door.RejectUnlock(actor);return true;}
+            // A latch can change its owner's displayed name as soon as it opens.
+            string thing = ParentEntity?.GetDisplayName() ?? "lock";
             bool wasLocked=IsLocked;
             bool succeeded;
             Entity keyUsed = null;
@@ -172,7 +174,6 @@ namespace CavesOfOoo.Core
             e.SetParameter("Unlocked", succeeded);
             if (keyUsed != null) e.SetParameter("KeyUsed", (object)keyUsed);
 
-            string thing = ParentEntity?.GetDisplayName() ?? "lock";
             if (succeeded && keyUsed != null)
             {
                 string actorName = actor?.GetDisplayName() ?? "someone";

@@ -3865,6 +3865,17 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
+            // An old Unlock row must still refer to a locked object on this tile.
+            // Reach alone also accepts a target that moved to another adjacent tile.
+            var worldLock = action.Command == "Unlock" ? target.GetPart<LockPart>() : null;
+            if (worldLock != null && (!worldLock.IsLocked || cell?.ParentZone != CurrentZone
+                || WorldInteractionSystem.FindInCell(cell, target.ID) != target))
+            {
+                MessageLog.Add("That lock is no longer available here.");
+                _inputState = _worldActionMenuReturnState;
+                return;
+            }
+
             // Fire the InventoryAction event on the target. Parts that
             // declared this command handle it: ExaminablePart for Examine,
             // ContainerPart for OpenContainer, ConversationPart for Chat,
@@ -3876,6 +3887,13 @@ namespace CavesOfOoo.Rendering
             // (crafting stations, M3-L3). Additive: existing handlers ignore it.
             e.SetParameter("Zone", (object)CurrentZone);
             target.FireEventAndRelease(e);
+
+            // LockPart handles missing keys too. Only an actual unlock costs a turn, as on bump.
+            if (worldLock is { IsLocked: false })
+            {
+                EndTurnAndProcess();
+                RequestZoneRedraw("Door.Unlocked");
+            }
 
             // If Chat started a conversation, open the dialogue UI —
             // ConversationPart doesn't open it itself.

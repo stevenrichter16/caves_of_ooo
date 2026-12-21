@@ -126,14 +126,30 @@ namespace CavesOfOoo.Core
                     StoryletPart.Current?.RefuseQuest(StillleafArchiveContent.QuestId, player);
                 }
                 player.SetIntProperty(searcher ? ToldSearcher : ToldIndexer, 1);
-                MessageLog.Add(ReportLine(searcher, player.GetIntProperty(Outcome), terms, player.GetIntProperty(StillleafFilePart.Broken) == 1));
+                MessageLog.Add(ReportLine(searcher, player, terms));
             }
             Diag.Record("quest", "StillleafArchiveApplied", actor: player, target: speaker, payload: new { command, questId = StillleafArchiveContent.QuestId, outcome = player.GetIntProperty(Outcome) });
             return true;
         }
 
-        private static string ReportLine(bool searcher, int outcome, int terms, bool brokeTheFile)
+        private static string ReportLine(bool searcher, Entity player, int terms)
         {
+            int outcome = player.GetIntProperty(Outcome);
+            bool brokeTheFile = player.GetIntProperty(StillleafFilePart.Broken) == 1;
+            // Report what the traveler did. The key still fits after a reseal.
+            // Reopening cannot confer a second claim on either house.
+            if (outcome == OutcomeResealed)
+            {
+                string breakage = brokeTheFile ? " Salt file broken by the bearer." : "";
+                if (player.GetIntProperty(StillleafRegisterPart.Destroyed) == 1)
+                    return searcher
+                        ? "Hollin: 'You sealed it, and afterward it was destroyed.' She rubs out one penciled shelf. 'I was going to put the year there.'"
+                        : $"Halm: 'Entered in order. Vault resealed. Register since destroyed.{breakage}'";
+                if (CarriedRegister(player) != null)
+                    return searcher
+                        ? "Hollin: 'You sealed it and then you brought it out? Leave me the shelf numbers. You chose to keep it out of our hands. I can still honor that.'"
+                        : $"Halm: 'Vault resealed, then opened again. Register in hand, unfiled.{breakage} I shall need another line.'";
+            }
             if (outcome == OutcomeLost)
                 return searcher
                     ? "Hollin: 'Destroyed.' She closes the survey map. 'Then the shelf-marks are all that is left of it, and they were all I had before. That is not your debt. It is only a loss, and the Searchers have kept those before.'"
@@ -147,15 +163,15 @@ namespace CavesOfOoo.Core
                     StillleafSaltVault.TermsRefused => "You declined my request.",
                     _ => "No terms entered."
                 };
-                string location = outcome == OutcomeResealed ? "sealed in place" : "at Quillhold";
+                string location = outcome == OutcomeResealed ? "inside at resealing" : "at Quillhold";
                 return $"Halm: 'Register {location}. {termsEntry} Salt file broken by the bearer. All three entries stand.'";
             }
             if (searcher)
                 return outcome == OutcomeFiled
                     ? "Hollin: 'Filed beside its keeper, unread. Then the shelf-marks were true and the library is real, and that is more than the Searchers had yesterday. I said I would pay for the record. I will not pay for its absence, and I will not pretend you owed it to me.'"
-                    : "Hollin: 'Sealed again, by you. Then it exists, and it waits, and anyone with the words can find it. Keeping is not the same as losing. Go well.'";
+                    : "Hollin: 'Sealed again, by you. Then I can ink in the shelf numbers. Keeping is not the same as losing. Go well.'";
             if (outcome == OutcomeResealed)
-                return "Halm: 'Entered: register sealed in place with its keeper's key. Filed under: correct, by other means. The Curation does not object to a thing staying where it was kept.'";
+                return "Halm: 'You turned the keeper's key with the register inside. I can enter that as correct, by other means.'";
             if (terms == StillleafSaltVault.TermsAgreed)
                 return "Halm: 'Entered: register delivered to Quillhold, against terms agreed. The file will say so for as long as there are files.'";
             if (terms == StillleafSaltVault.TermsBargained)
@@ -185,7 +201,7 @@ namespace CavesOfOoo.Core
             {
                 string tell = reason == "no_key" ? "The seal needs the keeper's key." : reason == "carrying_register" ? "You are carrying the register; the vault would be sealed empty."
                     : reason == "register_not_inside" || reason == "no_register_in_vault" ? "The register is not inside the vault." : reason == "doorway_occupied" ? "Someone stands in the doorway."
-                    : reason == "not_beside_the_door" ? "Stand outside, beside the door." : reason == "custody_decided" ? "The register's custody was already decided." : null;
+                    : reason == "not_beside_the_door" || reason == "inside_the_archive" ? "Stand outside, beside the door." : reason == "custody_decided" ? "The register's custody was already decided." : null;
                 if (tell != null) MessageLog.Add(tell);
                 Diag.Record("quest", "StillleafArchiveRejected", actor: actor, target: target, payload: new { command, reason });
                 return false;
@@ -214,11 +230,21 @@ namespace CavesOfOoo.Core
             if (CarriedRegister(actor) != null) return "carrying_register";
             var register = FindRegister(zone); if (register == null) return "no_register_in_vault";
             var rc = zone.GetEntityCell(register); if (rc == null) return "no_register_in_vault";
-            if (!Inside(zone, rc, dc, ac)) return "register_not_inside";
+            // Separation is symmetric. The archive's permanent paving identifies
+            // the inside even when the door was built on another part of the floor.
+            if (ArchivePaving(ac)) return "inside_the_archive";
+            if (rc == dc || !ArchivePaving(rc) || !Inside(zone, rc, dc, ac)) return "register_not_inside";
             return null;
         }
 
-        /// <summary>The register is inside iff, with the door cell treated as
+        private static bool ArchivePaving(Cell cell)
+        {
+            foreach (var owner in cell.Objects)
+                if (owner.BlueprintName == "SealedLibraryFloor") return true;
+            return false;
+        }
+
+        /// <summary>With the door cell treated as
         /// solid, the flood from its cell (creatures ignored) never reaches the
         /// actor standing outside.</summary>
         private static bool Inside(Zone zone, Cell from, Cell door, Cell outside)

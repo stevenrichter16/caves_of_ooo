@@ -7,6 +7,65 @@ namespace CavesOfOoo.Tests
 {
     public sealed class DensityDoorInputTests : ShortcutFixture
     {
+        [TestCase("SealedLibraryDoor", "StillleafKey", "Normal")]
+        [TestCase("LockedDoor", "IronKey", "LookMode")]
+        [TestCase("LockedChest", "IronKey", "Normal")]
+        public void WorldMenuUnlockCostsOneActionAndKeepsTheKey(string blueprint, string keyName, string returnState)
+        {
+            var target = Item(blueprint);
+            Assert.True(Zone.AddEntity(target, 11, 10));
+            var key = Give(Player, keyName);
+            var container = target.GetPart<ContainerPart>();
+            if (container != null) container.Locked = true;
+            var input = MakeInput();
+            State(input, "_inputState", "WorldActionMenuOpen");
+            State(input, "_worldActionMenuReturnState", returnState);
+            var turns = input.TurnManager;
+            int energy = turns.GetEnergy(Player), tick = turns.TickCount;
+            var cell = Zone.GetEntityCell(target);
+            var row = WorldMenuLayout.Target(target, cell, Player).Find(action => action.Command == "Unlock");
+            Assert.NotNull(row);
+
+            Call(input, "ExecuteWorldActionSelection", row, target, cell, false);
+
+            Assert.False(target.GetPart<LockPart>().IsLocked);
+            Assert.False(target.GetPart<PhysicsPart>().Solid);
+            Assert.True(Inventory.Contains(key));
+            Assert.AreEqual((10, 10), Zone.GetEntityPosition(Player));
+            if (container != null) Assert.True(container.IsLocked, "An independent container seal still holds.");
+            Assert.AreEqual(energy - TurnManager.ActionThreshold + (turns.TickCount - tick) * Player.GetStatValue("Speed", 100),
+                turns.GetEnergy(Player), "Unlocking from the menu should cost the same as bumping.");
+            Assert.AreEqual(returnState, Get(input, "_inputState").ToString());
+        }
+
+        [TestCase("lost key")]
+        [TestCase("moved nearby")]
+        [TestCase("already unlocked")]
+        public void StaleWorldMenuUnlockLeavesLockCollisionAndTimeAlone(string change)
+        {
+            var target = Item("LockedDoor");
+            Assert.True(Zone.AddEntity(target, 11, 10));
+            var key = Give(Player, "IronKey");
+            var input = MakeInput();
+            State(input, "_inputState", "WorldActionMenuOpen");
+            State(input, "_worldActionMenuReturnState", "LookMode");
+            var cell = Zone.GetEntityCell(target);
+            var row = WorldMenuLayout.Target(target, cell, Player).Find(action => action.Command == "Unlock");
+            Assert.NotNull(row);
+            if (change == "lost key") Assert.True(Inventory.RemoveObject(key));
+            if (change == "moved nearby") Assert.True(Zone.MoveEntity(target, 11, 11));
+            if (change == "already unlocked") target.GetPart<LockPart>().IsLocked = false;
+            int energy = input.TurnManager.GetEnergy(Player), tick = input.TurnManager.TickCount;
+
+            Call(input, "ExecuteWorldActionSelection", row, target, cell, false);
+
+            Assert.AreEqual(change != "already unlocked", target.GetPart<LockPart>().IsLocked);
+            Assert.True(target.GetPart<PhysicsPart>().Solid, "A stale unlock must not clear an existing obstruction.");
+            Assert.AreEqual(energy, input.TurnManager.GetEnergy(Player));
+            Assert.AreEqual(tick, input.TurnManager.TickCount);
+            Assert.AreEqual("LookMode", Get(input, "_inputState").ToString());
+        }
+
         [TestCase(true)] [TestCase(false)]
         public void SuccessfulBumpUnlockCostsOneActionAndNeverAlsoStrikes(bool breakable)
         {

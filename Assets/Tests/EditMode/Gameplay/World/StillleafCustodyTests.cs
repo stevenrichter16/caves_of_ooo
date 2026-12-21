@@ -62,7 +62,7 @@ namespace CavesOfOoo.Tests
         private bool Reseal(out int cost) => StillleafCustody.TryWorldAction(door, player, vault, StillleafCustody.ResealCommand, out cost);
         private bool DoorOffersReseal()
         {
-            var list = new InventoryActionList(); var ev = GameEvent.New("GetInventoryActions"); ev.SetParameter("Actions", (object)list);
+            var list = new InventoryActionList(); var ev = GameEvent.New("GetInventoryActions"); ev.SetParameter("Actions", (object)list); ev.SetParameter("Actor", player);
             door.FireEventAndRelease(ev); return list.Actions.Any(a => a.Command == StillleafCustody.ResealCommand);
         }
         private int Choice(string actionValue)
@@ -231,6 +231,51 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(0, Rep(StillleafCustody.RecensionFaction)); Assert.AreEqual(0, Rep(StillleafCustody.CurationFaction));
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ResealRequiresTheBookOnArchivePavingAndTheTravelerOutside(bool reversed)
+        {
+            AtCustodyStage(); GoOutsideTheDoor(); CarryKey();
+            Assert.False(MovementSystem.TryMove(player, vault, 1, 0));
+            var (x, y) = vault.GetEntityPosition(door);
+            if (reversed) Assert.True(vault.MoveEntity(player, x + 1, y));
+            Assert.True(vault.MoveEntity(register, reversed ? x - 1 : x, y));
+
+            Assert.False(Reseal(out int cost), "separation alone is not custody");
+            Assert.Zero(cost);
+            Assert.False(door.GetPart<LockPart>().IsLocked);
+            Assert.False(door.GetPart<PhysicsPart>().Solid);
+            Assert.Zero(player.GetIntProperty(StillleafCustody.Outcome));
+            Assert.AreEqual((reversed ? x - 1 : x, y), vault.GetEntityPosition(register));
+
+            Assert.True(vault.MoveEntity(register, x + 2, y));
+            if (reversed)
+            {
+                Assert.False(Reseal(out cost), "both inside");
+                Assert.Zero(cost);
+                Assert.True(vault.MoveEntity(player, x - 1, y));
+            }
+            Assert.True(Reseal(out cost), "a different slab inside is fine");
+            Assert.AreEqual(StillleafCustody.ResealCost, cost);
+        }
+
+        [Test]
+        public void OpenDoorExplainsCustodyAndOnlyOffersItOnce()
+        {
+            GoOutsideTheDoor(); CarryKey();
+            var face = door.GetPart<ExaminablePart>();
+            string shut = face.GetDescriptionText();
+            Assert.False(MovementSystem.TryMove(player, vault, 1, 0));
+            StringAssert.Contains("unlock the sealed archive door", string.Join(" ", MessageLog.GetRecent(4)));
+            StringAssert.Contains("open archive door", door.GetDisplayName());
+            Assert.That(face.GetDescriptionText(), Does.Contain("archive paving").And.Contain("outside").And.Contain("keeper's key"));
+            Assert.True(Reseal(out _));
+            Assert.AreEqual(shut, face.GetDescriptionText());
+            Assert.False(MovementSystem.TryMove(player, vault, 1, 0));
+            Assert.False(DoorOffersReseal());
+            StringAssert.DoesNotContain("reseal", face.GetDescriptionText());
+        }
+
         [TestCase("already_sealed")] [TestCase("no_key")] [TestCase("carrying_register")] [TestCase("not_beside_the_door")]
         [TestCase("register_not_inside")] [TestCase("custody_decided")]
         public void ResealRefusesForTheRightReason_AndChangesNothing(string reason)
@@ -287,7 +332,11 @@ namespace CavesOfOoo.Tests
             Assert.IsTrue(Reseal(out _));
             CarryRegister(); Go(quillhold, searcher);
             Assert.IsFalse(StillleafCustody.CanConversation(searcher, player, "deliver"), "the choice was made");
+            Assert.True(StillleafArchiveContent.TryConversation(searcher, player, "report"));
+            Assert.That(MessageLog.GetRecent(1).Single(), Does.Contain("brought it out").And.Not.Contain("it waits"));
             Go(salt, indexer); Assert.IsFalse(StillleafCustody.CanConversation(indexer, player, "file"));
+            Assert.True(StillleafArchiveContent.TryConversation(indexer, player, "report"));
+            Assert.That(MessageLog.GetRecent(1).Single(), Does.Contain("in hand").And.Not.Contain("sealed in place"));
             Assert.AreEqual(0, Rep(StillleafCustody.RecensionFaction)); Assert.AreEqual(0, Rep(StillleafCustody.CurationFaction));
         }
 

@@ -212,3 +212,9 @@ Whoever did not receive the record can be told the truth, once, unpaid and unpun
 Hollin teaches the words out loud. The drawer no longer supplies the answer on inspection. Halm can consult the ledger even when the drawer has been broken. Only an actual locked file with its original key permits terms. An earlier key counts when the journal reaches that objective. An ended custody decision cannot start another search. See [the before and after playthrough](Verification/FirstTenHours/Records.md).
 
 New Salt-Vault offices prefer a side of the original file where a visitor on foot can speak and open the drawer from one square even if the room's chair is taken. This preserves the chosen building and the file's position. If no such side exists, the original accessible pair stands. [Occupied chair and walk-up comparison](Verification/FirstTenHours/Bank.md)
+
+## First ten hours · Phase 3 · [The keeper's slate](Verification/FirstTenHours/Paving.md)
+
+The journal gives bearings from both places where a traveler could learn them. The open iron is the first invitation to settle custody in place. The entity name and Examine read the lock without rewriting saved text. Read the door before turning the key. Leave the original anywhere on archive paving, clear the doorway and step outside. No need to pick up the register or carry it back to its precise starting slab.
+
+The old separation test was symmetric. StillleafCustody now checks which floor each party stands on before checking separation. The same reusable key can still open the iron later. That cannot renew a choice or its payment. Each recipient hears a past decision and can distinguish a book now in hand or a subsequent loss. The [world menu](LOCK-AND-KEY.md) pays for turning the key just as a bump does. Cases in StillleafIndexerTests and StillleafCustodyTests exercise a loaded journal, alternate slab, reversed parties, threshold, open description, subsequent removal and testimony.

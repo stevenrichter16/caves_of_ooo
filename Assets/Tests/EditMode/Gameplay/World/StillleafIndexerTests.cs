@@ -269,6 +269,40 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void DescentNoteGivesBothBearingsAndStopsAtTheArchiveEvenAfterReload()
+        {
+            KnowTheWords();
+            Assert.True(StillleafArchiveContent.TryConversation(indexer, player, "retrieve"));
+            Assert.True(StillleafArchiveContent.TryConversation(indexer, player, "bargain"));
+            Assert.True(TakeKey());
+
+            string Directions(StoryletPart journal)
+            {
+                var entry = QuestLogStateBuilder.Build(journal).Active.Single(q => q.QuestId == StillleafArchiveContent.QuestId);
+                Assert.AreEqual("descend", entry.CurrentStageId);
+                return entry.CurrentObjectives.Single(o => o.ObjectiveId == "register" && !o.Done).Text;
+            }
+
+            var note = Directions(StoryletPart.Current);
+            using var stream = new System.IO.MemoryStream();
+            StoryletPart.Current.Save(new SaveWriter(stream));
+            stream.Position = 0;
+            var loaded = new StoryletPart();
+            loaded.Load(new SaveReader(stream, null));
+            Assert.AreEqual(note, Directions(loaded));
+
+            // A player can also accept at Quillhold with the key already in hand.
+            Assert.That(note, Does.Contain("13 stretches west and 11 north of the Salt-Vault")
+                .And.Contain("12 west and 5 north of Quillhold"));
+            var lower = note.ToLowerInvariant();
+            Assert.That(lower, Does.Contain("map").And.Contain("visit").And.Contain("east lip"));
+            Assert.That(lower, Does.Contain("light").And.Contain("predators"));
+            Assert.That(lower, Does.Contain("two floors down").And.Contain("archive wall")
+                .And.Contain("keeper's key").And.Contain("register"));
+            Assert.That(lower, Does.Not.Contain("lowest floor").And.Not.Contain("stand near"));
+        }
+
+        [Test]
         public void Refuse_LeavesWithoutTheKey_UnpunishedAndUnfailed_AndTheOfferStandsOnReturn()
         {
             KnowTheWords();

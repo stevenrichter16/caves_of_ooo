@@ -85,6 +85,9 @@ namespace CavesOfOoo.Core
             var owner = ParentEntity;
             if (owner?.HasPart<ReadableDocumentPart>() == true && Concerns.ConcernWorld.Amendment(owner) is string amendment)
                 return amendment;
+            if (owner?.BlueprintName == "SealedLibraryDoor" && owner.GetPart<ExaminablePart>() == this
+                && owner.GetPart<SealedLibraryBarrierPart>() is { IsClosed: false } archive)
+                return archive.OpenDoorText;
             // Older saves printed the password on the sealed file before
             // the traveler could learn it. Preserve later custody inscriptions.
             if (owner?.BlueprintName == StillleafSaltVault.CabinetBlueprint && owner.GetPart<ExaminablePart>() == this
