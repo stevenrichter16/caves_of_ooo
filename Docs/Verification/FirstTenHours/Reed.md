@@ -14,6 +14,7 @@ Time below excludes the interval from sending an input to receiving the next vie
 | 20:49:01–21:02:25 | 8m33s | 0:38:32 | 3960–4950 | ReedF |
 | 21:03:48–21:18:36 | 11m24s | 0:49:57 | 4950–6760 | ReedG |
 | 21:20:54–21:33:08 | 10m02s | 1:00:00 | 6760–7730 | ReedH |
+| 21:34:16–21:57:44 | 12m49s | 1:12:50 | 7730–10780 | ReedI |
 
 ### Four blades and a bottle
 
@@ -80,3 +81,11 @@ Capture note through G. Twelve private frame labels were reused, losing some int
 [A viper hit a magpie](Reed/Roam01-dinner.png). I wanted this bird to live. [Driving Throw from thirteen away](Reed/Roam01-venomaim.png), [eight and a kill](Reed/Roam01-defender.png). Recovered my weapon. [Found a friendly 5/6 magpie](Reed/Roam01-smallbird.png) south. I can't prove what would have happened. Thought of feeding it but lost sight. [Found a third club](Reed/Roam01-weightclub.png) and [one ripe row](Reed/Roam01-cutwheat.png). Want [heat protection](Reed/Roam01-griddle.png) for exploring below.
 
 [Read](Reed/Roam01-carriage.png) instead of looting. I remembered the contract both merchants sold. [Axle broken](Reed/Roam01-wheelwright.png), [box locked](Reed/Roam01-sunk.png). [Meat and salvage](Reed/Roam01-beans.png), no sign of four sacks of beans. Left it all for H. Took [two combs](Reed/Roam01-comb.png) nearby. Found [a farmer](Reed/Roam01-perretagain.png) sharing a full name with Sill’s well-keeper. [Cracked cistern?](Reed/Roam01-wellwhy.png) No location given. His [shop](Reed/Roam01-farmersware.png) led me to want to fix an oven instead. First hour [here](Reed/Roam01-towardoven.png). I know ovens and special crops from earlier work. The prompt to look for this one came from trade.
+
+## The campfire refusal
+
+The red mark was [ripe marlroot](Reed/Roam01-redroot.png). [Fire clay](Reed/Roam01-clayuses.png) needs an oven guide. I didn't spot either an oven or a guide. [Coins](Reed/Roam01-goldvalue.png) bought room in my budget. [Rain limit](Reed/Roam01-realrain.png), one [gourd dose](Reed/Roam01-topoff.png) to [finish watering](Reed/Roam01-growall.png). [Receipt](Reed/Roam01-goodsown.png) separates the two Perrets by map.
+
+At 50,7 and 54,9, replaced two ripe roots with seamleaf and pitchpod, actually [planting beneath loose seeds](Reed/Roam01-underseed.png). Cast [between](Reed/Roam01-crossrain.png). [West](Reed/Roam01-westwet.png) and [east](Reed/Roam01-eastcheck.png) both covered 39 of 47 remaining. Cooking in the meantime became a puzzle. My [dry fuel refused](Reed/Roam01-feedfail.png) was still [selected for brewing](Reed/Roam01-kindactions.png) back in Marrowstye. [Released it](Reed/Roam01-kindyes.png), lit from flame and [cooked both stacks](Reed/Roam01-roadmeal.png). [One more rain](Reed/Roam01-irrigate.png) covered [both](Reed/Roam01-pitchready.png) [beds](Reed/Roam01-newleaf.png). I plan to return for them. Most of the growing time had already passed on my walk out.
+
+[Another road, cut fields and another sari](Reed/Roam01-eastroute.png). Let it close. [Seven damage](Reed/Roam01-magstrike.png) twice for one to my head. [Now hated by wild beasts](Reed/Roam01-repfall.png). I wonder about the bird. [Stairs](Reed/Roam01-roadturn.png), [Salt-Vault directions](Reed/Roam01-whichstairs.png) and [token dish](Reed/Roam01-rivergift.png). Left [prepared clay](Reed/Roam01-giveng931.png) for [a bead](Reed/Roam01-rainbead.png). [Saved above](Reed/Roam01-readybelow.png). I knew of prepared beds and fire systems. The interaction behind the fuel refusal still surprised me. No reloads. A gap over six minutes excluded.

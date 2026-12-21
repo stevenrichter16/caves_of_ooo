@@ -196,3 +196,9 @@ Add the specific moment, source build, what the player saw and tried, result, co
 
 * [Viper’s left hand and magpie’s right hand](Reed/Roam01-dinner.png). [Examine](Reed/Roam01-blackwing.png) and [Details](Reed/Roam01-seer.png) both repeated Witnessed and its countdown. No idea if it harms the bird or changes how it sees me.
 * [Slip](Reed/Roam01-carriage.png) made an anonymous cart matter. It also sold me on reading a merchant’s contract. [Farmer](Reed/Roam01-perretagain.png) presumed knowledge of bitter water. [Trade header](Reed/Roam01-farmersware.png) introduced the local oven. The [pitchpod](Reed/Roam01-podseed.png) explained why I might grow it. [Seamleaf](Reed/Roam01-seamwish.png) offered “two useful units” with no stated purpose.
+
+### From farmer to field stairs · 5A
+
+* [No local heading](Reed/Roam01-traderafter.png) telling me which oven to fix in a field. [Gold](Reed/Roam01-goldvalue.png) forecast 3 lb, [converted directly to 15 drams](Reed/Roam01-golds.png). State the conversion. [Rain limit](Reed/Roam01-realrain.png) explained apparent dry soil well on inspection.
+* [Refusal](Reed/Roam01-feedfail.png) pointed to moisture or instability. [Kindling](Reed/Roam01-lostfuel.png) gave no clue until I opened [actions](Reed/Roam01-kindactions.png). Taking back the exact same handful [enabled +5 immediately](Reed/Roam01-kindyes.png). Name the reservation. [How much water](Reed/Roam01-topoff.png) was a much better preview.
+* [Ranged 18](Reed/Roam01-firstpoint.png) fell to [zero](Reed/Roam01-beforedrop.png) as I explored. [Explanation](Reed/Roam01-practicewhy.png) uses ticks. [Bead equipped](Reed/Roam01-afterbead.png) but couldn't see its contribution in [skills](Reed/Roam01-hydroplus.png) or [rain](Reed/Roam01-hydrostat.png). Distinguish the skill rank from practice.
