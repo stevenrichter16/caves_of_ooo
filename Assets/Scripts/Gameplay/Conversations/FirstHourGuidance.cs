@@ -14,6 +14,10 @@ namespace CavesOfOoo.Core
         public static string Describe(Entity speaker, Entity listener, string conversation, string node, string fallback)
         {
             if (!TryContext(speaker, listener, conversation, out var zone)) return fallback;
+            if (conversation == "SpreadWaysideCook_1")
+                return speaker.GetPart<CookIntroductionPart>()?.Greeting(listener, zone, node) ?? fallback;
+            if (conversation == "SpreadSeedKeeper_1" && node == "Start")
+                return speaker.GetPart<LocalGatheringClaimPart>()?.Greeting(listener, zone) ?? fallback;
             if (node == "Start" && conversation == "TentRightHost_1" && speaker.BlueprintName == "TentRightHost"
                 && zone.ZoneID == GantryCompositionPlan.ZoneID && speaker.GetProperty("SettlementId") == zone.ZoneID
                 && RestoredPlaceRestPart.GantryPole(zone) != null

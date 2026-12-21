@@ -44,9 +44,11 @@ namespace CavesOfOoo.Core
             WorldKey = key; WorldSeed = worldSeed; ZoneID = zone.ZoneID; CookID = ParentEntity.ID; Pan = pan; PanID = pan.ID;
             var at = zone.GetEntityPosition(pan); PanX = at.x; PanY = at.y; Configured = true; return true;
         }
-        bool CanIntroduce(Entity actor, Zone zone)
+        // Knowing the state of the pan is different from learning who fixed it.
+        // The player must still show the work and request the recommendation.
+        bool LocalConversation(Entity actor, Zone zone)
         {
-            var manager = WorldLocationContext.For(zone); var fault = Pan?.GetPart<RepairablePart>();
+            var manager = WorldLocationContext.For(zone);
             if (!Configured || ZoneID != KitchenBatchPart.KitchenZoneID || zone?.ZoneID != ZoneID
                 || ParentEntity?.GetPart<CookIntroductionPart>() != this || ParentEntity.ID != CookID
                 || !LocalGatheringClaims.Ground(ParentEntity, zone, "SpreadWaysideCook") || !LocalGatheringClaims.Alive(ParentEntity)
@@ -55,15 +57,50 @@ namespace CavesOfOoo.Core
                 || string.IsNullOrEmpty(WorldKey) || WorldKey != LocalGatheringClaims.WorldKeyFor(zone)
                 || !manager.CachedZones.TryGetValue(zone.ZoneID, out var cached) || cached != zone
                 || Pan?.ID != PanID || !LocalGatheringClaims.Ground(Pan, zone, "ConnectedBatchPan")
-                || zone.GetEntityPosition(Pan) != (PanX, PanY) || fault?.ParentEntity != Pan || !fault.Repaired
-                || fault.RecipeId != "clay-batch-pan" || fault.RepairedBy != actor || fault.RepairWorldKey != WorldKey
-                || fault.RepairedZoneID != ZoneID || string.IsNullOrEmpty(fault.RepairCauseID)
-                || SpatialQuery.Distance(zone, actor, ParentEntity) > 1 || CookIntroductionKnowledgePart.ValidFor(actor, WorldKey)) return false;
+                || zone.GetEntityPosition(Pan) != (PanX, PanY) || Pan.GetPart<RepairablePart>() is not RepairablePart fault
+                || fault.ParentEntity != Pan || fault.RecipeId != "clay-batch-pan" || SpatialQuery.Distance(zone, actor, ParentEntity) > 1) return false;
+            return true;
+        }
+
+        bool SeesPan(Zone zone)
+        {
             var eye = zone.GetEntityCell(ParentEntity); var target = zone.GetEntityCell(Pan); var brain = ParentEntity.GetPart<BrainPart>();
             return brain?.ParentEntity == ParentEntity && brain.SightRadius >= 0
                 && AIHelpers.ChebyshevDistance(eye.X, eye.Y, target.X, target.Y) <= brain.SightRadius
                 && AIHelpers.HasLineOfSight(zone, eye.X, eye.Y, target.X, target.Y);
         }
+
+        bool CanVouchFor(Entity actor, RepairablePart fault) => fault.Repaired && fault.RepairedBy == actor
+            && fault.RepairWorldKey == WorldKey && fault.RepairedZoneID == ZoneID && !string.IsNullOrEmpty(fault.RepairCauseID)
+            && !CookIntroductionKnowledgePart.ValidFor(actor, WorldKey);
+
+        bool CanIntroduce(Entity actor, Zone zone) => LocalConversation(actor, zone) && SeesPan(zone) && CanVouchFor(actor, Pan.GetPart<RepairablePart>());
+
+        internal string Greeting(Entity actor, Zone zone, string node)
+        {
+            if ((node != "Start" && node != "Kitchen") || !LocalConversation(actor, zone)) return null;
+            if (node == "Start" && !KitchenBatchPart.AtCounter(zone, ParentEntity, Pan))
+                return "I can trade out here. For a parcel I need to be within two steps of the pan. That grain catches if I turn my back.";
+            if (!SeesPan(zone)) return null;
+            if (node == "Kitchen")
+                return "Toast grain or cook raw meat and mushrooms by the oven. For a parcel, harvest claspbean for pulp. With two emberwheat and two drams at a sound pan, it buys healing and stops bleeding in one bite.";
+            var fault = Pan.GetPart<RepairablePart>();
+            if (!fault.Repaired)
+                return "Mind the split in my pan. Two measures of clay would put parcels back on the road. Use the oven for free. Keep your blanket off the mouth.";
+            if (CanVouchFor(actor, fault))
+                return "That seam looks sound. If you did the work, show me how. I'll vouch for a steady hand with Nella, the seedkeeper.";
+            var batch = Pan.GetPart<KitchenBatchPart>();
+            if (batch?.Worker == ParentEntity && batch.WorkerID == CookID && batch.Commissioner == actor
+                && batch.CommissionerID == actor.ID && batch.StationID == PanID)
+            {
+                if (KitchenBatchPart.TryGetPresentation(zone, Pan, out _))
+                    return "Leave the cover on. Your grain's still swelling. You can check the pan for the time.";
+                if (KitchenBatchPart.TryGetPresentation(zone, batch.Pickup, out _))
+                    return "Yours is the wrapped one on the pickup tray. Take it before you go.";
+            }
+            return "The pan holds. I'd toast the grain if I had time to sit down. On the road, one bite of a parcel can stop a bleed.";
+        }
+
         public static bool IsCommand(string command) => command == IntroductionCommand;
         public bool TryAct(Entity actor, Zone zone, string action) => action == "introduction" && CanIntroduce(actor, zone)
             && InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(ParentEntity, IntroductionCommand), actor, zone).Success;
@@ -72,7 +109,7 @@ namespace CavesOfOoo.Core
             var actor = e.GetParameter<Entity>("Actor"); var zone = e.GetParameter<Zone>("Zone") ?? SettlementRuntime.ActiveZone;
             if (e.ID == "GetInventoryActions")
             {
-                if (CanIntroduce(actor, zone)) e.GetParameter<InventoryActionList>("Actions")?.AddAction("CookIntroduction", "ask Orven to vouch for the repair", IntroductionCommand, 'i', 21);
+                if (CanIntroduce(actor, zone)) e.GetParameter<InventoryActionList>("Actions")?.AddAction("CookIntroduction", "show Orven your patch and ask him to vouch", IntroductionCommand, 'i', 21);
                 return true;
             }
             if (e.ID != "InventoryAction" || !IsCommand(e.GetStringParameter("Command"))) return true;
@@ -86,7 +123,7 @@ namespace CavesOfOoo.Core
                 () => { actor.RemovePart(knowledge); if (old != null) actor.AddPart(old); });
             tx.AfterCommit(() =>
             {
-                MessageLog.Add("Orven studies your patch. Tell Nella I trust your hands. Her tied row lies northwest of here, beyond the glade.");
+                MessageLog.Add("Orven traces the seam. \"Tell Nella I trust your hands. From the glade, go two stretches north. Ask about marlroot for clay.\"");
                 Diag.Record("event", "CookIntroductionLearned", actor, ParentEntity, new { WorldKey, PanID, knowledge.RepairCauseID });
             });
             e.Handled = true; return false;

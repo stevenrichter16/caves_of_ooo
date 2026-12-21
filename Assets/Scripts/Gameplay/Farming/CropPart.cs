@@ -95,6 +95,9 @@ namespace CavesOfOoo.Core
         public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<CropPart>() == this
             && CropWateringService.IsCommand(command);
 
+        internal static string ReserveLabel(bool claimed) => claimed ? " (Nella's tied reserve)" : "";
+        internal static string ReserveHint(bool claimed) => claimed ? " Nella can suspend gathering rights if she sees you take without leave." : "";
+
         public override bool HandleEvent(GameEvent e)
         {
             if (e.ID == "GetInventoryActions")
@@ -106,19 +109,23 @@ namespace CavesOfOoo.Core
                     e.GetParameter<InventoryActionList>("Actions"));
                 var queryingZone = e.GetParameter<Zone>("Zone") ?? queryingActor?.SpatialZone ?? SettlementRuntime.ActiveZone;
                 if (FieldworkActions.CanClear(queryingActor, this, queryingZone))
-                    e.GetParameter<InventoryActionList>("Actions")?.AddAction("ClearCrop",
-                        LocalGatheringClaims.WarningFor(queryingActor, ParentEntity, queryingZone) != null ? "clear young crop (Nella's tied reserve; no yield)" : "clear young crop (no yield)", "ClearCrop", '\0', 18);
+                {
+                    bool claimed = LocalGatheringClaims.WarningFor(queryingActor, ParentEntity, queryingZone) != null;
+                    e.GetParameter<InventoryActionList>("Actions")?.AddActionWithHint("ClearCrop",
+                        "clear young crop (no yield)" + ReserveLabel(claimed), "ClearCrop",
+                        "You lose both seed and crop. Examine to check water." + ReserveHint(claimed), '\0', -1);
+                }
                 if (HarvestAtMaturity && GrowthStage == 2)
                 {
                     bool claimed = LocalGatheringClaims.WarningFor(e.GetParameter<Entity>("Actor"), ParentEntity,
                         e.GetParameter<Zone>("Zone") ?? SettlementRuntime.ActiveZone) != null;
                     var rows = e.GetParameter<InventoryActionList>("Actions");
-                    string warning = claimed ? " (Nella's tied reserve)" : "";
+                    string warning = ReserveLabel(claimed);
                     string contents = HarvestContents();
                     rows?.AddActionWithHint("Harvest", "harvest onto the ground" + warning, "HarvestCultivatedCrop",
-                        "Cut the plant and leave " + contents + " on this tile.", 'h', 20);
+                        "Cut the plant and leave " + contents + " on this tile." + ReserveHint(claimed), 'h', 20);
                     rows?.AddActionWithHint("GatherCrop", "harvest into your pack" + warning, "GatherCrop",
-                        "Cut the plant and pack " + contents + ". Anything too heavy stays here.", '\0', 19);
+                        "Cut the plant and pack " + contents + ". Anything too heavy stays here." + ReserveHint(claimed), '\0', 19);
                 }
                 return true;
             }
@@ -259,7 +266,8 @@ namespace CavesOfOoo.Core
                 return "Growth: ripe. Cutting this plant yields " + HarvestContents() + ". Leave it on the ground or gather it into your pack. The prepared bed can be planted again.";
             var (remaining, moisture, stage) = CropTime.WaterUntilHarvest(this);
             if (remaining == 0) return "Growth: ready to mature. No more water needed.";
-            string water = moisture >= remaining ? " Enough water to reach harvest."
+            string water = moisture >= remaining
+                ? $" Enough water to reach harvest in {remaining} growing {(remaining == 1 ? "round" : "rounds")}."
                 : $" Soil water covers {moisture} of {remaining} remaining growing {(remaining == 1 ? "round" : "rounds")}.";
             return "Growth: " + (stage == 0 ? "seed" : "sprout") + ". Soil is "
                 + (moisture > 0 ? "moist; growth continues." : "dry; growth is paused.") + water

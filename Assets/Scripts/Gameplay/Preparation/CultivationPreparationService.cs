@@ -10,9 +10,14 @@ namespace CavesOfOoo.Core
             var owner = crop.ParentEntity; var cell = zone.GetEntityCell(owner);
             if (FreshCrop(crop)) foreach (var item in actor.GetPart<InventoryPart>().Objects)
                 if (item.BlueprintName == "InertSludge" && PreparationActions.Carried(actor, item))
-                    actions.AddAction("CompostCrop" + item.ID, "compost: 1 sludge, -25% time (once)", "CompostCrop|" + PreparationActions.Escaped(item), '\0', 17);
+                    actions.AddActionWithHint("CompostCrop" + item.ID, "compost (1 sludge, once)", "CompostCrop|" + PreparationActions.Escaped(item),
+                        $"From seed to ripe in {2L * CompostedLength(crop.TicksPerStage)} moist rounds instead of {2L * crop.TicksPerStage}. You still need water.", '\0', 17);
             if (crop.GrowthStage == 2 && crop.SeedYieldCount > 0 && !string.IsNullOrEmpty(crop.SeedYieldBlueprint))
-                actions.AddAction("HarvestCropSeeds", "harvest: 3x seeds, no produce", "HarvestCropSeeds", '\0', 16);
+            {
+                bool claimed = LocalGatheringClaims.WarningFor(actor, owner, zone) != null;
+                actions.AddActionWithHint("HarvestCropSeeds", "harvest: 3x seeds, no produce" + CropPart.ReserveLabel(claimed), "HarvestCropSeeds",
+                    "Cut the plant for triple seed on this tile. No produce." + CropPart.ReserveHint(claimed), '\0', 16);
+            }
             if (crop.GrowthStage < 0 || crop.GrowthStage >= 2) return;
             var at = zone.GetEntityCell(actor);
             for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++)
@@ -48,6 +53,8 @@ namespace CavesOfOoo.Core
             && CropTime.IsCurrentOwner(crop, zone) && crop.HarvestAtMaturity && WorldResourceActions.Nearby(actor, crop.ParentEntity, zone)
             && zone.GetEntityCell(crop.ParentEntity).IsVisible && crop.ParentEntity.GetPart<RenderPart>()?.Visible == true
             && CultivatedSoilPart.IsCultivated(zone, zone.GetEntityCell(crop.ParentEntity));
+        // The simulation rounds each of the two stages up separately.
+        static int CompostedLength(int rounds) => (int)(((long)rounds * 3 + 3) / 4);
         static bool FreshCrop(CropPart crop) => !crop.Composted && crop.GrowthStage == 0 && crop.TicksInStage == 0
             && crop.GrowthWetTickRemainder == 0 && crop.TicksPerStage > 3;
         static bool Compost(Entity actor, CropPart crop, Zone zone, Entity sludge, InventoryTransaction tx, string command)
@@ -57,7 +64,7 @@ namespace CavesOfOoo.Core
             int before = crop.TicksPerStage; bool composted = crop.Composted; var pack = actor.GetPart<InventoryPart>();
             var receipt = InventoryTransferSnapshot.Capture(pack); bool restored = false;
             Action restore = () => { if (!restored) { restored = true; crop.TicksPerStage = before; crop.Composted = composted; receipt.Restore(); } }; tx.Do(null, restore);
-            if (!receipt.Apply(() => { if (!pack.TryConsumeOne(sludge)) return false; crop.TicksPerStage = (int)(((long)before * 3 + 3) / 4); crop.Composted = true; return true; })
+            if (!receipt.Apply(() => { if (!pack.TryConsumeOne(sludge)) return false; crop.TicksPerStage = CompostedLength(before); crop.Composted = true; return true; })
                 || !receipt.ClaimChanges(tx, actor, command)) { restore(); return PreparationActions.Reject(actor, crop.ParentEntity, command, "compost_transfer"); }
             PreparationActions.Complete(tx, actor, crop.ParentEntity, command, "You work inert sludge around the fresh crop. It still needs water."); return true;
         }

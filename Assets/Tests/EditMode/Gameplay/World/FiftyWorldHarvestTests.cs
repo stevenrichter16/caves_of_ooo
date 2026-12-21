@@ -11,7 +11,7 @@ namespace CavesOfOoo.Tests
         static readonly string[] BreakableSources = { "Tree", "DeadTree", "OverturnedCart", "BerryBush", "DryBrush", "Saltbriar" };
         static readonly string[] BreakableContainers = { "WellmeetGuestLocker", "CounterStoreChest",
             "SoddenWorksLocker", "WoodenBarrel", "Chest", "BaseChest", "StillleafFileCabinet", "LockedChest",
-            "Crate", "GantryExchangeCounter", "QuillholdArchiveShelf", "CampBox" };
+            "Crate", "FreightBox", "GantryExchangeCounter", "QuillholdArchiveShelf", "CampBox" };
 
         [Test]
         public void BreakPreviewCoversTheInheritedSourceAndStorageFamilies()

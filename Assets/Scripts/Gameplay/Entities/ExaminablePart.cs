@@ -83,6 +83,11 @@ namespace CavesOfOoo.Core
         public string GetDescriptionText()
         {
             var owner = ParentEntity;
+            // The old crop profile quotes the unamended time from seed.
+            // Live turns remaining, including compost, belong to DescribeGrowth.
+            if (owner?.GetPart<ExaminablePart>() == this && owner.HasPart<CropPart>()
+                && Text?.Contains(" moist rounds to become ripe.") == true)
+                return Text.Replace("The planted crop takes ", "Without compost, the crop takes ");
             // Older nests saved a prediction that stayed on screen even after the defenders emerged.
             if (owner?.BlueprintName == "PricklebrowNest" && owner.GetPart<ExaminablePart>() == this
                 && owner.GetPart<PricklebrowNestPart>()?.ParentEntity == owner

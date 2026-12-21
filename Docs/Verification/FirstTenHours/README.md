@@ -1,12 +1,14 @@
 # First ten hours
 
-[Assignment and gates](../../caves-of-ooo-first-ten-hours-agent-prompt.md) · [Phase 1 field notes](Phase1.md) · [Escort and yard](Yard.md) · [Kit trials and release](Kits.md)
+[Assignment and gates](../../caves-of-ooo-first-ten-hours-agent-prompt.md) · [Phase 1 field notes](Phase1.md) · [Escort and yard](Yard.md) · [Kit trials and release](Kits.md) · [The tied row](Seed.md)
 
-**PASS · Phase 1** · Launch Line, Assets 2229815b4a98240cada6340c24c0619fc1d96b6b. Try N → Warden, walk southwest, C and a direction at the stone steps, X then Details. Descend with Shift+period. Try the southern turn or skip the cellar and go west on the world map with Shift+comma. Phase 2 next. Use the earned Pan1650 fork on Line and compare Orven's conversation and vouch before editing. Phases 2–5 remain open. Phase 5 active time is zero.
+**PASS · Phase 1** · Launch Line at dbdf8327b59d34487d81593c449d962b5fefe7d5, Assets 2229815b4a98240cada6340c24c0619fc1d96b6b. Try N → Warden, walk southwest, C and a direction at the stone steps, X then Details. Descend with Shift+period. Try the southern turn or skip the cellar and go west on the world map with Shift+comma.
+
+**REWORK · Phase 2** · Soil, Assets 5fb27712e9559328020514da1a6266cbf3cb38b4. Take the pair southeast to Orven, show the repair and ask him to vouch. Or go two north from the glade and pay Nella. Her public beds remain free. Recovered from a witnessed breach and an interrupted order. Next finish the matched well-first contrast on fresh Warden 200715130, then resolve two claimants to one copyist's memories in Tine on Both2550. Keep Parcel3870 for an injury. Phases 3–5 have not started. Phase 5 active time is zero.
 
 | Journey | Ordinary informed exploration | Guided play | Controlled | Automated | Unverified |
 |---|---|---|---|---|---|
-| A · Clay | Recovered clay, restored well, revisited pan, cooked at oven. Opposite choice and basin on Flask | Boxed walk, spill and recovery | — | Stale booking, carried access | Replace and use meal |
+| A · Clay | Recovered clay, restored well, revisited pan, cooked at oven. Opposite choice and basin on Flask | Boxed walk, spill, introduction, second crop, both repairs, parcel | — | Stale booking, carried access | Use meal under pressure |
 | B · Cold harvest | Yard lichen harvest, retreat, second entrance and deep cache | — | — | — | Make and use coating |
 | C · Timber | Shaped a haft, jammed the teeth | Moved a beam, used cache timber | — | Wedge checks | Full journey |
 | D · Light | — | — | — | — | All |

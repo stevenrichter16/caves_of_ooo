@@ -75,6 +75,16 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(authoredText, owner.GetPart<ExaminablePart>().Description);
             Assert.AreEqual("ConnectedBatchPan", owner.BlueprintName);
         }
+        [TestCase(false), TestCase(true)]
+        public void PanQuotesOneBillAndExplainsWhenToWrapInsteadOfToast(bool repaired)
+        {
+            pan.GetPart<RepairablePart>().Repaired = repaired;
+            string text = string.Join(" ", Document().Sections.Select(section => section.Text));
+            const string price = "two emberwheat, one claspbean pulp and two drams";
+            Assert.That(text, Does.Contain(price).And.Contain("3d4").And.Contain("bleed").And.Contain("6d4"));
+            Assert.AreEqual(text.IndexOf(price), text.LastIndexOf(price));
+        }
+
         [Test] public void RealRepairUpdatesNameFreshFocusAndBothReadersWithoutRewritingAuthoredFields()
         {
             Assert.AreEqual(BrokenName, pan.GetDisplayName());

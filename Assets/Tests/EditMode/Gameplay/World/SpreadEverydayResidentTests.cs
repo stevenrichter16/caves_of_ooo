@@ -123,11 +123,12 @@ namespace CavesOfOoo.Tests
             var trader = resident.GetPart<TraderPart>(); Assert.NotNull(trader); Assert.IsNotEmpty(trader.StockTable);
             Assert.AreEqual(trader.StockTable, resident.GetProperty(TraderRestockSystem.ShopStockTableProp));
             string[] expected = blueprint == "SpreadSeedKeeper"
-                ? new[] { "CandyCarrotSeed", "EmberwheatSeed", "WateringGrimoire" }
+                ? new[] { "CandyCarrotSeed", "EmberwheatSeed", "WateringGrimoire", "KnotflaxSeed", "HearthbulbSeed", "SeamleafSeed" }
                 : new[] { "RawMeat", "Mushroom", "Emberwheat", "DriedMeat", "ToastedEmberwheat" };
             foreach (string id in expected) Assert.Greater(Units(resident, id), 0, id);
             Assert.AreEqual(blueprint == "SpreadSeedKeeper" ? 0 : 2, Units(resident, "PreparedLiningClay"));
-            Assert.AreEqual(blueprint == "SpreadSeedKeeper" ? 8 : 7, resident.GetPart<InventoryPart>().Objects.Sum(e => e.GetPart<StackerPart>()?.StackCount ?? 1));
+            Assert.AreEqual(blueprint == "SpreadSeedKeeper" ? 2 : 0, Units(resident, "InertSludge"));
+            Assert.AreEqual(blueprint == "SpreadSeedKeeper" ? 10 : 7, resident.GetPart<InventoryPart>().Objects.Sum(e => e.GetPart<StackerPart>()?.StackCount ?? 1));
             Assert.False(resident.GetPart<InventoryPart>().Objects.Any(e => e.HasPart<MeleeWeaponPart>() || e.HasPart<ArmorPart>()), "The shelf is role stock, not inherited merchant equipment.");
         }
 
