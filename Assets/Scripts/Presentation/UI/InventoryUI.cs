@@ -1393,12 +1393,8 @@ namespace CavesOfOoo.Rendering
                     actions.Add(new ItemAction { Label = "Stow from pack", Command = "stow_in_carried_storage", StorageContainer = storage });
             }
 
-            // Tinkering seam: disassemble carried tinkering items via inventory command pipeline.
-            var tinkerItem = item.GetPart<TinkerItemPart>();
-            bool canDisassemble = !itemDisplay.IsEquipped
-                && ((tinkerItem != null && tinkerItem.CanDisassemble)
-                    || item.HasPart<MeleeWeaponPart>());
-            if (canDisassemble && TinkeringService.CanDisassemble(item, out _))
+            if (!itemDisplay.IsEquipped &&
+                new DisassembleCommand(item).Validate(new InventoryContext(PlayerEntity, CurrentZone)).IsValid)
             {
                 actions.Add(new ItemAction { Label = "Disassemble", Command = "disassemble" });
             }

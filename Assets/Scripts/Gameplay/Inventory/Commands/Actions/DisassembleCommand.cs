@@ -37,11 +37,11 @@ namespace CavesOfOoo.Core.Inventory.Commands
                     "Disassemble requires a valid item.");
             }
 
-            if (context.Actor.GetPart<BitLockerPart>() == null)
+            if (context.Actor.GetPart<BitLockerPart>()?.ParentEntity != context.Actor)
             {
                 return InventoryValidationResult.Invalid(
                     InventoryValidationErrorCode.BlockedByRule,
-                    "Actor is missing BitLockerPart.");
+                    "This character has no tinkering access.");
             }
 
             if (!context.Inventory.Contains(_item))
