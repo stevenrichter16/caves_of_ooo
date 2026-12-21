@@ -3,6 +3,7 @@ using System.Linq;
 using System.Reflection;
 using CavesOfOoo.Core;
 using CavesOfOoo.Rendering;
+using CavesOfOoo.Storylets;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.Tilemaps;
@@ -77,6 +78,72 @@ namespace CavesOfOoo.Tests
                 f.Create(); f.Core.Begin(); f.Refresh(); var lines = f.Root.GetComponentsInChildren<LineRenderer>(true);
                 var material = lines[0].sharedMaterial; ((IDisposable)f.Renderer).Dispose(); f.Renderer = null;
                 Assert.True(material == null); Assert.True(lines.All(line => line == null)); Assert.True(unrelated != null);
+            }
+        }
+        [TestCase("player")]
+        [TestCase("dive")]
+        public void LearnReminderYieldsToAPlayerOrVisibleDiveInsideItsPanel(string subject)
+        {
+            using var f = new Fixture();
+            f.Create();
+            var zone = f.Core.Zone;
+            var journal = f.Root.AddComponent<QuestLogUI>();
+            journal.Tilemap = f.Root.GetComponentInChildren<Tilemap>();
+            f.Root.GetComponent<Grid>().cellSize = new Vector3(1, 1.5f, 1);
+            var camera = new GameObject("gameplay").AddComponent<Camera>();
+            camera.transform.SetParent(f.Root.transform, false);
+            camera.targetTexture = new RenderTexture(1024, 640, 0);
+            camera.orthographic = true;
+            camera.orthographicSize = 20;
+            camera.aspect = 1.6f;
+            camera.transform.position = new Vector3(32, Zone.Height * 1.5f - 20, -10);
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            typeof(QuestLogUI).GetField("GameplayCamera", flags).SetValue(journal, camera);
+            bool Reminder()
+            {
+                typeof(QuestLogUI).GetMethod("LateUpdate", flags).Invoke(journal, null);
+                return f.Root.transform.Find("Journal directions")?.gameObject.activeInHierarchy == true;
+            }
+            var previous = StoryletPart.LocalPlayer;
+            try
+            {
+                StoryletPart.LocalPlayer = f.Core.Player;
+                var mark = camera.WorldToScreenPoint(journal.Tilemap.GetCellCenterWorld(new Vector3Int(3, Zone.Height - 2, 0)));
+                Assert.That(mark.x, Is.EqualTo(56).Within(0.1f), mark.ToString());
+                Assert.That(mark.y, Is.EqualTo(604).Within(0.1f), mark.ToString());
+                Assert.True(Reminder(), "A clear corner still offers the guide.");
+                var dive = new StoopPart { MarkZone = zone.ZoneID, MarkX = 3, MarkY = 1 };
+                if (subject == "dive")
+                {
+                    f.Core.Actor.AddPart(dive);
+                    dive.Countdown = 2;
+                    Assert.True(Reminder(), "An unseen mark cannot affect the HUD.");
+                    f.Core.Reveal(21, 1);
+                    dive.MarkX = 21;
+                    Assert.True(Reminder(), "A distant shadow leaves the corner clear.");
+                    dive.MarkX = 3;
+                    f.Core.Reveal(3, 1);
+                    zone.GetCell(3, 1).IsInterior = true;
+                    Assert.True(Reminder(), "A roof blocks the dive.");
+                    zone.GetCell(3, 1).IsInterior = false;
+                }
+                else
+                {
+                    f.Core.Reveal(3, 1);
+                    Assert.True(zone.MoveEntity(f.Core.Player, 3, 1));
+                }
+                Assert.False(Reminder(), "The upper left cell must remain readable.");
+                if (subject == "dive") dive.Countdown = 0;
+                else Assert.True(zone.MoveEntity(f.Core.Player, 12, 10));
+                Assert.True(Reminder(), "Clearing the cell restores the remaining reminder time.");
+                Assert.Zero(f.Core.Player.GetIntProperty("Learn.Opened"));
+            }
+            finally
+            {
+                StoryletPart.LocalPlayer = previous;
+                var texture = camera.targetTexture;
+                camera.targetTexture = null;
+                UnityEngine.Object.DestroyImmediate(texture);
             }
         }
         [Test] public void NormalAndLookAllowIntentEvenWithoutAdjacentWorldAffordance()

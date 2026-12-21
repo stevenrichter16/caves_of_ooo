@@ -1,5 +1,7 @@
 # Machine installations: marker, retention, registry, placement
 
+**Food on the road.** With dried meat in an installed camp box, press C toward it to set aside one serving for a visible enrolled porter. The free offer and the one-dram offer apply to that trip. A wounded worker can eat beside the box on a work turn. Posting or cancelling costs no time. Only eating spends the serving or transfers payment. An adjacent worker who cannot pay now can still receive a free offer. [Field comparisons](Verification/FirstTenHours/Minn.md).
+
 **Cascade shores.** A solid support can show the same pink stone as the open bank next to it. Placement checks foundations before transfer. A visible footing can explain a disabled directional action while another bank still offers the trap. An overhead span alone does not exclude the ground underneath. The packed guide points to the near and outer basins, Sill’s awning seller and the danger of a dive. [Ordinary basin comparison](Verification/FirstTenHours/Shore.md)
 
 Living record for slices S1, S2, S6 and S7 of the machine architecture spec (`MACHINE-ARCHITECTURE-SPEC.md`, copied from the

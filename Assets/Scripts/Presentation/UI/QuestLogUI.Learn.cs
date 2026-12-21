@@ -135,7 +135,6 @@ namespace CavesOfOoo.Rendering
                 { _cachedLesson=lesson; _cachedTurn=turn; _cachedOrigin=here; _step=lesson.Next(actor); }
             }
             EnsureGuide();
-            _guideCanvas.gameObject.SetActive(true);
             Rect view=GameplayCamera.pixelRect;
             float scale=Mathf.Clamp(view.height/800f,.8f,1.6f);
             float width=Mathf.Min(view.width-16, (discovery ? 365 : 625)*scale);
@@ -145,15 +144,15 @@ namespace CavesOfOoo.Rendering
             if (_guideText.text != line) _guideText.text=line;
             _guideText.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,width-22*scale);
             float height=Mathf.Ceil(_guideText.preferredHeight)+12*scale;
-            Bounds(_guidePanel.rectTransform,view.x+8,view.yMax-height-8,width,height);
+            var panel=new Rect(view.x+8,view.yMax-height-8,width,height);
+            if (discovery && ReminderObscuresPlay(panel,here)) { HideGuide(); return; }
+            _guideCanvas.gameObject.SetActive(true);
+            Bounds(_guidePanel.rectTransform,panel.x,panel.y,panel.width,panel.height);
             Bounds(_guideText.rectTransform,11*scale,5*scale,width-22*scale,height-10*scale);
             bool mark=false;
             if (!discovery && _step.Target is Cell target && target.ParentZone==zone && target.Explored && target.IsVisible)
             {
-                var pos=new Vector3Int(target.X,Zone.Height-1-target.Y,0);
-                Vector3 a=GameplayCamera.WorldToScreenPoint(Tilemap.CellToWorld(pos));
-                Vector3 b=GameplayCamera.WorldToScreenPoint(Tilemap.CellToWorld(pos+new Vector3Int(1,1,0)));
-                var box=Rect.MinMaxRect(Mathf.Min(a.x,b.x),Mathf.Min(a.y,b.y),Mathf.Max(a.x,b.x),Mathf.Max(a.y,b.y));
+                var box=ScreenBox(target);
                 mark=view.Contains(box.center);
                 if (mark)
                 {
@@ -165,6 +164,32 @@ namespace CavesOfOoo.Rendering
                 }
             }
             foreach (var edge in _markerEdges) edge.enabled=mark;
+        }
+
+        Rect ScreenBox(Cell cell)
+        {
+            var pos=new Vector3Int(cell.X,Zone.Height-1-cell.Y,0);
+            Vector3 a=GameplayCamera.WorldToScreenPoint(Tilemap.CellToWorld(pos));
+            Vector3 b=GameplayCamera.WorldToScreenPoint(Tilemap.CellToWorld(pos+new Vector3Int(1,1,0)));
+            return Rect.MinMaxRect(Mathf.Min(a.x,b.x),Mathf.Min(a.y,b.y),Mathf.Max(a.x,b.x),Mathf.Max(a.y,b.y));
+        }
+
+        bool ReminderObscuresPlay(Rect panel, Cell here)
+        {
+            if (panel.Overlaps(ScreenBox(here))) return true;
+            // A visible shadow can warn of a dive even when the bird is out of sight.
+            var zone=here.ParentZone;
+            var birds=zone.GetReadOnlyEntitiesWithPart<StoopPart>();
+            for (int i=0;i<birds.Count;i++)
+            {
+                var bird=birds[i];
+                if (bird.GetPart<StoopPart>() is not { IsAloft:true } dive || dive.MarkZone!=zone.ZoneID) continue;
+                var cell=zone.GetCell(dive.MarkX,dive.MarkY);
+                if (cell is { IsVisible:true, Explored:true } && panel.Overlaps(ScreenBox(cell))
+                    && bird.GetStatValue("Hitpoints")>0 && !CombatSystem.IsDeathHandled(bird)
+                    && dive.Shadows(zone,cell.X,cell.Y)) return true;
+            }
+            return false;
         }
 
         static string DeviceHint(string line)

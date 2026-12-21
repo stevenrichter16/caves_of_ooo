@@ -60,6 +60,20 @@ namespace CavesOfOoo.Core
             RoadMeal + Revision(box) + "|" + Uri.EscapeDataString(worker.ID) + "|" + Uri.EscapeDataString(meal.ID)
             + "|" + Uri.EscapeDataString(worker.GetPart<JourneyPart>().WorkID) + "|" + price;
 
+        static string RoadMealHint(Entity owner, Entity worker, int fee)
+        {
+            if (fee == 0) return "One free serving this trip. An injured porter can stop beside the box to eat.";
+            // A nearby refusal is a warning, not a veto. Funds can change before the stop.
+            if (CommercialExchange.Beside(owner, worker))
+            {
+                if (worker.GetPart<TravelCarePart>().MaxFee < fee)
+                    return "This porter won't pay that price. You can offer a free serving instead.";
+                if (WorkEscrowPart.Spendable(worker) < fee)
+                    return "This porter can't pay now. You can still post the price or offer a free serving.";
+            }
+            return "An injured porter can stop beside the box this trip. They pay 1 dram only if they eat.";
+        }
+
         static void AddRoadOffers(Entity owner, Entity box, Zone zone, InventoryActionList rows, Entity[] stock)
         {
             foreach (var worker in zone.GetReadOnlyEntities())
@@ -73,7 +87,7 @@ namespace CavesOfOoo.Core
                         string price = fee == 1 ? "1 dram" : "free";
                         var row = rows.AddActionWithHint("Offer road meal",
                             $"offer {InventoryPart.GetUnitDisplayName(item)} to {worker.GetDisplayName()} ({price})",
-                            RoadKey(box, worker, item, fee), "One serving on this trip if hurt. Payment is due only if eaten.",
+                            RoadKey(box, worker, item, fee), RoadMealHint(owner, worker, fee),
                             priority: 17, time: ActionTime.Free);
                         row.WorldMenuInput = item;
                         row.WorldMenuItemAside = worker.GetDisplayName();

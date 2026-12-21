@@ -214,6 +214,8 @@ Every kind is recorded in the `ai` channel, except manifestation, which uses
     owning those turns through the brain's pending hook;
   - it drops beside the mark at 200%, or misses an empty cell;
   - it then rests four turns.
+- An intact awning covers the nine squares around and including the post. An incoming dive breaks off at overhead cover. A bird on foot can still attack. A traveler may spend a step reaching adjacent cover. A companion ordered to stay holds position. The short Learn reminder yields when its panel would hide the traveler or a visible active shadow. A pinned lesson remains the player’s choice.
+- A displaced pedestrian waits out a live dive before taking the original road square back. After a diagonal dodge the return needs two paid cardinal steps with legal footing. Immediate danger still blocks a step. A bird left behind on a dormant map has no tactical turns, so its frozen countdown cannot suspend a journey indefinitely. See [the porter comparison](Verification/FirstTenHours/Minn.md).
 - `FlatThreatCueLayer` draws the original editable shadow
   (`ArtSource/Live16x24/threat-cue`) on the marked cell, under actor bodies.
 

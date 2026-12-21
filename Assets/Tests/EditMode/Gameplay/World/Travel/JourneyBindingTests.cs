@@ -219,15 +219,15 @@ namespace CavesOfOoo.Tests
             public override bool HandleEvent(GameEvent e) => e.ID != "BeforeMove";
         }
 
-        [Test]
-        public void DisplacedPedestrianCannotBypassAVetoOrTakeALoadAlong()
+        [TestCase(0)] [TestCase(1)]
+        public void DisplacedPedestrianCannotBypassAVetoOrTakeALoadAlong(int offset)
         {
             using var f = new FirstHourAmbushSaveTests.Fixture("Creature", false);
             Prepare(f);
             TravelPoint P(int x) => new TravelPoint(f.Zone.ZoneID, x, 10);
             var trip = Bind(f, new[] { P(20), P(21), P(22) });
             Step(f);
-            Assert.True(MovementSystem.ForceMoveTo(f.Actor, f.Zone, 21, 11));
+            Assert.True(MovementSystem.ForceMoveTo(f.Actor, f.Zone, 21 + offset, 11));
             var veto = new VetoReturn();
             f.Actor.AddPart(veto);
             Assert.AreEqual(1, Step(f).GetEnergy(f.Actor));
@@ -235,13 +235,26 @@ namespace CavesOfOoo.Tests
             Assert.True(f.Actor.RemovePart(veto));
             var load = new Entity { ID = "crate" };
             load.AddPart(new PhysicsPart { Weight = 60, Takeable = true });
-            Assert.True(f.Zone.AddEntity(load, 21, 12));
+            Assert.True(f.Zone.AddEntity(load, 21 + offset, 12));
             Assert.AreEqual(DragVerdict.Ok, DragSystem.TryGrab(f.Actor, load, f.Zone));
             Assert.AreEqual(1, Step(f).GetEnergy(f.Actor));
-            Assert.AreEqual((21, 11), f.Zone.GetEntityPosition(f.Actor));
-            Assert.AreEqual((21, 12), f.Zone.GetEntityPosition(load));
+            Assert.AreEqual((21 + offset, 11), f.Zone.GetEntityPosition(f.Actor));
+            Assert.AreEqual((21 + offset, 12), f.Zone.GetEntityPosition(load));
             Assert.AreSame(load, DragSystem.GetDragged(f.Actor));
             Assert.True(DragSystem.Release(f.Actor));
+            if (offset != 0)
+            {
+                var wall = f.Manager.Factory.CreateEntity("StoneWall");
+                var bystander = f.Manager.Factory.CreateEntity("Merchant");
+                Assert.True(f.Zone.AddEntity(wall, 21, 11));
+                Assert.True(f.Zone.AddEntity(bystander, 22, 10));
+                Assert.AreEqual(1, Step(f).GetEnergy(f.Actor));
+                Assert.AreEqual((22, 11), f.Zone.GetEntityPosition(f.Actor), "No corner cutting.");
+                Assert.True(f.Zone.RemoveEntity(bystander));
+                Assert.AreEqual(1, Step(f).GetEnergy(f.Actor));
+                Assert.AreEqual(P(22), trip.LastStep.Actual);
+                Assert.AreEqual(1, trip.Cursor, "Passing over a later step grants no progress.");
+            }
             Step(f);
             Assert.AreEqual(P(21), trip.LastStep.Actual);
             Assert.AreEqual(1, trip.Cursor);
