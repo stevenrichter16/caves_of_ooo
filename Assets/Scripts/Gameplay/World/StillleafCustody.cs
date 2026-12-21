@@ -13,7 +13,7 @@ namespace CavesOfOoo.Core
     /// <list type="bullet">
     /// <item><b>deliver</b> (the Searcher): the register is sealed into Quillhold's
     /// archive beside her; Recension standing rises; terms given to Curation, if
-    /// any, are broken and cost standing there.</item>
+    /// any, cost standing there, even after a witnessed visit.</item>
     /// <item><b>file</b> (the Indexer): the register goes into the salt file beside
     /// its keeper, unread, and the file locks; Curation standing rises.</item>
     /// <item><b>reseal</b> (a world action at the vault door): with the keeper's key
@@ -29,12 +29,14 @@ namespace CavesOfOoo.Core
         /// <summary>SA.5: the record was destroyed; reported to either resident, the chain closes.</summary>
         public const int OutcomeLost = 4;
         public const string ToldSearcher = "StillleafToldSearcher", ToldIndexer = "StillleafToldIndexer";
+        // The Indexer may have seen the original without ever taking it.
+        public const string CoverSeen = "StillleafCoverSeen";
         public const string ResealCommand = "StillleafReseal";
         public const string RecensionFaction = "Palimpsest", CurationFaction = "PaleCuration";
         public const int RecensionForTheRecord = 10, CurationForTheRecord = 10, CurationBrokenAgreement = -10, CurationBrokenBargain = -4;
         public const int ResealCost = 1000;
 
-        public static bool Owns(string command) => command == "deliver" || command == "file" || command == "report";
+        public static bool Owns(string command) => command == "show" || command == "deliver" || command == "file" || command == "report";
         public static bool IsWorldCommand(string command) => command == ResealCommand;
 
         public static Entity CarriedRegister(Entity player)
@@ -75,6 +77,10 @@ namespace CavesOfOoo.Core
             int outcome = player.GetIntProperty(Outcome);
             switch (command)
             {
+                case "show":
+                    return indexer && outcome == 0 && player.GetIntProperty(CoverSeen) == 0
+                        && player.GetIntProperty(StillleafSaltVault.Terms) == StillleafSaltVault.TermsBargained
+                        && CarriedRegister(player) != null;
                 case "deliver": return searcher && outcome == 0 && CarriedRegister(player) != null;
                 case "file":
                 case "clearDrawer":
@@ -98,7 +104,12 @@ namespace CavesOfOoo.Core
             var zone = SettlementRuntime.ActiveZone;
             var inventory = player.GetPart<InventoryPart>();
             int terms = player.GetIntProperty(StillleafSaltVault.Terms);
-            if (command == "deliver")
+            if (command == "show")
+            {
+                player.SetIntProperty(CoverSeen, 1);
+                MessageLog.Add("Halm signs the margin. 'Seen here, unread. The book leaves with you.'");
+            }
+            else if (command == "deliver")
             {
                 var register = CarriedRegister(player);
                 var seat = zone.GetEntityCell(speaker); if (seat == null) return Reject(speaker, player, command, "no_place");
@@ -114,7 +125,12 @@ namespace CavesOfOoo.Core
                 if (terms == StillleafSaltVault.TermsAgreed)
                 { PlayerReputation.Modify(CurationFaction, CurationBrokenAgreement); MessageLog.Add("You agreed to bring the register to the Salt-Vault to be filed. Curation's file will say otherwise."); }
                 else if (terms == StillleafSaltVault.TermsBargained)
-                { PlayerReputation.Modify(CurationFaction, CurationBrokenBargain); MessageLog.Add("You told the Indexer custody was not promised. Curation's file will say you kept your word to the letter, and only to the letter."); }
+                {
+                    PlayerReputation.Modify(CurationFaction, CurationBrokenBargain);
+                    MessageLog.Add(player.GetIntProperty(CoverSeen) == 1
+                        ? "Curation's file reads 'cover seen, custody not promised.' They still resent losing the register to Quillhold."
+                        : "Curation's file reads 'visit promised, no visit recorded.' The book is out of your hands.");
+                }
                 MessageLog.Add("Hollin: 'Sealed within the hour; the Mainline will see to that, and I will let them. But it is real, and it is here, and no one will have to search for it again.'");
             }
             else if (command == "file")
@@ -193,7 +209,9 @@ namespace CavesOfOoo.Core
                 string termsEntry = terms switch
                 {
                     StillleafSaltVault.TermsAgreed => "You agreed to file it here.",
-                    StillleafSaltVault.TermsBargained => "You promised to bring it here. Custody not promised.",
+                    StillleafSaltVault.TermsBargained => player.GetIntProperty(CoverSeen) == 1
+                        ? "I saw the cover. Custody not promised."
+                        : "Visit promised, no sighting entered. Custody not promised.",
                     StillleafSaltVault.TermsRefused => "You declined my request.",
                     _ => "No terms entered."
                 };
@@ -209,7 +227,9 @@ namespace CavesOfOoo.Core
             if (terms == StillleafSaltVault.TermsAgreed)
                 return "Halm: 'Entered: register delivered to Quillhold, against terms agreed. The file will say so for as long as there are files.'";
             if (terms == StillleafSaltVault.TermsBargained)
-                return "Halm: 'Entered: register delivered to Quillhold; custody not promised. Correctly filed. I would have preferred to be wrong about you.'";
+                return player.GetIntProperty(CoverSeen) == 1
+                    ? "Halm: 'Delivered to Quillhold, custody not promised. I saw the cover myself.' She runs her nail along the entry. 'I left room here for the shelf number.'"
+                    : "Halm: 'Delivered to Quillhold, custody not promised. Visit promised, no sighting entered.' She rules a line through the space for her signature.";
             return "Halm: 'Entered: register at Quillhold. Nothing was promised; nothing is owed. The keeper's file stays open.'";
         }
 

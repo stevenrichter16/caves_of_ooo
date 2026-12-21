@@ -43,14 +43,16 @@ namespace CavesOfOoo.Core
         internal static string Promise(Entity bearer) => bearer?.GetIntProperty(Terms) switch
         {
             TermsAgreed => "file",
-            TermsBargained => "visit",
+            TermsBargained => bearer.GetIntProperty(StillleafCustody.CoverSeen) == 1 ? "seen" : "visit",
             _ => "none"
         };
 
         public static string CustodyReminder(Entity bearer) => bearer?.GetIntProperty(Terms) switch
         {
             TermsAgreed => "You agreed to file the register unread at the Salt-Vault. ",
-            TermsBargained => "You promised to bring it to the Salt-Vault and left custody open. ",
+            TermsBargained => bearer.GetIntProperty(StillleafCustody.CoverSeen) == 1
+                ? "You showed the Indexer the cover and kept custody open. "
+                : "You promised a visit. Show the Indexer the cover to keep custody open. ",
             TermsRefused => "You declined the Indexer's terms. ",
             _ => string.Empty
         };

@@ -44,6 +44,15 @@
               "Actions": [ { "Key": "StillleafArchive", "Value": "deliver" } ]
             },
             {
+              "Text": "The Indexer has seen the cover. I want you to keep it.",
+              "Target": "Delivered",
+              "Predicates": [
+                { "Key": "IfStillleafArchiveCan", "Value": "deliver" },
+                { "Key": "IfStillleafPromise", "Value": "seen" }
+              ],
+              "Actions": [ { "Key": "StillleafArchive", "Value": "deliver" } ]
+            },
+            {
               "Text": "Here is the Stillleaf register.",
               "Target": "Delivered",
               "Predicates": [
@@ -334,6 +343,12 @@
               "Actions": []
             },
             {
+              "Text": "I promised to bring it. You can see the cover. I keep the book.",
+              "Target": "Seen",
+              "Predicates": [ { "Key": "IfStillleafArchiveCan", "Value": "show" } ],
+              "Actions": [ { "Key": "StillleafArchive", "Value": "show" } ]
+            },
+            {
               "Text": "Here is the Stillleaf register, to be filed.",
               "Target": "Filed",
               "Predicates": [
@@ -541,6 +556,14 @@
           "AllowEscape": true,
           "Choices": [
             { "Text": "I'll keep it for now.", "Target": "End", "Predicates": [], "Actions": [] }
+          ]
+        },
+        {
+          "ID": "Seen",
+          "Text": "She holds a strip of paper against the spine and marks its length with a thumbnail. 'There. You brought it. I can sign for that.' She tucks the strip between two pages of her ledger. 'Give it to Quillhold and we will still think less of you.'",
+          "AllowEscape": true,
+          "Choices": [
+            { "Text": "Let me think.", "Target": "End", "Predicates": [], "Actions": [] }
           ]
         },
         {

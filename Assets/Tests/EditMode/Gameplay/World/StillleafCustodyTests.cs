@@ -110,6 +110,58 @@ namespace CavesOfOoo.Tests
             Assert.Zero(Rep(StillleafCustody.CurationFaction));
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void AVisitNeedsTheOriginalAndLeavesCustodyOpen(bool show)
+        {
+            AtCustodyStage(); Go(salt, indexer);
+            player.SetIntProperty(StillleafSaltVault.Terms, StillleafSaltVault.TermsBargained);
+            Assert.False(StillleafArchiveContent.TryConversation(indexer, player, "show"));
+            CarryRegister();
+            if (show)
+            {
+                Assert.True(ConversationManager.StartConversation(indexer, player));
+                Assert.GreaterOrEqual(Choice("file"), 0);
+                Assert.GreaterOrEqual(Choice("show"), 0);
+                ConversationManager.SelectChoice(Choice("show"));
+                ConversationManager.EndConversation();
+                Assert.False(StillleafArchiveContent.TryConversation(indexer, player, "show"));
+                Assert.True(StillleafCustody.CanConversation(indexer, player, "file"));
+                Assert.AreSame(register, StillleafCustody.CarriedRegister(player));
+                Assert.Zero(player.GetIntProperty(StillleafCustody.Outcome));
+                Assert.Zero(player.GetIntProperty(StillleafCustody.ToldIndexer));
+                Assert.Zero(Rep(StillleafCustody.CurationFaction));
+                Assert.AreEqual(3, Stage);
+                StringAssert.Contains("showed", StillleafSaltVault.CustodyReminder(player));
+            }
+            Go(quillhold, searcher);
+            Assert.False(StillleafArchiveContent.TryConversation(searcher, player, "show"));
+            Assert.True(ConversationManager.StartConversation(searcher, player));
+            int i = Choice("deliver");
+            StringAssert.Contains(show ? "has seen" : "promised to bring", ConversationManager.VisibleChoices[i].Text);
+            ConversationManager.SelectChoice(i);
+            ConversationManager.EndConversation();
+            Assert.AreEqual(StillleafCustody.CurationBrokenBargain, Rep(StillleafCustody.CurationFaction));
+            Assert.AreEqual(StillleafCustody.RecensionForTheRecord, Rep(StillleafCustody.RecensionFaction));
+            StringAssert.Contains(show ? "cover seen" : "no visit recorded", string.Join(" ", MessageLog.GetRecent(8)));
+            Go(salt, indexer);
+            Assert.True(StillleafArchiveContent.TryConversation(indexer, player, "report"));
+            StringAssert.Contains(show ? "saw the cover" : "no sighting", MessageLog.GetRecent(1).Single());
+            Assert.False(StillleafArchiveContent.TryConversation(indexer, player, "report"));
+        }
+
+        [TestCase(0)]
+        [TestCase(StillleafSaltVault.TermsAgreed)]
+        [TestCase(StillleafSaltVault.TermsRefused)]
+        public void AVisitCannotRewriteOtherTerms(int terms)
+        {
+            Go(salt, indexer); CarryRegister();
+            player.SetIntProperty(StillleafSaltVault.Terms, terms);
+            Assert.False(StillleafArchiveContent.TryConversation(indexer, player, "show"));
+            Assert.AreEqual(terms, player.GetIntProperty(StillleafSaltVault.Terms));
+            Assert.AreSame(register, StillleafCustody.CarriedRegister(player));
+        }
+
         [Test]
         public void DeliverToQuillhold_SealsTheRegisterBesideHollin_PaysRecension_AndCompletesTheJournal()
         {
