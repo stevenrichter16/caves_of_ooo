@@ -74,6 +74,13 @@ namespace CavesOfOoo.Core
         public string ShelfMeal { get; }
         public string SuppliedAsk { get; }
         public bool Finite => Need > 0;
+        // A booking prevents the crew from staking a patch. The inn still
+        // needs fresh fish until the weir actually starts catching again.
+        internal bool HasPendingContract(SettlementManager settlements, string zoneId)
+            => Finite && settlements?.PendingWeirContract(zoneId, SiteId).HasValue == true;
+        internal string PatchDuration => Finite && Holds > 0
+            ? $" The finished patch holds for {WorldClock.DescribeDuration(Holds)}." : "";
+
         internal PlaceDemandDefinition(PlaceDemandRow row)
         {
             Place = row.Place; SiteId = row.SiteId; StockTable = row.StockTable;
@@ -193,6 +200,7 @@ namespace CavesOfOoo.Core
         public static bool Unmet(PlaceDemandDefinition demand, string zoneId)
         {
             if (demand == null || string.IsNullOrEmpty(zoneId) || SettlementManager.Current == null) return false;
+            if (demand.HasPendingContract(SettlementManager.Current, zoneId)) return false;
             var site = SettlementManager.Current.GetSite(zoneId, demand.SiteId);
             // A patch counts. While the weir is staked it is catching, so the inn is not
             // short of fish; when the stakes give, the shortage comes back with the relapse.

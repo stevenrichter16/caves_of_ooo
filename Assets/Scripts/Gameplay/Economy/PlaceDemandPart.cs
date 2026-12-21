@@ -60,7 +60,7 @@ namespace CavesOfOoo.Core
             if (demand == null || !demand.Finite || !demand.Accepts(sample?.BlueprintName)
                 || Units < 0 || Staked || settlements == null || zone == null
                 || !settlements.TryGetExistingSite(zone.ZoneID, SiteId, out var site)
-                || site.Stage >= RepairStage.TemporarilyPurified) return 0;
+                || site.Stage >= RepairStage.TemporarilyPurified || demand.HasPendingContract(settlements, zone.ZoneID)) return 0;
             return Math.Max(0, demand.Need - Units);
         }
 
@@ -173,6 +173,10 @@ namespace CavesOfOoo.Core
         /// <summary>Whether this counter is still short.</summary>
         public bool IsShort() => Remaining > 0;
 
+        private string ContractTerms(PlaceDemandDefinition demand)
+            => demand.Finite && SettlementManager.Current?.WeirContractStatus(ParentEntity?.SpatialZone?.ZoneID, SiteId) is string booked
+                ? $"{booked} Only the counter rate for {demand.WantsName} now." : null;
+
         /// <summary>
         /// A keeper who is short says so when you talk to them. Found in play on
         /// 2026-12-12: the quartermaster who wanted six lengths said nothing about
@@ -188,11 +192,13 @@ namespace CavesOfOoo.Core
             var definition = demand?.Definition();
             if (definition == null) return original;
             int left = demand.Remaining;
-            string ask = left > 0 ? definition.Asks : definition.SuppliedAsk;
+            string ask = left > 0 ? definition.Asks : demand.ContractTerms(definition) ?? definition.SuppliedAsk;
             if (string.IsNullOrEmpty(ask)) return original;
             // Replace, never string.Format: a stray brace in authored content would throw
             // inside the conversation's own text property, which renders every frame.
+            if (left == 1) ask = ask.Replace("{0} more lengths", "1 more length");
             string said = ask.Replace("{0}", left == int.MaxValue ? "" : left.ToString());
+            if (left > 0) said += definition.PatchDuration;
             if (!definition.Finite && !string.IsNullOrEmpty(definition.ShelfMeal))
                 said += demand.CounterLine(definition, listener);
             if (left > 0 && listener?.SpatialZone == speaker.SpatialZone
@@ -266,6 +272,7 @@ namespace CavesOfOoo.Core
             int left = Remaining;   // syncs
             var site = Site();
             string history = (Rounds <= 0 ? "" : $" Travellers have supplied this repair {Rounds} time{(Rounds == 1 ? "" : "s")}.") + bought;
+            if (ContractTerms(demand) is string booked) return booked + history;
             if (site == null || site.Stage >= RepairStage.StableRepair) return demand.Supplied + history;
             if (site.Stage == RepairStage.TemporarilyPurified)
             {
@@ -283,7 +290,7 @@ namespace CavesOfOoo.Core
                 + (Units > 0 ? $" ({Units} of {demand.Need} set aside)" : $" ({demand.Need} in all)")
                 + $" {demand.Use}, at what it is worth here; any past that fetches the counter rate.";
             string barterTerms = BarterTerms(demand, left);
-            return want + (barterTerms == "" ? "" : " " + barterTerms) + Carrying(demand, context.Viewer, left) + history;
+            return want + demand.PatchDuration + (barterTerms == "" ? "" : " " + barterTerms) + Carrying(demand, context.Viewer, left) + history;
         }
 
         private Entity ShelfGood(PlaceDemandDefinition demand)

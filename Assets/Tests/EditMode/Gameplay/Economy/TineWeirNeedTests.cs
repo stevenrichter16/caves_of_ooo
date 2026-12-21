@@ -139,6 +139,87 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void TimberQuoteNamesTheDurationBeforeTheLastLengthChangesHands()
+        {
+            var tine = Arrive(TineX, TineY);
+            Sell(tine, Carry(tine, "SalvagedTimber", Need - 1), tine.Quartermaster);
+            var last = Carry(tine, "SalvagedTimber", 1);
+            var definition = tine.Timber.Definition();
+            Assert.AreEqual(2 * WorldClock.DayLengthTicks, definition.Holds);
+            string duration = WorldClock.DescribeDuration(definition.Holds);
+            string greeting = PlaceDemandPart.AppendText("", tine.Quartermaster, "Start", tine.Player);
+            Assert.That(greeting, Does.Contain(duration).And.Contain("1 more length").And.Not.Contain("1 more lengths"));
+            Assert.That(Read(tine, tine.Quartermaster), Does.Contain(duration).And.Contain("3 of 4 set aside"));
+            Assert.AreEqual(1, tine.Timber.Remaining);
+            Assert.True(tine.Fish.IsShort());
+            Sell(tine, last, tine.Quartermaster);
+            Assert.AreEqual(turn + definition.Holds, tine.Site("Weir").RelapseAtTurn);
+            Assert.False(tine.Fish.IsShort());
+        }
+
+        private static void BookConcord(Town tine)
+        {
+            TradeSystem.SetDrams(tine.Player, 100);
+            Assert.NotNull(tine.Site("Weir"));
+            Assert.IsNull(SettlementManager.Current.BookWeirContract(tine.Zone.ZoneID, "Weir", tine.Player, 45));
+        }
+
+        [TestCase(0)]
+        [TestCase(3)]
+        public void BookedWeirLeavesOrdinaryTimberOnTheShelfAndFishInDemand(int supplied)
+        {
+            var tine = Arrive(TineX, TineY);
+            if (supplied > 0) Sell(tine, Carry(tine, "SalvagedTimber", supplied), tine.Quartermaster);
+            var timber = Carry(tine, "SalvagedTimber", Need - supplied);
+            int Shelf() => tine.Quartermaster.GetPart<InventoryPart>().Objects
+                .Where(item => item.BlueprintName == "SalvagedTimber").Sum(item => item.GetPart<StackerPart>().StackCount);
+            int before = Shelf();
+            int premium = TradeSystem.GetSellPrice(timber, TradeSystem.GetTradePerformance(tine.Player), tine.Quartermaster);
+            BookConcord(tine);
+            int paid = Sell(tine, timber, tine.Quartermaster);
+            Assert.AreEqual(before + Need - supplied, Shelf(), "The booked crew cannot use these lengths.");
+            Assert.Less(paid, premium);
+            Assert.AreEqual(supplied, tine.Timber.Units);
+            Assert.AreEqual(supplied, tine.Timber.TotalUnits);
+            Assert.Zero(tine.Timber.Rounds);
+            Assert.AreEqual(RepairStage.Fouled, tine.Site("Weir").Stage);
+            Assert.AreEqual(20, Sell(tine, Carry(tine, "LakePerch", 4), tine.Innkeeper));
+            turn += WorldClock.DayLengthTicks;
+            SettlementManager.Current.AdvanceSettlement(tine.Zone.ZoneID, turn);
+            Assert.AreEqual(RepairMethodId.Contracted, tine.Site("Weir").ResolvedByMethod);
+            Assert.False(tine.Fish.IsShort());
+            Assert.Zero(tine.Timber.Remaining);
+        }
+
+        [Test]
+        public void BookedWeirClosesBothTheTimberCounterAndIncomingOrders()
+        {
+            var tine = Arrive(TineX, TineY);
+            var timber = Carry(tine, "SalvagedTimber", Need);
+            int Open() => CommercialNeed.Room(tine.Quartermaster, "site.Weir", timber, turn);
+            Assert.AreEqual(Need, Open());
+            BookConcord(tine);
+            Assert.Zero(Open());
+            Assert.False(PlaceDemands.Unmet(tine.Timber.Definition(), tine.Zone.ZoneID));
+            Assert.True(PlaceDemands.Unmet(tine.Fish.Definition(), tine.Zone.ZoneID));
+            Assert.Zero(PlaceDemandPart.PremiumUnits(tine.Quartermaster, timber, Need));
+            Assert.False(tine.Timber.Wanted(timber));
+        }
+
+        [Test]
+        public void BookedWeirBuyerExplainsTheOrdinaryPriceWithoutClaimingTheWeirIsFixed()
+        {
+            var tine = Arrive(TineX, TineY);
+            BookConcord(tine);
+            foreach (string text in new[] { Read(tine, tine.Quartermaster),
+                PlaceDemandPart.AppendText("", tine.Quartermaster, "Start", tine.Player) })
+                Assert.That(text, Does.Contain("Concord").And.Contain("counter rate").And.Not.Contain("more lengths")
+                    .And.Not.Contain("Wants").And.Not.Contain("holding"));
+            Assert.That(PlaceDemandPart.AppendText("", tine.Innkeeper, "Start", tine.Player), Does.Contain("pay extra"));
+            Assert.That(PlaceDemandPart.AppendText("Rumor.", tine.Quartermaster, "Rumors", tine.Player), Is.EqualTo("Rumor."));
+        }
+
+        [Test]
         public void WeirStandsOutOnStoneAndBothBuyersKnowWhereTheWorkIs()
         {
             var tine = Arrive(TineX, TineY);
