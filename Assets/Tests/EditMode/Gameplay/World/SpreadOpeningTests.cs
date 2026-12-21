@@ -97,6 +97,9 @@ namespace CavesOfOoo.Tests
             var zone = manager.GetZone(GleanersDistrict.SurfaceID);
             var lead = ReadSign(zone,Role(zone,GleanersDistrict.RoleKey,"cellar-lead"));
             Assert.That(Front(lead), Does.Contain("scratching").IgnoreCase.And.Not.Contain("world-map"));
+            Assert.That(lead.ToPlainText(), Does.Contain("one stretch south").And.Contain("lichen")
+                .And.Contain("teeth").And.Contain("hatchet"));
+            Assert.False(manager.CachedZones.ContainsKey("Overworld.11.11.0"));
             var cellar = manager.GetZone(GleanersCellarBuilder.ZoneID);
             var doc = ReadSign(cellar, Role(cellar,GleanersCellarBuilder.RoleKey,"notice"));
             Assert.That(Front(doc), Does.Contain(turn).And.Contain("beam").And.Contain("broad")

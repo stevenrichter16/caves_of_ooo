@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using CavesOfOoo.Core;
 using CavesOfOoo.Rendering;
@@ -78,6 +79,55 @@ namespace CavesOfOoo.Tests
             {Assert.True(v.LocalGround,"Ordinary Spread ground still uses the glyph field.");Frame(v.GroundTile,role=="Grass"?Turf:Road,role=="Grass"?0:16,role=="Grass"?3:17);}
             else{Assert.True(v.NativeForeground,"Ordinary Spread environmental owner still uses a glyph.");Frame(v.ForegroundTile,role=="Hedge"?Hedge:role=="Tree"?Trees:Bush,role=="Bush"?5:0,role=="Hedge"?15:role=="Bush"?5:0);}
         }
+        [TestCase("crossing", FlatPixelOpeningArtCatalog.ResourcePath, 2)]
+        [TestCase("broken-wall", FlatPixelOpeningArtCatalog.CellarResourcePath, 8)]
+        [TestCase("haul-bypass", FlatPixelOpeningArtCatalog.AnchorsResourcePath, 5)]
+        [TestCase("cold-forage", FlatPixelOpeningArtCatalog.WorksResourcePath, 3)]
+        public void DispatchYardSharesVisibleWorksiteArtWithItsReader(string role, string path, int frame)
+        {
+            const string yard = "Overworld.11.11.0";
+            manager = OverworldZoneManager.CreateDetached(content.Factory, 64, true);
+            content.Seed(unchecked(64 ^ FormationSelector.StableIndex(yard, int.MaxValue)));
+            zone = manager.GetZone(yard);
+            manager.SetActiveZone(zone);
+            Assert.AreEqual(2, manager.Exploration.DispositionFor(yard));
+            Assert.False(FlatPixelGreyboxCatalog.IsAdmitted(zone));
+            var owners = zone.GetReadOnlyEntities().Where(e => e.GetProperty(SpreadExplorationWorksites.RoleKey) == role).ToArray();
+            Assert.AreEqual(role == "broken-wall" ? 18 : 1, owners.Length);
+            foreach (var owner in owners)
+            {
+                var cell = zone.GetEntityCell(owner);
+                int x = cell.X, y = cell.Y;
+                cell.Explored = cell.IsVisible = true;
+                var shown = View(x, y);
+                Assert.AreSame(owner, shown.Owner);
+                Assert.AreEqual(cell.BlocksMovement(), shown.BlocksMovement);
+                Frame(shown.ForegroundTile, path, frame, frame);
+                Assert.True(shown.NativeForeground);
+                Assert.True(world.TryGetPresentationSubjectSprite(zone, owner, x, y, out var portrait, out var tint));
+                Assert.AreSame(shown.ForegroundTile.sprite, portrait);
+                Assert.AreEqual(Color.white, tint);
+                void Refuses()
+                {
+                    Assert.AreNotSame(shown.ForegroundTile, View(x, y).ForegroundTile);
+                    if (world.TryGetPresentationSubjectSprite(zone, owner, x, y, out var other, out _))
+                        Assert.AreNotSame(portrait, other);
+                }
+                cell.IsVisible = false;
+                Refuses();
+                cell.IsVisible = true;
+                var render = owner.GetPart<RenderPart>();
+                render.VisualVariant = "custom";
+                Refuses();
+                render.VisualVariant = "";
+                Assert.AreSame(shown.ForegroundTile, View(x, y).ForegroundTile);
+                if (role == "haul-bypass") owner.AddPart(new SledLoadPart());
+                else if (role == "cold-forage") owner.GetPart<HarvestablePart>().Harvested = true;
+                else owner.GetPart<DestructiblePart>().HP = 0;
+                Refuses();
+            }
+        }
+
         [TestCase("HitchingPost")][TestCase("DroversTrough")]
         public void VisibleDroversStopUsesSharedFramesAndHonorsFog(string name)
         {

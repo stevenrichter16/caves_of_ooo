@@ -1,14 +1,14 @@
 # First ten hours
 
-[Assignment and gates](../../caves-of-ooo-first-ten-hours-agent-prompt.md) · [Phase 1 field notes](Phase1.md)
+[Assignment and gates](../../caves-of-ooo-first-ten-hours-agent-prompt.md) · [Phase 1 field notes](Phase1.md) · [Escort and yard](Yard.md)
 
-**REWORK · Phase 1**. Launch Post at this checkpoint. Start a Breaker or Stormcaller. L, north twice, east once, Enter → Examine the notice. Or head west to Sill. Two cellar returns, a Vault crossing, freight and obstruction, a clay investment, public cooking and a shallow yard withdrawal have been played across the first two increments. Next try the earlier escort from Rime1259, then the yard with timber, the remaining kits and release checks. Phases 2–5 have not started. Phase 5 active time is zero.
+**REWORK · Phase 1**. Launch Yard. The glade escort succeeded on a third approach. Two independent guards turned back, a ranged attacker followed into its own teeth, and the deep timber bought an exit. Next take Flask's pair to the pan, finish the kit comparisons, look for a hatchet and try a missing yard. Phases 2–5 have not started. Phase 5 active time is zero.
 
 | Journey | Ordinary informed exploration | Guided play | Controlled | Automated | Unverified |
 |---|---|---|---|---|---|
 | A · Clay | Recovered clay, restored well, revisited pan, cooked at oven | Boxed walk, spill and recovery | — | Stale booking, carried access | Replace and use meal |
-| B · Cold harvest | Yard lichen harvest and retreat | — | — | — | Make and use coating |
-| C · Timber | — | — | — | — | All |
+| B · Cold harvest | Yard lichen harvest, retreat, second entrance and deep cache | — | — | — | Make and use coating |
+| C · Timber | Shaped a haft, jammed the teeth | Moved a beam, used cache timber | — | Wedge checks | Full journey |
 | D · Light | — | — | — | — | All |
 | E · Shelter | — | — | — | — | All |
 | F · Records | — | — | — | — | All |

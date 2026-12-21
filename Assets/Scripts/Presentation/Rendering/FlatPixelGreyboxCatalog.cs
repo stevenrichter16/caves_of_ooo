@@ -1436,7 +1436,8 @@ namespace CavesOfOoo.Rendering
             bool hedgeNative = hedges != null && hedges.TryResolve(zone, x, y, out art);
             Tile spreadArt = null;
             bool spreadNative = !fallback.Remembered && spread != null
-                && spread.TryResolveForeground(zone, x, y, owner, out spreadArt);
+                && (TryDispatchYardArt(zone, owner, x, y, out spreadArt)
+                    || spread.TryResolveForeground(zone, x, y, owner, out spreadArt));
             if (spreadNative) art = spreadArt;
             Tile sillArt = null;
             bool sillNative = sill != null && sill.TryResolveForeground(zone, x, y, owner, out sillArt);
@@ -1994,6 +1995,8 @@ namespace CavesOfOoo.Rendering
                 && ReferenceEquals(subject, mapFloor) && FlatPixelWorldMapCatalog.IsPlainTerrain(mapFloor)) { sprite = mapTile.sprite; tint = mapArt.TintFor(mapTile); return true; }
             bool local = IsAdmitted(zone);
             var spread = SpreadEnvironmentArtFor(zone);
+            if (spread != null && TryDispatchYardArt(zone, subject, x, y, out var yardTile))
+            { sprite = yardTile.sprite; return sprite != null; }
             if (spread != null && spread.TryGetSubjectSprite(zone, subject, x, y, out sprite)) return true;
             var sill = SillEnvelopeArtFor(zone);
             if (sill != null && sill.TryGetSubjectSprite(zone, subject, x, y, out sprite)) return true;
@@ -2074,6 +2077,37 @@ namespace CavesOfOoo.Rendering
             if (local && subject != null && (kind == FlatPixelGreyboxKind.Ground || kind == FlatPixelGreyboxKind.Road))
                 return TryGetSubjectSprite(subject, x, y, out sprite, out tint);
             return TryGetFallbackSubjectSprite(subject, x, y, out sprite, out tint);
+        }
+
+        // Borrow only these four live bodies. The meadow keeps its own turf,
+        // occupants and memory even when the crossing or the beam is removed.
+        private bool TryDispatchYardArt(Zone zone, Entity owner, int x, int y, out Tile tile)
+        {
+            tile = null;
+            if (owner?.BlueprintName is not
+                ("Wall" or "StoneWall" or "FallenBeam" or "FrostLichenPatch")) return false;
+            var cell = zone.GetCell(x, y);
+            if (cell is not { Explored: true, IsVisible: true }
+                || !FlatPixelFallbackCatalog.CurrentOwner(zone, cell, owner, out var render)
+                || owner.HasTag("Creature") || owner.HasTag("Player") || owner.HasTag("Item")
+                || !string.IsNullOrEmpty(render.VisualVariant) || !string.IsNullOrEmpty(render.GlyphVariants)) return false;
+            var manager = WorldLocationContext.For(zone);
+            var plan = manager?.Exploration;
+            if (plan?.Find(zone.ZoneID)?.Family != SpreadExplorationFamily.TrappersStore
+                || plan.DispositionFor(zone.ZoneID) != 2 || !plan.RetainsGeneratedGraph(manager, zone)) return false;
+
+            bool known = (owner.BlueprintName, owner.GetProperty(SpreadExplorationWorksites.RoleKey)) switch
+            {
+                ("Wall", "crossing") => !owner.HasTag("Wall") && render.VisualID == "reference-glade-low-wall"
+                    && render.RenderString == "#" && FlatPixelBoundaryCatalog.IsEligible(owner, false),
+                ("StoneWall", "broken-wall") => FlatPixelSillEnvelopeCatalog.ForegroundFrame(owner) == 8,
+                ("FallenBeam", "haul-bypass") => string.IsNullOrEmpty(render.VisualID) && render.RenderString == "|"
+                    && !owner.HasPart<SledLoadPart>() && owner.GetPart<PhysicsPart>() is { Solid: true, Takeable: false }
+                    && owner.GetPart<HarvestablePart>() is { Harvested: false, YieldBlueprint: "SalvagedTimber" },
+                ("FrostLichenPatch", "cold-forage") => render.RenderString == "\"" && !owner.HasPart<SeasonalHarvestPart>(),
+                _ => false
+            };
+            return known && _openingArt.TryResolve(owner, x, y, out tile);
         }
 
         private FlatPixelSpreadEnvironmentCatalog SpreadEnvironmentArtFor(Zone zone)

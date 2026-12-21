@@ -137,3 +137,7 @@ Both persistence cases use the actual cold-generated seed-64 yard and its origin
 **Cannot verify:** a complete surviving ordinary Play round trip in the expanded yard, unaided discoverability, all-seed frequency, final reward/difficulty balance, or effortless small-trap readability. The first witness's earlier null-as-armed assertions are invalid. The second witness stops on a real changed-Speed combat consequence. These limits are explicit rather than repaired with synthetic game state.
 
 Files: `SpreadExplorationWorksites.cs`; new `TrappersDispatchYardTests.cs/.meta` and `TrappersDispatchYardPersistenceTests.cs/.meta`; migrated `TrapJammingContentTests.cs`; `SpreadDiscoveryNativePlayer.TrapJamming.cs` and new `SpreadDiscoveryNativePlayer.DispatchYard.cs/.meta`; this document, historical-design crosslinks and the referenced verification receipts. No new blueprints, item stocks, models or save fields.
+
+## December 2026 opening pass
+
+The ditchkeepers' old dispatch is historical. It survives demolition of the glade crossing and does not generate the southern zone. A refused yard keeps the original source. Visible worksite stone, crossing, lichen and beam now borrow their existing 16×24 frames for the world and Examine. The sidebar prefers moving a haulable beam to chopping it. The spike menu uses the same wedge selection as payment and rechecks on use. Saved terrain and old inscriptions are retained. See [the actual entrance comparisons](Verification/FirstTenHours/Yard.md).

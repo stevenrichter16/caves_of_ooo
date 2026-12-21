@@ -109,6 +109,13 @@ namespace CavesOfOoo.Core
                         Describe(e,"Scratching in the broad passage. Take the service passage if you want to give it a wide berth. The ditchkeepers kept repair clay and a book of crossing tricks below.");
                         e.Properties[ExaminablePart.NotesKey] =
                             "Read Ditchkeepers' Footwork to learn Vault. Try it across the worn wall beside the steps, or walk around either end.";
+                        const string yard = "Overworld.11.11.0";
+                        if (opening && manager.Exploration.Version >= 26
+                            && manager.Exploration.TryGetPlacement(manager, yard, out var entry)
+                            && entry.Family == SpreadExplorationFamily.TrappersStore
+                            && manager.Exploration.DispositionFor(yard) != 1)
+                            e.Properties[ExaminablePart.NotesKey] +=
+                                "\n\nOld dispatch tally\nOne load of frost lichen from the trappers' yard, one stretch south of here. Lost a boot to the teeth. Take a hatchet next time. Cut a wedge from the beam.";
                     }
                     else
                     {

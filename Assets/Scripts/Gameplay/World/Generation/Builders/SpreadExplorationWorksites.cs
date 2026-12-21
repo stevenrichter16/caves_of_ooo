@@ -191,7 +191,7 @@ namespace CavesOfOoo.Core
       if(!e.GetPart<PhysicsPart>().Solid||!e.HasPart<DestructiblePart>())return false;
       DressLowCrossing(e);
       e.GetPart<RenderPart>().DisplayName="worn service crossing";
-      e.GetPart<ExaminablePart>().Text="Scuffed footing lies on both sides of this low barrier. Vault crosses two cells to a clear landing, or walk around. Inside the yard, the spike entrance and fallen beam offer other approaches; enemies can occupy a landing.";
+      e.GetPart<ExaminablePart>().Text="Scuffed footing lies on both sides of this low barrier. Vault crosses two cells to a clear landing, or walk around. The trappers used a side opening to avoid the teeth. Check your landing for guards.";
      }
      if(spec.role=="melee")
      {var tactics=e.GetPart<CombatTacticsPart>();if(tactics==null){tactics=new CombatTacticsPart{SkillClasses="",AbilityChance=0};e.AddPart(tactics);}tactics.AssistAllies=true;tactics.AssistRadius=6;}
@@ -211,7 +211,7 @@ namespace CavesOfOoo.Core
      if(e.HasPart<HarvestablePart>()){var h=e.GetPart<HarvestablePart>();if(h.Harvested||h.YieldChance!=100||h.YieldMin<1||h.YieldMax<h.YieldMin||h.YieldMax>2||!factory.Blueprints.ContainsKey(h.YieldBlueprint))return false;}
      string cue=spec.role=="still"?"The field alembic still works. Single flasks can be brewed in the field; this still also prepares batches. Stoneburr carries the binding used in stoneskin brews; frost lichen carries cold for a freezing coating."
       :spec.role=="forge"?"The roadside forge still works. Carried weapon components can be forged or used to re-forge a weapon. A brewed coating can quench a weapon here; frost lichen supplies the cold for freezing coatings."
-      :spec.role=="trap"?"Exposed spike teeth guard the direct entrance to the dispatch yard. If a fallen beam blocks the service opening on the other side, haul it aside or cut it up. While armed, anything stepping on the teeth springs this trap once."
+      :spec.role=="trap"?"Exposed spike teeth guard the direct entrance to the dispatch yard. If a fallen beam blocks the service opening on the other side, haul it aside or cut it up with a sound hatchet. While armed, anything stepping on the teeth springs this trap once."
       :spec.role=="haul-bypass"?"The dispatch yard's service opening leads to the cache. To haul a beam clear, pull it toward you, step aside and let go."
       :spec.role=="binding-forage"?"A small, finite stand of stoneburr. Gather its seeds and brew one flask anywhere for a stoneskin tonic. A still can prepare batches."
       :spec.role=="cold-forage"?"A small, finite stand of frost lichen. Brew its cold into a freezing coating, then quench a melee weapon beside a forge. Drinking the coating freezes the drinker.":null;

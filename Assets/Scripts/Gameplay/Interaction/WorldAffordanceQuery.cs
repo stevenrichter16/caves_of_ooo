@@ -132,6 +132,13 @@ namespace CavesOfOoo.Core
                 &&harvest.YieldMin>=1&&harvest.YieldMax>=harvest.YieldMin&&harvest.YieldMax<=HarvestablePart.MaximumYieldCount
                 &&harvest.YieldChance>=0&&harvest.YieldChance<=100&&HarvestablePart.CanCreateYield(HarvestablePart.Factory,harvest.YieldBlueprint))
             {
+                // Prefer moving a beam intact. Chopping requires a tool and
+                // destroys the owner. Let go must also stay visible mid-haul.
+                if (harvest.IsTimberChop && owner.HasPart<HandlingPart>())
+                {
+                    int move = HaulVerb(actor, owner);
+                    if (move >= 0) return move;
+                }
                 if(!string.IsNullOrWhiteSpace(harvest.ActionText)&&harvest.ActionText!="harvest")
                     harvestLabel=harvest.ActionText;
                 return 0;

@@ -66,6 +66,18 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [Test]
+        public void BeamOffersTheReversibleMoveAndReleaseEvenWithRealHarvestStockLoaded()
+        {
+            using var f = new Fixture();
+            var goods = HarvestablePart.Factory.Blueprints;
+            goods["SalvagedTimber"] = goods["Yield"];
+            Assert.That(f.Load.GetPart<HarvestablePart>().YieldBlueprint, Is.EqualTo("SalvagedTimber"));
+            f.Cue(HandlingPart.HaulCommand);
+            f.Grab();
+            f.Cue(HandlingPart.ReleaseCommand);
+        }
+
         [TestCase("FallenBeam")]
         [TestCase("HaulBarrel")]
         public void ActualGroundOwnerHasTheSameHaulCommandAsItsMenu(string blueprint)
