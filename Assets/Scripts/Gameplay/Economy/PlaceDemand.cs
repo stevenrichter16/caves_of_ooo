@@ -70,6 +70,9 @@ namespace CavesOfOoo.Core
         /// "{0}" is replaced with how many units are still wanted.
         /// </summary>
         public string Asks { get; }
+        /// <summary>Optional finished dish to count independently of today's supply.</summary>
+        public string ShelfMeal { get; }
+        public string SuppliedAsk { get; }
         public bool Finite => Need > 0;
         internal PlaceDemandDefinition(PlaceDemandRow row)
         {
@@ -78,6 +81,7 @@ namespace CavesOfOoo.Core
             Wants = row.Wants; Alternatives = row.Alternatives ?? Array.Empty<string>();
             WantsName = row.WantsName; singularName = row.SingularName; Reason = row.Reason; Supplied = row.Supplied;
             BarterGood = row.BarterGood; Need = row.Need; Holds = WorldClock.DurationTicks(row.HoldsDayPercent, row.Holds); Use = row.Use; Fulfilled = row.Fulfilled; Standing = row.Standing; Pointer = row.Pointer; Asks = row.Asks;
+            ShelfMeal = row.ShelfMeal; SuppliedAsk = row.SuppliedAsk;
         }
         public bool Whole => !string.IsNullOrEmpty(Place) && !string.IsNullOrEmpty(SiteId)
             && !string.IsNullOrEmpty(StockTable) && !string.IsNullOrEmpty(Wants)
@@ -90,7 +94,7 @@ namespace CavesOfOoo.Core
     }
 
     [Serializable] internal sealed class PlaceDemandRow
-    { public string Place, SiteId, StockTable, Wants, WantsName, SingularName, Reason, Supplied, Use, Fulfilled, Standing, Pointer, Asks, BarterGood; public int Need, Holds; public double HoldsDayPercent; public string[] Alternatives; }
+    { public string Place, SiteId, StockTable, Wants, WantsName, SingularName, Reason, Supplied, Use, Fulfilled, Standing, Pointer, Asks, BarterGood, ShelfMeal, SuppliedAsk; public int Need, Holds; public double HoldsDayPercent; public string[] Alternatives; }
     [Serializable] internal sealed class PlaceDemandFile { public PlaceDemandRow[] Demands; }
 
     /// <summary>

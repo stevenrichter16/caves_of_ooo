@@ -901,6 +901,15 @@ one row per shortage:
 | `Use`, `Fulfilled`, `Supplied`, `Standing` | what the keeper says it is for, what happens when it goes in, and what they say afterwards |
 | `Pointer` | what the broken thing itself says about this buyer |
 | `Asks` | what the keeper says in their greeting while they are short, `{0}` = how many more |
+| `SuppliedAsk`, `ShelfMeal` | optional return to ordinary prices and the actual saleable dish to count, including unsold stock |
+
+In Tine the innkeeper names one lot from the traveler's pack. The amount comes from
+the live cash limit and sale quote, including performance and purse. The counter
+checks again at trade. A spoken bid reserves nothing. The weir can fail with
+a roast still for sale, or start catching with nothing yet on the shelf. Neither
+looking at stock nor talking to the keeper issues a lot. Both buyers can point
+to a single surviving local installation. Its own directions point back to the
+people who need goods. See [the matched catch](Verification/FirstTenHours/Tine.md).
 
 Shipped rows: the Drowned Ledger's survey line (6 salvaged timber), Tine's weir (4 salvaged
 timber), and Tine's inn (lake perch, standing, while the weir is gapped).

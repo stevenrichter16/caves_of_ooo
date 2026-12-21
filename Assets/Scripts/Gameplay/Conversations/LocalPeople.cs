@@ -173,7 +173,8 @@ namespace CavesOfOoo.Core
                 Entity contact = null;
                 foreach (string role in new[] { "Scribe", "Innkeeper", "WellKeeper", "Merchant" })
                 {
-                    contact = zone.GetReadOnlyEntities().FirstOrDefault(e => e.BlueprintName == role && e.GetStatValue("Hitpoints") > 0
+                    contact = zone.GetReadOnlyEntities().FirstOrDefault(e => e.BlueprintName == role && !e.HasPart<HouseDramaPart>()
+                        && e.GetStatValue("Hitpoints") > 0
                         && !CombatSystem.IsDeathHandled(e) && !string.IsNullOrEmpty(e.GetPart<ConversationPart>()?.ConversationID) && !FactionManager.IsHostile(e, listener));
                     if (contact != null) break;
                 }

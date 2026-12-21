@@ -205,7 +205,7 @@ namespace CavesOfOoo.Core
             var render = ParentEntity?.GetPart<RenderPart>(); var data = Data; var site = Site; if (render == null || data == null || site == null) return;
             render.DisplayName = data.Name + " (" + StateWord(site) + ")";
             render.ColorString = site.Stage >= RepairStage.StableRepair ? (data.OffersShelteredRest ? "&Y" : "&c")
-                : site.Stage == RepairStage.TemporarilyPurified ? "&W" : "&y";
+                : site.Stage == RepairStage.TemporarilyPurified ? "&W" : string.IsNullOrEmpty(data.BrokenColor) ? "&y" : data.BrokenColor;
         }
 
         void AddRows(Entity actor, Zone zone, InventoryActionList actions)

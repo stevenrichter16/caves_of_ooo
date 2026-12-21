@@ -39,6 +39,8 @@ namespace CavesOfOoo.Concerns
         public string Title;
         /// <summary>What the owner says when raising it.</summary>
         public string Pitch;
+        /// <summary>Optional initial line for the actual issuer of personal work.</summary>
+        public string Greeting;
         /// <summary>A local consequence to explain before the player commits to the work.</summary>
         public string DecisionNote;
         /// <summary>What the owner says on hearing it is done; also the journal accomplishment.</summary>
@@ -69,6 +71,10 @@ namespace CavesOfOoo.Concerns
         public string Objective;
         /// <summary>Optional response from the giver for this specific completed approach.</summary>
         public string ReportThanks;
+        /// <summary>What that same person can recall after the player has reported.</summary>
+        public string AfterReport;
+        /// <summary>Effects that need the completed report, not just a private discovery.</summary>
+        public List<ConversationParam> ReportEffects = new List<ConversationParam>();
         /// <summary>Predicates that, all passing, finish this approach.</summary>
         public List<ConversationParam> Triggers = new List<ConversationParam>();
         /// <summary>Effects when this approach finishes (the place changes this way).</summary>

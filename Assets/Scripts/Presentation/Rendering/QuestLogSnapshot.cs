@@ -76,10 +76,12 @@ namespace CavesOfOoo.Rendering
     {
         public readonly string StageId;
         public readonly QuestLogStageStatus Status;
+        public readonly string Label;
 
-        public QuestLogStageRow(string stageId, QuestLogStageStatus status)
+        public QuestLogStageRow(string stageId, QuestLogStageStatus status, string label = null)
         {
             StageId = stageId ?? string.Empty;
+            Label = label ?? StageId;
             Status = status;
         }
     }

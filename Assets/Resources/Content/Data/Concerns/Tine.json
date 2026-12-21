@@ -66,14 +66,18 @@
       "Id": "tine.scribe",
       "Place": "Tine",
       "Owner": "Scribe",
+      "PersonalGiver": true,
+      "Greeting": "I can copy your grimoire. My own page takes longer. I know the first line and the last by heart.",
       "Faction": "Palimpsest",
       "Tier": 1,
       "Title": "The Scribe's Last Copy",
-      "Pitch": "The record of Tine has it that I retired. The record is generous. I am copying one last thing, the Reading's account of the Felling, from memory, and my memory diverges in the middle. If there were ink enough, I would finish in my own hand and leave the middle marked unsaid. Failing ink, someone could read the collated account at Quillhold and tell me what the third hand says. The middle is where I stop.",
+      "Pitch": "The record of Tine has it that I retired. The record is generous. I am copying one last thing, the Reading's account of the Felling, from memory, and my memory diverges in the middle. Shop ink is for paid work. With three portions of my own I'd finish in my own hand and leave the middle marked unsaid. Failing ink, someone could read the collated account at Quillhold and tell me what the third hand says. The middle is where I stop.",
       "Thanks": "Entered. Thank you. You are in the margin now, I am afraid.",
       "Approaches": [
         {
           "Id": "ink",
+          "ReportThanks": "Three portions. Enough to rule two fine lines and leave the space between them clean.",
+          "AfterReport": "Your ink dried brown. I left the middle blank in my own hand. What shall I copy for you?",
           "Kind": "Supply",
           "Label": "Bring three portions of writing ink for her final copy. Each portion can be a sealed vial or 25 blots from a reusable vessel.",
           "Objective": "Bring the scribe at Tine three portions of writing ink",
@@ -93,6 +97,8 @@
         },
         {
           "Id": "read",
+          "ReportThanks": "Slowly, please. Where does the third hand begin? I'll put your name beside it.",
+          "AfterReport": "The third hand runs down the margin now, with your name beneath it. My own line still stops short.",
           "Kind": "Read",
           "Label": "Read the collated account of the Felling at Quillhold, and carry back what it says.",
           "Objective": "Read the Reading's account of the Felling at Quillhold",
@@ -100,7 +106,7 @@
             "Document": "codex-01",
             "Place": "Quillhold"
           },
-          "Outcome": [
+          "ReportEffects": [
             {
               "Key": "SetPlaceCondition",
               "Value": "Tine:Tine.ScribeCopyCollated"

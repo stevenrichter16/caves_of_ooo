@@ -90,6 +90,13 @@ namespace CavesOfOoo.Concerns
         static bool OwnedBy(ConcernData c, Entity speaker, string place)
         {
             if (speaker == null || c.Place != place || speaker.BlueprintName != c.Owner) return false;
+            // House members borrow resident blueprints. Only work already issued
+            // by this person in an older save belongs to them.
+            if (speaker.HasPart<HouseDramaPart>())
+            {
+                var previous = StoryletPart.Current?.GetClosure(ConcernRegistry.QuestIdFor(c.Id));
+                return previous?.IsOpen == true && !string.IsNullOrEmpty(previous.GiverId) && previous.GiverId == speaker.ID;
+            }
             var giver = RecordedGiver(c);
             if (!string.IsNullOrEmpty(giver?.GiverId)) return giver.GiverId == speaker.ID;
             return string.IsNullOrEmpty(c.ExcludedGiverProperty) || !speaker.Properties.ContainsKey(c.ExcludedGiverProperty);
@@ -99,15 +106,17 @@ namespace CavesOfOoo.Concerns
             ? StoryletPart.Current?.GetClosure(ConcernRegistry.QuestIdFor(c.Id)) : null;
 
         static bool WrongGiver(ConcernData c, Entity speaker, Entity listener)
-            => (c.PersonalGiver || !string.IsNullOrEmpty(c.ExcludedGiverProperty))
+            => (c.PersonalGiver || !string.IsNullOrEmpty(c.ExcludedGiverProperty) || speaker?.HasPart<HouseDramaPart>() == true)
                 && (speaker?.SpatialZone == null || speaker.SpatialZone != listener?.SpatialZone
                     || !OwnedBy(c, speaker, PlaceOf(speaker)));
 
-        static string ReturnTo(ConcernData c)
-        {
-            string name = RecordedGiver(c)?.GiverName;
-            return string.IsNullOrWhiteSpace(name) ? "the " + OwnerName(c) : name;
-        }
+        static bool IsTownElder(Entity speaker)
+            => speaker?.BlueprintName == ElderRole && !speaker.HasPart<HouseDramaPart>();
+
+        static string ReturnTo(ConcernData c) => ReturnTo(c, RecordedGiver(c)?.GiverName);
+
+        public static string ReturnTo(ConcernData c, string name)
+            => string.IsNullOrWhiteSpace(name) ? "the " + OwnerName(c) : name;
 
         /// <summary>Called by ConversationManager.RefreshVisibleChoices.</summary>
         public static void AppendChoices(List<ChoiceData> choices)
@@ -132,7 +141,7 @@ namespace CavesOfOoo.Concerns
                 if (text != null) choices.Add(Open(text, (state == State.Reportable ? "report|" : state == State.Working ? "status|"
                     : state == State.Withheld ? "withheld|" : "pitch|") + c.Id));
             }
-            if (anyOpen && speaker.BlueprintName == ElderRole) choices.Add(Open("[What troubles this place?]", "list|" + place));
+            if (anyOpen && IsTownElder(speaker)) choices.Add(Open("[What troubles this place?]", "list|" + place));
             AppendDeliveries(choices, speaker, listener, place);
         }
 
@@ -202,7 +211,8 @@ namespace CavesOfOoo.Concerns
         {
             var parts = key?.Split(new[] { '|' }, 2);
             if (parts == null || parts.Length != 2) return null;
-            if (parts[0] == "list") return ListNode(parts[1], speaker, listener);
+            if (parts[0] == "list")
+                return IsTownElder(speaker) && PlaceOf(speaker) == parts[1] ? ListNode(parts[1], speaker, listener) : null;
             var c = ConcernRegistry.Get(parts[1]);
             if (c == null || WrongGiver(c, speaker, listener)) return null;
             switch (parts[0])
@@ -343,14 +353,41 @@ namespace CavesOfOoo.Concerns
             return node;
         }
 
+        static ConcernApproachData SelectedApproach(ConcernData c)
+        {
+            int choice = NarrativeStatePart.Current?.GetFact(ConcernRegistry.ApproachFact(c.Id)) ?? 0;
+            return choice > 0 && choice <= c.Approaches.Count ? c.Approaches[choice - 1] : null;
+        }
+
+        // Neither a local rumor nor another incumbent's work is a personal memory.
+        public static string PersonalGreeting(string original, Entity speaker, Entity listener, string node)
+        {
+            if (node != "Start" || speaker?.SpatialZone == null || listener?.SpatialZone != speaker.SpatialZone
+                || speaker.HasPart<HouseDramaPart>() || StoryletPart.Current == null) return original;
+            foreach (var c in ConcernRegistry.All)
+            {
+                if (!c.PersonalGiver || string.IsNullOrEmpty(c.Greeting) || c.Owner != speaker.BlueprintName
+                    || !OwnedBy(c, speaker, PlaceOf(speaker))) continue;
+                var state = StateOf(c, speaker, listener);
+                if (state == State.Done && RecordedGiver(c)?.GiverId == speaker.ID
+                    && NarrativeStatePart.Current?.GetFact(ConcernRegistry.ReportedFact(c.Id)) == 1)
+                    return SelectedApproach(c)?.AfterReport ?? original;
+                if (state == State.Offerable) return c.Greeting;
+            }
+            return original;
+        }
+
         static NodeData ReportNode(ConcernData c)
         {
             string terms = c.Reward?.DescribePayment(ConversationActions.Factory) ?? "";
-            int choice = NarrativeStatePart.Current?.GetFact(ConcernRegistry.ApproachFact(c.Id)) ?? 0;
-            string response = choice > 0 && choice <= c.Approaches.Count ? c.Approaches[choice - 1].ReportThanks : null;
+            var approach = SelectedApproach(c);
+            string response = approach?.ReportThanks;
             string text = "\"" + (string.IsNullOrWhiteSpace(response) ? c.Thanks : response) + "\"";
             var n = Node("report|" + c.Id, terms.Length > 0 ? "On return · " + terms + "\n\n" + text : text);
-            n.Choices.Add(new ChoiceData { Text = terms.Length > 0 ? "[Collect reward.]" : "[Finish the job.]", Target = "Start",
+            string action = terms.Length > 0 ? "[Collect reward.]" : "[Finish the job.]";
+            if (approach?.HasRead == true && approach.ReportEffects?.Count > 0)
+                action = terms.Length > 0 ? "[Report what I read and collect the reward.]" : "[Report what I read.]";
+            n.Choices.Add(new ChoiceData { Text = action, Target = "Start",
                 Actions = new List<ConversationParam> { new ConversationParam { Key = ReportAction, Value = c.Id } } });
             return n;
         }
@@ -438,6 +475,7 @@ namespace CavesOfOoo.Concerns
             var reward = new List<ConversationParam>();
             if (c.Reward.XP > 0) reward.Add(new ConversationParam { Key = "AwardXP", Value = c.Reward.XP.ToString() });
             if (c.Reward.Drams > 0) reward.Add(new ConversationParam { Key = "GiveDrams", Value = c.Reward.Drams.ToString() });
+            if (SelectedApproach(c)?.ReportEffects is { } effects) reward.AddRange(effects);
             reward.AddRange(c.Reward.Effects);
             ConversationActions.ExecuteAll(reward, speaker, listener);
             Record("Reported", speaker, c, null);
@@ -501,6 +539,7 @@ namespace CavesOfOoo.Concerns
             var (c, a) = Resolve(arg);
             if (c == null) return "unknown_concern";
             if (a == null || !a.HasSupply) return "no_supply";
+            if (WrongGiver(c, speaker, listener)) return "wrong_giver";
             if (StateOf(c, speaker, listener) != State.Working) return "not_working";
             if (IsDone(c, a)) return "already_done";
             if (CommittedWork(c) is { } committed) return CommittedWorkRefusal(committed);

@@ -150,6 +150,7 @@ namespace CavesOfOoo.Concerns
                         problems.Add(aw + ": unknown site '" + a.Restore.Site + "' at " + c.Place);
                     CheckPredicates(a.Triggers, aw, problems);
                     CheckActions(a.Outcome, aw, problems);
+                    CheckActions(a.ReportEffects, aw + "/report", problems);
                     CheckActions(a.Offer, aw + "/offer", problems);
                     if ((a.Offer?.Count ?? 0) > 0 && string.IsNullOrWhiteSpace(a.OfferText)) problems.Add(aw + ": an offer needs its text");
                 }

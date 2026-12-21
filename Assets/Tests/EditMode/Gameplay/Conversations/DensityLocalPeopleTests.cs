@@ -149,6 +149,27 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void PassingDirectionsSkipTheHouseCourierEvenWhenTheLocalScribeIsGone()
+        {
+            var manager = Manager();
+            var zone = manager.GetZone("Overworld.10.10.0");
+            var villager = Residents(zone).First();
+            var player = Factory.CreateEntity("Player");
+            zone.AddEntity(player, 2, 2);
+            var scribe = zone.GetAllEntities().Single(e => e.BlueprintName == "Scribe" && !e.HasPart<HouseDramaPart>());
+            var innkeeper = zone.GetAllEntities().Single(e => e.BlueprintName == "Innkeeper");
+            var courier = Factory.CreateEntity("Scribe");
+            courier.AddPart(new HouseDramaPart { DramaID = "Vex", NpcRole = "SilencedHelper", NpcId = "sael" });
+            courier.GetPart<RenderPart>().DisplayName = "Sael";
+            zone.AddEntity(courier, 3, 2);
+            string Lead() => LocalPeople.DescribeConversation(villager, player, "Villager_1", "PassingThrough", "fallback");
+            Assert.That(Lead(), Does.Contain(Label(scribe)));
+            zone.RemoveEntity(scribe);
+            Assert.That(Lead(), Does.Contain(Label(innkeeper)));
+            Assert.That(Lead(), Does.Not.Contain(Label(courier)));
+        }
+
+        [Test]
         public void LocalWaterLineTracksSavedRepairStateRatherThanInventingAWorkingWell()
         {
             var manager = Manager(); var zone = manager.GetZone("Overworld.10.10.0"); var speaker = Residents(zone).First(); var player = Factory.CreateEntity("Player"); zone.AddEntity(player, 2, 2);

@@ -86,12 +86,22 @@ namespace CavesOfOoo.Tests
 
         void CheckRewardOffer(string id, string payment, string experience)
         {
+            // Personal work can only be discussed with the right person in their own town.
+            var speaker = keeper;
+            if (id == "tine.scribe")
+            {
+                var tine = new Zone(TineCompositionPlan.ZoneID);
+                speaker = factory.CreateEntity("Scribe");
+                Assert.True(sill.RemoveEntity(player));
+                Assert.True(tine.AddEntity(player, 10, 10));
+                Assert.True(tine.AddEntity(speaker, 11, 10));
+            }
             int purse = TradeSystem.GetDrams(player);
             int xp = player.GetStat("Experience").BaseValue;
             int carried = player.GetPart<InventoryPart>().Objects.Count;
             foreach (var stage in new[] { "pitch", "report" })
             {
-                string text = ConcernConversation.BuildNode(stage + "|" + id, keeper, player).Text;
+                string text = ConcernConversation.BuildNode(stage + "|" + id, speaker, player).Text;
                 StringAssert.Contains(payment, text);
                 StringAssert.Contains(experience, text);
                 StringAssert.DoesNotContain("GiveItem", text);

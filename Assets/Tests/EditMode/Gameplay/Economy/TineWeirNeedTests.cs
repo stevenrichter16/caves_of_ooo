@@ -139,6 +139,25 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void WeirStandsOutOnStoneAndBothBuyersKnowWhereTheWorkIs()
+        {
+            var tine = Arrive(TineX, TineY);
+            var weir = tine.Zone.GetAllEntities().Single(item => item.BlueprintName == "FishingWeir");
+            string Hue()
+            {
+                weir.FireEventAndRelease(GameEvent.New("Render"));
+                return weir.GetPart<RenderPart>().ColorString;
+            }
+            Assert.AreEqual("&C", Hue(), "Gray on Tine's stone was almost invisible.");
+            foreach (var owner in new[] { tine.Quartermaster, tine.Innkeeper })
+                StringAssert.Contains("The fishing weir is ", PlaceDemandPart.AppendText("", owner, "Start", tine.Player));
+            Sell(tine, Carry(tine, "SalvagedTimber", Need), tine.Quartermaster);
+            Assert.AreEqual("&W", Hue());
+            Assert.True(tine.Zone.RemoveEntity(weir));
+            StringAssert.DoesNotContain("The fishing weir is ", PlaceDemandPart.AppendText("", tine.Innkeeper, "Start", tine.Player));
+        }
+
+        [Test]
         public void TheGappedWeirSaysWhoBuysTimberForIt()
         {
             var tine = Arrive(TineX, TineY);
@@ -185,6 +204,65 @@ namespace CavesOfOoo.Tests
         // ════════════════════════════════════════════════════════════════════════
 
         [Test]
+        public void TineInnkeeperDescribesTheUnsoldRoastWhenTheStakesGive()
+        {
+            var tine = Arrive(TineX, TineY);
+            var keeper = tine.Innkeeper;
+            var pack = keeper.GetPart<InventoryPart>();
+            var stock = keeper.GetPart<MerchantStockPart>();
+            Assert.NotNull(stock);
+            string Greet() => PlaceDemandPart.AppendText("Warm hearth.", keeper, "Start").ToLowerInvariant();
+            Assert.True(tine.Fish.IsShort());
+            Sell(tine, Carry(tine, "SalvagedTimber", Need), tine.Quartermaster);
+            Assert.False(tine.Fish.IsShort());
+            Assert.False(pack.Objects.Any(item => item.BlueprintName == "RoastedLakePerch"),
+                "The patch changes prices before it brings in a new meal.");
+            string patched = Greet();
+
+            // The crew patch lasts through the next regular consignment.
+            int expiry = tine.Site("Weir").RelapseAtTurn.Value;
+            turn = stock.LastSpecialTick + WorldClock.DayLengthTicks;
+            Assert.Less(turn, expiry);
+            Assert.True(MerchantStockService.Reconcile(keeper, tine.Zone, turn));
+            var roast = pack.Objects.Single(item => item.BlueprintName == "RoastedLakePerch");
+            Assert.True(MerchantStockService.IsSpecial(keeper, roast));
+            string supplied = Greet();
+
+            // Let the patch fail before a new lot replaces the one on the counter.
+            turn = expiry;
+            SettlementManager.Current.AdvanceSettlement(tine.Zone.ZoneID, turn);
+            Assert.True(tine.Fish.IsShort());
+            string retained = Greet();
+            Assert.AreEqual(retained, Greet());
+            Assert.That(retained, Does.Contain("weir").And.Contain("perch"));
+            Assert.That(retained.Replace('’', '\''), Does.Not.Contain("pot's empty"));
+            Assert.That(retained, Does.Match(@"\b(one|1)\b.{0,24}\broast(ed)?\b|\broast(ed)?\b.{0,24}\b(one|1)\b"),
+                "The catch has stopped, but one cooked perch is still here.");
+            Assert.That(patched, Does.Contain("weir"));
+            Assert.AreNotEqual(patched, supplied, "The innkeeper noticed the new meal.");
+            Assert.AreNotEqual(supplied, retained, "The weir changed independently of the shelf.");
+            Assert.AreSame(keeper, roast.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual("Other", PlaceDemandPart.AppendText("Other", keeper, "Rumors"));
+
+            TradeSystem.SetDrams(tine.Player, 1000);
+            Assert.True(TradeSystem.BuyFromTrader(tine.Player, keeper, roast, out string reason), reason);
+            Assert.False(pack.Objects.Contains(roast));
+            Assert.AreNotEqual(retained, Greet(), "A sale changes what can be offered, even in the same lot.");
+        }
+
+        [Test]
+        public void TineInnkeeperDoesNotCallThePotEmptyAfterBuyingFreshPerch()
+        {
+            var tine = Arrive(TineX, TineY);
+            Sell(tine, Carry(tine, "LakePerch", 1), tine.Innkeeper);
+            Assert.True(tine.Fish.IsShort());
+            Assert.True(tine.Innkeeper.GetPart<InventoryPart>().Objects.Any(item => item.BlueprintName == "LakePerch"));
+            string greeting = PlaceDemandPart.AppendText("", tine.Innkeeper, "Start").ToLowerInvariant();
+            Assert.That(greeting, Does.Contain("perch"));
+            Assert.That(greeting.Replace('’', '\''), Does.Not.Contain("pot's empty"));
+        }
+
+        [Test]
         public void StakingTheWeirStopsTheInnPayingTheFishPremiumUntilItGives()
         {
             var tine = Arrive(TineX, TineY);
@@ -193,6 +271,8 @@ namespace CavesOfOoo.Tests
             TestContext.WriteLine("four perch at the inn, weir gapped: " + before);
             Assert.AreEqual(20, before, "the gapped weir pays the full worth of a lot of perch");
 
+            string Greeting() => PlaceDemandPart.AppendText("", tine.Innkeeper, "Start", tine.Player);
+            Assert.That(Greeting(), Does.Contain(before + " drams"));
             int paid = Sell(tine, Carry(tine, "SalvagedTimber", Need), tine.Quartermaster);
             TestContext.WriteLine("four lengths to the quartermaster: " + paid);
             Assert.AreEqual(RepairStage.TemporarilyPurified, tine.Site("Weir").Stage, "the stakes go in");
@@ -200,6 +280,7 @@ namespace CavesOfOoo.Tests
             int after = TradeSystem.GetSellPrice(perch, TradeSystem.GetTradePerformance(tine.Player), tine.Innkeeper, 4);
             TestContext.WriteLine("four perch at the inn, weir staked: " + after);
             Assert.Less(after, before, "the weir is catching, so the inn is no longer short of fish");
+            Assert.That(Greeting(), Does.Contain(after + " drams"));
             string inn = Read(tine, tine.Innkeeper);
             TestContext.WriteLine("inn: " + inn);
             Assert.That(inn, Does.Contain("catching again"));

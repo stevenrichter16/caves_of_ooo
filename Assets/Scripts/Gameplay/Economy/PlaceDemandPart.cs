@@ -179,18 +179,64 @@ namespace CavesOfOoo.Core
         /// timber in conversation, and only his examine text carried the need.
         /// </summary>
         public static string AppendText(string original, Entity speaker, string nodeId)
+            => AppendText(original, speaker, nodeId, null);
+
+        public static string AppendText(string original, Entity speaker, string nodeId, Entity listener)
         {
             if (nodeId != "Start") return original;
             var demand = Of(speaker);
-            string ask = demand?.Definition()?.Asks;
-            if (demand == null || string.IsNullOrEmpty(ask) || !demand.IsShort()) return original;
+            var definition = demand?.Definition();
+            if (definition == null) return original;
             int left = demand.Remaining;
+            string ask = left > 0 ? definition.Asks : definition.SuppliedAsk;
+            if (string.IsNullOrEmpty(ask)) return original;
             // Replace, never string.Format: a stray brace in authored content would throw
             // inside the conversation's own text property, which renders every frame.
             string said = ask.Replace("{0}", left == int.MaxValue ? "" : left.ToString());
-            var terms = demand.BarterTerms(demand.Definition(), left);
+            if (!definition.Finite && !string.IsNullOrEmpty(definition.ShelfMeal))
+                said += demand.CounterLine(definition, listener);
+            if (left > 0 && listener?.SpatialZone == speaker.SpatialZone
+                && PlaceConsequences.InstalledSite(speaker.SpatialZone, definition.Place, definition.SiteId) is { } site)
+            {
+                string way = Bearing(speaker.SpatialZone, listener, site);
+                if (way.Length > 0) said += $" The {demand.SiteName()} is {way}" + (way == "close by" ? "." : " of here.");
+            }
+            var terms = demand.BarterTerms(definition, left);
             if (!string.IsNullOrEmpty(terms)) said += " " + terms;
             return string.IsNullOrEmpty(original) ? said : original + "\n\n" + said;
+        }
+
+        // A patch can fail before the last meal sells, or be finished before the
+        // next lot arrives. Looking never reconciles the stock or stages a sale.
+        private string CounterLine(PlaceDemandDefinition demand, Entity listener)
+        {
+            var keeper = ParentEntity;
+            var shelf = keeper.GetPart<InventoryPart>();
+            if (shelf == null) return "";
+            long count = 0;
+            string dish = null;
+            foreach (var item in shelf.Objects)
+            {
+                if (item?.BlueprintName != demand.ShelfMeal || item.GetPart<PhysicsPart>()?.InInventory != keeper
+                    || EarnedStockPart.Committed(keeper, item) || !TradeSystem.CanBeTraded(item, listener, keeper, "Buy")) continue;
+                count += BarterDeal.Units(item);
+                dish = InventoryPart.GetUnitDisplayName(item);
+            }
+            string line = count > 0 ? $" On the shelf: {count} {dish}." : "";
+            if (listener?.SpatialZone != keeper.SpatialZone || listener?.GetPart<InventoryPart>() is not { } pack
+                || Tender.For(keeper) == TenderKind.Barter) return line;
+            foreach (var lot in pack.Objects)
+            {
+                if (!demand.Accepts(lot?.BlueprintName) || lot.GetPart<CommercePart>() == null
+                    || lot.GetPart<PhysicsPart>()?.InInventory != listener
+                    || !TradeSystem.CanBeTraded(lot, listener, keeper, "Sell")) continue;
+                int units = TradeSystem.GetCashLimit(listener, keeper, lot, buying: false).Units;
+                if (units <= 0) return line + " I can't settle that catch in cash today.";
+                int price = TradeSystem.GetSellPrice(lot, TradeSystem.GetTradePerformance(listener), keeper, units);
+                if (price > 0) return line + $" For your {InventoryPart.GetUnitDisplayName(lot)} ×{units}, {price} "
+                    + (price == 1 ? "dram." : "drams.");
+            }
+            return line;
         }
 
         public string DescribeState(DescribeContext context)

@@ -298,7 +298,7 @@ namespace CavesOfOoo.Rendering
                         bool current = stage.Status == QuestLogStageStatus.Current;
                         Color color = done ? ColDone : current ? ColCurrent : ColPending;
                         char marker = done ? GLYPH_DONE : current ? GLYPH_CURRENT : GLYPH_PENDING;
-                        AddQuestText(8, string.IsNullOrEmpty(stage.StageId) ? "(stage " + (j + 1) + ")" : stage.StageId, color, 6, marker);
+                        AddQuestText(8, string.IsNullOrEmpty(stage.Label) ? "(stage " + (j + 1) + ")" : stage.Label, color, 6, marker);
                         if (!current) continue;
                         foreach (var objective in entry.CurrentObjectives)
                         {

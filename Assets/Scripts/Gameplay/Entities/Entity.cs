@@ -510,6 +510,8 @@ namespace CavesOfOoo.Core
             if (render is RenderPart rp && !string.IsNullOrEmpty(rp.DisplayName))
             {
                 name = rp.DisplayName;
+                if (HasTag("DramaNpcId") && GetPart<HouseDramaPart>() is HouseDramaPart member && member.ParentEntity == this)
+                    name = member.DisplayName(name);
                 if (BlueprintName == "WaterPuddle" && name == "puddle of water" && FishPond.IsVillageLakeWater(this))
                     name = "lake water";
                 if (rp.ParentEntity == this && GetPart<KitchenBatchPart>() is KitchenBatchPart batch && batch.ParentEntity == this)

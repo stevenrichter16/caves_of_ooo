@@ -664,7 +664,7 @@
         },
         {
           "ID": "LanternHint",
-          "Text": "Here, take the old warden's lantern oil recipe. You can buy ward oil straight from a village merchant if they stock it, or brew it at a still yourself. Take both the oil and the recipe to the warden — and if you just need light tonight, there's a kindle spell-book in the village chest.",
+          "Text": "Here, take the old warden's lantern oil recipe. You'll need one flask of ward oil. Try a village merchant or brew it at a still. Take both the oil and the recipe to the warden — and if you just need light tonight, there's a kindle spell-book in the village chest.",
           "Choices": [
             {
               "Text": "I'll take the recipe.",
@@ -682,7 +682,7 @@
         },
         {
           "ID": "AlreadyGaveLanternRecipe",
-          "Text": "Check the recipe I gave you — one lamp oil, one fire-moss, and one pale-salt at a still, or buy a bottle of ward oil from a merchant. Either way, bring the warden the oil and the recipe.",
+          "Text": "Check the recipe I gave you — one lamp oil, one fire-moss, and one pale-salt at a still, or buy one flask of ward oil from a merchant. Either way, bring the warden the oil and the recipe.",
           "Choices": [
             {
               "Text": "Understood.",

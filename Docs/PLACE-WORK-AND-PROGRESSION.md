@@ -547,6 +547,20 @@ slope indicator should be re-tiered with stats to match.
 
 ## C2 — Concern conversation (implemented 2026-10-31)
 
+**2026-12-21 · Personal work**. A house actor who borrows an office blueprint keeps
+their authored role and any open work they actually gave in a previous save. They
+cannot issue new work for that office. Tine's last copy belongs to its recorded
+giver. The report row in the journal names the person or the responsible office and
+place. The stage ID remains stable. Personal greetings use the same issuer and
+the recorded approach, including after Continue.
+
+An approach can have immediate `Outcome` actions or `ReportEffects` that need the
+completed handover of information. The journal and preview cannot publish a
+private reading. In Tine ink handed over at the counter can finish a copy on
+the next turn. A reading in Quillhold still needs a storyteller in Tine. The
+recipient can write it in the margin without changing her own memory. See
+[the two copies](Verification/FirstTenHours/Tine.md).
+
 **Ships:** `ConcernConversation.AppendChoices`, a dynamic choice provider called
 from `ConversationManager.RefreshVisibleChoices`, on the authored start node only,
 for a speaker standing in the concern's own place:

@@ -638,6 +638,95 @@ namespace CavesOfOoo.Tests
             return scribe;
         }
 
+        // The document is known to its reader first. Opening a report is still reversible.
+        private Entity BringBackTineReading()
+        {
+            var scribe = OpenTineScribe();
+            var tine = scribe.SpatialZone;
+            ConversationManager.EndConversation();
+            var quill = Place(QuillZone, "Scribe");
+            ConcernWorld.OnZoneEntered(player, quill, arriving: true);
+            ReadPlaced(quill, "codex-01");
+            Tick();
+            Assert.AreEqual(2, Approach(TineScribe));
+            MoveTo(tine);
+            Assert.True(tine.MoveEntity(player, 11, 10));
+            return scribe;
+        }
+
+        [Test]
+        public void TineScribeReadingOnlyReachesTownWhenThePlayerFinishesTheReport()
+        {
+            var scribe = BringBackTineReading();
+            const string condition = "Tine.ScribeCopyCollated";
+            string quest = ConcernRegistry.QuestIdFor(TineScribe);
+            var entry = CavesOfOoo.Rendering.QuestLogStateBuilder.Build(storylets).Active.Single(e => e.QuestId == quest);
+            Assert.AreEqual("report", entry.CurrentStageId);
+            StringAssert.Contains("Tine", entry.Stages[entry.CurrentStageIndex].Label);
+            StringAssert.Contains(storylets.GetClosure(quest).GiverName, entry.Stages[entry.CurrentStageIndex].Label);
+            void StillCarryingTheReading()
+            {
+                Assert.False(Holds(TineZone, condition));
+                Assert.IsNull(PlaceConsequences.LineFor(QuillZone), "No word has come back from Tine.");
+                Assert.AreEqual(ClosureState.Open, storylets.GetClosure(quest).State);
+                Assert.Zero(NarrativeStatePart.Current.GetFact(ConcernRegistry.ReportedFact(TineScribe)));
+                Assert.Zero(ConcernItems.CountCarried(player, "Codex05"));
+            }
+            void OpenReport()
+            {
+                Assert.True(ConversationManager.StartConversation(scribe, player));
+                int index = ConversationManager.VisibleChoices.ToList().FindIndex(row =>
+                    row.GetAction(ConcernConversation.OpenAction) == "report|" + TineScribe);
+                Assert.That(index, Is.GreaterThanOrEqualTo(0));
+                Assert.True(ConversationManager.SelectChoice(index));
+            }
+
+            StillCarryingTheReading();
+            OpenReport();
+            ConversationManager.EndConversation();
+            Tick();
+            StillCarryingTheReading();
+
+            OpenReport();
+            int submit = ConversationManager.VisibleChoices.ToList().FindIndex(row =>
+                row.GetAction(ConcernConversation.ReportAction) == TineScribe);
+            Assert.That(submit, Is.GreaterThanOrEqualTo(0));
+            StringAssert.Contains("Report", ConversationManager.VisibleChoices[submit].Text);
+            ConversationManager.SelectChoice(submit);
+            Assert.True(Holds(TineZone, condition));
+            StringAssert.Contains("third hand", ConversationManager.CurrentText);
+            Assert.False(Holds(TineZone, "Tine.ScribeCopyFinished"));
+            Assert.IsNotEmpty(PlaceConsequences.LineFor(QuillZone));
+            Assert.AreEqual(ClosureState.Closed, storylets.GetClosure(quest).State);
+            Assert.AreEqual(scribe.ID, storylets.GetClosure(quest).GiverId);
+            Assert.AreEqual(1, ConcernItems.CountCarried(player, "Codex05"));
+            Assert.IsNotNull(ConcernConversation.Report(scribe, player, TineScribe));
+            Assert.AreEqual(1, ConcernItems.CountCarried(player, "Codex05"), "A repeated report pays nothing.");
+        }
+
+        [Test]
+        public void TineScribeReadingCannotBeReportedToAnotherCopyistWithTheSameName()
+        {
+            var scribe = BringBackTineReading();
+            var other = factory.CreateEntity("Scribe");
+            other.GetPart<RenderPart>().DisplayName = scribe.GetPart<RenderPart>().DisplayName;
+            Assert.AreNotEqual(scribe.ID, other.ID);
+            var tine = scribe.SpatialZone;
+            Assert.True(tine.AddEntity(other, 11, 11));
+            tine.GetEntityCell(other).IsVisible = tine.GetEntityCell(other).Explored = true;
+            Assert.AreEqual(scribe.ID, storylets.GetClosure(ConcernRegistry.QuestIdFor(TineScribe)).GiverId);
+            Assert.True(ConversationManager.StartConversation(other, player));
+            Assert.False(ConversationManager.VisibleChoices.Any(row =>
+                row.GetAction(ConcernConversation.OpenAction) == "report|" + TineScribe));
+            ConversationManager.EndConversation();
+            Assert.IsNotNull(ConcernConversation.Report(other, player, TineScribe));
+            Assert.False(Holds(TineZone, "Tine.ScribeCopyCollated"));
+            Assert.Zero(ConcernItems.CountCarried(player, "Codex05"));
+            Assert.IsNull(ConcernConversation.Report(scribe, player, TineScribe));
+            Assert.True(Holds(TineZone, "Tine.ScribeCopyCollated"));
+            Assert.AreEqual(1, ConcernItems.CountCarried(player, "Codex05"));
+        }
+
         private Entity WritingInk(int volume, string liquid = "iron-gall-ink")
         {
             var vial = factory.CreateEntity("WritingInkVial");

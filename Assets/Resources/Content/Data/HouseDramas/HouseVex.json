@@ -46,6 +46,7 @@
         },
         {
           "Id": "theron",
+          "DisplayName": "Theron Vex",
           "Role": "DiminishedHead",
           "Variant": "grieving-parent",
           "Alive": true,
@@ -57,6 +58,7 @@
         },
         {
           "Id": "nyla",
+          "DisplayName": "Nyla Vex",
           "Role": "RisingInheritor",
           "Variant": "ambitious-compromised",
           "Alive": true,
@@ -68,6 +70,7 @@
         },
         {
           "Id": "kess",
+          "DisplayName": "Kess Ballow",
           "Role": "NamedAntagonist",
           "Variant": "pragmatic-ruthless",
           "Alive": true,
@@ -86,6 +89,7 @@
         },
         {
           "Id": "sael",
+          "DisplayName": "Sael, House Vex courier",
           "Role": "SilencedHelper",
           "Variant": "guilty-complicit",
           "Alive": true,
