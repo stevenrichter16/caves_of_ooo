@@ -168,3 +168,6 @@ Add the specific moment, source build, what the player saw and tried, result, co
 
 * **Open.** Petals had a three-turn count before and after the walk. The buried token made me expect a small ritual. The central sign was a generic guide. Preserve room for folklore, check the timer and what a visitor can actually affect.
 * **Independent signals for later replay.** The guest found two intertwined lessons through rain and curiosity. They remembered Sill rather than being directed there once carrying a perch. Check which oven they tried in Tine, why they couldn't use it, the long arcanist chase, visible developer book, and shock deaths with no XP. Distinguish a damaging assist from a player's own lingering effect.
+
+* **Broken key.** [J labels](Reed/Roam01-letter.png) according to the menu of eleven actions. [J moved me to Drop](Reed/Roam01-labelkey.png). Up then Enter worked. Verify both J and K, letter assignment, scrolling and the last spare dagger together.
+* **Too explicit.** [The pen gate](Reed/Roam01-rail.png) guarantees a row for travelers and repeatedly calls the grazer and path real. Seeing it emerge when I withdrew was enough. The second row staying ripe was a good surprise to leave to the player. [Forge detail](Reed/Roam01-forge2.png) hides the useful lichen lead after a long equipment list.

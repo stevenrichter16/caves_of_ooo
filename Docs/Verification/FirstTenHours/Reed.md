@@ -9,6 +9,7 @@ Time below excludes the interval from sending an input to receiving the next vie
 | 20:03:58–20:11:17 | 5m32s | 0:05:32 | 10–240 | ReedA |
 | 20:13:08–20:20:44 | 5m44s | 0:11:16 | 240–1010 | ReedB |
 | 20:21:45–20:25:26 | 2m46s | 0:14:02 | 1010–1730 | ReedC |
+| 20:26:20–20:32:36 | 4m53s | 0:18:55 | 1730–2310 | ReedD |
 
 ### Four blades and a bottle
 
@@ -29,3 +30,11 @@ While I [replanted a gourd](Reed/Roam01-regrow.png), the dog moved. [Pond unsuit
 ### Flower country
 
 Walked east from the field. [Purple ring and a fenced plot](Reed/Roam01-east.png). [Carved offering and petals](Reed/Roam01-petal.png), still [three turns](Reed/Roam01-approach.png) after I crossed the meadow. Found [directions](Reed/Roam01-offer.png) in the middle. [Tried rain for the river-god](Reed/Roam01-blessing.png). No crops. [Crate](Reed/Roam01-chest.png) yielded [another dagger and 30 drams](Reed/Roam01-windfall.png). [Scrabbler killed a magpie](Reed/Roam01-grazing.png). [Locked at 19](Reed/Roam01-lock.png), [11 damage](Reed/Roam01-raider.png). [The recovered cudgel dealt four](Reed/Roam01-followup.png) on its approach. Now 40 XP. Head for the enclosure. Keep looking for a remedy.
+
+### Two names
+
+[Magpie's pile](Reed/Roam01-gland.png) supplied [the missing parts](Reed/Roam01-parts.png). Waited to assemble. [A weapon coating](Reed/Roam01-quench2.png) could be worth more than [two extra points of accuracy](Reed/Roam01-equation.png). [Bog sap and venom](Reed/Roam01-combine.png) offered poison and wetness in a bottle instead.
+
+[Gate](Reed/Roam01-rail.png). The [hostile](Reed/Roam01-gazer.png) beast [paced](Reed/Roam01-trail2.png) until I withdrew. [It left the pen](Reed/Roam01-b5.png), [one row went to stubble](Reed/Roam01-eaten.png) and [one stayed ripe](Reed/Roam01-reserved.png). Didn't test which of us, dog or traveler, worried it. No fight. Left the gate open.
+
+[What I'd taken for a marker](Reed/Roam01-idol.png) was a forge. [A clue to frost lichen](Reed/Roam01-forge2.png) and the chance to temper later. [My picks were still there](Reed/Roam01-forgeuse.png). [Made it](Reed/Roam01-craft.png), [too light](Reed/Roam01-made.png) for Driving Throw. [Wore both names](Reed/Roam01-pair.png). 40 HP, 115 drams. The labels are a reason to keep using these particular weapons. No quest asked me to.
