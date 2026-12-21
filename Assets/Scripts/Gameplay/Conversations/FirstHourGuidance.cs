@@ -14,8 +14,9 @@ namespace CavesOfOoo.Core
         public static string Describe(Entity speaker, Entity listener, string conversation, string node, string fallback)
         {
             if (!TryContext(speaker, listener, conversation, out var zone)) return fallback;
-            if (node == "Start" && (conversation == "Shop_Provisioner" || conversation == "Shop_Weaponsmith"))
-                return MerchantStockService.ShopGreeting(speaker, listener, zone, conversation) ?? fallback;
+            if (conversation == "Shop_Provisioner" && (node == "Start" || node == "LampOil")
+                || conversation == "Shop_Weaponsmith" && node == "Start")
+                return MerchantStockService.ShopReply(speaker, listener, zone, conversation, node) ?? fallback;
             if (conversation == "WellKeeper_1" && speaker.BlueprintName == "WellKeeper"
                 && (node == "NeedRepair" || node == Concerns.ConcernConversation.NodePrefix + "pitch|sill.well")
                 && zone.ZoneID == WorldMap.StartingZoneID && speaker.GetProperty("SettlementId") == zone.ZoneID

@@ -1146,12 +1146,24 @@ namespace CavesOfOoo.Core
         // injuries, any previously gained health, and individually altered limits.
         private static void RestoreWorkerHealthLimit(Entity entity, EntityFactory factory)
         {
-            if (entity.BlueprintName is not ("GleanersPorter" or "CinderholdWorkshopPorter" or "WaysideClayPorter"
-                or "GleanersWellSteward" or "WaysideClaySupplier" or "WaysideKitchenHand")
-                || entity.GetStat("Hitpoints") is not { Max: 999 } hp || factory == null
-                || !factory.Blueprints.TryGetValue(entity.BlueprintName, out var blueprint)
-                || !blueprint.Stats.TryGetValue("Hitpoints", out var definition) || definition.Max <= 0) return;
-            hp.Max = Math.Min(hp.Max, Math.Max(definition.Max, Math.Max(hp.BaseValue, hp.Value)));
+            if (entity.GetStat("Hitpoints") is not { Max: 999 } hp) return;
+            int limit;
+            if (entity.BlueprintName == "Creature")
+            {
+                // LocalSupplyPart creates these producers directly from Creature.
+                if (entity.GetPart<LocalProducerPart>() is not { } job
+                    || string.IsNullOrEmpty(job.MerchantID) || LocalRecipe.For(job.Goods) == null) return;
+                limit = 20;
+            }
+            else
+            {
+                if (entity.BlueprintName is not ("GleanersPorter" or "CinderholdWorkshopPorter" or "WaysideClayPorter"
+                    or "GleanersWellSteward" or "WaysideClaySupplier" or "WaysideKitchenHand")
+                    || factory == null || !factory.Blueprints.TryGetValue(entity.BlueprintName, out var blueprint)
+                    || !blueprint.Stats.TryGetValue("Hitpoints", out var definition) || definition.Max <= 0) return;
+                limit = definition.Max;
+            }
+            hp.Max = Math.Min(hp.Max, Math.Max(limit, Math.Max(hp.BaseValue, hp.Value)));
         }
 
         public static void SaveOverworldZoneManager(OverworldZoneManager manager, SaveWriter writer)

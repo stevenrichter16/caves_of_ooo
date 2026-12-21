@@ -3169,6 +3169,7 @@ namespace CavesOfOoo.Rendering
             if (WorldInteractionSystem.IsPileCell(cell, PlayerEntity))
             {
                 var subject = WorldInteractionSystem.SeatedSpeaker(cell, PlayerEntity)
+                    ?? WorldInteractionSystem.WorkingResident(cell, PlayerEntity)
                     ?? WorldInteractionSystem.CompostFind(cell, PlayerEntity);
                 if (subject != null)
                 {

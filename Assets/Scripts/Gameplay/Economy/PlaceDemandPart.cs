@@ -128,7 +128,7 @@ namespace CavesOfOoo.Core
         }
 
         /// <summary>A compass word from one entity to another in the same zone, or "".</summary>
-        private static string Bearing(Zone zone, Entity from, Entity to)
+        internal static string Bearing(Zone zone, Entity from, Entity to)
         {
             var here = from == null ? null : zone.GetEntityCell(from);
             var there = to == null ? null : zone.GetEntityCell(to);

@@ -8,16 +8,44 @@ namespace CavesOfOoo.Core
 {
     /// <summary>A private preparation bench. This has no public desk commands,
     /// player fees, or attendant. Its place and worker are fixed on enrollment.</summary>
-    public sealed class ProductionBenchPart : Part
+    public sealed class ProductionBenchPart : Part, IDescribeState
     {
         public string Goods, MerchantID;
+        public ReaderScope Scope => ReaderScope.Both;
+        public int Order => 49;
+        public string DescribeState(DescribeContext context)
+        {
+            if (Goods != "LampOil" || context.Owner != ParentEntity
+                || LocalSupplyPart.OilOrder(ParentEntity, MerchantID) is not { } supply
+                || supply.Station != ParentEntity) return null;
+            string terms = $"Shop press. At the end of Dark, {OilStrainingPart.InputGourds} gourds of frog oil can fill one bottle of lamp oil if the shop has room and can pay.";
+            if (supply.BatchesMade <= 0 || supply.LastDay < 0) return terms;
+            int ago = WorldClock.DayIndex(WorldClock.CurrentTick) - supply.LastDay;
+            string when = ago <= 0 ? "today" : ago == 1 ? "last night" : $"{ago} nights ago";
+            return terms + $" Last batch sent to the counter {when}.";
+        }
     }
 
     /// <summary>The worker's side of an exclusive workshop assignment.</summary>
-    public sealed class LocalProducerPart : Part
+    public sealed class LocalProducerPart : Part, IDescribeState
     {
         public string MerchantID, Goods;
         public bool Provisioned;
+        public ReaderScope Scope => ReaderScope.Both;
+        public int Order => 49;
+        public string DescribeState(DescribeContext context)
+        {
+            if (Goods != "LampOil" || context.Owner != ParentEntity
+                || LocalSupplyPart.OilOrder(ParentEntity, MerchantID) is not { } supply
+                || supply.Worker != ParentEntity || ParentEntity.GetPart<InventoryPart>() is not { } pack)
+                return null;
+            int count = pack.Objects.Count(item => OilStrainingPart.RawCarried(ParentEntity, item));
+            string load = $"Frog oil in hand: {count}/{OilStrainingPart.InputGourds} gourds for a batch.";
+            if (supply.ReedfrogShift() is not { } shift) return load;
+            string way = PlaceDemandPart.Bearing(ParentEntity.SpatialZone, supply.Station, shift.Source);
+            string where = way == "close by" ? "near the press" : way + " of the press";
+            return load + $" At Dusk the strainer can walk to the reedfrog pen {where}. Leave the gate and its approach clear. Look for the press at the end of Dark.";
+        }
     }
 
     /// <summary>A merchant's standing order for one kind of local product.
@@ -31,6 +59,39 @@ namespace CavesOfOoo.Core
         public int Price => LocalRecipe.For(Goods)?.Cost ?? 0;
         Entity ILocalBatch.Producer => Worker;
         int ILocalBatch.Finished => BatchesMade;
+
+        internal static LocalSupplyPart OilOrder(Entity owner, string counterID)
+        {
+            if (owner?.SpatialZone == null || string.IsNullOrEmpty(counterID)) return null;
+            foreach (var counter in owner.SpatialZone.GetReadOnlyEntitiesWithPart<LocalSupplyPart>())
+                if (counter.ID == counterID && counter.GetPart<LocalSupplyPart>() is { Goods: "LampOil" } supply
+                    && supply.MerchantID == counterID) return supply;
+            return null;
+        }
+
+        // The worker may be walking. Check the assignment, not whether the
+        // counter can pay or the crew can start another batch this instant.
+        internal GatheringShiftPart ReedfrogShift()
+        {
+            if (Goods != "LampOil" || ParentEntity?.SpatialZone is not { } zone || zone.ZoneID != Site
+                || ParentEntity.GetPart<LocalSupplyPart>() != this || MerchantID != ParentEntity.ID
+                || !LocalGatheringClaims.Alive(ParentEntity) || Worker?.SpatialZone != zone
+                || Worker.ID != WorkerID || !LocalGatheringClaims.Alive(Worker)
+                || Worker.GetPart<LocalProducerPart>() is not { Goods: "LampOil" } job || job.MerchantID != MerchantID
+                || Station?.SpatialZone != zone || Station.ID != StationID || !LocalLabor.Sound(Station)
+                || Station.GetPart<ProductionBenchPart>() is not { Goods: "LampOil" } bench || bench.MerchantID != MerchantID
+                || zone.GetEntityCell(Station) is not { } at || at.X != X || at.Y != Y
+                || TurnManager.World is not { } world) return null;
+            foreach (var part in world.Parts)
+                if (part is GatheringShiftPart shift && shift.Worker == Worker && shift.Workplace == Station
+                    && shift.Goods == "FrogOil" && shift.Source?.SpatialZone == zone
+                    && shift.Source.GetPart<TendedPenPart>() is { Species: "Reedfrog", FillGourd: true }
+                    && shift.Crop is { Closed: false } crop && crop.KeeperID == WorkerID && crop.Site == Site
+                    && zone.GetEntityCell(shift.Source) is { } gate && gate.X == crop.X && gate.Y == crop.Y
+                    && LocalLabor.Sound(shift.Source))
+                    return shift;
+            return null;
+        }
 
         static bool Open(InventoryTransaction tx) => tx != null && !tx.ActionCommitted && !tx.IsCommitted && !tx.IsRolledBack;
 
@@ -50,7 +111,7 @@ namespace CavesOfOoo.Core
             if (worker?.GetPart<BrainPart>() is not { } brain || bench?.GetPart<PhysicsPart>() is not { } fixture)
                 return false;
             worker.SetTag("Faction", "Villagers");
-            worker.GetStat("Hitpoints").BaseValue = 20;
+            var hp = worker.GetStat("Hitpoints"); hp.BaseValue = hp.Max = 20;
             if (recipe.UsesAnvil || recipe.Goods == "LampOil")
             {
                 // Match the local villager's strength for bulky oil gourds.

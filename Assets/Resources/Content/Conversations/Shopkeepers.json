@@ -88,7 +88,19 @@
           "Text": "Come on in. Set your pack by the scales. What are you short of?",
           "Choices": [
             { "Text": "What sells best?", "Target": "Advice" },
+            {
+              "Text": "Any lamp oil? Who presses it?",
+              "Target": "LampOil",
+              "Predicates": [{ "Key": "IfPlayerInZone", "Value": "Overworld.10.10.0" }]
+            },
             { "Text": "Just passing.", "Target": "End" }
+          ]
+        },
+        {
+          "ID": "LampOil",
+          "Text": "Best let me check the shelf before I promise you a bottle.",
+          "Choices": [
+            { "Text": "What else do you carry?", "Target": "Start" }
           ]
         },
         {

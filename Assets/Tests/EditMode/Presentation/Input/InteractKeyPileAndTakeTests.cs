@@ -130,7 +130,7 @@ namespace CavesOfOoo.Tests
             cell.IsVisible = cell.Explored = true;
             foreach (var owner in cell.Occupants)
             {
-                owner.AddPart(new RenderPart { Visible = true });
+                if (owner.GetPart<RenderPart>() == null) owner.AddPart(new RenderPart { Visible = true });
                 if (owner.GetPart<PhysicsPart>() == null) owner.AddPart(new PhysicsPart());
             }
             var input = BuildInputHandler(player, zone);
@@ -299,6 +299,83 @@ namespace CavesOfOoo.Tests
             foreach (var c in commands)
                 StringAssert.DoesNotStartWith(WorldInteractionSystem.PickTargetCommandPrefix, c,
                     "the pile now opens a SUMMARY, not the raw one-row-per-object picker");
+        }
+
+        private static (InputHandler input, Entity worker, Entity fixture) SharedWorkplace(bool pantry)
+        {
+            var factory = new CavesOfOoo.Data.EntityFactory();
+            factory.LoadBlueprints(Resources.Load<TextAsset>("Content/Blueprints/Objects").text);
+            var zone = new Zone("Overworld.10.10.0");
+            var player = CreatePlayer();
+            player.AddPart(new PhysicsPart());
+            Assert.True(zone.AddEntity(player, 10, 10));
+            var worker = factory.CreateEntity(pantry ? "Provisioner" : "Creature");
+            worker.SetTag("Faction", "Villagers");
+            worker.GetStat("Hitpoints").BaseValue = 20;
+            worker.GetPart<ExaminablePart>().Text = "The worker tends this shop.";
+            var fixture = factory.CreateEntity("PhysicalObject");
+            fixture.GetPart<ExaminablePart>().Text = "This is the work surface.";
+            if (pantry)
+            {
+                fixture.AddPart(new InventoryPart { MaxWeight = 6 });
+                fixture.AddPart(new LocalYieldPart { Keeper = worker, KeeperID = worker.ID,
+                    Site = zone.ZoneID, X = 11, Y = 10, Goods = "Starapple", StoreOnSite = true });
+                worker.AddPart(new ArrivalMealPart { Pantry = fixture, Goods = "Starapple" });
+                Assert.True(fixture.GetPart<InventoryPart>().AddObject(factory.CreateEntity("Starapple")));
+            }
+            else
+            {
+                fixture.SetTag("Furniture");
+                fixture.AddPart(new ProductionBenchPart { MerchantID = "shop", Goods = "LampOil" });
+                worker.AddPart(new LocalProducerPart { MerchantID = "shop", Goods = "LampOil" });
+            }
+            Assert.True(zone.AddEntity(factory.CreateEntity("Grass"), 11, 10));
+            Assert.True(zone.AddEntity(fixture, 11, 10));
+            Assert.True(zone.AddEntity(worker, 11, 10));
+            return (BuildVisibleExamineInput(player, zone), worker, fixture);
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void SharedWorkplaceOpensTheWorkerAndKeepsTheEquipmentReachable(bool pantry)
+        {
+            var (input, worker, fixture) = SharedWorkplace(pantry);
+            var meal = fixture.GetPart<InventoryPart>()?.Objects[0];
+            InvokeNonPublic(input, "InteractInDirection", 1, 0);
+            var menu = input.WorldActionMenuUI;
+            Assert.False(menu.SelectedCellIsPile);
+            Assert.AreSame(worker, menu.SelectedTarget);
+            Assert.AreEqual(pantry, GetMenuActions(menu).Exists(a => a.Command == "Chat"));
+            StringAssert.Contains(worker.GetPart<ExaminablePart>().Text, ExamineInReader(input));
+
+            InvokeNonPublic(input, "InteractInDirection", 1, 0);
+            ExecuteVisibleCommand(input, WorldInteractionSystem.PickCellCommand);
+            ExecuteVisibleCommand(input, WorldInteractionSystem.PickTargetCommandPrefix + fixture.ID);
+            Assert.AreSame(fixture, menu.SelectedTarget);
+            StringAssert.Contains(fixture.GetPart<ExaminablePart>().Text, ExamineInReader(input));
+            if (pantry) Assert.AreSame(fixture, meal.GetPart<PhysicsPart>().InInventory);
+        }
+
+        [TestCase("loot")] [TestCase("second worker")] [TestCase("dead")]
+        [TestCase("unassigned")] [TestCase("other keeper")] [TestCase("container")]
+        [TestCase("other product")] [TestCase("other pantry")] [TestCase("reserved")]
+        public void SharedWorkplaceKeepsRealChoicesAndUnrelatedOwnersInThePile(string change)
+        {
+            var (input, worker, fixture) = SharedWorkplace(change is "other keeper" or "other pantry");
+            switch (change)
+            {
+                case "loot": Assert.True(input.CurrentZone.AddEntity(CreateLooseItem("loose"), 11, 10)); break;
+                case "second worker": Assert.True(input.CurrentZone.AddEntity(CreatePlayer(), 11, 10)); break;
+                case "dead": worker.GetStat("Hitpoints").BaseValue = 0; break;
+                case "unassigned": worker.GetPart<LocalProducerPart>().MerchantID = "another shop"; break;
+                case "other product": worker.GetPart<LocalProducerPart>().Goods = "LampWick"; break;
+                case "other keeper": fixture.GetPart<LocalYieldPart>().Keeper = input.PlayerEntity; break;
+                case "other pantry": worker.GetPart<ArrivalMealPart>().Pantry = input.PlayerEntity; break;
+                case "reserved": fixture.AddPart(new LocalPorterReservationPart()); break;
+                case "container": fixture.AddPart(new ContainerPart()); break;
+            }
+            InvokeNonPublic(input, "InteractInDirection", 1, 0);
+            Assert.True(input.WorldActionMenuUI.SelectedCellIsPile);
+            if (change == "loot") Assert.AreEqual(WorldInteractionSystem.ViewPileCommand, GetMenuActions(input.WorldActionMenuUI)[0].Command);
         }
 
         [TestCase("chair")]

@@ -1,8 +1,11 @@
+using System.IO;
 using System.Linq;
 using CavesOfOoo.Core;
 using CavesOfOoo.Core.Inventory;
 using CavesOfOoo.Core.Inventory.Commands;
+using CavesOfOoo.Data;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace CavesOfOoo.Tests
 {
@@ -166,6 +169,83 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(speaker, part.ParentEntity);
             Assert.AreEqual(conversation, part.ConversationID);
             return FirstHourGuidance.Describe(speaker, player, conversation, "Start", "ordinary greeting");
+        }
+
+        string AskAboutOil(Entity keeper)
+        {
+            Meet(keeper);
+            ConversationLoader.LoadFromJson(File.ReadAllText(Path.Combine(Application.dataPath,
+                "Resources/Content/Conversations/Shopkeepers.json")));
+            try
+            {
+                Assert.True(ConversationManager.StartConversation(keeper, player));
+                Assert.AreEqual("Shop_Provisioner", ConversationManager.CurrentConversation.ID);
+                Assert.That(ConversationManager.CurrentText, Does.Contain("dried meat").IgnoreCase);
+                Assert.AreEqual("What sells best?", ConversationManager.VisibleChoices[0].Text);
+                Assert.True(ConversationManager.SelectChoice(0));
+                Assert.That(ConversationManager.CurrentText, Does.Contain("torches"));
+                Assert.True(ConversationManager.SelectChoice(0));
+                int ask = ConversationManager.VisibleChoices.ToList().FindIndex(c => c.Text.Contains("lamp oil"));
+                Assert.GreaterOrEqual(ask, 0, "Ask the provisioner about lamp oil at the counter.");
+                Assert.True(ConversationManager.SelectChoice(ask));
+                var answer = ConversationManager.CurrentText;
+                Assert.That(ConversationManager.VisibleChoices.Select(c => c.Text), Contains.Item("[Let's trade.]"));
+                Assert.That(answer, Does.Contain("Quillhold").And.Contain("east").And.Contain("north"));
+                Assert.That(answer, Does.Contain("copy lamps").And.Contain("three measures"));
+                Assert.LessOrEqual(answer.Length, 320);
+                return answer;
+            }
+            finally
+            {
+                ConversationManager.EndConversation();
+                ConversationLoader.Reset();
+            }
+        }
+
+        [Test]
+        public void SillProvisionerCountsRetailOilEvenBelowTheExportFloorAndSetsFreightAside()
+        {
+            Open(64, true, 50, true, renewable: true);
+            var keeper = service.Home;
+            var pack = keeper.GetPart<InventoryPart>();
+            Entity[] ForSale() => TradeSystem.GetTraderStock(keeper).Where(e => e.BlueprintName == "LampOil").ToArray();
+            int opening = ForSale().Sum(BarterDeal.Units);
+            Assert.GreaterOrEqual(opening, 3);
+            Assert.That(AskAboutOil(keeper), Does.Contain(opening + " bottles"));
+            Assert.AreEqual(opening, ForSale().Sum(BarterDeal.Units));
+            foreach (var lot in ForSale()) Assert.True(pack.RemoveObject(lot));
+            var freight = scope.Factory.CreateEntity("LampOil");
+            var retail = scope.Factory.CreateEntity("LampOil");
+            Assert.True(pack.AddObject(freight));
+            keeper.AddPart(new LocalExportPart { Goods = "LampOil", Lot = freight, Purpose = "freight" });
+            Assert.True(pack.AddRetrievedObject(retail));
+            Assert.Zero(CommercialStock.Read(keeper, "LampOil").Available);
+            CollectionAssert.AreEqual(new[] { retail }, ForSale());
+            Assert.That(AskAboutOil(keeper), Does.Contain("one bottle").IgnoreCase);
+            Assert.True(pack.RemoveObject(retail));
+            Assert.IsEmpty(ForSale());
+            Assert.That(AskAboutOil(keeper), Does.Contain("none").IgnoreCase.And.Contain("freight").IgnoreCase);
+            CollectionAssert.Contains(pack.Objects, freight);
+        }
+
+        [Test]
+        public void SillProvisionerOnlyNamesTheReedfrogHoursForTheLinkedPress()
+        {
+            Open(64, true, 50, true, renewable: true);
+            var keeper = service.Home;
+            Assert.Zero(keeper.GetPart<LocalSupplyPart>().BatchesMade);
+            Assert.That(AskAboutOil(keeper), Does.Contain("reedfrog").And.Contain("Dusk").And.Contain("end of Dark"));
+            OilShift.Workplace = null;
+            Assert.That(AskAboutOil(keeper), Does.Not.Contain("Dusk").And.Not.Contain("Dark"));
+        }
+
+        [Test]
+        public void SillProvisionerWithAnUnstaffedPenStillKnowsTheCopyLamps()
+        {
+            Open(6, false, 50, true, renewable: true);
+            var keeper = map.GetZone(TradeFounding.Sill).GetEntitiesWithTag("Creature")
+                .Single(e => e.BlueprintName == "Provisioner");
+            Assert.That(AskAboutOil(keeper), Does.Not.Contain("Dusk").And.Not.Contain("Dark").And.Not.Contain("strainer"));
         }
 
         [Test]

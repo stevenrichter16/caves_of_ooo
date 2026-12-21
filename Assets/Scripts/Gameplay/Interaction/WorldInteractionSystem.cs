@@ -311,6 +311,45 @@ namespace CavesOfOoo.Core
             return row == null ? null : find;
         }
 
+        /// <summary>Open the resident's ordinary menu over their own passive work
+        /// surface. Leave the surface in Everything here and real piles alone.</summary>
+        internal static Entity WorkingResident(Cell cell, Entity actor)
+        {
+            var zone = actor?.SpatialZone;
+            if (!CellStatusReadout.IsDisclosedCell(zone, cell)) return null;
+            Entity worker = null, station = null;
+            foreach (var owner in cell.Occupants)
+            {
+                if (owner == actor || !IsQueryable(owner) || IsStructure(owner)) continue;
+                if (!LocalGatheringClaims.Ground(owner, zone) || LocalPorterReservationPart.Blocks(owner)) return null;
+                if (owner.HasTag("Creature"))
+                {
+                    if (worker != null) return null;
+                    worker = owner;
+                }
+                else
+                {
+                    if (station != null) return null;
+                    station = owner;
+                }
+            }
+            if (worker == null || station == null || !worker.HasPart<ExaminablePart>()
+                || !LocalGatheringClaims.Alive(worker) || !LocalGatheringClaims.Friendly(worker, actor)
+                || !WorldResourceActions.Nearby(actor, worker, zone) || !LocalLabor.AtStation(worker, station)
+                || station.GetPart<PhysicsPart>().Solid || station.Parts.Any(p => p?.ParentEntity != station
+                    || p is not (RenderPart or PhysicsPart or ExaminablePart or ProductionBenchPart
+                        or InventoryPart or LocalYieldPart))) return null;
+
+            if (station.GetPart<ProductionBenchPart>() is { } bench
+                && worker.GetPart<LocalProducerPart>() is { } job
+                && !string.IsNullOrEmpty(job.MerchantID) && job.MerchantID == bench.MerchantID
+                && !string.IsNullOrEmpty(job.Goods) && job.Goods == bench.Goods) return worker;
+            return station.GetPart<LocalYieldPart>() is { StoreOnSite: true } crop
+                && crop.Keeper == worker && crop.KeeperID == worker.ID
+                && worker.Parts.OfType<ArrivalMealPart>().Any(meal => meal.Pantry == station && meal.Goods == crop.Goods)
+                ? worker : null;
+        }
+
         /// <summary>When a resident and their seat share a cell, open the resident's
         /// ordinary menu. Loose goods and other occupants still use the pile picker.</summary>
         internal static Entity SeatedSpeaker(Cell cell, Entity actor)

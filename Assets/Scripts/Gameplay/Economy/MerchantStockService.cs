@@ -764,8 +764,8 @@ namespace CavesOfOoo.Core
                 s.LastStapleTick = stapleTick; s.BonusApplied = bonus; s.Specials = members; s.SpecialKeys = keys;
             }
         }
-        // Greeting a keeper reads the existing shelf. It never advances a consignment.
-        internal static string ShopGreeting(Entity merchant, Entity actor, Zone zone, string conversation)
+        // Asking a keeper reads the existing shelf. It never advances a consignment.
+        internal static string ShopReply(Entity merchant, Entity actor, Zone zone, string conversation, string node)
         {
             var manager = WorldLocationContext.For(zone);
             if (manager?.ActiveZone != zone || !SillCourtComposition.MatchesSite(manager, zone.ZoneID)
@@ -777,8 +777,9 @@ namespace CavesOfOoo.Core
             if (conversation == "Shop_Provisioner" && merchant.BlueprintName == "Provisioner"
                 && zone.ZoneID == TradeFounding.Sill && profile == Provisioner)
             {
-                var stock = CommercialStock.Read(merchant, "DriedMeat");
+                var stock = CommercialStock.Read(merchant, node == "LampOil" ? "LampOil" : "DriedMeat");
                 if (stock.Owner != merchant) return null;
+                if (node == "LampOil") return OilReply(merchant, stock);
                 var board = merchant.GetPart<MarketRequestPart>();
                 if (board?.ParentEntity == merchant && board.DriedMeatGreeting(actor, zone) is string line) return line;
                 int count = stock.Uncommitted;
@@ -796,6 +797,21 @@ namespace CavesOfOoo.Core
                 : $"Mind the sparks. I quench long swords with {WorkshopQuenchStock.AcceptedNames}. Got any to sell?";
             var order = merchant.GetPart<MerchantPickupPart>();
             return order?.ParentEntity == merchant ? blade + order.QuenchPickupGreeting(zone) : blade;
+        }
+
+        static string OilReply(Entity merchant, CommercialStock stock)
+        {
+            // The export floor is for carriers. A walk-in buyer can take the last free bottle.
+            int count = stock.Uncommitted;
+            string bottles = count == 1 ? "one bottle" : count + " bottles";
+            string shelf = count == 0 ? "Lamp oil? None to spare." : $"I can spare {bottles} of lamp oil.";
+            if (stock.Ordinary > count || merchant.GetPart<InventoryPart>().Objects.Any(i =>
+                i?.BlueprintName == "LampOil" && CommercialLotPart.Held(i)))
+                shelf += " I keep the freight apart.";
+            string source = merchant.GetPart<LocalSupplyPart>()?.ReedfrogShift() != null
+                ? "At Dusk, watch for our strainer walking to the reedfrog pen. If we’re short, we may press at the end of Dark."
+                : "Bottles change hands. I can’t swear who pressed each one.";
+            return shelf + "\n" + source + "\nQuillhold’s east and a little north. Ask the scribe if the copy lamps need three measures.";
         }
 
         public static string Describe(Entity merchant)

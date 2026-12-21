@@ -12,6 +12,50 @@ namespace CavesOfOoo.Tests
         string[] CarriedOil() => OilShift.Worker.GetPart<InventoryPart>().Objects
             .Where(i => i.BlueprintName == "FrogOil").Select(i => i.ID).ToArray();
 
+        string ReadOilWork(Entity owner)
+        {
+            var lines = new System.Collections.Generic.List<string>();
+            StateReader.Collect(owner, true, owner.SpatialZone, owner.SpatialZone.GetEntityCell(owner), player, lines);
+            return string.Join(" ", lines);
+        }
+
+        [Test]
+        public void OilWorkFollowsThePhysicalGourdsThroughTheGateAndPress()
+        {
+            Open(64, true, 50, true, renewable: true);
+            Assert.That(ReadOilWork(OilShift.Worker), Does.Contain("reedfrog pen").And.Contain("Dusk").And.Contain("0/2"));
+            Assert.That(ReadOilWork(OilShift.Workplace), Does.Contain("end of Dark").And.Contain("2 gourds").And.Contain("lamp oil"));
+            Assert.IsEmpty(CarriedOil());
+            ReachPen();
+            Assert.That(ReadOilWork(OilShift.Worker), Does.Contain("0/2"));
+            clock.AdvanceClock(10);
+            Assert.That(ReadOilWork(OilShift.Worker), Does.Contain("2/2"));
+            Assert.That(ReadOilWork(OilShift.Workplace), Does.Not.Contain("Last batch"));
+            Reload();
+            clock.AdvanceClock(RenewalDay - 1 - clock.TickCount);
+            Assert.That(ReadOilWork(OilShift.Workplace), Does.Contain("Last batch"));
+            Assert.That(ReadOilWork(OilShift.Worker), Does.Contain("0/2"));
+            Assert.AreEqual(1, service.Home.GetPart<LocalSupplyPart>().BatchesMade);
+            clock.AdvanceClock(1);
+            Assert.That(ReadOilWork(OilShift.Workplace), Does.Contain("last night").And.Not.Contain("yesterday"));
+            OilShift.Crop.Closed = true;
+            clock.AdvanceClock(RenewalDay);
+            Assert.That(ReadOilWork(OilShift.Workplace), Does.Contain("2 nights ago"));
+            Assert.AreEqual(1, service.Home.GetPart<LocalSupplyPart>().BatchesMade);
+        }
+
+        [Test]
+        public void OilWorkDoesNotPromiseAnUnstaffedOrClosedPen()
+        {
+            Open(64, true, 50, true, renewable: true);
+            OilShift.Crop.Closed = true;
+            Assert.That(ReadOilWork(OilShift.Worker), Does.Contain("0/2").And.Not.Contain("Dusk"));
+            OilShift.Crop.Closed = false;
+            OilShift.Source.SpatialZone.RemoveEntity(OilShift.Source);
+            Assert.That(ReadOilWork(OilShift.Worker), Does.Contain("0/2").And.Not.Contain("Dusk"));
+            Assert.That(ReadOilWork(OilShift.Workplace), Does.Not.Contain("Last batch"));
+        }
+
         void ReachPen()
         {
             var shift = OilShift;

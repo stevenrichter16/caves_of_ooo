@@ -74,6 +74,14 @@ namespace CavesOfOoo.Tests
 
         void Day(int d) => Clock.RestoreSavedState(d * WorldClock.DayLengthTicks, true, Actor, Clock.GetSavedEntries());
 
+        [TestCase("LampOil")]
+        [TestCase("InkVial")]
+        public void WorkshopOpensWithAHealthyProducer(string goods)
+        {
+            var worker = Open(goods).Worker;
+            Assert.AreEqual("HP 20/20", HealthReadout.Describe(worker));
+        }
+
         [TestCase("LampOil", 18, 2)]
         [TestCase("InkVial", 12, 3)]
         public void ThirtyDayFundedRunUsesFiniteInputsAndNeverRestocksForFree(string goods, int cost, int weight)

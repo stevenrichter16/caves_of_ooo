@@ -11,6 +11,10 @@ that fits the game.
 
 ## Counter access and prepared goods
 
+At Sill, ask the provisioner about oil. The answer counts accessible retail bottles and omits freight. A staffed pen adds hours. Use C toward the strainer to see the load, then Everything here to check the press. Two gourds can become a bottle at the end of Dark if the shop has room and funds. A past batch stays on the press record even after sale. A bottle can also be on the shelf after a missed walk. [Two shifts and the same quote](Verification/FirstTenHours/Press.md)
+
+Assigned producers use a 20 HP limit. Continue recognizes the old 999 limit on these workers and preserves injuries, identity and extra health.
+
 At a narrow trading post a customer and an idle road carrier can trade places on the first step of a real service road. Both get ordinary movement vetoes and landings. The carrier books one return step with the existing aisle and journey schedule. The same customer can return the post immediately by reversing the exchange. A different exit leaves the carrier to walk back once the footing clears. An active load still has priority. Examine distinguishes a current duty from a dated visit and only shows local escrow to its payer.
 
 Sill’s provisioner counts the actual uncommitted dried meat, including split stacks. Only a live request pays its stated fee. Selling normally changes the count. A smith can describe the next quench or a live pickup. Sella uses the saved bench and on-duty worker to distinguish a brace, an injury and a treatment. [Native comparisons](Verification/FirstTenHours/Sill.md) · [Shelter](Verification/FirstTenHours/Shelter.md)
