@@ -39,4 +39,34 @@ Bundle and SingleCut on Thumbprint, 1024×640. About a minute together. Guided r
 * [14 HP, bleeding](Circuit/Bundle-fight.png). [One bite](Circuit/Bundle-eat.png) to [22 and stanched](Circuit/Bundle-one.png) at 4190. A [three-HP enemy](Circuit/Bundle-adjacent.png) was still beside me. Shank south. [Level two](Circuit/Bundle-full.png), 41 HP by 4200. Tried to quit too early and walked into a wall after dismissing the announcement. Quit normally after that.
 * [Loose pulp](Circuit/SingleCut-food.png) still 14 HP t4190. Gladroot healed two t4200. [The scrabbler bled out](Circuit/SingleCut-bleed.png) while I ate. I got the level and [kept the parcel](Circuit/SingleCut-chance.png). Same saved fight, different rolls after loading. This time I would rather keep the meal. I could not count on the level when I committed.
 
-All six journeys remain in the release check. Next, Skillet on Thaw6330. See [the earlier three sales](Thaw.md).
+## B · A price for keeping the blade cold
+
+Thumbprint at 774068f27. Guided replays with the same Duelist, 1024×640, 16:49–16:52 UTC. Continue three copies of Thaw6330. [How I got the fish](Ice.md), [how I used it](Banks.md), [earlier matched prices](Thaw.md). Skillet, ShortSupply and PatchedOffer. Hovered [Thaw](Circuit/Skillet-fire.png) at 4 HP. [Empty hand](Circuit/Skillet-hand.png), [one of each fish](Circuit/Skillet-fish.png). Skillet6350 after cooking only the cutlass. [Ate it](Circuit/Skillet-bite.png) and gained seven. Continued the saved roast in FriedOffer. Three stretches north, one northeast, south and three southeast to the weir. Checked the gap. Northeast and then east to the inn. A child blocked the way north through the door. I overshot it, bashed the wall and doubled back. Matched the later arrival with waits in the other two cases.
+
+| At Vellin Reedfall, 6840, 4 HP, 42%, purses 15 and 250 | Cutlass | Lake | Outcome |
+|---|---:|---:|---|
+| [Roast, weir gapped](Circuit/FriedOffer-dish.png) | 2 | 5 | Kept it. [Only my lake perch](Circuit/FriedOffer-buyer.png) got the premium. |
+| [Fresh, waited at gap](Circuit/ShortSupply-premium.png) | 5 | 5 | [Sold one](Circuit/ShortSupply-paid.png), purses 20 and 245. [Still unarmed](Circuit/ShortSupply-bare.png). |
+| [Fresh, one timber](Circuit/PatchedOffer-patch.png) for [one day](Circuit/PatchedOffer-mend.png) | 2 | 2 | [Supply line](Circuit/PatchedOffer-supply.png) and [offer](Circuit/PatchedOffer-base.png) agreed. Canceled, then [sold](Circuit/PatchedOffer-commit.png), 17 and 248. |
+
+Same single fish lots. Normal pricing floors the adjusted lot including performance and faction terms, with a one-per-unit minimum capped at worth. The premium lifts an eligible lot toward full local worth within the purse. At 250 the purse didn't bind. Six drams across both fresh fish plus the plank was enough to make me consider selling first. At 4 HP I still preferred to cook and eat.
+
+## C · Passage
+
+Three copies of Ridge7610. Guided, about three active minutes. [West lip](Circuit/UpperPath-crossing.png) at 20,12 to east at 60,12 and back, rain at departure, same character at 41 HP, 25 drams and 48 lb. [Earlier play](Ridge.md) includes the alternate build and the prior layout.
+
+| Crossing | Out | Back | Paid or lost |
+|---|---|---|---|
+| [North](Circuit/UpperPath-pledge.png) | [48 actions to 8090](Circuit/UpperPath-out.png) | [48 to 8570](Circuit/UpperPath-back.png) | Four each way, [second fee](Circuit/UpperPath-returnfee.png) included. 41 HP. |
+| [South](Circuit/Fens-bank.png) | [54 to 8150](Circuit/Fens-out.png) | [54 to 8690](Circuit/Fens-back.png) | Nothing. 41 HP, no fight. |
+| [Middle](Circuit/Shallows-acid.png) | [43 to 8040](Circuit/Shallows-out.png) | Two preparations then [40 to 8460](Circuit/Shallows-back.png) | 6 HP at east, 16 at home. Two tonics, one pad, one pulp, one salt-cured perch. |
+
+Shallows. [Bitten](Circuit/Shallows-frog.png) at 7760. Tried to pass on the shoulder. The frog missed and my [counterattack](Circuit/Shallows-pursuit.png) killed it. Poisoned **and** bleeding. Beasts −10, villagers +5, 10 HP. [Tonic](Circuit/Shallows-bleeding.png) first. [Loose pad](Circuit/Shallows-pad.png) cleared poison only. [Claspbean](Circuit/Shallows-clasp.png) stopped bleeding a turn later. At the far lip [the salted fish](Circuit/Shallows-salt.png) bought ten HP and [another tonic](Circuit/Shallows-fresh.png) twenty. I would take the bank home if free to choose. The water was faster even with treatment, but four drams looked cheap out there. The band warning worked. My own counter was the surprise.
+
+## C · The workshop I gave up
+
+KeepNet, ClothFirst and LastPad. Continue Stakes16590 twice. About five active minutes, same Duelist on a branch of [the fishing livelihood](Brace.md). This character had already crossed an older Cutbank. Map travel over it remained legal. The three journeys share a character history, with mutually exclusive forks. No outcomes merged.
+
+* [Spent two lengths and both hafts](Circuit/KeepNet-stakes.png) for a [permanent weir](Circuit/KeepNet-permanent.png). Two stretches east. [The bench still showed both recipes](Circuit/KeepNet-late.png). Trying to brace with neither [left the bench split](Circuit/KeepNet-short.png) at the same tick. F1 explained where the works were.
+* Went east first. [Spent both lengths](Circuit/ClothFirst-offer.png), [no cord](Circuit/ClothFirst-brace.png). Back west, [both stakes remained and both repairs were unavailable](Circuit/ClothFirst-short.png) at the weir. Four east. [The locker](Circuit/ClothFirst-locker.png) gave me exactly two cords. I recognized the [cost](Circuit/ClothFirst-loss.png) of taking apart the northern workshop. [Took two timber](Circuit/ClothFirst-strip.png) anyway to avoid the long walk to the southern frame. [Previous trip](Tally.md) saved the workshop. Two west. [One cord](Circuit/ClothFirst-spend.png), one pad and [two drams](Circuit/ClothFirst-cost.png) to Sella. Enough left for a second wrap, short a cord for another net. Two west. [Mended](Circuit/ClothFirst-funded.png) with both stakes and the salvaged lengths. [F5 Strip17570](Circuit/ClothFirst-both.png), Quit.
+* LastPad. [Holding after Continue](Circuit/LastPad-holds.png). Tried to get the same two injuries with the dressing. Three east. [Old sign](Circuit/LastPad-legacy.png) and flooded cut. I went in. [Frog already dead](Circuit/LastPad-who.png) from [the earlier chase](BankWalk.md). No reset. Retreated to the north bank and took the map west. [Acid killed me](Circuit/LastPad-still.png) on the shelter floor. L loaded [the arrival autosave](Circuit/LastPad-reload.png) with 12 HP. Drenching spent one water and [left the coating](Circuit/LastPad-rinsed.png). [The wrap](Circuit/LastPad-no.png) wasn't for acid. Tried for [a pool](Circuit/LastPad-pool.png) and found more mire. Two tonics got me to [the working bench](Circuit/LastPad-working.png). A third got me to the works, 12 HP, [workshop gone](Circuit/LastPad-absent.png), [remaining equipment intact](Circuit/LastPad-empty.png). I observed both injuries on the branch with loose treatment. I did not get both together with a dressing here.
