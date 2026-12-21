@@ -8,7 +8,7 @@
 
 **PASS · Phase 3** · [Release circuit and earlier checkpoints](Circuit.md). Launch Thumbprint at 774068f274e83e290bfaff822934ea3cd66a63a4, Assets c7261e5f0bcbd80a3eca2a5ea70a8a4e528fb4ca. Try Classic, follow the notice southeast and see what Orven will sell. Alternatives include an empty pan and a free oven. [The porter](Minn.md) is a controlled demonstration. No natural rescue seen.
 
-**REWORK · Phase 4** · [Counter and ford](Burrow.md). [One short at Sill](Wicket.md). [Both claimants](ByHand.md) verified on MarginNote. [Changed places and news](SecondLook.md). [Roads, desk, Cutbank and reserve](Fulcrum.md). Cordage repaired old tray readings. [Crossing](Crossing.md) passed mixed occupants, Calm and fresh play. [Mending lead](Flour.md) replayed. Next, tracked directions over the oven at CornerRite. Preserve Three1390, Beside2910, Supper2050, PaidPan430, Volley1570, Skillet6350, Strip17570, Paving5060, Roads5600, Oath6080, TrueFile6260, Reported6660, FiledBreach6610 and Logged6630. Phase 5 active time is zero.
+**PASS · Phase 4** · [Sidelight and gate evidence](Sidelight.md), Assets df2710484db6d442327efcbb2aab0e7826fa85ac. N → Duelist. Shift+comma, west, Shift+period. Look for a gate, a rack and someone doing a round at Sill. If the shop is working, compare keeping food and offering it. Or ask about the well. Next, start Phase 5 fresh. Zero active minutes credited.
 
 | Journey | Ordinary informed exploration | Guided play | Controlled | Automated | Unverified |
 |---|---|---|---|---|---|

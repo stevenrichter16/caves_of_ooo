@@ -82,6 +82,7 @@ namespace CavesOfOoo.Tests
         }
         [TestCase("player")]
         [TestCase("dive")]
+        [TestCase("goal")]
         public void LearnReminderYieldsToAPlayerOrVisibleDiveInsideItsPanel(string subject)
         {
             using var f = new Fixture();
@@ -105,6 +106,13 @@ namespace CavesOfOoo.Tests
                 return f.Root.transform.Find("Journal directions")?.gameObject.activeInHierarchy == true;
             }
             var previous = StoryletPart.LocalPlayer;
+            var oldStory = StoryletPart.Current;
+            Rect Panel()
+            {
+                var panel = (RectTransform)f.Root.transform.Find("Journal directions/Next step");
+                Assert.True(panel.gameObject.activeInHierarchy);
+                return new Rect(panel.anchoredPosition, panel.sizeDelta);
+            }
             try
             {
                 StoryletPart.LocalPlayer = f.Core.Player;
@@ -113,6 +121,20 @@ namespace CavesOfOoo.Tests
                 Assert.That(mark.y, Is.EqualTo(604).Within(0.1f), mark.ToString());
                 Assert.True(Reminder(), "A clear corner still offers the guide.");
                 var dive = new StoopPart { MarkZone = zone.ZoneID, MarkX = 3, MarkY = 1 };
+                if (subject == "goal")
+                {
+                    StoryletPart.Current = new StoryletPart();
+                    GuidedLesson.All[0].Toggle(f.Core.Player);
+                    Assert.True(Reminder());
+                    var target = zone.GetCell(3, 1);
+                    typeof(QuestLogUI).GetField("_step", flags).SetValue(journal, new LessonStep("Use the oven.", target));
+                    Assert.True(Reminder());
+                    Assert.True(Panel().Overlaps(new Rect(mark.x - 8, mark.y - 12, 16, 24)), "The hidden goal must not alter placement.");
+                    f.Core.Reveal(3, 1);
+                    Assert.True(Reminder());
+                    Assert.False(Panel().Overlaps(new Rect(mark.x - 8, mark.y - 12, 16, 24)), "The tracked directions must leave the marked square readable.");
+                    return;
+                }
                 if (subject == "dive")
                 {
                     f.Core.Actor.AddPart(dive);
@@ -133,6 +155,12 @@ namespace CavesOfOoo.Tests
                     Assert.True(zone.MoveEntity(f.Core.Player, 3, 1));
                 }
                 Assert.False(Reminder(), "The upper left cell must remain readable.");
+                StoryletPart.Current = new StoryletPart();
+                var lesson = GuidedLesson.All[0];
+                lesson.Toggle(f.Core.Player);
+                Assert.True(Reminder(), "Keep the requested directions available.");
+                Assert.False(Panel().Overlaps(new Rect(mark.x - 8, mark.y - 12, 16, 24)), subject);
+                lesson.Toggle(f.Core.Player);
                 if (subject == "dive") dive.Countdown = 0;
                 else Assert.True(zone.MoveEntity(f.Core.Player, 12, 10));
                 Assert.True(Reminder(), "Clearing the cell restores the remaining reminder time.");
@@ -141,6 +169,7 @@ namespace CavesOfOoo.Tests
             finally
             {
                 StoryletPart.LocalPlayer = previous;
+                StoryletPart.Current = oldStory;
                 var texture = camera.targetTexture;
                 camera.targetTexture = null;
                 UnityEngine.Object.DestroyImmediate(texture);

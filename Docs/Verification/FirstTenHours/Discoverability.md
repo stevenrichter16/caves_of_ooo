@@ -147,3 +147,10 @@ Add the specific moment, source build, what the player saw and tried, result, co
 
 * **Corrected.** [This used to suggest only the elder](Crossing/Rushes-methods.png). I found the actual contact through conversation data. [Ink stitching a crack](Flour/ShowHands-page.png) hints at purpose. [The reading](Flour/ShowHands-study.png) and [broken oven](Flour/OldSeal-hint.png) give the job title. The farmer moves, which made both intercepting and protecting him interesting. I couldn't find him on the other seed. Record that uncertainty separately from recipe knowledge.
 * **Open.** I struck a chest trying to catch someone. A row of foliage in another village looked like walkable ground and I broke through. Revisit accidental attacks and movement at the edge of indoor visibility. The chest's F1 pane still prioritizes carry data.
+
+### The edge of the map · [Sidelight](Sidelight.md)
+
+* **Corrected.** The guide invited me to inspect a corner oven, then hid the oven. [Before](Flour/ShowHands-behind.png) and [after](Sidelight/ShowOven-now.png). Only move when necessary. The wider view could keep both.
+* **Open.** [Lost the yellow player at the southern edge](Sidelight/WestRoad-locate.png) and mistook a landmark for my position. Look helped. I hit stone and a barrel in the rain. [The opening seen from the west](Sidelight/WestRoad-gap.png) read better. A nearby crossing's Examine mixed movement instructions, fares and the history of a remote trap. Test which parts a new player can use immediately.
+* **Open.** Wanted one clay. [Enter took the stack](Sidelight/WestRoad-half.png). [1 worked](Sidelight/WestRecall-split.png) after I put both in a barrel. The labels are accurate but visually far apart. Compare grouping the two choices before changing behavior. [Nerrel](Sidelight/WestGoal-water.png) had a memorable sensory description, then [several instructions at once](Sidelight/WestGoal-job.png) on request.
+* **Watch.** Kesset died before I could reach the fight again. Clothes, food and an identity lasted. Check how often the opening offers time to choose, especially if the first signal is a remote casualty. Preserve the possibility of real losses.

@@ -145,23 +145,40 @@ namespace CavesOfOoo.Rendering
             _guideText.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,width-22*scale);
             float height=Mathf.Ceil(_guideText.preferredHeight)+12*scale;
             var panel=new Rect(view.x+8,view.yMax-height-8,width,height);
-            if (discovery && ReminderObscuresPlay(panel,here)) { HideGuide(); return; }
-            _guideCanvas.gameObject.SetActive(true);
-            Bounds(_guidePanel.rectTransform,panel.x,panel.y,panel.width,panel.height);
-            Bounds(_guideText.rectTransform,11*scale,5*scale,width-22*scale,height-10*scale);
-            bool mark=false;
+            Rect box = default;
+            bool mark = false;
             if (!discovery && _step.Target is Cell target && target.ParentZone==zone && target.Explored && target.IsVisible)
             {
-                var box=ScreenBox(target);
-                mark=view.Contains(box.center);
-                if (mark)
+                box = ScreenBox(target);
+                mark = view.Contains(box.center);
+            }
+
+            // An optional reminder can wait. Keep requested directions in view without
+            // hiding the traveler, a dive shadow or the square they point to.
+            bool Obscured(Rect area) => (mark && area.Overlaps(box)) || ReminderObscuresPlay(area, here);
+            if (Obscured(panel))
+            {
+                if (discovery) { HideGuide(); return; }
+                panel.y = view.yMin + 8;
+                // A goal and a player can occupy opposite edges. In that case
+                // try the intervening rows, leaving the marker even on a tiny view.
+                if (Obscured(panel))
                 {
-                    float t=Mathf.Max(2,2.5f*scale);
-                    Bounds(_markerEdges[0].rectTransform,box.x,box.y,box.width,t);
-                    Bounds(_markerEdges[1].rectTransform,box.x,box.yMax-t,box.width,t);
-                    Bounds(_markerEdges[2].rectTransform,box.x,box.y,t,box.height);
-                    Bounds(_markerEdges[3].rectTransform,box.xMax-t,box.y,t,box.height);
+                    panel.y = view.yMax - 2 * (height + 8);
+                    while (panel.y >= view.yMin && Obscured(panel)) panel.y -= height + 8;
                 }
+            }
+            _guideCanvas.gameObject.SetActive(true);
+            _guidePanel.gameObject.SetActive(panel.y >= view.yMin);
+            Bounds(_guidePanel.rectTransform,panel.x,panel.y,panel.width,panel.height);
+            Bounds(_guideText.rectTransform,11*scale,5*scale,width-22*scale,height-10*scale);
+            if (mark)
+            {
+                float t=Mathf.Max(2,2.5f*scale);
+                Bounds(_markerEdges[0].rectTransform,box.x,box.y,box.width,t);
+                Bounds(_markerEdges[1].rectTransform,box.x,box.yMax-t,box.width,t);
+                Bounds(_markerEdges[2].rectTransform,box.x,box.y,t,box.height);
+                Bounds(_markerEdges[3].rectTransform,box.xMax-t,box.y,t,box.height);
             }
             foreach (var edge in _markerEdges) edge.enabled=mark;
         }
