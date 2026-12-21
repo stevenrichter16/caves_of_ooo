@@ -574,10 +574,24 @@
               "Target": "AboutPlace"
             },
             {
+              "Text": "Did you know that word in the water?",
+              "Target": "WordInTheWater",
+              "Predicates": [
+                { "Key": "IfFact", "Value": "sill_sari_heard:>=:1" },
+                { "Key": "IfPlayerInZone", "Value": "Overworld.10.10.0" },
+                { "Key": "IfLocalSettlementSiteStage", "Value": "MainWell:Fouled|TemporarilyPurified|StableRepair|ImprovedWithCaretaker" }
+              ]
+            },
+            {
               "Text": "Farewell.",
               "Target": "End"
             }
           ]
+        },
+        {
+          "ID": "WordInTheWater",
+          "Text": "My great-grandparent would stop there in the story and let me say that word. This time the water beat me to it. I wonder how the scribe would spell it.",
+          "Choices": [{ "Text": "Thank you.", "Target": "Start" }]
         },
         {
           "ID": "WellTemporary",

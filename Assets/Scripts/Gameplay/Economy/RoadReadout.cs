@@ -1,6 +1,3 @@
-using System;
-using System.Collections.Generic;
-
 namespace CavesOfOoo.Core
 {
     /// <summary>Only a present, visible neighbor can give directions or
@@ -16,24 +13,27 @@ namespace CavesOfOoo.Core
                 || TradeSystem.TraderUnableToTrade(subject, out _)
                 || FactionManager.GetFeelingUnfloored(subject, player) <= FactionManager.HOSTILE_THRESHOLD) return null;
 
-            if (subject.GetPart<FreightStopsPart>() is { } work && subject.GetPart<JourneyPart>() is { } trip)
+            var trip = subject.GetPart<JourneyPart>();
+            if (subject.GetPart<FreightStopsPart>() is { } work)
             {
-                bool returning = work.Stage is FreightStopStage.Empty or FreightStopStage.Returning or FreightStopStage.Finished;
-                var order = returning ? work.Return : work.Outward;
-                var load = order?.Phase == CommercialPhase.InTransit
-                    && order.Cargo?.GetPart<PhysicsPart>()?.InInventory == subject ? order.Cargo.GetDisplayName() : null;
-                string place = Place(subject.SpatialZone, trip.Steps[returning ? trip.Steps.Count - 1 : work.Counter].ZoneID);
-                string route = Direction(trip.Steps, trip.Cursor, cell.ParentZone.ZoneID);
-                return (load == null ? "Bound for " : "Carrying " + load + " to ") + place + "." + route;
+                if (work.ParentEntity != subject || trip?.Enrolled != true || trip.WorkID != work.DutyID
+                    || (uint)work.Counter >= (uint)trip.Steps.Count) return null;
+                if (((IJourneyCustody)work).Interrupted(trip)) return "The delivery is on hold.";
+                var order = work.Load;
+                if (order != null && (order.EmployerID != trip.OwnerID || !order.HoldsLot(order.ExternalBox ?? subject))) return null;
+                bool back = work.Stage is FreightStopStage.Empty or FreightStopStage.Returning or FreightStopStage.Finished;
+                return Leg(trip, cell, work.Counter, back, order is { ExternalBox: null } ? order.Cargo : null);
             }
 
-            if (subject.GetPart<ExchangeDutyPart>() is { } exchange && subject.GetPart<JourneyPart>() is { } barter)
+            if (subject.GetPart<ExchangeDutyPart>() is { } exchange)
             {
+                if (exchange.ParentEntity != subject || trip?.Enrolled != true || trip.WorkID != exchange.ID
+                    || trip.OwnerID != exchange.Home?.ID || (uint)exchange.Counter >= (uint)trip.Steps.Count) return null;
                 bool back = exchange.Stage == ExchangeStage.Swapped;
-                var load = back ? exchange.Taken : exchange.Given;
-                string place = Place(cell.ParentZone, barter.Steps[back ? barter.Steps.Count - 1 : exchange.Counter].ZoneID);
-                return (load?.GetPart<PhysicsPart>()?.InInventory == subject ? "Carrying " + load.GetDisplayName() + " to " : "Bound for ")
-                    + place + "." + Direction(barter.Steps, barter.Cursor, cell.ParentZone.ZoneID);
+                var load = back ? exchange.Taken : exchange.Stage == ExchangeStage.Loaded ? exchange.Given : null;
+                if (load != null && (!WorldResourceActions.Carried(subject, load)
+                    || !CommercialLotPart.Matches(subject, load, back ? exchange.TakeKey : exchange.GiveKey, exchange.ID, 1))) return null;
+                return Leg(trip, cell, exchange.Counter, back, load);
             }
             if (subject.GetPart<BarterDemandPart>() is { ReceivedAt: >= 0 } swap && swap.ReceivedAt <= WorldClock.CurrentTick)
                 return $"Day {WorldClock.DayIndex(swap.ReceivedAt) + 1} · Traded salt for a ration from Tally.";
@@ -45,7 +45,7 @@ namespace CavesOfOoo.Core
                     && receipt.ReceivedAt <= WorldClock.CurrentTick && (latest == null || receipt.ReceivedAt > latest.ReceivedAt)
                     && ShopSupplyPart.Find(subject, receipt.Purpose) is { } job && job.Site == cell.ParentZone.ZoneID)
                     latest = receipt;
-            if (latest == null) return null;
+            if (latest == null) return trip == null ? LastVisit(subject, cell.ParentZone) : null;
             string name = latest.Cargo?.GetPart<RenderPart>()?.DisplayName ?? "goods";
             var note = $"Day {WorldClock.DayIndex(latest.ReceivedAt) + 1} · Received {latest.Units} {name}." +
                 (latest.UsedAt >= 0 ? " Used here." : "");
@@ -54,19 +54,39 @@ namespace CavesOfOoo.Core
             return note;
         }
 
+        static string LastVisit(Entity worker, Zone zone)
+        {
+            if (worker.GetPart<LocalPorterPart>() is not { Ledger: null }
+                || worker.GetPart<TravelMemoryPart>() is not { } memory || memory.ParentEntity != worker) return null;
+            var visits = memory.Events;
+            for (int i = visits.Count - 1; i >= 0; i--)
+            {
+                var stop = visits[i];
+                if (stop.Act == TravelAct.Counter && stop.At.ZoneID != zone.ZoneID && stop.Tick <= WorldClock.CurrentTick
+                    && Place(zone, stop.At.ZoneID) is { } place)
+                    return $"Day {WorldClock.DayIndex(stop.Tick) + 1} · Visited the counter in {place}.";
+            }
+            return null;
+        }
+
         static string Place(Zone zone, string address)
         {
             var pos = WorldMap.FromZoneID(address);
-            return WorldLocationContext.For(zone)?.WorldMap?.GetPOI(pos.x, pos.y)?.Name ?? "the next counter";
+            return WorldLocationContext.For(zone)?.WorldMap?.GetPOI(pos.x, pos.y)?.Name;
         }
 
-        static string Direction(IReadOnlyList<TravelPoint> path, int at, string zone)
+        static string Leg(JourneyPart trip, Cell cell, int counter, bool back, Entity load)
         {
-            if (at + 1 >= path.Count || path[at+1].ZoneID != zone) return "";
-            var from = path[at]; var next = path[at+1];
+            var path = trip.Steps;
+            var zone = cell.ParentZone;
+            string place = Place(zone, path[back ? path.Count - 1 : counter].ZoneID) ?? "the next counter";
+            string text = load == null ? $"Bound for {place}." : $"Carrying {load.GetDisplayName()} to {place}.";
+            var from = trip.Current;
+            if (trip.Suspended || trip.PendingVisit >= 0 || trip.Next is not { } next || next.ZoneID != zone.ZoneID
+                || from.ZoneID != zone.ZoneID || zone.GetCell(from.X, from.Y, from.Level) != cell) return text;
             string row = next.Y == from.Y ? "" : next.Y < from.Y ? "north" : "south";
             string column = next.X == from.X ? "" : next.X < from.X ? "west" : "east";
-            return " Heading " + row + column + ".";
+            return row == "" && column == "" ? text : text + " Heading " + row + column + ".";
         }
     }
 }

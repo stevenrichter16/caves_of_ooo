@@ -101,14 +101,42 @@ namespace CavesOfOoo.Core
             return true;
         }
 
+        MarketSupplyPart LocalMarket()
+        {
+            MarketSupplyPart found = null;
+            foreach (var part in TurnManager.World.Parts)
+            {
+                if (part is not MarketSupplyPart market || !For(market)) continue;
+                if (found != null) return null;
+                found = market;
+            }
+            return found;
+        }
+
+        // Use the same live bid as the action menu without replacing retained commands.
+        // A signature remains meaningful before the traveller has anything to deliver.
+        internal string DriedMeatGreeting(Entity actor, Zone zone)
+        {
+            if (TurnManager.World == null || Goods != "DriedMeat" || Site != zone.ZoneID
+                || string.IsNullOrEmpty(actor.ID) || Due != Reviewed || WorldClock.CurrentTick >= Due
+                || LocalMarket()?.NextTick != Due) return null;
+            if (RequestID == null)
+                return Filled == Due && LastProviderID == actor.ID && !string.IsNullOrEmpty(LastItemID)
+                    ? "Your dried meat’s in the book. One serving, paid in full. Need anything for the road?" : null;
+            if (ProviderID == null)
+                return Choices(actor, zone).Any(choice => choice.Before())
+                    ? $"I’ll pay {Price} drams for one serving of dried meat. Accept request takes a turn. Deliver here before tick {Due}." : null;
+            return ProviderID == actor.ID && WorkEscrowPart.Find(ParentEntity, RequestID)?.Amount == Price
+                ? $"I’ve put your name against one serving of dried meat. Bring it back and choose Deliver before tick {Due}." : null;
+        }
+
         IEnumerable<RouteWorkMenu.Entry> Choices(Entity actor, Zone zone)
         {
             var buyer = ParentEntity;
             if (actor?.HasTag("Player") != true || RequestID == null || zone?.ZoneID != Site || TurnManager.World == null
                 || actor.SpatialZone != zone || buyer.SpatialZone != zone || string.IsNullOrEmpty(actor.ID)) yield break;
-            var markets = TurnManager.World.Parts.OfType<MarketSupplyPart>().Where(For).Take(2).ToArray();
-            if (markets.Length != 1) yield break;
-            var market = markets[0];
+            var market = LocalMarket();
+            if (market == null) yield break;
             var cell = zone.GetEntityCell(buyer);
             var origin = zone.GetEntityCell(actor);
             string key = RequestID, person = actor.ID, goods = Goods;
@@ -128,7 +156,7 @@ namespace CavesOfOoo.Core
                     && CommercialStock.Read(buyer, goods).Uncommitted < market.Target;
                 yield return new RouteWorkMenu.Entry {
                     Actor = actor, Zone = zone, Cell = cell, Key = Prefix + key + "|accept",
-                    Label = $"Accept request for {UnitName} ({reward} drams net)", Hint = quote,
+                    Label = $"Accept request for {UnitName} ({reward} drams net)", Hint = "Accepting takes one turn. " + quote,
                     Before = Open, After = Open,
                     Apply = tx => { tx.ApplyAtCommit(() => ProviderID = person, () => ProviderID = null); return true; }
                 };

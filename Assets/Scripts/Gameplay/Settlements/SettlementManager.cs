@@ -501,7 +501,7 @@ namespace CavesOfOoo.Core
                     site.ResolvedAtTurn = GetCurrentTurn();
                     site.RelapseAtTurn = null;
                     state.SetCondition(ContractCondition(siteId), true);
-                    MessageLog.AddAnnouncement("The Concord's mason does the work in a day and leaves a copy of the contract nailed by the door.");
+                    MessageLog.AddAnnouncement("The Concord's mason finishes the repair and nails a copy of the contract by the door.");
                     break;
 
                 default:

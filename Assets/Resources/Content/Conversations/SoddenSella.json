@@ -5,7 +5,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Sella checks the cloth clamp with her thumb. 'I used to lose half a morning walking wounded cutters back to Sumphold. Now they stop here first. Sit if you need to. If you need a dressing, the bench is beside me.'",
+          "Text": "'I used to lose half a morning walking wounded cutters back to Sumphold,' Sella says. 'That's why we put a dressing shelter here. What do you need?'",
           "Choices": [
             {
               "Text": "What do you need to prepare a dressing?",
@@ -41,7 +41,7 @@
         },
         {
           "ID": "Route",
-          "Text": "'Sumphold is one stretch north. The cutbank crossing is one stretch east; the abandoned cutting works are another stretch east beyond it. Sound timber remains in the drying frame there. The raised bank keeps you out of the mire, but it takes longer. The wet cut is shorter. Watch the animals and the gas. Flame changes the danger; a dressing does not make it safe.'",
+          "Text": "'Sumphold is one stretch north. Go one east for the cutbank crossing, another east for the old cutting works. Try the south shed’s drying frame for timber and the north locker for cord, if there’s any left. The raised bank is long and dry. Mind the animals and the gas on the short cut. Keep flame well away.'",
           "Choices": [
             {
               "Text": "Something else.",

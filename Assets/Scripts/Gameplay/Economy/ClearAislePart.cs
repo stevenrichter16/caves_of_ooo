@@ -84,4 +84,152 @@ namespace CavesOfOoo.Core
             });
         }
     }
+
+    // A carrier can be the only person a customer can reach in a narrow shop.
+    // The existing visitor owns the request even in a previously visited town.
+    public sealed partial class RoadsideVisitorPart : IPostCommitInventoryActionNotification
+    {
+        const string TradePlaces = "CounterPlaces";
+        public bool OwnsInventoryReceipt(string command) =>
+            command?.StartsWith(TradePlaces + "|", StringComparison.Ordinal) == true;
+        public bool NotifyAfterCommit(string command) => OwnsInventoryReceipt(command);
+
+        public override bool HandleEvent(GameEvent e)
+        {
+            if (e.ID == "GetInventoryActions")
+            {
+                var actor = e.GetParameter<Entity>("Actor");
+                var zone = PreparationActions.ZoneFor(e, actor);
+                RouteWorkMenu.Rows(ParentEntity, actor, zone, e.GetParameter<InventoryActionList>("Actions"),
+                    CounterChoices(actor, zone), retain: true, producer: this);
+            }
+            if (e.ID == "InventoryAction" && OwnsInventoryReceipt(e.GetStringParameter("Command")))
+            {
+                e.Handled = RouteWorkMenu.Act(ParentEntity, e, producer: this);
+                return !e.Handled;
+            }
+            return true;
+        }
+
+        static bool FreeToStep(Entity person, Zone zone, Cell destination, Entity leaving) =>
+            RouteWorkMenu.ActorReady(person, zone) && !person.HasPart<SpatialFootprintPart>()
+            && !DragSystem.IsDragging(person) && !DragSystem.IsBeingDragged(person)
+            && !person.HasEffect<SittingEffect>() && person.GetPart<StatusEffectsPart>()?.CanActWhileHeld() != true
+            && RouteWorkMenu.Visible(destination) && destination.Level == WalkLevel.Ground
+            && LocalPorterPart.ClearStep(person, zone, destination, leaving)
+            && !destination.Occupants.Any(o => o.HasPart<GasPoolPart>() || o.HasPart<LiquidPoolPart>()
+                || CordSnarePart.IsArmed(o) && WorldResourceActions.DisclosedGroundOccupant(o, zone, destination));
+
+        // As in Tumble, the occupied destination is checked by the atomic swap.
+        // Each participant must also consent to voluntary movement.
+        static bool AllowsStep(Entity person, Cell source, Cell destination)
+        {
+            var permission = GameEvent.New("BeforeMove");
+            permission.SetParameter("Actor", (object)person);
+            permission.SetParameter("SourceCell", (object)source);
+            permission.SetParameter("DX", destination.X - source.X);
+            permission.SetParameter("DY", destination.Y - source.Y);
+            return person.FireEventAndRelease(permission);
+        }
+
+        IEnumerable<RouteWorkMenu.Entry> CounterChoices(Entity actor, Zone zone)
+        {
+            var worker = ParentEntity;
+            var world = TurnManager.World;
+            if (actor?.HasTag("Player") != true || zone == null || world == null
+                || !CommercialExchange.Beside(actor, worker) || worker.SpatialZone != zone
+                || WorldLocationContext.For(zone) is not { } map || map.ActiveZone != zone
+                || world.GetPart<JourneySchedulePart>() is not { } schedule
+                || worker.GetPart<BrainPart>() is not { } brain) yield break;
+            var here = zone.GetEntityCell(actor);
+            var there = zone.GetEntityCell(worker);
+            var from = CargoRoutePlanner.Point(here);
+            var to = CargoRoutePlanner.Point(there);
+            var trip = worker.GetPart<JourneyPart>();
+            var wait = worker.GetPart<ClearAislePart>();
+            string work = "shop." + worker.ID;
+            string id = "aisle." + work;
+            bool exiting = trip != null;
+
+            bool Positions(Cell customer, Cell carrier) =>
+                ParentEntity == worker && worker.GetPart<RoadsideVisitorPart>() == this
+                && world == TurnManager.World && world.GetPart<JourneySchedulePart>() == schedule
+                && map == WorldLocationContext.For(zone) && map.ActiveZone == zone
+                && map.CachedZones.TryGetValue(zone.ZoneID, out var cached) && cached == zone
+                && actor.HasTag("Player") && zone.GetEntityCell(actor) == customer && zone.GetEntityCell(worker) == carrier
+                && !pending && WakeTick == 0 && worker.GetPart<BrainPart>() == brain
+                && brain is { Target: null, PartyLeader: null, InConversation: false }
+                && CommercialExchange.CanMeet(actor, worker)
+                && WorldResourceActions.DisclosedGroundOccupant(worker, zone, carrier)
+                && FreeToStep(worker, zone, customer, actor) && FreeToStep(actor, zone, carrier, worker);
+
+            // Only a real service's counter post and first road step, never a
+            // general way of steering residents or displacing another duty.
+            bool AtCounter() => !schedule.StopNewDepartures && !WorkerCalendarPart.Booked(worker)
+                && !worker.Parts.Any(p => p is IJourneyVisit or IJourneyCompletion)
+                && world.GetPart<EstablishedRoadPart>() is { } roads
+                && world.Parts.OfType<TradeServicePart>().Any(s => s.Worker == worker && s.ParentEntity == world
+                    && CommercialExchange.Beside(worker, s.Home) && !CommercialExchange.Beside(actor, s.Home)
+                    && roads.TryGet(s.RoadID, out var road) && road.WorldSeed == map.WorldSeed
+                    && road.Outward[0].Equals(to) && road.Outward[1].Equals(from));
+
+            // The return remains available if the counter changes or closes.
+            bool OurReturn() => wait?.Supplier == actor && wait.WaitingFor == work && wait.ParentEntity == worker
+                && worker.GetPart<ClearAislePart>() == wait && schedule.Workers.Contains(worker)
+                && trip.Enrolled && trip.OwnerID == actor.ID && trip.WorkerID == worker.ID && trip.WorkID == id
+                && trip.Cursor == 0 && trip.Steps.Count == 2 && trip.Current.Equals(to) && trip.Steps[1].Equals(from)
+                && WorkerCalendarPart.Holds(worker, id, actor.ID);
+
+            bool Ready() => worker.GetPart<JourneyPart>() == trip && !WorkerCalendarPart.OtherWork(worker)
+                && Positions(here, there) && (exiting ? OurReturn() : AtCounter());
+
+            bool Exchange(InventoryTransaction tx)
+            {
+                if (!AllowsStep(actor, here, there) || !Ready()
+                    || !AllowsStep(worker, there, here) || !Ready()) return false;
+                if (exiting)
+                {
+                    if (!JourneyPart.TryRelease(worker, id, actor.ID, tx, cancelUnstarted: true)) return false;
+                    schedule.Withdraw(worker, tx);
+                    tx.ApplyAtCommit(() => worker.RemovePart(wait), () => worker.AddPart(wait));
+                }
+                if (!zone.TrySwapEntities(actor, worker)) return false;
+                tx.Do(null, () =>
+                {
+                    if (zone.GetEntityCell(actor) == there && zone.GetEntityCell(worker) == here)
+                        zone.TrySwapEntities(actor, worker);
+                });
+
+                // The walk back owns a real action even if the customer leaves
+                // the zone by another way. Occupied or unsafe footing must wait.
+                if (!exiting)
+                {
+                    var duty = new ClearAislePart { Supplier = actor, WaitingFor = work };
+                    var prior = brain.CurrentZone;
+                    tx.Do(() => brain.CurrentZone = zone, () => brain.CurrentZone = prior);
+                    if (!WorkerCalendarPart.TryReserve(worker, id, actor.ID, WorldClock.CurrentTick, int.MaxValue, tx)
+                        || !JourneyPart.TryBind(worker, id, actor.ID, new[] { from, to }, WalkPlan.PolicyVersion, null, tx))
+                        return false;
+                    tx.Do(() => worker.AddPart(duty), () => worker.RemovePart(duty));
+                    if (!schedule.TryEnroll(worker, tx)) return false;
+                }
+                tx.AfterCommit(() =>
+                {
+                    MovementSystem.CompleteLanding(actor, zone, here, there, false);
+                    MovementSystem.CompleteLanding(worker, zone, there, here, false);
+                    MessageLog.Add($"{worker.GetDisplayName()} trades places with you.");
+                });
+                return true;
+            }
+
+            yield return new RouteWorkMenu.Entry
+            {
+                Actor = actor, Zone = zone, Cell = there, WorldTarget = worker, Key = TradePlaces,
+                Label = exiting ? "ask to trade places again" : "ask to trade places",
+                Hint = exiting ? "Step out and let the porter return to the counter."
+                    : "Step up to the counter. Ask the porter again to get back out.",
+                Before = Ready, Apply = Exchange, After = () => Positions(there, here)
+            };
+        }
+    }
 }

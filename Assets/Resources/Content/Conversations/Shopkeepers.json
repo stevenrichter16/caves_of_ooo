@@ -5,7 +5,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Watch your coat around the sparks. Everything on the rack is sharp, and if you buy something I'll even let you borrow the forge in the corner. Looking for steel?",
+          "Text": "Watch your coat around the sparks. Looking for steel?",
           "Choices": [
             { "Text": "What should I carry out there?", "Target": "Advice" },
             { "Text": "Just browsing.", "Target": "End" }
@@ -13,7 +13,7 @@
         },
         {
           "ID": "Advice",
-          "Text": "Marlbacks go down to any decent knife. For the heavy shell-backed things deeper out, bring something that punches through thick hide — or bring a friend. If you want a blade that fits your hand right, build one from parts at the forge. I sell blades and hafts too.",
+          "Text": "Marlbacks go down to any decent knife. For the heavy shell-backed things deeper out, bring something that punches through thick hide — or bring a friend. Want a blade that fits your hand? Take a blade, a haft and a binding to a forge.",
           "Choices": [
             { "Text": "Noted.", "Target": "Start" }
           ]
@@ -85,7 +85,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Come on in! Dried meat that doesn't turn, good torches, lamp oil, and seed packets if you'd rather plant a row than live out of a pack. Scales are right here in plain sight.",
+          "Text": "Come on in. Set your pack by the scales. What are you short of?",
           "Choices": [
             { "Text": "What sells best?", "Target": "Advice" },
             { "Text": "Just passing.", "Target": "End" }
@@ -93,7 +93,7 @@
         },
         {
           "ID": "Advice",
-          "Text": "Jerky — patches up a rough day and never goes bad in your bag. Extra torches before you go down any stairs. And grab some seeds; plant a couple rows near town before a trip and you'll walk home to a fresh supper.",
+          "Text": "Dried meat, then torches. The ones going down take two lights. The ones coming back ask for seeds.",
           "Choices": [
             { "Text": "Sensible.", "Target": "Start" }
           ]

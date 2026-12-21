@@ -9,6 +9,12 @@ the §5.3 verification sweep, then EC1.
 system. Start from existing design documents if there are any; otherwise brainstorm a system
 that fits the game.
 
+## Counter access and prepared goods
+
+At a narrow trading post a customer and an idle road carrier can trade places on the first step of a real service road. Both get ordinary movement vetoes and landings. The carrier books one return step with the existing aisle and journey schedule. The same customer can return the post immediately by reversing the exchange. A different exit leaves the carrier to walk back once the footing clears. An active load still has priority. Examine distinguishes a current duty from a dated visit and only shows local escrow to its payer.
+
+Sill’s provisioner counts the actual uncommitted dried meat, including split stacks. Only a live request pays its stated fee. Selling normally changes the count. A smith can describe the next quench or a live pickup. Sella uses the saved bench and on-duty worker to distinguish a brace, an injury and a treatment. [Native comparisons](Verification/FirstTenHours/Sill.md) · [Shelter](Verification/FirstTenHours/Shelter.md)
+
 ## The Gantry exchange after the manifest
 
 Recording the sixth crate opens Wellmeet supply for Vellin's exchange

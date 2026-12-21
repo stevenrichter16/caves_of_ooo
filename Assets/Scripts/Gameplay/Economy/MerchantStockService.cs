@@ -764,6 +764,40 @@ namespace CavesOfOoo.Core
                 s.LastStapleTick = stapleTick; s.BonusApplied = bonus; s.Specials = members; s.SpecialKeys = keys;
             }
         }
+        // Greeting a keeper reads the existing shelf. It never advances a consignment.
+        internal static string ShopGreeting(Entity merchant, Entity actor, Zone zone, string conversation)
+        {
+            var manager = WorldLocationContext.For(zone);
+            if (manager?.ActiveZone != zone || !SillCourtComposition.MatchesSite(manager, zone.ZoneID)
+                    && !(zone.ZoneID == CinderholdCompositionPlan.ZoneID && merchant.GetProperty("SettlementId") == zone.ZoneID)
+                || !CommercialExchange.Beside(actor, merchant)
+                || !WorldResourceActions.DisclosedGroundOccupant(merchant, zone, zone.GetEntityCell(merchant))
+                || string.IsNullOrEmpty(merchant.GetProperty(TraderRestockSystem.StockOrigin))) return null;
+            var profile = ProfileFor(merchant);
+            if (conversation == "Shop_Provisioner" && merchant.BlueprintName == "Provisioner"
+                && zone.ZoneID == TradeFounding.Sill && profile == Provisioner)
+            {
+                var stock = CommercialStock.Read(merchant, "DriedMeat");
+                if (stock.Owner != merchant) return null;
+                var board = merchant.GetPart<MarketRequestPart>();
+                if (board?.ParentEntity == merchant && board.DriedMeatGreeting(actor, zone) is string line) return line;
+                int count = stock.Uncommitted;
+                if (count == 0) return "No dried meat to spare today. Have you any to sell?";
+                string servings = count == 1 ? "one serving" : count + " servings";
+                return $"I count by suppers. I’ve got {servings} of dried meat unclaimed. How far are you going?";
+            }
+            if (conversation != "Shop_Weaponsmith" || merchant.BlueprintName != "Weaponsmith"
+                || !HasWeaponWorkshop(profile) || !CounterAvailable(merchant)) return null;
+            var input = NextWorkshopInput(merchant);
+            var material = WorkshopQuenchStock.MaterialOf(input);
+            string blade = material != null ? $"I’ve set out {material.Name} for my next long sword. A blade quenched in it {material.Promise}."
+                : input?.BlueprintName == "ChoirIron" ? "Choir-iron for the next long sword. That edge bites deeper into fungus."
+                : WorkshopQuenchStock.InTransit(merchant) > 0 ? "I’m waiting on a delivery for the quench. Have a look at the rack."
+                : $"Mind the sparks. I quench long swords with {WorkshopQuenchStock.AcceptedNames}. Got any to sell?";
+            var order = merchant.GetPart<MerchantPickupPart>();
+            return order?.ParentEntity == merchant ? blade + order.QuenchPickupGreeting(zone) : blade;
+        }
+
         public static string Describe(Entity merchant)
         {
             var state = merchant?.GetPart<MerchantStockPart>(); if (state == null) return "";

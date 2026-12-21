@@ -721,6 +721,27 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void TheHirerCanSeeTheBoxTurnBackOnThePorterWithoutWaitingForTheMarker()
+        {
+            using var content = new HaulingContentScope();
+            var (ledger, _, _) = ArrangeHomeFreight(content);
+            var at = Zone.GetEntityCell(ledger.Worker);
+            at.IsVisible = at.Explored = true;
+            string Examine() => ledger.Worker.GetPart<ExaminablePart>().BuildWorldExamineLine(Zone, at, Actor);
+            Assert.True(Act(ledger.ParentEntity, Hire(ledger)));
+            Assert.True(ledger.TryAct(Zone));
+            Assert.AreEqual(LocalPorterPhase.Carrying, ledger.Phase);
+            string outbound = Examine();
+            Assert.That(outbound, Does.Contain("box").IgnoreCase);
+            Assert.That(outbound, Does.Contain("Cargo space left"));
+            Assert.True(Act(ledger.ParentEntity, Cancel(ledger)));
+            Assert.AreEqual(LocalPorterPhase.Returning, ledger.Phase);
+            Assert.That(Examine(), Does.Contain("return").IgnoreCase);
+            Assert.AreEqual(ledger.Fare - 1, TradeSystem.GetDrams(ledger.ParentEntity));
+            Assert.AreSame(ledger.Worker, ledger.Box.GetPart<PhysicsPart>().InInventory);
+        }
+
+        [Test]
         public void PackedLoadingMarkerShowsTheLiveWalkAndLetsThePlayerReconsiderWhereTheyStand()
         {
             using var content = new HaulingContentScope();

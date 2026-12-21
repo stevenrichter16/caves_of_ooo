@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using CavesOfOoo.Core;
 using CavesOfOoo.Data;
 using CavesOfOoo.Storylets;
@@ -46,6 +47,7 @@ namespace CavesOfOoo.Tests
             StoryletPart.Current = null;
             StoryletRegistry.Reset();
             ConversationPredicates.Reset();
+            ConversationManager.EndConversation();
             ConversationLoader.Reset();
             MessageLog.Clear();
             SettlementRuntime.Reset();
@@ -108,6 +110,72 @@ namespace CavesOfOoo.Tests
                 "the line names the sound's source without naming the word itself — matching the register's own reluctance to say it plainly");
             Assert.AreEqual(1, _narrativeState.GetFact("sill_sari_heard"));
             Assert.IsTrue(_storyletPart.HasFired("SillHearsIt"));
+        }
+
+        [Test]
+        public void OnlySillsLocalElderCanRecallTheWordAfterTheSound()
+        {
+            LoadTheShippedStorylet();
+            ConversationLoader.LoadFromJson(File.ReadAllText(Path.Combine(Application.dataPath,
+                "Resources/Content/Conversations/Villagers.json")));
+            var world = OverworldZoneManager.CreateDetached(null, 64);
+            var sill = new Zone(WorldMap.StartingZoneID);
+            var wellmeet = new Zone(WellmeetCompositionPlan.ZoneID);
+            world.ReplaceLoadedState(new Dictionary<string, Zone> { { sill.ZoneID, sill }, { wellmeet.ZoneID, wellmeet } }, sill.ZoneID, null);
+            SettlementRuntime.ActiveZone = sill;
+            var player = new Entity { ID = "traveler", BlueprintName = "Player" };
+            player.SetTag("Player");
+            Assert.True(sill.AddEntity(player, 10, 10));
+
+            Entity PlaceElder(Zone village, PointOfInterest place)
+            {
+                var settlement = world.SettlementManager.GetOrCreateSettlement(village.ZoneID, place);
+                Assert.NotNull(settlement.GetSite("MainWell"), "Both villages use the same well dialogue.");
+                var speaker = new Entity { ID = village.ZoneID + "-elder", BlueprintName = "Elder" };
+                speaker.Properties["SettlementId"] = village.ZoneID;
+                speaker.AddPart(new ConversationPart { ConversationID = "Elder_Well_1" });
+                Assert.True(village.AddEntity(speaker, 11, 10));
+                return speaker;
+            }
+            var elder = PlaceElder(sill, new PointOfInterest(POIType.Village, "Sill"));
+            var other = PlaceElder(wellmeet, new PointOfInterest(POIType.Village, "Wellmeet", profile: "TentCamp"));
+
+            int Question(Entity speaker)
+            {
+                ConversationManager.EndConversation();
+                Assert.True(ConversationManager.StartConversation(speaker, player));
+                return ConversationManager.VisibleChoices.ToList().FindIndex(row => row.Target == "WordInTheWater");
+            }
+
+            Assert.AreEqual(-1, Question(elder));
+            ConversationManager.EndConversation();
+            Tick();
+            string reaction = MessageLog.GetLast();
+            Assert.That(reaction, Does.Contain("great-grandparent"));
+            Assert.That(reaction, Does.Not.Contain("sari").IgnoreCase);
+            Assert.False(MessageLog.HasPendingAnnouncement);
+            int ask = Question(elder);
+            Assert.GreaterOrEqual(ask, 0, "The elder can be asked what the water said.");
+            Assert.That(ConversationManager.VisibleChoices[ask].Text, Does.Contain("word").IgnoreCase);
+            Assert.True(ConversationManager.VisibleChoices.Any(row => row.Target == "End"));
+            Assert.True(ConversationManager.SelectChoice(ask));
+            string memory = ConversationManager.CurrentText;
+            Assert.That(memory, Does.Contain("great-grandparent").IgnoreCase);
+            Assert.That(memory, Does.Contain("story").IgnoreCase);
+            Assert.That(memory, Does.Not.Contain("sari").IgnoreCase, "Sill's scribe is first to name the sound.");
+            Assert.True(ConversationManager.VisibleChoices.Any(row => row.Target == "Start"));
+
+            world.SettlementManager.GetSite(sill.ZoneID, "MainWell").Stage = RepairStage.StableRepair;
+            Assert.GreaterOrEqual(Question(elder), 0, "Repairing the well does not erase the memory.");
+            elder.Properties["SettlementId"] = wellmeet.ZoneID;
+            Assert.AreEqual(-1, Question(elder), "A visiting elder does not inherit the story.");
+            elder.Properties["SettlementId"] = sill.ZoneID;
+            Assert.True(sill.RemoveEntity(player));
+            Assert.True(wellmeet.AddEntity(player, 10, 10));
+            Assert.AreEqual(-1, Question(elder), "The listener is elsewhere.");
+            world.SetActiveZone(wellmeet);
+            SettlementRuntime.ActiveZone = wellmeet;
+            Assert.AreEqual(-1, Question(other), "Wellmeet's elder has a different history.");
         }
 
         [Test]

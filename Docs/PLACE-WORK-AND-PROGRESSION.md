@@ -20,6 +20,12 @@ stuff. Design first, plan, then implement."
 
 ---
 
+## Sill’s well and the contract
+
+People named on inspection are visible local residents. Their bearings are measured from the rim and expire when the view closes. A prior word in the water opens a separate question with Sill’s elder. Ordinary repeated water films on a drenched bystander leave room in the log for other events. The player and combat feedback keep the original messages.
+
+Teaching a caretaker can change the last recorded repair method before the journal ticks. When the improved site has its own standing Concord contract, that contract still counts for the underlying work. It cannot also confer hand-repair credit. [Matched repair and teaching orders](Verification/FirstTenHours/Sill.md)
+
 ## 1. Evidence (seed 64 census, 2026-10-30)
 
 A whole-world probe generated all 400 surface zones plus underground floors 1–3

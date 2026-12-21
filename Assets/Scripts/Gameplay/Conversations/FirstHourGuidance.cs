@@ -14,6 +14,21 @@ namespace CavesOfOoo.Core
         public static string Describe(Entity speaker, Entity listener, string conversation, string node, string fallback)
         {
             if (!TryContext(speaker, listener, conversation, out var zone)) return fallback;
+            if (node == "Start" && (conversation == "Shop_Provisioner" || conversation == "Shop_Weaponsmith"))
+                return MerchantStockService.ShopGreeting(speaker, listener, zone, conversation) ?? fallback;
+            if (conversation == "WellKeeper_1" && speaker.BlueprintName == "WellKeeper"
+                && (node == "NeedRepair" || node == Concerns.ConcernConversation.NodePrefix + "pitch|sill.well")
+                && zone.ZoneID == WorldMap.StartingZoneID && speaker.GetProperty("SettlementId") == zone.ZoneID
+                && WorldLocationContext.For(zone)?.ActiveZone == zone)
+            {
+                string advice = node == "NeedRepair"
+                    ? "Ask the elder about the well maintenance manual. You keep the book. We'll use one measure of silver sand for the ring. Try the merchant here or in Quillhold."
+                    : fallback;
+                if (SillSettlingPocket.Supported(WorldLocationContext.For(zone), zone)
+                    && zone.GetReadOnlyEntitiesWithPart<SillSettlingDepositPart>().Count == 1)
+                    advice += "\n\nTry the settling pocket south of the well. If there’s a pale streak left, draw off the water with a flask or pump and pick out the sand by hand.";
+                return advice;
+            }
             if (conversation == "SpreadWaysideCook_1")
                 return speaker.GetPart<CookIntroductionPart>()?.Greeting(listener, zone, node) ?? fallback;
             if (conversation == "SpreadSeedKeeper_1" && node == "Start")
@@ -27,6 +42,8 @@ namespace CavesOfOoo.Core
                 if (TentRightOath.IsOathbreaker()) return "The public cloth is torn. You broke the oath. I cannot name you guest.";
                 return "The public cloth is torn. There's shelter in the caravan tent. For guest-right, take my hem.\n\n" + fallback;
             }
+            if (node == "Start" && conversation == "SoddenSella_1")
+                return SoddenPreparationPart.Greeting(speaker, listener, zone) ?? fallback;
             if (IsGladeWarden(speaker, conversation, zone))
             {
                 switch (node)

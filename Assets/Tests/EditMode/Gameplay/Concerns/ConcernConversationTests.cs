@@ -201,6 +201,80 @@ namespace CavesOfOoo.Tests
             Talk(keeper); Assert.False(Has("It's done") || Has("Is something wrong here?") || Has("About the bitter well"), "done is done");
         }
 
+        [TestCase("contract")]
+        [TestCase("manual")]
+        [TestCase("unsigned")]
+        [TestCase("refused")]
+        public void BitterWellTeachingBeforeTheFirstTickPreservesTheActualRepairAndAgreement(string route)
+        {
+            bool paid = route == "contract";
+            bool accepted = paid || route == "manual";
+            var pack = player.GetPart<InventoryPart>();
+            var manual = factory.CreateEntity("WellMaintenanceManual");
+            var sand = factory.CreateEntity("SilverSand");
+            Assert.True(pack.AddObject(manual));
+            Assert.True(pack.AddObject(sand));
+            keeper.Properties["SettlementId"] = sill.ZoneID;
+            ConversationLoader.LoadAll();
+            Assert.True(ConversationManager.StartConversation(keeper, player));
+            void Choose(string words) => Assert.True(ConversationManager.SelectChoice(Index(words)));
+            if (route != "unsigned")
+            {
+                Choose("Is something wrong here?");
+                if (route == "refused")
+                {
+                    Choose("I can't take this on");
+                    Choose("Back");
+                }
+                else Choose("I'll see to it.");
+            }
+            if (paid)
+            {
+                Choose("About the bitter well");
+                Choose("Pay the Concord for a mason");
+            }
+            else
+            {
+                Choose("Tell me what the well is doing");
+                Choose("rebuild the ring properly");
+                Choose("Good. Keep watch on it.");
+            }
+
+            var site = PlaceSites.Site("Sill", "MainWell");
+            var manager = SettlementManager.Current;
+            Assert.AreEqual(RepairStage.StableRepair, site.Stage);
+            Assert.AreEqual(paid ? RepairMethodId.Contracted : RepairMethodId.ManualRepair, site.ResolvedByMethod);
+            Assert.AreEqual(paid ? 40 : 100, TradeSystem.GetDrams(player));
+            Assert.True(pack.Objects.Contains(manual));
+            Assert.AreEqual(paid, pack.Objects.Contains(sand), "Only the manual repair spends silver sand.");
+
+            // These choices spend no turn. The journal first sees an improved well.
+            Choose("Want me to show you");
+            Choose("teach you the maintenance cycle");
+            Assert.AreEqual(RepairStage.ImprovedWithCaretaker, site.Stage);
+            Assert.AreEqual(paid, manager.HasCondition(sill.ZoneID, SettlementManager.ContractCondition("MainWell")));
+            Assert.True(manager.HasCondition(sill.ZoneID, SettlementSiteDefinitions.ImprovedWellCondition));
+            ConversationManager.EndConversation();
+            var narrative = NarrativeStatePart.Current;
+            storylets.OnTickEnd(narrative);
+
+            Assert.AreEqual(paid ? 2 : accepted ? 1 : 0, narrative.GetFact(ConcernRegistry.ApproachFact("sill.well")));
+            Assert.AreEqual(paid ? 1 : 0, narrative.GetFact("sill_well_contracted"));
+            Assert.AreEqual(route == "manual" ? 1 : 0, narrative.GetFact("sill_well_rebuilt_by_hand"));
+            Assert.AreEqual(route == "manual", manager.HasCondition(sill.ZoneID, "RebuiltByHand.MainWell"));
+            if (!accepted)
+            {
+                Assert.False(storylets.IsQuestActive(Q) || storylets.IsQuestCompleted(Q));
+                if (route == "refused") Assert.AreEqual(ClosureState.Refused, storylets.GetClosure(Q).State);
+                return;
+            }
+            Assert.True(ConversationManager.StartConversation(keeper, player));
+            Choose("It's done");
+            ConversationManager.SelectChoice(Index("Collect reward"));
+            Assert.True(storylets.IsQuestCompleted(Q));
+            Assert.AreEqual(paid ? 50 : 110, TradeSystem.GetDrams(player));
+        }
+
         [Test] public void AnUnaffordableContractChargesNothing()
         {
             Talk(keeper); ConversationManager.SelectChoice(Index("Is something wrong here?")); ConversationManager.SelectChoice(Index("I'll see to it."));

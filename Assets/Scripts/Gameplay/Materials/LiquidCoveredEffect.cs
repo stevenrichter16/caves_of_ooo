@@ -154,6 +154,19 @@ namespace CavesOfOoo.Core
         // Only that particular coat is silent until its payment commits.
         [System.NonSerialized] internal bool PendingPayment;
 
+        // A fresh coat can evaporate every step while the same drenching lasts.
+        // Only ordinary pool contact can opt out of that repeated pair of lines.
+        [System.NonSerialized] internal bool QuietWaterRefresh;
+
+        internal static bool IsDrenchedBystander(Entity target)
+        {
+            if (target.HasTag("Player") || target.GetEffect<WetEffect>()?.SuppressesIgnition != true
+                || target.HasEffect<BurningEffect>() || target.HasEffect<ElectrifiedEffect>()) return false;
+            var brain = target.GetPart<BrainPart>();
+            return brain == null || (brain.PartyLeader == null && brain.Target == null
+                && !brain.HasGoal<KillGoal>() && !brain.HasGoal<FleeGoal>());
+        }
+
         internal string LiquidName
         {
             get
@@ -166,6 +179,8 @@ namespace CavesOfOoo.Core
         internal void ReportCoating(Entity target, bool removed = false)
         {
             if (PendingPayment || target == null) return;
+            if (QuietWaterRefresh && (!removed || (LastRemovalCause == CAUSE_DURATION_EXPIRED
+                && IsDrenchedBystander(target)))) return;
             string subject = target.HasTag("Player") ? "You are" : target.GetDisplayName() + " is";
             string change = removed ? " no longer coated in " : " coated in ";
             string message = subject + change + LiquidName + ".";
@@ -209,6 +224,7 @@ namespace CavesOfOoo.Core
             {
                 if (string.IsNullOrEmpty(SourceActorId)
                     || !string.Equals(SourceActorId, other.SourceActorId, System.StringComparison.Ordinal)) SourceActorId = "";
+                QuietWaterRefresh &= other.QuietWaterRefresh;
                 bool different = other.LiquidId != LiquidId;
                 bool idChanges = different && other.Amount > Amount;
                 bool report = different && other.Amount > 0 && !PendingPayment && !other.PendingPayment

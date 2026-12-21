@@ -357,6 +357,48 @@ namespace CavesOfOoo.Tests
             Assert.False(deposit.FireEventAndRelease(attempt));
         }
 
+        [TestCase(Sill)]
+        [TestCase(WellmeetCompositionPlan.ZoneID)]
+        public void BitterWellRepairDirectionsBelongToTheKeepersOwnVillage(string village)
+        {
+            var map = new OverworldZoneManager(Factory, 64);
+            Assert.True(Zone.RemoveEntity(Actor));
+            Zone = map.GetZone(village);
+            map.SetActiveZone(Zone);
+            SettlementRuntime.ActiveZone = Zone;
+            var keeper = Zone.GetAllEntities().First(e => e.BlueprintName == "WellKeeper"
+                && e.GetProperty("SettlementId") == village);
+            var stance = TradePosts.Stances(keeper).First(p =>
+                LocalPorterPart.ClearStep(Actor, Zone, Zone.GetCell(p.X, p.Y)));
+            Assert.True(Zone.AddEntity(Actor, stance.X, stance.Y));
+            Assert.AreEqual(village == Sill, Zone.GetReadOnlyEntitiesWithPart<SillSettlingDepositPart>().Count == 1);
+            ConversationLoader.LoadAll();
+            try
+            {
+                Assert.True(ConversationManager.StartConversation(keeper, Actor));
+                void Choose(string target)
+                {
+                    int choice = ConversationManager.VisibleChoices.ToList().FindIndex(c => c.Target == target);
+                    Assert.GreaterOrEqual(choice, 0, target);
+                    Assert.True(ConversationManager.SelectChoice(choice));
+                }
+                Choose("Fouled");
+                Choose("NeedRepair");
+                var advice = ConversationManager.CurrentText;
+                Assert.That(advice, Does.Contain("manual").IgnoreCase);
+                Assert.That(advice, Does.Contain("silver sand").IgnoreCase);
+                if (village == Sill)
+                {
+                    Assert.That(advice, Does.Contain("elder").IgnoreCase);
+                    Assert.That(advice, Does.Match(@"(?i)\b(settling pocket|inlet)\b"));
+                }
+                else Assert.That(advice, Does.Not.Match(@"(?i)\b(Sill|settling pocket|inlet)\b"));
+                Assert.Zero(Count("SilverSand"));
+                Assert.Zero(Count("WellMaintenanceManual"));
+            }
+            finally { ConversationManager.EndConversation(); }
+        }
+
         [TestCase(false)] [TestCase(true)]
         public void SettlingPocketDrainsThroughAnOrdinaryToolAndKeepsOneSpentDeposit(bool pumping)
         {

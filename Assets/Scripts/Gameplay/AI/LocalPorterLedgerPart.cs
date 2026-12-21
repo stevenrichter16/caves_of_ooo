@@ -41,6 +41,23 @@ namespace CavesOfOoo.Core
                 || command.StartsWith(CancelPrefix, StringComparison.Ordinal)
                 || command.StartsWith(LeaveGritPrefix, StringComparison.Ordinal) || command.StartsWith(ReclaimGritPrefix, StringComparison.Ordinal));
 
+        internal string PorterLine(Entity viewer, Zone zone)
+        {
+            if (!Active || !SiteCurrent(zone) || !EscrowCurrent() || Failure(zone)
+                || Phase == LocalPorterPhase.Carrying && !StaticShelf(zone)) return null;
+            var shipment = Shipment;
+            if (shipment == null ? viewer != Payer : !shipment.HasAgreement(this) || !shipment.MatchesCargo(Box)) return null;
+
+            string destination = shipment == null ? "the receiving shelf" : "the wayside kitchen";
+            string load = Phase switch
+            {
+                LocalPorterPhase.Booked => $"Waiting to pick up the clay box for {destination}.",
+                LocalPorterPhase.Returning => "Returning the clay box to the loading marker.",
+                _ => $"Carrying the clay box to {destination}."
+            };
+            return viewer == Payer ? $"{load} {TradeSystem.GetDrams(ParentEntity)} drams held at the marker." : load;
+        }
+
         public string DescribeState(DescribeContext context)
         {
             var shipment = Shipment;

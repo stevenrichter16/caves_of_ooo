@@ -5,7 +5,7 @@ using System.Linq;
 namespace CavesOfOoo.Core
 {
     /// <summary>A local worker who may quote for a physical handover.</summary>
-    public sealed class LocalPorterPart : Part, IInventoryActionReceiptOwner, IDescribeState, IAcceptsWorkCrewCare, IPorterDuty
+    public sealed class LocalPorterPart : Part, IInventoryActionReceiptOwner, IDescribeQuickWorldState, IAcceptsWorkCrewCare, IPorterDuty
     {
         public override string Name => "LocalPorter";
         public Entity Ledger;
@@ -27,9 +27,18 @@ namespace CavesOfOoo.Core
 
         public bool OwnsInventoryReceipt(string command) => LocalCarrierOutfitting.IsCommand(command);
 
-        public string DescribeState(DescribeContext context) => Ledger?.GetPart<LocalPorterLedgerPart>()?.Worker == ParentEntity
-            && context.Viewer?.HasTag("Player") == true && WorldResourceActions.Nearby(context.Viewer, ParentEntity, context.Zone)
-            && RouteWorkMenu.Visible(context.Zone.GetEntityCell(ParentEntity)) ? LocalCarrierOutfitting.Describe(ParentEntity) : null;
+        public string DescribeState(DescribeContext context)
+        {
+            if (context.Owner != ParentEntity || context.Viewer?.HasTag("Player") != true
+                || !WorldResourceActions.DisclosedGroundOccupant(ParentEntity, context.Zone, context.Cell)
+                || !WorldResourceActions.Nearby(context.Viewer, ParentEntity, context.Zone)) return null;
+            if (Ledger == null) return RoadReadout.Inspect(context.Viewer, ParentEntity, context.Cell);
+            if (Ledger.GetPart<LocalPorterLedgerPart>() is not { } job
+                || !LocalShipmentSearchPart.IsExactLivingPorter(job, ParentEntity, context.Zone)) return null;
+            string load = job.PorterLine(context.Viewer, context.Zone);
+            string gear = LocalCarrierOutfitting.Describe(ParentEntity);
+            return load == null ? gear : load + " " + gear;
+        }
 
         public bool TryQuote(Entity payer, Entity parcel, Entity shelf, Zone zone, out LocalPorterQuote quote, out string refusal)
         {
