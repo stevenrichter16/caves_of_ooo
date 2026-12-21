@@ -138,7 +138,8 @@ namespace CavesOfOoo.Concerns
                 var state = StateOf(c, speaker, listener);
                 if (state == State.Offerable || state == State.Working || state == State.Reportable) anyOpen = true;
                 if (!OwnedBy(c, speaker, place)) continue;
-                string text = state == State.Offerable || state == State.Withheld ? "[Is something wrong here?]"
+                string text = state == State.Offerable && !string.IsNullOrWhiteSpace(c.OpeningQuestion) ? "[" + c.OpeningQuestion + "]"
+                    : state == State.Offerable || state == State.Withheld ? "[Is something wrong here?]"
                     : state == State.Working ? "[About " + c.Title.ToLowerInvariant() + "...]"
                     : state == State.Reportable ? "[It's done: " + c.Title.ToLowerInvariant() + ".]" : null;
                 if (text != null) choices.Add(Open(text, (state == State.Reportable ? "report|" : state == State.Working ? "status|"
@@ -365,7 +366,7 @@ namespace CavesOfOoo.Concerns
                             ConcernItems.CargoKey(concern.Id, alternative.Id)) != null)
                         text.Append(" You no longer need to deliver ").Append(alternative.Carry.ItemName).Append('.');
             if (state == State.Working)
-                text.Append(atIssuer ? " After your next turn, speak to me again to report the job."
+                text.Append(atIssuer ? "\n\nReport here after your next turn."
                     : $" After your next turn, return to {ReturnTo(concern)} at {concern.Place} to report the job.");
             var node = Node(deliveryReply == null ? "status|" + concern.Id : "delivered|" + concern.Id + "|" + approach.Id, text.ToString());
             if (state == State.Reportable && atIssuer) node.Choices.Add(Open("[Report back.]", "report|" + concern.Id));
@@ -403,7 +404,12 @@ namespace CavesOfOoo.Concerns
             var approach = reading ?? SelectedApproach(c);
             string response = approach?.ReportThanks;
             string text = "\"" + (string.IsNullOrWhiteSpace(response) ? c.Thanks : response) + "\"";
-            if (reading != null) text += "\n\nReporting ends the delivery. You keep the sealed parcel.";
+            if (reading != null)
+            {
+                var delivery = c.Approaches.Find(a => a.HasCarry &&
+                    AlternativeReading(c, ConcernItems.CargoKey(c.Id, a.Id)) == reading);
+                text += "\n\nReporting ends the delivery. You keep " + delivery.Carry.ItemName + ".";
+            }
             var n = Node("report|" + c.Id, terms.Length > 0 ? "On return · " + terms + "\n\n" + text : text);
             string action = terms.Length > 0 ? "[Collect reward.]" : "[Finish the job.]";
             if (approach?.HasRead == true && approach.ReportEffects?.Count > 0)
@@ -553,17 +559,17 @@ namespace CavesOfOoo.Concerns
             return SplitWords(blueprint).ToLowerInvariant();
         }
 
-        // Coming home with news from another town can advance the journal. Reading
-        // in the issuer's yard with the parcel still in hand isn't a return trip.
+        // A live delivery and a reading can travel together. Crossing the
+        // issuer's town doesn't communicate the news. Report makes that choice.
         public static bool ReadCanSettle(Entity listener, string cargo)
         {
             var (c, a) = Resolve(cargo);
             return listener != null && a?.HasCarry == true && (ConcernItems.FindCargo(listener, a.Carry.Item, cargo) == null
-                || PlaceOf(listener) == c.Place && LocalReading(c, cargo) == null);
+                || PlaceOf(listener) == c.Place && AlternativeReading(c, cargo) == null);
         }
 
-        static ConcernApproachData LocalReading(ConcernData c, string cargo)
-            => c.Approaches.Find(a => a.HasRead && a.Read.Place == c.Place && a.ReportEffects?.Count > 0
+        static ConcernApproachData AlternativeReading(ConcernData c, string cargo)
+            => c.Approaches.Find(a => a.HasRead && a.ReportEffects?.Count > 0
                 && a.Triggers?.Any(t => t.Key == "IfReadCanSettle" && t.Value == cargo) == true);
 
         // Only an explicit report to the issuer can release the held parcel's
@@ -584,7 +590,7 @@ namespace CavesOfOoo.Concerns
             {
                 if (!delivery.HasCarry) continue;
                 string cargo = ConcernItems.CargoKey(c.Id, delivery.Id);
-                var reading = LocalReading(c, cargo);
+                var reading = AlternativeReading(c, cargo);
                 if (reading != null && StateOf(c, null, listener) == State.Working && CommittedWork(c) == null
                     && ConcernItems.FindCargo(listener, delivery.Carry.Item, cargo) != null
                     && reading.Triggers.All(t => t.Key == "IfReadCanSettle" && t.Value == cargo

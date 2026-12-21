@@ -1377,6 +1377,96 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void BridgeOfferAnswersTheEldersQuestionAboutTheBend()
+        {
+            var sill = Place(SillZone, "Elder");
+            var elder = Who(sill, "Elder");
+            storylets.StartQuest(new QuestState { QuestId = ConcernRegistry.QuestIdFor("sill.well") });
+            Assert.True(storylets.CompleteQuest(ConcernRegistry.QuestIdFor("sill.well")));
+            Assert.True(sill.MoveEntity(player, 11, 10));
+            foreach (var actor in new[] { player, elder })
+                sill.GetEntityCell(actor).IsVisible = sill.GetEntityCell(actor).Explored = true;
+            Assert.True(ConversationManager.StartConversation(elder, player));
+            int bridge = ConversationManager.VisibleChoices.ToList().FindIndex(choice => choice.Text.Contains("bridge"));
+            Assert.GreaterOrEqual(bridge, 0);
+            Assert.True(ConversationManager.SelectChoice(bridge));
+            var offer = ConversationManager.CurrentNode.Text;
+            Assert.That(offer, Does.Contain("grandmother").And.Contain("letter").And.Contain("roll").And.Contain("30 drams"));
+            ConversationManager.EndConversation();
+        }
+
+        [TestCase("deliver")]
+        [TestCase("report")]
+        [TestCase("pay")]
+        public void CrossingSillWithoutReportingKeepsTheLetterLive(string choice)
+        {
+            const string id = "sill.tithe", key = id + "|letter";
+            var sill = Place(SillZone, "Elder");
+            var elder = Who(sill, "Elder");
+            storylets.StartQuest(new QuestState { QuestId = ConcernRegistry.QuestIdFor("sill.well") });
+            Assert.True(storylets.CompleteQuest(ConcernRegistry.QuestIdFor("sill.well")));
+            Assert.IsNull(ConcernConversation.Accept(elder, player, id));
+            Assert.IsNull(ConcernConversation.IssueCargo(elder, player, key));
+            var letter = ConcernItems.FindCargo(player, "SealedLetter", key);
+            Assert.NotNull(letter);
+            var gantry = Place(GantryZone, "GantryRegistrar");
+            ConcernWorld.OnZoneEntered(player, gantry);
+            ReadPlaced(gantry, "gantry-tithe");
+            Tick();
+            MoveTo(sill);
+            Assert.True(sill.MoveEntity(player, 11, 10));
+            Tick();
+            Assert.Zero(Approach(id));
+            Assert.False(Holds(SillZone, "Sill.TitheRefused"));
+            var row = CavesOfOoo.Rendering.QuestLogStateBuilder.Build(storylets).Active
+                .Single(e => e.QuestId == ConcernRegistry.QuestIdFor(id)).CurrentObjectives.Single(o => o.ObjectiveId == "roll");
+            StringAssert.Contains("what you read", row.Text);
+            Assert.NotNull(Choice(Status(elder, id), "report what I read"));
+            var preview = ConcernConversation.BuildNode("report|" + id, elder, player);
+            StringAssert.Contains("ends the delivery", preview.Text);
+            Assert.Zero(Approach(id));
+            var registrar = Who(gantry, "GantryRegistrar");
+            var bystander = factory.CreateEntity("Elder");
+            Assert.True(sill.AddEntity(bystander, 11, 11));
+            Assert.AreEqual("wrong_giver", ConcernConversation.Report(bystander, player, id));
+            Assert.Zero(Approach(id));
+            if (choice == "pay")
+            {
+                Take(elder, Status(elder, id), "Pay the bridge money");
+                Assert.NotNull(ConcernConversation.Report(elder, player, id), "a stale reading cannot replace the payment");
+                Tick();
+                Assert.IsNull(ConcernConversation.Report(elder, player, id));
+                Assert.AreEqual(3, Approach(id));
+                Assert.True(Holds(SillZone, "Sill.TithePaid"));
+                Assert.False(Holds(SillZone, "Sill.TitheRefused"));
+                Assert.False(Holds(SillZone, "Sill.TitheStruck"));
+                Assert.AreSame(letter, ConcernItems.FindCargo(player, "SealedLetter", key));
+            }
+            else if (choice == "deliver")
+            {
+                MoveTo(gantry);
+                Assert.True(gantry.MoveEntity(player, 11, 10));
+                Assert.IsNull(ConcernConversation.DeliverCargo(registrar, player, key));
+                Tick();
+                Assert.AreEqual(1, Approach(id));
+                Assert.True(Holds(SillZone, "Sill.TitheStruck"));
+                Assert.IsNull(ConcernItems.FindCargo(player, "SealedLetter", key));
+            }
+            else
+            {
+                Assert.IsNull(ConcernConversation.Report(elder, player, id));
+                Assert.AreEqual(2, Approach(id));
+                Assert.True(Holds(SillZone, "Sill.TitheRefused"));
+                Assert.NotNull(ConcernConversation.Report(elder, player, id));
+                MoveTo(gantry);
+                Assert.True(gantry.MoveEntity(player, 11, 10));
+                Assert.NotNull(ConcernConversation.DeliverCargo(registrar, player, key));
+                Assert.AreSame(letter, ConcernItems.FindCargo(player, "SealedLetter", key));
+                Assert.False(Holds(SillZone, "Sill.TitheStruck"));
+            }
+        }
+
+        [Test]
         public void BridgeMoneyReadingTheRollDoesNotSpeakForSill()
         {
             const string id = "sill.tithe";

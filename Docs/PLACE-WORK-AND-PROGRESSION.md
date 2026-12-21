@@ -1386,3 +1386,9 @@ Reading in the issuer’s own town with marked cards in hand leaves the delivery
 [The counter after the booking](Verification/FirstTenHours/Booking.md) compares the same sale to a quartermaster before and after the Concord takes the work. New timber goes to the shelf at ordinary rates while a contract is pending. Existing contributions stay recorded. The inn still needs fish until the repair. Finite patch requests now give the duration from the project's own terms.
 
 [Last shift](Verification/FirstTenHours/Tally.md) follows an outstanding timber order from Tine to the abandoned works and back. The quartermaster and full weir inspection give the route while all three stops are eligible and the order is active. They do not query the far locker. A traveler who brings two stakes can spend the four frame timbers on both permanent repairs and leave the mallet kit intact.
+
+### A visit home with a sealed letter
+
+A personal concern may supply an `OpeningQuestion` for the offerable reply. Sill’s elder gets “What bridge?” The generic reply remains available for other offers and withheld work. A report with a competing delivery names the item that stays with the traveler.
+
+For the two authored `IfReadCanSettle` alternatives with report effects, the bearer may keep the original parcel and knowledge together until giving an explicit report, completing a delivery or making a supported settlement. Crossing the issuer's town cannot act as a report. The recorded giver still matters. A traveler without the cargo keeps ordinary reading progress. Existing closed work stays closed. [Matched Gantry and Marrowstye trips](Verification/FirstTenHours/Bridge.md).

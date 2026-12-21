@@ -41,6 +41,8 @@ namespace CavesOfOoo.Concerns
         public string Pitch;
         /// <summary>Optional initial line for the actual issuer of personal work.</summary>
         public string Greeting;
+        /// <summary>Optional reply that picks up the resident’s opening subject.</summary>
+        public string OpeningQuestion;
         /// <summary>A local consequence to explain before the player commits to the work.</summary>
         public string DecisionNote;
         /// <summary>What the owner says on hearing it is done; also the journal accomplishment.</summary>
