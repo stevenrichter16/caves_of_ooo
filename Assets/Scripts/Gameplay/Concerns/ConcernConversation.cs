@@ -284,7 +284,11 @@ namespace CavesOfOoo.Concerns
                 if (a.HasConfront && ConcernWorld.SiteOf(c.Id, a.Id) != null && !string.IsNullOrEmpty(a.Confront.Site))
                     text.Append(" - ").Append(a.Confront.Site);
                 if (a.HasRestore && PlaceSiteCatalog.Get(c.Place, a.Restore.Site) is PlaceSiteData site)
-                    text.Append(" (needs ").Append(Needs(site.Lasting)).Append(")");
+                {
+                    string preview = done ? null : PlaceSiteRepairs.WeirPreview(site, listener, lasting: true);
+                    if (preview != null) text.Append(". ").Append(preview);
+                    else text.Append(" (needs ").Append(Needs(site.Lasting)).Append(")");
+                }
                 if (a.HasSupply && !IsDone(c, a))
                 {
                     int carried = CountSupply(listener, a.Supply);
@@ -318,8 +322,11 @@ namespace CavesOfOoo.Concerns
                         n.Choices.Add(new ChoiceData { Text = "[Repair the " + restore.Name + ".]", Target = "",
                             Actions = new List<ConversationParam> { new ConversationParam { Key = RepairAction, Value = c.Place + ":" + restore.Id + ":Lasting" } } });
                     if (restore.HasPatch && state.Stage == RepairStage.Fouled && CanFix(listener, restore.Patch))
-                        n.Choices.Add(new ChoiceData { Text = "[Patch the " + restore.Name + " for now.]", Target = "",
+                    {
+                        string preview = PlaceSiteRepairs.WeirPreview(restore, listener, lasting: false);
+                        n.Choices.Add(new ChoiceData { Text = "[Patch the " + restore.Name + " for now." + (preview == null ? "" : " " + preview) + "]", Target = "",
                             Actions = new List<ConversationParam> { new ConversationParam { Key = RepairAction, Value = c.Place + ":" + restore.Id + ":Patch" } } });
+                    }
                 }
                 if (a.HasSupply && string.IsNullOrEmpty(a.Supply.MaterialGrade) && !a.Supply.FoodPortions && a.Supply.MeasuredUnitsPerItem == 0
                     && ConcernItems.CountCarried(listener, a.Supply.Blueprint) >= a.Supply.Count)

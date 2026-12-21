@@ -424,6 +424,29 @@ namespace CavesOfOoo.Tests
             Assert.That(clay.GetPart<PhysicsPart>().InInventory, Is.SameAs(Actor));
         }
 
+        [TestCase(1)]
+        [TestCase(2)]
+        public void BenchHintNamesOnlyTheTimberAndHaftItWillSpend(int lengths)
+        {
+            var bench = Place("SoddenDressingBench");
+            var at = Zone.GetEntityPosition(bench);
+            var cell = Zone.GetEntityCell(bench);
+            cell.IsVisible = cell.Explored = true;
+            var haft = Carry(FieldHaft).GetPart<StackerPart>();
+            haft.StackCount = 2;
+            Carry(Timber).GetPart<StackerPart>().StackCount = lengths;
+
+            var row = CellMenu(at.x, at.y).Single(a => a.Command == RepairablePart.RepairCommand);
+            string hint = string.Join(" ", WorldActionMenuUI.WrapHint(row.Hint, 44, WorldActionMenuUI.MaxHintRows));
+            Assert.That(hint, Does.Contain(lengths + " salvaged timber").And.Not.Contain(" or ").And.Not.Contain("~"));
+            if (lengths == 1) StringAssert.Contains("1 rough field haft", hint);
+            else StringAssert.DoesNotContain("haft", hint);
+            Assert.AreEqual(2, haft.StackCount);
+            Assert.True(ChooseRow(row, at.x, at.y));
+            Assert.AreEqual(0, Count(Timber));
+            Assert.AreEqual(lengths, haft.StackCount);
+        }
+
         [Test]
         public void TimberDressingBenchSpendsOneExactHaftFromAStackInAMixedBill()
         {

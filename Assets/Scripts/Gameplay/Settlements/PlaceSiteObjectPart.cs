@@ -229,7 +229,12 @@ namespace CavesOfOoo.Core
         {
             string refusal = PlaceSiteRepairs.Check(data, site, lasting, actor);
             string token = lasting ? LastingToken : PatchToken;
-            if (refusal == null) { actions.AddActionWithHint(name, label, RepairPrefix + token, hint, key, priority, false, ActionTime.OneAction); return; }
+            if (refusal == null)
+            {
+                hint = PlaceSiteRepairs.WeirPreview(data, actor, lasting) ?? hint;
+                actions.AddActionWithHint(name, label, RepairPrefix + token, hint, key, priority, false, ActionTime.OneAction);
+                return;
+            }
             string why = PlaceSiteRepairs.Missing(lasting ? data.Lasting : data.Patch, actor);
             actions.AddDisabled(name, label, refusal, why == "" ? "That cannot be done right now." : why, key, priority);
         }

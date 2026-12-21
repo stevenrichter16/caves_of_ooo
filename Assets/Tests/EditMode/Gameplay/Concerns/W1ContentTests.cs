@@ -9,6 +9,7 @@ using CavesOfOoo.Core.Inventory;
 using CavesOfOoo.Core.Inventory.Commands;
 using CavesOfOoo.Data;
 using CavesOfOoo.Diagnostics;
+using CavesOfOoo.Rendering;
 using CavesOfOoo.Storylets;
 using NUnit.Framework;
 using UnityEngine;
@@ -160,6 +161,66 @@ namespace CavesOfOoo.Tests
             PlaceConsequences.OnZoneEntered(player, tine, arriving: true);
             Assert.AreEqual(4, TinePerchCount(merchant));
             Assert.AreEqual(0, ConcernItems.CountCarried(player, "LakePerch"));
+        }
+
+        [TestCase(0, false)]
+        [TestCase(1, true)]
+        [TestCase(2, false)]
+        public void WeirAndElderQuoteTheSelectedStakesEvenWithSpareHafts(int oak, bool throughElder)
+        {
+            var (tine, _, elder, _) = ActiveTineForWeirStock();
+            var weir = PlaceTineWeir(tine);
+            Give("SalvagedTimber", 2);
+            Give("FieldHaftComponent", 2);
+            Give("OakHaftComponent", oak);
+            Give("Hatchet", 1);
+            Assert.IsNull(ConcernConversation.Accept(elder, player, TineWeirConcern));
+
+            var offer = LastingWeirOffer(weir);
+            string hint = string.Join(" ", WorldActionMenuUI.WrapHint(offer.Hint, 44, WorldActionMenuUI.MaxHintRows));
+            var status = Status(elder, TineWeirConcern);
+            foreach (var text in new[] { hint, status.Text + " " + Choice(status, "Repair the fishing weir").Text })
+            {
+                StringAssert.Contains("2 salvaged timber", text);
+                if (oak > 0) StringAssert.Contains(oak + " oak haft", text);
+                if (oak < 2) StringAssert.Contains((2 - oak) + " rough field haft", text);
+                Assert.That(text, Does.Contain("hatchet").And.Contain("pack").And.Not.Contain("~"));
+            }
+            Assert.AreEqual(2, ConcernItems.CountCarried(player, "FieldHaftComponent"));
+            if (throughElder) Take(elder, status, "Repair the fishing weir");
+            else Assert.True(InventorySystem.PerformAction(player, weir, offer.Command, tine));
+            Assert.AreEqual(0, ConcernItems.CountCarried(player, "OakHaftComponent"));
+            Assert.AreEqual(oak, ConcernItems.CountCarried(player, "FieldHaftComponent"));
+            Assert.AreEqual(1, ConcernItems.CountCarried(player, "Hatchet"));
+        }
+
+        [Test]
+        public void WeirAndElderShowTheOneDayBillBeforePatching()
+        {
+            var (tine, _, elder, _) = ActiveTineForWeirStock();
+            var weir = PlaceTineWeir(tine);
+            Give("SalvagedTimber", 1);
+            Assert.IsNull(ConcernConversation.Accept(elder, player, TineWeirConcern));
+            var status = Status(elder, TineWeirConcern);
+            var patch = WorldInteractionSystem.GatherActions(weir, player).Single(row => row.Name == "PlaceSitePatch");
+            foreach (var text in new[] { patch.Hint, Choice(status, "Patch the fishing weir").Text })
+                Assert.That(text, Does.Contain("1 salvaged timber").And.Contain("one day").And.Not.Contain("hatchet"));
+            Assert.AreEqual(1, ConcernItems.CountCarried(player, "SalvagedTimber"));
+            Take(elder, status, "Patch the fishing weir");
+            Assert.AreEqual(0, ConcernItems.CountCarried(player, "SalvagedTimber"));
+            Assert.AreEqual(turn + WorldClock.DayLengthTicks, PlaceSites.Site("Tine", "Weir").RelapseAtTurn);
+        }
+
+        [Test]
+        public void WeirMissingToolHintPointsToThePack()
+        {
+            var (tine, _, _, _) = ActiveTineForWeirStock();
+            var weir = PlaceTineWeir(tine);
+            Give("SalvagedTimber", 2);
+            Give("FieldHaftComponent", 2);
+            var offer = LastingWeirOffer(weir);
+            Assert.True(offer.IsDisabled);
+            Assert.That(offer.DisabledReason, Does.Contain("hatchet").And.Contain("pack"));
         }
 
         [Test]
