@@ -37,6 +37,7 @@ def rejection(response):
             "billing_hard_limit_reached",
         ):
             fault["category"] = "quota"
+            fault["reason_code"] = code
         elif (
             code in ("slow_down", "rate_limit_exceeded") or error.get("type") == "rate_limit_error"
         ):

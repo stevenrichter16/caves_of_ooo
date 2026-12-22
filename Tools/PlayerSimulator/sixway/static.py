@@ -137,6 +137,10 @@ def stage_results(store, book, stage, plan, a, extra):
 
 
 def audit(store, book, stage, plan, a):
+    if xp.log(store, "funding-restored"):
+        from . import resumed
+
+        return resumed.audit(store, book, stage, plan, a)
     if stage == "silent" and xp.log(store, "independent"):
         from .unstarted import verify
 

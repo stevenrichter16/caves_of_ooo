@@ -23,7 +23,7 @@ def snapshot(book, cut):
     require(0 < cut <= len(book.journal.items), "missing finance cutoff")
     for row in book.journal.items[:cut]:
         account.apply(row["kind"], row["data"])
-    return SimpleNamespace(account=account)
+    return SimpleNamespace(account=account, journal=SimpleNamespace(items=book.journal.items[:cut]))
 
 
 def proposal(store, book, plan, a):

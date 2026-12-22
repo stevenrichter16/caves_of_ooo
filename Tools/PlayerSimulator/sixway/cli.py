@@ -48,6 +48,9 @@ def main(secret):
             "allocate",
             "independent",
             "unstarted",
+            "resume-cloud",
+            "resume-silent",
+            "resume-questions",
             "silent",
             "question",
             "pair",
@@ -69,6 +72,7 @@ def main(secret):
     parser.add_argument("--live-openai", action="store_true")
     parser.add_argument("--live-local", action="store_true")
     parser.add_argument("--without-cloud", action="store_true")
+    parser.add_argument("--funding-confirmed", action="store_true")
     parser.add_argument("--review", choices=["qualified", "rejected", "unavailable"])
     parser.add_argument("--unit")
     parser.add_argument("--pair", type=int, choices=[1, 2, 3, 4])
@@ -100,7 +104,18 @@ def main(secret):
         preflight(paid=args.live_openai)
     require(
         not args.live_openai
-        or args.action in ("allocate", "silent", "question", "pair", "independent", "unstarted"),
+        or args.action
+        in (
+            "allocate",
+            "silent",
+            "question",
+            "pair",
+            "independent",
+            "unstarted",
+            "resume-cloud",
+            "resume-silent",
+            "resume-questions",
+        ),
         "unexpected paid flag",
     )
     require(
@@ -169,6 +184,19 @@ def main(secret):
             from . import unstarted
 
             unstarted.execute(store, space, book, cloud, first_only=args.action == "independent")
+        elif args.action.startswith("resume-"):
+            from . import resumed
+
+            if args.action == "resume-cloud":
+                resumed.restore(store, space, book, cloud, confirmed=args.funding_confirmed)
+            else:
+                resumed.complete(
+                    store,
+                    space,
+                    book,
+                    "silent" if args.action == "resume-silent" else "question",
+                    cloud,
+                )
         elif args.action in ("silent", "question"):
             static.run(store, space, book, args.action, cloud, args.live_local)
         elif args.action == "pair":
@@ -216,6 +244,13 @@ def main(secret):
                     a = xp.allocation(store)
                     for stage in ("silent", "question"):
                         if xp.sealed(store, stage):
+                            if xp.log(store, "funding-restored"):
+                                from . import resumed
+
+                                print(
+                                    stage, resumed.audit(store, book, stage, plan, a, partial=True)
+                                )
+                                continue
                             if (
                                 stage == "silent"
                                 and xp.log(store, "independent")
@@ -245,7 +280,8 @@ def main(secret):
             if args.action == "verify" and xp.log(store, "graded"):
                 from . import static_review
 
-                print("verified probes", len(static_review.results(store, book, space, "grades")))
+                probes = static_review.questions(store, xp.frozen(store))
+                print("verified ratings", len(static_review.graded(store, probes)))
             billing = reconcile.liabilities(store, book)
             print(
                 "account",

@@ -144,6 +144,17 @@ def deficit(store, account):
     )
     for name in account.inflight:
         p = known[name.rsplit("-", 1)[0]]
+        if log(store, "funding-restored"):
+            from . import resumed
+
+            job = resumed.record(store)
+            if (
+                name == job["prior"].get(p)
+                and set(job["prior"].values()) <= account.inflight.keys()
+            ):
+                if not resumed.verified_access(store, account, p, job):
+                    blocked.add(p)
+                continue
         if p in CLOUD:
             from .unstarted import released
 

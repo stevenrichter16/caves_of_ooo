@@ -36,6 +36,9 @@ def boot():
             "question",
             "allocate",
             "pair",
+            "resume-cloud",
+            "resume-silent",
+            "resume-questions",
         ):
             return 2
         sys.argv.remove("--refresh-zshrc")

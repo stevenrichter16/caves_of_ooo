@@ -115,3 +115,20 @@ The operator reported rotating the API credential after the first generation err
 After initial registration, the [official counting clarification](https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens) confirmed a zero fee for the Responses input-token count endpoint. Keep the initial conservative calibration and schedule. Distinguish the administrative count holds from paid use and full unresolved generation exposure. Only identified, successfully reconciled count receipts can release these unused holds. No change to the game, cohorts, prompts, provider settings or scoring.
 
 After questions and after each provider pair, run `python3 -I -B run_six.py count-fees --plan plans/six-v4.json`. This rechecks closed-block receipts against the free count endpoint pricing identified above. It records an additional journal event for each block with unused count reserves. It cannot change a paid receipt, an unresolved attempt, a generation hold, an open block, a prior fee decision or the prior peak. The next unstarted pair can use confirmed savings. Maintain the original conservative future block rates throughout.
+
+### Operator-confirmed funding after the quota stop
+
+The operator subsequently reported adding funds and explicitly requested both models again. This is a change in external availability, with the same $20 study ceiling. The first local live block had already acquired all locks. Finish it before issuing any further provider operation. Keep all earlier integrity checks, holds, ratings and timings. The two failed operations and their original draw identifiers remain spent opportunities. No generation can be repeated. No more than the originally registered 29 unexposed silent draws per provider and four stateless questions per provider may be added.
+
+At the first pair boundary, pre-fund all remaining silent operations behind the existing protected live blocks. Use the first unsent generation of each provider as its access check, preserving within-provider order. Keep chronological order among the others. Only matching paid receipts permit further decisions. Stop on a repeated shared quota or billing fault. All additions are subsequent to the local question pass and first live pair. These timing differences and missing draws limit comparisons. Players cannot read the questions, assessments or other responses.
+
+```sh
+python3 -I -B run_six.py resume-cloud --plan plans/six-v4.json --live-openai --refresh-zshrc --funding-confirmed
+python3 -I -B run_six.py verify
+python3 -I -B run_six.py resume-silent --plan plans/six-v4.json --live-openai --refresh-zshrc
+python3 -I -B run_six.py count-fees --plan plans/six-v4.json
+python3 -I -B run_six.py resume-questions --plan plans/six-v4.json --live-openai --refresh-zshrc
+python3 -I -B run_six.py count-fees --plan plans/six-v4.json
+```
+
+The commands do not alter billing. Preserve a complete liability even when a subsequent request succeeds. The additional question pass is separately masked and scored with the existing rubric. The `answers` and `grade` commands address only the added responses once funding restoration is recorded. Verify both sets using `grades`. An independent reviewer should use only the offline views and verification commands.

@@ -88,9 +88,9 @@ def masked(questions):
     return {k: {n: v[n] for n in ("case", "answer", "error")} for k, v in questions.items()}
 
 
-def grade(store, space, questions, ratings):
+def grade(store, space, questions, ratings, *, event="graded"):
     """Human/observer ratings with the answer and the registered scenes available."""
-    require(not xp.log(store, "graded"), "responses already graded")
+    require(not xp.log(store, event), "responses already graded")
     require(
         set(ratings) == {k for k, v in questions.items() if not v["error"]}, "incomplete grading"
     )
@@ -111,8 +111,30 @@ def grade(store, space, questions, ratings):
             require(marks["change"] in ("onset", "same", "other", "unclear"), "unknown change")
     space.check("question-observer", 1024 * 1024)
     store.journal("assignments").write(
-        "graded", masked=digest(canonical(masked(questions))), ratings=ratings
+        event, masked=digest(canonical(masked(questions))), ratings=ratings
     )
+
+
+def graded(store, probes):
+    (record,) = xp.log(store, "graded")
+    prior = probes
+    if xp.log(store, "funding-restored"):
+        prior = {
+            k: v if v["provider"] == "Q" else dict(v, answer=None, error="missing")
+            for k, v in probes.items()
+        }
+    require(record["masked"] == digest(canonical(masked(prior))), "different original answers")
+    result = dict(record["ratings"])
+    if xp.log(store, "additional-grades"):
+        (add,) = xp.log(store, "additional-grades")
+        subset = {k: v for k, v in probes.items() if v["provider"] != "Q"}
+        require(
+            add["masked"] == digest(canonical(masked(subset)))
+            and not result.keys() & add["ratings"].keys(),
+            "changed or repeated probe grading",
+        )
+        result.update(add["ratings"])
+    return result
 
 
 def results(store, book, space, mode, grades=None):
@@ -121,18 +143,29 @@ def results(store, book, space, mode, grades=None):
         static.audit(store, book, stage, plan, a)
     probes = questions(store, plan)
     if mode == "answers":
+        if xp.log(store, "funding-restored"):
+            return masked({k: v for k, v in probes.items() if v["provider"] != "Q"})
         return masked(probes)
     if mode == "grade":
-        grade(store, space, probes, grades)
+        if xp.log(store, "funding-restored"):
+            graded(store, probes)
+            grade(
+                store,
+                space,
+                {k: v for k, v in probes.items() if v["provider"] != "Q"},
+                grades,
+                event="additional-grades",
+            )
+        else:
+            grade(store, space, probes, grades)
         return len(grades)
     if mode == "grades":
-        (record,) = xp.log(store, "graded")
-        require(record["masked"] == digest(canonical(masked(probes))), "different answers")
+        ratings = graded(store, probes)
         return {
             k: dict(
                 provider=v["provider"],
                 case=v["case"],
-                rating=record["ratings"].get(k),
+                rating=ratings.get(k),
                 error=v["error"],
             )
             for k, v in probes.items()

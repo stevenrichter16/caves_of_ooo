@@ -393,3 +393,9 @@ The operator-authorized replacement credential was read successfully. After the 
 ### v4.16 · Static observations sealed
 
 All 30 local choices and four questions returned valid structured replies. The final pre-live replay passed both build units, nine prior source joins, ten counts, 36 generation requests including both HTTP errors, four actual ratings and eight missing cloud probe slots. Ten verified count fees were zero. Total remaining unresolved generation exposure $0.073293. The [initial results](Six-Way-Findings.md) distinguish the timber response from its active-instruction probe, journal exit from navigation, and direct save from menu selection. Both local wording groups continued one useful repeat. Copy-last matched all 15 revised choices. Proceed with both registered local pairs irrespective of static score.
+
+### v4.17 · Funding availability changed during the first assigned pair
+
+The operator reported adding money and requested another try with both providers. No scheduler or data change to the active local pair. The new access path waits for the original joint lock and preserves the two failed $0.073293 combined maximum exposures even when later requests succeed. Its fixtures exercise partial replay, all 102 eligible static generations with no repeat dispatch and a persistent quota stop with no second model request after a shared failure. Both paths preserve the original score and receipt seals.
+
+The full offline gate passed 197 tests and ten commands before any post-funding request. These fixtures did not transmit data or acquire access. Awaiting the end of the first paired assignment for the next live check.
