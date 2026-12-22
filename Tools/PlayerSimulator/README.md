@@ -1,14 +1,69 @@
-# Player simulator
+# Caves of Ooo player simulator
 
-Campaign 1 is in development. See [handoff](HANDOFF.md), [full brief](Docs/Caves-of-Ooo-Player-Simulator-Agent-Prompt.md), [acceptance ledger](Docs/Phase-Ledger.md) and [decisions](Docs/Architecture-Decisions.md).
+Campaign 1 runs a fresh player from rendered frames. It uses a **virtual keyboard inside a private Unity standalone**. There is no OS input or desktop capture. Live data stays on this Mac. See [handoff](HANDOFF.md), [brief](Docs/Caves-of-Ooo-Player-Simulator-Agent-Prompt.md), [acceptance ledger](Docs/Phase-Ledger.md) and [decisions](Docs/Architecture-Decisions.md).
 
-From Tools/PlayerSimulator, use Python 3.12 and a private environment.
+## Install and verify offline
+
+Use Python 3.12. From the repository root run the following. All other commands start in Tools/PlayerSimulator with this environment active.
 
 ```sh
+cd Tools/PlayerSimulator
 python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install -r requirements.txt
 python3 -m unittest discover -s tests
+python3 -m player_sim doctor --config configs/local.json
+python3 -m player_sim fixtures verify --suite caves
+python3 -m player_sim run --scenario opening --profile curious --mode silent --max-decisions 80 --dry-run
+python3 -m player_sim replay --run r07 --offline
+python3 -m player_sim probe --run r07 --before-step 31 --offline
+python3 -m player_sim compare --plan plans/tally.json --dry-run
+python3 -m player_sim report --campaign fixture-demo --offline
+python3 -m player_sim validate --plan plans/heldout.json --fixtures-only
 ```
 
-No live play is permitted before the isolation check passes.
+[r07](fixtures/fixture-demo/r07/report.md) is a synthetic, one-decision excerpt. Its probe is a separate recording. Offline commands require no Unity, model server, credentials or paid calls. Compare and validate check the example plans only. The holdout check covers the registered fixture IDs, with no claim of validation on people.
+
+## Local game and inference
+
+Use a clean checkout on macOS Apple Silicon with Xcode command line tools, a licensed Unity 6000.3.4f1 with Mac support in the Hub default location, the pinned Git objects, and a logged-in graphical session. Allow room for new builds, private trials and the model. The runner refuses to attach to an existing player. It creates a separate application, preferences domain and saves for each new life. Initial asset import may take several minutes. All five isolation launches must succeed before live play.
+
+```sh
+python3 -m player_sim isolate --config configs/local.json --scripted --live-game
+```
+
+The only live backend is local, pinned Qwen3-VL 8B Instruct via Ollama 0.40.25. The service needs the exact model digest in [local.py](player_sim/local.py). Configure a dedicated model store and loopback port. Do not repoint a shared server. In a separate terminal with this CLI on PATH run the following.
+
+```sh
+export OLLAMA_HOST=127.0.0.1:19571 OLLAMA_NO_CLOUD=1 OLLAMA_NUM_PARALLEL=1
+export OLLAMA_MODELS="$HOME/coo-verification/sim-inference-d217/models"
+ollama serve
+```
+
+If the approved model is absent, fetch the weights once in another terminal using `OLLAMA_HOST=127.0.0.1:19571 ollama pull qwen3-vl:8b-instruct`. A different tag digest fails closed. There is no cloud fallback. The chosen server must be trusted. Do not run an HTTP forwarder on this port. Each request contains a neutral instruction, optional broad interest, public key grammar, at most eight recent inputs, up to two earlier full frames and the current frame. Each application runs alone. Ctrl-C ends the runner and requests shutdown of its verified child. Keep failed runs for review.
+
+```sh
+python3 -m player_sim run --scenario opening --profile curious --mode silent --max-decisions 80 --live-game --live-model
+python3 -m player_sim run --scenario opening --profile livelihood --mode silent --max-decisions 80 --live-game --live-model
+```
+
+For a separate, operator-guided verification, use the following. Type one physical Unity key or a chord such as `LeftShift Comma` at each prompt. Open the printed game image after each key. Use `pause` for one second without a key and `stop` to exit. No model calls or discovery credit.
+
+```sh
+python3 -m player_sim run --scenario opening --profile curious --mode guided --max-decisions 180 --live-game
+```
+
+## Replay and review
+
+Private runs live under `~/coo-verification/player-simulator-v1/functional-v1`. Use the printed assignment ID. Playback verifies delivered PNGs, the public request, recorded action and ordered batches. It does not regenerate the world or ask for a new model decision.
+
+```sh
+python3 -m player_sim replay --run "$RUN_ID" --offline
+python3 -m player_sim observe --run "$RUN_ID" --notes "$NOTES_JSON" --offline
+python3 -m player_sim reconcile --run "$RUN_ID" --offline
+python3 -m player_sim report --campaign functional-v1 --offline
+```
+
+For a new observation, review only the views and inputs. Supply one JSON object keyed by step number with short visible observations. The observe command creates a write-once record. Skip observe when the run is already sealed. Reconcile joins the separate receipts and writes report.md and metrics.json. The campaign report retains unreviewed and missing assignments. Technical acknowledgments establish keyboard events. Check the before and after views and effects for gameplay conclusions.
+
+Do not commit live evidence, logs, saves, model files or identifiers from personal games. The store is private to the local account. An unresolved active.json blocks new launches. Check the exact child and its launch record before recovery. Inspect the assigned command, input and completion receipts without resending. Keep ambiguous cases quarantined. Do not remove another process's lock, reset preferences or operate an existing session.
