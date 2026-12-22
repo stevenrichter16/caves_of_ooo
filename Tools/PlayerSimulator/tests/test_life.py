@@ -1,0 +1,123 @@
+"""A fake end-to-end live run exercises orchestration without inference or Unity."""
+
+import io
+import json
+import tempfile
+import unittest
+from contextlib import contextmanager, redirect_stdout
+from pathlib import Path
+from unittest.mock import patch
+
+from player_sim import local, mac, observer, replay, reports, session, transport
+from player_sim.storage import Refused, atomic, config, digest, read, rows
+
+
+class Life(unittest.TestCase):
+    @contextmanager
+    def environment(self, actions):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name).resolve()
+        frames = list((replay.FIXTURES / "r07/frames").glob("*.png"))
+        self.sent = []
+        self.requests = []
+        self.cfg = config()
+        self.cfg["campaign"] = "test-canary"
+        self.parent = root / self.cfg["campaign"]
+
+        def fake_provider(cfg, route, body, timeout):
+            self.requests.append(json.loads(body))
+            return dict(
+                model=local.MODEL,
+                done=True,
+                message=dict(content=json.dumps(next(actions))),
+                prompt_eval_count=500,
+                eval_count=15,
+            )
+
+        @contextmanager
+        def fake_game(cfg, descriptor, run, viewport):
+            directory = run / "investigator"
+
+            def dispatch(path, data):
+                atomic(path, data)
+                if not path.name.startswith("command."):
+                    return
+                self.sent.append(data["kind"])
+                n = data["batch"]
+                if data["keys"]:
+                    atomic(
+                        directory / f"input.{n}",
+                        dict(**data, pressed=True, released=True, down=n, up=n + 0.1),
+                    )
+                png = frames[n % 2].read_bytes()
+                atomic(directory / f"{n}.png", png)
+                atomic(
+                    directory / f"done.{n}",
+                    dict(
+                        **data,
+                        sha256=digest(png),
+                        stable=True,
+                        status="driver_completed",
+                        seed=42,
+                        tick=n,
+                        inventory=[],
+                        pools=[],
+                        game="hidden-canary",
+                        character="canary",
+                        drams=0,
+                        hp=3,
+                        zone="canary",
+                        x=2,
+                        y=3,
+                    ),
+                )
+
+            c = transport.Channel(run, directory, "canary", viewport, lambda: None, timeout=0.1)
+            with patch.object(transport, "atomic", dispatch):
+                try:
+                    yield c, c.send()
+                finally:
+                    if not c.pending:
+                        c.send(quit_game=True)
+
+        with (
+            patch.object(session, "ROOT", root),
+            patch.object(session, "git", return_value=""),
+            patch.object(
+                session.shutil, "disk_usage", return_value=type("Disk", (), {"free": 10**11})
+            ),
+            patch.object(mac, "require_isolated", return_value={"sha256": "fixture"}),
+            patch.object(local, "endpoint", fake_provider),
+            patch.object(local, "verify_local", return_value="stub"),
+            patch.object(session.build, "create", return_value=[{"app": "canary"}]),
+            patch.object(mac, "game", fake_game),
+            redirect_stdout(io.StringIO()),
+        ):
+            plan = session.dry_plan(self.cfg, "curious", 5)
+            plan["viewport"] = [320, 180]
+            yield plan
+
+    def test_life_and_voluntary_stop(self):
+        actions = iter(
+            [dict(kind="tap", keys=["A"]), dict(kind="pause", keys=[]), dict(kind="stop", keys=[])]
+        )
+        with self.environment(actions) as plan:
+            run = session.play(self.cfg, plan)
+        self.assertEqual(self.sent, ["capture", "tap", "pause", "quit"])
+        self.assertEqual([len(req["messages"][0]["images"]) for req in self.requests], [1, 2, 3])
+        self.assertNotIn("canary", str(self.requests))
+        self.assertEqual(read(run / "manifest.json")["exit"], "voluntary_stop")
+        observer.seal(run / "observer", replay.playback(run), {})
+        summary, _ = reports.generate(run)
+        self.assertEqual((summary["actions"], summary["unknown"]), (2, 0))
+
+    def test_failed_model_retains_attempt_and_delivers_nothing(self):
+        with self.environment(iter([dict(kind="tap", keys=["../quit"])])) as plan:
+            with self.assertRaises(Refused):
+                session.play(self.cfg, plan)
+        self.assertEqual(self.sent, ["capture", "quit"])
+        self.assertEqual(len(rows(self.parent / "roster.jsonl")), 1)
+        out = rows(self.parent / "outcomes.jsonl")[0]
+        self.assertEqual(out["exit"], "quarantined")
+        self.assertEqual(rows(self.parent / out["run"] / "calls.jsonl")[0]["error"], "Refused")

@@ -37,9 +37,15 @@ def image(run, key, folder="views"):
 
 def batches(run, viewport):
     events = rows(run / "decisions.jsonl")
-    stopped = bool(events and events[-1]["event"] == "stop")
+    # A voluntary stop precedes the runner's own four-event shutdown batch.
+    stops = [i for i, r in enumerate(events) if r["event"] == "stop"]
+    stopped = bool(stops)
     if stopped:
-        events.pop()
+        require(
+            stops == [len(events) - 5] and events[-4].get("kind") == "quit",
+            "stop outside final decision boundary",
+        )
+        events.pop(stops[0])
     result = []
     for n, (_, group) in enumerate(groupby(events, lambda r: r["batch"]), 1):
         items = list(group)
