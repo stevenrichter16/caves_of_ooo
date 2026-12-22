@@ -3,9 +3,10 @@
 from dataclasses import dataclass
 from datetime import datetime
 from itertools import groupby
+from math import isfinite
 
 from .controls import normalize, validate
-from .local import MODEL, VERSION, settings
+from .local import CONTEXT, MODEL, VERSION, settings
 from .player import LAYOUTS, Recorded, present
 from .session import packet_digest, state
 from .storage import BASE, ROOT, canonical, checked_id, digest, read, require, rows, safe
@@ -38,6 +39,8 @@ def image(run, key, folder="views"):
 
 def batches(run, viewport):
     events = rows(run / "decisions.jsonl")
+    stamps = [datetime.fromisoformat(e["utc"]) for e in events]
+    require(all(t.tzinfo for t in stamps) and stamps == sorted(stamps), "journal clock divergence")
     # A voluntary stop precedes the runner's own four-event shutdown batch.
     stops = [i for i, r in enumerate(events) if r["event"] == "stop"]
     stopped = bool(stops)
@@ -64,7 +67,8 @@ def batches(run, viewport):
         require(not result or launch == result[0][0]["launch"], "mixed launch")
         require(
             all(
-                r["batch"] == n
+                r["schema"] == 1
+                and r["batch"] == n
                 and r["choice"] == f"c{n - 1}"
                 and r["launch"] == launch
                 and r["key_ids"] == [f"{launch}.{n}.{i}" for i in range(len(keys))]
@@ -72,6 +76,15 @@ def batches(run, viewport):
             ),
             f"journal mismatch {n}",
         )
+        require(last["effect"] == "unknown", "bridge cannot attest a gameplay effect")
+        if keys:
+            receipt = items[-2]
+            require(
+                receipt["level"] == "Unity keyboard only"
+                and 0 <= receipt["down"] <= receipt["up"]
+                and isfinite(receipt["up"]),
+                f"invalid key observation at batch {n}",
+            )
         require(
             (n == 1 and kind == "capture" and not keys)
             or (n > 1 and kind in ("tap", "pause"))
@@ -86,9 +99,10 @@ def batches(run, viewport):
     return result, stopped
 
 
-def verify_decision(row, frozen, req, step, history, interest):
+def verify_decision(row, frozen, req, step, history, interest, before, selected):
     require(
-        row["step"] == step
+        row["schema"] == 1
+        and row["step"] == step
         and set(frozen)
         == {
             "step",
@@ -107,7 +121,11 @@ def verify_decision(row, frozen, req, step, history, interest):
         and row["purpose"] == "silent input"
         and not row["memories"]
         and row["modeled_delay"] == 0
-        and datetime.fromisoformat(row["presented"]) <= datetime.fromisoformat(row["utc"])
+        and datetime.fromisoformat(before["utc"])
+        <= datetime.fromisoformat(row["presented"])
+        <= datetime.fromisoformat(row["utc"])
+        <= datetime.fromisoformat(selected["utc"])
+        and isfinite(row["latency"])
         and row["latency"] >= 0
         and row["before"] == state(history, interest)
         and row["wire"] == packet_digest(req, row["options"]),
@@ -171,11 +189,16 @@ def playback(run):
             req = present(view, history, interest, layout)
             row = calls[i]
             frozen = read(run / "player" / f"{step}.json")
-            verify_decision(row, frozen, req, step, history, interest)
+            verify_decision(row, frozen, req, step, history, interest, before, selected)
             if "sampling" in manifest:
+                usage = row["usage"]
                 require(
                     row["options"] == settings(manifest["sampling"] + step)
-                    and row["model"] == MODEL,
+                    and row["model"] == manifest["config"]["model"] == MODEL
+                    and usage["usd"] == 0
+                    and all(type(usage[k]) is int and usage[k] > 0 for k in ("input", "output"))
+                    and usage["input"] + usage["output"] <= CONTEXT
+                    and usage["output"] <= row["options"]["num_predict"],
                     f"model mismatch at step {step}",
                 )
             require(provider.decide(req).action == action, f"action divergence at {step}")

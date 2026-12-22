@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from make_fixture import fixture
 
-from player_sim import investigator, replay, reports, viewer
+from player_sim import investigator, observer, replay, reports, viewer
 from player_sim.__main__ import execute, parser
 from player_sim.storage import Refused, atomic, canonical, read, rows
 
@@ -70,6 +70,39 @@ class Replay(unittest.TestCase):
             with self.assertRaises(Refused):
                 replay.playback(self.run)
 
+    def test_an_action_requires_the_presented_view_before_selection(self):
+        calls = self.run / "calls.jsonl"
+        original = rows(calls)[0]
+        pre = self.run / "player/31.json"
+        frozen = read(pre)
+        early = "2020-01-01T00:00:00+00:00"
+        late = "2099-01-01T00:00:00+00:00"
+        for start, answer in ((early, original["utc"]), (original["presented"], late)):
+            atomic(pre, dict(frozen, presented=start), replace=True)
+            atomic(calls, dict(original, presented=start, utc=answer), replace=True)
+            with self.assertRaisesRegex(Refused, "before step 31"):
+                replay.playback(self.run)
+
+    def test_delivery_evidence_does_not_grant_success(self):
+        path = self.run / "decisions.jsonl"
+        events = rows(path)
+        for event, change in (
+            ("queued", dict(utc=events[-1]["utc"])),
+            ("consumed", dict(up=-1)),
+            ("consumed", dict(level="accepted by game")),
+            ("driver_completed", dict(effect="verified")),
+        ):
+            edited = [dict(r, **change) if r["event"] == event else r for r in events]
+            atomic(path, b"".join(canonical(r) + b"\n" for r in edited), replace=True)
+            with self.subTest(change=change), self.assertRaises(Refused):
+                replay.playback(self.run)
+
+    def test_notes_with_aliased_or_missing_steps_cannot_be_silently_lost(self):
+        public = replay.playback(self.run)
+        for notes in ({"031": "alias"}, {"32": "missing"}, {"31": []}, None):
+            with self.assertRaises(Refused):
+                observer.observe(public, notes)
+
     def test_local_viewer(self):
         summary, _ = reports.generate(self.run)
         row = summary["timeline"][0]
@@ -93,7 +126,11 @@ class Replay(unittest.TestCase):
 
     def test_duplicate_or_mismatched_receipt(self):
         records = rows(self.path)
-        for record in (records + [records[0]], [{**records[0], "launch": "foreign"}]):
+        for record in (
+            records + [records[0]],
+            [{**records[0], "launch": "foreign"}],
+            [{**records[1], "key_ids": []}],
+        ):
             atomic(self.path, b"".join(canonical(x) + b"\n" for x in record), replace=True)
             with self.assertRaises(Refused):
                 reports.generate(self.run)

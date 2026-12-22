@@ -6,9 +6,10 @@ from .storage import atomic, canonical, digest, now, read, require
 
 
 def observe(sequence, notes):
-    index = {e.step for e in sequence}
+    index = {str(e.step) for e in sequence}
     require(
-        all(int(k) in index and type(v) is str and len(v) <= 1200 for k, v in notes.items()),
+        type(notes) is dict
+        and all(k in index and type(v) is str and len(v) <= 1200 for k, v in notes.items()),
         "unlinked observation",
     )
     return [

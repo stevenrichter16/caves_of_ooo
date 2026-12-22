@@ -161,6 +161,16 @@ class Life(unittest.TestCase):
         self.assertEqual(out["exit"], "quarantined")
         self.assertEqual(rows(self.parent / out["run"] / "calls.jsonl")[0]["error"], "Refused")
 
+    def test_stop_call_usage_stays_within_its_reservation(self):
+        with self.environment(iter([dict(kind="stop", keys=[])])) as plan:
+            run = session.play(self.cfg, plan)
+        calls = run / "calls.jsonl"
+        row = rows(calls)[0]
+        for changes in (dict(usd=1), dict(input=local.CONTEXT), dict(input=-1), dict(output=65)):
+            atomic(calls, dict(row, usage=dict(row["usage"], **changes)), replace=True)
+            with self.assertRaisesRegex(Refused, "model mismatch"):
+                replay.playback(run)
+
     def test_repeat_counts_separate_keys_images_and_effects(self):
         answers = iter([dict(kind="tap", keys=["V"])] * 3 + [dict(kind="stop", keys=[])])
         with self.environment(answers) as plan:

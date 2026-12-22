@@ -57,6 +57,7 @@ def audit_driver(run):
             cmd == dict(launch=launch, batch=n, kind=choice["kind"], keys=keys)
             and choice["launch"] == r["launch"] == frame["launch"] == launch
             and choice["batch"] == r["batch"] == frame["batch"] == n
+            and r["status"] == "driver_completed"
             and r["keys"] == keys
             and r["stable"]
             and r["clock"] >= previous
@@ -98,6 +99,7 @@ def sources(run):
             and n in frames
             and row["launch"] == r["launch"] == frames[n]["launch"]
             and row["choice"] == selected[n]["choice"]
+            and row["key_ids"] == selected[n]["key_ids"]
             and n == r["batch"]
             and r["sha256"] == frames[n]["frame"]
             and r["keys"] == selected[n]["keys"]
