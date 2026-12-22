@@ -70,3 +70,23 @@ g02 compared four origins with three seeds each. All 24 assignments observed and
 Direction responses remained 1/6 per arm. Suggested neighbor was 0/6 original versus 1/6 diagnostic, paired 0/0/1/5. Another valid neighbor moved the other way. No underfoot or cancellation. First journal choices were all legitimate exits, with zero internal moves in either arm. A larger nearby shortcut did not enter this comparison. The copy matched the existing footer size. An intention to leave or a preference for repeating Q both fit. Retain ordinary journal access and all bearings. No observed lesson, panel, menu or harvest follows a fresh static choice.
 
 **Operator check.** In r01 display, batch 38 suggested chopping, 39 requested a direction and 40 opened the indicated tree. The menu marked chopping unavailable and named the required sound hatchet. A useful bearing can therefore lead to an unavailable action. Previewing the prerequisite before committing to a target merits separate design investigation if this recurs. Keep the fast route. Display batches 6–9 showed Quests, Learn, the selected lesson and an active entry after cycling. The new label's proposed region lies on the populated ACTIVE band. Treat the proposal as empty-state only. The operator knew which controls to use.
+
+## Model comparison boundary
+
+Only the pinned Qwen3-VL 8B Instruct Q4_K_M manifest was available locally. No higher-capability model was both available and approved. The local reference reuses 12 g01 full-context calls, three per case. These are 0/12 on the registered alternatives, with two extra Enter, one Digit1, three C, three Q exits and three F5. The comparison is **not evaluable**, with 12 missing partners and zero eligible model pairs. There is no evidence of how a larger model would have answered.
+
+Ollama 0.40.25 chat, one JSON-schema request, two full 1280 × 800 or 1024 × 640 RGB PNGs, temperature 0.6, at most 64 generated tokens and context 8192. No client resizing. A model configuration size and warm-up dimensions cannot establish effective image sampling at inference. Server-side resize unknown. Reference input lengths were at most 2,492 tokens. All 12 responses were valid with ordinary stop reasons, no refusals, 29,953 measured tokens including output, $0. Latency 0.67–18.49 s, median 0.89 s. Eleven of twelve reported over 1,000 cached prompt tokens. No previous reply or conversation was supplied. Cached latency cannot stand in for the cost of inspecting an unfamiliar screen.
+
+If separately approved, compare the same twelve reference inputs with one pinned, locally available alternative, then measure the latency on a genuinely new scene. Keep provider, decoding and image-processing differences explicit. This missing arm alone does not determine the review decision.
+
+## Rain and static clutter
+
+Two pairs at the same location. Thirty-two assignments including separate probes. Twenty-four new provider responses and eight exact reuses, six choice and two probe reuses across fixed and ambient. No missing, invalid or timed-out trials. At onset all three seeds answered C under authentic, fixed and hidden drops. During persistence each arm produced C, Down, Down in seed order. The same seed always made the same choice across the different rain displays. The key stream includes upward travel and then C in the first context. The other has two further pauses. A direction during persistence could be movement without a target in mind.
+
+| Contrast | Onset | Persistence | Probes |
+|---|---|---|---|
+| Authentic vs fixed | 0/0/0/3 | 2/0/0/1 | 2 ambiguous, 0 scorable |
+| Fixed vs hidden | 0/0/0/3 | 2/0/0/1 | 2 ambiguous, 0 scorable |
+| Fixed vs ambient | identical inputs | identical inputs | not evaluable |
+
+All six distinct change probes abstained, including the cases where only raindrops moved and those where the available controls changed. No false report of meaningful change, but no correct explicit distinction either. Neither suppressing between-frame motion nor hiding the mesh showed a benefit in these two examples. A rival is that older prompts already in the log or the tiny relevant region made every version difficult. Try the same display comparison at a first prompt with no old direction line, keeping the full frame and an unambiguous visible mode indication. No basis to remove weather from play.

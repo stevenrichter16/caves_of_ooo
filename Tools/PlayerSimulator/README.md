@@ -41,6 +41,22 @@ python3 -m player_sim pilot fixture --offline
 
 The first command lists all registered groups, randomized order, seeds, paired conditions, settings, destinations and cost ceilings. The second executes two shuffled synthetic trials in temporary directories. It checks exact wire replay, duplicate reuse, an absent partner and a changed starting point. Neither command generates gameplay evidence.
 
+### Campaign 1.5 evidence on the recording Mac
+
+Start with the [protocol](Docs/Campaign-1.5-Protocol.md) and the visible sequences. Keep investigator data closed during a first visual review. All paths in the following offline checks point to already recorded data. Missing private data is a dependency, never an invitation to rebuild a historical run.
+
+```sh
+python3 -m player_sim audit-instruments --offline
+python3 -m player_sim pilot verify --group g01 --offline
+python3 -m player_sim pilot review --group g01 --offline
+```
+
+Use the group ID from the ledger. The groups cover recent keys and frames (g01), diagnostic cue images (g02), weather (g03), last pre-dispatch refresh (g04) and capability tests (g05). Verification reconstructs the original byte-level model inputs and recorded responses. Review additionally checks the private classifications, source links and paired counts. Private material lives in `~/coo-verification/player-simulator-v15/study-v15/`. Look under `origins/<group>`, `<group>/registration.json` and `review/<group>.json`. A static fork has no delivered key or game outcome. The controlled schedule and raw render variants are under `r01`. Timing rows include separate host response times and engine ages. The delay and override fields exist only in the operator harness.
+
+For provenance, the original collection used `python3 -m player_sim pilot register --offline` once after isolation. Registration writes the immutable plan and refuses existing work. A private operator sealed only permitted pre-action frames and keys. The single-use command was `python3 -m player_sim pilot sample --group g01 --live-model` with the allocated group substituted on each collection. It refuses missing or mismatched inputs. The archival commands above cannot invoke this path.
+
+The measurement run used `python3 -m player_sim instruments --scripted --live-game`. After its four timed cold resumes, the operator supplied ordinary key names, one controlled sequence per line. `burst capture` records a stationary presentation series. `pair` followed by one chosen key or `pause` requests two presentations using the measured phase target. `finish` shuts down the owned process. This procedure creates fresh evidence and must never be used to check existing recordings. No repeated measurements are authorized by these examples.
+
 ### Private Mac setup
 
 Use a clean checkout on macOS Apple Silicon with Xcode command line tools, a licensed Unity 6000.3.4f1 with Mac support in the Hub default location, the pinned Git objects, and a logged-in graphical session. Allow room for new builds, private trials and the model. The runner refuses to attach to an existing player. It creates a separate application, preferences domain and saves for each new life. Initial asset import may take several minutes. All five isolation launches must succeed before live play.

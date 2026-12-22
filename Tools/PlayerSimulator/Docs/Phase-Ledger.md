@@ -175,3 +175,7 @@ First staged opposite-side control showed a different bearing. The operator open
 ### v1.18 · E3 · passed for collection, mixed behavior
 
 g02 `4a96c2d07a0983aaa0f088c460bafffad3f1f283`. 24/24 reconstructed on Mac, 59,562 input plus 308 output tokens, 147.18 s. One eligible direction in each arm on different seeds, 12 legitimate journal exits. See the [evidence table](Campaign-1.5-Findings.md#minimal-display-changes). Next `python3 -m player_sim pilot review --group g02 --offline`. Four matched cells per rain origin sealed after rejecting drift. The natural current view was already at the fixed target phase. Use it for both arms. Eight planned ambient packets equal fixed. 124/124 Mac tests. Next sample g03 once.
+
+### v1.19 · E4 · partial
+
+g03 `614c9631bb5a4a9eddbbefaae9e4de42c324d32c`. 32 assignments = 24 calls + eight wire duplicates. 58,224 input plus 297 output, 132.75 s. Reconstructed exact renderings and assignment joins under read-only guards. All six distinct probes abstained. No choice changed within a matched rain contrast. The registered broader ambient layer did not vary. Mac and Linux 124/124 and 8/8 at the prior checkpoint, Mac 125/125 after adding source validation. Next run `python3 -m player_sim pilot review --group g03 --offline`. g04 sealed four unique packets, explicitly excluding the unchanged direction pairs.
