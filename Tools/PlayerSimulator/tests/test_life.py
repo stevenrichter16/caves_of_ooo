@@ -121,3 +121,32 @@ class Life(unittest.TestCase):
         out = rows(self.parent / "outcomes.jsonl")[0]
         self.assertEqual(out["exit"], "quarantined")
         self.assertEqual(rows(self.parent / out["run"] / "calls.jsonl")[0]["error"], "Refused")
+
+    def test_campaign_preserves_failed_retry_pending_and_missing(self):
+        answers = iter([dict(kind="tap", keys=["bad"]), dict(kind="stop", keys=[])])
+        with self.environment(answers) as plan, patch.object(reports, "ROOT", self.parent.parent):
+            with self.assertRaises(Refused):
+                session.play(self.cfg, plan)
+            original = rows(self.parent / "roster.jsonl")[0]["run"]
+            with self.assertRaises(Refused):
+                session.assignment(
+                    self.parent, dict(plan, retry_of=original, profile="livelihood"), "retry"
+                )
+            run = session.play(self.cfg, dict(plan, retry_of=original))
+            with self.assertRaises(Refused):
+                session.assignment(self.parent, dict(plan, retry_of=run.name), "retry")
+            campaign = self.cfg["campaign"]
+            pending = reports.campaign_report(campaign)
+            self.assertIn("pending visible review", pending)
+            self.assertFalse((run / "report.md").exists())
+            observer.seal(run / "observer", replay.playback(run), {})
+            text = reports.campaign_report(campaign)
+            self.assertIn("1 assignments · 2 attempts", text)
+            self.assertIn("excluded technical failure", text)
+            self.assertIn("reconciled", text)
+            self.assertEqual(text, reports.campaign_report(campaign))
+            metrics = read(self.parent / "metrics.json")
+            self.assertEqual(metrics["assignments"], {original: [original, run.name]})
+            self.assertEqual(metrics["reserved_calls"], 2)
+            (run / "manifest.json").unlink()
+            self.assertIn("unresolved", reports.campaign_report(campaign))

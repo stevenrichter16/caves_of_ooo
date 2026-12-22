@@ -78,24 +78,102 @@ def campaign_report(campaign):
     parent = replay.FIXTURES if fixture else safe(ROOT / checked_id(campaign))
     roster = rows(parent / "roster.jsonl")
     require(roster, "unknown campaign")
-    lines = [f"# {campaign} · {len(roster)} assigned starts", ""]
+    if fixture:
+        return "\n".join(generate(parent / checked_id(r["run"]))[1] for r in roster)
+
+    attempts = []
+    assignments = {}
+    seen = set()
+    outcomes = rows(parent / "outcomes.jsonl")
+    exits = {r["run"]: r["exit"] for r in outcomes}
+    require(len(exits) == len(outcomes), "duplicate run outcome")
     for r in roster:
-        run = parent / checked_id(r["run"])
+        run = safe(parent / checked_id(r["run"]))
+        origin = checked_id(r["assignment"])
+        require(run.name not in seen, "duplicate attempt")
+        seen.add(run.name)
+        if r.get("parent"):
+            require(r["parent"] in assignments.get(origin, ()), "broken retry chain")
+        else:
+            require(origin == run.name, "unlinked assignment")
+        assignments.setdefault(origin, []).append(run.name)
+        status = dict(
+            run=run.name,
+            assignment=origin,
+            parent=r.get("parent"),
+            mode=r["mode"],
+            profile=r["profile"],
+            exit=exits.get(run.name, "unknown"),
+            review="unresolved",
+        )
+        attempts.append(status)
         try:
-            _, text = generate(run, write=not fixture)
-            lines.append(
-                text
-                if fixture
-                else f"[{run.name}]({run.name}/report.md) · {read(run / 'manifest.json')['exit']}"
+            m = read(run / "manifest.json")
+            require(
+                all(m[k] == v for k, v in r.items() if k not in ("utc", "exit")), "roster mismatch"
             )
-        except (OSError, KeyError, ValueError, Refused) as e:
-            if fixture:
-                raise
-            lines.append(f"{run.name} · unresolved · {type(e).__name__}")
-    result = "\n".join(lines) + "\n"
-    if not fixture:
-        atomic(parent / "report.md", result.encode(), replace=True)
-    return result
+            require(m["exit"] == status["exit"], "outcome mismatch")
+            status.update(usage=m["resources"])
+            if m["exit"] == "quarantined":
+                status.update(review="excluded technical failure", error=m.get("error"))
+            elif not safe(run / "observer/sealed.json").is_file():
+                status.update(review="pending visible review")
+            else:
+                result, _ = generate(run, write=True)
+                status.update(
+                    review="reconciled", inputs=result["actions"], unknown=result["unknown"]
+                )
+        except (OSError, KeyError, ValueError, TypeError, Refused) as e:
+            status.update(error=type(e).__name__)
+    require(exits.keys() <= seen, "unregistered outcome")
+
+    log = rows(parent / "budget.jsonl")
+    calls = [r for r in log if r["event"] == "call"]
+    seconds = sum(r["seconds"] for r in log if r["event"] == "end")
+    metrics = dict(
+        schema=1,
+        scoring="functional-v1",
+        assignments=assignments,
+        attempts=attempts,
+        reserved_calls=len(calls),
+        engineering_calls=sum(r["run"] not in seen for r in calls),
+        reserved_tokens=sum(r["reserved"] for r in calls),
+        closed_seconds=seconds,
+        usd=sum(r["usd"] for r in calls),
+    )
+    lines = [
+        f"# {campaign} · {len(assignments)} assignments · {len(attempts)} attempts",
+        "",
+        "Technical retries stay with their original assignment. Guided sessions are controls. "
+        "No human validation. [Counts and grouping](metrics.json) · [Original roster](roster.jsonl)",
+        "",
+        "| Attempt | Mode | Exit | Review | Inputs | Missing pairs |",
+        "|---|---|---|---|---|---|",
+    ]
+    for a in attempts:
+        name = a["run"]
+        link = (
+            f"[{name}]({name}/replay.html) · [report]({name}/report.md)"
+            if a["review"] == "reconciled"
+            else name
+        )
+        if a["parent"]:
+            link += f" (retry of {a['parent']})"
+        lines.append(
+            f"| {link} | {a['mode']} · {a['profile']} | {a['exit']} | {a['review']} "
+            f"| {a.get('inputs', '—')} | {a.get('unknown', '—')} |"
+        )
+    lines.extend(
+        [
+            "",
+            f"{len(calls)} reserved calls including {metrics['engineering_calls']} outside "
+            f"play · {seconds:.1f} seconds in closed trials · ${metrics['usd']} provider cost.",
+        ]
+    )
+    text = "\n".join(lines) + "\n"
+    atomic(parent / "metrics.json", metrics, replace=True)
+    atomic(parent / "report.md", text.encode(), replace=True)
+    return text
 
 
 def verify_fixture():
