@@ -137,6 +137,10 @@ def stage_results(store, book, stage, plan, a, extra):
 
 
 def audit(store, book, stage, plan, a):
+    if stage == "silent" and xp.log(store, "independent"):
+        from .unstarted import verify
+
+        return verify(store, book, plan, a)
     (seal,) = xp.log(store, stage + "-sealed")
     expected = stage_results(store, book, stage, plan, a, seal["surplus"])
     require(seal == expected, "changed static block")

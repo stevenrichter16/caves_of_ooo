@@ -156,6 +156,19 @@ class Protocol(Stores):
                         ("POST", "/v1/responses/input_tokens"),
                     )
                 self.assertEqual(client.call_count, 9)
+                for reason, want in [
+                    ("credit_balance_exhausted", "quota"),
+                    ("insufficient_quota", "quota"),
+                    ("slow_down", "throttle"),
+                    (secret, None),
+                ]:
+                    resp.status = 429
+                    resp.read.return_value = json.dumps(
+                        dict(error=dict(message=secret, code=reason))
+                    ).encode()
+                    result = cloud("count", b, 1, self.public, "curious", self.d)
+                    self.assertEqual(result.get("category"), want)
+                    self.assertNotIn(secret, str(result))
                 client.return_value.request.side_effect = ValueError(secret)
                 self.assertEqual(
                     cloud("count", b, 1, self.public, "curious", self.d), {"fault": "transport"}

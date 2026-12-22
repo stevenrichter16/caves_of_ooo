@@ -46,6 +46,8 @@ def main(secret):
             "diagnostic",
             "freeze",
             "allocate",
+            "independent",
+            "unstarted",
             "silent",
             "question",
             "pair",
@@ -96,7 +98,8 @@ def main(secret):
         )
         preflight(paid=args.live_openai)
     require(
-        not args.live_openai or args.action in ("allocate", "silent", "question", "pair"),
+        not args.live_openai
+        or args.action in ("allocate", "silent", "question", "pair", "independent", "unstarted"),
         "unexpected paid flag",
     )
     require(
@@ -156,6 +159,10 @@ def main(secret):
             xp.freeze(store, space, args.review)
         elif args.action == "allocate":
             xp.allocate(store, space, book, cloud)
+        elif args.action in ("independent", "unstarted"):
+            from . import unstarted
+
+            unstarted.execute(store, space, book, cloud, first_only=args.action == "independent")
         elif args.action in ("silent", "question"):
             static.run(store, space, book, args.action, cloud, args.live_local)
         elif args.action == "pair":
@@ -203,6 +210,22 @@ def main(secret):
                     a = xp.allocation(store)
                     for stage in ("silent", "question"):
                         if xp.sealed(store, stage):
+                            if (
+                                stage == "silent"
+                                and xp.log(store, "independent")
+                                and not xp.log(store, "extension-sealed")
+                            ):
+                                from . import unstarted
+
+                                (trial,) = xp.log(store, "independent")
+                                base = unstarted.snapshot(book, trial["cut"])
+                                require(
+                                    [static.stage_results(store, base, "silent", plan, a, False)]
+                                    == xp.log(store, "silent-sealed"),
+                                    "initial seal differs",
+                                )
+                                print("unsent work remains")
+                                continue
                             print(stage, static.audit(store, book, stage, plan, a))
             else:
                 print(

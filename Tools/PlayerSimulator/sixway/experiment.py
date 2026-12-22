@@ -144,6 +144,12 @@ def deficit(store, account):
     )
     for name in account.inflight:
         p = known[name.rsplit("-", 1)[0]]
+        if p in CLOUD:
+            from .unstarted import released
+
+            if released(store, account, name):
+                # Only the access gate changes. Keep the full original liability.
+                continue
         blocked.add(p)
         path = store.home / "requests" / (name + ".json")
         if p in CLOUD and safe(path).exists():

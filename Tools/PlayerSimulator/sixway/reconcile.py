@@ -30,7 +30,8 @@ def expected_maximum(draw, block, op, plan, row):
         return RATES[p]["max_input"] * RATES[p]["long_write"]
     prefix = {"silent": "silent-", "question": "probe-", "live": "live-"}[draw.stage]
     expect = prefix + p + (str(draw.rep) if draw.stage == "live" and p == "Q" else "")
-    require(block == expect and plan, "unregistered block")
+    continuation = draw.stage == "silent" and p in xp.CLOUD and block == "unstarted-" + p
+    require((block == expect or continuation) and plan, "unregistered block")
     if p == "Q":
         return 0
     bound = plan["limits"][p] + (xp.PROBE_ALLOWANCE if draw.stage == "question" else 0)
@@ -63,6 +64,9 @@ def liabilities(store, book):
         require(drawkey in schedule, "unregistered draw")
         d = schedule[drawkey]
         p = d.provider
+        if entry["block"].startswith("unstarted-"):
+            (job,) = xp.log(store, "independent")
+            require(drawkey in job["order"] and oid != job["fault"], "wrong continuation ID")
         f = safe(path / (oid + ".json"))
         row = read(f) if f.exists() else None
         maximum = expected_maximum(d, entry["block"], op, plan, row)

@@ -12,7 +12,7 @@ from sixway.budget import LIMIT, Ledger
 from sixway.design import PLAN, request, static_order
 from sixway.provider import encode
 from sixway.space import Capacity
-from sixway import reconcile, static_review
+from sixway import reconcile, static_review, unstarted
 from test_six_budget import Stores
 from test_six_provider import scene, response
 
@@ -31,6 +31,18 @@ class Schedule(Stores):
         self.assertEqual(xp.choose({}, LIMIT, False)["blocks"], dict.fromkeys(xp.LOCAL_BLOCKS, 0))
 
     def test_all_cells(self):
+        self.simulate()
+
+    def test_unknown_429_then_clear_other_model(self):
+        self.simulate("success")
+
+    def test_unknown_429_then_quota(self):
+        self.simulate("quota")
+
+    def test_known_quota_prevents_further_calls(self):
+        self.simulate("known")
+
+    def simulate(self, interruption=None):
         pub = scene()
         schedule = []
         for d in static_order():
@@ -51,6 +63,14 @@ class Schedule(Stores):
             sent.append((op, d.key))
             if op == "count":
                 return dict(object="response.input_tokens", input_tokens=2500)
+            generated = sum(o == "generate" for o, _ in sent)
+            if interruption and generated == 1:
+                problem = dict(fault="http", status=429)
+                if interruption == "known":
+                    problem.update(category="quota")
+                return problem
+            if interruption == "quota" and generated == 2:
+                return dict(fault="http", status=429, category="quota")
             result = response(d.provider, dict(answer="cannot tell") if d.question else tap("W"))
             result["usage"].update(input_tokens=2500, total_tokens=2580)
             return result
@@ -83,6 +103,41 @@ class Schedule(Stores):
             self.assertEqual(len(sent), 8)
             with self.assertRaises((Refused, ValueError)):
                 static.run(s, c, book, "question", cloud, True)
+            if interruption:
+                static.run(s, c, book, "silent", cloud, True)
+                original = static.audit(s, book, "silent", plan, a)
+                self.assertEqual(original["count"], 37)
+                self.assertEqual(xp.deficit(s, book.account), {"T", "X"})
+                pending = book.account.summary()["uncertain"]
+                with self.assertRaises(Refused):
+                    unstarted.execute(s, c, book, cloud, first_only=True)
+                with patch.object(unstarted, "COOLDOWN", 0):
+                    if interruption == "known":
+                        with self.assertRaises(Refused):
+                            unstarted.execute(s, c, book, cloud, first_only=True)
+                        self.assertEqual(sum(o == "generate" for o, _ in sent), 1)
+                        return
+                    unstarted.execute(s, c, book, cloud, first_only=True)
+                    with self.assertRaises(Refused):
+                        unstarted.execute(s, c, book, cloud, first_only=True)
+                self.assertEqual(sum(o == "generate" for o, _ in sent), 2)
+                if interruption == "success":
+                    self.assertFalse(xp.deficit(s, book.account))
+                    self.assertEqual(book.account.summary()["uncertain"], pending)
+                    with self.assertRaises(ValueError):
+                        static.run(s, c, book, "question", cloud, True)
+                    unstarted.execute(s, c, book, cloud, first_only=False)
+                else:
+                    self.assertEqual(xp.deficit(s, book.account), {"T", "X"})
+                self.assertEqual(xp.log(s, "silent-sealed"), [original])
+                self.assertEqual(
+                    static.audit(s, Ledger(s), "silent", plan, a)["count"],
+                    108 if interruption == "success" else 38,
+                )
+                self.assertGreaterEqual(
+                    reconcile.liabilities(s, book)["budget"]["uncertain"], pending
+                )
+                return
             for stage, n in (("silent", 108), ("question", 21)):
                 static.run(s, c, book, stage, cloud, True)
                 with self.assertRaises(Refused):

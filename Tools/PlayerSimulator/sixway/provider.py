@@ -18,6 +18,34 @@ ROUTES = {"count": "/v1/responses/input_tokens", "generate": "/v1/responses"}
 MAX_REPLY = 256 * 1024
 
 
+def rejection(response):
+    """Never record an error body, message, headers, identifiers or arbitrary server strings."""
+    status = int(response.status)
+    fault = {"fault": "http", "status": status}
+    if status != 429:
+        return fault
+    try:
+        error = json.loads(response.read(MAX_REPLY + 1), object_pairs_hook=unique)["error"]
+        code = error.get("code")
+        if code in (
+            "insufficient_quota",
+            "credit_balance_exhausted",
+            "organization_spend_limit_exceeded",
+            "project_spend_limit_exceeded",
+            "api_key_spend_limit_exceeded",
+            "organization_usage_limit_exceeded",
+            "billing_hard_limit_reached",
+        ):
+            fault["category"] = "quota"
+        elif (
+            code in ("slow_down", "rate_limit_exceeded") or error.get("type") == "rate_limit_error"
+        ):
+            fault["category"] = "throttle"
+    except Exception:
+        pass
+    return fault
+
+
 def encode(req, draw, operation):
     p = draw.provider
     if p == "Q":
@@ -113,7 +141,7 @@ class Cloud:
             response = conn.getresponse()
             if response.status != 200:
                 # No response headers, error body or transport trace ever enters evidence.
-                return {"fault": "http", "status": int(response.status)}
+                return rejection(response)
             raw = response.read(MAX_REPLY + 1)
             require(len(raw) <= MAX_REPLY and self.__secret.encode() not in raw, "invalid reply")
             answer = json.loads(raw, object_pairs_hook=unique)
