@@ -189,6 +189,10 @@ def execute(cfg, a):
         )
         return sample(cfg, a.group)
     require(a.offline and not a.live_model, "offline only")
+    if a.operation == "review":
+        from . import trial_review
+
+        return trial_review.check(cfg, a.group)
     if a.operation == "verify":
         require(a.group, "missing group")
         facts = verify(cfg, a.group)

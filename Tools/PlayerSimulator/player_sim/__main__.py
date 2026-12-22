@@ -36,7 +36,7 @@ def parser():
 
     command("doctor")
     study = command("pilot")
-    study.add_argument("operation", choices=("fixture", "register", "sample", "verify"))
+    study.add_argument("operation", choices=("fixture", "register", "sample", "verify", "review"))
     study.add_argument("--group", choices=design.GROUPS)
     study.add_argument("--offline", action="store_true")
     study.add_argument("--live-model", action="store_true")
