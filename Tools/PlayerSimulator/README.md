@@ -1,6 +1,6 @@
 # Caves of Ooo player simulator
 
-**Campaign 1.5** investigates whether a player responds to feedback. See the [guide](Docs/Campaign-1.5-Player-Simulator-Implementation-Guide.md), [historical audit](Docs/Campaign-1.5-Baseline.md) and [status](HANDOFF.md). The original campaign is closed. Never append to it or regenerate its reports.
+**Campaign 1.5 has stopped for independent review.** Begin with the [review instructions](Docs/README.md#independent-review-of-campaign-15). See the [guide](Docs/Campaign-1.5-Player-Simulator-Implementation-Guide.md), [historical audit](Docs/Campaign-1.5-Baseline.md), [findings](Docs/Campaign-1.5-Findings.md) and [handoff](HANDOFF.md). Both campaigns are closed. Never append to them or regenerate their reports.
 
 Campaign 1 runs a fresh player from rendered frames. It uses a **virtual keyboard inside a private Unity standalone**. There is no OS input or desktop capture. Live data stays on this Mac. See [handoff](HANDOFF.md), [brief](Docs/Caves-of-Ooo-Player-Simulator-Agent-Prompt.md), [acceptance ledger](Docs/Phase-Ledger.md) and [decisions](Docs/Architecture-Decisions.md).
 
@@ -88,9 +88,9 @@ On a full checkout, `sh Review/worker.sh` copies the [core test runner](../EditM
 
 ### Autonomous development starts
 
-The two one-time commands on the recording Mac are `python3 -m player_sim autonomous --assignment a01 --live-game --live-model` and then the same command with `a02`. These are collection commands. Never repeat them to reproduce a result. They use the shared registration and budget. Each start binds the neutral interest, combined request, full-size viewport, sampling base, ordinary world generation and 60-choice ceiling before building. There is no runtime task, seed override or continuation. Repeating a key is permitted. Only after play do the reports flag triples and alternating sequences for inspection.
+The two one-time commands on the recording Mac were `python3 -m player_sim autonomous --assignment a01 --live-game --live-model` and then the same command with `a02`. These are collection commands. Never repeat them to reproduce a result. They use the shared registration and budget. Each start binds the neutral interest, combined request, full-size viewport, sampling base, ordinary world generation and 60-choice ceiling before building. There is no runtime task, seed override or continuation. Repeating a key is permitted. Only after play do the reports flag triples and alternating sequences for inspection.
 
-Use [the public views first](#replay-and-review) and seal observer notes before reconciliation. The reviewed replay provides a private link to the last pre-press capture and its age at key-down. A long response alone does not mean the relevant information went stale.
+Use [the public views first](#replay-and-review). The observer notes were sealed before reconciliation. The reviewed replay provides a private link to the last pre-press capture and its age at key-down. A long response alone does not mean the relevant information went stale.
 
 ### Private Mac setup
 
@@ -111,10 +111,10 @@ PY
 python3 -m player_sim run --scenario opening --profile curious --mode silent --max-decisions 80 --config .local/trial.json --dry-run
 ```
 
-Run the next command once for a fresh installation. It reserves two scripted builds on the pilot ledger before starting. During review on the recording Mac use the offline audit commands below instead.
+For a separately authorized trial on a fresh installation, the smallest live check is scripted isolation. It reserves two builds on the new trial ledger for five launches with no inference. During review on the recording Mac use only the offline audit commands below.
 
 ```sh
-python3 -m player_sim isolate --config configs/local.json --scripted --live-game
+python3 -m player_sim isolate --config .local/trial.json --scripted --live-game
 ```
 
 Use `python3 -m player_sim audit-isolation --offline` to recheck an existing local proof. It verifies the original launch, keyboard, screenshot and checkpoint files for all five runs. It does not start a process, read current preferences or inspect a live save. The launcher records a sibling digest and requires a match before completing each trial. An offline audit cannot repeat that real-time check.
@@ -161,15 +161,22 @@ An eight-second wait uses the Unity clock. A settled image must precede its dead
 
 The [configuration](configs/local.json) caps each silent run at 80 choices and each guided run at 180. Every launch reserves its entire decision window against 640 per campaign and 15 GiB of free build space against 96 GiB of cumulative reservations, including failed launches. This is an admission estimate for Unity, which runs outside the evidence directory. Evidence budgets are 1 GiB per run and 8 GiB per campaign. The elapsed limits are 40 minutes per run including build time and four hours total. Time and disk checks are at operation boundaries. Cleanup and an in-flight engine operation can overrun a boundary. No paid inference or automatic retries are enabled.
 
-New ordinary runs live under `~/coo-verification/player-simulator-v15/pilot-v15/`. Use the printed assignment ID. Playback verifies delivered PNGs, the public request, recorded action and ordered batches. It does not regenerate the world or ask for a new model decision.
+The two recorded lives are under `~/coo-verification/player-simulator-v15/pilot-v15/`. Playback verifies delivered PNGs, the public request, recorded action and ordered batches. It does not regenerate the world or ask for a new model decision.
 
 ```sh
-python3 -m player_sim replay --run "$RUN_ID" --offline
-python3 -m player_sim replay --run "$RUN_ID" --offline --visible-html
-python3 -m player_sim observe --run "$RUN_ID" --notes "$NOTES_JSON" --offline
-python3 -m player_sim reconcile --run "$RUN_ID" --offline
-python3 -m player_sim report --campaign pilot-v15 --offline
+python3 -m player_sim replay --run life-d5f7201b4ac84d4e95910fbdf34eebac --offline
+python3 -m player_sim replay --run life-f96429e0c40b4a7f8c62979a2985ea34 --offline
 python3 -m player_sim report --campaign pilot-v15 --offline --check
+```
+
+The following writes are **only for new, separately authorized recordings** with an unused campaign name. The live collection configuration and the offline commands must name the same campaign.
+
+```sh
+NEW_CAMPAIGN=$(python3 -c 'import json; print(json.load(open(".local/trial.json"))["campaign"])')
+python3 -m player_sim replay --config .local/trial.json --run "$RUN_ID" --offline --visible-html
+python3 -m player_sim observe --config .local/trial.json --run "$RUN_ID" --notes "$NOTES_JSON" --offline
+python3 -m player_sim reconcile --config .local/trial.json --run "$RUN_ID" --offline
+python3 -m player_sim report --config .local/trial.json --campaign "$NEW_CAMPAIGN" --offline
 ```
 
 For a new observation, open the printed `visible.html`. It shows only views and inputs. Use the arrow keys and Space to compare before and after. Append `#4` to the URL to start at step 4. Supply one JSON object keyed by step number with short visible observations. The observe command creates a write-once record. Skip observe when the run is already sealed. Reconcile joins the separate receipts and writes `report.md`, `metrics.json` and `replay.html` with observation markers. The campaign report retains unreviewed and missing assignments. Technical acknowledgments establish keyboard events. Check the before and after views and effects for gameplay conclusions.

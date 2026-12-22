@@ -1,10 +1,33 @@
-# Campaign 1.5 · Investigation in progress
+# Campaign 1.5 · Limited follow-up before Campaign 2
 
-**F3 closed.** Both 60-choice starts and all 120 input links reconciled. The first player used directions, traveled and stalled in aiming. The second selected a role and moved east 59 times. Independent interest and controlled discrimination of change are still unproven. All live assignments have ended. No new collections, registrations, sealing of observer notes or gameplay are authorized.
+**Stop for independent review.** All six distinct change probes abstained across situations where a control appeared or only rain moved. Neither autonomous start showed a self-chosen inspection followed by two relevant choices. Adding personality now would leave those basic abilities unverified.
 
-Read the [review sequence](Docs/README.md#independent-review-of-campaign-15). The historical inventory matched. Twenty-one separate pilot checks passed. G2 is verifying the combined local catalog and G3 is pending. After the one-time catalog publication, the next command is `sh Review/offline.sh --recordings`.
+## Start with the recordings
 
-See the [baseline](Docs/Campaign-1.5-Baseline.md), [protocol](Docs/Campaign-1.5-Protocol.md), [findings](Docs/Campaign-1.5-Findings.md) and [ledger](Docs/Phase-Ledger.md#campaign-15). Check `pilot-v15-capacity.jsonl` before any next assignment. Never repeat an assignment, register again or replace evidence.
+Use the [review sequence](Docs/README.md#independent-review-of-campaign-15) before reading the explanations. On the recording Mac, open both `visible.html` files below. Keep your own notes separate. In the [installed environment](README.md#install-and-verify-offline), from `Tools/PlayerSimulator`, the next command on either platform is
+
+```sh
+sh Review/offline.sh
+```
+
+On the recording Mac follow with `sh Review/offline.sh --recordings`. Both checks passed again at close. Keep output private. These commands require no game, network or model. Do not replace any notes, rebuild the index, launch a player or register more assignments. All ten allocations are closed. The private service and owned players stopped.
+
+| Under `~/coo-verification/player-simulator-v15/` | Check |
+|---|---|
+| `pilot-v15/life-d5f7201b4ac84d4e95910fbdf34eebac/visible.html` | 1–8, 29–43 and through 60 |
+| `pilot-v15/life-f96429e0c40b4a7f8c62979a2985ea34/visible.html` | 2–10 and 39–47 |
+| `iso-f52ec267f2d94522a88e699bbacfc1d6/results.jsonl` | Five launches, two separate domains and three cold resumes |
+| `study-v15/catalog/index.html` | After the visible pass, inspect 590 rows, including the r02 free choice and six declared water checks. Compare paired conditions and open source evidence. |
+
+The [historical audit](Docs/Campaign-1.5-Baseline.md#read-only-reproduction) uses a separate export and the unchanged `~/coo-verification/player-simulator-v1/`. The ten-hour archive is outside this review. Never publish private evidence.
+
+## What is ready for review
+
+* **Revisions.** Branch `feature/player-simulator` includes guide `3d4c5acdf905721292c660ee0df4b358394a2cdd`. Both autonomous starts ran at `18aba9ce14101db66a739a8ce4763718bf0ee726`. Final executable checks are at `57731ba30e3d663e9368b241459d7ed3f089ecea`. Subsequent changes are documentation. See the [exact commit list](Docs/Phase-Ledger.md#campaign-15-revisions), [guide](Docs/Campaign-1.5-Player-Simulator-Implementation-Guide.md), [protocol](Docs/Campaign-1.5-Protocol.md) and [decisions](Docs/Architecture-Decisions.md#021--end-at-the-evidence-gate).
+* **Engineering.** Mac and Linux each passed 155 Python tests including all 77 original cases, plus ten offline commands. New checks cover exact pixels and stored bytes, unresolved effects, independent settings, matched trials, receipt links and water accounting. All 469 live batches settled. Four saw save waits. Blocking effects and timeouts have only synthetic coverage. Three new worker checks passed. Two of 23 existing Curing tests failed under the standalone stubs at seeds 11 and 1729. See [v1.24](Docs/Phase-Ledger.md#v124--f2--before-any-capability-responses) for the limits.
+* **Behavior.** The two worlds gave 120 valid keyboard actions, 84 moves and 25 ineffective extra skill presses. Recovery was intermittent. Two invalid chords in separate static tests were charged and never dispatched. A stronger model was unavailable. The ambient control produced no independent variation. The fresh guided Chat trials lacked a continuous observed departure. Human validity remains untested.
+* **Resources.** Local Qwen3-VL 8B Instruct Q4_K_M, 273 calls, 632,133 measured tokens, 4,665.60 assignment seconds and $0. The pilot uses 30,355,068,754 logical bytes including builds. Verification files use about 1.2 GiB and the existing model installation 6.5 GiB separately. See the [ledger](Docs/Phase-Ledger.md#campaign-15).
+* **Disposition.** Retain the combined baseline, unrestricted repeated input, native weather, normal bearings, journal access, separate Chat and Pour keys, Examine on grass and direct last-measure pour. The [findings and proposed test](Docs/Campaign-1.5-Findings.md#decision-for-independent-review) separate recognition from action selection. Any further collection requires separate authorization. Campaign 2 and Phase 3 remain closed.
 
 ## Campaign 1 · Functional player
 

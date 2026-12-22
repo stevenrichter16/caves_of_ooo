@@ -182,3 +182,23 @@ Median inference 18.62 s and view age 18.77 s. RGB changed before 13/60 presses.
 ## What the two worlds add
 
 There were two independent starts and 120 choices. The 84 movement results and 25 ineffective extra skill activations illustrate why input frequency alone cannot identify a stall. Both worlds showed an expired reminder, neither showed a chosen journal path. The first provided the only aim sequence. Direction selection after a stall happened twice in the same encounter. Neither direction found a target. The second offered a different control repeatedly but never showed an attempted sign or crop interaction. No observed inspection initiated two relevant follow-ups. There was no demonstrated self-selected pursuit, intentional experiment or transfer to a new setting. Different worlds cannot estimate a treatment effect.
+
+## Decision for independent review
+
+**Recommend a limited follow-up before Campaign 2.** The controlled change probes never distinguished a new control from motion alone. A plausible direction response in the game can still be an attempt to keep moving. Neither world established a self-selected pursuit. Keep these deficits visible before adding personality.
+
+| Area | Verdict | Evidence and boundary |
+|---|---|---|
+| Engineering | Ready for review within the tested setup | The fixture replays on two platforms. The Mac verifies the retained isolation evidence, input delivery and original archive. Save waits occurred in play. Synthetic failures exercised the timeout and blocking-effect rules. Two existing worker tests failed under stubs. |
+| Player | Limited | The player can enter a mode, supply a direction, leave a repeated action and travel. Narrow probes can read controls. All three extended repetitions of 1 occurred in one world. The results of the weather probes and timber choices leave recognition of changed controls unresolved. |
+| People | Untested | No observations of human players, no independent observer agreement and no basis for a claim about enjoyment, confusion or frustration. |
+
+| Observed result | Decision |
+|---|---|
+| History truncation sometimes changed the response. Two-image C, Q and F5 matching persisted with no keys. | Preserve unrestricted input and full context. Test a fresh stationary prompt alongside useful repeated travel before changing the default. |
+| A temporary reminder disappeared. Other controls remained available and the same key still opened the journal in the timing control. | Keep the private pre-press check. Test refresh where the actual control changes before considering a timing intervention. |
+| Both timber probes could read the mode. Both corresponding choices repeated C. Extra text did not yield a consistent gain. | Investigate selection separately from reading. Keep normal bearings, fast journal access and weather. |
+| Exact liquid checks passed, including direct use of the last measure. One empty-tile default closed a door. | Retain the separate shortcuts and fast path. The next control needs a verified departure with the player stationary on ordinary ground. |
+| No approved second model and no independent ambient variation. | Leave both comparisons open. Neither alone decides this gate. |
+
+**Smallest discriminating follow-up, subject to authorization.** Use a new development encounter with a clean first prompt. Match an onset pair to a persistence pair with the same final screen, history and seed. Change only the earlier prompt state and verify the regions. Include a measured motion-only control. Use one silent choice and one separate change question per pair. Preserve uncertainty. If control recognition succeeds but selection still fails, test last-input removal against an effective movement control. A new unassigned interactive trace would still be needed for pursuit. Do not spend the remaining reservations to run these tests.

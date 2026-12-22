@@ -1,6 +1,8 @@
-# Phase and acceptance ledger · v1.14 · 2026-12-22
+# Phase and acceptance ledger · v1.33 · 2026-12-22
 
-[Complete versioned specification](Caves-of-Ooo-Player-Simulator-Agent-Prompt.md) · [decisions](Architecture-Decisions.md) · [review](README.md#independent-review-prompt)
+[Complete versioned specification](Caves-of-Ooo-Player-Simulator-Agent-Prompt.md) · [decisions](Architecture-Decisions.md) · [Campaign 1.5 decision](Campaign-1.5-Findings.md#decision-for-independent-review) · [independent review](README.md#independent-review-of-campaign-15)
+
+**Campaign 1.5 stopped for independent review.** Jump to [G3](#v133--g3--passed-for-review-advancement-deferred) or the [revision list](#campaign-15-revisions). The entries below preserve the status and next steps at each earlier checkpoint. All live assignments are closed.
 
 ## Campaign 1 · Functional player
 
@@ -116,7 +118,7 @@ The well was covered once under operator guidance. No spontaneous well, Tally or
 
 ## Campaign 1.5
 
-The [guide](Campaign-1.5-Player-Simulator-Implementation-Guide.md) extends the campaign sequence between Phases 2 and 3. The original checkpoints above remain unchanged.
+The [guide](Campaign-1.5-Player-Simulator-Implementation-Guide.md) extends the campaign sequence between Phases 2 and 3. The original checkpoints above remain unchanged. The owner confirmed Campaign 1 review and authorized this interlude. See [G3](#v133--g3--passed-for-review-advancement-deferred) for the final decision.
 
 ### v1.9 · A · passed
 
@@ -243,3 +245,71 @@ The second visible review preceded the private join. The sign and crop labels we
 See [observed opportunities](Campaign-1.5-Findings.md#ordinary-play--second-world). The two worlds show valid travel and an occasional directional response. Neither establishes a self-chosen pursuit or reliable recovery. No further starts. Next verify `sh Review/offline.sh --recordings` after publishing the one-time local index.
 
 The pinned historical checks and byte-for-byte report comparison passed again. A3 inventory unchanged, 683,434 entries, 671,956 files, 21,886,415,323 logical bytes and SHA-256 `667853b70a939c0b904bce59072563afbcb71fcadd66fa8b95bcfa1c7d9ab591`. [Reproduction](Campaign-1.5-Baseline.md#read-only-reproduction). The ten-hour archive remained outside the audit.
+
+### v1.32 · G1 and G2 · passed
+
+Runner and verifier frozen at `57731ba30e3d663e9368b241459d7ed3f089ecea` for the index, after the two collection starts at `18aba9ce14101db66a739a8ce4763718bf0ee726`. Plan `641345f8141543ffb7a72cb002e8100f493e845b4d275884b63cc45da6d1ad23`. All ten allocations closed. See [protocol](Campaign-1.5-Protocol.md) and [command list](../README.md#campaign-15-evidence-on-the-recording-mac). The standalone campaign report covers F3 only. Use `sh Review/offline.sh --recordings` for both the historical water control and whole pilot ledger.
+
+| Limit | Allocated | Measured or charged |
+|---|---|---|
+| 640 decisions | 639 | 617 used. 25 isolation batches, 140 measurement batches, 180 well batches, 152 fresh static requests and 120 autonomous decisions. The silent well action is included once. |
+| 320 local calls | 285 | 273. 152 static including two rejected, 1 silent well, 120 autonomous. No replacement calls. |
+| 2,621,440 reserved tokens | 2,334,720 | 2,236,416 reserved against calls. 628,284 input and 3,849 output measured, 632,133 total. $0 provider cost. |
+| 14,400 assignment seconds | 14,000 | 4,665.60 s summed over closed allocations including builds. Excludes development and offline analysis. |
+| 96 GiB build allowance | 90 GiB | Six applications in separate domains. Five retained source exports. All six checks covered 2,146 game script and assembly files each. |
+| 8 GiB run evidence allowance | 6,464 MiB | `study-v15` 398,473,871 and `pilot-v15` 94,545,045 logical file bytes. The full pilot root, including isolation, retained builds, import cache and recordings, uses 30,355,068,754 logical bytes, about 30 GiB in allocated blocks. |
+
+Private source and output at `~/coo-verification/player-simulator-v15/`. The local verification workspace uses approximately 1.2 GiB and the pre-existing inference files 6.5 GiB separately. The 469 live driver batches across isolation, operator sessions and autonomous play all settled. Four saw save work. No observed live blocking-effect wait. Fake-clock tests cover unresolved effects, overlaps, late and ambiguous events. The guide and the held-out family remain unchanged.
+
+The local `study-v15/catalog/index.json` has 590 rows. Static trials account for 150 valid fresh replies, two rejected replies, eight exact reuses and four unexposed exclusions. The 426 live rows include 415 Unity virtual keyboard batches, eight captures and three pauses. The index excludes the isolation sequence and the startup and closing batches, which have their own receipts. Trial-level rows link by assignment, parent, condition, run, step and batch where applicable. Observer and control declarations are separate from measured results. A pre-publication rebuild and the subsequent guarded read-only check matched. The 21 individual checks also passed, including both water scorers, the five group verifications and reviews, both replays and delivery audits, and the campaign report.
+
+| Private evidence | SHA-256 |
+|---|---|
+| Local catalog JSON file | `bc9cf8d3c860bdb2a70d3e407315747e947a164263ec85ff8dc7c82ea334c76f` |
+| Canonical reconstructed data | `93d3ec02026a014ce2b620972b36e3934ea331fae85b7344f1678c57fc23b3ef` |
+| Local catalog HTML | `8be4a5ccada9a534f46a1f4d7d089199aa58c034c927c1487ea2dc9b5199d9dc` |
+
+Offline browser verification passed for local image loading, paired jumps, withheld images, unavailable rows, hidden investigator fields and narrow screens. All four accelerated clips decoded without errors. These are convenience exports. Original source and player PNGs, receipts and timestamps are authoritative. These checks do not authenticate the account owner or provide independent observer ratings.
+
+### v1.33 · G3 · passed for review, advancement deferred
+
+**Recommend a limited follow-up.** A–D passed. E remains partial. F completed the seven checks and both starts with partial behavioral support. G closes the protocol and evidence package. Independent review remains pending. The [frozen criteria](Campaign-1.5-Player-Simulator-Implementation-Guide.md#g3-apply-the-review-gate-and-stop) have not changed.
+
+| Verdict | Strongest support | Limitation |
+|---|---|---|
+| Engineering ready for review | Both platforms passed 155/155 tests, 8/8 original commands and 2/2 additional pilot commands. Final Mac rerun also passed both private checks. Campaign 1 inventory and reports matched. | No live blocking-effect timeout. The standalone worker harness retained two existing failures. A remote reviewer lacks the private recordings. |
+| Player capability limited | In a01 a direction resolved an active mode four times. Two resolutions followed ineffective repeats. All 59 Right presses in a02 moved. | Six distinct controlled probes abstained. The final 18 extra presses in a01 left the mode unresolved. Neither start established self-selected pursuit or adaptation to a new opportunity. |
+| Human validity untested | The investigator classifications can be checked against the original images. | No independent ratings or human players. No prediction of motivation or enjoyment. |
+
+First missing contrast is controlled recognition of changed input options against motion alone. See [the smallest next test](Campaign-1.5-Findings.md#decision-for-independent-review). No further sampling or gameplay. Keep historical and pilot data separate. Start with the [visible sequences](README.md#independent-review-of-campaign-15), then run `sh Review/offline.sh` and, on the recording Mac, `sh Review/offline.sh --recordings`. Preserve any reviewer disagreements separately. Campaign 2 requires new authorization.
+
+### Campaign 1.5 revisions
+
+The incoming [guide](Campaign-1.5-Player-Simulator-Implementation-Guide.md) was the sole change from `44f97b15edd2287aec20126d7d107c7b82961da0` to `3d4c5acdf905721292c660ee0df4b358394a2cdd`. The table ends with the last F3 record before this documentation handoff. To include the handoff itself, run `git log --reverse --format="%H %s" 3d4c5acdf..HEAD -- .` from Tools/PlayerSimulator at the review tip.
+
+| Checkpoint | Commit |
+|---|---|
+| Pin Campaign 1.5 review and reproduce Linux replay, timing and archive evidence | `1a715a9f09e73672ad9878a807b1dd41f2e82d27` |
+| Verify recorded PNG bytes and exact RGB transforms independently on Linux and macOS | `79b2adadb29b6c1538072b7081309208e53668f2` |
+| Quarantine unsettled input, measure the dispatch frame and require new isolated launch proof | `0c5578406e03069a4fd3c0b767fe571c36cc093d` |
+| Charge scripted isolation and failed attempts to one bounded pilot ledger | `9cf13c9c2d09c298435cec07e66ad32984ec8f82` |
+| Verify the five-launch isolation sequence and prove timeouts survive a clean shutdown | `892104a3d94402b7c5bc08099faa62c3d657d879` |
+| Separate interest, viewport and context windows while preserving all recorded requests | `63ad4301ed9e3b137a7ffb08bb6e18eba3a631d7` |
+| Add a versioned paired trial runner with deterministic assignments and offline verification | `adf3c191b75ae935a5f0e31325531b551be7e946` |
+| Freeze Campaign 1.5 contrasts and verify each pre-choice launch and batch | `711ade07b9a2e9886bab068c1f0013382e1ad2f5` |
+| Add bounded scripted timing and reversible presentation measurements after 72 static choices | `13f93cebcda482f061312e786cdd7ac958553ebe` |
+| Verify isolated cue mock-ups and seal private paired ratings with replayable links | `4a96c2d07a0983aaa0f088c460bafffad3f1f283` |
+| Qualify rain experiments with exact scene checks and record the history and cue comparisons | `614c9631bb5a4a9eddbbefaae9e4de42c324d32c` |
+| Link trial ratings to raw screenshots and retain the negative rain and control results | `b45e26d4f2e0ee4d9f06dda2bb4dc169e720caa3` |
+| Close E with the timed refresh results and the missing model comparison | `637656d3aceecb9a87c9ccf05ca385b70ca339bf` |
+| Freeze the multi-vessel water plan and test each transfer boundary before live play | `88bfb7ed74ce0ac24d8b66876030158834c5c0b3` |
+| Separate declared well controls from a single uncoached local decision | `00aace00f7e5ebe11428e166f32fdfd9944595ef` |
+| Reconcile six water comparisons and preserve the independent move and doorway qualification | `872e8300a0aa265db26bc8aeaf973fa38c38a236` |
+| Verify worker counterfactuals and seal the two exemplars per capability before inference | `e62642566b0dac02dc3d56e7a94b96c0ab2ba2a7` |
+| Bind both ordinary starts to the shared plan and flag alternating choices only in review | `4e0fcae4a7bd0825ead88b53969740310ec1e03f` |
+| Report seven capability checks and verify rejected model replies without retrying | `18aba9ce14101db66a739a8ce4763718bf0ee726` |
+| Link private decisions to exact submitted views and review the first uncoached start | `50c14449275ab7822a64bfd9474789d8d963e843` |
+| Make the independent offline verification sequence repeatable on Mac and Linux | `c8f8478a550605def7213e5f8de7bb61bdc05e98` |
+| Distinguish last-key agreement from useful responses in the private review | `57731ba30e3d663e9368b241459d7ed3f089ecea` |
+| Prepare the independent review and narrow the timber reading to the generic prompt | `c5c563014a2ff12d0a28bb1a007f16d29a001a82` |
+| Close both autonomous starts and document verified motion and missed opportunities | `265d1b5eaafe6b609ec86386af9941984ae7edeb` |
