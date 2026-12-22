@@ -97,6 +97,7 @@ class Budget:
 
 
 def dry_plan(cfg, profile, limit, guided=False, layout="combined"):
+    require(cfg["campaign"] != "fixture-demo", "fixture campaign is read-only")
     require(layout in LAYOUTS and (not guided or layout == "combined"), "invalid request layout")
     require(
         profile in cfg["profiles"]
@@ -222,7 +223,8 @@ def assignment(parent, plan, run_id):
 
 def play(cfg, plan, guided=False):
     require(
-        plan["config"] == cfg
+        cfg["campaign"] != "fixture-demo"
+        and plan["config"] == cfg
         and plan["mode"] == ("guided" if guided else "silent")
         and (guided or "study" not in plan)
         and 0 < plan["max_decisions"] <= cfg["guided_max_decisions" if guided else "max_decisions"],

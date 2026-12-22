@@ -64,3 +64,9 @@ Reconfirmed at 75334f111. All 52 tests passed. Both live reports reproduced with
 | life-4759a47900af45e389ec1b256cc43ff8 | eedd0a41b | 323406625 | Independent broad livelihood interest, 1024×640. Q opened and closed the empty log three times. Tab in the world opened Pause. 60 F5 presses, same game tick. |
 
 The first session gives a specific uncoached interaction, a visible result and a distinct response. The second is a useful negative case. [Observed sequences, source checks and alternatives](Findings.md). The exploratory layout registered at 4d6a89524 remains separate. Phase 2 test 2.1 passed for offline fixtures and the sealed baseline timelines. Test 2.2 still needs a live control.
+
+## v1.5 · Evidence review before the guided control
+
+At acbdbecca, 71 offline tests passed. Two baseline lives reproduced under network, process launch and report-write denials. The observer files withheld all 634 private links verified across the two reviewed replays. The uncoached lives used 396,328 input tokens and 2,291 output tokens in total. The 162 reservations through these two lives include the first technical failure and the separate synthetic preflight. The extra layout trial is still running at this checkpoint.
+
+The build audit at 063fe5d9e verified both isolation apps and separately the failed and two completed baseline builds against the pinned 2,146-file script inventory. The new launch fakes check a missing background receipt, changed binary, wrong PID, lost lease and foreign executable. A late model response withheld at budget expiry can be replayed without credit for an input.

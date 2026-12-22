@@ -28,6 +28,23 @@ python3 -m player_sim validate --plan plans/heldout.json --fixtures-only
 
 Use a clean checkout on macOS Apple Silicon with Xcode command line tools, a licensed Unity 6000.3.4f1 with Mac support in the Hub default location, the pinned Git objects, and a logged-in graphical session. Allow room for new builds, private trials and the model. The runner refuses to attach to an existing player. It creates a separate application, preferences domain and saves for each new life. Initial asset import may take several minutes. All five isolation launches must succeed before live play.
 
+The default campaign is `functional-v1`. On the recording Mac, keep that archive intact. For a separate future playtest create an unused campaign name in a local copy of the config, then append `--config .local/trial.json` to the run and replay commands and use the new name for reporting. This example creates the file exclusively and prints the effective settings without launching anything.
+
+```sh
+mkdir -p .local
+python3 - <<'PY'
+import json, uuid
+from pathlib import Path
+cfg = json.loads(Path("configs/local.json").read_text())
+cfg["campaign"] = "trial-" + uuid.uuid4().hex
+with Path(".local/trial.json").open("x") as output:
+    json.dump(cfg, output, indent=2)
+PY
+python3 -m player_sim run --scenario opening --profile curious --mode silent --max-decisions 80 --config .local/trial.json --dry-run
+```
+
+The following live commands use the default configuration for a new installation. Run the isolation check before any live model session.
+
 ```sh
 python3 -m player_sim isolate --config configs/local.json --scripted --live-game
 ```

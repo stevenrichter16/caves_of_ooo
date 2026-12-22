@@ -12,6 +12,10 @@ from player_sim.storage import Refused, append, config, read, rows
 
 
 class TestBudget(unittest.TestCase):
+    def test_fixture_campaign_cannot_receive_live_assignments(self):
+        with self.assertRaisesRegex(Refused, "fixture campaign"):
+            dry_plan(dict(config(), campaign="fixture-demo"), "curious", 5)
+
     def test_build_and_decision_capacity_before_server_or_game(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d).resolve()
