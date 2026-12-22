@@ -367,3 +367,10 @@ The cue in [the air](Reed/Roam01-homeair.png) connected beautifully to what I sa
 
 * [F1 on being struck as seventh](Reed/Roam03-seventhpreview.png) explained the terrain instead of the action. The only clue at first was [the small gold mark](Reed/Roam03-seventhplace.png), easy to miss but rewarding to find. [F1 for resealing](Reed/Roam03-resealpreview.png) by contrast gave the physical sequence and a cost.
 * [Stand still](Reed/Roam03-palelook.png) plus the log [hears you again](Reed/Roam03-palequiet.png) taught a tactic I needed within seconds. [Overlapping reports](Reed/Roam03-hushagain.png) from several animals felt appropriate here. [Manual equip](Reed/Roam03-torchrighthand.png) said fist in each hand though [both occupied](Reed/Roam03-handsactually.png). [Replacement](Reed/Roam03-torchplaced.png) still says fist but does identify what will come off.
+
+### Quiet bell, Cinderhold · 5A
+
+* After reentry [Nemm](Reed/Roam03-bellmuffled.png) still says buy clay and check the coil. [Menu](Reed/Roam03-bellhere.png) offers the same work. [Examine](Reed/Roam03-bellpersists.png) confirms the quiet clapper is already fitted. Match the speech to the hardware.
+* [Snake](Reed/Roam03-cindershop.png) repeats the guest-oath lesson about accidental attacks. I could see blood and then read that I broke Calm. I had no warning on the way in. Preserve deliberate attacks.
+* [Sael at the shrine](Reed/Roam03-saelmine.png) describes a cart at a storehouse and looks toward a distillery. [Kess](Reed/Roam03-kessdenies.png) offers “And if his no is a no?” which sent me back to [his greeting](Reed/Roam03-kessno.png) twice. The [pruning writ](Reed/Roam03-pruneletter.png) cites a posted date I couldn't find. I can't tell when delay matters. Several old quest rows alone don't tell me where to return.
+* [Workshop verge](Reed/Roam03-minearrow.png) prompted a real new plan despite looking like descent. Learned how to get the box only after possessing timber. [14 actions at the counter](Reed/Roam03-cindercounter.png) with duplicate cudgels ahead of chat. The [trade preview](Reed/Roam03-offer5.png) saved my water. Surface the same fill marks while selecting.
