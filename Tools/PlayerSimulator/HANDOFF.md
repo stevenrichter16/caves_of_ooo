@@ -11,3 +11,5 @@ At 221ad7493, both builds succeeded. The first startup and inputs reached turn 2
 The 77feec252 run confirmed background policy and normal startup, but the on-disk preferences lagged clean exit by about four seconds. A separate scripted cold probe on that exact identity then matched all recorded fields and the complete save digest. Add a bounded wait for missing preferences and refuse an actual mismatch. The full five-launch test must still pass.
 
 At c716a4738 all five launches are covered by a fake. The previous physical run had completed the first checkpoint but hit a ledger argument collision. Full synthetic provider-to-bridge tests also caught a voluntary stop preceding the shutdown batch. Keep a voluntary stop separate from an operator shutdown. The replay viewer and 29 offline tests now cover these cases. Fresh isolation rerun registered.
+
+Phase 0 passed at c716a4738. See [v1.1](Docs/Phase-Ledger.md#v11--phase-0-passed). Rechecked all 25 bridge completions. 29 tests pass. Next run the two fresh silent lives from the README. No human claims.

@@ -30,3 +30,9 @@ Use the first eligible opportunity per independent start, track repeats separate
 | Research platform | 8 experiments, 9 calibration, 10 packaging | after 10 |
 
 All deferred. Independent review and approval required after Phase 2. Human validity untested.
+
+## v1.1 · Phase 0 passed
+
+Game e7eeaf9f8 · launcher c716a4738 · local proof under ~/coo-verification/player-simulator-v1/iso-1d157bb156c547ceac3c2b2b037f4e38/results.jsonl (SHA-256 c3c3ce5735f9b8fa9914d15956d9f911e0159c5360c46c70616b06a22943dc7f). The README isolate command completed with no inference. Test 0.1 passed, including the full five-launch fake. Test 0.2 passed. 25 original bridge completions independently joined at 9c1f60988. A Duelist on seed 321391095 and B Breaker on seed 321413916 each went from turn 10 to 20 via Period. Both saved with F5. Cold A, B, A all matched the expected game, character, inventory, settings, location, hotbar slot and turn. Each verified an unchanged stopped sibling and both preference and fallback discovery. The two cold A views matched. Full paths, launch IDs and captures are in the private ledger.
+
+The failed export, legacy-folder refusal, missing mute and native focus attestations, delayed preferences and first ledger write failure remain private preflight/iso trials. None supplied behavioral evidence. The shutdown log includes a ComputeBuffer cleanup warning. No change to gameplay.
