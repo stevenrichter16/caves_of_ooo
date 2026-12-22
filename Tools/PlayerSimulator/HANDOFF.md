@@ -1,6 +1,8 @@
 # Campaign 1 · Phases 0–2
 
-Pinned game and initial checkpoint e7eeaf9f8. Dedicated feature/player-simulator. Source review and registration complete. No live claims, cost or review yet. [Ledger](Docs/Phase-Ledger.md) tracks open gates. Next run the fake driver checks with `python3 -m unittest discover -s tests`.
+Pinned game e7eeaf9f8 on feature/player-simulator. [Ledger](Docs/Phase-Ledger.md) tracks open gates. At a51f171e8 Phase 0 passed, Phases 1 and 2 are partial and independent review is pending. The first silent game at 8a91318a8 is in progress. The prior Metal failure and one synthetic image preflight stay separate from behavioral evidence. All inference is local at zero provider cost. From the installed package, the next safe command is `python3 -m player_sim audit-isolation --offline`.
+
+## Earlier trials
 
 Transport milestone after cb86393e8. Ten offline tests pass, including late receipt reconciliation without dispatch, incomplete snapshots, stale preferences and path/lock refusals. Build ownership and cold resume still need live checks.
 

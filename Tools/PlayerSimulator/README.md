@@ -34,15 +34,16 @@ python3 -m player_sim isolate --config configs/local.json --scripted --live-game
 
 Use `python3 -m player_sim audit-isolation --offline` to recheck an existing local proof. It verifies the original launch, keyboard, screenshot and checkpoint files for all five runs. It does not start a process, read current preferences or inspect a live save. The launcher records a sibling digest and requires a match before completing each trial. An offline audit cannot repeat that real-time check.
 
-The only live backend is local, pinned Qwen3-VL 8B Instruct via Ollama 0.40.25. The service needs the exact model digest in [local.py](player_sim/local.py). Configure a dedicated model store and loopback port. Do not repoint a shared server. In a separate terminal with this CLI on PATH run the following.
+The live baseline is local Qwen3-VL 8B Instruct Q4_K_M via Ollama 0.40.25. The service needs the exact model digest in [local.py](player_sim/local.py). Use a dedicated model store and loopback port. Do not repoint a shared server. The following example uses the existing private installation on this Mac. On a new machine, install the matching Mac CLI and its libraries under `$P/cli` first. The tested Darwin CLI archive has SHA-256 `156f23311c9c6fe4c103f9f8dcbb9333856993d670991ab77205cfe23eadd988`.
 
 ```sh
-export OLLAMA_HOST=127.0.0.1:19571 OLLAMA_NO_CLOUD=1 OLLAMA_NUM_PARALLEL=1 GGML_METAL_TENSOR_DISABLE=1
-export OLLAMA_MODELS="$HOME/coo-verification/sim-inference-d217/models"
-ollama serve
+P="$HOME/coo-verification/sim-inference-d217"
+env -i PATH="$PATH" HOME="$P" TMPDIR="$TMPDIR" OLLAMA_HOST=127.0.0.1:19571 \
+  OLLAMA_NO_CLOUD=1 OLLAMA_NUM_PARALLEL=1 OLLAMA_KEEP_ALIVE=90s \
+  GGML_METAL_TENSOR_DISABLE=1 OLLAMA_MODELS="$P/models" "$P/cli/ollama" serve
 ```
 
-If the approved model is absent, fetch the weights once in another terminal using `OLLAMA_HOST=127.0.0.1:19571 ollama pull qwen3-vl:8b-instruct`. A different tag digest fails closed. There is no cloud fallback. The chosen server must be trusted. Do not run an HTTP forwarder on this port. Each request contains a neutral instruction, optional broad interest, public key grammar, at most eight recent inputs, one previous full frame when available and the current frame. Each application runs alone. Ctrl-C ends the runner and requests shutdown of its verified child. Keep failed runs for review.
+If the approved model is absent, fetch the weights once in another terminal with the same `P` using `HOME="$P" OLLAMA_HOST=127.0.0.1:19571 "$P/cli/ollama" pull qwen3-vl:8b-instruct`. A different tag digest fails closed. There is no cloud fallback. The chosen server must be trusted. Do not run an HTTP forwarder on this port. Each request contains a neutral instruction, optional broad interest, public key grammar, at most eight recent inputs, one previous full frame when available and the current frame. Each application runs alone. Ctrl-C ends the runner and requests shutdown of its verified child. Keep failed runs for review.
 
 ```sh
 python3 -m player_sim run --scenario opening --profile curious --mode silent --max-decisions 80 --live-game --live-model

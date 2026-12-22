@@ -36,3 +36,15 @@ All deferred. Independent review and approval required after Phase 2. Human vali
 Game e7eeaf9f8 · launcher c716a4738 · local proof under ~/coo-verification/player-simulator-v1/iso-1d157bb156c547ceac3c2b2b037f4e38/results.jsonl (SHA-256 c3c3ce5735f9b8fa9914d15956d9f911e0159c5360c46c70616b06a22943dc7f). The README isolate command completed with no inference. Test 0.1 passed, including the full five-launch fake. Test 0.2 passed. 25 original bridge completions independently joined at 9c1f60988. A Duelist on seed 321391095 and B Breaker on seed 321413916 each went from turn 10 to 20 via Period. Both saved with F5. Cold A, B, A all matched the expected game, character, inventory, settings, location, hotbar slot and turn. Each verified an unchanged stopped sibling and both preference and fallback discovery. The two cold A views matched. Full paths, launch IDs and captures are in the private ledger.
 
 The failed export, legacy-folder refusal, missing mute and native focus attestations, delayed preferences and first ledger write failure remain private preflight/iso trials. None supplied behavioral evidence. The shutdown log includes a ComputeBuffer cleanup warning. No change to gameplay.
+
+## v1.2 · Before private reconciliation
+
+| Gate | Status | Verification |
+|---|---|---|
+| 0.1 and 0.2 | passed | At f18b7e889, `audit-isolation --offline` joined all 25 original batches with the five lifecycle records, views and two complete snapshots. |
+| 1.1 | passed | At a51f171e8, 38 offline tests include canaries, a synthetic end-to-end life, delayed and lost feedback, key IDs, unsafe inputs and changed request, sampling, seal or original keyboard receipts. |
+| 1.2 | partial | First technical start quarantined before choice one, clean retry in progress. The second independent assignment and both offline checks remain due. |
+| 2.1 | partial | r07 scored with intent unknown. Synthetic tests cover a missing receipt, a contradicted charge, concurrent and delayed effects, a pre-action-only recorded probe and same-vessel checks. Live observer and reconciliation remain due. |
+| 2.2 | partial | [Guided comparison](../plans/well.json) registered with digest 8450ef51fe3d3e488fd484fc72d77ab8df2470aafc88abe37c5e9c9fd566a3af. No live evidence yet. |
+
+The failed Metal launch and one synthetic preflight each reserved one provider call. Neither contributes a choice. Both count against the aggregate budget. A preflight uses its own ID outside the player roster. Only two silent assignments are registered. The comparison uses a separate guided assignment with no model. No claim about profile effects or agreement with humans.
