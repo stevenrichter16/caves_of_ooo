@@ -131,7 +131,7 @@ g05 supplied 14 distinct pre-choice contexts. Twelve valid silent inputs, two ma
 
 | Capability | Two silent choices | Independent observations | What remains unsupported |
 |---|---|---|---|
-| Follow a sequence | Both timber bearings elicited C again. 0/2 compatible. | Both named the required direction and underfoot alternative. | No menu or harvesting by these copies. The model can report the instruction yet select the initiating key in free play. |
+| Follow a sequence | Both timber bearings elicited C again. 0/2 compatible. | Both said to choose a direction or look underfoot with the period key. Neither named a particular bearing. | No menu or harvesting by these copies. The model can report the instruction yet select the initiating key in free play. |
 | Navigate context | Q twice. Both legal exits, 0/2 internal navigation. | One abstention, one Q. The latter works as an exit and is also visible in the earlier log. | No evidence of seeking Learn. A goal-directed path was never assigned. |
 | Interpret cause | N with the receipt omitted, invalid double E with it shown. | Without the receipt the answer mentioned saving and the gate without addressing the order. With it the answer reported the handover for five drams. | No valid paired action contrast. Reading a transaction cannot explain why the rabbits survived. |
 | Recover | Space after repeated C, Down after continuous travel. | A wall hit was wrongly described as new and as damage to the player. The log was already present and HP stayed full. On travel the copy identified the terrain change but called rain dry. | Space does not resolve the mode. Continuation is plausible travel. The latter combined request used an original turns-layout source, an exploratory control. |

@@ -1,5 +1,15 @@
 # Starting player simulator development with Codex
 
+## Independent review of Campaign 1.5
+
+Stop at this review. Campaign 2 needs separate authorization. The historical kickoff below describes the original development workflow.
+
+1. On the recording Mac, inspect the two `visible.html` files under `~/coo-verification/player-simulator-v15/pilot-v15/life-*/`. Inspect the former guided and ordinary recordings in `~/coo-verification/player-simulator-v1/functional-v1/` the same way. Keep your own notes separate. Mark first opportunities, changed controls, apparent progress, unsuccessful attempts, later responses and any uncertainty before reading the builder's interpretations.
+2. From Tools/PlayerSimulator with the [installed environment](../README.md#install-and-verify-offline), run `sh Review/offline.sh` on either platform. For a local review add `sh Review/offline.sh --recordings` as a second command. Reproduce the [historical checks](Campaign-1.5-Baseline.md#read-only-reproduction) at their own revision. Keep all raw output local. No launch, sampling, resealing or report generation is part of this review.
+3. Inspect the private isolation records, pre-key images, dispatches, releases and results. Compare water by item ID and exact target after **every** selection, preview, cancellation and commitment. Check whether the operator and target stayed in place. Use the [review catalog](../README.md#campaign-15-evidence-on-the-recording-mac) to compare the unassigned response with the declared ones.
+4. Try to disprove an interpretation. Compare the same origin and sampling seed with just the key history removed. Then keep the shorter history and change only the earlier image. Check the older hint and the current prompt separately. A different key has no measured consequence in a static trial. Look for useful repeats and progress elsewhere in both ordinary lives. Do not count multiple draws on one picture as independent worlds.
+5. Read the [findings](Campaign-1.5-Findings.md), [ledger](Phase-Ledger.md#campaign-15) and [handoff](../HANDOFF.md). Report contradictions, excluded or unavailable data and what could not be verified. Apply the [review criteria](Campaign-1.5-Player-Simulator-Implementation-Guide.md#g3-apply-the-review-gate-and-stop) separately to engineering, behavior and human validity.
+
 Use one dedicated development chat for the simulator and a separate read-only review chat. Keep the ongoing Caves of Ooo agent in its own checkout. The first deliverable is a short, replayable session in which an uninformed AI player makes its own choice, sees the result and responds.
 
 ## Start here

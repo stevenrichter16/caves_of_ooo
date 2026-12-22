@@ -229,3 +229,7 @@ From `50c14449275ab7822a64bfd9474789d8d963e843`, added `sh Review/offline.sh` fo
 ### v1.29 · G2 · repetition cross-check passed
 
 Read the exact retained inputs and any question from the verified request. Compare each choice in g01 against the last action in its origin, including withheld history. The [descriptive matches](Campaign-1.5-Findings.md#how-often-did-a-choice-match-the-last-key) are separate from the frozen rubric. No additional responses. All 12 comparisons per registered contrast were scorable. A missing prior action in the synthetic control produces zero eligible pairs. Both systems passed 155/155 Python checks, eight original commands and two additional pilot commands. A guarded preview linked 530 rows including a01 and exactly 22 assigned probe questions. Next check the second world after closure.
+
+### v1.30 · G2 · review preparation
+
+Added [visible-first review instructions](README.md#independent-review-of-campaign-15). The new code at `57731ba30e3d663e9368b241459d7ed3f089ecea` retains all 77 original Python method names in both 155-test sets. No skips. Verified the original fixtures, evaluation plan, Assets, keyboard shim, original specification and incoming guide are unchanged. Re-read both timber replies. They specified a direction or underfoot but supplied no particular bearing. That distinction is now explicit. A reviewer still needs to check the private interpretation on the recording Mac.
