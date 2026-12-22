@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 from make_fixture import fixture
 
+from export_replay import select_steps
 from player_sim import investigator, observer, replay, reports, viewer
 from player_sim.__main__ import execute, parser
 from player_sim.storage import Refused, atomic, canonical, read, rows
@@ -117,6 +118,18 @@ class Replay(unittest.TestCase):
             self.assertNotIn(field, public)
         self.assertIn(row["before"], public)
         self.assertIn(row["after"], public)
+
+    def test_movie_excerpt_cannot_skip_an_intervening_input_or_overwrite_the_full_cut(self):
+        timeline = [dict(step=i) for i in range(1, 6)]
+        path, clip = select_steps(timeline, [2, 4])
+        self.assertEqual(path, "replay-2-4.mp4")
+        self.assertEqual(clip, timeline[1:4])
+        self.assertEqual(select_steps(timeline, None), ("replay.mp4", timeline))
+        for bounds in ([0, 1], [3, 2], [4, 6], [1, 100000000]):
+            with self.assertRaises(Refused):
+                select_steps(timeline, bounds)
+        with self.assertRaises(Refused):
+            select_steps(timeline[:2] + timeline[3:], [2, 4])
 
     def test_missing_receipt(self):
         self.path.unlink()
