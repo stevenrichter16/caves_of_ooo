@@ -181,6 +181,31 @@ class Life(unittest.TestCase):
         with self.assertRaises(Refused):
             investigator.sources(run)
 
+    def test_clock_records_stay_separate_and_wrong_launch_fails(self):
+        answers = iter([dict(kind="tap", keys=["R"]), dict(kind="stop", keys=[])])
+        with self.environment(answers) as plan:
+            run = session.play(self.cfg, plan)
+        records = investigator.sources(run)
+        records[2]["clock"] = 10.1
+        records[2]["ui"] = "Normal"
+        info = dict(launch="canary", width=320, height=180, muted=True, batch=False, bundle="A")
+        desc = dict(game=self.cfg["game"], bundle="A")
+        m = dict(read(run / "manifest.json"), build=desc)
+        append(run / "launches.jsonl", event="start", info=info, build=desc, resume=None)
+        folder = new_dir(run / "investigator/canary")
+        atomic(folder / "input.2", dict(ui="Menu", tick=1, down=9.5, up=9.6))
+        items = [dict(batch=2, step=1)]
+        investigator.link_live(run, items, records, m)
+        evidence = items[0]["timing"]
+        self.assertEqual(evidence["ui_before_queue"], "Menu")
+        self.assertEqual(evidence["ui_after"], "Normal")
+        self.assertEqual(evidence["unity_capture"], 10.1)
+        self.assertEqual(evidence["key_ids"], ["canary.2.0"])
+        self.assertIn("presented_utc", evidence)
+        for edit in (dict(realized_seed=-1), dict(viewport=[1280, 800]), dict(starting_state="x")):
+            with self.assertRaises(Refused):
+                investigator.link_live(run, items, records, dict(m, **edit))
+
     def test_campaign_preserves_failed_retry_pending_and_missing(self):
         answers = iter([dict(kind="tap", keys=["bad"]), dict(kind="stop", keys=[])])
         with self.environment(answers) as plan, patch.object(reports, "ROOT", self.parent.parent):

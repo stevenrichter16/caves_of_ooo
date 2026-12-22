@@ -120,7 +120,15 @@ def playback(run):
     require(
         manifest["schema"] == 1
         and manifest["run"] == run.name
-        and manifest["exit"] not in ("incomplete", "quarantined"),
+        and manifest["exit"]
+        in (
+            "decision_limit",
+            "voluntary_stop",
+            "operator_stop",
+            "disk_limit",
+            "time_limit",
+            "inference_limit",
+        ),
         "incomplete or quarantined run",
     )
     stream, stopped = batches(run, manifest["viewport"])
@@ -133,6 +141,10 @@ def playback(run):
     if "config_digest" in manifest:
         require(
             manifest["config_digest"] == digest(canonical(manifest["config"]))
+            and manifest["evidence"] == ("guided" if guided else "live model")
+            and (
+                not stopped or manifest["exit"] == ("operator_stop" if guided else "voluntary_stop")
+            )
             and manifest["resources"]["calls"] == len(calls)
             and len(stream) - 2 + int(stopped) <= manifest["max_decisions"]
             and (guided or manifest["model_version"] == VERSION),

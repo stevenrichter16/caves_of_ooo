@@ -4,7 +4,7 @@ from itertools import groupby
 from statistics import median
 
 from . import observer, water
-from .storage import checked_id, file_hash, read, require, rows, safe
+from .storage import canonical, checked_id, digest, file_hash, read, require, rows, safe
 
 
 def audit_driver(run):
@@ -167,6 +167,53 @@ def timeline(sealed, records):
     return result
 
 
+def link_live(run, facts, records, manifest):
+    """Link the launch and the two independent clocks without subtracting across them."""
+    start = rows(run / "launches.jsonl")[0]
+    info = start["info"]
+    require(
+        start["build"] == manifest["build"]
+        and start["resume"] is None
+        and start["build"]["game"] == manifest["game"] == manifest["config"]["game"]
+        and start["build"]["bundle"] == info["bundle"]
+        and info["muted"]
+        and not info["batch"]
+        and [info["width"], info["height"]] == manifest["viewport"],
+        "manifest and actual launch differ",
+    )
+    if 1 in records:
+        require(
+            records[1]["seed"] == manifest["realized_seed"]
+            and digest(canonical(records[1])) == manifest["starting_state"],
+            "starting evidence mismatch",
+        )
+    folder = safe(run / "investigator" / checked_id(info["launch"]))
+    calls = {r["step"]: r for r in rows(run / "calls.jsonl")}
+    choices = {r["batch"]: r for r in rows(run / "decisions.jsonl") if r["event"] == "selected"}
+    for item in facts:
+        n = item["batch"]
+        choice = choices[n]
+        evidence = dict(selected_utc=choice["utc"], key_ids=choice["key_ids"])
+        if item["step"] in calls:
+            call = calls[item["step"]]
+            evidence.update(
+                presented_utc=call["presented"],
+                latency=call["latency"],
+                modeled_delay=call["modeled_delay"],
+            )
+        if choice["keys"]:
+            event = read(folder / f"input.{n}")
+            evidence.update(
+                ui_before_queue=event["ui"],
+                tick_before_queue=event["tick"],
+                unity_down=event["down"],
+                unity_up=event["up"],
+            )
+        if n in records:
+            evidence.update(unity_capture=records[n]["clock"], ui_after=records[n]["ui"])
+        item["timing"] = evidence
+
+
 def diagnostics(run, facts, manifest):
     """Flag repeated choices for review. No judgment about success or intent."""
     calls = rows(run / "calls.jsonl")
@@ -212,6 +259,8 @@ def examine(run, sequence):
     records = sources(run)
     facts = timeline(sealed, records)
     manifest = read(run / "manifest.json")
+    if "sha256" in manifest.get("build", {}):
+        link_live(run, facts, records, manifest)
     summary = dict(
         run=run.name,
         schema=1,
