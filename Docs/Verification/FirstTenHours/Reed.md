@@ -4,7 +4,7 @@
 
 Time below excludes the interval from sending an input to receiving the next view, breaks, outside tasks and writing. Private active.tsv records intervals from one view to my next decision with further deductions, zero after breaks or gaps over a minute. Inputs, full frames and player log in runs/Roam01 through ReedP and Roam02 from ReedQ. World ticks from receipts after play.
 
-| UTC Dec 21 | Active | Cumulative | World tick | Save |
+| UTC Dec 21–22 | Active | Cumulative | World tick | Save |
 |---|---:|---:|---:|---|
 | 20:03:58–20:11:17 | 5m32s | 0:05:32 | 10–240 | ReedA |
 | 20:13:08–20:20:44 | 5m44s | 0:11:16 | 240–1010 | ReedB |
@@ -24,6 +24,7 @@ Time below excludes the interval from sending an input to receiving the next vie
 | 23:11:13–23:19:17 | 6m22s | 2:06:20 | 19220–19750 | ReedP |
 | 23:20:24–23:32:59 | 7m59s | 2:14:20 | 19750–20800 | ReedQ |
 | 23:34:28–23:48:51 | 10m51s | 2:25:11 | 20800–23120 | ReedR |
+| 23:50:01–00:03:34 | 10m43s | 2:35:54 | 23120–24552 | ReedS |
 
 ### Four blades and a bottle
 
@@ -160,3 +161,9 @@ At 50,7 and 54,9, replaced two ripe roots with seamleaf and pitchpod, actually [
 * [Dovrek](Reed/Roam02-keeperdiagnose.png) made that drink sound like a mistake. Elveth [marked the First Tent](Reed/Roam02-travelwhere.png). [Told Torven about the Choir](Reed/Roam02-torvenchoir.png). Got [the manual](Reed/Roam02-wellrecords.png) and heard about [another salt problem](Reed/Roam02-poleproblem.png). Tempting to break open the very consignment I promised to return. I'd rather [check the books](Reed/Roam02-weighttwo.png).
 * [Spent my own sand](Reed/Roam02-keeperoffer.png) via Dovrek. [Color changed](Reed/Roam02-wmonroad.png). Missed the exact handoff prompt going back through familiar choices. Crossing the known road [a dive resolved](Reed/Roam02-greenwell.png) before my next look, [calmed it again](Reed/Roam02-wingagain.png). Keep these stretches shorter even when the road looks clear.
 * [Repaired](Reed/Roam02-greenread.png), [drank again](Reed/Roam02-wmwater.png). Bumped into the [slate](Reed/Roam02-wellstack.png) right there. [What she wrote](Reed/Roam02-lodging.png) was worth more than the [unchanged report objective](Reed/Roam02-slatelate.png). This was the right order for me. I had just made the water good again for the next traveler.
+
+## ReedS · The fifth knot
+
+* [Pressed Corvin](Reed/Roam02-corvinknot.png) with what I knew from Holt. [A promise](Reed/Roam02-corvinreveal.png), no visible change yet in [Petra](Reed/Roam02-petraafter.png). [Stoneskin](Reed/Roam02-blessed.png) for the walk. [Carrying her word](Reed/Roam02-wordtaken.png). Borrowed, studied and returned [all three](Reed/Roam02-villagechest.png) books. [Paid for rest](Reed/Roam02-wellrest.png).
+* [First Tent](Reed/Roam02-meetfirst.png). The same pair again, but now I could [lead the dives](Reed/Roam02-dancetent.png) and [spare both](Reed/Roam02-spareagain.png) at full HP. [Varrik](Reed/Roam02-wordheard.png) promised both sides a hearing. Then took [his own case](Reed/Roam02-firstissue.png). Found the [carrier](Reed/Roam02-swirl.png) by following a green face. She was [punching](Reed/Roam02-carrier.png) a [pacified eagle](Reed/Roam02-hostilewing.png). [Calm on her too](Reed/Roam02-calmcarrier.png) stopped the attempts for now.
+* [The fifth knot](Reed/Roam02-wisdomcord.png) connects the pursuer to his own obligation beautifully. [Reading alone](Reed/Roam02-cordtick.png) let me [report to Orrava](Reed/Roam02-waterkept.png). [Her version](Reed/Roam02-settlecord.png) assumed more than I'd done. [Level 5](Reed/Roam02-clanlog.png) and [Acrobatics](Reed/Roam02-learnacro.png). Two very different stories here. Keeping the bird and the carrier safe felt like my doing. Resolving the case didn't.
