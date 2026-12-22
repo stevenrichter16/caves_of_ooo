@@ -1,4 +1,4 @@
-# Phase and acceptance ledger · v1.7 · 2026-12-22
+# Phase and acceptance ledger · v1.8 · 2026-12-22
 
 [Complete versioned specification](Caves-of-Ooo-Player-Simulator-Agent-Prompt.md) · [decisions](Architecture-Decisions.md) · [review](README.md#independent-review-prompt)
 
@@ -91,3 +91,25 @@ The guided well control `guided-97538dc561df476294a19e3aa2ec6065` ran at fb452fe
 | 2.2 | passed | Visible movement at 63, contextual action at 66, intentional control at 71 and matching debit and credit at 73. See the findings for alternative interpretations and tests. |
 
 The isolation, build and campaign audits reproduced with writes, network sockets and process launches denied. 242 reservations include one failed call and one synthetic preflight. No provider spend. Playback uses recorded decisions. The combined baseline is frozen for independent review. Campaign 2 has not started.
+
+## v1.8 · Read-only review checkpoint
+
+At `1dfc9d3363acf1f0e7e4065339640d768504f165`, 77 tests passed from a clean installation. The eight documented commands succeeded against an empty home directory. All four recorded sessions replayed without inference. The recovered isolation and build audit files and campaign report match the archived copies byte for byte.
+
+| Record | Exact Git revision |
+|---|---|
+| Game and comparison base | `e7eeaf9f8b47b130c1f19697be3c66efb5d3509d` |
+| Scripted isolation | `c716a4738d2201d3bf486f98a1e33bf2ceaf1230` |
+| First call failed before input | `b3a161993d6b26cef71cd741b0d2dddcb77fb6b5` |
+| Neutral baseline | `8a91318a85d571c806b4f9e46d573119642c1683` |
+| Livelihood baseline | `eedd0a41bfc4d3dde4be1f8af8ddca9fb5760d3c` |
+| Experimental message order | `4d6a89524e55f1313312fd4ab27bb93dee8c58f3` |
+| Guided well | `fb452fec2fea4ff00b46e2f9809e1e726973e705` |
+| Findings and acceptance | `f6bbfb07daf2d34311a4b70dffb03ef8b8b933c8` |
+| Payment and observer checks | `2a7f68d88991015a1b5edb376dc49c851de10ef8` |
+| Historical isolation audit | `a2aa04af45687e8eb6360d4f48e7cfba9edbc967` |
+| Offline output and code checkpoint | `1dfc9d3363acf1f0e7e4065339640d768504f165` |
+
+Review tests exposed a synthetic zero or positive settlement misclassified as a payment and the possibility of substituting reviewed HTML for the visible-only file. Both now fail their positive checks. The historical audit also rejects a missing, altered or mixed isolation ledger and still works without access to current launch approval. Campaign replay verifies the earlier records without changing them. No code affecting the model request or Unity driver changed after recording the well control.
+
+The well was covered once under operator guidance. No spontaneous well, Tally or Halvra finding is claimed. The autonomous openings did not establish access to those opportunities. Their discovery rates are not evaluable. Tally's payment and separate probe are synthetic. Halvra remains pending. See [handoff](../HANDOFF.md) for the review order and exact commands.

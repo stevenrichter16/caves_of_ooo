@@ -71,3 +71,13 @@ python3 -c 'from player_sim import build_review as b, storage as s; print(b.scri
 ```
 
 The manifest uses SHA-256 file digests keyed by slash-separated paths relative to `Assets/Scripts`, then SHA-256 over canonical JSON. A future game revision needs a new pin. The scope includes `.cs`, `.asmdef` and `.asmref`. The export deliberately differs in editor integration, product, identifier, audio settings and launch support. The app tree check detects changes since build. It cannot prove behavioral equivalence to a shipping binary.
+
+## 013 · Historical evidence and launch approval
+
+A new isolation test can replace the current launch approval. For offline campaign review, look up the original five-launch ledger by the digest registered in every assignment. Check each manifest against the roster and reject missing, ambiguous or mixed proofs. The read-only lookup grants no launch permission. A new live player still requires current approval and cannot append to a campaign pinned to a different ledger. Use the recorded revision to reproduce its launcher fingerprint.
+
+Recompute the optional visible-only HTML as part of the read-only check. Mixing in the reviewed file would expose retrospective notes to the observer. Keep the original PNGs and event journals authoritative. For the synthetic payment case, require both a negative integer settlement event and the matching observed balance change. A zero-cost settlement, credit or unrelated debit cannot establish payment.
+
+## 014 · What to preserve at the review boundary
+
+Keep the combined two-image player as the default. Repeated actions with changing images occurred both while stationary in a direction prompt and while moving across areas. Avoid inferring a goal or adding a rescue policy based on repetition alone. The [well comparison](Findings.md#keep-chat-and-pour-separate-when-the-target-moves) shows why a visible preview and the final measured effect must also remain distinct. No historical solution, named mechanic or investigator result enters the player policy.

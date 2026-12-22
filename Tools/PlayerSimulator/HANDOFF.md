@@ -1,20 +1,43 @@
 # Campaign 1 · Functional player
 
-**Review status**  Phases 0 and 1 passed. Phase 2 remains open for the guided control. Work stops after Phase 2 for [independent review](Docs/README.md#independent-review-prompt). Human validity is untested. No personality, emotion, attention policy or learned behavior has been added.
+**Stopped for [independent review](Docs/README.md#independent-review-prompt).** Phases 0–2 passed the engineering gates. Human validity is untested. Phase 3 has not started. No live blocker remains on the recording Mac.
 
-The feature branch is `feature/player-simulator`. The pinned comparison base is `e7eeaf9f8b47b130c1f19697be3c66efb5d3509d` with Assets tree `e8d3cb0b13f968abce21103d8de7e8958db4ba6d`. Commit `acbdbecca` passed 71 offline tests. The [acceptance ledger](Docs/Phase-Ledger.md) records changes across versions. See [architecture](Docs/Architecture-Decisions.md), [findings](Docs/Findings.md) and the [complete original brief](Docs/Caves-of-Ooo-Player-Simulator-Agent-Prompt.md).
+The branch is `feature/player-simulator`. Compare the pinned game and starting baseline `e7eeaf9f8b47b130c1f19697be3c66efb5d3509d` with the verified code checkpoint `1dfc9d3363acf1f0e7e4065339640d768504f165`. The Assets tree is `e8d3cb0b13f968abce21103d8de7e8958db4ba6d`. Preserve the **combined** request layout at this checkpoint as the candidate baseline for Campaign 2. The two original lives used the runner revisions below. Later audit changes did not change the player prompt.
+
+[Installation and execution](README.md) · [complete brief](Docs/Caves-of-Ooo-Player-Simulator-Agent-Prompt.md) · [ledger](Docs/Phase-Ledger.md) · [decisions](Docs/Architecture-Decisions.md) · [findings](Docs/Findings.md)
 
 ## Start the read-only review
 
-After [installing](README.md#install-and-verify-offline) on the recording Mac, run `python3 -m player_sim audit-isolation --offline` first. It verifies the archived evidence without accessing a running process, current preferences or live save. The entire archive stays under `~/coo-verification/player-simulator-v1/`. The branch includes the synthetic r07 demonstration. A remote reviewer without the private archive cannot verify the live claims.
+After installation, from Tools/PlayerSimulator on the recording Mac, run this first.
 
-1. Check each original launch under `iso-1d157bb156c547ceac3c2b2b037f4e38/` against `results.jsonl`. Two fresh saves followed by cold A, B, A resumes used runner `c716a4738`. The recorded real-time sibling checks cannot be repeated from a snapshot alone.
-2. Under `functional-v1/`, open `life-0233ea713f1d46599cea77680fe8c794/replay-1-5.mp4` or jump to step 4 in its `replay.html`. Compare the actual prompt, screen and key with the following view. Check steps 37–39 for the later C loop. Compare the independent second life `life-4759a47900af45e389ec1b256cc43ff8` at steps 1–8 and 55. Each run has a separate `visible.html` for reviewing pixels and inputs alone.
-3. Review recorded calls using the [README commands](README.md#replay-and-review). Do not reseal observations or start a live run for review. Distinguish delivery to Unity's virtual keyboard from the game effect. Verify claim boundaries against the corresponding receipt pairs and reject any implied human intent.
+```sh
+python3 -m player_sim audit-isolation --campaign functional-v1 --offline
+```
 
-## Evidence limits and failures
+All commands below are offline. Leave existing sessions alone. These checks launch neither Unity nor inference. No access to a running process, current preferences or live saves is needed. Do not reseal notes, repeat isolation or rebuild the reports. Without the private archive a reviewer can check the implementation and the synthetic fixture only.
 
-* Local Qwen3-VL 8B Instruct Q4_K_M on Ollama 0.40.25. Zero provider charges. Two baseline lives reached 80 decisions each. No unprompted exit. One failed Metal launch recorded no player input. The first complete run was its fresh retry. One separate synthetic image preflight checked the backend. Model latency exceeded some transient cues. Repeated inputs can reflect model behavior, ordinary movement or missed feedback.
-* The disposable project excluded Editor MCP integration and promoted the pinned Newtonsoft dependency. Earlier attempts caught a legacy-folder collision, a failed mute check, ambiguous Unity focus, delayed preference persistence and a ledger argument error. The accepted builds required unique identities, native background confirmation and clean exits. The shutdown logs include a ComputeBuffer cleanup warning. Keep all affected records separate from behavioral evidence.
-* The builder knew the development examples and supplied the visible notes before joining private records. The observer is software-separated. There is no proof against tampering by the account owner. Sampled fields can miss temporary effects, other actors, overlays and randomness outside the inspected Unity state. The game continues to render during inference.
-* Playbacks reconstruct recorded choices, payloads and frames. They cannot reproduce sampling or re-execute an exact Unity instant. Tally is covered synthetically and Halvra remains a historical lead. Fresh held-out settings and all human data are reserved for later evaluation.
+| Phase | Status and evidence | First remaining concern | Check |
+|---|---|---|---|
+| 0 | Passed. Scripted runner `c716a4738`, two fresh domains, three cold resumes, 25 batches. Seven retained apps checked against 2,146 original script and assembly files. | A snapshot cannot repeat the real-time stopped-sibling check. | First command above, then `python3 -m player_sim audit-builds --campaign functional-v1 --offline` |
+| 1 | Passed. Live model runners `8a91318a8` and `eedd0a41b`, 160 baseline decisions. Separate experimental `4d6a89524`, 80 decisions. One failed startup retained. | Stationary key loops, transient hints and slow inference limit conclusions. | `python3 -m player_sim replay --run life-0233ea713f1d46599cea77680fe8c794 --offline` |
+| 2 | Passed. Four visible timelines reconciled, 313 complete adjacent pairs. Guided well runner `fb452fec2`, 73 steps. Offline cases include delayed effects and synthetic r07. | Guided evidence cannot measure discovery or accident frequency. | `python3 -m player_sim report --campaign functional-v1 --offline --check` |
+
+The code checkpoint passed 77 unit tests and all eight [offline commands](README.md#install-and-verify-offline) in a new environment. Full game, runner, model and binary identifiers are in each local manifest and build audit. Exact runner commits are also in the [ledger](Docs/Phase-Ledger.md#v18--read-only-review-checkpoint).
+
+## Evidence tour
+
+The archive root is `~/coo-verification/player-simulator-v1/`. Inspect `iso-1d157bb156c547ceac3c2b2b037f4e38/results.jsonl` for the two save paths, settings and checksums. The order was new A and B, then cold A, B, A. Compare the game IDs, slot, turn, character, seed, inventory and sibling records.
+
+Under `functional-v1/`, start with `report.md`. For each completed run look at `visible.html` before reading the reviewed `replay.html`. Space toggles the result. Expand the measurements for primary records. Each MP4 holds every view for two seconds. Use PNGs and timestamps for inspection.
+
+1. `life-0233ea713f1d46599cea77680fe8c794` has a 12-second `replay-1-5.mp4`. Enter opened Shank aiming. An extra Enter left it active. Right Arrow answered the direction prompt, the log reported no visible target and the next Down Arrow moved the character. Try the Phase 1 command with `--before-step 4` to inspect the two images and the exact public instruction. Intending to move also fits the evidence. Compare 37–39 for the later C loop.
+2. `life-4759a47900af45e389ec1b256cc43ff8` shows Q opening and closing the empty quest log and Tab opening Pause. See 1–8 and 55. The sampled input mode alone missed the overlay.
+3. `life-bdae1251a08f463abea769306a676321` used a separately registered ordering of prior view, input and current view. Steps 5–80 repeated Down Arrow and kept moving across three zone boundaries. A different world prevents attributing this to message order.
+4. `guided-97538dc561df476294a19e3aa2ec6065` contains `replay-60-73.mp4`. Check the villager's movement at 63, both declarations and the same target at 65 and 70. Compare step 73 with the flask and pool changes. The talk shortcut followed by Enter preserved four measures. An explicit pour transferred one. Retain the separate shortcuts. This does not justify removing bulk pouring or adding a confirmation to every interaction.
+
+## Limits and disposition
+
+* Local Qwen3-VL 8B Instruct Q4_K_M on Ollama 0.40.25 used 599,262 measured tokens in reconciled play. There were 242 reservations including a synthetic preflight and the failed Metal startup `life-095745ebac6e4ccb97810c7366d0aa7a`. It ended before any keyboard action. The first complete life was a new, linked retry. Provider charges were $0. All three model lives hit their caps. Median inference times were 18.13, 10.34 and 17.59 seconds.
+* Only game screenshots, recent inputs and a neutral contract with optional broad interest entered model requests. Unity's virtual keyboard recorded press and release. The handler's interpretation still needs separate evidence. The builder supplied visible notes before joining private records and knew the development cases. Local hashes cannot prevent deliberate edits by the account owner. Effects between samples and other random streams can escape observation.
+* The private build excluded Editor MCP and pinned Newtonsoft. Earlier failures involved a legacy folder, mute and focus checks, delayed preferences and a ledger error. A shutdown ComputeBuffer warning remains. The private server and owned players were stopped. The retained archive uses about 22 GiB including builds. Local inference files use another 6.5 GiB. The campaign itself is about 312 MiB.
+* Playback reconstructs recorded replies and frames. Exact game re-execution and new model sampling remain separate future work. Tally has synthetic coverage and Halvra is a historical lead. No people, personalities, emotional simulation or human predictions were evaluated. Review isolation, context leakage, the uncoached response and the guided control before deciding on Phase 3. Preserve the baseline and treat the loops as a model limitation until stronger evidence emerges.
