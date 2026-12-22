@@ -501,3 +501,8 @@ The cue in [the air](Reed/Roam01-homeair.png) connected beautifully to what I sa
 * [A step back to the door](Reed/Roam04-followfrombed.png) was a step onto the existing shadow. Danger is legible when stationary but easily missed mid-stride. [Still sitting](Reed/Roam04-sitatnight.png) after returning to town with no indication of why my companion wouldn't travel.
 * [Reasoned with](Reed/Roam04-dorethchoice.png) went straight to [Morning at Dark](Reed/Roam04-dorethresponse.png). [Nyla promises antivenins](Reed/Roam04-nylatalk.png), [sells groceries](Reed/Roam04-nylastockg7943.png). Cleanly distinguish a sold-out product from one never stocked.
 * A generic [grimoire copy](Reed/Roam04-copynew.png) offered no content preview. Only [after paying 72](Reed/Roam04-actuallyblank.png) did I learn it was blank. The label made a good personal story. The shop still needs correction.
+
+### Barley · 5C
+
+* [Sword](Contrasts/Barley-swordsalvage.png) leads with pages of crafting and salt collection ahead of [damage](Contrasts/Barley-shortstats.png). [Armor equipped automatically from a pickup](Contrasts/Barley-loaded.png) but [boots from a sale sit in the pack](Contrasts/Barley-boughtgear.png). [One dram](Contrasts/Barley-spentone.png) takes plural grammar.
+* [Unreadable witness-book](Contrasts/Barley-unasked.png) offers [only label and drop](Contrasts/Barley-readwitness.png). I have an idea who might want it because of a different life. [Shock kill](Contrasts/Barley-banished.png) left XP untouched. [Multiple strikes](Contrasts/Barley-eastrun.png) while I was trying to walk. Slightly misjudging space turns into property damage.
