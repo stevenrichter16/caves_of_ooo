@@ -64,7 +64,7 @@ Time below excludes the interval from sending an input to receiving the next vie
 | 10:41:06–10:54:32 | 8m46s | 9:34:44 | 115110–120588 | ReedBD |
 | 10:55:18–11:06:12 | 7m34s | 9:42:19 | 120588–122579 | ReedBE |
 | 11:07:30–11:24:15 | 12m12s | 9:54:32 | 122579–129830 | ReedBF |
-| 11:25:28–11:32:39 | 5m29s | 0:00:01 | 129830–130920 | ReedBG |
+| 11:25:28–11:32:39 | 5m29s | 10:00:01 | 129830–130920 | ReedBG |
 
 ### Four blades and a bottle
 
