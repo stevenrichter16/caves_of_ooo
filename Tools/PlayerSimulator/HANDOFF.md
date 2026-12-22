@@ -1,6 +1,6 @@
 # Campaign 1.5 · Investigation in progress
 
-**E1 frozen, collection pending.** A–D passed. See the [baseline](Docs/Campaign-1.5-Baseline.md), [protocol](Docs/Campaign-1.5-Protocol.md) and [ledger](Docs/Phase-Ledger.md#campaign-15). Two builds charged at `9cf13c9c2`. Next check the private store for `study-v15/plan.json` and the campaign capacity log. Register exactly once, then stage the four pre-action contexts for g01. Preserve both original archives and the new proof. Never repeat the same assignment.
+**E2 collected.** A–D passed. See the [baseline](Docs/Campaign-1.5-Baseline.md), [protocol](Docs/Campaign-1.5-Protocol.md) and [ledger](Docs/Phase-Ledger.md#campaign-15). Use `python3 -m player_sim pilot verify --group g01 --offline` for 72 static choices. Two isolation builds charged at `9cf13c9c2`. Check `pilot-v15-capacity.jsonl` before any next assignment. r01 collects the matching stimuli for E3–E5. Never repeat an assignment, register again or replace evidence.
 
 ## Campaign 1 · Functional player
 

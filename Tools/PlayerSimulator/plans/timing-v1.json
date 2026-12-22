@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "assignment": "r01",
+  "ages": [1, 9, 11, 18],
+  "snapshot": ["Enter", "F5", null],
+  "repeat": [
+    {"key": "C"},
+    {"key": "Q", "anchor": "guide"},
+    {"key": "Q"},
+    {"key": "C"},
+    {"key": "Escape", "anchor": "mode"}
+  ]
+}

@@ -40,6 +40,11 @@ def parser():
     study.add_argument("--group", choices=design.GROUPS)
     study.add_argument("--offline", action="store_true")
     study.add_argument("--live-model", action="store_true")
+    timing = command("instruments")
+    timing.add_argument("--scripted", required=True, action="store_true")
+    timing.add_argument("--live-game", required=True, action="store_true")
+    measures = command("audit-instruments")
+    measures.add_argument("--offline", required=True, action="store_true")
     isolation = command("audit-isolation")
     isolation.add_argument("--offline", required=True, action="store_true")
     isolation.add_argument("--campaign", help="verify the ledger recorded by this campaign")
@@ -97,6 +102,15 @@ def execute(a):
     cfg = config(a.config)
     if a.cmd == "pilot":
         return pilot.execute(cfg, a)
+    if a.cmd == "instruments":
+        from . import instruments
+
+        require(sys.platform == "darwin" and build.unity(cfg).is_file(), "missing pinned Unity")
+        return instruments.timing(cfg)
+    if a.cmd == "audit-instruments":
+        from . import measurements
+
+        return measurements.review_timing(cfg)
     if a.cmd == "doctor":
         return dict(
             offline=reports.verify_fixture(),

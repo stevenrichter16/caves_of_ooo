@@ -111,3 +111,9 @@ Resolve the requested viewport directly. Both interests default to 1280×800 on 
 Keep experimental identities, private source mapping and starting state outside the request. Resolve every public packet and hash before exposure. Store the original provider envelope and answer privately. Recompute from the sealed pre-choice evidence when verifying. A probe uses a separate grammar and one stateless call. Its answer never becomes player history. Pair only eligible exposures to the same source, realized start, resolution, interest and sampling seed. Mark exact within-seed duplicates and reuse the response. Preserve missing partners, invalid replies and exclusions. Score by origin before considering repeated samples.
 
 Use one per-campaign append-only capacity journal. Never release forecast allocations to retry a bad result. Individual reservations precede provider calls. A failed attempt, a timing refresh and a disposable probe each consume their own reservation. The pilot deliberately leaves unused capacity.
+
+### Operator measurements and disposable trials
+
+Scripted captures reserve every command, including startup and shutdown, on the same budget journal. A single private build makes a disposable save. The fixed delays use separate cold launches with verified identical save hashes and starting identities. Input and capture times are Unity observations. Host reply intervals measure the separate scripted request. A receipt after Update cannot time the handler. Keep the natural view and each reversible render including an original-phase check. A target miss or incidental visual drift limits a contrast even if the command succeeded.
+
+Archived trials use freshly seeded single-request envelopes with no model conversation. On the recording Mac, provider logs show prefix cache reuse at the same image pair. Cached prompt processing can be much faster than a new world frame. Preserve per-request timings without assuming they predict the live loop.
