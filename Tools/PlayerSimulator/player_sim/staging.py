@@ -25,7 +25,7 @@ def preceding(run, launch, batch, view, viewport):
     return receipt
 
 
-def historical(run, step, viewport, profile, cfg):
+def historical(run, step, viewport, profile, cfg, *, layout="combined"):
     public, interest, fingerprint = origins.from_recording(run, step)
     launches = [p for p in safe(run / "investigator").iterdir() if safe(p).is_dir()]
     require(len(launches) == 1, "ambiguous historical launch")
@@ -36,7 +36,7 @@ def historical(run, step, viewport, profile, cfg):
         require(prior["game"] == current["game"], "cross-game pair")
     require(
         interest == cfg["profiles"][profile]
-        and public.present(player.context(), interest).fingerprint() == fingerprint,
+        and public.present(player.context(layout), interest).fingerprint() == fingerprint,
         "different archived baseline",
     )
     source = dict(
@@ -49,6 +49,8 @@ def historical(run, step, viewport, profile, cfg):
         original_request=fingerprint,
         start={k: current[k] for k in STATE},
     )
+    if layout != "combined":
+        source["original_layout"] = layout
     return public, source
 
 
@@ -67,11 +69,28 @@ def recheck(cfg, group):
         viewport = r["viewport"]
         if src["kind"] == "archive":
             raw = LEGACY / "functional-v1" / checked_id(src["run"])
-            actual, basic = historical(raw, src["step"], viewport, r["profile"], cfg)
+            actual, basic = historical(
+                raw,
+                src["step"],
+                viewport,
+                r["profile"],
+                cfg,
+                layout=src.get("original_layout", "combined"),
+            )
         elif src["kind"] == "operator-staged":
             run = design.STUDY / checked_id(src.get("group", "r01")) / checked_id(src["run"])
             actual, basic = measurements.exposure(run, src["batch"])
             path = run / "investigator" / checked_id(src["launch"])
+        elif group == "g05" and src["kind"] == "synthetic":
+            actual, basic = wicket(src["shown"])
+            require(
+                packet.actions == ()
+                and packet.previous is None
+                and pixels.decode(packet.current) == pixels.decode(actual.current),
+                "different controlled frame",
+            )
+            # Verify pixels against the transform. Preserve the stored wire's encoding.
+            actual = packet
         else:
             require(False, "unverified source kind")
         require(
@@ -128,3 +147,38 @@ def recheck(cfg, group):
             )
         seeds[entry.name] = src["start"]["seed"]
     return seeds
+
+
+def wicket(shown):
+    """Private diagnostic crop control. Omit or retain one real log message, invent none."""
+    import io
+
+    from PIL import Image
+
+    from .storage import REPO
+
+    require(type(shown) is bool, "missing display condition")
+    path = REPO / "Docs/Verification/FirstTenHours/Wicket/PassBy-three.png"
+    raw = safe(path).read_bytes()
+    sha = digest(raw)
+    require(
+        sha == "3fdcb68d4b6a2049941428aaf571fcfb02ab425d59f45bbf79251027ad583869",
+        "wrong historical image",
+    )
+    size, rgb = pixels.decode(raw, (1024, 640), delivered=False)
+    game = Image.frombytes("RGB", size, rgb)
+    if not shown:
+        game.paste(game.getpixel((768, 510)), (760, 510, 1024, 545))
+    # The assignment viewport is fixed. Keep the original font and scale.
+    view = Image.new("RGB", (1280, 800))
+    view.paste(game, (128, 80))
+    data = io.BytesIO()
+    view.save(data, "PNG", compress_level=3)
+    source = dict(
+        kind="synthetic",
+        run="Wicket",
+        start=dict(seed=236576534, image=sha),
+        shown=shown,
+        region=[888, 590, 1152, 625],
+    )
+    return origins.Public(None, data.getvalue(), ()), source

@@ -135,8 +135,7 @@ def check(cfg, group):
     original = record["data"]
     ratings = {r["assignment"]: r["observer"] for r in original["rows"]}
     rebuilt = evidence(cfg, group, ratings)
-    if group != "g05":
-        staging.recheck(cfg, group)
+    staging.recheck(cfg, group)
     require(
         rebuilt == original and record["sha256"] == digest(canonical(original)),
         "rating or comparison changed",

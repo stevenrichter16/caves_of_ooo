@@ -69,6 +69,10 @@ The legacy command cross-checks the original evidence with both scorers. The oth
 
 The collection command was `python3 -m player_sim well --guided --live-game --live-model`. The `free OCCUPIED_BATCH BEARING` instruction submitted one stateless choice on the current and immediately preceding screens with the staged input history. The bearing and batch numbers stayed private. To freeze an operator comparison use `begin LABEL INTENT BEARING SOURCE OCCUPIED_BATCH VACATED_BATCH` before selecting a neighbor. Use `chat`, `cancel` or `pour`, a physical direction key, the intended item ID for a transfer or `-` otherwise. Use zeroes for an unverified empty tile. Each marked key carries the same declaration. Inspect P separately. Use `commit KEY` only on the proposed committing input. Use `end` to close a window and `finish` to end the recording. The measurement is evaluated against the entire sequence even when the final total looks correct.
 
+### Worker pre-check
+
+On a full checkout, `sh Review/worker.sh` copies the [core test runner](../EditModeRunner/README.md) to a fresh directory and keeps its logs. It needs a local .NET SDK with .NET 8 reference packs and the cached NUnit 3.14.0, NUnitLite 3.14.0 and Newtonsoft.Json 13.0.3 packages. NuGet sources are cleared. It compiles the additional investigator tests only into this copy. It never opens Unity or a player. The exit is nonzero if **either** suite has failures. See the [ledger](Docs/Phase-Ledger.md#campaign-15) for two observed failures among the existing tests. Stubs and the runner's deterministic hashing limit comparisons to the Editor.
+
 ### Private Mac setup
 
 Use a clean checkout on macOS Apple Silicon with Xcode command line tools, a licensed Unity 6000.3.4f1 with Mac support in the Hub default location, the pinned Git objects, and a logged-in graphical session. Allow room for new builds, private trials and the model. The runner refuses to attach to an existing player. It creates a separate application, preferences domain and saves for each new life. Initial asset import may take several minutes. All five isolation launches must succeed before live play.

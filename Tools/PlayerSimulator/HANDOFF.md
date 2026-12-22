@@ -1,6 +1,6 @@
 # Campaign 1.5 · Investigation in progress
 
-**F1 complete with limits on attribution.** A–D passed. E has two missing contrasts. Four builds and 125 calls charged. Review `python3 -m player_sim audit-well --offline`. No water was spent during the contextual attempts. Only the uncoached window in r02 establishes an uninterrupted fresh vacancy. Next build and check the g05 development set. Both independent ordinary starts are still unused.
+**F2 staged.** A–D passed. E has two missing contrasts. Six F1 windows reconciled with limits on the vacancy evidence. Four builds and 125 calls charged. The private g05 origin seals and rubric are fixed. Next run `python3 -m player_sim pilot sample --group g05 --live-model` once after checking capacity. Both independent ordinary starts are still unused.
 
 See the [baseline](Docs/Campaign-1.5-Baseline.md), [protocol](Docs/Campaign-1.5-Protocol.md), [findings](Docs/Campaign-1.5-Findings.md) and [ledger](Docs/Phase-Ledger.md#campaign-15). Check `pilot-v15-capacity.jsonl` before any next assignment. Never repeat an assignment, register again or replace evidence.
 

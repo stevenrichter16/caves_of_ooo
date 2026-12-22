@@ -3,8 +3,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from player_sim import design, origins, replay, staging
-from player_sim.storage import Refused, atomic, digest, new_dir
+from player_sim import design, local, origins, player, replay, staging
+from player_sim.controls import tap
+from player_sim.storage import Refused, atomic, config, digest, new_dir, read
 
 
 class Staging(unittest.TestCase):
@@ -14,6 +15,7 @@ class Staging(unittest.TestCase):
         self.run = Path(temp.name).resolve()
         self.path = new_dir(new_dir(self.run / "investigator") / "private")
         self.public, _, _ = origins.from_recording(replay.FIXTURES / "r07", 31)
+        self.pair = origins.Public(self.public.current, self.public.current, (tap("Z"),))
         self.receipt = dict(
             batch=3,
             launch="private",
@@ -60,3 +62,51 @@ class Staging(unittest.TestCase):
         ]:
             with self.subTest(change=change), self.assertRaises(Refused):
                 self.check(**change)
+
+    def test_original_turns_history_can_be_reassembled_only_with_matching_layout(self):
+        fingerprint = self.pair.present(player.context("turns"), "").fingerprint()
+        with (
+            patch.object(origins, "from_recording", return_value=(self.pair, "", fingerprint)),
+            patch.object(staging, "preceding", return_value=dict.fromkeys(staging.STATE)),
+            patch.object(staging, "file_hash", return_value="packet"),
+        ):
+            args = self.run, 3, [320, 180], "curious", config()
+            with self.assertRaises(Refused):
+                staging.historical(*args)
+            packet, source = staging.historical(*args, layout="turns")
+            self.assertEqual(source["original_layout"], "turns")
+            self.assertNotEqual(packet.present(player.context(), "").fingerprint(), fingerprint)
+
+    def test_one_screen_synthetic_twins_do_not_disclose_the_explanation(self):
+        cfg = config()
+        trials = design.assignments(read(design.PLAN), "g05")
+        public = origins.Public(None, self.public.current, ())
+        wires = []
+        for private in ("absent", "blocked", "delivered", "unscheduled"):
+            folder = new_dir(self.run / private)
+            source = dict(kind="synthetic", start=dict(seed=1, cause="CANARY_" + private))
+            origins.seal(folder, "test", public, [320, 180], "curious", source, question="cause")
+            pair = {}
+            for role in ("choice", "probe"):
+                t = next(a for a in trials if a["role"] == role)
+                request, _ = origins.prepare(
+                    folder, dict(t, origin="test", profile="curious", viewport=[320, 180]), cfg
+                )
+                self.assertEqual(request.images, (self.public.current,))
+                self.assertEqual(player.QUESTIONS["cause"] in request.text, role == "probe")
+                pair[role] = local.payload(request, t["options"])
+                self.assertNotIn(b"CANARY_", pair[role])
+            self.assertNotEqual(pair["choice"], pair["probe"])
+            wires.append(pair)
+        self.assertTrue(all(w == wires[0] for w in wires))
+
+    def test_cannot_attribute_two_frames_to_a_synthetic_single_frame(self):
+        folder = new_dir(new_dir(self.run / "origins") / "g05")
+        source = dict(kind="synthetic", run="test", start=dict(seed=1), shown=False)
+        origins.seal(folder, "test", self.pair, [320, 180], "curious", source)
+        with (
+            patch.object(design, "STUDY", self.run),
+            patch.object(staging, "wicket", return_value=(self.pair, source)),
+            self.assertRaises(Refused),
+        ):
+            staging.recheck({}, "g05")

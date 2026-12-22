@@ -121,3 +121,9 @@ Archived trials use freshly seeded single-request envelopes with no model conver
 ### F1 · preserve every transfer boundary
 
 Keep v1 as the single-vessel comparator. For v2 match the physical IDs and blueprint before and after every input. Require individual, unstacked items and permit the liquid ID to clear at zero. Sum pools at the declared coordinate across pool IDs. Flag other water changes separately. Keep an established wrong debit failed even if it is later refunded or a later receipt disappears. An unmatched item or uncertain attribution cannot be a pass. Require a separate visible check for vacancy. Neither a physical key nor a quantity identifies a person or an intention.
+
+### F2 · evidence for a rule and for reading it
+
+Use a standalone .NET test assembly for investigator checks of a pending visit, order status, worker, route, missed round and absent appointment. Preserve failures from the unchanged suite. Keep the synthetic screenshot comparison independent. The current rule and the historical picture came from different executions. Use a single original Wicket screen at native resolution centered on the registered canvas with the handover message either retained or omitted. Supply no invented input history. Vary private labels without changing the player wire. A visible transaction can distinguish signing from delivery. Neither a count nor a transaction establishes why animals remained at the pen.
+
+For archived turns verify the original request in its actual layout first, then present the pre-choice packet in the assigned layout. An operator's earlier action can remain in the history after its result has disappeared. A present suggestion, matching input or successful operator demonstration cannot establish transfer to a new situation by the silent player.
