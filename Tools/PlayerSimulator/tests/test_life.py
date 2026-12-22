@@ -123,6 +123,34 @@ class Life(unittest.TestCase):
             with self.assertRaises(Refused):
                 replay.playback(run)
 
+    def test_experimental_turns_are_labeled_and_replay_without_the_next_action(self):
+        actions = iter(
+            [dict(kind="tap", keys=["A"]), dict(kind="pause", keys=[]), dict(kind="stop", keys=[])]
+        )
+        with self.environment(actions) as plan:
+            with self.assertRaises(Refused):
+                session.dry_plan(self.cfg, "curious", 5, True, "turns")
+            run = session.play(self.cfg, dict(plan, layout="turns"))
+        self.assertEqual([len(p["messages"]) for p in self.requests], [1, 3, 3])
+        self.assertEqual(
+            json.loads(self.requests[2]["messages"][1]["content"]), dict(kind="pause", keys=[])
+        )
+        self.assertNotIn("canary", str(self.requests))
+        observer.seal(run / "observer", replay.playback(run), {})
+        summary, report = reports.generate(run)
+        self.assertEqual(summary["diagnostics"]["layout"], "turns")
+        self.assertIn("experimental turn layout", report)
+        manifest = run / "manifest.json"
+        atomic(manifest, dict(read(manifest), layout="combined"), replace=True)
+        with self.assertRaises(Refused):
+            replay.playback(run)
+        manifest.unlink()
+        (run / "calls.jsonl").unlink()
+        self.assertEqual(
+            json.loads(local.payload(replay.branch(run, 3), self.requests[2]["options"])),
+            self.requests[2],
+        )
+
     def test_failed_model_retains_attempt_and_delivers_nothing(self):
         with self.environment(iter([dict(kind="tap", keys=["../quit"])])) as plan:
             with self.assertRaises(Refused):
@@ -262,6 +290,10 @@ class Life(unittest.TestCase):
             with self.assertRaises(Refused):
                 session.play(self.cfg, plan)
             original = rows(self.parent / "roster.jsonl")[0]["run"]
+            with self.assertRaises(Refused):
+                session.assignment(
+                    self.parent, dict(plan, retry_of=original, layout="turns"), "retry"
+                )
             with self.assertRaises(Refused):
                 session.assignment(
                     self.parent, dict(plan, retry_of=original, profile="livelihood"), "retry"

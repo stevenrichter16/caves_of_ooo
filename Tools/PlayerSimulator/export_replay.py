@@ -4,7 +4,7 @@ import argparse
 import os
 import subprocess
 
-from player_sim import replay, reports
+from player_sim import replay, reports, viewer
 from player_sim.storage import ROOT, config, require, safe, uid
 
 
@@ -12,6 +12,7 @@ def export(run, timeline, label):
     require(timeline, "no inputs to show")
     title = {
         "live model": "Silent model",
+        "live model · experimental turn layout": "Silent model (experimental turns)",
         "guided": "Guided control",
         "synthetic fixture": "Synthetic",
     }[label]
@@ -81,4 +82,4 @@ if __name__ == "__main__":
     run = replay.resolve(args.parse_args().run, config()["campaign"])
     require(run.is_relative_to(ROOT), "private local playback only")
     summary, _ = reports.generate(run)
-    print(export(run, summary["timeline"], summary["evidence"]))
+    print(export(run, summary["timeline"], viewer.label(summary)))

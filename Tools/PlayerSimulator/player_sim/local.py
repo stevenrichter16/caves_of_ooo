@@ -52,19 +52,19 @@ def settings(seed):
 
 
 def payload(request: Request, options):
+    messages = []
+    for role, content, images in request.messages():
+        message = {"role": role, "content": content}
+        if images:
+            message["images"] = [base64.b64encode(png).decode("ascii") for png in images]
+        messages.append(message)
     return canonical(
         {
             "model": MODEL,
             "stream": False,
             "options": options,
             "format": SCHEMA,
-            "messages": [
-                {
-                    "role": "user",
-                    "content": request.text,
-                    "images": [base64.b64encode(png).decode("ascii") for png in request.images],
-                }
-            ],
+            "messages": messages,
         }
     )
 

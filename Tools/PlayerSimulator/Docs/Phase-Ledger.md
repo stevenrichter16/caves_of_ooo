@@ -48,3 +48,7 @@ The failed export, legacy-folder refusal, missing mute and native focus attestat
 | 2.2 | partial | [Guided comparison](../plans/well.json) registered with digest 8450ef51fe3d3e488fd484fc72d77ab8df2470aafc88abe37c5e9c9fd566a3af. No live evidence yet. |
 
 The failed Metal launch and one synthetic preflight each reserved one provider call. Neither contributes a choice. Both count against the aggregate budget. A preflight uses its own ID outside the player roster. Only two silent assignments are registered. The comparison uses a separate guided assignment with no model. No claim about profile effects or agreement with humans.
+
+## v1.3 · Engineering amendment after the two baseline openings
+
+Both independent openings reached 80 decisions. The first reconciled with no missing pairs. See [the first finding](Findings.md). The second awaits reconciliation. Both contained runs of repeated inputs. Register [one exploratory life](../plans/turns.json) with the same full frames, key limit and model. Separate the previous screen, action and current screen in the conversation. Keep the two original assignments intact. No success threshold and no repeat until success. The predeclared guided comparison is unchanged. Tests now cover the new request ordering, privacy and replay as well as the original format.

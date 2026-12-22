@@ -50,6 +50,8 @@ python3 -m player_sim run --scenario opening --profile curious --mode silent --m
 python3 -m player_sim run --scenario opening --profile livelihood --mode silent --max-decisions 80 --live-game --live-model
 ```
 
+Both baselines default to `--layout combined`. For the [separate engineering trial](plans/turns.json) add `--layout turns` to the curious command. The previous frame, actual prior action and current frame then occupy distinct messages. No additional history is sent.
+
 For a separate, operator-guided verification, use the following. Type one physical Unity key or a chord such as `LeftShift Comma` at each prompt. Open the printed game image after each key. Use `pause` for one second without a key and `stop` to exit. No model calls or discovery credit.
 
 ```sh

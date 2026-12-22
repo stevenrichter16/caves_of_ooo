@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from . import build, delivery, isolation_review, mac, observer, replay, reports, session, viewer
+from .player import LAYOUTS
 from .storage import DEFAULT, ROOT, Refused, atomic, config, exclusive, read, require, rows
 
 
@@ -28,6 +29,7 @@ def parser():
     run.add_argument("--scenario", choices=["opening"], required=True)
     run.add_argument("--profile", choices=["curious", "livelihood"], required=True)
     run.add_argument("--mode", choices=["silent", "guided"], required=True)
+    run.add_argument("--layout", choices=LAYOUTS, default="combined")
     run.add_argument("--max-decisions", type=int, required=True)
     run.add_argument("--live-game", action="store_true")
     run.add_argument("--live-model", action="store_true")
@@ -83,7 +85,7 @@ def execute(a):
         return isolation_review.review(cfg)
     if a.cmd == "run":
         guided = a.mode == "guided"
-        plan = session.dry_plan(cfg, a.profile, a.max_decisions, guided)
+        plan = session.dry_plan(cfg, a.profile, a.max_decisions, guided, a.layout)
         if a.retry_of:
             plan["retry_of"] = a.retry_of
         if a.dry_run:
@@ -115,6 +117,7 @@ def execute(a):
         req = replay.branch(run, a.before_step)
         return dict(
             public_contract=req.text,
+            **({"messages": req.record()["messages"]} if req.prior_reply is not None else {}),
             response_format=req.record()["response_format"],
             context_sha256=req.fingerprint(),
             local_image_references=[

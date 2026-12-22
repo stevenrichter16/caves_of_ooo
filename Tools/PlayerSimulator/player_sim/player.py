@@ -34,17 +34,35 @@ SCHEMA = {
 INTERESTS = ("", "You are interested in making a living.")
 HISTORY = 8
 PRIOR_IMAGES = 1
+LAYOUTS = ("combined", "turns")
 
 
 @dataclass(frozen=True)
 class Request:
     text: str
     images: tuple[bytes, ...]
+    prior_reply: str | None = None
+
+    def messages(self):
+        if self.prior_reply is None:
+            return (("user", self.text, self.images),)
+        previous, current = self.images
+        return (
+            ("user", self.text, (previous,)),
+            ("assistant", self.prior_reply, ()),
+            ("user", "Current game screen. Choose only the next input.", (current,)),
+        )
 
     def record(self):
-        return dict(
+        record = dict(
             text=self.text, views=[digest(image) for image in self.images], response_format=SCHEMA
         )
+        if self.prior_reply is not None:
+            record["messages"] = [
+                dict(role=role, content=content, views=[digest(image) for image in images])
+                for role, content, images in self.messages()
+            ]
+        return record
 
     def fingerprint(self):
         return digest(canonical(self.record()))
@@ -87,19 +105,35 @@ class Recorded:
         return Reply(validate(row["action"]), row["model"], row["usage"])
 
 
-def present(view, history, interest=""):
+def present(view, history, interest="", layout="combined"):
     require(interest in INTERESTS, "unapproved profile")
+    require(layout in LAYOUTS, "unknown request layout")
     recent = history[-HISTORY:]
     keys = ["+".join(validate(action)["keys"]) or "pause" for _, action in recent]
+    require(all(a["kind"] != "stop" for _, a in recent), "history after stop")
+    split = layout == "turns" and bool(recent)
+    if split:
+        keys.pop()
     text = "\n".join(
         s
         for s in (
             PROMPT,
             interest,
             CONTRACT,
-            "Your recent inputs, oldest first: " + (", ".join(keys) or "none"),
-            "Game images are chronological. Only the last is current.",
+            (
+                "Inputs before this image, oldest first: "
+                if split
+                else "Your recent inputs, oldest first: "
+            )
+            + (", ".join(keys) or "none"),
+            "Previous game screen."
+            if split
+            else "Game images are chronological. Only the last is current.",
         )
         if s
     )
-    return Request(text, tuple(frame for frame, _ in recent[-PRIOR_IMAGES:]) + (view,))
+    return Request(
+        text,
+        tuple(frame for frame, _ in recent[-PRIOR_IMAGES:]) + (view,),
+        canonical(recent[-1][1]).decode() if split else None,
+    )

@@ -8,7 +8,7 @@ import time
 
 from . import build, local, mac
 from .controls import tap, validate
-from .player import HISTORY, Provider, present
+from .player import HISTORY, LAYOUTS, Provider, present
 from .storage import (
     ROOT,
     append,
@@ -95,7 +95,8 @@ class Budget:
         append(self.log, run=self.run.name, event="end", seconds=time.monotonic() - self.start)
 
 
-def dry_plan(cfg, profile, limit, guided=False):
+def dry_plan(cfg, profile, limit, guided=False, layout="combined"):
+    require(layout in LAYOUTS and (not guided or layout == "combined"), "invalid request layout")
     require(
         profile in cfg["profiles"]
         and 0 < limit <= cfg["guided_max_decisions" if guided else "max_decisions"],
@@ -106,6 +107,7 @@ def dry_plan(cfg, profile, limit, guided=False):
         scenario="opening",
         mode="guided" if guided else "silent",
         profile=profile,
+        layout=layout,
         max_decisions=limit,
         config=cfg,
         build_reservation_mib=BUILD_MIB,
@@ -133,8 +135,10 @@ def packet_digest(request, options):
     return digest(local.payload(request, options))
 
 
-def decide(run, step, view, history, interest, budget, provider: Provider, options=None):
-    request = present(view, history, interest)
+def decide(
+    run, step, view, history, interest, budget, provider: Provider, options=None, layout="combined"
+):
+    request = present(view, history, interest, layout)
     before = state(history, interest)
     path = run / "player" / f"{step}.json"
     # The exact visible request is immutable before inference. No receipt enters this path.
@@ -207,6 +211,7 @@ def assignment(parent, plan, run_id):
         and prior["exit"] == "quarantined"
         and prior["mode"] == plan["mode"]
         and prior["profile"] == plan["profile"]
+        and prior.get("layout", "combined") == plan.get("layout", "combined")
         and prior["viewport"] == plan["viewport"],
         "not a matching failed trial",
     )
@@ -286,6 +291,7 @@ def play(cfg, plan, guided=False):
                         budget,
                         provider,
                         options,
+                        layout=plan.get("layout", "combined"),
                     )
                 if action["kind"] == "stop":
                     append(run / "decisions.jsonl", event="stop", step=step)

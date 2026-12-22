@@ -6,7 +6,7 @@ from itertools import groupby
 
 from .controls import normalize, validate
 from .local import MODEL, VERSION, settings
-from .player import Recorded, present
+from .player import LAYOUTS, Recorded, present
 from .session import packet_digest, state
 from .storage import BASE, ROOT, canonical, checked_id, digest, read, require, rows, safe
 
@@ -133,6 +133,8 @@ def playback(run):
     )
     stream, stopped = batches(run, manifest["viewport"])
     guided = manifest["mode"] == "guided"
+    layout = manifest.get("layout", "combined")
+    require(layout in LAYOUTS and (not guided or layout == "combined"), "invalid request layout")
     require(manifest["mode"] in ("guided", "silent"), "unknown run mode")
     calls = rows(run / "calls.jsonl")
     expected = 0 if guided else len(stream) - 2 + int(stopped)
@@ -166,7 +168,7 @@ def playback(run):
             else validate(dict(kind=selected["kind"], keys=selected["keys"]))
         )
         if not guided:
-            req = present(view, history, interest)
+            req = present(view, history, interest, layout)
             row = calls[i]
             frozen = read(run / "player" / f"{step}.json")
             verify_decision(row, frozen, req, step, history, interest)
@@ -193,7 +195,8 @@ def branch(run, step):
     before = frozen["before"]
     history = [(image(run, e["view"]), validate(e["action"])) for e in before["recent"]]
     current = image(run, frozen["request"]["views"][-1])
-    req = present(current, history, before["interest"])
+    layout = "turns" if "messages" in frozen["request"] else "combined"
+    req = present(current, history, before["interest"], layout)
     require(
         frozen["step"] == step
         and not frozen["memories"]

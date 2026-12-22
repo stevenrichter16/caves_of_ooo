@@ -1,4 +1,6 @@
+import base64
 import io
+import json
 import plistlib
 import tempfile
 import unittest
@@ -49,6 +51,30 @@ class Boundary(unittest.TestCase):
             present(b"", [(b"", {"kind": "tap", "keys": ["A"], "path": "LEAK"})])
         with self.assertRaises(Refused):
             normalize(picture(), (11, 8))
+
+    def test_turn_layout_uses_only_the_last_eight_inputs_and_two_frames(self):
+        old = normalize(picture("private", color="red"), (10, 8))
+        current = normalize(picture("hidden"), (10, 8))
+        past = [(old, tap("F"))] * 7 + [(old, tap("LeftShift", "M"))]
+        self.assertEqual(present(current, [], layout="turns"), present(current, []))
+        req = present(current, past, layout="turns")
+        alt = normalize(picture("different hidden cause"), (10, 8))
+        same = present(alt, [(b"irrelevant", tap("X"))] + past, layout="turns")
+        self.assertEqual(payload(req, settings(1)), payload(same, settings(1)))
+        parts = json.loads(payload(req, settings(1)))["messages"]
+        self.assertEqual([p["role"] for p in parts], ["user", "assistant", "user"])
+        self.assertEqual(
+            [base64.b64decode(i) for p in parts for i in p.get("images", [])], [old, current]
+        )
+        self.assertIn("oldest first: F, F, F, F, F, F, F\n", parts[0]["content"])
+        self.assertEqual(json.loads(parts[1]["content"]), past[-1][1])
+        self.assertNotIn("images", parts[1])
+        self.assertNotIn("irrelevant", str(same))
+        for action in (dict(kind="stop", keys=[]), dict(kind="tap", keys=["A"], path="private")):
+            with self.assertRaises(Refused):
+                present(current, [(old, action)], layout="turns")
+        with self.assertRaises(Refused):
+            present(current, past, layout="hidden label")
 
     def test_window_and_recorded_fail_closed(self):
         view = normalize(picture(), (10, 8))

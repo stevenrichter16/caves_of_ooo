@@ -242,6 +242,8 @@ def diagnostics(run, facts, manifest):
         pauses=sum(e["action"]["kind"] == "pause" for e in facts),
         repeats=recent,
     )
+    if manifest.get("layout") == "turns":
+        result["layout"] = "turns"
     if calls:
         seconds = [r["latency"] for r in calls]
         result.update(

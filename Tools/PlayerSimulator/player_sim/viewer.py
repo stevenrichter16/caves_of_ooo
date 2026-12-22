@@ -18,6 +18,12 @@ def blind(sequence):
     )
 
 
+def label(summary):
+    if summary.get("diagnostics", {}).get("layout") == "turns":
+        return "live model · experimental turn layout"
+    return summary["evidence"]
+
+
 def render(summary, reviewed=True):
     data = []
     for row in summary["timeline"]:
@@ -32,7 +38,7 @@ def render(summary, reviewed=True):
                 "note": row["observation"],
             }
         )
-    obj = dict(run=summary["run"], label=summary["evidence"], exit=summary["exit"], steps=data)
+    obj = dict(run=summary["run"], label=label(summary), exit=summary["exit"], steps=data)
     # Never interpolate text into executable markup or innerHTML.
     links = (
         ' · <a href="report.md">Report</a> · <a href="decisions.jsonl">Journal</a>'

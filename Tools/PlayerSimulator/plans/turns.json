@@ -1,0 +1,13 @@
+{
+  "schema": 1, "name": "turns-engineering", "split": "development",
+  "question": "Does a fresh silent life using a separated frame, action and result still show long runs of identical inputs?",
+  "origin": "Added after seeing repetition in both baseline lives. Never replace either baseline.",
+  "unit": "one new normally generated world with the neutral profile at 1280 by 800",
+  "window": "opening to first exit",
+  "group": "one exploratory engineering run, no causal comparison with the other worlds",
+  "budget": {"decisions": 80, "calls": 80, "usd": 0, "retries": 0},
+  "conditions": ["turns"],
+  "outcome": "longest uninterrupted run of the same input including pauses as separate choices, plus what follows the first visible interaction",
+  "stop": "voluntary exit, cap, lost evidence, technical or safety fault",
+  "exclusions": "Retain all results including failures. No substitution, coaching or recovery."
+}

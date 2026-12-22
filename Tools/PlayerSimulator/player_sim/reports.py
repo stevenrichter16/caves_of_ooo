@@ -106,7 +106,7 @@ def diagnostics_report(d, usage):
 def report_text(summary):
     unit = "input" if summary["actions"] == 1 else "inputs"
     result = [
-        f"# {summary['run']} · {summary['evidence']}",
+        f"# {summary['run']} · {viewer.label(summary)}",
         "",
         f"{summary['actions']} {unit} · {summary['unknown']} missing receipt pairs · {summary['exit']}",
         "",
@@ -209,6 +209,7 @@ def campaign_report(campaign, check=False):
             parent=r.get("parent"),
             mode=r["mode"],
             profile=r["profile"],
+            layout=r.get("layout", "combined") if r["mode"] == "silent" else None,
             exit=exits.get(run.name, "unknown"),
             review="unresolved",
         )
@@ -291,8 +292,9 @@ def campaign_report(campaign, check=False):
         )
         if a["parent"]:
             link += f" (retry of {a['parent']})"
+        suffix = " · experimental turns" if a["layout"] == "turns" else ""
         lines.append(
-            f"| {link} | {a['mode']} · {a['profile']} | {a['exit']} | {a['review']} "
+            f"| {link} | {a['mode']} · {a['profile']}{suffix} | {a['exit']} | {a['review']} "
             f"| {a.get('inputs', '—')} | {a.get('unknown', '—')} |"
         )
     lines.extend(
