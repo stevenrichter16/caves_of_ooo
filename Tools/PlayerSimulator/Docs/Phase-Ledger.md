@@ -191,3 +191,7 @@ On `637656d3a` read the pinned single-vessel consolidation, per-item grouping, w
 ### v1.22 · F1 · live admission
 
 Scorer `88bfb7ed7`. Tested the bounded operator and single independent choice with a synthetic provider. 135/135 Mac tests. Second calls, altered declarations, mismatched delivery and multi-key sequences following P refused. The independent choice sees the prior and current screenshots and recent operator-staged inputs under the ordinary public contract. Its contribution is one action in an investigator-created opportunity. No autonomous intent before that action is assumed. Next use `python3 -m player_sim well --guided --live-game --live-model` once and `python3 -m player_sim audit-well --offline`. The first unresolved issue is obtaining a visibly vacated target with identifiable water vessels.
+
+### v1.23 · F1 · six measured windows, restricted scope
+
+r02 on `00aace00f7e5ebe11428e166f32fdfd9944595ef`, 180/180 settled batches including startup and shutdown, 178 key events, 629.20 s, 1 call (2,490 + 15 tokens, 21.25 s), $0. `python3 -m player_sim audit-well --offline` verified the build and all six declarations and one fresh silent action. Free step 92 moved away. The four two-flask windows lack continuous origin before the target. The last two used a doorway. All six reconcile liquid changes. Keep the safety limits in the [findings](Campaign-1.5-Findings.md#guided-protection-and-an-unassigned-choice). No fresh guided post-departure pair. Next prepare g05 using r01, r02, prior public screens and labeled worker controls.

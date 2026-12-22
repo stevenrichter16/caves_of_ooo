@@ -57,6 +57,18 @@ For provenance, the original collection used `python3 -m player_sim pilot regist
 
 The measurement run used `python3 -m player_sim instruments --scripted --live-game`. After its four timed cold resumes, the operator supplied ordinary key names, one controlled sequence per line. `burst capture` records a stationary presentation series. `pair` followed by one chosen key or `pause` requests two presentations using the measured phase target. `finish` shuts down the owned process. This procedure creates fresh evidence and must never be used to check existing recordings. No repeated measurements are authorized by these examples.
 
+### Water control
+
+```sh
+python3 -m unittest discover -s tests -p 'test_water*.py'
+python3 -m player_sim audit-well --legacy guided-97538dc561df476294a19e3aa2ec6065 --offline
+python3 -m player_sim audit-well --offline
+```
+
+The legacy command cross-checks the original evidence with both scorers. The other reads the separate [v2 plan](plans/well-v2.json), new build, operator declarations, quantities and free choice. Look at the linked occupied and vacated views before treating an empty-ground case as a departed person. A stable coordinate alone cannot establish occupancy.
+
+The collection command was `python3 -m player_sim well --guided --live-game --live-model`. The `free OCCUPIED_BATCH BEARING` instruction submitted one stateless choice on the current and immediately preceding screens with the staged input history. The bearing and batch numbers stayed private. To freeze an operator comparison use `begin LABEL INTENT BEARING SOURCE OCCUPIED_BATCH VACATED_BATCH` before selecting a neighbor. Use `chat`, `cancel` or `pour`, a physical direction key, the intended item ID for a transfer or `-` otherwise. Use zeroes for an unverified empty tile. Each marked key carries the same declaration. Inspect P separately. Use `commit KEY` only on the proposed committing input. Use `end` to close a window and `finish` to end the recording. The measurement is evaluated against the entire sequence even when the final total looks correct.
+
 ### Private Mac setup
 
 Use a clean checkout on macOS Apple Silicon with Xcode command line tools, a licensed Unity 6000.3.4f1 with Mac support in the Hub default location, the pinned Git objects, and a logged-in graphical session. Allow room for new builds, private trials and the model. The runner refuses to attach to an existing player. It creates a separate application, preferences domain and saves for each new life. Initial asset import may take several minutes. All five isolation launches must succeed before live play.

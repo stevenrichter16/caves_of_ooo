@@ -1,6 +1,8 @@
 # Campaign 1.5 · Investigation in progress
 
-**E complete with two open contrasts.** A–D passed. See the [baseline](Docs/Campaign-1.5-Baseline.md), [protocol](Docs/Campaign-1.5-Protocol.md), [findings](Docs/Campaign-1.5-Findings.md) and [ledger](Docs/Phase-Ledger.md#campaign-15). Review g01 through g04 with `python3 -m player_sim pilot review --group g01 --offline`. Three builds and 124 calls charged. No second approved local model. Ambient control matched fixed rain exactly. First implement and test the separate v2 liquid scorer, then r02, g05 and the two bounded ordinary starts. Check `pilot-v15-capacity.jsonl` before any next assignment. Never repeat an assignment, register again or replace evidence.
+**F1 complete with limits on attribution.** A–D passed. E has two missing contrasts. Four builds and 125 calls charged. Review `python3 -m player_sim audit-well --offline`. No water was spent during the contextual attempts. Only the uncoached window in r02 establishes an uninterrupted fresh vacancy. Next build and check the g05 development set. Both independent ordinary starts are still unused.
+
+See the [baseline](Docs/Campaign-1.5-Baseline.md), [protocol](Docs/Campaign-1.5-Protocol.md), [findings](Docs/Campaign-1.5-Findings.md) and [ledger](Docs/Phase-Ledger.md#campaign-15). Check `pilot-v15-capacity.jsonl` before any next assignment. Never repeat an assignment, register again or replace evidence.
 
 ## Campaign 1 · Functional player
 
