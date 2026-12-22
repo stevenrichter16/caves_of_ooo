@@ -8,7 +8,7 @@ from .storage import append, atomic, digest, read, require, rows, safe
 def check_ready(directory, expected):
     for p in directory.iterdir():
         safe(p)
-        require(p.name in {"ready", "player.log", "output.log", "launch.json",
+        require(p.name in {"ready", "background", "player.log", "output.log", "launch.json",
                            "player-prev.log"}, "stale output")
     require(read(directory / "ready") == expected, "wrong identity, PID, viewport or launch")
 

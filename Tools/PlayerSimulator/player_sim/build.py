@@ -7,7 +7,7 @@ import shutil
 import subprocess
 import tarfile
 
-from .storage import (BASE, REPO, atomic, canonical, digest, file_hash, git, new_dir,
+from .storage import (BASE, REPO, ROOT, atomic, canonical, digest, file_hash, git, new_dir,
                       read, require, safe, separate, tree_hash, uid)
 
 HELPERS = BASE / "BuildOnly"
@@ -28,6 +28,26 @@ def fingerprint(cfg):
     files = ["build", "mac", "checkpoints", "controls", "storage", "transport"]
     return digest(canonical([cfg["game"], cfg["unity"], tree_hash(HELPERS), file_hash(HID),
                              *[file_hash(BASE / f"player_sim/{name}.py") for name in files]]))
+
+
+def cache_path(cfg):
+    return ROOT / ("imports-" + cfg["game"] + "-" + cfg["unity"])
+
+
+def save_imports(cfg, clone):
+    """Only the immutable source/asset databases, never processes, settings or packages."""
+    cache = safe(cache_path(cfg))
+    if cache.exists():
+        return
+    require(clone.parent.parent == ROOT and clone.name == "clone", "unowned cache source")
+    dest = new_dir(ROOT / ("cache-" + uid()))
+    library = new_dir(dest / "Library")
+    for name in ("Artifacts", "ArtifactDB", "SourceAssetDB", "ShaderCache", "ShaderCache.db"):
+        part = safe(clone / "Library" / name)
+        if part.exists():
+            subprocess.run(["/bin/cp", "-cR", part, library], check=True)
+    atomic(dest / "receipt.json", {"sha256": tree_hash(library)})
+    dest.rename(cache)
 
 
 def export(cfg, dest):
@@ -73,6 +93,11 @@ def export(cfg, dest):
     for name, files in (("hid", [HID]), ("background", [HELPERS / "Background.m"])):
         subprocess.run(["/usr/bin/cc", "-dynamiclib", *files, "-o", dest / (name + ".dylib"),
                         "-framework", "IOKit", "-framework", "AppKit"], check=True)
+    cache = safe(cache_path(cfg))
+    if cache.exists():
+        require(tree_hash(cache/"Library") == read(cache/"receipt.json")["sha256"],
+                "private import cache changed")
+        subprocess.run(["/bin/cp", "-cR", cache / "Library", clone], check=True)
     return clone
 
 
@@ -145,4 +170,5 @@ def create(cfg, dest, count):
                      background=file_hash(dest / "background.dylib"), game=cfg["game"])
         atomic(d / "build.json", build)
         builds.append(build)
+    save_imports(cfg, clone)
     return builds

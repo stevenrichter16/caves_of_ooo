@@ -23,7 +23,15 @@ def checkpoint(domain, receipt, snapshot):
             and receipt["discovered"] == game, "unstable checkpoint")
     require(list(root.iterdir()) == [root / game], "ambiguous slot")
     files = {p.name for p in (root / game).iterdir()}
-    require(files == {"Quick.json", "Quick.sav.gz"}, "incomplete or interrupted save")
+    pair = {"Quick.json", "Quick.sav.gz"}
+    require(files in (pair, pair | {name + ".bak" for name in pair}),
+            "incomplete or interrupted save")
+    if "Quick.json.bak" in files:
+        require(read(root / game / "Quick.json.bak")["GameID"] == game, "foreign backup")
+        with gzip.open(root / game / "Quick.sav.gz.bak") as f:
+            require(f.read(1), "empty backup")
+            while f.read(1024*1024):
+                pass
     meta = read(root / game / "Quick.json")
     require(meta["GameID"] == game and meta["Turn"] == receipt["tick"]
             and meta["ActiveZoneID"] == receipt["zone"], "stale save")

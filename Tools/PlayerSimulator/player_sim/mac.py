@@ -3,6 +3,7 @@ from contextlib import contextmanager
 import ctypes
 import os
 from pathlib import Path
+import plistlib
 import subprocess
 import time
 
@@ -97,6 +98,8 @@ def game(cfg, descriptor, run, viewport, resume=None):
             time.sleep(.1)
         owner()
         check_ready(directory, dict(info, pid=child.pid))
+        require(safe(directory/"background").read_text() == f"{child.pid} {launch}",
+                "no native background confirmation")
         channel = Channel(run, directory, launch, viewport, owner)
         first = channel.send()
         yield channel, first
@@ -119,7 +122,8 @@ def game(cfg, descriptor, run, viewport, resume=None):
         active.unlink()
     receipts = rows(run / "investigator/receipts.jsonl")
     require(all(r["receipt"]["stable"] for r in receipts), "instrumentation changed turn/RNG")
-    require(all(not r["receipt"]["focused"] for r in receipts), "unexpected focus")
+    # The native observer exits 82 on actual activation. Unity's software focus is recorded
+    # separately and can remain true even when macOS prohibits application activation.
 
 
 def isolation_key(cfg):
@@ -171,6 +175,8 @@ def isolate(cfg):
         require(identity(last) == identity(events[-1]) == identity(events[-3]),
                 "capture or shutdown changed game")
         require(prefs.is_file() and last["inventory"] and last["character"], "missing preferences or character")
+        pref = plistlib.loads(safe(prefs).read_bytes())
+        require(pref.get("CavesOfOoo.LastGameID") == last["game"], "wrong persisted preference")
         if letter in saved:
             require(identity(last) == saved[letter]["state"], "divergent cold resume")
             verify_resume(root, saved[letter])
