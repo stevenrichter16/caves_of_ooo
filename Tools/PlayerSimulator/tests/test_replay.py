@@ -9,7 +9,7 @@ from unittest.mock import patch
 from make_fixture import fixture
 
 from export_replay import select_steps
-from player_sim import investigator, observer, replay, reports, viewer
+from player_sim import investigator, observer, pixels, replay, reports, viewer
 from player_sim.__main__ import execute, main, parser
 from player_sim.storage import Refused, atomic, canonical, read, rows
 
@@ -26,7 +26,21 @@ class Replay(unittest.TestCase):
             run = root / "r07"
             self.assertEqual(replay.playback(run)[0].action["keys"], ["Enter"])
             self.assertEqual(replay.probe(run, 31)["source"], "synthetic")
-            self.assertEqual(reports.generate(run)[0], read(self.run / "metrics.json"))
+
+            def comparable(folder):
+                # Replay verifies this run's original hashes, ordered events, exact wire and seal.
+                summary, text = reports.generate(folder)
+                self.assertIn("payment confirmed, intent unknown", text)
+                if folder == self.run:
+                    self.assertEqual(summary, read(folder / "metrics.json"))
+                for row in summary["timeline"]:
+                    for field in ("before", "after"):
+                        row[field] = pixels.fingerprint(replay.image(folder, row[field]))
+                return summary
+
+            generated = comparable(run)
+        # The archived excerpt also has a local provider envelope, rebuilt entirely offline.
+        self.assertEqual(generated, comparable(self.run))
 
     def setUp(self):
         d = tempfile.TemporaryDirectory()

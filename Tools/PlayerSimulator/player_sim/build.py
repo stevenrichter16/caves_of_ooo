@@ -44,7 +44,7 @@ def clean_env():
 
 
 def fingerprint(cfg):
-    files = ["build", "mac", "checkpoints", "controls", "storage", "transport"]
+    files = ["build", "mac", "checkpoints", "controls", "pixels", "storage", "transport"]
     return digest(
         canonical(
             [

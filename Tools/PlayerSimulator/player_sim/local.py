@@ -4,6 +4,7 @@ import base64
 import http.client
 import json
 
+from . import pixels
 from .controls import validate
 from .player import SCHEMA, Reply, Request
 from .storage import canonical, require
@@ -74,6 +75,9 @@ class LocalVision:
         self.cfg, self.options, self.timeout = cfg, options, timeout
 
     def decide(self, request):
+        viewport = None
+        for png in request.images:
+            viewport, _ = pixels.decode(png, viewport)
         result = endpoint(self.cfg, "/api/chat", payload(request, self.options), self.timeout)
         require(
             result.get("done")

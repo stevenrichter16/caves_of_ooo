@@ -6,6 +6,8 @@ Campaign 1 runs a fresh player from rendered frames. It uses a **virtual keyboar
 
 ## Install and verify offline
 
+Use these checks on macOS and Linux. A pinned Pillow release can use different compression libraries. Replay checks both original PNG hashes, then the [versioned pixel conversion](player_sim/pixels.py). The exact archived images remain the inputs to request and wire verification. Keep the original fixture intact.
+
 Use Python 3.12. From the repository root run the following. All other commands start in Tools/PlayerSimulator with this environment active.
 
 ```sh

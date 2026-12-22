@@ -5,11 +5,12 @@ from datetime import datetime
 from itertools import groupby
 from math import isfinite
 
-from .controls import normalize, validate
+from . import pixels
+from .controls import validate
 from .local import CONTEXT, MODEL, VERSION, settings
 from .player import LAYOUTS, Recorded, Request, present
 from .session import packet_digest, state
-from .storage import BASE, ROOT, canonical, checked_id, digest, read, require, rows, safe
+from .storage import BASE, ROOT, Refused, canonical, checked_id, digest, read, require, rows, safe
 
 FIXTURES = BASE / "fixtures/fixture-demo"
 
@@ -30,11 +31,29 @@ class Visible:
     batch: int
 
 
-def image(run, key, folder="views"):
+def _stored(run, key, folder):
     require(len(checked_id(key)) == 64, "invalid digest")
-    png = safe(run / folder / (key + ".png")).read_bytes()
+    with safe(run / folder / (key + ".png")).open("rb") as f:
+        png = f.read(pixels.MAX_BYTES + 1)
+    require(len(png) <= pixels.MAX_BYTES, "oversize " + folder)
     require(digest(png) == key, "altered " + folder)
     return png
+
+
+def image(run, key, folder="views"):
+    png = _stored(run, key, folder)
+    pixels.decode(png, delivered=folder == "views")
+    return png
+
+
+def verified_view(run, record, viewport):
+    try:
+        raw = _stored(run, record["frame"], "frames")
+        view = _stored(run, record["view"], "views")
+        pixels.verify(raw, view, viewport, version=record.get("transform", pixels.VERSION))
+        return view
+    except Refused as e:
+        raise Refused(f"{run.name} batch {record['batch']} / {record['choice']}: {e}") from e
 
 
 def batches(run, viewport):
@@ -91,9 +110,7 @@ def batches(run, viewport):
             or (kind == "quit" and not keys and last == events[-1]),
             "invalid event order",
         )
-        raw = image(run, last["frame"], "frames")
-        view = image(run, last["view"])
-        require(normalize(raw, viewport) == view, f"image mismatch {n}")
+        view = verified_view(run, last, viewport)
         result.append((first, last, view))
     require(len(result) >= 2 and result[-1][0]["kind"] == "quit", "unclosed trace")
     return result, terminal

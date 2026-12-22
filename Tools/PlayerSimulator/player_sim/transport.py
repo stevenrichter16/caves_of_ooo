@@ -2,6 +2,7 @@
 
 import time
 
+from . import pixels
 from .controls import normalize, validate
 from .storage import append, atomic, digest, read, require, rows, safe
 
@@ -113,6 +114,7 @@ class Channel:
                 self.log,
                 **entry,
                 event="driver_completed",
+                transform=pixels.VERSION,
                 frame=digest(raw),
                 view=digest(view),
                 effect="unknown",

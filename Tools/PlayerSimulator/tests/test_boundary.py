@@ -155,8 +155,14 @@ class Boundary(unittest.TestCase):
             model=local.MODEL,
             message=dict(content=json.dumps(tap("A")), tool_calls=[{}]),
         )
-        with patch.object(local, "endpoint", return_value=result), self.assertRaises(Refused):
-            local.LocalVision(config(), settings(2), 5).decide(present(b"synthetic", []))
+        with (
+            patch.object(local, "endpoint", return_value=result) as sent,
+            self.assertRaises(Refused),
+        ):
+            local.LocalVision(config(), settings(2), 5).decide(
+                present(normalize(picture(), (10, 8)), [])
+            )
+        sent.assert_called_once()
 
     def test_disposable_runtime_scripts_can_only_add_the_supplied_driver(self):
         with tempfile.TemporaryDirectory() as d:

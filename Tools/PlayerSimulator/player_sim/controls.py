@@ -1,10 +1,8 @@
 """Public input grammar. No mode-dependent legal action filtering."""
 
-import io
 from string import ascii_uppercase
 
-from PIL import Image
-
+from .pixels import normalize as normalize
 from .storage import require
 
 KEYS = (
@@ -42,15 +40,3 @@ def validate(action):
 
 def tap(*keys):
     return validate({"kind": "tap", "keys": list(keys)})
-
-
-def normalize(png, viewport):
-    require(len(png) <= 6_000_000, "oversize frame")
-    with Image.open(io.BytesIO(png), formats=["PNG"]) as im:
-        require(im.size == tuple(viewport) and im.n_frames == 1, "wrong viewport")
-        im.verify()
-    with Image.open(io.BytesIO(png), formats=["PNG"]) as im:
-        rgb = Image.frombytes("RGB", im.size, im.convert("RGB").tobytes())
-    output = io.BytesIO()
-    rgb.save(output, "PNG", compress_level=3)
-    return output.getvalue()

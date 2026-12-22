@@ -1,6 +1,6 @@
 # Campaign 1.5 · Investigation in progress
 
-**Hold for engineering checks.** Stage A reproduced the Linux replay failure and synthetic pending receipt. See the [baseline](Docs/Campaign-1.5-Baseline.md) and [ledger](Docs/Phase-Ledger.md#campaign-15). Next run the offline suite on Linux against the unchanged fixture. No new model calls. Preserve both original archives.
+**Hold for settlement checks.** Stages A and B complete. See the [baseline](Docs/Campaign-1.5-Baseline.md) and [ledger](Docs/Phase-Ledger.md#campaign-15). Both platforms pass the portable replay checks. Next run `python3 -m unittest discover -s tests -p 'test_isolation.py'` while adding explicit wait states. Launch approval is invalidated. No new model calls. Preserve both original archives.
 
 ## Campaign 1 · Functional player
 

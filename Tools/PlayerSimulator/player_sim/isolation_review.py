@@ -4,8 +4,7 @@ from pathlib import Path
 
 from . import investigator, mac
 from .checkpoints import identity
-from .controls import normalize
-from .replay import image
+from .replay import verified_view
 from .storage import checked_id, file_hash, read, require, rows, safe, tree_hash
 
 
@@ -95,11 +94,7 @@ def review(cfg, campaign=None):
         frames = [e for e in rows(run / "decisions.jsonl") if e["event"] == "driver_completed"]
         require(len(data) == len(frames), "missing isolation receipt")
         for f in frames:
-            require(
-                normalize(image(run, f["frame"], "frames"), (info["width"], info["height"]))
-                == image(run, f["view"]),
-                "isolation view mismatch",
-            )
+            verified_view(run, f, (info["width"], info["height"]))
         last = data[len(data) - 1]
         require(
             last["sha256"] == r["capture"]

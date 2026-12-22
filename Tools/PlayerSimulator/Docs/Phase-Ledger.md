@@ -1,4 +1,4 @@
-# Phase and acceptance ledger · v1.9 · 2026-12-22
+# Phase and acceptance ledger · v1.10 · 2026-12-22
 
 [Complete versioned specification](Caves-of-Ooo-Player-Simulator-Agent-Prompt.md) · [decisions](Architecture-Decisions.md) · [review](README.md#independent-review-prompt)
 
@@ -121,3 +121,9 @@ The [guide](Campaign-1.5-Player-Simulator-Implementation-Guide.md) extends the c
 ### v1.9 · A · passed
 
 Clean fast-forward from `44f97b15e` to `3d4c5acdf` on `feature/player-simulator`. [Pinned inventory and reproduction](Campaign-1.5-Baseline.md) at `1dfc9d336` with all original checks, including negative results. Mac 77/77 and 8/8, Linux 65/77 and 4/8. Read-only A3 4/4 on Mac. Additional archive cross-check found 242 reservations and 323 matching legacy receipt files across five attempts. No fresh calls, builds or player actions. First open issue is byte-dependent replay. Next run `python3 -m unittest discover -s tests -v` and the eight README checks on both hosts after B.
+
+### v1.10 · B · passed
+
+Starting at `1a715a9f0`, added six PNG and integrity cases after the two baseline tests. Ran `python3 -m unittest discover -s tests -v`, then all eight A2 commands under the same offline guards and environments as A. Mac and Linux both passed **85/85 and 8/8**, no skips. Linux still encoded the 5,158-byte example in 5,813 bytes. No compression override. Fixture tree unchanged. Direct read-only `reports.generate(run, check=True)` also reconstructed all four Campaign 1 reports, 313 actions with zero missing pairs. The additional generated r07 check initially blocked the archived provider envelope under its in-memory-only guard. Moving the reference comparison outside that guard preserves both checks.
+
+No calls or new builds. A pending receipt still passes the old transport. Next run `python3 -m unittest discover -s tests -p 'test_isolation.py'` before C. Existing launch approval must never be used.
