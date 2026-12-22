@@ -33,7 +33,7 @@ SCHEMA = {
 }
 INTERESTS = ("", "You are interested in making a living.")
 HISTORY = 8
-PRIOR_IMAGES = 2
+PRIOR_IMAGES = 1
 
 
 @dataclass(frozen=True)

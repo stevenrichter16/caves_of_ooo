@@ -30,6 +30,7 @@ def parser():
     run.add_argument("--max-decisions", type=int, required=True)
     run.add_argument("--live-game", action="store_true")
     run.add_argument("--live-model", action="store_true")
+    run.add_argument("--retry-of")
     run.add_argument("--dry-run", action="store_true")
     fixtures = command("fixtures")
     fixtures.add_argument("operation", choices=["verify"])
@@ -75,6 +76,8 @@ def execute(a):
     if a.cmd == "run":
         guided = a.mode == "guided"
         plan = session.dry_plan(cfg, a.profile, a.max_decisions, guided)
+        if a.retry_of:
+            plan["retry_of"] = a.retry_of
         if a.dry_run:
             require(not (a.live_game or a.live_model), "dry run cannot opt into live services")
             return plan

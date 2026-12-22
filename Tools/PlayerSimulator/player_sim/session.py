@@ -17,6 +17,7 @@ from .storage import (
     git,
     new_dir,
     now,
+    read,
     require,
     rows,
     safe,
@@ -148,6 +149,22 @@ def manual(step, run, view):
     return tap(*raw)
 
 
+def assignment(parent, plan, run_id):
+    retry = plan.get("retry_of")
+    if retry is None:
+        return run_id
+    prior = read(parent / checked_id(retry) / "manifest.json")
+    require(
+        prior["run"] == retry
+        and prior["exit"] == "quarantined"
+        and prior["mode"] == plan["mode"]
+        and prior["profile"] == plan["profile"]
+        and prior["viewport"] == plan["viewport"],
+        "not a matching failed trial",
+    )
+    return prior["assignment"]
+
+
 def play(cfg, plan, guided=False):
     proof = mac.require_isolated(cfg)
     require(
@@ -160,8 +177,8 @@ def play(cfg, plan, guided=False):
     manifest = dict(
         **plan,
         run=run_id,
-        assignment=run_id,
-        parent=None,
+        assignment=assignment(campaign, plan, run_id),
+        parent=plan.get("retry_of"),
         game=cfg["game"],
         simulator=git("rev-parse", "HEAD"),
         config_digest=digest(canonical(cfg)),

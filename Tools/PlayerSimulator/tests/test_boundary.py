@@ -47,7 +47,7 @@ class Boundary(unittest.TestCase):
         past = [(view, tap("E"))] * 8
         req = present(view, [(new, tap("K"))] + past)
         self.assertEqual(req, present(view, past))
-        self.assertEqual(len(req.images), 3)
+        self.assertEqual(len(req.images), 2)
         record = dict(
             request=req.record(), digest=req.fingerprint(), model="stub", usage={}, action=tap("A")
         )

@@ -105,7 +105,7 @@ class Life(unittest.TestCase):
         with self.environment(actions) as plan:
             run = session.play(self.cfg, plan)
         self.assertEqual(self.sent, ["capture", "tap", "pause", "quit"])
-        self.assertEqual([len(req["messages"][0]["images"]) for req in self.requests], [1, 2, 3])
+        self.assertEqual([len(req["messages"][0]["images"]) for req in self.requests], [1, 2, 2])
         self.assertNotIn("canary", str(self.requests))
         self.assertEqual(read(run / "manifest.json")["exit"], "voluntary_stop")
         observer.seal(run / "observer", replay.playback(run), {})
