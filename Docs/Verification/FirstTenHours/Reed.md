@@ -39,6 +39,7 @@ Time below excludes the interval from sending an input to receiving the next vie
 | 04:25:28–04:33:26 | 6m08s | 5:28:13 | 57650–57870 | ReedAE |
 | 04:34:25–04:52:37 | 11m25s | 5:39:39 | 57870–61720 | ReedAF |
 | 04:53:41–05:07:35 | 9m23s | 5:49:02 | 61720–65490 | ReedAG |
+| 05:08:45–05:19:33 | 7m50s | 5:56:53 | 65490–66920 | ReedAH |
 
 ### Four blades and a bottle
 
@@ -291,3 +292,9 @@ At 50,7 and 54,9, replaced two ripe roots with seamleaf and pitchpod, actually [
 * [Read](Reed/Roam03-manifestcheck.png). [Still sitting](Reed/Roam03-stillseated.png) made me laugh. [Committed](Reed/Roam03-aftermanifest.png) without answering. [Calmed the snake](Reed/Roam03-sarireturn.png) before it could get at the clerk. [Sealed](Reed/Roam03-sixthanswer.png) and [paid](Reed/Roam03-collectsix.png). On return it came right up to me and I [spared it again](Reed/Roam03-sarispares.png).
 * [Dovrin wanted two sheaves](Reed/Roam03-gantrywheat.png). Could use the other plot at Sill but I’d left it for Yevven. [North](Reed/Roam03-northharvest.png) I mistook [conjured flowers](Reed/Roam03-ripefield.png) for crops. [Vault](Reed/Roam03-leapfar.png), then walked away from [the dog](Reed/Roam03-flowerdeer.png) until I could [calm](Reed/Roam03-petalcalm.png) my pursuer. [A second enemy](Reed/Roam03-petalshadow.png). [Threaded a cudgel](Reed/Roam03-petalaim.png) beside the snake. [14 of 15](Reed/Roam03-petalthrow.png). Recovered it [as the scrabbler fled](Reed/Roam03-recoverwhiledog.png). No kills. Took [lichen and coins](Reed/Roam03-crateopen.png). Saw [grain at the edge](Reed/Roam03-wheatcrate.png) and [cut both rows](Reed/Roam03-secondrow.png) by [wet flammable peat](Reed/Roam03-channelwhat.png).
 * [Delivered](Reed/Roam03-gantrydelivery.png) for [six drams and a tonic](Reed/Roam03-graintonic.png). [61 for the pair](Reed/Roam03-grainback.png) in his stock. [Kept Brinna](Reed/Roam03-keepit.png) and traded spare goods for [clay and nine](Reed/Roam03-clayplus.png). [Saved](Reed/Roam03-gantryevidence.png).
+
+## ReedAH · Making room
+
+* [167 turns packed](Reed/Roam03-torchcheckagain.png). [Brought news to Sill](Reed/Roam03-sillfreed.png). [The fifth hand and a grandmother](Reed/Roam03-elderpayoff.png) did more for me than the drams and XP. [Changed places](Reed/Roam03-nelitrader.png) for a [second torch and flask](Reed/Roam03-twofortrip.png). Bought a satchel and called it [Sill archive sari sari](Reed/Roam03-sillsari.png). [Packed Brinna](Reed/Roam03-labelstored.png) with two repair guides and a pair of spikes. Left the [whole 14 lb](Reed/Roam03-sillsatground.png) at 38,12 two west of the well.
+* [Past Cinderhold](Reed/Roam03-firstnwtown.png). Found [Felling-Site](Reed/Roam03-morrowring.png) and [Root](Reed/Roam03-redfork.png) as described. Expected Stillleaf but got [The Stump](Reed/Roam03-stillleaflook.png) at 32,7. Want to hear what the neighbours have to say.
+* [Morrowfast](Reed/Roam03-morrowfull.png) felt like arriving somewhere else even in rain. [Farra](Reed/Roam03-farrasprig.png) won me over with a bowl and [one small change](Reed/Roam03-supperroom.png). Accepted [the cloth errand](Reed/Roam03-farraoutside.png) too. Already have clay for Nemm. Overshot to the [produce porch](Reed/Roam03-stepsto.png), doubled back for [The Dry Hem](Reed/Roam03-hemdoor.png). [Made room](Reed/Roam03-sitwhere.png). [Rested](Reed/Roam03-guestrest.png) to full in the guest bed. [No coin needed](Reed/Roam03-suppersolved.png). Saved [beside her](Reed/Roam03-sillarchive.png).
