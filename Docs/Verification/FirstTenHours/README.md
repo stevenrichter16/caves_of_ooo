@@ -10,7 +10,7 @@
 
 **PASS · Phase 4** · [Sidelight and gate evidence](Sidelight.md), Assets df2710484db6d442327efcbb2aab0e7826fa85ac on 4b3c75a38634d4838e74fc7bced8dbdb04b636a3. N → Duelist. Shift+comma, west, Shift+period. Look for a gate, a rack and someone doing a round at Sill. If the shop is working, compare keeping food and offering it. Or ask about the well.
 
-**REWORK · Phase 5A** · [Brinna](Reed.md). Sidelight, Roam03, Hurler 246653713. F5 ReedAL at 76980. Active 6:42:02 of 10:00:00. [Recall](Intentions.md). Cinderhold quartermaster. Try choir-iron brace, revisit daily pickup and next sword when passing. Register promise at Salt-Vault, warn the Choir. Keep muted. [Independent agent](Guest.md) finished. No contrast run or release verdict yet.
+**REWORK · Phase 5A** · [Brinna](Reed.md). Sidelight, Roam03, Hurler 246653713. F5 ReedAM at 78880. Active 6:52:26 of 10:00:00. [Recall](Intentions.md). Quillhold. Honor keeper and reseal Stillleaf if possible. Warn the Choir, revisit pickup. Audio muted. [Independent agent](Guest.md) finished. No contrast run or release verdict yet.
 
 | Journey | Ordinary informed exploration | Guided play | Controlled | Automated | Unverified |
 |---|---|---|---|---|---|
