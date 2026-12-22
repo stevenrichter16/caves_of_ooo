@@ -265,3 +265,10 @@ The cue in [the air](Reed/Roam01-homeair.png) connected beautifully to what I sa
 
 * [Keeper's evidence](Reed/Roam02-peaceheard.png) made the first journey feel consequential. The [dimmed lamp](Reed/Roam02-ritelantern.png) tells me to know the rite. I do, yet [no Kindle here](Reed/Roam02-walllamp.png). The oven at least mentions the farmer.
 * [Nine separate coins](Reed/Roam02-houndgold.png). [Hound severity](Reed/Roam02-glassdog.png) hard to read at world scale. [Step up](Reed/Roam02-mesaclimb.png) offsets the sprite from its target row. The [first contact marker](Reed/Roam02-intercept.png) prevented friendly fire. Calm has no equivalent preview.
+
+### 5A · Wellmeet, probably safe
+
+* [Brown on brown](Reed/Roam02-westedge.png). A fast step into an outlaw counted as betraying a host before I understood who was there. [Loss and gain in the same breath](Reed/Roam02-oathbroken.png). Later, the [warden](Reed/Roam02-thedeputy.png) wanted me thinning beasts. Show the cost of striking protected targets before first contact. Also watch [direction after a failed ability](Reed/Roam02-tameagain.png).
+* [A dozen rows](Reed/Roam02-handnow.png) before the work I walked here to finish. Gear duplicates drown out conversation. [Wilderness leads](Reed/Roam02-rainreports.png) repeat the speaker, origin and disclaimer in her own voice, even splitting her name across pages. Keep the details in the travel record.
+* [Lantern](Reed/Roam02-lampparts.png) lacks the direct repair the [oven](Reed/Roam02-bakerx.png) offers. [Examine](Reed/Roam02-lampdetails.png) missed the crucial person. [Oil in the pack](Reed/Roam02-oilcheck.png) supplied it. Physically holding the lamp together a building away felt strange. Keep the [visible lights](Reed/Roam02-breadlight.png) and the new lead after repair.
+* [Price spread](Reed/Roam02-meatdone.png) made keeping salt for reputation more attractive. Saying sell when the exchange earns only standing and offering a patch that leaves the job open both need clearer terms.
