@@ -7,7 +7,7 @@ Use one dedicated development chat for the simulator and a separate read-only re
 1. On the Mac with the game project, open the Caves of Ooo Git repository in Codex. Start a new chat, select **Worktree** and choose an up-to-date, clean `main` as the starting point. Leave any existing checkout and unsaved work alone.
 2. Create the branch `feature/player-simulator` in that worktree. If the worktree starts at a detached commit, use **Create branch here**. If the branch already exists, continue in its owning worktree after checking its status. Keep simulator work separate from the game agent’s branch.
 3. Use a high reasoning effort when the model offers it. For long-running work use Persistent mode where available or start the goal with `/goal`. Set a reasonable resource limit for the session.
-4. Paste the [Codex kickoff prompt](Codex-Kickoff-Prompt.md) into the development chat. It points to the [complete implementation and validation brief](Caves-of-Ooo-Player-Simulator-Agent-Prompt.md). Both are already in the worktree. The kickoff sets the **first stop at Phase 2**.
+4. Paste the [Codex kickoff prompt](Codex-Kickoff-Prompt.md) into the development chat. It points to the [complete implementation and validation brief](Caves-of-Ooo-Player-Simulator-Agent-Prompt.md). Both are already in the worktree. The kickoff covers only [Campaign 1](#four-campaigns) and stops after Phase 2.
 5. Review the first demonstration before authorizing the next campaign. Keep the same development thread and handoff record for continuity. Each simulated player gets a fresh, restricted context.
 
 For the interface details, see the official [worktree guide](https://learn.chatgpt.com/docs/environments/git-worktrees) and [long-running work guide](https://learn.chatgpt.com/docs/long-running-work).
@@ -24,14 +24,14 @@ Commit tested increments to the feature branch. Record the game and simulator re
 
 ## Four campaigns
 
-| Campaign | Phases | Evidence to review before continuing |
-|---|---|---|
-| 1. Functional player | 0–2 | Prove safe saves, autonomous screen-based play, offline replay and one traceable design finding. |
-| 2. Human-like cognition | 3–5 | Demonstrate how attention, habitual input, beliefs, learning, goals and personality affect actual choices. Include mistakes, a new use for a learned rule and a contrasting case. |
-| 3. Player experience | 6–7 | Test forecasts of enjoyment, frustration, attachment and stopping. Check what the player remembers and does after an absence. |
-| 4. Research platform | 8–10 | Compare design variants, evaluate predictions against held-out human evidence when available, and package a repeatable campaign runner. |
+| Campaign | Phases | Review after | Evidence to review |
+|---|---|---|---|
+| [1. Functional player](Caves-of-Ooo-Player-Simulator-Agent-Prompt.md#campaign-1--functional-player) | 0–2 | [Phase 2](Caves-of-Ooo-Player-Simulator-Agent-Prompt.md#independent-review-after-phase-2) | Prove safe saves, autonomous screen-based play, offline replay and one traceable design finding. |
+| [2. Human-like cognition](Caves-of-Ooo-Player-Simulator-Agent-Prompt.md#campaign-2--human-like-cognition) | 3–5 | [Phase 5](Caves-of-Ooo-Player-Simulator-Agent-Prompt.md#independent-review-after-phase-5) | Demonstrate how attention, habitual input, beliefs, learning, goals and personality affect actual choices. Include mistakes, a new use for a learned rule and a contrasting case. |
+| [3. Player experience](Caves-of-Ooo-Player-Simulator-Agent-Prompt.md#campaign-3--player-experience) | 6–7 | [Phase 7](Caves-of-Ooo-Player-Simulator-Agent-Prompt.md#independent-review-after-phase-7) | Test forecasts of enjoyment, frustration, attachment and stopping. Check what the player remembers and does after an absence. |
+| [4. Research platform](Caves-of-Ooo-Player-Simulator-Agent-Prompt.md#campaign-4--research-platform) | 8–10 | [Phase 10](Caves-of-Ooo-Player-Simulator-Agent-Prompt.md#independent-review-after-phase-10) | Compare design variants, evaluate predictions against held-out human evidence when available, and package a repeatable campaign runner. |
 
-The [implementation brief](Caves-of-Ooo-Player-Simulator-Agent-Prompt.md) defines each phase’s tests and acceptance criteria. Address review findings before moving on. For later campaigns, set a fresh goal naming only the next phase range, the accepted baseline commit and the next review boundary. Retain the simple baseline so every added capability can be compared with it.
+The [implementation brief](Caves-of-Ooo-Player-Simulator-Agent-Prompt.md) defines each phase’s tests and acceptance criteria. Stop at each checkpoint for [independent review](#independent-review-prompt). Address findings and obtain approval before starting another campaign. For later campaigns, set a fresh goal naming only the next phase range, the accepted baseline commit and the next review boundary. Retain the simple baseline so every added capability can be compared with it.
 
 ## Who does what
 
@@ -46,14 +46,14 @@ During active development, consider an hourly, read-only review of **new commits
 
 ### Independent review prompt
 
-Use this in a separate review chat at a campaign boundary. Give the reviewer the exact checkpoint and earlier accepted baseline.
+Use this in a separate review chat at a campaign boundary. Give the reviewer the campaign number, phase range, exact checkpoint and accepted baseline. For Campaign 1, use the pinned starting commit as the baseline.
 
 ```text
 Review the completed player simulator campaign read-only. Read Tools/PlayerSimulator/Docs/Caves-of-Ooo-Player-Simulator-Agent-Prompt.md and the phase ledger. Compare the checkpoint with the previous accepted baseline. Check the actual code, tests and available evidence for each claimed gate.
 
 Look for leakage into player context, unsafe save or input sharing, double-applied commands, scripted behavior counted as autonomous discovery, missing attempts and unsupported claims about human enjoyment. Check whether each new behavioral feature changes actual decisions. If evidence is private or unavailable, identify exactly what remains unverified.
 
-Report findings in priority order with commit and file references, a reproduction or falsification test, and a recommendation on whether to advance. Do not edit files, operate a live game, post comments or change any schedule.
+Report findings in priority order with commit and file references, a reproduction or falsification test, and a recommendation on whether to advance or, after Campaign 4, accept the final handoff. Do not edit files, operate a live game, post comments or change any schedule.
 ```
 
 ## Model backends

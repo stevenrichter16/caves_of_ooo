@@ -1,11 +1,11 @@
-# Codex kickoff prompt for the player simulator
+# Codex kickoff for Campaign 1 — Functional player
 
-Open a dedicated simulator worktree using the [setup guide](README.md). Paste the entire block below into the development chat. The [full implementation brief](Caves-of-Ooo-Player-Simulator-Agent-Prompt.md) is in this repository, so no attachment is required. Keep both documents out of simulated player contexts.
+Open a dedicated simulator worktree using the [setup guide](README.md). This prompt starts [Campaign 1](Caves-of-Ooo-Player-Simulator-Agent-Prompt.md#campaign-1--functional-player) of the [four development campaigns](README.md#four-campaigns). Paste the entire block below into the development chat. The [full implementation brief](Caves-of-Ooo-Player-Simulator-Agent-Prompt.md) is in this repository, so no attachment is required. Keep both documents out of simulated player contexts.
 
 ```text
-/goal Build and verify the first working version of the personalized human player simulator for Caves of Ooo. Complete Phases 0, 1 and 2, then stop for independent review.
+/goal Complete Campaign 1 (Functional player, Phases 0–2) of the personalized human player simulator for Caves of Ooo. Stop after Phase 2 for independent review.
 
-You are the dedicated simulator development agent. Read the entire specification at Tools/PlayerSimulator/Docs/Caves-of-Ooo-Player-Simulator-Agent-Prompt.md and the campaign guide at Tools/PlayerSimulator/Docs/README.md before implementation. This assignment limits the specification's instruction to continue to the end of Phase 2.
+You are the dedicated simulator development agent. Read the entire specification at Tools/PlayerSimulator/Docs/Caves-of-Ooo-Player-Simulator-Agent-Prompt.md and the campaign guide at Tools/PlayerSimulator/Docs/README.md before implementation. Use the later campaigns as context for architecture decisions. Implement only Campaign 1.
 
 Inspect applicable project instructions, the current repository, Tools/PlayHarness, existing tests and historical playthrough evidence. Record the pinned game revision. Establish a concise architecture and execution plan. Identify technical assumptions, verify them against the source and then implement the plan autonomously.
 
@@ -15,8 +15,8 @@ Create and maintain these project files as you work.
 
 - Tools/PlayerSimulator/AGENTS.md with concise local development conventions.
 - Tools/PlayerSimulator/README.md with installation, execution and test instructions.
-- Tools/PlayerSimulator/HANDOFF.md with current progress, evidence, blockers and the next command.
-- Tools/PlayerSimulator/Docs/Phase-Ledger.md with versioned acceptance tests and results.
+- Tools/PlayerSimulator/HANDOFF.md with the campaign, baseline and checkpoint revisions, progress, evidence, blockers, review status and the next command.
+- Tools/PlayerSimulator/Docs/Phase-Ledger.md with versioned acceptance tests and results grouped by campaign and phase.
 - Tools/PlayerSimulator/Docs/Architecture-Decisions.md with decisions and tradeoffs.
 
 Preserve the existing full specification in Docs. Keep the guidance for builders and reviewers out of the player model's requests, history and retrieval sources.
@@ -43,7 +43,7 @@ At the end, provide the following.
 4. An inspectable real gameplay session and its offline replay, if achieved.
 5. At least one evidence-backed design finding, if supported, with alternate explanations.
 6. Remaining weaknesses, failed tests and architectural concerns.
-7. Whether Phase 3 is ready to begin and what an independent reviewer should verify.
+7. What the independent reviewer should verify before recommending Campaign 2 (Human-like cognition, Phases 3–5).
 
 Stop after Phase 2 for an independent quality review.
 ```

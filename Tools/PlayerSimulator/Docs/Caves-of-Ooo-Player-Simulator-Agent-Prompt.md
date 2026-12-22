@@ -2,7 +2,7 @@
 
 **Agent implementation brief · December 22, 2026 · Second review**
 
-Build a working simulator. Start with Phase 0, complete each runnable milestone, then continue through unblocked work. This brief is for the builder and evaluator. Never give it to the player.
+Build a working simulator. Work on one development campaign at a time. Begin with Campaign 1 for a new project. Resume later campaigns from the accepted checkpoint. This brief is for the builder and evaluator. Never give it to the player.
 
 **Game** — [stevenrichter16/caves_of_ooo](https://github.com/stevenrichter16/caves_of_ooo) on `main`. Reference inspection [8e2855cb](https://github.com/stevenrichter16/caves_of_ooo/commit/8e2855cb27a1cfb1d533b2e4ba6ea68ec3b05d9c). Pin the actual source used for each test. The game is changing.
 
@@ -14,27 +14,23 @@ Add a sixth question. **What did understanding this make me want to try next?**
 
 A player may act, change plans, ignore a mystery or stop. The deliverable is a working simulator and evidence that helps a designer decide what to preserve, change or investigate.
 
-## What to deliver first
+## Four development campaigns
 
-**Phases 0–2.** Prove isolation with scripted input, then watch a fresh model make its own decision and respond to the consequence. Replay that sequence offline. For the first design report, investigate one interaction such as Tally or a well. Preserve this simple player as a baseline.
+Each phase has its own tests and gate. At the end of each campaign, stop for [independent review](README.md#independent-review-prompt). Resolve findings and get approval before starting the next campaign. These four campaigns organize development. A playtest campaign is a set of simulator runs.
 
-**Phases 3–7.** Introduce attention, beliefs, goals, enjoyment estimates and memory one at a time. Keep each independently switchable. Show which changes reach the controls.
-
-**Phases 8–10.** Compare designs, check human predictions when evidence exists and deliver a repeatable campaign. Keep negative results.
-
-| Phase | Runnable result | Primary Caves test |
-|---|---|---|
-| [0](#phase-0--prove-isolation-before-play) | Isolated runner and fixtures | Two distinct save destinations |
-| [1](#phase-1--get-a-genuinely-uninformed-player-on-screen) | Blind screen-to-key player | A fresh opening and an independent second life |
-| [2](#phase-2--explain-what-happened-without-coaching) | Observer, verifier and replay | Halvra, Tally and well interactions |
-| [3](#phase-3--model-attention-visual-legibility-and-habitual-input) | Attention, habits and input mistakes | Crops at native scale and repeated confirmation |
-| [4](#phase-4--track-beliefs-and-test-whether-discoveries-transfer) | Beliefs, learning and causal checks | The rabbit, rain and reusable discoveries |
-| [5](#phase-5--give-players-different-priorities-histories-and-unrealized-intentions) | Personalities and self-directed goals | Food, spells, dangerous passages and opportunity costs |
-| [6](#phase-6--forecast-enjoyment-frustration-and-reasons-to-continue) | Predicted enjoyment and voluntary stopping | A satisfying detour versus a profitable chore |
-| [7](#phase-7--test-memory-personal-history-and-returning-after-an-absence) | Memory, absence and personal stories | Slip, quest dialogue and return after a break |
-| [8](#phase-8--run-experiments-that-can-disprove-a-design-recommendation) | Comparative design experiments | Quiet cues, explicit guidance and no change |
-| [9](#phase-9--calibrate-against-people-and-test-simpler-alternatives) | Human calibration and optional learned behavior | Frozen predictions on unseen encounters |
-| [10](#phase-10--run-a-campaign-inspect-the-failures-and-hand-it-over) | Repeatable campaign and handoff | A new opening, a later consequence and a decision report |
+| Campaign | Phase | Runnable result | Primary Caves test |
+|---|---|---|---|
+| [1. Functional player](#campaign-1--functional-player) (0–2) | [0](#phase-0--prove-isolation-before-play) | Isolated runner and fixtures | Two distinct save destinations |
+|  | [1](#phase-1--get-a-genuinely-uninformed-player-on-screen) | Blind screen-to-key player | A fresh opening and an independent second life |
+|  | [2](#phase-2--explain-what-happened-without-coaching) | Observer, verifier and replay | Halvra, Tally and well interactions |
+| [2. Human-like cognition](#campaign-2--human-like-cognition) (3–5) | [3](#phase-3--model-attention-visual-legibility-and-habitual-input) | Attention, habits and input mistakes | Crops at native scale and repeated confirmation |
+|  | [4](#phase-4--track-beliefs-and-test-whether-discoveries-transfer) | Beliefs, learning and causal checks | The rabbit, rain and reusable discoveries |
+|  | [5](#phase-5--give-players-different-priorities-histories-and-unrealized-intentions) | Personalities and self-directed goals | Food, spells, dangerous passages and opportunity costs |
+| [3. Player experience](#campaign-3--player-experience) (6–7) | [6](#phase-6--forecast-enjoyment-frustration-and-reasons-to-continue) | Predicted enjoyment and voluntary stopping | A satisfying detour versus a profitable chore |
+|  | [7](#phase-7--test-memory-personal-history-and-returning-after-an-absence) | Memory, absence and personal stories | Slip, quest dialogue and return after a break |
+| [4. Research platform](#campaign-4--research-platform) (8–10) | [8](#phase-8--run-experiments-that-can-disprove-a-design-recommendation) | Comparative design experiments | Quiet cues, explicit guidance and no change |
+|  | [9](#phase-9--calibrate-against-people-and-test-simpler-alternatives) | Human calibration and optional learned behavior | Frozen predictions on unseen encounters |
+|  | [10](#phase-10--run-a-campaign-inspect-the-failures-and-hand-it-over) | Repeatable campaign and handoff | A new opening, a later consequence and a decision report |
 
 Jump to the [architecture](#architecture-and-interfaces), [measurement contract](#measurement-contract-for-every-phase), [report format](#evidence-reports-and-quality-checks) or [research](#research-grounding-for-the-builder).
 
@@ -45,7 +41,7 @@ Jump to the [architecture](#architecture-and-interfaces), [measurement contract]
 - Each **gate** defines the minimum evidence for that phase. The remaining Caves cases form a coverage list to work through across the campaign. Track exercised, missed, blocked and pending cases. Retain misses. A separate staged test may verify a route but cannot earn spontaneous discovery credit.
 - Mark phases `passed`, `partial`, `blocked` or `failed`. A blocker prevents the test, a failed test contradicts its criterion, and partial means some evidence is missing. Stop live work on isolation or information leaks. Continue independent offline work. Rerun affected gates after a fix.
 - Track engineering status, evidence that modeled traits change actions, and agreement with humans separately. A functioning tool can have **human validity untested**. Never invent participants, playtime, API responses or results. A real game played by AI remains an AI session.
-- Maintain `HANDOFF.md` with revisions, status, evidence links, costs, failures and one next command. Resume from the last verified checkpoint. If Unity or a model is unavailable, deliver the synthetic replay first and keep live gates open.
+- Group the phase ledger by campaign. Maintain `HANDOFF.md` with the current campaign, baseline and checkpoint revisions, phase status, evidence links, costs, failures, review outcome and one next command. Resume from the last verified checkpoint. If Unity or a model is unavailable, deliver the synthetic replay first and keep live gates open.
 
 ### Before collecting data
 
@@ -154,7 +150,11 @@ python3 -m player_sim run --scenario opening --profile curious --mode silent --m
 
 Default to one process. Require distinct opt-ins for game launch and inference. Limit calls, tokens, retries, time, decisions, disk and cost per run and campaign, including probes and model scoring. Respect configured data destinations and spending limits. If the remaining budget cannot cover the next request, stop before sending it. Offline mode must reject missing recordings without contacting a provider. A dry run must not launch Unity, call a model or alter a save.
 
-## Phase 0 — Prove isolation before play
+## Campaign 1 — Functional player
+
+**Phases 0–2.** Prove isolation with scripted input, then watch a fresh model make its own decision and respond to the consequence. Replay that sequence offline. Investigate one interaction such as Tally or a well. Preserve this simple player as a baseline.
+
+### Phase 0 — Prove isolation before play
 
 **Build.** Implement `doctor`, dry-run planning, locks, manifest and a minimal scripted driver. Test with a fake process, then use the Phase 1 transport to capture, select a character, act, save, close and resume an isolated standalone. Use `ProjectSettings/ProjectVersion.txt`, Unity 6000.3.4f1 at inspection. Keep Steven’s fullscreen game, personal saves, other agents, the open editor and shared MCP sessions untouched.
 
@@ -172,7 +172,7 @@ A player-context fork copies only its permitted memory, recent inputs, views and
 
 **Gate.** Refuse collisions before unsafe writes or input. Retain logs, canonical paths, identifiers and a capture from each successful Continue. Recheck the preflight on every launch. Reserve A and B for isolation. Start fresh tests with empty owned state. Keep concurrency disabled until independently verified.
 
-## Phase 1 — Get a genuinely uninformed player on screen
+### Phase 1 — Get a genuinely uninformed player on screen
 
 **Build.** Add model choice and offline trace playback to the scripted driver. The harness queues Unity Input System events. Report that distinction from OS input. Begin with one decision and one uniquely named capture per batch. Verify bindings on the pinned build. Distinguish the in-game Wait action from elapsed real time.
 
@@ -189,7 +189,7 @@ A player-context fork copies only its permitted memory, recent inputs, views and
 - Fail on leaked canaries in labels, private state, errors or paths. Holding visible history and player state constant, varying hidden causes must leave the canonical player request unchanged.
 - Fault-test the fake driver before publication, after consumption but before acknowledgment, and midway through a sequence. Inject stale, delayed, incomplete, duplicate and out-of-order responses. Verify no duplicate delivery, no invented success and an explicit status for each key. Reject invalid syntax, paths and unbounded repeats.
 
-## Phase 2 — Explain what happened without coaching
+### Phase 2 — Explain what happened without coaching
 
 **Build.** Create a timeline linking before/after frames, attempted inputs, effects, delayed consequences and evidence confidence. Implement the blind observer pass, then private reconciliation. Use engine evidence only as far as it actually supports a conclusion. A change in HP alone does not establish who caused it. Add minimal build-only read-only event capture when existing receipts are insufficient. Verify instrumentation does not advance the simulation, change random draws or modify saves.
 
@@ -209,7 +209,15 @@ Earlier screenshot probes suggested that clearer attribution might still leave t
 
 Rebuild the report from saved records without inference. Test missing receipts, two effects in one action and a delayed outcome such as shock killing an enemy after a dagger hit. Verify that a charge with no declared intent stays “payment confirmed, intent unknown,” even when a probe predicted no charge.
 
-## Phase 3 — Model attention, visual legibility and habitual input
+### Independent review after Phase 2
+
+Ask the reviewer to verify the separate save locations, replay an uncoached choice and its follow-up, and trace the first finding to the evidence. Label any guided controls separately. Record the baseline commit for Campaign 2.
+
+## Campaign 2 — Human-like cognition
+
+**Phases 3–5.** Introduce attention, habitual input, beliefs, learning and self-directed goals one at a time. Keep each mechanism independently switchable. Show which changes reach the controls.
+
+### Phase 3 — Model attention, visual legibility and habitual input
 
 **Build.** Keep the full-frame baseline. Add configurable central and peripheral detail, contrast, proximity, visual changes, relevance, prior familiarity and interruptions. Bound the number of regions and deliberate looks. Keep original pixels private for review. Do not use engine identities to choose regions or claim that estimated attention measures gaze. Verify the delivered resolution and record any provider resizing before judging tiny sprites.
 
@@ -226,7 +234,7 @@ Test short sequences committed before the first key, such as advance, advance, c
 
 **Gate.** Show a crop confusion table with abstentions at native scale, a timed input trace, deliberate and potentially accidental outcomes, and a paired full-frame versus limited-attention comparison. Match silent and think-aloud runs. Keep silent play as the behavioral baseline even if narration improves outcomes. Classify perception, timing and driver errors before filing a UI issue.
 
-## Phase 4 — Track beliefs and test whether discoveries transfer
+### Phase 4 — Track beliefs and test whether discoveries transfer
 
 **Build.** For each belief store proposition, scope, confidence, origin, evidence, contradictions and revisions. Track competing theories. Keep prior genre knowledge distinct from an on-screen statement or a learned rule. The investigator may identify an error but cannot correct the player’s memory.
 
@@ -257,7 +265,7 @@ Hold visible history constant while varying private causes. The investigator sho
 
 **Gate.** Check every rabbit branch with fixtures as needed. Show a live causal contrast, a later opportunity for transfer and a non-use control. Distinguish luck, prior knowledge, prompted success and supported learning. Rerun leakage checks and the state test. A player who fails to transfer still supplies evidence.
 
-## Phase 5 — Give players different priorities, histories and unrealized intentions
+### Phase 5 — Give players different priorities, histories and unrealized intentions
 
 **Build.** Give players stable preferences, fallible expectations, current needs and a limited set of options. Begin with four distinct profiles. Change one trait at a time before combining traits. Keep the values below as configurable starting hypotheses.
 
@@ -289,7 +297,15 @@ For each active trait specify the expected decision, limits and an unrelated con
 
 **Gate.** Test four profiles on shared starts across two verified worlds. Compare repeated samples, profiles and the unprofiled baseline. This can be the first wave of the Phase 10 pilot. Demonstrate a trait swap that changes actual controls in a diagnostic case, plus an unrelated control. Remove decorative traits or mark them inactive. Similar choices during ordinary play are legitimate results.
 
-## Phase 6 — Forecast enjoyment, frustration and reasons to continue
+### Independent review after Phase 5
+
+Give the reviewer matched traces for a perceptual mistake, a later opportunity to use a learned rule and a trait swap. Include the simple baseline and an unrelated control. Identify which mechanisms changed choices and where the evidence was inconclusive.
+
+## Campaign 3 — Player experience
+
+**Phases 6–7.** Test what makes a simulated player want to continue, stop or return. Compare predictions with later behavior and check what survives an absence. Keep affect and memory independently switchable.
+
+### Phase 6 — Forecast enjoyment, frustration and reasons to continue
 
 **Build.** Start with one predicted reaction, one later choice and one competing explanation. Keep the player's internal affect separate from the evaluator’s frozen forecast. Then extend the same transparent mechanism across the dimensions below. Preserve mixed reactions and uncertainty.
 
@@ -321,7 +337,7 @@ Lock forecasts before the outcome with a timestamp, the latest permitted event I
 
 **Gate.** Show a sealed prediction with a later outcome, a competing interpretation and a misleading proxy. Test opposite reactions, frustration followed by recovery, repeated tasks, decay, voluntary exits and budget exhaustion. Run the Phase 4 action check with affect enabled and disabled. A change in simulated persistence alone says nothing about human enjoyment.
 
-## Phase 7 — Test memory, personal history and returning after an absence
+### Phase 7 — Test memory, personal history and returning after an absence
 
 **Build.** Keep separate immediate observations, limited working goals, episodic events, semantic rules, spatial knowledge, social and emotional associations, and practiced habits. Give each memory a source, time, strength, confidence and retrieval cues. Model retrieval through relevance, repetition, recency, interference and emotional importance. Preserve uncertainty about similar people and locations. Keep imperfect recollections separate from immutable evidence. Never grant access to the transcript through summarization or model history after it has been forgotten.
 
@@ -339,7 +355,15 @@ Support uninterrupted play, a meal break, next evening, one week and one month. 
 
 **Gate.** Show save/restart continuity and an immediate versus delayed comparison. Test information loss without deleting the investigator’s history. Compare unaided recall, naturally sought in-game help, prompted help and eventual action. Report assigned goals and self-created goals separately. Prove that discarded interview copies have no effect on the next player request. Document uncertainty in simulated forgetting rates.
 
-## Phase 8 — Run experiments that can disprove a design recommendation
+### Independent review after Phase 7
+
+Ask the reviewer to compare a forecast recorded before the outcome with the next choice, then compare immediate and delayed returns. Distinguish voluntary stops from exhausted budgets and simulated reactions from evidence about people.
+
+## Campaign 4 — Research platform
+
+**Phases 8–10.** Compare design variants, check predictions against held-out human evidence when available and deliver a repeatable playtest campaign. Keep negative results.
+
+### Phase 8 — Run experiments that can disprove a design recommendation
 
 **Build.** Freeze a versioned roster before launching any comparison. Record one row per eligible assignment with experiment ID, condition, parent snapshot, profile, realized world or planned generation, allocation seed, order, budget and scoring rule. Keep technical retries linked to their assignment. Hide condition labels and intended effects from the player. Blind the analyst where feasible.
 
@@ -371,7 +395,7 @@ For sound diversion, verify a concrete objective and a circumstance where avoidi
 
 The report must retain six assignments, four observed outcomes, two successes and two unknown outcomes. Show 2/4 among observed outcomes and a 2/6 to 4/6 range across assignments. Flag the duplicate and reject the foreign record. Repeat with reordered records and require the same result. Never apply this scoring rule to actual enjoyment.
 
-## Phase 9 — Calibrate against people and test simpler alternatives
+### Phase 9 — Calibrate against people and test simpler alternatives
 
 **Build.** Provide a consent-based, optional path to ingest human gameplay events, user-selected game-only captures and short ratings. Default to no personal recording. Keep human sessions separate from simulator saves. Never attach to a person’s game automatically, collect system-wide keystrokes, capture other windows, recruit participants, send invitations or publish recordings. Explain what is stored, where, for how long and how to review or delete a session. Use pseudonymous IDs, local storage and filtered derivatives. Treat calibration and release of raw data as separate permissions.
 
@@ -402,7 +426,7 @@ Keep the scorer blind to outcomes until forecasts are locked. Test it with delib
 
 **Gate without human evidence.** Ship an opt-in capture or import workflow, a schema, instructions, consent and deletion checks, plus labeled synthetic fixtures with known correct, incorrect, tied and missing labels. Verify splitting and scoring end to end, including deliberately leaked examples that the split validator must reject. Demonstrate that the report with no genuine human labels prints “human validity untested” and suppresses human accuracy claims. Continue to Phase 10. Agreement between AIs, the investigator and the game engine cannot validate subjective enjoyment.
 
-## Phase 10 — Run a campaign, inspect the failures and hand it over
+### Phase 10 — Run a campaign, inspect the failures and hand it over
 
 **Build.** Package a reproducible campaign runner, resumable checkpoints, local reports, a redacted evidence bundle and a README for a fresh operator. Include a minimal installation route, versioned dependencies, diagnostics, an offline demonstration, approved backend configuration and exact commands verified on the target machine. Add a test-only randomized order and repeat seeds. Ensure clean cancellation, bounded retries, disk retention, spend cutoff and recovery after a crash.
 
@@ -418,6 +442,10 @@ Keep the scorer blind to outcomes until forecasts are locked. Test it with delib
 **Gate.** From a clean install, regenerate a report offline and run the live smoke test on a suitable host. Repeat the unguided Phase 1 interaction on the final simulator. Check persistence, player payloads, delayed effects, replay divergence and cleanup. Reproduce one important finding from before its decision. Test the alternate path most likely to suffer. List any missing campaign evidence.
 
 **Handoff status.** Report each phase in a single row with status, exact build, evidence type, test counts, first unresolved failure and reproduction command. State the strongest claim supported for each of game correctness, simulated behavior and human prediction. Include one example of a design change the evidence cannot justify.
+
+### Independent review after Phase 10
+
+Hand over the tested commands, comparison results, calibration status and remaining gaps. Ask the reviewer to reproduce a report offline and check the live evidence. Close with the design decisions the evidence supports and any questions still open.
 
 ## Measurement contract for every phase
 
@@ -493,4 +521,4 @@ These studies motivate tests and baselines. Their results are specific to their 
 
 ## Final instruction
 
-Start with scripted isolation. Deliver the first replayable finding before expanding the psychology. Show what each mechanism changes, how to disable it and how it could mislead us. Finish with code, tested commands, evidence, a representative report, limitations and the next experiment. The central question is whether players can form a theory, try it, understand the result and find a reason to keep exploring.
+Stop at the assigned campaign’s review checkpoint. For Campaign 1, start with scripted isolation and deliver the first replayable finding before expanding the psychology. Show what each mechanism changes, how to disable it and how it could mislead us. Finish with code, tested commands, evidence, a representative report, limitations and the next experiment. The central question is whether players can form a theory, try it, understand the result and find a reason to keep exploring.
