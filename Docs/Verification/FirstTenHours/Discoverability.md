@@ -478,3 +478,8 @@ The cue in [the air](Reed/Roam01-homeair.png) connected beautifully to what I sa
 
 * [Drav](Reed/Roam04-ossikvoice.png), [Pennel](Reed/Roam04-ossiknumber2.png), [Fennit](Reed/Roam04-thirdossik.png) and [Settern](Reed/Roam04-lastscribe.png) within two buildings. Job and location did the work. [Shipment](Reed/Roam04-cartstill.png) only on page two while the first presents [nine options](Reed/Roam04-thirdossik.png), including outbound service. [Prices and unlocks](Reed/Roam04-lastjob.png) get top billing over a good opening line. [Notice](Reed/Roam04-cantcontinue.png) turns from a memorable warning into an assembly manual.
 * [Measured Throw preserves the name](Reed/Roam04-stakeinfight.png) of Stake Ten. [Recovery](Reed/Roam04-keeperrecover.png) loses it. [Drench](Reed/Roam04-throwwater.png) right from the gourd when adjacent was lovely. Watch the [small tile cue](Reed/Roam04-snakeshadow.png) under a creature during dives.
+
+### Last Counter and the outpost · 5A
+
+* The [page](Reed/Roam04-postpaper.png) is easy to lose on bare sand under a dive warning. I would have searched the ruins. The wording about [their own coin](Reed/Roam04-readreport.png) implies a fight even after a quiet read. Separate the employer’s inference from what witnesses actually saw.
+* [The inn refusal](Reed/Roam04-againnights2.png) sent me looking around the walls. Seeing a wounded bird retreat gave me a humane way to rent the room. Preserve that connection. [Hound silhouette](Reed/Roam04-glassfleece.png) read as livestock at a glance.
