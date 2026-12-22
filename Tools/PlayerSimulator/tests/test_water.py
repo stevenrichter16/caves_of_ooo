@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from player_sim import reports, session, water
+from player_sim.__main__ import execute, parser
 from player_sim.storage import Refused, append, digest, rows
 
 
@@ -53,6 +54,48 @@ class Water(unittest.TestCase):
         )
         self.assertIn("| 10 | -1 | +1 | yes |", reports.water_report(result))
         self.assertEqual(len(result["samples"]), 11)
+        self.assertEqual(
+            [i["vessel"] for i in result["intervals"]], [[4, 4], [4, 4], [4, 4], [4, 3]]
+        )
+        self.assertEqual(result["intervals"][1]["last"], 5)
+        self.assertIn(
+            "| deliberate | [8–10](replay.html#8) | 4 → 3 | 0 → 1 |", reports.water_report(result)
+        )
+
+    def test_undeclared_overlap_and_second_source(self):
+        with self.assertRaisesRegex(Refused, "window"):
+            water.compare(trace(), 3, 5, 10)
+        data = trace()
+        data[9]["inventory"] = [*data[9]["inventory"], "v2|TonicFlask|1|water|2|"]
+        with self.assertRaisesRegex(Refused, "second water vessel"):
+            water.compare(data, 3, 8, 10)
+
+    def test_early_spend_is_distinct_from_deliberate_and_reopening(self):
+        data = trace()
+        for n in range(5, 9):
+            data[n].update(inventory=["v1|TonicFlask|1|water|3|"], pools=["p|water|1|7|10"])
+        result = water.compare(data, 3, 8, 10)
+        self.assertEqual(
+            [(s["first"], s["last"]) for s in result["intervals"]],
+            [(1, 2), (3, 5), (6, 7), (8, 10)],
+        )
+        self.assertEqual(result["intervals"][1]["vessel"], [4, 3])
+        self.assertEqual([d["step"] for d in result["changes"]], [4, 8, 10])
+
+    def test_registration_is_guided_only_and_has_no_inference(self):
+        command = "run --scenario opening --profile curious --study well --max-decisions 80 --dry-run --mode "
+        with (
+            patch("socket.socket", side_effect=AssertionError),
+            patch("subprocess.Popen", side_effect=AssertionError),
+        ):
+            with self.assertRaises(Refused):
+                execute(parser().parse_args((command + "silent").split()))
+            plan = execute(parser().parse_args((command + "guided").split()))
+            self.assertEqual(
+                plan["study"]["sha256"],
+                "8450ef51fe3d3e488fd484fc72d77ab8df2470aafc88abe37c5e9c9fd566a3af",
+            )
+            self.assertEqual(plan["inference_calls"], 0)
 
     def test_absent_metadata_and_unchanged_volume_are_distinct(self):
         data = trace()
@@ -108,6 +151,7 @@ class Water(unittest.TestCase):
                 run="run",
                 step=1,
                 label="late",
+                statement="This statement came after the next dispatch.",
                 view=digest(b"view"),
             )
             with self.assertRaises(Refused):

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from . import build, delivery, isolation_review, mac, observer, replay, reports, session, viewer
 from .player import LAYOUTS
-from .storage import DEFAULT, ROOT, Refused, atomic, config, exclusive, read, require, rows
+from .storage import BASE, DEFAULT, ROOT, Refused, atomic, config, exclusive, read, require, rows
 
 
 def parser():
@@ -30,6 +30,7 @@ def parser():
     run.add_argument("--profile", choices=["curious", "livelihood"], required=True)
     run.add_argument("--mode", choices=["silent", "guided"], required=True)
     run.add_argument("--layout", choices=LAYOUTS, default="combined")
+    run.add_argument("--study", choices=["well"], help="register the guided control before launch")
     run.add_argument("--max-decisions", type=int, required=True)
     run.add_argument("--live-game", action="store_true")
     run.add_argument("--live-model", action="store_true")
@@ -86,6 +87,13 @@ def execute(a):
     if a.cmd == "run":
         guided = a.mode == "guided"
         plan = session.dry_plan(cfg, a.profile, a.max_decisions, guided, a.layout)
+        if a.study:
+            require(guided, "study registration is for guided runs only")
+            study = reports.compare(BASE / "plans" / (a.study + ".json"))
+            require(
+                a.max_decisions <= study["plan"]["budget"]["decisions"], "study budget exceeded"
+            )
+            plan["study"] = {"plan": study["plan"], "sha256": study["sha256"]}
         if a.retry_of:
             plan["retry_of"] = a.retry_of
         if a.dry_run:

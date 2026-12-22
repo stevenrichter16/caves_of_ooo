@@ -154,6 +154,14 @@ def playback(run):
     layout = manifest.get("layout", "combined")
     require(layout in LAYOUTS and (not guided or layout == "combined"), "invalid request layout")
     require(manifest["mode"] in ("guided", "silent"), "unknown run mode")
+    if "study" in manifest:
+        study = manifest["study"]
+        require(
+            guided
+            and digest(canonical(study["plan"])) == study["sha256"]
+            and manifest["max_decisions"] <= study["plan"]["budget"]["decisions"],
+            "inconsistent guided comparison",
+        )
     calls = rows(run / "calls.jsonl")
     expected = 0 if guided else len(stream) - 2 + int(stopped)
     require(len(calls) == expected, "missing or extra recordings")

@@ -39,6 +39,23 @@ def water_report(case):
             "",
             f"The complete sequence was {keys}.",
             "",
+            "| Operator window | Steps | Carried | On target |",
+            "|---|---|---|---|",
+        ]
+    )
+    for span in case["intervals"]:
+        first, last = span["first"], span["last"]
+        carried, ground = span["vessel"], span["ground"]
+        lines.append(
+            f"| {span['phase']} | [{first}–{last}](replay.html#{first}) | "
+            f"{carried[0]} → {carried[1]} | {ground[0]} → {ground[1]} |"
+        )
+    lines.extend(
+        [
+            "",
+            "These windows follow the declarations. Inspect the frames for menu focus, "
+            "prior occupancy and what the keys actually selected. Per-input changes follow.",
+            "",
             "| Step | Vessel change | Ground change | Equal loss and gain |",
             "|---|---|---|---|",
         ]
@@ -120,6 +137,14 @@ def report_text(summary):
         *(
             diagnostics_report(summary["diagnostics"], summary["usage"])
             if "diagnostics" in summary
+            else []
+        ),
+        *(
+            [
+                f"Registered plan digest `{summary['study']['sha256']}` in [manifest](manifest.json).",
+                "",
+            ]
+            if "study" in summary
             else []
         ),
         *(water_report(summary["water"]) if "water" in summary else []),

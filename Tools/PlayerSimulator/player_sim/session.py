@@ -212,6 +212,7 @@ def assignment(parent, plan, run_id):
         and prior["mode"] == plan["mode"]
         and prior["profile"] == plan["profile"]
         and prior.get("layout", "combined") == plan.get("layout", "combined")
+        and prior.get("study") == plan.get("study")
         and prior["viewport"] == plan["viewport"],
         "not a matching failed trial",
     )

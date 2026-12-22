@@ -9,7 +9,18 @@ from pathlib import Path
 from unittest.mock import patch
 
 from player_sim import investigator, local, mac, observer, replay, reports, session, transport
-from player_sim.storage import Refused, append, atomic, config, digest, new_dir, now, read, rows
+from player_sim.storage import (
+    BASE,
+    Refused,
+    append,
+    atomic,
+    config,
+    digest,
+    new_dir,
+    now,
+    read,
+    rows,
+)
 
 
 class Life(unittest.TestCase):
@@ -222,7 +233,13 @@ class Life(unittest.TestCase):
             patch("select.select", return_value=([1], [], [])),
             patch.object(local, "verify_local", side_effect=AssertionError),
         ):
-            plan.update(mode="guided", max_decisions=15, inference_calls=0)
+            registered = reports.compare(BASE / "plans/well.json")
+            plan.update(
+                mode="guided",
+                max_decisions=15,
+                inference_calls=0,
+                study={k: registered[k] for k in ("plan", "sha256")},
+            )
             run = session.play(self.cfg, plan, True)
         self.assertFalse(self.requests)
         self.assertFalse((run / "calls.jsonl").exists())
@@ -235,6 +252,14 @@ class Life(unittest.TestCase):
         self.assertIn("| 10 | -1 | +1 | yes |", report)
         self.assertNotIn("pour one", str(read(run / "observer/sealed.json")))
         self.assertIn("pour one", str(summary["water"]["declarations"]))
+        self.assertIn(registered["sha256"], report)
+        (run / "investigator/operator.jsonl").unlink()
+        self.assertEqual(reports.generate(run)[0]["water"]["status"], "not evaluable")
+        manifest = read(run / "manifest.json")
+        manifest["study"]["plan"]["question"] = "after the fact"
+        atomic(run / "manifest.json", manifest, replace=True)
+        with self.assertRaisesRegex(Refused, "inconsistent guided"):
+            replay.playback(run)
 
     def test_original_bridge_artifacts_are_required_for_live_evidence(self):
         actions = iter([dict(kind="tap", keys=["V"]), dict(kind="stop", keys=[])])

@@ -277,6 +277,9 @@ def examine(run, sequence):
     )
     if "resources" in manifest:
         summary["diagnostics"] = diagnostics(run, facts, manifest)
-    if manifest["mode"] == "guided" and (run / "investigator/operator.jsonl").exists():
-        summary["water"] = water.evaluate(run, records, len(facts))
+    if manifest["mode"] == "guided":
+        if "study" in manifest:
+            summary["study"] = manifest["study"]
+        if "study" in manifest or (run / "investigator/operator.jsonl").exists():
+            summary["water"] = water.evaluate(run, records, len(facts))
     return summary

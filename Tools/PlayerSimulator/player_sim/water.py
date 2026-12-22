@@ -27,6 +27,8 @@ def declarations(run):
         step = m["step"]
         require(
             m["run"] == run.name
+            and type(m.get("statement")) is str
+            and m["statement"].strip()
             and m["label"] not in result
             and step in frames
             and step + 1 in selected
@@ -45,6 +47,7 @@ def samples(record, item, target):
     entries = [v.split("|") for v in record["inventory"]]
     same = [e for e in entries if e[0] == item[0]]
     require(len(same) == 1 and same[0][1:3] == item[1:3], "vessel changed")
+    require(not any(e[3] == "water" and e[0] != item[0] for e in entries), "second water vessel")
     liquid, amount = same[0][3:5]
     n = int(amount)
     require((liquid == "water" and n > 0) or (liquid == "" and n == 0), "liquid changed")
@@ -59,9 +62,32 @@ def samples(record, item, target):
     return dict(batch=record["batch"], vessel=n, ground=ground)
 
 
+def intervals(samples, context, deliberate, end):
+    """Bound each measurement by the menu selection and the recorded declarations."""
+    index = {s["batch"]: s for s in samples}
+    segments = []
+    for phase, first, last in (
+        ("select target", context - 2, context - 1),
+        ("context", context, deliberate - 3),
+        ("reopen", deliberate - 2, deliberate - 1),
+        ("deliberate", deliberate, end),
+    ):
+        before, after = index[first], index[last + 1]
+        segments.append(
+            dict(
+                phase=phase,
+                first=first,
+                last=last,
+                vessel=[before["vessel"], after["vessel"]],
+                ground=[before["ground"], after["ground"]],
+            )
+        )
+    return segments
+
+
 def compare(records, context, deliberate, end):
     """Boundaries are decision numbers. Batch 1 precedes decision 1."""
-    require(3 <= context < deliberate <= end, "invalid comparison window")
+    require(3 <= context and context + 3 <= deliberate <= end, "invalid comparison window")
     window = list(range(context - 2, end + 2))
     require(all(n in records and records[n]["batch"] == n for n in window), "missing receipt")
     start = records[context]
@@ -104,6 +130,7 @@ def compare(records, context, deliberate, end):
         zone=start["zone"],
         target=list(target),
         samples=data,
+        intervals=intervals(data, context, deliberate, end),
         changes=changes,
         context=context,
         deliberate=deliberate,
