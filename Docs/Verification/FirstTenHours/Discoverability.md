@@ -535,3 +535,8 @@ The cue in [the air](Reed/Roam01-homeair.png) connected beautifully to what I sa
 ### The red flash · 5D
 
 * [Steam](Revisions/WarmRain-kinscald.png) already had a [useful preview](Revisions/WarmRain-kinrisk.png) on P. I only consulted it after the accident. The named injury let me change course in time. Check with a new reader whether the ally line and the total sound like two hits. The [20/20 pacified merchant](Revisions/WarmRain-mendedfriend.png) still looked bright red, which made me use Look.
+
+### Ink and ingredients · 5D
+
+* [Ink 44](Revisions/Study1-inkneeded.png) but no vial. [The receipt](Revisions/Study2-shortvial.png) and [row](Revisions/Study2-inklabel.png) now distinguish counter work from spell ink. Gift offers still crowd chat. The [announcement](Revisions/Study2-switchover.png) waited until I finished trading. I lost a command when closing it on the first visit.
+* [Preview](Revisions/Brew1-coldall.png) made an expensive coating optional. The numbers still need inspection. Healing 1 means [1d4](Revisions/Brew2-mendbottle.png) while Stoneskin 1 means one damage prevented. Keep the reagent experiment legible and save exact effect rules for deliberate inspection.

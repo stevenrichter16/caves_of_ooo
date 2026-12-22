@@ -66,6 +66,7 @@ namespace CavesOfOoo.Core
             if (!ConnectedClayProvenance.CanMerge(ParentEntity, other)) return false;
             // What cannot be traded never merges with what can, in either direction: a free, unsellable item must not launder itself into a tradable stack (or poison one).
             if (ParentEntity.HasTag("NoTrade") != other.HasTag("NoTrade")) return false;
+            if (ParentEntity.HasTag("StudyCopy") != other.HasTag("StudyCopy")) return false;
 
             // Per-item consumable state cannot survive a merge.
             if (ParentEntity.GetPart<GrimoireChargePart>() != null

@@ -445,6 +445,69 @@ namespace CavesOfOoo.Tests
                 "a pure-healing brew has no status entries, so no BrewItemPart.");
         }
 
+        [TestCase("MendleafSprig", "EmberFruit", 1)]
+        [TestCase("EmberFruit", "MendleafSprig", 1)]
+        [TestCase("CandyHeartRoot", "MendleafSprig", 2)]
+        public void TwoMendingDiscoveriesMakeOneDose(string first, string second, int strength)
+        {
+            var factory = CreateAuthoredBrewFactory();
+            var crafter = CreateCrafter(withFlasks: false);
+            var picks = new[] { GiveItem(crafter, factory, first), GiveItem(crafter, factory, second) };
+            var preview = BrewingService.PreviewBrew(picks);
+            Assert.True(preview.IsValid, preview.Reason);
+            Assert.AreEqual("Tonic", preview.Form);
+            Assert.False(BrewingService.TryBrew(crafter, factory, picks, out _, out _, out var rejection));
+            Assert.AreEqual(BrewingService.MissingVessel, rejection);
+            Assert.Null(crafter.GetPart<BrewKnowledgePart>(), "Neither preview nor a failed brew teaches the rules.");
+
+            GiveEmptyBrewFlasks(crafter, 1);
+            Assert.True(BrewingService.TryBrew(crafter, factory, picks, out var dose, out var result, out var reason), reason);
+            Assert.Zero(PreviewShellCount(crafter));
+            Assert.AreEqual(2, result.Effects.Count);
+            var knowledge = crafter.GetPart<BrewKnowledgePart>();
+            Assert.True(knowledge.Knows("brew_mending"));
+            Assert.True(knowledge.Knows("brew_snack"));
+            Assert.AreEqual(strength + "d4", dose.GetPart<TonicPart>().Healing);
+            Assert.Null(dose.GetPart<BrewItemPart>());
+            Assert.AreEqual("mending tonic", dose.GetPart<RenderPart>().DisplayName);
+            Assert.AreEqual("mending tonic", preview.DisplayName);
+            Assert.AreEqual("Healing:" + strength, preview.Properties);
+            Assert.AreEqual(1, preview.Effects.Count);
+            Assert.AreEqual("Healing", preview.Effects[0].Property);
+            Assert.AreEqual(strength, preview.Effects[0].Potency);
+        }
+
+        [Test]
+        public void MixedCoatingKeepsItsStatusAndTakesTheStrongerHealingEvenWhenMatchedLast()
+        {
+            var factory = CreateAuthoredBrewFactory();
+            var crafter = CreateCrafter();
+            var root = GiveItem(crafter, factory, "CandyHeartRoot");
+            // Make the later sweet rule stronger than vital to catch first-match filtering.
+            root.GetPart<ReagentPart>().PropertiesRaw = "vital:1, sweet:3";
+            var picks = new[] { root, GiveItem(crafter, factory, "FrostLichen") };
+            var preview = BrewingService.PreviewBrew(picks);
+            Assert.AreEqual("Frozen:2 Healing:3", preview.Properties);
+            Assert.AreEqual("frozen & mending coating", preview.DisplayName);
+            Assert.True(BrewingService.TryBrew(crafter, factory, picks, out var dose, out var result, out var reason), reason);
+            Assert.AreEqual(3, result.Effects.Count);
+            Assert.AreEqual(preview.DisplayName, dose.GetPart<RenderPart>().DisplayName);
+            Assert.AreEqual("Frozen:2", dose.GetPart<BrewItemPart>().EffectsRaw);
+            Assert.AreEqual("3d4", dose.GetPart<TonicPart>().Healing);
+        }
+
+        [Test]
+        public void ToxicStillVetoesBothMendingRules()
+        {
+            var factory = CreateAuthoredBrewFactory();
+            var crafter = CreateCrafter();
+            var picks = new[] { GiveItem(crafter, factory, "GroveRed"), GiveItem(crafter, factory, "CandyHeartRoot") };
+            Assert.AreEqual("Poison:1", BrewingService.PreviewBrew(picks).Properties);
+            Assert.True(BrewingService.TryBrew(crafter, factory, picks, out var dose, out _, out var reason), reason);
+            Assert.True(string.IsNullOrEmpty(dose.GetPart<TonicPart>().Healing));
+            Assert.AreEqual("Poison:1", dose.GetPart<BrewItemPart>().EffectsRaw);
+        }
+
         // ════════════════ Non-brew outcomes ════════════════
 
         [Test]

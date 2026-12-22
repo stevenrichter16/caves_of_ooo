@@ -78,6 +78,36 @@ namespace CavesOfOoo.Tests
             typeof(TradeUI).GetField(panel == 0 ? "_leftCursor" : "_rightCursor", Private).SetValue(ui, index);
         }
 
+        [Test]
+        public void ShopAndExamineDistinguishBlankTeachingPaperFromAnInscribedCopy()
+        {
+            var (_, player, trader, ui) = Screen(Spread);
+            var blank = Give(trader, "GrimoireCopy");
+            ui.Open(trader);
+            Assert.That(ScreenText(ui), Does.Contain("blank grimoire copy"));
+            Assert.That(ui.SelectedDecisionDetails(), Does.Contain("baker").And.Contain("lantern warden"));
+            Command(ui, "ShowConfirmation");
+            Assert.That(ui.SelectedDecisionDetails(), Does.Contain("blank grimoire copy"));
+            Assert.That(PartRoundTripHelper.RoundTripEntity(blank).GetDisplayName(), Is.EqualTo("blank grimoire copy"));
+            Assert.AreEqual(20, TradeSystem.GetItemValue(blank));
+            Assert.True(TradeSystem.CanBeTraded(blank, player, trader, "Buy"));
+        }
+
+        [TestCase("KnowsPurifyWater", "")]
+        [TestCase("", "Hydromancy_ConjureRain")]
+        public void InscribedCopiesKeepTheirTitlesAndNeverClaimToBeBlank(string knowledge, string skill)
+        {
+            var (_, player, trader, ui) = Screen(Spread);
+            var book = Give(trader, "GrimoireCopy");
+            book.GetPart<GrimoirePart>().KnowledgeProperty = knowledge;
+            book.GetPart<GrimoirePart>().SkillClassName = skill;
+            Assert.AreEqual("grimoire copy", book.GetDisplayName());
+            book.GetPart<RenderPart>().DisplayName = "Silt's field notes";
+            ui.Open(trader);
+            Assert.That(ui.SelectedDecisionDetails(), Does.Contain("Silt's field notes").And.Not.Contain("blank"));
+            Assert.True(TradeSystem.CanBeTraded(book, player, trader, "Buy"));
+        }
+
         static Entity BorrowNet(Entity player)
         {
             var net = Give(player, "KnotflaxCastNet");

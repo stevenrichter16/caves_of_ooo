@@ -1,5 +1,14 @@
 # Quillhold — public archive composition
 
+## Copying on the road
+
+The scribe still copies the first original for free in conversation.
+The study mark keeps that copy out of trade, including after a save.
+It can still teach its reader or a caretaker. The paid counter service
+takes one ink vial and five drams, lets you choose a book and produces
+a saleable copy. Existing copies keep their prior terms. A blank shop
+copy identifies itself before purchase. Inspect it for uses.
+
 Status: complete and installed for fresh native generation. CQ13 passes all 433 targeted checks. CQ18 full suite: 14,476 passed, 32 unchanged baseline failures, zero C# errors and no new failures. CQ15 reproduces all 380 asset/metadata files byte for byte; CQ19 confirms installation and GUID uniqueness. CoO-original composition and art; no Qud-parity or live-FPS claim.
 
 ## Scope and source verification

@@ -512,6 +512,8 @@ namespace CavesOfOoo.Core
                 name = rp.DisplayName;
                 if (HasTag("DramaNpcId") && GetPart<HouseDramaPart>() is HouseDramaPart member && member.ParentEntity == this)
                     name = member.DisplayName(name);
+                if (name == "grimoire copy" && GrimoirePart.IsBlankCopy(this))
+                    name = "blank grimoire copy";
                 if (BlueprintName == "SealedLibraryDoor" && name == "sealed archive door"
                     && GetPart<SealedLibraryBarrierPart>() is { IsClosed: false })
                     name = "open archive door";

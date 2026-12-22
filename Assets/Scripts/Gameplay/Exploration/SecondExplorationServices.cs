@@ -32,11 +32,26 @@ namespace CavesOfOoo.Core
             }
             return true;
         }
+        static bool HasVial(Entity actor) => actor.GetPart<InventoryPart>().Objects.Any(item =>
+            item?.BlueprintName == "InkVial" && SecondExplorationActions.Carried(actor, item)
+            && SecondExplorationActions.Units(item) > 0);
+
         protected override void Choices(Entity actor, Zone zone, InventoryActionList actions)
-        { foreach (var book in actor.GetPart<InventoryPart>().Objects.Where(e => Original(actor, e))) Offer(actions, "copy [5dr + 1 ink vial]: " + SecondExplorationActions.BookTitle(book), SecondExplorationActions.Choice("CopyVolume", book)); }
+        {
+            string cost = !HasVial(actor) ? "need vial + 5dr"
+                : TradeSystem.GetDrams(actor) < 5 ? "need 5dr + 1 ink vial" : "5dr + 1 ink vial";
+            foreach (var book in actor.GetPart<InventoryPart>().Objects.Where(e => Original(actor, e)))
+                Offer(actions, "copy [" + cost + "]: " + SecondExplorationActions.BookTitle(book),
+                    SecondExplorationActions.Choice("CopyVolume", book));
+        }
         protected override bool Apply(Entity actor, Zone zone, string command, InventoryTransaction tx)
         {
             var book = SecondExplorationActions.Selected(actor, command); if (!Original(actor, book) || !tx.TryClaim(book, actor, command)) return false;
+            if (!HasVial(actor) || TradeSystem.GetDrams(actor) < 5)
+            {
+                if (actor.HasTag("Player")) MessageLog.Add("A counter copy costs 5 drams and a vial of ink from your pack.");
+                return false;
+            }
             var g = book.GetPart<GrimoirePart>(); string skill = g.SkillClassName, knowledge = g.KnowledgeProperty, learn = g.LearnMessage, known = g.AlreadyKnownMessage;
             var copy = SecondExplorationActions.Content(zone)?.CreateEntity("GrimoireCopy");
             if (!FreshCopy(copy, actor, zone)) return false;
@@ -45,7 +60,13 @@ namespace CavesOfOoo.Core
             if (!SecondExplorationActions.Pay(tx, actor, ParentEntity, 5) || !SecondExplorationActions.Spend(tx, actor, "InkVial", 1, command)
                 || !Current(actor, zone) || !Original(actor, book) || book.GetPart<GrimoirePart>() != g || g.SkillClassName != skill || g.KnowledgeProperty != knowledge
                 || !FreshCopy(copy, actor, zone)) return false;
-            return SecondExplorationActions.Give(tx, actor, copy, command);
+            if (!SecondExplorationActions.Give(tx, actor, copy, command)) return false;
+            if (actor.HasTag("Player"))
+            {
+                string title = SecondExplorationActions.BookTitle(book);
+                tx.AfterCommit(() => MessageLog.Add("You get a copy of " + title + " for 5 drams and a vial of ink."));
+            }
+            return true;
         }
     }
     public sealed class ArtisanRepairServicePart : SecondExplorationServicePart

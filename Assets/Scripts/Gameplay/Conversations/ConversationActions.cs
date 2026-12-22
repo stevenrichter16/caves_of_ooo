@@ -432,7 +432,10 @@ namespace CavesOfOoo.Core
                 var copyRender = copy.GetPart<RenderPart>();
                 var origRender = grimoire.GetPart<RenderPart>();
                 if (copyRender != null && origRender != null)
-                    copyRender.DisplayName = "copy of " + origRender.DisplayName;
+                    copyRender.DisplayName = "study copy of " + origRender.DisplayName;
+                // Keep the free lesson out of price lists and separate from paid copies when stacking.
+                copy.SetTag("StudyCopy");
+                if (copy.GetPart<CommercePart>() is CommercePart price) copy.RemovePart(price);
                 string refusal = DeliverItem(listener, copy);
                 if (refusal != null) return refusal;
                 MessageLog.AddAnnouncement("The scribe finishes a faithful copy.");
