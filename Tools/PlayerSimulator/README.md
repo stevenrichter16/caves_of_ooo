@@ -79,7 +79,9 @@ For a new observation, open the printed `visible.html`. It shows only views and 
 
 To inspect what went into an individual model decision, run `python3 -m player_sim replay --run "$RUN_ID" --before-step 4 --offline`. This reconstructs the public text, schema and ordered frame references from the pre-action record alone. The local paths and digest are for the reviewer. The provider received PNG bytes without paths. A guided session has no player model context.
 
-Use just the last command for read-only review of existing reports. It reconstructs the recorded decisions, reconciles the raw evidence and compares the saved metrics, Markdown and reviewed HTML without overwriting them. It checks the roster, distinct save domains and budget log. Explicitly quarantined attempts remain excluded. A matching report can contain negative results.
+Expand **Measured effects and original receipts** in a reviewed live replay for the two raw samples and the keyboard or player context when present. Key times are observations of Unity updates. The sampled input mode can stay Normal while Pause is visible. A lack of measured change does not exclude a menu or log change.
+
+Use `python3 -m player_sim report --campaign functional-v1 --offline --check` for read-only review of existing reports. It reconstructs the recorded decisions, reconciles the raw evidence and compares the saved metrics, Markdown and reviewed HTML without overwriting them. It checks the roster, distinct save domains and budget log. Explicitly quarantined attempts remain excluded. A matching report can contain negative results.
 
 For an optional accelerated movie, install FFmpeg with drawtext and libx264 support. Run `python3 export_replay.py --run "$RUN_ID" --offline` after sealing. Add `--steps 1 5` to make a separate `replay-1-5.mp4` with the starting frame and all five resulting views. Each frame is held for two seconds. The key label beneath it names the input that preceded that frame. The PNGs and journal remain the reference for pixels and timing.
 

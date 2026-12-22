@@ -131,6 +131,49 @@ class Replay(unittest.TestCase):
         with self.assertRaises(Refused):
             select_steps(timeline[:2] + timeline[3:], [2, 4])
 
+    def test_only_reviewed_file_includes_private_evidence_and_direct_links(self):
+        summary, _ = reports.generate(self.run)
+        row = summary["timeline"][0]
+        row["timing"] = dict(
+            launch="private",
+            latency=3,
+            unity_down=1,
+            unity_up=1.02,
+            ui_before_queue="Input",
+            ui_after="Normal",
+        )
+        summary["water"] = {
+            "samples": [
+                {"batch": 1, "vessel": 4, "ground": 0},
+                {"batch": 2, "vessel": 3, "ground": 1},
+            ]
+        }
+        reviewed = viewer.render(summary)
+        public = viewer.blind(replay.playback(self.run))
+        for text in (
+            "Measured effects",
+            "investigator/private/done.1",
+            "investigator/private/done.2",
+            "investigator/private/input.2",
+            "player/31.json",
+            "Water in vessel",
+            "20 ms apart",
+            "Input mode",
+            "3.00 s",
+        ):
+            self.assertIn(text, reviewed)
+            self.assertNotIn(text, public)
+        row["timing"] = dict(launch="private")
+        row["evidence"] = "unknown"
+        row["effects"] = []
+        text = viewer.render(summary)
+        self.assertIn("Effects are unknown", text)
+        self.assertNotIn("player/31.json", text)
+        self.assertNotIn("investigator/private/input.2", text)
+        row["timing"]["launch"] = "../hidden"
+        with self.assertRaises(Refused):
+            viewer.render(summary)
+
     def test_missing_receipt(self):
         self.path.unlink()
         report, text = reports.generate(self.run)

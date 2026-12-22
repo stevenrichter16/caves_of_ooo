@@ -24,8 +24,57 @@ def label(summary):
     return summary["evidence"]
 
 
+def measurements(row, water):
+    """For the reviewed file only. The blind renderer never receives raw records."""
+    n = row["batch"]
+    timing = row["timing"]
+    raw = "investigator/" + checked_id(timing["launch"]) + "/"
+    links = [["Before receipt", raw + f"done.{n - 1}"], ["After receipt", raw + f"done.{n}"]]
+    lines = []
+    if "latency" in timing:
+        lines.append(f"Model response in {timing['latency']:.2f} s.")
+        links.append(["Player context", f"player/{row['step']}.json"])
+    if "unity_down" in timing:
+        duration = timing["unity_up"] - timing["unity_down"]
+        lines.append(f"Unity observed key-down and release {duration * 1000:.0f} ms apart.")
+        links.append(["Key receipt", raw + f"input.{n}"])
+    else:
+        lines.append("Real-time pause without a key.")
+    if row["evidence"] == "unknown":
+        lines.append("Missing receipt pair. Effects are unknown.")
+    else:
+        fields = [f"Tick {row['tick']}"]
+        for item in row["effects"]:
+            field = item["kind"]
+            if field == "tick":
+                fields[0] = f"Tick {item['before']} → {item['after']}"
+            elif field != "ui" or timing.get("ui_before_queue") != item["before"]:
+                name = {"ui": "input mode at capture", "hp": "HP"}.get(
+                    field, field.replace("_", " ")
+                )
+                value = f" {item['before']} → {item['after']}" if "before" in item else ""
+                fields.append(name + value)
+        if not row["effects"]:
+            fields.append("No change in the sampled fields")
+        lines.append(" · ".join(fields) + ".")
+    if "ui_before_queue" in timing and "ui_after" in timing:
+        lines.append(
+            f"Input mode {timing['ui_before_queue']} → {timing['ui_after']}. "
+            "An overlay can intercept input."
+        )
+    if n - 1 in water and n in water:
+        prev, curr = water[n - 1], water[n]
+        lines.append(
+            f"Water in vessel {prev['vessel']} → {curr['vessel']} · "
+            f"on target {prev['ground']} → {curr['ground']}."
+        )
+    return {"lines": lines, "links": links, "batches": f"batches {n - 1} and {n}"}
+
+
 def render(summary, reviewed=True):
     data = []
+    samples = summary.get("water", {}).get("samples", []) if reviewed else []
+    water = {s["batch"]: s for s in samples}
     for row in summary["timeline"]:
         for key in ("before", "after"):
             require(len(checked_id(row[key])) == 64, "bad frame link")
@@ -38,6 +87,8 @@ def render(summary, reviewed=True):
                 "note": row["observation"],
             }
         )
+        if reviewed and "timing" in row:
+            data[-1]["measured"] = measurements(row, water)
     obj = dict(run=summary["run"], label=label(summary), exit=summary["exit"], steps=data)
     # Never interpolate text into executable markup or innerHTML.
     links = (
@@ -51,7 +102,29 @@ def render(summary, reviewed=True):
         else "Record observations before consulting other files. Intent may be unknown."
     )
     template = TEMPLATE.replace("LINKS_HERE", links).replace("HELP_HERE", help_text)
+    enabled = any("measured" in row for row in data)
+    template = template.replace("EVIDENCE_PANEL", PANEL if enabled else "")
+    template = template.replace("EVIDENCE_DRAW", DRAW if enabled else "")
     return template.replace("DATA_JSON", json.dumps(obj, ensure_ascii=True).replace("<", "\\u003c"))
+
+
+PANEL = """<details id="evidence">
+<summary>Measured effects and original receipts</summary>
+<div id="facts"></div><nav id="sources" aria-label="Evidence"></nav>
+</details>"""
+
+DRAW = """
+ const m=s.measured;
+ el("evidence").hidden=!m;
+ if(m){
+  el("facts").replaceChildren(...m.lines.map(text=>{
+   const div=document.createElement("div");div.textContent=text;return div;
+  }));
+  el("sources").replaceChildren(m.batches,...m.links.map(([title,path])=>{
+   const link=document.createElement("a");link.textContent=title;link.href=path;return link;
+  }));
+ }
+"""
 
 
 TEMPLATE = """<!doctype html>
@@ -80,6 +153,7 @@ img{display:block;max-width:100%;max-height:calc(100vh - 242px);width:auto;heigh
 figure{margin:0 auto;background:#070b0b}
 .row{margin-top:12px}#note{margin:8px 0;max-width:90ch}
 #status{margin-left:auto;color:#b5c6c0}
+summary{cursor:pointer;color:#8adcc5}details{font-size:14px}#facts{margin-top:10px}
 </style>
 <header><h1>Caves of Ooo <small> / Player replay</small></h1><span id="label"></span></header>
 <main>
@@ -94,6 +168,7 @@ figure{margin:0 auto;background:#070b0b}
 <div class="row"><span>Input</span><kbd id="key"></kbd>
 <button id="toggle"></button><span id="status"></span></div>
 <p id="note" aria-live="polite"></p>
+EVIDENCE_PANEL
 </main>
 <footer><span id="id"></span>LINKS_HERE
 <br>Use ← and → to step. Space switches before and after. Open a frame to see it at full size.
@@ -119,6 +194,7 @@ function draw(i){
  el("status").textContent=after?"After input":"What the player saw";
  el("toggle").textContent=after?"Show before":"Show result";
  el("note").textContent=s.note;el("markers").value=s.note?String(index):"";
+ EVIDENCE_DRAW
 }
 el("prev").onclick=()=>draw(index-1);
 el("next").onclick=()=>draw(index+1);

@@ -195,7 +195,9 @@ def link_live(run, facts, records, manifest):
     for item in facts:
         n = item["batch"]
         choice = choices[n]
-        evidence = dict(selected_utc=choice["utc"], key_ids=choice["key_ids"])
+        evidence = dict(
+            launch=info["launch"], selected_utc=choice["utc"], key_ids=choice["key_ids"]
+        )
         if item["step"] in calls:
             call = calls[item["step"]]
             evidence.update(
