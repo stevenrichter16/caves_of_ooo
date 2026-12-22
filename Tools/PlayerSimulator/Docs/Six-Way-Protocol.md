@@ -107,3 +107,9 @@ python3 -I -B run_six.py verify
 ```
 
 Only if the independent request returned a valid generation with matching billable usage, the unexposed remainder may follow in registered relative order using `python3 -I -B run_six.py unstarted --plan plans/six-v4.json --live-openai`. The first other-provider observation advances ahead of three deferred requests from the interrupted provider. Preserve this scheduling difference. The supplemental closure covers the original seal and all additions. No repeated dispatch of any kind. A second quota or unidentified 429 withholds both providers. Where access remains unavailable, omit the paid flag from the question stage and use `--without-cloud` in place of that flag for the two ineligible pair slots. They record omissions without starting a build.
+
+### Environment refresh and counting clarification
+
+The operator reported rotating the API credential after the first generation error and explicitly requested a refresh. The inherited setting was stale. On this recording Mac, add `--refresh-zshrc` to subsequent explicit cloud commands. It selects only a single literal export of the requested variable from the user's shell startup file. Never source the file, pass a secret through arguments or print, record or compare credential fingerprints. An ambiguous setting withholds access. A new credential cannot create another allowance, replace a lost draw or change any player input.
+
+After initial registration, the [official counting clarification](https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens) confirmed a zero fee for the Responses input-token count endpoint. Keep the initial conservative calibration and schedule. Distinguish the administrative count holds from paid use and full unresolved generation exposure. Only identified, successfully reconciled count receipts can release these unused holds. No change to the game, cohorts, prompts, provider settings or scoring.

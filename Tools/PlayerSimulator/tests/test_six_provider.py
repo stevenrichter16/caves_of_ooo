@@ -58,6 +58,22 @@ def fake(op, *args):
 
 
 class Protocol(Stores):
+    def test_refresh_is_literal_and_never_falls_back(self):
+        from run_six import refresh
+
+        key = "sk-" + "fake-sentinel"
+        valid = 'export OPENAI_API_KEY="' + key + '"\n'
+        self.assertEqual(refresh(["ignore=other\n", valid]), key)
+        for case in (
+            [],
+            [valid, valid],
+            ["export OPENAI_API_KEY=$(something)"],
+            [valid, "OPENAI_API_KEY=$other"],
+            ["# " + valid],
+            [valid.strip() + "; command"],
+        ):
+            self.assertIsNone(refresh(case))
+
     @classmethod
     def setUpClass(cls):
         cls.d = Draw("silent", "s02", "C", 1, 0, 19412)
