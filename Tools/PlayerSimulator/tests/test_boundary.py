@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from PIL import Image, PngImagePlugin
+from player_sim import build_review
 
 from player_sim.build import PREFIX, binary, domain_paths, fresh
 from player_sim.controls import normalize, tap
@@ -128,3 +129,26 @@ class Boundary(unittest.TestCase):
             ):
                 with self.assertRaises(Refused):
                     endpoint(cfg, "/api/tags")
+
+    def test_disposable_runtime_scripts_can_only_add_the_supplied_driver(self):
+        with tempfile.TemporaryDirectory() as d:
+            folder = Path(d).resolve()
+            scripts = folder / "Assets/Scripts"
+            scripts.mkdir(parents=True)
+            code = scripts / "example.cs"
+            code.write_text("void Play() {}")
+            (scripts / "runtime.asmdef").write_text("example")
+            baseline = build_review.scripts(folder)
+            self.assertEqual(baseline[0], 2)
+            driver = scripts / "SimulatorDriver.cs"
+            driver.write_bytes((build_review.build.HELPERS / "SimulatorDriver.cs").read_bytes())
+            self.assertEqual(build_review.scripts(folder, True), baseline)
+            code.write_text("changed")
+            self.assertNotEqual(build_review.scripts(folder, True), baseline)
+            driver.write_text("foreign")
+            with self.assertRaises(Refused):
+                build_review.scripts(folder, True)
+            with self.assertRaises(Refused):
+                build_review.inspect(
+                    {"app": str(folder / "external.app"), "bundle": "outside"}, config(), {}
+                )
