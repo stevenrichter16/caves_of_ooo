@@ -1,6 +1,6 @@
 # Campaign 1 · Phases 0–2
 
-Pinned game e7eeaf9f8 on feature/player-simulator. [Ledger](Docs/Phase-Ledger.md) tracks open gates. Phase 0 passed. Both silent lives ended at the decision limit. Recheck the second offline, then review the separate engineering trial and guided comparison. Independent review is pending. The prior Metal failure and one synthetic image preflight stay separate from behavioral evidence. All inference is local at zero provider cost. From the installed package, the next safe command is `python3 -m player_sim audit-isolation --offline`.
+Pinned game e7eeaf9f8 on feature/player-simulator. [Ledger](Docs/Phase-Ledger.md) tracks open gates. Phases 0 and 1 passed. At 75334f111 both baseline timelines passed the read-only replay check. See [findings](Docs/Findings.md). Review the separate engineering trial and guided comparison next. Phase 2 is partial. Independent review is pending. The prior Metal failure and one synthetic image preflight stay separate from behavioral evidence. All inference is local at zero provider cost. From the installed package, the next safe command is `python3 -m player_sim audit-isolation --offline`.
 
 ## Earlier trials
 

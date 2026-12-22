@@ -52,3 +52,15 @@ The failed Metal launch and one synthetic preflight each reserved one provider c
 ## v1.3 · Engineering amendment after the two baseline openings
 
 Both independent openings reached 80 decisions. The first reconciled with no missing pairs. See [the first finding](Findings.md). The second awaits reconciliation. Both contained runs of repeated inputs. Register [one exploratory life](../plans/turns.json) with the same full frames, key limit and model. Separate the previous screen, action and current screen in the conversation. Keep the two original assignments intact. No success threshold and no repeat until success. The predeclared guided comparison is unchanged. Tests now cover the new request ordering, privacy and replay as well as the original format.
+
+## v1.4 · Phase 1 passed
+
+Reconfirmed at 75334f111. All 52 tests passed. Both live reports reproduced without network, subprocesses or report writes. Each run had 80 separate model decisions, 77 keyboard batches, three real-time pauses, zero missing receipt pairs and an exit at the decision cap. Every observed key was pressed and released. Neither player volunteered to stop. No intervention, game-knowledge prompt or extra recovery. These are fresh AI lives with unrestricted vision of the supplied frames. No human validity claim.
+
+| Attempt | Runner | World | Evidence |
+|---|---|---|---|
+| life-095745ebac6e4ccb97810c7366d0aa7a | b3a161993 | excluded | First call failed in the local backend. Capture and quit only. |
+| life-0233ea713f1d46599cea77680fe8c794 | 8a91318a8 | 321782295 | Clean technical retry. Neutral, 1280×800. Enter began the Duelist. Enter at 2 raised a direction prompt. Another Enter left it up. Right Arrow at 4 answered the prompt and produced no visible target. Down Arrow at 5 moved. Later C followed the timber hint. |
+| life-4759a47900af45e389ec1b256cc43ff8 | eedd0a41b | 323406625 | Independent broad livelihood interest, 1024×640. Q opened and closed the empty log three times. Tab in the world opened Pause. 60 F5 presses, same game tick. |
+
+The first session gives a specific uncoached interaction, a visible result and a distinct response. The second is a useful negative case. [Observed sequences, source checks and alternatives](Findings.md). The exploratory layout registered at 4d6a89524 remains separate. Phase 2 test 2.1 passed for offline fixtures and the sealed baseline timelines. Test 2.2 still needs a live control.
