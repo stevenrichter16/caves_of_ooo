@@ -9,7 +9,7 @@ from contextlib import contextmanager, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from player_sim import mac
+from player_sim import isolation_review, mac
 from player_sim.checkpoints import FIELDS, verify_resume
 from player_sim.storage import Refused, append, atomic, config, digest, new_dir, uid
 
@@ -72,6 +72,8 @@ class Sequence(unittest.TestCase):
             ):
                 gate = mac.isolate(cfg)
                 self.assertEqual(mac.require_isolated(cfg), gate)
+                with self.assertRaisesRegex(Refused, "missing launch journal"):
+                    isolation_review.review(cfg)
                 next(root.glob("iso-*/4-B/frames/*.png")).unlink()
                 with self.assertRaises((Refused, FileNotFoundError)):
                     mac.require_isolated(cfg)

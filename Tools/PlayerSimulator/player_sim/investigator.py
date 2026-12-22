@@ -19,7 +19,11 @@ def audit_driver(run):
     launch = checked_id(start["info"]["launch"])
     folder = safe(run / "investigator" / launch)
     require(
-        read(folder / "ready") == dict(start["info"], pid=start["pid"])
+        start["run"] == run.name
+        and start["keys"] == str(folder)
+        and read(folder / "launch.json")
+        == {k: v for k, v in start.items() if k not in ("pid", "event")}
+        and read(folder / "ready") == dict(start["info"], pid=start["pid"])
         and safe(folder / "background").read_text() == f"{start['pid']} {launch}",
         "startup evidence mismatch",
     )
@@ -33,7 +37,11 @@ def audit_driver(run):
         and selected[-1]["kind"] == "quit"
         and len(selected) == len(completed)
         and {p.name for p in folder.glob("done.*")}
-        == {f"done.{n}" for n in range(1, len(selected) + 1)},
+        == {f"done.{n}" for n in range(1, len(selected) + 1)}
+        and {p.name for p in folder.glob("command.*")}
+        == {f"command.{n}" for n in range(1, len(selected) + 1)}
+        and {p.name for p in folder.glob("input.*")}
+        == {f"input.{r['batch']}" for r in selected if r["keys"]},
         "incomplete raw sequence",
     )
     previous = 0

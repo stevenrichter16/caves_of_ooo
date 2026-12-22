@@ -6,7 +6,7 @@ import os
 import sys
 from pathlib import Path
 
-from . import build, mac, observer, replay, reports, session
+from . import build, isolation_review, mac, observer, replay, reports, session
 from .storage import DEFAULT, ROOT, Refused, config, exclusive, read, require
 
 
@@ -20,6 +20,7 @@ def parser():
         return p
 
     command("doctor")
+    command("audit-isolation").add_argument("--offline", required=True, action="store_true")
     iso = command("isolate")
     iso.add_argument("--live-game", action="store_true", required=True)
     iso.add_argument("--scripted", action="store_true", required=True)
@@ -73,6 +74,8 @@ def execute(a):
         )
     if a.cmd == "fixtures":
         return reports.verify_fixture()
+    if a.cmd == "audit-isolation":
+        return isolation_review.review(cfg)
     if a.cmd == "run":
         guided = a.mode == "guided"
         plan = session.dry_plan(cfg, a.profile, a.max_decisions, guided)

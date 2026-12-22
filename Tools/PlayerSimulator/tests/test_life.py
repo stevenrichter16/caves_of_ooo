@@ -8,8 +8,8 @@ from contextlib import contextmanager, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from player_sim import local, mac, observer, replay, reports, session, transport
-from player_sim.storage import Refused, atomic, config, digest, read, rows
+from player_sim import investigator, local, mac, observer, replay, reports, session, transport
+from player_sim.storage import Refused, append, atomic, config, digest, new_dir, now, read, rows
 
 
 class Life(unittest.TestCase):
@@ -121,6 +121,39 @@ class Life(unittest.TestCase):
         out = rows(self.parent / "outcomes.jsonl")[0]
         self.assertEqual(out["exit"], "quarantined")
         self.assertEqual(rows(self.parent / out["run"] / "calls.jsonl")[0]["error"], "Refused")
+
+    def test_original_bridge_artifacts_are_required_for_live_evidence(self):
+        actions = iter([dict(kind="tap", keys=["V"]), dict(kind="stop", keys=[])])
+        with self.environment(actions) as plan:
+            run = session.play(self.cfg, plan)
+        private = run / "investigator"
+        folder = new_dir(private / "canary")
+        info = {"launch": "canary"}
+        lease = dict(schema=1, utc=now(), run=run.name, keys=str(folder), info=info)
+        append(run / "launches.jsonl", event="start", pid=4, **lease)
+        append(run / "launches.jsonl", event="exit", pid=4, code=0)
+        atomic(folder / "launch.json", lease)
+        atomic(folder / "ready", dict(info, pid=4))
+        atomic(folder / "background", b"4 canary")
+        log = private / "receipts.jsonl"
+        receipts = rows(log)
+        log.unlink()
+        for entry in receipts:
+            n = entry["batch"]
+            entry["receipt"]["clock"] = n + 0.2
+            append(log, **entry)
+            atomic(folder / f"done.{n}", entry["receipt"])
+            for name in (f"command.{n}", f"input.{n}", f"{n}.png"):
+                if (private / name).exists():
+                    (private / name).rename(folder / name)
+        self.assertEqual(len(investigator.sources(run)), 3)
+        with self.assertRaises(Refused):
+            atomic(folder / "input.4", {})
+            investigator.sources(run)
+        (folder / "input.4").unlink()
+        atomic(folder / "input.2", dict(read(folder / "input.2"), pressed=False), replace=True)
+        with self.assertRaises(Refused):
+            investigator.sources(run)
 
     def test_campaign_preserves_failed_retry_pending_and_missing(self):
         answers = iter([dict(kind="tap", keys=["bad"]), dict(kind="stop", keys=[])])

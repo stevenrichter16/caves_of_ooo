@@ -32,6 +32,8 @@ Use a clean checkout on macOS Apple Silicon with Xcode command line tools, a lic
 python3 -m player_sim isolate --config configs/local.json --scripted --live-game
 ```
 
+Use `python3 -m player_sim audit-isolation --offline` to recheck an existing local proof. It verifies the original launch, keyboard, screenshot and checkpoint files for all five runs. It does not start a process, read current preferences or inspect a live save. The launcher records a sibling digest and requires a match before completing each trial. An offline audit cannot repeat that real-time check.
+
 The only live backend is local, pinned Qwen3-VL 8B Instruct via Ollama 0.40.25. The service needs the exact model digest in [local.py](player_sim/local.py). Configure a dedicated model store and loopback port. Do not repoint a shared server. In a separate terminal with this CLI on PATH run the following.
 
 ```sh
