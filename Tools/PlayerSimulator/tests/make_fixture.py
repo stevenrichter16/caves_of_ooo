@@ -7,9 +7,9 @@ from unittest.mock import patch
 
 from PIL import Image, ImageDraw
 
-from player_sim import local, mac, observer
+from player_sim import mac, observer
 from player_sim.controls import tap
-from player_sim.player import Reply
+from player_sim.player import Scripted
 from player_sim.replay import playback
 from player_sim.session import Budget, decide
 from player_sim.storage import append, atomic, config, digest, read, rows
@@ -84,14 +84,10 @@ def fixture(parent):
         )
         n += 1
 
-    class Script:
-        def decide(self, request):
-            return Reply(tap("Enter"), "synthetic", {"usd": 0})
-
     c = Channel(run, folder, "fixture-r07", (320, 180), fake)
     first = c.send()
     budget = Budget(config(), run)
-    choice = decide(run, 31, first, [], "", budget, Script(), local.settings(1))
+    choice = decide(run, 31, first, [], "", budget, Scripted([tap("Enter")]))
     c.send(choice)
 
     def publish(path, data):

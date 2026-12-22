@@ -10,7 +10,7 @@ from PIL import Image, PngImagePlugin
 from player_sim.build import PREFIX, binary, domain_paths, fresh
 from player_sim.controls import normalize, tap
 from player_sim.local import payload, settings
-from player_sim.player import Recorded, present
+from player_sim.player import Recorded, Scripted, present
 from player_sim.storage import Refused, config, uid
 
 
@@ -23,6 +23,15 @@ def picture(tag="clean", color="white"):
 
 
 class Boundary(unittest.TestCase):
+    def test_scripted_does_not_infer_a_missing_action(self):
+        req = present(normalize(picture(), (10, 8)), [])
+        script = Scripted([tap("Q")])
+        self.assertEqual(script.decide(req).action, tap("Q"))
+        with self.assertRaises(Refused):
+            script.decide(req)
+        with self.assertRaises(Refused):
+            Scripted([{"kind": "tap", "keys": ["../../../cmd"]}]).decide(req)
+
     def test_canary_hidden_causes_and_pixels(self):
         def outgoing(private, color="white"):
             view = normalize(picture(private["path"], color), (10, 8))

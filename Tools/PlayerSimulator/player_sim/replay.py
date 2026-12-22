@@ -5,9 +5,9 @@ from datetime import datetime
 from itertools import groupby
 
 from .controls import normalize, validate
-from .local import MODEL, VERSION, payload, settings
+from .local import MODEL, VERSION, settings
 from .player import Recorded, present
-from .session import state
+from .session import packet_digest, state
 from .storage import BASE, ROOT, canonical, checked_id, digest, read, require, rows, safe
 
 FIXTURES = BASE / "fixtures/fixture-demo"
@@ -110,7 +110,7 @@ def verify_decision(row, frozen, req, step, history, interest):
         and datetime.fromisoformat(row["presented"]) <= datetime.fromisoformat(row["utc"])
         and row["latency"] >= 0
         and row["before"] == state(history, interest)
-        and row["wire"] == digest(payload(req, row["options"])),
+        and row["wire"] == packet_digest(req, row["options"]),
         f"divergence before step {step}",
     )
 
@@ -190,7 +190,7 @@ def branch(run, step):
         and before == state(history, before["interest"])
         and req.record() == frozen["request"]
         and req.fingerprint() == frozen["digest"]
-        and digest(payload(req, frozen["options"])) == frozen["wire"],
+        and packet_digest(req, frozen["options"]) == frozen["wire"],
         "invalid probe context",
     )
     return req

@@ -61,6 +61,18 @@ class Provider(Protocol):
     def decide(self, request: Request) -> Reply: ...
 
 
+class Scripted:
+    """Caller-supplied controls for technical checks only."""
+
+    def __init__(self, actions):
+        self.actions = iter(actions)
+
+    def decide(self, request):
+        action = next(self.actions, None)
+        require(action is not None, "script exhausted")
+        return Reply(validate(action), "scripted", {"usd": 0})
+
+
 class Recorded:
     def __init__(self, records):
         self.records = iter(records)

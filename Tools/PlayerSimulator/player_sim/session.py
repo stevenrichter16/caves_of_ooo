@@ -6,7 +6,7 @@ import time
 
 from . import build, local, mac
 from .controls import tap, validate
-from .player import HISTORY, present
+from .player import HISTORY, Provider, present
 from .storage import (
     ROOT,
     append,
@@ -100,7 +100,14 @@ def state(history, interest):
     }
 
 
-def decide(run, step, view, history, interest, budget, provider, options):
+def packet_digest(request, options):
+    """In-memory providers consume the public request. The network adapter adds an envelope."""
+    if options is None:
+        return request.fingerprint()
+    return digest(local.payload(request, options))
+
+
+def decide(run, step, view, history, interest, budget, provider: Provider, options=None):
     request = present(view, history, interest)
     before = state(history, interest)
     path = run / "player" / f"{step}.json"
@@ -109,7 +116,7 @@ def decide(run, step, view, history, interest, budget, provider, options):
         step=step,
         request=request.record(),
         digest=request.fingerprint(),
-        wire=digest(local.payload(request, options)),
+        wire=packet_digest(request, options),
         options=options,
         before=before,
         presented=now(),

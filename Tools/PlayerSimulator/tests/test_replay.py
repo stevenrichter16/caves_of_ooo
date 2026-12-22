@@ -4,12 +4,27 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from make_fixture import fixture
+
 from player_sim import investigator, replay, reports, viewer
 from player_sim.__main__ import execute, parser
 from player_sim.storage import Refused, atomic, canonical, read, rows
 
 
 class Replay(unittest.TestCase):
+    def test_alternative_in_memory_provider_records_without_provider_envelope(self):
+        with (
+            tempfile.TemporaryDirectory() as d,
+            patch("socket.socket", side_effect=AssertionError),
+            patch("player_sim.local.payload", side_effect=AssertionError),
+        ):
+            root = Path(d).resolve()
+            fixture(root)
+            run = root / "r07"
+            self.assertEqual(replay.playback(run)[0].action["keys"], ["Enter"])
+            self.assertEqual(replay.probe(run, 31)["source"], "synthetic")
+            self.assertEqual(reports.generate(run)[0], read(self.run / "metrics.json"))
+
     def setUp(self):
         d = tempfile.TemporaryDirectory()
         self.addCleanup(d.cleanup)
