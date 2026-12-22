@@ -111,6 +111,18 @@ class Life(unittest.TestCase):
         observer.seal(run / "observer", replay.playback(run), {})
         summary, _ = reports.generate(run)
         self.assertEqual((summary["actions"], summary["unknown"]), (2, 0))
+        self.assertEqual(replay.branch(run, 3).record(), rows(run / "calls.jsonl")[2]["request"])
+        path = run / "manifest.json"
+        original = read(path)
+        for change in (
+            dict(sampling=original["sampling"] + 1),
+            dict(model_version="other"),
+            dict(config_digest="different"),
+            dict(max_decisions=2),
+        ):
+            atomic(path, dict(original, **change), replace=True)
+            with self.assertRaises(Refused):
+                replay.playback(run)
 
     def test_failed_model_retains_attempt_and_delivers_nothing(self):
         with self.environment(iter([dict(kind="tap", keys=["../quit"])])) as plan:

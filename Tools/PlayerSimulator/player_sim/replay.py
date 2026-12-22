@@ -1,13 +1,14 @@
 """Pure playback. No Unity, live inference or retries. Fail at the first missing link."""
 
 from dataclasses import dataclass
+from datetime import datetime
 from itertools import groupby
 
 from .controls import normalize, validate
-from .local import payload
+from .local import MODEL, VERSION, payload, settings
 from .player import Recorded, present
 from .session import state
-from .storage import BASE, ROOT, checked_id, digest, read, require, rows, safe
+from .storage import BASE, ROOT, canonical, checked_id, digest, read, require, rows, safe
 
 FIXTURES = BASE / "fixtures/fixture-demo"
 
@@ -45,7 +46,8 @@ def batches(run, viewport):
             stops == [len(events) - 5] and events[-4].get("kind") == "quit",
             "stop outside final decision boundary",
         )
-        events.pop(stops[0])
+        stop = events.pop(stops[0])
+        require(stop["step"] == events[-4]["batch"] - 1, "wrong stop step")
     result = []
     for n, (_, group) in enumerate(groupby(events, lambda r: r["batch"]), 1):
         items = list(group)
@@ -84,6 +86,35 @@ def batches(run, viewport):
     return result, stopped
 
 
+def verify_decision(row, frozen, req, step, history, interest):
+    require(
+        row["step"] == step
+        and set(frozen)
+        == {
+            "step",
+            "request",
+            "digest",
+            "wire",
+            "options",
+            "before",
+            "presented",
+            "memories",
+            "role",
+            "purpose",
+        }
+        and all(row[k] == v for k, v in frozen.items())
+        and row["role"] == "player"
+        and row["purpose"] == "silent input"
+        and not row["memories"]
+        and row["modeled_delay"] == 0
+        and datetime.fromisoformat(row["presented"]) <= datetime.fromisoformat(row["utc"])
+        and row["latency"] >= 0
+        and row["before"] == state(history, interest)
+        and row["wire"] == digest(payload(req, row["options"])),
+        f"divergence before step {step}",
+    )
+
+
 def playback(run):
     manifest = read(run / "manifest.json")
     require(
@@ -94,10 +125,21 @@ def playback(run):
     )
     stream, stopped = batches(run, manifest["viewport"])
     guided = manifest["mode"] == "guided"
+    require(manifest["mode"] in ("guided", "silent"), "unknown run mode")
     calls = rows(run / "calls.jsonl")
     expected = 0 if guided else len(stream) - 2 + int(stopped)
     require(len(calls) == expected, "missing or extra recordings")
     require(stopped == (manifest["exit"] in ("voluntary_stop", "operator_stop")), "stop mismatch")
+    if "config_digest" in manifest:
+        require(
+            manifest["config_digest"] == digest(canonical(manifest["config"]))
+            and manifest["resources"]["calls"] == len(calls)
+            and len(stream) - 2 + int(stopped) <= manifest["max_decisions"]
+            and (guided or manifest["model_version"] == VERSION),
+            "manifest mismatch",
+        )
+        if manifest["exit"] == "decision_limit":
+            require(len(stream) - 2 == manifest["max_decisions"], "early cutoff")
     provider = Recorded(calls)
     interest = manifest["config"]["profiles"][manifest["profile"]]
     history = []
@@ -115,13 +157,13 @@ def playback(run):
             req = present(view, history, interest)
             row = calls[i]
             frozen = read(run / "player" / f"{step}.json")
-            require(
-                row["step"] == step
-                and all(row[k] == v for k, v in frozen.items())
-                and row["before"] == state(history, interest)
-                and row["wire"] == digest(payload(req, row["options"])),
-                f"divergence before step {step}",
-            )
+            verify_decision(row, frozen, req, step, history, interest)
+            if "sampling" in manifest:
+                require(
+                    row["options"] == settings(manifest["sampling"] + step)
+                    and row["model"] == MODEL,
+                    f"model mismatch at step {step}",
+                )
             require(provider.decide(req).action == action, f"action divergence at {step}")
             require(
                 row["after"] == state(history + [(view, action)], interest),
@@ -133,16 +175,38 @@ def playback(run):
     return visible
 
 
-def probe(run, step):
-    """Open a recorded disposable branch. No live provider, no later views or action."""
+def branch(run, step):
+    """Reconstruct the permitted context from the pre-action snapshot alone."""
     frozen = read(run / "player" / f"{step}.json")
+    before = frozen["before"]
+    history = [(image(run, e["view"]), validate(e["action"])) for e in before["recent"]]
+    current = image(run, frozen["request"]["views"][-1])
+    req = present(current, history, before["interest"])
+    require(
+        frozen["step"] == step
+        and not frozen["memories"]
+        and frozen["role"] == "player"
+        and frozen["purpose"] == "silent input"
+        and before == state(history, before["interest"])
+        and req.record() == frozen["request"]
+        and req.fingerprint() == frozen["digest"]
+        and digest(payload(req, frozen["options"])) == frozen["wire"],
+        "invalid probe context",
+    )
+    return req
+
+
+def probe(run, step):
+    """Open a recorded disposable branch. No live provider, later views or original action."""
+    req = branch(run, step)
     answer = read(run / "observer" / f"probe-{step}.json")
     require(
         answer["parent"] == run.name
         and answer["before_step"] == step
-        and answer["request"] == frozen["digest"],
+        and answer["request"] == req.fingerprint()
+        and answer["role"] == "disposable probe"
+        and answer["clock"]
+        and type(answer["stream"]) is int,
         "unmatched probe",
     )
-    for view in frozen["request"]["views"]:
-        image(run, view)
     return answer
