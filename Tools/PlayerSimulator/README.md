@@ -26,6 +26,8 @@ python3 -m player_sim report --campaign fixture-demo --offline
 python3 -m player_sim validate --plan plans/heldout.json --fixtures-only
 ```
 
+After installation, `sh Review/offline.sh` runs the same suite and eight commands above plus the two pilot checks below. It reports every exit code on stderr and exits nonzero if any check fails. Append `> /dev/null` to keep only the summary. It uses separate Python processes with audit hooks that reject socket operations and child processes. They catch accidental access. They do not provide OS isolation.
+
 [r07](fixtures/fixture-demo/r07/report.md) is a synthetic, one-decision excerpt. Its probe is a separate recording. Offline commands require no Unity, model server, credentials or paid calls. Compare and validate check the example plans only. The holdout check covers the registered fixture IDs, with no claim of validation on people.
 
 ## Local game and inference
@@ -46,6 +48,8 @@ The first command lists all registered groups, randomized order, seeds, paired c
 Start with the [protocol](Docs/Campaign-1.5-Protocol.md) and the visible sequences. Keep investigator data closed during a first visual review. All paths in the following offline checks point to already recorded data. Missing private data is a dependency, never an invitation to rebuild a historical run.
 
 Open each local `pilot-v15/life-*/visible.html` first. For the subsequent review use `~/coo-verification/player-simulator-v15/study-v15/catalog/index.html`. Open as a local file. No server is needed. Select a session or origin and use the arrow keys to move through the recordings. Click a frame for native size. The URL fragment identifies the assignment. Reveal investigator evidence only after the first pass. That switch exposes the pre-press image, controls, links to measurements and buttons for the same-seed comparisons. Static responses have no dispatch or result. An unavailable frame stays blank.
+
+For the retained pilot plus the historical water control, run `sh Review/offline.sh --recordings`. This mode adds Python audit checks for writes and filesystem changes. Its output includes private paths. Keep it on the recording Mac. Use the [pinned snapshot](Docs/Campaign-1.5-Baseline.md#read-only-reproduction) for the complete historical audit. For a narrower check use one of the following commands.
 
 ```sh
 python3 -B -m player_sim report --campaign pilot-v15 --offline --check
