@@ -1,7 +1,9 @@
 """Freeze assignments before launch, reserve costs before calls, retain every attempt."""
 
 import secrets
+import select
 import shutil
+import sys
 import time
 
 from . import build, local, mac
@@ -27,6 +29,7 @@ from .storage import (
 MIB = 1024**2
 # Two full color PNGs + the file in the command directory, logs, one final capture.
 RESERVE = 24 * MIB
+BUILD_MIB = 15 * 1024
 
 
 def usage(path):
@@ -55,8 +58,24 @@ class Budget:
             "disk_limit",
         )
 
-    def reserve(self):
+    def admit(self, guided):
+        """Reserve a full decision window and build allowance, even for failed starts."""
         self.check()
+        roster = rows(self.run.parent / "roster.jsonl")
+        require(roster and roster[-1]["run"] == self.run.name, "unregistered attempt")
+        require(
+            sum(r["max_decisions"] for r in roster) <= self.cfg["campaign_decisions"],
+            "decision_reservation_limit",
+        )
+        require(
+            len(roster) * BUILD_MIB <= self.cfg["campaign_build_mib"]
+            and shutil.disk_usage(self.run).free > BUILD_MIB * MIB,
+            "build_space_limit",
+        )
+        if not guided:
+            self.inference_capacity()
+
+    def inference_capacity(self):
         all_calls = [r for r in rows(self.log) if r["event"] == "call"]
         own = [r for r in all_calls if r["run"] == self.run.name]
         for group, prefix in ((own, ""), (all_calls, "campaign_")):
@@ -66,6 +85,10 @@ class Budget:
                 <= self.cfg[prefix + "tokens"],
                 "inference_limit",
             )
+
+    def reserve(self):
+        self.check()
+        self.inference_capacity()
         append(self.log, run=self.run.name, event="call", reserved=local.CONTEXT, usd=0)
 
     def end(self):
@@ -74,7 +97,8 @@ class Budget:
 
 def dry_plan(cfg, profile, limit, guided=False):
     require(
-        profile in cfg["profiles"] and 0 < limit <= (180 if guided else cfg["max_decisions"]),
+        profile in cfg["profiles"]
+        and 0 < limit <= cfg["guided_max_decisions" if guided else "max_decisions"],
         "invalid profile or decision limit",
     )
     return dict(
@@ -84,6 +108,8 @@ def dry_plan(cfg, profile, limit, guided=False):
         profile=profile,
         max_decisions=limit,
         config=cfg,
+        build_reservation_mib=BUILD_MIB,
+        inference_calls=0 if guided else min(limit, cfg["calls"], cfg["tokens"] // local.CONTEXT),
         root=str(ROOT),
         viewport=[1024, 640] if profile == "livelihood" else [1280, 800],
         save="~/Library/Application Support/com.cavesofooo.playersim.s<uuid>/Saves",
@@ -148,10 +174,13 @@ def decide(run, step, view, history, interest, budget, provider: Provider, optio
     return action
 
 
-def manual(step, run, view):
+def manual(step, run, view, budget=None):
     print("Presented", step, run / "views" / (digest(view) + ".png"), flush=True)
     while True:
-        raw = input("Single chord, mark, pause or stop > ").split()
+        print("Single chord, mark, pause or stop > ", end="", flush=True)
+        if budget:
+            require(select.select([sys.stdin], [], [], max(0, budget.remaining()))[0], "time_limit")
+        raw = input().split()
         if raw[:1] == ["mark"]:
             require(len(raw) >= 3 and len(" ".join(raw)) < 500, "use mark LABEL STATEMENT")
             append(
@@ -192,6 +221,20 @@ def play(cfg, plan, guided=False):
     campaign = safe(ROOT / checked_id(cfg["campaign"]))
     if not campaign.exists():
         new_dir(campaign)
+    else:
+        roster = rows(campaign / "roster.jsonl")
+        require(
+            roster
+            and all(
+                r["config"]["campaign"] == campaign.name and r["game"] == cfg["game"]
+                for r in roster
+            ),
+            "foreign campaign",
+        )
+        require(
+            {r["run"] for r in roster} == {r["run"] for r in rows(campaign / "outcomes.jsonl")},
+            "prior run has no recorded exit",
+        )
     run_id = ("guided-" if guided else "life-") + uid()
     manifest = dict(
         **plan,
@@ -218,10 +261,9 @@ def play(cfg, plan, guided=False):
     atomic(run / "manifest.json", manifest)
     history = []
     try:
-        budget.check()
+        budget.admit(guided)
         if not guided:
             manifest.update(server=local.verify_local(cfg), model_version=local.VERSION)
-        require(shutil.disk_usage(ROOT).free > 15 * 1024 * MIB, "insufficient private build space")
         dest = new_dir(ROOT / ("build-" + uid()))
         (descriptor,) = build.create(cfg, dest, 1)
         manifest["build"] = descriptor
@@ -231,7 +273,7 @@ def play(cfg, plan, guided=False):
             for step in range(1, plan["max_decisions"] + 1):
                 budget.check()
                 if guided:
-                    action = manual(step, run, view)
+                    action = manual(step, run, view, budget)
                 else:
                     options = local.settings(manifest["sampling"] + step)
                     provider = local.LocalVision(cfg, options, min(90, budget.remaining()))

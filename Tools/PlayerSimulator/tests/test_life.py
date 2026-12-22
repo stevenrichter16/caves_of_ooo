@@ -148,6 +148,15 @@ class Life(unittest.TestCase):
         self.assertEqual(group["observed_changes"], 3)
         self.assertIn("replay.html#1", report)
 
+    def test_uncounted_launch_blocks_the_next_assignment(self):
+        with self.environment(iter([dict(kind="stop", keys=[])])) as plan:
+            session.play(self.cfg, plan)
+            (self.parent / "outcomes.jsonl").unlink()
+            with self.assertRaisesRegex(Refused, "no recorded exit"):
+                session.play(self.cfg, plan)
+        self.assertEqual(len(self.requests), 1)
+        self.assertEqual(len(rows(self.parent / "roster.jsonl")), 1)
+
     def test_original_bridge_artifacts_are_required_for_live_evidence(self):
         actions = iter([dict(kind="tap", keys=["V"]), dict(kind="stop", keys=[])])
         with self.environment(actions) as plan:

@@ -60,6 +60,8 @@ Guided operators can enter `mark LABEL STATEMENT` before a key. This records the
 
 ## Replay and review
 
+The [configuration](configs/local.json) caps each silent run at 80 choices and each guided run at 180. Every launch reserves its entire decision window against 640 per campaign and 15 GiB of free build space against 96 GiB of cumulative reservations, including failed launches. This is an admission estimate for Unity, which runs outside the evidence directory. Evidence budgets are 1 GiB per run and 8 GiB per campaign. The elapsed limits are 40 minutes per run including build time and four hours total. Time and disk checks are at operation boundaries. Cleanup and an in-flight engine operation can overrun a boundary. No paid inference or automatic retries are enabled.
+
 Private runs live under `~/coo-verification/player-simulator-v1/functional-v1`. Use the printed assignment ID. Playback verifies delivered PNGs, the public request, recorded action and ordered batches. It does not regenerate the world or ask for a new model decision.
 
 ```sh
