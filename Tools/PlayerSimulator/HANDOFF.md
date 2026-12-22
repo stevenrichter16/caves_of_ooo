@@ -1,6 +1,6 @@
 # Campaign 1.5 · Investigation in progress
 
-**Hold for experimental registration.** A–D passed. See the [baseline](Docs/Campaign-1.5-Baseline.md) and [ledger](Docs/Phase-Ledger.md#campaign-15). Two builds charged at `9cf13c9c2`. Next run `python3 -m player_sim compare --plan plans/pilot-v15.json --dry-run` and commit the prospective contrasts before any new model call. Preserve both original archives and the new proof. Never repeat the same assignment.
+**E1 frozen, collection pending.** A–D passed. See the [baseline](Docs/Campaign-1.5-Baseline.md), [protocol](Docs/Campaign-1.5-Protocol.md) and [ledger](Docs/Phase-Ledger.md#campaign-15). Two builds charged at `9cf13c9c2`. Next check the private store for `study-v15/plan.json` and the campaign capacity log. Register exactly once, then stage the four pre-action contexts for g01. Preserve both original archives and the new proof. Never repeat the same assignment.
 
 ## Campaign 1 · Functional player
 
