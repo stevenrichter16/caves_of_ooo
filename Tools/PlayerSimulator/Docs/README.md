@@ -1,0 +1,109 @@
+# Starting player simulator development with Codex
+
+Use one dedicated development chat for the simulator and a separate read-only review chat. Keep the ongoing Caves of Ooo agent in its own checkout. The first deliverable is a short, replayable session in which an uninformed AI player makes its own choice, sees the result and responds.
+
+## Start here
+
+1. On the Mac with the game project, open the Caves of Ooo Git repository in Codex. Start a new chat, select **Worktree** and choose an up-to-date, clean `main` as the starting point. Leave any existing checkout and unsaved work alone.
+2. Create the branch `feature/player-simulator` in that worktree. If the worktree starts at a detached commit, use **Create branch here**. If the branch already exists, continue in its owning worktree after checking its status. Keep simulator work separate from the game agent’s branch.
+3. Use a high reasoning effort when the model offers it. For long-running work use Persistent mode where available or start the goal with `/goal`. Set a reasonable resource limit for the session.
+4. Paste the [Codex kickoff prompt](Codex-Kickoff-Prompt.md) into the development chat. It points to the [complete implementation and validation brief](Caves-of-Ooo-Player-Simulator-Agent-Prompt.md). Both are already in the worktree. The kickoff sets the **first stop at Phase 2**.
+5. Review the first demonstration before authorizing the next campaign. Keep the same development thread and handoff record for continuity. Each simulated player gets a fresh, restricted context.
+
+For the interface details, see the official [worktree guide](https://learn.chatgpt.com/docs/environments/git-worktrees) and [long-running work guide](https://learn.chatgpt.com/docs/long-running-work).
+
+## Project boundaries
+
+Keep the simulator in this repository during early development so the builder can inspect the harness, game rules, tests and historical evidence together. Put the Python package under `Tools/PlayerSimulator/`. Isolate game-specific code behind an adapter so the simulator can later move to its own repository or support another game.
+
+A worktree separates source files. Unity can still share saves, preferences, input directories and other resources across checkouts. Use a dedicated disposable build clone and a muted standalone with its own app identifier, product, save root, log and command directory. Check the actual persistent path and prove isolation before live play. Never attach to the owner's fullscreen game, active editor or another agent’s player.
+
+Read [the existing harness instructions](../../PlayHarness/README.md) and inspect the scripts before using them. The reference build script synchronizes source directories **with deletion** into its target clone. The launcher can activate a window. Follow Phase 0 before running either. The driver’s state readout includes information the player should only discover on screen. Keep that readout private to the investigator.
+
+Commit tested increments to the feature branch. Record the game and simulator revisions, commands, results and missing evidence at each checkpoint. Keep local saves, full traces, screenshots and secrets out of Git. Leave production gameplay changes to a separate game development task.
+
+## Four campaigns
+
+| Campaign | Phases | Evidence to review before continuing |
+|---|---|---|
+| 1. Functional player | 0–2 | Prove safe saves, autonomous screen-based play, offline replay and one traceable design finding. |
+| 2. Human-like cognition | 3–5 | Demonstrate how attention, habitual input, beliefs, learning, goals and personality affect actual choices. Include mistakes, a new use for a learned rule and a contrasting case. |
+| 3. Player experience | 6–7 | Test forecasts of enjoyment, frustration, attachment and stopping. Check what the player remembers and does after an absence. |
+| 4. Research platform | 8–10 | Compare design variants, evaluate predictions against held-out human evidence when available, and package a repeatable campaign runner. |
+
+The [implementation brief](Caves-of-Ooo-Player-Simulator-Agent-Prompt.md) defines each phase’s tests and acceptance criteria. Address review findings before moving on. For later campaigns, set a fresh goal naming only the next phase range, the accepted baseline commit and the next review boundary. Retain the simple baseline so every added capability can be compared with it.
+
+## Who does what
+
+| Role | Responsibility |
+|---|---|
+| Development agent | Implements the simulator, runs tests, records evidence and maintains the handoff. |
+| Independent reviewer | Checks commits and evidence, tries to disprove claims and flags gaps without modifying the branch. |
+| Simulated players | Act on permitted views, controls and personal memories. Never receive the specification, source code or success criteria. |
+| Game development agent | Investigates accepted game findings separately. Keeps game fixes independent of simulator validation. |
+
+During active development, consider an hourly, read-only review of **new commits on the simulator branch**. Configure that separately when the reviewer can access the branch. A remote reviewer can only see published commits. If work stays local, review it locally. Preserve existing game review schedules. Avoid competing agents writing the same files.
+
+### Independent review prompt
+
+Use this in a separate review chat at a campaign boundary. Give the reviewer the exact checkpoint and earlier accepted baseline.
+
+```text
+Review the completed player simulator campaign read-only. Read Tools/PlayerSimulator/Docs/Caves-of-Ooo-Player-Simulator-Agent-Prompt.md and the phase ledger. Compare the checkpoint with the previous accepted baseline. Check the actual code, tests and available evidence for each claimed gate.
+
+Look for leakage into player context, unsafe save or input sharing, double-applied commands, scripted behavior counted as autonomous discovery, missing attempts and unsupported claims about human enjoyment. Check whether each new behavioral feature changes actual decisions. If evidence is private or unavailable, identify exactly what remains unverified.
+
+Report findings in priority order with commit and file references, a reproduction or falsification test, and a recommendation on whether to advance. Do not edit files, operate a live game, post comments or change any schedule.
+```
+
+## Model backends
+
+Codex builds and reviews the software. The running simulator needs a separately configured inference backend. Do not assume a Codex subscription supplies programmatic inference for the Python application.
+
+| Backend | First use |
+|---|---|
+| Recorded responses and synthetic fixtures | Offline development, regression tests and replay without inference cost. |
+| A local vision-language model through LM Studio | Repeated experiments on the M5 MacBook Pro. Check image support, memory, pixel readability and latency. |
+| A cloud vision-language model | Compare capability on the same tasks under approved data handling and spending limits. |
+
+Keep one interface across providers. Compare actual gameplay, cost, reliability and observations per decision before settling on a default. Never supply hidden game state to compensate for weak vision. Keep paid calls disabled until a budget is configured.
+
+## What to expect from the first demonstration
+
+These are **target commands for the implementation agent to deliver**. They describe the interface to build. Use the tested equivalents in the simulator package README once it exists.
+
+From the installed Python environment in `Tools/PlayerSimulator/`, start with offline checks.
+
+```bash
+python3 -m player_sim doctor --config configs/local.json
+python3 -m player_sim fixtures verify --suite caves
+python3 -m player_sim run --scenario opening --profile curious --mode silent --max-decisions 80 --dry-run
+```
+
+After preflight, run the scripted game isolation check without inference.
+
+```bash
+python3 -m player_sim isolate --config configs/local.json --scripted --live-game
+```
+
+Only after that passes for the current build, with the model and budget configured, run a fresh session.
+
+```bash
+python3 -m player_sim run \
+  --scenario opening \
+  --profile curious \
+  --mode silent \
+  --max-decisions 80 \
+  --live-game \
+  --live-model
+```
+
+Expect a separate rendered game window. Watch for a player choosing a character, entering the world, pursuing something that caught its interest and responding to the visible consequence. Preserve voluntary stops and failed attempts. A guided Tally or well demonstration can establish what the game did. It cannot replace the player's own unprompted sequence.
+
+To inspect a run, use its actual ID from the output in place of `RUN_ID`.
+
+```bash
+python3 -m player_sim replay --run RUN_ID --offline
+```
+
+The reviewer should be able to follow the exact frames, inputs and receipts without another model call. A useful first finding distinguishes what the player saw, what actually happened and what remains uncertain about intent. If the model or Unity is unavailable, keep live gates open and demonstrate the offline path honestly.
