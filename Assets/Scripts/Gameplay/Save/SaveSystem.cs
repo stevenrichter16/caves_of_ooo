@@ -378,6 +378,7 @@ namespace CavesOfOoo.Core
             World = SpreadWayhousePlan.BindForSave(ZoneManager, World);
             World = SpreadExplorationPlan.BindForSave(ZoneManager, World);
             World = PeatWorksMap.BindForSave(ZoneManager, World);
+            HouseDramaRuntime.BindForSave(World);
             WorldClock.SaveCalendar(TurnManager, World ?? Player);
             bool upper=false;
             if (ZoneManager!=null)
@@ -489,6 +490,7 @@ namespace CavesOfOoo.Core
             state.ZoneManager?.SettlementManager?.Activate();
             messages.Apply();
             PlayerReputation.Restore(reputation);
+            HouseDramaRuntime.Restore(state);
             // Transient presentation is reconstructed by OnAfterLoad and zone activation.
             AsciiFxBus.Clear();
             SpellFxBus.Clear();

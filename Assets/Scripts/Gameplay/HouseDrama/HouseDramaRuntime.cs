@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using CavesOfOoo.Data;
 using UnityEngine;
 
@@ -20,8 +22,10 @@ namespace CavesOfOoo.Core
     /// </summary>
     public static class HouseDramaRuntime
     {
-        private static readonly Dictionary<string, ActiveDrama> _dramas =
-            new Dictionary<string, ActiveDrama>();
+        // The live dictionary belongs to the world's part. Detaching a session must
+        // never clear the previous world's evidence or save the new slot into it.
+        private static HouseDramaStatePart _session = new HouseDramaStatePart();
+        private static Dictionary<string, ActiveDrama> _dramas => _session.Dramas;
 
         // ─────────────────────────────────────────────────────────────────────
         // Registration
@@ -367,12 +371,150 @@ namespace CavesOfOoo.Core
         public static List<string> GetAllDramaIds() =>
             new List<string>(_dramas.Keys);
 
-        public static void Reset() => _dramas.Clear();
+        public static void Reset() => _session = new HouseDramaStatePart();
+
+        internal static void BeginSession(HouseDramaStatePart part = null)
+        {
+            _session = part ?? new HouseDramaStatePart();
+            var saved = _session.Dramas;
+            _session.Dramas = new Dictionary<string, ActiveDrama>();
+            // Village selection indexes this list. Always register in content order.
+            foreach (var data in HouseDramaLoader.GetAll())
+            {
+                RegisterDrama(data);
+                if (!saved.TryGetValue(data.ID, out var prior)) continue;
+                var drama = _dramas[data.ID];
+                // Restore results directly. Advancing a point would run costs and crossovers again.
+                drama.IsActive = prior.IsActive;
+                drama.CorruptionScore = prior.CorruptionScore;
+                foreach (var point in prior.PressurePoints) drama.PressurePoints[point.Key] = point.Value;
+                foreach (var witness in prior.WitnessKnowledge) drama.WitnessKnowledge[witness.Key] = witness.Value;
+                drama.ClosedPaths = prior.ClosedPaths;
+            }
+        }
+
+        internal static void BindForSave(Entity world)
+        {
+            if (world == null || world.HasPart<HouseDramaStatePart>()) return;
+            // A separate, unbound world must never borrow the live world's part.
+            world.AddPart(_session.ParentEntity == null ? _session : new HouseDramaStatePart());
+        }
+
+        internal static void Restore(GameSessionState state)
+        {
+            var saved = state.World?.GetPart<HouseDramaStatePart>();
+            BeginSession(saved);
+            if (saved != null) return;
+
+            // Pre-ledger villages don't regenerate on entry. Only the families actually
+            // represented by a resident can be known to have been activated.
+            BindForSave(state.World);
+            if (state.ZoneManager?.CachedZones == null) return;
+            foreach (var zone in state.ZoneManager.CachedZones.Values)
+                foreach (var resident in zone.GetReadOnlyEntitiesWithPart<HouseDramaPart>())
+                {
+                    string id = resident.GetPart<HouseDramaPart>()?.DramaID;
+                    if (!string.IsNullOrEmpty(id) && !IsDramaActive(id)) ActivateDrama(id);
+                }
+
+            // Sael's only route from Breaks to After gives Theron the camp evidence.
+            // After reveals the Valdris topic on entry, but its final reply is optional.
+            var knowledge = state.Player?.GetPart<KnowledgePart>();
+            if (!IsDramaActive("Vex") || knowledge == null) return;
+            if (knowledge.Knows("vex.sael.war-camps", 3) && knowledge.Knows("vex.valdris.offer", 3))
+                RevealWitnessFact("Vex", "theron", "poisons_reach_warlords");
+
+            // Only LetterShared teaches this. The first reading already resolved it.
+            if (knowledge.Knows("vex.vorus.letter", 3)
+                && _dramas["Vex"].PressurePoints.TryGetValue("FounderLetter", out var letter))
+            {
+                letter.State = "resolved";
+                letter.PathTaken = "LetterUncovered";
+            }
+        }
     }
 
     // ─────────────────────────────────────────────────────────────────────────
-    // Runtime state — not serialized; session-only until save/load is built.
+    // Mutable family state. Definitions are supplied by HouseDramaLoader on activation.
     // ─────────────────────────────────────────────────────────────────────────
+
+    public sealed class HouseDramaStatePart : Part, ISaveSerializable
+    {
+        public override string Name => "HouseDramaState";
+        internal Dictionary<string, ActiveDrama> Dramas = new Dictionary<string, ActiveDrama>();
+
+        public void Save(SaveWriter writer)
+        {
+            writer.Write(1);
+            writer.Write(Dramas.Count);
+            foreach (var family in Dramas)
+            {
+                writer.WriteString(family.Key);
+                var drama = family.Value;
+                writer.Write(drama.IsActive);
+                writer.Write(drama.CorruptionScore);
+                writer.Write(drama.PressurePoints.Count);
+                foreach (var point in drama.PressurePoints.OrderBy(p => p.Key, StringComparer.Ordinal))
+                {
+                    writer.WriteString(point.Key);
+                    writer.WriteString(point.Value.State);
+                    writer.WriteString(point.Value.Substate);
+                    writer.WriteString(point.Value.PathTaken);
+                }
+                WriteSets(drama.WitnessKnowledge);
+                WriteSets(drama.ClosedPaths);
+            }
+
+            void WriteSets(Dictionary<string, HashSet<string>> sets)
+            {
+                writer.Write(sets.Count);
+                foreach (var pair in sets.OrderBy(p => p.Key, StringComparer.Ordinal))
+                {
+                    writer.WriteString(pair.Key);
+                    writer.Write(pair.Value.Count);
+                    foreach (var value in pair.Value.OrderBy(v => v, StringComparer.Ordinal)) writer.WriteString(value);
+                }
+            }
+        }
+
+        // SaveReader builds a detached graph first. A later parse failure must
+        // leave every witness, sealed path and pressure point in the live game alone.
+        public void Load(SaveReader reader)
+        {
+            if (reader.ReadInt() != 1) throw new InvalidDataException("Unsupported house drama version.");
+            foreach (var id in Keys(reader))
+            {
+                var drama = new ActiveDrama { IsActive = reader.ReadBool(), CorruptionScore = reader.ReadInt() };
+                if (drama.CorruptionScore < 0) throw new InvalidDataException("Negative house corruption.");
+                foreach (var point in Keys(reader))
+                    drama.PressurePoints.Add(point, new PressurePointState
+                    {
+                        State = reader.ReadString(), Substate = reader.ReadString(), PathTaken = reader.ReadString()
+                    });
+                ReadSets(drama.WitnessKnowledge);
+                ReadSets(drama.ClosedPaths);
+                Dramas.Add(id, drama);
+            }
+
+            void ReadSets(Dictionary<string, HashSet<string>> sets)
+            {
+                foreach (var key in Keys(reader)) sets.Add(key, new HashSet<string>(Keys(reader)));
+            }
+        }
+
+        private static IEnumerable<string> Keys(SaveReader reader)
+        {
+            int count = reader.ReadInt();
+            if (count < 0 || count > 4096) throw new InvalidDataException("Invalid house drama count.");
+            var seen = new HashSet<string>();
+            for (int i = 0; i < count; i++)
+            {
+                string key = reader.ReadString();
+                if (string.IsNullOrEmpty(key) || !seen.Add(key)) throw new InvalidDataException("Invalid house drama key.");
+                yield return key;
+            }
+        }
+    }
 
     public class ActiveDrama
     {

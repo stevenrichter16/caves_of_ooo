@@ -4,7 +4,7 @@
 
 The House Drama system is a data-driven procedural storytelling engine that models internal family conflicts as interactive moral narratives. Each drama consists of four pressure points (dramatic nodes) with multiple resolution paths, a witness knowledge graph, a corruption score, state propagation (crossover edges), and five possible narrative outcomes. Dramas are procedurally seeded into villages at world generation and resolved through player dialogue choices.
 
-**Status:** Foundation complete (M1). Core features implemented, tested, and fixed. Save/load and urgency timers not yet implemented.
+**Status** · House Vex and House Thresker have authored content. Family decisions and testimony persist with the world. Urgency timers remain open.
 
 ---
 
@@ -67,7 +67,7 @@ HouseDramaData (top-level)
 
 ### Runtime Layer: `HouseDramaRuntime.cs` (~396 lines)
 
-A static state machine with no MonoBehaviour dependency. Session-only (no persistence until save/load is built).
+A static state machine with no MonoBehaviour dependency. The current world owns the mutable state. See [Persistence](#persistence).
 
 ```csharp
 HouseDramaRuntime (static)
@@ -125,7 +125,8 @@ private static readonly Dictionary<string, string> RoleBlueprints = new Dictiona
 ```csharp
 if (!HouseDramaRuntime.IsDramaActive(_dramaId))
 {
-    HouseDramaRuntime.RegisterDrama(data);
+    if (!HouseDramaRuntime.IsDramaRegistered(_dramaId))
+        HouseDramaRuntime.RegisterDrama(data);
     HouseDramaRuntime.ActivateDrama(_dramaId);
 }
 ```
@@ -160,6 +161,7 @@ if (dramaIds.Count > 0)
 **Predicates (`ConversationPredicates.cs`, 5 drama predicates + IfNot* inversions):**
 - `IfDramaActive`: "DramaID"
 - `IfPressurePointState`: "DramaID:PointID:ExpectedState"
+- `IfPathOpen` checks a defined path on an active point and respects closure by crossover. Kess cannot destroy the letter after the harvest resolves.
 - `IfPathTaken`: "DramaID:PointID:ExpectedPathID"
 - `IfWitnessKnows`: "DramaID:NpcID:FactID"
 - `IfCorruptionAtLeast`: "DramaID:Score"
@@ -179,7 +181,7 @@ GameBootstrap.Initialize()
     ↓
 HouseDramaLoader.LoadAll()
     ↓ (loads Resources/Content/Data/HouseDramas/*.json)
-For each drama: HouseDramaRuntime.RegisterDrama(data)
+HouseDramaRuntime.BeginSession() registers definitions in content order
     ↓ (seeds PressurePoints as dormant, WitnessMap, CorruptionScore=0)
 
 (Later, when village zone generates):
@@ -251,14 +253,16 @@ Drama progression is entirely data-driven. Authors author the data; conversation
 
 ---
 
-## What Is Incomplete / Concerning
+## Persistence
 
-### 1. **No Save/Load** ⚠️ CRITICAL
-`HouseDramaRuntime` is explicitly "session-only" by design comment. All state (pressure point progress, witness knowledge, corruption, closed paths) is in-memory. Any reload wipes everything.
+The world owns a versioned `HouseDramaStatePart` keyed by the existing house IDs. All residents of a house in that world share its history. `HouseDramaPart` still identifies a resident. Player knowledge still belongs to the player.
 
-**Impact:** Players cannot reach authored end states across game sessions. For a roguelike, this may be acceptable; for campaign play, it's a hard blocker.
+* A fresh session seeds definitions before village generation. Activating a cached or new village preserves existing testimony. Saving a detached world leaves the current session alone.
+* Loading first reads a detached part. Successful session activation binds it, seeds definitions in content order and copies pressure points including substates, paths, witness sets, closures and corruption directly. Replaying actions could incur costs twice.
+* Without the part, a cached resident establishes that the family was active. Sael's two confirmed topics together establish the camp evidence. Her Valdris topic alone cannot establish the optional reply, so ask her again. A confirmed reading of Vorus's letter preserves that reading. Other unsaved decisions are unknowable and may have to be made again.
+* `HouseDramaContinueTests` covers old sessions, interrupted testimony, a rejected load, detached saves, and two decisions across restarts. After settling the contract, ask Theron how the house is faring.
 
-**Next steps:** Implement serialization for `ActiveDrama` as part of game save data.
+## Remaining gaps
 
 ---
 
@@ -324,10 +328,9 @@ Fix 5 correctly removed `EmotionalCostMagnitude` from runtime corruption accumul
 
 ---
 
-### 9. **No Authored Content** ⚠️ BLOCKS USAGE
-The system is complete, tested, and fixed. But there are zero drama JSON files in production (only test data). The loader returns an empty list; drama seeding silently no-ops.
+### 9. Current content
 
-**Next steps:** Author at least one complete drama. HouseThresker (salt-weave family, succession dispute) is a reference implementation.
+The two production definitions live in `Assets/Resources/Content/Data/HouseDramas`. Vex and Thresker use the same per-world state mechanism.
 
 ---
 
@@ -372,8 +375,8 @@ About **40% of the defined features have no runtime processing**.
 - ✅ State machine: robust, tested, fixed
 - ✅ Zone integration: clean, idempotent
 - ✅ Conversation hooks: comprehensive
-- ❌ Save/load: not implemented (critical gap)
-- ❌ Authored content: no production dramas
+- ✅ Family history saved with the world
+- ✅ Two authored houses
 - ⚠️ Dead NPC interactions: undefined
 - ⚠️ Urgency system: framework exists, no processor
 - ⚠️ Memorial interactions: data structure exists, no processor
@@ -383,7 +386,7 @@ About **40% of the defined features have no runtime processing**.
 This is a solid **M1 (foundation)** that will require additional passes:
 
 - **M2 (urgency, memorial interactions):** Implement the missing runtime processors
-- **M3 (save/load, campaign persistence):** Serialize drama state and wire it into game save data
+- **M3 (save/load, campaign persistence):** See [Persistence](#persistence)
 - **M4 (content):** Author 5–10 diverse dramas across biomes
 
 ---

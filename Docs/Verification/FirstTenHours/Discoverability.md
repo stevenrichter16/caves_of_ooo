@@ -550,3 +550,9 @@ The cue in [the air](Reed/Roam01-homeair.png) connected beautifully to what I sa
 
 * [Finish text became a 25-dram action](Revisions/Debt3-sealnote.png) as the text finished. The same failure would be an abandonment on a simpler courier job. Back is now first immediately after cargo pickup. [After payment](Revisions/Debt4-secondpaid.png) the journal no longer advertises impossible alternatives while waiting one turn.
 * [Yevven](Revisions/Debt5-farmeryes.png) puts an actual delivery below Farewell and an unrelated job. Two similar well questions lead the list. His marker helped me follow him when he stepped away, but finding G took deliberate scanning. Keep the direct, personal [answer](Revisions/Debt5-farmdelivery.png). Consider moving work in hand above local inquiries.
+
+### Family evidence · Tally · 5D
+
+* [Theron at the shrine](Revisions/Vex1-shrineoption.png) looked unavailable until I found [Everything here → Theron](Revisions/Vex1-listtheron.png). His opening still assumes a distillery. House residents roam and recur across villages. Treat them as people on the road. Distinguish one shared family history from where someone is now.
+* A return through an unrelated craft question and an easily skipped thanks obscured the two leads. [Ask for the letter in place](Revisions/Vex4-proofask.png) and [ask Sael for rates](Revisions/Vex2-saelprice.png), prompted by the [cost of tearing up an order](Revisions/Vex2-givemenumbers.png). Preserve that concrete objection. The loss of [one threat](Revisions/Vex4-nothreat.png) after the harvest is still subtle. A later pass could show the protected drawer or courier when the player asks.
+* [Time skipped in dialogue only](Revisions/Vex5-suddenward.png). [One label](Revisions/Vex7-twonames.png) now tells the story even on a same-turn return. Distinguish flavor from an actual hand-in. Kess now sends his factor instead of telling me to deliver nonexistent papers.

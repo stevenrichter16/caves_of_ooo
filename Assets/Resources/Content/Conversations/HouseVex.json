@@ -13,8 +13,24 @@
               "Target": "CraftExplain"
             },
             {
+              "Text": "How's the house faring?",
+              "Target": "AfterSever",
+              "Predicates": [{ "Key": "IfPathTaken", "Value": "Vex:PoisonMerchant:SeverKess" }]
+            },
+            {
+              "Text": "How's the house faring?",
+              "Target": "AfterRebuild",
+              "Predicates": [{ "Key": "IfPathTaken", "Value": "Vex:PoisonMerchant:RebuildLegacy" }]
+            },
+            {
+              "Text": "How's the house faring?",
+              "Target": "AfterCompromise",
+              "Predicates": [{ "Key": "IfPathTaken", "Value": "Vex:PoisonMerchant:CompromisedSustenance" }]
+            },
+            {
               "Text": "You carry yourself like a man waiting for bad news.",
-              "Target": "TheronWeight"
+              "Target": "TheronWeight",
+              "Predicates": [{ "Key": "IfPressurePointState", "Value": "Vex:PoisonMerchant:active" }]
             },
             {
               "Text": "Why do you label each bottle twice?",
@@ -25,6 +41,8 @@
               "Text": "I have proof of where Kess's bottles end up.",
               "Target": "WarlordTruth",
               "Predicates": [
+                { "Key": "IfPressurePointState", "Value": "Vex:FounderLetter:active" },
+                { "Key": "IfPressurePointState", "Value": "Vex:PoisonMerchant:active" },
                 { "Key": "IfDramaActive",  "Value": "Vex" },
                 { "Key": "IfWitnessKnows", "Value": "Vex:theron:poisons_reach_warlords" },
                 {"Key": "IfListenerKnows", "Value": "vex.sael.war-camps:3"}
@@ -58,7 +76,8 @@
             },
             {
               "Text": "What other orders?",
-              "Target": "KessDemand"
+              "Target": "KessDemand",
+              "Predicates": [{ "Key": "IfPressurePointState", "Value": "Vex:PoisonMerchant:active" }]
             },
             {
               "Text": "Farewell.",
@@ -115,8 +134,9 @@
               "Target": "End"
             },
             {
-              "Text": "What will you do now?",
-              "Target": "TheronResolve"
+              "Text": "Could she work beside you?",
+              "Target": "DaughtersPlace",
+              "Predicates": [{ "Key": "IfPressurePointState", "Value": "Vex:PoisonMerchant:active" }, { "Key": "IfPressurePointState", "Value": "Vex:TaintedHeir:active" }]
             }
           ]
         },
@@ -249,10 +269,14 @@
         },
         {
           "ID": "TheronResolve",
-          "Text": "'Then everything in this house changes, or nothing does.' He sets both hands flat on the workbench. 'Before I choose, I want Vorus's own words in front of me, and I want my daughter's eyes clear when I read them. Bring me those two things and I'll give you a decision.'",
+          "Text": "'Then everything in this house changes, or nothing does.' He sets both hands flat on the workbench. 'Before I choose, I want Vorus's own words in front of me. And if Nyla is to take a place beside me, she needs to hear what you just told me.'",
           "Choices": [
             {
-              "Text": "You'll have them.",
+              "Text": "Did Vorus leave you anything in writing?",
+              "Target": "AskLetter"
+            },
+            {
+              "Text": "I'll leave you to think.",
               "Target": "End"
             },
             {
@@ -260,6 +284,11 @@
               "Target": "End"
             }
           ]
+        },
+        {
+          "ID": "DaughtersPlace",
+          "Text": "'She could run the place tomorrow. But if I'm to share this bench with her, she has to know what goes on at the other end of that river. And she has to see a way to pay our people.'",
+          "Choices": [{ "Text": "I'll talk to her.", "Target": "End" }]
         },
         {
           "ID": "FinalChoice",
@@ -295,6 +324,21 @@
               "Target": "Start"
             }
           ]
+        },
+        {
+          "ID": "AfterSever",
+          "Text": "He tips the last of a dark vial into the waste jar. 'Kess sends his man at dawn. I wonder if I'll hear the birds without that knocking.' He wipes the rim. 'Next week I have to pay the cutters.'",
+          "Choices": [{ "Text": "Farewell.", "Target": "End" }]
+        },
+        {
+          "ID": "AfterRebuild",
+          "Text": "He writes Nyla's name beside his on a spare label. 'Fever drops, I think. For the little ones. I can teach her the measure.' He looks at the two names. 'She can teach me what to charge.'",
+          "Choices": [{ "Text": "Farewell.", "Target": "End" }]
+        },
+        {
+          "ID": "AfterCompromise",
+          "Text": "He counts copper into a small dish. 'That's a week of clean dressings.' Under his hand lies a shipping slip with Kess's mark. 'How many dressings will his buyers need?'",
+          "Choices": [{ "Text": "Farewell.", "Target": "End" }]
         },
         {
           "ID": "ResolvedRebuild",
@@ -346,8 +390,14 @@
               "Target": "Ambition"
             },
             {
+              "Text": "What are you working on now?",
+              "Target": "NewLedger",
+              "Predicates": [{ "Key": "IfPressurePointState", "Value": "Vex:PoisonMerchant:resolved" }]
+            },
+            {
               "Text": "Who buys most of your stock?",
-              "Target": "KessView"
+              "Target": "KessView",
+              "Predicates": [{ "Key": "IfPressurePointState", "Value": "Vex:PoisonMerchant:active" }, { "Key": "IfPressurePointState", "Value": "Vex:TaintedHeir:active" }]
             },
             {
               "Text": "Do you know how your cousin Lyra died?",
@@ -355,9 +405,15 @@
               "Predicates": [{ "Key": "IfDramaActive", "Value": "Vex" }, {"Key": "IfListenerKnows", "Value": "vex.lyra.accident:3"}]
             },
             {
+              "Text": "Sael saw your seals broken over spear racks.",
+              "Target": "NeedsTerms",
+              "Predicates": [{ "Key": "IfPressurePointState", "Value": "Vex:PoisonMerchant:active" }, { "Key": "IfPressurePointState", "Value": "Vex:TaintedHeir:active" }, { "Key": "IfWitnessKnows", "Value": "Vex:theron:poisons_reach_warlords" }, { "Key": "IfNotWitnessKnows", "Value": "Vex:theron:competing_merchant_valdris" }, { "Key": "IfListenerKnows", "Value": "vex.sael.war-camps:3" }]
+            },
+            {
               "Text": "Kess pays best. Take his contracts and don't look back.",
               "Target": "Sideshift",
               "Predicates": [
+                { "Key": "IfPressurePointState", "Value": "Vex:PoisonMerchant:active" },
                 { "Key": "IfDramaActive",        "Value": "Vex" },
                 { "Key": "IfPressurePointState", "Value": "Vex:TaintedHeir:active" },
                 {"Key": "IfListenerKnows", "Value": "vex.kess.contract:3"}
@@ -367,6 +423,7 @@
               "Text": "You need to see where Kess's bottles actually go.",
               "Target": "Confrontation",
               "Predicates": [
+                { "Key": "IfPressurePointState", "Value": "Vex:PoisonMerchant:active" },
                 { "Key": "IfDramaActive",        "Value": "Vex" },
                 { "Key": "IfPressurePointState", "Value": "Vex:TaintedHeir:active" },
                 { "Key": "IfWitnessKnows",       "Value": "Vex:theron:poisons_reach_warlords" },
@@ -387,7 +444,8 @@
           "Choices": [
             {
               "Text": "And if the buyers aren't clean?",
-              "Target": "KessDoubt"
+              "Target": "KessDoubt",
+              "Predicates": [{ "Key": "IfPressurePointState", "Value": "Vex:PoisonMerchant:active" }, { "Key": "IfPressurePointState", "Value": "Vex:TaintedHeir:active" }]
             },
             {
               "Text": "What's wrong with being a village apothecary?",
@@ -420,7 +478,8 @@
           "Choices": [
             {
               "Text": "Do you know what his buyers do with it?",
-              "Target": "KessDoubt"
+              "Target": "KessDoubt",
+              "Predicates": [{ "Key": "IfPressurePointState", "Value": "Vex:PoisonMerchant:active" }, { "Key": "IfPressurePointState", "Value": "Vex:TaintedHeir:active" }]
             },
             {
               "Text": "Farewell.",
@@ -495,6 +554,16 @@
           ]
         },
         {
+          "ID": "NewLedger",
+          "Text": "She shows you a column of names. 'Cutters. Porters. The boy who rinses the bottles.' Behind each name is a number. 'I do this side of the slate first now.'",
+          "Choices": [{ "Text": "I'll leave you to it.", "Target": "End" }]
+        },
+        {
+          "ID": "NeedsTerms",
+          "Text": "She scrubs at a mark on the slate until the chalk squeaks. 'And if I tear up the order, which of our cutters goes hungry?' A long pause. 'Sael knows every buyer on that river. Ask her what somebody would pay for medicine. Bring me figures.'",
+          "Choices": [{ "Text": "I'll ask.", "Target": "End" }]
+        },
+        {
           "ID": "Confrontation",
           "Text": "You spread it in front of her: the river route, the warcolor camps, Vex seals broken open on spear racks. And beside it, Valdris's standing offer — healing compounds, open ledgers, the same margins. She reads all of it twice. 'These numbers are real,' she says finally. Quietly. 'Both sets.'",
           "Choices": [
@@ -536,17 +605,35 @@
           "Text": "Kess Ballow keeps his table at the village edge with his back to the buildings and his eyes on the road — never on the treeline. Rings on every finger, ledger squared to the table's corner. 'The traveler. Sit, don't sit. Everyone is somebody's customer eventually.'",
           "Choices": [
             {
+              "Text": "Will you miss the distillery?",
+              "Target": "LostSupplier",
+              "Predicates": [{ "Key": "IfPathTaken", "Value": "Vex:PoisonMerchant:SeverKess" }]
+            },
+            {
+              "Text": "Any new orders for House Vex?",
+              "Target": "LostSupplier",
+              "Predicates": [{ "Key": "IfPathTaken", "Value": "Vex:PoisonMerchant:RebuildLegacy" }]
+            },
+            {
+              "Text": "How's business with the house?",
+              "Target": "StillBuying",
+              "Predicates": [{ "Key": "IfPathTaken", "Value": "Vex:PoisonMerchant:CompromisedSustenance" }]
+            },
+            {
               "Text": "What's your business with House Vex?",
-              "Target": "Business"
+              "Target": "Business",
+              "Predicates": [{ "Key": "IfPressurePointState", "Value": "Vex:PoisonMerchant:active" }]
             },
             {
               "Text": "You sit a long way from the jungle for a jungle trader.",
-              "Target": "JungleFear"
+              "Target": "JungleFear",
+              "Predicates": [{ "Key": "IfPressurePointState", "Value": "Vex:PoisonMerchant:active" }]
             },
             {
               "Text": "I know what your buyers do with Vex essences.",
               "Target": "Confronted",
               "Predicates": [
+                { "Key": "IfPressurePointState", "Value": "Vex:PoisonMerchant:active" },
                 { "Key": "IfDramaActive",  "Value": "Vex" },
                 { "Key": "IfWitnessKnows", "Value": "Vex:theron:poisons_reach_warlords" },
                 {"Key": "IfListenerKnows", "Value": "vex.sael.war-camps:3"}
@@ -604,6 +691,16 @@
           ]
         },
         {
+          "ID": "LostSupplier",
+          "Text": "'There are other distillers.' He turns a page. The next three lines are blank.",
+          "Choices": [{ "Text": "Good day, Kess.", "Target": "End" }]
+        },
+        {
+          "ID": "StillBuying",
+          "Text": "'If Theron wants to bill me for bandages, let him.' A small smile. 'I've seen his prices.'",
+          "Choices": [{ "Text": "Good day, Kess.", "Target": "End" }]
+        },
+        {
           "ID": "JungleFear",
           "Text": "For an instant the merchant polish thins. 'A professional respects his supply chain. What lives in there kills you in the time it takes to notice the color of the thing that bit you.' He turns a ring on his finger. 'Civilized men buy the jungle in bottles. That is what House Vex is for.'",
           "Choices": [
@@ -638,7 +735,7 @@
             {
               "Text": "Everyone in the basin is going to learn what your buyers are.",
               "Target": "Burned",
-              "Predicates": [{ "Key": "IfPressurePointState", "Value": "Vex:FounderLetter:active" }],
+              "Predicates": [{ "Key": "IfPathOpen", "Value": "Vex:FounderLetter:LetterBurned" }],
               "Actions": [
                 { "Key": "AdvancePressurePoint", "Value": "Vex:FounderLetter:failed:LetterBurned" },
                 { "Key": "AddMessage",           "Value": "Kess moves quickly after your threat. Word reaches you that a locked drawer in Theron's study was forced and its papers fed to a lamp flame." }
@@ -681,7 +778,7 @@
         },
         {
           "ID": "ValdrisOffer",
-          "Text": "You name the merchant: Valdris, of the southern routes. Healing compounds, legitimate channels, standing contracts — a monopoly on his lines at Kess's current margins, and House Vex's essences go back to medicine. 'And in exchange?' In exchange, he never touches the jungle trade again — and the jungle never touches him. His thumb stops on the ring. You watched him fear the trees; you watch him do arithmetic now.",
+          "Text": "You name the merchant: Valdris, of the southern routes. Healing compounds, legitimate channels, standing contracts — a monopoly on his lines at Kess's current margins, and House Vex's essences go back to medicine. 'And in exchange?' In exchange, he never touches the jungle trade again — and the jungle never touches him. His thumb stops on the ring. His eyes dart to the trees. Then he starts to do arithmetic.",
           "Choices": [
             {
               "Text": "Same margins. No warlords. No jungle. Decide.",
@@ -700,7 +797,7 @@
         },
         {
           "ID": "DealStruck",
-          "Text": "'Bring Theron the release papers and tell Valdris to expect my factor within the month.' He squares the ledger a final time. 'For the record, traveler — I was never in the poison business. I was in the margin business.' It is the closest thing to a confession the man will ever sign.",
+          "Text": "'My factor will take Theron his release. Then she rides south to Valdris.' He squares the ledger a final time. 'For the record, traveler — I was never in the poison business. I was in the margin business.' It is the closest thing to a confession the man will ever sign.",
           "Choices": [
             {
               "Text": "The margins just got cleaner.",
@@ -723,6 +820,12 @@
           "ID": "Start",
           "Text": "Sael is roping crates onto a cart by the storehouse — wax-sealed, stenciled, corners squared. She works fast and does not look at what she is sealing. 'Manifest's full. If you're after cargo space, there isn't any.'",
           "Choices": [
+            {
+              "Text": "What would Valdris pay for medicine?",
+              "Predicates": [{ "Key": "IfListenerKnows", "Value": "vex.valdris.offer:3" }, { "Key": "IfWitnessKnows", "Value": "Vex:theron:poisons_reach_warlords" }, { "Key": "IfNotWitnessKnows", "Value": "Vex:theron:competing_merchant_valdris" }],
+              "Target": "Terms",
+              "Actions": [{ "Key": "RevealWitnessFact", "Value": "Vex:theron:competing_merchant_valdris" }]
+            },
             {
               "Text": "You handle all of House Vex's shipments?",
               "Target": "Deflects"
@@ -840,14 +943,19 @@
         {
           "ID": "After",
           "Reveals": ["vex.valdris.offer"],
-          "Text": "'Courage.' She reties the same knot, slower now. 'One more thing, since I'm spending honesty today. A southern merchant — Valdris — stopped my cart twice this season asking whether House Vex would sell healing draughts. Open ledgers, honest rates. I told him nothing.' A pause. 'Maybe you shouldn't tell him nothing.'",
+          "Text": "'Courage.' She reties the same knot, slower now. 'One more thing, since I'm spending honesty today. A southern merchant — Valdris — stopped my cart twice this season asking whether House Vex would sell healing draughts. Open ledgers, honest rates. I told him nothing.' Her thumb moves to a line of figures under the lid.",
           "Choices": [
             {
-              "Text": "That's worth knowing. Thank you.",
-              "Target": "End",
+              "Text": "What would he pay? Show me the figures.",
+              "Target": "Terms",
               "Actions": [{ "Key": "RevealWitnessFact", "Value": "Vex:theron:competing_merchant_valdris" }]
             }
           ]
+        },
+        {
+          "ID": "Terms",
+          "Text": "Sael turns the lid over. 'Two small bottles to a case. See what remains after freight? Same as Kess, to the penny.' You copy the rates. 'Nyla will check my sums. I hope she does.'",
+          "Choices": [{ "Text": "Thank you, Sael.", "Target": "End" }]
         },
         {
           "ID": "VorusBeat",

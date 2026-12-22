@@ -60,7 +60,8 @@ namespace CavesOfOoo.Core
 
             if (!HouseDramaRuntime.IsDramaActive(_dramaId))
             {
-                HouseDramaRuntime.RegisterDrama(data);
+                if (!HouseDramaRuntime.IsDramaRegistered(_dramaId))
+                    HouseDramaRuntime.RegisterDrama(data);
                 HouseDramaRuntime.ActivateDrama(_dramaId);
             }
 

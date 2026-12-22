@@ -318,6 +318,14 @@ namespace CavesOfOoo.Core
                 return HouseDramaRuntime.GetPressurePointState(parts[0], parts[1]) == parts[2];
             });
 
+            Register("IfPathOpen", (speaker, listener, arg) =>
+            {
+                var parts = arg.Split(':');
+                return parts.Length == 3 && HouseDramaRuntime.GetPressurePointState(parts[0], parts[1]) == "active"
+                    && Data.HouseDramaLoader.Get(parts[0])?.GetPath(parts[1], parts[2]) != null
+                    && !HouseDramaRuntime.IsPathClosed(parts[0], parts[1], parts[2]);
+            });
+
             // arg: "DramaID:PointID:ExpectedPathID"
             Register("IfPathTaken", (speaker, listener, arg) =>
             {
