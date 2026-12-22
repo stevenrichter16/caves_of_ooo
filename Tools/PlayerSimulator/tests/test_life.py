@@ -241,5 +241,14 @@ class Life(unittest.TestCase):
             metrics = read(self.parent / "metrics.json")
             self.assertEqual(metrics["assignments"], {original: [original, run.name]})
             self.assertEqual(metrics["reserved_calls"], 2)
+            with (
+                patch.object(reports, "atomic", side_effect=AssertionError),
+                patch("socket.socket", side_effect=AssertionError),
+            ):
+                self.assertEqual(text, reports.campaign_report(campaign, check=True))
+            (run / "report.md").write_text("incorrect")
+            with self.assertRaises(Refused):
+                reports.campaign_report(campaign, check=True)
+            self.assertEqual((run / "report.md").read_text(), "incorrect")
             (run / "manifest.json").unlink()
             self.assertIn("unresolved", reports.campaign_report(campaign))

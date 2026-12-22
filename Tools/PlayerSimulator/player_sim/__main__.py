@@ -49,6 +49,7 @@ def parser():
         p.add_argument("--offline", required=True, action="store_true")
         if name == "report":
             p.add_argument("--campaign", required=True)
+            p.add_argument("--check", action="store_true")
         else:
             p.add_argument("--run", required=True)
         if name == "probe":
@@ -96,7 +97,7 @@ def execute(a):
     if a.cmd in ("compare", "validate"):
         return reports.compare(a.plan.absolute(), a.cmd == "validate")
     if a.cmd == "report":
-        return reports.campaign_report(a.campaign)
+        return reports.campaign_report(a.campaign, check=a.check)
     run = replay.resolve(a.run, cfg["campaign"])
     if a.cmd == "delivery":
         return delivery.inspect(run)

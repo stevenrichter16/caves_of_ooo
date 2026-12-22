@@ -1,5 +1,7 @@
 """Deterministic Markdown and JSON reports from saved records."""
 
+from collections import Counter
+
 from . import investigator, replay, viewer
 from .storage import (
     ROOT,
@@ -154,10 +156,18 @@ def report_text(summary):
     return "\n".join(result) + "\n"
 
 
-def generate(run, write=False):
+def generate(run, write=False, check=False):
+    require(not (write and check), "choose rebuild or read-only verification")
     sequence = replay.playback(run)
     summary = investigator.examine(run, sequence)
     text = report_text(summary)
+    if check:
+        require(
+            read(run / "metrics.json") == summary
+            and safe(run / "report.md").read_text() == text
+            and safe(run / "replay.html").read_text() == viewer.render(summary),
+            "stored run reports differ",
+        )
     if write:
         require(run.is_relative_to(ROOT), "read-only fixtures")
         atomic(run / "replay.html", viewer.render(summary).encode(), replace=True)
@@ -166,17 +176,20 @@ def generate(run, write=False):
     return summary, text
 
 
-def campaign_report(campaign):
+def campaign_report(campaign, check=False):
     fixture = campaign == "fixture-demo"
     parent = replay.FIXTURES if fixture else safe(ROOT / checked_id(campaign))
     roster = rows(parent / "roster.jsonl")
     require(roster, "unknown campaign")
     if fixture:
+        if check:
+            verify_fixture()
         return "\n".join(generate(parent / checked_id(r["run"]))[1] for r in roster)
 
     attempts = []
     assignments = {}
     seen = set()
+    bundles = set()
     outcomes = rows(parent / "outcomes.jsonl")
     exits = {r["run"]: r["exit"] for r in outcomes}
     require(len(exits) == len(outcomes), "duplicate run outcome")
@@ -207,22 +220,48 @@ def campaign_report(campaign):
             )
             require(m["exit"] == status["exit"], "outcome mismatch")
             status.update(usage=m["resources"])
+            if "bundle" in m.get("build", {}):
+                bundle = m["build"]["bundle"]
+                require(bundle not in bundles, "reused save domain")
+                bundles.add(bundle)
+                status.update(bundle=bundle, seed=m.get("realized_seed"), isolation=m["isolation"])
             if m["exit"] == "quarantined":
                 status.update(review="excluded technical failure", error=m.get("error"))
             elif not safe(run / "observer/sealed.json").is_file():
                 status.update(review="pending visible review")
             else:
-                result, _ = generate(run, write=True)
+                result, _ = generate(run, write=not check, check=check)
                 status.update(
                     review="reconciled", inputs=result["actions"], unknown=result["unknown"]
                 )
         except (OSError, KeyError, ValueError, TypeError, Refused) as e:
+            if check:
+                raise Refused(f"cannot verify {run.name}: {e}") from e
             status.update(error=type(e).__name__)
     require(exits.keys() <= seen, "unregistered outcome")
 
     log = rows(parent / "budget.jsonl")
     calls = [r for r in log if r["event"] == "call"]
     seconds = sum(r["seconds"] for r in log if r["event"] == "end")
+    if check:
+        preflights = {e["run"] for e in rows(parent / "preflight.jsonl")}
+        require(
+            Counter(e["run"] for e in log if e["event"] == "end") == Counter(seen | preflights),
+            "missing or duplicate budget closure",
+        )
+        registered = Counter(e["run"] for e in calls)
+        require(registered.keys() <= (seen | preflights), "unregistered calls")
+        for a in attempts:
+            require(
+                a["review"] in ("reconciled", "excluded technical failure"),
+                "pending review for " + a["run"],
+            )
+            require(
+                registered[a["run"]]
+                == a["usage"]["calls"]
+                == len(rows(parent / a["run"] / "calls.jsonl")),
+                "call count mismatch",
+            )
     metrics = dict(
         schema=1,
         scoring="functional-v1",
@@ -264,6 +303,13 @@ def campaign_report(campaign):
         ]
     )
     text = "\n".join(lines) + "\n"
+    if check:
+        require(
+            read(parent / "metrics.json") == metrics
+            and safe(parent / "report.md").read_text() == text,
+            "stored campaign report differs",
+        )
+        return text
     atomic(parent / "metrics.json", metrics, replace=True)
     atomic(parent / "report.md", text.encode(), replace=True)
     return text
