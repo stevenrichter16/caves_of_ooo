@@ -6,6 +6,7 @@ import re
 import shutil
 import subprocess
 import tarfile
+import time
 from pathlib import Path
 
 from .storage import (
@@ -199,7 +200,7 @@ def binary(app, bundle, product):
     return exe
 
 
-def create(cfg, dest, count):
+def create(cfg, dest, count, *, deadline=None):
     clone = export(cfg, dest)
     # The editor creates its previous product folder on startup, even in batch mode.
     # Never let that be an identity intended for standalone play.
@@ -234,6 +235,8 @@ def create(cfg, dest, count):
             COO_BUILD_PRODUCT=product,
         )
         print("Building", bundle, log, flush=True)
+        remaining = deadline - time.monotonic() if deadline else 1500
+        require(remaining > 1, "time_limit")
         with (d / "build.out").open("xb") as f:
             result = subprocess.run(
                 [
@@ -251,7 +254,7 @@ def create(cfg, dest, count):
                 env=env,
                 stdout=f,
                 stderr=f,
-                timeout=1500,
+                timeout=min(remaining, 1500),
                 cwd=dest,
                 check=False,
             )

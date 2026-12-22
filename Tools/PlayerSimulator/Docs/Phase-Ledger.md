@@ -131,3 +131,7 @@ No calls or new builds. A pending receipt still passes the old transport. Next r
 ### v1.11 · C · partial pending live isolation
 
 On top of `79b2adadb`, protocol 2, shared lock and synthetic fault suite. 94/94 Mac and Linux, unchanged Linux A2 checks, including original missing, delayed and duplicate delivery tests. Mac 94/94 again after pinning the isolation receipt hashes. Compiled the new driver with Unity's bundled Roslyn against the recorded game's managed assemblies. Scripted controls for later display and timing measurements are dormant in ordinary runs. No new launch, player action or provider call. Next register the isolation cost and run `python3 -m player_sim isolate --scripted --live-game` once on this Mac. Verify the offline audit before any new inference.
+
+#### C live admission
+
+Transport code `0c5578406`. Added a shared capacity journal and three budget tests. 97/97 offline Mac tests. Before any new player action reserve assignment `c01` under `pilot-v15` for 25 scripted batches, two 15 GiB builds, up to 512 MiB of evidence, 1,150 seconds, zero calls and zero dollars. The assignment uses the pinned game and a clean simulator tip. Retain any failed attempt. Next run `python3 -m player_sim isolate --scripted --live-game` once and then `python3 -m player_sim audit-isolation --offline`.

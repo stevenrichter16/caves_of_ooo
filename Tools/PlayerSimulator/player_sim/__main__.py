@@ -15,6 +15,7 @@ from . import (
     observer,
     replay,
     reports,
+    resources,
     session,
     viewer,
 )
@@ -122,8 +123,8 @@ def execute(a):
             return str(session.play(cfg, plan, guided))
     if a.cmd == "isolate":
         require(sys.platform == "darwin" and build.unity(cfg).is_file(), "missing pinned Unity")
-        with exclusive():
-            return mac.isolate(cfg)
+        with exclusive(), resources.allocate(cfg, "c01", resources.ISOLATION) as window:
+            return mac.isolate(cfg, window)
     if a.cmd in ("compare", "validate"):
         return reports.compare(a.plan.absolute(), a.cmd == "validate")
     if a.cmd == "report":

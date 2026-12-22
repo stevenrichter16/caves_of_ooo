@@ -267,7 +267,7 @@ def require_isolated(cfg):
     return proof
 
 
-def isolate(cfg):
+def isolate(cfg, window=None):
     case = new_dir(ROOT / ("iso-" + uid()))
     print("Scripted isolation", case, flush=True)
     atomic(
@@ -283,10 +283,21 @@ def isolate(cfg):
         ),
     )
     ledger = case / "results.jsonl"
-    builds = build.create(cfg, case, 2)
+    builds = (
+        build.create(cfg, case, 2, deadline=window.until) if window else build.create(cfg, case, 2)
+    )
     require(builds[0]["bundle"] != builds[1]["bundle"], "duplicate identities")
     saved = {}
     for n, letter in enumerate("ABABA", 1):
+        if window:
+            # Restrict measurement accounting to run directories. Build exports are separate.
+            spent = sum(
+                f.stat().st_size
+                for run in case.glob("[1-5]-[AB]")
+                for f in run.rglob("*")
+                if f.is_file()
+            )
+            window.check(spent, 128 * 1024**2)
         build_info = builds[letter == "B"]
         root, prefs = build.domain_paths(build_info["bundle"])
         sibling, _ = build.domain_paths(builds[letter == "A"]["bundle"])
