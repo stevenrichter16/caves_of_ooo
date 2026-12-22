@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Caves of Ooo · Campaign 1.5 review</title>
+<style>
+:root{color-scheme:dark;--paper:#101617;--line:#334243;--muted:#a5b7b6;--gold:#f5c973;--mint:#a4e1cc}
+*{box-sizing:border-box}
+body{margin:auto;max-width:1700px;background:var(--paper);color:#eef2ef;font:15px/1.45 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+header,nav,.strip,footer{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+header{padding:1.3rem 2vw 1rem;justify-content:space-between;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:1.2rem;font-weight:600;letter-spacing:-.02em}
+label,.tag,footer,.muted{color:var(--muted)}
+label{display:flex;align-items:center;gap:.45rem}
+input{accent-color:var(--mint)}
+nav{padding:1rem 0}
+nav input{flex:1 1 12rem;min-width:6rem}
+button,select{font:inherit;color:inherit;background:#192426;border:1px solid #455856;border-radius:5px;padding:.45rem .75rem;cursor:pointer}
+select{max-width:100%}
+button:enabled:hover,select:hover{border-color:var(--mint)}
+button:disabled{opacity:.3;cursor:default}
+button[aria-pressed=true]{color:#0f261f;background:var(--mint);border-color:var(--mint)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{padding:0 2vw 1.6rem}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(235px,19vw);gap:1.5rem}
+figure{min-width:0;margin:0}
+.strip{justify-content:space-between;min-height:2.5rem;margin-bottom:.65rem}
+#tabs,#links,#pairs{display:flex;gap:.45rem;flex-wrap:wrap}
+#pairs button{font-size:.82rem;padding:.3rem .5rem}
+#tabs button{font-size:.87rem}
+#frame{display:grid;place-items:center;min-height:16rem;background:#030707;border:1px solid var(--line)}
+img{display:block;max-width:100%;height:auto;max-height:calc(100vh - 245px)}
+aside{border-left:1px solid var(--line);padding-left:1.35rem;overflow-wrap:anywhere}
+#action{margin:.42rem 0 1rem;font-size:1.37rem;font-weight:560;color:var(--gold);line-height:1.25}
+.tag{font-size:.75rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase}
+#status{color:var(--mint)}
+#identity,#count{font:13px ui-monospace,monospace}
+#count{min-width:4.3rem;text-align:center}
+#details{border-top:1px solid var(--line);padding-top:1rem;margin-top:1rem}
+p{margin:.6rem 0}
+a{color:var(--mint);text-underline-offset:3px}
+#links a{font-size:.85rem;padding:.15rem 0;margin-right:.35rem}
+footer{font-size:.85rem;margin-top:.8rem}
+[hidden]{display:none!important}
+@media(max-width:940px){.layout{display:block}aside{border:none;padding:1rem 0}img{max-height:none}}
+</style>
+<header>
+<h1>Caves of Ooo <span class="muted"> / Campaign 1.5</span></h1>
+<label><input type="checkbox" id="reveal" autocomplete="off"> Show investigator evidence</label>
+</header>
+<main>
+<nav aria-label="Records">
+<select id="group" aria-label="Session"></select>
+<select id="subset" aria-label="Origin"></select>
+<button id="prev" aria-label="Previous record">←</button>
+<input id="seek" type="range" min="0" value="0" aria-label="Record number">
+<button id="next" aria-label="Next record">→</button>
+<output id="count" for="seek"></output>
+</nav>
+<div class="layout">
+<figure>
+<div class="strip">
+<div id="tabs" role="group" aria-label="Screen">
+<button id="previous">Previous</button>
+<button id="current">Current</button>
+<button id="dispatch" hidden>Before press</button>
+<button id="post">After</button>
+</div>
+<span id="identity"></span>
+</div>
+<div id="frame"><a id="full" target="_blank" rel="noopener"><img id="screen" alt="Game screen"></a><p id="missing" hidden>Screen unavailable</p></div>
+<footer>← → Step &nbsp; · &nbsp; Space switches current and result &nbsp; · &nbsp; Open a frame for full size</footer>
+</figure>
+<aside>
+<div class="tag" id="status"></div>
+<div aria-live="polite" id="action"></div>
+<p id="scope"></p>
+<div id="details" hidden>
+<div class="tag">Review</div>
+<p id="treatment"></p>
+<div id="pairs" role="group" aria-label="Matched comparisons"></div>
+<p id="note"></p>
+<p id="qualification" class="muted"></p>
+<p id="measure"></p>
+<p id="timing" class="muted"></p>
+<div id="links"></div>
+</div>
+</aside>
+</div>
+</main>
+<script type="application/json" id="evidence">INSERT_ROWS_HERE</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), rows=JSON.parse($("evidence").textContent);
+const labels={a01:"World 1",a02:"World 2",r01:"Timing and display controls",r02:"Well controls",g01:"History",g02:"Cues",g03:"Weather",g04:"Refresh",g05:"Capabilities"};
+const tabs=["previous","current","dispatch","post"];
+const url=path=>"../../"+path.split("/").map(encodeURIComponent).join("/");
+const text=(id,value)=>{$(id).textContent=value||""};
+let visible=[], at=0, current={}, screens={}, active="current";
+function selectScreen(name){
+  if(!screens[name] || (name==="dispatch" && !$("reveal").checked)) name="current";
+  active=name;
+  tabs.forEach(t=>{
+    $(t).disabled=!screens[t];
+    $(t).setAttribute("aria-pressed",String(t===active));
+  });
+  $("dispatch").hidden=!$("reveal").checked;
+  const path=screens[name];
+  $("missing").hidden=!!path;
+  $("full").hidden=!path;
+  if(path){
+    $("screen").alt=name+" screen · "+current.assignment;
+    $("screen").src=$("full").href=url(path);
+  }else{
+    $("screen").removeAttribute("src");
+    $("full").removeAttribute("href");
+  }
+}
+function resource(label,path){
+  if(!path)return;
+  const a=document.createElement("a");
+  a.href=url(path);a.target="_blank";a.rel="noopener";a.textContent=label;
+  $("links").append(a);
+}
+function inspect(r){
+  $("details").hidden=!$("reveal").checked;
+  if($("details").hidden)return;
+  const variant=x=>x.arm.toUpperCase()+" · "+x.display+(x.history_given!=null?
+    " · "+x.views.length+" view"+(x.views.length===1?"":"s")+" · "+x.history_given+"/"+x.history_limit+" keys":"");
+  text("treatment",r.pair?variant(r):r.source==="autonomous"?r.classification.freshness:r.condition);
+  $("pairs").replaceChildren();
+  for(const id of r.partners||[]){
+    const i=visible.findIndex(x=>x.assignment===id);
+    if(i<0)continue;
+    const b=document.createElement("button");
+    b.textContent="Compare "+variant(visible[i]);
+    b.onclick=()=>show(i);
+    $("pairs").append(b);
+  }
+  text("note",r.observer?.note||r.observer?.category||r.observer);
+  text("qualification",[r.classification?.label,r.classification?.uncertainty,r.exclusion].filter(Boolean).join(" · "));
+  const effects=(r.effects||[]).map(x=>x.kind+("before" in x?" "+x.before+" → "+x.after:""));
+  text("measure",effects.join(" · ")||(r.effects?"No change in tracked fields":""));
+  const times=[];
+  if(r.clock_s!=null)times.push((r.reused?"Original model ":"Model ")+r.clock_s.toFixed(2)+" s");
+  if(r.age_at_down!=null)times.push("View age at press "+r.age_at_down.toFixed(2)+" s");
+  if(r.pre_gap!=null)times.push("Final capture "+Math.round(1000*r.pre_gap)+" ms before press");
+  if(r.down!=null)times.push("Held "+Math.round(1000*(r.up-r.down))+" ms");
+  if("pre_press_bounds" in r)times.push(r.pre_press_bounds?"RGB changes within ["+r.pre_press_bounds.join(", ")+"]":"Identical RGB before press");
+  for(const [k,v] of Object.entries(r.control_changes||{}))times.push(k+" "+v.join(" → "));
+  text("timing",times.join(" · "));
+  $("links").replaceChildren();
+  resource("Request",r.request);resource("Response",r.answer);
+  resource("Dispatch",r.dispatch);resource("Press and release",r.keyboard);
+  if(Array.isArray(r.verification)){
+    resource("Prior receipt",r.verification[0]);resource("Result receipt",r.verification[1]);
+  }
+}
+function show(n){
+  at=Math.min(visible.length-1,Math.max(0,n));
+  current=visible[at];
+  const r=current;
+  $("seek").value=at;
+  $("prev").disabled=at===0;$("next").disabled=at===visible.length-1;
+  text("count",(at+1)+" / "+visible.length);
+  text("identity",r.assignment);
+  const stat=r.group.startsWith("g");
+  text("status",stat?(r.condition.startsWith("probe")?"Separate probe":"Static choice"):
+    r.source==="autonomous"?"Autonomous":r.source==="silent"?"Staged · silent":"Operator");
+  text("action",r.action?.answer||r.action?.keys?.join(" + ")||r.action?.kind||r.exposure);
+  text("scope",stat?((r.reused?"Reused identical response. ":"")+(
+    r.exposure==="excluded"?"Excluded. No exposure.":r.exposure==="invalid"?"Invalid response. No input sent.":"Stored view. No input sent or outcome observed.")):
+    r.post?"Step "+r.step+" · batch "+r.batch:"No dispatch · "+r.exposure);
+  screens={previous:r.views.at(-2),current:r.views.at(-1),dispatch:r.before_press,post:r.post};
+  inspect(r);selectScreen("current");
+  history.replaceState(null,"","#"+r.assignment);
+}
+function filter(target){
+  visible=rows.filter(r=>r.group===$("group").value&&(!$("subset").value||r.parent===$("subset").value));
+  $("seek").max=visible.length-1;
+  show(visible.findIndex(r=>r.assignment===target));
+}
+function group(target){
+  const parents=[...new Set(rows.filter(r=>r.group===$("group").value).map(r=>r.parent))].sort();
+  $("subset").replaceChildren(new Option("All origins",""),...parents.map(p=>new Option(p,p)));
+  $("subset").hidden=parents.length<2;
+  filter(target);
+}
+for(const [id,title] of Object.entries(labels))if(rows.some(r=>r.group===id))$("group").add(new Option(title,id));
+$("group").onchange=()=>group();$("subset").onchange=()=>filter();
+$("seek").oninput=()=>show(+$("seek").value);
+$("next").onclick=()=>show(at+1);$("prev").onclick=()=>show(at-1);
+$("reveal").onchange=()=>{inspect(current);selectScreen(active)};
+tabs.forEach(t=>$(t).onclick=()=>selectScreen(t));
+document.addEventListener("keydown",e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||["SELECT","INPUT"].includes(e.target.tagName))return;
+  if(e.key==="ArrowLeft")show(at-1);
+  else if(e.key==="ArrowRight")show(at+1);
+  else if(e.code==="Space"&&e.target.tagName!=="BUTTON")selectScreen(active==="post"?"current":"post");
+  else return;
+  e.preventDefault();
+});
+const target=rows.find(r=>r.assignment===location.hash.slice(1));
+$("reveal").checked=false;
+if(target)$("group").value=target.group;
+group(target?.assignment);
+</script>
+</html>

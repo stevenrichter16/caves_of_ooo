@@ -133,3 +133,11 @@ For archived turns verify the original request in its actual layout first, then 
 Resolve each ordinary start from the registered assignment. Run the same policy in two new domains. Keep the per-step sampling offset separate from ordinary world generation. Both the autonomous roster and the common capacity ledger receive a reservation before each call. A failed start remains charged. No retry slot exists.
 
 Keep repeat and alternating-pattern detection in investigator analysis. A triple is three or more identical consecutive actions. An alternation needs two distinct actions with at least two full cycles. Preserve any continuing odd tail. A repeated key that toggles a menu is also a review candidate even if the input itself never varies. No flag affects the request, dispatch, delay or stop rule. Include pre-press images and timing links in the reviewed replay only.
+
+## 020 · Keep the post-play index separate
+
+Rebuild the review from the closed campaign, retained builds, original assignments, call ledger and private observer notes. The index sits outside both the game and model directories. Publish JSON and HTML together. The read-only check reconstructs both and cannot update the seal. The recording account still controls this evidence. A matching digest detects drift without authenticating an observer or their interpretation.
+
+Link a dispatched choice by launch and completed batch to its actual submitted images, keyboard receipt and next capture. For a static copy use the views in the saved request even if its parent also stores an earlier image. Leave absent fields empty. Do not give a terminal choice the runner's shutdown result. A refreshed exposure, a reused choice and a malformed reply have distinct records. Link only registered one-factor comparisons for a fixed origin, role and seed.
+
+Review the last private capture before the press separately. Use RGB bounds and changes to measured controls as inspection aids. Animation can shift while a prompt stays available. A hand-coded window names the first eligible response, at most five subsequent choices and any observed recovery. A shortened opportunity cannot establish absence beyond its end. Unknown outcomes remain unscored. No classification, stopping judgment or private timestamp enters the player loop.

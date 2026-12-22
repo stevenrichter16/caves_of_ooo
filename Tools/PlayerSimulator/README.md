@@ -45,6 +45,15 @@ The first command lists all registered groups, randomized order, seeds, paired c
 
 Start with the [protocol](Docs/Campaign-1.5-Protocol.md) and the visible sequences. Keep investigator data closed during a first visual review. All paths in the following offline checks point to already recorded data. Missing private data is a dependency, never an invitation to rebuild a historical run.
 
+Open each local `pilot-v15/life-*/visible.html` first. For the subsequent review use `~/coo-verification/player-simulator-v15/study-v15/catalog/index.html`. Open as a local file. No server is needed. Select a session or origin and use the arrow keys to move through the recordings. Click a frame for native size. The URL fragment identifies the assignment. Reveal investigator evidence only after the first pass. That switch exposes the pre-press image, controls, links to measurements and buttons for the same-seed comparisons. Static responses have no dispatch or result. An unavailable frame stays blank.
+
+```sh
+python3 -B -m player_sim report --campaign pilot-v15 --offline --check
+python3 -B -m player_sim audit-pilot --offline --check
+```
+
+The second command also checks retained apps, isolation, operator sequences, archived choices, costs and the local catalog against its underlying evidence. It needs the complete private store. It does not rewrite any report. In the catalog, RGB change bounds are left, top, right and bottom in native pixels with the right and bottom excluded. Different pixels can reflect idle animation. The freshness assessment is a reviewer judgment. The single-use `--seal-notes FILE` operation is for the original recorder only. Never seal again during review.
+
 ```sh
 python3 -m player_sim audit-instruments --offline
 python3 -m player_sim pilot verify --group g01 --offline

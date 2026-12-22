@@ -53,6 +53,11 @@ def parser():
     check_water = command("audit-well")
     check_water.add_argument("--offline", required=True, action="store_true")
     check_water.add_argument("--legacy")
+    review = command("audit-pilot")
+    review.add_argument("--offline", required=True, action="store_true")
+    mode = review.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--check", action="store_true", help="read and verify the closed pilot")
+    mode.add_argument("--seal-notes", type=Path, help="publish the one-time private review")
     well = command("well")
     well.add_argument("--guided", required=True, action="store_true")
     well.add_argument("--live-model", required=True, action="store_true")
@@ -114,6 +119,10 @@ def execute(a):
     cfg = config(a.config)
     if a.cmd == "pilot":
         return pilot.execute(cfg, a)
+    if a.cmd == "audit-pilot":
+        from . import pilot_review
+
+        return pilot_review.audit(cfg, a.seal_notes)
     if a.cmd == "autonomous":
         require(
             a.live_game

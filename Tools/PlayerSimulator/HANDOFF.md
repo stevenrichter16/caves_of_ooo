@@ -1,6 +1,8 @@
 # Campaign 1.5 · Investigation in progress
 
-**F2 complete.** The model read both timber prompts when asked and repeated C in both independent silent copies. See `python3 -m player_sim pilot review --group g05 --offline`. A–D passed. E lacks two comparisons. F1 transfer checks passed with occupancy limitations. Four builds and 153 calls charged. Next two registered starts a01 and a02, then G. Verify the journal before proceeding and seal public-view notes first.
+**F3 in progress.** First world closed cleanly after 60 decisions. The second registered world `life-f96429e0c40b4a7f8c62979a2985ea34` has started. Do not dispatch a key, start another game or repeat either assignment. Both use `18aba9ce14101db66a739a8ce4763718bf0ee726`. The first player supplied directions, traveled, and then left the same prompt open for 18 extra presses. Check the local first-world `visible.html` before the [review](Docs/Campaign-1.5-Findings.md#ordinary-play--first-world).
+
+A–D passed. E lacks an approved alternative model and an independent ambient comparison. F1 has six reconciled water checks and one unassigned move away, with vacancy limitations. F2 includes two malformed responses and two failures in the unchanged core suite. No further calls after a02. Next finish its visible review, seal observer notes, reconcile, close the local campaign report, then assemble G2 and apply G3. No Campaign 2 work is authorized.
 
 See the [baseline](Docs/Campaign-1.5-Baseline.md), [protocol](Docs/Campaign-1.5-Protocol.md), [findings](Docs/Campaign-1.5-Findings.md) and [ledger](Docs/Phase-Ledger.md#campaign-15). Check `pilot-v15-capacity.jsonl` before any next assignment. Never repeat an assignment, register again or replace evidence.
 
