@@ -62,7 +62,14 @@ class PilotReview(unittest.TestCase):
         self.assertIsNone(check.seal_notes)
 
     def test_check_cannot_republish_or_accept_a_modified_index(self):
-        data = dict(rows=[dict(exposure="missing")], resources={}, used={}, starts={}, builds={})
+        data = dict(
+            rows=[dict(exposure="missing")],
+            resources={},
+            used={},
+            starts={},
+            builds={},
+            last_input_agreement={"by_arm": {}},
+        )
         folder = self.root / "catalog"
         pilot_review.publish(folder, {}, data)
         with (
@@ -119,7 +126,8 @@ class PilotReview(unittest.TestCase):
         (self.root / "first.png").write_bytes(b"1")
         (self.root / "second.png").write_bytes(b"2")
         path = self.root / "record.json"
-        atomic(path, dict(request=dict(views=["second"])))
+        contract = "Your recent inputs, oldest first: none"
+        atomic(path, dict(request=dict(views=["second"], text=contract)))
         row = dict(
             assignment="f",
             parent="o",
@@ -167,13 +175,60 @@ class PilotReview(unittest.TestCase):
         ):
             a, b = list(review_rows.static_rows(self.cfg, "g01"))
             self.assertEqual(a["views"], ["second.png"])
+            self.assertEqual(a["submitted_inputs"], "none")
+            self.assertNotIn("submitted_inputs", b)
             self.assertEqual(a["partners"], ["pair-d", "pair-e", "pair-c"])
             self.assertEqual(a["history_limit"], 0)
             self.assertIsNone(a["post"])
             self.assertEqual((b["views"], b["charged"]), ([], False))
-            atomic(path, dict(request=dict(views=["first"])), replace=True)
+            atomic(path, dict(request=dict(views=["first"], text=contract)), replace=True)
             with self.assertRaises(Refused):
                 list(review_rows.static_rows(self.cfg, "g01"))
+
+    def test_descriptive_repetition_distinguishes_an_omitted_key_from_no_prior_input(self):
+        from player_sim.controls import tap
+
+        actions = [tap("X")]
+        facts = {}
+        for arm in "ac":
+            facts[arm] = dict(
+                id=arm,
+                status="recorded",
+                start="s",
+                origin_sha="o",
+                action=tap("X"),
+                assignment=dict(
+                    group="g01",
+                    role="choice",
+                    arm=arm,
+                    origin="o",
+                    pair="p",
+                    options={},
+                    profile="curious",
+                    viewport=[1280, 800],
+                ),
+            )
+        with patch("player_sim.origins.load", return_value=({"actions": actions}, "o")):
+            summary = pilot_review.prior_agreement(facts)
+            self.assertEqual(summary["pairs"]["ac"]["both"], 1)
+            self.assertEqual(summary["by_arm"]["c"]["matches"], 1)
+            facts["a"]["action"] = tap("Y")
+            self.assertEqual(pilot_review.prior_agreement(facts)["pairs"]["ac"]["second"], 1)
+            actions.clear()
+            summary = pilot_review.prior_agreement(facts)
+            self.assertEqual(summary["pairs"]["ac"]["eligible"], 0)
+            self.assertEqual(summary["by_arm"]["c"]["observed"], 1)
+            self.assertEqual(summary["by_arm"]["c"]["status"], "not evaluable")
+            facts["c"].update(status="missing", action=None)
+            self.assertEqual(pilot_review.prior_agreement(facts)["pairs"]["ac"]["missing"], 1)
+
+    def test_probe_caption_is_the_submitted_question(self):
+        req = dict(text="Your recent inputs, oldest first: pause, X\nWhat changed?")
+        shown = review_rows.submitted_context(req, probe=True)
+        self.assertEqual(shown, dict(question="What changed?", submitted_inputs="pause, X"))
+        self.assertIsNone(review_rows.submitted_context(req)["question"])
+        with self.assertRaises(Refused):
+            review_rows.submitted_context(dict(req, messages=[]))
 
     def test_stopped_choice_does_not_inherit_shutdown_effects(self):
         view = new_dir(self.root / "views") / "terminal.png"
@@ -183,7 +238,11 @@ class PilotReview(unittest.TestCase):
         with patch.object(review_rows, "ROOT", self.root):
             item = review_rows.undelivered(
                 self.root,
-                dict(request=dict(views=["terminal"]), step=4, latency=1),
+                dict(
+                    request=dict(views=["terminal"], text="Your recent inputs, oldest first: none"),
+                    step=4,
+                    latency=1,
+                ),
                 "voluntary_stop",
             )
             self.assertIsNone(item["batch"])

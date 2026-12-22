@@ -33,6 +33,17 @@ Paired counts below follow **both / first only / second only / neither**. Each c
 
 These data weaken a general key-copying explanation. Removing keys alone left each two-image timber, journal and save response unchanged. The current-only timber result warrants a matched test on a different direction prompt with a continuous-travel control at each history length. A change in the apparent task caused by losing the earlier cue is a rival explanation. Keep the baseline.
 
+### How often did a choice match the last key?
+
+This descriptive check was added after collection. It compares the new action to the original last input even when the model did not receive that input. A match alone cannot establish copying. It can also be appropriate. Q closes an open journal.
+
+| Screens supplied | Eight or fewer | One | Zero | Full vs zero, both / full only / zero only / neither |
+|---|---|---|---|---|
+| Previous and current | 11/12 | 9/12 | 9/12 | 9/2/0/1 |
+| Current only | 6/12 | 8/12 | 4/12 | 3/3/1/5 |
+
+With two screens both lost matches were Enter in the first aim case. Only one of the three no-history choices there supplied a direction. With one screen alone, timber lost two C matches, save lost one F5, and the journal **gained** one Q. Shortening history to one key increased matches with the current screen alone. A single mechanism that weakens steadily as keys are removed fits poorly. The private catalog retains the same-seed counts for all nine contrasts as `last_input_agreement`. This comparison reuses all 72 choices and adds no players.
+
 ## What was still on screen?
 
 Operator schedule on four cold resumes of one owned save, no inference. Times in seconds from first observed Unity panel or mode onset. Each tuple is **first visible capture / final pre-press capture / observed down / observed up / result**. See `audit-instruments --offline` for queue times, host durations, commands and the two distinct clocks. Handler execution time is unknown.

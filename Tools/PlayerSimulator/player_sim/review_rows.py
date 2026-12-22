@@ -15,6 +15,15 @@ def link(path):
     return str(path.relative_to(ROOT))
 
 
+def submitted_context(request, *, probe=False):
+    """Copy only the displayed history and question out of a verified combined request."""
+    lines = request["text"].splitlines()
+    prefix = "Your recent inputs, oldest first: "
+    history = [line.removeprefix(prefix) for line in lines if line.startswith(prefix)]
+    require(len(history) == 1 and "messages" not in request, "unexpected pilot layout")
+    return dict(submitted_inputs=history[0], question=lines[-1] if probe else None)
+
+
 def static_rows(cfg, group):
     trial_review.check(cfg, group)
     saved = read(design.STUDY / "review" / (group + ".json"))["data"]
@@ -33,6 +42,9 @@ def static_rows(cfg, group):
         arm = row["condition"]
         display, history, _ = design.ARMS[group][ord(arm) - ord("a")]
         yield dict(
+            **(
+                submitted_context(result["request"], probe=row["kind"] == "probe") if result else {}
+            ),
             group=group,
             assignment=row["assignment"],
             parent=row["parent"],
@@ -139,6 +151,7 @@ def delivered(run, n, records, views, call):
             (ROOT / history[-1]).read_bytes(), (ROOT / timing["before_press"]).read_bytes()
         )
     return dict(
+        **(submitted_context(call["request"]) if call else {}),
         run=run.name,
         step=n - 1,
         batch=n,
@@ -201,6 +214,7 @@ def control_rows(group, root, notes):
 def undelivered(run, call, state):
     """Never use a shutdown receipt as evidence that a model decision was dispatched."""
     return dict(
+        **submitted_context(call["request"]),
         run=run.name,
         step=call["step"],
         batch=None,

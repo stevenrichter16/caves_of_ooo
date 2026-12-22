@@ -10,10 +10,12 @@ from . import (
     design,
     isolation_review,
     measurements,
+    origins,
     pilot,
     reports,
     resources,
     review_rows,
+    trials,
     well,
 )
 from .storage import (
@@ -139,6 +141,35 @@ def trace(entries, window):
     )
 
 
+def prior_agreement(facts):
+    """Descriptive E2 check. Even an omitted input can match by coincidence."""
+    previous = {}
+    labels = {}
+    counts = {}
+    for key, result in facts.items():
+        t = result["assignment"]
+        origin = t["origin"]
+        action = result.get("action")
+        available = action is not None and result["status"] in ("recorded", "duplicate")
+        if available and origin not in previous:
+            record, _ = origins.load(design.STUDY / "origins" / "g01", origin)
+            previous[origin] = record["actions"][-1] if record["actions"] else None
+        match = None
+        if available and previous[origin] is not None:
+            match = previous[origin] == action
+        labels[key] = match
+        cell = counts.setdefault(t["arm"], dict(assigned=0, observed=0, eligible=0, matches=0))
+        cell["assigned"] += 1
+        cell["observed"] += available
+        cell["eligible"] += match is not None
+        cell["matches"] += match is True
+        cell["status"] = "rated" if cell["eligible"] else "not evaluable"
+    return dict(
+        by_arm=counts,
+        pairs=trials.compare(facts, "g01", "choice", labels),
+    )
+
+
 def rebuild(cfg, marks):
     spec = pilot.registered(cfg)["design"]
     reports.campaign_report(resources.PILOT, check=True)
@@ -208,6 +239,7 @@ def rebuild(cfg, marks):
         starts=starts,
         resources=cost,
         used=chosen,
+        last_input_agreement=prior_agreement(pilot.verify(cfg, "g01")),
         rows=entries,
     )
 
@@ -262,6 +294,7 @@ def audit(cfg, notes=None):
         exposures=dict(Counter(r["exposure"] for r in data["rows"])),
         resources=data["resources"],
         used=data["used"],
+        last_input_agreement=data["last_input_agreement"]["by_arm"],
         starts=data["starts"],
         builds=len(data["builds"]),
     )

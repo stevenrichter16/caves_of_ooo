@@ -74,12 +74,14 @@ footer{font-size:.85rem;margin-top:.8rem}
 </figure>
 <aside>
 <div class="tag" id="status"></div>
+<p id="question" hidden></p>
 <div aria-live="polite" id="action"></div>
 <p id="scope"></p>
 <div id="details" hidden>
 <div class="tag">Review</div>
 <p id="treatment"></p>
 <div id="pairs" role="group" aria-label="Matched comparisons"></div>
+<p id="inputs" class="muted"></p>
 <p id="note"></p>
 <p id="qualification" class="muted"></p>
 <p id="measure"></p>
@@ -129,6 +131,7 @@ function inspect(r){
   const variant=x=>x.arm.toUpperCase()+" · "+x.display+(x.history_given!=null?
     " · "+x.views.length+" view"+(x.views.length===1?"":"s")+" · "+x.history_given+"/"+x.history_limit+" keys":"");
   text("treatment",r.pair?variant(r):r.source==="autonomous"?r.classification.freshness:r.condition);
+  text("inputs",r.submitted_inputs?"Inputs supplied · "+r.submitted_inputs:"");
   $("pairs").replaceChildren();
   for(const id of r.partners||[]){
     const i=visible.findIndex(x=>x.assignment===id);
@@ -166,6 +169,8 @@ function show(n){
   text("count",(at+1)+" / "+visible.length);
   text("identity",r.assignment);
   const stat=r.group.startsWith("g");
+  $("question").hidden=!r.question;
+  text("question",r.question);
   text("status",stat?(r.condition.startsWith("probe")?"Separate probe":"Static choice"):
     r.source==="autonomous"?"Autonomous":r.source==="silent"?"Staged · silent":"Operator");
   text("action",r.action?.answer||r.action?.keys?.join(" + ")||r.action?.kind||r.exposure);

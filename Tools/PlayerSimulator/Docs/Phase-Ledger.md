@@ -225,3 +225,7 @@ Mac and networkless Linux both passed 153/153 Python tests including nine new re
 ### v1.28 · G2 · offline review checks passed, local seal pending
 
 From `50c14449275ab7822a64bfd9474789d8d963e843`, added `sh Review/offline.sh` for repeatable Python checks. On the recording Mac and the networkless Linux guest its independent processes returned zero for the 153-test suite, eight A2 commands, pilot dry run and paired fixtures. Hooks reject Python socket and process calls. With an empty temporary home, both private checks exited 1, the wrapper preserved both results and created no archive. Unknown flags exited 2. Run `sh Review/offline.sh --recordings` only after the catalog is sealed. The second autonomous player is still collecting. No extra attempts.
+
+### v1.29 · G2 · repetition cross-check passed
+
+Read the exact retained inputs and any question from the verified request. Compare each choice in g01 against the last action in its origin, including withheld history. The [descriptive matches](Campaign-1.5-Findings.md#how-often-did-a-choice-match-the-last-key) are separate from the frozen rubric. No additional responses. All 12 comparisons per registered contrast were scorable. A missing prior action in the synthetic control produces zero eligible pairs. Both systems passed 155/155 Python checks, eight original commands and two additional pilot commands. A guarded preview linked 530 rows including a01 and exactly 22 assigned probe questions. Next check the second world after closure.
