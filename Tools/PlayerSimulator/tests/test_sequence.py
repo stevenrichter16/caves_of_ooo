@@ -8,6 +8,7 @@ import unittest
 from contextlib import contextmanager, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
+from fake_clock import sample
 
 from player_sim import isolation_review, mac
 from player_sim.checkpoints import FIELDS, verify_resume
@@ -42,7 +43,8 @@ class Sequence(unittest.TestCase):
                     zone="zone",
                     lastGame=game_id,
                     discovered=game_id,
-                    pending=False,
+                    **sample(),
+                    stable=True,
                     launch=uid(),
                     sha256=digest(b"png"),
                 )
@@ -72,6 +74,14 @@ class Sequence(unittest.TestCase):
             ):
                 gate = mac.isolate(cfg)
                 self.assertEqual(mac.require_isolated(cfg), gate)
+                receipts = next(root.glob("iso-*/4-B/investigator/receipts.jsonl"))
+                recorded = receipts.read_bytes()
+                atomic(
+                    receipts, recorded.replace(b'"pending":false', b'"pending":true'), replace=True
+                )
+                with self.assertRaisesRegex(Refused, "isolation receipts"):
+                    mac.require_isolated(cfg)
+                atomic(receipts, recorded, replace=True)
                 with self.assertRaisesRegex(Refused, "missing launch journal"):
                     isolation_review.review(cfg)
                 # A newer proof supersedes the live gate, never the historical roster.

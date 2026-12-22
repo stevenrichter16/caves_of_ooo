@@ -3,7 +3,8 @@
 from itertools import groupby
 from statistics import median
 
-from . import observer, water
+from . import observer, settlement, water
+from .transport import keyboard
 from .storage import canonical, checked_id, digest, file_hash, read, require, rows, safe
 
 
@@ -54,7 +55,14 @@ def audit_driver(run):
         r = read(folder / f"done.{n}")
         keys = choice["keys"]
         require(
-            cmd == dict(launch=launch, batch=n, kind=choice["kind"], keys=keys)
+            cmd
+            == dict(
+                launch=launch,
+                batch=n,
+                kind=choice["kind"],
+                keys=keys,
+                **({"diagnostic": choice["diagnostic"]} if "diagnostic" in choice else {}),
+            )
             and choice["launch"] == r["launch"] == frame["launch"] == launch
             and choice["batch"] == r["batch"] == frame["batch"] == n
             and r["status"] == "driver_completed"
@@ -64,6 +72,25 @@ def audit_driver(run):
             and file_hash(folder / f"{n}.png") == r["sha256"] == frame["frame"],
             f"bridge divergence at batch {n}",
         )
+        if choice.get("protocol") == 2 or "wait" in r:
+            settlement.settled(r)
+            require(
+                choice.get("protocol") == 2
+                and frame.get("gate") == settlement.gate(r)
+                and frame.get("readiness") == "settled"
+                and frame.get("late") is False,
+                f"wait mismatch at batch {n}",
+            )
+            if keys:
+                info = start["info"]
+                viewport = (info["width"], info["height"]) if "width" in info else None
+                seen = keyboard(folder, launch, n, keys, viewport, previous, r["wait"]["start"])
+                require(seen["before"]["sha256"] == consumed[n]["before"], "input view differs")
+            if "width" in start["info"]:
+                require(
+                    "visual" in r and previous <= r["wait"]["start"],
+                    "missing capture or stale clock",
+                )
         if keys:
             input_event = read(folder / f"input.{n}")
             require(
@@ -93,6 +120,9 @@ def sources(run):
     receipts = {}
     for row in rows(run / "investigator/receipts.jsonl"):
         n, r = row["batch"], row["receipt"]
+        if "wait" in r or "gate" in frames.get(n, {}):
+            settlement.settled(r)
+            require(frames[n].get("gate") == settlement.gate(r), "receipt gate differs")
         require(
             (raw is None or raw.get(n) == r)
             and n not in receipts
@@ -215,8 +245,18 @@ def link_live(run, facts, records, manifest):
                 unity_down=event["down"],
                 unity_up=event["up"],
             )
+            if "before" in event:
+                evidence.update(
+                    pre_dispatch=event["before"], unity_queue=event["queued"], handler="unobserved"
+                )
+                if n - 1 in records and "wait" in records[n - 1]:
+                    evidence["age_at_down"] = event["down"] - records[n - 1]["wait"]["captured"]
         if n in records:
             evidence.update(unity_capture=records[n]["clock"], ui_after=records[n]["ui"])
+            if "wait" in records[n]:
+                evidence.update(
+                    unity_capture=records[n]["wait"]["captured"], wait=records[n]["wait"]
+                )
         item["timing"] = evidence
 
 

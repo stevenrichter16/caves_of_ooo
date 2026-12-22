@@ -1,7 +1,8 @@
 """Read the last delivery after an interruption. Never resume or publish an input."""
 
 from .storage import checked_id, read, require, rows, safe
-from .transport import reconcile
+from . import settlement
+from .transport import completion, keyboard
 
 
 def inspect(run):
@@ -27,6 +28,9 @@ def inspect(run):
 def check(events, folder, launch, viewport):
     choices = [e for e in events if e["event"] == "selected"]
     require(choices, "no selected operation")
+    require(
+        [e["batch"] for e in choices] == list(range(1, len(choices) + 1)), "duplicate selection"
+    )
     last = choices[-1]
     n, keys = last["batch"], last["keys"]
     require(
@@ -43,6 +47,13 @@ def check(events, folder, launch, viewport):
         kind=last["kind"],
         status="unknown",
         gameplay_effect="unknown",
+        readiness="unknown",
+        counts=settlement.counts(events),
+        quarantine=[
+            {k: r.get(k) for k in ("batch", "delivery", "readiness", "late")}
+            for r in events
+            if r["event"] == "quarantined"
+        ],
         resend=False,
     )
     summary["keys"] = [
@@ -56,7 +67,14 @@ def check(events, folder, launch, viewport):
                 entry["state"] = "not sent"
         return summary
     require(
-        read(command) == dict(launch=launch, batch=n, keys=keys, kind=last["kind"]),
+        read(command)
+        == dict(
+            launch=launch,
+            batch=n,
+            keys=keys,
+            kind=last["kind"],
+            **({"diagnostic": last["diagnostic"]} if "diagnostic" in last else {}),
+        ),
         "different published command",
     )
     if keys and safe(folder / f"input.{n}").is_file():
@@ -74,7 +92,11 @@ def check(events, folder, launch, viewport):
             entry.update(state="Unity keyboard", down=ev["down"], up=ev["up"])
         summary["status"] = "keyboard only"
     if safe(folder / f"done.{n}").is_file():
-        done, _, _ = reconcile(folder, launch, n, keys, viewport)
+        done, _, _ = completion(folder, launch, n, keys, viewport)
         if not keys or summary["status"] == "keyboard only":
-            summary.update(status="driver completed", frame=done["sha256"])
+            if keys and last.get("protocol") == 2:
+                keyboard(folder, launch, n, keys, viewport, 0, done["clock"])
+            summary.update(
+                status="driver completed", frame=done["sha256"], readiness=settlement.classify(done)
+            )
     return summary

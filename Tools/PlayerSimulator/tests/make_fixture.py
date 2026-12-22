@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from PIL import Image, ImageDraw
+from fake_clock import press, sample
 
 from player_sim import mac, observer
 from player_sim.controls import tap
@@ -60,11 +61,12 @@ def fixture(parent):
         im.save(f, "PNG")
         atomic(folder / f"{n}.png", f.getvalue())
         if cmd["keys"]:
-            atomic(folder / f"input.{n}", dict(**cmd, pressed=True, released=True, down=1, up=1.1))
+            press(folder, cmd, f.getvalue())
         atomic(
             folder / f"done.{n}",
             dict(
                 **cmd,
+                **sample(n),
                 sha256=digest(f.getvalue()),
                 stable=True,
                 status="driver_completed",

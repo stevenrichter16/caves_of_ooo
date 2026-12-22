@@ -8,7 +8,7 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 
-from . import build
+from . import build, settlement
 from .checkpoints import checkpoint, identity, verify_resume
 from .controls import tap
 from .storage import (
@@ -209,7 +209,8 @@ def game(cfg, descriptor, run, viewport, resume=None):
         append(run / "launches.jsonl", event="exit", pid=child.pid, code=child.returncode)
         active.unlink()
     receipts = rows(run / "investigator/receipts.jsonl")
-    require(all(r["receipt"]["stable"] for r in receipts), "instrumentation changed turn/RNG")
+    for row in receipts:
+        settlement.settled(row["receipt"])
     # The native observer exits 82 on actual activation. Unity's software focus is recorded
     # separately and can remain true even when macOS prohibits application activation.
 
@@ -245,6 +246,10 @@ def require_isolated(cfg):
     )
     for i, r in enumerate(records):
         original = records[i % 2]
+        receipts = ledger.parent / checked_id(r["run"]) / "investigator/receipts.jsonl"
+        require(file_hash(receipts) == r["receipts_sha256"], "changed isolation receipts")
+        for item in rows(receipts):
+            settlement.settled(item["receipt"])
         require(
             r["cold"] == (i >= 2)
             and r["state"] == original["state"]
@@ -301,6 +306,8 @@ def isolate(cfg):
             bridge.send()
         require((tree_hash(sibling) if sibling.exists() else None) == before, "sibling changed")
         events = [r["receipt"] for r in rows(run / "investigator/receipts.jsonl")]
+        for event in events:
+            settlement.settled(event)
         last = events[-2]
         require(
             identity(last) == identity(events[-1]) == identity(events[-3]),
@@ -324,6 +331,7 @@ def isolate(cfg):
             sibling=before,
             digest=saved[letter]["sha256"],
             capture=last["sha256"],
+            receipts_sha256=file_hash(run / "investigator/receipts.jsonl"),
             launch=last["launch"],
             cold=n > 2,
         )

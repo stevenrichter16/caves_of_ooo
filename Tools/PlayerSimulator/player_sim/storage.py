@@ -8,13 +8,14 @@ import re
 import stat
 import subprocess
 import uuid
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[1]
 REPO = BASE.parents[1]
-ROOT = Path.home() / "coo-verification/player-simulator-v1"
+LEGACY = Path.home() / "coo-verification/player-simulator-v1"
+ROOT = LEGACY.with_name("player-simulator-v15")
 DEFAULT = BASE / "configs/local.json"
 
 
@@ -174,8 +175,34 @@ def separate(source, target):
 
 
 @contextmanager
+def shared_lock(archive):
+    """Serialize with the old runner without creating or modifying a historical file."""
+    if safe(archive).exists():
+        lock = safe(archive / "lock")
+        require(lock.is_file() and lock.stat().st_uid == os.getuid(), "foreign archive lock")
+        with lock.open("rb") as f:
+            try:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as e:
+                raise Refused("another simulator owns the common lock") from e
+            require(not safe(archive / "active.json").exists(), "unreconciled historical child")
+            yield
+    else:
+        yield
+
+
+@contextmanager
 def exclusive(root=ROOT):
     """Fail closed on crash. Recovery requires checking the surviving process."""
+    separate(LEGACY, root)
+    with ExitStack() as stack:
+        if root == ROOT:
+            stack.enter_context(shared_lock(LEGACY))
+        yield stack.enter_context(_exclusive(root))
+
+
+@contextmanager
+def _exclusive(root):
     separate(REPO, root)
     if not root.parent.exists():
         new_dir(root.parent)

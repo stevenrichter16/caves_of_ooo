@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from . import investigator, mac
+from . import investigator, mac, settlement
 from .checkpoints import identity
 from .replay import verified_view
 from .storage import checked_id, file_hash, read, require, rows, safe, tree_hash
@@ -77,6 +77,10 @@ def review(cfg, campaign=None):
     for r in rows(ledger):
         run = ledger.parent / checked_id(r["run"])
         require((run / "launches.jsonl").is_file(), "missing launch journal")
+        require(
+            file_hash(run / "investigator/receipts.jsonl") == r["receipts_sha256"],
+            "changed isolation receipts",
+        )
         data = investigator.sources(run)
         launch = rows(run / "launches.jsonl")[0]
         info, build = launch["info"], launch["build"]
@@ -93,6 +97,8 @@ def review(cfg, campaign=None):
         )
         frames = [e for e in rows(run / "decisions.jsonl") if e["event"] == "driver_completed"]
         require(len(data) == len(frames), "missing isolation receipt")
+        for receipt in data.values():
+            settlement.settled(receipt)
         for f in frames:
             verified_view(run, f, (info["width"], info["height"]))
         last = data[len(data) - 1]
@@ -132,6 +138,7 @@ def review(cfg, campaign=None):
                 seed=last["seed"],
                 tick=last["tick"],
                 batches=len(data),
+                readiness=settlement.counts(rows(run / "decisions.jsonl")),
                 capture=str(run / "frames" / (r["capture"] + ".png")),
             )
         )

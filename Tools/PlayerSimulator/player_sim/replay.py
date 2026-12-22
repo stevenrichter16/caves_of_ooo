@@ -5,7 +5,7 @@ from datetime import datetime
 from itertools import groupby
 from math import isfinite
 
-from . import pixels
+from . import pixels, settlement
 from .controls import validate
 from .local import CONTEXT, MODEL, VERSION, settings
 from .player import LAYOUTS, Recorded, Request, present
@@ -96,6 +96,15 @@ def batches(run, viewport):
             f"journal mismatch {n}",
         )
         require(last["effect"] == "unknown", "bridge cannot attest a gameplay effect")
+        if "protocol" in first or "readiness" in last or "gate" in last:
+            require(
+                first.get("protocol") == 2
+                and last.get("transform") == pixels.VERSION
+                and last.get("late") is False
+                and last.get("readiness") == "settled"
+                and settlement.classify(last.get("gate", {})) == "settled",
+                f"{run.name} unsettled or incomplete evidence at batch {n}",
+            )
         if keys:
             receipt = items[-2]
             require(

@@ -29,7 +29,7 @@ from .storage import (
 
 MIB = 1024**2
 # Two full color PNGs + the file in the command directory, logs, one final capture.
-RESERVE = 24 * MIB
+RESERVE = 48 * MIB  # Includes a bounded pre-dispatch image and shutdown.
 BUILD_MIB = 15 * 1024
 
 
@@ -98,6 +98,7 @@ class Budget:
 
 def dry_plan(cfg, profile, limit, guided=False, layout="combined"):
     require(cfg["campaign"] != "fixture-demo", "fixture campaign is read-only")
+    require(cfg["campaign"] != "functional-v1", "historical campaign is read-only")
     require(layout in LAYOUTS and (not guided or layout == "combined"), "invalid request layout")
     require(
         profile in cfg["profiles"]
@@ -223,7 +224,7 @@ def assignment(parent, plan, run_id):
 
 def play(cfg, plan, guided=False):
     require(
-        cfg["campaign"] != "fixture-demo"
+        cfg["campaign"] not in ("fixture-demo", "functional-v1")
         and plan["config"] == cfg
         and plan["mode"] == ("guided" if guided else "silent")
         and (guided or "study" not in plan)

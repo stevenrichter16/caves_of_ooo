@@ -7,6 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from PIL import Image
+from fake_clock import press, sample
 
 from player_sim import delivery
 from player_sim.checkpoints import checkpoint, verify_resume
@@ -61,17 +62,21 @@ class Isolation(unittest.TestCase):
         n = cmd["batch"]
         data = b"broken" if self.fault == "partial" else self.png
         atomic(self.driver / f"{n}.png", data)
-        atomic(
-            self.driver / f"input.{n}",
-            {**cmd, "pressed": True, "down": 1, "up": 2, "released": self.fault != "held"},
-        )
+        if cmd["keys"]:
+            press(self.driver, cmd, data, self.fault != "held")
         if self.fault == "future":
             atomic(self.driver / f"done.{n + 1}", cmd)
         if self.fault == "wrong":
             cmd = {**cmd, "launch": "old"}
         atomic(
             self.driver / f"done.{n}",
-            {**cmd, "status": "driver_completed", "stable": True, "sha256": digest(data)},
+            {
+                **cmd,
+                **sample(n),
+                "status": "driver_completed",
+                "stable": True,
+                "sha256": digest(data),
+            },
         )
 
     def test_lock_crash_and_foreign_directory(self):

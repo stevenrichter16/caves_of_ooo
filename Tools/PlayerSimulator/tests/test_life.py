@@ -7,6 +7,7 @@ import unittest
 from contextlib import contextmanager, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
+from fake_clock import press, sample
 
 from player_sim import investigator, local, mac, observer, replay, reports, session, transport
 from player_sim.storage import (
@@ -56,17 +57,15 @@ class Life(unittest.TestCase):
                     return
                 self.sent.append(data["kind"])
                 n = data["batch"]
-                if data["keys"]:
-                    atomic(
-                        directory / f"input.{n}",
-                        dict(**data, pressed=True, released=True, down=n, up=n + 0.1),
-                    )
                 png = frames[n % 2].read_bytes()
+                if data["keys"]:
+                    press(directory, data, png)
                 atomic(directory / f"{n}.png", png)
                 atomic(
                     directory / f"done.{n}",
                     dict(
                         **data,
+                        **sample(n),
                         sha256=digest(png),
                         stable=True,
                         status="driver_completed",
@@ -373,10 +372,9 @@ class Life(unittest.TestCase):
         log.unlink()
         for entry in receipts:
             n = entry["batch"]
-            entry["receipt"]["clock"] = n + 0.2
             append(log, **entry)
             atomic(folder / f"done.{n}", entry["receipt"])
-            for name in (f"command.{n}", f"input.{n}", f"{n}.png"):
+            for name in (f"command.{n}", f"input.{n}", f"{n}.png", f"before.{n}.png"):
                 if (private / name).exists():
                     (private / name).rename(folder / name)
         self.assertEqual(len(investigator.sources(run)), 3)
@@ -393,6 +391,7 @@ class Life(unittest.TestCase):
         with self.environment(answers) as plan:
             run = session.play(self.cfg, plan)
         records = investigator.sources(run)
+        records[2].pop("wait")  # Exercise the legacy clock fallback.
         records[2]["clock"] = 10.1
         records[2]["ui"] = "Normal"
         info = dict(launch="canary", width=320, height=180, muted=True, batch=False, bundle="A")

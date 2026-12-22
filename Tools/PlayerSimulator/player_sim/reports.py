@@ -4,7 +4,7 @@ from collections import defaultdict
 from datetime import datetime
 from math import isfinite
 
-from . import investigator, replay, viewer
+from . import investigator, replay, settlement, viewer
 from .local import CONTEXT
 from .session import BUILD_MIB
 from .storage import (
@@ -329,6 +329,9 @@ def campaign_report(campaign, check=False):
                 "campaign mismatch",
             )
             status.update(usage=m["resources"])
+            journal = rows(run / "decisions.jsonl")
+            if any(e.get("protocol") == 2 for e in journal):
+                status["readiness"] = settlement.counts(journal)
             if "bundle" in m.get("build", {}):
                 bundle = m["build"]["bundle"]
                 require(bundle not in bundles, "reused save domain")
@@ -412,6 +415,9 @@ def campaign_report(campaign, check=False):
             link += f" (retry of {a['parent']})"
         if a["review"] == "excluded technical failure":
             link += f" ({a['selected_taps']} selected taps, {len(a['uncertain_batches'])} uncertain batches)"
+        if "readiness" in a:
+            gate = a["readiness"]
+            link += f" ({gate['settled']}/{gate['batches']} settled, {gate['timed_out']} timed out, {gate['pending']} pending, {gate['unknown']} unknown)"
         suffix = " · experimental turns" if a["layout"] == "turns" else ""
         lines.append(
             f"| {link} | {a['mode']} · {a['profile']}{suffix} | {a['exit']} | {a['review']} "
