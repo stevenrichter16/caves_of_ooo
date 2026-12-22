@@ -1,6 +1,6 @@
 """Deterministic Markdown and JSON reports from saved records."""
 
-from . import investigator, replay
+from . import investigator, replay, viewer
 from .storage import (
     ROOT,
     Refused,
@@ -67,6 +67,7 @@ def generate(run, write=False):
     text = report_text(summary)
     if write:
         require(run.is_relative_to(ROOT), "read-only fixtures")
+        atomic(run / "replay.html", viewer.render(summary).encode(), replace=True)
         atomic(run / "report.md", text.encode(), replace=True)
         atomic(run / "metrics.json", summary, replace=True)
     return summary, text

@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from player_sim import investigator, replay, reports
+from player_sim import investigator, replay, reports, viewer
 from player_sim.__main__ import execute, parser
 from player_sim.storage import Refused, atomic, canonical, rows
 
@@ -25,6 +25,16 @@ class Replay(unittest.TestCase):
             self.assertIn("payment confirmed, intent unknown", original[1])
             self.assertEqual(original[0]["timeline"][0]["intent"], "unknown")
             reports.verify_fixture()
+
+    def test_local_viewer(self):
+        summary, _ = reports.generate(self.run)
+        row = summary["timeline"][0]
+        row["observation"] = "</script><script>throw 1</script>"
+        html = viewer.render(summary)
+        self.assertNotIn(row["observation"], html)
+        self.assertIn(row["before"], html)
+        self.assertIn(row["after"], html)
+        self.assertNotIn("debt_settled", html)
 
     def test_missing_receipt(self):
         self.path.unlink()
