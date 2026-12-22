@@ -239,7 +239,7 @@ def require_isolated(cfg):
         "".join(r["label"] for r in records) == "ABABA"
         and len(records) == 5
         and len({r["launch"] for r in records}) == 5
-        and len({r["path"] for r in records}) == 2
+        and len({r["save_path"] for r in records}) == 2
         and len({r["prefs"] for r in records}) == 2,
         "invalid isolation sequence",
     )
@@ -249,7 +249,7 @@ def require_isolated(cfg):
             r["cold"] == (i >= 2)
             and r["state"] == original["state"]
             and r["digest"] == original["digest"]
-            and r["path"] == original["path"]
+            and r["save_path"] == original["save_path"]
             and file_hash(
                 ledger.parent
                 / checked_id(r["run"])
@@ -319,7 +319,7 @@ def isolate(cfg):
             label=letter,
             run=run.name,
             state=identity(last),
-            path=str(root),
+            save_path=str(root),
             prefs=str(prefs),
             sibling=before,
             digest=saved[letter]["sha256"],
