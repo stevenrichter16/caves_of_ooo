@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "unit": "nanodollars per token",
+  "reviewed": "2026-12-22T22:43:00+00:00",
+  "until": "2026-12-23T22:43:00+00:00",
+  "tier": "default",
+  "cache": "explicit",
+  "T": {
+    "model": "gpt-6.1-terra",
+    "input": 1000,
+    "output": 5000,
+    "read": 50,
+    "write": 1250,
+    "long_write": 2500,
+    "max_input": 1050000
+  },
+  "X": {
+    "model": "gpt-6.3-astra",
+    "input": 8000,
+    "output": 40000,
+    "read": 400,
+    "write": 10000,
+    "long_write": 20000,
+    "max_input": 922000
+  }
+}

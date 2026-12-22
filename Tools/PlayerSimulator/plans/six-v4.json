@@ -1,0 +1,114 @@
+{
+  "schema": 4,
+  "study": "six-way-v4",
+  "guide": "16a3729c3a38703bc1f5c428f36169c971b015cf",
+  "game": "e7eeaf9f8b47b130c1f19697be3c66efb5d3509d",
+  "reference": "a9a8433355bcf0d0e7f153d9ad1352a46a0d632f",
+  "providers": {
+    "Q": "qwen3-vl:8b-instruct",
+    "T": "gpt-6.1-terra",
+    "X": "gpt-6.3-astra"
+  },
+  "arms": {
+    "A": [
+      "Q",
+      false
+    ],
+    "B": [
+      "Q",
+      true
+    ],
+    "C": [
+      "T",
+      false
+    ],
+    "D": [
+      "T",
+      true
+    ],
+    "E": [
+      "X",
+      false
+    ],
+    "F": [
+      "X",
+      true
+    ]
+  },
+  "inputs": {
+    "layout": "combined",
+    "history": 8,
+    "previous": true,
+    "profile": "curious",
+    "size": [
+      1280,
+      800
+    ],
+    "detail": "original",
+    "tier": "default",
+    "reasoning": "low",
+    "retention": "explicit-no-breakpoints",
+    "max_output": 1024
+  },
+  "core": [
+    "s01",
+    "s02",
+    "s03",
+    "s04"
+  ],
+  "repeat": [
+    "s05",
+    "s06",
+    "s07"
+  ],
+  "controlled": [
+    "s08",
+    "s09",
+    "s10"
+  ],
+  "questions": [
+    "s02",
+    "s07",
+    "s11",
+    "s12",
+    "s08",
+    "s09",
+    "s10"
+  ],
+  "draw_seeds": [
+    19412,
+    84613,
+    90137
+  ],
+  "order_seed": 290819,
+  "local_seed": 357106,
+  "live": [
+    "Q",
+    "T",
+    "X",
+    "Q"
+  ],
+  "durations": [
+    80,
+    70,
+    60,
+    50
+  ],
+  "limits": {
+    "ceiling_nd": 20000000000,
+    "seconds": 43200,
+    "life_seconds": 4200,
+    "build_seconds": 1500,
+    "context": 8192,
+    "diagnostic": 80,
+    "builds": 11,
+    "starts": 8,
+    "calls": 769,
+    "counts": 406,
+    "free_gib": 25,
+    "peak_gib": 40,
+    "shutdown_gib": 2,
+    "target_gib": 6
+  },
+  "rules": "Docs/Six-Way-Protocol.md"
+}

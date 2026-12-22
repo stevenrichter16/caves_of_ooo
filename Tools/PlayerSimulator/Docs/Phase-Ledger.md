@@ -329,3 +329,7 @@ Read-only inventories before collection used path, mode, size, modification time
 ### v4.2 · Storage fixtures passed
 
 Thirteen v4 tests pass with `python3 -B -m unittest discover -s tests -p 'test_six*.py'`. These include simulated loss of free space during a build, the 58 GiB example, historical locks, leases, corrupt manifests and receipts, unlisted members, links, path substitution, failed replay, conflict on restart, both sides of staging, five-launch survival and a second ordinary build refusal. Temporary fixtures only. The measurement uses available blocks by distinct volume and the larger of logical and allocated file bytes. A poll cannot protect against an unrelated instantaneous disk fill. Next connect the launcher to these checks and exercise synthetic provider replay before live admission.
+
+### v4.3 · Provider and schedule fixtures passed
+
+The dry run listed 129 independent static draws and eight possible starts, capped at 363 local and 406 OpenAI generations plus 406 count operations. The initial measured availability was 226,927,366,144 bytes on one volume. The published maximum is not a funded schedule. `sh Review/offline.sh` passed 174 tests and ten commands. The new fixtures cover exact original prompts and image order, separate questions, mocked redirection, sentinel credentials, denial, malformed keys, voluntary exits, offline provider replay, repeated bodies and uncertain receipt persistence. No real requests, builds or enrollment. Next challenge the scoring with simple policies and verify the historical cutoff of each input.
