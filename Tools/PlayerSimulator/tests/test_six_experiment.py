@@ -1,0 +1,113 @@
+"""Whole sealed schedules, calibrated pre-counts and failed access. Network-free."""
+
+import json
+from contextlib import nullcontext
+from unittest.mock import patch
+
+from player_sim import local
+from player_sim.controls import tap
+from player_sim.storage import Refused, digest, new_dir
+from sixway import experiment as xp, static
+from sixway.budget import LIMIT, Ledger
+from sixway.design import PLAN, request, static_order
+from sixway.provider import encode
+from sixway.space import Capacity
+from test_six_budget import Stores
+from test_six_provider import scene, response
+
+
+class Schedule(Stores):
+    def test_allocation(self):
+        for available in [0, 1_000_000_000, LIMIT]:
+            for n in (2500, 3100, 4096, 5500):
+                summary = xp.choose(dict(T=[n] * 4, X=[n] * 4), available, True)
+                self.assertLessEqual(sum(summary["blocks"].values()), available)
+                self.assertEqual(summary["limits"]["X"], n + xp.HISTORY_ALLOWANCE)
+        with self.assertRaises(Refused):
+            xp.choose(dict(T=[3200] * 3), LIMIT, True)
+        self.assertEqual(len(xp.calibration("T")), 4)
+        self.assertEqual(len(xp.calibration("X")), 4)
+        self.assertEqual(xp.choose({}, LIMIT, False)["blocks"], dict.fromkeys(xp.LOCAL_BLOCKS, 0))
+
+    def test_all_cells(self):
+        pub = scene()
+        schedule = []
+        for d in static_order():
+            operations = {
+                op: digest(encode(request(pub, "curious", d), d, op))
+                for op in (["generate"] if d.provider == "Q" else ["count", "generate"])
+            }
+            schedule.append(dict(available=True, operations=operations))
+        plan = dict(
+            sources=list(set(d.case for d in static_order())),
+            draws=schedule,
+            diagnostic_review="qualified",
+        )
+        sent = []
+
+        def cloud(op, body, timeout, packet, profile, d):
+            self.assertNotIn((op, d.key), sent)
+            sent.append((op, d.key))
+            if op == "count":
+                return dict(object="response.input_tokens", input_tokens=2500)
+            result = response(d.provider, dict(answer="cannot tell") if d.question else tap("W"))
+            result["usage"].update(input_tokens=2500, total_tokens=2580)
+            return result
+
+        def send(body, timeout):
+            is_probe = "answer" in json.loads(body)["format"]["properties"]
+            return dict(
+                message=dict(
+                    content=json.dumps(dict(answer="cannot tell") if is_probe else tap("W"))
+                ),
+                done_reason="stop",
+                done=True,
+                model=local.MODEL,
+                prompt_eval_count=2600,
+                eval_count=12,
+            )
+
+        with (
+            self.lock(True) as s,
+            patch.object(xp, "frozen", return_value=plan),
+            patch.object(xp.sources, "read_case", return_value=(pub, "curious")),
+            patch.object(static.service, "server", side_effect=lambda *_: nullcontext(send)),
+            patch("builtins.print"),
+        ):
+            new_dir(s.home / "requests")
+            s.journal("assignments").write("enrolled", limits=PLAN["limits"])
+            c = Capacity(s)
+            book = Ledger(s)
+            a = xp.allocate(s, c, book, cloud)
+            self.assertEqual(len(sent), 8)
+            with self.assertRaises((Refused, ValueError)):
+                static.run(s, c, book, "question", cloud, True)
+            for stage, n in (("silent", 108), ("question", 21)):
+                static.run(s, c, book, stage, cloud, True)
+                with self.assertRaises(Refused):
+                    static.run(s, c, book, stage, cloud, True)
+                self.assertEqual(static.audit(s, Ledger(s), stage, plan, a)["count"], n)
+            self.assertEqual(len(sent), 172)
+            self.assertEqual(len(book.account.final), 215)
+            self.assertLessEqual(book.account.peak, LIMIT)
+            self.assertEqual(book.account.blocks.keys(), {"live-X", "live-T", "live-Q1", "live-Q2"})
+
+    def test_account_wide_stop(self):
+        with (
+            self.lock(True) as s,
+            patch.object(xp, "frozen", return_value=dict(diagnostic_review="rejected")),
+            patch.object(xp.sources, "read_case", return_value=(scene(), "curious")),
+            patch("builtins.print"),
+        ):
+            new_dir(s.home / "requests")
+            s.journal("assignments").write("enrolled", limits=PLAN["limits"])
+            c = Capacity(s)
+            book = Ledger(s)
+            a = xp.allocate(s, c, book, lambda *_: dict(fault="http", status=401))
+            self.assertEqual(a["blocks"], dict.fromkeys(xp.LOCAL_BLOCKS, 0))
+            self.assertEqual(xp.deficit(s, book.account), {"T", "X"})
+            self.assertEqual(len(book.account.inflight), 1)
+            self.assertEqual(
+                book.account.summary()["uncertain"],
+                xp.RATES["T"]["max_input"] * xp.RATES["T"]["long_write"],
+            )

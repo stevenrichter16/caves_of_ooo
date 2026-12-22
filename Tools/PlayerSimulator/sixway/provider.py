@@ -10,7 +10,7 @@ import time
 from player_sim import local, player
 from player_sim.storage import Refused, atomic, canonical, digest, file_hash, read, require, safe
 from .budget import OUTPUT, price
-from .design import PROVIDERS, RATES, preflight, request
+from .design import PLAN, PROVIDERS, RATES, preflight, request
 from .space import MIB
 
 HOST = "api.openai.com"
@@ -287,8 +287,10 @@ class Runner:
                 )
                 maximum = limit * rate["input"] + OUTPUT * rate["output"]
         self.capacity.check("upload", 8 * MIB)
+        used = self.ledger.account.final.keys() | self.ledger.account.inflight.keys()
         require(
-            len(self.ledger.account.final) + len(self.ledger.account.inflight) < 1175,
+            sum(k.endswith("-" + op) for k in used)
+            < PLAN["limits"]["counts" if op == "count" else "calls"],
             "operation limit",
         )
         self.ledger.start(block, key, maximum, digest(body))

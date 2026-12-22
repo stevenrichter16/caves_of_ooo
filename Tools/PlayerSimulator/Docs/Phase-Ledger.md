@@ -349,3 +349,7 @@ Next, private enrollment via standard input and `python3 -I -B run_six.py isolat
 ### v4.1 · Compiler handoff
 
 Both configured isolation exports completed. The normal writer check withheld binding before any player launch because a compiler still had handles under the private export. Preserve the same applications, domains, limits and reservation. Only an unlaunched pair with a single intact registration, no activity, both successful logs, fresh domains and byte-level verification may proceed. Wait for the original guard to pass. No attempt to stop a compiler daemon. Synthetic occupied-port and writer timeout regressions pass.
+
+### v4.2 · Counter and assignment rehearsal
+
+The network-free rehearsal exercised all 129 candidate generations, including the 86 separate provider count operations and four calibration draws per cloud model. One access-failure fixture kept the entire first maximum pending and withheld both cloud models. Tests assert the same receipts after reopening, a seal between silent choices and questions, and no repeated count or generation.

@@ -44,12 +44,20 @@ def main(secret):
             "isolate",
             "continue-export",
             "diagnostic",
+            "freeze",
+            "allocate",
+            "silent",
+            "question",
             "verify",
             "retire",
         ],
     )
     parser.add_argument("--plan", type=Path)
     parser.add_argument("--live-game", action="store_true")
+    parser.add_argument("--live-openai", action="store_true")
+    parser.add_argument("--live-local", action="store_true")
+    parser.add_argument("--without-cloud", action="store_true")
+    parser.add_argument("--review", choices=["qualified", "rejected", "unavailable"])
     parser.add_argument("--unit")
     args = parser.parse_args()
     if args.action == "dry":
@@ -68,7 +76,17 @@ def main(secret):
             not git("status", "--porcelain", "--", "Tools/PlayerSimulator"),
             "commit simulator first",
         )
-        preflight(paid=True)
+        preflight(paid=args.live_openai)
+    require(
+        not args.live_openai or args.action in ("allocate", "silent", "question"),
+        "unexpected paid flag",
+    )
+    require(not args.live_local or args.action in ("silent", "question"), "unexpected local flag")
+    require(
+        args.action != "allocate" or args.without_cloud != args.live_openai,
+        "choose availability explicitly",
+    )
+    require(args.action != "freeze" or args.review, "record visual qualification")
     with locked(enroll=args.action == "enroll") as store:
         book = Ledger(store)
         space = Capacity(store)
@@ -86,7 +104,10 @@ def main(secret):
                 0 <= (datetime.now(UTC) - start).total_seconds() < PLAN["limits"]["seconds"],
                 "study elapsed limit",
             )
-        from . import launcher, build_evidence, export_wait
+        from . import launcher, build_evidence, export_wait, experiment as xp, static
+        from .provider import Cloud
+
+        cloud = Cloud(secret, True) if args.live_openai else None
 
         if args.action == "isolate":
             require(not store.journal("finance").items, "unexpected study activity")
@@ -103,6 +124,12 @@ def main(secret):
 
             with export_wait.compiler_barrier(space):
                 capture(store, space)
+        elif args.action == "freeze":
+            xp.freeze(store, space, args.review)
+        elif args.action == "allocate":
+            xp.allocate(store, space, book, cloud)
+        elif args.action in ("silent", "question"):
+            static.run(store, space, book, args.action, cloud, args.live_local)
         elif args.action == "retire":
             require(
                 args.unit
@@ -118,6 +145,19 @@ def main(secret):
                 if row["kind"] == "register":
                     key = row["data"]["unit"]
                     print(key, build_evidence.check(store, key))
-            print("sources", len(sources.registration(store, {}, verify_origins=True)["sources"]))
+            if xp.log(store, "frozen"):
+                plan = xp.frozen(store, full=True)
+                print("sources", len(plan["sources"]))
+                if xp.log(store, "allocated"):
+                    a = xp.allocation(store)
+                    for stage in ("silent", "question"):
+                        if xp.sealed(store, stage):
+                            print(stage, static.audit(store, book, stage, plan, a))
+            else:
+                print(
+                    "sources", len(sources.registration(store, {}, verify_origins=True)["sources"])
+                )
+        if xp.log(store, "allocated"):
+            xp.announce(book, "status", blocked=sorted(xp.deficit(store, book.account)))
         print("capacity", space.sample(), flush=True)
     return 0

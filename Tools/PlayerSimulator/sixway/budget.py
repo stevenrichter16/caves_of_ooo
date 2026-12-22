@@ -134,7 +134,7 @@ def candidate_caps(unit, available):
     return {}
 
 
-def plan_cloud(unit, available, *, contrast, precounted=None):
+def plan_cloud(unit, available, *, contrast, precounted=None, probe_unit=None):
     """unit includes an input count and a full generation. Exclude already made counts."""
     require(
         set(unit) <= {"T", "X"} and all(money(v) > 0 for v in unit.values()),
@@ -143,7 +143,7 @@ def plan_cloud(unit, available, *, contrast, precounted=None):
     money(available)
     credit = precounted or {}
     require(
-        all(k in unit and 0 <= money(v) <= unit[k] for k, v in credit.items()),
+        all(k in unit and 0 <= money(v) <= 4 * unit[k] for k, v in credit.items()),
         "invalid count credit",
     )
     available += sum(credit.values())
@@ -159,11 +159,16 @@ def plan_cloud(unit, available, *, contrast, precounted=None):
     if extra:
         left -= 6 * total
         choices += 6
-    probes = left >= (7 if extra else 4) * total
+    probes_at = probe_unit or unit
+    require(
+        set(probes_at) == set(unit) and all(money(v) > 0 for v in probes_at.values()),
+        "question rates",
+    )
+    probes = left >= (7 if extra else 4) * sum(probes_at.values())
     blocks = {"silent-" + p: choices * unit[p] - credit.get(p, 0) for p in unit}
     blocks.update({"live-" + p: 2 * n * unit[p] for p, n in lives.items()})
     if probes:
-        blocks.update({"probe-" + p: (7 if extra else 4) * unit[p] for p in unit})
+        blocks.update({"probe-" + p: (7 if extra else 4) * probes_at[p] for p in unit})
     require(sum(blocks.values()) <= available - sum(credit.values()), "plan overflow")
     return dict(reps=reps, contrast=extra, probes=probes, lives=lives, blocks=blocks)
 
