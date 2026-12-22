@@ -87,6 +87,12 @@ class Capacity:
         self.last = 0
         for row in self.log.items:
             self.update(row["data"]["used"], row["data"]["free"])
+        for row in store.journal("cleanup").items:
+            if row["kind"] == "register":
+                from player_sim.build import PREFIX, domain_paths
+
+                for token in row["data"]["spec"]["tokens"]:
+                    self.external.update(domain_paths(PREFIX + token))
 
     def update(self, used, avail):
         self.peak = max(self.peak, used)

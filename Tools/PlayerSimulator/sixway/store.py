@@ -146,6 +146,8 @@ def locked(*, enroll=False, _fixtures=None):
             require(not safe(p / "active.json").exists(), "active historical session")
             held.append(f)
         require(enroll == (not safe(home).exists()), "missing store or duplicate enrollment")
+        if not enroll:
+            require(safe(home / "lock").is_file(), "lost study lock")
         held.append(stack.enter_context(_exclusive(home)))
         result = Store(home, held, enroll=enroll)
         yield result

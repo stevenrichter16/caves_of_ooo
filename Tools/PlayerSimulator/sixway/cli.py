@@ -4,11 +4,15 @@ import argparse
 from dataclasses import asdict
 import json
 import os
+import sys
+from datetime import UTC, datetime
 from pathlib import Path
+from player_sim.storage import BASE, require, git
+from . import sources
 
 from .budget import Ledger
 from .design import PLAN, RATES, pairs, preflight, static_order
-from .space import free
+from .space import free, Capacity, MIB
 from .store import locked, HOME
 
 
@@ -31,12 +35,69 @@ def dry():
 
 def main(secret):
     parser = argparse.ArgumentParser(allow_abbrev=False)
-    parser.add_argument("action", choices=["dry", "status"])
+    parser.add_argument(
+        "action", choices=["dry", "status", "enroll", "isolate", "verify", "retire"]
+    )
+    parser.add_argument("--plan", type=Path)
+    parser.add_argument("--live-game", action="store_true")
+    parser.add_argument("--unit")
     args = parser.parse_args()
     if args.action == "dry":
         print(json.dumps(dry(), sort_keys=True))
         return 0
-    with locked() as store:
+    require(
+        args.live_game == (args.action == "isolate"),
+        "only authorized live commands take --live-game",
+    )
+    active = args.action not in ("status", "verify")
+    if active:
+        require(
+            args.plan and args.plan.absolute() == BASE / "plans/six-v4.json", "choose study plan"
+        )
+        require(
+            not git("status", "--porcelain", "--", "Tools/PlayerSimulator"),
+            "commit simulator first",
+        )
+        preflight(paid=True)
+    with locked(enroll=args.action == "enroll") as store:
         book = Ledger(store)
-        print(book.account.summary())
+        space = Capacity(store)
+        journal = store.journal("assignments")
+        print("budget", book.account.summary(), flush=True)
+        if args.action == "enroll":
+            space.phase("enrollment", builds=0, evidence=128 * MIB)
+            sources.enroll(store, json.load(sys.stdin))
+            print("enrolled", preflight())
+            return 0
+        require(journal.items[0]["data"]["protocol"] == preflight(), "wrong registration")
+        if active and args.action != "retire":
+            start = datetime.fromisoformat(journal.items[0]["utc"])
+            require(
+                0 <= (datetime.now(UTC) - start).total_seconds() < PLAN["limits"]["seconds"],
+                "study elapsed limit",
+            )
+        from . import launcher, build_evidence
+
+        if args.action == "isolate":
+            require(not store.journal("finance").items, "unexpected study activity")
+            build_evidence.open_unit(store, "isolation")
+            proof = launcher.isolate(store, space)
+            build_evidence.close(store, space, "isolation", proof)
+        elif args.action == "retire":
+            require(
+                args.unit
+                and any(
+                    r["kind"] == "verified" and r["data"]["unit"] == args.unit
+                    for r in store.journal("cleanup").items
+                ),
+                "prior verification required",
+            )
+            build_evidence.finish(store, space, args.unit)
+        elif args.action == "verify":
+            for row in store.journal("cleanup").items:
+                if row["kind"] == "register":
+                    key = row["data"]["unit"]
+                    print(key, build_evidence.check(store, key))
+            print("sources", len(sources.registration(store, {}, verify_origins=True)["sources"]))
+        print("capacity", space.sample(), flush=True)
     return 0

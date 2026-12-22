@@ -1,3 +1,9 @@
+# Six-way follow-up v4 · preflight
+
+This is the separately authorized [study](Docs/Caves-of-Ooo-OpenAI-Six-Way-Experiment-v4.md) between Campaigns 1.5 and 2. Keep Campaign 2 closed. See [protocol](Docs/Six-Way-Protocol.md) and [ledger](Docs/Phase-Ledger.md#six-way-follow-up-v4). Earlier handoffs below are historical.
+
+From the activated simulator environment start with `python3 -I -B run_six.py dry`. After private enrollment use `python3 -I -B run_six.py status`. Never repeat an enrollment, launch, uncertain request, key or historical assignment. A missing expected store or financial journal requires reconciliation. Check the new build proof before using it. Commit and push only simulator implementation and sanitized findings.
+
 # Campaign 1.5 · Limited follow-up before Campaign 2
 
 **Stop for independent review.** All six distinct change probes abstained across situations where a control appeared or only rain moved. Neither autonomous start showed a self-chosen inspection followed by two relevant choices. Adding personality now would leave those basic abilities unverified.
