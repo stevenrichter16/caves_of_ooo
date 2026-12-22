@@ -1,11 +1,24 @@
 """A stand-alone file for stepping through exactly what the player saw."""
 
 import json
+from dataclasses import asdict
 
 from .storage import checked_id, require
 
 
-def render(summary):
+def blind(sequence):
+    return render(
+        dict(
+            run="Visible sequence",
+            evidence="visible review",
+            exit="no notes",
+            timeline=[dict(**asdict(item), observation="") for item in sequence],
+        ),
+        reviewed=False,
+    )
+
+
+def render(summary, reviewed=True):
     data = []
     for row in summary["timeline"]:
         for key in ("before", "after"):
@@ -21,7 +34,18 @@ def render(summary):
         )
     obj = dict(run=summary["run"], label=summary["evidence"], exit=summary["exit"], steps=data)
     # Never interpolate text into executable markup or innerHTML.
-    return TEMPLATE.replace("DATA_JSON", json.dumps(obj, ensure_ascii=True).replace("<", "\\u003c"))
+    links = (
+        ' · <a href="report.md">Report</a> · <a href="decisions.jsonl">Journal</a>'
+        if reviewed
+        else ""
+    )
+    help_text = (
+        "Notes are retrospective. The player did not receive them."
+        if reviewed
+        else "Record observations before consulting other files. Intent may be unknown."
+    )
+    template = TEMPLATE.replace("LINKS_HERE", links).replace("HELP_HERE", help_text)
+    return template.replace("DATA_JSON", json.dumps(obj, ensure_ascii=True).replace("<", "\\u003c"))
 
 
 TEMPLATE = """<!doctype html>
@@ -65,9 +89,9 @@ figure{margin:0 auto;background:#070b0b}
 <button id="toggle"></button><span id="status"></span></div>
 <p id="note" aria-live="polite"></p>
 </main>
-<footer><span id="id"></span> · <a href="report.md">Report</a> · <a href="decisions.jsonl">Journal</a>
+<footer><span id="id"></span>LINKS_HERE
 <br>Use ← and → to step. Space switches before and after. Open a frame to see it at full size.
-Notes are retrospective. The player did not receive them.</footer>
+HELP_HERE</footer>
 <script type="application/json" id="data">DATA_JSON</script>
 <script>
 const el=id=>document.getElementById(id);
@@ -77,6 +101,7 @@ el("label").textContent=run.label.replace(/^./,c=>c.toUpperCase())+" · "+run.ex
 el("id").textContent=run.run;
 el("seek").max=Math.max(0,steps.length-1);
 steps.forEach((s,i)=>{if(s.note) el("markers").add(new Option("Step "+s.step+" · "+s.key,i))});
+if(el("markers").length===1)el("markers").hidden=true;
 function draw(i){
  if(!steps.length){document.querySelector("main").textContent="No input was sent.";return}
  index=Math.max(0,Math.min(steps.length-1,i));
@@ -100,6 +125,11 @@ document.addEventListener("keydown",e=>{
  else if(e.key==="ArrowLeft")draw(index-1);
  else if(e.code==="Space"){e.preventDefault();el("toggle").click()}
 });
-draw(0);
+function followAnchor(){
+ const step=Number(location.hash.slice(1));
+ draw(Math.max(0,steps.findIndex(s=>s.step===step)));
+}
+window.addEventListener("hashchange",followAnchor);
+followAnchor();
 </script></html>
 """

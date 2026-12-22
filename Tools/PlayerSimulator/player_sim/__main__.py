@@ -6,8 +6,8 @@ import os
 import sys
 from pathlib import Path
 
-from . import build, isolation_review, mac, observer, replay, reports, session
-from .storage import DEFAULT, ROOT, Refused, config, exclusive, read, require
+from . import build, isolation_review, mac, observer, replay, reports, session, viewer
+from .storage import DEFAULT, ROOT, Refused, atomic, config, exclusive, read, require, rows
 
 
 def parser():
@@ -53,6 +53,8 @@ def parser():
             p.add_argument("--run", required=True)
         if name == "probe":
             p.add_argument("--before-step", required=True, type=int)
+        if name == "replay":
+            p.add_argument("--visible-html", action="store_true")
         if name == "observe":
             p.add_argument("--notes", type=Path, required=True)
     return root
@@ -105,9 +107,16 @@ def execute(a):
     if a.cmd == "reconcile":
         return reports.generate(run, write=True)[1]
     sequence = replay.playback(run)
+    if a.visible_html:
+        require(run.is_relative_to(ROOT), "read-only fixtures")
+        path = run / "visible.html"
+        atomic(path, viewer.blind(sequence).encode(), replace=True)
+        return str(path)
+    first = next(r for r in rows(run / "decisions.jsonl") if r["event"] == "driver_completed")
     return "\n".join(
         [
             f"{run.name} · {len(sequence)} verified input links · offline playback",
+            f"Initial  {run}/views/{first['view']}.png",
             *[
                 f"{e.step}  {'+'.join(e.action['keys']) or e.action['kind']}  "
                 f"{run}/views/{e.after}.png"

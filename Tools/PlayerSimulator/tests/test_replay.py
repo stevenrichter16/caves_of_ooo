@@ -64,6 +64,11 @@ class Replay(unittest.TestCase):
         self.assertIn(row["before"], html)
         self.assertIn(row["after"], html)
         self.assertNotIn("debt_settled", html)
+        public = viewer.blind(replay.playback(self.run))
+        for field in ("report.md", "decisions.jsonl", "debt_settled", "purse", "r07", "synthetic"):
+            self.assertNotIn(field, public)
+        self.assertIn(row["before"], public)
+        self.assertIn(row["after"], public)
 
     def test_missing_receipt(self):
         self.path.unlink()

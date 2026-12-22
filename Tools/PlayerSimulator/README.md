@@ -63,11 +63,12 @@ Private runs live under `~/coo-verification/player-simulator-v1/functional-v1`. 
 
 ```sh
 python3 -m player_sim replay --run "$RUN_ID" --offline
+python3 -m player_sim replay --run "$RUN_ID" --offline --visible-html
 python3 -m player_sim observe --run "$RUN_ID" --notes "$NOTES_JSON" --offline
 python3 -m player_sim reconcile --run "$RUN_ID" --offline
 python3 -m player_sim report --campaign functional-v1 --offline
 ```
 
-For a new observation, review only the views and inputs. Supply one JSON object keyed by step number with short visible observations. The observe command creates a write-once record. Skip observe when the run is already sealed. Reconcile joins the separate receipts and writes report.md and metrics.json. The campaign report retains unreviewed and missing assignments. Technical acknowledgments establish keyboard events. Check the before and after views and effects for gameplay conclusions.
+For a new observation, open the printed `visible.html`. It shows only views and inputs. Use the arrow keys and Space to compare before and after. Append `#4` to the URL to start at step 4. Supply one JSON object keyed by step number with short visible observations. The observe command creates a write-once record. Skip observe when the run is already sealed. Reconcile joins the separate receipts and writes `report.md`, `metrics.json` and `replay.html` with observation markers. The campaign report retains unreviewed and missing assignments. Technical acknowledgments establish keyboard events. Check the before and after views and effects for gameplay conclusions.
 
 Do not commit live evidence, logs, saves, model files or identifiers from personal games. The store is private to the local account. An unresolved active.json blocks new launches. Check the exact child and its launch record before recovery. Inspect the assigned command, input and completion receipts without resending. Keep ambiguous cases quarantined. Do not remove another process's lock, reset preferences or operate an existing session.
