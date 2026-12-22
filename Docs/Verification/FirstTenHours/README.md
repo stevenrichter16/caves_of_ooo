@@ -10,7 +10,7 @@
 
 **PASS · Phase 4** · [Sidelight and gate evidence](Sidelight.md), Assets df2710484db6d442327efcbb2aab0e7826fa85ac on 4b3c75a38634d4838e74fc7bced8dbdb04b636a3. N → Duelist. Shift+comma, west, Shift+period. Look for a gate, a rack and someone doing a round at Sill. If the shop is working, compare keeping food and offering it. Or ask about the well.
 
-**REWORK · Phase 5A** · [Brinna](Reed.md). Sidelight, Roam03, Hurler 246653713. F5 ReedAB at 52731. Active 5:00:02 of 10:00:00. [Recall](Intentions.md). Five-hour recall captured. Return to the Slip chest, find two measures of oil, then take two questions to Salt-Vault. Keep audio at zero. [Independent agent](Guest.md) finished. No contrast run or release verdict yet.
+**REWORK · Phase 5A** · [Brinna](Reed.md). Sidelight, Roam03, Hurler 246653713. F5 ReedAC at 56411. Active 5:12:23 of 10:00:00. [Recall](Intentions.md). Two dark lamps despite payment. Next see Slip at night, then follow the two leads to Salt-Vault. Keep audio at zero. [Independent agent](Guest.md) finished. No contrast run or release verdict yet.
 
 | Journey | Ordinary informed exploration | Guided play | Controlled | Automated | Unverified |
 |---|---|---|---|---|---|
