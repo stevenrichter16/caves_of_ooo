@@ -38,7 +38,10 @@ namespace CavesOfOoo.Rendering
             for (int i = 0; i < actions.Count; i++)
             {
                 if (result[i] != '\0' || !CanBind(actions[i])) continue;
-                while (next < NavigationAlphabet.Length && used[NavigationAlphabet[next] - 'a']) next++;
+                // A speaker may have walked away. Never auto-bind Chat's C to a carried tool.
+                bool tool = actions[i].Via != null || WorldInteractionSystem.IsToolGroupCommand(actions[i].Command);
+                while (next < NavigationAlphabet.Length && (used[NavigationAlphabet[next] - 'a']
+                    || (tool && NavigationAlphabet[next] == 'c'))) next++;
                 if (next == NavigationAlphabet.Length) break;
                 result[i] = NavigationAlphabet[next++];
                 used[result[i] - 'a'] = true;

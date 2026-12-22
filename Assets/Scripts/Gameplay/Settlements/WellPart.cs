@@ -47,6 +47,8 @@ namespace CavesOfOoo.Core
                 || !WorldResourceActions.Nearby(context.Viewer, owner, zone)
                 || SpatialQuery.DistanceToCell(zone, context.Viewer, cell.X, cell.Y) > 1) return null;
 
+            if (WellDrinkingService.SiteRefusal(owner, zone) is string reason) return reason;
+
             // Report the physical reserve even when a fault or ice prevents drawing.
             // A pool owns the supply, including its last unit. Never fall back to Stock.
             var pool = owner.GetPart<LiquidPoolPart>();

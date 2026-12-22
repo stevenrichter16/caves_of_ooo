@@ -669,6 +669,10 @@ namespace CavesOfOoo.Core
                 '\0', choices.Max(row => row.Priority)) { Hint = "Choose what to use to start the fire." });
         }
 
+        internal static InventoryAction PourGroupRow(int priority) =>
+            new InventoryAction("ToolGroup", "pour >>", ToolGroupPrefix + ToolGroups.Pour, 'p', priority)
+                { Hint = "Choose which liquid to pour and how much." };
+
         static InventoryAction GroupRow(string heading, List<(InventoryAction row, Entity item)> members)
         {
             int priority = members.Max(member => member.row.Priority);
@@ -678,9 +682,7 @@ namespace CavesOfOoo.Core
             if (heading == ToolGroups.Cook)
                 return new InventoryAction("ToolGroup", "cook >>", ToolGroupPrefix + heading, '\0', priority)
                     { Hint = "Choose what to cook." };
-            if (heading == ToolGroups.Pour)
-                return new InventoryAction("ToolGroup", "pour >>", ToolGroupPrefix + heading, '\0', priority)
-                    { Hint = "Choose which liquid to pour and how much." };
+            if (heading == ToolGroups.Pour) return PourGroupRow(priority);
             if (heading == ToolGroups.Fill)
                 return new InventoryAction("ToolGroup", $"{heading} ({members.Count}) >>", ToolGroupPrefix + heading, '\0', priority)
                     { Hint = "Choose which vessel to fill from this tile." };

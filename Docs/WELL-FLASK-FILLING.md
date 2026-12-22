@@ -1,5 +1,22 @@
 # Wells and ordinary liquid flasks — next bounded increment
 
+### Current settlement check
+
+The main well in Sill and Wellmeet also checks its repair record through
+`WellDrinkingService.SourceAvailable` at selection and commit. A fouled
+well cannot supply drinking, a skin or a flask. The same rim explains
+why. Recheck the bound site in the current world without creating it.
+An ordinary well in a settlement can carry the settlement ID alone, so
+the restriction follows the site binding. This preserves independent
+wells, physical reserves and the existing oath rule.
+
+Pour requests P at the rim for single measures, single vessels and groups.
+Authored action shortcuts keep precedence. Carried tools skip C during
+automatic assignment so trying to chat with a departed resident doesn't
+pour the flask or scatter a repair ingredient.
+
+### Prior qualification
+
 Qualified after RegionalClay20261122; publication and current Mac are recorded
 in the continuation. See [evidence](Verification/MachineSystems/WellFlasks20261122/README.md).
 The original qualification below is historical; completed results follow it. Restored

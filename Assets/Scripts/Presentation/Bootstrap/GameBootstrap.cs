@@ -339,7 +339,7 @@ namespace CavesOfOoo
 
                 _world = new Entity { BlueprintName = "World" };
                 _world.SetTag("WorldEntity");
-                Core.HouseDramaRuntime.BindForSave(_world);
+                Core.HouseDramaRuntime.BindForSave(_world, _zoneManager);
                 var narrativeState = new NarrativeStatePart();
                 _world.AddPart(narrativeState);
                 NarrativeStatePart.Current = narrativeState;

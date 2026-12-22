@@ -43,13 +43,39 @@ namespace CavesOfOoo.Core
             return WorldResourceActions.Nearby(actor, owner, zone) && SourceAvailable(well, zone)
                 && HydrationReliefReceipt.ValidContext(actor) && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true;
         }
+        // Only the settlement's main well uses the repair ledger. Wellmeet's
+        // second well has a settlement ID too, but no tracked repair site.
+        internal static string SiteRefusal(Entity owner, Zone zone)
+        {
+            var binding = owner.GetPart<WellSitePart>();
+            const string id = SettlementSiteDefinitions.MainWellSiteId;
+            string siteId = owner.GetProperty("SettlementSiteId");
+            if (binding == null && siteId != id) return null;
+
+            const string unavailable = "No water can be drawn here.";
+            if (zone == null || owner.SpatialZone != zone || binding?.ParentEntity != owner
+                || binding.SettlementId != zone.ZoneID || binding.SiteId != id || siteId != id
+                || owner.GetProperty("SettlementId") != zone.ZoneID
+                || WorldLocationContext.For(zone) is not { } world
+                || !world.CachedZones.TryGetValue(zone.ZoneID, out var current) || current != zone
+                || !world.SettlementManager.TryGetExistingSite(zone.ZoneID, id, out var site)
+                || site.SiteType != RepairableSiteType.Well || site.ProblemType != RepairProblemType.FouledWater)
+                return unavailable;
+            return site.Stage switch
+            {
+                RepairStage.Fouled => "Fouled water. Ask the well-keeper about purification or repair before drawing.",
+                RepairStage.TemporarilyPurified or RepairStage.StableRepair or RepairStage.ImprovedWithCaretaker => null,
+                _ => unavailable
+            };
+        }
+
         // Source-only admission is shared with filling. Literal fill sources may
         // lack Physics; direct drinking still requires Nearby's physical owner.
         internal static bool SourceAvailable(WellPart well, Zone zone, bool requireWater = true)
         {
             var owner = well?.ParentEntity;
             if (owner == null || owner.GetPart<WellPart>() != well || owner.HasTag("Creature") || !well.IsUsable
-                || !LiquidSourcePhase.CanDrawWater(zone, owner)) return false;
+                || SiteRefusal(owner, zone) != null || !LiquidSourcePhase.CanDrawWater(zone, owner)) return false;
             var pool = owner.GetPart<LiquidPoolPart>();
             // Stock is a drawn supply, separate from spills around its base.
             // An attached pool/emitter instead exposes the actual source cell:

@@ -1238,7 +1238,7 @@ namespace CavesOfOoo.Core
             // Seed a House Drama into this village if any dramas are loaded.
             // Uses WorldSeed XOR'd with the zone string ID hash (matching ZoneManager's
             // own RNG seed formula) to deterministically assign a drama per village.
-            var dramaIds = HouseDramaRuntime.GetAllDramaIds();
+            var dramaIds = HouseDramaRuntime.GenerationIds(this);
             if (dramaIds.Count > 0)
             {
                 int zoneSeed = WorldSeed ^ zoneID.GetHashCode();

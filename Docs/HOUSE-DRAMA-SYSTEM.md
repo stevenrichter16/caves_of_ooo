@@ -257,7 +257,7 @@ Drama progression is entirely data-driven. Authors author the data; conversation
 
 The world owns a versioned `HouseDramaStatePart` keyed by the existing house IDs. All residents of a house in that world share its history. `HouseDramaPart` still identifies a resident. Player knowledge still belongs to the player.
 
-* A fresh session seeds definitions before village generation. Activating a cached or new village preserves existing testimony. Saving a detached world leaves the current session alone.
+* A fresh session seeds definitions before village generation. Activating a cached or new village preserves existing testimony. Saving a detached world leaves the current session alone. The session’s map alone seeds those families. Restore keeps the saved set of registrations, including an empty set.
 * Loading first reads a detached part. Successful session activation binds it, seeds definitions in content order and copies pressure points including substates, paths, witness sets, closures and corruption directly. Replaying actions could incur costs twice.
 * Without the part, a cached resident establishes that the family was active. Sael's two confirmed topics together establish the camp evidence. Her Valdris topic alone cannot establish the optional reply, so ask her again. A confirmed reading of Vorus's letter preserves that reading. Other unsaved decisions are unknowable and may have to be made again.
 * `HouseDramaContinueTests` covers old sessions, interrupted testimony, a rejected load, detached saves, and two decisions across restarts. After settling the contract, ask Theron how the house is faring.

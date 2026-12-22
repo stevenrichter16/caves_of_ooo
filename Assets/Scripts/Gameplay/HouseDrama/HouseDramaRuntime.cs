@@ -371,6 +371,12 @@ namespace CavesOfOoo.Core
         public static List<string> GetAllDramaIds() =>
             new List<string>(_dramas.Keys);
 
+        // Preview and detached travel maps must not acquire the running world's
+        // residents, or activate a pressure point in that world by generating a zone.
+        internal static IReadOnlyList<string> GenerationIds(OverworldZoneManager map)
+            => _session.GenerationOwner == null || _session.GenerationOwner == map
+                ? GetAllDramaIds() : Array.Empty<string>();
+
         public static void Reset() => _session = new HouseDramaStatePart();
 
         internal static void BeginSession(HouseDramaStatePart part = null)
@@ -381,6 +387,7 @@ namespace CavesOfOoo.Core
             // Village selection indexes this list. Always register in content order.
             foreach (var data in HouseDramaLoader.GetAll())
             {
+                if (part != null && !saved.ContainsKey(data.ID)) continue;
                 RegisterDrama(data);
                 if (!saved.TryGetValue(data.ID, out var prior)) continue;
                 var drama = _dramas[data.ID];
@@ -393,22 +400,26 @@ namespace CavesOfOoo.Core
             }
         }
 
-        internal static void BindForSave(Entity world)
+        internal static void BindForSave(Entity world, OverworldZoneManager map)
         {
             if (world == null || world.HasPart<HouseDramaStatePart>()) return;
             // A separate, unbound world must never borrow the live world's part.
-            world.AddPart(_session.ParentEntity == null ? _session : new HouseDramaStatePart());
+            var bound = _session.ParentEntity == null && (_session.GenerationOwner == null || _session.GenerationOwner == map)
+                ? _session : new HouseDramaStatePart();
+            bound.GenerationOwner = map;
+            world.AddPart(bound);
         }
 
         internal static void Restore(GameSessionState state)
         {
             var saved = state.World?.GetPart<HouseDramaStatePart>();
             BeginSession(saved);
+            _session.GenerationOwner = state.ZoneManager;
             if (saved != null) return;
 
             // Pre-ledger villages don't regenerate on entry. Only the families actually
             // represented by a resident can be known to have been activated.
-            BindForSave(state.World);
+            BindForSave(state.World, state.ZoneManager);
             if (state.ZoneManager?.CachedZones == null) return;
             foreach (var zone in state.ZoneManager.CachedZones.Values)
                 foreach (var resident in zone.GetReadOnlyEntitiesWithPart<HouseDramaPart>())
@@ -441,6 +452,7 @@ namespace CavesOfOoo.Core
     public sealed class HouseDramaStatePart : Part, ISaveSerializable
     {
         public override string Name => "HouseDramaState";
+        internal OverworldZoneManager GenerationOwner; // Runtime identity only.
         internal Dictionary<string, ActiveDrama> Dramas = new Dictionary<string, ActiveDrama>();
 
         public void Save(SaveWriter writer)

@@ -76,8 +76,11 @@ namespace CavesOfOoo.Tests
             foreach (var stat in new[] { "Hitpoints", "Speed" })
                 player.Statistics[stat] = new Stat { Owner = player, Name = stat, BaseValue = 100, Max = 100 };
             Assert.True(village.AddEntity(player, 1, 1));
-            Assert.True(new HouseDramaZoneBuilder(house).BuildZone(village, _factory, new System.Random(42)));
-            Assert.True(HouseDramaRuntime.IsDramaActive(house));
+            if (house != null)
+            {
+                Assert.True(new HouseDramaZoneBuilder(house).BuildZone(village, _factory, new System.Random(42)));
+                Assert.True(HouseDramaRuntime.IsDramaActive(house));
+            }
             var manager = new OverworldZoneManager(_factory, 42);
             manager.ReplaceLoadedState(new Dictionary<string, Zone> { { village.ZoneID, village } },
                 village.ZoneID, new Dictionary<string, List<ZoneConnection>>());
@@ -87,7 +90,29 @@ namespace CavesOfOoo.Tests
             var world = new Entity { ID = "world-" + house, BlueprintName = "World" };
             world.SetTag("WorldEntity");
             TurnManager.World = world;
-            return GameSessionState.Capture(house, "test", manager, turns, player, world: world);
+            return GameSessionState.Capture(house ?? "plain", "test", manager, turns, player, world: world);
+        }
+
+        [Test]
+        public void LoadingAnUnpopulatedWorldCannotIntroduceFamiliesItNeverRegistered()
+        {
+            HouseDramaRuntime.Reset();
+            var empty = Write(Fresh(null));
+            Bootstrap();
+            Read(empty);
+            Assert.IsEmpty(HouseDramaRuntime.GetAllDramaIds());
+        }
+
+        [Test]
+        public void OnlyTheLoadedMapCanSeedItsFamilies()
+        {
+            var saved = Write(Fresh());
+            Bootstrap();
+            var resumed = Read(saved);
+            var other = OverworldZoneManager.CreateDetached(GrovelandsCompositionTests.Factory(), 64, true);
+            const string town = "Overworld.8.16.0";
+            Assert.False(other.GetZone(town).GetAllEntities().Any(e => e.HasPart<HouseDramaPart>()));
+            Assert.True(resumed.ZoneManager.GetZone(town).GetAllEntities().Any(e => e.HasPart<HouseDramaPart>()));
         }
 
         private static byte[] Write(GameSessionState state, bool legacy = false)

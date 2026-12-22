@@ -378,7 +378,7 @@ namespace CavesOfOoo.Core
             World = SpreadWayhousePlan.BindForSave(ZoneManager, World);
             World = SpreadExplorationPlan.BindForSave(ZoneManager, World);
             World = PeatWorksMap.BindForSave(ZoneManager, World);
-            HouseDramaRuntime.BindForSave(World);
+            HouseDramaRuntime.BindForSave(World, ZoneManager);
             WorldClock.SaveCalendar(TurnManager, World ?? Player);
             bool upper=false;
             if (ZoneManager!=null)

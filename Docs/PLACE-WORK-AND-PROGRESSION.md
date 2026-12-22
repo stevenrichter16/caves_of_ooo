@@ -28,6 +28,8 @@ For the copy lamps at Quillhold, three measures may combine bottled lamp oil and
 
 ## Sill’s well and the contract
 
+Water from the main well in Sill or Wellmeet is usable during purification or after repair. When the rite lapses, drinking and filling stop together. Examine the rim for the keeper and options. Wellmeet's second well has its own supply. Guest-right and physical water checks still apply. See [well filling](WELL-FLASK-FILLING.md).
+
 People named on inspection are visible local residents. Their bearings are measured from the rim and expire when the view closes. A prior word in the water opens a separate question with Sill’s elder. Ordinary repeated water films on a drenched bystander leave room in the log for other events. The player and combat feedback keep the original messages.
 
 Teaching a caretaker can change the last recorded repair method before the journal ticks. When the improved site has its own standing Concord contract, that contract still counts for the underlying work. It cannot also confer hand-repair credit. [Matched repair and teaching orders](Verification/FirstTenHours/Sill.md)

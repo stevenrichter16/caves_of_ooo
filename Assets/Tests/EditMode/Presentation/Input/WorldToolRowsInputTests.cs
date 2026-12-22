@@ -476,6 +476,41 @@ namespace CavesOfOoo.Tests
         }
 
         [TestCase(1)]
+        [TestCase(4)]
+        public void PourKeepsItsMnemonicEvenWithOnlyOneVessel(int volume)
+        {
+            using var s = new Scene(loadLiquids: true);
+            var flask = s.Content.Factory.CreateEntity("LiquidFlask");
+            var vessel = flask.GetPart<LiquidVesselPart>();
+            vessel.LiquidId = "water";
+            vessel.Volume = volume;
+            Assert.True(s.Player.GetPart<InventoryPart>().AddObject(flask));
+            s.Open();
+            var pour = s.Actions.Single(row => WorldInteractionSystem.ToolGroupHeading(row.Command) == ToolGroups.Pour
+                || row.Group == ToolGroups.Pour);
+            var shortcuts = (char[])typeof(WorldActionMenuUI).GetField("_shortcuts", Private).GetValue(s.Menu);
+            Assert.AreEqual('p', shortcuts[s.Actions.IndexOf(pour)]);
+        }
+
+        [Test]
+        public void ChatCannotFallThroughToACarriedToolWhenTheSpeakerWalksAway()
+        {
+            using var s = new Scene();
+            var rows = new List<InventoryAction>
+            {
+                new InventoryAction("Ground", "build", "Build", 'a', 10),
+                new InventoryAction("Other", "crack", "Light", 'b', 10),
+                new InventoryAction("Grit", "scatter grit", "Scatter", '\0', 10) { Via = s.Strip }
+            };
+            char[] Keys() => (char[])typeof(WorldActionMenuUI).GetField("_shortcuts", Private).GetValue(s.Menu);
+            s.Menu.Open(s.Player, s.Grass, s.Cell, rows, s.Zone);
+            Assert.AreNotEqual('c', Keys()[2]);
+            rows.Add(new InventoryAction("Chat", "chat", "Chat", 'c', 10));
+            s.Menu.Open(s.Player, s.Grass, s.Cell, rows, s.Zone);
+            Assert.AreEqual('c', Keys()[3]);
+        }
+
+        [TestCase(1)]
         [TestCase(5)]
         public void PourPickerOffersTheLiquidAndAmountAndChargesOnlyForThePour(int amount)
         {
@@ -498,6 +533,8 @@ namespace CavesOfOoo.Tests
                 var pour = s.Actions.SingleOrDefault(action => action.Command == WorldInteractionSystem.ToolGroupPrefix + ToolGroups.Pour);
                 Assert.NotNull(pour, string.Join(" / ", s.Actions.Select(action => action.Display)));
                 Assert.AreEqual("pour >>", pour.Display);
+                var shortcuts = (char[])typeof(WorldActionMenuUI).GetField("_shortcuts", Private).GetValue(s.Menu);
+                Assert.AreEqual('p', shortcuts[s.Actions.IndexOf(pour)], "Pour needs its own mnemonic when a resident steps away.");
                 Assert.IsFalse(s.Actions.Any(action => action.Group == ToolGroups.Pour));
                 s.Choose(pour);
                 Assert.AreEqual("Pour onto this tile", Title(s));

@@ -409,10 +409,11 @@ namespace CavesOfOoo.Core
             {
                 var only = new List<InventoryAction>();
                 AddVessel(only, vessel, pours);
+                if (only.Count == 1) only[0].Key = 'p';
                 rows.InsertRange(first, only);
             }
             else
-                rows.Insert(first, Group(ToolGroups.Pour, "Choose which liquid to pour and how much."));
+                rows.Insert(first, WorldInteractionSystem.PourGroupRow(0));
         }
 
         private static void AddVessel(List<InventoryAction> rows, Entity vessel, List<InventoryAction> commands, bool grouped = false)
