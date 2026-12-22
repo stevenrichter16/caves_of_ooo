@@ -1,6 +1,6 @@
 # Campaign 1.5 · Investigation in progress
 
-**Hold for isolation.** A and B passed. C has passed offline boundary tests. See the [baseline](Docs/Campaign-1.5-Baseline.md) and [ledger](Docs/Phase-Ledger.md#campaign-15). Next charge the two scripted builds and run the fresh isolation sequence on the recording Mac. No new model calls. Preserve both original archives.
+**Hold for experimental registration.** A–C passed. See the [baseline](Docs/Campaign-1.5-Baseline.md) and [ledger](Docs/Phase-Ledger.md#campaign-15). Two builds charged at `9cf13c9c2`. Next run `python3 -m player_sim audit-isolation --offline`, then complete D. No new model calls. Preserve both original archives and the new proof. Never repeat the same assignment.
 
 ## Campaign 1 · Functional player
 

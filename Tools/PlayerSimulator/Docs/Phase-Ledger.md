@@ -1,4 +1,4 @@
-# Phase and acceptance ledger · v1.11 · 2026-12-22
+# Phase and acceptance ledger · v1.12 · 2026-12-22
 
 [Complete versioned specification](Caves-of-Ooo-Player-Simulator-Agent-Prompt.md) · [decisions](Architecture-Decisions.md) · [review](README.md#independent-review-prompt)
 
@@ -135,3 +135,11 @@ On top of `79b2adadb`, protocol 2, shared lock and synthetic fault suite. 94/94 
 #### C live admission
 
 Transport code `0c5578406`. Added a shared capacity journal and three budget tests. 97/97 offline Mac tests. Before any new player action reserve assignment `c01` under `pilot-v15` for 25 scripted batches, two 15 GiB builds, up to 512 MiB of evidence, 1,150 seconds, zero calls and zero dollars. The assignment uses the pinned game and a clean simulator tip. Retain any failed attempt. Next run `python3 -m player_sim isolate --scripted --live-game` once and then `python3 -m player_sim audit-isolation --offline`.
+
+### v1.12 · C · passed
+
+Live Mac `9cf13c9c2d09c298435cec07e66ad32984ec8f82`. Executed the c01 commands above and `python3 -m player_sim audit-builds --offline`. Private root `~/coo-verification/player-simulator-v15/`, isolation `iso-f52ec267f2d94522a88e699bbacfc1d6`, results SHA-256 `3b991c731f0e3c717ab4b4e321fcb39961095cfa6bcf1ebadbae87be7ffe5237`. Fingerprint `48f4e811ff9603a3cf2ac3b5e3da0a4751e396dd1d1f90cb18f180ce8cc31458`. Two builds from one export matched all 2,146 source and assembly files. Unity reported four and one build warnings, zero errors. A/B/A/B/A, two save and preference domains, three cold resumes, all five clean exits. Twenty-five settled batches with ten pressed and released chords and ten private pre-dispatch PNGs. Maximum measured wait 0.334 s. No live timeout or unresolved blocker observed. Fault controls are synthetic. 267.759 s, 30 GiB build reservation, 13,231,298 bytes in five run folders, zero inference calls.
+
+Independent local cross-check matched raw events, stamps, snapshots and receipts. The first supplementary script incorrectly compared the whole sibling domain digest with the save-only snapshot digest. The former also covers Unity runtime metadata, updated on that domain's own launch. Correct scope is unchanged sibling across each other launch (checked live) and unchanged Saves subtree across cold resumes (checked again against both snapshots). Historical before/after checks cannot be repeated live. No active lease remained.
+
+Mac and Linux 98/98 after adding a timeout-through-clean-shutdown report test. Eight commands passed on each at the driver revision. Next `python3 -m player_sim audit-isolation --offline` and D. First unresolved issue is independent setting control. No behavioral inference from scripted evidence.

@@ -171,6 +171,34 @@ class Life(unittest.TestCase):
         self.assertEqual(out["exit"], "quarantined")
         self.assertEqual(rows(self.parent / out["run"] / "calls.jsonl")[0]["error"], "Refused")
 
+    def test_timeout_survives_clean_quit_and_read_only_report(self):
+        original = sample
+
+        def clock(n):
+            if n == 2:
+                return original(n, seconds=8, reason="effect", status="timed_out")
+            return original(n if n < 2 else n + 8)
+
+        answers = iter([dict(kind="tap", keys=["A"])] * 3)
+        with (
+            self.environment(answers) as plan,
+            patch.object(reports, "ROOT", self.parent.parent),
+            patch(__name__ + ".sample", side_effect=clock),
+        ):
+            with self.assertRaisesRegex(Refused, "timed_out"):
+                session.play(self.cfg, plan)
+            self.assertEqual(self.sent, ["capture", "tap", "quit"])
+            self.assertEqual(len(self.requests), 1)
+            name = self.cfg["campaign"]
+            text = reports.campaign_report(name)
+            self.assertIn("excluded technical failure", text)
+            self.assertIn("2/3 settled, 1 timed out", text)
+            self.assertEqual(text, reports.campaign_report(name, check=True))
+            result = read(self.parent / "metrics.json")["attempts"][0]
+            self.assertEqual(result["readiness"]["keyboard"], 1)
+            with self.assertRaisesRegex(Refused, "quarantined"):
+                replay.playback(self.parent / result["run"])
+
     def test_stop_call_usage_stays_within_its_reservation(self):
         with self.environment(iter([dict(kind="stop", keys=[])])) as plan:
             run = session.play(self.cfg, plan)

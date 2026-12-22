@@ -32,7 +32,7 @@ python3 -m player_sim validate --plan plans/heldout.json --fixtures-only
 
 Use a clean checkout on macOS Apple Silicon with Xcode command line tools, a licensed Unity 6000.3.4f1 with Mac support in the Hub default location, the pinned Git objects, and a logged-in graphical session. Allow room for new builds, private trials and the model. The runner refuses to attach to an existing player. It creates a separate application, preferences domain and saves for each new life. Initial asset import may take several minutes. All five isolation launches must succeed before live play.
 
-The default campaign is `functional-v1`. On the recording Mac, keep that archive intact. For a separate future playtest create an unused campaign name in a local copy of the config, then append `--config .local/trial.json` to the run and replay commands and use the new name for reporting. This example creates the file exclusively and prints the effective settings without launching anything.
+The default campaign is `pilot-v15`. Its registered groups share one ledger. Keep all Campaign 1 evidence in place and use the [pinned export](Docs/Campaign-1.5-Baseline.md#read-only-reproduction) to audit it. For a separate future playtest create an unused campaign name in a local copy of the config, then append `--config .local/trial.json` to the run and replay commands and use the new name for reporting. This example creates the file exclusively and prints the effective settings without launching anything.
 
 ```sh
 mkdir -p .local
@@ -47,7 +47,7 @@ PY
 python3 -m player_sim run --scenario opening --profile curious --mode silent --max-decisions 80 --config .local/trial.json --dry-run
 ```
 
-The following live commands use the default configuration for a new installation. Run the isolation check before any live model session.
+Run the next command once for a fresh installation. It reserves two scripted builds on the pilot ledger before starting. During review on the recording Mac use the offline audit commands below instead.
 
 ```sh
 python3 -m player_sim isolate --config configs/local.json --scripted --live-game
@@ -55,9 +55,9 @@ python3 -m player_sim isolate --config configs/local.json --scripted --live-game
 
 Use `python3 -m player_sim audit-isolation --offline` to recheck an existing local proof. It verifies the original launch, keyboard, screenshot and checkpoint files for all five runs. It does not start a process, read current preferences or inspect a live save. The launcher records a sibling digest and requires a match before completing each trial. An offline audit cannot repeat that real-time check.
 
-For a recorded campaign add `--campaign functional-v1` to both audit commands. The reviewer then follows the isolation digest in the roster and each original manifest. This continues to work if a later isolation trial replaces the current launch approval. Use the matching simulator revision and keep the original `iso-*` directory. After a new isolation trial, use a new campaign name for new play.
+For a recorded campaign add `--campaign pilot-v15` to both audit commands. The reviewer then follows the isolation digest in the roster and each original manifest. This continues to work if a later isolation trial replaces the current launch approval. Use the matching simulator revision and keep the original `iso-*` directory. After a new isolation trial, use a new campaign name for new play.
 
-Use `python3 -m player_sim audit-builds --offline` if the original exports and binaries are still present. Add `--campaign functional-v1` after all trials close to include those builds. This optional check reads only retained files. It checks the compiled identities, native helpers, build success lines, app digests, runtime script inventory and build-only driver. Removing the disposable builds prevents this audit but leaves recorded playback available.
+Use `python3 -m player_sim audit-builds --offline` if the original exports and binaries are still present. Add `--campaign pilot-v15` after all trials close to include those builds. This optional check reads only retained files. It checks the compiled identities, native helpers, build success lines, app digests, runtime script inventory and build-only driver. Removing the disposable builds prevents this audit but leaves recorded playback available.
 
 The live baseline is local Qwen3-VL 8B Instruct Q4_K_M via Ollama 0.40.25. The service needs the exact model digest in [local.py](player_sim/local.py). Use a dedicated model store and loopback port. Do not repoint a shared server. The following example uses the existing private installation on this Mac. On a new machine, install the matching Mac CLI and its libraries under `$P/cli` first. The tested Darwin CLI archive has SHA-256 `156f23311c9c6fe4c103f9f8dcbb9333856993d670991ab77205cfe23eadd988`.
 
@@ -68,11 +68,13 @@ env -i PATH="$PATH" HOME="$P" TMPDIR="$TMPDIR" OLLAMA_HOST=127.0.0.1:19571 \
   GGML_METAL_TENSOR_DISABLE=1 OLLAMA_MODELS="$P/models" "$P/cli/ollama" serve
 ```
 
-If the approved model is absent, fetch the weights once in another terminal with the same `P` using `HOME="$P" OLLAMA_HOST=127.0.0.1:19571 "$P/cli/ollama" pull qwen3-vl:8b-instruct`. A different tag digest fails closed. There is no cloud fallback. The chosen server must be trusted. Do not run an HTTP forwarder on this port. Each request contains a neutral instruction, optional broad interest, public key grammar, at most eight recent inputs, one previous full frame when available and the current frame. Each application runs alone. Ctrl-C ends the runner and requests shutdown of its verified child. Keep failed runs for review.
+If the approved model is absent, record a blocker. The pilot has no download or cloud authorization. A different tag digest fails closed. There is no cloud fallback. The chosen server must be trusted. Do not run an HTTP forwarder on this port. Each request contains a neutral instruction, optional broad interest, public key grammar, at most eight recent inputs, one previous full frame when available and the current frame. Each application runs alone. Ctrl-C ends the runner and requests shutdown of its verified child. Keep failed runs for review.
+
+The following standalone examples apply only to a separately authorized future trial. Do not use them to extend the current pilot.
 
 ```sh
-python3 -m player_sim run --scenario opening --profile curious --mode silent --max-decisions 80 --live-game --live-model
-python3 -m player_sim run --scenario opening --profile livelihood --mode silent --max-decisions 80 --live-game --live-model
+python3 -m player_sim run --config .local/trial.json --scenario opening --profile curious --mode silent --max-decisions 80 --live-game --live-model
+python3 -m player_sim run --config .local/trial.json --scenario opening --profile livelihood --mode silent --max-decisions 80 --live-game --live-model
 ```
 
 Both baselines default to `--layout combined`. For the [separate engineering trial](plans/turns.json) add `--layout turns` to the curious command. The previous frame, actual prior action and current frame then occupy distinct messages. No additional history is sent.
@@ -80,24 +82,30 @@ Both baselines default to `--layout combined`. For the [separate engineering tri
 For a separate, operator-guided verification, use the following. Type one physical Unity key or a chord such as `LeftShift Comma` at each prompt. Open the printed game image after each key. Use `pause` for one second without a key and `stop` to exit. No model calls or discovery credit.
 
 ```sh
-python3 -m player_sim run --scenario opening --profile curious --mode guided --max-decisions 180 --study well --live-game
+python3 -m player_sim run --config .local/trial.json --scenario opening --profile curious --mode guided --max-decisions 180 --study well --live-game
 ```
 
 The `--study well` flag records the [water comparison](plans/well.json) and its canonical digest before launch. Omit it for general guided play. It is unavailable in silent mode. Type `mark LABEL STATEMENT` before a key to record the current view and time in a private operator log without dispatching input. Use each label once. With one filled vessel, mark `context` after opening a neighboring ground menu with C and a direction and before trying the talk shortcut there. Reopen that same menu without moving. Mark `deliberate` before the explicit pour control. Stop immediately after its result. The scorer checks the prior declarations, selected directions, identity and amounts through the last input. Verify target occupancy and actual menu labels visually. Report any difference in setup. There is no automatic route to this case.
+
+## Reading the new readiness evidence
+
+Version 2 journals record the selected input, its dispatch, the observed press and release and the driver completion separately. The private pre-dispatch PNG and `input.N` show what remained at queue time. The sampled keyboard down follows a Unity update. Exact handler time is unavailable. A completed driver batch still has an unknown gameplay outcome until reconciliation.
+
+An eight-second wait uses the Unity clock. A settled image must precede its deadline with no pending save or blocking effect and have a player turn or input-capable modal. The journal keeps pending, timed-out and unknown observations. A late transport acknowledgment also stops play. A separately journaled zero-input observation cannot authorize resumption. See [the decision log](Docs/Architecture-Decisions.md#017--monotonic-wait-gate-and-private-pre-dispatch-frame).
 
 ## Replay and review
 
 The [configuration](configs/local.json) caps each silent run at 80 choices and each guided run at 180. Every launch reserves its entire decision window against 640 per campaign and 15 GiB of free build space against 96 GiB of cumulative reservations, including failed launches. This is an admission estimate for Unity, which runs outside the evidence directory. Evidence budgets are 1 GiB per run and 8 GiB per campaign. The elapsed limits are 40 minutes per run including build time and four hours total. Time and disk checks are at operation boundaries. Cleanup and an in-flight engine operation can overrun a boundary. No paid inference or automatic retries are enabled.
 
-Private runs live under `~/coo-verification/player-simulator-v1/functional-v1`. Use the printed assignment ID. Playback verifies delivered PNGs, the public request, recorded action and ordered batches. It does not regenerate the world or ask for a new model decision.
+New ordinary runs live under `~/coo-verification/player-simulator-v15/pilot-v15/`. Use the printed assignment ID. Playback verifies delivered PNGs, the public request, recorded action and ordered batches. It does not regenerate the world or ask for a new model decision.
 
 ```sh
 python3 -m player_sim replay --run "$RUN_ID" --offline
 python3 -m player_sim replay --run "$RUN_ID" --offline --visible-html
 python3 -m player_sim observe --run "$RUN_ID" --notes "$NOTES_JSON" --offline
 python3 -m player_sim reconcile --run "$RUN_ID" --offline
-python3 -m player_sim report --campaign functional-v1 --offline
-python3 -m player_sim report --campaign functional-v1 --offline --check
+python3 -m player_sim report --campaign pilot-v15 --offline
+python3 -m player_sim report --campaign pilot-v15 --offline --check
 ```
 
 For a new observation, open the printed `visible.html`. It shows only views and inputs. Use the arrow keys and Space to compare before and after. Append `#4` to the URL to start at step 4. Supply one JSON object keyed by step number with short visible observations. The observe command creates a write-once record. Skip observe when the run is already sealed. Reconcile joins the separate receipts and writes `report.md`, `metrics.json` and `replay.html` with observation markers. The campaign report retains unreviewed and missing assignments. Technical acknowledgments establish keyboard events. Check the before and after views and effects for gameplay conclusions.
@@ -106,9 +114,9 @@ To inspect what went into an individual model decision, run `python3 -m player_s
 
 Expand **Measured effects and original receipts** in a reviewed live replay for the two raw samples and the keyboard or player context when present. Key times are observations of Unity updates. The sampled input mode can stay Normal while Pause is visible. A lack of measured change does not exclude a menu or log change.
 
-Use `python3 -m player_sim report --campaign functional-v1 --offline --check` for read-only review of existing reports. It reconstructs the recorded decisions, reconciles the raw evidence and compares the saved metrics, Markdown and reviewed HTML without overwriting them. If `visible.html` is present it must also match the reconstruction from frames and inputs alone. It checks the roster, distinct save domains and budget log. Explicitly quarantined attempts remain excluded. A matching report can contain negative results.
+Use `python3 -m player_sim report --campaign pilot-v15 --offline --check` for read-only review of existing reports. It reconstructs the recorded decisions, reconciles the raw evidence and compares the saved metrics, Markdown and reviewed HTML without overwriting them. If `visible.html` is present it must also match the reconstruction from frames and inputs alone. It checks the roster, distinct save domains and budget log. Explicitly quarantined attempts remain excluded. A matching report can contain negative results.
 
-Keep the private `engineering/` sibling with its registered synthetic preflight for a complete audit of this campaign. The read-only check matches reservations to individual calls, including quarantined requests and the earlier three-image calibration. Reported model tokens cover reconciled lives. The separate reservation totals also cover calls without usable results.
+For the original Campaign 1 audit keep the private `engineering/` sibling with its registered synthetic preflight. The read-only check matches reservations to individual calls, including quarantined requests and the earlier three-image calibration. Reported model tokens cover reconciled lives. The separate reservation totals also cover calls without usable results.
 
 For an optional accelerated movie, install FFmpeg with drawtext and libx264 support. Run `python3 export_replay.py --run "$RUN_ID" --offline` after sealing. Add `--steps 1 5` to make a separate `replay-1-5.mp4` with the starting frame and all five resulting views. Each frame is held for two seconds. The key label beneath it names the input that preceded that frame. The PNGs and journal remain the reference for pixels and timing.
 
