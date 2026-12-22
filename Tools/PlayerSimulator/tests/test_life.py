@@ -14,7 +14,7 @@ from player_sim.storage import Refused, append, atomic, config, digest, new_dir,
 
 class Life(unittest.TestCase):
     @contextmanager
-    def environment(self, actions):
+    def environment(self, actions, samples=None):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         root = Path(tmp.name).resolve()
@@ -61,8 +61,6 @@ class Life(unittest.TestCase):
                         status="driver_completed",
                         seed=42,
                         tick=n,
-                        inventory=[],
-                        pools=[],
                         game="hidden-canary",
                         character="canary",
                         drams=0,
@@ -70,6 +68,7 @@ class Life(unittest.TestCase):
                         zone="canary",
                         x=2,
                         y=3,
+                        **(samples(n) if samples else dict(inventory=[], pools=[])),
                     ),
                 )
 
@@ -156,6 +155,48 @@ class Life(unittest.TestCase):
                 session.play(self.cfg, plan)
         self.assertEqual(len(self.requests), 1)
         self.assertEqual(len(rows(self.parent / "roster.jsonl")), 1)
+
+    def test_guided_operator_has_no_model_and_rebuilds_the_control(self):
+        def samples(n):
+            return dict(
+                inventory=[f"v|flask|1|water|{4 if n < 11 else 3}|"],
+                pools=[] if n < 11 else ["p|water|1|1|3"],
+            )
+
+        inputs = [
+            "C",
+            "LeftArrow",
+            "mark context try talking",
+            "C",
+            "Enter",
+            "Escape",
+            "C",
+            "LeftArrow",
+            "mark deliberate pour one",
+            "P",
+            "RightArrow",
+            "Enter",
+            "stop",
+        ]
+        with (
+            self.environment(iter([]), samples) as plan,
+            patch("builtins.input", side_effect=inputs),
+            patch("select.select", return_value=([1], [], [])),
+            patch.object(local, "verify_local", side_effect=AssertionError),
+        ):
+            plan.update(mode="guided", max_decisions=15, inference_calls=0)
+            run = session.play(self.cfg, plan, True)
+        self.assertFalse(self.requests)
+        self.assertFalse((run / "calls.jsonl").exists())
+        sequence = replay.playback(run)
+        self.assertEqual(len(sequence), 10)
+        observer.seal(run / "observer", sequence, {"10": "The tile changed."})
+        summary, report = reports.generate(run)
+        self.assertEqual(summary["exit"], "operator_stop")
+        self.assertEqual(summary["water"]["changes"][0]["step"], 10)
+        self.assertIn("| 10 | -1 | +1 | yes |", report)
+        self.assertNotIn("pour one", str(read(run / "observer/sealed.json")))
+        self.assertIn("pour one", str(summary["water"]["declarations"]))
 
     def test_original_bridge_artifacts_are_required_for_live_evidence(self):
         actions = iter([dict(kind="tap", keys=["V"]), dict(kind="stop", keys=[])])
