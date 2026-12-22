@@ -1,7 +1,73 @@
 """Private reconciliation after the visible pass. Independent of the player policy."""
 
 from . import observer
-from .storage import read, require, rows
+from .storage import checked_id, file_hash, read, require, rows, safe
+
+
+def audit_driver(run):
+    """Cross-check original bridge artifacts, without touching a process or current saves."""
+    launches = rows(run / "launches.jsonl")
+    require(
+        len(launches) == 2
+        and launches[0]["event"] == "start"
+        and launches[1]["event"] == "exit"
+        and launches[1]["code"] == 0
+        and launches[0]["pid"] == launches[1]["pid"],
+        "missing clean lifecycle",
+    )
+    start = launches[0]
+    launch = checked_id(start["info"]["launch"])
+    folder = safe(run / "investigator" / launch)
+    require(
+        read(folder / "ready") == dict(start["info"], pid=start["pid"])
+        and safe(folder / "background").read_text() == f"{start['pid']} {launch}",
+        "startup evidence mismatch",
+    )
+    journal = rows(run / "decisions.jsonl")
+    selected = [r for r in journal if r["event"] == "selected"]
+    completed = [r for r in journal if r["event"] == "driver_completed"]
+    consumed = {r["batch"]: r for r in journal if r["event"] == "consumed"}
+    require(
+        selected
+        and selected[0]["kind"] == "capture"
+        and selected[-1]["kind"] == "quit"
+        and len(selected) == len(completed)
+        and {p.name for p in folder.glob("done.*")}
+        == {f"done.{n}" for n in range(1, len(selected) + 1)},
+        "incomplete raw sequence",
+    )
+    previous = 0
+    result = {}
+    for n, (choice, frame) in enumerate(zip(selected, completed, strict=True), 1):
+        cmd = read(folder / f"command.{n}")
+        r = read(folder / f"done.{n}")
+        keys = choice["keys"]
+        require(
+            cmd == dict(launch=launch, batch=n, kind=choice["kind"], keys=keys)
+            and choice["launch"] == r["launch"] == frame["launch"] == launch
+            and choice["batch"] == r["batch"] == frame["batch"] == n
+            and r["keys"] == keys
+            and r["stable"]
+            and r["clock"] >= previous
+            and file_hash(folder / f"{n}.png") == r["sha256"] == frame["frame"],
+            f"bridge divergence at batch {n}",
+        )
+        if keys:
+            input_event = read(folder / f"input.{n}")
+            require(
+                input_event["launch"] == launch
+                and input_event["batch"] == n
+                and input_event["keys"] == keys
+                and input_event["pressed"]
+                and input_event["released"]
+                and consumed[n]["down"] == input_event["down"]
+                and consumed[n]["up"] == input_event["up"]
+                and previous <= input_event["down"] <= input_event["up"] <= r["clock"],
+                f"input disagreement at batch {n}",
+            )
+        previous = r["clock"]
+        result[n] = r
+    return result
 
 
 def sources(run):
@@ -9,11 +75,15 @@ def sources(run):
     events = rows(run / "decisions.jsonl")
     frames = {r["batch"]: r for r in events if r["event"] == "driver_completed"}
     selected = {r["batch"]: r for r in events if r["event"] == "selected"}
+    manifest = run / "manifest.json"
+    built = manifest.is_file() and "sha256" in read(manifest).get("build", {})
+    raw = audit_driver(run) if built or (run / "launches.jsonl").is_file() else None
     receipts = {}
     for row in rows(run / "investigator/receipts.jsonl"):
         n, r = row["batch"], row["receipt"]
         require(
-            n not in receipts
+            (raw is None or raw.get(n) == r)
+            and n not in receipts
             and n in frames
             and row["launch"] == r["launch"] == frames[n]["launch"]
             and row["choice"] == selected[n]["choice"]
