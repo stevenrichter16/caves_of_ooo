@@ -3,7 +3,7 @@
 from collections import Counter, defaultdict
 from statistics import median
 from player_sim.storage import file_hash, read, require, safe
-from .budget import LIMIT, OUTPUT
+from .budget import LIMIT, OUTPUT, COUNT_SOURCE
 from .design import PLAN, RATES, life_draw, static_order
 from . import experiment as xp
 
@@ -106,7 +106,7 @@ def liabilities(store, book):
             "receipt altered",
         )
         bucket["confirmed"] += entry["paid"]
-        bucket["held"] += entry["hold"]
+        bucket["unused_count_reserve" if oid in account.free_counts else "held"] += entry["hold"]
         timing[p + "-" + d.stage + "-" + op].append(row["elapsed"])
         if op == "generate":
             bucket["invalid" if row["error"] else "valid"] += 1
@@ -145,6 +145,25 @@ def liabilities(store, book):
         by_block=dict(per),
         latency_seconds={k: distribution(v) for k, v in timing.items()},
     )
+
+
+def verify_free_counts(store, book):
+    """Only unneeded count reserves in *closed* blocks. Every call stays in the ledger."""
+    liabilities(store, book)
+    grouped = defaultdict(list)
+    for op, entry in book.account.final.items():
+        if (
+            op.endswith("-count")
+            and op not in book.account.free_counts
+            and entry["block"] in book.account.closed
+        ):
+            grouped[entry["block"]].append(op)
+    for name, ops in grouped.items():
+        amount = sum(book.account.final[k]["hold"] for k in ops)
+        book.event(
+            "count_fee_verified", block=name, operations=ops, unused=amount, source=COUNT_SOURCE
+        )
+    return liabilities(store, book)["budget"]
 
 
 def distribution(values):

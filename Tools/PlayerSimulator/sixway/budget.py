@@ -8,6 +8,7 @@ from player_sim.storage import require
 LIMIT = 20_000_000_000
 OUTPUT = 1024
 HORIZONS = (50, 60, 70, 80)
+COUNT_SOURCE = "https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens"
 
 
 def money(n):
@@ -21,11 +22,12 @@ class Account:
     inflight: dict = field(default_factory=dict)
     final: dict = field(default_factory=dict)
     closed: set = field(default_factory=set)
+    free_counts: set = field(default_factory=set)
     peak: int = 0
 
     def summary(self):
         confirmed = sum(x["paid"] for x in self.final.values())
-        held = sum(x["hold"] for x in self.final.values())
+        held = sum(x["hold"] for k, x in self.final.items() if k not in self.free_counts)
         pending = sum(x["maximum"] for x in self.inflight.values())
         blocks = sum(self.blocks.values())
         total = money(confirmed + held + pending + blocks)
@@ -74,6 +76,26 @@ class Account:
             require(key in self.blocks, "unknown or closed block")
             self.closed.add(key)
             del self.blocks[key]  # outstanding requests retain their own exposure
+        elif kind == "count_fee_verified":
+            require(
+                d["source"] == COUNT_SOURCE and key in self.closed and d["operations"],
+                "unverified price or open block",
+            )
+            total = 0
+            for op in d["operations"]:
+                entry = self.final.get(op)
+                require(
+                    op.endswith("-count")
+                    and op not in self.free_counts
+                    and entry
+                    and entry["block"] == key
+                    and entry["paid"] == 0
+                    and entry["hold"] > 0,
+                    "only reconciled counts qualify",
+                )
+                self.free_counts.add(op)
+                total += entry["hold"]
+            require(total == money(d["unused"]), "incorrect count balance")
         else:
             require(False, "unknown financial event")
         self.peak = max(self.peak, LIMIT - self.summary()["remaining"])

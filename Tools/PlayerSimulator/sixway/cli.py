@@ -53,6 +53,7 @@ def main(secret):
             "pair",
             "verify",
             "meters",
+            "count-fees",
             "choices",
             "answers",
             "grade",
@@ -129,7 +130,7 @@ def main(secret):
             print("enrolled", preflight())
             return 0
         require(journal.items[0]["data"]["protocol"] == preflight(), "wrong registration")
-        if active and args.action not in ("retire", "observe", "join", "grade"):
+        if active and args.action not in ("retire", "observe", "join", "grade", "count-fees"):
             start = datetime.fromisoformat(journal.items[0]["utc"])
             require(
                 0 <= (datetime.now(UTC) - start).total_seconds() < PLAN["limits"]["seconds"],
@@ -159,6 +160,11 @@ def main(secret):
             xp.freeze(store, space, args.review)
         elif args.action == "allocate":
             xp.allocate(store, space, book, cloud)
+        elif args.action == "count-fees":
+            require(xp.sealed(store, "question"), "finish static work first")
+            store.validate(idle=True)
+            preflight(paid=True)
+            print("confirmed zero count fee", reconcile.verify_free_counts(store, book))
         elif args.action in ("independent", "unstarted"):
             from . import unstarted
 

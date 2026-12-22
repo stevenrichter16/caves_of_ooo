@@ -6,6 +6,8 @@ From the activated simulator environment start with `python3 -I -B run_six.py dr
 
 The original recording audits passed before changes. The v4 isolation export started at `e89130f12`. Both unused apps passed inspection again at `6f7a21ff4`, after an independent compiler exit. The five-launch proof passed and both apps have been retired. The new diagnostic assignment was opened at `935ee9f8a`. Never recreate it. Check the journal for its outcome. The [runbook](Docs/Six-Way-Protocol.md#execution-and-recovery) separates replay, registration, funded blocks and live assignments.
 
+The diagnostic was rejected for a motionless display. All nine prior contexts remain eligible. Registration and allocation are complete. The initial silent seal includes the 30 local choices and a single HTTP 429 from Terra, whose charge remains reserved. The operator explicitly refreshed access. Follow only the recorded [interruption procedure](Docs/Six-Way-Protocol.md#interruption-before-the-first-cloud-answer) for unexposed draws. Do not repeat the first attempt. Check `python3 -I -B run_six.py meters` for the current liabilities. Preserve the same ledger through all access changes.
+
 # Campaign 1.5 · Limited follow-up before Campaign 2
 
 **Stop for independent review.** All six distinct change probes abstained across situations where a control appeared or only rain moved. Neither autonomous start showed a self-chosen inspection followed by two relevant choices. Adding personality now would leave those basic abilities unverified.

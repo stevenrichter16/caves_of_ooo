@@ -22,6 +22,38 @@ class Stores(unittest.TestCase):
 
 
 class Accounting(Stores):
+    def test_only_verified_unused_count_reserves(self):
+        from sixway.budget import COUNT_SOURCE
+
+        with self.lock(True) as s:
+            book = Ledger(s)
+            book.fund("x", 300)
+            for op in ("x-count", "y-count", "z-generate"):
+                book.start("x", op, 100, "wire")
+            book.receipt("x", "x-count", 0, 65, "receipt")
+            book.receipt("x", "z-generate", 70, 20, "receipt")
+
+            def release(op, amount=65):
+                book.event(
+                    "count_fee_verified",
+                    block="x",
+                    operations=[op],
+                    unused=amount,
+                    source=COUNT_SOURCE,
+                )
+
+            with self.assertRaises(Refused):
+                release("x-count")
+            book.close("x")
+            for op, n in [("y-count", 65), ("z-generate", 20), ("x-count", 66)]:
+                with self.assertRaises(Refused):
+                    release(op, n)
+            release("x-count")
+            with self.assertRaises(Refused):
+                release("x-count")
+            self.assertEqual(book.account.summary()["uncertain"], 100)
+            self.assertEqual(book.account.summary()["held"], 20)
+
     def test_cap_and_single_ledger(self):
         with self.lock(True) as s:
             b = Ledger(s)

@@ -381,3 +381,7 @@ First Terra generation returned HTTP 429 after a ninth count. No response body o
 ### v4.13 · Explicit credential rotation before any second cloud generation
 
 The operator replaced the configured credential and asked for a fresh read. The isolated entry point now accepts one literal setting on explicit cloud commands only. Offline tests reject duplicates, interpolation, command substitution and fallback. Verified the refreshed value differs from the inherited value using only a Boolean comparison. All 193 tests and ten offline commands passed before the refresh change. The same ledger, earlier 429 reservation, closed draw and candidate schedule remain in force. The published zero count fee is now confirmed separately from generation usage.
+
+### v4.14 · Verified free count operations
+
+All 195 tests and ten offline commands passed. The additive fee event requires a successfully identified count, a closed block and a matching unused amount. Tests reject repeat release, changing the amount and releasing any uncertain request or generation. The original calibration and eight initial live allocations are unchanged. Reconcile only after closing the question block, then after paid pair closure. No credit is inferred for the failed generation.
