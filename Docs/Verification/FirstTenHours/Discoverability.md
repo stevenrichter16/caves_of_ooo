@@ -362,3 +362,8 @@ The cue in [the air](Reed/Roam01-homeair.png) connected beautifully to what I sa
 * [Farra asks again after both returns](Reed/Roam03-supperlife.png). [Hesta’s erased mark](Reed/Roam03-justsafe.png) immediately [still open](Reed/Roam03-reerasenotch.png). The worst part of the visit because I’d cared about what Edden wanted.
 * Nemm’s muffled bell [rings bare](Reed/Roam03-prering.png). [Enabled sleeve](Reed/Roam03-bellunder.png) [silently closes](Reed/Roam03-earlyclapper.png) before the coil. [Arch](Reed/Roam03-bellstate.png) and [cord](Reed/Roam03-cordexamine.png) describe artwork and inventory implementation. [Inspect](Reed/Roam03-cordsecond.png) progressed it, Examine did not. White reactions worked beautifully.
 * [Shop steps](Reed/Roam03-whysteps.png) report walls and roof but [walkable](Reed/Roam03-stoop.png). Furniture, footstool-sized tortoise and overlapping sprites made the approach hard to read.
+
+### Stillleaf · 5A
+
+* [F1 on being struck as seventh](Reed/Roam03-seventhpreview.png) explained the terrain instead of the action. The only clue at first was [the small gold mark](Reed/Roam03-seventhplace.png), easy to miss but rewarding to find. [F1 for resealing](Reed/Roam03-resealpreview.png) by contrast gave the physical sequence and a cost.
+* [Stand still](Reed/Roam03-palelook.png) plus the log [hears you again](Reed/Roam03-palequiet.png) taught a tactic I needed within seconds. [Overlapping reports](Reed/Roam03-hushagain.png) from several animals felt appropriate here. [Manual equip](Reed/Roam03-torchrighthand.png) said fist in each hand though [both occupied](Reed/Roam03-handsactually.png). [Replacement](Reed/Roam03-torchplaced.png) still says fist but does identify what will come off.
