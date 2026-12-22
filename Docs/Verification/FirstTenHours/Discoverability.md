@@ -483,3 +483,9 @@ The cue in [the air](Reed/Roam01-homeair.png) connected beautifully to what I sa
 
 * The [page](Reed/Roam04-postpaper.png) is easy to lose on bare sand under a dive warning. I would have searched the ruins. The wording about [their own coin](Reed/Roam04-readreport.png) implies a fight even after a quiet read. Separate the employer’s inference from what witnesses actually saw.
 * [The inn refusal](Reed/Roam04-againnights2.png) sent me looking around the walls. Seeing a wounded bird retreat gave me a humane way to rent the room. Preserve that connection. [Hound silhouette](Reed/Roam04-glassfleece.png) read as livestock at a glance.
+
+### Banks, boxes and borrowed words · 5A
+
+* [Box examine](Reed/Roam04-boxstale.png) describes an Offer Roadside action. [Manage](Reed/Roam04-managehomefull.png) and [root](Reed/Roam04-readyoffer.png) gave no such option even with all three supplies. Is the loading verge automatic? [The fire looks lit](Reed/Roam04-cinderflame.png) while reporting zero flame. [Trap instructions](Reed/Roam04-trapdescription.png) finally mention Sill. Why is a bank with visible lake perch invalid? The same refusal appears on [bare floor farther back](Reed/Roam04-dirtset.png).
+* [Abilities](Reed/Roam04-ritesknown.png) doesn't list the three rites I apparently knew. [Read](Reed/Roam04-salvepaper.png) seemed to do nothing until I closed the pack. A second diagonal input knowingly aimed past the chest [ruined it](Reed/Roam04-chestbreak.png). Contrast [the camp box stopping me](Reed/Roam04-managehome.png). [Separate one](Reed/Roam04-oneheal.png) worked well for leaving a labelled sign, visible on [interaction](Reed/Roam04-groundname.png) but absent in Focus.
+* “This is the version the player grows up on” in [a bedtime story](Reed/Roam04-sillcopy.png) leaks author notes. The grandmother’s actual story changed how I understood a recurring sound.
