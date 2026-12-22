@@ -468,3 +468,8 @@ The cue in [the air](Reed/Roam01-homeair.png) connected beautifully to what I sa
 
 * [Weir description](Reed/Roam04-lastingweir.png) implies shallows. [Look](Reed/Roam04-dryweir.png) shows it on floor south of the road, seven rows inland. The entire town [uses glyphs](Reed/Roam04-tinepier.png) after detailed figures in Sumphold. Kept looking for the real stakes in the lake.
 * Keep the short quote [before](Reed/Roam04-perretchance.png) and [after](Reed/Roam04-fishquote2.png) and predicted [heal and fuel](Reed/Roam04-tinesleep.png). [Two torches twice plus fire-moss twice](Reed/Roam04-fireways.png) makes it easy to choose spreading fire over lighting the coals. [Fifteen choices](Reed/Roam04-timberoption.png) on timber, easiest via Craft with. Adjacent [Dovrin the elder](Reed/Roam04-tinepast.png) and [Dovrin the scribe](Reed/Roam04-asktern.png) across the street.
+
+### Looking among the shelves · 5A
+
+* [Asked a Searcher](Reed/Roam04-asearcher.png) as [directed by Ternfold](Reed/Roam04-wherefelling.png). The key conversation was remembered but no pointer to the reading I needed. [In the road](Reed/Roam04-othervolume.png) like the sheet at Drowned Ledger. [Spoilers in the log](Reed/Roam04-readthefirst.png) before turning a single page.
+* [A broken shelf](Reed/Roam04-othervolume.png) stepping diagonally out of the stacks with a strong character. The collision is worse after gaining strength. [47 pack entries](Reed/Roam04-storebooks.png) with no paging response on Store. Transferring two books at the end takes over forty presses. Delighted by [read without taking](Reed/Roam04-backtoshelf.png).
