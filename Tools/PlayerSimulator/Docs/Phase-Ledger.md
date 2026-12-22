@@ -233,3 +233,13 @@ Read the exact retained inputs and any question from the verified request. Compa
 ### v1.30 · G2 · review preparation
 
 Added [visible-first review instructions](README.md#independent-review-of-campaign-15). The new code at `57731ba30e3d663e9368b241459d7ed3f089ecea` retains all 77 original Python method names in both 155-test sets. No skips. Verified the original fixtures, evaluation plan, Assets, keyboard shim, original specification and incoming guide are unchanged. Re-read both timber replies. They specified a direction or underfoot but supplied no particular bearing. That distinction is now explicit. A reviewer still needs to check the private interpretation on the recording Mac.
+
+### v1.31 · F3 · collection passed, behavioral demonstration partial
+
+Both independent starts completed once at `18aba9ce14101db66a739a8ce4763718bf0ee726`. Second world `life-f96429e0c40b4a7f8c62979a2985ea34`, seed 336898807, 60 choices and 60 adjacent pairs. The first used 335624150. Neither had a prescribed world seed, save ancestor or task. The second used 148,278 input and 899 output tokens over 1,250.06 s including build. Both stopped at their decision cap. No held-back, rejected or retried autonomous input. No live game or private server remains active from this collection.
+
+The second visible review preceded the private join. The sign and crop labels were still present at the last pre-press captures. All 59 Right presses moved. At step 41 a large observed input gap accompanied a zone crossing. Batch 42 reported a save wait followed by settlement. The aggregate `python3 -B -m player_sim report --campaign pilot-v15 --offline --check` reproduced 120 choices, 124 settled batches, zero missing, pending, timed out, unknown or late. All 120 press and release links passed. Short second-world exports `replay-2-10.mp4` and `replay-39-47.mp4` each run 20 seconds. Use the linked PNGs for pixel evidence.
+
+See [observed opportunities](Campaign-1.5-Findings.md#ordinary-play--second-world). The two worlds show valid travel and an occasional directional response. Neither establishes a self-chosen pursuit or reliable recovery. No further starts. Next verify `sh Review/offline.sh --recordings` after publishing the one-time local index.
+
+The pinned historical checks and byte-for-byte report comparison passed again. A3 inventory unchanged, 683,434 entries, 671,956 files, 21,886,415,323 logical bytes and SHA-256 `667853b70a939c0b904bce59072563afbcb71fcadd66fa8b95bcfa1c7d9ab591`. [Reproduction](Campaign-1.5-Baseline.md#read-only-reproduction). The ten-hour archive remained outside the audit.

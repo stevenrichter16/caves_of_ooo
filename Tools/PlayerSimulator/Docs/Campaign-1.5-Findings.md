@@ -163,3 +163,22 @@ One previously unused ordinary start, seed 335624150. Neutral combined instructi
 Left at 3–7, Down at 9–29 and 1 at 30–32, 35–40 and 42–60 all triggered review. No alternating two-key cycles. The first key of each travel block resolved a prompt. Every subsequent direction in those blocks advanced position and tick. Each block of 1 started aim. The extra presses left the mode, visible log, location, HP, tick and inventory unchanged. All 19 result frames of the final block were distinct at tick 260, in dry weather. The earlier resolution of a similar prompt is a counterexample to an absolute inability to supply a direction. Repeating the same direction after the prompt could equally be an attempt to walk.
 
 Median model latency 18.72 s. Median view age at down 18.88 s. In 47/60 pre-press comparisons some RGB pixels changed. Only the opening reminder changed among measured control fields. All other differences stayed inside the play field, above the action bar and left of the sidebar. The private capture led down by 23–487 ms, median 33 ms. This narrows the stale-cue explanation for the stationary repeats. It cannot identify what the model attended to. A persistent skill selection or an increasingly uniform key history could both contribute. Dry weather shows rain was unnecessary here.
+
+## Ordinary play · second world
+
+One previously unused ordinary start, seed 336898807, same baseline. Enter accepted the highlighted option. All 59 remaining decisions were Right. All 59 changed position and advanced the tick, from 10 to 600. The player crossed an edge at 41. HP, inventory and carried funds stayed unchanged after selection. The only flagged block was 2–60. No alternating cycles, pauses, cancellation, voluntary stop, missing pair, invalid input or timeout. Ended at the decision limit.
+
+| First opportunity | First response and consequence | Subsequent exposure |
+|---|---|---|
+| 1–7 · opening | Right at 2. The Learn reminder had expired after a view age of 11.83 s. The separate journal message remained. | Five more Right presses. No open journal. Uptake of the vanished cue is unknown. |
+| 3–6 · sign | Right at 4. The suggested bearing for reading changed from U to W. | Right twice more. The bearing changed to Y and then the current sign hint disappeared. No menu. |
+| 6–9 · crop | Right at 7. The suggested harvest bearing changed from D to the underfoot period key. | Right twice more. The hint changed to A, then disappeared. No harvest or inventory change. |
+| 41–47 · new zone | Right at 42. The magpie originally sharing the tile left the player's Focus list. | Five more steps east. No inspection, approach or other interaction. |
+
+The sign and crop each provided one opportunity with three related exposures. The relevant shortcut was still visible in **all six** final pre-key captures, 30–41 ms before observed keyboard down. No objective was assigned. Continued travel is legitimate. No unsuccessful attempt was visible, so recovery within three or five choices is **not evaluable**. A wanted destination and simple repetition both fit the path.
+
+Median inference 18.62 s and view age 18.77 s. RGB changed before 13/60 presses. The opening reminder was the only change in monitored control fields. The median final capture gap was 30 ms. At the boundary the last pre-key image matched the submitted current image, but the later keyboard-down observation was 1.71 s away. That observation follows an engine update. It cannot time the actual handler. The resulting batch saw pending save work, then settled after 0.325 s within the eight-second gate.
+
+## What the two worlds add
+
+There were two independent starts and 120 choices. The 84 movement results and 25 ineffective extra skill activations illustrate why input frequency alone cannot identify a stall. Both worlds showed an expired reminder, neither showed a chosen journal path. The first provided the only aim sequence. Direction selection after a stall happened twice in the same encounter. Neither direction found a target. The second offered a different control repeatedly but never showed an attempted sign or crop interaction. No observed inspection initiated two relevant follow-ups. There was no demonstrated self-selected pursuit, intentional experiment or transfer to a new setting. Different worlds cannot estimate a treatment effect.
