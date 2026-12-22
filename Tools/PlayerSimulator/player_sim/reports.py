@@ -127,11 +127,20 @@ def diagnostics_report(d, usage):
 
 def report_text(summary):
     unit = "input" if summary["actions"] == 1 else "inputs"
+    unsent = []
+    if "withheld" in summary:
+        choice = summary["withheld"]
+        key = "+".join(choice["action"]["keys"]) or choice["action"]["kind"]
+        unsent = [
+            f"Step {choice['step']} selected {key} at the limit. It was never dispatched.",
+            "",
+        ]
     result = [
         f"# {summary['run']} · {viewer.label(summary)}",
         "",
         f"{summary['actions']} {unit} · {summary['unknown']} missing receipt pairs · {summary['exit']}",
         "",
+        *unsent,
         "Only the frames show what was presented. Each row uses adjacent private receipts. "
         "A change between frames alone cannot establish intent, attention or cause. "
         "Human validity untested.",
@@ -239,7 +248,8 @@ def check_budget(parent, attempts, log):
         if not preflight:
             a = assigned[name]
             require(
-                a["review"] in ("reconciled", "excluded technical failure"),
+                a["review"]
+                in ("reconciled", "excluded technical failure", "excluded before launch"),
                 "pending review for " + name,
             )
             usage = a["usage"]
@@ -319,7 +329,17 @@ def campaign_report(campaign, check=False):
                 require(bundle not in bundles, "reused save domain")
                 bundles.add(bundle)
                 status.update(bundle=bundle, seed=m.get("realized_seed"), isolation=m["isolation"])
-            if m["exit"] == "quarantined":
+            if (
+                m["exit"] in ("time_limit", "inference_limit", "disk_limit")
+                and not rows(run / "launches.jsonl")
+                and not rows(run / "decisions.jsonl")
+            ):
+                require(
+                    not m["resources"]["calls"] and "starting_state" not in m,
+                    "missing launch evidence",
+                )
+                status.update(review="excluded before launch")
+            elif m["exit"] == "quarantined":
                 events = rows(run / "decisions.jsonl")
                 status.update(
                     review="excluded technical failure",

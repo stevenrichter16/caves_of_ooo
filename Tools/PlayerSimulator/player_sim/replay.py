@@ -41,16 +41,16 @@ def batches(run, viewport):
     events = rows(run / "decisions.jsonl")
     stamps = [datetime.fromisoformat(e["utc"]) for e in events]
     require(all(t.tzinfo for t in stamps) and stamps == sorted(stamps), "journal clock divergence")
-    # A voluntary stop precedes the runner's own four-event shutdown batch.
-    stops = [i for i, r in enumerate(events) if r["event"] == "stop"]
-    stopped = bool(stops)
-    if stopped:
+    # A choice with no delivery precedes the runner's own four-event shutdown batch.
+    stops = [i for i, r in enumerate(events) if r["event"] in ("stop", "withheld")]
+    terminal = None
+    if stops:
         require(
             stops == [len(events) - 5] and events[-4].get("kind") == "quit",
             "stop outside final decision boundary",
         )
-        stop = events.pop(stops[0])
-        require(stop["step"] == events[-4]["batch"] - 1, "wrong stop step")
+        terminal = events.pop(stops[0])
+        require(terminal["step"] == events[-4]["batch"] - 1, "wrong final step")
     result = []
     for n, (_, group) in enumerate(groupby(events, lambda r: r["batch"]), 1):
         items = list(group)
@@ -96,7 +96,7 @@ def batches(run, viewport):
         require(normalize(raw, viewport) == view, f"image mismatch {n}")
         result.append((first, last, view))
     require(len(result) >= 2 and result[-1][0]["kind"] == "quit", "unclosed trace")
-    return result, stopped
+    return result, terminal
 
 
 def verify_decision(row, frozen, req, step, history, interest, before, selected):
@@ -149,7 +149,18 @@ def playback(run):
         ),
         "incomplete or quarantined run",
     )
-    stream, stopped = batches(run, manifest["viewport"])
+    stream, terminal = batches(run, manifest["viewport"])
+    stopped = terminal is not None and terminal["event"] == "stop"
+    withheld = terminal if terminal and not stopped else None
+    require(withheld == manifest.get("withheld"), "withheld choice mismatch")
+    if withheld:
+        require(
+            withheld["reason"] == manifest["exit"] in ("disk_limit", "time_limit")
+            and withheld["view"] == stream[-2][1]["view"]
+            and validate(withheld["action"])["kind"] != "stop",
+            "invalid withheld choice",
+        )
+    decisions = len(stream) - 2 + int(terminal is not None)
     guided = manifest["mode"] == "guided"
     layout = manifest.get("layout", "combined")
     require(layout in LAYOUTS and (not guided or layout == "combined"), "invalid request layout")
@@ -163,7 +174,7 @@ def playback(run):
             "inconsistent guided comparison",
         )
     calls = rows(run / "calls.jsonl")
-    expected = 0 if guided else len(stream) - 2 + int(stopped)
+    expected = 0 if guided else decisions
     require(len(calls) == expected, "missing or extra recordings")
     require(stopped == (manifest["exit"] in ("voluntary_stop", "operator_stop")), "stop mismatch")
     if "config_digest" in manifest:
@@ -174,7 +185,7 @@ def playback(run):
                 not stopped or manifest["exit"] == ("operator_stop" if guided else "voluntary_stop")
             )
             and manifest["resources"]["calls"] == len(calls)
-            and len(stream) - 2 + int(stopped) <= manifest["max_decisions"]
+            and decisions <= manifest["max_decisions"]
             and (guided or manifest["model_version"] == VERSION),
             "manifest mismatch",
         )
@@ -184,20 +195,29 @@ def playback(run):
     interest = manifest["config"]["profiles"][manifest["profile"]]
     history = []
     visible = []
-    for i in range(len(stream) - 2 + int(stopped)):
+    for i in range(decisions):
         step = i + manifest.get("first_step", 1)
         _, before, view = stream[i]
         selected, after, _ = stream[i + 1]
-        action = (
-            {"kind": "stop", "keys": []}
-            if selected["kind"] == "quit"
-            else validate(dict(kind=selected["kind"], keys=selected["keys"]))
-        )
+        delivered = selected["kind"] != "quit"
+        if delivered:
+            action = validate(dict(kind=selected["kind"], keys=selected["keys"]))
+        else:
+            action = withheld["action"] if withheld else {"kind": "stop", "keys": []}
         if not guided:
             req = present(view, history, interest, layout)
             row = calls[i]
             frozen = read(run / "player" / f"{step}.json")
-            verify_decision(row, frozen, req, step, history, interest, before, selected)
+            verify_decision(
+                row,
+                frozen,
+                req,
+                step,
+                history,
+                interest,
+                before,
+                selected if delivered else terminal,
+            )
             if "sampling" in manifest:
                 usage = row["usage"]
                 require(
@@ -214,7 +234,7 @@ def playback(run):
                 row["after"] == state(history + [(view, action)], interest),
                 f"history divergence {step}",
             )
-        if action["kind"] != "stop":
+        if delivered:
             visible.append(Visible(step, action, before["view"], after["view"], selected["batch"]))
             history.append((view, action))
     return visible

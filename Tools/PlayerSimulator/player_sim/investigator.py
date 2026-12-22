@@ -286,6 +286,8 @@ def examine(run, sequence):
     )
     if "resources" in manifest:
         summary["diagnostics"] = diagnostics(run, facts, manifest)
+    if "withheld" in manifest:
+        summary["withheld"] = manifest["withheld"]
     if manifest["mode"] == "guided":
         if "study" in manifest:
             summary["study"] = manifest["study"]

@@ -182,6 +182,44 @@ class Life(unittest.TestCase):
             with self.assertRaisesRegex(Refused, "model mismatch"):
                 replay.playback(run)
 
+    def test_expired_budget_after_reply_does_not_become_an_input(self):
+        def check(budget):
+            if len(rows(budget.run / "calls.jsonl")) == 2:
+                raise Refused("time_limit")
+
+        actions = iter([dict(kind="tap", keys=["A"]), dict(kind="tap", keys=["Enter"])])
+        with self.environment(actions) as plan, patch.object(session.Budget, "check", check):
+            run = session.play(self.cfg, plan)
+        self.assertEqual(self.sent, ["capture", "tap", "quit"])
+        self.assertEqual(len(self.requests), 2)
+        sequence = replay.playback(run)
+        self.assertEqual([r.action["keys"] for r in sequence], [["A"]])
+        observer.seal(run / "observer", sequence, {})
+        summary, report = reports.generate(run)
+        self.assertEqual(summary["usage"]["calls"], 2)
+        self.assertEqual(summary["exit"], "time_limit")
+        self.assertIn("Enter at the limit. It was never dispatched.", report)
+        manifest = run / "manifest.json"
+        data = read(manifest)
+        del data["withheld"]
+        atomic(manifest, data, replace=True)
+        with self.assertRaisesRegex(Refused, "withheld choice"):
+            replay.playback(run)
+
+    def test_rejected_before_build_does_not_wait_for_observer_notes(self):
+        with self.environment(iter([])) as plan, patch.object(reports, "ROOT", self.parent.parent):
+            with self.assertRaisesRegex(Refused, "authorized"):
+                session.play(self.cfg, dict(plan, mode="guided"))
+            self.assertFalse(self.parent.exists())
+            self.cfg["tokens"] = 1
+            with self.assertRaisesRegex(Refused, "inference_limit"):
+                session.play(self.cfg, plan)
+            text = reports.campaign_report(self.cfg["campaign"])
+            self.assertIn("excluded before launch", text)
+            self.assertEqual(reports.campaign_report(self.cfg["campaign"], check=True), text)
+            self.assertEqual(self.requests, [])
+            self.assertEqual(self.sent, [])
+
     def test_repeat_counts_separate_keys_images_and_effects(self):
         answers = iter([dict(kind="tap", keys=["V"])] * 3 + [dict(kind="stop", keys=[])])
         with self.environment(answers) as plan:

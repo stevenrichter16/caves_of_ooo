@@ -55,3 +55,9 @@ An in-memory provider receives the public request directly and records its diges
 ## 010 · Optional ordering of visual history
 
 Both baseline lives contained stretches of identical inputs. Preserve the exact baseline serialization as the default. For one additional engineering check, send the prior frame, the actual last validated input as an assistant message, then the current frame. Include up to seven earlier inputs with the first frame. With no history the requests are identical. This tests how to present transitions. No repetition penalty, coaching, intention, recovery rule or hidden state enters either version. Record the layout in the roster and message order in each multi-turn snapshot. World and sampling variation preclude attribution to the layout.
+
+## 011 · Interpret only what was delivered
+
+The terminal journal event distinguishes a voluntary stop from an action withheld when a budget expires after inference. The latter consumed a call but never entered the input queue. Preserve the response and its before-view for audit. Neither contributes a key or consequence. Admission limits before the first launch get a separate exclusion. A timeout after publication remains ambiguous and quarantined. The campaign check matches every reserved call to a collection interval, including excluded preflight and failure records.
+
+The reviewed replay links each measured step to its original files. Generate a separate observer file without that data. An input-mode observation can say Normal while the Pause menu is visible. Report sampled UI states and the actual images side by side. Count repetitions, unique images, position changes and tick advances separately.

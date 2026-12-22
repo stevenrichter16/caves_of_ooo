@@ -11,6 +11,7 @@ from .controls import tap, validate
 from .player import HISTORY, LAYOUTS, Provider, present
 from .storage import (
     ROOT,
+    Refused,
     append,
     atomic,
     canonical,
@@ -220,6 +221,13 @@ def assignment(parent, plan, run_id):
 
 
 def play(cfg, plan, guided=False):
+    require(
+        plan["config"] == cfg
+        and plan["mode"] == ("guided" if guided else "silent")
+        and (guided or "study" not in plan)
+        and 0 < plan["max_decisions"] <= cfg["guided_max_decisions" if guided else "max_decisions"],
+        "plan differs from authorized run",
+    )
     proof = mac.require_isolated(cfg)
     require(
         not git("status", "--porcelain", "--", "Tools/PlayerSimulator"), "commit simulator first"
@@ -298,7 +306,22 @@ def play(cfg, plan, guided=False):
                     append(run / "decisions.jsonl", event="stop", step=step)
                     manifest["exit"] = "operator_stop" if guided else "voluntary_stop"
                     break
-                budget.check()
+                try:
+                    budget.check()
+                except Refused as error:
+                    if str(error) not in ("disk_limit", "time_limit"):
+                        raise
+                    # The response consumed a reservation, but no command was queued.
+                    manifest["exit"] = str(error)
+                    manifest["withheld"] = append(
+                        run / "decisions.jsonl",
+                        event="withheld",
+                        step=step,
+                        action=action,
+                        reason=str(error),
+                        view=digest(view),
+                    )
+                    break
                 history.append((view, action))
                 view = bridge.send(action)
                 print(step, action, digest(view)[:10], flush=True)
