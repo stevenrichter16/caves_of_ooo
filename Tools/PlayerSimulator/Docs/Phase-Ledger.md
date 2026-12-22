@@ -319,3 +319,9 @@ The incoming [guide](Campaign-1.5-Player-Simulator-Implementation-Guide.md) was 
 ### v4.0 · Boundary passed
 
 Clean fast-forward of the feature branch from `a9a843335` to `16a3729c3` brought only the v4 guide. On that unchanged revision, `sh Review/offline.sh` passed 155/155 and all ten commands. `sh Review/offline.sh --recordings` passed both private audits. Both previous lock files exist without active markers. No prior six-way branch, study directory, allocation, recording or charge was found in the simulator stores. Existing pilot charges reconcile to zero dollars. The new scope is recorded in the [prospective protocol](Six-Way-Protocol.md). The credential is available. No use, model request or new build at this checkpoint. Next verify the budget, storage, provider and evaluation fixtures before enrollment.
+
+### v4.1 · Accounting fixtures passed
+
+Under joint locks, one private journal records funding, transfer, reconciliation and closure in integer nanodollars. Four offline tests with `python3 -B -m unittest discover -s tests -p test_six_budget.py` included the exact cap and one over, a competing writer, corruption, disappearance, an unresolved reservation across closure and restart, double-counting reasoning and the guide's hypothetical $19.72224 and $28.06272 schedules. No rates assumed for admission. No enrollment, live activity or expenditure.
+
+Read-only inventories before collection used path, mode, size, modification time and byte digest in sorted order. Campaign 1 matched the Campaign 1.5 audit, 671,956 files and `667853b70a939c0b904bce59072563afbcb71fcadd66fa8b95bcfa1c7d9ab591`. The closed pilot had 535,472 files, 30,355,068,754 bytes and `b4bccbc45048bbc17db4dfef872d990570a345eb435ea4e8e39a49a2369a77d0`. The ten-hour store remains excluded. Next exercise disk refusal and retirement only on temporary data.
