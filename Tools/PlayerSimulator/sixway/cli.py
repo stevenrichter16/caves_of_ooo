@@ -36,7 +36,7 @@ def dry():
 def main(secret):
     parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument(
-        "action", choices=["dry", "status", "enroll", "isolate", "verify", "retire"]
+        "action", choices=["dry", "status", "enroll", "isolate", "diagnostic", "verify", "retire"]
     )
     parser.add_argument("--plan", type=Path)
     parser.add_argument("--live-game", action="store_true")
@@ -46,7 +46,7 @@ def main(secret):
         print(json.dumps(dry(), sort_keys=True))
         return 0
     require(
-        args.live_game == (args.action == "isolate"),
+        args.live_game == (args.action in ("isolate", "diagnostic")),
         "only authorized live commands take --live-game",
     )
     active = args.action not in ("status", "verify")
@@ -83,6 +83,11 @@ def main(secret):
             build_evidence.open_unit(store, "isolation")
             proof = launcher.isolate(store, space)
             build_evidence.close(store, space, "isolation", proof)
+        elif args.action == "diagnostic":
+            require(not book.journal.items, "late diagnostic capture")
+            from .diagnostic import capture
+
+            capture(store, space)
         elif args.action == "retire":
             require(
                 args.unit
