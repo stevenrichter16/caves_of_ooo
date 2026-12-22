@@ -34,7 +34,7 @@ def difference(a, b, box=None):
         )
         x, y = x.crop(box), y.crop(box)
     delta = ImageChops.difference(x, y)
-    mask = delta.convert("L", (0, 0, 0, 0))
+    mask = Image.new("L", delta.size, 0)
     for plane in delta.split():
         mask = ImageChops.lighter(mask, plane)
     return dict(changed=mask.width * mask.height - mask.histogram()[0], bounds=mask.getbbox())
@@ -118,3 +118,84 @@ def refresh(directory, batch, viewport):
     image = pixels.normalize(raw, viewport)
     pixels.verify(raw, image, viewport)
     return image
+
+
+def weather_pair(directory, batch, viewport, public, *, split_x, changed):
+    """Match the previous rain phase to the native current exposure, never retouch pixels."""
+    require(0 < split_x < viewport[0], "invalid HUD boundary")
+    left, right = (read(directory / f"done.{n}") for n in (batch - 1, batch))
+    state = ("game", "character", "seed", "zone", "tick", "x", "y", "inventory", "pools", "hp")
+    require(
+        all(left[k] == right[k] for k in state) and (left["ui"] != right["ui"]) is changed,
+        "unmatched world state or prompt",
+    )
+    hud = (split_x, 0, viewport[0], viewport[1])
+    world = (0, 0, split_x, viewport[1])
+    native = (public.previous, public.current)
+    samples = []
+    for i, n in enumerate((batch - 1, batch)):
+        frames = {}
+        for code in "ABCDR":
+            frames[code] = still(directory, n, viewport, code)
+            image, s = frames[code]
+            require(
+                s["wet"]
+                and s["drops"] == (code != "C")
+                and s["phase"] >= 0
+                and all(
+                    s[k] == frames["A"][1][k]
+                    for k in (
+                        "tick",
+                        "ui",
+                        "pause",
+                        "journal",
+                        "guide",
+                        "saving",
+                        "effect",
+                        "readyTurn",
+                    )
+                )
+                and not difference(native[i], image, hud)["changed"],
+                "changed panel state, weather, or sidebar",
+            )
+        require(
+            not difference(native[i], frames["A"][0])["changed"]
+            and not difference(native[i], frames["R"][0])["changed"],
+            "nonrepeatable render",
+        )
+        samples.append(frames)
+    start, end = samples
+    phase = end["A"][1]["phase"]
+    require(
+        start["A"][1]["phase"] != phase
+        and all(frames[k][1]["phase"] == phase for k in "BCD" for frames in samples),
+        "missed phase target",
+    )
+    # The original current frame already has the target phase. Sharing it keeps the two
+    # exposures identical even if a subsequent render has unrelated idle animation.
+    arms = dict(
+        fixed=(start["B"][0], public.current),
+        hidden=(start["C"][0], end["C"][0]),
+        ambient=(start["D"][0], end["D"][0]),
+    )
+    for frames in arms.values():
+        require(not difference(*frames, box=world)["changed"], "movement outside the prompt")
+        require(bool(difference(*frames, box=hud)["changed"]) == changed, "incorrect cue change")
+    require(
+        difference(native[0], arms["fixed"][0])["changed"] > 0
+        and difference(arms["fixed"][0], arms["hidden"][0])["changed"] > 0,
+        "empty rain treatment",
+    )
+    details = dict(
+        original_phases=[start["A"][1]["phase"], phase],
+        explicit_renders=dict(normal="AA", fixed="BA", hidden="CC", ambient="DD"),
+        unused_fixed_current_drift=difference(public.current, end["B"][0])["changed"],
+        ambient_equals_fixed=all(
+            difference(a, b)["changed"] == 0
+            for a, b in zip(arms["fixed"], arms["ambient"], strict=True)
+        ),
+        changed=changed,
+        split_x=split_x,
+        between={k: difference(*v)["changed"] for k, v in {"normal": native, **arms}.items()},
+    )
+    return arms, details

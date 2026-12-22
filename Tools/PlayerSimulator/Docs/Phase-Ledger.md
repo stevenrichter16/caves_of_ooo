@@ -171,3 +171,7 @@ Recording Mac at `13f93cebcda482f061312e786cdd7ac958553ebe` ran `python3 -m play
 First staged opposite-side control showed a different bearing. The operator opened the tree menu. Chopping was explicitly unavailable without a sound hatchet. Populated Quests had an ACTIVE row occupying the location proposed for the empty state. Dry render controls matched. Animated vegetation invalidated the first wet attempt. Preserve those variants. At the second wet site, the wider ambient control may have no independently varying layer. See the later contrast audit.
 
 123/123 Mac tests. Checked 72 g01 assignments using `python3 -m player_sim pilot review --group g01 --offline` under the read-only guard. Four private mock-ups verified against their originals with exact changed-pixel bounds on previously blank backgrounds. Next sample the frozen g02 cells once, then g03 and g04 after display validation.
+
+### v1.18 · E3 · passed for collection, mixed behavior
+
+g02 `4a96c2d07a0983aaa0f088c460bafffad3f1f283`. 24/24 reconstructed on Mac, 59,562 input plus 308 output tokens, 147.18 s. One eligible direction in each arm on different seeds, 12 legitimate journal exits. See the [evidence table](Campaign-1.5-Findings.md#minimal-display-changes). Next `python3 -m player_sim pilot review --group g02 --offline`. Four matched cells per rain origin sealed after rejecting drift. The natural current view was already at the fixed target phase. Use it for both arms. Eight planned ambient packets equal fixed. 124/124 Mac tests. Next sample g03 once.

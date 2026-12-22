@@ -1,6 +1,7 @@
 import io
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from PIL import Image
@@ -19,6 +20,69 @@ def example():
 
 
 class Displays(unittest.TestCase):
+    def test_weather_needs_same_current_fixed_phase_and_no_other_scene_change(self):
+        def png(x=0):
+            im = Image.new("RGB", (5, 4))
+            im.putpixel((x, 0), (5, 2, 1))
+            buf = io.BytesIO()
+            im.save(buf, "PNG")
+            return buf.getvalue()
+
+        world = dict.fromkeys(
+            (
+                "game",
+                "character",
+                "seed",
+                "zone",
+                "tick",
+                "x",
+                "y",
+                "inventory",
+                "pools",
+                "hp",
+                "ui",
+            ),
+            1,
+        )
+        data = dict.fromkeys(
+            ("tick", "ui", "pause", "journal", "guide", "saving", "effect", "readyTurn"), 1
+        )
+        prior, current = png(0), png(1)
+        public = displays.origins.Public(prior, current, ())
+        frames = {}
+        for n in (1, 2):
+            for code in "ABCDR":
+                phase = 7 if code in "AR" and n == 1 else 8
+                sample = dict(data, wet=True, drops=code != "C", phase=phase)
+                frames[n, code] = [
+                    png(2) if code == "C" else prior if phase == 7 else current,
+                    sample,
+                ]
+
+        def pair():
+            return displays.weather_pair(
+                Path("/example"), 2, (5, 4), public, split_x=4, changed=False
+            )
+
+        with (
+            patch.object(displays, "read", return_value=world),
+            patch.object(displays, "still", side_effect=lambda d, n, v, c: frames[n, c]),
+        ):
+            arms, facts = pair()
+            self.assertEqual(arms["fixed"], (current, current))
+            self.assertTrue(facts["ambient_equals_fixed"])
+            self.assertEqual(facts["between"]["fixed"], 0)
+            for n, code in ((1, "R"), (2, "C"), (2, "D")):
+                with (
+                    self.subTest(code=code),
+                    patch.dict(frames, {(n, code): [png(3), frames[n, code][1]]}),
+                    self.assertRaises(Refused),
+                ):
+                    pair()
+            frames[1, "B"][1]["phase"] += 1
+            with self.assertRaises(Refused):
+                pair()
+
     def test_one_bit_any_channel_and_bounds(self):
         source = example()
         changed, spec = displays.mockup(source, (10, 10, 20, 20), copy=(0, 0, 10, 10))
