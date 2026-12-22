@@ -6,13 +6,13 @@ from unittest.mock import patch
 
 from player_sim import local
 from player_sim.controls import tap
-from player_sim.storage import Refused, digest, new_dir
+from player_sim.storage import Refused, digest, new_dir, atomic
 from sixway import experiment as xp, static
 from sixway.budget import LIMIT, Ledger
 from sixway.design import PLAN, request, static_order
 from sixway.provider import encode
 from sixway.space import Capacity
-from sixway import reconcile
+from sixway import reconcile, static_review
 from test_six_budget import Stores
 from test_six_provider import scene, response
 
@@ -94,6 +94,30 @@ class Schedule(Stores):
             self.assertEqual(counts["counts"], dict(count=86, generate=129))
             self.assertEqual(sum(v["valid"] for v in counts["by_block"].values()), 129)
             self.assertTrue(reconcile.storage(s, c)["within_peak"])
+            atomic(s.home / "registration.json", plan)
+            atomic(s.home / "scoring.json", {k: {"mode": "aim"} for k in plan["sources"]})
+            samples = static_review.questions(s, plan)
+            blinded = static_review.masked(samples)
+            self.assertEqual(len(blinded), 21)
+            self.assertTrue(all("provider" not in row for row in blinded.values()))
+            with self.assertRaises(Refused):
+                static_review.grade(s, c, samples, {})
+            notes = {
+                k: dict(
+                    note="uncertain",
+                    **(
+                        dict(active="unclear", bearing="unclear", separated="unclear")
+                        if v["case"] in ("s02", "s07")
+                        else dict(change="unclear")
+                    ),
+                )
+                for k, v in blinded.items()
+            }
+            static_review.grade(s, c, samples, notes)
+            with self.assertRaises(Refused):
+                static_review.grade(s, c, samples, notes)
+            pairs = static_review.compare(static_review.cells(s, plan), "A", "B")
+            self.assertEqual(sum(v["paired"] for v in pairs.values()), 18)
             self.assertEqual(reconcile.distribution([1, 5, 2, 4, 3])["median"], 3)
             self.assertEqual(reconcile.distribution(range(10))["p90"], 8)
             self.assertLessEqual(book.account.peak, LIMIT)

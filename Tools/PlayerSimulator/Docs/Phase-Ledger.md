@@ -361,3 +361,7 @@ All five launches closed cleanly. Rechecked 25 settled batches and both cold che
 ### v4.9 · Masked review and independent accounting
 
 All 190 tests and ten dry checks passed at the life-runner checkpoint. Thirty-five focused v4 tests then passed after adding masked review, altered-note checks and recomputation of funding against the 215 synthetic operations. Exercised the timing reader on a closed scripted isolation receipt. No experimental model calls. Added the `visible`, `observe`, `join` and `meters` commands. A visible note cannot identify an unobserved step or replace an earlier note.
+
+### v4.10 · Static review fixed before inference
+
+Added the sealed observer rubric for independent questions and counts by paired context. The full synthetic allocation checks 21 masked questions, a rejected incomplete grade, immutable ratings and 18 paired action opportunities per two arms. No responses from this investigation were available during design. Storage and charging rules remain the same.

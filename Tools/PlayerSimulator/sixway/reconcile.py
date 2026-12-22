@@ -116,7 +116,7 @@ def liabilities(store, book):
                 )
                 bucket["input"] += u["input_tokens"]
                 bucket["output"] += u["output_tokens"]
-                bucket["reasoning"] += u["output_tokens_details"]["reasoning_tokens"]
+                bucket["reasoning"] += u.get("output_tokens_details", {}).get("reasoning_tokens", 0)
             elif not row["error"]:
                 bucket["input"] += row["raw"]["prompt_eval_count"]
                 bucket["output"] += row["raw"]["eval_count"]

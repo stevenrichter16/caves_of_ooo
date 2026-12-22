@@ -51,6 +51,10 @@ def main(secret):
             "pair",
             "verify",
             "meters",
+            "choices",
+            "answers",
+            "grade",
+            "grades",
             "visible",
             "observe",
             "join",
@@ -73,7 +77,15 @@ def main(secret):
         args.live_game == (args.action in ("isolate", "continue-export", "diagnostic", "pair")),
         "only authorized live commands take --live-game",
     )
-    active = args.action not in ("status", "verify", "meters", "visible")
+    active = args.action not in (
+        "status",
+        "verify",
+        "meters",
+        "visible",
+        "choices",
+        "answers",
+        "grades",
+    )
     if active:
         require(
             args.plan and args.plan.absolute() == BASE / "plans/six-v4.json", "choose study plan"
@@ -95,7 +107,7 @@ def main(secret):
         require(
             args.pair
             and ((args.pair in (1, 4)) == args.live_local)
-            and args.live_openai != args.live_local,
+            and sum((args.live_local, args.live_openai, args.without_cloud)) == 1,
             "explicit pair opt-in",
         )
     require(
@@ -114,7 +126,7 @@ def main(secret):
             print("enrolled", preflight())
             return 0
         require(journal.items[0]["data"]["protocol"] == preflight(), "wrong registration")
-        if active and args.action not in ("retire", "observe", "join"):
+        if active and args.action not in ("retire", "observe", "join", "grade"):
             start = datetime.fromisoformat(journal.items[0]["utc"])
             require(
                 0 <= (datetime.now(UTC) - start).total_seconds() < PLAN["limits"]["seconds"],
@@ -160,6 +172,15 @@ def main(secret):
                 print("visible seal", review.observe(store, space, args.unit, json.load(sys.stdin)))
             else:
                 print("reviewed lives", review.join(store, space, book))
+        elif args.action in ("choices", "answers", "grade", "grades"):
+            from . import static_review
+
+            data = json.load(sys.stdin) if args.action == "grade" else None
+            print(
+                json.dumps(
+                    static_review.results(store, book, space, args.action, data), sort_keys=True
+                )
+            )
         elif args.action == "retire":
             require(
                 args.unit
@@ -192,6 +213,10 @@ def main(secret):
                 from . import review
 
                 print("joined", review.verify(store))
+            if args.action == "verify" and xp.log(store, "graded"):
+                from . import static_review
+
+                print("verified probes", len(static_review.results(store, book, space, "grades")))
             billing = reconcile.liabilities(store, book)
             print(
                 "account",
