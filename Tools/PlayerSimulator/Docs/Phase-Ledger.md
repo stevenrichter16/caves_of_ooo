@@ -1,4 +1,4 @@
-# Phase and acceptance ledger · v1.8 · 2026-12-22
+# Phase and acceptance ledger · v1.9 · 2026-12-22
 
 [Complete versioned specification](Caves-of-Ooo-Player-Simulator-Agent-Prompt.md) · [decisions](Architecture-Decisions.md) · [review](README.md#independent-review-prompt)
 
@@ -113,3 +113,11 @@ At `1dfc9d3363acf1f0e7e4065339640d768504f165`, 77 tests passed from a clean inst
 Review tests exposed a synthetic zero or positive settlement misclassified as a payment and the possibility of substituting reviewed HTML for the visible-only file. Both now fail their positive checks. The historical audit also rejects a missing, altered or mixed isolation ledger and still works without access to current launch approval. Campaign replay verifies the earlier records without changing them. No code affecting the model request or Unity driver changed after recording the well control.
 
 The well was covered once under operator guidance. No spontaneous well, Tally or Halvra finding is claimed. The autonomous openings did not establish access to those opportunities. Their discovery rates are not evaluable. Tally's payment and separate probe are synthetic. Halvra remains pending. See [handoff](../HANDOFF.md) for the review order and exact commands.
+
+## Campaign 1.5
+
+The [guide](Campaign-1.5-Player-Simulator-Implementation-Guide.md) extends the campaign sequence between Phases 2 and 3. The original checkpoints above remain unchanged.
+
+### v1.9 · A · passed
+
+Clean fast-forward from `44f97b15e` to `3d4c5acdf` on `feature/player-simulator`. [Pinned inventory and reproduction](Campaign-1.5-Baseline.md) at `1dfc9d336` with all original checks, including negative results. Mac 77/77 and 8/8, Linux 65/77 and 4/8. Read-only A3 4/4 on Mac. Additional archive cross-check found 242 reservations and 323 matching legacy receipt files across five attempts. No fresh calls, builds or player actions. First open issue is byte-dependent replay. Next run `python3 -m unittest discover -s tests -v` and the eight README checks on both hosts after B.

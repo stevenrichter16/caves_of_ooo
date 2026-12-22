@@ -81,3 +81,9 @@ Recompute the optional visible-only HTML as part of the read-only check. Mixing 
 ## 014 · What to preserve at the review boundary
 
 Keep the combined two-image player as the default. Repeated actions with changing images occurred both while stationary in a direction prompt and while moving across areas. Avoid inferring a goal or adding a rescue policy based on repetition alone. The [well comparison](Findings.md#keep-chat-and-pour-separate-when-the-target-moves) shows why a visible preview and the final measured effect must also remain distinct. No historical solution, named mechanic or investigator result enters the player policy.
+
+## 015 · Campaign 1.5 review and scope
+
+Keep the original executable verification path at the pinned Git revision. Treat its entire archive as read-only. Match its inventory before and after. A fresh private root shares the original lock by opening it for reading. Do not reuse launch approval. New experiments need a new proof and a single shared capacity ledger.
+
+Work in dependency order. Verify exact stored PNGs and separately compare canonical pixels. Split delivery, settlement and observed effect before freezing assignments. Keep unmodified baseline inputs available, independent of diagnostic image pairs, experiments and observer labels. Test earlier direction, timber, journal, saving, weather, age and water without prescribing outcomes. Verify single-frame diagnostics separately from interactive play. Stop after the review package. The advancement criteria in [G3](Campaign-1.5-Player-Simulator-Implementation-Guide.md#g3-apply-the-review-gate-and-stop) apply unchanged before any sampling.

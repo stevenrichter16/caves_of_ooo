@@ -1,4 +1,10 @@
-# Campaign 1 · Functional player
+# Campaign 1.5 · Investigation in progress
+
+**Hold for engineering checks.** Stage A reproduced the Linux replay failure and synthetic pending receipt. See the [baseline](Docs/Campaign-1.5-Baseline.md) and [ledger](Docs/Phase-Ledger.md#campaign-15). Next run the offline suite on Linux against the unchanged fixture. No new model calls. Preserve both original archives.
+
+## Campaign 1 · Functional player
+
+The handoff below describes the previously reviewed revision. Use [the historical export](Docs/Campaign-1.5-Baseline.md#read-only-reproduction) for its commands.
 
 **Stopped for [independent review](Docs/README.md#independent-review-prompt).** Phases 0–2 passed the engineering gates. Human validity is untested. Phase 3 has not started. No live blocker remains on the recording Mac.
 

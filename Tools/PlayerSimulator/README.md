@@ -1,5 +1,7 @@
 # Caves of Ooo player simulator
 
+**Campaign 1.5** investigates whether a player responds to feedback. See the [guide](Docs/Campaign-1.5-Player-Simulator-Implementation-Guide.md), [historical audit](Docs/Campaign-1.5-Baseline.md) and [status](HANDOFF.md). The original campaign is closed. Never append to it or regenerate its reports.
+
 Campaign 1 runs a fresh player from rendered frames. It uses a **virtual keyboard inside a private Unity standalone**. There is no OS input or desktop capture. Live data stays on this Mac. See [handoff](HANDOFF.md), [brief](Docs/Caves-of-Ooo-Player-Simulator-Agent-Prompt.md), [acceptance ledger](Docs/Phase-Ledger.md) and [decisions](Docs/Architecture-Decisions.md).
 
 ## Install and verify offline
