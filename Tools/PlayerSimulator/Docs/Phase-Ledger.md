@@ -333,3 +333,9 @@ Thirteen v4 tests pass with `python3 -B -m unittest discover -s tests -p 'test_s
 ### v4.3 · Provider and schedule fixtures passed
 
 The dry run listed 129 independent static draws and eight possible starts, capped at 363 local and 406 OpenAI generations plus 406 count operations. The initial measured availability was 226,927,366,144 bytes on one volume. The published maximum is not a funded schedule. `sh Review/offline.sh` passed 174 tests and ten commands. The new fixtures cover exact original prompts and image order, separate questions, mocked redirection, sentinel credentials, denial, malformed keys, voluntary exits, offline provider replay, repeated bodies and uncertain receipt persistence. No real requests, builds or enrollment. Next challenge the scoring with simple policies and verify the historical cutoff of each input.
+
+### v4.4 · Pre-action and control checks passed
+
+Reconstructed all nine historical public contexts separately. The four archived full-history conditions matched their original snapshots, launch, batch, RGB and all 12 earlier reference request and wire hashes. The two later repetition contexts matched the registered pilot roster. Both natural display pairs and the distinct second timber case matched their own unmodified recordings. The new registration will hash the private key separately. No requests or builds.
+
+With `python3 -B -m unittest discover -s tests -p 'test_six*.py'`, 23 tests pass. Always Down satisfies six of seven broad compatibility checks on the seven fixture contexts. L satisfies five, including Learn. All six simple controls fail the joint check. The responsive fixture passes. First success, +3, +5, voluntary abandonment, censoring, vanished hints, absent opportunities and 59 moves without inspection are separate cases. The screen is a challenge to the rubric, not an autonomy score.
