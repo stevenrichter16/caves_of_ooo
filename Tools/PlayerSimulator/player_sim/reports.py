@@ -58,6 +58,49 @@ def water_report(case):
     return lines
 
 
+def diagnostics_report(d, usage):
+    w, h = d["viewport"]
+    lines = [
+        f"Game `{d['game'][:9]}` · runner `{d['simulator'][:9]}` · seed {d['seed']} · {w}×{h} · "
+        f"{usage['wall_seconds']:.1f} s including build · {d['pauses']} real-time pauses",
+        "",
+        "[Frame replay](replay.html) · [Manifest](manifest.json) · [Metrics](metrics.json)",
+        "",
+    ]
+    if "model" in d:
+        lines.extend(
+            [
+                f"{d['model']} · {d['profile']} · {usage['calls']} decisions · "
+                f"{d['input_tokens']:,} input and {d['output_tokens']:,} output tokens · "
+                f"median {d['median_latency']:.2f} s · max {d['max_latency']:.2f} s · "
+                f"${usage['usd']} model cost",
+                "",
+            ]
+        )
+    if d["repeats"]:
+        lines.extend(
+            [
+                "### Repeated inputs",
+                "",
+                "Three or more consecutive identical inputs. A run may be intentional movement, "
+                "persistence or repetition by the model. Rain and animation can change pixels. "
+                "The tracked fields include position, tick and a sampled UI mode, and can "
+                "miss menu changes.",
+                "",
+                "| Steps | Input | Distinct result images | Steps with measured changes | Missing |",
+                "|---|---|---|---|---|",
+            ]
+        )
+        for r in d["repeats"]:
+            key = "+".join(r["action"]["keys"]) or r["action"]["kind"]
+            lines.append(
+                f"| [{r['first']}–{r['last']}](replay.html#{r['first']}) | {key} | "
+                f"{r['unique_results']} | {r['observed_changes']} | {r['missing']} |"
+            )
+        lines.append("")
+    return lines
+
+
 def report_text(summary):
     unit = "input" if summary["actions"] == 1 else "inputs"
     result = [
@@ -72,7 +115,13 @@ def report_text(summary):
         "[Journal](decisions.jsonl) · [Sealed visible observations](observer/sealed.json) · "
         "[Private receipts](investigator/receipts.jsonl)",
         "",
+        *(
+            diagnostics_report(summary["diagnostics"], summary["usage"])
+            if "diagnostics" in summary
+            else []
+        ),
         *(water_report(summary["water"]) if "water" in summary else []),
+        *(["## Timeline", ""] if "diagnostics" in summary else []),
         "| Step | Before | Input | After | Tick | Observations and measured changes |",
         "|---|---|---|---|---|---|",
     ]

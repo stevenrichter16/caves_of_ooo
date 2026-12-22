@@ -134,6 +134,20 @@ class Life(unittest.TestCase):
         self.assertEqual(out["exit"], "quarantined")
         self.assertEqual(rows(self.parent / out["run"] / "calls.jsonl")[0]["error"], "Refused")
 
+    def test_repeat_counts_separate_keys_images_and_effects(self):
+        answers = iter([dict(kind="tap", keys=["V"])] * 3 + [dict(kind="stop", keys=[])])
+        with self.environment(answers) as plan:
+            run = session.play(self.cfg, plan)
+        observer.seal(run / "observer", replay.playback(run), {})
+        summary, report = reports.generate(run)
+        counts = summary["diagnostics"]
+        self.assertEqual((counts["input_tokens"], counts["output_tokens"]), (2000, 60))
+        self.assertEqual(len(counts["repeats"]), 1)
+        group = counts["repeats"][0]
+        self.assertEqual((group["first"], group["last"], group["unique_results"]), (1, 3, 2))
+        self.assertEqual(group["observed_changes"], 3)
+        self.assertIn("replay.html#1", report)
+
     def test_original_bridge_artifacts_are_required_for_live_evidence(self):
         actions = iter([dict(kind="tap", keys=["V"]), dict(kind="stop", keys=[])])
         with self.environment(actions) as plan:

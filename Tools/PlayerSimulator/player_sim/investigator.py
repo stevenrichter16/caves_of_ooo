@@ -1,5 +1,8 @@
 """Private reconciliation after the visible pass. Independent of the player policy."""
 
+from itertools import groupby
+from statistics import median
+
 from . import observer, water
 from .storage import checked_id, file_hash, read, require, rows, safe
 
@@ -125,6 +128,9 @@ def effects(before, after):
     for field in ("drams", "hp", "tick", "zone", "x", "y"):
         if before[field] != after[field]:
             changes.append(dict(kind=field, before=before[field], after=after[field]))
+    for field in ("ui", "slot"):
+        if field in before and field in after and before[field] != after[field]:
+            changes.append(dict(kind=field, before=before[field], after=after[field]))
     a, b = volume(before), volume(after)
     for field in a:
         if a[field] != b[field]:
@@ -161,6 +167,46 @@ def timeline(sealed, records):
     return result
 
 
+def diagnostics(run, facts, manifest):
+    """Flag repeated choices for review. No judgment about success or intent."""
+    calls = rows(run / "calls.jsonl")
+    recent = []
+    for action, group in groupby(facts, key=lambda r: r["action"]):
+        chunk = list(group)
+        if len(chunk) < 3:
+            continue
+        recent.append(
+            dict(
+                first=chunk[0]["step"],
+                last=chunk[-1]["step"],
+                action=action,
+                count=len(chunk),
+                unique_results=len({e["after"] for e in chunk}),
+                missing=sum(e["evidence"] == "unknown" for e in chunk),
+                observed_changes=sum(bool(e["effects"]) for e in chunk),
+            )
+        )
+    result = dict(
+        game=manifest["game"],
+        simulator=manifest["simulator"],
+        seed=manifest["realized_seed"],
+        viewport=manifest["viewport"],
+        profile=manifest["profile"],
+        pauses=sum(e["action"]["kind"] == "pause" for e in facts),
+        repeats=recent,
+    )
+    if calls:
+        seconds = [r["latency"] for r in calls]
+        result.update(
+            model=manifest["config"]["model"],
+            median_latency=median(seconds),
+            max_latency=max(seconds),
+            input_tokens=sum(r["usage"]["input"] for r in calls),
+            output_tokens=sum(r["usage"]["output"] for r in calls),
+        )
+    return result
+
+
 def examine(run, sequence):
     sealed = observer.verify(run / "observer", sequence)
     records = sources(run)
@@ -176,6 +222,8 @@ def examine(run, sequence):
         usage=manifest.get("resources", {}),
         timeline=facts,
     )
+    if "resources" in manifest:
+        summary["diagnostics"] = diagnostics(run, facts, manifest)
     if manifest["mode"] == "guided" and (run / "investigator/operator.jsonl").exists():
         summary["water"] = water.evaluate(run, records, len(facts))
     return summary
