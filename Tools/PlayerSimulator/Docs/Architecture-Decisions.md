@@ -19,3 +19,19 @@ The simple baseline uses local vision only, zero monetary spend, a per-run limit
 1. Test path, lock, save and delivery faults with fakes. Verify separate private A/B saves and cold A/B/A resumes.
 2. Verify the request boundary offline, then run the two registered fresh starts and recompute their payloads offline.
 3. Seal visible evidence, reconcile a guided well interaction and deliberate control where available, regenerate reports and stop for review.
+
+## 005 · How to falsify a session
+
+The private export pins Newtonsoft 3.2.2 after removing its transitive parent, the editor bridge. Every batch invocation starts with a separate Editor product. A batch launch can create the previous product's legacy folder. An empty legacy folder still blocks a new play identity. Only asset and shader databases from this runner's own closed export can seed later disposable clones. The runner checks their digest first.
+
+macOS activation and Unity's logical focus are different. The background helper requires a prohibited activation policy, an inactive NSApplication and a different frontmost PID, writes a per-launch receipt and exits on activation. It neither activates nor reads the contents of another window. The game renders into Unity's own capture with a zero master volume, zero listener volume and paused listener. A background process can still report Unity focus. The captured focus field is diagnostic. A missing native receipt or unclean process exit invalidates the trial.
+
+Immediately after shutdown, the plist can lack a LastGameID already visible to the child. Wait up to 20 seconds for that specific preference when missing, refuse an actual mismatch and recheck before cold boot. Require matching metadata and gzip, a matching backup pair if present, an unchanged digest over the entire slot tree, a pre-start path guard and a cold state match. The phase checks inventory identity, stack counts, vessel content, selected hotbar slot, HP, balance, location and selected graphics/audio settings. It does not prove equality of all world internals or every setting.
+
+The delivery journal distinguishes intent to queue, publication, observed key-down/release in Unity, capture and verified effects. Chords have ordered key IDs and one atomic keyboard-state transition. Input timestamps are observations after the respective Unity updates. The input-mode string is sampled before queueing and can say Normal while an overlay owns the keys. A durable completion does not establish the semantic handler. Driver evidence and UI interpretation remain separate. Killing the process between dispatch and ack can leave consumption unknown. Abandon the transport, preserve the launch directory and reconcile read-only.
+
+## 006 · Limits of the baseline
+
+Provider requests are stateless, validated JSON over loopback. The pinned model is Qwen3-VL 8B Instruct Q4_K_M (Ollama digest 70e58e37…b96eb). No per-turn rationale. Gameplay text can still influence a model like any other pixels. The control allowlist and one-tap limit constrain its authority. Provider-internal image resizing, training priors and latency remain uncontrolled. Eight inputs and two past frames limit context. There is no permanent memory, adaptive hint, persona simulator, probe feedback or external retrieval. Change the provider behind the decision interface and version its wire recorder together. Strict replay checks exact saved inputs, not repeatability of sampled behavior.
+
+Private raw data is local and readable by the account owner. File hashes and write-once journals catch accidental divergence, not deliberate rewriting by the same account. Do not claim OS-level isolation against malicious local processes. The observer is software-separated from private data and notes are manually supplied. It is possible for a reviewer to have prior knowledge. Treat the game-specific examples as known to the builder throughout.
