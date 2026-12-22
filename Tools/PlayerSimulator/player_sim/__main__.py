@@ -6,7 +6,7 @@ import os
 import sys
 from pathlib import Path
 
-from . import build, isolation_review, mac, observer, replay, reports, session, viewer
+from . import build, delivery, isolation_review, mac, observer, replay, reports, session, viewer
 from .storage import DEFAULT, ROOT, Refused, atomic, config, exclusive, read, require, rows
 
 
@@ -44,7 +44,7 @@ def parser():
             required=True,
             action="store_true",
         )
-    for name in ("replay", "probe", "observe", "report", "reconcile"):
+    for name in ("replay", "probe", "observe", "report", "reconcile", "delivery"):
         p = command(name)
         p.add_argument("--offline", required=True, action="store_true")
         if name == "report":
@@ -98,6 +98,8 @@ def execute(a):
     if a.cmd == "report":
         return reports.campaign_report(a.campaign)
     run = replay.resolve(a.run, cfg["campaign"])
+    if a.cmd == "delivery":
+        return delivery.inspect(run)
     if a.cmd == "probe":
         return replay.probe(run, a.before_step)
     if a.cmd == "observe":

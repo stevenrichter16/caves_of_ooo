@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 
 from PIL import Image
 
+from player_sim import delivery
 from player_sim.checkpoints import checkpoint, verify_resume
 from player_sim.controls import tap, validate
 from player_sim.storage import (
@@ -137,6 +138,10 @@ class Isolation(unittest.TestCase):
             self.channel.send(tap("Enter"))
         self.assertFalse(list(self.driver.glob("command.*")))
         self.assertEqual(rows(self.channel.log)[-1]["delivery"], "not_sent")
+        self.assertEqual(self.recover()["keys"][0]["state"], "not sent")
+
+    def recover(self):
+        return delivery.check(rows(self.channel.log), self.driver, "test", (16, 10))
 
     def test_stale_ack(self):
         atomic(self.driver / "done.1", {})
@@ -150,8 +155,16 @@ class Isolation(unittest.TestCase):
         with self.assertRaises(Refused):
             self.channel.send(tap("Enter"))
         self.assertEqual(rows(self.channel.log)[-1]["delivery"], "unknown")
+        self.assertEqual(self.recover()["status"], "unknown")
         self.reply(self.sent[-1])
         reconcile(self.driver, "test", 2, ["Enter"], (16, 10))
+        self.assertEqual(self.recover()["status"], "driver completed")
+        self.assertFalse(self.recover()["resend"])
+        (self.driver / "done.2").unlink()
+        late = self.recover()
+        self.assertEqual(late["status"], "keyboard only")
+        self.assertEqual(late["gameplay_effect"], "unknown")
+        self.assertEqual(len(self.sent), 2)
         with self.assertRaises(Refused):
             self.channel.send(tap("Enter"))
         with self.assertRaises(Refused):
