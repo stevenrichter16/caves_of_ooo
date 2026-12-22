@@ -32,6 +32,17 @@ python3 -m player_sim validate --plan plans/heldout.json --fixtures-only
 
 New assignments accept `--viewport 1280x800` (default) or `--viewport 1024x640` with either profile. Select `--history 0`, `--history 1` or `--history 8` independently from `--previous` or `--no-previous`. The combined layout with eight inputs and the previous screenshot is the reference. The separate turns layout needs both a prior frame and a retained input. Inspect settings with `--dry-run` before a new authorized trial.
 
+### Pilot checks with no live services
+
+```sh
+python3 -m player_sim compare --plan plans/pilot-v15.json --dry-run
+python3 -m player_sim pilot fixture --offline
+```
+
+The first command lists all registered groups, randomized order, seeds, paired conditions, settings, destinations and cost ceilings. The second executes two shuffled synthetic trials in temporary directories. It checks exact wire replay, duplicate reuse, an absent partner and a changed starting point. Neither command generates gameplay evidence.
+
+### Private Mac setup
+
 Use a clean checkout on macOS Apple Silicon with Xcode command line tools, a licensed Unity 6000.3.4f1 with Mac support in the Hub default location, the pinned Git objects, and a logged-in graphical session. Allow room for new builds, private trials and the model. The runner refuses to attach to an existing player. It creates a separate application, preferences domain and saves for each new life. Initial asset import may take several minutes. All five isolation launches must succeed before live play.
 
 The default campaign is `pilot-v15`. Its registered groups share one ledger. Keep all Campaign 1 evidence in place and use the [pinned export](Docs/Campaign-1.5-Baseline.md#read-only-reproduction) to audit it. For a separate future playtest create an unused campaign name in a local copy of the config, then append `--config .local/trial.json` to the run and replay commands and use the new name for reporting. This example creates the file exclusively and prints the effective settings without launching anything.

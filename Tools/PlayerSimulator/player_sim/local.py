@@ -5,8 +5,7 @@ import http.client
 import json
 
 from . import pixels
-from .controls import validate
-from .player import SCHEMA, Reply, Request
+from .player import Reply, Request, validate_reply
 from .storage import canonical, require
 
 MODEL = "qwen3-vl:8b-instruct"
@@ -64,7 +63,7 @@ def payload(request: Request, options):
             "model": MODEL,
             "stream": False,
             "options": options,
-            "format": SCHEMA,
+            "format": request.schema,
             "messages": messages,
         }
     )
@@ -73,19 +72,26 @@ def payload(request: Request, options):
 class LocalVision:
     def __init__(self, cfg, options, timeout):
         self.cfg, self.options, self.timeout = cfg, options, timeout
+        self.raw = None
 
     def decide(self, request):
         viewport = None
         for png in request.images:
             viewport, _ = pixels.decode(png, viewport)
         result = endpoint(self.cfg, "/api/chat", payload(request, self.options), self.timeout)
+        self.raw = result
         require(
             result.get("done")
             and result["model"] == MODEL
             and not result["message"].get("tool_calls"),
             "unsupported response",
         )
-        action = validate(json.loads(result["message"]["content"]))
+        action = validate_reply(request, json.loads(result["message"]["content"]))
         usage = dict(input=result["prompt_eval_count"], output=result["eval_count"], usd=0)
-        require(usage["input"] + usage["output"] <= CONTEXT, "token limit exceeded")
+        require(
+            all(type(usage[k]) is int and usage[k] > 0 for k in ("input", "output"))
+            and usage["input"] + usage["output"] <= CONTEXT
+            and usage["output"] <= self.options["num_predict"],
+            "token limit exceeded",
+        )
         return Reply(action, MODEL, usage)

@@ -1,6 +1,6 @@
 # Campaign 1.5 · Investigation in progress
 
-**Hold for experimental registration.** A–C passed. See the [baseline](Docs/Campaign-1.5-Baseline.md) and [ledger](Docs/Phase-Ledger.md#campaign-15). Two builds charged at `9cf13c9c2`. Next run `python3 -m player_sim audit-isolation --offline`, then complete D. No new model calls. Preserve both original archives and the new proof. Never repeat the same assignment.
+**Hold for experimental registration.** A–D passed. See the [baseline](Docs/Campaign-1.5-Baseline.md) and [ledger](Docs/Phase-Ledger.md#campaign-15). Two builds charged at `9cf13c9c2`. Next run `python3 -m player_sim compare --plan plans/pilot-v15.json --dry-run` and commit the prospective contrasts before any new model call. Preserve both original archives and the new proof. Never repeat the same assignment.
 
 ## Campaign 1 · Functional player
 

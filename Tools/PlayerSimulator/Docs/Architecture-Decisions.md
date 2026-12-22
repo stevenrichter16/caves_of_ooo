@@ -105,3 +105,9 @@ Keep new writes under `~/coo-verification/player-simulator-v15/`. Acquire the or
 ## 018 · Independent image and key windows
 
 Resolve the requested viewport directly. Both interests default to 1280×800 on new assignments. Preserve recorded sizes on playback. Request assembly v1 keeps the original combined text and wire format. With zero input history, retained keys are empty even in the saved context. A previous image can remain independently. The turns layout requires the prior picture and at least one input because its assistant message is that input. Reject incompatible combinations before launch. Interest, image dimensions, history, world and sampling assignment are distinct. No diagnostic name is passed through the player API.
+
+## 019 · Separate stimuli, trials and inference reservations
+
+Keep experimental identities, private source mapping and starting state outside the request. Resolve every public packet and hash before exposure. Store the original provider envelope and answer privately. Recompute from the sealed pre-choice evidence when verifying. A probe uses a separate grammar and one stateless call. Its answer never becomes player history. Pair only eligible exposures to the same source, realized start, resolution, interest and sampling seed. Mark exact within-seed duplicates and reuse the response. Preserve missing partners, invalid replies and exclusions. Score by origin before considering repeated samples.
+
+Use one per-campaign append-only capacity journal. Never release forecast allocations to retry a bad result. Individual reservations precede provider calls. A failed attempt, a timing refresh and a disposable probe each consume their own reservation. The pilot deliberately leaves unused capacity.

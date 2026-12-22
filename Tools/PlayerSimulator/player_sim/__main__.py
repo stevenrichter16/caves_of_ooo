@@ -10,9 +10,11 @@ from . import (
     build,
     build_review,
     delivery,
+    design,
     isolation_review,
     mac,
     observer,
+    pilot,
     replay,
     reports,
     resources,
@@ -33,6 +35,11 @@ def parser():
         return p
 
     command("doctor")
+    study = command("pilot")
+    study.add_argument("operation", choices=("fixture", "register", "sample", "verify"))
+    study.add_argument("--group", choices=design.GROUPS)
+    study.add_argument("--offline", action="store_true")
+    study.add_argument("--live-model", action="store_true")
     isolation = command("audit-isolation")
     isolation.add_argument("--offline", required=True, action="store_true")
     isolation.add_argument("--campaign", help="verify the ledger recorded by this campaign")
@@ -88,6 +95,8 @@ def parser():
 
 def execute(a):
     cfg = config(a.config)
+    if a.cmd == "pilot":
+        return pilot.execute(cfg, a)
     if a.cmd == "doctor":
         return dict(
             offline=reports.verify_fixture(),
@@ -138,6 +147,8 @@ def execute(a):
         with exclusive(), resources.allocate(cfg, "c01", resources.ISOLATION) as window:
             return mac.isolate(cfg, window)
     if a.cmd in ("compare", "validate"):
+        if a.cmd == "compare" and a.plan.resolve() == design.PLAN:
+            return design.expand(cfg, read(design.PLAN))
         return reports.compare(a.plan.absolute(), a.cmd == "validate")
     if a.cmd == "report":
         return reports.campaign_report(a.campaign, check=a.check)

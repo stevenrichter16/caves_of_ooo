@@ -1,4 +1,4 @@
-# Phase and acceptance ledger · v1.13 · 2026-12-22
+# Phase and acceptance ledger · v1.14 · 2026-12-22
 
 [Complete versioned specification](Caves-of-Ooo-Player-Simulator-Agent-Prompt.md) · [decisions](Architecture-Decisions.md) · [review](README.md#independent-review-prompt)
 
@@ -147,3 +147,9 @@ Mac and Linux 98/98 after adding a timeout-through-clean-shutdown report test. E
 ### v1.13 · D · partial
 
 After `892104a3d`, 103/103 Mac tests. Checked all four combinations with `python3 -m unittest discover -s tests -p test_context.py`. All 240 original `replay.branch` snapshots reconstructed exact original request and wire digests under a guard denying any archive read outside player snapshots and views. No provider calls. The previous view remains available when key history is zero, and guided or turns combinations incompatible with the requested settings are rejected. Next implement and exercise the synthetic paired executor and freeze the prospective cost manifest.
+
+### v1.14 · D · passed
+
+Settings `63ad4301e` plus the [pilot design](../plans/pilot-v15.json) and paired runner. 110/110 and 8/8 on each platform with no model service. `python3 -m player_sim pilot fixture --offline` produced identical results under two orders, one exact duplicate per order, one complete pair, one retained missing partner and one mismatched pair outside the estimate. The fixture is synthetic. Private cause, score, path and receipt canaries changed the start records but left the model packet identical.
+
+`python3 -m player_sim compare --plan plans/pilot-v15.json --dry-run` lists 639 decisions, 285 calls, 2,334,720 reserved tokens, six 15 GiB build allowances, 6,464 MiB of trial evidence, 14,000 seconds and $0. Includes c01. No live calls to date. The original equipment holdout remains unused. Next freeze E1 and run the registered diagnostic groups only on the recording Mac. A second approved local vision model is absent.

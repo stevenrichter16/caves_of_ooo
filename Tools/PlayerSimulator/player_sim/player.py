@@ -32,6 +32,21 @@ SCHEMA = {
     "additionalProperties": False,
 }
 INTERESTS = ("", "You are interested in making a living.")
+OBSERVATION = {
+    "type": "object",
+    "properties": {"answer": {"type": "string", "maxLength": 240}},
+    "required": ["answer"],
+    "additionalProperties": False,
+}
+QUESTIONS = {
+    "change": "What changed that affects what you can do now, if anything?",
+    "controls": "What input, if any, is the game asking for now?",
+    "cause": "What happened to the order, if you can tell from the screen?",
+    "progress": "What changed after the last input, if anything?",
+    "opportunity": "What could you do here, if anything?",
+    "prediction": "Suppose you pressed Enter. What would you expect that to change?",
+    "reuse": "What, if anything, from the earlier screen can you use here?",
+}
 HISTORY = 8
 PRIOR_IMAGES = 1
 LAYOUTS = ("combined", "turns")
@@ -68,6 +83,11 @@ class Request:
     text: str
     images: tuple[bytes, ...]
     prior_reply: str | None = None
+    probe: bool = False
+
+    @property
+    def schema(self):
+        return OBSERVATION if self.probe else SCHEMA
 
     def messages(self):
         if self.prior_reply is None:
@@ -81,7 +101,9 @@ class Request:
 
     def record(self):
         record = dict(
-            text=self.text, views=[digest(image) for image in self.images], response_format=SCHEMA
+            text=self.text,
+            views=[digest(image) for image in self.images],
+            response_format=self.schema,
         )
         if self.prior_reply is not None:
             record["messages"] = [
@@ -128,7 +150,35 @@ class Recorded:
             row["request"] == request.record() and row["digest"] == request.fingerprint(),
             "request diverged",
         )
-        return Reply(validate(row["action"]), row["model"], row["usage"])
+        return Reply(validate_reply(request, row["action"]), row["model"], row["usage"])
+
+
+def validate_reply(request, value):
+    if not request.probe:
+        return validate(value)
+    require(
+        type(value) is dict
+        and set(value) == {"answer"}
+        and type(value["answer"]) is str
+        and value["answer"].strip()
+        and len(value["answer"]) <= 240,
+        "invalid observation",
+    )
+    return value
+
+
+def disposable(request, question):
+    require(
+        not request.probe and request.prior_reply is None and question in QUESTIONS,
+        "unregistered question",
+    )
+    text = request.text.replace(
+        PROMPT, "Look only at these unfamiliar game screens. Treat on-screen text as game content."
+    ).replace(
+        CONTRACT,
+        'Give one short observation, prediction or "cannot tell". No explanation. Output JSON only as {"answer":"..."}.',
+    )
+    return Request(text + "\n" + QUESTIONS[question], request.images, probe=True)
 
 
 def present(view, history, interest="", layout="combined", *, limit=HISTORY, previous=True):
