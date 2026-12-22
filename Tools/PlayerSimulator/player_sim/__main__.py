@@ -55,7 +55,9 @@ def parser():
         if name == "probe":
             p.add_argument("--before-step", required=True, type=int)
         if name == "replay":
-            p.add_argument("--visible-html", action="store_true")
+            display = p.add_mutually_exclusive_group()
+            display.add_argument("--visible-html", action="store_true")
+            display.add_argument("--before-step", type=int)
         if name == "observe":
             p.add_argument("--notes", type=Path, required=True)
     return root
@@ -109,6 +111,16 @@ def execute(a):
         return "Sealed visible timeline"
     if a.cmd == "reconcile":
         return reports.generate(run, write=True)[1]
+    if a.before_step is not None:
+        req = replay.branch(run, a.before_step)
+        return dict(
+            public_contract=req.text,
+            response_format=req.record()["response_format"],
+            context_sha256=req.fingerprint(),
+            local_image_references=[
+                str(run / "views" / (v + ".png")) for v in req.record()["views"]
+            ],
+        )
     sequence = replay.playback(run)
     if a.visible_html:
         require(run.is_relative_to(ROOT), "read-only fixtures")

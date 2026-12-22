@@ -141,12 +141,24 @@ class Replay(unittest.TestCase):
             with self.assertRaises(Refused):
                 execute(args)
 
+    def test_context_for_review_contains_no_reply_or_future(self):
+        command = parser().parse_args("replay --run r07 --before-step 31 --offline".split())
+        snapshot = execute(command)
+        row = rows(self.run / "calls.jsonl")[0]
+        self.assertEqual(snapshot["public_contract"], row["request"]["text"])
+        self.assertEqual(snapshot["context_sha256"], row["digest"])
+        self.assertEqual(len(snapshot["local_image_references"]), 1)
+        self.assertNotIn("action", snapshot)
+        for hidden in ("dialogue", "payment", "drams", "debt_settled", "investigator", "probe"):
+            self.assertNotIn(hidden, str(snapshot))
+
     def test_examples_are_offline(self):
         commands = [
             "doctor --config configs/local.json",
             "fixtures verify --suite caves",
             "run --scenario opening --profile curious --mode silent --max-decisions 80 --dry-run",
             "replay --run r07 --offline",
+            "replay --run r07 --before-step 31 --offline",
             "probe --run r07 --before-step 31 --offline",
             "compare --plan plans/tally.json --dry-run",
             "report --campaign fixture-demo --offline",
