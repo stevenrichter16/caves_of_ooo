@@ -160,6 +160,8 @@ class Replay(unittest.TestCase):
         row["timing"] = dict(
             launch="private",
             latency=3,
+            pre_dispatch={"sha256": "investigator"},
+            age_at_down=3.77,
             unity_down=1,
             unity_up=1.02,
             ui_before_queue="Input",
@@ -178,6 +180,8 @@ class Replay(unittest.TestCase):
             "investigator/private/done.1",
             "investigator/private/done.2",
             "investigator/private/input.2",
+            "investigator/private/before.2.png",
+            "Observation age at key-down 3.77 s",
             "player/31.json",
             "Water in vessel",
             "20 ms apart",

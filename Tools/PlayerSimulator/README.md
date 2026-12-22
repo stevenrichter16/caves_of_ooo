@@ -73,6 +73,12 @@ The collection command was `python3 -m player_sim well --guided --live-game --li
 
 On a full checkout, `sh Review/worker.sh` copies the [core test runner](../EditModeRunner/README.md) to a fresh directory and keeps its logs. It needs a local .NET SDK with .NET 8 reference packs and the cached NUnit 3.14.0, NUnitLite 3.14.0 and Newtonsoft.Json 13.0.3 packages. NuGet sources are cleared. It compiles the additional investigator tests only into this copy. It never opens Unity or a player. The exit is nonzero if **either** suite has failures. See the [ledger](Docs/Phase-Ledger.md#campaign-15) for two observed failures among the existing tests. Stubs and the runner's deterministic hashing limit comparisons to the Editor.
 
+### Autonomous development starts
+
+The two one-time commands on the recording Mac are `python3 -m player_sim autonomous --assignment a01 --live-game --live-model` and then the same command with `a02`. These are collection commands. Never repeat them to reproduce a result. They use the shared registration and budget. Each start binds the neutral interest, combined request, full-size viewport, sampling base, ordinary world generation and 60-choice ceiling before building. There is no runtime task, seed override or continuation. Repeating a key is permitted. Only after play do the reports flag triples and alternating sequences for inspection.
+
+Use [the public views first](#replay-and-review) and seal observer notes before reconciliation. The reviewed replay provides a private link to the last pre-press capture and its age at key-down. A long response alone does not mean the relevant information went stale.
+
 ### Private Mac setup
 
 Use a clean checkout on macOS Apple Silicon with Xcode command line tools, a licensed Unity 6000.3.4f1 with Mac support in the Hub default location, the pinned Git objects, and a logged-in graphical session. Allow room for new builds, private trials and the model. The runner refuses to attach to an existing player. It creates a separate application, preferences domain and saves for each new life. Initial asset import may take several minutes. All five isolation launches must succeed before live play.

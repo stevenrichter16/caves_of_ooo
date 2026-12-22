@@ -1,6 +1,6 @@
 # Campaign 1.5 · Investigation in progress
 
-**F2 staged.** A–D passed. E has two missing contrasts. Six F1 windows reconciled with limits on the vacancy evidence. Four builds and 125 calls charged. The private g05 origin seals and rubric are fixed. Next run `python3 -m player_sim pilot sample --group g05 --live-model` once after checking capacity. Both independent ordinary starts are still unused.
+**F2 collecting.** A–D passed. E has two missing contrasts. Six F1 windows reconciled with limited vacancy evidence. g05 launched at `e62642566`, four builds used, two still reserved. Check `python3 -m player_sim pilot verify --group g05 --offline` after closure, then seal the independent ratings. The a01 and a02 harness is tested offline. Do not proceed to either live start until g05 is reconciled.
 
 See the [baseline](Docs/Campaign-1.5-Baseline.md), [protocol](Docs/Campaign-1.5-Protocol.md), [findings](Docs/Campaign-1.5-Findings.md) and [ledger](Docs/Phase-Ledger.md#campaign-15). Check `pilot-v15-capacity.jsonl` before any next assignment. Never repeat an assignment, register again or replace evidence.
 

@@ -260,6 +260,28 @@ def link_live(run, facts, records, manifest):
         item["timing"] = evidence
 
 
+def alternations(facts):
+    """Report maximal ABAB sequences. These are flags for a reader, never player inputs."""
+    result = []
+    actions = [f["action"] for f in facts]
+    for i in range(len(actions) - 3):
+        if actions[i] == actions[i + 1] or (i and actions[i - 1] == actions[i + 1]):
+            continue
+        end = i + 2
+        while end < len(actions) and actions[end] == actions[end - 2]:
+            end += 1
+        if end - i >= 4:
+            result.append(
+                dict(
+                    first=facts[i]["step"],
+                    last=facts[end - 1]["step"],
+                    pattern=actions[i : i + 2],
+                    count=end - i,
+                )
+            )
+    return result
+
+
 def diagnostics(run, facts, manifest):
     """Flag repeated choices for review. No judgment about success or intent."""
     calls = rows(run / "calls.jsonl")
@@ -299,6 +321,8 @@ def diagnostics(run, facts, manifest):
         result["layout"] = "turns"
     if "context" in manifest:
         result["context"] = manifest["context"]
+    if "pilot_assignment" in manifest:
+        result["alternations"] = alternations(facts)
     if calls:
         seconds = [r["latency"] for r in calls]
         result.update(

@@ -122,6 +122,19 @@ def diagnostics_report(d, usage):
                 f"{r['tick_advances']} | {r['missing']} |"
             )
         lines.append("")
+    if d.get("alternations"):
+        lines += [
+            "### Alternating inputs",
+            "",
+            "Review movement, menus and feedback before classifying these sequences.",
+            "",
+        ]
+        for item in d["alternations"]:
+            pattern = " ↔ ".join("+".join(a["keys"]) or a["kind"] for a in item["pattern"])
+            lines.append(
+                f"* [Steps {item['first']}–{item['last']}](replay.html#{item['first']}) · {pattern}"
+            )
+        lines.append("")
     return lines
 
 

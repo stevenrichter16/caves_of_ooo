@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from . import (
+    autonomous,
     build,
     build_review,
     delivery,
@@ -40,6 +41,10 @@ def parser():
     study.add_argument("--group", choices=design.GROUPS)
     study.add_argument("--offline", action="store_true")
     study.add_argument("--live-model", action="store_true")
+    start = command("autonomous")
+    start.add_argument("--assignment", choices=autonomous.STARTS, required=True)
+    start.add_argument("--live-game", action="store_true", required=True)
+    start.add_argument("--live-model", action="store_true", required=True)
     timing = command("instruments")
     timing.add_argument("--scripted", required=True, action="store_true")
     timing.add_argument("--live-game", required=True, action="store_true")
@@ -109,6 +114,15 @@ def execute(a):
     cfg = config(a.config)
     if a.cmd == "pilot":
         return pilot.execute(cfg, a)
+    if a.cmd == "autonomous":
+        require(
+            a.live_game
+            and a.live_model
+            and sys.platform == "darwin"
+            and build.unity(cfg).is_file(),
+            "explicit local Unity and model required",
+        )
+        return str(autonomous.run(cfg, a.assignment))
     if a.cmd == "instruments":
         from . import instruments
 

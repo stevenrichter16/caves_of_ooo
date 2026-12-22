@@ -17,6 +17,7 @@ from player_sim import (
     player,
     replay,
     reports,
+    resources,
     session,
     transport,
 )
@@ -116,6 +117,31 @@ class Life(unittest.TestCase):
             plan = session.dry_plan(self.cfg, "curious", 5)
             plan["viewport"] = [320, 180]
             yield plan
+
+    def test_window_charges_every_choice_and_flags_never_change_behavior(self):
+        actions = [
+            dict(kind="tap", keys=[key]) for key in ("X", "X", "X", "Q", "Escape", "Q", "Escape")
+        ]
+        actions.append(dict(kind="stop", keys=[]))
+        with self.environment(iter(actions)) as plan:
+            plan.update(max_decisions=8, pilot_assignment="a01", sampling_seed=50)
+            root = self.parent.parent
+            cap = resources.Allocation(8, 8, 1, 30, 128)
+            with resources.allocate(self.cfg, "a01", cap, root) as window:
+                run = session.play(self.cfg, plan, window=window)
+        observer.seal(run / "observer", replay.playback(run), {})
+        summary, report = reports.generate(run)
+        diagnostics = summary["diagnostics"]
+        self.assertEqual(
+            (diagnostics["repeats"][0]["count"], diagnostics["alternations"][0]["first"]), (3, 4)
+        )
+        self.assertIn("replay.html#4", report)
+        self.assertEqual([r["action"] for r in rows(run / "calls.jsonl")], actions)
+        self.assertEqual(window.calls, 8)
+        self.assertEqual(self.sent, ["capture"] + ["tap"] * 7 + ["quit"])
+        journal = rows(root / "test-canary-capacity.jsonl")
+        self.assertEqual([e["ref"] for e in journal if e["event"] == "call"], [run.name] * 8)
+        self.assertTrue(all("a01" not in r["messages"][0]["content"] for r in self.requests))
 
     def test_life_and_voluntary_stop(self):
         actions = iter(

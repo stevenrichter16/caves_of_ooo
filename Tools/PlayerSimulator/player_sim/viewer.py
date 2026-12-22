@@ -38,6 +38,10 @@ def measurements(row, water):
         duration = timing["unity_up"] - timing["unity_down"]
         lines.append(f"Unity observed key-down and release {duration * 1000:.0f} ms apart.")
         links.append(["Key receipt", raw + f"input.{n}"])
+        if "pre_dispatch" in timing:
+            links.append(["Last view before key-down", raw + f"before.{n}.png"])
+            if "age_at_down" in timing:
+                lines.append(f"Observation age at key-down {timing['age_at_down']:.2f} s.")
     else:
         lines.append("Real-time pause without a key.")
     if row["evidence"] == "unknown":
