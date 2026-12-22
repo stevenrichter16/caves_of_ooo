@@ -778,12 +778,30 @@ existed, so the order-dependence predates this work.
 
 ## W1a — Tier-1 content: Sill's arc, Gantry, Tine (implemented 2026-10-31)
 
+### Later changes to commitment
+
+* Gantry lets you inspect the posted copy before deciding. The registrar
+  records either count immediately. After the next objective update the
+  posted sheet shows the matching seal. Existing rulings stand.
+* An approach with `DecisionReceipt` sets and checks its own done fact.
+  This closes conflicting offers through the normal transaction boundary.
+  Ordered `Read.Amendments` match existing local conditions only on the
+  original posted page. A loose historical copy keeps its original text.
+* Tally's actual marked notice replaces pickup instructions with
+  `Carry.InPackObjective` in the live journal and elder's checklist.
+  An ordinary sealed letter cannot do this. The alternative payment remains.
+  Pickup defaults to Back. A committed choice shows the next report in Q
+  immediately, even before the storylet advances on the next world turn.
+* In Slip the warden explains both outcomes before acceptance. Reading
+  the names settles the job at the next objective check unless the oil
+  has already been handed over. The wall remains readable either way.
+
 **Ships (5 new concerns, 8 in all):**
 
 | Concern | Owner | Approaches | Each leaves behind |
 |---|---|---|---|
 | `sill.tithe` The Bridge Money (after `sill.well`) | Elder | Carry the elder's letter to the Gantry registrar · Read the road-tithe roll at Gantry · Pay 30 drams | a new hand on the roll (prices ×0.98, Gantry hears) · Sill stops paying · Sill paid, still no bridge |
-| `gantry.manifest` The Sixth Crate | Gantry registrar | Read the posted manifest · Countersign the exchange's count | caravans trust Gantry (Tent-Right +5, Concord −3, Wellmeet hears) · the exchange is grateful (prices ×0.95, Concord +5, Tent-Right −5, Wellmeet warns of short counts) |
+| `gantry.manifest` The Sixth Crate | Gantry registrar | Read the posted manifest and vouch for six at the registrar · Countersign the exchange's count | caravans trust Gantry (Tent-Right +5, Concord −3, Wellmeet hears) · the exchange is grateful (prices ×0.95, Concord +5, Tent-Right −5, Wellmeet warns of short counts) |
 | `gantry.cloth` The Torn Guest-Cloth | Tent-Right host | Restore the guest pole (cloak + oak stake) · Supply four starapples | shade under the cloth again (Tent-Right +5, Wellmeet hears) · the guest bowl filled, the cloth still down |
 | `tine.weir` The Gapped Weir | Elder | Restore the weir with 2 lengths of salvaged timber, 2 sound oak or rough field hafts in any mix, and a carried hatchet. Patch with 1 timber or book the Concord for 45 drams. | Perch sold again (merchant keeps 4), prices ×0.97, Sumphold and Sill hear. Concord catch-tax prices ×1.04. |
 | `tine.scribe` The Scribe's Last Copy | Scribe (retired Palimpsest) | Supply three writing ink portions · Read the Felling account at Quillhold | she finishes her copy, gap and all · a new margin, Quillhold hears; she gives her old plaque-wall copy (Codex05) |

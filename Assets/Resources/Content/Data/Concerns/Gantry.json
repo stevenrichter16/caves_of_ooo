@@ -7,18 +7,53 @@
       "Faction": "Villagers",
       "Tier": 1,
       "Title": "The Sixth Crate",
-      "Pitch": "Water's by the post; help yourself. A cloth caravan out of Wellmeet declared six crates. The exchange floor counted five and wants duty on the one that isn't there. I counted six. The sixth is under the drover, who is a guest, and nobody asks a guest to stand before the third day. My copy is posted by the wayboard; read it and back my six. If you'd rather countersign the exchange's five, everyone stops shouting at me, and I'll enter that you did.",
+      "Pitch": "Water's by the post. Wellmeet sent six crates. The Concord counted five. I count the one under the drover, too. Nobody asks a guest to stand before the third day.",
       "Thanks": "Entered, sealed. The shouting has moved down the road.",
       "Approaches": [
         {
           "Id": "read",
           "Kind": "Read",
-          "Label": "Read the posted manifest by the wayboard and back the registrar's count of six.",
-          "Objective": "Read the posted manifest at Gantry",
+          "Label": "Read my copy near the middle of town. Come back and vouch for six to spare the caravan the duty.",
+          "Objective": "Read the manifest near the middle of Gantry, then back six with the registrar",
           "Read": {
             "Document": "gantry-manifest",
-            "Place": "Gantry"
+            "Place": "Gantry",
+            "Amendments": [
+              {
+                "Condition": "Gantry.ManifestEntered",
+                "Text": "Black seal — Six crates entered. No duty owed. The drover may stand."
+              },
+              {
+                "Condition": "Gantry.ShortCountSigned",
+                "Text": "Brown seal — Five crates entered. Duty assessed on one missing crate."
+              }
+            ]
           },
+          "Triggers": [
+            {
+              "Key": "IfFact",
+              "Value": "document_read.gantry-manifest:>=:1"
+            },
+            {
+              "Key": "IfFact",
+              "Value": "concern.gantry.manifest.read.done:>=:1"
+            }
+          ],
+          "OfferRequires": [
+            {
+              "Key": "IfFact",
+              "Value": "document_read.gantry-manifest:>=:1"
+            }
+          ],
+          "Offer": [
+            {
+              "Key": "SetFact",
+              "Value": "concern.gantry.manifest.read.done:1"
+            }
+          ],
+          "OfferText": "Back six. Let the caravan through without duty.",
+          "DecisionReceipt": "Six in black ink. Pass me the seal.",
+          "ReportThanks": "Entered and sealed. I told the drover it was safe to stand. Apparently the crate is comfortable.",
           "Outcome": [
             {
               "Key": "SetPlaceCondition",
@@ -37,8 +72,8 @@
         {
           "Id": "sign",
           "Kind": "Settle",
-          "Label": "Countersign the exchange's count of five. The caravan pays duty on a crate that isn't there.",
-          "Objective": "Countersign the exchange floor's count",
+          "Label": "Countersign the exchange's five here. The caravan pays duty on the missing crate.",
+          "Objective": "Countersign five with Gantry's registrar and charge the caravan duty",
           "Triggers": [
             {
               "Key": "IfFact",
@@ -51,7 +86,9 @@
               "Value": "concern.gantry.manifest.sign.done:1"
             }
           ],
-          "OfferText": "Countersign the exchange's count of five",
+          "OfferText": "Countersign five. Charge the caravan duty.",
+          "DecisionReceipt": "Five in brown ink. Pass me the seal.",
+          "ReportThanks": "The exchange has its five. The shouting has moved down the road.",
           "Outcome": [
             {
               "Key": "SetPlaceCondition",

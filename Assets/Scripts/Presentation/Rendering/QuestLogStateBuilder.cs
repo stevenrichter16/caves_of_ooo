@@ -87,10 +87,18 @@ namespace CavesOfOoo.Rendering
                         if (stage.Objectives != null && stage.Objectives.Count > 0)
                         {
                             var objRows = new List<QuestLogObjectiveRow>(stage.Objectives.Count);
-                            var reading = concern != null && part == StoryletPart.Current
-                                && narrativeState == NarrativeStatePart.Current && stageId == "work"
+                            bool liveWork = concern != null && part == StoryletPart.Current
+                                && narrativeState == NarrativeStatePart.Current && stageId == "work";
+                            var reading = liveWork
                                 ? ConcernConversation.HeldReading(concern, StoryletPart.LocalPlayer) : null;
-                            for (int k = 0; k < stage.Objectives.Count; k++)
+                            // Dialogue can commit an approach before the storylet's next tick.
+                            if (liveWork && ConcernConversation.CommittedWork(concern) is { } committed)
+                            {
+                                string issuer = concern.PersonalGiver ? part.GetClosure(s.QuestId)?.GiverName : null;
+                                string reminder = $"Report to {ConcernConversation.ReturnTo(concern, issuer)} in {concern.Place} after your next turn";
+                                objRows.Add(new QuestLogObjectiveRow(committed.Id, reminder, false, false));
+                            }
+                            else for (int k = 0; k < stage.Objectives.Count; k++)
                             {
                                 var o = stage.Objectives[k];
                                 if (o == null || string.IsNullOrEmpty(o.ID)) continue;
@@ -110,6 +118,8 @@ namespace CavesOfOoo.Rendering
                                 }
 
                                 string text = o.Text;
+                                if (liveWork && !done)
+                                    text = ConcernConversation.InPackObjective(concern, o.ID, StoryletPart.LocalPlayer) ?? text;
                                 if (!done && s.QuestId == StillleafArchiveContent.QuestId && o.ID == "choose"
                                     && part == StoryletPart.Current && narrativeState == NarrativeStatePart.Current)
                                     text = StillleafSaltVault.CustodyReminder(StoryletPart.LocalPlayer) + text;

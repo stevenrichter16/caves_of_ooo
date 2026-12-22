@@ -925,6 +925,12 @@ namespace CavesOfOoo.Tests
             var gantry = Place(GantryZone, "GantryRegistrar", "Merchant"); var registrar = Who(gantry, "GantryRegistrar");
             Assert.IsNull(ConcernConversation.Accept(registrar, player, "gantry.manifest"));
             ReadPlaced(gantry, "gantry-manifest");
+            Tick();
+            Assert.Zero(Approach("gantry.manifest"), "Reading the exchange's evidence is not an endorsement.");
+            Assert.False(Holds(GantryZone, "Gantry.ManifestEntered"));
+            Assert.Zero(PlayerReputation.Get("TentRight"));
+            Assert.Zero(PlayerReputation.Get("SaccharineConcord"));
+            Take(registrar, Status(registrar, "gantry.manifest"), "Back six");
             Tick(); Assert.AreEqual(1, Approach("gantry.manifest"));
             Assert.True(Holds(GantryZone, "Gantry.ManifestEntered")); Assert.False(Holds(GantryZone, "Gantry.ShortCountSigned"));
             Assert.Greater(PlayerReputation.Get("TentRight"), 0); Assert.Less(PlayerReputation.Get("SaccharineConcord"), 0);
@@ -940,12 +946,90 @@ namespace CavesOfOoo.Tests
             double perf = TradeSystem.GetTradePerformance(player);
             var torch = factory.CreateEntity("LongSword"); int before = TradeSystem.GetBuyPrice(torch, perf, Who(gantry, "Merchant"));
             Assert.IsNull(ConcernConversation.Accept(registrar, player, "gantry.manifest"));
+            ReadPlaced(gantry, "gantry-manifest");
+            Tick();
             Take(registrar, Status(registrar, "gantry.manifest"), "Countersign");
             Tick(); Assert.AreEqual(2, Approach("gantry.manifest"));
             Assert.True(Holds(GantryZone, "Gantry.ShortCountSigned"));
             Assert.Less(TradeSystem.GetBuyPrice(torch, perf, Who(gantry, "Merchant")), before, "the exchange is grateful");
             Assert.Less(PlayerReputation.Get("TentRight"), 0, "the cloth remembers");
             StringAssert.Contains("short count", PlaceConsequences.LineFor("Overworld.8.16.0"), "Wellmeet has heard");
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TheManifestNeedsNoEndorsementToReadAndNoReadingToCountersign(bool signFirst)
+        {
+            const string id = "gantry.manifest";
+            var gantry = Place(GantryZone, "GantryRegistrar");
+            var registrar = Who(gantry, "GantryRegistrar");
+            Assert.IsNull(ConcernConversation.Accept(registrar, player, id));
+            var before = Status(registrar, id);
+            Assert.False(before.Choices.Any(c => c.GetAction(ConcernConversation.OfferAction) == id + "|read"));
+            Assert.AreEqual("no_offer", ConcernConversation.TakeOffer(registrar, player, id + "|read"));
+            if (signFirst) Take(registrar, before, "Countersign");
+            ReadPlaced(gantry, "gantry-manifest");
+            Tick();
+            Assert.AreEqual(signFirst ? 2 : 0, Approach(id));
+            if (!signFirst)
+            {
+                Assert.IsNull(ConcernConversation.Refuse(registrar, player, id));
+                Tick();
+                Assert.Zero(Approach(id));
+                Assert.False(ConversationActions.TryExecuteAll(Choice(before, "Countersign").Actions, registrar, player));
+            }
+        }
+
+        [TestCase(true, "six", "No duty")]
+        [TestCase(false, "five", "Duty assessed")]
+        public void OneSignedCountSurvivesContinueAndMarksOnlyThePostedManifest(bool six, string count, string entry)
+        {
+            const string id = "gantry.manifest";
+            var gantry = Place(GantryZone, "GantryRegistrar");
+            var registrar = Who(gantry, "GantryRegistrar");
+            Assert.IsNull(ConcernConversation.Accept(registrar, player, id));
+            var page = Who(gantry, "GantryManifestCopy");
+            var at = gantry.GetEntityCell(page);
+            at.IsVisible = at.Explored = true;
+            Assert.IsNull(ConcernWorld.Amendment(page));
+            ReadPlaced(gantry, "gantry-manifest");
+            var options = Status(registrar, id);
+            var picked = Choice(options, six ? "Back six" : "Countersign");
+            var stale = Choice(options, six ? "Countersign" : "Back six");
+            Assert.AreEqual("", picked.Target);
+            Assert.True(ConversationActions.TryExecuteAll(picked.Actions, registrar, player));
+            Assert.That(ConversationManager.CurrentNode.Text, Does.Contain(count).IgnoreCase.And.Not.Contain("Payment"));
+            Assert.IsNotNull(ConcernConversation.Report(registrar, player, id));
+
+            var world = new Entity { ID = "manifest-test", BlueprintName = "World" };
+            world.AddPart(storylets);
+            world.AddPart(NarrativeStatePart.Current);
+            var loaded = PartRoundTripHelper.RoundTripEntityViaTokenGraph(world, factory);
+            StoryletPart.Current = storylets = loaded.GetPart<StoryletPart>();
+            NarrativeStatePart.Current = loaded.GetPart<NarrativeStatePart>();
+            foreach (var wait in new[] { false, true })
+            {
+                if (wait) Tick();
+                Assert.False(ConversationActions.TryExecuteAll(stale.Actions, registrar, player));
+                Assert.False(ConversationActions.TryExecuteAll(picked.Actions, registrar, player));
+                Assert.IsNotNull(ConcernConversation.Refuse(registrar, player, id));
+            }
+            Assert.AreEqual(six ? 1 : 2, Approach(id));
+            Assert.AreEqual(six, Holds(GantryZone, "Gantry.ManifestEntered"));
+            Assert.AreEqual(!six, Holds(GantryZone, "Gantry.ShortCountSigned"));
+            Assert.AreEqual(200, TradeSystem.GetDrams(player));
+            Assert.IsNull(ConcernConversation.Report(registrar, player, id));
+            Assert.IsNotNull(ConcernConversation.Report(registrar, player, id));
+            Assert.AreEqual(210, TradeSystem.GetDrams(player));
+
+            while (MessageLog.HasPendingAnnouncement) MessageLog.ConsumeAnnouncement();
+            Assert.True(page.GetPart<ReadableDocumentPart>().TryRead(player, gantry));
+            var text = MessageLog.ConsumeAnnouncement();
+            Assert.That(text, Does.Contain(entry).And.Not.Contain("pending"));
+            Assert.That(page.GetPart<ExaminablePart>().BuildWorldExamineLine(gantry, at, player), Does.Contain(entry));
+            var copy = factory.CreateEntity("GantryManifestCopy");
+            Assert.True(gantry.AddEntity(copy, at.X - 1, at.Y));
+            Assert.IsNull(ConcernWorld.Amendment(copy));
         }
 
         [Test] public void TheGuestClothIsRehungOrTheBowlFilled()
@@ -1834,6 +1918,37 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(ClosureState.Refused, storylets.GetClosure(ConcernRegistry.QuestIdFor("tally.account")).State, "and is a clean closure");
         }
 
+        [Test] public void TallyExplainsTheSeparatePickupBeforeTheWalkToSill()
+        {
+            var elder = Who(Place(TallyZone, "Elder"), "Elder");
+            var pitch = ConcernConversation.BuildNode("pitch|" + TallySeedAccount, elder, player);
+            Assert.That(pitch.Text, Does.Contain("about the account again").And.Contain("notice in your pack")
+                .And.Contain("25 drams").And.Contain("prices"));
+            Take(elder, pitch, "I'll see to it");
+            Assert.IsNull(SeedNotice());
+            var rows = QuestLogStateBuilder.Build(storylets).Active
+                .Single(e => e.QuestId == ConcernRegistry.QuestIdFor(TallySeedAccount)).CurrentObjectives;
+            Assert.That(rows.Single(o => o.ObjectiveId == "notice").Text,
+                Does.Contain("Collect the notice from Tally's elder").And.Contain("Sill's farmer"));
+            Assert.That(rows.Single(o => o.ObjectiveId == "settle").Text, Does.Contain("25 drams"));
+            var status = Status(elder, TallySeedAccount);
+            Assert.That(status.Text, Does.Contain("notice in your pack").And.Contain("debt"));
+            Take(elder, status, "I'll carry");
+            var pickedUp = ConversationManager.CurrentNode;
+            Assert.That(pickedUp.Choices.First().Target, Is.EqualTo("Start"), "Confirm after pickup should not pay or abandon.");
+            Assert.True(pickedUp.Choices.Any(c => c.GetAction(ConcernConversation.OfferAction) == TallySeedPayment));
+            string Goal() => QuestLogStateBuilder.Build(storylets).Active
+                .Single(e => e.QuestId == ConcernRegistry.QuestIdFor(TallySeedAccount))
+                .CurrentObjectives.Single(o => o.ObjectiveId == "notice").Text;
+            Assert.That(Goal(), Does.Contain("sealed notice in your pack").And.Not.Contain("Collect"));
+            Assert.That(Status(elder, TallySeedAccount).Text, Does.Contain(Goal()));
+            Assert.NotNull(SeedNotice());
+            Assert.False(Status(elder, TallySeedAccount).Choices.Any(c => c.GetAction(ConcernConversation.IssueCargoAction) == TallySeedNotice));
+            Assert.True(player.GetPart<InventoryPart>().RemoveObject(SeedNotice()));
+            Give("SealedLetter", 1);
+            Assert.That(Goal(), Does.Contain("Collect the notice"), "An unrelated letter cannot stand in for the notice.");
+        }
+
         [Test] public void TallysNoticeReachesTheFarmerAtSill()
         {
             var tally = Place(TallyZone, "Elder"); var factor = Who(tally, "Elder");
@@ -2046,6 +2161,9 @@ namespace CavesOfOoo.Tests
             else
             {
                 Assert.AreEqual(0, TradeSystem.GetDrams(player));
+                var pending = QuestLogStateBuilder.Build(storylets).Active
+                    .Single(e => e.QuestId == ConcernRegistry.QuestIdFor(TallySeedAccount)).CurrentObjectives;
+                Assert.That(pending.Single().Text, Does.Contain("Report").And.Contain("next turn").And.Contain("Tally"));
                 MoveTo(sill);
                 Assert.IsNotNull(ConcernConversation.DeliverCargo(farmer, player, TallySeedNotice));
                 Assert.AreSame(notice, SeedNotice());
@@ -2907,6 +3025,42 @@ namespace CavesOfOoo.Tests
 
             light.Compute(otherZone);
             Assert.AreEqual(otherZone.AmbientLevel, light.GetBrightness(sample.X, sample.Y), 0.0001f);
+        }
+
+        [Test] public void SlipWarnsAboutTheWallBeforeAcceptanceAndInTheActiveJournal()
+        {
+            var (zone, warden) = SlipLampTown();
+            var pitch = ConcernConversation.BuildNode("pitch|" + SlipEast, warden, player);
+            Assert.That(pitch.Text, Does.Contain("Oil or names").And.Contain("our bargain is kept")
+                .And.Contain("lamps stay dark").And.Contain("lamp oil").And.Contain("settled oil"));
+            Assert.That(pitch.Text, Does.Not.Contain("one flask"));
+            Take(warden, pitch, "I'll see to it");
+            Assert.That(Status(warden, SlipEast).Text, Does.Contain("our bargain is kept").And.Contain("lamps stay dark"));
+            var rows = QuestLogStateBuilder.Build(storylets).Active
+                .Single(e => e.QuestId == ConcernRegistry.QuestIdFor(SlipEast)).CurrentObjectives;
+            Assert.That(rows.Single(o => o.ObjectiveId == "names").Text.ToLowerInvariant(),
+                Does.Contain("chalked wall").And.Contain("next turn").And.Contain("dark"));
+            Assert.That(rows.Single(o => o.ObjectiveId == "lamps").Text, Does.Contain("warden").And.Contain("settled oil"));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SlipThanksThePlayerForTheChoiceThatActuallySettledTheJob(bool oilFirst)
+        {
+            var (zone, warden) = SlipLampTown();
+            Give("LampOil", 3);
+            Assert.IsNull(ConcernConversation.Accept(warden, player, SlipEast));
+            ReadPlaced(zone, "slip-eastwall");
+            Assert.Zero(Approach(SlipEast));
+            Assert.True(zone.MoveEntity(player, 11, 10));
+            if (oilFirst) Take(warden, Status(warden, SlipEast), "Hand over 3");
+            Tick();
+            Assert.AreEqual(oilFirst ? 1 : 2, Approach(SlipEast));
+            Assert.AreEqual(oilFirst, Holds(SlipZone, SlipLamps));
+            Assert.AreEqual(!oilFirst, Holds(SlipZone, SlipNames));
+            Assert.AreEqual(oilFirst ? 0 : 3, ConcernItems.CountCarried(player, "LampOil"));
+            var report = ConcernConversation.BuildNode("report|" + SlipEast, warden, player);
+            Assert.That(report.Text, Does.Contain(oilFirst ? "lamps are lit" : "lamps are still dark"));
         }
 
         [Test] public void SlipsEastWallIsReadAloud()

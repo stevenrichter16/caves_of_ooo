@@ -540,3 +540,13 @@ The cue in [the air](Reed/Roam01-homeair.png) connected beautifully to what I sa
 
 * [Ink 44](Revisions/Study1-inkneeded.png) but no vial. [The receipt](Revisions/Study2-shortvial.png) and [row](Revisions/Study2-inklabel.png) now distinguish counter work from spell ink. Gift offers still crowd chat. The [announcement](Revisions/Study2-switchover.png) waited until I finished trading. I lost a command when closing it on the first visit.
 * [Preview](Revisions/Brew1-coldall.png) made an expensive coating optional. The numbers still need inspection. Healing 1 means [1d4](Revisions/Brew2-mendbottle.png) while Stoneskin 1 means one damage prevented. Keep the reagent experiment legible and save exact effect rules for deliberate inspection.
+
+### Reading, deciding and carrying · 5D
+
+* Gantry's [second page](Revisions/Seal3-brownsigned.png) and [Examine](Revisions/Seal3-sealex.png) now agree. I needed the journal to notice that curiosity no longer committed me. [Slip](Revisions/Slip1-branchorlight.png) front-loads the bargain but the wall itself still just says [read](Revisions/Slip1-choosechalk.png). Weigh the risk of a reader returning after a long interruption. A future design should keep mechanical timing in the journal and out of NPC speech.
+* My first [torch](Revisions/Slip1-heldstack.png) had 0 fuel. Both rows said torch until I looked at the details. The second torch was already lit. Knowing this still didn't let me circumvent the town's control of [the east lamps](Revisions/Slip1-lampreads.png).
+
+### The notice · Tally and Sill · 5D
+
+* [Finish text became a 25-dram action](Revisions/Debt3-sealnote.png) as the text finished. The same failure would be an abandonment on a simpler courier job. Back is now first immediately after cargo pickup. [After payment](Revisions/Debt4-secondpaid.png) the journal no longer advertises impossible alternatives while waiting one turn.
+* [Yevven](Revisions/Debt5-farmeryes.png) puts an actual delivery below Farewell and an unrelated job. Two similar well questions lead the list. His marker helped me follow him when he stepped away, but finding G took deliberate scanning. Keep the direct, personal [answer](Revisions/Debt5-farmdelivery.png). Consider moving work in hand above local inquiries.

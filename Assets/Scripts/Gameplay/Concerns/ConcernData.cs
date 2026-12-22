@@ -85,6 +85,9 @@ namespace CavesOfOoo.Concerns
         /// concern is open (e.g. ContractPlaceRepair). Offered as <see cref="OfferText"/>.</summary>
         public List<ConversationParam> Offer = new List<ConversationParam>();
         public string OfferText;
+        /// <summary>A binding decision. Its offer sets DoneFact and shows this receipt until the journal catches up.</summary>
+        public string DecisionReceipt;
+        public bool HasDecisionReceipt => !string.IsNullOrWhiteSpace(DecisionReceipt);
         /// <summary>Availability checked both on showing the offer and when taking it.</summary>
         public List<ConversationParam> OfferRequires = new List<ConversationParam>();
         /// <summary>Kind Supply: a counted hand-over to the owner.</summary>
@@ -134,6 +137,8 @@ namespace CavesOfOoo.Concerns
         public string Item;
         /// <summary>The name the handed-over item carries ("the well keeper's letter").</summary>
         public string ItemName;
+        /// <summary>Replaces collection instructions while the player holds this consignment.</summary>
+        public string InPackObjective;
         /// <summary>The place and resident blueprint that receive it.</summary>
         public string Place;
         public string Recipient;
@@ -190,6 +195,13 @@ namespace CavesOfOoo.Concerns
     }
 
     [Serializable]
+    public class ConcernAmendmentData
+    {
+        public string Condition;
+        public string Text;
+    }
+
+    [Serializable]
     public class ConcernReadData
     {
         /// <summary>A ReadableDocumentCatalog id; its blueprint is what stands in the place.</summary>
@@ -197,6 +209,8 @@ namespace CavesOfOoo.Concerns
         /// <summary>Optional marginal entry on the original, after a ruling at the owner's place.</summary>
         public string AmendmentCondition;
         public string Amendment;
+        /// <summary>Alternative rulings on the original, checked in order before the single amendment.</summary>
+        public List<ConcernAmendmentData> Amendments;
         /// <summary>The place where it stands while the concern is open.</summary>
         public string Place;
     }

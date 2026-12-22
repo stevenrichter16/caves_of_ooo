@@ -29,11 +29,15 @@ namespace CavesOfOoo.Concerns
             var parts = page.ID.Split(':');
             if (parts.Length != 3 || ConcernRegistry.Get(parts[1]) is not { } concern) return null;
             var read = concern.Approaches.Find(a => a.Id == parts[2])?.Read;
-            if (string.IsNullOrEmpty(read?.AmendmentCondition) || read.Document != readable.DocumentId
+            if (read == null || read.Document != readable.DocumentId
                 || ReadableDocumentCatalog.Get(read.Document)?.Blueprint != page.BlueprintName
                 || PlaceSites.ZoneIdOf(read.Place) != zone.ZoneID) return null;
-            return SettlementManager.Current?.HasExistingCondition(PlaceSites.ZoneIdOf(concern.Place), read.AmendmentCondition) == true
-                ? read.Amendment : null;
+            bool Holds(string condition) => !string.IsNullOrEmpty(condition)
+                && SettlementManager.Current?.HasExistingCondition(PlaceSites.ZoneIdOf(concern.Place), condition) == true;
+            if (read.Amendments != null)
+                foreach (var entry in read.Amendments)
+                    if (Holds(entry?.Condition)) return entry.Text;
+            return Holds(read.AmendmentCondition) ? read.Amendment : null;
         }
 
         /// <summary>Set on every foe a Confront approach places: "concern|approach".</summary>

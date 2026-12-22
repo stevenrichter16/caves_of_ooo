@@ -176,15 +176,24 @@ namespace CavesOfOoo.Concerns
         static bool SiteOffer(ConcernApproachData a)
             => a.Offer?.Any(step => step.Key is "ResolveSettlementSite" or "ContractPlaceRepair") == true;
 
+        static bool HasOfferReceipt(ConcernApproachData approach)
+            => approach.HasDecisionReceipt || IsCashSettlement(approach);
+
         // Site repairs already have authoritative world predicates. Other transfers
         // keep a receipt while the journal waits for the next turn.
-        static ConcernApproachData CommittedWork(ConcernData concern, ConcernApproachData except = null)
-            => concern.Approaches.Find(approach => approach != except
-                && (SiteOffer(approach) ? OfferFulfilled(approach, null)
-                    : (approach.HasSupply || approach.HasCarry || IsCashSettlement(approach)) && IsDone(concern, approach)));
+        internal static ConcernApproachData CommittedWork(ConcernData concern, ConcernApproachData except = null)
+            => concern.Approaches.Find(approach =>
+            {
+                if (approach == except) return false;
+                if (SiteOffer(approach)) return OfferFulfilled(approach, null);
+                // A save from before explicit decisions may already be awaiting its report.
+                if (approach.HasDecisionReceipt && SelectedApproach(concern) == approach) return true;
+                return (approach.HasSupply || approach.HasCarry || HasOfferReceipt(approach)) && IsDone(concern, approach);
+            });
 
         static string CommittedWorkRefusal(ConcernApproachData approach)
-            => SiteOffer(approach) ? "already_repaired"
+            => approach.HasDecisionReceipt ? "decision_already_recorded"
+                : SiteOffer(approach) ? "already_repaired"
                 : approach.HasSupply ? "supply_already_received" : approach.HasCarry ? "cargo_already_delivered" : "payment_already_accepted";
 
         internal static string CommittedRepairRefusal(Entity speaker, Entity listener, string place, string site)
@@ -264,7 +273,7 @@ namespace CavesOfOoo.Concerns
             return n;
         }
 
-        static NodeData StatusNode(ConcernData c, Entity speaker, Entity listener)
+        static NodeData StatusNode(ConcernData c, Entity speaker, Entity listener, bool justIssued = false)
         {
             if (c.Id == "tine.weir" && SettlementManager.Current?.WeirContractStatus(TineCompositionPlan.ZoneID,
                 SettlementManager.WeirSiteId) is string booked)
@@ -281,7 +290,8 @@ namespace CavesOfOoo.Concerns
             foreach (var a in c.Approaches)
             {
                 bool done = a == reading || quest?.FinishedObjectives.Contains(a.Id) == true || OfferFulfilled(a, listener);
-                text.Append("\n").Append(done ? "[x] " : "[ ] ").Append(a.Objective);
+                string carriedObjective = !done && a.HasCarry ? InPackObjective(c, a.Id, listener) : null;
+                text.Append("\n").Append(done ? "[x] " : "[ ] ").Append(carriedObjective ?? a.Objective);
                 if (a.HasConfront && ConcernWorld.SiteOf(c.Id, a.Id) != null && !string.IsNullOrEmpty(a.Confront.Site))
                     text.Append(" - ").Append(a.Confront.Site);
                 if (a.HasRestore && PlaceSiteCatalog.Get(c.Place, a.Restore.Site) is PlaceSiteData site)
@@ -312,6 +322,8 @@ namespace CavesOfOoo.Concerns
                 }
             }
             var n = Node("status|" + c.Id, text.ToString());
+            // A second confirm after pickup must not spend money or abandon the job.
+            if (justIssued) n.Choices.Add(Back());
             if (reading != null) n.Choices.Add(Open("[I could report what I read instead.]", "report|" + c.Id));
             foreach (var a in c.Approaches)
             {
@@ -342,11 +354,11 @@ namespace CavesOfOoo.Concerns
             foreach (var a in c.Approaches)
                 if (a.Offer != null && a.Offer.Count > 0 && !string.IsNullOrEmpty(a.OfferText) && !OfferFulfilled(a, listener)
                     && ConversationPredicates.CheckAll(a.OfferRequires, speaker, listener))
-                    n.Choices.Add(new ChoiceData { Text = "[" + a.OfferText + "]", Target = IsCashSettlement(a) ? "" : "Start",
+                    n.Choices.Add(new ChoiceData { Text = "[" + a.OfferText + "]", Target = HasOfferReceipt(a) ? "" : "Start",
                         Actions = new List<ConversationParam> { new ConversationParam { Key = OfferAction, Value = c.Id + "|" + a.Id } } });
             n.Choices.Add(new ChoiceData { Text = "[I'm giving this up. I'm telling you so.]", Target = "",
                 Actions = new List<ConversationParam> { new ConversationParam { Key = RefuseAction, Value = c.Id } } });
-            n.Choices.Add(Back());
+            if (!justIssued) n.Choices.Add(Back());
             return n;
         }
 
@@ -358,7 +370,8 @@ namespace CavesOfOoo.Concerns
             var text = new StringBuilder();
             if (deliveryReply != null) text.Append('"').Append(deliveryReply).Append("\"\n\n");
             text.Append("[x] ").Append(approach.Objective).Append("\n\n")
-                .Append(SiteOffer(approach) ? "Repair complete."
+                .Append(approach.HasDecisionReceipt ? approach.DecisionReceipt
+                    : SiteOffer(approach) ? "Repair complete."
                     : approach.HasSupply ? "Supplies received." : approach.HasCarry ? "Delivery accepted." : "Payment accepted.");
             if (IsCashSettlement(approach))
                 foreach (var alternative in concern.Approaches)
@@ -528,11 +541,11 @@ namespace CavesOfOoo.Concerns
             if (OfferFulfilled(a, listener)) return "already_done";
             if (!ConversationPredicates.CheckAll(a.OfferRequires, speaker, listener)) return "no_offer";
             if (committed != null) return CommittedWorkRefusal(committed);
-            bool cash = IsCashSettlement(a);
-            if (cash && NarrativeStatePart.Current == null) return "missing_narrative_state";
+            bool receipt = HasOfferReceipt(a);
+            if (receipt && NarrativeStatePart.Current == null) return "missing_narrative_state";
             if (!ConversationActions.TryExecuteAll(a.Offer, speaker, listener)) return "offer_refused";
             Record("OfferTaken", speaker, c, a.Id);
-            if (cash && IsDone(c, a)) ConversationManager.CurrentNode = CommittedStatusNode(c, a, speaker, listener);
+            if (receipt && IsDone(c, a)) ConversationManager.CurrentNode = CommittedStatusNode(c, a, speaker, listener);
             return null;
         }
 
@@ -579,6 +592,20 @@ namespace CavesOfOoo.Concerns
             if (speaker?.SpatialZone == null || speaker.SpatialZone != listener?.SpatialZone
                 || !OwnedBy(c, speaker, PlaceOf(speaker))) return null;
             return HeldReading(c, listener);
+        }
+
+        internal static string InPackObjective(ConcernData concern, string objective, Entity bearer)
+        {
+            if (bearer == null) return null;
+            foreach (var approach in concern.Approaches)
+            {
+                var cargo = approach.Carry;
+                if (approach.Id != objective || !approach.HasCarry || string.IsNullOrEmpty(cargo.InPackObjective))
+                    continue;
+                return ConcernItems.FindCargo(bearer, cargo.Item, ConcernItems.CargoKey(concern.Id, objective)) != null
+                    && CommittedWork(concern) == null ? cargo.InPackObjective : null;
+            }
+            return null;
         }
 
         // A bearer may have both routes in hand. Their journal can name the
@@ -859,7 +886,7 @@ namespace CavesOfOoo.Concerns
             if (inventory == null || !inventory.AddObject(item)) return "cannot_carry";
             MessageLog.Add("You take " + a.Carry.ItemName + ".");
             Record("CargoIssued", speaker, c, a.Id);
-            ConversationManager.CurrentNode = StatusNode(c, speaker, listener);
+            ConversationManager.CurrentNode = StatusNode(c, speaker, listener, justIssued: true);
             return null;
         }
 

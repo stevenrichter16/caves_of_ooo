@@ -153,6 +153,13 @@ namespace CavesOfOoo.Concerns
                     CheckActions(a.ReportEffects, aw + "/report", problems);
                     CheckActions(a.Offer, aw + "/offer", problems);
                     CheckPredicates(a.OfferRequires, aw + "/offer", problems);
+                    if (a.HasDecisionReceipt)
+                    {
+                        string fact = DoneFact(c.Id, a.Id);
+                        if (a.Offer?.Exists(p => p?.Key == "SetFact" && p.Value == fact + ":1") != true
+                            || a.Triggers?.Exists(p => p?.Key == "IfFact" && p.Value == fact + ":>=:1") != true)
+                            problems.Add(aw + ": a binding decision must set and check its done fact");
+                    }
                     if ((a.Offer?.Count ?? 0) > 0 && string.IsNullOrWhiteSpace(a.OfferText)) problems.Add(aw + ": an offer needs its text");
                 }
             if (c.Refusal == null || string.IsNullOrWhiteSpace(c.Refusal.Text) || string.IsNullOrWhiteSpace(c.Refusal.Reply))
@@ -208,6 +215,10 @@ namespace CavesOfOoo.Concerns
             {
                 if (string.IsNullOrWhiteSpace(a.Read.Amendment) != string.IsNullOrWhiteSpace(a.Read.AmendmentCondition))
                     problems.Add(aw + ": an amendment needs both the text and its local condition");
+                if (a.Read.Amendments != null)
+                    foreach (var entry in a.Read.Amendments)
+                        if (string.IsNullOrWhiteSpace(entry?.Condition) || string.IsNullOrWhiteSpace(entry.Text))
+                            problems.Add(aw + ": each amendment needs its local condition and text");
                 var doc = ReadableDocumentCatalog.Get(a.Read.Document);
                 if (doc == null) problems.Add(aw + ": unknown document '" + a.Read.Document + "'");
                 else if (!Known(doc.Blueprint)) problems.Add(aw + ": the document's blueprint '" + doc.Blueprint + "' does not exist");
