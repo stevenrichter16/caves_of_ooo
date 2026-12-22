@@ -57,6 +57,7 @@ namespace CavesOfOoo.Core
             if (otherStacker == null) return false;
             if (string.IsNullOrEmpty(ParentEntity.BlueprintName)) return false;
             if (ParentEntity.BlueprintName != other.BlueprintName) return false;
+            if (CompanionLoans.Borrowed(ParentEntity) || CompanionLoans.Borrowed(other)) return false;
             if (ConcernItems.IsConsignment(ParentEntity) || ConcernItems.IsConsignment(other)) return false;
             if (ParentEntity.HasTag("Rentable") || other.HasTag("Rentable")) return false;
             if (!StorageLabels.SameStackLabel(ParentEntity, other)) return false;

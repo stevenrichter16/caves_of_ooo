@@ -95,7 +95,8 @@ namespace CavesOfOoo.Core
         /// <summary>Called after actual movement, so a blocked move keeps the seat.</summary>
         internal static void AfterMovement(Entity actor)
         {
-            if (actor?.HasTag("Player") != true) return;
+            // Older saves can have a follower still seated when recruited.
+            if (actor == null || (!actor.HasTag("Player") && !actor.HasEffect<RecruitedEffect>())) return;
             var sitting = actor.GetPart<StatusEffectsPart>()?.GetEffect<SittingEffect>();
             if (sitting != null && SpatialQuery.Distance(actor.SpatialZone, actor, sitting.Furniture) != 0)
                 actor.RemoveEffect<SittingEffect>();

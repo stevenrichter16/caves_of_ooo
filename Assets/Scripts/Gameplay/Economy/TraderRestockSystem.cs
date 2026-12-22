@@ -175,7 +175,7 @@ namespace CavesOfOoo.Core
             if (salt == null) return false;
             int floor = SaltFloorUnits(trader, salt), held = 0;
             foreach (var item in inv.Objects)
-                if (item != null && item.HasTag(RegionalValue.SaltTag)) held += item.GetPart<StackerPart>()?.StackCount ?? 1;
+                if (item != null && !CompanionLoans.Borrowed(item) && item.HasTag(RegionalValue.SaltTag)) held += item.GetPart<StackerPart>()?.StackCount ?? 1;
             if (held >= floor) return false;
             var stacker = salt.GetPart<StackerPart>();
             if (stacker != null) stacker.StackCount = floor - held;
@@ -213,7 +213,7 @@ namespace CavesOfOoo.Core
             var seen = new HashSet<Entity>();
             foreach (var item in inventory.Objects)
             {
-                if (item == null || !seen.Add(item) || !names.Contains(item.BlueprintName)) continue;
+                if (item == null || CompanionLoans.Borrowed(item) || !seen.Add(item) || !names.Contains(item.BlueprintName)) continue;
                 int count = item.GetPart<StackerPart>()?.StackCount ?? 1;
                 if (count <= 0) continue;
                 if (count >= ShelfLowWaterMark - units) return ShelfLowWaterMark;

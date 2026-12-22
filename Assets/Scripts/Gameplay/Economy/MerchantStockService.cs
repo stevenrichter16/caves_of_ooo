@@ -180,7 +180,7 @@ namespace CavesOfOoo.Core
         internal static string Key(Entity owner, Entity item) => LotKey(owner, item, null);
         internal static string LotKey(Entity owner, Entity item, CommercialLotPart reservation)
         {
-            if (item == null || item.HasTag("NoTrade") || item.GetPart<CommercePart>()?.Value <= 0
+            if (item == null || CompanionLoans.Borrowed(item) || item.HasTag("NoTrade") || item.GetPart<CommercePart>()?.Value <= 0
                 || item.GetPart<CommercePart>() == null || item.GetStatValue("Hitpoints", 1) <= 0) return null;
             return InventoryItemGroups.CaptureMerchantIdentity(owner, new InventoryScreenData.ItemDisplay
             { Item = item, Name = item.GetDisplayName(), Category = "", State = "", StackCount = BarterDeal.Units(item) }, reservation);

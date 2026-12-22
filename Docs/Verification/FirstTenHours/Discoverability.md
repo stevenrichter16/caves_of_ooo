@@ -526,3 +526,8 @@ The cue in [the air](Reed/Roam01-homeair.png) connected beautifully to what I sa
 ### Jet Blast · 5D
 
 * [Jet Blast](Revisions/Sparks-soaksari.png) showed “line 2” despite a visible spread. [Fixed](Revisions/SpellShape-aimjet.png). [The log](Revisions/Sparks-sparksixtwo.png) shows direct bolt damage and shock. It still doesn't itemize everything, including the water strike. Keep the distinction between landed damage and a secondary effect.
+
+### A shop at my elbow · 5D
+
+* [Root on the bed](Revisions/Friend-followermenu.png) offered a clipped meal above buried orders. [Once outside](Revisions/Friend-outsideinn.png) orders and equipment are straightforward. Now nine rows at the person instead of sixty. Giving still means paging through my pack with arrows. The letters shift as items leave. I lent the hatchet by mistake. Try retaining the previous row and showing the recipient on return. Avoid repeating the entire [pack](Revisions/Friend-herstock.png) in the world log.
+* The [aim header](Revisions/Friend2-dismissedhome.png) separated Dismiss from Steam if read carefully. Reopening M moved relative to my last choice. Missing that armed an immediate radius cast. I missed the red flash too. Protect the ability to hurt friends. Test whether showing affected friends before activation helps, especially on a small display.

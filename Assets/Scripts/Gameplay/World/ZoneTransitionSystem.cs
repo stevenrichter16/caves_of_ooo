@@ -208,10 +208,16 @@ namespace CavesOfOoo.Core
         /// next time the player crosses if/when the player passes
         /// through their current zone.</para>
         /// </summary>
-        public static void TransitPartyMembers(Entity leader, Zone oldZone, Zone newZone, int leaderX, int leaderY)
+        public static void TransitPartyMembers(Entity leader, Zone oldZone, Zone newZone, int leaderX, int leaderY,
+            bool fromWorldMap = false)
         {
             var brain = leader?.GetPart<BrainPart>();
-            if (brain?.PartyMembers == null || brain.PartyMembers.Count == 0) return;
+            // The player stays in the turn queue across travel, so the AI
+            // registration pass skips them. Bind even a solo arrival here:
+            // a follower recruited later reads this zone on its first turn.
+            if (brain == null) return;
+            if (newZone?.GetEntityCell(leader) != null) brain.CurrentZone = newZone;
+            if (oldZone == null || oldZone == newZone || brain.PartyMembers == null || brain.PartyMembers.Count == 0) return;
 
             // Snapshot — see method docstring.
             var members = new System.Collections.Generic.List<Entity>(brain.PartyMembers);
@@ -224,19 +230,24 @@ namespace CavesOfOoo.Core
                 var memberBrain = member.GetPart<BrainPart>();
                 if (memberBrain == null) continue;
                 // Only transit followers currently in the OLD zone.
-                if (memberBrain.CurrentZone != oldZone) continue;
+                // A cached departure can outlive a recruitment. The saved
+                // roster alone can't authorize pulling an actor across the map.
+                if (fromWorldMap && (memberBrain.PartyLeader != leader || !brain.PartyMembers.Contains(member))) continue;
+                if (memberBrain.CurrentZone != oldZone || member.SpatialZone != oldZone) continue;
                 if (oldZone.GetEntityCell(member) == null) continue;
 
                 var (mx, my) = FindAdjacentPassableCell(newZone, member, leaderX, leaderY);
                 if (mx < 0)
                 {
                     RecordFootprintArrival(member, oldZone, newZone, mx, my, false, "no-eligible-arrival");
+                    if (leader.HasTag("Player")) MessageLog.Add(member.GetDisplayName() + " couldn't land beside you and stayed behind.");
                     continue;
                 }
 
                 if (!oldZone.TryTransferEntityTo(member, newZone, mx, my))
                 {
                     RecordFootprintArrival(member, oldZone, newZone, mx, my, false, "placement-changed");
+                    if (leader.HasTag("Player")) MessageLog.Add(member.GetDisplayName() + " couldn't land beside you and stayed behind.");
                     continue;
                 }
                 memberBrain.CurrentZone = newZone;

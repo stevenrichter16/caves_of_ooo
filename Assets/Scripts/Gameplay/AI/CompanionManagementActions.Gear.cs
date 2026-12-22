@@ -12,7 +12,8 @@ namespace CavesOfOoo.Core
         const string Equip = "CompanionEquip", Unequip = "CompanionUnequip", Compare = "CompanionCompare";
         static readonly EquipPlanner GearPlanner = new EquipPlanner();
         static bool GearCommand(string command) => Prefix(command, Equip) || Prefix(command, Unequip) || Prefix(command, Compare);
-        static bool Unbound(Entity item) => !SecondExplorationActions.Special(item) && !item.HasPart<RentalPart>() && !item.HasTag("NoDrop");
+        static bool Manageable(Entity actor, Entity follower, Entity item) =>
+            CompanionLoans.CanManage(actor, follower, item) && !SecondExplorationActions.Special(item) && !item.HasPart<RentalPart>() && !item.HasTag("NoDrop");
         static string PlanStamp(EquipPlan plan) => string.Join(",", plan.ClaimedParts.Select(p => p.ID)) + ":"
             + string.Join(",", plan.Displacements.Select(d => d.BodyPart.ID + "=" + Uri.EscapeDataString(d.Item.ID)));
         static string WornStamp(Body body, Entity item) => string.Join(",", body.GetParts().Where(p => p._Equipped == item).Select(p => p.ID));
@@ -23,13 +24,13 @@ namespace CavesOfOoo.Core
             {
                 if (item.GetPart<EquippablePart>() == null) continue;
                 Offer(actions, "compare companion gear: " + item.GetDisplayName(), Choice(Compare, item));
-                if (body?.ParentEntity != follower || !Unbound(item)) continue;
+                if (body?.ParentEntity != follower || !Manageable(actor, follower, item)) continue;
                 if (Supply(follower, item))
                 {
                     foreach (var part in body.GetParts())
                     {
                         var plan = GearPlanner.Build(follower, item, part);
-                        if (!plan.IsValid || plan.Displacements.Any(d => !Unbound(d.Item))) continue;
+                        if (!plan.IsValid || plan.Displacements.Any(d => !Manageable(actor, follower, d.Item))) continue;
                         string old = string.Join(", ", plan.Displacements.Select(d => d.Item).Distinct().Select(e => e.GetDisplayName()));
                         Offer(actions, "equip " + item.GetDisplayName() + " on " + part.GetDisplayName() + (old.Length > 0 ? " (replace " + old + ")" : ""),
                             Choice(Equip, item) + "|" + part.ID + "|" + PlanStamp(plan));
@@ -62,6 +63,7 @@ namespace CavesOfOoo.Core
         {
             var fields = command.Split('|'); var follower = scope.Follower; var body = follower.GetPart<Body>();
             var item = SelectedGear(follower, fields);
+            bool Unbound(Entity piece) => Manageable(scope.Actor, follower, piece);
             if (item == null || !Unbound(item) || body?.ParentEntity != follower || !tx.TryClaim(item, scope.Actor, command)) return false;
             var context = new InventoryContext(follower, scope.Zone);
             if (fields[0] == Equip)
@@ -90,13 +92,14 @@ namespace CavesOfOoo.Core
                 // selected slot and its native owner after all outer callbacks.
                 var placed = expectedPlacement;
                 tx.BeforeCommit(() => scope.Current() && follower.GetPart<Body>() == body && body.GetParts().Contains(part)
-                    && placed != null && part._Equipped == placed && SecondExplorationActions.OwnedExact(follower, placed)
+                    && placed != null && Unbound(placed) && Unbound(item) && plan.Displacements.All(d => Unbound(d.Item))
+                    && part._Equipped == placed && SecondExplorationActions.OwnedExact(follower, placed)
                     && placed.GetPart<PhysicsPart>()?.Equipped == follower && WithinCapacity(context.Inventory, null));
                 return placed != null && part._Equipped == placed;
             }
             if (fields[0] != Unequip || fields.Length != 4 || Supply(follower, item) || WornStamp(body, item) != fields[3]) return false;
             if (!new UnequipCommand(item).Execute(context, tx).Success) return false;
-            tx.BeforeCommit(() => scope.Current() && follower.GetPart<Body>() == body && Supply(follower, item) && WithinCapacity(context.Inventory, null));
+            tx.BeforeCommit(() => scope.Current() && follower.GetPart<Body>() == body && Unbound(item) && Supply(follower, item) && WithinCapacity(context.Inventory, null));
             return true;
         }
     }

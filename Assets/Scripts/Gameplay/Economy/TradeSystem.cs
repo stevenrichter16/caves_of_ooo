@@ -514,6 +514,7 @@ namespace CavesOfOoo.Core
 
         internal static bool AllowsTraderItem(Entity trader, Entity item, bool fromTrader)
         {
+            if (CompanionLoans.Borrowed(item)) return false;
             if (trader == null) return true;
             foreach (var part in trader.Parts)
                 if (part.ParentEntity == trader && part is ITraderStockPolicy policy && !policy.AllowsTrade(item, fromTrader)) return false;

@@ -139,6 +139,8 @@ namespace CavesOfOoo.Core
 
             // Add as new entry (or remaining count if partial merge)
             Objects.Add(item);
+            // A dropped loan can enter a different pack, e.g. after a death.
+            CompanionLoans.EndIfTransferred(item, ParentEntity);
             recipient = item;
             var physics = item.GetPart<PhysicsPart>();
             if (physics != null)

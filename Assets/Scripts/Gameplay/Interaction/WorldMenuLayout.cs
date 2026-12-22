@@ -22,10 +22,14 @@ namespace CavesOfOoo.Core
         public const string FuelFire = "fuel fire";
         public const string DryGear = "dry gear";
         public const string Carried = "use a carried item";
+        const string Give = "give to companion";
+        const string Retrieve = "retrieve from companion";
+        const string Gear = "companion gear";
 
         internal static bool IsMenuGroup(string heading) =>
             heading is Process or DistilBrine or LacquerGear or SetBowerSign or Brew or PickupPlan or ArrangePickup or PumpLiquid
-                or ManageStill or ManageBox or ManageFitting or FuelFire or DryGear or Carried or PorterMeal;
+                or ManageStill or ManageBox or ManageFitting or FuelFire or DryGear or Carried or PorterMeal
+                or Give or Retrieve or Gear;
 
         internal static bool IsCampStill(Entity target) =>
             target?.GetPart<PackableFixturePart>() is { Kind: CampKinds.Still }
@@ -53,6 +57,14 @@ namespace CavesOfOoo.Core
                 GroupRepeatedRows(rows, management, ArrangePickup);
                 GroupRepeatedRows(rows, management, PumpLiquid);
                 GroupRepeatedRows(rows, management, ManageFitting);
+                if (target?.HasEffect<RecruitedEffect>() == true)
+                {
+                    GroupRepeatedRows(rows, management, Give);
+                    GroupRepeatedRows(rows, management, Retrieve);
+                    // One item may have multiple legal slots. Keep its direct choices.
+                    if (rows.Count(row => row.Command?.StartsWith("CompanionCompare|", StringComparison.Ordinal) == true) > 1)
+                        GroupRepeatedRows(rows, management, Gear);
+                }
                 if (stillRecipes.Count > 0)
                 {
                     int brew = rows.FindLastIndex(row => row.Name is "Brew" or "BrewBatch");
@@ -143,6 +155,11 @@ namespace CavesOfOoo.Core
                         && (heading != Carried || !IsCampStill(target) || !IsReadyStillRecipe(row))).ToList();
             }
             if (heading == Process) CombineBakeDestinations(rows);
+            else if (heading is Give or Retrieve or Gear)
+            {
+                if (cell == null || !cell.Occupants.Contains(target)) rows.Clear();
+                else NameCompanionChoices(rows, heading, heading == Give ? actor : target);
+            }
             else NameItemChoices(rows);
             rows.Add(new InventoryAction("ToolGroupBack", "<< back", WorldInteractionSystem.ToolGroupBackPrefix + heading, '\0', 0));
             return rows;
@@ -192,6 +209,26 @@ namespace CavesOfOoo.Core
                 var fire = row.VisibleWorldTarget ?? cell.Occupants.FirstOrDefault(owner =>
                     owner.HasEffect<BurningEffect>() && CookingService.CookAt(cell.ParentZone, owner) == row.Command);
                 if (fire != null) row.WorldMenuItemAside += " · " + fire.GetDisplayName();
+            }
+        }
+
+        // Keep command, quantity, gear slot and paid dispatch on the original
+        // rows. In a transfer list the heading already says who gets the stack.
+        private static void NameCompanionChoices(List<InventoryAction> rows, string heading, Entity owner)
+        {
+            if (heading != Gear)
+                foreach (var row in rows)
+                {
+                    string[] fields = row.Command.Split('|');
+                    if (fields.Length != 3 || WorldResourceActions.ExactCarried(owner, fields[1]) is not Entity item) continue;
+                    if (string.IsNullOrEmpty(row.Hint)) row.Hint = row.Display;
+                    row.Display = StorageLabels.WithMark(item, item.GetDisplayName());
+                }
+            foreach (var ties in rows.GroupBy(row => row.Display).Where(group => group.Skip(1).Any()))
+            {
+                int number = 0;
+                foreach (var row in ties.OrderBy(r => r.Command, StringComparer.Ordinal))
+                    row.WorldMenuAside = $"#{++number}";
             }
         }
 
@@ -273,6 +310,14 @@ namespace CavesOfOoo.Core
         {
             if (management == ManageBox && IsBoxWork(row)) return null;
             if (row.Via != null || WorldInteractionSystem.IsToolGroupCommand(row.Command)) return Carried;
+            if (row.Command?.StartsWith("Companion", StringComparison.Ordinal) == true)
+            {
+                if (row.Command.StartsWith("CompanionGive|", StringComparison.Ordinal)) return Give;
+                if (row.Command.StartsWith("CompanionTake|", StringComparison.Ordinal)) return Retrieve;
+                if (row.Command.StartsWith("CompanionCompare|", StringComparison.Ordinal)
+                    || row.Command.StartsWith("CompanionEquip|", StringComparison.Ordinal)
+                    || row.Command.StartsWith("CompanionUnequip|", StringComparison.Ordinal)) return Gear;
+            }
             if (row.Name is "TakeUpFixture" or "MoveFixture" or "HandOverFixture" or "NameCamp")
                 return management;
             if (row.Name is "PlanFieldPickup" or "ClearFieldPickup" or "SetPickupGuard" or "MoveBookedPickup") return PickupPlan;
@@ -297,14 +342,18 @@ namespace CavesOfOoo.Core
         {
             bool InSection(InventoryAction row) => Section(row, management) == heading;
             int first = rows.FindIndex(InSection);
-            if (first < 0 || rows.Count(row => InSection(row) && (countDisabled || !row.IsDisabled)) < 2) return;
+            if (first < 0) return;
+            int count = rows.Count(row => InSection(row) && (countDisabled || !row.IsDisabled));
+            if (count < 2) return;
             // A private bed can name the camp, but like a wall it cannot be handed over.
             string hint = GroupHint(heading);
             if (heading == ManageFitting && !rows.Any(row => InSection(row) && row.Name == "HandOverFixture"))
                 hint = rows.Any(row => InSection(row) && row.Name == "NameCamp")
                     ? "Take it up, move it, or name this camp." : "Take it up or move it.";
             rows.RemoveAll(InSection);
-            rows.Insert(first, Group(heading, hint));
+            var group = Group(heading, hint);
+            if (heading is Give or Retrieve or Gear) group.Display = $"{heading} ({count}) >>";
+            rows.Insert(first, group);
         }
 
         private static List<InventoryAction> BenchGroupMembers(List<InventoryAction> rows, string heading)
@@ -329,6 +378,9 @@ namespace CavesOfOoo.Core
 
         private static string GroupHint(string heading) => heading switch
         {
+            Give => "Choose a whole stack from your pack.",
+            Retrieve => "Choose a whole stack to take back.",
+            Gear => "Compare equipment or change what your companion wears.",
             FuelFire => "Choose which fuel to add and how much.",
             DistilBrine => "Choose the flasks and whether to keep the brine crust.",
             LacquerGear => "Each tier uses one pitchpod resin and adds one armor while worn.",

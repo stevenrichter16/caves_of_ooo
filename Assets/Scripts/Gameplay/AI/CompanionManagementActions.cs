@@ -5,6 +5,58 @@ using CavesOfOoo.Core.Inventory;
 
 namespace CavesOfOoo.Core
 {
+    // A recruit's trading inventory also contains consignments and worn gear.
+    // Loan identity lives on the supplied item. Stack splits inherit Properties,
+    // and neither a new party leader nor a new sale inherits the original loan.
+    internal static class CompanionLoans
+    {
+        const string Borrower = "CompanionLoan.Borrower";
+        const string Lender = "CompanionLoan.Lender";
+
+        internal static bool KeepsStock(Entity owner) =>
+            owner.HasPart<TraderPart>() || owner.HasPart<MerchantStockPart>() || owner.HasPart<EarnedStockPart>()
+            || !string.IsNullOrEmpty(owner.GetProperty(TraderRestockSystem.ShopStockTableProp))
+            || !string.IsNullOrEmpty(owner.GetPart<ConversationPart>()?.ConversationID);
+
+        internal static bool Borrowed(Entity item) => item?.GetProperty(Borrower) != null;
+
+        internal static bool CanManage(Entity actor, Entity owner, Entity item) =>
+            Borrowed(item) ? item.GetProperty(Borrower) == owner.ID && item.GetProperty(Lender) == actor.ID
+                : !KeepsStock(owner);
+
+        internal static void EndIfTransferred(Entity item, Entity recipient)
+        {
+            if (Borrowed(item) && item.GetProperty(Borrower) != recipient?.ID)
+                Set(item, null, null);
+        }
+
+        static void Set(Entity item, string borrower, string lender)
+        {
+            if (borrower == null)
+            {
+                item.Properties.Remove(Borrower);
+                item.Properties.Remove(Lender);
+                return;
+            }
+            item.Properties[Borrower] = borrower;
+            item.Properties[Lender] = lender;
+        }
+
+        internal static bool Transfer(Entity actor, Entity owner, Entity item, bool giving, InventoryTransaction tx)
+        {
+            bool stock = KeepsStock(owner);
+            if (giving ? Borrowed(item) : !CanManage(actor, owner, item)) return false;
+            string priorOwner = item.GetProperty(Borrower), priorLender = item.GetProperty(Lender);
+            string borrower = giving && stock ? owner.ID : null;
+            string lender = giving && stock ? actor.ID : null;
+            if (giving && stock && (string.IsNullOrEmpty(borrower) || string.IsNullOrEmpty(lender))) return false;
+            tx.Do(() => Set(item, borrower, lender), () => Set(item, priorOwner, priorLender));
+            tx.BeforeCommit(() => KeepsStock(owner) == stock && item.GetProperty(Borrower) == borrower
+                && item.GetProperty(Lender) == lender);
+            return true;
+        }
+    }
+
     /// <summary>Local, explicit management of an exact current recruit. Mutating
     /// commands join the caller's inventory receipt; input pays only on commit.
     /// Whole selected stacks retain their identity rather than merging invisibly.</summary>
@@ -35,7 +87,7 @@ namespace CavesOfOoo.Core
                 foreach (var item in actor.GetPart<InventoryPart>().Objects.ToArray())
                     if (Supply(actor, item)) Offer(actions, "give whole stack: " + item.GetDisplayName(), Choice(Give, item));
                 foreach (var item in follower.GetPart<InventoryPart>().Objects.ToArray())
-                    if (Supply(follower, item)) Offer(actions, "retrieve whole stack: " + item.GetDisplayName(), Choice(Take, item));
+                    if (Supply(follower, item) && CompanionLoans.CanManage(actor, follower, item)) Offer(actions, "retrieve whole stack: " + item.GetDisplayName(), Choice(Take, item));
                 OfferGear(actor, follower, actions);
                 if (AsideCell(actor, follower, zone) != null) Offer(actions, "ask companion to step aside", StepAsideCommand);
                 return true;
@@ -74,6 +126,7 @@ namespace CavesOfOoo.Core
             if (!Supply(from, item) || Units(item) != quantity || !tx.TryClaim(item, scope.Actor, command)) return false;
             var source = from.GetPart<InventoryPart>(); var destination = to.GetPart<InventoryPart>();
             if (destination.Objects.Any(x => x == item || x?.ID == item.ID) || !WithinCapacity(destination, item)) return false;
+            if (!CompanionLoans.Transfer(scope.Actor, scope.Follower, item, giving, tx)) return false;
             var beforeSource = InventoryTransferSnapshot.Capture(source, item);
             var beforeDestination = InventoryTransferSnapshot.Capture(destination, item);
             tx.Do(null, beforeSource.Restore); tx.Do(null, beforeDestination.Restore);
@@ -81,7 +134,7 @@ namespace CavesOfOoo.Core
             if (!moved || !beforeSource.ClaimChanges(tx, scope.Actor, command) || !beforeDestination.ClaimChanges(tx, scope.Actor, command)) return false;
             tx.BeforeCommit(() => scope.Current() && Supply(to, item) && Units(item) == quantity
                 && !source.Objects.Contains(item) && WithinCapacity(destination, null));
-            tx.AfterCommit(() => MessageLog.Add((giving ? "You give " : "You retrieve ") + item.GetDisplayName()
+            tx.AfterCommit(() => MessageLog.Add((giving ? CompanionLoans.Borrowed(item) ? "You lend " : "You give " : "You retrieve ") + item.GetDisplayName()
                 + (giving ? " to " : " from ") + scope.Follower.GetDisplayName() + "."));
             return true;
         }
@@ -101,9 +154,12 @@ namespace CavesOfOoo.Core
             var lines = new List<string> { scope.Follower.GetDisplayName() + " — companion pack", "",
                 "Carried weight (including equipment): " + pack.GetCarriedWeight() + ". Strength allowance (soft limit): " + pack.GetMaxCarryWeight() + ".",
                 "Hard pack limit: " + (pack.MaxWeight < 0 ? "none" : pack.MaxWeight.ToString()) + ".",
-                "Transfer choices move the complete selected stack. Equipped and bound items cannot be retrieved.", "", "Carried:" };
+                CompanionLoans.KeepsStock(scope.Follower)
+                    ? "Shop goods are for sale. You can equip and take back what you lend. Collect it before parting."
+                    : "Transfer choices move the complete selected stack. Equipped and bound items cannot be retrieved.", "", "Carried:" };
             if (carried.Length == 0) lines.Add("(empty)");
-            foreach (var item in carried) lines.Add("- " + item.GetDisplayName() + " [" + Units(item) + "]" + (Supply(scope.Follower, item) ? "" : " (not transferable)"));
+            foreach (var item in carried) lines.Add("- " + item.GetDisplayName() + " [" + Units(item) + "]" + (Supply(scope.Follower, item) && CompanionLoans.CanManage(scope.Actor, scope.Follower, item)
+                    ? CompanionLoans.Borrowed(item) ? " (on loan)" : "" : " (not transferable)"));
             lines.Add(""); lines.Add("Equipment:");
             if (worn.Length == 0) lines.Add("(none)");
             var body = scope.Follower.GetPart<Body>();

@@ -219,6 +219,20 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(1, CountDiag("SkillRejected", "target_hostile"));
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void RecruitmentExplainsDistrustOnlyToTheActingPlayer(bool player)
+        {
+            var (actor, target, zone, recruit) = MakeFixture();
+            if (player) actor.SetTag("Player");
+            target.GetPart<BrainPart>().PersonalEnemies.Add(actor);
+            MessageLog.Clear();
+
+            Assert.False(recruit.OnCommand(Ctx(actor, zone)));
+            Assert.AreEqual(player, MessageLog.GetMessages().Exists(m => m.Contains("mistrust")));
+            Assert.IsNull(target.GetEffect<RecruitedEffect>());
+        }
+
         [Test]
         public void TargetHostile_FromDefenderGrudge_EmitsRejected_TargetHostile()
         {
