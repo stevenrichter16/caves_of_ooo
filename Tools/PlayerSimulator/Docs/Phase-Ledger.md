@@ -365,3 +365,9 @@ All 190 tests and ten dry checks passed at the life-runner checkpoint. Thirty-fi
 ### v4.10 · Static review fixed before inference
 
 Added the sealed observer rubric for independent questions and counts by paired context. The full synthetic allocation checks 21 masked questions, a rejected incomplete grade, immutable ratings and 18 paired action opportunities per two arms. No responses from this investigation were available during design. Storage and charging rules remain the same.
+
+### v4.11 · Diagnostic contrast rejected before registration
+
+One independent diagnostic at `935ee9f8a`. The interaction prompt first appeared without an earlier direction line. The last pre-key view had no opening reminder. All eight adjacent pairs of native renders after the prompt had exactly zero changed RGB pixels, including within the world region. An unchanged screen cannot verify the effect of motion. The private outcome preserves the failed match. Exclude all 18 controlled silent choices and nine related questions. No second world, seed replacement, constructed stimulus or model answer. The original natural rain and timber probes remain eligible.
+
+A repeat offline check now reports two units verified before removal and nine private prior joins. The diagnostic retirement reduced measured study bytes by 6,775,635,840 to 65,868,032. The measured free space change was +5,756,473,344 bytes. All 190 tests and ten dry checks passed at `f769f99fe`. All six local model objects matched their manifest byte counts and hashes, including the 8B Q4_K_M weights and projector. Zero calls and no expenditure before freezing the remaining 102 unique static draw IDs.
