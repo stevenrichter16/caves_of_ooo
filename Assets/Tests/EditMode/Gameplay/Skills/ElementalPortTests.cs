@@ -146,6 +146,28 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void ArcBoltDelayedKillRewardsCaster()
+        {
+            var zone = new Zone("Z");
+            var caster = Caster(zone, 5, 5);
+            Learn<Galvanism_ArcBolt>(caster);
+            caster.Statistics["Experience"] = new Stat { Owner = caster, Name = "Experience", Max = 1000 };
+            var target = MarlbackScrabbler(zone, 7, 5, hp: 30);
+            target.Statistics["XPValue"] = new Stat { Owner = target, Name = "XPValue", BaseValue = 20, Max = 100 };
+            var witness = new FiftyCombatStatusTests.DeathWitness();
+            target.AddPart(witness);
+            var (handled, _) = Cast(caster, zone, "CommandArcBolt", dx: 1);
+            Assert.True(handled);
+            Assert.True(target.HasEffect<ElectrifiedEffect>());
+            CombatSystem.ApplyDamage(target, target.GetStatValue("Hitpoints") - 1, null, zone);
+            Assert.Zero(caster.GetStatValue("Experience"));
+            FiftyCombatStatusTests.Tick(target, zone, "BeginTakeAction");
+            Assert.AreEqual(1, witness.Deaths);
+            Assert.AreSame(caster, witness.Killer);
+            Assert.AreEqual(20, caster.GetStatValue("Experience"));
+        }
+
+        [Test]
         public void ArcBolt_ElectrifiesTheStruckCreature()
         {
             var zone = new Zone("Z");

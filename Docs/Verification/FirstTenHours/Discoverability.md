@@ -518,3 +518,7 @@ The cue in [the air](Reed/Roam01-homeair.png) connected beautifully to what I sa
 
 * [Cone](Contrasts/Cairn-frostlines.png), [line in HUD](Contrasts/Cairn-frostthree.png), [failure to connect](Contrasts/Cairn-brittleice.png). The failed aim cost no cooldown. The next step cost eight health. A [successful hit](Contrasts/Cairn-castfirst.png) also sounded like failure. Look showed [six damage](Contrasts/Cairn-noharm.png). A [brittle hound](Contrasts/Cairn-houndaim.png) died with [“nothing was brittle”](Contrasts/Cairn-glassice.png). [Rites](Contrasts/Cairn-cairnrites.png) in X explains marks generally but doesn't name what primes this spell in the aiming moment.
 * [World map](Contrasts/Cairn-stepmarsh.png) let Enter start Vault. I cancelled, then descended with Shift+period. A [tree](Contrasts/Cairn-trapcry.png) also disappeared under directional movement while the log covered an offscreen fight.
+
+### Reading spell outcomes · 5D
+
+* The hit now gives [the amount](Revisions/Crunch-clearhit.png) and a miss says [no target](Revisions/Crunch-sparingink.png). The [aiming summary](Revisions/Crunch-angleagain.png) still calls the cone a line. Melee practice can push the spell line out of a small log. Keep detail in M.

@@ -10,7 +10,7 @@
 
 **PASS · Phase 4** · [Sidelight and gate evidence](Sidelight.md), Assets df2710484db6d442327efcbb2aab0e7826fa85ac on 4b3c75a38634d4838e74fc7bced8dbdb04b636a3. N → Duelist. Shift+comma, west, Shift+period. Look for a gate, a rack and someone doing a round at Sill. If the shop is working, compare keeping food and offering it. Or ask about the well.
 
-**REWORK · Phase 5C** · Sidelight. [Brinna](Reed.md) · [Recall](Intentions.md) · [Independent agent](Guest.md) · [Contrasts](Contrasts.md). 10:00:01 active, Hurler 246653713, ReedBG at 130920. 5C done, CairnC 304295108 at 3400. Start 5D with earned before states and high-impact problems. Keep audio muted. 5D and release gate pending.
+**REWORK · Phase 5D** · [Review and replays](Revisions.md) · Sidelight [long life](Reed.md) · [Recall](Intentions.md) · [Guest](Guest.md) · [Contrasts](Contrasts.md). Hurler 246653713, ReedBG at 130920, 10:00:01 active. 5A–C done. Rime earned replays complete. Next correct the aim hint and play a fresh Arc Bolt finish, then follow and custody. Keep audio muted. Release gate pending.
 
 | Journey | Ordinary informed exploration | Guided play | Controlled | Automated | Unverified |
 |---|---|---|---|---|---|

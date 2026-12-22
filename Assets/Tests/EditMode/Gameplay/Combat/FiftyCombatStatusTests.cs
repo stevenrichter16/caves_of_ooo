@@ -53,6 +53,61 @@ namespace CavesOfOoo.Tests
             var restoredSource=source.GetValue(restored) as Entity; Assert.NotNull(restoredSource); Assert.AreEqual(first.ID,restoredSource.ID);
             Assert.AreNotSame(first,restoredSource); Assert.AreSame(loaded,restored.Owner);
         }
+        [TestCase(true)]
+        [TestCase(false)]
+        public void LethalChargeKeepsItsFirstSourceThroughRefreshAndSave(bool sourced)
+        {
+            var zone = new Zone();
+            var first = F.Owner(creature: true);
+            var victim = F.Owner(creature: true);
+            victim.GetStat("Hitpoints").BaseValue = 3;
+            Assert.True(victim.ApplyEffect(new ElectrifiedEffect(), sourced ? first : null, zone));
+            Assert.True(victim.ApplyEffect(new ElectrifiedEffect(2), F.Owner(creature: true), zone));
+
+            var restored = PartRoundTripHelper.RoundTripEntityViaTokenGraph(victim);
+            F.Place(zone, restored, 8, 8);
+            Assert.AreEqual(2f, restored.GetEffect<ElectrifiedEffect>().Charge);
+            var witness = new DeathWitness();
+            restored.AddPart(witness);
+            Tick(restored, zone, "BeginTakeAction");
+            Assert.AreEqual(1, witness.Deaths);
+            Assert.AreEqual(sourced ? first.ID : null, witness.Killer?.ID);
+            Assert.AreNotSame(first, witness.Killer);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void ConductorsPassOnTheOriginalChargeWithoutTakingCredit(bool sourced)
+        {
+            var zone = new Zone();
+            var caster = F.Owner(creature: true);
+            var metal = F.Owner();
+            var bystander = F.Owner(creature: true);
+            var victim = F.Owner(creature: true);
+            bystander.SetTag("Player");
+            bystander.Statistics["Experience"] = new Stat { Owner = bystander, Name = "Experience", Max = 1000 };
+            victim.Statistics["XPValue"] = new Stat { Owner = victim, Name = "XPValue", BaseValue = 7, Max = 100 };
+            victim.GetStat("Hitpoints").BaseValue = 1;
+            foreach (var conductor in new[] { metal, bystander, victim })
+                conductor.AddPart(new MaterialPart { MaterialTagsRaw = "Metal", Conductivity = 100 });
+            F.Place(zone, caster, 5, 10);
+            F.Place(zone, metal, 10, 10);
+            F.Place(zone, bystander, 11, 10);
+            F.Place(zone, victim, 12, 10);
+            var witness = new DeathWitness();
+            victim.AddPart(witness);
+
+            Assert.True(metal.ApplyEffect(new ElectrifiedEffect(), sourced ? caster : null, zone));
+            Tick(metal, zone);
+            Assert.True(bystander.HasEffect<ElectrifiedEffect>());
+            Tick(bystander, zone);
+            Assert.True(victim.HasEffect<ElectrifiedEffect>());
+            Tick(victim, zone, "BeginTakeAction");
+            Assert.AreEqual(1, witness.Deaths);
+            Assert.AreSame(sourced ? caster : null, witness.Killer);
+            Assert.Zero(bystander.GetStatValue("Experience"));
+        }
+
         [TestCase("1d2","1d10","1d10")] [TestCase("1d10","1d2","1d10")]
         [TestCase("2d4","1d9","2d4")] [TestCase("1d1+8","1d10","1d1+8")]
         [TestCase("1d4+9","2d6","1d4+9")] [TestCase("1d4","zzz","1d4")]

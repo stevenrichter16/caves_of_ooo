@@ -275,6 +275,38 @@ namespace CavesOfOoo.Tests
             Assert.IsTrue(target.GetPart<StatusEffectsPart>().HasEffect<ShatterArmorEffect>());
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ShatteredRime_ReportsDamageSeparatelyFromMarks(bool wet)
+        {
+            var zone = new Zone();
+            var rite = Caster<CavesOfOoo.Skills.Rites_ShatteredRime>(zone, 10, 10, out var caster);
+            caster.Tags["Player"] = "";
+            var centre = Creature(zone, "centre", 12, 10);
+            var flank = Creature(zone, "flank", 12, 11);
+            if (wet) centre.ApplyEffect(new WetEffect(1f), caster, zone);
+
+            Assert.IsTrue(rite.Cast(zone, 1, 0));
+
+            int dealt = 800 - centre.GetStatValue("Hitpoints") - flank.GetStatValue("Hitpoints");
+            if (wet) Assert.Greater(dealt, 12);
+            else Assert.AreEqual(12, dealt);
+            string line = MessageLog.GetMessages().FindLast(m => m.Contains("rime"));
+            StringAssert.Contains(dealt + " damage", line);
+            StringAssert.DoesNotContain("nothing was brittle", line);
+            Assert.AreEqual(wet, line.Contains("1 mark"));
+        }
+
+        [Test]
+        public void ShatteredRime_EmptyConeDoesNotImplyAMissingStatus()
+        {
+            var zone = new Zone();
+            var rite = Caster<CavesOfOoo.Skills.Rites_ShatteredRime>(zone, 10, 10, out var caster);
+            caster.Tags["Player"] = "";
+            Assert.IsFalse(rite.Cast(zone, 1, 0));
+            StringAssert.Contains("no target", MessageLog.GetLast());
+        }
+
         [Test]
         public void ShatteredRime_IsACone_AndCatchesAClump()
         {

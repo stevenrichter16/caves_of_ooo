@@ -111,11 +111,10 @@ Does not require a Performance section.
   which bypasses HeatResistance (a separate bug discovered while
   reading this file). NOT fixed in this commit — flag as a 🟡 finding
   for the upcoming tonic-content review.
-- ⚪ Lightning damage source argument: passing `null`
-  (no killer attribution). For a tonic the player threw, the player IS
-  technically the source — but `IgnitionSource`-style attribution
-  introduces complexity (effect needs to remember who applied it).
-  BurningEffect does pass `IgnitionSource`; do the same here.
+- Follow-up, first ten hours. The original source now receives credit for
+  lethal shock, including throws and conductive chains. Refreshes preserve
+  the first charge's source. Ambient charge and old saves with no recorded
+  source grant no kill credit. A conductor still anchors propagation.
 
 ## Implementation log
 

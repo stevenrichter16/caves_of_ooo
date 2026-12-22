@@ -182,6 +182,8 @@ namespace CavesOfOoo.Core
 
             var zone = e.GetParameter<Zone>("Zone");
             var source = e.GetParameter<Entity>("Source");
+            // A conductor can relay an ambient shock without earning a kill.
+            var damageSource = e.GetParameter<Entity>("DamageSource");
             float charge = e.GetParameter<float>("Charge");
             if (zone == null || charge <= 0f)
                 return true;
@@ -236,7 +238,7 @@ namespace CavesOfOoo.Core
                     // diag-visible instead of silent.
                     if (!target.HasEffect<ElectrifiedEffect>())
                         ObjectStatusMatrix.TryApply(new ElectrifiedEffect(charge: passCharge),
-                            target, source ?? ParentEntity, zone);
+                            target, damageSource, zone);
                 }
             }
             return true;

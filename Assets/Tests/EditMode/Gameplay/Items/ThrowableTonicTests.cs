@@ -352,6 +352,36 @@ namespace CavesOfOoo.Tests
         // ====================================================================
 
         [Test]
+        public void LightningSplashOnWetGremlinPaysThrowerOnceAfterInterveningBlow()
+        {
+            var ctx = _harness.CreateContext();
+            var thrower = SetupThrowerWithTonic(ctx, "LightningTonic", out var tonic);
+            thrower.SetTag("Player");
+            thrower.Statistics["Experience"] = new Stat { Owner = thrower, Name = "Experience", Max = 1000 };
+            var gremlin = ctx.Spawn("SootGremlin").NotRegisteredForTurns().At(11, 11);
+            var other = ctx.Spawn("Villager").NotRegisteredForTurns().At(12, 10);
+            var witness = new FiftyCombatStatusTests.DeathWitness();
+            gremlin.AddPart(witness);
+            Assert.True(gremlin.ApplyEffect(new WetEffect(), thrower, ctx.Zone));
+
+            ExecuteThrow(thrower, ctx, tonic, 10, 12); // one corner of the burst
+            Assert.False(thrower.HasEffect<ElectrifiedEffect>());
+            FiftyCombatStatusTests.Tick(gremlin, ctx.Zone, "BeginTakeAction");
+            Assert.AreEqual(11, gremlin.GetStatValue("Hitpoints"));
+            FiftyCombatStatusTests.Tick(gremlin, ctx.Zone);
+            CombatSystem.ApplyDamage(gremlin, 4, other, ctx.Zone);
+            Assert.AreEqual(7, gremlin.GetStatValue("Hitpoints"));
+            FiftyCombatStatusTests.Tick(gremlin, ctx.Zone, "BeginTakeAction");
+            Assert.AreEqual(3, gremlin.GetStatValue("Hitpoints"));
+            FiftyCombatStatusTests.Tick(gremlin, ctx.Zone);
+            Assert.Zero(thrower.GetStatValue("Experience"));
+            FiftyCombatStatusTests.Tick(gremlin, ctx.Zone, "BeginTakeAction");
+            Assert.AreEqual(1, witness.Deaths);
+            Assert.AreSame(thrower, witness.Killer);
+            Assert.AreEqual(20, thrower.GetStatValue("Experience"));
+        }
+
+        [Test]
         public void ThrownTonic_DirectHit_TonicConsumed_VictimReceivesEffect()
         {
             // Sanity guard for the direct-hit case after refactor: the
