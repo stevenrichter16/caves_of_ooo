@@ -142,7 +142,9 @@ def effects(before, after):
     # Event causes require an explicit event receipt. Never infer a killer from HP.
     for event in after.get("events", []):
         if event["kind"] == "debt_settled":
-            if after["drams"] - before["drams"] != event["drams_delta"]:
+            # Waiving a debt or granting credit is not evidence of payment.
+            debit = event.get("drams_delta")
+            if type(debit) is not int or debit >= 0 or after["drams"] - before["drams"] != debit:
                 continue
         changes.append(event)
     return changes

@@ -201,6 +201,11 @@ def generate(run, write=False, check=False):
     summary = investigator.examine(run, sequence)
     text = report_text(summary)
     if check:
+        visible = safe(run / "visible.html")
+        require(
+            not visible.exists() or visible.read_text() == viewer.blind(sequence),
+            "stored visible replay differs from the public timeline",
+        )
         require(
             read(run / "metrics.json") == summary
             and safe(run / "report.md").read_text() == text

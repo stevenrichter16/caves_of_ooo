@@ -210,6 +210,41 @@ class Replay(unittest.TestCase):
         atomic(self.path, b"".join(canonical(x) + b"\n" for x in data), replace=True)
         self.assertNotIn("payment confirmed", reports.generate(self.run)[1])
 
+    def test_settlement_requires_an_observed_debit_and_an_event(self):
+        data = rows(self.path)
+        before = data[0]["receipt"]["drams"]
+        after = data[1]["receipt"]
+        for change, event_delta in ((0, 0), (25, 25), (-25, None), (-25, -25.0)):
+            with self.subTest(change=change, event=event_delta):
+                after["drams"] = before + change
+                after["events"] = (
+                    []
+                    if event_delta is None
+                    else [dict(kind="debt_settled", drams_delta=event_delta)]
+                )
+                atomic(
+                    self.path,
+                    b"".join(canonical(x) + b"\n" for x in data),
+                    replace=True,
+                )
+                summary, text = reports.generate(self.run)
+                self.assertNotIn("payment confirmed", text)
+                self.assertEqual(summary["timeline"][0]["intent"], "unknown")
+
+    def test_check_verifies_optional_blind_view_without_rewriting_it(self):
+        with patch.object(reports, "ROOT", self.run.parent):
+            reports.generate(self.run, write=True)
+        public = self.run / "visible.html"
+        blind = viewer.blind(replay.playback(self.run))
+        with patch.object(reports, "atomic", side_effect=AssertionError):
+            reports.generate(self.run, check=True)
+            public.write_text(blind)
+            reports.generate(self.run, check=True)
+            public.write_text((self.run / "replay.html").read_text())
+            with self.assertRaisesRegex(Refused, "visible"):
+                reports.generate(self.run, check=True)
+            self.assertEqual(public.read_text(), (self.run / "replay.html").read_text())
+
     def test_alter_request_frame_or_seal(self):
         for path in (
             self.run / "player/31.json",

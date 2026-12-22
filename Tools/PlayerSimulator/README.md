@@ -100,7 +100,7 @@ To inspect what went into an individual model decision, run `python3 -m player_s
 
 Expand **Measured effects and original receipts** in a reviewed live replay for the two raw samples and the keyboard or player context when present. Key times are observations of Unity updates. The sampled input mode can stay Normal while Pause is visible. A lack of measured change does not exclude a menu or log change.
 
-Use `python3 -m player_sim report --campaign functional-v1 --offline --check` for read-only review of existing reports. It reconstructs the recorded decisions, reconciles the raw evidence and compares the saved metrics, Markdown and reviewed HTML without overwriting them. It checks the roster, distinct save domains and budget log. Explicitly quarantined attempts remain excluded. A matching report can contain negative results.
+Use `python3 -m player_sim report --campaign functional-v1 --offline --check` for read-only review of existing reports. It reconstructs the recorded decisions, reconciles the raw evidence and compares the saved metrics, Markdown and reviewed HTML without overwriting them. If `visible.html` is present it must also match the reconstruction from frames and inputs alone. It checks the roster, distinct save domains and budget log. Explicitly quarantined attempts remain excluded. A matching report can contain negative results.
 
 Keep the private `engineering/` sibling with its registered synthetic preflight for a complete audit of this campaign. The read-only check matches reservations to individual calls, including quarantined requests and the earlier three-image calibration. Reported model tokens cover reconciled lives. The separate reservation totals also cover calls without usable results.
 
