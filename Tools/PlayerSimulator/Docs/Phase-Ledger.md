@@ -313,3 +313,9 @@ The incoming [guide](Campaign-1.5-Player-Simulator-Implementation-Guide.md) was 
 | Distinguish last-key agreement from useful responses in the private review | `57731ba30e3d663e9368b241459d7ed3f089ecea` |
 | Prepare the independent review and narrow the timber reading to the generic prompt | `c5c563014a2ff12d0a28bb1a007f16d29a001a82` |
 | Close both autonomous starts and document verified motion and missed opportunities | `265d1b5eaafe6b609ec86386af9941984ae7edeb` |
+
+## Six-way follow-up v4
+
+### v4.0 · Boundary passed
+
+Clean fast-forward of the feature branch from `a9a843335` to `16a3729c3` brought only the v4 guide. On that unchanged revision, `sh Review/offline.sh` passed 155/155 and all ten commands. `sh Review/offline.sh --recordings` passed both private audits. Both previous lock files exist without active markers. No prior six-way branch, study directory, allocation, recording or charge was found in the simulator stores. Existing pilot charges reconcile to zero dollars. The new scope is recorded in the [prospective protocol](Six-Way-Protocol.md). The credential is available. No use, model request or new build at this checkpoint. Next verify the budget, storage, provider and evaluation fixtures before enrollment.

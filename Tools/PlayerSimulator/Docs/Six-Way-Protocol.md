@@ -1,0 +1,18 @@
+# Six-way follow-up · prospective protocol 4
+
+The [authorization and specifications](Caves-of-Ooo-OpenAI-Six-Way-Experiment-v4.md) apply only to this follow-up. The incoming revision is `16a3729c3a38703bc1f5c428f36169c971b015cf`. The pre-study review checkpoint remains `a9a8433355bcf0d0e7f153d9ad1352a46a0d632f`. No campaign is reopened. Preserve the original launcher, game revision, approved local model, archives, development controls and reserved families. Independent review remains separate.
+
+## Order of work
+
+1. Audit both closed campaigns read-only. Use one new store with an exclusive owner, locking Campaign 1, Campaign 1.5 and the study in that order. Check for existing allocations before enrollment. Separate the study entry point, resources and financial journal from legacy code. Use the existing capture, keyboard, settlement, build and audit routines in a private launcher namespace.
+2. Exercise crash-safe accounting, credential redaction, provider serialization, discrete draw and dispatch identity, negative controls and disk retirement on fixtures. Check capacity and rates. No build or paid request before those tests pass. Do not disclose credentials, mappings, raw views or replies in Git.
+3. Isolate two fresh apps for five launches. Check the complete bytes before retirement. One fresh scripted encounter may supply three matched diagnostic pairs. Freeze eligible public inputs, prompt, seeds, private criteria and order before model responses. Preserve a failed match. The diagnostic comparison can affect only the static block.
+4. Randomize within blocks. Preserve all assigned starts and exclude unmatched opportunities from paired claims. Compare the original and revised instructions within each provider. Then compare models at each wording. Use only assigned public histories. Finish silent draws before independent questions. Retain repeated draws even with identical wire hashes.
+5. Run two counterbalanced local pairs and a pair for each eligible cloud provider, with equal horizons within a pair. Preserve every stop, invalid response, failed call and missed opportunity. No new game replaces an interrupted one. Keep recovery, useful movement, ineffective repetition, inspection, experimentation and pursuit separate. A control can be legible without being used.
+6. Check each launch and all its commands, primary evidence and model operations. Record build inspection evidence while artifacts are intact. Stage disposable artifacts exclusively, replay without them and clean only after the review passes. Keep all primary records. Review visible traces without arm labels before classifying consequences. Deliver the comparison and stop for independent review.
+
+## Interpretation
+
+The unit for a static contrast is a context and for live play the first opportunity per mechanic per life. Three answers on a picture do not add three worlds. Compare only common planned prefixes. At the first ineffective action, score resolution at +3 and +5 independently. A censored window, an expired cue and an absent opportunity each have their own label. A first-try success is prevention. Require self-initiated inspection and two related subsequent choices with visible feedback for pursuit. Check simple constant and copy policies on the same opportunities. No player sees evaluation criteria or previous answers to probes.
+
+Keep the original instruction as the default. Routine local use needs corroboration in the second pair, appropriate behavior outside direction prompts, preserved effective repetition and improvement beyond the familiar screens. Interpret cloud pairs as exploratory. No claims about human enjoyment or model motives.
