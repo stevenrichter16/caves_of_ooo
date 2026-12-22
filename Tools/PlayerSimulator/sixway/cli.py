@@ -36,7 +36,17 @@ def dry():
 def main(secret):
     parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument(
-        "action", choices=["dry", "status", "enroll", "isolate", "diagnostic", "verify", "retire"]
+        "action",
+        choices=[
+            "dry",
+            "status",
+            "enroll",
+            "isolate",
+            "continue-export",
+            "diagnostic",
+            "verify",
+            "retire",
+        ],
     )
     parser.add_argument("--plan", type=Path)
     parser.add_argument("--live-game", action="store_true")
@@ -46,7 +56,7 @@ def main(secret):
         print(json.dumps(dry(), sort_keys=True))
         return 0
     require(
-        args.live_game == (args.action in ("isolate", "diagnostic")),
+        args.live_game == (args.action in ("isolate", "continue-export", "diagnostic")),
         "only authorized live commands take --live-game",
     )
     active = args.action not in ("status", "verify")
@@ -76,18 +86,23 @@ def main(secret):
                 0 <= (datetime.now(UTC) - start).total_seconds() < PLAN["limits"]["seconds"],
                 "study elapsed limit",
             )
-        from . import launcher, build_evidence
+        from . import launcher, build_evidence, export_wait
 
         if args.action == "isolate":
             require(not store.journal("finance").items, "unexpected study activity")
             build_evidence.open_unit(store, "isolation")
-            proof = launcher.isolate(store, space)
+            with export_wait.compiler_barrier(space):
+                proof = launcher.isolate(store, space)
+            build_evidence.close(store, space, "isolation", proof)
+        elif args.action == "continue-export":
+            proof = export_wait.resume_before_launch(store, space)
             build_evidence.close(store, space, "isolation", proof)
         elif args.action == "diagnostic":
             require(not book.journal.items, "late diagnostic capture")
             from .diagnostic import capture
 
-            capture(store, space)
+            with export_wait.compiler_barrier(space):
+                capture(store, space)
         elif args.action == "retire":
             require(
                 args.unit
