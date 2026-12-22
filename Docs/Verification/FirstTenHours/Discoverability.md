@@ -473,3 +473,8 @@ The cue in [the air](Reed/Roam01-homeair.png) connected beautifully to what I sa
 
 * [Asked a Searcher](Reed/Roam04-asearcher.png) as [directed by Ternfold](Reed/Roam04-wherefelling.png). The key conversation was remembered but no pointer to the reading I needed. [In the road](Reed/Roam04-othervolume.png) like the sheet at Drowned Ledger. [Spoilers in the log](Reed/Roam04-readthefirst.png) before turning a single page.
 * [A broken shelf](Reed/Roam04-othervolume.png) stepping diagonally out of the stacks with a strong character. The collision is worse after gaining strength. [47 pack entries](Reed/Roam04-storebooks.png) with no paging response on Store. Transferring two books at the end takes over forty presses. Delighted by [read without taking](Reed/Roam04-backtoshelf.png).
+
+### Four Ossiks · 5A
+
+* [Drav](Reed/Roam04-ossikvoice.png), [Pennel](Reed/Roam04-ossiknumber2.png), [Fennit](Reed/Roam04-thirdossik.png) and [Settern](Reed/Roam04-lastscribe.png) within two buildings. Job and location did the work. [Shipment](Reed/Roam04-cartstill.png) only on page two while the first presents [nine options](Reed/Roam04-thirdossik.png), including outbound service. [Prices and unlocks](Reed/Roam04-lastjob.png) get top billing over a good opening line. [Notice](Reed/Roam04-cantcontinue.png) turns from a memorable warning into an assembly manual.
+* [Measured Throw preserves the name](Reed/Roam04-stakeinfight.png) of Stake Ten. [Recovery](Reed/Roam04-keeperrecover.png) loses it. [Drench](Reed/Roam04-throwwater.png) right from the gourd when adjacent was lovely. Watch the [small tile cue](Reed/Roam04-snakeshadow.png) under a creature during dives.
