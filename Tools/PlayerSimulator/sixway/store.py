@@ -1,4 +1,5 @@
 """The only live store. Historical roots stay read-only, locked in chronological order."""
+
 import os
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
@@ -45,15 +46,21 @@ class Journal:
             atomic(self.path, b"")
             atomic(self.tip, self._summary())
         for row in rows(self.path):
-            require(row["previous"] == self.head and row["index"] == len(self.items),
-                    "broken journal chain")
+            require(
+                row["previous"] == self.head and row["index"] == len(self.items),
+                "broken journal chain",
+            )
             self.head = digest(canonical(row))
             self.items.append(row)
         self._check()
 
     def _summary(self):
-        return dict(length=len(self.items), head=self.head, inode=identity(self.path),
-                    size=self.path.stat().st_size)
+        return dict(
+            length=len(self.items),
+            head=self.head,
+            inode=identity(self.path),
+            size=self.path.stat().st_size,
+        )
 
     def _check(self):
         require(read(self.tip) == self._summary(), "missing or changed journal")
@@ -86,17 +93,25 @@ class Store:
         self.owner = h["owner"]
         require(h == dict(study=STUDY, owner=self.owner, root=identity(home)), "foreign enrollment")
         self.binding = h
-        self.journals = {
-            k: Journal(home, k, self.owner, create=enroll) for k in JOURNALS
-        }
+        self.journals = {k: Journal(home, k, self.owner, create=enroll) for k in JOURNALS}
         self.validate()
 
     def validate(self, *, idle=False):
-        require(self.locks and all(not f.closed and identity(Path(f.name))[:2] ==
-                                   [os.fstat(f.fileno()).st_dev, os.fstat(f.fileno()).st_ino]
-                                   for f in self.locks), "lost exclusive lock")
-        require(identity(self.home) == self.binding["root"]
-                and read(self.home / "enrollment.json") == self.binding, "changed owner")
+        require(
+            self.locks
+            and all(
+                not f.closed
+                and identity(Path(f.name))[:2]
+                == [os.fstat(f.fileno()).st_dev, os.fstat(f.fileno()).st_ino]
+                for f in self.locks
+            ),
+            "lost exclusive lock",
+        )
+        require(
+            identity(self.home) == self.binding["root"]
+            and read(self.home / "enrollment.json") == self.binding,
+            "changed owner",
+        )
         require(not self.home.stat().st_mode & 0o077, "study permissions changed")
         for f in self.locks:
             parent = Path(f.name).parent
@@ -121,6 +136,7 @@ def locked(*, enroll=False, _fixtures=None):
             require(safe(p).is_dir(), "missing historical store")
             # Same BSD locks as the historical runners, open read only.
             import fcntl
+
             f = stack.enter_context(safe(p / "lock").open("rb"))
             require(os.fstat(f.fileno()).st_uid == os.getuid(), "foreign archive lock")
             try:
