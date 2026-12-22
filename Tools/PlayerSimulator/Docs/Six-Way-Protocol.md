@@ -73,3 +73,18 @@ python3 -I -B run_six.py pair --plan "$plan" --pair 4 --live-game --live-local
 * The enrollment command illustrates the initial private input. Never request or publish it. Before the first isolation launch only, this study used `python3 -I -B run_six.py continue-export --plan "$plan" --live-game` to wait for the compiler and reconcile both unused builds. It cannot repeat any launch.
 * The review value records an actual visual judgment. Use `rejected` if the completed diagnostic does not qualify. With unavailable isolation omit live work and freeze only verified historical cases. If credentials are unavailable before calibration, use `allocate --plan "$plan" --without-cloud` and omit cloud flags from static work. Withhold access for affected models after a failed request.
 * After verified interruption of static work, use the same unsealed stage and flags. The ledger identifies sent operations even if the process did not publish a complete result. A pair command can advance past an already verified first member. It cannot resume an opened game. After a verified retirement checkpoint only, use `python3 -I -B run_six.py retire --plan "$plan" --unit "$UNIT"` for the matching unit if ownership, idle state and quarantine reconcile. Never clear journals, undo exposure or reset an assignment.
+
+### Masked review and independent reconciliation
+
+After all pairs are closed, `python3 -I -B run_six.py visible` lists private visible replays by opaque code, sorted by the random run name. Use only the visible timeline for the first pass. No reasoning is collected. A stop or withheld key has no post-action frame. For each run save a private JSON object with step numbers as strings and notes as values. Include exceptions, ambiguity and uninspected opportunities. Use the following only for the original study observer. Independent reviewers keep their own notes separately.
+
+```sh
+python3 -I -B run_six.py observe --plan plans/six-v4.json --unit "$CODE" < "$NOTES"
+python3 -I -B run_six.py join --plan plans/six-v4.json
+python3 -I -B run_six.py meters
+python3 -I -B run_six.py verify
+```
+
+The join refuses a missing or changed observer record. It pairs the pre-key check, Unity queue, observed down and release, result, model record and receipt. Compare durations on their own clocks. The key handler itself is unobserved. Flag repeats with unchanged sampled fields for review. These can include real changes to selection or text. They do not establish a failed action. A move can advance the world without demonstrating initiative.
+
+The meter recalculates each maximum, counts unconfirmed operations against exposure, checks returned usage and recomputes the cost of complete records. It reports the shared-volume changes separately from removed logical sizes, study bytes after each retirement and the largest admission projection. A checksum cannot replace a missing input, original frame, delivery, reply or build inspection.

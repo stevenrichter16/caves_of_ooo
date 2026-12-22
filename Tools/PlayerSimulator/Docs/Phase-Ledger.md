@@ -357,3 +357,7 @@ The network-free rehearsal exercised all 129 candidate generations, including th
 ### v4.8 · Isolation, cleanup and life replay
 
 All five launches closed cleanly. Rechecked 25 settled batches and both cold checkpoints across three resumes. Sibling preferences and saves remained stable. The launcher digest is `d1cff77aea22143d0f30f3f0bd85a25660dc991d3c1614829d5b394b1e3e2ec0`. Both apps passed the intact binary audit. Replay passed during staging, after removal and on a separate read-only verification with all nine historical stimulus joins. The isolation peak was 7,202,752,896 bytes and retained size 48,236,928 bytes including managed domains. Free space increased from 220,546,400,256 to 226,613,420,032 bytes during retirement. Targeted tests covered both providers through decision, key receipt, pre-key image, pause, repeat, stop, settlement, private replay and detection of a changed pre-key capture.
+
+### v4.9 · Masked review and independent accounting
+
+All 190 tests and ten dry checks passed at the life-runner checkpoint. Thirty-five focused v4 tests then passed after adding masked review, altered-note checks and recomputation of funding against the 215 synthetic operations. Exercised the timing reader on a closed scripted isolation receipt. No experimental model calls. Added the `visible`, `observe`, `join` and `meters` commands. A visible note cannot identify an unobserved step or replace an earlier note.

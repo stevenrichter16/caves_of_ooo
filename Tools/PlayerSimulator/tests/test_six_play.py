@@ -9,7 +9,7 @@ from fake_clock import press, sample
 from player_sim import local, replay, viewer
 from player_sim.storage import Refused, atomic, append, read, rows, digest, new_dir
 from player_sim.controls import tap
-from sixway import play, launcher
+from sixway import play, launcher, review
 from sixway.engine import transport
 from sixway.budget import Ledger
 from sixway.space import Capacity
@@ -153,6 +153,24 @@ class Assigned(Stores):
             self.assertEqual(len(rows(run / "choices.jsonl")), 5)
             self.assertNotIn("step", read(folder / "command.3"))
             self.assertNotIn(d.key, (run / "visible.html").read_text())
+            with self.assertRaises(Refused):
+                review.public_index(s)
+            for i in range(4):
+                s.journal("assignments").write("pair_closed", index=i)
+            for i in range(7):
+                s.journal("assignments").write("omitted", unit=f"n{i}")
+            blind = review.public_index(s)["r01"]
+            self.assertEqual(blind["keys"], "1-2 W | 3 pause | 4 LeftCtrl+M")
+            self.assertNotIn("arm", blind)
+            self.assertFalse(blind["sealed"])
+            with self.assertRaises(Refused):
+                review.observe(s, Capacity(s), "r01", {"6": "unknown"})
+            review.observe(s, Capacity(s), "r01", {"1": "visible repeat"})
+            self.assertEqual(
+                review.reviewed(s)["r01"]["evidence"][0]["observation"], "visible repeat"
+            )
+            with self.assertRaises(Refused):
+                review.observe(s, Capacity(s), "r01", {"1": "other"})
             (folder / "before.3.png").write_bytes(frame(8))
             with self.assertRaises(Refused):
                 play.audit(s, d.case, Ledger(s))

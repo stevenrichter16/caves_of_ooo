@@ -50,6 +50,10 @@ def main(secret):
             "question",
             "pair",
             "verify",
+            "meters",
+            "visible",
+            "observe",
+            "join",
             "retire",
         ],
     )
@@ -69,7 +73,7 @@ def main(secret):
         args.live_game == (args.action in ("isolate", "continue-export", "diagnostic", "pair")),
         "only authorized live commands take --live-game",
     )
-    active = args.action not in ("status", "verify")
+    active = args.action not in ("status", "verify", "meters", "visible")
     if active:
         require(
             args.plan and args.plan.absolute() == BASE / "plans/six-v4.json", "choose study plan"
@@ -110,13 +114,13 @@ def main(secret):
             print("enrolled", preflight())
             return 0
         require(journal.items[0]["data"]["protocol"] == preflight(), "wrong registration")
-        if active and args.action != "retire":
+        if active and args.action not in ("retire", "observe", "join"):
             start = datetime.fromisoformat(journal.items[0]["utc"])
             require(
                 0 <= (datetime.now(UTC) - start).total_seconds() < PLAN["limits"]["seconds"],
                 "study elapsed limit",
             )
-        from . import launcher, build_evidence, export_wait, experiment as xp, static
+        from . import launcher, build_evidence, export_wait, experiment as xp, static, reconcile
         from .provider import Cloud
 
         cloud = Cloud(secret, True) if args.live_openai else None
@@ -146,6 +150,16 @@ def main(secret):
             from .play import run_pair
 
             run_pair(store, space, book, args.pair - 1, cloud, args.live_local)
+        elif args.action in ("visible", "observe", "join"):
+            from . import review
+
+            if args.action == "visible":
+                print(json.dumps(review.public_index(store), sort_keys=True, indent=2))
+            elif args.action == "observe":
+                require(args.unit in review.roster(store), "unknown blinded label")
+                print("visible seal", review.observe(store, space, args.unit, json.load(sys.stdin)))
+            else:
+                print("reviewed lives", review.join(store, space, book))
         elif args.action == "retire":
             require(
                 args.unit
@@ -173,6 +187,20 @@ def main(secret):
                 print(
                     "sources", len(sources.registration(store, {}, verify_origins=True)["sources"])
                 )
+        if args.action in ("verify", "meters"):
+            if xp.log(store, "joined"):
+                from . import review
+
+                print("joined", review.verify(store))
+            billing = reconcile.liabilities(store, book)
+            print(
+                "account",
+                json.dumps(
+                    billing if args.action == "meters" else billing["counts"], sort_keys=True
+                ),
+            )
+            if args.action == "meters":
+                print("storage", json.dumps(reconcile.storage(store, space), sort_keys=True))
         if xp.log(store, "allocated"):
             xp.announce(book, "status", blocked=sorted(xp.deficit(store, book.account)))
         print("capacity", space.sample(), flush=True)

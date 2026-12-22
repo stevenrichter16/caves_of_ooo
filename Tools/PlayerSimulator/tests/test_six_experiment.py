@@ -12,6 +12,7 @@ from sixway.budget import LIMIT, Ledger
 from sixway.design import PLAN, request, static_order
 from sixway.provider import encode
 from sixway.space import Capacity
+from sixway import reconcile
 from test_six_budget import Stores
 from test_six_provider import scene, response
 
@@ -89,6 +90,12 @@ class Schedule(Stores):
                 self.assertEqual(static.audit(s, Ledger(s), stage, plan, a)["count"], n)
             self.assertEqual(len(sent), 172)
             self.assertEqual(len(book.account.final), 215)
+            counts = reconcile.liabilities(s, book)
+            self.assertEqual(counts["counts"], dict(count=86, generate=129))
+            self.assertEqual(sum(v["valid"] for v in counts["by_block"].values()), 129)
+            self.assertTrue(reconcile.storage(s, c)["within_peak"])
+            self.assertEqual(reconcile.distribution([1, 5, 2, 4, 3])["median"], 3)
+            self.assertEqual(reconcile.distribution(range(10))["p90"], 8)
             self.assertLessEqual(book.account.peak, LIMIT)
             self.assertEqual(book.account.blocks.keys(), {"live-X", "live-T", "live-Q1", "live-Q2"})
 
@@ -107,6 +114,7 @@ class Schedule(Stores):
             self.assertEqual(a["blocks"], dict.fromkeys(xp.LOCAL_BLOCKS, 0))
             self.assertEqual(xp.deficit(s, book.account), {"T", "X"})
             self.assertEqual(len(book.account.inflight), 1)
+            self.assertEqual(reconcile.liabilities(s, book)["counts"], dict(count=1))
             self.assertEqual(
                 book.account.summary()["uncertain"],
                 xp.RATES["T"]["max_input"] * xp.RATES["T"]["long_write"],
