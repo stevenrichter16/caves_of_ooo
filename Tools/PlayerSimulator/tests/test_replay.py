@@ -1,6 +1,8 @@
+import io
 import shutil
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
@@ -8,7 +10,7 @@ from make_fixture import fixture
 
 from export_replay import select_steps
 from player_sim import investigator, observer, replay, reports, viewer
-from player_sim.__main__ import execute, parser
+from player_sim.__main__ import execute, main, parser
 from player_sim.storage import Refused, atomic, canonical, read, rows
 
 
@@ -41,6 +43,13 @@ class Replay(unittest.TestCase):
             self.assertIn("payment confirmed, intent unknown", original[1])
             self.assertEqual(original[0]["timeline"][0]["intent"], "unknown")
             reports.verify_fixture()
+
+    def test_report_stdout_matches_archived_markdown_exactly(self):
+        args = "player_sim report --campaign fixture-demo --offline --check".split()
+        output = io.StringIO()
+        with patch("sys.argv", args), patch("os.umask"), redirect_stdout(output):
+            main()
+        self.assertEqual(output.getvalue(), (self.run / "report.md").read_text())
 
     def test_probe_needs_no_action_or_future_and_checks_the_original_question_context(self):
         pre = self.run / "player/31.json"

@@ -173,7 +173,8 @@ def execute(a):
 def main():
     os.umask(0o077)
     result = execute(parser().parse_args())
-    print(result if isinstance(result, str) else json.dumps(result, indent=2))
+    output = result if isinstance(result, str) else json.dumps(result, indent=2)
+    print(output, end="" if output.endswith("\n") else "\n")
 
 
 if __name__ == "__main__":
