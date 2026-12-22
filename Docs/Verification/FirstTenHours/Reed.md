@@ -2,7 +2,7 @@
 
 [Campaign](README.md) · 5A · One continuing informed playthrough. Sidelight at 4b3c75a38, private 1280×800 standalone and keyboard bridge. Fresh empty save directory, normal game. Invitation only. Hurler 246653713, slot 5cf59732c46a49d6ab03be3ecd6806e5. I chose ranged reach and the suggestion of hurling something heavy. No forks count.
 
-Time below excludes the interval from sending an input to receiving the next view, breaks, outside tasks and writing. Private active.tsv records intervals from one view to my next decision with further deductions, zero after breaks or gaps over a minute. Inputs, full frames and player log in runs/Roam01 through ReedP and Roam02 from ReedQ. World ticks from receipts after play.
+Time below excludes the interval from sending an input to receiving the next view, breaks, outside tasks and writing. Private active.tsv records intervals from one view to my next decision with further deductions, zero after breaks or gaps over a minute. Inputs, full frames and player log in runs/Roam01 through ReedP and Roam02 from ReedQ, followed by Roam03 and Roam04. World ticks from receipts after play.
 
 | UTC Dec 21–22 | Active | Cumulative | World tick | Save |
 |---|---:|---:|---:|---|
@@ -64,6 +64,7 @@ Time below excludes the interval from sending an input to receiving the next vie
 | 10:41:06–10:54:32 | 8m46s | 9:34:44 | 115110–120588 | ReedBD |
 | 10:55:18–11:06:12 | 7m34s | 9:42:19 | 120588–122579 | ReedBE |
 | 11:07:30–11:24:15 | 12m12s | 9:54:32 | 122579–129830 | ReedBF |
+| 11:25:28–11:32:39 | 5m29s | 0:00:01 | 129830–130920 | ReedBG |
 
 ### Four blades and a bottle
 
@@ -495,3 +496,14 @@ At 50,7 and 54,9, replaced two ripe roots with seamleaf and pitchpod, actually [
 * [Halvra Vellat](Reed/Roam04-halvrag7815.png) [joined](Reed/Roam04-halvraask.png). Shared [emberwheat](Reed/Roam04-friendsheat.png) for the heat and [gave her Sill’s story](Reed/Roam04-silltogether.png). [For sale already](Reed/Roam04-palprice.png)! Her own clay went [to my pack](Reed/Roam04-borrowclay.png) for free and [back for 1 dram](Reed/Roam04-profitclay.png). Stopped there. [Still sitting](Reed/Roam04-sittingstill.png). Heard [my old lamp story](Reed/Roam04-escortsalt.png) from Halvra too.
 * Built a fire beside the river. [Two timber to dusk](Reed/Roam04-campintide.png), then [three measures of cave oil](Reed/Roam04-tidecoals.png), [lit with a torch](Reed/Roam04-firedusk.png) for [dark](Reed/Roam04-quietdark.png). Went looking for grandmother’s whisper in the world log. [A river](Reed/Roam04-nightanswer.png) or [a puddle](Reed/Roam04-nightwater.png)? [Took water](Reed/Roam04-holdingwater.png). No matching line during my short walk. [Halvra still home](Reed/Roam04-whichhouse.png). No companion visible after [travelling](Reed/Roam04-finallythere.png). The line showed up [inside the consulate](Reed/Roam04-nameonpaper.png) instead. All sound settings remain at zero. These observations concern visible text.
 * [Arrived](Reed/Roam04-postpromise.png). [Seal unbroken](Reed/Roam04-collectedsign.png), [label survived](Reed/Roam04-letterfull.png), [both](Reed/Roam04-signword.png) [pages](Reed/Roam04-redthinkingg7877.png). “The red is thinking” reminded me exactly who needs this sign. [Saved beside Ossik](Reed/Roam04-posthand.png). No new project knowledge used.
+
+## ReedBG · Why I did not swing
+
+* [Back at the Salt-Vault](Reed/Roam04-takingnotice.png). [Still seated](Reed/Roam04-sitatnight.png). Halvra would [move aside](Reed/Roam04-unseated.png). Stepping back onto [a dive mark at her door](Reed/Roam04-followfrombed.png) [cost 20](Reed/Roam04-underroofg7895.png). [Calmed](Reed/Roam04-nightskycalm.png) the bird. [Released her](Reed/Roam04-freehalvra.png), [neutral again](Reed/Roam04-afterservice.png). [One tonic](Reed/Roam04-leavehouse.png) restored the exact loss. My [marker was still there](Reed/Roam04-bookmarker.png).
+* Came to tell Doreth [the Choir could be reasoned with](Reed/Roam04-dorethchoice.png). [Back to the greeting](Reed/Roam04-dorethresponse.png). Used the bell [to enlist her](Reed/Roam04-offerit.png), [give her the sign](Reed/Roam04-dorethaccept.png) and [part](Reed/Roam04-signleft.png). I wanted to leave it with her for nothing. [For sale at 29](Reed/Roam04-asseen.png). No visible response to the actual contents.
+* Her [grimoire copy](Reed/Roam04-copynew.png) cost 72 and [had nothing in it](Reed/Roam04-actuallyblank.png). [Offered 5 back](Reed/Roam04-bookvalue.png). [Donated 5](Reed/Roam04-wardstone.png) instead. [Gave it a title](Reed/Roam04-whyswing.png) and [left it by the shrine](Reed/Roam04-seventhbook.png). [Read it on the ground](Reed/Roam04-neveranswers.png). A blank page feels right for the missing seventh. An unexplained purchase still feels awful.
+* [Nyla](Reed/Roam04-nylatalk.png) was sitting beside it. [Kess pays triple](Reed/Roam04-oldfriendnyla.png). [The family split](Reed/Roam04-whatnyla.png), [her grandfather](Reed/Roam04-whatfigures.png) and [why she wants out](Reed/Roam04-grandfather.png). [Food but no promised medicine](Reed/Roam04-nylastockg7943.png). [The title](Reed/Roam04-endpresent.png) and [last save](Reed/Roam04-tenhoursshrine.png). No new outside hints.
+
+### Ten-hour stop
+
+Brinna, one continuing slot across four launches, ordinary deaths and recoveries retained. 36,001,959 ms active, longest history the full run. Private active.tsv summed by launch in ms gives 7,580,634 + 7,919,178 + 9,759,858 + 10,742,289. Checked all 7,946 intervals against running totals and the 60 s cutoff. World clock separately reached Dark on day 11, level eight, 189 drams. [Recall before comparison](Intentions.md). I still wanted to take Nyla travelling. No multi-season economy, endgame, long companion relationship or human enjoyment claim. Revisit the companion, lamp and book problems before release.

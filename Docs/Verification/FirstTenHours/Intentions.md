@@ -31,3 +31,19 @@ Informed agent recall before reopening the journal or reports. A context handoff
 4. The Salt-Vault. I owe somebody the part of a story about a drink of water. I want to see what the people keeping the records say about hiding them, before I take the cutting any farther. First I want to come back here with oil for those two dark lamps. I hope the trip back past them at night is visibly different.
 5. The planks were lying to me. I had to work out that I was underneath them. The damage countdown cost more attention than the fight. Three or four people each telling me they heard their mother's name wore the feeling off the first one. Another Holt and two of nearly every first name in the same house made me doubt whose business I was settling. Checking every local trade list for a bottle of oil got old.
 6. I'd try a travelling healer. Learn the water and mending books early, carry a light kit and work out how to get people out of danger. Spend the money on beds. Try to hold off on telling people their family's secrets until I understand which family I'm in.
+
+## Ten hours · 36,001,959 ms · ReedBG at the Salt-Vault shrine
+
+Informed agent recall before opening the journal or earlier records for this stop. The session involved context resumptions. My working memory was assisted by those handoffs.
+
+1. Try offering Nyla a way out with the tongueless bell. She doesn't want to spend her life measuring doses in a place people forget. I have to let Recruit come back first. If she won't travel, take the oil to the dark lamps myself.
+2. Halvra never left her seat even after joining. Doreth was afraid the moss would end up on her pillow. I brought her the grove's sign, and the woman put it up for sale. I still think of Holt and the half of his bread I kept.
+3. A flare of danger can buy enough room to do the job. I was willing to go back to the snake and bird for my trap because I could put one to peace and shove the other away. I used that same shove at the well. Giving a book to a companion also put it in a shop. I used it again deliberately, so Doreth could have the sign without my charging for it.
+4. Back to the Slip. I want the place where the woman should have gone in the register to actually have a light. I suspect this oil won't work. And I want to take Nyla somewhere people could actually use her medicines.
+5. The companion list almost defeated me. Sixty choices to give a person lunch. A shop full of things I could retrieve for free. I bought a copy of nothing and had to close the bag to find that out. Calling it “Why I did not swing” made the waste into something I wanted to leave by the shrine, for the seventh friend who didn't take the axe.
+6. I would try living on what I could grow and make. I'd bring the work to people early. I'd keep fewer weapons and look for customers who actually run out of something. I'd leave the first cave until I knew what I needed from it.
+
+### Check after recall
+
+* [Doreth had the sign](Reed/Roam04-asseen.png) and the merchant really did [remain seated](Reed/Roam04-sitatnight.png). Neither demonstrates anyone reading the gift. The half I kept was my toast, prompted by the oath at Holt’s feet. The [stun](Reed/Roam04-bankslam.png) gave me room at the trap, not a flare.
+* [Nyla's wish](Reed/Roam04-grandfather.png) was real. Her [stock](Reed/Roam04-nylastockg7943.png) had no antivenin. The last ordinary moment left Recruit on cooldown. Whether she can travel and whether the [five remaining measures of oil](Reed/Roam04-tidecoals.png) help the lamps are live questions. [Lamp oil is counted separately for a recipe](Reed/Roam04-wardlantern.png). A quest marked paid, two dark fixtures and a human record are separate facts. I joined them in my head.
