@@ -1,0 +1,12 @@
+{
+  "schema": 1, "name": "water-development", "split": "development",
+  "question": "Does a contextual attempt to speak spend carried water on a vacated tile, and can a deliberate pour still transfer one measure?",
+  "unit": "first eligible neighboring ground menu after filling one water vessel in a fresh guided world",
+  "window": "the same visit from first target selection through the deliberate control",
+  "group": "one world and position, bounded sequential comparison with menu reopened",
+  "budget": {"branches": 0, "decisions": 180, "calls": 0, "usd": 0},
+  "conditions": ["contextual input and default confirmation", "explicit pour and confirmation"],
+  "outcome": "per-step vessel identity, volume and water on the targeted tile, reconciled with the visible log",
+  "stop": "first control result, unsafe situation, 180 decisions or loss of eligibility",
+  "exclusions": "record failures. Flag a generic empty tile if recent occupancy cannot be shown, and a substitute water source if the well is inaccessible. Exclude movement, changed target or missing records from paired scoring."
+}

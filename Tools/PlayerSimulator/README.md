@@ -53,6 +53,8 @@ For a separate, operator-guided verification, use the following. Type one physic
 python3 -m player_sim run --scenario opening --profile curious --mode guided --max-decisions 180 --live-game
 ```
 
+Guided operators can enter `mark LABEL STATEMENT` before a key. This records the current view and time in a private operator log without dispatching input. Use each label once. See the [water comparison](plans/well.json). With one filled vessel, mark `context` after opening a neighboring ground menu with C and a direction and before trying the talk shortcut there. Reopen that same menu without moving. Mark `deliberate` before the explicit pour control. Stop immediately after its result. The scorer checks the prior declarations, selected directions, identity and amounts through the last input. Verify target occupancy and actual menu labels visually. Report any difference in setup. There is no automatic route to this case.
+
 ## Replay and review
 
 Private runs live under `~/coo-verification/player-simulator-v1/functional-v1`. Use the printed assignment ID. Playback verifies delivered PNGs, the public request, recorded action and ordered batches. It does not regenerate the world or ask for a new model decision.

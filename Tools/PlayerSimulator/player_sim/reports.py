@@ -15,6 +15,49 @@ from .storage import (
 )
 
 
+def water_report(case):
+    lines = [
+        "## Guided comparison of carried and ground water",
+        "",
+        "[Prior operator statements](investigator/operator.jsonl) · "
+        "[Samples and source IDs](metrics.json)",
+        "",
+    ]
+    if case["status"] != "measured":
+        return lines + ["Not evaluable. " + case["reason"] + ".", ""]
+    samples = case["samples"]
+    start = samples[0]
+    keys = " → ".join("+".join(e["keys"]) or "pause" for e in case["inputs"])
+    lines.extend(
+        [
+            f"The operator chose the same direction from a fixed location. Target {case['target']}. "
+            f"Starting volume was {start['vessel']} in the vessel and {start['ground']} on the tile. "
+            f"The contextual input began at step {case['context']}, the deliberate control at "
+            f"step {case['deliberate']}.",
+            "",
+            f"The complete sequence was {keys}.",
+            "",
+            "| Step | Vessel change | Ground change | Equal loss and gain |",
+            "|---|---|---|---|",
+        ]
+    )
+    for delta in case["changes"]:
+        lines.append(
+            f"| {delta['step']} | {delta['vessel_delta']:+} | {delta['ground_delta']:+} "
+            f"| {'yes' if delta['matched_debit'] else 'no'} |"
+        )
+    lines.extend(
+        [
+            "",
+            f"All other sampled boundaries from step {start['batch']} through "
+            f"{case['end']} had no net change to those two quantities. The comparison "
+            "does not identify subjective intent, events between samples or a mistake rate.",
+            "",
+        ]
+    )
+    return lines
+
+
 def report_text(summary):
     unit = "input" if summary["actions"] == 1 else "inputs"
     result = [
@@ -29,6 +72,7 @@ def report_text(summary):
         "[Journal](decisions.jsonl) · [Sealed visible observations](observer/sealed.json) · "
         "[Private receipts](investigator/receipts.jsonl)",
         "",
+        *(water_report(summary["water"]) if "water" in summary else []),
         "| Step | Before | Input | After | Tick | Observations and measured changes |",
         "|---|---|---|---|---|---|",
     ]

@@ -143,10 +143,22 @@ def decide(run, step, view, history, interest, budget, provider, options):
 
 def manual(step, run, view):
     print("Presented", step, run / "views" / (digest(view) + ".png"), flush=True)
-    raw = input("Single chord, pause or stop > ").split()
-    if raw in (["stop"], ["pause"]):
-        return {"kind": raw[0], "keys": []}
-    return tap(*raw)
+    while True:
+        raw = input("Single chord, mark, pause or stop > ").split()
+        if raw[:1] == ["mark"]:
+            require(len(raw) >= 3 and len(" ".join(raw)) < 500, "use mark LABEL STATEMENT")
+            append(
+                run / "investigator/operator.jsonl",
+                run=run.name,
+                step=step,
+                label=checked_id(raw[1]),
+                statement=" ".join(raw[2:]),
+                view=digest(view),
+            )
+            continue
+        if raw in (["stop"], ["pause"]):
+            return {"kind": raw[0], "keys": []}
+        return tap(*raw)
 
 
 def assignment(parent, plan, run_id):

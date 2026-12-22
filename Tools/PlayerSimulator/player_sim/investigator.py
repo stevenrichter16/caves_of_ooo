@@ -1,6 +1,6 @@
 """Private reconciliation after the visible pass. Independent of the player policy."""
 
-from . import observer
+from . import observer, water
 from .storage import checked_id, file_hash, read, require, rows, safe
 
 
@@ -132,9 +132,7 @@ def effects(before, after):
     return changes
 
 
-def timeline(run, sequence):
-    sealed = observer.verify(run / "observer", sequence)
-    records = sources(run)
+def timeline(sealed, records):
     result = []
     for item in sealed["evidence"]:
         n = item["batch"]
@@ -156,9 +154,11 @@ def timeline(run, sequence):
 
 
 def examine(run, sequence):
-    facts = timeline(run, sequence)
+    sealed = observer.verify(run / "observer", sequence)
+    records = sources(run)
+    facts = timeline(sealed, records)
     manifest = read(run / "manifest.json")
-    return dict(
+    summary = dict(
         run=run.name,
         schema=1,
         evidence=manifest["evidence"],
@@ -168,3 +168,6 @@ def examine(run, sequence):
         usage=manifest.get("resources", {}),
         timeline=facts,
     )
+    if manifest["mode"] == "guided" and (run / "investigator/operator.jsonl").exists():
+        summary["water"] = water.evaluate(run, records, len(facts))
+    return summary
