@@ -6,7 +6,7 @@ import json
 
 from . import pixels
 from .player import Reply, Request, validate_reply
-from .storage import canonical, require
+from .storage import Refused, canonical, require
 
 MODEL = "qwen3-vl:8b-instruct"
 VERSION = "70e58e37beb15464e19aa903dedb2cba828b89c0fb186f75ff2738c7347b96eb"
@@ -69,6 +69,38 @@ def payload(request: Request, options):
     )
 
 
+def parsed(request, options, result):
+    """Use the same grammar on a live response and on a rejected response during audit."""
+    require(
+        result.get("done") and result["model"] == MODEL and not result["message"].get("tool_calls"),
+        "unsupported response",
+    )
+    action = validate_reply(request, json.loads(result["message"]["content"]))
+    usage = dict(input=result["prompt_eval_count"], output=result["eval_count"], usd=0)
+    require(
+        all(type(usage[k]) is int and usage[k] > 0 for k in ("input", "output"))
+        and usage["input"] + usage["output"] <= CONTEXT
+        and usage["output"] <= options["num_predict"],
+        "token limit exceeded",
+    )
+    return Reply(action, MODEL, usage)
+
+
+def rejected(request, options, raw, error):
+    require(
+        isinstance(raw, dict)
+        and raw.get("model") == MODEL
+        and not raw.get("message", {}).get("tool_calls"),
+        "unexpected response origin",
+    )
+    try:
+        parsed(request, options, raw)
+    except (Refused, KeyError, ValueError, TypeError) as exc:
+        require(type(exc).__name__ == error, "different rejection")
+        return
+    raise Refused("a valid action was marked invalid")
+
+
 class LocalVision:
     def __init__(self, cfg, options, timeout):
         self.cfg, self.options, self.timeout = cfg, options, timeout
@@ -80,18 +112,4 @@ class LocalVision:
             viewport, _ = pixels.decode(png, viewport)
         result = endpoint(self.cfg, "/api/chat", payload(request, self.options), self.timeout)
         self.raw = result
-        require(
-            result.get("done")
-            and result["model"] == MODEL
-            and not result["message"].get("tool_calls"),
-            "unsupported response",
-        )
-        action = validate_reply(request, json.loads(result["message"]["content"]))
-        usage = dict(input=result["prompt_eval_count"], output=result["eval_count"], usd=0)
-        require(
-            all(type(usage[k]) is int and usage[k] > 0 for k in ("input", "output"))
-            and usage["input"] + usage["output"] <= CONTEXT
-            and usage["output"] <= self.options["num_predict"],
-            "token limit exceeded",
-        )
-        return Reply(action, MODEL, usage)
+        return parsed(request, self.options, result)

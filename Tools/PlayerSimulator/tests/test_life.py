@@ -212,6 +212,21 @@ class Life(unittest.TestCase):
         self.assertEqual(out["exit"], "quarantined")
         self.assertEqual(rows(self.parent / out["run"] / "calls.jsonl")[0]["error"], "Refused")
 
+    def test_two_same_keys_in_one_chord_are_not_two_presses(self):
+        with self.environment(iter([dict(kind="tap", keys=["A", "A"])])) as plan:
+            with self.assertRaisesRegex(Refused, "invalid chord"):
+                session.play(self.cfg, plan)
+        self.assertEqual(self.sent, ["capture", "quit"])
+        run = self.parent / rows(self.parent / "roster.jsonl")[0]["run"]
+        (row,) = rows(run / "calls.jsonl")
+        self.assertNotIn("action", row)
+        self.assertEqual(row["rejected"]["eval_count"], 15)
+        with patch.object(local, "endpoint", side_effect=AssertionError):
+            replay.excluded_request(run, row)
+            row["rejected"]["message"]["content"] = json.dumps(dict(kind="tap", keys=["A"]))
+            with self.assertRaisesRegex(Refused, "marked invalid"):
+                replay.excluded_request(run, row)
+
     def test_history_zero_can_still_show_two_images_and_branch_without_an_answer(self):
         actions = iter([dict(kind="tap", keys=["LeftShift", "M"]), dict(kind="stop", keys=[])])
         with self.environment(actions) as plan:

@@ -7,7 +7,7 @@ from math import isfinite
 
 from . import pixels, player, settlement
 from .controls import validate
-from .local import CONTEXT, MODEL, VERSION, settings
+from .local import CONTEXT, MODEL, VERSION, rejected, settings
 from .player import LAYOUTS, Recorded, Request, present
 from .session import packet_digest, state
 from .storage import BASE, ROOT, Refused, canonical, checked_id, digest, read, require, rows, safe
@@ -325,6 +325,9 @@ def excluded_request(run, row, engineering=False):
         and packet_digest(req, row["options"]) == row["wire"],
         "non-play request mismatch",
     )
+    if "rejected" in row:
+        require("action" not in row, "rejected reply became a choice")
+        rejected(req, row["options"], row["rejected"], row["error"])
 
 
 def probe(run, step):

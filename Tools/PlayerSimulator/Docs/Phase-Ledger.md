@@ -207,3 +207,9 @@ Standalone core run with SDK 10.0.105, CLR 10.0.5, `sh Review/worker.sh`. Three 
 ### v1.25 · F · ordinary-start harness prepared offline
 
 g05 started at `e62642566b0dac02dc3d56e7a94b96c0ab2ba2a7`. Wait for its full reconstruction before starting either fresh world. The assigned baseline remains frozen. A synthetic sequence verified three identical presses, two complete alternating cycles, seven unchanged dispatches and an eighth charged voluntary stop. The two views of the replay separate investigator timing and visible evidence. Failure and order checks reject an implicit retry. 143/143 tests and 8/8 offline commands on both Mac and Linux. No real autonomous start yet.
+
+### v1.26 · F2 · closed, F3 ready
+
+g05 completed once at `e62642566b0dac02dc3d56e7a94b96c0ab2ba2a7`. 28 exposures, 26 valid, two invalid double-letter chords, 61,744 input and 388 output tokens including the rejections, 257.81 s. Sealed `python3 -m player_sim pilot review --group g05 --offline` with 14+14 assigned, 12+14 valid, 10+11 scored. See [capabilities](Campaign-1.5-Findings.md#seven-development-checks). The early timber rating refers to available **image** history. Its full key history remained present.
+
+Autonomous harness `4e0fcae4a7bd0825ead88b53969740310ec1e03f`. Added offline rejection verification to preserve malformed responses without normalizing, dispatching or retrying. Same grammar, model, prompt, sampler and budget. 144/144 tests and 8/8 offline commands on both platforms. At admission 153 calls, 1,253,376 reserved tokens, 2,159.38 s measured, four builds and $0. Next run `python3 -m player_sim autonomous --assignment a01 --live-game --live-model` once then a02 after clean closure. Keep visible and investigator passes separate.

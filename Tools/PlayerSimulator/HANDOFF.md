@@ -1,6 +1,6 @@
 # Campaign 1.5 · Investigation in progress
 
-**F2 collecting.** A–D passed. E has two missing contrasts. Six F1 windows reconciled with limited vacancy evidence. g05 launched at `e62642566`, four builds used, two still reserved. Check `python3 -m player_sim pilot verify --group g05 --offline` after closure, then seal the independent ratings. The a01 and a02 harness is tested offline. Do not proceed to either live start until g05 is reconciled.
+**F2 complete.** The model read both timber prompts when asked and repeated C in both independent silent copies. See `python3 -m player_sim pilot review --group g05 --offline`. A–D passed. E lacks two comparisons. F1 transfer checks passed with occupancy limitations. Four builds and 153 calls charged. Next two registered starts a01 and a02, then G. Verify the journal before proceeding and seal public-view notes first.
 
 See the [baseline](Docs/Campaign-1.5-Baseline.md), [protocol](Docs/Campaign-1.5-Protocol.md), [findings](Docs/Campaign-1.5-Findings.md) and [ledger](Docs/Phase-Ledger.md#campaign-15). Check `pilot-v15-capacity.jsonl` before any next assignment. Never repeat an assignment, register again or replace evidence.
 

@@ -205,8 +205,13 @@ def decide(
         reply = provider.decide(request)
         action = validate(reply.action)
     except Exception as e:
+        raw = getattr(provider, "raw", None)
         append(
-            run / "calls.jsonl", **frozen, error=type(e).__name__, latency=time.monotonic() - start
+            run / "calls.jsonl",
+            **frozen,
+            error=type(e).__name__,
+            latency=time.monotonic() - start,
+            **({"rejected": raw} if raw is not None else {}),
         )
         raise
     append(

@@ -199,6 +199,9 @@ def verify(destination, folder, cfg, registry, *, live=False):
             f"broken trial {key}",
         )
         called += 1
+        if live and result["status"] == "invalid":
+            local.rejected(req, t["options"], result["raw"], result["error"])
+            require("action" not in result, "invalid reply became a choice")
         if result["status"] == "recorded":
             reply = player.Recorded([result]).decide(req)
             require(reply.usage["usd"] == 0, "unexpected charge")
