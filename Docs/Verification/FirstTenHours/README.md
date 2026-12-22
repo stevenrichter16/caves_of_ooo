@@ -10,7 +10,7 @@
 
 **PASS · Phase 4** · [Sidelight and gate evidence](Sidelight.md), Assets df2710484db6d442327efcbb2aab0e7826fa85ac on 4b3c75a38634d4838e74fc7bced8dbdb04b636a3. N → Duelist. Shift+comma, west, Shift+period. Look for a gate, a rack and someone doing a round at Sill. If the shop is working, compare keeping food and offering it. Or ask about the well.
 
-**REWORK · Phase 5A** · [Brinna](Reed.md). Sidelight, Roam02, Hurler 246653713. F5 ReedW at 36000. Active 3:37:41 of 10:00:00. [Recall](Intentions.md). Dawn at Wellmeet inn after losing Holt. Tell Polehand, then Sill. Keep audio at zero. [Independent agent](Guest.md) finished. No contrast run or release verdict yet.
+**REWORK · Phase 5A** · [Brinna](Reed.md). Sidelight, Roam02, Hurler 246653713. F5 ReedX at 37759. Active 3:55:39 of 10:00:00. [Recall](Intentions.md). Sill. Seek the debtor, spelling of sari and somewhere to work steel. Audio zero. [Independent agent](Guest.md) finished. No contrast run or release verdict yet.
 
 | Journey | Ordinary informed exploration | Guided play | Controlled | Automated | Unverified |
 |---|---|---|---|---|---|
