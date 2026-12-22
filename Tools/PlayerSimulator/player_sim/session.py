@@ -6,7 +6,7 @@ import shutil
 import sys
 import time
 
-from . import build, local, mac
+from . import build, local, mac, player, resources
 from .controls import tap, validate
 from .player import HISTORY, LAYOUTS, Provider, present
 from .storage import (
@@ -38,7 +38,8 @@ def usage(path):
 
 
 class Budget:
-    def __init__(self, cfg, run):
+    def __init__(self, cfg, run, window=None):
+        self.window = window
         self.cfg = cfg
         self.run = run
         self.log = run.parent / "budget.jsonl"
@@ -48,10 +49,13 @@ class Budget:
         cfg = self.cfg
         elapsed = time.monotonic() - self.start
         used = sum(r["seconds"] for r in rows(self.log) if r["event"] == "end")
-        return min(cfg["seconds"] - elapsed, cfg["campaign_seconds"] - used - elapsed)
+        t = min(cfg["seconds"] - elapsed, cfg["campaign_seconds"] - used - elapsed)
+        return min(t, self.window.remaining()) if self.window else t
 
     def check(self):
         require(self.remaining() > 1, "time_limit")
+        if self.window:
+            self.window.check(usage(self.run), RESERVE)
         require(
             usage(self.run) + RESERVE < self.cfg["disk_mib"] * MIB
             and usage(self.run.parent) + RESERVE < self.cfg["campaign_disk_mib"] * MIB
@@ -90,16 +94,34 @@ class Budget:
     def reserve(self):
         self.check()
         self.inference_capacity()
+        if self.window:
+            self.window.reserve(self.run.name)
         append(self.log, run=self.run.name, event="call", reserved=local.CONTEXT, usd=0)
 
     def end(self):
         append(self.log, run=self.run.name, event="end", seconds=time.monotonic() - self.start)
 
 
-def dry_plan(cfg, profile, limit, guided=False, layout="combined"):
+def dry_plan(
+    cfg,
+    profile,
+    limit,
+    guided=False,
+    layout="combined",
+    *,
+    viewport=(1280, 800),
+    history=HISTORY,
+    previous=True,
+):
     require(cfg["campaign"] != "fixture-demo", "fixture campaign is read-only")
     require(cfg["campaign"] != "functional-v1", "historical campaign is read-only")
     require(layout in LAYOUTS and (not guided or layout == "combined"), "invalid request layout")
+    require(
+        tuple(viewport) in player.VIEWPORTS and all(type(v) is int for v in viewport),
+        "invalid viewport",
+    )
+    settings = player.context(layout, history, previous)
+    require(not guided or settings == player.context(), "guided play has no history treatment")
     require(
         profile in cfg["profiles"]
         and 0 < limit <= cfg["guided_max_decisions" if guided else "max_decisions"],
@@ -116,7 +138,8 @@ def dry_plan(cfg, profile, limit, guided=False, layout="combined"):
         build_reservation_mib=BUILD_MIB,
         inference_calls=0 if guided else min(limit, cfg["calls"], cfg["tokens"] // local.CONTEXT),
         root=str(ROOT),
-        viewport=[1024, 640] if profile == "livelihood" else [1280, 800],
+        viewport=list(viewport),
+        context=settings,
         save="~/Library/Application Support/com.cavesofooo.playersim.s<uuid>/Saves",
         data="game-only PNGs and public controls to local vision" if not guided else "local only",
         cost_usd=0,
@@ -124,11 +147,16 @@ def dry_plan(cfg, profile, limit, guided=False, layout="combined"):
     )
 
 
-def state(history, interest):
-    return {
+def state(history, interest, policy=None):
+    policy = player.checked_context(policy) if policy is not None else player.context()
+    recent = player.recent_inputs(history, policy["history"])
+    result = {
         "interest": interest,
-        "recent": [{"view": digest(v), "action": a} for v, a in history[-HISTORY:]],
+        "recent": [{"view": digest(v), "action": a} for v, a in recent],
     }
+    if history and policy["previous"] and not recent:
+        result["previous_view"] = digest(history[-1][0])
+    return result
 
 
 def packet_digest(request, options):
@@ -139,10 +167,21 @@ def packet_digest(request, options):
 
 
 def decide(
-    run, step, view, history, interest, budget, provider: Provider, options=None, layout="combined"
+    run,
+    step,
+    view,
+    history,
+    interest,
+    budget,
+    provider: Provider,
+    options=None,
+    layout="combined",
+    policy=None,
 ):
-    request = present(view, history, interest, layout)
-    before = state(history, interest)
+    p = player.checked_context(policy) if policy is not None else player.context(layout)
+    require(p["layout"] == layout, "context differs from layout")
+    request = present(view, history, interest, layout, limit=p["history"], previous=p["previous"])
+    before = state(history, interest, p)
     path = run / "player" / f"{step}.json"
     # The exact visible request is immutable before inference. No receipt enters this path.
     frozen = dict(
@@ -157,6 +196,8 @@ def decide(
         role="player",
         purpose="silent input",
     )
+    if policy is not None:
+        frozen["context"] = p
     atomic(path, frozen)
     budget.reserve()
     start = time.monotonic()
@@ -176,7 +217,7 @@ def decide(
         usage=reply.usage,
         latency=time.monotonic() - start,
         modeled_delay=0,
-        after=state(history + [(view, action)], interest),
+        after=state(history + [(view, action)], interest, p),
     )
     return action
 
@@ -215,6 +256,7 @@ def assignment(parent, plan, run_id):
         and prior["mode"] == plan["mode"]
         and prior["profile"] == plan["profile"]
         and prior.get("layout", "combined") == plan.get("layout", "combined")
+        and prior.get("context") == plan.get("context")
         and prior.get("study") == plan.get("study")
         and prior["viewport"] == plan["viewport"],
         "not a matching failed trial",
@@ -222,7 +264,21 @@ def assignment(parent, plan, run_id):
     return prior["assignment"]
 
 
-def play(cfg, plan, guided=False):
+def play(cfg, plan, guided=False, *, window=None):
+    policy = player.checked_context(plan["context"])
+    require(
+        policy["layout"] == plan["layout"] and (not guided or policy == player.context()),
+        "context differs from assignment",
+    )
+    require(
+        cfg["campaign"] != resources.PILOT or window is not None,
+        "use a registered pilot assignment",
+    )
+    if window:
+        require(
+            window.limits.decisions == plan["max_decisions"] and window.limits.builds == 1,
+            "assignment budget mismatch",
+        )
     require(
         cfg["campaign"] not in ("fixture-demo", "functional-v1")
         and plan["config"] == cfg
@@ -270,7 +326,7 @@ def play(cfg, plan, guided=False):
         privacy="local only",
         exposure="fresh",
         requested_seed=None,
-        sampling=secrets.randbits(30),
+        sampling=plan.get("sampling_seed", secrets.randbits(30)),
         isolation=proof["sha256"],
         evidence="guided" if guided else "live model",
         exit="incomplete",
@@ -278,7 +334,7 @@ def play(cfg, plan, guided=False):
     append(campaign / "roster.jsonl", **manifest)
     run = mac.new_run(campaign, run_id)
     print("Assignment", run, flush=True)
-    budget = Budget(cfg, run)
+    budget = Budget(cfg, run, window)
     atomic(run / "manifest.json", manifest)
     history = []
     try:
@@ -286,7 +342,11 @@ def play(cfg, plan, guided=False):
         if not guided:
             manifest.update(server=local.verify_local(cfg), model_version=local.VERSION)
         dest = new_dir(ROOT / ("build-" + uid()))
-        (descriptor,) = build.create(cfg, dest, 1)
+        (descriptor,) = (
+            build.create(cfg, dest, 1, deadline=window.until)
+            if window
+            else build.create(cfg, dest, 1)
+        )
         manifest["build"] = descriptor
         atomic(run / "manifest.json", manifest, replace=True)
         budget.check()
@@ -308,6 +368,7 @@ def play(cfg, plan, guided=False):
                         provider,
                         options,
                         layout=plan.get("layout", "combined"),
+                        policy=plan.get("context"),
                     )
                 if action["kind"] == "stop":
                     append(run / "decisions.jsonl", event="stop", step=step)

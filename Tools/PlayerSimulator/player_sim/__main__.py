@@ -47,6 +47,9 @@ def parser():
     run.add_argument("--profile", choices=["curious", "livelihood"], required=True)
     run.add_argument("--mode", choices=["silent", "guided"], required=True)
     run.add_argument("--layout", choices=LAYOUTS, default="combined")
+    run.add_argument("--viewport", choices=("1280x800", "1024x640"), default="1280x800")
+    run.add_argument("--history", type=int, choices=(0, 1, 8), default=8)
+    run.add_argument("--previous", action=argparse.BooleanOptionalAction, default=True)
     run.add_argument("--study", choices=["well"], help="register the guided control before launch")
     run.add_argument("--max-decisions", type=int, required=True)
     run.add_argument("--live-game", action="store_true")
@@ -105,7 +108,16 @@ def execute(a):
         return build_review.review(cfg, a.campaign)
     if a.cmd == "run":
         guided = a.mode == "guided"
-        plan = session.dry_plan(cfg, a.profile, a.max_decisions, guided, a.layout)
+        plan = session.dry_plan(
+            cfg,
+            a.profile,
+            a.max_decisions,
+            guided,
+            a.layout,
+            viewport=tuple(map(int, a.viewport.split("x"))),
+            history=a.history,
+            previous=a.previous,
+        )
         if a.study:
             require(guided, "study registration is for guided runs only")
             study = reports.compare(BASE / "plans" / (a.study + ".json"))

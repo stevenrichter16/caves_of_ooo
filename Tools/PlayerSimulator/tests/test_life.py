@@ -9,7 +9,17 @@ from pathlib import Path
 from unittest.mock import patch
 from fake_clock import press, sample
 
-from player_sim import investigator, local, mac, observer, replay, reports, session, transport
+from player_sim import (
+    investigator,
+    local,
+    mac,
+    observer,
+    player,
+    replay,
+    reports,
+    session,
+    transport,
+)
 from player_sim.storage import (
     BASE,
     Refused,
@@ -140,7 +150,12 @@ class Life(unittest.TestCase):
         with self.environment(actions) as plan:
             with self.assertRaises(Refused):
                 session.dry_plan(self.cfg, "curious", 5, True, "turns")
-            run = session.play(self.cfg, dict(plan, layout="turns"))
+            with self.assertRaisesRegex(Refused, "context differs"):
+                session.play(self.cfg, dict(plan, layout="turns"))
+            self.assertFalse(self.sent)
+            run = session.play(
+                self.cfg, dict(plan, layout="turns", context=player.context("turns"))
+            )
         self.assertEqual([len(p["messages"]) for p in self.requests], [1, 3, 3])
         self.assertEqual(
             json.loads(self.requests[2]["messages"][1]["content"]), dict(kind="pause", keys=[])
@@ -170,6 +185,22 @@ class Life(unittest.TestCase):
         out = rows(self.parent / "outcomes.jsonl")[0]
         self.assertEqual(out["exit"], "quarantined")
         self.assertEqual(rows(self.parent / out["run"] / "calls.jsonl")[0]["error"], "Refused")
+
+    def test_history_zero_can_still_show_two_images_and_branch_without_an_answer(self):
+        actions = iter([dict(kind="tap", keys=["LeftShift", "M"]), dict(kind="stop", keys=[])])
+        with self.environment(actions) as plan:
+            run = session.play(self.cfg, dict(plan, context=player.context(history=0)))
+        self.assertEqual(len(replay.playback(run)), 1)
+        frozen = read(run / "player/2.json")
+        self.assertEqual(frozen["before"]["recent"], [])
+        self.assertIn("previous_view", frozen["before"])
+        self.assertNotIn("LeftShift+M", str(frozen))
+        (run / "calls.jsonl").unlink()
+        (run / "manifest.json").unlink()
+        req = replay.branch(run, 2)
+        self.assertEqual(len(req.images), 2)
+        self.assertEqual(req.fingerprint(), frozen["digest"])
+        self.assertIsNone(req.prior_reply)
 
     def test_timeout_survives_clean_quit_and_read_only_report(self):
         original = sample

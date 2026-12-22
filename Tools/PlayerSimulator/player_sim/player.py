@@ -35,6 +35,32 @@ INTERESTS = ("", "You are interested in making a living.")
 HISTORY = 8
 PRIOR_IMAGES = 1
 LAYOUTS = ("combined", "turns")
+VIEWPORTS = ((1280, 800), (1024, 640))
+
+
+def context(layout="combined", history=HISTORY, previous=True):
+    require(layout in LAYOUTS, "unknown request layout")
+    require(type(history) is int and history in (0, 1, HISTORY), "invalid input history")
+    require(type(previous) is bool, "invalid frame history")
+    require(
+        layout != "turns" or (previous and history > 0), "turns requires an image and its input"
+    )
+    return dict(version=1, layout=layout, history=history, previous=previous)
+
+
+def checked_context(value):
+    require(
+        type(value) is dict
+        and set(value) == {"version", "layout", "history", "previous"}
+        and type(value["version"]) is int
+        and value["version"] == 1,
+        "unknown context",
+    )
+    return context(value["layout"], value["history"], value["previous"])
+
+
+def recent_inputs(history, limit):
+    return history[-limit:] if limit else []
 
 
 @dataclass(frozen=True)
@@ -105,10 +131,10 @@ class Recorded:
         return Reply(validate(row["action"]), row["model"], row["usage"])
 
 
-def present(view, history, interest="", layout="combined"):
+def present(view, history, interest="", layout="combined", *, limit=HISTORY, previous=True):
     require(interest in INTERESTS, "unapproved profile")
-    require(layout in LAYOUTS, "unknown request layout")
-    recent = history[-HISTORY:]
+    context(layout, limit, previous)
+    recent = recent_inputs(history, limit)
     keys = ["+".join(validate(action)["keys"]) or "pause" for _, action in recent]
     require(all(a["kind"] != "stop" for _, a in recent), "history after stop")
     split = layout == "turns" and bool(recent)
@@ -134,6 +160,6 @@ def present(view, history, interest="", layout="combined"):
     )
     return Request(
         text,
-        tuple(frame for frame, _ in recent[-PRIOR_IMAGES:]) + (view,),
+        ((history[-1][0],) if previous and history else ()) + (view,),
         canonical(recent[-1][1]).decode() if split else None,
     )

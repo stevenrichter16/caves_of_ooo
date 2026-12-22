@@ -329,6 +329,8 @@ def campaign_report(campaign, check=False):
                 "campaign mismatch",
             )
             status.update(usage=m["resources"])
+            if "context" in m:
+                status.update(context=m["context"], viewport=m["viewport"])
             journal = rows(run / "decisions.jsonl")
             if any(e.get("protocol") == 2 for e in journal):
                 status["readiness"] = settlement.counts(journal)

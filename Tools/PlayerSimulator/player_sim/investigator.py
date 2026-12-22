@@ -297,6 +297,8 @@ def diagnostics(run, facts, manifest):
     )
     if manifest.get("layout") == "turns":
         result["layout"] = "turns"
+    if "context" in manifest:
+        result["context"] = manifest["context"]
     if calls:
         seconds = [r["latency"] for r in calls]
         result.update(

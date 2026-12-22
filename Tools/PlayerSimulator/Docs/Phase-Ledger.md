@@ -1,4 +1,4 @@
-# Phase and acceptance ledger · v1.12 · 2026-12-22
+# Phase and acceptance ledger · v1.13 · 2026-12-22
 
 [Complete versioned specification](Caves-of-Ooo-Player-Simulator-Agent-Prompt.md) · [decisions](Architecture-Decisions.md) · [review](README.md#independent-review-prompt)
 
@@ -143,3 +143,7 @@ Live Mac `9cf13c9c2d09c298435cec07e66ad32984ec8f82`. Executed the c01 commands a
 Independent local cross-check matched raw events, stamps, snapshots and receipts. The first supplementary script incorrectly compared the whole sibling domain digest with the save-only snapshot digest. The former also covers Unity runtime metadata, updated on that domain's own launch. Correct scope is unchanged sibling across each other launch (checked live) and unchanged Saves subtree across cold resumes (checked again against both snapshots). Historical before/after checks cannot be repeated live. No active lease remained.
 
 Mac and Linux 98/98 after adding a timeout-through-clean-shutdown report test. Eight commands passed on each at the driver revision. Next `python3 -m player_sim audit-isolation --offline` and D. First unresolved issue is independent setting control. No behavioral inference from scripted evidence.
+
+### v1.13 · D · partial
+
+After `892104a3d`, 103/103 Mac tests. Checked all four combinations with `python3 -m unittest discover -s tests -p test_context.py`. All 240 original `replay.branch` snapshots reconstructed exact original request and wire digests under a guard denying any archive read outside player snapshots and views. No provider calls. The previous view remains available when key history is zero, and guided or turns combinations incompatible with the requested settings are rejected. Next implement and exercise the synthetic paired executor and freeze the prospective cost manifest.

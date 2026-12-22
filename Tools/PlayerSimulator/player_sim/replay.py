@@ -5,7 +5,7 @@ from datetime import datetime
 from itertools import groupby
 from math import isfinite
 
-from . import pixels, settlement
+from . import pixels, player, settlement
 from .controls import validate
 from .local import CONTEXT, MODEL, VERSION, settings
 from .player import LAYOUTS, Recorded, Request, present
@@ -125,11 +125,12 @@ def batches(run, viewport):
     return result, terminal
 
 
-def verify_decision(row, frozen, req, step, history, interest, before, selected):
+def verify_decision(row, frozen, req, step, history, interest, before, selected, policy=None):
     require(
         row["schema"] == 1
         and row["step"] == step
-        and set(frozen)
+        and frozen.get("context") == row.get("context") == policy
+        and set(frozen) - ({"context"} if policy is not None else set())
         == {
             "step",
             "request",
@@ -153,7 +154,7 @@ def verify_decision(row, frozen, req, step, history, interest, before, selected)
         <= datetime.fromisoformat(selected["utc"])
         and isfinite(row["latency"])
         and row["latency"] >= 0
-        and row["before"] == state(history, interest)
+        and row["before"] == state(history, interest, policy)
         and row["wire"] == packet_digest(req, row["options"]),
         f"divergence before step {step}",
     )
@@ -189,6 +190,9 @@ def playback(run):
     decisions = len(stream) - 2 + int(terminal is not None)
     guided = manifest["mode"] == "guided"
     layout = manifest.get("layout", "combined")
+    policy = manifest.get("context")
+    ctx = player.checked_context(policy) if policy is not None else player.context(layout)
+    require(ctx["layout"] == layout, "inconsistent layout")
     require(layout in LAYOUTS and (not guided or layout == "combined"), "invalid request layout")
     require(manifest["mode"] in ("guided", "silent"), "unknown run mode")
     if "study" in manifest:
@@ -231,7 +235,9 @@ def playback(run):
         else:
             action = withheld["action"] if withheld else {"kind": "stop", "keys": []}
         if not guided:
-            req = present(view, history, interest, layout)
+            req = present(
+                view, history, interest, layout, limit=ctx["history"], previous=ctx["previous"]
+            )
             row = calls[i]
             frozen = read(run / "player" / f"{step}.json")
             verify_decision(
@@ -243,6 +249,7 @@ def playback(run):
                 interest,
                 before,
                 selected if delivered else terminal,
+                policy,
             )
             if "sampling" in manifest:
                 usage = row["usage"]
@@ -257,7 +264,7 @@ def playback(run):
                 )
             require(provider.decide(req).action == action, f"action divergence at {step}")
             require(
-                row["after"] == state(history + [(view, action)], interest),
+                row["after"] == state(history + [(view, action)], interest, policy),
                 f"history divergence {step}",
             )
         if delivered:
@@ -273,13 +280,26 @@ def branch(run, step):
     history = [(image(run, e["view"]), validate(e["action"])) for e in before["recent"]]
     current = image(run, frozen["request"]["views"][-1])
     layout = "turns" if "messages" in frozen["request"] else "combined"
-    req = present(current, history, before["interest"], layout)
+    ctx = (
+        player.checked_context(frozen["context"]) if "context" in frozen else player.context(layout)
+    )
+    if "previous_view" in before:
+        require(not history and ctx["history"] == 0 and ctx["previous"], "ambiguous image history")
+        history = [(image(run, before["previous_view"]), None)]
+    req = present(
+        current,
+        history,
+        before["interest"],
+        ctx["layout"],
+        limit=ctx["history"],
+        previous=ctx["previous"],
+    )
     require(
         frozen["step"] == step
         and not frozen["memories"]
         and frozen["role"] == "player"
         and frozen["purpose"] == "silent input"
-        and before == state(history, before["interest"])
+        and before == state(history, before["interest"], ctx)
         and req.record() == frozen["request"]
         and req.fingerprint() == frozen["digest"]
         and packet_digest(req, frozen["options"]) == frozen["wire"],
