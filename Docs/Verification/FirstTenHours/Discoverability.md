@@ -531,3 +531,7 @@ The cue in [the air](Reed/Roam01-homeair.png) connected beautifully to what I sa
 
 * [Root on the bed](Revisions/Friend-followermenu.png) offered a clipped meal above buried orders. [Once outside](Revisions/Friend-outsideinn.png) orders and equipment are straightforward. Now nine rows at the person instead of sixty. Giving still means paging through my pack with arrows. The letters shift as items leave. I lent the hatchet by mistake. Try retaining the previous row and showing the recipient on return. Avoid repeating the entire [pack](Revisions/Friend-herstock.png) in the world log.
 * The [aim header](Revisions/Friend2-dismissedhome.png) separated Dismiss from Steam if read carefully. Reopening M moved relative to my last choice. Missing that armed an immediate radius cast. I missed the red flash too. Protect the ability to hurt friends. Test whether showing affected friends before activation helps, especially on a small display.
+
+### The red flash · 5D
+
+* [Steam](Revisions/WarmRain-kinscald.png) already had a [useful preview](Revisions/WarmRain-kinrisk.png) on P. I only consulted it after the accident. The named injury let me change course in time. Check with a new reader whether the ally line and the total sound like two hits. The [20/20 pacified merchant](Revisions/WarmRain-mendedfriend.png) still looked bright red, which made me use Look.

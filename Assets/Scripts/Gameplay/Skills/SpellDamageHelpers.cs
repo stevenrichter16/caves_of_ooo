@@ -44,12 +44,16 @@ namespace CavesOfOoo.Skills
         /// attributes. Preserve their exact typing while applying the same bonuses.</summary>
         public static int ApplySpellDamageWithAttributes(Entity target, int baseDamage,
             string modifierElement, Entity attacker, Zone zone, string[] damageAttributes)
+            => ApplySpellDamageWithAttributes(target, baseDamage, modifierElement, attacker, zone, damageAttributes, default);
+
+        internal static int ApplySpellDamageWithAttributes(Entity target, int baseDamage,
+            string modifierElement, Entity attacker, Zone zone, string[] damageAttributes, CombatSystem.DamageLossText lossText)
             => ApplyDirectDamage(target, baseDamage, modifierElement, attacker, zone,
-                null, damageAttributes);
+                null, damageAttributes, lossText);
 
         private static int ApplyDirectDamage(Entity target, int baseDamage,
             string modifierElement, Entity attacker, Zone zone,
-            string primaryAttribute, string[] additionalAttributes)
+            string primaryAttribute, string[] additionalAttributes, CombatSystem.DamageLossText lossText = default)
         {
             if (target == null || baseDamage <= 0) return 0;
 
@@ -89,7 +93,7 @@ namespace CavesOfOoo.Skills
             // Hitpoints stat, so ApplyDamage early-outs on it and a fire
             // bolt aimed at a hedgerow did nothing at all. Structural HP is
             // a separate pool with a separate death path.
-            int landed = DestructionSystem.RouteDamage(target, dmg, attacker, zone);
+            int landed = DestructionSystem.RouteDamage(target, dmg, attacker, zone, narrateStrike: true, lossText: lossText);
             if (landed > 0 && _cast != null && _cast.Actor == attacker)
                 _cast.RecordDirectTarget(target, zone);
             return landed;

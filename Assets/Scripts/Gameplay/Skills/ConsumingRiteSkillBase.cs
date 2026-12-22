@@ -179,8 +179,15 @@ namespace CavesOfOoo.Skills
                     // The resonance school is not necessarily the damage type:
                     // Shattered Rime remains untyped. Conditional mastery sees
                     // only marks left AFTER this rite spent its chosen statuses.
+                    // Name a witnessed ally at contact. Only this hit's committed
+                    // HP loss can speak, even if a reaction damages the same body.
+                    var loss = (Shape is RiteShape.Radius or RiteShape.Cone)
+                        && caster.HasTag("Player") && target != caster && BrainPart.ArePartyAligned(caster, target)
+                        && zone.GetEntityCell(caster) != null && MessageLog.CanObserve(target)
+                        ? CombatSystem.DamageLossText.ForSkill(caster, target, zone, "rite", "ally")
+                        : default;
                     directDamage += SpellDamageHelpers.ApplySpellDamageWithAttributes(
-                        target, amount, Element, caster, zone, DamageAttributes);
+                        target, amount, Element, caster, zone, DamageAttributes, loss);
                 }
 
                 OnTargetResolved(target, res, zone);
