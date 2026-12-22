@@ -65,6 +65,41 @@ namespace CavesOfOoo.Tests
             Assert.LessOrEqual(b.Length, 7);
         }
 
+        [TestCase("Hydromancy_JetBlast")]
+        [TestCase("Pyromancy_Backdraft")]
+        [TestCase("Pyromancy_FlameJet")]
+        public void DirectionalConeIsDistinctFromALineWithSameRange(string source)
+        {
+            var actor = Player("Same caption", source, out var ability);
+            var before = HotbarStateBuilder.Build(actor, 0, ability);
+            StringAssert.Contains("cone 4", before.SummaryText);
+            ability.SourcePowerClass = "Galvanism_ArcBolt";
+            StringAssert.Contains("line 4", HotbarStateBuilder.Build(actor, 0, ability).SummaryText);
+        }
+
+        [Test]
+        public void PendingConeAndSelectedLineReportTheActualRiteShapes()
+        {
+            var actor = new Entity();
+            var bar = new ActivatedAbilitiesPart();
+            var skills = new CavesOfOoo.Skills.SkillsPart();
+            actor.AddPart(bar);
+            actor.AddPart(skills);
+            var bolt = new CavesOfOoo.Skills.Rites_HangingBolt();
+            var frost = new CavesOfOoo.Skills.Rites_ShatteredRime();
+            skills.AddSkill(bolt);
+            skills.AddSkill(frost);
+            int selected = bar.GetSlotForAbility(bolt.ActivatedAbilityID);
+            var aim = bar.GetAbility(frost.ActivatedAbilityID);
+            var before = HotbarStateBuilder.Build(actor, selected, null);
+            var pending = HotbarStateBuilder.Build(actor, selected, aim);
+            StringAssert.Contains("line 6", before.SummaryText);
+            StringAssert.Contains("cone 3", pending.SummaryText);
+            Assert.AreSame(pending, HotbarStateBuilder.Build(actor, selected, aim));
+            StringAssert.Contains("cone 3", HotbarStateBuilder.Build(actor,
+                bar.GetSlotForAbility(frost.ActivatedAbilityID), null).SummaryText);
+        }
+
         [Test]
         public void HeaderTracksActualMutableTargetRangeWithoutFiringAbility()
         {

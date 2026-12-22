@@ -155,6 +155,16 @@ namespace CavesOfOoo.Rendering
             new("Rites_BloodletterLedger", Pattern.Shot, Effect.Wet, Effect.Bleed, "Bloodletter's Ledger",
                 "Mark the target and lose HP", "Spend 1 ink to draw blood", "Bleed foe, heal 4 HP per mark"),
         };
+        // A direction key can aim a cone or a ray. Use the same shape in
+        // the demonstration and the hotbar without changing input mode.
+        internal static bool IsConePower(string source)
+        {
+            if (string.IsNullOrEmpty(source)) return false;
+            foreach (var power in Powers)
+                if (power.Pattern == Pattern.Cone && power.Id == source) return true;
+            return false;
+        }
+
         public static int MagicCount => Powers.Length;
         public static string SpellChapter(int index)
         {

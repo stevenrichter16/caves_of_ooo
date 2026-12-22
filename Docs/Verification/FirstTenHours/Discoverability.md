@@ -522,3 +522,7 @@ The cue in [the air](Reed/Roam01-homeair.png) connected beautifully to what I sa
 ### Reading spell outcomes · 5D
 
 * The hit now gives [the amount](Revisions/Crunch-clearhit.png) and a miss says [no target](Revisions/Crunch-sparingink.png). The [aiming summary](Revisions/Crunch-angleagain.png) still calls the cone a line. Melee practice can push the spell line out of a small log. Keep detail in M.
+
+### Jet Blast · 5D
+
+* [Jet Blast](Revisions/Sparks-soaksari.png) showed “line 2” despite a visible spread. [Fixed](Revisions/SpellShape-aimjet.png). [The log](Revisions/Sparks-sparksixtwo.png) shows direct bolt damage and shock. It still doesn't itemize everything, including the water strike. Keep the distinction between landed damage and a secondary effect.
