@@ -1,8 +1,10 @@
-# Phase and acceptance ledger · v1 · 2026-12-22
+# Phase and acceptance ledger · v1.7 · 2026-12-22
 
 [Complete versioned specification](Caves-of-Ooo-Player-Simulator-Agent-Prompt.md) · [decisions](Architecture-Decisions.md) · [review](README.md#independent-review-prompt)
 
 ## Campaign 1 · Functional player
+
+**Current result.** All six gates passed on the recording Mac. The comparison [below](#v17--phase-2-passed) closes Phase 2. The original registration and subsequent checkpoints follow in chronological order. Independent review is pending. No human validation.
 
 | ID | Gate | Status at registration |
 |---|---|---|
@@ -70,3 +72,22 @@ The first session gives a specific uncoached interaction, a visible result and a
 At acbdbecca, 71 offline tests passed. Two baseline lives reproduced under network, process launch and report-write denials. The observer files withheld all 634 private links verified across the two reviewed replays. The uncoached lives used 396,328 input tokens and 2,291 output tokens in total. The 162 reservations through these two lives include the first technical failure and the separate synthetic preflight. The extra layout trial is still running at this checkpoint.
 
 The build audit at 063fe5d9e verified both isolation apps and separately the failed and two completed baseline builds against the pinned 2,146-file script inventory. The new launch fakes check a missing background receipt, changed binary, wrong PID, lost lease and foreign executable. A late model response withheld at budget expiry can be replayed without credit for an input.
+
+## v1.6 · Experimental request order
+
+The [additional life](../plans/turns.json) `life-bdae1251a08f463abea769306a676321` at 4d6a89524 on seed 324412677 covered 80 decisions at 1280×800. The first visible interaction was Enter on the highlighted Duelist. The map and movement instructions appeared. Right Arrow, Down Arrow and Right Arrow all moved the character. Then steps 5–80 were 76 consecutive Down Arrows. All 76 changed position and advanced the tick. Zone crossings at 16, 41 and 66 were visible. All 80 inputs reconciled. One world cannot establish a causal difference between layouts.
+
+This run shows why a repeated input count alone cannot establish a stall. The neutral baseline's last 25 C inputs and the second baseline's longest 19 F5 inputs had no position or tick changes. The extra life moved continuously but gave no evidence of a destination or change of plan. Keep the combined request baseline. Assessment of model repetition belongs in the review before adding cognition. The three lives together used 596,087 input and 3,175 output tokens. No live human evidence.
+
+## v1.7 · Phase 2 passed
+
+The guided well control `guided-97538dc561df476294a19e3aa2ec6065` ran at fb452fec2 on seed 325982238. It stopped after 73 decisions including one real-time pause. No inference. All 73 pairs present. The [case report](Findings.md#keep-chat-and-pour-separate-when-the-target-moves) distinguishes prior occupancy, declaration, preview and actual transfer. The recorded [plan](../plans/well.json) matched registration. In the first eligible ground menu, the talk shortcut and default examination left the only water flask at four. The deliberate control lost one and the same target gained one. This was guided. No claim of autonomous discovery.
+
+| Gate | Result | Review evidence |
+|---|---|---|
+| 0.1, 0.2 | passed | Five scripted launches, 25 batches and two cold-verified snapshots. Seven retained builds including the five play attempts matched the pinned 2,146 runtime scripts and assembly definitions. |
+| 1.1, 1.2 | passed | Two uncoached openings plus the distinct exploratory life. 240 model decisions, 234 taps and six pauses. One failed pre-choice attempt excluded. See v1.4 and v1.6. |
+| 2.1 | passed | Four sealed timelines, 313 complete pairs and 1,172 original evidence links checked in the reviewed HTML. Tested the missing, concurrent and delayed cases offline. The original r07 intention stays unknown. |
+| 2.2 | passed | Visible movement at 63, contextual action at 66, intentional control at 71 and matching debit and credit at 73. See the findings for alternative interpretations and tests. |
+
+The isolation, build and campaign audits reproduced with writes, network sockets and process launches denied. 242 reservations include one failed call and one synthetic preflight. No provider spend. Playback uses recorded decisions. The combined baseline is frozen for independent review. Campaign 2 has not started.

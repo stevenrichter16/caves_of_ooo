@@ -1,8 +1,30 @@
 # Design review · Caves of Ooo · e7eeaf9f8
 
-Development observations from a local vision model. No participants. Each episode is one opportunity in one world. A repeated key is another attempt at that opportunity. The builder reviewed the visible sequence before joining the private receipts and already knew the development cases. Independent review is pending.
+Development observations from a local vision model and one separate guided control. No human participants. Each episode is one opportunity in one world. A repeated key is another attempt at that opportunity. The builder reviewed the visible sequence before joining the private receipts and already knew the development cases. Independent review is pending.
 
-## Test whether a two-key hint stays legible through the second key
+## Keep Chat and Pour separate when the target moves
+
+**Decision.** Retain the distinct P shortcut and the default Examine on empty grass. In one fresh guided visit, the same direction led first to Chat and later to grass. Trying the old shortcut and accepting the default preserved all four measures. An intentional one-measure pour still worked.
+
+**Setup.** This was a [registered keyboard control](../plans/well.json) by the informed builder, with zero model calls. In `guided-97538dc561df476294a19e3aa2ec6065` on seed 325982238 the operator drank a tonic, took and read a grimoire, and approached a fouled well. The keeper's dialogue offered a temporary purification. Step 49 filled one empty flask at that well. The encounter took place a few tiles away. No substitute source, seeded inventory or generic empty target was needed.
+
+| Steps | Visible evidence | Investigator check |
+|---|---|---|
+| 60–63 | C, Numpad7 showed Petra with C Chat and P Pour. After Escape and a turn of waiting, the figure moved off the northwest tile. | The player stayed at [43,16]. Period advanced tick 240 to 250. Prior occupancy comes from the frames. |
+| 64–65 | The same keys now showed grass. Examine was highlighted. P Pour remained available. | Target [42,15] in Overworld.10.10.0 held zero water. The only water vessel held four. |
+| 66–68 | The operator declared a talk attempt. C left the image unchanged. Enter examined grass. A second Enter closed the description. | Unity recorded both press and release of C. No vessel or target change. Tick remained 250. |
+| 69–72 | The operator reopened the same target and declared a deliberate pour. P offered All 4. Right Arrow previewed one with three remaining. | The same flask still held four. No new water on the tile. A preview alone would overstate the effect. |
+| 73 | Enter produced a new mark northwest and the log reported pouring one water onto the ground. | Tick reached 260. Flask 65474 went from four to three. Water at [42,15] went from zero to one. This was the only change in either quantity over the comparison. |
+
+**Interpretation and limits.** The [earlier guided record](../../../Docs/Verification/FirstTenHours/Revisions.md#the-well-and-the-pocket) includes a C shortcut consuming sand and subsequent tests of the revised bindings. The current [single-vessel menu](../../../Assets/Scripts/Gameplay/Interaction/WorldMenuLayout.cs#L399) groups multiple measures under [P](../../../Assets/Scripts/Gameplay/Interaction/WorldInteractionSystem.cs#L672). The [keyboard handler](../../../Assets/Scripts/Presentation/UI/WorldActionMenuUI.cs#L392) distinguishes changing quantity from choosing a row. The old loss did not recur in this water case. The worlds, inventory and menu contents differed, so this comparison cannot estimate how much the earlier revision helped. Operator declarations distinguish the two intentions here. A silent C could also be a repeated interaction key or an attempt to dismiss a panel. The unchanged frame cannot distinguish those intentions. Neither this control nor the autonomous lives measure human error rates.
+
+**Next test.** Repeat the comparison with one last measure, where the code takes a different menu path, then with two vessels. Record a talk attempt and an explicit pour separately. Check every vessel and the targeted tile after each key. Any unintended debit or failure of the declared transfer would narrow the result. For discoverability, separately observe an unprompted player after a neighbor moves. Check whether they reorient, inspect the grass or continue pressing C. Preserve fast intentional pouring unless there is evidence that the quantity default causes loss.
+
+**Trace.** Under the [local archive](../README.md#replay-and-review), open this guided run's `visible.html#60` first. Then compare `replay-60-73.mp4` or `replay.html#66` with `observer/sealed.json`, `investigator/operator.jsonl` and the `water` object in `metrics.json`. The [scorer](../player_sim/water.py) compares adjacent samples. In `investigator/receipts.jsonl`, batches 66–67 bracket C, 73–74 bracket confirmation. Compare the pool at the target coordinate, since other water is nearby. The comparison is sequential and used no rollback.
+
+## Uncoached openings
+
+### Test whether a two-key hint stays legible through the second key
 
 **Decision.** Keep the shortcut. Test a persistent second-key reminder in Focus before changing the game. The audience of interest is a player learning interaction from the keyboard hints.
 
@@ -18,7 +40,7 @@ The [cue generator](../../../Assets/Scripts/Gameplay/Interaction/WorldAffordance
 
 **Trace.** Open `functional-v1/life-0233ea713f1d46599cea77680fe8c794/replay.html#37` in the [local archive](../README.md#replay-and-review). Compare steps 37, 38 and 39. The [offline review commands](../README.md#replay-and-review) reconstruct step 38 without its reply. Check the same step numbers in `metrics.json` and add one for the corresponding batch in `investigator/receipts.jsonl`.
 
-## Check the path from an empty quest log to Learn
+### Check the path from an empty quest log to Learn
 
 **Decision.** Test whether the empty Quests panel would benefit from a line pointing to `L` for Learn. Keep quick access to current quests for players who already have work. The existing footer may be sufficient.
 
