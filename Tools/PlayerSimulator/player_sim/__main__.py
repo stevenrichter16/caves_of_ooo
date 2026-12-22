@@ -32,7 +32,9 @@ def parser():
         return p
 
     command("doctor")
-    command("audit-isolation").add_argument("--offline", required=True, action="store_true")
+    isolation = command("audit-isolation")
+    isolation.add_argument("--offline", required=True, action="store_true")
+    isolation.add_argument("--campaign", help="verify the ledger recorded by this campaign")
     audit = command("audit-builds")
     audit.add_argument("--offline", required=True, action="store_true")
     audit.add_argument("--campaign")
@@ -97,7 +99,7 @@ def execute(a):
     if a.cmd == "fixtures":
         return reports.verify_fixture()
     if a.cmd == "audit-isolation":
-        return isolation_review.review(cfg)
+        return isolation_review.review(cfg, a.campaign)
     if a.cmd == "audit-builds":
         return build_review.review(cfg, a.campaign)
     if a.cmd == "run":

@@ -74,6 +74,44 @@ class Sequence(unittest.TestCase):
                 self.assertEqual(mac.require_isolated(cfg), gate)
                 with self.assertRaisesRegex(Refused, "missing launch journal"):
                     isolation_review.review(cfg)
+                # A newer proof supersedes the live gate, never the historical roster.
+                campaign = new_dir(root / "archived")
+                attempt = new_dir(campaign / "attempt")
+                entry = dict(run=attempt.name, game=cfg["game"], isolation=gate["sha256"])
+                append(campaign / "roster.jsonl", **entry)
+                atomic(attempt / "manifest.json", entry)
+                atomic(mac.isolation_key(cfg), {}, replace=True)
+                with patch.object(mac, "require_isolated", side_effect=AssertionError):
+                    archived = isolation_review.reference(cfg, campaign.name)
+                    self.assertEqual(archived["sha256"], gate["sha256"])
+                    self.assertEqual(archived["ledger"], gate["ledger"])
+                    self.assertNotIn("pass", archived)
+                    with self.assertRaisesRegex(Refused, "missing launch journal"):
+                        isolation_review.review(cfg, campaign.name)
+                atomic(mac.isolation_key(cfg), gate, replace=True)
                 next(root.glob("iso-*/4-B/frames/*.png")).unlink()
                 with self.assertRaises((Refused, FileNotFoundError)):
                     mac.require_isolated(cfg)
+                with self.assertRaises((Refused, FileNotFoundError)):
+                    isolation_review.reference(cfg, campaign.name)
+
+    def test_archived_reference_rejects_missing_mixed_or_changed_ledgers(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(mac, "ROOT", Path(tmp).resolve()):
+            run = new_dir(mac.ROOT / "history")
+            cfg = config()
+            trial = new_dir(run / "life")
+            record = dict(run="life", game=cfg["game"], isolation=digest(b"original"))
+            append(run / "roster.jsonl", **record)
+            atomic(trial / "manifest.json", record)
+            with self.assertRaisesRegex(Refused, "ledger"):
+                isolation_review.reference(cfg, run.name)
+            case = new_dir(mac.ROOT / ("iso-" + uid()))
+            atomic(case / "results.jsonl", b"changed")
+            with self.assertRaisesRegex(Refused, "ledger"):
+                isolation_review.reference(cfg, run.name)
+            atomic(trial / "manifest.json", dict(record, isolation="foreign"), replace=True)
+            with self.assertRaisesRegex(Refused, "manifest"):
+                isolation_review.reference(cfg, run.name)
+            append(run / "roster.jsonl", **dict(record, run="life2", isolation="other"))
+            with self.assertRaisesRegex(Refused, "isolation"):
+                isolation_review.reference(cfg, run.name)

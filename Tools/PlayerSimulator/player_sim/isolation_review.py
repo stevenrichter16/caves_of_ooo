@@ -6,11 +6,68 @@ from . import investigator, mac
 from .checkpoints import identity
 from .controls import normalize
 from .replay import image
-from .storage import checked_id, read, require, rows, tree_hash
+from .storage import checked_id, file_hash, read, require, rows, safe, tree_hash
 
 
-def review(cfg):
-    proof = mac.require_isolated(cfg)
+def reference(cfg, campaign=None):
+    """Read the isolation evidence pinned to a roster, even after a new live preflight."""
+    if campaign is None:
+        return mac.require_isolated(cfg)
+    parent = safe(mac.ROOT / checked_id(campaign))
+    roster = rows(parent / "roster.jsonl")
+    require(
+        roster and len({entry["isolation"] for entry in roster}) == 1,
+        "missing or mixed campaign isolation references",
+    )
+    expected = roster[0]["isolation"]
+    for entry in roster:
+        manifest = read(parent / checked_id(entry["run"]) / "manifest.json")
+        require(
+            manifest["run"] == entry["run"]
+            and manifest["game"] == entry["game"] == cfg["game"]
+            and manifest["isolation"] == expected,
+            "manifest and campaign isolation differ",
+        )
+    matches = []
+    for folder in mac.ROOT.glob("iso-*"):
+        ledger = safe(folder / "results.jsonl")
+        if ledger.is_file() and file_hash(ledger) == expected:
+            matches.append(ledger)
+    require(len(matches) == 1, "missing or ambiguous archived isolation ledger")
+    ledger = matches[0]
+    records = rows(ledger)
+    require(
+        [r["label"] for r in records] == list("ABABA")
+        and len({r["launch"] for r in records}) == 5
+        and len({r["save_path"] for r in records}) == 2
+        and len({r["prefs"] for r in records}) == 2,
+        "invalid archived isolation sequence",
+    )
+    for index, record in enumerate(records):
+        original = records[index % 2]
+        require(
+            record["cold"] == (index >= 2)
+            and all(record[k] == original[k] for k in ("state", "digest", "save_path", "prefs"))
+            and file_hash(
+                ledger.parent
+                / checked_id(record["run"])
+                / "frames"
+                / (checked_id(record["capture"]) + ".png")
+            )
+            == record["capture"],
+            "inconsistent archived checkpoint",
+        )
+    # This read-only reference can never substitute for the live launcher's pass record.
+    return dict(
+        ledger=str(ledger),
+        sha256=expected,
+        launcher=mac.build.fingerprint(cfg),
+        worlds=[r["state"]["seed"] for r in records[:2]],
+    )
+
+
+def review(cfg, campaign=None):
+    proof = reference(cfg, campaign)
     ledger = Path(proof["ledger"])
     assignment = read(ledger.parent / "assignment.json")
     require(

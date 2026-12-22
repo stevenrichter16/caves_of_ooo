@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from . import build, mac
+from . import build, isolation_review
 from .storage import (
     ROOT,
     canonical,
@@ -83,7 +83,7 @@ def inspect(descriptor, cfg, checked):
 
 
 def review(cfg, campaign=None):
-    proof = mac.require_isolated(cfg)
+    proof = isolation_review.reference(cfg, campaign)
     ledger = Path(proof["ledger"])
     targets = {}
     for item in rows(ledger):

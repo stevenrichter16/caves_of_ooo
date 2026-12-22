@@ -248,6 +248,10 @@ def play(cfg, plan, guided=False):
             "foreign campaign",
         )
         require(
+            all(r["isolation"] == proof["sha256"] for r in roster),
+            "isolation changed, use a new campaign for the new proof",
+        )
+        require(
             {r["run"] for r in roster} == {r["run"] for r in rows(campaign / "outcomes.jsonl")},
             "prior run has no recorded exit",
         )

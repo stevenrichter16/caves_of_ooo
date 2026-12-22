@@ -206,6 +206,19 @@ class Life(unittest.TestCase):
         with self.assertRaisesRegex(Refused, "withheld choice"):
             replay.playback(run)
 
+    def test_new_isolation_cannot_mix_proofs_in_the_same_roster(self):
+        with self.environment(iter([dict(kind="stop", keys=[])])) as plan:
+            session.play(self.cfg, plan)
+            original = (self.parent / "roster.jsonl").read_bytes()
+            with (
+                patch.object(mac, "require_isolated", return_value={"sha256": "new"}),
+                patch.object(session.build, "create", side_effect=AssertionError),
+                self.assertRaisesRegex(Refused, "isolation"),
+            ):
+                session.play(self.cfg, plan)
+            self.assertEqual((self.parent / "roster.jsonl").read_bytes(), original)
+            self.assertEqual(self.sent, ["capture", "quit"])
+
     def test_rejected_before_build_does_not_wait_for_observer_notes(self):
         with self.environment(iter([])) as plan, patch.object(reports, "ROOT", self.parent.parent):
             with self.assertRaisesRegex(Refused, "authorized"):
