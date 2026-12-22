@@ -385,3 +385,7 @@ The operator replaced the configured credential and asked for a fresh read. The 
 ### v4.14 · Verified free count operations
 
 All 195 tests and ten offline commands passed. The additive fee event requires a successfully identified count, a closed block and a matching unused amount. Tests reject repeat release, changing the amount and releasing any uncertain request or generation. The original calibration and eight initial live allocations are unchanged. Reconcile only after closing the question block, then after paid pair closure. No credit is inferred for the failed generation.
+
+### v4.15 · Cloud quota stop
+
+The operator-authorized replacement credential was read successfully. After the quiet interval, the first registered Astra decision, previously untouched, passed the exact count and returned HTTP 429 on generation with a recognized quota code. The private record retains only category and status. Both providers withheld. No automatic retries, model substitutions or billing actions. The earlier Terra error did not preserve a subtype and cannot be diagnosed retrospectively. No cloud responses are scorable. The independent and earlier seals replay against their own cutoffs. Ten counts have a verified zero fee. The two generation intents retain $0.007293 and $0.066 respectively. Confirmed model charges $0. No claim of invoice access. Four local questions and both counterbalanced local pairs remain eligible.
