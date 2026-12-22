@@ -390,3 +390,10 @@ The cue in [the air](Reed/Roam01-homeair.png) connected beautifully to what I sa
 
 * Strong physical read of the closure, then [generic unlock](Reed/Roam03-checkseal.png) undoes it permanently as far as I could tell. This affects the outcome itself. A loose [marked board](Reed/Roam03-keepleave.png) shows its inscription in [pickup](Reed/Roam03-readsign.png) only here.
 * [Dawn job](Reed/Roam03-orderday8.png) says step off the loading square when beside the box. [Ordinary rest](Reed/Roam03-cinderrest.png) gave me a reason to stay in town. The explicit news of the collar cracking was welcome.
+
+### Thought and consequence · 5A
+
+* “Walk anywhere” on the [living sign](Reed/Roam04-groveinscription.png), yet walking into columns [attacks and destroys](Reed/Roam04-grovewest.png). At small scale I even hit one [trying to get off the bank](Reed/Roam04-underbank.png). I could see no immediate response from the grove. The [basket warning](Reed/Roam04-gleanings.png) changed my equipment choice without needing a rules panel.
+* [Pruning objective](Reed/Roam04-questhunt.png) and [writ](Reed/Roam04-oldpruning.png) give no distinguishing feature for the recipient. The eastern sign seemed perfect but only offered [examine](Reed/Roam04-noticeeast.png). At least three rings of similar pale figures, no speaker recognised. Context for any future directions work. In contrast, [one round short](Reed/Roam04-mossrepayment.png) turning into [enough](Reed/Roam04-mossfull.png) gave me a stopping rule I trusted.
+* [Tumble](Reed/Roam04-tumblerule.png) calls it dazed. It [attacked immediately](Reed/Roam04-rollsnake.png) between confused and no longer confused. Page two says [Ready with nine remaining](Reed/Roam04-tumblepage2.png). Explain risk where I choose the skill. The [wishbone](Reed/Roam04-slinggift.png) describes a cap but I cannot tell my actual marginal gain for 76 from the quote.
+* [Hollin](Reed/Roam04-hheart.png) tells me to draw the room while the log shows a different line that assumes an intact seal. Reopening must agree with both accounts.
