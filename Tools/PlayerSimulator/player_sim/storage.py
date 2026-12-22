@@ -1,15 +1,16 @@
 """Local, single-owner evidence store. No user supplied paths for live writes."""
-from contextlib import contextmanager
-from datetime import datetime, timezone
+
 import fcntl
 import hashlib
 import json
 import os
-from pathlib import Path
 import re
 import stat
 import subprocess
 import uuid
+from contextlib import contextmanager
+from datetime import UTC, datetime
+from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[1]
 REPO = BASE.parents[1]
@@ -27,7 +28,7 @@ def require(ok, message):
 
 
 def now():
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def uid():
@@ -35,8 +36,9 @@ def uid():
 
 
 def canonical(obj):
-    return json.dumps(obj, sort_keys=True, ensure_ascii=False, allow_nan=False,
-                      separators=(",", ":")).encode()
+    return json.dumps(
+        obj, sort_keys=True, ensure_ascii=False, allow_nan=False, separators=(",", ":")
+    ).encode()
 
 
 def digest(data):
@@ -55,22 +57,32 @@ def checked_id(name):
 
 
 def safe(path):
-    require(path.is_absolute() and ".." not in path.parts and path.resolve() == path,
-            "aliased path")
+    require(
+        path.is_absolute() and ".." not in path.parts and path.resolve() == path, "aliased path"
+    )
     for part in (path, *path.parents):
         require(not part.is_symlink(), "symbolic link")
     if path.exists():
         info = path.stat()
-        require(stat.S_ISDIR(info.st_mode) or
-                (stat.S_ISREG(info.st_mode) and info.st_nlink == 1), "unsafe file")
+        require(
+            stat.S_ISDIR(info.st_mode) or (stat.S_ISREG(info.st_mode) and info.st_nlink == 1),
+            "unsafe file",
+        )
     return path
 
 
 def tree_hash(root):
     safe(root)
     require(root.is_dir(), "missing tree")
-    return digest(canonical({str(p.relative_to(root)): file_hash(p) if p.is_file() else None
-                             for p in root.rglob("*") if safe(p)}))
+    return digest(
+        canonical(
+            {
+                str(p.relative_to(root)): file_hash(p) if p.is_file() else None
+                for p in root.rglob("*")
+                if safe(p)
+            }
+        )
+    )
 
 
 def new_dir(path):
@@ -142,17 +154,23 @@ def config(path=DEFAULT):
         if type(value) is int and value:
             require(type(cfg[key]) is int and 0 < cfg[key] <= value, "budget out of range")
     checked_id(cfg["campaign"])
-    require(cfg["destination"] == "http://127.0.0.1:19571" and cfg["max_cost_usd"] == 0
-            and cfg["retries"] == 0 and cfg["model"] == "qwen3-vl:8b-instruct",
-            "local inference only")
+    require(
+        cfg["destination"] == "http://127.0.0.1:19571"
+        and cfg["max_cost_usd"] == 0
+        and cfg["retries"] == 0
+        and cfg["model"] == "qwen3-vl:8b-instruct",
+        "local inference only",
+    )
     return cfg
 
 
 def separate(source, target):
     safe(source)
     safe(target)
-    require(not source.is_relative_to(target) and not target.is_relative_to(source),
-            "overlapping source and destination")
+    require(
+        not source.is_relative_to(target) and not target.is_relative_to(source),
+        "overlapping source and destination",
+    )
 
 
 @contextmanager
@@ -165,9 +183,13 @@ def exclusive(root=ROOT):
     if not root.exists():
         new_dir(root)
         atomic(marker, {"schema": 1, "path": str(root), "uid": os.getuid()})
-    require(root.stat().st_uid == os.getuid() and root.stat().st_mode & 0o077 == 0
-            and marker.is_file() and read(marker) == {"schema": 1, "path": str(root),
-                                                       "uid": os.getuid()}, "foreign store")
+    require(
+        root.stat().st_uid == os.getuid()
+        and root.stat().st_mode & 0o077 == 0
+        and marker.is_file()
+        and read(marker) == {"schema": 1, "path": str(root), "uid": os.getuid()},
+        "foreign store",
+    )
     with safe(root / "lock").open("a+") as f:
         try:
             fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)

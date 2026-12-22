@@ -1,15 +1,26 @@
 import gzip
 import io
-from pathlib import Path
-from tempfile import TemporaryDirectory
+import plistlib
 import time
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from PIL import Image
+
 from player_sim.checkpoints import checkpoint, verify_resume
 from player_sim.controls import tap, validate
-from player_sim.storage import (Refused, atomic, digest, exclusive, new_dir, read,
-                                rows, safe, separate)
+from player_sim.storage import (
+    Refused,
+    atomic,
+    digest,
+    exclusive,
+    new_dir,
+    read,
+    rows,
+    safe,
+    separate,
+)
 from player_sim.transport import Channel, check_ready, reconcile
 
 
@@ -27,8 +38,7 @@ class Isolation(unittest.TestCase):
         Image.new("RGB", (16, 10)).save(self.image, "PNG")
         self.png = self.image.getvalue()
         self.sent = []
-        self.channel = Channel(self.run, self.driver, "test", (16, 10),
-                               self.fake, timeout=.12)
+        self.channel = Channel(self.run, self.driver, "test", (16, 10), self.fake, timeout=0.12)
         self.fault = ""
 
     def fake(self):
@@ -43,21 +53,25 @@ class Isolation(unittest.TestCase):
         if self.fault == "lost":
             return
         if self.fault == "delay":
-            time.sleep(.02)
+            time.sleep(0.02)
         self.reply(cmd)
 
     def reply(self, cmd):
         n = cmd["batch"]
         data = b"broken" if self.fault == "partial" else self.png
         atomic(self.driver / f"{n}.png", data)
-        atomic(self.driver / f"input.{n}", {**cmd, "pressed": True, "down": 1, "up": 2,
-                                          "released": self.fault != "held"})
+        atomic(
+            self.driver / f"input.{n}",
+            {**cmd, "pressed": True, "down": 1, "up": 2, "released": self.fault != "held"},
+        )
         if self.fault == "future":
-            atomic(self.driver / f"done.{n+1}", cmd)
+            atomic(self.driver / f"done.{n + 1}", cmd)
         if self.fault == "wrong":
             cmd = {**cmd, "launch": "old"}
-        atomic(self.driver / f"done.{n}", {**cmd, "status": "driver_completed",
-                                          "sha256": digest(data)})
+        atomic(
+            self.driver / f"done.{n}",
+            {**cmd, "status": "driver_completed", "stable": True, "sha256": digest(data)},
+        )
 
     def test_lock_crash_and_foreign_directory(self):
         with exclusive(self.store):
@@ -90,6 +104,24 @@ class Isolation(unittest.TestCase):
         atomic(self.driver / "done.0", {})
         with self.assertRaises(Refused):
             check_ready(self.driver, proof)
+
+    def test_persisted_preference(self):
+        from unittest.mock import patch
+
+        from player_sim.mac import verify_preference
+
+        prefs = self.root / "isolated.plist"
+        with self.assertRaises(Refused):
+            verify_preference(prefs, "selected")
+        with patch(
+            "player_sim.mac.time.sleep",
+            side_effect=lambda _: atomic(
+                prefs, plistlib.dumps({"CavesOfOoo.LastGameID": "selected"})
+            ),
+        ):
+            verify_preference(prefs, "selected", timeout=2)
+        with self.assertRaises(Refused):
+            verify_preference(prefs, "wrong")
 
     def test_delayed_identical_frames_are_valid(self):
         self.fault = "delay"
@@ -148,7 +180,8 @@ class Isolation(unittest.TestCase):
 
     def test_corrupt_interrupted_and_stale(self):
         from player_sim.checkpoints import FIELDS
-        game = "a"*32
+
+        game = "a" * 32
         receipt = dict.fromkeys(FIELDS, 1)
         receipt.update(game=game, lastGame=game, discovered=game, pending=False)
         slot = new_dir(new_dir(self.run / "Saves") / game)

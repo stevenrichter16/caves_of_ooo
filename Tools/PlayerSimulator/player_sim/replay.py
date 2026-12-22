@@ -1,4 +1,5 @@
 """Pure playback. No Unity, live inference or retries. Fail at the first missing link."""
+
 from dataclasses import dataclass
 from itertools import groupby
 
@@ -45,57 +46,84 @@ def batches(run, viewport):
         first, last = items[0], items[-1]
         keys = first["keys"]
         kind = first["kind"]
-        names = ["selected","queued","dispatched"] + (["consumed"] if keys else []) + ["driver_completed"]
+        names = (
+            ["selected", "queued", "dispatched"]
+            + (["consumed"] if keys else [])
+            + ["driver_completed"]
+        )
         require([item["event"] for item in items] == names, f"incomplete batch {n}")
         launch = first["launch"]
         require(not result or launch == result[0][0]["launch"], "mixed launch")
-        require(all(r["batch"] == n and r["choice"] == f"c{n-1}" and r["launch"] == launch
-                    and r["key_ids"] == [f"{launch}.{n}.{i}" for i in range(len(keys))]
-                    for r in items), f"journal mismatch {n}")
-        require((n == 1 and kind == "capture" and not keys)
-                or (n > 1 and kind in ("tap", "pause"))
-                or (kind == "quit" and not keys and last == events[-1]), "invalid event order")
+        require(
+            all(
+                r["batch"] == n
+                and r["choice"] == f"c{n - 1}"
+                and r["launch"] == launch
+                and r["key_ids"] == [f"{launch}.{n}.{i}" for i in range(len(keys))]
+                for r in items
+            ),
+            f"journal mismatch {n}",
+        )
+        require(
+            (n == 1 and kind == "capture" and not keys)
+            or (n > 1 and kind in ("tap", "pause"))
+            or (kind == "quit" and not keys and last == events[-1]),
+            "invalid event order",
+        )
         raw = image(run, last["frame"], "frames")
         view = image(run, last["view"])
-        require(normalize(raw,viewport) == view, f"image mismatch {n}")
-        result.append((first,last,view))
+        require(normalize(raw, viewport) == view, f"image mismatch {n}")
+        result.append((first, last, view))
     require(len(result) >= 2 and result[-1][0]["kind"] == "quit", "unclosed trace")
     return result, stopped
 
 
 def playback(run):
     manifest = read(run / "manifest.json")
-    require(manifest["schema"] == 1 and manifest["run"] == run.name and
-            manifest["exit"] not in ("incomplete","quarantined"), "incomplete or quarantined run")
+    require(
+        manifest["schema"] == 1
+        and manifest["run"] == run.name
+        and manifest["exit"] not in ("incomplete", "quarantined"),
+        "incomplete or quarantined run",
+    )
     stream, stopped = batches(run, manifest["viewport"])
     guided = manifest["mode"] == "guided"
     calls = rows(run / "calls.jsonl")
-    expected = 0 if guided else len(stream)-2 + int(stopped)
+    expected = 0 if guided else len(stream) - 2 + int(stopped)
     require(len(calls) == expected, "missing or extra recordings")
-    require(stopped == (manifest["exit"] in ("voluntary_stop","operator_stop")), "stop mismatch")
+    require(stopped == (manifest["exit"] in ("voluntary_stop", "operator_stop")), "stop mismatch")
     provider = Recorded(calls)
     interest = manifest["config"]["profiles"][manifest["profile"]]
     history = []
     visible = []
-    for i in range(len(stream)-2 + int(stopped)):
+    for i in range(len(stream) - 2 + int(stopped)):
         step = i + manifest.get("first_step", 1)
         _, before, view = stream[i]
-        selected, after, _ = stream[i+1]
-        action = ({"kind":"stop","keys":[]} if selected["kind"] == "quit" else
-                  validate(dict(kind=selected["kind"],keys=selected["keys"])))
+        selected, after, _ = stream[i + 1]
+        action = (
+            {"kind": "stop", "keys": []}
+            if selected["kind"] == "quit"
+            else validate(dict(kind=selected["kind"], keys=selected["keys"]))
+        )
         if not guided:
             req = present(view, history, interest)
             row = calls[i]
             frozen = read(run / "player" / f"{step}.json")
-            require(row["step"] == step and all(row[k] == v for k,v in frozen.items())
-                    and row["before"] == state(history,interest)
-                    and row["wire"] == digest(payload(req,row["options"])),
-                    f"divergence before step {step}")
+            require(
+                row["step"] == step
+                and all(row[k] == v for k, v in frozen.items())
+                and row["before"] == state(history, interest)
+                and row["wire"] == digest(payload(req, row["options"])),
+                f"divergence before step {step}",
+            )
             require(provider.decide(req).action == action, f"action divergence at {step}")
-            require(row["after"] == state(history+[(view, action)],interest), f"history divergence {step}")
+            require(
+                row["after"] == state(history + [(view, action)], interest),
+                f"history divergence {step}",
+            )
         if action["kind"] != "stop":
             visible.append(Visible(step, action, before["view"], after["view"], selected["batch"]))
-            history.append((view,action))
+            history.append((view, action))
     return visible
 
 
@@ -103,8 +131,12 @@ def probe(run, step):
     """Open a recorded disposable branch. No live provider, no later views or action."""
     frozen = read(run / "player" / f"{step}.json")
     answer = read(run / "observer" / f"probe-{step}.json")
-    require(answer["parent"] == run.name and answer["before_step"] == step
-            and answer["request"] == frozen["digest"], "unmatched probe")
+    require(
+        answer["parent"] == run.name
+        and answer["before_step"] == step
+        and answer["request"] == frozen["digest"],
+        "unmatched probe",
+    )
     for view in frozen["request"]["views"]:
         image(run, view)
     return answer

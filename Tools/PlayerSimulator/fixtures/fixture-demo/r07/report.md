@@ -1,6 +1,6 @@
 # r07 · synthetic fixture
 
-1 inputs · 0 missing receipt pairs · decision_limit
+1 input · 0 missing receipt pairs · decision_limit
 
 Only the frames show what was presented. Each row uses adjacent private receipts. A change between frames alone cannot establish intent, attention or cause. Human validity untested.
 

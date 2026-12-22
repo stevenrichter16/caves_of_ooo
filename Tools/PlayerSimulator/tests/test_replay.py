@@ -1,12 +1,12 @@
-from pathlib import Path
 import shutil
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from player_sim import investigator, replay, reports
 from player_sim.__main__ import execute, parser
-from player_sim.storage import Refused, atomic, canonical, read, rows
+from player_sim.storage import Refused, atomic, canonical, rows
 
 
 class Replay(unittest.TestCase):
@@ -14,71 +14,88 @@ class Replay(unittest.TestCase):
         d = tempfile.TemporaryDirectory()
         self.addCleanup(d.cleanup)
         self.run = Path(d.name).resolve() / "r07"
-        shutil.copytree(replay.FIXTURES/"r07",self.run)
+        shutil.copytree(replay.FIXTURES / "r07", self.run)
         self.path = self.run / "investigator/receipts.jsonl"
 
     def test_probe_branch_and_synthetic(self):
-        with patch("socket.socket",side_effect=AssertionError):
+        with patch("socket.socket", side_effect=AssertionError):
             original = reports.generate(self.run)
-            self.assertEqual(replay.probe(self.run,31)["expected"],"The elder finishes speaking")
-            self.assertEqual(original,reports.generate(self.run))
-            self.assertIn("payment confirmed, intent unknown",original[1])
-            self.assertEqual(original[0]["timeline"][0]["intent"],"unknown")
+            self.assertEqual(replay.probe(self.run, 31)["expected"], "The elder finishes speaking")
+            self.assertEqual(original, reports.generate(self.run))
+            self.assertIn("payment confirmed, intent unknown", original[1])
+            self.assertEqual(original[0]["timeline"][0]["intent"], "unknown")
             reports.verify_fixture()
 
     def test_missing_receipt(self):
         self.path.unlink()
         report, text = reports.generate(self.run)
-        self.assertEqual(report["unknown"],1)
-        self.assertNotIn("payment confirmed",text)
+        self.assertEqual(report["unknown"], 1)
+        self.assertNotIn("payment confirmed", text)
 
     def test_duplicate_or_mismatched_receipt(self):
         records = rows(self.path)
-        for record in (records+[records[0]],[{**records[0],"launch":"foreign"}]):
-            atomic(self.path,b"".join(canonical(x)+b"\n" for x in record),replace=True)
+        for record in (records + [records[0]], [{**records[0], "launch": "foreign"}]):
+            atomic(self.path, b"".join(canonical(x) + b"\n" for x in record), replace=True)
             with self.assertRaises(Refused):
                 reports.generate(self.run)
 
     def test_multiple_and_delayed_consequences(self):
         before = rows(self.path)[0]["receipt"]
-        after = dict(before,hp=3,drams=42,events=[dict(kind="dagger",damage=5)])
-        second = dict(after,hp=0,events=[dict(kind="shock",origin_batch=2,damage=3)])
-        self.assertEqual([x["kind"] for x in investigator.effects(before,after)],
-                         ["drams","hp","dagger"])
-        events = investigator.effects(after,second)
-        self.assertEqual(events[-1]["kind"],"shock")
-        self.assertEqual(events[-1]["origin_batch"],2)
+        after = dict(before, hp=3, drams=42, events=[dict(kind="dagger", damage=5)])
+        second = dict(after, hp=0, events=[dict(kind="shock", origin_batch=2, damage=3)])
+        self.assertEqual(
+            [x["kind"] for x in investigator.effects(before, after)], ["drams", "hp", "dagger"]
+        )
+        events = investigator.effects(after, second)
+        self.assertEqual(events[-1]["kind"], "shock")
+        self.assertEqual(events[-1]["origin_batch"], 2)
         self.assertNotIn("dagger", str(events))
-        self.assertEqual(len(investigator.effects(after,dict(second,events=[]))),1)
+        self.assertEqual(len(investigator.effects(after, dict(second, events=[]))), 1)
 
     def test_refuse_unsupported_charge(self):
-        data=rows(self.path)
-        data[1]["receipt"]["drams"]=40
-        atomic(self.path,b"".join(canonical(x)+b"\n" for x in data),replace=True)
+        data = rows(self.path)
+        data[1]["receipt"]["drams"] = 40
+        atomic(self.path, b"".join(canonical(x) + b"\n" for x in data), replace=True)
         self.assertNotIn("payment confirmed", reports.generate(self.run)[1])
 
     def test_alter_request_frame_or_seal(self):
-        for path in (self.run / "player/31.json", next((self.run/"frames").glob("*.png")),
-                     self.run / "observer/sealed.json",self.run / "calls.jsonl"):
+        for path in (
+            self.run / "player/31.json",
+            next((self.run / "frames").glob("*.png")),
+            self.run / "observer/sealed.json",
+            self.run / "calls.jsonl",
+        ):
             data = path.read_bytes()
             path.unlink()
-            with self.assertRaises((FileNotFoundError,Refused)):
+            with self.assertRaises((FileNotFoundError, Refused)):
                 reports.generate(self.run)
-            atomic(path,data)
+            atomic(path, data)
 
     def test_live_flags(self):
-        for flags in ("","--live-model","--live-game","--dry-run --live-model"):
-            args=parser().parse_args(("run --scenario opening --profile curious --mode silent "
-                                      "--max-decisions 80 "+flags).split())
+        for flags in ("", "--live-model", "--live-game", "--dry-run --live-model"):
+            args = parser().parse_args(
+                (
+                    "run --scenario opening --profile curious --mode silent "
+                    "--max-decisions 80 " + flags
+                ).split()
+            )
             with self.assertRaises(Refused):
                 execute(args)
 
     def test_examples_are_offline(self):
-        commands = ["doctor --config configs/local.json","fixtures verify --suite caves",
-                    "run --scenario opening --profile curious --mode silent --max-decisions 80 --dry-run",
-                    "replay --run r07 --offline","probe --run r07 --before-step 31 --offline",
-                    "compare --plan plans/tally.json --dry-run","report --campaign fixture-demo --offline",
-                    "validate --plan plans/heldout.json --fixtures-only"]
-        with patch("socket.socket",side_effect=AssertionError),patch("subprocess.Popen",side_effect=AssertionError):
+        commands = [
+            "doctor --config configs/local.json",
+            "fixtures verify --suite caves",
+            "run --scenario opening --profile curious --mode silent --max-decisions 80 --dry-run",
+            "replay --run r07 --offline",
+            "probe --run r07 --before-step 31 --offline",
+            "compare --plan plans/tally.json --dry-run",
+            "report --campaign fixture-demo --offline",
+            "validate --plan plans/heldout.json --fixtures-only",
+        ]
+        with (
+            patch("socket.socket", side_effect=AssertionError),
+            patch("subprocess.Popen", side_effect=AssertionError),
+        ):
             for command in commands:
                 self.assertTrue(execute(parser().parse_args(command.split())))
