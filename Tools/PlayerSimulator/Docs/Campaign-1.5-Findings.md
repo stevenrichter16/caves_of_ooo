@@ -90,3 +90,9 @@ Two pairs at the same location. Thirty-two assignments including separate probes
 | Fixed vs ambient | identical inputs | identical inputs | not evaluable |
 
 All six distinct change probes abstained, including the cases where only raindrops moved and those where the available controls changed. No false report of meaningful change, but no correct explicit distinction either. Neither suppressing between-frame motion nor hiding the mesh showed a benefit in these two examples. A rival is that older prompts already in the log or the tiny relevant region made every version difficult. Try the same display comparison at a first prompt with no old direction line, keeping the full frame and an unambiguous visible mode indication. No basis to remove weather from play.
+
+## Refresh sensitivity
+
+g04 assigned four comparisons. At 11 and 18 s the direction screens and controls were identical through pre-dispatch, so the refresh trigger did not fire. Those two pairs are excluded, four requests never issued. The reminder vanished on both other pairs. Unrefreshed → fresh choices were Q → C and C → C. For the advertised opening the counts are 0/1/0/1 with two excluded and zero ambiguous, invalid or timed-out responses. The first image difference lay entirely within the reminder. The second also changed six other pixels. Treat the latter as exploratory. Each pair used a different cold resume of the same save. The first image of each pair could differ across launches.
+
+One baseline Q choice followed an image that would have become stale. The logged scripted Q still worked. The refresh copy did not provide evidence of better selection. The new call itself took over ten seconds. The opportunity could change again during that delay. Continue recording the final pre-press image privately. A useful next contrast would involve an actual change in available controls rather than the disappearance of a reminder.

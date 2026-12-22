@@ -1,6 +1,6 @@
 # Campaign 1.5 · Investigation in progress
 
-**E2 collected.** A–D passed. See the [baseline](Docs/Campaign-1.5-Baseline.md), [protocol](Docs/Campaign-1.5-Protocol.md) and [ledger](Docs/Phase-Ledger.md#campaign-15). Use `python3 -m player_sim pilot verify --group g01 --offline` for 72 static choices. Two isolation builds charged at `9cf13c9c2`. Check `pilot-v15-capacity.jsonl` before any next assignment. r01 collects the matching stimuli for E3–E5. Never repeat an assignment, register again or replace evidence.
+**E complete with two open contrasts.** A–D passed. See the [baseline](Docs/Campaign-1.5-Baseline.md), [protocol](Docs/Campaign-1.5-Protocol.md), [findings](Docs/Campaign-1.5-Findings.md) and [ledger](Docs/Phase-Ledger.md#campaign-15). Review g01 through g04 with `python3 -m player_sim pilot review --group g01 --offline`. Three builds and 124 calls charged. No second approved local model. Ambient control matched fixed rain exactly. First implement and test the separate v2 liquid scorer, then r02, g05 and the two bounded ordinary starts. Check `pilot-v15-capacity.jsonl` before any next assignment. Never repeat an assignment, register again or replace evidence.
 
 ## Campaign 1 · Functional player
 

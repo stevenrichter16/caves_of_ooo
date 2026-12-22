@@ -179,3 +179,7 @@ g02 `4a96c2d07a0983aaa0f088c460bafffad3f1f283`. 24/24 reconstructed on Mac, 59,5
 ### v1.19 · E4 · partial
 
 g03 `614c9631bb5a4a9eddbbefaae9e4de42c324d32c`. 32 assignments = 24 calls + eight wire duplicates. 58,224 input plus 297 output, 132.75 s. Reconstructed exact renderings and assignment joins under read-only guards. All six distinct probes abstained. No choice changed within a matched rain contrast. The registered broader ambient layer did not vary. Mac and Linux 124/124 and 8/8 at the prior checkpoint, Mac 125/125 after adding source validation. Next run `python3 -m player_sim pilot review --group g03 --offline`. g04 sealed four unique packets, explicitly excluding the unchanged direction pairs.
+
+### v1.20 · E5 passed for collection, E6 blocked, E partial overall
+
+g04 `b45e26d4f2e0ee4d9f06dda2bb4dc169e720caa3`, four real choices and four correctly excluded unchanged exposures. 9,876 input plus 59 output, 57.11 s. Confirmed via `python3 -m player_sim pilot review --group g04 --offline`. The two reminder pairs changed one choice but the underlying action stayed available. E6 uses the 12 existing references. Only `qwen3-vl:8b-instruct` is installed in the dedicated Ollama store. No second approved local candidate. Twelve partners absent. No substitution. Total fresh calls to date 124, all valid and $0. The wider ambient contrast, controlled discrimination and interactive recovery remain open. Next keep `python3 -m unittest discover -s tests -p 'test_water*.py'` green for both the legacy and v2 scorers before any F1 live command.
