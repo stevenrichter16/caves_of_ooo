@@ -124,6 +124,7 @@ class Cloud:
             result = {
                 k: answer.get(k)
                 for k in ("status", "model", "service_tier", "usage", "max_output_tokens", "store")
+                if k in answer
             }
             result["output"] = []
             for item in answer.get("output", []):
@@ -187,8 +188,10 @@ def costs(p, operation, raw, limit):
     require(
         raw["model"] == PROVIDERS[p]
         and raw["service_tier"] == "default"
-        and raw.get("store") is False
-        and raw["max_output_tokens"] == OUTPUT,
+        # These are required on the outgoing body. The Responses return type does
+        # not require a store echo. Reject contradictory echoes, including null.
+        and raw.get("store", False) is False
+        and raw.get("max_output_tokens", OUTPUT) == OUTPUT,
         "unverified model, tier, retention or cap",
     )
     amount = price(raw["usage"], r)

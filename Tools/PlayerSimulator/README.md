@@ -1,5 +1,7 @@
 # Caves of Ooo player simulator
 
+The [six-way investigation](Docs/Six-Way-Protocol.md) has its own entry point and [handoff](HANDOFF.md). Run `python3 -I -B run_six.py dry` for its offline plan. Historical commands still use the zero-cost local provider. Only this separate study with explicit cloud authorization can transmit defined player-visible inputs to OpenAI.
+
 **Campaign 1.5 has stopped for independent review.** Begin with the [review instructions](Docs/README.md#independent-review-of-campaign-15). See the [guide](Docs/Campaign-1.5-Player-Simulator-Implementation-Guide.md), [historical audit](Docs/Campaign-1.5-Baseline.md), [findings](Docs/Campaign-1.5-Findings.md) and [handoff](HANDOFF.md). Both campaigns are closed. Never append to them or regenerate their reports.
 
 Campaign 1 runs a fresh player from rendered frames. It uses a **virtual keyboard inside a private Unity standalone**. There is no OS input or desktop capture. Live data stays on this Mac. See [handoff](HANDOFF.md), [brief](Docs/Caves-of-Ooo-Player-Simulator-Agent-Prompt.md), [acceptance ledger](Docs/Phase-Ledger.md) and [decisions](Docs/Architecture-Decisions.md).

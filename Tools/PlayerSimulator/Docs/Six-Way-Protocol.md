@@ -40,3 +40,36 @@ Register by private digest after checking diagnostic eligibility. Preserve all 1
 * Reserve generations at the exact count times the Standard uncached input rate plus the full output ceiling. Explicit caching has no breakpoints. Block admission uses the upper input bound for both operations. Subtract only the count component of pre-counted rows. Protect both live pairs before adding optional comparisons. Reconsider balanced questions once, from savings after sealing silence. No raw answer enters the planner. For a possible prior dispatch never issue that operation again. A cost discrepancy, shared authentication failure or quota failure stops both cloud arms. Persist unreconciled exposure even on a failed count.
 
 Run the study commands in the activated private simulator environment with Python isolated mode and bytecode disabled. A clean revision, joint locks and the committed plan are required for each write. Explicit flags enable one command at a time. Read-only review works offline without credentials.
+
+### Execution and recovery
+
+Use the [installation instructions](../README.md#install-and-verify-offline). From `Tools/PlayerSimulator`, with the virtual environment active, only the following checks are repeatable without starting new work.
+
+```sh
+sh Review/offline.sh
+sh Review/offline.sh --recordings
+python3 -I -B run_six.py dry
+python3 -I -B run_six.py status
+python3 -I -B run_six.py verify
+```
+
+The recording commands require the original private roots. Never create a missing store to resume. Use one operator at a time. The following are the ordered live stages. Each is a single-use assignment. Check the signed-in environment locally. Never paste a credential into a command. The entry point removes the key from the environment before loading other code. No other executable needs it.
+
+```sh
+plan=plans/six-v4.json
+python3 -I -B run_six.py enroll --plan "$plan" < "$PRIVATE_SCORING_FILE"
+python3 -I -B run_six.py isolate --plan "$plan" --live-game
+python3 -I -B run_six.py diagnostic --plan "$plan" --live-game
+python3 -I -B run_six.py freeze --plan "$plan" --review qualified
+python3 -I -B run_six.py allocate --plan "$plan" --live-openai
+python3 -I -B run_six.py silent --plan "$plan" --live-local --live-openai
+python3 -I -B run_six.py question --plan "$plan" --live-local --live-openai
+python3 -I -B run_six.py pair --plan "$plan" --pair 1 --live-game --live-local
+python3 -I -B run_six.py pair --plan "$plan" --pair 2 --live-game --live-openai
+python3 -I -B run_six.py pair --plan "$plan" --pair 3 --live-game --live-openai
+python3 -I -B run_six.py pair --plan "$plan" --pair 4 --live-game --live-local
+```
+
+* The enrollment command illustrates the initial private input. Never request or publish it. Before the first isolation launch only, this study used `python3 -I -B run_six.py continue-export --plan "$plan" --live-game` to wait for the compiler and reconcile both unused builds. It cannot repeat any launch.
+* The review value records an actual visual judgment. Use `rejected` if the completed diagnostic does not qualify. With unavailable isolation omit live work and freeze only verified historical cases. If credentials are unavailable before calibration, use `allocate --plan "$plan" --without-cloud` and omit cloud flags from static work. Withhold access for affected models after a failed request.
+* After verified interruption of static work, use the same unsealed stage and flags. The ledger identifies sent operations even if the process did not publish a complete result. A pair command can advance past an already verified first member. It cannot resume an opened game. After a verified retirement checkpoint only, use `python3 -I -B run_six.py retire --plan "$plan" --unit "$UNIT"` for the matching unit if ownership, idle state and quarantine reconcile. Never clear journals, undo exposure or reset an assignment.

@@ -48,6 +48,7 @@ def main(secret):
             "allocate",
             "silent",
             "question",
+            "pair",
             "verify",
             "retire",
         ],
@@ -59,12 +60,13 @@ def main(secret):
     parser.add_argument("--without-cloud", action="store_true")
     parser.add_argument("--review", choices=["qualified", "rejected", "unavailable"])
     parser.add_argument("--unit")
+    parser.add_argument("--pair", type=int, choices=[1, 2, 3, 4])
     args = parser.parse_args()
     if args.action == "dry":
         print(json.dumps(dry(), sort_keys=True))
         return 0
     require(
-        args.live_game == (args.action in ("isolate", "continue-export", "diagnostic")),
+        args.live_game == (args.action in ("isolate", "continue-export", "diagnostic", "pair")),
         "only authorized live commands take --live-game",
     )
     active = args.action not in ("status", "verify")
@@ -78,10 +80,20 @@ def main(secret):
         )
         preflight(paid=args.live_openai)
     require(
-        not args.live_openai or args.action in ("allocate", "silent", "question"),
+        not args.live_openai or args.action in ("allocate", "silent", "question", "pair"),
         "unexpected paid flag",
     )
-    require(not args.live_local or args.action in ("silent", "question"), "unexpected local flag")
+    require(
+        not args.live_local or args.action in ("silent", "question", "pair"),
+        "unexpected local flag",
+    )
+    if args.action == "pair":
+        require(
+            args.pair
+            and ((args.pair in (1, 4)) == args.live_local)
+            and args.live_openai != args.live_local,
+            "explicit pair opt-in",
+        )
     require(
         args.action != "allocate" or args.without_cloud != args.live_openai,
         "choose availability explicitly",
@@ -130,6 +142,10 @@ def main(secret):
             xp.allocate(store, space, book, cloud)
         elif args.action in ("silent", "question"):
             static.run(store, space, book, args.action, cloud, args.live_local)
+        elif args.action == "pair":
+            from .play import run_pair
+
+            run_pair(store, space, book, args.pair - 1, cloud, args.live_local)
         elif args.action == "retire":
             require(
                 args.unit

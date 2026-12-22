@@ -96,6 +96,9 @@ class Protocol(Stores):
         self.assertEqual(b["max_output_tokens"], 1024)
         self.assertNotIn("tools", b)
         self.assertNotIn(self.d.key, json.dumps(b))
+        no_echo = response()
+        del no_echo["store"]
+        self.assertEqual(provider.costs("T", "generate", no_echo, 3100), (3500000, 0))
         self.assertEqual(
             [p.get("detail") for p in a["input"][0]["content"]], [None, "original", "original"]
         )
@@ -104,6 +107,8 @@ class Protocol(Stores):
             {"model": "wrong"},
             {"usage": None},
             {"store": True},
+            {"store": None},
+            {"max_output_tokens": 2048},
         ):
             bad = {**response(), **variant}
             self.assertEqual(

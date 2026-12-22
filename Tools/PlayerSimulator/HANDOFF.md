@@ -1,8 +1,10 @@
-# Six-way follow-up v4 · preflight
+# Six-way follow-up v4 · active, do not start a second runner
 
 This is the separately authorized [study](Docs/Caves-of-Ooo-OpenAI-Six-Way-Experiment-v4.md) between Campaigns 1.5 and 2. Keep Campaign 2 closed. See [protocol](Docs/Six-Way-Protocol.md) and [ledger](Docs/Phase-Ledger.md#six-way-follow-up-v4). Earlier handoffs below are historical.
 
 From the activated simulator environment start with `python3 -I -B run_six.py dry`. After private enrollment use `python3 -I -B run_six.py status`. Never repeat an enrollment, launch, uncertain request, key or historical assignment. A missing expected store or financial journal requires reconciliation. Check the new build proof before using it. Commit and push only simulator implementation and sanitized findings.
+
+The original recording audits passed before changes. The v4 isolation export started at `e89130f12`. Both unused apps passed inspection again at `6f7a21ff4`, after an independent compiler exit. The five-launch proof passed and both apps have been retired. The new diagnostic assignment was opened at `935ee9f8a`. Never recreate it. Check the journal for its outcome. The [runbook](Docs/Six-Way-Protocol.md#execution-and-recovery) separates replay, registration, funded blocks and live assignments.
 
 # Campaign 1.5 · Limited follow-up before Campaign 2
 

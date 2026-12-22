@@ -346,10 +346,14 @@ On the recording Mac, `sh Review/offline.sh` passed 181 tests and all ten comman
 
 Next, private enrollment via standard input and `python3 -I -B run_six.py isolate --plan plans/six-v4.json --live-game` once. Check with `python3 -I -B run_six.py verify`. Status and verification may never launch a player or contact a provider.
 
-### v4.1 · Compiler handoff
+### v4.6 · Compiler handoff
 
 Both configured isolation exports completed. The normal writer check withheld binding before any player launch because a compiler still had handles under the private export. Preserve the same applications, domains, limits and reservation. Only an unlaunched pair with a single intact registration, no activity, both successful logs, fresh domains and byte-level verification may proceed. Wait for the original guard to pass. No attempt to stop a compiler daemon. Synthetic occupied-port and writer timeout regressions pass.
 
-### v4.2 · Counter and assignment rehearsal
+### v4.7 · Counter and assignment rehearsal
 
 The network-free rehearsal exercised all 129 candidate generations, including the 86 separate provider count operations and four calibration draws per cloud model. One access-failure fixture kept the entire first maximum pending and withheld both cloud models. Tests assert the same receipts after reopening, a seal between silent choices and questions, and no repeated count or generation.
+
+### v4.8 · Isolation, cleanup and life replay
+
+All five launches closed cleanly. Rechecked 25 settled batches and both cold checkpoints across three resumes. Sibling preferences and saves remained stable. The launcher digest is `d1cff77aea22143d0f30f3f0bd85a25660dc991d3c1614829d5b394b1e3e2ec0`. Both apps passed the intact binary audit. Replay passed during staging, after removal and on a separate read-only verification with all nine historical stimulus joins. The isolation peak was 7,202,752,896 bytes and retained size 48,236,928 bytes including managed domains. Free space increased from 220,546,400,256 to 226,613,420,032 bytes during retirement. Targeted tests covered both providers through decision, key receipt, pre-key image, pause, repeat, stop, settlement, private replay and detection of a changed pre-key capture.

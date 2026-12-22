@@ -1,0 +1,158 @@
+"""A complete separate game unit without launching Unity or any real model."""
+
+import io
+import json
+from unittest.mock import patch
+from PIL import Image
+
+from fake_clock import press, sample
+from player_sim import local, replay, viewer
+from player_sim.storage import Refused, atomic, append, read, rows, digest, new_dir
+from player_sim.controls import tap
+from sixway import play, launcher
+from sixway.engine import transport
+from sixway.budget import Ledger
+from sixway.space import Capacity
+from sixway.provider import Runner
+from sixway.design import life_draw
+from test_six_budget import Stores
+from test_six_provider import response
+
+
+def frame(n):
+    b = io.BytesIO()
+    Image.new("RGB", launcher.VIEW, (30, n, 80)).save(b, "PNG", compress_level=3)
+    return b.getvalue()
+
+
+def fake_game(s, run):
+    folder = new_dir(run / "investigator/synthetic")
+    bundle = launcher.build.PREFIX + "s" + "0" * 32
+    info = dict(
+        bundle=bundle,
+        launch="synthetic",
+        width=1280,
+        height=800,
+        muted=True,
+        batch=False,
+        root=str(launcher.build.domain_paths(bundle)[0]),
+    )
+    manifest = dict(run=run.name, info=info, keys=str(folder), resume=None)
+    row = append(run / "launches.jsonl", event="start", pid=125, **manifest)
+    atomic(folder / "launch.json", {k: v for k, v in row.items() if k not in ("event", "pid")})
+    atomic(folder / "ready", dict(**info, pid=125))
+    atomic(folder / "background", b"125 synthetic")
+
+    def publish(path, value):
+        atomic(path, value)
+        if path.name.startswith("command."):
+            n = value["batch"]
+            if value["keys"]:
+                press(folder, value, frame(n - 1))
+            png = frame(n)
+            atomic(folder / f"{n}.png", png)
+            atomic(
+                folder / f"done.{n}",
+                dict(
+                    **value,
+                    **sample(n),
+                    tick=n,
+                    visual=dict(
+                        stable=True,
+                        at=sample(n)["clock"],
+                        ui="Normal",
+                        tick=n,
+                        sha256=digest(png),
+                        saving=False,
+                        effect=False,
+                        readyTurn=True,
+                    ),
+                    stable=True,
+                    status="driver_completed",
+                    sha256=digest(png),
+                ),
+            )
+
+    return folder, publish, transport.Channel(run, folder, "synthetic", launcher.VIEW, lambda: None)
+
+
+class Assigned(Stores):
+    def test_pair_increment(self):
+        self.assertEqual(play.admission(0, "Q", 0, 0), 80)
+        self.assertEqual(play.admission(39, "T", 2, 50), 50)
+        self.assertEqual(play.admission(40, "X", 2, 50), 60)
+        self.assertEqual(play.admission(160, "X", 2, 50), 80)
+        self.assertEqual(play.admission(199, "T", 2, 0), 0)
+        self.assertEqual(play.admission(200, "T", 2, 0), 50)
+
+    def test_cloud(self):
+        self.rehearse(2)
+
+    def test_local(self):
+        self.rehearse(0)
+
+    def rehearse(self, index):
+        with self.lock(True) as s:
+            new_dir(s.home / "requests")
+            run = launcher.mac.new_run(s.home, "fixture")
+            folder, publish, bridge = fake_game(s, run)
+            d = life_draw(index, 1)
+            block = "live-" + play.PAIRS[index // 2]
+            s.journal("assignments").write("pair", index=index // 2, cap=80)
+            s.journal("assignments").write("life", index=index, unit=d.case, name=run.name, cap=80)
+            actions = iter(
+                [
+                    tap("W"),
+                    tap("W"),
+                    dict(kind="pause", keys=[]),
+                    tap("LeftCtrl", "M"),
+                    dict(kind="stop", keys=[]),
+                ]
+            )
+
+            def cloud(op, *unused):
+                if op == "count":
+                    return dict(object="response.input_tokens", input_tokens=3100)
+                return response(d.provider, next(actions))
+
+            def send(*unused):
+                return dict(
+                    message=dict(content=json.dumps(next(actions))),
+                    done_reason="stop",
+                    done=True,
+                    model=local.MODEL,
+                    prompt_eval_count=3200,
+                    eval_count=15,
+                )
+
+            book = Ledger(s)
+            book.fund(block, 80000000 if index else 0)
+            runner = Runner(book, Capacity(s), cloud=cloud, local_send=send)
+            with patch.object(transport, "atomic", publish):
+                first = bridge.send()
+                reason = play.drive(
+                    runner,
+                    run,
+                    index,
+                    dict(cap=80, block=block),
+                    dict(limits={"T": 3500}),
+                    bridge,
+                    first,
+                    float("inf"),
+                )
+                bridge.send(quit_game=True)
+            append(run / "launches.jsonl", event="exit", pid=125, code=0)
+            book.close(block)
+            batches, _ = replay.batches(run, launcher.VIEW)
+            atomic(run / "visible.html", viewer.blind(play.timeline(batches)).encode())
+            outcome = play.summary(run, reason)
+            atomic(run / "outcome.json", outcome)
+            self.assertEqual(play.audit(s, d.case, Ledger(s))[1], outcome)
+            self.assertEqual(reason, "stop")
+            self.assertEqual(len(batches), 6)
+            self.assertEqual(len(rows(run / "choices.jsonl")), 5)
+            self.assertNotIn("step", read(folder / "command.3"))
+            self.assertNotIn(d.key, (run / "visible.html").read_text())
+            (folder / "before.3.png").write_bytes(frame(8))
+            with self.assertRaises(Refused):
+                play.audit(s, d.case, Ledger(s))
