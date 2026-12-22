@@ -10,7 +10,7 @@
 
 **PASS · Phase 4** · [Sidelight and gate evidence](Sidelight.md), Assets df2710484db6d442327efcbb2aab0e7826fa85ac on 4b3c75a38634d4838e74fc7bced8dbdb04b636a3. N → Duelist. Shift+comma, west, Shift+period. Look for a gate, a rack and someone doing a round at Sill. If the shop is working, compare keeping food and offering it. Or ask about the well.
 
-**REWORK · Phase 5A** · [Brinna](Reed.md). Sidelight, Roam04, Hurler 246653713. F5 ReedAX at 103980. Active 8:52:28 of 10:00:00. [Recall](Intentions.md). Drowned Ledger x2 y17 by oven after indexing nine and eleven. Try Sumphold for a vessel. Keep audio zero. [Independent agent](Guest.md) finished. No contrast run or release verdict yet.
+**REWORK · Phase 5A** · [Brinna](Reed.md). Sidelight, Roam04, Hurler 246653713. F5 ReedAY at 108000. Active 8:59:22 of 10:00:00. [Recall](Intentions.md). By Sellas bed at dawn x47 y19. Bought clay. Try old works field rig. Find east cut frogs. Audio zero. [Independent agent](Guest.md) finished. No contrast run or release verdict yet.
 
 | Journey | Ordinary informed exploration | Guided play | Controlled | Automated | Unverified |
 |---|---|---|---|---|---|
