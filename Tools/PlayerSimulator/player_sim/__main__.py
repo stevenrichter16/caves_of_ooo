@@ -47,7 +47,11 @@ def parser():
     measures.add_argument("--offline", required=True, action="store_true")
     check_water = command("audit-well")
     check_water.add_argument("--offline", required=True, action="store_true")
-    check_water.add_argument("--legacy", required=True)
+    check_water.add_argument("--legacy")
+    well = command("well")
+    well.add_argument("--guided", required=True, action="store_true")
+    well.add_argument("--live-model", required=True, action="store_true")
+    well.add_argument("--live-game", required=True, action="store_true")
     isolation = command("audit-isolation")
     isolation.add_argument("--offline", required=True, action="store_true")
     isolation.add_argument("--campaign", help="verify the ledger recorded by this campaign")
@@ -115,10 +119,17 @@ def execute(a):
 
         return measurements.review_timing(cfg)
     if a.cmd == "audit-well":
-        from . import water
+        from . import water, well
         from .storage import LEGACY, checked_id
 
-        return water.legacy_control(LEGACY / "functional-v1" / checked_id(a.legacy))
+        if a.legacy:
+            return water.legacy_control(LEGACY / "functional-v1" / checked_id(a.legacy))
+        return well.review(cfg)
+    if a.cmd == "well":
+        from . import well
+
+        require(sys.platform == "darwin" and build.unity(cfg).is_file(), "missing pinned Unity")
+        return well.live(cfg)
     if a.cmd == "doctor":
         return dict(
             offline=reports.verify_fixture(),
