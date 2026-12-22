@@ -385,3 +385,8 @@ The cue in [the air](Reed/Roam01-homeair.png) connected beautifully to what I sa
 
 * [Braced, empty twice](Reed/Roam03-slingsight.png) still [fires four kinds of cargo](Reed/Roam03-slingaim.png). Slots are for launchers. [Povra's directions](Reed/Roam03-ditchnotes.png) use 8,5 where Focus shows 38,8. I entered another cell first. I missed the [hedge](Reed/Roam03-towaterg5418.png) until I broke through it. [The Sill chest](Reed/Roam03-silldamage.png) was visible. My fault moving too fast, though losing a chest in transit without intent still hurts.
 * [Look](Reed/Roam03-teflask.png) hides the flask's label even in Examine. [Interaction](Reed/Roam03-testill.png) shows it with no trouble. [Hollin](Reed/Roam03-hvmap.png) says nobody warns me of the cost of sealing just after [Teodra did](Reed/Roam03-tewhy.png) with almost the same examples. The [campfire](Reed/Roam03-quireflame.png) showed a flame in rain, zero turns of flame and permission to cook.
+
+### At Stillleaf again · 5A
+
+* Strong physical read of the closure, then [generic unlock](Reed/Roam03-checkseal.png) undoes it permanently as far as I could tell. This affects the outcome itself. A loose [marked board](Reed/Roam03-keepleave.png) shows its inscription in [pickup](Reed/Roam03-readsign.png) only here.
+* [Dawn job](Reed/Roam03-orderday8.png) says step off the loading square when beside the box. [Ordinary rest](Reed/Roam03-cinderrest.png) gave me a reason to stay in town. The explicit news of the collar cracking was welcome.
