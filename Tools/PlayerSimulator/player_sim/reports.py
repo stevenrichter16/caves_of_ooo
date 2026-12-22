@@ -1,8 +1,12 @@
 """Deterministic Markdown and JSON reports from saved records."""
 
-from collections import Counter
+from collections import defaultdict
+from datetime import datetime
+from math import isfinite
 
 from . import investigator, replay, viewer
+from .local import CONTEXT
+from .session import BUILD_MIB
 from .storage import (
     ROOT,
     Refused,
@@ -106,15 +110,16 @@ def diagnostics_report(d, usage):
                 "The tracked fields include position, tick and a sampled UI mode, and can "
                 "miss menu changes.",
                 "",
-                "| Steps | Input | Distinct result images | Steps with measured changes | Missing |",
-                "|---|---|---|---|---|",
+                "| Steps | Input | Distinct images | Any measured change | Position changed | Tick advanced | Missing |",
+                "|---|---|---|---|---|---|---|",
             ]
         )
         for r in d["repeats"]:
             key = "+".join(r["action"]["keys"]) or r["action"]["kind"]
             lines.append(
                 f"| [{r['first']}–{r['last']}](replay.html#{r['first']}) | {key} | "
-                f"{r['unique_results']} | {r['observed_changes']} | {r['missing']} |"
+                f"{r['unique_results']} | {r['observed_changes']} | {r['position_changes']} | "
+                f"{r['tick_advances']} | {r['missing']} |"
             )
         lines.append("")
     return lines
@@ -201,6 +206,60 @@ def generate(run, write=False, check=False):
     return summary, text
 
 
+def check_budget(parent, attempts, log):
+    """Account for every call, including preflights and quarantined attempts."""
+    assigned = {a["run"]: a for a in attempts}
+    tests = rows(parent / "preflight.jsonl")
+    preflights = {checked_id(t["run"]) for t in tests}
+    require(
+        len(tests) == len(preflights) and not preflights.intersection(assigned),
+        "duplicate preflight",
+    )
+    registered = preflights | assigned.keys()
+    reservations = defaultdict(list)
+    ended = {}
+    for event in log:
+        name = event["run"]
+        require(name in registered and name not in ended, "unregistered or already closed budget")
+        if event["event"] == "end":
+            require(isfinite(event["seconds"]) and event["seconds"] >= 0, "invalid duration")
+            ended[name] = event["seconds"]
+        else:
+            require(
+                event["event"] == "call" and event["reserved"] == CONTEXT and event["usd"] == 0,
+                "invalid reservation",
+            )
+            reservations[name].append(datetime.fromisoformat(event["utc"]))
+    require(ended.keys() == registered, "missing budget closure")
+    for name in sorted(registered):
+        preflight = name in preflights
+        run = safe((parent.parent / "engineering" if preflight else parent) / name)
+        calls = rows(run / "calls.jsonl")
+        require(len(reservations[name]) == len(calls), "call count mismatch")
+        if not preflight:
+            a = assigned[name]
+            require(
+                a["review"] in ("reconciled", "excluded technical failure"),
+                "pending review for " + name,
+            )
+            usage = a["usage"]
+            require(
+                usage["calls"] == len(calls)
+                and usage["usd"] == 0
+                and ended[name] <= usage["wall_seconds"],
+                "usage mismatch",
+            )
+        for reserved, call in zip(reservations[name], calls, strict=True):
+            require(
+                datetime.fromisoformat(call["presented"])
+                <= reserved
+                <= datetime.fromisoformat(call["utc"]),
+                "reservation outside call interval",
+            )
+            if preflight or assigned[name]["review"] == "excluded technical failure":
+                replay.excluded_request(run, call, engineering=preflight)
+
+
 def campaign_report(campaign, check=False):
     fixture = campaign == "fixture-demo"
     parent = replay.FIXTURES if fixture else safe(ROOT / checked_id(campaign))
@@ -224,7 +283,11 @@ def campaign_report(campaign, check=False):
         require(run.name not in seen, "duplicate attempt")
         seen.add(run.name)
         if r.get("parent"):
-            require(r["parent"] in assignments.get(origin, ()), "broken retry chain")
+            require(
+                r["parent"] in assignments.get(origin, ())
+                and exits.get(r["parent"]) == "quarantined",
+                "broken retry chain",
+            )
         else:
             require(origin == run.name, "unlinked assignment")
         assignments.setdefault(origin, []).append(run.name)
@@ -245,6 +308,11 @@ def campaign_report(campaign, check=False):
                 all(m[k] == v for k, v in r.items() if k not in ("utc", "exit")), "roster mismatch"
             )
             require(m["exit"] == status["exit"], "outcome mismatch")
+            require(
+                m["config"]["campaign"] == campaign
+                and digest(canonical(m["config"])) == m["config_digest"],
+                "campaign mismatch",
+            )
             status.update(usage=m["resources"])
             if "bundle" in m.get("build", {}):
                 bundle = m["build"]["bundle"]
@@ -252,7 +320,17 @@ def campaign_report(campaign, check=False):
                 bundles.add(bundle)
                 status.update(bundle=bundle, seed=m.get("realized_seed"), isolation=m["isolation"])
             if m["exit"] == "quarantined":
-                status.update(review="excluded technical failure", error=m.get("error"))
+                events = rows(run / "decisions.jsonl")
+                status.update(
+                    review="excluded technical failure",
+                    error=m.get("error"),
+                    selected_taps=sum(
+                        e["event"] == "selected" and e["kind"] == "tap" for e in events
+                    ),
+                    uncertain_batches=[
+                        e["batch"] for e in events if e.get("delivery") == "unknown"
+                    ],
+                )
             elif not safe(run / "observer/sealed.json").is_file():
                 status.update(review="pending visible review")
             else:
@@ -260,6 +338,10 @@ def campaign_report(campaign, check=False):
                 status.update(
                     review="reconciled", inputs=result["actions"], unknown=result["unknown"]
                 )
+                if "model" in result["diagnostics"]:
+                    status["tokens"] = {
+                        k: result["diagnostics"][k] for k in ("input_tokens", "output_tokens")
+                    }
         except (OSError, KeyError, ValueError, TypeError, Refused) as e:
             if check:
                 raise Refused(f"cannot verify {run.name}: {e}") from e
@@ -270,32 +352,18 @@ def campaign_report(campaign, check=False):
     calls = [r for r in log if r["event"] == "call"]
     seconds = sum(r["seconds"] for r in log if r["event"] == "end")
     if check:
-        preflights = {e["run"] for e in rows(parent / "preflight.jsonl")}
-        require(
-            Counter(e["run"] for e in log if e["event"] == "end") == Counter(seen | preflights),
-            "missing or duplicate budget closure",
-        )
-        registered = Counter(e["run"] for e in calls)
-        require(registered.keys() <= (seen | preflights), "unregistered calls")
-        for a in attempts:
-            require(
-                a["review"] in ("reconciled", "excluded technical failure"),
-                "pending review for " + a["run"],
-            )
-            require(
-                registered[a["run"]]
-                == a["usage"]["calls"]
-                == len(rows(parent / a["run"] / "calls.jsonl")),
-                "call count mismatch",
-            )
+        check_budget(parent, attempts, log)
     metrics = dict(
         schema=1,
         scoring="functional-v1",
         assignments=assignments,
         attempts=attempts,
+        reserved_decisions=sum(r["max_decisions"] for r in roster),
+        reserved_build_mib=sum(r.get("build_reservation_mib", BUILD_MIB) for r in roster),
         reserved_calls=len(calls),
         engineering_calls=sum(r["run"] not in seen for r in calls),
         reserved_tokens=sum(r["reserved"] for r in calls),
+        reconciled_model_tokens=sum(sum(a.get("tokens", {}).values()) for a in attempts),
         closed_seconds=seconds,
         usd=sum(r["usd"] for r in calls),
     )
@@ -317,6 +385,8 @@ def campaign_report(campaign, check=False):
         )
         if a["parent"]:
             link += f" (retry of {a['parent']})"
+        if a["review"] == "excluded technical failure":
+            link += f" ({a['selected_taps']} selected taps, {len(a['uncertain_batches'])} uncertain batches)"
         suffix = " · experimental turns" if a["layout"] == "turns" else ""
         lines.append(
             f"| {link} | {a['mode']} · {a['profile']}{suffix} | {a['exit']} | {a['review']} "
@@ -327,6 +397,11 @@ def campaign_report(campaign, check=False):
             "",
             f"{len(calls)} reserved calls including {metrics['engineering_calls']} outside "
             f"play · {seconds:.1f} seconds in closed trials · ${metrics['usd']} provider cost.",
+            "",
+            f"{metrics['reconciled_model_tokens']:,} measured tokens from reconciled play. "
+            f"Campaign reservations cover {metrics['reserved_tokens']:,} tokens, "
+            f"{metrics['reserved_decisions']} decisions and {metrics['reserved_build_mib']:,} MiB "
+            "of build capacity. These include failed starts.",
         ]
     )
     text = "\n".join(lines) + "\n"

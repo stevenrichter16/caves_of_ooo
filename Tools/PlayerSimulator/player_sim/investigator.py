@@ -235,6 +235,13 @@ def diagnostics(run, facts, manifest):
                 unique_results=len({e["after"] for e in chunk}),
                 missing=sum(e["evidence"] == "unknown" for e in chunk),
                 observed_changes=sum(bool(e["effects"]) for e in chunk),
+                position_changes=sum(
+                    any(f["kind"] in ("zone", "x", "y") for f in e["effects"]) for e in chunk
+                ),
+                tick_advances=sum(
+                    any(f["kind"] == "tick" and f["after"] > f["before"] for f in e["effects"])
+                    for e in chunk
+                ),
             )
         )
     result = dict(

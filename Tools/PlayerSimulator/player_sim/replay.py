@@ -7,7 +7,7 @@ from math import isfinite
 
 from .controls import normalize, validate
 from .local import CONTEXT, MODEL, VERSION, settings
-from .player import LAYOUTS, Recorded, present
+from .player import LAYOUTS, Recorded, Request, present
 from .session import packet_digest, state
 from .storage import BASE, ROOT, canonical, checked_id, digest, read, require, rows, safe
 
@@ -240,6 +240,25 @@ def branch(run, step):
         "invalid probe context",
     )
     return req
+
+
+def excluded_request(run, row, engineering=False):
+    """Verify the archived bytes of a non-play call. Never infer an action from a failure."""
+    step = row["step"]
+    frozen = read(run / "player" / f"{step}.json")
+    if engineering:
+        # The synthetic provider preflight predated the baseline's two-frame limit.
+        packet = frozen["request"]
+        req = Request(packet["text"], tuple(image(run, key) for key in packet["views"]))
+    else:
+        req = branch(run, step)
+    require(
+        all(row[k] == v for k, v in frozen.items())
+        and req.record() == row["request"]
+        and req.fingerprint() == row["digest"]
+        and packet_digest(req, row["options"]) == row["wire"],
+        "non-play request mismatch",
+    )
 
 
 def probe(run, step):

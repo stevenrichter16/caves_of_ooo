@@ -194,6 +194,7 @@ class Life(unittest.TestCase):
         group = counts["repeats"][0]
         self.assertEqual((group["first"], group["last"], group["unique_results"]), (1, 3, 2))
         self.assertEqual(group["observed_changes"], 3)
+        self.assertEqual((group["position_changes"], group["tick_advances"]), (0, 3))
         self.assertIn("replay.html#1", report)
 
     def test_uncounted_launch_blocks_the_next_assignment(self):
@@ -204,6 +205,48 @@ class Life(unittest.TestCase):
                 session.play(self.cfg, plan)
         self.assertEqual(len(self.requests), 1)
         self.assertEqual(len(rows(self.parent / "roster.jsonl")), 1)
+
+    def test_call_registration_and_error_record_cannot_be_silently_replaced(self):
+        with self.environment(iter([dict(kind="tap", keys=["bad"])])) as plan:
+            with self.assertRaises(Refused):
+                session.play(self.cfg, plan)
+        name = rows(self.parent / "roster.jsonl")[0]["run"]
+        run = self.parent / name
+        usage = read(run / "manifest.json")["resources"]
+        attempts = [dict(run=name, review="excluded technical failure", usage=usage)]
+        call, end = rows(self.parent / "budget.jsonl")
+        with patch("socket.socket", side_effect=AssertionError):
+            reports.check_budget(self.parent, attempts, [call, end])
+            for log in (
+                [call],
+                [end],
+                [call, call, end],
+                [end, call],
+                [call, end, end],
+                [dict(call, usd=1), end],
+                [dict(call, reserved=1), end],
+                [dict(call, run="other"), end],
+                [dict(call, utc="2099-01-01T00:00:00+00:00"), end],
+            ):
+                with self.subTest(log=log), self.assertRaises(Refused):
+                    reports.check_budget(self.parent, attempts, log)
+            snapshot = run / "player/1.json"
+            atomic(snapshot, dict(read(snapshot), wire="different"), replace=True)
+            with self.assertRaises(Refused):
+                reports.check_budget(self.parent, attempts, [call, end])
+
+    def test_preflight_has_an_independent_recording_and_no_behavioral_assignment(self):
+        with self.environment(iter([dict(kind="stop", keys=[])])) as plan:
+            run = session.play(self.cfg, plan)
+        log = rows(self.parent / "budget.jsonl")
+        scratch = new_dir(self.parent.parent / "engineering") / run.name
+        run.rename(scratch)
+        append(self.parent / "preflight.jsonl", run=run.name)
+        with patch("socket.socket", side_effect=AssertionError):
+            reports.check_budget(self.parent, [], log)
+            (scratch / "player/1.json").unlink()
+            with self.assertRaises(OSError):
+                reports.check_budget(self.parent, [], log)
 
     def test_guided_operator_has_no_model_and_rebuilds_the_control(self):
         def samples(n):
