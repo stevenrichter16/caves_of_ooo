@@ -25,6 +25,7 @@ Time below excludes the interval from sending an input to receiving the next vie
 | 23:20:24–23:32:59 | 7m59s | 2:14:20 | 19750–20800 | ReedQ |
 | 23:34:28–23:48:51 | 10m51s | 2:25:11 | 20800–23120 | ReedR |
 | 23:50:01–00:03:34 | 10m43s | 2:35:54 | 23120–24552 | ReedS |
+| 00:04:20–00:24:56 | 17m16s | 2:53:11 | 24552–26449 | ReedT |
 
 ### Four blades and a bottle
 
@@ -167,3 +168,9 @@ At 50,7 and 54,9, replaced two ripe roots with seamleaf and pitchpod, actually [
 * [Pressed Corvin](Reed/Roam02-corvinknot.png) with what I knew from Holt. [A promise](Reed/Roam02-corvinreveal.png), no visible change yet in [Petra](Reed/Roam02-petraafter.png). [Stoneskin](Reed/Roam02-blessed.png) for the walk. [Carrying her word](Reed/Roam02-wordtaken.png). Borrowed, studied and returned [all three](Reed/Roam02-villagechest.png) books. [Paid for rest](Reed/Roam02-wellrest.png).
 * [First Tent](Reed/Roam02-meetfirst.png). The same pair again, but now I could [lead the dives](Reed/Roam02-dancetent.png) and [spare both](Reed/Roam02-spareagain.png) at full HP. [Varrik](Reed/Roam02-wordheard.png) promised both sides a hearing. Then took [his own case](Reed/Roam02-firstissue.png). Found the [carrier](Reed/Roam02-swirl.png) by following a green face. She was [punching](Reed/Roam02-carrier.png) a [pacified eagle](Reed/Roam02-hostilewing.png). [Calm on her too](Reed/Roam02-calmcarrier.png) stopped the attempts for now.
 * [The fifth knot](Reed/Roam02-wisdomcord.png) connects the pursuer to his own obligation beautifully. [Reading alone](Reed/Roam02-cordtick.png) let me [report to Orrava](Reed/Roam02-waterkept.png). [Her version](Reed/Roam02-settlecord.png) assumed more than I'd done. [Level 5](Reed/Roam02-clanlog.png) and [Acrobatics](Reed/Roam02-learnacro.png). Two very different stories here. Keeping the bird and the carrier safe felt like my doing. Resolving the case didn't.
+
+## ReedT · A clean angle
+
+* Found [the oath-keeper](Reed/Roam02-peaceheard.png) in Wellmeet before reporting to [Saltstep](Reed/Roam02-clothpromise.png). Level six. [Vault](Reed/Roam02-leaplearn.png) over the [spare well](Reed/Roam02-leapwell.png) for [my bead](Reed/Roam02-mybead.png). [Cracked oven](Reed/Roam02-southsoot.png) at the south exit needs exactly the fire clay on offer. No sign of the kin along my way through the wash after arranging a hearing. Didn't exhaust the area.
+* [Another dive](Reed/Roam02-leapshadow.png). [Spared the eagle](Reed/Roam02-eaglefirst.png), stayed ahead, mined and [spared the snake](Reed/Roam02-snakesecond.png). Dropped raw meat. [Hound followed me past it](Reed/Roam02-houndfollow.png). [Glacier salt](Reed/Roam02-barrelwash.png). Killed both hounds, [second by spear](Reed/Roam02-landspear.png) after [wasting Calm](Reed/Roam02-calmhound.png). [Upgraded cloak](Reed/Roam02-compareward.png). [Two copies](Reed/Roam02-packaged.png) of a [gear cleanse](Reed/Roam02-gleamwhat.png). [Stairs](Reed/Roam02-marlstair.png) by another [marlback](Reed/Roam02-marlback.png) east of the road. A possibility for the tinker's lead.
+* [Caught the tiny package in Look](Reed/Roam02-washnw.png). [Climbed](Reed/Roam02-mesaclimb.png), walked into a [lurker](Reed/Roam02-ambush.png) and [calmed it](Reed/Roam02-talksand.png). [It would have intercepted](Reed/Roam02-intercept.png) my throw. Vaulted south, [lined up](Reed/Roam02-clearangle.png), [drove the guard back](Reed/Roam02-marldriven.png) and [recovered my club](Reed/Roam02-wholedance.png). Both survived. [Seal intact](Reed/Roam02-carryhome.png). That second angle made the new leap worth the investment.

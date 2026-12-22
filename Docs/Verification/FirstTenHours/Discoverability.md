@@ -260,3 +260,8 @@ The cue in [the air](Reed/Roam01-homeair.png) connected beautifully to what I sa
 * [Goodbye](Reed/Roam02-goodbye.png) and [saying no aloud](Reed/Roam02-aloud.png) left me [under the cloth](Reed/Roam02-leavewell.png). I still don't know how to take leave. [Same tale](Reed/Roam02-merchant2.png) for the third time and another snake NW opening.
 * [Carrier](Reed/Roam02-carrierchat.png) has a generic greeting during a life or death dispute. A white speck east of the rug is the [cord](Reed/Roam02-cordobject.png). I didn't say anything to the clan before they went home. [Another host](Reed/Roam02-clanxp.png) credited my reading. Keep the knot, make who spoke to whom clearer.
 * [The rites I learned](Reed/Roam02-riteswhere.png) aren't in Abilities and [Rites](Reed/Roam02-ritesmenu.png) means a different thing again. [No ink](Reed/Roam02-coldrite.png) despite a pack header showing 50 and a vial in stock. Need to distinguish charged books from other ink.
+
+### Salt shelf · 5A
+
+* [Keeper's evidence](Reed/Roam02-peaceheard.png) made the first journey feel consequential. The [dimmed lamp](Reed/Roam02-ritelantern.png) tells me to know the rite. I do, yet [no Kindle here](Reed/Roam02-walllamp.png). The oven at least mentions the farmer.
+* [Nine separate coins](Reed/Roam02-houndgold.png). [Hound severity](Reed/Roam02-glassdog.png) hard to read at world scale. [Step up](Reed/Roam02-mesaclimb.png) offsets the sprite from its target row. The [first contact marker](Reed/Roam02-intercept.png) prevented friendly fire. Calm has no equivalent preview.
