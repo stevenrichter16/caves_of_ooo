@@ -208,6 +208,10 @@ class Isolation(unittest.TestCase):
         with self.assertRaises(EOFError):
             checkpoint(self.run, receipt, snap)
         atomic(save, gzip.compress(b"game"), replace=True)
+        atomic(slot / "Quick.json.bak", {"GameID": game})
+        with self.assertRaisesRegex(Refused, "incomplete"):
+            checkpoint(self.run, receipt, snap)
+        atomic(slot / "Quick.sav.gz.bak", gzip.compress(b"backup"))
         for change in (dict(lastGame="stale"), dict(pending=True), dict(tick=2)):
             with self.assertRaises(Refused):
                 checkpoint(self.run, {**receipt, **change}, snap)

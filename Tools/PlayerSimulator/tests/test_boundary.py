@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from PIL import Image, PngImagePlugin
-from player_sim import build_review
+from player_sim import build_review, local
 
 from player_sim.build import PREFIX, binary, domain_paths, fresh
 from player_sim.controls import normalize, tap
@@ -129,6 +129,34 @@ class Boundary(unittest.TestCase):
             ):
                 with self.assertRaises(Refused):
                     endpoint(cfg, "/api/tags")
+
+    def test_local_provider_rejects_redirects_without_forwarding_images(self):
+        with patch("http.client.HTTPConnection") as connections:
+            conn = connections.return_value
+            response = conn.getresponse.return_value
+            response.status = 307
+            with self.assertRaisesRegex(Refused, "provider failed"):
+                local.endpoint(config(), "/api/chat", b"synthetic")
+            connections.assert_called_once_with("127.0.0.1", 19571, timeout=5)
+            conn.request.assert_called_once()
+            response.read.assert_not_called()
+            conn.close.assert_called_once()
+
+    def test_provider_identity_and_tool_response_rejections(self):
+        model = dict(name=local.MODEL, digest=local.VERSION, capabilities=["vision"])
+        for edit in (dict(name="unapproved"), dict(digest="changed"), dict(capabilities=[])):
+            with (
+                patch.object(local, "endpoint", return_value={"models": [dict(model, **edit)]}),
+                self.assertRaises(Refused),
+            ):
+                local.verify_local(config())
+        result = dict(
+            done=True,
+            model=local.MODEL,
+            message=dict(content=json.dumps(tap("A")), tool_calls=[{}]),
+        )
+        with patch.object(local, "endpoint", return_value=result), self.assertRaises(Refused):
+            local.LocalVision(config(), settings(2), 5).decide(present(b"synthetic", []))
 
     def test_disposable_runtime_scripts_can_only_add_the_supplied_driver(self):
         with tempfile.TemporaryDirectory() as d:
