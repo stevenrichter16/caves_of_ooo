@@ -1,29 +1,106 @@
+"""Explicit, separate opt-ins. Offline commands never initialize a live backend."""
 import argparse
+import json
 import os
+from pathlib import Path
 import sys
 
-from . import build, mac
-from .storage import DEFAULT, Refused, config, exclusive, require
+from . import build, mac, observer, replay, reports, session
+from .storage import DEFAULT, ROOT, Refused, config, exclusive, git, read, require
+
+
+def parser():
+    root = argparse.ArgumentParser(prog="player_sim", allow_abbrev=False)
+    subs = root.add_subparsers(dest="cmd", required=True)
+    def command(name):
+        p = subs.add_parser(name, allow_abbrev=False)
+        p.add_argument("--config", default=DEFAULT, type=Path)
+        return p
+    command("doctor")
+    iso = command("isolate")
+    iso.add_argument("--live-game", action="store_true", required=True)
+    iso.add_argument("--scripted", action="store_true", required=True)
+    run = command("run")
+    run.add_argument("--scenario", choices=["opening"], required=True)
+    run.add_argument("--profile", choices=["curious","livelihood"], required=True)
+    run.add_argument("--mode", choices=["silent","guided"], required=True)
+    run.add_argument("--max-decisions", type=int, required=True)
+    run.add_argument("--live-game", action="store_true")
+    run.add_argument("--live-model", action="store_true")
+    run.add_argument("--dry-run", action="store_true")
+    fixtures = command("fixtures")
+    fixtures.add_argument("operation",choices=["verify"])
+    fixtures.add_argument("--suite",choices=["caves"],required=True)
+    for name in ("compare","validate"):
+        plan = command(name)
+        plan.add_argument("--plan", type=Path, required=True)
+        plan.add_argument("--dry-run" if name=="compare" else "--fixtures-only",
+                          required=True, action="store_true")
+    for name in ("replay","probe","observe","report","reconcile"):
+        p = command(name)
+        p.add_argument("--offline",required=True,action="store_true")
+        if name == "report":
+            p.add_argument("--campaign",required=True)
+        else:
+            p.add_argument("--run",required=True)
+        if name == "probe":
+            p.add_argument("--before-step",required=True,type=int)
+        if name == "observe":
+            p.add_argument("--notes",type=Path,required=True)
+    return root
+
+
+def execute(a):
+    cfg = config(a.config)
+    if a.cmd == "doctor":
+        return dict(offline=reports.verify_fixture(), root=str(ROOT),
+                    unity=str(build.unity(cfg)), unity_installed=build.unity(cfg).is_file(),
+                    mac=sys.platform == "darwin", game=cfg["game"],
+                    isolation_record=mac.isolation_key(cfg).is_file(),
+                    live_model="unverified offline, requires pinned local vision service",
+                    paid=False)
+    if a.cmd == "fixtures":
+        return reports.verify_fixture()
+    if a.cmd == "run":
+        guided = a.mode == "guided"
+        plan = session.dry_plan(cfg,a.profile,a.max_decisions,guided)
+        if a.dry_run:
+            require(not (a.live_game or a.live_model), "dry run cannot opt into live services")
+            return plan
+        require(a.live_game and a.live_model != guided, "explicit live flags required")
+        with exclusive():
+            return str(session.play(cfg,plan,guided))
+    if a.cmd == "isolate":
+        require(sys.platform == "darwin" and build.unity(cfg).is_file(), "missing pinned Unity")
+        with exclusive():
+            return mac.isolate(cfg)
+    if a.cmd in ("compare","validate"):
+        return reports.compare(a.plan.absolute(),a.cmd=="validate")
+    if a.cmd == "report":
+        return reports.campaign_report(a.campaign)
+    run = replay.resolve(a.run,cfg["campaign"])
+    if a.cmd == "probe":
+        return replay.probe(run,a.before_step)
+    if a.cmd == "observe":
+        require(run.is_relative_to(ROOT), "read-only fixtures")
+        observer.seal(run/"observer",replay.playback(run),read(a.notes.absolute()))
+        return "Sealed visible timeline"
+    if a.cmd == "reconcile":
+        return reports.generate(run,write=True)[1]
+    sequence = replay.playback(run)
+    return "\n".join([f"{run.name} · {len(sequence)} verified input links · offline playback",
+                      *[f"{e.step}  {'+'.join(e.action['keys']) or e.action['kind']}  "
+                        f"{run}/views/{e.after}.png" for e in sequence]])
 
 
 def main():
     os.umask(0o077)
-    parser = argparse.ArgumentParser(prog="player_sim", allow_abbrev=False)
-    p = parser.add_subparsers(dest="cmd", required=True)
-    iso = p.add_parser("isolate", allow_abbrev=False)
-    iso.add_argument("--config", default=DEFAULT)
-    iso.add_argument("--live-game", action="store_true", required=True)
-    iso.add_argument("--scripted", action="store_true", required=True)
-    args = parser.parse_args()
-    cfg = config(args.config)
-    if args.cmd == "isolate":
-        require(sys.platform == "darwin" and build.unity(cfg).is_file(), "missing pinned Unity")
-        with exclusive():
-            print(mac.isolate(cfg))
+    result = execute(parser().parse_args())
+    print(result if isinstance(result,str) else json.dumps(result,indent=2))
 
 
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, ValueError, Refused) as e:
+    except (OSError, KeyError, ValueError, Refused) as e:
         sys.exit(f"Stopped: {e}")

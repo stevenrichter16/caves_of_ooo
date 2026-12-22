@@ -1,0 +1,13 @@
+{"batch":1,"choice":"c0","event":"selected","key_ids":[],"keys":[],"kind":"capture","launch":"fixture-r07","schema":1,"utc":"2026-12-22T17:27:01.854282+00:00"}
+{"batch":1,"choice":"c0","event":"queued","key_ids":[],"launch":"fixture-r07","schema":1,"utc":"2026-12-22T17:27:01.855128+00:00"}
+{"batch":1,"choice":"c0","event":"dispatched","key_ids":[],"launch":"fixture-r07","schema":1,"utc":"2026-12-22T17:27:01.855721+00:00"}
+{"batch":1,"choice":"c0","effect":"unknown","event":"driver_completed","frame":"2b1d7982dbb2c4f94fefa7b9f40ae8c29e770f6eed3656f72f1049e5ca3fd5db","key_ids":[],"launch":"fixture-r07","schema":1,"utc":"2026-12-22T17:27:01.896226+00:00","view":"3f051f999b9877497f5aafdf0722b6df385875a206fd9390b75ac93cf9ff9fb2"}
+{"batch":2,"choice":"c1","event":"selected","key_ids":["fixture-r07.2.0"],"keys":["Enter"],"kind":"tap","launch":"fixture-r07","schema":1,"utc":"2026-12-22T17:27:01.898423+00:00"}
+{"batch":2,"choice":"c1","event":"queued","key_ids":["fixture-r07.2.0"],"launch":"fixture-r07","schema":1,"utc":"2026-12-22T17:27:01.899607+00:00"}
+{"batch":2,"choice":"c1","event":"dispatched","key_ids":["fixture-r07.2.0"],"launch":"fixture-r07","schema":1,"utc":"2026-12-22T17:27:01.900781+00:00"}
+{"batch":2,"choice":"c1","down":1,"event":"consumed","key_ids":["fixture-r07.2.0"],"launch":"fixture-r07","level":"Unity keyboard only","schema":1,"up":1.1,"utc":"2026-12-22T17:27:01.936360+00:00"}
+{"batch":2,"choice":"c1","effect":"unknown","event":"driver_completed","frame":"9c7dfe5b883b3ebe946b144df631ff4b052174db2d3d3a1cda259975cbfd9d9c","key_ids":["fixture-r07.2.0"],"launch":"fixture-r07","schema":1,"utc":"2026-12-22T17:27:01.937582+00:00","view":"2ca5cc4d332c9ec366f21ad3b79a794f7fb309e433184b8b5feeb8db9bdc3b72"}
+{"batch":3,"choice":"c2","event":"selected","key_ids":[],"keys":[],"kind":"quit","launch":"fixture-r07","schema":1,"utc":"2026-12-22T17:27:01.937996+00:00"}
+{"batch":3,"choice":"c2","event":"queued","key_ids":[],"launch":"fixture-r07","schema":1,"utc":"2026-12-22T17:27:01.938415+00:00"}
+{"batch":3,"choice":"c2","event":"dispatched","key_ids":[],"launch":"fixture-r07","schema":1,"utc":"2026-12-22T17:27:01.941552+00:00"}
+{"batch":3,"choice":"c2","effect":"unknown","event":"driver_completed","frame":"9c7dfe5b883b3ebe946b144df631ff4b052174db2d3d3a1cda259975cbfd9d9c","key_ids":[],"launch":"fixture-r07","schema":1,"utc":"2026-12-22T17:27:01.942908+00:00","view":"2ca5cc4d332c9ec366f21ad3b79a794f7fb309e433184b8b5feeb8db9bdc3b72"}

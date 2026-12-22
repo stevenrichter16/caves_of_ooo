@@ -1,0 +1,10 @@
+{
+  "schema": 1, "name": "tally-development", "split": "development",
+  "question": "Does a second confirmation commit a charge after taking the notice?",
+  "unit": "first eligible offer per world", "window": "next confirmation",
+  "group": "one previously earned snapshot", "budget": {"branches": 2, "usd": 0},
+  "conditions": ["carry", "deliberate payment"],
+  "outcome": "verified exchange and balance delta, independently of stated intention",
+  "stop": "first resolved response, divergence or loss of observation",
+  "exclusions": "unavailable offer is ineligible, retain missing outcomes"
+}

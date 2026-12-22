@@ -1,0 +1,5 @@
+{
+  "schema": 1, "name": "reserved", "split": "heldout", "fixtures_only": true,
+  "families": ["equipment-maintenance"], "worlds": ["unseen-synthetic-01"],
+  "exclude": ["all development examples", "exposed worlds and relatives", "human sessions"]
+}
