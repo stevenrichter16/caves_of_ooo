@@ -10,7 +10,7 @@
 
 **PASS · Phase 4** · [Sidelight and gate evidence](Sidelight.md), Assets df2710484db6d442327efcbb2aab0e7826fa85ac on 4b3c75a38634d4838e74fc7bced8dbdb04b636a3. N → Duelist. Shift+comma, west, Shift+period. Look for a gate, a rack and someone doing a round at Sill. If the shop is working, compare keeping food and offering it. Or ask about the well.
 
-**REWORK · Phase 5A** · [Brinna](Reed.md). Sidelight, Roam04, Hurler 246653713. F5 ReedAT at 95690. Active 8:11:23 of 10:00:00. [Recall](Intentions.md). In the inn at Tine. Find Name-Token and weir materials, bring fresh perch before repairs. Keep audio at zero. [Independent agent](Guest.md) finished. No contrast run or release verdict yet.
+**REWORK · Phase 5A** · [Brinna](Reed.md). Sidelight, Roam04, Hurler 246653713. F5 ReedAU at 97760. Active 8:22:29 of 10:00:00. [Recall](Intentions.md). Tine inn. Return labelled Name-Token and rented net in southeast, catch a second perch for comparison after repairs. Quillhold Felling, Sella timber, trap after Height. Keep audio at zero. [Independent agent](Guest.md) finished. No contrast run or release verdict yet.
 
 | Journey | Ordinary informed exploration | Guided play | Controlled | Automated | Unverified |
 |---|---|---|---|---|---|
