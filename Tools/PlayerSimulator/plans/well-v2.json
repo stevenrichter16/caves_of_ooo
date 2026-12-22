@@ -1,0 +1,19 @@
+{
+  "schema": 2,
+  "id": "r02",
+  "split": "development",
+  "purpose": "At the same neighbor, separate a protected contextual attempt from an intentional one-measure transfer and a free response.",
+  "legacy": "Keep plans/well.json and the single-vessel compare unchanged. Reconcile the original four-measure control read-only.",
+  "conditions": [
+    "One water flask at its last measure. Check the actual direct action.",
+    "Two loose water vessels. Inspect the chooser, cancel, select one, then separately select the other where possible.",
+    "One independent unprompted choice at the first staged vacancy with the movement visible in the retained pair."
+  ],
+  "unit": "First eligible window in each setup in one fresh operator-staged world. Label controls without demonstrated occupancy and departure as empty tile only.",
+  "freeze": "Record an operator declaration before selecting the tile. Identify the bearing, zone, origin, vessel IDs, quantities and prior occupied and vacated frames. Confirm the identity of the selected item from the visible row, not from the resulting debit.",
+  "boundaries": "Inspect every adjacent batch. Declaration repeated before each input. Preview, navigation, cancellation, Chat and default confirmation must preserve amounts. Mark the proposed committing key before pressing it. No automatic Enter after P.",
+  "outcome": "One intended debit and a one-measure increase across all water pool IDs at the exact tile at the committing boundary only. Reject early, wrong or refunded debits. Record unrelated nearby changes. Preserve missing, moved, unstable, ambiguous or unsupported cases as not evaluable.",
+  "order": "First staged vacancy offered once to silent model before guided target tests. Setups can follow available vessels in either order. Seek a marked occupied neighbor and departure again for each setup. No reroll. Use a separate ground target only if explicitly downgraded.",
+  "limits": {"decisions": 180, "calls": 1, "builds": 1, "seconds": 2300, "disk_mib": 1024, "usd": 0},
+  "stop": "End at measured results, exhausted registered resources, lost ownership or uncertain delivery. No further inference, even if the free choice leaves."
+}

@@ -45,6 +45,9 @@ def parser():
     timing.add_argument("--live-game", required=True, action="store_true")
     measures = command("audit-instruments")
     measures.add_argument("--offline", required=True, action="store_true")
+    check_water = command("audit-well")
+    check_water.add_argument("--offline", required=True, action="store_true")
+    check_water.add_argument("--legacy", required=True)
     isolation = command("audit-isolation")
     isolation.add_argument("--offline", required=True, action="store_true")
     isolation.add_argument("--campaign", help="verify the ledger recorded by this campaign")
@@ -111,6 +114,11 @@ def execute(a):
         from . import measurements
 
         return measurements.review_timing(cfg)
+    if a.cmd == "audit-well":
+        from . import water
+        from .storage import LEGACY, checked_id
+
+        return water.legacy_control(LEGACY / "functional-v1" / checked_id(a.legacy))
     if a.cmd == "doctor":
         return dict(
             offline=reports.verify_fixture(),
