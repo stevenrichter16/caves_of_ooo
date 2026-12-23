@@ -546,3 +546,7 @@ All 44 optional tests passed. The read-only verification repeated all 160 live a
 ### S1.8 · A1 pilot stopped at transport
 
 At `52b17fb62` the A1 registration verified the previous denial and preserved its receipt. A1 returned a transport failure in 2.661 seconds. No valid completion, key delivery or usage count. Both intents and receipts replayed offline, no fixed work or builds. A1's single synthetic assignment is spent. Subsequent tests cover the standard HTTP parser, bounded decompression and sanitized diagnostics. All 46 subscription tests passed in the optional environment. No cause can be assigned retrospectively.
+
+### S1.9 · synthetic end-to-end rehearsal
+
+Following `fa227a710`, 47 optional tests passed. An offline fixture used a simulated catalog connection, 35 synthetic fixed responses including the first pilot, private bridge commands, two short synthetic worlds, two pauses and two voluntary stops. It demonstrated both closure gates, the original timing calculation without count calls, separate grades, the two unlabelled reviews and tamper detection in the measured page. It ran no real inference, game or build. This rehearsal is excluded from all player comparisons.

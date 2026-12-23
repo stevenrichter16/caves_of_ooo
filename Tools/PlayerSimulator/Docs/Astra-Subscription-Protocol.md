@@ -34,3 +34,20 @@ The per-stage local page includes a stop button. A new page opens when another s
 The owner explicitly approved [A1](../plans/astra-subscription-a1.json) after the 400 on `prompt_cache_options`. Preserve the original pilot, original plan, reference proofs, account, elapsed-time origin, watermark and all limits. The only additional wire change is removal of that one field. Compute every original body first. Reconstruct it again from the amended body plus the original cache object. The provider controls caching. Repeated requests may have different costs and timings. Neither availability nor equivalence of caching is assumed.
 
 The single registration event binds the rejected receipt to the amendment digest. A fresh synthetic pilot is the only next slot. It uses the same images and schema. A successful completion allows exactly the original eligible 30 silent and four neutral draws, followed by one isolated E and one F life of at most 79 choices each. This gives a maximum of 194 attempts including both pilots. The final slot of the original 195 is unused. Compare delivery timings over the common 79-choice horizon. Keep full historical outcomes separately. A subsequent rejection never grants another amendment.
+
+## Reproduction and review
+
+Work from the [installed environment](../README.md) on the recording Mac. The following commands do not contact the provider, read tokens or start a game.
+
+```sh
+python3 -I -B run_subscription.py parity
+python3 -I -B run_subscription.py status
+python3 -I -B run_subscription.py verify
+.local/astra-auth/bin/python3 -B -m unittest discover -s tests -p 'test_subscription*.py'
+```
+
+A successful verification means the evidence is internally consistent. Check `valid`, `failed`, `outstanding` and `sealed` separately. The historical checker always verifies original and amended bodies. Keep the output private.
+
+For a completed collection use `answers` to review observations without condition labels, then the one-time `grade` command with a private JSON object on standard input. Follow the [original diagnostic criteria](Six-Way-Protocol.md#pre-registered-interpretation-of-the-stateless-questions). `compare` reports the four conditions with joint exclusions. After both lives close, `visible` supplies unlabelled local replay paths. `observe r01` and `observe r02` each accept an object keyed by visible step number, with notes as values. `join` requires both seals. It verifies the key receipts and creates review pages in the study's records directory. `report` compares the common windows. Never insert reference notes into fresh judgments. No observer command invokes a model. A failed stage must remain unsealed.
+
+Build and play require a verified pilot, sealed static stages, graded observations, confirmed owner controls and explicit `isolate --use-plan` followed by `live --use-plan`. They use only the new registration, run in sequence and refuse a repeated start. Do not invoke them for a stopped study. The simulator keeps the private receipts, attempts, frame links, build inventories and observations out of version control.

@@ -1,0 +1,150 @@
+"""Complete offline study with synthetic pixels, a simulated driver and no game build."""
+
+import io
+import tempfile
+import unittest
+from contextlib import contextmanager, redirect_stdout
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+from test_six_play import fake_game
+from test_subscription_stream import completed
+
+from player_sim.controls import tap
+from player_sim.storage import Refused, _exclusive, append, canonical, digest, read
+from sixway import review as original
+from subscription import analysis, fixed_review, lives, network, plan, stages, stream, study
+from subscription.runtime import budget, launcher, review
+from subscription.runtime.engine import transport
+
+
+@contextmanager
+def synthetic_game(space, app, run, *, until):
+    folder, publish, _ = fake_game(space.store, run)
+    channel = transport.Channel(run, folder, "synthetic", launcher.VIEW, lambda: None)
+    with patch.object(transport, "atomic", publish):
+        yield channel, channel.send()
+        channel.send(quit_game=True)
+    append(run / "launches.jsonl", event="exit", pid=125, code=0)
+
+
+class Pipeline(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        home = Path(temp.name).resolve() / "study"
+        cm = _exclusive(home)
+        lock = cm.__enter__()
+        self.addCleanup(cm.__exit__, None, None, None)
+        packet = plan.pilot()
+        self.fixed = {}
+        for draw in plan.FIXED:
+            req, wire = plan.checked(packet, "curious", draw)
+            self.fixed[draw.key] = (packet, "curious", req, wire)
+        ref = dict(
+            registration="test",
+            fixed={k: [r.fingerprint(), digest(w)] for k, (_, _, r, w) in self.fixed.items()},
+        )
+        self.s = study.Store(home, [lock], enrollment=ref)
+        self.space = study.Capacity(self.s, volumes=[home], read_free=lambda _: 120 << 30)
+        self.cloud = Mock(spec=network.Connection)
+        vault = Mock()
+        items = {}
+        vault.get.side_effect = items.get
+        vault.put.side_effect = lambda n, val, create: items.update({n: val})
+        self.cloud.account = Mock(enabled=True, binding="fixture", label="account-1", vault=vault)
+        self.s.bind(self.cloud.account, "10")
+        self.cloud.generate.side_effect = self.send
+
+    def send(self, req, wire, timeout, *, provider_cache):
+        if req.probe:
+            answer = {"answer": "cannot tell"}
+        elif self.cloud.generate.call_count <= 35:
+            answer = tap("Q")
+        else:
+            answer = [
+                tap("W"),
+                tap("W"),
+                {"kind": "pause", "keys": []},
+                {"kind": "stop", "keys": []},
+            ][(self.cloud.generate.call_count - 36) % 4]
+        return stream.parse(req, completed(canonical(answer).decode()))
+
+    def test_fixed_both_prompts_blind_join_and_replay(self):
+        def snapshot(_, __, d):
+            return self.fixed[d.key]
+
+        def opened(store, key):
+            store.journal("assignments").write("opened", unit=key)
+
+        def close(store, space, key, summary):
+            store.journal("assignments").write("closed", unit=key, data=summary)
+
+        def git(*args):
+            return "feature/player-simulator" if args[0] == "branch" else ""
+
+        s, sp, c = self.s, self.space, self.cloud
+        with (
+            patch.object(stages, "baseline", return_value={}),
+            patch.object(stages.archive, "fixed", snapshot),
+            patch.object(lives, "git", git),
+            patch.object(lives, "retired"),
+            patch.object(lives.build_evidence, "open_unit", opened),
+            patch.object(lives.build_evidence, "close", close),
+            patch.object(launcher, "create", return_value=(None, ["fixture"])),
+            patch.object(launcher, "game", synthetic_game),
+            redirect_stdout(io.StringIO()),
+        ):
+            for name in ("pilot", "silent", "question"):
+                stages.run(s, None, sp, c, name)
+            self.assertEqual(c.generate.call_count, 35)
+            with self.assertRaises(Refused):
+                lives.run(s, None, sp, c)
+            data = fixed_review.masked(s, None)
+            self.assertEqual(len(data), 4)
+            self.assertTrue(all("provider" not in row for row in data.values()))
+            grades = {
+                key: dict(
+                    note="synthetic",
+                    **(
+                        dict(active="unclear", bearing="unclear", separated="unclear")
+                        if row["case"] in ("s02", "s07")
+                        else dict(change="unclear")
+                    ),
+                )
+                for key, row in data.items()
+            }
+            fixed_review.grade(s, None, sp, grades)
+            with self.assertRaises(Refused):
+                fixed_review.grade(s, None, sp, grades)
+            opened(s, "isolation")
+            close(s, sp, "isolation", {})
+            lives.run(s, None, sp, c)
+            self.assertEqual(c.generate.call_count, 43)
+            self.assertEqual(lives.prefix(s), ["isolation", "l05", "l06"])
+            with self.assertRaises(Refused):
+                lives.run(s, None, sp, c)
+            views = analysis.visible(s)
+            self.assertEqual(set(views), {"r01", "r02"})
+            self.assertNotEqual(original.roster, review.roster)
+            self.assertEqual(views["r01"]["keys"], "1-2 W | 3 pause")
+            self.assertNotIn("arm", views["r01"])
+            analysis.observe(s, sp, "r01", {"1": "first visible input"})
+            with self.assertRaises((ValueError, Refused)):
+                analysis.join(s, sp)
+            self.assertFalse((s.home / "records/r01.json").exists())
+            analysis.observe(s, sp, "r02", {"2": "second visible input"})
+            self.assertEqual(analysis.join(s, sp)["joined"], 2)
+            measured = analysis.measured(s)
+            for row in measured.values():
+                self.assertIsNone(row["times"]["count"])
+                self.assertEqual(row["times"]["age"]["n"], 2)
+                self.assertEqual(row["times"]["inference"]["n"], 3)
+                self.assertEqual(row["stop"], "stop")
+            self.assertEqual(budget.Ledger(s).summary()["valid"], 43)
+            self.assertNotIn("first visible input", (s.home / "records/visible.html").read_text())
+            self.assertIn("first visible input", (s.home / "records/index.html").read_text())
+            self.assertEqual(read(s.home / "records/r01.json")["detail"][1]["key"], "W")
+            (s.home / "records/index.html").write_text("changed")
+            with self.assertRaises(Refused):
+                analysis.measured(s)
