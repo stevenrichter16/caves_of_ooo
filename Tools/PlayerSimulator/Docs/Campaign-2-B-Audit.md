@@ -194,3 +194,19 @@ node Review/replay-campaign2.cjs --stop-index
 ```
 
 On the recording Mac open `~/coo-verification/c2-b-review/visible.html` before `joined.html`. Arrow keys move between views. The last card has no delivered input. The first reading used unlabelled public frames and choices. The builder knew the design, counts, earlier experiments, setup discrepancies and stop. This was an informed review. The reader wrote 31 observations linked to individual steps before joining the investigator images. There were no separate question answers to grade. Four files totaling 818,457 bytes were written once in a private sibling directory. Reconstruction verified the same seal `a887dd25d9e829c366498939db8aaa1591ba40f77509b52d3111aae71a31f90b`. The viewer checked 338 public and 843 joined links, both recordings' boundaries and all earlier A links. Four new fixture tests passed. The review tools cannot interact with the account, game or owner ledger.
+
+## Offline measurements
+
+The [measurement code](../Review/b_behavior.py) runs only after verifying the interrupted record and matching the four-file review seal. It counts consecutive decisions, changes to position and inventory, silent inputs, reveal progress, presentation geometry and exact RGB differences. It uses the original pinned [timing classification](../campaign2/recount.py) and [unmatched rule](../campaign2/evaluation.py). Its observations never become player context.
+
+```sh
+. .local/astra-auth/bin/activate
+python3 -I -B Review/starter-b.py analysis --offline
+sh Review/offline.sh
+```
+
+Two isolated runs returned identical data, SHA-256 `83ed8a5cfcc3f2387fd9ab48e19c85f5f1a074ab2b255a9e663790d14ad868b3` for the canonical measurements. All 406 tests, fixture replays and dry checks passed. The seven specific interruption tests include a reproduction of the first-sample halt using a simulated grant fault, rejection of an image taken after enqueue and separate tests for diverging, exchanged and converging RGB values.
+
+The live [capacity guard](../campaign2/owner.py#L85-L90) checks spending eligibility before access to the connection. [A recorded fault stops it](../campaign2/budget.py#L218-L224). This guard is also reached through [the shutdown checkpoint](../starter_b/shutdown.py#L216-L222), immediately after [the first durable observation](../starter_b/watch.py#L128-L140). This explains the single sample without any file mutation. For a future grant, keep fault handling terminal while allowing the bounded local observer to finish without permission to spend, reconnect, seal for reuse, clean up or launch. Independently test refusal to dispatch through that separation. Do not backfill B.
+
+The two scripted opening frames differed by 304 pixels in W1 and two in W2. Both differences disappeared entirely across the two respective samples before the next key, with the same input mode and turn. The W1 alignment difference did not disappear as a whole. Seven autonomous dialogue keys included two changed Enter bindings and one changed C. The quest acceptance remained stable. The analysis reports evidence for these cases without changing the frozen eligibility.

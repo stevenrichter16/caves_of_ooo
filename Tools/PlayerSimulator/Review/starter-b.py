@@ -26,7 +26,7 @@ def boot():
     from starter_b import store
 
     p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    p.add_argument("operation", choices=("verify", "report", "first", "join", "pages"))
+    p.add_argument("operation", choices=("verify", "report", "first", "join", "pages", "analysis"))
     p.add_argument("--offline", action="store_true", required=True)
     p.add_argument("--new-output", choices=(pages.DIR,))
     options = p.parse_args()
@@ -48,6 +48,12 @@ def boot():
             result["record"] = data
         if cmd in ("first", "join", "pages"):
             result["pages"] = pages.run(book, actors, cmd, guard, result["report"])
+        if cmd == "analysis":
+            from Review import b_behavior
+
+            result["pages"] = pages.run(book, actors, "pages", guard, result["report"])
+            result["observations"] = b_behavior.analyze(st, actors)
+            result["measurements"] = digest(canonical(result["observations"]))
     print(json.dumps(result, sort_keys=True, indent=2))
 
 

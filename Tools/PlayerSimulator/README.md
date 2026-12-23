@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.23 · Reconstruct changes between the screen and the key
+
+On the recording Mac use `. .local/astra-auth/bin/activate` and `python3 -I -B Review/starter-b.py analysis --offline`. The [read-only analysis](Docs/Campaign-2-B-Audit.md#offline-measurements) first verifies the review seal. `sh Review/offline.sh` includes all seven interruption tests without private data.
+
 ### C2.22 · Starter B closed after 169 gameplay decisions
 
 **B is closed.** No live action or cleanup. From this directory on the recording Mac use `. .local/astra-auth/bin/activate`, `python3 -I -B Review/starter-b.py pages --offline`, then `node Review/replay-campaign2.cjs --starter-b-index`. See [the interruption and reproduction commands](Docs/Campaign-2-B-Audit.md#starter-b-closed). Open `~/coo-verification/c2-b-review/visible.html` first, then `joined.html`.

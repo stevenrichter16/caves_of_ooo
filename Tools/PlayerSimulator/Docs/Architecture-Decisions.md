@@ -295,3 +295,7 @@ Regroup the ten disposable witnesses by purpose in two exports with separate app
 ## C2.22 · Starter B closed after 169 gameplay decisions
 
 An interrupted owner ledger remains immutable. Admit exactly the original halt, evidence tree, usage prefix and retained products to a read-only review. Report the twelve verified releases separately from the thirteenth reservation. Neither an unchanged later file nor a game process exiting cleanly can replace a missing live observation window. A separate, write-once local review references existing pictures, binds the informed first reading before joining results and provides no owner functions.
+
+## C2.23 · Reconstruct changes between the screen and the key
+
+Treat pre-key comparisons as retrospective evidence only. Count changes to an originally differing pixel separately from changes elsewhere. A later convergent frame cannot be substituted for an original exposure. Reconstruct the changing meaning of keys directly from the visible reveal and the instrumented handler. Keep repeated inputs with real consequences, ambiguous probes and absent observations distinct.

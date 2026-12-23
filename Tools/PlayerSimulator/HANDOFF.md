@@ -1,3 +1,11 @@
+# Campaign 2 · C2.23 · Reconstruct changes between the screen and the key
+
+The offline analysis verified the existing private review seal and produced identical measurements in two clean processes. Both pairs of scripted opening views converged before their next input. W1 alignment still varied. No score was restored. Seven dialogue keys included three changes of meaning, with stable quest acceptance. A synthetic service fault reproduced the interrupted observation without touching any game. All 406 offline tests passed.
+
+Keep A and B closed. Finish the descriptive findings, evidence limitations and next experiment proposal. No new live authorization, credit use, cleanup or account action.
+
+[Protocol and commands](Docs/Campaign-2-B-Audit.md) · [Ledger](Docs/Phase-Ledger.md). Earlier handoffs below retain the status at each earlier checkpoint.
+
 # Campaign 2 · C2.22 · Starter B closed after 169 gameplay decisions
 
 The simulator renewed its saved connection and reused it on the second check. The 171st attempt ended with HTTP 503 during W1 limited. B is permanently closed. The 328 unfilled assignments are unavailable. W1 full delivered 100 decisions, W1 limited delivered 69 including three pauses. The 170 responses used 518,689 known tokens. The failed request has unknown usage. No API or additional credit spend. Both world proofs differed on images. All autonomous play is exploratory. The offline reader reproduced all 12 releases and independently accounted for the unsealed thirteenth exit. It leaves the complete-study check failed. Four new tests and all 1,181 B replay image references passed.

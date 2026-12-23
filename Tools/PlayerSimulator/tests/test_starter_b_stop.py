@@ -91,3 +91,67 @@ class Interrupted(unittest.TestCase):
         ):
             with self.assertRaises(RuntimeError):
                 guard(event, args)
+
+
+class RecordedMechanisms(unittest.TestCase):
+    def test_converging_images_without_retroactive_match(self):
+        from PIL import Image
+
+        from Review.b_behavior import swapped
+
+        def strip(*values):
+            canvas = Image.new("RGB", (len(values), 1))
+            for n, v in enumerate(values):
+                canvas.putpixel((n, 0), (v, 0, 0))
+            return canvas
+
+        left, right = strip(0, 1, 2, 3), strip(5, 6, 7, 3)
+        # The first disagreement switches both ways. The second converges to
+        # a third value. A new difference on an equal pixel cannot count.
+        self.assertEqual(
+            swapped(left, right, strip(5, 4, 7, 3), strip(0, 4, 7, 8)),
+            dict(changed_to_other=2, last_difference=2),
+        )
+        self.assertEqual(
+            swapped(left, right, right, right), dict(changed_to_other=3, last_difference=0)
+        )
+
+    def test_no_evidence_from_after_queue(self):
+        from Review.b_behavior import before_key
+
+        with folders() as root:
+            (root / "done.3").write_bytes(canonical(dict(visual=dict(at=1))))
+            (root / "input.4").write_bytes(
+                canonical(dict(before=dict(at=2.01), queued=2, down=2.05))
+            )
+            with self.assertRaisesRegex(Refused, "late pre-key"):
+                before_key(root, 4)
+
+    def test_service_fault_explains_single_observation_without_release(self):
+        from player_sim.storage import rows
+        from starter_b import budget, shutdown, store, watch
+
+        study = SimpleNamespace(running=lambda: None)
+        book = SimpleNamespace(store=study, closure=None, fault="auth-unavailable")
+        capacity = object.__new__(store.Capacity)
+        capacity.guard = lambda: budget.Book.check(book)
+        guard = SimpleNamespace(st=study, last_full=0.0, space=capacity, recheck=lambda: None)
+        state = dict(pref=dict(example="synthetic"), tree={})
+        window = watch.Window(
+            dict(timeout=50, max_gap=1, minimum=26, quiet=6), "", lambda *args: None
+        )
+        with folders() as root, patch.object(watch.domain, "read_domain", return_value=state):
+            stream = root / "observations"
+            with self.assertRaises(budget.Halt):
+                watch.observe(
+                    stream,
+                    {},
+                    0,
+                    window,
+                    lambda: shutdown.Guard.checkpoint(guard),
+                    clock=lambda: 0.033,
+                )
+            self.assertEqual(len(rows(stream)), 1)
+            self.assertEqual(rows(stream)[0]["state"], state)
+            with self.assertRaisesRegex(Refused, "insufficient observation"):
+                window.finish()

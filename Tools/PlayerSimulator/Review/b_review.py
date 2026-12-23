@@ -11,6 +11,7 @@ from . import b_interruption as audit
 from . import stop_pages as files
 
 DIR = "c2-b-review"
+SEALED = "a887dd25d9e829c366498939db8aaa1591ba40f77509b52d3111aae71a31f90b"
 
 
 def public_card(st, packet, events):
@@ -151,6 +152,7 @@ def run(book, actors, cmd, guard, proof):
         expected[files.SEAL] = canonical(
             dict(heads=audit.HEADS, report=proof, files={k: digest(v) for k, v in expected.items()})
         )
+        require(digest(expected[files.SEAL]) == SEALED, "different informed review")
         require(sum(map(len, expected.values())) <= files.LIMIT, "review cap")
         if cmd == "join":
             files.save(root, {k: expected[k] for k in (files.JOINED, files.SEAL)}, guard)
