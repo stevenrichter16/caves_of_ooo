@@ -72,7 +72,9 @@ def boot(args):
         "enroll",
     }
     if stage not in affirmative or "--offline" in args or "--help" in args or "-h" in args:
-        sys.addaudithook(protect if stage in ("stop", "rehearse") else readonly)
+        sys.addaudithook(
+            protect if stage in ("stop", "rehearse", "publish", "observe", "join") else readonly
+        )
     from campaign2 import cli
     from subscription.network import Halt
 

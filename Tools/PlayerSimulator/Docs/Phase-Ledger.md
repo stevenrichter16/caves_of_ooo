@@ -1,3 +1,11 @@
+# Campaign 2 · C2.10 · Staged review and reproducible scoring
+
+63 campaign tests passed plus two separate fresh-process checks. New tests verify joins cannot run before the reading, regenerated report bytes agree, a damaged score file or checkpoint head fails, and missing or shortened opportunities remain visible. The simulated quota end and voluntary stop differ. No real study root exists yet.
+
+Complete the two offline cognition phases and remaining export checks before the single live grant. No live state or profile assignments.
+
+Verified predecessor on `origin/feature/player-simulator` at `bc3a7394fba922013c247d0cd0df4c2ff373a696`. [Audit](Campaign-2-Audit.md).
+
 # Campaign 2 · C2.09 · Owner controls and complete request rehearsal
 
 Passed 326 guarded tests, ten fixture commands, both independent process tests and the new JavaScript viewer. The earlier subprocess violation is retained in the audit. The rehearsal filled 499 simulated generation slots using synthetic images, rebuilt the packets, refused 500, checked exits, interrupted retirement and resumed only verified staging. Checked both original analysis seals again. No real credential read, enrollment, application or generation yet.

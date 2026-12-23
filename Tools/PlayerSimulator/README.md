@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.10 · Staged review and reproducible scoring
+
+After closure use `python3 -I -B run_campaign2.py verify --study starter-a --offline`. Only after [the one-time reading](Docs/Campaign-2-Audit.md#sealed-private-review) use `python3 -I -B run_campaign2.py report --study starter-a --offline`.
+
 ### C2.09 · Owner controls and complete request rehearsal
 
 Run `python3 -I -B Review/campaign2-processes.py` separately from `sh Review/offline.sh`, then `python3 -I -B run_campaign2.py rehearse --fixture synthetic --offline`. See [owner operations](Docs/Campaign-2-Audit.md#synthetic-and-owner-commands) for the distinct opt-ins and stop.

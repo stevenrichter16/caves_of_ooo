@@ -243,3 +243,7 @@ Do not rely on the player controller to count its own successful deliveries. Ind
 ## C2.09 · Owner controls and complete request rehearsal
 
 Keep the fresh-process proofs out of the no-child suite. Make enrollment repeat the complete fixture workload before looking up the existing user. Anchor the clock to the first preflight even during an access interruption. Bind later operations to the same grant, historical seals, executable fingerprint, stage order, revision and app. A cancelled, missing or malformed operation cannot authorize a new one.
+
+## C2.10 · Staged review and reproducible scoring
+
+Keep answers and presentation-only review separate. Bind the observations to each immutable collection head. Join investigator receipts only after sealing. Preserve fixed denominators while explicitly reporting unavailability. Missing full windows cannot support a negative recovery claim. Verify known-token counts and all source actions separately from replay.

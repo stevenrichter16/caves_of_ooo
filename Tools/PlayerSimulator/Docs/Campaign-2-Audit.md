@@ -41,6 +41,7 @@ Checked the [sign-in flow](https://developers.openai.com/siwc/token-sharing-open
 | Checkpoint | Remote commit verified before continuing |
 |---|---|
 | Activation | `8aa618ed9fb83d39240fbae17fd59d488278924f` |
+| C2.09 | `bc3a7394fba922013c247d0cd0df4c2ff373a696` |
 | C2.08 | `479f88f690cd3df4db153d39e27e6baf45c46cee` |
 | C2.07 | `67d03e4200cd399890253c19b523ad97fc101f10` |
 | C2.06 | `a8b45212a454ce68d3eaf784e75c3baf712ba855` |
@@ -113,3 +114,18 @@ python3 -I -B run_campaign2.py play --study starter-a --use-plan --launch --disp
 ```
 
 In setup and play, `--unit` followed by the next registered export name restricts the invocation to that unit. Earlier stages cannot be repeated. A clean exit between units is resumable. An unexpected interruption is a safety stop. A preflight access denial may require the owner to unlock the Mac, then `unlocked --study starter-a --use-plan`. Only an established consent or unrenewable session problem permits `recover --study starter-a --use-plan --interactive` on the same issued registration before sampling. A successful recovery does not create another clock. An owner-issued stop between commands can close an active grant via `settle-stop --study starter-a --close`. An explicit post-closure owner request to sign out uses `disconnect --study starter-a --revoke-simulator`. Never disconnect as study cleanup.
+
+## Sealed private review
+
+Run only after closure. `verify` and `report` open the roots read-only with credentials, network, children and writes forbidden. Verification repeats the historical analysis, validates stage order and earlier chain heads, checks each retired export, replays inputs and receipts, checks availability exclusions and reconciles a second calculation starting from the source journals. If a writer, interrupted build or missing file prevents replay, report that specific gap. Never rebuild missing evidence.
+
+```sh
+python3 -I -B run_campaign2.py verify --study starter-a --offline
+python3 -I -B run_campaign2.py report --study starter-a --offline
+```
+
+Three single-use writer operations have a separate purpose. All target only new files in `~/coo-verification/c2-a` with the seal journal pinned to the collection. None can start a player, contact an endpoint or read a credential.
+
+1. `python3 -I -B run_campaign2.py publish --study starter-a --first-reading` publishes `records/visible.html` and `records/answers.html`. Open those only. The actor page presents decisions and delivered actions. The other shows shuffled answers, withholding the expected condition. Fictional identifiers conceal the assignment in the initial reading. Exposure to known results must be disclosed.
+2. `python3 -I -B run_campaign2.py observe --study starter-a --seal` takes the builder's bounded JSON on stdin. Use the exact schema validated by [the viewer](../campaign2/viewer.py). One category per answer or a two-part plant and age code. Record at least one indexed observation per actual playback. This seals `seals/observations.json`. An independent reviewer must keep a separate reading.
+3. `python3 -I -B run_campaign2.py join --study starter-a --publish` writes `records/joined.html`, `records/metrics.json` and `records/report.md`. All reports rebuild deterministically. The available, targeted, compatible and witnessed choices are separate columns. Repeated keys flagged by the [tabulator](../campaign2/evaluation.py) are candidates for inspection only. Check the first five deliveries in each world and the censored tails. Read the applicable [scoring rules](Campaign-2-Starter-A.md) before interpretation.

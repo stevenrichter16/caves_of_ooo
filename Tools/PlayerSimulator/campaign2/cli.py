@@ -68,7 +68,11 @@ def run(args):
     )
     commands = parser.add_subparsers(dest="cmd")
     owner_flags(commands)
-    for cmd in ("doctor", "plan", "status", "history"):
+    for cmd, flag in (("publish", "first-reading"), ("observe", "seal"), ("join", "publish")):
+        step = commands.add_parser(cmd, allow_abbrev=False)
+        step.add_argument("--study", choices=[plan.STUDY], required=True)
+        step.add_argument("--" + flag, action="store_true", required=True)
+    for cmd in ("doctor", "plan", "status", "history", "verify", "report"):
         sub = commands.add_parser(cmd, allow_abbrev=False)
         sub.add_argument("--study", default=plan.STUDY, choices=[plan.STUDY])
         sub.add_argument(
@@ -84,6 +88,10 @@ def run(args):
         from . import owner
 
         result = owner.run(opts)
+    elif opts.cmd in ("publish", "observe", "join", "verify", "report"):
+        from . import publication
+
+        result = publication.run(opts.cmd)
     elif opts.cmd == "rehearse":
         from .rehearsal import full
 
