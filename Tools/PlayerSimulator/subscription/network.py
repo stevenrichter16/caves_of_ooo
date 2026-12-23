@@ -238,7 +238,7 @@ class Connection:
         ):
             self.discover()
 
-    def generate(self, req, wire, seconds, *, provider_cache=False):
+    def generate(self, req, wire, seconds, *, provider_cache=False, validator=None):
         from . import plan
 
         expected = plan.encode(req)
@@ -251,7 +251,7 @@ class Connection:
         try:
             raw, transport = request("generate", token=token, data=wire, seconds=seconds)
             try:
-                result = stream.parse(req, raw, provider_cache=provider_cache)
+                result = stream.parse(req, raw, provider_cache=provider_cache, validator=validator)
                 if result["fault"] in (
                     "unexpected-event",
                     "malformed-stream",

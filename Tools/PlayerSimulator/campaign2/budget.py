@@ -124,7 +124,8 @@ class Book:
                         and len(self.attempts) < self.ceiling
                         and self.known + LIMIT["per_response_tokens"] <= LIMIT["known_tokens"]
                         and 0 < d["size"] <= LIMIT["request_bytes"]
-                        and len(d["body"]) == len(d["packet"]) == 64,
+                        and len(d["body"]) == len(d["packet"]) == 64
+                        and d["packet"] == digest(canonical(d["payload"])),
                         "budget or controls",
                     )
                     self.attempts[d["slot"]] = d
@@ -251,6 +252,7 @@ class Book:
             body=digest(wire),
             size=len(wire),
             packet=digest(canonical(packet)),
+            payload=packet,
         )
 
     def settle(self, slot, receipt):

@@ -1,3 +1,11 @@
+# Campaign 2 · C2.03 · Public views and action contracts
+
+All 29 Campaign 2 tests and 60 subscription regressions passed. Synthetic full-frame requests matched A1 bytes at 1, 80, 81 and 100. The former 80-step assignment cap still rejects 81. Verified clean-stream validation, negative responses, metered failures, interrupted intent, repeated taps, queue length, optional declarations, masked views, scrolling and sparse synthetic motion. No live operations.
+
+Next audit the earlier dialogue and fixed choices, then implement isolated timing, new stimuli, matching, playback and a complete rehearsal. Synthetic motion does not establish real rain behavior.
+
+[Protocol and commands](Docs/Campaign-2-Audit.md) · [Ledger](Docs/Phase-Ledger.md). Earlier handoffs below retain the status at each earlier checkpoint.
+
 # Campaign 2 · C2.02 · Protected grant, storage and stop
 
 All 19 Campaign 2 tests passed. The synthetic parent grant accepted 499 assignments and refused a 500th, a new owner, a lost counter, a torn journal and a restart after closure. Checked two independent fixture roots, both directions of lock contention, private frame deduplication, quota, unknown usage, clock and retention limits. No account check, build or generation.

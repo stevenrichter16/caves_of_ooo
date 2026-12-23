@@ -215,3 +215,7 @@ Read only the simulator's verified selection and bind it to the existing host, i
 ## C2.02 · Protected grant, storage and stop
 
 Bind every reservation to the same parent watermark even across processes. Sync the local intent first, then update and verify the separate protected counter. A mismatch wastes capacity and stops dispatch. Keep the stop flag independent of the runner lease and reject lock replacement. Account telemetry is optional and isolated from the authorization path.
+
+## C2.03 · Public views and action contracts
+
+Keep one stream reader with the original strict default. Select a narrower role-specific validator at the new call site. Record the exact input before dispatch and use the previous presented raster directly. Bounded attention uses a low-resolution preview. Habit interruption looks only at the two public settled screens, never at the last pre-key sampling channel.

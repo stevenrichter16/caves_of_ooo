@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.03 · Public views and action contracts
+
+Use [request and visual policies](Docs/Campaign-2-Audit.md#request-and-visual-policies) and `python3 -B -m unittest discover -s tests -p 'test_campaign2*.py'`. The original subscription suite checks the unchanged default grammar.
+
 ### C2.02 · Protected grant, storage and stop
 
 Check idle status with `python3 -I -B run_campaign2.py status --offline`. During active work the independent command `python3 -I -B run_campaign2.py stop --study starter-a` permanently stops new work. See [interruption handling](Docs/Campaign-2-Audit.md#grant-and-interruption).

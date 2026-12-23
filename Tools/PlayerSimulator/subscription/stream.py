@@ -296,7 +296,7 @@ def echoes(req, reply):
     return result
 
 
-def finish(req, reply, deltas, done_text, count, provider_cache):
+def finish(req, reply, deltas, done_text, count, provider_cache, *, validator=None):
     if reply.get("error"):
         return failure(200, reply)
     info = dict(
@@ -349,14 +349,15 @@ def finish(req, reply, deltas, done_text, count, provider_cache):
         part_check = "output-json"
         value = decode(text)
         part_check = "player-grammar"
-        info["action"] = player.validate_reply(req, value)
+        validate = player.validate_reply if validator is None else validator
+        info["action"] = validate(req, value)
     except (Refused, KeyError, TypeError, ValueError, AttributeError):
         return dict(info, fault="invalid", phase=part_check)
     # Only validated public output survives. Reasoning and event metadata never do.
     return dict(info, fault=None)
 
 
-def parse(req, body, *, provider_cache=False):
+def parse(req, body, *, provider_cache=False, validator=None):
     """Parse only after a clean transport EOF. A second terminal or a late error vetoes input."""
     final = done_text = None
     deltas = []
@@ -469,7 +470,7 @@ def parse(req, body, *, provider_cache=False):
             ):
                 return {"fault": "unexpected-event", "events": count}
         require(final is not None, "missing terminal")
-        result = finish(req, final, deltas, done_text, count, provider_cache)
+        result = finish(req, final, deltas, done_text, count, provider_cache, validator=validator)
         result["metadata_events"] = notifications
         return result
     except (Refused, ValueError, TypeError, AttributeError, KeyError, RecursionError) as exc:
