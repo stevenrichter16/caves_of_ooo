@@ -532,3 +532,7 @@ Fresh sign-in succeeded. The owner confirmed a 10% or lower app limit and disabl
 At `e4b431ddc` the signed catalog was verified. With the new adapters all 41 optional tests passed, including synthetic exhaustion of all 195 slots, a separate watermark, clock and capacity refusals, a missing receipt, stop during inference, repeated valid inputs, invalid replies and the actual isolated bridge writing only one command on ambiguous delivery. The original drive bytecode and separate storage bindings matched. The signed-in catalog and the pilot are separate gates. No real generation in these tests.
 
 Before enabling the pilot, `sh Review/offline.sh` passed all ten commands and 248 of 249 tests with the single optional signed-token test skipped. That same test passed in the 41-test optional run. A separate source diff against the closed reference found no changes to the historical drivers, plan, provider, accounting or build helpers. Both counter stores were fresh.
+
+### S1.6 · original pilot rejected
+
+Generation at `8a8fca4c4`, 06:49:03 UTC on 23 December 2026. HTTP 400 identified `prompt_cache_options`. Verified the saved request and error with the independent encoder and both counters. One attempted, zero valid, no missing receipts, zero API dollars, plan usage unknown. No fixed draws, new builds, live starts or key deliveries. The original condition is closed. See [findings](Astra-Subscription-Findings.md) for the documented alternative. Never remove the failed record or resend that condition.
