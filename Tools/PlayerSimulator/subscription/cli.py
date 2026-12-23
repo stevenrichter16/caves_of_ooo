@@ -58,7 +58,14 @@ def run(args):
                 else:
                     blocks.run(store, old, space, cloud, args[0])
         return 0
-    if len(args) == 1 and args[0] in ("answers", "compare", "visible", "report", "verify"):
+    if len(args) == 1 and args[0] in (
+        "answers",
+        "compare",
+        "visible",
+        "report",
+        "verify",
+        "reference",
+    ):
         from player_sim.storage import canonical
 
         from . import analysis, fixed_review
@@ -70,6 +77,7 @@ def run(args):
                 "visible": lambda s, _: analysis.visible(s),
                 "report": analysis.compare_lives,
                 "verify": analysis.verify,
+                "reference": analysis.reference,
             }[args[0]]
             print(canonical(action(store, old)).decode())
         return 0
@@ -105,7 +113,7 @@ def run(args):
         return 0
     if args not in (["enroll"], ["connect"], ["catalog"], ["disconnect"]):
         print(
-            "Use parity, verify, status, enroll, connect, catalog, stop, disconnect, "
+            "Use parity, reference, verify, status, enroll, connect, catalog, stop, disconnect, "
             "answers, grade, compare, visible, observe CODE, join, report "
             "or pilot|silent|question|isolate|live --use-plan."
         )

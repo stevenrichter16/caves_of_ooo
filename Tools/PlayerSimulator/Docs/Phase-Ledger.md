@@ -550,3 +550,7 @@ At `52b17fb62` the A1 registration verified the previous denial and preserved it
 ### S1.9 · synthetic end-to-end rehearsal
 
 Following `fa227a710`, 47 optional tests passed. An offline fixture used a simulated catalog connection, 35 synthetic fixed responses including the first pilot, private bridge commands, two short synthetic worlds, two pauses and two voluntary stops. It demonstrated both closure gates, the original timing calculation without count calls, separate grades, the two unlabelled reviews and tamper detection in the measured page. It ran no real inference, game or build. This rehearsal is excluded from all player comparisons.
+
+### S1.10 · closed API reference and regression checks
+
+After `7b4fcf9bf`, all 255 tests and ten fixture commands passed without skips in the optional environment. Both historical recording checks, the closed six-way audit and the subscription verification passed. The latter verifies the two failures and all historical comparisons. The new `reference` command independently returned 158 common-horizon and 160 full-horizon key ages, plus 15 and 14 historical valid fixed choices. See [measurements](Astra-Subscription-Findings.md#reference-measurements-for-the-79-choice-design). A scan of this change set found no embedded credential values, callback codes or image payloads.

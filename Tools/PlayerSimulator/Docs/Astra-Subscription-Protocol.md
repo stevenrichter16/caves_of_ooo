@@ -41,6 +41,7 @@ Work from the [installed environment](../README.md) on the recording Mac. The fo
 
 ```sh
 python3 -I -B run_subscription.py parity
+python3 -I -B run_subscription.py reference
 python3 -I -B run_subscription.py status
 python3 -I -B run_subscription.py verify
 .local/astra-auth/bin/python3 -B -m unittest discover -s tests -p 'test_subscription*.py'

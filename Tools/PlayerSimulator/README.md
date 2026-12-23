@@ -9,6 +9,8 @@ python3 -B -m unittest discover -s tests -p 'test_subscription*.py'
 python3 -I -B run_subscription.py parity
 ```
 
+On the recording Mac, `python3 -I -B run_subscription.py reference` reports the 79-decision API prefix and the full 80-decision history. `python3 -I -B run_subscription.py verify` rechecks the archived originals and new private records. A successful audit can include failed requests. Read the [findings](Docs/Astra-Subscription-Findings.md) before interpreting those results.
+
 For the optional macOS tests install a separate environment. It uses the native Keychain and verifies signed ID tokens locally. No API key, shell profile, Codex sign-in or Unity session is required.
 
 ```sh

@@ -20,3 +20,35 @@ The smallest proposed change is to omit that single field and mark caching as pr
 The owner authorized the separate A1 attempt after the original field rejection. The controller constructed the same player input and omitted only the cache object. The new request ended after 2.661 seconds with a generic transport failure. The client did not retain enough diagnostic information to distinguish an HTTP framing issue, service interruption or local processing error. It is possible the provider processed the request. There is no evidence that caching caused this failure. The request was counted in full and never replayed.
 
 Subsequent offline checks exercised the actual Python HTTP decoder with complete, fragmented, gzip and deflate streams, truncated chunking, excessive decompression, unexpected encodings and a simulated peer reset. The diagnostics retain only local categories, numeric sizes and a few allow-listed protocol fields. This improves future diagnosis and does not identify the past failure.
+
+## Reference measurements for the 79-choice design
+
+Run `python3 -I -B run_subscription.py reference` on the recording Mac. This reads the closed API study. These measurements contain no subscription-funded gameplay.
+
+| Measure | E · original | F · revised |
+|---|---:|---:|
+| Valid fixed choices | 15/15 | 14/15 |
+| Compatible among valid fixed choices | 14/15 | 13/14 |
+| Copied the last input on fixed screens | 0/15 | 0/14 |
+| Live presses through choice 79 | 79 | 79 |
+| Consecutive repeats out of 78 opportunities | 23 | 20 |
+| Repeats while movement continued | 14 | 17 |
+| Repeats without recorded effects or panel changes | 4 | 1 |
+| Input frames with pixel changes by the pre-key sample | 57/79 | 63/79 |
+
+One F generation was unavailable. The registered control test measures compatibility and is weak evidence of understanding on its own. A quiet repeat means the same input with no measured effects or panel transition. It requires visual examination before calling it ineffective. The [earlier visible assessment](Six-Way-Live.md) supplies the evidence of inquiry, including interaction with a well and keeper in E and an experiment with an unlit fire in F.
+
+| Pooled API timing, seconds | Median | p90 |
+|---|---:|---:|
+| Input counting, 158 choices | 0.4438 | 0.7095 |
+| Generation, 158 choices | 2.4063 | 2.8220 |
+| Capture to key-down, 158 presses | 3.2540 | 3.8701 |
+| Capture to key-down, all 160 historical presses | 3.2549 | 3.8701 |
+
+Counting is absent from the plan route. A faster press on a later run could reflect that difference, cache settings, service latency, scene content or the local runtime. The separate distributions cannot be subtracted to estimate a causal effect. The historical prefix includes [all five dialogue Enters](Six-Way-Live.md#dialogue-changed-the-meaning-of-enter). Steps 19, 20 and 44 in E switched from completing text to selecting a response during inference. At steps 21 and 22 the command stayed stable. The coarse control flags missed all three changes. The historical prefix had no visible rain. Keep any new rain exposure separate.
+
+## Disposition after two attempts
+
+**Keep the plan integration experimental.** The comparison requires a verified completion, distinct sealed static choices and at least one actual game response. None is available at this checkpoint. The closed API baseline remains a benchmark. No new model quality, game design or achievable autonomous duration follows from the failed pilots.
+
+The private audit reported 51,351,784 bytes (about 49 MiB) including 51,298,280 bytes for the optional environment. The minimum observed available space was 221,668,958,208 bytes (about 206.45 GiB). These are sampled measurements. No disposable build existed and no path was staged or deleted by the retirement system. Both failed requests remain counted. Separate API expenditure was $0. Plan allowance use is unknown.

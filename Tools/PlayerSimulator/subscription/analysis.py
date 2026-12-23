@@ -3,6 +3,7 @@
 from player_sim.storage import canonical, checked_id, read, require, safe
 from sixway import analysis as original
 from sixway import review as previous
+from sixway import static_review
 from sixway.experiment import log
 
 from . import archive, fixed_review, lives, plan, stages, study
@@ -60,8 +61,7 @@ def measured(store):
     return data
 
 
-def compare_lives(store, old):
-    current = measured(store)
+def reference_lives(old):
     previous.verify(old)
     historical = {}
     for code in previous.roster(old):
@@ -69,18 +69,41 @@ def compare_lives(store, old):
         if row["arm"] in plan.LIVES:
             require(row["arm"] not in historical, "duplicate reference")
             historical[row["arm"]] = row
+    require(set(historical) == set(plan.LIVES), "unmatched reference")
+    return historical
+
+
+def window(data, cap):
+    sample = {arm: original.life_window(row["detail"], cap) for arm, row in data.items()}
+    pool = [step for row in data.values() for step in row["detail"][:cap]]
+    return dict(
+        lives=sample,
+        latency=original.latency(pool),
+        endings={arm: r["stop"] for arm, r in data.items()},
+    )
+
+
+def reference(store, old):
+    """Independent, sealed API reference, including the prefix selected before fresh play."""
+    frozen = stages.baseline(store, old)
+    historical = reference_lives(old)
+    cells = static_review.cells(old, frozen)
+    rules = read(old.home / "scoring.json")
+    cap = plan.CHANGE["steps_per_life"]
+    return dict(
+        common_cap=cap,
+        fixed={a: original.arm_summary(cells, rules, a) for a in plan.LIVES},
+        prefix=window(historical, cap),
+        full=window(historical, 80),
+    )
+
+
+def compare_lives(store, old):
+    current = measured(store)
+    historical = reference_lives(old)
     cap = min(record["cap"] for record in (*current.values(), *historical.values()))
     require(set(current) == set(historical), "unmatched reference")
-    result = dict(common_cap=cap)
-    for name, data in (("api", historical), ("plan", current)):
-        sample = {arm: original.life_window(row["detail"], cap) for arm, row in data.items()}
-        pool = [step for row in data.values() for step in row["detail"][:cap]]
-        result[name] = dict(
-            lives=sample,
-            latency=original.latency(pool),
-            endings={arm: r["stop"] for arm, r in data.items()},
-        )
-    return result
+    return dict(common_cap=cap, api=window(historical, cap), plan=window(current, cap))
 
 
 def resources(store):

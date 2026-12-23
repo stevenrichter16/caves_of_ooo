@@ -37,6 +37,7 @@ def boot():
     sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
     if len(sys.argv) == 2 and sys.argv[1] in (
         "parity",
+        "reference",
         "verify",
         "visible",
         "answers",
