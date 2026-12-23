@@ -1,3 +1,11 @@
+# Campaign 2 · C2.11 · Bounded within-life state and choices
+
+71 campaign tests passed. Synthetic recorded transitions cover loss of a cue beyond twelve confirmed inputs, contradictory evidence, a failed prediction, bounded recall, alias removal, eviction, interruption and life isolation. The four canonical profiles share one active trait. The inactive path restores baseline E. No live update or profile route.
+
+Run the three frozen state comparisons and the game-specific offline controls. Preserve synthetic origin labels. Neither live Phase 4 nor Phase 5 is authorized.
+
+[Protocol and commands](Docs/Campaign-2-Audit.md) · [Ledger](Docs/Phase-Ledger.md). Earlier handoffs below retain the status at each earlier checkpoint.
+
 # Campaign 2 · C2.10 · Staged review and reproducible scoring
 
 63 campaign tests passed plus two separate fresh-process checks. New tests verify joins cannot run before the reading, regenerated report bytes agree, a damaged score file or checkpoint head fails, and missing or shortened opportunities remain visible. The simulated quota end and voluntary stop differ. No real study root exists yet.

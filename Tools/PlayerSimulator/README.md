@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.11 · Bounded within-life state and choices
+
+Read the [offline state protocol](Docs/Campaign-2-State.md). `python3 -B -m unittest discover -s tests -p 'test_campaign2_memory.py'` checks reconstruction and isolation.
+
 ### C2.10 · Staged review and reproducible scoring
 
 After closure use `python3 -I -B run_campaign2.py verify --study starter-a --offline`. Only after [the one-time reading](Docs/Campaign-2-Audit.md#sealed-private-review) use `python3 -I -B run_campaign2.py report --study starter-a --offline`.

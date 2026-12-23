@@ -247,3 +247,7 @@ Keep the fresh-process proofs out of the no-child suite. Make enrollment repeat 
 ## C2.10 · Staged review and reproducible scoring
 
 Keep answers and presentation-only review separate. Bind the observations to each immutable collection head. Join investigator receipts only after sealing. Preserve fixed denominators while explicitly reporting unavailability. Missing full windows cannot support a negative recovery claim. Verify known-token counts and all source actions separately from replay.
+
+## C2.11 · Bounded within-life state and choices
+
+Separate recorded state transitions from the selector. Admit a synthetic statement only at an exact pixel match. Tag interpretation as speculative. Preserve withheld memory slots and remove duplicate aliases and dependent options together. Compare a single broad disposition, with the profile names and other traits withheld. Keep this module outside the registered sender.
