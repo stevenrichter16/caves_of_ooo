@@ -578,3 +578,7 @@ At `f9b3ef152` the first D2 check stopped after 2.505 seconds at an unexpected f
 ### S1.16 · real two-image subscription pilot passed
 
 At `bdaa2e2a09a8a09b172b8ff873a1282a945fc9fd` attempt 5 passed. Keep attempts 1–4 spent. The signed-in account returned one `gpt-6.3-astra` completion in 2.671 seconds, with a valid RightArrow tap, 20 events including one metadata notification, no delivery and no game. Low reasoning effort, service tier, structured format, model and store matched. The input and cache policy were unverified. Usage was 3,028 input plus 18 output, no reported cache reads or writes. Pilot seal `0b7edce51981f40d6867a16ee4c13ec09fb5839d83739be082cbaf4119c1258e`. Next gate covers the 30 silent choices, then four probes.
+
+### S1.17 · fixed gate passed
+
+At `bdaa2e2a0` all 30 silent choices passed, followed by four separate observations. Seals were `2476ee62997a3717a038758b54f643c6962892ec5d04dfda95b3888031e40f9f` and `c9d56d7617fa18f7bea16d61604a473114e8213d40992853d10f8b5858c2d7b6`. At `0d1c34461` the masked grades were sealed before the first action comparison. All 29 comparable keys matched. See [limits and one inconclusive onset](Astra-Subscription-Findings.md#fixed-choices-and-independent-questions). Full verification passed with 39 receipts, four failures, 35 valid responses and no pending attempts. Confirmed the pinned game and all four launcher roots. 51,561,864 bytes sampled before isolation with 221,668,958,208 minimum free. No charge to the API.

@@ -1,6 +1,6 @@
-# Astra subscription · pilot passed
+# Astra subscription · fixed gate passed
 
-The owner released the hold and raised the cumulative plan ceiling to 500. The [D2 assignment](Docs/Astra-Subscription-Protocol.md#d2--owner-approved-reader-checks-and-revised-allowance-ceiling) uses at most 199, with one original and one revised 80-choice life. Pilot 5 at `bdaa2e2a0` passed. Retain all four preceding failures. No more pilots. Check `python3 -I -B run_subscription.py status` before work. Wait for both fixed seals before the masked probe grades, then fresh isolation and gated gameplay. Never run duplicate assignments. See the [findings](Docs/Astra-Subscription-Findings.md) and [ledger](Docs/Phase-Ledger.md#astra-subscription-study). Earlier handoffs are historical.
+The [D2 assignment](Docs/Astra-Subscription-Protocol.md#d2--owner-approved-reader-checks-and-revised-allowance-ceiling) uses at most 199 of the new 500-attempt ceiling, with one 80-choice life per prompt. Pilot 5 passed. Both fixed stages, the four grades and the archive audit passed. Retain all 39 attempts including the four failures. Check `python3 -I -B run_subscription.py status` and the private assignment journal before doing anything. Proceed once through isolation and both fresh starts, then seal unlabelled observations before the private join. Do not restart an open unit. See the [findings](Docs/Astra-Subscription-Findings.md) and [ledger](Docs/Phase-Ledger.md#astra-subscription-study). Earlier handoffs are historical.
 
 # Six-way follow-up v4 · stopped for independent review
 

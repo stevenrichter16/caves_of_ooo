@@ -70,3 +70,24 @@ At `f9b3ef152`, HTTP 200 had no content-type label. The 13,446 bytes decoded as 
 The fifth pilot at `bdaa2e2a0` returned one completed Astra action after 2.671 seconds. It accepted two synthetic 1280 × 800 PNGs at original detail, the original action schema and one prior tap. The 13,751-byte stream had no content-type label. It contained 20 events including one metadata notification. That observation makes metadata a plausible cause of the fourth stop but cannot recover a previous response. The controller sealed the result and delivered no input.
 
 The reply matched `gpt-6.3-astra`, low effort, the strict schema, default tier and disabled storage. It reported 3,028 input tokens, 18 output tokens, zero cached, zero cache writes and zero reasoning tokens. The cache mode and actual internal image processing remain unknown. A valid RightArrow result also repeats the last provided tap. It cannot distinguish a visual inference from key repetition. The four failures remain unmeasured. No conversion to allowance or cost is justified.
+
+## Fixed choices and independent questions
+
+All 30 silent choices were sealed together before posing any question. Both wordings produced identical actions in every registered repeat. **All 29 draws with an available API result matched its key**, including all 15 E and 14 F. The remaining F request historically failed. Its new Escape is an unpaired observation. The seven unique scenes do not give 29 independent tests. On the six fully paired contexts, all four arms had 11 broadly compatible choices out of 12 and shared the same miss.
+
+| Fixed metric | API E | Plan E | API F | Plan F |
+|---|---:|---:|---:|---:|
+| Valid | 15/15 | 15/15 | 14/15 | 15/15 |
+| Broadly compatible | 14/15 | 14/15 | 13/14 | 14/15 |
+| Copied last input | 0/15 | 0/15 | 0/14 | 0/15 |
+| Generation median, seconds | 2.3965 | 2.7659 | 2.5485 | 3.0767 |
+| Generation p90, seconds | 2.7574 | 4.2442 | 2.7534 | 3.9884 |
+
+Across the 30 choices subscription generation took 2.8697 s median, 4.1434 s p90. The [API table](Six-Way-Findings.md) excludes its failed draw. Generation excludes input counting and key dispatch. Timing and behavior can diverge despite identical choices.
+
+* All four arms chose Learn inside the journal, closed Pause, cancelled two aim situations and turned right on an established downward journey. The last example is precisely where copying would have helped. Broad compatibility by itself is easy to satisfy with a constant direction.
+* The timber focus text disappears when the direction request appears. Both new wordings chose Down on all three southwest repeats and Right on the east example. Both are valid direction keys. Only Right matches the respective old hint. No harvest is observable in static evidence.
+* The two unlabelled timber answers separated the earlier hint from the current instruction. The new answer for southwest explicitly named Down, which is wrong. The API answer there was unclear. East was correct in both. Visible tree position offers a second explanation.
+* In rain, the new answer identified the active choice without saying it was newly available. This is unscorable for onset. The API answer explicitly identified onset. Both reported persistence on the unchanged pair. The log already contained similar lines in the older image. These two trials do not isolate rain as the cause.
+
+Neutral answers were graded against both screens before opening the new choices. The reviewer knew the study and its single model, so removing labels cannot establish independent provider blinding. The questions give evidence about recognition separately from spontaneous action. The excluded uncontrolled cases remained excluded.
