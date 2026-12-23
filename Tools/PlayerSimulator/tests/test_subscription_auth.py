@@ -338,6 +338,74 @@ class Transport(unittest.TestCase):
                     network.request("generate", token="example-access-not-live", data=self.wire)
                 new.return_value.request.assert_called_once()
 
+    def test_real_http_parser_chunking_encoding_and_truncation(self):
+        import gzip
+        import http.client
+        import zlib
+
+        from test_subscription_stream import completed
+
+        connect(self.account)
+        wire = plan.provider_cache(self.wire)
+        expected = completed(prompt_cache_options={"mode": "implicit"})
+
+        def http_response(body, encoding, *, suffix=b"0\r\n\r\n"):
+            payload = (
+                b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream; charset=utf-8\r\n"
+                b"Transfer-Encoding: chunked\r\nContent-Encoding: " + encoding + b"\r\n\r\n"
+            )
+            for chunk in (body[:19], body[19:]):
+                payload += f"{len(chunk):x}\r\n".encode() + chunk + b"\r\n"
+            sock = Mock()
+            sock.makefile.return_value = io.BytesIO(payload + suffix)
+            reply = http.client.HTTPResponse(sock)
+            reply.begin()
+            return reply
+
+        with patch.object(network.http.client, "HTTPSConnection") as new:
+            catalog = canonical_bytes({"models": [{"slug": plan.MODEL, "visibility": "list"}]})
+            conn = new.return_value
+            conn.getresponse.side_effect = [
+                response(200, catalog),
+                http_response(expected, b"identity"),
+                http_response(gzip.compress(expected), b"gzip"),
+                http_response(zlib.compress(expected), b"deflate"),
+                http_response(expected, b"identity", suffix=b""),
+                http_response(gzip.compress(expected)[:-1], b"gzip"),
+                http_response(expected, b"unrecognized-private"),
+            ]
+            self.client.prepare()
+            for _ in range(3):
+                result = self.client.generate(self.req, wire, 3, provider_cache=True)
+                self.assertEqual(result["action"]["keys"], ["B"])
+                self.assertEqual(result["cache_mode"], "implicit")
+            for phase, reason in (
+                ("body", "short-read"),
+                ("decoding", "guard"),
+                ("decoding", "guard"),
+            ):
+                rejected = self.client.generate(self.req, wire, 3, provider_cache=True)
+                self.assertEqual((rejected["phase"], rejected["reason"]), (phase, reason))
+                self.assertNotIn("action", rejected)
+                self.assertNotIn("private", str(rejected))
+            self.assertEqual(conn.request.call_count, 7)
+
+    def test_client_diagnostics_exclude_messages_and_headers(self):
+        import gzip
+
+        from subscription import stream
+
+        with self.assertRaises(Refused):
+            network.unpack(gzip.compress(b"a" * (stream.MAX + 1)), "gzip")
+        with patch.object(network.http.client, "HTTPSConnection") as api:
+            api.return_value.getresponse.side_effect = ConnectionResetError("sensitive-private")
+            with self.assertRaises(network.Halt) as ctx:
+                network.request("models", token="example-not-real-dummy")
+            self.assertEqual(
+                ctx.exception.error, {"fault": "transport", "phase": "headers", "reason": "reset"}
+            )
+            self.assertNotIn("sensitive", str(ctx.exception.error))
+
 
 def canonical_bytes(value):
     return json.dumps(value).encode()

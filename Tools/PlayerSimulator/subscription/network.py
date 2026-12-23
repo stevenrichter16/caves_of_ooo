@@ -5,6 +5,7 @@ import os
 import signal
 import ssl
 import time
+import zlib
 from contextlib import contextmanager
 from urllib.parse import urlencode
 
@@ -55,6 +56,48 @@ def deadline(seconds):
         signal.signal(signal.SIGALRM, before)
 
 
+def error_type(exc):
+    """Never return exception messages, traceback text or remote-controlled type names."""
+    for source, name in (
+        (http.client.IncompleteRead, "short-read"),
+        (http.client.RemoteDisconnected, "peer-disconnected"),
+        (http.client.BadStatusLine, "bad-status"),
+        (http.client.HTTPException, "http-protocol"),
+        (ssl.SSLCertVerificationError, "certificate"),
+        (ssl.SSLError, "tls"),
+        (TimeoutError, "timeout"),
+        (ConnectionResetError, "reset"),
+        (ConnectionError, "connection"),
+        (OSError, "io"),
+        (zlib.error, "decompression"),
+        (Refused, "guard"),
+        (ValueError, "invalid-value"),
+        (TypeError, "invalid-type"),
+        (KeyError, "missing-field"),
+        (AttributeError, "invalid-object"),
+        (NameError, "invalid-code"),
+    ):
+        if isinstance(exc, source):
+            return name
+    return "unclassified"
+
+
+def unpack(raw, coding):
+    if coding == "identity":
+        return raw
+    require(coding in ("gzip", "deflate"), "unsupported content encoding")
+    reader = zlib.decompressobj(31 if coding == "gzip" else 15)
+    output = reader.decompress(raw, stream.MAX + 1)
+    require(
+        reader.eof
+        and not reader.unused_data
+        and not reader.unconsumed_tail
+        and len(output) <= stream.MAX,
+        "compressed response is incomplete or excessive",
+    )
+    return output
+
+
 def request(route, *, token=None, data=None, seconds=25):
     host, method, path = ROUTES[route]
     require("OPENAI_API_KEY" not in os.environ, "unexpected external billing configuration")
@@ -83,25 +126,48 @@ def request(route, *, token=None, data=None, seconds=25):
             headers["Content-Type"] = "application/x-www-form-urlencoded"
             data = urlencode(data).encode("ascii")
     conn = None
+    info = {"phase": "connect"}
     try:
         with deadline(seconds):
             conn = http.client.HTTPSConnection(
                 host, 443, timeout=seconds, context=ssl.create_default_context()
             )
             conn.set_debuglevel(0)
+            info["phase"] = "send"
             conn.request(method, path, body=data, headers=headers)
+            info["phase"] = "headers"
             reply = conn.getresponse()
+            info.update(status=reply.status, phase="framing")
             declared = reply.getheader("Content-Length")
+            info["framing"] = "chunked" if reply.chunked else ("length" if declared else "eof")
             require(not (declared and reply.chunked), "ambiguous length")
-            require(
-                reply.getheader("Content-Encoding", "identity").lower() == "identity",
-                "unexpected encoding",
+            encoding = reply.getheader("Content-Encoding", "identity").strip().lower()
+            mime = reply.getheader("Content-Type", "").split(";")[0].strip().lower()
+            info["encoding"] = (
+                encoding if encoding in ("gzip", "deflate", "identity", "br", "zstd") else "other"
             )
+            info["mime"] = (
+                mime
+                if mime
+                in (
+                    "text/event-stream",
+                    "application/json",
+                    "text/html",
+                    "application/octet-stream",
+                    "text/plain",
+                )
+                else "other"
+            )
+            info["phase"] = "body"
             raw = reply.read(stream.MAX + 1)
+            info.update(body_bytes=len(raw), phase="length")
             require(
                 len(raw) <= stream.MAX and (declared is None or int(declared) == len(raw)),
                 "invalid response length",
             )
+            info["phase"] = "decoding"
+            raw = unpack(raw, encoding)
+            info["phase"] = "redaction"
             require(not token or token.encode() not in raw, "sensitive response")
             if reply.status != 200:
                 try:
@@ -111,22 +177,21 @@ def request(route, *, token=None, data=None, seconds=25):
                 error = stream.failure(reply.status, detail)
                 raise Halt(error["fault"], error=error)
             if route == "generate":
-                require(
-                    reply.getheader("Content-Type", "").split(";")[0].strip().lower()
-                    == "text/event-stream",
-                    "not SSE",
-                )
+                info["phase"] = "event-stream-type"
+                require(mime == "text/event-stream", "not SSE")
                 return raw
             if route == "revoke":
                 require(not raw, "revocation unconfirmed")
                 return None
+            info["phase"] = "json"
             return stream.decode(raw)
     except Halt:
         raise
-    except TimeoutError:
-        raise Halt("timeout") from None
-    except Exception:
-        raise Halt("transport") from None
+    except Exception as exc:
+        category = "timeout" if isinstance(exc, TimeoutError) else "transport"
+        if isinstance(exc, http.client.IncompleteRead):
+            info["partial_bytes"] = len(exc.partial)
+        raise Halt(category, error=dict(info, fault=category, reason=error_type(exc))) from None
     finally:
         if conn is not None:
             conn.close()
@@ -175,7 +240,16 @@ class Connection:
         require(self._session.generation == self._visible_generation, "changed connection")
         try:
             raw = request("generate", token=token, data=wire, seconds=seconds)
-            result = stream.parse(req, raw, provider_cache=provider_cache)
+            try:
+                result = stream.parse(req, raw, provider_cache=provider_cache)
+            except Exception as exc:
+                return dict(
+                    fault="transport",
+                    phase="stream-validation",
+                    reason=error_type(exc),
+                    status=200,
+                    body_bytes=len(raw),
+                )
             if token.encode() in canonical(result):
                 return {"fault": "sensitive"}
             return result

@@ -52,8 +52,12 @@ class Runner:
             )
         except network.Halt as e:
             result = e.error
-        except Exception:
-            result = {"fault": "transport"}
+        except Exception as exc:
+            result = {
+                "fault": "transport",
+                "phase": "controller",
+                "reason": network.error_type(exc),
+            }
         elapsed = time.monotonic() - start
         if study.stopped(book.store.home) or elapsed > plan.LIMITS["operation_seconds"]:
             result = {

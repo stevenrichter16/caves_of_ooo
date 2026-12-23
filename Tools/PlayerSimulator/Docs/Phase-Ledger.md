@@ -542,3 +542,7 @@ Generation at `8a8fca4c4`, 06:49:03 UTC on 23 December 2026. HTTP 400 identified
 At `6c6d41f7c` the original rejection was documented. The operator explicitly approved omitting only `prompt_cache_options`, one separately assigned pilot and two 79-decision lives. See [A1](Astra-Subscription-Protocol.md#a1--owner-approved-amendment-after-the-first-pilot). A matching original rejection is required for the single amendment event. The study cannot apply this to quota, a different parameter, ambiguous delivery or a later failure. The static and live entry points require the previous gates. The visible review runs on the two new worlds with the v4 scorer and separate receipt join.
 
 All 44 optional tests passed. The read-only verification repeated all 160 live and 34 fixed comparisons with the A1 transformation enabled, then separately replayed the original error receipt.
+
+### S1.8 · A1 pilot stopped at transport
+
+At `52b17fb62` the A1 registration verified the previous denial and preserved its receipt. A1 returned a transport failure in 2.661 seconds. No valid completion, key delivery or usage count. Both intents and receipts replayed offline, no fixed work or builds. A1's single synthetic assignment is spent. Subsequent tests cover the standard HTTP parser, bounded decompression and sanitized diagnostics. All 46 subscription tests passed in the optional environment. No cause can be assigned retrospectively.

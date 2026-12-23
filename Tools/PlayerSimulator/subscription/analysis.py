@@ -136,7 +136,17 @@ def verify(store, old, *, history=True):
                     failures.append(
                         {
                             k: row["result"].get(k)
-                            for k in ("fault", "status", "code", "param", "echo")
+                            for k in (
+                                "fault",
+                                "status",
+                                "code",
+                                "param",
+                                "echo",
+                                "phase",
+                                "reason",
+                                "mime",
+                                "encoding",
+                            )
                         }
                     )
         if log(store, name + "-sealed"):

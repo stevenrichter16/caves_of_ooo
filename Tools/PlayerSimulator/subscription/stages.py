@@ -84,7 +84,20 @@ def run(study, old, space, connection, name):
                 flush=True,
             )
         if row["error"]:
-            safe = {k: row["result"].get(k) for k in ("fault", "status", "code", "param", "echo")}
+            safe = {
+                k: row["result"].get(k)
+                for k in (
+                    "fault",
+                    "status",
+                    "code",
+                    "param",
+                    "echo",
+                    "phase",
+                    "reason",
+                    "mime",
+                    "encoding",
+                )
+            }
             print("Block halted", safe, flush=True)
             raise Halt("generation-failed")
         if i % 5 == 0:
