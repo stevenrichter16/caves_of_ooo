@@ -1,6 +1,6 @@
-# Astra subscription · isolation passed
+# Astra subscription · collection closed
 
-The owner raised the ceiling to 500. The [D2 assignment](Docs/Astra-Subscription-Protocol.md#d2--owner-approved-reader-checks-and-revised-allowance-ceiling) uses at most 199. Four failed pilots and one valid pilot, 30 silent decisions, four graded probes and five ABABA launches passed audit. Isolation retired. The only remaining inference stage is a single invocation of `live --use-plan` with two 80-choice limits. Check the lock, assignment journal and `python3 -I -B run_subscription.py status` before work. Never restart an open assignment, sign in again, replay a key or replace an ending. After both closures use `visible` and seal unlabelled observations before `join`. See the [findings](Docs/Astra-Subscription-Findings.md) and [ledger](Docs/Phase-Ledger.md#astra-subscription-study). Earlier handoffs are historical.
+No further inference, launches, assignments or retries. Both lives closed at 80 choices with all three build units retired. At this checkpoint there are 199 receipts and no pending operations. Only offline review remains. Use `python3 -I -B run_subscription.py visible`, seal both unlabelled observations exactly once and then `join`. Read [findings](Docs/Astra-Subscription-Findings.md) and the [ledger](Docs/Phase-Ledger.md#astra-subscription-study). Preserve the private recordings, registration and all earlier studies. Campaign 2 and Qwen–Gemma remain on hold. Earlier handoffs are historical.
 
 # Six-way follow-up v4 · stopped for independent review
 
