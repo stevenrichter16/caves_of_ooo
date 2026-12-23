@@ -558,3 +558,7 @@ After `7b4fcf9bf`, all 255 tests and ten fixture commands passed without skips i
 ### S1.11 · D1 registration
 
 After `19ebd4f3c`, the owner authorized one fresh diagnostic pilot on the same A1 condition. New tests prove the two synthetic PNGs are distinct, the earlier failures replay, 195 is the inclusive maximum, and a complete synthetic pipeline can carry both prior failures through the two review seals. All 49 optional tests passed. Both real receipt links were verified before registration.
+
+### S1.12 · D1 stopped at the response label
+
+D1 at `b57bc4787` received a 13,751-byte HTTP 200 body in 2.672 seconds. The old reader rejected its label without parsing the body. It retained no completion or usage. The replacement uses bounded event and result validation independent of the label. Missing, unfamiliar, generic and standard labels passed only with complete, valid events. Non-stream JSON, truncated and duplicate completions, quota errors and untrusted diagnostic strings were tested. All 50 subscription tests passed in the optional environment. The private audit reproduced all three failures, no outstanding attempts, no seals and no game or build. Study storage was 51,355,912 bytes.

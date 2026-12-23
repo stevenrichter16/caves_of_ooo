@@ -152,11 +152,12 @@ def request(route, *, token=None, data=None, seconds=25):
                 in (
                     "text/event-stream",
                     "application/json",
+                    "application/x-ndjson",
                     "text/html",
                     "application/octet-stream",
                     "text/plain",
                 )
-                else "other"
+                else ("absent" if not mime else "other")
             )
             info["phase"] = "body"
             raw = reply.read(stream.MAX + 1)
@@ -177,9 +178,18 @@ def request(route, *, token=None, data=None, seconds=25):
                 error = stream.failure(reply.status, detail)
                 raise Halt(error["fault"], error=error)
             if route == "generate":
-                info["phase"] = "event-stream-type"
-                require(mime == "text/event-stream", "not SSE")
-                return raw
+                # This is a fixed, authenticated Responses endpoint. The label is
+                # descriptive only. Even a correctly labelled body can be unsafe.
+                info["phase"] = "event-framing"
+                start = raw.removeprefix(b"\xef\xbb\xbf").lstrip(b"\r\n")
+                if start.lstrip().startswith(b"{"):
+                    obj = stream.decode(raw)
+                    if obj.get("error"):
+                        error = stream.failure(200, obj)
+                        raise Halt(error["fault"], error=error)
+                require(start.startswith((b":", b"data:", b"event:", b"id:")), "not SSE")
+                del info["phase"]
+                return raw, info
             if route == "revoke":
                 require(not raw, "revocation unconfirmed")
                 return None
@@ -239,7 +249,7 @@ class Connection:
         token = self._session.access(refresh=False)
         require(self._session.generation == self._visible_generation, "changed connection")
         try:
-            raw = request("generate", token=token, data=wire, seconds=seconds)
+            raw, transport = request("generate", token=token, data=wire, seconds=seconds)
             try:
                 result = stream.parse(req, raw, provider_cache=provider_cache)
             except Exception as exc:
@@ -252,6 +262,6 @@ class Connection:
                 )
             if token.encode() in canonical(result):
                 return {"fault": "sensitive"}
-            return result
+            return dict(result, http=transport)
         except Halt as exc:
             return exc.error

@@ -326,10 +326,12 @@ class Transport(unittest.TestCase):
                 self.client.generate(self.req, b"{}", 1)
             new.assert_not_called()
 
-    def test_timeout_truncated_and_wrong_mime(self):
+    def test_truncated_and_nonstream_bodies(self):
         for raw, length, mime in (
             (b"short", "50", "text/event-stream"),
             (b"{}", "2", "application/json"),
+            (b"{}", "2", "text/event-stream"),
+            (b"html", "4", "text/html"),
         ):
             with patch.object(network.http.client, "HTTPSConnection") as new:
                 reply = response(200, raw, {"Content-Length": length, "Content-Type": mime})
@@ -337,6 +339,55 @@ class Transport(unittest.TestCase):
                 with self.assertRaises(network.Halt):
                     network.request("generate", token="example-access-not-live", data=self.wire)
                 new.return_value.request.assert_called_once()
+
+    def test_labels_never_authorize_or_suppress_events(self):
+        from test_subscription_stream import completed
+
+        connect(self.account)
+        catalog = canonical_bytes({"models": [{"slug": plan.MODEL, "visibility": "list"}]})
+        for label, bucket in (
+            ("", "absent"),
+            ("unknown-private", "other"),
+            ("text/event-stream; charset=utf-8", "text/event-stream"),
+            ("application/octet-stream", "application/octet-stream"),
+        ):
+            with patch.object(network.http.client, "HTTPSConnection") as new:
+
+                def reply(body):
+                    obj = response(200, body, {"Content-Type": label} if label else {})
+                    obj.chunked = True
+                    return obj
+
+                valid = b"\xef\xbb\xbf: pulse\n\n" + completed()
+                conn = new.return_value
+                conn.getresponse.side_effect = [
+                    response(200, catalog),
+                    reply(valid),
+                    reply(valid[:-1]),
+                    reply(valid + completed()),
+                    reply(b"data: private\n\n"),
+                    reply(b'{"error":{"code":"insufficient_quota","message":"private"}}'),
+                ]
+                self.client.discover()
+                result = self.client.generate(self.req, self.wire, 1)
+                self.assertEqual(result["action"]["keys"], ["B"])
+                self.assertEqual(result["http"]["mime"], bucket)
+                self.assertEqual(result["http"]["framing"], "chunked")
+                self.assertNotIn("private", str(result))
+                for expected in (
+                    "unfinished stream",
+                    "duplicate or excessive events",
+                    "invalid-data",
+                    None,
+                ):
+                    result = self.client.generate(self.req, self.wire, 1)
+                    self.assertNotIn("action", result)
+                    self.assertNotIn("private", str(result))
+                    if expected is None:
+                        self.assertEqual(result["fault"], "quota")
+                    else:
+                        self.assertEqual(result["reason"], expected)
+                self.assertEqual(conn.request.call_count, 6)
 
     def test_real_http_parser_chunking_encoding_and_truncation(self):
         import gzip

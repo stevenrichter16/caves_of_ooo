@@ -10,6 +10,33 @@ from sixway.provider import unique
 from . import plan
 
 MAX = 4 * 1024 * 1024
+# Local validation identifiers only. Never put parser exceptions or event payloads on disk.
+GUARDS = {
+    "invalid response size",
+    "unfinished stream",
+    "unknown event field",
+    "duplicate SSE field",
+    "trailing event",
+    "duplicate SSE id",
+    "event type disagreement",
+    "sequence gap",
+    "missing sequence",
+    "duplicate or excessive events",
+    "event after completion",
+    "duplicate event",
+    "mixed streams",
+    "premature terminal",
+    "invalid delta",
+    "invalid end",
+    "unexpected output item",
+    "refusal",
+    "missing terminal",
+    "usage disagreement",
+    "invalid token counters",
+    "invalid cache counters",
+    "invalid reasoning counters",
+    "object expected",
+}
 CODES = {
     "subscription_sharing_user_not_eligible": "ineligible",
     "subscription_sharing_usage_limit_exceeded": "quota",
@@ -197,10 +224,13 @@ def finish(req, reply, deltas, done_text, count, provider_cache):
         return dict(info, fault="incomplete")
     if "different" in info["echo"].values() or reply.get("previous_response_id"):
         return dict(info, fault="settings")
+    part_check = "output"
     try:
         items = reply["output"]
         require(type(items) is list, "invalid output")
+        part_check = "message-count"
         (message,) = [it for it in items if it["type"] != "reasoning"]
+        part_check = "message-part"
         (part,) = message["content"]
         if part["type"] == "refusal":
             return dict(info, fault="refused")
@@ -212,6 +242,7 @@ def finish(req, reply, deltas, done_text, count, provider_cache):
             "not a completed assistant result",
         )
         text = part["text"]
+        part_check = "text-agreement"
         require(
             isinstance(text, str)
             and (not deltas or "".join(deltas) == text)
@@ -219,10 +250,12 @@ def finish(req, reply, deltas, done_text, count, provider_cache):
             "stream disagreement",
         )
         info["text_sha"] = digest(text.encode())
+        part_check = "output-json"
         value = decode(text)
+        part_check = "player-grammar"
         info["action"] = player.validate_reply(req, value)
     except (Refused, KeyError, TypeError, ValueError, AttributeError):
-        return dict(info, fault="invalid")
+        return dict(info, fault="invalid", phase=part_check)
     # Only validated public output survives. Reasoning and event metadata never do.
     return dict(info, fault=None)
 
@@ -293,5 +326,8 @@ def parse(req, body, *, provider_cache=False):
                 return {"fault": "unexpected-event"}
         require(final is not None, "missing terminal")
         return finish(req, final, deltas, done_text, count, provider_cache)
-    except (Refused, ValueError, TypeError, AttributeError, KeyError, RecursionError):
-        return {"fault": "malformed-stream"}
+    except (Refused, ValueError, TypeError, AttributeError, KeyError, RecursionError) as exc:
+        reason = str(exc) if isinstance(exc, Refused) and str(exc) in GUARDS else "invalid-data"
+        return dict(
+            fault="malformed-stream", reason=reason, events=count, terminal=final is not None
+        )
