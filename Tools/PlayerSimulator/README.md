@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.01 · Historical integrity and returning account
+
+See [Campaign 2](Docs/Campaign-2-Audit.md) for the authorization and returning sign-in design. Run `python3 -I -B run_campaign2.py` for a dry plan or `python3 -I -B run_campaign2.py doctor --offline`. The first checkpoint has no live command. Historical sections below apply to their original studies.
+
 **Astra subscription study closed for independent review.** Start with the [private recording guide and audit](Docs/Astra-Subscription-Audit.md) and [handoff](HANDOFF.md). Review the visible sequences before the [decision](Docs/Astra-Subscription-Findings.md) or [live comparison](Docs/Astra-Subscription-Live.md). Both real lives and all 199 assigned attempts are closed. The [protocol](Docs/Astra-Subscription-Protocol.md) records the original opt-in process. The local default is unchanged.
 
 From the installed environment in `Tools/PlayerSimulator`, the first command uses only repository fixtures. The second command requires all three closed recording roots on the Mac and refuses network, child processes and file writes.

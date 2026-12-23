@@ -1,5 +1,13 @@
 # Player simulator conventions
 
+**Current scope · Campaign 2.** Steven activated the [kickoff](Docs/Campaign-2-Astra-Implementation-Prompt.md) on 23 December 2026 and confirmed additional credits off and an app limit of at most 10%. One Starter A only, maximum 499 assignments, 12 hours from first live preflight. Preserve tighter stops. Use only the simulator registration. No API billing, replenishment, retry, account change, live Phase 4 or 5, or Campaign 3. Earlier decisions below remain binding for their old studies.
+
+* Read the [current handoff](HANDOFF.md) and [audit](Docs/Campaign-2-Audit.md). Work in this directory on `feature/player-simulator`. Use the separate offline entry point. Keep the original game pin, historical roots and renderers intact.
+* Freeze settings before live work. Only new, registered, public inputs can reach Astra. Keep raw records, account material and review notes private. Stop live work on safety faults or grant closure. Continue independent offline work.
+* Update the ledger, decisions, README and handoff with each verified checkpoint. Push only to the named simulator branch. Preserve historical handoffs below.
+
+## Historical instructions
+
 The [Astra subscription study](Docs/Astra-Subscription-Audit.md) is closed for independent review. All 199 assigned attempts including failures are spent. The 500 ceiling confers no extra assignments. Use the read-only checks. Preserve sealed observations, credentials and historical evidence. Never read Codex credentials, print authentication data or publish private records. No further game, inference, Qwen–Gemma or Campaign 2.
 
 The [six-way follow-up](Docs/Caves-of-Ooo-OpenAI-Six-Way-Experiment-v4.md) is closed for independent review. Use the [handoff](HANDOFF.md) and [read-only commands](Docs/Six-Way-Audit.md#reproduce-without-a-model-or-game). Preserve its own entry point, root, joint locks, immutable assignments and cumulative $20 accounting. Keep the local default unchanged. No new study or Campaign 2 without authorization.

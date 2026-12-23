@@ -1,0 +1,43 @@
+# Campaign 2 · Preparation and Starter A
+
+Read [the activation document](Campaign-2-Astra-Implementation-Prompt.md) in full. Steven authorized the kickoff on 23 December 2026 and separately confirmed credits disabled and the simulator weekly cap at 10% or less. That is an owner statement about controls. The exact cap and any consumption percentage are unknown. No API budget. Keep every previous study closed. The [versioned ledger](Phase-Ledger.md) and [handoff](../HANDOFF.md) carry the current disposition.
+
+## Revision and evidence boundaries
+
+The owning worktree had no edits. A branch-specific fetch and fast-forward from reviewed `ea4244db603fd924713663098dc9882da03d83a3` to `8aa618ed9fb83d39240fbae17fd59d488278924f` added only the kickoff document. Use game `e7eeaf9f8b47b130c1f19697be3c66efb5d3509d` throughout. No other worktree, editor or game is a data source.
+
+An independent visible review on this Mac is **unverified**. The builder knows the earlier results. On the recording Mac first open only `~/coo-verification/player-astra-plan-v1/records/visible.html` and the corresponding `player-six-v4/records/visible.html`. Record your own observations elsewhere before opening any labelled material. Keep historical artifacts and gate decisions intact.
+
+## Design and dependencies
+
+1. Reconcile historical integrity and annotate decisions retrospectively. Preserve original labels. Vary timing independently in new isolated controls. Screen changes can miss a change in command, and identical keys may be productive.
+2. Separate the simulator's existing verified selection from the one-use owner grant, study, assignment and generation ledgers. Serialize them behind all four historical locks. Detect rollback and uncertain work. Require independent stop, storage, transport, replay and failure tests before any account check.
+3. Keep the pure public projection separate from the private game runner. Start with A1 and prompt E. Derive limited views only from incoming pixels and permitted history. Grade question responses separately. A natural language answer never becomes another turn's memory.
+4. Exercise the full controller against synthetic fixtures. Freeze the plan, selection and scoring before a live clock starts. Match by restored state, scripted prefix and observed pixels. Skip unmatchable opportunities, preserve failures and stop collection on safety faults. Review unlabelled playback before joining investigator data.
+5. Test within-life state and trait ablations offline. A fixture can test selection, recovery and leakage. Only a separately authorized live contrast could show an effect on real choices. Reserve new worlds and a different interaction family for later review.
+
+The [new roster](../campaign2/plan.py) registers 1 synthetic action, 16 silent static choices then 16 change questions, 30 plant identifications, 12 three-action cells and four 100-choice lives. No reassignment. The player policy seed orders samples locally. Provider randomness is uncontrolled. Work before preflight uses neither the live clock nor any assignment.
+
+## Safe checks
+
+Use the recording environment from `Tools/PlayerSimulator` with Python 3.12.12. For portable fixture setup see the [installation notes](../README.md#install-and-verify-offline). The live environment already exists on this Mac. Never print a credential or source a profile to run a study.
+
+```sh
+. .local/astra-auth/bin/activate
+python3 -I -B run_campaign2.py
+python3 -I -B run_campaign2.py doctor --offline
+python3 -I -B run_campaign2.py plan --study starter-a --dry-run
+python3 -B -m unittest discover -s tests -p 'test_campaign2*.py'
+```
+
+Run the [kickoff historical sequence](Campaign-2-Astra-Implementation-Prompt.md#start-from-the-reviewed-branch) only with original recordings. Include `python3 -I -B run_subscription.py reference`. All commands are read-only at the evidence boundary. Keep raw output private.
+
+## Returning account
+
+Checked the [sign-in flow](https://developers.openai.com/siwc/token-sharing-open-source/sign-in), [profile and renewal lifecycle](https://developers.openai.com/siwc/token-sharing-open-source/profiles-and-sessions), [error recovery](https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery), [model discovery](https://developers.openai.com/siwc/token-sharing-open-source/models-and-inference), [preview limitations](https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations) and [terms, section 3.1](https://openai.com/policies/sign-in-with-chatgpt-terms/) on 23 December 2026. The only route is a direct user-authorized operation from the registered app on this Mac. Preserve the original client, host and subject. Recheck both permission scopes and the visible Astra model. Never automatically reconnect, switch accounts or replay an uncertain rotation. Keep independent owner controls and usage timestamps under [Settings → Usage → App limits](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites). Do not turn absent or rounded information into hours.
+
+## Verified feature revisions
+
+| Checkpoint | Remote commit verified before continuing |
+|---|---|
+| Activation | `8aa618ed9fb83d39240fbae17fd59d488278924f` |

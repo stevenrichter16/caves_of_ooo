@@ -1,3 +1,11 @@
+# Campaign 2 · C2.01 · Historical integrity and returning account
+
+Steven authorized one Starter A with at most 499 subscription attempts, $0 API and no credits. He confirmed the simulator cap at 10% or less. Offline work only so far. All 268 existing tests, ten fixture checks, the replay UI, 60 subscription tests and the historical sequence passed. The historical audit verified 160 inputs and bodies, 34 fixed registrations and 29/29 comparable choices. Closed at 199 attempts, four failed pilots, 195 valid, zero outstanding, 592,532 known tokens including 496,317 in play. Failed usage remains unknown. Eight new tests passed, including clean-process reuse, concurrent renewal, denied access, scope loss, interrupted rotation and the 80/81/100 boundary.
+
+Integrity passed for the historical checks. Player ability remains partial, human validity untested and independent visible review unverified. Next implement durable reservation, storage, stop and replay checks. No preflight or live clock until the full rehearsal passes.
+
+Verified predecessor on `origin/feature/player-simulator` at `8aa618ed9fb83d39240fbae17fd59d488278924f`. [Audit](Campaign-2-Audit.md).
+
 # Phase and acceptance ledger · S1.22 · 2026-12-23
 
 **Astra subscription collection and analysis are closed.** See [subscription checkpoints](#astra-subscription-study), [decision](Astra-Subscription-Findings.md) and [independent audit](Astra-Subscription-Audit.md). The [six-way](#six-way-follow-up-v4) and v1.33 entries below retain their original decisions.

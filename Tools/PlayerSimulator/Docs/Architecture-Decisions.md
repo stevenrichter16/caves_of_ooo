@@ -207,3 +207,7 @@ A repeated key with no measured effect or panel change is a candidate for visual
 Group delivered choices within each life by the hash of the current PNG. Report distinct preceding views and last-eight histories. A shared current frame can hide two different requests. Neither the cause of a different response nor lasting memory is identifiable from this grouping.
 
 An exploratory pixel check compares two central bands in the observed dialogue layouts. Report coordinates in the protocol and return only changed regions. A human reading of the visible label and outcome is required to interpret a switch. Keep this code on the review side of both seals and never change the input or offer an extra view. Collection closure blocks the stage credential path even before the individual assignment checks.
+
+## C2.01 · Historical integrity and returning account
+
+Read only the simulator's verified selection and bind it to the existing host, issued client and subject. Use the simulator-specific vault for the active selection, separate from attempts. A missing host, identity conflict or uncertain rotation cannot trigger registration. Preserve the original 80-step planner and introduce separate, one-use assignments for longer lives. Reuse A1 without sending history from any prior study.

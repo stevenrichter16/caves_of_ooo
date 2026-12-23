@@ -1,3 +1,11 @@
+# Campaign 2 · C2.01 · Historical integrity and returning account
+
+Steven authorized one Starter A with at most 499 subscription attempts, $0 API and no credits. He confirmed the simulator cap at 10% or less. Offline work only so far. All 268 existing tests, ten fixture checks, the replay UI, 60 subscription tests and the historical sequence passed. The historical audit verified 160 inputs and bodies, 34 fixed registrations and 29/29 comparable choices. Closed at 199 attempts, four failed pilots, 195 valid, zero outstanding, 592,532 known tokens including 496,317 in play. Failed usage remains unknown. Eight new tests passed, including clean-process reuse, concurrent renewal, denied access, scope loss, interrupted rotation and the 80/81/100 boundary.
+
+Integrity passed for the historical checks. Player ability remains partial, human validity untested and independent visible review unverified. Next implement durable reservation, storage, stop and replay checks. No preflight or live clock until the full rehearsal passes.
+
+[Protocol and commands](Docs/Campaign-2-Audit.md) · [Ledger](Docs/Phase-Ledger.md). Earlier handoffs below retain the status at each earlier checkpoint.
+
 # Astra subscription · stopped for independent review
 
 **No active job, pending request, additional assignment or build.** The original and revised lives reached 80 verified key deliveries each. The 199 assigned attempts include four preserved pilot failures. The 500-attempt ceiling does not create additional assignments. Additional API use cost $0. No Campaign 2, new local comparison, psychology work or change to the default. Keep the simulator's Keychain registration separate from Codex. No sign-in is needed for review.
