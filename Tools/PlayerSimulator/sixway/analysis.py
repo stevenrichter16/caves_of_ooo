@@ -6,6 +6,7 @@ from itertools import groupby
 from player_sim.storage import read, require, rows
 from . import experiment as xp, reconcile, review, static, static_review
 from .design import ARMS
+from .score import KEYMAP, classify
 
 GROUPS = ("AB", "CD", "EF", "AC", "AE", "CE", "BD", "BF", "DF", "ABCDEF")
 
@@ -77,6 +78,59 @@ def contrasts(cells):
     return results
 
 
+def evidence_windows(seq):
+    """After the join only. Locate evidence for the observer, never infer purpose or failure."""
+    prompts = {"AwaitingDirection": "aim", "AwaitingTalkDirection": "interaction"}
+    episodes = []
+    stationary = []
+    dialogue = []
+    previous = None
+    for i, row in enumerate(seq):
+        step, mode, key = row["step"], row["mode"], row["key"]
+        require(
+            step == i + 1 and (previous is None or previous["after"] == mode),
+            "discontinuous live sequence",
+        )
+        if mode in prompts and (previous is None or previous["mode"] != mode):
+            # One opportunity per entry. A run of trigger presses is still a single episode.
+            action = (
+                dict(kind="pause", keys=[])
+                if key == "pause"
+                else dict(kind="tap", keys=key.split("+"))
+            )
+            rule = dict(mode=prompts[mode], trigger=previous["key"] if previous else None)
+            reply = classify(rule, action)
+            leave = next((s for s in seq[i:] if s["after"] != mode), None)
+            episodes.append(
+                dict(
+                    step=step,
+                    mode=rule["mode"],
+                    key=key,
+                    category=reply["category"],
+                    first_result=row["after"],
+                    exit_step=leave["step"] if leave else None,
+                    exit_key=leave["key"] if leave else None,
+                    follow_up=[s["key"] for s in seq[i + 1 : i + 6]],
+                )
+            )
+        # Blocking messages require a visible check. A stationary move can also strike a
+        # wall or select a target. Keep the raw indices and first later displacement.
+        if mode == row["after"] == "Normal" and key in KEYMAP and not row["moved"]:
+            stationary.append(
+                dict(
+                    step=step,
+                    key=key,
+                    ticks=row["tick"],
+                    next_move=next((s["step"] for s in seq[i + 1 :] if s["moved"]), None),
+                )
+            )
+        if mode == "DialogueOpen":
+            t = row["timing"]
+            dialogue.append(dict(step=step, key=key, changed=t.get("changed"), age=t.get("age")))
+        previous = row
+    return dict(prompts=episodes, stationary=stationary, dialogue=dialogue)
+
+
 def life_window(detail, cap):
     """Keep missed opportunities and early endings distinguishable from a complete prefix."""
     seq = detail[:cap]
@@ -104,6 +158,7 @@ def life_window(detail, cap):
             dict(key=longest[0], start=longest[1][0], end=longest[1][-1]) if longest else None
         ),
         pre_key=dict(flags),
+        windows=evidence_windows(seq),
         **review.describe(seq),
     )
 

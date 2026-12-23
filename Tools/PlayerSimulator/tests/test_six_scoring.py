@@ -1,5 +1,6 @@
 import unittest
 from player_sim.controls import tap
+from player_sim.storage import Refused
 from sixway import analysis
 from sixway.design import ARMS
 from sixway.score import classify, controls, pursuit, recovery, screen
@@ -91,6 +92,55 @@ class Scoring(unittest.TestCase):
         self.assertEqual(recovery(2, end=2, prevention=True)[3], "prevention")
         self.assertEqual(recovery(2, end=6, visible=False)[5], "ineligible")
         self.assertEqual(recovery(None, end=5)[3], "ineligible")
+
+    def test_episode_index_counts_entries_and_bounds_follow_up(self):
+        normal = "Normal"
+        aim = "AwaitingDirection"
+        ask = "AwaitingTalkDirection"
+        keys = ["Enter", "Enter", "F11", "pause", "Escape", "C", "Period", "Digit1", "L"]
+        modes = [normal, aim, aim, aim, aim, normal, ask, normal, aim, normal]
+        rows = [
+            dict(step=i + 1, key=k, mode=modes[i], after=modes[i + 1]) for i, k in enumerate(keys)
+        ]
+        prompts = analysis.evidence_windows(rows)["prompts"]
+        self.assertEqual([p["step"] for p in prompts], [2, 7, 9])
+        self.assertEqual(
+            [p["category"] for p in prompts], ["repeat trigger", "underfoot", "direction"]
+        )
+        self.assertEqual(prompts[0]["follow_up"], keys[2:7])
+        self.assertEqual(prompts[0]["exit_step"], 5)
+        self.assertEqual(prompts[0]["exit_key"], "Escape")
+        self.assertEqual(prompts[-1]["follow_up"], [])
+        cut = analysis.evidence_windows(rows[:4])["prompts"][0]
+        self.assertEqual(cut["follow_up"], ["F11", "pause"])
+        self.assertIsNone(cut["exit_step"])
+        self.assertEqual(analysis.evidence_windows(rows[:1])["prompts"], [])
+        with self.assertRaises(Refused):
+            analysis.evidence_windows(rows[:2] + rows[3:])
+
+    def test_travel_and_dialogue_candidates_are_not_scores(self):
+        rows = [
+            dict(step=i, key="D", mode="Normal", after="Normal", tick=t, moved=m)
+            for i, (t, m) in enumerate([(10, False), (0, False), (10, True), (0, False)], 1)
+        ]
+        events = analysis.evidence_windows(rows)
+        self.assertEqual([e["ticks"] for e in events["stationary"]], [10, 0, 0])
+        self.assertEqual([e["next_move"] for e in events["stationary"]], [3, 3, None])
+        self.assertIsNone(analysis.evidence_windows(rows[:2])["stationary"][0]["next_move"])
+        rows = [
+            dict(step=1, key="pause", mode="DialogueOpen", after="DialogueOpen", timing={}),
+            dict(
+                step=2,
+                key="Enter",
+                mode="DialogueOpen",
+                after="Normal",
+                timing=dict(changed=2400, age=2.8),
+            ),
+        ]
+        events = analysis.evidence_windows(rows)
+        self.assertEqual([e["changed"] for e in events["dialogue"]], [None, 2400])
+        self.assertFalse(events["prompts"])
+        self.assertFalse(events["stationary"])
 
     def test_59_moves_and_diversity_alone(self):
         events = [dict(step=i, motion=True) for i in range(1, 60)]
