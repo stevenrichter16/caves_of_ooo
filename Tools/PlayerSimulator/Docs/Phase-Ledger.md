@@ -435,3 +435,9 @@ Confirmed provider usage was $0.739055 for silent actions and $0.097231 for ques
 Terra's first member delivered all 80 choices. Measured generation cost $0.268485. Its retirement completed at 00:47 UTC with 180,004,000 study bytes retained and 5,746,057,216 additional free bytes measured over the cleanup interval. The next build began only after confirmation. No visible observations or live outcomes reviewed.
 
 The read-only meter now partitions capacity samples between phase boundaries. It reports the observed peak and minimum free bytes during each interval, net change per volume and measured bytes by category at the end. This changes no admission, launcher or cleanup logic. All 1,052 then-available samples were covered once in a live progress check. Two-volume and low-disk fixtures plus all 205 tests and ten offline commands passed.
+
+### v4.24 · Terra closes and Astra reaches the full cap
+
+Both Terra starts reached 80. A separate verification passed all five retired units, nine source contexts, twelve masked ratings, 342 generation operations, 228 counted inputs and the deferred local slot. Terra live usage was 493,130 input tokens, 6,437 output tokens including 3,267 reasoning, and $0.525315. Median generation 1.8812 s. Median counting 0.4547 s. The second retirement passed at 01:04 UTC. No interpretation of either world before the masked pass.
+
+The [interim audit](Six-Way-Audit.md) reconciles $1.361601 confirmed, $0.073293 unresolved, no residual count holds and no duplicate requests. With original Astra funds and verified savings, both unstarted members could safely increase from 70 to 80 at `82554495895baa27fb3048194bb1f33b1d8db701`. The block now holds $16.345600 and leaves $2.219506 uncommitted even if both members consume their full worst case.

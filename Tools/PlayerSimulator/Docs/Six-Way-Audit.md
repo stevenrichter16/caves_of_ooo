@@ -1,0 +1,86 @@
+# Six-way follow-up · reproduction and audit
+
+**Interim audit through Terra.** Wait for the final live block before running the review sequence. Start with the visible recordings before reading the [behavioral findings](Six-Way-Findings.md). The sanitized tables below explain costs and integrity. Keep local assignments, raw responses, images and paths private.
+
+## Reproduce without a model or game
+
+Use Python 3.12 and the [installed environment](../README.md#install-and-verify-offline) in `Tools/PlayerSimulator`. No credential is needed for offline review. The first two checks work on the repository alone. The others require the unchanged stores on the recording Mac. All review output stays local. Read only. Do not enroll, launch, submit, grade or reseal anything for an independent review.
+
+```sh
+sh Review/offline.sh
+python3 -I -B run_six.py dry
+sh Review/offline.sh --recordings
+python3 -I -B run_six.py visible
+# Finish your own visible-only pass before opening measurements or result tables.
+python3 -I -B run_six.py verify
+python3 -I -B run_six.py choices
+python3 -I -B run_six.py grades
+python3 -I -B run_six.py compare
+python3 -I -B run_six.py meters
+```
+
+The [original execution sequence](Six-Way-Protocol.md#execution-and-recovery), [credential refresh](Six-Way-Protocol.md#environment-refresh-and-counting-clarification) and [priority checkpoint](Six-Way-Protocol.md#operator-requested-pause-between-local-worlds) give the one-time live, continuation and retirement commands. The single diagnostic used `freeze --plan plans/six-v4.json --review rejected`. Neither historical command that starts a game nor a live follow-up command is part of verification. Use the [version ledger](Phase-Ledger.md#six-way-follow-up-v4) for actual checkpoints and exceptions.
+
+## Boundaries and identifiers
+
+* The [guide](Caves-of-Ooo-OpenAI-Six-Way-Experiment-v4.md) arrived on the simulator branch at `16a3729c3a38703bc1f5c428f36169c971b015cf`. The frozen registration at `0db23c7c4a2b996b44b2c3cbfc318f549106539a` has SHA-256 `6ac048152d844baf25ef5f5f2f3236ac9f8cd62ccaf7bdbddb4bc2c65845236a`. The game export was `e7eeaf9f8b47b130c1f19697be3c66efb5d3509d`. The isolated launcher fingerprint was `d1cff77aea22143d0f30f3f0bd85a25660dc991d3c1614829d5b394b1e3e2ec0`.
+* All fresh starts use 1280 × 800, a neutral profile without an assigned livelihood, combined layout, up to eight actual recent inputs, native timing and weather. The first request has one screen. Subsequent requests have the previous and current full frames in that order. Archived cases retain their original profile and dimensions. No cropping, OCR, investigator data, prior model replies, explanations, action correction or keys pressed on a player's behalf.
+* The dedicated offline service used Ollama 0.40.25 and Qwen3-VL 8B Instruct Q4_K_M, layer `70e58e37beb15464e19aa903dedb2cba828b89c0fb186f75ff2738c7347b96eb`, temperature 0.6, context 8,192 and at most 64 generated tokens, with seeds matched within the local comparisons. The [plan](../plans/six-v4.json) preserves draw settings. The historical provider and game remain unchanged.
+* Cloud requests used `gpt-6.1-terra` and `gpt-6.3-astra` on Standard, original detail, low reasoning and a 1,024-token total ceiling. No matched cloud seed. Internal model image processing is unknown. Explicit cache mode had no breakpoints. The provider received only the authorized player content and request fields. No tools or conversational state. Disabling storage does not establish zero provider retention. See [data controls](https://developers.openai.com/api/docs/guides/your-data).
+* The [Standard prices](https://developers.openai.com/api/docs/pricing) were $1 input and $5 output per million tokens on Terra, $8 and $40 on Astra. [Explicit caching](https://developers.openai.com/api/docs/guides/prompt-caching) with no breakpoints and [free input counts](https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens) were checked separately. The initial calibration covered both resolutions and templates. The four exact counts per model were 2,186, 2,285, 3,045 and 3,144 tokens. Live admission allowed 3,400 input tokens. Every cloud generation used its own exact count. The original conservative count reserves remained until separately reconciled.
+* The two early HTTP 429s consumed one generation opportunity apiece. The first retained no subtype. The second reported a quota condition. After the operator changed funding, only unattempted registered draws were used. No request ID or possible keyboard delivery was repeated. The first local start preceded restored access. A requested pause preserved its unstarted partner until after both cloud pairs. The collection order and response times differ, which limits comparisons.
+
+## Through the completed Terra pair
+
+Confirmed generation cost was **$1.361601**. Two earlier HTTP 429s have no verified usage and retain **$0.073293** in full. The sum of these exposures is **$1.434894**. At this boundary the uncommitted allowance was $4.262706 with $14.302400 still assigned to future work. The maximum simultaneous commitment was $19.760425, including unused reserves, inside the $20.00 ceiling. A reservation is a risk bound. Confirmed cost comes from model, tier and usage receipts at the published rates. The account invoice was unavailable.
+
+Across all providers there were 342 generations, 228 of them sent to OpenAI, and 228 separate counts. All completed counts reconciled to zero charge. 340 responses passed structure and action or question validation. Excluding questions and unresolved attempts, the 218 valid OpenAI decisions cost $1.264370 altogether, or $0.005800 each on average.
+
+| Block | Generations | Valid | Counts | Input | Output | Of which reasoning | Confirmed USD | Open risk USD | USD / valid decision |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Qwen choice | 30 | 30 | 0 | 76000 | 423 | — | $0.000000 | $0.000000 | $0.000000 |
+| Qwen question | 4 | 4 | 0 | 8977 | 50 | — | $0.000000 | $0.000000 | — |
+| Qwen live | 80 | 80 | 0 | 198018 | 1186 | — | $0.000000 | $0.000000 | $0.000000 |
+| Terra choice | 30 | 29 | 30 | 80214 | 933 | 376 | $0.084879 | $0.007293 | $0.002927 |
+| Terra question | 4 | 4 | 4 | 10119 | 152 | 22 | $0.010879 | $0.000000 | — |
+| Terra live | 160 | 160 | 160 | 493130 | 6437 | 3267 | $0.525315 | $0.000000 | $0.003283 |
+| Astra choice | 30 | 29 | 30 | 79257 | 503 | 0 | $0.654176 | $0.066000 | $0.022558 |
+| Astra question | 4 | 4 | 4 | 10119 | 135 | 0 | $0.086352 | $0.000000 | — |
+
+Token columns cover only reconciled records. A valid stop is a decision with no game input. A one-second pause has a result without a keyboard press. Neutral answers have no decision price. OpenAI counts and usage agree for the same request. Output includes reasoning once. No paid diagnostic captures.
+
+## Disk and cleanup
+
+The study root, private temporary files, Unity exports and managed domains shared one volume. The first measured free space was 226915561472 bytes. The observed minimum was 219510947840 bytes (204.436 GiB). The observed study peak was 7202752896 bytes (6.708 GiB). The largest projection including the 2 GiB margin was 33.254 GiB within 40 GiB. The smallest available headroom after all reservations and the 25 GiB floor was 153.078 GiB. The final sample here retained **245965280 bytes** (0.229 GiB) against a 6 GiB target. It measured 225261154304 free bytes, a net change of -1654407168 since enrollment. Shared-volume activity and file cloning affect free space. No projected savings were credited.
+
+The 1364 ordered samples below cover every interval exactly once. Peak and minimum refer to samples during that interval. Polling cannot exclude a transient change between checks. The free-space delta spans adjacent boundaries. All six rightmost columns are measured bytes at the boundary. Play includes observations, keyboard records and screenshots. Model includes source cases, retained requests and replies. Domains are protected Mac saves and preferences. Other includes the study journals, retained service records and quarantine directory.
+
+| Through | Samples | Peak GiB | Min free GiB | Free Δ GiB | Build records | Play | Model | Domains | Other | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Isolation | 0–114 | 6.708 | 205.400 | -0.281 | 36755680 | 0 | 4209312 | 6590208 | 681728 | 48236928 |
+| Diagnostic | 115–225 | 6.375 | 205.155 | -0.534 | 50060096 | 2341216 | 4209312 | 8115776 | 1141632 | 65868032 |
+| Static funding | 226–236 | 0.061 | 210.515 | -0.001 | 50060096 | 2341216 | 4242336 | 8115776 | 1239936 | 65999360 |
+| First choices | 237–271 | 0.062 | 210.513 | 0.941 | 50060096 | 2341216 | 4374432 | 8115776 | 1404032 | 66295552 |
+| Other provider check | 272–275 | 0.062 | 211.419 | -0.037 | 50060096 | 2341216 | 4382688 | 8115776 | 1408128 | 66307904 |
+| Local questions | 276–282 | 0.062 | 211.402 | -0.017 | 50060096 | 2341216 | 4399200 | 8115776 | 1457536 | 66373824 |
+| Local 1, first | 283–546 | 6.437 | 205.549 | -0.433 | 63364512 | 45137984 | 4729440 | 11230432 | 2663168 | 127125536 |
+| Local checkpoint | 547–548 | 0.118 | 210.969 | 0.001 | 63364512 | 45137984 | 4729440 | 11230432 | 2663168 | 127125536 |
+| Further choices | 549–659 | 0.119 | 210.970 | 0.010 | 63364512 | 45137984 | 5175264 | 11230432 | 2798336 | 127706528 |
+| Cloud questions | 660–677 | 0.119 | 210.977 | -0.003 | 63364512 | 45137984 | 5241312 | 11230432 | 2798336 | 127772576 |
+| Terra, first | 678–1020 | 6.480 | 204.973 | -0.650 | 76668928 | 79674080 | 5901792 | 14263392 | 3495808 | 180004000 |
+| Terra, second | 1021–1362 | 6.538 | 204.436 | -0.525 | 89977440 | 128083392 | 6562272 | 17275872 | 4062208 | 245961184 |
+| Terra closed | 1363–1363 | 0.229 | 209.802 | -0.000 | 89977440 | 128083392 | 6562272 | 17275872 | 4066304 | 245965280 |
+
+### Measured retirement
+
+| Unit | Items removed | Logical bytes | Study reduction | Volume free Δ | Study retained |
+|---|---:|---:|---:|---:|---:|
+| Isolation | 10 | 6771297335 | 7154515968 | 6067019776 | 48236928 |
+| Diagnostic | 8 | 6396857765 | 6775635840 | 5756473344 | 65868032 |
+| Local 1, first | 8 | 6397441662 | 6784786304 | 5719642112 | 127125536 |
+| Terra, first | 8 | 6396805035 | 6777798528 | 5746057216 | 180004000 |
+| Terra, second | 8 | 6396134780 | 6774275968 | 5743255552 | 245961184 |
+
+All values except the item count in this table are bytes. These deltas cover cleanup alone. The 42 removed entries were allowlisted files or trees totalling 32358536577 logical bytes. Their measured study reduction was 34267012608 bytes. Each export retired the original and clone, tar, scratch, two temporary input helpers, application and intermediate compiler output. Isolation used a second application and intermediate output. The two apps remained intact for all five launches, including three cold resumes. No shared cache, managed domain, prior study or private evidence was a candidate. No duplicate video or image export was needed.
+
+Each unit passed full binary, source and script inspection before quarantine, offline replay while staged and verification after deletion. The retained descriptors, hashes, driver records, logs, snapshots and exact deletion lists support repeatable verification of those inspections. Their state is *verified before removal*. The original disposable binaries cannot be inspected again.
