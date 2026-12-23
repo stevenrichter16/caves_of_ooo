@@ -139,6 +139,10 @@ class Connection:
         self._session = session
         self._visible_until = 0
 
+    @property
+    def account(self):
+        return self._session
+
     def discover(self):
         token = self._session.access()
         catalog = request("models", token=token)
