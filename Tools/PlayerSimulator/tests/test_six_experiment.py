@@ -182,6 +182,12 @@ class Schedule(Stores):
                 static_review.grade(s, c, samples, notes)
             pairs = static_review.compare(static_review.cells(s, plan), "A", "B")
             self.assertEqual(sum(v["paired"] for v in pairs.values()), 18)
+            from sixway import analysis
+
+            comparison = analysis.compare(s, book)
+            self.assertIsNone(comparison["outcomes"])
+            self.assertEqual(len(comparison["complete"]["ABCDEF"]["included"]), 10)
+            self.assertEqual(comparison["operations"]["silent-D"]["valid"], 18)
             self.assertEqual(reconcile.distribution([1, 5, 2, 4, 3])["median"], 3)
             self.assertEqual(reconcile.distribution(range(10))["p90"], 8)
             self.assertLessEqual(book.account.peak, LIMIT)

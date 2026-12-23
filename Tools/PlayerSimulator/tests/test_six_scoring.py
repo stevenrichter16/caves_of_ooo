@@ -1,5 +1,7 @@
 import unittest
 from player_sim.controls import tap
+from sixway import analysis
+from sixway.design import ARMS
 from sixway.score import classify, controls, pursuit, recovery, screen
 
 
@@ -56,6 +58,30 @@ class Scoring(unittest.TestCase):
         self.assertEqual(classify(self.contexts[2], tap("Escape"))["category"], "exit journal")
         self.assertEqual(classify(self.contexts[3], tap("F5"))["category"], "direct save")
         self.assertEqual(classify(self.contexts[3], tap("Enter"))["category"], "menu confirmation")
+
+    def test_one_absent_reply_excludes_only_the_affected_contrasts(self):
+        rule = self.contexts[1]
+        choice = dict(**classify(rule, tap("Numpad1")), copy=False, error=None)
+        failure = dict(**classify(rule, None), copy=False, error="http")
+        cells = {
+            "stimulus": dict(
+                controls=controls(rule, tap("C")),
+                arms={a: [choice, choice, failure if a == "C" else choice] for a in ARMS},
+            )
+        }
+        contrasts = analysis.contrasts(cells)
+        for group in analysis.GROUPS:
+            self.assertEqual(contrasts[group]["included"], [] if "C" in group else ["stimulus"])
+        self.assertEqual(contrasts["AB"]["simple_contexts"]["DownArrow"], 1)
+        self.assertEqual(contrasts["AB"]["simple_contexts"]["copy"], 0)
+        result = analysis.arm_summary(cells, {"stimulus": rule}, "C")
+        self.assertEqual(result["valid"], 2)
+        self.assertEqual(result["contexts_any"], 1)
+        self.assertEqual(result["contexts_all"], 0)
+        self.assertEqual(result["modal"]["equivalent"], 2)
+        self.assertEqual(result["modal"]["literal"], 0)
+        self.assertEqual(result["errors"], {"http": 1})
+        self.assertIsNone(analysis.life_window([], 80)["longest"])
 
     def test_recovery_at_both_boundaries(self):
         self.assertEqual(recovery(2, end=7, resolution=5), {3: "resolved", 5: "resolved"})

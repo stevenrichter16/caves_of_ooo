@@ -58,6 +58,7 @@ def main(secret):
             "meters",
             "count-fees",
             "choices",
+            "compare",
             "answers",
             "grade",
             "grades",
@@ -91,6 +92,7 @@ def main(secret):
         "meters",
         "visible",
         "choices",
+        "compare",
         "answers",
         "grades",
     )
@@ -225,6 +227,10 @@ def main(secret):
             from . import exhibit
 
             print("private review bytes", exhibit.publish(store, space))
+        elif args.action == "compare":
+            from . import analysis
+
+            print(json.dumps(analysis.compare(store, book), sort_keys=True))
         elif args.action in ("choices", "answers", "grade", "grades"):
             from . import static_review
 

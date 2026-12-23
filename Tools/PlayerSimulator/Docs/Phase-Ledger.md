@@ -405,3 +405,9 @@ The full offline gate passed 197 tests and ten commands before any post-funding 
 The first Qwen world has passed ten live deliveries. Both cloud reservations remain unchanged. Access checks wait for the paired assignment to close. No play outcomes or investigator measurements have been opened.
 
 198 offline tests and ten review commands passed. The synthetic local and cloud drivers each verified sealed visible notes, the post-play join, a missing pre-key view during a real-time pause, conflicts on publication, a changed page and a changed pre-key image. A separate synthetic JavaScript check stepped through 80 positions and an immediate stop, including jumps, both model views and receipt links. These are fixture results. No real study review has been published at this checkpoint.
+
+### v4.19 · Denominators for an interrupted experiment
+
+At 00:04 UTC on 23 December 2026 the published Standard rates, explicit caching behavior and free token-count operation still matched the pinned configuration. No funding, model input, limit or scoring rule changed.
+
+44 targeted tests passed. The read-only comparison includes individually valid draws, drops an incomplete context only from affected contrasts, and reports simple policies on the same subsets. Tests distinguish a five-choice sequence with one stop and one pause from four deliveries and three actual key presses. Live attribution requires the sealed review. Check the final command against the real evidence after the last pair.

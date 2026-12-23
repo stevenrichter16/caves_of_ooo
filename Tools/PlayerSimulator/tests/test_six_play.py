@@ -9,7 +9,7 @@ from fake_clock import press, sample
 from player_sim import local, replay, viewer
 from player_sim.storage import Refused, atomic, append, read, rows, digest, new_dir
 from player_sim.controls import tap
-from sixway import play, launcher, review, exhibit
+from sixway import play, launcher, review, exhibit, analysis
 from sixway.engine import transport
 from sixway.budget import Ledger
 from sixway.space import Capacity
@@ -178,6 +178,8 @@ class Assigned(Stores):
             with self.assertRaises(Refused):
                 review.public_index(s)
             for i in range(4):
+                if i != index // 2:
+                    s.journal("assignments").write("pair", index=i, cap=70)
                 s.journal("assignments").write("pair_closed", index=i)
             for i in range(7):
                 s.journal("assignments").write("omitted", unit=f"n{i}")
@@ -196,7 +198,19 @@ class Assigned(Stores):
             space = Capacity(s)
             with self.assertRaises(Refused):
                 exhibit.publish(s, space)
+            self.assertIsNone(analysis.outcomes(s))
+            self.assertEqual(analysis.spend(s, book, include_live=False), {})
             self.assertEqual(review.join(s, space, Ledger(s)), 1)
+            self.assertEqual(
+                analysis.spend(s, book, include_live=True)["live-" + d.arm]["valid"], 5
+            )
+            windows = analysis.outcomes(s)
+            self.assertEqual(windows["common_cap"], 70)
+            record = windows["lives"][d.arm + "1"]
+            self.assertEqual((record["decisions"], record["ending"]), (5, "stop"))
+            self.assertEqual(record["full"]["delivered"], 4)
+            self.assertEqual(record["common"]["pre_key"]["sampled"], 3)
+            self.assertEqual(record["common"]["longest"], dict(key="W", start=1, end=2))
             size = exhibit.publish(s, space)
             self.assertEqual(exhibit.verify(s), size)
             self.assertEqual(exhibit.publish(s, space), size)

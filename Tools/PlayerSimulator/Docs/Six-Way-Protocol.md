@@ -134,3 +134,9 @@ python3 -I -B run_six.py count-fees --plan plans/six-v4.json
 ```
 
 The commands do not alter billing. Preserve a complete liability even when a subsequent request succeeds. The additional question pass is separately masked and scored with the existing rubric. The `answers` and `grade` commands address only the added responses once funding restoration is recorded. Verify both sets using `grades`. An independent reviewer should use only the offline views and verification commands.
+
+### Recompute the descriptive tables
+
+After grading, use `python3 -I -B run_six.py compare` offline on the recording Mac. Keep the output private. This post-registration convenience command reports individual choices by category and the number of screens with any or all compatible replies. For each comparison it excludes an entire screen if a member is missing even one registered answer. It retains the available answers in individual summaries. A cloud draw has no common random seed with another player. The six-way and per-pair subsets differ when generations fail. Fixed controls use those same subsets. These counts do not measure intent.
+
+Only after the visible pass and join will this command add individual live outcomes and costs by instruction. A common prefix uses the shortest eligible planned cap. An earlier stop leaves an incomplete observed sequence. "Full" includes the prefix and is present only when the cap is longer. The longest streak is the first longest run of identical actions. Movement, ticks, rain rendering, exact pixel changes and sampled controls each have separate counts. Guide denotes the tracked help panel. Count losses of other visible hints manually by inspecting the pre-key view. Include a stop as a valid decision with zero deliveries for that choice. Keep neutral questions separate from decisions when computing unit costs.
