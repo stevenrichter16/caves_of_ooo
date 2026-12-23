@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "study": "astra-plan-v1",
+  "amendment": "D2",
+  "issued": "2026-12-23",
+  "parent": "cd6e40881ee7d60c842a144dfb4b44b5403a48efc25356b5b8a58b51630ad26d",
+  "requires": {"pilot": "pilot-stream-check", "fault": "transport", "phase": "event-stream-type", "status": 200},
+  "checks": [
+    {"pilot": "pilot-framing", "fixture_positions": [865, 1025], "color": "#8ac6b3"},
+    {"pilot": "pilot-agreement", "fixture_positions": [385, 545], "color": "#eab878"}
+  ],
+  "end_checks_on_first_success": true,
+  "transport": "A1",
+  "fixed": 34,
+  "steps_per_life": 80,
+  "owner_attempt_ceiling": 500,
+  "cumulative_ceiling": 199,
+  "api_usd": 0
+}

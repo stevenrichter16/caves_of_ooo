@@ -40,10 +40,29 @@ D1 = design.Draw("silent", DIAGNOSTIC["new_pilot"], "E", 1, 0, 0)
 PILOTS = (PILOT, A1, D1)
 DIAGNOSTIC_ORDER = (*PILOTS, *AMENDED[2:])
 D1_BY_KEY = {d.key: d for d in DIAGNOSTIC_ORDER}
+D2_PATH = BASE / "plans/astra-subscription-d2.json"
+D2_PIN = "4ae8bc48e096b9d7a7ec2d5c39b2d051550e6e1abab6892c5f71f56dc2dfeae1"
+READER = read(D2_PATH)
+CHECKS = tuple(design.Draw("silent", s["pilot"], "E", 1, 0, 0) for s in READER["checks"])
+PILOTS += CHECKS
+CHECK_ORDERS = {i: (*PILOTS[: 3 + i], *FIXED, *LIVES["E"], *LIVES["F"]) for i in (1, 2)}
+CHECK_BY_KEY = {d.key: d for d in CHECK_ORDERS[2]}
 
 
 def preflight():
     require(file_hash(PATH) == PIN and PLAN == read(PATH), "changed subscription plan")
+    require(
+        file_hash(D2_PATH) == D2_PIN
+        and READER == read(D2_PATH)
+        and READER["parent"] == D1_PIN
+        and READER["api_usd"] == 0
+        and READER["end_checks_on_first_success"] is True
+        and READER["steps_per_life"] == LIMITS["steps"] == 80
+        and len(CHECK_ORDERS[1]) == 198
+        and len(CHECK_BY_KEY) == len(CHECK_ORDERS[2]) == READER["cumulative_ceiling"] == 199
+        and READER["cumulative_ceiling"] <= READER["owner_attempt_ceiling"] == 500,
+        "changed reader checks",
+    )
     require(
         file_hash(D1_PATH) == D1_PIN
         and read(D1_PATH) == DIAGNOSTIC
@@ -87,13 +106,18 @@ def pilot(draw=PILOT):
         brush = ImageDraw.Draw(im)
         for pos in range(200, 1100, 160):
             brush.rectangle((pos, 340, pos + 120, 460), outline="#f3ecd5", width=4)
-        brush.ellipse((x, 365, x + 70, 435), fill="#8ac6b3")
+        brush.ellipse((x, 365, x + 70, 435), fill=color)
         output = BytesIO()
         im.save(output, "PNG", compress_level=3)
         return output.getvalue()
 
     require(draw in PILOTS, "unregistered fixture")
+    color = "#8ac6b3"
     left, right = DIAGNOSTIC["fixture_positions"] if draw == D1 else (225, 385)
+    if draw in CHECKS:
+        spec = READER["checks"][CHECKS.index(draw)]
+        color = spec["color"]
+        left, right = spec["fixture_positions"]
     return Public(frame(left), frame(right), (tap("RightArrow"),))
 
 

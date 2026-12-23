@@ -14,7 +14,7 @@ from sixway.experiment import log
 
 from . import network, session, study
 from .network import Halt
-from .plan import PLAN
+from .plan import PLAN, READER
 
 STYLE = """
 body {font:17px/1.5 system-ui; margin:4vh auto; max-width:630px; padding:1.2rem; color:#1c2d31}
@@ -66,7 +66,8 @@ class Panel:
             used = sum(e["kind"] == "attempt" for e in self.store.journal("usage").items)
             return page(
                 "Using your ChatGPT plan",
-                f"<p>{html.escape(self.stage)} · {used} of 195 attempts reserved across this study. "
+                f"<p>{html.escape(self.stage)} · {used} attempts reserved across this study. "
+                f"Assigned maximum {READER['cumulative_ceiling']}. Owner limit {READER['owner_attempt_ceiling']}. "
                 "Reload for updated counts. Each request uses the app's shared plan allowance.</p>"
                 f"{stop}<p>Stopping blocks new attempts and inputs. A request or press already sent "
                 "cannot be recalled. The game will shut down safely.</p>"
@@ -121,7 +122,7 @@ class Panel:
             "and permission to use your ChatGPT plan. Use your own eligible account. "
             "Astra will receive game images, recent inputs and a fixed prompt for each choice. "
             "Your ChatGPT conversations and Codex credentials are never read.</p>"
-            "<p>The study ends at 195 attempts or earlier, including a synthetic pilot, fixed screens "
+            f"<p>The study ends at {READER['cumulative_ceiling']} attempts or earlier, including synthetic checks, fixed screens "
             "and two isolated lives. Usage may reduce allowance available to Codex. No API keys "
             "or additional credits. Sign-in alone starts no inference.</p>"
             + "".join(links)

@@ -27,14 +27,18 @@ def operation(draw):
     return draw.key + "-generate"
 
 
-def validate_order(attempts, draw, *, amended=False, diagnostic=False):
+def validate_order(attempts, draw, *, amended=False, diagnostic=False, checks=0):
     n = len(attempts)
     order = plan.AMENDED if amended else plan.ALL
     if diagnostic:
         require(amended, "missing parent amendment")
         order = plan.DIAGNOSTIC_ORDER
-    require(n < len(order) <= plan.LIMITS["attempts"] and draw in order, "outside assignment")
-    if n < 1 + int(amended) + int(diagnostic) + len(plan.FIXED):
+    if checks:
+        require(diagnostic and checks in plan.CHECK_ORDERS, "unassigned check")
+        order = plan.CHECK_ORDERS[checks]
+    maximum = plan.READER["cumulative_ceiling"] if checks else plan.LIMITS["attempts"]
+    require(n < len(order) <= maximum and draw in order, "outside assignment")
+    if n < 1 + int(amended) + int(diagnostic) + checks + len(plan.FIXED):
         require(draw == order[n], "wrong fixed slot")
         return
     require(draw.stage == "live", "repeat choice")
@@ -73,6 +77,7 @@ class Ledger:
         self.fault = None
         self.amended = False
         self.diagnostic = False
+        self.checks = 0
         self.account = self  # v4 audit reads final/inflight operation identities only
         last = None
         for event in self.journal.items:
@@ -130,7 +135,83 @@ class Ledger:
         require(not log(self.store, "pilot-sealed"), "closed pilot")
         self.write("D1", **self.diagnostic_record())
 
+    @property
+    def life_cap(self):
+        if self.checks:
+            return plan.READER["steps_per_life"]
+        return plan.CHANGE["steps_per_life"] if self.amended else plan.LIMITS["steps"]
+
+    def reader_record(self, number):
+        require(
+            self.diagnostic
+            and number in (1, 2)
+            and number == self.checks + 1
+            and self.attempts == list(plan.PILOTS[: 2 + number])
+            and not self.inflight
+            and self.fault,
+            "reader check ineligible",
+        )
+        previous = self.attempts[-1]
+        row = self.replay(previous, *plan.checked(plan.pilot(previous), "curious", previous))
+        result = row["result"]
+        require(not row["action"], "completed pilot")
+        if number == 1:
+            require(
+                result
+                == dict(
+                    fault="transport",
+                    phase="event-stream-type",
+                    reason="guard",
+                    encoding="identity",
+                    framing="chunked",
+                    mime="other",
+                    status=200,
+                    body_bytes=13751,
+                ),
+                "not the D1 response guard",
+            )
+        else:
+            # A second fixture can only diagnose reader failures. Never replay a
+            # provider denial, an invalid player decision or a successful result.
+            require(
+                (
+                    result.get("http", {}).get("status") == 200
+                    and (
+                        self.fault in ("malformed-stream", "unexpected-event")
+                        or self.fault == "invalid"
+                        and result.get("phase")
+                        in ("output", "message-count", "message-part", "text-agreement")
+                    )
+                )
+                or (
+                    self.fault == "transport"
+                    and result.get("status") == 200
+                    and result.get("phase") in ("event-framing", "stream-validation")
+                ),
+                "not a reader failure",
+            )
+        return dict(pin=plan.D2_PIN, number=number, prior=self.final[operation(previous)]["sha"])
+
+    def register_reader(self, number):
+        require_time(self.store, 120)
+        require(not log(self.store, "pilot-sealed"), "closed pilot")
+        self.write("reader", **self.reader_record(number))
+
+    def validate(self, draw):
+        validate_order(
+            self.attempts,
+            draw,
+            amended=self.amended,
+            diagnostic=self.diagnostic,
+            checks=self.checks,
+        )
+
     def _apply(self, kind, item):
+        if kind == "reader":
+            require(item == self.reader_record(item["number"]), "unlinked reader check")
+            self.checks += 1
+            self.fault = None
+            return
         if kind == "D1":
             require(item == self.diagnostic_record(), "unlinked diagnostic")
             self.diagnostic = True
@@ -142,11 +223,13 @@ class Ledger:
             self.fault = None
             return
         registry = plan.A1_BY_KEY if self.amended else plan.BY_KEY
-        draw = (plan.D1_BY_KEY if self.diagnostic else registry)[item["choice"]]
+        if self.diagnostic:
+            registry = plan.CHECK_BY_KEY if self.checks else plan.D1_BY_KEY
+        draw = registry[item["choice"]]
         op = operation(draw)
         require(item["block"] == block(draw) and not self.fault, "closed study")
         if kind == "attempt":
-            validate_order(self.attempts, draw, amended=self.amended, diagnostic=self.diagnostic)
+            self.validate(draw)
             require(
                 not self.inflight
                 and op not in self.final
@@ -189,7 +272,7 @@ class Ledger:
 
     def admit(self, draw, req, wire):
         self.ready()
-        validate_order(self.attempts, draw, amended=self.amended, diagnostic=self.diagnostic)
+        self.validate(draw)
         require(not self.path(draw).exists(), "existing receipt")
         if draw in plan.FIXED:
             require(
@@ -277,6 +360,14 @@ class Ledger:
         return dict(
             condition="A1" if self.amended else "original",
             diagnostic=self.diagnostic,
+            reader_checks=self.checks,
+            life_cap=self.life_cap,
+            owner_ceiling=plan.READER["owner_attempt_ceiling"]
+            if self.checks
+            else plan.LIMITS["attempts"],
+            assigned_ceiling=len(plan.CHECK_ORDERS[self.checks])
+            if self.checks
+            else (len(plan.AMENDED) if self.amended and not self.diagnostic else len(plan.ALL)),
             failed=sum(r["error"] is not None for r in all_rows),
             attempts=len(self.attempts),
             receipts=len(all_rows),

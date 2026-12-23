@@ -92,7 +92,7 @@ def reference(store, old):
     historical = reference_lives(old)
     cells = static_review.cells(old, frozen)
     rules = read(old.home / "scoring.json")
-    cap = plan.CHANGE["steps_per_life"]
+    cap = Ledger(store).life_cap
     return dict(
         common_cap=cap,
         fixed={a: original.arm_summary(cells, rules, a) for a in plan.LIVES},

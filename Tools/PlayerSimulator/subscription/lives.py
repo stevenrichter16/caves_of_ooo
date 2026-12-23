@@ -74,7 +74,7 @@ def run(study, old, space, connection):
     )
     retired(study, "isolation")
     book = guard(study, old, connection)
-    cap = plan.CHANGE["steps_per_life"] if book.amended else plan.LIMITS["steps"]
+    cap = book.life_cap
     group = dict(index=2, provider="X", cap=cap, block="live-X")
     if not log(study, "pair"):
         study.journal("assignments").write("pair", **group)

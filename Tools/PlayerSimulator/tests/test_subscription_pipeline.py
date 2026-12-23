@@ -76,7 +76,13 @@ class Pipeline(unittest.TestCase):
     def test_diagnostic_carries_the_two_failures_through_blind_join(self):
         self.rehearse(True)
 
-    def rehearse(self, diagnostic):
+    def test_first_reader_seals_all_stages_without_spare(self):
+        self.rehearse(True, 1)
+
+    def test_second_reader_seals_after_an_interrupted_first_stream(self):
+        self.rehearse(True, 2)
+
+    def rehearse(self, diagnostic, checks=0):
         def snapshot(_, __, d):
             return self.fixed[d.key]
 
@@ -102,10 +108,24 @@ class Pipeline(unittest.TestCase):
             redirect_stdout(io.StringIO()),
         ):
             if diagnostic:
-                for result in (
+                failures = [
                     {"fault": "request", "status": 400, "param": "prompt_cache_options"},
                     {"fault": "transport"},
-                ):
+                    dict(
+                        fault="transport",
+                        phase="event-stream-type",
+                        reason="guard",
+                        encoding="identity",
+                        framing="chunked",
+                        mime="other",
+                        status=200,
+                        body_bytes=13751,
+                    ),
+                    dict(
+                        fault="malformed-stream", reason="unfinished stream", http={"status": 200}
+                    ),
+                ]
+                for result in failures[: 2 + checks]:
                     c.generate.side_effect = None
                     c.generate.return_value = result
                     with self.assertRaises(network.Halt):
@@ -113,13 +133,18 @@ class Pipeline(unittest.TestCase):
                     book = budget.Ledger(s)
                     if not book.amended:
                         book.amend()
-                    else:
+                    elif not book.diagnostic:
                         book.register_diagnostic()
-                self.assertEqual(c.generate.call_count, 2)
+                    else:
+                        book.register_reader(book.checks + 1)
+                self.assertEqual(c.generate.call_count, 2 + checks)
                 c.generate.reset_mock()
                 c.generate.side_effect = self.send
             for name in ("pilot", "silent", "question"):
                 stages.run(s, None, sp, c, name)
+                if name == "pilot" and checks:
+                    with self.assertRaises(Refused):
+                        budget.Ledger(s).register_reader(2)
             self.assertEqual(c.generate.call_count, 35)
             with self.assertRaises(Refused):
                 lives.run(s, None, sp, c)
@@ -166,13 +191,13 @@ class Pipeline(unittest.TestCase):
                 self.assertEqual(row["stop"], "stop")
             self.assertEqual(budget.Ledger(s).summary()["valid"], 43)
             stats = analysis.transport_evidence(budget.Ledger(s))
-            self.assertEqual(stats["pilot"]["receipts"], 3 if diagnostic else 1)
+            self.assertEqual(stats["pilot"]["receipts"], 3 + checks if diagnostic else 1)
             self.assertEqual(stats["silent"]["echo"]["model"], {"match": 30})
             self.assertEqual(stats["live"]["cached_inputs"], dict(unknown=8, zero=0, positive=0))
             self.assertEqual(stats["live"]["generation_s"]["n"], 8)
             self.assertNotIn("cannot tell", str(stats))
-            self.assertEqual(budget.Ledger(s).summary()["failed"], 2 if diagnostic else 0)
-            self.assertEqual(measured["E"]["cap"], 79 if diagnostic else 80)
+            self.assertEqual(budget.Ledger(s).summary()["failed"], 2 + checks if diagnostic else 0)
+            self.assertEqual(measured["E"]["cap"], 79 if diagnostic and not checks else 80)
             self.assertNotIn("first visible input", (s.home / "records/visible.html").read_text())
             self.assertIn("first visible input", (s.home / "records/index.html").read_text())
             self.assertEqual(read(s.home / "records/r01.json")["detail"][1]["key"], "W")

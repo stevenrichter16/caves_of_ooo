@@ -37,6 +37,8 @@ def inputs(old, frozen, draw):
 
 
 def draws(book, name):
+    if name == "pilot" and book.checks:
+        return (plan.CHECKS[book.checks - 1],)
     if name == "pilot" and book.diagnostic:
         return (plan.D1,)
     return (plan.A1,) if name == "pilot" and book.amended else BLOCKS[name]

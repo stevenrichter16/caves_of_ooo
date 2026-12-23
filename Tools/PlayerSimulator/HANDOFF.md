@@ -1,6 +1,6 @@
-# Astra subscription · three pilots retained
+# Astra subscription · reader checks registered in code
 
-The owner released the hold in `d1b6baa34` for the [bounded protocol](Docs/Astra-Subscription-Protocol.md). The private study is enrolled once. Historical construction passed on 160/160 requests and 34 fixed opportunities. Browser approval, credit safeguards and the signed-in Astra listing passed. No new login, reset, paid route or unassigned inference. The original rejected cache field, A1 transport fault and D1 content-type guard are all spent. D1 received HTTP 200 with no verified action. Preserve its receipt. Fixed work and gameplay have not started. The corrected reader has been tested with synthetic responses. Read [findings](Docs/Astra-Subscription-Findings.md), the [ledger](Docs/Phase-Ledger.md#astra-subscription-study) and `python3 -I -B run_subscription.py status`. The study has no further pilot authorization at this checkpoint. Earlier handoffs below remain historical.
+The owner released the hold and raised the cumulative plan ceiling to 500. Read the [D2 assignment](Docs/Astra-Subscription-Protocol.md#d2--owner-approved-reader-checks-and-revised-allowance-ceiling). Registration starts from exactly three spent synthetic pilots. Preserve all receipts. The first successful reader check closes the pilot. With both checks assigned the study stops at 199 attempts or earlier, with no separate API spending. Run `python3 -I -B run_subscription.py status` before any action. Do not reset, relaunch a spent stage or change accounts. See the [findings](Docs/Astra-Subscription-Findings.md) and [ledger](Docs/Phase-Ledger.md#astra-subscription-study). Earlier handoffs are historical.
 
 # Six-way follow-up v4 · stopped for independent review
 

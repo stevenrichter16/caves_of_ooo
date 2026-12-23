@@ -566,3 +566,7 @@ D1 at `b57bc4787` received a 13,751-byte HTTP 200 body in 2.672 seconds. The old
 ### S1.13 · terminal agreement and response audit
 
 After `cda4d5ff1`, the synthetic lifecycle test included queueing, output item, content part, output text and terminal events. Conflicting text and identities, duplicate final items, a mismatched effort and a nonempty tool list all failed closed. All 51 optional tests passed. The new block summary retains missing counters as unknown and cannot expose answers. It reported three pilot receipts, zero valid responses and no latency sample on real evidence.
+
+### S1.14 · D2 restored the 80-choice horizon
+
+After `3511bf19c`, the owner authorized up to two fresh reader checks, raised the overall ceiling to 500 and delegated allocation. [D2](Astra-Subscription-Protocol.md#d2--owner-approved-reader-checks-and-revised-allowance-ceiling) restores 80 per life and restricts the actual study to 198 or 199 attempts including failures. Verified the first registration against D1's saved bytes without sending. All 55 optional tests passed, including both full synthetic pipelines, fixed order and cap enforcement, refusal to proceed after quota and the unused-check lock after success.

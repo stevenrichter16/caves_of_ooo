@@ -159,7 +159,7 @@ class DryRun(unittest.TestCase):
 
     def test_diagnostic_preserves_protocol_and_spends_last_slot(self):
         self.assertEqual(len(plan.DIAGNOSTIC_ORDER), 195)
-        self.assertEqual(plan.DIAGNOSTIC_ORDER[:3], plan.PILOTS)
+        self.assertEqual(plan.DIAGNOSTIC_ORDER[:3], plan.PILOTS[:3])
         for n, d in enumerate(plan.DIAGNOSTIC_ORDER[2:], 2):
             budget.validate_order(plan.DIAGNOSTIC_ORDER[:n], d, amended=True, diagnostic=True)
         with self.assertRaises(Refused):
@@ -185,6 +185,61 @@ class DryRun(unittest.TestCase):
             self.book.amend()
         with self.assertRaises(network.Halt):
             self.book.ready()
+
+    def test_reader_budget_schedules_only_one_successful_check(self):
+        for checks, limit in ((1, 198), (2, 199)):
+            order = plan.CHECK_ORDERS[checks]
+            self.assertEqual(len(order), limit)
+            self.assertEqual(len(set(order)), limit)
+            self.assertEqual(order[3 + checks :], plan.ALL[1:])
+            for n, d in enumerate(order[3:], 3):
+                budget.validate_order(order[:n], d, amended=True, diagnostic=True, checks=checks)
+            for d in plan.CHECKS:
+                with self.assertRaises(Refused):
+                    budget.validate_order(order, d, amended=True, diagnostic=True, checks=checks)
+        images = set(self.req.images)
+        for draw in (plan.D1, *plan.CHECKS):
+            req, wire = plan.checked(plan.pilot(draw), "curious", draw)
+            self.assertEqual(req.text, self.req.text)
+            self.assertEqual(req.schema, self.req.schema)
+            self.assertNotIn(b"prompt_cache_options", plan.provider_cache(wire))
+            images.update(req.images)
+        self.assertEqual(len(images), 8)
+        with self.assertRaises(Refused):
+            self.book.register_reader(1)
+
+    def test_reader_cannot_reopen_a_denial_or_valid_action(self):
+        for draw, result in zip(
+            plan.PILOTS[:3],
+            (
+                dict(fault="request", status=400, param="prompt_cache_options"),
+                dict(fault="transport"),
+                dict(
+                    fault="transport",
+                    phase="event-stream-type",
+                    reason="guard",
+                    encoding="identity",
+                    framing="chunked",
+                    mime="other",
+                    status=200,
+                    body_bytes=13751,
+                ),
+            ),
+            strict=True,
+        ):
+            self.cloud.generate.return_value = result
+            self.runner.decide(plan.pilot(draw), "curious", draw)
+            if draw == plan.PILOT:
+                self.book.amend()
+            elif draw == plan.A1:
+                self.book.register_diagnostic()
+            else:
+                self.book.register_reader(1)
+        self.cloud.generate.return_value = dict(fault="quota", status=429)
+        self.runner.decide(plan.pilot(plan.CHECKS[0]), "curious", plan.CHECKS[0])
+        with self.assertRaises(Refused):
+            budget.Ledger(self.store).register_reader(2)
+        self.assertEqual(self.cloud.generate.call_count, 4)
 
     def test_crash_before_receipt(self):
         self.runner.reserve(plan.PILOT, self.req, self.wire)

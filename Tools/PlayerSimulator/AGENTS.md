@@ -1,6 +1,6 @@
 # Player simulator conventions
 
-The owner authorized the [Astra subscription study](Docs/Astra-Subscription-Protocol.md) only. Keep it separate, on the recording Mac, with zero additional API spend and at most 195 plan attempts including failures. Never read Codex credentials, print authentication data or publish private records. Keep all historical evidence immutable. No Qwen–Gemma or Campaign 2.
+The owner authorized the [Astra subscription study](Docs/Astra-Subscription-Protocol.md) only. Keep it separate, on the recording Mac, with zero additional API spend. The owner raised the ceiling to 500 attempts including failures. The current assignment uses at most 199. Stop checks on first success. Never read Codex credentials, print authentication data or publish private records. Keep all historical evidence immutable. No Qwen–Gemma or Campaign 2.
 
 The [six-way follow-up](Docs/Caves-of-Ooo-OpenAI-Six-Way-Experiment-v4.md) is closed for independent review. Use the [handoff](HANDOFF.md) and [read-only commands](Docs/Six-Way-Audit.md#reproduce-without-a-model-or-game). Preserve its own entry point, root, joint locks, immutable assignments and cumulative $20 accounting. Keep the local default unchanged. No new study or Campaign 2 without authorization.
 
