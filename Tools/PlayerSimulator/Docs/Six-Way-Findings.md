@@ -1,6 +1,6 @@
 # Six-way player investigation · v4
 
-**Static checkpoint. Live results pending.** Keep the original local setting as the default. The revised prompt did not improve the local choices tested here. Generation access prevented a comparison with either cloud model. Those missing observations say nothing about the models' capabilities.
+**Initial static checkpoint, followed by restored access.** The tables below record the first closure. The revised prompt did not improve the local choices tested here. Both cloud models subsequently produced a valid choice from a different, unused registered draw after the funding change. The original failures remain in the record. See the [checkpoint](Phase-Ledger.md#v421--both-providers-return-validated-choices). Full comparative results are pending.
 
 The [brief](Caves-of-Ooo-OpenAI-Six-Way-Experiment-v4.md), [prospective protocol](Six-Way-Protocol.md), [ledger](Phase-Ledger.md#six-way-follow-up-v4) and private registration separate the investigations. These are fresh draws on selected earlier problems. The earlier campaigns remain closed. No follow-up changed the game or instructed a player to solve a particular problem.
 
