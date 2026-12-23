@@ -423,3 +423,9 @@ At 00:23 UTC all 80 local choices had been delivered. Clean shutdown, full inspe
 ### v4.21 · Both providers return validated choices
 
 At `8ef2d418a07f3f5c103653309d374b63e12c5ce2`, the first local checkpoint verified at 00:24:04 UTC. The one-time cloud access check used the first unattempted draw per provider. Both models returned a validated action at Standard tier. Cost from the initial two billable usage records was $0.020439. The $0.073293 potential liability for the earlier attempts remains. The offline check passed three retired units, nine historical sources, 118 generations, eleven counts, the local checkpoint and four existing ratings before continuing. No prior operation was sent again.
+
+### v4.22 · Static comparison complete across all six players
+
+The seal now covers 90 attempts, 88 valid choices and two errors, plus all 12 questions. All 58 additional silent responses and eight additional probes were valid. The extra ratings were committed while provider names were masked. Replay verified the original and additional evidence, including all 68 exact count operations. The providers each used 14 distinct silent wire bodies over their 29 valid decisions. Their replicated draws were separate operations. No cloud choice differed across prompts or providers in a shared complete context. See [comparisons and limitations](Six-Way-Findings.md).
+
+Confirmed provider usage was $0.739055 for silent actions and $0.097231 for questions, $0.836286 in total. Each count was reconciled at zero cost. Earlier HTTP attempts still reserve $0.073293. Protected live funds $16.345600. Available unallocated capacity $2.744821. Terra started its first build at `e9823b88e6c52add9bbbced9229f2d3f685945ac` with an 80-decision cap per member. Timing changes follow the operator's scheduling request.

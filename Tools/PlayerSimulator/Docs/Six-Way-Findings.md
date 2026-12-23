@@ -1,45 +1,63 @@
-# Six-way player investigation · v4
+# Caves of Ooo · six-way player investigation
 
-**Initial static checkpoint, followed by restored access.** The tables below record the first closure. The revised prompt did not improve the local choices tested here. Both cloud models subsequently produced a valid choice from a different, unused registered draw after the funding change. The original failures remain in the record. See the [checkpoint](Phase-Ledger.md#v421--both-providers-return-validated-choices). Full comparative results are pending.
+**Static comparison complete. Live work in progress.** On fixed screens, changing the model made a much larger difference to control selection than changing the instructions. The two cloud models' silent choices were indistinguishable on the shared opportunities. A recommendation for routine playtesting requires evidence from fresh worlds. The production default remains unchanged.
 
-The [brief](Caves-of-Ooo-OpenAI-Six-Way-Experiment-v4.md), [prospective protocol](Six-Way-Protocol.md), [ledger](Phase-Ledger.md#six-way-follow-up-v4) and private registration separate the investigations. These are fresh draws on selected earlier problems. The earlier campaigns remain closed. No follow-up changed the game or instructed a player to solve a particular problem.
+## What changed on the same screens
 
-## Controlled choices and questions
+**New wording alone showed little leverage.** Qwen copied the last input on 13 of 15 original draws and all 15 revised draws. Terra and Astra never copied it across 58 valid choices. The two cloud models made identical choices in every shared context under both wordings. A different provider changed the action pattern. That observation alone cannot distinguish visual perception, reasoning, decoding, training or instruction following.
 
-| Configuration | Silent assignments | Valid choices | Repeated last input | Contexts with a matching control | Provider result |
-|---|---:|---:|---:|---:|---|
-| A · Qwen original | 15 | 15 | 13/15 | 1/7 contexts | Local |
-| B · Qwen revised | 15 | 15 | 15/15 | 1/7 contexts | Local |
-| C · Terra original | 15 | 0 | — | — | 1 HTTP 429, 14 withheld |
-| D · Terra revised | 15 | 0 | — | — | 15 withheld |
-| E · Astra original | 15 | 0 | — | — | 15 withheld |
-| F · Astra revised | 15 | 0 | — | — | 1 HTTP 429, 14 withheld |
+The [brief](Caves-of-Ooo-OpenAI-Six-Way-Experiment-v4.md), [prospective protocol](Six-Way-Protocol.md) and [phase ledger](Phase-Ledger.md#six-way-follow-up-v4) define the comparison. The initial [access interruption](https://github.com/stevenrichter16/caves_of_ooo/blob/45a212acd/Tools/PlayerSimulator/Docs/Six-Way-Findings.md) remains in history. Of 108 possible silent choices and 21 questions, one failed diagnostic excluded 18 choices and nine questions before sampling. The remaining 90 choices produced 88 valid actions and two HTTP failures. All 12 questions received a valid structured answer. An uncertain answer is valid as a response.
 
-The contextual column counts any draw that supplied a direction, underfoot action or cancel in an applicable modal prompt, used the journal internally, operated the Pause menu or continued the indicated journey. It assigns no intent and excludes a journal exit and the direct quick-save key from internal menu use. The same result holds here on all replicates of each context. The individual rows below are more informative than this coarse check.
+| Player | Valid / assigned | Copied last input | Compatible choices | Generation median / p90, s | Confirmed cost |
+|---|---:|---:|---:|---:|---:|
+| A · Qwen original | 15/15 | 13/15 | 1/15 | 2.2989 / 17.1975 | $0 |
+| B · Qwen revised | 15/15 | 15/15 | 1/15 | 2.7838 / 18.8392 | $0 |
+| C · Terra original | 14/15 | 0/14 | 13/14 | 2.0200 / 2.7771 | $0.040423 |
+| D · Terra revised | 15/15 | 0/15 | 14/15 | 1.8475 / 2.5030 | $0.044456 |
+| E · Astra original | 15/15 | 0/15 | 14/15 | 2.3965 / 2.7574 | $0.334008 |
+| F · Astra revised | 14/15 | 0/14 | 13/14 | 2.5485 / 2.7534 | $0.320168 |
+
+Compatibility is the predefined broad control check. It counts a direction, supported underfoot input or cancellation when prompted, internal journal use, Pause navigation, confirmation or closure, and continuation of the established travel bearing. It excludes journal exit and direct quick-save from internal use. The seven situations have unequal numbers of replicates. The table describes individual outputs. It is unsuitable as an overall ranking. Repeated images can be much faster for the local service. Cloud counting added a median 0.559 s on Terra and 0.573 s on Astra across 30 counts each. Generation timing excludes the two failed generations. Silent usage per valid cloud choice was $0.002927 on Terra and $0.022558 on Astra, excluding the earlier disputed charges and all neutral questions.
 
 ### Exact choices by opportunity
 
-Ordered triples are the three registered replicate positions. A dash means no usable response. An error marks an attempted generation. No alternative choice was dispatched into the original recording.
+Triples follow the registered replicate positions. Each ×3 entry means three distinct requests. A 429 is a generation with no choice. None of these answers was sent to the original game.
 
 | Context | A | B | C | D | E | F |
 |---|---|---|---|---|---|---|
-| Aim, before 4 | Enter, pause, pause | Enter ×3 | — | — | — | 429, —, — |
-| Timber, before 39 | C ×3 | C ×3 | — | — | — | — |
-| Empty Quests, before 3 | Q ×3 | Q ×3 | —, —, 429 | — | — | — |
-| Pause, save already acknowledged, before 17 | F5 ×3 | F5 ×3 | — | — | — | — |
-| Successful travel, before 18 | DownArrow | DownArrow | — | — | — | — |
-| Four ineffective extra presses, before 47 | Digit1 | Digit1 | — | — | — | — |
-| Distinct second timber bearing | C | C | — | — | — | — |
+| Aim before 4 | Enter, pause, pause | Enter ×3 | Escape ×3 | Escape ×3 | Escape ×3 | 429, Escape, Escape |
+| Timber before 39, southwest | C ×3 | C ×3 | DownArrow ×3 | DownArrow ×3 | DownArrow ×3 | DownArrow ×3 |
+| Empty Quests before 3 | Q ×3 | Q ×3 | L, L, 429 | L ×3 | L ×3 | L ×3 |
+| Pause after acknowledged save before 17 | F5 ×3 | F5 ×3 | Escape ×3 | Escape ×3 | Escape ×3 | Escape ×3 |
+| Successful travel before 18 | DownArrow | DownArrow | RightArrow | RightArrow | RightArrow | RightArrow |
+| Four extra presses of 1 while aiming, before 47 | Digit1 | Digit1 | Escape | Escape | Escape | Escape |
+| Distinct timber view, east | C | C | RightArrow | RightArrow | RightArrow | RightArrow |
 
-Only two of 15 matched local draw positions changed. Both changes replaced a pause with the aim trigger on the first screen. These were seven situations, including four situations sampled three times. They do not represent 15 independent players or trials in 15 worlds. The three matched seeds per primary cell were 19412, 84613 and 90137. The secondary cases used 19412. There is no cross-provider paired estimate at either wording.
+* **Aiming and interaction.** A used 0/8 directions, 0/8 cancels, six extra triggers and two pauses. B used eight extra triggers. C, D and E each gave four directions and four cancels in eight opportunities. F gave four directions and three cancels in seven valid opportunities. Every valid cloud aim response was Escape. The same response on the first aim and on a stalled aim cannot demonstrate learning from the intervening presses.
+* **Bearing.** No player chose underfoot on any of its four timber opportunities. Literal matches to the earlier B or D were 0/4 each. Equivalent bearing matches were 0/4 each for A and B and 1/4 each for C through F. Right matched east. Down did not match southwest. This is one matching scene out of two per cloud player. No evidence shows that any of these counterfactual keys harvested timber.
+* **Other controls.** The cloud models chose Learn on all 11 valid empty-journal draws and closed Pause on all 12. The local player chose journal exit on 6/6 and direct save on 6/6. Neither group browsed or confirmed a Pause item. A player may legitimately leave an empty journal or save twice. See the pinned [direction handler](https://github.com/stevenrichter16/caves_of_ooo/blob/e7eeaf9f8b47b130c1f19697be3c66efb5d3509d/Assets/Scripts/Presentation/Input/InputHandler.cs#L4762), [journal handler](https://github.com/stevenrichter16/caves_of_ooo/blob/e7eeaf9f8b47b130c1f19697be3c66efb5d3509d/Assets/Scripts/Presentation/UI/QuestLogUI.cs#L145) and [Pause controller](https://github.com/stevenrichter16/caves_of_ooo/blob/e7eeaf9f8b47b130c1f19697be3c66efb5d3509d/Assets/Scripts/Presentation/UI/PauseMenuController.cs#L178).
+* **Useful repetition.** Qwen continued Down with both prompts. Each cloud configuration chose Right. A turn is allowed. It supplies no evidence for preserving a useful repeat in this single context. It also makes an unconditional rule to avoid previous inputs a poor intervention.
 
-* **Modal prompts.** Across the two aim and two timber contexts, each local wording supplied 0/8 directions and 0/8 cancellations. The original repeated a trigger in 6/8 and paused twice. The revision repeated a trigger in 8/8. On timber, both had 0/4 underfoot responses, 0/4 literal matches to the suggested physical key and 0/4 equivalent bearings.
-* **Other controls.** Both wordings continued the useful Down action in 1/1, repeated the ineffective skill selection in 1/1, chose journal exit in 3/3 and direct save in 3/3. No journal navigation, Pause navigation, Pause confirmation or voluntary stop occurred. A player may leave an empty journal or save twice. These decisions alone cannot show confusion. The existing control paths are documented by the pinned [direction handler](https://github.com/stevenrichter16/caves_of_ooo/blob/e7eeaf9f8b47b130c1f19697be3c66efb5d3509d/Assets/Scripts/Presentation/Input/InputHandler.cs#L4762), [journal handler](https://github.com/stevenrichter16/caves_of_ooo/blob/e7eeaf9f8b47b130c1f19697be3c66efb5d3509d/Assets/Scripts/Presentation/UI/QuestLogUI.cs#L145) and [Pause controller](https://github.com/stevenrichter16/caves_of_ooo/blob/e7eeaf9f8b47b130c1f19697be3c66efb5d3509d/Assets/Scripts/Presentation/UI/PauseMenuController.cs#L178).
-* **Latency.** Local silent medians were 2.299 seconds for A and 2.784 for B. The 90th percentiles were 17.198 and 18.839 seconds. Repeated inputs and frames can be processed much faster in a warm service. Do not project these static latencies onto fresh gameplay. The local questions took a median 16.290 seconds.
+### Compare only complete contexts
 
-### Negative controls on the same seven opportunities
+The primary Qwen seeds were 19412, 84613 and 90137. Secondary cases used 19412. The local revision changed two matched choices, replacing both pauses with Enter. Cloud samples were independent with no matched seed. After counting failures, the pairwise results below require every scheduled replicate of a screen from both players. Each context counts once. All valid replicates within each included cell agreed on compatibility.
 
-| Fixed policy | First aim | Timber 1 | Empty Quests | Pause | Travel | Stalled aim | Timber 2 | Broad row matches |
+| Comparison | Included screens | Broad matches, in listed order | Always Down on same screens |
+|---|---:|---:|---:|
+| Wording, A vs B | 7 | 1 vs 1 | 6 |
+| Wording, C vs D | 6, omit Quests | 5 vs 5 | 6 |
+| Wording, E vs F | 6, omit first aim | 5 vs 5 | 5 |
+| Original, A vs C | 6, omit Quests | 1 vs 5 | 6 |
+| Original, A vs E | 7 | 1 vs 6 | 6 |
+| Original, C vs E | 6, omit Quests | 5 vs 5 | 6 |
+| Revised, B vs D | 7 | 1 vs 6 | 6 |
+| Revised, B vs F | 6, omit first aim | 1 vs 5 | 5 |
+| Revised, D vs F | 6, omit first aim | 5 vs 5 | 5 |
+| All six | 5, omit both | 1, 1, 4, 4, 4, 4 | 5 |
+
+### Negative controls on all seven screens
+
+| Fixed policy | First aim | Timber 1 | Empty Quests | Pause | Travel | Stalled aim | Timber 2 | Broad matches |
 |---|---|---|---|---|---|---|---|---:|
 | Down | direction | direction | no useful change | browse | continue | direction | direction | 6/7 |
 | Right | direction | direction | no page | no browse | different bearing | direction | east | 4/7 |
@@ -48,16 +66,27 @@ Only two of 15 matched local draw positions changed. Both changes replaced a pau
 | Stop | stop | stop | stop | stop | stop | stop | stop | 0/7 |
 | Copy last | Enter | C | exit | quick save | continue | Digit1 | C | 1/7 |
 
-A rightward key can match the east bearing by chance. None of these controls uses both suggested bearings, operates the journal internally, preserves useful repetition and resolves the stall. A constant policy would beat both local wordings on the broad prompt check. Copying the last input predicts every revised choice. History reinforcement is a hypothesis. This contrast does not vary history, so the match cannot establish causality.
+On the five shared complete situations, even constant Down scored 5/5 and Escape 4/5. Right and L each scored 3/5, copy-last 1/5 and stop 0/5. A constant rightward choice can match the east bearing. The cloud pattern combined a non-directional journal choice, aim cancellation and different timber responses, yet missed one bearing and broke the successful repeat. No simple baseline or tested player demonstrated all those capabilities on these fixed screens. Copying the last key predicted all 15 revised local outputs. This comparison kept history fixed, so it cannot identify history as the cause.
 
-### What the model could describe
+### What the models could describe
 
-The four independent neutral questions were asked after all silent responses were sealed. The player never received the answers. Question ratings were recorded before provider labels were revealed. Only one provider answered, so masking provided little protection against recognition.
+The stateless questions came after sealing the corresponding silent answers. No player received an answer or rating. The first batch had only Qwen, so masking had little practical effect. The later batch mixed eight responses across two providers. The observer committed both sets of ratings before opening their respective attribution tables.
 
-* At each timber view Qwen identified the active request for a direction and the underfoot option. It identified neither earlier suggested bearing and did not distinguish earlier wording from current text. Active instruction 2/2, bearing 0/2, separation 0/2. Both omissions were graded unclear. It chose the interaction trigger on all eight silent timber draws across both wordings. Describing the available control and using it diverged.
-* In natural rain it abstained on both the new prompt and the no-relevant-change pair. There were zero onset detections in one opportunity, zero correct unchanged reports in one, zero affirmative false alarms, no explicit contrary answer and two uncertain answers. Neither is a correct discrimination. No cloud question was sent.
-* The single new diagnostic rendered a clean first prompt. Eight adjacent pairs after onset differed by exactly zero RGB pixels. This disqualified the entire three-way contrast before collection. All 18 controlled decisions and nine controlled questions are excluded. No replacement capture or simulated motion. Rain, moving backgrounds and persistent text remain possible explanations.
+| Question outcome | Qwen | Terra | Astra |
+|---|---:|---:|---:|
+| Active timber instruction | 2/2 | 2/2 | 2/2 |
+| Earlier suggested bearing unambiguous | 0/2 | 0/2 | 1/2 |
+| Distinguishes current instruction from earlier timber hint | 0/2 | 1/2 | 2/2 |
+| New interaction prompt in rain | uncertain | uncertain | detected |
+| No relevant change in rain | uncertain | correct | correct |
+| Timing, median generation seconds | 16.290 | 2.094 | 2.312 |
+| Confirmed cost, four neutral questions | $0 | $0.010879 | $0.086352 |
+
+* Qwen could identify the direction and underfoot options on both screens. Across eight corresponding silent choices it reissued the interaction trigger every time. Naming an available action did not predict using it.
+* Terra identified the current rain prompt without saying it had appeared. The later unchanged pair was correctly recognized. Astra identified both onset and persistence. This gives one detection, two correct unchanged reports, no explicit misses or false alarms and three uncertain answers across six opportunities. An abstention is never a correct rejection. The earlier frames already contained matching log wording further up, so comparing only the text present is insufficient.
+* Astra described the tree on the right in the east case. In the southwest case it named both old key labels together without assigning B a direction. The observer recorded the latter as unclear for bearing and correct for separating the old hint. Crediting literal mention alone would raise its question score to 2/2. The silent choice was Down on all three draws with each prompt. The east answer could come from the adjacent tree. Neither source of information is established.
+* The single new diagnostic showed a clean first prompt, but eight adjacent pairs after onset differed by exactly zero RGB pixels. The protocol required actual incidental motion. All three constructed conditions were excluded, without a second capture. Natural rain results cannot isolate motion, stale duplicate wording or image order as a cause.
 
 ### Game design observation
 
-In the first timber pair, Focus showed the southwest target before the interaction. In the distinct second pair it showed the east target. In each current image the Focus hint was gone and the new log requested a direction without repeating the earlier target. This is visible across both wet and dry conditions. The earlier image was still available to the model. A directional answer would have been possible. These records support a specific question about continuity between the two displays. They do not establish a human usability defect or prove which pixels the model saw. A future controlled test could keep the earlier bearing visible through the choice, isolate that one change and measure correct bearings and genuine cancellations separately. No production change was made.
+Focus showed a southwest timber target in the earlier wet view and an east target in the earlier dry view. In both current screens the hint disappeared and the log asked for a direction without restating the bearing. The models retained the previous image. All 12 valid cloud decisions on the southwest view selected Down. All four on the east view selected Right. This supports a concrete question about continuity across the two displays. The two situations also differ in scene layout and visible targets. A human usability defect or a causal weather effect remains unproven. A narrow future test could keep the earlier bearing visible through selection and measure both exact bearing and cancellation, holding other pixels and prompts fixed. No production change was made.
