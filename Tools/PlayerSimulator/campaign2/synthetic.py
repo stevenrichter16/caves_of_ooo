@@ -215,3 +215,135 @@ def simulate(job):
         return f
 
     return scripts.script(job, take)
+
+
+class Tape:
+    """Synthetic responses only. Parse the same framed completion and validate the wire."""
+
+    def __init__(self, book):
+        self.book = book
+        self.vault = book.vault
+        self.selected = book.store.selected
+        self.choices = {}
+        self.failed = set()
+
+    def ready(self):
+        return None
+
+    unchanged = ready
+
+
+def runner(book, cap):
+    from player_sim.controls import tap
+    from player_sim.storage import canonical, require
+    from subscription import network, stream
+
+    from . import dispatch, plan
+
+    class Mock(network.Connection):
+        def prepare(self):
+            self.account.ready()
+
+        def generate(self, req, wire, seconds, *, provider_cache, validator):
+            require(
+                self.account.book is book
+                and provider_cache is True
+                and seconds == 90
+                and book.pending
+                and validator == contract.answer,
+                "unexpected transport",
+            )
+            slot = plan.BY_ID[book.pending]
+            require(digest(wire) == book.attempts[slot.id]["body"], "synthetic wire changed")
+            if slot.id in self.account.failed:
+                return dict(fault="quota")
+            reply = tap("B")
+            if slot.role == "change":
+                reply = dict(answer="cannot tell")
+            elif slot.role == "crop":
+                reply = dict(identity="cannot tell", stage="cannot tell")
+            elif slot.block == 3:
+                if "then" in req.schema["properties"]:
+                    reply["then"] = []
+                if "intention" in req.schema["properties"]:
+                    reply["intention"] = ""
+            reply = self.account.choices.get(slot.id, reply)
+            body = dict(
+                model=plan.PLAN["model"],
+                status="completed",
+                store=False,
+                service_tier="default",
+                usage=dict(input_tokens=3068, output_tokens=12, total_tokens=3080),
+                reasoning=dict(effort="low"),
+                output=[
+                    dict(
+                        type="message",
+                        role="assistant",
+                        content=[dict(type="output_text", text=canonical(reply).decode())],
+                    )
+                ],
+            )
+            raw = (
+                b"event: response.completed\ndata: "
+                + canonical(dict(type="response.completed", response=body))
+                + b"\n\n"
+            )
+            return stream.parse(req, raw, provider_cache=True, validator=validator)
+
+    return dispatch.Runner(book, cap, Mock(Tape(book)))
+
+
+class Sequence:
+    """In-memory bridge for a public controller rehearsal. Contains no game rules."""
+
+    frozen = True
+
+    def __init__(self, *, change_at=None, death_at=None):
+        self.entries = [frame(1), frame(2)]
+        self.change_at, self.death_at = change_at, death_at
+
+    def take(self, action):
+        from player_sim.controls import validate
+
+        n = len(self.entries) + 1
+        f = frame(n, validate(action)["keys"], other=n == self.change_at)
+        f.evidence["death"] = n == self.death_at
+        self.entries.append(f)
+        return f
+
+    def frame(self, n):
+        return self.entries[n - 1]
+
+    @staticmethod
+    def setup(job):
+        from player_sim.controls import tap
+
+        return dict(
+            available=True,
+            proof=dict(permitted_history=[tap("Numpad7")] if job.scenario == "neighbor" else []),
+            marks=dict(exposure=2, previous=1),
+        )
+
+
+def art():
+    from PIL import Image, ImageDraw
+
+    from . import attention, stimuli
+
+    dark = Image.new("RGB", contract.VIEW, (22, 22, 31))
+    still = dark.copy()
+    stroke = ImageDraw.Draw(still)
+    stroke.rectangle((60, 230, 900, 400), fill=(60, 83, 90))
+    stroke.rectangle((1000, 615, 1100, 623), fill=(200, 190, 188))
+    motion = still.copy()
+    brush = ImageDraw.Draw(motion)
+    for x in range(0, 920, 80):
+        brush.line((x, 81, x - 2, 97), fill=(20, 88, 91), width=2)
+    out, details = {}, {}
+    for setting, box in (("direction", [950, 600, 1250, 636]), ("context", [40, 215, 920, 420])):
+        cells, meta = stimuli.compose(
+            setting, box, *(attention.png(v) for v in (dark, still, motion))
+        )
+        out.update(cells)
+        details[setting] = meta
+    return out, details

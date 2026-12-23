@@ -231,3 +231,7 @@ Instrument the actual consumption point once in the disposable source copy, read
 ## C2.06 · Snapshot and delivery checks
 
 Give the ordinary game a fresh preference domain and a verified single-slot snapshot. Normalize otherwise unsaved RNGs only in the investigator setup, prove two scripted siblings and compare each later exposure. Measure equality, including the actual raw image. The player receives zero inherited history except the explicitly paired former-neighbor views. A separate driver reader accepts the registered extra camera operations while leaving the older replay grammar intact.
+
+## C2.07 · Bounded autonomous controller and fixed tasks
+
+Use the same controller for dispatch and deterministic replay. A separate reader will recount raw events. Sequence tails stay private to the controller, interruption depends only on settled presented pixels, and intentions never become later context. Seal the fixed image masks and all request hashes before first exposure. Distinguish appearance from persistence even when both elicit a sensible key.

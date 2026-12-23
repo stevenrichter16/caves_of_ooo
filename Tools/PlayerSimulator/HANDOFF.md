@@ -1,3 +1,11 @@
+# Campaign 2 · C2.07 · Bounded autonomous controller and fixed tasks
+
+Implemented one public action loop with replay, optional one-response intentions, capped precommitment, visible interruptions, early close and censored slots. Fixed stimuli use disjoint pixel changes and native plant exposures. Prospective scoring separates consequences from hypothetical actions, declarations and attention. All 48 new tests pass. No model or player has been launched.
+
+Next build the independent recount and unlabelled review, then validate the full synthetic rehearsal, account gates and owner entry points.
+
+[Protocol and commands](Docs/Campaign-2-Audit.md) · [Ledger](Docs/Phase-Ledger.md). Earlier handoffs below retain the status at each earlier checkpoint.
+
 # Campaign 2 · C2.06 · Snapshot and delivery checks
 
 Implemented the 59 post-isolation launch scripts, parent and sibling checks, one-way handoff, controlled dialogue timing, rain and native crop observations. The synthetic bridge exercised real transport journals, repeated keys, pause and shutdown. It rejected tampered setup, raw pixels, key order, release, receipts and late private commands. All 42 fixture tests and the C# reference check pass. Actual match and rendering remain unknown.

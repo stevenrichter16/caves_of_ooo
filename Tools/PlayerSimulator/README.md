@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.07 · Bounded autonomous controller and fixed tasks
+
+[Starter A scoring](Docs/Campaign-2-Starter-A.md) defines the endpoints before sampling. Test fixed images, sequence delivery, recorded replay and failure veto via `python3 -B -m unittest discover -s tests -p 'test_campaign2_player.py'`.
+
 ### C2.06 · Snapshot and delivery checks
 
 See [restoration and investigator channel](Docs/Campaign-2-Audit.md#restoration-and-investigator-channel) for the fixed controls and evidence standard. Exercise the offline bridge with `python3 -B -m unittest discover -s tests -p 'test_campaign2_game.py'`.
