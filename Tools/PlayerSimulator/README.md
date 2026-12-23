@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.06 · Snapshot and delivery checks
+
+See [restoration and investigator channel](Docs/Campaign-2-Audit.md#restoration-and-investigator-channel) for the fixed controls and evidence standard. Exercise the offline bridge with `python3 -B -m unittest discover -s tests -p 'test_campaign2_game.py'`.
+
 ### C2.05 · Disposable exports and registration
 
 Check the export without opening Unity using `python3 -I -B Review/check-campaign2.py` on the pinned Mac. See [operations and prerequisites](Docs/Campaign-2-Audit.md#disposable-export-and-clocks).

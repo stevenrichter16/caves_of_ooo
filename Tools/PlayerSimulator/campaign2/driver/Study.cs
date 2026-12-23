@@ -17,7 +17,7 @@ public sealed partial class SimulatorDriver
     [Serializable] sealed class Evidence
     {
         public string launch, setup, sha256, map, nearby, schedule, rng, target, focus, ui, scenario;
-        public int batch, seed, cursor, tick, screenX, screenY, gridX, gridY;
+        public int batch, seed, cursor, tick, screenX, screenY, gridX, gridY, weatherSample;
         public bool frozen, ready, readOnly, reader, modal, confirming, hasDialogue, hasHandler, death, boot;
         public string[] items, services, notes, logs;
         public Dialogue dialogue, handler;
@@ -32,6 +32,7 @@ public sealed partial class SimulatorDriver
     float standardDelta;
     double waitUntil;
     int alignment;
+    int weatherSample = -1;
     string preparedCode;
     string[] privateNotes = Array.Empty<string>();
 
@@ -62,6 +63,7 @@ public sealed partial class SimulatorDriver
         handled = null;
         handlerCalls = 0;
         waitUntil = 0;
+        weatherSample = -1;
         string file = Path.Combine(directory,"setup." + c.batch);
         if (!File.Exists(file)) return;
         if (frozen || c.kind == "quit") throw new Exception("Setup closed");
@@ -72,6 +74,19 @@ public sealed partial class SimulatorDriver
         switch (setup.kind)
         {
             case "observe": break;
+            case "motion":
+                if (c.kind != "capture" || !setup.matched || (setup.argument != 24 && setup.argument != 71))
+                    throw new Exception("Unassigned animation phase");
+                // Diagnostic stills only. Drive the game's rain renderer from a
+                // shower window. Never change the world clock or weather rules.
+                for (int i=0;i<RegionalWeather.CycleWindows;i++)
+                {
+                    int at = WorldClock.CurrentTick + i * RegionalWeather.WindowTicks;
+                    if (!RegionalWeather.Current(input.CurrentZone,at,RegionalWeather.PolicyVersion).Raining) continue;
+                    weatherSample = at;
+                    break;
+                }
+                break;
             case "align":
                 if (c.kind != "capture" || alignment != 0 || setup.argument <= 0 || Ui != "Normal")
                     throw new Exception("Invalid alignment");
@@ -139,6 +154,13 @@ public sealed partial class SimulatorDriver
     }
 
     static string Fingerprint(string data) => Hash(System.Text.Encoding.UTF8.GetBytes(data));
+    bool StudyMotion()
+    {
+        if (weatherSample < 0 || operation == null || operation.kind != "motion") return false;
+        if (Rain is RegionalRain rain)
+            rain.Present(input.CurrentZone, weatherSample, (operation.argument+.25)/30d, true);
+        return true;
+    }
     static string EntityName(Entity e) => e == null ? "" : e.ID + "|" + e.BlueprintName;
     static string Contents(Entity e)
     {
@@ -238,7 +260,7 @@ public sealed partial class SimulatorDriver
         var random = UnityEngine.Random.state;
         int tick = Tick;
         var data = new Evidence { launch=launch, batch=command.batch, setup=operation?.kind,
-            sha256=screen.sha256, frozen=frozen, seed=alignment, tick=tick, ui=Ui, dialogue=Panel(),
+            sha256=screen.sha256, frozen=frozen, seed=alignment, tick=tick, ui=Ui, dialogue=Panel(), weatherSample=weatherSample,
             handler=handled, ready=handlerCalls<=1, notes=privateNotes, scenario=preparedCode };
         if (input.CurrentZone != null && input.PlayerEntity != null)
         {

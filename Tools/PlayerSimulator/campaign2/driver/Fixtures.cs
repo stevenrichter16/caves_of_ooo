@@ -164,10 +164,12 @@ public sealed partial class SimulatorDriver
         var receipt=receipts?.GetValue(py*Zone.Width+px);
         var owner=receipt==null?null:Field(receipt,"Owner") as Entity;
         bool visible=input.CurrentZone.GetCell(px,py).IsVisible;
+        var art=(env as EnvironmentSpriteRenderer)?.NearbySprite(input.CurrentZone,input.CurrentZone.GetCell(px,py),planted);
         data.services = new [] {planted.BlueprintName, part.GrowthStage.ToString(),
             "visible|"+visible,"flat|"+renderer.FlatPixelModeActive,"owner|"+(owner==planted),
             "tile|"+(tile!=null)+"|"+(tile==null?"":tile.name),
             "yield|"+part.YieldBlueprint+"|"+part.YieldCount+"|"+part.SeedYieldBlueprint+"|"+part.SeedYieldCount,
-            "moisture|"+part.MoistureTicks+"|stageUnits|"+part.TicksPerStage };
+            "moisture|"+part.MoistureTicks+"|stageUnits|"+part.TicksPerStage,
+            art==null?"no foreground":"foreground|"+art.name+"|"+art.texture.name+"|"+art.rect };
     }
 }

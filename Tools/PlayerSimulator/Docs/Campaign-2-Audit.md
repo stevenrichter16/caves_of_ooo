@@ -41,6 +41,7 @@ Checked the [sign-in flow](https://developers.openai.com/siwc/token-sharing-open
 | Checkpoint | Remote commit verified before continuing |
 |---|---|
 | Activation | `8aa618ed9fb83d39240fbae17fd59d488278924f` |
+| C2.05 | `f7738bce46ae0c252cc1542992e4c3e23365bb5c` |
 | C2.04 | `04b9249ed6d27e730d4bc6a9f5f24ea763d6bba0` |
 | C2.03 | `2b584679c9b796009ae3dcb5bdf67a4fc37afd12` |
 | C2.02 | `6034fe85381e019c2e1d75d173c63e3aa6306a58` |
@@ -69,3 +70,13 @@ The silent player gets the original E wording, no added interest, the current 12
 `python3 -I -B Review/check-campaign2.py` runs a reference-only C# compilation with local .NET, Unity 6000.3.4f1 and its 2D template. Requires the actual pinned scripts in the checkout. It checks types, with no claim about devices, handlers firing, pixels or isolation. No new project is opened. The compiled file lives only in a disposable temporary directory.
 
 [Operations](../campaign2/operations.py) registers 15 serial exports, up to 61 distinct products, 64 launches including three restarts, at most 1,436 scripted and player actions, 540 additional observations and 128 launch and shutdown captures. Only one player and one export can be active. Reserve 30 GiB per shared clone plus forecast evidence and overhead, expect 4 GiB retained across the study. The upper bound of 6 GiB includes private domains left in place. Timing, farming and other arranged changes are investigator-only setup on disposable copies. A one-line passive call in the exported dialogue handler can record the actual reveal count and selection at keyboard handling. Verify byte recovery of the original inventory after removing the driver and exactly this call. Any other delta fails. The setup channel closes before player control. Neither the game's source tree nor the original build-only helper is modified.
+
+## Restoration and investigator channel
+
+[Scripts](../campaign2/scripts.py) describe inherited positioning, controlled inputs and the irreversible handoff. These are development opportunities. No opening is spontaneous. Two independently generated worlds use the historical nine input prefix, then a controlled adjacent character and filled flask in the first, a competing pile in the second. Save with F5, wait for settlement, shut down, verify preference, metadata and compressed slot, then hash the snapshot. A fresh product gets only that snapshot in its own empty Saves directory. Continue through the usual boot menu. An empty preference on a fresh product is expected.
+
+The save reader reconstructs some brain random generators. At a controlled post-load fork reinitialize existing active brain streams in entity ID order and Unity presentation randomness once using 187031 or 920147. No requested world seed. Check the actual game, character, build, tick, location, settings, inventory, resources, local pools, private zone and nearby entity summaries, schedule, RNG fingerprints, cursor, available rows, modal and dialogue state, controls, permitted history and full raw exposure. On two disposable witnesses compare a further two-key suffix. Match each fresh arm against that evidence. Unavailable, diverging or missing copies receive no replacement. Equality covers the recorded projection, not every internal field.
+
+Matched scripted transitions use fixed 1/30 simulation steps through the 15th settlement frame and fixed animation phase. Normal timing resumes before model dispatch. The diagnostic rain stills use the game's presentation at phases 24 and 71 of the current or next shower, preserving the real simulation clock. Record any presentation-only substitution, including a dry HUD. No inference from these controlled images about natural weather effects. After handoff only confirmed actions, legitimate pauses and clean shutdown are possible.
+
+[Replay](../campaign2/capture.py) checks the original command and press traces, raw and normalized pixels, independent handler samples and every camera operation. [Build verification](../campaign2/engine.py) repeats the scripted setup from those receipts and checks the frozen tree, multiple-sibling digests and helper identity before staging, in quarantine and after manifest-only removal. Never retire the private game domains, original records, snapshots or build logs.

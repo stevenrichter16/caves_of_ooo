@@ -1,3 +1,11 @@
+# Campaign 2 · C2.06 · Snapshot and delivery checks
+
+Implemented the 59 post-isolation launch scripts, parent and sibling checks, one-way handoff, controlled dialogue timing, rain and native crop observations. The synthetic bridge exercised real transport journals, repeated keys, pause and shutdown. It rejected tampered setup, raw pixels, key order, release, receipts and late private commands. All 42 fixture tests and the C# reference check pass. Actual match and rendering remain unknown.
+
+Next connect the bounded autonomous loop and fixed tasks, then verify failure handling and the end-to-end rehearsal. Do not open a live clock yet.
+
+[Protocol and commands](Docs/Campaign-2-Audit.md) · [Ledger](Docs/Phase-Ledger.md). Earlier handoffs below retain the status at each earlier checkpoint.
+
 # Campaign 2 · C2.05 · Disposable exports and registration
 
 Registered 15 serial exports and up to 64 launches, including validation siblings, controlled cases and the four authorized lives. Campaign 2 has its own launcher namespace and private helper. The dialogue observer and setup code type-check with the 2,146 pinned entries. Dry run and 38 fixture tests pass, including inverse patch, changed helper, duplicate starts and volume denial. Live isolation is still untested.

@@ -28,6 +28,10 @@ def overlay(data):
 def source():
     text = (HELPERS / "SimulatorDriver.cs").read_text()
     for anchor, replacement in (
+        (
+            "        if (overridePhase >= 0) ApplyPhase();",
+            "        if (!StudyMotion() && overridePhase >= 0) ApplyPhase();",
+        ),
         ("public sealed class SimulatorDriver", "public sealed partial class SimulatorDriver"),
         (
             "            Schedule schedule = c.diagnostic;",
@@ -48,6 +52,10 @@ def source():
         (
             "            var wait = new WaitRecord { start=Clock };",
             "            BeginSettlement();\n            var wait = new WaitRecord { start=Clock };",
+        ),
+        (
+            "            double minimum = wait.start + ",
+            "            double minimum = operation != null && operation.matched ? wait.start : wait.start + ",
         ),
         (
             "                bool scheduled = schedule != null && schedule.target &&",

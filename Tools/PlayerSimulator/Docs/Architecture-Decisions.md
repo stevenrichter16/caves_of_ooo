@@ -227,3 +227,7 @@ Address response identity separately from key function. Bind the retrospective t
 ## C2.05 · Disposable exports and registration
 
 Instrument the actual consumption point once in the disposable source copy, reading reveal and highlight fields before keyboard branches. Every other source byte must match the pinned inventory. Keep matched setup and clock alignment on the controlled side of handoff. Distinct products can share one imported project serially. Give every product a fresh root and hold each export to its own manifest and the shared peak forecast.
+
+## C2.06 · Snapshot and delivery checks
+
+Give the ordinary game a fresh preference domain and a verified single-slot snapshot. Normalize otherwise unsaved RNGs only in the investigator setup, prove two scripted siblings and compare each later exposure. Measure equality, including the actual raw image. The player receives zero inherited history except the explicitly paired former-neighbor views. A separate driver reader accepts the registered extra camera operations while leaving the older replay grammar intact.
