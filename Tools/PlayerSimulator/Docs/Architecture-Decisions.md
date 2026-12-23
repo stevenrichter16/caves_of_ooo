@@ -267,3 +267,7 @@ Leave the collection engine and its identity checks frozen. The last copy exited
 ## C2.15 · Independent replay of the interrupted run
 
 Use an independent, read-only reviewer for one specific interruption. Require every applicable original check and anchor the previously unsealed tail separately after closure. Recalculate time spent waiting for confirmation apart from time to queue a key. Record new private-domain measurements separately from the historical report.
+
+## C2.16 · Private replay of scripted controls
+
+Make required review pages small indices outside the stopped archive. Use the existing viewer and frame files, mark all scripted work, disclose builder exposure and label the unsealed tail on each relevant card. Constrain writes to new files. All repeat verification stays read-only.

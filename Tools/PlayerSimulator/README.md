@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.16 · Private replay of scripted controls
+
+On the recording Mac, use `python3 -I -B Review/starter-a.py pages --offline` then `node Review/replay-campaign2.cjs --stop-index`. See [local playback](Docs/Campaign-2-Stop.md#local-playback-of-the-surviving-controls).
+
 ### C2.15 · Independent replay of the interrupted run
 
 Use `python3 -I -B Review/starter-a.py verify --offline` and `python3 -I -B Review/starter-a.py report --offline` on the recording Mac. See the [stop analysis](Docs/Campaign-2-Stop.md#read-only-replay-of-the-stop).

@@ -71,3 +71,18 @@ One volume. Initial available 205.154 GiB with 0.048 GiB charged for the existin
 | Second witnesses | 7.949 | 194.002 | Retained | Unavailable | Unavailable |
 
 36 manifest items were removed after verification with a combined listed size of 19.990 GiB. The final 16 remain, with no staging attempted. Survey bytes by category were 8,459,366,240 in export directories including evidence, 51,298,280 environment, 33,460,864 protected domains, 4,255,968 records, 12,288 leases and 64 empty quarantine directory. Never delete a missing or disputed receipt to make this fit.
+
+## Local playback of the surviving controls
+
+On the recording Mac open the private **visible.html** in the separate `c2-a-review` folder first. Keep your own notes elsewhere. Assignment text is hidden in this page. A reader inspecting local link paths may infer the script. All actions were scripted. No character motive is implied. The builder knows the setup and past results. Independent visible review remains open.
+
+There are 14 scripts with 82 steps. Step numbers include passive transitions between the initial capture and quit. Each step shows the view before and after the command. “No key” can include an arranged change. The private **joined.html** then includes raw screens, last pre-key images, receipts, state labels and the synthetic pilot. Step 1 is batch 2. The interrupted assignment is marked unsealed on every card. No original evidence store was modified.
+
+```sh
+python3 -I -B Review/starter-a.py pages --offline
+node Review/replay-campaign2.cjs --stop-index
+```
+
+Both indices, 38 informed observations and the seal occupy 131,522 logical bytes outside the study root. They point to existing images. No image copies or video. The offline verifier rebuilt all four files and checked the seal `0f17e1f1e6cbfb680bb4ef64660d8e0beee64400e36b3b3e88e5420092f328c9`. The browser-independent navigation test resolved 164 visible and 395 joined links, checked the actual end of every recording and verified that no detail survives an invalid step.
+
+For provenance only, the one-time writer used `python3 -I -B Review/starter-a.py first --offline --new-output c2-a-review`, followed by the matching `join` command with the informed reading on standard input. It seals the reading before joining. Never recreate these files, overwrite observations or use this as evidence of an independent pass.

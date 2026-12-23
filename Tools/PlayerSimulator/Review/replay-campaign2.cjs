@@ -49,3 +49,49 @@ for(const hash of ["#A/101","#A/0","#B/4","#C/1","#D/1","#__proto__/1","#B/2.5"]
   assert.equal(ui.next.disabled,true);
 }
 console.log("Campaign 2 viewer passed boundaries, empty, early exit and alternate recordings");
+
+// On the recording Mac, exercise only the checked-in template with the local
+// card data. Never run executable markup from the evidence directory.
+if (process.argv.includes("--stop-index")) {
+  const root = path.join(require("node:os").homedir(), "coo-verification");
+  for(const mode of ["visible","joined"]) {
+    const file = path.join(root, "c2-a-review", mode+".html");
+    const body = fs.readFileSync(file, "utf8");
+    const records = JSON.parse(body.split('<script id="dataset" type="application/json">')[1].split("</script>")[0]);
+    const visible = mode==="visible";
+    assert.equal(Object.keys(records).length,visible?14:15);
+    ui.dataset.textContent=JSON.stringify(records);
+    location.hash="";
+    ui.origin.replaceChildren();
+    vm.runInNewContext(source,{document:page,window,location,history},{timeout:1000});
+    let steps=0, images=0;
+    for (const [id, cards] of Object.entries(records)) {
+      if (visible) assert.match(id,/^R[A-F0-9]{8}$/);
+      for(const [index,card] of cards.entries()) {
+        location.hash="#"+id+"/"+(index+1);
+        window.hashchange();
+        assert.equal(ui.step.value,index+1);
+        assert.equal(ui.state.textContent,card.caption);
+        assert.equal(ui.extra.hidden,visible);
+        assert.equal(ui.prev.disabled,index===0);
+        assert.equal(ui.next.disabled,index===cards.length-1);
+        assert.equal(ui.gallery.children.length,card.images.length);
+        for (const pic of ui.gallery.children) {
+          const src=pic.children[1].src;
+          const target=path.resolve(path.dirname(file),src);
+          assert.ok(target.startsWith(path.join(root,"c2-a")+path.sep));
+          assert.equal(fs.realpathSync(target),target);
+          assert.ok(src.endsWith(".png") && fs.statSync(target).isFile());
+          images++;
+        }
+        steps++;
+      }
+      location.hash="#"+id+"/"+(cards.length+1);
+      window.hashchange();
+      assert.equal(ui.gallery.children.length,0);
+      assert.equal(ui.detail.textContent,"");
+    }
+    assert.equal(steps,visible?82:83);
+    console.log(mode, steps, "steps and", images, "private image links passed");
+  }
+}

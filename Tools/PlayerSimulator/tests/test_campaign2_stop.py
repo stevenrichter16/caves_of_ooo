@@ -104,3 +104,64 @@ class Stopped(unittest.TestCase):
                 atomic(run / "record.json", {})
                 with self.assertRaisesRegex(Refused, "missing exit"):
                     check(hand)
+
+
+class PartialViewing(unittest.TestCase):
+    def test_visible_controls_and_seal(self):
+        from types import SimpleNamespace
+
+        from Review import stop_pages as p
+
+        with f.folders() as root:
+            st = SimpleNamespace(home=root)
+            job = operations.UNITS["test-b"][0]
+            saved = dict(state=identity(sim.frame(2).receipt), sha256=digest(b"copy"))
+            with sim.game(root, job.name) as channel:
+                trace = capture.Trace(job, channel)
+                capture.scripted(job, trace, saved)
+            run = root / job.name
+            deck = p.cards(st, {job.name: ("test-b", run)})
+            (alias,) = deck
+            self.assertNotIn(job.name, alias)
+            self.assertEqual(len(deck[alias]), 5)
+            self.assertEqual(deck[alias][1]["caption"], "No key")
+            for card in deck[alias]:
+                self.assertNotIn("detail", card)
+                self.assertEqual([x[0] for x in card["images"]], ["Before", "After"])
+            joined = p.steps(st, job.name, run, True)
+            self.assertEqual(joined[0]["detail"]["batch"], 2)
+            self.assertEqual(len(joined[0]["images"]), 5)
+            self.assertEqual(len(joined[1]["images"]), 4)
+            note = dict(
+                access="informed builder",
+                observations={alias: [dict(step=1, note="There is a view.")]},
+            )
+            self.assertEqual(p.reading(note, deck), note)
+            for bad in (
+                dict(note, access="blind"),
+                dict(note, observations={}),
+                dict(note, observations={alias: [dict(step=6, note="Impossible.")]}),
+            ):
+                with self.assertRaises(Refused):
+                    p.reading(bad, deck)
+
+    def test_size_and_no_overwrite(self):
+        from types import SimpleNamespace
+
+        from Review import stop_pages as p
+
+        with f.folders() as root:
+            out = root / "review"
+            out.mkdir(mode=0o700)
+            guard = SimpleNamespace(target=None)
+            for name, data in (("unregistered", b"x"), (p.JOINED, b"y" * (p.LIMIT + 1))):
+                with self.assertRaises(Refused):
+                    p.save(out, {name: data}, guard)
+            files = {p.VISIBLE: b"first"}
+            p.save(out, files, guard)
+            with self.assertRaises(Refused):
+                p.save(out, files, guard)
+            p.ensure(out, files)
+            with self.assertRaises(Refused):
+                p.ensure(out, {p.VISIBLE: b"other"})
+            self.assertIsNone(guard.target)

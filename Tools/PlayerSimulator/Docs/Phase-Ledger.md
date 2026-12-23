@@ -1,3 +1,11 @@
+# Campaign 2 · C2.16 · Private replay of scripted controls
+
+Created first-reading playback, made 38 informed notes and sealed them before joining. Rebuilt the index from original frames under the offline guard. Verified 559 image references and every real recording boundary with the checked-in viewer, plus five fixture tests. No extra media or live work.
+
+Quantify exposure mismatch, control sensitivity, presentation and timing from the existing scripts. Keep post hoc analysis separate from assigned player behavior.
+
+Verified predecessor on `origin/feature/player-simulator` at `283cc1ccfe564e05b0c88e72ba9482f5e8719e3b`. [Audit](Campaign-2-Audit.md).
+
 # Campaign 2 · C2.15 · Independent replay of the interrupted run
 
 Verified the single pilot and all 14 process exits, including both second-world receipts through quit. Rechecked 36 retired items by archived proof and 16 intact disputed items. Replayed 65 scripted taps or chords and no model input to the game. Two independent invocations agreed on the report digest. Three negative and fixture tests passed. The intact export leaves retained storage over target.
