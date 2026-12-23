@@ -441,3 +441,13 @@ The read-only meter now partitions capacity samples between phase boundaries. It
 Both Terra starts reached 80. A separate verification passed all five retired units, nine source contexts, twelve masked ratings, 342 generation operations, 228 counted inputs and the deferred local slot. Terra live usage was 493,130 input tokens, 6,437 output tokens including 3,267 reasoning, and $0.525315. Median generation 1.8812 s. Median counting 0.4547 s. The second retirement passed at 01:04 UTC. No interpretation of either world before the masked pass.
 
 The [interim audit](Six-Way-Audit.md) reconciles $1.361601 confirmed, $0.073293 unresolved, no residual count holds and no duplicate requests. With original Astra funds and verified savings, both unstarted members could safely increase from 70 to 80 at `82554495895baa27fb3048194bb1f33b1d8db701`. The block now holds $16.345600 and leaves $2.219506 uncommitted even if both members consume their full worst case.
+
+### v4.25 · OpenAI collection complete
+
+At 01:41 UTC both Astra members had reached 80 and passed intact, staged and retired verification. Combined live cost $4.060280. Input 493,055 and output 2,896 including 30 reasoning tokens. Median count 0.4438 s, generation 2.4155 s. The last two builds reduced study usage by 6,775,754,720 and 6,775,017,344 bytes during cleanup. All seven units through Astra replayed offline. No new HTTP, validation or accounting failure.
+
+The [financial audit](Six-Way-Audit.md) now reconciles all 388 exact counts and 388 cloud generations, with 386 valid outputs, two outstanding liabilities and no residual count or future paid block reserve. $5.421881 confirmed, $0.073293 uncertain, $14.504826 uncommitted. End paid work. The individual gameplay traces remain masked.
+
+### v4.26 · Local pair continues at the original second allocation
+
+At `d6ddaadd6ef612c2e133031a40460a4aa4dacff7` the checkpoint reproduced, including the prior financial head, retired first member and absence of second-member exposure. Only the deferred member was admitted at 01:41:59 UTC. The intervening remote document at `37509d1cf` remains on hold. It made no change to this investigation.

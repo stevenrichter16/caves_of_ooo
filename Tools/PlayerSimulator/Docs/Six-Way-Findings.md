@@ -1,6 +1,6 @@
 # Caves of Ooo · six-way player investigation
 
-**Static comparison complete. Live work in progress.** On fixed screens, changing the model made a much larger difference to control selection than changing the instructions. The two cloud models' silent choices were indistinguishable on the shared opportunities. A recommendation for routine playtesting requires evidence from fresh worlds. The production default remains unchanged.
+**All paid work complete. Local replication and visible review pending.** On fixed screens, changing the model made a much larger difference to control selection than changing the instructions. The two cloud models' silent choices were indistinguishable on the shared opportunities. All four cloud worlds reached the full 80-decision cap. See the [cost and storage audit](Six-Way-Audit.md). A recommendation for routine playtesting requires evidence from fresh worlds. The production default remains unchanged.
 
 ## What changed on the same screens
 

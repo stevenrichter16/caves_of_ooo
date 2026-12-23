@@ -1,6 +1,6 @@
 # Six-way follow-up · reproduction and audit
 
-**Interim audit through Terra.** Wait for the final live block before running the review sequence. Start with the visible recordings before reading the [behavioral findings](Six-Way-Findings.md). The sanitized tables below explain costs and integrity. Keep local assignments, raw responses, images and paths private.
+**Cloud costs are final. Storage is measured through the end of the fourth cloud world.** Wait for the final local pair before running the review sequence. Start with the visible recordings before reading the [behavioral findings](Six-Way-Findings.md). The sanitized tables below explain costs and integrity. Keep local assignments, raw responses, images and paths private.
 
 ## Reproduce without a model or game
 
@@ -30,11 +30,11 @@ The [original execution sequence](Six-Way-Protocol.md#execution-and-recovery), [
 * The [Standard prices](https://developers.openai.com/api/docs/pricing) were $1 input and $5 output per million tokens on Terra, $8 and $40 on Astra. [Explicit caching](https://developers.openai.com/api/docs/guides/prompt-caching) with no breakpoints and [free input counts](https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens) were checked separately. The initial calibration covered both resolutions and templates. The four exact counts per model were 2,186, 2,285, 3,045 and 3,144 tokens. Live admission allowed 3,400 input tokens. Every cloud generation used its own exact count. The original conservative count reserves remained until separately reconciled.
 * The two early HTTP 429s consumed one generation opportunity apiece. The first retained no subtype. The second reported a quota condition. After the operator changed funding, only unattempted registered draws were used. No request ID or possible keyboard delivery was repeated. The first local start preceded restored access. A requested pause preserved its unstarted partner until after both cloud pairs. The collection order and response times differ, which limits comparisons.
 
-## Through the completed Terra pair
+## All paid work closed
 
-Confirmed generation cost was **$1.361601**. Two earlier HTTP 429s have no verified usage and retain **$0.073293** in full. The sum of these exposures is **$1.434894**. At this boundary the uncommitted allowance was $4.262706 with $14.302400 still assigned to future work. The maximum simultaneous commitment was $19.760425, including unused reserves, inside the $20.00 ceiling. A reservation is a risk bound. Confirmed cost comes from model, tier and usage receipts at the published rates. The account invoice was unavailable.
+Confirmed generation cost was **$5.421881**. Two earlier HTTP 429s have no verified usage and retain **$0.073293** in full. The sum of these exposures is **$5.495174**. At this boundary the uncommitted allowance was $14.504826 with $0.000000 still assigned to future work. The maximum simultaneous commitment was $19.760425, including unused reserves, inside the $20.00 ceiling. A reservation is a risk bound. Confirmed cost comes from model, tier and usage receipts at the published rates. The account invoice was unavailable.
 
-Across all providers there were 342 generations, 228 of them sent to OpenAI, and 228 separate counts. All completed counts reconciled to zero charge. 340 responses passed structure and action or question validation. Excluding questions and unresolved attempts, the 218 valid OpenAI decisions cost $1.264370 altogether, or $0.005800 each on average.
+Across all providers there were 502 generations, 388 of them sent to OpenAI, and 388 separate counts. All completed counts reconciled to zero charge. 500 responses passed structure and action or question validation. Excluding questions and unresolved attempts, the 378 valid OpenAI decisions cost $5.324650 altogether, or $0.014086 each on average.
 
 | Block | Generations | Valid | Counts | Input | Output | Of which reasoning | Confirmed USD | Open risk USD | USD / valid decision |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -46,14 +46,15 @@ Across all providers there were 342 generations, 228 of them sent to OpenAI, and
 | Terra live | 160 | 160 | 160 | 493130 | 6437 | 3267 | $0.525315 | $0.000000 | $0.003283 |
 | Astra choice | 30 | 29 | 30 | 79257 | 503 | 0 | $0.654176 | $0.066000 | $0.022558 |
 | Astra question | 4 | 4 | 4 | 10119 | 135 | 0 | $0.086352 | $0.000000 | — |
+| Astra live | 160 | 160 | 160 | 493055 | 2896 | 30 | $4.060280 | $0.000000 | $0.025377 |
 
 Token columns cover only reconciled records. A valid stop is a decision with no game input. A one-second pause has a result without a keyboard press. Neutral answers have no decision price. OpenAI counts and usage agree for the same request. Output includes reasoning once. No paid diagnostic captures.
 
 ## Disk and cleanup
 
-The study root, private temporary files, Unity exports and managed domains shared one volume. The first measured free space was 226915561472 bytes. The observed minimum was 219510947840 bytes (204.436 GiB). The observed study peak was 7202752896 bytes (6.708 GiB). The largest projection including the 2 GiB margin was 33.254 GiB within 40 GiB. The smallest available headroom after all reservations and the 25 GiB floor was 153.078 GiB. The final sample here retained **245965280 bytes** (0.229 GiB) against a 6 GiB target. It measured 225261154304 free bytes, a net change of -1654407168 since enrollment. Shared-volume activity and file cloning affect free space. No projected savings were credited.
+The study root, private temporary files, Unity exports and managed domains shared one volume. The first measured free space was 226915561472 bytes. The observed minimum was 218345893888 bytes (203.350 GiB). The observed study peak was 7202752896 bytes (6.708 GiB). The largest projection including the 2 GiB margin was 33.254 GiB within 40 GiB. The smallest available headroom after all reservations and the 25 GiB floor was 153.078 GiB. The final sample here retained **353209504 bytes** (0.329 GiB) against a 6 GiB target. It measured 224084615168 free bytes, a net change of -2830946304 since enrollment. Shared-volume activity and file cloning affect free space. No projected savings were credited.
 
-The 1364 ordered samples below cover every interval exactly once. Peak and minimum refer to samples during that interval. Polling cannot exclude a transient change between checks. The free-space delta spans adjacent boundaries. All six rightmost columns are measured bytes at the boundary. Play includes observations, keyboard records and screenshots. Model includes source cases, retained requests and replies. Domains are protected Mac saves and preferences. Other includes the study journals, retained service records and quarantine directory.
+The 2047 ordered samples below cover every interval exactly once. Peak and minimum refer to samples during that interval. Polling cannot exclude a transient change between checks. The free-space delta spans adjacent boundaries. All six rightmost columns are measured bytes at the boundary. Play includes observations, keyboard records and screenshots. Model includes source cases, retained requests and replies. Domains are protected Mac saves and preferences. Other includes the study journals, retained service records and quarantine directory.
 
 | Through | Samples | Peak GiB | Min free GiB | Free Δ GiB | Build records | Play | Model | Domains | Other | Total |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -70,6 +71,9 @@ The 1364 ordered samples below cover every interval exactly once. Peak and minim
 | Terra, first | 678–1020 | 6.480 | 204.973 | -0.650 | 76668928 | 79674080 | 5901792 | 14263392 | 3495808 | 180004000 |
 | Terra, second | 1021–1362 | 6.538 | 204.436 | -0.525 | 89977440 | 128083392 | 6562272 | 17275872 | 4062208 | 245961184 |
 | Terra closed | 1363–1363 | 0.229 | 209.802 | -0.000 | 89977440 | 128083392 | 6562272 | 17275872 | 4066304 | 245965280 |
+| Astra, first | 1364–1704 | 6.590 | 203.928 | -0.529 | 103281856 | 164225248 | 7222752 | 20411232 | 4763776 | 299904864 |
+| Astra, second | 1705–2045 | 6.639 | 203.350 | -0.575 | 116578080 | 199506880 | 7883232 | 23845600 | 5395712 | 353209504 |
+| Astra closed | 2046–2046 | 0.329 | 208.698 | -0.000 | 116578080 | 199506880 | 7883232 | 23845600 | 5395712 | 353209504 |
 
 ### Measured retirement
 
@@ -80,7 +84,15 @@ The 1364 ordered samples below cover every interval exactly once. Peak and minim
 | Local 1, first | 8 | 6397441662 | 6784786304 | 5719642112 | 127125536 |
 | Terra, first | 8 | 6396805035 | 6777798528 | 5746057216 | 180004000 |
 | Terra, second | 8 | 6396134780 | 6774275968 | 5743255552 | 245961184 |
+| Astra, first | 8 | 6396374615 | 6775754720 | 5735907328 | 299904864 |
+| Astra, second | 8 | 6396225810 | 6775017344 | 5741477888 | 353209504 |
 
-All values except the item count in this table are bytes. These deltas cover cleanup alone. The 42 removed entries were allowlisted files or trees totalling 32358536577 logical bytes. Their measured study reduction was 34267012608 bytes. Each export retired the original and clone, tar, scratch, two temporary input helpers, application and intermediate compiler output. Isolation used a second application and intermediate output. The two apps remained intact for all five launches, including three cold resumes. No shared cache, managed domain, prior study or private evidence was a candidate. No duplicate video or image export was needed.
+All values except the item count in this table are bytes. These deltas cover cleanup alone. The 58 removed entries were allowlisted files or trees totalling 45151137002 logical bytes. Their measured study reduction was 47817784672 bytes. Each export retired the original and clone, tar, scratch, two temporary input helpers, application and intermediate compiler output. Isolation used a second application and intermediate output. The two apps remained intact for all five launches, including three cold resumes. No shared cache, managed domain, prior study or private evidence was a candidate. No duplicate video or image export was needed.
 
 Each unit passed full binary, source and script inspection before quarantine, offline replay while staged and verification after deletion. The retained descriptors, hashes, driver records, logs, snapshots and exact deletion lists support repeatable verification of those inspections. Their state is *verified before removal*. The original disposable binaries cannot be inspected again.
+
+## What the API records establish
+
+The two complete Terra starts cost $0.525315 and the two Astra starts cost $4.060280. That is about 7.73 times as much for the same number of live decisions. For all static and live requests combined Terra accounted for $0.621073 and Astra $4.800808. Unresolved upper bounds are $0.007293 and $0.066000 respectively. Measured tokens and prices explain the difference without relying on simulated cost forecasts.
+
+The peak simultaneous commitment of $19.760425 occurred under the original funding plan. After the 160 Terra decisions, 160 additional count holds reconciled to zero. The previously untouched Astra pair could therefore be increased from 70 to 80, with $16.345600 reserved for the two full caps. Only $4.060280 of that became spending. No cloud block or chargeable operation remains open apart from the two original attempts with missing usage. No approval to spend the unused remainder on another study is implied.
