@@ -7,6 +7,7 @@ from contextlib import contextmanager, redirect_stdout
 from pathlib import Path
 from unittest.mock import Mock, patch
 
+from PIL import Image
 from test_six_play import fake_game
 from test_subscription_stream import completed
 
@@ -26,6 +27,39 @@ from subscription import (
 )
 from subscription.runtime import budget, launcher, review
 from subscription.runtime.engine import transport
+
+
+class ReviewChecks(unittest.TestCase):
+    def test_regions_are_exact_and_ignore_changes_elsewhere(self):
+        def png(*points):
+            picture = Image.new("RGB", (1280, 800))
+            for p in points:
+                picture.putpixel(p, (0, 1, 0))
+            buf = io.BytesIO()
+            picture.save(buf, "PNG")
+            return buf.getvalue()
+
+        before = png()
+        self.assertEqual(recount.changed_bands(before, png((390, 490), (570, 530))), [])
+        self.assertEqual(recount.changed_bands(before, png((370, 500))), ["short"])
+        self.assertEqual(recount.changed_bands(before, png((569, 655))), ["tall"])
+        self.assertEqual(
+            recount.changed_bands(before, png((470, 530), (450, 632))), ["short", "tall"]
+        )
+        with self.assertRaises(Refused):
+            recount.changed_bands(before, b"")
+
+    def test_current_screen_group_is_not_entire_request(self):
+        choices = [{"source": frame} for frame in "ABCDEFGHIJABCDEFA"]
+        timeline = [{"key": "L"} for _ in choices[:-1]]
+        timeline[10]["key"] = "R"
+        groups = recount.revisits(choices, timeline)
+        self.assertEqual(len(groups), 6)
+        self.assertEqual(groups[0]["steps"], [1, 11])
+        self.assertEqual(groups[0]["keys"], ["L", "R"])
+        self.assertEqual(groups[0]["distinct_prior_frames"], 2)
+        self.assertEqual(groups[1]["distinct_prior_frames"], 1)
+        self.assertEqual(groups[1]["distinct_histories"], 2)
 
 
 @contextmanager
@@ -78,7 +112,10 @@ class Pipeline(unittest.TestCase):
                 {"kind": "pause", "keys": []},
                 {"kind": "stop", "keys": []},
             ][(self.cloud.generate.call_count - 36) % 4]
-        return stream.parse(req, completed(canonical(answer).decode()))
+        details = {}
+        if self.cloud.generate.call_count in (1, 36):
+            details = dict(usage=dict(input_tokens=42, output_tokens=6, total_tokens=48))
+        return stream.parse(req, completed(canonical(answer).decode(), **details))
 
     def test_fixed_both_prompts_blind_join_and_replay(self):
         self.rehearse(False)
@@ -180,6 +217,7 @@ class Pipeline(unittest.TestCase):
             lives.run(s, None, sp, c)
             self.assertEqual(c.generate.call_count, 43)
             self.assertEqual(lives.prefix(s), ["isolation", "l05", "l06"])
+            self.assertTrue(budget.Ledger(s).summary()["collection_closed"])
             with self.assertRaises(Refused):
                 lives.run(s, None, sp, c)
             views = analysis.visible(s)
@@ -202,6 +240,9 @@ class Pipeline(unittest.TestCase):
             self.assertEqual(check["lives"]["F"]["undelivered"], 1)
             self.assertEqual(check["lives"]["F"]["pauses"], 1)
             self.assertEqual(check["lives"]["F"]["repeats"], 1)
+            self.assertEqual(check["lives"]["F"]["quiet_steps"], [])
+            self.assertEqual(check["lives"]["F"]["same_current_view"], [])
+            self.assertEqual(check["lives"]["F"]["dialogue_band_changes"], [])
             if checks == 2:
                 windows["latency"]["age_s"]["median"] += 1
                 with self.assertRaises(Refused):
@@ -212,12 +253,36 @@ class Pipeline(unittest.TestCase):
                 with self.assertRaises(Refused):
                     recount.pair(s, measured, windows)
                 point["age"] -= 1
+                point = measured["E"]["detail"][1]
+                point["repeated_quiet"] = True
+                with self.assertRaises(Refused):
+                    recount.pair(s, measured, windows)
+                point["repeated_quiet"] = False
             for row in measured.values():
                 self.assertIsNone(row["times"]["count"])
                 self.assertEqual(row["times"]["age"]["n"], 2)
                 self.assertEqual(row["times"]["inference"]["n"], 3)
                 self.assertEqual(row["stop"], "stop")
             self.assertEqual(budget.Ledger(s).summary()["valid"], 43)
+            usage = analysis.usage_by_group(budget.Ledger(s))
+            self.assertEqual(usage["pilot"]["receipts"], 3 + checks if diagnostic else 1)
+            self.assertEqual(usage["pilot"]["measured"], 1)
+            self.assertEqual(usage["live-E"]["receipts"], 4)
+            self.assertEqual(usage["live-E"]["measured"], 1)
+            self.assertEqual(usage["live-E"]["known_sum"], 48)
+            self.assertEqual(usage["live-F"]["receipts"], 4)
+            self.assertIsNone(usage["live-F"]["known_sum"])
+            self.assertEqual(usage["live-F"]["measured"], 0)
+            if checks == 2:
+                book = budget.Ledger(s)
+                summary = book.summary()
+                self.assertEqual(summary["usage"]["total_tokens"]["known_sum"], 96)
+                summary["usage"]["total_tokens"]["known_sum"] = 0
+                with (
+                    patch.object(book, "summary", return_value=summary),
+                    self.assertRaises(Refused),
+                ):
+                    analysis.usage_by_group(book)
             stats = analysis.transport_evidence(budget.Ledger(s))
             self.assertEqual(stats["pilot"]["receipts"], 3 + checks if diagnostic else 1)
             self.assertEqual(stats["silent"]["echo"]["model"], {"match": 30})

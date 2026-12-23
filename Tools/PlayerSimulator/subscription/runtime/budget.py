@@ -358,6 +358,7 @@ class Ledger:
             values = [d[k] for d in known if d[k] is not None]
             stats[k] = {"known_sum": sum(values) if values else None, "measured": len(values)}
         return dict(
+            collection_closed=bool(log(self.store, "pair_closed")),
             condition="A1" if self.amended else "original",
             diagnostic=self.diagnostic,
             reader_checks=self.checks,

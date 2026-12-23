@@ -189,6 +189,33 @@ def transport_evidence(book):
     return result
 
 
+def usage_by_group(book):
+    """Reconcile raw reported totals to the separate allowance ledger, including missing usage."""
+    expected = book.summary()["usage"]["total_tokens"]
+    groups = defaultdict(list)
+    for draw in book.attempts:
+        if operation(draw) not in book.final:
+            continue
+        block = "pilot" if draw in plan.PILOTS else draw.stage + "-" + draw.arm
+        row = read(book.path(draw))
+        groups[block].append((row["result"].get("usage") or {}).get("total_tokens"))
+    summary = {}
+    for name, group in groups.items():
+        known = [value for value in group if value is not None]
+        summary[name] = dict(
+            receipts=len(group), measured=len(known), known_sum=sum(known) if known else None
+        )
+    n = sum(part["measured"] for part in summary.values())
+    total = sum(part["known_sum"] or 0 for part in summary.values()) if n else None
+    require(
+        n == expected["measured"]
+        and total == expected["known_sum"]
+        and sum(part["receipts"] for part in summary.values()) == len(book.final),
+        "receipt usage does not match journal",
+    )
+    return summary
+
+
 def verify(store, old, *, history=True):
     """An unsuccessful pilot is auditable, never a pass at its acceptance gate."""
     plan.preflight()
@@ -254,6 +281,7 @@ def verify(store, old, *, history=True):
         sealed=seals,
         failures=failures,
         ledger=book.summary(),
+        total_tokens_by_group=usage_by_group(book),
         transport=transport_evidence(book),
         builds=closed,
         storage=resources(store),

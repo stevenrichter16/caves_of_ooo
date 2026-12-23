@@ -9,6 +9,7 @@ from . import plan, study
 
 
 def authorized(store):
+    require(not log(store, "pair_closed"), "collection closed")
     from . import network, session
     from .keychain import Keychain
 

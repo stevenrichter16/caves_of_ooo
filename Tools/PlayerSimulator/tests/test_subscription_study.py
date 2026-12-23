@@ -5,8 +5,9 @@ from unittest.mock import Mock, patch
 
 from player_sim.storage import Refused, _exclusive
 from sixway.experiment import log
-from subscription import network, panel, session, study
+from subscription import cli, network, panel, session, study
 from subscription.network import Halt
+from subscription.runtime.budget import Ledger
 
 
 class Study(unittest.TestCase):
@@ -40,6 +41,13 @@ class Study(unittest.TestCase):
         study.stop(self.home)
         with self.assertRaisesRegex(Halt, "user-stop"):
             study.Store(self.home, [self.held]).running()
+
+    def test_closed_pair_rejects_stage_access_before_keychain(self):
+        self.assertFalse(Ledger(self.store).summary()["collection_closed"])
+        self.store.journal("assignments").write("pair_closed", index=2)
+        self.assertTrue(Ledger(self.store).summary()["collection_closed"])
+        with self.assertRaisesRegex(Refused, "collection closed"):
+            cli.authorized(self.store)
 
     def test_controls_require_both_and_account(self):
         account = Mock(enabled=True, label="account-1", binding="test")

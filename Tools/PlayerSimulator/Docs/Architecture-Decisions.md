@@ -201,3 +201,9 @@ The original client discarded a complete HTTP body before checking its structure
 Use the original receipt join for the evidence pages. In a second read-only pass, follow each ordered request, choice, batch, physical press and release. Compare action and image order, counts and key timing with the sealed sequence. Recompute median and nearest-rank p90 from individual deliveries. Report time inside the host decision call, generation time and the Unity capture-to-down interval separately. Preserve pauses and withheld final choices in their own denominators.
 
 A repeated key with no measured effect or panel change is a candidate for visual inspection. Conversation text, highlighted actions and inventory lists can change within a panel. Inspect the footer at choice and at the last pre-key sample. Keep this observation out of the decision loop. The same restriction applies to movement, target and reward information.
+
+## 031 · Index screen revisits and footer changes only in closed records
+
+Group delivered choices within each life by the hash of the current PNG. Report distinct preceding views and last-eight histories. A shared current frame can hide two different requests. Neither the cause of a different response nor lasting memory is identifiable from this grouping.
+
+An exploratory pixel check compares two central bands in the observed dialogue layouts. Report coordinates in the protocol and return only changed regions. A human reading of the visible label and outcome is required to interpret a switch. Keep this code on the review side of both seals and never change the input or offer an extra view. Collection closure blocks the stage credential path even before the individual assignment checks.
