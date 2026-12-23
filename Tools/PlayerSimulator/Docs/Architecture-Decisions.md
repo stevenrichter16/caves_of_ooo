@@ -165,3 +165,11 @@ Require canonical outgoing bodies with disabled storage, default tier, fixed cap
 A change in external funding can make an unattempted operation eligible. It cannot undo an earlier failure. Retain the original financial cutoff, reservations, draw IDs, question ratings and schedule. Test restored access with distinct unexposed registered choices only after operator confirmation. Compare completed contexts with their actual denominators. Report order changes and errors separately.
 
 The independent visible index contains only links to the original unlabelled replays. The separate measured index requires all observations to be sealed and the outcome join to be verified. It references existing images and receipts. It cannot write to the game or drive a provider. A recorded press, skipped turn, change of pixels and change of control each represent different evidence. The local hashes detect edits but cannot independently confirm a reviewer's interpretation.
+
+## 025 · Keep opportunity counts distinct from judgments
+
+After the join, index one opportunity per entry into an input mode. Record the first reply, any exit, up to five subsequent inputs and the visible result. Keep commands with no displacement available for inspection even when ticks did advance. A stationary action can damage a wall. A player can also abandon travel to investigate the obstacle. An observer must check the log and prior choices before calling a press ineffective.
+
+Pool latency from individual delivered choices only within the common planned horizon. Generation and host timing include real-time pauses. A key timing requires an observed press. Report the last sample's lead time separately. The receipt's mode flags did not expose the change between finishing a line and selecting a reply within one dialogue. Review the command labels in the two actual images, even when a mode looks stable. Preserve the originally chosen input and record ambiguous intent. No inference-time screen correction, forced response or repeated-input penalty.
+
+These read-only calculations can be repeated without new notes or a provider. Neither the optional pursuit judgments nor a count of in-game completions belongs in the control policy. With independent worlds, one pair per cloud provider and no human reference, the current evidence supports case descriptions only.

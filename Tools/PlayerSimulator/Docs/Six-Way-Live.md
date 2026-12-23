@@ -114,7 +114,7 @@ D1 moved more often. It also returned repeatedly to the stall and nearby obstruc
 
 ## Latency, animation and controls
 
-Each duration shows the median and nearest-rank 90th percentile. The first sample count covers delivered decisions, including waits, for generation and host dispatch. The second covers actual key actions for the remaining columns. Token counting applies only to cloud requests. Failed attempts are excluded. Use the registered operations for attempted latency and the joined timeline for these delivered observations.
+Each duration shows the median and nearest-rank 90th percentile. The first sample count covers delivered decisions, including waits, for generation and host dispatch. The second covers actual key actions for the remaining columns. Token counting applies only to cloud requests. Failed attempts are excluded. Use `operations` for attempted generations and [`outcomes.latency`](Six-Way-Protocol.md#reading-the-live-evidence) to reproduce the pooled timings below.
 
 | Model | Decisions / keys | Count s | Generation s | Selection to host dispatch ms | Unity queue to down ms | Pre-key image to down ms | Decision image to down s | Settlement after key s |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|

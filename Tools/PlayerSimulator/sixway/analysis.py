@@ -163,6 +163,22 @@ def life_window(detail, cap):
     )
 
 
+def latency(timeline):
+    """Pool individual deliveries. Pauses have dispatch timing but no key or key settlement."""
+    delivered = [r["timing"] for r in timeline]
+    pressed = [t for t in delivered if "age" in t]
+    dist = reconcile.distribution
+    return dict(
+        count_s=dist([t["count"] for t in delivered if "count" in t]),
+        inference_s=dist([t["inference"] for t in delivered]),
+        host_queue_ms=dist([t["host_queue"] * 1000 for t in delivered]),
+        queue_to_down_ms=dist([t["queue_to_down"] * 1000 for t in pressed]),
+        pre_gap_ms=dist([t["pre_gap"] * 1000 for t in pressed]),
+        age_s=dist([t["age"] for t in pressed]),
+        key_wait_s=dist([t["wait"] for t in pressed]),
+    )
+
+
 def outcomes(store):
     if not xp.log(store, "joined"):
         return None
@@ -170,6 +186,7 @@ def outcomes(store):
     groups = xp.log(store, "pair")
     prefix = min(v["cap"] for v in groups if v["cap"])
     result = {}
+    by_provider = defaultdict(list)
     for code, path in review.roster(store).items():
         r = read(store.home / "records" / (code + ".json"))
         calls = rows(path / "choices.jsonl")
@@ -182,6 +199,7 @@ def outcomes(store):
             "inconsistent delivery denominator",
         )
         common = life_window(r["detail"], prefix)
+        by_provider[ARMS[r["arm"]][0]].extend(r["detail"][:prefix])
         result[key] = dict(
             decisions=len(calls),
             ending=r["stop"],
@@ -193,6 +211,7 @@ def outcomes(store):
         starts=len(result),
         omitted=len(xp.log(store, "omitted")),
         lives=result,
+        latency={provider: latency(seq) for provider, seq in by_provider.items()},
     )
 
 

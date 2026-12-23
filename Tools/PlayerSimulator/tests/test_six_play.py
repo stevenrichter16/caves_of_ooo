@@ -206,6 +206,14 @@ class Assigned(Stores):
             )
             windows = analysis.outcomes(s)
             self.assertEqual(windows["common_cap"], 70)
+            self.assertEqual(list(windows["latency"]), [d.provider])
+            timing = windows["latency"][d.provider]
+            self.assertEqual(timing["inference_s"]["n"], 4)
+            self.assertEqual(timing["key_wait_s"]["n"], 3)
+            if d.provider == "Q":
+                self.assertIsNone(timing["count_s"])
+            else:
+                self.assertEqual(timing["count_s"]["n"], 4)
             record = windows["lives"][d.arm + "1"]
             self.assertEqual((record["decisions"], record["ending"]), (5, "stop"))
             self.assertEqual(record["full"]["delivered"], 4)

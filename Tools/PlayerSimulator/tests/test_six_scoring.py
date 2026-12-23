@@ -142,6 +142,27 @@ class Scoring(unittest.TestCase):
         self.assertFalse(events["prompts"])
         self.assertFalse(events["stationary"])
 
+    def test_pooled_latency_without_pause_settlement_or_missing_counts(self):
+        def step(inference, **timing):
+            return dict(timing=dict(inference=inference, host_queue=0.002, **timing))
+
+        pause = step(3, wait=1)
+        self.assertTrue(all(v is None for v in analysis.latency([]).values()))
+        self.assertIsNone(analysis.latency([pause])["key_wait_s"])
+        self.assertIsNone(analysis.latency([pause])["count_s"])
+        samples = [
+            step(n, age=n + 1, queue_to_down=0.005, pre_gap=0.04, wait=0.32) for n in (2, 6, 9)
+        ]
+        measured = analysis.latency(samples + [pause])
+        self.assertEqual(measured["inference_s"]["median"], 4.5)
+        self.assertEqual(measured["host_queue_ms"]["n"], 4)
+        self.assertEqual(measured["host_queue_ms"]["median"], 2)
+        self.assertEqual(measured["queue_to_down_ms"]["p90"], 5)
+        self.assertEqual(measured["pre_gap_ms"]["median"], 40)
+        self.assertEqual(measured["age_s"]["median"], 7)
+        self.assertEqual(measured["key_wait_s"]["n"], 3)
+        self.assertEqual(measured["key_wait_s"]["maximum"], 0.32)
+
     def test_59_moves_and_diversity_alone(self):
         events = [dict(step=i, motion=True) for i in range(1, 60)]
         self.assertEqual(pursuit(events), [])
