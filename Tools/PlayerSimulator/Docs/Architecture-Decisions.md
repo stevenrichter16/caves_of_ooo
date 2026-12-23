@@ -223,3 +223,7 @@ Keep one stream reader with the original strict default. Select a narrower role-
 ## C2.04 · Historical timing and negative controls
 
 Address response identity separately from key function. Bind the retrospective to the exact before, pre-key and after hashes, active context, visible window, cursor and verified events. A key can change function without changing the highlighted row. Never reconstruct missing consumption or infer an accidental choice without a prior declaration.
+
+## C2.05 · Disposable exports and registration
+
+Instrument the actual consumption point once in the disposable source copy, reading reveal and highlight fields before keyboard branches. Every other source byte must match the pinned inventory. Keep matched setup and clock alignment on the controlled side of handoff. Distinct products can share one imported project serially. Give every product a fresh root and hold each export to its own manifest and the shared peak forecast.

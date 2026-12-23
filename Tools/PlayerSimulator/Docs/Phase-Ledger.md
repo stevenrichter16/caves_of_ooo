@@ -1,3 +1,11 @@
+# Campaign 2 · C2.05 · Disposable exports and registration
+
+Registered 15 serial exports and up to 64 launches, including validation siblings, controlled cases and the four authorized lives. Campaign 2 has its own launcher namespace and private helper. The dialogue observer and setup code type-check with the 2,146 pinned entries. Dry run and 38 fixture tests pass, including inverse patch, changed helper, duplicate starts and volume denial. Live isolation is still untested.
+
+Next implement the owned snapshot, playback and verification chain, then rehearse the entire protocol before starting any account use.
+
+Verified predecessor on `origin/feature/player-simulator` at `04b9249ed6d27e730d4bc6a9f5f24ea763d6bba0`. [Audit](Campaign-2-Audit.md).
+
 # Campaign 2 · C2.04 · Historical timing and negative controls
 
 The informed V2 audit read all 26 eligible dialogue inputs. Changed functions appeared on 6/14 plan Enter, 3/5 API Enter and 4/4 letter shortcuts. Other eligible keys were stable. Consumption and silent intent are unknown. Independently expanded 480 published deliveries and confirmed their first divergence at 10. Down and each Astra wording had six broad matches in seven contexts, all failed the strict screen. Two offline runs agreed on the private table and playback hashes. All 32 Campaign 2 tests passed.

@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.05 · Disposable exports and registration
+
+Check the export without opening Unity using `python3 -I -B Review/check-campaign2.py` on the pinned Mac. See [operations and prerequisites](Docs/Campaign-2-Audit.md#disposable-export-and-clocks).
+
 ### C2.04 · Historical timing and negative controls
 
 Run `python3 -I -B run_campaign2.py history --offline` only with the original closed stores. The [retrospective](Docs/Campaign-2-Retrospective.md) discloses the builder’s prior exposure and shows all sampled bindings.

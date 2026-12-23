@@ -177,10 +177,21 @@ class Capacity(space.Capacity):
         return total
 
     def phase(self, label, *, builds, evidence, overhead=256 * space.MIB):
-        require(builds in (0, 1, 2) and builds <= 1 + (label == "isolation"), "unapproved builds")
+        from . import operations
+
+        require(
+            not self.known
+            and self.persistent_baseline is None
+            and evidence >= 0
+            and overhead >= 0
+            and (builds == 0 or (label in operations.UNITS and operations.count(label) == builds)),
+            "unapproved builds",
+        )
         retained = sum(self.sample()[0].values()) + evidence + overhead
         self.persistent_baseline = retained
-        self.reserved = builds * space.BUILD + evidence + overhead
+        # One export at a time, one shared clone, up to six serial app products.
+        extra = operations.freeze()["budgets"]["build_forecast_gib"] if builds else 0
+        self.reserved = extra * space.GIB + evidence + overhead
         self.start = self.check(label, self.reserved, persistent=retained)
 
     def boundary(self, label):

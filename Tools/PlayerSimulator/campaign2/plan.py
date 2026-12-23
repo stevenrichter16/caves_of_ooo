@@ -101,11 +101,17 @@ def check():
 
 
 def summary():
+    from . import operations
+
+    ops = operations.freeze()
     return dict(
         study=STUDY,
         grant=GRANT,
         game=PLAN["game"],
         roster=check(),
+        registration=operations.signature(),
+        operations=ops["budgets"],
+        launches={"isolation": 5, **{k: len(v) for k, v in ops["units"].items() if v}},
         roles=PLAN["roles"],
         blocks=dict(Counter(s.block for s in SLOTS)),
         limits=LIMITS,

@@ -41,6 +41,7 @@ Checked the [sign-in flow](https://developers.openai.com/siwc/token-sharing-open
 | Checkpoint | Remote commit verified before continuing |
 |---|---|
 | Activation | `8aa618ed9fb83d39240fbae17fd59d488278924f` |
+| C2.04 | `04b9249ed6d27e730d4bc6a9f5f24ea763d6bba0` |
 | C2.03 | `2b584679c9b796009ae3dcb5bdf67a4fc37afd12` |
 | C2.02 | `6034fe85381e019c2e1d75d173c63e3aa6306a58` |
 | C2.01 | `7457d64c39b853e2ee8268171eb9da5c19d29487` |
@@ -62,3 +63,9 @@ The silent player gets the original E wording, no added interest, the current 12
 **Attention 1.** A 320 × 200 luminance preview scores 40 cells for contrast, distance, change, recent arrow displacement and familiarity over eight views. Seed 24122026 resolves ties. Keep two 384 × 256 native rectangles over a fourfold reduced periphery. Move each center by at most one cell per view, except one may jump after a deliberate pause or a mean absolute tile change of at least 45. Impose three views of cooldown after a jump. Retain the exact boxes and presented bytes. No gaze inference.
 
 **Queue 1.** Compare only successive presented views after settlement. At 320 × 200 require at least 48 luminance changes of 24 or more and three 8 × 8 blocks with at least about 11% changed pixels. Exempt scrolling when a tested integer translation reduces summed absolute difference by more than 40%. A trigger discards the unexecuted tail only. This rule may miss a small glyph or trigger on ambient motion. Register both errors as possibilities. No key-specific exception or private signal enters the rule.
+
+## Disposable export and clocks
+
+`python3 -I -B Review/check-campaign2.py` runs a reference-only C# compilation with local .NET, Unity 6000.3.4f1 and its 2D template. Requires the actual pinned scripts in the checkout. It checks types, with no claim about devices, handlers firing, pixels or isolation. No new project is opened. The compiled file lives only in a disposable temporary directory.
+
+[Operations](../campaign2/operations.py) registers 15 serial exports, up to 61 distinct products, 64 launches including three restarts, at most 1,436 scripted and player actions, 540 additional observations and 128 launch and shutdown captures. Only one player and one export can be active. Reserve 30 GiB per shared clone plus forecast evidence and overhead, expect 4 GiB retained across the study. The upper bound of 6 GiB includes private domains left in place. Timing, farming and other arranged changes are investigator-only setup on disposable copies. A one-line passive call in the exported dialogue handler can record the actual reveal count and selection at keyboard handling. Verify byte recovery of the original inventory after removing the driver and exactly this call. Any other delta fails. The setup channel closes before player control. Neither the game's source tree nor the original build-only helper is modified.
