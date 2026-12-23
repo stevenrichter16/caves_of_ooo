@@ -33,10 +33,25 @@ CHANGE = read(CHANGE_PATH)
 A1 = design.Draw("silent", CHANGE["new_pilot"], "E", 1, 0, 0)
 AMENDED = (PILOT, A1, *FIXED, *LIVES["E"][:79], *LIVES["F"][:79])
 A1_BY_KEY = {draw.key: draw for draw in AMENDED}
+D1_PATH = BASE / "plans/astra-subscription-d1.json"
+D1_PIN = "cd6e40881ee7d60c842a144dfb4b44b5403a48efc25356b5b8a58b51630ad26d"
+DIAGNOSTIC = read(D1_PATH)
+D1 = design.Draw("silent", DIAGNOSTIC["new_pilot"], "E", 1, 0, 0)
+PILOTS = (PILOT, A1, D1)
+DIAGNOSTIC_ORDER = (*PILOTS, *AMENDED[2:])
+D1_BY_KEY = {d.key: d for d in DIAGNOSTIC_ORDER}
 
 
 def preflight():
     require(file_hash(PATH) == PIN and PLAN == read(PATH), "changed subscription plan")
+    require(
+        file_hash(D1_PATH) == D1_PIN
+        and read(D1_PATH) == DIAGNOSTIC
+        and DIAGNOSTIC["parent"] == CHANGE_PIN
+        and DIAGNOSTIC["api_usd"] == 0
+        and len(DIAGNOSTIC_ORDER) == len(D1_BY_KEY) == DIAGNOSTIC["cumulative_ceiling"] == 195,
+        "changed diagnostic assignment",
+    )
     require(
         file_hash(CHANGE_PATH) == CHANGE_PIN
         and read(CHANGE_PATH) == CHANGE
@@ -64,7 +79,7 @@ def preflight():
     )
 
 
-def pilot():
+def pilot(draw=PILOT):
     """Two generated, non-game RGB images in the real viewport, without any metadata."""
 
     def frame(x):
@@ -77,7 +92,9 @@ def pilot():
         im.save(output, "PNG", compress_level=3)
         return output.getvalue()
 
-    return Public(frame(225), frame(385), (tap("RightArrow"),))
+    require(draw in PILOTS, "unregistered fixture")
+    left, right = DIAGNOSTIC["fixture_positions"] if draw == D1 else (225, 385)
+    return Public(frame(left), frame(right), (tap("RightArrow"),))
 
 
 def encode(req):
@@ -127,9 +144,9 @@ def provider_cache(wire):
 
 
 def checked(public, profile, draw, *, reference=None):
-    require(BY_KEY.get(draw.key) == draw or draw == A1, "unassigned choice")
-    if draw in (PILOT, A1):
-        require(public == pilot() and profile == "curious", "unexpected pilot")
+    require(BY_KEY.get(draw.key) == draw or draw in PILOTS, "unassigned choice")
+    if draw in PILOTS:
+        require(public == pilot(draw) and profile == "curious", "unexpected pilot")
     req = design.request(public, profile, draw)
     old = provider.encode(req, draw, "generate")
     if reference is not None:

@@ -30,13 +30,15 @@ def baseline(study, old):
 
 
 def inputs(old, frozen, draw):
-    if draw in (plan.PILOT, plan.A1):
-        packet = plan.pilot()
+    if draw in plan.PILOTS:
+        packet = plan.pilot(draw)
         return packet, "curious", *plan.checked(packet, "curious", draw)
     return archive.fixed(old, frozen, draw)
 
 
 def draws(book, name):
+    if name == "pilot" and book.diagnostic:
+        return (plan.D1,)
     return (plan.A1,) if name == "pilot" and book.amended else BLOCKS[name]
 
 

@@ -554,3 +554,7 @@ Following `fa227a710`, 47 optional tests passed. An offline fixture used a simul
 ### S1.10 · closed API reference and regression checks
 
 After `7b4fcf9bf`, all 255 tests and ten fixture commands passed without skips in the optional environment. Both historical recording checks, the closed six-way audit and the subscription verification passed. The latter verifies the two failures and all historical comparisons. The new `reference` command independently returned 158 common-horizon and 160 full-horizon key ages, plus 15 and 14 historical valid fixed choices. See [measurements](Astra-Subscription-Findings.md#reference-measurements-for-the-79-choice-design). A scan of this change set found no embedded credential values, callback codes or image payloads.
+
+### S1.11 · D1 registration
+
+After `19ebd4f3c`, the owner authorized one fresh diagnostic pilot on the same A1 condition. New tests prove the two synthetic PNGs are distinct, the earlier failures replay, 195 is the inclusive maximum, and a complete synthetic pipeline can carry both prior failures through the two review seals. All 49 optional tests passed. Both real receipt links were verified before registration.

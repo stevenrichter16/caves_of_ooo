@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "study": "astra-plan-v1",
+  "amendment": "D1",
+  "issued": "2026-12-23",
+  "parent": "3d8e617219c2b4c261afa74c7cb6ee66b1a24455f829399f9fd9a02a6aa960f3",
+  "requires": {"pilot": "pilot-default-cache", "fault": "transport"},
+  "new_pilot": "pilot-stream-check",
+  "fixture_positions": [545, 705],
+  "transport": "A1",
+  "fixed": 34,
+  "steps_per_life": 79,
+  "cumulative_ceiling": 195,
+  "api_usd": 0
+}

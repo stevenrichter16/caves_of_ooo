@@ -25,18 +25,23 @@ def run(args):
         study.stop()
         print("Stop recorded. Pending operations cannot be recalled.")
         return 0
-    if args == ["register-a1"]:
+    if args in (["register-a1"], ["register-d1"]):
         from .runtime.budget import Ledger
         from .runtime.static import WATERMARK
 
         with study.locked() as (store, old):
             cloud = authorized(store)
+            diagnostic = args == ["register-d1"]
             require(
-                cloud.account.vault.get(WATERMARK) == {"owner": store.owner, "attempts": 1},
+                cloud.account.vault.get(WATERMARK)
+                == {"owner": store.owner, "attempts": 2 if diagnostic else 1},
                 "unexpected attempt counter",
             )
-            Ledger(store).amend()
-            print("A1 registered. First pilot retained.", Ledger(store).summary())
+            if diagnostic:
+                Ledger(store).register_diagnostic()
+            else:
+                Ledger(store).amend()
+            print("Registration verified. Earlier attempts retained.", Ledger(store).summary())
         return 0
     stages = ("pilot", "silent", "question", "isolate", "live")
     if len(args) == 2 and args[1] == "--use-plan" and args[0] in stages:

@@ -149,8 +149,8 @@ def verify(store, old, *, history=True):
     failures = []
     for name in stages.BLOCKS:
         selected = stages.draws(book, name)
-        if name == "pilot" and book.amended:
-            selected = (plan.PILOT, *selected)
+        if name == "pilot":
+            selected = tuple(d for d in book.attempts if d in plan.PILOTS)
         for draw in selected:
             if operation(draw) in book.final:
                 _, _, request, wire = stages.inputs(old, frozen, draw)

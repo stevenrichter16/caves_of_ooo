@@ -157,6 +157,23 @@ class DryRun(unittest.TestCase):
                     amended=True,
                 )
 
+    def test_diagnostic_preserves_protocol_and_spends_last_slot(self):
+        self.assertEqual(len(plan.DIAGNOSTIC_ORDER), 195)
+        self.assertEqual(plan.DIAGNOSTIC_ORDER[:3], plan.PILOTS)
+        for n, d in enumerate(plan.DIAGNOSTIC_ORDER[2:], 2):
+            budget.validate_order(plan.DIAGNOSTIC_ORDER[:n], d, amended=True, diagnostic=True)
+        with self.assertRaises(Refused):
+            budget.validate_order(plan.DIAGNOSTIC_ORDER, plan.D1, amended=True, diagnostic=True)
+        with self.assertRaises(Refused):
+            self.book.register_diagnostic()
+        d1, wire = plan.checked(plan.pilot(plan.D1), "curious", plan.D1)
+        self.assertEqual(d1.text, self.req.text)
+        self.assertEqual(d1.schema, self.req.schema)
+        self.assertEqual(len(set((*d1.images, *self.req.images))), 4)
+        with self.assertRaises(Refused):
+            plan.checked(plan.pilot(), "curious", plan.D1)
+        self.assertNotIn(b"prompt_cache_options", plan.provider_cache(wire))
+
     def test_a1_rejects_other_faults(self):
         self.cloud.generate.return_value = {
             "fault": "request",

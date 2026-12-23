@@ -71,6 +71,12 @@ class Pipeline(unittest.TestCase):
         return stream.parse(req, completed(canonical(answer).decode()))
 
     def test_fixed_both_prompts_blind_join_and_replay(self):
+        self.rehearse(False)
+
+    def test_diagnostic_carries_the_two_failures_through_blind_join(self):
+        self.rehearse(True)
+
+    def rehearse(self, diagnostic):
         def snapshot(_, __, d):
             return self.fixed[d.key]
 
@@ -95,6 +101,23 @@ class Pipeline(unittest.TestCase):
             patch.object(launcher, "game", synthetic_game),
             redirect_stdout(io.StringIO()),
         ):
+            if diagnostic:
+                for result in (
+                    {"fault": "request", "status": 400, "param": "prompt_cache_options"},
+                    {"fault": "transport"},
+                ):
+                    c.generate.side_effect = None
+                    c.generate.return_value = result
+                    with self.assertRaises(network.Halt):
+                        stages.run(s, None, sp, c, "pilot")
+                    book = budget.Ledger(s)
+                    if not book.amended:
+                        book.amend()
+                    else:
+                        book.register_diagnostic()
+                self.assertEqual(c.generate.call_count, 2)
+                c.generate.reset_mock()
+                c.generate.side_effect = self.send
             for name in ("pilot", "silent", "question"):
                 stages.run(s, None, sp, c, name)
             self.assertEqual(c.generate.call_count, 35)
@@ -142,6 +165,8 @@ class Pipeline(unittest.TestCase):
                 self.assertEqual(row["times"]["inference"]["n"], 3)
                 self.assertEqual(row["stop"], "stop")
             self.assertEqual(budget.Ledger(s).summary()["valid"], 43)
+            self.assertEqual(budget.Ledger(s).summary()["failed"], 2 if diagnostic else 0)
+            self.assertEqual(measured["E"]["cap"], 79 if diagnostic else 80)
             self.assertNotIn("first visible input", (s.home / "records/visible.html").read_text())
             self.assertIn("first visible input", (s.home / "records/index.html").read_text())
             self.assertEqual(read(s.home / "records/r01.json")["detail"][1]["key"], "W")

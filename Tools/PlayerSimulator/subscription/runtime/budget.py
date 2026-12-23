@@ -20,22 +20,21 @@ from .experiment import require_time
 
 
 def block(draw):
-    return (
-        "pilot"
-        if draw in (plan.PILOT, plan.A1)
-        else ("live-X" if draw.stage == "live" else draw.stage)
-    )
+    return "pilot" if draw in plan.PILOTS else ("live-X" if draw.stage == "live" else draw.stage)
 
 
 def operation(draw):
     return draw.key + "-generate"
 
 
-def validate_order(attempts, draw, *, amended=False):
+def validate_order(attempts, draw, *, amended=False, diagnostic=False):
     n = len(attempts)
     order = plan.AMENDED if amended else plan.ALL
+    if diagnostic:
+        require(amended, "missing parent amendment")
+        order = plan.DIAGNOSTIC_ORDER
     require(n < len(order) <= plan.LIMITS["attempts"] and draw in order, "outside assignment")
-    if n < 1 + int(amended) + len(plan.FIXED):
+    if n < 1 + int(amended) + int(diagnostic) + len(plan.FIXED):
         require(draw == order[n], "wrong fixed slot")
         return
     require(draw.stage == "live", "repeat choice")
@@ -73,6 +72,7 @@ class Ledger:
         self.final = {}
         self.fault = None
         self.amended = False
+        self.diagnostic = False
         self.account = self  # v4 audit reads final/inflight operation identities only
         last = None
         for event in self.journal.items:
@@ -110,17 +110,43 @@ class Ledger:
     def payload(self, draw, wire):
         return plan.provider_cache(wire) if self.amended and draw != plan.PILOT else wire
 
+    def diagnostic_record(self):
+        require(
+            self.amended
+            and not self.diagnostic
+            and self.fault == "transport"
+            and self.attempts == [plan.PILOT, plan.A1]
+            and not self.inflight,
+            "diagnostic ineligible",
+        )
+        row = self.replay(plan.A1, *plan.checked(plan.pilot(plan.A1), "curious", plan.A1))
+        require(
+            row["result"] == {"fault": "transport"} and not row["action"], "unexpected A1 result"
+        )
+        return dict(pin=plan.D1_PIN, prior=self.final[operation(plan.A1)]["sha"])
+
+    def register_diagnostic(self):
+        require_time(self.store, 120)
+        require(not log(self.store, "pilot-sealed"), "closed pilot")
+        self.write("D1", **self.diagnostic_record())
+
     def _apply(self, kind, item):
+        if kind == "D1":
+            require(item == self.diagnostic_record(), "unlinked diagnostic")
+            self.diagnostic = True
+            self.fault = None
+            return
         if kind == "A1":
             require(item == self.change_record(), "unlinked amendment")
             self.amended = True
             self.fault = None
             return
-        draw = (plan.A1_BY_KEY if self.amended else plan.BY_KEY)[item["choice"]]
+        registry = plan.A1_BY_KEY if self.amended else plan.BY_KEY
+        draw = (plan.D1_BY_KEY if self.diagnostic else registry)[item["choice"]]
         op = operation(draw)
         require(item["block"] == block(draw) and not self.fault, "closed study")
         if kind == "attempt":
-            validate_order(self.attempts, draw, amended=self.amended)
+            validate_order(self.attempts, draw, amended=self.amended, diagnostic=self.diagnostic)
             require(
                 not self.inflight
                 and op not in self.final
@@ -163,7 +189,7 @@ class Ledger:
 
     def admit(self, draw, req, wire):
         self.ready()
-        validate_order(self.attempts, draw, amended=self.amended)
+        validate_order(self.attempts, draw, amended=self.amended, diagnostic=self.diagnostic)
         require(not self.path(draw).exists(), "existing receipt")
         if draw in plan.FIXED:
             require(
@@ -250,6 +276,7 @@ class Ledger:
             stats[k] = {"known_sum": sum(values) if values else None, "measured": len(values)}
         return dict(
             condition="A1" if self.amended else "original",
+            diagnostic=self.diagnostic,
             failed=sum(r["error"] is not None for r in all_rows),
             attempts=len(self.attempts),
             receipts=len(all_rows),
