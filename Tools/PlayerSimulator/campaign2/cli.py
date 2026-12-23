@@ -72,7 +72,16 @@ def run(args):
         step = commands.add_parser(cmd, allow_abbrev=False)
         step.add_argument("--study", choices=[plan.STUDY], required=True)
         step.add_argument("--" + flag, action="store_true", required=True)
-    for cmd in ("doctor", "plan", "status", "history", "verify", "report"):
+    for cmd in (
+        "doctor",
+        "plan",
+        "status",
+        "history",
+        "verify",
+        "report",
+        "state-fixtures",
+        "case-fixtures",
+    ):
         sub = commands.add_parser(cmd, allow_abbrev=False)
         sub.add_argument("--study", default=plan.STUDY, choices=[plan.STUDY])
         sub.add_argument(
@@ -92,6 +101,14 @@ def run(args):
         from . import publication
 
         result = publication.run(opts.cmd)
+    elif opts.cmd == "case-fixtures":
+        from .cognition import cases
+
+        result = cases.run()
+    elif opts.cmd == "state-fixtures":
+        from .cognition import experiments
+
+        result = experiments.run()
     elif opts.cmd == "rehearse":
         from .rehearsal import full
 

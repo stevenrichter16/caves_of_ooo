@@ -251,3 +251,7 @@ Keep answers and presentation-only review separate. Bind the observations to eac
 ## C2.11 · Bounded within-life state and choices
 
 Separate recorded state transitions from the selector. Admit a synthetic statement only at an exact pixel match. Tag interpretation as speculative. Preserve withheld memory slots and remove duplicate aliases and dependent options together. Compare a single broad disposition, with the profile names and other traits withheld. Keep this module outside the registered sender.
+
+## C2.12 · Synthetic state comparisons and Caves coverage
+
+Freeze the null tape, settings, activation and expected category independently. Compare both relevant and irrelevant edits against repeated selections. Never describe a fabricated response as voluntary or a source fixture as a new game outcome. Preserve no-market and missing-visit controls as separate causes.

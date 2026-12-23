@@ -1,3 +1,11 @@
+# Campaign 2 · C2.12 · Synthetic state comparisons and Caves coverage
+
+76 campaign tests passed. Rebuilt 128 offline selections across three controlled edits and five profile conditions. None of the artificial comparisons exceeded both controls. Checked 20 pinned references. Eleven rabbit variants, weather, shifted selection, transfer and unsupported-intention fixtures passed. Live Phase 4 and 5 remain outside the grant. Source-only results and missing cases are labelled.
+
+Complete the export and enrollment audit, rerun native type checks and guarded tests, then begin the authorized saved-session checks if eligible.
+
+[Protocol and commands](Docs/Campaign-2-Audit.md) · [Ledger](Docs/Phase-Ledger.md). Earlier handoffs below retain the status at each earlier checkpoint.
+
 # Campaign 2 · C2.11 · Bounded within-life state and choices
 
 71 campaign tests passed. Synthetic recorded transitions cover loss of a cue beyond twelve confirmed inputs, contradictory evidence, a failed prediction, bounded recall, alias removal, eviction, interruption and life isolation. The four canonical profiles share one active trait. The inactive path restores baseline E. No live update or profile route.

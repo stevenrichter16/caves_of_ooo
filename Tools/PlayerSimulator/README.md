@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.12 · Synthetic state comparisons and Caves coverage
+
+`python3 -I -B run_campaign2.py state-fixtures --offline` and `python3 -I -B run_campaign2.py case-fixtures --offline` exercise the [synthetic comparisons and coverage matrix](Docs/Campaign-2-State.md#offline-results).
+
 ### C2.11 · Bounded within-life state and choices
 
 Read the [offline state protocol](Docs/Campaign-2-State.md). `python3 -B -m unittest discover -s tests -p 'test_campaign2_memory.py'` checks reconstruction and isolation.
