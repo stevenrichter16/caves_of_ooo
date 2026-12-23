@@ -207,6 +207,7 @@ def run_index(st, book, job, run, registration, saved, opening, data, app, *, cr
 
 def run_one(runner, unit, folder, apps, job, app):
     st = runner.store
+    runner.ready()
     runner.book.check(30)
     runner.capacity.check("game", 64 * MIB)
     st.validate(idle=True)

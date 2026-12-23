@@ -255,3 +255,7 @@ Separate recorded state transitions from the selector. Admit a synthetic stateme
 ## C2.12 · Synthetic state comparisons and Caves coverage
 
 Freeze the null tape, settings, activation and expected category independently. Compare both relevant and irrelevant edits against repeated selections. Never describe a fabricated response as voluntary or a source fixture as a new game outcome. Preserve no-market and missing-visit controls as separate causes.
+
+## C2.13 · Last rehearsal and native compilation
+
+Verify C# method bodies as well as declarations. Prove the sibling can reach the registered consequence before risking a matched claim. Keep private controls separate from what the actor sees. A copied save can be discovered at boot, while the destination identity must be fresh and empty. Never write a preference copied from another domain.

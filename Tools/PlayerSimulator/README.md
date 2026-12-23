@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.13 · Last rehearsal and native compilation
+
+Use `python3 -I -B Review/check-campaign2.py` for the pinned driver compiler check. See [the audit](Docs/Campaign-2-Audit.md) for the historical checks, current owner-only procedure and replay commands. The one-time enrollment binds one clean revision.
+
 ### C2.12 · Synthetic state comparisons and Caves coverage
 
 `python3 -I -B run_campaign2.py state-fixtures --offline` and `python3 -I -B run_campaign2.py case-fixtures --offline` exercise the [synthetic comparisons and coverage matrix](Docs/Campaign-2-State.md#offline-results).

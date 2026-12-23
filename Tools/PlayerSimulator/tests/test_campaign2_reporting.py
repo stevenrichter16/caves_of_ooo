@@ -146,7 +146,6 @@ class Scoring(unittest.TestCase):
                 patch.object(registration, "verify"),
                 patch.object(pub, "capacity", return_value=1),
             ):
-                st.enrollment["revision"] = "synthetic"
                 book, metrics = pub.verify_collection(st, None, None)
                 self.assertEqual(metrics["clock"]["reason"], "quota")
                 self.assertEqual(metrics["usage"]["unknown"], 1)

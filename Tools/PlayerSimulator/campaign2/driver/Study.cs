@@ -57,7 +57,7 @@ public sealed partial class SimulatorDriver
         sample.review=Field(ui,"_review")!=null;
         sample.offer=(bool)Property("OnOffer");
         sample.escape=ConversationManager.CurrentNode==null || ConversationManager.CurrentNode.AllowEscape;
-        var choices=(System.Collections.Generic.IReadOnlyList<ChoiceData>)Property("DisplayedChoices");
+        var choices=(System.Collections.Generic.IReadOnlyList<CavesOfOoo.Data.ChoiceData>)Property("DisplayedChoices");
         sample.options=choices.Select(c => c.Text).ToArray();
         return sample;
     }

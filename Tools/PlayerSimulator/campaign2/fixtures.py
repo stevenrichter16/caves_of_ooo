@@ -124,6 +124,8 @@ def study(root, *, create=True, readonly=False):
         registration = (
             None
             if not create
-            else dict(credits=False, cap="at-most-10", source="owner", ceiling=499)
+            else dict(
+                credits=False, cap="at-most-10", source="owner", ceiling=499, revision="fixture"
+            )
         )
         yield store.Study(roots[-2], files, selected, enrollment=registration)

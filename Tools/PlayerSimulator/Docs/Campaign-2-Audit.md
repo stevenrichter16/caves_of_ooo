@@ -41,6 +41,7 @@ Checked the [sign-in flow](https://developers.openai.com/siwc/token-sharing-open
 | Checkpoint | Remote commit verified before continuing |
 |---|---|
 | Activation | `8aa618ed9fb83d39240fbae17fd59d488278924f` |
+| C2.12 | `6456fba29bd5cd227d741b1cc8980ad8dcc6708b` |
 | C2.11 | `d75422cf398662e5043bf877dab2bb36ace0ebb3` |
 | C2.10 | `8d0901fb773a9b91fc51df3e6baee66990b55f7e` |
 | C2.09 | `bc3a7394fba922013c247d0cd0df4c2ff373a696` |
@@ -73,7 +74,9 @@ The silent player gets the original E wording, no added interest, the current 12
 
 ## Disposable export and clocks
 
-`python3 -I -B Review/check-campaign2.py` runs a reference-only C# compilation with local .NET, Unity 6000.3.4f1 and its 2D template. Requires the actual pinned scripts in the checkout. It checks types, with no claim about devices, handlers firing, pixels or isolation. No new project is opened. The compiled file lives only in a disposable temporary directory.
+`python3 -I -B Review/check-campaign2.py` compiles the full C# method bodies into a disposable library with local .NET, Unity 6000.3.4f1 and its 2D template. Requires the actual pinned scripts in the checkout. The initial reference-only check missed an incorrect inventory namespace and dialogue choice type. The full compile caught both. The corrected driver passed against all 2,146 pinned source entries. This checks types, with no claim about devices, handlers firing, pixels or isolation. No new project is opened. The compiled file lives only in a disposable temporary directory.
+
+Additional synthetic tests exercise the production recording and verification path for a tap, pause and voluntary stop, then substitute five files separately. A separate test copies one fixture slot, refuses a second copy and checks the original is intact. A third checks both long-life eligibility gates. The child may discover one copied slot on boot without inheriting a preference. The private domain must be new and empty first. World 1 requires a witness opening the interaction menu. World 2 requires an item detail witness, with the list still eligible. Require the tested siblings to agree and each actual fork to match the initial exposure independently. Shuffle the ten target assignments before preparing the separate plant images and verify the visible foreground owner.
 
 [Operations](../campaign2/operations.py) registers 15 serial exports, up to 61 distinct products, 64 launches including three restarts, at most 1,436 scripted and player actions, 540 additional observations and 128 launch and shutdown captures. Only one player and one export can be active. Reserve 30 GiB per shared clone plus forecast evidence and overhead, expect 4 GiB retained across the study. The upper bound of 6 GiB includes private domains left in place. Timing, farming and other arranged changes are investigator-only setup on disposable copies. A one-line passive call in the exported dialogue handler can record the actual reveal count and selection at keyboard handling. Verify byte recovery of the original inventory after removing the driver and exactly this call. Any other delta fails. The setup channel closes before player control. Neither the game's source tree nor the original build-only helper is modified.
 

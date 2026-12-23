@@ -25,7 +25,7 @@ OPENING = (
 )
 SUFFIX = {
     "w1": ("Numpad7", "Escape"),
-    "w2": ("DownArrow", "UpArrow"),
+    "w2": ("F1", "Escape"),
     "list": ("UpArrow", "DownArrow"),
     "conversation": ("Escape", "C"),
     "neighbor": ("Escape", "C"),
@@ -295,7 +295,21 @@ def script(job, invoke):
     result["available"] = eligible
     if case in SUFFIX:
         if not job.playing:
-            proof["suffix"] = [signature(take(k, sync=True)) for k in SUFFIX[case]]
+            after = [take(k, sync=True) for k in SUFFIX[case]]
+            proof["suffix"] = [signature(f) for f in after]
+            # This is a disposable witness, never an intervention in the live arm.
+            if case == "w1":
+                result["available"] &= (
+                    after[0].ui == "WorldActionMenuOpen"
+                    and bool(after[0].evidence.get("target"))
+                    and bool(after[0].evidence.get("items"))
+                )
+            if case == "w2":
+                result["available"] &= (
+                    after[0].ui == "AnnouncementOpen"
+                    and after[0].evidence["reader"]
+                    and after[1].ui == "PickupOpen"
+                )
         return result
     require(case in ("control", "timing"), "unregistered script")
     if who == "withdraw":

@@ -51,7 +51,14 @@ class Static(TestCase):
         }
         e = frames[1].evidence
         e.update(
-            services=[scripts.CROPS[0], "0", "visible|True", "flat|True", "owner|True"],
+            services=[
+                scripts.CROPS[0],
+                "0",
+                "visible|True",
+                "flat|True",
+                "owner|True",
+                "foreground|fixture",
+            ],
             screenX=553,
             screenY=513,
             gridX=33,

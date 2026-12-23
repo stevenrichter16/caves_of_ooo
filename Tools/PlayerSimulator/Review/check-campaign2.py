@@ -71,7 +71,8 @@ def check():
         flags = [
             "-target:library",
             "-out:" + str(folder / "CavesOfOoo.dll"),
-            "-refonly",
+            # Bind every method body as well as declarations. A reference-only
+            # emission skips errors in executable code. Never load this DLL.
             "-langversion:9",
             "-warn:0",
             "-nostdlib+",

@@ -227,7 +227,9 @@ def native_frames(index, setup, fetch):
     meta["render"] = services
     if services[:2] != [meta["expected"][0], str(meta["expected"][1])]:
         return {}, dict(meta, missing="missing crop or unverified age")
-    if not all(s in services for s in ("visible|True", "flat|True", "owner|True")):
+    if not all(s in services for s in ("visible|True", "flat|True", "owner|True")) or not any(
+        field.startswith("foreground|") for field in services
+    ):
         return {}, dict(meta, missing="missing paint or occlusion")
     x, y = e["screenX"], e["screenY"]
     if not (8 <= x < W - 8 and 12 <= y < H - 12):

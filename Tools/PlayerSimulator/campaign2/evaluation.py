@@ -25,6 +25,15 @@ def classify_static(setting, action, menu):
         )
     items = [(v.split("|", 2)[0].upper(), v.split("|", 2)[1]) for v in menu.get("items") or []]
     choice = None
+    if key == "F1":
+        return dict(
+            key=key,
+            kind="inspect",
+            compatible=True,
+            witness_key=False,
+            same_target=False,
+            target="details",
+        )
     if key in ("Enter", "NumpadEnter") and items:
         choice = items[menu["cursor"]][1]
     elif key not in ("UpArrow", "DownArrow", "K", "J"):

@@ -147,12 +147,16 @@ class Camera:
 
 
 @contextmanager
-def game(root, name):
-    run = mac.new_run(root, name)
+def game(root, name, *, product=None):
+    run = mac.new_run(root, name) if product is None else root / name
     launch = uid()
     d = new_dir(run / "investigator" / launch)
     info = dict(launch=launch, width=1280, height=800, muted=True, batch=False)
     data = dict(schema=1, run=run.name, utc=now(), keys=str(d), info=info)
+    if product:
+        # Fixture-only identity in the same temporary directory as the run.
+        info.update(bundle=product["bundle"], root=str(root / "domain"))
+        data.update(build=product, resume=None)
     atomic(d / "launch.json", data)
     atomic(d / "ready", dict(info, pid=1))
     atomic(d / "background", f"1 {launch}".encode())
@@ -200,6 +204,10 @@ def simulate(job):
                 ui = "PickupOpen"
             if key == "D":
                 ui = "TradeOpen"
+            if job.scenario == "w2" and key == "F1":
+                ui = "AnnouncementOpen"
+            if job.scenario == "w2" and key == "Escape":
+                ui = "PickupOpen"
         f = frame(n, [key] if key else [], ui=ui)
         f.evidence.update(
             items=["c|Chat|chat", "x|Examine|examine"],

@@ -63,7 +63,8 @@ public sealed partial class SimulatorDriver
                 // Vary the neighbors without identifying any crop to the actor.
                 for (int offset=1;offset<=1+specimen%3;offset++)
                     Plot(zone,x,y,(specimen+offset*3)%Crops.Length,out _,out _);
-                privateNotes = new [] {"specimen|"+specimen+"|"+EntityName(planted)};
+                privateNotes = new [] {"specimen|"+specimen+"|"+EntityName(planted),
+                    "layout|"+(24122026 + specimen * 131)};
                 break;
             case "seed":
             {
@@ -121,15 +122,22 @@ public sealed partial class SimulatorDriver
     bool InventoryOperation(Entity item,string action)
     {
         var command=new CavesOfOoo.Core.Inventory.Commands.PerformInventoryActionCommand(item,action);
-        return CavesOfOoo.Core.Inventory.InventorySystem.ExecuteCommand(command,input.PlayerEntity,input.CurrentZone).Success;
+        return InventorySystem.ExecuteCommand(command,input.PlayerEntity,input.CurrentZone).Success;
     }
 
     Entity Plot(Zone zone,int x,int y,int index,out int tx,out int ty)
     {
         tx=ty=-1;
-        for (int i=0;i<Dx.Length;i++)
+        // A fixture-local shuffle, independent of both game and provider randomness.
+        var layout = new System.Random(24122026 + specimen * 131 + index * 17);
+        int[] order = Enumerable.Range(0, Dx.Length).ToArray();
+        for (int i=order.Length-1;i>0;i--)
         {
-            int k=(index+i)%Dx.Length;
+            int j=layout.Next(i+1);
+            int swap=order[i]; order[i]=order[j]; order[j]=swap;
+        }
+        foreach (int k in order)
+        {
             int cx=x+Dx[k], cy=y+Dy[k];
             if (!zone.InBounds(cx,cy)) continue;
             var cell=zone.GetCell(cx,cy);

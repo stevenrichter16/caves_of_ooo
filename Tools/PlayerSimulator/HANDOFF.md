@@ -1,3 +1,11 @@
+# Campaign 2 · C2.13 · Last rehearsal and native compilation
+
+Passed 347 guarded tests, ten fixture commands, two separate process checks, both replay checks, doctor, dry run, history at its earlier checkpoint, the full 499-slot disposable rehearsal and offline state and case suites. The full C# check caught and now excludes two missed type errors. The guarded tests include synthetic decision records, witness failures and save-copy isolation. No real request, grant clock, build or player started at this checkpoint.
+
+Enroll once at this verified revision, then run two separate saved-session preflights and a single synthetic pilot. Stop at any applicable boundary. Do not change the enrolled code during collection.
+
+[Protocol and commands](Docs/Campaign-2-Audit.md) · [Ledger](Docs/Phase-Ledger.md). Earlier handoffs below retain the status at each earlier checkpoint.
+
 # Campaign 2 · C2.12 · Synthetic state comparisons and Caves coverage
 
 76 campaign tests passed. Rebuilt 128 offline selections across three controlled edits and five profile conditions. None of the artificial comparisons exceeded both controls. Checked 20 pinned references. Eleven rabbit variants, weather, shifted selection, transfer and unsupported-intention fixtures passed. Live Phase 4 and 5 remain outside the grant. Source-only results and missing cases are labelled.

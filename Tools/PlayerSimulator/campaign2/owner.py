@@ -84,6 +84,7 @@ def connect(book):
 
     def guard():
         book.check()
+        book.reconcile()
         session.ready()
 
     space.guard = guard
