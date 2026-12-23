@@ -62,7 +62,10 @@ def check():
         folder = Path(tmp)
         scripts = sorted(source.rglob("*.cs"))
         if (BASE / "campaign2/instrument.py").is_file():
-            from campaign2 import instrument
+            if sys.argv[1:] == ["--starter-b"]:
+                from starter_b import instrument
+            else:
+                from campaign2 import instrument
 
             scripts = instrument.check_sources(folder, scripts)
         else:

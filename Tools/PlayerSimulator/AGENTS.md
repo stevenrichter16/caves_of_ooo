@@ -1,5 +1,7 @@
 # Player simulator conventions
 
+**Revised scope.** [Steven’s revision](Docs/Campaign-2-Starter-B-Revision.md) supersedes the previous repetitions. The original 20 launches count. Validate three A/B cycles including cold returns and three full witness pairs. Integrate the remaining controls in B. Preserve the approved 499 slot identities. Prioritize the four lives immediately after both worlds and their scripted witnesses, as subsequently requested. Freeze and rehearse that order prospectively. A divergent rendered exposure never enters a paired estimate.
+
 **Current authorization · shutdown diagnostics and Starter B.** Follow [the new instruction](Docs/Campaign-2-Starter-B-Authorization.md) and [live gate](Docs/Campaign-2-B-Audit.md). Only this new scope supersedes the older stop. Diagnostics have their own roots, zero requests, 60 launches maximum and a four-hour clock. Start one fresh Phase 3 grant only upon verified acceptance. No paid use, extra credits, retry, account switching or further live study. The owner's confirmed weekly cap remains at most 10%. Commit tested checkpoint changes only on this branch. Never edit a frozen implementation during collection.
 
 The Starter A files, grant and logs stay closed. Add no files to the directories covered by its code fingerprint. Use separate source namespaces, stores, leases and ledgers. Recheck the named legacy locks in order. Never weaken a comparison or refresh a failed baseline.

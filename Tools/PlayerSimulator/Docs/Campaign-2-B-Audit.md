@@ -60,3 +60,39 @@ python3 -I -B run_shutdown.py incident --offline
 python3 -I -B run_shutdown.py retire-incident --verified
 python3 -I -B run_shutdown.py measure --launch
 ```
+
+## Completed observation cohort
+
+At `b4d569c9ef637374a3ceb15235cf98173c30f3e2`, the earlier diagnostic products retired after verifying all 17 batches and all ownership records. 6.735 GiB measured before retirement and 0.084 GiB retained. The earlier failure remains terminal. Its reader now recognizes a subsequent isolation proof **only** if that proof points to its own separately journaled, non-overlapping pair. The original two entries cannot qualify. The 17 fresh observations finished at 17:46:36 UTC, 4,970.57 seconds into the original window. No model use. All 17 verified through retirement including the three cold returns. Four exports, 52 disposable items removed (29,384,348,854 listed bytes), 8.315 GiB peak and 0.243 GiB retained at that checkpoint. Minimum free 175.586 GiB. No changed sealed sibling.
+
+The 2,694 samples had a maximum gap of 0.212 seconds rounded up. Nine true changes to decoded fields and 18 metadata-only events. No byte-only serialization difference seen. Eight of nine content changes were observed with no subsequent player started, including one of the two single restored witnesses. The second solo copy was already complete. Seven content changes involved Unity's session identifiers. Two involved LastGameID. An update can touch several fields at once.
+
+| W1 → W2 condition | Actual separation | W1 decoded change after exit | W2 decoded change after exit |
+|---|---:|---:|---:|
+| Separate | 32.328 s | one field to 14 by 1.862 s | none observed |
+| Minimum | 0.214 s | one to 14 by 3.466 s | eight to 14 by 1.259 s |
+| 2 seconds | 2.254 s | none observed | none observed |
+| 6 seconds | 6.225 s | none observed | none observed |
+| 12 seconds | 12.270 s | one to 14 by 2.047 s | none observed |
+
+A's 3.534 and 1.326 second offsets describe file modification times. The corresponding times for the minimum-gap pair were 3.450 and 1.142 seconds. The replacement inode, decoded field additions, occurrence in solo trials, preserved parent snapshots and exact save trees strongly support asynchronous publication. Single trials per gap cannot estimate a safe gap or establish a rate effect. A retained only the first digest. Its exact changed fields and writer remain unknown.
+
+## Shortened validation and measurement-based correction
+
+[Revised authorization](Campaign-2-Starter-B-Revision.md) received during the 17 observations, SHA-256 `aebae3041c6c8ebfb09fc73efac62e15ed2a12facdb0eee291eba274a8412d97`. Respect the original clock and grants. Preserve earlier matrix records byte for byte. Before any further start, bind three alternating cycles (A B A B A B with four cold returns) and three separate W1 → W2 pairs. Total 3 rejected-leg starts + 17 completed + 12 assigned = 32. No extra diagnostic repeats. Starter B's existing two witness batches include six conversation, neighbor and list checks. Its timing, controls, fields and harvest batches include the four remaining compatibility cases.
+
+The last measured decoded update was at 6.542 seconds. The last status change came by 21.618 seconds. Require 26 seconds minimum (latest observed change plus four seconds rounded up, with a 24 second floor), six continuous quiet seconds and a 50 second hard timeout. Keep the original sampling cadence and timeout for unobserved gaps. A status-only update during this window is recorded separately and restarts the quiet period. No exception permitting post-seal changes is needed. Preserve raw byte, mode, owner, inode and tree checks. Require expected screen settings, installation identity, launch count and the application's own final slot and preference receipt. The latter reads only the fixed list of game settings, at shutdown, in the private process. The additional verifier correctly classified all 17 historical sequences using the expected empty optional settings. It never consults player actions to improve a choice.
+
+The original five copies per world produced zero of ten and six of ten exact full witness pairs respectively. All differences were in the raw or presented images. The private driver now uses [Unity's animation frame control](https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/tilemaps/tilemap/setanimationframe) during synchronized scripted exposures and [returns the running time](https://docs.unity.com/en-us/engine/6000.3/script-reference/unityengine/tilemaps/tilemap/setanimationtime) before continuing. No tile, image, score, game source or player policy is substituted. The six new witnesses test this hypothesis.
+
+```sh
+python3 -I -B run_shutdown.py incident --offline
+python3 -I -B run_shutdown.py plan --offline
+python3 -I -B Review/check-campaign2.py --starter-b
+python3 -B -m unittest discover -s tests -p 'test_shutdown*.py'
+python3 -I -B run_shutdown.py validate --launch
+python3 -I -B run_shutdown.py verify --offline
+python3 -I -B run_shutdown.py report --offline
+```
+
+The validation launch command is one-time only. The older intake and measurement commands are superseded. On December 23 at 17:35 UTC Steven additionally requested the four autonomous lives immediately after the prerequisites if a prospective reorder preserves all 499 assignments, counterbalancing, scoring, evidence and protections. Rehearse this change before enrollment. Keep a failed match out of the paired comparison and report independent exploratory play separately.

@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.20 · Measured exit policy and shortened validation
+
+`python3 -I -B run_shutdown.py verify --offline` replays the new measurements. See [the audit](Docs/Campaign-2-B-Audit.md) for the revised 32-start total and safety checks.
+
 ### C2.19 · First delayed writes and a rejected seal
 
 `python3 -I -B run_shutdown.py incident --offline` verifies the three failed-leg starts. The [audit](Docs/Campaign-2-B-Audit.md) records the observed timing, preserved failure, and bound continuation.

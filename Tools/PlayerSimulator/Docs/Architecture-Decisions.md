@@ -283,3 +283,7 @@ Disambiguate a pending file from a sealed sibling. Register the few delay pairs 
 ## C2.19 · First delayed writes and a rejected seal
 
 Require the stronger timestamp check even after a metadata-only rejection. Reconstruct the failed leg forever as a failure. Fund the full fresh comparison by dropping the optional cohort, preserving the initial clock and charging all three attempted starts. Extend measurements beyond the observed 15-second status lag.
+
+## C2.20 · Measured exit policy and shortened validation
+
+Bound stabilization from the last observed change instead of indefinitely extending a delay. Check all previously sealed siblings before launch, after process exit and again after durable sealing. Use a reversible camera clock only at scripted matched exposures. The owner's shortened schedule retains three full cycles and three direct pairs.

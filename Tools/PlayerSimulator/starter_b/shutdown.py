@@ -12,7 +12,7 @@ from pathlib import Path
 from player_sim.storage import checked_id, read, require, safe
 from sixway.space import MIB
 
-from . import domain, watch
+from . import domain, settling, watch
 
 
 def fingerprint(sealed):
@@ -23,6 +23,12 @@ def recover(log):
     """Rebuild the protected set from complete transactions. Never repair a mismatch."""
     sealed = {}
     trials = []
+    released = 0
+    if hasattr(log, "path"):
+        from player_sim.storage import rows
+
+        log._check()
+        require(rows(log.path) == log.items, "changed launch transaction")
     require(len(log.items) % 3 == 0, "interrupted shutdown transaction")
     for i in range(0, len(log.items), 3):
         group = log.items[i : i + 3]
@@ -57,7 +63,18 @@ def recover(log):
             require(entry["receipt"]["restored"] == job["resume"], "wrong restart")
             sealed[bundle] = dict(app=app, state=entry["result"]["state"])
             trials.append((begin, job, entry))
-        require(end == dict(protected=fingerprint(sealed)), "invalid sibling recheck")
+        evidence = dict(protected=fingerprint(sealed))
+        if begin.get("policy", {}).get("protocol") == settling.REVISION:
+            require(
+                begin["mono"] >= released
+                and len(keys) == 1
+                and end.get("released", 0)
+                >= entry["stamp"]["exit"]["mono"] + entry["result"]["seconds"],
+                "overlapping or premature authorization",
+            )
+            released = end["released"]
+            evidence["released"] = released
+        require(end == evidence, "invalid sibling recheck")
     return sealed, trials
 
 
@@ -78,9 +95,9 @@ def sample_path(st, receipt):
 
 
 class Guard:
-    def __init__(self, engine, st, space, unit, policy, *, validator=domain.expected):
+    def __init__(self, engine, st, space, unit, policy):
         self.engine, self.st, self.space, self.unit = engine, st, space, unit
-        self.policy, self.validator = policy, validator
+        self.policy = policy
         self.log = st.journal("stability")
         self.sealed, self.trials = recover(self.log)
         self.pending = None
@@ -135,6 +152,37 @@ class Guard:
         require(domain.protect(self.others) == fingerprint(self.others), "changed protected set")
 
     @contextmanager
+    def last_check(self, app, resume):
+        """Close the executable hashing interval before Popen, without bypassing preflight."""
+        if self.policy.get("protocol") != settling.REVISION:
+            yield
+            return
+        original = self.engine.mac.preflight
+        seen = False
+
+        def inspect(cfg, descriptor, restored=None):
+            nonlocal seen
+            require(descriptor == app and restored == resume and not seen, "unregistered preflight")
+            opened = original(cfg, descriptor, restored)
+            self.recheck()
+            if restored:
+                require(
+                    self.sealed[app["bundle"]]["state"] == domain.read_domain(app),
+                    "cold domain changed during preflight",
+                )
+            else:
+                require(not domain.owner(app)[1].exists(), "foreign preference before startup")
+            seen = True
+            return opened
+
+        self.engine.mac.preflight = inspect
+        try:
+            yield
+            require(seen, "unverified preflight")
+        finally:
+            self.engine.mac.preflight = original
+
+    @contextmanager
     def playing(self, app, run, resume, until, index):
         self.st.validate(idle=True)
         self.recheck()
@@ -144,7 +192,7 @@ class Guard:
             == dict(app=app, run=run.name, resume=domain.hashed(resume) if resume else None),
             "unregistered player",
         )
-        with watch.timestamps(self.engine.mac, run) as stamp:
+        with self.last_check(app, resume), watch.timestamps(self.engine.mac, run) as stamp:
             with self.launch(self.space, app, run, resume, until=until) as channels:
                 yield channels
         self.st.validate(idle=True)
@@ -156,7 +204,8 @@ class Guard:
         record = self.last.copy()
         exit_time = record["stamp"]["exit"]["mono"]
         path = sample_path(self.st, record["receipt"])
-        window = watch.Window(self.policy, record["receipt"]["last"], self.validator)
+        verify = settling.validator(self.policy, record["receipt"], self.sealed.get(app["bundle"]))
+        window = watch.Window(self.policy, record["receipt"]["last"], verify)
 
         def complete(check):
             measured = watch.observe(path, app, exit_time, window, check)
@@ -182,7 +231,12 @@ class Guard:
             result = entry["result"]
             require(
                 result
-                == watch.replay(sample_path(self.st, receipt), self.policy, receipt, self.validator)
+                == watch.replay(
+                    sample_path(self.st, receipt),
+                    self.policy,
+                    receipt,
+                    settling.validator(self.policy, receipt, self.sealed.get(app["bundle"])),
+                )
                 and result["state"] == domain.read_domain(app),
                 "unaccounted change before seal",
             )
@@ -199,7 +253,11 @@ class Guard:
         self.st.running()
         digest = domain.protect(new)
         require(digest == fingerprint(new), "sealed state changed")
-        self.log.write("checked", protected=digest)
+        fields = {}
+        if self.policy.get("protocol") == settling.REVISION:
+            settling.distinct(new)
+            fields["released"] = time.monotonic()
+        self.log.write("checked", protected=digest, **fields)
         self.sealed, self.trials = recover(self.log)
         self.pending = None
         for entry in exits:
@@ -236,11 +294,12 @@ class Guard:
             launcher.game = self.launch
 
 
-def audit_unit(engine, st, unit, policy, *, validator=domain.expected):
+def audit_unit(engine, st, unit, policy):
     log = st.journal("stability")
     sealed, trials = recover(log)
     rows = [(group, job, exit) for group, job, exit in trials if group["unit"] == unit]
     hashes = []
+    previous = {}
     for group, job, exit in rows:
         run = assignment(engine, st, unit, job["run"], job["app"])
         receipt = watch.evidence(run, job["app"])
@@ -250,11 +309,21 @@ def audit_unit(engine, st, unit, policy, *, validator=domain.expected):
             and receipt == exit["receipt"]
             and group["mono"] <= exit["stamp"]["start"]["mono"]
             and exit["result"]
-            == watch.replay(sample_path(st, receipt), policy, receipt, validator),
+            == watch.replay(
+                sample_path(st, receipt),
+                policy,
+                receipt,
+                settling.validator(policy, receipt, previous.get(job["app"]["bundle"])),
+            ),
             "shutdown reconstruction failed",
         )
+        previous[job["app"]["bundle"]] = dict(app=job["app"], state=exit["result"]["state"])
+        if policy.get("protocol") == settling.REVISION:
+            settling.distinct(previous)
         hashes.append(domain.hashed([group, job, exit]))
     domain.protect(sealed)
+    if policy.get("protocol") == settling.REVISION:
+        settling.distinct(sealed)
     return domain.hashed(hashes)
 
 

@@ -90,9 +90,26 @@ def inspect(st):
     domain.unique(apps)
     j = st.journal("stability").items
     partial = rows(folder / "results.jsonl")
+    if engine.mac.isolation_key(launcher.CFG).exists():
+        # A later, separately registered ABABA shares only the driver fingerprint.
+        # Its proof must identify the fresh products, never this interrupted pair.
+        extension = read(st.home / "continuation.json")
+        records = store.Journal(st.home, "continued-cleanup", domain.hashed(extension))
+        (fresh,) = [
+            e["data"]["spec"]
+            for e in records.items
+            if e["kind"] == "register" and e["data"]["unit"] == KEY
+        ]
+        proof = engine.mac.require_isolated(launcher.CFG)
+        require(
+            extension["owner"] == fresh["owner"] == st.owner
+            and not set(fresh["tokens"]) & set(spec["tokens"])
+            and fresh["directory"] != folder.name
+            and proof["ledger"] == str(st.home / fresh["directory"] / "results.jsonl"),
+            "false diagnostic qualification",
+        )
     require(
         len(partial) == 2
-        and not engine.mac.isolation_key(launcher.CFG).exists()
         and {p.parent.name for p in folder.glob("*/launches.jsonl")} == set(NAMES),
         "previous launch or false isolation claim",
     )

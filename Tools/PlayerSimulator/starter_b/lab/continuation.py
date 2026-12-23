@@ -108,7 +108,17 @@ class Evidence(Store):
             <= self.enrollment["matrix"]["ceiling"],
             "not assigned or beyond cumulative limit",
         )
-        store.check_roster(unit, names, delay, prior)
+        require(unit in ("cycles", "witness"), "superseded diagnostics")
+        spec = read(self.home / "validation.json")
+        require(
+            unit in ("cycles", "witness")
+            and spec["series"][unit] == operations.revised(unit)
+            and self.prior_attempts + len(prior) + len(names)
+            <= spec["requirements"]["cumulative"]
+            == 32,
+            "outside revised release checks",
+        )
+        store.check_roster(unit, names, delay, prior, amended=True)
         store.validate_time(self.first, 120 * len(names))
 
     def inactive_domains(self):

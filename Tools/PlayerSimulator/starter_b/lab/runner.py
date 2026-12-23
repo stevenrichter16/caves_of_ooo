@@ -46,13 +46,17 @@ def closed(st):
 
 
 def order(st, names):
-    expected = [(unit, name) for unit in names for name in operations.order(unit)]
+    expected = [(unit, name) for unit in names for name in operations.revised(unit)]
     sealed, trials = shutdown.order_check(st.journal("stability"), expected)
     prior = []
     for group, job, result in trials:
         if not prior or group is not prior[-1][0]:
             store.check_roster(
-                group["unit"], [x["run"] for x in group["trials"]], group["delay"], prior
+                group["unit"],
+                [x["run"] for x in group["trials"]],
+                group["delay"],
+                prior,
+                amended=True,
             )
         prior.append((group, job, result))
     domain.unique([record["app"] for record in sealed.values()])
@@ -101,16 +105,16 @@ def verify(st, unit, intact):
     elif unit in ("samples", "gaps"):
         starts = measure.inspect(st, unit, folder, apps, results)
     elif unit == "cycles":
-        from . import validation
+        from . import cycles
 
-        starts = validation.review_cycles(st, folder, apps, results)
+        starts = cycles.inspect(st, folder, apps, results)
     else:
         require(set(results) == set(operations.order(unit)), "missing witness")
         starts = [
             engine.verify_run(st, unit, folder, j, a, results[j.name], ScriptsOnly(st, None))
             for j, a in zip(operations.UNITS[unit], apps, strict=True)
         ]
-    require([s["run"] for s in starts] == operations.order(unit), "wrong trial order")
+    require([s["run"] for s in starts] == operations.revised(unit), "wrong trial order")
     inspection = engine.inspect(st, unit, folder, spec, apps, starts, intact)
     records = shutdown.audit_unit(engine, st, unit, policy(st, unit))
     _, trials = shutdown.recover(st.journal("stability"))
@@ -132,7 +136,12 @@ def verify(st, unit, intact):
                 and setup["restored"]["snapshot"] == entry["result"]["state"]["tree"]["save"],
                 "restored save changed",
             )
-    return digest(canonical([opened, complete, inspection, records, began]))
+    evidence = [opened, complete, inspection, records, began]
+    if unit not in operations.OBSERVE:
+        from . import validation
+
+        evidence.append(validation.inspect(st, unit, folder))
+    return digest(canonical(evidence))
 
 
 def audit(st):
@@ -183,9 +192,9 @@ def collect(st, space, unit):
         return measure.execute(st, space, unit, folder, apps, selected)
     with guard.install():
         if unit == "cycles":
-            from . import validation
+            from . import cycles
 
-            return validation.cycles(st, space, folder, apps)
+            return cycles.execute(st, space, folder, apps)
         return {
             job.name: engine.run_one(runner, unit, folder, apps, job, app)
             for job, app in zip(operations.UNITS[unit], apps, strict=True)
@@ -259,7 +268,9 @@ def status(st):
         approved=plan.LIMITS["launches"],
         signature=operations.signature(),
         last=events[-1] if events else None,
-        spent_seconds=max(time.time() - st.first["wall"], time.monotonic() - st.first["ticks"])
+        spent_seconds=events[-1]["data"]["elapsed"]
+        if events and events[-1]["kind"] == "closed"
+        else max(time.time() - st.first["wall"], time.monotonic() - st.first["ticks"])
         if st.first
         else 0,
         peak=max(

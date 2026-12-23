@@ -46,8 +46,10 @@ def validate_time(start, reserve=0):
     return max(wall, ticks)
 
 
-def check_roster(unit, names, delay, prior):
-    sequence = [(key, name) for key in operations.UNITS for name in operations.order(key)]
+def check_roster(unit, names, delay, prior, *, amended=False):
+    keys = (*operations.OBSERVE, "cycles", "witness") if amended else operations.UNITS
+    listing = operations.revised if amended else operations.order
+    sequence = [(key, name) for key in keys for name in listing(key)]
     expected = [(g["unit"], item["run"]) for g, item, _ in prior] + [(unit, name) for name in names]
     require(
         sequence[: len(expected)] == expected and len(expected) <= plan.LIMITS["launches"],

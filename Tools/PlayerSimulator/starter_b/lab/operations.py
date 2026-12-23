@@ -48,6 +48,12 @@ def order(unit):
     return [j.name for j in UNITS[unit]]
 
 
+def revised(unit):
+    """Prospective roster only. The original frozen schedule is never re-encoded."""
+    require(unit in (*OBSERVE, "cycles", "witness"), "superseded trial")
+    return order(unit)[:6] if unit == "cycles" else order(unit)
+
+
 def freeze():
     jobs = [j for v in UNITS.values() for j in v]
     launches = sum(len(order(unit)) for unit in UNITS)

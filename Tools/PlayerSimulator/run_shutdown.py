@@ -36,49 +36,48 @@ def boot(args):
             "plan",
             "status",
             "incident",
-            "retire-incident",
-            "measure",
+            "validate",
             "stop",
             "verify",
             "report",
         ),
     )
     parser.add_argument("--launch", action="store_true")
-    parser.add_argument("--verified", action="store_true")
     parser.add_argument("--offline", action="store_true")
     options = parser.parse_args(args)
     if options.action in ("plan", "status", "verify", "report", "incident"):
         sys.addaudithook(readonly)
     if options.action == "stop":
         sys.addaudithook(protect)
-    if (
-        options.launch != (options.action == "measure")
-        or options.verified != (options.action == "retire-incident")
-        or options.offline
-        and options.action in ("retire-incident", "measure")
-    ):
-        parser.error("launch flag only and always for an approved observation")
-    from starter_b.lab import continuation, incident, operations, runner, store
+    if options.launch != (options.action == "validate") or options.offline and options.launch:
+        parser.error("only validate --launch may run the new trials")
+    from starter_b.lab import continuation, incident, operations, runner, store, validation
 
     if options.action == "plan":
-        data = dict(original=store.definition(), continued=continuation.matrix())
+        data = dict(
+            original=store.definition(),
+            continued=continuation.matrix(),
+            revised=dict(
+                spent_before_validation=20,
+                cumulative=32,
+                order={k: operations.revised(k) for k in validation.ORDERS},
+            ),
+        )
     elif options.action == "stop":
         store.stop()
         data = dict(stop=True)
     else:
         with store.opened(
-            readonly=options.action not in ("retire-incident", "measure"),
+            readonly=options.action != "validate",
         ) as st:
             if options.action == "incident":
                 data = incident.reference(st)
-            elif options.action == "retire-incident":
-                data = incident.retire_products(st)
             elif options.action == "status" and not (st.home / continuation.FILENAME).exists():
                 data = runner.status(st)
             else:
-                work = continuation.Evidence(st, begin=options.action == "measure")
-                if options.action == "measure":
-                    runner.execute(work, operations.OBSERVE)
+                work = continuation.Evidence(st)
+                if options.action == "validate":
+                    validation.run(work)
                 if options.action in ("verify", "report"):
                     runner.audit(work)
                 data = runner.status(work)
@@ -86,6 +85,11 @@ def boot(args):
                     from starter_b.lab import report
 
                     data = report.summary(work)
+                if (
+                    options.action in ("verify", "report", "validate")
+                    and work.journal("events").items[-1]["kind"] == "closed"
+                ):
+                    data["validation"] = validation.verified(work, full=False)
     print(json.dumps(data, indent=2, sort_keys=True))
 
 

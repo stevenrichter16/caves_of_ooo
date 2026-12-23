@@ -1,3 +1,11 @@
+# Campaign 2 · C2.20 · Measured exit policy and shortened validation
+
+The 17 fresh observations reproduced late preference publication with no subsequent player. Nine content changes and 18 metadata-only changes in 2,694 samples. No save corruption. See the [revision](Docs/Campaign-2-Starter-B-Revision.md) and [measured intervals](Docs/Campaign-2-B-Audit.md). The 31 shutdown tests, earlier evidence reconstruction, registration pins and C# binding check passed. Twenty cumulative diagnostic starts including the interrupted leg, zero requests.
+
+Run the revised 12 validation starts using the same clock. Transfer ten duplicate checks to B's existing setup. Prioritize autonomous play once the two matched starts are ready and the reordered rehearsal passes.
+
+[Protocol and commands](Docs/Campaign-2-B-Audit.md) · [Ledger](Docs/Phase-Ledger.md). Earlier handoffs below retain the status at each earlier checkpoint.
+
 # Campaign 2 · C2.19 · First delayed writes and a rejected seal
 
 Direct observation confirmed delayed saved-game IDs in two games with no subsequent launch. A separate ctime-only change on the second file after 18.673 seconds caused a safety stop during the third diagnostic. All original measured bytes match for that sibling. Two negative-result reconstructions agree. 25 shutdown tests passed, including aggregate launch enforcement and the longer observed delay. No Astra use.

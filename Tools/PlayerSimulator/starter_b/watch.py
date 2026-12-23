@@ -26,7 +26,7 @@ def evidence(run, app):
         and not r["pending"],
         "unverified exit",
     )
-    return dict(
+    receipt = dict(
         launch=checked_id(info["launch"]),
         pid=end["pid"],
         code=end["code"],
@@ -36,6 +36,12 @@ def evidence(run, app):
         game=r["game"] or "",
         restored=domain.hashed(start["resume"]) if start["resume"] else None,
     )
+    settings = safe(run / "investigator" / receipt["launch"] / "local-settings.json")
+    if settings.exists():
+        from .settling import controls
+
+        receipt["settings"] = controls(settings, receipt["launch"], r["batch"])
+    return receipt
 
 
 @contextmanager
