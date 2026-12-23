@@ -1,0 +1,164 @@
+"""Read-only study audit and matched Astra comparisons, with sealed visible observations first."""
+
+from player_sim.storage import canonical, checked_id, read, require, safe
+from sixway import analysis as original
+from sixway import review as previous
+from sixway.experiment import log
+
+from . import archive, fixed_review, lives, plan, stages, study
+from .runtime import exhibit, play, review
+from .runtime.budget import Ledger, operation
+
+
+def roster(store):
+    require(
+        log(store, "pair_closed") == [{"index": 2}] and len(lives.prefix(store)) == 3,
+        "wait for both closures",
+    )
+    names = sorted(d["name"] for d in log(store, "life"))
+    require(len(set(names)) == len(names) == 2, "incomplete roster")
+    return {f"r{i:02}": safe(store.home / checked_id(name)) for i, name in enumerate(names, 1)}
+
+
+# The v4 study has eight lives. Bind the two-life projection only in the private namespace.
+require(review is not previous and review.play is play, "review imports escaped")
+review.roster = roster
+
+
+def visible(store):
+    return review.public_index(store)
+
+
+def observe(store, space, code, notes):
+    require(code in roster(store), "unknown life")
+    return review.observe(store, space, code, notes)
+
+
+def join(store, space):
+    book = Ledger(store)
+    review.reviewed(store)
+    count = review.join(store, space, book)
+    size = exhibit.publish(store, space)
+    return dict(joined=count, review_bytes=size)
+
+
+def measured(store):
+    """Reconstruct the join from source receipts. Never use a previously exported table alone."""
+    require(review.verify(store) == 2, "missing reviews")
+    seals = review.reviewed(store)
+    book = Ledger(store)
+    data = {}
+    for code, run in roster(store).items():
+        row = review.measure(store, book, code, run, seals[code])
+        require(
+            canonical(row) == canonical(read(store.home / "records" / (code + ".json"))),
+            "timing or outcome changed",
+        )
+        data[row["arm"]] = row
+    require(set(data) == set(plan.LIVES), "missing measured life")
+    exhibit.verify(store)
+    return data
+
+
+def compare_lives(store, old):
+    current = measured(store)
+    previous.verify(old)
+    historical = {}
+    for code in previous.roster(old):
+        row = read(old.home / "records" / (code + ".json"))
+        if row["arm"] in plan.LIVES:
+            require(row["arm"] not in historical, "duplicate reference")
+            historical[row["arm"]] = row
+    cap = min(record["cap"] for record in (*current.values(), *historical.values()))
+    require(set(current) == set(historical), "unmatched reference")
+    result = dict(common_cap=cap)
+    for name, data in (("api", historical), ("plan", current)):
+        sample = {arm: original.life_window(row["detail"], cap) for arm, row in data.items()}
+        pool = [step for row in data.values() for step in row["detail"][:cap]]
+        result[name] = dict(
+            lives=sample,
+            latency=original.latency(pool),
+            endings={arm: r["stop"] for arm, r in data.items()},
+        )
+    return result
+
+
+def resources(store):
+    capacity = study.Capacity(store)
+    amounts, free = capacity.sample()
+    current = sum(amounts.values())
+    peak = max(capacity.peak, current)
+    minimum = min([*free.values(), *capacity.minimum.values()])
+    cleanup = store.journal("cleanup").items
+    removed = [r["data"] for r in cleanup if r["kind"] == "removed"]
+    return dict(
+        current=current,
+        peak_sampled=peak,
+        by_category=amounts,
+        minimum_free=minimum,
+        retired=[r["data"]["unit"] for r in cleanup if r["kind"] == "retired"],
+        reclaimed_manifest_bytes=sum(r["size"] for r in removed),
+        items=len(removed),
+        quarantine=len(list(safe(store.home / "quarantine").iterdir())),
+    )
+
+
+def verify(store, old, *, history=True):
+    """An unsuccessful pilot is auditable, never a pass at its acceptance gate."""
+    plan.preflight()
+    frozen = stages.baseline(store, old)
+    if history:
+        require(archive.historical(old) == store.reference, "reference comparison changed")
+    book = Ledger(store)
+    controls = log(store, "controls")
+    if book.attempts:
+        require(
+            controls
+            and all(
+                r["credits"] is False
+                and r["limit"] in ("10", "unavailable")
+                and r["binding"] == controls[0]["binding"]
+                for r in controls
+            ),
+            "missing operator controls",
+        )
+    seals = {}
+    failures = []
+    for name in stages.BLOCKS:
+        selected = stages.draws(book, name)
+        if name == "pilot" and book.amended:
+            selected = (plan.PILOT, *selected)
+        for draw in selected:
+            if operation(draw) in book.final:
+                _, _, request, wire = stages.inputs(old, frozen, draw)
+                row = book.replay(draw, request, wire)
+                if row["error"]:
+                    failures.append(
+                        {
+                            k: row["result"].get(k)
+                            for k in ("fault", "status", "code", "param", "echo")
+                        }
+                    )
+        if log(store, name + "-sealed"):
+            seals[name] = stages.audited(book, old, frozen, name)["count"]
+    if log(store, "graded"):
+        fixed_review.validated(store, old)
+    closed = lives.prefix(store)
+    if closed:
+        fixed_review.validated(store, old)
+        for unit in closed:
+            lives.retired(store, unit)
+    require(
+        not any(d.stage == "live" and d.case not in closed for d in book.attempts),
+        "unaccounted life",
+    )
+    if log(store, "joined"):
+        measured(store)
+    return dict(
+        sealed=seals,
+        failures=failures,
+        ledger=book.summary(),
+        builds=closed,
+        storage=resources(store),
+        stopped=study.stopped(store.home),
+    )

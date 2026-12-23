@@ -35,8 +35,17 @@ def boot():
             del os.environ[k]
     sys.tracebacklimit = 0
     sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
-    if sys.argv[1:] == ["parity"]:
+    if len(sys.argv) == 2 and sys.argv[1] in (
+        "parity",
+        "verify",
+        "visible",
+        "answers",
+        "compare",
+        "report",
+        "status",
+    ):
         sys.addaudithook(offline)
+    if sys.argv[1:] == ["parity"]:
         from subscription import archive
 
         with archive.locked() as old:

@@ -163,16 +163,19 @@ class Connection:
         ):
             self.discover()
 
-    def generate(self, req, wire, seconds):
-        from .plan import encode
+    def generate(self, req, wire, seconds, *, provider_cache=False):
+        from . import plan
 
-        require(self._visible_until > time.time() and wire == encode(req), "unchecked generation")
+        expected = plan.encode(req)
+        if provider_cache:
+            expected = plan.provider_cache(expected)
+        require(self._visible_until > time.time() and wire == expected, "unchecked generation")
         # No refresh after reservation and no token different from the catalog's connection.
         token = self._session.access(refresh=False)
         require(self._session.generation == self._visible_generation, "changed connection")
         try:
             raw = request("generate", token=token, data=wire, seconds=seconds)
-            result = stream.parse(req, raw)
+            result = stream.parse(req, raw, provider_cache=provider_cache)
             if token.encode() in canonical(result):
                 return {"fault": "sensitive"}
             return result

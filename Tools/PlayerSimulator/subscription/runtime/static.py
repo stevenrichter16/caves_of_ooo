@@ -44,7 +44,12 @@ class Runner:
         start = time.monotonic()
         try:
             book.store.running()
-            result = self.connection.generate(req, wire, plan.LIMITS["operation_seconds"])
+            result = self.connection.generate(
+                req,
+                book.payload(draw, wire),
+                plan.LIMITS["operation_seconds"],
+                provider_cache=book.amended,
+            )
         except network.Halt as e:
             result = e.error
         except Exception:

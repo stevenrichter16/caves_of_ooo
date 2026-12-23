@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "study": "astra-plan-v1",
+  "amendment": "A1",
+  "issued": "2026-12-23",
+  "parent": "97054e8ede7808f0da47b1084b6e364ce3892d1298ec47f2b53a953f2d7c4dee",
+  "requires": {"stage": "pilot", "status": 400, "param": "prompt_cache_options"},
+  "omit": ["prompt_cache_options"],
+  "new_pilot": "pilot-default-cache",
+  "fixed": 34,
+  "steps_per_life": 79,
+  "cumulative_ceiling": 194,
+  "api_usd": 0
+}

@@ -30,15 +30,19 @@ def baseline(study, old):
 
 
 def inputs(old, frozen, draw):
-    if draw == plan.PILOT:
+    if draw in (plan.PILOT, plan.A1):
         packet = plan.pilot()
         return packet, "curious", *plan.checked(packet, "curious", draw)
     return archive.fixed(old, frozen, draw)
 
 
+def draws(book, name):
+    return (plan.A1,) if name == "pilot" and book.amended else BLOCKS[name]
+
+
 def proof(book, old, frozen, name):
     members = {}
-    for draw in BLOCKS[name]:
+    for draw in draws(book, name):
         _, _, req, wire = inputs(old, frozen, draw)
         row = book.replay(draw, req, wire)
         require(row["error"] is None and row["action"] is not None, "unsuccessful block")
@@ -61,7 +65,7 @@ def run(study, old, space, connection, name):
             break
         audited(book, old, frozen, stage)
     require(name in BLOCKS and not log(study, name + "-sealed"), "unknown or closed block")
-    selected = BLOCKS[name]
+    selected = draws(book, name)
     space.phase(name, builds=0, evidence=128 * MIB)
     runner = Runner(book, space, cloud=connection)
     for i, draw in enumerate(selected, 1):

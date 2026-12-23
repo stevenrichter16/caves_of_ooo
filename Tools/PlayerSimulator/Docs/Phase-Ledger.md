@@ -536,3 +536,9 @@ Before enabling the pilot, `sh Review/offline.sh` passed all ten commands and 24
 ### S1.6 · original pilot rejected
 
 Generation at `8a8fca4c4`, 06:49:03 UTC on 23 December 2026. HTTP 400 identified `prompt_cache_options`. Verified the saved request and error with the independent encoder and both counters. One attempted, zero valid, no missing receipts, zero API dollars, plan usage unknown. No fixed draws, new builds, live starts or key deliveries. The original condition is closed. See [findings](Astra-Subscription-Findings.md) for the documented alternative. Never remove the failed record or resend that condition.
+
+### S1.7 · A1 approved, original failure stays charged
+
+At `6c6d41f7c` the original rejection was documented. The operator explicitly approved omitting only `prompt_cache_options`, one separately assigned pilot and two 79-decision lives. See [A1](Astra-Subscription-Protocol.md#a1--owner-approved-amendment-after-the-first-pilot). A matching original rejection is required for the single amendment event. The study cannot apply this to quota, a different parameter, ambiguous delivery or a later failure. The static and live entry points require the previous gates. The visible review runs on the two new worlds with the v4 scorer and separate receipt join.
+
+All 44 optional tests passed. The read-only verification repeated all 160 live and 34 fixed comparisons with the A1 transformation enabled, then separately replayed the original error receipt.

@@ -20,18 +20,23 @@ from .experiment import require_time
 
 
 def block(draw):
-    return "pilot" if draw == plan.PILOT else ("live-X" if draw.stage == "live" else draw.stage)
+    return (
+        "pilot"
+        if draw in (plan.PILOT, plan.A1)
+        else ("live-X" if draw.stage == "live" else draw.stage)
+    )
 
 
 def operation(draw):
     return draw.key + "-generate"
 
 
-def validate_order(attempts, draw):
+def validate_order(attempts, draw, *, amended=False):
     n = len(attempts)
-    require(n < plan.LIMITS["attempts"] and plan.BY_KEY.get(draw.key) == draw, "outside assignment")
-    if n < 1 + len(plan.FIXED):
-        require(draw == plan.ALL[n], "wrong fixed slot")
+    order = plan.AMENDED if amended else plan.ALL
+    require(n < len(order) <= plan.LIMITS["attempts"] and draw in order, "outside assignment")
+    if n < 1 + int(amended) + len(plan.FIXED):
+        require(draw == order[n], "wrong fixed slot")
         return
     require(draw.stage == "live", "repeat choice")
     prior = [d for d in attempts if d.stage == "live"]
@@ -67,6 +72,7 @@ class Ledger:
         self.inflight = {}
         self.final = {}
         self.fault = None
+        self.amended = False
         self.account = self  # v4 audit reads final/inflight operation identities only
         last = None
         for event in self.journal.items:
@@ -78,12 +84,43 @@ class Ledger:
         files = {p.name for p in safe(store.home / "requests").iterdir()}
         require(files <= {op + ".json" for op in known}, "orphan generation")
 
+    def change_record(self):
+        require(
+            not self.amended
+            and self.fault == "request"
+            and self.attempts == [plan.PILOT]
+            and not self.inflight,
+            "amendment ineligible",
+        )
+        failed = self.replay(plan.PILOT, *plan.checked(plan.pilot(), "curious", plan.PILOT))
+        result = failed["result"]
+        require(
+            result["status"] == 400
+            and result["param"] == "prompt_cache_options"
+            and not failed["action"],
+            "not the registered rejection",
+        )
+        return dict(pin=plan.CHANGE_PIN, prior=self.final[operation(plan.PILOT)]["sha"])
+
+    def amend(self):
+        require_time(self.store, 120)
+        require(not log(self.store, "pilot-sealed"), "closed pilot")
+        self.write("A1", **self.change_record())
+
+    def payload(self, draw, wire):
+        return plan.provider_cache(wire) if self.amended and draw != plan.PILOT else wire
+
     def _apply(self, kind, item):
-        draw = plan.BY_KEY[item["choice"]]
+        if kind == "A1":
+            require(item == self.change_record(), "unlinked amendment")
+            self.amended = True
+            self.fault = None
+            return
+        draw = (plan.A1_BY_KEY if self.amended else plan.BY_KEY)[item["choice"]]
         op = operation(draw)
         require(item["block"] == block(draw) and not self.fault, "closed study")
         if kind == "attempt":
-            validate_order(self.attempts, draw)
+            validate_order(self.attempts, draw, amended=self.amended)
             require(
                 not self.inflight
                 and op not in self.final
@@ -126,7 +163,7 @@ class Ledger:
 
     def admit(self, draw, req, wire):
         self.ready()
-        validate_order(self.attempts, draw)
+        validate_order(self.attempts, draw, amended=self.amended)
         require(not self.path(draw).exists(), "existing receipt")
         if draw in plan.FIXED:
             require(
@@ -154,7 +191,7 @@ class Ledger:
             choice=draw.key,
             ordinal=len(self.attempts) + 1,
             block=block(draw),
-            wire=digest(wire),
+            wire=digest(self.payload(draw, wire)),
             fingerprint=req.fingerprint(),
         )
 
@@ -187,7 +224,7 @@ class Ledger:
         require(
             row["operation"] == "generate"
             and row["draw"] == draw.key
-            and row["wire"] == entry["wire"] == digest(wire)
+            and row["wire"] == entry["wire"] == digest(self.payload(draw, wire))
             and row["request"] == req.record()
             and row["digest"] == entry["fingerprint"] == req.fingerprint()
             and row["action"] == validated(row["result"], req)
@@ -212,6 +249,8 @@ class Ledger:
             values = [d[k] for d in known if d[k] is not None]
             stats[k] = {"known_sum": sum(values) if values else None, "measured": len(values)}
         return dict(
+            condition="A1" if self.amended else "original",
+            failed=sum(r["error"] is not None for r in all_rows),
             attempts=len(self.attempts),
             receipts=len(all_rows),
             outstanding=len(self.inflight),

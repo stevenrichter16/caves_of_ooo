@@ -27,10 +27,24 @@ LIVES = {
 }
 ALL = (PILOT, *FIXED, *LIVES["E"], *LIVES["F"])
 BY_KEY = {draw.key: draw for draw in ALL}
+CHANGE_PATH = BASE / "plans/astra-subscription-a1.json"
+CHANGE_PIN = "3d8e617219c2b4c261afa74c7cb6ee66b1a24455f829399f9fd9a02a6aa960f3"
+CHANGE = read(CHANGE_PATH)
+A1 = design.Draw("silent", CHANGE["new_pilot"], "E", 1, 0, 0)
+AMENDED = (PILOT, A1, *FIXED, *LIVES["E"][:79], *LIVES["F"][:79])
+A1_BY_KEY = {draw.key: draw for draw in AMENDED}
 
 
 def preflight():
     require(file_hash(PATH) == PIN and PLAN == read(PATH), "changed subscription plan")
+    require(
+        file_hash(CHANGE_PATH) == CHANGE_PIN
+        and read(CHANGE_PATH) == CHANGE
+        and CHANGE["parent"] == PIN
+        and CHANGE["api_usd"] == 0
+        and len(AMENDED) == len(A1_BY_KEY) == CHANGE["cumulative_ceiling"] == 194,
+        "changed amendment",
+    )
     require(
         PLAN["contract"] == design.preflight()
         and PLAN["game"] == design.PLAN["game"]
@@ -99,9 +113,22 @@ def encode(req):
     )
 
 
+def provider_cache(wire):
+    original = json.loads(wire)
+    require(
+        original.pop("prompt_cache_options") == {"mode": "explicit"}, "wrong parent cache policy"
+    )
+    result = canonical(original)
+    require(
+        canonical(dict(original, prompt_cache_options={"mode": "explicit"})) == wire,
+        "noncanonical parent",
+    )
+    return result
+
+
 def checked(public, profile, draw, *, reference=None):
-    require(BY_KEY.get(draw.key) == draw, "unassigned choice")
-    if draw == PILOT:
+    require(BY_KEY.get(draw.key) == draw or draw == A1, "unassigned choice")
+    if draw in (PILOT, A1):
         require(public == pilot() and profile == "curious", "unexpected pilot")
     req = design.request(public, profile, draw)
     old = provider.encode(req, draw, "generate")
@@ -114,4 +141,6 @@ def checked(public, profile, draw, *, reference=None):
     )
     wire = encode(req)
     require(wire == canonical(dict(expected, stream=True)), "transport drift")
+    del expected["prompt_cache_options"]
+    require(provider_cache(wire) == canonical(dict(expected, stream=True)), "A1 transport drift")
     return req, wire

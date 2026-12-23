@@ -177,7 +177,7 @@ def echoes(req, reply):
     return result
 
 
-def finish(req, reply, deltas, done_text, count):
+def finish(req, reply, deltas, done_text, count, provider_cache):
     if reply.get("error"):
         return failure(200, reply)
     info = dict(
@@ -186,6 +186,10 @@ def finish(req, reply, deltas, done_text, count):
         usage=counters(reply.get("usage")),
         echo=echoes(req, reply),
     )
+    if provider_cache:
+        info["echo"].pop("prompt_cache_options.mode")
+        mode = (reply.get("prompt_cache_options") or {}).get("mode")
+        info["cache_mode"] = mode if mode in ("implicit", "explicit") else "unknown"
     model = reply.get("model")
     if isinstance(model, str) and re.fullmatch(r"gpt-[a-z0-9.\-]{1,50}", model):
         info["model"] = model
@@ -223,7 +227,7 @@ def finish(req, reply, deltas, done_text, count):
     return dict(info, fault=None)
 
 
-def parse(req, body):
+def parse(req, body, *, provider_cache=False):
     """Parse only after a clean transport EOF. A second terminal or a late error vetoes input."""
     final = done_text = None
     deltas = []
@@ -288,6 +292,6 @@ def parse(req, body):
             ):
                 return {"fault": "unexpected-event"}
         require(final is not None, "missing terminal")
-        return finish(req, final, deltas, done_text, count)
+        return finish(req, final, deltas, done_text, count, provider_cache)
     except (Refused, ValueError, TypeError, AttributeError, KeyError, RecursionError):
         return {"fault": "malformed-stream"}

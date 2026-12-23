@@ -25,7 +25,20 @@ def run(args):
         study.stop()
         print("Stop recorded. Pending operations cannot be recalled.")
         return 0
-    stages = ("pilot", "silent", "question")
+    if args == ["register-a1"]:
+        from .runtime.budget import Ledger
+        from .runtime.static import WATERMARK
+
+        with study.locked() as (store, old):
+            cloud = authorized(store)
+            require(
+                cloud.account.vault.get(WATERMARK) == {"owner": store.owner, "attempts": 1},
+                "unexpected attempt counter",
+            )
+            Ledger(store).amend()
+            print("A1 registered. First pilot retained.", Ledger(store).summary())
+        return 0
+    stages = ("pilot", "silent", "question", "isolate", "live")
     if len(args) == 2 and args[1] == "--use-plan" and args[0] in stages:
         from . import panel
         from . import stages as blocks
@@ -37,7 +50,42 @@ def run(args):
             space = study.Capacity(store)
             cloud = authorized(store)
             with panel.stop_panel(store, args[0]):
-                blocks.run(store, old, space, cloud, args[0])
+                if args[0] in ("isolate", "live"):
+                    from . import lives
+
+                    launch = lives.isolate if args[0] == "isolate" else lives.run
+                    launch(store, old, space, cloud)
+                else:
+                    blocks.run(store, old, space, cloud, args[0])
+        return 0
+    if len(args) == 1 and args[0] in ("answers", "compare", "visible", "report", "verify"):
+        from player_sim.storage import canonical
+
+        from . import analysis, fixed_review
+
+        with study.inspect() as (store, old):
+            action = {
+                "answers": fixed_review.masked,
+                "compare": fixed_review.compare,
+                "visible": lambda s, _: analysis.visible(s),
+                "report": analysis.compare_lives,
+                "verify": analysis.verify,
+            }[args[0]]
+            print(canonical(action(store, old)).decode())
+        return 0
+    if args in (["grade"], ["join"]) or (len(args) == 2 and args[0] == "observe"):
+        from . import analysis, fixed_review, stream
+
+        with study.locked() as (store, old):
+            space = study.Capacity(store)
+            if args == ["join"]:
+                print(analysis.join(store, space))
+            else:
+                data = stream.decode(sys.stdin.buffer.read(65537))
+                if args[0] == "observe":
+                    print(analysis.observe(store, space, args[1], data))
+                else:
+                    print("Graded", fixed_review.grade(store, old, space, data))
         return 0
     if args == ["status"]:
         from .runtime.budget import Ledger
@@ -57,7 +105,9 @@ def run(args):
         return 0
     if args not in (["enroll"], ["connect"], ["catalog"], ["disconnect"]):
         print(
-            "Usage: python3 -I -B run_subscription.py parity|enroll|connect|catalog|stop|disconnect|status or pilot|silent|question --use-plan"
+            "Use parity, verify, status, enroll, connect, catalog, stop, disconnect, "
+            "answers, grade, compare, visible, observe CODE, join, report "
+            "or pilot|silent|question|isolate|live --use-plan."
         )
         return 2
     require(sys.platform == "darwin", "recording Mac required")

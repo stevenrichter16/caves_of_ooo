@@ -93,7 +93,7 @@ class DryRun(unittest.TestCase):
             game.assert_not_called()
             build.assert_not_called()
             paid.assert_not_called()
-        self.cloud.generate.assert_called_once_with(self.req, self.wire, 90)
+        self.cloud.generate.assert_called_once_with(self.req, self.wire, 90, provider_cache=False)
         book = budget.Ledger(self.store)
         self.assertEqual(book.replay(plan.PILOT, self.req, self.wire)["action"], tap("B"))
         self.assertEqual(book.summary()["attempts"], 1)
@@ -109,6 +109,65 @@ class DryRun(unittest.TestCase):
             self.pilot()
         self.cloud.generate.assert_called_once()
         self.assertEqual(self.vault[static.WATERMARK]["attempts"], 1)
+        with self.assertRaises(Refused):
+            self.book.amend()
+
+    def test_a1_omits_only_cache_after_exact_failure(self):
+        import json
+
+        with self.assertRaises(Refused):
+            self.book.amend()
+        self.cloud.generate.return_value = {
+            "fault": "request",
+            "status": 400,
+            "param": "prompt_cache_options",
+            "code": None,
+        }
+        first = self.pilot()
+        self.book.amend()
+        with self.assertRaises(Refused):
+            self.book.amend()
+        self.assertEqual(self.book.replay(plan.PILOT, self.req, self.wire), first)
+        self.cloud.generate.return_value = success(self.req)
+        with patch.object(stages, "baseline", return_value={}), redirect_stdout(io.StringIO()):
+            stages.run(self.store, None, self.space, self.cloud, "pilot")
+        self.assertEqual(self.cloud.generate.call_count, 2)
+        sent = self.cloud.generate.call_args.args[1]
+        parent = json.loads(self.wire)
+        self.assertEqual(parent.pop("prompt_cache_options"), {"mode": "explicit"})
+        self.assertEqual(canonical(parent), sent)
+        restored = budget.Ledger(self.store)
+        self.assertEqual(restored.replay(plan.PILOT, self.req, self.wire), first)
+        self.assertEqual(restored.replay(plan.A1, self.req, self.wire)["wire"], digest(sent))
+        self.assertEqual(restored.summary()["attempts"], 2)
+        self.assertEqual(restored.summary()["failed"], 1)
+        self.assertEqual(self.vault[static.WATERMARK]["attempts"], 2)
+        self.assertEqual(stages.audited(restored, None, {}, "pilot")["count"], 1)
+
+    def test_a1_budget_and_step_caps(self):
+        self.assertEqual(len(plan.AMENDED), 194)
+        self.assertEqual(plan.AMENDED[:2], (plan.PILOT, plan.A1))
+        for n, d in enumerate(plan.AMENDED[1:], 1):
+            budget.validate_order(plan.AMENDED[:n], d, amended=True)
+        for arm in ("E", "F"):
+            with self.assertRaises(Refused):
+                budget.validate_order(
+                    plan.AMENDED[: plan.AMENDED.index(plan.LIVES[arm][-2]) + 1],
+                    plan.LIVES[arm][-1],
+                    amended=True,
+                )
+
+    def test_a1_rejects_other_faults(self):
+        self.cloud.generate.return_value = {
+            "fault": "request",
+            "status": 400,
+            "param": "service_tier",
+        }
+        self.pilot()
+        with self.assertRaises(Refused):
+            self.book.amend()
+        with self.assertRaises(network.Halt):
+            self.book.ready()
 
     def test_crash_before_receipt(self):
         self.runner.reserve(plan.PILOT, self.req, self.wire)
@@ -135,7 +194,7 @@ class DryRun(unittest.TestCase):
         self.cloud.generate.assert_not_called()
 
     def test_stop_during_inference(self):
-        def halt(*args):
+        def halt(*args, **kwargs):
             study.stop(self.store.home)
             return success(self.req)
 
