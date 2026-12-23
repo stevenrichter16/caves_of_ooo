@@ -339,3 +339,49 @@ class Matrix(unittest.TestCase):
             with self.assertRaises(Refused):
                 store.validate_time(dict(wall=wall, ticks=ticks))
         self.assertEqual(store.definition()["limits"]["seconds"], 14400)
+
+
+class Amended(unittest.TestCase):
+    def test_time_and_trials_carry_forward(self):
+        from starter_b.lab import continuation
+
+        policy = continuation.matrix()
+        self.assertEqual(policy["ceiling"], 56)
+        self.assertEqual(policy["inherited_starts"], 3)
+        self.assertEqual(sum(map(len, policy["series"].values())) + 3, 56)
+        self.assertNotIn("render-check", policy["series"])
+        self.assertEqual(policy["requests"], 0)
+        self.assertEqual(continuation.Evidence.prior_attempts, 3)
+
+    def test_exact_observed_delay_outlives_short_horizon(self):
+        from starter_b.lab import continuation
+
+        for policy, expected in ((operations.SAMPLE, 18), (continuation.OBSERVATION, 32)):
+            window = watch.Window(policy, "", validator=lambda *args, **kwargs: None)
+            for i in range(50):
+                state = {
+                    "tree": "fixed",
+                    "pref": dict(fields={}, sha="same", inode=1, ctime=1 if i <= 18 else 2),
+                }
+                if window.feed(i, state):
+                    break
+            result = window.finish()
+            self.assertEqual(result["seconds"], expected)
+            self.assertEqual(len(result["changes"]), int(expected == 32))
+
+    def test_refuse_cumulative_budget_or_stop(self):
+        from starter_b.lab import continuation
+
+        st = object.__new__(continuation.Evidence)
+        st.enrollment = dict(matrix=continuation.matrix())
+        st.journal = lambda _: SimpleNamespace(
+            items=[dict(kind="begin", data=dict(unit="isolation"))]
+        )
+        st.running = lambda: None
+        with self.assertRaisesRegex(Refused, "cumulative"):
+            st.admit_launch("isolation", ["1-A"], None, [None] * 53)
+        st.first = dict(wall=time.time() - 14401, ticks=time.monotonic())
+        with self.assertRaises(Refused):
+            st.admit_launch("isolation", ["1-A"], None, [])
+        with self.assertRaises(Refused):
+            st.admit_launch("render-check", ["render1-w1"], None, [])

@@ -32,44 +32,60 @@ def boot(args):
         "action",
         nargs="?",
         default="plan",
-        choices=("plan", "status", "register", "observe", "stop", "verify", "report"),
+        choices=(
+            "plan",
+            "status",
+            "incident",
+            "retire-incident",
+            "measure",
+            "stop",
+            "verify",
+            "report",
+        ),
     )
     parser.add_argument("--launch", action="store_true")
+    parser.add_argument("--verified", action="store_true")
     parser.add_argument("--offline", action="store_true")
     options = parser.parse_args(args)
-    if options.action in ("plan", "status", "verify", "report"):
+    if options.action in ("plan", "status", "verify", "report", "incident"):
         sys.addaudithook(readonly)
     if options.action == "stop":
         sys.addaudithook(protect)
     if (
-        options.launch != (options.action == "observe")
+        options.launch != (options.action == "measure")
+        or options.verified != (options.action == "retire-incident")
         or options.offline
-        and options.action in ("register", "observe")
+        and options.action in ("retire-incident", "measure")
     ):
         parser.error("launch flag only and always for an approved observation")
-    from starter_b.lab import operations, runner, store
+    from starter_b.lab import continuation, incident, operations, runner, store
 
     if options.action == "plan":
-        data = store.definition()
+        data = dict(original=store.definition(), continued=continuation.matrix())
     elif options.action == "stop":
         store.stop()
         data = dict(stop=True)
     else:
         with store.opened(
-            enroll=options.action == "register",
-            readonly=options.action not in ("register", "observe"),
+            readonly=options.action not in ("retire-incident", "measure"),
         ) as st:
-            if options.action == "register":
-                store.Capacity(st).check("initial", 32 * (1 << 20))
-            if options.action == "observe":
-                runner.execute(st, operations.OBSERVE)
-            if options.action in ("verify", "report"):
-                runner.audit(st)
-            data = runner.status(st)
-            if options.action == "report":
-                from starter_b.lab import report
+            if options.action == "incident":
+                data = incident.reference(st)
+            elif options.action == "retire-incident":
+                data = incident.retire_products(st)
+            elif options.action == "status" and not (st.home / continuation.FILENAME).exists():
+                data = runner.status(st)
+            else:
+                work = continuation.Evidence(st, begin=options.action == "measure")
+                if options.action == "measure":
+                    runner.execute(work, operations.OBSERVE)
+                if options.action in ("verify", "report"):
+                    runner.audit(work)
+                data = runner.status(work)
+                if options.action == "report":
+                    from starter_b.lab import report
 
-                data = report.summary(st)
+                    data = report.summary(work)
     print(json.dumps(data, indent=2, sort_keys=True))
 
 

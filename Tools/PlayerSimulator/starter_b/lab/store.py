@@ -139,6 +139,11 @@ class Lab(Store):
 
 
 class Capacity(archive.Capacity):
+    def __init__(self, st):
+        super().__init__(st)
+        if hasattr(st, "inactive_domains"):
+            self.external.update(st.inactive_domains())
+
     def phase(self, label, *, builds, evidence, overhead=256 * space.MIB):
         require(
             not self.known

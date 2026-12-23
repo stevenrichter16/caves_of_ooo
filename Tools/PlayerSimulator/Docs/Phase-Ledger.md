@@ -1,3 +1,11 @@
+# Campaign 2 · C2.19 · First delayed writes and a rejected seal
+
+Direct observation confirmed delayed saved-game IDs in two games with no subsequent launch. A separate ctime-only change on the second file after 18.673 seconds caused a safety stop during the third diagnostic. All original measured bytes match for that sibling. Two negative-result reconstructions agree. 25 shutdown tests passed, including aggregate launch enforcement and the longer observed delay. No Astra use.
+
+Keep the rejection permanent. After the original diagnostic products pass inspection and retirement, use [the amended diagnostic matrix](Docs/Campaign-2-B-Audit.md) for fresh measurements. Same 16:23:45 UTC clock, owner and stop. Three starts already consumed, 53 newly assigned. Starter A remains closed and B remains gated.
+
+Verified predecessor on `origin/feature/player-simulator` at `79bfe93edfb1323ca5c0f46871647599f8abd5c5`. [Audit](Campaign-2-B-Audit.md).
+
 # Campaign 2 · C2.18 · Prospective shutdown matrix
 
 Registered the [diagnostic protocol](Docs/Campaign-2-B-Audit.md) in source. The launcher owns a new root, durable launch reservations, a dual clock, typed preference samples and full support-tree checks. Complete transactions require independent file playback and a post-seal check. The 22 new synthetic tests and 87 existing Campaign 2 tests passed. Rechecked the 14 A final receipts against 11 original domains without changing any. No new live study or requests.

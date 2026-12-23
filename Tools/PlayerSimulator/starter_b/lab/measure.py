@@ -50,8 +50,8 @@ def run_group(guard, st, folder, jobs, apps, delay):
     return {r.name: dict(tree=tree_hash(r), setup=file_hash(r / "setup.json")) for r in runs}
 
 
-def execute(st, space, unit, folder, apps):
-    guard = shutdown.Guard(engine, st, space, unit, operations.SAMPLE)
+def execute(st, space, unit, folder, apps, policy):
+    guard = shutdown.Guard(engine, st, space, unit, policy)
     jobs = operations.UNITS[unit]
     results = {}
     for i in range(0, len(jobs), 2):

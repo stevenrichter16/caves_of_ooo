@@ -62,7 +62,7 @@ def order(st, names):
 
 def policy(st, unit):
     if unit in operations.OBSERVE:
-        return operations.SAMPLE
+        return st.observation
     from . import validation
 
     return validation.policy(st)
@@ -180,7 +180,7 @@ def collect(st, space, unit):
         space.phase(unit, builds=n, evidence=384 * MIB)
         folder, apps = launcher.create(st, space, unit, n)
     if unit in ("samples", "gaps"):
-        return measure.execute(st, space, unit, folder, apps)
+        return measure.execute(st, space, unit, folder, apps, selected)
     with guard.install():
         if unit == "cycles":
             from . import validation
@@ -252,7 +252,8 @@ def status(st):
     return dict(
         study=plan.STUDY,
         requests=0,
-        launched_or_reserved=spent,
+        launched_or_reserved=spent + getattr(st, "prior_attempts", 0),
+        prior_rejected=getattr(st, "prior_attempts", 0),
         sealed=finished,
         checks=sum(e["kind"] == "checked" for e in logbook.items),
         approved=plan.LIMITS["launches"],
@@ -261,7 +262,9 @@ def status(st):
         spent_seconds=max(time.time() - st.first["wall"], time.monotonic() - st.first["ticks"])
         if st.first
         else 0,
-        peak=max((e["data"]["used"] for e in readings), default=0),
+        peak=max(
+            getattr(st, "prior_peak", 0), max((e["data"]["used"] for e in readings), default=0)
+        ),
         measured=readings[-1]["data"]["used"] if readings else 0,
         retired=[e["data"]["unit"] for e in st.journal("cleanup").items if e["kind"] == "retired"],
     )

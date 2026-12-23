@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.19 · First delayed writes and a rejected seal
+
+`python3 -I -B run_shutdown.py incident --offline` verifies the three failed-leg starts. The [audit](Docs/Campaign-2-B-Audit.md) records the observed timing, preserved failure, and bound continuation.
+
 ### C2.18 · Prospective shutdown matrix
 
 `python3 -I -B run_shutdown.py plan --offline` lists the [finite investigation](Docs/Campaign-2-B-Audit.md). The diagnostic reader and tests require no account or running game.

@@ -44,3 +44,19 @@ python3 -I -B run_shutdown.py observe --launch
 ```
 
 Use `python3 -I -B run_shutdown.py stop` to signal the diagnostic owner stop. Use `status`, `verify` and `report` with `--offline` between operations. They never start a game. A completed unit requires a source reconstruction before, during and after manifest-limited retirement. Keep the original incident and its disputed export outside this inventory.
+
+## Observation amendment following a distinct failure
+
+Diagnostic clock started 16:23:45 UTC on December 23 at `79bfe93edfb1323ca5c0f46871647599f8abd5c5`. Three starts count, including the interrupted third. The initial qualification **failed** at 16:37:38. Both original saves returned successful receipts. LastGameID appeared in a newly replaced plist by 1.641 and 3.876 seconds respectively with no later player running. Their file modification times were 1.553 and 3.676 seconds after the launcher observed exit. First file status time (ctime) then changed by 6.729 seconds. Second file status time changed at +18.673, 14.997 seconds after its content write and during the cold return to the first product. The strict, newly added ctime check stopped before third-exit sampling. No subsequent game in this export.
+
+The protected second file retained identical inode, mode, length, mtime, typed settings and byte digest. The support inventory and saved files also match. This is a metadata-only failure, distinct from A's sibling byte change. No basis for treating this status time as a second content write or for naming a process. Read-only inspection showed com.apple.macl and com.apple.quarantine on both preference files. Across the 11 A files, ctime trailed mtime by approximately 5 seconds on three and 15 seconds on five. Two targeted unified-log queries found no cfprefsd entries naming these new domains or preference writes under those two identifiers in the post-exit windows. The lack of such entries is inconclusive. No elevation, flushing or settings changes.
+
+[The negative-result reader](../starter_b/lab/incident.py) rechecks the exact failed comparison, complete two series, all three process journals, eight taps, 17 batches, two original snapshots, single cold resume and no missing build consumers. It cannot issue a passing isolation proof. Two independent reads agreed on `03d2a733b0e3a175cb2fecfa63c4e65e3683bfad95fe93e793e4efe8bd60e468`. The third state's digest only attests to the inspection after the interruption. Preserve all three records, both preference and save domains, and the unresolved reservation. Only the two new generated products and related verified disposable artifacts may retire after source and consumer checks and identical staged verification. This has no path to the retained A export.
+
+Before further execution, amend the diagnostic matrix to three spent starts plus 53 assigned fresh starts, maximum 56. Drop the six conditional runs. Keep the clock, owner, stop, root, zero requests, 60-launch outer limit and the original rejection. New measurement journals bind the immutable failed history, the removal receipts and the inherited spending. No failed identity is reused. Extend measurement to 32 seconds minimum, 10 seconds of continuous stability and 60 seconds maximum, including status timestamps. This keeps a margin above the longer status change and preserves the strict detector. Re-evaluate the policy on all collected samples. The initial intake commands above are now historical only.
+
+```sh
+python3 -I -B run_shutdown.py incident --offline
+python3 -I -B run_shutdown.py retire-incident --verified
+python3 -I -B run_shutdown.py measure --launch
+```
