@@ -52,14 +52,20 @@ console.log("Campaign 2 viewer passed boundaries, empty, early exit and alternat
 
 // On the recording Mac, exercise only the checked-in template with the local
 // card data. Never run executable markup from the evidence directory.
-if (process.argv.includes("--stop-index")) {
+const interruptedB=process.argv.includes("--starter-b-index");
+if (process.argv.includes("--stop-index") || interruptedB) {
+  const study=interruptedB?"c2-b":"c2-a";
   const root = path.join(require("node:os").homedir(), "coo-verification");
   for(const mode of ["visible","joined"]) {
-    const file = path.join(root, "c2-a-review", mode+".html");
+    const file = path.join(root, study+"-review", mode+".html");
     const body = fs.readFileSync(file, "utf8");
     const records = JSON.parse(body.split('<script id="dataset" type="application/json">')[1].split("</script>")[0]);
     const visible = mode==="visible";
-    assert.equal(Object.keys(records).length,visible?14:15);
+    assert.equal(Object.keys(records).length,interruptedB?2:(visible?14:15));
+    if(interruptedB){
+      assert.deepEqual(Object.values(records).map(cards=>cards.length).sort((a,b)=>a-b),[70,100]);
+      if(!visible) assert.equal(records["w1-limited"][69].detail.fault,"auth-unavailable");
+    }
     ui.dataset.textContent=JSON.stringify(records);
     location.hash="";
     ui.origin.replaceChildren();
@@ -79,7 +85,8 @@ if (process.argv.includes("--stop-index")) {
         for (const pic of ui.gallery.children) {
           const src=pic.children[1].src;
           const target=path.resolve(path.dirname(file),src);
-          assert.ok(target.startsWith(path.join(root,"c2-a")+path.sep));
+          assert.ok(target.startsWith(path.join(root,study)+path.sep));
+          if (visible && interruptedB) assert.equal(path.dirname(target),path.join(root,study,"blobs"));
           assert.equal(fs.realpathSync(target),target);
           assert.ok(src.endsWith(".png") && fs.statSync(target).isFile());
           images++;
@@ -91,7 +98,7 @@ if (process.argv.includes("--stop-index")) {
       assert.equal(ui.gallery.children.length,0);
       assert.equal(ui.detail.textContent,"");
     }
-    assert.equal(steps,visible?82:83);
+    assert.equal(steps,interruptedB?170:(visible?82:83));
     console.log(mode, steps, "steps and", images, "private image links passed");
   }
 }

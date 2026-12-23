@@ -1,5 +1,7 @@
 # Shutdown diagnostics and Starter B
 
+**Closed 23 December 2026.** See [the interruption record](#starter-b-closed). All launch, enrollment, collection and publication commands below are historical. The only permitted review of the partial B archive is offline. No retry or retirement.
+
 [New authorization](Campaign-2-Starter-B-Authorization.md) · [Original stop](Campaign-2-Stop.md) · [Unchanged scoring](Campaign-2-Starter-A.md)
 
 Fetched the branch again at `74f6f1d6c728225d1ac5699582d75179db848825`. No remote divergence. Reconciled the conventions, handoff, interruption, audit, scoring and Phase 3 guide before starting. The new authorization covers a separate zero-request investigation followed conditionally by one new Astra grant. No part of the 498 unfilled A slots carries over. Starter A and its fourth export stay immutable.
@@ -154,3 +156,41 @@ Select only the fresh cue records and seal the two measured half-open rectangles
 After a verifiable closure use `verify --offline`, then `publish --study starter-b --first-reading`, review the visible materials and use `observe --study starter-b --seal` with the private JSON on standard input. Only then `join --study starter-b --publish`, `verify --offline` and `report --offline`. Record missing evidence explicitly. The read-only path never dispatches, reconnects or reopens a grant.
 
 Before enrollment the offline suite passed 399 tests including the 13 new order, exclusion, release and separation checks. The replay UI and two process checks passed. Both historical recording checks and the six-way verifier passed. The prior subscription ledger still showed 199 closed attempts, 592,532 known tokens and no outstanding request. The parity check recovered 80 input and body pairs for each earlier arm, 34 fixed cases and 29 common silent choices. The interrupted A reader and full diagnostic replay are also required inside the enrollment gate before creation of a new grant.
+
+## Starter B closed
+
+The pushed [prospective protocol](Campaign-2-Starter-B-Protocol.md) and the verified code at `5c73c25fb6579dedf65c9291562a818984af794f` governed collection. Enrollment succeeded once. The first saved-session preflight at 18:28:29 UTC renewed the existing connection. The second reused it. Both verified availability without a browser or manual sign-in. The one synthetic compatibility pilot succeeded. Five alternating isolation launches and all four world witnesses passed their ownership and integrity checks. The two source worlds were distinct. Both witness comparisons had image differences. Both W1 players therefore ran under the registered exploratory permission. No paired difference can be estimated.
+
+At 19:39:29 UTC on December 23 the 70th limited-view request in W1 returned HTTP 503 with `subscription_sharing_user_unavailable`. [OpenAI's error reference](https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery) describes temporary unavailability of user or workspace information. This response establishes neither exhausted allowance nor revoked consent. The simulator stopped and closed B. No credential change, reconnect, retry, replacement, new grant or late task. All 328 unfilled slots expired.
+
+| Purpose | Assigned | Attempted | Verified responses | Delivered decisions | Known tokens |
+|---|---:|---:|---:|---:|---:|
+| Compatibility, synthetic | 1 | 1 | 1 | 0 | 3,046 |
+| W1 full | 100 | 100 | 100 | 100 | 305,421 |
+| W1 limited | 100 | 70 | 69 | 69 | 210,222 |
+| W2 limited | 100 | 0 | 0 | 0 | 0 |
+| W2 full | 100 | 0 | 0 | 0 | 0 |
+| Silent notice and separate change | 16 + 16 | 0 | 0 | 0 | 0 |
+| First look, Focus and Examine | 30 | 0 | 0 | 0 | 0 |
+| Timing and habit | 36 | 0 | 0 | 0 | 0 |
+| **Total** | **499** | **171** | **170** | **169** | **518,689** |
+
+The last failed attempt has unknown usage. The 169 deliveries comprise 166 physical taps and three voluntary pauses. No API or additional credit spending. The weekly percentage and any change in it are unknown. There is no usage reading after a completed pair.
+
+### Interrupted verification
+
+Thirteen clean process exits across ten applications. Twelve stability releases. The last process produced a shutdown receipt and one observation at +0.033 s. The live capacity check consults the grant guard. The fault prevented the rest of the observation period and final release. The retained domain still agreed exactly when rechecked. This cannot establish six continuous quiet seconds, minimum elapsed time, or the missing final sibling check. No post hoc seal or retirement. Preserve both A and B fourth exports. The standard `run_starter_b.py verify --offline` correctly refused the unfinished record.
+
+[This restricted reader](../Review/b_interruption.py) pins the journal heads, interrupted tree, single sample and exact attempted prefix. It rebuilds the previous three retirements against their recorded shutdown history, then checks the twelfth release and the open reservation separately. It reconstructs the handoffs, fresh-world proofs, public packets, recorded answers, timing, physical events, saved state and the registered retained build inventory. Its separate recount includes the synthetic pilot, the last withheld action and every successful choice. Repeated replay digest `5f8a7b024b1c53ab998bd261c68e380a3cb05517f0034d266f5ac7a30be440c3`. A positive result applies only to this interruption. The reader must still return `whole_study_verified=false`, `tail_sealed=false`, `remaining=0`.
+
+```sh
+. .local/astra-auth/bin/activate
+python3 -B -m unittest discover -s tests -p 'test_starter_b_stop.py'
+python3 -I -B Review/starter-b.py verify --offline
+python3 -I -B Review/starter-b.py report --offline
+python3 -I -B Review/starter-b.py pages --offline
+node Review/replay-campaign2.cjs --starter-b-index
+node Review/replay-campaign2.cjs --stop-index
+```
+
+On the recording Mac open `~/coo-verification/c2-b-review/visible.html` before `joined.html`. Arrow keys move between views. The last card has no delivered input. The first reading used unlabelled public frames and choices. The builder knew the design, counts, earlier experiments, setup discrepancies and stop. This was an informed review. The reader wrote 31 observations linked to individual steps before joining the investigator images. There were no separate question answers to grade. Four files totaling 818,457 bytes were written once in a private sibling directory. Reconstruction verified the same seal `a887dd25d9e829c366498939db8aaa1591ba40f77509b52d3111aae71a31f90b`. The viewer checked 338 public and 843 joined links, both recordings' boundaries and all earlier A links. Four new fixture tests passed. The review tools cannot interact with the account, game or owner ledger.

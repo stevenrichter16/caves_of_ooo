@@ -1,3 +1,11 @@
+# Campaign 2 · C2.22 · Starter B closed after 169 gameplay decisions
+
+The simulator renewed its saved connection and reused it on the second check. The 171st attempt ended with HTTP 503 during W1 limited. B is permanently closed. The 328 unfilled assignments are unavailable. W1 full delivered 100 decisions, W1 limited delivered 69 including three pauses. The 170 responses used 518,689 known tokens. The failed request has unknown usage. No API or additional credit spend. Both world proofs differed on images. All autonomous play is exploratory. The offline reader reproduced all 12 releases and independently accounted for the unsealed thirteenth exit. It leaves the complete-study check failed. Four new tests and all 1,181 B replay image references passed.
+
+Keep both incomplete fourth exports, the registration and all prior evidence intact. No retry, reconnect, launch, retirement or new enrollment. Review only the surviving evidence offline, report control gaps and stop for independent review. Use `python3 -I -B Review/starter-b.py pages --offline` on this Mac.
+
+Verified predecessor on `origin/feature/player-simulator` at `5c73c25fb6579dedf65c9291562a818984af794f`. [Audit](Campaign-2-B-Audit.md).
+
 # Campaign 2 · C2.21 · Gameplay first, 499 assignments intact
 
 All 32 diagnostic launches accounted for in 7,125.10 seconds with zero inference. The original three-start failure stays closed. The corrected six alternating starts (four cold) and three W1 → W2 pairs passed isolation and independent replay. Zero unexplained changes to sealed domains. Full screenshot proofs matched 0/3 and 1/3. The differences were confined to rendered map pixels. No exact criterion relaxed. The four lives move ahead of every independent control after both world checks. All 499 synthetic request packets reproduced their original digest by ID. The 500th request was denied. 399 offline tests and two process checks passed.

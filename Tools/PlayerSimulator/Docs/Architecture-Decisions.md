@@ -291,3 +291,7 @@ Bound stabilization from the last observed change instead of indefinitely extend
 ## C2.21 · Gameplay first, 499 assignments intact
 
 Regroup the ten disposable witnesses by purpose in two exports with separate application identities. Both world proofs precede the four counterbalanced autonomous lives. Keep every named job and request, setting, limit and within-block order. This removes six irrelevant starts and one build wait from the path to gameplay without adding work overall. A fresh arm can run as exploratory when all eligibility and non-image checks agree but a rendered hash differs. It keeps the mismatch, original controls and exact replay. No mismatched pair can score. The observed small map differences do not establish their cause. Seal all grants independently and charge retained diagnostic storage on each forecast.
+
+## C2.22 · Starter B closed after 169 gameplay decisions
+
+An interrupted owner ledger remains immutable. Admit exactly the original halt, evidence tree, usage prefix and retained products to a read-only review. Report the twelve verified releases separately from the thirteenth reservation. Neither an unchanged later file nor a game process exiting cleanly can replace a missing live observation window. A separate, write-once local review references existing pictures, binds the informed first reading before joining results and provides no owner functions.

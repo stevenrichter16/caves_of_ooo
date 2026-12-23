@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.22 · Starter B closed after 169 gameplay decisions
+
+**B is closed.** No live action or cleanup. From this directory on the recording Mac use `. .local/astra-auth/bin/activate`, `python3 -I -B Review/starter-b.py pages --offline`, then `node Review/replay-campaign2.cjs --starter-b-index`. See [the interruption and reproduction commands](Docs/Campaign-2-B-Audit.md#starter-b-closed). Open `~/coo-verification/c2-b-review/visible.html` first, then `joined.html`.
+
 ### C2.21 · Gameplay first, 499 assignments intact
 
 From the simulator directory use `. .local/astra-auth/bin/activate` on the recording Mac. `python3 -I -B run_starter_b.py plan --dry-run` shows the 499 assigned slots by block. `python3 -I -B run_starter_b.py rehearse --fixture synthetic --offline` exercises them without a game, account or network. Use the [prospective protocol](Docs/Campaign-2-Starter-B-Protocol.md) and [audit](Docs/Campaign-2-B-Audit.md) for scope, one-time owner steps and offline checks. All shutdown diagnostics are complete.

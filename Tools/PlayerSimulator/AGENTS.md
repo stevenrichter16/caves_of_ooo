@@ -1,6 +1,8 @@
 # Player simulator conventions
 
-**Starter B · gameplay first.** Use the [prospective protocol](Docs/Campaign-2-Starter-B-Protocol.md) and [single-use procedure](Docs/Campaign-2-B-Audit.md#registration-and-use). The diagnostic clock closed after 32 launches. Run no further diagnostics or repeated stages. Preserve all ten previous witness measurements and the three new pairs. The enrolled revision stays fixed through collection. Check only accounting, safety and registered setup until the visible-first review. Use `run_starter_b.py` exclusively for B. Keep every archive and stop, including A, intact.
+**Starter B is closed.** The [interruption record](Docs/Campaign-2-B-Audit.md#starter-b-closed) supersedes all launch and enrollment instructions below. One pilot and 170 gameplay requests spent, including a service failure. The 328 unfilled assignments are unavailable. No retry, reconnect, new grant, live game, diagnostic launch or retirement. Preserve both fourth exports, all archives and saves, registration and the incomplete exit. Never turn a later inspection into a missing live seal. Keep pinned files frozen. Use `python3 -I -B Review/starter-b.py pages --offline` for this interrupted record only. Keep local recordings, notices and credentials private.
+
+## Prior Starter B instructions
 
 **Revised scope.** [Steven’s revision](Docs/Campaign-2-Starter-B-Revision.md) supersedes the previous repetitions. The original 20 launches count. Validate three A/B cycles including cold returns and three full witness pairs. Integrate the remaining controls in B. Preserve the approved 499 slot identities. Prioritize the four lives immediately after both worlds and their scripted witnesses, as subsequently requested. Freeze and rehearse that order prospectively. A divergent rendered exposure never enters a paired estimate.
 
