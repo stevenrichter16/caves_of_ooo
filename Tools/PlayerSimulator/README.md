@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.02 · Protected grant, storage and stop
+
+Check idle status with `python3 -I -B run_campaign2.py status --offline`. During active work the independent command `python3 -I -B run_campaign2.py stop --study starter-a` permanently stops new work. See [interruption handling](Docs/Campaign-2-Audit.md#grant-and-interruption).
+
 ### C2.01 · Historical integrity and returning account
 
 See [Campaign 2](Docs/Campaign-2-Audit.md) for the authorization and returning sign-in design. Run `python3 -I -B run_campaign2.py` for a dry plan or `python3 -I -B run_campaign2.py doctor --offline`. The first checkpoint has no live command. Historical sections below apply to their original studies.

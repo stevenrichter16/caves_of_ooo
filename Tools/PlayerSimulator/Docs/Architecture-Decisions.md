@@ -211,3 +211,7 @@ An exploratory pixel check compares two central bands in the observed dialogue l
 ## C2.01 · Historical integrity and returning account
 
 Read only the simulator's verified selection and bind it to the existing host, issued client and subject. Use the simulator-specific vault for the active selection, separate from attempts. A missing host, identity conflict or uncertain rotation cannot trigger registration. Preserve the original 80-step planner and introduce separate, one-use assignments for longer lives. Reuse A1 without sending history from any prior study.
+
+## C2.02 · Protected grant, storage and stop
+
+Bind every reservation to the same parent watermark even across processes. Sync the local intent first, then update and verify the separate protected counter. A mismatch wastes capacity and stops dispatch. Keep the stop flag independent of the runner lease and reject lock replacement. Account telemetry is optional and isolated from the authorization path.

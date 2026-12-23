@@ -41,3 +41,12 @@ Checked the [sign-in flow](https://developers.openai.com/siwc/token-sharing-open
 | Checkpoint | Remote commit verified before continuing |
 |---|---|
 | Activation | `8aa618ed9fb83d39240fbae17fd59d488278924f` |
+| C2.01 | `7457d64c39b853e2ee8268171eb9da5c19d29487` |
+
+## Grant and interruption
+
+The four original locks open read-only, in order. Account, parent grant, short study root and assignment lease follow. `python3 -I -B run_campaign2.py status --study starter-a --offline` uses those locks for a consistent idle snapshot. It cannot attest Keychain state. During active work use the printed loopback address with its stop button, or from the installed environment use `python3 -I -B run_campaign2.py stop --study starter-a` without waiting for any lease. The stop file is permanent. A request already sent remains spent. The controller cannot sign in or submit work through that page.
+
+The parent watermark in the simulator Keychain binds the enrollment, cap, study, first time and journal head. An unmatched intent, removed ledger, lost watermark, stale owner or interrupted publication prevents further dispatch. Unknown costs stay unknown. The 2,500,000 known-token monitor and 20,000 per operation threshold stop further activity. Neither is a remote generation cap. A success without total usage stops the study. The price ceiling remains zero.
+
+Before new work reserve 25 GiB free plus 2 GiB shutdown on each volume after forecast growth. Peak admission includes the optional environment, private roots and newly created domains. Retain no more than 6 GiB. Never use a synthetic volume estimate outside fixture tests.

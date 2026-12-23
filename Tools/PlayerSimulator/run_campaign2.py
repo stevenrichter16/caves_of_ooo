@@ -55,7 +55,7 @@ def boot(args):
             del os.environ[k]
     sys.tracebacklimit = 0
     sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
-    sys.addaudithook(readonly)
+    sys.addaudithook(protect if args[:1] == ["stop"] else readonly)
     from campaign2 import cli
     from subscription.network import Halt
 

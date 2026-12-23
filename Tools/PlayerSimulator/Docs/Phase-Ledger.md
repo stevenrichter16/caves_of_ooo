@@ -1,3 +1,11 @@
+# Campaign 2 · C2.02 · Protected grant, storage and stop
+
+All 19 Campaign 2 tests passed. The synthetic parent grant accepted 499 assignments and refused a 500th, a new owner, a lost counter, a torn journal and a restart after closure. Checked two independent fixture roots, both directions of lock contention, private frame deduplication, quota, unknown usage, clock and retention limits. No account check, build or generation.
+
+Next bind the allowed input projections and response schemas, then audit historical timing. Live work remains gated by the whole rehearsal.
+
+Verified predecessor on `origin/feature/player-simulator` at `7457d64c39b853e2ee8268171eb9da5c19d29487`. [Audit](Campaign-2-Audit.md).
+
 # Campaign 2 · C2.01 · Historical integrity and returning account
 
 Steven authorized one Starter A with at most 499 subscription attempts, $0 API and no credits. He confirmed the simulator cap at 10% or less. Offline work only so far. All 268 existing tests, ten fixture checks, the replay UI, 60 subscription tests and the historical sequence passed. The historical audit verified 160 inputs and bodies, 34 fixed registrations and 29/29 comparable choices. Closed at 199 attempts, four failed pilots, 195 valid, zero outstanding, 592,532 known tokens including 496,317 in play. Failed usage remains unknown. Eight new tests passed, including clean-process reuse, concurrent renewal, denied access, scope loss, interrupted rotation and the 80/81/100 boundary.
