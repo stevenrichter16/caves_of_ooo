@@ -1,3 +1,11 @@
+# Campaign 2 · C2.04 · Historical timing and negative controls
+
+The informed V2 audit read all 26 eligible dialogue inputs. Changed functions appeared on 6/14 plan Enter, 3/5 API Enter and 4/4 letter shortcuts. Other eligible keys were stable. Consumption and silent intent are unknown. Independently expanded 480 published deliveries and confirmed their first divergence at 10. Down and each Astra wording had six broad matches in seven contexts, all failed the strict screen. Two offline runs agreed on the private table and playback hashes. All 32 Campaign 2 tests passed.
+
+Preparation B retrospective passed, live timing still pending. Implement isolated checkpoint restoration, passive timing, native capture and controlled world preparation before live work. Keep the existing informed check separate from any independent observer.
+
+[Protocol and commands](Docs/Campaign-2-Audit.md) · [Ledger](Docs/Phase-Ledger.md). Earlier handoffs below retain the status at each earlier checkpoint.
+
 # Campaign 2 · C2.03 · Public views and action contracts
 
 All 29 Campaign 2 tests and 60 subscription regressions passed. Synthetic full-frame requests matched A1 bytes at 1, 80, 81 and 100. The former 80-step assignment cap still rejects 81. Verified clean-stream validation, negative responses, metered failures, interrupted intent, repeated taps, queue length, optional declarations, masked views, scrolling and sparse synthetic motion. No live operations.

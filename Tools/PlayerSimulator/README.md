@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.04 · Historical timing and negative controls
+
+Run `python3 -I -B run_campaign2.py history --offline` only with the original closed stores. The [retrospective](Docs/Campaign-2-Retrospective.md) discloses the builder’s prior exposure and shows all sampled bindings.
+
 ### C2.03 · Public views and action contracts
 
 Use [request and visual policies](Docs/Campaign-2-Audit.md#request-and-visual-policies) and `python3 -B -m unittest discover -s tests -p 'test_campaign2*.py'`. The original subscription suite checks the unchanged default grammar.

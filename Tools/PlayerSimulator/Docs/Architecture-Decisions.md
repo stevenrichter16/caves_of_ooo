@@ -219,3 +219,7 @@ Bind every reservation to the same parent watermark even across processes. Sync 
 ## C2.03 · Public views and action contracts
 
 Keep one stream reader with the original strict default. Select a narrower role-specific validator at the new call site. Record the exact input before dispatch and use the previous presented raster directly. Bounded attention uses a low-resolution preview. Habit interruption looks only at the two public settled screens, never at the last pre-key sampling channel.
+
+## C2.04 · Historical timing and negative controls
+
+Address response identity separately from key function. Bind the retrospective to the exact before, pre-key and after hashes, active context, visible window, cursor and verified events. A key can change function without changing the highlighted row. Never reconstruct missing consumption or infer an accidental choice without a prior declaration.

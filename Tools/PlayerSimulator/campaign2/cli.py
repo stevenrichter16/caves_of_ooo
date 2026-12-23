@@ -12,7 +12,7 @@ def run(args):
         description="Campaign 2 · Starter A · dry by default", allow_abbrev=False
     )
     commands = parser.add_subparsers(dest="cmd")
-    for cmd in ("doctor", "plan", "status"):
+    for cmd in ("doctor", "plan", "status", "history"):
         sub = commands.add_parser(cmd, allow_abbrev=False)
         sub.add_argument("--study", default=plan.STUDY, choices=[plan.STUDY])
         sub.add_argument(
@@ -21,7 +21,23 @@ def run(args):
     cancel = commands.add_parser("stop", allow_abbrev=False)
     cancel.add_argument("--study", choices=[plan.STUDY], required=True)
     opts = parser.parse_args(args)
-    if opts.cmd == "stop":
+    if opts.cmd == "history":
+        from player_sim.storage import canonical, digest
+        from subscription.study import inspect
+
+        from . import history
+
+        with inspect() as (closed, old):
+            data = history.audit(closed, old)
+            result = dict(
+                counts=data["counts"],
+                fixed=data["fixed"]["summary"],
+                agreement=data["fixed"]["same"],
+                first_divergence=data["first_divergence"],
+                digest=digest(canonical(data)),
+                page=digest(history.display(data)),
+            )
+    elif opts.cmd == "stop":
         from .store import stop
 
         stop()
