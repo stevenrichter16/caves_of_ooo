@@ -471,3 +471,9 @@ The [final audit](Six-Way-Audit.md) accounts for all 2,475 capacity samples and 
 After collection and review, the [offline comparison](Six-Way-Protocol.md#reading-the-live-evidence) gained a per-life index. The eight joined recordings yielded six aim and eleven interaction entries, twelve stationary normal directions with no tick advance, and nine dialogue inputs. Repeated triggers do not create new opportunities. Only the visible evidence can distinguish a rejected move from a useful action or tell whether a dialogue cue changed.
 
 Tests cover repeated prompts, immediate and absent exits, unsupported gaps, underfoot response, bounded follow-up, stationary moves and missing pre-key data. All 207 tests, ten offline commands, interface smoke test, dry schedule and both historical audits passed. Recomputing `compare` on the actual recordings gave the previous result exactly when the new index was removed. No changes to the registered game, stimuli, scoring or private evidence.
+
+### v4.30 · Behavior and uncertainty
+
+The [comparison](Six-Way-Findings.md) and [live evidence](Six-Way-Live.md) retain all eight starts and 449 delivered actions. Of six first direction opportunities four resolved immediately. The other two stayed unresolved through +3, +5 and the end. All four cloud starts used Learn internally and followed the same nine opening inputs. Only E1 clearly met the inspection and related choices rule. F1 showed a plausible experiment. On three Enter presses in E1 the available command changed after the decision image. Exclude those selections from the case for intentional pursuit.
+
+The second local pair reproduced an unresolved aim with revised wording, while its original member supplied only four deliveries. No reliable local prompt remedy. Cloud contrasts remain exploratory. Review the judgments independently before any decision to extend the simulator. No new eligible block or study opened.
