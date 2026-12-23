@@ -1,0 +1,5 @@
+# Optional private macOS environment only. Core offline suite still uses requirements.txt.
+-r requirements.txt
+PyJWT[crypto]==2.15.1
+cryptography==51.0.1
+pyobjc-framework-Security==13.1 ; sys_platform == "darwin"

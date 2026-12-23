@@ -179,3 +179,9 @@ These read-only calculations can be repeated without new notes or a provider. Ne
 Reuse the closed study's public projection and control grammar. Verify the payload independently because an input fingerprint excludes model, image detail, effort, cache and service settings. Compare the original body hash with the receipt before applying the two documented transport differences. Treat streaming as a framing change only. A delta can never authorize a key.
 
 Separate the controller, credentials, journal, storage and assignments from all older studies. The subscription route has no count or API-key mode. Account controls remain external. Require the owner's confirmation that extra credits are disabled, preserve an independent stop control and never infer remaining plan allowance from token counts.
+
+## 027 · Protect and verify one plan connection
+
+Use [native Keychain replacement](https://developer.apple.com/documentation/security/updating-and-deleting-keychain-items) for the complete credential set and [PyJWT](https://pyjwt.readthedocs.io/en/stable/api.html) for signed identity checks against pinned discovery locations. Sign-in state and the code verifier are transient. Persist the host, the issued client and verified identity separately from evidence. Flag an interrupted refresh before rotation and never replay it. Keep the previous account intact if a different identity returns. A catalog check uses the same authorized connection as generation.
+
+Only the two plan operations and issuer endpoints have routes. Never persist provider exception strings or full event bodies. Retain sanitized counters, validated output, model and direct echo comparisons. Check UTF-8, message framing, JSON uniqueness, sequence numbers, refusals, terminal status and complete text before applying the original reply grammar. Unknown counters stay unknown.

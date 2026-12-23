@@ -512,3 +512,7 @@ After registration `e0124a1fc`, five new tests passed. On the recording Mac `pyt
 | F | 80/80 | 80/80 | `3d5f9de48c4718a450dc32cd8cb8484ab98827c08ca8a75b1941373bff683edd` |
 
 These are offline checks with no inference or upload. They do not establish server acceptance, action quality or plan usage.
+
+### S1.2 · provider boundaries passed offline
+
+Historical checker `933be2db9` repeated with identical proof digests. All 25 subscription tests passed with the optional environment. The base environment skips the signed-token test. Exercised real local RSA signatures with synthetic claims, PKCE, state and registration continuity, wrong-account rejection, expiry, rotating credentials, disconnect, catalog visibility, timeout, inherited billing configuration, strict event parsing, quota faults, contradictory settings and invalid controls. A temporary non-credential Keychain record passed add, read and replacement on the Mac, then only that item was removed. The public issuer and four candidate signing keys were reachable. No account login or inference in this check.

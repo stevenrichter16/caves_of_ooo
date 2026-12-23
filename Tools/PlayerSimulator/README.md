@@ -9,6 +9,14 @@ python3 -B -m unittest discover -s tests -p 'test_subscription*.py'
 python3 -I -B run_subscription.py parity
 ```
 
+For the optional macOS tests install a separate environment. It uses the native Keychain and verifies signed ID tokens locally. No API key, shell profile, Codex sign-in or Unity session is required.
+
+```sh
+python3 -m venv .local/astra-auth
+.local/astra-auth/bin/python3 -I -B -m pip --isolated install --only-binary=:all: -r requirements-subscription.txt
+.local/astra-auth/bin/python3 -B -m unittest discover -s tests -p 'test_subscription*.py'
+```
+
 **The six-way investigation has stopped for independent review.** Start with the [handoff](HANDOFF.md) and [offline checks](Docs/Six-Way-Audit.md#reproduce-without-a-model-or-game). Inspect the unlabelled playback before the [comparison](Docs/Six-Way-Findings.md) or [live evidence](Docs/Six-Way-Live.md). Use `python3 -I -B run_six.py dry` to inspect the original schedule. The private study is closed. No cloud credential is required for review. The historical commands still use the zero-cost local provider.
 
 **Campaign 1.5 has stopped for independent review.** Begin with the [review instructions](Docs/README.md#independent-review-of-campaign-15). See the [guide](Docs/Campaign-1.5-Player-Simulator-Implementation-Guide.md), [historical audit](Docs/Campaign-1.5-Baseline.md), [findings](Docs/Campaign-1.5-Findings.md) and [handoff](HANDOFF.md). Both campaigns are closed. Never append to them or regenerate their reports.
