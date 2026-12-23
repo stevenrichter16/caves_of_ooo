@@ -399,3 +399,9 @@ All 30 local choices and four questions returned valid structured replies. The f
 The operator reported adding money and requested another try with both providers. No scheduler or data change to the active local pair. The new access path waits for the original joint lock and preserves the two failed $0.073293 combined maximum exposures even when later requests succeed. Its fixtures exercise partial replay, all 102 eligible static generations with no repeat dispatch and a persistent quota stop with no second model request after a shared failure. Both paths preserve the original score and receipt seals.
 
 The full offline gate passed 197 tests and ten commands before any post-funding request. These fixtures did not transmit data or acquire access. Awaiting the end of the first paired assignment for the next live check.
+
+### v4.18 · Independent playback and measured review
+
+The first Qwen world has passed ten live deliveries. Both cloud reservations remain unchanged. Access checks wait for the paired assignment to close. No play outcomes or investigator measurements have been opened.
+
+198 offline tests and ten review commands passed. The synthetic local and cloud drivers each verified sealed visible notes, the post-play join, a missing pre-key view during a real-time pause, conflicts on publication, a changed page and a changed pre-key image. A separate synthetic JavaScript check stepped through 80 positions and an immediate stop, including jumps, both model views and receipt links. These are fixture results. No real study review has been published at this checkpoint.

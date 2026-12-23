@@ -64,6 +64,7 @@ def main(secret):
             "visible",
             "observe",
             "join",
+            "exhibit",
             "retire",
         ],
     )
@@ -145,7 +146,14 @@ def main(secret):
             print("enrolled", preflight())
             return 0
         require(journal.items[0]["data"]["protocol"] == preflight(), "wrong registration")
-        if active and args.action not in ("retire", "observe", "join", "grade", "count-fees"):
+        if active and args.action not in (
+            "retire",
+            "observe",
+            "join",
+            "exhibit",
+            "grade",
+            "count-fees",
+        ):
             start = datetime.fromisoformat(journal.items[0]["utc"])
             require(
                 0 <= (datetime.now(UTC) - start).total_seconds() < PLAN["limits"]["seconds"],
@@ -213,6 +221,10 @@ def main(secret):
                 print("visible seal", review.observe(store, space, args.unit, json.load(sys.stdin)))
             else:
                 print("reviewed lives", review.join(store, space, book))
+        elif args.action == "exhibit":
+            from . import exhibit
+
+            print("private review bytes", exhibit.publish(store, space))
         elif args.action in ("choices", "answers", "grade", "grades"):
             from . import static_review
 
@@ -277,6 +289,10 @@ def main(secret):
                 from . import review
 
                 print("joined", review.verify(store))
+            if args.action == "verify" and xp.log(store, "review-pages"):
+                from . import exhibit
+
+                print("private review bytes", exhibit.verify(store))
             if args.action == "verify" and xp.log(store, "graded"):
                 from . import static_review
 

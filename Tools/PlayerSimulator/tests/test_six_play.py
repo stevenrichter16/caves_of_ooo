@@ -9,7 +9,7 @@ from fake_clock import press, sample
 from player_sim import local, replay, viewer
 from player_sim.storage import Refused, atomic, append, read, rows, digest, new_dir
 from player_sim.controls import tap
-from sixway import play, launcher, review
+from sixway import play, launcher, review, exhibit
 from sixway.engine import transport
 from sixway.budget import Ledger
 from sixway.space import Capacity
@@ -47,8 +47,22 @@ def fake_game(s, run):
         atomic(path, value)
         if path.name.startswith("command."):
             n = value["batch"]
+            visual = dict(
+                guide=False,
+                journal=0,
+                pause=0,
+                wet=False,
+                drops=0,
+                saving=False,
+                effect=False,
+                readyTurn=True,
+            )
             if value["keys"]:
                 press(folder, value, frame(n - 1))
+                key = folder / f"input.{n}"
+                event = read(key)
+                event["before"].update(visual)
+                atomic(key, event, replace=True)
             png = frame(n)
             atomic(folder / f"{n}.png", png)
             atomic(
@@ -57,15 +71,23 @@ def fake_game(s, run):
                     **value,
                     **sample(n),
                     tick=n,
+                    x=n,
+                    y=7,
+                    zone=3,
+                    inventory=[],
+                    pools=[],
+                    game="fake",
+                    character="test",
+                    seed=1,
+                    hp=4,
+                    drams=1,
                     visual=dict(
                         stable=True,
                         at=sample(n)["clock"],
                         ui="Normal",
                         tick=n,
                         sha256=digest(png),
-                        saving=False,
-                        effect=False,
-                        readyTurn=True,
+                        **visual,
                     ),
                     stable=True,
                     status="driver_completed",
@@ -171,6 +193,35 @@ class Assigned(Stores):
             )
             with self.assertRaises(Refused):
                 review.observe(s, Capacity(s), "r01", {"1": "other"})
+            space = Capacity(s)
+            with self.assertRaises(Refused):
+                exhibit.publish(s, space)
+            self.assertEqual(review.join(s, space, Ledger(s)), 1)
+            size = exhibit.publish(s, space)
+            self.assertEqual(exhibit.verify(s), size)
+            self.assertEqual(exhibit.publish(s, space), size)
+            mask = (s.home / "records/visible.html").read_text()
+            self.assertIn("../fixture/visible.html", mask)
+            for text in ("visible repeat", "model", "inference", "pre-key", "data:image"):
+                self.assertNotIn(text, mask)
+            dest = s.home / "records/index.html"
+            page = dest.read_text()
+            for text in ("visible repeat", "before.2.png", "before.3.png", "before.5.png"):
+                self.assertIn(text, page)
+            for text in ("before.4.png", "data:image", "innerHTML", "https://"):
+                self.assertNotIn(text, page)
+            dest.write_text("changed")
+            with self.assertRaises(Refused):
+                exhibit.verify(s)
+            with self.assertRaises(Refused):
+                exhibit.publish(s, space)
             (folder / "before.3.png").write_bytes(frame(8))
             with self.assertRaises(Refused):
                 play.audit(s, d.case, Ledger(s))
+
+    def test_review_content_is_data(self):
+        dangerous = "</script><img src=x onerror=alert(1)>"
+        page = exhibit.html([dict(note=dangerous)]).decode()
+        self.assertNotIn(dangerous, page)
+        self.assertEqual(page.count("</script>"), 2)
+        self.assertIn("default-src 'none'", page)
