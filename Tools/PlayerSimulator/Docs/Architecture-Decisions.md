@@ -275,3 +275,7 @@ Make required review pages small indices outside the stopped archive. Use the ex
 ## C2.17 · Shutdown investigation authorized
 
 Keep source and evidence for both new scopes outside the frozen A namespace. Reject differences in sealed siblings regardless of preference meaning. Resolve visual drift at the controlled source while retaining byte-level comparison. Test rendering and shutdown independently of player choice.
+
+## C2.18 · Prospective shutdown matrix
+
+Disambiguate a pending file from a sealed sibling. Register the few delay pairs as joint measurements with serial processes. Otherwise prohibit a new launch until verification, seal and comparison are durable. Keep the original bridge and retirement guards in private module instances, with no shared launcher globals or changes to A.

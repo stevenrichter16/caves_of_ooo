@@ -1,3 +1,11 @@
+# Campaign 2 · C2.18 · Prospective shutdown matrix
+
+Registered the [diagnostic protocol](Docs/Campaign-2-B-Audit.md) in source. The launcher owns a new root, durable launch reservations, a dual clock, typed preference samples and full support-tree checks. Complete transactions require independent file playback and a post-seal check. The 22 new synthetic tests and 87 existing Campaign 2 tests passed. Rechecked the 14 A final receipts against 11 original domains without changing any. No new live study or requests.
+
+Run the one-time diagnostic registration and 17-launch observation cohort at this revision. Derive and test a correction from its evidence before validation. Do not enroll B until all conditions pass.
+
+Verified predecessor on `origin/feature/player-simulator` at `c35198b5cf41554e0c9e9b33b4e03f7b1b921388`. [Audit](Campaign-2-B-Audit.md).
+
 # Campaign 2 · C2.17 · Shutdown investigation authorized
 
 Steven authorized a separate zero-request investigation, followed by one fresh 499-attempt Starter B only after acceptance. See [the new scope](Docs/Campaign-2-Starter-B-Authorization.md) and [audit](Docs/Campaign-2-B-Audit.md). Fetched and reconfirmed the remote. Read-only replay confirmed the stopped A record. Eight review tests passed. Both witness pairs also showed an image discrepancy. No agent actions or approvals are carried forward from A.

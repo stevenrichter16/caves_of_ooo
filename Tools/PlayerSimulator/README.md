@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.18 · Prospective shutdown matrix
+
+`python3 -I -B run_shutdown.py plan --offline` lists the [finite investigation](Docs/Campaign-2-B-Audit.md). The diagnostic reader and tests require no account or running game.
+
 ### C2.17 · Shutdown investigation authorized
 
 See [the diagnostic audit](Docs/Campaign-2-B-Audit.md). `python3 -I -B Review/starter-a.py screen --offline` analyzes recorded scripted images. It cannot run a game or model.
