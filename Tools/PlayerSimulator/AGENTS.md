@@ -1,5 +1,11 @@
 # Player simulator conventions
 
+**Current authorization · shutdown diagnostics and Starter B.** Follow [the new instruction](Docs/Campaign-2-Starter-B-Authorization.md) and [live gate](Docs/Campaign-2-B-Audit.md). Only this new scope supersedes the older stop. Diagnostics have their own roots, zero requests, 60 launches maximum and a four-hour clock. Start one fresh Phase 3 grant only upon verified acceptance. No paid use, extra credits, retry, account switching or further live study. The owner's confirmed weekly cap remains at most 10%. Commit tested checkpoint changes only on this branch. Never edit a frozen implementation during collection.
+
+The Starter A files, grant and logs stay closed. Add no files to the directories covered by its code fingerprint. Use separate source namespaces, stores, leases and ledgers. Recheck the named legacy locks in order. Never weaken a comparison or refresh a failed baseline.
+
+## Prior Campaign 2 boundaries
+
 **Starter A closed at a safety stop.** Never resume, complete or repeat this grant. One pilot spent, 498 unfilled and zero available. Keep the disputed fourth export, all preferences, saves and evidence intact. Only offline analysis and synthetic checks remain authorized. The frozen collection revision is `2421d45b60bf9b5baab4794ee4cf021cdf47cb8b`. See the [incident record](Docs/Campaign-2-Stop.md) before any work.
 
 **Current scope · Campaign 2.** Steven activated the [kickoff](Docs/Campaign-2-Astra-Implementation-Prompt.md) on 23 December 2026 and confirmed additional credits off and an app limit of at most 10%. One Starter A only, maximum 499 assignments, 12 hours from first live preflight. Preserve tighter stops. Use only the simulator registration. No API billing, replenishment, retry, account change, live Phase 4 or 5, or Campaign 3. Earlier decisions below remain binding for their old studies.

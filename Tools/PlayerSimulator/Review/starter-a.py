@@ -39,7 +39,7 @@ def boot():
     sys.addaudithook(guard)
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument(
-        "operation", choices=("verify", "report", "survey", "first", "join", "pages")
+        "operation", choices=("verify", "report", "survey", "first", "join", "pages", "screen")
     )
     parser.add_argument("--new-output", choices=("c2-a-review",))
     parser.add_argument("--offline", required=True, action="store_true")
@@ -69,10 +69,17 @@ def boot():
             result["record"] = data
         if opts.operation == "survey":
             result["current"] = audit.survey(st, roster)
-        if opts.operation in ("first", "join", "pages"):
+        if opts.operation in ("first", "join", "pages", "screen"):
             from Review import stop_pages
 
-            result["pages"] = stop_pages.run(st, roster, opts.operation, guard)
+            result["pages"] = stop_pages.run(
+                st, roster, "pages" if opts.operation == "screen" else opts.operation, guard
+            )
+        if opts.operation == "screen":
+            from Review import stop_screen
+
+            result["screen"] = stop_screen.analyze(roster)
+            result["measurements"] = digest(canonical(result["screen"]))
     print(json.dumps(result, sort_keys=True, indent=2))
 
 

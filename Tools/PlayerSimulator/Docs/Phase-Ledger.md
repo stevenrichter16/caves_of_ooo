@@ -1,3 +1,11 @@
+# Campaign 2 · C2.17 · Shutdown investigation authorized
+
+Steven authorized a separate zero-request investigation, followed by one fresh 499-attempt Starter B only after acceptance. See [the new scope](Docs/Campaign-2-Starter-B-Authorization.md) and [audit](Docs/Campaign-2-B-Audit.md). Fetched and reconfirmed the remote. Read-only replay confirmed the stopped A record. Eight review tests passed. Both witness pairs also showed an image discrepancy. No agent actions or approvals are carried forward from A.
+
+Register the finite diagnostic matrix. Measure preference publication and prove shutdown safety and exact matching on fresh identities. Preserve the prior stop and all historical artifacts.
+
+Verified predecessor on `origin/feature/player-simulator` at `74f6f1d6c728225d1ac5699582d75179db848825`. [Audit](Campaign-2-Audit.md).
+
 # Campaign 2 · C2.16 · Private replay of scripted controls
 
 Created first-reading playback, made 38 informed notes and sealed them before joining. Rebuilt the index from original frames under the offline guard. Verified 559 image references and every real recording boundary with the checked-in viewer, plus five fixture tests. No extra media or live work.

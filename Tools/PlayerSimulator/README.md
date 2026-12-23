@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.17 · Shutdown investigation authorized
+
+See [the diagnostic audit](Docs/Campaign-2-B-Audit.md). `python3 -I -B Review/starter-a.py screen --offline` analyzes recorded scripted images. It cannot run a game or model.
+
 ### C2.16 · Private replay of scripted controls
 
 On the recording Mac, use `python3 -I -B Review/starter-a.py pages --offline` then `node Review/replay-campaign2.cjs --stop-index`. See [local playback](Docs/Campaign-2-Stop.md#local-playback-of-the-surviving-controls).

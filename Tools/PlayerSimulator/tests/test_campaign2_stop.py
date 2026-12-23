@@ -165,3 +165,41 @@ class PartialViewing(unittest.TestCase):
             with self.assertRaises(Refused):
                 p.ensure(out, {p.VISIBLE: b"other"})
             self.assertIsNone(guard.target)
+
+
+class ScreenChecks(unittest.TestCase):
+    def test_a_single_color_delta_still_breaks_exact_identity(self):
+        from PIL import Image
+
+        from campaign2 import attention
+        from Review import stop_screen as s
+
+        a = Image.new("RGB", attention.VIEW)
+        b = a.copy()
+        b.putpixel((1000, 750), (0, 1, 0))
+        d = s.difference(attention.png(a), attention.png(b))
+        self.assertEqual(
+            (d["different"], d["over_eight"], d["bounds"]), (1, 0, (1000, 750, 1001, 751))
+        )
+        self.assertEqual(d["regions"]["log"], 1)
+        self.assertEqual(d["regions"]["guide"], 0)
+
+    def test_account_for_intersecting_boxes_once(self):
+        from Review import stop_screen as s
+
+        self.assertEqual(s.native([[2, 0, 7, 5], [5, 0, 10, 5]], (0, 0, 10, 5)), [40, 50])
+
+    def test_false_negative_is_preserved_without_policy_override(self):
+        from Review import stop_screen as s
+
+        frames = {n: sim.frame(n, ["DownArrow"], ui="PickupOpen") for n in (2, 3, 4)}
+        frames[3].evidence["cursor"] = 1
+        script = s.Script({}, frames, {}, None)
+        before = s.key_changes(script)
+        self.assertEqual([v["group"] for v in before], ["selection", "selection"])
+        frames[3].evidence["cursor"] = 0
+        self.assertEqual([v["group"] for v in s.key_changes(script)], ["other", "other"])
+        for a, b in zip(before, s.key_changes(script), strict=True):
+            self.assertFalse(a["interrupt"] or b["interrupt"])
+            self.assertEqual(a["dense"], b["dense"])
+        self.assertEqual(s.preview(frames[2].view), s.preview(frames[4].view))

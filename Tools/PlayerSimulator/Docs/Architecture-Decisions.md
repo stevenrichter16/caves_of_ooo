@@ -271,3 +271,7 @@ Use an independent, read-only reviewer for one specific interruption. Require ev
 ## C2.16 · Private replay of scripted controls
 
 Make required review pages small indices outside the stopped archive. Use the existing viewer and frame files, mark all scripted work, disclose builder exposure and label the unsealed tail on each relevant card. Constrain writes to new files. All repeat verification stays read-only.
+
+## C2.17 · Shutdown investigation authorized
+
+Keep source and evidence for both new scopes outside the frozen A namespace. Reject differences in sealed siblings regardless of preference meaning. Resolve visual drift at the controlled source while retaining byte-level comparison. Test rendering and shutdown independently of player choice.
