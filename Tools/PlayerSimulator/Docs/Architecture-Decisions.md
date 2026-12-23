@@ -307,3 +307,7 @@ Separate verified action effects, inferred purpose and unanswered comparisons. I
 ## C2.25 · New grant for the unattempted suffix
 
 Keep the closed grants immutable. Use new private roots and a disjoint spending watermark. Derive exactly the unattempted suffix, including no extra pilot, and carry forward known-token spending. A temporary 503 can delay a catalog read. It never permits resending a generation or rotating token. The first remaining position can be unavailable because the pilot already passed in the original study.
+
+## C2.26 · Rehearsed the interrupted life and gameplay-first completion
+
+Verify the old parent and witnesses under their original locks. Replay W1’s 69 actual deliveries in a new product, verify each consequence and reconstruct attention from fresh images. Keep W1 unpaired. Check exact temporary 503 receipts before allowing a catalog-only recovery with the same registration. A spent failure never supplies a key, player pause or new assignment. Restrict the three-frame camera lead to the new matched habit controls. Preserve their exact comparison.

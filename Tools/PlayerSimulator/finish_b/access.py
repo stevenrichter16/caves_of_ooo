@@ -5,9 +5,9 @@ import time
 from subscription import network
 from subscription.network import Halt
 
-from . import account, dispatch, store
+from . import account, budget, dispatch, store
 
-TEMPORARY = "subscription_sharing_user_unavailable"
+TEMPORARY = budget.TEMPORARY
 
 
 class Discovery(network.Connection):
@@ -20,12 +20,12 @@ class Discovery(network.Connection):
         # account again after a short interruption. Back off at most twice.
         for delay in (0, 4, 10):
             if delay:
-                self.book.check(delay + 25)
+                self.book.catalog_check(delay + 25)
                 self.book.store.journal("assignments").write(
                     "catalog-wait", code=TEMPORARY, seconds=delay, inference=0
                 )
                 time.sleep(delay)
-            self.book.check(25)
+            self.book.catalog_check(25)
             self.book.reconcile()
             self.account.ready()
             # Finish any serialized rotation outside the recovery block.
@@ -56,6 +56,28 @@ class Discovery(network.Connection):
         raise Halt("catalog-unavailable")
 
 
+class Runner(dispatch.Runner):
+    def decide(self, slot, public, **context):
+        try:
+            return super().decide(slot, public, **context)
+        except Halt as error:
+            if error.category != "auth-unavailable" or not self.book.isolated(slot.id):
+                raise
+        # The response already consumed the position. Only a separate model
+        # listing is allowed while stopped, and never another POST for this slot.
+        book = self.book
+        book.catalog_check(budget.COOLDOWN + 90)
+        book.reconcile()
+        print("Temporary 503, no action. Checking subscription after cooldown.", flush=True)
+        time.sleep(budget.COOLDOWN)
+        model = self.connection.discover()
+        self.connection.account.ready()
+        book.write("catalog-recovered", slot=slot.id, model=model, inference=0)
+        book.check()
+        self.capacity.check("withheld", 32 * 1024**2)
+        return None
+
+
 def connect(book):
     session = account.Returning(book.vault, book.store.selected)
     session.ready()
@@ -68,7 +90,7 @@ def connect(book):
 
     capacity.guard = guard
     capacity.book = book
-    return dispatch.Runner(book, capacity, Discovery(session, book))
+    return Runner(book, capacity, Discovery(session, book))
 
 
 def preflight(book):

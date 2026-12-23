@@ -56,6 +56,19 @@ def open_study(*, enrollment=None, readonly=False):
 
 
 class Capacity(_source.Capacity):
+    def check(self, label, additional=0, **kw):
+        book = getattr(self, "book", None)
+        if label != "shutdown" or not book or not book.fault:
+            return super().check(label, additional, **kw)
+        # Local observation of an already exited product only. No upload,
+        # new key, launch, seal or retirement passes this narrower path.
+        guard = self.guard
+        try:
+            self.guard = None
+            return super().check(label, additional, **kw)
+        finally:
+            self.guard = guard
+
     def sample(self):
         totals, free = super().sample()
         totals["retained_diagnostics"] = getattr(self.store, "diagnostic_bytes", 0)

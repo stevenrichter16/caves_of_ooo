@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.26 · Rehearsed the interrupted life and gameplay-first completion
+
+Use [the execution record](Docs/Campaign-2-Finish-B-Audit.md) and `python3 -I -B run_finish_b.py status --offline`. Keep both earlier grants closed. Use `python3 -I -B run_finish_b.py stop --study finish-b` to request a stop during the new grant.
+
 ### C2.25 · New grant for the unattempted suffix
 
 [Completion grant](Docs/Campaign-2-Finish-B.md) · [Audit and checks](Docs/Campaign-2-Finish-B-Audit.md). The earlier B closure remains final. Use `python3 -B -m unittest discover -s tests -p test_finish_b.py` for these offline controls.

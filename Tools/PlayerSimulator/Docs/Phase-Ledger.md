@@ -1,3 +1,11 @@
+# Campaign 2 · C2.26 · Rehearsed the interrupted life and gameplay-first completion
+
+425 tests, the UI checks and two process checks passed. The new offline rehearsal replayed 328 packets and denied request 329. Full read-only verification of the exact interrupted B record and review agreed with the short gate. The saved account passed local readiness. Live recovery remains unproven at this checkpoint.
+
+Verify the pushed revision, enroll once and run two catalog checks, isolation and autonomous gameplay. A single exact service rejection stays spent. A bounded fresh listing can release the next position. Stop on consecutive service failures or a safety failure. Hold the implementation fixed during collection.
+
+Verified predecessor on `origin/feature/player-simulator` at `e46506df81b03a51ffe59ba1c68f6964197b7297`. [Audit](Campaign-2-Finish-B-Audit.md).
+
 # Campaign 2 · C2.25 · New grant for the unattempted suffix
 
 Steven authorized the remaining Starter B positions on 23 December. Closed A and B stay immutable. A distinct grant can attempt only 172–499. W1 limited resumes only after checked physical reconstruction. W2 limited and full follow before controlled work. A local account check passed. Eight new offline controls passed. No new live operation yet.

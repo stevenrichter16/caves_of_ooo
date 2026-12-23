@@ -23,11 +23,22 @@ def reviewed(name):
             "capture",
             "stimuli",
             "fixtures",
+            "recount",
         )
         and key not in modules,
         "unexpected controller",
     )
     spec = spec_from_file_location(key, BASE / "campaign2" / (name + ".py"))
+    m = module_from_spec(spec)
+    modules[key] = m
+    spec.loader.exec_module(m)
+    return m
+
+
+def baseline(name):
+    key = f"{__package__}._baseline_{name}"
+    require(name in ("engine", "instrument") and key not in modules, "unexpected baseline")
+    spec = spec_from_file_location(key, BASE / "starter_b" / (name + ".py"))
     m = module_from_spec(spec)
     modules[key] = m
     spec.loader.exec_module(m)
