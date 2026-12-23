@@ -22,7 +22,8 @@ h1 {font-size:1.8rem; line-height:1.2}
 small {color:#48605f}
 a {color:#066058}
 button,select {font:inherit; padding:.65rem 1rem; border-radius:12px; border:1px solid #a7b5bc}
-button {background:#111; color:white; border:none; cursor:pointer; font-weight:600}
+button,.signin {background:#111; color:white; border:none; cursor:pointer; font-weight:600}
+.signin {display:inline-block; text-decoration:none; border-radius:12px; padding:.65rem 1rem}
 .stop {background:#991823}
 form {margin:1.4rem 0}
 label {display:block; margin:1rem 0}
@@ -94,6 +95,7 @@ class Panel:
             )
         bound = log(self.store, "controls")
         options = []
+        links = []
         labels = [bound[-1]["label"]] if bound else [f"account-{i}" for i in range(1, 100)]
         for label in labels:
             saved = self.vault.get(label)
@@ -101,6 +103,11 @@ class Panel:
                 "Connect" if not saved else ("Connected" if saved.get("access") else "Reconnect")
             )
             options.append(f'<option value="{label}">{label} · {status}</option>')
+            links.append(
+                f"<p><small>{label} · {status}</small><br>"
+                f'<a data-oai-siwc-button class="signin" href="{self.root}/start?account={label}">'
+                "Continue with ChatGPT</a></p>"
+            )
             if not saved:
                 break
         picker = (
@@ -117,9 +124,7 @@ class Panel:
             "<p>The study ends at 195 attempts or earlier, including a synthetic pilot, fixed screens "
             "and two isolated lives. Usage may reduce allowance available to Codex. No API keys "
             "or additional credits. Sign-in alone starts no inference.</p>"
-            + form(
-                self.root + "/start", "Continue with ChatGPT", picker, extra="data-oai-siwc-button"
-            )
+            + "".join(links)
             + "<hr><h2>Privacy and control</h2><p>OpenAI handles sign-in and model requests. "
             "The app verifies the account and keeps the registration, identity and tokens in this "
             "Mac’s Keychain. Only local evidence is retained for review. No analytics. "
@@ -192,7 +197,10 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
-        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header(
+            "Referrer-Policy",
+            "same-origin" if self.path == self.server.panel.root else "no-referrer",
+        )
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header(
             "Content-Security-Policy",
@@ -218,7 +226,22 @@ class Handler(BaseHTTPRequestHandler):
             if self.command == "GET":
                 if self.path == panel.root:
                     return self.reply(panel.homepage())
+                current = urlsplit(self.path)
+                if current.path == panel.root + "/start" and not panel.stage:
+                    if self.headers.get("Sec-Fetch-Site") not in (None, "same-origin"):
+                        return self.reply(b"", status=403)
+                    if panel.attempt is not None:
+                        return self.reply(
+                            page(
+                                "Sign-in in progress",
+                                "<p>Finish in your open OpenAI sign-in window.</p>",
+                            )
+                        )
+                    redirect = panel.submit(current.path, session.params(current.query), port)
+                    print("Browser authorization initiated.", flush=True)
+                    return self.reply(b"", status=303, location=redirect)
                 if urlsplit(self.path).path == session.CALLBACK and not panel.stage:
+                    print("Received browser callback.", flush=True)
                     return self.reply(b"", status=303, location=panel.callback(self.path))
                 return self.reply(b"", status=404)
             if (
@@ -227,7 +250,10 @@ class Handler(BaseHTTPRequestHandler):
                 or self.headers.get("Transfer-Encoding")
                 or not self.path.startswith(panel.root + "/")
             ):
-                return self.reply(b"", status=403)
+                return self.reply(
+                    page("Form blocked", "Please return to the local page and try again."),
+                    status=403,
+                )
             size = int(self.headers["Content-Length"])
             require(0 <= size <= 256, "form too large")
             data = session.params(self.rfile.read(size).decode("ascii"))
@@ -243,7 +269,22 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(page(title, ""))
         except Exception as error:
             if not panel.stage:
-                panel.outcome = error.category if isinstance(error, Halt) else "sign-in-failed"
+                category = error.category if isinstance(error, Halt) else "sign-in-failed"
+                if category == "sign-in-failed":
+                    import traceback
+
+                    tb = traceback.extract_tb(error.__traceback__)
+                    where = [
+                        frame.lineno
+                        for frame in tb
+                        if frame.filename.endswith(("/session.py", "/panel.py"))
+                    ]
+                    # Only local source line numbers. Never print exception strings or URL parameters.
+                    print("Local check failed", type(error).__name__, where, flush=True)
+                if category in ("callback-state", "callback-parameters"):
+                    print("Ignored unsolicited callback", category, flush=True)
+                else:
+                    panel.outcome = category
             return self.reply(
                 page(
                     "Request withheld",
@@ -263,7 +304,7 @@ def opened(panel):
         server.timeout = 0.5
         url = f"http://127.0.0.1:{server.server_port}{panel.root}"
         subprocess.run(
-            ["/usr/bin/open", "-g", url],
+            ["/usr/bin/open", *(["-g"] if panel.stage else []), url],
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,

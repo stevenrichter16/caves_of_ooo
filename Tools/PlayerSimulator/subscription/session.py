@@ -47,6 +47,7 @@ def identity(encoded, client, nonce, *, refresh=False):
     """Allow only the verified issuer's current RS256 signing keys."""
     import jwt
 
+    check = "header"
     try:
         header = jwt.get_unverified_header(encoded)
         require(
@@ -56,6 +57,7 @@ def identity(encoded, client, nonce, *, refresh=False):
             and not header.get("crit"),
             "unsupported signing key",
         )
+        check = "key"
         (key,) = [
             k
             for k in network.request("keys")["keys"]
@@ -64,23 +66,31 @@ def identity(encoded, client, nonce, *, refresh=False):
             and k.get("use", "sig") == "sig"
             and k.get("alg", "RS256") == "RS256"
         ]
+        check = "claims"
         result = jwt.decode(
             encoded,
             jwt.PyJWK.from_dict(key, algorithm="RS256").key,
             algorithms=["RS256"],
             issuer=ISSUER,
             audience=client,
-            options={"require": ["exp", "iat", "iss", "aud", "sub"], "strict_aud": True},
+            options={"require": ["exp", "iat", "iss", "aud", "sub"]},
         )
+        check = "audience"
+        # OpenID Core allows either a string or an array. Trust just this issued client.
+        require(result["aud"] in (client, [client]), "unexpected additional audience")
+        check = "subject"
         require(
             type(result["sub"]) is str and result["sub"] and result.get("azp", client) == client,
             "missing identity",
         )
         if not refresh or "nonce" in result:
+            check = "nonce"
             require(secrets.compare_digest(result["nonce"], nonce), "nonce mismatch")
         return result["sub"]
+    except jwt.PyJWTError as err:
+        raise Halt("identity-" + type(err).__name__) from None
     except Exception:
-        raise Halt("identity") from None
+        raise Halt("identity-" + check) from None
 
 
 def params(query):
@@ -136,19 +146,26 @@ class Attempt:
             and not url.scheme,
             "unexpected callback",
         )
-        args = params(url.query)
-        require(secrets.compare_digest(args.get("state", ""), self.state), "state mismatch")
+        try:
+            args = params(url.query)
+        except Exception:
+            raise Halt("callback-parameters") from None
+        if not secrets.compare_digest(args.get("state", ""), self.state):
+            raise Halt("callback-state")
         self.used = True
         if "error" in args:
             raise Halt("declined" if args["error"] == "access_denied" else "authorization")
         client = args.get("client_id", self.client)
-        require(
-            issued(client)
-            and (self.client is None or client == self.client)
-            and args.get("code")
-            and args.get("iss", ISSUER) == ISSUER,
-            "invalid callback",
-        )
+        if not client:
+            raise Halt("missing-issued-registration")
+        if not issued(client):
+            raise Halt("registration-format")
+        if self.client and client != self.client:
+            raise Halt("changed-registration")
+        if not args.get("code"):
+            raise Halt("missing-code")
+        if args.get("iss", ISSUER) != ISSUER:
+            raise Halt("callback-issuer")
         return dict(
             client_id=client,
             grant_type="authorization_code",

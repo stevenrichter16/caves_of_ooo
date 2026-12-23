@@ -520,3 +520,9 @@ Historical checker `933be2db9` repeated with identical proof digests. All 25 sub
 ### S1.3 · private enrollment and operator controls
 
 Following `6009a9373`, all 30 optional-environment tests passed. A loopback smoke test served only the local page and blocked a foreign Host, cross-origin POST and unsolicited callback with no request log. Simulated store tests cover owner checks, journal rollback, account binding and a durable lock-independent stop. The real enrollment repeated the reference audit, recorded a 51,335,336-byte initial footprint including the optional environment, and measured 221,668,958,208 bytes free. The browser was opened for owner sign-in and external credit controls. No plan inference or game launch at enrollment.
+
+### S1.4 · signed-in catalog verified on 23 December
+
+The first browser form stalled locally. Two pending browser listeners were closed before retrying with explicit operator participation. A subsequent callback failed before a registration was saved, and one identity validation failed with the issued registration retained. No code or response was replayed. Switched the sign-in button to a normal browser link and permitted both exact single-client audience encodings from [OpenID Connect Core](https://openid.net/specs/openid-connect-core-1_0.html#IDToken). A multi-audience token, wrong app, wrong subject, wrong issuer or bad nonce still fails. The earlier rejection's cause was not conclusively identified.
+
+Fresh sign-in succeeded. The owner confirmed a 10% or lower app limit and disabled credits through the local page. These settings are owner-attested. The signed-in catalog returned a listed `gpt-6.3-astra`, reconfirmed from a new process using the saved registration. All 30 subscription tests passed with the optional dependencies. Zero generations. No Unity launched.

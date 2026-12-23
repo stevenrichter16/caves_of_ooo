@@ -71,6 +71,8 @@ class Study(unittest.TestCase):
         v.record = {}
         p = panel.Panel(self.store, v)
         self.assertIn(b"Continue with ChatGPT", p.homepage())
+        self.assertIn(b"/start?account=account-1", p.homepage())
+        self.assertNotIn(b'/start"', p.homepage())
         with patch.object(session, "metadata"):
             redirect = p.submit(p.root + "/start", {"account": "account-1"}, 5555)
         self.assertTrue(redirect.startswith(session.AUTHORIZE + "?"))

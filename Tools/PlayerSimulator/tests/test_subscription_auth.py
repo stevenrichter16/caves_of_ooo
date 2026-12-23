@@ -226,7 +226,11 @@ class OAuth(unittest.TestCase):
 
         with patch.object(network, "request", return_value={"keys": [jwk]}):
             self.assertEqual(session.identity(signed(), "oaiapp_test", "check"), "dummy")
+            self.assertEqual(
+                session.identity(signed(aud=["oaiapp_test"]), "oaiapp_test", "check"), "dummy"
+            )
             for token in (
+                signed(aud=["oaiapp_test", "other"]),
                 signed(iss="bad"),
                 signed(aud="wrong"),
                 signed(exp=now - 3),
