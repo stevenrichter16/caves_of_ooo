@@ -574,3 +574,7 @@ After `3511bf19c`, the owner authorized up to two fresh reader checks, raised th
 ### S1.15 · structured events observed, fourth pilot stopped
 
 At `f9b3ef152` the first D2 check stopped after 2.505 seconds at an unexpected fifteenth event. No input, action or usage count. Four attempts are spent. The separate metadata handler and redacted diagnostics passed 57 optional tests, including rejection of metadata-only bodies, conflicting models, error-bearing metadata and post-terminal events. D2 permits the remaining distinct check only with the prior receipt and watermark intact.
+
+### S1.16 · real two-image subscription pilot passed
+
+At `bdaa2e2a09a8a09b172b8ff873a1282a945fc9fd` attempt 5 passed. Keep attempts 1–4 spent. The signed-in account returned one `gpt-6.3-astra` completion in 2.671 seconds, with a valid RightArrow tap, 20 events including one metadata notification, no delivery and no game. Low reasoning effort, service tier, structured format, model and store matched. The input and cache policy were unverified. Usage was 3,028 input plus 18 output, no reported cache reads or writes. Pilot seal `0b7edce51981f40d6867a16ee4c13ec09fb5839d83739be082cbaf4119c1258e`. Next gate covers the 30 silent choices, then four probes.

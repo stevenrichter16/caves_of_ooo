@@ -64,3 +64,9 @@ The corrected reader checks for event framing on the authenticated endpoint and 
 At `f9b3ef152`, HTTP 200 had no content-type label. The 13,446 bytes decoded as events, then the reader rejected the fifteenth event as unfamiliar. Elapsed time was 2.505 seconds. No event names, action or counters were retained. This identifies a second client-side boundary. It does not show that the provider completed the request or establish what caused the earlier failures.
 
 [OpenAI's public stream reader](https://github.com/openai/codex/blob/main/codex-rs/codex-api/src/sse/responses.rs) recognizes `response.metadata` as a separate notification. This is a possible explanation only. The simulator now distinguishes such a notification from any reply. It still requires the exact terminal and original action validation. For rejected streams it can count event types from a fixed vocabulary without keeping remote names, values or the response body.
+
+## D2 · verified subscription access
+
+The fifth pilot at `bdaa2e2a0` returned one completed Astra action after 2.671 seconds. It accepted two synthetic 1280 × 800 PNGs at original detail, the original action schema and one prior tap. The 13,751-byte stream had no content-type label. It contained 20 events including one metadata notification. That observation makes metadata a plausible cause of the fourth stop but cannot recover a previous response. The controller sealed the result and delivered no input.
+
+The reply matched `gpt-6.3-astra`, low effort, the strict schema, default tier and disabled storage. It reported 3,028 input tokens, 18 output tokens, zero cached, zero cache writes and zero reasoning tokens. The cache mode and actual internal image processing remain unknown. A valid RightArrow result also repeats the last provided tap. It cannot distinguish a visual inference from key repetition. The four failures remain unmeasured. No conversion to allowance or cost is justified.

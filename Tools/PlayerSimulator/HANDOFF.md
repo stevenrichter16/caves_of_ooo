@@ -1,6 +1,6 @@
-# Astra subscription · reader checks registered in code
+# Astra subscription · pilot passed
 
-The owner released the hold and raised the cumulative plan ceiling to 500. Read the [D2 assignment](Docs/Astra-Subscription-Protocol.md#d2--owner-approved-reader-checks-and-revised-allowance-ceiling). Registration starts from exactly three spent synthetic pilots. Preserve all receipts. The first successful reader check closes the pilot. With both checks assigned the study stops at 199 attempts or earlier, with no separate API spending. Run `python3 -I -B run_subscription.py status` before any action. Do not reset, relaunch a spent stage or change accounts. See the [findings](Docs/Astra-Subscription-Findings.md) and [ledger](Docs/Phase-Ledger.md#astra-subscription-study). Earlier handoffs are historical.
+The owner released the hold and raised the cumulative plan ceiling to 500. The [D2 assignment](Docs/Astra-Subscription-Protocol.md#d2--owner-approved-reader-checks-and-revised-allowance-ceiling) uses at most 199, with one original and one revised 80-choice life. Pilot 5 at `bdaa2e2a0` passed. Retain all four preceding failures. No more pilots. Check `python3 -I -B run_subscription.py status` before work. Wait for both fixed seals before the masked probe grades, then fresh isolation and gated gameplay. Never run duplicate assignments. See the [findings](Docs/Astra-Subscription-Findings.md) and [ledger](Docs/Phase-Ledger.md#astra-subscription-study). Earlier handoffs are historical.
 
 # Six-way follow-up v4 · stopped for independent review
 
