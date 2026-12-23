@@ -252,6 +252,16 @@ class Connection:
             raw, transport = request("generate", token=token, data=wire, seconds=seconds)
             try:
                 result = stream.parse(req, raw, provider_cache=provider_cache)
+                if result["fault"] in (
+                    "unexpected-event",
+                    "malformed-stream",
+                    "invalid",
+                    "settings",
+                ):
+                    outline = stream.diagnostic(req, raw)
+                    if "usage" in outline and not result.get("usage"):
+                        result["usage"] = outline["usage"]
+                    result["diagnostic"] = outline
             except Exception as exc:
                 return dict(
                     fault="transport",

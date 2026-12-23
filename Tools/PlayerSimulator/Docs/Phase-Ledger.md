@@ -570,3 +570,7 @@ After `cda4d5ff1`, the synthetic lifecycle test included queueing, output item, 
 ### S1.14 · D2 restored the 80-choice horizon
 
 After `3511bf19c`, the owner authorized up to two fresh reader checks, raised the overall ceiling to 500 and delegated allocation. [D2](Astra-Subscription-Protocol.md#d2--owner-approved-reader-checks-and-revised-allowance-ceiling) restores 80 per life and restricts the actual study to 198 or 199 attempts including failures. Verified the first registration against D1's saved bytes without sending. All 55 optional tests passed, including both full synthetic pipelines, fixed order and cap enforcement, refusal to proceed after quota and the unused-check lock after success.
+
+### S1.15 · structured events observed, fourth pilot stopped
+
+At `f9b3ef152` the first D2 check stopped after 2.505 seconds at an unexpected fifteenth event. No input, action or usage count. Four attempts are spent. The separate metadata handler and redacted diagnostics passed 57 optional tests, including rejection of metadata-only bodies, conflicting models, error-bearing metadata and post-terminal events. D2 permits the remaining distinct check only with the prior receipt and watermark intact.

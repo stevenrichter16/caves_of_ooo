@@ -38,7 +38,88 @@ GUARDS = {
     "invalid cache counters",
     "invalid reasoning counters",
     "object expected",
+    "invalid metadata",
 }
+EVENT_WORDS = frozenset(
+    """response created metadata usage limits rate updated added done text output item
+    instructions delta content part reasoning summary annotation safety message model
+    moderation statistics encrypted reasoning signature state client server headers
+    progress in queued completed incomplete error failed cancelled cancellation refusal
+    input token tokens cache prompt cached details result end start openai chatgpt
+    subscription sharing plan notification processing api event limit value status
+    tool function call arguments audio id index type sequence number data detail
+    metrics info service tier trace restricted request context completion format
+    buffer buffering released blocked terminal text finished snapshot rate_limits
+    web search code interpreter file mcp pause paused final turn codex backend
+    stop stopping instructions tool custom quota stats generated debug""".split()
+)
+
+
+def structure(name):
+    """Map remote names into a fixed protocol vocabulary. No values or untrusted labels."""
+    if type(name) is not str or len(name) > 90:
+        return "other"
+    words = re.split("[._]", name)
+    return "-".join(word if word in EVENT_WORDS else "other" for word in words[:8])
+
+
+def metadata(event):
+    # Response metadata notifications are out of band. They cannot carry output,
+    # change the selected model or replace an answer.
+    allowed = {"sequence_number", "type", "metadata", "headers", "response_id", "obfuscation"}
+    require(
+        set(event) <= allowed and any(k in event for k in ("metadata", "headers")),
+        "invalid metadata",
+    )
+    for field in ("metadata", "headers"):
+        obj = event.get(field) or {}
+        require(type(obj) is dict, "invalid metadata")
+        for k, value in obj.items():
+            if k.lower() in ("openai-model", "x-openai-model", "model"):
+                require(value in (plan.MODEL, [plan.MODEL]), "invalid metadata")
+            require(
+                k.lower()
+                not in (
+                    "output",
+                    "error",
+                    "refusal",
+                    "status",
+                    "action",
+                    "delta",
+                    "response",
+                    "retry_model",
+                ),
+                "invalid metadata",
+            )
+
+
+def diagnostic(req, body):
+    """No action path. Report shape, errors and counters even when the reader vetoed input."""
+    seen = []
+    structure_map = {}
+    final = []
+    info = {"outline": seen, "shapes": structure_map}
+    try:
+        for kind, event in events(body):
+            tag = structure(kind)
+            if len(seen) < 64:
+                seen.append(tag)
+            if tag not in structure_map and len(structure_map) < 32:
+                structure_map[tag] = sorted({structure(k) for k in event})[:16]
+            if kind == "response.completed":
+                final.append(event["response"])
+        info["terminals"] = len(final)
+        if len(final) == 1 and final[0].get("status") == "completed":
+            info["echo"] = echoes(req, final[0])
+            info["usage"] = counters(final[0].get("usage"))
+            info["items"] = [
+                structure(item.get("type")) for item in (final[0].get("output") or [])[:12]
+            ]
+    except (Refused, ValueError, TypeError, AttributeError, KeyError, RecursionError):
+        info["incomplete"] = True
+    return info
+
+
 CODES = {
     "subscription_sharing_user_not_eligible": "ineligible",
     "subscription_sharing_usage_limit_exceeded": "quota",
@@ -283,6 +364,7 @@ def parse(req, body, *, provider_cache=False):
     singleton = set()
     response_id = None
     output_id = None
+    notifications = 0
 
     def output(identity):
         nonlocal output_id
@@ -338,6 +420,9 @@ def parse(req, body, *, provider_cache=False):
                         not r.get("error") and r.get("status") in ("queued", "in_progress"),
                         "premature terminal",
                     )
+            elif kind == "response.metadata":
+                metadata(event)
+                notifications += 1
             elif kind == "response.output_text.delta":
                 output(event.get("item_id"))
                 require(done_text is None and type(event["delta"]) is str, "invalid delta")
@@ -384,7 +469,9 @@ def parse(req, body, *, provider_cache=False):
             ):
                 return {"fault": "unexpected-event", "events": count}
         require(final is not None, "missing terminal")
-        return finish(req, final, deltas, done_text, count, provider_cache)
+        result = finish(req, final, deltas, done_text, count, provider_cache)
+        result["metadata_events"] = notifications
+        return result
     except (Refused, ValueError, TypeError, AttributeError, KeyError, RecursionError) as exc:
         reason = str(exc) if isinstance(exc, Refused) and str(exc) in GUARDS else "invalid-data"
         return dict(

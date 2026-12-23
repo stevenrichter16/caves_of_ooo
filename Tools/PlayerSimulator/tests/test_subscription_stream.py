@@ -71,6 +71,32 @@ class Stream(unittest.TestCase):
             completed('{"kind":"tap","keys":["A"],"keys":["B"]}'),
         )
 
+    def test_metadata_is_never_an_answer(self):
+        notification = event("response.metadata", metadata={"private": "never-save"})
+        result = stream.parse(self.req, notification + completed())
+        self.assertEqual(result["metadata_events"], 1)
+        self.assertNotIn("never-save", str(result))
+        self.rejected(
+            notification,
+            completed() + notification,
+            event("response.metadata", headers={"openai-model": "gpt-other"}) + completed(),
+            event("response.metadata", metadata={}, error="no") + completed(),
+            event("response.metadata", metadata={"refusal": "no"}) + completed(),
+            event("response.metadata", metadata={}, output=tap("X")) + completed(),
+        )
+
+    def test_failed_reader_outline_keeps_no_untrusted_text_or_action(self):
+        bad = event("response.unknownprivate.usage", secret="hidden") + completed(
+            usage={"total_tokens": 123}
+        )
+        self.assertEqual(stream.parse(self.req, bad)["fault"], "unexpected-event")
+        extra = stream.diagnostic(self.req, bad)
+        self.assertEqual(extra["outline"], ["response-other-usage", "response-completed"])
+        self.assertEqual(extra["usage"]["total_tokens"], 123)
+        self.assertEqual(extra["terminals"], 1)
+        for field in ("unknownprivate", "secret", "hidden", "never-save", "action", "tap"):
+            self.assertNotIn(field, str(extra))
+
     def test_malformed_or_trailing_event(self):
         success = completed()
         self.rejected(
