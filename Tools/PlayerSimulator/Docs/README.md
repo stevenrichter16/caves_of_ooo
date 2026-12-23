@@ -2,7 +2,7 @@
 
 ## Separate v4 follow-up
 
-The [v4 guide](Caves-of-Ooo-OpenAI-Six-Way-Experiment-v4.md) authorizes one study between campaigns. For an independent check, follow the [review sequence](Six-Way-Protocol.md#masked-review-and-independent-reconciliation) using only the read-only commands. Observe each private visible replay before opening investigator records or the [results](Six-Way-Findings.md). Check all unknowns and unavailable arms against the [ledger](Phase-Ledger.md#six-way-follow-up-v4). Keep Campaign 2 closed.
+The [v4 guide](Caves-of-Ooo-OpenAI-Six-Way-Experiment-v4.md) authorized one study between campaigns. All eight assignments are closed. For an independent check, follow the [handoff](../HANDOFF.md) and [read-only commands](Six-Way-Audit.md#reproduce-without-a-model-or-game). Observe each private visible replay before opening investigator records, the [six-way comparison](Six-Way-Findings.md) or the [live outcomes](Six-Way-Live.md). Reconcile excluded opportunities and unresolved charges with the [ledger](Phase-Ledger.md#six-way-follow-up-v4). Keep Campaign 2 closed.
 
 ## Independent review of Campaign 1.5
 

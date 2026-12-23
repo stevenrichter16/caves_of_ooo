@@ -21,6 +21,12 @@ python3 -I -B run_six.py meters
 
 The [original execution sequence](Six-Way-Protocol.md#execution-and-recovery), [credential refresh](Six-Way-Protocol.md#environment-refresh-and-counting-clarification) and [priority checkpoint](Six-Way-Protocol.md#operator-requested-pause-between-local-worlds) give the one-time live, continuation and retirement commands. The single diagnostic used `freeze --plan plans/six-v4.json --review rejected`. Neither historical command that starts a game nor a live follow-up command is part of verification. Use the [version ledger](Phase-Ledger.md#six-way-follow-up-v4) for actual checkpoints and exceptions.
 
+### Execution differences from the original schedule
+
+These are historical command forms only. After `isolate`, the two registered exports waited for the compiler via `python3 -I -B run_six.py continue-export --plan plans/six-v4.json --live-game` before the first launch. After the first 429 and the operator's credential refresh, `python3 -I -B run_six.py independent --plan plans/six-v4.json --live-openai --refresh-zshrc` used one unattempted Astra draw. This also failed, so the initial neutral pass used `python3 -I -B run_six.py question --plan plans/six-v4.json --live-local`. The first masked ratings were sealed separately. After the start of local pair 1 the [checkpoint sequence](Six-Way-Protocol.md#operator-requested-pause-between-local-worlds) superseded the nominal pair order. Use the [observation, join and exhibit sequence](Six-Way-Protocol.md#masked-review-and-independent-reconciliation) to trace how the records were closed.
+
+The finance journal places the first valid Terra and Astra responses at 18:24:16 and 18:24:20 CST on 22 December 2026. The first and last live generation receipts were 18:42:41–19:03:55 for Terra and 19:17:46–19:40:28 for Astra. These times exclude setup, the initial static checks and final retirement. Funding recovery and serialized build ownership determined the order. There was no scheduled 19:00 start.
+
 ## Boundaries and identifiers
 
 * The [guide](Caves-of-Ooo-OpenAI-Six-Way-Experiment-v4.md) arrived on the simulator branch at `16a3729c3a38703bc1f5c428f36169c971b015cf`. The frozen registration at `0db23c7c4a2b996b44b2c3cbfc318f549106539a` has SHA-256 `6ac048152d844baf25ef5f5f2f3236ac9f8cd62ccaf7bdbddb4bc2c65845236a`. The game export was `e7eeaf9f8b47b130c1f19697be3c66efb5d3509d`. The isolated launcher fingerprint was `d1cff77aea22143d0f30f3f0bd85a25660dc991d3c1614829d5b394b1e3e2ec0`.
@@ -52,9 +58,9 @@ The local token columns cover valid answers. The three additional rejected Qwen 
 
 ## Disk and cleanup
 
-The study root, private temporary files, Unity exports and managed domains shared one volume. The first measured free space was 226915561472 bytes. The observed minimum was 216668459008 bytes (201.788 GiB). The observed study peak was 7261632032 bytes (6.763 GiB). The largest projection including the 2 GiB margin was 33.254 GiB within 40 GiB. The smallest available headroom after all reservations and the 25 GiB floor was 153.078 GiB. The final sample here retained **452606464 bytes** (0.422 GiB) against a 6 GiB target. It measured 222378156032 free bytes, a net change of -4537405440 since enrollment. Shared-volume activity and file cloning affect free space. No projected savings were credited.
+The study root, private temporary files, Unity exports and managed domains shared one volume. The first measured free space was 226915561472 bytes. The observed minimum was 216668459008 bytes (201.788 GiB). The observed study peak was 7261632032 bytes (6.763 GiB). The largest projection including the 2 GiB margin was 33.254 GiB within 40 GiB. The smallest available headroom after all reservations and the 25 GiB floor was 153.078 GiB. Publication retained 452606464 bytes (0.422 GiB) against a 6 GiB target. The first post-publication audit measured 222378156032 free bytes, a net change of -4537405440 since enrollment. Shared-volume activity and file cloning affect free space. No projected savings were credited.
 
-The 2,475 ordered samples below cover every interval exactly once. Peak and minimum refer to samples during that interval. Polling cannot exclude a transient change between checks. The free-space delta spans adjacent boundaries. All six rightmost columns are measured bytes at the boundary. The meter uses the larger of a file's logical and allocated bytes. The last boundary is publication of the playback indexes. The final free-space reading above was taken by the subsequent read-only audit, so it can differ from the last boundary. Play includes observations, keyboard records and screenshots. Model includes source cases, retained requests and replies. Domains are protected Mac saves and preferences. Other includes the study journals, retained service records and quarantine directory.
+The 2,475 ordered samples below cover every interval exactly once. Peak and minimum refer to samples during that interval. Polling cannot exclude a transient change between checks. The free-space delta spans adjacent boundaries. All six rightmost columns are measured bytes at the boundary. The meter uses the larger of a file's logical and allocated bytes. The last boundary is publication of the playback indexes. Read-only checks measure the volume again without adding samples. Play includes observations, keyboard records and screenshots. Model includes source cases, retained requests and replies. Domains are protected Mac saves and preferences. Other includes the study journals, retained service records and quarantine directory.
 
 | Through | Samples | Peak GiB | Min free GiB | Free Δ GiB | Build records | Play | Model | Domains | Other | Total |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -102,8 +108,58 @@ Each unit passed full binary, source and script inspection before quarantine, of
 
 Study usage fell by 10,678,240 bytes between the first two review-note checks, outside cleanup. No additional deletion is logged there. File allocation can change independently of content. The cause is unconfirmed. After publication all required recordings and receipts still passed verification. Both earlier archives matched the original [whole-store inventories](Phase-Ledger.md#v41--accounting-fixtures-passed), covering 1,207,428 files. The original ten-hour archive stayed outside the study and inventory scope.
 
+**Final verification sample, 03:02 UTC on 23 December.** The read-only meter reported **451,566,080 bytes (0.421 GiB)** retained. The only change in the category breakdown since publication was Other, now 7,603,904 bytes, down 1,040,384. All recorded phase boundaries and retirements matched exactly. The journals, checkpoint, playback pages, sources and receipts verified. No additional deletion was recorded and no credit is assigned for this change. The shared volume had 222,328,066,048 bytes available, down 4,587,495,424 since enrollment.
+
 ## What the API records establish
 
 The two complete Terra starts cost $0.525315 and the two Astra starts cost $4.060280. That is about 7.73 times as much for the same number of live decisions. For all static and live requests combined Terra accounted for $0.621073 and Astra $4.800808. Unresolved upper bounds are $0.007293 and $0.066000 respectively. Measured tokens and prices explain the difference without relying on simulated cost forecasts.
 
 The peak simultaneous commitment of $19.760425 occurred under the original funding plan. After the 160 Terra decisions, 160 additional count holds reconciled to zero. The previously untouched Astra pair could therefore be increased from 70 to 80, with $16.345600 reserved for the two full caps. Only $4.060280 of that became spending. No cloud block or chargeable operation remains open apart from the two original attempts with missing usage. No approval to spend the unused remainder on another study is implied.
+
+## Revision index
+
+The ledger gives the experimental boundaries. These are the corresponding simulator commits in order through the final analysis code. The separately supplied document at `37509d1cf` is outside this study and remains on hold. To examine the branch history locally, run the following from the repository root.
+
+```sh
+git log --reverse --format='%H %s' 16a3729c3a38703bc1f5c428f36169c971b015cf..b12ca869ceecc8b6cbec2a13a741c0595bcc837a -- Tools/PlayerSimulator
+```
+
+<details>
+<summary>Study implementation, collection, review and reporting commits</summary>
+
+| Commit | Change |
+|---|---|
+| `55c754c19fe58a497d380f8ab7adb8c6b8de015f` | Pin the six-way protocol and reproduce both closed campaign checks |
+| `bd03bf94adbb8d6612439911650f0140b1d92f94` | Serialize the study against both archives and journal exact block and request liabilities |
+| `9b23d5612494dfdfcd7312f3a13da0a33077bf6b` | Stage only registered study artifacts and guard measured free space and replay through retirement |
+| `a42195ae394a0ba57852aa14a6c12a85d22573a8` | Freeze the six-arm schedule and validate isolated Responses and local provider replay |
+| `8f3dc105646ab8e8807b409d89843e05de2a5e39` | Verify historical pre-choice evidence and challenge scoring against six simple controls |
+| `e89130f12bba21879836f322072ff89e5559eb13` | Gate the dedicated Unity launcher on joint ownership, finite capacity and verified build retirement |
+| `26553650e4c2642a50c4d44e30f6fed5c47f8d71` | Qualify first-prompt and motion controls from one isolated capture without changing live views |
+| `6f7a21ff4d27dbaafe6d6c06d274d2034ff7a57b` | Wait for compiler exit and verify unused isolation exports before first launch |
+| `935ee9f8afd580ae5598f32430b0a6fb9c585237` | Freeze draw identities, calibrate from real input shapes and fund balanced study blocks |
+| `edf5b62f112889bb0a426e53f4042f717a3fa1b3` | Tie paired autonomous choices to settled Unity deliveries and preserve blind replay |
+| `2b15534441ebb8795c0da2886ab8f788e54dbaf4` | Require masked visible notes before joining outcomes and verify charges independently |
+| `f769f99fe27771bea5382ca846878ab0f8d5a544` | Mask neutral answers for separate control, bearing and change judgments |
+| `0db23c7c4a2b996b44b2c3cbfc318f549106539a` | Record the failed motion contrast and retain only eligible historical cases |
+| `ad62ed06870babb7fdd62500958bf0177a18a1a7` | Preserve initial seal and hold through distinct unstarted provider eligibility checks |
+| `051f586b2ebdcf4a98350cf0e0260c50e9044271` | Refresh a single literal Mac environment setting only on explicit study access |
+| `f6ca94b368cf62388780d74ed91d104059585c61` | Reconcile only confirmed free count operations without releasing unresolved exposure |
+| `8ef29b50c11a9e1be85a8381f1fbc676ecc4fcdb` | Record the refreshed credential quota denial and preserve both failed draws |
+| `45a212acdb6a5c6f95a1f14e940a89ed2582a90c` | Publish per-context choices, negative controls and a distinct timber cue observation |
+| `eeca3817914bdc2e589d0476c866d91af88dbce5` | Admit only unused registered draws after operator-confirmed funding and replay prior seals |
+| `e4ad98baa26459fe84da171eb311347d6aa0c383` | Separate the unlabelled playback index from measured review of closed lives |
+| `28dac7f7fa922a518cffa29d9034bc6572358dfc` | Recompute complete-context contrasts and separate decisions, deliveries and live windows |
+| `8ef2d418a07f3f5c103653309d374b63e12c5ce2` | Checkpoint the unlaunched local assignment and give both cloud pairs priority |
+| `e9823b88e6c52add9bbbced9229f2d3f685945ac` | Record verified local checkpoint and restored Terra and Astra access |
+| `b88aba094ca0097c3105f8d262ee32f5df2e576a` | Compare all six static arms with separate question ratings, missing contexts and fixed policies |
+| `82554495895baa27fb3048194bb1f33b1d8db701` | Report measured capacity changes at each study boundary and verify per-volume totals |
+| `d6ddaadd6ef612c2e133031a40460a4aa4dacff7` | Reconcile Terra usage, retirement and capacity before the full Astra pair |
+| `b09f59b28f3aed8a9522a336b63b9f0d507f94f2` | Close all paid measurements and verify the deferred local slot before use |
+| `9526b1679dc17122f24c485f1aa22b758f5462d3` | Distinguish terminal decisions from delivered steps and link private playback to recent inputs |
+| `20667abe30bdd3217c70bb86f2881d751cb5f785` | Close all eight starts and verify replay, spending, storage and preserved archives |
+| `f84196b5059d6295593696385d90571b12ebf7de` | Index delivered direction prompts and timing evidence for read-only review |
+| `e17d5b8fd3b6bab6dd4a6a68e8214dce8c137ac6` | Compare six player configurations with recorded choices, latency and uncertain pursuit |
+| `b12ca869ceecc8b6cbec2a13a741c0595bcc837a` | Reproduce pooled inference and key timing from the eight sealed lives |
+
+</details>

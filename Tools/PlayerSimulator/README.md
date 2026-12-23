@@ -1,6 +1,6 @@
 # Caves of Ooo player simulator
 
-The [six-way investigation](Docs/Six-Way-Protocol.md) has its own entry point and [handoff](HANDOFF.md). Run `python3 -I -B run_six.py dry` for its offline plan. Historical commands still use the zero-cost local provider. Only this separate study with explicit cloud authorization can transmit defined player-visible inputs to OpenAI.
+**The six-way investigation has stopped for independent review.** Start with the [handoff](HANDOFF.md) and [offline checks](Docs/Six-Way-Audit.md#reproduce-without-a-model-or-game). Inspect the unlabelled playback before the [comparison](Docs/Six-Way-Findings.md) or [live evidence](Docs/Six-Way-Live.md). Use `python3 -I -B run_six.py dry` to inspect the original schedule. The private study is closed. No cloud credential is required for review. The historical commands still use the zero-cost local provider.
 
 **Campaign 1.5 has stopped for independent review.** Begin with the [review instructions](Docs/README.md#independent-review-of-campaign-15). See the [guide](Docs/Campaign-1.5-Player-Simulator-Implementation-Guide.md), [historical audit](Docs/Campaign-1.5-Baseline.md), [findings](Docs/Campaign-1.5-Findings.md) and [handoff](HANDOFF.md). Both campaigns are closed. Never append to them or regenerate their reports.
 

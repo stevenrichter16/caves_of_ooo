@@ -483,3 +483,13 @@ The second local pair reproduced an unresolved aim with revised wording, while i
 The read-only comparison now also pools timings by provider, using each delivery once within the common cap. Qwen has 129 generation samples and 120 key samples. Terra and Astra each have 160 of both. All 20 available timing distributions matched a separate calculation on the unrounded observations. The remaining field is the absent local token-count call. The existing comparison was identical after removing the new timing section.
 
 The final code passed 208 tests, ten offline checks, the synthetic interface check, the dry schedule and both historical audits. Cross-checked the report against all 90 silent slots, 449 ordered deliveries, 19 follow-up windows, nine dialogue timings, eight per-life and six configuration summaries. A separate local navigation check exercised every delivered step against the published page and resolved 1,338 image and 1,338 receipt references. All three withheld responses were outside the selectable range. This check used the template logic on local data without starting an interactive browser or a server.
+
+### v4.32 · Close the study for independent review
+
+At `b12ca869ceecc8b6cbec2a13a741c0595bcc837a` verified ten retired units, nine original sources, the allocation checkpoint, eight joined lives, both private pages, twelve ratings and the finance ledger. The last comparison, choices, ratings and financial accounts matched the previous results. All eight visible indexes report sealed notes. The combined locks found no active lease or worker marker. Nothing remains assigned. See the [revision index](Six-Way-Audit.md#revision-index) and [review handoff](../HANDOFF.md).
+
+The final read-only storage sample shows 451,566,080 bytes retained. The smaller measured allocation affected only the miscellaneous records category. All phase samples, audit results and retirement entries remained unchanged. The [audit](Six-Way-Audit.md#disk-and-cleanup) reports both readings. No further resource recovery or additional calls.
+
+Pyflakes checks passed on the study sources and tests. The broader optional Ruff 0.17.8 rules flag style, imports, unused unpacked names, handling of subprocess return codes and broad exception handling. The two process checks inspect exit statuses directly. The provider deliberately strips network diagnostics at the boundary. Retain the exact registered launcher bytes for verification. No claim of a clean result under every lint rule.
+
+**Decision.** Submit the six-way comparison for independent review. The original campaigns, default player, production gameplay and reserved worlds remain unchanged. No follow-on study or Campaign 2.
