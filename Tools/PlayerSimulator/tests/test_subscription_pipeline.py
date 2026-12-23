@@ -13,7 +13,17 @@ from test_subscription_stream import completed
 from player_sim.controls import tap
 from player_sim.storage import Refused, _exclusive, append, canonical, digest, read
 from sixway import review as original
-from subscription import analysis, fixed_review, lives, network, plan, stages, stream, study
+from subscription import (
+    analysis,
+    fixed_review,
+    lives,
+    network,
+    plan,
+    recount,
+    stages,
+    stream,
+    study,
+)
 from subscription.runtime import budget, launcher, review
 from subscription.runtime.engine import transport
 
@@ -184,6 +194,24 @@ class Pipeline(unittest.TestCase):
             analysis.observe(s, sp, "r02", {"2": "second visible input"})
             self.assertEqual(analysis.join(s, sp)["joined"], 2)
             measured = analysis.measured(s)
+            windows = analysis.window(measured, measured["E"]["cap"])
+            check = recount.pair(s, measured, windows)
+            self.assertEqual(check["inference_s"]["n"], 6)
+            self.assertEqual(check["age_s"]["n"], 4)
+            self.assertEqual(check["lives"]["F"]["attempts"], 4)
+            self.assertEqual(check["lives"]["F"]["undelivered"], 1)
+            self.assertEqual(check["lives"]["F"]["pauses"], 1)
+            self.assertEqual(check["lives"]["F"]["repeats"], 1)
+            if checks == 2:
+                windows["latency"]["age_s"]["median"] += 1
+                with self.assertRaises(Refused):
+                    recount.pair(s, measured, windows)
+                windows["latency"]["age_s"]["median"] -= 1
+                point = measured["E"]["detail"][0]["timing"]
+                point["age"] += 1
+                with self.assertRaises(Refused):
+                    recount.pair(s, measured, windows)
+                point["age"] -= 1
             for row in measured.values():
                 self.assertIsNone(row["times"]["count"])
                 self.assertEqual(row["times"]["age"]["n"], 2)

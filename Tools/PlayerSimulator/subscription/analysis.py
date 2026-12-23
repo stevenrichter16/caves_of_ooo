@@ -7,9 +7,9 @@ from sixway import analysis as original
 from sixway import review as previous
 from sixway import static_review
 from sixway.experiment import log
-from sixway.reconcile import distribution
+from sixway.reconcile import distribution, storage
 
-from . import archive, fixed_review, lives, plan, stages, study
+from . import archive, fixed_review, lives, plan, recount, stages, study
 from .runtime import exhibit, play, review
 from .runtime.budget import Ledger, operation
 
@@ -106,7 +106,12 @@ def compare_lives(store, old):
     historical = reference_lives(old)
     cap = min(record["cap"] for record in (*current.values(), *historical.values()))
     require(set(current) == set(historical), "unmatched reference")
-    return dict(common_cap=cap, api=window(historical, cap), plan=window(current, cap))
+    result = dict(common_cap=cap, api=window(historical, cap), plan=window(current, cap))
+    result["recount"] = {
+        "api": recount.pair(old, historical, result["api"]),
+        "plan": recount.pair(store, current, result["plan"]),
+    }
+    return result
 
 
 def resources(store):
@@ -117,7 +122,30 @@ def resources(store):
     minimum = min([*free.values(), *capacity.minimum.values()])
     cleanup = store.journal("cleanup").items
     removed = [r["data"] for r in cleanup if r["kind"] == "removed"]
+    accounting = {}
+    if capacity.log.items:
+        checked = storage(store, capacity)
+        require(
+            checked["within_peak"]
+            and checked["min_headroom"] >= 0
+            and checked["used"] == current
+            and sum(p["items"] for p in checked["phases"]) == len(removed),
+            "capacity or disposal discrepancy",
+        )
+        accounting = dict(
+            samples=checked["capacity_samples"],
+            largest_projection=checked["largest_projection"],
+            minimum_reserved_headroom=checked["min_headroom"],
+            retirement=[
+                {
+                    k: p.get(k)
+                    for k in ("unit", "retired", "items", "logical", "pre", "retained", "measured")
+                }
+                for p in checked["phases"]
+            ],
+        )
     return dict(
+        **accounting,
         current=current,
         peak_sampled=peak,
         by_category=amounts,

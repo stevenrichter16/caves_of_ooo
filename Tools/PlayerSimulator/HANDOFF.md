@@ -1,6 +1,8 @@
-# Astra subscription · collection closed
+# Astra subscription · review sealed
 
-No further inference, launches, assignments or retries. Both lives closed at 80 choices with all three build units retired. At this checkpoint there are 199 receipts and no pending operations. Only offline review remains. Use `python3 -I -B run_subscription.py visible`, seal both unlabelled observations exactly once and then `join`. Read [findings](Docs/Astra-Subscription-Findings.md) and the [ledger](Docs/Phase-Ledger.md#astra-subscription-study). Preserve the private recordings, registration and all earlier studies. Campaign 2 and Qwen–Gemma remain on hold. Earlier handoffs are historical.
+Collection, visible observations and the measured join are closed. All 199 assigned attempts are spent, including four failed pilots. No additional inference, builds, launches, regrading or resealing. Both 80-choice lives and the historical pair passed a separate delivery and timing recount. The remaining task at this checkpoint is the comparative write-up and final regression pass.
+
+On the recording Mac start with `~/coo-verification/player-astra-plan-v1/records/visible.html`. Keep independent notes separately, then open `records/index.html` there. Run `python3 -I -B run_subscription.py verify` and `python3 -I -B run_subscription.py report` from [the installed environment](README.md). Preserve all recordings, earlier campaigns and the registration. See the [ledger](Docs/Phase-Ledger.md#astra-subscription-study) and [protocol](Docs/Astra-Subscription-Protocol.md). Campaign 2 and Qwen–Gemma remain on hold. Earlier handoffs are historical.
 
 # Six-way follow-up v4 · stopped for independent review
 

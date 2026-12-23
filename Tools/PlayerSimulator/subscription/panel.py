@@ -32,6 +32,9 @@ hr {border:none; border-bottom:1px solid #d9dfe2}
 HELP = (
     "https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites"
 )
+MANAGE = (
+    '<a href="https://chatgpt.com/settings/usage" target="_blank" rel="noreferrer">Manage usage</a>'
+)
 
 
 def page(title, content):
@@ -68,7 +71,7 @@ class Panel:
                 "Using your ChatGPT plan",
                 f"<p>{html.escape(self.stage)} · {used} attempts reserved across this study. "
                 f"Assigned maximum {READER['cumulative_ceiling']}. Owner limit {READER['owner_attempt_ceiling']}. "
-                "Reload for updated counts. Each request uses the app's shared plan allowance.</p>"
+                f"Reload for updated counts. Each request uses the app's shared plan allowance. {MANAGE}</p>"
                 f"{stop}<p>Stopping blocks new attempts and inputs. A request or press already sent "
                 "cannot be recalled. The game will shut down safely.</p>"
                 "<p>Backup stop from Tools/PlayerSimulator</p>"
@@ -90,7 +93,7 @@ class Panel:
             return page(
                 "Confirm your usage controls",
                 f"<p>Connected as {self.account.label}. If unsure, leave this step open. "
-                f'<a href="{HELP}" target="_blank" rel="noreferrer">OpenAI usage help</a>.</p>'
+                f'{MANAGE} · <a href="{HELP}" target="_blank" rel="noreferrer">OpenAI usage help</a>.</p>'
                 + form(self.root + "/controls", "Confirm settings", choices)
                 + stop,
             )

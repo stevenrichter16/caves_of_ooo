@@ -195,3 +195,9 @@ A successful login is independent of funding. Require a protected owner binding,
 ## 029 · Separate HTTP labels from completion evidence
 
 The original client discarded a complete HTTP body before checking its structure. For the fixed TLS Responses route, keep only a small content-type category. Require unambiguous bounded framing, decoding and credential checks, followed by a complete event stream with one terminal response and one validated choice. Do not accept a standalone JSON success, even with a stream label. Retain local reason categories and the number of parsed events on failure. Do not log arbitrary headers, event contents or exception strings. A client correction cannot restore a prior lost response or authorize a new attempt.
+
+## 030 · Recount deliveries independently after sealing both observations
+
+Use the original receipt join for the evidence pages. In a second read-only pass, follow each ordered request, choice, batch, physical press and release. Compare action and image order, counts and key timing with the sealed sequence. Recompute median and nearest-rank p90 from individual deliveries. Report time inside the host decision call, generation time and the Unity capture-to-down interval separately. Preserve pauses and withheld final choices in their own denominators.
+
+A repeated key with no measured effect or panel change is a candidate for visual inspection. Conversation text, highlighted actions and inventory lists can change within a panel. Inspect the footer at choice and at the last pre-key sample. Keep this observation out of the decision loop. The same restriction applies to movement, target and reward information.

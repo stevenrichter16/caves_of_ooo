@@ -590,3 +590,9 @@ Revision `459fe8db2bad1740950c49672bb219400691de1e` built two independent applic
 ### S1.19 · collection closed
 
 At `1444c03ff35f7b8a5481528a3346ae5ee5a9bc8d` both live builds passed the normal compiler barrier. Each fresh world reached all 80 deliveries and closed at its cap. The two builds passed their intact audits, cleanup and post-removal checks. Study usage is 199 of 199 assigned attempts, four failures, 195 valid results and no pending requests. This includes all pilots and falls under the owner's revised 500 ceiling. No further inference is assigned. The known total is 592,532 tokens across 195 responses. Additional API spending remains $0. Study storage at closure was 190,290,024 bytes with 7,244,485,352 peak sampled, 214,442,528,768 minimum free. Both unlabelled public sequences are ready for observation.
+
+### S1.20 · observations sealed and delivery audit passed
+
+At `48bdfeaa19c50ae787847742517792c2a21860a0` the reviewer examined both unlabelled sequences, 81 frames each. Observation seals were `a3fd2782ab0874e8465be346092e19dcdb80ee43d652f1bc03faaff8b72b0cf4` for r01 and `c93ed2a5cde30cf44fd8bc1955726563405357c923c9d452feb32a992ff9ce6f` for r02. Only then did the join disclose r01 as F and r02 as E. Both private review pages are sealed. Do not run the writers again.
+
+The independent recount matched all 320 key deliveries between studies, both 80-choice horizons and the pooled generation and age distributions. Capture to press was 3.2549 / 3.8701 s median / p90 on API and 3.2266 / 4.0246 s on plan. The plan audit reproduced 199 receipts including four pilot failures and 703 capacity samples. All three build units retired. The post-review footprint is 190,568,744 bytes. The 57 subscription tests passed in the optional environment, with one optional skip in the base environment. Tampered key age or pooled median fails the second calculation. The local stop panel now links directly to app usage settings.

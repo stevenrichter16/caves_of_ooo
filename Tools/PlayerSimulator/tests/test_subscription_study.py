@@ -33,6 +33,8 @@ class Study(unittest.TestCase):
     def test_permanent_stop_does_not_take_worker_lock(self):
         control = panel.Panel(self.store, stage="synthetic")
         self.assertIn(b"Stop experiment", control.homepage())
+        self.assertIn(b"https://chatgpt.com/settings/usage", control.homepage())
+        self.assertIn(b'rel="noreferrer">Manage usage', control.homepage())
         control.submit(control.root + "/stop", {}, 7000)
         self.assertEqual(control.outcome, "user-stop")
         study.stop(self.home)
