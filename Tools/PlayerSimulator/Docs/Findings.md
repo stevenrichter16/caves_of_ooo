@@ -1,5 +1,7 @@
 # Design review · Caves of Ooo · e7eeaf9f8
 
+**Follow-ups.** The [subscription Astra comparison](Astra-Subscription-Findings.md) adds a [dialogue timing observation](Astra-Subscription-Live.md#dialogue-timing-and-a-game-design-finding) and an [audit](Astra-Subscription-Audit.md). Compare the [six-way findings](Six-Way-Findings.md) and [Campaign 1.5 observations](Campaign-1.5-Findings.md) separately. The original development observations below retain their own evidence and scope.
+
 Development observations from a local vision model and one separate guided control. No human participants. Each episode is one opportunity in one world. A repeated key is another attempt at that opportunity. The builder reviewed the visible sequence before joining the private receipts and already knew the development cases. Independent review is pending.
 
 ## Keep Chat and Pour separate when the target moves

@@ -1,5 +1,9 @@
 # Starting player simulator development with Codex
 
+## Independent review of subscription Astra
+
+The [Astra plan investigation](Astra-Subscription-Protocol.md) is closed. Follow the [recording and audit steps](Astra-Subscription-Audit.md#read-the-recordings) before reading the [live cases](Astra-Subscription-Live.md) and [recommendation](Astra-Subscription-Findings.md). No new trials, Qwen–Gemma or Campaign 2.
+
 ## Separate v4 follow-up
 
 The [v4 guide](Caves-of-Ooo-OpenAI-Six-Way-Experiment-v4.md) authorized one study between campaigns. All eight assignments are closed. For an independent check, follow the [handoff](../HANDOFF.md) and [read-only commands](Six-Way-Audit.md#reproduce-without-a-model-or-game). Observe each private visible replay before opening investigator records, the [six-way comparison](Six-Way-Findings.md) or the [live outcomes](Six-Way-Live.md). Reconcile excluded opportunities and unresolved charges with the [ledger](Phase-Ledger.md#six-way-follow-up-v4). Keep Campaign 2 closed.

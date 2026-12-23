@@ -1,4 +1,6 @@
-# Phase and acceptance ledger · v1.33 · 2026-12-22
+# Phase and acceptance ledger · S1.22 · 2026-12-23
+
+**Astra subscription collection and analysis are closed.** See [subscription checkpoints](#astra-subscription-study), [decision](Astra-Subscription-Findings.md) and [independent audit](Astra-Subscription-Audit.md). The [six-way](#six-way-follow-up-v4) and v1.33 entries below retain their original decisions.
 
 [Complete versioned specification](Caves-of-Ooo-Player-Simulator-Agent-Prompt.md) · [decisions](Architecture-Decisions.md) · [Campaign 1.5 decision](Campaign-1.5-Findings.md#decision-for-independent-review) · [independent review](README.md#independent-review-of-campaign-15)
 
@@ -602,3 +604,18 @@ The independent recount matched all 320 key deliveries between studies, both 80-
 After `e3d91a2330fc46628adc3265df9290cdb89de40b`, the [post-join checks](Astra-Subscription-Protocol.md#reading-the-closed-comparison) returned four groups with identical current PNGs and different actions in the new lives. Each had distinct previous frames and recent histories. The two footer regions flagged the six new and three historical dialogue Enters with a visible change of command. The 14 new quiet repeats are all traceable to visible changes. The checks do not classify intent.
 
 The two live totals were 243,802 and 252,515 measured tokens. Stage totals reconcile with the journal. A separate closure guard prevents a completed study from entering the stage credential path. Closed status was confirmed on the Mac. All 60 subscription tests passed with the optional environment and 59 passed with one dependency skip in the base environment. Tested mismatched totals, missing measurements, closure ahead of authentication, repeat flags and the edges of both pixel regions.
+
+### S1.22 · all six gates complete, independent review pending
+
+Verified the software at `47532be9ebecdb770de17069481d517517b5f29a` on Python 3.12.12 with optional dependencies. [All review commands](Astra-Subscription-Audit.md#reproduce-without-inference) passed. The offline suite ran 268 tests without skips and ten fixture commands. The synthetic replay controls passed. Both prior recording checks, the v4 verification, historical reconstruction, reference, closed status, plan verification, fixed comparison and independent live recount passed. A separate local check exercised 160 measured steps and 960 link references. The private HTML pair totaled 127,622 bytes. See [hashes and exact revisions](Astra-Subscription-Audit.md).
+
+| Phase | Outcome | Evidence boundary |
+|---|---|---|
+| 1. Integration | Pass | Separate sign-in, Keychain, catalog, protected controls and usage ledger. No change of default. |
+| 2. Offline parity | Pass | 160/160 historical input and generation receipts, 34 fixed registrations, eight fixtures and six swaps. |
+| 3. Access | Pass on A1, original condition rejected | One valid two-image pilot after four preserved failures. No pilot input delivery. Effective cache mode and processing unverified. |
+| 4. Fixed comparison | Pass | 30 choices then four questions. 29 overlapping valid API actions matched. The absent result stays unpaired. |
+| 5. Live evidence | Pass | ABABA isolation, two 80-input lives, three verified retirements. All assignments spent. |
+| 6. Analysis | Complete for review | [Behavior and timing](Astra-Subscription-Live.md), [allowance and storage](Astra-Subscription-Audit.md#funding-and-time), [recommendation](Astra-Subscription-Findings.md). No app-specific percentage, hours forecast, human comparison or behavioral equivalence claim. |
+
+The registered work ends here. The owner raised the inclusive cap to 500. The completed assignment spent 199 with zero outstanding and $0 additional API use. Do not spend the difference. Independent review precedes any new authorization. No Campaign 2, Qwen–Gemma, additional life or personality work.

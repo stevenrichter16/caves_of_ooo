@@ -1,6 +1,6 @@
 # Caves of Ooo player simulator
 
-**Opt-in Astra subscription study.** Read the [protocol](Docs/Astra-Subscription-Protocol.md) and [handoff](HANDOFF.md) for scope, acceptance gates and status. Existing commands do not enable this study. Keep the API and local baselines closed.
+**Astra subscription study closed for independent review.** Start with the [private recording guide and audit](Docs/Astra-Subscription-Audit.md) and [handoff](HANDOFF.md). Review the visible sequences before the [decision](Docs/Astra-Subscription-Findings.md) or [live comparison](Docs/Astra-Subscription-Live.md). Both real lives and all 199 assigned attempts are closed. The [protocol](Docs/Astra-Subscription-Protocol.md) records the original opt-in process. The local default is unchanged.
 
 From the installed environment in `Tools/PlayerSimulator`, the first command uses only repository fixtures. The second command requires all three closed recording roots on the Mac and refuses network, child processes and file writes.
 
@@ -9,7 +9,17 @@ python3 -B -m unittest discover -s tests -p 'test_subscription*.py'
 python3 -I -B run_subscription.py parity
 ```
 
-On the recording Mac, `python3 -I -B run_subscription.py reference` reports the registered common API window and the full 80-decision history. `python3 -I -B run_subscription.py verify` rechecks the archived originals and new private records. A successful audit can include failed requests. Read the [findings](Docs/Astra-Subscription-Findings.md) before interpreting those results.
+On the recording Mac, use these read-only checks after your visible pass. They use the local records without signing in, running the game or sending a request.
+
+```sh
+python3 -I -B run_subscription.py status
+python3 -I -B run_subscription.py reference
+python3 -I -B run_subscription.py verify
+python3 -I -B run_subscription.py compare
+python3 -I -B run_subscription.py report
+```
+
+`reference` reads the historical API pair. `verify` audits both archives and all receipts, including the unsuccessful pilots. `compare` scores the fixed draws and `report` compares play, latency and delivery. Keep their output private.
 
 For the optional macOS tests install a separate environment. It uses the native Keychain and verifies signed ID tokens locally. No API key, shell profile, Codex sign-in or Unity session is required.
 
@@ -19,7 +29,7 @@ python3 -m venv .local/astra-auth
 .local/astra-auth/bin/python3 -B -m unittest discover -s tests -p 'test_subscription*.py'
 ```
 
-**Recording Mac only.** The study is enrolled once in `~/coo-verification/player-astra-plan-v1`. Do not re-enroll, move or reset it. For the authorized initial sign-in, use `.local/astra-auth/bin/python3 -I -B run_subscription.py connect`. In the new local browser tab choose **Continue with ChatGPT** and approve plan access. In ChatGPT open **Settings → Usage → App limits → Manage limits**. Save a weekly cap of 10% or lower if offered. Confirm that additional credits are disabled before confirming settings in the local tab. Never share credentials or callback URLs. If the account cannot restrict added spending, leave the confirmation incomplete.
+**Recording Mac only.** The study is enrolled once in `~/coo-verification/player-astra-plan-v1`. Do not re-enroll, move, reconnect or reset it for review. The initial sign-in used the optional interpreter with `run_subscription.py connect`, a separate local browser tab and **Continue with ChatGPT**. ChatGPT **Settings → Usage → App limits → Manage limits** was the owner control for a weekly cap of 10% or lower if offered. The simulator required confirmation that additional credits were disabled. Never share credentials or callback URLs.
 
 The same entry point accepts `catalog` for an authenticated model-list check without generation. `disconnect` revokes the renewable session and clears local tokens while retaining the registration for future sign-in. If remote revocation is unconfirmed, disconnect the app in ChatGPT Settings. To stop independently of the worker lock, use the local stop button or `python3 -I -B run_subscription.py stop`. The stop is permanent for this study. Already sent requests and keys cannot be recalled.
 

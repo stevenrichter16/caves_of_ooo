@@ -1,5 +1,29 @@
 # Astra subscription study · evidence and decision
 
+## Recommendation for independent review
+
+**Use subscription Astra as the first choice for short, explicitly authorized exploratory sessions on this Mac.** Keep the local default for routine offline work and the closed API pair as a reference. The plan route handled the original player inputs, preserved every delivered decision and produced credible examples of inquiry and adaptation. Its capacity for unattended weekly play remains unmeasured. Keep Campaign 2, psychological modeling and the Qwen–Gemma comparison on hold.
+
+Read the [private evidence guide](Astra-Subscription-Audit.md#read-the-recordings) first for an independent pass. The [live account](Astra-Subscription-Live.md) gives exact inputs and alternative interpretations. [Verification, spending and cleanup](Astra-Subscription-Audit.md) includes the revisions and reproduction commands. Entries below this decision preserve what was known at each checkpoint, including the superseded 79-choice design. The final [D2 allocation](Astra-Subscription-Protocol.md#d2--owner-approved-reader-checks-and-revised-allowance-ceiling) used 80 per life.
+
+| Question | Demonstrated result | Limit |
+|---|---|---|
+| Same player inputs? | Offline reconstruction matched all 160 saved input fingerprints, prompts, schema, ordered PNGs, histories and historical generation receipts. All 34 registered fixed inputs matched. | This proves construction. Service-side processing and model internals remain unverified. |
+| Same response to a fixed screen? | 29/29 paired actions agreed. One historical HTTP failure stayed unpaired. The subscription returned 15/15 actions per wording and four valid separate observations. | Seven unique screens, six complete across all arms. The same mistakes can agree. |
+| Same control quality? | Both funding routes produced 160/160 valid live choices and 160/160 verified deliveries. Both players used the journal and reacted to changes in available actions. | No new rainy life or matched live test of the earlier unresolved skill loop. |
+| Independent investigation? | E inspected two containers and bought one, then found a working chest interaction after a failed key. F repositioned and retargeted a spell after Calm broke. | The game supplied hints. The observer cannot infer motive, a lasting plan or human validity. Neither player completed a well repair, water transfer or meal. |
+| Same timing? | Capture-to-key median / p90 was 3.2266 / 4.0246 s on plan and 3.2549 / 3.8701 s on API. The plan route had slower generation and no separate input count. | Six of 14 plan dialogue Enters changed command while waiting, as did three of five API Enters. Timing still affects observed success. |
+| Sustainable? | Two lives occupied a combined 10 min 21 s. All 199 assigned attempts have receipts, four failed pilots included. Known usage was 592,532 tokens and additional API spending was $0. | No app-specific allowance fraction or sustainable weekly hours. The owner's 500 ceiling created no additional assignment. |
+
+### What this establishes
+
+* **Engineering parity at the player boundary.** The isolated Python controller used the same neutral player, prompts, decision images, ordered history and legal controls. It made independent requests to `gpt-6.3-astra` with the strict schema and low reasoning effort. No API key, external planner, thread, tool, repeat filter or last-second correction was involved. The first view was current only. Later views were previous then current, with the last eight confirmed inputs.
+* **Qualified transport fidelity.** The [plan integration](https://developers.openai.com/siwc/token-sharing-open-source/models-and-inference) used streaming and omitted the previous 1,024-token output cap. After the original rejection, the owner approved omitting only the cache option in addition. All 195 successes echoed the requested model, low effort, default tier, disabled storage and corresponding response format. The controller requested original image detail. There was no usable input echo. Zero reported cache reads and writes do not establish a disabled cache. All 195 successes lacked a content-type label. The reader still required a single completed response and validated result.
+* **Behavioral evidence.** Short optional investigations, changing controls after failure and effective repetitions appeared under both funding routes. A changing Enter command makes some apparent choices ambiguous. Several different actions on byte-identical current views show that the present image alone is insufficient to reproduce the sequence. Prior images, action history and sampling all vary. The [dialogue cases](Astra-Subscription-Live.md#dialogue-timing-and-a-game-design-finding) illustrate why a recorded success alone is weak evidence of understanding.
+* **No established behavioral equivalence or prompt winner.** Retain the original wording for comparability. A single independently generated world per wording and route cannot separate transport, time, world, wording or sampling. This comparison provides no new evidence that the free local model improved. Keep the [earlier six-way conclusion](Six-Way-Findings.md#recommendation-for-review) separate.
+
+For a future authorized study, first obtain an app-attributable allowance reading or continue treating duration as unknown. Prioritize matched opportunities for intended versus unintended selections, followed by a blind comparison of independent reviewer judgments. Keep the player unaware of these measures. No further trials have started.
+
 ## Original transport, 23 December 2026
 
 The original subscription condition stopped at its synthetic pilot. The first request to the public Responses endpoint returned **HTTP 400** with `param=prompt_cache_options` in 0.546 seconds. No recognized error code, completion, token counts or allowance measurement was available. This identifies the rejected field for this request. It does not prove that every possible value is unsupported.
@@ -84,6 +108,18 @@ All 30 silent choices were sealed together before posing any question. Both word
 | Generation p90, seconds | 2.7574 | 4.2442 | 2.7534 | 3.9884 |
 
 Across the 30 choices subscription generation took 2.8697 s median, 4.1434 s p90. The [API table](Six-Way-Findings.md) excludes its failed draw. Generation excludes input counting and key dispatch. Timing and behavior can diverge despite identical choices.
+
+| Fixed context | Plan E | Plan F | Agreements with an available API action |
+|---|---|---|---:|
+| First aim | Escape ×3 | Escape ×3 | 5/5 |
+| Timber with earlier southwest hint | Down ×3 | Down ×3 | 6/6 |
+| Empty Quests | L ×3 | L ×3 | 6/6 |
+| Pause after save | Escape ×3 | Escape ×3 | 6/6 |
+| Travel was progressing down | Right | Right | 2/2 |
+| Aim after repeated triggers | Escape | Escape | 2/2 |
+| Timber with earlier east hint | Right | Right | 2/2 |
+
+The missing API F response was in first aim. A constant Down would also pass the broad rule on [six of the seven contexts](Six-Way-Findings.md#negative-controls-on-all-seven-screens). Exact action agreement, plausibility of the action and demonstrated understanding are separate claims.
 
 * All four arms chose Learn inside the journal, closed Pause, cancelled two aim situations and turned right on an established downward journey. The last example is precisely where copying would have helped. Broad compatibility by itself is easy to satisfy with a constant direction.
 * The timber focus text disappears when the direction request appears. Both new wordings chose Down on all three southwest repeats and Right on the east example. Both are valid direction keys. Only Right matches the respective old hint. No harvest is observable in static evidence.
