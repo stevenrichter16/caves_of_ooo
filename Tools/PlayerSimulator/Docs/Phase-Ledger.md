@@ -1,3 +1,11 @@
+# Campaign 2 · C2.15 · Independent replay of the interrupted run
+
+Verified the single pilot and all 14 process exits, including both second-world receipts through quit. Rechecked 36 retired items by archived proof and 16 intact disputed items. Replayed 65 scripted taps or chords and no model input to the game. Two independent invocations agreed on the report digest. Three negative and fixture tests passed. The intact export leaves retained storage over target.
+
+Create a minimal private first-reading index over existing frames. Quantify any screen divergence separately from the failed sibling check. Keep the grant closed.
+
+Verified predecessor on `origin/feature/player-simulator` at `a8f1513a40bedcd398a04d98b7f363efd32344ce`. [Audit](Campaign-2-Audit.md).
+
 # Campaign 2 · C2.14 · Starter A closed at the sibling check
 
 The saved simulator session renewed once, then a second process reused it. No browser. One valid synthetic pilot, 3,045 known tokens, zero game requests. Isolation passed and both parent saves and five first witnesses were verified. The second witness group stopped on changed sibling state. One of 499 spent, 498 permanently unfilled, zero pending. The complete-study verifier and report correctly refuse the unfinished export. See [the incident](Docs/Campaign-2-Stop.md).

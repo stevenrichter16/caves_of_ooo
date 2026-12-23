@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.15 · Independent replay of the interrupted run
+
+Use `python3 -I -B Review/starter-a.py verify --offline` and `python3 -I -B Review/starter-a.py report --offline` on the recording Mac. See the [stop analysis](Docs/Campaign-2-Stop.md#read-only-replay-of-the-stop).
+
 ### C2.14 · Starter A closed at the sibling check
 
 **Collection closed.** The [safety stop](Docs/Campaign-2-Stop.md) overrides earlier execution directions. Use `python3 -I -B run_campaign2.py status --study starter-a --offline`. The ordinary end-to-end verifier must reject this unfinished export.

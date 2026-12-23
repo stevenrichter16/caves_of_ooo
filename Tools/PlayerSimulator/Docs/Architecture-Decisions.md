@@ -263,3 +263,7 @@ Verify C# method bodies as well as declarations. Prove the sibling can reach the
 ## C2.14 · Starter A closed at the sibling check
 
 Leave the collection engine and its identity checks frozen. The last copy exited normally but failed a separate cross-copy check. A subsequent preference write is evidence for a timing hypothesis only. Preserve all 16 disputed artifacts even though the retention target was missed. Never spend unfilled requests.
+
+## C2.15 · Independent replay of the interrupted run
+
+Use an independent, read-only reviewer for one specific interruption. Require every applicable original check and anchor the previously unsealed tail separately after closure. Recalculate time spent waiting for confirmation apart from time to queue a key. Record new private-domain measurements separately from the historical report.

@@ -25,3 +25,49 @@ The earlier copy's private application support tree, including its saves, still 
 The ordinary commands `python3 -I -B run_campaign2.py verify --study starter-a --offline` and `python3 -I -B run_campaign2.py report --study starter-a --offline` both returned 1. The open export fails the complete-retirement condition. Preserve the missing final assignment seal, pre-existing study journals, preference domains and all disputed artifacts. Never supply a synthetic exit or retire a disputed export to obtain a pass.
 
 Reinspection verified the previous three unit seals, rebuilt the pilot, checked the last export's 16 inventoried items, checked each retained binary against 2,146 source entries and replayed both surviving second-copy input streams through quit. This is a partial recovery of evidence. The last run's tree can be anchored only **after** the stop. No claim about its missing terminal seal is possible. The observed private storage is about 7.96 GiB. Preserve evidence over meeting the 6 GiB target.
+
+## Read-only replay of the stop
+
+From `Tools/PlayerSimulator` on the recording Mac, run these checks serially. The registration check also verifies the prior archives. The standard verifier will continue to reject an incomplete study.
+
+```sh
+. .local/astra-auth/bin/activate
+python3 -I -B run_campaign2.py status --study starter-a --offline
+python3 -I -B Review/starter-a.py verify --offline
+python3 -I -B Review/starter-a.py report --offline
+python3 -I -B Review/starter-a.py survey --offline
+python3 -B -m unittest discover -s tests -p 'test_campaign2_stop*.py'
+```
+
+The [interrupted-record reader](../Review/stop_audit.py) uses the same locks and read-only guard. Its `whole_study_verified` value is always false. It checks the original pilot, journals, all three retired exports, the intact fourth export, each pre-key sample, all 110 batches including setup and shutdown, 65 taps or chords and 69 constituent key presses. It rejects a manufactured terminal record, substituted frame, out-of-order timestamps and missing or changed inventories. Both verify and report reproduced `d628005ca4427a8703aae0380a6322e0aebd7563cb16b8a783bb535fe37282b6`. The survey additionally checks the current registered private domains without reading preference values. It is time dependent. All nine setup save trees still matched their source snapshots. Six had at least one later sibling comparison. All six support directories agreed and five of six preference files agreed. The two positive offsets after process exit were 3.534 and 1.326 seconds, both in the final group. A zero-exposure domain is unscorable for sibling drift.
+
+The synthetic operation took 3.463 s for the measured request interval, 3.554 s including decision preparation. Model, reasoning effort, service tier, storage flag and format echoes agreed. The input echo was unavailable. Cached and cache-write counts were both zero for this pilot. Neither future cache behavior nor playtime can be inferred.
+
+### Measuring a key
+
+The [driver](../BuildOnly/SimulatorDriver.cs#L339-L354) records a last image, queues the state, yields a frame, samples key-down, then checks release after another frame. The confirmation delay can include processing the command. Of 55 scripted non-isolation taps, the seven Continue presses had median 2.456 s from queue to sampled key-down, against 0.009 s for the other 48. Do not treat the entire tail as a stale decision interval. The diagnostic script controls the opening frame and uses no model latency.
+
+| Unity interval in seconds | Median | Nearest-rank p90 |
+|---|---:|---:|
+| Previous capture to confirmed down | 0.1328 | 2.5278 |
+| Previous capture to last sample | 0.0999 | 0.1228 |
+| Confirmed down to result | 0.1453 | 0.4043 |
+| Last sample to queue | 0.0203 | 0.0220 |
+| Last sample to confirmed down | 0.0312 | 2.4204 |
+| Confirmed down to confirmed release | 0.0086 | 0.0792 |
+| Queue to confirmed down | 0.0122 | 2.4016 |
+| Settlement | 0.1317 | 0.3265 |
+| Previous capture to queue | 0.1203 | 0.1437 |
+
+### Storage
+
+One volume. Initial available 205.154 GiB with 0.048 GiB charged for the existing app environment. 568 samples, minimum free 193.975 GiB, peak 7.961 GiB. All samples passed the peak, floor and shutdown margin checks. Target retained **failed**. Last controller sample 7.961 GiB. Subsequent private survey 8,548,393,704 bytes, 7.961 GiB. Quantities below are GiB. Actual free-space changes include unrelated activity and filesystem sharing.
+
+| Group | Built | Free then | After retirement | Free then | Free change |
+|---|---:|---:|---:|---:|---:|
+| Isolation | 6.727 | 199.021 | 0.092 | 204.601 | 5.580 |
+| Parents | 6.768 | 196.319 | 0.133 | 201.905 | 5.586 |
+| First witnesses | 7.887 | 194.596 | 0.188 | 201.061 | 6.466 |
+| Second witnesses | 7.949 | 194.002 | Retained | Unavailable | Unavailable |
+
+36 manifest items were removed after verification with a combined listed size of 19.990 GiB. The final 16 remain, with no staging attempted. Survey bytes by category were 8,459,366,240 in export directories including evidence, 51,298,280 environment, 33,460,864 protected domains, 4,255,968 records, 12,288 leases and 64 empty quarantine directory. Never delete a missing or disputed receipt to make this fit.
