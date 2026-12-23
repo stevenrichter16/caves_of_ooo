@@ -287,3 +287,7 @@ Require the stronger timestamp check even after a metadata-only rejection. Recon
 ## C2.20 · Measured exit policy and shortened validation
 
 Bound stabilization from the last observed change instead of indefinitely extending a delay. Check all previously sealed siblings before launch, after process exit and again after durable sealing. Use a reversible camera clock only at scripted matched exposures. The owner's shortened schedule retains three full cycles and three direct pairs.
+
+## C2.21 · Gameplay first, 499 assignments intact
+
+Regroup the ten disposable witnesses by purpose in two exports with separate application identities. Both world proofs precede the four counterbalanced autonomous lives. Keep every named job and request, setting, limit and within-block order. This removes six irrelevant starts and one build wait from the path to gameplay without adding work overall. A fresh arm can run as exploratory when all eligibility and non-image checks agree but a rendered hash differs. It keeps the mismatch, original controls and exact replay. No mismatched pair can score. The observed small map differences do not establish their cause. Seal all grants independently and charge retained diagnostic storage on each forecast.

@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.21 · Gameplay first, 499 assignments intact
+
+From the simulator directory use `. .local/astra-auth/bin/activate` on the recording Mac. `python3 -I -B run_starter_b.py plan --dry-run` shows the 499 assigned slots by block. `python3 -I -B run_starter_b.py rehearse --fixture synthetic --offline` exercises them without a game, account or network. Use the [prospective protocol](Docs/Campaign-2-Starter-B-Protocol.md) and [audit](Docs/Campaign-2-B-Audit.md) for scope, one-time owner steps and offline checks. All shutdown diagnostics are complete.
+
 ### C2.20 · Measured exit policy and shortened validation
 
 `python3 -I -B run_shutdown.py verify --offline` replays the new measurements. See [the audit](Docs/Campaign-2-B-Audit.md) for the revised 32-start total and safety checks.

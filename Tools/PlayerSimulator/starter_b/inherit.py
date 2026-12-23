@@ -1,0 +1,21 @@
+"""Use reviewed controllers with private relative imports, never edit A's module globals."""
+
+from importlib.util import module_from_spec, spec_from_file_location
+from sys import modules
+
+from player_sim.storage import BASE, require
+
+
+def reviewed(name):
+    key = f"{__package__}._original_{name}"
+    require(
+        name
+        in ("store", "engine", "panel", "owner", "registration", "evaluation", "rehearsal", "play")
+        and key not in modules,
+        "unexpected controller",
+    )
+    spec = spec_from_file_location(key, BASE / "campaign2" / (name + ".py"))
+    m = module_from_spec(spec)
+    modules[key] = m
+    spec.loader.exec_module(m)
+    return m

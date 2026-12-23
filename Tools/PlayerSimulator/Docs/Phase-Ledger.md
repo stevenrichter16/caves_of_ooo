@@ -1,3 +1,11 @@
+# Campaign 2 · C2.21 · Gameplay first, 499 assignments intact
+
+All 32 diagnostic launches accounted for in 7,125.10 seconds with zero inference. The original three-start failure stays closed. The corrected six alternating starts (four cold) and three W1 → W2 pairs passed isolation and independent replay. Zero unexplained changes to sealed domains. Full screenshot proofs matched 0/3 and 1/3. The differences were confined to rendered map pixels. No exact criterion relaxed. The four lives move ahead of every independent control after both world checks. All 499 synthetic request packets reproduced their original digest by ID. The 500th request was denied. 399 offline tests and two process checks passed.
+
+At this checkpoint enrollment has not run. After verifying this remote revision, follow the [prospective protocol](Campaign-2-Starter-B-Protocol.md). Use the new command and ledger only. Run enrollment once, then two saved-session preflights, one synthetic pilot, isolation, setup, play, setup, seal the controlled images, fixed, play. A command stops before the next different task. Check the recorded stage before acting and never retry a spent or ambiguous assignment. Preserve the revision through closure and the visible review before joining evidence. Stop after Phase 3.
+
+Verified predecessor on `origin/feature/player-simulator` at `53dac8967987c16c177a6e01f5741c3adcf4db58`. [Audit](Campaign-2-B-Audit.md).
+
 # Campaign 2 · C2.20 · Measured exit policy and shortened validation
 
 The 17 fresh observations reproduced late preference publication with no subsequent player. Nine content changes and 18 metadata-only changes in 2,694 samples. No save corruption. See the [revision](Docs/Campaign-2-Starter-B-Revision.md) and [measured intervals](Docs/Campaign-2-B-Audit.md). The 31 shutdown tests, earlier evidence reconstruction, registration pins and C# binding check passed. Twenty cumulative diagnostic starts including the interrupted leg, zero requests.

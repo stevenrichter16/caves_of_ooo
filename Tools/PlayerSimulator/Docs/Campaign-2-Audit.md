@@ -43,6 +43,7 @@ Checked the [sign-in flow](https://developers.openai.com/siwc/token-sharing-open
 | Checkpoint | Remote commit verified before continuing |
 |---|---|
 | Activation | `8aa618ed9fb83d39240fbae17fd59d488278924f` |
+| C2.20 | `53dac8967987c16c177a6e01f5741c3adcf4db58` |
 | C2.19 | `b4d569c9ef637374a3ceb15235cf98173c30f3e2` |
 | C2.18 | `79bfe93edfb1323ca5c0f46871647599f8abd5c5` |
 | C2.17 | `c35198b5cf41554e0c9e9b33b4e03f7b1b921388` |

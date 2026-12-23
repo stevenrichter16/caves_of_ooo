@@ -96,3 +96,61 @@ python3 -I -B run_shutdown.py report --offline
 ```
 
 The validation launch command is one-time only. The older intake and measurement commands are superseded. On December 23 at 17:35 UTC Steven additionally requested the four autonomous lives immediately after the prerequisites if a prospective reorder preserves all 499 assignments, counterbalancing, scoring, evidence and protections. Rehearse this change before enrollment. Keep a failed match out of the paired comparison and report independent exploratory play separately.
+
+## Verification and the prospective gameplay order
+
+Revision `53dac8967987c16c177a6e01f5741c3adcf4db58` finished the original diagnostic clock at 18:22:30 UTC, 7,125.10 seconds from first start. Thirty-two launches counted. Three remain on the rejected leg. The continuing series sealed 17 observations and 12 corrected launches, with no requests. Three complete alternating A/B cycles, four cold returns and three W1 → W2 pairs passed all protected-domain checks. The 1,555 corrected samples had a maximum gap under 0.211 seconds. Nine content and 13 metadata events. The last content change came by 5.768 seconds and the last metadata change by 20.853 seconds. This includes a cold return whose full quiet interval only finished after 26.9 seconds.
+
+The read-only verifier reproduced qualification `59d418b6307ea483dcf6e1a9b43709b3fa4fa0629f6eeae4d55a3d5d864300d9`. The continuing records contain 4,249 samples, 18 content changes and 31 metadata changes across the 29 completed observations. Peak 9,047,464,488 bytes, minimum free 173.60 GiB. Six verified exports retired 80 listed items totaling 44,459,546,047 bytes. Retained diagnostics at B's precheck cost 309,505,952 bytes excluding the shared environment. Keep the rejected leg, every measurement, save and protected domain. These are sampled storage figures, not exact momentary maxima.
+
+### Screenshot limitations
+
+All six corrected opportunities were available. In world one all three exposures matched. Their full proofs matched 0/3 because of alignment and first-suffix frames. World two matched 1/3, with only the third initial exposure different. Every mismatch was confined to the image fields. The scripted camera logged seven and ten animated tiles respectively. Comparing the verified rendered views pixel by pixel gave the following differences at 1280 × 800. Coordinates use half-open bounds.
+
+| Frame | Copies differing | Pixels | Bounds | Observed change |
+|---|---|---:|---|---|
+| W1 alignment | 2 vs 1 and 3 | 32 | (226,270)–(234,276) | A small green-grey patch |
+| W1 first suffix | 1 vs 2 and 3 | 5 | (485,152)–(490,512) | Red channel by one |
+| W2 exposure | 3 vs 1 and 2 | 20 | (490,141)–(606,513) | Red channel by one |
+
+All changed pixels fell inside the map. No change was measured in eligibility, state, target, history, menu or consequence. The discrepancies are consistent with residual rendering variation. These data do not establish a sole water or shoreline cause or guarantee exact matching. Preserve every comparison without selecting a convenient pair. These diagnostic worlds cannot supply a Starter B match.
+
+### Registration and use
+
+The [prospective protocol](Campaign-2-Starter-B-Protocol.md) replaces the order only for the new study. The assignment digest is `40599641f0bd1b1a9d42b8d7b83fd129b8e395014e9a816ebe7694eb5088af97`. The operation digest is `64209f2115f69d18c5514755c415e4fb610d20ba4ea47e92d09154c5884d4633`. The final full rehearsal reproduced the original digest by assignment and the new ordered digest, including denial of attempt 500. No provider call, account access or launch. A partial or unverified pair cannot supply the primary contrast.
+
+Use Python 3.12.12 from the existing simulator environment, in `Tools/PlayerSimulator`. These checks require no credentials. Full archive checks need the original Mac.
+
+```sh
+. .local/astra-auth/bin/activate
+sh Review/offline.sh
+node Review/replay-ui.cjs
+python3 -I -B Review/campaign2-processes.py
+sh Review/offline.sh --recordings
+python3 -I -B run_six.py verify
+python3 -I -B run_subscription.py verify
+python3 -I -B run_shutdown.py verify --offline
+python3 -I -B run_starter_b.py doctor --offline
+python3 -I -B run_starter_b.py plan --dry-run
+python3 -I -B run_starter_b.py rehearse --fixture synthetic --offline
+python3 -I -B run_starter_b.py status --offline
+```
+
+The following single-use owner procedure is recorded for accountability. Do not repeat completed operations. Keep a single clean pushed revision throughout collection. For each live invocation use its own local status and stop page or `python3 -I -B run_starter_b.py stop --study starter-b`. No saved credentials or private URLs belong in source control.
+
+```sh
+python3 -I -B run_starter_b.py enroll --study starter-b --owner-credits-off --owner-cap-at-most-10 --authorize-starter-b
+python3 -I -B run_starter_b.py preflight --study starter-b --use-plan
+python3 -I -B run_starter_b.py preflight --study starter-b --use-plan
+python3 -I -B run_starter_b.py pilot --study starter-b --use-plan --dispatch
+python3 -I -B run_starter_b.py isolate --study starter-b --use-plan --launch
+python3 -I -B run_starter_b.py setup --study starter-b --use-plan --launch
+python3 -I -B run_starter_b.py play --study starter-b --use-plan --launch --dispatch
+python3 -I -B run_starter_b.py setup --study starter-b --use-plan --launch
+```
+
+Select only the fresh cue records and seal the two measured half-open rectangles using `register-images --study starter-b --use-plan --seal --direction x,y,x2,y2 --context x,y,x2,y2` with the same interpreter and entry point. Use `unavailable` if the registered case is inseparable or missing. Then run `fixed --study starter-b --use-plan --dispatch` and the second `play --study starter-b --use-plan --launch --dispatch` for the controlled arms. Commands stop at the next change of task. No late setup or inference after a safety halt.
+
+After a verifiable closure use `verify --offline`, then `publish --study starter-b --first-reading`, review the visible materials and use `observe --study starter-b --seal` with the private JSON on standard input. Only then `join --study starter-b --publish`, `verify --offline` and `report --offline`. Record missing evidence explicitly. The read-only path never dispatches, reconnects or reopens a grant.
+
+Before enrollment the offline suite passed 399 tests including the 13 new order, exclusion, release and separation checks. The replay UI and two process checks passed. Both historical recording checks and the six-way verifier passed. The prior subscription ledger still showed 199 closed attempts, 592,532 known tokens and no outstanding request. The parity check recovered 80 input and body pairs for each earlier arm, 34 fixed cases and 29 common silent choices. The interrupted A reader and full diagnostic replay are also required inside the enrollment gate before creation of a new grant.
