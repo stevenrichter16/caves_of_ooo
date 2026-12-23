@@ -516,3 +516,7 @@ These are offline checks with no inference or upload. They do not establish serv
 ### S1.2 · provider boundaries passed offline
 
 Historical checker `933be2db9` repeated with identical proof digests. All 25 subscription tests passed with the optional environment. The base environment skips the signed-token test. Exercised real local RSA signatures with synthetic claims, PKCE, state and registration continuity, wrong-account rejection, expiry, rotating credentials, disconnect, catalog visibility, timeout, inherited billing configuration, strict event parsing, quota faults, contradictory settings and invalid controls. A temporary non-credential Keychain record passed add, read and replacement on the Mac, then only that item was removed. The public issuer and four candidate signing keys were reachable. No account login or inference in this check.
+
+### S1.3 · private enrollment and operator controls
+
+Following `6009a9373`, all 30 optional-environment tests passed. A loopback smoke test served only the local page and blocked a foreign Host, cross-origin POST and unsolicited callback with no request log. Simulated store tests cover owner checks, journal rollback, account binding and a durable lock-independent stop. The real enrollment repeated the reference audit, recorded a 51,335,336-byte initial footprint including the optional environment, and measured 221,668,958,208 bytes free. The browser was opened for owner sign-in and external credit controls. No plan inference or game launch at enrollment.

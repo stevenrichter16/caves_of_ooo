@@ -1,6 +1,6 @@
 # Astra subscription · registration and offline work
 
-The owner released the hold in `d1b6baa34` for the [bounded protocol](Docs/Astra-Subscription-Protocol.md). Start with the [ledger](Docs/Phase-Ledger.md#astra-subscription-study). Historical construction passed for 160/160 requests and the 34 fixed opportunities. Repeat with `python3 -I -B run_subscription.py parity`. Stream, OAuth and network tests pass offline in the [optional environment](README.md). Next wire the browser and controls, verify the journal and delivery failures. No real authentication, request, build or game yet. Earlier handoffs below remain historical.
+The owner released the hold in `d1b6baa34` for the [bounded protocol](Docs/Astra-Subscription-Protocol.md). Start with the [ledger](Docs/Phase-Ledger.md#astra-subscription-study). The private study is enrolled once. Do not reset it. Historical construction passed for 160/160 requests and the 34 fixed opportunities. Repeat with `python3 -I -B run_subscription.py parity`. Use the [optional environment and local control instructions](README.md). Browser approval and account controls are required. No inference, build or game yet. Finish testing the attempt journal and delivery boundary before the pilot. Earlier handoffs below remain historical.
 
 # Six-way follow-up v4 · stopped for independent review
 

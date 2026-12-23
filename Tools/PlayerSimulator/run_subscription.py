@@ -52,8 +52,13 @@ def boot():
                 result["reversed"],
             )
         return 0
-    print("Usage: python3 -I -B run_subscription.py parity")
-    return 2
+    from subscription import cli, network
+
+    try:
+        return cli.run(sys.argv[1:])
+    except network.Halt as fault:
+        print("Withheld.", fault.category)
+        return 1
 
 
 if __name__ == "__main__":
