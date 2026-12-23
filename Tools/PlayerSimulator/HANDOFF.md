@@ -1,6 +1,6 @@
 # Six-way follow-up v4 · active, do not start a second runner
 
-**Paid work closed and verified. No further provider dispatch to OpenAI.** All 90 eligible silent attempts and 12 questions are closed. The Terra and Astra pairs delivered all 320 choices. See the [audit](Docs/Six-Way-Audit.md). The paused local pair re-entered at `d6ddaadd6`. The first 80-step world remains closed. The original second allocation was consumed at 01:41:59 UTC. Do not restart it. Complete the final counterbalanced local pair after that assignment has closed.
+**Paid work and first local pair closed and verified. No further provider dispatch to OpenAI.** All 90 eligible silent attempts and 12 questions are closed. The Terra and Astra pairs delivered all 320 choices. See the [audit](Docs/Six-Way-Audit.md). The paused local pair re-entered at `d6ddaadd6`. Its second member stopped at its first invalid response on decision 30 after 29 deliveries. Preserve that stop. The final counterbalanced pair started at `b09f59b28`. Do not restart any closed or active player.
 
 This is the separately authorized [study](Docs/Caves-of-Ooo-OpenAI-Six-Way-Experiment-v4.md) between Campaigns 1.5 and 2. Keep Campaign 2 closed. See [protocol](Docs/Six-Way-Protocol.md) and [ledger](Docs/Phase-Ledger.md#six-way-follow-up-v4). Earlier handoffs below are historical.
 

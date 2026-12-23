@@ -57,6 +57,7 @@ p{margin:0 0 9px;overflow-wrap:anywhere}
 #marks{max-width:min(100%,450px)}
 #links{margin-top:10px;font-size:14px;gap:16px}
 #changes{color:var(--gold)}
+#history{margin:12px 0 0;color:var(--muted);font:13px/1.55 ui-monospace,monospace}
 @media(max-width:840px){
   body{padding:14px}header{align-items:start}#frames,.panel{grid-template-columns:minmax(0,1fr)}
   .meta{font-size:13px}#track{gap:1px}nav{gap:8px}button{padding-inline:8px}
@@ -82,6 +83,7 @@ p{margin:0 0 9px;overflow-wrap:anywhere}
  </fieldset>
  <small class="legend"><i class="dot"></i>Moved &nbsp; <i class="dot menu"></i>Panel change &nbsp; <i class="dot note"></i>Observer note</small>
 </div>
+<p id="history" hidden></p>
 <div id="frames"><figure><figcaption><span id="firstLabel"></span><small>Open full size ↗</small></figcaption><a id="firstLink" target="_blank" rel="noopener"><img id="first" alt=""></a></figure>
  <figure id="companion"><figcaption><span id="secondLabel"></span><small>Open full size ↗</small></figcaption><a id="secondLink" target="_blank" rel="noopener"><img id="second" alt=""></a></figure>
 </div>
@@ -109,7 +111,9 @@ function choose(index){
   life=lives[index]; pos=0; mode="effect"; resultOnly=false;
   const seq=life.steps;
   el("summary").textContent=life.model+" · "+(life.revised?"Revised":"Original")+" instructions · Start "+life.rep;
-  el("ending").textContent=seq.length+" of "+life.cap+" delivered · "+seq.filter(s=>s.moved).length+" moves · Ended by "+({cap:"decision limit",stop:"player choice"}[life.stop]||life.stop);
+  const ending={cap:"Decision limit",stop:"Voluntary stop",invalid:"Invalid response",resources:"Resource limit",incomplete:"Incomplete response",refused:"Refusal"}[life.stop]||life.stop;
+  el("ending").textContent=seq.length+" of "+life.cap+" delivered · "+seq.filter(s=>s.moved).length+" moves · "+ending+
+    (life.terminal?" at "+life.terminal+" (no game input)":"");
   el("review").hidden=!seq.length;
   el("step").max=seq.length;
   el("marks").replaceChildren(node("option","Jump to note…",""));
@@ -150,6 +154,8 @@ function draw(){
   el("drift").disabled=!s.pre;
   if(!s.pre && mode==="drift") mode="effect";
   modes.forEach(id=>el(id).setAttribute("aria-pressed",String(mode===id)));
+  el("history").hidden=mode!=="context";
+  el("history").textContent="Prior inputs · "+(life.steps.slice(Math.max(0,pos-8),pos).map(r=>r.key).join(" → ")||"None");
   const decision=["At decision",s.before], after=["After "+s.key,s.after];
   let frames=[decision,after];
   if(mode==="context") frames=pos?[["Previous view",life.steps[pos-1].before],decision]:[["First view · no earlier image",s.before]];
@@ -171,6 +177,9 @@ function draw(){
     const span=node("span",text); span.prepend(node("small",label)); el("clocks").append(span);
   }
   el("links").replaceChildren();
+  const permalink=node("a","Link to step");
+  permalink.href="#"+life.arm+life.rep+"-"+(pos+1);
+  el("links").append(permalink);
   const links=[["Decision receipt","done."+(n-1)],["Result receipt","done."+n]];
   if(s.pre) links.splice(1,0,["Key receipt","input."+n]);
   for(const [label,file] of links){
@@ -193,6 +202,17 @@ document.addEventListener("keydown",e=>{
   }else return;
   e.preventDefault();
 });
-choose(0);
+function follow(){
+  const parts=/^#([A-F][12])-([1-9][0-9]?)$/.exec(location.hash);
+  if(!parts) return false;
+  const i=lives.findIndex(v=>v.arm+v.rep===parts[1]);
+  if(i<0||Number(parts[2])>lives[i].steps.length) return false;
+  el("life").value=String(i);
+  choose(i);
+  move(Number(parts[2])-1);
+  return true;
+}
+window.addEventListener("hashchange",follow);
+if(!follow()) choose(0);
 </script>
 </html>

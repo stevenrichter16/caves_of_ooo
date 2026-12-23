@@ -220,6 +220,9 @@ class Assigned(Stores):
                 self.assertNotIn(text, mask)
             dest = s.home / "records/index.html"
             page = dest.read_text()
+            linked = json.loads(page.split('type="application/json">')[1].split("</script>")[0])
+            self.assertEqual(linked[0]["terminal"], 5)
+            self.assertEqual(len(linked[0]["steps"]), 4)
             for text in ("visible repeat", "before.2.png", "before.3.png", "before.5.png"):
                 self.assertIn(text, page)
             for text in ("before.4.png", "data:image", "innerHTML", "https://"):

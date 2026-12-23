@@ -451,3 +451,9 @@ The [financial audit](Six-Way-Audit.md) now reconciles all 388 exact counts and 
 ### v4.26 · Local pair continues at the original second allocation
 
 At `d6ddaadd6ef612c2e133031a40460a4aa4dacff7` the checkpoint reproduced, including the prior financial head, retired first member and absence of second-member exposure. Only the deferred member was admitted at 01:41:59 UTC. The intervening remote document at `37509d1cf` remains on hold. It made no change to this investigation.
+
+### v4.27 · Preserve the shortened start
+
+The first local pair closed at 02:04 UTC with 110 generations, 109 valid choices and one invalid response. The final response of the second member has no delivery, substitute or post-action capture. All eight build units so far replayed after retirement. The second local member retained the originally allocated run identifier. After its retirement the study used 423,198,208 bytes. At `b09f59b28f3aed8a9522a336b63b9f0d507f94f2` the last pair started with the originally assigned order and two 80-decision caps.
+
+The private playback now displays a terminal decision separately from delivered actions. The context view shows the last eight input choices at most. The new local step link cannot select an undelivered response. All 205 Python tests and ten offline commands passed, plus `node Review/replay-ui.cjs` on synthetic data. Only the review interface changed. No gameplay or grade code changed.

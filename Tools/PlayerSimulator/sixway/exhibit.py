@@ -88,6 +88,14 @@ def project(run, seal, facts):
         )
     arm = facts["arm"]
     provider, revised = ARMS[arm]
+    choices = rows(run / "choices.jsonl")
+    terminal = choices[-1]["step"] if choices and choices[-1]["batch"] is None else None
+    require(
+        len(choices) == len(steps) + int(terminal is not None)
+        and (terminal is None or terminal == len(steps) + 1)
+        and all(c["batch"] == i + 2 for i, c in enumerate(choices[: len(steps)])),
+        "terminal input was not withheld",
+    )
     return dict(
         code=checked_id(facts["code"]),
         base=base,
@@ -98,6 +106,7 @@ def project(run, seal, facts):
         rep=facts["rep"],
         cap=facts["cap"],
         stop=facts["stop"],
+        terminal=terminal,
         steps=steps,
     )
 
