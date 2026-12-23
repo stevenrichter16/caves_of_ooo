@@ -123,6 +123,9 @@ class Stream(unittest.TestCase):
             {"text": {"format": {"type": "text"}}},
             {"prompt_cache_options": {"mode": "auto"}},
             {"previous_response_id": "secret"},
+            {"reasoning_effort": "medium"},
+            {"tools": [{"type": "web_search"}]},
+            {"input": [{"role": "user", "content": []}]},
         ):
             result = stream.parse(self.req, completed(**field))
             self.assertEqual(result["fault"], "settings")
@@ -130,6 +133,43 @@ class Stream(unittest.TestCase):
         settings = json.loads(self.wire)
         result = stream.parse(self.req, completed(input=settings["input"], text=settings["text"]))
         self.assertEqual(result["echo"]["input"], "match")
+
+    def test_lifecycle_requires_consistent_final_item_and_text(self):
+        text = json.dumps(tap("B"))
+        part = {"type": "output_text", "text": text}
+        message = dict(type="message", id="m", role="assistant", status="completed", content=[part])
+        first = (
+            event("response.created", response=dict(id="r", status="queued"))
+            + event("response.queued", response=dict(id="r", status="queued"))
+            + event("response.in_progress", response=dict(id="r", status="in_progress"))
+            + event(
+                "response.output_item.added", item=dict(message, content=[], status="in_progress")
+            )
+            + event("response.content_part.added", part=dict(part, text=""), item_id="m")
+            + self.delta
+            + event("response.output_text.done", text=text, item_id="m")
+        )
+        last = (
+            event("response.content_part.done", part=part, item_id="m")
+            + event("response.output_item.done", item=message)
+            + completed(id="r", output=[message], input=[], reasoning=None, reasoning_effort="low")
+        )
+        result = stream.parse(self.req, first + last)
+        self.assertEqual(result["action"], tap("B"))
+        self.assertEqual(result["echo"]["input"], "unknown")
+        self.assertEqual(result["echo"]["reasoning.effort"], "match")
+        alternate = dict(message, content=[dict(part, text=json.dumps(tap("A")))])
+        self.rejected(
+            first,
+            first + last.replace(b'"id":"m"', b'"id":"different"'),
+            first + event("response.output_item.done", item=alternate) + completed(),
+            first + event("response.content_part.done", part=alternate["content"][0]) + completed(),
+            first
+            + event("response.output_item.done", item=dict(message, status="incomplete"))
+            + completed(),
+            first + event("response.output_item.done", item=message) + last,
+            first + completed(output=[alternate]),
+        )
 
     def test_no_guesses_or_extra_results(self):
         self.rejected(

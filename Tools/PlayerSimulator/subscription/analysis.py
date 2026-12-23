@@ -1,10 +1,13 @@
 """Read-only study audit and matched Astra comparisons, with sealed visible observations first."""
 
+from collections import Counter, defaultdict
+
 from player_sim.storage import canonical, checked_id, read, require, safe
 from sixway import analysis as original
 from sixway import review as previous
 from sixway import static_review
 from sixway.experiment import log
+from sixway.reconcile import distribution
 
 from . import archive, fixed_review, lives, plan, stages, study
 from .runtime import exhibit, play, review
@@ -126,6 +129,38 @@ def resources(store):
     )
 
 
+def transport_evidence(book):
+    """Compare settings without revealing responses, assignment labels or gameplay."""
+    groups = defaultdict(list)
+    for draw in book.attempts:
+        if operation(draw) in book.final:
+            groups["pilot" if draw in plan.PILOTS else draw.stage].append(read(book.path(draw)))
+    result = {}
+    for block, rows in groups.items():
+        valid = [r for r in rows if not r["error"]]
+        replies = [r["result"] for r in valid]
+        echoes = sorted({field for reply in replies for field in reply["echo"]})
+        measured = [(reply.get("usage") or {}).get("cached_tokens") for reply in replies]
+        result[block] = dict(
+            receipts=len(rows),
+            valid=len(valid),
+            model=dict(Counter(reply["model"] for reply in replies)),
+            echo={
+                field: dict(Counter(reply["echo"].get(field, "unknown") for reply in replies))
+                for field in echoes
+            },
+            mime=dict(Counter(reply.get("http", {}).get("mime", "unknown") for reply in replies)),
+            cache_mode=dict(Counter(reply.get("cache_mode", "unknown") for reply in replies)),
+            cached_inputs=dict(
+                unknown=measured.count(None),
+                zero=measured.count(0),
+                positive=sum(1 for n in measured if n is not None and n > 0),
+            ),
+            generation_s=distribution([row["elapsed"] for row in valid]),
+        )
+    return result
+
+
 def verify(store, old, *, history=True):
     """An unsuccessful pilot is auditable, never a pass at its acceptance gate."""
     plan.preflight()
@@ -191,6 +226,7 @@ def verify(store, old, *, history=True):
         sealed=seals,
         failures=failures,
         ledger=book.summary(),
+        transport=transport_evidence(book),
         builds=closed,
         storage=resources(store),
         stopped=study.stopped(store.home),

@@ -28,6 +28,8 @@ GUARDS = {
     "premature terminal",
     "invalid delta",
     "invalid end",
+    "mixed output",
+    "conflicting final text",
     "unexpected output item",
     "refusal",
     "missing terminal",
@@ -195,6 +197,15 @@ def echoes(req, reply):
         for k in path.split("."):
             want = want[k]
             got = got.get(k) if isinstance(got, dict) else None
+        # The documented completed event can include an empty input list.
+        # It supplies no echo of either image or the prompt.
+        if path == "input" and got == []:
+            got = None
+        if path == "reasoning.effort" and reply.get("reasoning_effort") is not None:
+            if got not in (None, reply["reasoning_effort"]):
+                result[path] = "different"
+                continue
+            got = reply["reasoning_effort"]
         if got is None and path != "model":
             result[path] = "unknown"
         else:
@@ -222,7 +233,11 @@ def finish(req, reply, deltas, done_text, count, provider_cache):
         info["model"] = model
     if not info["completed"] or reply.get("incomplete_details"):
         return dict(info, fault="incomplete")
-    if "different" in info["echo"].values() or reply.get("previous_response_id"):
+    if (
+        "different" in info["echo"].values()
+        or reply.get("previous_response_id")
+        or reply.get("tools")
+    ):
         return dict(info, fault="settings")
     part_check = "output"
     try:
@@ -267,6 +282,22 @@ def parse(req, body, *, provider_cache=False):
     count = 0
     singleton = set()
     response_id = None
+    output_id = None
+
+    def output(identity):
+        nonlocal output_id
+        if identity is not None:
+            require(
+                type(identity) is str and identity and output_id in (None, identity), "mixed output"
+            )
+            output_id = identity
+
+    def end(text):
+        nonlocal done_text
+        require(type(text) is str, "invalid end")
+        require(done_text in (None, text), "conflicting final text")
+        done_text = text
+
     try:
         for kind, event in events(body):
             count += 1
@@ -280,30 +311,40 @@ def parse(req, body, *, provider_cache=False):
             require(final is None, "event after completion")
             if kind in (
                 "response.created",
+                "response.queued",
                 "response.in_progress",
                 "response.completed",
                 "response.output_text.done",
             ):
                 require(kind not in singleton, "duplicate event")
                 singleton.add(kind)
-            if kind in ("response.created", "response.in_progress", "response.completed"):
+            if kind in (
+                "response.created",
+                "response.queued",
+                "response.in_progress",
+                "response.completed",
+            ):
                 r = event["response"]
                 if r.get("id") is not None:
                     require(response_id in (None, r["id"]), "mixed streams")
                     response_id = r["id"]
                 if kind == "response.completed":
                     final = r
+                    for item in r.get("output") or []:
+                        if item.get("type") == "message":
+                            output(item.get("id"))
                 else:
                     require(
                         not r.get("error") and r.get("status") in ("queued", "in_progress"),
                         "premature terminal",
                     )
             elif kind == "response.output_text.delta":
+                output(event.get("item_id"))
                 require(done_text is None and type(event["delta"]) is str, "invalid delta")
                 deltas.append(event["delta"])
             elif kind == "response.output_text.done":
-                done_text = event["text"]
-                require(type(done_text) is str, "invalid end")
+                output(event.get("item_id"))
+                end(event["text"])
             elif kind in ("response.output_item.added", "response.output_item.done"):
                 item = event["item"]
                 require(
@@ -311,8 +352,26 @@ def parse(req, body, *, provider_cache=False):
                     and not any(x["type"] == "refusal" for x in item.get("content") or []),
                     "unexpected output item",
                 )
+                if item["type"] == "message":
+                    output(item.get("id"))
+                    require(kind not in singleton and item["role"] == "assistant", "mixed output")
+                    singleton.add(kind)
+                    if kind == "response.output_item.done":
+                        (part,) = item["content"]
+                        require(
+                            item.get("status", "completed") == "completed"
+                            and part["type"] == "output_text",
+                            "unexpected output item",
+                        )
+                        end(part["text"])
             elif kind in ("response.content_part.added", "response.content_part.done"):
                 require(event["part"]["type"] in ("output_text", "reasoning_text"), "refusal")
+                if event["part"]["type"] == "output_text":
+                    output(event.get("item_id"))
+                    require(kind not in singleton, "duplicate event")
+                    singleton.add(kind)
+                    if kind == "response.content_part.done":
+                        end(event["part"]["text"])
             elif kind.startswith("response.refusal."):
                 return {"fault": "refused"}
             elif kind not in (
@@ -323,7 +382,7 @@ def parse(req, body, *, provider_cache=False):
                 "response.reasoning_summary_part.added",
                 "response.reasoning_summary_part.done",
             ):
-                return {"fault": "unexpected-event"}
+                return {"fault": "unexpected-event", "events": count}
         require(final is not None, "missing terminal")
         return finish(req, final, deltas, done_text, count, provider_cache)
     except (Refused, ValueError, TypeError, AttributeError, KeyError, RecursionError) as exc:

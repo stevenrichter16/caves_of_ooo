@@ -56,3 +56,9 @@ Build and play require a verified pilot, sealed static stages, graded observatio
 ## D1 · owner-approved diagnostic
 
 After A1 stopped without a verified completion, the owner explicitly approved one new diagnostic slot with [two fresh synthetic frames](../plans/astra-subscription-d1.json). Keep the same Astra slug, account, schema, history, effort, detail and A1 body. Continue to omit the rejected cache field. Only the synthetic images differ. Retain both failed pilot receipts and the original timer. Maximum exposure is three pilot attempts, 34 fixed requests and 79 decisions per life, exactly 195 attempts. No further pilot slot exists.
+
+### Reading the response audit
+
+The `transport` section of `verify` counts receipts and valid responses separately. It groups model, content type, effective cache mode when returned, echo comparisons and positive, zero or unknown cached-input counts for valid responses. It reports generation times including successful stops. The live comparison uses delivered actions and key-down samples separately.
+
+Check the complete stream against the [Responses event reference](https://developers.openai.com/api/reference/resources/responses/streaming-events). The input field in its completed example is empty. Treat this as no echo of prompt or image bytes. A nonempty conflicting echo, unexpected tool, inconsistent item ID, disagreement about completed output text or duplicate result blocks delivery. Explicitly distinguish a successful post with two input images from proof of how the provider processed those images.

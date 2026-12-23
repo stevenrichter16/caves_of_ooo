@@ -562,3 +562,7 @@ After `19ebd4f3c`, the owner authorized one fresh diagnostic pilot on the same A
 ### S1.12 · D1 stopped at the response label
 
 D1 at `b57bc4787` received a 13,751-byte HTTP 200 body in 2.672 seconds. The old reader rejected its label without parsing the body. It retained no completion or usage. The replacement uses bounded event and result validation independent of the label. Missing, unfamiliar, generic and standard labels passed only with complete, valid events. Non-stream JSON, truncated and duplicate completions, quota errors and untrusted diagnostic strings were tested. All 50 subscription tests passed in the optional environment. The private audit reproduced all three failures, no outstanding attempts, no seals and no game or build. Study storage was 51,355,912 bytes.
+
+### S1.13 · terminal agreement and response audit
+
+After `cda4d5ff1`, the synthetic lifecycle test included queueing, output item, content part, output text and terminal events. Conflicting text and identities, duplicate final items, a mismatched effort and a nonempty tool list all failed closed. All 51 optional tests passed. The new block summary retains missing counters as unknown and cannot expose answers. It reported three pilot receipts, zero valid responses and no latency sample on real evidence.
