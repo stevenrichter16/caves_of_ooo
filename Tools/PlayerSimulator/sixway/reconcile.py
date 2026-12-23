@@ -188,6 +188,48 @@ def distribution(values):
     )
 
 
+def capacity_windows(records):
+    """Summarize the actual samples between boundaries, keeping each volume separate."""
+    if not records:
+        return []
+    start = records[0]["data"]["free"]
+    windows = []
+    first = 0
+    peak = 0
+    low = {}
+    for index, row in enumerate(records):
+        kind, data = row["kind"], row["data"]
+        require(
+            set(start) == set(data["free"]) and sum(data["by_category"].values()) == data["used"],
+            "changed capacity accounting",
+        )
+        peak = max(peak, data["used"])
+        for dev, value in data["free"].items():
+            low[dev] = min(low.get(dev, value), value)
+        if (
+            kind.endswith("-closed")
+            or kind in ("after-retirement", "operator-checkpoint", "funded", "review-published")
+            or index == len(records) - 1
+        ):
+            windows.append(
+                dict(
+                    through=kind,
+                    first=first,
+                    last=index,
+                    peak=peak,
+                    min_free=low,
+                    free_before=start,
+                    free_end=data["free"],
+                    change={dev: value - start[dev] for dev, value in data["free"].items()},
+                    retained=data["by_category"],
+                    total=data["used"],
+                )
+            )
+            start = data["free"]
+            first, peak, low = index + 1, 0, {}
+    return windows
+
+
 def storage(store, space):
     """Return logical retirement sizes separately from measured change on a shared disk."""
     phases = []
@@ -232,6 +274,7 @@ def storage(store, space):
         peak=space.peak,
         minimum=space.minimum,
         capacity_samples=len(records),
+        windows=capacity_windows(records),
         largest_projection=maximum,
         within_peak=maximum <= cap,
         min_headroom=minimum,

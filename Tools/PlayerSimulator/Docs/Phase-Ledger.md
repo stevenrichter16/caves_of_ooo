@@ -429,3 +429,9 @@ At `8ef2d418a07f3f5c103653309d374b63e12c5ce2`, the first local checkpoint verifi
 The seal now covers 90 attempts, 88 valid choices and two errors, plus all 12 questions. All 58 additional silent responses and eight additional probes were valid. The extra ratings were committed while provider names were masked. Replay verified the original and additional evidence, including all 68 exact count operations. The providers each used 14 distinct silent wire bodies over their 29 valid decisions. Their replicated draws were separate operations. No cloud choice differed across prompts or providers in a shared complete context. See [comparisons and limitations](Six-Way-Findings.md).
 
 Confirmed provider usage was $0.739055 for silent actions and $0.097231 for questions, $0.836286 in total. Each count was reconciled at zero cost. Earlier HTTP attempts still reserve $0.073293. Protected live funds $16.345600. Available unallocated capacity $2.744821. Terra started its first build at `e9823b88e6c52add9bbbced9229f2d3f685945ac` with an 80-decision cap per member. Timing changes follow the operator's scheduling request.
+
+### v4.23 · First cloud world and disk boundaries
+
+Terra's first member delivered all 80 choices. Measured generation cost $0.268485. Its retirement completed at 00:47 UTC with 180,004,000 study bytes retained and 5,746,057,216 additional free bytes measured over the cleanup interval. The next build began only after confirmation. No visible observations or live outcomes reviewed.
+
+The read-only meter now partitions capacity samples between phase boundaries. It reports the observed peak and minimum free bytes during each interval, net change per volume and measured bytes by category at the end. This changes no admission, launcher or cleanup logic. All 1,052 then-available samples were covered once in a live progress check. Two-volume and low-disk fixtures plus all 205 tests and ten offline commands passed.

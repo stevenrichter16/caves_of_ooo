@@ -168,6 +168,8 @@ class Storage(Stores):
             self.assertTrue(all(p.exists() for p in self.apps))
 
     def test_no_oversubscription_and_real_free(self):
+        from sixway.reconcile import capacity_windows
+
         admit({"a": 58 * GIB}, 0, 2 * BUILD + GIB)
         for free, current in ((58 * GIB - 1, 0), (60 * GIB, 7 * GIB + 1)):
             with self.assertRaises(Refused):
@@ -190,3 +192,32 @@ class Storage(Stores):
             c.check("after")
             self.assertEqual(list(c.sample()[1].values()), [65 * GIB])
             self.assertEqual(list(c.minimum.values()), [56 * GIB])
+            (window,) = capacity_windows(c.log.items)
+            self.assertEqual(list(window["min_free"].values()), [56 * GIB])
+            self.assertEqual(list(window["change"].values()), [-35 * GIB])
+
+    def test_separate_capacity_intervals(self):
+        from sixway.reconcile import capacity_windows
+
+        def event(name, a, b, used):
+            return dict(
+                kind=name, data=dict(free=dict(a=a, b=b), used=used, by_category=dict(records=used))
+            )
+
+        history = [
+            event("start", 100, 480, 1),
+            event("build-poll", 47, 490, 92),
+            event("after-retirement", 91, 495, 3),
+            event("upload", 87, 493, 7),
+            event("pair-closed", 89, 497, 6),
+        ]
+        one, two = capacity_windows(history)
+        self.assertEqual((one["first"], one["last"], one["peak"]), (0, 2, 92))
+        self.assertEqual(one["min_free"], dict(a=47, b=480))
+        self.assertEqual(two["change"], dict(a=-2, b=2))
+        self.assertEqual(two["peak"], 7)
+        self.assertEqual(two["total"], 6)
+        self.assertEqual(capacity_windows([]), [])
+        history[-1]["data"]["used"] = 5
+        with self.assertRaises(Refused):
+            capacity_windows(history)
