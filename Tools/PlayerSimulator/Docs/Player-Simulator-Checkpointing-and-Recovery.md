@@ -2,7 +2,7 @@
 
 **Wait for Steven’s explicit start message after Phase 3.** Publishing this file does not start work. Leave any active collection, pinned revision and review alone. Begin only when the Phase 3 handoff records closure and results, including any gaps Steven has accepted for closure. A service failure or idle process alone does not close Phase 3.
 
-This prompt replaces the earlier six-stage proposal. Deliver a small offline improvement for future studies. Stop before Phase 4.
+The priority is to simulate human-like behavior and discover what players notice, misunderstand, learn and enjoy. Improve infrastructure when it addresses a demonstrated limitation, protects a valid comparison or materially reduces future testing time. Before adding a check, state briefly what could fail, how likely and consequential it is, what existing evidence covers and what decision the check would change. Skip redundant checks. No separate risk report is required.
 
 ## Time and scope
 
@@ -11,6 +11,17 @@ This prompt replaces the earlier six-stage proposal. Deliver a small offline imp
 - Work only under `Tools/PlayerSimulator` on `feature/player-simulator`. Fetch the branch, read the current `AGENTS.md`, `HANDOFF.md` and Phase 3 closeout, and preserve unrelated work. Keep frozen studies and their source fingerprints reproducible.
 - **Zero Unity exports or launches, real model calls, sign-ins, account changes or credit use.** Use the offline test environment, synthetic receipts, a fake provider and a fake clock. Git access is allowed.
 - Preserve all grants, private records, saves, preferences, ten-hour evidence and other sessions. Never reopen an old study. Keep private artifacts out of Git. Leave the production game untouched.
+
+## Select the testing mode before choosing checks
+
+For future studies, record the mode of each experiment or life before collecting results. A study can contain both modes. A player making its own decisions can still be part of a controlled comparison.
+
+| Mode | Purpose | Evidence required |
+|---|---|---|
+| **Controlled experiment** | Isolate a specific effect, such as full versus limited attention | Define matching conditions in advance. Synchronize relevant randomness when the comparison requires it. Require exact pixels only where the question or protocol depends on them. Flag a broken match and exclude affected comparisons. |
+| **Autonomous playtesting** | Discover behavior in an open-ended life | Preserve natural randomness. Expect paths to diverge. Verify the intended player view, input delivery and consequences. Pixel equality across lives is unnecessary. Never present a different state as a faithful continuation. |
+
+Never change modes after seeing results to rescue a failed comparison. Preserve existing study rules. Track combat RNG alignment as a follow-up before a comparison that relies on matched damage. Do not change game RNG in Phase 3.5.
 
 ## 1 · Reuse the existing recovery behavior
 
@@ -30,9 +41,15 @@ Use the existing journal to produce a small offline recovery summary at the last
 
 If the game has exited, report the available checkpoint and expected replay length. If the checkpoint is missing or state is ambiguous, mark automatic restoration unavailable. **Do not build a new save system or launch Unity to prove cold recovery.** An offline summary cannot certify a live restart.
 
+### Contain failures
+
+- **Local evidence problem.** Preserve the record and identify which conclusions or actions depend on it. For example, if a barrel survives on replay after originally breaking, stop that continuation and withhold its dependent requests. Preserve the original observations. A cosmetic difference matters only where it breaks a required match or changes what the player could perceive or do.
+- **Independent work.** Continue only separately eligible, already authorized work in the planned order when the protocol permits. A fresh life requires its own authorized allocation. Never recycle skipped requests, replace an unfavorable outcome or rerun an experiment simply because it found no effect.
+- **Shared or uncertain safety problem.** Halt all affected dispatch on a stop signal, authorization failure, uncertain delivery, compromised isolation or conflicting spending or evidence records. If scope is unclear, stop all dispatch. A narrower experimental exclusion can never override these stops.
+
 ## 3 · Choose the appropriate verification level
 
-Add a small tested decision function to an existing offline path. Return the level, reason, required checks and any blocker. Keep permission to proceed separate from the level. A failed safety check always blocks live use.
+Wire one small tested decision function into the existing offline campaign planning and recovery workflow. Use the declared mode and actual change to return the level, reason, required checks, affected work and any blocker. Unknown mode or scope requires clarification before dispatch. Keep permission to proceed separate from the level. A failed safety check always blocks live use.
 
 | Level | Trigger | Required work |
 |---|---|---|
@@ -41,6 +58,8 @@ Add a small tested decision function to an existing offline path. Return the lev
 | **Comprehensive validation** · as needed | New campaign or material changes to saves, isolation, authorization, accounting or live delivery | Require relevant full validation before that capability goes live. Record the trigger and leave it disabled if outside this assignment. |
 
 Use the highest applicable level. Missing proof cannot qualify for Quick. Never weaken an existing release requirement. Treat this offline-only change as Standard if it leaves safety-critical behavior untouched. Test Comprehensive selection with a synthetic change. Avoid building a new cache, command suite or automatic test scheduler.
+
+**Carry this policy forward.** A new phase within the same campaign alone never triggers Comprehensive. Reuse valid evidence for unchanged components and identify any changed dependency that requires rechecking. Add a short instruction to the simulator README and handoff for future agents to use the same decision function before a study or recovery and record its result in the existing plan. Document one tested invocation. Leave frozen runners and live dispatch unchanged.
 
 ## 4 · Verify once and hand off
 
@@ -55,6 +74,7 @@ Credit existing coverage. Add a fixture only for a missing check.
 1. One permitted rejection followed by success spends two positions and delivers one action. Consecutive failures or an ambiguous key block further dispatch.
 2. Reconstruct a small synthetic life twice. Require identical public context, attention and memory with no duplicate effects. A checkpoint at decision 60 with 69 confirmed decisions leaves nine decisions to replay. A later failed request stays spent. Missing evidence blocks automatic recovery.
 3. Show the level and reason for an unchanged outage, a routine edit and a changed save format. Verify that Quick does not invoke a full rehearsal, historical audit, build or sign-in.
+4. Use one small table-driven fixture to show that a failed barrel replay blocks its dependent continuation, an independent authorized life stays eligible, a shared spending conflict blocks both, and a phase change alone does not escalate validation. Include a cosmetic mismatch in both modes with exact matching required only for the controlled case.
 
 Measure elapsed time once. Follow applicable repository checks for publishing within the same time budget. If required checks cannot finish, record what remains unverified and leave unverified changes unpublished. Do not restart the old 328-assignment rehearsal or repeat unrelated audits.
 
