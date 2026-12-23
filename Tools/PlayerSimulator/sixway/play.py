@@ -17,7 +17,7 @@ from player_sim.storage import (
     safe,
     uid,
 )
-from . import experiment as xp, build_evidence, launcher, service, static, export_wait
+from . import experiment as xp, build_evidence, launcher, service, static, export_wait, priority
 from .design import PLAN, life_draw
 from .space import LIFE, MIB
 
@@ -43,7 +43,9 @@ def prior(store, index):
 def eligible(store, a, book, index):
     require(index in range(4), "invalid pair index")
     require(xp.sealed(store, "question"), "static work not closed")
-    require([v["index"] for v in xp.log(store, "pair_closed")] == list(range(index)), "pair order")
+    priority.before_pair(store, index)
+    if xp.log(store, "local-checkpoint"):
+        priority.verify(store, book)
     require(
         build_evidence.check(store, "isolation") == "verified before removal",
         "isolation not verified",
@@ -250,9 +252,16 @@ def life(store, space, book, group, index, a, cloud):
     until = time.monotonic() + min(
         PLAN["limits"]["life_seconds"], PLAN["limits"]["seconds"] - xp.elapsed(store) - 45
     )
-    build_evidence.open_unit(store, key)
-    name = "life-" + uid()
-    store.journal("assignments").write("life", unit=key, name=name, index=index, cap=group["cap"])
+    if index == 1 and xp.log(store, "local-checkpoint"):
+        slot = priority.take(store, book)
+        require(slot["cap"] == group["cap"], "changed deferred horizon")
+        name = slot["name"]
+    else:
+        build_evidence.open_unit(store, key)
+        name = "life-" + uid()
+        store.journal("assignments").write(
+            "life", unit=key, name=name, index=index, cap=group["cap"]
+        )
     with export_wait.compiler_barrier(space):
         _, apps = launcher.create(store, space, key, 1)
     run = launcher.mac.new_run(store.home, name)
@@ -296,7 +305,14 @@ def run_pair(store, space, book, index, cloud, allow_local):
     for seq in range(2):
         offset = 2 * index + seq
         key = life_draw(offset, 1).case
-        if any(e["unit"] == key for e in xp.log(store, "opened")):
+        deferred = (
+            offset == 1
+            and xp.log(store, "local-checkpoint")
+            and not xp.log(store, "local-continued")
+        )
+        if deferred:
+            priority.verify(store, book)
+        elif any(e["unit"] == key for e in xp.log(store, "opened")):
             require(
                 build_evidence.check(store, key) == "verified before removal",
                 "earlier life unresolved",

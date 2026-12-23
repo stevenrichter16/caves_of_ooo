@@ -120,17 +120,32 @@ After questions and after each provider pair, run `python3 -I -B run_six.py coun
 
 ### Operator-confirmed funding after the quota stop
 
-The operator subsequently reported adding funds and explicitly requested both models again. This is a change in external availability, with the same $20 study ceiling. The first local live block had already acquired all locks. Finish it before issuing any further provider operation. Keep all earlier integrity checks, holds, ratings and timings. The two failed operations and their original draw identifiers remain spent opportunities. No generation can be repeated. No more than the originally registered 29 unexposed silent draws per provider and four stateless questions per provider may be added.
+The operator subsequently reported adding funds and explicitly requested both models again. This is a change in external availability, with the same $20 study ceiling. The first local live block had already acquired all locks. The later operator request for cloud priority moves the break to the next safe boundary within that block. Keep all earlier integrity checks, holds, ratings and timings. The two failed operations and their original draw identifiers remain spent opportunities. No generation can be repeated. No more than the originally registered 29 unexposed silent draws per provider and four stateless questions per provider may be added.
 
-At the first pair boundary, pre-fund all remaining silent operations behind the existing protected live blocks. Use the first unsent generation of each provider as its access check, preserving within-provider order. Keep chronological order among the others. Only matching paid receipts permit further decisions. Stop on a repeated shared quota or billing fault. All additions are subsequent to the local question pass and first live pair. These timing differences and missing draws limit comparisons. Players cannot read the questions, assessments or other responses.
+At the verified boundary, pre-fund all remaining silent operations behind the existing protected live blocks. Use the first unsent generation of each provider as its access check, preserving within-provider order. Keep chronological order among the others. Only matching paid receipts permit further decisions. Stop on a repeated shared quota or billing fault. All additions are subsequent to the local question pass and first live world. These timing differences and missing draws limit comparisons. Players cannot read the questions, assessments or other responses.
+
+### Operator-requested pause between local worlds
+
+The operator requested a checkpoint and cloud priority during the first local world. The active process has no safe mid-world suspension. The application would still occupy the only build slot and its active lease would exclude all other work. A forced save would add an input to the history. Finish the running world and let the launcher's clean-checkout guard withhold the next build while these changes are pending. At that point the second member has a reserved ID and no build or player. Do not interrupt an inference, change the player or clear any lock.
+
+Use the following one-time sequence in place of the original block order. The checkpoint binds the retired first world, next allocation, plan and financial chain. It fails on any evidence of an earlier second build, world or request. The first cloud check still requires both earlier 429s and the operator's funding confirmation. Release unused count holds after each cloud pair. Re-entering pair 1 after pairs 2 and 3 verifies its retired member and consumes the unused second member exactly once. All four local starts retain their original cap and positions within their assigned pairs. The actual order across providers differs from the initial plan.
 
 ```sh
+python3 -I -B run_six.py checkpoint-local --plan plans/six-v4.json
 python3 -I -B run_six.py resume-cloud --plan plans/six-v4.json --live-openai --refresh-zshrc --funding-confirmed
 python3 -I -B run_six.py verify
 python3 -I -B run_six.py resume-silent --plan plans/six-v4.json --live-openai --refresh-zshrc
 python3 -I -B run_six.py count-fees --plan plans/six-v4.json
 python3 -I -B run_six.py resume-questions --plan plans/six-v4.json --live-openai --refresh-zshrc
 python3 -I -B run_six.py count-fees --plan plans/six-v4.json
+python3 -I -B run_six.py answers
+python3 -I -B run_six.py grade --plan plans/six-v4.json < "$PRIVATE_ADDITIONAL_RATINGS"
+python3 -I -B run_six.py pair --plan plans/six-v4.json --pair 2 --live-game --live-openai --refresh-zshrc
+python3 -I -B run_six.py count-fees --plan plans/six-v4.json
+python3 -I -B run_six.py pair --plan plans/six-v4.json --pair 3 --live-game --live-openai --refresh-zshrc
+python3 -I -B run_six.py count-fees --plan plans/six-v4.json
+python3 -I -B run_six.py pair --plan plans/six-v4.json --pair 1 --live-game --live-local
+python3 -I -B run_six.py pair --plan plans/six-v4.json --pair 4 --live-game --live-local
 ```
 
 The commands do not alter billing. Preserve a complete liability even when a subsequent request succeeds. The additional question pass is separately masked and scored with the existing rubric. The `answers` and `grade` commands address only the added responses once funding restoration is recorded. Verify both sets using `grades`. An independent reviewer should use only the offline views and verification commands.

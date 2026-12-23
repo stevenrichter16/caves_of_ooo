@@ -49,6 +49,7 @@ def main(secret):
             "independent",
             "unstarted",
             "resume-cloud",
+            "checkpoint-local",
             "resume-silent",
             "resume-questions",
             "silent",
@@ -185,6 +186,10 @@ def main(secret):
             xp.freeze(store, space, args.review)
         elif args.action == "allocate":
             xp.allocate(store, space, book, cloud)
+        elif args.action == "checkpoint-local":
+            from . import priority
+
+            priority.checkpoint(store, space, book)
         elif args.action == "count-fees":
             require(xp.sealed(store, "question"), "finish static work first")
             store.validate(idle=True)
@@ -291,6 +296,11 @@ def main(secret):
                     "sources", len(sources.registration(store, {}, verify_origins=True)["sources"])
                 )
         if args.action in ("verify", "meters"):
+            if xp.log(store, "local-checkpoint"):
+                from . import priority
+
+                priority.verify(store, book)
+                print("local priority checkpoint verified")
             if xp.log(store, "joined"):
                 from . import review
 

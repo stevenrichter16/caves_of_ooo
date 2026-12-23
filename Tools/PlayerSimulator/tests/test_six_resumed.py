@@ -22,7 +22,10 @@ class AfterFunding(Stores):
     def test_still_blocked(self):
         self.run_fixture(True)
 
-    def run_fixture(self, failed):
+    def test_checkpoint_then_both_providers(self):
+        self.run_fixture(False, deferred=True)
+
+    def run_fixture(self, failed, deferred=False):
         public = scene()
         samples = []
         cases = set()
@@ -40,7 +43,12 @@ class AfterFunding(Stores):
                     },
                 )
             )
-        plan = dict(sources=sorted(cases), diagnostic_review="rejected", draws=samples)
+        plan = dict(
+            sources=sorted(cases),
+            diagnostic_review="rejected",
+            draws=samples,
+            protocol=xp.preflight(),
+        )
         sent = set()
         generations = []
 
@@ -110,8 +118,22 @@ class AfterFunding(Stores):
             retired = b.account.inflight.copy()
             with self.assertRaises(Refused):
                 resumed.restore(s, c, b, dispatch, confirmed=True)
-            s.journal("assignments").write("pair", index=0)
-            s.journal("assignments").write("pair_closed", index=0)
+            log = s.journal("assignments")
+            log.write("pair", index=0, provider="Q", cap=80, block="live-Q1")
+            if deferred:
+                from sixway import priority
+
+                for i, key in enumerate((priority.FIRST, priority.DEFERRED)):
+                    log.write("opened", unit=key, revision="fixture")
+                    log.write("life", index=i, unit=key, name=f"test{i}", cap=80)
+                    if not i:
+                        log.write("closed", unit=key, data=dict(name="test0", count=80))
+                with patch.object(
+                    priority.build_evidence, "check", return_value="verified before removal"
+                ):
+                    priority.checkpoint(s, c, b)
+            else:
+                log.write("pair_closed", index=0)
             with self.assertRaises(Refused):
                 resumed.restore(s, c, b, dispatch, confirmed=False)
             resumed.restore(s, c, b, dispatch, confirmed=True)

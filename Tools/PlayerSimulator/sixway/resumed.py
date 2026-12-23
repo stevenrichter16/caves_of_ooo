@@ -25,11 +25,12 @@ def admission(store, book, plan, a):
         and xp.sealed(store, "question"),
         "no closed prior evidence or prior funding confirmation",
     )
-    require(
-        [e["index"] for e in xp.log(store, "pair_closed")] == [0]
-        and [e["index"] for e in xp.log(store, "pair")] == [0],
-        "wrong position in live schedule",
-    )
+    from . import priority
+
+    priority.before_pair(store, 1)
+    if xp.log(store, "local-checkpoint"):
+        priority.verify(store, book)
+    require([e["index"] for e in xp.log(store, "pair")] == [0], "wrong position in live schedule")
     require(
         all("live-" + p in book.account.blocks for p in xp.CLOUD), "protected live funds missing"
     )

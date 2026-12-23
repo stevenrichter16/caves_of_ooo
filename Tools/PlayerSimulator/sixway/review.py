@@ -5,7 +5,7 @@ from datetime import datetime
 from itertools import groupby
 from player_sim import displays, investigator, observer, replay, viewer, pixels
 from player_sim.storage import atomic, checked_id, digest, file_hash, read, require, rows, safe
-from . import experiment as xp, play
+from . import experiment as xp, play, priority
 from .reconcile import distribution
 from .design import life_draw
 from .score import notation
@@ -14,7 +14,7 @@ from .space import MIB
 
 def roster(store):
     require(
-        [r["index"] for r in xp.log(store, "pair_closed")] == list(range(4)),
+        [r["index"] for r in xp.log(store, "pair_closed")] == priority.plan_order(store),
         "wait for all eligible starts",
     )
     # Random run names were chosen independently of arms before launch, never from pixels.
