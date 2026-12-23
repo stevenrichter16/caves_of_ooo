@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.24 · Phase 3 stopped for independent review
+
+**Stop for independent review.** Read [the Starter B field report](Docs/Campaign-2-Starter-B-Results.md) and [interruption ledger](Docs/Campaign-2-B-Audit.md#starter-b-closed). Start with `~/coo-verification/c2-b-review/visible.html` on the recording Mac. The report maps moments to the private joined replay and gives exact reproduction steps. No remaining live assignments.
+
 ### C2.23 · Reconstruct changes between the screen and the key
 
 On the recording Mac use `. .local/astra-auth/bin/activate` and `python3 -I -B Review/starter-b.py analysis --offline`. The [read-only analysis](Docs/Campaign-2-B-Audit.md#offline-measurements) first verifies the review seal. `sh Review/offline.sh` includes all seven interruption tests without private data.

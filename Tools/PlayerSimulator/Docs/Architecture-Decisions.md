@@ -299,3 +299,7 @@ An interrupted owner ledger remains immutable. Admit exactly the original halt, 
 ## C2.23 · Reconstruct changes between the screen and the key
 
 Treat pre-key comparisons as retrospective evidence only. Count changes to an originally differing pixel separately from changes elsewhere. A later convergent frame cannot be substituted for an original exposure. Reconstruct the changing meaning of keys directly from the visible reveal and the instrumented handler. Keep repeated inputs with real consequences, ambiguous probes and absent observations distinct.
+
+## C2.24 · Phase 3 stopped for independent review
+
+Separate verified action effects, inferred purpose and unanswered comparisons. Individual gestures become informative when checked against a visible cue, before-key timing, physical input, settled result and alternatives. Treat the repeated menu commands, chest strikes and unproductive Space inputs as distinct episodes. A late pair of identical screenshots cannot repair a failed registered proof. Require fresh authority and a prospective design for any further live check.

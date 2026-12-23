@@ -1,5 +1,7 @@
 # Shutdown diagnostics and Starter B
 
+[Gameplay findings, experimental limitations and review decision](Campaign-2-Starter-B-Results.md)
+
 **Closed 23 December 2026.** See [the interruption record](#starter-b-closed). All launch, enrollment, collection and publication commands below are historical. The only permitted review of the partial B archive is offline. No retry or retirement.
 
 [New authorization](Campaign-2-Starter-B-Authorization.md) · [Original stop](Campaign-2-Stop.md) · [Unchanged scoring](Campaign-2-Starter-A.md)

@@ -1,3 +1,11 @@
+# Campaign 2 · C2.24 · Phase 3 stopped for independent review
+
+Starter B closed on HTTP 503 after the pilot, 100 full-view decisions and 69 limited-view decisions. The 70th limited-view request failed. Never use the 328 unfilled slots. Both primary comparisons are unscored, 98 requests for controlled tests were never reached, and the last shutdown record is incomplete. The two private recordings and all available actions replayed with identical measurements. Seven dialogue keys include three meaning changes. Keep the chest recovery, hidden book feedback, stable quest acceptance and five Space probes together with their counterexamples. All 406 tests passed. Peak for B was 7.825 GiB and the resurvey found 7.120 GiB retained, above target. Both fourth exports remain protected.
+
+Stop for independent review. On the recording Mac inspect `~/coo-verification/c2-b-review/visible.html` before `joined.html`. See the [Starter B results and gate decisions](Campaign-2-Starter-B-Results.md). A future 13-attempt dialogue experiment is a recommendation only. No new enrollment, reconnection, launch, cleanup or later phase is authorized.
+
+Verified predecessor on `origin/feature/player-simulator` at `c4723de0192d692849bfafed12222661cd0f6978`. [Audit](Campaign-2-B-Audit.md).
+
 # Campaign 2 · C2.23 · Reconstruct changes between the screen and the key
 
 The offline analysis verified the existing private review seal and produced identical measurements in two clean processes. Both pairs of scripted opening views converged before their next input. W1 alignment still varied. No score was restored. Seven dialogue keys included three changes of meaning, with stable quest acceptance. A synthetic service fault reproduced the interrupted observation without touching any game. All 406 offline tests passed.
