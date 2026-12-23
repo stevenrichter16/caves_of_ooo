@@ -1,6 +1,6 @@
-# Astra subscription · fixed gate passed
+# Astra subscription · isolation passed
 
-The [D2 assignment](Docs/Astra-Subscription-Protocol.md#d2--owner-approved-reader-checks-and-revised-allowance-ceiling) uses at most 199 of the new 500-attempt ceiling, with one 80-choice life per prompt. Pilot 5 passed. Both fixed stages, the four grades and the archive audit passed. Retain all 39 attempts including the four failures. Check `python3 -I -B run_subscription.py status` and the private assignment journal before doing anything. Proceed once through isolation and both fresh starts, then seal unlabelled observations before the private join. Do not restart an open unit. See the [findings](Docs/Astra-Subscription-Findings.md) and [ledger](Docs/Phase-Ledger.md#astra-subscription-study). Earlier handoffs are historical.
+The owner raised the ceiling to 500. The [D2 assignment](Docs/Astra-Subscription-Protocol.md#d2--owner-approved-reader-checks-and-revised-allowance-ceiling) uses at most 199. Four failed pilots and one valid pilot, 30 silent decisions, four graded probes and five ABABA launches passed audit. Isolation retired. The only remaining inference stage is a single invocation of `live --use-plan` with two 80-choice limits. Check the lock, assignment journal and `python3 -I -B run_subscription.py status` before work. Never restart an open assignment, sign in again, replay a key or replace an ending. After both closures use `visible` and seal unlabelled observations before `join`. See the [findings](Docs/Astra-Subscription-Findings.md) and [ledger](Docs/Phase-Ledger.md#astra-subscription-study). Earlier handoffs are historical.
 
 # Six-way follow-up v4 · stopped for independent review
 
