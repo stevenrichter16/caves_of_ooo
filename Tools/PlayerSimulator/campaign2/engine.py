@@ -144,6 +144,67 @@ def siblings(apps, app):
     }
 
 
+def run_index(st, book, job, run, registration, saved, opening, data, app, *, creating):
+    """Index immutable shared records without copying credentials, calls or raw images."""
+    events = rows(run / "player/events.jsonl")
+    selected = [e for e in events if e["event"] == "view"]
+    calls = [
+        dict(
+            slot=e["slot"],
+            batch=e["batch"],
+            utc=e["utc"],
+            packet=book.attempts[e["slot"]]["packet"],
+            body=book.attempts[e["slot"]]["body"],
+            receipt=book.receipts[e["slot"]]["hash"],
+        )
+        for e in selected
+    ]
+    starts = data["setup"]["marks"]
+    number = starts.get("exposure", starts.get("aligned", starts.get("saved", 1)))
+    r = rows(run / "investigator/receipts.jsonl")[number - 1]["receipt"]
+    manifest = dict(
+        schema=2,
+        grant=plan.GRANT,
+        study=plan.STUDY,
+        assignment=job.name,
+        parent=job.parent,
+        checkpoint=saved and saved["sha256"],
+        mode="controlled" if job.calls == 3 else "silent" if job.calls else "script",
+        simulator=st.enrollment["revision"],
+        game=plan.PLAN["game"],
+        build=app,
+        contract=plan.PIN,
+        operations=operations.signature(),
+        requested_world=None,
+        world=r["seed"],
+        policy_seed=plan.SEED,
+        provider_seed=None,
+        initial_batch=number,
+        initial_state=digest(canonical(r)),
+        raw=r["sha256"],
+        view=[1280, 800],
+        profile="curious" if job.calls else None,
+        handoff=digest(canonical(registration)),
+        deadline=opening["until"],
+        started=opening["started"],
+        model=plan.PLAN["model"] if job.calls else None,
+        transport="A1" if job.calls else None,
+        privacy="local evidence, only registered public projection to provider",
+        api_usd=0,
+        calls=len(calls),
+        known_tokens=sum(book.receipts[c["slot"]]["tokens"] or 0 for c in calls),
+        unknown_usage=sum(book.receipts[c["slot"]]["tokens"] is None for c in calls),
+        exit=data["played"]["end"] if job.calls else "script-ended",
+    )
+    if creating:
+        atomic(run / "manifest.json", manifest)
+        atomic(run / "calls.jsonl", b"".join(canonical(c) + b"\n" for c in calls))
+    require(
+        read(run / "manifest.json") == manifest and rows(run / "calls.jsonl") == calls,
+        "manifest or call index changed",
+    )
+
+
 def run_one(runner, unit, folder, apps, job, app):
     st = runner.store
     runner.book.check(30)
@@ -203,6 +264,18 @@ def run_one(runner, unit, folder, apps, job, app):
     after = siblings(apps, app)
     require(before == after, "changed sibling")
     data = dict(**stamp, saved=final, after=after, played=played)
+    run_index(
+        st,
+        runner.book,
+        job,
+        run,
+        reg,
+        saved,
+        dict(started=start, until=limit),
+        data,
+        app,
+        creating=True,
+    )
     atomic(run / "record.json", data)
     state = dict(record=file_hash(run / "record.json"), run=tree_hash(run))
     st.journal("assignments").write(
@@ -276,6 +349,9 @@ def verify_run(st, unit, folder, job, app, seal, book):
             "checkpoint no longer matches",
         )
     trace.finish()
+    run_index(
+        st, book, job, run, reg, saved, opening, read(run / "record.json"), app, creating=False
+    )
     require(
         read(run / "record.json")
         == dict(**stamp, saved=final, after=opening["before"], played=played),

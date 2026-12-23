@@ -11,7 +11,9 @@ public sealed partial class SimulatorDriver
     [Serializable] sealed class Dialogue
     {
         public bool revealing;
-        public int count, total, cursor, offset, page;
+        public int count, total, cursor, offset, page, visible, pages;
+        public bool review, offer, escape;
+        public string[] options;
         public double at;
     }
     [Serializable] sealed class Evidence
@@ -38,23 +40,37 @@ public sealed partial class SimulatorDriver
 
     // Called once inside HandleInput, after hover logic and before any keyboard
     // branch. It never queries input, writes a game object or changes control flow.
-    internal static void Handler(bool reveal, int count, int total, int cursor, int offset, int page)
+    internal static void Handler(DialogueUI ui, bool reveal, int count, int total, int cursor, int offset, int page)
     {
         if (!armed) return;
         handlerCalls++;
-        handled = new Dialogue { revealing=reveal, count=count, total=total, cursor=cursor,
-            offset=offset, page=page, at=Clock };
+        handled = Labels(ui,new Dialogue { revealing=reveal, count=count, total=total, cursor=cursor,
+            offset=offset, page=page, at=Clock });
+    }
+
+    static Dialogue Labels(DialogueUI ui, Dialogue sample)
+    {
+        object Property(string key) => ui.GetType().GetProperty(key,
+            BindingFlags.Instance | BindingFlags.NonPublic).GetValue(ui);
+        sample.visible=ui.VisibleChoiceCount;
+        sample.pages=(int)Property("TextPageCount");
+        sample.review=Field(ui,"_review")!=null;
+        sample.offer=(bool)Property("OnOffer");
+        sample.escape=ConversationManager.CurrentNode==null || ConversationManager.CurrentNode.AllowEscape;
+        var choices=(System.Collections.Generic.IReadOnlyList<ChoiceData>)Property("DisplayedChoices");
+        sample.options=choices.Select(c => c.Text).ToArray();
+        return sample;
     }
 
     Dialogue Panel()
     {
         var ui = input.DialogueUI;
         if (!ui || !ui.IsOpen) return null;
-        return new Dialogue {
+        return Labels(ui,new Dialogue {
             revealing=(bool)Field(ui,"_revealing"), count=(int)Field(ui,"_revealCount"),
             total=(int)Field(ui,"_totalRevealChars"), cursor=(int)Field(ui,"_cursorIndex"),
             offset=(int)Field(ui,"_choiceScrollOffset"), page=(int)Field(ui,"_textPage"), at=Clock
-        };
+        });
     }
 
     void BeginStudy(Command c)
@@ -243,9 +259,7 @@ public sealed partial class SimulatorDriver
         {
             data.modal = true;
             data.cursor = data.dialogue.cursor;
-            var choices = (System.Collections.Generic.IReadOnlyList<ChoiceData>)input.DialogueUI.GetType()
-                .GetProperty("DisplayedChoices", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(input.DialogueUI);
-            data.items = choices.Select(c => c.Text).ToArray();
+            data.items = data.dialogue.options;
         }
     }
 

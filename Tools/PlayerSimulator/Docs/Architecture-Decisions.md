@@ -235,3 +235,7 @@ Give the ordinary game a fresh preference domain and a verified single-slot snap
 ## C2.07 · Bounded autonomous controller and fixed tasks
 
 Use the same controller for dispatch and deterministic replay. A separate reader will recount raw events. Sequence tails stay private to the controller, interruption depends only on settled presented pixels, and intentions never become later context. Seal the fixed image masks and all request hashes before first exposure. Distinguish appearance from persistence even when both elicit a sensible key.
+
+## C2.08 · Playback 2 and independent recount
+
+Do not rely on the player controller to count its own successful deliveries. Independently expand command files and receipts and join to the immutable calls. Keep the player-only and answer-only views separate from the joined records. Use recording-specific step limits and avoid exposing absent future decisions.

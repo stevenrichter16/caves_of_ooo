@@ -33,7 +33,9 @@ def fingerprint():
         "configs",
     ):
         paths.extend(
-            p for p in (BASE / folder).rglob("*") if p.suffix in (".py", ".cs", ".json", ".m", ".c")
+            p
+            for p in (BASE / folder).rglob("*")
+            if p.suffix in (".py", ".cs", ".json", ".m", ".c", ".html")
         )
     from player_sim.storage import file_hash
 

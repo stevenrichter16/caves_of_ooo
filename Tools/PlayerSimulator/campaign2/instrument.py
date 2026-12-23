@@ -13,7 +13,7 @@ from .plan import PLAN
 EXTRA = BASE / "campaign2/driver"
 DIALOGUE = "Presentation/UI/DialogueUI.cs"
 HOOK = "            var choices = DisplayedChoices;\n\n            if (OnOffer && InputHelper.GetKeyDown(KeyCode.F1))"
-OBSERVER = "            global::SimulatorDriver.Handler(_revealing, _revealCount, _totalRevealChars, _cursorIndex, _choiceScrollOffset, _textPage);\n"
+OBSERVER = "            global::SimulatorDriver.Handler(this, _revealing, _revealCount, _totalRevealChars, _cursorIndex, _choiceScrollOffset, _textPage);\n"
 
 
 def once(text, anchor, replacement):

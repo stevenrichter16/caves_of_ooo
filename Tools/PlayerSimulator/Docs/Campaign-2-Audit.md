@@ -41,6 +41,7 @@ Checked the [sign-in flow](https://developers.openai.com/siwc/token-sharing-open
 | Checkpoint | Remote commit verified before continuing |
 |---|---|
 | Activation | `8aa618ed9fb83d39240fbae17fd59d488278924f` |
+| C2.07 | `67d03e4200cd399890253c19b523ad97fc101f10` |
 | C2.06 | `a8b45212a454ce68d3eaf784e75c3baf712ba855` |
 | C2.05 | `f7738bce46ae0c252cc1542992e4c3e23365bb5c` |
 | C2.04 | `04b9249ed6d27e730d4bc6a9f5f24ea763d6bba0` |
@@ -81,3 +82,9 @@ The save reader reconstructs some brain random generators. At a controlled post-
 Matched scripted transitions use fixed 1/30 simulation steps through the 15th settlement frame and fixed animation phase. Normal timing resumes before model dispatch. The diagnostic rain stills use the game's presentation at phases 24 and 71 of the current or next shower, preserving the real simulation clock. Record any presentation-only substitution, including a dry HUD. No inference from these controlled images about natural weather effects. After handoff only confirmed actions, legitimate pauses and clean shutdown are possible.
 
 [Replay](../campaign2/capture.py) checks the original command and press traces, raw and normalized pixels, independent handler samples and every camera operation. [Build verification](../campaign2/engine.py) repeats the scripted setup from those receipts and checks the frozen tree, multiple-sibling digests and helper identity before staging, in quarantine and after manifest-only removal. Never retire the private game domains, original records, snapshots or build logs.
+
+## Playback 2 and independent counts
+
+Use `node Review/replay-campaign2.cjs` for the native-size toggle, recording changes, early endings, 1, 80, 81 and 100, missing steps and bounds. The [viewer](../campaign2/viewer.py) uses relative game-only files, text nodes and embedded data. The first reading sees pseudonymous recordings in a reproducible order with exact presentations and delivered actions. A separate page shuffles only the diagnostic answers. Preserve these before exposing conditions. The joined view adds request text, schemas, preceding and original pixels, action declarations, raw pre-key samples, consequences and measurement receipts. A step in the player viewer identifies a call, which can have multiple child actions. Script pages order the commands after startup.
+
+The [independent recount](../campaign2/recount.py) reads the durable journal and native command files directly. Use median and nearest-rank p90. Record monotonic inference start to completion, UTC view publication to decision, Unity sample to actual press, last pre-key capture to press, press length, key to result and settlement. A pause has a settlement interval and no physical press. A stop sends nothing. A new dialogue record includes the precise displayed choices, scroll window, page, review state and offer flag at the settled exposure and consumption. Treat absent consumption as unknown. Never infer a payment or intention from the keyboard alone.

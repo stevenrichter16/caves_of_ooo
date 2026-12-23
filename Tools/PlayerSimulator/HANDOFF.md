@@ -1,3 +1,11 @@
+# Campaign 2 · C2.08 · Playback 2 and independent recount
+
+Indexed per-run manifests and shared call files. Added separate presentation, answer-only and joined local playback plus native press, clock, dialogue and usage reconciliation. The UI smoke test passed all four requested boundaries and exclusions. The bridge fixture exposed an overly strict pre-key filename rule. Corrected it and reran all 52 Campaign 2 tests. The expanded C# observer type-checks. No live clock or account operation.
+
+Next rehearse the full ledger and closed-study readback, freeze offline validation and complete owner controls. Keep the two visible readings separate from joined evidence.
+
+[Protocol and commands](Docs/Campaign-2-Audit.md) · [Ledger](Docs/Phase-Ledger.md). Earlier handoffs below retain the status at each earlier checkpoint.
+
 # Campaign 2 · C2.07 · Bounded autonomous controller and fixed tasks
 
 Implemented one public action loop with replay, optional one-response intentions, capped precommitment, visible interruptions, early close and censored slots. Fixed stimuli use disjoint pixel changes and native plant exposures. Prospective scoring separates consequences from hypothetical actions, declarations and attention. All 48 new tests pass. No model or player has been launched.

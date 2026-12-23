@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.08 · Playback 2 and independent recount
+
+Run `node Review/replay-campaign2.cjs` and the [Campaign 2 checks](Docs/Campaign-2-Audit.md#safe-checks). [Playback and clocks](Docs/Campaign-2-Audit.md#playback-2-and-independent-counts) documents the evidence boundary.
+
 ### C2.07 · Bounded autonomous controller and fixed tasks
 
 [Starter A scoring](Docs/Campaign-2-Starter-A.md) defines the endpoints before sampling. Test fixed images, sequence delivery, recorded replay and failure veto via `python3 -B -m unittest discover -s tests -p 'test_campaign2_player.py'`.

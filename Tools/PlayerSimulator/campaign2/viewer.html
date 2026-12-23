@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:">
+<title>__HEADING__</title>
+<style>
+:root{color-scheme:dark; font:16px/1.48 system-ui; background:#131c22;color:#e6ebea}
+body{max-width:1640px;margin:auto;padding:0 2.2vw 3rem}
+header{padding:1rem 0;display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1{font:600 clamp(1.3rem,2vw,2rem) Georgia;margin:0}
+small,figcaption{color:#b1c4c7}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;position:sticky;top:0;background:#131c22f2;border-block:1px solid #35464b;padding:1rem 0}
+input,button,select{font:inherit;color:#f4faf5;border:1px solid #537780;background:#253740;padding:.43rem .7rem;border-radius:.3rem}
+button:not(:disabled){cursor:pointer}
+button:disabled{opacity:.36}
+input{width:5.2rem}
+#state{color:#e6c07a;margin:1rem 0;font-size:1.1rem}
+#gallery{display:grid;gap:1.35rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,550px),1fr))}
+figure{margin:0}
+img{width:100%;height:auto;image-rendering:pixelated;cursor:zoom-in}
+#gallery.native{display:block}
+#gallery.native figure{overflow:auto}
+#gallery.native img{width:auto;cursor:zoom-out}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0c141a;padding:1rem;font-size:.89rem}
+details{margin-top:1rem}
+summary{cursor:pointer}
+kbd{color:#a3d5c7}
+</style>
+<header><h1>__HEADING__</h1><small>Offline replay · v2 &nbsp; <kbd>←</kbd> <kbd>→</kbd> to step</small></header>
+<nav><select aria-label="Recording" id="origin"></select>
+<button id="prev">← Previous</button><input aria-label="Step" id="step" type="number" min="1"><span id="count"></span>
+<button id="next">Next →</button><button id="size">Toggle native size</button></nav>
+<div role="status" id="state"></div><div id="gallery"></div>
+<details id="extra"><summary>Exact input and evidence</summary><pre id="detail"></pre></details>
+<script id="dataset" type="application/json">__RECORDS__</script>
+<script>
+"use strict";
+const get=id=>document.getElementById(id), data=JSON.parse(get("dataset").textContent);
+const origin=get("origin"), step=get("step"), gallery=get("gallery");
+let active="", current=0;
+function node(tag,text){const e=document.createElement(tag);e.textContent=text;return e;}
+function scale(){gallery.classList.toggle("native");}
+function show(id,n){
+  gallery.replaceChildren();get("detail").textContent="";
+  const frames=Object.hasOwn(data,id)?data[id]:null;
+  get("extra").hidden=true;get("prev").disabled=true;get("next").disabled=true;
+  active="";current=0;step.value="";get("count").textContent="";
+  if(!frames||!Number.isInteger(n)||n<1||n>frames.length){
+    get("state").textContent="No recorded step here.";return false;
+  }
+  active=id;current=n;origin.value=id;step.max=frames.length;step.value=n;
+  get("count").textContent="of "+frames.length;
+  get("prev").disabled=n===1;get("next").disabled=n===frames.length;
+  const record=frames[n-1];
+  get("state").textContent=record.caption;
+  for(const [label,url] of record.images){
+    const box=node("figure",""), pic=node("img","");
+    box.append(node("figcaption",label));
+    pic.alt=label;pic.onclick=scale;pic.onerror=()=>{pic.alt="Missing image. Verify this recording.";};pic.src=url;
+    box.append(pic);gallery.append(box);
+  }
+  if(record.detail){get("extra").hidden=false;get("detail").textContent=JSON.stringify(record.detail,null,2);}
+  return true;
+}
+function go(id,n){if(show(id,n))history.replaceState(null,"","#"+id+"/"+n);}
+function move(by){if(active&&current+by>=1&&current+by<=data[active].length)go(active,current+by);}
+for(const id of Object.keys(data)){const option=node("option",id);option.value=id;origin.append(option);}
+function locate(){
+  if(!location.hash){show(Object.keys(data)[0],1);return;}
+  const match=/^#([A-Za-z0-9_-]+)\/([1-9][0-9]*)$/.exec(location.hash);
+  if(match)show(match[1],Number(match[2]));else show("",0);
+}
+get("size").onclick=scale;get("next").onclick=()=>move(1);get("prev").onclick=()=>move(-1);
+origin.onchange=()=>go(origin.value,1);step.onchange=()=>go(active,Number(step.value));
+window.addEventListener("hashchange",locate);
+window.addEventListener("keydown",e=>{if(e.target===step||e.target===origin)return;
+if(e.key==="ArrowRight")move(1);if(e.key==="ArrowLeft")move(-1);});
+locate();
+</script></html>
