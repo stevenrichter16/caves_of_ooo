@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "study": "astra-plan-v1",
+  "guide": "d1b6baa344203f47a8e7cbb59b61b7e267839e46",
+  "reference": "e7e666576b1c6352f5cc776b4f90214c0138d09c",
+  "contract": "0cf98fa02c7fcf7da583a76654b0ab3f0b6cb5b12b01444841122bf54e8759f4",
+  "game": "e7eeaf9f8b47b130c1f19697be3c66efb5d3509d",
+  "provider": "chatgpt-plan",
+  "model": "gpt-6.3-astra",
+  "app": "Caves of Ooo Player Simulator",
+  "pilot": 1,
+  "silent": {"E": 15, "F": 15},
+  "questions": ["s02", "s07", "s11", "s12"],
+  "excluded": ["s08", "s09", "s10"],
+  "live": [{"index": 4, "arm": "E"}, {"index": 5, "arm": "F"}],
+  "limits": {
+    "api_usd": 0,
+    "attempts": 195,
+    "seconds": 43200,
+    "operation_seconds": 90,
+    "life_seconds": 4200,
+    "build_seconds": 1500,
+    "steps": 80,
+    "free_gib": 25,
+    "peak_gib": 40,
+    "shutdown_gib": 2,
+    "target_gib": 6
+  }
+}

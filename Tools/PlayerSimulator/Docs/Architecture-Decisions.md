@@ -173,3 +173,9 @@ After the join, index one opportunity per entry into an input mode. Record the f
 Pool latency from individual delivered choices only within the common planned horizon. Generation and host timing include real-time pauses. A key timing requires an observed press. Report the last sample's lead time separately. The receipt's mode flags did not expose the change between finishing a line and selecting a reply within one dialogue. Review the command labels in the two actual images, even when a mode looks stable. Preserve the originally chosen input and record ambiguous intent. No inference-time screen correction, forced response or repeated-input penalty.
 
 These read-only calculations can be repeated without new notes or a provider. Neither the optional pursuit judgments nor a count of in-game completions belongs in the control policy. With independent worlds, one pair per cloud provider and no human reference, the current evidence supports case descriptions only.
+
+## 026 · Separate plan transport and preserve the player
+
+Reuse the closed study's public projection and control grammar. Verify the payload independently because an input fingerprint excludes model, image detail, effort, cache and service settings. Compare the original body hash with the receipt before applying the two documented transport differences. Treat streaming as a framing change only. A delta can never authorize a key.
+
+Separate the controller, credentials, journal, storage and assignments from all older studies. The subscription route has no count or API-key mode. Account controls remain external. Require the owner's confirmation that extra credits are disabled, preserve an independent stop control and never infer remaining plan allowance from token counts.

@@ -493,3 +493,11 @@ The final read-only storage sample shows 451,566,080 bytes retained. The smaller
 Pyflakes checks passed on the study sources and tests. The broader optional Ruff 0.17.8 rules flag style, imports, unused unpacked names, handling of subprocess return codes and broad exception handling. The two process checks inspect exit statuses directly. The provider deliberately strips network diagnostics at the boundary. Retain the exact registered launcher bytes for verification. No claim of a clean result under every lint rule.
 
 **Decision.** Submit the six-way comparison for independent review. The original campaigns, default player, production gameplay and reserved worlds remain unchanged. No follow-on study or Campaign 2.
+
+## Astra subscription study
+
+### S1.0 · 23 December 2026 · scope registered
+
+Fast-forwarded the recording worktree to `d1b6baa344203f47a8e7cbb59b61b7e267839e46`. Owner released this hold only. Read the [protocol](Astra-Subscription-Protocol.md) and [plan](../plans/astra-subscription-v1.json). No changes to the pinned baseline, private roots, Unity or gameplay. Public issuer discovery confirmed S256 and RS256. The original chest fixture matches the published E prefix using saved bytes. Re-encoding it changes the input.
+
+Pre-change checks passed on the recording Mac. Run `sh Review/offline.sh` (208 tests and ten commands), `sh Review/offline.sh --recordings` and `python3 -I -B run_six.py verify` from the installed environment. Pending gates are independent transport and historical parity, OAuth and account controls, one disabled-delivery pilot, 30 silent draws and four probes, fresh isolation, two bounded lives and sealed comparison. Zero plan attempts so far.

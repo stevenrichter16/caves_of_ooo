@@ -1,5 +1,7 @@
 # Caves of Ooo player simulator
 
+**Opt-in Astra subscription study.** Read the [protocol](Docs/Astra-Subscription-Protocol.md) and [handoff](HANDOFF.md) for scope, acceptance gates and status. Existing commands do not enable this study. Keep the API and local baselines closed.
+
 **The six-way investigation has stopped for independent review.** Start with the [handoff](HANDOFF.md) and [offline checks](Docs/Six-Way-Audit.md#reproduce-without-a-model-or-game). Inspect the unlabelled playback before the [comparison](Docs/Six-Way-Findings.md) or [live evidence](Docs/Six-Way-Live.md). Use `python3 -I -B run_six.py dry` to inspect the original schedule. The private study is closed. No cloud credential is required for review. The historical commands still use the zero-cost local provider.
 
 **Campaign 1.5 has stopped for independent review.** Begin with the [review instructions](Docs/README.md#independent-review-of-campaign-15). See the [guide](Docs/Campaign-1.5-Player-Simulator-Implementation-Guide.md), [historical audit](Docs/Campaign-1.5-Baseline.md), [findings](Docs/Campaign-1.5-Findings.md) and [handoff](HANDOFF.md). Both campaigns are closed. Never append to them or regenerate their reports.

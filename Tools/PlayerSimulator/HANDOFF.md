@@ -1,3 +1,7 @@
+# Astra subscription · registration and offline work
+
+The owner released the hold in `d1b6baa34` for the [bounded protocol](Docs/Astra-Subscription-Protocol.md). Start with the [ledger](Docs/Phase-Ledger.md#astra-subscription-study). The historical baseline passed. Next verify offline construction, failure handling, isolation and controls before using any plan allowance. No new account, request, build or game yet. Earlier handoffs below remain historical.
+
 # Six-way follow-up v4 · stopped for independent review
 
 **Collection and analysis are complete.** No active job, unfinished build, outstanding assignment or future inference. No Campaign 2, Phase 3, new local model trial or change of default. Do not relaunch, resend a paid operation, replace an early ending, recreate the checkpoint or reseal an observation. Earlier sections below are historical.
