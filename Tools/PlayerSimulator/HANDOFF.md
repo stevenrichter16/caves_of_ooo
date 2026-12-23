@@ -1,3 +1,11 @@
+# Campaign 2 · C2.09 · Owner controls and complete request rehearsal
+
+Passed 326 guarded tests, ten fixture commands, both independent process tests and the new JavaScript viewer. The earlier subprocess violation is retained in the audit. The rehearsal filled 499 simulated generation slots using synthetic images, rebuilt the packets, refused 500, checked exits, interrupted retirement and resumed only verified staging. Checked both original analysis seals again. No real credential read, enrollment, application or generation yet.
+
+Finish immutable report publication and read-only verification. Exercise offline within-life state and priorities. Check native export assumptions and repeat acceptance before the first saved-session check.
+
+[Protocol and commands](Docs/Campaign-2-Audit.md) · [Ledger](Docs/Phase-Ledger.md). Earlier handoffs below retain the status at each earlier checkpoint.
+
 # Campaign 2 · C2.08 · Playback 2 and independent recount
 
 Indexed per-run manifests and shared call files. Added separate presentation, answer-only and joined local playback plus native press, clock, dialogue and usage reconciliation. The UI smoke test passed all four requested boundaries and exclusions. The bridge fixture exposed an overly strict pre-key filename rule. Corrected it and reran all 52 Campaign 2 tests. The expanded C# observer type-checks. No live clock or account operation.

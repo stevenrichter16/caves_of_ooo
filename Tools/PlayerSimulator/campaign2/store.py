@@ -22,7 +22,13 @@ STOP = "STOP"
 
 def fingerprint():
     """Pin the executable and input definitions, independent of subsequent reports."""
-    paths = [BASE / "run_campaign2.py", plan.PATH]
+    paths = [
+        BASE / "run_campaign2.py",
+        plan.PATH,
+        BASE / "Docs/Campaign-2-Starter-A.md",
+        BASE / "Docs/Campaign-2-Astra-Implementation-Prompt.md",
+        BASE.parent / "PlayHarness/nohid.c",
+    ]
     for folder in (
         "campaign2",
         "player_sim",
@@ -39,7 +45,7 @@ def fingerprint():
         )
     from player_sim.storage import file_hash
 
-    return digest(canonical({str(p.relative_to(BASE)): file_hash(p) for p in paths}))
+    return digest(canonical({str(p.relative_to(BASE.parent)): file_hash(p) for p in paths}))
 
 
 def stopped(home):

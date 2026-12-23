@@ -41,6 +41,7 @@ Checked the [sign-in flow](https://developers.openai.com/siwc/token-sharing-open
 | Checkpoint | Remote commit verified before continuing |
 |---|---|
 | Activation | `8aa618ed9fb83d39240fbae17fd59d488278924f` |
+| C2.08 | `479f88f690cd3df4db153d39e27e6baf45c46cee` |
 | C2.07 | `67d03e4200cd399890253c19b523ad97fc101f10` |
 | C2.06 | `a8b45212a454ce68d3eaf784e75c3baf712ba855` |
 | C2.05 | `f7738bce46ae0c252cc1542992e4c3e23365bb5c` |
@@ -88,3 +89,27 @@ Matched scripted transitions use fixed 1/30 simulation steps through the 15th se
 Use `node Review/replay-campaign2.cjs` for the native-size toggle, recording changes, early endings, 1, 80, 81 and 100, missing steps and bounds. The [viewer](../campaign2/viewer.py) uses relative game-only files, text nodes and embedded data. The first reading sees pseudonymous recordings in a reproducible order with exact presentations and delivered actions. A separate page shuffles only the diagnostic answers. Preserve these before exposing conditions. The joined view adds request text, schemas, preceding and original pixels, action declarations, raw pre-key samples, consequences and measurement receipts. A step in the player viewer identifies a call, which can have multiple child actions. Script pages order the commands after startup.
 
 The [independent recount](../campaign2/recount.py) reads the durable journal and native command files directly. Use median and nearest-rank p90. Record monotonic inference start to completion, UTC view publication to decision, Unity sample to actual press, last pre-key capture to press, press length, key to result and settlement. A pause has a settlement interval and no physical press. A stop sends nothing. A new dialogue record includes the precise displayed choices, scroll window, page, review state and offer flag at the settled exposure and consumption. Treat absent consumption as unknown. Never infer a payment or intention from the keyboard alone.
+
+## Synthetic and owner commands
+
+Use `python3 -I -B Review/campaign2-processes.py` for the two fresh-process tests. A first run of the historical suite correctly blocked their subprocesses. They now live in that separate check. Leave the historical guard intact. Run `python3 -I -B run_campaign2.py rehearse --fixture synthetic --offline` for the disposable full rehearsal. Its 499 fake generations use no real plan, network, vault or game. The canonical packet digest is `d53278fdf50385de3e3fa0de351f408bed4975f6ad0b5961c635e6c11249fb63`. An attempted 500th operation must fail.
+
+The following are **owner operations**, recorded here for reproduction of the procedure. Never repeat a completed step, try a different identity or use them as smoke tests. One clean committed revision must be preserved until collection ends. Enrollment checks the owner statements, rehearsal and old seals before live access. The first preflight starts a durable clock, including any wait for owner intervention. Each live invocation has a temporary loopback status page with a stop button. Read the local command output. It is never published. An offline status alone does not open the Keychain.
+
+```sh
+python3 -I -B run_campaign2.py enroll --study starter-a --owner-credits-off --owner-cap-at-most-10 --authorize-starter-a
+python3 -I -B run_campaign2.py preflight --study starter-a --use-plan
+python3 -I -B run_campaign2.py preflight --study starter-a --use-plan
+python3 -I -B run_campaign2.py pilot --study starter-a --use-plan --dispatch
+python3 -I -B run_campaign2.py isolate --study starter-a --use-plan --launch
+python3 -I -B run_campaign2.py setup --study starter-a --use-plan --launch
+```
+
+Only after verifying the scripted cues use `register-images --study starter-a --use-plan --seal --direction x,y,x2,y2 --context x,y,x2,y2` with the same command prefix. Use the two measured half-open pixel rectangles, or `unavailable` for a missing or inseparable case. Freeze the full order before exposing a new game image.
+
+```sh
+python3 -I -B run_campaign2.py fixed --study starter-a --use-plan --dispatch
+python3 -I -B run_campaign2.py play --study starter-a --use-plan --launch --dispatch
+```
+
+In setup and play, `--unit` followed by the next registered export name restricts the invocation to that unit. Earlier stages cannot be repeated. A clean exit between units is resumable. An unexpected interruption is a safety stop. A preflight access denial may require the owner to unlock the Mac, then `unlocked --study starter-a --use-plan`. Only an established consent or unrenewable session problem permits `recover --study starter-a --use-plan --interactive` on the same issued registration before sampling. A successful recovery does not create another clock. An owner-issued stop between commands can close an active grant via `settle-stop --study starter-a --close`. An explicit post-closure owner request to sign out uses `disconnect --study starter-a --revoke-simulator`. Never disconnect as study cleanup.

@@ -239,3 +239,7 @@ Use the same controller for dispatch and deterministic replay. A separate reader
 ## C2.08 · Playback 2 and independent recount
 
 Do not rely on the player controller to count its own successful deliveries. Independently expand command files and receipts and join to the immutable calls. Keep the player-only and answer-only views separate from the joined records. Use recording-specific step limits and avoid exposing absent future decisions.
+
+## C2.09 · Owner controls and complete request rehearsal
+
+Keep the fresh-process proofs out of the no-child suite. Make enrollment repeat the complete fixture workload before looking up the existing user. Anchor the clock to the first preflight even during an access interruption. Bind later operations to the same grant, historical seals, executable fingerprint, stage order, revision and app. A cancelled, missing or malformed operation cannot authorize a new one.

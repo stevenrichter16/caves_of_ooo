@@ -55,7 +55,24 @@ def boot(args):
             del os.environ[k]
     sys.tracebacklimit = 0
     sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
-    sys.addaudithook(protect if args[:1] == ["stop"] else readonly)
+    # Any unrecognised operation and every offline reader is read-only by default.
+    stage = args[0] if args else ""
+    affirmative = {
+        "preflight",
+        "pilot",
+        "isolate",
+        "setup",
+        "register-images",
+        "fixed",
+        "play",
+        "recover",
+        "unlocked",
+        "settle-stop",
+        "disconnect",
+        "enroll",
+    }
+    if stage not in affirmative or "--offline" in args or "--help" in args or "-h" in args:
+        sys.addaudithook(protect if stage in ("stop", "rehearse") else readonly)
     from campaign2 import cli
     from subscription.network import Halt
 

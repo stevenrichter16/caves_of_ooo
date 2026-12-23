@@ -225,19 +225,26 @@ class Book:
         if self.elapsed() + margin + LIMIT["shutdown_seconds"] >= LIMIT["seconds"]:
             raise Halt("time-limit")
 
-    def write(self, kind, **data):
+    def write(self, kind, *, anchor=None, **data):
         self.store.validate()
+        at, ticks = self.clock.wall(), self.clock.ticks()
+        if anchor is not None:
+            require(
+                kind == "start" and 0 < anchor["at"] <= at and 0 < anchor["ticks"] <= ticks,
+                "invalid clock origin",
+            )
+            at, ticks = anchor["at"], anchor["ticks"]
+        row = dict(at=at, ticks=ticks, **data)
         before = self.reconcile()
-        row = dict(at=self.clock.wall(), ticks=self.clock.ticks(), **data)
         self.apply(kind, row)
         self.log.write(kind, **row)
         # A crash between the two commits permanently fails reconciliation.
         self.vault.put(WATERMARK, self.watermark(), create=before is None)
         self.reconcile()
 
-    def start(self):
+    def start(self, anchor=None):
         self.store.running()
-        self.write("start")
+        self.write("start", anchor=anchor)
 
     def checked(self, process, result):
         self.check()

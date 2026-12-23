@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.09 · Owner controls and complete request rehearsal
+
+Run `python3 -I -B Review/campaign2-processes.py` separately from `sh Review/offline.sh`, then `python3 -I -B run_campaign2.py rehearse --fixture synthetic --offline`. See [owner operations](Docs/Campaign-2-Audit.md#synthetic-and-owner-commands) for the distinct opt-ins and stop.
+
 ### C2.08 · Playback 2 and independent recount
 
 Run `node Review/replay-campaign2.cjs` and the [Campaign 2 checks](Docs/Campaign-2-Audit.md#safe-checks). [Playback and clocks](Docs/Campaign-2-Audit.md#playback-2-and-independent-counts) documents the evidence boundary.

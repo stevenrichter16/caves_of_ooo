@@ -6,22 +6,89 @@ import platform
 
 from . import plan
 
+OWNER = (
+    "enroll",
+    "preflight",
+    "pilot",
+    "isolate",
+    "setup",
+    "register-images",
+    "fixed",
+    "play",
+    "recover",
+    "unlocked",
+    "settle-stop",
+    "disconnect",
+)
+
+
+def box(value):
+    if value == "unavailable":
+        return []
+    values = [int(v) for v in value.split(",")]
+    if len(values) != 4:
+        raise argparse.ArgumentTypeError("four pixel boundaries required")
+    return values
+
+
+def owner_flags(commands):
+    for cmd in OWNER:
+        sub = commands.add_parser(cmd, allow_abbrev=False)
+        sub.add_argument("--study", choices=[plan.STUDY], required=True)
+        flags = {
+            "enroll": ["owner-credits-off", "owner-cap-at-most-10", "authorize-starter-a"],
+            "preflight": ["use-plan"],
+            "pilot": ["use-plan", "dispatch"],
+            "isolate": ["use-plan", "launch"],
+            "setup": ["use-plan", "launch"],
+            "register-images": ["use-plan", "seal"],
+            "fixed": ["use-plan", "dispatch"],
+            "play": ["use-plan", "launch", "dispatch"],
+            "recover": ["use-plan", "interactive"],
+            "unlocked": ["use-plan"],
+            "settle-stop": ["close"],
+            "disconnect": ["revoke-simulator"],
+        }
+        for flag in flags[cmd]:
+            sub.add_argument("--" + flag, action="store_true", required=True)
+        if cmd in ("setup", "play"):
+            from . import registration
+
+            sub.add_argument(
+                "--unit", choices=registration.SETUP if cmd == "setup" else registration.PLAY
+            )
+        if cmd == "register-images":
+            for name in plan.CASES:
+                sub.add_argument("--" + name, type=box, required=True)
+
 
 def run(args):
     parser = argparse.ArgumentParser(
         description="Campaign 2 · Starter A · dry by default", allow_abbrev=False
     )
     commands = parser.add_subparsers(dest="cmd")
+    owner_flags(commands)
     for cmd in ("doctor", "plan", "status", "history"):
         sub = commands.add_parser(cmd, allow_abbrev=False)
         sub.add_argument("--study", default=plan.STUDY, choices=[plan.STUDY])
         sub.add_argument(
             "--dry-run" if cmd == "plan" else "--offline", action="store_true", required=True
         )
+    rehearse = commands.add_parser("rehearse", allow_abbrev=False)
+    rehearse.add_argument("--fixture", choices=["synthetic"], required=True)
+    rehearse.add_argument("--offline", action="store_true", required=True)
     cancel = commands.add_parser("stop", allow_abbrev=False)
     cancel.add_argument("--study", choices=[plan.STUDY], required=True)
     opts = parser.parse_args(args)
-    if opts.cmd == "history":
+    if opts.cmd in OWNER:
+        from . import owner
+
+        result = owner.run(opts)
+    elif opts.cmd == "rehearse":
+        from .rehearsal import full
+
+        result = full()
+    elif opts.cmd == "history":
         from player_sim.storage import canonical, digest
         from subscription.study import inspect
 
