@@ -1,3 +1,11 @@
+# Campaign 2 · C2.14 · Starter A closed at the sibling check
+
+The saved simulator session renewed once, then a second process reused it. No browser. One valid synthetic pilot, 3,045 known tokens, zero game requests. Isolation passed and both parent saves and five first witnesses were verified. The second witness group stopped on changed sibling state. One of 499 spent, 498 permanently unfilled, zero pending. The complete-study verifier and report correctly refuse the unfinished export. See [the incident](Docs/Campaign-2-Stop.md).
+
+Keep all four units and source journals immutable. Perform read-only forensic replay and independent measurements only. No live operation or further credit is authorized.
+
+[Protocol and commands](Docs/Campaign-2-Audit.md) · [Ledger](Docs/Phase-Ledger.md). Earlier handoffs below retain the status at each earlier checkpoint.
+
 # Campaign 2 · C2.13 · Last rehearsal and native compilation
 
 Passed 347 guarded tests, ten fixture commands, two separate process checks, both replay checks, doctor, dry run, history at its earlier checkpoint, the full 499-slot disposable rehearsal and offline state and case suites. The full C# check caught and now excludes two missed type errors. The guarded tests include synthetic decision records, witness failures and save-copy isolation. No real request, grant clock, build or player started at this checkpoint.

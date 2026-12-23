@@ -1,5 +1,7 @@
 # Campaign 2 · Preparation and Starter A
 
+**Closed 23 December 2026 at 15:51:52 UTC.** The [safety stop](Campaign-2-Stop.md) supersedes every live instruction below. Commands that can launch, renew or collect are historical procedure only. Replays of completed units remain available. The standard whole-study verifier correctly refuses the interrupted export.
+
 Read [the activation document](Campaign-2-Astra-Implementation-Prompt.md) in full. Steven authorized the kickoff on 23 December 2026 and separately confirmed credits disabled and the simulator weekly cap at 10% or less. That is an owner statement about controls. The exact cap and any consumption percentage are unknown. No API budget. Keep every previous study closed. The [versioned ledger](Phase-Ledger.md) and [handoff](../HANDOFF.md) carry the current disposition.
 
 ## Revision and evidence boundaries
@@ -41,6 +43,7 @@ Checked the [sign-in flow](https://developers.openai.com/siwc/token-sharing-open
 | Checkpoint | Remote commit verified before continuing |
 |---|---|
 | Activation | `8aa618ed9fb83d39240fbae17fd59d488278924f` |
+| C2.13 | `2421d45b60bf9b5baab4794ee4cf021cdf47cb8b` |
 | C2.12 | `6456fba29bd5cd227d741b1cc8980ad8dcc6708b` |
 | C2.11 | `d75422cf398662e5043bf877dab2bb36ace0ebb3` |
 | C2.10 | `8d0901fb773a9b91fc51df3e6baee66990b55f7e` |

@@ -1,5 +1,7 @@
 # Player simulator conventions
 
+**Starter A closed at a safety stop.** Never resume, complete or repeat this grant. One pilot spent, 498 unfilled and zero available. Keep the disputed fourth export, all preferences, saves and evidence intact. Only offline analysis and synthetic checks remain authorized. The frozen collection revision is `2421d45b60bf9b5baab4794ee4cf021cdf47cb8b`. See the [incident record](Docs/Campaign-2-Stop.md) before any work.
+
 **Current scope · Campaign 2.** Steven activated the [kickoff](Docs/Campaign-2-Astra-Implementation-Prompt.md) on 23 December 2026 and confirmed additional credits off and an app limit of at most 10%. One Starter A only, maximum 499 assignments, 12 hours from first live preflight. Preserve tighter stops. Use only the simulator registration. No API billing, replenishment, retry, account change, live Phase 4 or 5, or Campaign 3. Earlier decisions below remain binding for their old studies.
 
 * Read the [current handoff](HANDOFF.md) and [audit](Docs/Campaign-2-Audit.md). Work in this directory on `feature/player-simulator`. Use the separate offline entry point. Keep the original game pin, historical roots and renderers intact.

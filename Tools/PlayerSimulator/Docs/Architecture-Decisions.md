@@ -259,3 +259,7 @@ Freeze the null tape, settings, activation and expected category independently. 
 ## C2.13 · Last rehearsal and native compilation
 
 Verify C# method bodies as well as declarations. Prove the sibling can reach the registered consequence before risking a matched claim. Keep private controls separate from what the actor sees. A copied save can be discovered at boot, while the destination identity must be fresh and empty. Never write a preference copied from another domain.
+
+## C2.14 · Starter A closed at the sibling check
+
+Leave the collection engine and its identity checks frozen. The last copy exited normally but failed a separate cross-copy check. A subsequent preference write is evidence for a timing hypothesis only. Preserve all 16 disputed artifacts even though the retention target was missed. Never spend unfilled requests.

@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.14 · Starter A closed at the sibling check
+
+**Collection closed.** The [safety stop](Docs/Campaign-2-Stop.md) overrides earlier execution directions. Use `python3 -I -B run_campaign2.py status --study starter-a --offline`. The ordinary end-to-end verifier must reject this unfinished export.
+
 ### C2.13 · Last rehearsal and native compilation
 
 Use `python3 -I -B Review/check-campaign2.py` for the pinned driver compiler check. See [the audit](Docs/Campaign-2-Audit.md) for the historical checks, current owner-only procedure and replay commands. The one-time enrollment binds one clean revision.
