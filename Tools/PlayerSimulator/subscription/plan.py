@@ -1,0 +1,117 @@
+"""Keep the public projection unchanged and independently check the entire transport."""
+
+import base64
+import json
+from collections import Counter
+from io import BytesIO
+
+from PIL import Image, ImageDraw
+
+from player_sim.controls import tap
+from player_sim.origins import Public
+from player_sim.storage import BASE, canonical, digest, file_hash, read, require
+from sixway import design, provider
+
+PATH = BASE / "plans/astra-subscription-v1.json"
+PIN = "97054e8ede7808f0da47b1084b6e364ce3892d1298ec47f2b53a953f2d7c4dee"
+PLAN = read(PATH)
+MODEL = PLAN["model"]
+LIMITS = PLAN["limits"]
+PILOT = design.Draw("silent", "pilot", "E", 1, 0, 0)
+FIXED = tuple(
+    d for d in design.static_order() if d.provider == "X" and d.case not in PLAN["excluded"]
+)
+LIVES = {
+    item["arm"]: tuple(design.life_draw(item["index"], n) for n in range(1, 81))
+    for item in PLAN["live"]
+}
+ALL = (PILOT, *FIXED, *LIVES["E"], *LIVES["F"])
+BY_KEY = {draw.key: draw for draw in ALL}
+
+
+def preflight():
+    require(file_hash(PATH) == PIN and PLAN == read(PATH), "changed subscription plan")
+    require(
+        PLAN["contract"] == design.preflight()
+        and PLAN["game"] == design.PLAN["game"]
+        and MODEL == design.PROVIDERS["X"]
+        and Counter(d.arm for d in FIXED[:30]) == PLAN["silent"]
+        and all(d.stage == "silent" for d in FIXED[:30])
+        and all(d.stage == "question" for d in FIXED[30:])
+        and sorted(d.case for d in FIXED[30:]) == PLAN["questions"]
+        and len(BY_KEY) == len(ALL) == LIMITS["attempts"] == 195
+        and all(d.provider == "X" for d in ALL)
+        and all(d.arm == arm for arm, draws in LIVES.items() for d in draws)
+        and LIMITS["api_usd"] == 0
+        and all(
+            design.PLAN["limits"][k] == v for k, v in LIMITS.items() if k in design.PLAN["limits"]
+        ),
+        "reference contract changed",
+    )
+
+
+def pilot():
+    """Two generated, non-game RGB images in the real viewport, without any metadata."""
+
+    def frame(x):
+        im = Image.new("RGB", (1280, 800), "#252935")
+        brush = ImageDraw.Draw(im)
+        for pos in range(200, 1100, 160):
+            brush.rectangle((pos, 340, pos + 120, 460), outline="#f3ecd5", width=4)
+        brush.ellipse((x, 365, x + 70, 435), fill="#8ac6b3")
+        output = BytesIO()
+        im.save(output, "PNG", compress_level=3)
+        return output.getvalue()
+
+    return Public(frame(225), frame(385), (tap("RightArrow"),))
+
+
+def encode(req):
+    """No thread, count endpoint, max_output_tokens, tool, or hidden context."""
+    require(req.prior_reply is None and len(req.images) in (1, 2), "unapproved context")
+    parts = [{"type": "input_text", "text": req.text}]
+    for image in req.images:
+        parts.append(
+            {
+                "type": "input_image",
+                "detail": "original",
+                "image_url": "data:image/png;base64," + base64.b64encode(image).decode("ascii"),
+            }
+        )
+    return canonical(
+        {
+            "input": [{"role": "user", "content": parts}],
+            "model": MODEL,
+            "service_tier": "default",
+            "store": False,
+            "stream": True,
+            "prompt_cache_options": {"mode": "explicit"},
+            "reasoning": {"effort": "low"},
+            "text": {
+                "format": {
+                    "type": "json_schema",
+                    "name": "observation" if req.probe else "action",
+                    "schema": req.schema,
+                    "strict": True,
+                }
+            },
+        }
+    )
+
+
+def checked(public, profile, draw, *, reference=None):
+    require(BY_KEY.get(draw.key) == draw, "unassigned choice")
+    if draw == PILOT:
+        require(public == pilot() and profile == "curious", "unexpected pilot")
+    req = design.request(public, profile, draw)
+    old = provider.encode(req, draw, "generate")
+    if reference is not None:
+        require(reference == (req.fingerprint(), digest(old)), "historical request mismatch")
+    expected = json.loads(old)
+    require(
+        expected.pop("max_output_tokens") == 1024 and "stream" not in expected,
+        "unexpected reference transport",
+    )
+    wire = encode(req)
+    require(wire == canonical(dict(expected, stream=True)), "transport drift")
+    return req, wire

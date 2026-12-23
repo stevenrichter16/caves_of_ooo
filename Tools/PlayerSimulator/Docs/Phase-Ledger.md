@@ -501,3 +501,14 @@ Pyflakes checks passed on the study sources and tests. The broader optional Ruff
 Fast-forwarded the recording worktree to `d1b6baa344203f47a8e7cbb59b61b7e267839e46`. Owner released this hold only. Read the [protocol](Astra-Subscription-Protocol.md) and [plan](../plans/astra-subscription-v1.json). No changes to the pinned baseline, private roots, Unity or gameplay. Public issuer discovery confirmed S256 and RS256. The original chest fixture matches the published E prefix using saved bytes. Re-encoding it changes the input.
 
 Pre-change checks passed on the recording Mac. Run `sh Review/offline.sh` (208 tests and ten commands), `sh Review/offline.sh --recordings` and `python3 -I -B run_six.py verify` from the installed environment. Pending gates are independent transport and historical parity, OAuth and account controls, one disabled-delivery pilot, 30 silent draws and four probes, fresh isolation, two bounded lives and sealed comparison. Zero plan attempts so far.
+
+### S1.1 · exact construction passed
+
+After registration `e0124a1fc`, five new tests passed. On the recording Mac `python3 -I -B run_subscription.py parity` succeeded with writes, subprocesses and sockets denied. Exclusive read-only archive locks covered the comparisons. All eight published prefixes matched. All six two-image reversals differed. The 34 eligible registered fixed draws matched. Both original lives passed the original post-retirement audit and a separate comparison of delivered actions, saved record, fingerprint, original wire receipt and independently encoded subscription body.
+
+| Arm | Inputs | Complete body after two registered differences | Ordered comparison SHA-256 |
+|---|---:|---:|---|
+| E | 80/80 | 80/80 | `2c55ef2dd24ba04e89e11b83f648e6025223d81d7d4d0c73a150e551d6bed064` |
+| F | 80/80 | 80/80 | `3d5f9de48c4718a450dc32cd8cb8484ab98827c08ca8a75b1941373bff683edd` |
+
+These are offline checks with no inference or upload. They do not establish server acceptance, action quality or plan usage.
