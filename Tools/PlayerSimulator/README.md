@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.25 · New grant for the unattempted suffix
+
+[Completion grant](Docs/Campaign-2-Finish-B.md) · [Audit and checks](Docs/Campaign-2-Finish-B-Audit.md). The earlier B closure remains final. Use `python3 -B -m unittest discover -s tests -p test_finish_b.py` for these offline controls.
+
 ### C2.24 · Phase 3 stopped for independent review
 
 **Stop for independent review.** Read [the Starter B field report](Docs/Campaign-2-Starter-B-Results.md) and [interruption ledger](Docs/Campaign-2-B-Audit.md#starter-b-closed). Start with `~/coo-verification/c2-b-review/visible.html` on the recording Mac. The report maps moments to the private joined replay and gives exact reproduction steps. No remaining live assignments.

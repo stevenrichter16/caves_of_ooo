@@ -1,6 +1,10 @@
 # Player simulator conventions
 
-**Starter B is closed.** The [interruption record](Docs/Campaign-2-B-Audit.md#starter-b-closed) supersedes all launch and enrollment instructions below. One pilot and 170 gameplay requests spent, including a service failure. The 328 unfilled assignments are unavailable. No retry, reconnect, new grant, live game, diagnostic launch or retirement. Preserve both fourth exports, all archives and saves, registration and the incomplete exit. Never turn a later inspection into a missing live seal. Keep pinned files frozen. Use `python3 -I -B Review/starter-b.py pages --offline` for this interrupted record only. Keep local recordings, notices and credentials private.
+**One new completion grant only.** On 23 December Steven authorized [the remaining Starter B experiments](Docs/Campaign-2-Finish-B.md) with autonomous play first. New private roots, study, stop control, spending watermark and evidence. Keep the two closed grants and all historical files immutable. Only original positions 172–499 can be attempted once under the new grant. No pilot repeat, retry, reallocation, paid use, extra credits, account changes or later phase. Recheck the same simulator registration. Preserve all saves, active games and other agents. Freeze and push tested code before enrollment. Never edit the enrolled implementation during collection.
+
+## Previous interruption
+
+**Starter B is closed.** The [interruption record](Docs/Campaign-2-B-Audit.md#starter-b-closed) supersedes all launch and enrollment instructions below. One pilot and 170 gameplay requests spent, including a service failure. The 328 unfilled assignments are unavailable under the old grant. No retry, reconnect, live game, diagnostic launch or retirement using that grant. Preserve both fourth exports, all archives and saves, registration and the incomplete exit. Never turn a later inspection into a missing live seal. Keep pinned files frozen. Use `python3 -I -B Review/starter-b.py pages --offline` for this interrupted record only. Keep local recordings, notices and credentials private.
 
 ## Prior Starter B instructions
 

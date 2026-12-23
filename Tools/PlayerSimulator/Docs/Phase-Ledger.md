@@ -1,3 +1,11 @@
+# Campaign 2 · C2.25 · New grant for the unattempted suffix
+
+Steven authorized the remaining Starter B positions on 23 December. Closed A and B stay immutable. A distinct grant can attempt only 172–499. W1 limited resumes only after checked physical reconstruction. W2 limited and full follow before controlled work. A local account check passed. Eight new offline controls passed. No new live operation yet.
+
+Complete the reconstruction and offline rehearsal, verify interrupted evidence and publish the frozen code before enrollment. Preserve the owner’s zero-spend controls and both disputed exports.
+
+Verified predecessor on `origin/feature/player-simulator` at `3df5c826a21bb3285c38baaf1ea5b13b2f8ea17a`. [Audit](Campaign-2-Finish-B-Audit.md).
+
 # Campaign 2 · C2.24 · Phase 3 stopped for independent review
 
 Starter B closed on HTTP 503 after the pilot, 100 full-view decisions and 69 limited-view decisions. The 70th limited-view request failed. Never use the 328 unfilled slots. Both primary comparisons are unscored, 98 requests for controlled tests were never reached, and the last shutdown record is incomplete. The two private recordings and all available actions replayed with identical measurements. Seven dialogue keys include three meaning changes. Keep the chest recovery, hidden book feedback, stable quest acceptance and five Space probes together with their counterexamples. All 406 tests passed. Peak for B was 7.825 GiB and the resurvey found 7.120 GiB retained, above target. Both fourth exports remain protected.
