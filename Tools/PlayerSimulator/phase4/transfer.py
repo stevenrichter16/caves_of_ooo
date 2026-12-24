@@ -10,7 +10,7 @@ from player_sim.controls import KEYS, tap
 from player_sim.storage import require
 
 from . import contract, fixtures
-from .memory import Experience
+from .memory import DEFAULT_LIMITS, Experience
 from .play import Player
 
 SCENES = {
@@ -63,12 +63,12 @@ def classify(v):
     )
 
 
-def prepare(name, learned):
+def lesson(name, learned, *, limits=DEFAULT_LIMITS):
     require(name in SCENES and type(learned) is bool, "unregistered fork")
     initial = m.render("A supply table")
     # Independent identities, one matched public origin before any informative outcome.
     origin = m.Origin(m.sha([name, learned]), m.sha(["fixture", name]), m.sha("offline"))
-    p = Player(Experience(origin, initial))
+    p = Player(Experience(origin, initial, limits))
     fixtures.step(p, tap("Enter"), m.render("Frost tonic"), fixtures.note("Frost tonic"))
     fork = contract.decision(p.life)
     if learned:
@@ -91,6 +91,11 @@ def prepare(name, learned):
             proposition=claim,
         ),
     )
+    return p, fork, update
+
+
+def prepare(name, learned):
+    p, fork, update = lesson(name, learned)
     # Artificial equalization of supplies is visible to both. No follow-up question.
     for _ in range(9):
         fixtures.step(p, tap("DownArrow"), m.render("A path", *SUPPLIES))

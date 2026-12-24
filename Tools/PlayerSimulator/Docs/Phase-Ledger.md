@@ -1,3 +1,7 @@
+# Campaign 2 · C2.39 · Phase 4 extension · Memory competition
+
+Remote `af251b061`. [Competition](Phase-4-Memory.md#competition-results) reached 165 ordinary and 252 controlled synthetic choices. Five new tests, six existing choice and three transfer checks passed. D retrieved after 24 observations, missed a paraphrase and recalled for a false match. All seven echo comparisons failed the relevance control. Actual text sizes measured. No inference.
+
 # Campaign 2 · C2.38 · Phase 4 extension · Capacity and recall
 
 Remote `41c8ba16c` is the pre-extension comparator. [Versioned 8/3 through 32/6 arms](Phase-4-Memory.md) share the bounded reducer. Original 12 memory and six configuration tests passed. Original amber head unchanged. A matches pre-change hashes. Slot six remains bound after earlier edits and an interruption. No added inference or automatic OCR.

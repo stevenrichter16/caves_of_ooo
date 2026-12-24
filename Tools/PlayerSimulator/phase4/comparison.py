@@ -98,6 +98,7 @@ def freeze(scenes, *, unmatched_calibration=False):
     drops = [_variants(scene) for scene in scenes]
     require(
         len({scene.key for scene in scenes}) == 1
+        and len({scene.life.state.limits for scene in scenes}) == 1
         and len({scene.life.origin.funding for scene in scenes}) == 1
         and all(re.fullmatch("[0-9a-f]{64}", scene.resources) for scene in scenes),
         "different category, route or invalid resources",
@@ -152,7 +153,9 @@ def freeze(scenes, *, unmatched_calibration=False):
             "baseline": baseline.fingerprint(),
             "history": m.sha(public.actions),
             "exposure": scene.exposure,
-            "policy": m.sha(asdict(contract.POLICY)),
+            "policy": m.sha(asdict(contract.POLICY))
+            if type(life.state.limits) is m.Limits
+            else m.sha([asdict(contract.POLICY), asdict(life.state.limits)]),
             "settings": m.sha(settings),
             "request": req.fingerprint(),
             "wire": digest(raw),

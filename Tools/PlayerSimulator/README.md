@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.39 · Phase 4 extension · Memory competition
+
+Run `python3 -I -B run_phase4.py capacity --offline` for [165 observations and controlled comparisons](Docs/Phase-4-Memory.md#competition-results).
+
 ### C2.38 · Phase 4 extension · Capacity and recall
 
 [Capacity and retrieval](Docs/Phase-4-Memory.md) covers the five arms. Run `python3 -B -m unittest discover -s tests -p test_phase4_retrieval.py`.

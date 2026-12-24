@@ -1,3 +1,7 @@
+# Campaign 2 · C2.39 · Phase 4 extension · Memory competition
+
+Capacity evidence and cost range are in [the memory report](Docs/Phase-4-Memory.md). Next stage the smallest informative live proposal and verify dry role accounting. Do not send or enroll.
+
 # Campaign 2 · C2.38 · Phase 4 extension · Capacity and recall
 
 The [new configurations](Docs/Phase-4-Memory.md) are in place. Next exercise meaningful competing observations, prompt size, irrelevant cues and the action boundary. Remain offline.

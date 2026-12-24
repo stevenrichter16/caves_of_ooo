@@ -361,3 +361,7 @@ After the artificial keyboard-echo pass, require equal recent inputs and the sam
 ## C2.38 · Phase 4 extension · Capacity and recall
 
 Keep recency eviction constant. Freeze a list per decision from the last accepted player quotation, with no second perception path. Separate address capacity from the three-edit budget. Map A to v1 exactly. Store an explicit version for each other configuration.
+
+## C2.39 · Phase 4 extension · Memory competition
+
+Use relevant and misleading cues alongside a paraphrase. Do not score a retrieval as learning or compare withheld notes if unavailable. Prefer testing six slots at a frozen decision before using it across a life.

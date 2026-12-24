@@ -35,7 +35,13 @@ def main():
 
         return discovery.report()
 
+    def capacity_report():
+        from phase4 import competition
+
+        return competition.report()
+
     operations = {
+        "capacity": capacity_report,
         "cases": discovery_report,
         "memory": fixtures.example,
         "controls": control_report,
