@@ -50,6 +50,56 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [TestCase(9, Key.L, "l) ")]
+        [TestCase(10, Key.M, "m) ")]
+        [TestCase(23, Key.Z, "z) ")]
+        [TestCase(24, Key.Enter, "")]
+        public void LongPackListKeepsNavigationAndDepositsInTheAdvertisedBasket(int row, Key choose, string prefix)
+        {
+            using var input = new NativeNavigationScope();
+            using var r = new Rig();
+            var item = r.Carry("HealingTonic");
+            for (int i = 0; i < 26; i++)
+            {
+                var basket = r.Factory.CreateEntity("WovenBasket");
+                basket.GetPart<RenderPart>().DisplayName = "basket #" + (100 + i);
+                Assert.True(r.UI.CurrentZone.AddEntity(basket, 10, 10));
+            }
+            r.Open();
+            Assert.True(r.UI.ReopenItemActionPopupFor(item));
+            var popup = Get(r.UI, "_itemActionPopup");
+            var actions = (IList)Get(popup, "Actions");
+            var target = (Entity)Get(actions[row], "Container");
+            Assert.NotNull(target);
+            popup.GetType().GetField("CursorIndex", Members).SetValue(popup, row);
+            Call(r.UI, "Render");
+            input.Keys(Key.K);
+            // Match the input handler's device observation before painting shortcuts.
+            NativeGamepadInput.ObserveHintDevice();
+            Assert.False(NativeGamepadInput.ShowHints);
+            r.UI.HandleInput();
+            Assert.AreEqual(row - 1, Get(popup, "CursorIndex"));
+            input.Keys(Key.J);
+            r.UI.HandleInput();
+            Assert.AreEqual(row, Get(popup, "CursorIndex"));
+            Assert.True(r.Pack.Contains(item));
+            string expected = prefix + "Put in " + target.GetDisplayName();
+            Assert.That(r.Labels().Select(label => label.Content), Does.Contain(expected));
+            if (choose == Key.Enter)
+                Assert.False(r.Labels().Any(label => label.Content.EndsWith(") " + expected)));
+            Assert.False(r.Labels().Any(label => label.Content.StartsWith("j) ") || label.Content.StartsWith("k) ")));
+            if (choose != Key.Enter)
+            {
+                input.Keys(Key.K);
+                r.UI.HandleInput();
+                Assert.AreEqual(row - 1, Get(popup, "CursorIndex"));
+            }
+            input.Keys(choose);
+            r.UI.HandleInput();
+            Assert.AreSame(target, item.GetPart<PhysicsPart>().InInventory);
+            Assert.False(r.Pack.Contains(item));
+        }
+
         [Test]
         public void RebuildPreservesExactSelectedOwnerWhenEarlierRowsDisappear()
         {

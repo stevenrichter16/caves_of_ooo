@@ -292,7 +292,8 @@ namespace CavesOfOoo.Rendering
                 Func<int, string> rowLabel = i =>
                 {
                     int shortcut = _equipPopup != null ? i - (_equipPopup.HasRemoveOption ? 1 : 0) : i;
-                    string prefix = NativeGamepadInput.ShowHints || _ledgerCommandsOpen || shortcut < 0 || shortcut > 25 ? "" : ((char)('a' + shortcut)) + ") ";
+                    char letter = MenuShortcutMap.Positional(shortcut);
+                    string prefix = NativeGamepadInput.ShowHints || _ledgerCommandsOpen || letter == '\0' ? "" : letter + ") ";
                     return prefix + label(i);
                 };
                 // Reserve the same space as the cursor moves between choices.
