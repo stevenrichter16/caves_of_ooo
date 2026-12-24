@@ -67,6 +67,20 @@ namespace CavesOfOoo.Rendering
                             : QuestLogStageStatus.Pending;
                         string id = quest.Stages[j].ID ?? string.Empty;
                         string label = null;
+                        if (concern != null && id == "work" && status == QuestLogStageStatus.Current
+                            && concern.Approaches.Count > 1)
+                            label = "Work · one approach is enough";
+                        if (concern != null && id == "work" && status == QuestLogStageStatus.Done
+                            && part == StoryletPart.Current && narrativeState == NarrativeStatePart.Current)
+                        {
+                            // Credit only the route the storylet actually chose. A reader
+                            // may also have carried the cards and secured a ruling instead.
+                            int chosen = narrativeState?.GetFact(ConcernRegistry.ApproachFact(concern.Id)) ?? 0;
+                            if (chosen > 0 && chosen <= concern.Approaches.Count
+                                && concern.Approaches[chosen - 1] is { HasRead: true } selection
+                                && ReadableDocumentCatalog.Get(selection.Read.Document) is { } document)
+                                label = $"Read · {document.Title}";
+                        }
                         if (concern != null && id == "report" && status == QuestLogStageStatus.Current)
                         {
                             // Use this journal's ledger. A shared office can take a

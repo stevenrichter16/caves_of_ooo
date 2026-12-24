@@ -50,10 +50,11 @@
           "AfterReport": "Void. I entered the ruling you brought from the Salt-Vault three times. I've never written a word so carefully.",
           "Kind": "Carry",
           "Label": "Carry the irregular intake cards, sealed, to the indexer at the Salt-Vault.",
-          "Objective": "Carry the irregular intake cards to the Salt-Vault",
+          "Objective": "Ask the filer for the intake cards and take them to the Salt-Vault",
           "Carry": {
             "Item": "SealedParcel",
             "ItemName": "the irregular intake cards",
+            "InPackObjective": "Give the cards in your pack to the Salt-Vault indexer",
             "Place": "the Salt-Vault",
             "Recipient": "StillleafIndexer",
             "Handover": "From Marrowstye intake. Irregular cards, for a ruling.",

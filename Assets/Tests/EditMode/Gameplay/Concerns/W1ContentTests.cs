@@ -2304,6 +2304,42 @@ namespace CavesOfOoo.Tests
 
         [TestCase(false)]
         [TestCase(true)]
+        public void WingJournalDistinguishesTheChosenReadingFromCardsStillInHand(bool getCards)
+        {
+            const string id = "marrowstye.wing", cargo = id + "|cards";
+            var marrow = Place(MarrowZone, "CurationIntakeFiler");
+            var filer = Who(marrow, "CurationIntakeFiler");
+            Assert.IsNull(ConcernConversation.Accept(filer, player, id));
+            CavesOfOoo.Rendering.QuestLogActiveEntry Journal() =>
+                CavesOfOoo.Rendering.QuestLogStateBuilder.Build(storylets).Active
+                    .Single(e => e.QuestId == ConcernRegistry.QuestIdFor(id));
+            string Cards() => Journal().CurrentObjectives.Single(o => o.ObjectiveId == "cards").Text;
+            string offer = Cards();
+            string work = Journal().Stages[0].Label;
+            if (getCards) Assert.IsNull(ConcernConversation.IssueCargo(filer, player, cargo));
+            ReadPlaced(marrow, "codex-08");
+            Tick();
+            Assert.True(marrow.MoveEntity(player, 11, 10));
+            if (getCards)
+            {
+                Assert.AreEqual("work", Journal().CurrentStageId);
+                StringAssert.Contains("what you read", Journal().CurrentObjectives.Single(o => o.ObjectiveId == "pamphlet").Text);
+                Assert.That(Cards(), Does.Contain("in your pack").And.Contain("indexer"));
+                Assert.AreEqual("already_carried", ConcernConversation.IssueCargo(filer, player, cargo));
+            }
+            else
+            {
+                Assert.AreEqual("report", Journal().CurrentStageId);
+                Assert.AreEqual("not_working", ConcernConversation.IssueCargo(filer, player, cargo));
+                StringAssert.Contains("HAVE YOU THOUGHT ABOUT BEING KEPT?", Journal().Stages[0].Label);
+                StringAssert.Contains(filer.GetDisplayName(), Journal().Stages[1].Label);
+            }
+            StringAssert.Contains("one approach is enough", work);
+            Assert.That(offer, Does.Contain("filer").And.Contain("cards").And.Contain("Salt-Vault"));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
         public void MarrowstyePamphletOnlyBecomesNewsWhenReported(bool refuse)
         {
             const string id = "marrowstye.wing";
