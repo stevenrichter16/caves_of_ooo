@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using CavesOfOoo.Core;
 using CavesOfOoo.Data;
@@ -71,6 +72,83 @@ namespace CavesOfOoo.Tests
                 HouseDramaLoader.Reset();
                 ConversationLoader.Reset();
             }
+        }
+
+        [Test]
+        public void AStockedTineCanHostBothItsMerchantAndTheVisitingArmsDealer()
+        {
+            // Reproduce a previously generated cast independently of which
+            // village would now be selected as Vex's home in a new campaign.
+            var prior = SettlementManager.Current;
+            try
+            {
+                CinderholdCompositionTests.LoadLoot();
+                HouseDramaLoader.LoadAll();
+                var house = HouseDramaLoader.Get("Vex");
+                HouseDramaRuntime.RegisterDrama(new HouseDramaData { ID = house.ID, NpcRoles = house.NpcRoles });
+                ConversationLoader.LoadAll();
+                var map = new OverworldZoneManager(_factory, 508292926);
+                var village = map.GetZone("Overworld.13.7.0");
+                var people = village.GetReadOnlyEntities();
+                var resident = people.Single(e => e.BlueprintName == "Merchant" && !e.HasPart<HouseDramaPart>());
+                var visitor = people.Single(e => e.GetPart<HouseDramaPart>()?.NpcId == "kess");
+                Assert.NotNull(village.GetEntityCell(resident));
+                Assert.AreNotSame(village.GetEntityCell(resident), village.GetEntityCell(visitor));
+                foreach (var actor in people.Where(e => e.HasPart<HouseDramaPart>()))
+                {
+                    var cell = village.GetEntityCell(actor);
+                    Assert.False(cell.BlocksMovement(actor));
+                    Assert.False(cell.Objects.Any(e => e != actor && e.HasPart<ConversationPart>()));
+                }
+            }
+            finally
+            {
+                LootTableRegistry.ResetForTests();
+                HouseDramaRuntime.Reset();
+                HouseDramaLoader.Reset();
+                ConversationLoader.Reset();
+                typeof(SettlementManager).GetProperty(nameof(SettlementManager.Current)).SetValue(null, prior);
+            }
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void LateResidentsLeaveOtherOccupantsAndApproachesFree(bool indoors)
+        {
+            HouseDramaLoader.Register(new HouseDramaData
+            {
+                ID = DramaId,
+                NpcRoles = new List<NpcRoleData>
+                {
+                    new NpcRoleData { Id = "scribe1", Role = "SilencedHelper", Alive = true },
+                    new NpcRoleData { Id = "scribe2", Role = "SilencedHelper", Alive = true }
+                }
+            });
+            var zone = new Zone("crowded");
+            zone.ForEachCell((_, x, y) =>
+            {
+                if (y != 5 || x < 2 || x > 5) zone.GenReservedCells.Add((x, y));
+            });
+            var merchant = _factory.CreateEntity("Merchant");
+            Assert.True(zone.AddEntity(merchant, 2, 5));
+            var visitor = new Entity { ID = "guest" };
+            visitor.SetTag("Creature");
+            Assert.True(zone.AddEntity(visitor, 3, 5));
+            var rack = new Entity { ID = "rack" };
+            rack.AddPart(new PhysicsPart { Solid = true });
+            Assert.True(zone.AddEntity(rack, 4, 5));
+            if (indoors)
+                for (int x = 1; x <= 4; x++)
+                    Assert.True(zone.AddEntity(_factory.CreateEntity("StoneFloor"), x, 5));
+
+            var builder = new HouseDramaZoneBuilder(DramaId) { RespectReservations = true };
+            Assert.True(builder.BuildZone(zone, _factory, new System.Random(42)));
+            var only = FindDramaNpc(zone);
+            Assert.IsNotNull(only);
+            Assert.AreSame(zone.GetCell(5, 5), zone.GetEntityCell(only));
+            Assert.AreSame(zone.GetCell(2, 5), zone.GetEntityCell(merchant));
+            foreach (var person in zone.GetReadOnlyEntities())
+                if (person.HasPart<HouseDramaPart>()) Assert.AreSame(only, person);
         }
 
         [Test]

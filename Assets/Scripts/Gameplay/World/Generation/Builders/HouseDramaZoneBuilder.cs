@@ -68,8 +68,9 @@ namespace CavesOfOoo.Core
             if (data.NpcRoles == null || data.NpcRoles.Count == 0)
                 return true;
 
-            var interiorCells = GatherInteriorCells(zone);
-            var openCells = GatherOpenCells(zone);
+            var interiorCells = new List<(int x, int y)>();
+            var openCells = new List<(int x, int y)>();
+            GatherHomes(zone, interiorCells, openCells);
 
             foreach (var role in data.NpcRoles)
             {
@@ -173,33 +174,23 @@ namespace CavesOfOoo.Core
             return factory.CreateEntity(blueprint);
         }
 
-        private List<(int x, int y)> GatherInteriorCells(Zone zone)
+        private void GatherHomes(Zone zone, List<(int x, int y)> indoors, List<(int x, int y)> open)
         {
-            var cells = new List<(int x, int y)>();
             zone.ForEachCell((cell, x, y) =>
             {
-                if (!cell.IsPassable() || RespectReservations && zone.GenReservedCells.Contains((x,y))) return;
+                // This pass runs after the ordinary villagers and their shops.
+                // A tile that lets light through may already have a shopkeeper on it.
+                if (RespectReservations && zone.GenReservedCells.Contains((x, y))) return;
+                if (cell.BlocksMovement() || cell.HasObjectWithTag("Creature")
+                    || cell.HasObjectWithPart<BrainPart>()) return;
+                open.Add((x, y));
                 for (int i = 0; i < cell.Objects.Count; i++)
                 {
-                    if (cell.Objects[i].BlueprintName == "StoneFloor")
-                    {
-                        cells.Add((x, y));
-                        break;
-                    }
+                    if (cell.Objects[i].BlueprintName != "StoneFloor") continue;
+                    indoors.Add((x, y));
+                    break;
                 }
             });
-            return cells;
-        }
-
-        private List<(int x, int y)> GatherOpenCells(Zone zone)
-        {
-            var cells = new List<(int x, int y)>();
-            zone.ForEachCell((cell, x, y) =>
-            {
-                if (cell.IsPassable() && (!RespectReservations || !zone.GenReservedCells.Contains((x,y))))
-                    cells.Add((x, y));
-            });
-            return cells;
         }
     }
 }
