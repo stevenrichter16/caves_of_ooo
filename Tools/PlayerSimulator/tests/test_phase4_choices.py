@@ -13,7 +13,7 @@ class Choices(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.scenes = tuple(c.examples())
-        cls.initial = c.freeze(cls.scenes)
+        cls.initial = c.freeze(cls.scenes, unmatched_calibration=True)
         cls.stress = c.freeze(tuple(c.examples(same_input=True)))
 
     def test_three_origins_blinded_repeats_and_single_edit(self):
@@ -66,6 +66,14 @@ class Choices(unittest.TestCase):
             result, _ = c.evaluate(self.stress, list(c.tape(self.stress, mode)))
             self.assertFalse(result["descriptive_rule"])
             self.assertEqual([s["reduction"] for s in result["settings"]], [4, 4, 4])
+
+    def test_new_comparisons_require_same_history_category_and_withheld_note(self):
+        with self.assertRaisesRegex(Refused, "unmatched recent inputs"):
+            c.freeze(self.scenes)
+        first, second, third = c.examples(same_input=True)
+        for change in ({"key": "R"}, {"resources": "z" * 64}, {"target": 2, "unrelated": 1}):
+            with self.subTest(change=change), self.assertRaises(Refused):
+                c.freeze((first, second, replace(third, **change)))
 
     def test_alias_fail_closed_no_edit_substitution(self):
         scene = next(c.examples())

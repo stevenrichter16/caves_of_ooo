@@ -1,3 +1,7 @@
+# Campaign 2 · C2.37 · Phase 4 · Matched histories and read-only recovery
+
+Next size the independent Phase 4 plan and verify role separation. Do not enroll, restore, sign in or launch.
+
 # Campaign 2 · C2.36 · Phase 4D · Weather and transfer
 
 Offline 4A–D exercises are ready for the prospective plan and two reporting tracks. Keep the live gate open for review only, with no current authority to use it.

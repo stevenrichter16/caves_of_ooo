@@ -1,3 +1,7 @@
+# Campaign 2 · C2.37 · Phase 4 · Matched histories and read-only recovery
+
+Verified remote `a36825f0d`. Six choice tests enforce matching across all three origins while retaining the first negative control. One short Phase 4 replay and two existing Track A/B tests passed. A stale memory seal blocks, the fourth synthetic attempt stays spent, no restore or delivery. See [recovery and reporting](Phase-4.md#recovery-and-reporting).
+
 # Campaign 2 · C2.36 · Phase 4D · Weather and transfer
 
 Verified remote mechanics `61a6ccc0f`. Nine discovery tests passed. [Weather and transfer](Phase-4.md#weather-and-transfer) checks four independent wet/dry and motion combinations, an arranged empty cast and eight synthetic action selections in four delayed pairs. No measured live exposure, transfer or non-use.

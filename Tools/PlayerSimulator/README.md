@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.37 · Phase 4 · Matched histories and read-only recovery
+
+See [the two reports and recovery test](Docs/Phase-4.md#recovery-and-reporting). The original unmatched calibration is preserved. New state comparisons require identical eight-input histories.
+
 ### C2.36 · Phase 4D · Weather and transfer
 
 Run `python3 -I -B run_phase4.py cases --offline` for the [combined investigator report](Docs/Phase-4.md#weather-and-transfer). The weather cues and paired item opportunities are artificial. The mechanical test receipts are separate.

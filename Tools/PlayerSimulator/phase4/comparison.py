@@ -2,6 +2,7 @@
 
 import json
 import random
+import re
 from copy import deepcopy
 from dataclasses import asdict, dataclass
 
@@ -87,17 +88,46 @@ def _variants(scene):
     return result
 
 
-def freeze(scenes):
-    """Register the actual selected notes and design before consuming any reply."""
+def freeze(scenes, *, unmatched_calibration=False):
+    """Register the actual selected notes and design before consuming any reply.
+
+    The historical synthetic negative control deliberately mismatched one last input.
+    For prospective comparisons require the same memories and eight genuine inputs.
+    """
     require(len(scenes) == 3, "three origins required")
     drops = [_variants(scene) for scene in scenes]
+    require(
+        len({scene.key for scene in scenes}) == 1
+        and len({scene.life.origin.funding for scene in scenes}) == 1
+        and all(re.fullmatch("[0-9a-f]{64}", scene.resources) for scene in scenes),
+        "different category, route or invalid resources",
+    )
+    # Comparing the visible projections also catches swapping target and placebo
+    # between origins that happen to have identical ordinary recall.
+    for condition in experiments.CONDITIONS:
+        require(
+            len(
+                {
+                    m.sha(contract.recall(s.life.state, d[condition]))
+                    for s, d in zip(scenes, drops, strict=True)
+                }
+            )
+            == 1,
+            "changed memory contrast",
+        )
+    history = scenes[0].life.ready().actions
+    require(
+        unmatched_calibration is True
+        or (len(history) == 8 and all(s.life.ready().actions == history for s in scenes)),
+        "unmatched recent inputs",
+    )
     schedules = []
     for ordinal, (i, sample, condition) in enumerate(order()):
         scene = scenes[i]
         life = deepcopy(scene.life)
         public = life.ready()
         target = tap(scene.key)
-        require(scene.exposure and len(scene.resources) == 64, "unregistered context")
+        require(scene.exposure, "unregistered context")
         req = contract.decision(life, drop=drops[i][condition])
         raw = contract.wire(req)
         settings = json.loads(raw)
@@ -217,7 +247,7 @@ def evaluate(schedule, responses):
 
 
 def calibration(same_input):
-    schedule = freeze(tuple(examples(same_input=same_input)))
+    schedule = freeze(tuple(examples(same_input=same_input)), unmatched_calibration=not same_input)
     readings = {}
     for mode in ("noise", "copy", "associate"):
         result, rows = evaluate(schedule, list(tape(schedule, mode)))

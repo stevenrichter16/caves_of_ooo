@@ -353,3 +353,7 @@ Use the actual gameplay core and test-only partial fixtures in a disposable stan
 ## C2.36 · Phase 4D · Weather and transfer
 
 Keep apparent wetness, duration and observed growth separate. Match later supplies and exposure across evidence and neutral branches. Use a verified frost-tonic family with an at-risk bystander. Require positive evidence before inferring restraint.
+
+## C2.37 · Phase 4 · Matched histories and read-only recovery
+
+After the artificial keyboard-echo pass, require equal recent inputs and the same withheld notes across the three settings. Use the existing spending and recording reader to detect a valid but older state. A memory seal alone cannot grant recovery.
