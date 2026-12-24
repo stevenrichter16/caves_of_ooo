@@ -105,6 +105,7 @@ namespace CavesOfOoo.Skills
             {
                 SpellFxCapture.TargetOnPath(ctx.Zone, target);
                 ReportContact(actor, target);
+                if (TryResolveFixture(actor, target, ctx.Zone)) return true;
                 int damage = DiceRoller.Roll(DamageDice, ctx.Rng);
                 if (damage > 0)
                 {
@@ -161,6 +162,10 @@ namespace CavesOfOoo.Skills
 
         // Contact includes inert objects that never qualify for an on-hit effect.
         protected virtual void ReportContact(Entity actor, Entity target) { }
+
+        // A fixture can accept the bolt in lieu of damage. Contact, travel
+        // and the ordinary cost of firing have already been established.
+        protected virtual bool TryResolveFixture(Entity actor, Entity target, Zone zone) => false;
 
         /// <summary>Element-specific on-hit (ignite, chill, charge…).
         /// Only called while the target is still standing.</summary>

@@ -38,6 +38,95 @@ namespace CavesOfOoo.Tests
             return h;
         }
 
+        void CastKindleEast()
+        {
+            var skills = Actor.GetPart<CavesOfOoo.Skills.SkillsPart>();
+            if (skills == null)
+            {
+                skills = new CavesOfOoo.Skills.SkillsPart();
+                Actor.AddPart(skills);
+            }
+            var bolt = new CavesOfOoo.Skills.Pyromancy_Kindle();
+            skills.AddSkill(bolt);
+            var command = new CavesOfOoo.Skills.SkillEventContext
+            {
+                Attacker = Actor, Zone = Zone, DirectionX = 1, Rng = new Random(42)
+            };
+            Assert.True(bolt.OnCommand(command));
+            Assert.True(command.BlocksTurnAdvance);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void KindleBoltCanLightLaidFuelWithoutCreatingAny(bool fueled)
+        {
+            var fire = FieldFire(25);
+            fire.GetPart<LightSourcePart>().Enabled = false;
+            float fuel = fueled ? 10f : 0f;
+            fire.GetPart<FuelPart>().FuelMass = fuel;
+            CastKindleEast();
+            Assert.AreEqual(fueled, Temp(fire) >= CookingService.MinimumFiniteCookingTemperature);
+            Assert.AreEqual(fuel, fire.GetPart<FuelPart>().FuelMass);
+            Assert.AreEqual(fueled, fire.GetPart<LightSourcePart>().Enabled);
+            Assert.False(fire.HasEffect<BurningEffect>(), "Only the fuel should catch.");
+            StringAssert.Contains(fueled ? "coals catch" : "no fuel", MessageLog.GetLast());
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void DistantCoalsRequireAnUnobstructedBolt(bool obstruction)
+        {
+            var fire = FieldFire(25);
+            Zone.MoveEntity(fire, 15, 10);
+            Assert.AreEqual(Zone.GetCell(15, 10), Zone.GetEntityCell(fire));
+            if (obstruction) Place("WoodenBarrel", 12, 10);
+            CastKindleEast();
+            Assert.AreEqual(obstruction ? 25 : 450, Temp(fire));
+        }
+
+        [TestCase("hot")]
+        [TestCase("kit")]
+        [TestCase("invalid")]
+        [TestCase("broken")]
+        public void KindleCannotRefreshOrRepairACookingFire(string condition)
+        {
+            var fire = FieldFire(condition == "hot" ? 195 : 25);
+            if (condition == "kit") fire.GetPart<PhysicsPart>().Takeable = true;
+            if (condition == "invalid") fire.GetPart<FuelPart>().BurnRate = float.NaN;
+            if (condition == "broken") Assert.True(fire.ApplyEffect(new BrokenEffect()));
+            float before = Temp(fire);
+            CastKindleEast();
+            Assert.AreEqual(before, Temp(fire));
+            Assert.AreEqual(10, fire.GetPart<FuelPart>().FuelMass);
+        }
+
+        [Test]
+        public void WetCoalsInAnInstalledHearthWorkLikeManualRelighting()
+        {
+            var fire = Hearth(25);
+            // HeldFixtureActions anchors the portable kit when setting it down.
+            fire.GetPart<PhysicsPart>().Takeable = false;
+            Assert.True(fire.ApplyEffect(new WetEffect(1f)));
+            CastKindleEast();
+            Assert.AreEqual(450, Temp(fire));
+            Assert.True(fire.GetPart<LightSourcePart>().Enabled);
+            Assert.True(fire.HasEffect<WetEffect>());
+            Assert.False(fire.HasEffect<BurningEffect>());
+        }
+
+        [Test]
+        public void ContactWithUnseenCoalsDoesNotAnnounceTheHearth()
+        {
+            var fire = FieldFire(25);
+            Zone.GetEntityCell(fire).IsVisible = false;
+            MessageLog.Clear();
+            CastKindleEast();
+            Assert.AreEqual(450, Temp(fire));
+            string text = string.Join(" ", MessageLog.GetRecent(8));
+            StringAssert.DoesNotContain("coals", text);
+            StringAssert.DoesNotContain("campfire", text);
+        }
+
         [TestCase("LiquidFlask")] [TestCase("ClayFlask")] [TestCase("TonicFlask")]
         [TestCase("GreybladderCup")] [TestCase("WritingInkVial")] [TestCase("Waterskin")]
         public void LastUnitExtinguishesAWeakFireAndLeavesAnEmptyVessel(string blueprint)

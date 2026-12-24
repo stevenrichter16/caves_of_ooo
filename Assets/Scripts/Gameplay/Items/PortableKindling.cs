@@ -46,6 +46,37 @@ namespace CavesOfOoo.Core
                     && (cookingCoals || !wet.SuppressesIgnition))
                 && (frozen == null || WorldResourceActions.Finite(frozen.Cold) && frozen.Cold <= 0);
         }
+        const float CoalsTemperature = 450f;
+        static bool IntactTarget(Entity target) => Coherent(target) && !target.HasTag("Creature")
+            && !target.HasEffect<BrokenEffect>() && !target.HasEffect<BurningEffect>() && Count(target) == 1;
+
+        static bool SoundSupply(ThermalPart heat, FuelPart fuel) => heat != null && fuel != null
+            && WorldResourceActions.Finite(heat.Temperature) && WorldResourceActions.Finite(heat.FlameTemperature)
+            && WorldResourceActions.Finite(fuel.FuelMass) && fuel.FuelMass >= 0
+            && WorldResourceActions.Finite(fuel.MaxFuel) && fuel.MaxFuel > 0 && fuel.FuelMass <= fuel.MaxFuel
+            && WorldResourceActions.Finite(fuel.BurnRate) && fuel.BurnRate > 0;
+
+        // A bolt has already made contact. There is no tool to reach for or
+        // consume. Use the same fuel, surface and heat rules as a manual light.
+        internal static string StrikeCoals(Entity target, Zone zone)
+        {
+            var fire = target.GetPart<CampfirePart>();
+            var heat = target.GetPart<ThermalPart>();
+            if (!WorldResourceActions.Ground(target, zone) || target.GetPart<PhysicsPart>().Takeable
+                || !IntactTarget(target) || target.HasPart<TorchLightPart>()
+                || PackableFixturePart.IsInertKit(target) || RepairablePart.BlocksFunction(target)
+                || fire == null || !CampfireWorkActions.Fuel(fire, out var fuel) || !SoundSupply(heat, fuel))
+                return "The spark dies.";
+            if (fuel.FuelMass <= 0) return "There is no fuel to catch.";
+            if (CampfireWorkActions.Hot(fire)) return "The coals are already hot.";
+            if (!IgnitionReady(target, cookingCoals: true)) return "The coals do not catch.";
+
+            heat.Temperature = CoalsTemperature;
+            target.GetPart<HearthGlowPart>()?.SyncLight();
+            ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(target), "KindlingLit");
+            return "The coals catch.";
+        }
+
         static bool Usable(Entity actor, Entity moss, Zone zone) => moss?.BlueprintName == "FireMoss"
             && Coherent(moss) && moss.GetPart<StackerPart>() != null && moss.GetPart<ReagentPart>()?.ParentEntity == moss
             && actor.GetPart<InventoryPart>()?.Objects.Contains(moss) == true
@@ -335,15 +366,11 @@ namespace CavesOfOoo.Core
             {
                 state = null;
                 if (!WorldResourceActions.ActorCurrent(actor, zone) || actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true
-                    || !Coherent(target) || target.HasTag("Creature") || target.HasEffect<BrokenEffect>()
-                    || target.HasEffect<BurningEffect>() || (target.GetPart<StackerPart>()?.StackCount ?? 1) != 1) return false;
+                    || !IntactTarget(target)) return false;
                 var torch = target.GetPart<TorchLightPart>(); var hearth = target.GetPart<CampfirePart>();
                 var heat = target.GetPart<ThermalPart>(); var fuel = target.GetPart<FuelPart>(); var light = target.GetPart<LightSourcePart>();
                 if (!IgnitionReady(target, cookingCoals: hearth?.FiniteCooking == true)
-                    || heat == null || fuel == null || !WorldResourceActions.Finite(heat.Temperature)
-                    || !WorldResourceActions.Finite(heat.FlameTemperature) || !WorldResourceActions.Finite(fuel.FuelMass) || fuel.FuelMass <= 0
-                    || !WorldResourceActions.Finite(fuel.MaxFuel) || fuel.MaxFuel <= 0 || fuel.FuelMass > fuel.MaxFuel
-                    || !WorldResourceActions.Finite(fuel.BurnRate) || fuel.BurnRate <= 0) return false;
+                    || !SoundSupply(heat, fuel) || fuel.FuelMass <= 0) return false;
                 if (torch != null ? hearth != null || !torch.CanReach(actor, zone) || !TorchReach(actor, target, zone) || light == null || light.Enabled
                     || !WorldResourceActions.Finite(torch.LightTemperature) || torch.LightTemperature < heat.FlameTemperature
                     : hearth == null || !CampfireWorkActions.Source(actor, hearth, zone) || !CampfireWorkActions.Fuel(hearth, out _) || CampfireWorkActions.Hot(hearth)) return false;
@@ -351,7 +378,7 @@ namespace CavesOfOoo.Core
                     Origin = zone.GetEntityCell(actor), TargetCell = zone.GetEntityCell(target), Parts = target.Parts.ToArray(),
                     Physics = target.GetPart<PhysicsPart>(), InventoryOwner = target.GetPart<PhysicsPart>()?.InInventory,
                     EquippedOwner = target.GetPart<PhysicsPart>()?.Equipped, Torch = torch, Hearth = hearth, Heat = heat, Fuel = fuel, Light = light,
-                    BeforeTemperature = heat.Temperature, LightingTemperature = torch?.LightTemperature ?? 450,
+                    BeforeTemperature = heat.Temperature, LightingTemperature = torch?.LightTemperature ?? CoalsTemperature,
                     FuelMass = fuel.FuelMass, MaxFuel = fuel.MaxFuel, BurnRate = fuel.BurnRate, FlameTemperature = heat.FlameTemperature };
                 return state.Physics != null;
             }

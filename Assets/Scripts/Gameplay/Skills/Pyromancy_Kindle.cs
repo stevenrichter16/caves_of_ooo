@@ -30,6 +30,16 @@ namespace CavesOfOoo.Skills
         protected override string ElementAttribute => "Fire";
         protected override string AbilityClass => "Pyromancy";
 
+        protected override bool TryResolveFixture(Entity actor, Entity target, Zone zone)
+        {
+            if (target.HasTag("Creature") || target.HasPart<DestructiblePart>()
+                || target.GetPart<CampfirePart>()?.FiniteCooking != true) return false;
+
+            string result = PortableKindling.StrikeCoals(target, zone);
+            MessageLog.AddObserved(target, "Kindle strikes the " + target.GetDisplayName() + ". " + result);
+            return true;
+        }
+
         protected override void ApplyOnHitEffect(Entity target, Zone zone, System.Random rng)
         {
             // Direct heat through the thermal pipeline (FlameTemperature
