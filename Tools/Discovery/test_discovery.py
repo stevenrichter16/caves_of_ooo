@@ -1,4 +1,5 @@
 """Fast negative controls for the player boundary. No Unity process."""
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -24,6 +25,67 @@ class BoundaryTests(unittest.TestCase):
 
     def request(self, *words):
         return parse(list(words), self.controls, 6)
+
+    @unittest.skipUnless(sys.platform == "darwin", "macOS clonefile")
+    def test_new_frame_and_view_are_exact_independent_files(self):
+        from clone_images import enable
+        import serve
+        from player_sim import transport
+        s = self.store
+        with tempfile.TemporaryDirectory(dir=self.path) as folder, enable():
+            _, _, proxy = serve.backend(self.path)
+            run = Path(folder)
+            native = run / 'investigator' / 'test'
+            for sub in (native, run / 'frames', run / 'views', run / 'player'):
+                sub.mkdir(parents=True)
+            proxy.atomic(run / 'operator.json', dict(scripts={}))
+            self.assertIn("clone_images.py", s.read(run / 'operator.json')['scripts'])
+            for i, data in enumerate((b'first', b'first', b'next'), 1):
+                command, source = native / f"command.{i}", native / f"{i}.png"
+                transport.atomic(command, dict(batch=i))
+                self.assertEqual(i, s.read(command)['batch'])
+                s.atomic(source, data)
+                archive = run / 'frames' / (s.digest(data) + ".png")
+                if not archive.exists():
+                    transport.atomic(archive, data)
+                self.assertEqual(data, s.safe(archive).read_bytes())
+                self.assertFalse(archive.samefile(source))
+                view = b"transformed-" + data
+                rendered = run / 'views' / (s.digest(view) + ".png")
+                if not rendered.exists():
+                    transport.atomic(rendered, view)
+                image = run / 'player' / source.name
+                proxy.atomic(image, view)
+                self.assertFalse(image.samefile(rendered))
+                self.assertEqual(view, s.safe(image).read_bytes())
+            with self.assertRaises(RuntimeError):
+                proxy.atomic(image, view)
+            self.assertEqual(view, image.read_bytes())
+            # The only edits in this test are to disposable synthetic sources.
+            source.write_bytes(b"changed")
+            rendered.write_bytes(b"replaced")
+            self.assertEqual(data, archive.read_bytes())
+            self.assertEqual(view, image.read_bytes())
+            with self.assertRaises(RuntimeError):
+                proxy.atomic(run / 'player/4.png', view)
+            self.assertFalse((run / 'player/4.png').exists())
+        self.assertIs(serve.backend, backend)
+        self.assertIs(transport.atomic, s.atomic)
+
+    def test_clone_refuses_bad_sources_and_aliases_without_publishing(self):
+        from clone_images import publish
+        with tempfile.TemporaryDirectory(dir=self.path) as folder:
+            src, dst = Path(folder) / "native", Path(folder) / "copy"
+            with self.assertRaises(RuntimeError):
+                publish(self.store, src, dst, b'expected')
+            src.write_bytes(b'native')
+            with self.assertRaises(RuntimeError):
+                publish(self.store, src, dst, b'expected')
+            self.assertFalse(dst.exists())
+            dst.symlink_to(src)
+            with self.assertRaises(self.store.Refused):
+                publish(self.store, src, dst, b'native')
+            self.assertEqual(b'native', src.read_bytes())
 
     def test_no_inputs(self):
         self.assertEqual(self.request(), ("look", None, []))

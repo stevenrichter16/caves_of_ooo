@@ -136,7 +136,10 @@ def audit(path):
         check(s.file_hash(path / name) == closed[key], 'changed ' + key)
     check(s.file_hash(path / 'player/play.py') == operator['scripts']['play.py']
           and source['prepared_by'] == operator['scripts']['prepare.py'], 'changed interface')
-    for name in ('play.py', 'prepare.py', 'serve.py'):
+    original = {'play.py', 'prepare.py', 'serve.py'}
+    scripts = set(operator['scripts'])
+    check(scripts == original or scripts == original | {'clone_images.py'}, 'unknown collector')
+    for name in scripts:
         check(s.file_hash(Path(__file__).with_name(name)) == operator['scripts'][name],
               'run audit alongside the original campaign scripts')
     start, exit_row = rows(path / 'launches.jsonl')
