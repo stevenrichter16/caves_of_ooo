@@ -1,3 +1,14 @@
+# Campaign 2 · C2.46 · Phase 4 restart findings
+
+24 December 2026. [Track B](Phase-4-Restart-Results.md) published after [reader](../Review/p4_restart_report.py) `503e3328f7e93868c1278440a72e7a163625caca`. No additional attempts or launches. Stop for review.
+
+| Acceptance question | Result |
+|---|---|
+| Did the slot correction work? | Yes. The artificial pilot learned one statement. All 233 game proposals used slot 0. No invalid references or delivery failures in either life. Positive slot edits were tested offline only. |
+| Did a game belief reach a later decision? | No. First rejection in 97 batches was quote corroboration, in 15 it was wording. Independent wording check would reject 89 batches, 74 overlapping the 97. A manual check of the remaining 23 found five with visible wrapped sentences, 14 altered or missing strings and four ambiguous cases. |
+| Can we estimate contextual retrieval or behavioral influence? | No. D had 56 empty-cue fallbacks. No active note could be missed or withheld. The new observations support short-term responses to feedback. |
+| Can we interpret the transfer outcome? | No. The scripted menu sequence stayed on Equipment for all five attempts at setup. The 85 frames document setup, with no model choice. |
+
 # Campaign 2 · C2.45 · Phase 4 restart closure and replay
 
 `c2-p4-first-v2`. 24 December 2026, 06:53:58.055 to 07:46:40.538 UTC. Pushed and enrolled `b6912e45e6d6e154ae305b072e9a9991daf21ea4`. [Verification commands](../README.md#campaign-2--c245--closed-phase-4-restart). No further collection.

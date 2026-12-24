@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+## Campaign 2 · C2.46 · Phase 4 results
+
+The [formal report](Docs/Phase-4-Restart-Results.md) follows two autonomous players through 112 decisions, explains why none of their proposed notes reached a later choice and identifies the missing transfer control. **Collection is closed for independent review.** Use the playback and verification instructions below.
+
 ## Campaign 2 · C2.45 · Closed Phase 4 restart
 
 **Stop for review.** Both Phase 4 grants are closed. On the collection Mac, open `~/coo-verification/c2-p4-2/records/phase4-playback.html` locally, keeping the directory together. Select A or D and use the arrow keys. Each pair shows the exact selection screen and settled consequence. Expand the evidence to see recent input, supplied notes, applied edits and rejected proposals separately. The selector also received its prior selection view when available. The two original preliminary accounts are preserved in the formal report. Keep all private outputs local.

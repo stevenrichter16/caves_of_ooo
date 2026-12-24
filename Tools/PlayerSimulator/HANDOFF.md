@@ -1,3 +1,9 @@
+# Campaign 2 · C2.46 · Review ready
+
+**The grant is closed.** Read the [formal results and limitations](Docs/Phase-4-Restart-Results.md) and [play back the original decisions locally](README.md#campaign-2--c245--closed-phase-4-restart). The read-only review is at `503e3328f7e93868c1278440a72e7a163625caca`. Keep private recordings and review pages on the collection Mac.
+
+All 233 proposals targeted valid slots. Zero gameplay notes reached a later choice. Even with perfect quote matching, 89 of 112 whole batches would still fail the independent wording check. In five further batches the proposed sentences were visible across line breaks. The separate transfer helper never left Equipment. If Steven authorizes a follow-up, test acquisition on saved pairs first, then independently check the active tab and native throw. Do not alter the closed runs, spend the withheld positions or expand retrieval.
+
 # Campaign 2 · C2.45 · Phase 4 restart closed
 
 **Stop for independent review.** `c2-p4-first-v2` closed at 07:46:40.538 UTC, 24 December 2026. Preserve release `b6912e45e6d6e154ae305b072e9a9991daf21ea4` and all prior evidence. The pilot retained a synthetic note. Each autonomous player completed 56 choices. All 112 gameplay batches were omitted by evidence checks. A shared scripted Inventory entrance stopped on Equipment before any throw. No transfer or frozen model opportunity. The 74 withheld positions cannot be reused.

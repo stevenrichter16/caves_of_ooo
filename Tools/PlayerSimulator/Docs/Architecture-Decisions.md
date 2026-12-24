@@ -394,3 +394,10 @@ The [first pilot](Phase-4-First-Results.md) yielded two valid service receipts. 
 ## C2.45 · Preserve omission as an experimental result
 
 The [closed-study reader](../Review/p4_restart_report.py) binds the enrolled code, eight collection journals, both released recordings, private reporting sequence and original requests. Keep a proposed belief separate from an applied edit, a retrieved note and a supplied recollection. A structurally valid update can be rejected in full. Preserve that omission without editing the recording or treating the batch as voluntary silence. Recompute vocabulary eligibility separately from the original quotation check. Reuse the local viewer with references to existing images. A failed scripted opportunity remains a missing comparison.
+
+
+## C2.46 · Separate acquisition, retrieval and controlled opportunity
+
+The [two completed lives](Phase-4-Restart-Results.md) exposed two distinct obstacles. Every gameplay update was omitted before a belief could be stored. The scripted item search stayed on Equipment. Keep the current results and contracts frozen. Zero available notes leaves no comparison of retrieval policies, and a blocked script provides no evidence about the player’s strategy.
+
+For review only, evaluate one short, verifiable observation or an empty update on saved game pairs, with controls for invented text, wrapped lines and valid notes rejected alongside invalid ones. Preserve independent checks of source, structural integrity and frozen slot identity. Require an actual stored note and its later presentation before investing in retrieval changes. Separately check the actual inventory tab, a selectable item and a witnessed throw before any dependent comparisons. No changes to the enrolled runners or production game.

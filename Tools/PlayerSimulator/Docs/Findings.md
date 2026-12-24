@@ -1,3 +1,9 @@
+# Design review · Controls V2 · 6f9349af2
+
+**Refresh the pickup list and Focus together.** In the [Phase 4 restart](Phase-4-Restart-Results.md#reading-the-behavior), A took a hatchet from an adjacent pile through Look at decision 21. At 22 the log confirmed the pickup and the list showed only remains. Focus still named the hatchet and the map icon persisted until movement. Compare those displays after a partial pickup. A closed the menu without a second attempt. No user confusion was demonstrated.
+
+**Check what changed between repeated keys.** D used B twice for dried meat and berries and D twice for armor and a tonic during decisions 17–30. The rows changed after each pickup. Counting these repeats as failed attempts would obscure useful behavior. Both observations come from autonomous play with visible directions and no stored notes. The separately scripted Equipment screen supplied no evidence of player difficulty.
+
 # Design review · Caves of Ooo · e7eeaf9f8
 
 **Phase 4 evidence boundary.** The [first study on Controls V2](Phase-4-First-Results.md) closed during an artificial pilot. The update format exposed references to absent memories. This simulator finding supplies no new game design evidence. The observations below concern earlier builds.
