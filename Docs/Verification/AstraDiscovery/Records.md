@@ -4,9 +4,18 @@ Every row is one closed game process. An in-progress session stays off this tabl
 
 | Life · segment | Game | Elapsed | Play estimate | Key requests | Multi-key requests | Taps | Advanced time | Zones | Views | Image pairs | Captures | Final save |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| A · 1 | [6f9349af2](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8) | 04:40:10 | 02:11:22 | 2,455 | 2,004 | 10,015 | 4,011 | 29 | 2,492 | 9,391 | 10,032 | Matched |
 | B · 1 | [6f9349af2](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8) | 03:29:19 | 01:37:08 | 1,926 | 1,535 | 8,102 | 3,059 | 22 | 1,934 | 7,495 | 8,107 | Matched |
 
 Times are hours, minutes and seconds, truncated per segment. Elapsed includes the running game, service and pauses. The estimate includes only intervals up to 60 seconds from a returned view to the next unannotated input request. It can exclude real exploration and include latency. A multi-key request is one choice to issue several taps before receiving another view. Advanced time counts taps that made the game clock rise, irrespective of amount. Views count distinct published frame numbers. Image pairs count unique combinations of captured and rendered image hashes. Captures include intermediate views, non-input requests and shutdown. A match at shutdown does not establish a successful reload.
+
+## A · First segment, 24 December
+
+29 zones. Four breaks, 48 requests for a repeat view. At frame 10031 A saved in Sill. Shutdown matched the checkpoint. The client span was 16,758.935 seconds. The estimate was 7,882.903 seconds. Exclusions included 1,448.878 seconds with notes, 172.329 on a longer interval and 5,394.660 seconds of service.
+
+A cold start of the same product followed verification. In segment two, the first returned game after Continue (frame 2) matched all 14 saved fields at tick 42000, (30,18). These include the game and character identifiers, build, seed, zone and position, clock, inventory, currency, HP, settings and save selection. This is a checkpoint comparison, not a complete equality test of every NPC or world property.
+
+There was one unsuccessful attempt to open a previous view with the closed segment's client. No input was delivered. Old published views remain readable as images. Directly consulting an already issued image creates no new entry in the service count and may fall within the next timed interval.
 
 ## B · 24 December
 

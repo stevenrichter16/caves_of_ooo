@@ -86,6 +86,20 @@ A believed the throw saved his life. The timing and subsequent damage make it qu
 
 The part A soon reused was the **attack sequence**. In Quillhold another sari-snake stood near the elder. A looked (8999), cast Ground Surge northwest (9002) and then Arc Bolt along that line (9004). Stun cost the snake its action again. The second spell killed it. A explicitly related this to the Sill fight. There was no injured target for a second healing throw in that account. Repeating a familiar combination on a familiar species in a new town is a modest transfer. There is no evidence that these were the first fights in which A learned either spell.
 
+### The spare shield
+
+A saw signs of three erased words in the First Account and wanted to follow the thread toward Stillleaf (9101–9105). A sky-sari interrupted. At 9223 A's Vault strike dealt 6 to the tail. A critical hit for 31 took the right arm. The iron buckler and severed arm appeared on the ground under the traveler, now at 21/52 HP. A used Calm and picked both up (9225–9228).
+
+A built a campfire. This time Kindle came **before** resin. A lit the fueled coals with a torch. The attempt at rest failed. The log identified the nearby sky-sari even though the creature was peaceful (9274). A broke the peace, killed the creature and tried resting again. The fire went out during the rest. A regained 31 HP (9286). A had also found a use for the now spare shield.
+
+The first idea was to equip Rowan. Instead A encountered Kesset, the injured well-keeper, and wanted to protect him (9363). An initial recruitment failed (9400). A returned by way of two towns. Kesset joined (9920). A shared gladroot and handed over equipment. The buckler picked up at 9227 left the pack at 9958. A spare hatchet had been sold, the original hatchet left the pack at 9993. The companion inspection at 10001 showed the buckler in the right hand and hatchet in the left. A's right arm was still in the pack. We haven't measured how well Kesset would defend himself or what prompted him to accept.
+
+### Paying with a cloak
+
+In Gantry, A wanted to earn back trust. The price of repairing the guest-cloth was the cloak A was wearing. A weighed the loss of armor and dodge, took it off (9649), used it for the repair (9674) and saw that there was shade again (9676). Rest was still unavailable, this time with only a general warning about danger (9679). A bought a replacement cloak later (9981).
+
+A remembered a seated drover when reading a manifest in Gantry and decided to vouch for the sixth crate (9820). At 9861 the registrar explained why nobody had been asked to move. The log showed Tent-Right up five and the Saccharine Concord down three. This was a social consequence for a **different** action. We have no evidence that the cloak itself restored trust. A took the bridge report to Sill (9898) and saved by the river at 10031.
+
 ## B · An invitation to understand the world
 
 ### 24 December · The well, water and fire
@@ -237,6 +251,12 @@ That is a useful variation on explicit instructions. The player supplied the par
 Although the journal already said to report, C sought the missing cards in the Salt-Vault. C considered whether they might be recorded without a physical item (8662–8678). Teodra Halm offered a different errand. C saw no handover about those cards (8880–8902). C went to Wellmeet to find the last words of a traveler.
 
 R opened a lodging slate at 8926. At 8928 the words were in the log, work still open, clock at 48734. C tried to walk into the slate. At 8936, after a successful diagonal step to (35,8), the clock read 48743 and the journal asked for a report. This time C explicitly noticed the progress following movement. There was no pickup and no second reading. Teodra paid 30 drams at 9052. Doreth paid 15 for the earlier pamphlet at 9094. Neither payment required the second delivery. A game can teach its scheduling rules. That is a less interesting puzzle than what to do with the testimony.
+
+### A salt pan of one's own
+
+C skimmed a crust from a source under a quarry. After treating a pair of boots against cold, C proposed making a salt pad by drying brine on natural rock (9405). C collected 12 measures, poured the whole flask east and checked both the supply and the surface (9415). The log described Flaming Hands hitting empty space. The tile examination (9421) told a different story. There was steam for one turn, and the whole 12 measures were still there. After a wait the steam was gone. All 12 measures were available to fill from (9425). C reported no opportunity to skim a crust here.
+
+There are two distinct results. The spell affected a surface and the player noticed it. The new source of salt didn't materialize. Before changing any quantities, check which reactions act on the coating, which on stored liquid and what another place already lets a traveler do with a flask of brine.
 
 ## D · Trying unusual means
 
