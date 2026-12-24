@@ -1066,6 +1066,28 @@ namespace CavesOfOoo.Tests
 
         [TestCase(false)]
         [TestCase(true)]
+        public void ActiveDeliveryKeepsExamineOnXAtTheMarker(bool afterPickup)
+        {
+            var ledger = Arrange();
+            var marker = ledger.ParentEntity;
+            var cell = Zone.GetEntityCell(marker);
+            cell.IsVisible = cell.Explored = true;
+            Assert.True(Act(marker, Hire(ledger)));
+            if (afterPickup) Assert.True(ledger.TryAct(Zone));
+            var rows = WorldMenuLayout.Target(marker, cell, Actor);
+            var keys = CavesOfOoo.Rendering.MenuShortcutMap.ForActions(rows);
+            string cancelCommand = Cancel(ledger);
+            int examine = rows.FindIndex(row => row.Command == "Examine");
+            int cancel = rows.FindIndex(row => row.Command == cancelCommand);
+            Assert.GreaterOrEqual(examine, 0);
+            Assert.GreaterOrEqual(cancel, 0);
+            Assert.AreEqual('x', keys[examine]);
+            Assert.AreEqual('r', keys[cancel]);
+            Assert.AreEqual(ActionTime.Free, rows[cancel].Time);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
         public void CancellationRefundsOnlyUnearnedFareAndReleasesTheSameBox(bool afterPickup)
         {
             var ledger = Arrange();

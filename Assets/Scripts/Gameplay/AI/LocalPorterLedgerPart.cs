@@ -126,7 +126,7 @@ namespace CavesOfOoo.Core
                 {
                     if (actor == Payer && Phase != LocalPorterPhase.Returning)
                         actions?.AddActionWithHint("Cancel delivery", "cancel delivery", CancelPrefix + OrderID,
-                            "Before pickup the whole fare returns. After pickup the porter returns the box and keeps one dram.", 'x', 50, time: ActionTime.Free);
+                            "Before pickup the whole fare returns. After pickup the porter returns the box and keeps one dram.", 'r', 50, time: ActionTime.Free);
                 }
                 else if (Offer(actor, zone, out var quote, out var refusal))
                 {
