@@ -1,3 +1,17 @@
+# Campaign 2 · C2.45 · Phase 4 restart closure and replay
+
+`c2-p4-first-v2`. 24 December 2026, 06:53:58.055 to 07:46:40.538 UTC. Pushed and enrolled `b6912e45e6d6e154ae305b072e9a9991daf21ea4`. [Verification commands](../README.md#campaign-2--c245--closed-phase-4-restart). No further collection.
+
+| Check | Verified outcome |
+|---|---|
+| Session, limits and isolation | Two successful non-generating checks on the existing simulator registration. Owner-confirmed settings matched. Five historical starts verified and reused, no new qualification launches. Two fresh exports, nine distinct products and nine verified exits. |
+| Artificial pilot | Two requests. One verifiable new statement, zero dispatched keys, no inherited state. |
+| Free play | A then D. Same opening image. 112 of 112 choices delivered, 112 update receipts and 112 omitted batches. No invalid slot, repeated send or interruption. |
+| Transfer and frozen comparisons | All five arranged entrances remained on Equipment. Zero throws. Withheld 38 unavailable and 36 unmatched positions. No replacement. |
+| Accounting | 226 successful attempts, 718,812 known tokens, no unknowns or outstanding receipts. No attempts available, $0 API and extra credits. |
+| Storage | 8.338 GiB peak, 162.039 GiB minimum free, 30 verified disposable entries retired. About 252 MiB retained including reports and the shared environment. No earlier artifacts removed. |
+| Review | Two original Track A accounts and sealed Track B reconciliation. Replay checked both units. Three focused reader tests passed. Verified local navigation, 224 image references, 233 proposed edits, 112 opportunities, zero earlier notes. All five alternatives generated identical bytes at each of D’s 55 post-opening choices. |
+
 # Campaign 2 · C2.44 · First study v2 · Release gate
 
 [New authority](Phase-4-Restart.md) following the v1 closure published at `ac5cce3c7`. Eight targeted offline checks passed. Independently validated each serialized operation and slot for both arms with 0–3 recollections, including the original impossible update. Confirmed multiple learns, empty batch, revision, forget, use, prediction scope, duplicate rejection, reordered and stale tickets, raw receipt binding, OCR-free replay and no double delivery. Confirmed new grant identity, protected counter, launcher, stops and order. Temporary helper comparison accepted the unchanged driver and refused a different game pin and a modified helper. No new Unity or inference at this gate. Runtime archive verification and new product checks remain mandatory. Keep all earlier studies closed.

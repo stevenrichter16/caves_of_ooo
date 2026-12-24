@@ -389,3 +389,8 @@ The [first pilot](Phase-4-First-Results.md) yielded two valid service receipts. 
 ## C2.44 · Constrain presentation and reuse the original isolation witness
 
 [The second release](Phase-4-Restart.md) has its own physical roots, controller bindings and clock. The original memory reducer runs with the new contract in an isolated module namespace. Both arms bind the ordered slots in the turn, evidence, ticket and journal. Generate allowed edits from the public projection, preserve the provider response and verify lossless conversion into the existing journal. Limit failed predictions to actual displayed predictions. Keep impossible references blocking. Check the original archived isolation result through its own locked reader, require exact current launcher parity, and protect its domains across every new run. No synthetic stage results or renewed eligibility for a retired binary.
+
+
+## C2.45 · Preserve omission as an experimental result
+
+The [closed-study reader](../Review/p4_restart_report.py) binds the enrolled code, eight collection journals, both released recordings, private reporting sequence and original requests. Keep a proposed belief separate from an applied edit, a retrieved note and a supplied recollection. A structurally valid update can be rejected in full. Preserve that omission without editing the recording or treating the batch as voluntary silence. Recompute vocabulary eligibility separately from the original quotation check. Reuse the local viewer with references to existing images. A failed scripted opportunity remains a missing comparison.

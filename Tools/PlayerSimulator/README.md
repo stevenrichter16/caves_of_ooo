@@ -1,5 +1,21 @@
 # Caves of Ooo player simulator
 
+## Campaign 2 · C2.45 · Closed Phase 4 restart
+
+**Stop for review.** Both Phase 4 grants are closed. On the collection Mac, open `~/coo-verification/c2-p4-2/records/phase4-playback.html` locally, keeping the directory together. Select A or D and use the arrow keys. Each pair shows the exact selection screen and settled consequence. Expand the evidence to see recent input, supplied notes, applied edits and rejected proposals separately. The selector also received its prior selection view when available. The two original preliminary accounts are preserved in the formal report. Keep all private outputs local.
+
+From `Tools/PlayerSimulator` the following commands read the sealed record, with no access to credentials, network, games or fresh text recognition.
+
+```sh
+. .local/astra-auth/bin/activate
+python3 -I -B Review/p4_restart_report.py audit --offline
+python3 -I -B Review/p4_restart_report.py report --offline
+python3 -I -B Review/p4_restart_report.py windows --offline
+python3 -B -m unittest discover -s tests -p 'test_p4_restart_report.py' -v
+```
+
+`audit` checks the release, receipts, pilot, native recordings, comparison exclusion, accounting and retirement. `report` verifies both original accounts, chain of review, memory counts, actual inputs, rejected wording and local viewer. `windows` reconstructs the five prompt variants on D’s recorded post-opening states without requesting any answers. Optional `deck`, `joined` and `decisions` expose the underlying review on this Mac only. The earlier launch instructions are historical. The next section’s offline tests still reproduce the corrected schema.
+
 ## Campaign 2 · C2.44 · Corrected Phase 4 study
 
 [c2-p4-first-v2 operating supplement](Docs/Phase-4-Restart.md). From this directory use the original Mac environment. These commands check the plan and the actual outbound grammar on artificial responses, with no sign-in, game or model.

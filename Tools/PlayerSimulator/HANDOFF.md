@@ -1,3 +1,9 @@
+# Campaign 2 · C2.45 · Phase 4 restart closed
+
+**Stop for independent review.** `c2-p4-first-v2` closed at 07:46:40.538 UTC, 24 December 2026. Preserve release `b6912e45e6d6e154ae305b072e9a9991daf21ea4` and all prior evidence. The pilot retained a synthetic note. Each autonomous player completed 56 choices. All 112 gameplay batches were omitted by evidence checks. A shared scripted Inventory entrance stopped on Equipment before any throw. No transfer or frozen model opportunity. The 74 withheld positions cannot be reused.
+
+Both preliminary accounts, public opportunities, the empty relevance set and the formal reconciliation are sealed. The [offline reader](Review/p4_restart_report.py) verifies the synced closure, products, role receipts and replay. Use [these commands](README.md#campaign-2--c245--closed-phase-4-restart) locally. Do not launch the old controllers.
+
 # Campaign 2 · C2.44 · One authorized Phase 4 restart
 
 Read the [v2 supplement](Docs/Phase-4-Restart.md). This checkpoint precedes the new enrollment. Use [the v2 commands](README.md#campaign-2--c244--corrected-phase-4-study). Never resume [the failed v1 pilot](Docs/Phase-4-First-Results.md). The new release uses the same player and action role, a turn-specific update format and separate roots. No further owner approval needed within the new limits. Eight focused offline checks passed. Fresh admission, carry verification and pilot must succeed before free A and D, followed by registered controls and review.
