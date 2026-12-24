@@ -23,12 +23,13 @@ namespace CavesOfOoo.Core
     public static class WorldAffordanceQuery
     {
         internal static readonly string[] Commands={"Harvest","OpenContainer",DoorPart.OpenCommand,DoorPart.CloseCommand,"Examine",HandlingPart.HaulCommand,HandlingPart.ReleaseCommand,TrapJammingPart.JamCommand};
-        internal static readonly string[] MenuPrefixes={"C, Y: menu / ","C, W: menu / ","C, U: menu / ","C, A: menu / ","C, .: menu / ",
-            "C, D: menu / ","C, B: menu / ","C, S: menu / ","C, N: menu / ","Enter: menu / "};
+        internal static readonly string[] MenuPrefixes={"C then Y for actions / ","C then W for actions / ","C then U for actions / ","C then A for actions / ","C then . for actions / ",
+            "C then D for actions / ","C then B for actions / ","C then S for actions / ","C then N for actions / ","Enter for actions / "};
+        internal static readonly string[] Verbs={"harvest","open","open door","close door","read","haul","let go","jam trap"};
         internal static readonly string[] Hints=BuildHints();
         private static string[] BuildHints()
         {
-            var verbs=new[]{"harvest","open","open door","close door","read","haul","let go","jam trap"};
+            var verbs=Verbs;
             var rows=new string[verbs.Length*10];
             for(int v=0;v<verbs.Length;v++)for(int d=0;d<10;d++)rows[v*10+d]=MenuPrefixes[d]+verbs[v];
             return rows;

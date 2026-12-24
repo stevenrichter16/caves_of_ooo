@@ -169,7 +169,7 @@ namespace CavesOfOoo.Rendering
             if (order.Plan.HasSketch)
             {
                 title = (order.Face == null ? "Printed" : order.Holder == PlayerEntity ? "My sketch" : "Sketch") + "   /   " + title;
-                TradeButton(OrderFlipButton, NativeGamepadInput.IsConnected ? "Y   Flip" : "Flip   [Tab]", false);
+                TradeButton(OrderFlipButton, NativeGamepadInput.ShowHints ? "Y   Flip" : "Flip   [Tab]", false);
             }
             TradeText(new Rect(248, 127, order.Plan.HasSketch ? 598 : 780, 40), title, LGold, 28, FontStyle.Bold);
             TradeText(new Rect(248, 166, 790, 27), "Drawing sold separately. Pack counts loose parts. Shop counts new parts.", LMuted, 18);

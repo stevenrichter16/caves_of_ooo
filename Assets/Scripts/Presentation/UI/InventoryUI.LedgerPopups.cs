@@ -147,7 +147,7 @@ namespace CavesOfOoo.Rendering
             AddLedgerCommand("Character status", () => _ledgerStatusRequested = true);
             if (DensePack)
             {
-                AddLedgerCommand(NativeGamepadInput.IsConnected ? "Tools" : "Tools (U)", SwitchToTools);
+                AddLedgerCommand(NativeGamepadInput.ShowHints ? "Tools" : "Tools (U)", SwitchToTools);
                 AddLedgerCommand("Choose category", OpenCategoryChooser);
                 AddLedgerCommand("Sort items", OpenSortChooser);
                 AddLedgerCommand(_inventoryUngrouped ? "Group matching items" : "Show individual items", ToggleInventoryGrouping);
@@ -227,7 +227,7 @@ namespace CavesOfOoo.Rendering
                     string consequence = displacement.BodyPart.GetDisplayName() + ": " + displacement.Item.GetDisplayName();
                     LLabel(new Rect(x + 24, y + 170 + line++ * 26, width - 48, 24), SkillScreenText.Fit(consequence, 72, 1), LInk);
                 }
-                if (_displaceConfirm.Displacements.Count > 8) LLabel(new Rect(x + 24, y + 386, width - 48, 24), "+ " + (_displaceConfirm.Displacements.Count - 8) + " slots - " + (NativeGamepadInput.IsConnected ? "LT+RT" : "F1") + " for all replacements", LMuted, 18);
+                if (_displaceConfirm.Displacements.Count > 8) LLabel(new Rect(x + 24, y + 386, width - 48, 24), "+ " + (_displaceConfirm.Displacements.Count - 8) + " slots - " + (NativeGamepadInput.ShowHints ? "LT+RT" : "F1") + " for all replacements", LMuted, 18);
                 LedgerChoiceButton(new Rect(x + 24, y + 424, 350, 40), "Replace", LedgerHitKind.DisplaceYes, _displaceConfirm.CursorOnYes);
                 LedgerChoiceButton(new Rect(x + 406, y + 424, 350, 40), "Keep current", LedgerHitKind.DisplaceNo, !_displaceConfirm.CursorOnYes);
             }
@@ -292,7 +292,7 @@ namespace CavesOfOoo.Rendering
                 Func<int, string> rowLabel = i =>
                 {
                     int shortcut = _equipPopup != null ? i - (_equipPopup.HasRemoveOption ? 1 : 0) : i;
-                    string prefix = NativeGamepadInput.IsConnected || _ledgerCommandsOpen || shortcut < 0 || shortcut > 25 ? "" : ((char)('a' + shortcut)) + ") ";
+                    string prefix = NativeGamepadInput.ShowHints || _ledgerCommandsOpen || shortcut < 0 || shortcut > 25 ? "" : ((char)('a' + shortcut)) + ") ";
                     return prefix + label(i);
                 };
                 // Reserve the same space as the cursor moves between choices.
@@ -345,9 +345,9 @@ namespace CavesOfOoo.Rendering
             }
             if (equipmentPlacement && _displaceConfirm == null && !_itemActionPopup.InBodyPartPicker)
                 RenderAutomaticEquipmentPreview(x, y, width);
-            LedgerChoiceButton(new Rect(x + 24, y + 492, 162, 40), NativeGamepadInput.IsConnected ? "B  Back" : "Esc  Back", LedgerHitKind.Cancel, false);
+            LedgerChoiceButton(new Rect(x + 24, y + 492, 162, 40), NativeGamepadInput.ShowHints ? "B  Back" : "Esc  Back", LedgerHitKind.Cancel, false);
             bool candidateDetails = _grimoirePicker != null && count > 0;
-            string controls = NativeGamepadInput.IsConnected
+            string controls = NativeGamepadInput.ShowHints
                 ? (candidateDetails ? "D-pad: browse  A: select  LT+RT: candidate details" : "D-pad: browse   A: select")
                 : (candidateDetails ? "Arrows: browse  Enter: select  F1: candidate details" : "Arrows: browse   Enter: select");
             if (!_ledgerCommandsOpen && _itemActionPopup is { InBodyPartPicker: false } popup
@@ -357,7 +357,7 @@ namespace CavesOfOoo.Rendering
                 string detail = FieldBindingActions.IsCommand(command) ? "binding details"
                     : ProofingCoatActions.IsCommand(command) ? "coat details" : null;
                 if (detail != null)
-                    controls = NativeGamepadInput.IsConnected
+                    controls = NativeGamepadInput.ShowHints
                         ? "D-pad: browse  A: select  LT+RT: " + detail
                         : "Arrows: browse  Enter: select  F1: " + detail;
             }
@@ -388,7 +388,7 @@ namespace CavesOfOoo.Rendering
             if (plan.Displacements.Count > 6 || plan.Displacements.Any(entry =>
                 entry.BodyPart.GetDisplayName().Length + entry.Item.GetDisplayName().Length + 2 > 72))
                 LLabel(new Rect(header.x, y + 456, header.width, 22),
-                    NativeGamepadInput.IsConnected ? "LT+RT for all replacements" : "F1 for all replacements", LMuted, 18);
+                    NativeGamepadInput.ShowHints ? "LT+RT for all replacements" : "F1 for all replacements", LMuted, 18);
         }
 
         void LedgerChoiceButton(Rect rect, string text, LedgerHitKind kind, bool selected)

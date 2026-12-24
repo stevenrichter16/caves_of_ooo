@@ -168,8 +168,8 @@ namespace CavesOfOoo.Rendering
             bool current = SourceCurrent();
             if (!current) _boxRefusal = BoxChanged;
             bool ready = current && !_pickedUpAny && BoxChoice is { IsDisabled: false } && _boxRefusal == null;
-            string footer = NativeGamepadInput.IsConnected ? "[B] Back" : "[Esc] Back";
-            if (ready) footer = (NativeGamepadInput.IsConnected ? "[A] Make    " : "[Enter] Make    ") + footer;
+            string footer = NativeGamepadInput.ShowHints ? "[B] Back" : "[Esc] Back";
+            if (ready) footer = (NativeGamepadInput.ShowHints ? "[A] Make    " : "[Enter] Make    ") + footer;
             if (current && Destinations != null) footer = "← → Destination    " + footer;
             _ledgerView.Card(current ? "Craft with " + StorageLabels.ChoiceName(item, false) : "Craft with", footer);
             if (current)

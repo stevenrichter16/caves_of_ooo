@@ -24,10 +24,11 @@ namespace CavesOfOoo.Rendering
         private HotbarSnapshot _lastSnapshot;
         private Rect _lastViewport;
         private bool _lastController;
+        private WorldGuide _lastGuide;
 
         internal GameplayHotbarLedgerView(Transform owner) => _owner = owner;
 
-        internal bool Render(HotbarSnapshot snapshot, Camera camera)
+        internal bool Render(HotbarSnapshot snapshot, Camera camera, WorldGuide guide = default)
         {
             if (camera == null || !camera.isActiveAndEnabled || camera.pixelWidth <= 0 || camera.pixelHeight <= 0)
             {
@@ -37,9 +38,10 @@ namespace CavesOfOoo.Rendering
 
             EnsureView();
             Rect viewport = camera.pixelRect;
-            bool controller = NativeGamepadInput.IsConnected;
+            bool controller = NativeGamepadInput.ShowHints;
             bool layoutChanged = !_canvas.gameObject.activeSelf || _canvas.worldCamera != camera || _lastViewport != viewport;
-            if (!layoutChanged && ReferenceEquals(snapshot, _lastSnapshot) && controller == _lastController)
+            if (!layoutChanged && ReferenceEquals(snapshot, _lastSnapshot) && controller == _lastController
+                && guide.Keys == _lastGuide.Keys && guide.Summary == _lastGuide.Summary)
                 return false;
 
             _canvas.gameObject.SetActive(true);
@@ -48,9 +50,10 @@ namespace CavesOfOoo.Rendering
             if (layoutChanged) Layout(viewport);
 
             string summary = snapshot?.SummaryText;
-            SetFittedText(_summary, string.IsNullOrEmpty(summary) ? snapshot?.Title ?? "Grimoires"
-                : summary.Replace(" | ", "   ·   "));
-            SetFittedText(_controls, Controls(snapshot, controller));
+            SetFittedText(_summary, guide.Summary ?? (string.IsNullOrEmpty(summary) ? snapshot?.Title ?? "Grimoires"
+                : summary.Replace(" | ", "   ·   ")));
+            SetFittedText(_controls, guide.Keys ?? Controls(snapshot, controller));
+            _lastGuide = guide;
 
             if (layoutChanged || !ReferenceEquals(snapshot, _lastSnapshot))
             {

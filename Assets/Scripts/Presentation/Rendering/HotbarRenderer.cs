@@ -68,14 +68,16 @@ namespace CavesOfOoo.Rendering
             }
         }
 
-        public void Render(HotbarSnapshot snapshot, Camera camera)
+        public void Render(HotbarSnapshot snapshot, Camera camera) => RenderWithGuide(snapshot, camera, default);
+
+        internal void RenderWithGuide(HotbarSnapshot snapshot, Camera camera, WorldGuide guide)
         {
             using (PerformanceMarkers.Ui.HotbarRender.Auto())
             {
                 if (_ledgerView != null)
                 {
                     if (_needsInitialClear) Clear();
-                    if (_ledgerView.Render(snapshot, camera)) PerformanceDiagnostics.RecordHotbarRender();
+                    if (_ledgerView.Render(snapshot, camera, guide)) PerformanceDiagnostics.RecordHotbarRender();
                     return;
                 }
 
@@ -87,14 +89,15 @@ namespace CavesOfOoo.Rendering
                 }
 
                 string title = snapshot?.Title ?? "GRIMOIRES";
-                string summary = snapshot?.SummaryText ?? string.Empty;
+                string summary = guide.Summary ?? snapshot?.SummaryText ?? string.Empty;
                 string hint = snapshot?.HintText ?? string.Empty;
                 // Device guidance is presentation state, independent of the cached
                 // gameplay snapshot. Resolve it before comparing retained text.
-                if (snapshot != null && NativeGamepadInput.IsConnected)
+                if (snapshot != null && NativeGamepadInput.ShowHints)
                     hint = snapshot.IsTargeting
                         ? "[LS] direction  [A/RT] confirm  [B] cancel"
                         : "[D-pad L/R] cycle  [X] cast";
+                hint = guide.Keys ?? hint;
                 IReadOnlyList<HotbarSlotSnapshot> slots = snapshot?.Slots;
                 int slotCount = Mathf.Min(GameplayHotbarLayout.SlotCount, slots?.Count ?? 0);
                 bool layoutChanged = !Mathf.Approximately(_lastAspect, camera.aspect);

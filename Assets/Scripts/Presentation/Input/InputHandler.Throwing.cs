@@ -217,7 +217,7 @@ namespace CavesOfOoo.Rendering
                 details.Add($"Prepared throw: +{ThrowingRules.MeasuredPenetrationBonus} penetration and cap against the selected target.");
             // The overlay carries the color key. Leave a complete cancel hint
             // in Focus instead of clipping a second copy on short sidebars.
-            details.Add(NativeGamepadInput.IsConnected ? "A / RT: confirm | B: cancel" : "Enter: confirm | Esc: cancel");
+            details.Add(NativeGamepadInput.ShowHints ? "A / RT: confirm | B: cancel" : "Enter: confirm | Esc: cancel");
             var focus = new LookSnapshot(intent.X, intent.Y, preview.AimLabel,
                 IsMeasuredFollowup || state.Mode == ThrowMode.Measured ? ThrowPhaseText() : heading,
                 details, intent.Target, cell);
@@ -250,7 +250,7 @@ namespace CavesOfOoo.Rendering
             ThrowPanel(_throwControlsRect,new Color(.025f,.055f,.05f,.97f),new Color(.22f,.38f,.3f));
             float contentY=_throwControlsRect.y+extra;
             if(measured)GUI.Label(new Rect(_throwControlsRect.x+8,_throwControlsRect.y+3,width-16,21),ThrowPhaseText(),_throwLegendStyle);
-            bool pad=NativeGamepadInput.IsConnected;
+            bool pad=NativeGamepadInput.ShowHints;
             string aim=(_pendingThrowTarget.GroundAim?"Ground":"Body")+" ["+(pad?"Y":"Tab")+"]";
             float buttonWidth=Mathf.Min(180,(width-16)/3);
             bool ModeButton(Rect box,string label)

@@ -8,6 +8,17 @@ namespace CavesOfOoo.Tests
 {
     public class ControlsReaderTests : LookKeyFixture
     {
+        [Test]
+        public void QuestionMarkOnShiftSlashLayoutsUsesTheKeyboardGuide()
+        {
+            var input = Input();
+            var reader = input.AnnouncementUI = Component<AnnouncementUI>();
+            Keys(Key.LeftShift, Key.Slash);
+            Tick(input);
+            Assert.AreEqual("AnnouncementOpen", Mode(input));
+            StringAssert.Contains("C then direction", string.Join(" ", reader.VisibleLines));
+        }
+
         [TestCase(Key.F1, true)]
         [TestCase(Key.Slash, false)]
         [TestCase(Key.Slash, true)]

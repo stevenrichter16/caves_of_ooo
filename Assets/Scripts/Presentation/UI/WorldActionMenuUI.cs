@@ -661,7 +661,7 @@ namespace CavesOfOoo.Rendering
             DrawText(2, 1, title, QudColorParser.BrightYellow);
 
             // Hint row at the bottom-right of title bar
-            bool controller = NativeGamepadInput.IsConnected;
+            bool controller = NativeGamepadInput.ShowHints;
             string hint = controller ? "[A]ok [B]back" : "[Enter]ok [Esc]x";
             int hintX = _popupW - hint.Length - 2;
             if (hintX > title.Length + 4)
@@ -758,10 +758,10 @@ namespace CavesOfOoo.Rendering
             _ledger ??= LedgerModalView.Create(transform, "WorldActionLedger");
             _ledger.Begin(PopupCamera, width, height);
             bool details = _titleOverride == null || ToolGroupHeading != null;
-            string footer = NativeGamepadInput.IsConnected ? "A Select    B Back" : "Enter Select    Esc Back";
-            if (_hasOptions) footer = (NativeGamepadInput.IsConnected ? "D-pad ←/→ Change choice    " : "←/→ Change choice    ") + footer;
-            if (details) footer += NativeGamepadInput.IsConnected ? "    LT + RT Details" : "    F1 Details";
-            if (_hasForgeFinish) footer = (NativeGamepadInput.IsConnected ? "D-pad ← Focus finish    " : "← Focus finish    ") + footer;
+            string footer = NativeGamepadInput.ShowHints ? "A Select    B Back" : "Enter Select    Esc Back";
+            if (_hasOptions) footer = (NativeGamepadInput.ShowHints ? "D-pad ←/→ Change choice    " : "←/→ Change choice    ") + footer;
+            if (details) footer += NativeGamepadInput.ShowHints ? "    LT + RT Details" : "    F1 Details";
+            if (_hasForgeFinish) footer = (NativeGamepadInput.ShowHints ? "D-pad ← Focus finish    " : "← Focus finish    ") + footer;
             _ledger.Card(BuildTitle(), footer);
 
             int y = 74;
@@ -792,12 +792,12 @@ namespace CavesOfOoo.Rendering
                 var action = _actions[index];
                 var row = new Rect(24, y, width - 48, line);
                 _ledgerRows.Add(row);
-                string key = _shortcuts[index] == '\0' || NativeGamepadInput.IsConnected ? null : _shortcuts[index].ToString();
+                string key = _shortcuts[index] == '\0' || NativeGamepadInput.ShowHints ? null : _shortcuts[index].ToString();
                 bool disabled = RowDisabled(action);
                 bool guided = !disabled && GuidedLesson.Suggests(CavesOfOoo.Storylets.StoryletPart.LocalPlayer, action, _target, _cell, _cellIsPile);
                 string aside = disabled ? "Unavailable" : action?.WorldMenuAside;
                 if (!disabled && !guided && string.IsNullOrEmpty(aside) && action?.WorldMenuOptions != null
-                    && !NativeGamepadInput.IsConnected)
+                    && !NativeGamepadInput.ShowHints)
                     aside = index == _cursorIndex && _choicePinned ? "Selected" : "Click to pick";
                 if (guided && string.IsNullOrEmpty(aside)) aside = "Quest step";
                 _ledger.Row(row, action?.Display ?? action?.Name, index == _cursorIndex, key, aside, disabled);
@@ -822,7 +822,7 @@ namespace CavesOfOoo.Rendering
                     int textY = y + 30;
                     if (HighlightedOptions is { } options)
                     {
-                        bool confirm = _choicePinned && !selected.IsDisabled && !NativeGamepadInput.IsConnected;
+                        bool confirm = _choicePinned && !selected.IsDisabled && !NativeGamepadInput.ShowHints;
                         float stride = Mathf.Min(172f, (width - 72f - (confirm ? 112 : 0)) / options.Count);
                         for (int i = 0; i < options.Count; i++)
                         {

@@ -48,7 +48,7 @@ namespace CavesOfOoo.Rendering
         public AnnouncementDocument Document { get; private set; }
         public int CurrentPage => _pageIndex;
         private bool? _controls;
-        private bool ControllerFooter => _controls ?? NativeGamepadInput.IsConnected;
+        private bool ControllerFooter => _controls ?? NativeGamepadInput.ShowHints;
         public string FooterText => BuildFooter(ControllerFooter);
         private struct LedgerLine
         {
