@@ -114,6 +114,20 @@
           "Choices": [
             {
               "Text": "What if someone found a second source?",
+              "Target": "AnotherSeam"
+            },
+            {
+              "Text": "Farewell.",
+              "Target": "End"
+            }
+          ]
+        },
+        {
+          "ID": "AnotherSeam",
+          "Text": "'Then I'd soak a skein and give it a good pull.' He tugs on the knot. 'A handful of pale salt will keep a perch all the way to market. Try it on our thread and the first rain pulls the cloth apart.'",
+          "Choices": [
+            {
+              "Text": "Can we talk about something else?",
               "Target": "Start"
             },
             {

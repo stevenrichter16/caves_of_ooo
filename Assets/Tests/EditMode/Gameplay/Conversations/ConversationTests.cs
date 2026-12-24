@@ -126,6 +126,36 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void AskingAboutAnotherSourceGetsAnAnswerWithoutGivingAwayTheSaltDispute()
+        {
+            HouseDramaRuntime.Reset();
+            try
+            {
+                HouseDramaRuntime.RegisterDrama(new HouseDramaData { ID = "Thresker" });
+                HouseDramaRuntime.ActivateDrama("Thresker");
+                var player = CreatePlayer();
+                var corvin = CreateNPC("Drama_Thresker_DiminishedHead");
+                Assert.True(ConversationManager.StartConversation(corvin, player));
+                Assert.AreEqual(-1, ChoiceTo("LedgerReveal"));
+                foreach (string target in new[] { "CraftDecline", "AlternativeSalt" })
+                    Assert.True(ConversationManager.SelectChoice(ChoiceTo(target)), target);
+                StringAssert.Contains("second source", ConversationManager.VisibleChoices[0].Text);
+                Assert.True(ConversationManager.SelectChoice(0));
+                StringAssert.Contains("pale salt", ConversationManager.CurrentText);
+                StringAssert.Contains("perch", ConversationManager.CurrentText);
+                StringAssert.Contains("thread", ConversationManager.CurrentText);
+                Assert.True(ConversationManager.SelectChoice(ChoiceTo("Start")));
+                Assert.AreEqual(-1, ChoiceTo("LedgerReveal"));
+                Assert.GreaterOrEqual(ChoiceTo("CraftDecline"), 0);
+            }
+            finally
+            {
+                ConversationManager.EndConversation();
+                HouseDramaRuntime.Reset();
+            }
+        }
+
+        [Test]
         public void ThreskerWitnessKnowledgeCannotStandInForHearingAboutSennaOrTheSaltSales()
         {
             HouseDramaRuntime.Reset();
