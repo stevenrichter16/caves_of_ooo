@@ -17,9 +17,9 @@ namespace CavesOfOoo.Core
     /// logic</i>.</para>
     ///
     /// <para><b>Resolution order</b> (design §26), fixed so outcomes are
-    /// deterministic: energy cancellation first, then reactions in
-    /// priority order, then one secondary pass for anything the first
-    /// pass created. Propagation is P4 and deliberately absent.</para>
+    /// deterministic. Each pass cancels opposing energy and runs
+    /// reactions in priority order. World resolution also propagates
+    /// charge up front and gives new paths one more spread.</para>
     ///
     /// <para><b>Loop guards</b> (design §27) are not optional. A player
     /// is allowed to build a ridiculous situation; the CPU is not
@@ -156,8 +156,7 @@ namespace CavesOfOoo.Core
         {
             internal readonly HashSet<long> Fired = new HashSet<long>();
             internal readonly List<int> Dirty = new List<int>(16), Next = new List<int>(16);
-            internal readonly HashSet<(Entity owner,string reaction)> OwnHits = new HashSet<(Entity,string)>();
-            internal HashSet<(Entity owner,string reaction)> Hits;
+            internal readonly HashSet<(Entity owner, string reaction)> Hits = new HashSet<(Entity, string)>();
             internal int Resolved;
         }
         private static readonly Stack<ResolutionFrame> Frames = new Stack<ResolutionFrame>();
@@ -172,24 +171,44 @@ namespace CavesOfOoo.Core
         /// following the fixed order and respecting the loop guards.
         /// Call once per originating action, not per write.
         /// </summary>
-        public static int ResolveZone(Zone zone, Entity cause = null) => ResolveZone(zone,cause,null);
+        public static int ResolveZone(Zone zone, Entity cause = null)
+            => ResolveZone(zone, cause, propagate: false);
 
-        internal static int ResolveZone(Zone zone,Entity cause,HashSet<(Entity owner,string reaction)> bodyHits)
+        // A second pass is a continuation of this wave. A nested cast, on
+        // the other hand, must get a fresh frame and restore this one.
+        internal static int ResolveZone(Zone zone, Entity cause, bool propagate)
         {
-            if (zone == null || !IsInitialized) return 0;
-            var outer=CurrentFrame;
-            var frame=Frames.Count>0 ? Frames.Pop() : new ResolutionFrame();
-            frame.OwnHits.Clear(); frame.Hits=bodyHits ?? frame.OwnHits;
-            CurrentFrame=frame;
-            try {return ResolveZoneInFrame(zone,cause);}
-            finally {CurrentFrame=outer;frame.Hits=null;Frames.Push(frame);}
+            if (zone == null) return 0;
+            var outer = CurrentFrame;
+            var frame = Frames.Count > 0 ? Frames.Pop() : new ResolutionFrame();
+            frame.Fired.Clear();
+            frame.Resolved = 0;
+            CurrentFrame = frame;
+            try
+            {
+                // A local reaction consumes charge. Let it reach the far end
+                // of a connected puddle before resolving any of its cells.
+                if (propagate) TilePropagationSystem.PropagateCharge(zone, cause);
+                int total = IsInitialized ? ResolveZoneInFrame(zone, cause) : 0;
+                if (!propagate) return total;
+
+                // For example, a new ember can reach oil on another tile.
+                int spread = TilePropagationSystem.PropagateFire(zone, cause);
+                spread += TilePropagationSystem.PropagateCharge(zone, cause);
+                if (spread > 0 && IsInitialized && frame.Resolved < MaxReactionsPerAction)
+                    total += ResolveZoneInFrame(zone, cause);
+                return total;
+            }
+            finally
+            {
+                CurrentFrame = outer;
+                frame.Hits.Clear();
+                Frames.Push(frame);
+            }
         }
 
         private static int ResolveZoneInFrame(Zone zone, Entity cause)
         {
-            _firedThisAction.Clear();
-            _resolvedThisAction = 0;
-
             // Seed with every written tile. P4's propagation will narrow
             // this to a dirty set; for P3 the written set IS the dirty
             // set, and it is sparse by construction.
@@ -452,8 +471,7 @@ namespace CavesOfOoo.Core
                 var target = occupants[i];
                 if(zone.GetEntityCell(target)?.Objects.Contains(target) != true || !cell.Occupants.Contains(target)
                     || CombatSystem.IsDeathHandled(target) || target.GetStatValue("Hitpoints", 0) <= 0) continue;
-                var bodyHits=CurrentFrame.Hits;
-                if(target.HasPart<SpatialFootprintPart>() && bodyHits!=null && !bodyHits.Add((target,r.ID))) continue;
+                if (target.HasPart<SpatialFootprintPart>() && !CurrentFrame.Hits.Add((target, r.ID))) continue;
                 // A reaction can be the spell's first (or lethal) contact, before its direct
                 // hit loop. Record the reacting body cell after eligibility and deduplication.
                 SpellFxCapture.TargetAt(zone, target, new Point(x, y));
@@ -463,7 +481,15 @@ namespace CavesOfOoo.Core
                     var dmg = new Damage(r.OccupantDamage);
                     if (!string.IsNullOrEmpty(r.DamageAttribute))
                         dmg.AddAttribute(r.DamageAttribute);
-                    CombatSystem.ApplyDamage(target, dmg, cause, zone);
+                    // A reaction can follow the original caster's turn. Use
+                    // the observed loss, without inventing a killer or giving
+                    // away where an unseen part of a large body was struck.
+                    var who = MessageLog.CanObserve(target) ? MessageLog.LandingName(target, cell) : null;
+                    string hazard = who == null ? null
+                        : dmg.IsElectricDamage() ? "the ground current"
+                        : dmg.IsHeatDamage() ? "burning ground" : "a ground reaction";
+                    var text = new CombatSystem.DamageLossText(who, null, from: hazard);
+                    CombatSystem.ApplyDamageAndGetAmount(target, dmg, cause, zone, hazard ?? "something", text);
                 }
 
                 if (!string.IsNullOrEmpty(r.OccupantEffect)

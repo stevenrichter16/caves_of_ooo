@@ -47,6 +47,41 @@ namespace CavesOfOoo.Tests
             e.SetTag("Solid"); e.SetTag("Wall"); e.AddPart(new PhysicsPart());
             Assert.True(Zone.AddEntity(e, x, y)); return e;
         }
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SoakedScrabblerInBrineSeparatesBurstShockAndWorldStep(bool pool)
+        {
+            SettlementRuntime.ActiveZone = Zone;
+            foreach (var cell in Zone.Cells) cell.IsVisible = cell.Explored = true;
+            if (pool) Place("BrinePool", 10, 14);
+            ZoneTileStateSystem.OnPlayerTurnEnd(Zone);
+            var bug = Place("MarlbackScrabbler", 10, 14);
+            bug.ApplyEffect(new WetEffect(.53f), null, Zone);
+            bug.ApplyEffect(new LiquidCoveredEffect("brine", 30), null, Zone);
+            var tonic = Carry("LightningTonic");
+            Clock.RestoreSavedState(7064, true, Actor, new List<TurnManager.SavedTurnEntry>
+            {
+                new TurnManager.SavedTurnEntry { Entity = Actor, Energy = TurnManager.ActionThreshold },
+                new TurnManager.SavedTurnEntry { Entity = bug, Energy = 500 }
+            });
+            Assert.AreEqual(15, bug.GetStatValue("Hitpoints"));
+            MessageLog.Clear();
+            var cmd = new ThrowItemCommand(tonic, ThrowIntent.AtEntity(bug, 10, 14), new Random(17));
+            Assert.True(InventorySystem.ExecuteCommand(cmd, Actor, Zone).ActionCommitted);
+            Assert.AreEqual(pool ? 10 : 15, bug.GetStatValue("Hitpoints"), "one immediate ground contact");
+            Assert.AreSame(Actor, bug.GetEffect<ElectrifiedEffect>().DamageSource);
+            Clock.EndTurn(Actor, Zone);
+            Assert.AreSame(Actor, Clock.ProcessUntilPlayerTurn());
+            Assert.AreEqual(pool ? 6 : 11, bug.GetStatValue("Hitpoints"), "the next status tick");
+            MaterialSimSystem.TickMaterialEntities(Zone);
+            ZoneTileStateSystem.OnPlayerTurnEnd(Zone);
+            Assert.AreEqual(pool ? 1 : 11, bug.GetStatValue("Hitpoints"), "the next world resolution");
+            string log = string.Join(" ", MessageLog.GetMessages());
+            StringAssert.Contains("takes 4 electric shock damage", log);
+            Assert.AreEqual(pool ? 2 : 0,
+                log.Split(new[] { "takes 5 damage from the ground current." }, StringSplitOptions.None).Length - 1, log);
+        }
+
         // Hold the recipe, target, geometry and input fixed. Change only the
         // next opportunity to act. Exercise a real brew and throw, then ask
         // the scheduler which statuses the next player action can spend.

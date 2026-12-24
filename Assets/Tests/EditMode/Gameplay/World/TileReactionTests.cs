@@ -226,6 +226,68 @@ namespace CavesOfOoo.Tests
 
         // ── Loop guards: the CPU must not join in ────────────────
 
+        [TestCase(true,  0,  2, 2)]
+        [TestCase(false, 0,  2, 2)]
+        [TestCase(true, 40, 30, 3)]
+        [TestCase(true, 100,30, 0)]
+        public void WitnessedCurrentReportsOnlyTheActualLoss(bool seen, int resistance, int health, int lost)
+        {
+            var zone = new Zone();
+            var victim = Creature(zone, "shale crab", 5, 5, health);
+            victim.GetStat("ElectricResistance").BaseValue = resistance;
+            zone.GetCell(5, 5).IsVisible = zone.GetCell(5, 5).Explored = seen;
+            zone.TileState.WriteCoating(5, 5, "water", 6);
+            zone.TileState.AddCharge(5, 5, 1);
+            TileReactionSystem.ResolveZone(zone);
+
+            Assert.AreEqual(health - lost, victim.GetStatValue("Hitpoints"));
+            string log = string.Join(" ", MessageLog.GetMessages());
+            if (seen && lost > 0)
+                StringAssert.Contains("shale crab takes " + lost + " damage from the ground current.", log);
+            else
+                StringAssert.DoesNotContain("ground current", log);
+            if (seen && health == lost)
+                StringAssert.Contains("shale crab is killed by the ground current!", log);
+            if (!seen) StringAssert.DoesNotContain("shale crab", log);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void CurrentDistinguishesOnlySeenTwins(bool otherSeen)
+        {
+            var zone = new Zone();
+            Creature(zone, "you", 4, 5).SetTag("Player");
+            Creature(zone, "shale crab", 5, 5);
+            Creature(zone, "shale crab", 3, 5);
+            zone.GetCell(5, 5).IsVisible = zone.GetCell(5, 5).Explored = true;
+            zone.GetCell(3, 5).IsVisible = zone.GetCell(3, 5).Explored = otherSeen;
+            zone.TileState.WriteCoating(5, 5, "water", 6);
+            zone.TileState.AddCharge(5, 5, 1);
+            TileReactionSystem.ResolveZone(zone);
+            string name = otherSeen ? "shale crab (" + SoundingRodPart.Bearing(1, 0) + ")" : "shale crab";
+            StringAssert.Contains(name + " takes 5 damage from the ground current.", string.Join(" ", MessageLog.GetMessages()));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void AVisibleOilFireDoesNotRevealAnUnseenCaster(bool casterSeen)
+        {
+            var zone = new Zone();
+            var caster = Creature(zone, "firefly", 8, 5);
+            var traveler = Creature(zone, "you", 5, 5, 4);
+            traveler.SetTag("Player");
+            zone.GetCell(5, 5).IsVisible = zone.GetCell(5, 5).Explored = true;
+            zone.GetCell(8, 5).IsVisible = zone.GetCell(8, 5).Explored = casterSeen;
+            zone.TileState.WriteCoating(5, 5, "oil", 8);
+            zone.TileState.AddHeat(5, 5, 1);
+            TileReactionSystem.ResolveZone(zone, caster);
+            Assert.Zero(traveler.GetStatValue("Hitpoints"));
+            string log = string.Join(" ", MessageLog.GetMessages());
+            StringAssert.Contains("You take 4 damage from burning ground.", log);
+            StringAssert.Contains(casterSeen ? "You are killed by firefly!" : "You are killed by burning ground!", log);
+            if (!casterSeen) StringAssert.DoesNotContain("firefly", log);
+        }
+
         [Test]
         public void TheSameReaction_CannotFireTwiceOnATileInOneAction()
         {
