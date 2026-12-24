@@ -115,7 +115,8 @@ namespace CavesOfOoo.Tests
             {
                 string.Join(" ", LookQueryService.BuildSnapshot(player, zone, 11, 10).DetailLines),
                 string.Join(" ", Rendering.WorldActionMenuUI.BuildStatusLinesFor(snake, cell, zone, player)),
-                examine.BuildWorldExamineLine(zone, cell, player)
+                examine.BuildWorldExamineLine(zone, cell, player),
+                ExamineDocumentBuilder.BuildWorld(snake, zone, cell, player)?.ToPlainText() ?? ""
             };
             foreach (string view in Views())
             {
