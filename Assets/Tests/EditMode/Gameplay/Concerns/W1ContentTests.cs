@@ -925,6 +925,9 @@ namespace CavesOfOoo.Tests
             var gantry = Place(GantryZone, "GantryRegistrar", "Merchant"); var registrar = Who(gantry, "GantryRegistrar");
             Assert.IsNull(ConcernConversation.Accept(registrar, player, "gantry.manifest"));
             ReadPlaced(gantry, "gantry-manifest");
+            var manifest = CavesOfOoo.Rendering.QuestLogStateBuilder.Build(storylets).Active
+                .Single(e => e.QuestId == ConcernRegistry.QuestIdFor("gantry.manifest"));
+            StringAssert.Contains("back six", manifest.CurrentObjectives.Single(o => o.ObjectiveId == "read").Text);
             Tick();
             Assert.Zero(Approach("gantry.manifest"), "Reading the exchange's evidence is not an endorsement.");
             Assert.False(Holds(GantryZone, "Gantry.ManifestEntered"));
@@ -2243,6 +2246,59 @@ namespace CavesOfOoo.Tests
             {
                 Assert.That(node.Text, Does.Contain("10 drams").IgnoreCase);
                 Assert.That(node.Text, Does.Contain("40 XP").IgnoreCase);
+            }
+        }
+
+        [TestCase(false, false)]
+        [TestCase(true, false)]
+        [TestCase(false, true)]
+        [TestCase(true, true)]
+        public void OneFreeReadIsVisibleBeforeTheNextTurnWithoutGivingAwayTheCards(bool carryBook, bool carryCards)
+        {
+            const string id = "marrowstye.wing", cargo = id + "|cards";
+            var marrow = Place(MarrowZone, "CurationIntakeFiler");
+            var filer = Who(marrow, "CurationIntakeFiler");
+            Assert.IsNull(ConcernConversation.Accept(filer, player, id));
+            if (carryCards) Assert.IsNull(ConcernConversation.IssueCargo(filer, player, cargo));
+            var pamphlet = Who(marrow, "Codex08");
+            var at = marrow.GetEntityPosition(pamphlet);
+            Assert.True(marrow.MoveEntity(player, at.x, at.y));
+            var floor = marrow.GetEntityCell(pamphlet);
+            floor.IsVisible = floor.Explored = true;
+            if (carryBook) Assert.True(InventorySystem.Pickup(player, pamphlet, marrow));
+            Tick();
+            string quest = ConcernRegistry.QuestIdFor(id);
+            string Reading(NarrativeStatePart facts = null) =>
+                CavesOfOoo.Rendering.QuestLogStateBuilder.Build(storylets, facts).Active
+                    .Single(e => e.QuestId == quest).CurrentObjectives.Single(o => o.ObjectiveId == "pamphlet").Text;
+            StringAssert.Contains("Read the pamphlet", Reading());
+            int money = TradeSystem.GetDrams(player);
+            var row = WorldInteractionSystem.GatherActions(pamphlet, player).Single(a => a.Command == "ReadDocument");
+            Assert.AreEqual(ActionTime.Free, row.Time);
+            Assert.True(InventorySystem.PerformAction(player, pamphlet, row.Command, marrow));
+            Assert.AreEqual(1, NarrativeStatePart.Current.GetFact(ReadableDocumentPart.ReadFact("codex-08")));
+            string immediately = Reading();
+            Assert.AreEqual(immediately, Reading());
+            Assert.AreEqual(0, Approach(id));
+            StringAssert.Contains("Read the pamphlet", Reading(new NarrativeStatePart()));
+            Assert.AreEqual(carryBook, player.GetPart<InventoryPart>().Contains(pamphlet));
+            if (!carryBook) Assert.AreSame(floor, marrow.GetEntityCell(pamphlet));
+
+            Tick(); // No pickup, second reading or report.
+            Assert.AreEqual(carryCards ? 0 : 1, Approach(id));
+            Assert.AreEqual(carryCards, ConcernItems.FindCargo(player, "SealedParcel", cargo) != null);
+            Assert.False(Holds(MarrowZone, "Marrowstye.TenantsNamed") || Holds(MarrowZone, "Marrowstye.CardsVoided"));
+            Assert.AreEqual(money, TradeSystem.GetDrams(player));
+            if (carryCards)
+            {
+                StringAssert.Contains("what you read", immediately);
+                StringAssert.DoesNotContain("next turn", immediately);
+                Assert.AreEqual(immediately, Reading());
+            }
+            else
+            {
+                StringAssert.Contains("Already read", immediately);
+                StringAssert.Contains("next turn", immediately);
             }
         }
 

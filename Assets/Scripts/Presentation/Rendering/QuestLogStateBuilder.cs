@@ -130,6 +130,15 @@ namespace CavesOfOoo.Rendering
                                     string issuer = concern.PersonalGiver ? part.GetClosure(s.QuestId)?.GiverName : null;
                                     text = $"Tell {ConcernConversation.ReturnTo(concern, issuer)} in {concern.Place} what you read";
                                 }
+                                else if (liveWork && !done && StoryletPart.LocalPlayer != null
+                                    && concern.Approaches.Find(a => a.Id == o.ID && a.HasRead) is { } page
+                                    && narrativeState?.GetFact(ReadableDocumentPart.ReadFact(page.Read.Document)) > 0
+                                    && ConversationPredicates.CheckAll(o.Triggers, null, StoryletPart.LocalPlayer))
+                                {
+                                    // Reading is free. Show the receipt before the next tick without
+                                    // choosing a route or treating a required endorsement as given.
+                                    text = "Already read. Journal updates next turn.";
+                                }
                                 objRows.Add(new QuestLogObjectiveRow(
                                     o.ID, text, done, o.Optional, hasProgress, current, target));
                             }
