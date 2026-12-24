@@ -79,7 +79,7 @@ namespace CavesOfOoo.Core
                 case BedBusy: return "That bedroll is in use or reserved for someone else.";
                 case DoorBusy: return "Clear the doorway and remove any brace first.";
                 case PlacementCheck.PoiZone: return "Nothing can be set down in a place like this.";
-                case PlacementCheck.ProtectedGround: return "Nothing can be set down on this ground.";
+                case PlacementCheck.ProtectedGround: return "This whole area is protected. Try open country.";
                 case PlacementCheck.Biome: return "Nothing can be set down in this country.";
                 case PlacementCheck.FamilyOwned: return "Nothing can be set down in this place yet.";
                 case PlacementCheck.ColumnPending: return "Nothing can be set down underground yet.";

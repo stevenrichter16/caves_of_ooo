@@ -130,6 +130,24 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(1, rows.Length); Assert.True(rows[0].IsDisabled); Assert.AreEqual(PlacementCheck.Ground, rows[0].DisabledCode); StringAssert.Contains("will not hold", rows[0].DisabledReason);
         }
 
+        [TestCase(29, 14)]
+        [TestCase(19, 17)]
+        public void ProtectedGroundRefusalNamesTheExtentOfTheRestriction(int x, int y)
+        {
+            var kit = Kit();
+            Assert.True(Actions(kit).Any(a => a.Name == "SetDownFixture" && !a.IsDisabled));
+            var yard = Ground(ReferenceGladePlan.ZoneID);
+            Assert.True(Zone.RemoveEntity(Actor));
+            Assert.True(yard.AddEntity(Actor, x, y));
+            manager.ReplaceLoadedState(new Dictionary<string, Zone> { { yard.ZoneID, yard } }, yard.ZoneID,
+                new Dictionary<string, List<ZoneConnection>>());
+            var row = Actions(kit).Single(a => a.Name == "SetDownFixture");
+            Assert.True(row.IsDisabled);
+            Assert.AreEqual(PlacementCheck.ProtectedGround, row.DisabledCode);
+            StringAssert.Contains("whole area", row.DisabledReason);
+            StringAssert.Contains("open country", row.DisabledReason);
+        }
+
         [Test] public void AVillageZoneOffersOnlyTheDisabledRowWithItsReason_AndTheWildZoneDoesNot()
         {
             var kit = Kit(); var village = Ground("Overworld.13.7.0"); Zone.RemoveEntity(Actor); Assert.True(village.AddEntity(Actor, AX, AY));
