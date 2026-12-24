@@ -68,6 +68,8 @@ A had wanted to dismiss Ivrin. This was a particularly expensive instance of inp
 
 **A second way the truce could end.** After recruiting Sael, A took a sequence of steps toward the exit (6931–6938). On the first contact a weapon hit Ivrin for 6. The log said Calm broke under the pain, then recorded bleeding, shock and a stun. On the next contact another hit left 3 HP and shock killed him. The combat messages at 6932 and 6933 appeared to A via retrospective views after 6938. At least three other people looked shaken. A later explicitly reviewed the earlier Dismiss selection at 6823 as well, after the damage was done. A wanted a way to get past an enemy. These two consecutive hits had different contexts. Only the first interrupted an existing truce.
 
+**A costly rediscovery.** In Quillhold A inspected the Mending Rite Grimoire before trading for it. The shop's F1 page (7394) described a cracked oven, the book's weight, the price and what buying would leave in the purse. At 7398 the selection box identified the book as special stock. An offer of Ditchkeepers' Footwork and 112 drams was on the screen at 7408. Afterward A found out by reading that the rite had already been learned (7433). The player had first found that teaching with two others at 4063. A second copy might still be useful. Nothing in this buying decision depended on making the book unavailable.
+
 ## B · An invitation to understand the world
 
 ### 24 December · The well, water and fire
@@ -113,6 +115,14 @@ The preview of Verdigris Bloom at 4197–4202 led B to look for a pair of marks.
 B wanted to see how far fire could travel along vine walls. After the room caught fire, B cut through a wall and built a fire on empty ground (4578–4581), supplied a timber and doused the character. The rest action at 4595 restored 9 HP. After a step onto the hearth the log showed the fire going out, fresh damage to a vine, and both the fire and B catching fire again. At 4598 B was damp and burning. The empty hearth simultaneously read as smoldering, about to catch fire and burning through fuel. External heat is possible. The status descriptions claim more than the physical rules support.
 
 **Testing the same idea somewhere else.** Two hundred inputs later B examined a fire trap (4804) and proposed using it to light another fire. With a campfire just south of the trap, B saw 43/43 HP and 45% moisture (4814). Both candidate fuels were unavailable. B stepped on the trap. At 4832 the explorer had 34 HP, was burning and had dried off. The campfire caught fire, smoldered, charred and went out in the same log. The prediction about the other object was useful, the prediction about personal safety failed. That is quite different from mindlessly stepping on a trap. The route from the burst to the campfire could include heat from the burning traveler. We should vary that before assigning a direct cause.
+
+### A keeper's request
+
+B wanted to show a book without handing it over and tested what happened when the register was in a satchel (7164, 7448–7495). The Indexer acknowledged the cover when B brought the register out. The player then read an oath about the importance of refusal and wanted to say no to both claimants (7574). B left a copy beside the register and closed the room. Two drops in the log, turning the key from outside, a sealed door and the completed quest are visible at 7875–7876. The journal explicitly names resealing as a valid choice and suggests reporting back. Leaving the oath as an explanation to the next person was B's own contribution.
+
+B went to the Indexer and Hollin. At 8031 the log reported one response about entering what had happened and one about marking the shelf numbers. Hollin referred to being told about the key when B spoke again. Neither the recorded response nor the completed quest says that anyone read the book B added. The distinction between the world's recognition of an authored decision and the player's own reason for it is worth preserving.
+
+A last choice in the same room sharpened the point. At 8091 B intended to decline **Keep the World** aloud. B chose the spoken refusal (8096–8098). Hollin thanked the player for telling her to her face. The log recorded an act ended aloud, and the journal read **1 closed, 1 refused, 0 open** at 8100. One of two completed rows was a lesson. B saved here at 8106. The other ideas in B’s notebook, including a journey east, remain intentions.
 
 ## C · Making a living
 
@@ -167,3 +177,17 @@ By 4887 C had brewed a stoneskin and mending tonic and was considering how to pl
 More than 3,400 inputs after first reconsidering that failed rescue (2162), C faced another dead civilian and a living injured neighbor. The first targeting view at 5629 showed a broad splash from a healing tonic near the player. **Before confirming**, C planned to move the aim one step to the right, heal both the player and Theron and check for possible revival of Ostrel. Right and Enter came together. The result at 5631 was a broken tonic, two recipients, five points of healing to Theron Vex and fourteen to the player, now at 46/46. Ostrel Driftbone's body was still in the pile. C then wanted to make a memorial.
 
 The particular dose was a healing tonic picked up nearby. No evidence here of testing C's brewed mixture or bandages on a stranger. There are two independent examples now of rearranging a throw to reach somebody else, with the opportunity to observe its limits. The game advertises the splash, and C could re-read the item. The strongest evidence for continuity is the player's own earlier plan and the later selection of an aim to reach multiple people.
+
+### A mixture worth saving
+
+C planted eight plots around a single rain cast (5993). Later C compared an expensive mendleaf with homegrown seamleaf and the pair together in a brew (6623–6628). C reported strengths of one, two and two respectively. That result offered a reason to keep growing a familiar ingredient and save the other slot for a new effect. The player reported a successful flask and brew and examined the result at 6689. The name on the bottle was **frozen & mending coating**. Examine promised immediate healing, freezing, eventual thaw and a broad splash including adjacent open ground. It also described a use at the forge. C marked the bottle **Truce Bottle**, worried about the cost of using it under the guest oath and chose to keep it for emergencies.
+
+In the [earlier campaign](https://github.com/stevenrichter16/caves_of_ooo/blob/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8/Docs/Verification/FirstTenHours/Reed.md#L410-L419), Reed made a similar plan and then actually used a mixed splash after vaulting into position, freezing a snake and Corvin and restoring three points to Corvin. Reed could not tell whether Corvin would have survived without it. **C had no access to Reed's play here.** We have a second route to the idea. The item description is itself a very strong hint. Inventing an occasion for this combination and deciding to take a risk in time are further steps.
+
+C reconsidered. A sorting frame in Posy gave the bottle another use (6793). With other means of intervention still on hand, C donated it and three other items (6808–6815). Two colors were left. Would naming a bandage Blue work? C tried it and reported the sorters still saw the original color (6836–6842). The fate of the bottle matters when counting actual experiments.
+
+## D · Trying unusual means
+
+### Fire and food
+
+D began as a Stormcaller. By 237 D had found a cooking fire with 200 fuel and zero flame. The player wrote down an intention to try Kindle and then cook. At 242 the log identified the fire as Kindle's target and reported the coals catching. Its menu showed about 59 turns left and offered cooking. At 243 the log confirmed cooking one emberwheat sheaf at that fire. **D had received neither the recipe for this experiment nor A's account of trying the same spell on the earlier build.** The action fits a literal reading of its name. What matters is that this expectation could now be used to make a meal. We cannot estimate how often players would think of it.
