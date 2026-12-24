@@ -119,6 +119,53 @@ namespace CavesOfOoo.Tests
             Assert.That(ui.GetComponentsInChildren<Canvas>(false).Single().renderMode, Is.EqualTo(RenderMode.ScreenSpaceOverlay));
         }
 
+        [TestCase(Key.B, 1)]
+        [TestCase(Key.A, 0)]
+        public void VisibleReplyDuringRevealFocusesWithoutCommitting(Key shortcut, int expected)
+        {
+            var ui = OpenLedger();
+            if (shortcut == Key.A) Press(Key.DownArrow, ui.HandleInput);
+            Assert.True((bool)Get(ui, "_revealing"));
+            Press(shortcut, ui.HandleInput);
+            Assert.False((bool)Get(ui, "_revealing"));
+            Assert.AreEqual("Start", ConversationManager.CurrentNode.ID);
+            Assert.AreEqual(expected, Get(ui, "_cursorIndex"));
+            Assert.AreEqual(KeyCode.None, ui.ClosingActivationKey);
+            Press(Key.Enter, ui.HandleInput);
+            Assert.AreEqual("Choice" + expected, ConversationManager.CurrentNode.ID);
+        }
+
+        [TestCase(Key.N)]
+        [TestCase(Key.Space)]
+        [TestCase(Key.Enter)]
+        public void FinishTextDoesNotMoveFocusToAnUndrawnAnswer(Key finish)
+        {
+            var ui = OpenLedger(choices: 12);
+            Press(Key.DownArrow, ui.HandleInput);
+            Assert.That(VisibleText(ui), Does.Not.Contain("Destination 11"));
+            Press(finish, ui.HandleInput);
+            Assert.AreEqual("Start", ConversationManager.CurrentNode.ID);
+            Assert.False((bool)Get(ui, "_revealing"));
+            Assert.AreEqual(1, Get(ui, "_cursorIndex"));
+            Assert.IsNull(ConversationManager.PendingAttackTarget);
+            Press(Key.Enter, ui.HandleInput);
+            Assert.AreEqual("Choice1", ConversationManager.CurrentNode.ID);
+        }
+
+        [Test]
+        public void EarlierPageLetterCannotStealFocusWhenFinishingSpeech()
+        {
+            var ui = OpenLedger(choices: 12);
+            for (int i = 0; i < 11; ++i) Press(Key.DownArrow, ui.HandleInput);
+            Assert.True((bool)Get(ui, "_revealing"));
+            Assert.That(VisibleText(ui), Does.Not.Contain(Reply));
+            Press(Key.A, ui.HandleInput);
+            Assert.AreEqual("Start", ConversationManager.CurrentNode.ID);
+            Assert.AreEqual(11, Get(ui, "_cursorIndex"));
+            Press(Key.Enter, ui.HandleInput);
+            Assert.AreEqual("Choice11", ConversationManager.CurrentNode.ID);
+        }
+
         [Test]
         public void RevealThenSelectAndClosePreserveTheConversationLifecycle()
         {

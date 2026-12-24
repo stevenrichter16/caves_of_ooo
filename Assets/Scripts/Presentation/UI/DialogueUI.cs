@@ -234,7 +234,13 @@ namespace CavesOfOoo.Rendering
                     {
                         var key = MenuShortcutMap.Key(MenuShortcutMap.Positional(i));
                         if (key == KeyCode.None) break;
-                        if (InputHelper.GetKeyDown(key)) { skip = true; break; }
+                        if (!InputHelper.GetKeyDown(key)) continue;
+                        // Like a hover, a printed shortcut can point at an answer
+                        // while finishing the speech. It never accepts the answer.
+                        if (i >= _choiceScrollOffset && i < _choiceScrollOffset + VisibleChoiceCount)
+                            _cursorIndex = i;
+                        skip = true;
+                        break;
                     }
                 }
                 if (skip)
