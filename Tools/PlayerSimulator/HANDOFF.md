@@ -1,3 +1,11 @@
+# Campaign 2 · C2.43 · First Phase 4 study closed
+
+**Stop for Steven’s independent review.** [Results and evidence](Docs/Phase-4-First-Results.md) supersede the earlier release instructions. `c2-p4-first-v1` closed automatically at 06:33:48.811 UTC on 24 December 2026. Both subscription checks and all five isolation launches passed. In the artificial pilot the updater referred to three nonexistent memories. The frozen state guard refused the first reference. Two receipts, 5,960 known tokens, no outstanding requests, $0 API and additional credits. Zero remaining attempts. No autonomous life began, so neither a gameplay narrative nor a behavioral comparison is available.
+
+Keep enrolled release `1accfec2048c19b76b8088019b74bdb0386c2705`, both registered documents, private data, protected saves and the closed assignment ledger intact. To reproduce the failure on the collection Mac run `.local/astra-auth/bin/python3 -I -B Review/phase4_first.py --offline` here. The display of `pilot` in status denotes the halted stage. Never resume this grant. A later separately reviewed version should restrict the update format to the slots actually supplied. No changes to that interface have been made.
+
+## Historical handoffs
+
 # Campaign 2 · C2.42 · c2-p4-first-v1 release
 
 Read the [operating supplement](Docs/Phase-4-First-Protocol.md) with the [approved plan](Docs/Phase-4-Live-Plan.md). The scoped runner, eligibility checks, pilot, first-person memory loop, replay and reporting adapter are ready for the single grant. This revision precedes enrollment. Consult the private status before any operation. Never repeat a stage or a spent request. Once enrolled, leave the entire source fingerprint and both protocol documents intact. Stop at closure. A preliminary report uses only the released neutral cards for that life.

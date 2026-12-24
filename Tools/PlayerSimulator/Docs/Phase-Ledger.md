@@ -1,3 +1,16 @@
+# Campaign 2 · C2.43 · First study · Closed during pilot
+
+24 December 2026. [Closeout and offline reproduction](Phase-4-First-Results.md). Enrolled `1accfec20`, verified identity and aggregate journal heads at closure. Elapsed 1,000.554 seconds. No further live work.
+
+| Criterion | Result |
+|---|---|
+| Registered session and compatible model | Pass, automatic renewal and reuse across two checks |
+| New baseline isolation and retirement | Pass, two products, five launches, three cold returns, 645 post-exit samples, 10 disposable items retired and archive reverified |
+| Two-role compatibility | Action accepted, update refused at state application. The format allowed slots 1–3 when there were none |
+| Grant accounting | Closed `infrastructure`, 2 spent, 298 unfilled, 0 remaining, 0 unknown, 5,960 known tokens, $0 API and additional credits |
+| Autonomous pair, transfer and frozen comparisons | Unreached. Zero eligible gameplay decisions or reports |
+| Targeted verification | Both new synthetic tests passed, including failed-batch atomicity in A and D. Read-only replay matches the original halt and both receipts. No retry or change to the enrolled player |
+
 # Campaign 2 · C2.42 · First study · Release gate
 
 Verified previous push `4f51117f5`. All 14 focused offline checks pass. Tested the original file bridge and no-key capture with substitutes, rejected premature publication, reproduced the isolated service gap with one skipped update, and verified nine acknowledged intervening taps with three actual fixture replies. Protocol round-trip, roots, limits, Classic selection, new driver and 2,147 pinned source entries checked. The local OCR engine found text on the native chest fixture and none on a two-line artificial image. Grounding remains fallible. Native performance, geometry, matched opportunities and model acceptance are still unproven.

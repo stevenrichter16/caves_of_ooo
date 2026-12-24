@@ -1,5 +1,7 @@
 # Design review · Caves of Ooo · e7eeaf9f8
 
+**Phase 4 evidence boundary.** The [first study on Controls V2](Phase-4-First-Results.md) closed during an artificial pilot. The update format exposed references to absent memories. This simulator finding supplies no new game design evidence. The observations below concern earlier builds.
+
 **Phase 3 closeout.** [All four lives and controlled findings](Campaign-2-Finish-B-Results.md) · [World 2 by decision](Campaign-2-World-2.md). Consider testing whether a cooking reminder stays useful in inventory, whether a direct door shortcut primes chest strikes, and whether damage feedback identifies the affected tile. The new controls distinguish deliberate late choices from unintended ones and confirm that C on grass did not pour water. These results do not establish an effect on people.
 
 **Earlier Campaign 2 observations.** The [Starter B field report](Campaign-2-Starter-B-Results.md) covers three chest strikes followed by a successful open, dialogue controls that changed while Astra was choosing, and an already learned book with feedback hidden by inventory. Both lives are exploratory. The [closure record](Campaign-2-B-Audit.md#starter-b-closed) explains the missing controls.

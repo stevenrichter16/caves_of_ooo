@@ -379,3 +379,8 @@ Keep both roles on one monotone roster and expose only selectors to the keyboard
 ## C2.42 · One common start, two isolated players
 
 Use the standalone game's first new Classic seed and independently continue that verified parent once in each new player domain. Do not reseed the unsaved brains for free play. The primary comparison is descriptive. Keep the later native witness and the eligibility of arranged contrasts independent from those two lives. Publish only exit-verified public cards during collection. Seal the complete presentation and input chain before formal joins. See the [frozen supplement](Phase-4-First-Protocol.md).
+
+
+## C2.43 · Separate transport completion from applied memory
+
+The [first pilot](Phase-4-First-Results.md) yielded two valid service receipts. Its second response named slots that did not exist. Count both attempts, preserve the refusal and leave the state unchanged. Keep the enrolled parser and all stops frozen. Verify the actual refusal with a separate read-only reader. No gameplay evidence exists. A successor should bind allowed operation types and positive slot numbers to the exact ordered recollections that were supplied. A declared maximum alone leaves invalid references available. This recommendation awaits review.

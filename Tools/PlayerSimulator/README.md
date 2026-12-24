@@ -1,5 +1,18 @@
 # Caves of Ooo player simulator
 
+## Campaign 2 · C2.43 · First Phase 4 study closed
+
+[Results, accounting and review recommendation](Docs/Phase-4-First-Results.md) · [handoff](HANDOFF.md). Five isolation launches passed. The first artificial pilot update referenced absent memories. The grant closed before gameplay. All live instructions below are historical. **No active authorization.**
+
+Run the synthetic regression here with the existing environment. The final two read-only commands require the original private collection on the Mac. A successful incident check means the recorded rejection was reproduced.
+
+```sh
+. .local/astra-auth/bin/activate
+python3 -B -m unittest discover -s tests -p 'test_phase4_first_close.py' -v
+python3 -I -B run_phase4_live.py status --study c2-p4-first-v1
+python3 -I -B Review/phase4_first.py --offline
+```
+
 ## Campaign 2 · C2.42 · Scoped first study release
 
 See [the grant, execution order and exclusion rules](Docs/Phase-4-First-Protocol.md). From this directory use the existing registered simulator environment. Keep the private recording on the collection machine. These commands do not launch Unity or contact the provider.
