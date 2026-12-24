@@ -1,3 +1,11 @@
+# Campaign 2 · C2.28 · World 2 play and sealed first reading
+
+The [two World 2 playthroughs](Docs/Campaign-2-World-2.md) cover 200 delivered decisions. Full reached the fire, then read two books. Limited opened a door, struck the same chest twice and damaged different vine walls. They reached 58 and 52 distinct squares. The original witness evidence excludes an attention estimate. The first reading and joined measurements are sealed.
+
+Use the offline reviewer and check the control tables before the Phase 3 decision. No new collection or Phase 3.5 work. Preserve the original crop scores alongside the display-name correction. The game calls CandyCarrot gladroot.
+
+[Protocol and commands](Docs/Campaign-2-Finish-B-Audit.md) · [Ledger](Docs/Phase-Ledger.md). Earlier handoffs below retain the status at each earlier checkpoint.
+
 # Campaign 2 · C2.27 · Starter B collection closed with both World 2 lives
 
 Both new 100-decision lives and 62 fixed responses completed on the renewed subscription. The original World 1 replay diverged at decision 51. The three controlled habit settings failed exact matching. The completion grant closed with 262 successes, 66 excluded positions, 741,564 known tokens and $0 API spending. Across both B grants 432 of 433 attempts succeeded. The one failure remains spent and has unknown usage.

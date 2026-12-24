@@ -74,3 +74,31 @@ Both cases yielded four distinct pairs. The direction manipulation changed 1,743
 The registered image command used `--direction 959,720,1184,779 --context 18,182,928,506`. All 62 positions qualified. Sixteen silent choices were sealed before sixteen change responses. Thirty crop identifications followed. All twelve remaining starts were available but unmatched. No habit request was sent. The final count is 262 successful calls and 66 exclusions.
 
 The closed collection replayed with digest `9e030e1bdb609b4dfed9d3893bc7dbce6a1758439c269882a55a2938a4da3188`, 57 launches, 513 physical actions including scripts and all 13 exports retired. After closure, incorporated the documentation-only remote advance through `0b3451661b56a156cfe56b64dcdae98cbbc3b446` by fast-forward. Phase 3.5 has not started.
+
+## C2.28 · Visible reading and joined consequences
+
+On 24 December the complete replay passed before publication. The first two private pages were sealed at 00:25 UTC. I read the presented frames and delivered inputs at all 200 steps, including native-size details, then recorded 13 observations for one recording and 14 for the other. This was an informed reading by the builder. I knew the prompt, earlier paths and arranged settings. The pixel treatment can be recognizable even when identifiers are anonymous.
+
+I coded the 46 shuffled answers before joining any assignment. Eight explicit reports of a newly available option counted as onset. Eight explicit statements that nothing had changed counted as persistence. Three of those referred to the same five ready abilities. That is weaker than recognizing the specific persistent interaction. I counted a seed as initial planting, a seedling or sprout as stage 1 and ripe as standing maturity. “Cannot tell” is an abstention. I normalized spacing and case, the suffix “crop”, and one single-vowel spelling of Marlroot. The permitted list lacks gladroot, so I coded it as other before checking the source. No answer was changed on seeing the expected label.
+
+The observation seal preceded the join. The game's [original item definitions](https://github.com/stevenrichter16/caves_of_ooo/blob/e7eeaf9f8b47b130c1f19697be3c66efb5d3509d/Assets/Resources/Content/Blueprints/Objects.json#L7841-L7849) and the actual presentations show that the internal CandyCarrotCrop renders as gladroot crop. The name appeared twice in Focus and twice in Examine. The [supplement](../Review/finish-b.py) reports the frozen result and a separate interpretation of those four records using displayed names. No modification of labels, evidence or registered evaluator. All retrospective image comparisons keep original matching decisions intact.
+
+| Private artifact | SHA-256 |
+|---|---|
+| `records/visible.html` | `ce2e9a5c290ef9d2748c5f5efc673f0cd9b987377b646b2eafdeef5793156e51` |
+| `records/answers.html` | `cbe325436ed93d3cce6eaa40c4d3fb37b9de2e0a846bd5684dffcf2b27ac0cc8` |
+| `seals/observations.json` | `f5e016c1591960439d12719c11c8089a2e6c0095d959d7bf9e686edbbfe0355b` |
+| `records/joined.html` | `b930d4f279af990c00b7de33cf60b214265d422095d8252cdc6a5975d40dd7b1` |
+| `records/metrics.json` | `d6d674df996ffe93e32f21ab2f0ca636f3a0d67fee7040e5b0b9d508846b2995` |
+| `records/report.md` | `f364f71807846d3325cb7134ec1f82152979ef9a74d41f2095197608c76a41a9` |
+
+Review head `0f3b3396387eefc1b8367af85315b2804ee392546a661d3f7a1a79b496f245c0`. Root `~/coo-verification/c2-f`. For independent grading, start with the first two pages only. Do not attempt to publish another reading into the closed records. [World 2](Campaign-2-World-2.md) explains how to locate a decision including the original, last private sample, selected key and result.
+
+The remaining commands in this section only read the archive. Use the same Python environment. The full check reconstructs the collection and every publication. The two small supplements use the exact verified archive and do not substitute for the full reader.
+
+```sh
+python3 -I -B run_finish_b.py verify --offline
+python3 -I -B Review/check-build-recovery.py --offline
+python3 -I -B Review/finish-b.py --offline
+python3 -I -B run_finish_b.py report --offline
+```

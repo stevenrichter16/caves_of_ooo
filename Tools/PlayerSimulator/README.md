@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.28 · World 2 play and sealed first reading
+
+Read [the World 2 playthroughs](Docs/Campaign-2-World-2.md) after opening the local anonymous playback. `python3 -I -B Review/finish-b.py --offline` reproduces the movement, pixel and display-name tables from the sealed join on the recording Mac. Keep the original scores.
+
 ### C2.27 · Starter B collection closed with both World 2 lives
 
 The completion grant is closed. Run `python3 -I -B run_finish_b.py verify --offline` and `python3 -I -B Review/check-build-recovery.py --offline` in the recording environment. See the [completion record](Docs/Campaign-2-Finish-B-Audit.md) for the one approved exception. Earlier launch commands are historical only.

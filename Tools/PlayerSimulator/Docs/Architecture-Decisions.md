@@ -315,3 +315,7 @@ Verify the old parent and witnesses under their original locks. Replay W1’s 69
 ## C2.27 · Starter B collection closed with both World 2 lives
 
 One interrupted Unity build could be finished before first use because Steven authorized independent proof for that exact event. Bind the recovery to the interrupted journal prefix, unlaunched products, original marker, source, original deadline and zero-use interval. Keep the numeric status unknown. Preserve the exact implementation as text and verify the retained evidence separately. This decision gives no authority to complete an interrupted game exit or infer a missing action.
+
+## C2.28 · World 2 play and sealed first reading
+
+Keep the first reading immutable even when the internal answer vocabulary omits a valid public name. A separate post-review calculation changes only the four answers that match the displayed gladroot label. Check repeated actions against visible panels, target geometry and actual movement. Do not reuse converged later frames as opening proofs.
