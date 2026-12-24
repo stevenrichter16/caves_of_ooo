@@ -454,6 +454,72 @@ namespace CavesOfOoo.Tests
                 f.Invalidate(f.Worker); f.Advance(1000); Assert.AreEqual(ready ? 1 : 0, f.Finished.Contents.Count);
             }
         }
+        [TestCase("ClaspbeanPulp", true)]
+        [TestCase("ClaspbeanPulp", false)]
+        [TestCase("SootrootPulp", true)]
+        public void DisturbingPaidIngredientsAccountsForEveryPieceAndExplainsTheInterruption(string extra, bool local)
+        {
+            var before = MessageLog.GetAllEntries();
+            var notices = MessageLog.GetPendingAnnouncementsSnapshot();
+            int flash = MessageLog.FlashStamp, serial = MessageLog.NextSerialValue;
+            try
+            {
+                using var f = new ConnectedKitchenFixture();
+                var authored = f.Factory.CreateEntity("ConnectedKitchenEscrow");
+                var tray = authored.GetPart<ContainerPart>();
+                var label = f.Pan.GetPart<ExaminablePart>();
+                if (local)
+                    label.Text = f.Factory.CreateEntity("ConnectedBatchPan").GetPart<ExaminablePart>().Text;
+                f.Stored.Locked = tray.Locked;
+                f.Stored.MaxItems = tray.MaxItems;
+                Assert.True(f.Start());
+                var pan = f.Zone.GetEntityCell(f.Pan);
+                Assert.True(f.Zone.MoveEntity(f.Player, 11, 9));
+                var added = f.Give(extra, 1);
+                var put = InventorySystem.ExecuteCommand(new PutInContainerCommand(f.Escrow, added), f.Player, f.Zone);
+                Assert.True(put.Success, put.ErrorMessage);
+                Assert.AreEqual("Working", f.State);
+                if (!local) Assert.True(f.Zone.MoveEntity(f.Player, 40, 10));
+                pan.IsVisible = local;
+                MessageLog.Clear();
+                f.Advance(10);
+                f.Advance(120);
+                Assert.AreEqual("Idle", f.State);
+                Assert.AreEqual(8, TradeSystem.GetDrams(f.Player));
+                Assert.IsEmpty(f.Finished.Contents);
+                int Ground(string id) => pan.Objects.Where(e => e.BlueprintName == id)
+                    .Sum(e => e.GetPart<StackerPart>()?.StackCount ?? 1);
+                bool merged = extra == "ClaspbeanPulp";
+                Assert.AreEqual(2, Ground("Emberwheat"));
+                Assert.AreEqual(merged ? 2 : 1, Ground("ClaspbeanPulp"));
+                Assert.AreEqual(merged ? 0 : 1, f.Stored.Contents.Count);
+                if (!merged) Assert.AreSame(added, f.Stored.Contents.Single());
+                var batch = (KitchenBatchPart)f.Batch;
+                string history = batch.DescribeState(default);
+                Assert.That(history, Does.Contain("tied ingredients changed").And.Contain("fee").And.Contain("pan"));
+                Assert.AreEqual(local ? 1 : 0, MessageLog.GetMessages().Count(s => s.Contains("tied ingredients changed")));
+                StringAssert.Contains(local ? "Free toast" : "public oven", history);
+                var text = authored.GetPart<ExaminablePart>();
+                string advice = text.GetDescriptionText();
+                StringAssert.Contains("Adding", advice);
+                text.Text = "The cook ties each paid batch into this tray. Taking or destroying an ingredient cancels that batch; only its surviving ingredients can be recovered.";
+                Assert.AreEqual(advice, text.GetDescriptionText());
+                StringAssert.Contains("Taking", text.Text);
+                text.Text = "A tray I repaired.";
+                Assert.AreEqual(text.Text, text.GetDescriptionText());
+                if (!merged) Assert.True(f.Stored.RemoveItem(added));
+                Assert.True(f.Zone.MoveEntity(f.Player, 9, 10));
+                f.Give("Emberwheat", 2);
+                f.Give("ClaspbeanPulp", 1);
+                Assert.True(f.Start());
+                StringAssert.DoesNotContain("tied ingredients changed", batch.DescribeState(default));
+                f.Advance(120);
+                Assert.AreEqual("Ready", f.State);
+                Assert.AreEqual(6, TradeSystem.GetDrams(f.Player));
+            }
+            finally { MessageLog.Restore(before, notices, flash, serial); }
+        }
+
         [Test] public void MissingCommittedInputCancelsWithoutReplacingTheStolenUnit()
         {
             using (var f = new ConnectedKitchenFixture())

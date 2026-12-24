@@ -88,6 +88,9 @@ namespace CavesOfOoo.Core
             if (owner?.BlueprintName == "ConnectedReserveTray" && owner.GetPart<ExaminablePart>() == this
                 && Text == "Two cord loops match the keeper's tied beds. Nella reserves these plants and this tray for gathering partners. Ask her before taking from them. The four open crop beds remain public.")
                 return "Two cord loops match the ties on Nella's beds. Gathering partners may take from both the beds and the tray.";
+            if (owner?.BlueprintName == "ConnectedKitchenEscrow" && owner.GetPart<ExaminablePart>() == this
+                && Text == "The cook ties each paid batch into this tray. Taking or destroying an ingredient cancels that batch; only its surviving ingredients can be recovered.")
+                return "The cook ties each paid batch into this tray. Adding, taking or destroying ingredients can stop the meal. The cook keeps the fee. Look on the pan for what remains.";
             if (owner?.HasTag("MeatCurer") == true && Text == "A regular customer of the local exchange.")
                 return "The curer dries one strip at a time for the shop.";
             if (RabbitWorkReadout.IsPen(owner) && Text == "Tended by the meat curer.")

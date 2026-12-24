@@ -24,7 +24,7 @@ namespace CavesOfOoo.Core
             var examine = ParentEntity?.GetPart<ExaminablePart>();
             if (State == "Idle" && examine != null && examine.ParentEntity == ParentEntity
                 && (examine.Text == BrokenPanDescription || examine.Text == FormerBrokenPanDescription))
-                return "Wrapped meal: heal 3d4 and stop ordinary bleeding in one action. Free toast gives more healing (6d4 over two servings) and leaves you the pulp.";
+                return InterruptionNotice() + "Wrapped meal: heal 3d4 and stop ordinary bleeding in one action. Free toast gives more healing (6d4 over two servings) and leaves you the pulp.";
             return Describe();
         }
         public bool OwnsInventoryReceipt(string command) => command == StartCommand && ParentEntity?.GetPart<KitchenBatchPart>() == this;
@@ -607,13 +607,34 @@ namespace CavesOfOoo.Core
             if (invalidating == Pickup) { ReleaseOne(tx, zone, meal); ResetJob(); }
             tx.AfterCommit(() => Changed(zone, "KitchenBatchReady")); return true;
         }
+        // Cancel records the interruption on the idle pan until another order starts.
+        string InterruptionNotice()
+        {
+            if (State != "Idle") return "";
+            string reason = BlockedReason switch
+            {
+                "escrow-altered" => "The last meal stopped because the tied ingredients changed.",
+                "work-interrupted" => "Work on the last meal was interrupted.",
+                _ => null
+            };
+            return reason == null ? "" : reason + " The cook kept the fee. Check the pan for what remains. ";
+        }
+
         void Cancel(InventoryTransaction tx, Zone zone, string reason)
         {
             EnlistState(tx);
+            var customer = Commissioner;
             var survivors = Inputs?.Distinct().ToArray() ?? Array.Empty<Entity>();
             ResetJob(); // Resolve before ground publication can expose salvage.
             foreach (var item in survivors) ReleaseOne(tx, zone, item);
-            BlockedReason = reason; tx.AfterCommit(() => Changed(zone, "KitchenBatchCancelled"));
+            BlockedReason = reason;
+            tx.AfterCommit(() =>
+            {
+                Changed(zone, "KitchenBatchCancelled");
+                if (customer?.HasTag("Player") == true && customer.SpatialZone == zone
+                    && SettlementRuntime.ActiveZone == zone && MessageLog.CanObserve(ParentEntity))
+                    MessageLog.Add(InterruptionNotice().TrimEnd());
+            });
         }
         void ReleaseOne(InventoryTransaction tx, Zone zone, Entity item)
         {
@@ -655,7 +676,7 @@ namespace CavesOfOoo.Core
             if (State == "Working") return string.IsNullOrEmpty(BlockedReason)
                 ? "A paid meal is covered on the pan. Ready in " + Math.Max(0L, (long)DueTick - WorldClock.CurrentTick) + " world ticks."
                 : "The paid meal is waiting: " + BlockedReason.Replace('-', ' ') + ". Its remaining ingredients are held here.";
-            return "Prepare a wrapped field meal: two emberwheat, one claspbean pulp and two drams. It takes 120 world ticks. Eat it in one action to heal 3d4 and stop ordinary bleeding. Freely toasting the two grains gives more healing, with the claspbean left as a separate treatment. Interrupted work returns remaining ingredients, but not the fee. The public oven remains free.";
+            return InterruptionNotice() + "Prepare a wrapped field meal: two emberwheat, one claspbean pulp and two drams. It takes 120 world ticks. Eat it in one action to heal 3d4 and stop ordinary bleeding. Freely toasting the two grains gives more healing, with the claspbean left as a separate treatment. Interrupted work returns remaining ingredients, but not the fee. The public oven remains free.";
         }
     }
 }

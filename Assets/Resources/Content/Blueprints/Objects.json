@@ -61616,7 +61616,7 @@
           "Params": [
             {
               "Key": "Description",
-              "Value": "The cook ties each paid batch into this tray. Taking or destroying an ingredient cancels that batch; only its surviving ingredients can be recovered."
+              "Value": "The cook ties each paid batch into this tray. Adding, taking or destroying ingredients can stop the meal. The cook keeps the fee. Look on the pan for what remains."
             }
           ]
         },
