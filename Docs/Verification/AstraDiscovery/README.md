@@ -20,6 +20,8 @@ These are cases. A player can be prompted by the game, rediscover a clue, misrea
 
 **One completed story.** A wondered about burying Brinna at 49, left a labeled body and berries, and found a graveyard thousands of inputs later. A traveled back for [the same body](Histories.md#revisiting-an-old-intention), carried it to Tally and left berries with it at 5313. The player chose the whole project. This is a reason to protect persistence and ordinary storage, including the ability to leave something beside a body.
 
+**A belief that proved wrong.** B marked two rental daggers, one green and one gold. B expected the marks to vanish on the next rental. Both came back. That surprise led to a [trade experiment across two towns](Histories.md#a-dagger-that-traveled), a modified weapon and a loan repaid after firing it from a launcher. Individual item identity made the discovery possible. It is a reason to protect the connections among shops, crafting, rentals and combat.
+
 ## Games
 
 | Use | Exact game source |

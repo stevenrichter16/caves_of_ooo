@@ -132,6 +132,22 @@ B wanted to see how far fire could travel along vine walls. After the room caugh
 
 **Testing the same idea somewhere else.** Two hundred inputs later B examined a fire trap (4804) and proposed using it to light another fire. With a campfire just south of the trap, B saw 43/43 HP and 45% moisture (4814). Both candidate fuels were unavailable. B stepped on the trap. At 4832 the explorer had 34 HP, was burning and had dried off. The campfire caught fire, smoldered, charred and went out in the same log. The prediction about the other object was useful, the prediction about personal safety failed. That is quite different from mindlessly stepping on a trap. The route from the burst to the campfire could include heat from the burning traveler. We should vary that before assigning a direct cause.
 
+### An electrical puzzle
+
+At a copper line running into the bog, B tried a dose on the skin (5063–5087, two shocks of 2), then spark-root on the bog (5103, 35/43 HP on the pipe immediately north). Next B went to the far end, threw a cold electrical mixture back and compared two pipes in Look. One was frozen, one was not. Both carried charge (5137–5143).
+
+B predicted a delayed hit five cells away and waited at (31,16). At 5156, fifty ticks later, B still had 35 HP. Even wetting the character and walking back to (31,21) left HP unchanged (5169–5177). B concluded the shock had probably dissipated. On a later trip the alternating reports of charge were still there (6673–6692). Maps may pause while away. This does not show continuous conduction throughout the intervening journey. It does pose two testable questions. Does the fixture keep passing a pulse in circles? Does a charged object mean the ground is dangerous?
+
+### A dagger that traveled
+
+Before taking a second rental, B expected that two identical daggers would be interchangeable. A personal mark should vanish on returning and renting again (5764). Green had come from Quillhold. Gold came from the Salt-Vault. B returned both at the Salt-Vault for seven ink each (5789). Back came green first, then gold (5793–5808). A further attempt found an empty rack. B returned both again at 5822.
+
+**A corrected theory produced a new plan.** Buy the green dagger for ordinary currency, change it, take it back to Quillhold and sell it. If the rack is empty, can the player rent the modified dagger? The purchase cost 54 drams (5834). B quenched the blade (5967–5977) and even tried it as ammunition (6334–6344). Before returning to Quillhold, B predicted the rack there would still be empty (6464). It was (6501).
+
+At 6511 B sold green for 16 drams. At 6519 it was on offer for 14 ink, still quenched, with both Stoneskin and Confusion listed. B rented it (6520), fired it (6537), found no loan available to return (6542), picked it up (6547) and tracked Tovren down for a seven-ink return (6622–6625).
+
+The two markings were B's own way to test identity. Independently, the private inventory receipts distinguish both items and show the same green dagger at each reacquisition. No particular sale price, combat benefit or general rule for lost loans follows. Protect this interaction. A simplified rental counter could satisfy an ordinary buy-and-return test and erase the entire experiment.
+
 ### A keeper's request
 
 B wanted to show a book without handing it over and tested what happened when the register was in a satchel (7164, 7448–7495). The Indexer acknowledged the cover when B brought the register out. The player then read an oath about the importance of refusal and wanted to say no to both claimants (7574). B left a copy beside the register and closed the room. Two drops in the log, turning the key from outside, a sealed door and the completed quest are visible at 7875–7876. The journal explicitly names resealing as a valid choice and suggests reporting back. Leaving the oath as an explanation to the next person was B's own contribution.
@@ -202,6 +218,26 @@ In the [earlier campaign](https://github.com/stevenrichter16/caves_of_ooo/blob/6
 
 C reconsidered. A sorting frame in Posy gave the bottle another use (6793). With other means of intervention still on hand, C donated it and three other items (6808–6815). Two colors were left. Would naming a bandage Blue work? C tried it and reported the sorters still saw the original color (6836–6842). The fate of the bottle matters when counting actual experiments.
 
+### A pamphlet on the floor
+
+In Marrowstye, C accepted The Disused Wing (8135). The journal showed two optional lines, reading a pamphlet and taking cards to the Salt-Vault. C read the pamphlet from the ground with R at 8243, paged through it and checked the journal (8248). It still asked for a reading. C picked the pamphlet up, read it again and found the report available (8265). The account C volunteered credited progress to the second sequence and expressed an intention to look for the cards.
+
+The clock stayed at 42983 through reading, paging and the first journal check. The next sequence included a pickup. It advanced to 42993 before any reading from the pack, and stayed there through the second journal check. The one-read comparison in a separate test isolates this distinction. The apparent lesson was especially unfortunate for a text which asks to be left for its next reader.
+
+### Through the same gate
+
+Doreth offered a detailed plan for containing the growth (8141). Get timber, repair the escape gate, draw the growth into holding, close the transfer gate and escape through the repaired gate. The maintenance copy also describes the straight lash and the pause that follows it. C wanted a solution with no harm to Reth. The document distinguishes the dead cartwright from the growth moving his body.
+
+C took the bracing timber at 8402, went the long way round, repaired the service gate (8424), entered and closed it **before** opening the transfer gate (8429–8434). At 8441 the log showed a missed lash and a pause for recovery. With the growth in the holding room, C proposed vaulting during that pause. Instead of escaping through the service exit, C vaulted from (31,18) **back through the transfer gate** to (29,18), then closed it from the other side. The final view (8448) showed 46/46 HP, a closed gate and one turn left of Vault Poise. C then explored the gallery and supplied food to a cabinet.
+
+That is a useful variation on explicit instructions. The player supplied the particular timing and escape, and made a physical test of it. The room went out of sight as the gate closed. We have evidence for an immediate enclosure, no attack by C during the maneuver and no injury to C. We have no proof of permanent containment, a cure or a change to the public quest from this act.
+
+### Reading the slate
+
+Although the journal already said to report, C sought the missing cards in the Salt-Vault. C considered whether they might be recorded without a physical item (8662–8678). Teodra Halm offered a different errand. C saw no handover about those cards (8880–8902). C went to Wellmeet to find the last words of a traveler.
+
+R opened a lodging slate at 8926. At 8928 the words were in the log, work still open, clock at 48734. C tried to walk into the slate. At 8936, after a successful diagonal step to (35,8), the clock read 48743 and the journal asked for a report. This time C explicitly noticed the progress following movement. There was no pickup and no second reading. Teodra paid 30 drams at 9052. Doreth paid 15 for the earlier pamphlet at 9094. Neither payment required the second delivery. A game can teach its scheduling rules. That is a less interesting puzzle than what to do with the testimony.
+
 ## D · Trying unusual means
 
 ### Fire and food
@@ -227,3 +263,15 @@ An idea that did less well was tempting a magpie with loose glow-quartz (1000–
 ### When the barrel was the fire
 
 D returned to the cellar, vaulted past a dog and collected four sheaves (1174–1185). By 1199 the plan was to bring ingredients for two meals. At 1215, D found cooking available on a nearly burnt-out barrel and decided to toast one spare, saving at least two. The action showed a quantity of four. At 1216 **all four** became toast and the barrel burnt out. D decided to go looking for more wheat. The generalization about fire held. The surprise concerned quantity. The first experiment at 243 had only one sheaf, so it couldn't have taught this distinction.
+
+### Putting in more than the cook asked for
+
+With two new sheaves, D paid for a meal (1279, 121 → 119 drams). The pan had warned against disturbing the tied ingredients. Would an extra helping spoil the order or leave a surplus? D put in one more claspbean pulp (1283–1285). At 5110 ticks there were two portions of each ingredient in the tray. Ten ticks later they were on the pan's square. D picked up all four portions (1301). The examined pan offered ordinary instructions (1304). No visible answer explained the interruption.
+
+D paid another two drams (1311), went to tend crops and came back to a finished meal (1349). At tick 5260 the parcel entered the pack (1350). Having taken 120 ticks as about twelve walking turns, D had successfully fitted another task into the wait. The lost fee mattered. There was no need to undo the experiment.
+
+### Two snakes and a later visit
+
+A sari-snake struck the Gleaners' well steward twice. D cast Calm to stop the attacks (2208–2210). D reported that the warden could still attack. At a second fight in Sill, it was Yevven Mosswick, the well-keeper, who needed help. D cast Calm again (2269). With the warden beside the snake, D wanted to stun it. At 2280 Arc Bolt broke the truce, dealt 3, electrified the snake and cost it its action. Rowan landed another blow. Yevven survived with 10/20 HP (2293). Someone helping an injured stranger can have a reason to break their own truce. No comparison establishes whether either intervention was essential.
+
+D initially thought there was nothing suitable to pour. Later, after finding two healing tonics in the pack, D made a plan to come back and throw one. A new hatchet occupied the interval. At 2492 Yevven was still at 10/20. D chose the ground northeast of the patient before opening the preview. From (38,8) this meant throwing southwest to (37,9). At 2508 both the traveler and Yevven appeared in the preview. At 2509 the log named Yevven, 10 HP restored, two recipients. The traveler was at full health. That is another independent route to the healing splash. Here the first idea was pouring.
