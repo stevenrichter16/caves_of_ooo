@@ -47,6 +47,89 @@ namespace CavesOfOoo.Tests
             e.SetTag("Solid"); e.SetTag("Wall"); e.AddPart(new PhysicsPart());
             Assert.True(Zone.AddEntity(e, x, y)); return e;
         }
+        // Hold the recipe, target, geometry and input fixed. Change only the
+        // next opportunity to act. Exercise a real brew and throw, then ask
+        // the scheduler which statuses the next player action can spend.
+        [TestCase(500, false, false)]
+        [TestCase(0, false, true)]
+        [TestCase(100, false, false)]
+        [TestCase(100, true, true)]
+        public void FireAndWaterFlaskDependsOnWhoActsNext(int snakeEnergy, bool rested, bool expectPair)
+        {
+            const BindingFlags flags = BindingFlags.Static | BindingFlags.NonPublic;
+            var reactions = typeof(MaterialReactionResolver).GetField("_reactions", flags);
+            var initialized = typeof(MaterialReactionResolver).GetField("_initialized", flags);
+            var previous = new List<MaterialReactionBlueprint>((List<MaterialReactionBlueprint>)reactions.GetValue(null));
+            bool ready = MaterialReactionResolver.IsInitialized;
+            try
+            {
+                string data = Path.Combine(UnityEngine.Application.dataPath, "Resources/Content/Data");
+                MaterialReactionResolver.InitializeFromJsonSources(
+                    Directory.GetFiles(Path.Combine(data, "MaterialReactions"), "*.json")
+                        .OrderBy(p => p, StringComparer.Ordinal).Select(File.ReadAllText));
+                BrewRuleRegistry.InitializeFromJson(File.ReadAllText(Path.Combine(data, "Alchemy/BrewRules.json")));
+                ResonanceSystem.Initialize(File.ReadAllText(Path.Combine(data, "Resonance/Resonance.json")));
+                foreach (var cell in Zone.Cells) cell.IsVisible = cell.Explored = true;
+                var snake = Place("SariSnake", 12, 10);
+                Carry("TonicFlask");
+                var ingredients = new[] { Carry("BlastcapSpore"), Carry("EmberFruit"), Carry("BogSap") };
+                Assert.True(BrewingService.TryBrew(Actor, Factory, ingredients, out var flask, out _, out string reason), reason);
+                string recipe = flask.GetPart<BrewItemPart>().EffectsRaw;
+                StringAssert.Contains("Burning:1", recipe);
+                StringAssert.Contains("Poison:", recipe);
+                StringAssert.Contains("Wet:", recipe);
+
+                var rite = new Rites_RenderedSteam();
+                Actor.GetPart<SkillsPart>().AddSkill(rite);
+                var ink = Carry("RenderedSteamGrimoire").GetPart<GrimoireChargePart>();
+                if (rested) Assert.True(Actor.ApplyEffect(new WellRestedEffect()));
+                // At tick 91 a rested traveler at 110 speed can have earned
+                // 10010 energy and used 9000. A 100-speed target has 100 left.
+                Clock.RestoreSavedState(91, true, Actor, new List<TurnManager.SavedTurnEntry>
+                {
+                    new TurnManager.SavedTurnEntry { Entity = Actor, Energy = TurnManager.ActionThreshold + (rested ? 10 : 0) },
+                    new TurnManager.SavedTurnEntry { Entity = snake, Energy = snakeEnergy }
+                });
+                var cmd = new ThrowItemCommand(flask, ThrowIntent.AtEntity(snake, 12, 10), new Random(17));
+                Assert.True(InventorySystem.ExecuteCommand(cmd, Actor, Zone).ActionCommitted);
+                Assert.False(Pack.Contains(flask));
+                Assert.True(snake.HasEffect<PoisonedEffect>());
+                Assert.True(snake.HasEffect<BurningEffect>());
+                Assert.True(snake.HasEffect<WetEffect>());
+                Clock.EndTurn(Actor, Zone);
+                Assert.AreSame(Actor, Clock.ProcessUntilPlayerTurn());
+
+                var marks = ResonanceSystem.Preview(snake, rite.Element, rite.Slots);
+                string detail = recipe + " next decision at " + Clock.TickCount + ", spend "
+                    + string.Join(",", marks.Consumed) + ", keep " + string.Join(",", marks.Declined);
+                TestContext.WriteLine(detail);
+                Assert.AreEqual(expectPair, marks.Consumed.Contains("Wet") && marks.Consumed.Contains("Burning"), detail);
+                Assert.AreEqual(!expectPair, snake.HasEffect<SteamEffect>(), detail);
+                int initialInk = ink.Charges;
+                string read = (string)AbilityClarityTestSupport.Query("RitePreviewBuilder", "Build",
+                    Actor, Zone, rite.ActivatedAbilityID, 0, 0);
+                StringAssert.Contains(expectPair ? "Spend: Burning, Wet" : "Spend: none", read);
+                Assert.AreEqual(initialInk, ink.Charges);
+                MessageLog.Clear();
+                Assert.True(rite.Cast(Zone, Zone.GetEntityCell(Actor)), detail);
+                Assert.AreEqual(initialInk - 1, ink.Charges);
+                Assert.False(snake.HasEffect<BurningEffect>());
+                Assert.False(snake.HasEffect<WetEffect>());
+                string log = string.Join(" ", MessageLog.GetMessages());
+                TestContext.WriteLine(log);
+                Assert.AreEqual(expectPair, log.Contains("to scalding steam"), log);
+                if (snake.GetStatValue("Hitpoints") > 0)
+                    Assert.AreEqual(expectPair, snake.HasEffect<ConfusedEffect>(), log);
+            }
+            finally
+            {
+                reactions.SetValue(null, previous);
+                initialized.SetValue(null, ready);
+                BrewRuleRegistry.ResetForTests();
+                ResonanceSystem.ResetForTests();
+            }
+        }
+
         [TestCase("WaterTonic")][TestCase("AcidTonic")]
         public void BroadAndFocusedConserveTheSameNineExposureUnits(string blueprint)
         {

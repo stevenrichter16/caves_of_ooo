@@ -28,12 +28,12 @@ namespace CavesOfOoo.Skills
         /// Per-cast scratch state; single-threaded dispatch.</summary>
         private int _detonations;
 
-        private static bool IsPair(ResonanceSystem.Result res)
+        public static bool SpendsPair(ResonanceSystem.Result res)
             => res.Consumed.Contains("Wet") && res.Consumed.Contains("Burning");
 
         protected override int ComputeDamage(ResonanceSystem.Result res)
         {
-            bool pair = IsPair(res);
+            bool pair = SpendsPair(res);
             if (pair) _detonations++;
             float mult = res.Multiplier + (pair ? PAIR_BONUS : 0f);
             return (int)Math.Round(BaseDamage * mult);
@@ -42,7 +42,7 @@ namespace CavesOfOoo.Skills
         protected override void ApplyPayoff(
             Entity target, ResonanceSystem.Result res, Zone zone)
         {
-            if (IsPair(res))
+            if (SpendsPair(res))
                 target.ApplyEffect(new ConfusedEffect(CONFUSE_TURNS), ParentEntity, zone);
         }
 
@@ -52,8 +52,8 @@ namespace CavesOfOoo.Skills
             _detonations = 0;
             return detonations > 0
                 ? caster.GetDisplayName() + "'s rite renders " + detonations
-                  + " body" + (detonations == 1 ? "" : "ies") + " to scalding steam!"
-                : caster.GetDisplayName() + "'s rite hisses — nothing was both soaked and burning.";
+                  + (detonations == 1 ? " body" : " bodies") + " to scalding steam!"
+                : caster.GetDisplayName() + "'s rite hisses. It did not spend Wet and Burning together.";
         }
     }
 }

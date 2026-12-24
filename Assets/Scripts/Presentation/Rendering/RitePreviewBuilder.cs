@@ -45,10 +45,33 @@ namespace CavesOfOoo.Rendering
                     text.Append("; pin: ").Append(result.Consumed.Count * Rites_HangingBolt.PARALYSIS_PER_MARK).Append(" turns of paralysis on a susceptible survivor.");
                 else text.Append("; resonance x").Append(result.Multiplier.ToString("0.##", CultureInfo.InvariantCulture))
                     .Append(" (before this rite's special rules, spell bonuses and resistance).");
+                if (rite is Rites_RenderedSteam)
+                    AppendSteamReading(text, result);
                 text.Append('\n');
             }
             text.Append("\n").Append(AbilityDetailsBuilder.BuildForAbility(caster, abilityId));
             return text.ToString();
+        }
+
+        private static void AppendSteamReading(StringBuilder text, ResonanceSystem.Result marks)
+        {
+            text.Append('\n');
+            if (Rites_RenderedSteam.SpendsPair(marks))
+            {
+                text.Append("Steam bonus ready. Damage multiplier rises to x")
+                    .Append((marks.Multiplier + Rites_RenderedSteam.PAIR_BONUS).ToString("0.##", CultureInfo.InvariantCulture))
+                    .Append(" and a survivor can be confused.");
+                return;
+            }
+
+            text.Append("No steam bonus. ");
+            bool Present(string name) => marks.Consumed.Contains(name) || marks.Declined.Contains(name);
+            if (Present("Wet") && Present("Burning"))
+                text.Append("Both marks are present, but another mark takes a slot.");
+            else if (Present("Steam"))
+                text.Append("Steam cannot replace Wet or Burning.");
+            else
+                text.Append("Spend Wet and Burning together on one target.");
         }
     }
 }

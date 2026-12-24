@@ -28,7 +28,7 @@
           "Name": "Rite of Rendered Steam",
           "Class": "Rites_RenderedSteam",
           "Cost": 1,
-          "Description": "Render the soaked-and-burning to scalding steam within radius 2: 5 fire damage, +150% and Confusion against anything carrying both Wet and Burning. Cooldown 35. Requires grimoire ink.",
+          "Description": "Scald nearby creatures for 5 base fire damage in radius 2. Spending Wet and Burning together on one target adds 1.5 to its damage multiplier and can confuse it. Cooldown 35. Costs 1 ink.",
           "Foreground": "R",
           "Detail": "K"
         },

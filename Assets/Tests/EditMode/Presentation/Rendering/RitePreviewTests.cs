@@ -34,6 +34,46 @@ namespace CavesOfOoo.Tests
             _target.GetPart<StatusEffectsPart>().RemoveEffect(fx => fx is WetEffect);
             StringAssert.Contains("Spend: none", Preview());
         }
+        [TestCase("pair", "Steam bonus ready")]
+        [TestCase("third", "No steam bonus. Both marks are present")]
+        [TestCase("spent", "Steam cannot replace Wet or Burning")]
+        [TestCase("wet", "No steam bonus. Spend Wet and Burning together")]
+        public void RenderedSteamExplainsTheTwoSlotsOnThisVisibleTarget(string state, string expected)
+        {
+            var steam = new Rites_RenderedSteam();
+            _caster.GetPart<SkillsPart>().AddSkill(steam);
+            if (state == "spent")
+            {
+                _target.GetPart<StatusEffectsPart>().RemoveEffect(fx => fx is WetEffect);
+                Assert.True(_target.ApplyEffect(new SteamEffect()));
+            }
+            if (state == "third") Assert.True(_target.ApplyEffect(new FrozenEffect(4)));
+            if (state == "third" || state == "pair")
+                Assert.True(_target.ApplyEffect(new BurningEffect(1, null, new Random(0))));
+            var marks = ResonanceSystem.Preview(_target, steam.Element, steam.Slots);
+            var reading = Preview(0, 0, steam.ActivatedAbilityID);
+            if (state == "third")
+            {
+                CollectionAssert.AreEqual(new[] { "Wet", "Frozen" }, marks.Consumed);
+                CollectionAssert.Contains(marks.Declined, "Burning");
+                Assert.True(steam.Cast(_zone, _zone.GetEntityCell(_caster)));
+                Assert.True(_target.HasEffect<BurningEffect>());
+                Assert.False(_target.HasEffect<ConfusedEffect>());
+                string log = string.Join(" ", MessageLog.GetMessages());
+                StringAssert.DoesNotContain("nothing was both", log);
+                StringAssert.Contains("did not spend Wet and Burning together", log);
+            }
+            else
+            {
+                _target.GetPart<RenderPart>().Visible = false;
+                string hidden = Preview(0, 0, steam.ActivatedAbilityID);
+                StringAssert.DoesNotContain("marked kestrel", hidden);
+                StringAssert.DoesNotContain(expected, hidden);
+                Assert.AreEqual(3, _ink.Charges);
+            }
+            StringAssert.Contains(expected, reading);
+        }
+
         [Test] public void PreviewNeverSpendsResourcesEffectsCooldownHealthOrFx()
         {
             var effects = _target.GetPart<StatusEffectsPart>().GetAllEffects(); var wet = (WetEffect)effects[0];
