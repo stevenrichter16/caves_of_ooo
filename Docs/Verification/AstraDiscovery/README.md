@@ -8,7 +8,7 @@ A direct Astra exploration campaign in Caves of Ooo. The aim is to find places w
 
 | Place in the loop | What happened | What to do |
 | --- | --- | --- |
-| A new use for a learned rule | B wanted to heal a stranger. Selling the tonic left him wounded. Breaking another flask beside him healed him. | Preserve the ability to choose the ground, see the likely recipient and pay the cost. Look for later independent reuse. |
+| A new use for a learned rule | B wanted to heal a stranger. Selling the tonic left him wounded. Breaking another flask beside him healed him. | Preserve the ability to choose the ground, see the likely recipient and pay the cost. B later used it to buy a poisoned warden time in a fight at a different settlement. |
 | A plausible extension | B wondered if a water projectile could help a planted seed. The first attempt went over it. An investigator then found that even a direct splash failed. | Let a real splash buy some growth time. Keep the difference between a short dose, sustained rain and a missed throw. |
 | Feedback that invites a second attempt | A put wood in a campfire and fired a hot bolt at it. Only a torch worked later. | Let Kindle light the coals under the same fuel and safety conditions. Verify what the heat can actually do. |
 | Control learned in one place, dangerous in another | A tried to examine a paid order using the usual key. It started the return. | Keep X for Examine. The separate R action still lets the player cancel. |
@@ -22,3 +22,4 @@ These are cases. A player can be prompted by the game, rediscover a clue, misrea
 | --- | --- |
 | A and B, separate games on the original Controls V2 condition | [6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8) |
 | C, fresh start after the water, porter and hearth changes | [9bcd48563b042677e6f7131478a821fce69890f8](https://github.com/stevenrichter16/caves_of_ooo/commit/9bcd48563b042677e6f7131478a821fce69890f8) |
+| Separate investigator checks for trade, Kindle, a rite, pack shortcuts and frozen travel | [61a1cab74b42a7bf363fd0d0606d20e1b6600b15](https://github.com/stevenrichter16/caves_of_ooo/commit/61a1cab74b42a7bf363fd0d0606d20e1b6600b15) |

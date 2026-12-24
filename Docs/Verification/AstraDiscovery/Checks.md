@@ -37,3 +37,41 @@ Each game revision first passed an A–B–A–B–A isolation exercise in two d
 | Cargo and campfire | 167 | `b651815258d579d5f0ee00e73a7889607f2e94e423cc4dcaaf5a0bbecc3163c4` |
 
 The hashes are locators for the operator. External readers can check the code and EditMode fixtures. The private recordings, screenshots, responses and saves are omitted.
+
+## Second revision · 24 December 2026 UTC
+
+Game [61a1cab74](https://github.com/stevenrichter16/caves_of_ooo/commit/61a1cab74b42a7bf363fd0d0606d20e1b6600b15) includes the first revision. Each line below has a separate commit so that control, feedback, art and mechanical changes can be reviewed independently.
+
+| Observation | Change and test |
+| --- | --- |
+| A's marked copy was hard to recognize after selling it | [Trade captions and details](https://github.com/stevenrichter16/caves_of_ooo/commit/e75e8844f2594161c243c1b67712ca025775d316). Sell and buy back a particular item. Distinguish otherwise identical blades. Keep the actual price and name as the key for previous transactions. |
+| A direct fire bolt hit the tar seep for zero, yet a handheld flame could light a fire here | [Kindle contact](https://github.com/stevenrichter16/caves_of_ooo/commit/0cedf97490a6da8d3b63acd42d4c3387c93dd0d7). Exercise a direct strike on fixed material with and without moisture. Keep the underlying film distinct. |
+| An earlier player had trouble using a wet and burning target for Rendered Steam | [Rite preview and resolution](https://github.com/stevenrichter16/caves_of_ooo/commit/b6ebc0151563d701075075c811d2562b35eb1aaf). Brew the flask from blastcap spore, ember fruit and bog sap. Use the throwing command, the real turn scheduler and the rite. Check a third competing mark separately. |
+| B pressed the printed K for the spear and went up one row | [Pack shortcuts](https://github.com/stevenrichter16/caves_of_ooo/commit/683d676faa1eb948aba7b02601c85a18e035590d). Draw and dispatch the same letters. J and K still move. Make a real deposit with the chosen row and use Enter after the last shortcut. |
+| Inventory icon coverage failed on three items in the base game | [Reuse existing art](https://github.com/stevenrichter16/caves_of_ooo/commit/dfe8894617182742e7577fc8b38c43f09004e9ed). Use a closed door, a wall and a storage box for their corresponding items. Existing atlas pixels are unchanged. The source generator's check verified 382 portable types, 36 storage owners and a fallback. |
+| B could climb to the map while too frozen to move | [Interrupted climbs](https://github.com/stevenrichter16/caves_of_ooo/commit/61a1cab74b42a7bf363fd0d0606d20e1b6600b15). A manual attempt resolves one blocked opportunity. An automatic trip stops. Require a fresh input to leave after thawing. Check map, shortcut, local action and automatic travel. |
+
+### Timing and evidence
+
+The same thrown mixture could yield a normal hit or a pair bonus, depending on which actor moved next. In four constructed schedules the snake could act first with a head start, while a tie or the traveler's Well Rested speed advantage could let the caster act first. A normal hit took 5 HP. The stronger cast took the remaining 14 HP. Reading cost no ink, casting cost one. A separate case had both Wet and Burning present, but a third condition occupied a slot. The rite now explains what it spends. These tests do not estimate how often a player gets the window. No spell power, reaction order or action costs changed.
+
+On the original game the operator drank a frost tonic on the same tile at which a separate crop check had ended. A step attempt did not move the traveler. The climb reached the map with 58% ice still present. Another step failed on the map. A descent returned to the field with 26% ice. Each vertical trip advanced 20 ticks compared with 10 for a step attempt. Full verification passed for the 17 receipts, stream `106a1e8ce74488773980b92ec1107f071738ceae90eac3326f25f00b4e544390`.
+
+### Regression boundary
+
+The broad Unity EditMode run passed 1,293 of 1,297 unique cases across 26 fixtures. There were no skips. Process exit 2. All 28 changed files under Assets matched the inputs. The same four failures also occurred on an isolated copy of [the original game](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8) with no overlays. The case names and assertion messages matched exactly.
+
+- `ComposableMovementPaymentTests.AttackingInPlaceDoesNotAttemptToEscapeAGrip` failed for both values of `rootedToo`. The grip was broken. The preceding check for an escape roll passed.
+- `FlatPixelPropIconsTests.EveryIndexedPropIsARealFixedPropInsideTheAtlas` failed on WovenBasket. `PropsWithApprovedArtOrAnItemIconAreNeverIndexed` found the same nine entries on each game. The separate check for missing inventory art failed on the original and passed on this revision.
+
+The original five-case XML has SHA-256 `10eb9f46e5cee6311350d3c4a5aa17d0042e5e80d25a0c5f014c002bbfd5facf`. The broad run has `25a28078ebfada02137f0aa0fde5c0b98f75bef8fd052406a08fc1600b4d1aaf`. These results cover selected fixtures.
+
+A second, focused selection passed all 292 distinct cases in 11 fixtures with exit 0 and identical asset digests. It includes the four new climbing cases, four long-list input cases, trade, the hearth, inventory art, the rite and actual throwing tests. This selection overlaps the broad run. Its XML hash is `52b572f0807ef647c29559d8fac111ed0abcd08a0e5f111efbd79886afa961c2`. Five more verified isolation launches across two separate saves passed at the new pin, recorded proof `dd6bbb5eb9f7651183a0849617fd354b1c07be78876e86c17d75bd55aeb6fb7f`.
+
+### Native follow-ups on this revision
+
+**Climbing.** An independent Bombardier repeated the first 60 inputs of the crop control, saved and exited. After a cold continuation all 14 saved identity fields matched. An extra C put the operator into direction selection. Eleven untimed taps later, frames 2 and 13 matched on tick 80, position, normal mode, HP, inventory and the other recorded gameplay fields. The rendered pixels differed. This check compares travel outcomes. Drinking the tonic left 90% ice at 100. A step and ascent attempt ended at tick 120 with 68%. A step and descent attempt ended at tick 140 with 47%. Five more climb attempts each cost 10 ticks. At 180 there was 5% ice. At 190 the traveler thawed. The traveler remained on the original field tile throughout, with HP down from 40 to 16 after strikes and bleeding. A new ascent at 200 reached the map. The 63 and 34 receipts passed verification, with respective stream hashes `6904e9a7e0ffeee47377524109424d95b4569c62debcaea3d2f2d43c658aa528` and `cd83335d7f54352c22374d26eb6280d5f5d77749361496a9686577daf810f95b`.
+
+**Trade.** A fresh Stormcaller marked a watering grimoire “Rain on oak” and sold it to a well-keeper. The narrow list abbreviated the mark. The sell question (69), the buyer's copy in trade details (79), the blocked purchase (81) and the funded purchase (91) showed the full mark and the underlying book. The book left the pack for 13 drams. The vendor asked 68. The 5 dram shortfall cleared after selling two dried meats for 6. The marked book was back in the pack at 95 with 1 dram left. Pack rows retained the mark. Pack F1 still uses the ordinary title and description. The transaction log uses the ordinary name. This says nothing about the trader reading or remembering the inscription.
+
+An attempt to follow A underground found ordinary floor at the earlier staircase coordinates on this different seed. Keep the direct tar test in EditMode separate from an in-game sighting. The trade trip passed verification with 157 receipts, stream `e126314573e39cabc0cc69db7f9b4d05029a88364e43377f6ebdd7f21dd5073e`.
