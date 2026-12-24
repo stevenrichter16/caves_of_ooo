@@ -396,6 +396,42 @@ namespace CavesOfOoo.Tests
 
         static bool IsFireLine(string line) => line.StartsWith("Fuel:") || line.StartsWith("Flame remaining:");
 
+        [Test]
+        public void SmolderingWarmsANeighborWithoutPromisingIgnition()
+        {
+            var hearth = Hearth(0, 80);
+            var neighbor = new Entity { ID = "nearby" };
+            var heat = new ThermalPart();
+            neighbor.AddPart(heat);
+            Assert.True(Zone.AddEntity(neighbor, 12, 10));
+            float before = heat.Temperature;
+            var effects = new StatusEffectsPart();
+            hearth.AddPart(effects);
+            var embers = new SmolderingEffect(4);
+            Assert.True(effects.ForceApplyEffect(embers));
+            var turn = GameEvent.New("BeginTakeAction");
+            turn.SetParameter("Zone", (object)Zone);
+            try { embers.OnTurnStart(hearth, turn); }
+            finally { turn.Release(); }
+            Assert.Greater(heat.Temperature, before);
+            Assert.IsNull(hearth.GetEffect<BurningEffect>());
+            StringAssert.Contains("heat to nearby cells for 4 turns", EffectDescriber.Describe(embers));
+        }
+
+        [TestCase(0f, "no fuel left")]
+        [TestCase(1f, "burning through fuel")]
+        public void AFireInTheFixtureDescribesTheActualFuelSupply(float supply, string wording)
+        {
+            var hearth = Hearth(supply, 450);
+            var effects = new StatusEffectsPart();
+            hearth.AddPart(effects);
+            var flame = new BurningEffect(2f);
+            Assert.True(effects.ForceApplyEffect(flame));
+            StringAssert.Contains(wording, EffectDescriber.Describe(flame));
+            StringAssert.Contains("Flame remaining: unavailable", CellStatusReadout.FuelLine(hearth));
+            Assert.AreEqual(supply, hearth.GetPart<FuelPart>().FuelMass);
+        }
+
         [Test] public void DestructiveCombustionDoesNotReceiveAPassiveFlameEstimate()
         {
             var hearth = Hearth(1.75f, 450f);

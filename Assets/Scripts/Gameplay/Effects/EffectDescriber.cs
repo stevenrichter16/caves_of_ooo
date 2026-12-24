@@ -53,8 +53,12 @@ namespace CavesOfOoo.Core
                     if (b.Duration > 0)
                         return "Burning - " + b.Duration + (b.Duration == 1 ? " turn" : " turns")
                             + " left. May leave charring.";
-                    return b.Owner.HasPart<FuelPart>() ? "Set ablaze - burning through fuel."
-                        : "Set ablaze - burning.";
+                    if (b.Owner.GetPart<FuelPart>() is { } fuel && fuel.ParentEntity == b.Owner)
+                    {
+                        if (fuel.FuelMass == 0f) return "Set ablaze - no fuel left.";
+                        if (fuel.FuelMass > 0f) return "Set ablaze - burning through fuel.";
+                    }
+                    return "Set ablaze - burning.";
                 case AcidicEffect a:
                     // A preview starts at the constructed strength. On a live target the
                     // coating can fade before the next hit, and protection can change it.
@@ -118,7 +122,7 @@ namespace CavesOfOoo.Core
                 case FungalInfectionEffect fi:
                     return "Fungal infection - spreading (" + fi.TurnsInfected + " turns in).";
                 case SmolderingEffect sm:
-                    return "Smoldering - about to catch fire" + ForTurns(sm.Duration) + ".";
+                    return "Smoldering - gives off heat to nearby cells" + ForTurns(sm.Duration) + ".";
 
                 // --- control / combat afflictions ---
                 case StunnedEffect st:
