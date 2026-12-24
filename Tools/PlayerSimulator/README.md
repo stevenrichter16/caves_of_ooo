@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.27 · Starter B collection closed with both World 2 lives
+
+The completion grant is closed. Run `python3 -I -B run_finish_b.py verify --offline` and `python3 -I -B Review/check-build-recovery.py --offline` in the recording environment. See the [completion record](Docs/Campaign-2-Finish-B-Audit.md) for the one approved exception. Earlier launch commands are historical only.
+
 ### C2.26 · Rehearsed the interrupted life and gameplay-first completion
 
 Use [the execution record](Docs/Campaign-2-Finish-B-Audit.md) and `python3 -I -B run_finish_b.py status --offline`. Keep both earlier grants closed. Use `python3 -I -B run_finish_b.py stop --study finish-b` to request a stop during the new grant.

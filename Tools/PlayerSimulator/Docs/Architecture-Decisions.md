@@ -311,3 +311,7 @@ Keep the closed grants immutable. Use new private roots and a disjoint spending 
 ## C2.26 · Rehearsed the interrupted life and gameplay-first completion
 
 Verify the old parent and witnesses under their original locks. Replay W1’s 69 actual deliveries in a new product, verify each consequence and reconstruct attention from fresh images. Keep W1 unpaired. Check exact temporary 503 receipts before allowing a catalog-only recovery with the same registration. A spent failure never supplies a key, player pause or new assignment. Restrict the three-frame camera lead to the new matched habit controls. Preserve their exact comparison.
+
+## C2.27 · Starter B collection closed with both World 2 lives
+
+One interrupted Unity build could be finished before first use because Steven authorized independent proof for that exact event. Bind the recovery to the interrupted journal prefix, unlaunched products, original marker, source, original deadline and zero-use interval. Keep the numeric status unknown. Preserve the exact implementation as text and verify the retained evidence separately. This decision gives no authority to complete an interrupted game exit or infer a missing action.

@@ -1,5 +1,7 @@
 # Starter B completion · execution record
 
+**Closed on 24 December 2026 at 00:22 UTC.** The earlier live commands below document completed work. Do not run them again. Use the offline checks only.
+
 [Prospective rules and authority](Campaign-2-Finish-B.md) · [Previous interruption](Campaign-2-B-Audit.md#starter-b-closed) · [Settings](../finish_b/phase3.json)
 
 ## C2.25 · Authority separation
@@ -44,3 +46,31 @@ python3 -I -B run_finish_b.py setup --study finish-b --use-plan --launch
 Inspect only the freshly scripted control frames for the cue boundaries, then `register-images --study finish-b --use-plan --seal --direction x,y,x2,y2 --context x,y,x2,y2`, with `unavailable` for an inseparable or missing control. Run `fixed --study finish-b --use-plan --dispatch`, then `play --study finish-b --use-plan --launch --dispatch` for eligible habit arms only. After closure, use `verify --offline`, `publish --study finish-b --first-reading`, code private observations and shuffled answers, then `observe --study finish-b --seal` with those notes on standard input, `join --study finish-b --publish`, `verify --offline` and `report --offline` using the same interpreter and entry point.
 
 At C2.26 all 425 fixture tests, the viewer test, two process checks, the original guided recording and the pilot recording audit passed. Formatting and static checks passed. No account operation, live build or inference in the rehearsal.
+
+## C2.27 · One interrupted build
+
+**Exception limited to this export.** Steven approved one verified build recovery at 21:44 UTC on 23 December 2026. He authorized independent proof of completion for the first unlaunched application of `test-b` when its supervisor lost the numeric exit status. The original clock, controller, source, product roster, account, cumulative spend and evidence remained in force. Never apply this exception to a later build or a missed player exit.
+
+The first account check renewed the saved session and the second reused it. The clock started at 20:32:23 UTC. The isolated A B A B A sequence finished at 20:48:45. Reconstruction of the earlier life stopped on changed consequences. Both World 2 lives finished by 21:35:39. At interruption 30 positions were withheld and all 200 subsequent requests had valid receipts for 612,267 known tokens.
+
+| UTC on 23 December | Evidence |
+|---|---|
+| 21:35:44 | Original export clock began. The first Unity build started. |
+| 21:38:43 | Unity finished after controller interruption. Its single build receipt reported success with zero errors. The scoped macOS log had both the exit handler and process termination. No recorded numeric wait status. |
+| 21:44:46 | Recorded the owner exception before signing. The original marker, log, unsigned application digest and complete journal prefix matched. No builds had been signed, no consumer had launched and no inference was pending. |
+| 21:47:59 | The first product and the five remaining, previously unstarted products were bound to their registered export. Source and strict signature checks passed. The original deadline was 22:00:44. |
+| 21:48:00–21:52:29 | Six distinct controlled launches, six checked releases, replay, retirement and recheck. No study usage entry during this export. |
+
+The [exact recovery source](../Review/test-b-recovery.py.txt) is preserved as text for inspection. It ran from outside the enrolled code in the worktree’s ignored local folder. Its SHA-256 is `0887c85b43382584135acebddc2f51859958c4eda786846333394c1074c8c1e8`. The registered implementation stayed at `52bde776d336fbf0bd29dd6e97361e2913f06446`. The worker marker and the original property list remain in the private records. The first product was signed once under the same flags and identity checks. Its log remains in the original product directory. The five subsequent builds had normal wait statuses.
+
+On the recording Mac, run `python3 -I -B Review/check-build-recovery.py --offline` after activating the environment. The supplement reconstructs the interrupted journal prefix, verifies the stored exception, original files and retained build log, checks release order and counts use. The ordinary full verification separately checks the collection and registered retirement. The supplement cannot independently recover the lost status, rerun the historical operating system observations or inspect retired binaries. The two disputed exports from the prior grants are untouched.
+
+### Fixed visual controls
+
+Inspected fresh scripted frames before sampling any fixed response. Coordinates are half-open on the 1280 × 800 player view. The direction region spans x 959–1183 and y 720–778 on the plain message backing. The menu region spans x 18–927 and y 182–505 including the outer frame. The previous-state region came from the earlier scripted setting. The current view stayed fixed. A separate synchronized phase supplied genuine background motion outside each region. All three references for each setting agreed on the registered non-image fields at the cue. The menu substitution retains the surrounding dimming and can leave a detectable composite boundary. This controls the popup region only.
+
+Both cases yielded four distinct pairs. The direction manipulation changed 1,743 pixels and motion changed 3,424. The menu manipulation changed 294,840 pixels and motion changed 1,598. Neither establishes a natural weather effect or an in-game frequency.
+
+The registered image command used `--direction 959,720,1184,779 --context 18,182,928,506`. All 62 positions qualified. Sixteen silent choices were sealed before sixteen change responses. Thirty crop identifications followed. All twelve remaining starts were available but unmatched. No habit request was sent. The final count is 262 successful calls and 66 exclusions.
+
+The closed collection replayed with digest `9e030e1bdb609b4dfed9d3893bc7dbce6a1758439c269882a55a2938a4da3188`, 57 launches, 513 physical actions including scripts and all 13 exports retired. After closure, incorporated the documentation-only remote advance through `0b3451661b56a156cfe56b64dcdae98cbbc3b446` by fast-forward. Phase 3.5 has not started.

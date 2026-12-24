@@ -1,3 +1,11 @@
+# Campaign 2 · C2.27 · Starter B collection closed with both World 2 lives
+
+Both new 100-decision lives and 62 fixed responses completed on the renewed subscription. The original World 1 replay diverged at decision 51. The three controlled habit settings failed exact matching. The completion grant closed with 262 successes, 66 excluded positions, 741,564 known tokens and $0 API spending. Across both B grants 432 of 433 attempts succeeded. The one failure remains spent and has unknown usage.
+
+All 57 new launches have checked releases and all 13 exports passed replay and retirement. One unlaunched build required Steven’s explicit approval to use independent exit evidence. Its original wait status is unknown. Finish only the registered visible reading, joined analysis and reporting. Never launch or send again on any of these grants. The separate Phase 3.5 instructions await Steven’s start message.
+
+Verified predecessor on `origin/feature/player-simulator` at `52bde776d336fbf0bd29dd6e97361e2913f06446`. [Audit](Campaign-2-Finish-B-Audit.md).
+
 # Campaign 2 · C2.26 · Rehearsed the interrupted life and gameplay-first completion
 
 425 tests, the UI checks and two process checks passed. The new offline rehearsal replayed 328 packets and denied request 329. Full read-only verification of the exact interrupted B record and review agreed with the short gate. The saved account passed local readiness. Live recovery remains unproven at this checkpoint.

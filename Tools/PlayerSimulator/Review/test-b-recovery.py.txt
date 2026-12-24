@@ -1,0 +1,492 @@
+"""Specific pre-launch interruption. Owner-approved, one unlaunched build. Read-only by default."""
+
+import os
+import re
+import sys
+import time
+import plistlib
+import subprocess
+from pathlib import Path
+from types import SimpleNamespace
+
+if not sys.flags.isolated or not sys.flags.dont_write_bytecode:
+    raise SystemExit("Require -I -B.")
+os.umask(0o077)
+for key in list(os.environ):
+    if key not in ("HOME", "USER", "LOGNAME", "PATH", "TMPDIR", "LANG", "LC_ALL", "TZ"):
+        del os.environ[key]
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from player_sim.storage import (
+    read,
+    require,
+    safe,
+    canonical,
+    digest,
+    file_hash,
+    tree_hash,
+    checked_id,
+)
+from sixway.store import Journal, identity
+from sixway.experiment import log
+from finish_b import locks, store, budget, registration, engine, plan, operations, instrument
+from finish_b.runtime import launcher
+from finish_b.runtime.engine import build, build_review
+
+REV = "52bde776d336fbf0bd29dd6e97361e2913f06446"
+HEADS = "ca73be91a1a9ee1c78d2dc266d3d297454d9f76ae8c7521ef32e3c875a7dd3c4"
+MARKER = "90e308215dd6d7d2f46f77ab7e4010170f72bc535a9595c3dc3d030a11309aac"
+LOG = "208845038ab9de4e43ea4f7ee28033c1d65f57db00c5cb09d562519728bb7dca"
+TREE = "231e5ed1a8ac741425271acc3de852d8e84819c45c95ba4e567effca202059cb"
+UNIT = "test-b"
+HOME = locks.HOME
+CFG = launcher.CFG
+
+
+def guard_exit(pid):
+    gone = subprocess.run(
+        ["/bin/ps", "-p", str(pid), "-o", "comm="],
+        capture_output=True,
+        env=build.clean_env(),
+        timeout=10,
+    )
+    require(
+        gone.returncode == 1 and not gone.stdout.strip() and not gone.stderr.strip(),
+        "worker may be live",
+    )
+    # Scope strictly to the recorded Unity worker and its independent exit notification.
+    predicate = f'(processID == {pid} AND process == "Unity" AND eventMessage CONTAINS "Exiting exit handler") OR (process == "runningboardd" AND eventMessage CONTAINS "Unity>" AND eventMessage CONTAINS ":{pid}]" AND eventMessage CONTAINS "termination reported by proc_exit")'
+    report = subprocess.run(
+        [
+            "/usr/bin/log",
+            "show",
+            "--start",
+            "2026-12-23 15:38:42",
+            "--end",
+            "2026-12-23 15:38:45",
+            "--info",
+            "--style",
+            "compact",
+            "--predicate",
+            predicate,
+        ],
+        env=build.clean_env(),
+        capture_output=True,
+        timeout=30,
+        check=True,
+    )
+    lines = report.stdout.decode(errors="replace").splitlines()
+    require(
+        sum("Exiting exit handler" in line and f"Unity[{pid}:" in line for line in lines) == 1
+        and sum(
+            "termination reported by proc_exit" in line
+            and f":{pid}]" in line
+            and "runningboardd[" in line
+            for line in lines
+        )
+        == 1,
+        "missing independent process exit",
+    )
+    return dict(proc_exit=True, exit_handler=True, wait_status=None)
+
+
+def build_time(begin):
+    now = time.monotonic()
+    elapsed = max(now - begin["ticks"], time.time() - begin["at"])
+    left = plan.LIMITS["build_seconds"] - elapsed
+    require(0 < left < 1500, "original build clock")
+    return now + left
+
+
+def examine(files):
+    h = read(HOME / "enrollment.json")
+    require(
+        h["root"] == identity(HOME)
+        and h["locks"] == [identity(Path(f.name).parent) for f in files[-4:]]
+        and h["study"] == plan.STUDY
+        and h["grant"] == plan.GRANT
+        and h["frozen"]["revision"] == REV == registration.current()
+        and h["frozen"]["code"] == store.fingerprint()
+        and not store.stopped(HOME),
+        "not the frozen grant",
+    )
+    require(
+        all(not safe(Path(f.name).parent / "active.json").exists() for f in files),
+        "live controller",
+    )
+    journals = {k: Journal(HOME, k, digest(canonical(h)), create=False) for k in store.NAMES}
+    require(
+        digest(canonical({k: j.head for k, j in journals.items()})) == HEADS,
+        "different interruption",
+    )
+    view = SimpleNamespace(
+        home=HOME,
+        binding=h,
+        selected=h["selected"],
+        owner=h["owner"],
+        journal=journals.__getitem__,
+        enrollment=h["frozen"],
+        journals=journals,
+    )
+    done, active, blocked = registration.completed(view)
+    require(
+        done == list(registration.ORDER[:5])
+        and active == UNIT
+        and not blocked
+        and journals["events"].items[-1]["kind"] == "begin"
+        and not log(view, "fixed")
+        and not log(view, "stimuli")
+        and not journals["review"].items,
+        "not an interrupted setup",
+    )
+    b = budget.Book(view)
+    require(
+        not b.fault
+        and not b.pending
+        and not b.closure
+        and b.known == 612267
+        and list(b.attempts) == list(b.receipts) == [s.id for s in plan.SLOTS[30:230]]
+        and list(b.skips) == [s.id for s in plan.SLOTS[:30]]
+        and b.next == plan.SLOTS[230],
+        "unknown spending boundary",
+    )
+    opening = journals["events"].items[-1]["data"]
+    marker = safe(HOME / "worker.json")
+    lease = read(marker)
+    require(
+        file_hash(marker) == MARKER
+        and lease["owner"] == h["owner"]
+        and lease["command"] == "Unity"
+        and type(lease["pid"]) is int
+        and lease["pid"] > 1,
+        "unexpected marker",
+    )
+    folder, spec = engine.registered(view, UNIT)
+    first, *unstarted = spec["tokens"]
+    require(
+        [v["unit"] for v in log(view, "opened")] == list(operations.UNITS)[:4]
+        and [v["unit"] for v in log(view, "closed")] == list(operations.UNITS)[:3]
+        and not any(v["unit"] == UNIT for v in log(view, "launch"))
+        and not list(folder.glob("*/launches.jsonl"))
+        and not list(folder.glob("*/build.json"))
+        and not (folder / "retire.json").exists()
+        and len(unstarted) == 5
+        and all(not safe(folder / token).exists() for token in unstarted),
+        "unexpected consumer",
+    )
+    engine.check_seals(view)
+    engine.shutdown.order_check(
+        journals["stability"],
+        [(u, n) for u in list(operations.UNITS)[:3] for n in operations.order(u)],
+    )
+    for token in spec["tokens"]:
+        build.fresh(build.PREFIX + token, "PlayerSim" + token)
+    tmp = log(view, "builder_tmp")[-1]
+    require(tmp["parent"] == folder.name, "temporary scope")
+    tmp = safe(HOME / checked_id(tmp["directory"]))
+    require(tmp.is_dir(), "missing temporary workspace")
+    d = safe(folder / first)
+    report = safe(d / "build.log")
+    text = report.read_text(errors="replace")
+    require(
+        file_hash(report) == LOG
+        and text.count("SIM_RESULT") == 1
+        and f"SIM_RESULT {build.PREFIX + first} Succeeded errors=0 " in text
+        and "error CS" not in text,
+        "build result missing",
+    )
+    app = safe(d / ("PlayerSim" + first + ".app"))
+    info = plistlib.loads(safe(app / "Contents/Info.plist").read_bytes())
+    require(
+        tree_hash(app) == TREE
+        and info["CFBundleIdentifier"] == build.PREFIX + first
+        and info["CFBundleName"] == "PlayerSim" + first
+        and not info.get("LSBackgroundOnly"),
+        "different product",
+    )
+    require(
+        instrument.install(HOME) == build.HELPERS
+        and file_hash(folder / "clone/Assets/Editor/SimulatorBuild.cs")
+        == file_hash(build.HELPERS / "SimulatorBuild.cs"),
+        "different editor helper",
+    )
+    original = build_review.scripts(folder / "source")
+    require(
+        original[1] == build_review.SCRIPTS[CFG["game"]]
+        and build_review.scripts(folder / "clone", True) == original,
+        "script disagreement",
+    )
+    (editor,) = set(re.findall(r"Editor([a-f0-9]{32})", text))
+    return view, folder, spec, tmp, editor, guard_exit(lease["pid"]), opening
+
+
+from contextlib import suppress
+from finish_b import access, owner, panel, shutdown
+from finish_b.vault import AppVault
+from finish_b.runtime import export_wait
+from player_sim.storage import atomic, new_dir, sync_dir
+from sixway.space import MIB, measure
+from sixway import retire
+
+
+def sign(builder, token):
+    folder = builder.root
+    product = "PlayerSim" + token
+    bundle = build.PREFIX + token
+    d = folder / token
+    app = d / (product + ".app")
+    plist = safe(app / "Contents/Info.plist")
+    info = plistlib.loads(plist.read_bytes())
+    require(
+        info["CFBundleIdentifier"] == bundle and info["CFBundleName"] == product,
+        "wrong unsigned identity",
+    )
+    info["LSBackgroundOnly"] = True
+    atomic(plist, plistlib.dumps(info), replace=True)
+    builder.run(["/usr/bin/codesign", "--force", "--sign", "-", app], check=True)
+    builder.run(["/usr/bin/codesign", "--verify", "--strict", app], check=True)
+    build.binary(app, bundle, product)
+    desc = dict(
+        bundle=bundle,
+        product=product,
+        app=str(app),
+        sha256=tree_hash(app),
+        launcher=build.fingerprint(CFG),
+        hid=file_hash(folder / "hid.dylib"),
+        background=file_hash(folder / "background.dylib"),
+        game=CFG["game"],
+    )
+    atomic(d / "build.json", desc)
+    build_review.inspect(desc, CFG, {})
+    return desc
+
+
+def remaining(builder, editor, tokens):
+    dest = builder.root
+    clone = dest / "clone"
+    settings = (dest / "source/ProjectSettings/ProjectSettings.asset").read_text()
+    for old, new in (
+        ("companyName: DefaultCompany", "companyName: SimulatorBuilds"),
+        ("productName: caves-of-ooo", "productName: Editor" + editor),
+        (
+            "Standalone: com.DefaultCompany.2D-URP",
+            "Standalone: com.cavesofooo.simeditor.s" + editor,
+        ),
+    ):
+        require(settings.count(old) == 1, "editor identity")
+        settings = settings.replace(old, new)
+    for n, token in enumerate(tokens, 2):
+        builder.space.check("continue-build", monitor=True)
+        atomic(clone / "ProjectSettings/ProjectSettings.asset", settings.encode(), replace=True)
+        bundle, product = build.PREFIX + token, "PlayerSim" + token
+        build.fresh(bundle, product)
+        d = new_dir(dest / token)
+        app, output = d / (product + ".app"), d / "build.log"
+        env = dict(
+            build.clean_env(),
+            DYLD_INSERT_LIBRARIES=str(dest / "hid.dylib"),
+            SIM_BUNDLE=bundle,
+            COO_MAIN=str(dest / "source"),
+            COO_CLONE=str(clone),
+            COO_BUILD_OUT=str(app),
+            COO_BUILD_LOG=str(output),
+            COO_BUILD_PRODUCT=product,
+        )
+        print("Beginning registered product", n, flush=True)
+        with (d / "build.out").open("xb") as logfile:
+            result = builder.run(
+                [
+                    build.unity(CFG),
+                    "-batchmode",
+                    "-nographics",
+                    "-quit",
+                    "-projectPath",
+                    clone,
+                    "-executeMethod",
+                    "SimulatorBuild.Mac",
+                    "-logFile",
+                    output,
+                ],
+                env=env,
+                stdout=logfile,
+                stderr=logfile,
+                cwd=dest,
+                check=False,
+            )
+        text = output.read_text(errors="replace")
+        require(
+            result.returncode == 0
+            and "error CS" not in text
+            and f"SIM_RESULT {bundle} Succeeded errors=0 " in text,
+            "remaining build failed",
+        )
+        yield sign(builder, token)
+
+
+def build_remainder(runner, folder, spec, tmp, editor, begin):
+    st, space = runner.store, runner.capacity
+    (capacity,) = [r["data"] for r in st.journal("capacity").items if r["kind"] == UNIT]
+    space.start = capacity["used"]
+    space.reserved = capacity["additional"]
+    space.persistent_baseline = capacity["persistent"]
+    space.check("continue-test-b", monitor=True, persistent=capacity["persistent"])
+    builder = launcher.Builder.__new__(launcher.Builder)
+    builder.store, builder.space, builder.root, builder.until, builder.tmp = (
+        st,
+        space,
+        folder,
+        build_time(begin),
+        tmp,
+    )
+    first, *tokens = spec["tokens"]
+    first_app = safe(folder / first / ("PlayerSim" + first + ".app"))
+    require(
+        tree_hash(first_app) == TREE and file_hash(folder / first / "build.log") == LOG,
+        "first changed",
+    )
+    atomic(
+        st.home / "records" / "test-b-original-info.plist",
+        safe(first_app / "Contents/Info.plist").read_bytes(),
+    )
+    apps = [sign(builder, first)]
+    print("First product signed and source-verified", flush=True)
+    apps.extend(remaining(builder, editor, tokens))
+    require(
+        [v["bundle"] for v in apps] == [build.PREFIX + t for t in spec["tokens"]],
+        "product identities",
+    )
+    for path in (folder, tmp):
+        export_wait.wait_idle(launcher.guard_workers, st, path, space, builder.until)
+    require(time.monotonic() < builder.until, "build deadline")
+    build_time(begin)
+    space.check("manifest", 128 * MIB)
+    retire.bind(st, UNIT)
+    for product in apps:
+        space.external.update(build.domain_paths(product["bundle"]))
+    for rec in read(folder / "retire.json")["items"]:
+        path = folder / rec["path"]
+        if path.is_dir():
+            space.known[path] = sum(measure(path).values()) + max(
+                path.stat().st_blocks * 512, path.stat().st_size
+            )
+    space.check("built", 128 * MIB)
+    require(time.monotonic() < builder.until, "late build")
+    build_time(begin)
+    print("Original export checked within its deadline.", flush=True)
+    return apps
+
+
+def finish_only(st, runner, folder, apps):
+    book = runner.book
+    engine.check_seals(st)
+    require(engine.worlds(st) == st.enrollment["worlds"], "world release")
+    st.admit_launch = engine.admit
+    guard = shutdown.Guard(engine._core, st, runner.capacity, UNIT, st.enrollment["settling"])
+    results = {}
+    with guard.install():
+        for job, app in zip(operations.UNITS[UNIT], apps, strict=True):
+            require(not job.playing and not job.calls, "scripted only")
+            results[job.name] = engine.run_one(runner, UNIT, folder, apps, job, app)
+            book.check()
+        st.journal("assignments").write("closed", unit=UNIT, results=results)
+        engine.finish(runner, UNIT)
+        book.check()
+    st.journal("assignments").write(
+        "post-exit", unit=UNIT, head=st.journal("stability").head, worlds=None
+    )
+    engine.check_seals(st)
+    book.reconcile()
+    st.validate(idle=True)
+    require(book.next == plan.SLOTS[230] and len(book.attempts) == 200, "changed spending")
+    st.journal("events").write(
+        "done",
+        stage=UNIT,
+        elapsed=book.elapsed(),
+        result=book.summary(),
+        heads={
+            k: st.journal(k).head
+            for k in ("assignments", "usage", "cleanup", "readings", "capacity")
+        },
+    )
+    require(registration.next_stage(st) == "clock-a", "unexpected next stage")
+    print("Validated test-b, 6 releases, 0 new requests", flush=True)
+
+
+def recover():
+    with locks.held(enroll=False, readonly=False) as (files, baseline, closed, old):
+        view, folder, spec, tmp, editor, proof, begin = examine(files)
+        require(build_time(begin) > time.monotonic() + 60, "too little time to sign")
+        require(not store.stopped(HOME), "stopped")
+        # Archive the exact stale marker under lock, never delete it or invent a return code.
+        destination = safe(HOME / "records" / "test-b-interrupted-worker.json")
+        require(
+            not destination.exists() and file_hash(HOME / "worker.json") == MARKER, "lost marker"
+        )
+        os.rename(HOME / "worker.json", destination)
+        sync_dir(destination.parent)
+        sync_dir(HOME)
+        require(file_hash(destination) == MARKER, "marker mismatch")
+        st = store.Study(HOME, files, store.Selected.historical(closed))
+        st.baseline, st.diagnostic_bytes = baseline, baseline.diagnostic_bytes
+        registration.verify(st, closed, old)
+        require(
+            digest(canonical({k: j.head for k, j in st.journals.items()})) == HEADS,
+            "different interruption",
+        )
+        st.running()
+        book = budget.Book(st, vault=AppVault())
+        book.reconcile()
+        book.check()
+        require(
+            book.next == plan.SLOTS[230] and not book.pending and not book.fault, "unexpected spend"
+        )
+        try:
+            with panel.visible(book):
+                launcher.mac.require_isolated(CFG)
+                runner = access.connect(book)
+                runner.ready()
+                notary = dict(
+                    unit=UNIT,
+                    prior=HEADS,
+                    code=file_hash(Path(__file__)),
+                    marker=MARKER,
+                    unlaunched=True,
+                    owner_approved=True,
+                    proof=proof,
+                    build_log=LOG,
+                    unsigned=TREE,
+                )
+                st.journal("assignments").write("prelaunch-reconciliation", **notary)
+                apps = build_remainder(runner, folder, spec, tmp, editor, begin)
+                finish_only(st, runner, folder, apps)
+        except BaseException as exc:
+            if registration.completed(st)[1] == UNIT:
+                with suppress(Exception):
+                    owner._core.stop_on_fault(book, UNIT, exc)
+            raise
+        st.validate(idle=True)
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--inspect"]:
+        with locks.held(enroll=False, readonly=True) as (files, baseline, closed, old):
+            view, folder, spec, tmp, editor, exit_proof, begin = examine(files)
+            require(
+                engine._core.launcher is launcher and engine._core.build is build, "module identity"
+            )
+            require(shutdown.Guard is engine.Observer, "watcher")
+            require(
+                launcher.Builder and engine._core.finish and engine._core.run_one,
+                "original operations",
+            )
+            require(all(not j.playing for j in operations.UNITS[UNIT]), "inference forbidden")
+            print(
+                "Unlaunched scope and sources verified.",
+                exit_proof,
+                round(build_time(begin) - time.monotonic()),
+                flush=True,
+            )
+    elif sys.argv[1:] == ["--finish-unlaunched-test-b", "--owner-approved", "--no-dispatch"]:
+        recover()
+    else:
+        sys.exit("Use --inspect to check this single incident.")
