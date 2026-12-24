@@ -262,6 +262,10 @@ namespace CavesOfOoo.Rendering
             TradeText(new Rect(x + 506, y, 86, TradeRowHeight), value, LInk, 17, FontStyle.Normal, TextAnchor.MiddleRight);
         }
 
+        private string LessonNotice(TradeRow row, bool buying) =>
+            buying && row.Item?.GetPart<GrimoirePart>()?.AlreadyLearnedBy(PlayerEntity) == true
+                ? "Already learned  ·  " : "";
+
         private void RenderTradeSelection()
         {
             var row = SelectedRow();
@@ -292,7 +296,7 @@ namespace CavesOfOoo.Rendering
             }
             if (row.Item != null)
             {
-                TradeText(new Rect(38, 653, 805, 29), row.Caption(compact: false), LInk, 21, FontStyle.Bold);
+                TradeText(new Rect(38, 653, 805, 29), LessonNotice(row, _panel == 0) + row.Caption(compact: false), LInk, 21, FontStyle.Bold);
                 if (CanOrderParts) TradeButton(OrderPartsButton, "Order parts   [P / X]", true);
                 else if (_deal != null && !_deal.IsEmpty) TradeButton(OrderPartsButton, "Offer   [O / X]", false);
                 TradeButton(TradeExamineButton, NativeGamepadInput.ShowHints ? "Examine   [LT+RT]" : "Examine   [F1]", false);
@@ -377,7 +381,7 @@ namespace CavesOfOoo.Rendering
             else
             {
                 TradeButton(TradeConfirmExamineButton, "Examine   [F1]", false);
-                TradeText(new Rect(350, 325, 580, 58), _confirmRow.Name, LInk, 23, FontStyle.Bold, wrap: true);
+                TradeText(new Rect(350, 325, 580, 58), LessonNotice(_confirmRow, buying) + _confirmRow.Name, LInk, 23, FontStyle.Bold, wrap: true);
                 string verb = buying ? "Buy" : "Sell";
                 string price = CanChooseTradeAmount ? $"{verb} {_confirmCount} / {_confirmStockCount} · {Drams(_confirmRow.Price)}"
                     : (_confirmCount > 1 ? "Whole stack · " + _confirmCount + " items · " : "") + Drams(_confirmRow.Price);

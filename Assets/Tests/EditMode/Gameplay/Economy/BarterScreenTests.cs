@@ -78,6 +78,67 @@ namespace CavesOfOoo.Tests
             typeof(TradeUI).GetField(panel == 0 ? "_leftCursor" : "_rightCursor", Private).SetValue(ui, index);
         }
 
+        [TestCase("MendingRiteGrimoire", false)]
+        [TestCase("MendingRiteGrimoire", true)]
+        [TestCase("GrimoireCopy", false)]
+        [TestCase("WateringGrimoire", false)]
+        [TestCase("WateringGrimoire", true)]
+        public void ARepeatLessonIsVisibleBeforeBuyingAndLeavesTheBookAvailable(string blueprint, bool deal)
+        {
+            var (_, player, trader, ui) = Screen(Spread);
+            TradeSystem.SetDrams(player, 400);
+            var book = Give(trader, blueprint);
+            var lesson = book.GetPart<GrimoirePart>();
+            if (blueprint == "GrimoireCopy") lesson.KnowledgeProperty = "KnowsMendingRite";
+            string title = book.GetDisplayName();
+            int price = TradeSystem.GetItemValue(book);
+            ui.Open(trader);
+            StringAssert.DoesNotContain("Already learned", ScreenText(ui));
+            StringAssert.DoesNotContain("Already learned", ui.SelectedDecisionDetails());
+            ui.Close();
+
+            if (string.IsNullOrEmpty(lesson.SkillClassName)) player.Properties[lesson.KnowledgeProperty] = "true";
+            else
+            {
+                var skills = player.GetPart<CavesOfOoo.Skills.SkillsPart>();
+                if (skills == null) { skills = new CavesOfOoo.Skills.SkillsPart(); player.AddPart(skills); }
+                Assert.True(skills.AddSkill(new CavesOfOoo.Skills.Hydromancy_ConjureRain()));
+            }
+            ui.Open(trader);
+            if (deal) ui.DealKey(KeyCode.D);
+            StringAssert.Contains("Already learned", ScreenText(ui));
+            StringAssert.Contains("Already learned", ui.SelectedDecisionDetails());
+            if (!deal)
+            {
+                Command(ui, "ShowConfirmation");
+                StringAssert.Contains("Already learned", ScreenText(ui));
+                StringAssert.Contains("Already learned", ui.SelectedDecisionDetails());
+            }
+            Assert.AreEqual(title, book.GetDisplayName());
+            Assert.AreEqual(price, TradeSystem.GetItemValue(book));
+            Assert.AreEqual(400, TradeSystem.GetDrams(player));
+            Assert.True(TradeSystem.CanBeTraded(book, player, trader, "Buy"));
+            Assert.True(trader.GetPart<InventoryPart>().Objects.Contains(book));
+        }
+
+        [Test]
+        public void OnlyTheBuyersLessonCountsAndBlankPaperHasNone()
+        {
+            var (_, player, trader, ui) = Screen(Spread);
+            var book = Give(trader, "MendingRiteGrimoire");
+            trader.Properties["KnowsMendingRite"] = "true";
+            ui.Open(trader);
+            StringAssert.DoesNotContain("Already learned", ScreenText(ui));
+            StringAssert.DoesNotContain("Already learned", ui.SelectedDecisionDetails());
+            ui.Close();
+            trader.GetPart<InventoryPart>().Objects.Clear();
+            player.Properties["KnowsMendingRite"] = "true";
+            Give(trader, "GrimoireCopy");
+            ui.Open(trader);
+            StringAssert.DoesNotContain("Already learned", ScreenText(ui));
+            StringAssert.DoesNotContain("Already learned", ui.SelectedDecisionDetails());
+        }
+
         [Test]
         public void ShopAndExamineDistinguishBlankTeachingPaperFromAnInscribedCopy()
         {

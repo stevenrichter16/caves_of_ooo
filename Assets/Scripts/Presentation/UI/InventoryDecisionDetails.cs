@@ -220,6 +220,8 @@ namespace CavesOfOoo.Rendering
                 : BaseItem(item);
             string mark = StorageLabels.MarkText(item);
             if (!string.IsNullOrEmpty(mark)) description = "Label: " + mark + "\n" + description;
+            if (buying && item.GetPart<GrimoirePart>()?.AlreadyLearnedBy(actor) == true)
+                description = "Already learned.\n" + description;
             if (TradeLoanTerms(item) is string loan) return description + "\n\n" + Weight(item) + "\n" + loan;
             double perf = TradeSystem.GetTradePerformance(actor);
             if (markedCount.HasValue)

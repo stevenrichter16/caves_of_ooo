@@ -63,6 +63,11 @@ namespace CavesOfOoo.Core
             return true;
         }
 
+        internal bool AlreadyLearnedBy(Entity actor) =>
+            actor != null && (!string.IsNullOrEmpty(SkillClassName)
+                ? actor.GetPart<CavesOfOoo.Skills.SkillsPart>()?.HasSkill(SkillClassName) == true
+                : !string.IsNullOrEmpty(KnowledgeProperty) && actor.Properties.ContainsKey(KnowledgeProperty));
+
         private bool DoRead(Entity actor, GameEvent e)
         {
             // Skill-teaching grimoire — the migration-era path. Mirrors the
@@ -78,7 +83,7 @@ namespace CavesOfOoo.Core
                     return false;
                 }
 
-                if (skills.HasSkill(SkillClassName))
+                if (AlreadyLearnedBy(actor))
                 {
                     MessageLog.Add(AlreadyKnownMessage);
                     e.Handled = true;
@@ -109,7 +114,7 @@ namespace CavesOfOoo.Core
                 return false;
             }
 
-            if (actor.Properties.ContainsKey(KnowledgeProperty))
+            if (AlreadyLearnedBy(actor))
             {
                 MessageLog.Add(AlreadyKnownMessage);
                 e.Handled = true;
