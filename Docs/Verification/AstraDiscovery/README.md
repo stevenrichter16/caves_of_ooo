@@ -14,6 +14,8 @@ A direct Astra exploration campaign in Caves of Ooo. The aim is to find places w
 | Control learned in one place, dangerous in another | A tried to examine a paid order using the usual key. It started the return. | Keep X for Examine. The separate R action still lets the player cancel. |
 | Personal meaning | A made a memorial and turned a book into a protest. B deliberately obstructed a steward to find out how the world would react. | Keep open-ended verbs. Verify visible persistence before adding quests, rewards or NPC reactions. |
 
+**Two results changed what we tested.** In [C's second rescue](Histories.md#a-rescue-reconsidered), a flask saved HP and a spell froze the attacker. The merchant died from bleeding. The player went on to build a roadside shelter. In [B's spider fights](Histories.md#two-spiders), B deliberately compared a kill from lingering acid with a spear kill and then an immediate kill from the same spell. Both cases show why following the consequence into the next effort is useful.
+
 These are cases. A player can be prompted by the game, rediscover a clue, misread a screen or succeed by chance. A repeated choice alone is weak evidence of transfer. Different histories cannot establish the effect of an invitation or a revision. No claim about typical human behavior or enjoyment follows.
 
 ## Games
@@ -23,3 +25,4 @@ These are cases. A player can be prompted by the game, rediscover a clue, misrea
 | A and B, separate games on the original Controls V2 condition | [6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8) |
 | C, fresh start after the water, porter and hearth changes | [9bcd48563b042677e6f7131478a821fce69890f8](https://github.com/stevenrichter16/caves_of_ooo/commit/9bcd48563b042677e6f7131478a821fce69890f8) |
 | Separate investigator checks for trade, Kindle, a rite, pack shortcuts and frozen travel | [61a1cab74b42a7bf363fd0d0606d20e1b6600b15](https://github.com/stevenrichter16/caves_of_ooo/commit/61a1cab74b42a7bf363fd0d0606d20e1b6600b15) |
+| Third revision through the 1,930-case check, prior to native follow-up | [c36e0cc5f151e897c30e79d76a4f991c24c317ee](https://github.com/stevenrichter16/caves_of_ooo/commit/c36e0cc5f151e897c30e79d76a4f991c24c317ee) |
