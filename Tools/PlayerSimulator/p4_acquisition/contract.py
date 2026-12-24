@@ -29,11 +29,16 @@ PROMPT = (
 # Printable ASCII and common rendered punctuation. No line breaks, markup controls
 # or leading/trailing spaces. Keep the original strings on the wire and in memory.
 GLYPHS = r"\x21-\x7e·‘’“”–—…→←↑↓×•"
-TEXT = rf"^[{GLYPHS}](?:[ {GLYPHS}]*[{GLYPHS}])?$"
+# Required assertions and alternatives contain the decoder's token, with
+# optional punctuation on either side. A visual citation may still be empty.
+TEXT = rf"^(?:[{GLYPHS}][ {GLYPHS}]*)?{m.TOKEN.pattern}(?:[ {GLYPHS}]*[{GLYPHS}])?$"
+QUOTE = rf"^(?:[{GLYPHS}](?:[ {GLYPHS}]*[{GLYPHS}])?)?$"
 
 
 def syntax(rule):
-    """Expand just the text alphabet of the existing edit grammar."""
+    """Rewrite only the two original leaves. Deepcopy preserves shared nodes,
+    so subsequent visits to an already rewritten pattern must leave it alone.
+    """
     if "anyOf" in rule:
         for variant in rule["anyOf"]:
             syntax(variant)
@@ -42,8 +47,10 @@ def syntax(rule):
             syntax(field)
     elif rule["type"] == "array":
         syntax(rule["items"])
-    elif "pattern" in rule:
-        rule["pattern"] = TEXT if rule == restart.TEXT else rf"^(?:{TEXT[1:-1]})?$"
+    elif rule == restart.TEXT:
+        rule["pattern"] = TEXT
+    elif rule == restart.QUOTE:
+        rule["pattern"] = QUOTE
 
 
 @dataclass(frozen=True)

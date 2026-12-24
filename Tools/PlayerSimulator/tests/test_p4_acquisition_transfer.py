@@ -5,6 +5,7 @@ from copy import deepcopy
 from dataclasses import replace
 from functools import lru_cache
 from io import BytesIO
+from unittest.mock import patch
 
 from PIL import Image, ImageDraw
 from test_p4_acquisition import actor, note, step
@@ -116,6 +117,7 @@ def probes(learned):
         note("Shadows mark paths through the wood.", "inference"),
         after=m.render("A shaded trail"),
     )
+    p.refresh(case.arrangement[2], at=p.life.at + 1)
     for key in case.event.inputs[:-1]:
         step(p, key=key, after=pair[0])
     step(
@@ -237,6 +239,29 @@ class Strategy(unittest.TestCase):
                 t.opportunities((replace(case, **error), pair, req), neutral)
         with self.assertRaises(Refused):
             t.opportunities((case, pair[::-1], req), neutral)
+
+    def test_arrangement_must_precede_witnessed_inventory_entry(self):
+        learned, neutral = trial(), trial(False)
+        items = list(probes(learned))
+        case, pair, req = learned
+        anchor = items[1]
+        first = anchor.life.records[::2][anchor.outcome_step - len(case.event.inputs)]
+        self.assertEqual(first["action"], tap("I"))
+        self.assertEqual(first["before"], case.rendered.image)
+
+        other = m.render("Two figures on a different road")
+        swapped = replace(
+            case,
+            arrangement=(case.arrangement[0], other, other),
+            rendered=label(other, case.subjects),
+        )
+        alternate = swapped, pair, req
+        # The replacement is internally consistent but belongs to a different history.
+        self.assertTrue(t.opportunities(alternate, neutral))
+        with patch.object(t.comparison, "freeze", return_value=[]) as freeze:
+            with self.assertRaises(Refused):
+                t.freeze(items, alternate, neutral)
+            freeze.assert_not_called()
 
     def test_frozen_map_choice_before_preview(self):
         learned, neutral = trial(), trial(False)

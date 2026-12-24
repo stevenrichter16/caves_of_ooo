@@ -358,6 +358,9 @@ def freeze(probes, learned, neutral):
         and anchor.reviews == trial.offer
         and contract.decision(anchor.life).images == later.images
         and len(trial.event.inputs) <= at == len(events) - len(trial.travel)
+        # encounter() binds this reviewed image to the settled pre-menu frame.
+        # The first input of the witnessed route is the inventory-opening I.
+        and events[at - len(trial.event.inputs)]["before"] == trial.rendered.image
         and [e["action"] for e in events[at - len(trial.event.inputs) : at]]
         == [tap(key) for key in trial.event.inputs]
         and [events[at - 1][k] for k in ("before", "after")]

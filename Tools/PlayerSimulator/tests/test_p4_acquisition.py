@@ -132,6 +132,63 @@ class Compatibility(unittest.TestCase):
     @unittest.skipUnless(
         Draft202012Validator, "requires offline jsonschema for wire verification"
     )
+    def test_required_text_matches_decoder(self):
+        for arm in "AD":
+            for n in range(4):
+                p = actor(arm)
+                if n:
+                    step(p, *(note(f"Prediction {i}", "prediction") for i in range(n)))
+                _, req = ask(p)
+                self.assertEqual(req.references, n)
+                rule = json.loads(contract.wire(req))["text"]["format"]["schema"]
+                validator = Draft202012Validator(rule)
+                # Include an unquoted observation and bounded punctuation around a token.
+                edits = [note(OBS), note("‘ 2 ’", "statement", competing="(A)")]
+                if n:
+                    edits.extend(
+                        [
+                            note(OBS, slot=1),
+                            note(
+                                "Stop!",
+                                "statement",
+                                slot=1,
+                                conflict="conflicting statement",
+                            ),
+                            note(
+                                "Maybe not.",
+                                "inference",
+                                slot=1,
+                                conflict="failed prediction",
+                                grade="unknown",
+                            ),
+                        ]
+                    )
+                for edit in edits:
+                    valid = {"edits": [edit]}
+                    validator.validate(valid)
+                    contract.decode(req, valid)
+                    (branch,) = edit.keys() - {"op", "slot"}
+                    assertion = (
+                        "proposition" if "proposition" in edit[branch] else "quote"
+                    )
+                    for field in (assertion, "competing"):
+                        for value in ("", "   ", "?!", "… — →"):
+                            bad = deepcopy(valid)
+                            bad["edits"][0][branch][field] = value
+                            with self.subTest(
+                                arm=arm,
+                                slots=n,
+                                branch=branch,
+                                field=field,
+                                value=value,
+                            ):
+                                self.assertFalse(validator.is_valid(bad))
+                                with self.assertRaises(Refused):
+                                    contract.decode(req, bad)
+
+    @unittest.skipUnless(
+        Draft202012Validator, "requires offline jsonschema for wire verification"
+    )
     def test_roles_and_serialized_slots(self):
         old = canonical(v2.Update("", (FIRST, NEXT), probe=True, references=3).schema)
         for arm in "AD":
