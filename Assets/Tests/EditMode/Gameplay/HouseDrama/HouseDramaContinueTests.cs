@@ -136,6 +136,8 @@ namespace CavesOfOoo.Tests
                     "Keep local trade in " + address);
                 foreach (var person in people.Where(e => e.HasPart<HouseDramaPart>()))
                 {
+                    var cell = zone.GetEntityCell(person);
+                    Assert.False(zone.GenReservedCells.Contains((cell.X, cell.Y)), address + " " + person.GetDisplayName());
                     var identity = person.GetPart<HouseDramaPart>();
                     Assert.False(seen.ContainsKey(identity.NpcId), "A second " + identity.NpcId + " at " + address);
                     seen.Add(identity.NpcId, address);
@@ -146,6 +148,39 @@ namespace CavesOfOoo.Tests
                 Assert.AreEqual(seed == 42 ? wellmeet : tine, seen[name], name);
             foreach (string name in new[] { "theron", "nyla", "sael", "kess" })
                 Assert.AreEqual(seed == 42 ? marrowstye : sumphold, seen[name], name);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void UnplacedHouseUsesItsOtherHomeWithoutRewritingAnExistingVillage(bool legacy)
+        {
+            var state = Fresh();
+            const string preferred = "Overworld.8.16.0";
+            const string spare = "Overworld.13.7.0";
+            var original = new Zone(preferred);
+            var statue = _factory.CreateEntity("StoneWall");
+            Assert.True(original.AddEntity(statue, 10, 10));
+            state.ZoneManager.CachedZones.Add(preferred, original);
+            var bytes = Write(state, legacy);
+            Bootstrap();
+            var back = Read(bytes);
+            var saved = back.ZoneManager.GetZone(preferred);
+            Assert.True(saved.GetCell(10, 10).Objects.Any(e => e.BlueprintName == "StoneWall"));
+            Assert.False(saved.GetAllEntities().Any(e => e.HasPart<HouseDramaPart>()));
+            Assert.False(HouseDramaRuntime.IsDramaActive("Thresker"));
+            var family = back.ZoneManager.GetZone(spare).GetAllEntities()
+                .Where(e => e.HasPart<HouseDramaPart>()).Select(e => e.GetPart<HouseDramaPart>().NpcId);
+            CollectionAssert.AreEquivalent(new[] { "corvin", "petra", "maren", "holt" }, family);
+            Assert.False(saved.GetAllEntities().Any(e => e.HasPart<HouseDramaPart>()));
+        }
+
+        [Test]
+        public void MissingPreferredTownDoesNotRemoveAnUnplacedHouse()
+        {
+            var map = new OverworldZoneManager(_factory, 42);
+            map.WorldMap.POIs[8, 16] = null;
+            var people = map.GetZone("Overworld.13.7.0").GetAllEntities();
+            Assert.AreEqual(4, people.Count(e => e.GetPart<HouseDramaPart>()?.DramaID == "Thresker"));
         }
 
         [TestCase(false)]

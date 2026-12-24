@@ -1235,13 +1235,12 @@ namespace CavesOfOoo.Core
             if(cinderhold) villageStores.PlacementScore=(kind,c)=>post.Plan?.DepotScore(kind,c)??0;
             pipeline.AddBuilder(villageStores);
 
-            var family = HouseDramaRuntime.FamilyForVillage(this, poi.Name, zoneID);
+            var family = HouseDramaRuntime.FamilyForVillage(this, zoneID);
             if (family != null)
             {
                 pipeline.AddBuilder(new HouseDramaZoneBuilder(family)
                 {
-                    RespectReservations = ordinaryVillage != null || cinderhold || sumphold || drownedLedger
-                        || marrowstye || firstTent || lastCounter || civicQuartet,
+                    RespectReservations = true,
                     CanOpenOrdinaryDoors = ordinaryVillage != null
                 });
             }

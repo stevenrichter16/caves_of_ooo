@@ -373,7 +373,7 @@ namespace CavesOfOoo.Core
 
         // Preview and detached travel maps must not acquire the running world's
         // residents, or activate a pressure point in that world by generating a zone.
-        internal static string FamilyForVillage(OverworldZoneManager map, string village, string zoneID)
+        internal static string FamilyForVillage(OverworldZoneManager map, string zoneID)
         {
             if (map == null || (_session.GenerationOwner != null && _session.GenerationOwner != map))
                 return null;
@@ -393,7 +393,20 @@ namespace CavesOfOoo.Core
                 // this family elsewhere. Never refill its cast, even after death.
                 if (pair.Value.IsActive) continue;
                 uint rank = SpreadExplorationPlan.Rank(map.WorldSeed, pair.Key, "house-home");
-                if (homes[(int)(rank % homes.Count)] == village) return pair.Key;
+                int first = (int)(rank % homes.Count);
+                for (int offset = 0; offset < homes.Count; offset++)
+                {
+                    string name = homes[(first + offset) % homes.Count];
+                    var place = WorldMapAuthoring.Places.FirstOrDefault(p => p.Name == name);
+                    if (string.IsNullOrEmpty(place.Name)) continue;
+                    var site = map.WorldMap.GetPOI(place.X, place.Y);
+                    if (site?.Type != POIType.Village || site.Name != name) continue;
+                    string home = WorldMap.ToZoneID(place.X, place.Y);
+                    // An existing village is never rebuilt to accept new residents.
+                    if (map.CachedZones.ContainsKey(home)) continue;
+                    if (home == zoneID) return pair.Key;
+                    break; // Another, as yet unvisited home has priority.
+                }
             }
 
             if (local.Count == 0) return null;
