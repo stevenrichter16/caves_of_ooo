@@ -24,11 +24,20 @@ Begin with short sessions. Extend promising histories, seeking one sustained ten
 - Use frame numbers and the explorer's own brief notes to trace what was visible, any prediction made before acting, the chosen input, actual recipient, cost and outcome, the interpretation, a changed context and subsequent use or abandonment. Separate leading quest text, experimental evidence, plausible inference and rediscovery. Leave missing links open. Keep examples of the game working well.
 - The investigator can read code, use private receipts and reproduce questions on separate saves. Ask whether the action existed at that time, whether a competing explanation fits and whether the discovery had practical value. New agents never receive these findings as play directions.
 
+On later new segments the operator may use [the macOS launcher](../../../Tools/Discovery/clone_images.py) with the same arguments as [serve.py](../../../Tools/Discovery/serve.py). It requests separate copy-on-write files for two exact duplicates during publication, the bridge's raw frame in its content index and the rendered image given to the player. The byte checks, permissions boundary, pre-input images, transform, notebook, time budget, 32 GiB reserve, isolation and original game binary are unchanged. It fails on a missing or mismatched original, an existing destination or an unsupported clone. This method never revisits an existing recording to reclaim space. Its script digest is part of the new operator record and the same offline audit accepts both formats.
+
 ## When to change the game
 
 Use [the short review log](Reviews.md). Require an observed obstacle, a mechanism that plausibly explains it and a test that can fail. Prefer a small correction at the cause. Keep uncertainty, strategic costs, alternative routes, pacing and experienced controls intact. Avoid giving away an inventive solution. Try an adjacent case where the proposed change would mislead. Test against the old behavior, verify the revised build in the game when feasible and report what remains unknown. Preserve negative and neutral results. Keep tested changes on a separate branch for Steven.
 
 This is an exploratory series of cases. Agent persistence, prior training, genre assumptions, image interpretation, input timing, invitations, world variation and game revisions all affect the result. No estimate of ordinary human enjoyment or comparative treatment effect follows from it.
+
+## How this investigation ends
+
+1. Give all four fresh players time to develop a pursuit. Extend a continuing history toward ten estimated hours if the player still has reasons to continue. End at a natural stop, death without a continuation, loss of safe isolation or the time or storage limit. Report unmet goals and the actual time.
+2. For each important case, identify the first cue, the attempted action and consequence, then what happened at the next opportunity. Look for ordinary alternatives, comparable misses and ideas that never left the notebook. A failed test with a readable cause can be an excellent result.
+3. For proposed game changes, record the reason to intervene and the reason to hesitate, check the original and the revised behavior, preserve a nearby control and follow consequential interactions into a running build when feasible. Distinguish repeatable behavior, verified availability in play and spontaneous discovery by someone else. No minimum number of positive discoveries or changes.
+4. Account for all play time, check closed recordings and saves, disclose unresolved discrepancies and publish a ranked assessment with the tested revisions. Leave the game changes on the review branch. No merge is part of this investigation.
 
 ## Rechecking a recording
 

@@ -18,6 +18,8 @@ A direct Astra exploration campaign in Caves of Ooo. The aim is to find places w
 
 These are cases. A player can be prompted by the game, rediscover a clue, misread a screen or succeed by chance. A repeated choice alone is weak evidence of transfer. Different histories cannot establish the effect of an invitation or a revision. No claim about typical human behavior or enjoyment follows.
 
+**One completed story.** A wondered about burying Brinna at 49, left a labeled body and berries, and found a graveyard thousands of inputs later. A traveled back for [the same body](Histories.md#revisiting-an-old-intention), carried it to Tally and left berries with it at 5313. The player chose the whole project. This is a reason to protect persistence and ordinary storage, including the ability to leave something beside a body.
+
 ## Games
 
 | Use | Exact game source |
