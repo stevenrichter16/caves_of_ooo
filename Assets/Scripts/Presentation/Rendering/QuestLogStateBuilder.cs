@@ -37,11 +37,13 @@ namespace CavesOfOoo.Rendering
             narrativeState ??= NarrativeStatePart.Current;
 
             var activeStates = part.GetActiveQuests();
+            bool hasLesson = false;
             var active = new List<QuestLogActiveEntry>(activeStates.Count);
             for (int i = 0; i < activeStates.Count; i++)
             {
                 var s = activeStates[i];
                 if (s == null || string.IsNullOrEmpty(s.QuestId)) continue;
+                hasLesson |= GuidedLesson.IsLesson(s.QuestId);
 
                 string stageId = string.Empty;
                 IReadOnlyList<QuestLogStageRow> stages = System.Array.Empty<QuestLogStageRow>();
@@ -145,7 +147,10 @@ namespace CavesOfOoo.Rendering
             var completedSet = part.GetCompletedQuests();
             var completed = new List<string>(completedSet.Count);
             foreach (var id in completedSet)
+            {
+                hasLesson |= GuidedLesson.IsLesson(id);
                 completed.Add(StoryletPart.QuestDisplayName(id));
+            }
             // B.1 (Docs/BREADTH-PASS.md): acts closed outside the quest layer (regional
             // requests) are listed by title; the closure line below already counts them.
             var completedIds = new HashSet<string>(completedSet);
@@ -167,7 +172,7 @@ namespace CavesOfOoo.Rendering
             }
             refused.Sort(System.StringComparer.Ordinal); unspoken.Sort(System.StringComparer.Ordinal);
 
-            return new QuestLogSnapshot(active, completed, refused, closed, refusedCount, open, unspoken, lost);
+            return new QuestLogSnapshot(active, completed, refused, closed, refusedCount, open, unspoken, lost, hasLesson);
         }
 
         /// <summary>

@@ -173,6 +173,8 @@ namespace CavesOfOoo.Rendering
             return true;
         }
 
+        private string LessonNote => _snapshot.HasGuidedLesson ? "  (lessons excluded)" : "";
+
         private void Render()
         {
             if (_section == 2) { RenderLearn(); return; }
@@ -197,7 +199,7 @@ namespace CavesOfOoo.Rendering
 
             DrawText(2, 1, "===== QUEST LOG =====", ColTitle);
             DrawText(2, 2, "closure  " + _snapshot.ClosureClosed + " closed  " + _snapshot.ClosureRefused
-                + " refused  " + _snapshot.ClosureOpen + " open", ColDim);
+                + " refused  " + _snapshot.ClosureOpen + " open" + LessonNote, ColDim);
             int first = QuestPage * QuestLinesPerPage;
             for (int i = 0; i < QuestLinesPerPage && first + i < _questRows.Count; i++)
             {
@@ -227,8 +229,8 @@ namespace CavesOfOoo.Rendering
             _ledgerView.Card(NotesVisible ? "Field notes" : "Quest log", FooterHint());
             DrawTabs();
             string summary = NotesVisible ? "Requests and directions"
-                : $"Closure    {_snapshot.ClosureClosed} closed    {_snapshot.ClosureRefused} refused    {_snapshot.ClosureOpen} open";
-            _ledgerView.Label(new Rect(inset, 117, 670, 26), summary, LMuted, 17, bold: true);
+                : $"Closure    {_snapshot.ClosureClosed} closed    {_snapshot.ClosureRefused} refused    {_snapshot.ClosureOpen} open{LessonNote}";
+            _ledgerView.Label(new Rect(inset, 117, 670, 26), summary, LMuted, 17, bold: true, fit: true);
             _ledgerView.Label(new Rect(width - inset - 220, 117, 220, 26), $"Page {page + 1} / {pageCount}", LMuted, 16,
                 TextAnchor.MiddleRight);
             _ledgerView.Box(new Rect(inset, 144, innerWidth, 1), LBorder);

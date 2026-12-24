@@ -77,6 +77,33 @@ namespace CavesOfOoo.Tests
             for (int y = 0; y < 45; y++) { for (int x = 0; x < 80; x++) { var t = ui.Tilemap.GetTile(new Vector3Int(x, 44 - y, 0)); result.Append(t != null && glyphs.TryGetValue(t, out char c) ? c : ' '); } result.Append('\n'); }
             return result.ToString();
         }
+        [TestCase(false, false)][TestCase(false, true)]
+        [TestCase(true, false)][TestCase(true, true)]
+        public void ShowWhyARecordedLessonDoesNotChangeThePromiseCount(bool ledger, bool completed)
+        {
+            StoryletRegistry.LoadAll();
+            story.UndertakeAct("closed", "One promise");
+            Assert.True(story.CloseAct("closed"));
+            ui.UseLedgerView = ledger;
+            string ReadPage() => ledger
+                ? string.Join("\n", ui.GetComponentsInChildren<UnityEngine.UI.Text>(false)
+                    .Where(l => l.isActiveAndEnabled).Select(l => l.text))
+                : Screen();
+            ui.Open();
+            StringAssert.DoesNotContain("lessons excluded", ReadPage());
+            ui.Close();
+            story.StartQuest(new QuestState { QuestId = GuidedLesson.Plant });
+            if (completed) story.MarkQuestCompleted(GuidedLesson.Plant);
+            ui.Open();
+            string page = ReadPage();
+            StringAssert.Contains("Your first planting", page);
+            StringAssert.Contains("One promise", page);
+            StringAssert.Contains("1 closed", page);
+            StringAssert.Contains("0 open", page);
+            StringAssert.Contains("lessons excluded", page);
+            Assert.IsNull(story.GetClosure(GuidedLesson.Plant));
+        }
+
         [Test] public void EveryWrappedObjectiveAndAllHistorySectionsAreReachableWithoutChangingStateOrTime()
         {
             LongJournal(); int? tick = TurnManager.Active?.TickCount; ui.Open();

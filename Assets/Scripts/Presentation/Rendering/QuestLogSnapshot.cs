@@ -27,6 +27,7 @@ namespace CavesOfOoo.Rendering
         /// <summary>ES.3: open acts not shown under ACTIVE (dropped, non-quest, or lost), each with where to end it.</summary>
         public readonly IReadOnlyList<string> Unspoken;
         public readonly int UnspokenCount, LostCount;
+        public readonly bool HasGuidedLesson;
 
         public QuestLogSnapshot(
             IReadOnlyList<QuestLogActiveEntry> active,
@@ -43,8 +44,9 @@ namespace CavesOfOoo.Rendering
             IReadOnlyList<QuestLogActiveEntry> active,
             IReadOnlyList<string> completed,
             IReadOnlyList<string> refused, int closureClosed, int closureRefused, int closureOpen,
-            IReadOnlyList<string> unspoken, int lostCount)
+            IReadOnlyList<string> unspoken, int lostCount, bool hasGuidedLesson = false)
         {
+            HasGuidedLesson = hasGuidedLesson;
             Unspoken = unspoken ?? System.Array.Empty<string>(); UnspokenCount = Unspoken.Count; LostCount = lostCount;
             Active = active ?? System.Array.Empty<QuestLogActiveEntry>();
             Completed = completed ?? System.Array.Empty<string>();
