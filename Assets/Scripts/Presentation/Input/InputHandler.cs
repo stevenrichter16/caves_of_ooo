@@ -1048,6 +1048,7 @@ namespace CavesOfOoo.Rendering
                 ExecuteMovementStep(dx, dy);
 
                 _lastMoveTime = Time.time;
+                if (_inputState == InputState.AwaitingAttackConfirm) return;
             }
 
             // Ability activation (keys 1-9)
@@ -1115,16 +1116,51 @@ namespace CavesOfOoo.Rendering
             return null;
         }
 
+        // Bumping a creature still counts as an attack when relations are
+        // hostile. A visible Calm is the exception that warrants a question.
+        private (Entity actor, Cell origin, Entity target, Cell at, NoFightGoal peace)? _calmBump;
+
+        private bool CanBumpAttack(Entity other) =>
+            other != null && other.HasTag("Creature") && (FactionManager.IsHostile(PlayerEntity, other)
+                || other.GetPart<SpreadTerritoryPart>()?.IsEnforcingAgainst(PlayerEntity, CurrentZone) == true);
+
         private bool TryBumpAttack(Entity other)
         {
-            if (other == null || !other.HasTag("Creature")) return false;
-            // Current enforcement permits self-defense without permanent hostility.
-            if (!FactionManager.IsHostile(PlayerEntity, other)
-                && other.GetPart<SpreadTerritoryPart>()?.IsEnforcingAgainst(PlayerEntity, CurrentZone) != true)
-                return false;
+            if (!CanBumpAttack(other)) return false;
+            var peace = CompanionCombat.ActiveCalm(other);
+            var at = CurrentZone.GetEntityCell(other);
+            if (peace != null && WorldResourceActions.DisclosedGroundOccupant(other, CurrentZone, at))
+            {
+                _calmBump = (PlayerEntity, CurrentZone.GetEntityCell(PlayerEntity), other, at, peace);
+                OpenAttackConfirmation(other);
+                return true;
+            }
             CombatSystem.PerformMeleeAttack(PlayerEntity, other, CurrentZone, _combatRng);
             EndTurnAndProcess();
             return true;
+        }
+
+        private void ResolveCalmBump(bool confirmed, Entity target)
+        {
+            var step = _calmBump.Value;
+            _calmBump = null;
+            _inputState = InputState.Normal;
+            ExitCenteredPopupOverlayViewToGameplay();
+            if (!confirmed) { MessageLog.Add("You decide against it."); return; }
+            if (PlayerEntity != step.actor || target != step.target
+                || !WorldResourceActions.ActorCurrent(PlayerEntity, CurrentZone)
+                || CurrentZone.GetEntityCell(PlayerEntity) != step.origin || CurrentZone.GetEntityCell(target) != step.at
+                || PlayerEntity.GetPart<PhysicsPart>().VisibleMeleeContact(CurrentZone, step.at) != target
+                || CompanionCombat.ActiveCalm(target) != step.peace || !CanBumpAttack(target))
+            {
+                MessageLog.Add("The situation changed. Choose your target again.");
+                return;
+            }
+
+            // Do not make a missed blow end the spell. Actual harm does that.
+            CombatSystem.PerformMeleeAttack(PlayerEntity, target, CurrentZone, _combatRng);
+            EndTurnAndProcess();
+            _lastMoveTime = Time.time;
         }
 
         // Shared by keyboard movement and the controller's explicit RT step.
@@ -5129,7 +5165,12 @@ namespace CavesOfOoo.Rendering
         private void HandleAttackConfirmInput()
         {
             if (HandleLedgerAttackClick()) return;
-            if (InputHelper.GetKeyDown(KeyCode.Y) || NativeGamepadInput.GetKeyDown(KeyCode.Return))
+            // Y is also a northwest step. Repeating movement must never
+            // confirm a strike that was just prompted by walking.
+            bool accept = _calmBump.HasValue
+                ? InputHelper.GetKeyDown(KeyCode.Return) || InputHelper.GetKeyDown(KeyCode.KeypadEnter)
+                : InputHelper.GetKeyDown(KeyCode.Y);
+            if (accept || NativeGamepadInput.GetKeyDown(KeyCode.Return))
             {
                 ResolveAttackConfirmation(true);
             }
@@ -5168,6 +5209,11 @@ namespace CavesOfOoo.Rendering
             var target = _pendingAttackTarget;
             _pendingAttackTarget = null;
 
+            if (_calmBump.HasValue)
+            {
+                ResolveCalmBump(confirmed, target);
+                return;
+            }
             if (_riteAttack != null)
             {
                 var cast = _riteAttack;
@@ -5206,6 +5252,7 @@ namespace CavesOfOoo.Rendering
         private string AttackQuestion(Entity target)
         {
             string name = target != null ? target.GetDisplayName() : "this creature";
+            if (_calmBump.HasValue) return $"Risk breaking Calm by striking {name}?";
             if (_riteAttack != null)
             {
                 string atRisk = _riteAttack.Count == 1 ? name : $"{_riteAttack.Count} bystanders";
@@ -5221,7 +5268,8 @@ namespace CavesOfOoo.Rendering
             var tilemap = DialogueUI.Tilemap;
             var bgTilemap = DialogueUI.BgTilemap;
 
-            string prompt = AttackQuestion(target) + (NativeGamepadInput.ShowHints ? " (A yes / B no)" : " (y/n)");
+            string prompt = AttackQuestion(target) + (NativeGamepadInput.ShowHints ? " (A yes / B no)"
+                : _calmBump.HasValue ? " (Enter / Esc)" : " (y/n)");
 
             _confirmW = prompt.Length + 4;
             _confirmH = 3;

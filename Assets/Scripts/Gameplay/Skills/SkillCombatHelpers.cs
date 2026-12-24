@@ -50,7 +50,8 @@ namespace CavesOfOoo.Skills
         readonly MeleeWeaponPart approachWeapon;
         readonly Cell targetAnchor;
         bool confirmed;
-        public bool NeedsConfirmation => Target != null && !hostile && ready && !confirmed;
+        readonly NoFightGoal calm;
+        public bool NeedsConfirmation => Target != null && (!hostile || calm != null) && ready && !confirmed;
         internal void Confirm() => confirmed = true;
 
         private DirectedAttackIntent(Entity actor, Zone zone, Cell source, Cell selection, int dx, int dy, Cell contact, Entity target,
@@ -68,6 +69,7 @@ namespace CavesOfOoo.Skills
             Command = ability.Command;
             skill = attack;
             hostile = target != null && FactionManager.IsHostile(actor, target);
+            calm = CompanionCombat.ActiveCalm(target);
             ready = target != null && attack.CanAttemptAttack(actor, target);
             if (attack is IApproachAttackSkill approach)
             {
@@ -147,7 +149,7 @@ namespace CavesOfOoo.Skills
             var now = Choose(actor, zone, source, selection, dx, dy, Ability, skill, out _);
             return now != null && now.Contact == Contact && now.Target == Target
                 && now.targetAnchor == targetAnchor && now.approachWeapon == approachWeapon
-                && now.hostile == hostile && now.ready == ready;
+                && now.hostile == hostile && now.calm == calm && now.ready == ready;
         }
 
         bool StillOwnsCommand()
@@ -166,7 +168,8 @@ namespace CavesOfOoo.Skills
             if (Target == null) return true; // An empty path grants no strike.
             var next = MultiCellAbilityQueries.VisibleApproach(Zone,Actor,current,DX,DY,remaining,out var edge);
             return next == Target && edge == Contact && Zone.GetEntityCell(Target) == targetAnchor
-                && FactionManager.IsHostile(Actor,Target) == hostile && skill.CanAttemptAttack(Actor,Target);
+                && FactionManager.IsHostile(Actor,Target) == hostile && calm == CompanionCombat.ActiveCalm(Target)
+                && skill.CanAttemptAttack(Actor,Target);
         }
 
         internal bool AllowsContact(Entity encountered, Cell edge) =>

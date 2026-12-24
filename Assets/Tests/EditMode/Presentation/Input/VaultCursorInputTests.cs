@@ -50,6 +50,26 @@ namespace CavesOfOoo.Tests
             if(!confirm){Assert.AreEqual(tick,turns.TickCount);Assert.Zero(ability.CooldownRemaining);}
             else Assert.Greater(ability.CooldownRemaining,0);
         }
+        [Test]
+        public void CalmedFoeAlsoGetsTheVaultConfirmation()
+        {
+            var foe = AbilityClarityTestSupport.Actor("former enemy");
+            foe.Tags.Remove("Player");
+            foe.AddPart(new BrainPart());
+            zone.AddEntity(foe,12,10);
+            var brain = foe.GetPart<BrainPart>();
+            brain.SetPersonallyHostile(actor, false);
+            brain.PushGoal(new NoFightGoal(50) { BreakOnDamage = true });
+            Call("TryActivateAbility", 0);
+            Cursor.SetPosition(12,10);
+            int tick = turns.TickCount;
+            Call("ConfirmVaultTarget");
+            Assert.AreEqual("AwaitingAttackConfirm", typeof(InputHandler).GetField("_inputState",Flags).GetValue(input).ToString());
+            Call("ResolveAttackConfirmation",false);
+            Assert.AreEqual(tick, turns.TickCount);
+            Assert.Zero(ability.CooldownRemaining);
+        }
+
         [Test] public void UnboundManagerActivationUsesSameCursor()
         {Call("ActivateAbilityByID",ability.ID);Assert.True(Cursor.Active);Assert.AreEqual(WorldCursorMode.AbilityTarget,Cursor.Mode);}
         [TestCase(false, false)] [TestCase(false, true)]
@@ -941,6 +961,25 @@ namespace CavesOfOoo.Tests
             Reach(1,0,2,equipped:false);
             Unspent();
             StringAssert.Contains("needs a long-blade",MessageLog.GetLast());
+        }
+
+        [TestCase("flurry")] [TestCase("rite")]
+        public void AVisibleEnemyUnderCalmStillGetsAChoice(string attack)
+        {
+            var brain = other.GetPart<BrainPart>();
+            brain.SetPersonallyHostile(actor, false);
+            brain.PushGoal(new NoFightGoal(50) { BreakOnDamage = true });
+            if (attack == "rite")
+            {
+                PrepareRite(new Rites_ShatteredRime());
+                StartRite();
+            }
+            else Choose(new ShortBlades_Flurry());
+            Assert.AreEqual("AwaitingAttackConfirm", Mode);
+            Call("ResolveAttackConfirmation", false);
+            Assert.AreEqual(tick, turns.TickCount);
+            Assert.Zero(ability.CooldownRemaining);
+            Assert.AreEqual(100, other.GetStatValue("Hitpoints"));
         }
 
         GrimoireChargePart PrepareRite(ConsumingRiteSkillBase rite, int charges = 3)

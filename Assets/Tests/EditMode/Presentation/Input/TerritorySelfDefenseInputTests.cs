@@ -147,6 +147,78 @@ namespace CavesOfOoo.Tests
             Press(Key.D, () => Tick(input)); Assert.AreEqual(1, playerProbe.Strikes); Assert.AreEqual(1, playerProbe.Ends);
         }
 
+        InputHandler Truce(out NoFightGoal calm)
+        {
+            SetupGuard();
+            guard.RemovePart(role);
+            brain.SetPersonallyHostile(Player, false);
+            Zone.GetCell(11,10).IsVisible = Zone.GetCell(11,10).Explored = true;
+            calm = new NoFightGoal(50) { BreakOnDamage = true };
+            brain.PushGoal(calm);
+            Assert.True(FactionManager.IsHostile(Player, guard));
+            return Input();
+        }
+
+        [TestCase(true)] [TestCase(false)]
+        public void WalkingIntoACalmedEnemyAsksBeforeStriking(bool confirm)
+        {
+            var input = Truce(out var calm);
+            int tick = input.TurnManager.TickCount;
+            Press(Key.D, () => Tick(input));
+            Assert.AreEqual("AwaitingAttackConfirm", Mode(input));
+            StringAssert.Contains("Calm", (string)Call(input, "AttackQuestion", guard));
+            AssertHeld(Key.D);
+            Tick(input);
+            Press(Key.D, () => Tick(input));
+            Press(Key.Y, () => Tick(input)); // northwest is also a movement key
+            Assert.AreEqual("AwaitingAttackConfirm", Mode(input));
+            Assert.AreEqual(0, playerProbe.Strikes);
+            Assert.AreEqual(tick, input.TurnManager.TickCount);
+            Assert.AreSame(calm, brain.FindGoal<NoFightGoal>());
+            Press(confirm ? Key.Enter : Key.Escape, () => Tick(input));
+            Assert.AreEqual("Normal", Mode(input));
+            Assert.AreEqual((10,10), Zone.GetEntityPosition(Player));
+            Assert.AreEqual(confirm ? 1 : 0, playerProbe.Strikes);
+            Assert.AreEqual(confirm ? 1 : 0, playerProbe.Ends);
+            if (confirm) Assert.AreSame(guard, playerProbe.Defender);
+            else Assert.AreEqual(tick, input.TurnManager.TickCount);
+        }
+
+        [TestCase("hide")] [TestCase("move")] [TestCase("finish")] [TestCase("wall")]
+        public void ConfirmingATruceBreakRequiresTheSameVisibleContact(string change)
+        {
+            var input = Truce(out var calm);
+            int tick = input.TurnManager.TickCount;
+            Press(Key.D, () => Tick(input));
+            Assert.AreEqual("AwaitingAttackConfirm", Mode(input));
+            if (change == "hide") guard.GetPart<RenderPart>().Visible = false;
+            if (change == "move") Zone.MoveEntity(guard, 10, 9);
+            if (change == "finish") calm.Age = calm.Duration;
+            if (change == "wall")
+            {
+                Zone.RemoveEntity(guard);
+                Zone.AddEntity(Item("StoneWall"), 11, 10);
+                Zone.AddEntity(guard, 11, 10);
+            }
+            Press(Key.Enter, () => Tick(input));
+            Assert.AreEqual("Normal", Mode(input));
+            Assert.Zero(playerProbe.Strikes);
+            Assert.AreEqual(tick, input.TurnManager.TickCount);
+        }
+
+        [TestCase("ordinary")] [TestCase("expire")] [TestCase("hidden")] [TestCase("unseen")]
+        public void TheExtraQuestionNeedsADisclosedLiveSpell(string condition)
+        {
+            var input = Truce(out var calm);
+            if (condition == "ordinary") calm.BreakOnDamage = false;
+            if (condition == "expire") calm.Age = calm.Duration;
+            if (condition == "hidden") guard.GetPart<RenderPart>().Visible = false;
+            if (condition == "unseen") Zone.GetCell(11, 10).IsVisible = false;
+            Press(Key.D, () => Tick(input));
+            Assert.AreEqual("Normal", Mode(input));
+            if (condition == "ordinary" || condition == "expire") Assert.AreEqual(1, playerProbe.Strikes);
+        }
+
         void PointEast(InputHandler input, Gamepad pad, bool attack)
         {
             var state = new GamepadState { leftStick = UnityEngine.Vector2.right };

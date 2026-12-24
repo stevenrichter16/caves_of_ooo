@@ -47,14 +47,16 @@ namespace CavesOfOoo.Core
 
         // Only the fragile spell is a truce. Dialogue, work and other
         // non-fighting goals are not protection against an attack.
-        internal static bool UnderCalm(Entity target)
+        internal static bool UnderCalm(Entity target) => ActiveCalm(target) != null;
+
+        internal static NoFightGoal ActiveCalm(Entity target)
         {
             var brain = target?.GetPart<BrainPart>();
-            if (brain == null) return false;
+            if (brain == null) return null;
             for (int i = brain.GoalCount - 1; i >= 0; --i)
                 if (brain.PeekGoalAt(i) is NoFightGoal peace && peace.BreakOnDamage && !peace.Finished())
-                    return true;
-            return false;
+                    return peace;
+            return null;
         }
 
         // Decide at the recruit's opportunity, including after Continue.

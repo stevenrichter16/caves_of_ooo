@@ -83,9 +83,11 @@ namespace CavesOfOoo.Skills
             Selection = selection;
             Target = target;
             hostile = target != null && FactionManager.IsHostile(actor, target);
+            calm = CompanionCombat.ActiveCalm(target);
         }
 
-        public bool NeedsConfirmation => Target != null && !hostile;
+        readonly NoFightGoal calm;
+        public bool NeedsConfirmation => Target != null && (!hostile || calm != null);
 
         internal static VaultIntent Choose(Entity actor, Zone zone, ActivatedAbility ability, Cell selected)
         {
@@ -106,7 +108,7 @@ namespace CavesOfOoo.Skills
             return VaultTargeting.TryPlan(actor, zone, selection.X, selection.Y, out var now, out var contact, out _)
                 && now == landing && contact == Target
                 && (Target == null || (WorldResourceActions.DisclosedGroundOccupant(Target, zone, selection)
-                    && hostile == FactionManager.IsHostile(actor, Target)));
+                    && hostile == FactionManager.IsHostile(actor, Target) && calm == CompanionCombat.ActiveCalm(Target)));
         }
     }
 }

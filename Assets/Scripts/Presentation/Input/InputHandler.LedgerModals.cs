@@ -41,10 +41,11 @@ namespace CavesOfOoo.Rendering
         {
             _attackLedger ??= LedgerModalView.Create(transform, "AttackConfirmationLedger");
             _attackLedger.Begin(WorldActionMenuUI.PopupCamera, 624, 231);
-            _attackLedger.Card("Confirm attack", NativeGamepadInput.ShowHints ? "A Attack    B Cancel" : "Y Attack    N or Esc Cancel");
+            string accept = _calmBump.HasValue ? "Enter" : "Y";
+            _attackLedger.Card("Confirm attack", NativeGamepadInput.ShowHints ? "A Attack    B Cancel" : accept + " Attack    N or Esc Cancel");
             _attackLedger.Label(new Rect(24, 74, 576, 47), AttackQuestion(target), LInk, 22, fit: true);
             _attackLedger.Row(CancelAttackRow, "Cancel", false, NativeGamepadInput.ShowHints ? "B" : "N");
-            _attackLedger.Row(ConfirmAttackRow, "Attack", false, NativeGamepadInput.ShowHints ? "A" : "Y");
+            _attackLedger.Row(ConfirmAttackRow, "Attack", false, NativeGamepadInput.ShowHints ? "A" : accept);
             _attackLedger.End();
         }
 
