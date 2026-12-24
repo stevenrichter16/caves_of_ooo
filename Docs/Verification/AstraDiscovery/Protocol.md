@@ -1,0 +1,31 @@
+# Direct Astra exploration
+
+Steven's question is where the game rewards a player for forming and testing an idea, and what else understanding that result makes possible. This campaign runs independently from the simulator studies.
+
+## Who plays
+
+Use fresh Astra contexts. Each sees only its own ordinary rendered game, previous requested views, its own notes and the keyboard transport instructions. No guides from the operator, hidden state, scripts that plan play, forced mistakes, manual memory budget, itinerary or shared discoveries. A player may read anything available in the game's own interface. Preserve prior reasoning *as concise public observations and predictions when volunteered*. Do not solicit private reasoning.
+
+| Explorer | Invitation |
+| --- | --- |
+| A | Go find something interesting to do. |
+| B | Explore this world and develop an understanding of how its ordinary rules interact. Follow your curiosity wherever it leads. |
+| C | Build a sustainable and prosperous life through whatever opportunities you discover. Invent your own solutions to the problems you encounter. |
+| D | Look for unusual ways of accomplishing your objectives. When you discover how something works, consider what else that knowledge might allow you to accomplish. |
+
+Begin with short sessions. Extend promising histories, seeking one sustained ten-hour adventure if there is meaningful play to pursue. Respect voluntary stopping, ordinary loss and recovery, and the task deadline. Keep separate time totals for separate characters, continuations, investigator work and play on another revision. Keep the baseline executable for a continuing player. A fresh explorer can encounter a tested game revision. Record every switch. A purposeful follow-up on a fork is investigator evidence.
+
+## Evidence
+
+- The build starts at game commit `6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8`. Record the exact game commit for each later build. The main working copy and the old campaign are outside this effort.
+- The local game bridge comes from `f011f0b82a09a869333e9ef7e98a6d51f9d82624`. Its Assets, Packages and ProjectSettings trees match that game pin. Only the keyboard, renderer, isolated build and verification components are used. Each product has a fresh identity. A background observer checks focus. Audio is muted. Keys are taps on a virtual Unity keyboard. A confirmed key is evidence of delivery only.
+- Keep original before-input and settled frames, key events, saves, launches, notes and investigator receipts private. Record each requested view separately. A burst can issue several chosen taps before a player receives a new view. A capture made for verification is never assumed to have been noticed. Distinguish a view returned by the client from confirmed attention or understanding.
+- Measure elapsed intervals and a play-time estimate separately. Use monotonic time between returning a view and receiving the next input request. Exclude intervals over 60 seconds, service time, the first request, breaks and intervals spanning notebook or reporting activity. This proxy can include model and client latency and exclude genuine thought. Do not equate it to a stopwatch or to in-world ticks. Never add up concurrent histories to claim an uninterrupted run.
+- Use frame numbers and the explorer's own brief notes to trace what was visible, any prediction made before acting, the chosen input, actual recipient, cost and outcome, the interpretation, a changed context and subsequent use or abandonment. Separate leading quest text, experimental evidence, plausible inference and rediscovery. Leave missing links open. Keep examples of the game working well.
+- The investigator can read code, use private receipts and reproduce questions on separate saves. Ask whether the action existed at that time, whether a competing explanation fits and whether the discovery had practical value. New agents never receive these findings as play directions.
+
+## When to change the game
+
+Use [the short review log](Reviews.md). Require an observed obstacle, a mechanism that plausibly explains it and a test that can fail. Prefer a small correction at the cause. Keep uncertainty, strategic costs, alternative routes, pacing and experienced controls intact. Avoid giving away an inventive solution. Try an adjacent case where the proposed change would mislead. Test against the old behavior, verify the revised build in the game when feasible and report what remains unknown. Preserve negative and neutral results. Keep tested changes on a separate branch for Steven.
+
+This is an exploratory series of cases. Agent persistence, prior training, genre assumptions, image interpretation, input timing, invitations, world variation and game revisions all affect the result. No estimate of ordinary human enjoyment or comparative treatment effect follows from it.
