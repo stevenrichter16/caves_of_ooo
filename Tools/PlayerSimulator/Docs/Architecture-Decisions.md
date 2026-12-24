@@ -337,3 +337,7 @@ Use a regular merge and a distinct game pin for Phase 4. Persistent prompts, tra
 ## C2.32 · Phase 4A · Within-life updates
 
 Extend the reducer and use the original selector, single-action schema and A1 codec. No transport. Distinguish a confirmed key from a proposed belief. Keep evidence checks private, omit uncorroborated batches visibly and require a sealed result before advancing. A reported use never establishes an action effect.
+
+## C2.33 · Phase 4B · Controls exposure
+
+Count from the last equivalent cue, include both recent views and check relevant keyboard history. A newly visible contextual hint competes with recall. Keep the OCR receipts bound to decoded RGB and keep every evaluation label away from both player roles.

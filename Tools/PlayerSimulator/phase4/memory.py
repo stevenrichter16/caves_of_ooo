@@ -11,6 +11,7 @@ from functools import lru_cache
 from PIL import Image
 
 from campaign2.cognition import memory as m
+from player_sim.pixels import fingerprint
 from player_sim.storage import Refused, digest, require
 
 from . import contract
@@ -65,11 +66,20 @@ def attest(pair, edit, *, native=False):
     proof = {"source": source, "image": digest(frame), "quote": quote}
     if not quote:
         return dict(proof, index=-1, method="visual")
-    if native:
+    if native == "recorded":
+        # Two complete local OCR lines, bound to RGB (not a platform's PNG encoder).
+        # The lookup can only check a proposed quotation. It contains no readable text.
+        from .text_receipts import LINES
+
+        rgb = fingerprint(frame)
+        for index, seal in LINES.items():
+            if m.sha([rgb, index, quote]) == seal:
+                return dict(proof, index=index, method="recorded", line=seal)
+    elif native is True:
         for index, line in enumerate(_ocr(frame)):
             if re.search(r"(?<!\w)" + re.escape(quote) + r"(?!\w)", line):
                 return dict(proof, index=index, method="ocr", line=digest(line.encode()))
-    else:
+    elif native is False:
         raster = Image.frombytes("RGB", m.VIEW, m.rgb(frame))
         target = m.line(quote).tobytes()
         for index in range(12):
@@ -100,7 +110,8 @@ def evidence(edit, proof, pair, step):
         if not _RESTORING.get():
             require(proof == attest(pair, edit, native=True), "changed text receipt")
     else:
-        require(proof == attest(pair, edit), "changed witness")
+        native = "recorded" if proof["method"] == "recorded" else False
+        require(proof == attest(pair, edit, native=native), "changed witness")
     return dict(proof, step=step, before=digest(pair[0]), after=digest(pair[1]))
 
 

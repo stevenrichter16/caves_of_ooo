@@ -23,3 +23,26 @@ Keep four roles apart. The game presents views and acknowledges inputs. The play
 **Reproduce** from `Tools/PlayerSimulator` with Python 3.12 and the pinned Pillow. Run `python3 -I -B run_phase4.py memory --offline` and `python3 -B -m unittest discover -s tests -p 'test_phase4*.py'`. The read-only command blocks processes, writes and network. Temporary files for recovery tests belong to the test only.
 
 **Synthetic demonstration.** At 1 the player presses V, sees “The amber tile opens” and predicts “V always opens the amber tile” at low confidence. After ten unrelated taps the instruction is absent from both images and the key is outside the eight-input history. At 12 another V leaves a tile closed. “V may not open this tile” narrows the scope and drops confidence to unknown. The next choice can consider an exception. These are recorded artificial replies. There is no evidence that Astra would make the prediction, change its mind or choose differently.
+
+
+### 4B · Reading is an alternative explanation
+
+Run `python3 -I -B run_phase4.py controls --offline`. [Private registrations](../phase4/controls.py) reference 23 of the 78 pinned native images. The [first walkthrough](../../../Docs/Verification/ControlsAndLook/README.md), [follow-up and competing suggestions](../../../Docs/Controls-and-Look.md#4--controls-v2-follow-up) are separate scripted captures. Never concatenate them as a life. Require actual offered opportunities and verified consequences. An alternative path, no attempt, or unresolved feedback remains informative.
+
+| Question | What would count as an observation | Ambiguity to preserve |
+|---|---|---|
+| Reference | A voluntary opening and page view | The footer already advertises help |
+| Multi-key input | Entry into selection, resulting menu and further visible effect | Each stage can show the next input |
+| Delayed reuse | A later opportunity after the last instruction and more than eight confirmed taps | The same or equivalent cue can recur |
+| Mode | The same key reaches help in play and item details in pickup, in either order | The second label may directly prompt it |
+| Alternative | Direct and Look menus reached, in either order | Menus can agree while return routes differ |
+| Recovery | Visible lack of effect, changed approach and new effect | A cancellation alone does not establish understanding |
+| Different object | Same family of interaction with a new eligible subject | Compare prompts at both subjects |
+| Exception | A previously available suggestion is withdrawn and the player reconsiders | The person may never have noticed the change |
+| Objective | A tracked task, an independently investigated diversion and return | Separate marker following from unaided resumption |
+
+Review the complete delivered sequence privately. Include the startup log, sidebar, hotbar, footer, marker and alternate wording in both frames. Bind review codes to actual views. Reset the delay at every explicit or equivalent cue. Unknown coverage, a recent related key, either current view supplying the instruction or only eight taps are ineligible. Pauses do not earn distance. A qualifying opportunity alone earns no retention finding.
+
+**Results.** A synthetic player saw two real guide pages. Short recorded replies reproduced two statements independently verified on the second page by Tesseract 5.5.1 in English. Compact hashes bind the complete lines to decoded RGB for portable replay. After ten artificial travel taps the direction recollection was still available. The native walkthrough has no verified continuous delay of this kind. Ordinary contextual help often remains visible. For example, [this screen](../../../Docs/Verification/ControlsAndLook/22-underfoot.png) explicitly explains the underfoot selection. All five registered panel comparisons match within their rectangles, but all whole screens within each comparison differ. The two F1 pairs have distinct visible results. No independent player choices.
+
+**OCR limitation.** On this machine the same reader mistook the F1 hotbar text for F4 on [the chest view](../../../Docs/Verification/ControlsAndLook/03-chest.png). It can also miss key letters in the pixel font. OCR never proposes a binding, label, fix or cue to the selector. Treat a machine match as fallible. The optional fresh local OCR test uses `tesseract` on PATH. It checks agreement with the recorded tape and that subsequent recovery needs no executable. The read-only CLI uses the two sealed receipts only.

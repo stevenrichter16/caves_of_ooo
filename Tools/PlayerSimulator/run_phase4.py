@@ -20,7 +20,12 @@ def main():
 
     from phase4 import fixtures
 
-    operations = {"memory": fixtures.example}
+    def control_report():
+        from phase4 import controls
+
+        return controls.report()
+
+    operations = {"memory": fixtures.example, "controls": control_report}
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("operation", choices=operations)
     parser.add_argument("--offline", action="store_true", required=True)

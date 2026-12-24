@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.33 · Phase 4B · Controls exposure
+
+Run `python3 -I -B run_phase4.py controls --offline` for [nine Controls V2 questions](Docs/Phase-4.md). Optional fresh recognition uses local Tesseract 5 with English. The saved example works without it.
+
 ### C2.32 · Phase 4A · Within-life updates
 
 See the [Phase 4 design](Docs/Phase-4.md). Use the existing Python 3.12 environment with `requirements.txt`. Run `python3 -I -B run_phase4.py memory --offline` for a synthetic delayed contradiction and `python3 -B -m unittest discover -s tests -p 'test_phase4*.py'` for the affected tests. No model, account or game is required.

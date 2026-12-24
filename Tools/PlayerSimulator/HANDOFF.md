@@ -1,3 +1,7 @@
+# Campaign 2 · C2.33 · Phase 4B · Controls exposure
+
+Controls review and recorded visual lesson are ready. Run `python3 -I -B run_phase4.py controls --offline`. Next compare choices under withholding and extend the three Caves cases. No live operation.
+
 # Campaign 2 · C2.32 · Phase 4A · Within-life updates
 
 Run the [memory example and tests](Docs/Phase-4.md). Next use the committed native Controls V2 evidence for 4B, compare frozen choices for 4C and extend the controlled cases for 4D. Preserve earlier study namespaces. Still offline only.
