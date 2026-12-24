@@ -93,6 +93,15 @@ namespace CavesOfOoo.Rendering
         {
             public Entity Item;
             public string Name;
+            public string Mark;
+            // Name remains the price-history key. A player mark is only a
+            // recognition aid. The panel description already includes it.
+            public string Caption(bool compact)
+            {
+                if (string.IsNullOrEmpty(Mark)) return Name;
+                string mark = compact && Mark.Length > 10 ? Mark.Substring(0, 9) + "…" : Mark;
+                return "[" + mark + "] " + Name;
+            }
             public int Price;
             public int Weight;
             public bool Special;
@@ -226,6 +235,7 @@ namespace CavesOfOoo.Rendering
                 Name = item.BlueprintName == "TimberWallPanel" ? BarterDeal.PanelName(item)
                     : item.GetDisplayName(includeStackCount: false)
                         + (item.GetPart<ShelterPlanPart>()?.HasSketch == true ? " (sketched)" : ""),
+                Mark = item.BlueprintName == "TimberWallPanel" ? null : StorageLabels.MarkText(item),
                 Price = price,
                 Weight = InventoryPart.GetItemWeight(item),
                 Special = special

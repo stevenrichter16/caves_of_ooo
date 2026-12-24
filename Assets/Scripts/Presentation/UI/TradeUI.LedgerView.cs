@@ -245,7 +245,7 @@ namespace CavesOfOoo.Rendering
             float nameX = x + (icon != null ? 41 : 14);
             bool parts = CanStartOrder(row.Item);
             float nameRight = x + (parts ? PartsStart - 5 : row.Special ? 308 : 401);
-            TradeText(new Rect(nameX, y, nameRight - nameX, TradeRowHeight), row.Name, LInk, 18,
+            TradeText(new Rect(nameX, y, nameRight - nameX, TradeRowHeight), row.Caption(compact: true), LInk, 18,
                 selected ? FontStyle.Bold : FontStyle.Normal);
             if (parts)
                 TradeButton(new Rect(x + PartsStart, y, PartsEnd - PartsStart, TradeRowHeight), "Order parts", false);
@@ -292,7 +292,7 @@ namespace CavesOfOoo.Rendering
             }
             if (row.Item != null)
             {
-                TradeText(new Rect(38, 653, 805, 29), row.Name, LInk, 21, FontStyle.Bold);
+                TradeText(new Rect(38, 653, 805, 29), row.Caption(compact: false), LInk, 21, FontStyle.Bold);
                 if (CanOrderParts) TradeButton(OrderPartsButton, "Order parts   [P / X]", true);
                 else if (_deal != null && !_deal.IsEmpty) TradeButton(OrderPartsButton, "Offer   [O / X]", false);
                 TradeButton(TradeExamineButton, NativeGamepadInput.ShowHints ? "Examine   [LT+RT]" : "Examine   [F1]", false);
@@ -343,7 +343,8 @@ namespace CavesOfOoo.Rendering
             var given = _confirmDeal ? _deal.Summary(false) : null;
             int getRows = ReceiptRows(received?.Count ?? 0);
             int giveRows = ReceiptRows(given?.Count ?? 0);
-            float rise = Mathf.Max(0, getRows + giveRows - 2) * 31;
+            bool showMark = !_confirmDeal && !string.IsNullOrEmpty(_confirmRow.Mark);
+            float rise = showMark ? 31 : Mathf.Max(0, getRows + giveRows - 2) * 31;
             float edge = _confirmDeal ? 250 : 326;
             TradeFrame(new Rect(edge, 252 - rise, CanvasWidth - 2 * edge, 309 + rise), LGold, LPanel);
             bool buying = _confirmPanel == 0;
@@ -352,7 +353,9 @@ namespace CavesOfOoo.Rendering
             _editOfferOnly = loadStatus == BarterDeal.LoadStatus.Blocked;
             string title = _editOfferOnly ? "This load won't fit" : _confirmDeal ? "Offer this deal" : buying ? "Buy item" : "Sell item";
             TradeText(new Rect(edge + 24, 270 - rise, 580, 40), title, LGold, 31, FontStyle.Bold);
-            TradeBox(new Rect(edge + 24, 317 - rise, CanvasWidth - 2 * edge - 48, 1), LBorder);
+            if (showMark)
+                TradeText(new Rect(350, 280, 390, 28), "Label: " + _confirmRow.Mark, LMuted, 15);
+            TradeBox(new Rect(edge + 24, showMark ? 317 : 317 - rise, CanvasWidth - 2 * edge - 48, 1), LBorder);
             bool funded = true;
             if (_confirmDeal)
             {

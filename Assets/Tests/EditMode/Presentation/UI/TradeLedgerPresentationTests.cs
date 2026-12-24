@@ -307,6 +307,66 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(137, TradeSystem.GetDrams(Actor));
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void LabeledCopyCanBeRecognizedAtBothSidesOfASale(bool colorOnly)
+        {
+            var copy = Carry("Codex04");
+            string name = copy.GetDisplayName(includeStackCount: false);
+            var mark = StorageLabels.Begin(Actor, copy);
+            Assert.NotNull(mark);
+            Assert.True(mark.Commit(colorOnly ? StorageLabelMode.ColorMark : StorageLabelMode.Text, 1, 0, "For the gardener"));
+            string label = colorOnly ? "Amber mark" : "For the gardener";
+            int price = TradeSystem.GetSellPrice(copy, TradeSystem.GetTradePerformance(Actor), merchant);
+            Assert.Greater(price, 0);
+
+            trade.Open(merchant);
+            typeof(TradeUI).GetField("_panel", Private).SetValue(trade, 1);
+            typeof(TradeUI).GetMethod("Render", Private).Invoke(trade, null);
+            StringAssert.Contains(label, TradeLedgerTestReader.VisibleText(trade));
+            StringAssert.Contains(label, trade.SelectedDecisionDetails());
+
+            typeof(TradeUI).GetMethod("ShowConfirmation", Private).Invoke(trade, null);
+            typeof(TradeUI).GetMethod("Render", Private).Invoke(trade, null);
+            var labels = TradeLedgerTestReader.VisibleLabels(trade);
+            Assert.True(labels.Any(t => t.text.Contains(name)));
+            Assert.True(labels.Any(t => t.text == "Label: " + label));
+            StringAssert.Contains(price + " drams", trade.SelectedDecisionDetails());
+            typeof(TradeUI).GetMethod("ConfirmTrade", Private).Invoke(trade, null);
+            Assert.True(merchant.GetPart<InventoryPart>().Contains(copy));
+            Assert.AreEqual(137 + price, TradeSystem.GetDrams(Actor));
+            Assert.NotNull(MarketReceipts.LastPrice(Actor, name, false));
+            Assert.IsNull(InventoryDecisionDetails.Trade(Actor, merchant, copy, false));
+
+            trade.Close();
+            trade.Open(merchant);
+            StringAssert.Contains(label, trade.SelectedDecisionDetails());
+            StringAssert.Contains(label, TradeLedgerTestReader.VisibleText(trade));
+            Assert.AreEqual(name, copy.GetDisplayName(includeStackCount: false));
+        }
+
+        [Test]
+        public void TwoOtherwiseIdenticalBladesKeepDistinctLabelsAndUnchangedQuotes()
+        {
+            var first = Carry("Dagger");
+            Assert.True(StorageLabels.Begin(Actor, first).Commit(StorageLabelMode.Text, 0, 0, "Hold"));
+            // Otherwise adding a second plain dagger may merge the stacks.
+            var second = Carry("Dagger");
+            Assert.True(Pack.Contains(second));
+            Assert.True(StorageLabels.Begin(Actor, second).Commit(StorageLabelMode.Text, 1, 0, "Sell"));
+            double perf = TradeSystem.GetTradePerformance(Actor);
+            Assert.AreEqual(TradeSystem.GetSellPrice(first, perf, merchant), TradeSystem.GetSellPrice(second, perf, merchant));
+            trade.Open(merchant);
+            var labels = TradeLedgerTestReader.VisibleLabels(trade);
+            Assert.True(labels.Any(t => t.text.Contains("[Hold]")));
+            Assert.True(labels.Any(t => t.text.Contains("[Sell]")));
+            typeof(TradeUI).GetField("_panel", Private).SetValue(trade, 1);
+            trade.DealKey(KeyCode.D);
+            string details = trade.SelectedDecisionDetails();
+            StringAssert.Contains("Label: Hold", details);
+            StringAssert.DoesNotContain("Label: Sell", details);
+        }
+
         [Test]
         public void WholeStackConfirmationShowsTheFullNameAndCanonicalPriceInSeparateLabels()
         {
