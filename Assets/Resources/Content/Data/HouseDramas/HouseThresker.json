@@ -293,16 +293,16 @@
           "UrgencyEffect": "If maren_diverting revealed to Maren early, she burns the ledger",
           "UrgencyTiming": "immediate",
           "TransitionRules": [
-            { "FromState": "active", "ToState": "resolved", "Condition": "Player reads the ledger" },
+            { "FromState": "active", "ToState": "resolved", "Condition": "Player reads the accounts and cites Maren's figures to Corvin" },
             { "FromState": "active", "ToState": "failed",   "Condition": "Maren warned before ledger is found" }
           ],
           "HiddenEvidence": {
             "Subtypes": ["Passive", "Gated"],
             "CustodianId": "maren",
-            "GateCondition": "Locked in Maren's workroom; key held by Maren or obtainable from Holt",
+            "GateCondition": "Maren's account box is locked. The blue-threaded key is in Senna's satchel.",
             "RevealMethods": [
-              { "Alignment": "Home",    "Method": "Ask Holt for the key after he confides" },
-              { "Alignment": "CosmicA", "Method": "Find the ledger through the loose hearthstone Senna's journal describes" }
+              { "Alignment": "Home",    "Method": "Ask Holt about the accounts after he confides and look for Senna's satchel" },
+              { "Alignment": "CosmicA", "Method": "Match the blue thread on the box to Senna's satchel without asking Holt" }
             ]
           },
           "Paths": [

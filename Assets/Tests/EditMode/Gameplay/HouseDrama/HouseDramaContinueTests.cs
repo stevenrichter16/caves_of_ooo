@@ -386,6 +386,31 @@ namespace CavesOfOoo.Tests
             Assert.False(Offered("MarenConfronted") || Offered("TradeAccepted"));
         }
 
+        [Test]
+        public void AnOlderVillageCanStillGiveTestimonyWithoutPromisingAnUnstockedKey()
+        {
+            var state = Fresh("Thresker");
+            var village = state.ZoneManager.ActiveZone;
+            foreach (var name in new[] { "Senna's satchel", "Maren's account box" })
+                Assert.True(village.RemoveEntity(village.GetAllEntities().Single(e => e.GetDisplayName() == name)));
+            var old = Write(state, legacy: true);
+            Bootstrap();
+            var back = Read(old);
+            Assert.False(HouseDramaRuntime.WitnessKnows("Thresker", "holt", "satchel_key"));
+            Talk(back, "holt", "HoltDeflects", "HoltEdge", "HoltOpening", "HoltBreaks", "HoltAfter");
+            Assert.False(Offered("SatchelLead"));
+            ConversationManager.EndConversation();
+            Talk(back, "holt");
+            Assert.False(Offered("SatchelLead") || Offered("HoltOpening"));
+            ConversationManager.EndConversation();
+            Talk(back, "holt", "HoltNervous", "HoltWatching", "HoltEdge");
+            Assert.False(Offered("HoltOpening"));
+            ConversationManager.EndConversation();
+            Talk(back, "corvin");
+            Assert.True(Offered("LedgerReveal"));
+            Assert.False(Offered("WrittenAccount"));
+        }
+
         [TestCase(42, "Overworld.8.16.0", "Overworld.13.7.0")]
         [TestCase(4, "Overworld.13.7.0", "Overworld.8.16.0")]
         public void OneSatchelAndAccountBoxInTheHouseholdsOwnVillage(int seed, string host, string other)
