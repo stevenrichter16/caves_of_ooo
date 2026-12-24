@@ -1,5 +1,31 @@
 # Caves of Ooo player simulator
 
+## Offline Stage B repair
+
+**C2.49 · Stop for independent review.** Read the [results and limitations](Docs/Phase-4-Stage-B-Repair.md). Stage B is closed. Do not use the historical runner to resume it. `p4_stage_b_v2` is for offline fixtures only.
+
+Run from `Tools/PlayerSimulator` with the existing [offline test environment](#offline-acquisition-checks). A skipped schema test is incomplete. The following 126 tests use temporary fixtures, including simulated provider responses and product domains.
+
+```sh
+PY="$HOME/.cache/uv/archive-v0/qGReww0sY7iPfDtpGCY4G/bin/python3"
+for pattern in 'test_p4_v4*.py' 'test_p4_stage_b*.py' 'test_p4_acquisition*.py' \
+  'test_p4_restart*.py' 'test_phase4_first_close.py' 'test_phase4_live*.py' \
+  'test_phase4_recovery.py' 'test_subscription_stream.py' 'test_isolation.py' 'test_shutdown*.py'
+do
+  "$PY" -B -m unittest discover -s tests -p "$pattern" -q || exit 1
+done
+```
+
+On the original collection Mac only, these offline checks require the enrolled interpreter and preserved archives. Keep the results local. The last command returns a partial audit pinned to the one frozen halt. Expect `completed=false`, `remaining=0` and `post_exit=missing` even though both shutdowns verify.
+
+```sh
+P=.local/astra-auth/bin/python3
+"$P" -I -B Review/phase4_first.py --offline
+"$P" -I -B Review/p4_restart_report.py audit --offline
+"$P" -I -B Review/p4_restart_report.py report --offline >/dev/null
+"$P" -I -B Review/p4_stage_b.py --offline
+```
+
 ## Offline acquisition checks
 
 **C2.47 · Review only.** Read the [repair, comparison and limitations](Docs/Phase-4-Acquisition-Repair.md). No model, game, sign-in or enrollment is needed. Use `Tools/PlayerSimulator` as the working directory. Use an existing Python 3.12 environment with Pillow 12.1.1 and jsonschema 4.26.0, plus local Tesseract 5.5.1 with English data. `PY` below names the already provisioned offline test interpreter on the collection Mac. On another machine set it to the equivalent interpreter.

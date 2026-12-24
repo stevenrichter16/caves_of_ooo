@@ -1,3 +1,17 @@
+# Campaign 2 · C2.49 · Stage B closed and repaired offline
+
+24 December 2026. [Report](Phase-4-Stage-B-Repair.md) · [Reproduction](../README.md#offline-stage-b-repair). Historical v3 release `f6752ac3` is frozen. The partial audit verifies six attempts, two game decisions, one memory commit with two immediately supplied observations, a rejected second update and zero remaining attempts. Shutdown evidence verifies independently. The outer release is missing and the specific rejection cause is unknown.
+
+| Offline check | Result |
+| --- | --- |
+| v4 successor | 16 passed, including 204 schema, stream and decoder cases at 0–3 slots, two-slot compatibility, sealed replay, corrections, privacy, failure through the outer controller, release and halt refusal cases |
+| Frozen Stage B, acquisition, restart, first closure | 9 + 20 + 11 + 2 passed |
+| Phase 4 role integration, recovery and stream | 14 + 1 + 11 passed |
+| Isolation and shutdown | 11 + 31 passed |
+| Historical read-only checks | First pilot rejection and five isolation launches, restart records for 112 decisions and nine products, and the pinned partial Stage B halt verified |
+
+126 tests passed with no skips. The old contract still reproduces the duplicate-reference mismatch. The new fixtures demonstrate containment and replay. Provider acceptance and live behavioral effects remain unknown. No new enrollment or live work. Stop for independent review.
+
 # Campaign 2 · C2.48 · Phase 4 Stage B · Integration
 
 24 December 2026. Two independent findings resolved at `51e63730`. The serialized required text agrees with the decoder and transfer review binds the actual inventory-opening image. All 33 focused checks passed and the recorded Stage A comparison was unchanged. No native transfer.
