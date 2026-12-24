@@ -558,7 +558,9 @@ namespace CavesOfOoo.Skills
 
             var intent = e.GetParameter<DirectedAttackIntent>("DirectedAttackIntent");
             var vault = e.GetParameter<VaultIntent>("VaultIntent");
-            if ((intent != null && (intent.NeedsConfirmation || !intent.IsCurrent(ParentEntity, zone, e.ID, sourceCell, targetCell, dx, dy)))
+            var rite = e.GetParameter<RiteAttackIntent>("RiteAttackIntent");
+            if ((rite != null && (rite.NeedsConfirmation || !rite.IsCurrent(ParentEntity, zone, e.ID, sourceCell, dx, dy)))
+                || (intent != null && (intent.NeedsConfirmation || !intent.IsCurrent(ParentEntity, zone, e.ID, sourceCell, targetCell, dx, dy)))
                 || (vault != null && !vault.IsCurrent(ParentEntity, zone, e.ID, sourceCell, targetCell)))
             {
                 MessageLog.Add("The situation changed. Choose your target again.");

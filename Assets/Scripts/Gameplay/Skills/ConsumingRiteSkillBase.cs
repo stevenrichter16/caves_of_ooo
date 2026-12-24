@@ -6,6 +6,70 @@ using CavesOfOoo.Diagnostics;
 namespace CavesOfOoo.Skills
 {
     /// <summary>
+    /// A player's warning uses only the same visible shape as Preview. The
+    /// actual cast still gathers its own contacts, including unseen hazards.
+    /// Remember each exposed bystander and square until the skill dispatch.
+    /// </summary>
+    internal sealed class RiteAttackIntent
+    {
+        readonly ConsumingRiteSkillBase rite;
+        readonly Entity actor;
+        readonly Zone zone;
+        readonly string command;
+        readonly List<(Entity person, Cell at)> bystanders;
+        readonly bool inked;
+        bool confirmed;
+
+        public readonly ActivatedAbility Ability;
+        public readonly Cell Source;
+        public readonly int DX, DY;
+        public bool NeedsConfirmation => inked && bystanders.Count > 0 && !confirmed;
+        public int Count => bystanders.Count;
+        public Entity First => Count == 0 ? null : bystanders[0].person;
+
+        public RiteAttackIntent(ConsumingRiteSkillBase rite, ActivatedAbility ability,
+            Entity actor, Zone zone, Cell source, int dx, int dy)
+        {
+            this.rite = rite;
+            this.actor = actor;
+            this.zone = zone;
+            Source = source;
+            Ability = ability;
+            command = ability.Command;
+            DX = dx;
+            DY = dy;
+            inked = GrimoireInk.FindInked(actor) != null;
+            bystanders = InReach();
+        }
+
+        List<(Entity person, Cell at)> InReach()
+        {
+            var people = new List<(Entity, Cell)>();
+            foreach (var target in rite.GetVisiblePreviewTargets(zone, actor, DX, DY))
+                if (target != actor && (!FactionManager.IsHostile(actor, target) || CompanionCombat.UnderCalm(target)))
+                    people.Add((target, zone.GetEntityCell(target)));
+            return people;
+        }
+
+        public void Confirm() => confirmed = true;
+
+        public bool IsCurrent(Entity caster, Zone current, string id, Cell source, int dx, int dy)
+        {
+            if (caster != actor || current != zone || source != Source || zone.GetEntityCell(actor) != Source
+                || id != command || Ability.Command != command || dx != DX || dy != DY || !Ability.IsUsable
+                || (GrimoireInk.FindInked(actor) != null) != inked) return false;
+            var skills = actor.GetPart<SkillsPart>();
+            if (skills == null || skills.FindCommandSkill(command, out var registered) != rite
+                || registered != Ability) return false;
+            var now = InReach();
+            if (now.Count != bystanders.Count) return false;
+            for (int i = 0; i < now.Count; i++)
+                if (now[i] != bystanders[i]) return false;
+            return true;
+        }
+    }
+
+    /// <summary>
     /// Shared spine for the consuming rites — skill-side port of
     /// <c>ConsumingRiteBase</c>, converged so that ALL eleven rites ride
     /// it (the mutation era had five hand-rolling the ink/target/spend

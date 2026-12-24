@@ -4499,6 +4499,7 @@ namespace CavesOfOoo.Rendering
         }
 
         private DirectedAttackIntent _skillAttack;
+        private RiteAttackIntent _riteAttack;
 
         private void CancelDirectionalAttack(string message)
         {
@@ -4512,14 +4513,27 @@ namespace CavesOfOoo.Rendering
         {
             if (ability == null || sourceCell == null || CurrentZone == null) return;
             DirectedAttackIntent intent = null;
-            var skills = PlayerEntity?.GetPart<SkillsPart>();
-            if (skills != null && skills.FindCommandSkill(ability.Command, out var registered) is IDirectedAttackSkill attack)
+            RiteAttackIntent riteCast = null;
+            ActivatedAbility registered = null;
+            var skill = PlayerEntity?.GetPart<SkillsPart>()?.FindCommandSkill(ability.Command, out registered);
+            if ((skill is IDirectedAttackSkill || skill is ConsumingRiteSkillBase) && registered != ability)
             {
-                if (registered != ability)
+                CancelDirectionalAttack("Choose the skill and direction again.");
+                return;
+            }
+            if (skill is ConsumingRiteSkillBase rite && rite.Shape != ConsumingRiteSkillBase.RiteShape.Self)
+            {
+                riteCast = new RiteAttackIntent(rite, ability, PlayerEntity, CurrentZone, sourceCell, dx, dy);
+                if (riteCast.NeedsConfirmation)
                 {
-                    CancelDirectionalAttack("Choose the skill and direction again.");
+                    _riteAttack = riteCast;
+                    _pendingAbility = ability; // Includes radius casts with no direction prompt.
+                    OpenAttackConfirmation(riteCast.First);
                     return;
                 }
+            }
+            else if (skill is IDirectedAttackSkill attack)
+            {
                 intent = DirectedAttackIntent.Choose(PlayerEntity, CurrentZone, sourceCell, targetCell, dx, dy,
                     ability, attack, out var reason);
                 if (intent == null)
@@ -4534,7 +4548,7 @@ namespace CavesOfOoo.Rendering
                     return;
                 }
             }
-            DispatchAbilityCommand(ability, sourceCell, dx, dy, targetCell, intent);
+            DispatchAbilityCommand(ability, sourceCell, dx, dy, targetCell, intent, rite: riteCast);
         }
 
         private void ResolveSkillAttackConfirmation(bool confirmed, Entity expected)
@@ -4562,9 +4576,10 @@ namespace CavesOfOoo.Rendering
         }
 
         private void DispatchAbilityCommand(ActivatedAbility ability, Cell sourceCell, int dx, int dy, Cell targetCell,
-            DirectedAttackIntent intent, VaultIntent vault = null)
+            DirectedAttackIntent intent, VaultIntent vault = null, RiteAttackIntent rite = null)
         {
             var cmd = GameEvent.New(ability.Command);
+            if (rite != null) cmd.SetParameter("RiteAttackIntent", (object)rite);
             if (vault != null) cmd.SetParameter("VaultIntent", (object)vault);
             if (intent != null) cmd.SetParameter("DirectedAttackIntent", (object)intent);
             cmd.SetParameter("Zone", (object)CurrentZone);
@@ -5153,6 +5168,22 @@ namespace CavesOfOoo.Rendering
             var target = _pendingAttackTarget;
             _pendingAttackTarget = null;
 
+            if (_riteAttack != null)
+            {
+                var cast = _riteAttack;
+                _riteAttack = null;
+                ExitCenteredPopupOverlayViewToGameplay();
+                if (!confirmed) CancelDirectionalAttack("You decide against it.");
+                else if (target != cast.First || _pendingAbility != cast.Ability
+                    || !cast.IsCurrent(PlayerEntity, CurrentZone, cast.Ability.Command, cast.Source, cast.DX, cast.DY))
+                    CancelDirectionalAttack("The situation changed. Choose your target again.");
+                else
+                {
+                    cast.Confirm();
+                    DispatchAbilityCommand(cast.Ability, cast.Source, cast.DX, cast.DY, null, null, rite: cast);
+                }
+                return;
+            }
             if (_skillAttack != null)
             {
                 ResolveSkillAttackConfirmation(confirmed, target);
@@ -5175,6 +5206,11 @@ namespace CavesOfOoo.Rendering
         private string AttackQuestion(Entity target)
         {
             string name = target != null ? target.GetDisplayName() : "this creature";
+            if (_riteAttack != null)
+            {
+                string atRisk = _riteAttack.Count == 1 ? name : $"{_riteAttack.Count} bystanders";
+                return $"Cast {GetAbilityDisplayName(_riteAttack.Ability)}? May hurt {atRisk}.";
+            }
             return _skillAttack == null ? $"Attack {name}?" : $"Use {GetAbilityDisplayName(_skillAttack.Ability)} on {name}?";
         }
 
