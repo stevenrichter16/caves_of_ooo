@@ -1,3 +1,7 @@
+# Campaign 2 · C2.32 · Phase 4A · Within-life updates
+
+Verified merge `be5436b0c7683bc38c1ac6ee8455b4206a565ca9` on the remote feature branch. Standard offline checks. [Memory acceptance](Phase-4.md) passed 12 new tests and eight unchanged memory cases. The example reproduced head `de4a065300ae40eb2cf5790cf1f08a0913c48c3f7eb965f7cd87854b5fb7079f`. Sealed synthetic reply streams, ten intervening taps, failed prediction, forgotten and rediscovered claim, isolated lives, interrupted updates and E wire parity. No native text or Astra claim here.
+
 # Campaign 2 · C2.31 · Phase 4 game integration
 
 Fetched the matching simulator `099bfdc1efb2efbe0cf37ad9a64dc6f5bb527233` and main `6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8`. Nine new game commits since `e7eeaf9f8`. Clean two-parent merge. Before adding the new pin and documentation, the entire simulator matched its reviewed parent and everything else matched main. Both the initial Controls V2 and final competing-suggestion fix are ancestors.

@@ -333,3 +333,7 @@ Declare controlled or autonomous work prospectively. Reserve exact matching for 
 ## C2.31 · A new presentation condition
 
 Use a regular merge and a distinct game pin for Phase 4. Persistent prompts, tracked guidance in Look, revalidation and changed key timing invalidate old assumptions about what disappeared or was consumed. Keep the historical runners unchanged. Treat prior native walkthroughs as scripted observations at their original stages. Require new compatibility evidence before live use.
+
+## C2.32 · Phase 4A · Within-life updates
+
+Extend the reducer and use the original selector, single-action schema and A1 codec. No transport. Distinguish a confirmed key from a proposed belief. Keep evidence checks private, omit uncorroborated batches visibly and require a sealed result before advancing. A reported use never establishes an action effect.

@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.32 · Phase 4A · Within-life updates
+
+See the [Phase 4 design](Docs/Phase-4.md). Use the existing Python 3.12 environment with `requirements.txt`. Run `python3 -I -B run_phase4.py memory --offline` for a synthetic delayed contradiction and `python3 -B -m unittest discover -s tests -p 'test_phase4*.py'` for the affected tests. No model, account or game is required.
+
 ### C2.31 · Controls V2 integrated for offline Phase 4
 
 The [separate game pin](phase4/game-v1.json) is `6f9349af2`. The [Controls V2 comparison](../../Docs/Controls-and-Look.md) is scripted evidence. Its original and follow-up frames span multiple revisions. Keep their provenance separate. Older grants stay closed.

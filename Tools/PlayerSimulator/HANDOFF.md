@@ -1,3 +1,7 @@
+# Campaign 2 · C2.32 · Phase 4A · Within-life updates
+
+Run the [memory example and tests](Docs/Phase-4.md). Next use the committed native Controls V2 evidence for 4B, compare frozen choices for 4C and extend the controlled cases for 4D. Preserve earlier study namespaces. Still offline only.
+
 # Campaign 2 · C2.31 · Phase 4 game integration
 
 Steven accepted Phase 3.5. The regular main merge preserves both reviewed tips. Use [Controls V2](phase4/game-v1.json) prospectively. Inspect `campaign2/cognition` and its tests before extending the player outside the enrolled source directories. Only offline 4A–D and a proposal are authorized. No live operation. Earlier entries are historical.

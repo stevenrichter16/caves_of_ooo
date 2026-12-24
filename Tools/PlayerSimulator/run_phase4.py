@@ -1,0 +1,32 @@
+"""Isolated, read-only offline Phase 4 entry point. No live mode."""
+
+import os
+import sys
+
+
+def main():
+    if not sys.flags.isolated or not sys.dont_write_bytecode:
+        sys.exit("Use python3 -I -B run_phase4.py")
+    os.umask(0o077)
+    for key in list(os.environ):
+        if key not in ("HOME", "USER", "LOGNAME", "PATH", "TMPDIR", "LANG", "LC_ALL", "TZ"):
+            del os.environ[key]
+    sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+    from run_campaign2 import readonly
+
+    sys.addaudithook(readonly)
+    import argparse
+    import json
+
+    from phase4 import fixtures
+
+    operations = {"memory": fixtures.example}
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("operation", choices=operations)
+    parser.add_argument("--offline", action="store_true", required=True)
+    args = parser.parse_args()
+    print(json.dumps(operations[args.operation](), sort_keys=True, indent=2))
+
+
+if __name__ == "__main__":
+    main()
