@@ -26,3 +26,4 @@ These are cases. A player can be prompted by the game, rediscover a clue, misrea
 | C, fresh start after the water, porter and hearth changes | [9bcd48563b042677e6f7131478a821fce69890f8](https://github.com/stevenrichter16/caves_of_ooo/commit/9bcd48563b042677e6f7131478a821fce69890f8) |
 | Separate investigator checks for trade, Kindle, a rite, pack shortcuts and frozen travel | [61a1cab74b42a7bf363fd0d0606d20e1b6600b15](https://github.com/stevenrichter16/caves_of_ooo/commit/61a1cab74b42a7bf363fd0d0606d20e1b6600b15) |
 | Third revision through the 1,930-case check, prior to native follow-up | [c36e0cc5f151e897c30e79d76a4f991c24c317ee](https://github.com/stevenrichter16/caves_of_ooo/commit/c36e0cc5f151e897c30e79d76a4f991c24c317ee) |
+| Third revision including corrosion, preview, fire and meal feedback | [6ccaff529eeace03e6b56210526cff11b72a038a](https://github.com/stevenrichter16/caves_of_ooo/commit/6ccaff529eeace03e6b56210526cff11b72a038a) |
