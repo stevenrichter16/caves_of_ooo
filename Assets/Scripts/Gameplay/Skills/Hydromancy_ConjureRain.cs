@@ -93,7 +93,7 @@ namespace CavesOfOoo.Skills
             }
 
             MessageLog.Add(cropsWatered > 0
-                ? "Rain patters down over the crops."
+                ? "Conjured rain patters down over the crops."
                 : "The conjured rain finds no crops to nourish.");
 
             if (Diag.IsChannelEnabled("crop"))

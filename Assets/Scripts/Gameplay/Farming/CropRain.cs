@@ -42,7 +42,7 @@ namespace CavesOfOoo.Core
                 foreach (var ground in cell.Objects)
                     if (ground.BlueprintName == "Grass" && ground.HasTag("Plantable")
                         && WorldResourceActions.DisclosedGroundOccupant(ground, zone, cell))
-                        return " Rain runs off this untilled ground.";
+                        return " Ordinary rain runs off this untilled ground.";
                 return "";
             }
             if (cell.IsInterior) return " The roof keeps rain off this bed.";
