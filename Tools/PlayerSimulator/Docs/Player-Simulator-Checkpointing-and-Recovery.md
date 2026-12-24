@@ -1,4 +1,4 @@
-# Campaign 2 · Phase 3.5 · Checkpointing and efficient recovery
+# Campaign 2 · Phase 3.5 · Checkpointing, efficient recovery and gameplay reporting
 
 **Wait for Steven’s explicit start message after Phase 3.** Publishing this file does not start work. Leave any active collection, pinned revision and review alone. Begin only when the Phase 3 handoff records closure and results, including any gaps Steven has accepted for closure. A service failure or idle process alone does not close Phase 3.
 
@@ -61,7 +61,25 @@ Use the highest applicable level. Missing proof cannot qualify for Quick. Never 
 
 **Carry this policy forward.** A new phase within the same campaign alone never triggers Comprehensive. Reuse valid evidence for unchanged components and identify any changed dependency that requires rechecking. Add a short instruction to the simulator README and handoff for future agents to use the same decision function before a study or recovery and record its result in the existing plan. Document one tested invocation. Leave frozen runners and live dispatch unchanged.
 
-## 4 · Verify once and hand off
+## 4 · Give Steven two reporting tracks
+
+For future studies, register both tracks before play. Reuse existing recording readers and the current agent for writing. In Phase 3.5, implement only a small offline way to select the permitted evidence for one completed life, a short narrative template and a handoff instruction for future runs. Keep the existing formal review pipeline. No new service, model call, second playthrough or full transcript is needed. Do not reopen or change Phase 3.
+
+### Track A · Preliminary gameplay narrative
+
+As soon as one life closes and its recording is stable, make its player-visible sequence available read-only. Give Steven a short update in the current conversation at the first opportunity without delaying other sessions. Do not wait for the other player, unrelated crop grading or the full study to finish. If a protocol requires an embargo, report the specific restriction and release point. Never bypass a seal.
+
+- Use a neutral session alias, decision numbers, the exact views shown to that player and confirmed inputs or pauses. Exclude condition labels, hidden state, unrestricted images behind a limited view, private timing or damage records, answer keys and revealing filenames. Do not infer what the player noticed merely from what appeared onscreen.
+- Label the update **Preliminary · player-visible evidence only**. In about 100–200 words, tell the story through a few decision ranges. Include the opening choice, an obstacle or recovery, a discovery or detour, and the ending where supported. Flag incomplete sessions and gaps. Separate observations from plausible explanations and give a concrete design question when warranted. Avoid claims about intent, enjoyment or causal effects.
+- Keep the original update for later comparison. Never feed it into a player’s memory, the remaining runs, test selection or formal scoring. Keep it out of the blind reviewer’s context until their observations are sealed. If the same agent must perform both readings, use a separate clean review context or pre-register and seal the player-visible notes for that life before summarizing them. Disclose any prior exposure. Never claim an independent review by the same observer.
+
+### Track B · Formal experimental analysis
+
+After collection closes, complete the registered review in order. Seal the required visible observations and shuffled answer grading before revealing conditions or joining private measurements. Use the original records for scoring. Then compare the verified findings with Track A. Mark important impressions **confirmed**, **revised** or **unresolved**, with decision references. Preserve the original narrative alongside corrections. Report exclusions, alternative explanations and whether the evidence supports a causal comparison.
+
+For example, a preliminary World 2 note could say “At 76–82 the player alternated directions against vines without getting through.” The later records showed damage to two distinct tiles. That explains the changing health values while leaving the player’s purpose uncertain. A separate design question is whether the cooking goal stays visible when the inventory opens. Keep these examples out of player inputs and blind review materials.
+
+## 5 · Verify once and hand off
 
 Run the existing focused tests from `Tools/PlayerSimulator` and tests for the small addition. Start with this command if still applicable.
 
@@ -75,10 +93,11 @@ Credit existing coverage. Add a fixture only for a missing check.
 2. Reconstruct a small synthetic life twice. Require identical public context, attention and memory with no duplicate effects. A checkpoint at decision 60 with 69 confirmed decisions leaves nine decisions to replay. A later failed request stays spent. Missing evidence blocks automatic recovery.
 3. Show the level and reason for an unchanged outage, a routine edit and a changed save format. Verify that Quick does not invoke a full rehearsal, historical audit, build or sign-in.
 4. Use one small table-driven fixture to show that a failed barrel replay blocks its dependent continuation, an independent authorized life stays eligible, a shared spending conflict blocks both, and a phase change alone does not escalate validation. Include a cosmetic mismatch in both modes with exact matching required only for the controlled case.
+5. Use a tiny synthetic recording with one completed life, a second still open and unrelated answers ungraded. Show that only the completed life can produce Track A. Change a hidden damage value and condition label without changing the presented views or inputs. The preliminary evidence must stay identical. Keep Track B locked until its review requirements pass, then demonstrate one correction without overwriting the early account.
 
 Measure elapsed time once. Follow applicable repository checks for publishing within the same time budget. If required checks cannot finish, record what remains unverified and leave unverified changes unpublished. Do not restart the old 328-assignment rehearsal or repeat unrelated audits.
 
-Commit and push verified changes only to `feature/player-simulator`. Verify the remote commit. Keep the required project records concise. Report elapsed time, tests and results, what can safely resume, what remains disabled, and any genuine blocker for Phase 4. Distinguish offline evidence from live proof.
+Commit and push verified changes only to `feature/player-simulator`. Verify the remote commit. In the README and handoff, include the tested one-life reporting invocation, who provides each update and when. Show one short synthetic example of each track. Keep the required project records concise. Report elapsed time, tests and results, what can safely resume, what remains disabled, and any genuine blocker for Phase 4. Distinguish offline evidence from live proof.
 
 **Defer** periodic in-game snapshots, native cold-restart comparisons, exhaustive crash testing and performance benchmarking until extended autonomous runs warrant them. Require appropriate proof before enabling those features. Their absence alone does not block Phase 4’s offline belief and learning work. Existing Phase 3 evidence requirements and separate live authorization still apply.
 
