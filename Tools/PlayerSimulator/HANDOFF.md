@@ -1,3 +1,7 @@
+# Campaign 2 · C2.36 · Phase 4D · Weather and transfer
+
+Offline 4A–D exercises are ready for the prospective plan and two reporting tracks. Keep the live gate open for review only, with no current authority to use it.
+
 # Campaign 2 · C2.35 · Phase 4D · Core checks and rabbit contrast
 
 Next complete synthetic weather and transfer controls using the saved standalone evidence. Use [the offline cases](Docs/Phase-4.md). No live claims, enrollment or launch. No-market and seed-1729 assumptions unresolved.

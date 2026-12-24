@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.36 · Phase 4D · Weather and transfer
+
+Run `python3 -I -B run_phase4.py cases --offline` for the [combined investigator report](Docs/Phase-4.md#weather-and-transfer). The weather cues and paired item opportunities are artificial. The mechanical test receipts are separate.
+
 ### C2.35 · Phase 4D · Core checks and rabbit contrast
 
 `python3 -I -B run_phase4.py cases --offline` checks [rule evidence and synthetic cases](Docs/Phase-4.md). The optional `python3 -I -B phase4/check_rules.py --offline --additions` requires a local SDK and cached packages.

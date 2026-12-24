@@ -4,7 +4,7 @@ from pathlib import Path
 
 from player_sim.storage import REPO, file_hash, read, require
 
-from . import rabbit
+from . import rabbit, transfer, weather
 
 RESULT = Path(__file__).with_name("rules-v1.json")
 SEAL = "c3a6df156b980911d8e51e3a1dea628a6eece45da578c799a6ec73b5d30a3332"
@@ -34,4 +34,6 @@ def report():
         "dispatches": 0,
         "rules": rules(),
         "rabbit": rabbit.report(),
+        "rain": weather.report(),
+        "transfer": transfer.report(),
     }

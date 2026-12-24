@@ -349,3 +349,7 @@ Separate changing an action from understanding. Blind key association passes the
 ## C2.35 · Phase 4D · Core checks and rabbit contrast
 
 Use the actual gameplay core and test-only partial fixtures in a disposable standalone runner. Never derive a player claim from a private branch or assertion. Preserve the distinction between a mechanical effect, its visible evidence and the player's interpretation.
+
+## C2.36 · Phase 4D · Weather and transfer
+
+Keep apparent wetness, duration and observed growth separate. Match later supplies and exposure across evidence and neutral branches. Use a verified frost-tonic family with an at-risk bystander. Require positive evidence before inferring restraint.

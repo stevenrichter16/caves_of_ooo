@@ -1,3 +1,7 @@
+# Campaign 2 · C2.36 · Phase 4D · Weather and transfer
+
+Verified remote mechanics `61a6ccc0f`. Nine discovery tests passed. [Weather and transfer](Phase-4.md#weather-and-transfer) checks four independent wet/dry and motion combinations, an arranged empty cast and eight synthetic action selections in four delayed pairs. No measured live exposure, transfer or non-use.
+
 # Campaign 2 · C2.35 · Phase 4D · Core checks and rabbit contrast
 
 Verified remote 4C `76d528aa1`. [Standalone evidence](../phase4/rules-v1.json) records 69/71 on the integrated core, including 11/11 new tests. Two earlier curing failures preserved. Same in-memory fork verified three versus two animals and subsequent rack contents. Four Python tests cover rule pins, eligibility, leakage across six indistinguishable histories, held and reopened Focus hypotheses and a changed clue without a changed choice.
