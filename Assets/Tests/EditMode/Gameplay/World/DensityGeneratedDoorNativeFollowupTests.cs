@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -12,17 +11,30 @@ namespace CavesOfOoo.Tests
 {
     public sealed class DensityGeneratedDoorNativeFollowupTests
     {
-        const BindingFlags Static=BindingFlags.Static|BindingFlags.NonPublic;
-        readonly List<(IDictionary dictionary,List<DictionaryEntry> entries)> saved=new List<(IDictionary,List<DictionaryEntry>)>();
-        bool loaded;HotbarSaveFixture isolation;EntityFactory factory;
-        [SetUp]public void Setup()
+        private HouseDramaTestScope dramas;
+        private HotbarSaveFixture isolation;
+        private EntityFactory factory;
+
+        [SetUp]
+        public void Setup()
         {
-            foreach(var type in new[]{typeof(HouseDramaLoader),typeof(HouseDramaRuntime)})
-            {var d=(IDictionary)type.GetField("_dramas",Static).GetValue(null);var copy=new List<DictionaryEntry>();foreach(DictionaryEntry e in d)copy.Add(e);saved.Add((d,copy));d.Clear();}
-            loaded=(bool)typeof(HouseDramaLoader).GetField("_loaded",Static).GetValue(null);typeof(HouseDramaLoader).GetField("_loaded",Static).SetValue(null,true);
-            isolation=new HotbarSaveFixture(false,false);factory=new EntityFactory();factory.LoadBlueprints(File.ReadAllText(Path.Combine(Application.dataPath,"Resources/Content/Blueprints/Objects.json")));
+            dramas = new HouseDramaTestScope();
+            try
+            {
+                isolation = new HotbarSaveFixture(false, false);
+                factory = new EntityFactory();
+                factory.LoadBlueprints(File.ReadAllText(Path.Combine(Application.dataPath, "Resources/Content/Blueprints/Objects.json")));
+            }
+            catch { Cleanup(); throw; }
         }
-        [TearDown]public void Cleanup(){isolation?.Dispose();foreach(var pair in saved){pair.dictionary.Clear();foreach(var e in pair.entries)pair.dictionary.Add(e.Key,e.Value);}saved.Clear();typeof(HouseDramaLoader).GetField("_loaded",Static).SetValue(null,loaded);}
+
+        [TearDown]
+        public void Cleanup()
+        {
+            try { isolation?.Dispose(); }
+            finally { isolation = null; dramas?.Dispose(); }
+        }
+
         void Register(string role)
         {var data=new HouseDramaData{ID="DoorContextProbe",NpcRoles=new List<NpcRoleData>{new NpcRoleData{Id="door-npc",Role=role,Alive=true}}};HouseDramaLoader.Register(data);HouseDramaRuntime.RegisterDrama(data);}
         [TestCase("RisingInheritor",true)][TestCase("RisingInheritor",false)]

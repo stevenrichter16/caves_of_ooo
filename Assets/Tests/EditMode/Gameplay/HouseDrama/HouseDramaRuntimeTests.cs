@@ -1,3 +1,6 @@
+using System;
+using System.Linq;
+using System.Reflection;
 using System.Collections.Generic;
 using NUnit.Framework;
 using CavesOfOoo.Core;
@@ -5,6 +8,57 @@ using CavesOfOoo.Data;
 
 namespace CavesOfOoo.Tests
 {
+    // Save the session itself. Copying its cast would leave a loaded map's
+    // generation owner in force while a test builds a different world.
+    internal sealed class HouseDramaTestScope : IDisposable
+    {
+        private const BindingFlags Flags = BindingFlags.Static | BindingFlags.NonPublic;
+        private static readonly FieldInfo Session = typeof(HouseDramaRuntime).GetField("_session", Flags);
+        private static readonly FieldInfo Loaded = typeof(HouseDramaLoader).GetField("_loaded", Flags);
+        private readonly HouseDramaStatePart prior = (HouseDramaStatePart)Session.GetValue(null);
+        private readonly bool wasLoaded = (bool)Loaded.GetValue(null);
+        private readonly Dictionary<string, HouseDramaData> definitions =
+            new Dictionary<string, HouseDramaData>((Dictionary<string, HouseDramaData>)
+                typeof(HouseDramaLoader).GetField("_dramas", Flags).GetValue(null));
+        private readonly Dictionary<string, ActiveDrama> stories = HouseDramaRuntime.GetAllDramaIds()
+            .ToDictionary(id => id, HouseDramaRuntime.GetDrama);
+        private bool disposed;
+
+        internal HouseDramaTestScope(bool loadContent = false)
+        {
+            HouseDramaRuntime.Reset();
+            HouseDramaLoader.Reset();
+            if (!loadContent) return;
+            try
+            {
+                HouseDramaLoader.LoadAll();
+                foreach (var family in HouseDramaLoader.GetAll()) HouseDramaRuntime.RegisterDrama(family);
+                var active = HouseDramaRuntime.GetAllDramaIds();
+                Assert.IsNotEmpty(active, "Ordinary bootstrap drama content must participate in coverage.");
+                CollectionAssert.AreEquivalent(HouseDramaLoader.GetAll().Select(d => d.ID), active);
+            }
+            catch { Dispose(); throw; }
+        }
+
+        public void Dispose()
+        {
+            if (disposed) return;
+            disposed = true;
+            HouseDramaLoader.Reset();
+            foreach (var pair in definitions) HouseDramaLoader.Register(pair.Value);
+            Session.SetValue(null, prior);
+            Loaded.SetValue(null, wasLoaded);
+            Assert.AreSame(prior, Session.GetValue(null));
+            Assert.AreEqual(wasLoaded, Loaded.GetValue(null));
+            CollectionAssert.AreEquivalent(stories.Keys, HouseDramaRuntime.GetAllDramaIds());
+            foreach (var pair in stories) Assert.AreSame(pair.Value, HouseDramaRuntime.GetDrama(pair.Key));
+            // Do not trigger lazy loading while checking an unloaded registry.
+            var loader = (Dictionary<string, HouseDramaData>)typeof(HouseDramaLoader).GetField("_dramas", Flags).GetValue(null);
+            Assert.AreEqual(definitions.Count, loader.Count);
+            foreach (var pair in definitions) Assert.AreSame(pair.Value, loader[pair.Key]);
+        }
+    }
+
     public class HouseDramaRuntimeTests
     {
         private const string DramaId = "TestDrama";
