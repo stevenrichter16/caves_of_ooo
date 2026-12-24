@@ -136,6 +136,38 @@ namespace CavesOfOoo.Tests
             var id = _caster.GetPart<ActivatedAbilitiesPart>().AddAbility("Ordinary", "CommandOrdinary", "Skills");
             Assert.IsTrue(string.IsNullOrEmpty(Preview(id: id)));
         }
+        [TestCase(8, "west")]
+        [TestCase(11, "east")]
+        public void RadiusReadingSeparatesTheMarksOnLikeNamedTargets(int x, string direction)
+        {
+            var rite = new Rites_VerdigrisBloom();
+            _caster.GetPart<SkillsPart>().AddSkill(rite);
+            var other = Creature("another-bird", x, 10);
+            other.GetPart<RenderPart>().DisplayName = _target.GetDisplayName();
+            Assert.AreNotEqual(other.ID, _target.ID);
+            string text = Preview(0, 0, rite.ActivatedAbilityID);
+            StringAssert.Contains("marked kestrel (east [12,10])\nSpend: Wet", text);
+            StringAssert.Contains($"marked kestrel ({direction} [{x},10])\nSpend: none", text);
+            Assert.AreEqual(3, _ink.Charges);
+            Assert.NotNull(_target.GetEffect<WetEffect>());
+        }
+
+        [TestCase("hidden")]
+        [TestCase("fog")]
+        [TestCase("outside")]
+        public void UndisclosedTwinDoesNotChangeTheReading(string reason)
+        {
+            var rite = new Rites_VerdigrisBloom();
+            _caster.GetPart<SkillsPart>().AddSkill(rite);
+            string label = Preview(0, 0, rite.ActivatedAbilityID);
+            StringAssert.Contains("marked kestrel\nSpend: Wet", label);
+            var other = Creature("another-bird", reason == "outside" ? 7 : 9, 10);
+            other.GetPart<RenderPart>().DisplayName = _target.GetDisplayName();
+            if (reason == "hidden") other.GetPart<RenderPart>().Visible = false;
+            if (reason == "fog") _zone.GetEntityCell(other).IsVisible = false;
+            Assert.AreEqual(label, Preview(0, 0, rite.ActivatedAbilityID));
+        }
+
         [Test] public void RadiusPreviewIncludesVisibleCompanionsButNotHiddenTargets()
         {
             var rite = new Rites_StormAnvil(); _caster.GetPart<SkillsPart>().AddSkill(rite);

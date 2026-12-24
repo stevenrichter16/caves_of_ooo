@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using CavesOfOoo.Core;
@@ -34,10 +35,26 @@ namespace CavesOfOoo.Rendering
             var text = new StringBuilder(rite.DisplayName).Append(" - reading only\n\n");
             text.Append("Visible candidates only. Unseen interception or later changes may alter a cast. Reading spends no ink or turn.\n");
             if (targets.Count == 0) text.Append("\nNo visible target in this shape.\n");
-            foreach (var target in targets)
+            // Only candidates already in this reading can disambiguate a name.
+            // Coordinates distinguish two on the same bearing.
+            var names = targets.ConvertAll(candidate => candidate.GetDisplayName());
+            var unique = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var repeated = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var candidate in names)
+                if (!unique.Add(candidate)) repeated.Add(candidate);
+            var origin = zone.GetEntityCell(caster);
+            for (int i = 0; i < targets.Count; i++)
             {
+                var target = targets[i];
                 var result = ResonanceSystem.Preview(target, rite.Element, rite.Slots);
-                text.Append("\n").Append(target.GetDisplayName()).Append("\nSpend: ")
+                string name = names[i];
+                text.Append("\n").Append(name);
+                if (repeated.Contains(name) && zone.GetEntityCell(target) is { } at)
+                {
+                    string bearing = SoundingRodPart.Bearing(at.X - origin.X, at.Y - origin.Y);
+                    text.Append($" ({bearing} [{at.X},{at.Y}])");
+                }
+                text.Append("\nSpend: ")
                     .Append(result.Consumed.Count == 0 ? "none" : string.Join(", ", result.Consumed));
                 text.Append("\nKeep: ").Append(result.Declined.Count == 0 ? "none" : string.Join(", ", result.Declined));
                 text.Append("\nMarks: ").Append(result.Consumed.Count).Append('/').Append(rite.Slots);
