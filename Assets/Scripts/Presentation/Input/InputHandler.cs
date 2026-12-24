@@ -1559,6 +1559,11 @@ namespace CavesOfOoo.Rendering
             if (PlayerEntity == null || CurrentZone == null)
             { CancelStairTravel(null); return false; }
 
+            // A previous step can arrive on a staircase and leave us frozen.
+            // Stop here. Auto-travel must not choose to spend a blocked turn.
+            if (PlayerEntity.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true)
+            { CancelStairTravel("You cannot continue to the stairs."); return false; }
+
             if (StairTravel.ShouldInterrupt(CurrentZone, PlayerEntity))
             { CancelStairTravel("You stop — you are not alone."); return false; }
 
@@ -1591,6 +1596,9 @@ namespace CavesOfOoo.Rendering
 
         private void TryUseStairs(bool goingDown)
         {
+            // Like a deliberate step, an attempted climb resumes at most one
+            // pending turn. Never carry this input across a thaw or zone change.
+            if (ResumeBlockedOpportunity()) return;
             var cell = CurrentZone.GetEntityCell(PlayerEntity);
             if (cell == null) return;
 
@@ -1677,7 +1685,8 @@ namespace CavesOfOoo.Rendering
         // A local selection must never fall through to the shortcuts' path search or world map.
         private void TravelFromStairs(bool goingDown, Cell cell)
         {
-            if (ZoneManager == null) return;
+            // A contextual climb reaches this method without TryUseStairs.
+            if (ZoneManager == null || ResumeBlockedOpportunity()) return;
 
             var result = ZoneTransitionSystem.TransitionPlayerVertical(
                 PlayerEntity, CurrentZone, goingDown, cell.X, cell.Y, ZoneManager);

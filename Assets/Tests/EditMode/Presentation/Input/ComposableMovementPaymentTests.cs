@@ -318,6 +318,71 @@ namespace CavesOfOoo.Tests
             finally { if (kind == "lacquer") LiquidRegistry.ResetForTests(); }
         }
 
+        [TestCase("map")]
+        [TestCase("stairs")]
+        [TestCase("local")]
+        [TestCase("auto")]
+        public void LockStep_BlockedClimbCannotLeaveTheEncounter(string entry)
+        {
+            using var save = new HotbarSaveFixture(false, false);
+            Zone.ZoneID = "Overworld.10.10.0";
+            var input = Prepare(false, out var witness);
+            var turns = input.TurnManager;
+            var manager = input.ZoneManager = new ZoneManager(Factory, 12345);
+            manager.SetActiveZone(Zone);
+            var map = new Zone(WorldMap.WorldMapZoneID);
+            manager.CachedZones[map.ZoneID] = map;
+            var lower = new Zone(WorldMap.GetZoneBelow(Zone.ZoneID));
+            manager.CachedZones[lower.ZoneID] = lower;
+            if (entry != "map")
+            {
+                var stair = new Entity { ID = "occupied stairs" };
+                stair.AddPart(new StairsDownPart());
+                stair.SetTag("StairsDown");
+                Assert.True(Zone.AddEntity(stair, 10, 10));
+                var landing = new Entity { ID = "return stairs" };
+                landing.AddPart(new StairsUpPart());
+                landing.SetTag("StairsUp");
+                Assert.True(lower.AddEntity(landing, 10, 10));
+            }
+            Assert.True(Player.ApplyEffect(new FrozenEffect(1), Player, Zone));
+            Call(input, "EndTurnAndProcess");
+            Assert.AreEqual(37, turns.TickCount);
+            int before = PlayerEvents().Length;
+            if (entry == "auto")
+            {
+                // The previous step has just reached the stairs. The walk must
+                // stop without spending another turn or issuing the climb.
+                Set(input, "_stairPath", new List<(int, int)> { (1, 0) });
+                Set(input, "_stairStep", 1);
+                Set(input, "_stairGoingDown", true);
+                Assert.False((bool)Call(input, "StepStairTravel"));
+            }
+            else if (entry == "local")
+                Call(input, "TravelFromStairs", true, Zone.GetEntityCell(Player));
+            else
+                Call(input, "TryUseStairs", entry == "stairs");
+
+            Assert.AreSame(Zone, input.CurrentZone);
+            Assert.AreSame(Zone, manager.ActiveZone);
+            Assert.AreEqual((10, 10), Zone.GetEntityPosition(Player));
+            Assert.IsNull(map.GetEntityCell(Player));
+            Assert.IsNull(Get(input, "_stairPath"));
+            Assert.AreEqual(entry == "auto" ? 37 : 47, turns.TickCount);
+            Assert.AreEqual(entry == "auto" ? 2 : 3, witness.Turns);
+            CollectionAssert.AreEqual(entry == "auto" ? Array.Empty<string>() :
+                new[] { "Begin", "ActionBlocked", "End" }, PlayerEvents().Skip(before));
+            Assert.True(Player.HasEffect<FrozenEffect>());
+
+            // An ordinary fresh request must still work after natural recovery.
+            for (int i = 0; i < 12 && Player.HasEffect<FrozenEffect>(); i++)
+                Call(input, "WaitOneTurn");
+            Assert.False(Player.HasEffect<FrozenEffect>());
+            Assert.AreSame(Zone, input.CurrentZone);
+            Call(input, "TryUseStairs", entry != "map");
+            Assert.AreSame(entry == "map" ? map : lower, input.CurrentZone);
+        }
+
         [Test]
         public void LockStep_WakingOnPoisonDoesNotAgeTheGroundOrReplayTheStep()
         {
