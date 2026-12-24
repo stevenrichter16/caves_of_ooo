@@ -307,6 +307,80 @@ namespace CavesOfOoo.Tests
             ConversationManager.EndConversation();
         }
 
+        private static bool Offered(string target) =>
+            ConversationManager.VisibleChoices.Any(c => c.Target == target);
+
+        private static void HearHolt(GameSessionState state)
+        {
+            Talk(state, "holt", "HoltDeflects", "HoltEdge", "HoltOpening", "HoltBreaks", "HoltAfter");
+            ConversationManager.EndConversation();
+            Assert.AreEqual("HoltConfides", HouseDramaRuntime.GetPathTaken("Thresker", "HoltSilenced"));
+        }
+
+        [TestCase(true)][TestCase(false)]
+        public void OnlyCorvinCanAgreeToMarensProposal(bool interrupt)
+        {
+            var state = Fresh("Thresker");
+            Talk(state, "corvin");
+            Assert.False(Offered("TradeProposal") || Offered("LedgerReveal"));
+            ConversationManager.EndConversation();
+            HearHolt(state);
+            Talk(state, "maren", "MarenConfronted", "MarenVulnerable", "MarenOffer");
+            if (interrupt)
+            {
+                ConversationManager.EndConversation();
+                Talk(state, "corvin");
+                Assert.False(Offered("TradeProposal"));
+                ConversationManager.EndConversation();
+                Talk(state, "maren", "MarenConfronted", "MarenVulnerable", "MarenOffer");
+            }
+            Assert.True(ConversationManager.SelectChoice(
+                ConversationManager.VisibleChoices.ToList().FindIndex(c => c.Target == "MarenChangedPath")));
+            ConversationManager.EndConversation();
+            Assert.AreEqual("active", HouseDramaRuntime.GetPressurePointState("Thresker", "InheritanceHinge"));
+            Assert.False(HouseDramaRuntime.WitnessKnows("Thresker", "maren", "senna_journal"));
+            var promised = Write(state);
+            Bootstrap();
+            var back = Read(promised);
+            Talk(back, "maren");
+            Assert.True(Offered("WaitingForCorvin"));
+            Assert.False(Offered("MarenConfronted"));
+            ConversationManager.EndConversation();
+            Talk(back, "corvin", "TradeProposal", "End");
+            Assert.AreEqual("active", HouseDramaRuntime.GetPressurePointState("Thresker", "InheritanceHinge"));
+            Talk(back, "corvin", "TradeProposal", "OpenTable");
+            ConversationManager.EndConversation();
+            int cost = HouseDramaRuntime.GetCorruption("Thresker");
+            var agreed = Write(back);
+            Bootstrap();
+            var resumed = Read(agreed);
+            Assert.AreEqual("CorvinConfronts", HouseDramaRuntime.GetPathTaken("Thresker", "InheritanceHinge"));
+            Talk(resumed, "corvin");
+            Assert.True(Offered("OpenTableAfter"));
+            Assert.False(Offered("TradeProposal") || Offered("LedgerReveal"));
+            ConversationManager.EndConversation();
+            Talk(resumed, "maren", "TradeAccepted", "End");
+            Assert.AreEqual(cost, HouseDramaRuntime.GetCorruption("Thresker"));
+        }
+
+        [Test]
+        public void ASpokenAccountStillWorksWithoutTheBookOrProposalAndOnlySettlesOnce()
+        {
+            var state = Fresh("Thresker");
+            HearHolt(state);
+            Talk(state, "corvin", "LedgerReveal", "CorvinCracks");
+            ConversationManager.EndConversation();
+            Assert.AreEqual("active", HouseDramaRuntime.GetPressurePointState("Thresker", "InheritanceHinge"));
+            Talk(state, "corvin", "LedgerReveal", "CorvinCracks", "CorvinConfrontsResolved", "End");
+            Assert.AreEqual("CorvinConfronts", HouseDramaRuntime.GetPathTaken("Thresker", "InheritanceHinge"));
+            Talk(state, "corvin");
+            Assert.True(Offered("CorvinAftermath"));
+            Assert.False(Offered("LedgerReveal") || Offered("OpenTableAfter"));
+            ConversationManager.EndConversation();
+            Talk(state, "maren");
+            Assert.False(Offered("MarenConfronted") || Offered("TradeAccepted"));
+        }
+
         [Test]
         public void EarnedTestimonyAndBothDecisionsSurviveColdContinue()
         {

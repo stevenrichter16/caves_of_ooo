@@ -19,19 +19,90 @@
             {
               "Text": "I saw Petra working at the loom. Is she learning the craft?",
               "Target": "PetraHope",
-              "Predicates": [{ "Key": "IfDramaActive", "Value": "Thresker" }, {"Key": "IfListenerKnows", "Value": "thresker.petra.at-loom:3"}]
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfListenerKnows", "Value": "thresker.petra.at-loom:3" }
+              ]
             },
             {
               "Text": "Holt told me where the salt has been going.",
               "Target": "LedgerReveal",
               "Predicates": [
-                { "Key": "IfDramaActive",        "Value": "Thresker" },
-                { "Key": "IfWitnessKnows",        "Value": "Thresker:corvin:salt_stores_intact" },
-                {"Key": "IfListenerKnows", "Value": "thresker.holt.salt-sales:3"}
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfWitnessKnows", "Value": "Thresker:corvin:salt_stores_intact" },
+                { "Key": "IfListenerKnows", "Value": "thresker.holt.salt-sales:3" },
+                { "Key": "IfPathOpen", "Value": "Thresker:InheritanceHinge:CorvinConfronts" }
+              ]
+            },
+            {
+              "Text": "Maren will bring the upland buyer here if you'll sit down with them.",
+              "Target": "TradeProposal",
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfPathOpen", "Value": "Thresker:InheritanceHinge:CorvinConfronts" },
+                { "Key": "IfWitnessKnows", "Value": "Thresker:maren:open_trade" },
+                { "Key": "IfListenerKnows", "Value": "thresker.maren.offer:3" }
+              ]
+            },
+            {
+              "Text": "Will you still meet the buyer?",
+              "Target": "OpenTableAfter",
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfPathTaken", "Value": "Thresker:InheritanceHinge:CorvinConfronts" },
+                { "Key": "IfWitnessKnows", "Value": "Thresker:corvin:open_table" }
+              ]
+            },
+            {
+              "Text": "How do things stand with Maren?",
+              "Target": "CorvinAftermath",
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfPathTaken", "Value": "Thresker:InheritanceHinge:CorvinConfronts" },
+                { "Key": "IfNotWitnessKnows", "Value": "Thresker:corvin:open_table" }
               ]
             },
             {
               "Text": "Farewell.",
+              "Target": "End"
+            }
+          ]
+        },
+        {
+          "ID": "TradeProposal",
+          "Text": "He sets the knot down. 'The upland buyer? Show me how the salt got from our cellar to that road.'",
+          "Choices": [
+            {
+              "Text": "Tell him about the night sales and ask him to meet the buyer.",
+              "Target": "OpenTable",
+              "Actions": [
+                { "Key": "RevealWitnessFact", "Value": "Thresker:corvin:open_table" },
+                { "Key": "RevealWitnessFact", "Value": "Thresker:corvin:maren_diverting" },
+                { "Key": "AdvancePressurePoint", "Value": "Thresker:InheritanceHinge:resolved:CorvinConfronts" }
+              ]
+            },
+            {
+              "Text": "I need a little more time.",
+              "Target": "End"
+            }
+          ]
+        },
+        {
+          "ID": "OpenTable",
+          "Text": "'Tell Maren yes. Here, in daylight. I want the price of every crate on the table.' He pulls out a second chair.",
+          "Choices": [
+            {
+              "Text": "I'll take her your answer.",
+              "Target": "End"
+            }
+          ]
+        },
+        {
+          "ID": "OpenTableAfter",
+          "Text": "'I gave you my word.' The empty chair is still beside him. 'Tell her to bring the accounts.'",
+          "Choices": [
+            {
+              "Text": "I will.",
               "Target": "End"
             }
           ]
@@ -56,13 +127,19 @@
         },
         {
           "ID": "PressCorvin",
-          "Reveals": ["thresker.corvin.doubts"],
+          "Reveals": [
+            "thresker.corvin.doubts"
+          ],
           "Text": "'An excuse.' He repeats it flatly. 'No. It's an explanation. There's a difference.' But his hands stop moving on the knot.",
           "Choices": [
             {
               "Text": "I don't think you believe that.",
               "Target": "CorvinCracks",
-              "Predicates": [{ "Key": "IfWitnessKnows", "Value": "Thresker:corvin:salt_stores_intact" }, {"Key": "IfListenerKnows", "Value": "thresker.holt.salt-sales:3"}]
+              "Predicates": [
+                { "Key": "IfWitnessKnows", "Value": "Thresker:corvin:salt_stores_intact" },
+                { "Key": "IfListenerKnows", "Value": "thresker.holt.salt-sales:3" },
+                { "Key": "IfPathOpen", "Value": "Thresker:InheritanceHinge:CorvinConfronts" }
+              ]
             },
             {
               "Text": "If you say so.",
@@ -340,18 +417,86 @@
               "Text": "I know about the salt diversion.",
               "Target": "MarenConfronted",
               "Predicates": [
-                { "Key": "IfDramaActive",    "Value": "Thresker" },
-                { "Key": "IfWitnessKnows",   "Value": "Thresker:corvin:salt_stores_intact" },
-                {"Key": "IfListenerKnows", "Value": "thresker.holt.salt-sales:3"}
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfWitnessKnows", "Value": "Thresker:corvin:salt_stores_intact" },
+                { "Key": "IfListenerKnows", "Value": "thresker.holt.salt-sales:3" },
+                { "Key": "IfNotPressurePointState", "Value": "Thresker:InheritanceHinge:resolved" },
+                { "Key": "IfNotWitnessKnows", "Value": "Thresker:maren:open_trade" }
               ]
             },
             {
               "Text": "I want to talk about Senna.",
               "Target": "MarenSenna",
-              "Predicates": [{ "Key": "IfDramaActive", "Value": "Thresker" }, {"Key": "IfListenerKnows", "Value": "thresker.senna:3"}]
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfListenerKnows", "Value": "thresker.senna:3" }
+              ]
+            },
+            {
+              "Text": "About the upland buyer…",
+              "Target": "WaitingForCorvin",
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfPathOpen", "Value": "Thresker:InheritanceHinge:CorvinConfronts" },
+                { "Key": "IfWitnessKnows", "Value": "Thresker:maren:open_trade" },
+                { "Key": "IfListenerKnows", "Value": "thresker.maren.offer:3" }
+              ]
+            },
+            {
+              "Text": "Corvin will meet the buyer here. Bring the accounts.",
+              "Target": "TradeAccepted",
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfPathTaken", "Value": "Thresker:InheritanceHinge:CorvinConfronts" },
+                { "Key": "IfWitnessKnows", "Value": "Thresker:corvin:open_table" },
+                { "Key": "IfNotWitnessKnows", "Value": "Thresker:maren:answer_brought" }
+              ],
+              "Actions": [
+                { "Key": "RevealWitnessFact", "Value": "Thresker:maren:answer_brought" }
+              ]
+            },
+            {
+              "Text": "How are the accounts coming?",
+              "Target": "MarenTally",
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfPathTaken", "Value": "Thresker:InheritanceHinge:CorvinConfronts" },
+                { "Key": "IfWitnessKnows", "Value": "Thresker:corvin:open_table" },
+                { "Key": "IfWitnessKnows", "Value": "Thresker:maren:answer_brought" }
+              ]
             },
             {
               "Text": "Farewell.",
+              "Target": "End"
+            }
+          ]
+        },
+        {
+          "ID": "WaitingForCorvin",
+          "Text": "'Get me his word first. If Corvin won't sit with them, there's no point sending for anyone.'",
+          "Choices": [
+            {
+              "Text": "I'll ask him.",
+              "Target": "End"
+            }
+          ]
+        },
+        {
+          "ID": "TradeAccepted",
+          "Text": "Her hands come to rest. 'Then I'll bring them. Three seasons of figures.' She looks at the empty stretch of table. 'We'll need another chair.'",
+          "Choices": [
+            {
+              "Text": "I'll leave you to it.",
+              "Target": "End"
+            }
+          ]
+        },
+        {
+          "ID": "MarenTally",
+          "Text": "'I'm adding a column.' She runs her thumb down a crease in the cloth. 'Salt for the looms. That comes out first.'",
+          "Choices": [
+            {
+              "Text": "Good luck.",
               "Target": "End"
             }
           ]
@@ -451,7 +596,12 @@
             {
               "Text": "There's still time to be right about this one.",
               "Target": "MarenVulnerable",
-              "Predicates": [{ "Key": "IfWitnessKnows", "Value": "Thresker:corvin:salt_stores_intact" }, {"Key": "IfListenerKnows", "Value": "thresker.holt.salt-sales:3"}]
+              "Predicates": [
+                { "Key": "IfWitnessKnows", "Value": "Thresker:corvin:salt_stores_intact" },
+                { "Key": "IfListenerKnows", "Value": "thresker.holt.salt-sales:3" },
+                { "Key": "IfNotPressurePointState", "Value": "Thresker:InheritanceHinge:resolved" },
+                { "Key": "IfNotWitnessKnows", "Value": "Thresker:maren:open_trade" }
+              ]
             },
             {
               "Text": "Farewell.",
@@ -478,12 +628,10 @@
           "Text": "'Then what are you here to do?' Guarded. But listening.",
           "Choices": [
             {
-              "Text": "Help you find a way out that doesn't end with exile or worse.",
+              "Text": "Bring the buyer here. Let Corvin bargain with them in the open.",
               "Target": "MarenChangedPath",
               "Actions": [
-                { "Key": "AdvancePressurePoint", "Value": "Thresker:InheritanceHinge:resolved:CorvinConfronts" },
-                { "Key": "RevealWitnessFact",    "Value": "Thresker:maren:senna_journal" },
-                { "Key": "AddMessage",           "Value": "You describe the merchant contact as a legitimate open partnership rather than a hidden arrangement." }
+                { "Key": "RevealWitnessFact", "Value": "Thresker:maren:open_trade" }
               ]
             }
           ]
@@ -496,6 +644,9 @@
               "Text": "I'll arrange it.",
               "Target": "End"
             }
+          ],
+          "Reveals": [
+            "thresker.maren.offer"
           ]
         },
         {
