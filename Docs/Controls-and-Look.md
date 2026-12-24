@@ -113,6 +113,16 @@ One isolated macOS build ran a fresh Classic game at 1280 × 800 with virtual ke
 
 [Journal](Verification/ControlsAndLook/Followup/01-journal.png) · [East](Verification/ControlsAndLook/Followup/02-east.png) · [Enter Look](Verification/ControlsAndLook/Followup/03-look.png) · [Select the book](Verification/ControlsAndLook/Followup/04-selected.png) · [Menu](Verification/ControlsAndLook/Followup/05-menu.png) · [Underfoot](Verification/ControlsAndLook/Followup/06-here.png) · [Southwest](Verification/ControlsAndLook/Followup/07-southwest.png) · [Controller](Verification/ControlsAndLook/Followup/08-controller.png) · [Removed target](Verification/ControlsAndLook/Followup/09-removed.png)
 
+## 5 · Competing suggestions after C
+
+Previously the quest guide could point east to a recipe book, then C could suggest a different object to the west. C now checks the tracked lesson's interaction first. Only a visible, eligible interaction on the same level within one tile qualifies. Walking destinations and inventory steps leave the ordinary suggestion in place. The prompt rechecks the chosen target while waiting. Losing it leaves a neutral prompt. The player can still choose any direction, choose their tile or cancel.
+
+Seven of eleven new cases reproduced the conflict on `39026b0d8`. All **124 focused EditMode checks passed** after the correction, including the new cases, all nine bearings, rapid input, held keys, cancellation and Look. This selection overlaps the earlier runs.
+
+One isolated macOS walkthrough at 1280 × 800 used a tracked recipe book east and an ordinary chest west. Repeating C kept the book prompt. D opened the book menu and a separate C then A opened the chest menu. Removing the book during selection cleared the suggestion. Position, turn and energy stayed unchanged.
+
+[Before C](Verification/ControlsAndLook/Competition/before-C.png) · [After C](Verification/ControlsAndLook/Competition/after-C.png) · [Book menu](Verification/ControlsAndLook/Competition/book-menu.png) · [After removal](Verification/ControlsAndLook/Competition/invalidated.png)
+
 ## Independent playtest handoff
 
 The verified `feature/controls-v2-followup` revision is a candidate for a separately authorized Phase 4. Keep Phase 3 and its pinned build intact. Treat this UI as a changed condition and match build, starting circumstances and available guidance for direct comparisons.

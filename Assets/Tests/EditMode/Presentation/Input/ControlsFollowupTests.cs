@@ -213,6 +213,80 @@ namespace CavesOfOoo.Tests
             Assert.Greater(input.TurnManager.TickCount,before.Item1);
         }
 
+        Entity WestChest()
+        {
+            var chest = Item("Chest");
+            chest.GetPart<RenderPart>().DisplayName = "West chest";
+            Assert.True(Zone.AddEntity(chest,9,10));
+            return chest;
+        }
+
+        [TestCase(Key.D)] [TestCase(Key.A)] [TestCase(Key.Period)]
+        public void LessonPriorityGuidesWithoutSelecting(Key choice)
+        {
+            bool here = choice == Key.Period;
+            var book = TrackBook(here ? 0 : 1,0);
+            var chest = WestChest();
+            var hp = chest.GetPart<DestructiblePart>().HP;
+            var before = StateNow();
+            Assert.That(Draw(), Does.Contain(here ? "C then Period" : "C then D"));
+            Tap(Key.C);
+            Tap(Key.C,30);
+            var hint = input.QueryWorldGuide(Zone,Player);
+            Assert.That(hint.Summary.ToLowerInvariant(), Does.Contain("recipe book"));
+            Assert.That(hint.Keys, Does.Contain(here ? "Period underfoot" : "D east").And.Contain("Any direction"));
+            Tap(choice,30);
+            Assert.AreEqual("WorldActionMenuOpen", Mode(input));
+            Assert.AreSame(choice == Key.A ? chest : book, input.WorldActionMenuUI.SelectedTarget);
+            Assert.AreEqual(hp, chest.GetPart<DestructiblePart>().HP);
+            Assert.AreSame(Zone.GetCell(here ? 10 : 11,10),Zone.GetEntityCell(book));
+            Assert.False(Inventory.Contains(book));
+            Assert.False(GuidedLesson.KnowsHoe(Player));
+            Assert.AreEqual(before, StateNow());
+        }
+
+        [TestCase("remove")] [TestCase("hide")] [TestCase("owned")] [TestCase("untrack")]
+        public void LessonPriorityLosesItsTargetWithoutRedirecting(string reason)
+        {
+            var book = TrackBook(1,0);
+            WestChest();
+            var before = StateNow();
+            Tap(Key.C);
+            Assert.That(input.QueryWorldGuide(Zone,Player).Keys, Does.Contain("D east"));
+            if (reason=="remove") Zone.RemoveEntity(book);
+            if (reason=="hide") book.GetPart<RenderPart>().Visible=false;
+            if (reason=="owned") book.SetTag("NoTake");
+            if (reason=="untrack") GuidedLesson.Tracked(Player).Toggle(Player);
+            var hint = input.QueryWorldGuide(Zone,Player);
+            Assert.That(hint.Keys, Does.Contain("Any direction").And.Not.Contain("D east").And.Not.Contain("A west"));
+            Assert.That(hint.Summary.ToLowerInvariant(), Does.Not.Contain("book").And.Not.Contain("chest"));
+            Tap(Key.Escape,30);
+            Tap(Key.L,30);
+            Assert.AreEqual("LookMode",Mode(input));
+            Assert.AreEqual(before,StateNow());
+        }
+
+        [TestCase("none")] [TestCase("distant")] [TestCase("inventory")] [TestCase("hidden")]
+        public void LessonPriorityLeavesOrdinarySuggestionsAlone(string kind)
+        {
+            WestChest();
+            if (kind=="distant") TrackBook(3,0);
+            if (kind=="hidden") TrackBook(1,0).GetPart<RenderPart>().Visible=false;
+            if (kind=="inventory")
+            {
+                SetupCamera();
+                Give(Player,"Hearthbulb");
+                Assert.True(Zone.AddEntity(Item("Campfire"),11,10));
+                GuidedLesson.All.Single(l=>l.Id==GuidedLesson.Supper).Toggle(Player);
+                Assert.That(Draw(), Does.Contain("pack"));
+                Assert.True(Edge.isActiveAndEnabled);
+            }
+            Tap(Key.C);
+            var hint = input.QueryWorldGuide(Zone,Player);
+            Assert.AreEqual("West chest",hint.Summary);
+            Assert.That(hint.Keys, Does.Contain("A west"));
+        }
+
         void SetupCamera()
         {
             var camera = journal.GameplayCamera = OutsideCamera();
@@ -348,6 +422,7 @@ namespace CavesOfOoo.Tests
             TrackBook(dx,dy);
             Assert.That(Draw(), Does.Contain("C then " + key + " ").And.Contain("recipe book").And.Contain("Read"));
             Tap(Key.C);
+            Assert.That(input.QueryWorldGuide(Zone,Player).Keys, Does.StartWith(key + " "));
             Tap((Key)System.Enum.Parse(typeof(Key),key));
             Assert.AreSame(Zone.GetCell(10+dx,10+dy), input.WorldActionMenuUI.SelectedCell);
         }

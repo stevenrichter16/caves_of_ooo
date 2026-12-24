@@ -166,7 +166,7 @@ namespace CavesOfOoo.Rendering
             var panel=new Rect(view.x+8,view.yMax-height-8,width,height);
             Rect box = default;
             bool mark = false;
-            if (!discovery && _step.Target is Cell target && Disclosed(here, target))
+            if (!discovery && _step.Target is Cell target && LessonStep.Disclosed(here, target))
             {
                 box = ScreenBox(target);
                 mark = view.Contains(box.center);
@@ -238,15 +238,11 @@ namespace CavesOfOoo.Rendering
             return count;
         }
 
-        static bool Disclosed(Cell here, Cell target)
-            => here != null && target is { IsVisible: true, Explored: true }
-                && target.ParentZone == here.ParentZone && target.Level == here.Level;
-
         static string StepHint(GuidedLesson lesson, LessonStep step, Cell here, bool looking, Cell look)
         {
             var target = step.Target;
             bool pad = NativeGamepadInput.ShowHints;
-            bool visible = Disclosed(here, target);
+            bool visible = LessonStep.Disclosed(here, target);
             int dx = visible ? target.X - here.X : 0;
             int dy = visible ? target.Y - here.Y : 0;
             bool nearby = visible && Math.Abs(dx) <= 1 && Math.Abs(dy) <= 1;

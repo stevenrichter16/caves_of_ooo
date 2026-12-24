@@ -483,7 +483,11 @@ namespace CavesOfOoo.Rendering
             finally
             {
                 NativeGamepadInput.SetContext(ControllerContext());
-                if (_inputState != InputState.AwaitingTalkDirection) _interactionSuggestion = null;
+                if (_inputState != InputState.AwaitingTalkDirection)
+                {
+                    _interactionSuggestion = null;
+                    _lessonSuggestion = null;
+                }
                 // A direction or Period still down on return belongs to the menu or cursor.
                 // Keep accepting fresh commands while waiting for that hold to end.
                 if (previous != _inputState && TravelRepeatKeyHeldOnExit(previous))
@@ -1029,7 +1033,7 @@ namespace CavesOfOoo.Rendering
             // Snapshot only the displayed opportunity. Input still accepts every bearing.
             if (InputHelper.GetKeyDown(KeyCode.C))
             {
-                _interactionSuggestion = QueryWorldAffordance(CurrentZone, PlayerEntity);
+                CaptureInteractionSuggestion();
                 _inputState = InputState.AwaitingTalkDirection;
                 _lastMoveTime = Time.time;
                 return;

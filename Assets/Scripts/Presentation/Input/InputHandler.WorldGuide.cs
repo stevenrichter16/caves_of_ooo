@@ -21,6 +21,31 @@ namespace CavesOfOoo.Rendering
     public partial class InputHandler
     {
         private WorldAffordance? _interactionSuggestion;
+        private (GuidedLesson Lesson, LessonStep Step, Cell Origin, int Direction)? _lessonSuggestion;
+
+        // Choose once on C. Input dispatch never consults the suggestion.
+        private void CaptureInteractionSuggestion()
+        {
+            _lessonSuggestion = null;
+            _interactionSuggestion = null;
+            var lesson = GuidedLesson.Tracked(PlayerEntity);
+            var here = CurrentZone.GetEntityCell(PlayerEntity);
+            if (lesson != null && here != null)
+            {
+                var step = lesson.Next(PlayerEntity);
+                if (step.InteractWith != null && LessonStep.Disclosed(here, step.Target))
+                {
+                    int dx = step.Target.X - here.X, dy = step.Target.Y - here.Y;
+                    if (System.Math.Abs(dx) <= 1 && System.Math.Abs(dy) <= 1 && step.InteractionCurrent?.Invoke() == true)
+                    {
+                        _lessonSuggestion = (lesson, step, here, WorldAffordanceQuery.DirectionIndex(dx, dy));
+                        return;
+                    }
+                }
+            }
+            _interactionSuggestion = QueryWorldAffordance(CurrentZone, PlayerEntity);
+        }
+
         private const string DirectionChoices = "Any direction  ·  Period here  ·  Esc cancel";
         private static readonly string[] DirectionHints = BuildDirectionHints();
         private static string[] BuildDirectionHints()
@@ -62,6 +87,10 @@ namespace CavesOfOoo.Rendering
                         ? "LT + Menu  Controls   ·   A  Use   ·   Right stick  Look"
                         : "F1 Controls · C then direction · L Look then arrows then Enter");
                 case InputState.AwaitingTalkDirection:
+                    if (_lessonSuggestion is { } tracked && GuidedLesson.Tracked(actor) == tracked.Lesson
+                        && zone.GetEntityCell(actor) == tracked.Origin && LessonStep.Disclosed(tracked.Origin, tracked.Step.Target)
+                        && tracked.Step.InteractionCurrent())
+                        return new WorldGuide(tracked.Step.InteractWith, DirectionHints[tracked.Direction]);
                     if (_interactionSuggestion is WorldAffordance cue && WorldAffordanceQuery.Current(actor, zone, cue))
                         return new WorldGuide(cue.Target.GetDisplayName(false), DirectionHints[cue.Direction]);
                     return new WorldGuide("Interact  ·  Esc then L for Look", DirectionChoices);
