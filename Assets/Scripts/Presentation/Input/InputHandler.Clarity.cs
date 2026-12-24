@@ -9,7 +9,13 @@ namespace CavesOfOoo.Rendering
         private bool _pauseControlsPending;
         private void OpenControlsReader()
         {
-            if (_inputState == InputState.Normal) OpenDecisionReader(ControlsReference.BuildReaderText());
+            if (_inputState != InputState.Normal) return;
+            // Match the command that opened the guide, including confirmation from
+            // Pause or Character. Keyboard wins a simultaneous menu confirmation.
+            bool controller = NativeGamepadInput.IsPressed(GamepadCommand.Help)
+                || (NativeGamepadInput.GetKeyDown(UnityEngine.KeyCode.Return)
+                    && !InputHelper.GetKeyboardKeyDown(UnityEngine.KeyCode.Return));
+            OpenDecisionReaderWithPresentation("Controls", null, controller);
         }
         private void OpenPlayerStatusReader()
         {
@@ -57,7 +63,7 @@ namespace CavesOfOoo.Rendering
         }
         private void OpenDecisionReader(string text) => OpenDecisionReaderWithPresentation(text, null);
 
-        private void OpenDecisionReaderWithPresentation(string text, AnnouncementDocument document)
+        private void OpenDecisionReaderWithPresentation(string text, AnnouncementDocument document, bool? controls = null)
         {
             if (PlayerEntity == null || AnnouncementUI == null || string.IsNullOrWhiteSpace(text)) return;
             _decisionReaderActor = PlayerEntity; _decisionReaderZone = CurrentZone;
@@ -68,7 +74,7 @@ namespace CavesOfOoo.Rendering
             if ((_inputState == InputState.InventoryOpen || _inputState == InputState.TradeOpen) && CameraFollow != null)
                 CameraFollow.SetCenteredPopupOverlayOverUIView();
             else EnterCenteredPopupOverlayView();
-            AnnouncementUI.Open(text, null, document);
+            AnnouncementUI.Open(text, null, document, controls: controls);
             _inputState = InputState.AnnouncementOpen;
         }
         private void RestoreDecisionReader(InputState prior)
