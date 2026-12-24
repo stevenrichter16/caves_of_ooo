@@ -1,3 +1,7 @@
+# Campaign 2 · C2.34 · Phase 4C · Controlled choices
+
+The two [artificial comparison tables](Docs/Phase-4.md) show a keyboard-history confound. Keep the earlier results. Next exercise causal eligibility, rain and transfer. Plan an independently authorized matched-history study after offline validation.
+
 # Campaign 2 · C2.33 · Phase 4B · Controls exposure
 
 Controls review and recorded visual lesson are ready. Run `python3 -I -B run_phase4.py controls --offline`. Next compare choices under withholding and extend the three Caves cases. No live operation.

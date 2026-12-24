@@ -25,7 +25,16 @@ def main():
 
         return controls.report()
 
-    operations = {"memory": fixtures.example, "controls": control_report}
+    def comparison_report():
+        from phase4 import comparison
+
+        return comparison.report()
+
+    operations = {
+        "memory": fixtures.example,
+        "controls": control_report,
+        "choices": comparison_report,
+    }
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("operation", choices=operations)
     parser.add_argument("--offline", action="store_true", required=True)

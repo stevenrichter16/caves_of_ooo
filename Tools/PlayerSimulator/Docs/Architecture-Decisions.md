@@ -341,3 +341,7 @@ Extend the reducer and use the original selector, single-action schema and A1 co
 ## C2.33 · Phase 4B · Controls exposure
 
 Count from the last equivalent cue, include both recent views and check relevant keyboard history. A newly visible contextual hint competes with recall. Keep the OCR receipts bound to decoded RGB and keep every evaluation label away from both player roles.
+
+## C2.34 · Phase 4C · Controlled choices
+
+Separate changing an action from understanding. Blind key association passes the earlier rule with unequal prior inputs. Require a matched-history negative control, retain the original rule, report single-choice sensitivity and avoid promoting an artificial response pattern to a player result.

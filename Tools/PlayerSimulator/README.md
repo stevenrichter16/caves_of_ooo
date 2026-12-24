@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.34 · Phase 4C · Controlled choices
+
+Use `python3 -I -B run_phase4.py choices --offline` to inspect the [two synthetic calibrations](Docs/Phase-4.md). Both retain selected keys, ordinary variation and the irrelevant control. Neither dispatches inputs.
+
 ### C2.33 · Phase 4B · Controls exposure
 
 Run `python3 -I -B run_phase4.py controls --offline` for [nine Controls V2 questions](Docs/Phase-4.md). Optional fresh recognition uses local Tesseract 5 with English. The saved example works without it.

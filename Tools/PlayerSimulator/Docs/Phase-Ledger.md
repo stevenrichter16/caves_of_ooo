@@ -1,3 +1,7 @@
+# Campaign 2 · C2.34 · Phase 4C · Controlled choices
+
+Remote 4B `0d7cd58cf`. [Controlled calibration](Phase-4.md) reached the selector in every cell. Three synthetic substitutes × two designs × 36 choices. Preserved two initial descriptive passes and their failures on the matched-history stress case. Five new comparison tests and five earlier cognition checks passed. No game dispatch, live influence or participant estimate.
+
 # Campaign 2 · C2.33 · Phase 4B · Controls exposure
 
 Verified remote 4A `c511a4730`. [Controls](Phase-4.md) covers nine registrations, 23 distinct native anchors and five matching panel groups. A real guide quotation persisted through ten synthetic taps. Both F1 modes and a text-recognition error are documented. Five new tests include optional local OCR, no service or account. No autonomous discovery or retention result.
