@@ -70,6 +70,22 @@ A had wanted to dismiss Ivrin. This was a particularly expensive instance of inp
 
 **A costly rediscovery.** In Quillhold A inspected the Mending Rite Grimoire before trading for it. The shop's F1 page (7394) described a cracked oven, the book's weight, the price and what buying would leave in the purse. At 7398 the selection box identified the book as special stock. An offer of Ditchkeepers' Footwork and 112 drams was on the screen at 7408. Afterward A found out by reading that the rite had already been learned (7433). The player had first found that teaching with two others at 4063. A second copy might still be useful. Nothing in this buying decision depended on making the book unavailable.
 
+### A companion meets his double
+
+A invited Kess Ballow to travel, reached Sill with him and wondered whether he could recruit a second Kess (8102). There was no room for another recruit. Look shows **Kess Ballow** sitting at (69,16) at 8109 and **Kess Ballow** recruited at (68,16) at 8110, both at 20/20. This was the original build. It makes the cost of multiple casts of the same story quite tangible. The later [household checks](Checks.md#fourth-revision--who-was-there-what-survived-and-what-the-player-could-tell) concern newly generated towns. A's existing residents remained where they were.
+
+### A house for travelers
+
+The memorial project kept growing. A planned a hut near the first spot chosen for Brinna (7865) and labeled a portable box Brinna's Haven. At 8299 the placement refusal referred to this ground. At 8347–8358 A tried other grass, inferred that the area might be protected and decided to look farther south. A different patch of grass on the same map cannot get around this particular rule.
+
+### The keeper under attack
+
+At Sill, A spotted a sari-snake attacking Kesset Rillpost (8691). A vaulted closer (8696) and calmed it (8698). The warden punched it. The log showed the peace ending with that hit, and the wellkeeper was already bleeding. At 8710, before committing to a throw, A planned to aim beside Kesset. The preview named him alone at the edge of the splash. One of two tonics shattered, reaching one target (8711). Kesset then took three bleed damage and another four from the snake. He had fourteen HP left. Ground Surge, a missed turn for the stunned snake and Arc Bolt ended the fight (8713–8715). The log named Kesset and the elder as shaken.
+
+A believed the throw saved his life. The timing and subsequent damage make it quite plausible. There is no paired future without that intervention. A's next idea was to give the unarmed warden a sword. Compare [B's earlier experience](#a-rule-worth-keeping) and [C's revised plan](#a-rescue-reconsidered). All three reached for ground splash. A also had reason to distrust a truce while an ally was attacking.
+
+The part A soon reused was the **attack sequence**. In Quillhold another sari-snake stood near the elder. A looked (8999), cast Ground Surge northwest (9002) and then Arc Bolt along that line (9004). Stun cost the snake its action again. The second spell killed it. A explicitly related this to the Sill fight. There was no injured target for a second healing throw in that account. Repeating a familiar combination on a familiar species in a new town is a modest transfer. There is no evidence that these were the first fights in which A learned either spell.
+
 ## B · An invitation to understand the world
 
 ### 24 December · The well, water and fire
@@ -199,3 +215,15 @@ At 379 the pack offered to put marlback remains in the steward's sale box. D tho
 D had already proposed making a shortcut at 373. In the cellar D considered a vault as another way of avoiding a detour, tried it over a beam (551–562) and then salvaged the beam for wood. At the marker D found an offer to pay 16 drams with a pickup to the northwest that would require the steward to walk 30 steps in each direction (587). D wanted to shorten that journey. After a combination of spells and strikes, Kindle took the wall's last point of health. Now the sign said 21 steps each way with a pickup to the east (633). D had also moved from the stairs onto the marker, a plausible rival explanation given A's experience with a porter (289–327). A [controlled walk](Checks.md#a-misleading-rejection-and-a-shortcut-worth-protecting) confirms a shorter route at either position.
 
 D accepted (634). While waiting, D planted on the stairs and at the marker, lit a campfire with Kindle, supplied timber and rested. At 718 the log records both Kindle catching the coals and the steward leaving payment. The marker said the box was on the return trip. The next view had 121 drams, up from 105. The shortcut cost effort, the box paid the same and the route estimate by itself does not establish how many steps this steward walked.
+
+### What became of the toast
+
+At 954 D marked the clay by intended use and set out to repair the well while keeping a measure for Orven. Two measures went into the well at 959. D reported filling both empties (966) and finding that the second marked piece from the steward was still there (974). D was one measure short. At 1058 D noticed the cook had prepared lining clay for sale and wondered if the sheaf toasted back at the well would cover the entire price.
+
+**It did.** At 1070 that very item left the pack. A measure of prepared lining arrived. The trade result at 1071 agreed. D kept all 121 drams. At 1077 the new lining and the remaining measure of fire clay both left the pack. The pan was sealed and its menu offered meals (1080). A different parcel carried since 358 stayed in the pack throughout. We checked individual item identities through these transitions. Toasting was useful to this particular plan. We did not establish that toasting increased the exchange value, that wheat was the only solution or that a meal was already made.
+
+An idea that did less well was tempting a magpie with loose glow-quartz (1000–1049). D reported that the bird walked by. No conclusion about what attracts birds in general.
+
+### When the barrel was the fire
+
+D returned to the cellar, vaulted past a dog and collected four sheaves (1174–1185). By 1199 the plan was to bring ingredients for two meals. At 1215, D found cooking available on a nearly burnt-out barrel and decided to toast one spare, saving at least two. The action showed a quantity of four. At 1216 **all four** became toast and the barrel burnt out. D decided to go looking for more wheat. The generalization about fire held. The surprise concerned quantity. The first experiment at 243 had only one sheaf, so it couldn't have taught this distinction.
