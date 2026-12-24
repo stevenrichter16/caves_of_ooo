@@ -54,6 +54,18 @@ namespace CavesOfOoo.Tests
         {Assert.IsTrue(string.IsNullOrEmpty(VillagePopulationBuilder.PickVillageQuest(id)),id);}
 
         [TestCase(64)][TestCase(1729)]
+        public void TineNameTokenCarriesTheOwnersMarkBeforeTheQuest(int seed)
+        {
+            var manager = OverworldZoneManager.CreateDetached(GrovelandsCompositionTests.Factory(), seed);
+            var village = manager.GetZone(WorldMap.ToZoneID(13, 7, 0));
+            var token = village.GetAllEntities().Single(e => e.BlueprintName == "CrunchyLocket");
+            Assert.AreEqual("carved name-token", token.GetPart<RenderPart>().DisplayName);
+            var description = token.GetPart<ExaminablePart>()?.Description;
+            StringAssert.Contains("Belis", description);
+            StringAssert.Contains("nick", description);
+        }
+
+        [TestCase(64)][TestCase(1729)]
         public void ActualNamedVillagePipelinesPlaceOneInstanceOfEachGlobalStory(int seed)
         {
             var manager=OverworldZoneManager.CreateDetached(GrovelandsCompositionTests.Factory(),seed);

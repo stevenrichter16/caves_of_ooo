@@ -5,10 +5,10 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Oh, thank goodness, a traveler! I'm Belis. I've lost my locket somewhere here in town — it's all I have of my old life as a cookie. Could you find it?",
+          "Text": "I'm Belis. I've lost my name-token here in town. The cuts are so worn I read them with my thumb. Would you look for it?",
           "Choices": [
             {
-              "Text": "[Accept] I'll find your locket.",
+              "Text": "[Accept] I'll help you find your name-token.",
               "Target": "Accepted",
               "Predicates": [
                 {
@@ -30,19 +30,31 @@
                 {
                   "Key": "IfQuestStage",
                   "Value": "CrunchyLocket:find"
+                },
+                {
+                  "Key": "IfNotHaveItem",
+                  "Value": "CrunchyLocket"
                 }
               ]
             },
             {
-              "Text": "[Return it] Here's your locket.",
+              "Text": "[Return it] Here's your carved name-token.",
               "Target": "Thanks",
               "Predicates": [
                 {
-                  "Key": "IfQuestStage",
-                  "Value": "CrunchyLocket:report"
+                  "Key": "IfQuestActive",
+                  "Value": "CrunchyLocket"
+                },
+                {
+                  "Key": "IfHaveItem",
+                  "Value": "CrunchyLocket"
                 }
               ],
               "Actions": [
+                {
+                  "Key": "TakeItem",
+                  "Value": "CrunchyLocket"
+                },
                 {
                   "Key": "CompleteQuest",
                   "Value": "CrunchyLocket"
@@ -54,6 +66,20 @@
                 {
                   "Key": "GiveDrams",
                   "Value": "55"
+                }
+              ]
+            },
+            {
+              "Text": "I found the token, but I don't have it on me.",
+              "Target": "Fetch",
+              "Predicates": [
+                {
+                  "Key": "IfQuestStage",
+                  "Value": "CrunchyLocket:report"
+                },
+                {
+                  "Key": "IfNotHaveItem",
+                  "Value": "CrunchyLocket"
                 }
               ]
             },
@@ -91,17 +117,17 @@
         },
         {
           "ID": "Accepted",
-          "Text": "Bless you. It's small and silver — could be anywhere in town. Come back when you've got it.",
+          "Text": "Thank you. It's a small carved token. Just my name on one side and a deep nick along the edge.",
           "Choices": [
             {
-              "Text": "On it.",
+              "Text": "I'll check.",
               "Target": "End"
             }
           ]
         },
         {
           "ID": "Searching",
-          "Text": "Still out there somewhere. Keep looking, please!",
+          "Text": "Feel along the edge for that nick. My thumb finds it before my eyes do.",
           "Choices": [
             {
               "Text": "Right.",
@@ -110,8 +136,18 @@
           ]
         },
         {
+          "ID": "Fetch",
+          "Text": "Bring it back in your pack. I'd like to hold it again.",
+          "Choices": [
+            {
+              "Text": "I'll go get it.",
+              "Target": "End"
+            }
+          ]
+        },
+        {
           "ID": "Thanks",
-          "Text": "My locket! Oh, you wonderful soul. Here — a little something for your kindness.",
+          "Text": "Belis turns the token over in her palm. 'There's the nick. And there's my name. Here, traveler. Take this.'",
           "Choices": [
             {
               "Text": "Happy to help.",
@@ -131,7 +167,7 @@
         },
         {
           "ID": "Released",
-          "Text": "I understand. Losing things is my whole story; at least this one was said out loud. Thank you for telling me.",
+          "Text": "Thank you for telling me. I'll ask around again.",
           "Choices": [
             {
               "Text": "Goodbye.",

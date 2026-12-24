@@ -1073,6 +1073,7 @@ namespace CavesOfOoo.Core
             locket.Tags["Item"] = "";
             locket.AddPart(new RenderPart { DisplayName = "carved name-token", RenderString = "*", ColorString = "&Y" });
             locket.AddPart(new PhysicsPart { Takeable = true, Weight = 1 });
+            locket.AddPart(new ExaminablePart { Description = "One edge has a deep nick. The worn letters on the face spell Belis." });
             locket.AddPart(new CavesOfOoo.Storylets.CompleteObjectiveOnTaken { Quest = "CrunchyLocket", Objective = "find_locket" });
             zone.AddEntity(locket, x, y);
         }

@@ -88,6 +88,103 @@ namespace CavesOfOoo.Tests
             Assert.IsFalse(string.IsNullOrEmpty(q.Quest.Accomplishment));
         }
 
+        [TestCase("find first")]
+        [TestCase("accept first")]
+        [TestCase("stored")]
+        [TestCase("stale")]
+        [TestCase("already done")]
+        [TestCase("released")]
+        public void BelisAsksForTheItemSheTakesAndRemembersTheHandover(string path)
+        {
+            const string quest = "CrunchyLocket";
+            var prior = StoryletRegistry.GetAll();
+            try
+            {
+                StoryletRegistry.Reset();
+                StoryletRegistry.Register(LoadQuest(quest));
+                using var f = new FirstHourGuidanceFixture("Crunchy_Quest");
+                f.Speaker.GetPart<QuestBeaconPart>().Quest = quest;
+                var book = StoryletPart.Current;
+                var pack = f.Player.GetPart<InventoryPart>();
+                f.Player.Statistics["Experience"] = new Stat { Name = "Experience", Max = 1000, Owner = f.Player };
+                var item = new Entity { ID = quest, BlueprintName = quest };
+                item.Tags["Item"] = "";
+                item.AddPart(new PhysicsPart { Takeable = true, Weight = 1 });
+                item.AddPart(new RenderPart { DisplayName = "carved name-token" });
+                item.AddPart(new CompleteObjectiveOnTaken { Quest = quest, Objective = "find_locket" });
+
+                int Find(string target) => ConversationManager.VisibleChoices.ToList().FindIndex(c => c.Target == target);
+                void Choose(string target)
+                {
+                    Assert.GreaterOrEqual(Find(target), 0, target);
+                    ConversationManager.SelectChoice(Find(target));
+                }
+
+                if (path == "already done")
+                {
+                    book.MarkQuestCompleted(quest);
+                    Assert.True(pack.AddObject(item));
+                    f.Node("Start");
+                    Assert.Less(Find("Thanks"), 0);
+                    Assert.True(pack.Objects.Contains(item), "Do not rewrite an old completed save.");
+                    StringAssert.DoesNotContain("lost", f.Text);
+                    return;
+                }
+
+                if (path == "find first") Assert.True(pack.AddObject(item));
+                f.Node("Start");
+                string opening = f.Text;
+                Choose("Accepted");
+                if (path == "released")
+                {
+                    f.Node("Start");
+                    Choose("Released");
+                    f.Node("Start");
+                    Assert.AreNotEqual(opening, f.Text);
+                    Assert.GreaterOrEqual(Find("Accepted"), 0, "a promise can be taken up again");
+                    return;
+                }
+                if (path != "find first") Assert.True(pack.AddObject(item));
+                book.OnTickEnd(NarrativeStatePart.Current);
+                Assert.AreEqual(1, book.GetQuestState(quest).CurrentStageIndex);
+
+                if (path == "stored" || path == "stale")
+                {
+                    f.Node("Start");
+                    Assert.GreaterOrEqual(Find("Thanks"), 0);
+                    pack.RemoveObject(item);
+                    if (path == "stale") Choose("Thanks");
+                    f.Node("Start");
+                    Assert.Less(Find("Thanks"), 0);
+                    Assert.GreaterOrEqual(Find("Fetch"), 0);
+                    Assert.True(book.IsQuestActive(quest));
+                    Assert.AreEqual(0, TradeSystem.GetDrams(f.Player));
+                    Assert.AreEqual(0, f.Player.GetStatValue("Experience"));
+                    Assert.True(pack.AddObject(item));
+                }
+                f.Node("Start");
+                Choose("Thanks");
+                Assert.False(pack.Objects.Contains(item));
+                Assert.True(book.IsQuestCompleted(quest));
+                Assert.AreEqual(55, TradeSystem.GetDrams(f.Player));
+                Assert.AreEqual(130, f.Player.GetStatValue("Experience"));
+                StringAssert.Contains("name-token", opening);
+                f.Node("Start");
+                Assert.Less(Find("Thanks"), 0);
+                Assert.Less(Find("Accepted"), 0);
+                Assert.AreNotEqual(opening, f.Text);
+                StringAssert.DoesNotContain("lost", f.Text);
+                Choose("Done");
+                Assert.AreEqual(55, TradeSystem.GetDrams(f.Player));
+                Assert.AreEqual(130, f.Player.GetStatValue("Experience"));
+            }
+            finally
+            {
+                StoryletRegistry.Reset();
+                foreach (var entry in prior) StoryletRegistry.Register(entry);
+            }
+        }
+
         [Test]
         public void HiddenShrine_ReachObjective_PollsTheShrineFact()
         {

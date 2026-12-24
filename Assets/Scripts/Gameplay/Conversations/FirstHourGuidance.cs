@@ -14,6 +14,18 @@ namespace CavesOfOoo.Core
         public static string Describe(Entity speaker, Entity listener, string conversation, string node, string fallback)
         {
             if (!TryContext(speaker, listener, conversation, out var zone)) return fallback;
+            if (conversation == "Crunchy_Quest" && node == "Start"
+                && speaker.GetPart<QuestBeaconPart>()?.Quest == "CrunchyLocket"
+                && ReferenceEquals(listener, StoryletPart.LocalPlayer))
+            {
+                var ledger = StoryletPart.Current;
+                if (ledger?.IsQuestCompleted("CrunchyLocket") == true)
+                    return "Belis traces the letters on her name-token. 'Still here. I check every morning.'";
+                if (ledger?.IsQuestActive("CrunchyLocket") == true)
+                    return "Have you any news of my name-token?";
+                if (ledger?.GetClosure("CrunchyLocket")?.State == ClosureState.Refused)
+                    return "If you've changed your mind, I'd still like help finding my name-token.";
+            }
             if (conversation == "Strongman_Quest" && node == "Start" &&
                 speaker.GetPart<QuestBeaconPart>()?.Quest == "StrongestInOoo" &&
                 NarrativeStatePart.Current?.GetFact("strongman_lifted") == 0)
