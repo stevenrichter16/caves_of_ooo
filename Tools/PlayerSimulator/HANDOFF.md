@@ -1,3 +1,9 @@
+# Campaign 2 · C2.51 · Stage B v2 closed for independent review
+
+**Stop here.** The [single v4 study](Docs/Phase-4-Stage-B2.md) completed at its 32-decision limit. The pilot and all 32 action/update pairs verified. The ledger is closed with 66 successes, zero outstanding and zero available. Both exits, the archive, retirement and the outer release verified. See the [ledger](Docs/Phase-Ledger.md#campaign-2--c251--stage-b-v2-verified-closeout) and [read-only audit](README.md#stage-b-v2-closed--c251).
+
+The standard preliminary cards carry the decision views and input only. Separate settled images were consulted for the account. After closure, the delivered frame, update pair and next refresh were checked independently, including the final consequence with no next decision. Private review material stays on the collection Mac. This single life does not establish causal learning, delayed transfer or human validity. Preserve the v1 halt and missing outer release exactly as recorded. No resumption or new study is authorized.
+
 # Campaign 2 · C2.50 · One v4 Stage B study
 
 Steven authorized the [fresh registration](Docs/Phase-4-Stage-B2.md) after independent review of `42970d8c` and confirmed blocked credits and a weekly cap at most 10% for this run. Use the [dedicated entry point](README.md#stage-b-v4--c250). Check the ledger for the actual state. Never repeat an operation or edit the release during collection. The first Stage B grant remains closed with its original missing release. Stop after this single study.

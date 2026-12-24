@@ -420,3 +420,7 @@ For v4, derive the stop from the verified final receipt in ledger order. A respo
 ## C2.50 · Separate the live v4 registration from every predecessor
 
 Bind the reviewed updater, actor, two-recollection pilot and shutdown logic to a [new study](Phase-4-Stage-B2.md) with distinct assignment IDs, membership checks, roots, protected counter and stop target. Reopen all previous roots read-only in their established order. Require a verified partial audit of Stage B v1 and its exact missing release. Protect its two products alongside the older products before and after each new launch. Keep the original game, player interface, controls and ranking unchanged. Exercise enrollment through reporting with isolated substitute services before any live enrollment.
+
+## C2.51 · Verify the settled image separately from the decision cards
+
+The [Stage B v2](Phase-4-Stage-B2.md) preliminary cards contain the views shown for action selection and the confirmed input. The final consequence has no later card. Keep the cards and their seals immutable. For the post-closure review, bind the updater's first image to the last decision view and its second image to the delivered event's `after` digest. Check the saved image and memory snapshot. Where another choice follows, verify that its refresh starts at that settled digest and ends at the new current image. A byte difference alone cannot distinguish animation from a change that matters to the player.

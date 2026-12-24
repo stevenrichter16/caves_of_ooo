@@ -1,5 +1,15 @@
 # Caves of Ooo player simulator
 
+## Stage B v2 closed · C2.51
+
+Collection has ended. The following command is read-only on the collection Mac. Run from `Tools/PlayerSimulator` with the existing interpreter. It checks registration, the pilot, replay, shutdown, the outer release and the closed budget without launching the game, opening a subscription session or sending a request.
+
+```sh
+.local/astra-auth/bin/python3 -I -B run_p4_b2.py audit --study c2-p4-stage-b-v2
+```
+
+The [closeout](Docs/Phase-Ledger.md#campaign-2--c251--stage-b-v2-verified-closeout) records the pinned versions. The local `preliminary` reader returns only action views and inputs. The private post-closure `timeline` links each delivered choice to the updater's second image in `after`. The next choice's last view is a separate refresh. Never publish those records. All previous operating instructions are historical. Stop for independent review.
+
 ## Stage B v4 · C2.50
 
 The [one-study protocol](Docs/Phase-4-Stage-B2.md) defines the release, prerequisites and emergency stop. The earlier runner and the fixture identity cannot operate the fresh grant. From `Tools/PlayerSimulator` the default invocation is read-only. Use the [existing test environment](#offline-acquisition-checks) for the integration checks.

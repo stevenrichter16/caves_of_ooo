@@ -1,3 +1,17 @@
+# Campaign 2 · C2.51 · Stage B v2 verified closeout
+
+24 December 2026. [Frozen protocol](Phase-4-Stage-B2.md) · [Read-only audit](../README.md#stage-b-v2-closed--c251). Study `c2-p4-stage-b-v2` enrolled simulator `79c5da268161af0bb3b4fcca710c38f365d553d7` and game `6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8`. One A life ended at the registered limit. No repeat or replacement.
+
+| Check | Verified result |
+| --- | --- |
+| Before dispatch | 101 focused offline tests. Owner confirmed credits off and weekly cap at most 10%. Two separate discovery checks renewed then reused the registered session. Five prior isolation launches qualified for reuse. |
+| Compatibility | Two artificial recollections for both roles. Two successful requests, sealed replay, 7,278 known tokens. Fresh gameplay actor had no notes or prior input. |
+| Play | 32 delivered choices and 32 committed updates. 239,413 known gameplay tokens. Both isolated exits, retirement, preliminary seal and outer release verified. |
+| Accounting | 66 of 66 successful, zero missing usage, outstanding or available. 246,691 known tokens, $0 API or additional credits. Weekly percentage unavailable. Enrollment to closure took 22 min 56 s. Sampled peak 6.82 GiB, retained 158.76 MiB at audit. |
+| Post-closure review | Matched all 32 delivered images to the corresponding updater's second image. Verified all 31 subsequent refresh links, 25 with different image bytes. The final delivery had no refresh. No missing settled image. |
+
+The [reporting distinction](Architecture-Decisions.md#c251--verify-the-settled-image-separately-from-the-decision-cards) preserves the enrolled cards. Detailed observations and memory analysis remain private. No controlled contrast was run. The missing v1 outer release stays missing. Stop for independent review.
+
 # Campaign 2 · C2.50 · Single fresh v4 registration
 
 24 December 2026. [Protocol](Phase-4-Stage-B2.md) · [Reproduction](../README.md#stage-b-v4--c250). New grant `c2-p4-stage-b-v2` after review of `42970d8c`. Preserve the v1 missing release. The game remains `6f9349af2`. Same A policy, one artificial compatibility pair and at most 32 independent gameplay decisions with one update per delivered choice.
