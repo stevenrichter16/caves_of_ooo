@@ -47,7 +47,7 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains("East chest", prompt);
             StringAssert.Contains("D east", prompt);
             StringAssert.Contains("Esc", prompt);
-            StringAssert.Contains(". here", prompt);
+            StringAssert.Contains("Period here", prompt);
             Assert.IsNull(input.QueryWorldAffordance(Zone, Player));
             Assert.False(input.CanShowCombatIntent(Zone, Player));
             Tap(Key.C);
@@ -72,6 +72,36 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual((10, 10), Zone.GetEntityPosition(Player));
             Assert.AreEqual(tick, input.TurnManager.TickCount);
             Assert.AreEqual(energy, input.TurnManager.GetEnergy(Player));
+        }
+
+        [Test]
+        public void CompactHotbarKeepsTheLastKeyInPlayAndBothLookPromptsAtRange()
+        {
+            var tiles = Tiles();
+            var hud = new GameplayHotbarRenderer(tiles, Tiles());
+            var camera = OutsideCamera();
+            void Draw() => hud.RenderWithGuide(null, camera, input.QueryWorldGuide(Zone, Player));
+            void Expect(int x, string label)
+            {
+                for (int i = 0; i < label.Length; i++)
+                    if (label[i] != ' ')
+                        Assert.AreSame(HudPixelFont.GetTile(label[i]), tiles.GetTile(
+                            new UnityEngine.Vector3Int(x + i, GameplayHotbarLayout.GridHeight - 1, 0)), label);
+            }
+            void ExpectEnd(string text) => Expect(GameplayHotbarLayout.GridWidth - 1 - text.Length, text);
+            Draw();
+            ExpectEnd("Enter");
+            Tap(Key.C);
+            Draw();
+            Expect(1, "East chest");
+            ExpectEnd("Esc cancel");
+            Tap(Key.Escape);
+            Assert.True(Zone.MoveEntity(chest, 13, 10));
+            Tap(Key.L);
+            for (int i = 0; i < 3; i++) Tap(Key.RightArrow);
+            Draw();
+            Expect(1, "Look  Arrows  . recenter  Esc exit");
+            ExpectEnd("Move closer to act");
         }
 
         [TestCase("moved")]

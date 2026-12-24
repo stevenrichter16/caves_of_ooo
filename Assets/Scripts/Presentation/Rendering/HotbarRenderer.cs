@@ -89,7 +89,7 @@ namespace CavesOfOoo.Rendering
                 }
 
                 string title = snapshot?.Title ?? "GRIMOIRES";
-                string summary = guide.Summary ?? snapshot?.SummaryText ?? string.Empty;
+                string summary = guide.GridSummary ?? snapshot?.SummaryText ?? string.Empty;
                 string hint = snapshot?.HintText ?? string.Empty;
                 // Device guidance is presentation state, independent of the cached
                 // gameplay snapshot. Resolve it before comparing retained text.
@@ -121,13 +121,16 @@ namespace CavesOfOoo.Rendering
                 if (headerChanged || summaryChanged)
                 {
                     if (!firstPaint) ClearRow(GameplayHotbarLayout.GridHeight - 1);
-                    int hintWidth = Mathf.Min(hint.Length, GameplayHotbarLayout.GridWidth - 24);
+                    // The pixel font has a vertical rule but no middle dot.
+                    string keys = hint.Replace('·', '|');
+                    int hintWidth = Mathf.Min(keys.Length, GameplayHotbarLayout.GridWidth - (guide.Keys == null ? 24 : 16));
                     int detailWidth = GameplayHotbarLayout.GridWidth - hintWidth - 4;
                     DrawText(1, GameplayHotbarLayout.GridHeight - 1,
-                        HudHotbarPresentation.Fit(string.IsNullOrEmpty(summary) ? title : summary, detailWidth),
+                        HudHotbarPresentation.Fit(guide.GridSummary == null && string.IsNullOrEmpty(summary)
+                            ? title : summary.Replace('·', '|'), detailWidth),
                         QudColorParser.White, detailWidth);
                     DrawRightAligned(GameplayHotbarLayout.GridWidth - 2, GameplayHotbarLayout.GridHeight - 1,
-                        hint, QudColorParser.Gray, hintWidth);
+                        keys, QudColorParser.Gray, hintWidth);
                 }
                 if (slotsChanged)
                 {

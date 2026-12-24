@@ -52,11 +52,11 @@ namespace CavesOfOoo.Tests
 
         [Test] public void DisplayedHelpKeepsLookAndAdvertisedMovementDistinct()
         {
-            var movement = ControlsReference.Bindings.Single(row => row.What.StartsWith("move ("));
+            var movement = ControlsReference.Bindings.Single(row => row.What.StartsWith("Move ("));
             Assert.AreEqual("WASD / arrows / numpad", movement.Key);
-            Assert.IsTrue(ControlsReference.Bindings.Any(row => row.Key == "L" && row.What.StartsWith("look mode")));
+            Assert.IsTrue(ControlsReference.Bindings.Any(row => row.Key == "L" && row.What.StartsWith("Start Look on your own tile")));
             var lines = new System.Collections.Generic.List<string>(); ControlsReference.PrintHelp(lines.Add);
-            Assert.IsTrue(lines.Any(line => line.StartsWith("L — look mode")));
+            Assert.IsTrue(lines.Any(line => line.StartsWith("L — Start Look on your own tile")));
         }
     }
 }

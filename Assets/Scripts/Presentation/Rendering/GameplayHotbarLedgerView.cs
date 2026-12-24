@@ -140,7 +140,7 @@ namespace CavesOfOoo.Rendering
             float cardWidth = laneWidth - 4f;
             float cardHeight = height - headerHeight - 4f;
             float headerInset = 12f;
-            float controlsWidth = width * .44f;
+            float controlsWidth = width * .46f;
 
             Place(_header, new Rect(0, 0, width, headerHeight));
             Place(_headerRule, new Rect(0, 0, width, line));

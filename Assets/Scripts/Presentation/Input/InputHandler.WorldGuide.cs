@@ -9,14 +9,20 @@ namespace CavesOfOoo.Rendering
     {
         public readonly string Summary;
         public readonly string Keys;
-        public WorldGuide(string summary, string keys) { Summary = summary; Keys = keys; }
+        public readonly string GridSummary;
+        public WorldGuide(string summary, string keys, string gridSummary = null)
+        {
+            Summary = summary;
+            Keys = keys;
+            GridSummary = gridSummary ?? summary;
+        }
         internal static WorldGuide Hidden => new WorldGuide("", "");
     }
 
     public partial class InputHandler
     {
         private WorldAffordance? _interactionSuggestion;
-        private const string DirectionChoices = "Any direction  ·  . here  ·  Esc cancel";
+        private const string DirectionChoices = "Any direction  ·  Period here  ·  Esc cancel";
         // Same row-major order as WorldAffordanceQuery. The suggestion is
         // presentation only. HandleAwaitingTalkDirection never reads it.
         private static readonly string[] DirectionHints = Array.ConvertAll(new[] {
@@ -45,7 +51,7 @@ namespace CavesOfOoo.Rendering
                         return new WorldGuide(null, "Travelling or waiting  ·  Any input stops");
                     return new WorldGuide(null, pad
                         ? "LT + Menu  Controls   ·   A  Use   ·   Right stick  Look"
-                        : "F1 Controls  ·  C then direction  ·  L Look then aim then Enter");
+                        : "F1 Controls · C then direction · L Look then arrows then Enter");
                 case InputState.AwaitingTalkDirection:
                     if (_interactionSuggestion is WorldAffordance cue && WorldAffordanceQuery.Current(actor, zone, cue))
                         return new WorldGuide(cue.Target.GetDisplayName(false), DirectionHints[cue.Direction]);
@@ -78,25 +84,28 @@ namespace CavesOfOoo.Rendering
         {
             if (!_worldCursorState.Active || _worldCursorState.Zone != zone) return WorldGuide.Hidden;
             string move = pad ? "Look  ·  Sticks / D-pad move  ·  X recenter  ·  B exit"
-                : "Look  ·  Arrows move cursor  ·  . recenter  ·  Esc exit";
+                : "Look  ·  Arrows move cursor  ·  Period recenter  ·  Esc exit";
+            // The legacy 80-column strip shares one row with the reach notice.
+            WorldGuide Look(string keys) => new WorldGuide(move, keys,
+                pad ? "Look  Sticks  X recenter  B exit" : "Look  Arrows  . recenter  Esc exit");
             var cell = _worldCursorState.FocusCell(actor);
             if (cell == null || !cell.IsVisible || !cell.Explored)
-                return new WorldGuide(move, "Out of sight");
+                return Look("Out of sight");
             bool surfaces = LookQueryService.TwoVisibleSurfaces(zone, cell.X, cell.Y);
             if (cell.Level != zone.LevelOf(actor))
-                return new WorldGuide(move, surfaces ? (pad ? "Other level  ·  Y switch surface" : "Other level  ·  Tab switch surface")
+                return Look(surfaces ? (pad ? "Other level  ·  Y switch surface" : "Other level  ·  Tab switch surface")
                     : "Use steps to reach this level");
 
             var target = WorldInteractionSystem.ResolveTarget(cell, actor);
             if (target == null || target.SpatialZone != zone || target.GetPart<RenderPart>()?.Visible != true)
-                return new WorldGuide(move, surfaces ? (pad ? "Y switch surface" : "Tab switch surface") : "");
+                return Look(surfaces ? (pad ? "Y switch surface" : "Tab switch surface") : "");
             if (!DestructionSystem.IsWithinStrikeReach(actor, target, zone))
-                return new WorldGuide(move, target.HasPart<ExaminablePart>()
+                return Look(target.HasPart<ExaminablePart>()
                     ? (pad ? "A / RT then Examine  ·  Move closer to act" : "Enter then Examine  ·  Move closer to act")
                     : "Move closer to act");
             if (surfaces)
-                return new WorldGuide(move, pad ? "A / RT  Actions   ·   Y  Switch surface" : "Enter  Actions   ·   Tab  Switch surface");
-            return new WorldGuide(move, pad ? "A / RT for actions" : "Enter for actions");
+                return Look(pad ? "A / RT  Actions   ·   Y  Switch surface" : "Enter  Actions   ·   Tab  Switch surface");
+            return Look(pad ? "A / RT for actions" : "Enter for actions");
         }
     }
 }

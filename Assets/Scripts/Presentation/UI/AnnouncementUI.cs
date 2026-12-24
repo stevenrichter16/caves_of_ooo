@@ -537,6 +537,11 @@ namespace CavesOfOoo.Rendering
             _fgDrawnOriginX = _worldOriginX; _fgDrawnTopY = _worldTopY;
         }
 
+        // The first line of each controls page doubles as its topic. Give it
+        // the existing subtitle row and preview the next topic before paging.
+        private string ControlTopic(int page)
+            => _wrappedLines[page * PAGE_LINES].Replace("Controls  /  ", "");
+
         private void RenderLedger()
         {
             ValidatePortrait();
@@ -551,8 +556,17 @@ namespace CavesOfOoo.Rendering
             string title = _titleLines.Count > 1 ? _titleLines[0] + " " + _titleLines[1] : _titleLines[0];
             if (_titleLines.Count > 2) title += "…";
             _ledgerView.Card(title, BuildFooter(_controllerHints));
-            _ledgerView.Label(new Rect(LedgerInset, 74, innerWidth - (hasPortrait ? 110 : 0), 24),
-                _showDetails ? "DETAILS" : (_controls.HasValue ? "KEYS AND GESTURES" : Document?.Kind ?? "NOTICE"), LMuted, 16, bold: true);
+            if (_controls.HasValue)
+            {
+                _ledgerView.Label(new Rect(LedgerInset, 74, innerWidth / 2, 24),
+                    ControlTopic(_pageIndex).ToUpperInvariant(), LGreen, 17, bold: true, fit: true);
+                if (_pageIndex + 1 < PageCount)
+                    _ledgerView.Label(new Rect(LedgerWidth / 2, 74, innerWidth / 2, 24),
+                        "Next  ›  " + ControlTopic(_pageIndex + 1), LMuted, 16, TextAnchor.MiddleRight, fit: true);
+            }
+            else
+                _ledgerView.Label(new Rect(LedgerInset, 74, innerWidth - (hasPortrait ? 110 : 0), 24),
+                    _showDetails ? "DETAILS" : Document?.Kind ?? "NOTICE", LMuted, 16, bold: true);
             if (hasPortrait)
             {
                 var portraitFrame = new Rect(LedgerWidth - LedgerInset - 92, 73, 92, 78);
@@ -562,10 +576,12 @@ namespace CavesOfOoo.Rendering
             }
             _ledgerView.Box(new Rect(LedgerInset, bodyTop - 8, innerWidth, 1), LBorder);
 
-            for (int i = 0; i < VisibleLineCount; i++)
+            int first = _controls.HasValue ? 1 : 0;
+            for (int i = first; i < VisibleLineCount; i++)
             {
                 var line = _ledgerLines[_pageIndex * PAGE_LINES + i];
-                int y = bodyTop + i * LedgerLineHeight;
+                if (_controls.HasValue && line.Heading && i > first) bodyTop += 8;
+                int y = bodyTop + (i - first) * LedgerLineHeight;
                 Color color = line.Color == Amber ? LGold : line.Heading ? LGreen : LInk;
                 int textX = LedgerInset;
                 if (line.Label != null)

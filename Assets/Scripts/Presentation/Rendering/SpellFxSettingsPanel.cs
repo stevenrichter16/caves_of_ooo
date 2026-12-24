@@ -75,7 +75,7 @@ namespace CavesOfOoo.Rendering
                 return;
             }
             if (!IsOpen) return;
-            if (HandlePointer() || HandleKeys() || _lastGamepad != NativeGamepadInput.IsConnected)
+            if (HandlePointer() || HandleKeys() || _lastGamepad != NativeGamepadInput.ShowHints)
                 Render();
         }
 
@@ -188,7 +188,7 @@ namespace CavesOfOoo.Rendering
 
         private void Render()
         {
-            _lastGamepad = NativeGamepadInput.IsConnected;
+            _lastGamepad = NativeGamepadInput.ShowHints;
             string footer = _lastGamepad
                 ? "D-pad Browse / Adjust    ·    A Select    ·    B Close"
                 : "↑ / ↓ Browse    ·    ← / → Adjust    ·    F10 / Esc Close";
