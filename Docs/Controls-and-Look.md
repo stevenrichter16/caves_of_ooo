@@ -97,9 +97,35 @@ The last column points to the in-game reference and, where useful, the live expl
 - **Other targets** — The two routes matched for Chat on one villager, Harvest on one plant and Open on one underfoot chest. Native group cancellation returned to the parent before leaving the menu. A moving chest lost its suggestion. The pile summary, target picker, individual item, loose item, door, terrain, hidden cell guidance and overlapping levels were exercised in EditMode. No hint gathers actions. Shortcuts in the current menu remain authoritative.
 - **Limits** — This was a scripted functional check. No physical controller, hardware keyboard layout survey or uncoached player study was used. The full mouse and secondary command list was audited against handlers with focused test coverage. The native pass concentrated on the high-risk transitions. Pointer actions and every secondary menu were not individually replayed in the standalone player. The UI remains a sequential reader.
 
+## 4 · Controls V2 follow-up
+
+The follow-up started at `4940d2a95`. All three findings reproduced there.
+
+| Finding | Correction | Checks |
+|---|---|---|
+| Look hid the tracked objective and its marker | Keep the existing guide and gold outline separate from the cursor. Adapt the next step in Look, hide it for menus and restore it on return. | Supper at Sill and From book to workbench, moving the cursor, visibility loss and recovery, removal, changes in eligibility and cancellation |
+| The repeat timer dropped fresh keyboard presses | Let new presses through for C, Q, L and their direction, journal and world menu inputs. Ignore held directions and wait keys on return until released. | Separate keyboard events at 30, 60, 100, 150 and 250 ms with the production 120 ms movement and 100 ms wait delays. Tested overlapping keys, movement into C, the chest, underfoot, southwest, Esc then L and Q then L. |
+| Generic directions were wrong on the player's tile | Distinguish interaction targets from navigation markers. Use the same bearing keys as Focus and the C prompt. Show Period here, Enter on the selected nearby tile in Look and device-specific instructions on a controller. | All eight bearings and underfoot matched actual dispatch. A distant book gave walking guidance. The directions updated as the book and player moved. |
+
+Unity EditMode passed 348 input checks, 322 guide and related regression checks and 13 final checks after adding eligibility revalidation when entering and leaving Look. The runs overlap, covering **627 distinct cases** including **63 new cases**. At the base, 25 of the first 42 timing cases and all 16 initial guide cases failed. The later tests also guard against carrying a direction or wait key out of a menu. Timing cases use real keyboard state events and adjust elapsed time deterministically.
+
+One isolated macOS build ran a fresh Classic game at 1280 × 800 with virtual keyboard and gamepad input. The walkthrough placed a stocked chest and a ground book. C then D then Enter took 17.5 ms and 58.3 ms between presses. The menu selected Open and showed the contents with the chest still at 14 HP and its one item intact. C then Esc then L reached Look. Q then L reached Learn in 25 ms. The player stayed at (40, 12), tick 10 and 1,000 energy throughout. No gameplay exception occurred. The four compiler warnings and Unity shutdown warnings also occurred in the original run. Separate input frames were tested. No input queue, physical device study or simulator run was involved.
+
+[Journal](Verification/ControlsAndLook/Followup/01-journal.png) · [East](Verification/ControlsAndLook/Followup/02-east.png) · [Enter Look](Verification/ControlsAndLook/Followup/03-look.png) · [Select the book](Verification/ControlsAndLook/Followup/04-selected.png) · [Menu](Verification/ControlsAndLook/Followup/05-menu.png) · [Underfoot](Verification/ControlsAndLook/Followup/06-here.png) · [Southwest](Verification/ControlsAndLook/Followup/07-southwest.png) · [Controller](Verification/ControlsAndLook/Followup/08-controller.png) · [Removed target](Verification/ControlsAndLook/Followup/09-removed.png)
+
+## 5 · Competing suggestions after C
+
+Previously the quest guide could point east to a recipe book, then C could suggest a different object to the west. C now checks the tracked lesson's interaction first. Only a visible, eligible interaction on the same level within one tile qualifies. Walking destinations and inventory steps leave the ordinary suggestion in place. The prompt rechecks the chosen target while waiting. Losing it leaves a neutral prompt. The player can still choose any direction, choose their tile or cancel.
+
+Seven of eleven new cases reproduced the conflict on `39026b0d8`. All **124 focused EditMode checks passed** after the correction, including the new cases, all nine bearings, rapid input, held keys, cancellation and Look. This selection overlaps the earlier runs.
+
+One isolated macOS walkthrough at 1280 × 800 used a tracked recipe book east and an ordinary chest west. Repeating C kept the book prompt. D opened the book menu and a separate C then A opened the chest menu. Removing the book during selection cleared the suggestion. Position, turn and energy stayed unchanged.
+
+[Before C](Verification/ControlsAndLook/Competition/before-C.png) · [After C](Verification/ControlsAndLook/Competition/after-C.png) · [Book menu](Verification/ControlsAndLook/Competition/book-menu.png) · [After removal](Verification/ControlsAndLook/Competition/invalidated.png)
+
 ## Independent playtest handoff
 
-The tip of `feature/controls-and-look-v2` is a candidate for a separately authorized Phase 4. Keep Phase 3 and its pinned build intact. Treat this UI as a changed condition and match build, starting circumstances and available guidance for direct comparisons.
+The verified `feature/controls-v2-followup` revision is a candidate for a separately authorized Phase 4. Keep Phase 3 and its pinned build intact. Treat this UI as a changed condition and match build, starting circumstances and available guidance for direct comparisons.
 
 Begin in normal play near one eligible object. Later, once the original cue has left view, offer a different nearby subject. Observe whether the player finds help, uses the intended sequence, reaches the correct menu, makes a choice, returns to help or independently reuses a route. Record mistaken bumps, recovery and unresolved outcomes separately. Merely opening a menu does not establish completion. Look for later independent reuse as evidence of learning.
 

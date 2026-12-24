@@ -1,4 +1,3 @@
-using System;
 using CavesOfOoo.Core;
 
 namespace CavesOfOoo.Rendering
@@ -22,14 +21,41 @@ namespace CavesOfOoo.Rendering
     public partial class InputHandler
     {
         private WorldAffordance? _interactionSuggestion;
+        private (GuidedLesson Lesson, LessonStep Step, Cell Origin, int Direction)? _lessonSuggestion;
+
+        // Choose once on C. Input dispatch never consults the suggestion.
+        private void CaptureInteractionSuggestion()
+        {
+            _lessonSuggestion = null;
+            _interactionSuggestion = null;
+            var lesson = GuidedLesson.Tracked(PlayerEntity);
+            var here = CurrentZone.GetEntityCell(PlayerEntity);
+            if (lesson != null && here != null)
+            {
+                var step = lesson.Next(PlayerEntity);
+                if (step.InteractWith != null && LessonStep.Disclosed(here, step.Target))
+                {
+                    int dx = step.Target.X - here.X, dy = step.Target.Y - here.Y;
+                    if (System.Math.Abs(dx) <= 1 && System.Math.Abs(dy) <= 1 && step.InteractionCurrent?.Invoke() == true)
+                    {
+                        _lessonSuggestion = (lesson, step, here, WorldAffordanceQuery.DirectionIndex(dx, dy));
+                        return;
+                    }
+                }
+            }
+            _interactionSuggestion = QueryWorldAffordance(CurrentZone, PlayerEntity);
+        }
+
         private const string DirectionChoices = "Any direction  ·  Period here  ·  Esc cancel";
-        // Same row-major order as WorldAffordanceQuery. The suggestion is
-        // presentation only. HandleAwaitingTalkDirection never reads it.
-        private static readonly string[] DirectionHints = Array.ConvertAll(new[] {
-            "Y northwest", "W north", "U northeast", "A west", "Period underfoot",
-            "D east", "B southwest", "S south", "N southeast"
-        }, bearing => bearing == "Period underfoot" ? bearing + "  ·  Any direction  ·  Esc cancel"
-                : bearing + "   ·   " + DirectionChoices);
+        private static readonly string[] DirectionHints = BuildDirectionHints();
+        private static string[] BuildDirectionHints()
+        {
+            string[] bearings = { "northwest", "north", "northeast", "west", "underfoot", "east", "southwest", "south", "southeast" };
+            for (int i = 0; i < bearings.Length; i++)
+                bearings[i] = WorldAffordanceQuery.DirectionKeys[i] + " " + bearings[i]
+                    + (i == 4 ? "  ·  Any direction  ·  Esc cancel" : "   ·   " + DirectionChoices);
+            return bearings;
+        }
 
         private bool CanGuideWorldInput(Zone zone, Entity actor)
             => isActiveAndEnabled && actor != null && actor == PlayerEntity && zone != null && zone == CurrentZone
@@ -37,8 +63,16 @@ namespace CavesOfOoo.Rendering
                 && !_bootMenuController.IsActive && !_buildMenuController.IsOpen && !_deathScreenController.IsActive
                 && _pauseMenuUI?.IsOpen != true && !SpellFxSettingsPanel.IsOpen && ZoneRenderer?.Paused != true;
 
-        internal bool CanShowLessonGuide(Zone zone, Entity actor)
-            => _inputState == InputState.Normal && CanGuideWorldInput(zone, actor);
+        internal bool CanShowLessonGuide(Zone zone, Entity actor, out WorldCursorState look)
+        {
+            look = null;
+            if (!CanGuideWorldInput(zone, actor)) return false;
+            if (_inputState == InputState.Normal) return true;
+            if (_inputState != InputState.LookMode || !_worldCursorState.Active || _worldCursorState.Zone != zone)
+                return false;
+            look = _worldCursorState;
+            return true;
+        }
 
         internal WorldGuide QueryWorldGuide(Zone zone, Entity actor)
         {
@@ -53,6 +87,10 @@ namespace CavesOfOoo.Rendering
                         ? "LT + Menu  Controls   ·   A  Use   ·   Right stick  Look"
                         : "F1 Controls · C then direction · L Look then arrows then Enter");
                 case InputState.AwaitingTalkDirection:
+                    if (_lessonSuggestion is { } tracked && GuidedLesson.Tracked(actor) == tracked.Lesson
+                        && zone.GetEntityCell(actor) == tracked.Origin && LessonStep.Disclosed(tracked.Origin, tracked.Step.Target)
+                        && tracked.Step.InteractionCurrent())
+                        return new WorldGuide(tracked.Step.InteractWith, DirectionHints[tracked.Direction]);
                     if (_interactionSuggestion is WorldAffordance cue && WorldAffordanceQuery.Current(actor, zone, cue))
                         return new WorldGuide(cue.Target.GetDisplayName(false), DirectionHints[cue.Direction]);
                     return new WorldGuide("Interact  ·  Esc then L for Look", DirectionChoices);

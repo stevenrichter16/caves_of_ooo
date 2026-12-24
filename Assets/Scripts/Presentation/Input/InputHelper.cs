@@ -74,6 +74,22 @@ namespace CavesOfOoo.Rendering
             { KeyCode.Backslash, Key.Backslash },
         };
 
+        // Include overlapping presses. Keyboard.anyKey can stay down from a previous key.
+        internal static bool KeyboardPressedThisFrame()
+        {
+            if (!Input.anyKeyDown && Keyboard.current?.wasUpdatedThisFrame != true) return false;
+            foreach (var key in KeyCodeToKey.Keys)
+                if (GetKeyboardKeyDown(key)) return true;
+            return GetKeyboardKeyDown(KeyCode.KeypadEnter);
+        }
+
+        internal static void CaptureHeldKeys(List<KeyCode> held)
+        {
+            held.Clear();
+            foreach (var key in KeyCodeToKey.Keys)
+                if (GetKeyboardKey(key)) held.Add(key);
+        }
+
         /// <summary>
         /// Returns true if the key was pressed this frame — checks both legacy Input AND New Input System.
         /// </summary>

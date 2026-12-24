@@ -60,9 +60,9 @@ namespace CavesOfOoo.Rendering
         {
             var lesson = SelectedLesson;
             string status = LessonStatus(lesson);
-            string next = status == "Completed" ? lesson.Instructions
-                : lesson.Next(StoryletPart.LocalPlayer).Direction;
-            next = DeviceHint(next);
+            var actor = StoryletPart.LocalPlayer;
+            string next = status == "Completed" ? DeviceHint(lesson.Instructions)
+                : StepHint(lesson, lesson.Next(actor), actor?.SpatialZone?.GetEntityCell(actor), false, null);
             string action = status == "Completed" ? "Completed" : status == "Following" ? "Hide directions"
                 : status == "In progress" ? "Show directions" : "Start quest";
             string footer = NativeGamepadInput.ShowHints ? "[Up/Down] lesson    [A] select    [Y] change tab    [B] close"
@@ -106,7 +106,10 @@ namespace CavesOfOoo.Rendering
         GuidedLesson _cachedLesson;
         Entity _cachedPlayer;
         Cell _cachedOrigin;
-        int _cachedTurn;
+        int _cachedTurn, _cachedVersion;
+        bool _wasLooking;
+        Cell _watchedTarget;
+        int _visibleOccupants;
         LessonStep _step;
         InputHandler _worldInput;
         Canvas _guideCanvas;
@@ -121,18 +124,34 @@ namespace CavesOfOoo.Rendering
             var actor = StoryletPart.LocalPlayer;
             var zone = actor?.SpatialZone;
             if (!_worldInput) _worldInput = GetComponent<InputHandler>();
-            if (!_worldInput || !_worldInput.CanShowLessonGuide(zone,actor)) { HideGuide(); return; }
+            if (!_worldInput || !_worldInput.CanShowLessonGuide(zone,actor,out var cursor)) { HideGuide(); return; }
+            var look = cursor?.FocusCell(actor);
             var here = zone?.GetEntityCell(actor);
             if (here == null) { HideGuide(); return; }
             if (actor != _cachedPlayer) { _cachedPlayer=actor; _cachedLesson=null; _discoveryUntil=Time.unscaledTime+10f; }
             var lesson=GuidedLesson.Tracked(actor);
-            bool discovery=lesson==null && actor.GetIntProperty(OpenedKey)==0 && Time.unscaledTime<_discoveryUntil;
+            bool discovery=lesson==null && cursor==null && actor.GetIntProperty(OpenedKey)==0 && Time.unscaledTime<_discoveryUntil;
             if (lesson==null && !discovery) { HideGuide(); return; }
             if (lesson!=null)
             {
                 int turn=TurnManager.Active?.TickCount??0;
-                if (_cachedLesson!=lesson || _cachedTurn!=turn || _cachedOrigin!=here)
-                { _cachedLesson=lesson; _cachedTurn=turn; _cachedOrigin=here; _step=lesson.Next(actor); }
+                // A subject can move or become hidden without a turn. Watch only the
+                // destination between changes, never gather world actions while aiming.
+                bool changed = _cachedLesson != lesson || _cachedTurn != turn || _cachedOrigin != here
+                    || _cachedVersion != zone.EntityVersion;
+                // Recheck eligibility on mode changes too (for example a book may now be owned).
+                if (changed || _wasLooking != (cursor != null) || _visibleOccupants != VisibleOccupants(_watchedTarget))
+                {
+                    _cachedLesson = lesson;
+                    _cachedTurn = turn;
+                    _cachedOrigin = here;
+                    _cachedVersion = zone.EntityVersion;
+                    _wasLooking = cursor != null;
+                    _step = lesson.Next(actor);
+                    // Keep observing a lost tile so restoring visibility can restore its cue.
+                    if (changed || _step.Target != null) _watchedTarget = _step.Target;
+                    _visibleOccupants = VisibleOccupants(_watchedTarget);
+                }
             }
             EnsureGuide();
             Rect view=GameplayCamera.pixelRect;
@@ -140,14 +159,14 @@ namespace CavesOfOoo.Rendering
             float width=Mathf.Min(view.width-16, (discovery ? 365 : 625)*scale);
             _guideText.fontSize=Mathf.RoundToInt(17*scale);
             string line=discovery ? (NativeGamepadInput.ShowHints ? "Menu  ›  Quest log  ›  Learn    Supper at Sill and other guided quests." : "Q then L  ›  Learn    Supper at Sill and other guided quests.")
-                : lesson.Title+"   ·   "+DeviceHint(_step.Direction);
+                : lesson.Title+"   ·   "+StepHint(lesson, _step, here, cursor != null, look);
             if (_guideText.text != line) _guideText.text=line;
             _guideText.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,width-22*scale);
             float height=Mathf.Ceil(_guideText.preferredHeight)+12*scale;
             var panel=new Rect(view.x+8,view.yMax-height-8,width,height);
             Rect box = default;
             bool mark = false;
-            if (!discovery && _step.Target is Cell target && target.ParentZone==zone && target.Explored && target.IsVisible)
+            if (!discovery && _step.Target is Cell target && LessonStep.Disclosed(here, target))
             {
                 box = ScreenBox(target);
                 mark = view.Contains(box.center);
@@ -155,7 +174,8 @@ namespace CavesOfOoo.Rendering
 
             // An optional reminder can wait. Keep requested directions in view without
             // hiding the traveler, a dive shadow or the square they point to.
-            bool Obscured(Rect area) => (mark && area.Overlaps(box)) || ReminderObscuresPlay(area, here);
+            bool Obscured(Rect area) => (mark && area.Overlaps(box))
+                || (look != null && area.Overlaps(ScreenBox(look))) || ReminderObscuresPlay(area, here);
             if (Obscured(panel))
             {
                 if (discovery) { HideGuide(); return; }
@@ -209,11 +229,52 @@ namespace CavesOfOoo.Rendering
             return false;
         }
 
+        static int VisibleOccupants(Cell cell)
+        {
+            if (cell == null || !cell.IsVisible || !cell.Explored) return -1;
+            int count = 0;
+            foreach (var entity in cell.Occupants)
+                if (entity.GetPart<RenderPart>()?.Visible == true) count++;
+            return count;
+        }
+
+        static string StepHint(GuidedLesson lesson, LessonStep step, Cell here, bool looking, Cell look)
+        {
+            var target = step.Target;
+            bool pad = NativeGamepadInput.ShowHints;
+            bool visible = LessonStep.Disclosed(here, target);
+            int dx = visible ? target.X - here.X : 0;
+            int dy = visible ? target.Y - here.Y : 0;
+            bool nearby = visible && Math.Abs(dx) <= 1 && Math.Abs(dy) <= 1;
+            if (looking)
+            {
+                string back = pad ? "B" : "Esc";
+                if (nearby && step.InteractWith != null)
+                {
+                    if (look == target)
+                        return "Press " + (pad ? "A" : "Enter") + " for actions on " + step.InteractWith + ".";
+                    return "Move the cursor to " + step.InteractWith + ".";
+                }
+                if (visible && step.Destination != null)
+                    return nearby ? "Inspect " + step.Destination + ". " + back + " to resume directions."
+                        : back + " to leave Look. " + step.Direction;
+                return lesson.Outcome + " " + back + " to resume directions.";
+            }
+            if (step.InteractWith == null) return DeviceHint(step.Direction);
+            if (!nearby) return lesson.Outcome;
+            string instruction = pad
+                ? (target == here ? "Use right stick Look, then X to recenter, then A for actions on"
+                    : "Aim the left stick and press A on")
+                : "Press C then " + WorldAffordanceQuery.DirectionKeys[WorldAffordanceQuery.DirectionIndex(dx,dy)]
+                    + " to interact with";
+            return step.Describe(instruction);
+        }
+
         static string DeviceHint(string line)
         {
             if (string.IsNullOrEmpty(line)) return line;
             if (!NativeGamepadInput.ShowHints)
-                return line.Replace("Use C on", "Press C then a direction toward").Replace("use C on", "press C then a direction toward");
+                return line.Replace("Use C on", "Press C then a direction (Period here) to interact with").Replace("use C on", "press C then a direction (Period here) to interact with");
             return line.Replace("Use C on", "Aim and press A on").Replace("use C on", "aim and press A on")
                 .Replace("open the world map (<)", "open the world map (D-pad up)").Replace("Open the world map (<)", "Open the world map (D-pad up)")
                 .Replace("go up (<)", "go up (D-pad up)").Replace("(>)", "(D-pad down)").Replace("Open your pack (I)", "Open your pack from the character menu")
