@@ -1,3 +1,9 @@
+# Campaign 2 · C2.50 · Single fresh v4 registration
+
+24 December 2026. [Protocol](Phase-4-Stage-B2.md) · [Reproduction](../README.md#stage-b-v4--c250). New grant `c2-p4-stage-b-v2` after review of `42970d8c`. Preserve the v1 missing release. The game remains `6f9349af2`. Same A policy, one artificial compatibility pair and at most 32 independent gameplay decisions with one update per delivered choice.
+
+101 offline tests passed. Four registration tests exercised the actual fresh command path using temporary files and synthetic services. They covered disjoint identities, sealed registration, stop, two visible artificial recollections, empty gameplay start, closure and timeline, invalid replies, missing usage, excess usage and timeouts. A further 21 v4, 9 original Stage B, 14 Phase 4 integration, 11 stream, 11 isolation and 31 shutdown tests passed. Fixture results provide no evidence of provider acceptance or learning. Stop after this grant.
+
 # Campaign 2 · C2.49.1 · Ledger stops in the read-only audit
 
 24 December 2026. Reproduced the remaining closeout defect at `abc695ba`. A valid update was correctly withheld, but its receipt had no response fault and failed the final audit. The successor now applies the ledger's precedence to the sealed receipt. [Synthetic results](Phase-4-Stage-B-Repair.md#c2491--valid-replies-withheld-by-the-ledger) · [Reproduction](../README.md#offline-stage-b-repair).

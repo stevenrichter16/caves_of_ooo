@@ -1,5 +1,7 @@
 # Player simulator conventions
 
+**C2.50 · [One new Stage B grant](Docs/Phase-4-Stage-B2.md).** Steven authorized only `c2-p4-stage-b-v2`. The prior study and every earlier enrollment stay closed. Publish the tested simulator release before enrollment. Freeze it through closure. Use only the dedicated v4 runner, existing registered subscription, 66 total attempts including the two-role pilot, 90 minutes, 400,000 known tokens with 20,000 headroom and zero paid usage. No retries, substitution or additional lives. Stop on a failed gate or after this study for independent review. Keep private observations and analysis out of Git.
+
 **C2.49 · [Stage B closed and repaired offline](Docs/Phase-4-Stage-B-Repair.md).** Stop for Steven’s independent review. The six spent attempts and missing outer release are final. Use the [offline checks](README.md#offline-stage-b-repair) only. Keep the v1 release and evidence immutable. `p4_stage_b_v2` is a fixture-only successor with no live authority. No rerun, enrollment, credentials, Unity, spending or new requests. All prior launch instructions below are historical.
 
 **C2.48 · [Stage B](Docs/Phase-4-Stage-B.md).** Steven's new authority covers one v3 A life after offline integration and safety checks. A maximum of 66 attempts including the pilot, 90 minutes from enrollment, 400,000 known tokens and zero API or additional-credit spending. Protect all earlier studies. No retry, substitution, transfer or further experiment. Stop after the grant for review.

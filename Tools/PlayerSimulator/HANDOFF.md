@@ -1,3 +1,7 @@
+# Campaign 2 · C2.50 · One v4 Stage B study
+
+Steven authorized the [fresh registration](Docs/Phase-4-Stage-B2.md) after independent review of `42970d8c` and confirmed blocked credits and a weekly cap at most 10% for this run. Use the [dedicated entry point](README.md#stage-b-v4--c250). Check the ledger for the actual state. Never repeat an operation or edit the release during collection. The first Stage B grant remains closed with its original missing release. Stop after this single study.
+
 # Campaign 2 · C2.49 · Stage B closed, offline repairs ready for review
 
 **Stop here.** The [halt and repair report](Docs/Phase-4-Stage-B-Repair.md) and [offline checks](README.md#offline-stage-b-repair) supersede the operating instructions below. No further live work is authorized.

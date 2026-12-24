@@ -1,5 +1,20 @@
 # Caves of Ooo player simulator
 
+## Stage B v4 · C2.50
+
+The [one-study protocol](Docs/Phase-4-Stage-B2.md) defines the release, prerequisites and emergency stop. The earlier runner and the fixture identity cannot operate the fresh grant. From `Tools/PlayerSimulator` the default invocation is read-only. Use the [existing test environment](#offline-acquisition-checks) for the integration checks.
+
+```sh
+.local/astra-auth/bin/python3 -I -B run_p4_b2.py
+PY="$HOME/.cache/uv/archive-v0/qGReww0sY7iPfDtpGCY4G/bin/python3"
+for pattern in 'test_p4_b2.py' 'test_p4_v4*.py' 'test_p4_stage_b*.py' 'test_phase4_live*.py' 'test_subscription_stream.py' 'test_isolation.py' 'test_shutdown*.py'
+do
+  "$PY" -B -m unittest discover -s tests -p "$pattern" -q || exit 1
+done
+```
+
+After enrollment use `.local/astra-auth/bin/python3 -I -B run_p4_b2.py status --study c2-p4-stage-b-v2` between commands. The `audit` reader verifies the closed ledger. A verified halted prefix stays incomplete. Private gameplay cards and the detailed memory timeline stay on the collection Mac.
+
 ## Offline Stage B repair
 
 **C2.49 · Stop for independent review.** Read the [results and limitations](Docs/Phase-4-Stage-B-Repair.md). Stage B is closed. Do not use the historical runner to resume it. `p4_stage_b_v2` is for offline fixtures only.

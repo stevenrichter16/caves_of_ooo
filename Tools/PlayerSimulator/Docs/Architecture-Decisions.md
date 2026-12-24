@@ -416,3 +416,7 @@ The [Stage B repair](Phase-4-Stage-B-Repair.md) keeps the v3 readers and evidenc
 Hold the terminal ledger fault only while the original call verifies shutdown. Record the release once and propagate the fault for irreversible closure. Refuse incomplete or changed exits. An anchored, read-only historical audit can verify the committed prefix and shutdown evidence while reporting the missing release explicitly. It cannot create a new seal or dispatch authority.
 
 For v4, derive the stop from the verified final receipt in ledger order. A response fault takes priority, followed by missing or excessive usage, then excessive duration. The ledger includes the final known tokens when checking the cumulative limit. A close reason alone cannot establish a safety stop. Keep the original v3 audit strict.
+
+## C2.50 · Separate the live v4 registration from every predecessor
+
+Bind the reviewed updater, actor, two-recollection pilot and shutdown logic to a [new study](Phase-4-Stage-B2.md) with distinct assignment IDs, membership checks, roots, protected counter and stop target. Reopen all previous roots read-only in their established order. Require a verified partial audit of Stage B v1 and its exact missing release. Protect its two products alongside the older products before and after each new launch. Keep the original game, player interface, controls and ranking unchanged. Exercise enrollment through reporting with isolated substitute services before any live enrollment.

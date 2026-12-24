@@ -1,0 +1,47 @@
+"""Dedicated v4 study. With no arguments, display only the offline plan."""
+
+import json
+import os
+import sys
+
+
+def boot(args):
+    if not sys.flags.isolated or not sys.dont_write_bytecode:
+        print("Use python3 -I -B run_p4_b2.py")
+        return 2
+    os.umask(0o077)
+    for k in list(os.environ):
+        if k not in (
+            "HOME",
+            "USER",
+            "LOGNAME",
+            "PATH",
+            "TMPDIR",
+            "LANG",
+            "LC_ALL",
+            "TZ",
+        ):
+            del os.environ[k]
+    sys.tracebacklimit = 0
+    sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+    from p4_b2 import plan
+    from run_campaign2 import protect, readonly
+
+    stage = args[0] if args else ""
+    if stage == "stop":
+        sys.addaudithook(protect)
+    elif stage not in (*plan.ORDER, "enroll", "close") or set(args) & {"--help", "-h"}:
+        sys.addaudithook(readonly)
+    from campaign2.owner import fault
+    from p4_b2 import cli
+
+    try:
+        print(json.dumps(cli.run(args), sort_keys=True), flush=True)
+        return 0
+    except (Exception, KeyboardInterrupt) as exc:  # noqa: BLE001 - never expose a raw failure
+        print("Withheld", json.dumps(fault(exc)), flush=True)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(boot(sys.argv[1:]))
