@@ -4,6 +4,7 @@ using System.Linq;
 using CavesOfOoo.Data;
 using NUnit.Framework;
 using CavesOfOoo.Core;
+using CavesOfOoo.Core.Inventory.Commands;
 
 namespace CavesOfOoo.Tests
 {
@@ -200,6 +201,54 @@ namespace CavesOfOoo.Tests
             OpenDialogue(elder, player);
             Assert.False(new[] { "well", "village oven", "watch lantern" }
                 .Any(subject => ConversationManager.VisibleChoices.Any(row => IsFollowUp(row, subject))));
+        }
+
+        [TestCase("PurifyWaterGrimoire", "KnowsPurifyWater", "WellKeeper_1", "keeper", "well", "MainWell", "AfterPurify")]
+        [TestCase("MendingRiteGrimoire", "KnowsMendingRite", "Farmer_1", "farmer", "oven", "VillageOven", "AfterOvenMend")]
+        [TestCase("KindleRiteGrimoire", "KnowsKindleRite", "Warden_Lantern_1", "warden", "lantern", "VillageLantern", "AfterKindle")]
+        public void ReadingARitePointsToTheConversationWhereItBuysTime(string blueprint, string property,
+            string conversation, string role, string objectName, string siteId, string next)
+        {
+            var factory = new EntityFactory();
+            factory.LoadBlueprints(UnityEngine.Resources.Load<UnityEngine.TextAsset>("Content/Blueprints/Objects").text);
+            ConversationActions.Factory = factory;
+            ConversationLoader.LoadAll();
+            var world = new OverworldZoneManager(factory, 64);
+            world.SetTurnProvider(() => 20);
+            var place = world.GetZone(SettlementId);
+            world.SetActiveZone(place);
+            var speaker = place.GetAllEntities().Single(e => e.GetPart<ConversationPart>()?.ConversationID == conversation);
+            var cell = place.GetEntityCell(speaker);
+            var player = factory.CreateEntity("Player");
+            Assert.True(place.AddEntity(player, cell.X, cell.Y + 1));
+            var book = factory.CreateEntity(blueprint);
+            Assert.True(player.GetPart<InventoryPart>().AddObject(book));
+            var site = world.SettlementManager.GetSite(SettlementId, siteId);
+            var water = siteId == "MainWell";
+            var offer = water ? next : siteId == "VillageOven" ? "OvenMendingRite" : "KindleRite";
+            OpenDialogue(speaker, player);
+            if (water) TakeChoice(row => row.Target == "Fouled");
+            Assert.False(ConversationManager.VisibleChoices.Any(row => row.Target == offer));
+            ConversationManager.EndConversation();
+
+            var read = new PerformInventoryActionCommand(book, "ReadGrimoire");
+            Assert.True(InventorySystem.ExecuteCommand(read, player, place).Success);
+            Assert.True(player.Properties.ContainsKey(property));
+            Assert.AreEqual(RepairStage.Fouled, site.Stage);
+            var announced = MessageLog.GetPendingAnnouncementsSnapshot().Last();
+            Assert.True(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(book, "ReadGrimoire"), player, place).Success);
+            var reread = MessageLog.GetLast();
+            OpenDialogue(speaker, player);
+            if (water) TakeChoice(row => row.Target == "Fouled");
+            else TakeChoice(row => row.Target == offer);
+            TakeChoice(row => row.Target == next);
+            Assert.AreEqual(RepairStage.TemporarilyPurified, site.Stage);
+            Assert.Greater(site.RelapseAtTurn, 20);
+            StringAssert.Contains(role, announced);
+            StringAssert.Contains(objectName, announced);
+            StringAssert.Contains(role, reread);
+            StringAssert.Contains(objectName, reread);
+            StringAssert.Contains(objectName, book.GetPart<ExaminablePart>()?.GetDescriptionText());
         }
 
         [Test]

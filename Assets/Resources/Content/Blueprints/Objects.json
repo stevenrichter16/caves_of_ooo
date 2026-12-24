@@ -28372,6 +28372,15 @@
           ]
         },
         {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A dark stain circles the drawing of a village well. A note in the margin reads, 'The water clears. The crack remains.'"
+            }
+          ]
+        },
+        {
           "Name": "Grimoire",
           "Params": [
             {
@@ -28380,11 +28389,11 @@
             },
             {
               "Key": "LearnMessage",
-              "Value": "You study the faded ink carefully. The rite of water purification takes shape in your mind."
+              "Value": "The faded ink reveals a purification rite. When a well runs bitter, offer its keeper a temporary remedy."
             },
             {
               "Key": "AlreadyKnownMessage",
-              "Value": "You already know this rite."
+              "Value": "You know this rite. A well-keeper can use your help to clear a bitter well for a time."
             }
           ]
         },
@@ -28903,7 +28912,7 @@
             },
             {
               "Key": "AlreadyKnownMessage",
-              "Value": "You already know this rite."
+              "Value": "You know this rite. Offer a village farmer a temporary seal for a cracked oven."
             }
           ]
         },
@@ -29576,6 +29585,15 @@
           ]
         },
         {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A watch lantern fills the page. Thread-thin flames curl around a wick dark with rain."
+            }
+          ]
+        },
+        {
           "Name": "Grimoire",
           "Params": [
             {
@@ -29584,11 +29602,11 @@
             },
             {
               "Key": "LearnMessage",
-              "Value": "You trace the warding sigils with your eyes. The kindle rite sparks to life in your memory."
+              "Value": "You learn the kindle rite. Tell a warden you can relight a dark watch lantern for a time."
             },
             {
               "Key": "AlreadyKnownMessage",
-              "Value": "You already know this rite."
+              "Value": "You know this rite. A warden can use your help when a watch lantern goes dark."
             }
           ]
         },
