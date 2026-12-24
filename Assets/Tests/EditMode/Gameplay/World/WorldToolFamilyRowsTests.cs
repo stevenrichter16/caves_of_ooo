@@ -387,11 +387,40 @@ namespace CavesOfOoo.Tests
                 var food = Carry(bp);
                 food.GetPart<StackerPart>().StackCount = count;
                 var row = WorldMenuLayout.Target(fire, cell, Actor).Single(a => a.Name == "Cook");
-                Assert.AreEqual($"cook [{food.GetPart<RenderPart>().DisplayName} x{count}]", row.Display, bp);
+                string name = food.GetPart<RenderPart>().DisplayName;
+                Assert.AreEqual(count == 1 ? $"cook [{name} x1]" : $"cook all {count} [{name}]", row.Display, bp);
                 Assert.AreSame(food, row.Via);
                 Assert.AreEqual(ActionTime.OneAction, row.Time);
                 Assert.True(Pack.RemoveObject(food));
             }
+        }
+
+        [TestCase("Campfire")]
+        [TestCase("WoodenBarrel")]
+        public void ASpareSheafCanBeCookedWithoutUsingTheMealIngredients(string source)
+        {
+            var fire = Place(source, 11, 10);
+            var cell = Zone.GetEntityCell(fire);
+            cell.IsVisible = cell.Explored = true;
+            Zone.GetEntityCell(Actor).IsVisible = true;
+            if (source != "Campfire") Assert.True(fire.ApplyEffect(new BurningEffect(1f, Actor), Actor, Zone));
+            var raw = Carry("Emberwheat");
+            raw.GetPart<StackerPart>().StackCount = 4;
+            var batch = WorldMenuLayout.Target(fire, cell, Actor).Single(a => a.Name == "Cook");
+
+            var separate = new CavesOfOoo.Core.Inventory.Commands.SeparateOneCommand(raw);
+            var split = InventorySystem.ExecuteCommand(separate, Actor, Zone);
+            Assert.True(split.Success, split.ErrorMessage);
+            var choices = WorldMenuLayout.Children(cell, Actor, ToolGroups.Cook, fire, false);
+            var other = choices.Single(a => a.Via == raw);
+            var one = choices.Single(a => a.Via == separate.SeparatedItem);
+            Assert.True(ChooseRow(one, 11, 10));
+            Assert.AreEqual(3, Count("Emberwheat"));
+            Assert.AreEqual(1, Count("ToastedEmberwheat"));
+            StringAssert.Contains("cook all 4", batch.Display);
+            StringAssert.Contains("Separate one", batch.Hint);
+            StringAssert.Contains("all 3", other.WorldMenuAside);
+            StringAssert.DoesNotContain("Separate one", one.Hint ?? "");
         }
 
         [Test] public void TheSecondFoodOpensACountedListAndCookingTheBulbLeavesThePerchOnTheMenu()
@@ -410,14 +439,14 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual("<< back", choices.Last().Display);
             var fish = choices.Single(a => a.Via == perch);
             Assert.AreEqual("lake perch", fish.Display);
-            Assert.AreEqual("x2", fish.WorldMenuAside);
+            Assert.AreEqual("all 2", fish.WorldMenuAside);
             var bulb = choices.Single(a => a.Via == root);
             Assert.AreEqual("hearthbulb", bulb.Display);
             Assert.AreEqual("x1", bulb.WorldMenuAside);
             Assert.True(ChooseRow(bulb, 11, 10));
             Assert.AreEqual(1, Count("RoastedHearthbulb"));
             Assert.AreEqual(2, Count("LakePerch"));
-            Assert.AreEqual("cook [lake perch x2]", Rows(11, 10, "Cook").Single().Display);
+            Assert.AreEqual("cook all 2 [lake perch]", Rows(11, 10, "Cook").Single().Display);
         }
 
         [Test] public void MarkedStacksOfTheSameFoodKeepSeparateCookChoices()

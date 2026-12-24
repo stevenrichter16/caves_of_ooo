@@ -194,14 +194,15 @@ namespace CavesOfOoo.Core
                     row.WorldMenuAside = available == 1 ? "x1" : $"1 of {available}";
                     continue;
                 }
-                row.WorldMenuItemAside = $"x{WorldInteractionSystem.CookCount(row.Via)}";
+                int count = WorldInteractionSystem.CookCount(row.Via);
+                row.WorldMenuItemAside = count == 1 ? "x1" : $"all {count}";
                 if (mixed)
                 {
                     row.WorldMenuItemAside += " · pack";
-                    int count = WorldInteractionSystem.CookCount(row.Via);
                     var recipe = row.Via.GetPart<CookablePart>();
                     string result = MaterialProcessActions.Label(MaterialReactionResolver.Factory, recipe?.Into);
-                    row.Hint = $"Cook {count} from your pack. Keep {count} {result} in your pack. One turn.";
+                    string action = $"Cook {count} from your pack. Keep {count} {result} in your pack. One turn.";
+                    row.Hint = string.IsNullOrEmpty(row.Hint) ? action : action + " " + row.Hint;
                 }
                 if (!severalFires) continue;
                 // Burning scenery targets a cell. Match only the already

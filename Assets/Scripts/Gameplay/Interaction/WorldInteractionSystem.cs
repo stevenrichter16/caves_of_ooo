@@ -603,7 +603,11 @@ namespace CavesOfOoo.Core
             {
                 if (!string.IsNullOrEmpty(row.Group) && crowded.TryGetValue(row.Group, out var members)) { if (opened.Add(row.Group)) rows.Add(GroupRow(row.Group, members)); continue; }
                 if (row.Group == ToolGroups.Cook && !StoredCooking.UsesBox(row))
-                    row.Display = StorageLabels.WithMark(item, $"cook [{InventoryPart.GetUnitDisplayName(item)} x{CookCount(item)}]");
+                {
+                    int count = CookCount(item);
+                    string food = InventoryPart.GetUnitDisplayName(item);
+                    row.Display = StorageLabels.WithMark(item, count == 1 ? $"cook [{food} x1]" : $"cook all {count} [{food}]");
+                }
                 rows.Add(row);
             }
         }
@@ -760,7 +764,13 @@ namespace CavesOfOoo.Core
                 if (pair.row.Group == ToolGroups.Cook)
                 {
                     meals ??= new HashSet<(Entity, string)>();
-                    if (meals.Add((pair.item, pair.row.Command))) kept.Add(pair);
+                    if (!meals.Add((pair.item, pair.row.Command))) continue;
+                    // A box supplies one unit. Only a carried stack can be split first.
+                    if (!StoredCooking.UsesBox(pair.row) && CookCount(pair.item) > 1
+                        && new Inventory.Commands.SeparateOneCommand(pair.item)
+                            .Validate(new Inventory.InventoryContext(actor, cell.ParentZone)).IsValid)
+                        pair.row.Hint = "For less, use Separate one in your pack first.";
+                    kept.Add(pair);
                 }
                 else if (pair.row.Group == ToolGroups.Ignite
                     || seen.Add((pair.row.Shared ? "shared|" + pair.row.Name + "|" + pair.row.Display : pair.row.Display, pair.row.VisibleWorldTarget))) kept.Add(pair);

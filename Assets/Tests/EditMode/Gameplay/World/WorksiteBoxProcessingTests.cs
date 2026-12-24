@@ -855,8 +855,9 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual("RoastedLakePerch", box.GetPart<ContainerPart>().Contents.Single().BlueprintName);
         }
 
-        [Test]
-        public void StoredMealSeparatesTwoBoxesFromMatchingPackFoodAndHonorsMarks()
+        [TestCase(1)]
+        [TestCase(3)]
+        public void StoredMealSeparatesTwoBoxesFromMatchingPackFoodAndHonorsMarks(int carriedCount)
         {
             var box = Box();
             var north = Box();
@@ -866,12 +867,21 @@ namespace CavesOfOoo.Tests
             box.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Pantry" });
             northFish.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Tomorrow" });
             var carried = Carry("LakePerch");
+            carried.GetPart<StackerPart>().StackCount = carriedCount;
             Place("Campfire", 9);
             Assert.AreEqual(1, CellMenu(9, 10).Count(row => row.Display == "cook >>"));
             var rows = Meals();
             Assert.AreEqual(3, rows.Length);
             string Words(InventoryAction a) => a.Display + " " + a.WorldMenuAside + " " + a.Hint;
-            Assert.That(Words(rows.Single(a => a.Via == carried)), Does.Contain("pack").IgnoreCase);
+            var fromPack = rows.Single(a => a.Via == carried);
+            Assert.That(Words(fromPack), Does.Contain("pack").IgnoreCase);
+            Assert.That(fromPack.WorldMenuAside, Does.Contain(carriedCount == 1 ? "x1" : "all 3"));
+            Assert.AreEqual(carriedCount > 1, fromPack.Hint.Contains("Separate one"));
+            foreach (var stored in rows.Where(a => a.Via != carried))
+            {
+                Assert.AreEqual("1 of 2", stored.WorldMenuAside);
+                StringAssert.DoesNotContain("Separate one", stored.Hint ?? "");
+            }
             Assert.That(Words(rows.Single(a => a.Via == north)), Does.Contain("Tomorrow").And.Contain("north"));
             var east = rows.Single(a => a.Via == box);
             Assert.That(Words(east), Does.Contain("Pantry").And.Contain("east"));
