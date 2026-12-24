@@ -27,7 +27,7 @@ PLAN = {
     "policy_seed": SEED,
     "transport": "A1",
 }
-PIN = digest(canonical(PLAN))
+PIN = "8b57d54e3c9ae6976a7248fdebe441c0cb51d12b28bdef80aa1dde9c5b02222b"
 ORDER = ("preflight-1", "preflight-2", "isolation", "pilot", "life-free", "transfer", "frozen")
 SETTLING = {
     "protocol": "strict-mac-1",

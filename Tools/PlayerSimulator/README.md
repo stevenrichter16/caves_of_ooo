@@ -1,5 +1,18 @@
 # Caves of Ooo player simulator
 
+## Campaign 2 · C2.42 · Scoped first study release
+
+See [the grant, execution order and exclusion rules](Docs/Phase-4-First-Protocol.md). From this directory use the existing registered simulator environment. Keep the private recording on the collection machine. These commands do not launch Unity or contact the provider.
+
+```sh
+. .local/astra-auth/bin/activate
+python3 -I -B run_phase4_live.py
+python3 -B -m unittest discover -s tests -p 'test_phase4_live*.py'
+python3 -B -m phase4.live.check
+```
+
+The last check compiles the current pinned C# tree against the installed Unity template in a disposable directory. It requires the matching game sources, .NET SDK and the registered Mac setup. During the study the independent emergency command is `python3 -I -B run_phase4_live.py stop --study c2-p4-first-v1`. For read-only accounting between stages use `python3 -I -B run_phase4_live.py status --study c2-p4-first-v1`. No other grant is open.
+
 ## Campaign 2 · C2.41 · Phase 4 live runner
 
 The [first study](Docs/Phase-4-Live-Plan.md) was authorized separately. Only its preparation is implemented at this checkpoint. Run `python3 -B -m unittest discover -s tests -p 'test_phase4_live*.py'` from this directory in the simulator environment. All responses in these tests are substitutes. The prior offline instructions below remain reproducible.

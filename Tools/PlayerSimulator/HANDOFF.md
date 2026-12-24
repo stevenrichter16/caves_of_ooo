@@ -1,3 +1,7 @@
+# Campaign 2 · C2.42 · c2-p4-first-v1 release
+
+Read the [operating supplement](Docs/Phase-4-First-Protocol.md) with the [approved plan](Docs/Phase-4-Live-Plan.md). The scoped runner, eligibility checks, pilot, first-person memory loop, replay and reporting adapter are ready for the single grant. This revision precedes enrollment. Consult the private status before any operation. Never repeat a stage or a spent request. Once enrolled, leave the entire source fingerprint and both protocol documents intact. Stop at closure. A preliminary report uses only the released neutral cards for that life.
+
 # Campaign 2 · C2.41 · First study runner in preparation
 
 Steven authorized [the first study](Docs/Phase-4-Live-Plan.md) only. No enrollment at this checkpoint. The action and update receipts, replay, no-key continuity and stop cases have focused offline tests. Connect the native export, eligibility, review and owner controls, verify and publish before using the single enrollment. Use [Controls V2](phase4/game-v1.json) in new, privately identified products only.

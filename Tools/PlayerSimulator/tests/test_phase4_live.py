@@ -51,6 +51,7 @@ class Disk(f.Memory):
 
     def __init__(self, home):
         super().__init__(ceiling=300)
+        self.binding.update(study=plan.STUDY, slots=plan.SLOT_HASH)
         self.home = home
         self.selected = "test"
         for name in ("blobs", "receipts", "player"):

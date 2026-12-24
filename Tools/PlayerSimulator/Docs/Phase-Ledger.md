@@ -1,3 +1,7 @@
+# Campaign 2 · C2.42 · First study · Release gate
+
+Verified previous push `4f51117f5`. All 14 focused offline checks pass. Tested the original file bridge and no-key capture with substitutes, rejected premature publication, reproduced the isolated service gap with one skipped update, and verified nine acknowledged intervening taps with three actual fixture replies. Protocol round-trip, roots, limits, Classic selection, new driver and 2,147 pinned source entries checked. The local OCR engine found text on the native chest fixture and none on a two-line artificial image. Grounding remains fallible. Native performance, geometry, matched opportunities and model acceptance are still unproven.
+
 # Campaign 2 · C2.41 · First study · Request and delivery boundary
 
 Authorized against `aa8c805cf`. Seven new offline checks pass with the original and newly simulated streams, a separate spending watermark, cap and deadline stops, crossed roles, torn reservation, a repeated key, refreshed presentation, original receipt replay, voluntary stop and a withheld update. No subscription inference or Unity. Live execution still gated on isolated products, native eligibility, enrollment and verification.
