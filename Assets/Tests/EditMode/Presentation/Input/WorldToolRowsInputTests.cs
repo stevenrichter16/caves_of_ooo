@@ -775,6 +775,36 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(tick, s.Turns.TickCount);
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TreatingAMerchantFromTheWorldMenuPaysOneActionOnlyWhileWilling(bool danger)
+        {
+            using var s = new Scene();
+            var patient = s.Content.Factory.CreateEntity("Merchant");
+            patient.AddPart(new CivilianAidPart());
+            patient.GetStat("Hitpoints").BaseValue = 2;
+            Assert.True(s.Zone.AddEntity(patient, s.Cell.X, s.Cell.Y));
+            var tonic = s.Content.Factory.CreateEntity("HealingTonic");
+            var pack = s.Player.GetPart<InventoryPart>();
+            Assert.True(pack.AddObject(tonic));
+            int tick = s.Turns.TickCount;
+            int energy = s.Turns.GetEnergy(s.Player);
+            s.Open(patient);
+            var choice = s.Actions.Single(a => a.Command == "TreatPatient|" + Uri.EscapeDataString(tonic.ID));
+            StringAssert.Contains("1 turn", choice.Hint);
+            StringAssert.Contains("empty tonic flask", choice.Hint);
+            if (danger) patient.GetPart<BrainPart>().Target = s.Player;
+            s.Choose(choice);
+            Assert.AreEqual(!danger, patient.GetStatValue("Hitpoints") > 2);
+            Assert.AreEqual(danger, pack.Objects.Contains(tonic));
+            Assert.AreEqual(danger ? 0 : 1, pack.Objects.Count(e => e.BlueprintName == "TonicFlask"));
+            int elapsed = s.Turns.TickCount - tick;
+            Assert.AreEqual(danger, elapsed == 0);
+            int cost = danger ? 0 : TurnManager.ActionThreshold;
+            Assert.AreEqual(energy - cost + elapsed * s.Player.GetStatValue("Speed", TurnManager.DefaultSpeed),
+                s.Turns.GetEnergy(s.Player));
+        }
+
         [Test]
         public void AidPreview_DetailsExplainWhyTheSelectedDoseCannotBeUsedForFree()
         {

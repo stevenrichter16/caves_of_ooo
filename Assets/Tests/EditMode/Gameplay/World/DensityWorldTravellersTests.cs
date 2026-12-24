@@ -15,6 +15,61 @@ namespace CavesOfOoo.Tests
   string FindWinningZone(){for(int x=0;x<WorldMap.Width;x++)for(int y=0;y<WorldMap.Height;y++){if(WorldMapAuthoring.TierAt(x,y)>3||manager.WorldMap.GetPOI(x,y)!=null)continue;Attach(new Zone(WorldMap.ToZoneID(x,y,0)));if(WorldTravellers.OnZoneEntered(player,zone))return zone.ZoneID;}Assert.Fail("At least one eligible zone must win the bounded entry roll.");return null;}
   Entity Spawn(){Assert.True(WorldTravellers.OnZoneEntered(player,zone));return zone.GetReadOnlyEntities().Single(e=>e.GetProperty(WorldTravellers.OriginProperty)!=null);}
   [Test]public void RealMerchantHasActualStockRealRouteAndStableIdentity(){var merchant=Spawn();Assert.AreEqual("Merchant",merchant.BlueprintName);Assert.IsNotNull(merchant.GetPart<TraderPart>());Assert.Greater(merchant.GetPart<InventoryPart>().Objects.Count,0);Assert.That(merchant.ID,Does.StartWith("traveller:"));Assert.AreNotEqual(merchant.GetProperty(WorldTravellers.OriginProperty),merchant.GetProperty(WorldTravellers.DestinationProperty));string line=WorldTravellers.DescribeConversation(merchant,player,"Merchant_1","Sources","fallback");Assert.AreNotEqual("fallback",line);StringAssert.Contains("between",line);}
+  [TestCase("safe")]
+  [TestCase("pursued")]
+  [TestCase("interrupted")]
+  [TestCase("targeting")]
+  [TestCase("healthy")]
+  [TestCase("distant")]
+  public void AWayfarerCanAcceptACarriedDoseInABreakInTheFight(string situation)
+  {
+      var merchant = Spawn();
+      var hp = merchant.GetStat("Hitpoints");
+      if (situation != "healthy") hp.BaseValue = 2;
+      int before = hp.Value;
+      var inventory = merchant.GetPart<InventoryPart>();
+      var stock = inventory.Objects.ToArray();
+      var stockCounts = stock.Select(i => i.GetPart<StackerPart>()?.StackCount ?? 1).ToArray();
+      int purse = TradeSystem.GetDrams(merchant);
+      var pack = player.GetPart<InventoryPart>();
+      var medicine = scope.Factory.CreateEntity("HealingTonic");
+      Assert.True(pack.AddObject(medicine));
+      var cell = zone.GetEntityCell(merchant);
+      cell.IsVisible = cell.Explored = true;
+      if (situation != "distant")
+      {
+          zone.MoveEntity(player, cell.X - 1, cell.Y);
+          Assert.AreEqual(1, SpatialQuery.Distance(zone, player, merchant));
+      }
+      var snake = scope.Factory.CreateEntity("SariSnake");
+      Assert.True(zone.AddEntity(snake, cell.X + 1, cell.Y));
+      var brain = snake.GetPart<BrainPart>();
+      brain.CurrentZone = zone;
+      brain.PersonalEnemies.Add(merchant);
+      brain.Target = merchant;
+      brain.PushGoal(new KillGoal(merchant));
+      var calm = new NoFightGoal(50) { BreakOnDamage = true };
+      if (situation != "pursued") brain.PushGoal(calm);
+      if (situation == "targeting") merchant.GetPart<BrainPart>().Target = snake;
+
+      string command = "TreatPatient|" + Uri.EscapeDataString(medicine.ID);
+      var rows = WorldInteractionSystem.GatherCellActions(merchant, cell, player);
+      bool available = situation == "safe" || situation == "interrupted";
+      Assert.AreEqual(available, rows.Any(row => row.Command == command));
+      if (situation == "interrupted") brain.BreakDamageSensitivePeace();
+
+      bool success = situation == "safe";
+      Assert.AreEqual(success, InventorySystem.PerformAction(player, merchant, command, zone));
+      Assert.AreEqual(success, hp.Value > before);
+      Assert.AreEqual(!success, pack.Objects.Contains(medicine));
+      Assert.AreEqual(success ? 1 : 0, pack.Objects.Count(item => item.BlueprintName == "TonicFlask"));
+      CollectionAssert.AreEqual(stock, inventory.Objects);
+      CollectionAssert.AreEqual(stockCounts, inventory.Objects.Select(i => i.GetPart<StackerPart>()?.StackCount ?? 1).ToArray());
+      Assert.AreEqual(purse, TradeSystem.GetDrams(merchant));
+      Assert.False(WorldTravellers.OnZoneEntered(player, zone));
+      Assert.AreEqual(1, merchant.Parts.OfType<CivilianAidPart>().Count());
+  }
+
   [Test]public void ReentryNeverRefreshesTheSameActorsStockOrPurse(){var merchant=Spawn();var inv=merchant.GetPart<InventoryPart>();foreach(var item in inv.Objects.ToArray())inv.RemoveObject(item);TradeSystem.SetDrams(merchant,17);var id=merchant.ID;for(int i=0;i<20;i++)Assert.False(WorldTravellers.OnZoneEntered(player,zone));Assert.AreEqual(id,merchant.ID);Assert.AreEqual(0,inv.Objects.Count);Assert.AreEqual(17,TradeSystem.GetDrams(merchant));}
   [Test]public void DeathOrRemovalNeverRespawnsTheEncounter(){var merchant=Spawn();merchant.SetTag("_DeathHandled");zone.RemoveEntity(merchant);Assert.False(WorldTravellers.OnZoneEntered(player,zone));Assert.AreEqual(1,zone.GetReadOnlyEntities().Count);}
   [Test]public void SavedEntryMemoryPreventsReplayingOrRefillingEncounter(){var merchant=Spawn();var loaded=PartRoundTripHelper.RoundTripEntity(player);zone.RemoveEntity(player);player=loaded;zone.AddEntity(player,10,10);Assert.False(WorldTravellers.OnZoneEntered(player,zone));Assert.AreEqual(2,zone.GetReadOnlyEntities().Count);}

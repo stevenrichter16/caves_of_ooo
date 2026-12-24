@@ -74,6 +74,9 @@ namespace CavesOfOoo.Core
             actor.Properties[OriginProperty] = origin; actor.Properties[DestinationProperty] = destination;
             actor.Properties[ReceiptProperty] = SpawnPrefix + seed + ":" + canonical;
             var render = actor.GetPart<RenderPart>(); if (render != null) render.DisplayName = "wayfaring merchant";
+            // A pause in a roadside fight gives the same opportunity for
+            // first aid as in town. The traveller never pays from trade stock.
+            if (!actor.HasPart<CivilianAidPart>()) actor.AddPart(new CivilianAidPart());
             // Keep normal timed restock, but entering does not create an immediate
             // second opening roll or purse top-up. This stamp is save-persistent.
             actor.IntProperties[TraderRestockSystem.LastRestockProp] = WorldClock.CurrentTick;
