@@ -384,3 +384,8 @@ Use the standalone game's first new Classic seed and independently continue that
 ## C2.43 · Separate transport completion from applied memory
 
 The [first pilot](Phase-4-First-Results.md) yielded two valid service receipts. Its second response named slots that did not exist. Count both attempts, preserve the refusal and leave the state unchanged. Keep the enrolled parser and all stops frozen. Verify the actual refusal with a separate read-only reader. No gameplay evidence exists. A successor should bind allowed operation types and positive slot numbers to the exact ordered recollections that were supplied. A declared maximum alone leaves invalid references available. This recommendation awaits review.
+
+
+## C2.44 · Constrain presentation and reuse the original isolation witness
+
+[The second release](Phase-4-Restart.md) has its own physical roots, controller bindings and clock. The original memory reducer runs with the new contract in an isolated module namespace. Both arms bind the ordered slots in the turn, evidence, ticket and journal. Generate allowed edits from the public projection, preserve the provider response and verify lossless conversion into the existing journal. Limit failed predictions to actual displayed predictions. Keep impossible references blocking. Check the original archived isolation result through its own locked reader, require exact current launcher parity, and protect its domains across every new run. No synthetic stage results or renewed eligibility for a retired binary.

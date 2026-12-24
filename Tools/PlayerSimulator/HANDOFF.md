@@ -1,3 +1,7 @@
+# Campaign 2 · C2.44 · One authorized Phase 4 restart
+
+Read the [v2 supplement](Docs/Phase-4-Restart.md). This checkpoint precedes the new enrollment. Use [the v2 commands](README.md#campaign-2--c244--corrected-phase-4-study). Never resume [the failed v1 pilot](Docs/Phase-4-First-Results.md). The new release uses the same player and action role, a turn-specific update format and separate roots. No further owner approval needed within the new limits. Eight focused offline checks passed. Fresh admission, carry verification and pilot must succeed before free A and D, followed by registered controls and review.
+
 # Campaign 2 · C2.43 · First Phase 4 study closed
 
 **Stop for Steven’s independent review.** [Results and evidence](Docs/Phase-4-First-Results.md) supersede the earlier release instructions. `c2-p4-first-v1` closed automatically at 06:33:48.811 UTC on 24 December 2026. Both subscription checks and all five isolation launches passed. In the artificial pilot the updater referred to three nonexistent memories. The frozen state guard refused the first reference. Two receipts, 5,960 known tokens, no outstanding requests, $0 API and additional credits. Zero remaining attempts. No autonomous life began, so neither a gameplay narrative nor a behavioral comparison is available.

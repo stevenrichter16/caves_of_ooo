@@ -1,3 +1,7 @@
+# Campaign 2 · C2.44 · First study v2 · Release gate
+
+[New authority](Phase-4-Restart.md) following the v1 closure published at `ac5cce3c7`. Eight targeted offline checks passed. Independently validated each serialized operation and slot for both arms with 0–3 recollections, including the original impossible update. Confirmed multiple learns, empty batch, revision, forget, use, prediction scope, duplicate rejection, reordered and stale tickets, raw receipt binding, OCR-free replay and no double delivery. Confirmed new grant identity, protected counter, launcher, stops and order. Temporary helper comparison accepted the unchanged driver and refused a different game pin and a modified helper. No new Unity or inference at this gate. Runtime archive verification and new product checks remain mandatory. Keep all earlier studies closed.
+
 # Campaign 2 · C2.43 · First study · Closed during pilot
 
 24 December 2026. [Closeout and offline reproduction](Phase-4-First-Results.md). Enrolled `1accfec20`, verified identity and aggregate journal heads at closure. Elapsed 1,000.554 seconds. No further live work.

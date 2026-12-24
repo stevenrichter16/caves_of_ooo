@@ -1,5 +1,17 @@
 # Caves of Ooo player simulator
 
+## Campaign 2 · C2.44 · Corrected Phase 4 study
+
+[c2-p4-first-v2 operating supplement](Docs/Phase-4-Restart.md). From this directory use the original Mac environment. These commands check the plan and the actual outbound grammar on artificial responses, with no sign-in, game or model.
+
+```sh
+. .local/astra-auth/bin/activate
+python3 -I -B run_p4_restart.py
+uv run --offline --with jsonschema==4.26.0 --with pillow==12.1.1 --python .local/astra-auth/bin/python3 python -B -m unittest discover -s tests -p 'test_p4_restart*.py' -v
+```
+
+The validator runs only in the separate offline test environment. During the registered grant the emergency command is `.local/astra-auth/bin/python3 -I -B run_p4_restart.py stop --study c2-p4-first-v2`. Between operations use `status` in place of `stop` for read-only accounting. Keep the first release frozen for its own reader.
+
 ## Campaign 2 · C2.43 · First Phase 4 study closed
 
 [Results, accounting and review recommendation](Docs/Phase-4-First-Results.md) · [handoff](HANDOFF.md). Five isolation launches passed. The first artificial pilot update referenced absent memories. The grant closed before gameplay. All live instructions below are historical. **No active authorization.**
