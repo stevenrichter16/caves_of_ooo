@@ -567,7 +567,7 @@ namespace CavesOfOoo.Rendering
             bool? summarizeCell = null)
         {
             var lines = new List<string>();
-            CellStatusReadout.AppendAfflictionLines(target, lines);
+            CellStatusReadout.AppendAfflictionLines(target, lines, zone, cell);
 
             if (lines.Count > 0 && cell != null && WorldInteractionSystem.IsPileCell(cell)
                 && target != null)

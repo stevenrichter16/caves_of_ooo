@@ -87,6 +87,46 @@ namespace CavesOfOoo.Tests
                 "'pacified' must REPLACE 'hostile' — showing both would be contradictory.");
         }
 
+        [TestCase(3, true, true, "47 of its turns")]
+        [TestCase(49, true, true, "1 turn left")]
+        [TestCase(50, true, true, "Calm is ending")]
+        [TestCase(3, false, true, null)]
+        [TestCase(3, true, false, null)]
+        public void CalmShowsItsOwnClockOnlyOnAnObservedSpellTarget(int age, bool magic, bool visible, string expected)
+        {
+            var zone = new Zone("LookZone");
+            var player = CreateCreature("Player", "@", "&Y", isPlayer: true);
+            var snake = CreateCreature("sari-snake", "s", "&g");
+            snake.ID = "snake";
+            player.ID = "traveler";
+            var brain = new BrainPart();
+            snake.AddPart(brain);
+            var examine = new ExaminablePart();
+            snake.AddPart(examine);
+            zone.AddEntity(player, 10, 10);
+            zone.AddEntity(snake, 11, 10);
+            var cell = zone.GetCell(11, 10);
+            cell.IsVisible = visible;
+            cell.Explored = true;
+            var truce = new NoFightGoal(50) { BreakOnDamage = magic };
+            brain.PushGoal(truce);
+            truce.Age = age;
+            string[] Views() => new[]
+            {
+                string.Join(" ", LookQueryService.BuildSnapshot(player, zone, 11, 10).DetailLines),
+                string.Join(" ", Rendering.WorldActionMenuUI.BuildStatusLinesFor(snake, cell, zone, player)),
+                examine.BuildWorldExamineLine(zone, cell, player)
+            };
+            foreach (string view in Views())
+            {
+                if (expected == null) StringAssert.DoesNotContain("Calm", view);
+                else StringAssert.Contains(expected, view);
+            }
+            Assert.AreEqual(age, truce.Age);
+            brain.RemoveGoal(truce);
+            foreach (string view in Views()) StringAssert.DoesNotContain("Calm", view);
+        }
+
         [Test]
         public void PacifiedLabelReverts_AfterNoFightGoalRemoved()
         {

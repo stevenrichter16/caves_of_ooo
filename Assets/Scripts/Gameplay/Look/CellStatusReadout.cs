@@ -251,14 +251,28 @@ namespace CavesOfOoo.Core
         // affliction block was private to one surface (the entity-side
         // twin of the Jet Blast tile gap).
 
+        // Calm lives on the target's AI clock. A truce from a conversation
+        // can have the same goal but has no fragile spell to count down.
+        internal static string CalmLine(Entity entity, Zone zone, Cell cell)
+        {
+            var peace = entity?.GetPart<BrainPart>()?.FindGoal<NoFightGoal>();
+            if (peace == null || !peace.BreakOnDamage || peace.Duration <= 0
+                || !WorldResourceActions.DisclosedGroundOccupant(entity, zone, cell)) return null;
+            int left = peace.Duration - peace.Age;
+            if (left <= 0) return "Calm is ending.";
+            return left == 1 ? "Calm has 1 turn left." : $"Calm for up to {left} of its turns.";
+        }
+
         /// <summary>
         /// Append an activity or status heading plus one line per live effect on
         /// <paramref name="entity"/> — the look-mode / FOCUS-panel long
         /// form. No-op for null entities and clean targets, so the
         /// common hover contributes zero lines.
         /// </summary>
-        public static void AppendAfflictionLines(Entity entity, List<string> details)
+        public static void AppendAfflictionLines(Entity entity, List<string> details,
+            Zone zone = null, Cell cell = null)
         {
+            if (CalmLine(entity, zone, cell) is string calm) details.Add(calm);
             var effectsPart = entity?.GetPart<StatusEffectsPart>();
             if (effectsPart == null)
                 return;

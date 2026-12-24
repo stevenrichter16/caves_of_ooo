@@ -345,7 +345,7 @@ namespace CavesOfOoo.Core
             // the single source of status text for every surface (the 'c'
             // menu reads the same readout, so a frozen viper can no longer
             // show its status in one surface and not the other).
-            CellStatusReadout.AppendAfflictionLines(primary, details);
+            CellStatusReadout.AppendAfflictionLines(primary, details, zone, cell);
             var fireAnchor = primary == null ? null : zone.GetEntityCell(primary);
             bool currentFireCell = cell.Explored && cell.IsVisible && cell.ParentZone == zone
                 && zone.GetCell(cell.X,cell.Y,cell.Level) == cell && primary?.SpatialZone == zone

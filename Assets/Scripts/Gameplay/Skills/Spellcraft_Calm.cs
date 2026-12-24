@@ -54,16 +54,18 @@ namespace CavesOfOoo.Skills
                 return;
             }
 
-            if (brain.HasGoal<NoFightGoal>())
+            if (brain.FindGoal<NoFightGoal>() is { } existing)
             {
                 SpellFxCapture.RecordEffect(zone, target, "Pacified", applied: false);
-                MessageLog.AddObserved(target, target.GetDisplayName() + " is already at peace.");
+                string limit = existing.BreakOnDamage ? " Recasting does not extend Calm." : "";
+                MessageLog.AddObserved(target, target.GetDisplayName() + " is already at peace." + limit);
                 return;
             }
 
             brain.PushGoal(new NoFightGoal(CALM_DURATION, wander: false) { BreakOnDamage = true });
             SpellFxCapture.RecordEffect(zone, target, "Pacified", applied: true);
-            MessageLog.AddObserved(target, target.GetDisplayName() + " becomes peaceful.");
+            MessageLog.AddObserved(target, target.GetDisplayName()
+                + $" becomes peaceful for up to {CALM_DURATION} of its turns. HP loss breaks Calm.");
         }
     }
 }

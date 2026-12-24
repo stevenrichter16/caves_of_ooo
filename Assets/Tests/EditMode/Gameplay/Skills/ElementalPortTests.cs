@@ -282,6 +282,11 @@ namespace CavesOfOoo.Tests
             Assert.IsTrue(brain.HasGoal<NoFightGoal>(), "the target laid down arms");
             Assert.IsTrue(MessageLog.GetMessages().Exists(m => m.Contains("becomes peaceful")),
                 "the pacify message names the change");
+            string notice = MessageLog.GetMessages().Find(m => m.Contains("becomes peaceful"));
+            StringAssert.Contains("50 of its turns", notice);
+            StringAssert.Contains("HP loss", notice);
+            var peace = brain.FindGoal<NoFightGoal>();
+            peace.Age = 21;
 
             // Second cast: the bolt still flies (consumed) but peace
             // does not stack — the mutation's exact idempotence.
@@ -291,6 +296,9 @@ namespace CavesOfOoo.Tests
             Assert.IsTrue(handled2);
             Assert.IsTrue(MessageLog.GetMessages().Exists(m => m.Contains("is already at peace")),
                 "re-calming reports rather than stacking");
+            Assert.AreSame(peace, brain.FindGoal<NoFightGoal>());
+            Assert.AreEqual(21, peace.Age);
+            StringAssert.Contains("extend", MessageLog.GetMessages().Find(m => m.Contains("is already at peace")));
         }
 
         [Test]

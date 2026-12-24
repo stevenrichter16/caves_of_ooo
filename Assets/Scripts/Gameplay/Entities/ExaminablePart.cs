@@ -297,6 +297,8 @@ namespace CavesOfOoo.Core
                 baseLine += "\nTilled growing bed. Plant a carried seed here when the bed is empty. Conjure Rain waters planted crops; watered crops keep growing while you travel and rest, but dry soil stops growth.";
             if (inWorld)
             {
+                if (CellStatusReadout.CalmLine(ParentEntity, zone, cell) is string calm)
+                    baseLine += "\n" + calm;
                 baseLine += DescribeAfflictions();
                 if (!string.IsNullOrEmpty(ground)) baseLine += "\n" + ground;
                 if (!string.IsNullOrEmpty(cooking)) baseLine += "\n" + cooking;
