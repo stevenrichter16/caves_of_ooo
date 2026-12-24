@@ -1,0 +1,24 @@
+# What does understanding one rule let you do next?
+
+A direct Astra exploration campaign in Caves of Ooo. The aim is to find places where an observation becomes a useful theory, an experiment and a new way to play. There is no requirement to follow the expected solution. A player also gets to invent a goal.
+
+**In progress from 24 December 2026 UTC.** The investigators and the players have different evidence. Read the [adventures](Histories.md) for the players' projects, [checks](Checks.md) for controlled follow-ups, [review log](Reviews.md) for choices made before changing the game and [protocol](Protocol.md) for limits and offline verification. Earlier evidence from [Reed](../FirstTenHours/README.md) is kept separate. Simulator and human calibration studies are outside this campaign.
+
+## Early decisions
+
+| Place in the loop | What happened | What to do |
+| --- | --- | --- |
+| A new use for a learned rule | B wanted to heal a stranger. Selling the tonic left him wounded. Breaking another flask beside him healed him. | Preserve the ability to choose the ground, see the likely recipient and pay the cost. Look for later independent reuse. |
+| A plausible extension | B wondered if a water projectile could help a planted seed. The first attempt went over it. An investigator then found that even a direct splash failed. | Let a real splash buy some growth time. Keep the difference between a short dose, sustained rain and a missed throw. |
+| Feedback that invites a second attempt | A put wood in a campfire and fired a hot bolt at it. Only a torch worked later. | Let Kindle light the coals under the same fuel and safety conditions. Verify what the heat can actually do. |
+| Control learned in one place, dangerous in another | A tried to examine a paid order using the usual key. It started the return. | Keep X for Examine. The separate R action still lets the player cancel. |
+| Personal meaning | A made a memorial and turned a book into a protest. B deliberately obstructed a steward to find out how the world would react. | Keep open-ended verbs. Verify visible persistence before adding quests, rewards or NPC reactions. |
+
+These are cases. A player can be prompted by the game, rediscover a clue, misread a screen or succeed by chance. A repeated choice alone is weak evidence of transfer. Different histories cannot establish the effect of an invitation or a revision. No claim about typical human behavior or enjoyment follows.
+
+## Games
+
+| Use | Exact game source |
+| --- | --- |
+| A and B, separate games on the original Controls V2 condition | [6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8) |
+| C, fresh start after the water, porter and hearth changes | [9bcd48563b042677e6f7131478a821fce69890f8](https://github.com/stevenrichter16/caves_of_ooo/commit/9bcd48563b042677e6f7131478a821fce69890f8) |

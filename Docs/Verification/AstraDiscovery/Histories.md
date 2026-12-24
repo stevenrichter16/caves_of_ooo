@@ -1,0 +1,31 @@
+# Independent adventures
+
+The explorers chose the actions below. The operator later checked selected screens and deliveries. Frame numbers index the private recording for the named player. A view returned after a series of keys shows the result of the series. It cannot establish that the player first read each intervening menu. Interpretations and uncompleted plans remain distinct from outcomes. See the [protocol](Protocol.md) and [decisions](Reviews.md).
+
+## A · An open invitation
+
+### 24 December · Opening through the stairs in Marrowstye · 1–1015
+
+**A burial and an improvised memorial.** A picked Stormcaller with an early interest in electricity, then tried to intervene in a fight. By 49 Brinna was dead. Examining the remains at 50 did not immediately answer what to do for her. A labeled the remains, left berries beside them and checked the resulting pile at 128. The game supported a private ritual without a quest or a score. This does not establish that A found a formal burial action.
+
+**A route through a wall.** While working toward fixing the well A loaded fire clay and tried to shorten a porter's walk. The quoted walk changed after a change to the wall and the player's position (302–327). A tried a calming spell when the carrier stalled. At 411 A issued three keys together. The menu at 413 had moved Examine to A and assigned X to cancelling a delivery. A only requested that intermediate view after pressing X. The order entered its return phase at 414. A re-hired the porter and later reported repairing the well. The changing estimate alone cannot identify which obstruction mattered. Check movement and the service result separately.
+
+**A reasonable idea failed, then another one worked.** A put timber into a new fire, hit it with Kindle, saw zero damage and still had cold fuel (433–436). A later found an already lit torch in a chest and used it to cook (669). A tried Jet Blast against the lit fire (673–674). Seeing a wet surface and retaining a working flame were compatible in that encounter. Compare B's experience with a measured pour.
+
+**In the ruins.** A intended to vault a barrier and investigate a crate (704–710). After being hit with acid, A tried Conjure Rain (724). The game reported no crops helped, further acid damage and a suggestion in Focus to rinse with two clean water. At 17/40 HP A had drenched a sourspitter with Jet Blast (726). Arc Bolt followed, with shock, death of the creature and a level gain to 39/42 HP (728). A used a waterskin. Corrosion ended and the player's status changed to Wet (745). The experiment with rain was A's idea. The successful remedy was explicitly suggested. A subsequently chose the advertised option to jam spikes using salvaged timber (758–763). The practical value of preparing supplies was clear even though an extra damage benefit from electricity cannot be estimated from this fight.
+
+**A book becomes an argument.** A exchanged weapons for a text about respecting refusal (841–854). The next trader used an interpretation of somebody else's refusal that A found objectionable (912). A challenged the trader. The conversation looped (914). A devised another response before acting (925), labeled the copy with a protest and sold it to the trader. The pack showed a saved mark (962). The confirmation omitted it (975). At 979 the book was available to buy, the purse had risen by three and the trader wanted nineteen. The details showed the ordinary title. There is evidence of a transaction and a self-directed use of writing. No evidence the trader read the message or reconsidered. A wanted to investigate the moss below, find another person and seek more clay.
+
+## B · An invitation to understand the world
+
+### 24 December · The well, water and fire
+
+**Two water spells.** B started as a Bombardier and learned a rain spell from the grimoire. Before acting, B proposed comparing Drench Lob with Conjure Rain (33). The planted seed was one cell to the east. The eastward lob had no effect and cost no tick (44). The next spell advanced the clock and reported rain (45). That first input did not establish a direct hit. An operator's separate clear-line test later established a genuine limitation. B also noticed the danger of wetting a friendly bystander before using electricity (49).
+
+**Selling a cure and delivering one.** B sold a tonic to a hurt warden. The warden still showed 22/40 HP later (74, 109). This is a short observation of one NPC, with no proof about general item use. B proposed throwing beside him (113), saw a ground target near him (123) and broke a flask there. The game reported a single recipient and 18 HP of healing (124). The underlying trick resembles [an earlier adventure](../FirstTenHours/Reed.md). The player here received no description of that adventure. A motive, a theory, a changed method and a result are visible. This first success alone does not demonstrate later transfer.
+
+**Testing limits.** B distinguished money from stored water (158), tried rain near a dry basin (162), harvested gladroot (168) and compared the weather with character wetness (198). A drench and lightning tonic later hit a marlback (261–289). The damage sequence has no matched dry control. B went on to try repeated rain underground (316–339) and investigate compost.
+
+**An obstruction of B's own making.** B proposed moving a beam into the collection point before the steward arrived (478). The marker and steward both reported the block (493, 510). After dismantling the beam B got timber, saw a pickup and collected a payment of 16 drams (522–571). Looking for evidence that the steward personally repaired the well prompted a further trip. B later obtained the supplies, patched the well and filled containers (710–724). Delivery and repair turned out to be distinct jobs.
+
+**A vessel earned in the garden.** B harvested a drawgourd, inspected it as a vessel and tried to use it wherever a waterskin would help (655–671). The refilled gourd became a way to put out a campfire. Around 732 the fire produced steam and retained fuel. A separate experiment setting it ablaze with the torch consumed fuel quickly (743–755). B wanted to understand the resulting surface states. The contrast with A suggests looking at the difference between a splash, a controlled pour, an ordinary cooking flame and a burning object.
