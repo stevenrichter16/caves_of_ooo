@@ -53,6 +53,59 @@ namespace CavesOfOoo.Tests
         public void NonHostsHaveNoPoolAssignment(string id)
         {Assert.IsTrue(string.IsNullOrEmpty(VillagePopulationBuilder.PickVillageQuest(id)),id);}
 
+        [TestCase(64, true)][TestCase(64, false)]
+        [TestCase(1729, true)][TestCase(1729, false)]
+        public void AVisitToTheStoneCountsBeforeOrAfterMeetingThePilgrim(int seed, bool early)
+        {
+            const string quest = "HiddenShrine";
+            var manager = OverworldZoneManager.CreateDetached(GrovelandsCompositionTests.Factory(), seed);
+            var zone = manager.GetZone(WorldMap.ToZoneID(14, 9, 0));
+            var shrine = zone.GetAllEntities().Single(e => e.BlueprintName == "HiddenShrineMarker");
+            var target = zone.GetEntityCell(shrine);
+            var neighbor = (from x in Enumerable.Range(target.X - 1, 3)
+                            from y in Enumerable.Range(target.Y - 1, 3)
+                            let cell = zone.GetCell(x, y)
+                            where cell != null && cell != target && cell.IsPassable()
+                            select cell).First();
+
+            var player = StoryletPart.LocalPlayer = FirstHourGuidanceFixture.Actor("Player");
+            var story = StoryletPart.Current = new StoryletPart();
+            var facts = NarrativeStatePart.Current = new NarrativeStatePart();
+            void Approach(Entity actor)
+            {
+                Assert.True(zone.AddEntity(actor, neighbor.X, neighbor.Y));
+                Assert.True(MovementSystem.TryMove(actor, zone, target.X - neighbor.X, target.Y - neighbor.Y));
+                Assert.AreSame(target, zone.GetEntityCell(actor));
+            }
+            var visitor = FirstHourGuidanceFixture.Actor("Villager");
+            Approach(visitor);
+            Assert.True(zone.RemoveEntity(visitor));
+            Assert.AreEqual(0, facts.GetFact("shrine_reached"));
+            if (!early) story.StartQuest(new QuestState { QuestId = quest });
+            Approach(player);
+            Assert.AreEqual(1, facts.GetFact("shrine_reached"));
+            if (early) story.StartQuest(new QuestState { QuestId = quest });
+            // Other quest fixtures can leave the registry intentionally empty.
+            var prior = StoryletRegistry.GetAll();
+            try
+            {
+                StoryletRegistry.Reset();
+                StoryletRegistry.LoadFromJson(UnityEngine.Resources.Load<UnityEngine.TextAsset>(
+                    "Content/Data/Storylets/" + quest).text);
+                Assert.NotNull(StoryletRegistry.FindQuest(quest));
+                story.OnTickEnd(facts);
+                Assert.AreEqual(1, story.GetQuestState(quest).CurrentStageIndex, "Still need to report the find.");
+            }
+            finally
+            {
+                StoryletRegistry.Reset();
+                foreach (var entry in prior) StoryletRegistry.Register(entry);
+            }
+            var stone = shrine.GetPart<ExaminablePart>();
+            Assert.NotNull(stone);
+            StringAssert.Contains("knees", stone.GetDescriptionText());
+        }
+
         [TestCase(64)][TestCase(1729)]
         public void TineNameTokenCarriesTheOwnersMarkBeforeTheQuest(int seed)
         {

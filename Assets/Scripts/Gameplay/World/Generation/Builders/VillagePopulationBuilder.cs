@@ -1097,6 +1097,10 @@ namespace CavesOfOoo.Core
             var shrine = new Entity { ID = "HiddenShrineMarker", BlueprintName = "HiddenShrineMarker" };
             shrine.AddPart(new RenderPart { DisplayName = "hidden shrine", RenderString = "+", ColorString = "&m" });
             shrine.AddPart(new PhysicsPart { Solid = false });
+            shrine.AddPart(new ExaminablePart
+            {
+                Description = "Two hollows worn smooth in the stone, just far enough apart for a pair of knees."
+            });
             shrine.AddPart(new CavesOfOoo.Storylets.QuestMarkerTriggerPart { Fact = "shrine_reached", Value = 1 });
             zone.AddEntity(shrine, x, y);
         }
