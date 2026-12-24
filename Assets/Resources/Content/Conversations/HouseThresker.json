@@ -63,7 +63,52 @@
               ]
             },
             {
+              "Text": "I read the salt book. Maren kept a second set of figures.",
+              "Target": "WrittenAccount",
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfPathOpen", "Value": "Thresker:InheritanceHinge:CorvinConfronts" },
+                { "Key": "IfPathOpen", "Value": "Thresker:SennaLedger:LedgerRevealed" },
+                { "Key": "IfFact", "Value": "document_read.thresker-salt:=:1" }
+              ]
+            },
+            {
               "Text": "Farewell.",
+              "Target": "End"
+            }
+          ]
+        },
+        {
+          "ID": "WrittenAccount",
+          "Text": "He turns a loop of twine between his fingers. 'Senna used to rule that book herself. What did Maren put in it?'",
+          "Choices": [
+            {
+              "Text": "Give him the seasons and quantities in Maren's hand.",
+              "Target": "CorvinConfrontsResolved",
+              "Predicates": [
+                { "Key": "IfPathTaken", "Value": "Thresker:HoltSilenced:HoltConfides" }
+              ],
+              "Actions": [
+                { "Key": "AdvancePressurePoint", "Value": "Thresker:SennaLedger:resolved:LedgerRevealed" },
+                { "Key": "RevealWitnessFact", "Value": "Thresker:corvin:maren_diverting" },
+                { "Key": "AdvancePressurePoint", "Value": "Thresker:InheritanceHinge:resolved:CorvinConfronts" }
+              ]
+            },
+            {
+              "Text": "Give him the seasons and quantities in Maren's hand.",
+              "Target": "CorvinConfrontsResolved",
+              "Predicates": [
+                { "Key": "IfPathOpen", "Value": "Thresker:HoltSilenced:BypassHolt" }
+              ],
+              "Actions": [
+                { "Key": "AdvancePressurePoint", "Value": "Thresker:SennaLedger:resolved:LedgerRevealed" },
+                { "Key": "RevealWitnessFact", "Value": "Thresker:corvin:maren_diverting" },
+                { "Key": "AdvancePressurePoint", "Value": "Thresker:HoltSilenced:resolved:BypassHolt" },
+                { "Key": "AdvancePressurePoint", "Value": "Thresker:InheritanceHinge:resolved:CorvinConfronts" }
+              ]
+            },
+            {
+              "Text": "I need to think about this.",
               "Target": "End"
             }
           ]
@@ -706,9 +751,19 @@
               "Text": "I asked Corvin about the shortage. Even he seemed doubtful.",
               "Target": "HoltOpening",
               "Predicates": [
-                { "Key": "IfDramaActive",   "Value": "Thresker" },
+                { "Key": "IfDramaActive", "Value": "Thresker" },
                 { "Key": "IfPressurePointState", "Value": "Thresker:HoltSilenced:active" },
-                {"Key": "IfListenerKnows", "Value": "thresker.corvin.doubts:3"}
+                { "Key": "IfListenerKnows", "Value": "thresker.corvin.doubts:3" }
+              ]
+            },
+            {
+              "Text": "Is there a record of those sales?",
+              "Target": "SatchelLead",
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfWitnessKnows", "Value": "Thresker:holt:satchel_key" },
+                { "Key": "IfPathTaken", "Value": "Thresker:HoltSilenced:HoltConfides" },
+                { "Key": "IfListenerKnows", "Value": "thresker.holt.salt-sales:3" }
               ]
             },
             {
@@ -765,7 +820,10 @@
           "Choices": [
             {
               "Text": "What if telling the truth didn't cost you anything?",
-              "Target": "HoltOpening"
+              "Target": "HoltOpening",
+              "Predicates": [
+                { "Key": "IfNotPressurePointState", "Value": "Thresker:HoltSilenced:resolved" }
+              ]
             },
             {
               "Text": "I understand. Farewell.",
@@ -806,12 +864,34 @@
         },
         {
           "ID": "HoltAfter",
-          "Text": "'Courage.' He almost laughs. 'Ask me again in a week whether it was worth it.' But his shoulders are less rigid. 'There's a key to Maren's workroom in the lining of the old traveling satchel on the peg inside. Senna's satchel. In case that's useful.'",
+          "Text": "'Courage.' He almost laughs. 'Ask me again in a week whether it was worth it.' But his shoulders are less rigid.",
           "Choices": [
             {
-              "Text": "It might be. Thank you.",
+              "Text": "Does anyone keep accounts?",
+              "Target": "SatchelLead",
+              "Predicates": [
+                { "Key": "IfWitnessKnows", "Value": "Thresker:holt:satchel_key" }
+              ],
+              "Actions": [
+                { "Key": "RevealWitnessFact", "Value": "Thresker:corvin:maren_diverting" }
+              ]
+            },
+            {
+              "Text": "I'll be careful.",
               "Target": "End",
-              "Actions": [{ "Key": "RevealWitnessFact", "Value": "Thresker:corvin:maren_diverting" }]
+              "Actions": [
+                { "Key": "RevealWitnessFact", "Value": "Thresker:corvin:maren_diverting" }
+              ]
+            }
+          ]
+        },
+        {
+          "ID": "SatchelLead",
+          "Text": "'Senna kept a spare key in her satchel. Blue thread on the bow. Maren still uses the old lock on her account box.' He tucks a loose thread into a seam. 'I'd sooner you quoted a book than me.'",
+          "Choices": [
+            {
+              "Text": "Thank you, Holt.",
+              "Target": "End"
             }
           ]
         },

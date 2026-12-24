@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using CavesOfOoo.Core;
+using CavesOfOoo.Core.Inventory;
+using CavesOfOoo.Core.Inventory.Commands;
 using CavesOfOoo.Data;
 using NUnit.Framework;
 using Application = UnityEngine.Application;
@@ -65,16 +67,19 @@ namespace CavesOfOoo.Tests
                 HouseDramaRuntime.RegisterDrama(drama);
         }
 
-        private GameSessionState Fresh(string house = "Vex")
+        private GameSessionState Fresh(string house = "Vex", bool playable = false)
         {
             var village = new Zone("family-village");
-            var player = new Entity { ID = "traveler", BlueprintName = "Player" };
-            player.SetTag("Player");
-            player.SetTag("Creature");
-            player.AddPart(new RenderPart { DisplayName = "you" });
-            player.AddPart(new InventoryPart());
-            foreach (var stat in new[] { "Hitpoints", "Speed" })
-                player.Statistics[stat] = new Stat { Owner = player, Name = stat, BaseValue = 100, Max = 100 };
+            var player = playable ? _factory.CreateEntity("Player") : new Entity { ID = "traveler", BlueprintName = "Player" };
+            if (!playable)
+            {
+                player.SetTag("Player");
+                player.SetTag("Creature");
+                player.AddPart(new RenderPart { DisplayName = "you" });
+                player.AddPart(new InventoryPart());
+                foreach (var stat in new[] { "Hitpoints", "Speed" })
+                    player.Statistics[stat] = new Stat { Owner = player, Name = stat, BaseValue = 100, Max = 100 };
+            }
             Assert.True(village.AddEntity(player, 1, 1));
             if (house != null)
             {
@@ -379,6 +384,112 @@ namespace CavesOfOoo.Tests
             ConversationManager.EndConversation();
             Talk(state, "maren");
             Assert.False(Offered("MarenConfronted") || Offered("TradeAccepted"));
+        }
+
+        [TestCase(42, "Overworld.8.16.0", "Overworld.13.7.0")]
+        [TestCase(4, "Overworld.13.7.0", "Overworld.8.16.0")]
+        public void OneSatchelAndAccountBoxInTheHouseholdsOwnVillage(int seed, string host, string other)
+        {
+            var map = new OverworldZoneManager(_factory, seed);
+            var away = map.GetZone(other);
+            var village = map.GetZone(host);
+            Assert.True(village.GetAllEntities().Any(e => e.GetPart<HouseDramaPart>()?.NpcId == "holt"));
+            foreach (var name in new[] { "Senna's satchel", "Maren's account box" })
+            {
+                Assert.False(away.GetAllEntities().Any(e => e.GetDisplayName() == name));
+                var holder = village.GetAllEntities().Single(e => e.GetDisplayName() == name);
+                var cell = village.GetEntityCell(holder);
+                Assert.False(village.GenReservedCells.Contains((cell.X, cell.Y)));
+                Assert.False(cell.BlocksMovement());
+                Assert.AreEqual(1, holder.GetPart<ContainerPart>().Contents.Count);
+                Assert.False(cell.HasObjectWithPart<BrainPart>());
+            }
+        }
+
+        [TestCase(false, false)][TestCase(false, true)]
+        [TestCase(true, false)][TestCase(true, true)]
+        public void WrittenEvidenceNeedsAnActualReadAndSurvivesTheLossOfItsWitness(bool heardHolt, bool takeBook)
+        {
+            using var globals = new HotbarSaveFixture(false, false);
+            var state = Fresh("Thresker", playable: true);
+            state.World.AddPart(new NarrativeStatePart());
+            if (takeBook)
+            {
+                var untouched = Write(state);
+                Bootstrap();
+                state = Read(untouched);
+            }
+            NarrativeStatePart.Current = state.World.GetPart<NarrativeStatePart>();
+            if (heardHolt)
+            {
+                HearHolt(state);
+                Talk(state, "holt", "SatchelLead", "End");
+            }
+
+            var village = state.ZoneManager.ActiveZone;
+            var all = village.GetAllEntities();
+            var holt = all.Single(e => e.GetPart<HouseDramaPart>()?.NpcId == "holt");
+            Assert.True(village.RemoveEntity(holt));
+            var bag = all.Single(e => e.GetDisplayName() == "Senna's satchel");
+            var chest = all.Single(e => e.GetDisplayName() == "Maren's account box");
+            var key = bag.GetPart<ContainerPart>().Contents.Single();
+            var book = chest.GetPart<ContainerPart>().Contents.Single();
+            Assert.AreEqual("SennaLedger", book.BlueprintName);
+            Assert.AreEqual(chest.GetPart<LockPart>().KeyId, key.GetPart<KeyPart>().KeyId);
+            var reader = state.Player;
+            var pack = reader.GetPart<InventoryPart>();
+            void At(Entity container)
+            {
+                var cell = village.GetEntityCell(container);
+                cell.IsVisible = cell.Explored = true;
+                if (village.GetEntityCell(reader) != cell) Assert.True(village.MoveEntity(reader, cell.X, cell.Y));
+            }
+            void TryKey()
+            {
+                var row = WorldInteractionSystem.GatherActions(chest, reader).Single(a => a.Command == "Unlock");
+                InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(chest, row.Command), reader, village);
+            }
+            At(chest);
+            Assert.True(pack.AddObject(_factory.CreateEntity("IronKey")));
+            TryKey();
+            Assert.True(chest.GetPart<ContainerPart>().IsLocked);
+            Assert.Null(ReadableDocumentPart.OfferStoredRead(reader, village, chest, book));
+            Assert.False(InventorySystem.ExecuteCommand(new TakeFromContainerCommand(chest, book), reader, village).Success);
+            At(bag);
+            var taking = InventorySystem.ExecuteCommand(new TakeFromContainerCommand(bag, key), reader, village);
+            Assert.True(taking.Success, taking.ErrorMessage);
+            At(chest);
+            TryKey();
+            Assert.False(chest.GetPart<ContainerPart>().IsLocked);
+            if (takeBook)
+                Assert.True(InventorySystem.ExecuteCommand(new TakeFromContainerCommand(chest, book), reader, village).Success);
+            Talk(state, "corvin");
+            Assert.False(Offered("WrittenAccount"));
+            Assert.AreEqual(heardHolt, Offered("LedgerReveal"));
+            ConversationManager.EndConversation();
+            var read = takeBook ? new PerformInventoryActionCommand(book, "ReadDocument")
+                : ReadableDocumentPart.OfferStoredRead(reader, village, chest, book);
+            Assert.NotNull(read);
+            var outcome = InventorySystem.ExecuteCommand(read, reader, village);
+            Assert.True(outcome.Success, outcome.ErrorMessage);
+            Assert.AreEqual(1, NarrativeStatePart.Current.GetFact(ReadableDocumentPart.ReadFact("thresker-salt")));
+            Assert.AreEqual(takeBook, pack.Contains(book));
+            var page = Write(state);
+            Bootstrap();
+            var back = Read(page);
+            NarrativeStatePart.Current = back.World.GetPart<NarrativeStatePart>();
+            Assert.False(back.ZoneManager.ActiveZone.GetAllEntities().Any(e => e.GetPart<HouseDramaPart>()?.NpcId == "holt"));
+            Talk(back, "corvin", "WrittenAccount", "End");
+            Assert.AreEqual("active", HouseDramaRuntime.GetPressurePointState("Thresker", "InheritanceHinge"));
+            Assert.AreEqual("active", HouseDramaRuntime.GetPressurePointState("Thresker", "SennaLedger"));
+            Talk(back, "corvin", "WrittenAccount", "CorvinConfrontsResolved", "End");
+            Assert.AreEqual("LedgerRevealed", HouseDramaRuntime.GetPathTaken("Thresker", "SennaLedger"));
+            Assert.AreEqual(heardHolt ? "HoltConfides" : "BypassHolt", HouseDramaRuntime.GetPathTaken("Thresker", "HoltSilenced"));
+            Assert.AreEqual("CorvinConfronts", HouseDramaRuntime.GetPathTaken("Thresker", "InheritanceHinge"));
+            Assert.AreEqual(heardHolt ? 0 : 2, HouseDramaRuntime.GetCorruption("Thresker"));
+            Talk(back, "corvin");
+            Assert.True(Offered("CorvinAftermath"));
+            Assert.False(Offered("WrittenAccount") || Offered("LedgerReveal"));
         }
 
         [Test]

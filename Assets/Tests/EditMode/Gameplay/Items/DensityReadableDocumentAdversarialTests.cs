@@ -183,8 +183,9 @@ namespace CavesOfOoo.Tests
             var canonical = Enumerable.Range(1, 13).Select(i => "Codex" + i.ToString("00")).ToArray();
             var local = new[] { "CurationTransferDocket", "CurationDiscrepancyReport", "CurationAnnexPlacard" };
             var place = new[] { "GantryManifestCopy", "GantryTitheRoll", "SlipNameWall", "WellmeetTareBook", "WellmeetLodgingSlate", "LedgerSurveySheet", "FirstTentOathCord", "CounterLastLedger" }; // W1-W3 concern documents
-            var localIds = ReadableDocumentCatalog.All.Where(entry => local.Contains(entry.Blueprint) || place.Contains(entry.Blueprint) || WaysiteNotes.Contains(entry.Blueprint)).Select(entry => entry.Id).ToArray();
-            CollectionAssert.AreEquivalent(canonical.Concat(local).Concat(place).Concat(WaysiteNotes), ReadableDocumentCatalog.All.Select(entry => entry.Blueprint));
+            var localIds = ReadableDocumentCatalog.All.Where(entry => local.Contains(entry.Blueprint) || place.Contains(entry.Blueprint) || WaysiteNotes.Contains(entry.Blueprint) || entry.Blueprint == "SennaLedger").Select(entry => entry.Id).ToArray();
+            CollectionAssert.AreEquivalent(canonical.Concat(local).Concat(place).Concat(WaysiteNotes).Concat(new[] { "SennaLedger" }), ReadableDocumentCatalog.All.Select(entry => entry.Blueprint));
+            StringAssert.Contains("HouseThresker.json", ReadableDocumentCatalog.Get("thresker-salt").Source);
             foreach (var entry in ReadableDocumentCatalog.All.Where(entry => WaysiteNotes.Contains(entry.Blueprint)))
                 StringAssert.IsMatch("^(Lore|Docs)/", entry.Source, entry.Blueprint + " cites its canon");
             foreach (var entry in ReadableDocumentCatalog.All.Where(entry => place.Contains(entry.Blueprint)))

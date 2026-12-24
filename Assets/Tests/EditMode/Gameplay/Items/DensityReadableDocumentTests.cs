@@ -62,14 +62,14 @@ namespace CavesOfOoo.Tests
             // 13 canonical codex copies, 3 Marrowstye receiving records, and the place
             // documents that concerns send the player to read (W1: Gantry's two, Slip's wall;
             // W2: the tare-book, the lodging slate, the tenth survey; W3: the first cord, the counter ledger),
-            // and the 15 wayside notes waysites leave in wild chunks (Docs/CHUNK-ACTIVITY.md §3.3).
-            Assert.AreEqual(39, ReadableDocumentCatalog.All.Count);
+            // the 15 wayside notes in wild chunks (Docs/CHUNK-ACTIVITY.md §3.3), and the Thresker salt book.
+            Assert.AreEqual(40, ReadableDocumentCatalog.All.Count);
             CollectionAssert.IsEmpty(ReadableDocumentCatalog.Validate());
-            Assert.AreEqual(39, ReadableDocumentCatalog.All.Select(x => x.Id).Distinct().Count());
-            Assert.AreEqual(39, ReadableDocumentCatalog.All.Select(x => x.Blueprint).Distinct().Count());
+            Assert.AreEqual(40, ReadableDocumentCatalog.All.Select(x => x.Id).Distinct().Count());
+            Assert.AreEqual(40, ReadableDocumentCatalog.All.Select(x => x.Blueprint).Distinct().Count());
             var canonical = Enumerable.Range(1, 13).Select(i => "Codex" + i.ToString("00")).ToArray();
             CollectionAssert.AreEquivalent(canonical.Concat(new[] { "CurationTransferDocket", "CurationDiscrepancyReport", "CurationAnnexPlacard",
-                "GantryManifestCopy", "GantryTitheRoll", "SlipNameWall", "WellmeetTareBook", "WellmeetLodgingSlate", "LedgerSurveySheet", "FirstTentOathCord", "CounterLastLedger" })
+                "GantryManifestCopy", "GantryTitheRoll", "SlipNameWall", "WellmeetTareBook", "WellmeetLodgingSlate", "LedgerSurveySheet", "FirstTentOathCord", "CounterLastLedger", "SennaLedger" })
                 .Concat(DensityReadableDocumentAdversarialTests.WaysiteNotes), ReadableDocumentCatalog.All.Select(x => x.Blueprint));
             foreach (var entry in ReadableDocumentCatalog.All)
             {
@@ -208,7 +208,7 @@ namespace CavesOfOoo.Tests
                 }
                 Assert.True(bin.RemoveItem(item));
             }
-            Assert.AreEqual(30, portable);
+            Assert.AreEqual(31, portable);
             Assert.AreEqual(9, fixedCount);
         }
 

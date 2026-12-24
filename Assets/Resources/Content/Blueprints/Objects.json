@@ -43381,6 +43381,21 @@
       ]
     },
     {
+      "Name": "SennaLedger",
+      "Inherits": "Item",
+      "Parts": [
+        { "Name": "Render", "Params": [
+          { "Key": "DisplayName", "Value": "Senna's salt book" }, { "Key": "RenderString", "Value": "?" },
+          { "Key": "ColorString", "Value": "&y" }, { "Key": "RenderLayer", "Value": "5" } ] },
+        { "Name": "Physics", "Params": [ { "Key": "Takeable", "Value": "true" }, { "Key": "Weight", "Value": "1" } ] },
+        { "Name": "Commerce", "Params": [ { "Key": "Value", "Value": "8" } ] },
+        { "Name": "Examinable", "Params": [
+          { "Key": "Text", "Value": "A salt-stiff account book with a blue thread for a marker. The last pages are in a different hand." } ] },
+        { "Name": "ReadableDocument", "Params": [ { "Key": "DocumentId", "Value": "thresker-salt" } ] }
+      ],
+      "Tags": [ { "Key": "ReadableDocument", "Value": "true" } ]
+    },
+    {
       "Name": "Codex01",
       "Inherits": "Item",
       "Parts": [

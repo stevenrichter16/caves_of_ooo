@@ -72,6 +72,7 @@ namespace CavesOfOoo.Core
             var openCells = new List<(int x, int y)>();
             GatherHomes(zone, interiorCells, openCells);
 
+            Entity holt = null, maren = null;
             foreach (var role in data.NpcRoles)
             {
                 if (string.IsNullOrEmpty(role.Id) || string.IsNullOrEmpty(role.Role))
@@ -99,6 +100,8 @@ namespace CavesOfOoo.Core
                     NpcId   = role.Id,
                 };
                 npc.AddPart(part);
+                if (role.Id == "holt") holt = npc;
+                if (role.Id == "maren") maren = npc;
                 if (!string.IsNullOrWhiteSpace(role.DisplayName) && npc.GetPart<RenderPart>() is RenderPart render)
                     render.DisplayName = role.DisplayName;
 
@@ -117,8 +120,72 @@ namespace CavesOfOoo.Core
                 }
             }
 
+            if (_dramaId == "Thresker" && holt != null && maren != null)
+                PlaceSaltAccounts(zone, factory, openCells, holt, maren);
+
             Debug.Log($"[HouseDramaZoneBuilder] Seeded drama '{_dramaId}' into zone '{zone.ZoneID}'.");
             return true;
+        }
+
+        private static void PlaceSaltAccounts(Zone zone, EntityFactory factory, List<(int x, int y)> open,
+            Entity holt, Entity maren)
+        {
+            // Use the household's existing placement, without another roll or a
+            // blocking prop in a doorway. A satchel can be noticed without Holt.
+            Cell Near(Entity resident, Cell except = null)
+            {
+                var home = zone.GetEntityCell(resident);
+                if (home == null) return null;
+                Cell best = null;
+                int distance = int.MaxValue;
+                foreach (var point in open)
+                {
+                    var cell = zone.GetCell(point.x, point.y);
+                    if (cell == except || zone.GenReservedCells.Contains(point)) continue;
+                    int dx = point.x - home.X, dy = point.y - home.Y;
+                    int d = dx * dx + dy * dy;
+                    if (d >= distance || !BareFloor(cell)) continue;
+                    best = cell;
+                    distance = d;
+                }
+                return best;
+            }
+
+            static bool BareFloor(Cell cell)
+            {
+                foreach (var e in cell.Objects)
+                    if (e.BlueprintName is not ("Grass" or "Floor" or "StoneFloor" or "Dirt")) return false;
+                return true;
+            }
+
+            var bagAt = Near(holt);
+            var boxAt = Near(maren, bagAt);
+            if (bagAt == null || boxAt == null) return;
+            var bag = TryCreateEntity(factory, "FieldSatchel");
+            var box = TryCreateEntity(factory, "Chest");
+            var key = TryCreateEntity(factory, "IronKey");
+            var book = TryCreateEntity(factory, "SennaLedger");
+            if (bag == null || box == null || key == null || book == null) return;
+
+            const string ward = "thresker-salt";
+            bag.GetPart<RenderPart>().DisplayName = "Senna's satchel";
+            bag.GetPart<ExaminablePart>().Text = "The flap has been patched with blue thread. Two small loops hold the lining shut.";
+            key.GetPart<RenderPart>().DisplayName = "blue-threaded key";
+            key.GetPart<ExaminablePart>().Text = "Two turns of blue thread around the bow. The bit has three fine teeth.";
+            key.GetPart<KeyPart>().KeyId = ward;
+            box.GetPart<RenderPart>().DisplayName = "Maren's account box";
+            box.GetPart<ExaminablePart>().Text = "A low box with a salt-white rim. A strand of blue thread is caught in the keyhole.";
+            box.GetPart<PhysicsPart>().Solid = false;
+            box.AddPart(new LockPart { KeyId = ward, IsLocked = true });
+            if (!bag.GetPart<ContainerPart>().AddItem(key) || !box.GetPart<ContainerPart>().AddItem(book)) return;
+            if (!zone.AddEntity(bag, bagAt.X, bagAt.Y)) return;
+            if (!zone.AddEntity(box, boxAt.X, boxAt.Y))
+            {
+                zone.RemoveEntity(bag);
+                return;
+            }
+            // No promise of a find in a village generated before the objects existed.
+            HouseDramaRuntime.RevealWitnessFact("Thresker", "holt", "satchel_key");
         }
 
         private string ResolveBlueprint(NpcRoleData role, EntityFactory factory)

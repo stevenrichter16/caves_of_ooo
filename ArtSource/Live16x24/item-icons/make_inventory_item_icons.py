@@ -123,7 +123,7 @@ SHARED_FRAMES = {
     "RainClaySpoil": "DryClaySpoil", "InkNote": "SealedLetter",
     "IronWashings": "QuarrySweepings", "SillBankGravel": "QuarrySweepings",
     "WovenFishTrap": "CampFishTrap", "FreightBox": "CampBox",
-    "BrushKindling": "SalvagedTimber",
+    "BrushKindling": "SalvagedTimber", "SennaLedger": "Codex01",
     "TrailHutPlan": "SchematicHonedEdge", "WorkroomPlan": "SchematicHonedEdge",
 }
 
