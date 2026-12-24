@@ -23,8 +23,18 @@ namespace CavesOfOoo.Core
     public static class WorldAffordanceQuery
     {
         internal static readonly string[] Commands={"Harvest","OpenContainer",DoorPart.OpenCommand,DoorPart.CloseCommand,"Examine",HandlingPart.HaulCommand,HandlingPart.ReleaseCommand,TrapJammingPart.JamCommand};
-        internal static readonly string[] MenuPrefixes={"C then Y for actions / ","C then W for actions / ","C then U for actions / ","C then A for actions / ","C then . for actions / ",
-            "C then D for actions / ","C then B for actions / ","C then S for actions / ","C then N for actions / ","Enter for actions / "};
+        // Row-major, as in At. Keep the compact Focus glyph and spell out Period in prose.
+        internal static readonly string[] DirectionKeys = { "Y", "W", "U", "A", "Period", "D", "B", "S", "N" };
+        internal static readonly string[] MenuPrefixes = BuildPrefixes();
+        internal static int DirectionIndex(int dx, int dy) => (dy + 1) * 3 + dx + 1;
+        private static string[] BuildPrefixes()
+        {
+            var labels = new string[10];
+            for (int i = 0; i < DirectionKeys.Length; i++)
+                labels[i] = "C then " + (i == 4 ? "." : DirectionKeys[i]) + " for actions / ";
+            labels[9] = "Enter for actions / ";
+            return labels;
+        }
         internal static readonly string[] Verbs={"harvest","open","open door","close door","read","haul","let go","jam trap"};
         internal static readonly string[] Hints=BuildHints();
         private static string[] BuildHints()
@@ -111,7 +121,7 @@ namespace CavesOfOoo.Core
                 {best=owner;verb=candidate;layer=ownerLayer;harvestLabel=label;}
             }
             return best==null?(WorldAffordance?)null:new WorldAffordance(best,cell,verb,
-                focused?9:(y-standing.Y+1)*3+x-standing.X+1,harvestLabel);
+                focused?9:DirectionIndex(x-standing.X,y-standing.Y),harvestLabel);
         }
         private static bool OwnerCurrent(Entity owner,Zone zone,Cell cell)
         {

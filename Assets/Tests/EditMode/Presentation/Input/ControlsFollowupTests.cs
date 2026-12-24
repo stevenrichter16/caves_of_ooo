@@ -5,6 +5,7 @@ using CavesOfOoo.Storylets;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 namespace CavesOfOoo.Tests
 {
@@ -210,6 +211,175 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(before,StateNow());
             Tap(key);
             Assert.Greater(input.TurnManager.TickCount,before.Item1);
+        }
+
+        void SetupCamera()
+        {
+            var camera = journal.GameplayCamera = OutsideCamera();
+            camera.targetTexture = new RenderTexture(1024,640,0);
+            camera.orthographicSize = 20;
+            camera.aspect = 1.6f;
+            camera.transform.position = new Vector3(24, CavesOfOoo.Core.Zone.Height - 17, -10);
+        }
+
+        Entity TrackBook(int dx, int dy)
+        {
+            SetupCamera();
+            var book = Item("GodRecipeBook");
+            Assert.True(Zone.AddEntity(book, 10+dx, 10+dy));
+            GuidedLesson.All.Single(l => l.Id == GuidedLesson.Workbench).Toggle(Player);
+            return book;
+        }
+
+        string Draw()
+        {
+            Call(journal, "LateUpdate");
+            var label = (Text)Get(journal, "_guideText");
+            return label && label.isActiveAndEnabled ? label.text : "";
+        }
+
+        Image Edge => ((Image[])Get(journal, "_markerEdges"))[0];
+
+        [Test]
+        public void CursorDoesNotDragTheLessonMarkerAndActionsTemporarilyHideIt()
+        {
+            TrackBook(1,0);
+            var before = StateNow();
+            var normal = Draw();
+            Assert.True(Edge.isActiveAndEnabled);
+            Vector2 position = Edge.rectTransform.anchoredPosition;
+            Tap(Key.L);
+            Assert.That(Draw(), Does.Contain("From book to workbench").And.Not.Contain("Press C"));
+            Assert.True(Edge.isActiveAndEnabled);
+            Tap(Key.RightArrow);
+            Assert.That(Draw(), Does.Contain("Enter").And.Not.Contain("Press C"));
+            Assert.That(input.QueryWorldGuide(Zone, Player).Summary, Does.Contain("recenter"));
+            Tap(Key.DownArrow);
+            Assert.That(Draw(), Does.Not.Contain("Enter"));
+            Assert.AreEqual(position, Edge.rectTransform.anchoredPosition);
+            Assert.AreEqual((11,11), (Cursor(input).X, Cursor(input).Y));
+            Tap(Key.UpArrow);
+            Tap(Key.Enter);
+            Assert.AreEqual("WorldActionMenuOpen", Mode(input));
+            Assert.IsEmpty(Draw());
+            Assert.False(Edge.isActiveAndEnabled);
+            Tap(Key.Escape);
+            Assert.That(Draw(), Does.Contain("Enter"));
+            Tap(Key.Escape);
+            Assert.AreEqual(normal, Draw());
+            Assert.AreEqual(before, StateNow());
+        }
+
+        [Test]
+        public void SupperKeepsTheFireMarkedButSavesThePackShortcutForPlay()
+        {
+            SetupCamera();
+            Give(Player, "Hearthbulb");
+            Assert.True(Zone.AddEntity(Item("Campfire"),11,10));
+            GuidedLesson.All.Single(l => l.Id == GuidedLesson.Supper).Toggle(Player);
+            string normal = Draw();
+            Assert.That(normal, Does.Contain("Cook").And.Contain("pack"));
+            Assert.True(Edge.isActiveAndEnabled);
+            var location = Edge.rectTransform.anchoredPosition;
+            Tap(Key.L);
+            Tap(Key.RightArrow);
+            Assert.That(Draw(), Does.Contain("Supper at Sill").And.Contain("cooking")
+                .And.Not.Contain("Press C").And.Not.Contain("(I)"));
+            Assert.True(Edge.isActiveAndEnabled);
+            Assert.AreEqual(location, Edge.rectTransform.anchoredPosition);
+            Tap(Key.Escape);
+            Assert.AreEqual(normal, Draw());
+        }
+
+        [Test]
+        public void EnteringLookRechecksEligibilityEvenOnAnUnchangedTile()
+        {
+            var book = TrackBook(1,0);
+            Assert.That(Draw(), Does.Contain("C then D"));
+            book.SetTag("NoTake");
+            Tap(Key.L);
+            Tap(Key.RightArrow);
+            Assert.That(Draw(), Does.Not.Contain("Enter"));
+            Assert.False(Edge.isActiveAndEnabled);
+            book.Tags.Remove("NoTake");
+            Tap(Key.Escape);
+            Assert.That(Draw(), Does.Contain("C then D"));
+            Assert.True(Edge.isActiveAndEnabled);
+        }
+
+        [Test]
+        public void VisibilityChangesWhileAimingRestoreTheSameTileWithoutMoving()
+        {
+            var book = TrackBook(1,0);
+            Tap(Key.L);
+            Tap(Key.RightArrow);
+            Assert.That(Draw(), Does.Contain("Enter"));
+            var cell = Zone.GetEntityCell(book);
+            cell.IsVisible = false;
+            Assert.That(Draw(), Does.Not.Contain("Enter"));
+            Assert.False(Edge.isActiveAndEnabled);
+            cell.IsVisible = true;
+            Assert.That(Draw(), Does.Contain("Enter"));
+            Assert.True(Edge.isActiveAndEnabled);
+        }
+
+        [TestCase("cell")] [TestCase("object")] [TestCase("removed")] [TestCase("unexplored")]
+        public void LosingTheTargetClearsTheMarkerWithoutATurn(string reason)
+        {
+            var book = TrackBook(1,0);
+            Draw();
+            Assert.True(Edge.isActiveAndEnabled);
+            if (reason == "object") book.GetPart<RenderPart>().Visible = false;
+            if (reason == "cell") Zone.GetEntityCell(book).IsVisible = false;
+            if (reason == "unexplored") Zone.GetEntityCell(book).Explored = false;
+            if (reason == "removed") Assert.True(Zone.RemoveEntity(book));
+            Assert.That(Draw(), Does.Not.Contain("Press C"));
+            Assert.False(Edge.isActiveAndEnabled);
+            Tap(Key.L);
+            Assert.That(Draw(), Does.Not.Contain("Enter"));
+            Assert.False(Edge.isActiveAndEnabled);
+        }
+
+        [TestCase(-1,-1,"Y")] [TestCase(0,-1,"W")] [TestCase(1,-1,"U")]
+        [TestCase(-1,0,"A")] [TestCase(0,0,"Period")] [TestCase(1,0,"D")]
+        [TestCase(-1,1,"B")] [TestCase(0,1,"S")] [TestCase(1,1,"N")]
+        public void GroundBookNamesTheActualKey(int dx, int dy, string key)
+        {
+            TrackBook(dx,dy);
+            Assert.That(Draw(), Does.Contain("C then " + key + " ").And.Contain("recipe book").And.Contain("Read"));
+            Tap(Key.C);
+            Tap((Key)System.Enum.Parse(typeof(Key),key));
+            Assert.AreSame(Zone.GetCell(10+dx,10+dy), input.WorldActionMenuUI.SelectedCell);
+        }
+
+        [Test]
+        public void DirectionsFollowTheSubjectAndTheReader()
+        {
+            var book = TrackBook(3,0);
+            Assert.That(Draw(), Does.Contain("Walk east").And.Not.Contain("C then"));
+            Tap(Key.L);
+            for (int i=0;i<3;i++) Tap(Key.RightArrow);
+            Assert.That(Draw(), Does.Not.Contain("Enter").And.Not.Contain("Press C"));
+            Assert.True(Zone.MoveEntity(book,9,11));
+            Tap(Key.Escape);
+            Assert.That(Draw(), Does.Contain("C then B"));
+            Assert.True(Zone.MoveEntity(Player,9,11));
+            Assert.That(Draw(), Does.Contain("C then Period"));
+        }
+
+        [Test]
+        public void ControllerUsesTheMarkedTileAndLookConfirmation()
+        {
+            var book = TrackBook(1,0);
+            InputSystem.AddDevice<Gamepad>().MakeCurrent();
+            Assert.True(NativeGamepadInput.ShowHints);
+            Assert.That(Draw(), Does.Contain("left stick").And.Contain("press A").And.Not.Contain("C then"));
+            Call(input,"EnterLookMode");
+            Call(input,"MoveLookCursor",1,0);
+            Assert.That(Draw(), Does.Contain("Press A").And.Not.Contain("Enter").And.Not.Contain("Press C"));
+            Call(input,"ExitLookMode");
+            Assert.True(Zone.MoveEntity(book,10,10));
+            Assert.That(Draw(), Does.Contain("X to recenter").And.Contain("then A"));
         }
     }
 }
