@@ -196,7 +196,8 @@ class State(m.State):
     def apply(self, packet, pair, n):
         refs = positions(self)
         touched = set()
-        for edit, proof in zip(packet["reply"]["edits"], packet["proofs"], strict=True):
+        rows = packet["reply"]["edits"] if packet["reply"] is not None else ()
+        for edit, proof in zip(rows, packet["proofs"], strict=True):
             slot, op = edit["slot"], edit["op"]
             require(slot <= len(refs) and slot not in touched, "unavailable recall slot")
             if slot:
@@ -235,7 +236,9 @@ class Experience(m.Life):
         self.header.update(schema="phase4-v2" if extended else "phase4-v1", limits=asdict(limits))
         self.state = State(limits)
 
-    def stage(self, selected, confirmed, after, reply, *, native=False, omitted=None):
+    def stage(
+        self, selected, confirmed, after, reply, *, native=False, omitted=None, arranged=False
+    ):
         before = self.ready().current
         require(selected == confirmed, "unconfirmed input")
         pair = (before, after)
@@ -252,6 +255,7 @@ class Experience(m.Life):
                 "reply": reply,
                 "proofs": proofs,
                 "omitted": omitted,
+                **({"arranged": True} if arranged else {}),
                 **self.mapping(),
             },
         )
@@ -264,7 +268,20 @@ class Experience(m.Life):
     def begin(self, decision, delivered, new, edits):
         fields = "action request reply proofs omitted"
         mapping = self.mapping()
+        if edits.get("arranged") is True:
+            fields += " arranged"
         m.exact(edits, fields + (" slots" if mapping else ""))
+        if edits["reply"] is None:
+            require(
+                edits.get("arranged") is True
+                and edits["request"] is None
+                and edits["omitted"] is None
+                and edits["proofs"] == []
+                and edits["action"] == delivered
+                and m.sha(edits.get("slots")) == m.sha(mapping.get("slots")),
+                "missing assigned update",
+            )
+            return super().begin(decision, delivered, new, edits)
         if (lost := edits["omitted"]) is not None:
             m.exact(lost, "digest reason")
             require(

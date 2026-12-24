@@ -1,6 +1,6 @@
 # Player simulator conventions
 
-**Campaign 2 Phase 4A–D only.** Steven accepted Phase 3.5 and authorized integrating main, offline implementation, synthetic validation and a prospective Astra plan. Use the [new condition](phase4/game-v1.json) separately from earlier pins. Work on `feature/player-simulator`. No Unity, requests, credentials, earlier study access, spending, Phase 5 or Campaign 3. Preserve historical source fingerprints. Use `phase4/` for new code. Publish tested checkpoints with the ledger and handoff.
+**Campaign 2 Phase 4 offline complete.** [First study](Docs/Phase-4-Live-Plan.md) requires Steven’s separate live authorization. Use the [new condition](phase4/game-v1.json) separately from earlier pins. Work on `feature/player-simulator`. No Unity, requests, credentials, earlier study access, spending, Phase 5 or Campaign 3 under the offline grant. Preserve historical source fingerprints. Use `phase4/` for changes, focused verification and both reporting tracks. Publish tested checkpoints with the ledger and handoff.
 
 ## Historical boundaries
 

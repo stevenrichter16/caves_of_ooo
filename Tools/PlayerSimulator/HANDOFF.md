@@ -1,38 +1,11 @@
-# Campaign 2 · C2.39 · Phase 4 extension · Memory competition
+# Campaign 2 · C2.40 · Phase 4 offline complete
 
-Capacity evidence and cost range are in [the memory report](Docs/Phase-4-Memory.md). Next stage the smallest informative live proposal and verify dry role accounting. Do not send or enroll.
+**Stop here for Steven’s separate authorization.** [First Astra study](Docs/Phase-4-Live-Plan.md) `c2-p4-first-v1` has no grant. No account access, Unity, inference, credits, old grant, production changes, Phase 5 or Campaign 3. Use only `feature/player-simulator`. Reviewed simulator `099bfdc1e` and game `6f9349af2` were merged normally at `be5436b0c`. [Controls V2](phase4/game-v1.json) is a new condition.
 
-# Campaign 2 · C2.38 · Phase 4 extension · Capacity and recall
-
-The [new configurations](Docs/Phase-4-Memory.md) are in place. Next exercise meaningful competing observations, prompt size, irrelevant cues and the action boundary. Remain offline.
-
-# Campaign 2 · C2.37 · Phase 4 · Matched histories and read-only recovery
-
-Next size the independent Phase 4 plan and verify role separation. Do not enroll, restore, sign in or launch.
-
-# Campaign 2 · C2.36 · Phase 4D · Weather and transfer
-
-Offline 4A–D exercises are ready for the prospective plan and two reporting tracks. Keep the live gate open for review only, with no current authority to use it.
-
-# Campaign 2 · C2.35 · Phase 4D · Core checks and rabbit contrast
-
-Next complete synthetic weather and transfer controls using the saved standalone evidence. Use [the offline cases](Docs/Phase-4.md). No live claims, enrollment or launch. No-market and seed-1729 assumptions unresolved.
-
-# Campaign 2 · C2.34 · Phase 4C · Controlled choices
-
-The two [artificial comparison tables](Docs/Phase-4.md) show a keyboard-history confound. Keep the earlier results. Next exercise causal eligibility, rain and transfer. Plan an independently authorized matched-history study after offline validation.
-
-# Campaign 2 · C2.33 · Phase 4B · Controls exposure
-
-Controls review and recorded visual lesson are ready. Run `python3 -I -B run_phase4.py controls --offline`. Next compare choices under withholding and extend the three Caves cases. No live operation.
-
-# Campaign 2 · C2.32 · Phase 4A · Within-life updates
-
-Run the [memory example and tests](Docs/Phase-4.md). Next use the committed native Controls V2 evidence for 4B, compare frozen choices for 4C and extend the controlled cases for 4D. Preserve earlier study namespaces. Still offline only.
-
-# Campaign 2 · C2.31 · Phase 4 game integration
-
-Steven accepted Phase 3.5. The regular main merge preserves both reviewed tips. Use [Controls V2](phase4/game-v1.json) prospectively. Inspect `campaign2/cognition` and its tests before extending the player outside the enrolled source directories. Only offline 4A–D and a proposal are authorized. No live operation. Earlier entries are historical.
+- [4A–4D](Docs/Phase-4.md) cover the sealed two-role cycle, screened experience, nine controls questions, matched comparisons, Sill, weather and tonic transfer. Standalone rule fixtures passed 69/71 including all 11 additions. Preserve the two pre-existing curing failures. No native or Astra evidence for these claims.
+- [Memory extension](Docs/Phase-4-Memory.md) retains all five arms. A is byte-compatible. D recalled older synthetic observations and made false associations. E costs more and can invite irrelevant recall. The seven echo clusters failed the control. Keep recorded and inferred facts separate.
+- Reproduce with [these commands](README.md#campaign-2--phase-4--offline-implementation). Latest focused tests cover interleaved roles, arranged travel, frozen windows and the two-track release. Prior unmodified safety evidence remains available. Standard verification applied offline.
+- Only after approval bind the new roster to a separate controller using existing registered account, locks, independent watermark, stop controls and release checks. The [plan](phase4/plan.py) and [review](phase4/review.py) are read-only. Recheck material boundaries, native Controls V2 input and stale observations around update latency. Keep arrangements out of free play. Record authentic cue yield, relevance and downstream action separately. Publish Track A at each eligible exit and Track B after the protected join. Preserve the live gate for later cases.
 
 # Campaign 2 · C2.30 · Phase 3.5 complete offline
 

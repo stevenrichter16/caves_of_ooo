@@ -40,7 +40,13 @@ def main():
 
         return competition.report()
 
+    def proposal():
+        from phase4 import plan
+
+        return plan.report()
+
     operations = {
+        "plan": proposal,
         "capacity": capacity_report,
         "cases": discovery_report,
         "memory": fixtures.example,

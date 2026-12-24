@@ -94,7 +94,14 @@ def decision(life, *, enabled=True, drop=None):
     """Use the original E template. The frozen selector.request accepts only a v1 Life."""
     require(type(enabled) is bool and (enabled or drop is None), "invalid switch")
     base = design.request(life.ready(), "curious", contract.E)
-    if not enabled or not (notes := recall(life.state, drop)):
+    if not enabled:
+        return base
+    return with_notes(base, life.state, drop)
+
+
+def with_notes(base, state, drop=None):
+    """Build the same action text for a player or a frozen, read-only intervention."""
+    if not (notes := recall(state, drop)):
         return base
     return player.Request(
         base.text

@@ -103,3 +103,8 @@ The [small integration test](../tests/test_phase4_recovery.py) reuses a **dispos
 ## Memory capacity extension
 
 See the [prospective arms and evidence boundary](Phase-4-Memory.md). The original 8/3 condition, recordings and all of the synthetic results above retain their original identity.
+
+
+## Next decision
+
+The [proposed first live study](Phase-4-Live-Plan.md) prioritizes autonomous play and natural cue measurement. The read-only plan reports 300 prospective positions, no permission and no requests. Confirmed arranged transitions carry an explicit flag. A control with no assigned update has a null request and reply, distinct from an actual empty update or an ungrounded observation. The role summary counts spent failures and reports unknown usage or elapsed time separately. It never replaces the protected spending ledger.

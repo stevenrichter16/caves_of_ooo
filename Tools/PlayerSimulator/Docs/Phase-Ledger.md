@@ -1,3 +1,7 @@
+# Campaign 2 · C2.40 · Phase 4 · Proposed first study
+
+Verified remote `0839c6e28`. [First study](Phase-4-Live-Plan.md) is offline and ungranted. Four focused tests pass for the 300-slot roster, 165/135 role split, spent and unknown counts, separate arranged observations, private retrieval review and fixed-state windows. Four role/interruption checks, A equivalence and a short Phase 3.5 recovery passed after integration. 48 Phase 4 tests exercised in focused groups over C2.32–40, no wholesale rerun. Standard validation now. Future permission, accounting, delivery and isolation checks remain blocking. No live operation, $0.
+
 # Campaign 2 · C2.39 · Phase 4 extension · Memory competition
 
 Remote `af251b061`. [Competition](Phase-4-Memory.md#competition-results) reached 165 ordinary and 252 controlled synthetic choices. Five new tests, six existing choice and three transfer checks passed. D retrieved after 24 observations, missed a paraphrase and recalled for a false match. All seven echo comparisons failed the relevance control. Actual text sizes measured. No inference.

@@ -365,3 +365,7 @@ Keep recency eviction constant. Freeze a list per decision from the last accepte
 ## C2.39 · Phase 4 extension · Memory competition
 
 Use relevant and misleading cues alongside a paraphrase. Do not score a retrieval as learning or compare withheld notes if unavailable. Prefer testing six slots at a frozen decision before using it across a life.
+
+## C2.40 · Phase 4 · Proposed first study
+
+Put two free lives before any controlled work. Learn only from confirmed views. Identify arranged inputs and absent calls explicitly. Keep natural cue yield, unavailable memories, active omissions, irrelevant supply and selected actions separate. Reuse the 3.5 plan and two reports. An offline usage summary cannot authorize a send.

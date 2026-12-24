@@ -4,6 +4,7 @@ from copy import deepcopy
 
 from campaign2.cognition import memory as m
 from campaign2.cognition import selector
+from player_sim.controls import validate
 from player_sim.storage import digest, require
 
 from . import contract
@@ -66,6 +67,40 @@ class Player:
             self.life.begin(self.turn["action"], delivered, after, [])
             self.turn = self.after = None
 
+    def observe(self, planned, *, before, delivered, after, settled, learning):
+        """Consume an arranged transition, never attribute its choice to the player."""
+        require(
+            self.enabled
+            and self.turn is None
+            and type(learning) is bool
+            and validate(planned)["kind"] != "stop",
+            "invalid controlled observation",
+        )
+        self.turn = dict(
+            status="selected",
+            head=self.life.head,
+            selector=None,
+            action=deepcopy(planned),
+            **self.life.mapping(),
+        )
+        self.confirm(before=before, delivered=delivered, after=after, settled=settled)
+        if not learning:
+            self.life.begin(
+                planned,
+                delivered,
+                after,
+                dict(
+                    arranged=True,
+                    action=delivered,
+                    request=None,
+                    reply=None,
+                    proofs=[],
+                    omitted=None,
+                    **self.life.mapping(),
+                ),
+            )
+            self.turn = self.after = None
+
     def reserve_update(self):
         self._check("confirmed")
         require(self.enabled, "no update")
@@ -91,8 +126,9 @@ class Player:
         )
         self.turn["status"] = "blocked"
         action = self.turn["action"]
+        arranged = self.turn["selector"] is None
         try:
-            self.life.stage(action, action, self.after, reply, native=native)
+            self.life.stage(action, action, self.after, reply, native=native, arranged=arranged)
         except Uncorroborated as problem:
             # The action still happened. Record a lost update, never invent a repair.
             self.life.stage(
@@ -100,6 +136,7 @@ class Player:
                 action,
                 self.after,
                 {"edits": []},
+                arranged=arranged,
                 omitted={"digest": m.sha(reply), "reason": str(problem)},
             )
         self.turn = self.after = None

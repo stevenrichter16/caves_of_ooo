@@ -1,40 +1,24 @@
 # Caves of Ooo player simulator
 
-### C2.39 · Phase 4 extension · Memory competition
+## Campaign 2 · Phase 4 · Offline implementation
 
-Run `python3 -I -B run_phase4.py capacity --offline` for [165 observations and controlled comparisons](Docs/Phase-4-Memory.md#competition-results).
+The [first study proposal](Docs/Phase-4-Live-Plan.md) awaits separate permission. No live runner is enabled. The prospective [game condition](phase4/game-v1.json) is `6f9349af2`. Keep earlier players, grants and evidence sealed.
 
-### C2.38 · Phase 4 extension · Capacity and recall
+From `Tools/PlayerSimulator` use Python 3.12 and [the existing environment](#install-and-verify-offline) with `requirements.txt`. On the recording Mac use `. .local/astra-auth/bin/activate`. These commands use no account, model or game. The read-only reports require the flags shown.
 
-[Capacity and retrieval](Docs/Phase-4-Memory.md) covers the five arms. Run `python3 -B -m unittest discover -s tests -p test_phase4_retrieval.py`.
+```sh
+python3 -I -B run_phase4.py memory --offline
+python3 -I -B run_phase4.py controls --offline
+python3 -I -B run_phase4.py choices --offline
+python3 -I -B run_phase4.py cases --offline
+python3 -I -B run_phase4.py capacity --offline
+python3 -I -B run_phase4.py plan --offline
+python3 -B -m unittest discover -s tests -p test_phase4_plan.py
+```
 
-### C2.37 · Phase 4 · Matched histories and read-only recovery
+See [4A–4D evidence and limitations](Docs/Phase-4.md), [memory comparisons](Docs/Phase-4-Memory.md), [ledger](Docs/Phase-Ledger.md) and [handoff](HANDOFF.md). Select tests according to the affected boundary. The complete Phase 4 suite uses `-p 'test_phase4*.py'`. Tesseract 5 English is optional for the fresh recognition check. The saved receipts work offline without it. The optional standalone rule checks require a cached .NET toolchain and are independent of the Python reports.
 
-See [the two reports and recovery test](Docs/Phase-4.md#recovery-and-reporting). The original unmatched calibration is preserved. New state comparisons require identical eight-input histories.
-
-### C2.36 · Phase 4D · Weather and transfer
-
-Run `python3 -I -B run_phase4.py cases --offline` for the [combined investigator report](Docs/Phase-4.md#weather-and-transfer). The weather cues and paired item opportunities are artificial. The mechanical test receipts are separate.
-
-### C2.35 · Phase 4D · Core checks and rabbit contrast
-
-`python3 -I -B run_phase4.py cases --offline` checks [rule evidence and synthetic cases](Docs/Phase-4.md). The optional `python3 -I -B phase4/check_rules.py --offline --additions` requires a local SDK and cached packages.
-
-### C2.34 · Phase 4C · Controlled choices
-
-Use `python3 -I -B run_phase4.py choices --offline` to inspect the [two synthetic calibrations](Docs/Phase-4.md). Both retain selected keys, ordinary variation and the irrelevant control. Neither dispatches inputs.
-
-### C2.33 · Phase 4B · Controls exposure
-
-Run `python3 -I -B run_phase4.py controls --offline` for [nine Controls V2 questions](Docs/Phase-4.md). Optional fresh recognition uses local Tesseract 5 with English. The saved example works without it.
-
-### C2.32 · Phase 4A · Within-life updates
-
-See the [Phase 4 design](Docs/Phase-4.md). Use the existing Python 3.12 environment with `requirements.txt`. Run `python3 -I -B run_phase4.py memory --offline` for a synthetic delayed contradiction and `python3 -B -m unittest discover -s tests -p 'test_phase4*.py'` for the affected tests. No model, account or game is required.
-
-### C2.31 · Controls V2 integrated for offline Phase 4
-
-The [separate game pin](phase4/game-v1.json) is `6f9349af2`. The [Controls V2 comparison](../../Docs/Controls-and-Look.md) is scripted evidence. Its original and follow-up frames span multiple revisions. Keep their provenance separate. Older grants stay closed.
+Use [Phase 3.5 recovery and reporting](Docs/Phase-4.md#recovery-and-reporting) for every future release. Separate the study permission from its verification level. The historical notes below grant no new access.
 
 ### C2.30 · Phase 3.5 · Offline recovery and reporting
 

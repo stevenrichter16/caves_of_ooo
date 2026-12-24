@@ -12,8 +12,8 @@ from player_sim import player
 from player_sim.controls import KEYS, tap, validate
 from player_sim.storage import digest, require
 
-from . import contract, controls, fixtures
-from .memory import positions
+from . import contract, controls, fixtures, retrieval
+from .memory import COMMON, positions
 from .play import Player
 
 SHUFFLE = 44031
@@ -62,6 +62,51 @@ def order():
             rng.shuffle(labels)
             for label in labels:
                 yield origin, sample, label
+
+
+def windows(life):
+    """One frozen D decision. Vary availability and ranking, never replay model replies.
+
+    C and A restrict availability to the most recent eight of this life. This
+    intervention cannot reconstruct the experiences of a different 8-note player.
+    """
+    base = contract.decision(life, enabled=False)
+    original = life.state
+    require(
+        original.limits == retrieval.ARMS["D"] and original.selection is not None,
+        "need one committed D origin",
+    )
+    now = original.selection
+    require(now.step == life.step, "changed retrieval clock")
+    outputs = {}
+    for name, config in retrieval.ARMS.items():
+        projected = deepcopy(original)
+        projected.limits = retrieval.normalize(config)
+        while len(projected.beliefs) > config.active:
+            m.trim(projected.beliefs, config.active)
+        projected.selection = None
+        if type(projected.limits) is retrieval.Config:
+            cue = now.cue if config.policy == "context" else ()
+            ordered = retrieval.rank(projected, life.step, cue, COMMON)
+            projected.selection = retrieval.Selection(
+                life.step, cue, tuple(r["id"] for r in ordered[: config.recall])
+            )
+        req = contract.with_notes(base, projected)
+        slots = positions(projected)
+        meta = {
+            "source": life.head,
+            "base": base.fingerprint(),
+            "available": sorted(projected.beliefs),
+            "slots": slots,
+            "request": req.fingerprint(),
+            "wire": digest(contract.wire(req)),
+        }
+        outputs[name] = meta, req
+    require(
+        outputs["A"][1] == outputs["B"][1] and outputs["D"][1] == contract.decision(life),
+        "invalid shared history",
+    )
+    return outputs
 
 
 def _variants(scene):
