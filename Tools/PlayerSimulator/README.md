@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.31 · Controls V2 integrated for offline Phase 4
+
+The [separate game pin](phase4/game-v1.json) is `6f9349af2`. The [Controls V2 comparison](../../Docs/Controls-and-Look.md) is scripted evidence. Its original and follow-up frames span multiple revisions. Keep their provenance separate. Older grants stay closed.
+
 ### C2.30 · Phase 3.5 · Offline recovery and reporting
 
 **Stopped for review.** Steven accepted the gaps in [Phase 3](Docs/Campaign-2-Finish-B-Results.md). The [Phase 3.5 brief](Docs/Player-Simulator-Checkpointing-and-Recovery.md) applies prospectively. All grants remain closed. Older instructions below are historical.

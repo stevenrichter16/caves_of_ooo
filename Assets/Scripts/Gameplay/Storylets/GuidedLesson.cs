@@ -77,7 +77,14 @@ namespace CavesOfOoo.Core
         }
 
         static Cell Nearest<T>(Entity actor, Func<Entity, bool> eligible) where T : Part
+            => Nearest<T>(actor, eligible, out _);
+
+        // Retain the exact owner and its eligibility predicate for a pending direction.
+        // Checking that one owner must never select a replacement elsewhere in the zone.
+        static Cell Nearest<T>(Entity actor, Func<Entity, bool> eligible, out Func<bool> current) where T : Part
         {
+            current = null;
+            Entity owner = null;
             var zone = actor?.SpatialZone;
             var here = zone?.GetEntityCell(actor);
             Cell best = null;
@@ -88,22 +95,28 @@ namespace CavesOfOoo.Core
                 if (!eligible(item)) continue;
                 foreach (var cell in zone.GetOccupiedCells(item))
                 {
-                    if (!WorldResourceActions.DisclosedGroundOccupant(item, zone, cell)) continue;
+                    if (cell.Level != here.Level || !WorldResourceActions.DisclosedGroundOccupant(item, zone, cell)) continue;
                     int d = Range(here, cell);
-                    if (d < distance) { best = cell; distance = d; }
+                    if (d < distance) { best = cell; owner = item; distance = d; }
                 }
             }
+            if (owner != null)
+                current = () => WorldResourceActions.DisclosedGroundOccupant(owner, zone, best)
+                    && owner.HasPart<T>() && eligible(owner);
             return best;
         }
 
         static int Range(Cell a, Cell b) => Math.Max(Math.Abs(a.X - b.X), Math.Abs(a.Y - b.Y));
         static string Bearing(int dx, int dy) => (dy < 0 ? "north" : dy > 0 ? "south" : "") + (dx < 0 ? "west" : dx > 0 ? "east" : "");
 
-        static LessonStep Approach(Entity actor, Cell cell, string place, string action)
+        static LessonStep Approach(Entity actor, Cell cell, string place, string action, string interactWith = null, Func<bool> current = null)
         {
             var here = actor.SpatialZone.GetEntityCell(actor);
             int distance = Range(here, cell);
-            return new LessonStep(distance <= 1 ? action : "Walk " + Bearing(cell.X - here.X, cell.Y - here.Y) + " to " + place + " (" + distance + " tiles).", cell);
+            if (distance <= 1)
+                return new LessonStep(action, cell, interactWith, place, current);
+            return new LessonStep("Walk " + Bearing(cell.X - here.X, cell.Y - here.Y) + " to " + place + " (" + distance + " tiles).",
+                cell, destination: place);
         }
 
         static LessonStep TravelTo(Entity actor, string destination, string name)
@@ -134,21 +147,18 @@ namespace CavesOfOoo.Core
                 if (actor?.GetIntProperty(SupperProvision.Claimed) > 0)
                     return new LessonStep("Bring another raw ingredient. Hearthbulbs and fresh lake perch can both be cooked.");
                 if (zone?.ZoneID != WorldMap.StartingZoneID) return TravelTo(actor, WorldMap.StartingZoneID, "Sill");
-                var oven = Nearest<OvenSitePart>(actor, e => SupperProvision.IsVillageOven(e, zone));
-                if (oven != null) return Approach(actor, oven, "the village oven", "Use C on the oven. Choose Take a hearthbulb for supper.");
-                // The village oven is a public landmark. Directions tell how to reach it, but its tile is marked only in sight.
-                foreach (var e in zone.GetReadOnlyEntitiesWithPart<OvenSitePart>())
-                    if (SupperProvision.IsVillageOven(e, zone) && zone.GetEntityCell(actor) is Cell here && zone.GetEntityCell(e) is Cell at)
-                        return new LessonStep("Find the village oven " + Bearing(at.X-here.X,at.Y-here.Y) + " of you for a free hearthbulb.");
-                return new LessonStep("Find raw food to cook. Try a hearthbulb from a ripe crop or a fresh lake perch.");
+                var oven = Nearest<OvenSitePart>(actor, e => SupperProvision.IsVillageOven(e, zone), out var ovenCurrent);
+                if (oven != null) return Approach(actor, oven, "the village oven", "Choose Take a hearthbulb for supper.", "the oven", ovenCurrent);
+                // The lesson names the public landmark. Its bearing requires sight.
+                return new LessonStep("Look for the village oven in Sill, or find raw food such as a hearthbulb or a fresh lake perch.");
             }
             string name = InventoryPart.GetUnitDisplayName(food);
             if (zone?.GetEntityCell(actor) != null)
             {
                 foreach (var source in CookingService.StationsBeside(actor, zone))
                     foreach (var cell in zone.GetOccupiedCells(source))
-                        if (WorldResourceActions.DisclosedGroundOccupant(source, zone, cell))
-                            return new LessonStep("Open your pack (I) and choose Inventory. Select " + name + " and choose Cook.", cell);
+                        if (cell.Level == zone.LevelOf(actor) && WorldResourceActions.DisclosedGroundOccupant(source, zone, cell))
+                            return new LessonStep("Open your pack (I) and choose Inventory. Select " + name + " and choose Cook.", cell, destination: "the cooking station");
                 var oven = Nearest<OvenSitePart>(actor, e => e.GetPart<OvenSitePart>().WorkingSite(zone) != null);
                 var fire = Nearest<CampfirePart>(actor, CookingService.HasCookingHeat);
                 var here = zone.GetEntityCell(actor);
@@ -162,7 +172,7 @@ namespace CavesOfOoo.Core
         {
             var zone = actor?.SpatialZone;
             var fire = Nearest<CampfirePart>(actor, e => e.GetPart<PhysicsPart>()?.Takeable == false
-                && !PackableFixturePart.IsInertKit(e) && (e.GetPart<CampfirePart>().AllowRest || e.HasPart<HearthRestPart>()));
+                && !PackableFixturePart.IsInertKit(e) && (e.GetPart<CampfirePart>().AllowRest || e.HasPart<HearthRestPart>()), out var fireCurrent);
             if (fire == null) return new LessonStep("Find a campfire, or use C on an empty tile to build one. Bring salvaged timber and a lit torch, flint striker, or nearby flame to start your fire.");
             if (Range(zone.GetEntityCell(actor),fire)<=1)
             {
@@ -181,7 +191,7 @@ namespace CavesOfOoo.Core
                             var stoke = stove.Actions.FirstOrDefault(option => option.Command == CampfireWorkActions.StokeCommand && !option.IsDisabled);
                             var light = stove.Actions.FirstOrDefault(option => option.Command == "RelightCookingFire" && !option.IsDisabled);
                             if (stoke != null || light != null)
-                                return new LessonStep("Use C on the hearth and choose " + (stoke ?? light).Display + ".", fire);
+                                return new LessonStep("Choose " + (stoke ?? light).Display + ".", fire, "the hearth", current: fireCurrent);
                             if (!CampfireWorkActions.Hot(source))
                             {
                                 bool hasFuel = item.GetPart<FuelPart>()?.FuelMass > 0 || CampfireWorkActions.TimberCarried(actor) > 0;
@@ -191,11 +201,11 @@ namespace CavesOfOoo.Core
                             return new LessonStep(row.DisabledReason, fire);
                         }
                         if (row.Command == HearthRestPart.RestCommand)
-                            return new LessonStep("Use C on the hearth and choose " + row.Display + ". Resting spends time and fuel.",fire);
+                            return new LessonStep("Choose " + row.Display + ". Resting spends time and fuel.", fire, "the hearth", current: fireCurrent);
                     }
                 }
             }
-            return Approach(actor, fire, "the campfire", "Use C on the campfire and choose Rest. If another object is on top, choose Everything here, then campfire.");
+            return Approach(actor, fire, "the campfire", "Choose Rest. If another object is on top, choose Everything here, then campfire.", "the campfire", fireCurrent);
         }
 
         internal static bool KnowsHoe(Entity actor) => actor?.GetPart<RecipeKnowledgePart>()?.Knows(PreparationRecipeService.WoodenHoeRecipe) == true;
@@ -216,8 +226,8 @@ namespace CavesOfOoo.Core
                         if (CarriedStorage.UsesCarriedContents(carried) && carried.GetPart<ContainerPart>().Contents.Any(TeachesHoe))
                             return new LessonStep("Take the recipe book out of " + InventoryPart.GetUnitDisplayName(carried) + ". Select the book in your pack and read it.");
                 var loose = Nearest<RecipeBookPart>(actor, item => TeachesHoe(item)
-                    && item.GetPart<RecipeBookPart>().CanReadGround(actor, actor.SpatialZone, requireReach: false));
-                if (loose != null) return Approach(actor, loose, "the recipe book", "Use C on the recipe book and choose Read. If the tile is crowded, choose Everything here, then the book. The book stays on the ground.");
+                    && item.GetPart<RecipeBookPart>().CanReadGround(actor, actor.SpatialZone, requireReach: false), out var bookCurrent);
+                if (loose != null) return Approach(actor, loose, "the recipe book", "Then choose Read. If the tile is crowded, choose Everything here, then the book. The book stays on the ground.", "the recipe book", bookCurrent);
                 return new LessonStep("Find your God Recipe Book. If you stored it, take it back into your pack and read it to learn the hoe recipe.");
             }
             if (pack != null && pack.Objects.Any(item => item.BlueprintName == "SalvagedTimber"
@@ -239,8 +249,8 @@ namespace CavesOfOoo.Core
             var nets = actor?.GetPart<InventoryPart>()?.Objects.Where(item => item.HasPart<CastNetPart>()).ToList();
             if (nets == null || nets.Count == 0)
             {
-                var counter = Nearest<ConversationPart>(actor, e => IsFishingCounter(actor, e));
-                if (counter != null) return Approach(actor, counter, "Tine’s quartermaster", "Talk to the quartermaster. Choose Can I borrow a fishing net? and check the ink price.");
+                var counter = Nearest<ConversationPart>(actor, e => IsFishingCounter(actor, e), out var counterCurrent);
+                if (counter != null) return Approach(actor, counter, "Tine’s quartermaster", "Talk to the quartermaster. Choose Can I borrow a fishing net? and check the ink price.", "the quartermaster", counterCurrent);
                 if (zone?.ZoneID == TineCompositionPlan.ZoneID)
                     return new LessonStep("Find the quartermaster by Tine’s lake to borrow a cast net, or select two knotflax cord in your pack and weave a cast net.");
                 var travel = TravelTo(actor, TineCompositionPlan.ZoneID, "Tine");
@@ -259,7 +269,10 @@ namespace CavesOfOoo.Core
                 if (ready != null)
                 {
                     var target = ready.TargetCells[0];
-                    return new LessonStep("Cast from here. Use C on the marked water and choose " + ready.Display + ".", zone.GetCell(target.x, target.y));
+                    var pool = FishPond.PoolAt(zone, target.x, target.y);
+                    return new LessonStep("Choose " + ready.Display + ". Cast from here.", zone.GetCell(target.x, target.y), "the marked water",
+                        current: () => net.Ready(actor, zone) && WorldResourceActions.DisclosedGroundOccupant(
+                            pool, zone, zone.GetCell(target.x, target.y)));
                 }
                 var blocked = casts.Actions.FirstOrDefault();
                 if (blocked != null) return new LessonStep(blocked.DisabledReason);
@@ -290,8 +303,8 @@ namespace CavesOfOoo.Core
             if (!blade) return new LessonStep("Get a weapon head or blade component. Look for loose components at a smithy or check a merchant’s stock.");
             if (!haft) return new LessonStep("Shape a haft from one salvaged timber in Crafting, or bring a ready-made haft.");
             if (!binding) return new LessonStep("Braid one knotflax cord into a binding in Crafting, or bring a ready-made binding.");
-            var forge=Nearest<ForgePart>(actor, e => !PackableFixturePart.IsInertKit(e) && StationReadiness.Evaluate(e, actor.SpatialZone, "forge", out _));
-            if (forge!=null) return Approach(actor,forge,"the forge","Use C on the forge. Pick a head, haft and binding, then choose Craft with selected items.");
+            var forge=Nearest<ForgePart>(actor, e => !PackableFixturePart.IsInertKit(e) && StationReadiness.Evaluate(e, actor.SpatialZone, "forge", out _), out var forgeCurrent);
+            if (forge!=null) return Approach(actor,forge,"the forge","Pick a head, haft and binding, then choose Craft with selected items.", "the forge", forgeCurrent);
             var unavailable = Nearest<ForgePart>(actor, e => true);
             if (unavailable != null)
             {
@@ -307,9 +320,9 @@ namespace CavesOfOoo.Core
 
         static LessonStep TradeStep(Entity actor)
         {
-            var merchant=Nearest<TraderPart>(actor,e=>!CombatSystem.IsDeathHandled(e) && !TradeSystem.TraderUnableToTrade(e,out _));
+            var merchant=Nearest<TraderPart>(actor,e=>!CombatSystem.IsDeathHandled(e) && !TradeSystem.TraderUnableToTrade(e,out _), out var merchantCurrent);
             return merchant==null ? new LessonStep("Visit a market. Sill has merchants you can talk to about trade.")
-                : Approach(actor,merchant,"the trader","Talk to the trader and choose Trade. Select one item to buy or sell and confirm the quoted price.");
+                : Approach(actor,merchant,"the trader","Talk to the trader and choose Trade. Select one item to buy or sell and confirm the quoted price.", "the trader", merchantCurrent);
         }
 
         static LessonStep FreightStep(Entity actor)
@@ -329,15 +342,15 @@ namespace CavesOfOoo.Core
                     var up = Nearest<StairsUpPart>(actor, e => e.GetProperty(GleanersCellarBuilder.RoleKey) == "stairs");
                     return new LessonStep("Bring the clay back to the loading marker. Stand on the cellar stairs and go up (<).", up);
                 }
-                var crate = Nearest<ContainerPart>(actor, e => e.GetProperty(GleanersCellarBuilder.RoleKey) == "supplies");
-                if (crate != null) return Approach(actor, crate, "the supply crate", "Use C on the supply crate. Open it and take fire clay if any remains.");
+                var crate = Nearest<ContainerPart>(actor, e => e.GetProperty(GleanersCellarBuilder.RoleKey) == "supplies", out var crateCurrent);
+                if (crate != null) return Approach(actor, crate, "the supply crate", "Open it and take fire clay if any remains.", "the supply crate", crateCurrent);
                 var tally = Nearest<ExaminablePart>(actor, e => e.GetProperty(GleanersCellarBuilder.RoleKey) == "notice");
                 return new LessonStep("The cellar tally by the stairs describes two ways to the far supply crate. Check the crate for fire clay.", tally);
             }
             if (zone.ZoneID != GleanersDistrict.SurfaceID) return TravelTo(actor, GleanersDistrict.SurfaceID, "the Gleaners’ district");
             var marker = zone.GetReadOnlyEntitiesWithPart<LocalPorterLedgerPart>().FirstOrDefault(e => e.BlueprintName == "GleanersLoadingMarker");
             if (marker == null) return new LessonStep("There is no clay loading marker in this district. You can choose another lesson.");
-            var post = Nearest<LocalPorterLedgerPart>(actor, e => e == marker);
+            var post = Nearest<LocalPorterLedgerPart>(actor, e => e == marker, out var postCurrent);
             var ledger = marker.GetPart<LocalPorterLedgerPart>();
             if (ledger.Active && ledger.Payer == actor)
             {
@@ -349,6 +362,7 @@ namespace CavesOfOoo.Core
             if (ledger.Active) return new LessonStep("The porter has another job. Check the marker again after delivery.", post);
             var box = ledger.Box;
             if (box == null) return new LessonStep("The loading marker is missing its small lining clay box.", post);
+            bool PileCurrent() => postCurrent() && !ledger.Active && ledger.Box == box && zone.GetEntityCell(box) == post;
             bool onPost = zone.GetEntityCell(box) == post;
             bool carried = actor.GetPart<InventoryPart>()?.Objects.Contains(box) == true;
             if (!onPost && !carried)
@@ -362,7 +376,7 @@ namespace CavesOfOoo.Core
                     return new LessonStep("Bring " + amount + " measures of fire clay or prepared lining clay. To look for fire clay, descend the old supply cellar stairs (>).", stairs);
                 }
                 if (!onPost) return new LessonStep("Set the small lining clay box on the loading marker so you can pack it.", post);
-                return Approach(actor, post, "the loading marker", "Use C on the pile. Choose Everything here, small lining clay box, then Open. Choose Store from pack and add " + amount + " measures of clay. Split larger stacks first.");
+                return Approach(actor, post, "the loading marker", "Choose Everything here, small lining clay box, then Open. Choose Store from pack and add " + amount + " measures of clay. Split larger stacks first.", "the pile", current: PileCurrent);
             }
             if (!onPost) return new LessonStep("Set the packed small lining clay box on the loading marker.", post);
             var here = zone.GetEntityCell(actor);
@@ -377,7 +391,7 @@ namespace CavesOfOoo.Core
             }
             if (Range(here, post) > 1) return Approach(actor, post, "the loading marker", "Stand beside both the marker and the porter.");
             if (ledger.TryLessonQuote(actor, zone, out var quote, out var refusal))
-                return new LessonStep("Use C on the pile. Choose Everything here, clay loading marker, then Hire porter. The fare is " + quote.Fare + " drams.", post);
+                return new LessonStep("Choose Everything here, clay loading marker, then Hire porter. The fare is " + quote.Fare + " drams.", post, "the pile", current: PileCurrent);
             return new LessonStep(refusal ?? "Check the loading marker for a hire quote.", post);
         }
 
@@ -462,10 +476,12 @@ namespace CavesOfOoo.Core
                 {
                     var cell = zone.GetCell(here.X+dx,here.Y+dy);
                     if (cell?.IsVisible != true || !cell.Explored) continue;
-                    if (part.CanPlantAt(zone,cell,true)) return new LessonStep("Use C on the marked bed. Choose the planting action for " + name + ".",cell);
+                    if (part.CanPlantAt(zone,cell,true)) return new LessonStep("Choose the planting action for " + name + ".", cell, "the marked bed",
+                        current: () => WorldResourceActions.Carried(actor, seed, false) && part.CanPlantAt(zone,cell,true));
                     if (toTill == null && hoe != null && FieldworkActions.TillableSoil(actor,zone,cell) != null) toTill=cell;
                 }
-                if (toTill != null) return new LessonStep("Use C on the marked grass and choose Till soil.",toTill);
+                if (toTill != null) return new LessonStep("Choose Till soil.", toTill, "the marked grass",
+                    current: () => FieldworkActions.CanUseHoe(actor, hoe, zone) && FieldworkActions.TillableSoil(actor,zone,toTill) != null);
             }
             return new LessonStep(part.RequireCultivatedSoil ? "Carry a wooden hoe to open grass and till a tile, or visit an existing prepared bed." : "Stand on open, plantable ground with your seed.");
         }
@@ -473,8 +489,26 @@ namespace CavesOfOoo.Core
 
     public readonly struct LessonStep
     {
-        public readonly string Direction;
         public readonly Cell Target;
-        public LessonStep(string direction, Cell target = null) { Direction = direction; Target = target; }
+        // A navigation marker can be a standing place or a landmark. Only an
+        // explicit interaction points to the tile on which to open actions.
+        internal readonly string InteractWith, Destination;
+        internal static bool Disclosed(Cell here, Cell target)
+            => here != null && target is { IsVisible: true, Explored: true }
+                && target.ParentZone == here.ParentZone && target.Level == here.Level;
+
+        internal readonly Func<bool> InteractionCurrent;
+        readonly string _detail;
+        public LessonStep(string direction, Cell target = null, string interactWith = null, string destination = null, Func<bool> current = null)
+        {
+            InteractionCurrent = current;
+            _detail = direction;
+            Target = target;
+            InteractWith = interactWith;
+            Destination = destination ?? interactWith;
+        }
+        public string Direction => Describe("Use C on");
+        internal string Describe(string instruction) =>
+            InteractWith == null ? _detail : instruction + " " + InteractWith + ". " + _detail;
     }
 }

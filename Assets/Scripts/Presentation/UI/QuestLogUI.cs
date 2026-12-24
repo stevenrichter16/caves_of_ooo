@@ -355,7 +355,7 @@ namespace CavesOfOoo.Rendering
 
         private string FooterHint()
         {
-            string hint = NativeGamepadInput.IsConnected
+            string hint = NativeGamepadInput.ShowHints
                 ? "[Y] Quests / Notes / Learn    [LB/RB] pages    [B] close"
                 : "[Tab] Quests / Notes / Learn    [L] Learn    [PgUp/PgDn] pages    [Esc] close";
             return (!NotesVisible && _snapshot.LostCount > 0 ? "[R] renounce lost  " : "") + hint;

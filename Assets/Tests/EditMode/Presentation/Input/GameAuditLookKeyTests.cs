@@ -33,14 +33,14 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(tick, input.TurnManager.TickCount); Assert.AreEqual(energy, input.TurnManager.GetEnergy(Player));
         }
         [TestCase(false)] [TestCase(true)]
-        public void RateLimitedLookPressNeverBecomesDelayedEastMovement(bool limited)
+        public void FreshLookPressBeatsRepeatClockAndNeverBecomesDelayedEastMovement(bool limited)
         {
             var input = Input(); input.MoveRepeatDelay = .12f; Set(input, "_lastMoveTime", limited ? Time.time : -999f);
             int tick = input.TurnManager.TickCount, energy = input.TurnManager.GetEnergy(Player);
             Keys(Key.L); Assert.IsTrue(Keyboard.current.lKey.wasPressedThisFrame); Tick(input);
-            Assert.AreEqual(limited ? "Normal" : "LookMode", Mode(input)); Assert.AreEqual((10, 10), Zone.GetEntityPosition(Player));
+            Assert.AreEqual("LookMode", Mode(input)); Assert.AreEqual((10, 10), Zone.GetEntityPosition(Player));
             AssertHeld(Key.L); Set(input, "_lastMoveTime", -999f); Tick(input);
-            Assert.AreEqual(limited ? "Normal" : "LookMode", Mode(input)); Assert.AreEqual((10, 10), Zone.GetEntityPosition(Player));
+            Assert.AreEqual("LookMode", Mode(input)); Assert.AreEqual((10, 10), Zone.GetEntityPosition(Player));
             Assert.AreEqual(tick, input.TurnManager.TickCount); Assert.AreEqual(energy, input.TurnManager.GetEnergy(Player));
         }
         [Test] public void FreshLookPressOpensCursorWithoutMovingActor()
@@ -83,11 +83,12 @@ namespace CavesOfOoo.Tests
             var input = Input(); Keys(Key.L, Key.RightArrow); Tick(input);
             Assert.AreEqual("LookMode", Mode(input)); Assert.AreEqual((10, 10), Zone.GetEntityPosition(Player));
         }
-        [Test] public void ReleaseAndRepressAfterRateLimitStillOpensLook()
+        [Test] public void ReleaseAndRepressAfterRateLimitStillMovesTheLookCursor()
         {
             var input = Input(); input.MoveRepeatDelay = .12f; Set(input, "_lastMoveTime", Time.time); Press(Key.L, () => Tick(input));
-            Assert.AreEqual("Normal", Mode(input)); Set(input, "_lastMoveTime", -999f); Press(Key.L, () => Tick(input));
-            Assert.AreEqual("LookMode", Mode(input)); Assert.AreEqual((10, 10), Zone.GetEntityPosition(Player));
+            Assert.AreEqual("LookMode", Mode(input)); Set(input, "_lastMoveTime", -999f); Press(Key.L, () => Tick(input));
+            Assert.AreEqual("LookMode", Mode(input)); Assert.AreEqual((11, 10), (Cursor(input).X, Cursor(input).Y));
+            Assert.AreEqual((10, 10), Zone.GetEntityPosition(Player));
         }
     }
 }

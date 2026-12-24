@@ -1,3 +1,7 @@
+# Campaign 2 · C2.31 · Phase 4 game integration
+
+Steven accepted Phase 3.5. The regular main merge preserves both reviewed tips. Use [Controls V2](phase4/game-v1.json) prospectively. Inspect `campaign2/cognition` and its tests before extending the player outside the enrolled source directories. Only offline 4A–D and a proposal are authorized. No live operation. Earlier entries are historical.
+
 # Campaign 2 · C2.30 · Phase 3.5 complete offline
 
 **Stop for Steven’s review.** Steven accepted the partial Phase 3 closeout, including the unresolved comparisons. All grants remain closed. No subsequent study, sign-in, launch, request or cleanup. Preserve recordings, exports, saves, settings and frozen source.

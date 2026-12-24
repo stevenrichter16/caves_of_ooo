@@ -329,3 +329,7 @@ Separate evidence of using an available action from noticing a change or underst
 Preserve the frozen controllers. Derive recovery from existing player, keyboard and usage journals. A selected key may never settle. A failed request may still consume a position. A verified older save shortens only the replay estimate. Keep automatic restoration disabled. Apply the highest relevant validation level and honor all safety stops before considering a local exclusion.
 
 Declare controlled or autonomous work prospectively. Reserve exact matching for registered dependencies. Use the individual exit seal for an early anonymous reading. Keep the full publication, grading and join order for formal findings. Keep the original narrative separate from the blind reviewer and the player.
+
+## C2.31 · A new presentation condition
+
+Use a regular merge and a distinct game pin for Phase 4. Persistent prompts, tracked guidance in Look, revalidation and changed key timing invalidate old assumptions about what disappeared or was consumed. Keep the historical runners unchanged. Treat prior native walkthroughs as scripted observations at their original stages. Require new compatibility evidence before live use.

@@ -1,0 +1,168 @@
+{
+  "branch": "feature/controls-and-look-v2",
+  "base": "f3415adba6b1a32a7f9bb9070f210b518dcb93cd",
+  "unity": "6000.3.4f1",
+  "editMode": {
+    "graphics": true,
+    "filter": "WorldAffordance|InteractionGuideTests|RepairDoorAffordanceTests|CombatIntentRendererTests|QudControllerHotbarHintTests|QudControllerGameplayTests|NativeGamepadInputTests|QuestJournalPagingTests|InteractKey|GameAuditLookKey|InputHandlerLookModeTests|WorldActionMenuPointerTests|GameAuditShortcut|NearbyCrateKeeps|AlphaOnboardingTests|QudControllerHelpTests|NavigationDiscoveryTests|GameAuditLookKey|FiftyClarity|DebugInvincibilityInputTests|AnnouncementUI|AbilityReadersInputTests|InventoryDetailsPresentationTests|ControlsReaderTests|UnderfootWorldActionTests|HotbarRendererTests|ChatCannotFallThrough|PourKeepsItsMnemonic|NativeGamepadInputAdversarialTests|QudControllerChoiceMenuTests|ConnectedInventoryInputTests|WorldLogHistoryInputTests|PauseMenuControllerTests|GameAuditHotbarSelection|HotbarPointerInputTests",
+    "total": 898,
+    "passed": 898,
+    "failed": 0,
+    "skipped": 0,
+    "inconclusive": 0,
+    "passedByFixture": {
+      "AbilityReadersInputTests": 12,
+      "AlphaOnboardingTests": 9,
+      "CellStatusCharacterizationTests": 1,
+      "CombatIntentRendererTests": 22,
+      "ConnectedInventoryInputTests": 12,
+      "ControlsReaderTests": 5,
+      "DebugInvincibilityInputTests": 6,
+      "FiftyClarityAdversarialTests": 14,
+      "FiftyClarityDetailsTests": 28,
+      "FiftyClarityReaderInputTests": 43,
+      "FlatPixelSoddenTravelTests": 2,
+      "GameAuditHotbarSelectionAdversarialTests": 30,
+      "GameAuditHotbarSelectionTests": 13,
+      "GameAuditLookKeyAdversarialTests": 34,
+      "GameAuditLookKeyBenchTests": 5,
+      "GameAuditLookKeyTests": 13,
+      "GameAuditShortcutAdversarialTests": 33,
+      "GameAuditShortcutBenchTests": 8,
+      "GameAuditShortcutTests": 27,
+      "HotbarPointerInputTests": 15,
+      "HotbarRendererTests": 6,
+      "InputHandlerLookModeTests": 5,
+      "InteractKeyPileAndTakeTests": 45,
+      "InteractKeyReturnStateTests": 4,
+      "InteractionGuideTests": 25,
+      "InventoryDetailsPresentationTests": 51,
+      "NativeGamepadInputAdversarialTests": 35,
+      "NativeGamepadInputTests": 69,
+      "NavigationDiscoveryTests": 10,
+      "PauseMenuControllerTests": 19,
+      "QudControllerChoiceMenuTests": 7,
+      "QudControllerGameplayTests": 84,
+      "QudControllerHelpTests": 5,
+      "QudControllerHotbarHintTests": 5,
+      "QuestJournalPagingTests": 19,
+      "RepairDoorAffordanceTests": 12,
+      "UnderfootWorldActionTests": 37,
+      "WorldActionMenuPointerTests": 19,
+      "WorldAffordanceAdversarialTests": 11,
+      "WorldAffordanceHaulingAdversarialTests": 7,
+      "WorldAffordanceHaulingTests": 21,
+      "WorldAffordanceQueryTests": 33,
+      "WorldAffordanceUiTests": 16,
+      "WorldLogHistoryInputTests": 18,
+      "WorldToolRowsInputTests": 3
+    }
+  },
+  "broaderCheck": {
+    "passed": 1338,
+    "total": 1339,
+    "failure": "InventoryLedgerInteractionTests.EveryPortableBlueprintAndStorageOwnerHasAnIcon",
+    "alsoFailsOnBase": true,
+    "missingIcons": [
+      "FreightBox",
+      "HingedTimberDoor",
+      "TimberWallPanel"
+    ]
+  },
+  "standalone": {
+    "platform": "StandaloneOSX",
+    "result": "Succeeded",
+    "errors": 0,
+    "warnings": 4,
+    "walkthrough": "COMPLETE",
+    "frames": {
+      "1280x800": 59,
+      "1024x640": 6
+    },
+    "buildChoice": "Classic",
+    "input": "Unity Input System state events",
+    "stagedWorld": "After the initial new game and help checks, place blueprint objects locally. Use a long name and rain for the small viewport.",
+    "panelComparisons": [
+      {
+        "area": "900x334+20+173",
+        "shots": [
+          "05-chest-C-D",
+          "07-chest-C-Right",
+          "10-chest-L-Enter"
+        ],
+        "identicalPixels": true,
+        "states": [
+          "WorldActionMenuOpen (40, 12) tick=10 energy=1000 Up / Down  Choose   ·   Enter or listed key  Select | Esc  Return to play Chest:64736 hp=14 contents=1 target=64736 selected=OpenContainer rows=o.OpenContainer,a.Break,x.Examine,b.PickCell",
+          "WorldActionMenuOpen (40, 12) tick=10 energy=1000 Up / Down  Choose   ·   Enter or listed key  Select | Esc  Return to play Chest:64736 hp=14 contents=1 target=64736 selected=OpenContainer rows=o.OpenContainer,a.Break,x.Examine,b.PickCell",
+          "WorldActionMenuOpen (40, 12) tick=10 energy=1000 Up / Down  Choose   ·   Enter or listed key  Select | Esc  Return to Look Chest:64736 hp=14 contents=1 target=64736 selected=OpenContainer rows=o.OpenContainer,a.Break,x.Examine,b.PickCell"
+        ]
+      },
+      {
+        "area": "756x246+92+217",
+        "shots": [
+          "06-open-C-D",
+          "08-open-C-Right",
+          "11-open-L-Enter"
+        ],
+        "identicalPixels": true,
+        "states": [
+          "PickupOpen (40, 12) tick=10 energy=1000  |  Chest:64736 hp=14 contents=1",
+          "PickupOpen (40, 12) tick=10 energy=1000  |  Chest:64736 hp=14 contents=1",
+          "PickupOpen (40, 12) tick=10 energy=1000  |  Chest:64736 hp=14 contents=1"
+        ]
+      },
+      {
+        "area": "900x230+20+225",
+        "shots": [
+          "13-NPC-C-D",
+          "15-NPC-L-Enter"
+        ],
+        "identicalPixels": true,
+        "states": [
+          "WorldActionMenuOpen (40, 12) tick=10 energy=1000 Up / Down  Choose   ·   Enter or listed key  Select | Esc  Return to play Villager:64738 hp= contents= target=64738 selected=Chat rows=c.Chat,x.Examine,a.PickCell",
+          "WorldActionMenuOpen (40, 12) tick=10 energy=1000 Up / Down  Choose   ·   Enter or listed key  Select | Esc  Return to Look Villager:64738 hp= contents= target=64738 selected=Chat rows=c.Chat,x.Examine,a.PickCell"
+        ]
+      },
+      {
+        "area": "900x228+20+226",
+        "shots": [
+          "19-plant-C-Right",
+          "21-plant-L-Enter"
+        ],
+        "identicalPixels": true,
+        "states": [
+          "WorldActionMenuOpen (40, 12) tick=10 energy=1000 Up / Down  Choose   ·   Enter or listed key  Select | Esc  Return to play MendleafPlant:64742 hp= contents= target=64742 selected=Harvest rows=h.Harvest,x.Examine,a.PickCell",
+          "WorldActionMenuOpen (40, 12) tick=10 energy=1000 Up / Down  Choose   ·   Enter or listed key  Select | Esc  Return to Look MendleafPlant:64742 hp= contents= target=64742 selected=Harvest rows=h.Harvest,x.Examine,a.PickCell"
+        ]
+      },
+      {
+        "area": "900x310+20+185",
+        "shots": [
+          "23-underfoot-C",
+          "24-underfoot-L"
+        ],
+        "identicalPixels": true,
+        "states": [
+          "WorldActionMenuOpen (40, 12) tick=10 energy=1000 Up / Down  Choose   ·   Enter or listed key  Select | Esc  Return to play Chest:64743 hp=14 contents=1 target=64743 selected=OpenContainer rows=o.OpenContainer,a.Break,x.Examine,b.ToolGroup|plant a seed here,c.PickCell",
+          "WorldActionMenuOpen (40, 12) tick=10 energy=1000 Up / Down  Choose   ·   Enter or listed key  Select | Esc  Return to Look Chest:64743 hp=14 contents=1 target=64743 selected=OpenContainer rows=o.OpenContainer,a.Break,x.Examine,b.ToolGroup|plant a seed here,c.PickCell"
+        ]
+      }
+    ]
+  },
+  "finalReaderCheck": {
+    "total": 64,
+    "passed": 64,
+    "failed": 0,
+    "skipped": 0,
+    "inconclusive": 0,
+    "scope": "After matching Activate and grouping the mouse page. Overlaps the earlier focused selection.",
+    "passedByFixture": {
+      "AlphaOnboardingTests": 9,
+      "ControlsReaderTests": 5,
+      "FiftyClarityDetailsTests": 1,
+      "GameAuditLookKeyAdversarialTests": 34,
+      "NavigationDiscoveryTests": 10,
+      "QudControllerHelpTests": 5
+    }
+  }
+}

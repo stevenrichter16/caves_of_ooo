@@ -22,7 +22,7 @@ namespace CavesOfOoo.Rendering
             int count = Mathf.Min(10, _throwPopup.Options.Count);
             _throwLedger ??= LedgerModalView.Create(transform, "ThrowLedger");
             _throwLedger.Begin(WorldActionMenuUI.PopupCamera, width, 128 + Mathf.Max(1, count) * step);
-            _throwLedger.Card(_throwPopup.Title ?? "Throw", NativeGamepadInput.IsConnected ? "A Select    B Back" : "Enter Select    Esc Back");
+            _throwLedger.Card(_throwPopup.Title ?? "Throw", NativeGamepadInput.ShowHints ? "A Select    B Back" : "Enter Select    Esc Back");
             _throwLedgerRows.Clear();
             if (count == 0) _throwLedger.Label(new Rect(28, 74, width - 56, 34), "No actions available", LMuted);
             for (int i = 0; i < count && _throwPopup.ScrollOffset + i < _throwPopup.Options.Count; i++)
@@ -41,10 +41,10 @@ namespace CavesOfOoo.Rendering
         {
             _attackLedger ??= LedgerModalView.Create(transform, "AttackConfirmationLedger");
             _attackLedger.Begin(WorldActionMenuUI.PopupCamera, 624, 231);
-            _attackLedger.Card("Confirm attack", NativeGamepadInput.IsConnected ? "A Attack    B Cancel" : "Y Attack    N or Esc Cancel");
+            _attackLedger.Card("Confirm attack", NativeGamepadInput.ShowHints ? "A Attack    B Cancel" : "Y Attack    N or Esc Cancel");
             _attackLedger.Label(new Rect(24, 74, 576, 47), AttackQuestion(target), LInk, 22, fit: true);
-            _attackLedger.Row(CancelAttackRow, "Cancel", false, NativeGamepadInput.IsConnected ? "B" : "N");
-            _attackLedger.Row(ConfirmAttackRow, "Attack", false, NativeGamepadInput.IsConnected ? "A" : "Y");
+            _attackLedger.Row(CancelAttackRow, "Cancel", false, NativeGamepadInput.ShowHints ? "B" : "N");
+            _attackLedger.Row(ConfirmAttackRow, "Attack", false, NativeGamepadInput.ShowHints ? "A" : "Y");
             _attackLedger.End();
         }
 

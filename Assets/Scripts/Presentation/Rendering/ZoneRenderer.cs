@@ -140,6 +140,7 @@ namespace CavesOfOoo.Rendering
         private CombatIntentRenderer _combatIntentRenderer;
         private InputHandler _affordanceInput;
         private WorldAffordance? _worldAffordance;
+        private WorldGuide _worldGuide;
 
         private GameplaySidebarRenderer _sidebarRenderer;
         private GameplayHotbarRenderer _hotbarRenderer;
@@ -2087,7 +2088,7 @@ namespace CavesOfOoo.Rendering
                                 ? SidebarStateBuilder.BuildAdjacentFocus(PlayerEntity, CurrentZone, _worldCursorState)
                                 : null),
                     showThoughts: ShowThoughtLog);
-                _sidebarRenderer?.Render(snapshot, sidebarCamera, SidebarWidthChars, flashActive, flashT, SidebarTextFormatter.FormatActionHint(_worldAffordance, NativeGamepadInput.IsConnected));
+                _sidebarRenderer?.Render(snapshot, sidebarCamera, SidebarWidthChars, flashActive, flashT, CurrentActionHint());
             }
         }
 
@@ -2103,7 +2104,7 @@ namespace CavesOfOoo.Rendering
                 }
 
                 HotbarSnapshot snapshot = HotbarStateBuilder.Build(PlayerEntity, _selectedHotbarSlot, _pendingHotbarAbility);
-                _hotbarRenderer?.Render(snapshot, hotbarCamera);
+                _hotbarRenderer?.RenderWithGuide(snapshot, hotbarCamera, _worldGuide);
             }
         }
 
@@ -2234,12 +2235,39 @@ namespace CavesOfOoo.Rendering
         public void ClearAffordanceInput(InputHandler input)
         { if (_affordanceInput == input) { _affordanceInput = null; ClearWorldAffordance(); } }
         private void ClearWorldAffordance()
-        { _worldAffordance = null; _nearbyCues?.Clear(); _combatIntentRenderer?.Clear(); }
+        { _worldGuide = default; _worldAffordance = null; _nearbyCues?.Clear(); _combatIntentRenderer?.Clear(); }
+        private string _lastHintName, _lastHintText;
+        private int _lastHintDirection, _lastHintVerb;
+        private string _lastHarvestLabel;
+        private bool _lastHintController;
+
+        private string CurrentActionHint()
+        {
+            if (!_worldAffordance.HasValue) return null;
+            var cue = _worldAffordance.Value;
+            // Look already names its subject. In play Focus otherwise describes
+            // the player's tile, so explicitly identify the nearby opportunity.
+            string name = cue.Direction == 9 ? null : cue.Target.GetDisplayName(false);
+            bool pad = NativeGamepadInput.ShowHints;
+            if (_lastHintText != null && name == _lastHintName && cue.Direction == _lastHintDirection
+                && cue.VerbIndex == _lastHintVerb && cue.HarvestLabel == _lastHarvestLabel && pad == _lastHintController)
+                return _lastHintText;
+            _lastHintName = name;
+            _lastHintDirection = cue.Direction;
+            _lastHintVerb = cue.VerbIndex;
+            _lastHarvestLabel = cue.HarvestLabel;
+            _lastHintController = pad;
+            string hint = SidebarTextFormatter.FormatActionHint(cue, pad);
+            return _lastHintText = name == null ? hint
+                : HudHotbarPresentation.Fit(name, 3 * (SidebarWidthChars - 3)) + "\n" + hint;
+        }
+
         private void RefreshWorldAffordance()
         {
             // Sidebar hints never reserve a tile or suppress its silhouette.
-            _worldAffordance = _affordanceInput != null && _affordanceInput.ZoneRenderer == this
-                ? _affordanceInput.QueryWorldAffordance(CurrentZone, PlayerEntity) : null;
+            bool bound = _affordanceInput != null && _affordanceInput.ZoneRenderer == this;
+            _worldAffordance = bound ? _affordanceInput.QueryWorldAffordance(CurrentZone, PlayerEntity) : null;
+            _worldGuide = bound ? _affordanceInput.QueryWorldGuide(CurrentZone, PlayerEntity) : default;
             if (FlatPixelModeActive && _affordanceInput != null && _affordanceInput.ZoneRenderer == this
                 && _affordanceInput.WorldActionMenuUI != null && _affordanceInput.CanShowCombatIntent(CurrentZone,PlayerEntity))
                 _nearbyCues?.Refresh(PlayerEntity,CurrentZone);

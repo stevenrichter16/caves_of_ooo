@@ -440,7 +440,7 @@ namespace CavesOfOoo.Rendering
             if (subject == null || string.IsNullOrWhiteSpace(decision))
             {
                 string text = _inventorySearchActive ? "Search the pack, then select an item to inspect it."
-                    : _panel == PANEL_EQUIPMENT ? "Select equipment to inspect it. " + (NativeGamepadInput.IsConnected ? "A" : "Enter") + " chooses an item for the selected body slot."
+                    : _panel == PANEL_EQUIPMENT ? "Select equipment to inspect it. " + (NativeGamepadInput.ShowHints ? "A" : "Enter") + " chooses an item for the selected body slot."
                     : "Select a carried item to see its uses and current condition.";
                 LLabel(new Rect(372, 506, 860, 96), SkillScreenText.Fit(text, 86, 4), LMuted, 20);
                 return;
@@ -464,14 +464,14 @@ namespace CavesOfOoo.Rendering
                 LLabel(new Rect(384, 522, 36, 48), document.Glyph.Value.ToString(), QudColorParser.Parse(document.GlyphColor), 44);
             var details = new Rect(1066, 670, 174, 26);
             LFrame(details, LBorder, LBackground);
-            LLabel(new Rect(details.x + 8, details.y + 4, details.width - 16, 18), NativeGamepadInput.IsConnected ? "LT+RT Full details" : "F1 Full details", LMuted, 16);
+            LLabel(new Rect(details.x + 8, details.y + 4, details.width - 16, 18), NativeGamepadInput.ShowHints ? "LT+RT Full details" : "F1 Full details", LMuted, 16);
             LHit(details, LedgerHitKind.Details);
         }
 
         void RenderLedgerFooter()
         {
             LBox(new Rect(24, 740, 1232, 1), LBorder);
-            bool pad = NativeGamepadInput.IsConnected;
+            bool pad = NativeGamepadInput.ShowHints;
             string hint;
             if (_loadoutNameEditing) hint = "Type a name, or keep the default   Enter / A: save   Esc / B: cancel";
             else if (_inventorySearchActive) hint = "Type to filter   Enter: accept   Esc: clear search";

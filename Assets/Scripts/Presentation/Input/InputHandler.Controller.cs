@@ -134,7 +134,7 @@ namespace CavesOfOoo.Rendering
                 case GamepadCommand.AttackNearest: ControllerAttackNearest(); break;
                 case GamepadCommand.Throw: OpenControllerThrow(); break;
                 case GamepadCommand.Fire:
-                    MessageLog.Add("Missile weapons are not implemented yet. X uses your selected ability; LT + RB throws an item."); break;
+                    MessageLog.Add("RB fire is unavailable. LT + RB chooses a throw. On keyboard, V chooses slingshot ammo."); break;
                 case GamepadCommand.Reload:
                 case GamepadCommand.ReplaceCell:
                     MessageLog.Add("There is no reloadable missile weapon or energy-cell slot in this build."); break;

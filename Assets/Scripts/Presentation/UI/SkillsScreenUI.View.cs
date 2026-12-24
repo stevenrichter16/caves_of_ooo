@@ -74,7 +74,7 @@ namespace CavesOfOoo.Rendering
         void Render()
         {
             if(!IsOpen || hidden)return;
-            EnsureView();RenderCount++;lastController=NativeGamepadInput.IsConnected;
+            EnsureView();RenderCount++;lastController=NativeGamepadInput.ShowHints;
             imageUsed=labelUsed=0;hits.Clear();
             Label(new Rect(24,22,470,32),"SKILLS / FIELD MANUAL",Gold,28);
             Label(new Rect(24,61,750,20),"Know your tools. Choose what you become.",Muted,18);

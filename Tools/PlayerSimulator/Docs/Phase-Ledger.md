@@ -1,3 +1,9 @@
+# Campaign 2 · C2.31 · Phase 4 game integration
+
+Fetched the matching simulator `099bfdc1efb2efbe0cf37ad9a64dc6f5bb527233` and main `6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8`. Nine new game commits since `e7eeaf9f8`. Clean two-parent merge. Before adding the new pin and documentation, the entire simulator matched its reviewed parent and everything else matched main. Both the initial Controls V2 and final competing-suggestion fix are ancestors.
+
+**Source integration passed.** Decoded 78 committed PNGs (72 at 1280 × 800, six at 1024 × 640, including 17 reader pages). All five recorded panel comparisons matched on RGB. Prior Unity results belong to the game author. No fresh build, enrollment, game or model. Use [the new baseline](../phase4/game-v1.json) only for Phase 4. Older reviews and pins remain unchanged.
+
 # Campaign 2 · C2.30 · Phase 3.5 complete offline
 
 Steven accepted partial Phase 3 completion and authorized only the [checkpointing and reporting brief](Player-Simulator-Checkpointing-and-Recovery.md) at `43f768e7df856aef9349b2b31ff6a6d641f5cfc6`. Verified predecessor on `origin/feature/player-simulator` at `64964fa8048a03f6768e83de6de1113b18604979`. No old study was opened. Zero Unity operations, model requests, account access or spending.

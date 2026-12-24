@@ -68,14 +68,16 @@ namespace CavesOfOoo.Rendering
             }
         }
 
-        public void Render(HotbarSnapshot snapshot, Camera camera)
+        public void Render(HotbarSnapshot snapshot, Camera camera) => RenderWithGuide(snapshot, camera, default);
+
+        internal void RenderWithGuide(HotbarSnapshot snapshot, Camera camera, WorldGuide guide)
         {
             using (PerformanceMarkers.Ui.HotbarRender.Auto())
             {
                 if (_ledgerView != null)
                 {
                     if (_needsInitialClear) Clear();
-                    if (_ledgerView.Render(snapshot, camera)) PerformanceDiagnostics.RecordHotbarRender();
+                    if (_ledgerView.Render(snapshot, camera, guide)) PerformanceDiagnostics.RecordHotbarRender();
                     return;
                 }
 
@@ -87,14 +89,15 @@ namespace CavesOfOoo.Rendering
                 }
 
                 string title = snapshot?.Title ?? "GRIMOIRES";
-                string summary = snapshot?.SummaryText ?? string.Empty;
+                string summary = guide.GridSummary ?? snapshot?.SummaryText ?? string.Empty;
                 string hint = snapshot?.HintText ?? string.Empty;
                 // Device guidance is presentation state, independent of the cached
                 // gameplay snapshot. Resolve it before comparing retained text.
-                if (snapshot != null && NativeGamepadInput.IsConnected)
+                if (snapshot != null && NativeGamepadInput.ShowHints)
                     hint = snapshot.IsTargeting
                         ? "[LS] direction  [A/RT] confirm  [B] cancel"
                         : "[D-pad L/R] cycle  [X] cast";
+                hint = guide.Keys ?? hint;
                 IReadOnlyList<HotbarSlotSnapshot> slots = snapshot?.Slots;
                 int slotCount = Mathf.Min(GameplayHotbarLayout.SlotCount, slots?.Count ?? 0);
                 bool layoutChanged = !Mathf.Approximately(_lastAspect, camera.aspect);
@@ -118,13 +121,16 @@ namespace CavesOfOoo.Rendering
                 if (headerChanged || summaryChanged)
                 {
                     if (!firstPaint) ClearRow(GameplayHotbarLayout.GridHeight - 1);
-                    int hintWidth = Mathf.Min(hint.Length, GameplayHotbarLayout.GridWidth - 24);
+                    // The pixel font has a vertical rule but no middle dot.
+                    string keys = hint.Replace('·', '|');
+                    int hintWidth = Mathf.Min(keys.Length, GameplayHotbarLayout.GridWidth - (guide.Keys == null ? 24 : 16));
                     int detailWidth = GameplayHotbarLayout.GridWidth - hintWidth - 4;
                     DrawText(1, GameplayHotbarLayout.GridHeight - 1,
-                        HudHotbarPresentation.Fit(string.IsNullOrEmpty(summary) ? title : summary, detailWidth),
+                        HudHotbarPresentation.Fit(guide.GridSummary == null && string.IsNullOrEmpty(summary)
+                            ? title : summary.Replace('·', '|'), detailWidth),
                         QudColorParser.White, detailWidth);
                     DrawRightAligned(GameplayHotbarLayout.GridWidth - 2, GameplayHotbarLayout.GridHeight - 1,
-                        hint, QudColorParser.Gray, hintWidth);
+                        keys, QudColorParser.Gray, hintWidth);
                 }
                 if (slotsChanged)
                 {

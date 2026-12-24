@@ -54,8 +54,23 @@ namespace CavesOfOoo.Tests
                 "boot text must be glanceable, not a wall");
             string all = string.Join(" ", lines).ToLowerInvariant();
             StringAssert.Contains("f1", all, "must point at the full help");
+            StringAssert.Contains("c then", all);
+            StringAssert.Contains("l", all);
+            StringAssert.Contains("enter", all);
+            StringAssert.DoesNotContain("[c] talk", all);
             StringAssert.Contains("quest", all,
                 "the call-to-adventure: tell the player where goals live");
+        }
+
+        [Test]
+        public void ReaderLeadsWithBothRoutesAndSeparatesLocalCommands()
+        {
+            string text = ControlsReference.BuildReaderText();
+            StringAssert.Contains("C then", text.Substring(0, 350));
+            StringAssert.Contains("Look", text.Substring(0, 350));
+            StringAssert.Contains("Enter", text.Substring(0, 350));
+            foreach (var token in new[] { "southwest", "numpad 5", "thoughts", "faction", "learn", "chest", "slash", "take all", "recenter" })
+                StringAssert.Contains(token, text.ToLowerInvariant());
         }
 
         // ── Pause menu: 4 items, Esc alias ───────────────────────

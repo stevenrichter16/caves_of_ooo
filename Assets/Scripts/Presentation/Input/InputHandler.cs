@@ -97,6 +97,7 @@ namespace CavesOfOoo.Rendering
         public float WaitHoldDelay = 0.1f;
 
         private float _lastMoveTime;
+        private readonly List<KeyCode> _heldInteractionKeys = new List<KeyCode>();
         // A menu shortcut such as S (sleep) must be released before the
         // same held key can become ordinary movement after the menu closes.
         private KeyCode _worldActionKeyToRelease = KeyCode.None;
@@ -430,12 +431,10 @@ namespace CavesOfOoo.Rendering
         /// <summary>Current menu opportunity only. No action gathering, input or simulation mutation.</summary>
         public WorldAffordance? QueryWorldAffordance(Zone zone, Entity actor)
         {
-            if (!isActiveAndEnabled || actor != PlayerEntity || zone != CurrentZone || WorldActionMenuUI == null
-                || TurnManager == null || !TurnManager.WaitingForInput || TurnManager.CurrentActor != actor
-                || _bootMenuController.IsActive || _buildMenuController.IsOpen || _deathScreenController.IsActive || SpellFxSettingsPanel.IsOpen
-                || (ZoneRenderer != null && ZoneRenderer.Paused)) return null;
+            if (!CanGuideWorldInput(zone, actor) || WorldActionMenuUI == null) return null;
             if (_inputState == InputState.Normal) return WorldAffordanceQuery.Find(actor, zone, false, 0, 0);
-            if (_inputState == InputState.LookMode && _worldCursorState.Active && _worldCursorState.Zone == zone)
+            if (_inputState == InputState.LookMode && _worldCursorState.Active && _worldCursorState.Zone == zone
+                && _worldCursorState.FocusCell(actor)?.Level == zone.LevelOf(actor))
                 return WorldAffordanceQuery.Find(actor, zone, true, _worldCursorState.X, _worldCursorState.Y);
             return null;
         }
@@ -472,12 +471,46 @@ namespace CavesOfOoo.Rendering
         {
             RefreshControllerSession();
             NativeGamepadInput.SetContext(ControllerContext());
+            NativeGamepadInput.ObserveHintDevice();
+            for (int i = _heldInteractionKeys.Count - 1; i >= 0; i--)
+            {
+                var key = _heldInteractionKeys[i];
+                if (!InputHelper.GetKeyboardKey(key) || InputHelper.GetKeyboardKeyDown(key))
+                    _heldInteractionKeys.RemoveAt(i);
+            }
+            var previous = _inputState;
             try { UpdateInput(); }
             finally
             {
                 NativeGamepadInput.SetContext(ControllerContext());
+                if (_inputState != InputState.AwaitingTalkDirection)
+                {
+                    _interactionSuggestion = null;
+                    _lessonSuggestion = null;
+                }
+                // A direction or Period still down on return belongs to the menu or cursor.
+                // Keep accepting fresh commands while waiting for that hold to end.
+                if (previous != _inputState && TravelRepeatKeyHeldOnExit(previous))
+                    InputHelper.CaptureHeldKeys(_heldInteractionKeys);
                 RefreshControllerDirectionCue();
             }
+        }
+
+        private static bool TravelRepeatKeyHeldOnExit(InputState previous)
+            => (previous is InputState.AwaitingTalkDirection or InputState.WorldActionMenuOpen
+                or InputState.QuestLogOpen or InputState.LookMode) && TravelRepeatKeyHeld();
+
+        // Only keyboard edges in these flows may pass the movement clock. The handlers
+        // still own priority, release guards and all costs. Do not advance auto-travel early.
+        private bool FreshInteractionInput()
+        {
+            if (_inputState == InputState.Normal)
+                return _stairPath == null && _controllerTravel == ControllerTravelMode.None
+                    && (InputHelper.GetKeyboardKeyDown(KeyCode.C) || InputHelper.GetKeyboardKeyDown(KeyCode.Q)
+                        || InputHelper.GetKeyboardKeyDown(KeyCode.L));
+
+            return (_inputState is InputState.AwaitingTalkDirection or InputState.WorldActionMenuOpen or InputState.QuestLogOpen)
+                && InputHelper.KeyboardPressedThisFrame();
         }
 
         private void UpdateInput()
@@ -732,7 +765,8 @@ namespace CavesOfOoo.Rendering
                 bool waitShiftHeld = InputHelper.GetKey(KeyCode.LeftShift)
                     || InputHelper.GetKey(KeyCode.RightShift);
                 if (!waitShiftHeld
-                    && (InputHelper.GetKey(KeyCode.Period) || InputHelper.GetKey(KeyCode.Keypad5))
+                    && ((InputHelper.GetKey(KeyCode.Period) && !_heldInteractionKeys.Contains(KeyCode.Period))
+                        || (InputHelper.GetKey(KeyCode.Keypad5) && !_heldInteractionKeys.Contains(KeyCode.Keypad5)))
                     && Time.time - _lastWaitTime >= WaitHoldDelay)
                 {
                     WaitOneTurn();
@@ -743,8 +777,8 @@ namespace CavesOfOoo.Rendering
             }
 
             // Rate limit
-            if (Time.time - _lastMoveTime < MoveRepeatDelay)
-                return;
+            bool repeatPending = Time.time - _lastMoveTime < MoveRepeatDelay;
+            if (repeatPending && !FreshInteractionInput()) return;
 
             if (_controllerTravel != ControllerTravelMode.None && _inputState == InputState.Normal)
             {
@@ -996,15 +1030,11 @@ namespace CavesOfOoo.Rendering
                 }
             }
 
-            // Interact with an adjacent entity (C key + direction).
-            // Dispatches by what's in the target cell:
-            //   - ConversationPart  → talk to NPC
-            //   - ContainerPart     → open chest/container
-            //   - neither           → friendly "nothing there" log
+            // Snapshot only the displayed opportunity. Input still accepts every bearing.
             if (InputHelper.GetKeyDown(KeyCode.C))
             {
+                CaptureInteractionSuggestion();
                 _inputState = InputState.AwaitingTalkDirection;
-                MessageLog.Add("Interact — choose a direction, or . for underfoot.");
                 _lastMoveTime = Time.time;
                 return;
             }
@@ -1012,6 +1042,7 @@ namespace CavesOfOoo.Rendering
             int dx = 0, dy = 0;
 
             // Check movement keys
+            if (repeatPending) return;
             if (GetMoveInput(out dx, out dy))
             {
                 ExecuteMovementStep(dx, dy);
@@ -4381,7 +4412,7 @@ namespace CavesOfOoo.Rendering
             _pendingAbility = ability;
             _inputState = InputState.AwaitingDirection;
             SyncHotbarState();
-            MessageLog.Add(GetAbilityDisplayName(ability) + (NativeGamepadInput.IsConnected
+            MessageLog.Add(GetAbilityDisplayName(ability) + (NativeGamepadInput.ShowHints
                 ? " - aim, then confirm." : " - press a direction to cast."));
         }
 
@@ -4803,7 +4834,7 @@ namespace CavesOfOoo.Rendering
         /// Uses GetKey (held) for movement auto-repeat.
         /// </summary>
         private bool GetMoveInput(out int dx, out int dy)
-            => NativeGamepadInput.TryMoveDirection(out dx, out dy) || GetKeyboardMoveInput(out dx, out dy);
+            => NativeGamepadInput.TryMoveDirection(out dx, out dy) || GetKeyboardMoveInput(out dx, out dy, _heldInteractionKeys);
 
         // Read-only presentation hint. No movement or turn is requested here.
         internal static bool RepeatingTravel => TravelRepeatKeyHeld()
@@ -4813,39 +4844,40 @@ namespace CavesOfOoo.Rendering
             => InputHelper.GetKeyboardKey(KeyCode.Period) || InputHelper.GetKeyboardKey(KeyCode.Keypad5)
                 || GetKeyboardMoveInput(out _, out _);
 
-        private static bool GetKeyboardMoveInput(out int dx, out int dy)
+        private static bool GetKeyboardMoveInput(out int dx, out int dy, List<KeyCode> ignored = null)
         {
+            bool Held(KeyCode key) => InputHelper.GetKeyboardKey(key) && (ignored == null || !ignored.Contains(key));
             dx = 0;
             dy = 0;
 
             // Cardinal directions
             // North (W, Up, Numpad8, vi k)
-            if (InputHelper.GetKeyboardKey(KeyCode.W) || InputHelper.GetKeyboardKey(KeyCode.UpArrow) || InputHelper.GetKeyboardKey(KeyCode.Keypad8) || InputHelper.GetKeyboardKey(KeyCode.K))
+            if (Held(KeyCode.W) || Held(KeyCode.UpArrow) || Held(KeyCode.Keypad8) || Held(KeyCode.K))
             { dy = -1; return true; }
 
             // South (S, Down, Numpad2, vi j)
-            if (InputHelper.GetKeyboardKey(KeyCode.S) || InputHelper.GetKeyboardKey(KeyCode.DownArrow) || InputHelper.GetKeyboardKey(KeyCode.Keypad2) || InputHelper.GetKeyboardKey(KeyCode.J))
+            if (Held(KeyCode.S) || Held(KeyCode.DownArrow) || Held(KeyCode.Keypad2) || Held(KeyCode.J))
             { dy = 1; return true; }
 
             // West (A, Left, Numpad4, vi h)
-            if (InputHelper.GetKeyboardKey(KeyCode.A) || InputHelper.GetKeyboardKey(KeyCode.LeftArrow) || InputHelper.GetKeyboardKey(KeyCode.Keypad4) || InputHelper.GetKeyboardKey(KeyCode.H))
+            if (Held(KeyCode.A) || Held(KeyCode.LeftArrow) || Held(KeyCode.Keypad4) || Held(KeyCode.H))
             { dx = -1; return true; }
 
             // East (D, Right, Numpad6). L belongs to Look in normal play.
-            if (InputHelper.GetKeyboardKey(KeyCode.D) || InputHelper.GetKeyboardKey(KeyCode.RightArrow) || InputHelper.GetKeyboardKey(KeyCode.Keypad6))
+            if (Held(KeyCode.D) || Held(KeyCode.RightArrow) || Held(KeyCode.Keypad6))
             { dx = 1; return true; }
 
             // Diagonals (numpad + vi keys)
-            if (InputHelper.GetKeyboardKey(KeyCode.Keypad7) || InputHelper.GetKeyboardKey(KeyCode.Y))
+            if (Held(KeyCode.Keypad7) || Held(KeyCode.Y))
             { dx = -1; dy = -1; return true; }
 
-            if (InputHelper.GetKeyboardKey(KeyCode.Keypad9) || InputHelper.GetKeyboardKey(KeyCode.U))
+            if (Held(KeyCode.Keypad9) || Held(KeyCode.U))
             { dx = 1; dy = -1; return true; }
 
-            if (InputHelper.GetKeyboardKey(KeyCode.Keypad1) || InputHelper.GetKeyboardKey(KeyCode.B))
+            if (Held(KeyCode.Keypad1) || Held(KeyCode.B))
             { dx = -1; dy = 1; return true; }
 
-            if (InputHelper.GetKeyboardKey(KeyCode.Keypad3) || InputHelper.GetKeyboardKey(KeyCode.N))
+            if (Held(KeyCode.Keypad3) || Held(KeyCode.N))
             { dx = 1; dy = 1; return true; }
 
             return false;
@@ -5144,7 +5176,7 @@ namespace CavesOfOoo.Rendering
             var tilemap = DialogueUI.Tilemap;
             var bgTilemap = DialogueUI.BgTilemap;
 
-            string prompt = AttackQuestion(target) + (NativeGamepadInput.IsConnected ? " (A yes / B no)" : " (y/n)");
+            string prompt = AttackQuestion(target) + (NativeGamepadInput.ShowHints ? " (A yes / B no)" : " (y/n)");
 
             _confirmW = prompt.Length + 4;
             _confirmH = 3;
@@ -5569,7 +5601,7 @@ namespace CavesOfOoo.Rendering
                 return $"Slot [{key}] is empty. Open Abilities with M, choose one and press {key}.";
             }
 
-            return NativeGamepadInput.IsConnected
+            return NativeGamepadInput.ShowHints
                 ? "No ability assigned. Open Abilities, choose one and press Y."
                 : "No ability assigned. Open Abilities with M, choose one and press a number key.";
         }

@@ -23,7 +23,7 @@ namespace CavesOfOoo.Tests
    Assert.AreEqual(keyboard,SidebarTextFormatter.FormatActionHint(q,false));Assert.AreEqual(keyboard,q.Hint);
    Assert.IsNull(SidebarTextFormatter.FormatActionHint(null,true));}}
   [Test]public void NormalAndLookUseRealDifferentMenuKeysWithoutPaying()
-  {using(var f=new Fixture()){f.Core.Row();int ticks=WorldClock.CurrentTick;int energy=f.Input.TurnManager.GetEnergy(f.Core.Player);Assert.AreEqual("C, D: menu / harvest",WorldAffordanceQueryTests.Fixture.Get(f.Query(),"Hint"));var cursor=(WorldCursorState)typeof(InputHandler).GetField("_worldCursorState",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(f.Input);cursor.Activate(WorldCursorMode.Look,f.Core.Zone,11,10,10,10);f.State("LookMode");Assert.AreEqual("Enter: menu / harvest",WorldAffordanceQueryTests.Fixture.Get(f.Query(),"Hint"));Assert.AreEqual(ticks,WorldClock.CurrentTick);Assert.AreEqual(energy,f.Input.TurnManager.GetEnergy(f.Core.Player));}}
+  {using(var f=new Fixture()){f.Core.Row();int ticks=WorldClock.CurrentTick;int energy=f.Input.TurnManager.GetEnergy(f.Core.Player);Assert.AreEqual("C then D for actions / harvest",WorldAffordanceQueryTests.Fixture.Get(f.Query(),"Hint"));var cursor=(WorldCursorState)typeof(InputHandler).GetField("_worldCursorState",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(f.Input);cursor.Activate(WorldCursorMode.Look,f.Core.Zone,11,10,10,10);f.State("LookMode");Assert.AreEqual("Enter for actions / harvest",WorldAffordanceQueryTests.Fixture.Get(f.Query(),"Hint"));Assert.AreEqual(ticks,WorldClock.CurrentTick);Assert.AreEqual(energy,f.Input.TurnManager.GetEnergy(f.Core.Player));}}
   [TestCase("InventoryOpen")][TestCase("WorldActionMenuOpen")][TestCase("AwaitingTalkDirection")][TestCase("WaitingForFxResolution")][TestCase("AnnouncementOpen")]
   public void NonWorldInputStatesShowNoActionCue(string state){using(var f=new Fixture()){f.Core.Row();Assert.NotNull(f.Query());f.State(state);Assert.IsNull(f.Query());}}
   [TestCase("no-menu")][TestCase("not-turn")][TestCase("other-actor")][TestCase("disabled")][TestCase("foreign-zone")]
@@ -42,6 +42,6 @@ namespace CavesOfOoo.Tests
    Assert.IsNull(f.Query());
   }
   [Test]public void HintIsFirstFocusLineAndSharesItsExistingLineBudget()
-  {var m=typeof(SidebarTextFormatter).GetMethod("FormatFocus",new[]{typeof(LookSnapshot),typeof(int),typeof(int),typeof(string)});Assert.NotNull(m,"Missing bounded focus hint layout");var snapshot=new LookSnapshot(1,1,"row","",new[]{"detail"},null,null);var lines=(System.Collections.Generic.List<string>)m.Invoke(null,new object[]{snapshot,40,2,"C, .: menu / harvest"});Assert.AreEqual(2,lines.Count);Assert.AreEqual("C, .: menu / harvest",lines[0]);Assert.AreEqual("row",lines[1]);}
+  {var m=typeof(SidebarTextFormatter).GetMethod("FormatFocus",new[]{typeof(LookSnapshot),typeof(int),typeof(int),typeof(string)});Assert.NotNull(m,"Missing bounded focus hint layout");var snapshot=new LookSnapshot(1,1,"row","",new[]{"detail"},null,null);var lines=(System.Collections.Generic.List<string>)m.Invoke(null,new object[]{snapshot,40,2,"C then . for actions / harvest"});Assert.AreEqual(2,lines.Count);Assert.AreEqual("C then . for actions / harvest",lines[0]);Assert.AreEqual("row",lines[1]);}
  }
 }
