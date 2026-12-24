@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.35 · Phase 4D · Core checks and rabbit contrast
+
+`python3 -I -B run_phase4.py cases --offline` checks [rule evidence and synthetic cases](Docs/Phase-4.md). The optional `python3 -I -B phase4/check_rules.py --offline --additions` requires a local SDK and cached packages.
+
 ### C2.34 · Phase 4C · Controlled choices
 
 Use `python3 -I -B run_phase4.py choices --offline` to inspect the [two synthetic calibrations](Docs/Phase-4.md). Both retain selected keys, ordinary variation and the irrelevant control. Neither dispatches inputs.

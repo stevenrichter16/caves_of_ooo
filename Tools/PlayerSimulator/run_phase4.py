@@ -30,7 +30,13 @@ def main():
 
         return comparison.report()
 
+    def discovery_report():
+        from phase4 import discovery
+
+        return discovery.report()
+
     operations = {
+        "cases": discovery_report,
         "memory": fixtures.example,
         "controls": control_report,
         "choices": comparison_report,

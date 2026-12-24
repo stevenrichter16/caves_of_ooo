@@ -345,3 +345,7 @@ Count from the last equivalent cue, include both recent views and check relevant
 ## C2.34 · Phase 4C · Controlled choices
 
 Separate changing an action from understanding. Blind key association passes the earlier rule with unequal prior inputs. Require a matched-history negative control, retain the original rule, report single-choice sensitivity and avoid promoting an artificial response pattern to a player result.
+
+## C2.35 · Phase 4D · Core checks and rabbit contrast
+
+Use the actual gameplay core and test-only partial fixtures in a disposable standalone runner. Never derive a player claim from a private branch or assertion. Preserve the distinction between a mechanical effect, its visible evidence and the player's interpretation.

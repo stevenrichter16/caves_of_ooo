@@ -32,7 +32,8 @@ COMMON = m.WORDS | m.vocabulary(
     "stayed moved moves move near far left right up down side first second mode direction directions "
     "change changes seem seems more fewer less got goes back go away small large color red green "
     "blue yellow white black light dark icon mark may might could try expected instead did failed "
-    "similar shape symbol message choice number above below together here around effect working"
+    "similar shape symbol message choice number above below together here around effect working "
+    "early late soon already until while once twice across between matter"
 )
 
 

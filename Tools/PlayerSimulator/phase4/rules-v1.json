@@ -1,0 +1,123 @@
+{
+  "baseline": "6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8",
+  "failures": {
+    "CuringRestartsAfterLossAndReturnOfABreeder(1729)": {
+      "message": "  Expected: True\n  But was:  False\n",
+      "source": "TradeFoundingTests.Curing.cs:line 353"
+    },
+    "CuringWithoutADownstreamMarketHasNoInventedBusiness": {
+      "message": "  Expected: False\n  But was:  True\n",
+      "source": "TradeFoundingTests.Curing.cs:line 441"
+    }
+  },
+  "groups": {
+    "CropWateringTests": {
+      "Passed": 11
+    },
+    "NaturalCropRainTests": {
+      "Passed": 13
+    },
+    "Phase4Field": {
+      "Passed": 6
+    },
+    "ThrowableTonicTests": {
+      "Passed": 13
+    },
+    "TradeFoundingTests": {
+      "Failed": 2,
+      "Passed": 26
+    }
+  },
+  "kind": "standalone core with stubs",
+  "passed": [
+    "AShowerWetsOnlyEligibleOutdoorYoungBedsWithoutOverwritingMoreWater",
+    "AutoDropEmberwheatReceivesRainWhenAFreezeMakesThePlayerSkipATurn",
+    "Cast_EmitsOneResolvedRainSequence_PerWateredCell",
+    "Cast_MultipleCrops_AllWatered_DiagCountsThem",
+    "Cast_NoCropsNearby_StillSucceeds_ZeroWateredDiag_NoFx",
+    "Cast_NullZoneOrCell_ReturnsFalse_NoCrash",
+    "Cast_RadiusBoundary_ThreeWatered_FourNot",
+    "Cast_Twice_TopUpNotAdditive",
+    "Cast_TwoCrops_FxScalesPerCell",
+    "Cast_WatersCropInRadius_SetsMoistureAndWetBg",
+    "ConjureRain_RegisteredAsGrimoireSpell_SelfCenteredRadius3",
+    "Content_WateringGrimoire_SecondRead_AlreadyKnown_NoDuplicate",
+    "Content_WateringGrimoire_TeachesConjureRain_OnRead",
+    "CuringAfterASkippedRoundShowsTheNextDayWithoutPromisingWork",
+    "CuringCannotHarvestAtAPendingVisitWithoutTheCurer",
+    "CuringDoesNotCreditASubstitutedPortionWithElapsedTime",
+    "CuringDoesNotCullWhenAPlayerFilledTheBidDuringTheWalk",
+    "CuringFollowsOneAnimalOnePortionAndOneSaleThroughContinue",
+    "CuringGateCountsOnlyVisibleBreedersAndAMatureExtra(11)",
+    "CuringGateCountsOnlyVisibleBreedersAndAMatureExtra(64)",
+    "CuringGateDistinguishesANewKitFromTheEarlierMatureRabbit",
+    "CuringHealthAtTheRackDistinguishesOldWoundsFromTheGenericCeiling",
+    "CuringRackSharesItsActualHangingPortionWithTheWorkersReader",
+    "CuringRejoinsTheExactStepAfterFleeingSeveralTiles(False)",
+    "CuringRejoinsTheExactStepAfterFleeingSeveralTiles(True)",
+    "CuringResidentLeadsOnlyOnTheirOwnUnclutteredRack",
+    "CuringRestartsAfterLossAndReturnOfABreeder(16)",
+    "CuringRestartsAfterLossAndReturnOfABreeder(20)",
+    "CuringRestartsAfterLossAndReturnOfABreeder(6)",
+    "CuringRestartsAfterLossAndReturnOfABreeder(64)",
+    "CuringRollsBackTheAnimalIfTheInventoryCommitIsVetoed",
+    "CuringStopsAtABrokenRackAndResumesWithTheSamePortion",
+    "CuringVisibleLoadSurvivesContinueAndDisappearsOnRemoval",
+    "CuringWorkerShowsTheNightWalkAndOnlyTheRackInSight",
+    "GrowthStartsAfterTheShowerAndTheSameWindowCannotRefillTheBed",
+    "LeavingAndUnloadingKeepsTheRainMarkedBedWithoutASecondRefill",
+    "LightningSplashOnWetGremlinPaysThrowerOnceAfterInterveningBlow",
+    "OnlyTheLocalPlayerTurnCanClaimRain",
+    "Phase4IntactPenHasOtherExplanations(\"blocked\")",
+    "Phase4IntactPenHasOtherExplanations(\"no demand\")",
+    "Phase4IntactPenHasOtherExplanations(\"no job\")",
+    "Phase4LateDeliveryDoesNotUndoHarvest",
+    "Phase4RainOnEmptyOrCrowdedGround(False)",
+    "Phase4RainOnEmptyOrCrowdedGround(True)",
+    "Phase4RealGrainOnGrassAndDuplicateBed",
+    "Phase4SameVisitDeliveredHeldOrPromised",
+    "Phase4UnmodifiedFrostTonic(\"MarlbackScrabbler\",1)",
+    "Phase4UnmodifiedFrostTonic(\"Villager\",1)",
+    "Phase4UnmodifiedFrostTonic(\"Villager\",2)",
+    "ReadsAndDryReturnDoNotClaimPastRainAndOrdinaryWaterStillWorks",
+    "ReplantingAndReloadingTheExactSpentBedCannotClaimTheSameShower",
+    "ShowerPreviewConsecutiveRainCanReachTheSameBedAgain",
+    "ShowerPreviewEveryReplantedCropShowsTheSpentBedWithoutWateringIt",
+    "ShowerPreviewUsesThisWeatherInsteadOfAnOldRainReceipt(\"covered\")",
+    "ShowerPreviewUsesThisWeatherInsteadOfAnOldRainReceipt(\"fair\")",
+    "ShowerPreviewUsesThisWeatherInsteadOfAnOldRainReceipt(\"later shower\")",
+    "ShowerPreviewUsesThisWeatherInsteadOfAnOldRainReceipt(\"wet\")",
+    "ThrownNonTonicItem_HitsWall_LandsAtLastTraversable_NotConsumed",
+    "ThrownNonTonicItem_MissesEmptyCell_LandsOnGroundUnchanged",
+    "ThrownTonic_AoeHitsAllCreatures_RegardlessOfFaction",
+    "ThrownTonic_AoeHits_AllCreaturesInRadius",
+    "ThrownTonic_DirectHit_AdjacentCreatureAlsoReceivesEffect",
+    "ThrownTonic_DirectHit_CreatureOutsideRadius_DoesNotReceiveEffect",
+    "ThrownTonic_DirectHit_TonicConsumed_VictimReceivesEffect",
+    "ThrownTonic_HitsWall_ShattersAtLastTraversable_ItemNotOnGround",
+    "ThrownTonic_MissCellWithCreature_AppliesEffect",
+    "ThrownTonic_MissToEmptyArea_LogsShatter_AndStillConsumes",
+    "ThrownTonic_MissToEmptyCell_ItemConsumed_NotOnGround",
+    "ThrownTonic_StackOfTonics_StackSurvives_ButShrinks"
+  ],
+  "runtime": "10.0.5",
+  "sdk": "10.0.105",
+  "source": {
+    "Assets/Resources/Content/Blueprints/Objects.json": "08045ada89c457e214b2310561477fcc4c89431c3d730f9f4b39e9e66dd14186",
+    "Assets/Scripts/Gameplay/Economy/LocalYieldPart.cs": "2636cdf93b7a8161304d2d75018f47b7a4fc620393ff34307d416fdbc48b475b",
+    "Assets/Scripts/Gameplay/Economy/TendedPenPart.cs": "7fd80226452cedb4d2bd68dd87b305ec26ad75a777837fb2909449ee58576605",
+    "Assets/Scripts/Gameplay/Farming/CropRain.cs": "81055775234d95814e8f172a1cd2e94494bad2e5bac18a0949cf504ff8566a31",
+    "Assets/Scripts/Gameplay/Farming/CropTime.cs": "0227f405a50e8c43b6141cfe76b6be5c02fc7c9eb1b78838e7233623e40cf85f",
+    "Assets/Scripts/Gameplay/Farming/SeedPart.cs": "b081dc6e22d3430f10ff969346822afd129fe117272cf4894fc9dd79b0bfab48",
+    "Assets/Scripts/Gameplay/Inventory/Commands/Disposition/ThrowItemCommand.cs": "88318d49d6c16ee3cc1cd3ef04a376a8cd3953c6f5e88eb6c71eb63eb006afd2",
+    "Assets/Scripts/Gameplay/Skills/Hydromancy_ConjureRain.cs": "460dae53e9d19eeba1c8655960d4c9c9d70b52aeb1e7ac7795b1955b4128da3b",
+    "Assets/Scripts/Gameplay/World/RegionalWeather.cs": "ce9914ac1847048ced16ce9dc4230f682f8256d43e906870cf965965eea97c3a",
+    "Assets/Tests/EditMode/Gameplay/Economy/TradeFoundingTests.Curing.cs": "353652f63fd08b20231237644a9a6687a891bed306101ac19fc85b5b83b1441b",
+    "Assets/Tests/EditMode/Gameplay/Farming/CropWateringTests.cs": "8b3089e2453bc5e57db9071e6c4f8dde7a79c1ab549d0b5dd0d6beb58446eadf",
+    "Assets/Tests/EditMode/Gameplay/Items/ThrowableTonicTests.cs": "17d10b745c258d3d4169406d172cace5274145508dd65f8cd9330e269de8889c",
+    "Assets/Tests/EditMode/Gameplay/World/NaturalCropRainTests.cs": "378bff4664f552faba4b9ad98bb830f08eeb4d3540b8e691d6ff004019896a6e",
+    "Docs/Verification/FirstTenHours/Wicket.md": "9b7d2fc50c4ef9782668abb7f4a5bb218224a6de6c53276c5801b810538dfb56",
+    "Tools/PlayerSimulator/phase4/Mechanics.cs": "9d5e6e1777cd33884b63b096ee14003b4354b42477b42e04e43812a1c2f74db4"
+  },
+  "unity": false
+}

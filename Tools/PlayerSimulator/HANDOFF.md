@@ -1,3 +1,7 @@
+# Campaign 2 · C2.35 · Phase 4D · Core checks and rabbit contrast
+
+Next complete synthetic weather and transfer controls using the saved standalone evidence. Use [the offline cases](Docs/Phase-4.md). No live claims, enrollment or launch. No-market and seed-1729 assumptions unresolved.
+
 # Campaign 2 · C2.34 · Phase 4C · Controlled choices
 
 The two [artificial comparison tables](Docs/Phase-4.md) show a keyboard-history confound. Keep the earlier results. Next exercise causal eligibility, rain and transfer. Plan an independently authorized matched-history study after offline validation.
