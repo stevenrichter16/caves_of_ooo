@@ -54,7 +54,7 @@ namespace CavesOfOoo.Rendering
                     Frames.TryAdd(row.Blueprint, row.Frame);
         }
 
-        static Sprite bedroll;
+        static Sprite bedroll, timberDoor, timberWall;
 
         public static Sprite For(Entity item)
         {
@@ -70,6 +70,16 @@ namespace CavesOfOoo.Rendering
             {
                 if (bedroll == null) bedroll = FlatPixelWildFaunaCatalog.PropIcon("Bedroll");
                 if (bedroll != null) return bedroll;
+            }
+            if (blueprint == "HingedTimberDoor")
+            {
+                if (timberDoor == null) timberDoor = FlatPixelWildFaunaCatalog.PropIcon("MorrowfastSceneProp", "keeper-door|closed");
+                if (timberDoor != null) return timberDoor;
+            }
+            if (blueprint == "TimberWallPanel")
+            {
+                if (timberWall == null) timberWall = FlatPixelWildFaunaCatalog.PropIcon("GantryTimberWall");
+                if (timberWall != null) return timberWall;
             }
             Load();
             if (!Frames.TryGetValue(blueprint ?? "", out int frame) && (!allowFallback || !Frames.TryGetValue(Fallback, out frame)))

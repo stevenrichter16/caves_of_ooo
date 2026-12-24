@@ -122,7 +122,9 @@ SHARED_FRAMES = {
     "BaseChest": "Chest", "PeatWorksStillCase": "CurationConservationCase",
     "RainClaySpoil": "DryClaySpoil", "InkNote": "SealedLetter",
     "IronWashings": "QuarrySweepings", "SillBankGravel": "QuarrySweepings",
-    "WovenFishTrap": "CampFishTrap",
+    "WovenFishTrap": "CampFishTrap", "FreightBox": "CampBox",
+    "BrushKindling": "SalvagedTimber",
+    "TrailHutPlan": "SchematicHonedEdge", "WorkroomPlan": "SchematicHonedEdge",
 }
 
 
@@ -279,6 +281,16 @@ ACCENTS = {
 }
 
 
+# InventoryItemIcons uses the world prop atlas or SlingIcons for these.
+# Do not reserve another square or move any existing frame.
+DIRECT_ICONS = {
+    "CampBedroll", "HingedTimberDoor", "TimberWallPanel",
+    "Slingshot", "SlingBall", "SlingBrace", "SlingForkAxes", "SlingForkShortBlades",
+    "SlingForkLongBlades", "SlingForkCudgels", "SlingForkGlaives", "SlingForkCutting",
+    "SlingForkImprovised",
+}
+
+
 def eligible_blueprints(blueprints):
     # Takeable props such as keys and cups also appear as exact inventory rows.
     return {name for name in blueprints if name not in ITEM_TEMPLATES and world.is_item(blueprints, name)
@@ -300,9 +312,9 @@ def centered(frame):
 
 def render():
     blueprints = {row["Name"]: row for row in json.loads(Path(world.BLUEPRINTS).read_text())["Objects"]}
-    item_names = eligible_blueprints(blueprints)
+    item_names = eligible_blueprints(blueprints) - DIRECT_ICONS
     storage_names = {name for name in blueprints if "Container" in world.merged(blueprints, name)[1]}
-    missing_storage = storage_names - item_names - WORLD_STORAGE.keys() - STORAGE_FAMILIES.keys()
+    missing_storage = storage_names - item_names - WORLD_STORAGE.keys() - STORAGE_FAMILIES.keys() - SHARED_FRAMES.keys()
     if missing_storage:
         raise ValueError("Choose icon art for these storage owners: " + ", ".join(sorted(missing_storage)))
     existing = json.loads(Path(world.INDEX).read_text())

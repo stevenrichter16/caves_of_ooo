@@ -282,8 +282,8 @@ namespace CavesOfOoo.Rendering
             return sprite;
         }
 
-        internal static Sprite PropIcon(string blueprint)
-            => Props.TryGet(blueprint, "", out var row)
+        internal static Sprite PropIcon(string blueprint, string state = "")
+            => Props.TryGet(blueprint, state, out var row)
                 ? IconSprite(Props, Resources.Load<Texture2D>(PropAtlasResourcePath), row, "prop", row.Frame) : null;
 
         internal bool TryBedroll(Zone zone, Entity owner, out Tile tile)
