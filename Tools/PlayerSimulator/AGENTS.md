@@ -1,6 +1,8 @@
 # Player simulator conventions
 
-**All Phase 3 live collection is closed.** This supersedes the earlier operating instructions below. Preserve the three grants, private evidence and saves, both disputed exports and the enrolled code. The [Phase 3 results](Docs/Campaign-2-Finish-B-Results.md) and registered review are complete. Wait for independent review. No further sign-in, requests, launches, recovery or retirement. The [Phase 3.5 document](Docs/Player-Simulator-Checkpointing-and-Recovery.md) requires a separate start message from Steven.
+**Phase 3.5 complete offline. Stop for Steven’s review.** Steven accepted [partial Phase 3 closure](Docs/Campaign-2-Finish-B-Results.md). Preserve all three closed grants, recordings, saves, disputed exports and enrolled source. No new experiments, sign-in, launches, requests, retirement or Phase 4. Older operating instructions are historical.
+
+For future authorized work, [plan verification and both reporting tracks](README.md#c230--phase-35--offline-recovery-and-reporting) before collection. Freeze the mode per assignment. Keep preliminary accounts separate from player memory, scoring and blind review. Reuse verified release evidence and stop all affected work on uncertain safety.
 
 ## Earlier completion authority · now closed
 

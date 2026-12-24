@@ -323,3 +323,9 @@ Keep the first reading immutable even when the internal answer vocabulary omits 
 ## C2.29 · Phase 3 closed for independent review
 
 Separate evidence of using an available action from noticing a change or understanding a game rule. Keep the registered cue verdict alongside the weaker specificity of several persistent answers. Record the original failed reference pairs and independent routes even when actual raw openings agree. A late dialogue key can change action while fulfilling an intended fast selection. Preserve both facts without assigning a motive.
+
+## C2.30 · Separate the last settled action, spent attempt and review release
+
+Preserve the frozen controllers. Derive recovery from existing player, keyboard and usage journals. A selected key may never settle. A failed request may still consume a position. A verified older save shortens only the replay estimate. Keep automatic restoration disabled. Apply the highest relevant validation level and honor all safety stops before considering a local exclusion.
+
+Declare controlled or autonomous work prospectively. Reserve exact matching for registered dependencies. Use the individual exit seal for an early anonymous reading. Keep the full publication, grading and join order for formal findings. Keep the original narrative separate from the blind reviewer and the player.

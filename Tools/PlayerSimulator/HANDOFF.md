@@ -1,3 +1,17 @@
+# Campaign 2 · C2.30 · Phase 3.5 complete offline
+
+**Stop for Steven’s review.** Steven accepted the partial Phase 3 closeout, including the unresolved comparisons. All grants remain closed. No subsequent study, sign-in, launch, request or cleanup. Preserve recordings, exports, saves, settings and frozen source.
+
+From `Tools/PlayerSimulator` in the offline environment, run `python3 -I -B Review/recovery_example.py --offline` for a synthetic one-life selection. [Commands, plan example and narrative template](README.md#c230--phase-35--offline-recovery-and-reporting) · [25 focused checks and limits](Docs/Phase-Ledger.md#campaign-2--c230--phase-35-complete-offline).
+
+1. For separately authorized work, use `Review.recovery.prepare` on the existing dry plan. Record `verification` before a study or recovery. Freeze each mode, arm, dependencies, matching rules, both tracks and embargo in the qualification before play. Reuse valid evidence. A change of phase alone never requires Comprehensive validation.
+2. Read the [last safe point](Review/recovery.py) under existing ownership. Reconcile the current grant and time limits. Preserve every attempt. Only a proven permitted interruption can lead to a fresh next position. A departed game has no automatic restoration. An uncertain key or shared conflict halts dispatch.
+3. At each stable exit the current agent selects `Review.life.preliminary` and promptly sends Steven Track A in chat unless embargoed. Preserve it outside scoring, memory and blind review. For the same agent use a clean context or seal preregistered notes first and disclose exposure. After closure the reviewer seals observations and shuffled grades, then the reporting agent joins measurements and compares with the untouched original.
+
+Synthetic **Preliminary · player-visible evidence only** — At 1–3 Right, pause and Right left the marker in place. The session stopped at 4. **Formal** — Position confirmed, apparent lack of effect revised by one recorded damage unit, purpose unresolved.
+
+Offline belief and learning work can follow authorization. No live recovery proof, new game snapshots or matched-damage validation. Establish combat randomness alignment before any comparison relying on matched damage. Earlier entries are historical.
+
 # Campaign 2 · C2.29 · Phase 3 closed for independent review
 
 [Read the final results](Docs/Campaign-2-Finish-B-Results.md) and the [World 2 decision timeline](Docs/Campaign-2-World-2.md). Across both B grants, 433 of 499 positions were attempted, 432 succeeded, one failed and 66 were excluded. Four lives delivered 369 decisions. API and extra credit spending remained $0. Subscription renewal worked. There are no remaining positions.

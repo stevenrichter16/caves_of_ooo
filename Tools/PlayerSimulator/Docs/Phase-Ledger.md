@@ -1,3 +1,19 @@
+# Campaign 2 · C2.30 · Phase 3.5 complete offline
+
+Steven accepted partial Phase 3 completion and authorized only the [checkpointing and reporting brief](Player-Simulator-Checkpointing-and-Recovery.md) at `43f768e7df856aef9349b2b31ff6a6d641f5cfc6`. Verified predecessor on `origin/feature/player-simulator` at `64964fa8048a03f6768e83de6de1113b18604979`. No old study was opened. Zero Unity operations, model requests, account access or spending.
+
+**Standard validation.** The changes add offline readers and planning to `Review/`. Source fingerprints and live gates stay unchanged. [Reproduction](../README.md#c230--phase-35--offline-recovery-and-reporting) uses `test_finish_b.py` (19 passed), `test_recovery.py` (6 passed) and the one-life demo. Reuse the previous controller checks. No full rehearsal or historical audit.
+
+| Requirement | Evidence and decision |
+|---|---|
+| Temporary service loss | Permitted synthetic 503, 15 fake seconds, same-account catalog path, changed no-key observation, next slot only. Two positions spent, one tap, one unknown usage. Existing repeated rejection, renewal and stop cases remain blocking. |
+| Last safe point | Two reconstructions agreed on attention, presented views, eight inputs and one memory revision. Checkpoint 60 left 61–69 including a pause. Failure 70 stayed spent. Missing or foreign checkpoint produced no replay length. Ambiguous selection, missing final frame and conflicting spend blocked continuation. |
+| Proportional checks | Supported unchanged outage → Quick. Routine edit → Standard. Save change → Comprehensive outstanding. Adding a phase left Quick unchanged. No enrollment, rehearsal, predecessor audit, export or sign-in in Quick. |
+| Containment | A changed consequence blocked its continuation. A separately authorized independent life remained eligible in order. Shared conflict stopped both. Cosmetic change excluded only the exact controlled match. |
+| Reporting | A sealed exit released anonymous original views before the second exit or answer grading. An open life, embargo and premature formal joins were denied. Changing private damage and condition left Track A identical. A separate correction survived alongside the original after all three publication stages. |
+
+**Scope.** Synthetic single-action lives only. No proof of live recovery, periodic snapshots, native cold reconstruction, exhaustive crash behavior or performance. The earlier comparisons remain unresolved. Track combat RNG before matched damage. Await authorization for offline Phase 4. Separate authority and applicable release evidence remain mandatory for live use.
+
 # Campaign 2 · C2.29 · Phase 3 closed for independent review
 
 [Read the final results](Campaign-2-Finish-B-Results.md) and the [World 2 decision timeline](Campaign-2-World-2.md). Across both B grants, 433 of 499 positions were attempted, 432 succeeded, one failed and 66 were excluded. Four lives delivered 369 decisions. API and extra credit spending remained $0. Subscription renewal worked. There are no remaining positions.

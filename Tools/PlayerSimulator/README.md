@@ -1,5 +1,49 @@
 # Caves of Ooo player simulator
 
+### C2.30 · Phase 3.5 · Offline recovery and reporting
+
+**Stopped for review.** Steven accepted the gaps in [Phase 3](Docs/Campaign-2-Finish-B-Results.md). The [Phase 3.5 brief](Docs/Player-Simulator-Checkpointing-and-Recovery.md) applies prospectively. All grants remain closed. Older instructions below are historical.
+
+From `Tools/PlayerSimulator` in the [offline environment](#install-and-verify-offline), run the one-life example and focused checks. On the recording Mac use `. .local/astra-auth/bin/activate`. No account access is needed. The example uses a temporary synthetic store. It prints only the selected cards and anonymous image references, which expire with the fixture.
+
+```sh
+python3 -I -B Review/recovery_example.py --offline
+python3 -B -m unittest discover -s tests -p test_finish_b.py
+python3 -B -m unittest discover -s tests -p test_recovery.py
+```
+
+#### Plan and recover
+
+Before a future study, use [prepare](Review/recovery.py) with its dry summary. Save the returned plan in the existing `qualified` assignment entry before any launch. The example below reads only the roster template. It reports **Standard** and withholds eligibility because no current safety proof was supplied.
+
+```python
+from finish_b.plan import summary
+from Review.recovery import prepare
+
+work = {"trial": {"mode": "autonomous", "arm": "example"}}
+print(prepare(summary(), work, {"routine"}, {})["verification"]["trial"])
+```
+
+* Register each arm separately. `controlled` requires advance `match` criteria, including synchronized randomness where material. Set `exact=True` only for required pixels. `autonomous` preserves natural variation. Check the intended view, delivery and consequences. Never switch modes after an outcome. Declare dependent work in `depends`. A different consequential result excludes the continuation and its dependents. Continue only separately funded, permitted work in original order.
+* Record [verification](Review/recovery.py) again before recovery. Use `outage` only under a registered `bounded_503` policy. Quick needs an unchanged approved `release` and current proof. Routine edits use Standard. A phase label alone adds no comprehensive gate. A new `campaign` or material `saves`, `isolation`, `authorization`, `accounting` or `delivery` change requires Comprehensive validation of that dependency. Keep existing release requirements. Supply `validated` only for the level actually completed. Unknown scope, a stop, uncertain delivery or conflicting records block dispatch.
+* For a future locked study, `recovery(book, run, plan.BY_ID, checks, watermark=current, changes=changes, checkpoint=point, memory=life)` reads the usage journal, launch deadline and settled receipts. Supply existing current safety results, the independently reconciled watermark and any verified checkpoint reference (`identity`, `decision`, `sha256`, `verified`). Use the already restored per-life memory if registered. See the [fixture](tests/test_recovery.py). The summary is private. `views` identifies the last submitted pair. `context` contains the post-action presentation and up to eight genuine inputs. Keep the source frame, attention record, memory heads and spending information private. A replay count estimates physical work only. Automatic restoration stays off.
+
+#### Two reporting tracks
+
+Register both before play. The current agent calls `Review.life.preliminary(book, run, plan.BY_ID)` at the first stable life exit, then writes to Steven in this conversation without waiting for another player or unrelated grading. [The reader](Review/life.py) selects only the submitted views and confirmed actions, pauses or explicit gaps. Respect any embargo and announce its restriction and release point. Never substitute an unrestricted or later image.
+
+**Track A template · Preliminary · player-visible evidence only** — In 100–200 words give the alias and completeness, opening choice, obstacle or recovery, any supported discovery or detour, and ending by decision range. Flag gaps. Separate visible changes from possible explanations. End with a concrete design question where warranted.
+
+**Synthetic Track A · Preliminary · player-visible evidence only**
+
+Session RA2A27E21 ended voluntarily. At 1 the player pressed Right with an orange marker visible in a row of rings. At 2 the marker was still in the same place and the player paused. At 3 the player tried Right again. The final view at 4 looked the same, and the player stopped. The repeat could have been a check for delayed movement. The sequence also fits two ordinary attempts to move. There is no visible detour or discovery here, and no evidence of why the player stopped. How could the screen distinguish a blocked move from a command that took effect without moving the marker?
+
+Preserve that message verbatim outside memory, runs, test selection, blind materials and scoring. Use a clean review context or seal that life’s preregistered visible notes first. Disclose exposure. The same observer cannot claim independence.
+
+**Track B** follows collection closure. The assigned reviewer seals visible observations and shuffled grading before joining conditions and private measurements. The reporting agent uses the verified original records, then `Review.life.compare` to keep corrections beside Track A. Report exclusions, alternatives and whether causal comparison is supported.
+
+**Synthetic Track B** — At 1–3 the unchanged marker is **confirmed**. The suggestion of no effect is **revised** because the synthetic record includes one unit of damage. Which input caused it and why the player repeated Right remain **unresolved**. One artificial sequence cannot establish a treatment effect.
+
 ### C2.29 · Phase 3 closed for independent review
 
 All live grants are closed. Start with [the private reading order and reproduction commands](Docs/Campaign-2-Finish-B-Audit.md#c228--visible-reading-and-joined-consequences), then see [all four lives and control results](Docs/Campaign-2-Finish-B-Results.md) and [World 2 by decision](Docs/Campaign-2-World-2.md). The proposed Phase 3.5 assignment is on hold. No older launch instructions are active.
