@@ -1,6 +1,8 @@
 # Player simulator conventions
 
-**All Phase 3 live collection is closed.** This supersedes the earlier operating instructions below. Preserve the three grants, private evidence and saves, both disputed exports and the enrolled code. Only the registered review and reporting remain. No further sign-in, requests, launches, recovery or retirement. The [Phase 3.5 document](Docs/Player-Simulator-Checkpointing-and-Recovery.md) requires a separate start message from Steven.
+**All Phase 3 live collection is closed.** This supersedes the earlier operating instructions below. Preserve the three grants, private evidence and saves, both disputed exports and the enrolled code. The [Phase 3 results](Docs/Campaign-2-Finish-B-Results.md) and registered review are complete. Wait for independent review. No further sign-in, requests, launches, recovery or retirement. The [Phase 3.5 document](Docs/Player-Simulator-Checkpointing-and-Recovery.md) requires a separate start message from Steven.
+
+## Earlier completion authority · now closed
 
 **One new completion grant only.** On 23 December Steven authorized [the remaining Starter B experiments](Docs/Campaign-2-Finish-B.md) with autonomous play first. New private roots, study, stop control, spending watermark and evidence. Keep the two closed grants and all historical files immutable. Only original positions 172–499 can be attempted once under the new grant. No pilot repeat, retry, reallocation, paid use, extra credits, account changes or later phase. Recheck the same simulator registration. Preserve all saves, active games and other agents. Freeze and push tested code before enrollment. Never edit the enrolled implementation during collection.
 

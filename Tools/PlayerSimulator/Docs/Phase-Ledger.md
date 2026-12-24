@@ -1,3 +1,11 @@
+# Campaign 2 · C2.29 · Phase 3 closed for independent review
+
+[Read the final results](Campaign-2-Finish-B-Results.md) and the [World 2 decision timeline](Campaign-2-World-2.md). Across both B grants, 433 of 499 positions were attempted, 432 succeeded, one failed and 66 were excluded. Four lives delivered 369 decisions. API and extra credit spending remained $0. Subscription renewal worked. There are no remaining positions.
+
+Phase 3 acceptance is partial. Both attention pairs and all 12 habit cells failed matching. Crop and motion tables, dialogue timing, exploratory gameplay and replay are complete. For independent review open the two private visible pages and shuffled answers before reading joined results. Leave all three grants, both disputed earlier exports and all saves intact. The [Phase 3.5 brief](Player-Simulator-Checkpointing-and-Recovery.md) waits for Steven’s explicit start. No later work has begun.
+
+Verified predecessor on `origin/feature/player-simulator` at `e4d6f0a8d883507bd86e4f35e17892153dafa8e4`. [Audit](Campaign-2-Finish-B-Audit.md).
+
 # Campaign 2 · C2.28 · World 2 play and sealed first reading
 
 The [two World 2 playthroughs](Campaign-2-World-2.md) cover 200 delivered decisions. Full reached the fire, then read two books. Limited opened a door, struck the same chest twice and damaged different vine walls. They reached 58 and 52 distinct squares. The original witness evidence excludes an attention estimate. The first reading and joined measurements are sealed.

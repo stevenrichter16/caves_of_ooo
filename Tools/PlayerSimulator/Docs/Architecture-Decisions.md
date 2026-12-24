@@ -319,3 +319,7 @@ One interrupted Unity build could be finished before first use because Steven au
 ## C2.28 · World 2 play and sealed first reading
 
 Keep the first reading immutable even when the internal answer vocabulary omits a valid public name. A separate post-review calculation changes only the four answers that match the displayed gladroot label. Check repeated actions against visible panels, target geometry and actual movement. Do not reuse converged later frames as opening proofs.
+
+## C2.29 · Phase 3 closed for independent review
+
+Separate evidence of using an available action from noticing a change or understanding a game rule. Keep the registered cue verdict alongside the weaker specificity of several persistent answers. Record the original failed reference pairs and independent routes even when actual raw openings agree. A late dialogue key can change action while fulfilling an intended fast selection. Preserve both facts without assigning a motive.

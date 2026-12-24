@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.29 · Phase 3 closed for independent review
+
+All live grants are closed. Start with [the private reading order and reproduction commands](Docs/Campaign-2-Finish-B-Audit.md#c228--visible-reading-and-joined-consequences), then see [all four lives and control results](Docs/Campaign-2-Finish-B-Results.md) and [World 2 by decision](Docs/Campaign-2-World-2.md). The proposed Phase 3.5 assignment is on hold. No older launch instructions are active.
+
 ### C2.28 · World 2 play and sealed first reading
 
 Read [the World 2 playthroughs](Docs/Campaign-2-World-2.md) after opening the local anonymous playback. `python3 -I -B Review/finish-b.py --offline` reproduces the movement, pixel and display-name tables from the sealed join on the recording Mac. Keep the original scores.

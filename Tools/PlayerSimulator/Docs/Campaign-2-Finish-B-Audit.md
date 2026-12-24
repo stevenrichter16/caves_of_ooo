@@ -102,3 +102,22 @@ python3 -I -B Review/check-build-recovery.py --offline
 python3 -I -B Review/finish-b.py --offline
 python3 -I -B run_finish_b.py report --offline
 ```
+
+## C2.29 · Independent replay and stop
+
+A second full verification after the join and the separate offline report both returned the same collection and review hashes shown above. The original reader found 513 physical actions in the new study, comprising 200 autonomous taps, 303 scripted taps outside isolation and ten isolation taps. Three replayed pauses are separate. The joined page has 534 entries across 101 selectors. All 1,758 referenced images resolve to files inside the private study, across 1,145 distinct paths. The six documented publication hashes match the files. Zero-decision arms have no synthetic choice added to that page. The [results](Campaign-2-Finish-B-Results.md) retain the exact missing denominators.
+
+The one-time recovery supplement confirmed the pre-interruption prefix and six identities, 734.637658 seconds to original product binding, zero new attempts in that stage and an unknown interrupted build wait status. The supplementary reader reproduced the movement counts, the display-name discrepancy, 57 releases and 7,341 shutdown samples. Ruff 0.17.8 formatting and static checks passed on both new readers. The prior 425-test suite and process checks apply to the unchanged registered code. No second campaign rehearsal, live validation or new allowance.
+
+### Verified branch history
+
+| Checkpoint | Verified revision on `origin/feature/player-simulator` |
+|---|---|
+| C2.25 · grant separation | `e46506df81b03a51ffe59ba1c68f6964197b7297` |
+| C2.26 · frozen implementation | `52bde776d336fbf0bd29dd6e97361e2913f06446` |
+| C2.27 · closure and approved incident | `d0194ae48bbf3f0a13ff2d034c73ab4928838552` |
+| C2.28 · post-review calculations and World 2 | `e4d6f0a8d883507bd86e4f35e17892153dafa8e4` |
+
+The remote documentation updates through `0b3451661b56a156cfe56b64dcdae98cbbc3b446` and then `43f768e7df856aef9349b2b31ff6a6d641f5cfc6` were preserved. The latter arrived before the World 2 report push. Only the unpublished report commit was replayed on top of that documentation. No changes to the registered protocol, implementation or previous results.
+
+**Disposition.** The completion grant is closed as complete with zero remaining. Earlier A and B stayed closed, including their interrupted exports. The recorded weekly amount is unavailable. All active comparisons have ended. Only independent review remains. No further launch, credential operation or dispatch under any of these grants. The separately published Phase 3.5 document is not authorization.
