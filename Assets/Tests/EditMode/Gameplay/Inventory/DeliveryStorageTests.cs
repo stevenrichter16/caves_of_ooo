@@ -194,6 +194,27 @@ namespace CavesOfOoo.Tests
             Assert.That(Pack.Contains(prepared) || Pack.Contains(fireClay), Is.False);
         }
 
+        [TestCase("GleanersSaleBox", "fire clay")]
+        [TestCase(Parcel, "fire clay")]
+        [TestCase(Shelf, "one box")]
+        public void VisibleRemainsAreWrongForTheClayDeliveryButStillInThePack(string target, string reason)
+        {
+            var destination = Place(target, 10, 10);
+            var remains = Carry("MarlbackCorpse");
+            var other = Carry("MarlbackCorpse");
+            var request = new PutInContainerCommand(destination, remains);
+            var context = new InventoryContext(Actor, Zone);
+            var answer = request.Validate(context);
+            Assert.False(answer.IsValid);
+            Assert.False(Put(destination, remains).Success);
+            Assert.IsEmpty(destination.GetPart<ContainerPart>().Contents);
+            Assert.True(Pack.Contains(remains) && Pack.Contains(other));
+            Assert.AreSame(Actor, remains.GetPart<PhysicsPart>().InInventory);
+            StringAssert.Contains(reason, answer.ErrorMessage);
+            Assert.True(Pack.RemoveObject(remains));
+            StringAssert.Contains("no longer in your pack", request.Validate(context).ErrorMessage);
+        }
+
         [TestCase("DryClaySpoil", 1)]
         [TestCase(Prepared, 3)]
         public void ParcelRefusesInvalidOrOversizedCargoAndKeepsTheExactOwner(string blueprint, int quantity)

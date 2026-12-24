@@ -204,7 +204,9 @@ namespace CavesOfOoo.Core
             if (!CanReach(actor, zone)) return "Stand beside the storage first.";
             var container = ParentEntity.GetPart<ContainerPart>();
             var pack = actor.GetPart<InventoryPart>();
-            if (!PreparationActions.Carried(actor, item) || !Unique(item, pack.Objects)
+            // Ownership and suitability are different checks. A carried corpse,
+            // for example, can be in the pack without being a preparation item.
+            if (!WorldResourceActions.Carried(actor, item, single: false) || !Unique(item, pack.Objects)
                 || item.ID == ParentEntity.ID || item.ID == actor.ID
                 || zone.GetReadOnlyEntities().Any(e => e.ID == item.ID)
                 || container.Contents.Any(e => e == item || e?.ID == item.ID))
@@ -213,12 +215,12 @@ namespace CavesOfOoo.Core
             if (ReceivesParcels)
             {
                 if (container.Contents.Count != 0) return "The receiving shelf already holds a box.";
-                return ParcelWeightOrZero(item, zone, ParentEntity) > 0
+                return PreparationActions.Carried(actor, item) && ParcelWeightOrZero(item, zone, ParentEntity) > 0
                     ? null : $"The shelf takes one box packed with {ParcelMeasureText(ParentEntity, zone)} measures of lining clay.";
             }
 
             int stored = ReadMeasures(zone);
-            int incoming = ReadMeasure(item, zone);
+            int incoming = PreparationActions.Carried(actor, item) ? ReadMeasure(item, zone) : 0;
             if (incoming <= 0) return "This storage takes fire clay or prepared lining clay.";
             if (container.Contents.Any(e => !ConnectedClayProvenance.CanMerge(e, item)))
                 return "These measures overlap the marks on the clay already stored here.";
