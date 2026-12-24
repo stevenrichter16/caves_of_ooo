@@ -82,9 +82,9 @@ namespace CavesOfOoo.Skills
                 // PALIMPSEST P2 — a miss is not a nothing. The water
                 // still lands, which is the whole point of writing to
                 // the world instead of only to creatures.
+                MessageLog.Add(actor.GetDisplayName() + "'s jet blast sprays ahead.");
                 WetTheGround(ctx, actor, actorPos.x, actorPos.y, dx, dy);
-                MessageLog.Add(actor.GetDisplayName() + "'s jet blast splashes across bare ground.");
-                return true; // the ground got wet — a real cast
+                return true;
             }
 
             float moisture = HydromancySkill.ApplyMoistureBonus(actor, BLAST_MOISTURE);
@@ -147,19 +147,25 @@ namespace CavesOfOoo.Skills
             return true;
         }
 
-        /// <summary>Lays water along the cone's centre line. A
-        /// simplification of the cone's full widening geometry — the
-        /// spray soaks what it passes over, not the entire fan — kept
-        /// deliberately cheap because P2 is about proving marks matter,
-        /// not about puddle shape.</summary>
+        // Use the actual cone. A creature shoved outside it still drips
+        // water, but those drips do not deliver a second jet.
         private void WetTheGround(SkillEventContext ctx, Entity actor,
             int fromX, int fromY, int dx, int dy)
         {
             var cells = SpellTargeting.GetConeCells(
                 ctx.Zone, actor, fromX, fromY, dx, dy, BLAST_LENGTH);
-            for (int i = 0; i < cells.Count; i++)
-                ZoneTileStateSystem.WriteCoating(ctx.Zone, cells[i].X, cells[i].Y,
+            var splash = new List<Cell>(cells.Count);
+            foreach (var point in cells)
+            {
+                var cell = ctx.Zone.GetCell(point.X, point.Y);
+                splash.Add(cell);
+                ZoneTileStateSystem.WriteCoating(ctx.Zone, point.X, point.Y,
                     GroundLiquid, GroundTurns, actor, Name);
+                FireDouse.Spray(actor, ctx.Zone, cell);
+            }
+            int watered = CropWateringService.Splash(ctx.Zone, splash, CropWateringService.SplashRounds, committed: true);
+            if (watered > 0)
+                MessageLog.Add("Soil darkens around " + watered + " crop" + (watered == 1 ? "." : "s."));
         }
     }
 }

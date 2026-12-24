@@ -12,6 +12,7 @@ namespace CavesOfOoo.Core
     public static class CropWateringService
     {
         public const int MoisturePerUnit = 40;
+        internal const int SplashRounds = 10;
         const string Prefix = "WaterCrop|";
 
         const string PackPrefix = "WaterFromVessel|";
@@ -49,7 +50,7 @@ namespace CavesOfOoo.Core
         // on the bed's weather allowance. A hidden plant cannot turn an empty
         // shot into a paid cast. Once committed, the water reaches it too.
         internal static int Splash(Zone zone, List<Cell> cells,
-            int rounds, bool hitCreature)
+            int rounds, bool committed)
         {
             int watered = 0;
             List<CropPart> unseen = null;
@@ -69,7 +70,7 @@ namespace CavesOfOoo.Core
                     unseen.Add(crop);
                 }
             }
-            if ((hitCreature || watered > 0) && unseen != null)
+            if ((committed || watered > 0) && unseen != null)
                 foreach (var crop in unseen) TopUp(crop);
             return watered;
 

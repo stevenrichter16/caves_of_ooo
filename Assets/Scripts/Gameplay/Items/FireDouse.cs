@@ -126,6 +126,16 @@ namespace CavesOfOoo.Core
             }
         }
 
+        // One dose of spray evaporates on direct contact. The damp ground
+        // has no vessel volume, and can never trigger this again on its own.
+        internal static void Spray(Entity caster, Zone zone, Cell cell)
+        {
+            if (!TryQuote(zone, cell.X, cell.Y, "water", 1, out var dose) || dose == null) return;
+            bool seen = WorldResourceActions.DisclosedGroundOccupant(dose.Hearth, zone, cell);
+            using (seen ? null : MessageLog.WithoutObserver())
+                dose.Publish(caster);
+        }
+
         internal static bool TryQuote(Zone zone, int x, int y, string liquid, int amount, out Quote quote)
         {
             quote=null;

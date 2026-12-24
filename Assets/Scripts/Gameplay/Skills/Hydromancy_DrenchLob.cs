@@ -35,7 +35,7 @@ namespace CavesOfOoo.Skills
         public const int COOLDOWN = 30;
         public const int LOB_RANGE = 6;
         public const int LOB_RADIUS = 2;
-        public const int SOIL_ROUNDS = 10;
+        public const int SOIL_ROUNDS = CropWateringService.SplashRounds;
 
         /// <summary>Lighter than a point-blank jet: it is spread over an
         /// area and delivered at range.</summary>
