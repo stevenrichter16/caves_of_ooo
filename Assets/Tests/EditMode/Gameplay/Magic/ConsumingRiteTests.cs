@@ -262,6 +262,49 @@ namespace CavesOfOoo.Tests
                 "no marks spent, no healing — this must not be a rest button");
         }
 
+        [TestCase(9)]
+        [TestCase(12)]
+        public void VerdigrisBloom_CreditsTheKillingHitOrItsCorrosionButNeverBoth(int southHealth)
+        {
+            var zone = new Zone();
+            var rite = Caster<CavesOfOoo.Skills.Rites_VerdigrisBloom>(zone, 10, 10, out var caster);
+            caster.SetTag("Player");
+            caster.Statistics["Experience"] = new Stat { Owner = caster, Name = "Experience", Max = 100000 };
+            var north = Creature(zone, "north", 10, 9, 12);
+            var south = Creature(zone, "south", 10, 11, southHealth);
+            foreach (var spider in new[] { north, south })
+            {
+                spider.AddPart(new MaterialPart { MaterialID = "Flesh", MaterialTagsRaw = "Organic" });
+                spider.Statistics["XPValue"] = new Stat { Owner = spider, Name = "XPValue", BaseValue = 20, Max = 100 };
+                zone.GetEntityCell(spider).IsVisible = zone.GetEntityCell(spider).Explored = true;
+            }
+            Assert.True(south.ApplyEffect(new WetEffect(), caster, zone));
+            var witness = new FiftyCombatStatusTests.DeathWitness();
+            south.AddPart(witness);
+            Assert.True(rite.Cast(zone, 0, 0));
+            Assert.AreEqual(7, north.GetStatValue("Hitpoints"));
+            Assert.IsNull(north.GetEffect<AcidicEffect>());
+            if (southHealth == 12)
+            {
+                Assert.AreEqual(3, south.GetStatValue("Hitpoints"));
+                Assert.NotNull(south.GetEffect<AcidicEffect>());
+                Assert.IsNull(south.GetEffect<WetEffect>());
+                Assert.Zero(caster.GetStatValue("Experience"));
+                FiftyCombatStatusTests.Tick(south, zone, "BeginTakeAction");
+            }
+            else
+            {
+                Assert.IsNull(south.GetEffect<AcidicEffect>());
+            }
+            Assert.Zero(south.GetStatValue("Hitpoints"));
+            Assert.AreEqual(1, witness.Deaths);
+            Assert.AreSame(caster, witness.Killer);
+            Assert.AreEqual(20, caster.GetStatValue("Experience"));
+            FiftyCombatStatusTests.Tick(north, zone, "BeginTakeAction");
+            Assert.AreEqual(7, north.GetStatValue("Hitpoints"));
+            Assert.AreEqual(20, caster.GetStatValue("Experience"));
+        }
+
         [Test]
         public void VerdigrisBloom_StripsArmourAcrossTheRadius()
         {

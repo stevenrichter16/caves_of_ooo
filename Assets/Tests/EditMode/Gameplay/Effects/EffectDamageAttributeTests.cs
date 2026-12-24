@@ -485,7 +485,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(expected, before - hp.BaseValue);
             Assert.AreEqual(1, taken.Before);
             Assert.AreEqual(expected > 0 ? 1 : 0, taken.Taken);
-            bool credited = kind != "acid" && kind != "fungal infection";
+            bool credited = kind != "fungal infection";
             Assert.AreSame(credited ? source : null, taken.Source);
             Assert.AreEqual(expected > 0 && credited ? 1 : 0, dealt.Dealt);
             bool quiet = expected == 0 && (kind == "electric shock" || kind == "poison gas" || kind == "fungal infection");
@@ -494,7 +494,7 @@ namespace CavesOfOoo.Tests
 
         [Test, Combinatorial]
         public void PeriodicDamage_KeepsTheOriginalDebitAcrossSourceReactions(
-            [Values("bleed", "poison", "fire", "poison gas")] string kind, [Values(false, true)] bool heal)
+            [Values("bleed", "poison", "fire", "poison gas", "acid")] string kind, [Values(false, true)] bool heal)
         {
             var target = MakeOrganicCreature();
             target.Tags["Player"] = "";
@@ -666,6 +666,10 @@ namespace CavesOfOoo.Tests
             Assert.False(MessageLog.GetMessages().Exists(m => m.Contains("can move again") || m.Contains("killed by something")));
         }
 
+        [TestCase("near", "observer", "acid")]
+        [TestCase("hidden", "acid corrosion", "acid")]
+        [TestCase("elsewhere", "acid corrosion", "acid")]
+        [TestCase("unseen victim", null, "acid")]
         [TestCase("hidden", "electric shock", "electric shock")]
         [TestCase("near", "observer")]
         [TestCase("hidden", "poison")]

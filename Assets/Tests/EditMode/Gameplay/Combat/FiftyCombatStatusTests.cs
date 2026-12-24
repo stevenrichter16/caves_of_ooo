@@ -55,6 +55,29 @@ namespace CavesOfOoo.Tests
         }
         [TestCase(true)]
         [TestCase(false)]
+        public void CorrosionKeepsItsFirstSourceThroughRefreshAndSave(bool sourced)
+        {
+            var zone = new Zone();
+            var first = F.Owner(creature: true);
+            var next = F.Owner(creature: true);
+            var victim = F.Owner(creature: true);
+            victim.GetStat("Hitpoints").BaseValue = 4;
+            victim.AddPart(new MaterialPart { MaterialID = "Flesh", MaterialTagsRaw = "Organic" });
+            Assert.True(victim.ApplyEffect(new AcidicEffect(0.5f), sourced ? first : null, zone));
+            Assert.True(victim.ApplyEffect(new AcidicEffect(0.5f), next, zone));
+            var restored = PartRoundTripHelper.RoundTripEntityViaTokenGraph(victim);
+            F.Place(zone, restored, 8, 8);
+            Assert.AreEqual(0.75f, restored.GetEffect<AcidicEffect>().Corrosion);
+            var witness = new DeathWitness();
+            restored.AddPart(witness);
+            Tick(restored, zone, "BeginTakeAction");
+            Assert.AreEqual(1, witness.Deaths);
+            Assert.AreEqual(sourced ? first.ID : null, witness.Killer?.ID);
+            Assert.AreNotSame(first, witness.Killer);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
         public void LethalChargeKeepsItsFirstSourceThroughRefreshAndSave(bool sourced)
         {
             var zone = new Zone();
