@@ -5,6 +5,7 @@ from pathlib import Path
 
 from prepare import backend, private, new_root
 from serve import parse
+from audit import timeline, validate_batch
 
 
 class BoundaryTests(unittest.TestCase):
@@ -53,6 +54,68 @@ class BoundaryTests(unittest.TestCase):
             private(alias)
         with self.assertRaises(FileExistsError):
             new_root(self.path)
+
+
+class EvidenceTests(unittest.TestCase):
+    @staticmethod
+    def pair(op, after, at, frame, arg=None, chords=()):
+        return [
+            dict(event='request', at=at, op=op, after=after, argument=arg, chords=list(chords)),
+            dict(event='issued', at=at + 1, op=op, origin=after, frame=frame,
+                 end=after + len(chords) + (op == 'look')),
+        ]
+
+    def test_estimate_counts_only_view_to_unannotated_input(self):
+        history = [
+            *self.pair('see', 1, 10, 1, 1),
+            *self.pair('keys', 1, 13, 3, chords=[['X'], ['Escape']]),
+            *self.pair('keys', 3, 19, 4, 'hypothesis', [['G']]),
+            *self.pair('keys', 4, 81, 5, chords=[['I']]),
+            *self.pair('break', 5, 84, None),
+            *self.pair('keys', 5, 87, 6, chords=[['R']]),
+            *self.pair('see', 6, 89, 2, 2),
+            *self.pair('keys', 6, 150, 7, chords=[['LeftShift', 'Comma']]),
+            dict(event='end', at=157, after=7),
+        ]
+        frames, offered, results = timeline(history)
+        self.assertEqual(frames[2], ('tap', ['X']))
+        self.assertEqual(frames[-1], ('quit', []))
+        self.assertEqual(offered, {1, 2, 3, 4, 5, 6, 7})
+        self.assertEqual(results['estimate_s'], 62)
+        self.assertEqual(results['annotated_s'], 5)
+        self.assertEqual(results['over_minute_s'], 61)
+        self.assertEqual(results['taps'], 6)
+        self.assertEqual(results['bursts'], 1)
+        self.assertEqual(results['service_s'], 8)
+
+    def test_no_credit_for_unfinished_or_contradictory_sequences(self):
+        tap = self.pair('keys', 1, 3, 2, chords=[['I']])
+        for history in (tap, tap[:1], tap * 2, [tap[1]], self.pair('see', 1, 4, 2, 2),
+                        [tap[0], dict(tap[1], frame=1)], [tap[0], dict(tap[1], at=2)]):
+            with self.subTest(history=history), self.assertRaises(RuntimeError):
+                timeline(history)
+        self.assertEqual(timeline(tap[:1], closed=False)[2]['taps'], 0)
+
+    def test_no_credit_for_mismatched_consumption(self):
+        identity = dict(launch='a', batch=2, choice='c1', key_ids=['a.2.0'])
+        events = [dict(identity, event=name) for name in
+                  ('selected', 'queued', 'dispatched', 'consumed', 'driver_completed')]
+        events[0].update(protocol=2, keys=['I'], kind='tap')
+        events[3].update(level='Unity keyboard only', down=2, up=3)
+        gate = dict(clock=4, ui='Normal', stable=True, turn=True, pending=False, fx=False)
+        events[4].update(gate=dict(gate, wait={'status': 'settled'}), frame='hash',
+                         late=False, readiness='settled')
+        entry = dict(identity, receipt=dict(gate, launch='a', batch=2, keys=['I'],
+                                          status='driver_completed', sha256='hash'))
+        self.assertEqual(validate_batch(events, entry, 2, 'a', 'tap', ['I']), entry['receipt'])
+        with self.assertRaises(RuntimeError):
+            validate_batch(events, entry, 2, 'a', 'tap', ['X'])
+        for missing in range(5):
+            with self.assertRaises(RuntimeError):
+                validate_batch(events[:missing] + events[missing+1:], entry, 2, 'a', 'tap', ['I'])
+        events[3]['up'] = 5
+        with self.assertRaises(RuntimeError):
+            validate_batch(events, entry, 2, 'a', 'tap', ['I'])
 
 
 if __name__ == "__main__":

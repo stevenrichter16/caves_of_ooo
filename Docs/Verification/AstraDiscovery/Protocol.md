@@ -29,3 +29,16 @@ Begin with short sessions. Extend promising histories, seeking one sustained ten
 Use [the short review log](Reviews.md). Require an observed obstacle, a mechanism that plausibly explains it and a test that can fail. Prefer a small correction at the cause. Keep uncertainty, strategic costs, alternative routes, pacing and experienced controls intact. Avoid giving away an inventive solution. Try an adjacent case where the proposed change would mislead. Test against the old behavior, verify the revised build in the game when feasible and report what remains unknown. Preserve negative and neutral results. Keep tested changes on a separate branch for Steven.
 
 This is an exploratory series of cases. Agent persistence, prior training, genre assumptions, image interpretation, input timing, invitations, world variation and game revisions all affect the result. No estimate of ordinary human enjoyment or comparative treatment effect follows from it.
+
+## Rechecking a recording
+
+Use the matching campaign scripts and the local bridge objects at the pinned commit, Python 3.12 and Pillow. The recordings remain on the collection machine. From the repository root, with `RUN` set locally to the private directory of **one** closed recording, run these offline checks.
+
+```sh
+python3 -B Tools/Discovery/test_discovery.py
+python3 -B Tools/Discovery/audit.py "$RUN"
+```
+
+The second command reads the original files. It checks the recorded source, bridge and interface identities, one clean launch and exit, request sequence and re-opened views, native tap events, pre-input and resulting images, delivered RGB pixels, journal digests, stable shutdown and any saved snapshot. A checkpoint flag says the save matched at shutdown. Actual subsequent reload is a different check. Hashes protect against accidental drift. Control of all files by one operator precludes an independent chain of custody.
+
+Only the interval from a returned view to the next unannotated key request of at most 60 seconds enters `estimate_s`. The other time columns help explain the gap from the total client session. `annotated_s` counts short intervals that also carried a note. `over_minute_s` counts longer gaps to key requests. `service_s` measures request processing. Intervals to notes, reports, the end of a session and repeat views also fall outside the estimate. A tap need not advance a turn. `advanced_taps` counts positive changes of tick in the same game on a tap. `unique_views` counts distinct requested frame numbers. `--progress` provides a provisional reading of the notebook alone, including while a game is running. It cannot validate a recording.
