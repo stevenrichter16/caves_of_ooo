@@ -373,9 +373,33 @@ namespace CavesOfOoo.Core
 
         // Preview and detached travel maps must not acquire the running world's
         // residents, or activate a pressure point in that world by generating a zone.
-        internal static IReadOnlyList<string> GenerationIds(OverworldZoneManager map)
-            => _session.GenerationOwner == null || _session.GenerationOwner == map
-                ? GetAllDramaIds() : Array.Empty<string>();
+        internal static string FamilyForVillage(OverworldZoneManager map, string village, string zoneID)
+        {
+            if (map == null || (_session.GenerationOwner != null && _session.GenerationOwner != map))
+                return null;
+
+            var local = new List<string>();
+            foreach (var pair in _dramas)
+            {
+                var homes = pair.Value.Data?.HomeVillages;
+                if (homes == null || homes.Count == 0)
+                {
+                    local.Add(pair.Key);
+                    continue;
+                }
+
+                // Resolve from the world seed, independently of which road the
+                // traveler takes first. An earlier save may already have placed
+                // this family elsewhere. Never refill its cast, even after death.
+                if (pair.Value.IsActive) continue;
+                uint rank = SpreadExplorationPlan.Rank(map.WorldSeed, pair.Key, "house-home");
+                if (homes[(int)(rank % homes.Count)] == village) return pair.Key;
+            }
+
+            if (local.Count == 0) return null;
+            int zoneSeed = map.WorldSeed ^ zoneID.GetHashCode();
+            return local[(zoneSeed & int.MaxValue) % local.Count];
+        }
 
         public static void Reset() => _session = new HouseDramaStatePart();
 

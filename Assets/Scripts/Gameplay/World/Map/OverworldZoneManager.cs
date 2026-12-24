@@ -1235,15 +1235,15 @@ namespace CavesOfOoo.Core
             if(cinderhold) villageStores.PlacementScore=(kind,c)=>post.Plan?.DepotScore(kind,c)??0;
             pipeline.AddBuilder(villageStores);
 
-            // Seed a House Drama into this village if any dramas are loaded.
-            // Uses WorldSeed XOR'd with the zone string ID hash (matching ZoneManager's
-            // own RNG seed formula) to deterministically assign a drama per village.
-            var dramaIds = HouseDramaRuntime.GenerationIds(this);
-            if (dramaIds.Count > 0)
+            var family = HouseDramaRuntime.FamilyForVillage(this, poi.Name, zoneID);
+            if (family != null)
             {
-                int zoneSeed = WorldSeed ^ zoneID.GetHashCode();
-                int pick = (zoneSeed & int.MaxValue) % dramaIds.Count;
-                pipeline.AddBuilder(new HouseDramaZoneBuilder(dramaIds[pick]){RespectReservations=ordinaryVillage!=null||cinderhold||sumphold||drownedLedger||marrowstye||firstTent||lastCounter||civicQuartet,CanOpenOrdinaryDoors=ordinaryVillage!=null});
+                pipeline.AddBuilder(new HouseDramaZoneBuilder(family)
+                {
+                    RespectReservations = ordinaryVillage != null || cinderhold || sumphold || drownedLedger
+                        || marrowstye || firstTent || lastCounter || civicQuartet,
+                    CanOpenOrdinaryDoors = ordinaryVillage != null
+                });
             }
 
             if (sumphold)

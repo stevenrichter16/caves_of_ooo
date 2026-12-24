@@ -43,6 +43,9 @@ namespace CavesOfOoo.Data
     {
         public string ID;
         public string Name;
+        // A named family lives at one of these settlements per world.
+        // Empty preserves repeatable, locally generated casts.
+        public List<string> HomeVillages = new List<string>();
         public CraftIdentityData Craft;
         public RootConflictData RootConflict;
         public List<NpcRoleData> NpcRoles = new List<NpcRoleData>();

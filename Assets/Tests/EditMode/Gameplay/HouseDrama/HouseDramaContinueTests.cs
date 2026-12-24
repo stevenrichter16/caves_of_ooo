@@ -115,6 +115,90 @@ namespace CavesOfOoo.Tests
             Assert.True(resumed.ZoneManager.GetZone(town).GetAllEntities().Any(e => e.HasPart<HouseDramaPart>()));
         }
 
+        [TestCase(42, false)]
+        [TestCase(42, true)]
+        [TestCase(4, false)]
+        [TestCase(4, true)]
+        public void OneCastPerFamilyWithTheSameHomesInEitherTravelOrder(int seed, bool reverse)
+        {
+            var map = new OverworldZoneManager(_factory, seed);
+            const string wellmeet = "Overworld.8.16.0", firstTent = "Overworld.5.17.0";
+            const string tine = "Overworld.13.7.0", marrowstye = "Overworld.12.12.0", sumphold = "Overworld.15.6.0";
+            var road = new[] { wellmeet, firstTent, tine, marrowstye, sumphold };
+            if (reverse) System.Array.Reverse(road);
+            var seen = new Dictionary<string, string>();
+            foreach (string address in road)
+            {
+                var zone = map.GetZone(address);
+                Assert.AreSame(zone, map.GetZone(address));
+                var people = zone.GetAllEntities();
+                Assert.True(people.Any(e => e.BlueprintName == "Merchant" && !e.HasPart<HouseDramaPart>()),
+                    "Keep local trade in " + address);
+                foreach (var person in people.Where(e => e.HasPart<HouseDramaPart>()))
+                {
+                    var identity = person.GetPart<HouseDramaPart>();
+                    Assert.False(seen.ContainsKey(identity.NpcId), "A second " + identity.NpcId + " at " + address);
+                    seen.Add(identity.NpcId, address);
+                }
+            }
+            Assert.AreEqual(8, seen.Count);
+            foreach (string name in new[] { "corvin", "petra", "maren", "holt" })
+                Assert.AreEqual(seed == 42 ? wellmeet : tine, seen[name], name);
+            foreach (string name in new[] { "theron", "nyla", "sael", "kess" })
+                Assert.AreEqual(seed == 42 ? marrowstye : sumphold, seen[name], name);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ReturningToTheHouseAfterAWaterRiteKeepsItsSurvivingResidents(bool unload)
+        {
+            const string id = "Overworld.8.16.0";
+            HouseDramaRuntime.Reset();
+            HouseDramaRuntime.RegisterDrama(HouseDramaLoader.Get("Thresker"));
+            var map = new OverworldZoneManager(_factory, 42);
+            int now = 5;
+            map.SetTurnProvider(() => now);
+            var village = map.GetZone(id);
+            var people = village.GetAllEntities();
+            var corvin = people.Single(e => e.GetPart<HouseDramaPart>()?.NpcId == "corvin");
+            var holt = people.Single(e => e.GetPart<HouseDramaPart>()?.NpcId == "holt");
+            Assert.True(village.RemoveEntity(holt));
+            var token = new Entity { ID = "keepsake" };
+            Assert.True(village.AddEntity(token, 42, 12));
+            var traveler = _factory.CreateEntity("Player");
+            traveler.Properties[SettlementSiteDefinitions.StartingVillageKnowledgeProperty] = "true";
+            var caretaker = map.SettlementManager;
+            const string well = SettlementSiteDefinitions.MainWellSiteId;
+            Assert.True(caretaker.ApplyRepairMethod(id, well, RepairMethodId.PurifySpell, traveler));
+            now = caretaker.GetSite(id, well).RelapseAtTurn.Value + 1;
+            if (unload) map.UnloadZone(id);
+            var home = map.GetZone(id);
+            Assert.AreEqual(RepairStage.Fouled, caretaker.GetSite(id, well).Stage);
+            CollectionAssert.Contains(home.GetReadOnlyEntities(), corvin);
+            CollectionAssert.Contains(home.GetReadOnlyEntities(), token);
+            Assert.False(home.GetAllEntities().Any(e => e.GetPart<HouseDramaPart>()?.NpcId == "holt"));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void AFamilyAlreadyLivingElsewhereCannotReplaceItsMissingWitnessOnContinue(bool legacy)
+        {
+            var state = Fresh("Thresker");
+            var home = state.ZoneManager.ActiveZone;
+            var holt = home.GetAllEntities().Single(e => e.GetPart<HouseDramaPart>()?.NpcId == "holt");
+            Assert.True(home.RemoveEntity(holt));
+            var bytes = Write(state, legacy);
+            Bootstrap();
+            var back = Read(bytes);
+            Assert.True(HouseDramaRuntime.IsDramaActive("Thresker"));
+            foreach (var id in new[] { "Overworld.8.16.0", "Overworld.13.7.0", "Overworld.5.17.0", "Overworld.12.12.0" })
+                Assert.False(back.ZoneManager.GetZone(id).GetAllEntities()
+                    .Any(e => e.GetPart<HouseDramaPart>()?.DramaID == "Thresker"), id);
+            var family = back.ZoneManager.GetZone(home.ZoneID).GetAllEntities()
+                .Where(e => e.HasPart<HouseDramaPart>()).Select(e => e.GetPart<HouseDramaPart>().NpcId);
+            CollectionAssert.AreEquivalent(new[] { "corvin", "petra", "maren" }, family);
+        }
+
         private static byte[] Write(GameSessionState state, bool legacy = false)
         {
             using var stream = new MemoryStream();

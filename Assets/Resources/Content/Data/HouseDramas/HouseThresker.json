@@ -3,6 +3,7 @@
     {
       "ID": "Thresker",
       "Name": "House Thresker",
+      "HomeVillages": ["Tine", "Wellmeet"],
       "Craft": {
         "Name": "Salt-Thresh Weaving",
         "DistinctiveProperty": "Cloth woven with mineral-salt thread that resists rot and minor flame",
