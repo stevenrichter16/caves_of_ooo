@@ -114,6 +114,24 @@ namespace CavesOfOoo.Tests
             Assert.False(fire.HasEffect<BurningEffect>());
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void KindleDirectlyContactsTarWithoutSpendingThePoolOrFiringThroughIt(bool soaked)
+        {
+            var seep = Place("TarSeep");
+            var other = Place("TarSeep", 12, 10);
+            var cell = Zone.GetEntityCell(seep);
+            cell.IsVisible = cell.Explored = true;
+            if (soaked) Assert.True(seep.ApplyEffect(new WetEffect(1f)));
+            int volume = seep.GetPart<LiquidPoolPart>().Volume;
+            Assert.AreEqual(!soaked, MaterialFieldActions.CanKindle(seep));
+            CastKindleEast();
+            Assert.AreEqual(!soaked, seep.HasEffect<BurningEffect>());
+            Assert.False(other.HasEffect<BurningEffect>());
+            Assert.AreEqual(volume, seep.GetPart<LiquidPoolPart>().Volume);
+            if (!soaked) StringAssert.DoesNotContain("0 damage", MessageLog.GetLast());
+        }
+
         [Test]
         public void ContactWithUnseenCoalsDoesNotAnnounceTheHearth()
         {

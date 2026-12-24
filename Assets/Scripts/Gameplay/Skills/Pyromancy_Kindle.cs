@@ -33,10 +33,23 @@ namespace CavesOfOoo.Skills
         protected override bool TryResolveFixture(Entity actor, Entity target, Zone zone)
         {
             if (target.HasTag("Creature") || target.HasPart<DestructiblePart>()
-                || target.GetPart<CampfirePart>()?.FiniteCooking != true) return false;
+                || target.GetStatValue("Hitpoints", 0) > 0) return false;
 
-            string result = PortableKindling.StrikeCoals(target, zone);
-            MessageLog.AddObserved(target, "Kindle strikes the " + target.GetDisplayName() + ". " + result);
+            if (target.GetPart<CampfirePart>() is { } hearth)
+            {
+                if (!hearth.FiniteCooking) return false;
+                string result = PortableKindling.StrikeCoals(target, zone);
+                MessageLog.AddObserved(target, "Kindle strikes the " + target.GetDisplayName() + ". " + result);
+                return true;
+            }
+
+            // An anchored material can accept a torch's heat without having
+            // any HP. Strike the object itself, not a second film underneath.
+            if (!WorldResourceActions.Ground(target, zone) || target.GetPart<PhysicsPart>().Takeable
+                || !MaterialFieldActions.CanKindle(target)) return false;
+            MaterialFieldActions.Kindle(actor, target, zone);
+            MessageLog.AddObserved(target, "Kindle strikes the " + target.GetDisplayName()
+                + (target.HasEffect<BurningEffect>() ? ". It catches fire." : ". It does not catch."));
             return true;
         }
 
