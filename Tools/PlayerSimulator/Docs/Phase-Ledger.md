@@ -1,3 +1,9 @@
+# Campaign 2 · C2.49.1 · Ledger stops in the read-only audit
+
+24 December 2026. Reproduced the remaining closeout defect at `abc695ba`. A valid update was correctly withheld, but its receipt had no response fault and failed the final audit. The successor now applies the ledger's precedence to the sealed receipt. [Synthetic results](Phase-4-Stage-B-Repair.md#c2491--valid-replies-withheld-by-the-ledger) · [Reproduction](../README.md#offline-stage-b-repair).
+
+All 131 focused tests passed without skips, including 11 outer closeout tests. Missing usage, excess usage and timeouts preserve the committed prefix, verified shutdown and irreversible closure. Inconsistent causes and missing or changed evidence fail verification. The frozen v1 audit still reports the missing release, unknown rejection cause and zero available attempts. Stop for independent review.
+
 # Campaign 2 · C2.49 · Stage B closed and repaired offline
 
 24 December 2026. [Report](Phase-4-Stage-B-Repair.md) · [Reproduction](../README.md#offline-stage-b-repair). Historical v3 release `f6752ac3` is frozen. The partial audit verifies six attempts, two game decisions, one memory commit with two immediately supplied observations, a rejected second update and zero remaining attempts. Shutdown evidence verifies independently. The outer release is missing and the specific rejection cause is unknown.

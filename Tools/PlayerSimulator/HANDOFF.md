@@ -3,7 +3,8 @@
 **Stop here.** The [halt and repair report](Docs/Phase-4-Stage-B-Repair.md) and [offline checks](README.md#offline-stage-b-repair) supersede the operating instructions below. No further live work is authorized.
 
 * At `f6752ac3` the v3 pilot passed without existing notes. The A player made two decisions. Two observations from update one reached both next roles. Update two failed validation for an unknown reason. Six attempts spent, 60 unfilled, zero remaining. The ledger closed and the shutdown evidence verifies. The historical `post-exit` record remains missing. Only the pinned read-only reader can report this partial result.
-* The offline v4 successor makes each numbered recollection addressable once, seals bounded private rejection details, exercises two artificial recollections and keeps the game actor empty. Its outer failure fixture verifies shutdown before propagating the halt and preserves one committed update. All 126 focused tests passed.
+* The offline v4 successor makes each numbered recollection addressable once, seals bounded private rejection details, exercises two artificial recollections and keeps the game actor empty. Its outer failure fixture verifies shutdown before propagating the halt and preserves one committed update.
+* C2.49.1 also verifies valid replies withheld for missing usage, excess tokens or excessive duration. All 131 focused tests passed, including 11 outer closeout tests. The frozen historical audit remains unchanged.
 * No new grant, live provider check or native validation. The fixture identity cannot authorize dispatch. Preserve all prior code, product domains, records, saves and reporting restrictions. Wait for independent review and Steven’s separate authorization.
 
 # Campaign 2 · C2.48 · Stage B

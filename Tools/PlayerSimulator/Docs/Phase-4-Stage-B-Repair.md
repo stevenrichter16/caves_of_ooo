@@ -22,8 +22,21 @@ The final ledger check raised on the existing fault after retirement. The outer 
 
 ## Offline evidence
 
-All 126 [focused tests](../README.md#offline-stage-b-repair) passed. The serialized JSON Schema, stream and decoder agreed on 204 cases across zero to three shown slots. Sealed synthetic runs covered additions, mixed edits, abstention, corrections projected to a later action, replay and interruption. The two-recollection schema without predictions grew from 10,171 to 11,145 compact JSON bytes. With three recollections and one eligible prediction it grew from 14,002 to 15,590. Subscription token costs and latency remain unmeasured.
+At `abc695ba` all 126 initial [focused tests](../README.md#offline-stage-b-repair) passed. The serialized JSON Schema, stream and decoder agreed on 204 cases across zero to three shown slots. Sealed synthetic runs covered additions, mixed edits, abstention, corrections projected to a later action, replay and interruption. The two-recollection schema without predictions grew from 10,171 to 11,145 compact JSON bytes. With three recollections and one eligible prediction it grew from 14,002 to 15,590. Subscription token costs and latency remain unmeasured.
 
 In the synthetic failure case, the second game update repeated a slot. The private receipt identified operation 2 and slot 1. The controller recorded six attempts, two delivered choices, one earlier memory commit and zero remaining attempts. The failed update applied no changes. Re-reading preserved the file tree. No repeat request or third input occurred. Separate fixtures withheld release on missing shutdown or retirement checks and rejected altered exit data, changed journals, a missing release and overlapping save domains. A voluntary stop stayed distinct from a fault.
+
+### C2.49.1 · Valid replies withheld by the ledger
+
+The earlier audit rejected a valid second update when usage or duration triggered a stop. The receipt correctly had no response fault. After verifying the sealed reply, the v4 audit now checks response faults first, then usage limits including the cumulative total, then duration. These synthetic figures cover all six attempts in each fixture.
+
+| Final update | Stop | Known tokens | Unknown totals |
+| --- | --- | ---: | ---: |
+| Missing usage | `usage-monitor` | 500 | 1 |
+| 20,001 tokens at 1 or 91 seconds | `usage-monitor` | 20,501 | 0 |
+| 100 tokens at 91 seconds | `timeout` | 600 | 0 |
+| Invalid reply with missing usage at 91 seconds | `invalid` | 500 | 1 |
+
+Every case kept the first commit, two delivered choices, no new requests and zero available attempts. Shutdown verified and the study stayed incomplete. The audit rejected a claimed timeout at exactly 90 seconds and 20,000 tokens, a changed receipt and an absent receipt.
 
 These tests use artificial model streams, temporary domains and a simulated game. The controller exercises the existing dispatch, journal, guard, child capture, reporting and replay code. Builds, native processes, time, account, panel and retirement services are fixtures. No live provider has accepted this new schema yet. Any future study needs separate authorization, its own pinned registration and authority, protection of all predecessor products and evidence, and the applicable safety and compatibility checks. Stop here.

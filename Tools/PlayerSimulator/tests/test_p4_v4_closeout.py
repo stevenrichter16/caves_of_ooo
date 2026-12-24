@@ -297,6 +297,15 @@ def fixture(*replies):
 
 
 FAULT = [tap("RightArrow"), batch(LEARN, IDEA), tap("DownArrow"), cells(use(1), use(1))]
+VALID = cells(use(1), use(2), LEARN)
+
+
+def final_clock(runner, seconds):
+    """Advance only the private dispatcher clock during the last fixture request."""
+    now = int(time.monotonic()) + 1
+    sent = runner.connection.inner.sent
+    clock = NS(monotonic=lambda: now + (seconds if len(sent) >= 6 else 0))
+    return patch.object(dispatch._impl, "time", clock)
 
 
 class Closeout(unittest.TestCase):
@@ -314,20 +323,58 @@ class Closeout(unittest.TestCase):
             self.assertEqual(r.book.summary()["remaining"], 0)
 
     def test_second_update_halt_through_exit_and_read_only_audit(self):
-        with fixture(*FAULT) as (runner, engine):
+        self.check_second_update(FAULT[-1], "invalid", 100)
+        # A response error still takes priority over missing usage and timeout.
+        self.check_second_update(fixtures.completed(FAULT[-1]), "invalid", None, 91)
+
+    def test_second_update_with_missing_usage(self):
+        self.check_second_update(fixtures.completed(VALID), "usage-monitor", None)
+
+    def test_second_update_over_response_limit(self):
+        total = plan.LIMITS["per_response_tokens"] + 1
+        reply = fixtures.completed(
+            VALID,
+            usage={
+                "input_tokens": total - 10,
+                "output_tokens": 10,
+                "total_tokens": total,
+            },
+        )
+        # The usage stop also wins when both limits are exceeded.
+        for seconds in (1, 91):
+            with self.subTest(seconds=seconds):
+                self.check_second_update(reply, "usage-monitor", total, seconds)
+
+    def test_second_update_timeout(self):
+        self.check_second_update(VALID, "timeout", 100, 91)
+
+    def check_second_update(self, final, cause, tokens, seconds=1):
+        with fixture(*FAULT[:-1], final) as (runner, engine):
             st, b = runner.store, runner.book
-            with self.assertRaises(Halt) as halted:
+            with final_clock(runner, seconds), self.assertRaises(Halt) as halted:
                 closeout.collect(runner, engine=engine, panel=PANEL)
-            self.assertEqual(halted.exception.category, "invalid")
-            self.assertEqual(b.closure["reason"], "invalid")
+            self.assertEqual(halted.exception.category, cause)
+            self.assertEqual(b.closure["reason"], cause)
+            self.assertEqual(b.fault, cause)
             self.assertEqual(b.summary()["remaining"], 0)
             self.assertEqual(b.reconcile(), b.watermark())
             self.assertEqual(len(log(st, "post-exit")), 1)
             self.assertEqual(st.journal("events").items[-1]["kind"], "halt")
-            self.assertEqual(
-                receipt(runner, 5)["result"]["rejection"],
-                {"code": "duplicate-slot", "index": 2, "slot": 1},
-            )
+            sealed = receipt(runner, 5)
+            self.assertEqual(sealed["duration"], seconds)
+            summary = b.receipts[plan.SLOTS[5].id]
+            self.assertEqual(summary["hash"], digest(canonical(sealed)))
+            self.assertEqual(summary["tokens"], tokens)
+            if cause == "invalid":
+                self.assertEqual(
+                    sealed["result"]["rejection"],
+                    {"code": "duplicate-slot", "index": 2, "slot": 1},
+                )
+            else:
+                self.assertIsNone(summary["fault"])
+                self.assertIsNone(sealed["result"]["fault"])
+                self.assertEqual(sealed["result"]["update"], VALID)
+                self.assertNotIn("rejection", sealed["result"])
             with self.assertRaises(Refused):
                 closeout.collect(runner, engine=engine, panel=PANEL)
             original = tree_hash(st.home)
@@ -344,8 +391,8 @@ class Closeout(unittest.TestCase):
                     "ledger_closed": True,
                     "remaining": 0,
                     "attempts": 6,
-                    "known_tokens": 600,
-                    "unknown_usage": 0,
+                    "known_tokens": 500 + (tokens or 0),
+                    "unknown_usage": int(tokens is None),
                     "choice_attempts": 2,
                     "decisions": 2,
                     "delivered": 2,
@@ -373,6 +420,51 @@ class Closeout(unittest.TestCase):
             self.assertTrue(cards["incomplete"])
             self.assertNotIn("rejection", canonical(cards).decode())
             self.assertNotIn("glowed", canonical(cards).decode())
+
+    def test_close_reason_cannot_create_a_stop_at_the_limits(self):
+        total = plan.LIMITS["per_response_tokens"]
+        valid = fixtures.completed(VALID, usage={"total_tokens": total})
+        with fixture(*FAULT[:-1], valid) as (r, engine):
+            settle = r.book.settle
+
+            def wrong_stop(slot, reply):
+                settle(slot, reply)
+                if slot == plan.SLOTS[5]:
+                    self.assertIsNone(r.book.fault)
+                    # Force matching halt and closure records even though
+                    # the sealed receipt exceeded neither limit.
+                    r.book.fault = "timeout"
+
+            with (
+                final_clock(r, plan.LIMITS["operation_seconds"]),
+                patch.object(r.book, "settle", wrong_stop),
+                self.assertRaises(Halt),
+            ):
+                closeout.collect(r, engine=engine, panel=PANEL)
+            self.assertEqual(r.book.closure["reason"], "timeout")
+            self.assertEqual(r.book.summary()["remaining"], 0)
+            self.assertEqual(len(log(r.store, "post-exit")), 1)
+            with self.assertRaisesRegex(Refused, "incomplete or changed halted prefix"):
+                closeout.halted(r.store, engine)
+            self.assertEqual(len(r.connection.inner.sent), 6)
+
+    def test_usage_halt_requires_the_original_final_receipt(self):
+        with fixture(*FAULT[:-1], fixtures.completed(VALID)) as (r, engine):
+            with self.assertRaises(Halt):
+                closeout.collect(r, engine=engine, panel=PANEL)
+            self.assertEqual(r.book.closure["reason"], "usage-monitor")
+            path = r.store.home / "receipts" / (plan.SLOTS[5].id + ".json")
+            changed = read(path)
+            changed["result"]["usage"] = {"total_tokens": 100}
+            atomic(path, changed, replace=True)
+            with self.assertRaises(Refused):
+                closeout.halted(r.store, engine)
+            path.rename(path.with_suffix(".held"))
+            with self.assertRaises((Refused, FileNotFoundError)):
+                closeout.halted(r.store, engine)
+            self.assertFalse(path.exists())
+            self.assertEqual(r.book.summary()["remaining"], 0)
+            self.assertEqual(len(r.connection.inner.sent), 6)
 
     def test_success_stays_distinct_from_safety_stop(self):
         with fixture(tap("L"), batch(LEARN), STOP) as (r, engine):

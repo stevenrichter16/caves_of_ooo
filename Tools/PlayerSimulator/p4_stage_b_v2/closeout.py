@@ -183,6 +183,28 @@ def collect(runner, *, engine, panel):
         raise
 
 
+def _terminal_cause(book, key):
+    """Use the receipt summary verified by exit_evidence against the sealed reply.
+
+    Book.apply counts the final tokens before checking limits. A later close can
+    set a reason by itself, so it cannot prove that a healthy reply was withheld.
+    Keep the historical reader's strict receipt-fault comparison unchanged.
+    """
+    final = book.receipts[key]
+    if type(book) is not budget.Book or final["fault"] is not None:
+        return final["fault"]
+    tokens = final["tokens"]
+    if (
+        tokens is None
+        or tokens > plan.LIMITS["per_response_tokens"]
+        or book.known > plan.LIMITS["known_tokens"]
+    ):
+        return "usage-monitor"
+    if final["duration"] > plan.LIMITS["operation_seconds"]:
+        return "timeout"
+    return None
+
+
 def stopped_prefix(book, engine, proof):
     """Read-only accounting for one failed final response, including the last committed prefix."""
     st = book.store
@@ -223,7 +245,7 @@ def stopped_prefix(book, engine, proof):
         and slot.origin == plan.LIFE
         and played["attempted"] == slot.step == len(cards["cards"])
         and played["delivered"] == len(delivered)
-        and book.receipts[key]["fault"] == book.fault
+        and _terminal_cause(book, key) == book.fault
         and committed == [s.id for s in earlier if s.role == "update"]
         and decisions == delivered == [s.id for s in earlier if s.role == "action"]
         and [e["slot"] for e in tape if e["event"] == "intent"] == committed

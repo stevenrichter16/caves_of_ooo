@@ -4,7 +4,7 @@
 
 **C2.49 · Stop for independent review.** Read the [results and limitations](Docs/Phase-4-Stage-B-Repair.md). Stage B is closed. Do not use the historical runner to resume it. `p4_stage_b_v2` is for offline fixtures only.
 
-Run from `Tools/PlayerSimulator` with the existing [offline test environment](#offline-acquisition-checks). A skipped schema test is incomplete. The following 126 tests use temporary fixtures, including simulated provider responses and product domains.
+Run from `Tools/PlayerSimulator` with the existing [offline test environment](#offline-acquisition-checks). A skipped schema test is incomplete. The following 131 tests use temporary fixtures, including simulated provider responses and product domains. For just the 11 closeout tests, use the pattern `test_p4_v4_closeout.py`.
 
 ```sh
 PY="$HOME/.cache/uv/archive-v0/qGReww0sY7iPfDtpGCY4G/bin/python3"
