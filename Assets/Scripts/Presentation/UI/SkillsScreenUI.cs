@@ -85,7 +85,7 @@ namespace CavesOfOoo.Rendering
             }
             // One input source per frame; never hit-test a stale layout after a key changes it.
             if(!changed && HandlePointer())changed=true;
-            if(lastController!=NativeGamepadInput.IsConnected)changed=true;
+            if(lastController!=NativeGamepadInput.ShowHints)changed=true;
             if(changed)Render();
         }
         bool ConfirmKey()=>InputHelper.GetKeyDown(KeyCode.Return)||InputHelper.GetKeyDown(KeyCode.KeypadEnter);

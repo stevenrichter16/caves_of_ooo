@@ -54,14 +54,14 @@ namespace CavesOfOoo.Rendering
             PositionCard();
         }
 
-        internal void Card(string title, string footer = null)
+        internal void Card(string title, string footer = null, bool fitTitle = false)
         {
             float width = _card.rect.width, height = _card.rect.height;
             Box(new Rect(6, 8, width, height), Shadow);
             Frame(new Rect(0, 0, width, height), LBorder, LBackground);
             Box(new Rect(0, 0, 4, 64), LGold);
             Box(new Rect(24, 62, width - 48, 1), LBorder);
-            Label(new Rect(24, 11, width - 48, 45), title, LInk, 27, bold: true);
+            Label(new Rect(24, 11, width - 48, 45), title, LInk, 27, bold: true, fit: fitTitle);
             if (string.IsNullOrEmpty(footer)) return;
             Box(new Rect(24, height - 44, width - 48, 1), LBorder);
             Label(new Rect(24, height - 42, width - 48, 40), footer, LMuted, 16);

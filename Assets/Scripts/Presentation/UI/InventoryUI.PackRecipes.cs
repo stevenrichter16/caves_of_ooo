@@ -319,7 +319,7 @@ namespace CavesOfOoo.Rendering
 
         private string NearbyStep((string Place, string Contents, string Advice, bool CanWork) hint)
             => _craftWithItem != null && hint.CanWork ? "Box work uses its own supplies. Take what you need to use this item."
-                : !hint.CanWork || NativeGamepadInput.IsConnected ? hint.Advice : "Close Recipes and press C toward this box.";
+                : !hint.CanWork || NativeGamepadInput.ShowHints ? hint.Advice : "Close Recipes. Press C then the direction of this box.";
 
         private string SelectedPackRecipeDetails()
         {

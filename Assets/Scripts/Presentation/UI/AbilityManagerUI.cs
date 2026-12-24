@@ -382,7 +382,7 @@ namespace CavesOfOoo.Rendering
 
             // Footer hint.
             int hintY = borderH;
-            DrawText(0, hintY, NativeGamepadInput.IsConnected
+            DrawText(0, hintY, NativeGamepadInput.ShowHints
                 ? "[A]use [Y]bind/clear [LT+RT]details [B]close"
                 : "[Enter]use [D]details [P]rite [0-9]bind [R]clear [Esc]close",
                 QudColorParser.Gray);
@@ -391,7 +391,7 @@ namespace CavesOfOoo.Rendering
         private void RenderLedger()
         {
             _ledger ??= LedgerModalView.Create(transform, "Abilities Ledger");
-            _ledgerGamepad = NativeGamepadInput.IsConnected;
+            _ledgerGamepad = NativeGamepadInput.ShowHints;
             int total = _snapshot.RowCount;
             int visibleCount = Mathf.Clamp(total, 1, POPUP_MAX_VISIBLE);
             _scrollOffset = Mathf.Clamp(_scrollOffset, 0, Mathf.Max(0, total - visibleCount));
@@ -477,7 +477,7 @@ namespace CavesOfOoo.Rendering
 
         private bool HandleLedgerPointer()
         {
-            if (_ledgerGamepad != NativeGamepadInput.IsConnected) Render();
+            if (_ledgerGamepad != NativeGamepadInput.ShowHints) Render();
             Vector2 mouse = ReadLedgerPointer(out bool pressed, out float wheel);
             bool moved = mouse != _lastLedgerPointer;
             _lastLedgerPointer = mouse;

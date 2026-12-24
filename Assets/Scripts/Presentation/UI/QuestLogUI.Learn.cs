@@ -65,7 +65,7 @@ namespace CavesOfOoo.Rendering
             next = DeviceHint(next);
             string action = status == "Completed" ? "Completed" : status == "Following" ? "Hide directions"
                 : status == "In progress" ? "Show directions" : "Start quest";
-            string footer = NativeGamepadInput.IsConnected ? "[Up/Down] lesson    [A] select    [Y] change tab    [B] close"
+            string footer = NativeGamepadInput.ShowHints ? "[Up/Down] lesson    [A] select    [Y] change tab    [B] close"
                 : "[Up/Down] lesson    [Enter] select    [Tab] change tab    [Esc] close";
             if (!UseLedgerView)
             {
@@ -121,7 +121,7 @@ namespace CavesOfOoo.Rendering
             var actor = StoryletPart.LocalPlayer;
             var zone = actor?.SpatialZone;
             if (!_worldInput) _worldInput = GetComponent<InputHandler>();
-            if (!_worldInput || !_worldInput.CanShowCombatIntent(zone,actor)) { HideGuide(); return; }
+            if (!_worldInput || !_worldInput.CanShowLessonGuide(zone,actor)) { HideGuide(); return; }
             var here = zone?.GetEntityCell(actor);
             if (here == null) { HideGuide(); return; }
             if (actor != _cachedPlayer) { _cachedPlayer=actor; _cachedLesson=null; _discoveryUntil=Time.unscaledTime+10f; }
@@ -139,7 +139,7 @@ namespace CavesOfOoo.Rendering
             float scale=Mathf.Clamp(view.height/800f,.8f,1.6f);
             float width=Mathf.Min(view.width-16, (discovery ? 365 : 625)*scale);
             _guideText.fontSize=Mathf.RoundToInt(17*scale);
-            string line=discovery ? (NativeGamepadInput.IsConnected ? "Menu  ›  Quest log  ›  Learn    Supper at Sill and other guided quests." : "Q  ›  Learn    Supper at Sill and other guided quests.")
+            string line=discovery ? (NativeGamepadInput.ShowHints ? "Menu  ›  Quest log  ›  Learn    Supper at Sill and other guided quests." : "Q then L  ›  Learn    Supper at Sill and other guided quests.")
                 : lesson.Title+"   ·   "+DeviceHint(_step.Direction);
             if (_guideText.text != line) _guideText.text=line;
             _guideText.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,width-22*scale);
@@ -211,7 +211,9 @@ namespace CavesOfOoo.Rendering
 
         static string DeviceHint(string line)
         {
-            if (!NativeGamepadInput.IsConnected || string.IsNullOrEmpty(line)) return line;
+            if (string.IsNullOrEmpty(line)) return line;
+            if (!NativeGamepadInput.ShowHints)
+                return line.Replace("Use C on", "Press C then a direction toward").Replace("use C on", "press C then a direction toward");
             return line.Replace("Use C on", "Aim and press A on").Replace("use C on", "aim and press A on")
                 .Replace("open the world map (<)", "open the world map (D-pad up)").Replace("Open the world map (<)", "Open the world map (D-pad up)")
                 .Replace("go up (<)", "go up (D-pad up)").Replace("(>)", "(D-pad down)").Replace("Open your pack (I)", "Open your pack from the character menu")

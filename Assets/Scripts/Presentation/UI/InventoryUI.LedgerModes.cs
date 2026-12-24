@@ -336,7 +336,7 @@ namespace CavesOfOoo.Rendering
                     }
                     LSecondaryText(new Rect(748, 326, 488, 300), preview.ToString(), LInk, 18);
                 }
-                LLabel(new Rect(748, 636, 488, 20), NativeGamepadInput.IsConnected
+                LLabel(new Rect(748, 636, 488, 20), NativeGamepadInput.ShowHints
                     ? "LT+RT: full ability details" : "F1: full ability details", LMuted, 18);
             }
             LSecondaryButton(new Rect(748, 658, chosen == null ? 488 : 238, 32),

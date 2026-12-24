@@ -65,6 +65,18 @@ namespace CavesOfOoo.Rendering
         static GamepadInputContext context = GamepadInputContext.Menu;
 
         public static bool IsConnected => Gamepad.current != null && Gamepad.current.added;
+        // A plugged-in pad must not hide keyboard shortcuts. This preference
+        // affects presentation alone, never physical presence or key priority.
+        private static Gamepad idlePad;
+        internal static bool ShowHints => IsConnected && Gamepad.current != idlePad;
+        internal static void ObserveHintDevice()
+        {
+            if (!IsConnected) idlePad = null;
+            else if (Keyboard.current?.anyKey.wasPressedThisFrame == true || Mouse.current?.leftButton.wasPressedThisFrame == true)
+                idlePad = Gamepad.current;
+            else if (AnyPressed) idlePad = null;
+        }
+
         public static bool AnyPressed { get { Sample(); return anyPressed; } }
         public static bool IsHighlightHeld
         {
@@ -76,7 +88,7 @@ namespace CavesOfOoo.Rendering
         static void Reset()
         {
             context = GamepadInputContext.Menu;
-            device = null; buttons = null; sampled = false;
+            idlePad = null; device = null; buttons = null; sampled = false;
             ResetPhysical();
         }
         static void ResetPhysical()

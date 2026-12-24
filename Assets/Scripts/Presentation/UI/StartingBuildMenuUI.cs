@@ -73,7 +73,7 @@ namespace CavesOfOoo.Rendering
             if (Controller.IsOpen != wasOpen || (Controller.IsOpen && Controller.SelectedIndex != prevSelected))
                 AfterChange(wasOpen);
             else if (Controller.IsOpen && (!_wasOpenLastFrame
-                || (UseLedgerView && _ledgerGamepad != NativeGamepadInput.IsConnected)))
+                || (UseLedgerView && _ledgerGamepad != NativeGamepadInput.ShowHints)))
                 Render();
 
             _wasOpenLastFrame = Controller.IsOpen;
@@ -127,7 +127,7 @@ namespace CavesOfOoo.Rendering
                 DrawText(CARD_X, CONTENT_Y + i, lines[i], color);
             }
 
-            DrawText(0, BORDER_H, NativeGamepadInput.IsConnected
+            DrawText(0, BORDER_H, NativeGamepadInput.ShowHints
                 ? "[D-pad] browse  [A] begin"
                 : "[Up/Down] browse  [1-" + model.Options.Count + "] jump  [Enter] begin", QudColorParser.DarkGray);
         }
@@ -135,7 +135,7 @@ namespace CavesOfOoo.Rendering
         private void RenderLedger(StartingBuildMenuModel model)
         {
             _ledgerView ??= LedgerModalView.Create(transform, "Starting Build Ledger");
-            _ledgerGamepad = NativeGamepadInput.IsConnected;
+            _ledgerGamepad = NativeGamepadInput.ShowHints;
             int optionCount = model.Options.Count;
             int lastStart = Mathf.Max(0, optionCount - LedgerVisibleRows);
             _ledgerFirstRow = Mathf.Clamp(

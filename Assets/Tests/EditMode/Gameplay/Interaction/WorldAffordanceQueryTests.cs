@@ -20,9 +20,9 @@ namespace CavesOfOoo.Tests
    public static object Get(object v,string p)=>v?.GetType().GetProperty(p).GetValue(v);
    public void Dispose(){HarvestablePart.Factory=old;}
   }
-  [Test] public void AdjacentHarvestNamesActualMenuKeyAndOwner(){using(var f=new Fixture()){var row=f.Row();var q=f.Find();Assert.AreSame(row,Fixture.Get(q,"Target"));Assert.AreEqual("Harvest",Fixture.Get(q,"Command"));Assert.AreEqual("C, D: menu / harvest",Fixture.Get(q,"Hint"));}}
-  [Test] public void FocusUsesEnterMenuAndCannotFallBackToAnotherCell(){using(var f=new Fixture()){f.Row();Assert.AreEqual("Enter: menu / harvest",Fixture.Get(f.Find(true),"Hint"));Assert.IsNull(f.Find(true,9,10));}}
-  [Test] public void UnderfootUsesPeriodNotEnterOrMoveKey(){using(var f=new Fixture()){f.Row(10,10);Assert.AreEqual("C, .: menu / harvest",Fixture.Get(f.Find(),"Hint"));}}
+  [Test] public void AdjacentHarvestNamesActualMenuKeyAndOwner(){using(var f=new Fixture()){var row=f.Row();var q=f.Find();Assert.AreSame(row,Fixture.Get(q,"Target"));Assert.AreEqual("Harvest",Fixture.Get(q,"Command"));Assert.AreEqual("C then D for actions / harvest",Fixture.Get(q,"Hint"));}}
+  [Test] public void FocusUsesEnterMenuAndCannotFallBackToAnotherCell(){using(var f=new Fixture()){f.Row();Assert.AreEqual("Enter for actions / harvest",Fixture.Get(f.Find(true),"Hint"));Assert.IsNull(f.Find(true,9,10));}}
+  [Test] public void UnderfootUsesPeriodNotEnterOrMoveKey(){using(var f=new Fixture()){f.Row(10,10);Assert.AreEqual("C then . for actions / harvest",Fixture.Get(f.Find(),"Hint"));}}
   [TestCase("spent")][TestCase("missing-factory")][TestCase("missing-yield")][TestCase("zero-yield")]
   public void UnavailableFieldNeverAdvertisesHarvest(string why){using(var f=new Fixture()){var r=f.Row().GetPart<FieldHarvestPart>();if(why=="spent")r.Harvested=true;if(why=="missing-factory")HarvestablePart.Factory=null;if(why=="missing-yield")r.YieldBlueprint="unknown";if(why=="zero-yield")r.YieldCount=0;Assert.IsNull(f.Find());}}
   [TestCase("hidden-cell")][TestCase("unexplored")][TestCase("hidden-part")][TestCase("foreign-render")][TestCase("carried")][TestCase("equipped")][TestCase("removed")][TestCase("moved")][TestCase("foreign-physics")]
@@ -42,7 +42,7 @@ namespace CavesOfOoo.Tests
    Assert.IsNull(f.Find(true,10,8));
    Assert.IsNull(f.Find(true,12,8));
    var cue=WorldAffordanceQuery.Find(f.Player,f.Zone,true,11,8);
-   Assert.That(cue?.Hint,Is.EqualTo("Enter: menu / read"));
+   Assert.That(cue?.Hint,Is.EqualTo("Enter for actions / read"));
    Assert.True(WorldAffordanceQuery.Current(f.Player,f.Zone,cue.Value));
    Assert.True(WorldInteractionSystem.GatherCellActions(sign,cue.Value.Cell,f.Player)
        .Exists(action=>action.Command==cue.Value.Command&&!action.IsDisabled));
@@ -50,14 +50,14 @@ namespace CavesOfOoo.Tests
    Assert.False(WorldAffordanceQuery.Current(f.Player,f.Zone,cue.Value));
    Assert.IsNull(f.Find(true,11,8));
   }
-  [Test] public void ReadSignRequiresExactExamineProvider(){using(var f=new Fixture()){var s=f.Owner("Signpost",11,10);s.AddPart(new RegionalSignpostPart());Assert.IsNull(f.Find());s.AddPart(new ExaminablePart{Text="Read me"});Assert.AreEqual("Examine",Fixture.Get(f.Find(),"Command"));Assert.AreEqual("C, D: menu / read",Fixture.Get(f.Find(),"Hint"));}}
+  [Test] public void ReadSignRequiresExactExamineProvider(){using(var f=new Fixture()){var s=f.Owner("Signpost",11,10);s.AddPart(new RegionalSignpostPart());Assert.IsNull(f.Find());s.AddPart(new ExaminablePart{Text="Read me"});Assert.AreEqual("Examine",Fixture.Get(f.Find(),"Command"));Assert.AreEqual("C then D for actions / read",Fixture.Get(f.Find(),"Hint"));}}
   [Test] public void DoorUsesCurrentOpenCloseAndCannotCloseOccupiedDoorway(){using(var f=new Fixture()){var d=f.Owner("door",11,10);d.AddPart(new DoorPart{IsOpen=false});Assert.AreEqual(DoorPart.OpenCommand,Fixture.Get(f.Find(),"Command"));d.GetPart<DoorPart>().IsOpen=true;Assert.AreEqual(DoorPart.CloseCommand,Fixture.Get(f.Find(),"Command"));f.Owner("blocker",11,10);Assert.IsNull(f.Find());}}
   [TestCase("locked")][TestCase("foreign-owner")][TestCase("takeable")]
   public void DoorPermissionRefusalsAreNotOpenHints(string why){using(var f=new Fixture()){var d=f.Owner("door",11,10);d.AddPart(new DoorPart{IsOpen=false});if(why=="locked")d.AddPart(new LockPart{IsLocked=true});if(why=="foreign-owner")d.GetPart<DoorPart>().OwnerId="someone-else";if(why=="takeable")d.GetPart<PhysicsPart>().Takeable=true;Assert.IsNull(f.Find());}}
   [TestCase(false)][TestCase(true)]public void OrdinaryFiniteHarvestReflectsSpentStateWithoutPromisingRoll(bool spent){using(var f=new Fixture()){var c=f.Owner("corpse",11,10);c.AddPart(new HarvestablePart{YieldBlueprint="Yield",YieldChance=0,Harvested=spent});if(spent)Assert.IsNull(f.Find());else Assert.AreEqual("Harvest",Fixture.Get(f.Find(),"Command"));}}
 
-  [TestCase(false,"C, D: menu / ")]
-  [TestCase(true,"Enter: menu / ")]
+  [TestCase(false,"C then D for actions / ")]
+  [TestCase(true,"Enter for actions / ")]
   public void FiniteSourceHintUsesTheSameLabelAsItsActualMenu(bool focused,string prefix)
   {
    using var f=new Fixture();
@@ -69,7 +69,7 @@ namespace CavesOfOoo.Tests
    var cue=WorldAffordanceQuery.Find(f.Player,f.Zone,focused,11,10);
    Assert.That(cue?.Hint,Is.EqualTo(prefix+actual.Display));
    Assert.That(CavesOfOoo.Rendering.SidebarTextFormatter.FormatActionHint(cue,true),
-    Is.EqualTo("[A] (LS neutral): menu / "+actual.Display));
+    Is.EqualTo((focused ? "[A/RT] actions / " : "[A] (LS neutral): menu / ")+actual.Display));
    Assert.True(WorldAffordanceQuery.Current(f.Player,f.Zone,cue.Value));
    harvest.ActionText="harvest";
    Assert.False(WorldAffordanceQuery.Current(f.Player,f.Zone,cue.Value));

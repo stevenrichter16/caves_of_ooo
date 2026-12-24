@@ -430,12 +430,10 @@ namespace CavesOfOoo.Rendering
         /// <summary>Current menu opportunity only. No action gathering, input or simulation mutation.</summary>
         public WorldAffordance? QueryWorldAffordance(Zone zone, Entity actor)
         {
-            if (!isActiveAndEnabled || actor != PlayerEntity || zone != CurrentZone || WorldActionMenuUI == null
-                || TurnManager == null || !TurnManager.WaitingForInput || TurnManager.CurrentActor != actor
-                || _bootMenuController.IsActive || _buildMenuController.IsOpen || _deathScreenController.IsActive || SpellFxSettingsPanel.IsOpen
-                || (ZoneRenderer != null && ZoneRenderer.Paused)) return null;
+            if (!CanGuideWorldInput(zone, actor) || WorldActionMenuUI == null) return null;
             if (_inputState == InputState.Normal) return WorldAffordanceQuery.Find(actor, zone, false, 0, 0);
-            if (_inputState == InputState.LookMode && _worldCursorState.Active && _worldCursorState.Zone == zone)
+            if (_inputState == InputState.LookMode && _worldCursorState.Active && _worldCursorState.Zone == zone
+                && _worldCursorState.FocusCell(actor)?.Level == zone.LevelOf(actor))
                 return WorldAffordanceQuery.Find(actor, zone, true, _worldCursorState.X, _worldCursorState.Y);
             return null;
         }
@@ -472,10 +470,12 @@ namespace CavesOfOoo.Rendering
         {
             RefreshControllerSession();
             NativeGamepadInput.SetContext(ControllerContext());
+            NativeGamepadInput.ObserveHintDevice();
             try { UpdateInput(); }
             finally
             {
                 NativeGamepadInput.SetContext(ControllerContext());
+                if (_inputState != InputState.AwaitingTalkDirection) _interactionSuggestion = null;
                 RefreshControllerDirectionCue();
             }
         }
@@ -996,15 +996,11 @@ namespace CavesOfOoo.Rendering
                 }
             }
 
-            // Interact with an adjacent entity (C key + direction).
-            // Dispatches by what's in the target cell:
-            //   - ConversationPart  → talk to NPC
-            //   - ContainerPart     → open chest/container
-            //   - neither           → friendly "nothing there" log
+            // Snapshot only the displayed opportunity. Input still accepts every bearing.
             if (InputHelper.GetKeyDown(KeyCode.C))
             {
+                _interactionSuggestion = QueryWorldAffordance(CurrentZone, PlayerEntity);
                 _inputState = InputState.AwaitingTalkDirection;
-                MessageLog.Add("Interact — choose a direction, or . for underfoot.");
                 _lastMoveTime = Time.time;
                 return;
             }
@@ -4381,7 +4377,7 @@ namespace CavesOfOoo.Rendering
             _pendingAbility = ability;
             _inputState = InputState.AwaitingDirection;
             SyncHotbarState();
-            MessageLog.Add(GetAbilityDisplayName(ability) + (NativeGamepadInput.IsConnected
+            MessageLog.Add(GetAbilityDisplayName(ability) + (NativeGamepadInput.ShowHints
                 ? " - aim, then confirm." : " - press a direction to cast."));
         }
 
@@ -5144,7 +5140,7 @@ namespace CavesOfOoo.Rendering
             var tilemap = DialogueUI.Tilemap;
             var bgTilemap = DialogueUI.BgTilemap;
 
-            string prompt = AttackQuestion(target) + (NativeGamepadInput.IsConnected ? " (A yes / B no)" : " (y/n)");
+            string prompt = AttackQuestion(target) + (NativeGamepadInput.ShowHints ? " (A yes / B no)" : " (y/n)");
 
             _confirmW = prompt.Length + 4;
             _confirmH = 3;
@@ -5569,7 +5565,7 @@ namespace CavesOfOoo.Rendering
                 return $"Slot [{key}] is empty. Open Abilities with M, choose one and press {key}.";
             }
 
-            return NativeGamepadInput.IsConnected
+            return NativeGamepadInput.ShowHints
                 ? "No ability assigned. Open Abilities, choose one and press Y."
                 : "No ability assigned. Open Abilities with M, choose one and press a number key.";
         }

@@ -295,7 +295,7 @@ namespace CavesOfOoo.Rendering
                 TradeText(new Rect(38, 653, 805, 29), row.Name, LInk, 21, FontStyle.Bold);
                 if (CanOrderParts) TradeButton(OrderPartsButton, "Order parts   [P / X]", true);
                 else if (_deal != null && !_deal.IsEmpty) TradeButton(OrderPartsButton, "Offer   [O / X]", false);
-                TradeButton(TradeExamineButton, NativeGamepadInput.IsConnected ? "Examine   [LT+RT]" : "Examine   [F1]", false);
+                TradeButton(TradeExamineButton, NativeGamepadInput.ShowHints ? "Examine   [LT+RT]" : "Examine   [F1]", false);
             }
             if (_deal != null)
             {
@@ -311,7 +311,7 @@ namespace CavesOfOoo.Rendering
                     + "[S] Add salt     [O] Offer     [Tab] Switch side     [Esc] Close"
                 : (loan != null ? "" : _panel == 0 ? "[Enter] Buy     " : "[Enter] Sell     ")
                     + "[Tab] Switch side     [D] Compose deal     [Esc] Close";
-            if (loan != null && NativeGamepadInput.IsConnected) controls = "[Y] Switch side     [B] Close";
+            if (loan != null && NativeGamepadInput.ShowHints) controls = "[Y] Switch side     [B] Close";
             TradeText(new Rect(24, 766, 1232, 28), controls, LMuted, 17);
         }
 
