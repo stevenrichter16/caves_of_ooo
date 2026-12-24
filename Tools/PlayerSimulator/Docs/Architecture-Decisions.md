@@ -401,3 +401,10 @@ The [closed-study reader](../Review/p4_restart_report.py) binds the enrolled cod
 The [two completed lives](Phase-4-Restart-Results.md) exposed two distinct obstacles. Every gameplay update was omitted before a belief could be stored. The scripted item search stayed on Equipment. Keep the current results and contracts frozen. Zero available notes leaves no comparison of retrieval policies, and a blocked script provides no evidence about the player’s strategy.
 
 For review only, evaluate one short, verifiable observation or an empty update on saved game pairs, with controls for invented text, wrapped lines and valid notes rejected alongside invalid ones. Preserve independent checks of source, structural integrity and frozen slot identity. Require an actual stored note and its later presentation before investing in retrieval changes. Separately check the actual inventory tab, a selectable item and a witnessed throw before any dependent comparisons. No changes to the enrolled runners or production game.
+
+
+## C2.47 · Bind the source and preserve fallible interpretations
+
+Keep the enrolled readers immutable. [Stage A](Phase-4-Acquisition-Repair.md) adds a successor actor using the existing selector, wire encoder, bounded ranking and intent journal. A verified message can support a literal statement. An image reference establishes provenance for a low-confidence interpretation. No external vocabulary, alternate reading or adjudication becomes a player hint. Validate every reference against one frozen projection before grading any sibling. Only independent additions can survive another proposal’s evidence failure. Keep each disposition alongside the complete reply and commit once.
+
+Count age and use per assertion version. Keep settled and refreshed renders distinct. Evaluate the role of an experience only at a later, independently eligible choice. For transfer, separate the initial map choice, later execution and witnessed effect. Require both presented images and an eligible matched history before preparing contrasts. No new ranking policy, transport, grant or native claim.

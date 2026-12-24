@@ -1,3 +1,14 @@
+# Campaign 2 · C2.47 · Offline acquisition ready for review
+
+**Stop here.** Both Phase 4 grants remain closed. No game launch, model request, account operation, new grant or live approval. The [Stage A report](Docs/Phase-4-Acquisition-Repair.md) contains the measurements, limitations, transfer design and a single-life proposal. Use the [offline commands](README.md#offline-acquisition-checks). Base `3327b80a` matched the remote before work. The two later commits after the restart enrollment added review and reporting only.
+
+* Historical replay still yields the first pilot halt, one artificial restart statement and zero acquisitions across 112 gameplay decisions. Rechecking each recorded proposal separately under the restart contract yielded 28 statements in 23 batches.
+* The separate `p4_acquisition` adapter admitted 15 statements, 23 observations and 6 inferences in 38 of 112 isolated pairs. All six theories reached a serialized action request after nine **synthetic** taps. The original lives never saw those notes. A synthetic contradiction also produced a new assertion version and survived interrupted commit.
+* The private sheet and per-edit receipts remain under `.local/stage-a-v1/` on the collection Mac. Do not publish them. The narrow matcher misses many real messages. A fallible interpretation can be unsupported. No causal or human-validity estimate.
+* Recorded transfer stops at the missing Tab result, with no visible arrangement. A simulated matched prefix produced 36 unanswered map requests. Native panel, throw, disclosure and travel qualification are still outstanding.
+
+If separately approved, bind the new adapter to fresh sealed role receipts, recovery, isolation and accounting before a compatibility pilot and one uninformed A life. No old controller is eligible for dispatch. Defer live transfer and ranking comparisons.
+
 # Campaign 2 · C2.46 · Review ready
 
 **The grant is closed.** Read the [formal results and limitations](Docs/Phase-4-Restart-Results.md) and [play back the original decisions locally](README.md#campaign-2--c245--closed-phase-4-restart). The read-only review is at `503e3328f7e93868c1278440a72e7a163625caca`. Keep private recordings and review pages on the collection Mac.

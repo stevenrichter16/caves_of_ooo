@@ -1,5 +1,30 @@
 # Caves of Ooo player simulator
 
+## Offline acquisition checks
+
+**C2.47 · Review only.** Read the [repair, comparison and limitations](Docs/Phase-4-Acquisition-Repair.md). No model, game, sign-in or enrollment is needed. Use `Tools/PlayerSimulator` as the working directory. Use an existing Python 3.12 environment with Pillow 12.1.1 and jsonschema 4.26.0, plus local Tesseract 5.5.1 with English data. `PY` below names the already provisioned offline test interpreter on the collection Mac. On another machine set it to the equivalent interpreter.
+
+```sh
+PY="$HOME/.cache/uv/archive-v0/qGReww0sY7iPfDtpGCY4G/bin/python3"
+for pattern in 'test_p4_acquisition*.py' 'test_p4_restart*.py' 'test_phase4_first_close.py'
+do
+  "$PY" -B -m unittest discover -s tests -p "$pattern" -v || exit 1
+done
+```
+
+The following require the original Mac, private collections and enrolled interpreter. The first three replay historical records without new recognition. The fourth reviews the recorded setup. The final comparison runs new, local text recognition on the permitted pairs and includes the isolated old checks. Keep all outputs local.
+
+```sh
+P=.local/astra-auth/bin/python3
+"$P" -I -B Review/phase4_first.py --offline
+"$P" -I -B Review/p4_restart_report.py audit --offline
+"$P" -I -B Review/p4_restart_report.py report --offline
+"$P" -I -B Review/p4_transfer.py --offline
+"$P" -I -B Review/p4_acquisition.py --offline summary
+```
+
+`summary` requires the checksum-bound private grade sheet at `.local/stage-a-v1/grades.json`. `baseline` runs the older diagnostic alone without labels. `private` emits sensitive per-edit receipts for local review only. No command writes to a study. Earlier release and launch instructions below are historical.
+
 ## Campaign 2 · C2.46 · Phase 4 results
 
 The [formal report](Docs/Phase-4-Restart-Results.md) follows two autonomous players through 112 decisions, explains why none of their proposed notes reached a later choice and identifies the missing transfer control. **Collection is closed for independent review.** Use the playback and verification instructions below.

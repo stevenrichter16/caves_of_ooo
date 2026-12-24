@@ -1,3 +1,18 @@
+# Campaign 2 · C2.47 · Phase 4 Stage A · Offline verification
+
+24 December 2026. [Version 3 report and proposal](Phase-4-Acquisition-Repair.md) · [reproduction](../README.md#offline-acquisition-checks). No live authority. The historical releases and both closures are unchanged.
+
+| Check | Evidence and status |
+|---|---|
+| A1 · Frozen history | Original reader refused slot 1 of 1–3 with zero shown. Restart admitted one artificial statement, omitted all 112 gameplay batches and delivered no gameplay memory. All 112 first rejection reasons reproduced independently. |
+| A2 · Private assessment | All 233 proposals graded. The old single-edit diagnostic retained 28 statements in 23 batches. The successor retained 44 proposals in 38 batches. No quota. Keep the 41 ambiguous judgments separate. |
+| A3 · Contract and transaction | A and D outgoing schemas, zero through three slots, role and order checks, independent add dispositions, atomic dependencies, abstention and sealed replay passed. No write to a closed life. |
+| A4 · Delayed projection | Six recorded interpretations survived nine artificial taps in isolated continuations. Separate synthetic correction, stale evidence, age, use, fallback and alias controls passed. No live behavioral test. |
+| Parallel · Transfer | All 85 menu views on Equipment. Five unverified arrangements withheld. Synthetic tab, throw, travel, matching, disclosure, feasibility and 36 unsent map choices passed. No native qualification. |
+| Focused validation | 18 successor, 11 restart and 2 original-pilot tests, with the separate read-only collection checks. No other validation campaign. |
+
+**Disposition** — Stop for review. A fresh single-configuration acquisition check requires separate authorization.
+
 # Campaign 2 · C2.46 · Phase 4 restart findings
 
 24 December 2026. [Track B](Phase-4-Restart-Results.md) published after [reader](../Review/p4_restart_report.py) `503e3328f7e93868c1278440a72e7a163625caca`. No additional attempts or launches. Stop for review.

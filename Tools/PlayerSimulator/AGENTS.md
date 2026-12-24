@@ -1,5 +1,7 @@
 # Player simulator conventions
 
+**C2.47 · [Offline acquisition repair](Docs/Phase-4-Acquisition-Repair.md).** Stop for review. The successor is `p4_acquisition`. Keep both enrolled readers, grants and their records frozen. Run only the [offline checks](README.md#offline-acquisition-checks) for this checkpoint. Never publish private grades, replies, frames, study files or derived rows. No live authorization carries forward. Older instructions below are historical.
+
 **C2.46 · [Track B results](Docs/Phase-4-Restart-Results.md).** Stop for independent review. Both lives are available for local playback. Keep the 233 rejected proposals separate from acquired notes. The scripted transfer setup supplied no eligible player decision. No proposed repair has been authorized.
 
 **C2.45 · Phase 4 restart closed. Stop for Steven’s review.** `c2-p4-first-v2` ended on 24 December 2026 with 226 spent, 74 withheld and zero available. Two real lives, no acquired notes. Both Phase 4 grants and all earlier studies are closed. Use the [read-only commands](README.md#campaign-2--c245--closed-phase-4-restart). Keep recordings, reports, protected domains, owner controls, study documents and enrolled code immutable. No re-entry, live requests, Unity, credentials, replacement controls, new experiments, Phase 5 or Campaign 3. The launch instructions below are historical.
