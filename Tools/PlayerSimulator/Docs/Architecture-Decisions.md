@@ -357,3 +357,7 @@ Keep apparent wetness, duration and observed growth separate. Match later suppli
 ## C2.37 · Phase 4 · Matched histories and read-only recovery
 
 After the artificial keyboard-echo pass, require equal recent inputs and the same withheld notes across the three settings. Use the existing spending and recording reader to detect a valid but older state. A memory seal alone cannot grant recovery.
+
+## C2.38 · Phase 4 extension · Capacity and recall
+
+Keep recency eviction constant. Freeze a list per decision from the last accepted player quotation, with no second perception path. Separate address capacity from the three-edit budget. Map A to v1 exactly. Store an explicit version for each other configuration.

@@ -1,3 +1,7 @@
+# Campaign 2 · C2.38 · Phase 4 extension · Capacity and recall
+
+Remote `41c8ba16c` is the pre-extension comparator. [Versioned 8/3 through 32/6 arms](Phase-4-Memory.md) share the bounded reducer. Original 12 memory and six configuration tests passed. Original amber head unchanged. A matches pre-change hashes. Slot six remains bound after earlier edits and an interruption. No added inference or automatic OCR.
+
 # Campaign 2 · C2.37 · Phase 4 · Matched histories and read-only recovery
 
 Verified remote `a36825f0d`. Six choice tests enforce matching across all three origins while retaining the first negative control. One short Phase 4 replay and two existing Track A/B tests passed. A stale memory seal blocks, the fourth synthetic attempt stays spent, no restore or delivery. See [recovery and reporting](Phase-4.md#recovery-and-reporting).

@@ -6,6 +6,7 @@ import shutil
 import subprocess
 from contextvars import ContextVar
 from copy import deepcopy
+from dataclasses import asdict
 from functools import lru_cache
 
 from PIL import Image
@@ -14,7 +15,8 @@ from campaign2.cognition import memory as m
 from player_sim.pixels import fingerprint
 from player_sim.storage import Refused, digest, require
 
-from . import contract
+from . import contract, retrieval
+from .retrieval import positions
 
 _RESTORING = ContextVar("verifying original journal", default=False)
 
@@ -116,15 +118,6 @@ def evidence(edit, proof, pair, step):
     return dict(proof, step=step, before=digest(pair[0]), after=digest(pair[1]))
 
 
-def positions(state):
-    # Freeze slots at the start of the update, before any edit changes their order.
-    return sorted(
-        state.beliefs,
-        key=lambda i: (state.beliefs[i]["last_use"], state.beliefs[i]["latest"]["step"], i),
-        reverse=True,
-    )[: state.limits.recall]
-
-
 def revise(edit, prior, at, action, step):
     kind, grade, conflict = edit["basis"], edit["confidence"], edit["conflict"]
     claim, other = edit["proposition"], edit["competing"]
@@ -194,6 +187,12 @@ def revise(edit, prior, at, action, step):
 class State(m.State):
     """The inherited dataclass has the same empty fingerprint and bounds as protocol 1."""
 
+    selection = None
+
+    def fingerprint(self):
+        plain = super().fingerprint()
+        return plain if self.selection is None else m.sha([plain, asdict(self.selection)])
+
     def apply(self, packet, pair, n):
         refs = positions(self)
         touched = set()
@@ -219,6 +218,8 @@ class State(m.State):
             self.beliefs[ref] = revise(edit, prior, at, packet["action"], n)
         while len(self.beliefs) > self.limits.active:
             m.trim(self.beliefs, self.limits.active)
+        if type(self.limits) is retrieval.Config:
+            self.selection = retrieval.freeze(self, n, packet, COMMON)
 
 
 DEFAULT_LIMITS = m.Limits()
@@ -228,8 +229,10 @@ class Experience(m.Life):
     """Reuse the original intent/commit journal, replay, public history and life binding."""
 
     def __init__(self, origin, first, limits=DEFAULT_LIMITS):
-        super().__init__(origin, first, limits)
-        self.header["schema"] = "phase4-v1"
+        limits = retrieval.normalize(limits)
+        extended = type(limits) is retrieval.Config
+        super().__init__(origin, first, DEFAULT_LIMITS if extended else limits)
+        self.header.update(schema="phase4-v2" if extended else "phase4-v1", limits=asdict(limits))
         self.state = State(limits)
 
     def stage(self, selected, confirmed, after, reply, *, native=False, omitted=None):
@@ -237,7 +240,8 @@ class Experience(m.Life):
         require(selected == confirmed, "unconfirmed input")
         pair = (before, after)
         req = contract.update(self.state, pair, confirmed)
-        proofs = [attest(pair, row, native=native) for row in contract.edits(reply)["edits"]]
+        rows = contract.edits(reply, req.references)["edits"]
+        proofs = [attest(pair, row, native=native) for row in rows]
         self.begin(
             selected,
             confirmed,
@@ -248,11 +252,19 @@ class Experience(m.Life):
                 "reply": reply,
                 "proofs": proofs,
                 "omitted": omitted,
+                **self.mapping(),
             },
         )
 
+    def mapping(self):
+        return (
+            {"slots": positions(self.state)} if type(self.state.limits) is retrieval.Config else {}
+        )
+
     def begin(self, decision, delivered, new, edits):
-        m.exact(edits, "action request reply proofs omitted")
+        fields = "action request reply proofs omitted"
+        mapping = self.mapping()
+        m.exact(edits, fields + (" slots" if mapping else ""))
         if (lost := edits["omitted"]) is not None:
             m.exact(lost, "digest reason")
             require(
@@ -265,8 +277,10 @@ class Experience(m.Life):
         req = contract.update(self.state, (self.ready().current, new), delivered)
         require(
             edits["action"] == delivered
+            and m.sha(edits.get("slots")) == m.sha(mapping.get("slots"))
             and edits["request"] == req.fingerprint()
-            and len(edits["proofs"]) == len(contract.edits(edits["reply"])["edits"]),
+            and len(edits["proofs"])
+            == len(contract.edits(edits["reply"], req.references)["edits"]),
             "foreign update",
         )
         super().begin(decision, delivered, new, edits)
@@ -276,6 +290,27 @@ class Experience(m.Life):
         # Only the original hash-chained journal may rely on recorded OCR receipts.
         marker = _RESTORING.set(True)
         try:
+            if archive["header"]["schema"] == "phase4-v2":
+                # The original restore constructs a fixed m.Limits. Only decode the
+                # different header here. Replay the exact same begin/commit operations.
+                m.exact(archive, "header events")
+                h = archive["header"]
+                require(h["first"] in frames, "missing initial presentation")
+                result = cls(origin, frames[h["first"]], retrieval.Config(**h["limits"]))
+                require(result.header == h, "wrong life or checkpoint")
+                for row in archive["events"]:
+                    if row["event"] == "intent":
+                        require(row["after"] in frames, "missing presentation")
+                        result.begin(
+                            row["action"], row["action"], frames[row["after"]], row["updates"]
+                        )
+                    else:
+                        result.commit()
+                    require(m.sha(row) == result.head, "state replay differs")
+                require(result.head == head and set(frames) == set(result.views), "changed life")
+                if result.pending and finish_pending:
+                    result.commit()
+                return result
             return super().restore(origin, archive, frames, head, finish_pending=finish_pending)
         finally:
             _RESTORING.reset(marker)

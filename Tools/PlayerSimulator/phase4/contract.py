@@ -11,6 +11,8 @@ from player_sim.storage import canonical, require
 from sixway import design
 from subscription import plan, stream
 
+from . import retrieval
+
 BASES = (*m.BASES, "observation", "speculation")
 POLICY = selector.Policy(beliefs=True)
 PROMPT = (
@@ -50,18 +52,41 @@ EDIT = contract.object_schema(
 TOUCH = contract.object_schema(op=enum(("use", "forget")), slot=SLOT)
 
 
+def slots(state):
+    return state.limits.recall if type(state.limits) is retrieval.Config else 3
+
+
+def variants(count):
+    require(type(count) is int and 1 <= count <= retrieval.MAX_RECALLED, "update slot limit")
+    return [
+        dict(
+            rule,
+            properties=dict(
+                rule["properties"], slot=dict(rule["properties"]["slot"], maximum=count)
+            ),
+        )
+        for rule in (EDIT, TOUCH)
+    ]
+
+
 @dataclass(frozen=True)
 class Update(player.Request):
+    references: int = 3
+
     @property
     def schema(self):
         return contract.object_schema(
-            edits={"type": "array", "maxItems": m.MAX_CHANGES, "items": {"anyOf": [EDIT, TOUCH]}}
+            edits={
+                "type": "array",
+                "maxItems": m.MAX_CHANGES,
+                "items": {"anyOf": variants(self.references)},
+            }
         )
 
 
 def recall(state, drop=None):
-    public = selector.project(state, POLICY, None if drop is None else ("belief", drop))
-    require(len(canonical(public)) <= 4096, "recollection budget")
+    public = retrieval.project(state, POLICY, drop)
+    require(len(canonical(public)) <= retrieval.MAX_BYTES, "recollection budget")
     return public
 
 
@@ -85,17 +110,23 @@ def update(state, pair, confirmed):
     m.rgb(before)
     m.rgb(after)
     data = dict(input=confirmed, **recall(state))
-    return Update(PROMPT + "\n" + canonical(data).decode(), (before, after), probe=True)
+    return Update(
+        PROMPT + "\n" + canonical(data).decode(),
+        (before, after),
+        probe=True,
+        references=slots(state),
+    )
 
 
-def edits(value):
+def edits(value, references=3):
     """Validate the response grammar before interpreting any references."""
     m.exact(value, "edits")
     rows = value["edits"]
     require(type(rows) is list and len(rows) <= m.MAX_CHANGES, "update count")
+    edit, touch = variants(references)
     for row in rows:
         require(type(row) is dict, "update row")
-        schema = TOUCH if row.get("op") in ("use", "forget") else EDIT
+        schema = touch if row.get("op") in ("use", "forget") else edit
         require(set(row) == set(schema["required"]), "unknown update field")
         for key, rule in schema["properties"].items():
             v = row[key]
@@ -113,7 +144,7 @@ def edits(value):
                     "invalid short text",
                 )
         require((row["op"] == "learn") == (row["slot"] == 0), "wrong operation")
-        if schema is EDIT:
+        if schema is edit:
             require(
                 (row["source"] == "prior") == (row["basis"] == "genre prior")
                 and (
@@ -145,7 +176,9 @@ def parse(req, body):
         req,
         body,
         provider_cache=True,
-        validator=(lambda _, v: edits(v)) if type(req) is Update else player.validate_reply,
+        validator=(lambda _, v: edits(v, req.references))
+        if type(req) is Update
+        else player.validate_reply,
     )
     if type(req) is Update and "action" in result:
         result["update"] = result.pop("action")

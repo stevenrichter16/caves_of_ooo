@@ -24,6 +24,8 @@ class Player:
         require(self.turn is None, "unsettled selector")
         req = contract.decision(self.life, enabled=self.enabled)
         self.turn = {"status": "reserved", "head": self.life.head, "selector": req.fingerprint()}
+        if self.enabled:
+            self.turn.update(self.life.mapping())
         return req
 
     def _check(self, status):
@@ -31,6 +33,11 @@ class Player:
             self.turn and self.turn["status"] == status and self.turn["head"] == self.life.head,
             "wrong operation or changed life",
         )
+        if self.enabled:
+            require(
+                m.sha(self.turn.get("slots")) == m.sha(self.life.mapping().get("slots")),
+                "changed recall order",
+            )
 
     def choose(self, provider):
         self._check("reserved")
@@ -128,6 +135,7 @@ class Player:
         if turn:
             require(not life.pending and turn["head"] == life.head, "ambiguous delivery")
             result.turn = deepcopy(turn)
+            result._check(turn["status"])
             if turn["status"] == "reserved":
                 # An older checkpoint cannot prove whether the selector was already sent.
                 result.turn["status"] = "uncertain"

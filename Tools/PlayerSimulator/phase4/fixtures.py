@@ -13,7 +13,9 @@ from .play import Player
 
 def start(alias, frame, *, enabled=True, limits=DEFAULT_LIMITS):
     identity = m.Origin(m.sha(alias), m.sha(["fixture", alias]), m.sha("offline"))
-    return Player((Experience if enabled else m.Life)(identity, frame, limits))
+    if enabled:
+        return Player(Experience(identity, frame, limits))
+    return Player(m.Life(identity, frame, limits if type(limits) is m.Limits else DEFAULT_LIMITS))
 
 
 def note(quote, **changes):

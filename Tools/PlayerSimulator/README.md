@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+### C2.38 · Phase 4 extension · Capacity and recall
+
+[Capacity and retrieval](Docs/Phase-4-Memory.md) covers the five arms. Run `python3 -B -m unittest discover -s tests -p test_phase4_retrieval.py`.
+
 ### C2.37 · Phase 4 · Matched histories and read-only recovery
 
 See [the two reports and recovery test](Docs/Phase-4.md#recovery-and-reporting). The original unmatched calibration is preserved. New state comparisons require identical eight-input histories.

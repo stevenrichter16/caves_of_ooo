@@ -1,3 +1,7 @@
+# Campaign 2 · C2.38 · Phase 4 extension · Capacity and recall
+
+The [new configurations](Docs/Phase-4-Memory.md) are in place. Next exercise meaningful competing observations, prompt size, irrelevant cues and the action boundary. Remain offline.
+
 # Campaign 2 · C2.37 · Phase 4 · Matched histories and read-only recovery
 
 Next size the independent Phase 4 plan and verify role separation. Do not enroll, restore, sign in or launch.

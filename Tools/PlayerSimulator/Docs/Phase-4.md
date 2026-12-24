@@ -98,3 +98,8 @@ The [small integration test](../tests/test_phase4_recovery.py) reuses a **dispos
 **Track A.** Register release at sealed exit in the dry plan. Read just the confirmed public sequence and visible gaps with [preliminary](../Review/life.py). At the first opportunity give Steven a neutral, 100–200 word **Preliminary · player-visible evidence only** narrative with alias, opening, decision ranges, obstacles, discoveries, plausible interpretations and ending where supported. Label gaps. Exclude private updates, condition, investigator data, outcome keys and filenames. The integration test shows RightArrow, pause, RightArrow and gap. No memory or inference about intent enters the report. Preserve the original separately. Keep the later blind review clean, or seal that life's visible observations first and disclose exposure. Obey any registered embargo and report its release point.
 
 **Track B.** After closure verify original records, seal visible observations and shuffled grading before the private join. Only then reconcile the original narrative with [compare](../Review/life.py), referencing decisions and marking each impression confirmed, revised or unresolved. Account for exclusions, alternative explanations and dependencies. Neither report is player input. The future Phase 4 controller must keep interleaved update receipts in spend order but out of action cards and provide the new study's verified publication adapter. No old grant can enroll this plan.
+
+
+## Memory capacity extension
+
+See the [prospective arms and evidence boundary](Phase-4-Memory.md). The original 8/3 condition, recordings and all of the synthetic results above retain their original identity.
