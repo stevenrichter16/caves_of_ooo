@@ -270,6 +270,56 @@ namespace CavesOfOoo.Tests
             Assert.That(TradeSystem.GetDrams(Actor), Is.EqualTo(StartingDrams + Price));
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void APlayerMadeOpeningCanChangeTheStewardsRoundTrip(bool standAtMarker)
+        {
+            // Vary where the seller waits independently from the state of the east wall.
+            var wait = standAtMarker ? post : Zone.GetCell(GleanersDistrict.EntranceX, GleanersDistrict.EntranceY);
+            if (Zone.GetEntityCell(Actor) != wait) Assert.True(Zone.MoveEntity(Actor, wait.X, wait.Y));
+            var before = PackOneMeasureAndReadBooking();
+            var opening = Zone.GetCell(post.X + 1, post.Y);
+            var wall = opening.Objects.Single(e => e.BlueprintName == "Wall");
+            Assert.True(opening.BlocksMovement());
+            DestructionSystem.Damage(wall, wall.GetPart<DestructiblePart>().MaxHP + 50, Actor, Zone);
+            Assert.False(opening.BlocksMovement());
+            Assert.AreSame(wait, Zone.GetEntityCell(Actor));
+
+            var after = Row(marker, Book);
+            int Steps(InventoryAction offer, int offset) =>
+                int.Parse(offer.Command.Split('|').Reverse().ElementAt(offset));
+            TestContext.WriteLine(before.Hint + " -> " + after.Hint);
+            Assert.Less(Steps(after, 3), Steps(before, 3));
+            Assert.Less(Steps(after, 2), Steps(before, 2));
+            StringAssert.Contains("east of the post", after.Hint);
+            Assert.False(Choose(marker, before));
+            AssertPurchaseUnpaidAndCargoUntouched(Price, 0);
+            Assert.True(Choose(marker, after));
+            StartClock();
+
+            int WalkTo(Cell destination, int quoted)
+            {
+                int moved = 0;
+                for (int i = 0; i < quoted + 10 && Zone.GetEntityCell(steward) != destination; i++)
+                {
+                    var previous = Zone.GetEntityCell(steward);
+                    WorkTurn();
+                    var next = Zone.GetEntityCell(steward);
+                    Assert.LessOrEqual(Distance(previous, next), 1);
+                    if (next != previous) moved++;
+                }
+                Assert.AreSame(destination, Zone.GetEntityCell(steward));
+                return moved;
+            }
+            Assert.AreEqual(Steps(after, 3), WalkTo(opening, Steps(after, 3)));
+            for (int i = 0; i < 3 && Zone.GetEntityCell(box) == post; i++) WorkTurn();
+            Assert.AreSame(steward, box.GetPart<PhysicsPart>().InInventory);
+            Assert.True(Choose(marker, Row(marker, Payout)));
+            Assert.AreEqual(StartingDrams + Price, TradeSystem.GetDrams(Actor));
+            Assert.AreEqual(Steps(after, 2), WalkTo(home, Steps(after, 2)));
+            Assert.False(well.GetPart<RepairablePart>().Repaired);
+        }
+
         [Test]
         public void StaleQuoteCannotBookADifferentPickupStance()
         {
