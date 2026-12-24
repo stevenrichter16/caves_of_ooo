@@ -377,12 +377,19 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
+            // An unaimed defense should answer an active threat before
+            // offering to break a nearby truce. A pointed attack stays exact.
+            Entity calmed = null;
             foreach (var owner in CurrentZone.GetAllEntities())
-                if (owner != PlayerEntity && owner.HasTag("Creature") && owner.GetStatValue("Hitpoints", 0) > 0
-                    && !CombatSystem.IsDeathHandled(owner) && owner.GetPart<RenderPart>()?.Visible == true
-                    && SpatialQuery.Distance(CurrentZone, PlayerEntity, owner) == 1
-                    && CurrentZone.GetEntityCell(owner)?.IsVisible == true
-                    && TryBumpAttack(owner)) return;
+            {
+                if (owner == PlayerEntity || !CanBumpAttack(owner) || owner.GetStatValue("Hitpoints", 0) <= 0
+                    || CombatSystem.IsDeathHandled(owner) || SpatialQuery.Distance(CurrentZone, PlayerEntity, owner) != 1
+                    || !WorldResourceActions.DisclosedGroundOccupant(owner, CurrentZone, CurrentZone.GetEntityCell(owner)))
+                    continue;
+                if (CompanionCombat.UnderCalm(owner)) calmed ??= owner;
+                else if (TryBumpAttack(owner)) return;
+            }
+            if (calmed != null && TryBumpAttack(calmed)) return;
             MessageLog.Add("No hostile is within melee reach.");
         }
 

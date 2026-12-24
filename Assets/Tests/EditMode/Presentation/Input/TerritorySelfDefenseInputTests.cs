@@ -228,6 +228,43 @@ namespace CavesOfOoo.Tests
             Tick(input);
         }
 
+        [TestCase(false)] [TestCase(true)]
+        public void PointingAtATruceAllowsDeliberateControllerChoice(bool accept)
+        {
+            var input = Truce(out _);
+            var pad = InputSystem.AddDevice<Gamepad>();
+            InputSystem.Update(); Tick(input);
+            PointEast(input, pad, false);
+            PointEast(input, pad, true);
+            Assert.AreEqual("AwaitingAttackConfirm", Mode(input));
+            Assert.Zero(playerProbe.Strikes);
+            InputSystem.QueueStateEvent(pad, new GamepadState());
+            InputSystem.Update(); Tick(input);
+            var button = accept ? GamepadButton.South : GamepadButton.East;
+            InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(button));
+            InputSystem.Update(); Tick(input);
+            Assert.AreEqual("Normal", Mode(input));
+            Assert.AreEqual(accept ? 1 : 0, playerProbe.Strikes);
+            Assert.AreEqual(accept ? 1 : 0, playerProbe.Ends);
+        }
+
+        [Test]
+        public void UnpointedAttackAnswersAnImmediateThreatBeforeACalmedNeighbor()
+        {
+            var input = Truce(out _);
+            var attacker = Item("SariSnake");
+            Assert.True(Zone.AddEntity(attacker, 10, 11));
+            attacker.GetPart<BrainPart>().SetPersonallyHostile(Player, false);
+            Zone.GetCell(10,11).IsVisible = Zone.GetCell(10,11).Explored = true;
+            var pad = InputSystem.AddDevice<Gamepad>();
+            InputSystem.Update(); Tick(input);
+            InputSystem.QueueStateEvent(pad, new GamepadState().WithButton(GamepadButton.LeftShoulder));
+            InputSystem.Update(); Tick(input);
+            Assert.AreEqual("Normal", Mode(input));
+            Assert.AreSame(attacker, playerProbe.Defender);
+            Assert.AreEqual(1, playerProbe.Strikes);
+        }
+
         [TestCase(true)] [TestCase(false)]
         public void AnEnforcingGuardCanBeSelectedWithoutCreatingPermanentHostility(bool active)
         {
