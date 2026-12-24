@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using CavesOfOoo.Concerns;
 using CavesOfOoo.Core.Inventory;
@@ -6,8 +7,8 @@ using CavesOfOoo.Diagnostics;
 
 namespace CavesOfOoo.Core
 {
-    /// <summary>One actual carried unit tends one planted crop on prepared soil.
-    /// Moisture remains CropPart state; tending never creates a pool or coating.</summary>
+    /// <summary>Water from a carried measure on prepared soil or a spell's splash.
+    /// Moisture stays with the crop. Neither path creates a pool or a coating.</summary>
     public static class CropWateringService
     {
         public const int MoisturePerUnit = 40;
@@ -23,19 +24,65 @@ namespace CavesOfOoo.Core
             : $"One measure adds {added} growing {(added == 1 ? "round" : "rounds")}. "
                 + (remaining <= MoisturePerUnit ? "That will last until harvest." : "Check again when the soil dries.");
 
-        // Only disclose a single visible crop on a prepared bed. Looking in a
-        // vessel must never reconcile the crop clock or reveal an unseen plant.
-        static Entity VisibleCrop(Zone zone, Cell cell)
+        // Roots occupy a single anchor. Reject ambiguous plantings.
+        static Entity SingleCrop(Cell cell)
         {
-            if (cell?.IsVisible != true || !cell.Explored) return null;
             Entity owner = null;
             foreach (var item in cell.Objects)
             {
                 if (item?.HasPart<CropPart>() != true) continue;
-                if (owner != null || !WorldResourceActions.DisclosedGroundOccupant(item, zone, cell)) return null;
+                if (owner != null) return null;
                 owner = item;
             }
             return owner;
+        }
+
+        // A vessel preview must never reconcile the clock or reveal an unseen plant.
+        static Entity VisibleCrop(Zone zone, Cell cell)
+        {
+            if (cell?.IsVisible != true || !cell.Explored) return null;
+            var owner = SingleCrop(cell);
+            return WorldResourceActions.DisclosedGroundOccupant(owner, zone, cell) ? owner : null;
+        }
+
+        // A splash is a top-up, never a supply of drinkable water or a draw
+        // on the bed's weather allowance. A hidden plant cannot turn an empty
+        // shot into a paid cast. Once committed, the water reaches it too.
+        internal static int Splash(Zone zone, List<Cell> cells,
+            int rounds, bool hitCreature)
+        {
+            int watered = 0;
+            List<CropPart> unseen = null;
+            foreach (var cell in cells)
+            {
+                // Planted roots live on the anchor. Reconcile may replace a
+                // maturing plant, so finish selecting before changing its cell.
+                var crop = SingleCrop(cell)?.GetPart<CropPart>();
+                if (crop == null) continue;
+                if (WorldResourceActions.DisclosedGroundOccupant(crop.ParentEntity, zone, cell))
+                {
+                    if (TopUp(crop)) watered++;
+                }
+                else
+                {
+                    unseen ??= new List<CropPart>();
+                    unseen.Add(crop);
+                }
+            }
+            if ((hitCreature || watered > 0) && unseen != null)
+                foreach (var crop in unseen) TopUp(crop);
+            return watered;
+
+            bool TopUp(CropPart crop)
+            {
+                if (!CropTime.IsCurrentOwner(crop, zone)
+                    || !CropTime.Reconcile(crop, zone, WorldClock.CurrentTick)
+                    || !CropTime.IsCurrentOwner(crop, zone) || crop.GrowthStage >= 2) return false;
+                var (remaining, moisture, _) = CropTime.WaterUntilHarvest(crop);
+                if (moisture >= rounds || moisture >= remaining) return false;
+                crop.ApplyWater(rounds);
+                return true;
+            }
         }
 
         static string PackChoice(Entity actor, Entity vessel, Zone zone, Entity owner, int units,

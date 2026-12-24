@@ -84,7 +84,8 @@ namespace CavesOfOoo.Core
             int radius,
             Entity exclude = null,
             bool recordFx = true,
-            bool visibleOnly = false)
+            bool visibleOnly = false,
+            List<Cell> affectedCells = null)
         {
             var result = new List<Entity>();
             if (zone == null || radius < 0)
@@ -108,6 +109,8 @@ namespace CavesOfOoo.Core
                     if (cell == null || (visibleOnly && !IsVisiblePreviewCell(cell)))
                         continue;
 
+                    // Secondary effects share the exact footprint, including clipped edges.
+                    affectedCells?.Add(cell);
                     if (recordFx) SpellFxCapture.AffectCell(zone, x, y);
                     for (int i = 0; i < cell.Occupants.Count; i++)
                     {
