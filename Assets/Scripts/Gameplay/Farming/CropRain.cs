@@ -32,7 +32,19 @@ namespace CavesOfOoo.Core
         {
             int tick = WorldClock.CurrentTick;
             var weather = RegionalWeather.Current(zone, tick, RegionalWeather.PolicyVersion);
-            if (!weather.Valid || !weather.Raining || CultivatedSoilPart.ExactBed(zone, cell) is not { } bed) return "";
+            if (!weather.Valid || !weather.Raining) return "";
+            if (CultivatedSoilPart.ExactBed(zone, cell) is not { } bed)
+            {
+                // A missing bed may also mean flooding or damaged soil.
+                // Describe runoff only where the player can see bare grass.
+                if (cell.IsInterior || cell.HasObjectWithPart<CultivatedSoilPart>()
+                    || cell.HasObjectWithPart<LiquidPoolPart>() || BarrenGroundRules.IsBarren(cell)) return "";
+                foreach (var ground in cell.Objects)
+                    if (ground.BlueprintName == "Grass" && ground.HasTag("Plantable")
+                        && WorldResourceActions.DisclosedGroundOccupant(ground, zone, cell))
+                        return " Rain runs off this untilled ground.";
+                return "";
+            }
             if (cell.IsInterior) return " The roof keeps rain off this bed.";
 
             // A bed can spend its rain on an earlier crop. A crop's receipt
