@@ -172,7 +172,9 @@ namespace CavesOfOoo.Core
                         Group = "Offer roadside",
                         Key = key + "offer|" + fee, Time = ActionTime.Free, Before = Available, After = Available,
                         Claims = new[] { stock, facility, secondary }.Where(e => e != null).ToArray(),
-                        Hint = "One use by a passing worker within two days. Only the named service is offered.",
+                        Hint = service is RoadMeal
+                            ? "One meal within two days. An injured worker must pass beside this box. The offer won't change their route."
+                            : "One use by a passing worker within two days. Only the named service is offered.",
                         Apply = tx =>
                         {
                             var grant = new RoadsideOfferPart

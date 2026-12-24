@@ -110,6 +110,36 @@ namespace CavesOfOoo.Tests
 
         RoadsideOfferPart Grant(string key) => box.Parts.OfType<RoadsideOfferPart>().Single(x => x.Service == key);
 
+        [TestCase(1, 0)]
+        [TestCase(2, 0)]
+        [TestCase(1, 4)]
+        public void MealNamesTheReachOfTheOfferAndNeverDivertsAnInjuredWorker(int distance, int fee)
+        {
+            Begin();
+            if (distance == 2) box = Fixture(f.Manager, Zone, Player, "CampBox", 18, 9);
+            Assert.AreEqual(distance, SpatialQuery.Distance(Zone, box, Worker));
+            Worker.GetStat("Hitpoints").BaseValue = 10;
+            var food = Supply("DriedMeat", 2);
+            var cell = Zone.GetEntityCell(box);
+            var quote = WorldInteractionSystem.GatherCellActions(box, cell, Player)
+                .Single(a => a.Command?.StartsWith($"Roadside|{box.ID}|Meal|offer|{fee}|", StringComparison.Ordinal) == true);
+            Post(Player, box, "Meal", fee);
+            var offer = Grant("Meal");
+            Assert.AreEqual(2 * WorldClock.DayLengthTicks, offer.Until - offer.Issued);
+            Away();
+            TurnManager.Active.AdvanceClock(10);
+
+            bool served = distance == 1 && fee == 0;
+            Assert.AreEqual(served ? 1 : 0, Visitor.Purchases);
+            Assert.AreEqual(served ? 1 : 2, BarterDeal.Units(food));
+            Assert.AreEqual(served ? 0 : 1, Worker.GetPart<JourneyPart>().Cursor);
+            Assert.AreEqual(served, !string.IsNullOrEmpty(box.GetProperty("RoadsideReceipt")));
+            Assert.AreEqual(fee == 4, offer.Refusal == "price declined");
+            Assert.AreEqual(1, TradeSystem.GetDrams(Player));
+            Assert.That(quote.Hint, Does.Contain("worker").And.Contain("beside this box")
+                .And.Contain("two days").And.Contain("route"));
+        }
+
         [Test]
         public void RepostingCannotBillTheSameWorkerForTwoServingsOnOneDuty()
         {
