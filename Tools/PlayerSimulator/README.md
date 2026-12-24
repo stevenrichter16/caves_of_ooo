@@ -1,5 +1,9 @@
 # Caves of Ooo player simulator
 
+## Campaign 2 · C2.41 · Phase 4 live runner
+
+The [first study](Docs/Phase-4-Live-Plan.md) was authorized separately. Only its preparation is implemented at this checkpoint. Run `python3 -B -m unittest discover -s tests -p 'test_phase4_live*.py'` from this directory in the simulator environment. All responses in these tests are substitutes. The prior offline instructions below remain reproducible.
+
 ## Campaign 2 · Phase 4 · Offline implementation
 
 The [first study proposal](Docs/Phase-4-Live-Plan.md) awaits separate permission. No live runner is enabled. The prospective [game condition](phase4/game-v1.json) is `6f9349af2`. Keep earlier players, grants and evidence sealed.

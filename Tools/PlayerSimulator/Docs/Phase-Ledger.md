@@ -1,3 +1,7 @@
+# Campaign 2 · C2.41 · First study · Request and delivery boundary
+
+Authorized against `aa8c805cf`. Seven new offline checks pass with the original and newly simulated streams, a separate spending watermark, cap and deadline stops, crossed roles, torn reservation, a repeated key, refreshed presentation, original receipt replay, voluntary stop and a withheld update. No subscription inference or Unity. Live execution still gated on isolated products, native eligibility, enrollment and verification.
+
 # Campaign 2 · C2.40 · Phase 4 · Proposed first study
 
 Verified remote `0839c6e28`. [First study](Phase-4-Live-Plan.md) is offline and ungranted. Four focused tests pass for the 300-slot roster, 165/135 role split, spent and unknown counts, separate arranged observations, private retrieval review and fixed-state windows. Four role/interruption checks, A equivalence and a short Phase 3.5 recovery passed after integration. 48 Phase 4 tests exercised in focused groups over C2.32–40, no wholesale rerun. Standard validation now. Future permission, accounting, delivery and isolation checks remain blocking. No live operation, $0.

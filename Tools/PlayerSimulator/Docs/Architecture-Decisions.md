@@ -369,3 +369,8 @@ Use relevant and misleading cues alongside a paraphrase. Do not score a retrieva
 ## C2.40 · Phase 4 · Proposed first study
 
 Put two free lives before any controlled work. Learn only from confirmed views. Identify arranged inputs and absent calls explicitly. Keep natural cue yield, unavailable memories, active omissions, irrelevant supply and selected actions separate. Reuse the 3.5 plan and two reports. An offline usage summary cannot authorize a send.
+
+
+## C2.41 · Separate role receipts and live presentations
+
+Keep both roles on one monotone roster and expose only selectors to the keyboard. Store the updater’s original receipt and local evidence check separately. Preserve the prior selection frame and the last eight actual inputs across no-key captures. Fresh views have their own sealed links and never count as input. Verify each role on replay without generating an answer or rerunning OCR. Keep the frozen implementations unchanged.

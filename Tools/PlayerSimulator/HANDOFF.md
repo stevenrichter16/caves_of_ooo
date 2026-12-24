@@ -1,3 +1,7 @@
+# Campaign 2 · C2.41 · First study runner in preparation
+
+Steven authorized [the first study](Docs/Phase-4-Live-Plan.md) only. No enrollment at this checkpoint. The action and update receipts, replay, no-key continuity and stop cases have focused offline tests. Connect the native export, eligibility, review and owner controls, verify and publish before using the single enrollment. Use [Controls V2](phase4/game-v1.json) in new, privately identified products only.
+
 # Campaign 2 · C2.40 · Phase 4 offline complete
 
 **Stop here for Steven’s separate authorization.** [First Astra study](Docs/Phase-4-Live-Plan.md) `c2-p4-first-v1` has no grant. No account access, Unity, inference, credits, old grant, production changes, Phase 5 or Campaign 3. Use only `feature/player-simulator`. Reviewed simulator `099bfdc1e` and game `6f9349af2` were merged normally at `be5436b0c`. [Controls V2](phase4/game-v1.json) is a new condition.
