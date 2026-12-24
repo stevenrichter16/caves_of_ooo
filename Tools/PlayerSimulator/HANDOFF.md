@@ -1,3 +1,7 @@
+# Campaign 2 · C2.48 · Stage B
+
+Both C2.47 review fixes landed at `51e6373012b5d3cec73b2512d6eec955fabe3ad1`. The new [single-life protocol and emergency stop](Docs/Phase-4-Stage-B.md) supersede only the offline stop for that study. No predecessor may be reopened. Use the fresh ledger as the authority on status and never repeat an attempt. No permission for further live work.
+
 # Campaign 2 · C2.47 · Offline acquisition ready for review
 
 **Stop here.** Both Phase 4 grants remain closed. No game launch, model request, account operation, new grant or live approval. The [Stage A report](Docs/Phase-4-Acquisition-Repair.md) contains the measurements, limitations, transfer design and a single-life proposal. Use the [offline commands](README.md#offline-acquisition-checks). Base `3327b80a` matched the remote before work. The two later commits after the restart enrollment added review and reporting only.

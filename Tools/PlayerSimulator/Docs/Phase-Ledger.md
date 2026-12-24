@@ -1,3 +1,11 @@
+# Campaign 2 · C2.48 · Phase 4 Stage B · Integration
+
+24 December 2026. Two independent findings resolved at `51e63730`. The serialized required text agrees with the decoder and transfer review binds the actual inventory-opening image. All 33 focused checks passed and the recorded Stage A comparison was unchanged. No native transfer.
+
+[Stage B](Phase-4-Stage-B.md) uses a separate one-time registration, two-role compatibility gate, one A life and no other positions. Keep fixture results distinct from the sealed outcomes. Stop for review after this grant.
+
+Offline integration passed nine new tests and the 33 focused checks. A temporary registration caught an inherited protocol hash mismatch before enrollment. Qualification now seals the exact persisted v3 protocol, and the reader refuses a changed one. Synthetic streams covered all 66 positions, exact wire and receipt replay, settled versus refreshed frames, interrupted commit, failed update, stop, accounting and competing assertion versions. No synthetic result counts as acquisition during play.
+
 # Campaign 2 · C2.47 · Phase 4 Stage A · Offline verification
 
 24 December 2026. [Version 3 report and proposal](Phase-4-Acquisition-Repair.md) · [reproduction](../README.md#offline-acquisition-checks). No live authority. The historical releases and both closures are unchanged.

@@ -1,5 +1,7 @@
 # Player simulator conventions
 
+**C2.48 · [Stage B](Docs/Phase-4-Stage-B.md).** Steven's new authority covers one v3 A life after offline integration and safety checks. A maximum of 66 attempts including the pilot, 90 minutes from enrollment, 400,000 known tokens and zero API or additional-credit spending. Protect all earlier studies. No retry, substitution, transfer or further experiment. Stop after the grant for review.
+
 **C2.47 · [Offline acquisition repair](Docs/Phase-4-Acquisition-Repair.md).** Stop for review. The successor is `p4_acquisition`. Keep both enrolled readers, grants and their records frozen. Run only the [offline checks](README.md#offline-acquisition-checks) for this checkpoint. Never publish private grades, replies, frames, study files or derived rows. No live authorization carries forward. Older instructions below are historical.
 
 **C2.46 · [Track B results](Docs/Phase-4-Restart-Results.md).** Stop for independent review. Both lives are available for local playback. Keep the 233 rejected proposals separate from acquired notes. The scripted transfer setup supplied no eligible player decision. No proposed repair has been authorized.
