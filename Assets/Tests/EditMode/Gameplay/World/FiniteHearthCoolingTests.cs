@@ -79,6 +79,35 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(initial - FireDouse.DegreesPerUnit, Temp(fire));
         }
 
+        [Test]
+        public void OneJetOnANewlyKindledFieldFireLeavesTheNextCookingTurnAvailable()
+        {
+            var fire = FieldFire(25);
+            var light = fire.GetPart<LightSourcePart>();
+            var fuel = fire.GetPart<FuelPart>();
+            light.Enabled = false;
+
+            void FinishTurn()
+            {
+                var turn = GameEvent.New("EndTurn");
+                turn.SetParameter("Zone", (object)Zone);
+                try { fire.FireEvent(turn); }
+                finally { turn.Release(); }
+            }
+
+            CastKindleEast();
+            FinishTurn();
+            Assert.AreEqual(9.5f, fuel.FuelMass);
+            float hot = Temp(fire);
+            JetEast();
+            Assert.AreEqual(hot - FireDouse.DegreesPerUnit, Temp(fire), 0.01f);
+            Assert.AreEqual(9.5f, fuel.FuelMass);
+            FinishTurn();
+            Assert.AreEqual(9f, fuel.FuelMass);
+            Assert.True(light.Enabled);
+            Assert.GreaterOrEqual(Temp(fire), CookingService.MinimumFiniteCookingTemperature);
+        }
+
         [TestCase("public")]
         [TestCase("hidden")]
         [TestCase("occluded")]
