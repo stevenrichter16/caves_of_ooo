@@ -71,7 +71,8 @@ namespace CavesOfOoo.Core
             if (id.StartsWith("tinker:", StringComparison.Ordinal)
                 && TinkerRecipeRegistry.TryGetRecipe(id.Substring(7), out var tinker)
                 && tinker.Type == "Build")
-                return UnitWeight(tinker.Blueprint) * Math.Max(1, tinker.NumberMade);
+                return action.GearPlan != null && UnitWeight(tinker.Blueprint) is int usual ? action.GearPlan.Weight(usual) * Math.Max(1, tinker.NumberMade)
+                    : UnitWeight(tinker.Blueprint) * Math.Max(1, tinker.NumberMade);
             if (id.StartsWith("cook:", StringComparison.Ordinal))
                 return UnitWeight(source?.GetPart<CookablePart>()?.Into ?? Field(id.Substring(5), "Cookable", "Into"));
             if (id.StartsWith("botanical:", StringComparison.Ordinal))
@@ -184,7 +185,7 @@ namespace CavesOfOoo.Core
                         Match(label, item => RepairMaterialPart.ReadPayment(_factory, item, repair, out _), repair.Quantity);
                     }
                     break;
-                case "tinker": ReadTinker(key); break;
+                case "tinker": ReadTinker(key, action.GearPlan); break;
                 case "still": ReadStill(key); break;
                 case "forge":
                     if (key == "quench") Tools.Add("Working forge nearby");
@@ -359,18 +360,18 @@ namespace CavesOfOoo.Core
         private void SelectedOrMatch(string label, Func<Entity, bool> match) =>
             Match(label, item => (_source == null || _source == item) && match(item));
 
-        private void ReadTinker(string id)
+        private void ReadTinker(string id, GearPlan plan)
         {
             if (!TinkerRecipeRegistry.TryGetRecipe(id, out var recipe)) return;
-            if (GearMaking.WorkText(recipe.Work) is string work) Tools.Add(work);
+            if (GearMaking.WorkText(plan?.Work ?? recipe.Work) is string work) Tools.Add(work);
             if (!GearMaking.IsBuild(recipe))
             {
                 if (_probe != null) _matches |= GearMaking.Fits(recipe, _probe, out _, out _);
                 else Match("Piece to improve", item => (_source == null || _source == item) && GearMaking.Fits(recipe, item, out _, out _));
             }
-            foreach (var need in recipe.Needs)
-                if (_probe != null) _matches |= _probe.BlueprintName == need.Blueprint && GearMaking.Usable(_actor, _probe);
-                else Add(Name(need.Blueprint), need.Count, _actor == null ? 0 : GearMaking.Count(_actor, need.Blueprint));
+            if (_probe != null) _matches |= GearPlan.Uses(_factory, recipe, _probe.BlueprintName) && GearMaking.Usable(_actor, _probe);
+            else foreach (var need in plan?.Needs ?? recipe.Needs)
+                Add(Name(need.Blueprint), need.Count, _actor == null ? 0 : GearMaking.Count(_actor, need.Blueprint));
         }
 
         private void ReadStill(string id)

@@ -126,7 +126,7 @@ namespace CavesOfOoo.Core
         {
             if (recipe == null || recipe.Needs.Count == 0 || string.IsNullOrWhiteSpace(recipe.Blueprint)) return;
             string id = "tinker:" + recipe.ID;
-            string requirements = "Uses " + GearMaking.MaterialText(factory, recipe) + "." + (recipe.Work switch
+            string requirements = "Uses " + GearMaking.MaterialText(factory, recipe.Needs) + "." + GearPlan.Alternatives(factory, recipe) + (recipe.Work switch
             {
                 GearMaking.Forge => " Work beside a working forge.",
                 GearMaking.Cutting => " Carry a knife or another cutting tool.",

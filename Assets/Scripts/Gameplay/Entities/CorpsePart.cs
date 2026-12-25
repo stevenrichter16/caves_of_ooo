@@ -247,6 +247,9 @@ namespace CavesOfOoo.Core
                     YieldMax = HarvestMax,
                     YieldChance = HarvestChance,
                 });
+                // Bone and shell come out of the same work as the meat or venom.
+                string also = ParentEntity.GetTag(HarvestablePart.AlsoYields);
+                if (!string.IsNullOrEmpty(also)) corpse.Properties[HarvestablePart.AlsoYields] = also;
             }
 
             if (zone.AddEntity(corpse, cell.X, cell.Y, cell.Level)) CreatedCorpse = corpse;

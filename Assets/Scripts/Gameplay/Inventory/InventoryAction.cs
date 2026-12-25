@@ -113,6 +113,9 @@ namespace CavesOfOoo.Core
         /// <summary>Listed under Crafting and "Craft with" only: one bar of iron can become twenty things, too many for its own menu.</summary>
         internal bool RecipeListOnly;
 
+        /// <summary>The chosen materials of a gear recipe, so the details pane describes this row and not the usual one.</summary>
+        internal GearPlan GearPlan;
+
         internal Entity RecipeTool { get; private set; }
         internal Entity RecipeAssistTool { get; private set; }
 

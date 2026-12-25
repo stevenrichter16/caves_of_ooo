@@ -19457,6 +19457,10 @@
       ],
       "Tags": [
         {
+          "Key": "AlsoYields",
+          "Value": "Bone*2"
+        },
+        {
           "Key": "Faction",
           "Value": "Beasts"
         },
@@ -20448,6 +20452,10 @@
       ],
       "Tags": [
         {
+          "Key": "AlsoYields",
+          "Value": "Bone*2"
+        },
+        {
           "Key": "Faction",
           "Value": "Beasts"
         },
@@ -21047,6 +21055,10 @@
         }
       ],
       "Tags": [
+        {
+          "Key": "AlsoYields",
+          "Value": "Bone*2"
+        },
         {
           "Key": "Faction",
           "Value": "Beasts"
@@ -21906,6 +21918,10 @@
       ],
       "Tags": [
         {
+          "Key": "AlsoYields",
+          "Value": "Bone*1"
+        },
+        {
           "Key": "Faction",
           "Value": "Beasts"
         },
@@ -22315,6 +22331,10 @@
         }
       ],
       "Tags": [
+        {
+          "Key": "AlsoYields",
+          "Value": "Bone*1"
+        },
         {
           "Key": "Faction",
           "Value": "Beasts"
@@ -33021,7 +33041,7 @@
             },
             {
               "Key": "Weight",
-              "Value": "2"
+              "Value": "4"
             }
           ]
         },
@@ -41057,6 +41077,10 @@
         }
       ],
       "Tags": [
+        {
+          "Key": "AlsoYields",
+          "Value": "Bone*3"
+        },
         {
           "Key": "BodyNaturalAttack",
           "Value": ""

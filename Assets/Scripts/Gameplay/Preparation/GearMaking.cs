@@ -35,7 +35,9 @@ namespace CavesOfOoo.Core
             && actor.GetPart<InventoryPart>().CanConsumeOne(item) && LooseStock.IsFree(item)
             && !item.HasTag("NoTrade") && !item.HasTag("Rentable") && !item.HasPart<RentalPart>() && !CompanionLoans.Borrowed(item)
             && item.GetPart<ReserveYieldPart>()?.Released != false && !CraftingMarkPart.IsMarked(item)
-            && !item.HasEffect<BrokenEffect>() && item.GetIntProperty("ModificationCount") == 0;
+            && !item.HasEffect<BrokenEffect>() && item.GetIntProperty("ModificationCount") == 0
+            // A bone or serrated dagger is not the plain one a recipe asks for.
+            && !item.Properties.ContainsKey(GearPlan.MadeWith);
 
         internal static int Count(Entity actor, string blueprint)
         {
@@ -45,10 +47,10 @@ namespace CavesOfOoo.Core
             return count;
         }
 
-        static bool HasAll(Entity actor, TinkerRecipe recipe)
+        static bool HasAll(Entity actor, GearPlan plan)
         {
-            foreach (var need in recipe.Needs) if (Count(actor, need.Blueprint) < need.Count) return false;
-            return recipe.Needs.Count > 0;
+            foreach (var need in plan.Needs) if (Count(actor, need.Blueprint) < need.Count) return false;
+            return plan.Needs.Count > 0;
         }
 
         internal static bool Fits(TinkerRecipe recipe, Entity target, out ITinkerModification modification, out string reason)
@@ -81,8 +83,8 @@ namespace CavesOfOoo.Core
             Forge => "Working forge nearby", Cutting => "Cutting tool", Fire => "Lit fire nearby", _ => null
         };
 
-        internal static string MaterialText(EntityFactory factory, TinkerRecipe recipe) => string.Join(", ",
-            recipe.Needs.Select(need => need.Count + " × " + MaterialProcessActions.Label(factory, need.Blueprint)));
+        internal static string MaterialText(EntityFactory factory, IReadOnlyList<(string Blueprint, int Count)> needs) => string.Join(", ",
+            needs.Select(need => need.Count + " × " + MaterialProcessActions.Label(factory, need.Blueprint)));
 
         internal static string Title(EntityFactory factory, TinkerRecipe recipe)
         {
@@ -99,67 +101,94 @@ namespace CavesOfOoo.Core
             bool gear = !item.HasTag("NoTrade") && !item.HasTag("Rentable") && !item.HasPart<RentalPart>() && !CompanionLoans.Borrowed(item)
                 && (item.HasPart<MeleeWeaponPart>() || item.HasPart<ArmorPart>()) && LooseStock.IsFree(item);
             if (!stock && !gear) return;
+            // The first carried stack of a material speaks for all of it.
+            bool speaks = stock && actor.GetPart<InventoryPart>().Objects.First(e => e?.BlueprintName == item.BlueprintName && Usable(actor, e)) == item;
+            string[] bindings = null;
             foreach (var recipe in TinkerRecipeRegistry.GetAllRecipes())
             {
                 if (recipe.Needs.Count == 0) continue;
-                bool build = IsBuild(recipe);
-                if (build ? !stock || recipe.Needs[0].Blueprint != item.BlueprintName || !factory.Blueprints.ContainsKey(recipe.Blueprint)
-                        || actor.GetPart<InventoryPart>().Objects.First(e => e?.BlueprintName == item.BlueprintName && Usable(actor, e)) != item
-                    : !gear || !Fits(recipe, item, out _, out _)) continue;
-                if (!HasAll(actor, recipe)) continue;
-
-                string title = Title(factory, recipe), cost = MaterialText(factory, recipe), refusal = WorkRefusal(actor, item, zone, recipe.Work);
-                string display = (build ? "make " : "work in ") + title.ToLowerInvariant() + ": " + cost;
-                string name = (build ? "MakeGear:" : "ImproveGear:") + recipe.ID;
-                var row = refusal != null ? actions.AddDisabled(name, display, "work-unavailable", refusal, '\0', 4)
-                    : actions.AddActionWithHint(name, display, (build ? MakePrefix : ImprovePrefix) + recipe.ID,
-                        build ? "One action. Uses up the materials." : "One action. A piece can be improved once.", '\0', 4, false, ActionTime.OneAction);
-                if (build)
+                if (!IsBuild(recipe))
                 {
-                    var preview = PackRecipeEffects.FromBlueprint(factory, recipe.Blueprint);
-                    row.AsRecipe(Section(recipe), title, recipe.NumberMade > 1 ? recipe.NumberMade + " × " + title : null,
-                        preview.Details, "Uses " + cost + ".", preview.Highlights, preview.Purpose, "tinker:" + recipe.ID);
-                    row.RecipeListOnly = true;
+                    var usual = gear && Fits(recipe, item, out _, out _) ? GearPlan.Create(factory, recipe) : null;
+                    if (usual != null && HasAll(actor, usual)) AddRow(actor, item, zone, factory, usual, actions);
+                    continue;
                 }
-                else row.AsRecipe(Section(recipe), title, InventoryPart.GetUnitDisplayName(item),
-                    TinkerModificationPreview.Describe(item, recipe.Blueprint), "Uses " + cost + ".", purpose: recipe.Description,
-                    recipeId: "tinker:" + recipe.ID).WithRecipeVariant(InventoryPart.GetUnitDisplayName(item));
+                if (!speaks || !factory.Blueprints.ContainsKey(recipe.Blueprint)) continue;
+                string with = recipe.Needs[0].Blueprint == item.BlueprintName ? "" : item.BlueprintName;
+                if (GearPlan.Create(factory, recipe, with) is not GearPlan plan) continue;
+                if (HasAll(actor, plan)) AddRow(actor, item, zone, factory, plan, actions);
+                if (!GearPlan.TakesBinding(factory, recipe)) continue;
+                bindings ??= actor.GetPart<InventoryPart>().Objects.Where(e => e != null && GearPlan.IsBinding(factory, e.BlueprintName) && Usable(actor, e))
+                    .Select(e => e.BlueprintName).Distinct().ToArray();
+                foreach (string binding in bindings)
+                    if (GearPlan.Create(factory, recipe, with, binding) is GearPlan bound && HasAll(actor, bound))
+                        AddRow(actor, item, zone, factory, bound, actions);
             }
         }
 
-        /// <summary>Whether this row would also spend <paramref name="item"/>, for the list of things it can be crafted with.</summary>
-        internal static bool Spends(string command, Entity item) => TryRead(command, out var recipe)
-            && recipe.Needs.Any(need => need.Blueprint == item?.BlueprintName);
-
-        static bool TryRead(string command, out TinkerRecipe recipe)
+        static void AddRow(Entity actor, Entity item, Zone zone, EntityFactory factory, GearPlan plan, InventoryActionList actions)
         {
-            recipe = null;
+            var recipe = plan.Recipe; bool build = IsBuild(recipe);
+            string title = Title(factory, recipe), cost = MaterialText(factory, plan.Needs), refusal = WorkRefusal(actor, item, zone, plan.Work);
+            string display = (build ? "make " + plan.Label : "work in " + title).ToLowerInvariant() + ": " + cost;
+            string choice = plan.Plain ? "" : "|" + plan.Swap?.Use + "|" + plan.Binding;
+            string name = (build ? "MakeGear:" : "ImproveGear:") + recipe.ID + choice;
+            var row = refusal != null ? actions.AddDisabled(name, display, "work-unavailable", refusal, '\0', 4)
+                : actions.AddActionWithHint(name, display, (build ? MakePrefix : ImprovePrefix) + recipe.ID + choice,
+                    build ? "One action. Uses up the materials." : "One action. A piece can be improved once.", '\0', 4, false, ActionTime.OneAction);
+            if (!build)
+            {
+                row.AsRecipe(Section(recipe), title, InventoryPart.GetUnitDisplayName(item),
+                    TinkerModificationPreview.Describe(item, recipe.Blueprint), "Uses " + cost + ".", purpose: recipe.Description,
+                    recipeId: "tinker:" + recipe.ID).WithRecipeVariant(InventoryPart.GetUnitDisplayName(item));
+                return;
+            }
+            var preview = PackRecipeEffects.FromBlueprint(factory, recipe.Blueprint, plan);
+            row.AsRecipe(Section(recipe), title, recipe.NumberMade > 1 ? recipe.NumberMade + " × " + title : plan.Plain ? null : plan.Label,
+                preview.Details, "Uses " + cost + "." + (plan.Plain ? GearPlan.Alternatives(factory, recipe) : ""),
+                preview.Highlights, preview.Purpose, "tinker:" + recipe.ID).WithRecipeVariant(plan.Variant);
+            row.RecipeListOnly = true;
+            row.GearPlan = plan;
+        }
+
+        /// <summary>Whether this row would also spend <paramref name="item"/>, for the list of things it can be crafted with.</summary>
+        internal static bool Spends(string command, Entity item) => TryRead(command, out var plan)
+            && plan.Needs.Any(need => need.Blueprint == item?.BlueprintName);
+
+        // "MakeGear|recipe" for the usual materials, "MakeGear|recipe|main material|binding" for a choice of either.
+        static bool TryRead(string command, out GearPlan plan)
+        {
+            plan = null;
             if (!IsCommand(command)) return false;
             bool build = command.StartsWith(MakePrefix, StringComparison.Ordinal);
-            return TinkerRecipeRegistry.TryGetRecipe(command.Substring((build ? MakePrefix : ImprovePrefix).Length), out recipe)
-                && recipe.Needs.Count > 0 && IsBuild(recipe) == build;
+            string[] words = command.Split('|');
+            if (words.Length != 2 && (words.Length != 4 || !build || words[2].Length + words[3].Length == 0)
+                || !TinkerRecipeRegistry.TryGetRecipe(words[1], out var recipe) || IsBuild(recipe) != build) return false;
+            plan = words.Length == 2 ? GearPlan.Create(ForgePart.Factory, recipe) : GearPlan.Create(ForgePart.Factory, recipe, words[2], words[3]);
+            return plan != null;
         }
 
         internal static bool TryAct(Entity actor, Entity item, Zone zone, string command, InventoryTransaction tx)
         {
             var factory = ForgePart.Factory;
             bool Reject(string reason) => PreparationActions.Reject(actor, item, command, reason);
-            if (factory == null || !TryRead(command, out var recipe)) return Reject("unknown_recipe");
+            if (factory == null || !TryRead(command, out var plan)) return Reject("unknown_recipe");
+            var recipe = plan.Recipe;
             if (!PreparationActions.CurrentActor(actor, zone) || !PreparationActions.Carried(actor, item)) return Reject("unavailable");
             bool build = IsBuild(recipe);
             ITinkerModification modification = null;
-            if (build ? recipe.Needs[0].Blueprint != item.BlueprintName || !Usable(actor, item)
+            if (build ? plan.Needs[0].Blueprint != item.BlueprintName || !Usable(actor, item)
                 : !LooseStock.IsFree(item) || !Fits(recipe, item, out modification, out _)) return Reject("wrong_item");
-            if (!HasAll(actor, recipe)) return Reject("not_enough_material");
-            if (WorkRefusal(actor, item, zone, recipe.Work) != null
-                || recipe.Work == Forge && !ForgeWorkReceipt.Begin(actor, zone, tx, command)
-                || recipe.Work == Cutting && MaterialCuttingWorkReceipt.Resolve(actor, item, zone)?.Begin(tx, command) != true)
+            if (!HasAll(actor, plan)) return Reject("not_enough_material");
+            if (WorkRefusal(actor, item, zone, plan.Work) != null
+                || plan.Work == Forge && !ForgeWorkReceipt.Begin(actor, zone, tx, command)
+                || plan.Work == Cutting && MaterialCuttingWorkReceipt.Resolve(actor, item, zone)?.Begin(tx, command) != true)
                 return Reject("work_unavailable");
             if (!PreparationActions.Begin(actor, item, zone, tx, command)) return false;
 
             var pack = actor.GetPart<InventoryPart>();
             var takes = new List<(Entity Item, int Units)>();
-            foreach (var need in recipe.Needs)
+            foreach (var need in plan.Needs)
             {
                 int left = need.Count;
                 // The stack the row belongs to pays first.
@@ -183,7 +212,7 @@ namespace CavesOfOoo.Core
                 if (!factory.Blueprints.ContainsKey(recipe.Blueprint)) return Reject("unknown_output");
                 var product = products[i] = factory.CreateEntity(recipe.Blueprint);
                 if (!PreparationActions.Fresh(product, recipe.Blueprint) || PreparationActions.HasIdentity(pack.Objects, product)
-                    || !tx.TryClaim(product, actor, command)) return Reject("invalid_output");
+                    || !plan.Apply(product) || !tx.TryClaim(product, actor, command)) return Reject("invalid_output");
             }
 
             int ceiling = pack.MaxWeight < 0 ? int.MaxValue : Math.Max(pack.MaxWeight, pack.GetCarriedWeight());
@@ -201,7 +230,7 @@ namespace CavesOfOoo.Core
             }) || !receipt.ClaimChanges(tx, actor, command))
             { restore(); return Reject("capacity_or_transfer"); }
 
-            string title = MaterialProcessActions.Label(factory, recipe.Blueprint);
+            string title = plan.Label;
             PreparationActions.Complete(tx, actor, item, command, !build ? "You finish the " + item.GetDisplayName() + "."
                 : recipe.NumberMade > 1 ? "You make " + recipe.NumberMade + " × " + title + "." : "You make: " + title + ".");
             return true;

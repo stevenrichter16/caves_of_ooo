@@ -242,6 +242,23 @@ namespace CavesOfOoo.Core
                 ? hint + " Anything too heavy to carry falls to the ground." : hint;
         }
 
+        /// <summary>Tag on a creature, copied to a property of its remains: "Blueprint*count", taken with the ordinary yield.</summary>
+        internal const string AlsoYields = "AlsoYields";
+        const int MostAlso = 8;
+
+        private (string Blueprint, int Count) Also
+        {
+            get
+            {
+                if (ParentEntity?.HasTag("Corpse") != true || !ParentEntity.Properties.TryGetValue(AlsoYields, out string terms)) return default;
+                string[] pair = (terms ?? "").Split('*');
+                return pair.Length == 2 && int.TryParse(pair[1], System.Globalization.NumberStyles.None,
+                        System.Globalization.CultureInfo.InvariantCulture, out int count) && count >= 1 && count <= MostAlso
+                    && pair[0] != YieldBlueprint && pair[0] != CoinBlueprint && YieldBlueprint != CoinBlueprint && CanCreateYield(Factory, pair[0])
+                    ? (pair[0], count) : default;
+            }
+        }
+
         // Public harvest information comes from the authored source, including
         // for old saves. A changed or hidden product is never a discovery hint.
         // Only warn about a visible alternative. A hidden search, depleted
@@ -304,10 +321,13 @@ namespace CavesOfOoo.Core
         {
             string name = Factory.GetBlueprintDisplayName(YieldBlueprint);
             if (string.IsNullOrWhiteSpace(name)) return null;
-            if (YieldChance == 0) return $"You will recover nothing. {cost}.";
+            var also = Also;
+            string sure = also.Count > 0 ? $"{Factory.GetBlueprintDisplayName(also.Blueprint)} ×{also.Count}" : null;
+            if (YieldChance == 0) return sure != null ? $"{sure}. {cost}." : $"You will recover nothing. {cost}.";
             string amount = YieldMin == YieldMax ? YieldMin.ToString() : $"{YieldMin}–{YieldMax}";
             return YieldChance == 100
-                ? $"{name} ×{amount}. {cost}."
+                ? $"{name} ×{amount}{(sure == null ? "" : " and " + sure)}. {cost}."
+                : sure != null ? $"{sure}, and a {YieldChance}% chance of {name} ×{amount}. {cost} either way."
                 : $"{YieldChance}% chance of {name} ×{amount}. {cost} either way.";
         }
 
@@ -533,6 +553,7 @@ namespace CavesOfOoo.Core
             var fixedProof = brush || looseTimber ? CaptureLooseSource(actor, zone, sourceCell, looseTimber) : CaptureFixedGathering(actor, zone, sourceCell);
             if (RetainsFixedSource && fixedProof == null) return Reject(actor, "fixed-source-unavailable");
             string declaredProduct = YieldBlueprint;
+            var also = Also;
             int declaredMin = YieldMin, declaredMax = YieldMax, declaredChance = YieldChance;
             string product = seasonalYield?.Product ?? fixedProduct ?? declaredProduct;
             int min = seasonalYield.HasValue ? 1 : declaredMin;
@@ -638,11 +659,11 @@ namespace CavesOfOoo.Core
                     MessageLog.Add("You cannot carry that much currency.");
                     return Fail("currency-overflow");
                 }
-                var products = new Entity[count];
+                var products = new Entity[count + also.Count];
                 Func<bool> moistYield = null;
-                for (int i = 0; i < count; i++)
+                for (int i = 0; i < products.Length; i++)
                 {
-                    products[i] = factory.CreateEntity(product);
+                    products[i] = factory.CreateEntity(i < count ? product : also.Blueprint);
                     var item = products[i];
                     if (item == null || item.HasTag("Creature") || item.GetPart<PhysicsPart>()?.Takeable != true
                         || item.SpatialZone != null || item.GetPart<PhysicsPart>()?.InInventory != null
@@ -665,12 +686,12 @@ namespace CavesOfOoo.Core
                 if (reason != null || stillCarried != carried || !ReferenceEquals(sourceCell, stillSource) || !ReferenceEquals(dropCell, stillDrop)
                     || actor.GetPart<InventoryPart>() != inventory || hatchet?.Current() == false
                     || YieldBlueprint != declaredProduct || YieldMin != declaredMin
-                    || YieldMax != declaredMax || YieldChance != declaredChance || fixedChoice != null && AlternateFixedYield(fixedChoice) != fixedProduct)
+                    || YieldMax != declaredMax || YieldChance != declaredChance || Also != also || fixedChoice != null && AlternateFixedYield(fixedChoice) != fixedProduct)
                     return Fail("source-changed");
 
                 receipt = inventory == null ? null : InventoryTransferSnapshot.Capture(inventory, products);
                 var fixedRecipients = fixedStock || brush || looseTimber ? new List<Entity>(products.Length) : null;
-                int packed = 0;
+                int packed = 0, packedAlso = 0;
                 bool Transfer()
                 {
                     if (container != null && (container.ParentEntity != source || !container.Contents.SequenceEqual(contents)))
@@ -713,6 +734,7 @@ namespace CavesOfOoo.Core
                         {
                             fixedRecipients?.Add(recipient);
                             packed++;
+                            if (also.Count > 0 && item.BlueprintName == also.Blueprint) packedAlso++;
                             continue;
                         }
                         if (dropCell == null || !zone.AddEntity(item, dropCell.X, dropCell.Y, dropCell.Level)) return false;
@@ -741,6 +763,7 @@ namespace CavesOfOoo.Core
                 }
                 int dropped = droppedItems.Count;
                 // The yield is named as the player will see it in the pack ("salvaged timber"), not by its blueprint ("SalvagedTimber").
+                string alsoName = also.Count > 0 ? products[count].GetDisplayName(includeStackCount: false) : null;
                 string yieldName = count > 0 && products.Length > 0 && products[0] != null ? products[0].GetDisplayName(includeStackCount: false) : product;
                 if (hatchet != null && count > 0 && !carried)
                     transaction.AfterCommit(() => EntityVisualHooks.EmitTool(actor, zone, sourceCell, ToolGesture.Chop));
@@ -750,10 +773,12 @@ namespace CavesOfOoo.Core
                     if (dropCell != null) ZoneRenderHooks.MarkCellDirty(dropCell.X, dropCell.Y, "Harvested");
                     GroveLaw.OnDig(actor, zone, source);
                     if (Diag.IsChannelEnabled("loot")) Diag.Record("loot", "Harvested", actor, source,
-                        new { source = source.BlueprintName, yield = product, count = currency ? count : packed, dropped, rollPassed, credited = credit });
+                        new { source = source.BlueprintName, yield = product, count = currency ? count : packed - packedAlso, also = also.Blueprint, alsoCount = packedAlso, dropped, rollPassed, credited = credit });
                     MessageLog.Add(CollectionMessage(packed, dropped, yieldName) ?? (search != null
                         ? (credit > 0 ? $"You {search}: {count} gold ({credit} drams)." : $"You {search} and find nothing.")
                         : credit > 0 ? $"You harvest {sourceName}: {count} gold ({credit} drams)."
+                        : alsoName != null ? $"You harvest {sourceName}: " + (count > 0 ? $"{count} x {yieldName}, " : "") + $"{also.Count} x {alsoName}."
+                            + (dropped > 0 ? $" {dropped} left on the ground." : "")
                         : dropped > 0
                         ? $"You harvest {sourceName}: {packed} x {yieldName} packed, {dropped} left on the ground."
                         : packed > 0 ? $"You harvest {sourceName}: {packed} x {yieldName}."

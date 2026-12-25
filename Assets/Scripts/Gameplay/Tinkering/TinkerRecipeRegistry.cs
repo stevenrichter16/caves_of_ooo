@@ -17,10 +17,16 @@ namespace CavesOfOoo.Core
         private class TinkerRecipeFileData
         {
             public List<TinkerRecipe> Recipes;
+            public List<GearSwap> Swaps;
         }
 
         private static readonly Dictionary<string, TinkerRecipe> RecipesById =
             new Dictionary<string, TinkerRecipe>(StringComparer.OrdinalIgnoreCase);
+
+        private static readonly List<GearSwap> LoadedSwaps = new List<GearSwap>();
+
+        /// <summary>The materials that can stand in for a recipe's usual one, in authored order.</summary>
+        internal static IReadOnlyList<GearSwap> Swaps { get { EnsureInitialized(); return LoadedSwaps; } }
 
         private static readonly string[] ResourcePaths =
         {
@@ -69,14 +75,14 @@ namespace CavesOfOoo.Core
         public static void InitializeFromJson(string json)
         {
             _initialized = true;
-            RecipesById.Clear();
+            RecipesById.Clear(); LoadedSwaps.Clear();
             LoadFromJson(json, clearExisting: true);
         }
 
         public static void ResetForTests()
         {
             _initialized = false;
-            RecipesById.Clear();
+            RecipesById.Clear(); LoadedSwaps.Clear();
         }
 
         public static bool TryGetRecipe(string id, out TinkerRecipe recipe)
@@ -151,6 +157,9 @@ namespace CavesOfOoo.Core
         {
             if (string.IsNullOrWhiteSpace(json)) return;
             TinkerRecipeFileData file = JsonUtility.FromJson<TinkerRecipeFileData>(json);
+            if (file?.Swaps != null)
+                foreach (GearSwap swap in file.Swaps)
+                    if (swap?.Valid == true && !LoadedSwaps.Exists(known => known.For == swap.For && known.Use == swap.Use)) LoadedSwaps.Add(swap);
             if (file?.Recipes == null) return;
             foreach (TinkerRecipe entry in file.Recipes)
             {

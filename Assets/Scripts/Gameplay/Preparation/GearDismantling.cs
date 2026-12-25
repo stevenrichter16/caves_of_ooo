@@ -51,7 +51,10 @@ namespace CavesOfOoo.Core
             if (!(item.HasPart<MeleeWeaponPart>() || item.HasPart<ArmorPart>())) return TryMadeYield(item, factory, out yield);
             string kind = Material(item, factory);
             int weight = item.GetPart<PhysicsPart>()?.Weight ?? 0, worth = item.GetPart<CommercePart>()?.Value ?? 0;
-            string[] outputs = kind switch
+            // What it was really made with outranks what the ordinary piece is made of.
+            var made = GearPlan.SwapOf(item);
+            bool metal = made != null ? made.Remains == made.Use && item.GetPart<MaterialPart>()?.HasMaterialTag("Metal") == true : kind == "Metal";
+            string[] outputs = made != null ? new[] { made.Remains } : kind switch
             {
                 "Metal" => new[] { "RecoveredIronBlank" },
                 // Too little hide to reuse still leaves its lacing.
@@ -68,7 +71,10 @@ namespace CavesOfOoo.Core
                 if (unitWeight < 1 || unitWeight > weight) continue;
                 int count = Math.Min(MostPieces, weight / (2 * unitWeight));
                 if (unitWorth > 0) count = Math.Min(count, worth / unitWorth);
-                yield = new Yield(output, Math.Max(1, count), kind == "Metal");
+                // A light material can make up a heavy piece's weight in wood; never give back more of it than went in.
+                if (made != null && made.Use == output && TinkerRecipeRegistry.TryGetBuildRecipeForBlueprint(item.BlueprintName, out var recipe))
+                    count = Math.Min(count, recipe.Needs[0].Count * made.Per);
+                yield = new Yield(output, Math.Max(1, count), metal);
                 return true;
             }
             return false;

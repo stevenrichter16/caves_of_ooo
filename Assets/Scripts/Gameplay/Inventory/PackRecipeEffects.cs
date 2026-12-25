@@ -8,7 +8,8 @@ namespace CavesOfOoo.Core
     /// <summary>Read the authored product's effects without creating an item or running its events.</summary>
     internal static class PackRecipeEffects
     {
-        internal static (string Details, IReadOnlyList<string> Highlights, string Purpose) FromBlueprint(EntityFactory factory, string product)
+        internal static (string Details, IReadOnlyList<string> Highlights, string Purpose) FromBlueprint(EntityFactory factory, string product,
+            GearPlan plan = null)
         {
             if (string.IsNullOrEmpty(product) || factory?.Blueprints.TryGetValue(product, out var blueprint) != true)
                 return default;
@@ -32,22 +33,28 @@ namespace CavesOfOoo.Core
                     lines.Add("Weapon Strength cap: " + cap + " from this component.");
                     highlights.Add("Strength cap " + cap);
                 }
-                var previewRandom = new Random(0);
-                foreach (var spec in OnHitEffectSpec.Parse(Read(component, "OnHitEffectSpec")))
-                {
-                    var effect = OnHitEffectFactory.Create(spec, null, previewRandom);
-                    if (effect == null) continue;
-                    int chance = Math.Clamp(spec.ChancePercent, 0, 100);
-                    lines.Add("On damaging hits, " + chance + "% chance. " + EffectDescriber.Describe(effect));
-                    string label = effect is BleedingEffect ? "bleed" : effect.DisplayName;
-                    highlights.Add(chance + "% " + label + " on damaging hit");
-                }
+                AddOnHit(lines, highlights, Read(component, "OnHitEffectSpec"));
+            }
+            if (blueprint.Parts.TryGetValue("MeleeWeapon", out var weapon))
+            {
+                string attributes = Read(weapon, "Attributes"), damage = Read(weapon, "BaseDamage"), onHit = Read(weapon, "OnHitEffectsRaw");
+                int pen = Number(weapon, "PenBonus"), hit = Number(weapon, "HitBonus");
+                if (string.IsNullOrWhiteSpace(damage)) damage = "1d2";
+                if (plan != null) { damage = plan.Damage(damage, attributes); pen = plan.Pen(pen, attributes); hit = plan.Hit(hit); onHit = plan.OnHit(onHit); }
+                lines.Add("Weapon damage: " + damage + " per penetration.");
+                highlights.Add(damage + " weapon damage");
+                AddBonus(lines, highlights, "Hit bonus", "hit", hit);
+                AddBonus(lines, highlights, "Penetration bonus", "penetration", pen);
+                AddOnHit(lines, highlights, onHit);
+                if (plan?.EnhancementText() is string edge) lines.Add(edge + ".");
             }
             if (blueprint.Parts.TryGetValue("Armor", out var armor))
             {
-                AddBonus(lines, highlights, "Armor value", "AV", Number(armor, "AV"));
-                AddBonus(lines, highlights, "Dodge value", "DV", Number(armor, "DV"));
+                int av = Number(armor, "AV"), dv = Number(armor, "DV");
+                AddBonus(lines, highlights, "Armor value", "AV", plan?.AV(av) ?? av);
+                AddBonus(lines, highlights, "Dodge value", "DV", plan?.DV(dv) ?? dv);
             }
+            if (!string.IsNullOrEmpty(plan?.Swap?.Note)) lines.Add(plan.Swap.Note);
             if (blueprint.Parts.TryGetValue("CureTonic", out var cure) && Read(cure, "CureEffect") == nameof(BleedingEffect))
             {
                 lines.Add("Stops bleeding when applied. Restores no health.");
@@ -121,6 +128,20 @@ namespace CavesOfOoo.Core
                 "KnotflaxSeed" => "Plant it in a prepared bed to grow knotflax.",
                 _ => null
             };
+        }
+
+        private static void AddOnHit(List<string> lines, List<string> highlights, string specs)
+        {
+            var previewRandom = new Random(0);
+            foreach (var spec in OnHitEffectSpec.Parse(specs))
+            {
+                var effect = OnHitEffectFactory.Create(spec, null, previewRandom);
+                if (effect == null) continue;
+                int chance = Math.Clamp(spec.ChancePercent, 0, 100);
+                lines.Add("On damaging hits, " + chance + "% chance. " + EffectDescriber.Describe(effect));
+                string label = effect is BleedingEffect ? "bleed" : effect.DisplayName;
+                highlights.Add(chance + "% " + label + " on damaging hit");
+            }
         }
 
         private static void AddBonus(List<string> lines, List<string> highlights, string name, string shortName, int bonus)

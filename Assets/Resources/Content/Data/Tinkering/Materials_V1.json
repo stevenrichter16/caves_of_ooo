@@ -67,5 +67,16 @@
     {"Type": "Build", "ID": "smelt_iron_lumps", "Blueprint": "RecoveredIronBlank", "Materials": "IronLump*2", "Work": "Forge", "Section": "Materials"},
     {"Type": "Build", "ID": "cure_hide_smoke", "Blueprint": "CuredLeatherOffcut", "Materials": "RawHide*1,SalvagedTimber*1", "Work": "Fire", "Section": "Materials"},
     {"Type": "Build", "ID": "cure_hide_salt", "Blueprint": "CuredLeatherOffcut", "Materials": "RawHide*3,PaleSalt*1", "Work": "", "NumberMade": 3, "Section": "Materials"}
+  ],
+  "Swaps": [
+    {"For": "RecoveredIronBlank", "Use": "ChoirIron", "Per": 1, "Name": "choir-iron", "Replaces": "iron", "WeightPercent": 125, "EdgeDamage": 1, "BluntDamage": 1, "AV": 1,
+      "MaterialID": "ChoirIron", "MaterialTags": "Metal,Conductor", "Composition": "Metal", "Conductivity": 0.8, "Enhancement": "EnhancementChoirIron", "EnhancementTier": 3, "Remains": "ChoirIron",
+      "Note": "Choir-iron is denser and harder than plain iron, and heavier to carry."},
+    {"For": "RecoveredIronBlank", "Use": "Tepuibone", "Per": 1, "Most": 5, "Name": "tepuibone", "Replaces": "iron", "WeightPercent": 150, "EdgeDamage": 1, "EdgePen": -1, "BluntDamage": 2, "AV": 2, "DV": -1,
+      "MaterialID": "Stone", "MaterialTags": "Stone,Mineral", "Composition": "Stone", "Brittleness": 0.1, "Remains": "CoarseGrit",
+      "Note": "Tepuibone is hard, heavy stone. It takes a poor edge, strikes a solid blow and carries no charge."},
+    {"For": "RecoveredIronBlank", "Use": "Bone", "Per": 2, "Most": 2, "On": "Weapon", "Work": "Cutting", "Name": "bone", "Replaces": "iron", "WeightPercent": 50, "EdgePen": -1, "BluntPen": -1,
+      "MaterialID": "Bone", "MaterialTags": "Bone,Organic", "Composition": "Bone", "Combustibility": 0.3, "Brittleness": 0.2, "Remains": "Bone",
+      "Note": "Bone is light and can be worked without a forge, but it does not bite as deep as metal."}
   ]
 }

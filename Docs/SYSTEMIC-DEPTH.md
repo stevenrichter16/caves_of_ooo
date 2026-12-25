@@ -53,6 +53,7 @@ forced event. Text describes properties and results. It never names a solution.
 | S42 | Tinkering was a developer-only screen paid for in bits; none of its 59 weapons and armours could be made | 59 things and 5 improvements are made from carried goods in the ordinary Crafting list | `GearMaking`, `Materials_V1.json` |
 | S43 | Iron blanks and leather could not be gathered, so the metal and leather recipes had no start | Raw iron seams in the Sodden, the Stump and caves; hides from six large beasts; both worked into the existing materials | `IronSeepBuilder`, `Objects.json` |
 | S44 | Every killing changed standing, even alone in a cave with nobody near | A killing changes standing only with people a witness would tell, and only if the witness saw both the victim and the killer | `KillWitness`, `GivesRepPart`, `TabooKillPart`, `Objects.json` |
+| S45 | Every metal recipe took iron blanks and nothing else, and bone went into two recipes | The main material is a choice: choir-iron, tepuibone or bone make a different weapon or armour, and any finished weapon binding can replace the cord. Eight kinds of large beast also give bone | `GearSwap`, `GearPlan`, `GearMaking`, `Materials_V1.json`, `HarvestablePart`, `Objects.json` |
 
 ## Decisions worth knowing
 
@@ -124,6 +125,15 @@ forced event. Text describes properties and results. It never names a solution.
   a faction's enemy needs a witness too, so clearing monsters alone no longer raises the Villagers' regard. The log names a
   witness the player can see, says "Someone" for one they cannot, and says when nobody who might tell saw. Fights with
   declared enemies stay quiet. Theft and every other source of standing are unchanged. Killing a witness afterwards undoes nothing.
+- **S45.** The table says what a material is like, not which recipe may use it, so it holds for every recipe with that main
+  material. Choir-iron: about a quarter heavier, +1 damage, +1 armour, +6 against fungal enemies. Tepuibone: half as heavy
+  again, +2 damage on blunt weapons, +1 damage and −1 penetration on edged ones, +2 armour and −1 dodge, carries no charge,
+  nothing that takes more than five blanks. Bone: half the weight, −1 penetration, two bones for each blank, only the five small weapons,
+  cut with a knife instead of forged. Bindings use the bonuses they already state, added by the forge's own rule.
+  The row, its preview, its cost and the made thing all read one `GearPlan`. A swapped or specially bound piece is never
+  taken as the plain input of another recipe, can still be improved, and comes apart into its own material (tepuibone into
+  grit). Choir-iron ore now weighs 4, not 2, so a heavier sword does not appear from lighter ore. Bone comes from the
+  remains along with the usual meat or hide, in the same single harvest (`AlsoYields` on the creature).
 
 ## Idea, not built: gear that breaks but is easy to mend
 
@@ -172,6 +182,7 @@ The game code ran headlessly through `Tools/EditModeRunner` (real game rules, st
 | S43 with corpse, Sodden, Stump, waysite, density and cave generation classes | 671 run, 7 failures. Four were rerun on the untouched code and fail there too; the other three are the known `SavedPartContractTests` failures |
 | S42–S43 with pack actions, recipe books, shops, loot, forging, harvest and mineral classes | 1,097 run. One failure was mine (a seam tagged as plant forage) and is fixed; the other, `MoneySupplyTests`, was already known |
 | S44: witness rule, faction, death, taboo, bestiary, oath, composition and content classes | 290 run, 8 failures, all already known (3 `SavedPartContractTests`, 5 `W2ContentTests`). Two older tests now include an onlooker |
+| S45: swaps, making, dismantling, tinkering, minerals, harvest, remains, bestiary and biome classes | 571 run, 2 failures, both known `SavedPartContractTests`. A last weight and input fix came after that run; the 145 cases nearest to it were rerun and pass. The new class first failed on weight, a dismantling yield and one wrong test ingredient |
 | Weapon and armor modifications, run on every weapon and armor item in the game | All eight apply or refuse with a reason. For the five that change numbers, the preview matched the result on the three items compared. The three mineral edges show no numbers, and their combat effect was checked by reading only |
 | Four fixes removed on purpose (S8, S9 twice, S13) | Each caught by its own test |
 
@@ -203,6 +214,8 @@ Neither has `JournalLessonsTests`. No one has played these changes.
   borrows choir-iron's icon and the hide borrows leather's.
 - ⚪ S44 does not count leaf cover: a witness can recognise a player standing under a fruiting tree that hunters would lose.
 - 🔵 S44 makes a lone merchant free to murder unseen. The owner accepted this for now.
+- 🔵 S45 adds a row for each material and binding carried, so a pack holding every metal and several bindings gets a long weapon list. Rows for one weapon stay together.
+- ⚪ S45 pieces use the ordinary weapon and armour pictures. A bone or stone piece cannot be mended with the metal brace, and nothing else mends it yet.
 - 🔵 Hides come only from creatures that left nothing before; bears still give meat.
 - 🧪 Compile the two interface files and run `JournalLessonsTests`, `RitePreviewTests`,
   `CryomancyRimeGripTests` and `LocalPorterOrderTests` in Unity before merging.
