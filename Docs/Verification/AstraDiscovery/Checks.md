@@ -289,3 +289,13 @@ All **448 distinct cases in 17 fixtures** passed, exit 0. All 132 changed Assets
 We removed the original visiting guard while leaving an eligible resident in town. Before this change R could discard both the Sill and Slip jobs as lost. The earlier check protected work for a particular living person. These two jobs can be handed to someone else holding the post. The ledger now asks if an eligible living warden can return to that office, with the same loaded-home prerequisite. It retains who offered the work. A living visitor and another village's warden cannot keep an otherwise impossible job open. A local recruit on the road can come home. A successor can take over. With nobody left, the journal describes a vacant post and R works once. This is a controlled test. Both guards were alive in D's encounter.
 
 All **472 distinct cases in 19 fixtures** passed, exit 0. All 132 changed Assets matched. XML SHA-256 `e5af393904300a0690bcb6cc3746595f53171859e992875947d7998b7b1bbac6`.
+
+### Approaching Maren first · [7960fb038](https://github.com/stevenrichter16/caves_of_ooo/commit/7960fb038b131819e132c7c4ca739e86758a749a)
+
+At 156 in the fourth build I could not ask Maren about the book I had read. All eight new versions of that conversation failed at the same missing opening. The new line mentions the blue thread. It requires the game's Read action, an open decision and a ledger that can still be used. Opening the lid or carrying the book is insufficient. Read means the game opened the document. It cannot tell whether the player read every line.
+
+The traveler can leave rather than make an offer. After a proposal the game preserves Maren's question over Continue. Corvin alone can agree. With both sources a traveler can use Holt's testimony while leaving the written figures unreported, or cite the book. Going to Corvin with a direct report can still resolve the dispute without committing him to an appointment. The player can take his answer back once. There is no new buyer NPC or delivery.
+
+**Decision for review.** Holt's admission and acknowledging him are distinct in the authored dialogue. The acknowledgment is what actually records HoltConfides. To preserve that choice, an exit during the confession leaves BypassHolt available on the written route. Citing the figures then has the same two-point cost as never talking to him or losing him beforehand. Hear him out and thank him before the decision, even after making the proposal, and there is no such cost. No new penalty is assessed merely for reading or for proposing the meeting.
+
+All **187 distinct cases in nine fixtures** passed, exit 0. All 132 changed Assets matched. XML SHA-256 `54ecff870224d8dea869b90b8172971bf23dd9a8976ce94221f20c8aab279d88`.
