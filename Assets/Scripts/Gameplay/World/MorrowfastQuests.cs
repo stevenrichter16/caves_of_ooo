@@ -47,6 +47,22 @@ namespace CavesOfOoo.Core
         private static bool Available(string quest) => StoryletPart.Current != null && !Active(quest) && !StoryletPart.Current.IsQuestCompleted(quest);
         private static bool Flag(Entity actor, string key) => actor?.GetIntProperty(key) == 1;
 
+        private static Entity ReturnRecipient(Entity actor)
+        {
+            var zone = SettlementRuntime.ActiveZone;
+            var hesta = MorrowfastSceneRuntime.FindOwner(zone, "north-guard-east");
+            return hesta?.GetPart<MorrowfastResidentPart>()?.ResidentId == "north-guard-east"
+                && hesta.ID == "morrowfast-owner:north-guard-east" && hesta.GetStatValue("Hitpoints") > 0
+                && Present(hesta, actor, zone) ? hesta : null;
+        }
+
+        private static void StartReturn(Entity hesta)
+        {
+            Start(ReturnQuestId);
+            // The ledger points to the person who can receive or release the promise in either order.
+            StoryletPart.Current.SetGiver(ReturnQuestId, hesta, SettlementRuntime.ActiveZone);
+        }
+
         public static bool CanConversation(Entity speaker, Entity actor, string command)
         {
             if (!ResidentPresent(speaker, actor, out var resident)) return false;
@@ -54,7 +70,8 @@ namespace CavesOfOoo.Core
             {
                 case "decline-register": return resident == "north-guard-east" || resident == "north-guard-west";
                 case "accept-return": return resident == "north-guard-east" && Available(ReturnQuestId);
-                case "eddens-account": return resident == "edden-brack" && Active(ReturnQuestId) && !Flag(actor, EddenConsent);
+                case "eddens-account": return resident == "edden-brack" && !Flag(actor, EddenConsent)
+                    && (Active(ReturnQuestId) || Available(ReturnQuestId)) && ReturnRecipient(actor) != null;
                 case "report-return": return resident == "north-guard-east" && Active(ReturnQuestId) && Flag(actor, EddenConsent);
                 case "refuse-return": return resident == "north-guard-east" && Active(ReturnQuestId);
                 case "accept-bell": return resident == "north-guard-west" && Available(BellQuestId);
@@ -74,8 +91,17 @@ namespace CavesOfOoo.Core
             switch (command)
             {
                 case "decline-register": MessageLog.Add("The watchkeeper steps aside. The northern arch is open; no name, payment, or favor is owed."); return true;
-                case "accept-return": Start(ReturnQuestId); StoryletPart.Current.SetGiver(ReturnQuestId, speaker, SettlementRuntime.ActiveZone); if (Flag(actor, EddenConsent)) Finish(ReturnQuestId, "account", actor); MessageLog.Add("Ask Edden, here in Morrowfast, whether he wants Hesta told he is safe. Bring back only what he permits."); return true;
+                case "accept-return":
+                    StartReturn(speaker);
+                    if (Flag(actor, EddenConsent))
+                    {
+                        Finish(ReturnQuestId, "account", actor);
+                        MessageLog.Add("Edden asked you to tell Hesta only that he is safe.");
+                    }
+                    else MessageLog.Add("Ask Edden, here in Morrowfast, whether he wants Hesta told he is safe. Bring back only what he permits.");
+                    return true;
                 case "eddens-account":
+                    if (!Active(ReturnQuestId)) StartReturn(ReturnRecipient(actor));
                     actor.SetIntProperty(EddenConsent, 1); Finish(ReturnQuestId, "account", actor);
                     MessageLog.Add("Edden: 'Tell her I am safe. That is all I am asking you to carry.'"); return true;
                 case "report-return": return Complete(ReturnQuestId, actor, "Hesta erases the open notch. 'Safe. I can let that be the whole sentence.'");

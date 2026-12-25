@@ -174,6 +174,129 @@ namespace CavesOfOoo.Tests
             Assert.IsFalse(s.speaker.GetPart<BrainPart>().IsPersonallyHostileTo(s.player));
         }
 
+        private static int Reply(string action) =>
+            ConversationManager.VisibleChoices.ToList().FindIndex(c => c.GetAction("MorrowfastAction") == action);
+
+        private static void AskEdden(Entity edden, Entity player)
+        {
+            Assert.True(ConversationManager.StartConversation(edden, player));
+            int account = ConversationManager.VisibleChoices.ToList().FindIndex(c => c.Target == "Account");
+            Assert.GreaterOrEqual(account, 0);
+            Assert.True(ConversationManager.SelectChoice(account));
+            StringAssert.Contains("Tell her I am safe", ConversationManager.CurrentText);
+        }
+
+        [Test]
+        public void EddenFirstAQuestionIsNotAPromiseAndEitherWayOutStaysFree()
+        {
+            var s = Session("edden-brack");
+            AskEdden(s.speaker, s.player);
+            Assert.GreaterOrEqual(Reply("eddens-account"), 0);
+            Assert.IsEmpty(StoryletPart.Current.GetActiveQuests());
+            int leave = ConversationManager.VisibleChoices.ToList().FindIndex(c => c.Target == "Start");
+            Assert.GreaterOrEqual(leave, 0);
+            Assert.True(ConversationManager.SelectChoice(leave));
+            ConversationManager.EndConversation();
+            AskEdden(s.speaker, s.player);
+            ConversationManager.EndConversation();
+            Assert.IsEmpty(StoryletPart.Current.GetActiveQuests());
+            Assert.AreEqual(0, s.player.GetIntProperty(MorrowfastQuests.EddenConsent));
+            var hesta = MorrowfastSceneRuntime.FindOwner(s.zone, "north-guard-east");
+            Assert.True(s.zone.MoveEntity(hesta, 11, 9));
+            Assert.False(MorrowfastQuests.TryConversation(hesta, s.player, "report-return"));
+            Assert.True(MorrowfastQuests.TryConversation(hesta, s.player, "accept-return"));
+            Assert.AreEqual(0, StoryletPart.Current.GetQuestState(MorrowfastQuests.ReturnQuestId).CurrentStageIndex);
+        }
+
+        [Test]
+        public void EddenFirstThePromiseAndActualRecipientSurviveAnInterveningSave()
+        {
+            const string quest = MorrowfastQuests.ReturnQuestId;
+            var manager = new OverworldZoneManager(factory, 64);
+            var zone = manager.GetZone(MorrowfastSceneRuntime.ZoneID);
+            manager.SetActiveZone(zone);
+            var player = MorrowfastTestWorld.Actor(factory, zone);
+            var edden = MorrowfastSceneRuntime.FindOwner(zone, "edden-brack");
+            var hesta = MorrowfastSceneRuntime.FindOwner(zone, "north-guard-east");
+            var approach = MorrowfastTestWorld.Approach(zone, player, edden);
+            Assert.True(zone.MoveEntity(player, approach.x, approach.y));
+            SettlementRuntime.ActiveZone = zone;
+            StoryletPart.LocalPlayer = player;
+            StoryletPart.Current = new StoryletPart();
+            AskEdden(edden, player);
+            int agree = Reply("eddens-account");
+            Assert.GreaterOrEqual(agree, 0);
+            Assert.False(ConversationManager.SelectChoice(agree));
+            Assert.AreEqual(1, player.GetIntProperty(MorrowfastQuests.EddenConsent));
+            Assert.False(StoryletPart.Current.IsQuestCompleted(quest));
+            Assert.AreEqual(1, StoryletPart.Current.GetQuestState(quest).CurrentStageIndex);
+            Assert.False(MorrowfastQuests.TryConversation(hesta, player, "report-return"), "Stay with Edden.");
+            Assert.False(MorrowfastQuests.TryConversation(edden, player, "eddens-account"));
+
+            var world = new Entity { ID = "early-words", BlueprintName = "World" };
+            world.AddPart(StoryletPart.Current);
+            using var stream = new MemoryStream();
+            GameSessionState.Capture("early-words", "return", manager, null, player, world: world).Save(new SaveWriter(stream));
+            stream.Position = 0;
+            var loaded = GameSessionState.Load(new SaveReader(stream, factory));
+            zone = SettlementRuntime.ActiveZone = loaded.ZoneManager.ActiveZone;
+            player = StoryletPart.LocalPlayer = loaded.Player;
+            StoryletPart.Current = loaded.World.GetPart<StoryletPart>();
+            hesta = MorrowfastSceneRuntime.FindOwner(zone, "north-guard-east");
+            Assert.AreEqual(1, player.GetIntProperty(MorrowfastQuests.EddenConsent));
+            var note = StoryletPart.Current.GetClosure(quest);
+            Assert.AreEqual(hesta.ID, note.GiverId, "The ledger routes to whoever can close the promise.");
+            StringAssert.Contains("Hesta", StoryletPart.Current.Describe(note));
+            var journal = CavesOfOoo.Rendering.QuestLogStateBuilder.Build(StoryletPart.Current);
+            StringAssert.Contains("Hesta", journal.Active.Single().CurrentObjectives.Single().Text);
+            approach = MorrowfastTestWorld.Approach(zone, player, hesta);
+            Assert.True(zone.MoveEntity(player, approach.x, approach.y));
+            Assert.True(ConversationManager.StartConversation(hesta, player));
+            Assert.GreaterOrEqual(Reply("refuse-return"), 0);
+            int carry = Reply("report-return");
+            Assert.GreaterOrEqual(carry, 0);
+            Assert.False(ConversationManager.SelectChoice(carry));
+            Assert.True(StoryletPart.Current.IsQuestCompleted(quest));
+            Assert.False(MorrowfastQuests.TryConversation(hesta, player, "report-return"));
+            edden = MorrowfastSceneRuntime.FindOwner(zone, "edden-brack");
+            approach = MorrowfastTestWorld.Approach(zone, player, edden);
+            Assert.True(zone.MoveEntity(player, approach.x, approach.y));
+            Assert.False(MorrowfastQuests.TryConversation(edden, player, "eddens-account"));
+        }
+
+        [TestCase("absent")] [TestCase("dead")] [TestCase("wrong-resident")] [TestCase("move-away")]
+        public void EddenFirstAStaleRecipientOrSpeakerDoesNotOpenAPromise(string change)
+        {
+            var s = Session("edden-brack");
+            var hesta = MorrowfastSceneRuntime.FindOwner(s.zone, "north-guard-east");
+            AskEdden(s.speaker, s.player);
+            int agree = Reply("eddens-account");
+            Assert.GreaterOrEqual(agree, 0);
+            if (change == "absent") s.zone.RemoveEntity(hesta);
+            if (change == "dead") hesta.SetStatValue("Hitpoints", 0);
+            if (change == "wrong-resident") hesta.GetPart<MorrowfastResidentPart>().ResidentId = "edden-brack";
+            if (change == "move-away") Assert.True(s.zone.MoveEntity(s.player, 23, 12));
+            ConversationManager.SelectChoice(agree);
+            Assert.IsEmpty(StoryletPart.Current.GetActiveQuests());
+            Assert.AreEqual(0, s.player.GetIntProperty(MorrowfastQuests.EddenConsent));
+        }
+
+        [Test]
+        public void EddenFirstCanBeReleasedAndAnOldPromiseCannotBeUsedTwice()
+        {
+            var s = Session("edden-brack");
+            var hesta = MorrowfastSceneRuntime.FindOwner(s.zone, "north-guard-east");
+            Assert.True(MorrowfastQuests.TryConversation(s.speaker, s.player, "eddens-account"));
+            Assert.True(s.zone.MoveEntity(hesta, 11, 9));
+            Assert.False(MorrowfastQuests.TryConversation(hesta, s.player, "accept-return"));
+            Assert.True(MorrowfastQuests.TryConversation(hesta, s.player, "refuse-return"));
+            Assert.AreEqual(0, s.player.GetIntProperty(MorrowfastQuests.EddenConsent));
+            Assert.True(MorrowfastQuests.TryConversation(hesta, s.player, "accept-return"));
+            Assert.False(MorrowfastQuests.TryConversation(hesta, s.player, "report-return"));
+            Assert.True(MorrowfastQuests.TryConversation(s.speaker, s.player, "eddens-account"));
+            Assert.True(MorrowfastQuests.TryConversation(hesta, s.player, "report-return"));
+        }
+
         [Test] public void ReturnQuestCannotBeReportedWithoutActualConsentingEddenConversation()
         {
             var s = Session("north-guard-east");
