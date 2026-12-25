@@ -21,5 +21,18 @@ namespace CavesOfOoo.Core
 
         /// <summary>The on-hit specs the tempers appended (';'-joined), for display/debugging.</summary>
         public string AppliedSpecsRaw = "";
+
+        // Stacks and old saves need the full, original RenderPart name.
+        internal static string ResolveDisplayName(string name)
+        {
+            int space = name.IndexOf(' ');
+            int next = space + 1;
+            if (space < 1 || name.Length <= next * 2 || string.CompareOrdinal(name, 0, name, next, next) != 0)
+                return name;
+
+            string first = name.Substring(0, space);
+            return first == "quenched" || first.EndsWith("-quenched", System.StringComparison.Ordinal)
+                ? "twice " + name.Substring(next) : name;
+        }
     }
 }

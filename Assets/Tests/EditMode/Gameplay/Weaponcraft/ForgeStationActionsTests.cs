@@ -395,7 +395,11 @@ namespace CavesOfOoo.Tests.Gameplay.Weaponcraft
                 .And.Not.Contain("durability").And.Not.Contain("25%"));
             brew.GetPart<BrewItemPart>().EffectsRaw = "Healing:2";
             Assert.That(Finish().Hint, Does.Contain("no on-hit effect").And.Not.Contain("40%"));
-            weapon.AddPart(new WeaponTemperPart { TemperCount = WeaponTemperingService.MaxTempers });
+            weapon.AddPart(new WeaponTemperPart { TemperCount = WeaponTemperingService.MaxTempers - 1 });
+            Assert.AreEqual("Last quench for 1 forged weapon", Finish().Display);
+            Assert.That(Finish().Hint, Does.Contain("no on-hit effect"));
+            Assert.AreEqual("Uses 1 brew", Finish().WorldMenuAside);
+            weapon.GetPart<WeaponTemperPart>().TemperCount++;
             Assert.That(Finish().Hint, Does.Contain("no more tempering").And.Not.Contain("Uses 1"));
             Assert.AreEqual(2, brew.GetPart<StackerPart>().StackCount);
         }
@@ -427,6 +431,13 @@ namespace CavesOfOoo.Tests.Gameplay.Weaponcraft
             Assert.AreEqual(after, hp.Max);
             Assert.That(weapon.GetPart<MeleeWeaponPart>().OnHitEffectsRaw, Does.Contain("Frozen,40,"));
             Assert.False(Carried(smith).Contains(coating));
+            GiveMarkedCoating(smith, "Frozen:2").GetPart<RenderPart>().DisplayName = "frozen coating";
+            if (!CraftingMarkPart.IsMarked(weapon)) CraftingMarkPart.Toggle(weapon);
+            var last = WorldInteractionSystem.GatherActions(forge, smith).Find(action => action.Command == "CraftKit");
+            Assert.AreEqual("Last quench for frost-quenched hatchet", last.Display);
+            Assert.AreEqual(last.Hint, string.Join(" ", CavesOfOoo.Rendering.WorldActionMenuUI.WrapHint(last.Hint, 44, 3)));
+            Assert.That(last.Hint, Does.Contain("1 frozen coating").And.Contain("frozen (40%").And.Contain("resist"));
+            Assert.AreEqual(after > 1 ? "-2 max durability" : "Uses 1 brew", last.WorldMenuAside);
         }
 
         [Test]

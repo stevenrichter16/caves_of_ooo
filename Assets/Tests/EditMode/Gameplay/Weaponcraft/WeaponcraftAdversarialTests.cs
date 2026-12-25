@@ -152,6 +152,61 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void TemperReadout_PaidQuenchesStaySeparateFromTheNumberOfEffects()
+        {
+            var factory = CreateFactory();
+            var smith = CreateCrafter();
+            smith.GetPart<RenderPart>().DisplayName = "you";
+            var blade = ForgeWeapon(smith, factory);
+            blade.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Last Word" });
+            string Read()
+            {
+                Assert.True(ItemExamineService.TryDescribeEquipmentSections(blade, out var pages));
+                Assert.AreEqual("Combat", pages[0].Heading);
+                return pages[0].Text;
+            }
+            Assert.That(Read(), Does.Not.Contain("Quenches"));
+            Assert.True(WeaponTemperingService.TryTemper(smith, blade,
+                GiveCoating(smith, "Frozen:2;Acidic:2;Electrified:2"), out _));
+            Assert.That(Read(), Does.Contain("Quenches 1/2").And.Contain("Max durability down 2"));
+            Assert.That(MessageLog.GetLast(), Does.StartWith("You quench "));
+            Assert.True(WeaponTemperingService.TryTemper(smith, blade,
+                GiveCoating(smith, "Frozen:2;Acidic:2;Electrified:2;Poison:2;Wet:2"), out _));
+            Assert.That(Read(), Does.Contain("Quenches 2/2").And.Contain("Max durability down 4"));
+            Assert.That(blade.GetDisplayName(), Does.StartWith("twice frost-quenched "));
+            Assert.AreEqual("Last Word", blade.GetPart<StorageLabelPart>().Text);
+            var temper = blade.GetPart<WeaponTemperPart>();
+            Assert.AreEqual(8, OnHitEffectSpec.Parse(temper.AppliedSpecsRaw).Count);
+            string name = blade.GetDisplayName(), full = Read();
+            var spare = GiveCoating(smith, "Frozen:1");
+            Assert.False(WeaponTemperingService.TryTemper(smith, blade, spare, out _));
+            Assert.True(smith.GetPart<InventoryPart>().Contains(spare));
+            Assert.AreEqual(name, blade.GetDisplayName());
+            Assert.AreEqual(full, Read());
+            Assert.True(WeaponForgingService.TryReforge(smith, factory, blade,
+                GiveItem(smith, factory, "OakHaft"), out _, out _));
+            Assert.That(Read(), Does.Not.Contain("Quenches"));
+            Assert.AreEqual(8, blade.GetStat("Hitpoints").Max);
+        }
+
+        [TestCase(0)] [TestCase(1)] [TestCase(2)]
+        public void TemperReadout_OnlyReportsActualDurabilityLoss(int maximum)
+        {
+            var factory = CreateFactory();
+            var smith = CreateCrafter();
+            var blade = ForgeWeapon(smith, factory);
+            if (maximum == 0) blade.Statistics.Remove("Hitpoints");
+            else blade.GetStat("Hitpoints").Max = blade.GetStat("Hitpoints").BaseValue = maximum;
+            Assert.True(WeaponTemperingService.TryTemper(smith, blade, GiveCoating(smith, "Frozen:1"), out _));
+            Assert.True(WeaponTemperingService.TryTemper(smith, blade, GiveCoating(smith, "Burning:1"), out _));
+            Assert.True(ItemExamineService.TryDescribeEquipmentDetails(blade, out string text));
+            Assert.That(text, Does.Contain("Quenches 2/2"));
+            if (maximum < 2) Assert.That(text, Does.Not.Contain("Max durability down"));
+            else Assert.That(text, Does.Contain("Max durability down 1"));
+            Assert.That(blade.GetDisplayName(), Does.StartWith("flame-quenched frost-quenched "));
+        }
+
+        [Test]
         public void Adversarial_Temper_SecondAllowed_ThirdRejected()
         {
             // Anti-exploit: the diminishing-returns cap. Without it a player

@@ -404,8 +404,9 @@ namespace CavesOfOoo.Core
 
         private static void DescribeQuench(InventoryAction row, Entity actor, Entity weapon, Entity brew)
         {
-            row.Display = (weapon.GetPart<StackerPart>()?.StackCount ?? 1) > 1
-                ? "Quench 1 " + weapon.GetDisplayName(includeStackCount: false) : "Quench " + weapon.GetDisplayName();
+            string target = (weapon.GetPart<StackerPart>()?.StackCount ?? 1) > 1
+                ? "1 " + weapon.GetDisplayName(includeStackCount: false) : weapon.GetDisplayName();
+            row.Display = "Quench " + target;
             var inventory = actor.GetPart<InventoryPart>();
             var effects = brew.GetPart<BrewItemPart>().GetEffects();
             if (!WeaponCraftingOperation.CanTransform(inventory, weapon) || !inventory.CanConsumeOne(brew) || effects.Count == 0)
@@ -413,13 +414,16 @@ namespace CavesOfOoo.Core
                 row.Hint = "Pick an available weapon and a brew with an effect.";
                 return;
             }
-            if ((weapon.GetPart<WeaponTemperPart>()?.TemperCount ?? 0) >= WeaponTemperingService.MaxTempers)
+            int paid = weapon.GetPart<WeaponTemperPart>()?.TemperCount ?? 0;
+            if (paid >= WeaponTemperingService.MaxTempers)
             {
                 row.WorldMenuAside = "At limit";
                 row.Hint = "The metal can hold no more tempering.";
                 return;
             }
 
+            if (paid == WeaponTemperingService.MaxTempers - 1)
+                row.Display = "Last quench for " + target;
             row.WorldMenuAside = "Uses 1 brew";
             row.Hint = $"Uses 1 {InventoryPart.GetUnitDisplayName(brew)}.";
             if (weapon.GetStat("Hitpoints") is Stat hp)

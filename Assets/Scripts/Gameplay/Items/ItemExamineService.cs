@@ -144,6 +144,14 @@ namespace CavesOfOoo.Core
                 if (damage.IsAcidDamage()) elements.Add("acid");
                 string overview = string.Join("\n", lines.GetRange(0, 3));
                 if (elements.Count > 0) overview += "\nDamage type: " + string.Join(", ", elements) + ".";
+                if (item.GetPart<WeaponTemperPart>() is { TemperCount: > 0 } temper)
+                {
+                    string history = $"Quenches {temper.TemperCount}/{WeaponTemperingService.MaxTempers}.";
+                    if (temper.HpPenaltyTotal > 0 && item.GetStat("Hitpoints") != null)
+                        history += $" Max durability down {temper.HpPenaltyTotal}.";
+                    lines.Add(history);
+                    overview += "\n" + history;
+                }
                 result.Add(new AnnouncementSection("Combat", string.Join("\n", lines),
                     AnnouncementTone.Normal, overview));
             }

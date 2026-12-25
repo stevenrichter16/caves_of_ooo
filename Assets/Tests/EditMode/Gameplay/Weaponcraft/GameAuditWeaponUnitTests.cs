@@ -62,6 +62,13 @@ namespace CavesOfOoo.Tests
             Assert.IsTrue(WeaponTemperingService.TryTemper(actor, source, quench, out var why), why);
             var all = Weapons(actor); Assert.AreEqual(weapons, all.Sum(Quantity));
             var changed = all.Single(i => TemperCount(i) == 1); Assert.AreEqual(1, Quantity(changed));
+            Assert.True(ItemExamineService.TryDescribeEquipmentDetails(changed, out string treated));
+            Assert.That(treated, Does.Contain("Quenches 1/2"));
+            if (weapons > 1)
+            {
+                Assert.True(ItemExamineService.TryDescribeEquipmentDetails(source, out string plain));
+                Assert.That(plain, Does.Not.Contain("Quenches"));
+            }
             Assert.AreEqual(media - 1, Count(actor, "BrewedTonic"));
             if (weapons == 1) Assert.AreSame(source, changed);
             else { Assert.AreNotSame(source, changed); Assert.AreEqual(1, Quantity(source)); Assert.AreEqual(0, TemperCount(source)); Assert.AreEqual(original, Name(source)); }

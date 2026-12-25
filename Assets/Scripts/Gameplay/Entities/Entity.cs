@@ -521,6 +521,8 @@ namespace CavesOfOoo.Core
                     name = "lake water";
                 if (rp.ParentEntity == this && GetPart<KitchenBatchPart>() is KitchenBatchPart batch && batch.ParentEntity == this)
                     name = batch.ResolveDisplayName(name);
+                if (rp.ParentEntity == this && GetPart<WeaponTemperPart>() is { TemperCount: 2 } temper && temper.ParentEntity == this)
+                    name = WeaponTemperPart.ResolveDisplayName(name);
             }
             else
                 name = BlueprintName ?? ID ?? "unknown";

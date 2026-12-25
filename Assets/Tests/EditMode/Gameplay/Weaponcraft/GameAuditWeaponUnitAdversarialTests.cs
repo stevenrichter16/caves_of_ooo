@@ -11,6 +11,32 @@ namespace CavesOfOoo.Tests
     public class GameAuditWeaponUnitAdversarialTests : WeaponUnitFixture
     {
         [TearDown] public void ResetCallbacks() { MessageLog.OnMessage = null; CloneProbe.Callback = null; }
+        [Test]
+        public void ARepeatedQuenchShortensOnlyTheVisibleNameAcrossSaveAndStack()
+        {
+            Entity Make()
+            {
+                var smith = Crafter();
+                var blade = Units(smith, "Dagger", 1);
+                var brew = Quench(smith, 2);
+                Assert.True(WeaponTemperingService.TryTemper(smith, blade, brew, out _));
+                Assert.True(WeaponTemperingService.TryTemper(smith, blade, brew, out _));
+                return blade;
+            }
+            var old = PartRoundTripHelper.RoundTripEntityViaTokenGraph(Make());
+            var fresh = Make();
+            string raw = old.GetPart<RenderPart>().DisplayName;
+            Assert.That(raw, Does.StartWith("acid-quenched acid-quenched "));
+            Assert.AreEqual(raw, fresh.GetPart<RenderPart>().DisplayName);
+            Assert.That(old.GetDisplayName(), Does.StartWith("twice acid-quenched "));
+            Assert.AreEqual(old.GetDisplayName(), fresh.GetDisplayName());
+            Assert.True(old.GetPart<StackerPart>().CanStackWith(fresh));
+            Assert.AreEqual(raw, old.GetPart<RenderPart>().DisplayName);
+            fresh.GetPart<RenderPart>().DisplayName = "Iron Iron dagger";
+            Assert.AreEqual("Iron Iron dagger", fresh.GetDisplayName());
+            Assert.False(old.GetPart<StackerPart>().CanStackWith(fresh));
+        }
+
         [TestCase(1, false)] [TestCase(1, true)] [TestCase(2, false)] [TestCase(2, true)]
         public void SameComponentRemergesBothOutputsAndRollsBackWithoutAliasLoss(int count, bool rollback)
         {
@@ -157,7 +183,7 @@ namespace CavesOfOoo.Tests
                 Assert.IsTrue(InventorySystem.ExecuteCommand(new DropCommand(torch), actor, zone).Success);
                 if (throwDuringClone) throw new InvalidOperationException("clone preparation probe");
             };
-            if (!throwDuringClone) MessageLog.OnMessage = message => { if (message.Contains(" quenches ")) throw new InvalidOperationException("publication probe"); };
+            if (!throwDuringClone) MessageLog.OnMessage = message => { if (message.StartsWith("You quench ", StringComparison.Ordinal)) throw new InvalidOperationException("publication probe"); };
             try { Assert.Throws<InvalidOperationException>(() => WeaponTemperingService.TryTemper(actor, source, medium, out _)); }
             finally { CloneProbe.Callback = null; MessageLog.OnMessage = null; }
             Assert.IsFalse(actor.GetPart<InventoryPart>().Objects.Contains(torch)); Assert.IsTrue(zone.GetAllEntities().Contains(torch));
