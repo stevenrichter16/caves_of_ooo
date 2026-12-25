@@ -93,6 +93,12 @@ namespace CavesOfOoo.Core
             // effects can quench a blade — coatings, tonics, and throwable
             // flasks alike. The empty-payload rejection below still holds.
             BrewItemPart brew = quench.GetPart<BrewItemPart>();
+            if (brew == null ? !string.IsNullOrWhiteSpace(quench.GetPart<TonicPart>()?.Healing)
+                : brew.GetEffects().Count > 0 && !brew.WorthLanding)
+            {
+                reason = quench.GetDisplayName() + " would only help whoever the blade strikes.";
+                return RejectDiag(crafter, reason);
+            }
             if (brew == null)
             {
                 reason = quench.GetDisplayName() + " is not a brewed mixture - only brews can quench a blade.";
@@ -253,6 +259,7 @@ namespace CavesOfOoo.Core
                 case "electrified": case "shock": case "lightning": return "storm-quenched";
                 case "acidic": case "acid": return "acid-quenched";
                 case "wet": case "water": return "slick-quenched";
+                case "poison": case "poisoned": return "venom-quenched";
                 case "oiled": case "oil": return "oil-quenched";
                 default: return "quenched";
             }

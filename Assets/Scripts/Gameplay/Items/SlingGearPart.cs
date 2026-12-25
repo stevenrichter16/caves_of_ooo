@@ -77,7 +77,7 @@ namespace CavesOfOoo.Core
                 if(Coated) return null;
                 if(Flask(stock) && (stock.GetPart<StackerPart>()?.StackCount??1)==1)
                     return "dip in "+stock.GetPart<LiquidVesselPart>().LiquidId+" (1 unit)";
-                if(stock.GetPart<BrewItemPart>() is {} brew && Coats(brew))
+                if(stock.GetPart<BrewItemPart>() is {WorthLanding:true} brew && brew.Form!="Food")
                     return "coat with "+brew.EffectsRaw;
                 return null;
             }
@@ -89,15 +89,6 @@ namespace CavesOfOoo.Core
                 || key<CombatMomentum.Family.ShortBlades
                 || key>CombatMomentum.Family.Improvised || family==First || family==Second) return null;
             return "fit "+Label(family)+" launcher";
-        }
-        /// <summary>Any brew that does something to whoever it lands on, as a quench takes it. One that only helps is left for drinking.</summary>
-        static bool Coats(BrewItemPart brew)
-        {
-            if(brew.Form=="Food") return false;
-            if(brew.Form=="Coating") return brew.GetEffects().Count>0;
-            foreach(var entry in brew.GetEffects())
-                if(TonicEffectFactory.Create(entry.Property,0,"",entry.Potency,null) is {} effect && effect is not StoneskinEffect) return true;
-            return false;
         }
         string LockReason(Entity actor,Entity stock)
         {

@@ -191,7 +191,7 @@ namespace CavesOfOoo.Core
                     Component("Weapon head or blade", part => WeaponForgingService.IsBladeSlot(part.Slot));
                     Component("Haft", part => WeaponForgingService.IsHaftSlot(part.Slot));
                     Component("Binding", part => WeaponForgingService.IsBindingSlot(part.Slot));
-                    if (key == "quench") Match("Weapon coating", item => item.GetPart<BrewItemPart>() is { } brew && brew.GetEffects().Count > 0);
+                    if (key == "quench") Match("Weapon coating", item => item.GetPart<BrewItemPart>()?.WorthLanding == true);
                     break;
                 case "infuse":
                     Tools.Add("Working forge nearby");

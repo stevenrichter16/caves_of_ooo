@@ -34,8 +34,10 @@ forced event. Text describes properties and results. It never names a solution.
 | S23 | Lamp oil brewed into **water**: a thrown oil flask soaked its target, made it harder to light and left a water film, and oil in a fire bomb weakened it | A viscous mix with something combustible in it makes oil: the coat an oil pool leaves, an oil film where it breaks, fire biting deeper, and a fire bomb that lights its own ground | `BrewRules.json` (`brew_oil`), `TonicEffectFactory`, `ThrowPayloadResolver` |
 | S24 | The mix preview read "Frozen 3" against "Frozen 1" for brews that do exactly the same | The number is shown only where it changes the result | `BrewMenuReadout.Strength` |
 | S25 | Chillcress and rime flakes froze a fish blade but not wet ground | Any plainly cold reagent freezes wet ground, by the rule the fish blade already used | `MaterialFieldActions`, `FishBladeActions.Freezes` |
-| S26 | A sling ball took frost and fire brews and silently ignored poison, acid and shock ones | It takes any brew that does something to whoever it lands on | `SlingGearPart.Coats` |
+| S26 | A sling ball took frost and fire brews and silently ignored poison, acid and shock ones | It takes any brew that does something to whoever it lands on | `BrewItemPart.WorthLanding` |
 | S27 | A dropped long sword carried a charge between puddles; a claymore, a hatchet, an iron helmet or the sword you forged did not | Plainly metal gear is metal, and a forged weapon is whatever its head is | `Objects.json`, `WeaponAssemblyPart.HeadConducts` |
+| S28 | The forge offered to quench a sword in a stoneskin brew, which armours whoever the sword hits, and said a healing brew "is not a brewed mixture" | Neither is offered; the refusal says it would only help whoever the blade strikes. A venom quench is named | `BrewItemPart.WorthLanding`, `WeaponTemperingService` |
+| S29 | Every forged weapon was worth 25 drams, whether its parts cost 11 or 109 | It is worth its parts, and a refit moves the worth with the part | `WeaponForgingService.ApplyComponentStats` |
 
 ## Decisions worth knowing
 

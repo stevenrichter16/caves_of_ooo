@@ -496,8 +496,14 @@ namespace CavesOfOoo.Core
             if (render != null)
                 render.DisplayName = string.IsNullOrWhiteSpace(preview.DisplayName) ? UnnamedWeaponDisplayName : preview.DisplayName;
 
+            // Worth what went into it, so a costly part is not thrown away in a refit.
+            int worth = Worth(blade) + Worth(haft) + Worth(binding);
+            if (worth > 0 && weapon.GetPart<CommercePart>() is { } commerce) commerce.Value = worth;
+
             RestorePermanentModifications(weapon);
         }
+
+        private static int Worth(WeaponComponentPart part) => Math.Max(0, part?.ParentEntity?.GetPart<CommercePart>()?.Value ?? 0);
 
         // Rebuilding components replaces their old contributions and temper labels.
         // Restore known permanent state without replaying paid Apply/equipment hooks,

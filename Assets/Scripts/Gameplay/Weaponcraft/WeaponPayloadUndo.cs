@@ -17,6 +17,7 @@ namespace CavesOfOoo.Core
             int count = temper?.TemperCount ?? 0, penalty = temper?.HpPenaltyTotal ?? 0;
             string specs = temper?.AppliedSpecsRaw;
             var render = weapon.GetPart<RenderPart>(); string name = render?.DisplayName;
+            var commerce = weapon.GetPart<CommercePart>(); int worth = commerce?.Value ?? 0;
             var hp = weapon.GetStat("Hitpoints"); int max = hp?.Max ?? 0, value = hp?.BaseValue ?? 0;
             return () =>
             {
@@ -29,6 +30,7 @@ namespace CavesOfOoo.Core
                 { assembly.BladeBlueprint = blade; assembly.HaftBlueprint = haft; assembly.BindingBlueprint = binding; }
                 if (temper != null) { temper.TemperCount = count; temper.HpPenaltyTotal = penalty; temper.AppliedSpecsRaw = specs; }
                 if (render != null) render.DisplayName = name;
+                if (commerce != null) commerce.Value = worth;
                 if (hp != null) { hp.Max = max; hp.BaseValue = value; }
             };
         }

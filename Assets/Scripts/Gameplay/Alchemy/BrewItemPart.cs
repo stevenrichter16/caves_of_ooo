@@ -46,6 +46,18 @@ namespace CavesOfOoo.Core
             return _cachedEffects;
         }
 
+        /// <summary>True when the brew does something worth doing to a foe. One that only hardens whoever it
+        /// lands on is for drinking, not for a blade or a sling ball.</summary>
+        public bool WorthLanding
+        {
+            get
+            {
+                foreach (var entry in GetEffects())
+                    if (!(TonicEffectFactory.Create(entry.Property, 0, "", entry.Potency, null) is StoneskinEffect)) return true;
+                return false;
+            }
+        }
+
         public override bool HandleEvent(GameEvent e)
         {
             if (e.ID != "ApplyTonic")

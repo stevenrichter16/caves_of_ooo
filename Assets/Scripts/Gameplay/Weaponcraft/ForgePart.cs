@@ -187,8 +187,7 @@ namespace CavesOfOoo.Core
                         AddSection(actions, actor, "Quenches", 110,
                             item =>
                             {
-                                var brewItem = item.GetPart<BrewItemPart>();
-                                return brewItem != null && brewItem.GetEffects().Count > 0;
+                                return item.GetPart<BrewItemPart>()?.WorthLanding == true;
                             });
                         AddSection(actions, actor, "Weapon (re-forge / temper)", 80,
                             item => item.HasPart<MeleeWeaponPart>()
