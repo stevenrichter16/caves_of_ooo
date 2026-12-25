@@ -21,15 +21,17 @@ namespace CavesOfOoo.Core
             foreach (var target in zone.GetReadOnlyEntities())
             {
                 bool creature = target.HasTag("Creature");
-                bool rescue = creature && worldToolCell != null;
-                // The pack still allows deliberate soaking. On a creature's own
-                // menu only offer a rescue, bound to the face the player chose.
-                if (rescue && (target == actor || !actor.HasTag("Player") || ActiveBurn(target) == null)) continue;
+                // On a creature's own menu both uses are bound to the face the player
+                // chose. A soaking is its own row, in its own group: it says that it
+                // provokes, and it is never listed under putting out a fire.
+                bool besideCreature = creature && worldToolCell != null;
+                if (besideCreature && (target == actor || !actor.HasTag("Player"))) continue;
+                bool rescue = besideCreature && ActiveBurn(target) != null;
                 if (ValidateTarget(actor, target, zone, clay, true) != null
                     || !TryContact(actor, target, zone, out var contact, worldToolCell)) continue;
                 string command = BuildCommand(actor, target, zone, clay, amount, contact);
                 bool provokes = !clay && Provokes(actor, target);
-                var row = actions.AddAction(clay ? "SmotherFire" : "DrenchCreature",
+                var row = actions.AddAction(clay ? "SmotherFire" : besideCreature && !rescue ? "SoakCreature" : "DrenchCreature",
                     (clay ? "smother flames on " : "drench ") + Recipient(actor, target, zone.GetEntityCell(actor), contact)
                     + (clay ? " (1 clay)" : " (1 water" + (provokes ? "; provokes" : "") + ")"), command, '\0', 18);
                 if (rescue)
@@ -40,6 +42,15 @@ namespace CavesOfOoo.Core
                     row.WorldMenuItemAside = clay ? "1 clay · no water" : "1 water · wet";
                     row.VisibleWorldTarget = target;
                     row.AtCell(contact.X, contact.Y).InGroup(ToolGroups.Extinguish);
+                }
+                else if (besideCreature)
+                {
+                    row.Display = "drench " + target.GetDisplayName() + " (1 water" + (provokes ? "; provokes" : "") + ")";
+                    row.Hint = provokes ? "One action. The water soaks them through, and they will not take it kindly."
+                        : "One action. The water soaks them through.";
+                    row.WorldMenuItemAside = provokes ? "1 water · provokes" : "1 water · wet";
+                    row.VisibleWorldTarget = target;
+                    row.AtCell(contact.X, contact.Y).InGroup(ToolGroups.Drench);
                 }
                 else if (!creature)
                 {

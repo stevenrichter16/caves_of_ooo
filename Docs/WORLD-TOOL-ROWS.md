@@ -157,7 +157,7 @@ Already on the right menu before this change: lighting from a fire, a torch or a
 
 ### Left in the pack on purpose
 
-- **Deliberate soaking** remains in the pack. The adjacent menu offers emergency aid for an active fire. Eligible companions can also receive meals and treatments there.
+- **Deliberate soaking of yourself** remains in the pack. The adjacent menu offers emergency aid for an active fire, and since 2026-12-25 it also offers a soaking of a creature that is not burning, as a separate row that says when it provokes (Docs/SYSTEMIC-DEPTH.md §S14). Eligible companions can also receive meals and treatments there.
 - **Rows about you**: drink, eat, apply, plant your feet (`BraceBoots`), coat a garment, press a reagent into a flask, transfer between flasks.
 
 ## Why this shape

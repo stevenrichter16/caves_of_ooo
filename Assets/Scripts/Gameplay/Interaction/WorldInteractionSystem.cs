@@ -594,7 +594,7 @@ namespace CavesOfOoo.Core
                     ToolGroups.Pour => group.Select(member => member.item).Distinct().Skip(1).Any(),
                     ToolGroups.SetDown or ToolGroups.Lay or ToolGroups.Plant or ToolGroups.Spread =>
                         group.Count(member => !member.row.IsDisabled) >= 2,
-                    ToolGroups.Cook or ToolGroups.Fill or ToolGroups.Extinguish or ToolGroups.CoolFire => group.Count() >= 2,
+                    ToolGroups.Cook or ToolGroups.Fill or ToolGroups.Extinguish or ToolGroups.CoolFire or ToolGroups.Drench => group.Count() >= 2,
                     _ => group.Count() >= ToolGroupAt
                 })
                 .ToDictionary(group => group.Key, group => group.ToList());

@@ -215,6 +215,39 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(1, Units(water));
         }
 
+        [TestCase(false)] [TestCase(true)]
+        public void Soaking_ACreaturesOwnMenuOffersTheWaterYouCarryAndSaysWhatItRisks(bool companion)
+        {
+            var target = Place("MarlbackScrabbler");
+            Assert.False(CellMenu(11, 10).Any(a => a.Name == "SoakCreature"), "no water, no row");
+            if (companion) Assert.True(target.GetPart<BrainPart>().SetPartyLeader(Actor));
+            var water = Skin(2);
+            var row = CellMenu(11, 10).Single(a => a.Name == "SoakCreature");
+            Assert.AreEqual(!companion, row.Display.Contains("provokes"), row.Display);
+            StringAssert.Contains(target.GetDisplayName(), row.Display);
+            StringAssert.Contains("One action", row.Hint);
+            Assert.AreEqual(ActionTime.OneAction, row.Time);
+            Assert.AreEqual(2, Units(water), "reading the menu costs nothing");
+            Assert.True(ChooseRow(row, 11, 10));
+            Assert.AreEqual(1, Units(water));
+            Assert.AreEqual(1f, target.GetEffect<WetEffect>().Moisture);
+            Assert.AreEqual(!companion, target.GetPart<BrainPart>().IsPersonallyHostileTo(Actor));
+            Assert.False(CellMenu(11, 10).Any(a => a.Name == "SoakCreature"), "already soaked through");
+        }
+
+        [Test]
+        public void Soaking_NeverHidesAmongTheWaysToPutOutAFire()
+        {
+            var target = Place("MarlbackScrabbler");
+            Skin(2); Flask(3);
+            var soak = CellMenu(11, 10).Single(a => a.Display == "drench (2) >>");
+            Assert.False(CellMenu(11, 10).Any(a => a.Display == "put out fire >>"));
+            Burn(target);
+            Assert.False(CellMenu(11, 10).Any(a => a.Display == soak.Display));
+            Assert.True(CellMenu(11, 10).Any(a => a.Display == "put out fire >>"));
+            Assert.False(CellMenu(10, 10).Any(a => a.Name == "SoakCreature"), "your own soaking stays with your own gear");
+        }
+
         [Test]
         public void ARescueCannotSilentlyBecomeAnUninvitedDrenching()
         {
