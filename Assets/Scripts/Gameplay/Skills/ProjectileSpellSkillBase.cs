@@ -83,7 +83,7 @@ namespace CavesOfOoo.Skills
             var path = new System.Collections.Generic.List<Point>();
             var targets = SkillLine.Collect(
                 ctx.Zone, actor, actorPos.x, actorPos.y, dx, dy, AbilityRange,
-                out bool blockedByWall, visitedCells: path);
+                out bool blockedByWall, visitedCells: path, aimAtCoals: this is Pyromancy_Kindle);
             Entity target = targets.Count > 0 ? targets[0] : null;
 
             // FX path: source-exclusive cells along the line, ending at

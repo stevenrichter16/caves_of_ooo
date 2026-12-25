@@ -103,7 +103,7 @@ namespace CavesOfOoo.Rendering
                 var target = reach != null
                     ? LineTargeting.FirstVisibleMeleeContact(origin, player, direction.X, direction.Y, out distance)
                     : SkillLine.FirstVisibleContact(origin, player, direction.X, direction.Y,
-                        Math.Max(Zone.Width, Zone.Height), out distance, out blocked);
+                        Math.Max(Zone.Width, Zone.Height), out distance, out blocked, aimAtCoals: skill is Pyromancy_Kindle);
                 if (target == null && !blocked) continue;
                 if (distance > range)
                 {

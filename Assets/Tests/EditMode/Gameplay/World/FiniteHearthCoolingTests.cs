@@ -161,6 +161,138 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains(fueled ? "coals catch" : "no fuel", MessageLog.GetLast());
         }
 
+        [TestCase(false, 30)]
+        [TestCase(true, 30)]
+        [TestCase(false, 0)]
+        [TestCase(true, 0)]
+        public void KindleSeesTheHearthOnTheIceRegardlessOfInsertionOrder(bool hearthFirst, int fuel)
+        {
+            var ice = hearthFirst ? null : Place("IceSheet");
+            var fire = FieldFire(25);
+            if (hearthFirst) ice = Place("IceSheet");
+            float iceTemp = Temp(ice);
+            fire.GetPart<FuelPart>().FuelMass = fuel;
+            fire.GetPart<LightSourcePart>().Enabled = false;
+            var spell = new CavesOfOoo.Skills.Pyromancy_Kindle();
+            string aim = AimEast(spell);
+            CastKnownEast(spell);
+            StringAssert.Contains(fuel > 0 ? "coals catch" : "no fuel", string.Join(" ", MessageLog.GetRecent(8)), aim);
+            Assert.AreEqual(fuel > 0 ? 450 : 25, Temp(fire));
+            Assert.AreEqual(fuel > 0, fire.GetPart<LightSourcePart>().Enabled);
+            Assert.AreEqual(fuel, fire.GetPart<FuelPart>().FuelMass);
+            Assert.AreEqual(iceTemp, Temp(ice));
+            Assert.False(fire.HasEffect<BurningEffect>());
+            StringAssert.Contains("E 1  campfire", aim);
+            StringAssert.DoesNotContain("sheet ice", aim);
+        }
+
+        [TestCase("near ice")]
+        [TestCase("creature")]
+        [TestCase("wall")]
+        [TestCase("unseen")]
+        [TestCase("new target")]
+        public void KindleReadsTheVisibleLineAndRechecksTheActualObstacles(string obstacle)
+        {
+            var ice = Place("IceSheet");
+            var fire = FieldFire(25);
+            if (obstacle == "near ice") Assert.True(Zone.MoveEntity(fire, 12, 10));
+            if (obstacle == "wall") Assert.True(Zone.MoveEntity(fire, 13, 10));
+            if (obstacle == "wall")
+            {
+                Assert.True(Zone.MoveEntity(ice, 13, 10));
+                Place("StoneWall");
+            }
+            if (obstacle == "creature") Place("MarlbackScrabbler");
+            if (obstacle == "unseen") Zone.GetEntityCell(fire).IsVisible = false;
+            var spell = new CavesOfOoo.Skills.Pyromancy_Kindle();
+            string aim = AimEast(spell);
+            if (obstacle == "new target") Place("MarlbackScrabbler");
+            CastKnownEast(spell);
+            string log = string.Join(" ", MessageLog.GetRecent(8));
+            if (obstacle == "new target") StringAssert.Contains("E 1  campfire", aim);
+            else StringAssert.DoesNotContain("campfire", aim);
+            if (obstacle == "near ice")
+            {
+                StringAssert.Contains("E 1  sheet ice", aim);
+                StringAssert.Contains("sears sheet ice", log);
+            }
+            if (obstacle == "creature" || obstacle == "new target") StringAssert.Contains("sears marlback", log.ToLowerInvariant());
+            if (obstacle == "unseen") StringAssert.DoesNotContain("sheet ice", aim);
+            StringAssert.DoesNotContain("campfire", log);
+            StringAssert.DoesNotContain("coals", log);
+            Assert.AreEqual(obstacle == "unseen" ? 450 : 25, Temp(fire));
+        }
+
+        [TestCase("BrinePool", true)]
+        [TestCase("PeatBog", false)]
+        [TestCase("TarSeep", false)]
+        public void OnlyInertGroundYieldsToExposedCoals(string terrain, bool reachesFire)
+        {
+            Place(terrain);
+            var fire = FieldFire(25);
+            var spell = new CavesOfOoo.Skills.Pyromancy_Kindle();
+            string aim = AimEast(spell);
+            CastKnownEast(spell);
+            Assert.AreEqual(reachesFire, aim.Contains("E 1  campfire"), aim);
+            Assert.AreEqual(reachesFire, Temp(fire) >= CookingService.MinimumFiniteCookingTemperature);
+            Assert.AreEqual(10, fire.GetPart<FuelPart>().FuelMass);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ConcealedHearthOrADifferentBoltLeavesIceInTheForecast(bool hidden)
+        {
+            Place("IceSheet");
+            var fire = FieldFire(25);
+            fire.GetPart<RenderPart>().Visible = !hidden;
+            CavesOfOoo.Skills.SpellSkillPart spell = hidden
+                ? new CavesOfOoo.Skills.Pyromancy_Kindle()
+                : new CavesOfOoo.Skills.Galvanism_ArcBolt();
+            string aim = AimEast(spell);
+            StringAssert.Contains("E 1  sheet ice", aim);
+            StringAssert.DoesNotContain("campfire", aim);
+            CastKnownEast(spell);
+            string log = string.Join(" ", MessageLog.GetRecent(8));
+            StringAssert.DoesNotContain("campfire", log);
+            StringAssert.DoesNotContain("coals", log);
+            if (!hidden) StringAssert.Contains("sheet ice", log);
+            Assert.AreEqual(hidden ? 450 : 25, Temp(fire));
+        }
+
+        string AimEast(CavesOfOoo.Skills.SpellSkillPart spell)
+        {
+            var here = Zone.GetEntityCell(Actor);
+            here.IsVisible = here.Explored = true;
+            if (!Actor.HasPart<ActivatedAbilitiesPart>()) Actor.AddPart(new ActivatedAbilitiesPart());
+            if (!Actor.HasPart<CavesOfOoo.Skills.SkillsPart>()) Actor.AddPart(new CavesOfOoo.Skills.SkillsPart());
+            Assert.True(Actor.GetPart<CavesOfOoo.Skills.SkillsPart>().AddSkill(spell));
+            var ability = Actor.GetPart<ActivatedAbilitiesPart>().GetAbility(spell.ActivatedAbilityID);
+            var focus = CavesOfOoo.Rendering.SidebarStateBuilder.BuildSpellFocus(Actor, Zone, ability);
+            Assert.NotNull(focus);
+            return string.Join("\n", CavesOfOoo.Rendering.SidebarTextFormatter.FormatFocus(focus, 28, 11));
+        }
+
+        void CastKnownEast(CavesOfOoo.Skills.SpellSkillPart spell)
+        {
+            var ability = Actor.GetPart<ActivatedAbilitiesPart>().GetAbility(spell.ActivatedAbilityID);
+            MessageLog.Clear();
+            var cmd = GameEvent.New(ability.Command);
+            try
+            {
+                cmd.SetParameter("Zone", (object)Zone);
+                cmd.SetParameter("RNG", (object)new Random(11));
+                cmd.SetParameter("SourceCell", (object)Zone.GetEntityCell(Actor));
+                cmd.SetParameter("DirectionX", 1);
+                cmd.SetParameter("DirectionY", 0);
+                cmd.SetParameter("Range", ability.Range);
+                Actor.FireEvent(cmd);
+                Assert.True(cmd.Handled);
+                Assert.True(cmd.GetParameter<bool>("BlocksTurnAdvance"));
+                Assert.Positive(ability.CooldownRemaining);
+            }
+            finally { cmd.Release(); }
+        }
+
         [TestCase(true)]
         [TestCase(false)]
         public void DistantCoalsRequireAnUnobstructedBolt(bool obstruction)

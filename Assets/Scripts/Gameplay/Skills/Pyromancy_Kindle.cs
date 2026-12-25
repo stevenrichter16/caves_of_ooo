@@ -30,6 +30,27 @@ namespace CavesOfOoo.Skills
         protected override string ElementAttribute => "Fire";
         protected override string AbilityClass => "Pyromancy";
 
+        // The ground is drawn first. Don't let an inert surface take the spark
+        // meant for the coals sitting on it. An exposed surface still stops
+        // the bolt, as does a body, breakable object or combustible patch.
+        internal static bool UnderHearth(Entity surface, Entity actor, Cell cell, bool preview)
+        {
+            if (!surface.HasTag("Terrain") || !surface.HasPart<TileStateSourcePart>()
+                || surface.GetPart<MaterialPart>()?.Combustibility != 0
+                || surface.HasPart<DestructiblePart>() || surface.GetStat("Hitpoints") != null
+                || surface.GetPart<PhysicsPart>() is not { Solid: false, Takeable: false }
+                || cell.IsSolid(visibleOnly: preview)) return false;
+
+            foreach (var other in cell.Occupants)
+            {
+                if (other == surface || (preview && !cell.ShowsOccupant(other))
+                    || !AbilityTargeting.IsElementalTarget(other, actor)) continue;
+                return other.GetPart<CampfirePart>()?.FiniteCooking == true
+                    && other.GetPart<PhysicsPart>()?.Takeable == false;
+            }
+            return false;
+        }
+
         protected override bool TryResolveFixture(Entity actor, Entity target, Zone zone)
         {
             if (target.HasTag("Creature") || target.HasPart<DestructiblePart>()
