@@ -266,3 +266,64 @@ I checked all six lines at 12,000, 15,600, 23,999, 38,000 and 47,999 in each of 
 **The same counter.** If left on the shelf, the head still went to Tovan for 42 at 11,669. When I bought it first, Tovan’s [offer to the player](https://github.com/stevenrichter16/caves_of_ooo/blob/060145b768377615c0f1134827d8efed3fa63bf4/Assets/Scripts/Gameplay/Economy/RoadTravelerPart.Shopping.cs#L23-L42) was now 42 as well. Accepting brought my purse from three to 45 and his from 52 to ten. The head was in his pack, unavailable for resale. He returned by 15,600 in both cases. The price change made it cheaper to help him. Buying the head for 95 just to sell it to him still cost 53. These are fresh branches from 8,860. The [actual player's transaction for 18](#buying-it-first) in the earlier recording stands. XML `a4375f026d453bdb041926926f5b44c244de1ce691e94b123221d27954bfaa95`.
 
 The 28 visitor checks on [2fe7364f3](https://github.com/stevenrichter16/caves_of_ooo/commit/2fe7364f3bafeeb2dec9e7623301ad4f3aee9897) covered purchase, refusal, footsteps, a missed meeting, trading outside town and who actually took a meal. All passed. XML `1968caca6a64916490ede462046c037e654018df26d97c6f0b6bf29f42a8c8a9`.
+
+## The documents and the snake
+
+A's [experiment at the exchange](Checks.md#an-empty-torch) led to a different question. If the clerk could be paid and the kitchen could cook, why had the food stopped moving? These are investigator checks in detached copies of A's saves. A did not see the road plan, move the snake or take down both documents.
+
+### Wick's empty pack
+
+In four saves the Sill porter stood at (39,9) in Gantry, on step 293 of a 635-point walk. Wick was due to collect a roast by tick 62,500. The reservation had expired. The meat was still with the seller. On [2fe7364f3](https://github.com/stevenrichter16/caves_of_ooo/commit/2fe7364f3bafeeb2dec9e7623301ad4f3aee9897), continuing from 169,020 until 230,500 left Wick there. Taking down the manifest in the copy bought exactly one step. The tithe roll blocked the next one.
+
+The [original permission](https://github.com/stevenrichter16/caves_of_ooo/blob/2fe7364f3bafeeb2dec9e7623301ad4f3aee9897/Assets/Scripts/Gameplay/Economy/FreightStopsPart.Roads.cs#L16-L36) allowed a loaded outward trip to change course. A pickup starts in the collection phase **while the worker is still at home**. The road allowed diversions but the stage test refused one. The [new test for the outward leg](https://github.com/stevenrichter16/caves_of_ooo/blob/319c6fa397fa637451311768536803cdebf808ea/Assets/Scripts/Gameplay/Economy/FreightStopsPart.Roads.cs#L16-L43) includes a pickup before its agreed counter. The worker must still visit it. This leaves a return purchase made on the spot alone.
+
+On [319c6fa39](https://github.com/stevenrichter16/caves_of_ooo/commit/319c6fa397fa637451311768536803cdebf808ea), in the same save with both documents intact, Wick stepped to (39,8) by 169,040, reached (26,9) by 169,180 and was home without a journey at 173,815. The canceled lot remained in Gantry. In the separate [booking tests](https://github.com/stevenrichter16/caves_of_ooo/blob/319c6fa397fa637451311768536803cdebf808ea/Assets/Tests/EditMode/Gameplay/Economy/FirstFreightCircuitTests.Detour.cs#L12-L81), the two flexible cases failed before the change. Afterward the paid case delivered the original lot and paid two drams. The canceled case left it with the seller and paid zero. Both survived a reload. A fixed walk got no diversion.
+
+### Why no one sent the next porter
+
+Each [new commission](https://github.com/stevenrichter16/caves_of_ooo/blob/b5b3636e23d3ffe97f20d9dfedcc91e0da0bc361/Assets/Scripts/Gameplay/Economy/TradeServicePart.Roads.cs#L14-L57) checks both legs again. The manifest and roll stood on both at (38,9) and (37,9). A second obstacle was in a different region. A sari snake at (75,4) in (9,9) had [line of sight within the worker's range](https://github.com/stevenrichter16/caves_of_ooo/blob/b5b3636e23d3ffe97f20d9dfedcc91e0da0bc361/Assets/Scripts/Gameplay/World/Travel/TravelGround.cs#L87-L110) on thirteen steps each way.
+
+On [b5b3636e2](https://github.com/stevenrichter16/caves_of_ooo/commit/b5b3636e23d3ffe97f20d9dfedcc91e0da0bc361) I used the same checkpoint at 169,020, same 112 scheduled turns near the Gantry counter, same departure from town and same observation ticks. I compared removing both documents, relocating that one snake within its region to (76,21), both, or neither. These are interventions for diagnosis. The only sale added by the investigator is in the last row.
+
+| Documents | Snake | Survey of each original leg at 182,500 | Departures | Refills | Roasts | Fuel left |
+|---|---|---|---:|---:|---:|---:|
+| In place | In sight | Blocked | 1 | 1 | 1 | 0 |
+| In place | Out of sight | Blocked | 1 | 1 | 1 | 0 |
+| Removed | In sight | 13 exposed steps | 1 | 1 | 1 | 0 |
+| Removed | Out of sight | Clear | 4 | 3 | 3 | 0 |
+| Removed, one oil sold | Out of sight | Clear | 4 | 4 | 3 | 25 |
+
+Counts are cumulative at 230,500. A departure is not a receipt. In the first three cases the service still reported a passage hold. In the fourth, looking only at remaining fuel would miss two new roasts. The extra oil bought a further refill but no fourth roast by the cutoff. These comparisons establish a dependency in this world, not how often any other road is unsafe.
+
+New [solid notices](https://github.com/stevenrichter16/caves_of_ooo/blob/b5b3636e23d3ffe97f20d9dfedcc91e0da0bc361/Assets/Scripts/Gameplay/Concerns/ConcernWorld.cs#L326-L352) prefer an open spot off the surveyed road. If the only open spot is on the road, the player can still get the document. This preserves authored tables and existing posts. The [placement check](https://github.com/stevenrichter16/caves_of_ooo/blob/b5b3636e23d3ffe97f20d9dfedcc91e0da0bc361/Assets/Tests/EditMode/Gameplay/Concerns/W1ContentTests.cs#L917-L962) also visits again and reads the one original.
+
+### An old street can still serve both towns
+
+The worker can now [step around a posting](https://github.com/stevenrichter16/caves_of_ooo/blob/63c2bc5c3f9afce1dca10d1bf0f7c91e27bf0848/Assets/Scripts/Gameplay/Economy/TradeServicePart.Roads.cs#L83-L146) on a flexible road. This option is for one or two adjacent, [fixed originals in the right place](https://github.com/stevenrichter16/caves_of_ooo/blob/63c2bc5c3f9afce1dca10d1bf0f7c91e27bf0848/Assets/Scripts/Gameplay/Concerns/ConcernWorld.cs#L24-L53) on an otherwise clear leg. It keeps the same crossings, visits and deadline. The local bypass costs at most two extra steps per direction. The game checks the entire changed walk with the actual load. A fire on the post, a second obstruction on the same tile, or exposure on the resulting route still matters. Nothing moves the document.
+
+I repeated the comparison on [63c2bc5c3](https://github.com/stevenrichter16/caves_of_ooo/commit/63c2bc5c3f9afce1dca10d1bf0f7c91e27bf0848) with the [normal concern definitions](https://github.com/stevenrichter16/caves_of_ooo/blob/63c2bc5c3f9afce1dca10d1bf0f7c91e27bf0848/Assets/Scripts/Presentation/Bootstrap/GameBootstrap.cs#L213-L218) loaded. Leaving the snake where it was still stopped new orders, with or without the posts. With just the snake moved and both posts intact, the raw road was still blocked. The **booked walk** went up one row from (39,9) to (39,8), past the notices and back to (36,9). It retraced that bypass on the way back. The new trip had 639 points in place of 635.
+
+| Tick | Evidence from this copy |
+| ---: | --- |
+| 182,500 | Wick has a new order for lamp oil. The return is still open. |
+| 186,000 | The return order for cooked meat is in transit. |
+| 190,999 | Accepted at home. No journey on Wick. |
+| 191,900 | Use time recorded on this order by 191,999. |
+| 230,500 | Four departures, three refills, three roasts. Both documents still on their original squares. |
+
+Removing both documents as well produced the same final counts. Selling an extra oil produced the same fourth refill with 25 fuel left. Leaving content registration out of the harness provided a separate control. With no way to verify the originals, the commission remained on hold even after the snake was moved. That last check is an artificial condition.
+
+### Can anyone do this in the world?
+
+I tried a different experiment without moving the snake or either document. Starting from the same copy, at 170,150 I brought the player to the snake's region. I staged the player's starting square, activated the local creatures, used twelve scheduled turns and transferred the player back out. I used the real [walking action](https://github.com/stevenrichter16/caves_of_ooo/blob/63c2bc5c3f9afce1dca10d1bf0f7c91e27bf0848/Assets/Scripts/Gameplay/Turns/MovementSystem.cs#L26-L33), the snake's brain and the character's [Calm spell](https://github.com/stevenrichter16/caves_of_ooo/blob/63c2bc5c3f9afce1dca10d1bf0f7c91e27bf0848/Assets/Scripts/Gameplay/Skills/Spellcraft_Calm.cs#L21-L54). No scripted order to the snake. No test of getting there, recognizing the road, making a clean escape or aiming the spell through the interface.
+
+| Player action | Snake at 170,270 | New departures through 230,500 | Total roasts |
+| --- | --- | ---: | ---: |
+| Wait at (75,16) | Idle at (75,4) | 0 | 1 |
+| Cast from (75,8), then walk seven steps south | Calm at (75,4) | 0 | 1 |
+| From (75,8) walk eight steps south, wait | Chasing at (75,15) | 3 | 3 |
+| Same eight steps, then cast | Calm at (75,11) | 3 | 3 |
+
+The route runs along row 2 here. At 170,220 the snake was on row 10 and still in sight. At 170,230 it reached 11 and the local leg cleared, a turn **before** the late cast. Both casts succeeded. A truce changes what the snake does now but leaves its hostility to the porter intact. The timing and place of the intervention mattered. In the chase without Calm, the snake ended up next to the player. Transferring the player away kept that experiment from testing whether the player could live with the consequences.
+
+This is a candidate for a discovery test. Ask a player what they would do about a stopped supply, let them learn which road is involved and watch what they try. An explanation from a worker should distinguish a missed departure from an observed threat. No worker who stayed in town saw this particular snake.

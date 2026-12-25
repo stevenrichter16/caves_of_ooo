@@ -849,3 +849,69 @@ I [changed only the two test files](https://github.com/stevenrichter16/caves_of_
 | Footing, creatures, coatings and bridge | 215/215 | `18f0e845acef4e56313735ad8d977dbfd9b7e762f6246c947b66106d78cc632d` |
 
 The first five jobs match all 300 changed Assets on [060145b76](https://github.com/stevenrichter16/caves_of_ooo/commit/060145b768377615c0f1134827d8efed3fa63bf4). The last matches all 302 on [2fe7364f3](https://github.com/stevenrichter16/caves_of_ooo/commit/2fe7364f3bafeeb2dec9e7623301ad4f3aee9897). These are selected groups. I checked the test names and results in the XML.
+
+## A field kitchen on the Sill road · 25 December 2026 UTC
+
+### An empty torch
+
+A saw an equipment buyer with two cases open and no fuel, stored a torch in the exchange counter, and checked both places again (seventh session, 929–981). No one took the torch and the rating did not change. That is the player's whole test to this point. What follows is an investigator's work with separate copies. The starting save predates the experiment.
+
+**Three different things called a counter.** The piece of timber with storage is at (14,4). The buyer at (16,4) owns the torches from [the field order](https://github.com/stevenrichter16/caves_of_ooo/blob/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8/Assets/Scripts/Gameplay/Economy/FieldEquipmentOrderPart.cs#L15-L24). The [paid work](https://github.com/stevenrichter16/caves_of_ooo/blob/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8/Assets/Scripts/Gameplay/Economy/PaidCounterWorkPart.cs#L16-L34) requires that buyer and Kesset Ternfold, the merchant, to meet. The quartermaster A found selling tonics was Kesset Mosswick. The names and furniture made the wrong interpretation plausible.
+
+**Which experiment would work?** On [6f9349af2](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8) I loaded copies of the save at 169,020. I used real sales with test items. For the last three conditions I moved the merchant back to (17,5) in the test. Each branch got the same chance to refill at tick 179,999.
+
+| Intervention | Oil on offer before work | Fuel after work | Change of hands |
+| --- | ---: | ---: | --- |
+| Put a torch in the counter | 0 | 0 | Torch still inside at 192,100 |
+| Sell the merchant oil, keep the distance | 1 | 0 | Merchant paid 2 drams, still held the oil |
+| Bring the merchant back | 0 | 0 | No fee |
+| Bring the merchant back and sell a torch | 0 | 0 | Merchant paid 1 dram |
+| Bring the merchant back and sell the oil | 1 | 25 | Buyer paid the merchant 20 drams for the refill after the sale |
+
+I checked that **the exact oil lot** was used. The buyer went from 1,600 to 1,580 drams and the merchant from 488 to 506, net of the purchase. The [kitchen](https://github.com/stevenrichter16/caves_of_ooo/blob/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8/Assets/Scripts/Gameplay/Economy/FieldKitchenPart.cs#L93-L121) had previously cooked one roast. That batch was still at the merchant, occupying its output space. There was raw meat but no second roast. Twenty-five fuel remained at 192,100. Oil alone would not finish the chain.
+
+I discarded an early attempt that merged a test torch with an existing stack. Also, placing a player in the shop did not register its residents for turns. That first wait can't measure a person's decision to return. The sale comparison above used the world clock without the player in the shop. All 11 checks in the corrected set ran. XML `934e8da440cb94684f77ea358da6a38eec4047b413122b585e28a395029d9469`.
+
+### Why the merchant stayed away
+
+In four copies at ticks 121,920, 142,270, 168,000 and 169,020, the buyer was in the same place. The merchant was sitting at (10,19), fourteen squares from the post. This is a series of snapshots. I cannot say how long a single sitting lasted. The merchant had no general supply of staples, so the [ordinary radius for shopkeepers](https://github.com/stevenrichter16/caves_of_ooo/blob/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8/Assets/Scripts/Gameplay/AI/Goals/BoredGoal.cs#L211-L221) did not apply.
+
+In the next comparison I [registered the town's creatures for turns](https://github.com/stevenrichter16/caves_of_ooo/blob/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8/Assets/Scripts/Presentation/Input/InputHandler.cs#L1371-L1413) and checked the merchant's registration explicitly. On [060145b76](https://github.com/stevenrichter16/caves_of_ooo/commit/060145b768377615c0f1134827d8efed3fa63bf4) the merchant was still seated after 256 player turns. Giving just this merchant an idle furniture radius of one in a separate copy got them back by tick 169,350. Selling oil produced a paid refill on the next appointment only in that branch. XML `055439356e1854acce2fa6b9e1ab8556a57a8271aed06a61a052737bed422b76`.
+
+**A smaller rule for the game.** When a [field appointment is active](https://github.com/stevenrichter16/caves_of_ooo/blob/ae8ae84d055e67de8d2096aeba4f6e5a6c89066b/Assets/Scripts/Gameplay/Economy/FieldEquipmentOrderPart.cs#L156-L168) and its customer is here, [incidental furniture](https://github.com/stevenrichter16/caves_of_ooo/blob/ae8ae84d055e67de8d2096aeba4f6e5a6c89066b/Assets/Scripts/Gameplay/AI/Goals/BoredGoal.cs#L211-L224) must be at the merchant’s post. The old seat releases normally. Walking back still takes turns. No other merchant has to stay for this order. On the revised code, after a visit to town on the saved game, the same sale worked without moving the merchant or changing a radius. Leaving the town inactive throughout still left the merchant away. An active visit does not guarantee a clear path.
+
+**What the player can learn.** [Quick inspection](https://github.com/stevenrichter16/caves_of_ooo/blob/ae8ae84d055e67de8d2096aeba4f6e5a6c89066b/Assets/Scripts/Gameplay/Economy/FieldEquipmentOrderPart.cs#L16-L41) keeps the gauges. Looking closer explains the lamp oil and shows actual paid refills and roasts. In a new world a payment, a refill, and a roast left zero fuel. After reload the buyer's history said one refill and one roast. In the interrupted chain it showed two refills, one roast and 25 fuel. This is intended to let a player distinguish a spent measure from a missing one.
+
+### Was the buyer nearly dead?
+
+A’s menu at 929 showed 20/999 HP. The number affected what medicine did. In a copy of the third save, using the ordinary splash resolver with the same tonic roll took the equipment buyer, an Intake provisioner and the salt-pan worker from 20 to **38**. The meat curer had already been given a maximum of 20 and stayed at 20. I tested contact after the point where the throw commits. This check makes no claim about targeting or consuming an item in play.
+
+The [equipment](https://github.com/stevenrichter16/caves_of_ooo/blob/ae8ae84d055e67de8d2096aeba4f6e5a6c89066b/Assets/Scripts/Gameplay/Economy/FieldEquipmentOrderPart.cs#L43-L54) and [market](https://github.com/stevenrichter16/caves_of_ooo/blob/ae8ae84d055e67de8d2096aeba4f6e5a6c89066b/Assets/Scripts/Gameplay/Economy/TradeFounding.Markets.cs#L8-L20) factories now set both health values for a new person. A second dose restored a three-point injury to 20. I avoided guessing how much of an existing character's extra health had been earned. **Previously generated customers keep their saved maximum**, including 20/999 in the earlier Gantry save.
+
+The three new health checks each observed 38 on [319c6fa39](https://github.com/stevenrichter16/caves_of_ooo/commit/319c6fa397fa637451311768536803cdebf808ea) before the correction. XML `f7d17d54a93d5e35fa9926c7384e51a9255382f994b4f9797c40e6cedaeb712e`. The two seat checks with an appointment failed there, as did the text check. The two expired appointment controls passed. XML `41022246b3d216cc6c572b72452799f1f269fcfc56c2ac406829e4152f94926c`. All eleven checks including the three pickup conditions passed on [ae8ae84d0](https://github.com/stevenrichter16/caves_of_ooo/commit/ae8ae84d055e67de8d2096aeba4f6e5a6c89066b). XML `5f2496a5f98e98a6875b826d2c9cd44a70af520fca4f1db03d96ff391fa4f41b`. These checks cover the underlying inspection strings, not layout or spontaneous discovery of the revised wording.
+
+### Bringing the meal back
+
+See [the street and the snake](Roads.md#the-documents-and-the-snake) for the original hold, the canceled lot, the new booking and the experiment with Calm. Three fresh surveys also checked that the road description was local. On seeds 499089555 and 548472766, both legs went straight through (38,9) and (37,9) in Gantry. Both failed the first booking with the two originals in place before the change. On 64 my diagnostic could not find the requested stretch. I excluded it from the street comparison and kept the failed fixture result.
+
+[These six checks](https://github.com/stevenrichter16/caves_of_ooo/blob/63c2bc5c3f9afce1dca10d1bf0f7c91e27bf0848/Assets/Tests/EditMode/Gameplay/Economy/TradeFoundingTests.Network.cs#L122-L200) run in a new world on 499089555. I placed each obstruction after survey, before the first oil booking. Both genuine postings failed on [202d3f443](https://github.com/stevenrichter16/caves_of_ooo/commit/202d3f443e21e1354f766acfa774e3e709b97742). Afterward one notice and a pair each let the order reach its buyer and the worker return, with total money unchanged. A reading copy, a wall beside the post, a fixed contract and a post boxed in by two walls still prevented booking. Seven existing checks for another road also passed, including a bystander, a player, a wall and two different threats. I checked the actual scheduled steps against the unmodified road.
+
+Selected EditMode results. Each line is its own run, with overlap between selections. Digests identify local XML results. Records with private inputs also add an inspection method to the test assembly. No real player was handed the investigator's information.
+
+| Game | Scope | Result | SHA-256 |
+| --- | --- | --- | --- |
+| [2fe7364f3](https://github.com/stevenrichter16/caves_of_ooo/commit/2fe7364f3bafeeb2dec9e7623301ad4f3aee9897) | Four saved positions and exchanges | 10 passed | `055439356e1854acce2fa6b9e1ab8556a57a8271aed06a61a052737bed422b76` |
+| Same | Pickup and continuation | 7 passed, 2 flexible cases failed | `594b7e58dd2f24742bdc05b0721d11a8678f5d1075600645aeb32152e882b814` |
+| [ae8ae84d0](https://github.com/stevenrichter16/caves_of_ooo/commit/ae8ae84d055e67de8d2096aeba4f6e5a6c89066b) | Original postings, merchant and fuel | 5 passed | `65391769950b8f961c109a02f592b9f0f6d09861b4dd5ba56bdebf128446d8d6` |
+| [9f452ca8a](https://github.com/stevenrichter16/caves_of_ooo/commit/9f452ca8ac1d2a192e8a9df816ce43d07c2d7e14) | Placement before the change | 5 passed, occupied lane failed | `a105b9b1b0add8ab7625dfa492a283819fcd16497bc8f53530435b12a3f3819f` |
+| Same | Road surveys | 3 passed | `260fd70c2a9041211fb903ee64658418578b74ac9ff73724341fb870e397ac1c` |
+| [b5b3636e2](https://github.com/stevenrichter16/caves_of_ooo/commit/b5b3636e23d3ffe97f20d9dfedcc91e0da0bc361) | Documents, first two content waves and consequences | 276 passed | `ea905a89cc954cbce85cf98efe0beed29731d6060476cc750564f8a2e6193ac0` |
+| Same | Shop, idle behavior and Sill | 129 passed | `3982d81a6ef65dc526c2994726c67c06a625e90715e0857bbe999c260d14c3b6` |
+| Same | Freight circuit and travel planner | 40 passed | `5682588502fc78ee792ee0f5412d81dc9f31937cb2304db68af10d326ba7c169` |
+| Same | Two obstacles and extra oil | 5 passed | `15b44c1866f696418ec40edeab0067f193d8ae9d3f4e30b8ab996abd524ad599` |
+| Same | Street location probe | 2 matched, 1 fixture missed the street | `616d9af1db3187d25916baca942986f4066a95c1410e4fb1f6cbcba12055a50c` |
+| [202d3f443](https://github.com/stevenrichter16/caves_of_ooo/commit/202d3f443e21e1354f766acfa774e3e709b97742) | Existing postings before detours | 4 passed, 2 failed | `69dfb3e6dd55de2f438933818d103d527ae48a3dea3584170f5f1f909b4a080b` |
+| [63c2bc5c3](https://github.com/stevenrichter16/caves_of_ooo/commit/63c2bc5c3f9afce1dca10d1bf0f7c91e27bf0848) | Original sale and obstacles in an older town | 7 passed | `35846d23383a7edff367280560ddb769e8c750bc7105906bbe3957c0aa522c7c` |
+| Same | Existing postings and occupied bends | 13 passed | `51ed0f88f8195e7e6f35d72269f0e6429ce5f79e1459449e948a72ffc59546df` |
+| Same | Snake with ordinary AI, movement and spell | 4 cases observed | `5468b63ac396adb74e4b1b36f07704c452e3e1a86224b93d11300f7877c0b42c` |
+| Same | Documents and consequences after extracting the original check | 276 passed | `10dcb66880f876ac739fadbf7e60c74eef9236b5323abb626a080f8bb6c4390e` |
