@@ -1,0 +1,146 @@
+// Insert in the EditMode test assembly of a disposable copy. Run
+// CavesOfOoo.Tests.TradeFoundingTests.EastCut. Uses no existing saves.
+// An investigator samples the nest after each turn. The actor never
+// aims at a frog and the predefined walk skips any occupied square.
+namespace CavesOfOoo.Tests
+{
+    using System.Collections.Generic;
+    using System.Linq;
+    using CavesOfOoo.Concerns;
+    using CavesOfOoo.Core;
+    using CavesOfOoo.Storylets;
+    using NUnit.Framework;
+    using UnityEngine;
+
+    public sealed partial class TradeFoundingTests
+    {
+        static IEnumerable<TestCaseData> CutArrivals()
+        {
+            foreach (int seed in new[] { 499089555, 1, 9, 18, 64, 99, 257, 777, 1011, 5419, 20900, 111111 })
+            {
+                yield return new TestCaseData(seed, 40, 12, false, false, "center");
+                yield return new TestCaseData(seed, 40, 12, true, false, "walk");
+            }
+            yield return new TestCaseData(499089555, 40, 12, false, true, "locals");
+            yield return new TestCaseData(499089555, 40, 12, true, true, "locals-walk");
+            foreach (int seed in new[] { 1, 499089555, 9, 64 })
+            {
+                yield return new TestCaseData(seed, 0, 8, false, false, "edge");
+                yield return new TestCaseData(seed, 79, 8, false, false, "edge");
+                yield return new TestCaseData(seed, 23, 0, false, false, "edge");
+                yield return new TestCaseData(seed, 23, 24, false, false, "edge");
+            }
+            foreach (int seed in new[] { 173, 273, 373, 473, 573, 673 })
+            {
+                yield return new TestCaseData(seed, 0, 8, false, false, "extra-west");
+                yield return new TestCaseData(seed, 40, 12, false, false, "extra-center");
+            }
+        }
+
+        [TestCaseSource(nameof(CutArrivals))]
+        public void EastCut(int seed, int x, int y, bool walk, bool locals, string group)
+        {
+            var content = new W1ContentTests();
+            content.LoadOnce();
+            content.Setup();
+            try
+            {
+                // Setup deliberately clears reputation. Restore the game’s
+                // faction table so this is a test with hostile animals.
+                FactionManager.Initialize(Resources.Load<TextAsset>("Content/Data/Factions").text);
+                Assert.AreEqual(-100, PlayerReputation.Get("Beasts"));
+                Random.InitState(seed);
+                scope.Seed(seed);
+                LiquidRegistry.InitializeFromJsonSources(Resources.LoadAll<TextAsset>("Content/Data/LiquidDefinitions").Select(a => a.text));
+                Assert.AreEqual(1, LiquidRegistry.Get("bog-mire").PerTurnDamage.Amount);
+                clock = new TurnManager();
+                TurnManager.World = world = new Entity { ID = "cut", BlueprintName = "World" };
+                map = OverworldZoneManager.CreateDetached(scope.Factory, seed, enableExploration: true);
+                map.SetTurnProvider(() => clock.TickCount);
+                var town = new Zone("Overworld.15.6.0");
+                player = StoryletPart.LocalPlayer;
+                var cutter = scope.Factory.CreateEntity("PeatCutter");
+                Assert.True(town.AddEntity(player, 10, 10));
+                Assert.True(town.AddEntity(cutter, 12, 10));
+                Assert.IsNull(ConcernConversation.Accept(cutter, player, "sumphold.cut"));
+                Assert.True(town.RemoveEntity(player));
+                string key = ConcernWorld.SiteOf("sumphold.cut", "clear");
+                Assert.AreEqual("Overworld.16.6.0", key);
+                map.SetActiveZone(key);
+                var cut = SettlementRuntime.ActiveZone = map.ActiveZone;
+                bool arrived = false;
+                for (int r = 0; r <= 9 && !arrived; r++)
+                    for (int j = y - r; j <= y + r && !arrived; j++)
+                        for (int i = x - r; i <= x + r && !arrived; i++)
+                            if (cut.GetCell(i, j) is { } spot && !spot.BlocksMovement())
+                                arrived = cut.AddEntity(player, i, j);
+                Assert.True(arrived);
+                var entry = cut.GetEntityCell(player);
+                ConcernWorld.OnZoneEntered(player, cut, arriving: true);
+                var frogs = cut.GetReadOnlyEntities().Where(f => f.BlueprintName == "Bandfrog"
+                    && f.GetProperty(ConcernWorld.FoeProperty) != null).ToArray();
+                Assert.AreEqual(3, frogs.Length);
+                foreach (var frog in frogs) Assert.True(FactionManager.IsHostile(frog, player));
+
+                var turns = new List<TurnManager.SavedTurnEntry>
+                {
+                    new TurnManager.SavedTurnEntry { Entity = player, Energy = TurnManager.ActionThreshold }
+                };
+                int index = 0;
+                foreach (var e in cut.GetReadOnlyEntities())
+                {
+                    if (e == player || !e.HasTag("Creature") || e.GetPart<BrainPart>() is not { } b
+                        || !locals && !frogs.Contains(e)) continue;
+                    b.CurrentZone = cut;
+                    b.Rng = new System.Random(seed + index++);
+                    turns.Add(new TurnManager.SavedTurnEntry { Entity = e, Energy = 0 });
+                }
+                clock.RestoreSavedState(164040, true, player, turns);
+                var steps = new (int dx, int dy)[] { (-1,0), (-1,-1), (0,-1), (0,-1), (0,-1), (0,-1), (0,-1), (0,-1),
+                    (0,1), (0,1), (0,1), (0,1), (0,1), (0,1), (1,1), (1,0) };
+                var mire = new HashSet<Entity>();
+                var near = new HashSet<Entity>();
+                var hunt = new HashSet<Entity>();
+                int moved = 0, elapsed = 0, first = -1;
+                int Credit() => NarrativeStatePart.Current.GetFact(ConcernRegistry.SlainFact("sumphold.cut", "clear"));
+                int Hp(Entity who) => who.GetStatValue("Hitpoints");
+                Assert.Zero(Credit());
+                while (true)
+                {
+                    foreach (var f in frogs)
+                    {
+                        if (f.GetEffect<LiquidCoveredEffect>()?.LiquidId == "bog-mire") mire.Add(f);
+                        if (f.GetPart<BrainPart>()?.Target == player) hunt.Add(f);
+                        if (f.SpatialZone == cut && player.SpatialZone == cut && SpatialQuery.Distance(cut, f, player) <= 1)
+                        {
+                            near.Add(f);
+                            if (first < 0) first = elapsed;
+                        }
+                    }
+                    if (Credit() >= 3 || elapsed >= 40 || Hp(player) < 1 || player.SpatialZone != cut) break;
+                    if (walk && elapsed < steps.Length)
+                    {
+                        var step = steps[elapsed];
+                        var from = cut.GetEntityCell(player);
+                        var to = cut.GetCell(from.X + step.dx, from.Y + step.dy);
+                        if (to != null && !to.BlocksMovement() && !to.Occupants.Any(o => o.HasTag("Creature"))
+                            && MovementSystem.TryMove(player, cut, step.dx, step.dy)) moved++;
+                    }
+                    clock.EndTurn(player, cut);
+                    elapsed++;
+                    if (clock.ProcessUntilPlayerTurn() != player) break;
+                }
+                int dead = frogs.Count(f => f.SpatialZone != cut);
+                TestContext.WriteLine($"CUT group={group} seed={seed} asked={x},{y} start={entry.X},{entry.Y} actors={turns.Count} " +
+                    $"turns={elapsed} moved={moved} mire={mire.Count} hunt={hunt.Count} near={near.Count} first={first} " +
+                    $"lost={dead} credit={Credit()} hp={Hp(player)} gone={(player.SpatialZone == cut ? 0 : 1)} tick={clock.TickCount}");
+                Assert.AreEqual(dead, Credit());
+            }
+            finally
+            {
+                content.Cleanup();
+                LiquidRegistry.ResetForTests();
+            }
+        }
+    }
+}

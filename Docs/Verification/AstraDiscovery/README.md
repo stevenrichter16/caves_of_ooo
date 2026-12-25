@@ -47,3 +47,5 @@ These are cases. A player can be prompted by the game, rediscover a clue, misrea
 | Investigator build for the road, guards and field stories | [1f16611c2](https://github.com/stevenrichter16/caves_of_ooo/commit/1f16611c2af72fdadadfeb04a93fc52beb38b896) |
 | Investigator, the first roadside trade and the initial competition for stock | [7d1f4acec](https://github.com/stevenrichter16/caves_of_ooo/commit/7d1f4acec778ee9db3d45e2fb1757d4ecbf85720) |
 | Investigator, an actual visit, failed visit, competing purchase and quest offer | [3c828cc2b](https://github.com/stevenrichter16/caves_of_ooo/commit/3c828cc2b7df04216ce68ec68d3d7b5589e4acba) |
+| Investigator, a yield in Tally, personal offers, local care and the east cut | [060145b76](https://github.com/stevenrichter16/caves_of_ooo/commit/060145b768377615c0f1134827d8efed3fa63bf4) |
+| Verification of mire and bridge travel with current test helpers, same game | [2fe7364f3](https://github.com/stevenrichter16/caves_of_ooo/commit/2fe7364f3bafeeb2dec9e7623301ad4f3aee9897) |

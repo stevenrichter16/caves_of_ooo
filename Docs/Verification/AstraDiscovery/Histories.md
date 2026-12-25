@@ -416,7 +416,7 @@ The offer was gone. A identified two possibilities, the repair or Ressa’s empt
 
 ### From Brinna for Brinna
 
-At the East Cut A tried Drench, a tonic and rain to save bandfrogs from mire. The tonic restored eight and five HP, a third frog died and the count went to one of three (5698–5739). A also bumped one and saw skin sear (5742). A wanted to lead the survivor away. It fled back into the mire and the job completed (5757–5776). This was an effort to save the animals. The count alone could easily be mistaken for a successful hunt. A calmed another frog later (5870).
+At the East Cut A tried Drench, a tonic and rain to save bandfrogs from mire. The tonic restored eight and five HP, a third frog died and the count went to one of three (5698–5739). A also bumped one and saw skin sear (5742). A wanted to lead the survivor away. It fled back into the mire and the job completed (5757–5776). This was an effort to save the animals. The count alone could easily be mistaken for a successful hunt. A calmed another frog later (5870). [A check at the banks](Checks.md#the-bandfrogs) separates the danger of merely hopping about from the danger of pursuit.
 
 A found a sealed consignment before meeting Perret and noticed a bonus for leaving two peat banks intact. A delivered it with both intact for 15 drams (5848–5852, 5970–5976). The bank A later broke entering water in Sumphold was elsewhere (6199). A also drank for strength, put a shoulder to the bar and helped free the miller’s daughter (5991–6013). The villager pressed a purse into the player's hand. The shoulder was real and the hand long gone.
 

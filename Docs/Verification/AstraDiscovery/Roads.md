@@ -243,3 +243,26 @@ I branched twice at the same counter at 8,860. Both times I put the player at th
 Both times he got home by 15,600. The total money check balanced. In the second case, the record of the failed visit rightly stayed on the books. In addition to independently confirming the two prices, this is a direct test of the opportunity a player can take away from another customer.
 
 All eleven checks ran on copies with extra test code. The eight timing cases recorded movement without requiring a timely arrival to pass. XML `2ce0f428f3d395ceb4179e819777578176d303415949466cbbf29765d9a55de2`.
+
+### Who steps aside?
+
+I ran the same eleven checks on [060145b76](https://github.com/stevenrichter16/caves_of_ooo/commit/060145b768377615c0f1134827d8efed3fa63bf4). The [change to the walk](https://github.com/stevenrichter16/caves_of_ooo/blob/060145b768377615c0f1134827d8efed3fa63bf4/Assets/Scripts/Gameplay/World/Travel/JourneyPart.Detour.cs#L66-L106) lets the first person to choose a detour take a step. The other keeps trying the original direction. A plan to step aside only gets that consideration for two ordinary turns. Everyone still pays for their own steps. Nobody swaps places, shoves the other person, clears a road by decree or gets priority over a player.
+
+| Copy of the Tally game | When their east to west order reversed, before | After |
+| --- | ---: | ---: |
+| 1,930 | Different paths | Different paths |
+| 4,910 | 5,010 | 5,010 |
+| 5,000 | 7,810 | 5,150 |
+| 6,520 | 7,810 | 6,550 |
+| 7,240 | 7,810 | 7,390 |
+| 7,550 | 7,810 | 7,670 |
+| 4,910, schedule only | 5,010 | 5,000 |
+| 7,550, schedule only | 7,810 | 7,660 |
+
+Starting at 5,000 they passed after **15 ordinary player turns instead of 281**. Pella stepped south. Mavis walked into the space Pella had left. At 5,150 they were two columns apart. Pella was home by 5,200. Mavis had still missed her friend. That matters. A visitor can still have a disappointing afternoon.
+
+I checked all six lines at 12,000, 15,600, 23,999, 38,000 and 47,999 in each of these eight continuations. Departure, return and receipt counts and the total money check matched. The complete [reports](https://github.com/stevenrichter16/caves_of_ooo/blob/060145b768377615c0f1134827d8efed3fa63bf4/Assets/Tests/EditMode/Gameplay/Economy/TradeFoundingTests.Network.cs#L11-L28) matched at **25 of 40** points. At all five checks in three continuations, Tally to Wellmeet reported a different reason for staying home. Twice *Occupied* became *NoDemand* and once the reverse. Both versions show zero trips on that line in this game. This comparison cannot assign the difference in reasons to the passing rule.
+
+**The same counter.** If left on the shelf, the head still went to Tovan for 42 at 11,669. When I bought it first, Tovan’s [offer to the player](https://github.com/stevenrichter16/caves_of_ooo/blob/060145b768377615c0f1134827d8efed3fa63bf4/Assets/Scripts/Gameplay/Economy/RoadTravelerPart.Shopping.cs#L23-L42) was now 42 as well. Accepting brought my purse from three to 45 and his from 52 to ten. The head was in his pack, unavailable for resale. He returned by 15,600 in both cases. The price change made it cheaper to help him. Buying the head for 95 just to sell it to him still cost 53. These are fresh branches from 8,860. The [actual player's transaction for 18](#buying-it-first) in the earlier recording stands. XML `a4375f026d453bdb041926926f5b44c244de1ce691e94b123221d27954bfaa95`.
+
+The 28 visitor checks on [2fe7364f3](https://github.com/stevenrichter16/caves_of_ooo/commit/2fe7364f3bafeeb2dec9e7623301ad4f3aee9897) covered purchase, refusal, footsteps, a missed meeting, trading outside town and who actually took a meal. All passed. XML `1968caca6a64916490ede462046c037e654018df26d97c6f0b6bf29f42a8c8a9`.
