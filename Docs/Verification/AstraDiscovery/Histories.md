@@ -144,6 +144,18 @@ A replanted a scarlet sundew near the fishing pools at Stump (second session 510
 
 C had wondered about stacking water after rain at 617–655. The limit is a rule worth discovering, especially for a player deciding where to spend the last measure. We kept the option to top up and [changed the receipt](Checks.md#what-did-the-second-measure-buy).
 
+### The fish that got there first
+
+The knotflax cast net's own description explained where to find cutlass perch and how to turn one into a blade (second session 4893). A brought one together with frost lichen (4976). Examine showed a hand weapon with a cutting edge, cold, a bleed chance and 1d4 damage (4984). An unusual result, reached with explicit directions. Two more fish went a different way.
+
+A had cooked a lake perch and left it for another guest at the inn (5363). At the west bridge (5375) a loading point offered ten drams for two cutlass perch. The buyer would pay for transport. Mira Reed had about nine steps to reach the load and another thirty with it. A predicted 39 steps to the other stall. The two fish left A's pack together (5380, tick 70530). A still carried the frozen one. While waiting, A spoke with Edden Brack (5432).
+
+By 5460, tick 70920, the log named the recipient, Sella Kettle. The interval after dispatch was consistent with the estimate. A didn't witness every step of a courier's path. Sella cooked one perch (5468), A collected ten drams (5477), and Sella offered one raw and one roasted at twelve apiece (5488). A planned to leave one for Edden and paid twelve for the roasted one. A second perch went on the stove and Edden took a roasted cutlass perch from the counter himself (5518).
+
+A changed plans. By the low oven, Mossfoot got gladroot and A ate the fish. A checked Edden (5607). He had eaten at Sella's counter today. The [merchant](../../../Assets/Scripts/Gameplay/Economy/MerchantKitchenPart.cs) uses stock. The [patron](../../../Assets/Scripts/Gameplay/Economy/SettlementMealPatronPart.cs) takes a real portion and records a meal. The sequence strongly fits A's account. We can't track a particular raw fish through cooking by identity or know whether Edden would have found a meal anyway.
+
+The net supplied the weapon recipe. For dinner, a buyer, a stove, a log, a changing trade list and a note on the diner made it possible to follow the consequences. Nobody suggested the gift. The most valuable part to preserve here may be the last, quiet confirmation on a person who had gone about his own business.
+
 ## B · An invitation to understand the world
 
 ### 24 December · The well, water and fire
@@ -423,3 +435,5 @@ A surviving portion of wall at 6/8 offered Break, Examine and Kindle (8400). D t
 Sennel Polehand offered to copy the first original in the pack for free (8554). The scribe returned a study copy of Shattered Rime (8555). In the inventory at 8585, the book the scribe had picked was the last of four originals. The promise was about the order in which the game held them. The player saw a different order.
 
 D predicted that taking Shattered Rime and Rendered Steam out of the pack would change the answer, dropped both and tried again. A copy of Hanging Bolt arrived at 8602. D recovered both originals at 8609. This was an inventive and successful workaround. Leaving valuable books on the ground is a high price in attention for naming one. The interesting question left over was what another copy of a lesson could do.
+
+D later wanted to teach a traveling companion (8927). A label on the copy was recognizable in the gift list (8992). The log at 8998 named a loan of Hanging Bolt to Nerrel. His equipment choices and trade counter (8998–9002) offered no way to learn it. [Companion management](../../../Assets/Scripts/Gameplay/AI/CompanionManagementActions.cs) lends and retrieves goods. A borrower learning a combat ability would be a different rule. D had evidence of a loan, none of a lesson. Teaching a particular caretaker during a site repair is a separate action. The scribe change leaves that boundary alone.
