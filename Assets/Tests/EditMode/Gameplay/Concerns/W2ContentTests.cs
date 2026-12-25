@@ -224,7 +224,8 @@ namespace CavesOfOoo.Tests
             int question = ConversationManager.VisibleChoices.ToList().FindIndex(AskAboutTheGuest);
             Assert.GreaterOrEqual(question, 0);
             Assert.True(ConversationManager.SelectChoice(question));
-            Assert.That(ConversationManager.CurrentText, Does.Contain("Harl's kin").And.Contain("third day"));
+            Assert.That(ConversationManager.CurrentText, Does.Contain("she owes no answers till day three")
+                .And.Contain("Harl's family deserves a fair hearing"));
 
             OpenWellmeetConversation(keeper);
             int oath = ConversationManager.VisibleChoices.ToList().FindIndex(choice => choice.Text.Contains("swear the oath"));
@@ -394,6 +395,9 @@ namespace CavesOfOoo.Tests
             return (manager, zone, scales, merchant);
         }
 
+        // Starts at tick ten. The scale patch lasts three quarters of a day.
+        const int ScalePatchExpiry = 10 + WorldClock.DayLengthTicks * 3 / 4;
+
         [Test]
         public void WorkingSandPatchedScalesUseTheTradeFactorOnlyUntilExactExpiry()
         {
@@ -411,7 +415,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(0, ConcernItems.CountCarried(player, "SilverSand"));
             Assert.True(manager.SettlementManager.TryGetExistingSite(zone.ZoneID, "Scales", out var site));
             Assert.AreEqual(RepairStage.TemporarilyPurified, site.Stage);
-            Assert.AreEqual(910, site.RelapseAtTurn);
+            Assert.AreEqual(ScalePatchExpiry, site.RelapseAtTurn);
             Assert.False(manager.SettlementManager.HasExistingCondition(zone.ZoneID, "Wellmeet.ScalesTrue"));
             Assert.AreEqual(0.97, PlaceConsequences.PriceModifier(merchant), 1e-9);
             Assert.Less(TradeSystem.GetBuyPrice(tonic, typicalPerformance, merchant, 12), normalBuy);
@@ -437,9 +441,9 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(0.97, PlaceConsequences.PriceModifier(merchant), 1e-9, "A recorded condition and site never multiply the same factor twice.");
             manager.SettlementManager.SetCondition(zone.ZoneID, "Wellmeet.ScalesTrue", false);
 
-            turn = 909;
+            turn = ScalePatchExpiry - 1;
             Assert.AreEqual(0.97, PlaceConsequences.PriceModifier(merchant), 1e-9);
-            turn = 910;
+            turn = ScalePatchExpiry;
             Assert.AreEqual(1.0, PlaceConsequences.PriceModifier(merchant));
             Assert.AreEqual(normalBuy, TradeSystem.GetBuyPrice(tonic, typicalPerformance, merchant, 12));
             Assert.AreEqual(normalSell, TradeSystem.GetSellPrice(tonic, typicalPerformance, merchant, 12));
@@ -478,7 +482,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(sand + grit > 2, pack.Objects.Contains(coarse));
             Assert.True(manager.SettlementManager.TryGetExistingSite(zone.ZoneID, "Scales", out var site));
             Assert.AreEqual(RepairStage.TemporarilyPurified, site.Stage);
-            Assert.AreEqual(910, site.RelapseAtTurn);
+            Assert.AreEqual(ScalePatchExpiry, site.RelapseAtTurn);
             Assert.AreEqual(0.97, PlaceConsequences.PriceModifier(merchant), 1e-9);
             Assert.False(manager.SettlementManager.HasExistingCondition(zone.ZoneID, "Wellmeet.ScalesTrue"));
         }
