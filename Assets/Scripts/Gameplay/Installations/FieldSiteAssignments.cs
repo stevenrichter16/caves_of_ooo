@@ -25,12 +25,15 @@ namespace CavesOfOoo.Core
                 previous = PlayerAssignment(site);
                 if (previous == null || site.SiteOwner != actor) return;
                 var coverage = FieldSiteCoverage.Survey(site, zone);
-                string hint = coverage?.CoveredCount > 0
-                    ? $"Releasing this frame removes its response at {coverage.CoveredCount} observed contacts. The frame stays in place."
-                    : "Remove the assignment. The frame stays in place.";
+                string hint = "Remove the assignment. The frame stays in place.";
+                if (coverage?.CoveredCount > 0)
+                    hint = coverage.Mire
+                        ? $"Releasing this frame removes its response at {coverage.CoveredCount} observed contacts. The frame stays in place."
+                        : $"Stop guarding {coverage.CoveredCount} nearby {(coverage.CoveredCount == 1 ? "square" : "squares")}. The frame stays in place.";
                 if (FieldPickupPlanPart.GuardReleaseHint(actor, target, zone) is string pickup) hint = pickup + " " + hint;
-                actions.AddActionWithHint("ReleaseFieldGuard", "release camp guard frame", Quote(Release, actor, target, previous.ParentEntity, zone),
+                var release = actions.AddActionWithHint("ReleaseFieldGuard", "release camp guard frame", Quote(Release, actor, target, previous.ParentEntity, zone),
                     hint, '\0', 3, time: ActionTime.OneAction);
+                if (coverage is { Mire: false, FrameOutOfSight: false }) release.BoxGuardReach = coverage;
                 if (!site.Current(zone) || !FittedFrame(previous, target, zone)) return;
             }
 
@@ -51,23 +54,30 @@ namespace CavesOfOoo.Core
                     actions.AddDisabled("SwapFieldGuard", "switch guard frame · " + bearing, "loading-guard-needed", blocker, priority: 3);
                     continue;
                 }
-                string hint = AssignmentHint(target, zone, response);
+                string hint = AssignmentHint(target, zone, response, out var reach);
                 if (FieldPickupPlanPart.GuardChoiceHint(actor, target, zone, response) is string pickup) hint = pickup + " " + hint;
-                if (previous == null)
-                    actions.AddActionWithHint("AssignFieldGuard", "assign camp guard frame · " + bearing,
-                        Quote(Assign, actor, target, item, zone, source: source), hint, '\0', 3, time: ActionTime.OneAction);
-                else
-                    actions.AddActionWithHint("SwapFieldGuard", "switch guard frame · " + bearing,
+                var row = previous == null
+                    ? actions.AddActionWithHint("AssignFieldGuard", "assign camp guard frame · " + bearing,
+                        Quote(Assign, actor, target, item, zone, source: source), hint, '\0', 3, time: ActionTime.OneAction)
+                    : actions.AddActionWithHint("SwapFieldGuard", "switch guard frame · " + bearing,
                         SwapQuote(actor, site, previous, response, zone), hint + " Both frames stay in place.", '\0', 3, time: ActionTime.OneAction);
+                row.BoxGuardReach = reach;
             }
         }
 
-        private static string AssignmentHint(Entity target, Zone zone, FieldSiteDefensePart response)
+        private static string AssignmentHint(Entity target, Zone zone, FieldSiteDefensePart response,
+            out FieldSiteCoverage.Report boxReach)
         {
+            boxReach = null;
             if (FieldSiteCoverage.IsMire(target) && !PlacementCheck.CanSeeIntakeBank(zone, zone.GetEntityCell(target)))
                 return "Some ground is out of sight. Assign this frame. One action.";
             var coverage = FieldSiteCoverage.PreviewAssignment(target, zone, response);
             if (coverage == null) return "Assign this frame. One action.";
+            if (!coverage.Mire)
+            {
+                boxReach = coverage;
+                return coverage.BoxReachText() + " One action.";
+            }
             string hint = coverage.Contacts.Count == 0 ? "The survey found no observable contact."
                 : $"Would cover {coverage.CoveredCount}/{coverage.Contacts.Count} observed contacts.";
             if (coverage.CoveredCount > 0)

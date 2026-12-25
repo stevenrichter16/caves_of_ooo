@@ -69,6 +69,7 @@ namespace CavesOfOoo.Core
         private static string CoverageSummary(FieldSiteCoverage.Report coverage)
         {
             if (coverage.FrameOutOfSight) return "The guard frame is out of sight.";
+            if (!coverage.Mire) return coverage.BoxReachText();
 
             var checkedApproaches = coverage.Contacts.Where(lane => lane.Known).ToArray();
             string summary;
@@ -82,7 +83,7 @@ namespace CavesOfOoo.Core
                 if (exposed.Length > 2) summary += $" Exposed from the {exposed[0].Direction} and {exposed.Length - 1} other directions.";
             }
             else if (coverage.Contacts.Count > 0) summary = "The guard's reach is out of sight.";
-            else summary = coverage.Mire ? "No dry approach in sight." : "No outside approach in sight.";
+            else summary = "No dry approach in sight.";
             if (coverage.GroundOutOfSight) summary += " Some ground is out of sight.";
             return summary;
         }

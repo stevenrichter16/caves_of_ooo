@@ -97,19 +97,19 @@ namespace CavesOfOoo.Tests
             int before = Clock.TickCount;
 
             StateReader.CollectMenuStatus(box, Zone, cell, Actor, lines);
-            string summary = lines.Single(line => line.StartsWith("Guard covers"));
-            Assert.That(summary, Does.Contain("3 of 8 checked approaches").And.Contain("Exposed"));
+            string summary = lines.Single(line => line.StartsWith("Frame can stop"));
+            Assert.That(summary, Does.Contain("3 of 8 squares").And.Contain("Can reach NE, E, SE").And.Not.Contain("Exposed"));
             Assert.That(summary, Does.Not.Contain("/6"));
             lines.Clear();
             StateReader.Collect(box, true, Zone, cell, Actor, lines);
-            string full = lines.Single(line => line.StartsWith("Guard covers"));
+            string full = lines.Single(line => line.StartsWith("Frame can stop"));
             Assert.That(full, Does.StartWith(summary));
             Assert.That(full, Does.Contain("east 6/6"));
             Assert.That(full, Does.Not.Contain("Secure"));
             lines.Clear();
             StateReader.CollectMenuStatus(box, Zone, cell, defense, lines);
             StateReader.Collect(box, true, Zone, cell, defense, lines);
-            Assert.That(lines, Has.None.StartsWith("Guard covers"));
+            Assert.That(lines, Has.None.StartsWith("Frame can stop"));
             Assert.That(Clock.TickCount, Is.EqualTo(before));
             Assert.That(site.Attempted, Is.False);
         }

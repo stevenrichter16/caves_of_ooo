@@ -11,19 +11,25 @@ namespace CavesOfOoo.Core
         private const int Radius = 3;
         private const int Width = 2 * Radius + 1;
 
+        // Same clockwise bearings as MovementSystem.DirectionToDelta.
+        private static readonly string[] Directions = { "north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest" };
+        private static readonly string[] Initials = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" };
+
         public readonly struct Contact
         {
             public int X { get; }
             public int Y { get; }
             public int Strength { get; }
-            public string Direction { get; }
+            internal int Bearing { get; }
+            internal string ShortDirection => Initials[Bearing];
+            public string Direction => Directions[Bearing];
             public bool Known { get; }
 
-            internal Contact(Cell cell, string direction, int strength, bool known)
+            internal Contact(Cell cell, int direction, int strength, bool known)
             {
                 X = cell.X;
                 Y = cell.Y;
-                Direction = direction;
+                Bearing = direction;
                 Strength = strength;
                 Known = known;
             }
@@ -38,6 +44,21 @@ namespace CavesOfOoo.Core
             public bool GroundOutOfSight { get; }
             public bool FrameOutOfSight { get; }
             public bool Incomplete => GroundOutOfSight || FrameOutOfSight;
+
+            internal string BoxReachText()
+            {
+                int seen = Contacts.Count(lane => lane.Known);
+                if (seen == 0) return GroundOutOfSight ? "No approach in view to check. Some ground is out of sight." : "No outside approach in sight.";
+                string unit = seen == 1 ? "square" : "squares";
+                string text = $"Frame can stop ground strikes from {CoveredCount} of {seen} {unit} beside the box.";
+                if (CoveredCount > 0 && CoveredCount < seen)
+                {
+                    bool showGaps = CoveredCount > seen / 2;
+                    var directions = Contacts.Where(lane => lane.Known && (lane.Strength < RequiredStrength) == showGaps);
+                    text += (showGaps ? " Cannot reach " : " Can reach ") + string.Join(", ", directions.Select(lane => lane.ShortDirection)) + ".";
+                }
+                return GroundOutOfSight ? text + " Some ground is out of sight." : text;
+            }
 
             internal Report(List<Contact> contacts, int? weakestStrength, int coveredCount, bool mire,
                 bool groundOutOfSight, bool frameOutOfSight)
@@ -123,9 +144,7 @@ namespace CavesOfOoo.Core
                 if (!reaches.HasValue) groundOutOfSight = true;
                 int strength = reaches == true
                     ? Math.Min(RequiredStrength, Math.Max(0, response.Strength)) : 0;
-                string name = dy < 0 ? "north" : dy > 0 ? "south" : "";
-                name += dx < 0 ? "west" : dx > 0 ? "east" : "";
-                contacts.Add(new Contact(cell, name, strength, known));
+                contacts.Add(new Contact(cell, direction, strength, known));
                 if (!known) continue;
                 if (strength == RequiredStrength) covered++;
                 weakest = weakest.HasValue ? Math.Min(weakest.Value, strength) : strength;

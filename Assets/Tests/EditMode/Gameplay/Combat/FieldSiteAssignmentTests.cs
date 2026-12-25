@@ -40,6 +40,38 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void BoxChoiceShowsTheSameReachBeforeCommitAndOnRelease()
+        {
+            var frame = SetDownEast(GuardBlueprint, 13);
+            Carry("SalvagedTimber");
+            var spar = CellMenu(13, 10).Single(row => row.Name == "FitFieldGuardSpar" && !row.IsDisabled);
+            Assert.True(ChooseRow(spar, 13, 10));
+            int tick = Clock.TickCount;
+            var assign = EnabledRows(box, Assign).Single();
+            Assert.That(assign.Hint, Does.Contain("5 of 8").And.Contain("squares").And.Not.Contain("contacts"));
+            Assert.That(assign.BoxGuardReach.Contacts.Where(c => c.Strength >= FieldSiteCoverage.RequiredStrength)
+                .Select(c => c.Direction), Is.EquivalentTo(new[] { "north", "northeast", "east", "southeast", "south" }));
+            var middle = Zone.GetCell(12, 9);
+            middle.IsVisible = false;
+            var obscured = EnabledRows(box, Assign).Single();
+            Assert.That(obscured.Hint, Does.Contain("3 of 6").And.Contain("out of sight"));
+            Assert.False(obscured.BoxGuardReach.Contacts.Single(c => c.Direction == "north").Known);
+            Assert.That(assign.BoxGuardReach.CoveredCount, Is.EqualTo(5));
+            Assert.That(Clock.TickCount, Is.EqualTo(tick));
+            AssertUnassigned(box, frame);
+            middle.IsVisible = true;
+            Assert.True(ChooseRow(assign, 11, 10));
+            AssertAssigned(box, frame);
+            var release = EnabledRows(box, Release).Single();
+            Assert.That(release.BoxGuardReach.CoveredCount, Is.EqualTo(5));
+            Assert.That(release.Hint, Does.Contain("5").And.Contain("squares").And.Not.Contain("contacts"));
+            Zone.GetEntityCell(frame).IsVisible = false;
+            var unseen = EnabledRows(box, Release).Single();
+            Assert.IsNull(unseen.BoxGuardReach);
+            Assert.That(unseen.Hint, Does.Not.Contain("5"));
+        }
+
+        [Test]
         public void OrdinaryAssignmentPersistsAndReleaseClearsBothExactOwners()
         {
             var guard = SetDownEast(GuardBlueprint, 13);
@@ -87,7 +119,8 @@ namespace CavesOfOoo.Tests
             var oldRelease = EnabledRows(box, Release).Single();
             var swap = EnabledRows(box, Swap).SingleOrDefault();
             Assert.NotNull(swap, "An installed spare can take over directly.");
-            Assert.That(swap.Hint, Does.Contain("observed contacts"));
+            Assert.That(swap.Hint, Does.Contain("3 of 8 squares").And.Contain("SW, W, NW"));
+            Assert.That(swap.BoxGuardReach.CoveredCount, Is.EqualTo(3));
             FailAfter();
             Assert.False(ChooseRow(swap, 11, 10));
             AssertAssigned(box, first);

@@ -785,6 +785,7 @@ namespace CavesOfOoo.Rendering
             int count = Mathf.Min(_actions.Count, POPUP_MAX_VISIBLE);
             int statusHeight = _statusLines.Count == 0 ? 0 : _statusLines.Count * 20 + 18;
             int hintLines = Mathf.Max(_hintRows, _actions.Exists(RowDisabled) ? 2 : 0);
+            if (_actions.Exists(row => row?.BoxGuardReach != null)) hintLines = Mathf.Max(hintLines, 3);
             int hintHeight = (hintLines == 0 ? 0 : 24 + hintLines * 23) + (_hasOptions ? 38 : 0);
             int rangeHeight = _actions.Count > count ? 24 : 0;
             int height = 78 + statusHeight + Mathf.Max(1, count) * step + rangeHeight + hintHeight + 48;
@@ -855,7 +856,7 @@ namespace CavesOfOoo.Rendering
                 if (!string.IsNullOrWhiteSpace(hint))
                 {
                     _ledger.Box(new Rect(24, y + 2, width - 48, hintHeight - 3), LPanel);
-                    int textY = y + 30;
+                    int textY = y + 30, textWidth = width - 72;
                     if (HighlightedOptions is { } options)
                     {
                         bool confirm = _choicePinned && !selected.IsDisabled && !_controllerHints;
@@ -875,14 +876,46 @@ namespace CavesOfOoo.Rendering
                         }
                         textY = y + 46;
                     }
+                    else if (!selected.IsDisabled && selected.BoxGuardReach is { } reach)
+                    {
+                        textWidth -= 136;
+                        _ledger.Label(new Rect(36, y + 7, textWidth, 21),
+                            "Guard reach     + In reach     − Out of reach     ? Unchecked", LGold, 15, bold: true);
+                        DrawGuardReach(reach, width - 152, y + 9);
+                    }
                     else
                         _ledger.Label(new Rect(36, y + 7, width - 72, 21),
                             selected.IsDisabled ? "Unavailable" : "Action details", selected.IsDisabled ? LRed : LGold, 15, bold: true);
-                    _ledger.Label(new Rect(36, textY, width - 72, y + hintHeight - textY), hint,
+                    _ledger.Label(new Rect(36, textY, textWidth, y + hintHeight - textY), hint,
                         LInk, 18, TextAnchor.UpperLeft, wrap: true, fit: true);
                 }
             }
             _ledger.End();
+        }
+
+        // Only the observed positions carried by the chosen action. An absent
+        // square may be unapproachable or unseen. Neither is a known gap.
+        private void DrawGuardReach(FieldSiteCoverage.Report report, int x, int y)
+        {
+            Rect Tile(int dx, int dy) => new Rect(x + (dx + 1) * 39, y + (dy + 1) * 25, 37, 23);
+            var center = Tile(0, 0);
+            _ledger.Box(center, LBackground);
+            _ledger.Label(center, "BOX", LGold, 14, TextAnchor.MiddleCenter, bold: true);
+            for (int i = 0; i < 8; i++)
+            {
+                var (dx, dy) = MovementSystem.DirectionToDelta(i);
+                var tile = Tile(dx, dy);
+                bool? inReach = null;
+                foreach (var lane in report.Contacts)
+                    if (lane.Bearing == i && lane.Known)
+                    {
+                        inReach = lane.Strength >= FieldSiteCoverage.RequiredStrength;
+                        break;
+                    }
+                _ledger.Box(tile, inReach == true ? LSelected : LBackground);
+                _ledger.Label(tile, inReach switch { true => "+", false => "−", _ => "?" },
+                    inReach switch { true => LGreen, false => LInk, _ => LMuted }, 18, TextAnchor.MiddleCenter, bold: true);
+            }
         }
 
         private static bool RowDisabled(InventoryAction row)

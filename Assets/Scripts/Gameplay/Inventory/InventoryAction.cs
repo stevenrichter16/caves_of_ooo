@@ -67,6 +67,8 @@ namespace CavesOfOoo.Core
         public IReadOnlyList<(string Label, InventoryAction Action)> WorldMenuOptions { get; internal set; }
         public string WorldMenuAside { get; internal set; }
         internal Entity WorldMenuInput;
+        // Frozen, owner-visible survey for this choice. Never used to resolve the action.
+        internal FieldSiteCoverage.Report BoxGuardReach;
         // Some submenus select a result (for example, a trail direction), not a different carried item.
         internal string WorldMenuChoice;
         internal string WorldMenuItemAside;

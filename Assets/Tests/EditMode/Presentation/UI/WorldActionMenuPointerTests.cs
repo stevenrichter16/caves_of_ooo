@@ -126,6 +126,44 @@ namespace CavesOfOoo.Tests
             Reopen();
         }
 
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(2)]
+        public void BoxGuardDiagramPlacesTheReachAroundTheBox(int north)
+        {
+            var positions = new List<FieldSiteCoverage.Contact>();
+            for (int i = 0; i < 8; i++)
+            {
+                var (dx, dy) = MovementSystem.DirectionToDelta(i);
+                if (dy < 0 && north == 2) continue;
+                positions.Add(new FieldSiteCoverage.Contact(Zone.GetCell(10 + dx, 10 + dy), i,
+                    dy < 0 ? 0 : 6, dy >= 0 || north == 0));
+            }
+            var row = new InventoryAction("AssignFieldGuard", "assign camp guard frame", "preview")
+            {
+                Hint = "Five squares in reach.",
+                BoxGuardReach = new FieldSiteCoverage.Report(positions, 0, 5, false, north > 0, false)
+            };
+            OpenLedger(row);
+            Vector2 center = LedgerPoint("BOX");
+            var labels = menu.GetComponentsInChildren<Text>();
+            var hit = labels.Where(t => t.text == "+").ToArray();
+            var miss = labels.Where(t => t.text == (north == 0 ? "−" : "?")).ToArray();
+            Assert.AreEqual(5, hit.Length);
+            Assert.AreEqual(3, miss.Length);
+            float Y(Text t) => RectTransformUtility.WorldToScreenPoint(null,
+                t.rectTransform.TransformPoint(t.rectTransform.rect.center)).y;
+            Assert.True(miss.All(t => Y(t) > center.y));
+            Assert.AreEqual(3, hit.Count(t => Y(t) < center.y - 1));
+            Assert.AreEqual(2, hit.Count(t => Mathf.Abs(Y(t) - center.y) <= 1));
+            Press(Key.DownArrow, menu.HandleInput);
+            Assert.False(menu.GetComponentsInChildren<Text>().Any(t => t.text == "BOX"));
+            Assert.False(menu.SelectionMade);
+            Press(Key.UpArrow, menu.HandleInput);
+            Press(Key.Enter, menu.HandleInput);
+            AssertSelected(0);
+        }
+
         [TestCase(Key.PageDown, 12, 12)]
         [TestCase(Key.End, 44, 33)]
         [TestCase(Key.PageUp, 32, 21)]
