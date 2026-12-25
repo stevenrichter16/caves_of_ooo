@@ -7,6 +7,20 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelSoddenTravelTests
     {
+        static int MarshOffset(int width, int frame, int x, int y)
+        {
+            int columns = width / 16;
+            return (frame / columns * 24 + 23 - y) * width + frame % columns * 16 + x;
+        }
+
+        [Test] public void BothMarshLightLevelsFitAn8192Texture()
+        {
+            Assert.LessOrEqual(MarshIndex("Width"), 8192);
+            Assert.LessOrEqual(MarshIndex("Height"), 8192);
+            Assert.AreEqual(2 * MarshIndex("Count") * 16 * 24,
+                MarshIndex("Width") * MarshIndex("Height"));
+        }
+
         internal static int MarshFrame(Tile tile)
         {
             Assert.True(PeatArt(tile));
@@ -131,7 +145,8 @@ namespace CavesOfOoo.Tests
             var sheet=Read(Read(env,"_peatWorks"),"atlas");
             var pixels=(UnityEngine.Color32[])Read(sheet,"endpoints");
             var seen=new System.Collections.Generic.HashSet<int>();
-            int Pixel(int frame,int x,int y) => ((frame/32)*24+23-y)*512+frame%32*16+x;
+            int width = paint.At(X,Y).sprite.texture.width;
+            int Pixel(int frame,int x,int y) => MarshOffset(width, frame, x, y);
             int prior=MarshFrame(paint.At(X,Y));
             for(int k=1;k<9;k++)
             {

@@ -36,6 +36,30 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(ribbon,MarshFrame(paint.At(39,7)),"no joins into fog");
         }
 
+        [Test] public void StillcordBarrelStaysOnItsTwoTilesAtBothLightLevels()
+        {
+            using var paint = new Paint(world, zone);
+            paint.Step();
+            var env = Read(paint.Renderer, "_envSpriteRenderer");
+            var pixels = (UnityEngine.Color32[])Read(Read(Read(env, "_peatWorks"), "atlas"), "endpoints");
+            int width = MarshIndex("Width");
+            for (int light = 0; light < 2; light++)
+            {
+                int page = light * MarshIndex("Count");
+                int barrel = page + MarshIndex("CourtVat");
+                int Alpha(int frame, int x, int y) => pixels[MarshOffset(width, frame, x, y)].a;
+                for (int x = 0; x < 16; x++)
+                {
+                    int expected = x > 0 && x < 15 ? 255 : 0;
+                    Assert.AreEqual(expected, Alpha(barrel, x, 23));
+                    Assert.AreEqual(expected, Alpha(barrel + 1, x, 0));
+                    Assert.Zero(Alpha(barrel + 1, x, 20));
+                }
+                Assert.Zero(Alpha(page + MarshIndex("CourtShutter") + 1, 8, 8));
+                Assert.Zero(Alpha(page + MarshIndex("CourtKitchen") + 3, 8, 8));
+            }
+        }
+
         [Test] public void CutbankRibbonCarriesItsGoldStitchesDownBothTurnsInBothPalettes()
         {
             using var paint=new Paint(world,zone);

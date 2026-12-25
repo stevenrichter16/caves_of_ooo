@@ -7,8 +7,9 @@ namespace CavesOfOoo.Tests
     {
         [Test] public void ReedMazePlumesReuseTilesAndReleaseTheBank()
         {
-            int previousRows=(MarshIndex("FootpathEnd")+31)/32;
-            Assert.LessOrEqual(MarshIndex("ReedEnd"),previousRows*32,"Keep the existing sheet size.");
+            int columns = MarshIndex("Width") / 16;
+            int previousRows=(MarshIndex("FootpathEnd")+columns-1)/columns;
+            Assert.LessOrEqual(MarshIndex("ReedEnd"),previousRows*columns,"Keep the existing sheet size.");
             zone=Attach(OrdinaryAddress(Formation.ReedMaze));
             Add("Grass");
             var rush=Add("Reeds");

@@ -15,7 +15,9 @@ namespace CavesOfOoo.Rendering
             TreeCount = 6, TreeSlices = 9, Root = 7, Snag = Rush + RushCount,
             TreeShade = Snag + TreeCount * TreeSlices, Planks = TreeShade + 6,
             WalkPatterns = 5, Mire = Planks + WalkPatterns*16, WaterPatterns = 12, Spent = Mire + WaterPatterns * 16;
-        private const int Ripple = Spent + 16, W = 16, H = 24, Columns = 32;
+        // Pack both light levels below the 8192 texture limit. At 6784
+        // frames per page this is the same area, now 1024 by 5088.
+        private const int Ripple = Spent + 16, W = 16, H = 24, Columns = 64;
         internal const int Footing = Ripple + WaterPatterns * 3, Glimmer = Footing + 1,
             ReedSkirts = 6, Lamp = Glimmer + 9 * ReedSkirts;
         internal const int LitFooting = Lamp + 9;
@@ -422,10 +424,10 @@ namespace CavesOfOoo.Rendering
             private void Dot(int x,int y,int rgb,byte alpha=255)
             {
                 if ((uint)x >= W*across || (uint)y >= H*down) return;
-                // Draw each tree once across its atlas slots, including trees
-                // whose nine slices straddle the end of a texture row.
+                // Both a wide tree and a one-column barrel can span slots.
+                // Their next slice need not be in the same texture row.
                 int slot = frame;
-                if (across>1)
+                if (across > 1 || down > 1)
                 {
                     slot += y/H*across + x/W;
                     x %= W; y %= H;

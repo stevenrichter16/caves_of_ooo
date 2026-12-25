@@ -21,7 +21,8 @@ namespace CavesOfOoo.Tests
             bool strip=name=="Bank" || name=="Spine";
             int count=name=="Bank"?MarshIndex("Rush")-MarshIndex("Bank"):name is "Wall" or "Spine"?8:4;
             int start=MarshIndex(name);
-            int Offset(int f,int u,int v) => (f/32*24+23-v)*512+f%32*16+u;
+            int width = MarshIndex("Width");
+            int Offset(int f,int u,int v) => MarshOffset(width, f, u, v);
             for(int i=0;i<count;i++)
             for(int j=0;j<count;j++)
             {

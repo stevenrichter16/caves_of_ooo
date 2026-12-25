@@ -155,10 +155,11 @@ namespace CavesOfOoo.Tests
             var env=Read(paint.Renderer,"_envSpriteRenderer");
             var pixels=(UnityEngine.Color32[])Read(Read(Read(env,"_peatWorks"),"atlas"),"endpoints");
             int page=0;
+            int width = paint.At(X,Y).sprite.texture.width;
             UnityEngine.Color32 Pixel(int x,int y,int u,int v)
             {
                 int slot=MarshFrame(paint.At(x,y));
-                return pixels[page+((slot/32)*24+23-v)*512+slot%32*16+u];
+                return pixels[page + MarshOffset(width, slot, u, v)];
             }
             for (page=0;page<pixels.Length;page+=pixels.Length/2)
             for (int y=Y-1;y<=Y+1;y++)
