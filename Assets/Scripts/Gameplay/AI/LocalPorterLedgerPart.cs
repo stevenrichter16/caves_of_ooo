@@ -272,7 +272,7 @@ namespace CavesOfOoo.Core
                 {
                     FreightWalkResult.Stepped => true,
                     FreightWalkResult.LegComplete => SpatialQuery.Distance(zone, Worker, target) <= 1 && Execute(zone, Deliver),
-                    _ => Pause("The porter is waiting for the booked walk to clear.")
+                    _ => TryUseGritSupply(zone, agreed) || Pause("The porter is waiting for the booked walk to clear.")
                 };
             }
             var walk = phase == LocalPorterPhase.Carrying ? FasterWalk : null;
@@ -432,7 +432,9 @@ namespace CavesOfOoo.Core
             return true;
         }
 
-        private bool TryUseGritSupply(Zone zone)
+        // A booked walk keeps its own course: the grit must open that course,
+        // not merely some other way to the shelf.
+        private bool TryUseGritSupply(Zone zone, BookedFreightWalk booked = null)
         {
             var worker = Worker;
             var payer = Payer;
@@ -443,9 +445,14 @@ namespace CavesOfOoo.Core
             if (Phase != LocalPorterPhase.Carrying || !HasSupplyPost(zone) || here == null || payer == null
                 || order != GritSupplyOrder || GritSupplyOwner != payer || unit?.GetPart<GritMaterialPart>() is not { } grit
                 || SpatialQuery.Distance(zone, worker, ParentEntity) > 1) return false;
+            var steps = new List<Cell>();
             foreach (var (dx, dy) in LocalPorterPart.ApproachDirections)
             {
-                var step = zone.GetCell(here.X + dx, here.Y + dy);
+                var near = zone.GetCell(here.X + dx, here.Y + dy);
+                steps.Insert(booked?.IsNextPoint(near) == true ? 0 : steps.Count, near);
+            }
+            foreach (var step in steps)
+            {
                 if (!LocalPorterPart.CanOpenStepWithGrit(worker, zone, step, Shelf)) continue;
                 bool Current() => HasSupplyPost(zone) && SiteCurrent(zone) && Worker == worker && Payer == payer
                     && OrderID == order && GritSupplyOrder == order && GritSupplyOwner == payer
@@ -457,8 +464,9 @@ namespace CavesOfOoo.Core
                 {
                     if (!Current() || SupplyUnit != unit || !Claim(tx, worker)
                         || !grit.TryApplyFrom(worker, ParentEntity, zone, step, tx, Current,
-                            () => SupplyUnit == null && LocalPorterPart.Route(worker, Shelf, zone) is { Count: > 0 } path
-                                && path[0] == step)) return false;
+                            () => SupplyUnit == null && (booked != null
+                                ? GuidedWalk == booked && booked.NextStep(worker, zone) == step
+                                : LocalPorterPart.Route(worker, Shelf, zone) is { Count: > 0 } path && path[0] == step))) return false;
                     tx.AfterCommit(() =>
                     {
                         Note = null;

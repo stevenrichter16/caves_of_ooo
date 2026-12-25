@@ -215,6 +215,16 @@ namespace CavesOfOoo.Core
             return FreightWalkResult.Blocked;
         }
 
+        /// <summary>The next square this walk would take now, without taking it.</summary>
+        internal Cell NextStep(Entity courier, Zone zone)
+        {
+            Cell next = null;
+            Advance(courier, zone, cell => { next = cell; return false; });
+            return next;
+        }
+
+        internal bool IsNextPoint(Cell cell) => cell != null && Matches(PointAt(Next), cell);
+
         private bool CanRejoin(int index, Zone zone)
         {
             if (index - Next > DetourLimit || (Next == 0 && index != 0)) return false;

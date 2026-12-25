@@ -45,7 +45,36 @@ namespace CavesOfOoo.Tests
                 Assert.True(player.GetPart<InventoryPart>().AddObject(scope.Factory.CreateEntity("DriedMeat")));
                 Assert.True(Respond(SupplyAction("deliver")));
                 StringAssert.Contains("paid", Greeting());
-                StringAssert.DoesNotContain("rabbit", Greeting());
+                // The offer named the rabbit as the reason. The receipt has to
+                // say whether it worked, and the pen has to agree.
+                StringAssert.Contains("third rabbit stays", Greeting());
+                clock.AdvanceClock(20);
+                Assert.AreEqual(0, Herd.Culled);
+                Assert.AreEqual(3, Rabbits.Stock().Count());
+            }
+        }
+
+        [TestCase(0, "covers tonight"), TestCase(-1, "One short"), TestCase(-2, null)]
+        public void SillKeeperReadsTheDuskShelfBothWays(int difference, string line)
+        {
+            Open(64, true, 50, true, renewable: true);
+            Supply.Price = 8;
+            var counter = Supply.Buyer.GetPart<MarketRequestPart>();
+            clock.AdvanceClock(counter.ReviewAt(Supply) - 10 - clock.TickCount);
+            Assert.AreEqual(DayBand.Dusk, WorldClock.GetBand(clock.TickCount));
+            string Why() => $"now {clock.TickCount}, shift {RabbitShift.NextTick}, sale {Supply.NextTick}, ripe {RabbitShift.Crop.RipeAt}, needs {RabbitShift.NeedsInput()}, "
+                + $"trip {Curer.Worker.HasPart<JourneyPart>()}, held {CommercialStock.Read(Supply.Buyer, "DriedMeat").Uncommitted}/{Supply.Target}, request {counter.RequestID}, station {LocalLabor.AtStation(Curer.Worker, RabbitShift.Workplace)}";
+            Meet(Supply.Buyer);
+            Supply.Target = CommercialStock.Read(Supply.Buyer, "DriedMeat").Uncommitted - difference;
+            Assert.Greater(Supply.Target, 0);
+            string read = counter.EveningCount(Supply.Target + difference);
+            if (line == null) Assert.IsNull(read);
+            else { Assert.NotNull(read, Why()); StringAssert.Contains(line, read); }
+            if (difference == 0)
+            {
+                Herd.YoungID = null;
+                Assert.IsNull(counter.EveningCount(Supply.Target),
+                    "with no grown rabbit in question the shelf has nothing to say about one");
             }
         }
 

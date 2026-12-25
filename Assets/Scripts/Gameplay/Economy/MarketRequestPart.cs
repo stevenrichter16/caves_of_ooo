@@ -121,6 +121,16 @@ namespace CavesOfOoo.Core
         // The shelf, not a signature, can forestall a trip. Once the curer has
         // visited the pen even an empty return is too late to change that visit.
         bool OneShortBeforeGathering(MarketSupplyPart market, bool preparing)
+            => GatheringWouldFollow(market, preparing) is { } shift && shift.NeedsInput()
+                && CommercialStock.Read(ParentEntity, Goods).Uncommitted == market.Target - 1;
+
+        // The other side of the same count: the third rabbit is grown, the
+        // curer would go for it, and a full shelf is what keeps them home.
+        bool ShelfSparesTheRabbit(MarketSupplyPart market, bool preparing)
+            => GatheringWouldFollow(market, preparing) is { } shift && !shift.NeedsInput()
+                && CommercialStock.Read(ParentEntity, Goods).Uncommitted >= market.Target;
+
+        GatheringShiftPart GatheringWouldFollow(MarketSupplyPart market, bool preparing)
         {
             var worker = market.Seller;
             var world = TurnManager.World;
@@ -130,21 +140,20 @@ namespace CavesOfOoo.Core
                 || worker?.SpatialZone != zone || !LocalGatheringClaims.Alive(worker)
                 || worker.GetPart<BrainPart>() is not { Target: null }
                 || worker.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true
-                || world.GetPart<JourneySchedulePart>() is not { StopNewDepartures: false }) return false;
+                || world.GetPart<JourneySchedulePart>() is not { StopNewDepartures: false }) return null;
             var shift = RabbitWorkReadout.Shift(worker);
             if (shift == null || shift.Market != ParentEntity || shift.Source.GetPart<DoorPart>()?.Usable(zone) != true
                 || shift.Crop is not { } crop
-                || crop.RipeAt < 0 || crop.RipeAt > now || crop.Room(shift.Limit) < 1
-                || !shift.NeedsInput() || CommercialStock.Read(ParentEntity, Goods).Uncommitted != market.Target - 1)
-                return false;
+                || crop.RipeAt < 0 || crop.RipeAt > now || crop.Room(shift.Limit) < 1)
+                return null;
 
             if (worker.GetPart<JourneyPart>() is { } trip)
                 return !preparing && trip.Enrolled && trip.OwnerID == shift.Source.ID
                     && worker.GetPart<GatheringVisitPart>() is { } visit && visit.Source == shift.Source
                     && visit.WorkID == trip.WorkID && visit.Goods == shift.Goods
-                    && trip.RequiredVisits.Count == 1 && (trip.PendingVisit >= 0 || trip.Cursor < trip.RequiredVisits[0]);
+                    && trip.RequiredVisits.Count == 1 && (trip.PendingVisit >= 0 || trip.Cursor < trip.RequiredVisits[0]) ? shift : null;
             return shift.NextTick >= now && shift.NextTick < market.NextTick
-                && LocalLabor.AtStation(worker, shift.Workplace) && LocalLabor.Ready(worker, shift.Source, now);
+                && LocalLabor.AtStation(worker, shift.Workplace) && LocalLabor.Ready(worker, shift.Source, now) ? shift : null;
         }
 
         // Only the ordinary schedule is known before the evening count. No bid
@@ -153,7 +162,10 @@ namespace CavesOfOoo.Core
         {
             if (RequestID != null || ClosedToNew || WorldClock.GetBand(WorldClock.CurrentTick) != DayBand.Dusk
                 || TurnManager.World == null || LocalMarket() is not { } market || ReviewAt(market) <= WorldClock.CurrentTick
-                || ReviewAt(market) == market.NextTick || !OneShortBeforeGathering(market, true)) return null;
+                || ReviewAt(market) == market.NextTick) return null;
+            if (ShelfSparesTheRabbit(market, true))
+                return $"{count} strips of dried meat. That covers tonight, so the curer has no call to go to the rabbit pen.";
+            if (!OneShortBeforeGathering(market, true)) return null;
             string left = count == 0 ? "No dried meat" : count == 1 ? "One strip of dried meat" : $"{count} strips of dried meat";
             string band = WorldClock.BandName(WorldClock.GetBand(ReviewAt(market) + 1), 0);
             return $"{left} left. One short. I count again at {band}. Leave the aisle clear in case the curer needs to get to the rabbit pen.";
@@ -167,7 +179,8 @@ namespace CavesOfOoo.Core
                 || LocalMarket() is not { } market || market.NextTick != Due) return null;
             if (RequestID == null)
                 return Filled == Due && LastProviderID == actor.ID && !string.IsNullOrEmpty(LastItemID)
-                    ? "Your dried meat’s in the book. One serving, paid in full. Need anything for the road?" : null;
+                    ? "Your dried meat’s in the book. One serving, paid in full. " + (ShelfSparesTheRabbit(market, false)
+                        ? "That makes up the count, so the third rabbit stays in the pen." : "Need anything for the road?") : null;
             if (ProviderID == null ? !Choices(actor, zone).Any(choice => choice.Before())
                 : ProviderID != actor.ID || WorkEscrowPart.Find(ParentEntity, RequestID)?.Amount != Price) return null;
 
