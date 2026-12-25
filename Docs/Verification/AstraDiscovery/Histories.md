@@ -212,6 +212,40 @@ A tried recruiting her to put it directly into her pack. She declined. At 8499 t
 
 A is still on the original build. A separate [fix and checked handover](Checks.md) preceded this visit. In a new encounter on the revised game the player still has to have the actual item at the point of agreement. That change does not reach back into old completed quests.
 
+### Two records facing each other
+
+At the Drowned Ledger, A took *Between the Lines* in the second session (8567). The sorter said to look on the reading table. Interact at (16,5) showed a reading table and a stone floor (8588). Instead A spotted a sheet at (37,15) out on the grass (8674).
+
+At 8697 the sheet preserved two different readings of a child's last glance. The tenth recension said the child faced the tree line. A second hand suggested the head had turned toward stake nine. At 8714 A understood the sorter's account as choosing the more comforting reading and passing it on as a certainty. A wanted both possibilities to survive.
+
+At 8783 A proposed putting one account on each side of the sheet. A bought a blank book and ink, marked the objects, set them down, checked the book's text at 8898 and left a silver sand mark pointing to the survey. A record about how someone read a record.
+
+**Did the two marks survive?** Yes. In a separate test I loaded a byte-for-byte copy of the save into the [later game code](https://github.com/stevenrichter16/caves_of_ooo/commit/c461955a3a5aef7c34b0371b90ab2211c3cf6726). The book at (36,15) held the tree line reading. The ink at (38,15) held the stake nine reading. The sheet was still between them, the table still at (16,5). Tick 85829 matched shutdown. Both files kept their original digest. This verifies physical marks tied to different ground objects across a save, with no evidence that anyone else in the settlement could interpret them.
+
+### The long way to get away from a snake
+
+In the third session, after meeting a nameless child and another Sael, A looked up Calm (634). It could last as long as fifty of the target's turns. Losing HP could break it. A had used it before on a porter, a raider and other creatures. This time the plan, written down before moving, was to bring a snake away from the people, leaving both the people and the snake alive.
+
+A went north first. At (32,0) the snake was one step behind, still hostile at 14/14. A had gone from 54 to 50 HP after a bite and bleeding (649). Then a long run west. At (1,0) the snake was still right behind at (2,0). A went to the very edge, cast Calm east (688), walked away and left a danger mark in silver sand at (5,4) by 704.
+
+The interesting use of Calm is the delay. A needed hostility for the first part of the plan. The position, the bite, the pursuit, the cast and walking out furnish evidence for that sequence. We do not know whether the snake would ever have bitten the child, how long it stayed away or whether anyone would read the warning. The original ability description already gave A enough information to try this.
+
+### Paying to test the other answer
+
+The later reading at stake eleven bothered A enough to leave both possibilities on the ground. The sorter had paid 25 drams and 1,500 XP before A left (second session 8714–8720). After a save and a different village, A found a tinker with two oak hafts and a leather binding. A traded books, recipes and tonics (third session 1071–1118).
+
+At 1246 A set out to see whether physically straightening the line might change the record. With three oak hafts and one binding in the pack, the menu offered a permanent mend despite the completed job. At 1257 the log said the cord ran straight. Pack weight fell from 118 to 105 and ten ticks passed. Examine called the line mended but still recommended taking willow to patch it. On the same screen it said there was nothing more to do (1261).
+
+A went back to read the page again. The margin and main text still disagreed (1266). The later conversation I checked was about carrying a sealed body (1318). It cannot tell us what the sorter would now say about stake eleven. That is a useful distinction between doing something to change the world and seeing what a historical text says about it. A spent goods and time testing that distinction well after the game had rewarded an answer.
+
+### Willow’s stick
+
+A gave a dog a short sword for its left hand (1386–1390). The companion had been carrying a willow haft too. The haft offered no Throw command at 1401. A named the dog Willow in the player notes and gave the haft the mark “Willow's fetch stick.” We have no fetch attempt with a thrown haft.
+
+The give menu opened on a 45-row list. At 1452–1454 Up, End and Page Down all produced the same image. A then issued 43 Down inputs and one Up. The actual transfer followed. The companion's equipment report at 1502 omitted the mark. Later A left a ration and a message with the returned key and gave Willow a Stay order at the wayhouse (1638–1654). Neither the note nor the order proves the dog protected anybody.
+
+This sequence illustrates a cost that's easy to miss in a test of whether a command works. A supported a role for this dog with food, a weapon, a marked possession and a place to stay. One of those gestures required a search that left the user no way to skip even a screenful of choices. I [checked navigation](Checks.md#the-route-to-the-forty-third-choice) in the game menu. Whether a dog should have a left hand for a sword is a separate design decision. I left the anatomy and the weapon alone.
+
 ## B · An invitation to understand the world
 
 ### 24 December · The well, water and fire
@@ -314,7 +348,17 @@ This sequence is especially useful because the earlier encounter created a reaso
 
 **One missed opportunity we can locate.** In the first incident, the interaction at 1845 offered Chat, Examine and the other things on the tile. The merchant had 2/20 HP. The trade view three inputs later showed three healing tonics on C's side and one in stock. There was no action to give first aid in that interaction. The [existing willingness and treatment checks](../../../Assets/Scripts/Gameplay/Exploration/SecondExplorationServices.cs) apply only to selected civilians. A [road merchant](../../../Assets/Scripts/Gameplay/World/WorldTravellers.cs) was never given that ability. Whether the particular merchant was still fleeing or targeting an enemy at 1845 cannot be recovered from these views.
 
-**A reason to build.** C came back to the road with a shelter project. By 2680 C had moved the misplaced shade into position and wanted to give the shelter a name for both traders. When cycling the camp name supplied a different preset (2689), C found another way. The item label editor at 2727 contained a memorial on a copy of a contract of carriage. At 2730 the copy had left the pack via the container action. This establishes an intention and a deposit. It will take a return to the box to check whether the inscription is easy to find there. At 2817 C planned to leave a meal and the door open for a passing stranger. We should check whether anyone came before drawing a conclusion about hospitality.
+### Peat Edge
+
+**The plan preceded the second death.** C had picked up a copy of a contract of carriage after the first loss (2109). C bought a trail hut plan and a door (2432–2439), used four timber for a box (2469), made eleven wall panels (2521–2526) and traded away the watering grimoire for shade (2558). One input later C saw the second merchant in danger. The losses changed what the building was for.
+
+**C made a small memorial.** Eleven panels and a hinged door enclosed four squares in a four-by-four footprint. The door opened east. C moved the awning into place by 2680. The camp name choices included Peat Edge. C had wanted a name for the two traders. The item label editor gave C a way to do it. “Two Traders Rest Here” went on the contract (2727). C deposited it at 2730 and wrote “Take what you need” on the plan. At 2777 both documents were in the camp box with food, a tonic and a flask. A player can give a shelter a purpose that no building recipe supplies.
+
+**Who would come?** With dried meat inside, the box itself offered a meal for an injured traveler. C chose free (2817). The next visit showed the option to withdraw it (2823). C left a further direction on a slip, wove a bedroll, slept until Height and opened the bedroll to visitors too (3341–3353). At 3350 we can see the bedroll and box diagonally across from each other with C standing just inside the open door. A later busy bedroll led C to wonder about a dog. That is no proof of a guest taking the offer.
+
+**Outside the door.** C made a guard frame with three timber and fitted an extra timber as a longer spar (3515). The indoor box had no assignment choice. A frame at (37,14) was two cells away on both axes. Distance alone does not tell us why the assignment was missing. C tried a second box at (38,13). At 3553 the preview showed four of eight checked directions in reach. At 3557 the assignment stood. C tried a price of one dram outside and wondered whether workers would prefer free food indoors.
+
+**Trying somewhere else.** At 4661 C returned, counted the supplies and decided to try a place where people actually passed. C suspected the two deaths made this a poor location. Nothing identifies those two merchants as eligible workers. At 4739 and 4744 the same outdoor box and guard frame came back into the pack. Sill refused the placement C tried. At the Sodden Farmstead the same two objects left the pack again (4930 and 4956). The menu at 4962 showed a free meal and five of eight approaches covered. C thought the other three might be against the stone wall. The [saved ground](Checks.md#who-used-the-hut) confirms this. No strike tested that theory here.
 
 ### Keeping a promise to a witness
 
@@ -498,7 +542,7 @@ D later wanted to teach a traveling companion (8927). A label on the copy was re
 
 At 8436 the Thoughts panel listed Maren at First Tent. D used that information to look for her (8473), without knowing which sprite was hers. At 8877 some of the same names appeared again in Gantry. Treat this as discovery aided by the game's own roster. B also used it, including at 2198 where even empty thoughts supplied four names. A used it in the second session. We found no T press from ordinary play in C's record.
 
-The [panel](../../../Assets/Scripts/Presentation/Rendering/SidebarStateBuilder.cs) takes names from across the zone, sorts them and shows as many as will fit. It can include people outside the view. Names don't locate them, identify which person with that name is here or prove what the speaker is doing now. This is a [deliberate control](https://github.com/stevenrichter16/caves_of_ooo/commit/0ed75e7db5896b61ca0d442f9da98a2f9f7876be). We [changed the label](Checks.md#what-the-warden-last-thought). The explorers had no separate world lookup.
+The [panel](../../../Assets/Scripts/Presentation/Rendering/SidebarStateBuilder.cs) takes names from across the zone, sorts them and shows as many as will fit. It can include people outside the view. Names don't locate them, identify which person with that name is here or prove what the speaker is doing now. This is a [deliberate control](https://github.com/stevenrichter16/caves_of_ooo/commit/0ed75e7db5896b61ca0d442f9da98a2f9f7876be). We [changed the label](Checks.md#what-the-warden-last-thought--c0449babe). The explorers had no separate world lookup.
 
 ### A circuit in the bog
 

@@ -4,6 +4,8 @@ A direct Astra exploration campaign in Caves of Ooo. The aim is to find places w
 
 **In progress from 24 December 2026 UTC.** The investigators and the players have different evidence. Read the [adventures](Histories.md) for the players' projects, [checks](Checks.md) for controlled follow-ups, [review log](Reviews.md) for choices made before changing the game and [protocol](Protocol.md) for limits and offline verification. The [recording table](Records.md) gives play estimates and final save checks for completed sessions. Earlier evidence from [Reed](../FirstTenHours/README.md) is kept separate. Simulator and human calibration studies are outside this campaign.
 
+**[First debrief for Steven](Debrief.md)** follows three projects from an initial idea through later attempts. It includes a dagger that came back, a shelter built for strangers and a warden who ate the bear’s supper.
+
 ## Early decisions
 
 | Place in the loop | What happened | What to do |
