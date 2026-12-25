@@ -150,6 +150,8 @@ namespace CavesOfOoo.Core
         {
             int value = GetItemValue(item, count);
             if (value <= 0) return 0;
+            if (count == 1 && pledged == 0 && trader?.GetPart<RoadTravelerPart>() is { Kind: RoadPurpose.Shopping } buyer)
+                return buyer.BidForOne(item);
             double factionMod = QuotedPriceModifier(trader, performance);
             double worth = value * RegionalValue.Modifier(item, trader);
             // The one-dram minimum is per unit, not per transaction: otherwise a lot of

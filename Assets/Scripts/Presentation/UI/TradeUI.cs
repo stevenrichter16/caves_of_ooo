@@ -139,6 +139,7 @@ namespace CavesOfOoo.Rendering
             _leftCursor = _leftScroll = 0;
             _rightCursor = _rightScroll = 0;
             Rebuild();
+            if (RoadTravelerPart.SinglePurchase(trader) && _rightRows.Count > 0) _panel = 1;
             Render();
         }
 
@@ -211,7 +212,9 @@ namespace CavesOfOoo.Rendering
                 string key = buying ? MerchantStockService.OrderPieceKey(_trader, item)
                     : MerchantStockService.PanelKey(PlayerEntity, item);
                 // A limited local premium has to be priced in offer order.
-                bool pinned = key != null && price > 0 && (buying || PlaceDemandPart.PremiumUnits(_trader, item, 1) == 0);
+                // Someone out to buy one panel should see single pieces, not a lot.
+                bool pinned = key != null && price > 0 && (buying || !RoadTravelerPart.SinglePurchase(_trader)
+                    && PlaceDemandPart.PremiumUnits(_trader, item, 1) == 0);
                 bool group = pinned && item.BlueprintName == "TimberWallPanel";
                 if (group && lots.TryGetValue(key, out var lot)) { lot.Add(item); continue; }
                 var row = BuildRow(item, price, buying && MerchantStockService.IsSpecial(_trader, item));

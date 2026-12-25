@@ -27,7 +27,15 @@ namespace CavesOfOoo.Core
         // A person running an errand is not a shop. Keep a purchase for
         // its intended use. The trade screen and direct sale share this rule.
         bool ITraderStockPolicy.AllowsTrade(Entity item, bool fromTrader) => Kind != RoadPurpose.Shopping
-            || !fromTrader && item?.BlueprintName == Goods && !HasGoods();
+            || !fromTrader && BidForOne(item) > 0;
+
+        // Someone making an errand can offer the same local value that
+        // they would pay a shop, up to their own uncommitted purse.
+        internal int BidForOne(Entity item)
+        {
+            if (Kind != RoadPurpose.Shopping || item?.BlueprintName != Goods || HasGoods()) return 0;
+            return System.Math.Min(CommercialExchange.Price(ParentEntity, item, 1), WorkEscrowPart.Spendable(ParentEntity));
+        }
 
         internal bool HasOffer(Entity seller) => WorkEscrowPart.Spendable(ParentEntity) > 0 && !HasGoods()
             && seller?.GetPart<InventoryPart>()?.Objects.Any(i => i.BlueprintName == Goods

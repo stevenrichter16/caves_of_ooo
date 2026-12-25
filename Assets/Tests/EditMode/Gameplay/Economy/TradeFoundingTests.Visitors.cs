@@ -366,6 +366,173 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void APlayerMarkCanFollowTheSamePackOverTheTownBoundary()
+        {
+            Open(64, true, 50, true, renewable: true, visitors: true);
+            var visitor = Caller(TradeFounding.RationRoad);
+            var actor = visitor.ParentEntity;
+            var away = player.SpatialZone;
+            TradeSystem.SetDrams(player, 100);
+            for (int i = 0; i < 60 && actor.SpatialZone.ZoneID == visitor.Home; i++)
+                clock.AdvanceClock(50);
+            string place = actor.SpatialZone.ZoneID;
+            Assert.AreNotEqual(visitor.Home, place);
+            Assert.AreNotEqual(visitor.Destination, place);
+            Meet(actor);
+            var pad = scope.Factory.CreateEntity("SumpsievePad");
+            Assert.True(player.GetPart<InventoryPart>().AddObject(pad));
+            const string label = "For the road";
+            Assert.True(StorageLabels.Begin(player, pad).Commit(StorageLabelMode.Text, 2, 0, label));
+            string item = pad.ID;
+            string owner = actor.ID;
+            int total = TradeSystem.GetDrams(player) + TradeSystem.GetDrams(actor);
+            Assert.True(TradeSystem.SellToTrader(player, actor, pad, out string refusal), refusal);
+            Assert.AreSame(actor, pad.GetPart<PhysicsPart>().InInventory);
+            Assert.True(TradeSystem.GetTraderStock(actor).Contains(pad));
+            LeaveVisitor(away);
+            Reload();
+            visitor = Caller(TradeFounding.RationRoad);
+            actor = visitor.ParentEntity;
+            Assert.AreEqual(owner, actor.ID);
+            Assert.AreEqual(place, actor.SpatialZone.ZoneID);
+
+            for (int i = 0; i < 100 && visitor.LastVisit < 0; i++) clock.AdvanceClock(50);
+            Assert.AreEqual(VisitResult.AtMarket, visitor.Result, DescribeVisit(actor));
+            Assert.AreEqual(visitor.Destination, actor.SpatialZone.ZoneID);
+            Assert.AreEqual(1, visitor.Started);
+            Meet(actor);
+            var offered = TradeSystem.GetTraderStock(actor).Single(i => i.ID == item);
+            Assert.AreEqual(label, StorageLabels.MarkText(offered));
+            Assert.AreSame(actor, offered.GetPart<PhysicsPart>().InInventory);
+            Assert.False(player.GetPart<InventoryPart>().Objects.Any(o => o.ID == item));
+            Assert.AreEqual(total, TradeSystem.GetDrams(player) + TradeSystem.GetDrams(actor));
+            Assert.True(TradeSystem.BuyFromTrader(player, actor, offered, out refusal), refusal);
+            Assert.AreSame(player, offered.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(total, TradeSystem.GetDrams(player) + TradeSystem.GetDrams(actor));
+            Assert.False(TradeSystem.GetTraderStock(actor).Any(o => o.ID == item));
+        }
+
+        [TestCase(52, 42, true)]
+        [TestCase(26, 26, false)]
+        [TestCase(0, 0, false)]
+        public void APersonalBuyerOffersLocalValueWithinThePurse(int available, int expected, bool compose)
+        {
+            Open(64, true, 50, true, renewable: true, visitors: true);
+            var errand = Caller(TradeFounding.SpikeRoad);
+            var buyer = errand.ParentEntity;
+            var item = scope.Factory.CreateEntity(errand.Goods);
+            Assert.True(player.GetPart<InventoryPart>().AddObject(item));
+            Meet(buyer);
+            int purse = TradeSystem.GetDrams(buyer);
+            int mine = TradeSystem.GetDrams(player);
+            Assert.AreEqual(52, purse);
+            Assert.AreEqual(42, CommercialExchange.Price(buyer, item, 1));
+            var hold = new CavesOfOoo.Core.Inventory.InventoryTransaction();
+            try
+            {
+                if (available < purse)
+                    Assert.True(WorkEscrowPart.TryHold(buyer, "already-promised", purse - available, hold));
+                Assert.AreEqual(available > 0, ConversationManager.CanTrade(buyer, player));
+                if (available == 0)
+                {
+                    Assert.False(TradeSystem.SellToTrader(player, buyer, item));
+                    Assert.AreSame(player, item.GetPart<PhysicsPart>().InInventory);
+                }
+                else
+                {
+                    Assert.AreEqual(expected, TradeSystem.GetSellPrice(item, TradeSystem.GetTradePerformance(player), buyer));
+                    var offer = new BarterDeal(player, buyer);
+                    Assert.AreEqual(expected, offer.QuoteLine(item, false, 1));
+                    if (compose)
+                    {
+                        Assert.True(offer.SetGive(item, 1));
+                        Assert.AreEqual(expected, offer.DramsToPlayer);
+                        Assert.True(Barter.TryDeal(offer, out var refusal), refusal);
+                    }
+                    else Assert.True(TradeSystem.SellToTrader(player, buyer, item, out var reason), reason);
+                    Assert.AreSame(buyer, item.GetPart<PhysicsPart>().InInventory);
+                    Assert.False(ConversationManager.CanTrade(buyer, player));
+                    Assert.False(TradeSystem.GetTraderStock(buyer).Contains(item));
+                }
+                Assert.AreEqual(available - expected, WorkEscrowPart.Spendable(buyer));
+            }
+            finally { hold.Rollback(); }
+            Assert.AreEqual(purse - expected, TradeSystem.GetDrams(buyer));
+            Assert.AreEqual(mine + expected, TradeSystem.GetDrams(player));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void OfferTheBinderOnePanelFromThePackAndRecheckThePurse(bool composed)
+        {
+            Open(64, true, 50, true, renewable: true, visitors: true);
+            var errand = Caller(TradeFounding.FirstRoad);
+            var binder = errand.ParentEntity;
+            Meet(binder);
+            var pack = player.GetPart<InventoryPart>();
+            for (int i = 0; i < 2; i++) Assert.True(pack.AddObject(scope.Factory.CreateEntity(errand.Goods)));
+            int mine = TradeSystem.GetDrams(player);
+            int Carried() => pack.Objects.Count(o => o.BlueprintName == errand.Goods);
+            Assert.AreEqual(2, Carried());
+            var go = new GameObject("Personal sale");
+            var screen = go.AddComponent<CavesOfOoo.Rendering.TradeUI>();
+            const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            int Value(string name) => (int)screen.GetType().GetField(name, flags).GetValue(screen);
+            void Press(string method) => screen.GetType().GetMethod(method, flags).Invoke(screen, null);
+            void Review()
+            {
+                if (composed) Assert.True(screen.DealKey(KeyCode.O));
+                else
+                {
+                    Press("ShowConfirmation");
+                    Assert.AreEqual(1, Value("_confirmStockCount"));
+                }
+                Assert.True((bool)screen.GetType().GetField("_confirmActive", flags).GetValue(screen));
+            }
+            void Accept()
+            {
+                if (composed) screen.ConfirmPendingDeal();
+                else Press("ConfirmTrade");
+            }
+            try
+            {
+                screen.PlayerEntity = player;
+                screen.CurrentZone = player.SpatialZone;
+                screen.Open(binder);
+                Assert.AreEqual(1, Value("_panel"));
+                if (composed)
+                {
+                    Assert.True(screen.DealKey(KeyCode.D));
+                    Assert.True(screen.DealKey(KeyCode.Return));
+                }
+                Review();
+                Assert.AreEqual(2, Carried());
+                Assert.AreEqual(8, TradeSystem.GetDrams(binder));
+                TradeSystem.SetDrams(binder, 2);
+                Accept();
+                Assert.AreEqual(2, Carried(), "The old offer was for three.");
+                Assert.AreEqual(mine, TradeSystem.GetDrams(player));
+                Review();
+                Accept();
+                Assert.AreEqual(1, Carried());
+                Assert.Zero(TradeSystem.GetDrams(binder));
+                Assert.AreEqual(mine + 2, TradeSystem.GetDrams(player));
+                Assert.False(ConversationManager.CanTrade(binder, player));
+                Assert.IsEmpty(TradeSystem.GetTraderStock(binder));
+                screen.Close();
+                Meet(errand.Host);
+                screen.CurrentZone = player.SpatialZone;
+                screen.Open(errand.Host);
+                Assert.Zero(Value("_panel"));
+            }
+            finally
+            {
+                screen.Close();
+                UnityEngine.Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
         public void TheWoodcutterCanAskInTownBeforeGettingToTheCounter()
         {
             Open(64, true, 50, true, renewable: true, visitors: true);
