@@ -40,6 +40,47 @@ namespace CavesOfOoo.Tests
             zone.AddEntity(content.Factory.CreateEntity("StoneWall"),11,10);int hp=enemy.GetStatValue("Hitpoints");
             Assert.False(Cast(12,10));Assert.AreEqual((10,10),zone.GetEntityPosition(player));Assert.AreEqual(hp,enemy.GetStatValue("Hitpoints"));
         }
+        [TestCase("offset")] [TestCase("wall")] [TestCase("seal")] [TestCase("blocked")] [TestCase("release")]
+        public void VaultWhileHaulingFollowsTheLastLandingAndRespectsExistingBarriers(string path)
+        {
+            var beam = content.Factory.CreateEntity("FallenBeam");
+            int startSpeed = player.GetStatValue("Speed");
+            int y = path == "offset" ? 9 : 10;
+            Assert.True(zone.AddEntity(beam, path == "offset" ? 11 : 9, y));
+            Assert.AreEqual(DragVerdict.Ok, DragSystem.TryGrab(player, beam, zone));
+            Assert.Less(player.GetStatValue("Speed"), startSpeed);
+            if (path == "wall" || path == "seal")
+            {
+                var wall = content.Factory.CreateEntity("StoneWall");
+                if (path == "seal") wall.AddPart(new SealedLibraryBarrierPart());
+                Assert.True(zone.AddEntity(wall, 11, 10));
+            }
+            Assert.AreEqual(path != "seal", Cast(12, y));
+            if (path == "seal")
+            {
+                Assert.AreEqual((10, 10), zone.GetEntityPosition(player));
+                Assert.AreEqual((9, 10), zone.GetEntityPosition(beam));
+                Assert.AreSame(beam, DragSystem.GetDragged(player));
+            }
+            else
+            {
+                Assert.AreEqual((12, y), zone.GetEntityPosition(player));
+                Assert.AreEqual((10, 10), zone.GetEntityPosition(beam));
+                Assert.AreSame(beam, DragSystem.GetDragged(player));
+                if (path == "release") DragSystem.Release(player);
+                if (path == "blocked") Assert.True(zone.AddEntity(content.Factory.CreateEntity("StoneWall"), 12, y));
+                Assert.True(MovementSystem.TryMoveTo(player, zone, 13, y));
+                bool leftBehind = path == "release" || path == "blocked";
+                Assert.AreEqual(leftBehind ? (10, 10) : (12, y), zone.GetEntityPosition(beam));
+                Assert.AreSame(leftBehind ? null : beam, DragSystem.GetDragged(player));
+                Assert.AreEqual(!leftBehind, player.GetStatValue("Speed") < startSpeed);
+            }
+            DragSystem.Release(player);
+            Assert.AreEqual(startSpeed, player.GetStatValue("Speed"));
+            Assert.False(DragSystem.IsBeingDragged(beam));
+            Assert.AreEqual(1, zone.GetAllEntities().FindAll(e => e == beam).Count);
+        }
+
         [Test] public void EmptyLandingStillJumpsOverAnOrdinaryWall()
         {zone.AddEntity(content.Factory.CreateEntity("StoneWall"),11,10);Assert.True(Cast(12,10));Assert.AreEqual((12,10),zone.GetEntityPosition(player));}
         public sealed class LandingProbe : Part
