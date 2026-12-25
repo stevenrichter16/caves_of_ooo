@@ -191,6 +191,7 @@ namespace CavesOfOoo.Tests
             WaitInField();
             Assert.That(field.GetEntityPosition(runner), Is.EqualTo((79, 21)));
             Assert.True(turns.IsRegistered(runner));
+            Assert.IsNull(MorrowfastSceneRuntime.FindOwner(town, "allotment-courier"));
             Assert.That(order.Note, Does.Contain("blocked"));
             AssertStillUnpaid();
             ChangeCrossingInstructions("wait for me");
@@ -362,6 +363,7 @@ namespace CavesOfOoo.Tests
                 var result = CrossPlayer(departure);
 
                 Assert.That(TryCrossRunner(departure, TransitionDirection.East, result), Is.False);
+                Assert.IsNull(MorrowfastSceneRuntime.FindOwner(town, "allotment-courier"));
                 Assert.That(field.GetEntityPosition(runner), Is.EqualTo((79, 21)));
                 Assert.That(town.GetEntityCell(runner), Is.Null);
                 Assert.That(runner.GetPart<BrainPart>().CurrentZone, Is.SameAs(field));
@@ -369,6 +371,99 @@ namespace CavesOfOoo.Tests
                 AssertStillUnpaid();
             }
             finally { typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null, before); }
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void CourierArrivalIsVisibleToTheSameTownThatKnewHerBeforeTheCrossing(bool ahead)
+        {
+            var departure = BookAndReadyAtTheEdge();
+            const string visitor = "allotment-courier";
+            Assert.AreSame(order.Courier, MorrowfastSceneRuntime.FindOwner(town, "west-bank-courier"));
+            Assert.IsNull(MorrowfastSceneRuntime.FindOwner(town, visitor));
+            if (ahead)
+            {
+                ChangeCrossingInstructions("go ahead");
+                WaitInField();
+                Assert.False(turns.IsRegistered(runner));
+                Assert.False(DestructionSystem.IsWithinStrikeReach(player, runner, field));
+            }
+            else
+            {
+                var result = CrossPlayer(departure);
+                Assert.False(TryCrossRunner(departure, TransitionDirection.North, result));
+                Assert.IsNull(MorrowfastSceneRuntime.FindOwner(town, visitor));
+                Assert.True(TryCrossRunner(departure, TransitionDirection.East, result));
+                Assert.AreEqual((0,22), town.GetEntityPosition(player));
+                Assert.True(DestructionSystem.IsWithinStrikeReach(player, runner, town));
+                Assert.True(town.MoveEntity(player, 2, 22));
+                Assert.False(DestructionSystem.IsWithinStrikeReach(player, runner, town));
+            }
+
+            Assert.AreEqual((0,21), town.GetEntityPosition(runner));
+            Assert.AreSame(runner, MorrowfastSceneRuntime.FindOwner(town, visitor));
+            Assert.AreSame(order.Courier, MorrowfastSceneRuntime.FindOwner(town, "west-bank-courier"));
+            AssertStillUnpaid();
+        }
+
+        [TestCase(false, false)] [TestCase(false, true)]
+        [TestCase(true, false)] [TestCase(true, true)]
+        public void CourierArrivalOffersThePaidBulbFromEitherControlWithOrWithoutReload(bool reload, bool look)
+        {
+            using var native = new HotbarSaveFixture(true, false);
+            var departure = BookAndReadyAtTheEdge();
+            Assert.IsNull(MorrowfastSceneRuntime.FindOwner(town, "allotment-courier"));
+            var result = CrossPlayer(departure);
+            Assert.True(TryCrossRunner(departure, TransitionDirection.East, result));
+            var input = native.Input;
+            const BindingFlags access = BindingFlags.Instance | BindingFlags.NonPublic;
+            object Call(string method, params object[] args) => typeof(InputHandler).GetMethod(method, access).Invoke(input, args);
+            native.BindOld(GameSessionState.Capture("nell", "nell", manager, turns, player));
+            Call("CompleteZoneTransition", result, false);
+            Assert.True(town.MoveEntity(player, 22, 14));
+            for (int i = 0; i < 70 && order.ReceivedCrop == null; i++) AIBoredEvent.Check(runner);
+            Assert.AreSame(bulb, order.ReceivedCrop);
+            Assert.AreEqual(58, TradeSystem.GetDrams(player));
+
+            var state = GameSessionState.Capture("nell", "nell", manager, turns, player);
+            if (reload)
+            {
+                using var stream = new MemoryStream();
+                state.Save(new SaveWriter(stream));
+                stream.Position = 0;
+                state = GameSessionState.Load(new SaveReader(stream, factory));
+                native.BindOld(state);
+            }
+            var zone = state.ZoneManager.ActiveZone;
+            var courier = zone.GetReadOnlyEntities().Single(e => e.ID == FieldCourierId);
+            var ticket = zone.GetReadOnlyEntities().Single(e => e.ID == WestBankProduceOrderPart.PostID)
+                .GetPart<WestBankProduceOrderPart>();
+            var cell = zone.GetEntityCell(courier);
+            Assert.AreEqual((21,14), (cell.X, cell.Y));
+            Assert.AreEqual((22,14), zone.GetEntityPosition(state.Player));
+            cell.Explored = cell.IsVisible = true;
+            var menu = native.Root.AddComponent<WorldActionMenuUI>();
+            input.WorldActionMenuUI = menu;
+            if (look)
+            {
+                zone.GetEntityCell(state.Player).IsVisible = zone.GetEntityCell(state.Player).Explored = true;
+                Assert.True((bool)Call("EnterLookMode"));
+                Call("MoveLookCursor", -1, 0);
+                Call("OpenWorldActionMenuOrThrow", cell.X, cell.Y);
+            }
+            else Call("InteractInDirection", -1, 0);
+            Assert.True(menu.IsOpen);
+            Assert.AreSame(courier, menu.SelectedTarget);
+            var choices = (System.Collections.Generic.List<InventoryAction>)HotbarSaveFixture.Get(menu, "_actions");
+            var choice = choices.Single(row => row.Name == "WestBankDeliverToDryHem");
+            Assert.False(choice.IsDisabled, choice.DisabledCode);
+            Assert.AreEqual(ActionTime.OneAction, choice.Time);
+            int previous = state.TurnManager.TickCount;
+            typeof(WorldActionMenuUI).GetMethod("SelectAction", access).Invoke(menu, new object[] { choices.IndexOf(choice) });
+            MessageLog.Clear();
+            Call("ExecuteWorldActionSelection", choice, courier, cell, false);
+            Assert.AreSame(courier, ticket.KitchenRunner, string.Join(" ", MessageLog.GetRecent(12)));
+            Assert.Greater(state.TurnManager.TickCount, previous);
+            Assert.AreEqual(58, TradeSystem.GetDrams(state.Player));
         }
 
         [Test]

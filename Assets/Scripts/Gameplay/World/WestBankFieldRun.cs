@@ -82,6 +82,10 @@ namespace CavesOfOoo.Core
             if (!allowed || !StillAgreed() || !ClearLanding()) return false;
 
             if (!source.TryTransferEntityTo(worker, destination, landing.X, landing.Y)) return false;
+            // The town can index its residents while Nell is still in the
+            // allotment. Rebuild that transient index on the next lookup,
+            // just as loading the town would, only after a real crossing.
+            if (MorrowfastSceneRuntime.GetState(destination) is { } town) town.Owners = null;
             brain.CurrentZone = destination;
             order.ReportCrossing(true);
             if (ahead) order.AheadDepartureTickPlusOne = (long)turns.TickCount + 1;
