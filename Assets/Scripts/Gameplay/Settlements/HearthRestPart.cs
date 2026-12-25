@@ -51,7 +51,7 @@ namespace CavesOfOoo.Core
             var offered = new InventoryActionList(); AddRows(actor, zone, offered); var hostile = RestSystem.HostileNear(actor, zone);
             foreach (var row in offered.Actions)
             {
-                if (hostile != null && !row.IsDisabled) rows.AddDisabled(row.Name, row.Display, "hostile-near", "A hostile creature is within " + RestSystem.HostileScanRadius + " cells.");
+                if (hostile != null && !row.IsDisabled) rows.AddDisabled(row.Name, row.Display, "hostile-near", RestSystem.RestWarning(zone, hostile));
                 else rows.Actions.Add(row);
             }
         }

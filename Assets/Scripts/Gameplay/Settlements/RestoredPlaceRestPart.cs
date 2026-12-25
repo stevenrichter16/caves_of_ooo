@@ -126,7 +126,7 @@ namespace CavesOfOoo.Core
                 || actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true
                 || clock == null || clock.TickCount < 0 || clock.TickCount > int.MaxValue - RestSystem.RestClockTurns)
                 return "You cannot settle down here right now.";
-            if (RestSystem.HostileNear(actor, zone) != null) return "It is too dangerous to rest here.";
+            if (RestSystem.HostileNear(actor, zone) is Entity threat) return RestSystem.RestWarning(zone, threat);
             if ((actor.GetStat("Hitpoints") is not Stat hp || hp.Value >= hp.Max) && actor.GetEffect<BleedingEffect>() == null)
                 return "You are already in good shape.";
             return null;

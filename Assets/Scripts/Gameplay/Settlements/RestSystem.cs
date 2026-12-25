@@ -102,7 +102,7 @@ namespace CavesOfOoo.Core
                 string threat = zone.GetEntityCell(hostile)?.ShowsOccupant(hostile) == true
                     ? hostile.GetDisplayName() : "a hostile creature";
                 blockReason = $"{threat} is too close";
-                MessageLog.Add($"You can't rest — {threat} is nearby.");
+                MessageLog.Add("You can't rest. " + RestWarning(zone, hostile));
                 if (Diag.IsChannelEnabled("furniture"))
                 {
                     Diag.Record(category: "furniture", kind: "RestBlocked",
@@ -171,6 +171,14 @@ namespace CavesOfOoo.Core
 
         /// <summary>The hostile creature that would stop a rest right now, or null: the same scan the rest itself makes. For describing a rest row truthfully.</summary>
         internal static Entity HostileNear(Entity actor, Zone zone) => FindNearbyHostile(actor, zone);
+
+        internal static string RestWarning(Zone zone, Entity hostile)
+        {
+            if (zone.GetEntityCell(hostile)?.ShowsOccupant(hostile) != true)
+                return $"A hostile creature is within {HostileScanRadius} cells.";
+            string truce = CompanionCombat.UnderCalm(hostile) ? " Calm is temporary." : "";
+            return $"{hostile.GetDisplayName()} is within {HostileScanRadius} cells.{truce}";
+        }
 
         private static Entity FindNearbyHostile(Entity actor, Zone zone)
         {

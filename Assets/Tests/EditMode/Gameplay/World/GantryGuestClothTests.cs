@@ -328,7 +328,7 @@ namespace CavesOfOoo.Tests
             if (bleeding) Actor.GetPart<StatusEffectsPart>().ForceApplyEffect(new BleedingEffect());
         }
 
-        void BringDanger(Entity pole)
+        Entity BringDanger(Entity pole)
         {
             var actorCell = Zone.GetEntityCell(Actor);
             var stand = new[] { (actorCell.X - 1, actorCell.Y), (actorCell.X + 1, actorCell.Y),
@@ -341,6 +341,7 @@ namespace CavesOfOoo.Tests
             enemy.AddPart(brain);
             brain.SetPersonallyHostile(Actor, false);
             Assert.True(Zone.AddEntity(enemy, stand.X, stand.Y));
+            return enemy;
         }
 
         [TestCase("OakHaftComponent", false)]
@@ -412,6 +413,27 @@ namespace CavesOfOoo.Tests
                 .Single(section => section.Heading == "Needs repair").Text;
             Assert.That(warning, Does.Contain("cloak").IgnoreCase.And.Contain("oak haft").IgnoreCase
                 .And.Contain("field haft").IgnoreCase);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void RepairedClothExplainsTheSameSafetyRadiusAsAFireWithoutRevealingAnUnseenTruce(bool visible)
+        {
+            var pole = EnterPlace();
+            Site.Stage = RepairStage.StableRepair;
+            Injure();
+            var enemy = BringDanger(pole);
+            enemy.AddPart(new RenderPart { DisplayName = "red glider", Visible = true });
+            Zone.GetEntityCell(enemy).Explored = true;
+            Zone.GetEntityCell(enemy).IsVisible = visible;
+            enemy.GetPart<BrainPart>().PushGoal(new NoFightGoal(50) { BreakOnDamage = true });
+            var why = PoleMenu(pole).Single(row => row.IsDisabled
+                && row.Display.StartsWith("rest", StringComparison.OrdinalIgnoreCase)).DisabledReason;
+            StringAssert.Contains(RestSystem.HostileScanRadius + " cells", why);
+            Assert.AreEqual(visible, why.Contains("Calm"));
+            Assert.AreEqual(visible, why.Contains("red glider"));
+            Assert.True(Zone.RemoveEntity(enemy));
+            Assert.True(PoleMenu(pole).Any(RestRow));
         }
 
         [TestCase("temporary")]
