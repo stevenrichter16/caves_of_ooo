@@ -219,8 +219,10 @@ namespace CavesOfOoo.Core
             if (!NeedsHatchet) return null;
             if (ParentEntity?.GetPart<DestructiblePart>() is { } structure && (structure.Gone || structure.HP <= 0 || structure.Indestructible))
                 return "This source cannot be cut for timber.";
-            if (ParentEntity?.HasEffect<BurningEffect>() == true || ParentEntity?.GetPart<ThermalPart>()?.IsAflame == true)
+            if (ParentEntity?.HasEffect<BurningEffect>() == true)
                 return "The wood is burning.";
+            if (ParentEntity?.GetPart<ThermalPart>()?.IsAflame == true)
+                return "The wood is too hot to chop. Let it cool.";
             return null;
         }
         ReaderScope IDescribeState.Scope => ReaderScope.Both;

@@ -303,6 +303,27 @@ namespace CavesOfOoo.Tests
                 Does.Not.Contain("spill").IgnoreCase);
         }
 
+        [Test]
+        public void ACharredTreeCanBeTooHotWithoutStillBurning()
+        {
+            Carry("Hatchet");
+            var tree = Place("Tree", 11, 10);
+            Zone.GetEntityCell(tree).IsVisible = Zone.GetEntityCell(tree).Explored = true;
+            InventoryAction Chop() => Actions(tree).Single(row => row.Name == "Harvest");
+            var heat = tree.GetPart<ThermalPart>();
+            Assert.True(tree.ApplyEffect(new BurningEffect()));
+            StringAssert.Contains("burning", Chop().DisabledReason);
+            tree.RemoveEffect<BurningEffect>();
+            if (!tree.HasEffect<CharredEffect>()) Assert.True(tree.ApplyEffect(new CharredEffect()));
+            heat.Temperature = heat.FlameTemperature + 1;
+            Assert.False(tree.HasEffect<BurningEffect>());
+            Assert.That(Chop().DisabledReason, Does.Contain("hot").And.Not.Contain("burning"));
+            MaterialSimSystem.TickMaterialEntities(Zone);
+            Assert.Less(heat.Temperature, heat.FlameTemperature);
+            Assert.True(tree.HasEffect<CharredEffect>());
+            Assert.False(Chop().IsDisabled);
+        }
+
         [TestCase("hidden")] [TestCase("unexplored")] [TestCase("far")] [TestCase("spent")]
         [TestCase("burning")] [TestCase("broken tool")] [TestCase("stacked tool")] [TestCase("chest")]
         [TestCase("invisible")] [TestCase("gone")] [TestCase("bad yield")]
