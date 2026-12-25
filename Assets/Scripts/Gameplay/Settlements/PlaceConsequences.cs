@@ -287,30 +287,37 @@ namespace CavesOfOoo.Core
             return found;
         }
 
-        /// <summary>What a resident of this zone's place would say now: the first holding
-        /// condition's own remark, else news heard from another place; null if nothing.</summary>
-        public static string LineFor(string zoneId, int pick = 0)
+        const string LastRemark = "AmbientLastPlaceRemark";
+
+        /// <summary>Locally earned remarks first, then news explicitly sent here.
+        /// Each distinct line can be picked while its condition holds.</summary>
+        public static string LineFor(string zoneId, int pick = 0) => ChooseLine(zoneId, pick, null);
+
+        static string ChooseLine(string zoneId, int pick, string previous)
         {
             string place = PlaceSiteCatalog.PlaceAt(zoneId);
-            if (place == null) return null;
-            foreach (var c in PlaceConditionCatalog.All)
-                if (c.Place == place && c.Remarks != null && c.Remarks.Count > 0 && Holds(zoneId, c.Condition))
-                    return c.Remarks[Math.Abs(pick) % c.Remarks.Count];
-            // News heard from elsewhere: every holding piece takes its turn (two passes, no allocation).
-            int heard = 0;
-            foreach (var c in PlaceConditionCatalog.All) if (IsHeardHere(c, place)) heard++;
-            if (heard == 0) return null;
-            int want = Math.Abs(pick) % heard;
-            foreach (var c in PlaceConditionCatalog.All)
-                if (IsHeardHere(c, place) && want-- == 0) return c.Heard;
-            return null;
-        }
+            var towns = SettlementManager.Current;
+            if (place == null || towns == null) return null;
+            List<string> lines = null;
+            void Offer(string line)
+            {
+                if (string.IsNullOrWhiteSpace(line)) return;
+                lines ??= new List<string>();
+                if (!lines.Contains(line)) lines.Add(line);
+            }
 
-        static bool IsHeardHere(PlaceConditionData c, string place)
-        {
-            if (c.HeardIn == null || !c.HeardIn.Contains(place) || string.IsNullOrEmpty(c.Heard)) return false;
-            string there = ZoneOf(c.Place);
-            return there != null && Holds(there, c.Condition);
+            // Reading a rumour must not create or upgrade a settlement.
+            foreach (var c in PlaceConditionCatalog.All)
+                if (c.Place == place && c.Remarks != null && towns.HasExistingCondition(zoneId, c.Condition))
+                    foreach (var line in c.Remarks) Offer(line);
+            foreach (var c in PlaceConditionCatalog.All)
+                if (c.HeardIn != null && c.HeardIn.Contains(place)
+                    && towns.HasExistingCondition(ZoneOf(c.Place), c.Condition))
+                    Offer(c.Heard);
+
+            if (lines == null) return null;
+            if (lines.Count > 1 && previous != null) lines.Remove(previous);
+            return lines[(int)(Math.Abs((long)pick) % lines.Count)];
         }
 
         /// <summary>An ambient remark by a resident near the player (called after
@@ -321,7 +328,8 @@ namespace CavesOfOoo.Core
             int turn = player.GetIntProperty(WorldAmbience.TurnProperty);
             if (!force && (!WorldAmbience.IsPresentPlayer(player, zone) || !WorldAmbience.MayEmit(player)
                 || turn < 0 || Hash(zone.ZoneID + ":place:" + turn) % 100 >= ChancePercent)) return false;
-            string line = LineFor(zone.ZoneID, (int)(Hash(zone.ZoneID + ":line:" + turn) & 0x7fff));
+            string line = ChooseLine(zone.ZoneID, (int)(Hash(zone.ZoneID + ":line:" + turn) & 0x7fff),
+                player.GetProperty(LastRemark));
             if (line == null) return false;
             Entity speaker = null; int best = int.MaxValue;
             foreach (var e in zone.GetAllEntities())
@@ -334,7 +342,11 @@ namespace CavesOfOoo.Core
                 if (d <= Radius && d < best) { best = d; speaker = e; }
             }
             if (speaker == null) return false;
-            if (!force) WorldAmbience.MarkEmission(player);
+            if (!force)
+            {
+                WorldAmbience.MarkEmission(player);
+                player.Properties[LastRemark] = line;
+            }
             Diag.Record("event", "PlaceRemark", actor: speaker, target: player, payload: new { zone = zone.ZoneID, line });
             MessageLog.Add(speaker.GetDisplayName() + " says, \"" + line + "\"");
             return true;
