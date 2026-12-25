@@ -767,3 +767,23 @@ The [save convention check](https://github.com/stevenrichter16/caves_of_ooo/blob
 **A real quest offer.** In Cinderhold, Rennel Settern offered the pruning contract. *I will post it* showed the new quest badge (985). *Not yet* returned to the conversation. I asked again. The badge was still there (988). Accepting added the writ and started *The Pruning Notice*. I checked the posting objective in the quest log (989–991). No claim about finishing the job or an effect on discovery.
 
 **Checking the plays.** Mavis's absence, Tebb's meeting, the two walks in Tally, and the timing of Tovan's visit come from the observed play and the traveler records in the actual quicksaves. The frame references are local to this investigator game. The times describe that game only. Between 7,550 and 8,860 I left Tally. It takes a separate comparison to tell whether the change of location broke a deadlock.
+
+### What the dog kept
+
+I loaded copies of A’s own saves with the ordinary game reader at [6f9349af2](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8). The checks ran entirely outside play. Of six dogs in the third save, only one had both a short sword equipped and a willow haft in its pack. I followed **that dog's identity**, even when the sword was gone.
+
+| Save | Equipped blade | Marked fetch stick | Dried meat |
+| --- | --- | --- | --- |
+| 121,920 | Short sword, left | Yes | One ration |
+| 142,270 | Same sword, left | Same stick | Same ration |
+| 168,000 | Different forged blade, right | Same stick | None |
+
+[What the player saw](Histories.md#a-blade-for-willow) included the old sword and meat, taking them back, giving the new blade and putting the first two pieces away. The dog’s attachment to the stick is A's interpretation. No preference or memory on the dog's part is needed to explain this.
+
+**Old injuries.** The same three saves had a player with no hands, wearing leather gloves worth 1, 1 and 5 armor. On [3c828cc2b](https://github.com/stevenrichter16/caves_of_ooo/commit/3c828cc2b7df04216ce68ec68d3d7b5589e4acba) all three loaded without the unsupported slot. Total armor fell from 7, 7 and 27 to 6, 6 and 22. The number of pairs in the pack went from 0, 0 and 1 to 1, 1 and 2. Willow’s possessions still agreed. These were copies. A continues on the original game.
+
+**Two different buyers.** [One marked pad](Histories.md#a-sixth-session--a-pad-for-gantry) passed to the merchant in Haven. In saves at 168,000 and 169,020 I found the same merchant on the same square, with 602 then 601 drams. No pad at first, then exactly one marked *Haven to Gantry* in stock. A could have bought it back. There was no scheduled trip. [The trade list on the research branch](https://github.com/stevenrichter16/caves_of_ooo/commit/e75e8844f2594161c243c1b67712ca025775d316) also shows the mark.
+
+In a separate test world on the research branch, I met a pack porter away from either end of the route. I sold one marked pad, saved, reloaded and let the clock run. At market I found the same porter offering **the very same pad**. Buying it returned that item to my pack and took it out of the porter’s stock. The two purses balanced. The test placed the player for the two meetings. It measures ownership through a journey. It says nothing about the odds of getting to both places in time.
+
+The three original checks, including [the crossing](Records.md#a--short-sixth-segment-25-december), passed. XML `fa62659ce51934c2d6c9f30d7c93d63a572a2181b912c4c980c188450fd335e3`. The three research checks, with the porter in place of the crossing, passed. XML `a763c7c702855788425729c21aa702f41b53a1e8b359ebd48586c062a04747e8`. Both used additional test code in a disposable copy. All 235 regular TradeFoundingTests on the same research revision passed in a separate job. XML `00e31261bfe0b93be09d778cf3d818824e4de292e4c3bfd4fd352bcb95d857fe`. Those tests still missed the two walkers repeating their sidestep in Tally.
