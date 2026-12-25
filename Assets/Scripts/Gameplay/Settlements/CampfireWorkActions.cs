@@ -8,7 +8,7 @@ namespace CavesOfOoo.Core
         const string DryPrefix = "DryGear|";
         internal const string FeedFullCommand = "FeedCookingFireFull", StokeCommand = "StokeCookingFire";
         internal static bool IsCommand(string command) => command == "FeedCookingFire" || command == "RelightCookingFire" || command == FeedFullCommand || command == StokeCommand
-            || command?.StartsWith(DryPrefix, StringComparison.Ordinal) == true || FishBladeActions.IsThawCommand(command);
+            || command?.StartsWith(DryPrefix, StringComparison.Ordinal) == true || FishBladeActions.IsThawCommand(command) || ClearsFieldFire(command);
         static bool HearthInReach(Entity actor, CampfirePart fire, Zone zone)
         {
             var owner = fire?.ParentEntity;
@@ -183,6 +183,57 @@ namespace CavesOfOoo.Core
             return parts.Count == 0 ? null : "Here you can: " + string.Join(", ", parts) + ".";
         }
 
+        internal static bool ClearsFieldFire(string command)
+            => command?.StartsWith("ClearFieldFire|", StringComparison.Ordinal) == true;
+
+        // Only the free field fire. Leave permanent hearths, portable kits and
+        // any remaining heat or fuel in the world. Keep the ground underneath.
+        static string ClearOffer(Entity actor, CampfirePart fire, Zone zone)
+        {
+            var owner = fire.ParentEntity;
+            if (owner?.BlueprintName != "FieldCampfire" || !actor.HasTag("Player")
+                || !ReadyToFeed(actor, fire, zone, out var fuel) || fuel.FuelMass != 0
+                || owner.HasPart<InstallationMarkerPart>() || owner.HasPart<ContainerPart>()
+                || owner.HasPart<SpatialFootprintPart>() || owner.HasPart<InstallablePart>()
+                || owner.HasEffect<BurningEffect>() || owner.HasEffect<FrozenEffect>()
+                || owner.HasEffect<ElectrifiedEffect>() || owner.GetPart<LightSourcePart>()?.Enabled != false)
+                return null;
+            var heat = owner.GetPart<ThermalPart>();
+            var origin = zone.GetEntityCell(actor);
+            var site = zone.GetEntityCell(owner);
+            if (heat.IsAflame || heat.Temperature != heat.AmbientTemperature
+                || heat.Temperature >= CookingService.MinimumFiniteCookingTemperature
+                || zone.GetCell(site.X, site.Y) != site || zone.LevelOf(actor) != WalkLevel.Ground
+                || !WorldResourceActions.DisclosedGroundOccupant(owner, zone, site)) return null;
+            return $"ClearFieldFire|{zone.ZoneID}|{actor.ID}|{origin.X},{origin.Y}|{site.X},{site.Y}|{owner.ID}";
+        }
+
+        static bool Clear(Entity actor, CampfirePart fire, Zone zone, string command, InventoryTransaction tx)
+        {
+            if (ClearOffer(actor, fire, zone) != command) return false;
+            var owner = fire.ParentEntity;
+            var site = zone.GetEntityCell(owner);
+            bool removed = false;
+            // A veto or a late addition of fuel must leave the fire untouched.
+            bool Current() => fire.ParentEntity == owner && zone.GetEntityCell(owner) == site
+                && ClearOffer(actor, fire, zone) == command;
+            tx.BeforeCommit(Current);
+            tx.ApplyAtCommit(() =>
+            {
+                if (!Current() || !(removed = zone.RemoveEntity(owner)))
+                    throw new InvalidOperationException("The campfire changed before it could be cleared.");
+            }, () =>
+            {
+                if (removed && owner.SpatialZone == null) zone.AddEntity(owner, site.X, site.Y);
+            });
+            tx.AfterCommit(() =>
+            {
+                ZoneRenderHooks.MarkCellDirty(site, "FieldFireCleared");
+                MessageLog.Add("You clear away the empty campfire.");
+            });
+            return true;
+        }
+
         internal static void AddActions(Entity actor, CampfirePart fire, Zone zone, InventoryActionList actions)
         {
             if (actions == null) return;
@@ -203,6 +254,9 @@ namespace CavesOfOoo.Core
                 actions.AddDisabled("ThawFishBlade", "thaw frozen cutlass perch", "no_work_heat",
                     "Thawing needs real heat. Try hot coals or a working oven. You can keep the blade in hand.", '\0', 17);
             if (!Source(actor, fire, zone) || !Fuel(fire, out var fuel)) return;
+            if (ClearOffer(actor, fire, zone) is string clear)
+                actions.AddActionWithHint("ClearFieldFire", "clear away empty campfire", clear,
+                    "Leave the ground clear. No materials are returned.", '\0', 1, time: ActionTime.OneAction);
             int feedN = FeedCount(fuel, TimberCarried(actor));
             if (feedN >= 1)
             {
@@ -295,7 +349,11 @@ namespace CavesOfOoo.Core
                 var owner = fire.ParentEntity;
                 if (!tx.TryClaim(actor, actor, command) || !tx.TryClaim(owner, actor, command)) return false;
                 if (needsHeat) tx.BeforeCommit(() => WorkHeat(actor, fire, zone));
-                if (FishBladeActions.IsThawCommand(command))
+                if (ClearsFieldFire(command))
+                {
+                    if (!Clear(actor, fire, zone, command, tx)) return false;
+                }
+                else if (FishBladeActions.IsThawCommand(command))
                 {
                     var fields = command.Split('|'); if (fields.Length != 2) return WorldResourceActions.Reject(actor, owner, command, "malformed_selection");
                     var blade = FishBladeActions.ExactBlade(actor, fields[1]);

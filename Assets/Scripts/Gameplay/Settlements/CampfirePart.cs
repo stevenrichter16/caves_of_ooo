@@ -13,7 +13,8 @@ namespace CavesOfOoo.Core
         public override string Name => "Campfire";
         public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<CampfirePart>() == this
             && (PortableKindling.OwnsReceipt(ParentEntity, command)
-                || FiniteCooking && (ReagentFireFuel.IsCommand(command) || StoredTimberFeed.IsCommand(command) || LiquidHearthFuel.IsCommand(command)));
+                || FiniteCooking && (CampfireWorkActions.ClearsFieldFire(command) || ReagentFireFuel.IsCommand(command)
+                    || StoredTimberFeed.IsCommand(command) || LiquidHearthFuel.IsCommand(command)));
 
         // "What can I do here?": what the fire's rows would offer whoever is looking, in both examine readers.
         public ReaderScope Scope => ReaderScope.Both;

@@ -131,6 +131,146 @@ namespace CavesOfOoo.Tests
             finally { Object.DestroyImmediate(host); }
         }
 
+        [Test]
+        public void ClearFieldFireFromInteractPaysOnceAndTheOlderMenuCannotRemoveItsReplacement()
+        {
+            var ground = Place("Grass");
+            var cell = Zone.GetEntityCell(ground);
+            cell.Explored = cell.IsVisible = true;
+            var host = new GameObject("clear fire input");
+            try
+            {
+                var input = host.AddComponent<InputHandler>();
+                input.PlayerEntity = Actor;
+                input.CurrentZone = Zone;
+                input.EntityFactory = Factory;
+                input.TurnManager = Clock;
+                Clock.AddEntity(Actor);
+                Assert.AreSame(Actor, Clock.ProcessUntilPlayerTurn());
+                var select = typeof(InputHandler).GetMethod("ExecuteWorldActionSelection",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+                void Choose(Entity target, InventoryAction row)
+                    => select.Invoke(input, new object[] { row, target, cell, false });
+                var build = WorldMenuLayout.Target(ground, cell, Actor).Single(a => a.Command == "BuildCampfire");
+                int start = Clock.TickCount;
+                Choose(ground, build);
+                var first = cell.Objects.Single(e => e.BlueprintName == "FieldCampfire");
+                int built = Clock.TickCount;
+                Assert.Greater(built, start);
+                var clear = WorldMenuLayout.Target(first, cell, Actor).Single(a => a.Name == "ClearFieldFire");
+                Choose(first, clear);
+                Assert.AreEqual(built - start, Clock.TickCount - built);
+                CollectionAssert.DoesNotContain(cell.Objects, first);
+                Choose(ground, WorldMenuLayout.Target(ground, cell, Actor).Single(a => a.Command == "BuildCampfire"));
+                var next = cell.Objects.Single(e => e.BlueprintName == "FieldCampfire");
+                int rebuilt = Clock.TickCount;
+                Choose(next, clear);
+                Assert.AreEqual(rebuilt, Clock.TickCount);
+                CollectionAssert.Contains(cell.Objects, next);
+            }
+            finally { Object.DestroyImmediate(host); }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ClearFieldFireLeavesItsGroundAndOtherOccupantsAlone(bool afterReload)
+        {
+            var ice = Place("IceSheet");
+            var cell = Zone.GetEntityCell(ice);
+            cell.IsVisible = cell.Explored = true;
+            var fire = Factory.CreateEntity("FieldCampfire");
+            if (afterReload)
+            {
+                using var save = new MemoryStream();
+                var writer = new SaveWriter(save);
+                writer.WriteEntityReference(fire);
+                writer.WriteQueuedEntityBodies();
+                save.Position = 0;
+                var reader = new SaveReader(save, Factory);
+                fire = reader.ReadEntityReference();
+                reader.ReadEntityBodies();
+            }
+            Assert.True(Zone.AddEntity(fire, 11, 10));
+            var row = WorldMenuLayout.Target(fire, cell, Actor).Single(a => a.Name == "ClearFieldFire");
+            Assert.AreEqual(ActionTime.OneAction, row.Time);
+            StringAssert.Contains("empty campfire", row.Display);
+            var carried = Pack.Objects.ToArray();
+            if (afterReload) Assert.True(Zone.MoveEntity(Actor, 11, 10));
+            if (afterReload) Assert.False(Act(fire, row.Command), "The old offer was made from the next square.");
+            row = WorldMenuLayout.Target(fire, cell, Actor).Single(a => a.Name == "ClearFieldFire");
+            Assert.True(Act(fire, row.Command));
+            Assert.IsNull(Zone.GetEntityCell(fire));
+            Assert.AreSame(cell, Zone.GetEntityCell(ice));
+            Assert.AreSame(Zone.GetCell(afterReload ? 11 : 10, 10), Zone.GetEntityCell(Actor));
+            CollectionAssert.AreEqual(carried, Pack.Objects);
+            StringAssert.Contains("clear away the empty campfire", MessageLog.GetLast());
+            Assert.False(Act(fire, row.Command));
+            if (!afterReload) Assert.True(WorldMenuLayout.Target(ice, cell, Actor).Any(a => a.Command == "BuildCampfire"));
+        }
+
+        public sealed class LastMinuteTimber : Part
+        {
+            public FuelPart Fuel;
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == "AfterInventoryAction") Fuel.FuelMass = 10;
+                return true;
+            }
+        }
+
+        [TestCase("fed")] [TestCase("warm")] [TestCase("hidden")] [TestCase("changed")]
+        [TestCase("moved")] [TestCase("veto")] [TestCase("paid late")] [TestCase("burning")]
+        [TestCase("frozen")] [TestCase("charged")] [TestCase("stored")]
+        public void ClearFieldFireRequiresTheSameColdEmptyVisibleTarget(string reason)
+        {
+            var fire = Place("FieldCampfire");
+            var site = Zone.GetEntityCell(fire);
+            site.IsVisible = site.Explored = true;
+            var row = CellMenu(11, 10).Single(a => a.Name == "ClearFieldFire");
+            var fuel = fire.GetPart<FuelPart>();
+            switch (reason)
+            {
+                case "fed": fuel.FuelMass = .5f; break;
+                case "warm": fire.GetPart<ThermalPart>().Temperature = 100; break;
+                case "hidden": fire.GetPart<RenderPart>().Visible = false; break;
+                case "changed":
+                    Assert.True(Zone.RemoveEntity(fire));
+                    fire = Place("FieldCampfire");
+                    break;
+                case "moved":
+                    Zone.GetCell(10, 11).IsVisible = Zone.GetCell(10, 11).Explored = true;
+                    Assert.True(Zone.MoveEntity(fire, 10, 11)); break;
+                case "veto": FailAfter(); break;
+                case "paid late": Actor.AddPart(new LastMinuteTimber { Fuel = fuel }); break;
+                case "burning": Assert.True(fire.ForceApplyEffect(new BurningEffect(), null, Zone)); break;
+                case "frozen": Assert.True(fire.ForceApplyEffect(new FrozenEffect(), null, Zone)); break;
+                case "charged":
+                    // The ordinary fire is not a conductor. Even a conductive
+                    // variant must keep its charge until it dissipates.
+                    Assert.False(fire.ForceApplyEffect(new ElectrifiedEffect(), null, Zone));
+                    fire.GetPart<MaterialPart>().MaterialTags.Add("Metal");
+                    Assert.True(fire.ForceApplyEffect(new ElectrifiedEffect(), null, Zone)); break;
+                case "stored": fire.AddPart(new ContainerPart()); break;
+            }
+            Assert.False(Act(fire, row.Command));
+            Assert.NotNull(Zone.GetEntityCell(fire));
+            Assert.AreEqual(1, Count("FieldCampfire"));
+            if (reason == "paid late") Assert.AreEqual(10, fuel.FuelMass);
+            if (reason != "changed" && reason != "moved" && reason != "veto")
+                Assert.False(Actions(fire).Any(a => a.Name == "ClearFieldFire"));
+            StringAssert.DoesNotContain("clear away the empty campfire", string.Join(" ", MessageLog.GetRecent(8)));
+        }
+
+        [TestCase("Campfire")] [TestCase("SpreadCookingCoals")] [TestCase("CampHearth")]
+        public void ClearFieldFireNeverOffersToRemoveAPublicFireOrPortableHearth(string id)
+        {
+            var other = id == "CampHearth" ? Hearth(0, 25) : Place(id);
+            var site = Zone.GetEntityCell(other);
+            site.IsVisible = site.Explored = true;
+            if (other.GetPart<FuelPart>() is { } fuel) fuel.FuelMass = 0;
+            Assert.False(Actions(other).Any(a => a.Name == "ClearFieldFire"));
+        }
+
         [TestCase("make_tonic_flask", "TonicFlask", 1, 4)]
         [TestCase("make_clay_flask", "ClayFlask", 2, 12)]
         public void FireClayMakesAnEmptyLiquidVesselAtAForge(string recipe, string output, int cost, int capacity)
