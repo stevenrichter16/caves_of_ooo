@@ -16,6 +16,7 @@ namespace CavesOfOoo.Core
         public const int BodyX = 58;
         public const int RootWallX = 65;
         private const int MainX = 29;
+        internal const int PlaqueX = MainX, PlaqueY = 4;
         private const int MainY = 12;
         private static readonly (int x, int y)[] Neighbors = { (0, -1), (0, 1), (-1, 0), (1, 0) };
         private static readonly string[] Required = { "TheRooted", "FoundingPlume", "FoundingListener",
@@ -96,7 +97,7 @@ namespace CavesOfOoo.Core
                 PlaceIfClear(zone, factory, "NicheHome", x, 2 * MainY - top, requireWall: true);
             }
             PlaceIfClear(zone, factory, "PlaqueWall", 28, 4);
-            PlaceIfClear(zone, factory, "PlaqueOldest", 29, 4);
+            PlaceIfClear(zone, factory, "PlaqueOldest", PlaqueX, PlaqueY);
             PlaceIfClear(zone, factory, "BeetleJar", 34, 8);
             PlaceIfClear(zone, factory, "BeetleJar", 34, 16);
             bool listener = PlaceIfClear(zone, factory, "FoundingListener", 36, MainTop(36), requireWall: true);

@@ -127,6 +127,84 @@ namespace CavesOfOoo.Tests
             var floor = manager.GetZone("Overworld.4.6.2");
             Assert.AreEqual(1, floor.GetAllEntities().Count(e => e.BlueprintName == "TheRooted"));
         }
+        [Test]
+        public void ThePaleChipRemainsUnderTheLastLetterOfThisRowAlone()
+        {
+            const string id = "Overworld.4.6.2";
+            var previous = SettlementRuntime.ActiveZone;
+            var oldTurns = TurnManager.Active;
+            try
+            {
+                var manager = new OverworldZoneManager(_factory, 64);
+                var zone = manager.GetZone(id);
+                var tender = zone.GetAllEntities().Single(e => e.BlueprintName == "FoundingPlaqueTender");
+                var plaque = zone.GetAllEntities().Single(e => e.BlueprintName == "PlaqueOldest");
+                var player = Actor(zone);
+                player.AddPart(new InventoryPart { MaxWeight = 100 });
+                Assert.True(zone.MoveEntity(player, 29, 5));
+                var turns = TurnManager.Active;
+                manager.SetActiveZone(zone);
+                SettlementRuntime.ActiveZone = zone;
+
+                void Check(Entity item, Entity reader, bool braced)
+                {
+                    var room = item.SpatialZone;
+                    var cell = room.GetEntityCell(item);
+                    cell.Explored = cell.IsVisible = true;
+                    var inspect = item.GetPart<ExaminablePart>();
+                    string original = inspect.Text;
+                    var document = ExamineDocumentBuilder.BuildWorld(item, room, cell, reader);
+                    Assert.NotNull(document);
+                    foreach (string text in new[] { inspect.BuildWorldExamineLine(room, cell, reader), document.ToPlainText() })
+                    {
+                        Assert.That(text, Does.Contain("worn beyond the alphabet"));
+                        Assert.AreEqual(braced, text.Contains("pale chip of tepuibone"), text);
+                    }
+                    Assert.AreEqual(original, inspect.Text);
+                    cell.IsVisible = false;
+                    Assert.IsNull(ExamineDocumentBuilder.BuildWorld(item, room, cell, reader));
+                    cell.IsVisible = true;
+                }
+
+                Check(plaque, player, false);
+                Assert.False(FoundingTrustService.TryOffer(player, tender));
+                Check(plaque, player, false);
+                var stone = _factory.CreateEntity("Tepuibone");
+                stone.GetPart<StackerPart>().StackCount = 2;
+                Assert.True(player.GetPart<InventoryPart>().AddObject(stone));
+                Assert.True(FoundingTrustService.TryOffer(player, tender));
+                Check(plaque, player, true);
+                Assert.False(FoundingTrustService.TryOffer(player, tender));
+                Assert.AreEqual(1, stone.GetPart<StackerPart>().StackCount);
+
+                var other = _factory.CreateEntity("PlaqueOldest");
+                Assert.True(zone.AddEntity(other, 27, 4));
+                Check(other, player, false);
+                Assert.True(zone.RemoveEntity(other));
+
+                var world = new Entity();
+                world.AddPart(NarrativeStatePart.Current);
+                var state = GameSessionState.Capture("founding-chip", "test", manager, turns, player, world: world);
+                using var bytes = new MemoryStream();
+                state.Save(new SaveWriter(bytes));
+                bytes.Position = 0;
+                var loaded = GameSessionState.Load(new SaveReader(bytes, _factory));
+                var floor = loaded.ZoneManager.GetZone(id);
+                var saved = floor.GetAllEntities().Single(e => e.BlueprintName == "PlaqueOldest");
+                SettlementRuntime.ActiveZone = floor;
+                NarrativeStatePart.Current = loaded.World.GetPart<NarrativeStatePart>();
+                Check(saved, loaded.Player, true);
+                Check(plaque, player, false);
+                loaded.ZoneManager.WorldMap.GetPOI(4, 6).Profile = "AnotherVillage";
+                Check(saved, loaded.Player, false);
+            }
+            finally
+            {
+                SettlementRuntime.ActiveZone = previous;
+                typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null, oldTurns);
+            }
+        }
+
         [TestCase(false)] [TestCase(true)]
         public void Adversarial_SaveBeforeOrAfterFloorAuthoringPreservesPlayerChanges(bool authored)
         {

@@ -83,6 +83,8 @@ namespace CavesOfOoo.Core
         public string GetDescriptionText()
         {
             var owner = ParentEntity;
+            if (FoundingTrustService.ShowsBrace(owner) && owner.GetPart<ExaminablePart>() == this)
+                return Text + " A pale chip of tepuibone braces the corner under the last letter.";
             // Old saves retain the tray's original instructions even after permission.
             // The viewer's claim supplies the current warning, if any.
             if (owner?.BlueprintName == "ConnectedReserveTray" && owner.GetPart<ExaminablePart>() == this

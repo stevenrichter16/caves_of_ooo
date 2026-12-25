@@ -10,6 +10,15 @@ namespace CavesOfOoo.Core
         public const string OfferedFact = "FoundingStoneOffered";
         public const int ReputationReward = PlayerReputation.LIKED_THRESHOLD;
 
+        // PlaqueOldest also occurs in other settlements. The founding service
+        // belongs only to the authored row in the current, visible chamber.
+        internal static bool ShowsBrace(Entity plaque)
+            => plaque?.BlueprintName == "PlaqueOldest" && plaque.SpatialZone is { ZoneID: "Overworld.4.6.2" } zone
+                && zone == SettlementRuntime.ActiveZone && AreaCompositionScope.Allows(zone)
+                && zone.GetEntityCell(plaque) is { X: FoundingVillageBuilder.PlaqueX, Y: FoundingVillageBuilder.PlaqueY, IsVisible: true }
+                && plaque.GetPart<RenderPart>()?.Visible == true
+                && NarrativeStatePart.Current?.GetFact(OfferedFact) == 1;
+
         /// <summary>Shared, side-effect-free permission for the dialogue row
         /// and execution. Guest safety does not manufacture the tender's consent.</summary>
         public static bool CanOffer(Entity player, Entity tender) => RejectionReason(player, tender) == null;
