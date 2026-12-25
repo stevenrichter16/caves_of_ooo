@@ -397,6 +397,45 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(1, Worker.GetPart<JourneyPart>().Cursor);
         }
 
+        [TestCase("RoastedCutlassPerch", "roasted cutlass perch")]
+        [TestCase("FieldMeal", "wrapped field meal [Orven's Last Road Supper]")]
+        public void TheThreeMealPricesRemainDistinctOnTheBoxMenu(string kind, string name)
+        {
+            Begin();
+            var meal = Supply(kind);
+            if (kind == "FieldMeal")
+            {
+                const string mark = "Orven's Last Road Supper";
+                Assert.AreEqual(StorageLabels.MaxTextLength, mark.Length);
+                meal.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = mark });
+            }
+            // The tile menu reserves two columns outside the frame and seven for its key and borders.
+            const int room = CavesOfOoo.Rendering.CenteredPopupLayout.GridWidth - 2 - 7;
+            InventoryAction[] Choices(string verb) => WorldMenuLayout.Target(box, Zone.GetEntityCell(box), Player)
+                .Where(a => a.Command?.StartsWith($"Roadside|{box.ID}|Meal|{verb}|", StringComparison.Ordinal) == true).ToArray();
+            var choices = Choices("offer");
+            Assert.AreEqual(3, choices.Length);
+            foreach (var cost in new[] { (0, "free"), (1, "1 dram"), (4, "4 drams") })
+            {
+                var row = choices.Single(a => a.Command.Contains($"|offer|{cost.Item1}|"));
+                Assert.That(row.Display, Does.Contain(name).And.Contain(cost.Item2));
+                Assert.LessOrEqual(row.Display.Length, room, row.Display);
+                Assert.That(row.Hint, Does.Contain("injured").And.Contain("beside"));
+            }
+            var gift = choices.Single(a => a.Display.Contains("free"));
+            Assert.True(InventorySystem.PerformAction(Player, gift.Via ?? box, gift.Command, Zone));
+            Assert.AreSame(meal, Grant("Meal").Stock);
+            Assert.Zero(Grant("Meal").Fee);
+            Resume();
+            var cell = Zone.GetEntityCell(box);
+            cell.Explored = cell.IsVisible = true;
+            var stop = Choices("cancel").Single();
+            Assert.That(stop.Display, Does.Contain(name));
+            Assert.LessOrEqual(stop.Display.Length, room);
+            Assert.True(InventorySystem.PerformAction(Player, stop.Via ?? box, stop.Command, Zone));
+            Assert.AreEqual(3, Choices("offer").Length);
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public void AFieldMealAndOrdinaryFoodHaveSeparateOffersButOnlyOneGuest(bool parcelFirst)
