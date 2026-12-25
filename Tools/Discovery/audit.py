@@ -138,7 +138,10 @@ def audit(path):
           and source['prepared_by'] == operator['scripts']['prepare.py'], 'changed interface')
     original = {'play.py', 'prepare.py', 'serve.py'}
     scripts = set(operator['scripts'])
-    check(scripts == original or scripts == original | {'clone_images.py'}, 'unknown collector')
+    clones = original | {'clone_images.py'}
+    check(scripts in (original, clones, clones | {'incoming.py'}), 'unknown collector')
+    incoming = 'incoming.py' in scripts
+    before_clones = []
     for name in scripts:
         check(s.file_hash(Path(__file__).with_name(name)) == operator['scripts'][name],
               'run audit alongside the original campaign scripts')
@@ -181,6 +184,10 @@ def audit(path):
                   and press['before']['sha256'] == consumption['before']
                   and s.file_hash(directory / f'before.{number}.png') == consumption['before'],
                   'native key or before image mismatch')
+            if incoming and consumption['before'] == prior['sha256']:
+                check(not (directory / f'before.{number}.png').samefile(directory / f'{number-1}.png'),
+                      'linked input capture')
+                before_clones.append(number)
             advanced += row['game'] == prior['game'] and row['tick'] > prior['tick']
         done = events[-1]
         raw, view = done['frame'], done['view']
@@ -201,6 +208,9 @@ def audit(path):
             check(identity(row) == identity(prior), 'shutdown mutated state')
         prior = row
     check(next(log, None) is None and next(history, None) is None, 'extra delivery')
+    if incoming:
+        check(closed['before_clones'] == before_clones and not any(directory.glob('.staging-*')),
+              'incomplete input publication')
     save = closed['save']
     if save is not None:
         check(save['state'] == identity(prior) and Path(save['path']) == path / 'snapshot'

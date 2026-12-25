@@ -87,6 +87,115 @@ class BoundaryTests(unittest.TestCase):
                 publish(self.store, src, dst, b'native')
             self.assertEqual(b'native', src.read_bytes())
 
+    def before_batch(self, run, store, *, same=True):
+        from player_sim import transport
+        import io
+        from PIL import Image
+
+        def sample(color):
+            image = io.BytesIO()
+            Image.new("RGB", (3, 2), color).save(image, "PNG")
+            return image.getvalue()
+
+        s = self.store
+        run.joinpath("investigator").mkdir()
+        store.atomic(run / "operator.json", dict(scripts={}))
+        launch = s.uid()
+        native = s.new_dir(run / "investigator" / launch)
+        prior, incoming = native / "1.png", native / "before.2.png"
+        a, b = sample("blue"), sample("blue" if same else "red")
+        s.atomic(prior, a)
+        s.atomic(native / "done.1", dict(batch=1, launch=launch, sha256=s.digest(a)))
+        keys = ["X"]
+        transport.atomic(native / "command.2", dict(batch=2, launch=launch, keys=keys))
+        s.atomic(incoming, b)
+        record = dict(launch=launch, batch=2, keys=keys, tick=10, ui="Normal",
+                      pressed=True, released=True, queued=2.1, down=2.2, up=2.3,
+                      before=dict(at=2.0, tick=10, ui="Normal", stable=True, sha256=s.digest(b)))
+        s.atomic(native / "input.2", record)
+        return prior, incoming, (native, launch, 2, keys, (3, 2), 1.0, 2.5)
+
+    @unittest.skipUnless(sys.platform == "darwin", "macOS capture staging")
+    def test_before_publication_preserves_both_captures(self):
+        from incoming import enable
+        from player_sim import transport
+        import serve
+        verify = transport.keyboard
+        for same in (True, False):
+            with self.subTest(same=same), tempfile.TemporaryDirectory(dir=self.path) as folder, enable():
+                run = Path(folder)
+                _, _, store = serve.backend(self.path)
+                prior, current, args = self.before_batch(run, store, same=same)
+                original, previous = current.read_bytes(), prior.read_bytes()
+                first, previous_inode = current.stat(), prior.stat().st_ino
+                entry = transport.keyboard(*args)
+                self.assertEqual(entry, self.store.read(current.parent / "input.2"))
+                self.assertEqual(first.st_ino != current.stat().st_ino, same)
+                self.assertEqual(first.st_mtime_ns, current.stat().st_mtime_ns)
+                self.assertEqual(previous_inode, prior.stat().st_ino)
+                self.assertFalse(prior.samefile(current))
+                self.assertEqual(prior.read_bytes(), previous)
+                self.assertEqual(current.read_bytes(), original)
+                self.assertFalse(list(current.parent.glob(".staging-*")))
+                with self.assertRaises(RuntimeError):
+                    transport.keyboard(*args)
+                store.atomic(run / "closed.json", {})
+                self.assertEqual(self.store.read(run / "closed.json")["before_clones"], [2] if same else [])
+                self.assertIn("incoming.py", self.store.read(run / "operator.json")["scripts"])
+                prior.write_bytes(b"altered synthetic source")
+                self.assertEqual(current.read_bytes(), original)
+            self.assertIs(transport.keyboard, verify)
+
+    @unittest.skipUnless(sys.platform == "darwin", "macOS capture staging")
+    def test_incoming_refusal_keeps_original(self):
+        from unittest.mock import patch
+        import incoming
+        import serve
+        from player_sim import transport
+        for mode in ("bad source", "bad capture", "wrong launch", "closed", "readback"):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory(dir=self.path) as folder, incoming.enable():
+                run = Path(folder)
+                _, _, store = serve.backend(self.path)
+                prior, current, args = self.before_batch(run, store)
+                if mode == "bad source":
+                    prior.write_bytes(b"bad")
+                if mode == "bad capture":
+                    current.write_bytes(b"bad")
+                if mode == "wrong launch":
+                    args = (args[0], "b" * 32, *args[2:])
+                if mode == "closed":
+                    store.atomic(run / "closed.json", {})
+                saved = current.read_bytes(), current.stat().st_ino
+                exchange = incoming.exchange
+
+                def fail_readback(a, b):
+                    exchange(a, b)
+                    if b.stat().st_ino != saved[1]:
+                        b.write_bytes(b"simulated staging error")
+
+                with patch.object(incoming, "exchange", fail_readback if mode == "readback" else exchange):
+                    with self.assertRaises(RuntimeError):
+                        transport.keyboard(*args)
+                self.assertEqual((current.read_bytes(), current.stat().st_ino), saved)
+                self.assertEqual(store.batches, [])
+                self.assertEqual(bool(list(current.parent.glob(".staging-*"))), mode == "readback")
+
+    @unittest.skipUnless(sys.platform == "darwin", "macOS capture staging")
+    def test_staging_cannot_reopen_a_recording(self):
+        import incoming
+        import serve
+        with tempfile.TemporaryDirectory(dir=self.path) as folder, incoming.enable():
+            _, _, store = serve.backend(self.path)
+            root = Path(folder)
+            prior = root / "investigator" / "existing"
+            prior.mkdir(parents=True)
+            self.store.atomic(prior / "before.2.png", b"preserved")
+            with self.assertRaises(RuntimeError):
+                store.atomic(root / "operator.json", dict(scripts={}))
+            self.assertIsNone(store.fresh)
+            self.assertFalse((root / "operator.json").exists())
+            self.assertEqual((prior / "before.2.png").read_bytes(), b"preserved")
+
     def test_no_inputs(self):
         self.assertEqual(self.request(), ("look", None, []))
         self.assertEqual(self.request("--last"), ("see", 6, []))
