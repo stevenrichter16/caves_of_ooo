@@ -397,7 +397,77 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(1, Worker.GetPart<JourneyPart>().Cursor);
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void AFieldMealAndOrdinaryFoodHaveSeparateOffersButOnlyOneGuest(bool parcelFirst)
+        {
+            Begin();
+            Worker.GetStat("Hitpoints").BaseValue = 10;
+            Assert.True(Worker.ApplyEffect(new BleedingEffect()));
+            Assert.True(Worker.ApplyEffect(new PoisonedEffect(10, "1d1")));
+            var meat = parcelFirst ? null : Supply("DriedMeat", 2);
+            var parcel = Supply("FieldMeal");
+            parcel.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Seventh Supper" });
+            meat ??= Supply("DriedMeat", 2);
+            var cell = Zone.GetEntityCell(box);
+            var offers = WorldInteractionSystem.GatherCellActions(box, cell, Player)
+                .Where(a => a.Command?.StartsWith($"Roadside|{box.ID}|Meal|offer|1|", StringComparison.Ordinal) == true).ToArray();
+            Assert.AreEqual(2, offers.Length);
+            var regular = offers.Single(a => a.Display.Contains("dried meat"));
+            var selected = offers.Single(a => a.Display.Contains("Seventh Supper"));
+            Assert.That(selected.Hint, Does.Contain("3d4").And.Contain("bleed"));
+            Assert.True(InventorySystem.PerformAction(Player, selected.Via ?? box, selected.Command, Zone));
+            Assert.False(InventorySystem.PerformAction(Player, regular.Via ?? box, regular.Command, Zone));
+            Assert.AreSame(parcel, Grant("Meal").Stock);
+            var kept = meat.ID;
+            Resume();
+            var offer = Grant("Meal");
+            Assert.True(BusinessAction.Try(tx => Visitor.TryStage(offer, tx)));
+            Assert.That(Worker.GetStatValue("Hitpoints"), Is.InRange(13, 22));
+            Assert.False(Worker.HasEffect<BleedingEffect>());
+            Assert.True(Worker.HasEffect<PoisonedEffect>());
+            Assert.AreEqual(7, TradeSystem.GetDrams(Worker));
+            Assert.AreEqual(2, TradeSystem.GetDrams(Player));
+            Assert.False(BusinessAction.Try(tx => Visitor.TryStage(offer, tx)));
+            Resume();
+            var remaining = box.GetPart<ContainerPart>().Contents.Single();
+            Assert.AreEqual(kept, remaining.ID);
+            Assert.AreEqual(2, BarterDeal.Units(remaining));
+            Assert.That(box.GetProperty("RoadsideReceipt"), Does.Contain("Seventh Supper")
+                .And.Contain("wrapped field meal").And.Contain("1 dram"));
+            Assert.False(Worker.HasEffect<BleedingEffect>());
+            Assert.AreEqual(1, Visitor.Purchases);
+        }
+
+        [TestCase("free")]
+        [TestCase("stored")]
+        [TestCase("withdrawn")]
+        [TestCase("healthy")]
+        [TestCase("changed")]
+        public void APassingWorkerNeedsAnOfferedParcelAndAnInjury(string scenario)
+        {
+            Begin();
+            if (scenario != "healthy") Worker.GetStat("Hitpoints").BaseValue = 10;
+            var parcel = Supply("FieldMeal");
+            if (scenario != "stored") Post(Player, box, "Meal", 0);
+            if (scenario == "withdrawn") Post(Player, box, "Meal", -1);
+            if (scenario == "changed")
+            {
+                Assert.True(box.GetPart<ContainerPart>().RemoveItem(parcel));
+                parcel = Supply("FieldMeal");
+            }
+            Away();
+            TurnManager.Active.AdvanceClock(10);
+            bool served = scenario == "free";
+            Assert.AreEqual(served ? 1 : 0, Visitor.Purchases);
+            Assert.AreEqual(!served, box.GetPart<ContainerPart>().Contents.Contains(parcel));
+            Assert.AreEqual(served, !string.IsNullOrEmpty(box.GetProperty("RoadsideReceipt")));
+            if (served) Assert.That(Worker.GetStatValue("Hitpoints"), Is.InRange(13, 22));
+            Assert.AreEqual(1, TradeSystem.GetDrams(Player));
+        }
+
         [TestCase("Meal", "DriedMeat", 1)]
+        [TestCase("Meal", "FieldMeal", 1)]
         [TestCase("Water", "Waterskin", 1)]
         [TestCase("Dressing", "SoddenFieldDressing", 2)]
         [TestCase("Bed", null, 1)]
@@ -435,7 +505,11 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(8 - price, TradeSystem.GetDrams(Worker));
             Assert.AreEqual(1, Visitor.Purchases);
             Assert.False(box.HasPart<RoadsideOfferPart>());
-            if (key == "Meal") Assert.Greater(Worker.GetStatValue("Hitpoints"), 30);
+            if (key == "Meal")
+            {
+                Assert.Greater(Worker.GetStatValue("Hitpoints"), 30);
+                Assert.AreEqual(material != "FieldMeal", Worker.HasEffect<BleedingEffect>());
+            }
             if (key == "Water") Assert.False(Worker.HasEffect<ParchedEffect>());
             if (key == "Dressing") Assert.False(Worker.HasEffect<BleedingEffect>());
             if (key == "Bed") Assert.True(Worker.HasEffect<SittingEffect>());
