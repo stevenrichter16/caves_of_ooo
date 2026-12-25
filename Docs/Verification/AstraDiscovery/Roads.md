@@ -173,3 +173,17 @@ Why had Nell stayed there? The saved schedule showed a missed Tally shipment at 
 * From 15,600 the next Quillhold shipment was also blocked by the resident in Sill. Going east one step earlier and finishing the turn on the other side used the same number of steps. Both ways remain subject to movement checks.
 
 These results argue for allowing a diversion where one was already authorized and a corner can be turned safely. They also explain why a comparison with no visits by the investigator can overstate the reliability of road traffic.
+
+### What moving a corner changed
+
+I compared the same three saved moments of the same journey, each time advancing the game clock to 47,999. I did this once with [the earlier rules](https://github.com/stevenrichter16/caves_of_ooo/commit/f9e4268fe4383a5f463ed4e760f6e4841db85ef8) and again with the adjusted turns. In each cell read the earlier count → the new count. The three Sill lines count accepted orders, including those already completed when saved. The last column counts the exchange carrier’s completed returns.
+
+| Loaded at tick | From Sill to Quillhold | Sill to Tally | Sill to Gantry | Tally to Wellmeet and back |
+| ---: | ---: | ---: | ---: | ---: |
+| 6,280 | 2 → 2 | 0 → 2 | 0 → 2 | 0 → 1 |
+| 12,670 | 1 → 2 | 0 → 1 | 0 → 0 | 0 → 1 |
+| 15,600 | 1 → 2 | 0 → 1 | 0 → 0 | 0 → 1 |
+
+On the first branch from 6,280, the new trip to Tally had 375 positions including both ends. Just one differed. A step to (31,24) instead of (32,23) kept Nell out of sight of the viper on the way back. Two loads reached Tally and one had already gone into use. Further down the network an exchange went ahead as well. On both later branches the walk to Quillhold still took 687 positions. The two steps at the corner of the street changed. The longer journey to Gantry remained unsafe. Cinderhold’s deliveries to Gantry were unchanged and the Marrowstye service still produced no receipts.
+
+A missed trip can affect people who never pass the original obstacle. That gives a player valuable reasons to care about a road. It also makes a road that closes because of a single bystander more costly than it looks. These three comparisons share a history. They do not establish how often a typical player would meet someone, or whether Dessa would have bought her own panel.
