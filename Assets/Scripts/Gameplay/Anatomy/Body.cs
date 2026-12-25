@@ -81,6 +81,32 @@ namespace CavesOfOoo.Core
             }
         }
 
+        // Old saves serialized the native, shared glove slot without a
+        // dependency. Wait for all inventory and equipment links to load.
+        // Leave custom slots, unrelated injuries and other anatomies alone.
+        public override void FinalizeLoad(SaveReader reader)
+        {
+            var slot = _body?.GetPartByType("Handwear");
+            if (slot == null || slot.ParentPart != _body || !slot.Native || slot.Extrinsic
+                || slot.Abstract || slot.Appendage || !slot.Contact || !slot.Plural
+                || slot.Name != "handwear" || slot.Description != "Handwear" || slot.TargetWeight != 5
+                || !string.IsNullOrEmpty(slot.VariantType) || !string.IsNullOrEmpty(slot.SupportsDependent)
+                || !string.IsNullOrEmpty(slot.Manager) || !string.IsNullOrEmpty(slot.DependsOn)
+                || !string.IsNullOrEmpty(slot.RequiresType) || slot.RequiresLaterality != Laterality.ANY)
+                return;
+
+            if (_body.GetPartByType("Hand") == null &&
+                !DismemberedParts.Exists(dp => dp.Part?.GetPartByType("Hand") != null))
+                return;
+
+            slot.RequiresType = "Hand";
+            if (slot.IsUnsupported())
+            {
+                using var quiet = MessageLog.WithoutObserver();
+                DetachUnsupported(slot);
+            }
+        }
+
         // Older saves contain the recipe but no natural object. Restore only
         // missing defaults after graph loading; retain saved/custom objects even
         // when they have no recipe. Detached branches must also work when healed.
@@ -446,22 +472,7 @@ namespace CavesOfOoo.Core
                     if (part.ParentPart == null) continue;
                     if (part.IsUnsupported())
                     {
-                        // Mirror explicit dismemberment: settle anatomy and
-                        // regeneration bookkeeping before cleanup callbacks.
-                        var parent = part.ParentPart;
-                        parent.RemovePart(part);
-
-                        if (!part.Extrinsic)
-                        {
-                            DismemberedParts.Add(new DismemberedPart
-                            {
-                                Part = part,
-                                ParentPartID = parent.ID,
-                                OriginalPosition = part.Position
-                            });
-                        }
-
-                        UnequipSubtree(part);
+                        DetachUnsupported(part);
                         allParts.RemoveAt(i);
                         changed = true;
 
@@ -472,6 +483,26 @@ namespace CavesOfOoo.Core
                     }
                 }
             }
+        }
+
+        private void DetachUnsupported(BodyPart part)
+        {
+            // Mirror explicit dismemberment: settle anatomy and
+            // regeneration bookkeeping before cleanup callbacks.
+            var parent = part.ParentPart;
+            parent.RemovePart(part);
+
+            if (!part.Extrinsic)
+            {
+                DismemberedParts.Add(new DismemberedPart
+                {
+                    Part = part,
+                    ParentPartID = parent.ID,
+                    OriginalPosition = part.Position
+                });
+            }
+
+            UnequipSubtree(part);
         }
 
         /// <summary>
