@@ -79,6 +79,7 @@ Part CavesOfOoo.Core.BrewItemPart | reflected
   EffectsRaw:System.String
   Form:System.String
 Part CavesOfOoo.Core.BrewKnowledgePart | reflected
+  DiscoveredRulesRaw:System.String
 Part CavesOfOoo.Core.BurialPart | reflected
 Part CavesOfOoo.Core.BurnOffGasPart | reflected
   Chance:System.Int32

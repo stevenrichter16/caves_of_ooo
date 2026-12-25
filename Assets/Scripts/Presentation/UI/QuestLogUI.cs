@@ -125,6 +125,8 @@ namespace CavesOfOoo.Rendering
                 && manager.CachedZones.TryGetValue(zone.ZoneID, out var current) && ReferenceEquals(current, zone)
                 && zone.GetEntityCell(player) != null ? manager.Exploration?.WorldKey : null;
             AppendNotes(SpreadDiscoveryNotes.Read(player, worldKey));
+            var lessons = WorldLessons.Read(player);
+            if (lessons.Count > 0) { _noteLines.Add("Seen and worked out"); AppendNotes(lessons); }
             NotesPage=Mathf.Clamp(NotesPage,0,Mathf.Max(0,(_noteLines.Count-1)/NotesLinesPerPage));
         }
 

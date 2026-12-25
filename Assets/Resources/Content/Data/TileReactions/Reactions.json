@@ -2,6 +2,8 @@
   "Reactions": [
     {
       "ID": "ignite_oil_heat",
+      "Lesson": "oil-burns",
+      "LessonText": "Oil on the ground goes up at a touch of flame, under whoever is standing in it.",
       "ConsumePhysicalLiquid": true,
       "InputCoating": "oil",
       "InputResidue": "",
@@ -25,6 +27,8 @@
     },
     {
       "ID": "ignite_oil_embers",
+      "Lesson": "oil-burns",
+      "LessonText": "Oil on the ground goes up at a touch of flame, under whoever is standing in it.",
       "ConsumePhysicalLiquid": true,
       "InputCoating": "oil",
       "InputResidue": "embers",
@@ -48,6 +52,8 @@
     },
     {
       "ID": "electrify_water",
+      "Lesson": "water-conducts",
+      "LessonText": "A charge runs through standing water and shocks everyone in it.",
       "InputCoating": "water",
       "InputResidue": "",
       "InputEnergy": "charge",
@@ -70,6 +76,8 @@
     },
     {
       "ID": "steam",
+      "Lesson": "water-boils",
+      "LessonText": "Flame boils standing water away. The ground is left bare under the steam.",
       "InputCoating": "water",
       "InputResidue": "",
       "InputEnergy": "heat",
@@ -92,6 +100,8 @@
     },
     {
       "ID": "freeze_water",
+      "Lesson": "water-freezes",
+      "LessonText": "Cold turns wet ground to ice, and freezes whoever is standing in it.",
       "InputCoating": "water",
       "InputResidue": "",
       "InputEnergy": "cold",
@@ -114,6 +124,8 @@
     },
     {
       "ID": "melt_ice",
+      "Lesson": "ice-melts",
+      "LessonText": "Heat turns ice back to standing water.",
       "InputCoating": "ice",
       "InputResidue": "",
       "InputEnergy": "heat",
@@ -136,6 +148,8 @@
     },
     {
       "ID": "electrify_conductor",
+      "Lesson": "metal-conducts",
+      "LessonText": "Metal passes a charge along and shocks whoever is standing on it.",
       "InputCoating": "",
       "InputResidue": "",
       "InputEnergy": "charge",

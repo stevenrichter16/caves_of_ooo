@@ -95,6 +95,12 @@ namespace CavesOfOoo.Core
             public int OccupantDamage;
             public string DamageAttribute = "";
 
+            /// <summary>What a traveler who sees this happen comes away knowing
+            /// (<see cref="WorldLessons"/>). Reactions sharing an id are one
+            /// lesson. States the rule, never a use for it.</summary>
+            public string Lesson = "";
+            public string LessonText = "";
+
             /// <summary>Lower resolves first. Ties break on file order.</summary>
             public int Priority = 50;
         }
@@ -108,6 +114,7 @@ namespace CavesOfOoo.Core
         private static readonly List<TileReaction> _reactions = new List<TileReaction>();
         public static bool IsInitialized { get; private set; }
         public static int Count => _reactions.Count;
+        public static IReadOnlyList<TileReaction> All => _reactions;
 
         public static void ResetForTests()
         {
@@ -349,6 +356,11 @@ namespace CavesOfOoo.Core
                 || !string.IsNullOrEmpty(r.InputEnergy);
         }
 
+        /// <summary>Whether a reaction asking for this coating would find it here.
+        /// Spells that look before they cast must share the reaction's own rule.</summary>
+        internal static bool HasCoatingFamily(ZoneTileState state, int x, int y, string required)
+            => FindInputCoating(state, x, y, required) != null;
+
         // Match reaction families without writing fictitious pure water to the
         // tile. Consume the exact matched coat; collection still checks identity.
         private static string FindInputCoating(ZoneTileState state, int x, int y, string required)
@@ -428,6 +440,7 @@ namespace CavesOfOoo.Core
                     outputCloud = r.OutputCloud,
                     occupantsHit = hit,
                 });
+            WorldLessons.Witness(zone, x, y, r);
         }
 
         private static int ApplyToOccupants(Zone zone, int x, int y, TileReaction r, Entity cause)

@@ -1,0 +1,78 @@
+# Systemic depth: changes from the whole-game investigation
+
+Status: implemented on `claude/systemic-depth`, checked headlessly, **not played in Unity**.
+The findings behind these changes are in [WHOLE-GAME-ASSESSMENT.md](WHOLE-GAME-ASSESSMENT.md).
+
+Every change had to pass one test: does it let a player form a correct theory, or
+use one somewhere new? Nothing here adds a system, a currency, a tutorial or a
+forced event. Text describes properties and results. It never names a solution.
+
+| § | What a player could not rely on before | What happens now | Main code |
+|---|---|---|---|
+| S1 | Kindle, Arc Bolt and a missed or killing Ice Lance ignored the ground they hit | Each bolt acts on the tile where it lands, on a hit, kill, miss or wall | `ProjectileSpellSkillBase.OnLanded` |
+| S2 | A dropped steel sword did not carry charge between puddles, though metal conducts elsewhere | Things tagged Metal or Conductor carry it | `TilePropagationSystem` |
+| S3 | A burning creature stood in oil without lighting it | It lights ground fuel at the end of its turn; bare ground and puddles are left alone | `BurningEffect.LightGroundFuel` |
+| S4 | Kindle on a living target silently failed to ignite | The log says it is too wet, or not hot enough yet | `Pyromancy_Kindle.ReportUnlit` |
+| S5 | Nothing recorded what the player had worked out about the world | The first time a ground reaction happens in sight, it is put into words once and kept in the journal | `WorldLessons`, `Reactions.json` |
+| S6 | Discovered brewing rules were lost on save and load | They are saved, and listed in the journal | `BrewKnowledgePart.DiscoveredRulesRaw` |
+| S7 | Examine did not say whether an object burns or conducts | One "Behaviour" fact, read from the rules the simulation uses | `MaterialBehaviour` |
+| S8 | A creature finished by acid had no killer, so no credit or blame followed | The person who applied it is remembered | `AcidicEffect.DamageSource` |
+| S9 | A flooded bed was described as dry or unprepared; an awning did not stop rain on crops | The bed says it is flooded; built cover stops rain, leaves do not | `CultivatedSoilPart.IsFlooded`, `ShadePart.CanopyFromAbove` |
+| S10 | Rime Grip froze empty water but not empty brine or bog mire, which freeze under every other cold | It freezes whatever cold freezes | `TileReactionSystem.HasCoatingFamily` |
+| S11 | Rites reported spent conditions as "dried off" and "thaws", claimed a fizzle on a hit, or refused although Wet was present | One "Spent: wet, frozen." line; honest results; the condition a rite needs is taken first | `ConsumingRiteSkillBase`, `ResonanceSystem` |
+| S12 | A porter used the player's grit on an ordinary route, but stood still on a recorded one | The same grit opens a recorded walk | `LocalPorterLedgerPart`, `BookedFreightWalk` |
+| S13 | Sill's keeper asked for meat so "we can leave [the rabbit] be", then never said whether it was | The receipt says the third rabbit stays, only when that is true. A full shelf at dusk says so too | `MarketRequestPart.ShelfSparesTheRabbit` |
+| S14 | Soaking a creature was only in the pack, among as many as 24 rows | The creature's own menu offers it as a separate row that says when it provokes | `EmergencyDousingActions` |
+| S15 | Wet text mentioned shocks but not that cold also bites deeper | "Stronger shocks and deeper freezing." | `EffectDescriber` |
+
+## Decisions worth knowing
+
+- **S1.** COLD-TILE-BRIDGE.md §4.4 had kept a killing lance from icing the ground on
+  purpose. Two of the three bolts already acted on a kill, and the skill text
+  promises the ground is reached, so all three now share the rule.
+- **S3.** It runs last in the turn, because the ground fire can kill its own cause. It
+  asks whether anything would light before it writes heat.
+- **S5.** Unseen reactions are never listed, so the page is a memory and not a hint.
+  Knowledge stays with the player. A new character starts with an empty page.
+- **S11.** Quiet removal applies only to the player's own visible targets. Slot counts,
+  multipliers and damage are unchanged, except that a rite's required condition
+  now takes the first slot.
+- **S14.** WORLD-TOOL-ROWS.md had left soaking in the pack on purpose. The reason was
+  that a rescue must not become an unwanted soaking. That is kept: the soaking row has its own
+  name and heading, and a rescue still refuses if the fire goes out. Soaking yourself
+  stays in the pack.
+
+## Overlap with `research/astra-discovery`
+
+Both branches credit acid to its source (S8) and ice the ground when a lance kills (S1).
+Expect small conflicts in `AcidicEffect.cs` and `Cryomancy_IceLance.cs` if both are merged. That branch's own
+fixes were not copied: Drench Lob and Jet Blast watering crops, Kindle on hearth coals,
+bystander warnings for rites, and Conjure Rain wording.
+
+## Checks
+
+The game code ran headlessly through `Tools/EditModeRunner` (real game rules, stubbed Unity).
+
+| Check | Result |
+|---|---|
+| New tests on the old code | Failed as intended, with their counter-checks passing. S13–S15 and the Ice Lance kill case were written alongside the change, so they have no recorded failing run. S15 has no test of its own |
+| 41 test classes that pin the changed rules | 987 run, 983 passed, 1 skipped, 3 failed |
+| The same 3 failures on untouched code | Present (`SavedPartContractTests`; two integer overflows and `RoadsideOfferPart`) |
+| Sill counter | 5 of 5 and 3 of 3 |
+| Ice Lance kill rule, with neighboring spell classes | 87 of 87 |
+| Four fixes removed on purpose (S8, S9 twice, S13) | Each caught by its own test |
+
+The full suite of about 24,700 tests was **not** run, at the owner's request.
+
+**Not verified:** anything visual. Unity was not available. `QuestLogUI.cs` and
+`RitePreviewBuilder.cs` were checked by reading and have **never been compiled** here.
+Neither has `JournalLessonsTests`. No one has played these changes.
+
+## Self-review
+
+- 🟡 Fixed: the Ice Lance text promised ground cold that a kill did not deliver.
+- 🔵 S14 adds one row to every adjacent creature's menu while carrying water. If it
+  feels noisy in play, showing it only on hostile creatures is a small change.
+- 🧪 Compile the two interface files and run `JournalLessonsTests`, `RitePreviewTests`,
+  `CryomancyRimeGripTests` and `LocalPorterOrderTests` in Unity before merging.
+- ⚪ The S5 line can land in the middle of a fight. It appears at most once per reaction.

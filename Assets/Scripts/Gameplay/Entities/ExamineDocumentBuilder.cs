@@ -231,6 +231,8 @@ namespace CavesOfOoo.Core
             if(material?.ParentEntity==owner&&!string.IsNullOrWhiteSpace(material.MaterialID)
                 &&!string.Equals(material.MaterialID.Trim(),"Generic",StringComparison.OrdinalIgnoreCase))
                 facts.Add(new AnnouncementFact("Material",material.MaterialID.Trim()));
+            string behaviour=MaterialBehaviour.Describe(owner);
+            if(behaviour!=null)facts.Add(new AnnouncementFact("Behaviour",behaviour));
             var composition=owner.GetPart<CompositionPart>();
             if(composition?.ParentEntity==owner&&!string.IsNullOrWhiteSpace(composition.MaterialsRaw))
             {

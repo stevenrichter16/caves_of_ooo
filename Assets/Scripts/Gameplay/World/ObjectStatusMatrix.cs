@@ -91,6 +91,9 @@ namespace CavesOfOoo.Core
             return false;
         }
 
+        /// <summary>Whether the Burning row would accept this object, for readers.</summary>
+        internal static bool Burns(Entity target) => HasAnyMaterialTag(target, Flammable);
+
         /// <summary>
         /// The matrix. Key is the effect type; the value answers "is THIS
         /// object made of the right stuff?".
