@@ -1,6 +1,18 @@
 {
   "Conversations": [
     {
+      "ID": "RoadTraveler",
+      "Nodes": [
+        {
+          "ID": "Start",
+          "Text": "Good walking to you.",
+          "Choices": [
+            { "Text": "Safe travels.", "Target": "End" }
+          ]
+        }
+      ]
+    },
+    {
       "ID": "Shop_Weaponsmith",
       "Nodes": [
         {

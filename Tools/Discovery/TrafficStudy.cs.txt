@@ -1,0 +1,75 @@
+// Copy into the same EditMode assembly as TradeFoundingTests only on a disposable test clone.
+// Select TradeFoundingTests.SampleTraffic. No game launch, position changes, player action or random draws.
+namespace CavesOfOoo.Tests
+{
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using CavesOfOoo.Core;
+    using NUnit.Framework;
+
+    public sealed partial class TradeFoundingTests
+    {
+        [TestCase(6), TestCase(9), TestCase(17), TestCase(18), TestCase(64), TestCase(938721)]
+        public void SampleTraffic(int seed)
+        {
+            var output = new System.Text.StringBuilder();
+            Open(seed, false, 50, true, renewable: true);
+            var roads = world.GetPart<EstablishedRoadPart>().Published.OrderBy(r => r.ID, StringComparer.Ordinal);
+            var ids = new List<Entity>();
+            string ID(Entity e) { if (!ids.Contains(e)) ids.Add(e); return ids.IndexOf(e).ToString(); }
+            string Place(TravelPoint p) => $"{p.ZoneID},{p.X},{p.Y}";
+            foreach (var road in roads)
+            {
+                output.AppendLine($"OUT {road.ID} " + string.Join(" ", road.Outward.Select(Place)));
+                output.AppendLine($"BACK {road.ID} " + string.Join(" ", road.Home.Select(Place)));
+            }
+            foreach (var zone in map.CachedZones.Values)
+            foreach (var seller in zone.GetReadOnlyEntities())
+            {
+                if (!MerchantStockService.CounterAvailable(seller)) continue;
+                var pack = seller.GetPart<InventoryPart>();
+                var goods = new List<string>();
+                foreach (var group in pack.Objects.Where(i => i?.BlueprintName != null)
+                    .GroupBy(i => i.BlueprintName).OrderBy(g => g.Key, StringComparer.Ordinal))
+                {
+                    var shelf = CommercialStock.Read(seller, group.Key);
+                    goods.Add(group.Key + ":" + group.Sum(i => BarterDeal.Units(i)) + "/" + shelf.Available
+                        + "/" + CommercialExchange.Price(seller, group.First(), 1));
+                }
+                output.AppendLine($"SHELF {zone.ZoneID} {seller.BlueprintName} {WorkEscrowPart.Spendable(seller)} " +
+                    string.Join(" ", goods));
+            }
+            var staff = world.Parts.OfType<TradeServicePart>().Select(s => s.Worker).ToList();
+            if (world.GetPart<BarterCircuitPart>() is { } swap) staff.Add(swap.Worker);
+            var schedule = world.GetPart<JourneySchedulePart>();
+            long start = Money();
+            for (int tick = 50; tick <= 71950; tick += 100)
+            {
+                clock.AdvanceClock(tick - clock.TickCount);
+                Assert.AreEqual(tick, clock.TickCount);
+                output.AppendLine($"SAMPLE {tick} {schedule.Workers.Count}");
+                foreach (var actor in schedule.Workers)
+                {
+                    var trip = actor.GetPart<JourneyPart>();
+                    var cell = actor.SpatialZone?.GetEntityCell(actor);
+                    if (trip == null || cell == null)
+                    {
+                        output.AppendLine($"ORPHAN {tick} {ID(actor)}");
+                        continue;
+                    }
+                    string type = staff.Contains(actor) ? "freight" : actor.HasPart<GuardContractPart>() ? "watch"
+                        : actor.HasPart<RoadsideVisitorPart>() ? "traveler" : "other";
+                    var step = trip.LastStep;
+                    output.AppendLine($"AT {tick} {ID(actor)} {type} {actor.SpatialZone.ZoneID} {cell.X} {cell.Y} " +
+                        $"{step.Sequence} {step.Tick} {step.Outcome} {trip.Cursor} {trip.Suspended}");
+                }
+                if (tick % 12000 == 11950) output.AppendLine($"DAY {tick} {Money()-start} {Report()}");
+            }
+            foreach (var person in ids.ToArray())
+                output.AppendLine($"WHO {ID(person)} {person.BlueprintName} {person.GetPart<RenderPart>()?.DisplayName}");
+            TestContext.WriteLine(output.ToString());
+            Assert.That(ids.Count, Is.GreaterThan(0));
+        }
+    }
+}

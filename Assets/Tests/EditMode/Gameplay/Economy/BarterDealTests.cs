@@ -171,6 +171,30 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(3, copy.Properties.Keys.Count(key => key.StartsWith("MarketPrice.Good.")));
         }
 
+        [Test]
+        public void APersonalOrderAllowsOneUnitByEitherTradePath()
+        {
+            var (player, buyer) = Market(Spread);
+            // Use stackable goods to exercise both paths even when the
+            // current two travelers are after single pieces of equipment.
+            buyer.AddPart(new RoadTravelerPart { Kind = RoadPurpose.Shopping, Goods = "PaleSalt" });
+            var lot = Give(player, "PaleSalt", 3);
+            var deal = new BarterDeal(player, buyer);
+            Assert.False(TradeSystem.SellToTrader(player, buyer, lot, out var refusal));
+            Assert.That(refusal, Does.Contain("one"));
+            Assert.True(deal.SetGive(lot, 2));
+            Assert.AreEqual("single_purchase", deal.Refusal());
+            Assert.False(Barter.TryDeal(deal, out _));
+            Assert.AreEqual(3, BarterDeal.Units(lot));
+            Assert.AreEqual(100, TradeSystem.GetDrams(buyer));
+            Assert.True(deal.SetGive(lot, 1));
+            Assert.True(Barter.TryDeal(deal, out var why), why);
+            Assert.AreEqual(2, BarterDeal.Units(lot));
+            Assert.AreEqual(1, BarterDeal.Units(buyer.GetPart<InventoryPart>().Objects.Single(i => i.BlueprintName == "PaleSalt")));
+            Assert.AreEqual(200, TradeSystem.GetDrams(buyer) + TradeSystem.GetDrams(player));
+            Assert.False(Barter.TryDeal(deal, out _));
+        }
+
         [Test] public void PartOfAStackIsPricedInProportionAndTheWholeStackAsBefore()
         {
             var (player, trader) = Market(Spread);

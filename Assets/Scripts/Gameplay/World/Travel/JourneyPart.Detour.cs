@@ -117,7 +117,11 @@ namespace CavesOfOoo.Core
                 var reconnect = PlanSection(world, join, local, null, 4);
                 if (reconnect != null && Adopt(reconnect, join, permit, WalkResponse.Reconnect)) return;
             }
-            if (pedestrian) return;
+            if (pedestrian)
+            {
+                LeaveQueue(world, rules, permit);
+                return;
+            }
 
             var detour = PlanSection(world, stop, rules, permit.Alternate(this, world), 64);
             if (detour != null && Adopt(detour, stop, permit, WalkResponse.Divert)) return;
@@ -131,6 +135,40 @@ namespace CavesOfOoo.Core
                 if (refuge.ZoneID == Current.ZoneID && TravelPlanner.CanStep(world, actor, Current, refuge, rules)
                     && new TravelGround(world, refuge.ZoneID, actor, rules).Read(refuge, false).Risk == WalkRisk.Clear)
                     Adopt(new[] { Current, refuge, Current }, Cursor, permit, WalkResponse.Retreat);
+            }
+        }
+
+        // A personal shopping trip has no delivery obligation. When the
+        // only approach stays occupied even after yielding and checking a
+        // detour, the shopper can leave empty-handed. Rejoin the existing
+        // walk at this very square. No movement or credit for a visit.
+        void LeaveQueue(OverworldZoneManager world, WalkRules rules, IWalkAuthority permit)
+        {
+            if (permit is not RoadTravelerPart visitor || visitor.Kind != RoadPurpose.Shopping
+                || visitor.Result != VisitResult.Outward || visitor.Destination != Current.ZoneID
+                || completed != 0 || visits.Length != 1 || NextStop - Cursor > 6) return;
+            for (int i = NextStop + 1; i <= NextStop + 6 && i + 1 < steps.Length; i++)
+            {
+                if (steps[i].ZoneID != Current.ZoneID) return;
+                if (!steps[i].Equals(Current)) continue;
+                if (steps[i+1].ZoneID != Current.ZoneID || !TravelPlanner.CanStep(world, ParentEntity, Current, steps[i+1], rules))
+                    return;
+                var prior = (steps, visits, visitor.Result, visitor.Response, visitor.ReviewAt);
+                var path = steps.Take(Cursor).Concat(steps.Skip(i)).ToArray();
+                BusinessAction.Try(tx =>
+                {
+                    if (!WorkerCalendarPart.TryUseClaim(ParentEntity, WorkID, OwnerID, tx)) return false;
+                    tx.Do(() =>
+                    {
+                        steps = path;
+                        visits = Array.Empty<int>();
+                        visitor.Result = VisitResult.TurnedBack;
+                        visitor.Response = WalkResponse.Redirect;
+                        visitor.ReviewAt = 0;
+                    }, () => (steps, visits, visitor.Result, visitor.Response, visitor.ReviewAt) = prior);
+                    return Valid() && ReferenceEquals(Authority(), permit);
+                });
+                return;
             }
         }
 

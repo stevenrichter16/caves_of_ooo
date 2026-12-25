@@ -14,6 +14,8 @@ namespace CavesOfOoo.Core
                 || FactionManager.GetFeelingUnfloored(subject, player) <= FactionManager.HOSTILE_THRESHOLD) return null;
 
             var trip = subject.GetPart<JourneyPart>();
+            if (subject.GetPart<RoadTravelerPart>() is { } person && person.ParentEntity == subject)
+                return person.Account(trip, Place(cell.ParentZone, person.Home), Place(cell.ParentZone, person.Destination));
             if (subject.GetPart<FreightStopsPart>() is { } work)
             {
                 if (work.ParentEntity != subject || trip?.Enrolled != true || trip.WorkID != work.DutyID

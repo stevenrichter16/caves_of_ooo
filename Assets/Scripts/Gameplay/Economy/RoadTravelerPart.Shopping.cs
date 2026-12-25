@@ -1,0 +1,70 @@
+using System.Linq;
+using CavesOfOoo.Core.Inventory;
+
+namespace CavesOfOoo.Core
+{
+    public sealed partial class RoadTravelerPart : ITraderStockPolicy
+    {
+        public bool Attempted;
+        public int LastPrice;
+
+        // A local shelf can change between trips. This is a check of the
+        // home market only. Nobody reserves or inspects distant stock.
+        bool OfferedAtHome() => ParentEntity.SpatialZone.GetReadOnlyEntitiesWithPart<TraderPart>()
+            .Any(merchant => merchant != ParentEntity && !merchant.HasPart<RoadTravelerPart>()
+                && CommercialExchange.Willing(merchant, ParentEntity)
+                && TradeSystem.GetTraderStock(merchant).Any(i => i.BlueprintName == Goods && LooseStock.IsFree(i)));
+
+        bool HasGoods() => !string.IsNullOrEmpty(Goods)
+            && ParentEntity?.GetPart<InventoryPart>() is { } pack
+            && pack.Objects.Any(item => item.BlueprintName == Goods && item.GetPart<PhysicsPart>()?.InInventory == ParentEntity
+                && BarterDeal.Units(item) > 0);
+
+        internal const string TooMany = "The traveler only needs one. Offer a single item.";
+        internal static bool SinglePurchase(Entity buyer) =>
+            buyer?.GetPart<RoadTravelerPart>() is { Kind: RoadPurpose.Shopping };
+
+        // A person running an errand is not a shop. Keep a purchase for
+        // its intended use. The trade screen and direct sale share this rule.
+        bool ITraderStockPolicy.AllowsTrade(Entity item, bool fromTrader) => Kind != RoadPurpose.Shopping
+            || !fromTrader && item?.BlueprintName == Goods && !HasGoods();
+
+        internal bool HasOffer(Entity seller) => WorkEscrowPart.Spendable(ParentEntity) > 0 && !HasGoods()
+            && seller?.GetPart<InventoryPart>()?.Objects.Any(i => i.BlueprintName == Goods
+                && i.HasPart<CommercePart>() && TradeSystem.AllowsTraderItem(ParentEntity, i, false)) == true;
+
+        string ICommercialNeed.Purpose => WorkID;
+        int ICommercialNeed.OpenUnits(Entity item, int tick) =>
+            Kind == RoadPurpose.Shopping && item?.BlueprintName == Goods && tick == WorldClock.CurrentTick
+            && Result == VisitResult.Outward && !HasGoods()
+            && ParentEntity.GetPart<JourneyPart>() is { PendingVisit: >= 0 } trip && MyTrip(trip)
+            && trip.Current.ZoneID == Destination && CommercialExchange.Beside(ParentEntity, Host) ? 1 : 0;
+
+        bool Shop(int now, InventoryTransaction tx)
+        {
+            var actor = ParentEntity;
+            if (HasGoods()) return Arrive(VisitResult.Supplied, now, 0, tx);
+
+            // A veto rolls back both the payment and the physical unit.
+            // Like a local supply visit, the attempt itself cost an action.
+            if (Attempted) return Arrive(VisitResult.Declined, now, 0, tx);
+            var seller = Host;
+            var stock = CommercialStock.Read(seller, Goods);
+            var item = stock.FindLot(1);
+            if (!CommercialExchange.OfferedUnit(seller, actor, item, Goods))
+                return Arrive(VisitResult.Unavailable, now, 0, tx);
+            int price = CommercialExchange.Price(seller, item, 1);
+            if (price <= 0 || WorkEscrowPart.Spendable(actor) < price || Spent > int.MaxValue - price)
+                return Arrive(VisitResult.TooDear, now, 0, tx);
+
+            Attempted = true;
+            if (!CommercialExchange.TryPurchase(seller, actor, WorkID, item, 1, price, tx, out var lot)) return false;
+            tx.BeforeCommit(() => Host == seller && lot.BlueprintName == Goods
+                && LocalLabor.Fits(actor.GetPart<InventoryPart>()) && WorldResourceActions.Carried(actor, lot));
+            int previous = LastPrice;
+            tx.ApplyAtCommit(() => { Bought++; Spent += price; LastPrice = price; },
+                () => { Bought--; Spent -= price; LastPrice = previous; });
+            return Arrive(VisitResult.Bought, now, 0, tx);
+        }
+    }
+}

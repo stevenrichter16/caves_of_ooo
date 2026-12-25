@@ -287,11 +287,14 @@ namespace CavesOfOoo.Core
         /// <summary>What a barter trader keeps over what it gives.</summary>
         public int Surplus => Tender == TenderKind.Barter ? Math.Max(0, Balance) : 0;
 
-        /// <summary>The screen's preview: null when the deal is acceptable as it stands, else the reason: <c>no_shop</c>, <c>empty</c>,
-        /// <c>short</c> (barter), <c>cannot_afford</c> or <c>trader_cannot_afford</c> (drams).</summary>
+        internal bool TooManyForErrand => RoadTravelerPart.SinglePurchase(Trader)
+            && (gives.Count > 1 || gives.Count == 1 && gives[0].Count > 1);
+
+        /// <summary>Return null for an acceptable offer, otherwise a refusal for Barter.Explain.</summary>
         public string Refusal()
         {
             if (Tender == TenderKind.None) return "no_shop";
+            if (TooManyForErrand) return "single_purchase";
             if (IsEmpty) return "empty";
             int balance = Balance;
             if (Tender == TenderKind.Barter) return balance < 0 ? "short" : null;
@@ -428,6 +431,7 @@ namespace CavesOfOoo.Core
             switch (refusal)
             {
                 case "no_shop": return "Nothing here is for trade.";
+                case "single_purchase": return RoadTravelerPart.TooMany;
                 case "empty": return "Put something in the deal first.";
                 case "short": return "Not enough in exchange. Add goods or salt.";
                 case "cannot_afford": return "You can't afford the difference.";
@@ -491,6 +495,7 @@ namespace CavesOfOoo.Core
                     var check = Check(transaction, player, trader, line, pack, "Sell");
                     if (check != null) return check;
                 }
+                if (_deal.TooManyForErrand) return Fail("single_purchase", RoadTravelerPart.TooMany);
                 give = BarterDeal.GivesValue(_deal.Gives, perf, trader);
                 foreach (var line in _deal.Takes)
                 {

@@ -26,6 +26,10 @@ namespace CavesOfOoo.Core
         {
             get
             {
+                if (CurrentConversation?.ID == RoadTravelerPart.Conversation && CurrentNode?.ID == "Start"
+                    && Speaker?.GetPart<RoadTravelerPart>() != null && Speaker.SpatialZone is { } zone
+                    && RoadReadout.Inspect(Listener, Speaker, zone.GetEntityCell(Speaker)) is string errand)
+                    return errand;
                 var alternate = CurrentNode?.TextAfterFact;
                 if (!string.IsNullOrEmpty(alternate?.Key) && !string.IsNullOrEmpty(alternate.Value)
                     && NarrativeStatePart.Current?.GetFact(alternate.Key) == 1)
@@ -236,6 +240,8 @@ namespace CavesOfOoo.Core
 
             // EC3: the Choir keeps a shelf but sells nothing; it gives to whoever gives themselves.
             if (ChoirOffering.KeepsNoShop(speaker)) return false;
+            if (speaker.GetPart<RoadTravelerPart>() is { Kind: RoadPurpose.Shopping } shopper)
+                return shopper.HasOffer(listener);
             if (speaker.GetPart<TraderPart>() != null) return true;
             if (!string.IsNullOrEmpty(
                 speaker.GetProperty(TraderRestockSystem.ShopStockTableProp)))

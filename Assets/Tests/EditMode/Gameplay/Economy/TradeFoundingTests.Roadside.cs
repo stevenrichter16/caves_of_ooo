@@ -12,16 +12,16 @@ namespace CavesOfOoo.Tests
     {
         // Search the published walk itself. Do not clear ground or move a
         // counter, and exercise the real kit and inventory actions.
-        Entity RoadBox(JourneyPart trip)
+        Entity RoadBox(JourneyPart trip, int? firstStop = null)
         {
             var box = scope.Factory.CreateEntity("CampBox");
             var bench = scope.Factory.CreateEntity("CampBench");
             var pack = player.GetPart<InventoryPart>();
             Assert.True(pack.AddObject(box));
             Assert.True(pack.AddObject(bench));
-            var posts = service.Worker.GetPart<FreightStopsPart>();
+            int after = firstStop ?? service.Worker.GetPart<FreightStopsPart>().Counter;
             var route = trip.Steps.ToHashSet();
-            foreach (var step in trip.Steps.Skip(posts.Counter + 1))
+            foreach (var step in trip.Steps.Skip(after + 1))
             {
                 if (HeldPlaceZones.Classify(map, step.ZoneID) != HeldPlaceZoneClass.WildSurface) continue;
                 var zone = map.CachedZones[step.ZoneID];

@@ -312,6 +312,32 @@ A had a reason to worry about the lingering charge that broke the peace last tim
 
 A found the Rite of the Bloodletter’s Ledger with 10 ink charges (560) and wondered whether learning would spend one (570). Two columns in different inks appeared at 571. A checked the book again at 573. Ten charges remained. A bound the rite to 6 and worried about friends caught in it (583).
 
+### Who might be here tomorrow?
+
+Under the arch in the Sun Court at 772, the two things left for a stranger were a tonic flask with three units of water labeled *Guest Right for all* and a roasted starapple labeled *Shelter from the sky*. In Quillhold A left an ink note by the copying desk (1055–1063). The player’s account gives the message as *Teach us to spell sari*. The note dropped during a burst of inputs. Its exact landing wasn't a separate returned view.
+
+The shrine brought a reward of 45 drams. A spent 30 on a healing tonic, labeled a single serving *For your knees pilgrim* and left it at (14,21). At 1181 the log still held the quest reward, purchase and drop. This is one way the value of money changed during the life. A wanted a pilgrim to be better off. Neither a recipient using the item nor an acknowledgment is in that record.
+
+### The encounter that lasted nine bleeds
+
+In [Wellmeet](#the-price-of-an-apology) the proposed response to a death had included an early flask. In this encounter A arrived at a fight south of Cinderhold. A snake bit a wayfaring merchant for four, leaving 16 HP (1383). A killed the snake with Ground Surge. The merchant kept bleeding.
+
+* At 1399 the first thrown tonic reached one target. The merchant healed seven, then lost three more. A drenched and electrocuted a viper. Look at 1410 showed the merchant friendly at 13/20 and still bleeding.
+* A closed the distance and vaulted. At 1428 a thrown stoneskin and mending tonic restored another five and the merchant’s skin hardened. Bleeding continued. By 1446 A had bought a replacement healing tonic for 31 drams and the log said the bleeding had stopped naturally.
+* Across the successive views the losses to bleeding were 3, 3, 2, 2, 2, 3, 1, 1 and 1. They sum to 18. The two throws made a real difference to the HP in this sequence. Omitting the throws could also have changed timing, random outcomes and the rest of the fight. No claim about a certain death in a different sequence.
+
+In the next area a scrabbler attacked a dog. A came back and later shattered a healing tonic there. The log gave the dog five HP (2037). The larger pattern is worth keeping. Different players found uses for that same throw, including [a failed rescue](#a-rescue-reconsidered). A successful heal and an end to the cause of the injury are separate outcomes.
+
+### The smith goes to the camp
+
+The pickup request asked for fire-moss, frost lichen or spark-root in a camp box. A had already tried a box on a distant plot. Maybe it needed to be a single area away. Maybe it needed to be right by the buyer.
+
+1. At the forge the pack showed **set down (unavailable)** as well as **Drop** (2258). A dropped the loaded box beside the smith in Cinderhold (2325). No pickup.
+2. A recovered the box, went one area south and set it down there. The open box showed fire-moss and two spark-roots (2336). Back at the shop the unavailable row still asked A to leave materials in a camp box (2364).
+3. A checked on Willow, then recruited the smith and brought him south (2461–2469). The same message appeared while Kesset was recruited (2495) and after dismissal (2520). A took him near the same coordinates as his usual workplace, still one area south (2565). The row said the same thing there too.
+
+A brought a person to the goods. The [pickup check](../../../Assets/Scripts/Gameplay/Economy/MerchantPickupPart.cs) needs a standing box and **both** the buyer and carrier in that area, among other requirements. Dropping a box isn't installing it. Bringing the buyer doesn't bring the porter with him. The [notice board](../../../Assets/Scripts/Gameplay/World/CinderholdLoadingVerge.cs) can indicate the installation spot near the well. Nothing here shows A had read it. An instruction to leave stock can be true, become redundant and then actively hide a change in the reason for refusal.
+
 ## B · An invitation to understand the world
 
 ### 24 December · The well, water and fire

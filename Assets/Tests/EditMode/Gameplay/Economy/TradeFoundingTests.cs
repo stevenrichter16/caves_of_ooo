@@ -28,7 +28,7 @@ namespace CavesOfOoo.Tests
         }
 
         void Open(int seed, bool requireService = true, int networkRounds = 0, bool watches = false,
-            System.Action beforeFounding = null, bool renewable = false)
+            System.Action beforeFounding = null, bool renewable = false, bool visitors = false)
         {
             scope.Seed(seed); TraderPart.Rng = null;
             clock = new TurnManager();
@@ -45,7 +45,7 @@ namespace CavesOfOoo.Tests
             beforeFounding?.Invoke();
             if (networkRounds > 0)
             {
-                Assert.True(TradeFounding.Enroll(map, clock, world, watches, networkRounds, renewable));
+                Assert.True(TradeFounding.Enroll(map, clock, world, watches, networkRounds, renewable, visitors));
                 service = world.Parts.OfType<TradeServicePart>().FirstOrDefault(s => s.RoadID == TradeFounding.FirstRoad);
             }
             else service = TradeFounding.Start(map, clock, world);

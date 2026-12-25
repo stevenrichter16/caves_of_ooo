@@ -432,7 +432,8 @@ namespace CavesOfOoo
                 void PrepareFreshTurns()
                 {
                     if (establishRoads)
-                        TradeFounding.Enroll(_zoneManager, _turnManager, _world, watches: HireRoadWardens, rounds: 50, renewable: true);
+                        TradeFounding.Enroll(_zoneManager, _turnManager, _world, watches: HireRoadWardens,
+                            rounds: 50, renewable: true, visitors: true);
                     RegisterCreaturesForTurns();
                 }
                 PerformanceDiagnostics.MeasureStartupPhase("SetupTurns", PerformanceMarkers.Bootstrap.SetupTurns, () =>

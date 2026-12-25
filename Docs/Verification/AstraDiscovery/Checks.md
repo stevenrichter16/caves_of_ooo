@@ -589,3 +589,14 @@ My [fifth build](https://github.com/stevenrichter16/caves_of_ooo/commit/1f16611c
 The [1f16611c2](https://github.com/stevenrichter16/caves_of_ooo/commit/1f16611c2af72fdadadfeb04a93fc52beb38b896) build's 225 asset differences from [the opening game](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8) matched the pinned files byte for byte in the test project. All 944 distinct cases passed in 22 EditMode fixtures with exit 0, including all 205 TradeFounding cases at this pin. The rest exercise road watch, packing, placement, guard coverage and contact, villages, held fixtures and the calendar. A previous attempt ran out of test time. This run with more time completed in 3,817 seconds of test execution plus editor overhead. XML SHA-256 `3016364c6c562806f0dce35b34b3584adb935c27053c15e9bfe91f6759fb7bde`.
 
 These runs predate the personal errands in the [road study](Roads.md). The totals include checks that overlap earlier selections.
+
+### A blind spot, handover, charge and reading
+
+[25a357550](https://github.com/stevenrichter16/caves_of_ooo/commit/25a3575506e2a97a35ea48872df125e42fc8150d) passed all 729 cases in the selected 27 fixtures, including the offer and conversation case from TradeFounding. Checked all 230 changed assets against the release. Exit 0. XML SHA-256 `177996501ef90f9c73ecf57dc7b5ba777bb54210e15783afdbdd1b8d71781c81`.
+
+* [A’s alternative placement](Histories.md#where-the-spar-can-swing) reproduced all four covered bearings. An adjacent frame with a spar explains that the swing can't start on its own square or pass through the box. The two-south setup retains the shorter explanation. The favor offers a follow-up on finding traffic and checking the last visit.
+* Releasing a fixture now describes leaving it unclaimed. The inventory stays and the player gives up the ability to take it up. The tests also cover ending roadside offers. This still does not transfer the contents to a named villager.
+* The rite and its field notes distinguish needing a charge-bearing book from running out of charges. Writing ink, a grimoire of a different kind and a teaching copy don't meet that cost. A failed attempt still spends no charge.
+* The reading table exposes a Read action for one disclosed, reachable document at the surface. The actual survey sheet, more than one sheet, changed targets and a concealed sheet help distinguish this from automatic credit. The normal picker remains available.
+
+These are checks on consequences and access. There is no comparison of first discoveries on the two releases.

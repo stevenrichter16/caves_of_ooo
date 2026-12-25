@@ -29,3 +29,71 @@ Use the ordinary opening network in a fresh world. Keep renewal, the watch and t
 * Exclude every area at either end of any published road. Count a place and time once even if there are two people in it. Separate presence from a change of position by the same walker since the previous snapshot. Missing previous samples don't count as moves. Check changes by person as well.
 * Use two fixed ground locations for a nearby opportunity. For each area use the middle step of the first continuous segment there, taking outward trips first and then returns in road ID order. Also check (40,12). Count positions within six squares in each axis of the chosen spot, including diagonals. This is a measure of proximity. No sight, recognition, useful offer or completed interaction follows from that threshold.
 * Inspect places that stay empty, delays and deliveries. Sampling the last action every 100 ticks can't count every blocked step. A watch, a paid carrier, a seller and a visitor can yield different opportunities for someone walking there.
+
+## People with their own plans
+
+Six new residents can start trips from the far ends of the published routes in a new game. When a road cannot open, the resident tied to it isn't generated. Continue restores the same people, wallets, inventories and walks. A campaign already in progress retains the roster it had. There is no new commuter system.
+
+| Who | What to watch for |
+| --- | --- |
+| Dessa, apprentice binder | Rain is getting at the books. She sets out from Quillhold to buy a timber wall panel in Sill. This is her reason for going. She does not build a wall. |
+| Tovan, woodcutter | He says his axe is past sharpening. He leaves Gantry for a cinderhook axe head at Cinderhold’s weaponsmith. |
+| Pella and Ornett | Pack porters bringing food and light from Tally or repair supplies from Gantry. A player can meet them along the road and trade from the same small packs they take home. A market stop gives time for an encounter. No sale to the crowd is invented. |
+| Mavis and Tebb | A reed cutter from Marrowstye and a well hand from Wellmeet each have a friend in Tally. They stay for a while if they actually reach the person. |
+
+The calendar allows a trip every other day. A valid place to start and a safe approach matter. The shoppers check at home before setting out. Reaching the other town is no guarantee of stock, enough money or an open counter. They have no reservation. A player who gets to the counter first can buy the item. A player who already has one can sell it to a shopper on the road. The traveler keeps going and doesn't buy a second one. The errand ends once they have their item. A lost opportunity is still possible.
+
+In all six original openings the only available counter lots for those goods were eleven panels at Sill’s provisioner and one head at Cinderhold’s weaponsmith. That comparison covers the available counters in the loaded areas on opening. A town can change. The same object may be found away from a counter.
+
+### Three checks on the consequences
+
+* **The last axe head.** In world 64 the smith spent ten drams in the course of unrelated work before Tovan arrived. Counting from departure would understate the payment. Across the transaction itself the smith went from 300 to 342. The same head traveled home in Tovan's pack and survived a reload. A separate head was still recoverable by reaching into the workshop’s oil tray, with the expected oil exposure. A check with no liquid definitions loaded initially missed that action. Loading the game's liquid definitions made it available. In a separate game where the player bought the head first, Tovan didn't learn about that sale until reaching the shop. No money moved at the attempted purchase. Also checked a short purse and a refusal at the counter.
+* **Help on the road.** Put one serving of dried meat and a one-dram meal offer in an installed box by Dessa's actual walk, then save and load. A healthy binder passed by. With an injury introduced in the test she ate, regained health and paid one dram. The offer and serving were gone and the box had her name on a receipt. In both checks she also bought the panel and came home. This establishes neither the natural rate of injury nor a promise of a customer at another location.
+* **A real delay.** In world 18 the meat curer waited next to Ornett at (43,8) on three market days. In a closer look the curer was back at (46,6) before the drying shift on both schedules. Each produced three gathered portions, three drying batches and three sales. The sales occurred at ticks 11,999, 35,999 and 59,999 with and without visits. A wait with room to go round can be an ordinary part of town life.
+
+### The doorway in Sill
+
+The first attempt planned a visit while the porter stood at the only open counter position. There was nowhere to plan a stop. Delaying departure until tick 15,000 let the binder buy a panel. World 64 looked fine over two days. In the six-day comparison two worlds lost subsequent deliveries. Three scheduled people standing still could easily pass a check that just counted bodies.
+
+* In world 9 at 18,400, Dessa had paid at (45,6). The oil strainer coming back from the reedfrog pen was at (44,6) trying to get to (45,5). Each needed the other's square. By 22,000 the porter had joined the queue at (43,6).
+* In world 18, Dessa reached (42,6) as the strainer came the other way through the entrance at (43,6). No sale yet. The returning carrier eventually waited at (41,6).
+* In both worlds the original schedule without visitors completed three runs per line. With the first draft, only Cinderhold–Gantry did so. The three services from Sill remained occupied and the downstream trades lost demand or surplus. The daily money checks still balanced.
+
+The binder now budgets for the length of the road so she aims to arrive after the strainer’s regular trip and before the carrier returns. A separate delayed departure in world 64 reached the counter after the carrier. Before the additional check she was still in the doorway at tick 23,999. A shopper who has waited for another NPC and failed to find a detour can now turn back near the counter if already on the return path with a clear next step. This does not give credit for a sale or forgive a freight obligation. It is a limited response to a particular obstruction. A destroyed bridge or a blocked return can still strand someone.
+
+Turning around solved only the doorway issue. I originally expected a delayed shopper to be home at 23,999. She was still walking, at step 637 of a 649-position itinerary. The next shipment at 24,000 failed the passage check. The [carrier](../../../Assets/Scripts/Gameplay/Economy/FreightCircuit.cs) checks the path at booking, including the portion near Quillhold. Running late on a recurring schedule put the binder on the same square at 48,000 and 72,000 too. It could starve a service even though everyone got home.
+
+The two new tests retain both departures. At 16,950 the binder finds the approach occupied and turns back without a purchase. She is on the way home across a reload. The shipment leaves on time. At 17,500 the planned round trip itself runs into the next departure. The appointment now waits. The next three departures all go ahead. The estimate uses the published time, the length of the actual walk and the expected visit. It doesn't reserve a place, deny the player access, anticipate an injury or promise that nothing else will get in the way.
+
+## Measuring the change
+
+Each pair is original traffic / traffic with personal trips. The denominators use only places on the routes that are not terminal towns. When two people pass the same place in one snapshot the location counts once. The counts below use a change in position over the preceding 100 ticks.
+
+| Seed | Places × times | Moving in area | Near road sample | Near (40,12) | Different walkers |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 6 | 8,640 | 267 / 516 | 87 / 168 | 15 / 30 | 3 / 7 |
+| 9 | 14,400 | 554 / 978 | 144 / 261 | 21 / 31 | 3 / 9 |
+| 17 | 13,680 | 646 / 1,141 | 160 / 290 | 79 / 132 | 3 / 9 |
+| 18 | 13,680 | 545 / 965 | 142 / 254 | 26 / 49 | 3 / 9 |
+| 64 | 12,960 | 605 / 1,051 | 115 / 222 | 58 / 107 | 3 / 9 |
+| 938721 | 12,960 | 558 / 974 | 146 / 269 | 51 / 92 | 3 / 9 |
+| **Total** | **76,320** | **3,175 / 5,625** | **794 / 1,464** | **250 / 441** | **18 / 52** |
+
+**Implication for traveling.** Along the sampled roads, proximity changed from 1.04% to 1.92% of the sampled places and times. Near the common center it rose from 0.33% to 0.58%. This is still sparse. A player can easily travel several areas without seeing anyone, even when there is traffic elsewhere. In two worlds the stretch through (9,11) never showed a change of position in the sample. In world 6 two roads couldn't open because of danger, so only four of the six new people could make a trip.
+
+There were 3,175 individual observations of moving freight porters in each condition. With visits, there were also 978 observations of moving pack porters and 1,495 of other travelers. These include people sharing a place at a time. The number of snapshots with anyone moving anywhere between towns rose from 2,843 to 3,442 out of 4,320. The 34 published routes, every sampled freight position and all 36 end-of-day reports matched. All 102 departures were recorded as accepted deliveries or completed exchanges. Some goods awaited use. Balances were unchanged against each run’s own opening, which includes the new people's purses in the second condition.
+
+The real incentive to stop is whom you might meet and what happens if you do. Proximity gives a player a chance to encounter someone. A player taking unobserved shortcuts, arriving on a different square, traveling in the dark or simply having more pressing concerns might see no benefit.
+
+### Reproduce the count
+
+Use [the probe](../../../Tools/Discovery/TrafficStudy.cs.txt) in a disposable EditMode test copy at the revision under study. Append it after a newline in `TradeFoundingTests.Network.cs`. Run `CavesOfOoo.Tests.TradeFoundingTests.SampleTraffic` once with the supplied call to `Open` and once adding `, visitors: true` after `renewable: true` in just that call. Preserve the separate result XML files. The ordinary game enables these visits at new game startup. The test switch leaves older controlled scenarios intact.
+
+From the repository root, with `OFF` and `ON` pointing to the two XML files, run
+
+```sh
+python3 -B Tools/Discovery/test_sample_traffic.py
+python3 -B Tools/Discovery/sample_traffic.py "$OFF" "$ON"
+```
+
+The [counter](../../../Tools/Discovery/sample_traffic.py) requires complete rosters, the six seeds, both legs of each road, matched routes, all 720 sampling times and six daily reports. It prints a row per world and run. Read `changed_days` and `changed_freight_times` alongside `moving`, `near_moving` and `center_moving`. The synthetic tests cover omissions, duplicate rows, shared positions, changed reports and mismatched paths. The probe is instrumentation for an ordinary clock with no autonomous play. The counts measure the simulated world’s schedule. They cannot measure how often an explorer would see or understand it.

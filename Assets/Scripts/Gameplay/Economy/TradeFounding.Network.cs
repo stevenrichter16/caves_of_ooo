@@ -49,7 +49,7 @@ namespace CavesOfOoo.Core
         }
 
         public static bool Enroll(OverworldZoneManager map, TurnManager turns, Entity world,
-            bool watches = false, int rounds = 15, bool renewable = false)
+            bool watches = false, int rounds = 15, bool renewable = false, bool visitors = false)
         {
             if (world == null || world != TurnManager.World || !world.HasTag("WorldEntity") || turns == null
                 || turns != TurnManager.Active || turns.TickCount != 0 || rounds < 1 || rounds > 50
@@ -93,6 +93,7 @@ namespace CavesOfOoo.Core
                 BindAccounts(world);
                 world.SetIntProperty("TradeRenewal",1);
             }
+            if (visitors) StartRoadVisits(map, world);
             return true;
         }
 
