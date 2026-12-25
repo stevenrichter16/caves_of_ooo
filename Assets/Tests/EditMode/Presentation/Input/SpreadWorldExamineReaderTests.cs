@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using CavesOfOoo.Core;
+using CavesOfOoo.Core.Anatomy;
 using CavesOfOoo.Data;
 using CavesOfOoo.Rendering;
 using NUnit.Framework;
@@ -119,6 +120,68 @@ namespace CavesOfOoo.Tests
             StringAssert.DoesNotContain("dagger", summary);
             StringAssert.DoesNotContain("DOG-PRIVATE-DETAIL", summary);
         }
+        [Test]
+        public void PileMarksOnTheCompostRowSurviveAnActualDropAndExamine()
+        {
+            var row = Put("CompostRow");
+            var arm = SeveredLimbFactory.Create(new BodyPart { Type = "Arm", Name = "right arm", Category = BodyPartCategory.ANIMAL });
+            player.AddPart(new PhysicsPart());
+            player.AddPart(new InventoryPart());
+            Assert.True(zone.MoveEntity(player, 15, 4));
+            var pack = player.GetPart<InventoryPart>();
+            Assert.True(pack.AddObject(arm));
+            const string mark = "This much I give freely";
+            var labels = typeof(StorageLabelPart).Assembly.GetType("CavesOfOoo.Core.StorageLabels");
+            var edit = labels.GetMethod("Begin", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, new object[] { player, arm });
+            Assert.NotNull(edit);
+            Assert.True((bool)Invoke(edit, "Commit", StorageLabelMode.Text, 4, 0, mark));
+            Assert.True(InventorySystem.Drop(player, arm, zone));
+            Assert.AreSame(zone.GetEntityCell(row), zone.GetEntityCell(arm));
+            var cell = zone.GetEntityCell(arm);
+            string brief = WorldActionMenuUI.BuildTitleFor(cell, row, true);
+            StringAssert.DoesNotContain(mark, brief);
+            State("_worldActionMenuReturnState", "LookMode");
+            Invoke(input, "OpenWorldActionMenuOrThrow", 15, 4);
+            Assert.True(menu.SelectedCellIsPile);
+            int tick = input.TurnManager.TickCount, energy = input.TurnManager.GetEnergy(player), hp = player.GetStatValue("Hitpoints");
+            var before = zone.GetReadOnlyEntities().ToArray();
+            Examine();
+            string text = AllText().Replace("\n", " ");
+            StringAssert.Contains(row.GetDisplayName(), text);
+            StringAssert.Contains(arm.GetDisplayName() + " [" + mark + "]", text);
+            StringAssert.DoesNotContain("A tidy row", text);
+            AssertFree(tick, energy, hp, before);
+        }
+
+        [TestCase("both")] [TestCase("hidden")] [TestCase("moved")]
+        [TestCase("malformed")] [TestCase("carried")] [TestCase("replaced")]
+        public void PileMarksShowOnlyDisclosedCurrentItemsWithoutVesselDetails(string kind)
+        {
+            var one = Put("Dagger");
+            one.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.ColorMark, ColorIndex = 4 });
+            var two = Put("LiquidFlask");
+            two.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = kind == "malformed" ? "Supper&g" : "Supper" });
+            var cell = zone.GetEntityCell(one);
+            zone.TileState.AddHeat(15, 4, 1);
+            State("_worldActionMenuReturnState","LookMode");
+            menu.Open(player, one, cell, WorldInteractionSystem.BuildPileSummaryActions(cell,player), zone, true);
+            if (kind == "hidden") two.GetPart<RenderPart>().Visible = false;
+            if (kind == "moved") Assert.True(zone.MoveEntity(two, 16, 4));
+            if (kind == "carried") two.GetPart<PhysicsPart>().InInventory = player;
+            if (kind == "replaced")
+            {
+                Assert.True(zone.RemoveEntity(two));
+                Put("LiquidFlask").AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Spare" });
+            }
+            Examine();
+            string text = AllText().Replace("\n", " ");
+            StringAssert.Contains("[Cyan mark]", text);
+            Assert.AreEqual(kind == "both", text.Contains("Supper"), text);
+            Assert.AreEqual(kind == "replaced", text.Contains("[Spare]"), text);
+            StringAssert.DoesNotContain("(empty)", text);
+            StringAssert.Contains("On the ground", text);
+        }
+
         [Test] public void ActualPileSummaryIsDistinctFromSelectedOwnersFullDetails()
         {
             var one=Put("Dagger"); var two=Put("LeatherCap"); one.GetPart<ExaminablePart>().Text="ONE-PRIVATE-DETAIL"; two.GetPart<ExaminablePart>().Text="TWO-PRIVATE-DETAIL";

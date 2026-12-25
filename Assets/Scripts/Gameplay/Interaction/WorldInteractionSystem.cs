@@ -199,15 +199,28 @@ namespace CavesOfOoo.Core
         }
 
         // Both readers supply their own visible occupants in display order.
-        internal static string DescribeGroup(IReadOnlyList<Entity> occupants)
+        // Only deliberate Examine supplies a cell. Keep the glance short.
+        // Read the mark here without adding flask contents or other owners' descriptions.
+        static string GroupName(Entity owner, Cell cell)
         {
+            string name = owner.GetDisplayName();
+            if (cell == null || !owner.HasPart<StorageLabelPart>()) return name;
+            if (owner.GetPart<PhysicsPart>()?.Takeable == true)
+                return WorldResourceActions.DisclosedGroundOccupant(owner, cell.ParentZone, cell)
+                    ? StorageLabels.WithMark(owner, name) : name;
+            return StorageLabels.WithPlacedMark(owner, cell, name);
+        }
+
+        internal static string DescribeGroup(IReadOnlyList<Entity> occupants, Cell examined = null)
+        {
+            if (occupants.Count == 1) return "You see " + GroupName(occupants[0], examined) + ".";
             bool pile = occupants.All(e => !e.HasTag("Creature")
                 && (e.HasTag("Item") || e.GetPart<PhysicsPart>()?.Takeable == true));
             var text = new StringBuilder(pile ? "A pile of items, including: " : "You see ");
             for (int i = 0; i < occupants.Count; i++)
             {
                 if (i > 0) text.Append(!pile && i == occupants.Count - 1 ? " and " : ", ");
-                string name = occupants[i].GetDisplayName();
+                string name = GroupName(occupants[i], examined);
                 if (!pile) text.Append(GetArticle(name, terrain: true));
                 text.Append(name);
             }

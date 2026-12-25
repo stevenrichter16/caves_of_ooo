@@ -5526,8 +5526,8 @@ namespace CavesOfOoo.Rendering
                     if (IsCurrentExamineOwner(owner, cell) && !owner.HasTag("Player")
                         && !WorldInteractionSystem.IsTerrain(owner)) visible.Add(owner);
                 }
-                text = visible.Count > 1 ? WorldInteractionSystem.DescribeGroup(visible)
-                    : visible.Count == 1 ? "You see " + visible[0].GetDisplayName() + "." : "There are no visible items in this pile.";
+                text = visible.Count > 0 ? WorldInteractionSystem.DescribeGroup(visible, cell)
+                    : "There are no visible items in this pile.";
                 string ground = CellStatusReadout.GroundLine(CurrentZone, cell);
                 if (!string.IsNullOrEmpty(ground)) text += "\n" + ground;
             }
