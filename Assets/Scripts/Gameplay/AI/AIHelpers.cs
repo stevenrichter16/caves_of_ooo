@@ -336,7 +336,9 @@ namespace CavesOfOoo.Core
             if (selfCell == null) return (0, 0);
 
             // All 8 directions
-            bool cautious = self.GetPart<BrainPart>()?.Passive == true;
+            // A creature can recognize unsafe footing on a casual step
+            // without giving up pursuit, flight or ordinary contact damage.
+            bool cautious = self.GetPart<BrainPart>()?.Passive == true || self.HasTag("CautiousWander");
             int best = -1;
             (int, int) escape = (0, 0);
             int[] dirs = { 0, 1, 2, 3, 4, 5, 6, 7 };

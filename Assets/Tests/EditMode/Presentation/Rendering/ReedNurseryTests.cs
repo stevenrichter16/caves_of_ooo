@@ -86,6 +86,32 @@ namespace CavesOfOoo.Tests
             Assert.Greater(TerrainNavigationWeight.ForStep(Zone,X,Y-1,frog),0);
         }
 
+        [Test]
+        public void ABandfrogKnowsTheBankButMireStillBurns()
+        {
+            Reach();
+            StepAside();
+            var frog = scope.Factory.CreateEntity("Bandfrog");
+            Assert.True(Zone.AddEntity(frog, X, Y));
+            Assert.False(frog.GetPart<BrainPart>().Passive);
+            Assert.True(frog.HasPart<CausticSkinPart>());
+            Assert.Greater(TerrainNavigationWeight.ForStep(Zone, X, Y-1, frog), 0);
+            for (int seed = 0; seed < 64; seed++)
+            {
+                var (dx, dy) = AIHelpers.RandomPassableDirection(frog, Zone, new System.Random(seed));
+                Assert.AreNotEqual((0, 0), (dx, dy));
+                Assert.Zero(TerrainNavigationWeight.ForStep(Zone, X+dx, Y+dy, frog));
+            }
+
+            // A safe choice while wandering offers no protection on contact.
+            int hp = frog.GetStatValue("Hitpoints");
+            Assert.True(MovementSystem.TryMove(frog, Zone, 0, -1));
+            var coat = frog.GetEffect<LiquidCoveredEffect>();
+            Assert.AreEqual("bog-mire", coat?.LiquidId);
+            coat.OnTurnStart(frog, null);
+            Assert.AreEqual(hp-1, frog.GetStatValue("Hitpoints"));
+        }
+
         [Test] public void WetWindowsLeadToAnActualWanderingAnimalAndNeverPayTwice()
         {
             Reach();
