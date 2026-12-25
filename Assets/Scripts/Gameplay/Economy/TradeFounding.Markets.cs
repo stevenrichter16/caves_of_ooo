@@ -12,7 +12,8 @@ namespace CavesOfOoo.Core
             var actor = map.Factory.CreateEntity("Creature");
             if (actor?.GetPart<BrainPart>() is not { } brain || actor.GetPart<InventoryPart>() is not { } pack) return null;
             actor.SetTag("Faction", FactionManager.GetFaction(shop));
-            actor.GetStat("Hitpoints").BaseValue = 20;
+            var health = actor.GetStat("Hitpoints");
+            health.Max = health.BaseValue = 20;
             actor.GetStat("Strength").BaseValue = 14;
             TradeAppearance.Resident(actor, role, "&g");
             actor.GetPart<ExaminablePart>().Description = "A regular customer of the local exchange.";

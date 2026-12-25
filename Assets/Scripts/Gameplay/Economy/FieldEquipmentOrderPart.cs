@@ -30,7 +30,8 @@ namespace CavesOfOoo.Core
             var pack = actor?.GetPart<InventoryPart>();
             if (pack == null || actor.GetPart<BrainPart>() is not { } brain) return null;
             actor.SetTag("Faction", "Villagers");
-            actor.GetStat("Hitpoints").BaseValue = 20;
+            var health = actor.GetStat("Hitpoints");
+            health.Max = health.BaseValue = 20;
             TradeAppearance.Resident(actor, "equipment buyer", "&g");
             actor.GetPart<ExaminablePart>().Description = "Waiting for field cases and torches to be ready for the road.";
             brain.Passive = brain.Staying = true;

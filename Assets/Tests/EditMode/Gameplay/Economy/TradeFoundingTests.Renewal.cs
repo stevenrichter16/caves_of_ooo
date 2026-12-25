@@ -364,6 +364,36 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(zones, map.CachedZones.Count);
         }
 
+        [TestCase("equipment")]
+        [TestCase("intake")]
+        [TestCase("seller")]
+        public void ACustomerStartsWellAndADoseOnlyReplacesLostHealth(string role)
+        {
+            Open(64, true, 3, true, renewable: true);
+            var clients = role == "equipment" ? new[] { world.GetPart<FieldKitchenPart>().Cook }
+                : role == "intake" ? new[] { world.GetPart<PreservationPart>().Customer }
+                : world.Parts.OfType<MarketSupplyPart>().Select(s => s.Seller).ToArray();
+            Assert.IsNotEmpty(clients);
+            foreach (var buyer in clients)
+            {
+                var tile = Meet(buyer);
+                var hp = buyer.GetStat("Hitpoints");
+                void Dose()
+                {
+                    var flask = scope.Factory.CreateEntity("HealingTonic");
+                    ThrowPayloadResolver.Resolve(player, flask, buyer.SpatialZone, tile, buyer, tile,
+                        true, new System.Random(88), "customer-care");
+                }
+                Assert.AreEqual(20, hp.Value);
+                Dose();
+                Assert.AreEqual(20, hp.Value, buyer.GetDisplayName());
+                Assert.AreEqual(20, hp.Max);
+                hp.BaseValue -= 3;
+                Dose();
+                Assert.AreEqual(20, hp.Value);
+            }
+        }
+
         [Test]
         public void KitchenNeedsTheOriginalPryAndLeavesTheRepairedCaseIntact()
         {

@@ -154,9 +154,6 @@ namespace CavesOfOoo.Core
             rack.AddPart(new InventoryPart { MaxWeight = 2 });
             rack.AddPart(new DryingRackPart());
             keeper.SetTag("MeatCurer");
-            // This local account starts with 20 HP, like the oil strainer.
-            var health = keeper.GetStat("Hitpoints");
-            health.Max = health.BaseValue;
             shift.Product = market.Goods;
             world.AddPart(new LocalDryingPart { Worker = keeper, Rack = rack, NextTick = Day - 1600, DryingTicks = 1100 });
         }
