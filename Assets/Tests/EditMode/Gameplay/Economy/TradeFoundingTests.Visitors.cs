@@ -118,6 +118,86 @@ namespace CavesOfOoo.Tests
 
 
         [Test]
+        public void TheSameRoadCoatAndPackAppearOnFootAndInTheReader()
+        {
+            Open(64, true, 50, true, renewable: true, visitors: true);
+            using var view = new CavesOfOoo.Rendering.FlatPixelGreyboxCatalog();
+            var coat = UnityEngine.Resources.Load<UnityEngine.Texture2D>(
+                CavesOfOoo.Rendering.FlatPixelOpeningArtCatalog.CastResourcePath);
+            Assert.NotNull(coat);
+            UnityEngine.Sprite carrier = null;
+            void Check(Entity actor, bool pack)
+            {
+                var area = actor.SpatialZone;
+                var cell = area.GetEntityCell(actor);
+                cell.Explored = cell.IsVisible = true;
+                Assert.True(view.TryResolvePresentation(area, cell.X, cell.Y, out var art));
+                Assert.AreSame(actor, art.Owner);
+                Assert.True(art.NativeForeground, actor.GetDisplayName());
+                Assert.True(view.TryGetPresentationSubjectSprite(area, actor, cell.X, cell.Y, out var face, out _));
+                Assert.AreSame(art.ForegroundTile.sprite, face);
+                Assert.AreEqual(new UnityEngine.Rect(0, 0, 16, 24), face.rect);
+                if (pack)
+                {
+                    Assert.AreNotSame(coat, face.texture);
+                    carrier ??= face;
+                    Assert.AreSame(carrier, face);
+                }
+                else Assert.AreSame(coat, face.texture);
+                cell.IsVisible = false;
+                if (view.TryResolvePresentation(area, cell.X, cell.Y, out var memory))
+                    Assert.AreNotSame(actor, memory.Owner, "No remembered road users.");
+                cell.IsVisible = true;
+            }
+            foreach (var visitor in Callers()) Check(visitor, visitor.GetPart<RoadTravelerPart>().Kind == RoadPurpose.Market);
+            Check(service.Worker, true);
+            var active = Caller(TradeFounding.RationRoad).ParentEntity;
+            clock.AdvanceClock(Departure(active) + 240);
+            Assert.NotNull(active.GetPart<JourneyPart>());
+            Check(active, true);
+            Reload();
+            Check(Caller(TradeFounding.RationRoad).ParentEntity, true);
+            Assert.NotNull(carrier);
+            var owned = carrier.texture;
+            view.Dispose();
+            Assert.True(carrier == null && owned == null);
+            Assert.True(coat != null);
+        }
+
+        [Test]
+        public void NeitherAnOfficerNorAReskinBorrowsThePortersPack()
+        {
+            Open(64, true, 50, true, renewable: true, visitors: true);
+            using var cast = new CavesOfOoo.Rendering.FlatPixelSharedResidentsCatalog();
+            var porter = Caller(TradeFounding.OilRoad).ParentEntity;
+            var friend = Caller(TradeFounding.SaltRoad).ParentEntity;
+            var roster = world.GetPart<WatchCommissionPart>().Roster;
+            Assert.IsNotEmpty(roster);
+            foreach (var guard in roster) Assert.False(cast.TryResolve(guard, out _));
+            Assert.False(cast.TryResolve(scope.Factory.CreateEntity("Creature"), out _));
+            Assert.False(cast.TryResolve(scope.Factory.CreateEntity("GleanersPorter"), out _));
+            using var missing = new CavesOfOoo.Rendering.FlatPixelSharedResidentsCatalog(null, null);
+            foreach (var actor in new[] { porter, friend })
+            {
+                Assert.False(missing.TryResolve(actor, out _));
+                var render = actor.GetPart<RenderPart>();
+                Assert.True(cast.TryResolve(actor, out var tile));
+                render.Visible = false;
+                Assert.False(cast.TryResolve(actor, out _));
+                render.Visible = true;
+                var color = render.ColorString;
+                render.ColorString = "&M";
+                Assert.False(cast.TryResolve(actor, out _));
+                render.ColorString = color;
+                render.DisplayName = "A new name";
+                Assert.True(cast.TryResolve(actor, out var second));
+                Assert.AreSame(tile, second);
+                actor.GetPart<RoadTravelerPart>().ParentEntity = new Entity();
+                Assert.False(cast.TryResolve(actor, out _));
+            }
+        }
+
+        [Test]
         public void BothSidesOfTheVisitCanBeSaved()
         {
             Assert.IsEmpty(SavedPartContractReader.Hygiene(typeof(RoadTravelerPart)));

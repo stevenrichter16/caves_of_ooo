@@ -14,6 +14,9 @@ namespace CavesOfOoo.Rendering
         public const string FactorResourcePath = "Sprites/Environment/concord_factor";
         readonly Tile factor, posyBaker;
         readonly Tile villager, merchant, weaponsmith, tinker, wellKeeper, elder, child, innkeeper, quartermaster, scribe;
+        readonly bool drawPacks;
+        Texture2D packTexture;
+        Tile carrier;
         bool disposed;
         public FlatPixelSharedResidentsCatalog()
             : this(Resources.Load<Texture2D>(FlatPixelOpeningArtCatalog.CastResourcePath),
@@ -23,7 +26,7 @@ namespace CavesOfOoo.Rendering
                 Resources.Load<Texture2D>("Sprites/Environment/elder"),
                 Resources.Load<Texture2D>("Sprites/Environment/village_child"),
                 Resources.Load<Texture2D>(KeepersResourcePath), Resources.Load<Texture2D>(FactorResourcePath),
-                Resources.Load<Texture2D>(FlatPixelEastKitchenCatalog.CookResourcePath)) { }
+                Resources.Load<Texture2D>(FlatPixelEastKitchenCatalog.CookResourcePath), true) { }
         public FlatPixelSharedResidentsCatalog(Texture2D cast64, Texture2D merchant16)
             : this(cast64, merchant16, null) { }
         public FlatPixelSharedResidentsCatalog(Texture2D cast64, Texture2D merchant16, Texture2D weaponsmith16)
@@ -55,8 +58,18 @@ namespace CavesOfOoo.Rendering
             quartermaster = Build(keepers48, 48, 24, 16, "quartermaster");
             scribe = Build(keepers48, 48, 24, 32, "scribe");
         }
+        internal FlatPixelSharedResidentsCatalog(Texture2D cast64, Texture2D merchant16,
+            Texture2D weaponsmith16, Texture2D specialists32, Texture2D elder16, Texture2D child16,
+            Texture2D keepers48, Texture2D factor16, Texture2D cook16, bool drawPacks)
+            : this(cast64, merchant16, weaponsmith16, specialists32, elder16, child16, keepers48, factor16, cook16)
+        {
+            this.drawPacks = drawPacks;
+        }
+
         public static bool HasKnownRole(Entity owner)
-            => ExpectedColor(owner?.BlueprintName) != null;
+            => ExpectedColor(owner?.BlueprintName) != null
+                || owner?.BlueprintName == "GleanersPorter" && owner.HasPart<TravelerSafetyPart>()
+                || owner?.BlueprintName == "Creature" && owner.HasPart<RoadTravelerPart>();
         static string ExpectedColor(string role)
         {
             switch (role)
@@ -74,6 +87,34 @@ namespace CavesOfOoo.Rendering
                 default: return null;
             }
         }
+        // Other jobs borrow the same base creatures, including officers
+        // and a local produce courier. Only the traveling roles own these bodies.
+        static bool RoadBody(Entity owner, RenderPart render)
+        {
+            bool porter = owner.BlueprintName == "GleanersPorter";
+            if (render?.RenderString != "@" || render.ColorString != (porter ? "&Y" : "&c")
+                || Owned<TravelerSafetyPart>(owner) == null || Owned<TravelCarePart>(owner) == null
+                || Owned<RoadsideVisitorPart>(owner) == null || Owned<TravelMemoryPart>(owner) == null
+                || owner.HasPart<GuardDutyPart>() || owner.HasPart<WatchAgencyPart>()
+                || owner.HasPart<WestBankProduceCourierPart>() || owner.HasPart<QuestBeaconPart>()) return false;
+            if (porter)
+            {
+                if (Owned<LocalPorterPart>(owner) == null || owner.HasPart<TraderPart>()) return false;
+                if (!owner.HasPart<RoadTravelerPart>()) return !owner.HasPart<ConversationPart>();
+            }
+            else if (owner.BlueprintName != "Creature" || owner.HasPart<LocalPorterPart>()) return false;
+
+            if (Owned<ConversationPart>(owner)?.ConversationID != RoadTravelerPart.Conversation
+                || Owned<RoadTravelerPart>(owner) is not { } visitor) return false;
+            return visitor.Kind switch
+            {
+                RoadPurpose.Market => porter,
+                RoadPurpose.Visit => !porter && !owner.HasPart<TraderPart>(),
+                RoadPurpose.Shopping => !porter && Owned<TraderPart>(owner) != null,
+                _ => false
+            };
+        }
+
         public bool TryResolve(Entity owner, out Tile tile)
         {
             tile = null;
@@ -84,7 +125,8 @@ namespace CavesOfOoo.Rendering
             var hp = owner.GetStat("Hitpoints");
             int candy = CandyRole(owner, r);
             int posy = PosyRole(owner, r);
-            bool ordinary = r != null && r.RenderString == (owner.BlueprintName == "VillageChild" ? "c" : "@")
+            bool road = owner.BlueprintName is "Creature" or "GleanersPorter";
+            bool ordinary = road ? RoadBody(owner, r) : r != null && r.RenderString == (owner.BlueprintName == "VillageChild" ? "c" : "@")
                 && r.ColorString == ExpectedColor(owner.BlueprintName);
             if (r == null || !r.Visible || r.RenderLayer != 10 || !ordinary && candy == 0 && posy == 0
                 || !string.IsNullOrEmpty(r.BackgroundColor) || !string.IsNullOrEmpty(r.VisualID)
@@ -92,14 +134,25 @@ namespace CavesOfOoo.Rendering
                 || p == null || p.Takeable || p.InInventory != null || p.Equipped != null
                 || Owned<Body>(owner) == null || Owned<BrainPart>(owner) == null
                 || Owned<ExaminablePart>(owner) == null || Owned<InventoryPart>(owner) == null
-                || owner.BlueprintName != "VillageChild"
+                || !road && owner.BlueprintName != "VillageChild"
                     && (Owned<TraderPart>(owner) == null || Owned<ConversationPart>(owner) == null)
                 || hp == null || hp.Owner != owner || hp.BaseValue <= 0 || !SingleCell(owner)
+                || road && (hp.Value <= 0 || CombatSystem.IsDeathHandled(owner))
                 || !OptionalOwned<StatusEffectsPart>(owner)) return false;
             if (owner.HasPart<StackerPart>())
             { var stack = Owned<StackerPart>(owner); if (stack == null || stack.StackCount <= 0) return false; }
             switch (owner.BlueprintName)
             {
+                case "Creature": tile = villager; break;
+                case "GleanersPorter":
+                    if (!drawPacks) return false;
+                    if (carrier == null)
+                    {
+                        packTexture = PeatWorksPalette.CreateRoadPorter();
+                        carrier = Build(packTexture, 16, 24, 0, "road porter");
+                    }
+                    tile = carrier;
+                    break;
                 case "Villager": tile = candy == 2 ? factor : posy == 2 ? posyBaker : villager; break;
                 case "Merchant": tile = merchant; break;
                 case "Weaponsmith": tile = weaponsmith; break;
@@ -195,6 +248,7 @@ namespace CavesOfOoo.Rendering
         public void Dispose()
         {
             if (disposed) return; disposed = true;
+            DestroyFrame(carrier); DestroyOwned(packTexture);
             DestroyFrame(factor); DestroyFrame(posyBaker); DestroyFrame(villager); DestroyFrame(merchant); DestroyFrame(weaponsmith);
             DestroyFrame(tinker); DestroyFrame(wellKeeper); DestroyFrame(elder); DestroyFrame(child);
             DestroyFrame(innkeeper); DestroyFrame(quartermaster); DestroyFrame(scribe);

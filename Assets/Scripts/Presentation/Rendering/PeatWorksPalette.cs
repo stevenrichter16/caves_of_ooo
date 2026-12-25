@@ -37,6 +37,20 @@ namespace CavesOfOoo.Rendering
         private readonly Color32[] mixed = new Color32[Width * Height / 2];
         private int page;
 
+        // The traveler's pack also appears far beyond the iron town.
+        // Paint one frame without constructing either regional atlas.
+        internal static Texture2D CreateRoadPorter()
+        {
+            var texture = new Texture2D(W, H, TextureFormat.RGBA32, false)
+            {
+                name = "Road porter", filterMode = FilterMode.Point,
+                wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave
+            };
+            texture.SetPixels32(Painter.RoadPorter());
+            texture.Apply(false, true);
+            return texture;
+        }
+
         internal PeatWorksPalette()
         {
             new Painter(endpoints, false).Draw();
@@ -386,6 +400,20 @@ namespace CavesOfOoo.Rendering
                         }
                     }
                 }
+            }
+
+            internal static Color32[] RoadPorter()
+            {
+                // The painter addresses a row of the shared page. Keep just
+                // the first cell, with the same origin as the workshop art.
+                var row = new Color32[Width * H];
+                var painter = new Painter(row, false);
+                painter.Start(0, 632);
+                painter.PackCarrier();
+                var frame = new Color32[W * H];
+                for (int y = 0; y < H; y++)
+                    Array.Copy(row, y * Width, frame, y * W, W);
+                return frame;
             }
 
             private void Start(int index, int variant, int columns=1, int rows=1)
