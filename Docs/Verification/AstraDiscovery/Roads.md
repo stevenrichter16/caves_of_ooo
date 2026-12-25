@@ -224,3 +224,22 @@ Tovan set out from Gantry anyway. I waited beside the counter. One step before t
 The [failed visit](https://github.com/stevenrichter16/caves_of_ooo/blob/3c828cc2b7df04216ce68ec68d3d7b5589e4acba/Assets/Scripts/Gameplay/Economy/RoadTravelerPart.Shopping.cs#L45-L69) and [the goods he now has](https://github.com/stevenrichter16/caves_of_ooo/blob/3c828cc2b7df04216ce68ec68d3d7b5589e4acba/Assets/Scripts/Gameplay/Economy/RoadTravelerPart.Readout.cs#L58-L83) answer different questions. A count of purchases at counters would miss the sale I made.
 
 **What he would pay.** Ordinary [player prices](https://github.com/stevenrichter16/caves_of_ooo/blob/3c828cc2b7df04216ce68ec68d3d7b5589e4acba/Assets/Scripts/Gameplay/Economy/TradeSystem.cs#L105-L162) here used the character's 42% trade performance and a 0.95 modifier. For an item worth 42, the player paid 95 and could sell for 18. An [NPC buying from the smith](https://github.com/stevenrichter16/caves_of_ooo/blob/3c828cc2b7df04216ce68ec68d3d7b5589e4acba/Assets/Scripts/Gameplay/Economy/CommercialExchange.cs#L29-L34) would pay 42, as in the [other world](#the-last-axe-head-in-play). Tovan's request carried no more weight in the offer than a shop wanting resale stock. This is a reason to try the full local price for a personal request, limited to the one unit the person can afford. It would reward finding, making or keeping the right article. At this character's prices the trip to buy it for him would still cost 53 drams.
+
+### Another afternoon in exactly the same town
+
+I reloaded isolated copies of the [investigator’s game](#two-visitors-and-an-empty-shelf) using [3c828cc2b](https://github.com/stevenrichter16/caves_of_ooo/commit/3c828cc2b7df04216ce68ec68d3d7b5589e4acba). No explorer saw these checks. The player stayed put through 9,500 while everyone else took turns. I then advanced the schedule to 47,999. These are branches from one world. Restoring a save does not promise a repeat of every future choice.
+
+**Waiting in Tally.** When I started at 1,930 the travelers didn't meet at that bottleneck. Darret was in a different spot when Mavis headed out. At 4,910 they were already facing each other. They passed at 5,010, taking opposite sides this time. Starting at 5,000 they needed another **2,810 ticks** to get past each other. Starting at 6,520, 7,240 and 7,550, I again saw them get past at 7,810. The 7,550 copy showed why. Both went south together. The next time, one stayed put. The other went north, then they passed. Leaving town was unnecessary. A schedule-only check from 4,910 and one from 7,550 gave the same two passing times. All three visitors got home in each case. One other road, Sill to Tally, had a passage problem in all eight checks.
+
+**A sale makes the difference.** The last axe head has the same individual identity in eight saves spanning the two sales. At 11,670 I have one save on each side of the exchange with Tovan. He had 52 then 34 drams. I had three then 21. He still had the head at 12,870.
+
+I branched twice at the same counter at 8,860. Both times I put the player at the same waiting spot, stepped through 281 player turns and checked the visitor at 11,669.
+
+| My first move | Tovan's visit | Where the head went | Smith's purse | Tovan's purse |
+| --- | --- | --- | ---: | ---: |
+| Leave it for sale | Bought | Smith to Tovan | 310 → 352 | 52 → 10 |
+| Buy it for 95 | Unavailable | Smith to me, then to Tovan when I offered it | 310 → 405 | 52 → 52 → 34 |
+
+Both times he got home by 15,600. The total money check balanced. In the second case, the record of the failed visit rightly stayed on the books. In addition to independently confirming the two prices, this is a direct test of the opportunity a player can take away from another customer.
+
+All eleven checks ran on copies with extra test code. The eight timing cases recorded movement without requiring a timely arrival to pass. XML `2ce0f428f3d395ceb4179e819777578176d303415949466cbbf29765d9a55de2`.
