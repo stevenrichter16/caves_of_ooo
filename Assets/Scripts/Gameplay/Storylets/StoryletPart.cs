@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CavesOfOoo.Concerns;
 using CavesOfOoo.Core;
 
 namespace CavesOfOoo.Storylets
@@ -75,6 +76,7 @@ namespace CavesOfOoo.Storylets
             var manager = CurrentManager();
             if (manager == null || !manager.CachedZones.TryGetValue(e.Where, out var home) || home == null) return false;
 
+            var post = ConcernConversation.SharedPost(e);
             // Usually one lookup at home suffices. A recruit can be beside us or
             // have stayed behind. Do not generate a zone or trust a party roster.
             var here = SettlementRuntime.ActiveZone;
@@ -87,8 +89,11 @@ namespace CavesOfOoo.Storylets
             {
                 if (zone == null) return false;
                 foreach (var entity in zone.GetReadOnlyEntities())
-                    if (entity.ID == e.GiverId)
-                        return entity.GetStatValue("Hitpoints", 0) > 0 && !CombatSystem.IsDeathHandled(entity);
+                {
+                    if (post == null ? entity.ID != e.GiverId : !ConcernConversation.HoldsPost(post, entity, e.Where))
+                        continue;
+                    if (entity.GetStatValue("Hitpoints", 0) > 0 && !CombatSystem.IsDeathHandled(entity)) return true;
+                }
                 return false;
             }
         }
@@ -106,10 +111,16 @@ namespace CavesOfOoo.Storylets
         {
             if (e == null) return "";
             string title = ClosureTitle(e);
-            if (IsLost(e)) return title + " — " + (string.IsNullOrEmpty(e.GiverName) ? "its giver" : e.GiverName) + " is gone; [R] renounces it.";
+            if (IsLost(e)) return title + " — " + MissingGiver(e) + "; [R] renounces it.";
+            if (ConcernConversation.SharedPost(e) is { } post)
+                return title + " — end it with " + ConcernConversation.ReturnTo(post, null) + " at " + post.Place + ".";
             if (string.IsNullOrEmpty(e.GiverName)) return title + " — end it where you took it on.";
             return title + " — end it with " + e.GiverName + " at " + PlaceName(e.Where, CurrentManager()) + ".";
         }
+        private static string MissingGiver(ClosureEntry e) => ConcernConversation.SharedPost(e) is { } post
+            ? ConcernConversation.ReturnTo(post, null) + "'s post in " + post.Place + " is vacant"
+            : (string.IsNullOrEmpty(e.GiverName) ? "its giver" : e.GiverName) + " is gone";
+
         /// <summary>ES.3: renounce every lost act aloud — a spoken end for an act whose giver is gone.
         /// Only lost acts are touched. Returns how many were ended.</summary>
         public int RenounceLost(Entity actor = null)
@@ -120,7 +131,7 @@ namespace CavesOfOoo.Storylets
                 if (!IsLost(e)) continue;
                 _quests.Remove(e.QuestId); _failedQuests.Remove(e.QuestId);
                 End(e.QuestId, ClosureState.Refused); n++;
-                MessageLog.Add("Renounced: " + ClosureTitle(e) + " — " + (string.IsNullOrEmpty(e.GiverName) ? "its giver" : e.GiverName) + " is gone.");
+                MessageLog.Add("Renounced: " + ClosureTitle(e) + " — " + MissingGiver(e) + ".");
                 if (CavesOfOoo.Diagnostics.Diag.IsChannelEnabled("closure"))
                     CavesOfOoo.Diagnostics.Diag.Record(category: "closure", kind: "Renounced", actor: actor, payload: new { questId = e.QuestId, giver = e.GiverId, where = e.Where });
                 FireQuestEvent("QuestRefused", e.QuestId);

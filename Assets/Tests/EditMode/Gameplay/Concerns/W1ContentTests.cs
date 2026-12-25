@@ -1244,6 +1244,58 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(purse + 10, TradeSystem.GetDrams(player));
         }
 
+        [TestCase(SillZone, SillLanternConcern)]
+        [TestCase(SlipZone, SlipEast)]
+        public void OnlyALivingHolderOfThePostKeepsOldWorkOpen(string place, string job)
+        {
+            var previous = SettlementRuntime.ActiveZone;
+            try
+            {
+                var world = new OverworldZoneManager(factory, 64);
+                var town = Place(place, "Warden", "Warden", "Warden");
+                world.ReplaceLoadedState(new Dictionary<string, Zone> { { place, town } }, place, null);
+                SettlementRuntime.ActiveZone = town;
+                var guards = town.GetAllEntities().Where(e => e.BlueprintName == "Warden").ToList();
+                var visitor = guards[0];
+                visitor.Properties.Remove("SettlementId");
+                var local = guards[1];
+                local.Properties["SettlementId"] = place;
+                var other = guards[2];
+                other.Properties["SettlementId"] = place == SillZone ? SlipZone : SillZone;
+
+                Assert.IsNull(ConcernConversation.Accept(local, player, job));
+                string id = ConcernRegistry.QuestIdFor(job);
+                storylets.SetGiver(id, visitor, town);
+                var entry = storylets.GetClosure(id);
+                entry.GiverName = "Visitor";
+                Assert.True(town.RemoveEntity(visitor));
+                Assert.That(storylets.Describe(entry), Does.Contain("warden").And.Not.Contain("Visitor"));
+                Assert.False(storylets.IsLost(entry), "a local can still complete this job");
+                Assert.AreEqual(0, storylets.RenounceLost(player));
+
+                var away = Place("Overworld.12.12.0");
+                world.SetActiveZone(away);
+                SettlementRuntime.ActiveZone = away;
+                Assert.True(town.TryTransferEntityTo(local, away, 11, 10));
+                Assert.False(storylets.IsLost(entry), "the local can return");
+                Assert.AreEqual(0, QuestLogStateBuilder.Build(storylets).LostCount);
+                Assert.True(town.AddEntity(visitor, 10, 10));
+                Assert.True(away.RemoveEntity(local));
+                Assert.True(storylets.IsLost(entry), "only a visitor and a different town's warden remain");
+                Assert.AreEqual(1, QuestLogStateBuilder.Build(storylets).LostCount);
+                Assert.That(storylets.Describe(entry), Does.Contain("warden").And.Not.Contain("Visitor"));
+                other.Properties["SettlementId"] = place;
+                Assert.False(storylets.IsLost(entry), "a new holder can take over");
+                other.SetStatValue("Hitpoints", 0);
+                Assert.True(storylets.IsLost(entry), "the replacement died");
+                Assert.AreEqual(1, storylets.RenounceLost(player));
+                Assert.AreEqual(0, storylets.RenounceLost(player));
+                Assert.AreEqual(ClosureState.Refused, entry.State);
+                Assert.AreEqual(visitor.ID, entry.GiverId, "keep the history intact");
+            }
+            finally { SettlementRuntime.ActiveZone = previous; }
+        }
+
         [Test]
         public void TheLanternTravelsInTheJournalButCanOnlyBeRepairedAtHome()
         {

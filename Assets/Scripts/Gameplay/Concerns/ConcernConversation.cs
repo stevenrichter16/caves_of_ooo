@@ -106,6 +106,23 @@ namespace CavesOfOoo.Concerns
             return string.IsNullOrEmpty(c.ExcludedGiverProperty) || !speaker.Properties.ContainsKey(c.ExcludedGiverProperty);
         }
 
+        // The entry keeps the actual issuer, including visitors who offered town
+        // work in older games. Its destination follows the shared posting.
+        internal static ConcernData SharedPost(ClosureEntry entry)
+        {
+            if (!ConcernRegistry.IsConcernQuest(entry?.QuestId)) return null;
+            var job = ConcernRegistry.Get(entry.QuestId.Substring(ConcernRegistry.QuestPrefix.Length));
+            return job != null && job.RequiresLocalGiver && !job.PersonalGiver
+                && job.Place == PlaceSiteCatalog.PlaceAt(entry.Where) ? job : null;
+        }
+
+        // A recruit can return to their own post. Test the home assignment here,
+        // not the permission to take a report in the zone they are visiting.
+        internal static bool HoldsPost(ConcernData job, Entity actor, string home)
+            => actor.BlueprintName == job.Owner && actor.GetProperty("SettlementId") == home
+                && !actor.HasPart<HouseDramaPart>()
+                && (string.IsNullOrEmpty(job.ExcludedGiverProperty) || !actor.Properties.ContainsKey(job.ExcludedGiverProperty));
+
         static ClosureEntry RecordedGiver(ConcernData c) => c.PersonalGiver
             ? StoryletPart.Current?.GetClosure(ConcernRegistry.QuestIdFor(c.Id)) : null;
 
