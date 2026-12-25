@@ -25,6 +25,36 @@ namespace CavesOfOoo.Core
         /// </summary>
         public int WorldMapStepTurns = 10;
 
+        // A route walker must have made an audible step here recently.
+        // Never open a zone to find out, name someone at a distance or
+        // give a bearing, destination, motive or forecast of their next move.
+        internal static bool HeardOnThisStep(Entity actor, Cell cell)
+        {
+            var zone = cell?.ParentZone;
+            if (actor?.HasTag("Player") != true || zone == null || !WorldMap.IsWorldMapZoneID(zone.ZoneID)
+                || actor.SpatialZone != zone || zone.GetEntityCell(actor) != cell
+                || WorldLocationContext.For(zone) is not { } map || map.ActiveZone != zone
+                || TurnManager.World?.GetPart<JourneySchedulePart>() is not { } schedule) return false;
+            var ground = WorldMapTraversal.SurfaceAddress(cell);
+            if (ground == null || map.WorldMap?.InBounds(ground.WorldX, ground.WorldY) != true) return false;
+            var id = WorldMap.ToZoneID(ground.WorldX, ground.WorldY, 0);
+            if (!map.CachedZones.TryGetValue(id, out var surface) || surface?.ZoneID != id
+                || WorldLocationContext.For(surface) != map) return false;
+            foreach (var person in schedule.Workers)
+            {
+                if (person?.SpatialZone != surface || !person.HasPart<RoadsideVisitorPart>()
+                    || person.GetPart<JourneyPart>() is not { Enrolled: true, Suspended: false } trip
+                    || !LocalGatheringClaims.Alive(person) || !trip.LastStep.Relocated
+                    || !Noise.Recent(person, 10) || person.GetIntProperty(Noise.Property, -1) != trip.LastStep.Tick
+                    || trip.LastStep.Actual is not { } point || point.Level != WalkLevel.Ground
+                    || surface.GetEntityCell(person) is not { } at || !point.Equals(CargoRoutePlanner.Point(at))) continue;
+                if (WorldMapTraversal.Landing(actor, surface, map, out int sx, out int sy, out var level) != null
+                    || level != WalkLevel.Ground) return false;
+                if (AIHelpers.ChebyshevDistance(sx, sy, at.X, at.Y) <= 6) return true;
+            }
+            return false;
+        }
+
         public override bool HandleEvent(GameEvent e)
         {
             if (e == null || e.ID != "AfterMove") return true;
@@ -40,6 +70,8 @@ namespace CavesOfOoo.Core
             // Advance the global clock — no actor-energy ticks.
             PlayerWatchPart.Suspend(actor);
             TurnManager.Active?.AdvanceClock(WorldMapStepTurns);
+            if (HeardOnThisStep(actor, cell))
+                MessageLog.Add($"Footsteps below [{cell.X},{cell.Y}]. Press > to descend.");
 
             if (Diag.IsChannelEnabled("worldmap"))
             {

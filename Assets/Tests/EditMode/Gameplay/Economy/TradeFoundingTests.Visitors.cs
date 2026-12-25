@@ -34,6 +34,78 @@ namespace CavesOfOoo.Tests
                 $"{e.SpatialZone?.ZoneID} ({at?.X},{at?.Y}) {trip?.Cursor} {trip?.LastStep.Outcome}";
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void HearThePorterOnlyWhereAnAudibleStepWasMade(bool felt)
+        {
+            Open(64, true, 50, true, renewable: true, visitors: true);
+            clock.AdvanceClock(190);
+            var porter = service.Worker;
+            var trip = porter.GetPart<JourneyPart>();
+            var surface = porter.SpatialZone;
+            Assert.AreEqual(WorldMap.ToZoneID(10, 9, 0), surface.ZoneID);
+            var step = trip.Next.Value;
+            if (felt)
+                Assert.True(surface.AddEntity(scope.Factory.CreateEntity("HushStripLaid"), step.X, step.Y));
+            var town = service.Home.SpatialZone;
+            Assert.True(player.SpatialZone.TryTransferEntityTo(player, town, 39, 11));
+            map.SetActiveZone(town);
+            SettlementRuntime.ActiveZone = town;
+            var up = WorldMapTraversal.Ascend(player, town, map);
+            Assert.True(up.Success);
+            var atlas = up.NewZone;
+            map.SetActiveZone(atlas);
+            SettlementRuntime.ActiveZone = atlas;
+            int areas = map.CachedZones.Count;
+            bool Heard() => WorldMapTravelCostPart.HeardOnThisStep(player, atlas.GetEntityCell(player));
+            Assert.False(Heard(), "Someone in the next area must not announce a step here.");
+            var lines = new List<string>();
+            MessageLog.OnMessage += lines.Add;
+            try
+            {
+                Assert.True(MovementSystem.TryMove(player, atlas, 0, -1));
+            }
+            finally { MessageLog.OnMessage -= lines.Add; }
+            Assert.AreEqual(200, clock.TickCount);
+            Assert.AreEqual(areas, map.CachedZones.Count);
+            Assert.True(trip.LastStep.Relocated);
+            Assert.AreEqual(step, trip.Current);
+            Assert.AreEqual(step, trip.LastStep.Actual);
+            Assert.AreEqual(!felt, porter.GetIntProperty(Noise.Property, -1) == trip.LastStep.Tick);
+            Assert.AreEqual(!felt, Heard());
+            var at = atlas.GetEntityCell(player);
+            Assert.AreEqual(felt ? 0 : 1, lines.Count(s =>
+                s == $"Footsteps below [{at.X},{at.Y}]. Press > to descend."), string.Join("\n", lines));
+            var previous = player.GetPart<WorldMapPart>();
+            previous.LastZoneIDOnSurface = surface.ZoneID;
+            previous.LastZoneX = 8;
+            previous.LastZoneY = 8;
+            Assert.False(Heard(), "The last surface position takes precedence over the default.");
+            previous.LastZoneIDOnSurface = town.ZoneID;
+            clock.AdvanceClock(10);
+            Assert.True(trip.LastStep.Relocated);
+            Assert.True(Heard(), "The next step was on open ground.");
+            Assert.False(WorldMapTravelCostPart.HeardOnThisStep(player, atlas.GetCell(at.X + 1, at.Y)));
+
+            // The last audible step is still recent at the next turn, but
+            // a porter waiting behind an obstruction hasn't just moved.
+            var next = trip.Next.Value;
+            var obstruction = scope.Factory.CreateEntity("SandstoneWall");
+            Assert.True(surface.AddEntity(obstruction, next.X, next.Y));
+            clock.AdvanceClock(10);
+            Assert.False(trip.LastStep.Relocated);
+            Assert.True(Noise.Recent(porter, 10));
+            Assert.False(Heard());
+            surface.RemoveEntity(obstruction);
+            var down = WorldMapTraversal.Descend(player, atlas, map);
+            Assert.True(down.Success);
+            Assert.AreSame(surface, down.NewZone);
+            Assert.LessOrEqual(SpatialQuery.Distance(surface, player, porter), 6);
+            Assert.False(WorldMapTravelCostPart.HeardOnThisStep(player, at));
+            Assert.AreEqual(areas, map.CachedZones.Count);
+        }
+
+
         [Test]
         public void BothSidesOfTheVisitCanBeSaved()
         {

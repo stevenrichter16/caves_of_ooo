@@ -600,3 +600,26 @@ These runs predate the personal errands in the [road study](Roads.md). The total
 * The reading table exposes a Read action for one disclosed, reachable document at the surface. The actual survey sheet, more than one sheet, changed targets and a concealed sheet help distinguish this from automatic credit. The normal picker remains available.
 
 These are checks on consequences and access. There is no comparison of first discoveries on the two releases.
+
+### Visits, errands and the working roads
+
+[e50067a42](https://github.com/stevenrichter16/caves_of_ooo/commit/e50067a42c03a2eabd0b8c5a0a616741a42b3e25) passed 249 of 249 cases. This selection covers new journeys, booking, bartering, detours, saving, time, restocking and roadside meals. The three final timing checks also passed in isolation. These overlap the 249. Verified every one of the 252 asset differences against the commit, results and exit codes. The six-world comparison added only the [measurement probe](../../../Tools/Discovery/TrafficStudy.cs.txt) to a separate test assembly in each copy. Both controls passed, and the three offline checks of the counter passed too. See [Roads](Roads.md) for the 76,320 paired observations and the timing defects found during development.
+
+| Selection | XML SHA-256 |
+| --- | --- |
+| 249 cases | `223204358c285d68d1ac91e26fed4267be053c21b781aa6b6f5438c1012d6bbe` |
+| Three timing cases | `5bdccb35bcaba9970a081a37eed4de55e4da4b655dea4f3c936e01c8e7af4b23` |
+| Freight only | `6b53c2ba089d76a475276c042efd79e42a593944510a44d003a727e4cf162763` |
+| Freight and visits | `983e93b93907d41c87b0fee08df5553d651788711af6eb2d6e57fff48de91c31` |
+
+A wider draft run included a failed late visit. A shorter return from the shop still put a pedestrian across the freight route at departure. The final timing tests check that the pedestrian defers an outing that won't fit, as well as walking, buying and leaving successfully when there is time. The game does not guarantee a clear road after departure.
+
+Seventy-seven overlapping cases from that earlier draft and a clean copy of the original game returned identical outcomes and messages. Two smith consignment tests failed in both (`AllOriginalOptionalIdentitiesRemainAvailableAsStandardsOrSpecials`, `ViewAndTradeReservationsProtectTheExistingLot`). So did `EveryPartAddedSinceTheGoldenPassesHygiene` on `RoadsideOfferPart.ZoneID`. The explicit contract generator did not run. XML SHA-256 for the original game was `22671948a32c08db8505c041f54092ab14af7ecba81378b44f6bc92ae0e2654c`, for the draft run `3f0deae3ef3c02ac4cec040efadaab7e736cc4ded39312b4ca23c26fcfa2ae69`. The visit tests exercise the two additional persisted parts separately. No change to the reference save contract.
+
+### Footsteps on the map
+
+The direct check takes a real map step north from Sill in world 64 after 190 ticks. The porter moves at 200. An ordinary step produces one line. With felt under the same foot the line is absent. At 210 the next step is audible. The test also checks where the player lands and that the zone cache didn't grow.
+
+The first wider map run returned 579 passes of 586. A repeat on the unmodified game of the two fixtures with nonpasses matched **all 230** shared cases and their messages. In both copies the Sodden art coverage test reported missing models for `AbandonedFieldWorkRig` and `PeatWorksStillCase` in Overworld.17.7.0. The allocation counter couldn't detect its positive control in six flat map cases, so those remain inconclusive. No change to art or allocation tests. XML SHA-256 `b9e0a3e98254adcef3ebad749ade77c88e8faf11422b25284b9356dafad2ccb3` and `0b6593ed9443f02281f512dc43c4db7673adbaaa0b39bbe756372e57adc2a12f` (original).
+
+All 356 cases passed in the final selection, which includes the obstruction check. At 220 the last sound is still recent, but there has been no new step. The player hears nothing new. The two art fixtures compared separately above are outside this selection. XML SHA-256 `f8fe3642ca6725301834dd044137495f2e91db8c7ef8682d62228863de187ed3`.

@@ -126,51 +126,22 @@ namespace CavesOfOoo.Core
             };
         }
 
-        /// <summary>
-        /// Send the player from the world-map zone down to the ground
-        /// zone for their current world-map cell. Restores the player
-        /// to their saved <c>LastLocationOnSurface</c> if available,
-        /// otherwise places them at the zone center.
-        /// </summary>
-        public static ZoneTransitionResult Descend(
-            Entity player,
-            Zone currentZone,
-            ZoneManager zoneManager)
+        internal static WorldMapCellPart SurfaceAddress(Cell cell)
         {
-            if (player == null || currentZone == null || zoneManager == null)
-                return Fail("Missing argument(s) to Descend.");
+            for (int i = 0; i < cell.Objects.Count; i++)
+                if (cell.Objects[i].GetPart<WorldMapCellPart>() is { } part) return part;
+            return null;
+        }
 
-            // Must be on the world-map zone.
-            if (!WorldMap.IsWorldMapZoneID(currentZone.ZoneID))
-                return Fail("Not on the world map.");
-
-            // Read the WorldMapCellPart at the player's current cell.
-            var srcCell = currentZone.GetEntityCell(player);
-            if (srcCell == null)
-                return Fail("Player is detached from world-map zone.");
-
-            int destWorldX = -1, destWorldY = -1;
-            for (int i = 0; i < srcCell.Objects.Count; i++)
-            {
-                var cellPart = srcCell.Objects[i].GetPart<WorldMapCellPart>();
-                if (cellPart == null) continue;
-                destWorldX = cellPart.WorldX;
-                destWorldY = cellPart.WorldY;
-                break;
-            }
-            if (destWorldX < 0)
-                return Fail("Player is not standing on a world-map cell.");
-
-            // Resolve target ground zone (surface layer, z=0).
-            string targetZoneID = WorldMap.ToZoneID(destWorldX, destWorldY, 0);
-            Zone targetZone = zoneManager.GetZone(targetZoneID);
-            if (targetZone == null)
-                return Fail("Failed to resolve target ground zone.");
-
+        // Resolve the same ground position for descent and for nearby sound.
+        // The caller supplies an existing zone. No visit or map change.
+        internal static string Landing(Entity player, Zone targetZone, ZoneManager zoneManager,
+            out int arriveX, out int arriveY, out WalkLevel level)
+        {
             // Where on the target zone? If we have a saved location AND it
             // refers to the same ground zone, use it. Otherwise zone center.
-            int arriveX, arriveY;
-            var level=WalkLevel.Ground;
+            var targetZoneID = targetZone.ZoneID;
+            level = WalkLevel.Ground;
             var part = player.GetPart<WorldMapPart>();
             if (part != null && part.HasSavedSurface
                 && part.LastZoneIDOnSurface == targetZoneID)
@@ -196,11 +167,53 @@ namespace CavesOfOoo.Core
             if (!targetZone.CanPlaceOnLevel(player,arriveX,arriveY,level))
             {
                 if (level==WalkLevel.Upper)
-                    return Fail("Someone is standing on your landing.");
+                    return "Someone is standing on your landing.";
                 (arriveX, arriveY) = FindPassableNear(targetZone, player, arriveX, arriveY);
                 if (arriveX < 0)
-                    return Fail("No passable cell found on target zone.");
+                    return "No passable cell found on target zone.";
             }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Send the player from the world-map zone down to the ground
+        /// zone for their current world-map cell. Restores the player
+        /// to their saved <c>LastLocationOnSurface</c> if available,
+        /// otherwise places them at the zone center.
+        /// </summary>
+        public static ZoneTransitionResult Descend(
+            Entity player,
+            Zone currentZone,
+            ZoneManager zoneManager)
+        {
+            if (player == null || currentZone == null || zoneManager == null)
+                return Fail("Missing argument(s) to Descend.");
+
+            // Must be on the world-map zone.
+            if (!WorldMap.IsWorldMapZoneID(currentZone.ZoneID))
+                return Fail("Not on the world map.");
+
+            // Read the WorldMapCellPart at the player's current cell.
+            var srcCell = currentZone.GetEntityCell(player);
+            if (srcCell == null)
+                return Fail("Player is detached from world-map zone.");
+
+            var address = SurfaceAddress(srcCell);
+            int destWorldX = address?.WorldX ?? -1;
+            int destWorldY = address?.WorldY ?? -1;
+            if (destWorldX < 0)
+                return Fail("Player is not standing on a world-map cell.");
+
+            // Resolve target ground zone (surface layer, z=0).
+            string targetZoneID = WorldMap.ToZoneID(destWorldX, destWorldY, 0);
+            Zone targetZone = zoneManager.GetZone(targetZoneID);
+            if (targetZone == null)
+                return Fail("Failed to resolve target ground zone.");
+
+            var part = player.GetPart<WorldMapPart>();
+            string blocked = Landing(player, targetZone, zoneManager, out int arriveX, out int arriveY, out var level);
+            if (blocked != null) return Fail(blocked);
 
             currentZone.RemoveEntity(player);
             if (!targetZone.AddEntity(player,arriveX,arriveY,level))

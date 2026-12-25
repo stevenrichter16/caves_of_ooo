@@ -97,3 +97,11 @@ python3 -B Tools/Discovery/sample_traffic.py "$OFF" "$ON"
 ```
 
 The [counter](../../../Tools/Discovery/sample_traffic.py) requires complete rosters, the six seeds, both legs of each road, matched routes, all 720 sampling times and six daily reports. It prints a row per world and run. Read `changed_days` and `changed_freight_times` alongside `moving`, `near_moving` and `center_moving`. The synthetic tests cover omissions, duplicate rows, shared positions, changed reports and mismatched paths. The probe is instrumentation for an ordinary clock with no autonomous play. The counts measure the simulated world’s schedule. They cannot measure how often an explorer would see or understand it.
+
+### Hearing someone on the way
+
+A step on the map can now put a short line in the log, such as *Footsteps below [40,11]. Press > to descend.* The pair of numbers follows the map’s Focus readout. Someone who has taken several steps can tell where the sound came from. It doesn't stop movement or tell you a person’s name, trade, destination or intention.
+
+The [map action](../../../Assets/Scripts/Gameplay/World/Map/WorldMapTravelCostPart.cs) checks a real scheduled roadside walk after travel time elapses. The walker must be alive, on the ground in the same area and within six squares of where you could come down. The last step must have changed position and made noise within ten ticks. A hush strip makes a silent step. A separate loaded area or a second person elsewhere on the same road doesn't count. The check uses the same [landing logic](../../../Assets/Scripts/Gameplay/World/Map/WorldMapTraversal.cs) as descent, which can restore your previous position. It doesn't create distant areas or advance the clock.
+
+This is an invitation to investigate. A person could move on before you descend. The sound can come from beyond the edge of sight and makes no promise of safety. Its range is a design choice. The measured opportunities above came from snapshots of moving people and two test positions, not a tally of messages in player games.
