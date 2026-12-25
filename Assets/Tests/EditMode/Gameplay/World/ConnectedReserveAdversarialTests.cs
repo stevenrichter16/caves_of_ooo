@@ -8,6 +8,14 @@ namespace CavesOfOoo.Tests
 {
     public sealed class ConnectedReserveAdversarialTests : ConnectedReserveTestBase
     {
+        // Docs/SYSTEMIC-DEPTH.md §S20: burning the tied row is no quieter than cutting it.
+        [TestCase(true), TestCase(false)] public void BurningTheTiedRowIsSeenLikeAnyOtherTaking(bool byPlayer)
+        {
+            var crop = Crop(); MessageLog.Clear();
+            ZoneTileStateSystem.ApplyFireToTile(Reserve, 4, 5, byPlayer ? Player : null, "Test");
+            Assert.IsNull(crop.SpatialZone); Assert.AreEqual(byPlayer ? "Suspended" : "Unknown", State());
+            Assert.AreEqual(byPlayer, string.Join("\n", MessageLog.GetRecent(5)).Contains("saw you burn"));
+        }
         [Test] public void PaidCommandRollbackRestoresPermissionAndBothPurses()
         {
             Player.AddPart(new ConnectedReserveThrowAfterAction()); Assert.False(Act("pay"));

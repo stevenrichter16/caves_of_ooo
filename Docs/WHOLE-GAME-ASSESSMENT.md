@@ -49,7 +49,7 @@ theories a sensible player would form are true. Three things stop that from bein
 - **Acid, rust and conductivity** barely touch ordinary objects outside fights. [source]
 - **Weather** waters crops but leaves no wet ground. This is deliberate and documented. I would revisit it. [source]
 - **Predator diversion** with food works once per predator, and little hints at it. [source]
-- **Crops ignore fire and frost,** the two forces a farmer would expect to fear. [source]
+- **Crops ignore fire and frost,** the two forces a farmer would expect to fear. [source] *Fire is done, §S20.*
 
 ## 6. Inconsistent or disconnected rules
 

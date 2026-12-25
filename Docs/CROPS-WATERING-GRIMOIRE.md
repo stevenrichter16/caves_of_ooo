@@ -60,6 +60,8 @@ corrections table below):
 
 ---
 
+> **Later rule (SYSTEMIC-DEPTH.md §S20):** flame on the tile dries a watered crop, and burns a dry one.
+
 ## 1. Scope
 
 ### In scope

@@ -428,6 +428,8 @@ namespace CavesOfOoo.Core
             if (!string.IsNullOrEmpty(r.OutputCloud))
                 SpellFxCapture.RecordGround(zone, x, y, "cloud", r.OutputCloud, r.OutputCloudTurns);
             int hit = ApplyToOccupants(zone, x, y, r, cause);
+            // Fuel going up is flame on the tile too, whoever or whatever lit it.
+            if (r.OutputResidue == "embers") CropFire.Touch(zone, x, y, cause);
 
             Diag.Record("tile", "ReactionFired", cause, null,
                 new

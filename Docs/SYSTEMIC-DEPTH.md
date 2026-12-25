@@ -28,6 +28,7 @@ forced event. Text describes properties and results. It never names a solution.
 | S17 | Conflagration and Ember Vein crossed spilled oil without lighting it | They heat the ground they cross, as Flame Jet does | `ZoneTileStateSystem.ApplyFireToTiles` |
 | S18 | If Sill's curer or oil strainer died, the keeper talked on as if nothing had happened | "We lost the curer." The keeper still buys dried meat, so the gap is also an opening | `MarketRequestPart.CurerLost`, `MerchantStockService.ShopReply` |
 | S19 | Thunderclap promised a charge to "every conductor in the blast" but skipped standing water | Water and metal ground in the blast carry it on, as with Arc Bolt and Ground Surge | `ZoneTileStateSystem.AddCharge` |
+| S20 | A bush burned while the crop beside it ignored fire | Flame dries a watered bed, then burns a dry crop. Standing water or ice shields it. Burning Nella's tied row in her sight costs the same rights as cutting it | `CropFire`, `ZoneTileStateSystem.ApplyFireToTile` |
 
 ## Decisions worth knowing
 
@@ -48,6 +49,11 @@ forced event. Text describes properties and results. It never names a solution.
 - **S16.** The row appears only with a lit torch or fire-moss in the pack, for the adjacent thing
   the menu is about, and only when nothing there can be lit. It names the state, never the
   remedy. Stone, creatures and things already burning get no row.
+- **S20.** The rule lives where flame is written to the ground, so every fire spell, burning oil
+  and enemy flame shares it, and hearths and warm days cannot cook a field. I did not add burn
+  parts to the 40 crop blueprints, because several art checks refuse objects with unexpected parts.
+  The bed survives and can be replanted. Seed, crop and produce are lost. Frost still does
+  nothing to crops: slowing growth would touch the saved growth clock.
 - **S19.** A caster standing in the same pool can be shocked by it. That is the rule Arc Bolt and
   Ground Surge already follow. Rail Spike and Backlash Coil stay as they are: one grounds in a
   body, the other is written never to prime.
@@ -78,6 +84,8 @@ The game code ran headlessly through `Tools/EditModeRunner` (real game rules, st
 | S16 and S17 with neighboring fire, tool-row, torch and dousing classes | 359 of 359 |
 | S19 with the spell and ground classes around it | 130 of 130 |
 | S18 and the Sill counter lines it sits beside | All pass, run by name. Two wider economy groups ran out of time and have no result |
+| S20 with reserve, tile-reaction and ground classes | 136 of 136 |
+| Farming, fieldwork and fire-spell classes after S20 | 433 of 433 |
 | Ice Lance kill rule, with neighboring spell classes | 87 of 87 |
 | Four fixes removed on purpose (S8, S9 twice, S13) | Each caught by its own test |
 
@@ -94,6 +102,8 @@ Neither has `JournalLessonsTests`. No one has played these changes.
   feels noisy in play, showing it only on hostile creatures is a small change.
 - 🔵 S16 also shows on every tree and locked door while a torch is lit ("needs more heat than
   one small flame gives"). True and useful once, possibly noisy after that. Judge it in play.
+- 🔵 S20 lets enemy fire destroy a dry field. Watering is the defense, and the message says why
+  the crop survived or did not. If it feels harsh in play, sparing ripe crops is a one-line change.
 - 🧪 Compile the two interface files and run `JournalLessonsTests`, `RitePreviewTests`,
   `CryomancyRimeGripTests` and `LocalPorterOrderTests` in Unity before merging.
 - ⚪ The S5 line can land in the middle of a fight. It appears at most once per reaction.

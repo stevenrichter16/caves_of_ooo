@@ -246,6 +246,7 @@ namespace CavesOfOoo.Core
             Entity source = null, string ability = "")
         {
             if (zone == null) return;
+            CropFire.Touch(zone, x, y, source);
             AddHeat(zone, x, y, 1, source, ability);
         }
 
@@ -257,7 +258,7 @@ namespace CavesOfOoo.Core
         {
             if (zone == null || cells == null) return;
             foreach (var c in cells)
-                AddHeat(zone, c.X, c.Y, 1, source, ability);
+                ApplyFireToTile(zone, c.X, c.Y, source, ability);
             ResolveAfterAbility(zone, source);
         }
 

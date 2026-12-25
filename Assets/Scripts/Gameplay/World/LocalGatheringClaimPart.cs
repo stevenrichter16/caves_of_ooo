@@ -250,7 +250,7 @@ namespace CavesOfOoo.Core
             if (record == null) { record = new ReserveAccessRecord { Player = actor }; Permissions.Add(record); }
             if (record.BreachOrdinal == int.MaxValue) return false;
             record.BreachOrdinal++; record.State = ReserveAccessState.Suspended; record.LastBreach = reason;
-            MessageLog.Add("Nella saw you take from the tied reserve without leave. Gathering rights here are suspended; the open beds remain public.");
+            MessageLog.Add((reason == "burn" ? "Nella saw you burn the tied reserve. " : "Nella saw you take from the tied reserve without leave. ") + "Gathering rights here are suspended; the open beds remain public.");
             Diag.Record("event", "ReserveBreachWitnessed", actor, ParentEntity, new { reason, record.BreachOrdinal, WorldKey, ZoneID });
             return true;
         }
