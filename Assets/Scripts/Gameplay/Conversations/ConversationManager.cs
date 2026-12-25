@@ -34,6 +34,9 @@ namespace CavesOfOoo.Core
                 if (!string.IsNullOrEmpty(alternate?.Key) && !string.IsNullOrEmpty(alternate.Value)
                     && NarrativeStatePart.Current?.GetFact(alternate.Key) == 1)
                     return alternate.Value;
+                if (CurrentConversation?.ID == "PeatCutter_1" && CurrentNode?.ID == "Start"
+                    && PeatWorksClayOrderPart.RigGreeting(Speaker, Listener) is string clay)
+                    return clay;
                 if (CurrentConversation?.ID == "Merchant_1" && CurrentNode?.ID == "Start"
                     && RoadReadout.VisitingFriend(Listener, Speaker) is string visit)
                     return visit;

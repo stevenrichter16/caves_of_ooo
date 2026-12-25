@@ -67,11 +67,13 @@ namespace CavesOfOoo.Core
                 && home.Objects[0].BlueprintName == "StoneFloor"
                 && zone.GetReadOnlyEntitiesWithPart<PeatWorksCutterPart>().Count == 0 ? home.Objects[0] : null;
 
-        internal static bool DamagedRig(Entity rig, Zone zone) => zone?.ZoneID == SoddenDistrictPlan.WorksZoneID
+        internal static bool DamagedRig(Entity rig, Zone zone) => RigAtSite(rig, zone) && !rig.GetPart<RepairablePart>().Repaired;
+
+        internal static bool RigAtSite(Entity rig, Zone zone) => zone?.ZoneID == SoddenDistrictPlan.WorksZoneID
             && rig?.GetProperty(SoddenDistrictBuilder.RoleKey) == "field-work-rig"
             && WorldResourceActions.Ground(rig, zone) && zone.GetEntityPosition(rig) == (RigX, RigY)
             && WorldResourceActions.ExactGround(zone, PreparationActions.Escaped(rig)) == rig
-            && FieldWorkRigRules.Payload(rig) && rig.GetPart<RepairablePart>() is { Repaired: false }
+            && FieldWorkRigRules.Payload(rig) && rig.HasPart<RepairablePart>()
             && !rig.HasPart<DraggedPart>();
     }
 
@@ -84,7 +86,9 @@ namespace CavesOfOoo.Core
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 36;
 
-        internal bool IsCurrent(Zone zone) => PeatWorksCutterSite.DamagedRig(Rig, zone)
+        internal bool IsCurrent(Zone zone) => AtOriginalRig(zone) && !Rig.GetPart<RepairablePart>().Repaired;
+
+        internal bool AtOriginalRig(Zone zone) => PeatWorksCutterSite.RigAtSite(Rig, zone)
             && ParentEntity?.GetPart<PeatWorksCutterPart>() == this
             && LocalGatheringClaims.Ground(ParentEntity, zone, PeatWorksCutterSite.CutterBlueprint)
             && LocalGatheringClaims.Alive(ParentEntity)

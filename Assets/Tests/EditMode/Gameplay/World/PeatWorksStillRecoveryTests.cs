@@ -80,6 +80,43 @@ namespace CavesOfOoo.Tests
         private static Entity StillIn(Entity container) => container.GetPart<ContainerPart>().Contents.Single();
 
         [Test]
+        public void RessaExplainsWhyDirectRepairClosesThePickup()
+        {
+            ApproachTheCase();
+            var cutter = works.GetReadOnlyEntities().Single(e => e.HasPart<PeatWorksCutterPart>());
+            var rig = cutter.GetPart<PeatWorksCutterPart>().Rig;
+            Assert.True(works.MoveEntity(player, 55, 4));
+            works.GetEntityCell(cutter).IsVisible = works.GetEntityCell(cutter).Explored = true;
+            works.GetEntityCell(rig).IsVisible = works.GetEntityCell(rig).Explored = true;
+            string Greeting()
+            {
+                Assert.True(ConversationManager.StartConversation(cutter, player));
+                string greeting = ConversationManager.CurrentText;
+                ConversationManager.EndConversation();
+                return greeting;
+            }
+            try
+            {
+                ConversationLoader.LoadFromJson(File.ReadAllText(Path.Combine(UnityEngine.Application.dataPath,
+                    "Resources/Content/Conversations/FriendlyNPCs.json")));
+                Assert.That(Greeting(), Does.Contain("16 drams").And.Contain("camp still"));
+                Assert.True(Menu(cutter).Any(row => row.Name == "BookPeatClay"));
+                Carry("FireClay").GetPart<StackerPart>().StackCount = 2;
+                Assert.True(InventorySystem.PerformAction(player, rig, RepairablePart.RepairCommand, works));
+                Assert.That(Greeting(), Does.Contain("working again").And.Contain("don't need any more clay").And.Not.Contain("16 drams"));
+                Assert.False(Menu(cutter).Any(row => row.Name == "BookPeatClay"));
+                Assert.IsNull(PeatWorksClayOrderPart.At(works));
+                Assert.True(works.RemoveEntity(rig));
+                Assert.That(Greeting(), Does.Contain("mud trench").And.Not.Contain("working again"));
+            }
+            finally
+            {
+                ConversationManager.EndConversation();
+                ConversationLoader.Reset();
+            }
+        }
+
+        [Test]
         public void FreshWorksHasOneVisitingCutterNextToTheExistingRig()
         {
             ApproachTheCase();

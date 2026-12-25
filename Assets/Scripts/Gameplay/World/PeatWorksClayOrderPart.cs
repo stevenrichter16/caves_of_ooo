@@ -40,6 +40,21 @@ namespace CavesOfOoo.Core
 
         internal static PeatWorksClayOrderPart At(Zone zone) => Notice(zone)?.GetPart<PeatWorksClayOrderPart>();
 
+        // A new order is a contribution toward this particular repair.
+        // Leave the ordinary conversation and any booked account alone.
+        internal static string RigGreeting(Entity cutter, Entity player)
+        {
+            if (cutter?.GetPart<PeatWorksCutterPart>() is not { } role || role.ParentEntity != cutter
+                || cutter.SpatialZone is not { } zone || !role.AtOriginalRig(zone)
+                || zone.GetEntityCell(cutter) != Home(zone) || !AtCutter(player, cutter, zone)
+                || !RouteWorkMenu.Visible(zone.GetEntityCell(role.Rig))
+                || Notice(zone) is not { } notice || notice.HasPart<PeatWorksClayOrderPart>()) return null;
+
+            return role.Rig.GetPart<RepairablePart>().Repaired
+                ? "The rig's working again. We don't need any more clay. Back to the mud trench for me."
+                : $"Watch the mud trench. Until that rig's mended, the crew pays {Price} drams for one measure of fire clay. I can fetch it from the box by your camp still.";
+        }
+
         internal static PeatWorksClayOrderPart PendingForPlan(FieldPickupPlanPart plan, Entity actor, Zone zone)
             => plan != null && At(zone) is { } order && order.Still == plan.ParentEntity && order.Seller == actor
                 && order.PendingStockCurrent(zone) ? order : null;
