@@ -241,7 +241,8 @@ namespace CavesOfOoo.Core
                     ? reason + " Use Interact to ask them to step aside." : reason;
             }
             string name = GroundChoiceName(owner, cell);
-            return "You can't walk through " + GetArticle(name, terrain: true) + name + ".";
+            string blocked = "You can't walk through " + GetArticle(name, terrain: true) + name + ".";
+            return owner.HasTag(ContainerPart.VillageBookChestTag) ? blocked + " Use C for actions." : blocked;
         }
 
         private static string GroundChoiceName(Entity item, Cell cell)

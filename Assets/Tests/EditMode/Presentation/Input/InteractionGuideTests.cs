@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using CavesOfOoo.Core;
+using CavesOfOoo.Data;
 using CavesOfOoo.Rendering;
 using NUnit.Framework;
 using UnityEngine.InputSystem;
@@ -204,6 +205,77 @@ namespace CavesOfOoo.Tests
                 Tap(Key.Escape);
                 Assert.AreEqual("Normal", Mode(input));
             }
+        }
+
+        private void BringVillageChest(string location = VillagePopulationBuilder.StartingVillageZoneId)
+        {
+            var poi = new PointOfInterest(POIType.Village, "Test village", "Villagers");
+            var village = new Zone(location);
+            Assert.True(new VillageBuilder(BiomeType.Cave, poi).BuildZone(village, Factory, new System.Random(42)));
+            Assert.True(new VillagePopulationBuilder(poi).BuildZone(village, Factory, new System.Random(42)));
+            Zone.RemoveEntity(chest);
+            chest = village.GetAllEntities().Single(e => e.BlueprintName == "Chest");
+            Assert.True(village.TryTransferEntityTo(chest, Zone, 11, 10));
+            Assert.That(chest.GetPart<ContainerPart>().Contents, Is.Not.Empty);
+        }
+
+        [TestCase(false, VillagePopulationBuilder.StartingVillageZoneId)]
+        [TestCase(true, "Overworld.8.12.0")]
+        public void WalkingIntoTheVillageBookChestKeepsTheBooksTogether(bool look, string village)
+        {
+            BringVillageChest(village);
+            var contents = chest.GetPart<ContainerPart>().Contents;
+            var books = contents.ToArray();
+            int hp = chest.GetPart<DestructiblePart>().HP;
+            var before = State();
+            MessageLog.Clear();
+            Tap(Key.RightArrow);
+            Assert.AreEqual(hp, chest.GetPart<DestructiblePart>().HP);
+            Tap(Key.D);
+            Tap(Key.D);
+            Assert.AreEqual(before, State());
+            Assert.AreEqual(hp, chest.GetPart<DestructiblePart>().HP);
+            CollectionAssert.AreEqual(books, contents);
+            const string reason = "You can't walk through the village book chest. Use C for actions.";
+            Assert.AreEqual(1, MessageLog.GetMessages().Count(message => message == reason));
+
+            OpenEast(look);
+            Assert.AreSame(chest, Menu.SelectedTarget);
+            Assert.AreEqual("OpenContainer", Menu.HighlightedAction.Command);
+            Tap(Key.Enter);
+            Assert.AreSame(chest, Get(input.PickupUI, "_sourceContainer"));
+            Assert.AreEqual("PickupOpen", Mode(input));
+            Tap(Key.Escape);
+            Assert.AreEqual(before, State());
+            OpenEast(look);
+            Select("Break");
+            Assert.Less(chest.GetPart<DestructiblePart>().HP, hp);
+            Assert.AreNotEqual(before, State());
+        }
+
+        [Test]
+        public void UnseenVillageChestNeitherSpillsNorAnnouncesItself()
+        {
+            BringVillageChest();
+            Zone.GetEntityCell(chest).IsVisible = false;
+            int hp = chest.GetPart<DestructiblePart>().HP;
+            var before = State();
+            MessageLog.Clear();
+            Tap(Key.D);
+            Assert.AreEqual(hp, chest.GetPart<DestructiblePart>().HP);
+            Assert.AreEqual(before, State());
+            Assert.False(MessageLog.GetMessages().Any(m => m.Contains("chest") || m.Contains("Use C")));
+        }
+
+        [Test]
+        public void OrdinaryChestWithTheSameNameAndBooksStillTakesBumpDamage()
+        {
+            chest.GetPart<RenderPart>().DisplayName = "village book chest";
+            foreach (var book in new[] { "PurifyWaterGrimoire", "MendingRiteGrimoire", "KindleRiteGrimoire" })
+                Assert.True(chest.GetPart<ContainerPart>().AddItem(Item(book)));
+            int hp = chest.GetPart<DestructiblePart>().HP;
+            Tap(Key.D);
+            Assert.Less(chest.GetPart<DestructiblePart>().HP, hp);
         }
 
         [TestCase(true)] [TestCase(false)]

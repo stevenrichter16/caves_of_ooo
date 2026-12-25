@@ -275,6 +275,9 @@ namespace CavesOfOoo.Core
             var container = chest.GetPart<ContainerPart>();
             if (container == null) return chest;
 
+            chest.SetTag(ContainerPart.VillageBookChestTag);
+            if (chest.GetPart<RenderPart>() is { } render) render.DisplayName = "village book chest";
+
             // ALPHA economy-renewables SM4: the chest used to give away
             // ~10 grimoires — the game's priciest items — free in EVERY
             // village (a ~1000-dram faucet). It holds only the three

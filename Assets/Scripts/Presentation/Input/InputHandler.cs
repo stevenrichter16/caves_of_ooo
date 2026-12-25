@@ -1213,7 +1213,9 @@ namespace CavesOfOoo.Rendering
                         : $"The door is braced. Use C to remove the {name}.");
                     return;
                 }
-                else if (DestructionSystem.IsBreakable(blockedBy))
+                // A failed walking step at the village book chest gets the
+                // ordinary visible-obstacle response below. Break stays on C.
+                else if (DestructionSystem.IsBreakable(blockedBy) && !blockedBy.HasTag(ContainerPart.VillageBookChestTag))
                 {
                     // A blocked travel step must not dismantle the camp the
                     // player is trying to use. Deliberate C-menu Break retains
@@ -1233,7 +1235,7 @@ namespace CavesOfOoo.Rendering
                     // splatters blood and alerts nearby NPCs. None of that
                     // should happen for a fence.
                     //
-                    // IsBreakable is the whole gate — it requires a
+                    // IsBreakable requires a
                     // DestructiblePart and refuses Indestructible ones, so
                     // walls and staircases without that Part fall through to
                     // the ordinary "you can't go there" outcome exactly as

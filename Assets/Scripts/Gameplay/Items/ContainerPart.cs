@@ -12,6 +12,10 @@ namespace CavesOfOoo.Core
     {
         public override string Name => "Container";
 
+        // Set by the village builder. Never infer a public fixture from
+        // someone's stored belongings, a translated name or an old save.
+        public const string VillageBookChestTag = "VillageBookChest";
+
         /// <summary>Items stored in this container.</summary>
         public List<Entity> Contents = new List<Entity>();
 
