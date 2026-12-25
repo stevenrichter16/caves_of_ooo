@@ -444,3 +444,28 @@ Seven of eight initial tests failed. A pipe and a surviving destructible both pr
 The revised log distinguishes passing over terrain from a direct hit using the same condition that spends Ley Tap. A fully resisted direct hit still counts. The summary only reports observed contacts and accepted charges. The mixed case crosses a pipe and two bodies. The visible body and the unseen one both receive charge. Only one appears in the count. Hiding the caster also suppresses the summary. The diagnostic for a line of dead creatures no longer describes intact scenery. Other attacks and their own messages are outside this check.
 
 **378 distinct cases in 15 fixtures passed.** All 195 changed Assets matched. Exit 0. XML SHA-256 `3498dba36d42a9dfce8ff56d10fc12ecf204515b0ac2e2a068e0f1ae666a8c38`.
+
+### A sign for the catch · [b4dfa9097](https://github.com/stevenrichter16/caves_of_ooo/commit/b4dfa90977a6b8417192c5e4dafd7de0293015bf)
+
+[A's trap and separate box](Histories.md#a-free-meal-at-the-water) turned up two more places a name went missing. The item saved correctly. Placing the trap made it non-takeable. The menu only knew how to read a placed **store**. The two Examine views both left off the mark. Conversely, the box was takeable and visible in the menu. The open heading expected an installed container.
+
+Seven of eighteen initial controls failed. The label survived setting down, picking up and putting the very same trap back down. Separately I saved the placed item through its token graph and checked the restored item's identity, held state and label. The revised menu, announcement and text description read a visible mark, including a color alone. Handing over the trap removes the player's claim. The reader omits the sign for that fixture, for a foreign marker and for an ambiguous duplicate label. The open box still needs its own access, visibility and location checks. The mark grants no access or food. No traveler has been made to read it.
+
+The fishing checks used the actual carried and woven kits and let time advance. Reading a projected catch leaves it available to collect once. A separate input check reconstructed a visible, player-held trap with the mended name and used the real Examine reader. The same reader kept inscriptions on a body, ink and an empty flask without changing their ordinary names. Orrit's stock and the existing long pack shortcut tests ran too.
+
+**1,359 distinct cases in 24 fixtures passed.** All 198 changed Assets matched. Exit 0. XML SHA-256 `f77b3e89b17d6f3beace655a9fa295bff91847bd8aaeffe62f9cd6fe07c59c1b`.
+
+### Standing next to Nell · [dcb9275c4](https://github.com/stevenrichter16/caves_of_ooo/commit/dcb9275c4e56e45e4b72f58a3ec03994b231bd7c)
+
+[The second job](Histories.md#the-courier-standing-beside-the-counter) made a useful comparison possible. I used the real field order, staged the loaded courier and traveler at the edge, waited for her ordinary turn, crossed with the game transition and let the runner work. I moved the seller to (22,14) and checked that Nell had arrived at (21,14), that the counter received the **same** bulb and that payment brought the seller to 58 drams. I then followed the input handler from the two menus through the same order. I corrected one test that had opened the Look selection without activating its cursor before running the comparison.
+
+| Action after the crossing | Original game scripts | After change |
+| --- | --- | --- |
+| Interact, no reload | Out of reach | Job accepted |
+| Look, no reload | Out of reach | Job accepted |
+| Interact, save and load | Job accepted | Job accepted |
+| Look, save and load | Job accepted | Job accepted |
+
+The [offer](../../../Assets/Scripts/Gameplay/World/WestBankProduceOrderPart.cs) checked the person and distance. [The reach check](../../../Assets/Scripts/Gameplay/World/MorrowfastSceneRuntime.cs) also checked the town's index of owners. The town knew its local courier but had indexed the residents while Nell was still in another zone. Loading rebuilt the index. In the changed game a successful crossing invalidates that one transient index. The next lookup uses the usual town rules. This also works when Nell goes ahead alone. A blocked trip leaves her in the allotment. Acting across two tiles is still out of reach. Each accepted second order advanced time and left the purse at 58.
+
+**Six cases with identical test code.** Original [6f9349af2](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8) plus just the test file passed two. The same setup with only the crossing fix passed six. The wider research branch had the same four failures before the change. The revised **220 cases in 13 fixtures** all passed, including checks on both blocked landings. All 200 changed Assets matched. Exit 0. XML SHA-256 `ddf9395654f79bdc541cdcde5d8c46fefe5a388f27901451b71014baf072c4bf`.

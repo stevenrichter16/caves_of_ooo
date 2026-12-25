@@ -172,6 +172,14 @@ A came back to the circle (6977–6984). This time a blank copy of a grimoire wa
 
 Both gifts mattered to this player's stated purpose. There's no evidence here that anyone else read them. The ability to see a mark again is worth checking before designing any response from the recipient.
 
+### The courier standing beside the counter
+
+A followed Nell across the map boundary with a hearthbulb for Pell (second session 6558–6619). A received eight drams at the counter. The runner could take on a second job, carrying the bulb to the warming stove. The menu even explained that A could open the door for her.
+
+On three approaches the game said Nell was out of reach (6642–6663). At 6662 A stood on the west-bank produce counter at (22,14) and selected Nell one step west. A tried a manual save and load (6665–6669). At the same position and game tick, **Look** to the west followed by the same choice worked. At 6673 the log confirmed she took the paid bulb. By 6753 she cooked it and Pell reserved the roast at the guesthouse stove.
+
+A was careful to leave two explanations open. Was it using Look or reloading? Acting on someone nearby after a long journey ought to obey the same rule as acting on a neighbor at home.
+
 ### A story at the bedside
 
 A filled a flask at the blackwater river and called it “sari sari” (second session 7136–7167). Down below was the Root, asleep. A predicted a puddle but poured the water anyway. An ordinary puddle appeared (7197–7200). A calmed a nearby matriarch, read *How they tell it in Sill* at the Root's bedside (7232–7235), and left the book a step away. “I remember you” (7267). That is the player's interpretation of what a sleeping presence could want.
@@ -181,6 +189,22 @@ A filled a flask at the blackwater river and called it “sari sari” (second s
 A vaulted over the corner by the oven to reach Orrit and finish a delivery (7355–7359). The plan for the proceeds was a place where travelers could eat for free. A marked a trap “Take a fish for free” and set it beside the water in Sill (7484–7508). The intermediate pack image at 7506 confirms that the label saved. The action menu at 7510 and Examine at 7517 showed only the mended trap, with the first catch about half a day away. A thought the sign had disappeared.
 
 The town allowed a trap but refused installation of a camp box (7608). A went ahead with an ordinary dropped box west of the trap and put a lake perch inside (7652–7656). The action menu said “Free perch” at 7652. The open box just said “camp box” at 7656. A deliberate workaround. The box was not a formal roadside offer and no traveler was observed taking the perch.
+
+### A hoe between two hafts
+
+The fresh tree wood was useful in two places. A shaped a pair of field hafts for Tine, then used two units of salvaged timber to make a wooden hoe. A tilled the gap at the old trees and planted a hearthbulb from Morrowfast (second session 7797–7874).
+
+One detail earlier stalled B too. At 7822 the pack advertised K to make the hoe. L really did shape a haft. When A reopened the list and sent K, C and Right, the pack was still open at 7849. Pressing K again moved the highlight up (7850). Nine Down inputs and Enter worked. The log at 7862 shows both hafts and the hoe. The extra warning asking for choir-iron fits the C command for a slingshot brace. It didn't cost an ingot here.
+
+A kept the original game. The [pack correction](https://github.com/stevenrichter16/caves_of_ooo/commit/683d676faa1eb948aba7b02601c85a18e035590d) from B's session already removes J and K from those positional shortcuts. This is a second independent encounter with the old behavior.
+
+### A return address
+
+At Tine, a carved name-token was lying near Ostrel. A picked it up and put a return address on it (second session 8222–8268). The quest paid 55 drams and 130 XP at 8414. The marked token was still in the pack at 8422. When A came back to Belis, she opened with a plea for her lost locket and offered a *Done* response (8432). From there she said she would treasure it.
+
+A tried recruiting her to put it directly into her pack. She declined. At 8499 the open crate next to her held the carved token marked “Return to Belis in Tine”. The game had already paid. Giving the object back was the point. There's no evidence Belis took it from the crate.
+
+A is still on the original build. A separate [fix and checked handover](Checks.md) preceded this visit. In a new encounter on the revised game the player still has to have the actual item at the point of agreement. That change does not reach back into old completed quests.
 
 ## B · An invitation to understand the world
 
