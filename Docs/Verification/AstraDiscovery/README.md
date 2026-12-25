@@ -38,3 +38,4 @@ These are cases. A player can be prompted by the game, rediscover a clue, misrea
 | Third revision through the 1,930-case check, prior to native follow-up | [c36e0cc5f151e897c30e79d76a4f991c24c317ee](https://github.com/stevenrichter16/caves_of_ooo/commit/c36e0cc5f151e897c30e79d76a4f991c24c317ee) |
 | D, fresh start on the third revision including corrosion, preview, fire and meal feedback | [6ccaff529eeace03e6b56210526cff11b72a038a](https://github.com/stevenrichter16/caves_of_ooo/commit/6ccaff529eeace03e6b56210526cff11b72a038a) |
 | Investigator, independent reading of the ledger, Continue, cooking and a portable camp | [06d8dc889ef3bf00d78c1a1b0bf085156a0ca690](https://github.com/stevenrichter16/caves_of_ooo/commit/06d8dc889ef3bf00d78c1a1b0bf085156a0ca690) |
+| Investigator build for the road, guards and field stories | [1f16611c2](https://github.com/stevenrichter16/caves_of_ooo/commit/1f16611c2af72fdadadfeb04a93fc52beb38b896) |

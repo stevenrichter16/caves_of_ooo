@@ -246,6 +246,28 @@ The give menu opened on a 45-row list. At 1452–1454 Up, End and Page Down all 
 
 This sequence illustrates a cost that's easy to miss in a test of whether a command works. A supported a role for this dog with food, a weapon, a marked possession and a place to stay. One of those gestures required a search that left the user no way to skip even a screenful of choices. I [checked navigation](Checks.md#the-route-to-the-forty-third-choice) in the game menu. Whether a dog should have a left hand for a sword is a separate design decision. I left the anatomy and the weapon alone.
 
+### A hand to hold a name
+
+A pale stalker landed a 32-point hit on the left hand. At 1900 the hand and the sword both lay at A's feet. The earlier loss was on the right. A calmed the attacker, took those objects back and set out to find what someone without hands could still do.
+
+At Olderdeep the founding-wall tender needed a bit of stone under the last letter of an old name. A read the wall and the copied account and inspected the oldest plaque (2375–2384). Back on the slopes, A harvested a chip of tepuibone at (29,21), stepped into that spot and left something behind. The inventory record for the hand A recovered at 1904 ends at 2534. The ground menu at 2538 read “a severed left hand [A hand to hold a name]”. A could have left it where it fell.
+
+**What changed at the wall?** At 2625 the chip left the pack. The tender pointed out a pale edge below the last letter. The message said she spoke the name and the player repeated it. Standing improved. At 2631 A examined the plaque. The text about the lost alphabet was unchanged. The oral name remaining unwritten fits the copied account. The [missing sign of the repair](Checks.md#under-the-last-letter) is a separate question.
+
+A called up the earlier reading again, wrote “Vashti I agree” on a copy and dropped it beside the wall (2639–2672). The player had taken a position about keeping an unflattering name. Neither inscription was required. We have no evidence of anyone recognizing either message.
+
+### What did the tinker keep?
+
+A had declined the God Recipe Book's offer to learn everything (first session 218). At 1117 of this session Kelmra Lowglow acquired the well manual, the oven guide, the lantern oil recipe and the hut plan among other items. They helped pay for repair supplies. When ward oil reported a missing lantern oil recipe at 3002, A went to Known Recipes. At 3008 that page was empty in spite of all the brewing A remembered. A went looking for the sheet. At 3069 Kelmra had a lantern oil recipe for sale at 46, beside the well manual, oven guide and hut plan. A reconsidered its use at 3083. [The distinction](Checks.md#a-lesson-and-a-piece-of-paper) matters to someone who wants to learn to make oil without necessarily undertaking a repair.
+
+After trying another brew and examining an oil press, A went to the journal. **The lesson on a wooden hoe supplied a lead about oil.** Its first step at 3546 directs the player to the God Recipe Book. Before opening the book A predicted that it might teach ward oil too. At 3560 A spent an action to read it. At 3603 the previously empty list showed ward oil, a working still, one lamp oil in the pack, and the missing fire-moss and pale-salt. A made a shopping list. A's idea about where to look was a transfer. The recipe itself was right there to read.
+
+### Two more points of health
+
+Back at Sill, [Kesset Rillpost](#the-keeper-under-attack) showed 18/20 HP (3097). A remembered the snake, wanted to mend the injury and wondered whether Kesset would welcome the treatment (3104). There's no proof that the same two points had stayed missing since the fight. This time the well-keeper was at peace.
+
+A brewed a mending tonic with seamleaf. The point of impact was north of A and east of Kesset. The preview named them both. On the next action the log reported two recipients and two points of healing for Kesset. The title on his menu showed 20/20 (3130–3133). He greeted A as an ally and asked how he could help (3135). That is evidence of a working splash, with no clear expression of thanks for it. The player could see which part of the plan worked.
+
 ## B · An invitation to understand the world
 
 ### 24 December · The well, water and fire
