@@ -1,0 +1,121 @@
+# Whole-game assessment
+
+2026-12-25. Base `6f9349af2`. Question: how well does the game deliver *I noticed
+something, formed a theory, tried it, understood what happened, and can use it elsewhere*?
+
+**How to read the evidence.** Each finding is marked:
+**[test]** I ran the game's rules headlessly. **[source]** I read it in code or content.
+**[record]** someone else's recorded play or screenshot already in this repository.
+**[guess]** my judgment. I had no Unity and no attached computer, so **I observed no gameplay
+myself** and took no screenshots.
+
+## 1. Overall alignment
+
+The rules are ahead of the experience. The world really is built from shared parts, and many
+theories a sensible player would form are true. Three things stop that from being felt:
+
+1. **Exceptions.** The same idea works in one place and silently fails in the next. This is the most damaging,
+   because one false negative teaches a player to stop trying.
+2. **Quiet results.** The world changes and nobody says so.
+3. **Few reasons.** Walking around, waiting or resting is often as good.
+
+## 2. Strongest existing depth: protect this
+
+- **Properties over recipes.** Liquids, coatings, heat and charge combine by family. Brewing also works by property. [source]
+- **Several ways to put out a fire, each with a different aftermath.** Water leaves the person wet and easier to shock. Clay does not. [test]
+- **Physical, interruptible work.** Porters, the curer and Brinna's forge move real items. A sold fire-moss was seen becoming a specific sword. [record: CinderholdLocalSmith20261213]
+- **Trade-offs that stay open.** Repairing Tine's weir cut the perch price from 5 drams to 2 but put roasted perch on the shelf. [record: TineWeirCatchChoice20261213]
+- **Item identity.** Marked and tracked objects let players run their own experiments, such as a marked rental dagger followed across two towns. [record]
+- **Refusals that name a reason,** and menus that state cost before commitment. [source, record]
+- **Restraint.** The ground menu says brine "conducts electricity" and leaves the idea to the player. [record: GroundFilmChoices20261215]
+
+## 3. Accessibility problems
+
+- **Possibilities start in the pack, not in the world.** Soaking a snake meant opening the flask and finding the row among 24. [record: DrenchDirection20261215] *Changed, §S14.*
+- **Impossible ideas vanish.** Some rows are listed as disabled with a reason, others are simply missing. The player cannot tell "no" from "not yet". [source]
+- **Some bench and equipment refusals never reach the player.** `EquipmentUtilityActions.Reject` writes only a diagnostic. [source]
+- **Menu letters shift** with context, and there are two spell lists. A companion list reached 60 rows. [record: FirstTenHours]
+
+## 4. Availability and opportunity problems
+
+- **Rest heals fully almost anywhere,** so preparation and medicine compete with a free option. [source]
+- **Early enemies die before a combination pays off.** [source, guess]
+- **Rites do nothing without an inked book,** so the richest combination system arrives late. [source]
+- **Kindle cannot ignite most living targets on its first cast.** [test] *It now says why, §S4.*
+- **Discovery earns no experience.** Calming a creature earns none either. [source]
+
+## 5. Underused mechanics
+
+- **Acid, rust and conductivity** barely touch ordinary objects outside fights. [source]
+- **Weather** waters crops but leaves no wet ground. This is deliberate and documented. I would revisit it. [source]
+- **Predator diversion** with food works once per predator, and little hints at it. [source]
+- **Crops ignore fire and frost,** the two forces a farmer would expect to fear. [source]
+
+## 6. Inconsistent or disconnected rules
+
+The game has two elemental layers, one for bodies and one for ground, joined only where a piece of code
+asks for it. I ran 620 spell, target and ground combinations. Before my changes, charge reached
+standing water from two abilities only. Fire lit oil from four and failed from four others. [test]
+*Partly fixed, §S1–S3 and §S10.* Flame Jet, Backdraft, Flaming Hands and Ember Spit light oil. Conflagration, Ember Vein and Rendered
+Steam still do not.
+
+Outside combat:
+
+- Killing any creature costs reputation even when nobody saw. Theft costs none. [source]
+- Shops refill after 300 ticks without a delivery, beside a careful physical supply chain. [source]
+- Prices never read stock. [source]
+
+## 7. Interactions that deserve better feedback
+
+- A worker who dies or fails to return is never explained. [source]
+- Ink and iron supply chains have no reader like the rabbit pen's. [source]
+- Goods sold in time by an ordinary sale leave no trace that they mattered. The keeper's request now does, §S13. [source]
+- "Witnessed, 17 turns left" does not say who saw what. [record]
+
+## 8. What I changed
+
+Fifteen changes, described with their checks in [SYSTEMIC-DEPTH.md](SYSTEMIC-DEPTH.md):
+
+- **Consistent rules:** bolts act on the ground where they land; metal carries charge; burning bodies light oil; Rime Grip freezes brine and mire; awnings keep rain off crops; grit works on recorded routes.
+- **Honest results:** rites name what they spent and actually did; Kindle explains a failure; flooded beds say so; acid kills have a killer; Sill says when the rabbit was spared.
+- **Kept knowledge:** the journal records reactions the player has seen, and brewing discoveries now survive a save.
+- **Easier to notice:** objects say whether they burn or conduct; creatures' menus offer the water you carry.
+
+Results: 987 tests on the affected rules ran with 3 failures, all also present on untouched code. The full suite
+was not run. Two interface files have never been compiled. **Please treat this as unplayed work.**
+
+## 9. Where I disagree with the previous investigator
+
+- **"Combat clarity first."** Unclear combat text is real, but the larger loss was silent *failure of true theories*, most of it outside rites.
+- **"Scalding Veil may reject a wet caster."** Correct, and I reproduced it. The cause was slot order, so the fix is in the shared rule. [test]
+- **"Would anyone notice the spared rabbit?"** Partly wrong. The curer, the pen and the keeper already explain the stakes well. Only the ending was missing. [source]
+- **"The smith's goods just appear."** Mostly wrong. Brinna visibly forges when at her post. The off-duty case still appears without work. [record, source]
+- **"Porters ignore the grit."** Right only for recorded routes. The ordinary route worked and was well tested. [test]
+- **"Show carried tools on targets."** Agreed. I added only soaking, since a list of solutions on every target would do the thinking for the player.
+
+## 10. Remaining opportunities, ranked
+
+1. Say why something can't be done, wherever a sensible attempt is refused or missing.
+2. Let prices and shelves follow real stock.
+3. Join the remaining body and ground rules, including crops.
+4. Close the loop on consequences: lost workers, spared animals, finished repairs.
+5. Make resting a choice, with a place, a cost or an interruption.
+6. Bring one combination within reach of a new character's first hour.
+7. Make reputation depend on what was seen, for killing and theft alike.
+8. Give discovery a small lasting reward.
+9. Stable menu letters and one spell list.
+
+## 11. The five most valuable next improvements
+
+| | Improvement | The later decision it changes |
+|---|---|---|
+| 1 | **Answer the attempt.** One shared "not now, because…" for hidden and refused actions | "It needs to be dry first" sends the player to find cover or clay instead of giving up |
+| 2 | **Prices that follow real shelves** | Whether to repair the weir, sell now or carry goods onward becomes a judgment about a place the player knows |
+| 3 | **One set of elemental rules,** finished across spells, crops and objects | A lesson from a puddle fight tells the player how to protect a field in a frost |
+| 4 | **People who mention what changed** | Seeing that help mattered makes the next stranger's shortage worth a detour |
+| 5 | **A reason to prepare:** rest with a cost, and one early enemy that survives long enough for a plan | Water, oil or a trap becomes worth carrying before the fight, not after |
+
+**Which changes would add the most possibilities a player can recognize, understand and act on?**
+Not more interactions. Make the existing rules hold everywhere a player would expect, and have the world answer
+every sensible attempt, including the failed ones. Then each thing learned opens many situations, and that
+knowledge survives a new character because it belongs to the player.
