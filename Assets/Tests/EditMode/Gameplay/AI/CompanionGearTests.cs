@@ -153,6 +153,78 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(2, shelf.GetPart<StackerPart>().StackCount);
         }
 
+        [TestCase(0, 0, 15)]
+        [TestCase(1, 20, 35)]
+        [TestCase(0, 110, 100)]
+        public void SeeWhichWeaponWillSwingBeforeAndAfterEquipping(int primary, int bonus, int expected)
+        {
+            var hands = body.GetPartsByType("Hand");
+            foreach (var hand in hands) hand.DefaultPrimary = hand.Primary = hand == hands[primary];
+            follower.Statistics["MultiWeaponSkillBonus"] = new Stat { Name = "MultiWeaponSkillBonus",
+                BaseValue = bonus, Min = 0, Max = 200 };
+            var old = Gear("old");
+            old.AddPart(new MeleeWeaponPart());
+            Assert.True(InventorySystem.Equip(follower, old, hands[primary]));
+            var loan = Gear("steel");
+            loan.AddPart(new MeleeWeaponPart());
+            loan.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Bearfrost" });
+            var choices = WorldInteractionSystem.GatherActions(follower, leader);
+            InventoryAction For(BodyPart h) => choices.Single(a =>
+                a.Command.StartsWith("CompanionEquip|steel|1|" + h.ID + "|", StringComparison.Ordinal));
+            StringAssert.Contains("main swing", For(hands[primary]).Display);
+            var second = For(hands[1-primary]);
+            StringAssert.Contains(expected + "% to swing", second.Display);
+            Assert.True(Run(second.Command));
+            Assert.True(Run(CompanionManagementActions.PackCommand));
+            string report = MessageLog.ConsumeAnnouncement();
+            StringAssert.Contains("steel [Bearfrost] (" + expected + "% to swing)", report);
+            StringAssert.Contains("old (main swing)", report);
+            Assert.AreSame(loan, hands[1-primary]._Equipped);
+            Assert.AreSame(old, hands[primary]._Equipped);
+        }
+
+        [Test]
+        public void TwoHandedWeaponGetsOneSwingAndOneSupport()
+        {
+            var weapon = Gear("greatsword");
+            weapon.GetPart<EquippablePart>().UsesSlots = "Hand,Hand";
+            weapon.AddPart(new MeleeWeaponPart());
+            Assert.True(Run(Choice("CompanionEquip", weapon)));
+            Assert.True(Run(CompanionManagementActions.PackCommand));
+            string report = MessageLog.ConsumeAnnouncement();
+            Assert.AreEqual(2, report.Split('\n').Count(s => s.Contains("greatsword")));
+            Assert.AreEqual(1, report.Split('\n').Count(s => s.Contains("greatsword (main swing)")));
+            StringAssert.Contains("greatsword (support)", report);
+            StringAssert.DoesNotContain("% to swing", report);
+        }
+
+        [Test]
+        public void HeldItemDoesNotClaimTheNaturalAttack()
+        {
+            var book = Gear("book");
+            Assert.True(Run(Choice("CompanionEquip", book)));
+            Assert.True(Run(CompanionManagementActions.PackCommand));
+            string report = MessageLog.ConsumeAnnouncement();
+            StringAssert.Contains("book", report);
+            StringAssert.DoesNotContain("swing", report);
+        }
+
+        [Test]
+        public void ChangingOffHandChanceDuringPackReadSuppressesTheOldFigures()
+        {
+            var hands = body.GetPartsByType("Hand");
+            for (int i = 0; i < 2; i++)
+            {
+                var blade = Gear("sword" + i);
+                blade.AddPart(new MeleeWeaponPart());
+                Assert.True(InventorySystem.Equip(follower, blade, hands[i]));
+            }
+            leader.AddPart(new Callback { Event = "AfterInventoryAction", Change = () =>
+                follower.Statistics["MultiWeaponSkillBonus"] = new Stat { BaseValue = 15, Max = 100 } });
+            Assert.False(Run(CompanionManagementActions.PackCommand));
+            Assert.False(MessageLog.HasPendingAnnouncement);
+        }
+
         [Test]
         public void LoanMarksTravelWithTwoOtherwiseIdenticalClubsThroughTheEquipmentReport()
         {
