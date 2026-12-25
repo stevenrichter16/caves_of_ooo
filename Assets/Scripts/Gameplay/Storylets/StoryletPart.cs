@@ -67,16 +67,30 @@ namespace CavesOfOoo.Storylets
         public void UndertakeAct(string id, string title, Entity giver, Zone zone) { UndertakeAct(id, title); SetGiver(id, giver, zone); }
         private static OverworldZoneManager CurrentManager()
         { var here = SettlementRuntime.ActiveZone; return here != null ? WorldLocationContext.For(here) : null; }
-        /// <summary>ES.3: an open act is lost when its giver is known, its place is loaded here and now,
-        /// and the giver is not there alive. Anything unknown stays open and is not called lost.</summary>
+        /// <summary>The original place must be loaded before we can call a giver lost.
+        /// A living traveller can still be brought back to finish the act there.</summary>
         public bool IsLost(ClosureEntry e)
         {
             if (e == null || !e.IsOpen || string.IsNullOrEmpty(e.GiverId) || string.IsNullOrEmpty(e.Where)) return false;
             var manager = CurrentManager();
-            if (manager == null || !manager.CachedZones.TryGetValue(e.Where, out var zone) || zone == null) return false;
-            foreach (var entity in zone.GetReadOnlyEntities())
-                if (entity.ID == e.GiverId) return entity.GetStatValue("Hitpoints", 0) <= 0 || CombatSystem.IsDeathHandled(entity);
+            if (manager == null || !manager.CachedZones.TryGetValue(e.Where, out var home) || home == null) return false;
+
+            // Usually one lookup at home suffices. A recruit can be beside us or
+            // have stayed behind. Do not generate a zone or trust a party roster.
+            var here = SettlementRuntime.ActiveZone;
+            if (LivingGiver(home) || (here != home && LivingGiver(here))) return false;
+            foreach (var other in manager.CachedZones.Values)
+                if (other != home && other != here && LivingGiver(other)) return false;
             return true;
+
+            bool LivingGiver(Zone zone)
+            {
+                if (zone == null) return false;
+                foreach (var entity in zone.GetReadOnlyEntities())
+                    if (entity.ID == e.GiverId)
+                        return entity.GetStatValue("Hitpoints", 0) > 0 && !CombatSystem.IsDeathHandled(entity);
+                return false;
+            }
         }
         public static string PlaceName(string zoneId, OverworldZoneManager manager)
         {

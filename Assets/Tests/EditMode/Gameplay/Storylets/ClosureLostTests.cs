@@ -13,7 +13,7 @@ namespace CavesOfOoo.Tests
     /// <summary>
     /// Ending spine ES.3 (Docs/ENDING-SPINE.md): who an act was taken on from and
     /// where are on the ledger; a reading says where to end each open act; an act
-    /// whose giver is gone — known, loaded, and not there alive — is lost and can be
+    /// whose giver is gone from a loaded place and is not alive elsewhere can be
     /// renounced aloud from the journal. Anything unknown stays open, never "lost".
     /// </summary>
     public sealed class ClosureLostTests
@@ -64,6 +64,69 @@ namespace CavesOfOoo.Tests
             Assert.IsTrue(StoryletPart.Current.ReadLedger().Clean); Assert.AreEqual(1, Count("Renounced")); Assert.AreEqual(1, Count("Refused"));
             StringAssert.Contains("Renounced:", string.Join("\n", MessageLog.GetRecent(4)));
             Assert.AreEqual(0, StoryletPart.Current.RenounceLost(player), "once");
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void TravellingGiverStaysOpenWhenOtherActsAreRenounced(bool withPlayer)
+        {
+            AcceptFromTheBaker();
+            var part = StoryletPart.Current;
+            var away = manager.GetZone("Overworld.12.12.0");
+            var arrival = Free(away);
+            baker.GetPart<BrainPart>().CurrentZone = sill;
+            Assert.True(baker.GetPart<BrainPart>().SetPartyLeader(player));
+            Assert.True(sill.TryTransferEntityTo(player, away, arrival.X, arrival.Y));
+            ZoneTransitionSystem.TransitPartyMembers(player, sill, away, arrival.X, arrival.Y, fromWorldMap: true);
+            Assert.AreSame(away, baker.SpatialZone, "the giver really travelled");
+            SettlementRuntime.ActiveZone = away;
+            if (!withPlayer)
+            {
+                Assert.True(baker.GetPart<BrainPart>().SetPartyLeader(null));
+                var back = Free(sill);
+                Assert.True(away.TryTransferEntityTo(player, sill, back.X, back.Y));
+                SettlementRuntime.ActiveZone = sill;
+            }
+
+            var missing = factory.CreateEntity("Villager");
+            missing.ID = "test:missing";
+            missing.GetPart<RenderPart>().DisplayName = baker.GetDisplayName();
+            part.UndertakeAct("regional:missing", "Other job", missing, sill);
+            part = RoundTrip(part);
+            var cached = manager.CachedZoneCount;
+            var q = part.GetClosure(Quest);
+            var journal = QuestLogStateBuilder.Build(part);
+            Assert.AreEqual(1, journal.LostCount);
+            StringAssert.Contains("Other job", journal.Unspoken.Single());
+            Assert.AreEqual(1, part.RenounceLost(player));
+            Assert.IsTrue(part.IsQuestActive(Quest));
+            Assert.IsTrue(q.IsOpen);
+            Assert.AreEqual(sill.ZoneID, q.Where, "a trip does not change where the act began");
+            StringAssert.DoesNotContain("is gone", part.Describe(q));
+            StringAssert.DoesNotContain(StoryletPart.PlaceName(away.ZoneID, manager), part.Describe(q));
+            Assert.AreEqual(0, part.RenounceLost(player));
+            Assert.AreEqual(cached, manager.CachedZoneCount, "no search can generate a zone");
+        }
+
+        [Test]
+        public void ADeadGiverAwayFromHomeRemainsLostEvenWithALivingNamesake()
+        {
+            AcceptFromTheBaker();
+            var away = manager.GetZone("Overworld.12.12.0");
+            var pos = Free(away);
+            Assert.True(sill.TryTransferEntityTo(baker, away, pos.X, pos.Y));
+            var namesake = factory.CreateEntity("Villager");
+            namesake.ID = "test:other";
+            namesake.GetPart<RenderPart>().DisplayName = baker.GetDisplayName();
+            var seat = Free(sill);
+            Assert.True(sill.AddEntity(namesake, seat.X, seat.Y));
+            var part = StoryletPart.Current;
+            var q = part.GetClosure(Quest);
+            Assert.False(part.IsLost(q));
+            baker.SetStatValue("Hitpoints", 0);
+            Assert.True(part.IsLost(q));
+            Assert.AreEqual(1, part.RenounceLost(player));
+            Assert.AreEqual(0, part.RenounceLost(player));
         }
 
         [Test]

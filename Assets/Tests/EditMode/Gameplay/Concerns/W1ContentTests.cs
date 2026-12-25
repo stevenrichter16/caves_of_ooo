@@ -1156,6 +1156,51 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void TheLanternTravelsInTheJournalButCanOnlyBeRepairedAtHome()
+        {
+            var previous = SettlementRuntime.ActiveZone;
+            try
+            {
+                var sill = PlaceSillWithLocalServices("Warden");
+                var manager = WorldLocationContext.For(sill);
+                SettlementRuntime.ActiveZone = sill;
+                var warden = Who(sill, "Warden");
+                warden.Properties["SettlementId"] = SillZone;
+                Assert.IsNull(ConcernConversation.Accept(warden, player, SillLanternConcern));
+                var act = storylets.GetClosure(ConcernRegistry.QuestIdFor(SillLanternConcern));
+                Assert.AreEqual(warden.ID, act.GiverId);
+                Give("WardOil", 1);
+                Give("LanternOilRecipe", 1);
+
+                var away = Place("Overworld.12.12.0");
+                manager.SetActiveZone(away);
+                SettlementRuntime.ActiveZone = away;
+                Assert.True(sill.TryTransferEntityTo(warden, away, 11, 10));
+                Assert.IsNull(Status(warden, SillLanternConcern));
+                Assert.AreEqual("wrong_giver", ConcernConversation.Report(warden, player, SillLanternConcern));
+                Assert.AreEqual(0, QuestLogStateBuilder.Build(storylets).LostCount);
+                Assert.AreEqual(0, storylets.RenounceLost(player));
+                Assert.AreEqual(1, ConcernItems.CountCarried(player, "WardOil"));
+
+                MoveTo(sill);
+                manager.SetActiveZone(sill);
+                SettlementRuntime.ActiveZone = sill;
+                Assert.True(away.TryTransferEntityTo(warden, sill, 11, 10));
+                Assert.IsNotNull(Status(warden, SillLanternConcern));
+                OpenSillLanternDialogue(warden, "Warden_Lantern_1");
+                ChooseSillLanternDialogue(choice => choice.Target == "LanternReforge");
+                ChooseSillLanternDialogue(choice => choice.GetAction("ResolveSettlementSite") == "VillageLantern:LanternReforge");
+                Assert.AreEqual(0, ConcernItems.CountCarried(player, "WardOil"));
+                Assert.AreEqual(1, ConcernItems.CountCarried(player, "LanternOilRecipe"));
+                Assert.AreEqual(RepairStage.StableRepair, PlaceSites.Site("Sill", "VillageLantern").Stage);
+                Tick();
+                Assert.IsNull(ConcernConversation.Report(warden, player, SillLanternConcern));
+                Assert.AreEqual(ClosureState.Closed, act.State);
+            }
+            finally { SettlementRuntime.ActiveZone = previous; }
+        }
+
+        [Test]
         public void SillLanternUsesTheVillageMerchantsOneWardOilAndKeepsTheEldersRecipe()
         {
             var sill = PlaceSillWithLocalServices();
