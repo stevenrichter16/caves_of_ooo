@@ -233,12 +233,12 @@ namespace CavesOfOoo.Core
             string itemName = item.GetDisplayName();
             string unitName = item.GetDisplayName(includeStackCount: false);
             int units = item.GetPart<StackerPart>()?.StackCount ?? 1;
-            string boughtName = units > 1 ? units + " " + InventoryPart.GetUnitDisplayName(item) : itemName;
+            string boughtName = MarketReceipts.Goods(item, units);
             var command = new BuyTransferCommand(trader, item);
             var result = InventorySystem.ExecuteCommand(command, buyer);
             if (!result.Success) return RefuseBuy(buyer, trader, item, result.ErrorMessage, out failureReason);
             int price = command.Price; double perf = command.Performance;
-            string receipt = $"You buy {boughtName} for {price} dram{(price == 1 ? "" : "s")}.";
+            string receipt = $"You buy {boughtName} for {MarketReceipts.Drams(price)}.";
             GuidedLesson.Accomplish(buyer, GuidedLesson.Trade);
             MessageLog.Add(receipt);
             MarketReceipts.Remember(buyer, trader, receipt, unitName, buying: true, units: units, drams: price);
@@ -335,8 +335,7 @@ namespace CavesOfOoo.Core
             // A sale reads as a sale: "8 salvaged timber", as a part-stack sale says it,
             // not the stack's own label "salvaged timber (x8)". Seen in play 2026-12-12.
             int soldUnits = item.GetPart<StackerPart>()?.StackCount ?? 1;
-            string soldName = soldUnits > 1
-                ? soldUnits + " " + InventoryPart.GetUnitDisplayName(item) : itemName;
+            string soldName = MarketReceipts.Goods(item, soldUnits);
             string blueprint = item.BlueprintName;
             var command = new SellTransferCommand(trader, item);
             var result = InventorySystem.ExecuteCommand(command, seller);
@@ -352,7 +351,7 @@ namespace CavesOfOoo.Core
             // stack changes the item's count, and a count read afterwards would be the shelf's.
             int premiumUnits = command.PremiumUnits;
             bool shortage = PlaceDemandPart.Credit(trader, blueprint, premiumUnits);
-            string receipt = $"You sell {soldName} for {price} dram{(price == 1 ? "" : "s")}.";
+            string receipt = $"You sell {soldName} for {MarketReceipts.Drams(price)}.";
             GuidedLesson.Accomplish(seller, GuidedLesson.Trade);
             MessageLog.Add(receipt);
             MarketReceipts.Remember(seller, trader, receipt, unitName, buying: false, units: soldUnits, drams: price);

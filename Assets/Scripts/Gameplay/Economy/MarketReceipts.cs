@@ -25,6 +25,19 @@ namespace CavesOfOoo.Core
             }
         }
 
+        // Capture the selected goods before a transfer can absorb a stack.
+        // The notebook still compares prices using the unmarked unit name.
+        internal static string Goods(Entity item, int count, bool pieces = false)
+        {
+            if (count == 1 && item.BlueprintName == "TimberWallPanel") return BarterDeal.PanelName(item);
+            if (count > 1 && pieces) return count + " × " + item.GetDisplayName(false);
+            if (count > 1 || item.GetPart<StackerPart>() is { } stack && count != stack.StackCount)
+                return count + " " + StorageLabels.WithMark(item, InventoryPart.GetUnitDisplayName(item));
+            return StorageLabels.ChoiceName(item);
+        }
+
+        internal static string Drams(int amount) => amount == 1 ? "1 dram" : $"{amount} drams";
+
         private static string Good(string name, bool buying) => (buying ? "buy " : "sell ") + name;
 
         public static string LastPrice(Entity traveler, string itemName, bool buying)

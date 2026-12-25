@@ -445,13 +445,13 @@ namespace CavesOfOoo.Core
             // A part of a stack sold through the quantity picker is a sale, and reads as one. It said
             // "You trade 4 salvaged timber (x6) for nothing. You receive 12 drams." (seen in play, 2026-12-12).
             if (c.GivenNames.Length > 0 && c.TakenNames.Length == 0 && c.DramsReceived > 0 && c.DramsPaid == 0 && c.Surplus == 0)
-                return $"You sell {c.GivenNames} for {c.DramsReceived} dram{(c.DramsReceived == 1 ? "" : "s")}.";
+                return $"You sell {c.GivenNames} for {MarketReceipts.Drams(c.DramsReceived)}.";
             if (c.TakenNames.Length > 0 && c.GivenNames.Length == 0 && c.DramsPaid > 0 && c.DramsReceived == 0 && c.Surplus == 0)
-                return $"You buy {c.TakenNames} for {c.DramsPaid} dram{(c.DramsPaid == 1 ? "" : "s")}.";
+                return $"You buy {c.TakenNames} for {MarketReceipts.Drams(c.DramsPaid)}.";
             string text = "You trade " + (c.GivenNames.Length > 0 ? c.GivenNames : "nothing")
                 + " for " + (c.TakenNames.Length > 0 ? c.TakenNames : "nothing") + ".";
-            if (c.DramsPaid > 0) text += $" You pay {c.DramsPaid} drams.";
-            if (c.DramsReceived > 0) text += $" You receive {c.DramsReceived} drams.";
+            if (c.DramsPaid > 0) text += $" You pay {MarketReceipts.Drams(c.DramsPaid)}.";
+            if (c.DramsReceived > 0) text += $" You receive {MarketReceipts.Drams(c.DramsReceived)}.";
             if (c.Surplus > 0) text += $" They keep {c.Surplus} worth over.";
             return text;
         }
@@ -575,10 +575,7 @@ namespace CavesOfOoo.Core
             }
 
             static string LineName(BarterDeal.Line line)
-                => line.Count == 1 && line.Item.BlueprintName == "TimberWallPanel" ? BarterDeal.PanelName(line.Item)
-                    : line.Count > 1 && line.Lot != null ? $"{line.Count} × {line.Item.GetDisplayName(false)}"
-                    : line.Count > 1 || line.Item.GetPart<StackerPart>() != null && line.Count != BarterDeal.Units(line.Item)
-                        ? line.Count + " " + InventoryPart.GetUnitDisplayName(line.Item) : line.Item.GetDisplayName();
+                => MarketReceipts.Goods(line.Item, line.Count, line.Lot != null);
 
             InventoryCommandResult Move(InventoryTransaction transaction, Entity player, BarterDeal.Line line, InventoryPart from, InventoryPart to,
                 string tooHeavy, int setAside = 0)
