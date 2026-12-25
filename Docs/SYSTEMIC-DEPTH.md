@@ -30,6 +30,7 @@ forced event. Text describes properties and results. It never names a solution.
 | S19 | Thunderclap promised a charge to "every conductor in the blast" but skipped standing water | Water and metal ground in the blast carry it on, as with Arc Bolt and Ground Surge | `ZoneTileStateSystem.AddCharge` |
 | S20 | A bush burned while the crop beside it ignored fire | Flame dries a watered bed, then burns a dry crop. Standing water or ice shields it. Burning Nella's tied row in her sight costs the same rights as cutting it | `CropFire`, `ZoneTileStateSystem.ApplyFireToTile` |
 | S21 | An empty waterskin at a dry crop, or a seed beside a flooded bed, showed no row and no reason | One greyed row says the vessel is empty or holds something else, or that the bed is flooded | `CropWateringService.AddActions`, `SeedPart.AddFloodedRefusal` |
+| S22 | A bystander who saw a death read "Witnessed - 17 turns left" | "Shaken - witnessed a death: marsh viper. 17 turns left." The newest death replaces an older one | `WitnessedEffect.Saw`, `EffectDescriber` |
 
 ## Decisions worth knowing
 
@@ -50,6 +51,13 @@ forced event. Text describes properties and results. It never names a solution.
 - **S16.** The row appears only with a lit torch or fire-moss in the pack, for the adjacent thing
   the menu is about, and only when nothing there can be lit. It names the state, never the
   remedy. Stone, creatures and things already burning get no row.
+- **S22.** It names the death, not the killer: a bystander within sight of a body has not always
+  seen who did it. Older saves have no name recorded and simply read "Shaken".
+- **Left for the owner: reputation by witness.** Making unseen kills free would let a player murder
+  a lone merchant for their stock at no cost, in every faction. The present rule is blunt but safe.
+  If it changes, theft should start costing something at the same time.
+- **Left for the owner: prices by shelf stock.** Buying a shelf empty and selling it back at the
+  raised price is an easy exploit, and many tests fix current prices. It needs a design, not a patch.
 - **S21.** Only someone carrying a vessel or a seed sees these rows, one per bed. A crop that is
   still moist, ripe, or can be watered from another vessel shows no refusal. The reason names the
   fault and leaves the remedy to the player.
@@ -91,6 +99,7 @@ The game code ran headlessly through `Tools/EditModeRunner` (real game rules, st
 | S20 with reserve, tile-reaction and ground classes | 136 of 136 |
 | Farming, fieldwork and fire-spell classes after S20 | 433 of 433 |
 | S21 with farming, tool-row and planting classes | 459 of 460. The failure, `GreenfoldTests.GreenRimsKeepWildStocks…` (19 banks, 21 expected), is identical on the starting commit |
+| S22 with effect, save, death and AI classes | 191 of 191 |
 | Ice Lance kill rule, with neighboring spell classes | 87 of 87 |
 | Four fixes removed on purpose (S8, S9 twice, S13) | Each caught by its own test |
 

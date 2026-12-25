@@ -252,6 +252,39 @@ namespace CavesOfOoo.Tests
                 "Passive witness within radius + LOS should receive WitnessedEffect on death.");
         }
 
+        // Docs/SYSTEMIC-DEPTH.md §S22: looking at a shaken bystander says what they saw.
+        [Test]
+        public void HandleDeath_WitnessRemembersTheLatestDeathTheySaw()
+        {
+            var zone = new Zone("TestZone");
+            var first = CreateCombatant(); first.GetPart<RenderPart>().DisplayName = "marsh viper";
+            var second = CreateCombatant(); second.GetPart<RenderPart>().DisplayName = "goat";
+            var witness = CreatePassiveCreature();
+            zone.AddEntity(first, 5, 5); zone.AddEntity(second, 6, 5); zone.AddEntity(witness, 8, 5);
+
+            CombatSystem.HandleDeath(first, null, zone);
+            Assert.AreEqual("Shaken - witnessed a death: marsh viper. 20 turns left.",
+                EffectDescriber.Describe(witness.GetEffect<WitnessedEffect>()));
+            CombatSystem.HandleDeath(second, null, zone);
+            StringAssert.Contains("a death: goat.", EffectDescriber.Describe(witness.GetEffect<WitnessedEffect>()));
+        }
+
+        [Test]
+        public void WitnessedEffect_KeepsWhatWasSeenThroughASave()
+        {
+            var actor = new Entity { ID = "w", BlueprintName = "Test" }; actor.Tags["Creature"] = "";
+            actor.ForceApplyEffect(new WitnessedEffect(7) { Saw = "goat" });
+            var loaded = PartRoundTripHelper.RoundTripEntityViaTokenGraph(actor).GetEffect<WitnessedEffect>();
+            Assert.AreEqual("goat", loaded.Saw); Assert.AreEqual(7, loaded.Duration);
+        }
+
+        [Test]
+        public void WitnessedEffect_WithNothingRecorded_StillReadsAsShaken()
+        {
+            Assert.AreEqual("Shaken - 7 turns left.", EffectDescriber.Describe(new WitnessedEffect(7) { Saw = null }));
+            Assert.AreEqual("Shaken - 1 turn left.", EffectDescriber.Describe(new WitnessedEffect(1)));
+        }
+
         [Test]
         public void HandleDeath_DoesNotShakeActiveCombatants()
         {

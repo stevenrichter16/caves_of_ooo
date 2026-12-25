@@ -49,6 +49,10 @@ namespace CavesOfOoo.Core
         // present from another source).
         private WanderDurationGoal _pushedGoal;
 
+        /// <summary>Name of the creature whose death was seen last. Saved with the effect;
+        /// empty or null in older saves (Docs/SYSTEMIC-DEPTH.md §S22).</summary>
+        public string Saw = "";
+
         // `Effect` has no constructor taking a duration — the base class
         // exposes `Duration` as a public field. Assign it in the body
         // rather than forwarding via `: base(duration)`.
@@ -101,6 +105,7 @@ namespace CavesOfOoo.Core
             // shorten it.
             if (incoming is WitnessedEffect w && w.Duration > Duration)
                 Duration = w.Duration;
+            if (incoming is WitnessedEffect { Saw: { Length: > 0 } saw }) Saw = saw;
             return true; // handled — caller will discard `incoming`
         }
     }

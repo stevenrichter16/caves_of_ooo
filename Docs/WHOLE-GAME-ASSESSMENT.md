@@ -70,18 +70,18 @@ Outside combat:
 - A worker who dies or fails to return is never explained. [source]
 - Ink and iron supply chains have no reader like the rabbit pen's. [source]
 - Goods sold in time by an ordinary sale leave no trace that they mattered. The keeper's request now does, §S13. [source]
-- "Witnessed, 17 turns left" does not say who saw what. [record]
+- "Witnessed, 17 turns left" does not say who saw what. [record] *It now names the death seen, §S22.*
 
 ## 8. What I changed
 
-Fifteen changes, described with their checks in [SYSTEMIC-DEPTH.md](SYSTEMIC-DEPTH.md):
+Twenty-two changes, described with their checks in [SYSTEMIC-DEPTH.md](SYSTEMIC-DEPTH.md):
 
-- **Consistent rules:** bolts act on the ground where they land; metal carries charge; burning bodies light oil; Rime Grip freezes brine and mire; awnings keep rain off crops; grit works on recorded routes.
+- **Consistent rules:** bolts and blasts act on the ground they reach; fire dries a watered crop and burns a dry one; metal carries charge; burning bodies light oil; Rime Grip freezes brine and mire; awnings keep rain off crops; grit works on recorded routes.
 - **Honest results:** rites name what they spent and actually did; Kindle explains a failure; flooded beds say so; acid kills have a killer; Sill says when the rabbit was spared.
 - **Kept knowledge:** the journal records reactions the player has seen, and brewing discoveries now survive a save.
 - **Easier to notice:** objects say whether they burn or conduct; creatures' menus offer the water you carry.
 
-Results: 987 tests on the affected rules ran with 3 failures, all also present on untouched code. The full suite
+Results: 987 tests on the first fifteen changes ran with 3 failures, and the later changes' own classes with 1. All four also fail on untouched code. The full suite
 was not run. Two interface files have never been compiled. **Please treat this as unplayed work.**
 
 ## 9. Where I disagree with the previous investigator
@@ -101,7 +101,7 @@ was not run. Two interface files have never been compiled. **Please treat this a
 4. Close the loop on consequences: lost workers, spared animals, finished repairs. *Done at Sill, §S13 and §S18.*
 5. Make resting a choice, with a place, a cost or an interruption.
 6. Bring one combination within reach of a new character's first hour.
-7. Make reputation depend on what was seen, for killing and theft alike.
+7. Make reputation depend on what was seen, for killing and theft alike. *Needs your decision: free unseen kills would reward murdering lone merchants.*
 8. Give discovery a small lasting reward.
 9. Stable menu letters and one spell list.
 

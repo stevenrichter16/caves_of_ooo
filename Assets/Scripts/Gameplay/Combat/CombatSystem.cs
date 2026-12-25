@@ -1780,7 +1780,7 @@ namespace CavesOfOoo.Core
                 if (!AIHelpers.HasLineOfSight(zone, wCell.X, wCell.Y, deathCell.X, deathCell.Y))
                     continue;
 
-                witness.ApplyEffect(new WitnessedEffect(duration: 20));
+                witness.ApplyEffect(new WitnessedEffect(duration: 20) { Saw = deceased.GetDisplayName() });
             }
         }
 

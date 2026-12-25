@@ -178,6 +178,10 @@ namespace CavesOfOoo.Core
                         return "Your guest. People spare them. Beasts can attack. Hitting them breaks your oath. " + time;
                     return "Guest-right. People spare this guest. Beasts can attack. " + time;
 
+                case WitnessedEffect shaken:
+                    return "Shaken - " + (string.IsNullOrEmpty(shaken.Saw) ? "" : "witnessed a death: " + shaken.Saw + ". ")
+                        + shaken.Duration + (shaken.Duration == 1 ? " turn left." : " turns left.");
+
                 case null:
                     return "Nothing.";
                 default:
