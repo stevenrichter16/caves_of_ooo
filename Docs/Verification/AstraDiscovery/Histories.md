@@ -110,6 +110,28 @@ At 2119–2185 A replaced the register, separated a vial of ink, typed “The si
 
 This is a use for an ordinary inventory control that the quest did not require. There is evidence of a connection across places and a break, with personal notes and earlier views available. The register's own story offered ample reason to choose the vault even without the earlier book. No claim of unaided recall or of a cause for the choice follows.
 
+### A map made of ink
+
+A still had a key. At 2735 Hollin asked A to draw the room. There were two replies, Farewell and Attack. Her words pointed to another possibility. A reopened the earlier views at 2119 and 2185, recorded measurements and looked through the shelves at Quillhold. The archive shelf at 2796 held two vials, one of them labeled “22x7 2x6 shelves reg NE”. A had used the same marking action to leave an ethical objection in one archive and a rough floor plan in another.
+
+At 2834 Teodra said she could give the keeper an answer. A put the key in the Stillleaf file, tried the rime flake as well, learned that the file was full, then left the flake on the ground. At 2890 the key was visible inside and the flake was named underfoot. Both claimants had a response to the sealed room. Neither was seen to interpret the labels or recognize the deposit.
+
+This is why I would leave some requests in dialogue open to interpretation. The absence of a prewritten “draw” option left a real problem that A could partly solve with familiar possessions. It also left a gap. Without watching the next visit we cannot say how well that private solution endures.
+
+### A golem in the water
+
+A's second session, 3223–3296. The plan was to lure a stone golem up against the conductive vents. Ground Surge caught it mid-swing through a vent. Shattered Rime weakened its armor. But now Arc Bolt hit the vent for zero, and the dark stone figure was almost lost under a blue wave. At 3258 Look still showed a living, soaked golem with 25 of 50 HP. A stepped out of its next attack. A later blade strike left the golem at 2 HP and the electric shock finished it for 311 XP.
+
+The vent intercepting a bolt was useful information. Being unable to see which square needed to be avoided was a different problem. A could recover the target by inspecting the map. Nothing here establishes that the display caused the missed shot.
+
+### The last coating and an old name
+
+At 4005 in the second session, A had picked a five-effect coating and could choose a frost-quenched blade. A picked it and finished the job in one burst. The metal took the mixture (4007). In Examine (4010–4012) the name began with the same adjective twice and was cut off. A found the two bleed chances, three effects from the first quench and five from the new one. A wondered whether a blade could take unlimited applications. The second worked, but the game already caps a weapon at two. The count of independent attempts doesn't tell a smith that.
+
+At Wellmeet A reloaded after Maren bled out, then vaulted sooner and reported a joint victory over the sky-sari (4144–4160). At 4178 Look showed a hostile elder. Two people moved into the path of a sequence of steps. Before A received the result, the log recorded attacks on the traveler and lethal damage to the oath-keeper. A reported also losing Elveth, returned to the save (4187), tried a different route and eventually left a marked apology beside the salt pan (4292–4298). The edits to protect a visible truce on later builds don't by themselves address fighting in a hostile town. An unobserved intermediate move is a reason to be cautious about calling this a control failure.
+
+In Tine at 4581 A spoke with a living Holt behind another storehouse. By now the memorial for a dead man was part of A's own account of the journey. The duplicate family mattered to the player. This is a continuing game on the original map. The later change to where households can first appear isn't retroactive.
+
 ## B · An invitation to understand the world
 
 ### 24 December · The well, water and fire
@@ -351,3 +373,27 @@ That uncertainty led to another experiment almost immediately. Would a blunt imp
 D then used Jet Blast and Ground Surge. At 5655 the wight had 4 HP. D cast Kindle (5658). The log showed a sear for 3, a death credited to “something” and a crack under stress. XP remained at 221. This was a direct attack at a distance, a different question about credit from the earlier campfire.
 
 At 5663, two walking steps later, D asked about the same square (43,14). The selection still listed the ice wight and the floor. This made removal and loot as important to investigate as the missing credit. At 5679 D ate the charred meal.
+
+### One square changes who gets the medicine
+
+More than 4,400 inputs after healing Yevven, D reached a wayfaring merchant with a snake beside them (6955). D first tried to stop the fight with Calm. At 6965 the log showed the merchant dealing 3 damage to the snake, the truce breaking, and a hit to the head leaving the merchant bleeding at 5 HP. The traveler was at 41/46.
+
+D set a new goal before opening the pack. Heal both travelers with a throw to the southwest, then finish the snake. The first preview (6976) showed that a diagonal throw would contact the merchant directly south at (40,16). The splash could reach the traveler **and the snake**. One Up changed the aim to the ground due west (39,15). The second preview (6977) named the traveler and the merchant. Time was still at 23363. D noted the difference before releasing the flask.
+
+At 6978 one healing tonic left the pack. Two recipients, 15 HP gained by the merchant, the traveler at 46/46. Bleeding and another hit immediately left the merchant at 16. D struck southeast, the snake died to shock (6979), then a viper fell to a strike north. The merchant's bleeding stopped naturally (6980). At 6984 the merchant offered trade.
+
+A lesson from a quiet handover became useful during a rescue. The player supplied the plan to use the ground. The preview exposed a mistaken prediction about the path, and the player changed just one square before committing. A direct throw was never released. We don't know how much health it would have restored to the snake, whether the merchant would have died without help or whether another course would have worked better. Preserving the ability to make and revise that choice matters more here than making a friendly healing throw automatically avoid enemies.
+
+### A flash across the brine
+
+D wanted to evaporate brine for salt (5320). After taking four measures, D moved three steps, poured a single measure one square west and fired Kindle west. The log said brine pool, zero damage. The small puddle could still refill the flask. These are different targets. The intervening aim screen at 5330 showed the pool **three** squares west. That screen lay inside one group of inputs and was never returned to D. There was a good clue there for someone taking one step at a time. This cast cannot answer whether direct heat can lift the salt from a spill.
+
+D tried another approach during a watch shift. Four measures of brine really did go into cooling a campfire at 6152. The log called them water. By 6155 the fire burned lower and D had found no salt. Compare [C's attempt on bare stone](#a-salt-pan-of-ones-own). C hit a surface and saw steam. D spent liquid where heat was already present. Neither got salt, for different reasons.
+
+### A meal for the bear
+
+At 7066 the recruited warden Nerrel and a cave bear occupied the same square. Calm reached the bear. D wondered whether food could keep the peace and chose toasted grain in case meat made the bear tougher. The game spent one of three toasts. At 7085 it was Nerrel with 99 turns of extra heat resistance.
+
+The choice of bear is verifiable even though D pressed several keys together. In the intermediate views the picker selected the bear at 7075 and the bear's menu offered three meals. D received the next view, a list of foods without a recipient. At 7078 the highlighted toast promised heat resistance. The game had quietly included a companion action for the whole square under the bear. That meal tells us nothing about a bear's willingness to eat.
+
+**A different plan worked.** Once the warden stepped aside, D poured one measure onto the bear's square. At 7105 the bear was calm and 99% wet, with water on the ground. D wanted the wet bear without a conducting path to a friend. D predicted that drawing the water back up would leave the bear at 98%. At 7109 the flask was full, the ground water line was gone and the bear was still calm, 98% wet. D went on to stun it and kill it with a blade at 7136. The ground and body really did separate. We cannot tell if a shock would have reached Nerrel otherwise.

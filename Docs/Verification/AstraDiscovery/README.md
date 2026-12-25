@@ -22,6 +22,10 @@ These are cases. A player can be prompted by the game, rediscover a clue, misrea
 
 **A belief that proved wrong.** B marked two rental daggers, one green and one gold. B expected the marks to vanish on the next rental. Both came back. That surprise led to a [trade experiment across two towns](Histories.md#a-dagger-that-traveled), a modified weapon and a loan repaid after firing it from a launcher. Individual item identity made the discovery possible. It is a reason to protect the connections among shops, crafting, rentals and combat.
 
+**When the same square matters twice.** D moved the intended splash by one tile [to protect a merchant without aiding the snake](Histories.md#one-square-changes-who-gets-the-medicine). Later, sharing food with a bear [fed a warden](Histories.md#a-meal-for-the-bear) on the same square. D then invented a way to wet the bear and recover the water, predicting the remaining moisture correctly. An inconvenient splash radius can be part of the puzzle. A menu offering the wrong recipient undermines the experiment itself.
+
+**A player-made record.** When someone asked for a drawing, A [left a floor plan on a vial of ink](Histories.md#a-map-made-of-ink). Reading the world and choosing what to leave in it can matter as much as learning a combat rule.
+
 ## Games
 
 | Use | Exact game source |
