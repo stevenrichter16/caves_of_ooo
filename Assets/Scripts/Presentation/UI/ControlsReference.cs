@@ -265,7 +265,7 @@ namespace CavesOfOoo.Rendering
                 Note("Start recording, walk, then reopen to mark,"),
                 Note("review, discard or finish and name your route."),
                 Heading("People"),
-                new Row("T", "Toggle Thoughts while playing."),
+                new Row("T", "Toggle last thoughts in this area."),
                 new Row("F", "Open faction standings. Esc closes."),
                 Note("Browse with Up / Down or K / J."),
             },

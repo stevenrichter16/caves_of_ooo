@@ -411,7 +411,7 @@ namespace CavesOfOoo.Rendering
             int contentWidth, IReadOnlyList<SidebarThoughtEntry> entries)
         {
             DrawSectionHeader(startX, contentX, headerY, contentWidth,
-                "THOUGHTS", QudColorParser.BrightYellow);
+                "LAST THOUGHTS", QudColorParser.BrightYellow);
 
             if (entries.Count == 0)
             {

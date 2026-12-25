@@ -67,6 +67,43 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void ThoughtsPanelLabelsTheLastReportEvenAfterAChaseEndsOutOfSight()
+        {
+            Camera camera = CreateMainCamera(new Vector3(25f, 20f, -10f));
+            Camera sidebar = CreateSidebarCamera();
+            CreateZoneTilemap(out ZoneRenderer renderer);
+            var zone = new Zone("SidebarZone");
+            var player = CreatePlayer();
+            var warden = CreateEntity("Nerrel", "w", "&g");
+            warden.SetTag("Creature");
+            var brain = new BrainPart();
+            warden.AddPart(brain);
+            var snake = CreateEntity("viper", "s", "&r");
+            zone.AddEntity(player, 10, 10);
+            zone.AddEntity(warden, 70, 19);
+            zone.AddEntity(snake, 69, 19);
+            var chase = new KillGoal(snake);
+            brain.PushGoal(chase);
+            brain.Target = snake;
+            brain.Think("closing on viper");
+            brain.RemoveGoal(chase);
+            Assert.Null(brain.Target);
+            Assert.AreEqual("closing on viper", brain.LastThought);
+
+            renderer.PlayerEntity = player;
+            renderer.SetSidebarCamera(sidebar);
+            renderer.SetZone(zone);
+            ConfigureSplitLayout(camera, sidebar, zone, player);
+            renderer.ShowThoughtLog = true;
+            InvokeNonPublic(renderer, "LateUpdate");
+            Assert.True(TilemapContainsText(renderer.SidebarTilemap, "Nerrel"));
+            Assert.True(TilemapContainsText(renderer.SidebarTilemap, "closing on viper"));
+            Assert.True(TilemapContainsText(renderer.SidebarTilemap, "LAST THOUGHTS"));
+            Assert.True(System.Array.Exists(ControlsReference.Bindings,
+                row => row.Key == "T" && row.What.Contains("last thoughts") && row.What.Contains("area")));
+        }
+
+        [Test]
         public void ZoneRenderer_SidebarFocusSection_ReflectsLookSnapshot()
         {
             Camera camera = CreateMainCamera(new Vector3(25f, 20f, -10f));
