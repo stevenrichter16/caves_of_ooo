@@ -103,6 +103,32 @@ namespace CavesOfOoo.Tests
             foreach(var text in newMessages){ StringAssert.DoesNotContain("PRIVATE-OWNER-TEXT",text); StringAssert.DoesNotContain("OTHER-OWNER-TEXT",text); StringAssert.DoesNotContain("On the ground:",text); }
             Assert.AreEqual(tick,input.TurnManager.TickCount);
         }
+        [TestCase("CreatureCorpse")] [TestCase("LiquidFlask")] [TestCase("InkVial")]
+        [TestCase("CampFishTrap")]
+        public void AVisibleInscriptionFollowsOneSelectedSubjectIntoExamine(string blueprint)
+        {
+            if (!player.HasPart<PhysicsPart>()) player.AddPart(new PhysicsPart());
+            var owner = Put(blueprint);
+            Assert.True(owner.GetPart<PhysicsPart>().Takeable);
+            string mark = "I remember you";
+            if (blueprint == "CampFishTrap")
+            {
+                owner.GetPart<RenderPart>().DisplayName = "mended fish trap";
+                owner.GetPart<PhysicsPart>().Takeable = false;
+                owner.AddPart(new InstallationMarkerPart { InstallationId = "player:" + owner.ID, Origin = "Player" });
+                owner.AddPart(new InstallablePart { State = InstallablePart.Installed });
+                mark = "Take a fish for free";
+            }
+            owner.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, ColorIndex = 4, Text = mark });
+            string physicalName = owner.GetDisplayName();
+            StringAssert.Contains("[" + mark + "]", WorldActionMenuUI.BuildTitleFor(zone.GetEntityCell(owner), owner));
+            Open(owner);
+            Examine();
+            Assert.AreEqual(physicalName + " [" + mark + "]", reader.Document.Title);
+            Assert.AreEqual(physicalName, owner.GetDisplayName());
+            Assert.AreSame(owner, reader.Document.Subject);
+        }
+
         [Test] public void CurrentCorpseIsInspectableWithoutALivingActorGate()
         { var corpse=Put("CreatureCorpse"); Open(corpse); Examine(); StringAssert.Contains(corpse.GetDisplayName(),AllText()); }
         [Test] public void MixedPileExamineNamesTheDogAndRemainsWithoutCallingBothItems()

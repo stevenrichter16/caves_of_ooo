@@ -198,29 +198,21 @@ namespace CavesOfOoo.Core
                 ?? "You see nothing here.";
         }
 
-        // Both readers supply their own visible occupants in display order.
-        // Only deliberate Examine supplies a cell. Keep the glance short.
-        // Read the mark here without adding flask contents or other owners' descriptions.
-        static string GroupName(Entity owner, Cell cell)
-        {
-            string name = owner.GetDisplayName();
-            if (cell == null || !owner.HasPart<StorageLabelPart>()) return name;
-            if (owner.GetPart<PhysicsPart>()?.Takeable == true)
-                return WorldResourceActions.DisclosedGroundOccupant(owner, cell.ParentZone, cell)
-                    ? StorageLabels.WithMark(owner, name) : name;
-            return StorageLabels.WithPlacedMark(owner, cell, name);
-        }
+        // Deliberate Examine reads a visible mark without running description
+        // providers or adding the contents of a vial to the subject's name.
+        internal static string ExamineName(Entity owner, Cell cell)
+            => owner == null ? "something" : StorageLabels.WithGroundMark(owner, cell, owner.GetDisplayName());
 
         internal static string DescribeGroup(IReadOnlyList<Entity> occupants, Cell examined = null)
         {
-            if (occupants.Count == 1) return "You see " + GroupName(occupants[0], examined) + ".";
+            if (occupants.Count == 1) return "You see " + ExamineName(occupants[0], examined) + ".";
             bool pile = occupants.All(e => !e.HasTag("Creature")
                 && (e.HasTag("Item") || e.GetPart<PhysicsPart>()?.Takeable == true));
             var text = new StringBuilder(pile ? "A pile of items, including: " : "You see ");
             for (int i = 0; i < occupants.Count; i++)
             {
                 if (i > 0) text.Append(!pile && i == occupants.Count - 1 ? " and " : ", ");
-                string name = GroupName(occupants[i], examined);
+                string name = ExamineName(occupants[i], examined);
                 if (!pile) text.Append(GetArticle(name, terrain: true));
                 text.Append(name);
             }
@@ -230,7 +222,7 @@ namespace CavesOfOoo.Core
         internal static string DescribeEntity(Entity entity, Cell cell = null)
         {
             if (!IsQueryable(entity) || entity.HasTag("Player")) return null;
-            return ObservationSentence(entity, inWorld: true, cell);
+            return ObservationSentence(entity, inWorld: true, GroundChoiceName(entity, cell));
         }
 
         // Use the movement result, not the top sprite. An unseen blocker must
@@ -261,13 +253,12 @@ namespace CavesOfOoo.Core
         private static string GroundChoiceName(Entity item, Cell cell)
             => cell != null && item.GetPart<PhysicsPart>()?.Takeable == true
                 && WorldResourceActions.DisclosedGroundOccupant(item, cell.ParentZone, cell)
-                ? StorageLabels.ChoiceName(item)
-                : StorageLabels.WithPlacedMark(item, cell, item.GetDisplayName());
+                ? StorageLabels.ChoiceName(item, ground: cell)
+                : ExamineName(item, cell);
 
         // Only format the selected subject. The caller owns visibility, pile selection and state.
-        internal static string ObservationSentence(Entity entity, bool inWorld, Cell cell = null)
+        internal static string ObservationSentence(Entity entity, bool inWorld, string name)
         {
-            string name = entity == null ? "something" : GroundChoiceName(entity, cell);
             if (inWorld && name=="puddle of water" && RiverIcePart.Flowing(entity))
                 name=entity.HasPart<RiverClayShelfPart>() ? "river shallows" : "river";
             if (inWorld && entity?.HasPart<GasPoolPart>() == true) return $"You see a cloud of {name}.";

@@ -111,6 +111,84 @@ namespace CavesOfOoo.Tests
             throw new AssertionException("No matching pair of fishing sites");
         }
 
+        private Entity PlaceMarkedTrap(string blueprint, bool color = false)
+        {
+            var trap = Carry(blueprint);
+            var labelType = typeof(StorageLabelPart).Assembly.GetType("CavesOfOoo.Core.StorageLabels");
+            var draft = labelType.GetMethod("Begin", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)
+                .Invoke(null, new object[] { Actor, trap });
+            Assert.NotNull(draft);
+            Assert.True((bool)draft.GetType().GetMethod("Commit", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                .Invoke(draft, new object[] { color ? StorageLabelMode.ColorMark : StorageLabelMode.Text, 4, 0, color ? "" : "Take a fish for free" }));
+            var bank = wild.GetCell(AX + 1, AY);
+            bank.Explored = bank.IsVisible = true;
+            Assert.True(Act(trap, SetDownRows(trap).Single(r => Dir(r) == "east").Command));
+            Assert.AreSame(bank, wild.GetEntityCell(trap));
+            Assert.True(HeldFixtureActions.IsPlayerHeld(trap));
+            Assert.False(trap.GetPart<PhysicsPart>().Takeable);
+            return trap;
+        }
+
+        [Test]
+        public void TrapMarkIsOnTheSameItemAfterAVisitToTheBankAndASave()
+        {
+            var trap = PlaceMarkedTrap("CampFishTrap");
+            var bank = wild.GetEntityCell(trap);
+            var label = trap.GetPart<StorageLabelPart>();
+            Assert.AreEqual("Take a fish for free", label.Text);
+            var restored = PartRoundTripHelper.RoundTripEntityViaTokenGraph(trap);
+            Assert.AreEqual(label.Text, restored.GetPart<StorageLabelPart>().Text);
+            Assert.AreEqual(trap.ID, restored.ID);
+            Assert.True(HeldFixtureActions.IsPlayerHeld(restored));
+            Assert.True(Act(trap, World(trap).Single(row => row.Name == "TakeUpFixture").Command));
+            Assert.AreSame(label, trap.GetPart<StorageLabelPart>());
+            Assert.True(Pack.Objects.Contains(trap));
+            Assert.True(Act(trap, SetDownRows(trap).Single(r => Dir(r) == "east").Command));
+            Assert.AreSame(bank, wild.GetEntityCell(trap));
+            Assert.AreSame(label, trap.GetPart<StorageLabelPart>());
+            Assert.False(trap.GetDisplayName().Contains(label.Text));
+        }
+
+        [TestCase("menu", false)] [TestCase("document", false)] [TestCase("line", false)]
+        [TestCase("menu", true)] [TestCase("document", true)] [TestCase("line", true)]
+        public void TrapMarkAppearsWhileThePlayerHoldsTheTrapWithoutEmptyingThePond(string reader, bool color)
+        {
+            var trap = PlaceMarkedTrap(color ? "WovenFishTrap" : "CampFishTrap", color);
+            var bank = wild.GetEntityCell(trap);
+            var part = Part(trap);
+            var then = (part.Held, part.LastTick, part.Progress);
+            Days(.5);
+            string title = reader == "menu" ? CavesOfOoo.Rendering.WorldActionMenuUI.BuildTitleFor(bank, trap)
+                : reader == "document" ? ExamineDocumentBuilder.BuildWorld(trap, wild, bank, Actor).Title
+                : trap.GetPart<ExaminablePart>().BuildWorldExamineLine(wild, bank, Actor);
+            StringAssert.Contains(color ? "[Cyan mark]" : "[Take a fish for free]", title);
+            Assert.AreEqual(then, (part.Held, part.LastTick, part.Progress));
+            Assert.True(Act(trap, TakeRow(trap).Command));
+            Assert.False(Act(trap, FishTrapPart.Command));
+        }
+
+        [TestCase("hidden")] [TestCase("unexplored")] [TestCase("wrong bank")]
+        [TestCase("hand over")] [TestCase("duplicate label")] [TestCase("foreign")]
+        public void TrapMarkStaysOffAnUnverifiedFixture(string change)
+        {
+            var trap = PlaceMarkedTrap("CampFishTrap");
+            var bank = wild.GetEntityCell(trap);
+            if (change == "hidden") trap.GetPart<RenderPart>().Visible = false;
+            if (change == "unexplored") bank.Explored = false;
+            if (change == "wrong bank") { bank = wild.GetCell(AX, AY); bank.IsVisible = bank.Explored = true; }
+            if (change == "foreign") trap.GetPart<InstallationMarkerPart>().Origin = "Generated";
+            if (change == "hand over") Assert.True(Act(trap, World(trap).Single(r => r.Name == "HandOverFixture").Command));
+            if (change == "duplicate label") trap.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Other" });
+            var title = CavesOfOoo.Rendering.WorldActionMenuUI.BuildTitleFor(bank, trap);
+            var doc = ExamineDocumentBuilder.BuildWorld(trap, wild, bank, Actor);
+            var line = trap.GetPart<ExaminablePart>().BuildWorldExamineLine(wild, bank, Actor);
+            foreach (string text in new[] { title, doc?.Title, line })
+            {
+                StringAssert.DoesNotContain("[Take a fish", text ?? "");
+                StringAssert.DoesNotContain("[Other]", text ?? "");
+            }
+        }
+
         [TestCase("CampFishTrap")]
         [TestCase("WovenFishTrap")]
         public void OnlyCommittedTrapWorkAnimatesTheSelectedBank(string blueprint)

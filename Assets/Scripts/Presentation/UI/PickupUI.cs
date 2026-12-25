@@ -458,7 +458,7 @@ namespace CavesOfOoo.Rendering
             && !_openedStorage.IsLocked && _openedStorage.AllowsCleanAccess;
 
         private string StorageTitle => StorageAccessible()
-            ? StorageLabels.WithPlacedMark(_sourceContainer, _openedStorageCell, _sourceContainer.GetDisplayName())
+            ? StorageLabels.WithGroundMark(_sourceContainer, _openedStorageCell, _sourceContainer.GetDisplayName())
             : _sourceContainer.GetDisplayName();
 
         private string StorageRefusal() => !StorageInReach() ? "Stand beside the container to reach it."

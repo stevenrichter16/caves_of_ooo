@@ -114,20 +114,30 @@ namespace CavesOfOoo.Core
             return string.IsNullOrEmpty(mark) ? name : name + " [" + mark + "]";
         }
 
-        // A title may also describe a pile or a holder which has moved since
-        // the menu opened. Only identify this exact, visible personal store.
-        internal static string WithPlacedMark(Entity holder, Cell cell, string title)
+        // Read the exterior of the exact visible object. A loose box can be
+        // marked without ever being installed. After installation the player
+        // must still hold the fixture. Neither route authorizes its contents.
+        internal static string WithGroundMark(Entity owner, Cell cell, string title)
         {
-            if (cell?.ParentZone == null || holder?.GetPart<StorageLabelPart>() == null
-                || !HeldFixtureActions.IsPlayerHeld(holder)
-                || holder.GetPart<ContainerPart>() is not { IsLocked: false, AllowsCleanAccess: true, OffersStorageView: true }
-                || !WorldResourceActions.DisclosedGroundOccupant(holder, cell.ParentZone, cell)) return title;
-            return WithMark(holder, title);
+            if (cell?.ParentZone == null || owner?.GetPart<StorageLabelPart>() == null
+                || !WorldResourceActions.DisclosedGroundOccupant(owner, cell.ParentZone, cell)) return title;
+            var store = owner.GetPart<ContainerPart>();
+            if (store != null && (store.ParentEntity != owner || store.IsLocked
+                || !store.AllowsCleanAccess || !store.OffersStorageView)) return title;
+
+            if (owner.HasPart<InstallationMarkerPart>()
+                || owner.GetPart<InstallablePart>()?.State == InstallablePart.Installed)
+            {
+                if (!HeldFixtureActions.IsPlayerHeld(owner)) return title;
+                if (store == null && owner.GetPart<PackableFixturePart>()?.ParentEntity != owner) return title;
+            }
+            else if (owner.GetPart<PhysicsPart>()?.Takeable != true) return title;
+            return WithMark(owner, title);
         }
 
         // Only for a disclosed choice. Keep the fill before a long personal mark,
         // and never run arbitrary item descriptions while drawing the list.
-        internal static string ChoiceName(Entity item, bool includeStackCount = true)
+        internal static string ChoiceName(Entity item, bool includeStackCount = true, Cell ground = null)
         {
             string name = item.GetDisplayName(includeStackCount: includeStackCount);
             var flask = item.GetPart<LiquidVesselPart>();
@@ -142,7 +152,7 @@ namespace CavesOfOoo.Core
                 }
                 name += " (" + state + ")";
             }
-            return WithMark(item, name);
+            return ground == null ? WithMark(item, name) : WithGroundMark(item, ground, name);
         }
 
         internal static string MarkText(Entity item)

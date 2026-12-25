@@ -276,12 +276,13 @@ namespace CavesOfOoo.Core
         private string BuildDescription(bool inWorld, string ground, string cooking = null, string growth = null,
             string intent = null, string threat = null, Zone zone = null, Cell cell = null, Entity viewer = null)
         {
-            string baseLine = WorldInteractionSystem.ObservationSentence(ParentEntity, inWorld);
+            bool disclosed = inWorld && WorldResourceActions.Ground(viewer, zone)
+                && WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, cell);
+            string name = WorldInteractionSystem.ExamineName(ParentEntity, disclosed ? cell : null);
+            string baseLine = WorldInteractionSystem.ObservationSentence(ParentEntity, inWorld, name);
             int observationLength = baseLine.Length;
             if (RepairInstructions is string instructions)
                 baseLine += "\n\n" + RepairInstructionsHeading.ToUpperInvariant() + "\n" + instructions;
-            bool disclosed = inWorld && WorldResourceActions.Ground(viewer, zone)
-                && WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, cell);
             var repair = RepairExamine.Section(ParentEntity, disclosed ? viewer : null, disclosed ? zone : null);
             if (repair != null) baseLine += "\n\n" + repair.Heading.ToUpperInvariant() + "\n" + repair.Text + "\n";
             if (!string.IsNullOrEmpty(intent)) baseLine += "\n" + intent;

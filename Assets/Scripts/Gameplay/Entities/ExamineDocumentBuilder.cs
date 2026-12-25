@@ -220,7 +220,8 @@ namespace CavesOfOoo.Core
             var render=owner.GetPart<RenderPart>();
             if(render?.ParentEntity!=owner||!render.Visible)return null;
             char? glyph=zone!=null&&cell!=null?render.ResolveGlyph(cell.X,cell.Y):string.IsNullOrEmpty(render.RenderString)?(char?)null:render.RenderString[0];
-            return new AnnouncementDocument(owner.GetDisplayName(),"EXAMINE",sections,facts,
+            string title = WorldInteractionSystem.ExamineName(owner, PresentViewer(viewer, zone) ? cell : null);
+            return new AnnouncementDocument(title,"EXAMINE",sections,facts,
                 owner.BlueprintName,glyph,render.ColorString,owner,zone,cell,viewer);
         }
 

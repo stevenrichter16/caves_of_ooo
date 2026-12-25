@@ -578,6 +578,31 @@ namespace CavesOfOoo.Tests
             Assert.True(choices.Single(o => o.Label.Contains("northwest")).Action.IsDisabled);
         }
 
+        [TestCase("open")] [TestCase("locked")] [TestCase("concealed")]
+        [TestCase("foreign")] [TestCase("gone")]
+        public void DroppedCampBoxKeepsItsMarkAtOpeningOnlyWhileCurrent(string scenario)
+        {
+            var box = Carry("CampBox");
+            box.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, ColorIndex = 4, Text = "Free perch" });
+            Assert.True(InventorySystem.Drop(Actor, box, Zone));
+            var bank = Zone.GetEntityCell(box);
+            var item = Stock(box, "IronSpikeComponent");
+            OpenOn(box, item);
+            var property = picker.GetType().GetProperty("StorageTitle", Private);
+            if (scenario == "locked") box.GetPart<ContainerPart>().Locked = true;
+            if (scenario == "concealed") bank.IsVisible = false;
+            if (scenario == "foreign") box.AddPart(new InstallationMarkerPart { Origin = "Town" });
+            if (scenario == "gone") Assert.True(Zone.MoveEntity(box, 11, 11));
+            string title = (string)property.GetValue(picker);
+            Assert.AreEqual(scenario == "open", title.Contains("[Free perch]"), title);
+            StringAssert.DoesNotContain(item.GetDisplayName(), title);
+            if (scenario == "open")
+            {
+                StringAssert.Contains("[Free perch]", ExamineDocumentBuilder.BuildWorld(box, Zone, bank, Actor).Title);
+                StringAssert.Contains("[Free perch]", box.GetPart<ExaminablePart>().BuildWorldExamineLine(Zone, bank, Actor));
+            }
+        }
+
         [Test]
         public void ReturningToTheMarkedBoxNamesItWithoutMarkingPilesOrHiddenStock()
         {
