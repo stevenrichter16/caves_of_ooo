@@ -155,7 +155,11 @@ namespace CavesOfOoo.Core
                 return;
             }
 
-            bool ok = InventorySystem.Pickup(ParentEntity, Item, CurrentZone);
+            // A hoarder wants the physical object, including a coin. Preserve
+            // ordinary acquisition for callers without that behavior.
+            bool ok = ReturnHome && ParentEntity.GetPart<AIHoarderPart>() is { } collector
+                ? InventorySystem.ExecuteCommand(PickupCommand.ForHoard(Item, collector), ParentEntity, CurrentZone).Success
+                : InventorySystem.Pickup(ParentEntity, Item, CurrentZone);
             if (!ok) { Pop(); return; }
 
             if (ReturnHome && ParentBrain != null && ParentBrain.HasStartingCell)

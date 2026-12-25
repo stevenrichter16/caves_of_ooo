@@ -75,7 +75,7 @@ namespace CavesOfOoo.Core
             if (ParentEntity.GetPart<InventoryPart>() == null)
                 return true;
 
-            Entity target = FindNearestTaggedItem(brain.CurrentZone);
+            Entity target = FindNearestTaggedItem(brain.CurrentZone, brain.SightRadius);
             if (target == null)
                 return true;
 
@@ -83,17 +83,20 @@ namespace CavesOfOoo.Core
             return false; // consumed
         }
 
+        internal bool Wants(Entity item) => item != null && item != ParentEntity
+            && item.HasTag(TargetTag) && item.GetPart<RenderPart>()?.Visible != false
+            && !LocalPorterReservationPart.Blocks(item);
+
         /// <summary>
-        /// Scans the zone for the nearest entity carrying <see cref="TargetTag"/>
-        /// that is also takeable (has <see cref="PhysicsPart.Takeable"/>).
-        /// Returns null if none found.
+        /// The collector can notice a loose item even when no player sees it.
+        /// Use its own sight and the walls on its floor, never the player's fog.
         ///
         /// Uses <c>GetReadOnlyEntities</c> here (not the allocating
         /// <c>GetAllEntities</c>) because this loop does ZERO zone
         /// mutations — only reads tag presence, Parts, and cell positions.
         /// (Methodology Template §7.2 snapshot-discipline note.)
         /// </summary>
-        private Entity FindNearestTaggedItem(Zone zone)
+        private Entity FindNearestTaggedItem(Zone zone, int sight)
         {
             var myCell = zone.GetEntityCell(ParentEntity);
             if (myCell == null) return null;
@@ -103,23 +106,13 @@ namespace CavesOfOoo.Core
 
             foreach (var entity in zone.GetReadOnlyEntities())
             {
-                if (entity == ParentEntity) continue;
-                if (!entity.HasTag(TargetTag)) continue;
-
-                // Must be takeable — otherwise GoFetchGoal will walk up
-                // to it and fail at the Pickup phase.
-                var physics = entity.GetPart<PhysicsPart>();
-                if (physics == null || !physics.Takeable) continue;
-
+                if (!Wants(entity)) continue;
                 var itemCell = zone.GetEntityCell(entity);
-                if (itemCell == null) continue;
-                // Skip items already carried (ItemCell still on ground only
-                // if Zone tracks it; PhysicsPart.InInventory != null means
-                // someone else already has it).
-                if (physics.InInventory != null) continue;
-
+                if (itemCell == null || itemCell.Level != myCell.Level) continue;
                 int dist = AIHelpers.ChebyshevDistance(myCell.X, myCell.Y, itemCell.X, itemCell.Y);
-                if (dist < nearestDist)
+                if (dist <= sight && dist < nearestDist
+                    && GoFetchGoal.GroundItem(entity, zone, itemCell, entity.GetPart<StackerPart>()?.StackCount ?? 1)
+                    && AIHelpers.HasLineOfSightOnLevel(zone, myCell.X, myCell.Y, itemCell.X, itemCell.Y, myCell.Level))
                 {
                     nearestDist = dist;
                     nearest = entity;

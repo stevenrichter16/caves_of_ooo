@@ -11,6 +11,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
         private readonly bool _requireAlliedRecipient;
         private readonly bool _selfRecovery;
         private readonly Cell _offeredPileCell;
+        private readonly AIHoarderPart _collector;
         private System.Func<bool> _claimCurrent;
         private bool Reserved(InventoryContext context) => LocalPorterReservationPart.Blocks(_item)
             && !(CommercialLotPart.Movable(_item) && WorldResourceActions.Nearby(context.Actor, _item, context.Zone));
@@ -31,7 +32,11 @@ namespace CavesOfOoo.Core.Inventory.Commands
         internal static PickupCommand ForRetrieval(Entity item, int expectedQuantity, Entity recipient, bool requireAlliedRecipient) =>
             new PickupCommand(item, expectedQuantity, recipient, requireAlliedRecipient);
 
-        private PickupCommand(Entity item, int expectedQuantity, Entity recipient, bool requireAlliedRecipient, bool selfRecovery = false)
+        internal static PickupCommand ForHoard(Entity item, AIHoarderPart collector) =>
+            new PickupCommand(item, item.GetPart<StackerPart>()?.StackCount ?? 1, null, false, collector: collector);
+
+        private PickupCommand(Entity item, int expectedQuantity, Entity recipient, bool requireAlliedRecipient,
+            bool selfRecovery = false, AIHoarderPart collector = null)
         {
             _item = item;
             _retainIdentity = true;
@@ -39,6 +44,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
             _retrievalRecipient = recipient;
             _requireAlliedRecipient = requireAlliedRecipient;
             _selfRecovery = selfRecovery;
+            _collector = collector;
         }
 
         public string Name => "Pickup";
@@ -147,7 +153,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
                 return Refuse(context, "weight_limit", "The storage and its contents no longer fit in your pack.");
             if (!storageVessel && !HandlingService.CanLift(actor, _item, out string liftFailure))
             {
-                MessageLog.Add(liftFailure);
+                if (_collector == null) MessageLog.Add(liftFailure);
                 return InventoryCommandResult.Fail(
                     InventoryCommandErrorCode.ExecutionFailed,
                     liftFailure);
@@ -190,6 +196,10 @@ namespace CavesOfOoo.Core.Inventory.Commands
                 return Refuse(context, "currency_overflow", "You cannot carry that much currency.");
             string itemName = _item.GetDisplayName();
             var originalCell = zone.GetEntityCell(_item);
+            string observation = _collector != null && MessageLog.CanObserve(actor)
+                && WorldResourceActions.DisclosedGroundOccupant(_item, zone, originalCell)
+                ? $"{WorldInteractionSystem.DefiniteName(actor.GetDisplayName(), true)} picks up {WorldInteractionSystem.DefiniteName(itemName)}."
+                : null;
             var gathering = LocalGatheringClaims.CaptureTake(actor, _item, zone);
             var progress = ConnectedSpreadProgress.CaptureTransfer(actor, _item, zone);
             if (!zone.RemoveEntity(_item))
@@ -228,7 +238,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
                 if (!destination.Apply(() => _retainIdentity || marked
                     ? inventory.AddRetrievedObject(_item) : inventory.AddObject(_item)))
                 {
-                    MessageLog.Add($"You can't carry {itemName}: too heavy!");
+                    if (_collector == null) MessageLog.Add($"You can't carry {itemName}: too heavy!");
                     return Refuse(context, "weight_limit", "Weight limit exceeded.");
                 }
                 if (!destination.ClaimChanges(transaction, actor, Name))
@@ -242,8 +252,11 @@ namespace CavesOfOoo.Core.Inventory.Commands
             if (_item.HasPart<CargoGroundLotPart>()) transaction.AfterCommit(() => CargoCustody.ClearLanding(_item));
             Notify("Taken", _item, actor, _item, transaction);
 
-            MessageLog.Add(gold ? $"You pocket {quantity} gold ({credit} drams)."
-                : $"{actor.GetDisplayName()} picks up {itemName}.");
+            if (_collector == null)
+                MessageLog.Add(gold ? $"You pocket {quantity} gold ({credit} drams)."
+                    : $"{actor.GetDisplayName()} picks up {itemName}.");
+            else if (observation != null)
+                transaction.AfterCommit(() => MessageLog.Add(observation));
 
             // Preserve auto-equip-on-pickup behavior through command-native flow.
             // Failures are non-fatal for pickup and simply mean "left carried".
@@ -261,12 +274,20 @@ namespace CavesOfOoo.Core.Inventory.Commands
         private bool RetrievalSourceCurrent(InventoryContext context)
         {
             var actor = context.Actor;
+            if (_collector != null)
+            {
+                if (_collector.ParentEntity != actor || actor.GetPart<AIHoarderPart>() != _collector
+                    || actor.HasTag("Player") || !_collector.Wants(_item)) return false;
+            }
+            else if (_selfRecovery)
+            {
+                if (context.Zone.GetEntityCell(actor) != context.Zone.GetEntityCell(_item)) return false;
+            }
+            else if (_retrievalRecipient == actor || _retrievalRecipient == _item
+                || !GoFetchGoal.LiveMember(_retrievalRecipient, context.Zone)
+                || _requireAlliedRecipient && !FactionManager.IsAllied(actor, _retrievalRecipient)) return false;
+
             return GoFetchGoal.LiveMember(actor, context.Zone)
-                && (_selfRecovery
-                    ? context.Zone.GetEntityCell(actor) == context.Zone.GetEntityCell(_item)
-                    : _retrievalRecipient != actor && _retrievalRecipient != _item
-                      && GoFetchGoal.LiveMember(_retrievalRecipient, context.Zone)
-                      && (!_requireAlliedRecipient || FactionManager.IsAllied(actor, _retrievalRecipient)))
                 && actor.GetPart<InventoryPart>() == context.Inventory && context.Inventory.ParentEntity == actor
                 && GoFetchGoal.GroundItem(_item, context.Zone, null, _expectedQuantity)
                 && SpatialQuery.Distance(context.Zone, actor, _item) <= 1

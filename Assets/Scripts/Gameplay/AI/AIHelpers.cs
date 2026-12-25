@@ -56,7 +56,10 @@ namespace CavesOfOoo.Core
         /// Returns true if no solid cells block the path between (x1,y1) and (x2,y2).
         /// The start and end cells are not checked for solidity.
         /// </summary>
-        public static bool HasLineOfSight(Zone zone, int x1, int y1, int x2, int y2)
+        public static bool HasLineOfSight(Zone zone, int x1, int y1, int x2, int y2) =>
+            HasLineOfSightOnLevel(zone, x1, y1, x2, y2, WalkLevel.Ground);
+
+        internal static bool HasLineOfSightOnLevel(Zone zone, int x1, int y1, int x2, int y2, WalkLevel level)
         {
             if (zone == null) return false;
 
@@ -89,8 +92,9 @@ namespace CavesOfOoo.Core
                     break;
 
                 // Check intermediate cells for solidity
-                var cell = zone.GetCell(cx, cy);
-                if (cell != null && (cell.BlocksActorSight() || zone.TileState.ObscuresSight(cx, cy)))
+                var cell = zone.GetCell(cx, cy, level);
+                if (cell != null && (cell.BlocksActorSight()
+                    || level == WalkLevel.Ground && zone.TileState.ObscuresSight(cx, cy)))
                     return false;
             }
 

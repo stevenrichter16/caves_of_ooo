@@ -3316,7 +3316,7 @@
           "Params": [
             {
               "Key": "Description",
-              "Value": "A small gold coin with a worn rim. The stamped face has been rubbed down to a shallow relief."
+              "Value": "A small gold coin with a worn rim. The high spots on its rubbed face still glint."
             }
           ]
         }
@@ -14619,6 +14619,7 @@
             }
           ]
         },
+        { "Name": "Examinable", "Params": [ { "Key": "Description", "Value": "A white flash under each folded wing. It cocks its head at every glint on the ground." } ] },
         {
           "Name": "AIHoarder",
           "Params": [
@@ -28163,9 +28164,9 @@
         { "Name": "Physics", "Params": [ { "Key": "Takeable", "Value": "true" }, { "Key": "Weight", "Value": "1" } ] },
         { "Name": "Key", "Params": [ { "Key": "KeyId", "Value": "iron" } ] },
         { "Name": "Commerce", "Params": [ { "Key": "Value", "Value": "5" } ] },
-        { "Name": "Examinable", "Params": [ { "Key": "Description", "Value": "A shop-cut spare for ordinary iron locks. Bound doors and the Stillleaf keeper's lock need their own keys." } ] }
+        { "Name": "Examinable", "Params": [ { "Key": "Description", "Value": "A shop-cut spare for ordinary iron locks. Its freshly filed teeth glint. Bound doors and the Stillleaf keeper's lock need their own keys." } ] }
       ],
-      "Tags": []
+      "Tags": [ { "Key": "Shiny", "Value": "" } ]
     },
     {
       "Name": "StillleafKey",
