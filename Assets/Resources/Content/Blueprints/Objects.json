@@ -14705,6 +14705,7 @@
         }
       ],
       "Tags": [
+        { "Key": "Animal", "Value": "" },
         {
           "Key": "Faction",
           "Value": "Villagers"
@@ -14839,6 +14840,7 @@
         }
       ],
       "Tags": [
+        { "Key": "Animal", "Value": "" },
         {
           "Key": "Faction",
           "Value": "Villagers"
@@ -23263,6 +23265,7 @@
         }
       ],
       "Tags": [
+        { "Key": "Animal", "Value": "" },
         {
           "Key": "Faction",
           "Value": "SaccharineConcord"
@@ -38475,7 +38478,7 @@
         { "Name": "Agility", "Value": 15 },
         { "Name": "XPValue", "Value": 0 }
       ],
-      "Tags": [ { "Key": "Faction", "Value": "Villagers" } ]
+      "Tags": [ { "Key": "Animal", "Value": "" }, { "Key": "Faction", "Value": "Villagers" } ]
     },
     {
       "Name": "Reedfrog",
@@ -48320,6 +48323,7 @@
         }
       ],
       "Tags": [
+        { "Key": "Animal", "Value": "" },
         { "Key": "NoXP", "Value": "" },
         {
           "Key": "Faction",

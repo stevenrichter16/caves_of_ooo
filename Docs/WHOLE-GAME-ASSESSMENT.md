@@ -61,7 +61,7 @@ should not. Charge still reaches the ground only from some abilities.
 
 Outside combat:
 
-- Killing any creature costs reputation even when nobody saw. Theft costs none. [source]
+- Killing any creature costs reputation even when nobody saw. Theft costs none. [source] *Killings now need a witness, §S44.*
 - Ordinary shelves refill after 300 ticks without a delivery, beside a careful physical supply chain. Goods made by local labor do not refill this way. [source]
 - Prices follow the region and a few authored shortages, such as Tine's weir. They never follow how many are on the shelf. [source]
 
@@ -74,7 +74,7 @@ Outside combat:
 
 ## 8. What I changed
 
-Forty-three changes, described with their checks in [SYSTEMIC-DEPTH.md](SYSTEMIC-DEPTH.md):
+Forty-four changes, described with their checks in [SYSTEMIC-DEPTH.md](SYSTEMIC-DEPTH.md):
 
 - **Consistent rules:** bolts and blasts act on the ground they reach; fire dries a watered crop and burns a dry one; metal carries charge; burning bodies light oil; Rime Grip freezes brine and mire; awnings keep rain off crops; grit works on recorded routes.
 - **Honest results:** rites name what they spent and actually did; Kindle explains a failure; flooded beds say so; acid kills have a killer; Sill says when the rabbit was spared.
@@ -93,7 +93,7 @@ modifications give what they preview [test]; the three mineral edges were checke
 
 **Decided by the owner and done.** Forged weapons now beat cheap bought ones (S39). Taking gear apart always gives back
 material (S40). Prices follow the shelf (S41). Tinkering is part of ordinary crafting, without bits (S42), and its iron and
-leather can be gathered (S43).
+leather can be gathered (S43). Only a killing that someone saw changes reputation (S44).
 
 **Decided: not yet.** Gear does not break. A simple version is sketched in SYSTEMIC-DEPTH.md.
 
@@ -114,7 +114,7 @@ leather can be gathered (S43).
 4. Close the loop on consequences: lost workers, spared animals, finished repairs. *Done at Sill, §S13 and §S18.*
 5. Make resting a choice, with a place, a cost or an interruption.
 6. Bring one combination within reach of a new character's first hour.
-7. Make reputation depend on what was seen, for killing and theft alike. *Needs your decision: free unseen kills would reward murdering lone merchants.*
+7. Make reputation depend on what was seen. *Done for killing (S44). Theft still costs none.*
 8. Give discovery a small lasting reward.
 9. Stable menu letters and one spell list.
 

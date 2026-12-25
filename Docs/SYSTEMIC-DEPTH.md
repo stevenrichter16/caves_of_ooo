@@ -52,6 +52,7 @@ forced event. Text describes properties and results. It never names a solution.
 | S41 | A shop paid the same for the first and the fortieth | Prices follow the shelf, and people buy a flooded shelf down between visits | `ShelfPrice` |
 | S42 | Tinkering was a developer-only screen paid for in bits; none of its 59 weapons and armours could be made | 59 things and 5 improvements are made from carried goods in the ordinary Crafting list | `GearMaking`, `Materials_V1.json` |
 | S43 | Iron blanks and leather could not be gathered, so the metal and leather recipes had no start | Raw iron seams in the Sodden, the Stump and caves; hides from six large beasts; both worked into the existing materials | `IronSeepBuilder`, `Objects.json` |
+| S44 | Every killing changed standing, even alone in a cave with nobody near | A killing changes standing only with people a witness would tell, and only if the witness saw both the victim and the killer | `KillWitness`, `GivesRepPart`, `TabooKillPart`, `Objects.json` |
 
 ## Decisions worth knowing
 
@@ -117,6 +118,12 @@ forced event. Text describes properties and results. It never names a solution.
   The Tinkering tab stays for developer characters and points everyone else to Crafting.
 - **S43.** Two raw lumps make one iron blank at a forge. A hide becomes leather over a fire with timber, or three at a time
   with pale salt. Seams use their own dice, so no other generated content moves; saved zones do not gain seams.
+- **S44.** Owner's decision: only a witnessed killing affects reputation. A witness is awake, has a faction, is not in the
+  player's own company, and has both the victim and the killer in sight within its own sight range. A person tells their own
+  people and anyone not at odds with them. An animal teaches only its own kind, so a dog tells nobody. The gain for killing
+  a faction's enemy needs a witness too, so clearing monsters alone no longer raises the Villagers' regard. The log names a
+  witness the player can see, says "Someone" for one they cannot, and says when nobody who might tell saw. Fights with
+  declared enemies stay quiet. Theft and every other source of standing are unchanged. Killing a witness afterwards undoes nothing.
 
 ## Idea, not built: gear that breaks but is easy to mend
 
@@ -164,6 +171,7 @@ The game code ran headlessly through `Tools/EditModeRunner` (real game rules, st
 | S42–S43: making, dismantling, schematics, tinkering, seams | 139 run, all pass after one schematic wording test was updated |
 | S43 with corpse, Sodden, Stump, waysite, density and cave generation classes | 671 run, 7 failures. Four were rerun on the untouched code and fail there too; the other three are the known `SavedPartContractTests` failures |
 | S42–S43 with pack actions, recipe books, shops, loot, forging, harvest and mineral classes | 1,097 run. One failure was mine (a seam tagged as plant forage) and is fixed; the other, `MoneySupplyTests`, was already known |
+| S44: witness rule, faction, death, taboo, bestiary, oath, composition and content classes | 290 run, 8 failures, all already known (3 `SavedPartContractTests`, 5 `W2ContentTests`). Two older tests now include an onlooker |
 | Weapon and armor modifications, run on every weapon and armor item in the game | All eight apply or refuse with a reason. For the five that change numbers, the preview matched the result on the three items compared. The three mineral edges show no numbers, and their combat effect was checked by reading only |
 | Four fixes removed on purpose (S8, S9 twice, S13) | Each caught by its own test |
 
@@ -193,6 +201,8 @@ Neither has `JournalLessonsTests`. No one has played these changes.
   (`GameAuditCraftingFlowTests`) that has not been run.
 - 🔵 S43's seam, iron lump and raw hide have no world picture yet and will show as letters on the ground. In the pack the lump
   borrows choir-iron's icon and the hide borrows leather's.
+- ⚪ S44 does not count leaf cover: a witness can recognise a player standing under a fruiting tree that hunters would lose.
+- 🔵 S44 makes a lone merchant free to murder unseen. The owner accepted this for now.
 - 🔵 Hides come only from creatures that left nothing before; bears still give meat.
 - 🧪 Compile the two interface files and run `JournalLessonsTests`, `RitePreviewTests`,
   `CryomancyRimeGripTests` and `LocalPorterOrderTests` in Unity before merging.

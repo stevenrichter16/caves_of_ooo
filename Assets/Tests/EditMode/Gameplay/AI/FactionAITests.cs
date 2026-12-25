@@ -141,8 +141,15 @@ namespace CavesOfOoo.Tests
             raider.AddPart(new GivesRepPart { Value = 10 });
             PlayerReputation.Set("OutlandRaiders", -200);
             PlayerReputation.Set("Villagers", 199);
+            var zone = new Zone("seen-defeat");
+            var player = CreatePlayer();
+            zone.AddEntity(raider, 5, 5);
+            zone.AddEntity(player, 6, 5);
+            CreateCreatureWithBrain("Villagers", zone, 7, 5);
+            CreateCreatureWithBrain("OutlandRaiders", zone, 5, 6);
             var death = GameEvent.New("Died");
-            death.SetParameter("Killer", (object)CreatePlayer());
+            death.SetParameter("Killer", (object)player);
+            death.SetParameter("Zone", (object)zone);
             try { raider.FireEvent(death); }
             finally { death.Release(); }
             Assert.AreEqual(-200, PlayerReputation.Get("OutlandRaiders"));
