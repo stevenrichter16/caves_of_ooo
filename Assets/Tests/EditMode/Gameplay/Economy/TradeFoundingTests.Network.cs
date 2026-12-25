@@ -32,6 +32,93 @@ namespace CavesOfOoo.Tests
             return total;
         }
 
+        [TestCase("viper", true)]
+        [TestCase("resident", true)]
+        [TestCase("counter", false)]
+        [TestCase("wall", false)]
+        [TestCase("player", false)]
+        [TestCase("no permission", false)]
+        [TestCase("unsafe", false)]
+        public void StillDeliverOnTimeWhenOneBendIsOccupied(string obstruction, bool leaves)
+        {
+            // Recreate the two turns that cost a shipment in a played world.
+            // The fresh seed has the same surveyed route without those visitors.
+            Open(548472766, true, 50, true, renewable: true, visitors: true);
+            TradeServicePart Food() => world.Parts.OfType<TradeServicePart>()
+                .Single(s => s.RoadID == TradeFounding.RationRoad);
+            var food = Food();
+            int due = food.NextTick;
+            clock.AdvanceClock(due - 1);
+            Assert.True(world.GetPart<EstablishedRoadPart>().TryGet(food.RoadID, out var road));
+            var posted = road.Outward.Concat(road.Home.Skip(1)).ToArray();
+            var worker = food.Worker;
+            Assert.True(food.AllowDiversion);
+            var original = new WalkComparison(map, worker, road.Home, null, road.Home.Last());
+            Assert.True(original.Usual.Success);
+            Assert.Zero(original.Usual.ExposedVisits);
+            var at = new TravelPoint(TradeFounding.Sill, 42, 2);
+            var exposed = new TravelPoint(WorldMap.ToZoneID(10, 9), 32, 23);
+            bool danger = obstruction is "viper" or "unsafe";
+            if (danger) at = new TravelPoint(exposed.ZoneID, obstruction == "viper" ? 40 : 33, 15);
+            if (obstruction == "counter") at = road.Home.First();
+            if (obstruction == "no permission") food.AllowDiversion = false;
+            var zone = map.CachedZones[at.ZoneID];
+            var obstacle = obstruction == "player" ? player : scope.Factory.CreateEntity(danger
+                ? "Viper" : obstruction == "wall" ? "Wall" : "Villager");
+            if (obstacle == player) player.SpatialZone.RemoveEntity(player);
+            Assert.True(zone.AddEntity(obstacle, at.X, at.Y));
+            Assert.True(road.Home.Contains(danger ? exposed : at));
+
+            var obstructed = new WalkComparison(map, worker, road.Home, null, road.Home.Last()).Usual;
+            if (obstruction == "viper")
+            {
+                Assert.True(obstructed.Success);
+                Assert.AreEqual(1, obstructed.ExposedVisits);
+            }
+            else Assert.True(!obstructed.Success || obstructed.ExposedVisits > 0);
+            int before = food.Departures;
+            long cash = Money();
+            clock.AdvanceClock(1);
+            Assert.AreEqual((at.X, at.Y), zone.GetEntityPosition(obstacle));
+            Assert.AreEqual(before + (leaves ? 1 : 0), food.Departures, Report());
+            Assert.AreEqual(leaves ? ServiceHold.None : ServiceHold.Passage, food.Hold, obstruction);
+            Assert.AreEqual(cash, Money());
+            CollectionAssert.AreEqual(posted, road.Outward.Concat(road.Home.Skip(1)));
+            var path = worker.GetPart<JourneyPart>();
+            if (!leaves)
+            {
+                Assert.IsNull(path);
+                Assert.False(WorkerCalendarPart.Booked(worker));
+                return;
+            }
+            string order = food.LastOrderID;
+            var actual = path.Steps.ToArray();
+            Assert.AreEqual(posted.Length, actual.Length);
+            CollectionAssert.AreEqual(road.Outward, actual.Take(road.Outward.Count));
+            Assert.AreEqual(posted.Last(), actual.Last());
+            Assert.False(actual.Contains(danger ? exposed : at));
+            for (int i = 0; i < actual.Length; i++)
+            {
+                Assert.AreEqual(posted[i].ZoneID, actual[i].ZoneID);
+                if (i > 0 && actual[i - 1].ZoneID != actual[i].ZoneID)
+                {
+                    Assert.AreEqual(posted[i-1], actual[i-1]);
+                    Assert.AreEqual(posted[i], actual[i]);
+                }
+            }
+            var checkedPath = new WalkComparison(map, worker, actual, null, actual.Last()).Usual;
+            Assert.True(checkedPath.Success);
+            Assert.Zero(checkedPath.ExposedVisits);
+            clock.AdvanceClock(400);
+            Reload();
+            food = Food();
+            CollectionAssert.AreEqual(actual, food.Worker.GetPart<JourneyPart>().Steps);
+            clock.AdvanceClock(11999 - clock.TickCount);
+            Assert.AreEqual(CommercialPhase.Accepted, FreightStopsPart.Order(food.Away, order).Phase, Report());
+            Assert.IsNull(food.Worker.GetPart<JourneyPart>(), Report());
+            Assert.AreEqual(cash, Money());
+        }
+
         [Test]
         public void SillWellCourtKeepsTheThreeFreightRoutesOpen()
         {

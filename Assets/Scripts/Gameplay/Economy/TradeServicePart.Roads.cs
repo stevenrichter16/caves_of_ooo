@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace CavesOfOoo.Core
 {
@@ -50,8 +51,64 @@ namespace CavesOfOoo.Core
                             && (!choice.Success || choice.ExposedVisits > 0 || fresh.Alternative.Cost < choice.Cost))
                             choice = fresh.Alternative;
                     }
-                return choice.Success && choice.ExposedVisits == 0 ? choice.Steps : null;
+                return choice.Success && choice.ExposedVisits == 0
+                    ? choice.Steps : TryClearBends(map, usual, pounds);
             }
+        }
+
+        // A single bystander on the far leg can otherwise close a line for
+        // days. Try the other side of a bend within the same street. Keep
+        // both endpoints, every crossing and the number of steps unchanged.
+        IReadOnlyList<TravelPoint> TryClearBends(OverworldZoneManager map,
+            IReadOnlyList<TravelPoint> posted, int pounds)
+        {
+            var rules = new WalkRules { ExtraWeight = pounds };
+            if (posted == null || posted.Count < 3 || posted.Count > EstablishedRoad.MaxSteps
+                || !TravelGround.Eligible(Worker, rules)) return null;
+            TravelGround field = null;
+            TravelPoint[] walk = null;
+            int changes = 0;
+            for (int i = 0; i < posted.Count; i++)
+            {
+                var point = posted[i];
+                if (!TravelGround.ValidCell(point) || !map.CachedZones.TryGetValue(point.ZoneID, out var zone))
+                    return null;
+                if (i > 0 && !TravelPassage.Individual(Worker, posted[i-1], point, zone)) return null;
+                if (field?.ID != point.ZoneID) field = new TravelGround(map, point.ZoneID, Worker, rules);
+                var surface = field.Read(point, false);
+                if (surface.Passable && surface.Risk == WalkRisk.Clear) continue;
+                if (++changes > 2 || i == 0 || i == posted.Count - 1
+                    || posted[i-1].ZoneID != point.ZoneID || posted[i+1].ZoneID != point.ZoneID) return null;
+
+                // Attribute a physical block to one living nonplayer only.
+                // This test never grants entry to the occupied square.
+                if (!surface.Passable)
+                {
+                    var person = zone.GetCell(point.X, point.Y).Occupants
+                        .FirstOrDefault(e => e != Worker && e.HasTag("Creature"));
+                    if (person == null || person.HasTag("Player") || !LocalGatheringClaims.Alive(person)) return null;
+                    surface = field.Read(point, false, person);
+                }
+                if (!surface.Passable || surface.Risk == WalkRisk.Immediate) return null;
+
+                int start = i > 1 && posted[i-2].ZoneID == point.ZoneID ? i - 2 : i - 1;
+                int end = i + 2 < posted.Count && posted[i+2].ZoneID == point.ZoneID ? i + 2 : i + 1;
+                var turn = TravelPlanner.Plan(map, Worker, new[] { point.ZoneID },
+                    new[] { posted[start] }, new[] { posted[end] }, rules);
+                if (!turn.Success || turn.ExposedVisits != 0 || turn.Steps.Count != end - start + 1) return null;
+                walk ??= posted.ToArray();
+                for (int j = start + 1; j < end; j++)
+                {
+                    var next = turn.Steps[j - start];
+                    if (AIHelpers.ChebyshevDistance(posted[j].X, posted[j].Y, next.X, next.Y) > 1) return null;
+                    walk[j] = next;
+                }
+            }
+            if (walk == null) return null;
+            // Inspect both joins and all earlier changes as one walk. Normal
+            // load, passage and booking checks still follow in FreightCircuit.
+            var final = new WalkComparison(map, Worker, walk, null, posted[posted.Count-1], rules).Usual;
+            return final.Success && final.ExposedVisits == 0 ? final.Steps : null;
         }
     }
 }
