@@ -17,6 +17,22 @@ namespace CavesOfOoo.Core
         static string PlanStamp(EquipPlan plan) => string.Join(",", plan.ClaimedParts.Select(p => p.ID)) + ":"
             + string.Join(",", plan.Displacements.Select(d => d.BodyPart.ID + "=" + Uri.EscapeDataString(d.Item.ID)));
         static string WornStamp(Body body, Entity item) => string.Join(",", body.GetParts().Where(p => p._Equipped == item).Select(p => p.ID));
+        // Use the companion's ordinary melee order. A held lantern may leave
+        // a fist available, but the lantern itself never makes that attack.
+        static string Swing(Entity follower, Entity item, BodyPart hand, EquipPlan plan = null)
+        {
+            if (hand?.Type != "Hand" || item.GetPart<MeleeWeaponPart>() == null) return "";
+            bool elsewhere = false;
+            foreach (var attack in CombatSystem.PreviewHandAttacks(follower, plan))
+            {
+                if (attack.Weapon.ParentEntity != item) continue;
+                if (attack.BodyPart != hand) { elsewhere = true; continue; }
+                return attack.IsPrimary ? " (main swing)" :
+                    " (" + Math.Min(100, CombatSystem.GetOffHandAttackChancePercent(follower)) + "% to swing)";
+            }
+            return elsewhere ? " (support)" : "";
+        }
+
         static void OfferGear(Entity actor, Entity follower, InventoryActionList actions)
         {
             var body = follower.GetPart<Body>();
@@ -32,7 +48,9 @@ namespace CavesOfOoo.Core
                         var plan = GearPlanner.Build(follower, item, part);
                         if (!plan.IsValid || plan.Displacements.Any(d => !Manageable(actor, follower, d.Item))) continue;
                         string old = string.Join(", ", plan.Displacements.Select(d => d.Item).Distinct().Select(e => e.GetDisplayName()));
-                        Offer(actions, "equip " + item.GetDisplayName() + " on " + part.GetDisplayName() + (old.Length > 0 ? " (replace " + old + ")" : ""),
+                        string role = Swing(follower, item, part, plan);
+                        Offer(actions, "equip " + item.GetDisplayName() + " on " + part.GetDisplayName() + role
+                            + (old.Length > 0 ? " (replace " + old + ")" : ""),
                             Choice(Equip, item) + "|" + part.ID + "|" + PlanStamp(plan));
                     }
                 }

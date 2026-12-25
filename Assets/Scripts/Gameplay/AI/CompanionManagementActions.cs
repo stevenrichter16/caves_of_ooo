@@ -167,14 +167,21 @@ namespace CavesOfOoo.Core
                     ? CompanionLoans.Borrowed(item) ? " (on loan)" : "" : " (not transferable)"));
             lines.Add(""); lines.Add("Equipment:");
             if (worn.Length == 0) lines.Add("(none)");
-            var body = scope.Follower.GetPart<Body>();
-            foreach (var entry in worn)
+            string[] Equipment()
             {
-                string slot = body?.GetParts().FirstOrDefault(p => p.ID.ToString() == entry.Key)?.GetDisplayName() ?? entry.Key;
-                lines.Add("- " + slot + ": " + names[entry.Value]);
+                var parts = scope.Follower.GetPart<Body>()?.GetParts();
+                return worn.Select(entry =>
+                {
+                    var part = parts?.FirstOrDefault(p => p.ID.ToString() == entry.Key);
+                    string slot = part?.GetDisplayName() ?? entry.Key;
+                    return "- " + slot + ": " + names[entry.Value] + Swing(scope.Follower, entry.Value, part);
+                }).ToArray();
             }
+            var equipment = Equipment();
+            lines.AddRange(equipment);
             bool Current() => scope.Current() && carried.SequenceEqual(pack.Objects) && worn.SequenceEqual(pack.EquippedItems)
-                && quantities.SequenceEqual(carried.Select(Units)) && names.All(pair => ReadName(pair.Key) == pair.Value);
+                && quantities.SequenceEqual(carried.Select(Units)) && names.All(pair => ReadName(pair.Key) == pair.Value)
+                && equipment.SequenceEqual(Equipment());
             if (!Current()) return false;
             tx.BeforeCommit(() => Current()); string text = string.Join("\n", lines); tx.AfterCommit(() => MessageLog.AddAnnouncement(text)); return true;
         }
