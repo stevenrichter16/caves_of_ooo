@@ -40,8 +40,10 @@ namespace CavesOfOoo.Core
             if (Kind == RoadPurpose.Visit)
             {
                 if (outwards || LastVisit < 0)
-                    return actor.SpatialZone?.ZoneID == Destination
-                        ? $"I'm here to see a friend. {Reason}" : $"I'm off to {destination}. {Reason}";
+                {
+                    if (actor.SpatialZone?.ZoneID != Destination) return $"I'm off to {destination}. {Reason}";
+                    return RoadID == TradeFounding.SaltRoad ? "I've come to see a friend about a new song." : Reason;
+                }
                 if (Result == VisitResult.Absent) return $"I missed my friend in {destination}." + back;
                 if (there && Together(actor, Host))
                 {

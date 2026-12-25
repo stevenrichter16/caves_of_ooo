@@ -166,7 +166,7 @@ namespace CavesOfOoo.Tests
             Assert.IsNull(RoadReadout.Inspect(player, counter, at));
             at = Meet(counter);
             var record = RoadReadout.Inspect(player, counter, at);
-            StringAssert.Contains("Day 7", record);
+            StringAssert.Contains("Day 7. ", record);
             StringAssert.Contains("Received 1", record);
             StringAssert.Contains("Used here", record);
         }

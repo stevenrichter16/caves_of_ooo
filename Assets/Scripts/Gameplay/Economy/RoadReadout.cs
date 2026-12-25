@@ -59,7 +59,7 @@ namespace CavesOfOoo.Core
                 return Leg(trip, cell, exchange.Counter, back, load);
             }
             if (subject.GetPart<BarterDemandPart>() is { ReceivedAt: >= 0 } swap && swap.ReceivedAt <= WorldClock.CurrentTick)
-                return $"Day {WorldClock.DayIndex(swap.ReceivedAt) + 1} · Traded salt for a ration from Tally.";
+                return $"Day {WorldClock.DayIndex(swap.ReceivedAt) + 1}. Traded salt for a ration from Tally.";
 
             PurchaseReceiptPart latest = null;
             foreach (var p in subject.Parts)
@@ -70,7 +70,7 @@ namespace CavesOfOoo.Core
                     latest = receipt;
             if (latest == null) return trip == null ? LastVisit(subject, cell.ParentZone) : null;
             string name = latest.Cargo?.GetPart<RenderPart>()?.DisplayName ?? "goods";
-            var note = $"Day {WorldClock.DayIndex(latest.ReceivedAt) + 1} · Received {latest.Units} {name}." +
+            var note = $"Day {WorldClock.DayIndex(latest.ReceivedAt) + 1}. Received {latest.Units} {name}." +
                 (latest.UsedAt >= 0 ? " Used here." : "");
             if (subject.GetPart<RepeatCustomerPart>() is { Discounts: > 0 } regular)
                 note += $" The regular client saved {regular.Saved} drams on repeat work.";
@@ -87,7 +87,7 @@ namespace CavesOfOoo.Core
                 var stop = visits[i];
                 if (stop.Act == TravelAct.Counter && stop.At.ZoneID != zone.ZoneID && stop.Tick <= WorldClock.CurrentTick
                     && Place(zone, stop.At.ZoneID) is { } place)
-                    return $"Day {WorldClock.DayIndex(stop.Tick) + 1} · Visited the counter in {place}.";
+                    return $"Day {WorldClock.DayIndex(stop.Tick) + 1}. Visited the counter in {place}.";
             }
             return null;
         }
