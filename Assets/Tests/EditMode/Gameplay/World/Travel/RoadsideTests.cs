@@ -400,7 +400,12 @@ namespace CavesOfOoo.Tests
                 case "empty": WaterTransferActions.SetUnits(vessel, 0); break;
                 case "oil":
                 case "brine": vessel.GetPart<LiquidVesselPart>().LiquidId = scenario; break;
-                case "frozen": Assert.True(vessel.ApplyEffect(new FrozenEffect())); break;
+                case "frozen":
+                    // Synthetic freezable vessel. Unmodified clay resisted the effect.
+                    vessel.AddPart(new MaterialPart { MaterialTagsRaw = "Metal" });
+                    Assert.True(vessel.ApplyEffect(new FrozenEffect()));
+                    Assert.True(vessel.HasEffect<FrozenEffect>());
+                    break;
                 case "broken": Assert.True(vessel.ApplyEffect(new BrokenEffect())); break;
                 case "owned": vessel.SetTag("Owned"); break;
                 case "overfull": vessel.GetPart<LiquidVesselPart>().Volume++; break;
