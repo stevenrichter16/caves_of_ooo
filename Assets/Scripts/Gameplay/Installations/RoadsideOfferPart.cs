@@ -106,6 +106,9 @@ namespace CavesOfOoo.Core
 
         internal static void Describe(Entity box, List<string> rows)
         {
+            // The short menu can run out of rows before the end of the list.
+            if (box.GetProperty(Last) is string receipt && !string.IsNullOrEmpty(receipt))
+                rows.Add("Last roadside visit · " + receipt);
             foreach (var p in box.Parts)
                 if (p is RoadsideOfferPart offer)
                 {
@@ -113,7 +116,6 @@ namespace CavesOfOoo.Core
                     rows.Add($"Roadside {offer.NameOfService} · {Price(offer.Fee)}"
                         + (string.IsNullOrEmpty(status) ? "" : " · " + status));
                 }
-            if (box.GetProperty(Last) is string receipt && !string.IsNullOrEmpty(receipt)) rows.Add(receipt);
         }
 
         static string Price(int fee) => fee == 0 ? "free" : fee == 1 ? "1 dram" : fee + " drams";

@@ -200,6 +200,87 @@ namespace CavesOfOoo.Tests
                 .And.Contain("two days").And.Contain("route"));
         }
 
+        List<string> BoxMenu()
+        {
+            var cell = Zone.GetEntityCell(box);
+            cell.Explored = cell.IsVisible = true;
+            return CavesOfOoo.Rendering.WorldActionMenuUI.BuildStatusLinesFor(box, cell, Zone, Player, summarizeCell: false);
+        }
+
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(4)]
+        public void AVisitIsVisibleAtTheBoxAfterReturningAndReloading(int price)
+        {
+            Begin();
+            Worker.GetStat("Hitpoints").BaseValue = 10;
+            var food = Supply("DriedMeat", 2);
+            Post(Player, box, "Meal", price);
+            Assert.False(BoxMenu().Any(s => s.Contains(Worker.GetDisplayName())));
+            Away();
+            TurnManager.Active.AdvanceClock(10);
+            Assert.True(Player.SpatialZone.TryTransferEntityTo(Player, Zone, 19, 10));
+            f.Manager.SetActiveZone(Zone);
+            SettlementRuntime.ActiveZone = Zone;
+            Assert.AreEqual(price == 4 ? 2 : 1, BarterDeal.Units(food));
+            void CheckReturn()
+            {
+                var lines = BoxMenu();
+                if (price == 4)
+                {
+                    Assert.IsNull(box.GetProperty("RoadsideReceipt"));
+                    Assert.That(lines, Has.Some.Contains("price declined"));
+                    Assert.False(lines.Any(s => s.Contains(Worker.GetDisplayName())));
+                    return;
+                }
+                var record = lines.Single(s => s.StartsWith("Last roadside visit", StringComparison.Ordinal));
+                Assert.That(record, Does.Contain(Worker.GetDisplayName()));
+                Assert.That(record, Does.Contain("Day 1").And.Contain("meal").And.Contain("dried meat")
+                    .And.Contain(price == 0 ? "free" : "1 dram"));
+                Assert.False(box.HasPart<RoadsideOfferPart>());
+            }
+            CheckReturn();
+            Resume();
+            CheckReturn();
+        }
+
+        [Test]
+        public void AStandingBoxKeepsTheLastRealVisitInViewWhenTheHostOffersMore()
+        {
+            Begin();
+            Worker.GetStat("Hitpoints").BaseValue = 10;
+            Supply("DriedMeat", 3);
+            Post(Player, box, "Meal", 0);
+            Assert.True(BusinessAction.Try(tx => Visitor.TryStage(Grant("Meal"), tx)));
+            var supper = box.GetProperty("RoadsideReceipt");
+            Assert.That(BoxMenu(), Has.Some.Contains(supper));
+            Supply("Waterskin", 2);
+            Post(Player, box, "Water", 1);
+            Worker.ApplyEffect(new ParchedEffect());
+            Assert.True(BusinessAction.Try(tx => Visitor.TryStage(Grant("Water"), tx)));
+            var drink = box.GetProperty("RoadsideReceipt");
+            Assert.That(drink, Does.Contain("drink").And.Contain("1 dram"));
+            Assert.That(BoxMenu(), Has.None.Contains(supper));
+            Fixture(f.Manager, Zone, Player, "CampBedroll", 20, 10);
+            Fixture(f.Manager, Zone, Player, "CampBench", 20, 9);
+            Fixture(f.Manager, Zone, Player, "CampGuard", 18, 9);
+            Assert.True(Zone.AddEntity(f.Manager.Factory.CreateEntity("Grass"), 19, 9));
+            var action = InventorySystem.GetActions(Player, box).Single(r => r.Command?.StartsWith("AssignFieldGuard|") == true);
+            Assert.True(InventorySystem.PerformAction(Player, box, action.Command, Zone));
+            Supply("SalvagedTimber", 4);
+            Supply("SoddenFieldDressing");
+            Supply("KnotflaxCord", 2);
+            foreach (string key in new[] { "Meal", "Water", "Bed", "Dressing", "Timber", "Return" })
+                Post(Player, box, key, 0);
+            Assert.AreEqual(6, box.Parts.OfType<RoadsideOfferPart>().Count());
+            var menu = BoxMenu();
+            Assert.That(menu, Has.Some.Contains(drink));
+            var full = new List<string>();
+            StateReader.Collect(box, true, Zone, Zone.GetEntityCell(box), Player, full);
+            var text = string.Join("\n", full);
+            Assert.That(text, Does.Contain(drink).And.Contain("guarded return load").And.Contain("field dressing"));
+        }
+
         [Test]
         public void RepostingCannotBillTheSameWorkerForTwoServingsOnOneDuty()
         {
