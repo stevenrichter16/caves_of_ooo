@@ -173,7 +173,10 @@ namespace CavesOfOoo.Core
         /// </summary>
         /// <param name="maxSlots">How many statuses this rite may spend.
         /// Channelling (SM9) raises it.</param>
-        public static Result Preview(Entity target, string element, int maxSlots = 2)
+        /// <param name="first">A status this rite cannot do without. When the
+        /// target carries it, it takes a slot before any other, so a stray
+        /// condition cannot make a soaked caster read as dry.</param>
+        public static Result Preview(Entity target, string element, int maxSlots = 2, string first = null)
         {
             var result = new Result();
             if (target == null || string.IsNullOrEmpty(element) || maxSlots <= 0)
@@ -186,27 +189,27 @@ namespace CavesOfOoo.Core
 
             float linear = 0f;
             var present = effects.GetAllEffects();
+            Effect needed = null;
+            if (first != null)
+                for (int i = 0; i < present.Count && needed == null; i++)
+                    if (StatusKey(present[i]) == first) needed = present[i];
+            if (needed != null) Weigh(needed);
             for (int i = 0; i < present.Count; i++)
+                if (present[i] != null && present[i] != needed) Weigh(present[i]);
+
+            void Weigh(Effect fx)
             {
-                if (present[i] == null) continue;
-                string status = StatusKey(present[i]);
+                string status = StatusKey(fx);
                 ResonanceEntry entry = null;
                 table?.TryGetValue(status, out entry);
 
-                if (entry == null)
+                // Two different answers, both worth showing the player.
+                // Present but worth nothing to this element: the dead pair
+                // IS the lesson. Or resonant, but out of slots.
+                if (entry == null || result.Consumed.Count >= maxSlots)
                 {
-                    // Present but worth nothing to this element. The
-                    // dead pair IS the lesson.
                     result.Declined.Add(status);
-                    continue;
-                }
-
-                if (result.Consumed.Count >= maxSlots)
-                {
-                    // Resonant but out of slots — a different answer
-                    // from "not resonant", and the player deserves it.
-                    result.Declined.Add(status);
-                    continue;
+                    return;
                 }
 
                 result.Consumed.Add(status);
@@ -226,10 +229,12 @@ namespace CavesOfOoo.Core
         /// statuses and emits the diag trail. This is the only place a
         /// status is spent.
         /// </summary>
+        /// <param name="quiet">The caster will name what was spent, so the
+        /// consumed statuses skip their own "dried off" / "thaws" lines.</param>
         public static Result Spend(Entity target, string element, int maxSlots = 2,
-            Entity caster = null, Zone zone = null)
+            Entity caster = null, Zone zone = null, string first = null, bool quiet = false)
         {
-            var result = Preview(target, element, maxSlots);
+            var result = Preview(target, element, maxSlots, first);
             if (target == null) return result;
 
             var effects = target.GetPart<StatusEffectsPart>();
@@ -247,7 +252,10 @@ namespace CavesOfOoo.Core
                 // Match by class name rather than by type, so the data
                 // file never has to know about C# types.
                 string wanted = status;
-                effects.RemoveEffect(fx => fx != null && StatusKey(fx) == wanted);
+                Effect spent = null;
+                foreach (var fx in effects.GetAllEffects())
+                    if (fx != null && StatusKey(fx) == wanted) { spent = fx; break; }
+                if (spent == null || !quiet || !spent.RemoveQuietly(effects)) effects.RemoveEffect(spent);
 
                 Diag.Record(
                     category: "spell", kind: "ResonanceFired",

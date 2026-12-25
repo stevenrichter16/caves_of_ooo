@@ -36,7 +36,7 @@ namespace CavesOfOoo.Rendering
             if (targets.Count == 0) text.Append("\nNo visible target in this shape.\n");
             foreach (var target in targets)
             {
-                var result = ResonanceSystem.Preview(target, rite.Element, rite.Slots);
+                var result = rite.Read(target);
                 text.Append("\n").Append(target.GetDisplayName()).Append("\nSpend: ")
                     .Append(result.Consumed.Count == 0 ? "none" : string.Join(", ", result.Consumed));
                 text.Append("\nKeep: ").Append(result.Declined.Count == 0 ? "none" : string.Join(", ", result.Declined));

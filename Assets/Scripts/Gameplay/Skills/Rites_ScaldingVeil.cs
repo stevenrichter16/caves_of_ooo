@@ -23,14 +23,15 @@ namespace CavesOfOoo.Skills
         public override int Cooldown => 30;
         public override int Slots => 1;
 
+        protected override string NeededStatus => "Wet";
+
         /// <summary>The veil deals no direct damage on cast.</summary>
         public override int BaseDamage => 0;
 
         protected override bool ValidateBeforeInk(
             Entity caster, List<Entity> targets, out string reason, out string message)
         {
-            var preview = ResonanceSystem.Preview(caster, Element, Slots);
-            if (!preview.Consumed.Contains("Wet"))
+            if (!Read(caster).Consumed.Contains("Wet"))
             {
                 reason = "caster_not_wet";
                 message = caster.GetDisplayName() + " is dry — there is nothing to boil.";

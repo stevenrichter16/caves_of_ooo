@@ -38,9 +38,11 @@ namespace CavesOfOoo.Skills
             int heal = 4 * totalMarks;
             int hpBefore = hp.BaseValue;
             hp.BaseValue = Math.Min(hp.Max, hp.BaseValue + heal);
-            SpellFxCapture.RecordOutcome(zone, ParentEntity, "healing", "Hitpoints", hp.BaseValue - hpBefore);
-            MessageLog.Add(ParentEntity.GetDisplayName()
-                + " balances the ledger and closes " + heal + " of their own wounds.");
+            int healed = hp.BaseValue - hpBefore;
+            SpellFxCapture.RecordOutcome(zone, ParentEntity, "healing", "Hitpoints", healed);
+            MessageLog.Add(ParentEntity.GetDisplayName() + (healed > 0
+                ? " balances the ledger and recovers " + healed + " HP."
+                : " balances the ledger, with no wounds to close."));
         }
 
         protected override string CastMessage(Entity caster, List<Entity> targets, int marks)

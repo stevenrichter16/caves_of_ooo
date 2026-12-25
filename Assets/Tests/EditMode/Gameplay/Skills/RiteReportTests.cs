@@ -1,0 +1,280 @@
+using System.IO;
+using System.Linq;
+using CavesOfOoo.Core;
+using CavesOfOoo.Diagnostics;
+using CavesOfOoo.Skills;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace CavesOfOoo.Tests
+{
+    /// <summary>
+    /// A rite is the one spell whose result depends on what the target was
+    /// already carrying. What the player reads afterwards has to be enough to
+    /// predict the next cast: which marks were spent, and what really happened
+    /// to hit points. Docs/SYSTEMIC-DEPTH.md §S11.
+    /// </summary>
+    public class RiteReportTests
+    {
+        private Zone zone;
+
+        [SetUp]
+        public void SetUp()
+        {
+            MessageLog.Clear();
+            Diag.ResetAll();
+            ResonanceSystem.ResetForTests();
+            ResonanceSystem.Initialize(File.ReadAllText(Path.Combine(
+                Application.dataPath, "Resources/Content/Data/Resonance/Resonance.json")));
+            zone = new Zone("RiteReports");
+            for (int x = 0; x < Zone.Width; x++)
+                for (int y = 0; y < Zone.Height; y++)
+                    zone.GetCell(x, y).IsVisible = zone.GetCell(x, y).Explored = true;
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            ResonanceSystem.ResetForTests();
+            MessageLog.Clear();
+        }
+
+        private Entity Body(string name, int x, int y, int hp = 200)
+        {
+            var e = new Entity { ID = name, BlueprintName = name };
+            e.Tags["Creature"] = "";
+            e.Statistics["Hitpoints"] = new Stat { Owner = e, Name = "Hitpoints", BaseValue = hp, Min = 0, Max = hp };
+            foreach (var r in new[] { "ElectricResistance", "HeatResistance", "ColdResistance", "AcidResistance" })
+                e.Statistics[r] = new Stat { Owner = e, Name = r, BaseValue = 0, Min = -100, Max = 100 };
+            e.Statistics["Toughness"] = new Stat { Owner = e, Name = "Toughness", BaseValue = 10, Min = 1, Max = 30 };
+            e.AddPart(new RenderPart { DisplayName = name });
+            e.AddPart(new StatusEffectsPart());
+            zone.AddEntity(e, x, y);
+            return e;
+        }
+
+        private Entity Caster<T>(out GrimoireChargePart ink, bool player = true) where T : ConsumingRiteSkillBase, new()
+        {
+            var caster = Body("caster", 5, 5);
+            if (player) caster.Tags["Player"] = "";
+            caster.AddPart(new ActivatedAbilitiesPart());
+            caster.AddPart(new SkillsPart());
+            caster.AddPart(new InventoryPart { MaxWeight = 500 });
+            var book = new Entity { ID = "book", BlueprintName = "AnyRite" };
+            book.AddPart(new RenderPart { DisplayName = "a rite" });
+            ink = new GrimoireChargePart { Charges = 5, MaxCharges = 5 };
+            book.AddPart(ink);
+            caster.GetPart<InventoryPart>().AddObject(book);
+            Assert.True(caster.GetPart<SkillsPart>().AddSkill(new T()));
+            return caster;
+        }
+
+        private bool Cast(Entity caster, string command, int dx = 1)
+        {
+            var e = GameEvent.New(command);
+            e.SetParameter("Zone", (object)zone);
+            e.SetParameter("RNG", (object)new System.Random(11));
+            e.SetParameter("SourceCell", (object)zone.GetEntityCell(caster));
+            e.SetParameter("DirectionX", dx);
+            e.SetParameter("DirectionY", 0);
+            caster.FireEvent(e);
+            bool handled = e.Handled;
+            e.Release();
+            return handled;
+        }
+
+        private static string Log() => string.Join("\n", MessageLog.GetMessages());
+
+        [Test]
+        public void ARiteNamesTheConditionsItSpent()
+        {
+            var caster = Caster<Rites_ShatteredRime>(out _);
+            var victim = Body("ghoul", 6, 5);
+            victim.ApplyEffect(new WetEffect(0.8f), caster, zone);
+            victim.ApplyEffect(new FrozenEffect(0.6f), caster, zone);
+            MessageLog.Clear();
+
+            Assert.True(Cast(caster, "CommandShatteredRime"));
+
+            Assert.False(victim.HasEffect<WetEffect>());
+            Assert.That(Log(), Does.Contain("Spent: wet, frozen."));
+        }
+
+        [Test]
+        public void ASpentConditionIsNotReportedAsRecovery()
+        {
+            var caster = Caster<Rites_ShatteredRime>(out _);
+            var victim = Body("ghoul", 6, 5);
+            victim.ApplyEffect(new WetEffect(0.8f), caster, zone);
+            victim.ApplyEffect(new FrozenEffect(0.6f), caster, zone);
+            MessageLog.Clear();
+
+            Assert.True(Cast(caster, "CommandShatteredRime"));
+
+            Assert.That(Log(), Does.Not.Contain("dried off").And.Not.Contain("thaws"),
+                "the rite took these. Nobody dried off in the middle of a cast.");
+        }
+
+        [Test]
+        public void DryingOffWithoutARiteIsStillReported()
+        {
+            var victim = Body("ghoul", 6, 5);
+            victim.ApplyEffect(new WetEffect(0.8f), null, zone);
+            MessageLog.Clear();
+            victim.GetPart<StatusEffectsPart>().RemoveEffect<WetEffect>();
+            Assert.That(Log(), Does.Contain("dried off"));
+        }
+
+        [Test]
+        public void ACreaturesRiteStillShowsYouYourConditionsLeaving()
+        {
+            // The "Spent" line belongs to the caster's own reading. Without it,
+            // a victim keeps the ordinary exit text.
+            var caster = Caster<Rites_ShatteredRime>(out _, player: false);
+            var you = Body("you", 6, 5);
+            you.Tags["Player"] = "";
+            you.ApplyEffect(new WetEffect(0.8f), caster, zone);
+            MessageLog.Clear();
+
+            Assert.True(Cast(caster, "CommandShatteredRime"));
+
+            Assert.That(Log(), Does.Contain("dried off").And.Not.Contain("Spent:"));
+        }
+
+        [Test]
+        public void AColdCastNamesNothing()
+        {
+            var caster = Caster<Rites_ShatteredRime>(out _);
+            Body("ghoul", 6, 5);
+            Assert.True(Cast(caster, "CommandShatteredRime"));
+            Assert.That(Log(), Does.Not.Contain("Spent:"));
+        }
+
+        [Test]
+        public void AnUnseenTargetsConditionsStayPrivate()
+        {
+            var caster = Caster<Rites_ShatteredRime>(out _);
+            var hidden = Body("ghoul", 6, 5);
+            hidden.ApplyEffect(new WetEffect(0.8f), caster, zone);
+            zone.GetCell(6, 5).IsVisible = false;
+            MessageLog.Clear();
+
+            Assert.True(Cast(caster, "CommandShatteredRime"));
+
+            Assert.False(hidden.HasEffect<WetEffect>());
+            Assert.That(Log(), Does.Not.Contain("Spent:"));
+        }
+
+        // ── Hanging Bolt ─────────────────────────────────────────
+
+        [Test]
+        public void AnUnmarkedHangingBoltAdmitsThatItHit()
+        {
+            var caster = Caster<Rites_HangingBolt>(out _);
+            var victim = Body("ghoul", 7, 5);
+            Assert.True(Cast(caster, "CommandHangingBolt"));
+            Assert.Less(victim.GetStatValue("Hitpoints"), 200);
+            Assert.That(Log(), Does.Not.Contain("fizzles").And.Contain("nothing to hold"));
+        }
+
+        [Test]
+        public void ADeadTargetIsNotSaidToBePinned()
+        {
+            var caster = Caster<Rites_HangingBolt>(out _);
+            var victim = Body("ghoul", 7, 5, hp: 1);
+            victim.ApplyEffect(new WetEffect(0.8f), caster, zone);
+            Assert.True(Cast(caster, "CommandHangingBolt"));
+            Assert.LessOrEqual(victim.GetStatValue("Hitpoints"), 0);
+            Assert.That(Log(), Does.Not.Contain("pins"));
+        }
+
+        [Test]
+        public void ALivingMarkedTargetIsStillPinnedForTheStatedTurns()
+        {
+            var caster = Caster<Rites_HangingBolt>(out _);
+            var victim = Body("ghoul", 7, 5);
+            victim.ApplyEffect(new WetEffect(0.8f), caster, zone);
+            Assert.True(Cast(caster, "CommandHangingBolt"));
+            Assert.True(victim.HasEffect<ParalyzedEffect>());
+            Assert.That(Log(), Does.Contain("pins").And.Contain("2 turns"));
+        }
+
+        [Test]
+        public void YourOwnRiteReadsAsYou()
+        {
+            var caster = Caster<Rites_HangingBolt>(out _);
+            caster.GetPart<RenderPart>().DisplayName = "you";
+            Body("ghoul", 7, 5).ApplyEffect(new WetEffect(0.8f), caster, zone);
+            Assert.True(Cast(caster, "CommandHangingBolt"));
+            Assert.That(Log(), Does.Contain("You pin ghoul").And.Not.Contain("ou pins"));
+        }
+
+        // ── Bloodletter ──────────────────────────────────────────
+
+        [TestCase(1, 1)]
+        [TestCase(50, 4)]
+        public void TheLedgerReportsTheHitPointsActuallyRecovered(int missing, int recovered)
+        {
+            var caster = Caster<Rites_BloodletterLedger>(out _);
+            caster.GetStat("Hitpoints").BaseValue -= missing;
+            var victim = Body("ghoul", 7, 5);
+            victim.ApplyEffect(new WetEffect(0.8f), caster, zone);
+            Assert.True(Cast(caster, "CommandBloodletterLedger"));
+            Assert.AreEqual(200 - missing + recovered, caster.GetStatValue("Hitpoints"));
+            Assert.That(Log(), Does.Contain("recover").And.Contain(" " + recovered + " HP"));
+        }
+
+        [Test]
+        public void AHealthyCasterIsNotToldTheyHealed()
+        {
+            var caster = Caster<Rites_BloodletterLedger>(out _);
+            var victim = Body("ghoul", 7, 5);
+            victim.ApplyEffect(new WetEffect(0.8f), caster, zone);
+            Assert.True(Cast(caster, "CommandBloodletterLedger"));
+            Assert.That(Log(), Does.Contain("no wounds").And.Not.Contain("recover"));
+        }
+
+        // ── Scalding Veil ────────────────────────────────────────
+
+        [Test]
+        public void AnotherConditionOnYouDoesNotMakeYouDry()
+        {
+            var caster = Caster<Rites_ScaldingVeil>(out var ink);
+            caster.ApplyEffect(new BurningEffect(1f), caster, zone);
+            var effects = caster.GetPart<StatusEffectsPart>();
+            effects.RestoreEffectsForLoad(effects.GetAllEffects()
+                .Append(new WetEffect(0.8f) { Owner = caster }).ToList());
+            Assert.True(caster.HasEffect<BurningEffect>() && caster.HasEffect<WetEffect>(), "fixture");
+
+            Assert.True(Cast(caster, "CommandScaldingVeil"));
+
+            Assert.True(caster.HasEffect<ScaldingVeilEffect>());
+            Assert.False(caster.HasEffect<WetEffect>(), "the veil boils off the water");
+            Assert.True(caster.HasEffect<BurningEffect>(), "one slot, and the water takes it");
+            Assert.AreEqual(4, ink.Charges);
+        }
+
+        [Test]
+        public void ADryCasterIsStillRefusedForFree()
+        {
+            var caster = Caster<Rites_ScaldingVeil>(out var ink);
+            caster.ApplyEffect(new BurningEffect(1f), caster, zone);
+            Assert.False(Cast(caster, "CommandScaldingVeil"));
+            Assert.AreEqual(5, ink.Charges);
+            Assert.That(Log(), Does.Contain("nothing to boil"));
+        }
+
+        [Test]
+        public void SlotOrderIsUnchangedWhenARiteNamesNoNeed()
+        {
+            var victim = Body("ghoul", 7, 5);
+            victim.ApplyEffect(new FrozenEffect(0.6f), null, zone);
+            victim.ApplyEffect(new WetEffect(0.8f), null, zone);
+            Assert.AreEqual("Frozen", ResonanceSystem.Preview(victim, "Cold", 1).Consumed.Single());
+            Assert.AreEqual("Wet", ResonanceSystem.Preview(victim, "Cold", 1, "Wet").Consumed.Single());
+            Assert.AreEqual("Frozen", ResonanceSystem.Preview(victim, "Cold", 1, "Burning").Consumed.Single(),
+                "a need the target does not carry changes nothing");
+            Assert.AreEqual(2, ResonanceSystem.Preview(victim, "Cold", 2, "Wet").Consumed.Count, "a need is not counted twice");
+        }
+    }
+}

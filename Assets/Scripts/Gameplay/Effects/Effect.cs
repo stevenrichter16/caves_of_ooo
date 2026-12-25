@@ -196,9 +196,12 @@ namespace CavesOfOoo.Core
                 () =>
                 {
                     _actionReportsRemoval = false;
-                    MessageLog.AddObserved(subject, message);
+                    if (message != null) MessageLog.AddObserved(subject, message);
                 });
         }
+
+        /// <summary>Removed by an action that names this condition in its own line.</summary>
+        internal bool RemoveQuietly(StatusEffectsPart statuses) => RemoveWithReport(statuses, null);
 
         // Died dispatches the normal removal hooks to undo stats, light and other
         // state. Only the effect's exit message would falsely imply recovery.

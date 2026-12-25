@@ -35,12 +35,18 @@ namespace CavesOfOoo.Skills
 
         protected override string CastMessage(Entity caster, List<Entity> targets, int marks)
         {
-            int turns = marks * PARALYSIS_PER_MARK;
-            return turns > 0
-                ? caster.GetDisplayName() + " pins " + targets[0].GetDisplayName()
-                  + " under a hanging bolt for " + turns + " turns!"
-                : caster.GetDisplayName() + "'s hanging bolt fizzles — "
-                  + targets[0].GetDisplayName() + " carried nothing to spend.";
+            var target = targets[0];
+            string bolt = caster.GetDisplayName() + "'s hanging bolt ";
+            // Say only what happened: the dead are not pinned, a creature can
+            // resist paralysis, and an unmarked target was still hit.
+            if (target.GetStatValue("Hitpoints", 0) <= 0)
+                return bolt + "drops on " + target.GetDisplayName() + ".";
+            if (marks <= 0)
+                return bolt + "strikes " + target.GetDisplayName() + ", but finds nothing to hold it there.";
+            return target.HasEffect<ParalyzedEffect>()
+                ? caster.GetDisplayName() + " pins " + target.GetDisplayName()
+                  + " under a hanging bolt for " + marks * PARALYSIS_PER_MARK + " turns!"
+                : bolt + "strikes " + target.GetDisplayName() + ", who shakes off the hold.";
         }
     }
 }

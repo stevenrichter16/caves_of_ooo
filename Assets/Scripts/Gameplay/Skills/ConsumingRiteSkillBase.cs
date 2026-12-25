@@ -78,6 +78,15 @@ namespace CavesOfOoo.Skills
             return true;
         }
 
+        /// <summary>The one condition this rite cannot work without, if any.
+        /// It is spent before others when slots are short.</summary>
+        protected virtual string NeededStatus => null;
+
+        /// <summary>What this rite would spend on a target now. The reader and
+        /// the cast share it, so the preview cannot promise another choice.</summary>
+        public ResonanceSystem.Result Read(Entity target)
+            => ResonanceSystem.Preview(target, Element, Slots, NeededStatus);
+
         /// <summary>
         /// What this rite does with what it consumed. Called once per
         /// target, AFTER damage, and only on survivors — riders never
@@ -165,11 +174,18 @@ namespace CavesOfOoo.Skills
 
             int marks = 0;
             int directDamage = 0;
+            List<string> spent = null;
             for (int i = 0; i < targets.Count; i++)
             {
                 var target = targets[i];
                 SpellFxCapture.Target(zone, target);
-                var res = ResonanceSystem.Spend(target, Element, Slots, caster, zone);
+                // Only the player's own rite reads out what it took, and only
+                // from a body they can see. Everyone else keeps the exit lines.
+                bool named = caster.HasTag("Player") && MessageLog.CanObserve(target);
+                var res = ResonanceSystem.Spend(target, Element, Slots, caster, zone, NeededStatus, named);
+                if (named)
+                    foreach (var status in res.Consumed)
+                        if (spent?.Contains(status) != true) (spent ??= new List<string>()).Add(status);
                 SpellFxCapture.ConsumeMarks(zone, target, res.Consumed.Count, (float)res.Multiplier, res.Consumed);
                 marks += res.Consumed.Count;
 
@@ -220,6 +236,8 @@ namespace CavesOfOoo.Skills
                     msg += " " + directDamage + " damage.";
                 MessageLog.Add(msg);
             }
+            if (spent != null)
+                MessageLog.Add("Spent: " + string.Join(", ", spent).ToLowerInvariant() + ".");
 
             ctx.BlocksTurnAdvance = true;
             return true;
