@@ -543,7 +543,7 @@ namespace CavesOfOoo.Core
             return false;
         }
 
-        bool Needed(Entity item)
+        internal static bool AcceptsRemedy(Entity item)
         {
             if (item == null || SecondExplorationActions.Special(item) || item.HasPart<RentalPart>()
                 || item.Parts.Any(part => part.ParentEntity != item)) return false;
@@ -552,19 +552,28 @@ namespace CavesOfOoo.Core
                 && !item.HasPart<StatusTonicPart>() && !item.HasPart<BrewItemPart>();
             if (item.BlueprintName is "HealingTonic" or BrewingService.BrewBlueprintName)
             {
-                if (!simpleTonic || item.HasPart<CureTonicPart>() || ParentEntity.GetStat("Hitpoints") is not Stat hp
-                    || hp.Value >= hp.Max || hp.BaseValue >= hp.Max) return false;
+                if (!simpleTonic || item.HasPart<CureTonicPart>()) return false;
                 if (item.BlueprintName == "HealingTonic") return tonic.Healing == "4d6+4";
 
                 // The shipped pure mending grades share the same drinking payload across recipes and forms.
                 return tonic.GetType() == typeof(TonicPart) && item.Parts.Count(part => part is TonicPart) == 1
                     && tonic is { Drink: true, Duration: 0, Healing: "1d4" or "2d4" } && string.IsNullOrEmpty(tonic.Effect);
             }
-            if (item.BlueprintName == "Antidote") return simpleTonic && item.GetPart<CureTonicPart>()?.CureEffect == nameof(PoisonedEffect)
-                && (ParentEntity.GetEffect<PoisonedEffect>() is { Duration: not 0 } || ParentEntity.GetEffect<PoisonedByGasEffect>() is { Duration: not 0 });
-            return item.BlueprintName == "SoddenFieldDressing" && item.HasPart<SoddenDressingPart>()
-                && ParentEntity.GetPart<StatusEffectsPart>()?.GetAllEffects().Any(SoddenDressingPart.TreatsActiveEffect) == true;
+            if (item.BlueprintName == "Antidote") return simpleTonic && item.GetPart<CureTonicPart>()?.CureEffect == nameof(PoisonedEffect);
+            return item.BlueprintName == "SoddenFieldDressing" && item.HasPart<SoddenDressingPart>();
         }
+
+        bool Needed(Entity item)
+        {
+            if (!AcceptsRemedy(item)) return false;
+            if (item.BlueprintName == "Antidote")
+                return ParentEntity.GetEffect<PoisonedEffect>() is { Duration: not 0 }
+                    || ParentEntity.GetEffect<PoisonedByGasEffect>() is { Duration: not 0 };
+            if (item.BlueprintName == "SoddenFieldDressing")
+                return ParentEntity.GetPart<StatusEffectsPart>()?.GetAllEffects().Any(SoddenDressingPart.TreatsActiveEffect) == true;
+            return ParentEntity.GetStat("Hitpoints") is Stat hp && hp.Value < hp.Max && hp.BaseValue < hp.Max;
+        }
+
         protected override void Choices(Entity actor, Zone zone, InventoryActionList a)
         {
             var pack = actor.GetPart<InventoryPart>();

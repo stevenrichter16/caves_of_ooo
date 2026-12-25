@@ -189,8 +189,8 @@ namespace CavesOfOoo.Core
             string a = VillageName(manager, speaker.GetProperty(OriginProperty));
             string b = VillageName(manager, speaker.GetProperty(DestinationProperty));
             if (a == null || b == null || speaker.GetProperty(OriginProperty) == speaker.GetProperty(DestinationProperty)) return fallback;
-            return node == "Start" ? "I'm on the road between " + a + " and " + b + ". I can trade while I rest."
-                : "I travel between " + a + " and " + b + ". What I have for sale is in my pack.";
+            return node == "Start" ? "I'm keeping shop here. Are you headed for " + a + " or " + b + "?"
+                : "I trade here with folk passing between " + a + " and " + b + ". What I have for sale is in my pack.";
         }
         private static string VillageName(OverworldZoneManager manager, string id)
         {

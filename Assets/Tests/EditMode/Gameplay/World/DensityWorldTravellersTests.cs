@@ -15,6 +15,66 @@ namespace CavesOfOoo.Tests
   string FindWinningZone(){for(int x=0;x<WorldMap.Width;x++)for(int y=0;y<WorldMap.Height;y++){if(WorldMapAuthoring.TierAt(x,y)>3||manager.WorldMap.GetPOI(x,y)!=null)continue;Attach(new Zone(WorldMap.ToZoneID(x,y,0)));if(WorldTravellers.OnZoneEntered(player,zone))return zone.ZoneID;}Assert.Fail("At least one eligible zone must win the bounded entry roll.");return null;}
   Entity Spawn(){Assert.True(WorldTravellers.OnZoneEntered(player,zone));return zone.GetReadOnlyEntities().Single(e=>e.GetProperty(WorldTravellers.OriginProperty)!=null);}
   [Test]public void RealMerchantHasActualStockRealRouteAndStableIdentity(){var merchant=Spawn();Assert.AreEqual("Merchant",merchant.BlueprintName);Assert.IsNotNull(merchant.GetPart<TraderPart>());Assert.Greater(merchant.GetPart<InventoryPart>().Objects.Count,0);Assert.That(merchant.ID,Does.StartWith("traveller:"));Assert.AreNotEqual(merchant.GetProperty(WorldTravellers.OriginProperty),merchant.GetProperty(WorldTravellers.DestinationProperty));string line=WorldTravellers.DescribeConversation(merchant,player,"Merchant_1","Sources","fallback");Assert.AreNotEqual("fallback",line);StringAssert.Contains("between",line);}
+  [Test]
+  public void ALocalWayfarerNamesTheVillagesWithoutPromisingAWalk()
+  {
+      var merchant = Spawn();
+      string Reply(string node) => WorldTravellers.DescribeConversation(merchant, player, "Merchant_1", node, "fallback");
+      Assert.False(merchant.HasPart<JourneyPart>());
+      foreach (string node in new[] { "Start", "Sources" })
+      {
+          string greeting = Reply(node);
+          Assert.That(greeting, Does.Contain("here"));
+          foreach (string key in new[] { WorldTravellers.OriginProperty, WorldTravellers.DestinationProperty })
+          {
+              var (x, y, _) = WorldMap.FromZoneID(merchant.GetProperty(key));
+              Assert.That(greeting, Does.Contain(manager.WorldMap.GetPOI(x, y).Name));
+          }
+      }
+      Assert.AreEqual("fallback", Reply("Advice"));
+      player.Properties.Remove(merchant.GetProperty("TravellerReceipt"));
+      Assert.AreEqual("fallback", Reply("Start"));
+      Assert.AreEqual("fallback", Reply("Sources"));
+  }
+
+  [TestCase("SoddenFieldDressing", "bleeding", true, true)]
+  [TestCase("SoddenFieldDressing", "poison", true, true)]
+  [TestCase("SoddenFieldDressing", "gas", true, false)]
+  [TestCase("Antidote", "gas", true, true)]
+  [TestCase("HealingTonic", "injured", true, true)]
+  [TestCase("HealingTonic", "changed", false, false)]
+  [TestCase("KnitmossPad", "injured", false, false)]
+  [TestCase("KnotflaxBandage", "bleeding", false, false)]
+  [TestCase("SumpsievePad", "poison", false, false)]
+  [TestCase("FieldMeal", "injured", false, false)]
+  public void ReadTheRemedyBeforeAskingTheWayfarer(string blueprint, string condition, bool suggests, bool accepts)
+  {
+      var merchant = Spawn();
+      var cell = zone.GetEntityCell(merchant);
+      cell.IsVisible = cell.Explored = true;
+      Assert.True(zone.MoveEntity(player, cell.X - 1, cell.Y));
+      Assert.IsNull(merchant.GetPart<BrainPart>().PartyLeader);
+      var pack = player.GetPart<InventoryPart>();
+      var item = scope.Factory.CreateEntity(blueprint);
+      Assert.True(pack.AddObject(item));
+      if (condition == "changed") item.GetPart<TonicPart>().Healing = "1d4";
+      if (condition == "gas") Assert.True(merchant.ApplyEffect(new PoisonedByGasEffect { Duration = 5 }));
+      else if (condition == "poison") Assert.True(merchant.ApplyEffect(new PoisonedEffect { Duration = 5 }));
+      else if (condition == "bleeding") Assert.True(merchant.ApplyEffect(new BleedingEffect { Duration = 5 }));
+      else merchant.GetStat("Hitpoints").BaseValue = 2;
+      Assert.True(ItemExamineService.TryDescribeDetails(item, out var details));
+      Assert.AreEqual(suggests, details.Contains("Some strangers"), details);
+      Assert.That(details, Does.Contain("Self-use").And.Contain("action").And.Not.Contain("only a living willing party"));
+      string command = "TreatPatient|" + Uri.EscapeDataString(item.ID);
+      var choices = WorldInteractionSystem.GatherCellActions(merchant, cell, player);
+      Assert.AreEqual(accepts, choices.Any(row => row.Command == command && !row.IsDisabled));
+      Assert.AreEqual(accepts, InventorySystem.PerformAction(player, merchant, command, zone));
+      Assert.AreEqual(!accepts, pack.Objects.Contains(item));
+      if (condition == "gas") Assert.AreEqual(!accepts, merchant.HasEffect<PoisonedByGasEffect>());
+      if (condition == "bleeding") Assert.AreEqual(!accepts, merchant.HasEffect<BleedingEffect>());
+      if (condition == "poison") Assert.AreEqual(!accepts, merchant.HasEffect<PoisonedEffect>());
+  }
+
   [TestCase("safe")]
   [TestCase("pursued")]
   [TestCase("interrupted")]
