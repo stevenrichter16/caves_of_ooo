@@ -27,6 +27,7 @@ forced event. Text describes properties and results. It never names a solution.
 | S16 | Holding a flame beside a wet barrel, the "set ablaze" row was simply absent | The row stays, greyed out, with the reason: too wet, too cold, burned out, or needs more heat | `MaterialFieldActions.KindleRefusal`, `FireStarting.AddRefusal` |
 | S17 | Conflagration and Ember Vein crossed spilled oil without lighting it | They heat the ground they cross, as Flame Jet does | `ZoneTileStateSystem.ApplyFireToTiles` |
 | S18 | If Sill's curer or oil strainer died, the keeper talked on as if nothing had happened | "We lost the curer." The keeper still buys dried meat, so the gap is also an opening | `MarketRequestPart.CurerLost`, `MerchantStockService.ShopReply` |
+| S19 | Thunderclap promised a charge to "every conductor in the blast" but skipped standing water | Water and metal ground in the blast carry it on, as with Arc Bolt and Ground Surge | `ZoneTileStateSystem.AddCharge` |
 
 ## Decisions worth knowing
 
@@ -47,6 +48,9 @@ forced event. Text describes properties and results. It never names a solution.
 - **S16.** The row appears only with a lit torch or fire-moss in the pack, for the adjacent thing
   the menu is about, and only when nothing there can be lit. It names the state, never the
   remedy. Stone, creatures and things already burning get no row.
+- **S19.** A caster standing in the same pool can be shocked by it. That is the rule Arc Bolt and
+  Ground Surge already follow. Rail Spike and Backlash Coil stay as they are: one grounds in a
+  body, the other is written never to prime.
 - **S18.** Neither worker is ever replaced, so the lines stay true. The keeper does not say who
   did it, because nothing records what they know. Sill only: other counters have no spoken stock line.
 - **S17.** Conflagration spares the caster's own tile, so standing in oil is not punished by the
@@ -72,6 +76,7 @@ The game code ran headlessly through `Tools/EditModeRunner` (real game rules, st
 | The same 3 failures on untouched code | Present (`SavedPartContractTests`; two integer overflows and `RoadsideOfferPart`) |
 | Sill counter | 5 of 5 and 3 of 3 |
 | S16 and S17 with neighboring fire, tool-row, torch and dousing classes | 359 of 359 |
+| S19 with the spell and ground classes around it | 130 of 130 |
 | S18 and the Sill counter lines it sits beside | All pass, run by name. Two wider economy groups ran out of time and have no result |
 | Ice Lance kill rule, with neighboring spell classes | 87 of 87 |
 | Four fixes removed on purpose (S8, S9 twice, S13) | Each caught by its own test |

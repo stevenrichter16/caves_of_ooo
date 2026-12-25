@@ -97,6 +97,16 @@ namespace CavesOfOoo.Skills
                 ObjectStatusMatrix.TryApply(new ElectrifiedEffect(charge: 0.8f), entity, actor, zone);
             }
 
+            // Standing water in the blast is a conductor too. The caster's own tile
+            // is spared, but water that reaches it carries the charge back.
+            if (zone.LevelOf(actor) == WalkLevel.Ground)
+            {
+                foreach (var cell in cells)
+                    if (cell != sourceCell)
+                        ZoneTileStateSystem.AddCharge(zone, cell.X, cell.Y, Galvanism_GroundSurge.GroundCharge, actor, Name);
+                ZoneTileStateSystem.ResolveAfterAbility(zone, actor);
+            }
+
             return true;
         }
     }

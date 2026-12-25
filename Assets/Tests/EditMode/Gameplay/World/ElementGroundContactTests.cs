@@ -124,6 +124,20 @@ namespace CavesOfOoo.Tests
             Assert.True(f.Cast(f.Learn(spell)));
             Assert.True(f.Zone.TileState.HasCoating(15, 5, "oil"), "out of reach");
         }
+        [Test] public void Thunderclap_ChargesTheWaterInItsBlast_AndTheWaterCarriesIt()
+        {
+            var f = new SpellCastFixture(); Coat(f.Zone, "water", 7, 9);
+            var wader = f.Creature("wader", 9, 5); var onDryGround = f.Creature("dry", 9, 8);
+            Assert.True(f.Cast(f.Learn<Galvanism_Thunderclap>()));
+            Assert.True(wader.HasEffect<ElectrifiedEffect>(), "outside the blast, but in the same water");
+            Assert.False(onDryGround.HasEffect<ElectrifiedEffect>()); Assert.False(f.Actor.HasEffect<ElectrifiedEffect>());
+
+            // Charge steps to conductive ground next door, so a pool must clear the blast by a tile.
+            f = new SpellCastFixture(); Coat(f.Zone, "water", 9, 10);
+            wader = f.Creature("wader", 10, 5);
+            Assert.True(f.Cast(f.Learn<Galvanism_Thunderclap>()));
+            Assert.False(wader.HasEffect<ElectrifiedEffect>(), "the blast never reached that water");
+        }
         [Test] public void Conflagration_DoesNotLightTheOilUnderItsCaster()
         {
             var f = new SpellCastFixture(); Coat(f.Zone, "oil", 5, 5);
