@@ -182,18 +182,83 @@ namespace CavesOfOoo.Tests
                 Assert.True(f.Zone.MoveEntity(f.Player, at.x - 1, at.y));
                 var enemy = f.Zone.GetReadOnlyEntities().Single(e => e.BlueprintName == "CurationHalfSet"); var brain = enemy.GetPart<BrainPart>();
                 brain.CurrentZone = f.Zone; brain.Rng = new Random(64); brain.SetPersonallyHostile(f.Player, false);
-                // Model the already-aggravated threat's ordinary pursuit, then let
-                // actual Brain turns and MovementSystem encounter the real barrier.
-                brain.PushGoal(new KillGoal(f.Player)); MessageLog.Clear(); int hp = f.Player.GetStatValue("Hitpoints");
-                for (int turn = 0; turn < 12; turn++) enemy.FireEventAndRelease(GameEvent.New("TakeTurn"));
-                Assert.AreEqual(AIState.Chase, brain.CurrentState); Assert.AreSame(f.Player, brain.Target);
-                Assert.Greater(f.Zone.GetEntityPosition(enemy).x, at.x); Assert.True(gate.GetPart<DoorPart>().IsClosed);
+                // Hostility alone supplies no observed position behind a locked gate.
+                var pursuit = new KillGoal(f.Player);
+                brain.PushGoal(pursuit);
+                MessageLog.Clear();
+                int hp = f.Player.GetStatValue("Hitpoints");
+                for (int turn = 0; turn < 12; turn++)
+                {
+                    enemy.FireEventAndRelease(GameEvent.New("TakeTurn"));
+                    Assert.AreNotSame(f.Player, brain.Target);
+                    Assert.Greater(f.Zone.GetEntityPosition(enemy).x, at.x);
+                    Assert.True(gate.GetPart<DoorPart>().IsClosed);
+                }
+                Assert.True(pursuit.Abandoned);
+                Assert.False(pursuit.HasLastSeen);
                 Assert.AreEqual(hp, f.Player.GetStatValue("Hitpoints"));
-                Assert.False(MessageLog.GetMessages().Any(m => m.Contains("That door cannot be used right now.")), "Blocked NPC pursuit must not impersonate the player's door action twelve times.");
+                Assert.False(MessageLog.GetMessages().Any(m => m.Contains("That door cannot be used right now.")));
                 MessageLog.Clear(); Assert.False(gate.GetPart<DoorPart>().TrySetOpen(f.Player, f.Zone, true));
                 Assert.True(MessageLog.GetMessages().Any(m => m.Contains("That door cannot be used right now.")), "An explicit player attempt still deserves its refusal message.");
             }
         }
+
+        [Test] public void ClosingTheGateDuringAChaseContainsTheSearchWithoutPlayerRefusals()
+        {
+            using (var f = new Fixture())
+            {
+                var gate = f.Zone.GetReadOnlyEntities().Single(e => e.BlueprintName == "CurationQuarantineGate");
+                var at = f.Zone.GetEntityPosition(gate);
+                var door = gate.GetPart<DoorPart>();
+                Assert.True(f.Zone.MoveEntity(f.Player, at.x - 1, at.y));
+                Assert.True(f.Player.GetPart<InventoryPart>().AddObject(f.Factory.CreateEntity("CurationInspectionKey")));
+                Assert.True(InventorySystem.PerformAction(f.Player, gate, "Unlock", f.Zone));
+                Assert.True(door.TrySetOpen(f.Player, f.Zone, true));
+
+                var enemy = f.Zone.GetReadOnlyEntities().Single(e => e.BlueprintName == "CurationHalfSet");
+                var brain = enemy.GetPart<BrainPart>();
+                brain.CurrentZone = f.Zone;
+                brain.Rng = new Random(64);
+                brain.SetPersonallyHostile(f.Player, false);
+                var pursuit = new KillGoal(f.Player);
+                brain.PushGoal(pursuit);
+                int hp = f.Player.GetStatValue("Hitpoints");
+                enemy.FireEventAndRelease(GameEvent.New("TakeTurn"));
+                Assert.AreEqual(AIState.Chase, brain.CurrentState);
+                Assert.AreSame(f.Player, brain.Target);
+                Assert.True(pursuit.HasLastSeen);
+                Assert.AreEqual((at.x - 1, at.y), (pursuit.LastSeenX, pursuit.LastSeenY));
+                Assert.True(door.TrySetOpen(f.Player, f.Zone, false));
+                MessageLog.Clear();
+
+                for (int remaining = KillGoal.MaximumSearchActions - 1; remaining >= 0; remaining--)
+                {
+                    enemy.FireEventAndRelease(GameEvent.New("TakeTurn"));
+                    Assert.AreEqual(remaining, pursuit.SearchRemaining);
+                    Assert.Greater(f.Zone.GetEntityPosition(enemy).x, at.x);
+                    Assert.True(door.IsClosed);
+                    if (remaining > 0)
+                    {
+                        Assert.True(pursuit.Searching);
+                        Assert.AreSame(f.Player, brain.Target);
+                    }
+                }
+                Assert.True(pursuit.Abandoned);
+                Assert.IsNull(brain.Target);
+                Assert.AreEqual(hp, f.Player.GetStatValue("Hitpoints"));
+
+                // A pathfinder can stop short of trying a closed door. Exercise the
+                // actual bump as well, from the square the search reached.
+                Assert.AreEqual((at.x + 1, at.y), f.Zone.GetEntityPosition(enemy));
+                var bump = MovementSystem.TryMoveDetailed(enemy, f.Zone, -1, 0);
+                Assert.AreSame(gate, bump.BlockedBy);
+                Assert.False(bump.ActionPerformed);
+                Assert.False(bump.Moved);
+                Assert.True(door.IsClosed);
+                Assert.False(MessageLog.GetMessages().Any(m => m.Contains("That door cannot be used right now.")));
+            }
+        }
+
         [TestCase(true)][TestCase(false)] public void AbsentActorOrZoneRefusesWithoutClaimingAnyItem(bool missingActor)
         {
             using (var f = new Fixture())
