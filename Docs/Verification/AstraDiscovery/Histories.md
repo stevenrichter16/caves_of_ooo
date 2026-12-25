@@ -432,6 +432,60 @@ A separated one sumpsieve pad, typed **Haven to Gantry**, selected the single pa
 
 The [older encounter](https://github.com/stevenrichter16/caves_of_ooo/blob/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8/Assets/Scripts/Gameplay/World/WorldTravellers.cs#L8-L24) places a real merchant with real possessions. It [chooses two nearby villages](https://github.com/stevenrichter16/caves_of_ooo/blob/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8/Assets/Scripts/Gameplay/World/WorldTravellers.cs#L120-L135) for [conversation](https://github.com/stevenrichter16/caves_of_ooo/blob/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8/Assets/Scripts/Gameplay/World/WorldTravellers.cs#L169-L191). It gives the merchant no scheduled walk to either one. The [pack porters](Roads.md#people-with-their-own-plans) in a new game on the research branch have their own jobs, routes and stock. A had no access to them. A [comparison of the saves and a separate porter test](Checks.md#what-the-dog-kept) checked the mark, stock and owner.
 
+### A seventh session · a rescue across a bush
+
+At the [western crossing](Records.md#a--short-sixth-segment-25-december), A resumed from the earlier autosave. The next question was whether a bolt of rime could freeze a bog. No target. Chill Draft froze both the mire and the person standing there (98–122). A labeled some clay for a burrow wall on the way to Gantry.
+
+**Where was the patient?** At 504 A noticed a grazer at one HP and proposed calming the hunter and splitting a tonic. A reported the spell failing at a hedge. The hunter followed A away from the grazer. In a single burst ending at 562 A cast Calm and tried to move east. The log shows two hits on the furrowstalker. The first struck for eight, breaking Calm, and the second for two, leaving two HP. The intermediate views show when it happened. A only saw the end of the burst and called the two bumps a mistake. This was the old game. We had already [changed movement into a visible truce](Checks.md#walking-into-a-person-under-calm) on the other branch.
+
+The first tonic did heal two recipients, the hunter for ten and A for seventeen (574). A pacified the hunter again, gained the bank by a ramp and found the grazer still on one HP. From (18,4) the next throw preview showed the grazer itself, first contact at (21,4), a broad splash (631). The second tonic restored nine HP to the grazer. A cast Calm due east from that very square and the bolt stopped at a bush (634). [A throw](https://github.com/stevenrichter16/caves_of_ooo/blob/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8/Assets/Scripts/Gameplay/Combat/ThrowTrajectory.cs#L140-L211) and [a spell](https://github.com/stevenrichter16/caves_of_ooo/blob/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8/Assets/Scripts/Gameplay/Skills/Spellcraft_Calm.cs#L34-L47) can reach different things along one row. A observed the difference and had a reason to care. We do not know how long the two animals stayed safe.
+
+### A torch for Gantry
+
+At the Sixth Crate A found an equipment buyer, two field cases open out of fifty, and zero torch fuel out of 1,250 (929–930). A could see a rabbit pen. A could not offer the worker a torch through trade. An empty exchange counter stood two squares west (940). **Would stocking the counter help?** A put a torch under it (945), traded with the quartermaster and came back. Still zero fuel, still a torch in the counter (975–981). A planned to check on another day.
+
+This was a sensible theory about the name and the furniture. The [working arrangement](Checks.md#an-empty-torch) uses a different merchant, a particular liquid and a meeting. The game gave A little reason to distinguish them.
+
+### Warm till the seventh
+
+At a [hedge camp](https://github.com/stevenrichter16/caves_of_ooo/blob/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8/Assets/Scripts/Gameplay/World/Generation/Waysites.cs#L186-L189) a drover had waited three nights. A read the scratchings on the bedroll about the carter who promised the fourth day and meant the seventh (1455). A wrote *Warm till the seventh* on two pieces of brush kindling, left them with the meat, berries and torch in the burlap sack, then cooked two sheaves of emberwheat by the fire (1470–1512). I could read the mark in the sack and see both pieces. There was no request or payment.
+
+This is A’s reply to something another person wrote. The sack is ordinary storage. The [roadside service](https://github.com/stevenrichter16/caves_of_ooo/blob/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8/Assets/Scripts/Gameplay/Installations/RoadsideOfferPart.cs#L67-L77) requires a [placed camp box](https://github.com/stevenrichter16/caves_of_ooo/blob/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8/Assets/Scripts/Gameplay/Installations/FieldSitePart.cs#L117-L127) and an offer. No drover is promised to return for the gift. A's gesture still makes sense. A design that lets people stash things safely has value alongside one that lets travelers use a specific offer.
+
+### Half a unit before the second cake
+
+A expected a proofing trough to be for bread. At Sill A bought one from Nerrel Rillpost, set it at (45,13) and found a different use. A treated worn leather armor with heat protection and checked the result. Could the same treatment help the gloves for Willow? The second application called for two pieces of fire clay (1681–1813). That set A off back to the peat.
+
+After baking one cake from bog mire at a camp box, A put in resin and oil. At 1930 the water recipe was available and the clay recipe unavailable. The fire had **9.5** fuel. A opened the fire menu at 1934 and predicted that a final unit of oil would pay for the missing half after losing half to the fire that turn. A then sent five inputs together. In the intermediate menu at 1938 I read **10** fuel and saw the clay recipe was available. A saw the result at 1939, one more cake of fire clay. The [actual cost](https://github.com/stevenrichter16/caves_of_ooo/blob/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8/Assets/Scripts/Gameplay/Alchemy/LiquidSettlingPart.cs#L135-L146) is ten.
+
+The exact prediction came before the action. A could use the fuel reading and the printed value of the oil, then carry a cost between menus and account for the passage of a turn. This is stronger evidence for a useful rule than a successful selection alone.
+
+A changed the plan after making the clay. The armor still bore the lacquer and **25 heat resistance** (1769). For the gloves A used **acid** protection (1971–1997). Both items say that resistance below 100 still lets some damage through. At Turnbank A gave Willow the pair. I checked the companion equipment listing at 2075. Leather gloves, the frost-quenched sword and one willow haft filled the dog's ten-pound pack. A shared a supper, left a basket with food and a marked supply of water, and decided the gap in the wall looked like a dog flap worth keeping (2101–2229). The gap was A's interpretation. This does not establish that the dog can leave through it.
+
+### Three shelves in Quillhold
+
+A moved toward the northeast in a burst (2431–2438). The first two steps worked. The next five were strikes against the chest just northeast of A. At 2440 the chest held on with one of fourteen hit points. A found no way to mend it and left three books and a leather binding marked **For the chest I cracked** inside (2573). A described the strikes as an accident. [C had already broken one](Checks.md#books-in-the-walking-lane--999cf672e). This is another case on the original game. The marker on newly generated village book chests was already on the review branch. A had neither that change nor its hint.
+
+A had refused to seal the world after taking a stone from Hollin. Teodra offered the mute-stone and said A could come back and withdraw (2678). Before choosing, A wondered whether the earlier refusal would prevent a new promise. A wrote down a plan to withdraw at once and take the stone to Quillhold. At 2682 **Keep the World** had reopened. Teodra crossed it off at 2689. The journal showed 34 closed, one refused and none open at 2692. Three shelves on the south side of the archive then held these pairs.
+
+| View | Stone and inscription | Beside it |
+| --- | --- | --- |
+| 2889 | Memory-marble · Keep the World open | Grimoire of Ward Gleam |
+| 2893 | Tepuibone · May a new Tree grow | Grimoire of Drying Breeze |
+| 2912 | Mute-stone · May it hear the word No | A vial of ink |
+
+The first two inscriptions had survived from an earlier visit. The third was a new use of the same idea. A used the terms of the quest, the ability to refuse it and the persistence of ordinary objects to make a response the quest journal could never have specified. The journal recorded the refusal. The shelves recorded what A wanted instead. Nothing here establishes that an archivist read the stones or that the world's ending changed.
+
+### What counts as a sketch?
+
+In the fifth session Ollive Palespan, the tinker in Posy, wanted a word with the people at the Pale Curation about sketches. At 2406–2407 A went straight into trade. A took Ollive's striker to the Salt-Vault in the seventh session, and left it and ink beside Teodra with personal inscriptions (2794). There was no handover to a named person in the conversation. Seeing a sketch on a bolted locker did not mean A could bring it back.
+
+At 2919 A chose to try for a second copy of the Mending Rite. A remembered a sketch of a cracked oven in the Sill book and wanted to bring one to Ollive. At 3132 Ollive asked again. A again chose Trade, saw the cracked oven in the item information (3138) and traded the grimoire for an iron spike and three drams (3145–3147). The two receipts on day 16 show the purchase from Vessil Halm for 117 drams in Quillhold and the trade with Ollive in Posy. The offer to put in a good word is [a separate choice](https://github.com/stevenrichter16/caves_of_ooo/blob/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8/Assets/Resources/Content/Conversations/FriendlyNPCs.json#L475-L507). It would be wrong to say A had taken a formal job or that Ollive had examined the sketch.
+
+At 3181 A decided to turn her spike into an actual steam condenser, test it and return it. A made a steam condenser at the Sill forge. The instructions called for a natural vent (3450–3451). I checked the inventory records. The grimoire acquired at 3036 was the one traded to Ollive. The spike added by the trade remained with A through 3445. That exact spike left when the clay and iron became the condenser. A went looking for a vent.
+
+In the Grovelands a wooden sign reminded A of a conversation with the Choir (3511). A chose to leave something in a hollow log rather than chop it up. A rubbing told of someone waking covered in leaves there (3648). A decided to try the same bedroll. One point of health returned. A saw nothing about leaves (3656). This is an invitation in a piece of writing, an attempted reproduction and a negative observation. It does not tell us which hours, conditions or other residents could have changed the result.
+
 ## B · An invitation to understand the world
 
 ### 24 December · The well, water and fire

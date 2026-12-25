@@ -10,6 +10,7 @@ Every row is one closed game process. An in-progress session stays off this tabl
 | A · 4 | [6f9349af2](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8) | 02:49:03 | 01:16:23 | 1,235 | 1,030 | 5,600 | 1,931 | 45 | 1,240 | 5,311 | 5,605 | Matched |
 | A · 5 | [6f9349af2](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8) | 02:48:52 | 01:18:09 | 1,380 | 1,138 | 6,373 | 2,342 | 18 | 1,390 | 6,046 | 6,383 | Matched |
 | A · 6 | [6f9349af2](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8) | 00:11:58 | 00:04:46 | 68 | 54 | 341 | 112 | 2 | 69 | 337 | 343 | Unmatched |
+| A · 7 | [6f9349af2](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8) | 01:43:32 | 00:47:04 | 782 | 640 | 3,654 | 1,393 | 23 | 786 | 3,456 | 3,658 | Matched |
 | B · 1 | [6f9349af2](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8) | 03:29:19 | 01:37:08 | 1,926 | 1,535 | 8,102 | 3,059 | 22 | 1,934 | 7,495 | 8,107 | Matched |
 | C · 1 | [9bcd48563](https://github.com/stevenrichter16/caves_of_ooo/commit/9bcd48563b042677e6f7131478a821fce69890f8) | 04:32:10 | 02:02:35 | 2,409 | 1,985 | 10,501 | 4,245 | 32 | 2,440 | 9,919 | 10,519 | Matched |
 | D · 1 | [6ccaff529](https://github.com/stevenrichter16/caves_of_ooo/commit/6ccaff529eeace03e6b56210526cff11b72a038a) | 04:25:37 | 01:59:24 | 2,460 | 1,992 | 9,907 | 3,300 | 28 | 2,477 | 9,152 | 9,923 | Matched |
@@ -62,6 +63,12 @@ The six rows amount to 7 hours, 47 minutes and 50 seconds of estimated play. For
 
 The seventh process ran the same product after the storage margin returned. A selected Continue and stopped for a check. Frame 2 was (79,8) in the new zone at 169020. These twelve fields matched the loaded copy. Settings and the last game matched the previous session. I then released A to play from this earlier point. This is evidence for one recovery with a known loss of time and position.
 
+## A · Seventh segment, 25 December
+
+23 zones, one break and six repeat views. Of 6,197.134 seconds of client activity, the estimate counted 2,824.552. Service took 1,893.447 seconds, short note intervals 310.546. The offline audit checked all 3,658 batches, including the first view and shutdown, against the launch, observer and input records. Including only the retained part of the sixth segment, A had **8 hours, 34 minutes and 39 seconds** of estimated play through this save (30,879.635 seconds and 39,561 key taps). Neither the three other lives nor any investigator checks count toward that time.
+
+A saved with 54/54 HP in the Grovelands at (70,4) on frame 3657, tick 183905. The save matched shutdown. The eighth segment's Continue action returned to that square at that tick, with all 14 checks matching at frame 2.
+
 ## B · 24 December
 
 22 zones. Final save requested at 8106 and verified at clean shutdown. The session included 17 repeat views and three breaks including the final one. The measured interval between first and last client activity was 12,512.442 seconds. The play estimate was 5,828.387 seconds. Among the excluded intervals were 1,211.712 seconds on short requests accompanied by notes, 422.687 seconds on gaps above one minute and 4,232.644 seconds of service. The remaining time includes other requests and transitions. This is a finished shorter investigation with an intact character and open interests.
@@ -73,3 +80,7 @@ The seventh process ran the same product after the storage margin returned. A se
 ## D · 24–25 December
 
 28 zones. Four breaks and 20 repeat views. Saved in Sill at 9922, tick 34784. The last checkpoint matched at shutdown. From 15,867.679 seconds of client activity the estimate includes 7,164.833. The exclusions include 1,961.952 on short intervals with notes, 155.407 on gaps over a minute and 5,257.239 of service. D stopped with a companion equipped for a proposed hunt. No observation of the weapon in the companion's hands in combat.
+
+## Eighth segment · space for recording
+
+On 25 December at 14:30 UTC, seven inactive staging projects shared identical local copies of 109 large Unity help illustrations using filesystem copy on write. Checked private allocation, ownership, modes, flags, extended attributes, modification times and exact bytes. A first temporary copy inherited its folder group. I restored the original group on the temporary before exchange and checked again. The 654 replacements shared 1,047,797,760 bytes. Manifest digest `f6b168961828e8994e4b2e1907700260141b4bea61bed89632100bbcb2dcd012`, exchange log `ee2b42542dfb84aa6c5fa51b8ca792849b5e219d9cc222307141630b04571c58`. No changes to package code, products, global caches, active projects, recordings, saves or the 32 GiB reserve.
