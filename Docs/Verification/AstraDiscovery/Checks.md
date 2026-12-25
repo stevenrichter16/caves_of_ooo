@@ -387,3 +387,11 @@ The menu binds the original object and its lesson to the displayed choice. There
 The old dialogue failed ten new cases, including offering just one choice with four originals. The first ten and four existing checks passed after the change. The final run included two more tests of fourteen originals in the scrolling dialogue. Both the last marked book and the way back were reachable from the keyboard, with the last book under the correct pointer position. One extra test used a book ID requiring escaping. **480 of 480** passed in 21 fixtures, all 173 changed Assets matched and the editor exited 0. XML SHA-256 `5fde492e76e94d81dc946b480786becc30cadc661ce269cc409be05b42e2d3ee`.
 
 These checks used the real authored conversation in EditMode. D encountered the earlier wording. A study copy doesn't grant a companion a new move just because it was lent. A separate concern is that the baker and lantern keeper can each accept any eligible grimoire copy at the appropriate stage, while the well keeper checks for a particular lesson. No change to those transactions here.
+
+### What the warden last thought · [c0449babe](https://github.com/stevenrichter16/caves_of_ooo/commit/c0449babe4c9611f21eaa8f27cf1e4222f64aa1d)
+
+D used T while a cook fled a fight. The cook looked peaceful but still appeared shaken (7490–7497). This needn't be a contradiction. A more telling line was a warden still “closing on” a viper after its death. A focused reproduction removed the chase, checked the cleared target and rendered the real sidebar. Both the out-of-view warden's name and the old chase text still appeared. The test failed on the heading.
+
+The [brain](../../../Assets/Scripts/Gameplay/AI/BrainPart.cs) keeps the last thing it said. The [chase](../../../Assets/Scripts/Gameplay/AI/Goals/KillGoal.cs) can end without replacing it. The same thought can remain through several later activities. The heading now says “LAST THOUGHTS” and T's guide says it covers the area. No change to the characters, AI, roster, order, visibility or dismissal of goals. In a crowd, the number of further entries can still appear without the names.
+
+**229 of 229** distinct sidebar, controls, glyph, inspector and HUD cases passed in 12 fixtures. All 176 changed Assets matched. Exit 0. XML SHA-256 `dd4ead9384d3b95a1cfce5251ad07cb0c280b73d839cbd3bf252dd47c910b867`.
