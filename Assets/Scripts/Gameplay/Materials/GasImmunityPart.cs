@@ -34,12 +34,18 @@ namespace CavesOfOoo.Core
         /// content the same way, so leave case-sensitive for now).</summary>
         public string GasType = "";
 
+        /// <summary>True when this immunity covers the gas type. Content may name the type ("Poison")
+        /// or one gas of that type ("poison-vapor"); both read the same. Case-sensitive.</summary>
+        public bool Covers(string gasType) => !string.IsNullOrEmpty(GasType) && !string.IsNullOrEmpty(gasType)
+            && (string.Equals(GasType, gasType, System.StringComparison.Ordinal)
+                || string.Equals(GasRegistry.Get(GasType)?.GasType, gasType, System.StringComparison.Ordinal));
+
         public override bool HandleEvent(GameEvent e)
         {
             if (e.ID != "CheckGasCanAffect") return true;
             if (string.IsNullOrEmpty(GasType)) return true; // empty = no match
             string eventType = e.GetParameter<string>("GasType");
-            if (eventType == GasType)
+            if (Covers(eventType))
             {
                 if (Diag.IsChannelEnabled("gas"))
                     Diag.Record("gas", "ImmunityVeto", ParentEntity, null,

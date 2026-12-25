@@ -398,6 +398,9 @@ namespace CavesOfOoo.Core
         /// </summary>
         private static bool SwapBlueprint(Entity source, Zone zone, string blueprintName)
         {
+            // No named product means "whatever a hearth would make of it".
+            if (string.IsNullOrEmpty(blueprintName))
+                blueprintName = source.GetPart<CookablePart>()?.Into;
             if (Factory == null || zone == null || string.IsNullOrEmpty(blueprintName))
                 return false;
 
@@ -408,6 +411,10 @@ namespace CavesOfOoo.Core
             Entity replacement = Factory.CreateEntity(blueprintName);
             if (replacement == null)
                 return false;
+
+            // Fire works on the whole stack, not on one piece of it.
+            if (source.GetPart<StackerPart>() is { StackCount: > 1 } stack && replacement.GetPart<StackerPart>() is { } result)
+                result.StackCount = stack.StackCount;
 
             int x = sourceCell.X;
             int y = sourceCell.Y;

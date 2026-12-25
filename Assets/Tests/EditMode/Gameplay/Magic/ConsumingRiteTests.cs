@@ -225,7 +225,7 @@ namespace CavesOfOoo.Tests
 
             foreach (var t in new[] { a, b })
             {
-                Assert.IsTrue(t.GetPart<StatusEffectsPart>().HasEffect<BrokenEffect>());
+                Assert.IsTrue(t.GetPart<StatusEffectsPart>().HasEffect<ShatterArmorEffect>());
                 Assert.IsTrue(t.GetPart<StatusEffectsPart>().HasEffect<WeakenedEffect>());
             }
         }
@@ -629,7 +629,7 @@ namespace CavesOfOoo.Tests
 
             rite.Cast(zone, 0, 0);
 
-            Assert.IsFalse(cold.GetPart<StatusEffectsPart>().HasEffect<BrokenEffect>());
+            Assert.IsFalse(cold.GetPart<StatusEffectsPart>().HasEffect<ShatterArmorEffect>());
             Assert.IsFalse(cold.GetPart<StatusEffectsPart>().HasEffect<WeakenedEffect>());
         }
 
@@ -648,7 +648,7 @@ namespace CavesOfOoo.Tests
         [Test]
         public void HollowCoin_SpendsThreeStatuses_NotTwo()
         {
-            // Slots => 3 and the ">= 3" Broken branch were unreachable
+            // Slots => 3 and the ">= 3" armor branch were unreachable
             // in every original test: nothing ever primed three.
             var zone = new Zone();
             var rite = Caster<CavesOfOoo.Skills.Rites_HollowCoin>(zone, 5, 5, out var caster);
@@ -663,8 +663,8 @@ namespace CavesOfOoo.Tests
             Assert.IsFalse(fx.HasEffect<WetEffect>(), "all three spent");
             Assert.IsFalse(fx.HasEffect<FrozenEffect>());
             Assert.IsFalse(fx.HasEffect<BurningEffect>());
-            Assert.IsTrue(fx.HasEffect<BrokenEffect>(),
-                "three marks is the coin's Broken threshold");
+            Assert.IsTrue(fx.HasEffect<ShatterArmorEffect>(),
+                "three marks is where the coin cracks armor");
         }
 
         [Test]

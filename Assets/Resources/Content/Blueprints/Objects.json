@@ -8255,6 +8255,8 @@
       "Name": "Emberwheat",
       "Inherits": "FoodItem",
       "Parts": [
+        { "Name": "Material", "Params": [ { "Key": "MaterialID", "Value": "Plant" }, { "Key": "Combustibility", "Value": "0.25" }, { "Key": "MaterialTagsRaw", "Value": "Organic,Food,Raw" } ] },
+        { "Name": "Thermal", "Params": [ { "Key": "FlameTemperature", "Value": "320" }, { "Key": "HeatCapacity", "Value": "1.2" } ] },
         {
           "Name": "Cookable",
           "Params": [
@@ -13482,6 +13484,8 @@
       "Name": "Mushroom",
       "Inherits": "FoodItem",
       "Parts": [
+        { "Name": "Material", "Params": [ { "Key": "MaterialID", "Value": "Plant" }, { "Key": "Combustibility", "Value": "0.25" }, { "Key": "MaterialTagsRaw", "Value": "Organic,Food,Raw" } ] },
+        { "Name": "Thermal", "Params": [ { "Key": "FlameTemperature", "Value": "320" }, { "Key": "HeatCapacity", "Value": "1.2" } ] },
       {
         "Name": "Cookable",
         "Params": [
@@ -21908,6 +21912,10 @@
             {
               "Key": "WakeOnHostileInSight",
               "Value": "true"
+            },
+            {
+              "Key": "SleepParticleInterval",
+              "Value": "0"
             }
           ]
         },
@@ -22382,6 +22390,10 @@
             {
               "Key": "WakeOnHostileInSight",
               "Value": "true"
+            },
+            {
+              "Key": "SleepParticleInterval",
+              "Value": "0"
             }
           ]
         },
@@ -27376,6 +27388,8 @@
       "Name": "LakePerch",
       "Inherits": "FoodItem",
       "Parts": [
+        { "Name": "Material", "Params": [ { "Key": "MaterialID", "Value": "Flesh" }, { "Key": "Combustibility", "Value": "0.25" }, { "Key": "MaterialTagsRaw", "Value": "Organic,Food,Raw" } ] },
+        { "Name": "Thermal", "Params": [ { "Key": "FlameTemperature", "Value": "320" }, { "Key": "HeatCapacity", "Value": "1.2" } ] },
         { "Name": "Render", "Params": [
           { "Key": "DisplayName", "Value": "lake perch" }, { "Key": "RenderString", "Value": "%" },
           { "Key": "ColorString", "Value": "&G" }, { "Key": "RenderLayer", "Value": "5" } ] },
@@ -27407,6 +27421,8 @@
       "Name": "CutlassPerch",
       "Inherits": "FoodItem",
       "Parts": [
+        { "Name": "Material", "Params": [ { "Key": "MaterialID", "Value": "Flesh" }, { "Key": "Combustibility", "Value": "0.25" }, { "Key": "MaterialTagsRaw", "Value": "Organic,Food,Raw" } ] },
+        { "Name": "Thermal", "Params": [ { "Key": "FlameTemperature", "Value": "320" }, { "Key": "HeatCapacity", "Value": "1.2" } ] },
         { "Name": "Render", "Params": [
           { "Key": "DisplayName", "Value": "cutlass perch" }, { "Key": "RenderString", "Value": "%" },
           { "Key": "ColorString", "Value": "&C" }, { "Key": "RenderLayer", "Value": "5" } ] },
@@ -27414,7 +27430,6 @@
         { "Name": "Food", "Params": [ { "Key": "Healing", "Value": "2d4" }, { "Key": "Cooking", "Value": "Meal" } ] },
         { "Name": "Commerce", "Params": [ { "Key": "Value", "Value": "5" } ] },
         { "Name": "Cookable", "Params": [ { "Key": "Into", "Value": "RoastedCutlassPerch" } ] },
-        { "Name": "Material", "Params": [ { "Key": "MaterialID", "Value": "Flesh" } ] },
         { "Name": "Examinable", "Params": [
           { "Key": "Description", "Value": "Long and flat, pale as the back of a knife, with a straight spine like a rib of glass. Limp in the hand -- but frozen hard, the trappers in the spray say, it holds an edge." } ] }
       ],
@@ -40577,6 +40592,10 @@
             {
               "Key": "WakeOnHostileInSight",
               "Value": "true"
+            },
+            {
+              "Key": "SleepParticleInterval",
+              "Value": "0"
             }
           ]
         },
@@ -50301,6 +50320,8 @@
       "Name": "Hearthbulb",
       "Inherits": "FoodItem",
       "Parts": [
+        { "Name": "Material", "Params": [ { "Key": "MaterialID", "Value": "Plant" }, { "Key": "Combustibility", "Value": "0.25" }, { "Key": "MaterialTagsRaw", "Value": "Organic,Food,Raw" } ] },
+        { "Name": "Thermal", "Params": [ { "Key": "FlameTemperature", "Value": "320" }, { "Key": "HeatCapacity", "Value": "1.2" } ] },
         {
           "Name": "Render",
           "Params": [

@@ -4,7 +4,7 @@ using CavesOfOoo.Core;
 namespace CavesOfOoo.Skills
 {
     /// <summary>Rite of the Hollow Coin — calls in every debt at once;
-    /// three or more marks break the debtor outright. Port of
+    /// three or more marks crack the debtor's armor. Port of
     /// <c>HollowCoinMutation</c>. Taught by HollowCoinGrimoire, buyable
     /// in Rites.</summary>
     public class Rites_HollowCoin : ConsumingRiteSkillBase
@@ -22,7 +22,7 @@ namespace CavesOfOoo.Skills
             Entity target, ResonanceSystem.Result res, Zone zone)
         {
             if (res.Consumed.Count >= 3)
-                target.ApplyEffect(new BrokenEffect(), ParentEntity, zone);
+                target.ApplyEffect(new ShatterArmorEffect(), ParentEntity, zone);
         }
 
         protected override string CastMessage(Entity caster, List<Entity> targets, int marks)

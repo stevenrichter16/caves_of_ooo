@@ -76,7 +76,7 @@
           "Name": "Rite of the Hollow Coin",
           "Class": "Rites_HollowCoin",
           "Cost": 1,
-          "Description": "Call in every debt at once (range 4, spends up to 3 marks of any element): 3 damage scaled by marks; 3+ marks break the debtor outright. Cooldown 50. Requires grimoire ink.",
+          "Description": "Call in every debt at once (range 4, spends up to 3 marks of any element): 3 damage scaled by marks; 3+ marks crack the debtor's armor. Cooldown 50. Requires grimoire ink.",
           "Foreground": "W",
           "Detail": "K"
         },
@@ -84,7 +84,7 @@
           "Name": "Rite of the Sundering Word",
           "Class": "Rites_SunderingWord",
           "Cost": 1,
-          "Description": "Speak the sundering word over radius 2 (any element): 4 damage scaled by marks; the marked are left Broken and Weakened. Cooldown 45. Requires grimoire ink.",
+          "Description": "Speak the sundering word over radius 2 (any element): 4 damage scaled by marks; the marked are left Weakened, with cracked armor. Cooldown 45. Requires grimoire ink.",
           "Foreground": "W",
           "Detail": "K"
         },

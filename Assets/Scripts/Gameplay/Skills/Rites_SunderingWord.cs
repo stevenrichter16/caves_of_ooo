@@ -4,7 +4,7 @@ using CavesOfOoo.Core;
 namespace CavesOfOoo.Skills
 {
     /// <summary>Rite of the Sundering Word — unmakes what carried a
-    /// mark: Broken + Weakened on every marked survivor in radius. Port
+    /// mark: cracked armor + Weakened on every marked survivor in radius. Port
     /// of <c>SunderingWordMutation</c>. Taught by SunderingWordGrimoire,
     /// buyable in Rites.</summary>
     public class Rites_SunderingWord : ConsumingRiteSkillBase
@@ -23,7 +23,7 @@ namespace CavesOfOoo.Skills
         {
             if (res.Consumed.Count > 0)
             {
-                target.ApplyEffect(new BrokenEffect(), ParentEntity, zone);
+                target.ApplyEffect(new ShatterArmorEffect(), ParentEntity, zone);
                 target.ApplyEffect(new WeakenedEffect(), ParentEntity, zone);
             }
         }

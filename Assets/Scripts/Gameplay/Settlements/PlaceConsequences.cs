@@ -287,24 +287,30 @@ namespace CavesOfOoo.Core
             return found;
         }
 
-        /// <summary>What a resident of this zone's place would say now: the first holding
-        /// condition's own remark, else news heard from another place; null if nothing.</summary>
+        /// <summary>What a resident of this zone's place would say now. Everything that happened here
+        /// takes its turn, then the news heard from other places; null if there is nothing.</summary>
         public static string LineFor(string zoneId, int pick = 0)
         {
             string place = PlaceSiteCatalog.PlaceAt(zoneId);
             if (place == null) return null;
+            // Two passes, no allocation: count what could be said, then say one of them.
+            int lines = 0;
+            foreach (var c in PlaceConditionCatalog.All) lines += OwnRemarks(c, place, zoneId) + (IsHeardHere(c, place) ? 1 : 0);
+            if (lines == 0) return null;
+            int want = Math.Abs(pick) % lines;
             foreach (var c in PlaceConditionCatalog.All)
-                if (c.Place == place && c.Remarks != null && c.Remarks.Count > 0 && Holds(zoneId, c.Condition))
-                    return c.Remarks[Math.Abs(pick) % c.Remarks.Count];
-            // News heard from elsewhere: every holding piece takes its turn (two passes, no allocation).
-            int heard = 0;
-            foreach (var c in PlaceConditionCatalog.All) if (IsHeardHere(c, place)) heard++;
-            if (heard == 0) return null;
-            int want = Math.Abs(pick) % heard;
+            {
+                int own = OwnRemarks(c, place, zoneId);
+                if (want < own) return c.Remarks[want];
+                want -= own;
+            }
             foreach (var c in PlaceConditionCatalog.All)
                 if (IsHeardHere(c, place) && want-- == 0) return c.Heard;
             return null;
         }
+
+        static int OwnRemarks(PlaceConditionData c, string place, string zoneId)
+            => c.Place == place && c.Remarks != null && c.Remarks.Count > 0 && Holds(zoneId, c.Condition) ? c.Remarks.Count : 0;
 
         static bool IsHeardHere(PlaceConditionData c, string place)
         {

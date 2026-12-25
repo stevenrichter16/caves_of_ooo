@@ -64,22 +64,15 @@ namespace CavesOfOoo.Core
         /// matching <paramref name="gasType"/>. Iterates all Parts so
         /// multi-immunity creatures are handled.
         ///
-        /// <para><b>Case-SENSITIVE</b> (<c>Ordinal</c>) — MUST match
-        /// <see cref="GasImmunityPart.HandleEvent"/>'s case-sensitive
-        /// <c>==</c> (GasImmunityPart.cs:42), or a case-mismatched immunity
-        /// string makes a creature nav-immune (won't path around the gas)
-        /// while still being dosed by ApplyGas — it would walk into gas it
-        /// isn't protected from. Surfaced by GasCrossPhaseAuditTests.H9.
-        /// (If immunity matching ever goes case-insensitive, change BOTH
-        /// here AND GasImmunityPart together.)</para></summary>
+        /// <para>Asks the same <see cref="GasImmunityPart.Covers"/> that vetoes the
+        /// dose, so a creature never walks into gas it isn't protected from
+        /// (GasCrossPhaseAuditTests.H9).</para></summary>
         private static bool IsImmune(Entity actor, string gasType)
         {
             if (string.IsNullOrEmpty(gasType)) return false;
             var parts = actor.Parts;
             for (int i = 0; i < parts.Count; i++)
-                if (parts[i] is GasImmunityPart imm
-                    && !string.IsNullOrEmpty(imm.GasType)
-                    && string.Equals(imm.GasType, gasType, System.StringComparison.Ordinal))
+                if (parts[i] is GasImmunityPart imm && imm.Covers(gasType))
                     return true;
             return false;
         }

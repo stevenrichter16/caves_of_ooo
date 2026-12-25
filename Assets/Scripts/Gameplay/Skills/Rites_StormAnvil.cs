@@ -39,7 +39,7 @@ namespace CavesOfOoo.Skills
                             new ElectrifiedEffect(charge: 1.0f), ParentEntity, zone);
                         break;
                     case "Shatter":
-                        target.ApplyEffect(new BrokenEffect(), ParentEntity, zone);
+                        target.ApplyEffect(new ShatterArmorEffect(), ParentEntity, zone);
                         break;
                 }
             }

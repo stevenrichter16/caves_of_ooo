@@ -121,8 +121,9 @@ namespace CavesOfOoo.Tests
             //   + fire_plus_raw_meat + fire_plus_raw_starapple
             // Elemental Crossroads (5): cold_plus_crystal + cold_plus_chitinous
             //   + fire_plus_bone + fire_plus_fungal + fire_plus_ice
-            Assert.AreEqual(13, MaterialReactionResolver.ReactionCount,
-                "Thirteen reaction files should produce thirteen reactions.");
+            // Any other raw food (1): fire_plus_raw_food
+            Assert.AreEqual(14, MaterialReactionResolver.ReactionCount,
+                "Fourteen reaction files should produce fourteen reactions.");
         }
 
         // ========================

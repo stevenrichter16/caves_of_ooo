@@ -549,6 +549,24 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains("guest-right", ReadableDocumentCatalog.Get("wellmeet-tarebook").Text);
         }
 
+        [TestCase("wellmeet.scales", "book", "True to the grain")] [TestCase("ledger.stakes", "tenth", "where they were driven")]
+        public void ReadingIsNotThankedAsMending(string concern, string approach, string mended)
+        {
+            var c = ConcernRegistry.Get(concern); StringAssert.Contains(mended, c.Thanks);
+            string said = c.Approaches.Single(a => a.Id == approach).ReportThanks;
+            Assert.IsNotEmpty(said ?? ""); StringAssert.DoesNotContain(mended, said);
+        }
+
+        [Test] public void APlaceSpeaksOfEverythingThatHappenedToIt()
+        {
+            Place(WellmeetZone);
+            foreach (string condition in new[] { "Wellmeet.KinFaced", "Wellmeet.ScalesTrue" })
+                SettlementManager.Current.SetCondition(WellmeetZone, condition, true);
+            var said = Enumerable.Range(0, 12).Select(i => PlaceConsequences.LineFor(WellmeetZone, i)).ToHashSet();
+            Assert.True(said.Any(line => line.Contains("dry wash"))); Assert.True(said.Any(line => line.Contains("scales are true")));
+            StringAssert.Contains("dry wash", PlaceConsequences.LineFor(WellmeetZone));
+        }
+
         // ════════════════ the Salt-Vault: Unrecorded ════════════════
 
         [Test] public void SheIsFiledUnderWhatSheWroteAtWellmeet()

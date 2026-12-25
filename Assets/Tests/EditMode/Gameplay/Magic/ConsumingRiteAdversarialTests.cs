@@ -294,7 +294,7 @@ namespace CavesOfOoo.Tests
             rite.Cast(zone, 0, 0);
 
             Assert.AreEqual(hp, caster.GetStatValue("Hitpoints"));
-            Assert.IsFalse(caster.GetPart<StatusEffectsPart>().HasEffect<BrokenEffect>(),
+            Assert.IsFalse(caster.GetPart<StatusEffectsPart>().HasEffect<ShatterArmorEffect>(),
                 "and no riders on the caster either");
         }
 
@@ -348,7 +348,7 @@ namespace CavesOfOoo.Tests
 
             rite.Cast(zone, 0, 0);
 
-            Assert.IsTrue(survivor.GetPart<StatusEffectsPart>().HasEffect<BrokenEffect>(),
+            Assert.IsTrue(survivor.GetPart<StatusEffectsPart>().HasEffect<ShatterArmorEffect>(),
                 "the survivor still gets their due");
         }
 

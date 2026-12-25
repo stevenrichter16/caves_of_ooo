@@ -188,7 +188,7 @@ namespace CavesOfOoo.Tests
             int lost = 400 - target.GetStatValue("Hitpoints", 0);
             Assert.Greater(lost, 0);
             Assert.LessOrEqual(lost, 8, "multiplier 1.0 — base numbers only");
-            Assert.IsFalse(target.HasEffect<BrokenEffect>(),
+            Assert.IsFalse(target.HasEffect<ShatterArmorEffect>(),
                 "counter-check: the unmade payoff needs at least one mark");
         }
 

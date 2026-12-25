@@ -38,6 +38,12 @@ forced event. Text describes properties and results. It never names a solution.
 | S27 | A dropped long sword carried a charge between puddles; a claymore, a hatchet, an iron helmet or the sword you forged did not | Plainly metal gear is metal, and a forged weapon is whatever its head is | `Objects.json`, `WeaponAssemblyPart.HeadConducts` |
 | S28 | The forge offered to quench a sword in a stoneskin brew, which armours whoever the sword hits, and said a healing brew "is not a brewed mixture" | Neither is offered; the refusal says it would only help whoever the blade strikes. A venom quench is named | `BrewItemPart.WorthLanding`, `WeaponTemperingService` |
 | S29 | Every forged weapon was worth 25 drams, whether its parts cost 11 or 109 | It is worth its parts, and a refit moves the worth with the part | `WeaponForgingService.ApplyComponentStats` |
+| S30 | Rotlings and spore shamblers were hurt by, and fled, the gas they are made of: their immunity named the gas, the rule compared its type | Either name works, for the dose and for path finding alike | `GasImmunityPart.Covers` |
+| S31 | Fire on the ground cooked raw meat and starapple but not fish, mushroom, emberwheat or hearthbulb, and it turned a whole stack into one piece | Fire cooks whatever a hearth would, and all of it | `fire_plus_raw_food.json`, `MaterialReactionResolver.SwapBlueprint` |
+| S32 | Dune lurkers, canopy stranglers and riverwardens showed sleeping z's while lying in wait | They lie still. The real sleepers still snore | `Objects.json` (`SleepParticleInterval`) |
+| S33 | A town with two things to say only ever said the first, and never passed on news | Each remark and each piece of news takes a turn | `PlaceConsequences.LineFor` |
+| S34 | Reading the tare-book was thanked as mended scales; reading the old survey as stakes driven | Each is thanked for what was done | `Wellmeet.json`, `DrownedLedger.json` |
+| S35 | Three rites spent marks to leave a creature "broken", which does nothing to a creature | They crack its armor, as the sister rites do | `Rites_SunderingWord`, `Rites_HollowCoin`, `Rites_StormAnvil` |
 
 ## Decisions worth knowing
 
