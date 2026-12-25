@@ -251,6 +251,136 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(1, world.GetPart<BarterCircuitPart>().Departures, state);
         }
 
+        [TestCase(TradeFounding.IntakeRoad, "a friend laugh", "price of reeds", "Marrowstye")]
+        [TestCase(TradeFounding.SaltRoad, "a new song", "out of verses", "Wellmeet")]
+        public void TwoSidesOfAVisitRequireTheseTwoFriendsTogether(string road, string guestLine, string hostLine, string home)
+        {
+            Open(64, true, 50, true, renewable: true, visitors: true);
+            var guest = Caller(road);
+            var actor = guest.ParentEntity;
+            var host = guest.Host;
+            Assert.AreSame(guest.Host, Caller(road == TradeFounding.SaltRoad
+                ? TradeFounding.IntakeRoad : TradeFounding.SaltRoad).Host);
+            clock.AdvanceClock(Departure(actor));
+            for (int i = 0; i < 120 && guest.LastVisit < 0; i++) clock.AdvanceClock(50);
+            Assert.AreEqual(VisitResult.Met, guest.Result, DescribeVisit(actor));
+            Assert.Greater(guest.LeaveAt, WorldClock.CurrentTick);
+            var away = player.SpatialZone;
+            try
+            {
+                foreach (var script in new[] { "FriendlyNPCs", "Shopkeepers" })
+                    ConversationLoader.LoadFromJson(File.ReadAllText(Path.Combine(Application.dataPath,
+                        $"Resources/Content/Conversations/{script}.json")));
+
+                var at = Meet(actor);
+                var counter = host.SpatialZone.GetEntityCell(host);
+                counter.IsVisible = counter.Explored = true;
+                string Account() => RoadReadout.Inspect(player, actor, at);
+                Assert.That(Account(), Does.Contain(guestLine));
+                Assert.True(ConversationManager.StartConversation(actor, player));
+                Assert.That(ConversationManager.CurrentText, Does.Contain(guestLine));
+                ConversationManager.EndConversation();
+                counter.IsVisible = false;
+                Assert.That(Account(), Does.Not.Contain(guestLine));
+                counter.IsVisible = true;
+                var health = host.GetStat("Hitpoints");
+                int before = health.BaseValue;
+                health.BaseValue = 0;
+                Assert.That(Account(), Does.Not.Contain(guestLine));
+                health.BaseValue = before;
+                Assert.That(Account(), Does.Contain(guestLine));
+
+                void BothSides()
+                {
+                    Meet(host);
+                    var place = actor.SpatialZone.GetEntityCell(actor);
+                    place.IsVisible = place.Explored = true;
+                    Assert.True(ConversationManager.StartConversation(host, player));
+                    string welcome = ConversationManager.CurrentText;
+                    Assert.That(welcome, Does.Contain(home).And.Contain(hostLine));
+                    var choices = ConversationManager.VisibleChoices.Select(c => c.Text).ToArray();
+                    Assert.That(choices, Does.Contain("Where do you get your goods?"));
+                    place.IsVisible = false;
+                    Assert.That(ConversationManager.CurrentText, Does.Not.Contain(hostLine));
+                    CollectionAssert.AreEqual(choices, ConversationManager.VisibleChoices.Select(c => c.Text));
+                    place.IsVisible = true;
+                    var render = actor.GetPart<RenderPart>();
+                    render.Visible = false;
+                    Assert.That(ConversationManager.CurrentText, Does.Not.Contain(hostLine));
+                    render.Visible = true;
+                    Assert.AreEqual(welcome, ConversationManager.CurrentText);
+                    ConversationManager.EndConversation();
+                }
+                BothSides();
+                LeaveVisitor(away);
+                Reload();
+                guest = Caller(road);
+                actor = guest.ParentEntity;
+                host = guest.Host;
+                away = player.SpatialZone;
+                BothSides();
+                LeaveVisitor(away);
+                clock.AdvanceClock(guest.LeaveAt - WorldClock.CurrentTick + 50);
+                Meet(host);
+                Assert.True(ConversationManager.StartConversation(host, player));
+                Assert.That(ConversationManager.CurrentText, Does.Not.Contain(hostLine));
+                ConversationManager.EndConversation();
+                Assert.That(RoadReadout.Inspect(player, actor, Meet(actor)),
+                    Does.Contain("I saw my friend").And.Not.Contain(guestLine));
+            }
+            finally
+            {
+                ConversationManager.EndConversation();
+                ConversationLoader.Reset();
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void APanelAtHomeCanSettleANeedWithoutRewritingTheLastTrip(bool alreadyTried)
+        {
+            Open(64, true, 50, true, renewable: true, visitors: true);
+            var errand = Caller(TradeFounding.FirstRoad);
+            var binder = errand.ParentEntity;
+            if (alreadyTried)
+            {
+                var veto = new MerchantBeforeTradeProbe { Veto = true, Callback = () => { } };
+                binder.AddPart(veto);
+                clock.AdvanceClock(23999);
+                binder.RemovePart(veto);
+                Assert.AreEqual(VisitResult.Declined, errand.Result, DescribeVisit(binder));
+                Assert.AreEqual(1, errand.Returned);
+            }
+            int past = errand.LastVisit;
+            var at = Meet(binder);
+            string Account() => RoadReadout.Inspect(player, binder, at);
+            Assert.That(Account(), Does.Contain("Sill").And.Contain("timber wall panel"));
+            var panel = scope.Factory.CreateEntity(errand.Goods);
+            Assert.True(player.GetPart<InventoryPart>().AddObject(panel));
+            Assert.True(TradeSystem.SellToTrader(player, binder, panel, out var refusal), refusal);
+            Assert.That(Account(), Does.Contain("timber wall panel now").And.Not.Contain("walk").And.Not.Contain("deal"));
+            Assert.AreSame(binder, panel.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(0, errand.Bought);
+            Assert.AreEqual(past, errand.LastVisit);
+            Assert.AreEqual(alreadyTried ? 1 : 0, errand.Started);
+        }
+
+        [Test]
+        public void TheWoodcutterCanAskInTownBeforeGettingToTheCounter()
+        {
+            Open(64, true, 50, true, renewable: true, visitors: true);
+            var errand = Caller(TradeFounding.SpikeRoad);
+            var buyer = errand.ParentEntity;
+            clock.AdvanceClock(Departure(buyer));
+            for (int i = 0; i < 240 && buyer.SpatialZone.ZoneID != errand.Destination; i++) clock.AdvanceClock(10);
+            Assert.AreEqual(errand.Destination, buyer.SpatialZone.ZoneID, DescribeVisit(buyer));
+            Assert.AreEqual(VisitResult.Outward, errand.Result);
+            Assert.AreEqual(-1, errand.LastVisit);
+            var text = RoadReadout.Inspect(player, buyer, Meet(buyer));
+            Assert.That(text, Does.Contain("came to Cinderhold for a cinderhook axe head").And.Not.Contain("I'll try"));
+            Assert.That(text, Does.Contain("one to sell?"));
+        }
+
         [Test]
         public void VisitingIsNoGuaranteeOfFindingAFriend()
         {
@@ -363,7 +493,7 @@ namespace CavesOfOoo.Tests
             Assert.Less(left, purse);
             Assert.AreEqual(mine + purse - left, TradeSystem.GetDrams(player));
             Assert.Contains(panel, shelf.Objects.ToList());
-            Assert.That(RoadReadout.Inspect(player, traveler, at), Does.Contain("on the way"));
+            Assert.That(RoadReadout.Inspect(player, traveler, at), Does.Contain("timber wall panel on the way"));
             Assert.False(ConversationManager.CanTrade(traveler, player));
             Assert.False(TradeSystem.SellToTrader(player, traveler, spare));
             Assert.False(TradeSystem.GetTraderStock(traveler).Contains(panel));

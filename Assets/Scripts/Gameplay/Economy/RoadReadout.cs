@@ -4,6 +4,27 @@ namespace CavesOfOoo.Core
     /// show a counter receipt. These queries never generate a place.</summary>
     internal static class RoadReadout
     {
+        internal static string VisitingFriend(Entity player, Entity counter)
+        {
+            if (counter?.BlueprintName != "Merchant" || counter.SpatialZone is not { } zone
+                || counter.GetPart<ConversationPart>()?.ConversationID != "Merchant_1"
+                || player?.HasTag("Player") != true || !CommercialExchange.Beside(player, counter)
+                || !CommercialExchange.CanMeet(player, counter)) return null;
+            foreach (var guest in zone.GetReadOnlyEntitiesWithPart<RoadTravelerPart>())
+            {
+                var visit = guest.GetPart<RoadTravelerPart>();
+                if (visit == null || !visit.Together(guest, counter) || !CommercialExchange.CanMeet(player, guest))
+                    continue;
+                var home = Place(zone, visit.Home);
+                if (string.IsNullOrEmpty(home)) continue;
+                if (visit.RoadID == TradeFounding.SaltRoad)
+                    return $"My friend's here from {home} for another song. I'm running out of verses! Need anything?";
+                if (visit.RoadID == TradeFounding.IntakeRoad)
+                    return $"My friend's here from {home}. For once we can forget the price of reeds. What can I get you?";
+            }
+            return null;
+        }
+
         internal static string Inspect(Entity player, Entity subject, Cell cell)
         {
             if (player?.HasTag("Player") != true || subject == null || subject == player

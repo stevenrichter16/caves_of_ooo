@@ -15,6 +15,19 @@ namespace CavesOfOoo.Core
             return RoadReadout.Inspect(context.Viewer, ParentEntity, context.Cell);
         }
 
+        // A successful arrival remains in the journal even if we are
+        // separated later. Only describe a visit in progress while together.
+        internal bool Together(Entity guest, Entity counter)
+        {
+            if (Kind != RoadPurpose.Visit || Result != VisitResult.Met || guest != ParentEntity || Host != counter
+                || guest?.SpatialZone is not { } zone || zone.ZoneID != Destination
+                || WorldClock.CurrentTick >= LeaveAt || guest.GetPart<JourneyPart>() is not { PendingVisit: >= 0 } trip
+                || !MyTrip(trip) || trip.Current.ZoneID != Destination) return false;
+            return CommercialExchange.Beside(guest, counter) && CommercialExchange.Willing(guest, counter)
+                && WorldResourceActions.DisclosedGroundOccupant(guest, zone, zone.GetEntityCell(guest))
+                && WorldResourceActions.DisclosedGroundOccupant(counter, zone, zone.GetEntityCell(counter));
+        }
+
         internal string Account(JourneyPart trip, string home, string destination)
         {
             var actor = ParentEntity;
@@ -26,9 +39,18 @@ namespace CavesOfOoo.Core
             string back = trip != null && !there && !outwards ? $" I'm heading home to {home}." : "";
             if (Kind == RoadPurpose.Visit)
             {
-                if (outwards || LastVisit < 0) return $"I'm off to {destination}. {Reason}";
+                if (outwards || LastVisit < 0)
+                    return actor.SpatialZone?.ZoneID == Destination
+                        ? $"I'm here to see a friend. {Reason}" : $"I'm off to {destination}. {Reason}";
                 if (Result == VisitResult.Absent) return $"I missed my friend in {destination}." + back;
-                if (there) return "Just catching up. We don't see each other much.";
+                if (there && Together(actor, Host))
+                {
+                    if (RoadID == TradeFounding.SaltRoad)
+                        return $"I'm learning a new song. I'll be singing it all the way back to {home}.";
+                    if (RoadID == TradeFounding.IntakeRoad)
+                        return "I can ask about reeds in a letter. Hard to hear a friend laugh that way.";
+                    return "Just catching up. We don't see each other much.";
+                }
                 return $"I saw my friend in {destination}." + back;
             }
             if (Kind == RoadPurpose.Market)
@@ -38,13 +60,16 @@ namespace CavesOfOoo.Core
                     : back.Length > 0 ? back.TrimStart() : $"I carry goods from {home} to {destination}.";
                 return where + (goods == null ? " Nothing spare today." : $" Need anything? I've got {goods}.");
             }
-            if (outwards && HasGoods()) return "I found what I needed on the way. I'll finish my walk.";
-            if (outwards) return $"{Reason} I couldn't find {ItemName} at home. I'll try {destination}. Have you one to sell?";
+            if (outwards && HasGoods()) return $"I found {ItemName} on the way. I'll finish my walk.";
+            if (outwards)
+                return actor.SpatialZone?.ZoneID == Destination
+                    ? $"{Reason} I came to {destination} for {ItemName}. Have you one to sell?"
+                    : $"{Reason} I couldn't find {ItemName} at home. I'll try {destination}. Have you one to sell?";
+            if (Result is not (VisitResult.Supplied or VisitResult.Bought) && HasGoods())
+                return $"I've got {ItemName} now. Just what I needed." + back;
             if (Result == VisitResult.TurnedBack)
-                return HasGoods() ? "I found what I needed along the way." + back
-                    : $"I couldn't get to the counter in {destination}. I turned back." + back;
-            if (LastVisit < 0) return HasGoods() ? "Found what I needed. Saved me a long walk."
-                : $"{Reason} I'm looking for {ItemName}.";
+                return $"I couldn't get to the counter in {destination}. I turned back." + back;
+            if (LastVisit < 0) return $"{Reason} I'm looking for {ItemName}. I might try {destination}.";
             string news = Result switch
             {
                 VisitResult.Supplied => $"I found {ItemName} before I got to the counter.",
