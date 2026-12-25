@@ -161,6 +161,65 @@ namespace CavesOfOoo.Tests
             AssertCost(tick, energy, speed, changeQuantity ? 0 : 1);
         }
 
+        [TestCase(false)] [TestCase(true)]
+        public void PageAFullPackThenPickTheMarkedStackWithTheUsualKeys(bool stale)
+        {
+            var items = Enumerable.Range(0, 44)
+                .Select(i => Carry(player, id: "kit-" + i.ToString("D2"), count: i == 42 ? 3 : 1)).ToArray();
+            foreach (var item in items) item.GetPart<RenderPart>().DisplayName = "bundle " + item.ID;
+            items[43].GetPart<RenderPart>().DisplayName = "woven net";
+            var marked = items[42];
+            marked.GetPart<RenderPart>().DisplayName = "willow haft";
+            marked.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Willow's fetch stick" });
+            var cell = zone.GetEntityCell(follower);
+            var group = WorldMenuLayout.Target(follower, cell, player)
+                .Single(r => WorldInteractionSystem.ToolGroupHeading(r.Command) == "give to companion");
+            var entries = WorldMenuLayout.Children(cell, player, "give to companion", follower, false);
+            Assert.AreEqual(45, entries.Count);
+            Assert.AreEqual("CompanionGive|" + marked.ID + "|3", entries[42].Command);
+            int tick = input.TurnManager.TickCount, energy = input.TurnManager.GetEnergy(player), speed = input.TurnManager.GetSpeed(player);
+            menu.UseLedgerView = true;
+            Open(true);
+            menu.RestoreHighlight(group);
+            State(new GamepadState().WithButton(GamepadButton.South));
+            State(new GamepadState());
+            Assert.AreEqual("give to companion", menu.ToolGroupHeading);
+            State(new GamepadState { rightStick = Vector2.down });
+            State(new GamepadState());
+            Assert.AreEqual(entries[12].Command, menu.HighlightedAction.Command);
+            Assert.True(menu.GetComponentsInChildren<UnityEngine.UI.Text>().Any(t => t.text.Contains("Right stick")));
+            State(new GamepadState { rightStick = Vector2.up });
+            State(new GamepadState());
+            Assert.AreEqual(entries[0].Command, menu.HighlightedAction.Command);
+
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            keyboard.MakeCurrent();
+            void Press(Key key)
+            {
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));
+                InputSystem.Update();
+                typeof(InputHandler).GetField("_lastMoveTime", Private).SetValue(input, -999f);
+                Call("Update");
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                InputSystem.Update();
+                Call("Update");
+            }
+            Press(Key.End);
+            Assert.AreEqual(entries[44].Command, menu.HighlightedAction.Command);
+            Press(Key.UpArrow);
+            Press(Key.UpArrow);
+            Assert.AreEqual(entries[42].Command, menu.HighlightedAction.Command);
+            StringAssert.Contains("Willow's fetch stick", menu.HighlightedAction.Display);
+            AssertCost(tick, energy, speed, 0);
+            if (stale) marked.GetPart<StackerPart>().StackCount--;
+            Press(Key.Enter);
+            Assert.False(menu.IsOpen);
+            Assert.Contains(marked, (stale ? player : follower).GetPart<InventoryPart>().Objects);
+            Assert.AreEqual(stale ? 0 : 1, follower.GetPart<InventoryPart>().Objects.Count);
+            Assert.AreEqual(stale ? 44 : 43, player.GetPart<InventoryPart>().Objects.Count);
+            AssertCost(tick, energy, speed, stale ? 0 : 1);
+        }
+
         [Test] public void PackReaderIsFreeAndStaleTransferIsFree()
         {
             var item=Carry(player); int tick=input.TurnManager.TickCount, energy=input.TurnManager.GetEnergy(player), speed=input.TurnManager.GetSpeed(player);

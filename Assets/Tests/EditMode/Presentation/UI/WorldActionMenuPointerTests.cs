@@ -117,6 +117,98 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(KeyCode.None, menu.SelectedActivationKey, "Mouse and confirm selection do not have a letter shortcut.");
         }
 
+        void LongList(int rows, bool forge = false)
+        {
+            OpenLedger();
+            actions = Enumerable.Range(0, rows).Select(i =>
+                new InventoryAction("Supply", "supply " + i, "Give" + i)).ToList();
+            if (forge) actions.Add(new InventoryAction("Finish", "finish here", "CraftKit"));
+            Reopen();
+        }
+
+        [TestCase(Key.PageDown, 12, 12)]
+        [TestCase(Key.End, 44, 33)]
+        [TestCase(Key.PageUp, 32, 21)]
+        [TestCase(Key.Home, 0, 0)]
+        public void LongWorldListMovesOneWindowOrToAnEndpointBeforeSelecting(Key key, int index, int offset)
+        {
+            LongList(45);
+            if (key == Key.Home || key == Key.PageUp) menu.RestoreHighlight(actions[44]);
+            Press(key, menu.HandleInput);
+            Assert.AreSame(actions[index], menu.HighlightedAction);
+            Assert.AreEqual(offset, Get(menu, "_scrollOffset"));
+            Assert.True(menu.IsOpen);
+            Assert.False(menu.SelectionMade);
+            Assert.NotNull(LedgerLabel(actions[index].Display));
+            Assert.True(menu.GetComponentsInChildren<Text>().Any(t => t.text.Contains("PgUp") && t.text.Contains("End")));
+            Press(Key.Enter, menu.HandleInput);
+            AssertSelected(index);
+        }
+
+        [Test]
+        public void LongWorldListKeepsTheFinishVisibleAndOutOfTheScrollingChoices()
+        {
+            LongList(32, true);
+            Press(Key.PageDown, menu.HandleInput);
+            Assert.AreSame(actions[11], menu.HighlightedAction);
+            Assert.NotNull(LedgerLabel("finish here"));
+            Press(Key.End, menu.HandleInput);
+            Assert.AreSame(actions[31], menu.HighlightedAction);
+            Assert.AreEqual(21, Get(menu, "_scrollOffset"));
+            Press(Key.DownArrow, menu.HandleInput);
+            Assert.AreSame(actions[32], menu.HighlightedAction);
+            Press(Key.UpArrow, menu.HandleInput);
+            Assert.AreSame(actions[31], menu.HighlightedAction);
+            Assert.False(menu.SelectionMade);
+            Frame(LedgerPoint("supply 24"), left: true);
+            AssertSelected(24);
+        }
+
+        [Test]
+        public void LongWorldListKeepsTheChosenOptionWhenAlreadyAtTheEdge()
+        {
+            LongList(25);
+            var first = actions[24];
+            var second = new InventoryAction("Other", "spare", "Spare");
+            actions[24] = first.WithWorldMenuOptions("two supplies", new[] { ("one", first), ("two", second) });
+            Reopen();
+            Press(Key.End, menu.HandleInput);
+            Press(Key.RightArrow, menu.HandleInput);
+            Assert.AreSame(second, menu.HighlightedAction);
+            Press(Key.PageDown, menu.HandleInput);
+            Press(Key.End, menu.HandleInput);
+            Assert.AreSame(second, menu.HighlightedAction);
+            Assert.False(menu.SelectionMade);
+            Press(Key.PageUp, menu.HandleInput);
+            Assert.AreSame(actions[12], menu.HighlightedAction);
+            Press(Key.PageDown, menu.HandleInput);
+            Assert.AreSame(first, menu.HighlightedAction);
+            Assert.False(menu.SelectionMade);
+        }
+
+        [Test]
+        public void LongWorldListKeepsDisabledRowsAndShortListsSafe()
+        {
+            LongList(45);
+            actions[12].DisabledReason = "Missing a tool.";
+            actions[12].DisabledCode = "missing";
+            Reopen();
+            Press(Key.PageDown, menu.HandleInput);
+            Assert.AreSame(actions[12], menu.HighlightedAction);
+            Press(Key.Enter, menu.HandleInput);
+            Assert.False(menu.SelectionMade);
+            Assert.True(menu.IsOpen);
+            actions.RemoveRange(3, actions.Count - 3);
+            Reopen();
+            Assert.False(menu.GetComponentsInChildren<Text>().Any(t => t.text.Contains("PgUp")));
+            Press(Key.UpArrow, menu.HandleInput);
+            Assert.AreSame(actions[0], menu.HighlightedAction);
+            Press(Key.End, menu.HandleInput);
+            Assert.AreSame(actions[2], menu.HighlightedAction);
+            Press(Key.DownArrow, menu.HandleInput);
+            Assert.AreSame(actions[2], menu.HighlightedAction);
+        }
+
         [TestCase(false)] [TestCase(true)]
         public void LedgerRendersCompleteLabelsAndKeepsMouseAndKeyboardSelectionInSync(bool click)
         {

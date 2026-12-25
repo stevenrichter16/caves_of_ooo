@@ -384,6 +384,8 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
+            if (NavigateList()) return;
+
             if (_hasForgeFinish && HighlightedOptions == null && InputHelper.GetKeyDown(KeyCode.LeftArrow))
             {
                 FocusRow(_actions.Count - 1);
@@ -418,6 +420,34 @@ namespace CavesOfOoo.Rendering
                     return;
                 }
             }
+        }
+
+        private bool NavigateList()
+        {
+            // A forge's finish button stays below the page of materials.
+            int fixedRows = _hasForgeFinish ? 1 : 0;
+            int rows = _actions.Count - fixedRows;
+            if (rows <= 0) return false;
+            int page = POPUP_MAX_VISIBLE - fixedRows;
+            int next;
+            if (InputHelper.GetKeyDown(KeyCode.Home)) next = 0;
+            else if (InputHelper.GetKeyDown(KeyCode.End)) next = rows - 1;
+            else
+            {
+                if (rows <= page) return false;
+                int step;
+                if (InputHelper.GetKeyDown(KeyCode.PageUp)) step = -page;
+                else if (InputHelper.GetKeyDown(KeyCode.PageDown)) step = page;
+                else return false;
+
+                int from = _cursorIndex < rows ? _cursorIndex : _scrollOffset + page - 1;
+                next = Mathf.Clamp(from + step, 0, rows - 1);
+                _scrollOffset = Mathf.Clamp(_scrollOffset + step, 0, rows - page);
+            }
+            if (_cursorIndex != next) FocusRow(next);
+            ScrollIntoView();
+            Render();
+            return true;
         }
 
         // ---- Selection helpers ----
@@ -811,7 +841,10 @@ namespace CavesOfOoo.Rendering
             if (rangeHeight > 0)
             {
                 int fixedRows = _hasForgeFinish ? 1 : 0;
-                _ledger.Label(new Rect(24, y, width - 48, 20),
+                _ledger.Label(new Rect(24, y, width - 236, 20),
+                    _controllerHints ? "Right stick ↑/↓  Page" : "PgUp/PgDn  Page     Home/End  First/last",
+                    LMuted, 15, TextAnchor.MiddleLeft);
+                _ledger.Label(new Rect(width - 212, y, 188, 20),
                     $"{_scrollOffset + 1}–{_scrollOffset + count - fixedRows} of {_actions.Count - fixedRows}",
                     LMuted, 15, TextAnchor.MiddleRight);
                 y += rangeHeight;
