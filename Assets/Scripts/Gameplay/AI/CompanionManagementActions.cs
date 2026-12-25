@@ -170,12 +170,22 @@ namespace CavesOfOoo.Core
             string[] Equipment()
             {
                 var parts = scope.Follower.GetPart<Body>()?.GetParts();
-                return worn.Select(entry =>
+                var attacks = CombatSystem.PreviewHandAttacks(scope.Follower);
+                var rows = new List<string>();
+                // A fist can be the main attack even if the only equipped
+                // weapon is a blade. Do not list it as another item.
+                if (attacks.Any(a => !a.IsPrimary && a.Weapon.ParentEntity == a.BodyPart.Equipped))
+                    foreach (var a in attacks)
+                        if (a.IsPrimary && a.Weapon.ParentEntity != null && a.Weapon.ParentEntity == a.BodyPart.DefaultBehavior)
+                            rows.Add("Natural attack · " + a.BodyPart.GetDisplayName() + ": "
+                                + a.Weapon.ParentEntity.GetDisplayName() + " (main swing)");
+                foreach (var entry in worn)
                 {
                     var part = parts?.FirstOrDefault(p => p.ID.ToString() == entry.Key);
                     string slot = part?.GetDisplayName() ?? entry.Key;
-                    return "- " + slot + ": " + names[entry.Value] + Swing(scope.Follower, entry.Value, part);
-                }).ToArray();
+                    rows.Add("- " + slot + ": " + names[entry.Value] + Swing(scope.Follower, entry.Value, part, attacks));
+                }
+                return rows.ToArray();
             }
             var equipment = Equipment();
             lines.AddRange(equipment);

@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Collections.Generic;
 using CavesOfOoo.Core.Anatomy;
 using CavesOfOoo.Core.Inventory;
 using CavesOfOoo.Core.Inventory.Commands;
@@ -19,11 +20,11 @@ namespace CavesOfOoo.Core
         static string WornStamp(Body body, Entity item) => string.Join(",", body.GetParts().Where(p => p._Equipped == item).Select(p => p.ID));
         // Use the companion's ordinary melee order. A held lantern may leave
         // a fist available, but the lantern itself never makes that attack.
-        static string Swing(Entity follower, Entity item, BodyPart hand, EquipPlan plan = null)
+        static string Swing(Entity follower, Entity item, BodyPart hand, List<CombatSystem.WeaponSlot> attacks)
         {
             if (hand?.Type != "Hand" || item.GetPart<MeleeWeaponPart>() == null) return "";
             bool elsewhere = false;
-            foreach (var attack in CombatSystem.PreviewHandAttacks(follower, plan))
+            foreach (var attack in attacks)
             {
                 if (attack.Weapon.ParentEntity != item) continue;
                 if (attack.BodyPart != hand) { elsewhere = true; continue; }
@@ -47,11 +48,19 @@ namespace CavesOfOoo.Core
                     {
                         var plan = GearPlanner.Build(follower, item, part);
                         if (!plan.IsValid || plan.Displacements.Any(d => !Manageable(actor, follower, d.Item))) continue;
-                        string old = string.Join(", ", plan.Displacements.Select(d => d.Item).Distinct().Select(e => e.GetDisplayName()));
-                        string role = Swing(follower, item, part, plan);
-                        Offer(actions, "equip " + item.GetDisplayName() + " on " + part.GetDisplayName() + role
-                            + (old.Length > 0 ? " (replace " + old + ")" : ""),
-                            Choice(Equip, item) + "|" + part.ID + "|" + PlanStamp(plan));
+                        string Marked(Entity gear) => StorageLabels.WithMark(gear, gear.GetDisplayName());
+                        string old = string.Join(", ", plan.Displacements.Select(d => d.Item).Distinct().Select(Marked));
+                        string role = part.Type == "Hand" && item.HasPart<MeleeWeaponPart>()
+                            ? Swing(follower, item, part, CombatSystem.PreviewHandAttacks(follower, plan)) : "";
+                        string name = Marked(item);
+                        string replacement = old.Length > 0 ? " (replace " + old + ")" : "";
+                        // The list can clip at the right edge. Distinguish the hands
+                        // first, and keep the item and any displaced gear in the hint.
+                        string label = role.Length > 0 ? part.GetDisplayName() + role + ": " + name
+                            : name + " on " + part.GetDisplayName();
+                        string command = Choice(Equip, item) + "|" + part.ID + "|" + PlanStamp(plan);
+                        actions?.AddActionWithHint(command, "equip " + label + replacement, command,
+                            role.Length > 0 ? name + replacement : "", '\0', 23);
                     }
                 }
                 else
