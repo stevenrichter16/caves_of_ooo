@@ -436,6 +436,12 @@ namespace CavesOfOoo.Tests
         public void WrittenEvidenceNeedsAnActualReadAndSurvivesTheLossOfItsWitness(bool heardHolt, bool takeBook)
         {
             using var globals = new HotbarSaveFixture(false, false);
+            var back = ReadHouseholdAccount(heardHolt, takeBook, true);
+            CheckDirectReport(back, heardHolt);
+        }
+
+        private GameSessionState ReadHouseholdAccount(bool heardHolt, bool takeBook, bool removeHolt)
+        {
             var state = Fresh("Thresker", playable: true);
             state.World.AddPart(new NarrativeStatePart());
             if (takeBook)
@@ -454,7 +460,7 @@ namespace CavesOfOoo.Tests
             var village = state.ZoneManager.ActiveZone;
             var all = village.GetAllEntities();
             var holt = all.Single(e => e.GetPart<HouseDramaPart>()?.NpcId == "holt");
-            Assert.True(village.RemoveEntity(holt));
+            if (removeHolt) Assert.True(village.RemoveEntity(holt));
             var bag = all.Single(e => e.GetDisplayName() == "Senna's satchel");
             var chest = all.Single(e => e.GetDisplayName() == "Maren's account box");
             var key = bag.GetPart<ContainerPart>().Contents.Single();
@@ -492,6 +498,9 @@ namespace CavesOfOoo.Tests
             Assert.False(Offered("WrittenAccount"));
             Assert.AreEqual(heardHolt, Offered("LedgerReveal"));
             ConversationManager.EndConversation();
+            Talk(state, "maren");
+            Assert.False(Offered("MarenVulnerable"));
+            ConversationManager.EndConversation();
             var read = takeBook ? new PerformInventoryActionCommand(book, "ReadDocument")
                 : ReadableDocumentPart.OfferStoredRead(reader, village, chest, book);
             Assert.NotNull(read);
@@ -503,6 +512,11 @@ namespace CavesOfOoo.Tests
             Bootstrap();
             var back = Read(page);
             NarrativeStatePart.Current = back.World.GetPart<NarrativeStatePart>();
+            return back;
+        }
+
+        private static void CheckDirectReport(GameSessionState back, bool heardHolt)
+        {
             Assert.False(back.ZoneManager.ActiveZone.GetAllEntities().Any(e => e.GetPart<HouseDramaPart>()?.NpcId == "holt"));
             Talk(back, "corvin", "WrittenAccount", "End");
             Assert.AreEqual("active", HouseDramaRuntime.GetPressurePointState("Thresker", "InheritanceHinge"));
@@ -515,6 +529,85 @@ namespace CavesOfOoo.Tests
             Talk(back, "corvin");
             Assert.True(Offered("CorvinAftermath"));
             Assert.False(Offered("WrittenAccount") || Offered("LedgerReveal"));
+        }
+
+        [TestCase("gone", true)]
+        [TestCase("before", true)]
+        [TestCase("before", false)]
+        [TestCase("after", true)]
+        [TestCase("after", false)]
+        [TestCase("unasked", true)]
+        [TestCase("interrupted", true)]
+        public void MarenCanNegotiateFromHerBookAndCorvinHearsOnlyTheChosenEvidence(string witness, bool citeBook)
+        {
+            using var globals = new HotbarSaveFixture(false, false);
+            var state = ReadHouseholdAccount(witness == "before", witness == "gone", witness == "gone");
+            Talk(state, "maren", "MarenVulnerable", "MarenOffer");
+            ConversationManager.EndConversation();
+            Talk(state, "corvin");
+            Assert.False(Offered("TradeProposal"));
+            ConversationManager.EndConversation();
+            Talk(state, "maren", "MarenVulnerable", "MarenOffer", "MarenChangedPath", "End");
+            var promised = Write(state);
+            Bootstrap();
+            var back = Read(promised);
+            NarrativeStatePart.Current = back.World.GetPart<NarrativeStatePart>();
+            Talk(back, "maren");
+            Assert.True(Offered("WaitingForCorvin"));
+            Assert.False(Offered("TradeAccepted") || Offered("MarenVulnerable"));
+            ConversationManager.EndConversation();
+            if (witness == "after") HearHolt(back);
+            if (witness == "interrupted")
+            {
+                Talk(back, "holt", "HoltDeflects", "HoltEdge", "HoltOpening", "HoltBreaks");
+                ConversationManager.EndConversation();
+            }
+            Talk(back, "corvin", "TradeProposal", "End");
+            Assert.AreEqual("active", HouseDramaRuntime.GetPressurePointState("Thresker", "SennaLedger"));
+            Assert.AreEqual("active", HouseDramaRuntime.GetPressurePointState("Thresker", "InheritanceHinge"));
+            Assert.False(HouseDramaRuntime.WitnessKnows("Thresker", "corvin", "open_table"));
+            Assert.AreEqual(0, HouseDramaRuntime.GetCorruption("Thresker"));
+            Talk(back, "corvin", "TradeProposal");
+            bool thanked = witness == "before" || witness == "after";
+            var responses = ConversationManager.VisibleChoices.ToList();
+            Assert.AreEqual(thanked ? 2 : 1, responses.Count(c => c.Target == "OpenTable"));
+            bool CitesBook(ChoiceData c) => c.Actions.Any(a => a.Key == "AdvancePressurePoint"
+                && a.Value == "Thresker:SennaLedger:resolved:LedgerRevealed");
+            int index = responses.FindIndex(c => c.Target == "OpenTable" && CitesBook(c) == citeBook);
+            Assert.GreaterOrEqual(index, 0);
+            Assert.That(responses[index].Text, Does.Contain(citeBook ? "figures" : "night sales"));
+            Assert.True(ConversationManager.SelectChoice(index));
+            ConversationManager.EndConversation();
+            Assert.AreEqual("CorvinConfronts", HouseDramaRuntime.GetPathTaken("Thresker", "InheritanceHinge"));
+            Assert.AreEqual(citeBook ? "resolved" : "active", HouseDramaRuntime.GetPressurePointState("Thresker", "SennaLedger"));
+            Assert.AreEqual(thanked ? "HoltConfides" : "BypassHolt", HouseDramaRuntime.GetPathTaken("Thresker", "HoltSilenced"));
+            Assert.True(HouseDramaRuntime.WitnessKnows("Thresker", "corvin", "open_table"));
+            Assert.False(HouseDramaRuntime.WitnessKnows("Thresker", "maren", "senna_journal"));
+            Talk(back, "maren", "TradeAccepted", "End");
+            Talk(back, "maren");
+            Assert.True(Offered("MarenTally"));
+            Assert.False(Offered("TradeAccepted") || Offered("MarenVulnerable") || Offered("MarenConfronted"));
+            ConversationManager.EndConversation();
+            Talk(back, "corvin");
+            Assert.True(Offered("OpenTableAfter"));
+            Assert.False(Offered("TradeProposal") || Offered("WrittenAccount") || Offered("LedgerReveal"));
+            Assert.AreEqual(thanked ? 0 : 2, HouseDramaRuntime.GetCorruption("Thresker"));
+        }
+
+        [Test]
+        public void CitingTheBookDirectlyDoesNotBindCorvinToAnUnansweredProposal()
+        {
+            using var globals = new HotbarSaveFixture(false, false);
+            var state = ReadHouseholdAccount(false, false, false);
+            Talk(state, "maren", "MarenVulnerable", "MarenOffer", "MarenChangedPath", "End");
+            Talk(state, "corvin", "WrittenAccount", "CorvinConfrontsResolved", "End");
+            Talk(state, "maren");
+            Assert.False(Offered("WaitingForCorvin") || Offered("TradeAccepted") || Offered("MarenTally") || Offered("MarenVulnerable"));
+            ConversationManager.EndConversation();
+            Talk(state, "corvin");
+            Assert.True(Offered("CorvinAftermath"));
+            Assert.False(Offered("OpenTableAfter"));
+            Assert.AreEqual(2, HouseDramaRuntime.GetCorruption("Thresker"));
         }
 
         [Test]

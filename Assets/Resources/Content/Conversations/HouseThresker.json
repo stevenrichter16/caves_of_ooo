@@ -120,9 +120,44 @@
             {
               "Text": "Tell him about the night sales and ask him to meet the buyer.",
               "Target": "OpenTable",
+              "Predicates": [
+                { "Key": "IfWitnessKnows", "Value": "Thresker:corvin:salt_stores_intact" },
+                { "Key": "IfListenerKnows", "Value": "thresker.holt.salt-sales:3" }
+              ],
               "Actions": [
                 { "Key": "RevealWitnessFact", "Value": "Thresker:corvin:open_table" },
                 { "Key": "RevealWitnessFact", "Value": "Thresker:corvin:maren_diverting" },
+                { "Key": "AdvancePressurePoint", "Value": "Thresker:InheritanceHinge:resolved:CorvinConfronts" }
+              ]
+            },
+            {
+              "Text": "Give him Maren's figures and ask him to meet the buyer.",
+              "Target": "OpenTable",
+              "Predicates": [
+                { "Key": "IfFact", "Value": "document_read.thresker-salt:=:1" },
+                { "Key": "IfPathOpen", "Value": "Thresker:SennaLedger:LedgerRevealed" },
+                { "Key": "IfPathTaken", "Value": "Thresker:HoltSilenced:HoltConfides" }
+              ],
+              "Actions": [
+                { "Key": "AdvancePressurePoint", "Value": "Thresker:SennaLedger:resolved:LedgerRevealed" },
+                { "Key": "RevealWitnessFact", "Value": "Thresker:corvin:open_table" },
+                { "Key": "RevealWitnessFact", "Value": "Thresker:corvin:maren_diverting" },
+                { "Key": "AdvancePressurePoint", "Value": "Thresker:InheritanceHinge:resolved:CorvinConfronts" }
+              ]
+            },
+            {
+              "Text": "Give him Maren's figures and ask him to meet the buyer.",
+              "Target": "OpenTable",
+              "Predicates": [
+                { "Key": "IfFact", "Value": "document_read.thresker-salt:=:1" },
+                { "Key": "IfPathOpen", "Value": "Thresker:SennaLedger:LedgerRevealed" },
+                { "Key": "IfPathOpen", "Value": "Thresker:HoltSilenced:BypassHolt" }
+              ],
+              "Actions": [
+                { "Key": "AdvancePressurePoint", "Value": "Thresker:SennaLedger:resolved:LedgerRevealed" },
+                { "Key": "RevealWitnessFact", "Value": "Thresker:corvin:open_table" },
+                { "Key": "RevealWitnessFact", "Value": "Thresker:corvin:maren_diverting" },
+                { "Key": "AdvancePressurePoint", "Value": "Thresker:HoltSilenced:resolved:BypassHolt" },
                 { "Key": "AdvancePressurePoint", "Value": "Thresker:InheritanceHinge:resolved:CorvinConfronts" }
               ]
             },
@@ -466,6 +501,17 @@
                 { "Key": "IfWitnessKnows", "Value": "Thresker:corvin:salt_stores_intact" },
                 { "Key": "IfListenerKnows", "Value": "thresker.holt.salt-sales:3" },
                 { "Key": "IfNotPressurePointState", "Value": "Thresker:InheritanceHinge:resolved" },
+                { "Key": "IfNotWitnessKnows", "Value": "Thresker:maren:open_trade" }
+              ]
+            },
+            {
+              "Text": "I read what you wrote at the blue thread in Senna's salt book.",
+              "Target": "MarenVulnerable",
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfPathOpen", "Value": "Thresker:InheritanceHinge:CorvinConfronts" },
+                { "Key": "IfPathOpen", "Value": "Thresker:SennaLedger:LedgerRevealed" },
+                { "Key": "IfFact", "Value": "document_read.thresker-salt:=:1" },
                 { "Key": "IfNotWitnessKnows", "Value": "Thresker:maren:open_trade" }
               ]
             },
