@@ -23,21 +23,34 @@ namespace CavesOfOoo.Concerns
         // reading copy in the catalog. Looking must not create a settlement.
         public static string Amendment(Entity page)
         {
-            if (page?.ID?.StartsWith("concern:", StringComparison.Ordinal) != true
-                || page.SpatialZone is not Zone zone || page.GetPart<ReadableDocumentPart>() is not { } readable
-                || zone.GetEntityCell(page) == null) return null;
-            var parts = page.ID.Split(':');
-            if (parts.Length != 3 || ConcernRegistry.Get(parts[1]) is not { } concern) return null;
-            var read = concern.Approaches.Find(a => a.Id == parts[2])?.Read;
-            if (read == null || read.Document != readable.DocumentId
-                || ReadableDocumentCatalog.Get(read.Document)?.Blueprint != page.BlueprintName
-                || PlaceSites.ZoneIdOf(read.Place) != zone.ZoneID) return null;
+            var read = Original(page, out var concern);
+            if (read == null) return null;
             bool Holds(string condition) => !string.IsNullOrEmpty(condition)
                 && SettlementManager.Current?.HasExistingCondition(PlaceSites.ZoneIdOf(concern.Place), condition) == true;
             if (read.Amendments != null)
                 foreach (var entry in read.Amendments)
                     if (Holds(entry?.Condition)) return entry.Text;
             return Holds(read.AmendmentCondition) ? read.Amendment : null;
+        }
+
+        internal static bool FixedPosting(Entity page) =>
+            page?.GetPart<PhysicsPart>() is { Solid: true, Takeable: false } && Original(page, out _) != null;
+
+        static ConcernReadData Original(Entity page, out ConcernData concern)
+        {
+            concern = null;
+            if (page?.ID?.StartsWith("concern:", StringComparison.Ordinal) != true
+                || page.SpatialZone is not Zone zone || page.GetPart<ReadableDocumentPart>() is not { } readable
+                || zone.GetEntityCell(page) == null) return null;
+            var parts = page.ID.Split(':');
+            if (parts.Length != 3) return null;
+            concern = ConcernRegistry.Get(parts[1]);
+            if (concern == null) return null;
+            var read = concern.Approaches.Find(a => a.Id == parts[2])?.Read;
+            if (read == null || read.Document != readable.DocumentId
+                || ReadableDocumentCatalog.Get(read.Document)?.Blueprint != page.BlueprintName
+                || PlaceSites.ZoneIdOf(read.Place) != zone.ZoneID) return null;
+            return read;
         }
 
         /// <summary>Set on every foe a Confront approach places: "concern|approach".</summary>

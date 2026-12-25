@@ -58,7 +58,8 @@ namespace CavesOfOoo.Core
 
         // A single bystander on the far leg can otherwise close a line for
         // days. Try the other side of a bend within the same street. Keep
-        // both endpoints, every crossing and the number of steps unchanged.
+        // both endpoints and every crossing. A bend costs no extra steps.
+        // A fixed notice in an older street can require stepping out and back.
         IReadOnlyList<TravelPoint> TryClearBends(OverworldZoneManager map,
             IReadOnlyList<TravelPoint> posted, int pounds)
         {
@@ -80,13 +81,19 @@ namespace CavesOfOoo.Core
                 if (++changes > 2 || i == 0 || i == posted.Count - 1
                     || posted[i-1].ZoneID != point.ZoneID || posted[i+1].ZoneID != point.ZoneID) return null;
 
-                // Attribute a physical block to one living nonplayer only.
-                // This test never grants entry to the occupied square.
+                // Identify the obstruction without granting entry to its square.
                 if (!surface.Passable)
                 {
                     var person = zone.GetCell(point.X, point.Y).Occupants
                         .FirstOrDefault(e => e != Worker && e.HasTag("Creature"));
-                    if (person == null || person.HasTag("Player") || !LocalGatheringClaims.Alive(person)) return null;
+                    if (person == null)
+                    {
+                        // A single local bypass on an otherwise clear leg.
+                        if (changes != 1) return null;
+                        walk = BesidePosting(map, posted, i, zone, field, rules);
+                        break;
+                    }
+                    if (person.HasTag("Player") || !LocalGatheringClaims.Alive(person)) return null;
                     surface = field.Read(point, false, person);
                 }
                 if (!surface.Passable || surface.Risk == WalkRisk.Immediate) return null;
@@ -109,6 +116,33 @@ namespace CavesOfOoo.Core
             // load, passage and booking checks still follow in FreightCircuit.
             var final = new WalkComparison(map, Worker, walk, null, posted[posted.Count-1], rules).Usual;
             return final.Success && final.ExposedVisits == 0 ? final.Steps : null;
+        }
+
+        // Walk around at most two adjacent originals. A player, wall or other
+        // obstacle on the same square still closes the street. No change to
+        // the signed road, the document or the commission's time allowance.
+        TravelPoint[] BesidePosting(OverworldZoneManager map, IReadOnlyList<TravelPoint> posted,
+            int first, Zone zone, TravelGround field, WalkRules rules)
+        {
+            bool Notice(TravelPoint point)
+            {
+                if (!TravelGround.ValidCell(point) || point.ZoneID != zone.ZoneID) return false;
+                var page = zone.GetCell(point.X, point.Y).Occupants.FirstOrDefault(Concerns.ConcernWorld.FixedPosting);
+                if (page == null || page.HasEffect<BurningEffect>() || page.GetPart<ThermalPart>()?.IsAflame == true)
+                    return false;
+                var ground = field.Read(point, false, page);
+                return ground.Passable && ground.Risk == WalkRisk.Clear;
+            }
+
+            if (!Notice(posted[first])) return null;
+            int before = first - 1, after = first + 1;
+            if (Notice(posted[after])) after++;
+            if (after >= posted.Count || posted[after].ZoneID != zone.ZoneID) return null;
+            var turn = TravelPlanner.Plan(map, Worker, new[] { zone.ZoneID },
+                new[] { posted[before] }, new[] { posted[after] }, rules);
+            if (!turn.Success || turn.ExposedVisits != 0 || turn.Steps.Count - 1 > after - before + 2)
+                return null;
+            return posted.Take(before).Concat(turn.Steps).Concat(posted.Skip(after + 1)).ToArray();
         }
     }
 }
