@@ -96,7 +96,8 @@ namespace CavesOfOoo.Core
             sign.AddPart(new GuardhousePart { Desk = counter, GrantID = firm, Enabled = true });
             counter.AddPart(new WorkGrantPart { GrantID = firm, Purpose = GuardContractPart.Purpose,
                 Starts = 0, Expires = 30 * Day, PerJob = 2, Limit = 4, Keep = 20 });
-            examine.Text += " Bring an installed camp box and meet the off-duty guard here to open a guardhouse.";
+            examine.Text += " To open a guardhouse, install one camp box within two steps, off the road and patrol route."
+                + " Meet the off-duty guard within reach of both box and post. Leave the post clear for the guard.";
         }
 
         // An existing public guard, quest character, shopkeeper or carrier is

@@ -179,6 +179,7 @@ namespace CavesOfOoo.Core
                 // All physical and capacity checks still run there.
                 if (zoneCode != null && (zoneCode != PoiZone || !(MorrowfastContent.PermitsBoxOnBridgeVerge(cell, fixture)
                     || CinderholdLoadingVerge.PermitsBox(cell, fixture)
+                    || spec.Solid && spec.GroundClass == OpenGround && GuardhousePart.PermitsBox(cell, fixture)
                     || spec.GroundClass == ShoreGround && !spec.Solid && SillPerchRun.PermitsTrap(cell,fixture))))
                     result.Reasons.Insert(0, zoneCode);
 

@@ -20,10 +20,42 @@ namespace CavesOfOoo.Core
     public sealed class GuardhousePart : Part, IInventoryActionReceiptOwner
     {
         const string Prefix = "Guardhouse|";
+        const string ClearPost = " Leave the post clear for the guard.";
         public Entity Desk, Operator, Site, Worker;
         public string GrantID, LastHire;
         public bool Enabled;
         public int X, Y, Revision, Placement, Until;
+
+        // One working box can share the post's reach without taking a square
+        // from the guard's shift, withdrawal route or a recorded road.
+        internal static bool PermitsBox(Cell cell, Entity fixture)
+        {
+            if (cell?.ParentZone is not { ZoneID: TradeFounding.Sill } zone || cell.IsInterior
+                || zone.GetCell(cell.X, cell.Y) != cell || !RouteWorkMenu.Visible(cell)
+                || fixture?.BlueprintName != "CampBox" || fixture.GetPart<PackableFixturePart>()?.Kind != CampKinds.Box
+                || !fixture.HasPart<ContainerPart>()) return false;
+
+            foreach (var sign in zone.GetReadOnlyEntitiesWithPart<GuardhousePart>())
+            {
+                var post = zone.GetEntityCell(sign);
+                if (!WorldResourceActions.DisclosedGroundOccupant(sign, zone, post)
+                    || sign.GetPart<GuardhousePart>() is not { Enabled: true, Desk: { } desk }
+                    || desk.SpatialZone != zone || sign.GetPart<WatchReliefPart>()?.Desk != desk
+                    || desk.GetPart<WatchDeskPart>()?.Area is not { } area || area.Visit(zone, 0) != post
+                    || desk.GetPart<WatchDispatchPart>()?.Calendar is not { } world || world != TurnManager.World
+                    || world.GetPart<EstablishedRoadPart>() is not { } roads) continue;
+                bool Near(Cell c) => c != null && Math.Abs(c.X - post.X) <= 2 && Math.Abs(c.Y - post.Y) <= 2;
+                var relief = area.Relief(zone);
+                var exit = area.Exit(zone);
+                if (!Near(cell) || area.Contains(cell) || relief == null || exit == null || cell == relief || cell == exit
+                    || cell == zone.GetCell(relief.X + exit.X - post.X, relief.Y + exit.Y - post.Y)) continue;
+                var point = new TravelPoint(zone.ZoneID, cell.X, cell.Y, cell.Level);
+                if (roads.Published.Any(road => road.Outward.Contains(point) || road.Home.Contains(point))) continue;
+                if (!zone.GetReadOnlyEntitiesWithPart<PackableFixturePart>().Any(other => other != fixture
+                    && Near(zone.GetEntityCell(other)) && FieldSitePart.PlacedBox(other, zone))) return true;
+            }
+            return false;
+        }
 
         bool Beside(Entity player, Zone zone) => zone != null && player?.HasTag("Player") == true
             && ParentEntity?.GetPart<GuardhousePart>() == this && zone == Desk?.SpatialZone
@@ -72,7 +104,8 @@ namespace CavesOfOoo.Core
                 bool Same() => Here() && Worker == worker && Operator == actor && Site == box && Until == until;
                 yield return new RouteWorkMenu.Entry {
                     Actor = actor, Zone = zone, Cell = at, Key = Prefix + "close",
-                    Label = "Close your guardhouse", Hint = "Signed shifts, wages and safe returns remain in force.",
+                    Label = "Close your guardhouse",
+                    Hint = "Signed shifts, wages and safe returns remain in force." + (origin == at ? ClearPost : ""),
                     Before = Same, After = Same,
                     Apply = tx =>
                     {
@@ -133,7 +166,8 @@ namespace CavesOfOoo.Core
                 yield return new RouteWorkMenu.Entry {
                     Actor = actor, Zone = zone, Cell = at, Key = Prefix + "open|" + box.ID, Claims = new[] { hire, box },
                     Label = $"Open a guardhouse with {hire.GetDisplayName()}",
-                    Hint = $"Use your camp box at ({cell.X}, {cell.Y}) to offer this guard's free shifts until tick {expires}. Each bid needs approval.",
+                    Hint = $"Use your camp box at ({cell.X}, {cell.Y}) to offer this guard's free shifts until tick {expires}. Each bid needs approval."
+                        + (origin == at ? ClearPost : ""),
                     Before = MaySign, After = MaySign,
                     Apply = tx =>
                     {

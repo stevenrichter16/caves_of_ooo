@@ -41,6 +41,8 @@ namespace CavesOfOoo.Core
         /// <summary>Ground-class refusals for kits that work beside a particular source.</summary>
         public static string Reason(string code, PackableFixtureDefinition kit)
         {
+            if (code == PlacementCheck.PoiZone && kit?.Kind == CampKinds.Box)
+                return "No place for a camp box here. Try open country or a site that permits boxes.";
             if (code == PlacementCheck.OpenNeighbours && PlacementCheck.CompactKind(kit?.Kind))
                 return "Leave a clear working side. A timber panel or three visible stone walls in a row can form the back.";
             if (code == PlacementCheck.Foundation && kit?.GroundClass is PlacementCheck.ShoreGround or PlacementCheck.IntakeGround)
@@ -550,10 +552,11 @@ namespace CavesOfOoo.Core
             var intakeSource = check.PumpIntakeSource;
             var intakeCell = intakeSource == null ? null : zone.GetEntityCell(intakeSource);
             var target = zone.GetCell(x, y);
-            bool PermittedLoadingVerge() => CinderholdLoadingVerge.PermitsBox(target, kit)
-                || MorrowfastContent.PermitsWestBridgeBox(target, kit);
-            bool loadingVerge = PermittedLoadingVerge();
-            var loadingBox = loadingVerge ? kit.GetPart<ContainerPart>() : null;
+            bool PermittedBoxSite() => CinderholdLoadingVerge.PermitsBox(target, kit)
+                || MorrowfastContent.PermitsWestBridgeBox(target, kit)
+                || GuardhousePart.PermitsBox(target, kit);
+            bool permittedBoxSite = PermittedBoxSite();
+            var siteContainer = permittedBoxSite ? kit.GetPart<ContainerPart>() : null;
             if (!InstallEvents.Allow(InstallEvents.BeforeInstall, actor, kit, zone, x, y, PlayerOrigin)) return Reject(actor, kit, command, "vetoed");
             if (!tx.TryClaim(actor, actor, command) || !tx.TryClaim(kit, actor, command)
                 || intakeSource != null && !tx.TryClaim(intakeSource, actor, command)) return Reject(actor, kit, command, "in-progress");
@@ -566,7 +569,7 @@ namespace CavesOfOoo.Core
                 || actor.GetPart<InventoryPart>() != pack || actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true
                 || kit.GetPart<PackableFixturePart>() != part || kit.GetPart<InstallablePart>() != installable || installable?.IsLoose == false
                 || kit.GetPart<PhysicsPart>() != physics || kit.SpatialZone != null || physics.InInventory != null || physics.Equipped != null
-                || loadingVerge && (kit.GetPart<ContainerPart>() != loadingBox || !PermittedLoadingVerge()))
+                || permittedBoxSite && (kit.GetPart<ContainerPart>() != siteContainer || !PermittedBoxSite()))
                 return Reject(actor, kit, command, "stale-selection");
             var currentPlacement = PlacementCheck.Evaluate(WorldLocationContext.For(zone), zone, x, y, def.Spec, kit, requireVisibleIntake: true);
             if (!currentPlacement.Ok) return Reject(actor, kit, command, currentPlacement.First);
@@ -649,17 +652,17 @@ namespace CavesOfOoo.Core
                     && IsPlayerHeld(kit) && zone.GetEntityCell(actor) == origin
                     && new PlacementCheck.PlacementBatch(WorldLocationContext.For(zone), zone, kit)
                         .Evaluate(x, y, def.Spec, kit).Ok);
-            if (loadingVerge)
+            if (permittedBoxSite)
                 tx.BeforeCommit(() => WorldResourceActions.ActorCurrent(actor, zone) && zone.GetEntityCell(actor) == origin
                     && actor.GetPart<InventoryPart>() == pack && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true
                     && WorldResourceActions.Ground(kit, zone) && zone.GetEntityCell(kit) == target
                     && kit.GetPart<PackableFixturePart>() == part && kit.GetPart<InstallablePart>() == installable
-                    && kit.GetPart<ContainerPart>() == loadingBox
+                    && kit.GetPart<ContainerPart>() == siteContainer
                     && kit.GetPart<PhysicsPart>() == physics && !physics.Takeable && physics.Solid == def.Solid
                     && kit.GetPart<InstallationMarkerPart>() == marker && IsPlayerHeld(kit)
                     && installable.Mode == InstallablePart.Portable && marker.RetainZone && marker.InstallationId == "player:" + kit.ID
                     && part.PlacementSerial == unchecked(priorSerial + 1)
-                    && PermittedLoadingVerge()
+                    && PermittedBoxSite()
                     && new PlacementCheck.PlacementBatch(WorldLocationContext.For(zone), zone, kit).Evaluate(x, y, def.Spec, kit).Ok);
             if (intakeSource != null)
             {
