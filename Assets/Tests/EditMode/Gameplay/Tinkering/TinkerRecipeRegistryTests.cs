@@ -78,6 +78,42 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void BuildRecipesProducePortableObjectsAndNeverCreatures()
+        {
+            var factory = new EntityFactory();
+            factory.LoadBlueprints(Resources.Load<TextAsset>("Content/Blueprints/Objects").text);
+            TinkerRecipeRegistry.EnsureInitialized();
+            var invalid = new List<string>();
+            foreach (var recipe in TinkerRecipeRegistry.GetAllRecipes())
+            {
+                if (recipe.Type != "Build") continue;
+                var target = factory.GetBlueprint(recipe.Blueprint);
+                if (target == null || target.Tags.ContainsKey("Creature")
+                    || factory.CreateEntity(recipe.Blueprint)?.GetPart<PhysicsPart>()?.Takeable != true)
+                    invalid.Add(recipe.Blueprint);
+            }
+            Assert.IsEmpty(invalid, string.Join(", ", invalid));
+            Assert.True(HasBuildRecipeForBlueprint("FrozenCutlassPerch"), "portable weapon without the Item tag");
+            Assert.True(HasBuildRecipeForBlueprint("SpurgrassSpine"), "portable attack without Equippable");
+            Assert.False(HasBuildRecipeForBlueprint("ForgedWeapon"));
+        }
+
+        [Test]
+        public void StaleKnowledgeCannotSpendBitsOnAnAnimal()
+        {
+            var factory = new EntityFactory();
+            factory.LoadBlueprints(Resources.Load<TextAsset>("Content/Blueprints/Objects").text);
+            var actor = factory.CreateEntity("Player");
+            var bits = new BitLockerPart();
+            actor.AddPart(bits);
+            bits.LearnRecipe("craft_bloomed_hound"); bits.AddBits("BBBCC");
+            Assert.False(TinkeringService.TryCraft(actor, factory, "craft_bloomed_hound", out var made, out _));
+            Assert.IsEmpty(made); Assert.True(bits.HasBits("BBBCC"));
+            Assert.True(bits.KnowsRecipe("craft_bloomed_hound"), "a read never rewrites an old save");
+            Assert.False(TinkerRecipeRegistry.TryGetRecipe("craft_bloomed_hound", out _));
+        }
+
+        [Test]
         public void EnsureInitialized_HasBuildRecipeForEachCraftableMeleeWeaponBlueprint()
         {
             TextAsset blueprintAsset = Resources.Load<TextAsset>("Content/Blueprints/Objects");

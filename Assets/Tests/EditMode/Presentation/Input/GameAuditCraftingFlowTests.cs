@@ -805,6 +805,32 @@ namespace CavesOfOoo.Tests
             Assert.False(replacement.GetPart<InventoryPart>().Objects.Any(item => item.BlueprintName == RecipeBookPart.StarterBlueprint));
         }
 
+        [TestCase("none", "Tinkering is unavailable")]
+        [TestCase("missing", "Learn this schematic")]
+        [TestCase("learned", "Use the Tinkering tab")]
+        public void AReferenceExplainsWhetherTheReaderCanTinker(string access, string expected)
+        {
+            Player.AddPart(new RecipeKnowledgePart { KnowsAll = true, StarterBookGranted = true });
+            if (access != "none")
+            {
+                var bits = new BitLockerPart(); Player.AddPart(bits);
+                if (access == "learned") bits.LearnRecipe("craft_dagger");
+            }
+            OpenRecipes();
+            var rows = (IList)Get("_craftRows");
+            var entries = Enumerable.Range(0, rows.Count)
+                .Select(i => (InventoryAction)Field(rows[i], "RecipeAction")).ToList();
+            int index = entries.FindIndex(a => a?.RecipeId == "tinker:craft_dagger");
+            Assert.GreaterOrEqual(index, 0);
+            Assert.True(entries[index].IsDisabled);
+            Set("_craftCursorIndex", index);
+            var text = (string)Call("SelectedPackRecipeDetails");
+            StringAssert.Contains(expected, text);
+            StringAssert.Contains("Bit B", text);
+            Assert.False(entries.Any(a => a?.RecipeId == "tinker:craft_sari_snake"));
+            Assert.AreEqual(access == "learned", Player.GetPart<BitLockerPart>()?.KnowsRecipe("craft_dagger") == true);
+        }
+
         [Test]
         public void TheGodRecipeBookListsTinkeringWithoutTeachingSchematics()
         {
