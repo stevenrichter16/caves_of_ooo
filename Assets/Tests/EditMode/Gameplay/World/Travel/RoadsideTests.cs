@@ -345,6 +345,155 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(board, Grant("Meal"));
         }
 
+        Entity StoredFlask(int amount)
+        {
+            var vessel = Supply("ClayFlask");
+            var water = vessel.GetPart<LiquidVesselPart>();
+            water.Volume = amount;
+            water.LiquidId = amount == 0 ? "" : "water";
+            return vessel;
+        }
+
+        [TestCase(1, 0)]
+        [TestCase(12, 1)]
+        public void OnePassingDrinkLeavesTheClayFlaskAndOnlyCostsOneMeasure(int amount, int fee)
+        {
+            Begin();
+            var vessel = StoredFlask(amount);
+            var flaskID = vessel.ID;
+            Assert.True(Worker.ApplyEffect(new ParchedEffect()));
+            Post(Player, box, "Water", fee);
+            Assert.AreSame(vessel, Grant("Water").Stock);
+            Resume();
+            Assert.AreEqual(flaskID, Grant("Water").Stock.ID);
+            Away();
+            TurnManager.Active.AdvanceClock(10);
+            Assert.AreEqual(1, Visitor.Purchases);
+            Assert.False(Worker.HasEffect<ParchedEffect>());
+            Assert.AreEqual(1 + fee, TradeSystem.GetDrams(Player));
+            Assert.AreEqual(8 - fee, TradeSystem.GetDrams(Worker));
+            Assert.Zero(Worker.GetPart<JourneyPart>().Cursor);
+            Assert.False(box.HasPart<RoadsideOfferPart>());
+            Resume();
+            var left = box.GetPart<ContainerPart>().Contents.Single();
+            Assert.AreEqual(flaskID, left.ID);
+            Assert.AreEqual(amount - 1, left.GetPart<LiquidVesselPart>().Volume);
+            Assert.AreEqual(amount == 1 ? "" : "water", left.GetPart<LiquidVesselPart>().LiquidId);
+            Assert.That(box.GetProperty("RoadsideReceipt"), Does.Contain("clay flask")
+                .And.Contain(fee == 0 ? "free" : "1 dram"));
+        }
+
+        [TestCase("empty")]
+        [TestCase("oil")]
+        [TestCase("brine")]
+        [TestCase("frozen")]
+        [TestCase("broken")]
+        [TestCase("owned")]
+        [TestCase("overfull")]
+        [TestCase("two reservoirs")]
+        public void APassingGuestOnlyGetsDrinkableWater(string scenario)
+        {
+            Begin();
+            var vessel = StoredFlask(12);
+            switch (scenario)
+            {
+                case "empty": WaterTransferActions.SetUnits(vessel, 0); break;
+                case "oil":
+                case "brine": vessel.GetPart<LiquidVesselPart>().LiquidId = scenario; break;
+                case "frozen": Assert.True(vessel.ApplyEffect(new FrozenEffect())); break;
+                case "broken": Assert.True(vessel.ApplyEffect(new BrokenEffect())); break;
+                case "owned": vessel.SetTag("Owned"); break;
+                case "overfull": vessel.GetPart<LiquidVesselPart>().Volume++; break;
+                case "two reservoirs": vessel.AddPart(new WaterskinPart { Charges = 1 }); break;
+            }
+            Assert.False(WorldInteractionSystem.GatherCellActions(box, Zone.GetEntityCell(box), Player)
+                .Any(a => a.Command?.StartsWith($"Roadside|{box.ID}|Water|") == true));
+        }
+
+        [TestCase("healthy")]
+        [TestCase("expired")]
+        [TestCase("withdrawn")]
+        [TestCase("replaced")]
+        [TestCase("liquid changed")]
+        public void ADrinkMustStillBeWantedAndAuthorized(string scenario)
+        {
+            Begin();
+            var vessel = StoredFlask(1);
+            Post(Player, box, "Water", 1);
+            var offer = Grant("Water");
+            if (scenario != "healthy") Assert.True(Worker.ApplyEffect(new ParchedEffect()));
+            switch (scenario)
+            {
+                case "withdrawn": Post(Player, box, "Water", -1); break;
+                case "expired": offer.Until = WorldClock.CurrentTick; break;
+                case "replaced":
+                    Assert.True(box.GetPart<ContainerPart>().RemoveItem(vessel));
+                    vessel = StoredFlask(1);
+                    break;
+                case "liquid changed":
+                    var tx = new InventoryTransaction();
+                    Assert.True(Visitor.TryStage(offer, tx));
+                    vessel.GetPart<LiquidVesselPart>().LiquidId = "oil";
+                    Assert.Throws<InvalidOperationException>(() => tx.Commit());
+                    tx.Rollback();
+                    break;
+            }
+            Assert.False(BusinessAction.Try(t => Visitor.TryStage(offer, t)));
+            Assert.AreEqual(scenario != "healthy", Worker.HasEffect<ParchedEffect>());
+            Assert.AreEqual(1, vessel.GetPart<LiquidVesselPart>().Volume);
+            Assert.AreEqual(scenario == "liquid changed" ? "oil" : "water", vessel.GetPart<LiquidVesselPart>().LiquidId);
+            Assert.AreEqual(1, TradeSystem.GetDrams(Player));
+            Assert.AreEqual(8, TradeSystem.GetDrams(Worker));
+            Assert.Zero(Visitor.Purchases);
+            Assert.IsNull(box.GetProperty("RoadsideReceipt"));
+        }
+
+        [Test]
+        public void EveryPriceSelectsTheDisplayedSupply(
+            [Values("dried meat", "wrapped field meal", "waterskin", "clay flask")] string name,
+            [Values(0, 1, 4)] int price)
+        {
+            Begin();
+            var supplies = new Dictionary<string, Entity>
+            {
+                ["dried meat"] = Supply("DriedMeat"),
+                ["wrapped field meal"] = Supply("FieldMeal"),
+                ["waterskin"] = Supply("Waterskin", 2),
+                ["clay flask"] = StoredFlask(12)
+            };
+            var row = WorldMenuLayout.Target(box, Zone.GetEntityCell(box), Player)
+                .Single(a => RoadsideActions.IsCommand(a.Command) && a.Display.Contains(name));
+            string fee = price == 0 ? "free" : price == 1 ? "1 dram" : "4 drams";
+            var option = row.WorldMenuOptions.Single(o => o.Label == fee);
+            Assert.True(InventorySystem.PerformAction(Player, box, option.Action.Command, Zone));
+            var actual = box.Parts.OfType<RoadsideOfferPart>().Single();
+            Assert.AreSame(supplies[name], actual.Stock);
+            Assert.AreEqual(price, actual.Fee);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void AHostChoosesWhichVesselToShare(bool skinFirst)
+        {
+            Begin();
+            var skin = skinFirst ? Supply("Waterskin", 2) : null;
+            var flask = StoredFlask(12);
+            skin ??= Supply("Waterskin", 2);
+            var cell = Zone.GetEntityCell(box);
+            var choices = WorldMenuLayout.Target(box, cell, Player)
+                .Where(a => a.Command?.StartsWith($"Roadside|{box.ID}|Water|offer|") == true).ToArray();
+            Assert.AreEqual(2, choices.Length);
+            var offer = choices.Single(o => o.Display.Contains("clay flask"));
+            var other = choices.Single(o => o.Display.Contains("waterskin"));
+            Assert.True(InventorySystem.PerformAction(Player, box, offer.WorldMenuOptions[0].Action.Command, Zone));
+            Assert.False(InventorySystem.PerformAction(Player, box, other.WorldMenuOptions[1].Action.Command, Zone));
+            Assert.AreSame(flask, Grant("Water").Stock);
+            Assert.True(Worker.ApplyEffect(new ParchedEffect()));
+            Assert.True(BusinessAction.Try(tx => Visitor.TryStage(Grant("Water"), tx)));
+            Assert.AreEqual(11, flask.GetPart<LiquidVesselPart>().Volume);
+            Assert.AreEqual(2, skin.GetPart<WaterskinPart>().Charges);
+        }
+
         [Test]
         public void MealOnlyDutyDeclinesAFreeDrinkEvenAfterStaging()
         {
@@ -542,6 +691,7 @@ namespace CavesOfOoo.Tests
         [TestCase("Meal", "DriedMeat", 1)]
         [TestCase("Meal", "FieldMeal", 1)]
         [TestCase("Water", "Waterskin", 1)]
+        [TestCase("Water", "ClayFlask", 1)]
         [TestCase("Dressing", "SoddenFieldDressing", 2)]
         [TestCase("Bed", null, 1)]
         public void FailedOuterPaymentReversesTheWholeService(string key, string material, int price)
@@ -552,7 +702,7 @@ namespace CavesOfOoo.Tests
             Worker.GetStat("Hitpoints").BaseValue = 30;
             Worker.ApplyEffect(new ParchedEffect());
             Worker.ApplyEffect(new BleedingEffect());
-            Entity stock = material == null ? null : Supply(material);
+            Entity stock = material == null ? null : material == "ClayFlask" ? StoredFlask(1) : Supply(material);
             Post(Player, box, key, price);
             var tx = new InventoryTransaction();
             var offer = Grant(key);
@@ -571,7 +721,12 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(0, Visitor.WakeTick);
             Assert.IsNull(box.GetProperty("RoadsideReceipt"));
             if (stock != null) Assert.AreSame(stock, offer.Stock);
-            if (key == "Water") Assert.AreEqual(1, stock.GetPart<WaterskinPart>().Charges);
+            if (material == "Waterskin") Assert.AreEqual(1, stock.GetPart<WaterskinPart>().Charges);
+            if (material == "ClayFlask")
+            {
+                Assert.AreEqual("water", stock.GetPart<LiquidVesselPart>().LiquidId);
+                Assert.AreEqual(1, stock.GetPart<LiquidVesselPart>().Volume);
+            }
             Assert.True(BusinessAction.Try(t => Visitor.TryStage(offer, t)));
             Assert.False(BusinessAction.Try(t => Visitor.TryStage(offer, t)));
             Assert.AreEqual(1 + price, TradeSystem.GetDrams(Player));
