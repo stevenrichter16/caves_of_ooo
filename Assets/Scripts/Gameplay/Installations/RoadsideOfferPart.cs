@@ -172,7 +172,8 @@ namespace CavesOfOoo.Core
                 string label = service.Label;
                 bool parcel = service is RoadMeal { Wrapped: true };
                 string name = parcel ? StorageLabels.WithMark(stock, InventoryPart.GetUnitDisplayName(stock)) : null;
-                if (parcel) label = name + " for an injured traveler";
+                // The selected hint still explains the injury. Leave room for a full mark and the price.
+                if (parcel) label = name;
                 else if (stock != null && service is RoadMeal) label += " (" + InventoryPart.GetUnitDisplayName(stock) + ")";
                 foreach (int fee in new[] { 0, service.Price, service.Price + 3 })
                 {
@@ -187,7 +188,7 @@ namespace CavesOfOoo.Core
                         && WorldClock.CurrentTick <= int.MaxValue - WorldClock.DayLengthTicks * 2;
                     yield return new RouteWorkMenu.Entry
                     {
-                        Actor = host, Zone = zone, Cell = at, Label = "offer roadside " + label + " · " + Price(fee),
+                        Actor = host, Zone = zone, Cell = at, Label = "offer roadside (" + Price(fee) + ") " + label,
                         Group = "Offer roadside",
                         Key = key + "offer|" + fee, Time = ActionTime.Free, Before = Available, After = Available,
                         Claims = new[] { stock, facility, secondary }.Where(e => e != null).ToArray(),
@@ -242,7 +243,7 @@ namespace CavesOfOoo.Core
         internal bool Wrapped { get; }
         internal RoadMeal(bool wrapped = false) => Wrapped = wrapped;
         public string Key => "Meal";
-        public string Label => "meal for an injured traveler";
+        public string Label => "meal for a hurt worker";
         public int Units => 1;
         public int Price => 1;
 
