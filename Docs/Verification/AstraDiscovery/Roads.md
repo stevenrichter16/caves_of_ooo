@@ -161,3 +161,15 @@ I loaded 23 checkpoints from the investigator’s own run with the game’s save
 * Tovan’s ten drams became 100 between the last step before entering Gantry and the next save, with a trader restock stamp of 12,660. The same thing happened to Mavis (4 to 100) and Dessa (8 to 100 before paying me). Ornett kept his 11 drams across a second entry to Sill. The market porters already had an exemption for paid work.
 
 [Verification and remaining limits](Checks.md#the-walk-between-towns).
+
+### Why the shop door stayed blocked
+
+In the 15,550 checkpoint I removed the bought panel in a disposable copy. At 15,559 Nell, the road porter, occupied (45,6). The other seven positions around the shopkeeper contained walls, an oil press with the strainer or a rack with the meat curer. Moving only Nell out of the way in the copy and then putting her back produced **no route, 647 steps, no route**. The same test at 39,559 had the same result. In a fresh world on the same seed without my journey, Nell was on the way to Gantry at that time on the first cycle, the room was clear and Dessa got a panel.
+
+Why had Nell stayed there? The saved schedule showed a missed Tally shipment at 7,600 and a missed Gantry shipment at 14,500, both for passage. The same person carries all three routes from Sill. The cells checked below come from advancing earlier checkpoints in memory. The player’s original steps between those checkpoints do not run in these copies.
+
+* From 6,280, the way to Tally still worked at 7,599. On the return a viper at (40,15) was in sight from **one** of 188 positions in the plan, (32,23) in Overworld.10.9.0. The carrier could physically step there. The work required a walk with no exposure. Turning south one step earlier gave a route of the same length with no exposure.
+* From 12,670 the Gantry trip had a much harder problem. Nerrel Reedfall stood at (42,2) on the street out of Sill. There were also threats in several zones, including a viper, sari-snakes and marlback scrabblers. A local change in Sill would not be enough.
+* From 15,600 the next Quillhold shipment was also blocked by the resident in Sill. Going east one step earlier and finishing the turn on the other side used the same number of steps. Both ways remain subject to movement checks.
+
+These results argue for allowing a diversion where one was already authorized and a corner can be turned safely. They also explain why a comparison with no visits by the investigator can overstate the reliability of road traffic.
