@@ -137,6 +137,19 @@ namespace CavesOfOoo.Core
         string IWorldAppointment.AppointmentID => "equipment." + Use;
         int IWorldAppointment.Due => NextTick;
 
+        // A field order needs the merchant at a specific post, even
+        // between visits. Recheck on waking and on restored seats.
+        internal static bool NeedsCounter(Entity merchant)
+        {
+            if (merchant?.HasPart<PaidCounterWorkPart>() != true || merchant.SpatialZone == null
+                || TurnManager.World is not { } world) return false;
+            foreach (var part in world.Parts)
+                if (part is EquipmentAppointmentPart visit && visit.Merchant == merchant
+                    && visit.NextTick >= 0 && visit.Customer?.SpatialZone == merchant.SpatialZone)
+                    return true;
+            return false;
+        }
+
         void IWorldAppointment.Review(int tick)
         {
             NextTick = tick <= int.MaxValue-WorldClock.DayLengthTicks ? tick+WorldClock.DayLengthTicks : -1;

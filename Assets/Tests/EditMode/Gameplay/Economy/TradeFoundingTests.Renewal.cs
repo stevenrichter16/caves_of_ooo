@@ -364,6 +364,55 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(zones, map.CachedZones.Count);
         }
 
+        sealed class SeatAtOnce : System.Random
+        {
+            public override int Next(int n) => 0;
+        }
+
+        [TestCase(true, true)]
+        [TestCase(true, false)]
+        [TestCase(false, true)]
+        [TestCase(false, false)]
+        public void AWaitingFieldOrderKeepsTheMerchantNearTheCustomer(bool hired, bool seated)
+        {
+            var room = new Zone("Overworld.7.8.0");
+            var shop = scope.Factory.CreateEntity("Merchant");
+            var buyer = FieldEquipmentOrderPart.Prepare(scope.Factory, 0, 1, 20);
+            var seat = scope.Factory.CreateEntity("Chair");
+            Assert.True(room.AddEntity(buyer, 9, 10));
+            Assert.True(room.AddEntity(shop, seated ? 22 : 10, 10));
+            Assert.True(room.AddEntity(seat, 22, 10));
+            TurnManager.World = world = new Entity { ID = "work" };
+            var service = new PaidCounterWorkPart { Use = TradeFounding.LampRefill, Customer = buyer, Tickets = 1, Fee = 20 };
+            shop.AddPart(service);
+            world.AddPart(new EquipmentAppointmentPart { Kind = FieldWorkKind.Refill,
+                Merchant = shop, Customer = buyer, Use = service.Use, NextTick = hired ? 11999 : -1 });
+            var brain = shop.GetPart<BrainPart>();
+            brain.CurrentZone = room;
+            brain.Staying = true;
+            brain.StartingCellX = 10;
+            brain.StartingCellY = 10;
+            brain.Rng = new SeatAtOnce();
+            brain.ClearGoals();
+            brain.PushGoal(new BoredGoal());
+            var chair = seat.GetPart<ChairPart>();
+            if (seated)
+            {
+                chair.Occupant = shop;
+                chair.Occupied = true;
+                Assert.True(shop.ApplyEffect(new SittingEffect(seat)));
+            }
+            brain.PeekGoal().TakeAction();
+            Assert.AreEqual(!hired, chair.Occupied);
+            if (seated && hired)
+            {
+                Assert.False(shop.HasEffect<SittingEffect>());
+                Assert.AreEqual(22, room.GetEntityCell(shop).X);
+                if (brain.PeekGoal() is BoredGoal) brain.PeekGoal().TakeAction();
+                Assert.IsInstanceOf<MoveToGoal>(brain.PeekGoal());
+            }
+        }
+
         [TestCase("equipment")]
         [TestCase("intake")]
         [TestCase("seller")]

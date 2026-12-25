@@ -214,7 +214,9 @@ namespace CavesOfOoo.Core
             int radius = ParentEntity.GetIntProperty(IdleFurnitureRadius);
             if (radius == 0 && ParentEntity.HasPart<TraderPart>() && MerchantStockService.ManagesStaples(ParentEntity))
                 radius = 2;
-            if (radius <= 0) return false;
+            if (EquipmentAppointmentPart.NeedsCounter(ParentEntity))
+                radius = 0;
+            else if (radius <= 0) return false;
             var cell = CurrentZone?.GetEntityCell(target);
             return cell != null && AIHelpers.ChebyshevDistance(ParentBrain.StartingCellX,
                 ParentBrain.StartingCellY, cell.X, cell.Y) > radius;
