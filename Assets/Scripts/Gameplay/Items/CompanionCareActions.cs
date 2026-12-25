@@ -297,6 +297,28 @@ namespace CavesOfOoo.Core
         internal static string WorkerMealDescription(Entity item) =>
             ReadPayload(item) is { Kind: "HealingMeal" } meal ? meal.Description : null;
 
+        // Only an explicit roadside offer can include the cook's parcel.
+        // Ordinary porter rations and pickup contracts remain healing-only.
+        internal static string RoadsideParcelHealing(Entity item) =>
+            ReadPayload(item) is { Kind: "FieldMeal" } meal && !item.HasPart<FoodPart>()
+                && item.Parts.Count(p => p is FieldMealPart) == 1 ? meal.Healing : null;
+
+        internal static bool StopOneParcelBleed(Entity worker, Entity parcel, InventoryTransaction tx)
+        {
+            var payload = ReadPayload(parcel);
+            if (payload?.Kind != "FieldMeal") return false;
+            var status = worker.GetPart<StatusEffectsPart>();
+            var bleed = status?.GetAllEffects().FirstOrDefault(e => Matches(e, payload));
+            if (bleed == null) return true;
+            if (status.ParentEntity != worker || bleed.Owner != worker) return false;
+            var change = new ChangeReceipt(worker, bleed, status);
+            tx.Do(null, change.Undo);
+            if (!status.RemoveEffectWithReceipt(bleed, change.Before, change.After)) return false;
+            tx.BeforeCommit(() => worker.GetPart<StatusEffectsPart>() == status
+                && !status.GetAllEffects().Contains(bleed));
+            return true;
+        }
+
         static Payload ReadPayload(Entity item)
         {
             if (item == null) return null;

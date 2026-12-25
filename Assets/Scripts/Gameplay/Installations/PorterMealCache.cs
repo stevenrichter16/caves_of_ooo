@@ -232,9 +232,11 @@ namespace CavesOfOoo.Core
             => BusinessAction.Try(tx => StageSupply(worker, employer, zone, box, item, permit, hp, allowed, tx));
 
         static bool StageSupply(Entity worker, Entity employer, Zone zone, Entity box, Entity item, Permit permit,
-            Stat hp, Func<bool> allowed, InventoryTransaction tx)
+            Stat hp, Func<bool> allowed, InventoryTransaction tx, bool roadsideParcel = false)
         {
-            string healing = CompanionCareActions.WorkerMealHealing(item);
+            string Healing() => roadsideParcel ? CompanionCareActions.RoadsideParcelHealing(item)
+                : CompanionCareActions.WorkerMealHealing(item);
+            string healing = Healing();
             if (hp == null || hp.Value <= 0 || (!permit.Dressing && healing == null)) return false;
             int seed = JourneyEnvironment.Seed(WorldLocationContext.For(zone)?.WorldSeed ?? 0, box.GetIntProperty(RevisionKey),
                 (permit.Duty ?? permit.Purchase ?? worker.ID) + "/" + permit.Item);
@@ -242,7 +244,7 @@ namespace CavesOfOoo.Core
             if (!permit.Dressing && increase <= 0) return false;
             string treated = null;
             bool SameSupply() => permit.Dressing ? SoddenPreparationRules.Dressing(item)
-                : CompanionCareActions.WorkerMealHealing(item) == healing;
+                : Healing() == healing;
             string prior = box.GetProperty(PermitKey);
             int before = hp.BaseValue;
             int beforeVisible = hp.Value;
@@ -263,6 +265,7 @@ namespace CavesOfOoo.Core
             else
             {
                 if (!Spend()) return false;
+                if (roadsideParcel && !CompanionCareActions.StopOneParcelBleed(worker, item, tx)) return false;
                 tx.ApplyAtCommit(() => hp.BaseValue = before + increase, () => hp.BaseValue = before);
             }
             tx.BeforeCommit(InPlace);

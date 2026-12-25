@@ -99,6 +99,8 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains("Share", hint);
             StringAssert.Contains("3d4", hint);
             StringAssert.Contains("one ordinary bleed", hint);
+            StringAssert.Contains("camp box", hint);
+            StringAssert.Contains("injured passerby", hint);
             StringAssert.Contains("no prepared-meal bonus", hint);
             StringAssert.Contains("Self-use", hint);
             StringAssert.DoesNotContain("throw", hint.ToLowerInvariant());

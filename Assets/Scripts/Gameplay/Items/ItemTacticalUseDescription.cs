@@ -32,7 +32,7 @@ namespace CavesOfOoo.Core
                 case "CookedMeat": case "ToastedEmberwheat": case "RoastedMushroom": case "RoastedHearthbulb": case "RoastedStarapple":
                     use = "Share this meal with an adjacent companion. Its preparation replaces their previous meal and expires on their turns. Resistance does not grant immunity or prevent freezing."; break;
                 case "FieldMeal":
-                    use = "Share with an injured or bleeding adjacent companion: heal 3d4 HP and stop one ordinary bleed. This meal grants no prepared-meal bonus."; break;
+                    return Hint("Share with a willing adjacent companion who is hurt or bleeding. One meal and one action heal 3d4 HP and stop one ordinary bleed. Self-use works the same way, with no prepared-meal bonus. You can offer one from a camp box to an injured passerby.");
                 case "FireMoss":
                     return Hint("Spend one dry moss to light a fueled torch or camp hearth through its light row when no flame or usable flint is available. Feed the hearth first; moss supplies no ongoing fuel. You can also kindle nearby dry fuel that this small dose can ignite, or an oil film. Bare stone supplies no fuel. Fire can spread and hurt anyone.");
                 case "FrostLichen":

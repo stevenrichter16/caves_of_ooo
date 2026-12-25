@@ -120,6 +120,18 @@ namespace CavesOfOoo.Core
 
         static string Price(int fee) => fee == 0 ? "free" : fee == 1 ? "1 dram" : fee + " drams";
 
+        // The owner may choose an ordinary serving or a wrapped field meal.
+        // They occupy the same public meal slot, with one withdrawal action.
+        static IEnumerable<IRoadsideOffer> MenuServices(Entity box)
+        {
+            foreach (var service in Services)
+            {
+                yield return service;
+                if (service is RoadMeal && !box.Parts.Any(p => p is RoadsideOfferPart offer && offer.Service == service.Key))
+                    yield return RoadMeal.Parcel;
+            }
+        }
+
         internal static IEnumerable<RouteWorkMenu.Entry> Choices(Entity host, Entity box, Zone zone)
         {
             if (!Manage(host, box, zone)) yield break;
@@ -129,7 +141,7 @@ namespace CavesOfOoo.Core
             bool Ready() => Manage(host, box, zone) && zone.GetEntityCell(box) == at
                 && box.GetPart<PackableFixturePart>()?.PlacementSerial == placement
                 && box.GetPart<InstallationMarkerPart>()?.Revision == revision;
-            foreach (var service in Services)
+            foreach (var service in MenuServices(box))
             {
                 var existing = box.Parts.OfType<RoadsideOfferPart>().FirstOrDefault(p => p.Service == service.Key);
                 string key = Prefix + box.ID + "|" + service.Key + "|";
@@ -158,12 +170,16 @@ namespace CavesOfOoo.Core
                 int guard = facility?.GetPart<FieldSiteDefensePart>()?.AssignmentSerial ?? 0;
                 var secondary = service is RoadsideWorkshop ? RoadsideWorkshop.Supply(box, "KnotflaxCord") : null;
                 string label = service.Label;
-                if (stock != null && service is RoadMeal) label += " (" + InventoryPart.GetUnitDisplayName(stock) + ")";
+                bool parcel = service is RoadMeal { Wrapped: true };
+                string name = parcel ? StorageLabels.WithMark(stock, InventoryPart.GetUnitDisplayName(stock)) : null;
+                if (parcel) label = name + " for an injured traveler";
+                else if (stock != null && service is RoadMeal) label += " (" + InventoryPart.GetUnitDisplayName(stock) + ")";
                 foreach (int fee in new[] { 0, service.Price, service.Price + 3 })
                 {
                     bool Available() => Ready() && box.GetPart<ContainerPart>() is { IsLocked: false, AllowsCleanAccess: true }
                         && !box.Parts.Any(p => p is RoadsideOfferPart prior && prior.Service == service.Key)
                         && service.Offer(host, box, zone, out var item, out var place) && item == stock && place == facility
+                        && (!parcel || name == StorageLabels.WithMark(stock, InventoryPart.GetUnitDisplayName(stock)))
                         && (secondary == null || RoadsideWorkshop.Supply(box, "KnotflaxCord") == secondary)
                         && (facility?.GetPart<PackableFixturePart>()?.PlacementSerial ?? 0) == serial
                         && (facility?.GetPart<InstallationMarkerPart>()?.Revision ?? 0) == record
@@ -175,7 +191,9 @@ namespace CavesOfOoo.Core
                         Group = "Offer roadside",
                         Key = key + "offer|" + fee, Time = ActionTime.Free, Before = Available, After = Available,
                         Claims = new[] { stock, facility, secondary }.Where(e => e != null).ToArray(),
-                        Hint = service is RoadMeal
+                        Hint = parcel
+                            ? "One injured worker passing beside this box within two days can heal 3d4 HP and stop one ordinary bleed. Their route stays the same."
+                            : service is RoadMeal
                             ? "One meal within two days. An injured worker must pass beside this box. The offer won't change their route."
                             : "One use by a passing worker within two days. Only the named service is offered.",
                         Apply = tx =>
@@ -220,6 +238,9 @@ namespace CavesOfOoo.Core
 
     internal sealed class RoadMeal : IRoadsideService
     {
+        internal static readonly RoadMeal Parcel = new RoadMeal(wrapped: true);
+        internal bool Wrapped { get; }
+        internal RoadMeal(bool wrapped = false) => Wrapped = wrapped;
         public string Key => "Meal";
         public string Label => "meal for an injured traveler";
         public int Units => 1;
@@ -228,7 +249,8 @@ namespace CavesOfOoo.Core
         public bool Offer(Entity host, Entity box, Zone zone, out Entity stock, out Entity facility)
         {
             facility = null;
-            stock = box.GetPart<ContainerPart>().Contents.FirstOrDefault(item => PorterMealCache.PublicMeal(item, box));
+            stock = box.GetPart<ContainerPart>().Contents.FirstOrDefault(item =>
+                (item?.BlueprintName == "FieldMeal") == Wrapped && PorterMealCache.PublicMeal(item, box));
             return stock != null;
         }
 
@@ -245,7 +267,8 @@ namespace CavesOfOoo.Core
     {
         // The named-guest grant takes precedence. Public use must never clear it.
         internal static bool PublicMeal(Entity item, Entity box) =>
-            Read(box) == null && !box.HasPart<TravelMealGrantPart>() && AvailableFood(item, box);
+            Read(box) == null && !box.HasPart<TravelMealGrantPart>() && StoredSupply(item, box)
+            && (CompanionCareActions.WorkerMealHealing(item) != null || CompanionCareActions.RoadsideParcelHealing(item) != null);
 
         internal static bool StagePublicMeal(Entity worker, RoadsideOfferPart offer, Func<bool> current, InventoryTransaction tx)
         {
@@ -258,7 +281,9 @@ namespace CavesOfOoo.Core
             permit.WorkerName = worker.GetDisplayName();
             permit.Duty = worker.GetPart<JourneyPart>().WorkID;
             permit.Fee = offer.Fee;
-            if (!StageSupply(worker, offer.Host, zone, box, item, permit, hp, current, tx)) return false;
+            bool parcel = item.BlueprintName == "FieldMeal";
+            if (parcel) permit.ItemName = Named(item);
+            if (!StageSupply(worker, offer.Host, zone, box, item, permit, hp, current, tx, roadsideParcel: parcel)) return false;
             tx.AfterCommit(() => RoadWearPart.Meal(worker, permit.Duty));
             return true;
         }
