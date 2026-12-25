@@ -254,7 +254,9 @@ namespace CavesOfOoo.Tests
             plume.FireEventAndRelease(e);
             Assert.AreEqual(hp, actor.GetStatValue("Hitpoints")); Assert.AreEqual(tick, turns.TickCount);
         }
-        [TestCase(16799, true)] [TestCase(16800, false)] [TestCase(16801, false)]
+        private const int TwoWeeks = 14 * WorldClock.DayLengthTicks;
+        [TestCase(16800, true)] // Still scented at the old two-week boundary.
+        [TestCase(TwoWeeks - 1, true)] [TestCase(TwoWeeks, false)] [TestCase(TwoWeeks + 1, false)]
         public void Adversarial_PatchBloomRecognitionExpiresAfterTwoWorldWeeks(int elapsed, bool scented)
         {
             Assert.IsTrue(ConversationPredicates.IsRegistered("IfFoundingBloom"));
