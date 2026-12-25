@@ -311,3 +311,19 @@ The revised direct hit and the fatal secondary hit each finish the encounter onc
 Removal exposed two dependencies on the old location. A neighboring heat probe stayed at 20 degrees instead of 27.5 after Kindle. The second of two contacts in one cell missed its heat when the first died. Remember the impact square and each cell's original contacts, excluding new drops. For Ice Lance the first water test omitted the tile reaction catalog. With the catalog loaded, restoring just the old Ice Lance code again left the water liquid under the removed scorpion. The revised lance left ice. These are tests using the game's spell events and world rules. D's own history stays on its earlier build.
 
 All **501 distinct cases in 21 fixtures** passed, exit 0. All 136 changed Assets matched. XML SHA-256 `059ba39f80114a3422b231fdd9d2276f0169a0d177bb2c107d51aa2c96d6917e`.
+
+### Books in the walking lane · [999cf672e](https://github.com/stevenrichter16/caves_of_ooo/commit/999cf672ef1fd3c83754b9b81c443acaa15ece16)
+
+C 10359 called the spill an accident. Investigator 33 also hit a chest while traveling. C could see the end of a burst but could not see the intermediate hits in time to change the remaining taps. Even the first individual step at the stocked village chest took it from 14 HP to 13 in the original input tests. That happened in the starting village, a different village and the dark.
+
+**Decision for review.** Walking into ordinary chests to strike them is an existing control. A newly generated village book chest now carries its own marker and a visible name. Walking into that fixture keeps the turn, the contents and the chest. A visible blocker explains C once. An unseen one stays unnamed. The real C and Look menus each default to Open and retain deliberate Break. An ordinary chest given exactly that name and those books still takes damage. No changed permissions for a chest in a previously generated village, no retroactive identification by contents and no new immunity to spells or fire.
+
+All **249 distinct cases in 13 fixtures** passed, exit 0. All 138 changed Assets matched. XML SHA-256 `ad425905a2af149123263ad47ddafc7fb60fff28902de8ab39c605cad6ba14bb`.
+
+### One slot, three coins · [b36cf4e09](https://github.com/stevenrichter16/caves_of_ooo/commit/b36cf4e097753ac0085f9045a2cdbba67b272327)
+
+Investigator 57–86 encountered “the Maren’s account box” and “the Senna’s satchel”. The messages were combining a fixed article with a complete name. A box with three coins in one stack and a second closed box reported “2 item(s)”. Both observations were reproducible. The ordinary single apple also produced “1 item(s)”.
+
+Opening, locking, unlocking, deposit and taking now follow the article convention in Look. On opening, count the stack of three as three things and the closed box as one. No count from inside that box is included. The picker still shows the number of occupied places, now labeled as slots. A refusal remains a refusal, unseen NPCs stay quiet, and a deposit that fills a slot still fits the same number of things.
+
+All **428 distinct cases in 20 fixtures** passed, exit 0. All 144 changed Assets matched. XML SHA-256 `e051246e42fa815d74d88aa8619eb56777aaeed251dd8b6739576653cc1e00a6`. The tests check the actual lock, inventory events and log. The picker label still needs a visual check.
