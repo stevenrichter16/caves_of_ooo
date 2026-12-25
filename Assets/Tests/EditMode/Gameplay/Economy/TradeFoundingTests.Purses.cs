@@ -8,6 +8,39 @@ namespace CavesOfOoo.Tests
     public sealed partial class TradeFoundingTests
     {
         [Test]
+        public void ArrivingAtHomeOrOnTheRoadDoesNotFundAnotherPersonsErrand()
+        {
+            Open(64, true, 50, true, renewable: true, visitors: true);
+            Assert.AreEqual(6, Callers().Distinct().Count());
+            var away = player.SpatialZone;
+            var original = Callers().ToDictionary(e => e.ID, TradeSystem.GetDrams);
+            void Enter(Entity resident)
+            {
+                Meet(resident);
+                var pack = resident.GetPart<InventoryPart>();
+                var goods = pack.Objects.Select(i => (i, BarterDeal.Units(i))).ToList();
+                EconomyUpkeep.OnZoneEntered(player, resident.SpatialZone, clock.TickCount);
+                CollectionAssert.AreEquivalent(goods, pack.Objects.Select(i => (i, BarterDeal.Units(i))));
+                Assert.AreEqual(original[resident.ID], TradeSystem.GetDrams(resident), resident.GetDisplayName());
+                Assert.False(resident.IntProperties.ContainsKey(TraderRestockSystem.LastRestockProp));
+            }
+            foreach (var resident in Callers().ToList()) Enter(resident);
+            LeaveVisitor(away);
+
+            var caller = Caller(TradeFounding.IntakeRoad);
+            var traveler = caller.ParentEntity;
+            TradeSystem.SetDrams(traveler, 0);
+            original[traveler.ID] = 0;
+            clock.AdvanceClock(Departure(traveler));
+            for (int i = 0; i < 35 && traveler.SpatialZone.ZoneID == caller.Home; i++) clock.AdvanceClock(50);
+            Assert.AreNotEqual(caller.Home, traveler.SpatialZone.ZoneID);
+            Assert.AreNotEqual(caller.Destination, traveler.SpatialZone.ZoneID);
+            Enter(traveler);
+            Reload();
+            Enter(Caller(TradeFounding.IntakeRoad).ParentEntity);
+        }
+
+        [Test]
         public void RoadPursesStayFiniteAcrossPaymentsRestockAndContinue()
         {
             Open(64, networkRounds: 2, watches: true);

@@ -89,6 +89,9 @@ namespace CavesOfOoo.Core
             for (int i = 0; i < creatures.Count; i++)
             {
                 var e = creatures[i];
+                // An errand has a personal budget even when its owner
+                // can use the trade screen. Visiting must not refill it.
+                if (e.HasPart<RoadTravelerPart>()) continue;
                 string faction;
                 // Authored non-village merchants seed their purse and stock
                 // through TraderPart too. Preserve legacy Villagers, while a
