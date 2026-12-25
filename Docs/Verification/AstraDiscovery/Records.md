@@ -8,6 +8,7 @@ Every row is one closed game process. An in-progress session stays off this tabl
 | A · 2 | [6f9349af2](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8) | 04:16:37 | 01:57:38 | 1,990 | 1,653 | 8,899 | 3,514 | 27 | 2,002 | 8,411 | 8,911 | Matched |
 | A · 3 | [6f9349af2](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8) | 02:21:03 | 00:59:30 | 1,016 | 842 | 4,695 | 1,975 | 21 | 1,020 | 4,432 | 4,700 | Matched |
 | A · 4 | [6f9349af2](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8) | 02:49:03 | 01:16:23 | 1,235 | 1,030 | 5,600 | 1,931 | 45 | 1,240 | 5,311 | 5,605 | Matched |
+| A · 5 | [6f9349af2](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8) | 02:48:52 | 01:18:09 | 1,380 | 1,138 | 6,373 | 2,342 | 18 | 1,390 | 6,046 | 6,383 | Matched |
 | B · 1 | [6f9349af2](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8) | 03:29:19 | 01:37:08 | 1,926 | 1,535 | 8,102 | 3,059 | 22 | 1,934 | 7,495 | 8,107 | Matched |
 | C · 1 | [9bcd48563](https://github.com/stevenrichter16/caves_of_ooo/commit/9bcd48563b042677e6f7131478a821fce69890f8) | 04:32:10 | 02:02:35 | 2,409 | 1,985 | 10,501 | 4,245 | 32 | 2,440 | 9,919 | 10,519 | Matched |
 | D · 1 | [6ccaff529](https://github.com/stevenrichter16/caves_of_ooo/commit/6ccaff529eeace03e6b56210526cff11b72a038a) | 04:25:37 | 01:59:24 | 2,460 | 1,992 | 9,907 | 3,300 | 28 | 2,477 | 9,152 | 9,923 | Matched |
@@ -39,6 +40,12 @@ Saved at Quiet’s Door, frame 4699, tick 121920 at (28,6). The save matched shu
 45 zones, one break and 11 repeat views. From 10,122.299 seconds of client activity, 4,583.102 counted toward the estimate. Short intervals carrying notes took 470.233 seconds and service took 2,952.472. No interval to the next key request exceeded a minute. Across four segments A issued 29,209 taps in an estimated 6 hours, 24 minutes and 54 seconds.
 
 Saved at the Felling Site, frame 5604, tick 142270 at (40,18). The save matched shutdown. Continue in the fifth process matched all 14 fields on the first game view at frame 2.
+
+## A · Fifth segment, 25 December
+
+18 zones, one break and 20 repeat views. From 10,107.865 seconds of client activity, 4,689.718 counted toward the estimate. Short intervals carrying notes took 479.944 seconds and service took 3,310.548. No interval to the next key request exceeded a minute. Through five segments of the same character, 35,582 taps advanced time on 13,773 occasions in an estimated 7 hours, 43 minutes and 4 seconds.
+
+Saved at dawn in Brinna’s Haven, frame 6382, tick 168000. The save matched shutdown. The first game view of the sixth segment, frame 2, matched all 14 fields on Continue.
 
 ## B · 24 December
 

@@ -372,6 +372,56 @@ A went back to the picture of a name token from the previous visit (second segme
 
 The arrangement at 5584 had a center. The action menu there showed a battleaxe marked **Seven friends one axe** (5591). The seventh bone read **VII No We hear you** (5598). The earlier blank book, **For your words if any**, was still there (5601). A saved on the site. The player's answer to the story was visible in the ordinary item menus. A still wanted the four names and the page about a new Tree. That is good evidence of a project the player chose and sustained. It leaves open whether a special effect from the bath would have helped.
 
+### A fifth session · what a promise costs
+
+The first thing A wanted from the trip to Quillhold was a lead on starting a new Tree. On the way A used memory bath on a contract with a clause scraped away several editions ago (109–116), then on the Root itself (159). Both could take the liquid. A found no missing words or new response.
+
+Hollin offered to let A carry a memory marble (288). A saw a possible use for it in preserving a future. The journal recorded an undertaking to seal the world (290–295). A went straight back and refused (299). The marble stayed with A. On two nearby shelves in the archive A left the marble marked **Keep the World open** and a piece of tepuibone marked **May a new Tree grow** (397, 401). The game let the player take back a promise and still do something with the object. The moment of making the promise was the hard part to read.
+
+East of town a drover had a story about boots going missing. A found a magpie on the bedroll, wondered whether it liked shiny things and offered a spare iron key (1142, 1243, 1257–1283). The bird stayed put. A later left grain for another bird near home. The key was an experiment. Grain for the magpie and berries for injured travelers were gifts of uncertain fate. The investigator [tested the bird separately](Checks.md).
+
+### Enough water for a crop far from home
+
+At 1778 A finally recognized the yellow crop that had been missing from a plan made hours earlier at Posy. The ripe pitchpod said 48 moist rounds, two resin and a seed. It suggested a burning coating. A’s note already proposed raising these with Conjure Rain at home. The newly planted bed named the spell later (1799). The reading followed an earlier experiment with thrown water, Jet Blast and rain on marlroot in the fourth segment (423–434).
+
+The first shower left 39 rounds covered of 47 still to go (1822). After the second, moisture would last through the 34 remaining rounds (1857). A viper made sleeping there difficult. A left a marked dagger warning of pitchpods and a viper, harvested the crop, tried to recruit the viper and found standing with wild beasts at −200 (1966–2029). Another sowing with 39 of 43 rounds covered got more rain. A left with two seeds and eight resin (2039–2062). By 2150 A had a working rule for this crop, two showers with eight other turns in between. Enough time between top-ups matters.
+
+A grew the crop again at home, left enough water to go exploring and later had 12 resin (2873, 3158–3255). At Posy, A used lacquer on boots, cloak and gloves (3319–3335). The gloves continued to protect a character with neither arm. At the rig much later A used homegrown resin as fuel. This is a particularly good case of remembering a rule, checking a quantity and making something else possible with it. The growth display did real work. The game did not direct A to link that first root to a clay business. No single shower establishes the cause of every round of growth in changing weather.
+
+### A blade for Willow
+
+A tried breaking a panacea by a severed arm at home, standing inside the spill. The game counted one target. Neither arm grew back (2873–2893). At the forge, A had a different idea for the man who had refused the axe. What if an axe could mend the person struck, or at least protect them against the next blow? A tried a Stoneskin and Mending quench. The weapon reported a 40% chance of granting Stoneskin for 30 turns. A saw no promise of immediate healing and marked it **Stay the next blow** (3535–3596). Later A used the hatchet to get timber. We have no test of the proposed rescue by axe.
+
+At the wayhouse A found the key marked **Willow likes dried meat**, recruited the dog again and shared cooked meat. The pack listing still showed a short sword in the left hand, a willow haft and dried meat (3629–3661). At 3714–3717 the dog equipped a frost-quenched willow-hafted serrated steel blade in the right hand. A separate willow haft was still in the pack. These screens support recognition by possessions. They cannot establish individual object identity on their own.
+
+### Peaceful toward whom?
+
+Vellin the innkeeper attacked a sari-snake A had made peaceful. A followed, cast Calm on the innkeeper and healed the snake from two to 14 HP (3993–4024). A subsequent bite broke Vellin's Calm. The player saw the result of the exchange. Frame 4033, captured between consecutive inputs, gives the investigator evidence about timing that the burst did not give A. “Peaceful” and safety for the other person were two different propositions.
+
+A threw two tonics, saw Vellin down to four HP and killed the snake A had just saved (4036–4063). A used a last healing tonic, made Stoneskin and Mending and broke the flask over both of them. By 4168 Vellin had 11 HP and the bleeding was over. HP recovery can buy time for a bleed to end on its own. At 4397 A left an apology on a grimoire where the snake had died.
+
+A repaired Sella’s bench with boat timber, planted sumpsieve and brought the pads back for two dressings (4565–4718). A read the item advice to mean the patient would have to join the party. Later, with a merchant fighting another snake, A considered recruitment both for care and to keep the merchant from attacking. Willow was taking up the space. The splash reached all three and the merchant killed the snake (4806–4862).
+
+There is a real [civilian aid action](https://github.com/stevenrichter16/caves_of_ooo/blob/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8/Assets/Scripts/Gameplay/Exploration/SecondExplorationServices.cs#L492-L649) with its own conditions. The [item hint](https://github.com/stevenrichter16/caves_of_ooo/blob/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8/Assets/Scripts/Gameplay/Items/ItemTacticalUseDescription.cs#L70-L73) describes only the party restriction. A was right to take the line seriously. We have no evidence that this particular merchant was an eligible patient at the time or that treating the merchant would have saved the snake.
+
+### Clay for a rig that no longer needs it
+
+At the abandoned works Ressa wanted fire clay. A discovered a rig needing two, a field case with a camp still, and a recipe needing eight measures of bog mire from a single flask (5058–5158). The clay flask holds 12 and costs two fire clay at a forge. A knew where to find four clay. At 5230 A had set a pickup plan for a camp box. There was a free loading spot. The menu also offered to require a guard. A plan establishes where a pickup can happen. No one had yet booked this load.
+
+A retrieved four clay, spent two on the rig and two making the flask (5259, 5389–5416). A even made a mallet from parts in the old locker, returned it marked **Ressa Cut Stack Dry Burn**, then filled the flask (5488–5617). Three homegrown resin went into the fire. The still used eight measures, left four and put the first fire clay straight into the linked box (5649–5653). A wondered if Ressa would come.
+
+The offer was gone. A identified two possibilities, the repair or Ressa’s empty purse. A spent 21 drams buying her dagger and checked again. No offer. A returned to the working rig and concluded the demand was gone (5666–5680). The [actual test](https://github.com/stevenrichter16/caves_of_ooo/blob/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8/Assets/Scripts/Gameplay/World/PeatWorksClayOrderPart.cs#L245-L264) includes the cutter's [connection to the broken rig](https://github.com/stevenrichter16/caves_of_ooo/blob/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8/Assets/Scripts/Gameplay/World/PeatWorksCutterSite.cs#L70-L91). A had solved the problem directly. A few words of acknowledgment there would teach more about the market than extra instructions on the box.
+
+### From Brinna for Brinna
+
+At the East Cut A tried Drench, a tonic and rain to save bandfrogs from mire. The tonic restored eight and five HP, a third frog died and the count went to one of three (5698–5739). A also bumped one and saw skin sear (5742). A wanted to lead the survivor away. It fled back into the mire and the job completed (5757–5776). This was an effort to save the animals. The count alone could easily be mistaken for a successful hunt. A calmed another frog later (5870).
+
+A found a sealed consignment before meeting Perret and noticed a bonus for leaving two peat banks intact. A delivered it with both intact for 15 drams (5848–5852, 5970–5976). The bank A later broke entering water in Sumphold was elsewhere (6199). A also drank for strength, put a shoulder to the bar and helped free the miller’s daughter (5991–6013). The villager pressed a purse into the player's hand. The shoulder was real and the hand long gone.
+
+At 6141, before A reported to Brinna Rillpost, Dovrin Mosswick said the spades were back at work and the cutters had dry bricks to sell. A collected 15 drams and 50 XP for the East Cut, saw two bricks on offer, and bought both for eight drams (6210–6227). The [local condition](https://github.com/stevenrichter16/caves_of_ooo/blob/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8/Assets/Resources/Content/Data/PlaceConditions.json#L286-L303) ties the remark to a first lot of two and a price factor of 0.97. The observed price alone cannot resolve a three percent difference.
+
+A wanted one for a future fire and one in memory of Brinna Mosswick. At 6348 a single dry peat brick marked **From Brinna for Brinna** sat in the camp box at Brinna’s Haven. The game connected a changed workplace, a rumor and something for sale. The person who decided what it was worth remembering was the player.
+
 ## B · An invitation to understand the world
 
 ### 24 December · The well, water and fire

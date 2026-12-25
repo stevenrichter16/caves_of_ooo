@@ -32,6 +32,8 @@ These are cases. A player can be prompted by the game, rediscover a clue, misrea
 
 **A reason to go to another town.** A planned to brew two portions of ward oil. Issen wanted less for the finished oil than for the salt. A [bought one and brewed another](Histories.md#buying-one-and-brewing-another), then took all three portions to the elder at Quiet’s Door. The same adventurer found [a new use for Brinna’s blade](Histories.md#what-survived-the-loss-of-a-hand).
 
+**Learning more than a recipe.** A recognized [a new crop](Histories.md#enough-water-for-a-crop-far-from-home), predicted what rain would do and timed a second shower to cover the remaining growth. Resin from the home garden supplied [a camp still](Histories.md#clay-for-a-rig-that-no-longer-needs-it). The buyer had stopped asking for clay because A had already fixed the rig. A rumor about spades turning again preceded [a different purchase](Histories.md#from-brinna-for-brinna), a small piece of peat that A took home for a memorial.
+
 ## Games
 
 | Use | Exact game source |
