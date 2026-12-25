@@ -417,3 +417,30 @@ Before the change, [the fire on sheet ice](Histories.md#a-cooking-fire-on-sheet-
 I first checked the final log line and found magic practice there. Checking the contact across the action's log along with the real temperature showed six failures in nine cases. All nine passed after the change. Kindle can now reach a finite campfire immediately above otherwise inert ground. The first cell still wins. On a square by itself the same sheet of ice still takes the bolt. This change does not implement ice melting.
 
 **560 distinct checks in 14 fixtures passed.** Included zero and full fuel, both orders, the formatted aim, a hidden fire, a new creature after aiming, a wall, exposed brine, flammable tar, peat, Arc Bolt and upper-level and multi-cell coverage. Exit 0. All 185 changed Assets matched. XML SHA-256 `e04c00718cf40861a2f0563428f56620a46fc34b9b6f48ed3694fb7b95a4932e`.
+
+### Leaving a campsite · [fde4507b6](https://github.com/stevenrichter16/caves_of_ooo/commit/fde4507b656eed2b42a10f8a7deb00f28c581e3d)
+
+[A wanted to take back a fire](Histories.md#what-to-give-freely). Free to build meant no materials. It still cost time. The field fire had no corresponding action for removing it. Ten of thirteen initial cases failed on the missing option. One early iteration also omitted the menu row. Later I fixed the test for burning by using the entity's effect entry point. A charge test failed on the material rule. I checked that the real wooden fire refuses charge, then used a conductive variant to exercise the refusal to clear an electrified fire.
+
+The player can clear an empty field fire when it has come to ambient temperature. No fuel, no light and no burning, freezing or live charge. Public cooking sources and portable hearths don't qualify. Nothing is refunded. Selecting clear through Interact advanced the clock by the same interval as building. Using that same offer on another fire cost nothing and left it standing. Other cases cover an item saved and restored, a change of position, refusal by the surrounding action, fuel added in a callback and the original ice left below the player. This is an input-handler check in Unity. The explorer kept the original game.
+
+**1,090 distinct cases in 11 fixtures passed.** All 187 changed Assets matched. Exit 0. XML SHA-256 `99c20ca9936c33991b6943483f822450eeccb830e2926ea94f8aa19956c4e28e`.
+
+### Marks in two different hands · [1399cb85d](https://github.com/stevenrichter16/caves_of_ooo/commit/1399cb85d40384777cd374dcd362467f2ed4c9c9) and [7d19705f2](https://github.com/stevenrichter16/caves_of_ooo/commit/7d19705f2b9bb14a4c370ec2e2d55f00253d8b98)
+
+[A's gift](Histories.md#what-to-give-freely) and [D's sword](Histories.md#what-became-of-the-bear) still had their marks. Two readers left them off. All nine initial cases failed on those omissions. For the two-club control I had to mark the first club before supplying a second one, or they stacked.
+
+- In the game input test A's route through the label editor, Drop, Interact and Examine now reads the inscription beside the compost row. A color on its own also survives. The short glance stays short. Neither a hidden occupant nor a filled vial's contents are made public by adding a mark. Controls include a replacement, a move and an invalid label.
+- The companion report uses the mark on a transferable item, including when equipped. We can tell apart the two clubs through loan, equipment and return. A last-second change to a name cancels an out-of-date report. Other shop stock stays private. No item or combat properties change.
+
+**457 distinct cases in 17 fixtures passed.** All 190 changed Assets matched. Exit 0. XML SHA-256 `761480c355bf6711c9c222950e33c575bdb76f1f0ef606f2e5653ed8c4d57877`.
+
+### Which hit spends the bonus? · [eab4098af](https://github.com/stevenrichter16/caves_of_ooo/commit/eab4098af36c59c0ab309fd1cc89c27a1dd8359d)
+
+[D asked the question twice](Histories.md#a-circuit-in-the-bog). The first attempt is a good control for the later bear fight. The player spent 7 HP. In the command check the +14 survived Ground Surge across a real copper pipe. The next Arc Bolt hurt the peat bog and spent the bonus. There was no case for a balance change.
+
+Seven of eight initial tests failed. A pipe and a surviving destructible both produced the diagnostic that all targets had died. The log counted a hidden target. Even a completely immune creature got the same “leaving 1 crackling” as the susceptible one. Those two casts used the same successful random roll. On the resistant creature the damage was zero and the effect was refused.
+
+The revised log distinguishes passing over terrain from a direct hit using the same condition that spends Ley Tap. A fully resisted direct hit still counts. The summary only reports observed contacts and accepted charges. The mixed case crosses a pipe and two bodies. The visible body and the unseen one both receive charge. Only one appears in the count. Hiding the caster also suppresses the summary. The diagnostic for a line of dead creatures no longer describes intact scenery. Other attacks and their own messages are outside this check.
+
+**378 distinct cases in 15 fixtures passed.** All 195 changed Assets matched. Exit 0. XML SHA-256 `3498dba36d42a9dfce8ff56d10fc12ecf204515b0ac2e2a068e0f1ae666a8c38`.

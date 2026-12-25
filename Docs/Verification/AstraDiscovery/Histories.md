@@ -162,6 +162,26 @@ Edden Brack wanted Hesta told that he was safe. Only that. When A met him during
 
 Nearby, A investigated Nemm’s watch bell. Examining the rescue cord and the workbench at 5842–5846 brought up two instructions for the developer. A spotted both. The separate inspection of the cord still told A enough about the sound to choose a material. At 5903 one fire clay left the pack. The low note reached the two watchkeepers (5904). We have evidence of the game reporting that outcome. We didn't watch either of them react to a louder bell for comparison.
 
+### What to give freely
+
+At the Grove, A wondered about a panacea for a severed arm (second session 6141). Drinking it gave back a flask, without restoring the arm (6153). A chose a gift instead, labeling the arm “This much I give freely” and leaving it among those who had lain down before (6199–6208). The pile reader named the compost row and the arm. It left out the message. A hadn't asked the game to give anything back.
+
+At the circle, A held off on both offers of a momentous decision. An attempt to return to the journal went wrong. At 6913, the menu's A shortcut built an unlit campfire. After reading F1 details A sent Enter, F4, A, Up together (6914–6918). F4 didn't switch out of the action menu. A built a campfire at the empty position and stepped onto it. The position was still reachable from the fire's underfoot menu at 6920. A reloaded and lost some travel. A also reported a stray fire near a frog earlier (6673). Fast input across screens is a plausible explanation. No mistaken ending occurred.
+
+A came back to the circle (6977–6984). This time a blank copy of a grimoire was left one step short of the empty space. “For your words if any.” The title at 7032 showed the mark in full when A looked at the book alone. A left without committing to either future.
+
+Both gifts mattered to this player's stated purpose. There's no evidence here that anyone else read them. The ability to see a mark again is worth checking before designing any response from the recipient.
+
+### A story at the bedside
+
+A filled a flask at the blackwater river and called it “sari sari” (second session 7136–7167). Down below was the Root, asleep. A predicted a puddle but poured the water anyway. An ordinary puddle appeared (7197–7200). A calmed a nearby matriarch, read *How they tell it in Sill* at the Root's bedside (7232–7235), and left the book a step away. “I remember you” (7267). That is the player's interpretation of what a sleeping presence could want.
+
+### A free meal at the water
+
+A vaulted over the corner by the oven to reach Orrit and finish a delivery (7355–7359). The plan for the proceeds was a place where travelers could eat for free. A marked a trap “Take a fish for free” and set it beside the water in Sill (7484–7508). The intermediate pack image at 7506 confirms that the label saved. The action menu at 7510 and Examine at 7517 showed only the mended trap, with the first catch about half a day away. A thought the sign had disappeared.
+
+The town allowed a trap but refused installation of a camp box (7608). A went ahead with an ordinary dropped box west of the trap and put a lake perch inside (7652–7656). The action menu said “Free perch” at 7652. The open box just said “camp box” at 7656. A deliberate workaround. The box was not a formal roadside offer and no traveler was observed taking the perch.
+
 ## B · An invitation to understand the world
 
 ### 24 December · The well, water and fire
@@ -449,6 +469,12 @@ D later wanted to teach a traveling companion (8927). A label on the copy was re
 At 8436 the Thoughts panel listed Maren at First Tent. D used that information to look for her (8473), without knowing which sprite was hers. At 8877 some of the same names appeared again in Gantry. Treat this as discovery aided by the game's own roster. B also used it, including at 2198 where even empty thoughts supplied four names. A used it in the second session. We found no T press from ordinary play in C's record.
 
 The [panel](../../../Assets/Scripts/Presentation/Rendering/SidebarStateBuilder.cs) takes names from across the zone, sorts them and shows as many as will fit. It can include people outside the view. Names don't locate them, identify which person with that name is here or prove what the speaker is doing now. This is a [deliberate control](https://github.com/stevenrichter16/caves_of_ooo/commit/0ed75e7db5896b61ca0d442f9da98a2f9f7876be). We [changed the label](Checks.md#what-the-warden-last-thought). The explorers had no separate world lookup.
+
+### A circuit in the bog
+
+D wanted to know if a spell sent along a copper pipe could hurt a peat bog, leave a charge for a later arrival, or use up Ley Tap (9314). The cast log called the pipe a target. The saved bonus survived Ground Surge. Arc Bolt hit a bog directly for 22 and the bonus disappeared (9315–9317). A different bog examined at 9324–9327 had all of its HP and a charge of 0.6. A charge can be worth knowing about even when nothing has lost any health.
+
+D tried a steel blade as an extension. The blade looked dry and uncharged. Then came a fresh idea. Could one plant gladroot **on the pipe**, water it and see what a living circuit would do? The watered crop was growing at 9391. The log also said the pipe was **no longer** electrified. There's no evidence that the crop conducted electricity. When D later planned an attack with a flask and a spell, the question of which actions spent Ley Tap had a practical use.
 
 ### A beam on the other side
 
