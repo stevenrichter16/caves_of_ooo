@@ -18,7 +18,7 @@ namespace CavesOfOoo.Tests
         const string Rest = "RestAtRestoredPlaceSite";
         const string Mend = "PlaceSiteRepair|Lasting";
         const string Drying = "DryUnderGuestCloth|";
-        const string GuestOath = "There is water. There is shade. Sit, and be named a guest. For three days what is mine is between us: the fire's side, the bread's half, the wall at your back while you sleep.";
+        const string GuestOath = "Water first. Sit down out of the sun. Stay three days as my guest if you want — fire, bread, and a safe wall at your back. We can talk after.";
         static readonly FieldInfo LootTables = typeof(LootTableRegistry).GetField("_byName", BindingFlags.Static | BindingFlags.NonPublic);
         static readonly FieldInfo LootInitialized = typeof(LootTableRegistry).GetField("_initialized", BindingFlags.Static | BindingFlags.NonPublic);
         Dictionary<string, LootTableData> previousLootTables;
@@ -155,10 +155,10 @@ namespace CavesOfOoo.Tests
                 EnterPlace();
                 Assert.AreEqual(RepairStage.Fouled, Site.Stage);
                 OpenHostGreeting();
-                Assert.That(ConversationManager.CurrentText, Does.Not.Contain("Sit, and be named a guest."));
+                Assert.That(ConversationManager.CurrentText, Does.Not.Contain("Stay three days as my guest"));
                 Assert.False(ConversationManager.VisibleChoices.Any(choice => choice.GetAction("ClaimGuestRight") != null));
                 ChooseHostNode("NoCloth");
-                Assert.That(ConversationManager.CurrentText, Does.Contain("You broke a cloth."));
+                Assert.AreEqual("You broke the truce. Every camp knows. No shade here, no water, no roof. Walk on.", ConversationManager.CurrentText);
                 Assert.IsNull(Actor.GetEffect<UnderTheClothEffect>());
             }
             finally
