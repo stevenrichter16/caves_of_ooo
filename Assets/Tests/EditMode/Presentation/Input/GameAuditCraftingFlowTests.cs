@@ -811,11 +811,17 @@ namespace CavesOfOoo.Tests
         public void AReferenceExplainsWhetherTheReaderCanTinker(string access, string expected)
         {
             Player.AddPart(new RecipeKnowledgePart { KnowsAll = true, StarterBookGranted = true });
+            // This fixture supplies a schematic by default. Exercise the
+            // actual access component the recipe book will consult.
+            var initial = Player.GetPart<BitLockerPart>();
+            Assert.True(Player.RemovePart(initial));
             if (access != "none")
             {
                 var bits = new BitLockerPart(); Player.AddPart(bits);
                 if (access == "learned") bits.LearnRecipe("craft_dagger");
             }
+            Assert.AreEqual(access != "none", Player.HasPart<BitLockerPart>());
+            Assert.AreEqual(access == "learned", Player.GetPart<BitLockerPart>()?.KnowsRecipe("craft_dagger") == true);
             OpenRecipes();
             var rows = (IList)Get("_craftRows");
             var entries = Enumerable.Range(0, rows.Count)
@@ -834,8 +840,8 @@ namespace CavesOfOoo.Tests
         [Test]
         public void TheGodRecipeBookListsTinkeringWithoutTeachingSchematics()
         {
-            var bits = new BitLockerPart();
-            Player.AddPart(bits);
+            var bits = Player.GetPart<BitLockerPart>();
+            var known = bits.GetKnownRecipes().ToArray();
             var knowledge = new RecipeKnowledgePart { KnowsAll = true, StarterBookGranted = true };
             Player.AddPart(knowledge);
             OpenRecipes();
@@ -848,7 +854,8 @@ namespace CavesOfOoo.Tests
             Assert.That(indexed.All(action => action.IsDisabled && action.DisabledReason.Contains("Tinkering")));
             Assert.That(indexed.Single(action => action.RecipeId == "tinker:craft_dagger").Display, Does.Contain("1 × B").And.Contain("1 × C"));
             Assert.That(indexed.Single(action => action.RecipeId == "tinker:mod_sharp_melee").RecipePurpose, Does.Contain("penetration"));
-            Assert.That(bits.GetKnownRecipes(), Is.Empty);
+            Assert.AreSame(bits, Player.GetPart<BitLockerPart>());
+            CollectionAssert.AreEquivalent(known, bits.GetKnownRecipes());
         }
 
         [Test]
