@@ -138,6 +138,12 @@ A chose to leave three pieces of pale-salt on the ground beside the salt pan, ma
 
 In Tine at 4581 A spoke with a living Holt behind another storehouse. By now the memorial for a dead man was part of A's own account of the journey. The duplicate family mattered to the player. This is a continuing game on the original map. The later change to where households can first appear isn't retroactive.
 
+### How much was the second drink worth?
+
+A replanted a scarlet sundew near the fishing pools at Stump (second session 5102–5117). The first offer showed 40 growing rounds. A paid, opened the same tile again, paid again and walked four paces east in one request. The second preview at 5120 offered just one more round. A didn't receive that view. The balances at 5125 said two measures left, then one. At 5168 A recorded watering twice. A had paid for coverage across 41 rounds, including the one that passed between actions. We don't know what A expected.
+
+C had wondered about stacking water after rain at 617–655. The limit is a rule worth discovering, especially for a player deciding where to spend the last measure. We kept the option to top up and [changed the receipt](Checks.md#what-did-the-second-measure-buy).
+
 ## B · An invitation to understand the world
 
 ### 24 December · The well, water and fire
@@ -403,3 +409,17 @@ At 7066 the recruited warden Nerrel and a cave bear occupied the same square. Ca
 The choice of bear is verifiable even though D pressed several keys together. In the intermediate views the picker selected the bear at 7075 and the bear's menu offered three meals. D received the next view, a list of foods without a recipient. At 7078 the highlighted toast promised heat resistance. The game had quietly included a companion action for the whole square under the bear. That meal tells us nothing about a bear's willingness to eat.
 
 **A different plan worked.** Once the warden stepped aside, D poured one measure onto the bear's square. At 7105 the bear was calm and 99% wet, with water on the ground. D wanted the wet bear without a conducting path to a friend. D predicted that drawing the water back up would leave the bear at 98%. At 7109 the flask was full, the ground water line was gone and the bear was still calm, 98% wet. D went on to stun it and kill it with a blade at 7136. The ground and body really did separate. We cannot tell if a shock would have reached Nerrel otherwise.
+
+### Could a healing potion repair a tent?
+
+Earlier D traced a mending glyph while speaking to Perret Lowbank (2640). The farmer expected the seal to fail eventually. D handed over fire clay for a lasting repair (2646).
+
+At the First Tent an unexpected stop at Elveth Westcloth changed where the next several Up presses landed. Two blows left the wall at 3/8. Another destroyed it (8267). The guest oath still held. Its description specifically warns against striking a person. D considered dragging a crate over the hole and later found a Mending Rite Grimoire. Taking the books advanced the clock from 28513 to 28523. The readings and returns left it there. Three different books repeated the same message that the rite was already known. Looking again at the drawing of an oven, D wondered where else the knowledge would work (8380).
+
+A surviving portion of wall at 6/8 offered Break, Examine and Kindle (8400). D tried a different theory. Could a healing tonic restore HP here too? The preview at 8412 called it cover, located the break on the thrower's square and named the traveler in the splash. D cancelled. There was no observed healing test on a wall. The rule in [the resolver](../../../Assets/Scripts/Gameplay/Items/ThrowPayloadResolver.cs) distinguishes a creature's healing from the elemental effects that can apply to scenery. The near-side splash tells only part of that story. The preview alone can't establish immunity.
+
+### The book on the bottom
+
+Sennel Polehand offered to copy the first original in the pack for free (8554). The scribe returned a study copy of Shattered Rime (8555). In the inventory at 8585, the book the scribe had picked was the last of four originals. The promise was about the order in which the game held them. The player saw a different order.
+
+D predicted that taking Shattered Rime and Rendered Steam out of the pack would change the answer, dropped both and tried again. A copy of Hanging Bolt arrived at 8602. D recovered both originals at 8609. This was an inventive and successful workaround. Leaving valuable books on the ground is a high price in attention for naming one. The interesting question left over was what another copy of a lesson could do.
