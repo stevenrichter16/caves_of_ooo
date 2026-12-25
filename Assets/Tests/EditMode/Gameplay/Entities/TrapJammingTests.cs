@@ -81,6 +81,62 @@ namespace CavesOfOoo.Tests
         }
         [Test] public void RequirementIsDiscoverableWithoutMaterialButAttemptIsFree()
         {Assert.True(Offer());Assert.False(Act());Assert.False(Jammed);Assert.AreEqual(0,Records("TrapJammed"));Assert.Greater(Records("TrapJamRejected"),0);}
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SeeWhatThePlateDoesUnderAThrownToolThenStepOnIt(bool wedge)
+        {
+            SetTarget("PressurePlate");
+            if (wedge) { Supply(1); Assert.True(Act()); }
+            Actor.Statistics["Strength"] = new Stat { BaseValue = 16, Max = 30, Owner = Actor };
+            var tool = Make("hatchet", true);
+            tool.GetPart<PhysicsPart>().Weight = 6;
+            tool.AddPart(new HandlingPart { GripType = GripType.OneHand, Throwable = true, Carryable = true });
+            Assert.True(Inventory.AddObject(tool));
+            var result = InventorySystem.ExecuteCommand(new ThrowItemCommand(tool, 5, 4), Actor, Zone);
+            Assert.True(result.Success, result.ErrorMessage);
+            Assert.AreSame(Zone.GetEntityCell(Target), Zone.GetEntityCell(tool));
+            Assert.AreEqual(wedge, Jammed);
+            Assert.AreEqual(100, Actor.GetStatValue("Hitpoints"));
+            string message = wedge ? "The wedge holds the plate still."
+                : "The plate stays raised under the hatchet. The linkage is still free.";
+            Assert.AreEqual(1, MessageLog.GetRecent(12).Count(text => text == message));
+
+            for (int n = 1; n <= 2; n++)
+            {
+                Assert.True(MovementSystem.TryMove(Actor, Zone, 1, 0));
+                Assert.AreEqual(wedge ? 100 : 100 - 8 * n, Actor.GetStatValue("Hitpoints"));
+                Assert.True(MovementSystem.TryMove(Actor, Zone, -1, 0));
+            }
+        }
+
+        [Test]
+        public void NoPlateReportForANearMissConcealedMechanismOrUnseenThrow()
+        {
+            SetTarget("PressurePlate");
+            var at = Zone.GetEntityCell(Target);
+            var tool = Make("hatchet", true);
+            var other = Make("villager", false);
+            Assert.True(Zone.AddEntity(other, 6, 6));
+            Assert.True(Zone.AddEntity(tool, 5, 5));
+            Zone.GetEntityCell(tool).IsVisible = Zone.GetEntityCell(tool).Explored = true;
+            ItemLandedEvent.Broadcast(Zone, Actor, tool, Zone.GetEntityCell(tool));
+            ItemLandedEvent.Broadcast(Zone, Actor, tool, at);
+            Assert.True(Zone.MoveEntity(tool, 5, 4));
+            at.IsVisible = false;
+            ItemLandedEvent.Broadcast(Zone, Actor, tool, at);
+            at.IsVisible = true;
+            Target.GetPart<RenderPart>().Visible = false;
+            ItemLandedEvent.Broadcast(Zone, Actor, tool, at);
+            Target.GetPart<RenderPart>().Visible = true;
+            ItemLandedEvent.Broadcast(Zone, other, tool, at);
+            tool.GetPart<RenderPart>().Visible = false;
+            ItemLandedEvent.Broadcast(Zone, Actor, tool, at);
+            Assert.False(MessageLog.GetRecent(12).Any(text => text.Contains("plate")));
+            tool.GetPart<RenderPart>().Visible = true;
+            ItemLandedEvent.Broadcast(Zone, Actor, tool, at);
+            Assert.AreEqual(1, MessageLog.GetRecent(12).Count(text => text.Contains("stays raised")));
+        }
+
         [Test] public void MissingMaterialCanBeFoundAndRetriedOnTheSameTrap()
         {Assert.False(Act());Supply(1);Assert.True(Act());Assert.True(Jammed);Assert.IsEmpty(Inventory.Objects);}
         [Test] public void JammedPlateStaysSafeAfterLeavingAndReentering()

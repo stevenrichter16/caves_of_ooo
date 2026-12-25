@@ -7,8 +7,8 @@
       "Faction": "BowerFolk",
       "Tier": 1,
       "Title": "The Unfinished Composition",
-      "Pitch": "Stop there. No, there; the light has you now. The east composition has waited a season for its last piece. The piece is cast and the resin is spent, and a cast left open to the air turns the colour of old teeth. Two measures of pitchpod resin would finish it. Lacking resin, there is still the gap; it would hold a person for one evening. She has been watching how you hold your shoulders.",
-      "Thanks": "Finished. Do not look at it yet. Walk to the well, turn, and then look.",
+      "Pitch": "Stop there. A little to the left. The light has you now. The east composition has waited a season for its last piece. The piece is cast and the resin is spent, and a cast left open to the air turns the colour of old teeth. Two measures of pitchpod resin would finish it. Or I could take your outline in charcoal. It would fit the gap. Hold still a moment. Let me see those shoulders again.",
+      "Thanks": "There. The eye comes all the way round now. I can put my hands down.",
       "Approaches": [
         {
           "Id": "resin",
@@ -33,8 +33,8 @@
         {
           "Id": "held",
           "Kind": "Settle",
-          "Label": "Stand in the composition yourself for an evening, placed where she wants you.",
-          "Objective": "Be held in the east composition for an evening",
+          "Label": "Stand still for a moment while the elder traces your shoulders in the gap.",
+          "Objective": "Pose for the elder’s charcoal outline in the east composition",
           "Triggers": [
             {
               "Key": "IfFact",
@@ -47,7 +47,7 @@
               "Value": "concern.posy.composition.held.done:1"
             }
           ],
-          "OfferText": "Stand where she places you, until the light goes",
+          "OfferText": "Stand where she places you while she traces your outline",
           "Outcome": [
             {
               "Key": "SetPlaceCondition",

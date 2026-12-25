@@ -1864,10 +1864,17 @@ namespace CavesOfOoo.Tests
         [Test] public void PosyIsFinishedWithResinOrByStandingInIt()
         {
             var posy = Place(PosyZone, "Elder"); var elder = Who(posy, "Elder");
-            Assert.IsNull(ConcernConversation.Accept(elder, player, "posy.composition"));
-            Take(elder, Status(elder, "posy.composition"), "Stand where she places you");
+            var job = ConcernRegistry.Get("posy.composition");
+            var pose = job.Approaches.Single(a => a.Id == "held");
+            Assert.That(pose.Label, Does.Contain("moment"));
+            Assert.That(pose.Objective, Does.Contain("outline"));
+            Assert.IsNull(ConcernConversation.Accept(elder, player, job.Id));
+            Take(elder, Status(elder, job.Id), "Stand where she places you while she traces");
             Tick(); Assert.AreEqual(2, Approach("posy.composition"));
             Assert.True(Holds(PosyZone, "Posy.YouWereHeld")); Assert.Greater(PlayerReputation.Get("BowerFolk"), 0);
+            Assert.False(Holds(PosyZone, "Posy.CompositionSealed"));
+            Assert.That(PlaceConsequences.LineFor(PosyZone, 0), Does.Contain("where you stood"));
+            Assert.That(PlaceConsequences.LineFor(PosyZone, 1), Does.Contain("charcoal"));
         }
 
         [TestCase(false)]

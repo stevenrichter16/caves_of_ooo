@@ -203,7 +203,16 @@ namespace CavesOfOoo.Core
             if (Diag.IsChannelEnabled("ai"))
                 Diag.Record("ai", "PursuitAbandoned", ParentEntity, Target,
                     new { reason, hasLastSeen = HasLastSeen, lastSeenX = LastSeenX, lastSeenY = LastSeenY });
-            Think("search ended: " + reason);
+            // Keep the diagnostic code above. The last thought is also
+            // printed directly in the player's area panel.
+            Think(reason switch
+            {
+                "search-spent" => "lost the trail and gave up the search",
+                "no-observed-position" => "no trail to follow",
+                "low-health-retreat" => "too hurt to keep fighting",
+                "outside-worksite-duty" => "won’t leave the post to chase",
+                _ => "broke off the chase"
+            });
         }
 
         // The hunter and the traveler can perceive different things. A visible

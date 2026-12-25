@@ -79,8 +79,31 @@ namespace CavesOfOoo.Core
             return InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(ParentEntity, JamCommand), actor, zone).Success;
         }
 
+        // A direct hit and an item coming to rest are different events.
+        // Describe what the player can still see after the throw commits.
+        private void ObserveLanding(GameEvent e)
+        {
+            var plate = ParentEntity;
+            if (plate?.BlueprintName != "PressurePlate" || !IsSupported(plate)
+                || e.GetParameter<Entity>("Thrower") is not { } player || !player.HasTag("Player")
+                || e.GetParameter<Cell>("LandingCell") is not { } at || at.ParentZone is not { } zone
+                || player.SpatialZone != zone || zone.GetEntityCell(player) == null
+                || !WorldResourceActions.DisclosedGroundOccupant(plate, zone, at)
+                || e.GetParameter<Entity>("Item") is not { } item || item == plate
+                || !WorldResourceActions.DisclosedGroundOccupant(item, zone, at)) return;
+
+            MessageLog.Add(Jammed
+                ? "The wedge holds the plate still."
+                : $"The plate stays raised under the {item.GetDisplayName()}. The linkage is still free.");
+        }
+
         public override bool HandleEvent(GameEvent e)
         {
+            if (e.ID == ItemLandedEvent.ID)
+            {
+                ObserveLanding(e);
+                return true;
+            }
             if (e.ID == "GetInventoryActions")
             {
                 var actor = e.GetParameter<Entity>("Actor");

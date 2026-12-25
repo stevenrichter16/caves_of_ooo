@@ -338,6 +338,22 @@ The pickup request asked for fire-moss, frost lichen or spark-root in a camp box
 
 A brought a person to the goods. The [pickup check](../../../Assets/Scripts/Gameplay/Economy/MerchantPickupPart.cs) needs a standing box and **both** the buyer and carrier in that area, among other requirements. Dropping a box isn't installing it. Bringing the buyer doesn't bring the porter with him. The [notice board](../../../Assets/Scripts/Gameplay/World/CinderholdLoadingVerge.cs) can indicate the installation spot near the well. Nothing here shows A had read it. An instruction to leave stock can be true, become redundant and then actively hide a change in the reason for refusal.
 
+A did find a way to affect the next blade. Back in town the player sold one spark-root directly to Kesset for two drams. The trade screen went from a sword using ore to one using spark-root with a shock that hits harder when wet. The remaining allowance went from three to two (2862–2868). The unavailable row still said three per trip (2871). The player saw a promise about a blade. There was no test of that blade in a wet fight here.
+
+### The seventh piece
+
+In Posy the sorting frame wanted six colors. A asked whether labeling an item could change its color, wrote *To mend the river* on a sprig, then saw green in the frame (2920–2984). That is one labeled green item which still counted as green. A had a theme for the collection. The red was clay made from a crop. The cyan choice was between quartz and a frozen cutlass perch. A chose the fish because it had changed (3192–3193). The frame was whole and the Bower-Folk gave eight reputation.
+
+A had also posed for Ylvet’s east composition. That is a different piece of work. The alternative there was resin. The words asked for an evening. Choosing to stand filled the objective in dialogue (3069–3075) at tick 131770 in the dark. The clock advanced on A's later wait. The resolution gave eight reputation, 20 drams and 50 XP (3088). At the signing bench the cloak, seal and gloves helped raise the standing to Liked, 51 (3212). The log at 3280 included a remark from Ylvet about people still standing in A's place. That was an unsolicited remark in the world. A left a piece of quartz between the frame and the bench. The name in the player's notes was *I stood as the Seventh*.
+
+### What counts as stepping on something?
+
+A considered a pressure plate without a wedge and proposed throwing a six-pound hatchet onto it (3566–3576). A hit it for zero damage, retrieved the hatchet and stayed off the plate (3581–3585). It matters which question you think the player asked. The log answered how much damage the hatchet did. It didn't answer whether the mechanism moved.
+
+The pale stalker had [cost A a hand](#a-hand-to-hold-a-name) on the last outing. Here A examined one, predicted where the creature would go, and proposed laying a path of felt (3677). A laid a hush strip and stepped southeast onto it. The stalker could no longer hear the player (3684). Then A laid another, stepped onto that strip, picked up the one behind and laid it to the east (3689–3697). The two pieces could travel with the player.
+
+At the memory bath, felt underfoot still allowed the bath to coat the player (3766–3771). A checked the controls and pressed T at 3791. The stalker's thought was `search ended: search-spent`. The [thoughts panel](../../../Assets/Scripts/Presentation/Rendering/SidebarStateBuilder.cs) can cover the whole area. It's available independently of the bath. The player's plan, the loss of contact and the later end of the search are recorded. We do not know what a chase without the felt would have done.
+
 ## B · An invitation to understand the world
 
 ### 24 December · The well, water and fire

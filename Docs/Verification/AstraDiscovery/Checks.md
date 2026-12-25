@@ -623,3 +623,28 @@ The direct check takes a real map step north from Sill in world 64 after 190 tic
 The first wider map run returned 579 passes of 586. A repeat on the unmodified game of the two fixtures with nonpasses matched **all 230** shared cases and their messages. In both copies the Sodden art coverage test reported missing models for `AbandonedFieldWorkRig` and `PeatWorksStillCase` in Overworld.17.7.0. The allocation counter couldn't detect its positive control in six flat map cases, so those remain inconclusive. No change to art or allocation tests. XML SHA-256 `b9e0a3e98254adcef3ebad749ade77c88e8faf11422b25284b9356dafad2ccb3` and `0b6593ed9443f02281f512dc43c4db7673adbaaa0b39bbe756372e57adc2a12f` (original).
 
 All 356 cases passed in the final selection, which includes the obstruction check. At 220 the last sound is still recent, but there has been no new step. The player hears nothing new. The two art fixtures compared separately above are outside this selection. XML SHA-256 `f8fe3642ca6725301834dd044137495f2e91db8c7ef8682d62228863de187ed3`.
+
+### At the smith's counter
+
+[14712d962](https://github.com/stevenrichter16/caves_of_ooo/commit/14712d96254a53a97c7ab4e5ba73c4ac9852ba00) · 387/387, 257 changed assets checked against the isolated build inputs. XML SHA-256 `00c7a06972cbf592e792b9f526603522482b25b0f494e6cffe8540e6146024a2`.
+
+* In [A’s fourth outing](Histories.md#the-smith-goes-to-the-camp), the buyer was mobile. An installation one area south and a box dropped at the smith's feet both failed. A sale at the counter worked.
+* On the old condition I generated Cinderhold with seeds 65 and 499089555, the latter matching A’s world seed. With the original shop positions, in both cases the carried and dropped boxes elicited the same message. With a loaded box installed at the actual landmark the porter **could** collect and deliver. The local walk limit alone does not explain A's earlier refusals. The probe injected the tester's position and goods and advanced the porter directly. Its XML SHA-256 is `cf8cf19fce751192d3e38094d8f382ac9fd20d0b3e64206d26641246c4fb9ecb`. This does not recreate A's later town or test discovery.
+* Asking for the landmark in both layouts or trying a buyer with no funds failed the new expectations under the original rules (three of three, XML SHA-256 `005af649bb8167a395cce58a83f2115974a346df785e4ddeda760eb81e2f43fe`). The reason for a valid lot above a buyer's budget had been missing. One other apparent contradiction was two true quantities, the carrying limit and remaining room.
+* [The revised checks](../../../Assets/Tests/EditMode/Gameplay/Economy/WorkshopQuenchIntakeTests.cs) cover both locations, the greeting and request, a changed ground tile, an absent porter, an installed box across the boundary, an empty or locked box, missing funds and a falling allowance. For successful pickup the command comes from the real placement row. The same fire-moss must reach the shop and the seller must be paid only once.
+
+### What moved under the hatchet?
+
+[The plate and the quiet crossing](Histories.md#what-counts-as-stepping-on-something) both test what the game counts as a step. They did so on A’s original build.
+
+* A synthetic thrower initially had too little Strength to throw a hatchet. Correcting the fixture exposed the intended missing notice in all three cases on the earlier game. The plate was still armed or wedged as expected. On the revision, throwing a six-pound tool gives a visible response. The tool stays there. Two actual entries then cost eight HP each on a free plate and nothing on a wedged one. The test also covers the wrong square, an item already moved and concealed or invisible occupants. The response is tied to [the item landing](../../../Assets/Scripts/Gameplay/Entities/TrapJammingPart.cs), independent of how much damage its impact did. There is no new weight simulator.
+* Posy’s spoken choice and objective now describe a pose for a charcoal outline. Both the outline and resin paths have distinct place memories. A brief exchange no longer advertises an evening of standing. There is no offscreen time charge or new artwork object.
+* When the hunter’s finite search actually ends, its last thought is now in ordinary words. The diagnostic reason, pursuit behavior and notices about loss of contact are unchanged. The five focused cases passed. Earlier XML SHA-256 `faedbec08610710a80eb5146131d15aa0889e142e1929e00f787cc7b76f082be` after fixing the fixture, new `982b9c43dfc9325d46e015efc2ff04de0586af6615dbeeae1e3123ba034f649a`.
+
+The broader check ran 961 cases from 33 fixtures and passed 959. The isolated copy lacked `ArtSource/SpreadScenery3D/kit.json`. I supplied the original unchanged file, SHA-256 `f65fb3b0297415125818e69fd3981746a9e2e602f3c1060db126549f70c28786`. The art case passed in both the original and revised copies. It was the sole changed result across the 894 cases repeated, with 893 passing. The other 67 had passed on the same asset inputs. The remaining failure in all three runs was `A3InactiveThrowingPurchaseCannotChangeSameSeedMeleeAndFiniteHealing`. It stopped at the assertion that a paid drink must have taken place. Do not count these as three clean runs or add up the overlapping cases.
+
+| Check | XML SHA-256 |
+| --- | --- |
+| 961 before supplying the art input | `34b3621fda56485a74d5e2f92e51b0d4129187a4ecc3a4f00805f2f22e316c7d` |
+| Two cases on original game with art | `67ca8b8deb1c2406b039ed58f52034e9c340f4c67d6c62470de1dcbe057fc2b4` |
+| 894 on the revision with art | `5d1f2d7dfcdb3e64639f519baf18d0bd97bf3801110c47ec575c9c4d0755da0a` |

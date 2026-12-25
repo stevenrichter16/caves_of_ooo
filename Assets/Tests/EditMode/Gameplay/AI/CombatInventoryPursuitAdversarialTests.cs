@@ -141,6 +141,30 @@ namespace CavesOfOoo.Tests
             CollectionAssert.AreEqual(new[] { name + " can no longer hear you.", name + " hears you again." }, Notices());
         }
 
+        [Test]
+        public void AQuietTravelerCanReadWhyTheSoundHunterGaveUp()
+        {
+            var actor = f.Factory.CreateEntity("PaleStalker");
+            Assert.True(f.Zone.AddEntity(actor, 10, 10));
+            var brain = actor.GetPart<BrainPart>();
+            brain.CurrentZone = f.Zone;
+            brain.Rng = new Random(901);
+            var target = f.Target(15, 10);
+            var goal = Hunt(actor, target);
+            Noise.Mark(target);
+            goal.TakeAction();
+            Assert.True(goal.HasLastSeen);
+            target.IntProperties.Remove(Noise.Property);
+            MessageLog.Clear();
+            for (int n = 0; n < KillGoal.MaximumSearchActions && !goal.Abandoned; n++)
+                goal.TakeAction();
+            Assert.True(goal.Abandoned);
+            Assert.Zero(goal.SearchRemaining);
+            Assert.IsNull(brain.Target);
+            Assert.AreEqual("lost the trail and gave up the search", brain.LastThought);
+            Assert.False(MessageLog.GetAllEntries().Any(line => line.Text.Contains("gave up")));
+        }
+
         sealed class EyesFirst : Part, IPerceptionBehavior
         {
             public override string Name => "EyesFirst";
