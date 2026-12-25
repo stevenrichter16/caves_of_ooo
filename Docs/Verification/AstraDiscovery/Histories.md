@@ -486,6 +486,44 @@ At 3181 A decided to turn her spike into an actual steam condenser, test it and 
 
 In the Grovelands a wooden sign reminded A of a conversation with the Choir (3511). A chose to leave something in a hollow log rather than chop it up. A rubbing told of someone waking covered in leaves there (3648). A decided to try the same bedroll. One point of health returned. A saw nothing about leaves (3656). This is an invitation in a piece of writing, an attempted reproduction and a negative observation. It does not tell us which hours, conditions or other residents could have changed the result.
 
+### A · Eighth session · Water for the tinker
+
+The first thing A wanted after Continue was to find the local singers and a working vent for the condenser (2). A made room in the clay flask by pouring water onto the ground at a dangerous sundew (46, note at 63). On the first level beneath the Grovelands A found a steam vent. The menu offered to take the flask from eleven measures to twelve (317). A predicted exactly that after seeing the preview. The interesting choice came earlier, making space on the surface for something that might be underground.
+
+The extra water went in at 318. There was a limit. With two full containers the menu lost its condense action (320). A drank from the waterskin (336), checked the menu (338), emptied it and caught another three measures (360–366). One scrape yielded a vent scale (369). A found the condenser's disabled action in the pack (418). Its explanation said that scraping and catching share a supply which recovers by one per day. There was a reason to stop. This does not test replenishment. A marked the skin “Three draughts of steam” and the condenser “Ollive your spike works” (408, 450).
+
+Ollive still had the Mending Rite for sale at 114 drams (822). A offered the tinker both the apparatus and the water, in exchange for one cord and one dram. Examine on the proposed waterskin showed its mark and 3/3 (827). Both inscriptions were visible in part in the offer (853). The next screen of receipts (855) put this beside the earlier exchange of the book for an iron spike. **The story fit on one page, except for the words A had written.** The receipt left those out and said nothing about the water level.
+
+A left a vent scale labeled with the route and a marked hush strip together on the floor near the tinker (935). A later read of the saved world found both at (70,12) in Posy. The condenser and waterskin were on sale for 28 and 19 drams when A checked again (942). Ollive didn't say she had seen the labels, used the tool or taken the route. Her stall changed. Anything else would be speculation.
+
+One more thing became possible. The cord had joined the two already in A's pack. A checked a woven bedroll recipe requiring three cords (981) and used all three to make the bedroll (983). The sale gave A exactly what was missing.
+
+### Who gets the bedroll?
+
+Under the house at Turnbank, A couldn't set the bedroll down as a fixture (1403). A gave it a different purpose. A marked it “Rest your chin Willow,” dropped the roll and told the dog to stay (1433–1434, 1465). Later the menu describes the dog and the woven roll on the same square (1583). Nothing in that observation establishes that the dog could sleep there.
+
+Giving Willow dried meat put it in the dog's pack (1561–1566). Sharing toasted emberwheat produced something quite different, a prepared meal with +20 heat resistance. The dog still had 98 turns of it left when A checked (1570–1583). Here the game distinguishes plainly between carrying a meal and eating it.
+
+### A second try at saving the snake
+
+The [fight with Vellin](#peaceful-toward-whom) ended with A killing the snake and leaving an apology. A had written down an idea for next time, Quench and then Hanging Bolt. Three sessions later the other combatant was Willow. That written idea wasn't what A actually did.
+
+Calm landed on the dog. A bite broke it immediately (1819). One healing flask gave Willow seven HP before another two went to bleeding (1831). At 1849 A planned to heal both and draw the snake away. The splash gave the snake ten HP and Willow seven. The next step cost Willow five HP from another bite (1854–1855). **Healing the attacker had quite a drawback.**
+
+A fired Ground Surge down the line. The snake was stunned and at 1/14 HP (1857–1860). The log then described it retreating. A used Stoneskin and Mending on the dog alone, restoring five and hardening her skin (1892), followed the snake and aimed at its body (1917). The healing flask gave it thirteen. This time Calm landed on the snake (1922). Both alive at that moment. There's no guarantee that peace lasted. The success here is the change of plan and the separate treatment of the two animals. The record doesn't tell us whether the earlier fight caused the decision.
+
+### The Seventh Supper
+
+A wanted a way to shelter travelers after going to Orven's kitchen (note at 1793). [C had tried something related](#peat-edge) in a different world. These two players had different invitations and no access to each other's notes. Both were playing before the new Sill favor.
+
+In Sill, A took relief at the road watch for up to two drams (2037–38). During the wait A heard the same elder remark twice about people no longer boiling the well water (2049, 2098). The well A rebuilt with Kesset in the first session had [left its mark on town talk](Checks.md#the-story-a-well-could-drown-out). The purse went from 53 to 55. A bought a trail hut plan and seed, and planted emberwheat at the kitchen. A picked up a sheaf from the harvest and ordered a wrapped meal. Two sheaves, one pulp and the price of the watch shift. Orven said the grain was still swelling (2414). When the meal was ready A read about using it to heal 3d4 and stop an ordinary bleed in a wounded companion (2461).
+
+At 2503 A named the parcel **Orven's Seventh Supper**. At 2556 the plan was clear. Leave it for a bleeding stranger and put an herb patch beside the door. A brought an existing box and awning, bought the missing building materials and spent the last of the money. The hut plan at 2798 shows eleven panels, a door, a box and an awning in place. At 2859 the box at (35,17) in the area at map coordinates (38,11) had its own name, **Seventh Supper**, and held fire-moss and the marked parcel.
+
+A planted beside the door and put a marked piece of glow-quartz on the strip of road to the north. “Guest Right 3S Free meal” (2942–2965). A second magpie fell to a snake. A calmed the snake, left the bird with its short sword and named the body “Fly swift bright thief” (2976–3069). Its armor went into the hut as “Magpie lends you wings.” All three marks were still present on loading a copy of the save.
+
+At 3149 A read the box instructions. They suggested using Offer roadside for a passing worker. A stocked the box with six things, including a healing tonic, a field dressing and the parcel (3229). **A had already advertised a free meal. The box offered no way to give it.** This wasn't a failure to imagine the use. [The stock rules and the walk past the hut](Checks.md#orvens-seventh-supper) explain why even a successful offer might still have left the parcel untouched.
+
 ## B · An invitation to understand the world
 
 ### 24 December · The well, water and fire

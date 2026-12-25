@@ -11,6 +11,7 @@ Every row is one closed game process. An in-progress session stays off this tabl
 | A · 5 | [6f9349af2](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8) | 02:48:52 | 01:18:09 | 1,380 | 1,138 | 6,373 | 2,342 | 18 | 1,390 | 6,046 | 6,383 | Matched |
 | A · 6 | [6f9349af2](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8) | 00:11:58 | 00:04:46 | 68 | 54 | 341 | 112 | 2 | 69 | 337 | 343 | Unmatched |
 | A · 7 | [6f9349af2](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8) | 01:43:32 | 00:47:04 | 782 | 640 | 3,654 | 1,393 | 23 | 786 | 3,456 | 3,658 | Matched |
+| A · 8 | [6f9349af2](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8) | 01:27:20 | 00:40:40 | 658 | 551 | 3,229 | 995 | 13 | 660 | 3,044 | 3,232 | Matched |
 | B · 1 | [6f9349af2](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8) | 03:29:19 | 01:37:08 | 1,926 | 1,535 | 8,102 | 3,059 | 22 | 1,934 | 7,495 | 8,107 | Matched |
 | C · 1 | [9bcd48563](https://github.com/stevenrichter16/caves_of_ooo/commit/9bcd48563b042677e6f7131478a821fce69890f8) | 04:32:10 | 02:02:35 | 2,409 | 1,985 | 10,501 | 4,245 | 32 | 2,440 | 9,919 | 10,519 | Matched |
 | D · 1 | [6ccaff529](https://github.com/stevenrichter16/caves_of_ooo/commit/6ccaff529eeace03e6b56210526cff11b72a038a) | 04:25:37 | 01:59:24 | 2,460 | 1,992 | 9,907 | 3,300 | 28 | 2,477 | 9,152 | 9,923 | Matched |
@@ -68,6 +69,12 @@ The seventh process ran the same product after the storage margin returned. A se
 23 zones, one break and six repeat views. Of 6,197.134 seconds of client activity, the estimate counted 2,824.552. Service took 1,893.447 seconds, short note intervals 310.546. The offline audit checked all 3,658 batches, including the first view and shutdown, against the launch, observer and input records. Including only the retained part of the sixth segment, A had **8 hours, 34 minutes and 39 seconds** of estimated play through this save (30,879.635 seconds and 39,561 key taps). Neither the three other lives nor any investigator checks count toward that time.
 
 A saved with 54/54 HP in the Grovelands at (70,4) on frame 3657, tick 183905. The save matched shutdown. The eighth segment's Continue action returned to that square at that tick, with all 14 checks matching at frame 2.
+
+## A · Eighth segment, 25 December
+
+13 zones, one break and six repeat views. Of 5,214.977 seconds of client activity the estimate counted 2,440.654. Service took 1,619.926 and short note intervals 189.624. The audit covered all 3,232 captures. Through this segment the retained estimate reached **9 hours, 15 minutes and 20 seconds**, excluding the part of segment six lost at recovery.
+
+A saved at (34,16) inside Seventh Supper on frame 3231 with 54/54 HP, no drams, tick 194122. The save matched shutdown. In the ninth process A chose Continue. Frame 2 returned to the same tile and tick with all 14 checks matching.
 
 ## B · 24 December
 
