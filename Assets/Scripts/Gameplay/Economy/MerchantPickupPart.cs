@@ -201,7 +201,10 @@ namespace CavesOfOoo.Core
                 return " My pickup list is full. You can still offer more at the counter.";
             if (Active) return " My porter’s out on a pickup.";
             if (Payout > 0) return "";
-            if (!UsesPublicHandoff) return " For pickup, put a stack in your camp box and ask here.";
+            if (!UsesPublicHandoff)
+                return LoadingPost == null && CinderholdLoadingVerge.IsMarked(CinderholdLoadingVerge.CellIn(zone))
+                    ? $" My porter collects from a camp box set down {CinderholdLoadingVerge.Landmark}."
+                    : " My porter collects from a camp box set down here in the area.";
             return LoadingPointCurrent(zone) ? $" Ask about pickup at the {HandoffPlace}." : "";
         }
 
@@ -261,13 +264,35 @@ namespace CavesOfOoo.Core
                     $"The workshop has booked or received its {WorkshopQuenchStock.Commission} units. A daily blade uses one. You can still sell at the counter.");
             else if (!offered)
                 actions.AddDisabled("Book merchant pickup", $"book a pickup for {MaterialName}", "merchant-pickup-not-ready",
-                    firstWait ?? StockingHint(), 'v', 55);
+                    firstWait ?? StockingHint(zone), 'v', 55);
         }
 
-        private string StockingHint()
+        private string StockingHint(Zone zone)
         {
             if (LoadingPost == null && !UsesPublicHandoff && WorkshopQuenchStock.IsCommission(this))
-                return $"Leave {MaterialName} in your camp box for pickup (up to {MaxUnits} per trip). " + WorkshopQuenchStock.OreCounterAdvice;
+            {
+                if (!CarrierCurrent(zone))
+                    return "The weaponsmith, porter and installed camp box must be in the same area.";
+                if (!CarrierAvailableForBooking(zone))
+                    return "The workshop porter can’t make a pickup just now.";
+                int room = Math.Min(MaxUnits, WorkshopQuenchStock.IntakeRoom(this));
+                string amount = $"{room} {(room == 1 ? "unit" : "units")}";
+                bool installed = false;
+                foreach (var box in zone.GetReadOnlyEntitiesWithPart<PackableFixturePart>())
+                {
+                    if (!AcceptsCampBox(box, zone)) continue;
+                    installed = true;
+                    if (box.GetPart<ContainerPart>() is { IsLocked: false } && !LocalPorterReservationPart.Blocks(box))
+                        return $"Leave a tradeable stack in your installed camp box. Room for {amount}. "
+                            + WorkshopQuenchStock.OreCounterAdvice;
+                }
+                if (installed) return "The porter needs access to the camp box. Check for locks, damage or another pickup.";
+                var grass = CinderholdLoadingVerge.CellIn(zone);
+                if (grass != null && !CinderholdLoadingVerge.IsMarked(grass))
+                    return "Pickup needs an installed camp box here. The loading spot is unmarked. " + WorkshopQuenchStock.OreCounterAdvice;
+                string site = grass != null ? CinderholdLoadingVerge.Landmark : "in this area";
+                return $"Use ‘Set down’ {site}. Put up to {amount} in your camp box. " + WorkshopQuenchStock.OreCounterAdvice;
+            }
             string where = LoadingPost != null
                 ? $"Bring {MaterialName} to {LoadingPost.GetDisplayName()}, or put it in your installed camp box on the loading verge."
                 : $"Put tradeable {MaterialName} in your installed camp box{(UsesPublicHandoff ? " on the loading verge" : "")}.";
@@ -397,7 +422,13 @@ namespace CavesOfOoo.Core
             // A kitchen with nothing left to cook pays over its counter rate for one delivery,
             // down to the ordinary price when the fare has eaten its purse.
             price = MerchantKitchenPart.ShortageOffer(Buyer, cargo, price, TradeSystem.GetDrams(Buyer) - fare, units);
-            if (price <= 0 || (long)price + fare > TradeSystem.GetDrams(Buyer) || (long)Payout + price > int.MaxValue) return null;
+            if (price <= 0 || (long)Payout + price > int.MaxValue) return null;
+            if ((long)price + fare > TradeSystem.GetDrams(Buyer))
+            {
+                if (LoadingPost == null && !UsesPublicHandoff && WorkshopQuenchStock.IsCommission(this))
+                    wait = "The workshop can’t cover the price and the porter’s fare right now.";
+                return null;
+            }
             var (x, y) = zone.GetEntityPosition(source);
             return new Quote {
                 Cargo = cargo, Units = units, Price = price, Fare = fare, Landing = landing, Walk = walk, WalkKey = walkKey, Steps = steps, ReturnSteps = back.Count,

@@ -151,6 +151,112 @@ namespace CavesOfOoo.Tests
 
         // ══════════════════ the fitting takes the second material ══════════════════
 
+        [TestCase(65)]
+        [TestCase(499089555)]
+        public void AskForPickupFromTheActualLoadingVerge(int seed)
+        {
+            var manager = OverworldZoneManager.CreateDetached(factory, seed, true);
+            var town = manager.GetZone(CinderholdCompositionTests.Id);
+            manager.SetActiveZone(town);
+            var shop = town.GetReadOnlyEntities().Single(e => e.BlueprintName == "Weaponsmith");
+            var pickup = shop.GetPart<MerchantPickupPart>();
+            var person = CinderholdCompositionTests.Player();
+            person.ID = "workshop-visitor";
+            person.AddPart(new PhysicsPart { Solid = true, Takeable = false });
+            var crate = factory.CreateEntity("CampBox");
+            var stock = factory.CreateEntity("FireMoss");
+            Assert.True(crate.GetPart<ContainerPart>().AddItem(stock));
+            Assert.True(person.GetPart<InventoryPart>().AddObject(crate));
+            var stand = TradePosts.Stances(shop).First(p => LocalPorterPart.ClearStep(person, town, town.GetCell(p.X, p.Y)));
+            Assert.True(town.AddEntity(person, stand.X, stand.Y));
+            var counter = town.GetEntityCell(shop);
+            counter.IsVisible = counter.Explored = true;
+            var target = CinderholdLoadingVerge.CellIn(town);
+            Assert.True(CinderholdLoadingVerge.IsMarked(target));
+            InventoryAction[] Offers() => WorldInteractionSystem.GatherCellActions(shop, counter, person).ToArray();
+            string Why() => Offers().FirstOrDefault(x => x.DisabledCode == "merchant-pickup-not-ready")?.DisabledReason;
+            var porter = pickup.Worker;
+            Assert.That(Why(), Does.Contain("Set down").And.Contain("southwest corner"));
+            Assert.That(pickup.QuenchPickupGreeting(town), Does.Contain("southwest corner"));
+            Assert.False(Offers().Any(r => r.Command?.StartsWith(Book) == true));
+            Assert.True(person.GetPart<InventoryPart>().RemoveObject(crate));
+            Assert.True(town.AddEntity(crate, stand.X, stand.Y));
+            Assert.That(Why(), Does.Contain("Set down").And.Contain("southwest corner"));
+            var cover = factory.CreateEntity("SandstoneWall");
+            Assert.True(town.AddEntity(cover, target.X, target.Y));
+            Assert.False(CinderholdLoadingVerge.IsMarked(target));
+            Assert.That(Why(), Does.Not.Contain("southwest corner"));
+            Assert.That(pickup.QuenchPickupGreeting(town), Does.Not.Contain("southwest corner"));
+            town.RemoveEntity(cover);
+            Assert.False(Offers().Any(r => r.Command?.StartsWith(Book) == true));
+            town.RemoveEntity(crate);
+            Assert.True(person.GetPart<InventoryPart>().AddObject(crate));
+            Assert.True(town.MoveEntity(person, 34, 14));
+            target.IsVisible = target.Explored = true;
+            var grass = target.Objects.Single(e => e.BlueprintName == "Grass");
+            var row = WorldInteractionSystem.GatherCellActions(grass, target, person)
+                .Single(r => r.Name == "SetDownFixture" && r.Via == crate);
+            Assert.True(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(crate, row.Command), person, town).Success);
+            Assert.True(town.MoveEntity(person, stand.X, stand.Y));
+            var request = Offers().FirstOrDefault(r => r.Command?.StartsWith(Book) == true);
+            Assert.NotNull(request, Why());
+            Assert.True(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(shop, request.Command), person, town).Success);
+            Assert.AreSame(stock, pickup.Cargo);
+            for (int n = 0; n < 96 && pickup.Phase != MerchantPickupPhase.Delivered; n++)
+                AIBoredEvent.Check(porter);
+            Assert.AreEqual(MerchantPickupPhase.Delivered, pickup.Phase);
+            Assert.AreSame(shop, stock.GetPart<PhysicsPart>().InInventory);
+            int pay = pickup.Payout;
+            int before = TradeSystem.GetDrams(person);
+            Assert.Greater(pay, 0);
+            var collect = Offers().Single(r => r.Command?.StartsWith(Pay) == true);
+            Assert.True(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(shop, collect.Command), person, town).Success);
+            Assert.AreEqual(before + pay, TradeSystem.GetDrams(person));
+            Assert.False(Offers().Any(r => r.Command?.StartsWith(Pay) == true));
+        }
+
+        [Test]
+        public void ABoxAlreadySetDownNeedsStockOrAccess()
+        {
+            const string reason = "merchant-pickup-not-ready";
+            ClearMoss();
+            var store = box.GetPart<ContainerPart>();
+            Assert.That(Blocked(reason), Does.Contain("stack").And.Not.Contain("Set down"));
+            store.Locked = true;
+            Assert.That(Blocked(reason), Does.Contain("access").And.Not.Contain("Set down"));
+            store.Locked = false;
+            Assert.True(store.AddItem(moss));
+            Assert.NotNull(Row(buyer, Book));
+        }
+
+        [Test]
+        public void NoPorterOrNoFundsAreDifferentFromAnEmptyBox()
+        {
+            const string reason = "merchant-pickup-not-ready";
+            Assert.NotNull(Row(buyer, Book));
+
+            TradeSystem.SetDrams(buyer, 0);
+            Assert.That(Blocked(reason), Does.Contain("fare").And.Not.Contain("Set down"));
+            TradeSystem.SetDrams(buyer, 25);
+            Assert.NotNull(Row(buyer, Book));
+
+            var next = new Zone("other");
+            Assert.True(zone.TryTransferEntityTo(worker, next, 12, 10));
+            Assert.That(Blocked(reason), Does.Contain("porter").And.Contain("same area"));
+            Assert.AreEqual("", order.QuenchPickupGreeting(zone));
+            Assert.True(next.TryTransferEntityTo(worker, zone, 12, 10));
+
+            Assert.True(zone.TryTransferEntityTo(box, next, 17, 10));
+            Assert.That(Blocked(reason), Does.Contain("Set down").And.Contain("this area")
+                .And.Not.Contain("southwest corner"));
+            Assert.IsEmpty(Rows(buyer, Book));
+            Assert.That(Blocked(reason), Does.Contain("3 units"));
+            Assert.True(TradeSystem.SellToTrader(seller, buyer, Carried("SparkRoot")));
+            Assert.That(Blocked(reason), Does.Contain("2 units"));
+            Assert.True(TradeSystem.SellToTrader(seller, buyer, Carried("SparkRoot")));
+            Assert.That(Blocked(reason), Does.Contain("1 unit").And.Not.Contain("1 units"));
+        }
+
         [Test]
         public void TheWorkshopDirectsOreToTheCounterAndReservesOnlyTheBoxedQuench()
         {

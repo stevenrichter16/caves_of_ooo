@@ -5,6 +5,7 @@ namespace CavesOfOoo.Core
     internal static class CinderholdLoadingVerge
     {
         private const int X = 34, Y = 15;
+        internal const string Landmark = "on the marked grass just west of the well square’s southwest corner";
 
         internal static Cell CellIn(Zone zone) => CinderholdCompositionPlan.IsSupportedZone(zone?.ZoneID) ? zone.GetCell(X, Y) : null;
 
@@ -48,7 +49,7 @@ namespace CavesOfOoo.Core
         internal static string Notice(Entity owner, Zone zone) =>
             owner?.BlueprintName == "CinderholdNoticeBoard" && owner.GetProperty("SettlementId") == zone?.ZoneID
             && WorldResourceActions.Ground(owner, zone) && IsMarked(zone.GetCell(X, Y))
-                ? "Set a camp box on the marked grass just west of the well square’s southwest corner. Leave "
+                ? $"Set a camp box {Landmark}. Leave "
                     + WorkshopQuenchStock.AcceptedNames + " in the box and arrange pickup with the weaponsmith."
                 : null;
     }
