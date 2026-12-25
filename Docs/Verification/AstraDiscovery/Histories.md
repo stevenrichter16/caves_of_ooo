@@ -524,6 +524,26 @@ A planted beside the door and put a marked piece of glow-quartz on the strip of 
 
 At 3149 A read the box instructions. They suggested using Offer roadside for a passing worker. A stocked the box with six things, including a healing tonic, a field dressing and the parcel (3229). **A had already advertised a free meal. The box offered no way to give it.** This wasn't a failure to imagine the use. [The stock rules and the walk past the hut](Checks.md#orvens-seventh-supper) explain why even a successful offer might still have left the parcel untouched.
 
+### The wrong road or the wrong supper?
+
+After Continue in session nine A tried an unlit torch and a clay flask with 12/12 water. Neither produced an offer (37, 51). Perhaps it had to be on the road. A moved the box from the hut to (35,12), where the eight items included the torch, flask and parcel (61–62). No new action. Later came a south-pointing mark below the sign (555, 568), oil instead of water, a sieve, ward oil, a vent scale, resin and a name for the camp. Still no offer (620–665). A noticed the supposed road was grass. Perhaps the box needed paving.
+
+A went all the way to Gantry. The plan to stand the box there ran into trouble finding a spot. On the way back A picked up two sheaves of emberwheat for Orven. The two sheaves were together in the box at 984. At home A added brush kindling, then looked at the menu again (1079–1082). Three offers for a traveler, **all for the sheaf**. A chose free, opened the menu again and found the offer and its withdrawal control (1090–1093). The parcel was still in the same box. This is the [original game](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8). A hadn't seen the new provisioner story or the changes to what a worker can eat.
+
+A had intended the sheaves for another cooked meal. The raw ingredient worked where the cook's preparation had failed. [Adding the grain at the unchanged hut](Checks.md#a-drink-from-the-clay-flask) reproduced that result without a road, a new camp name or kindling. This establishes posting. There's no receipt in those views to say anyone ate it.
+
+### Back at the counter
+
+In the seventh session A had planned to return another day to [Gantry’s equipment buyer](#a-torch-for-gantry). In the ninth, A filled the clay flask from an oil slick underground with that destination in mind (200–223). At 417 one torch was still in the exchange counter. A took it out. The torch had 50/50 fuel and the option to extinguish it (427). A extinguished it, put it back and checked the buyer again (451–454). Two cases out of fifty, zero fuel out of 1,250. A remembered the place, the experiment and the gauge. There was no attempted sale of that flask to the merchant in this sequence. The theory and the [supply arrangement](Checks.md#an-empty-torch) were still some distance apart.
+
+### Change which animal you calm
+
+A had already seen a snake lose its peace when hurt, and had lost two magpies to snakes. This time a magpie was attacking. After Calm on the snake a hit for one damage broke the peace (1163). A wrote down a different idea at 1181. Calm the **bird**, vault into position, get the snake away.
+
+The log at 1184 records the magpie becoming peaceful and the snake biting A in the head. A moved south. At 1188 A recorded that the snake alone was following. At the southern edge of the area A calmed the snake too. A aimed a tonic at its body on (55,23), with the preview showing the possibility of catching both. The snake gained eight HP, A seven (1217–1219). The route journal had been running and A saved the walk as “Magpie and Sari.” At 1272 the log recorded a magpie losing sight of a snake.
+
+Several earlier uses of Calm had failed at the next bite. Here the important choice was whom to calm first and where to stand afterward. The evidence supports a new attempt at keeping the two apart and a successful shared heal. The sighting message doesn't prove the identities of both animals or that either survived the day.
+
 ## B · An invitation to understand the world
 
 ### 24 December · The well, water and fire
