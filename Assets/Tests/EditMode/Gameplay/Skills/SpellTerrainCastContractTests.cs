@@ -16,6 +16,46 @@ namespace CavesOfOoo.Tests
         }
         [TearDown] public void TearDown() { TileReactionSystem.ResetForTests(); ResonanceSystem.ResetForTests(); SpellCastFixture.RestoreRuntime(); }
 
+        [Test]
+        public void TapAcrossCopperWaitsForTheDirectHitOnPeat()
+        {
+            var f = new SpellCastFixture();
+            f.Actor.GetStat("Hitpoints").BaseValue = 50;
+            f.Actor.GetPart<RenderPart>().DisplayName = "You";
+            var surge = f.Learn<Galvanism_GroundSurge>();
+            var ley = f.Learn<Spellcraft_LeyTap>();
+            var bolt = f.Learn<Galvanism_ArcBolt>();
+            var factory = new CavesOfOoo.Data.EntityFactory();
+            factory.LoadBlueprints(File.ReadAllText(Path.Combine(Application.dataPath, "Resources/Content/Blueprints/Objects.json")));
+            var pipe = factory.CreateEntity("CopperPipe");
+            var peat = factory.CreateEntity("PeatBog");
+            Assert.True(f.Zone.AddEntity(pipe, 7, 5));
+            Assert.True(f.Zone.AddEntity(peat, 5, 7));
+            foreach (var owner in new[] { f.Actor, pipe, peat })
+                f.Zone.GetEntityCell(owner).IsVisible = f.Zone.GetEntityCell(owner).Explored = true;
+            var bog = peat.GetPart<DestructiblePart>();
+            int before = bog.HP;
+            Assert.True(f.Cast(ley));
+            string payment = string.Join(" ", MessageLog.GetRecent(8));
+            f.Advance();
+            Assert.AreEqual(43, f.Actor.GetStatValue("Hitpoints"));
+            Assert.AreEqual(14, ley.PendingBonus);
+            MessageLog.Clear();
+            Assert.True(f.Cast(surge));
+            string result = string.Join(" ", MessageLog.GetRecent(8));
+            f.Advance();
+            Assert.AreSame(f.Zone.GetCell(7, 5), f.Zone.GetEntityCell(pipe));
+            Assert.AreEqual(before, bog.HP);
+            Assert.AreEqual(14, ley.PendingBonus);
+            Assert.True(f.Cast(bolt, 0, 1));
+            Assert.AreEqual(0, ley.PendingBonus);
+            Assert.That(before - bog.HP, Is.InRange(15, 22));
+            StringAssert.Contains("You tap the leylines", payment);
+            StringAssert.Contains("+14 per direct hit", payment);
+            StringAssert.Contains("passes over the copper pipe", result);
+            StringAssert.DoesNotContain("slams through", result);
+        }
+
         [TestCase(typeof(Pyromancy_FlameJet), false)] [TestCase(typeof(Pyromancy_FlameJet), true)]
         [TestCase(typeof(Pyromancy_Backdraft), false)] [TestCase(typeof(Pyromancy_Backdraft), true)]
         public void ARealEmptyTerrainCastIsPaidAndOilActuallyIgnites(Type power, bool oil)

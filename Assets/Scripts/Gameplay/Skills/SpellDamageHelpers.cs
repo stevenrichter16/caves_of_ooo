@@ -51,6 +51,12 @@ namespace CavesOfOoo.Skills
             => ApplyDirectDamage(target, baseDamage, modifierElement, attacker, zone,
                 null, damageAttributes, lossText);
 
+        // The same contact spends Ley Tap and counts as a direct hit in a
+        // cast report, even if the target resists every point of damage.
+        internal static bool CanTakeDirectHit(Entity target)
+            => target.GetStatValue("Hitpoints", 0) > 0
+                || (!target.HasTag("Creature") && target.GetPart<DestructiblePart>()?.HP > 0);
+
         private static int ApplyDirectDamage(Entity target, int baseDamage,
             string modifierElement, Entity attacker, Zone zone,
             string primaryAttribute, string[] additionalAttributes, CombatSystem.DamageLossText lossText = default)
@@ -60,9 +66,7 @@ namespace CavesOfOoo.Skills
             // An attempted direct hit spends a charge even at full resistance;
             // a stale/dead owner cannot spend it. Ground/status/retort damage
             // never passes through this helper.
-            bool standing = target.GetStatValue("Hitpoints", 0) > 0
-                || (!target.HasTag("Creature") && target.GetPart<DestructiblePart>()?.HP > 0);
-            if (standing && _cast != null && _cast.Actor == attacker) _cast.Attempt(modifierElement);
+            if (CanTakeDirectHit(target) && _cast != null && _cast.Actor == attacker) _cast.Attempt(modifierElement);
 
             // W2.5 — a spell at a person is a swing like any other
             // (see CombatSystem.PerformMeleeAttack's twin call).

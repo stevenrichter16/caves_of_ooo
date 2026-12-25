@@ -54,9 +54,9 @@ namespace CavesOfOoo.Skills
             hp.BaseValue -= drain;
             SpellFxCapture.RecordDamage(ctx.Zone, actor, drain, resisted: false);
 
-            MessageLog.Add(actor.GetDisplayName() + " taps the leylines! "
-                + drain + " HP drained; next damaging cast deals +" + bonus
-                + " per target within " + BUFF_DURATION + " of your turns.");
+            string who = actor.HasTag("Player") ? "You tap" : actor.GetDisplayName() + " taps";
+            MessageLog.AddObserved(actor, who + " the leylines. " + drain + " HP spent. "
+                + "Next damaging spell within " + BUFF_DURATION + " turns gets +" + bonus + " per direct hit.");
 
             return true;
         }

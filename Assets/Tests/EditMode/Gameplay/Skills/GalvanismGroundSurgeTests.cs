@@ -182,6 +182,73 @@ namespace CavesOfOoo.Tests
                 "but the surge still hurts");
         }
 
+        [TestCase(false)] [TestCase(true)]
+        public void SurgeReportCountsOnlyTheVisibleLineEvenWhenAnUnseenBodyWasHit(bool hideSource)
+        {
+            var caster = MakeBodied("caster");
+            var zone = new Zone();
+            Assert.True(zone.AddEntity(caster, 5, 5));
+            caster.GetPart<RenderPart>().Visible = !hideSource;
+            for (int x = 5; x <= 9; x++) zone.GetCell(x,5).IsVisible = zone.GetCell(x,5).Explored = true;
+            var pipe = new Entity { ID = "prop" };
+            pipe.AddPart(new MaterialPart { MaterialTagsRaw = "Metal" });
+            pipe.AddPart(new RenderPart { DisplayName = "pipe" });
+            var visible = MakeBodied("visible");
+            var hidden = MakeBodied("invisible");
+            Assert.True(zone.AddEntity(pipe, 6, 5));
+            Assert.True(zone.AddEntity(visible, 7, 5));
+            Assert.True(zone.AddEntity(hidden, 8, 5));
+            zone.GetCell(8, 5).IsVisible = false;
+            var spell = Fix<Galvanism_GroundSurge>(caster);
+            MessageLog.Clear();
+            Assert.True(spell.OnCommand(CtxRng(caster, zone, 1, 0, new ScriptedRng(0))));
+            Assert.True(visible.HasEffect<ElectrifiedEffect>());
+            Assert.True(hidden.HasEffect<ElectrifiedEffect>());
+            if (hideSource) StringAssert.DoesNotContain("ground surge", string.Join(" ", MessageLog.GetRecent(16)));
+            else Assert.AreEqual("caster's ground surge passes over the pipe and scores 1 direct hit, leaving 1 crackling.",
+                MessageLog.GetLast());
+        }
+
+        [TestCase("normal")] [TestCase("immune")] [TestCase("killed")] [TestCase("structural")]
+        [TestCase("conductor")] [TestCase("hidden")] [TestCase("empty")]
+        public void SurgeReportSeparatesCrossingsHitsAndAcceptedCharges(string scenario)
+        {
+            var caster = MakeBodied("You");
+            caster.SetTag("Player");
+            var zone = new Zone();
+            Assert.True(zone.AddEntity(caster, 5, 5));
+            var spell = Fix<Galvanism_GroundSurge>(caster);
+            for (int x = 5; x <= 9; x++) zone.GetCell(x,5).IsVisible = zone.GetCell(x,5).Explored = true;
+            bool scenery = scenario == "conductor" || scenario == "structural";
+            Entity target;
+            if (scenery)
+            {
+                target = new Entity { ID = "prop" };
+                target.AddPart(new MaterialPart { MaterialTagsRaw = "Metal" });
+                target.AddPart(new RenderPart { DisplayName = "pipe" });
+                if (scenario == "structural") target.AddPart(new DestructiblePart { HP = 20, MaxHP = 20 });
+            }
+            else target = MakeBodied("watcher", scenario == "killed" ? 1 : 200);
+            if (scenario == "immune") target.GetStat("ElectricResistance").BaseValue = 100;
+            if (scenario == "hidden") target.GetPart<RenderPart>().Visible = false;
+            if (scenario != "empty") Assert.True(zone.AddEntity(target, 6, 5));
+
+            Diag.ResetAll();
+            MessageLog.Clear();
+            Assert.True(spell.OnCommand(CtxRng(caster, zone, 1, 0, new ScriptedRng(0))));
+            string summary = MessageLog.GetLast();
+            string reasons = string.Join("|", RejectReasons());
+            Assert.AreEqual(scenario == "killed", reasons.Contains("all_targets_died"), reasons);
+            if (scenario == "empty" || scenario == "hidden")
+                Assert.AreEqual("Your ground surge crackles along the ground.", summary);
+            else if (scenario == "conductor") StringAssert.Contains("passes over the pipe", summary);
+            else StringAssert.Contains("1 direct hit", summary);
+            if (scenario == "structural") Assert.Less(target.GetPart<DestructiblePart>().HP, 20);
+            if (scenario == "immune") Assert.AreEqual(200, target.GetStatValue("Hitpoints"));
+            if (!scenery) Assert.AreEqual(scenario == "normal" || scenario == "hidden", target.HasEffect<ElectrifiedEffect>());
+            Assert.AreEqual(scenario == "normal", summary.Contains("crackling"), summary);
+        }
+
         [Test]
         public void GroundSurge_AppliesElectrified_WhenTheRollSucceeds()
         {

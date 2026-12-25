@@ -105,21 +105,30 @@ namespace CavesOfOoo.Skills
                     // Bare ground still received charge. Resolve its reactions now and consume
                     // the cast so cooldown and the captured wave match that completed work.
                     ZoneTileStateSystem.ResolveAfterAbility(ctx.Zone, actor);
-                    MessageLog.Add(actor.GetDisplayName()
-                        + "'s ground surge crackles across bare ground.");
+                    ReportWave(actor, 0, 0, null, 0);
                     return true;
                 }
-                MessageLog.Add(actor.GetDisplayName()
+                MessageLog.AddObserved(actor, actor.GetDisplayName()
                     + "'s ground surge rolls away into nothing.");
                 return false;
             }
 
-            int shoved = 0, primed = 0, survivors = 0;
+            int shoved = 0, living = 0, survivors = 0;
+            int hits = 0, crossings = 0, primed = 0;
+            string surface = null;
 
             // Pass 1, nearest-first: damage and prime.
             for (int i = 0; i < targets.Count; i++)
             {
                 var target = targets[i];
+                // Take the visible contact before damage can kill or move it.
+                bool seen = MessageLog.CanObserve(target);
+                if (target.GetStatValue("Hitpoints") > 0) living++;
+                if (seen)
+                {
+                    if (SpellDamageHelpers.CanTakeDirectHit(target)) hits++;
+                    else if (++crossings == 1) surface = target.GetDisplayName();
+                }
                 SpellFxCapture.TargetOnPath(ctx.Zone, target);
                 // RouteDamage, not ApplyDamage: scenery keeps its hitpoints on a
                 // DestructiblePart, and ApplyDamage deliberately early-returns
@@ -135,9 +144,9 @@ namespace CavesOfOoo.Skills
                 if (ctx.Rng != null && ctx.Rng.Next(100) < CombatMomentum.AfflictionChance(ELECTRIFY_PERCENT,
                     CombatMomentum.Points(actor, CombatMomentum.Discipline.Magic, CombatMomentum.Family.Galvanism)))
                 {
-                    target.ApplyEffect(
+                    bool charged = target.ApplyEffect(
                         new ElectrifiedEffect(charge: ELECTRIFY_CHARGE), actor, ctx.Zone);
-                    primed++;
+                    if (seen && charged) primed++;
                 }
             }
 
@@ -164,7 +173,7 @@ namespace CavesOfOoo.Skills
             // a wall that was never there.
             if (shoved == 0 && survivors > 0)
                 EmitSkillRejectedDiag(ctx, "push_blocked");
-            else if (survivors == 0)
+            else if (survivors == 0 && living == targets.Count)
                 EmitSkillRejectedDiag(ctx, "all_targets_died");
 
             // P3 — resolve what the writes just created, now rather than
@@ -172,11 +181,20 @@ namespace CavesOfOoo.Skills
             // on the cast, or the rule reads as a bug.
             ZoneTileStateSystem.ResolveAfterAbility(ctx.Zone, actor);
 
-            MessageLog.Add(actor.GetDisplayName() + "'s ground surge slams through "
-                + targets.Count + " target" + (targets.Count == 1 ? "" : "s")
-                + (primed > 0 ? ", leaving " + primed + " crackling!" : "!"));
-        
+            ReportWave(actor, hits, crossings, surface, primed);
             return true;
+        }
+
+        private static void ReportWave(Entity actor, int hits, int crossings, string surface, int primed)
+        {
+            string text = actor.GetDisplayName() + "'s ground surge ";
+            if (crossings == 0 && hits == 0) text += "crackles along the ground";
+            if (crossings > 0)
+                text += "passes over " + (crossings == 1 ? WorldInteractionSystem.DefiniteName(surface) : "the terrain");
+            if (hits > 0)
+                text += (crossings > 0 ? " and " : "") + "scores " + hits + " direct hit" + (hits == 1 ? "" : "s");
+            if (primed > 0) text += ", leaving " + primed + " crackling";
+            MessageLog.AddObserved(actor, text + ".");
         }
     }
 }
