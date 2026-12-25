@@ -37,12 +37,12 @@ namespace CavesOfOoo.Core
         }
 
         /// <summary>Make this thing of another material. The tags of the old one go with it.</summary>
-        internal void Become(string id, string tags, float combustibility, float conductivity, float brittleness)
+        internal void Become(string id, string tags, float combustibility, float conductivity, float brittleness, float porosity)
         {
             ParseTags();
             foreach (string tag in MaterialTags) ParentEntity?.Tags.Remove(tag);
             MaterialID = id; MaterialTagsRaw = tags ?? "";
-            Combustibility = combustibility; Conductivity = conductivity; Brittleness = brittleness;
+            Combustibility = combustibility; Conductivity = conductivity; Brittleness = brittleness; Porosity = porosity;
             Initialize();
         }
 

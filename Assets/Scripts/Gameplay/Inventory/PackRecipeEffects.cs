@@ -54,6 +54,12 @@ namespace CavesOfOoo.Core
                 AddBonus(lines, highlights, "Armor value", "AV", plan?.AV(av) ?? av);
                 AddBonus(lines, highlights, "Dodge value", "DV", plan?.DV(dv) ?? dv);
             }
+            string worn = blueprint.Parts.TryGetValue("Equippable", out var equippable) ? Read(equippable, "EquipBonuses") : "";
+            foreach (var bonus in StatModifiers.Parse(plan?.Bonuses(worn) ?? worn))
+            {
+                string label = ItemExamineService.BonusLabel(bonus.StatName);
+                AddBonus(lines, highlights, label, label.ToLowerInvariant(), bonus.Amount);
+            }
             if (!string.IsNullOrEmpty(plan?.Swap?.Note)) lines.Add(plan.Swap.Note);
             if (blueprint.Parts.TryGetValue("CureTonic", out var cure) && Read(cure, "CureEffect") == nameof(BleedingEffect))
             {

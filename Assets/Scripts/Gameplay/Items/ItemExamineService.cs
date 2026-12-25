@@ -255,6 +255,15 @@ namespace CavesOfOoo.Core
                 + "%: " + EffectDescriber.Describe(effect));
         }
 
+        internal static string BonusLabel(string stat) => stat switch
+        {
+            "HeatResistance" => "Heat resistance",
+            "ColdResistance" => "Cold resistance",
+            "ElectricResistance" => "Shock resistance",
+            "AcidResistance" => "Acid resistance",
+            _ => stat
+        };
+
         private static List<string> DescribeEquipBonuses(string raw, List<string> lines)
         {
             var bonuses = new List<string>();
@@ -262,15 +271,7 @@ namespace CavesOfOoo.Core
             foreach (var modifier in StatModifiers.Parse(raw))
             {
                 bonuses.Add(modifier.StatName + " " + Signed(modifier.Amount));
-                string label = modifier.StatName switch
-                {
-                    "HeatResistance" => "Heat resistance",
-                    "ColdResistance" => "Cold resistance",
-                    "ElectricResistance" => "Shock resistance",
-                    "AcidResistance" => "Acid resistance",
-                    _ => modifier.StatName
-                };
-                overview.Add(label + " " + Signed(modifier.Amount));
+                overview.Add(BonusLabel(modifier.StatName) + " " + Signed(modifier.Amount));
             }
             if (bonuses.Count > 0)
                 lines.Add("Equip bonuses (if the stat exists): " + string.Join(", ", bonuses) + ".");

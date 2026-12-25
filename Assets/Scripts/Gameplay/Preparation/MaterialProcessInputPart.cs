@@ -36,6 +36,8 @@ namespace CavesOfOoo.Core
         internal bool Allows(MaterialProcessDefinition definition) => definition != null
             && ParentEntity?.GetPart<MaterialProcessInputPart>() == this
             && ParentEntity.BlueprintName == definition.SourceBlueprint
+            // Shell armour holds no leather to reclaim.
+            && GearPlan.SwapOf(ParentEntity) == null
             && Array.IndexOf((ProcessIds ?? "").Split(','), definition.Id) >= 0;
         public const string CommandPrefix="MaterialProcess|";
         public static bool IsCommand(string command)=>command?.StartsWith(CommandPrefix,StringComparison.Ordinal)==true;

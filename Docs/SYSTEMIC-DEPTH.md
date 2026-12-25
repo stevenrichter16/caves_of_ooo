@@ -54,6 +54,7 @@ forced event. Text describes properties and results. It never names a solution.
 | S43 | Iron blanks and leather could not be gathered, so the metal and leather recipes had no start | Raw iron seams in the Sodden, the Stump and caves; hides from six large beasts; both worked into the existing materials | `IronSeepBuilder`, `Objects.json` |
 | S44 | Every killing changed standing, even alone in a cave with nobody near | A killing changes standing only with people a witness would tell, and only if the witness saw both the victim and the killer | `KillWitness`, `GivesRepPart`, `TabooKillPart`, `Objects.json` |
 | S45 | Every metal recipe took iron blanks and nothing else, and bone went into two recipes | The main material is a choice: choir-iron, tepuibone or bone make a different weapon or armour, and any finished weapon binding can replace the cord. Eight kinds of large beast also give bone | `GearSwap`, `GearPlan`, `GearMaking`, `Materials_V1.json`, `HarvestablePart`, `Objects.json` |
+| S46 | Scorpions and giant spiders left only venom, and leather was the only light armour material | Their remains always give shell plates, which make lighter, nimbler armour that acid eats into | `Materials_V1.json`, `GearSwap`, `GearPlan`, `Objects.json` |
 
 ## Decisions worth knowing
 
@@ -134,6 +135,11 @@ forced event. Text describes properties and results. It never names a solution.
   taken as the plain input of another recipe, can still be improved, and comes apart into its own material (tepuibone into
   grit). Choir-iron ore now weighs 4, not 2, so a heavier sword does not appear from lighter ore. Bone comes from the
   remains along with the usual meat or hide, in the same single harvest (`AlsoYields` on the creature).
+- **S46.** One plate from a scorpion, two from a giant spider, whether or not the venom gland is whole. Shell takes the place
+  of leather one for one in armour, boots, gloves and a cap: same armour, +1 dodge, about 60% of the weight and −15 acid
+  resistance for each piece, because the beasts themselves are weak to acid. A piece with a bonus of its own, such as the acid or
+  kiln apron, is a special make and keeps its leather. Recipe details now show resistances, so the acid apron's +50 is
+  visible before making it. Glass scorpions belong to the Concord and still leave nothing.
 
 ## Idea, not built: gear that breaks but is easy to mend
 
@@ -183,6 +189,7 @@ The game code ran headlessly through `Tools/EditModeRunner` (real game rules, st
 | S42–S43 with pack actions, recipe books, shops, loot, forging, harvest and mineral classes | 1,097 run. One failure was mine (a seam tagged as plant forage) and is fixed; the other, `MoneySupplyTests`, was already known |
 | S44: witness rule, faction, death, taboo, bestiary, oath, composition and content classes | 290 run, 8 failures, all already known (3 `SavedPartContractTests`, 5 `W2ContentTests`). Two older tests now include an onlooker |
 | S45: swaps, making, dismantling, tinkering, minerals, harvest, remains, bestiary and biome classes | 571 run, 2 failures, both known `SavedPartContractTests`. A last weight and input fix came after that run; the 145 cases nearest to it were rerun and pass. The new class first failed on weight, a dismantling yield and one wrong test ingredient |
+| S46: the S45 classes with reclaiming, shelf prices, forge wording and item text | 576 run, all pass. The new cases first failed on gloves that gave nothing back when taken apart |
 | Weapon and armor modifications, run on every weapon and armor item in the game | All eight apply or refuse with a reason. For the five that change numbers, the preview matched the result on the three items compared. The three mineral edges show no numbers, and their combat effect was checked by reading only |
 | Four fixes removed on purpose (S8, S9 twice, S13) | Each caught by its own test |
 
@@ -216,6 +223,7 @@ Neither has `JournalLessonsTests`. No one has played these changes.
 - 🔵 S44 makes a lone merchant free to murder unseen. The owner accepted this for now.
 - 🔵 S45 adds a row for each material and binding carried, so a pack holding every metal and several bindings gets a long weapon list. Rows for one weapon stay together.
 - ⚪ S45 pieces use the ordinary weapon and armour pictures. A bone or stone piece cannot be mended with the metal brace, and nothing else mends it yet.
+- 🔵 S46: shell plate borrows the sunbladder shell's pack icon and has no world picture, so it shows as a letter on the ground.
 - 🔵 Hides come only from creatures that left nothing before; bears still give meat.
 - 🧪 Compile the two interface files and run `JournalLessonsTests`, `RitePreviewTests`,
   `CryomancyRimeGripTests` and `LocalPorterOrderTests` in Unity before merging.

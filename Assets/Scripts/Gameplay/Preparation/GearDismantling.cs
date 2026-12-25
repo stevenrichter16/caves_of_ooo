@@ -54,7 +54,8 @@ namespace CavesOfOoo.Core
             // What it was really made with outranks what the ordinary piece is made of.
             var made = GearPlan.SwapOf(item);
             bool metal = made != null ? made.Remains == made.Use && item.GetPart<MaterialPart>()?.HasMaterialTag("Metal") == true : kind == "Metal";
-            string[] outputs = made != null ? new[] { made.Remains } : kind switch
+            // As with leather below, too little to reuse still leaves its lacing.
+            string[] outputs = made != null ? new[] { made.Remains, "KnotflaxCord" } : kind switch
             {
                 "Metal" => new[] { "RecoveredIronBlank" },
                 // Too little hide to reuse still leaves its lacing.
@@ -74,7 +75,7 @@ namespace CavesOfOoo.Core
                 // A light material can make up a heavy piece's weight in wood; never give back more of it than went in.
                 if (made != null && made.Use == output && TinkerRecipeRegistry.TryGetBuildRecipeForBlueprint(item.BlueprintName, out var recipe))
                     count = Math.Min(count, recipe.Needs[0].Count * made.Per);
-                yield = new Yield(output, Math.Max(1, count), metal);
+                yield = new Yield(output, Math.Max(1, count), metal && output == outputs[0]);
                 return true;
             }
             return false;

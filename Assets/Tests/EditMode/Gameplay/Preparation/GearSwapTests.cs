@@ -11,7 +11,7 @@ namespace CavesOfOoo.Tests
     /// <summary>One recipe, several materials: what goes in changes what comes out.</summary>
     public sealed class GearSwapTests : FiftySecondPreparationFixture
     {
-        const string Iron = "RecoveredIronBlank", Choir = "ChoirIron", Stone = "Tepuibone", Bones = "Bone", Cord = "KnotflaxCord";
+        const string Iron = "RecoveredIronBlank", Choir = "ChoirIron", Stone = "Tepuibone", Bones = "Bone", Cord = "KnotflaxCord", Leather = "CuredLeatherOffcut", Shell = "ShellPlate";
         Entity knife;
         [SetUp] public void Recipes()
         {
@@ -137,6 +137,56 @@ namespace CavesOfOoo.Tests
             var made = Made("Spear"); Assert.AreEqual("leather-bound bone spear", made.GetDisplayName()); Assert.AreEqual(1, Weapon(made).HitBonus);
         }
 
+        // ── shell ───────────────────────────────────────────────────────
+
+        [TestCase("LeatherArmor", 6, "shell armor")] [TestCase("LeatherBoots", 2, "shell boots")] [TestCase("LeatherGloves", 1, "shell gloves")] [TestCase("LeatherCap", 1, "shell cap")]
+        public void ShellMakesLighterNimblerArmourThatAcidEats(string blueprint, int plates, string name)
+        {
+            var plain = Factory.CreateEntity(blueprint); var made = Make(blueprint, Shell, plates);
+            Assert.AreEqual(name, made.GetDisplayName()); Assert.LessOrEqual(Weight(made), Weight(plain)); Assert.Less(Value(made), Value(plain));
+            Assert.AreEqual(plain.GetPart<ArmorPart>().AV, made.GetPart<ArmorPart>().AV); Assert.AreEqual(plain.GetPart<ArmorPart>().DV + 1, made.GetPart<ArmorPart>().DV);
+            StringAssert.DoesNotContain("leather", made.GetPart<ExaminablePart>().Description); Assert.True(made.HasTag("Chitinous")); Assert.False(made.HasTag("Cloth"));
+            int before = Actor.GetStatValue("AcidResistance"), dodge = CombatSystem.GetDV(Actor);
+            Assert.True(InventorySystem.Equip(Actor, made)); Assert.AreEqual(before - 15, Actor.GetStatValue("AcidResistance")); Assert.AreEqual(dodge + made.GetPart<ArmorPart>().DV, CombatSystem.GetDV(Actor));
+            Assert.True(InventorySystem.UnequipItem(Actor, made)); Assert.AreEqual(before, Actor.GetStatValue("AcidResistance"));
+            // Gloves and a cap hold too little shell to reuse, as with leather ones.
+            Assert.True(GearDismantling.TryYield(made, Factory, out var yield)); Assert.AreEqual(Weight(made) > 1 ? Shell : Cord, yield.Output); Assert.False(yield.Metal);
+        }
+
+        [TestCase("AcidworkerApron")] [TestCase("KilnfeltApron")] [TestCase("Waterskin")] [TestCase("FieldSatchel")] [TestCase("LeatherBindingComponent")]
+        public void AThingThatHasToBeLeatherStaysLeather(string blueprint)
+        {
+            var recipe = TinkerRecipeRegistry.GetAllRecipes().FirstOrDefault(r => r.Needs.Count > 0 && r.Blueprint == blueprint); if (recipe == null) return;
+            Assert.Null(GearPlan.Create(Factory, recipe, Shell)); Assert.False(GearPlan.Uses(Factory, recipe, Shell)); StringAssert.DoesNotContain("shell", GearPlan.Alternatives(Factory, recipe));
+        }
+
+        [Test] public void ShellArmourIsNeverReclaimedAsLeather()
+        {
+            InventoryAction Reclaim(Entity armour) => Actions(armour).FirstOrDefault(a => a.Command.Contains("reclaim_leather_armor"));
+            var plain = Carry("LeatherArmor"); var usual = Reclaim(plain); Assert.NotNull(usual, string.Join(";", Actions(plain).Select(a => a.Command)));
+            Pack.RemoveObject(plain); int had = PackCount(Leather);
+            var shell = Make("LeatherArmor", Shell, 6); Assert.Null(Reclaim(shell)); Assert.False(Act(shell, usual.Command)); Assert.AreEqual(had, PackCount(Leather)); Assert.True(Pack.Objects.Contains(shell));
+        }
+
+        [Test] public void TheRowWarnsAboutAcid()
+        {
+            Give(Shell, 1); Rest("LeatherCap"); var row = Row(Packed(Shell), "LeatherCap");
+            Assert.AreEqual("shell", row.RecipeVariant); StringAssert.Contains("Acid resistance: -15", row.RecipeEffects); StringAssert.Contains("Dodge value: +1", row.RecipeEffects);
+            var apron = PackRecipeCatalog.Build(Factory).Actions.Single(a => a.RecipeId == "tinker:" + Making("AcidworkerApron").ID); StringAssert.Contains("Acid resistance: +50", apron.RecipeEffects);
+        }
+
+        [TestCase("Scorpion", 1)] [TestCase("GiantSpider", 2)]
+        public void ShellComesOffWhateverTheVenomDoes(string species, int plates)
+        {
+            for (int seed = 0; seed < 12; seed++)
+            {
+                var remains = Remains(species); var hint = Actions(remains).Single(a => a.Command == "Harvest").Hint;
+                StringAssert.Contains("shell plate ×" + plates, hint); StringAssert.Contains("75%", hint); StringAssert.Contains("either way", hint);
+                int had = PackCount(Shell); Assert.True(Act(remains, "Harvest")); Assert.AreEqual(had + plates, PackCount(Shell));
+            }
+            Assert.Zero(PackCount(Bones)); Assert.LessOrEqual(PackCount("VenomGland"), 12);
+        }
+
         [Test] public void OnlyWeaponsTakeAWeaponBinding()
         {
             Give("CuredLeatherOffcut", 6); Give("LeatherBindingComponent", 2);
@@ -149,7 +199,7 @@ namespace CavesOfOoo.Tests
         {
             int swaps = 0;
             foreach (var recipe in Builds)
-            foreach (string with in new[] { recipe.Needs[0].Blueprint, Choir, Stone, Bones })
+            foreach (string with in new[] { recipe.Needs[0].Blueprint, Choir, Stone, Bones, Shell })
             foreach (string binding in new[] { "", "LeatherBindingComponent", "SerratedEdgeComponent", "GuardLashingComponent" })
             {
                 var plan = GearPlan.Create(Factory, recipe, with == recipe.Needs[0].Blueprint ? "" : with, binding);
@@ -273,11 +323,11 @@ namespace CavesOfOoo.Tests
             Assert.False(Act(remains, "Harvest"));
         }
 
-        [TestCase("Viper")] [TestCase("SunStriker")] [TestCase("Reedfrog")] [TestCase("SandWurm")]
+        [TestCase("Viper")] [TestCase("SunStriker")] [TestCase("Reedfrog")] [TestCase("SandWurm")] [TestCase("SpreadLatchcoil")]
         public void SmallOrBonelessThingsDoNot(string species)
         {
             var remains = Remains(species); StringAssert.DoesNotContain("bone", Actions(remains).Single(a => a.Command == "Harvest").Hint);
-            Assert.True(Act(remains, "Harvest")); Assert.Zero(PackCount(Bones));
+            Assert.True(Act(remains, "Harvest")); Assert.Zero(PackCount(Bones)); Assert.Zero(PackCount(Shell));
         }
 
         [Test] public void AFullPackLeavesTheBoneOnTheGround()

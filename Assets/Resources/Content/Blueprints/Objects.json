@@ -19811,6 +19811,10 @@
       ],
       "Tags": [
         {
+          "Key": "AlsoYields",
+          "Value": "ShellPlate*1"
+        },
+        {
           "Key": "Faction",
           "Value": "Beasts"
         },
@@ -20211,6 +20215,10 @@
         }
       ],
       "Tags": [
+        {
+          "Key": "AlsoYields",
+          "Value": "ShellPlate*2"
+        },
         {
           "Key": "Faction",
           "Value": "Beasts"
@@ -32999,6 +33007,79 @@
             {
               "Key": "Description",
               "Value": "A damp skin, still soft on the inside. It will stiffen and spoil for work unless it is salted or smoked."
+            }
+          ]
+        }
+      ],
+      "Stats": [],
+      "Tags": []
+    },
+    {
+      "Name": "ShellPlate",
+      "Inherits": "Item",
+      "Parts": [
+        {
+          "Name": "Render",
+          "Params": [
+            {
+              "Key": "DisplayName",
+              "Value": "shell plate"
+            },
+            {
+              "Key": "RenderString",
+              "Value": "~"
+            },
+            {
+              "Key": "ColorString",
+              "Value": "&G"
+            },
+            {
+              "Key": "RenderLayer",
+              "Value": "5"
+            }
+          ]
+        },
+        {
+          "Name": "Physics",
+          "Params": [
+            {
+              "Key": "Takeable",
+              "Value": "true"
+            },
+            {
+              "Key": "Weight",
+              "Value": "2"
+            }
+          ]
+        },
+        {
+          "Name": "Commerce",
+          "Params": [
+            {
+              "Key": "Value",
+              "Value": "3"
+            }
+          ]
+        },
+        {
+          "Name": "Stacker",
+          "Params": [
+            {
+              "Key": "StackCount",
+              "Value": "1"
+            },
+            {
+              "Key": "MaxStack",
+              "Value": "20"
+            }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A curved plate from the back of a large stinging or spinning thing. It is hard, thin and much lighter than it looks."
             }
           ]
         }

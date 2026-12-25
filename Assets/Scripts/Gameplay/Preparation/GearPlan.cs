@@ -60,7 +60,8 @@ namespace CavesOfOoo.Core
         internal static IEnumerable<GearSwap> Swaps(EntityFactory factory, TinkerRecipe recipe)
         {
             string kind = Kind(factory, recipe);
-            if (kind == null) yield break;
+            // A piece with a bonus of its own is a special make, such as a sealed acid apron, and keeps its material.
+            if (kind == null || Text(Fields(factory, recipe.Blueprint, "Equippable"), "EquipBonuses").Length > 0) yield break;
             foreach (var swap in TinkerRecipeRegistry.Swaps)
                 if (swap.For == recipe.Needs[0].Blueprint && (string.IsNullOrEmpty(swap.On) || swap.On == kind)
                     && (swap.Most == 0 || recipe.Needs[0].Count <= swap.Most) && factory.Blueprints.ContainsKey(swap.Use)) yield return swap;
@@ -101,6 +102,7 @@ namespace CavesOfOoo.Core
             => string.IsNullOrEmpty(binding?.OnHit) ? specs : string.IsNullOrWhiteSpace(specs) ? binding.OnHit : specs + ";" + binding.OnHit;
         internal int AV(int av) => av + (Swap?.AV ?? 0);
         internal int DV(int dv) => dv + (Swap?.DV ?? 0);
+        internal string Bonuses(string bonuses) => string.IsNullOrEmpty(Swap?.Bonuses) ? bonuses : Swap.Bonuses;
         internal int Weight(int weight)
         {
             if (Swap == null || weight < 1) return weight;
@@ -148,6 +150,7 @@ namespace CavesOfOoo.Core
                 weapon.OnHitEffectsRaw = OnHit(weapon.OnHitEffectsRaw);
             }
             if (made.GetPart<ArmorPart>() is ArmorPart armor) { armor.AV = AV(armor.AV); armor.DV = DV(armor.DV); }
+            if (made.GetPart<EquippablePart>() is EquippablePart worn) worn.EquipBonuses = Bonuses(worn.EquipBonuses);
             physics.Weight = Weight(physics.Weight);
             if (made.GetPart<CommercePart>() is CommercePart price) price.Value = Value(price.Value);
             made.Properties[MadeWith] = Swap?.Use ?? Binding;
@@ -157,7 +160,7 @@ namespace CavesOfOoo.Core
                 look.Description = (string.IsNullOrEmpty(Swap.Replaces) ? look.Description
                     : look.Description?.Replace(" " + Swap.Replaces + " ", " " + Swap.Name + " ")) + " " + Swap.Note;
             if (made.GetPart<MaterialPart>() is not MaterialPart material) made.AddPart(material = new MaterialPart());
-            material.Become(Swap.MaterialID, Swap.MaterialTags, Swap.Combustibility, Swap.Conductivity, Swap.Brittleness);
+            material.Become(Swap.MaterialID, Swap.MaterialTags, Swap.Combustibility, Swap.Conductivity, Swap.Brittleness, Swap.Porosity);
             if (made.GetPart<CompositionPart>() is CompositionPart composition) composition.MaterialsRaw = Swap.Composition ?? "";
             // A metal brace does not mend bone or stone.
             if (!material.HasMaterialTag("Metal") && made.GetPart<RepairablePart>() is RepairablePart repair) made.RemovePart(repair);

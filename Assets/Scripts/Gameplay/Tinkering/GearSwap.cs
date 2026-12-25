@@ -31,9 +31,11 @@ namespace CavesOfOoo.Core
         /// <summary>Penetration added to an edged or pointed weapon, and to a blunt one.</summary>
         public int EdgePen, BluntPen;
         public int AV, DV;
+        /// <summary>Added to the wearer while it is worn, in the ordinary equipment form ("AcidResistance:-15").</summary>
+        public string Bonuses;
 
         public string MaterialID, MaterialTags, Composition;
-        public float Combustibility, Conductivity, Brittleness;
+        public float Combustibility, Conductivity, Brittleness, Porosity;
         /// <summary>An enhancement the material itself carries into a weapon.</summary>
         public string Enhancement;
         public int EnhancementTier = 1;
