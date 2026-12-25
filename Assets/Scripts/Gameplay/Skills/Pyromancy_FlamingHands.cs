@@ -14,11 +14,9 @@ namespace CavesOfOoo.Skills
     /// Cantrip). The mutation's level-scaling tests are replaced by
     /// flat pins, deliberately.</para>
     ///
-    /// <para>Everything else verbatim: cooldown 10, hits every
-    /// elemental target in the cell (creatures AND scenery — the
-    /// audit-era fix), tile-layer fire so oil slicks light on the cast,
-    /// "blasts the empty space" when the cell is empty — which still
-    /// consumes the cast, exactly as the mutation did.</para>
+    /// <para>Cooldown 10. Hits each elemental target in the cell and
+    /// heats the surface even when the square has no damageable body.
+    /// A cast at bare ground still consumes the action.</para>
     /// </summary>
     public class Pyromancy_FlamingHands : SpellSkillPart
     {
@@ -52,6 +50,15 @@ namespace CavesOfOoo.Skills
 
             ctx.BlocksTurnAdvance = true;
 
+            // The player may be testing a spill. Only describe a change
+            // on this square that was in view on both sides of the cast.
+            bool CanSeeSurface() => actor.HasTag("Player") && zone.GetEntityCell(actor) != null
+                && zone.LevelOf(actor) == WalkLevel.Ground && CellStatusReadout.IsDisclosedCell(zone, targetCell);
+            int x = targetCell.X, y = targetCell.Y;
+            bool visible = CanSeeSurface();
+            bool steam = visible && zone.TileState.Cloud(x, y) == "steam";
+            bool embers = visible && zone.TileState.HasResidue(x, y, "embers");
+
             // Heat the GROUND too — an oil slick lights on the cast.
             ZoneTileStateSystem.ApplyFireToTile(
                 zone, targetCell.X, targetCell.Y, actor, Name);
@@ -68,7 +75,13 @@ namespace CavesOfOoo.Skills
 
             if (targets.Count == 0)
             {
-                MessageLog.Add($"{actor.GetDisplayName()} blasts the empty space with flames!");
+                string report = $"{actor.GetDisplayName()} blasts the ground with flames.";
+                if (visible && CanSeeSurface())
+                {
+                    if (!steam && zone.TileState.Cloud(x, y) == "steam") report += " Steam rises from the surface.";
+                    if (!embers && zone.TileState.HasResidue(x, y, "embers")) report += " Embers glow on the ground.";
+                }
+                MessageLog.Add(report);
             }
             else
             {
@@ -99,7 +112,7 @@ namespace CavesOfOoo.Skills
                 }
             }
 
-            // Blasting empty space is still a cast — the flames flew.
+            // No body is required to complete the cast.
             return true;
         }
     }

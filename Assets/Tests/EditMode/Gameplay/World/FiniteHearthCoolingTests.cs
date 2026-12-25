@@ -41,7 +41,7 @@ namespace CavesOfOoo.Tests
         void JetEast() => CastEast(new CavesOfOoo.Skills.Hydromancy_JetBlast());
         void CastKindleEast() => CastEast(new CavesOfOoo.Skills.Pyromancy_Kindle());
 
-        void CastEast(CavesOfOoo.Skills.SpellSkillPart spell)
+        void CastEast(CavesOfOoo.Skills.SpellSkillPart spell, Cell cell = null)
         {
             var skills = Actor.GetPart<CavesOfOoo.Skills.SkillsPart>();
             if (skills == null)
@@ -52,7 +52,7 @@ namespace CavesOfOoo.Tests
             skills.AddSkill(spell);
             var command = new CavesOfOoo.Skills.SkillEventContext
             {
-                Attacker = Actor, Zone = Zone, DirectionX = 1, Rng = new Random(42)
+                Attacker = Actor, Zone = Zone, DirectionX = 1, TargetCell = cell, Rng = new Random(42)
             };
             MessageLog.Clear();
             Assert.True(spell.OnCommand(command));
@@ -398,6 +398,106 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(10f, h.GetPart<FuelPart>().FuelMass);
             Assert.AreEqual(0, PoolUnits());
             Assert.False(Act(flask, row.Command));
+        }
+
+        [TestCase("brine", true, false)]
+        [TestCase("brine", false, false)]
+        [TestCase("brine", true, true)]
+        [TestCase("oil", true, false)]
+        [TestCase("empty", true, false)]
+        [TestCase("target", true, false)]
+        public void FlamingHandsReportsOnlyANewVisibleSurfaceChange(string kind, bool see, bool alreadySteam)
+        {
+            var cell = Zone.GetCell(11, 10);
+            cell.IsVisible = cell.Explored = true;
+            if (kind == "target") Place("MarlbackScrabbler");
+            if (kind == "brine")
+            {
+                var f = Flask(12, "brine");
+                Assert.True(Act(f, PourRow(f).Command));
+                Assert.Zero(Units(f));
+                Assert.True(Zone.TileState.HasCoating(11, 10, "brine"));
+            }
+            if (kind == "oil") Zone.TileState.WriteCoating(11, 10, "oil", 6);
+            if (alreadySteam) Zone.TileState.WriteCloud(11, 10, "steam", 3);
+            cell.IsVisible = see;
+            bool prior = TileReactionSystem.IsInitialized;
+            try
+            {
+                TileReactionSystem.EnsureInitialized();
+                Assert.True(TileReactionSystem.IsInitialized);
+                CastEast(new CavesOfOoo.Skills.Pyromancy_FlamingHands(), cell);
+                string log = string.Join(" ", MessageLog.GetRecent(8));
+                if (kind == "brine")
+                {
+                    Assert.AreEqual("steam", Zone.TileState.Cloud(11, 10));
+                    Assert.False(Zone.TileState.HasCoating(11, 10, "brine"));
+                    Assert.AreEqual(12, PoolUnits());
+                    Assert.False(Zone.GetReadOnlyEntities().Any(e => e.BlueprintName == "BrineCrust"));
+                }
+                if (kind == "oil") Assert.True(Zone.TileState.HasResidue(11, 10, "embers"));
+                Assert.That(log, Does.Not.Contain("empty space").And.Not.Contain("You blasts"));
+                Assert.AreEqual(kind == "brine" && see && !alreadySteam, log.Contains("Steam rises"));
+                Assert.AreEqual(kind == "oil", log.Contains("Embers"));
+                if (kind == "target") Assert.That(log, Does.Contain("You blast").And.Contain("damage"));
+            }
+            finally { if (!prior) TileReactionSystem.ResetForTests(); }
+        }
+
+        [TestCase("water", "water", true)]
+        [TestCase("brine", "brine", true)]
+        [TestCase("brine", "brine", false)]
+        [TestCase("bog-mire", "bog mire", false)]
+        public void CoolingNamesTheDoseThatWasActuallySpent(string liquid, string label, bool enough)
+        {
+            var fire = FieldFire();
+            var f = Flask(enough ? 12 : 4, liquid);
+            var dose = Measured(f);
+            MessageLog.Clear();
+            Assert.True(Act(f, dose.Command));
+            string text = string.Join(" ", MessageLog.GetRecent(6));
+            Assert.That(text, Does.Contain("The " + label + " hisses"));
+            Assert.That(text, Does.Contain(enough ? "goes out" : "burns lower"));
+            Assert.AreEqual(enough ? 4 : 0, Units(f));
+            Assert.AreEqual(enough ? 121.5f : 281.5f, Temp(fire), .01);
+            Assert.AreEqual(10, fire.GetPart<FuelPart>().FuelMass);
+            Assert.Zero(PoolUnits());
+        }
+
+        [Test]
+        public void CoolingCannotSpendAReplacedDoseOrAnnounceTheOldOne()
+        {
+            var fire = FieldFire();
+            var f = Flask(4, "brine");
+            var dose = Measured(f);
+            f.GetPart<LiquidVesselPart>().LiquidId = "water";
+            MessageLog.Clear();
+            Assert.False(Act(f, dose.Command));
+            Assert.That(string.Join(" ", MessageLog.GetRecent(6)), Does.Not.Contain("hisses"));
+            Assert.AreEqual(4, Units(f));
+            Assert.AreEqual(441.5f, Temp(fire), .01);
+        }
+
+        [Test]
+        public void KindlePassesOverThePourAndMeetsTheDistantBrinePool()
+        {
+            var near = Zone.GetCell(11, 10);
+            near.IsVisible = near.Explored = true;
+            var f = Flask(4, "brine");
+            Assert.True(Act(f, PourRow(f, true).Command));
+            var pour = near.Occupants.Single(e => e.BlueprintName == "PouredLiquidPool");
+            var pool = Place("BrinePool", 13, 10);
+            var far = Zone.GetEntityCell(pool);
+            far.IsVisible = far.Explored = true;
+            float before = Temp(pool);
+            var path = CavesOfOoo.Skills.SkillLine.Collect(Zone, Actor, 10, 10, 1, 0, 5);
+            Assert.AreSame(pool, path.First());
+            CastKindleEast();
+            Assert.AreEqual(before, Temp(pool));
+            Assert.AreEqual(1, pour.GetPart<LiquidPoolPart>().Volume);
+            Assert.True(Zone.TileState.HasCoating(11, 10, "brine"));
+            Assert.That(MessageLog.GetLast(), Does.Contain("brine pool"));
+            Assert.False(Zone.GetReadOnlyEntities().Any(e => e.BlueprintName == "BrineCrust"));
         }
 
         [TestCase("water")] [TestCase("bog-mire")] [TestCase("brine")]

@@ -11,7 +11,7 @@ namespace CavesOfOoo.Core
         {
             { "is", "are" }, { "was", "were" }, { "has", "have" }, { "does", "do" },
             { "picks", "pick" }, { "drops", "drop" }, { "equips", "equip" }, { "unequips", "unequip" },
-            { "throws", "throw" }, { "misses", "miss" }, { "hits", "hit" }, { "attacks", "attack" },
+            { "blasts", "blast" }, { "throws", "throw" }, { "misses", "miss" }, { "hits", "hit" }, { "attacks", "attack" },
             { "dies", "die" }, { "heals", "heal" }, { "takes", "take" }, { "feels", "feel" },
             { "resists", "resist" }, { "recovers", "recover" }, { "collapses", "collapse" },
             { "thaws", "thaw" }, { "enters", "enter" }, { "stirs", "stir" },
