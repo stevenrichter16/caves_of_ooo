@@ -317,6 +317,73 @@ namespace CavesOfOoo.Tests
             Assert.IsNull(PlaceConsequences.LineFor(TineZone), "Tine has not");
         }
 
+        [Test]
+        public void RebuildingTheWellLeavesRoomForOtherWorkAndNewsInSill()
+        {
+            PlaceConditionCatalog.Reset();
+            var towns = SettlementManager.Current;
+            foreach (var condition in new[] { "RebuiltByHand.MainWell", "RebuiltByHand.VillageLantern",
+                "Sill.TitheRefused", "Sill.FarmerDebtCleared" })
+                towns.SetCondition(SillZone, condition, true);
+            towns.SetCondition(TineZone, "RebuiltByHand.Weir", true);
+            string[] Lines() => Enumerable.Range(0, 16).Select(i => PlaceConsequences.LineFor(SillZone, i)).Distinct().ToArray();
+            var lines = Lines();
+            Assert.AreEqual(6, lines.Length);
+            foreach (var words in new[] { "sweet", "First summer", "bend in the road", "show us the bridge",
+                "farmer's account", "Tine's weir" })
+                Assert.True(lines.Any(line => line.Contains(words)), words);
+            Assert.Contains(PlaceConsequences.LineFor(SillZone, int.MinValue), lines);
+            towns.SetCondition(TineZone, "RebuiltByHand.Weir", false);
+            towns.SetCondition(SillZone, "RebuiltByHand.MainWell", false);
+            CollectionAssert.AreEquivalent(lines.Where(line => !line.Contains("sweet")
+                && !line.Contains("summer") && !line.Contains("weir")), Lines());
+        }
+
+        [Test]
+        public void LookingForNewsMustNotFoundTheTownItWouldComeFrom()
+        {
+            var towns = SettlementManager.Current;
+            var before = towns.GetAllSettlementsSnapshot();
+            Assert.False(before.ContainsKey(SillZone));
+            Assert.IsNull(PlaceConsequences.LineFor(GantryZone));
+            CollectionAssert.AreEquivalent(before.Keys, towns.GetAllSettlementsSnapshot().Keys);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TheRealSpeakerCanVaryTheLineWithoutSpendingAnExtraTurn(bool oneLine)
+        {
+            PlaceConditionCatalog.Reset();
+            var condition = oneLine ? "RebuiltByHand.VillageLantern" : "RebuiltByHand.MainWell";
+            SettlementManager.Current.SetCondition(SillZone, condition, true);
+            var seat = sill.GetEntityCell(farmer);
+            seat.IsVisible = false;
+            for (int i = 0; i < 200; i++)
+            {
+                player.IntProperties[WorldAmbience.TurnProperty] = i;
+                Assert.False(PlaceConsequences.TryRemark(player, sill));
+            }
+            Assert.AreEqual(0, player.GetIntProperty(WorldAmbience.HasMessageProperty));
+            seat.IsVisible = true;
+            int previous = -WorldAmbience.MinimumGap;
+            string last = null;
+            int spoken = 0;
+            for (int i = 200; i < 2200 && spoken < 12; i++)
+            {
+                player.IntProperties[WorldAmbience.TurnProperty] = i;
+                if (!PlaceConsequences.TryRemark(player, sill)) continue;
+                Assert.GreaterOrEqual(i - previous, WorldAmbience.MinimumGap);
+                Assert.AreEqual(i, player.GetIntProperty(WorldAmbience.LastMessageProperty));
+                Assert.False(PlaceConsequences.TryRemark(player, sill));
+                string said = MessageLog.GetLast();
+                if (last != null) Assert.AreEqual(oneLine, last == said, said);
+                last = said;
+                previous = i;
+                spoken++;
+            }
+            Assert.AreEqual(12, spoken);
+        }
+
         [Test] public void AResidentSpeaksThePlacesLine()
         {
             Set();
