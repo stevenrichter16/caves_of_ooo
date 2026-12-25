@@ -134,7 +134,7 @@ namespace CavesOfOoo.Tests
             foreach (var w in produced)
             {
                 Assert.IsNotNull(w);
-                Assert.AreEqual("1d6", w.GetPart<MeleeWeaponPart>().BaseDamage,
+                Assert.AreEqual("1d6+2", w.GetPart<MeleeWeaponPart>().BaseDamage,
                     "every forged weapon in the batch must have identical, correct stats.");
             }
 

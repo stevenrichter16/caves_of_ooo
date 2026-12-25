@@ -44,14 +44,14 @@ namespace CavesOfOoo.Tests
             string id = weapon.ID;
             string damage = melee.BaseDamage;
             Assert.That(melee.HitBonus, Is.Zero);
-            Assert.That(melee.PenBonus, Is.EqualTo(-1));
+            Assert.That(melee.PenBonus, Is.EqualTo(2));
 
             var choice = Actions(weapon).Single(row => row.Command.StartsWith(Prefix, StringComparison.Ordinal));
             string preview = string.Join("\n", choice.Display, choice.Hint, choice.RecipeEffects);
             Assert.That(preview, Does.Contain("guard lashing").IgnoreCase
                 .And.Contain("plain knotflax binding").IgnoreCase.And.Contain("dagger").IgnoreCase);
             Assert.That(preview, Does.Match(@"(?i)hit bonus\s*:?\s*0\s*(?:to|->|→)\s*-2\b")
-                .And.Match(@"(?i)penetration(?: bonus)?\s*:?\s*-1\s*(?:to|->|→)\s*0\b"));
+                .And.Match(@"(?i)penetration(?: bonus)?\s*:?\s*2\s*(?:to|->|→)\s*3\b"));
             Assert.That(choice.Time, Is.EqualTo(ActionTime.OneAction));
             Assert.That(Choice(weapon, Prefix), Is.EqualTo(choice.Command),
                 "Returning from the reader rebuilds item actions while the open popup still owns its selection.");
@@ -64,7 +64,7 @@ namespace CavesOfOoo.Tests
             Assert.That(assembly.BindingBlueprint, Is.EqualTo(replacement.BlueprintName));
             Assert.That(melee.BaseDamage, Is.EqualTo(damage));
             Assert.That(melee.HitBonus, Is.EqualTo(-2));
-            Assert.That(melee.PenBonus, Is.Zero);
+            Assert.That(melee.PenBonus, Is.EqualTo(3));
             Assert.That(Pack.Objects.Single(item => item.BlueprintName == "Dagger"), Is.SameAs(cutter));
             Assert.That(Count("PlainCordBindingComponent") + Count("GuardLashingComponent"), Is.Zero);
         }
@@ -109,7 +109,7 @@ namespace CavesOfOoo.Tests
             var oldPart = original.GetPart<WeaponComponentPart>();
             var newPart = replacement.GetPart<WeaponComponentPart>();
             int baseHit = bladePart.HitBonus + haftPart.HitBonus;
-            int basePenetration = bladePart.PenBonus + haftPart.PenBonus + (sharp ? 1 : 0);
+            int basePenetration = bladePart.PenBonus + haftPart.PenBonus + WeaponForgingService.FittedPenetration + (sharp ? 1 : 0);
             int beforeHit = baseHit + oldPart.HitBonus;
             int beforePenetration = basePenetration + oldPart.PenBonus;
             int afterHit = baseHit + newPart.HitBonus;

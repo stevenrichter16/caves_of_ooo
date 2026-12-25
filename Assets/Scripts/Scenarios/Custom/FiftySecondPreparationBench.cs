@@ -55,7 +55,7 @@ namespace CavesOfOoo.Scenarios.Custom
                 Require(prepared, "three physical recipes");
                 bool forged = WeaponForgingService.TryForge(actor, ctx.Factory, Packed("TepuiboneHeadComponent"), Packed("FieldHaftComponent"), Packed("PlainCordBindingComponent"), out var weapon, out var reason);
                 Require(forged, reason); turns.EndTurn(actor, zone); Require(turns.ProcessUntilPlayerTurn() == actor, "forge owner action");
-                Check("17_materials_make_native_modest_assembly", weapon.GetPart<MeleeWeaponPart>().BaseDamage == "1d3" && weapon.GetPart<MeleeWeaponPart>().MaxStrengthBonus == 1 && Count("Tepuibone") == 0,
+                Check("17_materials_make_native_modest_assembly", weapon.GetPart<MeleeWeaponPart>().BaseDamage == "1d4+2" && weapon.GetPart<MeleeWeaponPart>().MaxStrengthBonus == 1 && Count("Tepuibone") == 0,
                     new { weapon = weapon.ID, damage = weapon.GetPart<MeleeWeaponPart>().BaseDamage, strengthCap = weapon.GetPart<MeleeWeaponPart>().MaxStrengthBonus });
                 Check("16_salvage_recovers_only_recorded_head_and_haft", Act(weapon, "SalvageForgedWeapon") && Count("TepuiboneHeadComponent") == 1 && Count("FieldHaftComponent") == 1 && Count("PlainCordBindingComponent") == 0 && Count("ForgedWeapon") == 0,
                     new { head = Count("TepuiboneHeadComponent"), haft = Count("FieldHaftComponent"), binding = Count("PlainCordBindingComponent") });

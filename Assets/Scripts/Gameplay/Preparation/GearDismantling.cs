@@ -1,0 +1,124 @@
+using System;
+using System.Globalization;
+using System.Linq;
+using CavesOfOoo.Core.Inventory;
+using CavesOfOoo.Data;
+
+namespace CavesOfOoo.Core
+{
+    /// <summary>
+    /// Any weapon or armor can be taken apart for some of what it is made of. Metal is worked down beside a
+    /// forge; everything else comes apart under a cutting tool. The answer is asked of the item's material, so new
+    /// gear needs no recipe, and gear in an older save answers too.
+    /// </summary>
+    internal static class GearDismantling
+    {
+        internal const string Command = "DismantleGear";
+        /// <summary>Blueprint tag for gear with no material of its own: Metal, Leather, Wood, Cloth, Bone or Glass.</summary>
+        internal const string MadeOf = "MadeOf";
+        const int MostPieces = 3;
+
+        internal static bool IsCommand(string command) => command == Command;
+
+        internal readonly struct Yield
+        {
+            internal readonly string Output; internal readonly int Count; internal readonly bool Metal;
+            internal Yield(string output, int count, bool metal) { Output = output; Count = count; Metal = metal; }
+        }
+
+        internal static string Material(Entity item, EntityFactory factory)
+        {
+            if (factory != null && item.BlueprintName != null && factory.Blueprints.TryGetValue(item.BlueprintName, out var blueprint)
+                && blueprint.Tags.TryGetValue(MadeOf, out string authored)) return authored;
+            switch (item.GetPart<MaterialPart>()?.MaterialID)
+            {
+                case "Iron": case "Steel": return "Metal";
+                case "Leather": return "Leather";
+                case "Wood": return "Wood";
+                case "Cloth": return "Cloth";
+                case "Bone": return "Bone";
+                case "Glass": case "Crystal": return "Glass";
+            }
+            var composition = item.GetPart<CompositionPart>();
+            return new[] { "Metal", "Leather", "Wood" }.FirstOrDefault(kind => composition?.Contains(kind) == true);
+        }
+
+        /// <summary>What one unit gives back: about half its weight, never worth more than the item was.</summary>
+        internal static bool TryYield(Entity item, EntityFactory factory, out Yield yield)
+        {
+            yield = default;
+            if (item == null || factory == null || !(item.HasPart<MeleeWeaponPart>() || item.HasPart<ArmorPart>())) return false;
+            string kind = Material(item, factory);
+            int weight = item.GetPart<PhysicsPart>()?.Weight ?? 0, worth = item.GetPart<CommercePart>()?.Value ?? 0;
+            string[] outputs = kind switch
+            {
+                "Metal" => new[] { "RecoveredIronBlank" },
+                // Too little hide to reuse still leaves its lacing.
+                "Leather" => new[] { "CuredLeatherOffcut", "KnotflaxCord" },
+                "Wood" => new[] { "SalvagedTimber" },
+                "Cloth" => new[] { "KnotflaxCord" },
+                "Bone" => new[] { "Bone" },
+                "Glass" => new[] { "CoarseGrit" },
+                _ => Array.Empty<string>()
+            };
+            foreach (string output in outputs)
+            {
+                int unitWeight = Number(factory, output, "Physics", "Weight"), unitWorth = Number(factory, output, "Commerce", "Value");
+                if (unitWeight < 1 || unitWeight > weight) continue;
+                int count = Math.Min(MostPieces, weight / (2 * unitWeight));
+                if (unitWorth > 0) count = Math.Min(count, worth / unitWorth);
+                yield = new Yield(output, Math.Max(1, count), kind == "Metal");
+                return true;
+            }
+            return false;
+        }
+
+        static int Number(EntityFactory factory, string blueprint, string part, string field)
+            => factory.Blueprints.TryGetValue(blueprint, out var found) && found.Parts.TryGetValue(part, out var fields)
+                && fields.TryGetValue(field, out string text)
+                && int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int value) ? value : 0;
+
+        static bool Offered(Entity actor, Entity item, Zone zone) => PreparationActions.CurrentActor(actor, zone)
+            && PreparationActions.Carried(actor, item) && !item.HasTag("NoTrade") && !item.HasTag("QuestItem")
+            && !item.HasPart<RentalPart>() && !CompanionLoans.Borrowed(item) && !item.HasPart<WeaponAssemblyPart>();
+
+        static string Describe(EntityFactory factory, Yield yield)
+        {
+            string name = MaterialProcessActions.Label(factory, yield.Output);
+            return yield.Count == 1 ? name : yield.Count.ToString(CultureInfo.InvariantCulture) + " x " + name;
+        }
+
+        internal static void AddActions(Entity actor, Entity item, Zone zone, InventoryActionList actions)
+        {
+            var factory = ForgePart.Factory;
+            if (actions == null || !Offered(actor, item, zone) || !TryYield(item, factory, out var yield)
+                // An authored way to recover this exact item says more than the general one.
+                || actions.Actions.Any(action => action.RecipeCategory == PackRecipeCategory.Reclamation)) return;
+            string result = Describe(factory, yield), label = "take apart for " + result;
+            const string purpose = "Recover some of the material. The item and anything added to it are lost.";
+            if (yield.Metal ? !ForgePart.IsNearForge(actor, zone) : MaterialCuttingWorkReceipt.Resolve(actor, item, zone) == null)
+                actions.AddDisabled(Command, label, yield.Metal ? "forge-required" : "cutter-required",
+                    yield.Metal ? "Stand beside a working forge to work the metal down." : "Carry a knife or another cutting tool.", '\0', 4)
+                    .AsRecipe(PackRecipeCategory.Reclamation, result, purpose: purpose);
+            else
+                actions.AddActionWithHint(Command, label, Command, "One action. The item is lost, with anything added to it.",
+                    '\0', 4, false, ActionTime.OneAction).AsRecipe(PackRecipeCategory.Reclamation, result, purpose: purpose);
+        }
+
+        internal static bool TryAct(Entity actor, Entity item, Zone zone, string command, InventoryTransaction tx)
+        {
+            var factory = ForgePart.Factory;
+            if (!Offered(actor, item, zone) || !TryYield(item, factory, out var yield))
+                return PreparationActions.Reject(actor, item, command, "not_dismantlable");
+            if (yield.Metal ? !ForgePart.IsNearForge(actor, zone) || !ForgeWorkReceipt.Begin(actor, zone, tx, command)
+                : MaterialCuttingWorkReceipt.Resolve(actor, item, zone)?.Begin(tx, command) != true)
+                return PreparationActions.Reject(actor, item, command, yield.Metal ? "forge" : "cutter");
+            string name = item.GetDisplayName(), result = Describe(factory, yield);
+            return PreparationActions.Transform(actor, item, zone, factory, tx, command, 1,
+                Enumerable.Repeat(yield.Output, yield.Count).ToArray(),
+                () => ForgePart.Factory == factory && (!yield.Metal || ForgePart.IsNearForge(actor, zone)),
+                (output, index) => output.BlueprintName == yield.Output,
+                "You take apart the " + name + " and keep " + result + ".");
+        }
+    }
+}

@@ -191,13 +191,13 @@ namespace CavesOfOoo.Tests
                 crafter, factory, blade, haft, binding, out Entity weapon, out string reason);
 
             Assert.IsTrue(ok, reason);
-            Assert.AreEqual("1d6", weapon.GetPart<MeleeWeaponPart>().BaseDamage);
+            Assert.AreEqual("1d6+2", weapon.GetPart<MeleeWeaponPart>().BaseDamage);
         }
 
         [Test]
         public void Forge_BonusesSum_StrengthCapIsMax()
         {
-            // IronSpike pen 1 + SerratedEdge pen 1 = 2; hit 0;
+            // IronSpike pen 1 + SerratedEdge pen 1 + 2 for fitting = 4; hit 0;
             // MaxStrengthBonus = max(-1, 3, -1) = 3 (only the haft contributes).
             var factory = CreateFactory();
             var crafter = CreateCrafter();
@@ -209,7 +209,7 @@ namespace CavesOfOoo.Tests
                 crafter, factory, blade, haft, binding, out Entity weapon, out string reason);
 
             var melee = weapon.GetPart<MeleeWeaponPart>();
-            Assert.AreEqual(2, melee.PenBonus, reason);
+            Assert.AreEqual(4, melee.PenBonus, reason);
             Assert.AreEqual(0, melee.HitBonus);
             Assert.AreEqual(3, melee.MaxStrengthBonus);
         }
@@ -385,9 +385,9 @@ namespace CavesOfOoo.Tests
             Assert.IsTrue(ok, reason);
 
             var melee = weapon.GetPart<MeleeWeaponPart>();
-            Assert.AreEqual("1d4", melee.BaseDamage, "the new blade's dice must apply.");
+            Assert.AreEqual("1d4+2", melee.BaseDamage, "the new blade's dice must apply.");
             Assert.AreEqual("Piercing", melee.Attributes, "the old blade's Cutting must be gone.");
-            Assert.AreEqual(1, melee.PenBonus, "IronSpike's pen bonus must apply.");
+            Assert.AreEqual(3, melee.PenBonus, "IronSpike's pen bonus must apply.");
 
             Assert.IsNotNull(returned);
             Assert.AreEqual("SteelBlade", returned.BlueprintName,

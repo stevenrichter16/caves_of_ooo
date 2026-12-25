@@ -1627,7 +1627,7 @@
           "Params": [
             {
               "Key": "Description",
-              "Value": "Sandstone patiently cut from tepuibone into a small striking head. Cudgel family; 1d3 damage and -1 penetration. No reach bonus."
+              "Value": "Sandstone patiently cut from tepuibone into a small striking head. Cudgel family; 1d4 damage and +1 penetration. No reach bonus."
             }
           ]
         },
@@ -1640,11 +1640,11 @@
             },
             {
               "Key": "BaseDamage",
-              "Value": "1d3"
+              "Value": "1d4"
             },
             {
               "Key": "PenBonus",
-              "Value": "-1"
+              "Value": "1"
             },
             {
               "Key": "Attributes",
@@ -5414,11 +5414,11 @@
             },
             {
               "Key": "BaseDamage",
-              "Value": "1d4"
+              "Value": "1d6"
             },
             {
               "Key": "PenBonus",
-              "Value": "-1"
+              "Value": "1"
             },
             {
               "Key": "HitBonus",
@@ -5465,7 +5465,7 @@
           "Params": [
             {
               "Key": "Description",
-              "Value": "Cutters around Sumphold pack peat with this broad iron-faced head. Forged as a cudgel, its bludgeoning blows can stun and it supports learned cudgel skills. It trades damage and armor penetration for control: head damage 1d4, penetration -1. Add a haft and binding in the Crafting tab. The abandoned works east of the cutbank kept these with their pump screens."
+              "Value": "Cutters around Sumphold pack peat with this broad iron-faced head. Forged as a cudgel, its bludgeoning blows can stun and it supports learned cudgel skills. Head damage 1d6, penetration +1. Add a haft and binding in the Crafting tab. The abandoned works east of the cutbank kept these with their pump screens."
             }
           ]
         }
@@ -5508,11 +5508,11 @@
             },
             {
               "Key": "BaseDamage",
-              "Value": "1d8"
+              "Value": "2d6"
             },
             {
               "Key": "PenBonus",
-              "Value": "0"
+              "Value": "1"
             },
             {
               "Key": "HitBonus",
@@ -5559,7 +5559,7 @@
           "Params": [
             {
               "Key": "Description",
-              "Value": "A heavy hooked edge from Cinderhold extraction crews, sold by the workshop smith. Assemble it with a haft and binding to use learned axe skills. The hook bites hard but pulls a swing wide: head damage 1d8, hit -2. A steadier haft or binding can offset that cost; the crafting preview shows the final weapon."
+              "Value": "A heavy hooked edge from Cinderhold extraction crews, sold by the workshop smith. Assemble it with a haft and binding to use learned axe skills. The hook bites hard but pulls a swing wide: head damage 2d6, penetration +1, hit -2. A steadier haft or binding can offset that cost; the crafting preview shows the final weapon."
             }
           ]
         }
@@ -5602,11 +5602,11 @@
             },
             {
               "Key": "BaseDamage",
-              "Value": "1d6"
+              "Value": "1d8"
             },
             {
               "Key": "PenBonus",
-              "Value": "-1"
+              "Value": "1"
             },
             {
               "Key": "HitBonus",
@@ -5653,7 +5653,7 @@
           "Params": [
             {
               "Key": "Description",
-              "Value": "Last Counter keeps these slender frontier blades in its supply-post chest. A brass counterweight steadies the point; the thin edge struggles against armor. Head damage 1d6, hit +1, penetration -1. A haft and binding make a long blade for learned stances and Lunge. The weapon does not teach those skills."
+              "Value": "Last Counter keeps these slender frontier blades in its supply-post chest. A brass counterweight steadies the point. Head damage 1d8, hit +1, penetration +1. A haft and binding make a long blade for learned stances and Lunge. The weapon does not teach those skills."
             }
           ]
         }
@@ -5898,6 +5898,10 @@
         }
       ],
       "Tags": [
+        {
+          "Key": "MadeOf",
+          "Value": "Cloth"
+        },
         {
           "Key": "Tier",
           "Value": "2"
@@ -12318,6 +12322,10 @@
       ],
       "Tags": [
         {
+          "Key": "MadeOf",
+          "Value": "Wood"
+        },
+        {
           "Key": "ExamineFlavor",
           "Value": "Buckler"
         },
@@ -12533,6 +12541,10 @@
       ],
       "Tags": [
         {
+          "Key": "MadeOf",
+          "Value": "Leather"
+        },
+        {
           "Key": "ExamineFlavor",
           "Value": "LeatherBoots"
         },
@@ -12631,6 +12643,10 @@
       ],
       "Tags": [
         {
+          "Key": "MadeOf",
+          "Value": "Leather"
+        },
+        {
           "Key": "ExamineFlavor",
           "Value": "LeatherGloves"
         },
@@ -12728,6 +12744,10 @@
         }
       ],
       "Tags": [
+        {
+          "Key": "MadeOf",
+          "Value": "Leather"
+        },
         {
           "Key": "ExamineFlavor",
           "Value": "LeatherCap"
@@ -12831,6 +12851,10 @@
       ],
       "Tags": [
         {
+          "Key": "MadeOf",
+          "Value": "Metal"
+        },
+        {
           "Key": "ExamineFlavor",
           "Value": "IronshodBoots"
         },
@@ -12928,6 +12952,10 @@
         }
       ],
       "Tags": [
+        {
+          "Key": "MadeOf",
+          "Value": "Cloth"
+        },
         {
           "Key": "Tier",
           "Value": "2"
@@ -13207,6 +13235,10 @@
         }
       ],
       "Tags": [
+        {
+          "Key": "MadeOf",
+          "Value": "Cloth"
+        },
         {
           "Key": "ExamineFlavor",
           "Value": "Cloak"
@@ -55356,6 +55388,10 @@
       ],
       "Tags": [
         {
+          "Key": "MadeOf",
+          "Value": "Cloth"
+        },
+        {
           "Key": "Item",
           "Value": "true"
         },
@@ -60081,6 +60117,10 @@
       ],
       "Tags": [
         {
+          "Key": "MadeOf",
+          "Value": "Cloth"
+        },
+        {
           "Key": "Item",
           "Value": "true"
         },
@@ -62658,7 +62698,7 @@
           "Params": [
             {
               "Key": "Description",
-              "Value": "One sound iron work blank cut from a released extraction tool. A ready forge can cold-dress it into one piercing iron point. This is iron, not steel; it cannot replace a steel blade in repairs. Its declared unit is a work blank, not an ore grade or a liquid measure."
+              "Value": "One sound iron work blank, worked down from old ironwork. A ready forge can cold-dress it into one piercing iron point. This is iron, not steel; it cannot replace a steel blade in repairs. Its declared unit is a work blank, not an ore grade or a liquid measure."
             }
           ]
         },

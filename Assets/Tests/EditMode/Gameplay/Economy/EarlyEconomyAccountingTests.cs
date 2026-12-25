@@ -259,13 +259,16 @@ namespace CavesOfOoo.Tests
                     double perf = TradeSystem.GetTradePerformance(player);
                     foreach (int value in new[] { 1, 2, 5, 12, 17, 30, 86 })
                     {
-                        int single = TradeSystem.GetSellPrice(Good(value), perf, merchant);
+                        // Each unit sold alone still lands on the shelf, so the next one meets it there.
+                        var singly = new int[26];
+                        for (int n = 0; n < 25; n++)
+                            singly[n + 1] = singly[n] + TradeSystem.GetSellPrice(Good(value, 25), perf, merchant, 1, 0, earlier: n);
                         foreach (int count in new[] { 2, 3, 4, 10, 25 })
                         {
                             int whole = TradeSystem.GetSellPrice(Good(value, count), perf, merchant);
-                            if (whole < single * count)
+                            if (whole < singly[count])
                                 splittable.Add($"{attitude} ego{mod:+#;-#;0} perf{perf:0.00} value{value}x{count}: "
-                                    + $"whole {whole} < singly {single * count}");
+                                    + $"whole {whole} < singly {singly[count]}");
                         }
                     }
                 }

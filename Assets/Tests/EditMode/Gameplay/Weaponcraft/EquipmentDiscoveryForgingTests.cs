@@ -82,11 +82,11 @@ namespace CavesOfOoo.Tests
 
     public class EquipmentDiscoveryForgingTests : EquipmentDiscoveryForgeFixture
     {
-        [TestCase("SteelBladeComponent", "1d6", 0, 1, "Cutting LongBlades")]
-        [TestCase("IronSpikeComponent", "1d4", 1, 1, "Piercing")]
-        [TestCase("PeatMalletHeadComponent", "1d4", -1, 1, "Bludgeoning Cudgel")]
-        [TestCase("CinderhookAxeHeadComponent", "1d8", 0, -1, "Cutting Axe")]
-        [TestCase("CounterweightLongBladeComponent", "1d6", -1, 2, "Cutting LongBlades")]
+        [TestCase("SteelBladeComponent", "1d6+2", 2, 1, "Cutting LongBlades")]
+        [TestCase("IronSpikeComponent", "1d4+2", 3, 1, "Piercing")]
+        [TestCase("PeatMalletHeadComponent", "1d6+2", 3, 1, "Bludgeoning Cudgel")]
+        [TestCase("CinderhookAxeHeadComponent", "2d6+2", 3, -1, "Cutting Axe")]
+        [TestCase("CounterweightLongBladeComponent", "1d8+2", 3, 2, "Cutting LongBlades")]
         public void AuthoredHeadPreviewAndActualPaidWeaponHaveOneRoleAndRealDrawback(string head, string dice, int pen, int hit, string attributes)
         {
             var preview = WeaponForgingService.PreviewForge(Item(head).GetPart<WeaponComponentPart>(),

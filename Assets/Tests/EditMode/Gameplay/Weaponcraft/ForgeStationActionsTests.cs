@@ -313,7 +313,7 @@ namespace CavesOfOoo.Tests.Gameplay.Weaponcraft
 
             Entity weapon = Carried(smith).Find(e => e.HasPart<WeaponAssemblyPart>());
             Assert.IsNotNull(weapon, "Craft with a full kit forges");
-            Assert.AreEqual("1d6", weapon.GetPart<MeleeWeaponPart>().BaseDamage);
+            Assert.AreEqual("1d6+2", weapon.GetPart<MeleeWeaponPart>().BaseDamage);
         }
 
         [Test]
@@ -356,7 +356,7 @@ namespace CavesOfOoo.Tests.Gameplay.Weaponcraft
 
             FireWorldAction(forge, smith, zone, "CraftKit");
 
-            Assert.AreEqual("1d4", weapon.GetPart<MeleeWeaponPart>().BaseDamage,
+            Assert.AreEqual("1d4+2", weapon.GetPart<MeleeWeaponPart>().BaseDamage,
                 "Craft with weapon + one part re-forges");
         }
 
@@ -478,7 +478,7 @@ namespace CavesOfOoo.Tests.Gameplay.Weaponcraft
             Assert.IsFalse(Carried(smith).Contains(binding), "binding consumed");
             Entity weapon = Carried(smith).Find(e => e.HasPart<WeaponAssemblyPart>());
             Assert.IsNotNull(weapon, "forged weapon lands in inventory");
-            Assert.AreEqual("1d6", weapon.GetPart<MeleeWeaponPart>().BaseDamage);
+            Assert.AreEqual("1d6+2", weapon.GetPart<MeleeWeaponPart>().BaseDamage);
         }
 
         [Test]
@@ -608,7 +608,7 @@ namespace CavesOfOoo.Tests.Gameplay.Weaponcraft
             FireWorldAction(forge, smith, zone, "ReforgeWeapon");
 
             Assert.IsFalse(Carried(smith).Contains(spike), "replacement consumed");
-            Assert.AreEqual("1d4", weapon.GetPart<MeleeWeaponPart>().BaseDamage,
+            Assert.AreEqual("1d4+2", weapon.GetPart<MeleeWeaponPart>().BaseDamage,
                 "stats recomputed from the swapped-in blade");
         }
 

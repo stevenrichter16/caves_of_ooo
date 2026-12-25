@@ -231,6 +231,7 @@ namespace CavesOfOoo.Rendering
                 return description + "\n\n" + (buying ? "Take from merchant" : "Give from your pack")
                     + "\nIn offer: " + count + " of " + BarterDeal.Units(item) + ".\n"
                     + Weight(item) + "\nFor one: " + unitPrice + tender + ".\nMarked line: " + total + tender + "."
+                    + Shelf(trader, item, Math.Max(1, count), buying)
                     + "\nReview the balance of the whole offer before confirming.";
             }
             int available = Math.Max(1, BarterDeal.Units(item));
@@ -253,12 +254,14 @@ namespace CavesOfOoo.Rendering
             long weight = (pack?.GetCarriedWeight() ?? 0L) + (buying ? 1L : -1L) * InventoryPart.GetItemWeight(item) / available * selected;
             string quantity = selected == available ? "the entire stack: " + Units(item) : selected + " of " + available;
             return description + "\n\n" + (buying ? "Buy " : "Sell ") + quantity + ".\n"
-                + Weight(item) + "\nPrice: " + price + " drams.\nDrams now: " + purse + ". " + funds + "\n"
+                + Weight(item) + "\nPrice: " + price + " drams." + Shelf(trader, item, selected, buying) + "\nDrams now: " + purse + ". " + funds + "\n"
                 + (price <= limit.Budget ? "Pack weight after: " : "Pack weight if funded: ") + weight + "."
                 + (pack != null && pack.GetMaxCarryWeight() >= 0 && weight > pack.GetMaxCarryWeight() ? "\nThis leaves you overburdened." : "")
                 + (pack != null && pack.MaxWeight >= 0 && weight > pack.MaxWeight ? "\nAbove your inventory's hard capacity." : "")
                 + "\nCurrent quote only; the trade rechecks price, stock and permission.";
         }
+        static string Shelf(Entity trader, Entity item, int count, bool buying)
+            => ShelfPrice.Describe(trader, item, count, buying) is { } why ? "\n" + why : "";
         public static string Haul(Entity actor, Zone zone)
         {
             var grip = actor?.GetPart<DragPart>(); var load = grip?.Dragged;

@@ -27,7 +27,7 @@ namespace CavesOfOoo.Core
             && (command.StartsWith(GreasePrefix, StringComparison.Ordinal) || command.StartsWith(GritPrefix, StringComparison.Ordinal)
                 || RopeShortcutPart.IsCordCommand(command) || CordSnareActions.IsCommand(command) || EmergencyDousingActions.IsCommand(command)
                 || CompanionCareActions.IsCommand(command) || MaterialFieldActions.IsCommand(command)
-                || EquipmentUtilityActions.IsCommand(command) || BodyCoatingCleanupActions.IsCommand(command) || AcidRinseActions.IsCommand(command) || PortableKindling.IsCommand(command) || FishBladeActions.IsCommand(command));
+                || EquipmentUtilityActions.IsCommand(command) || BodyCoatingCleanupActions.IsCommand(command) || AcidRinseActions.IsCommand(command) || PortableKindling.IsCommand(command) || FishBladeActions.IsCommand(command) || GearDismantling.IsCommand(command));
 
         public static void AddActions(Entity actor, Entity item, Zone zone, InventoryActionList actions, Cell worldToolCell = null)
         {
@@ -40,6 +40,7 @@ namespace CavesOfOoo.Core
             AcidRinseActions.AddActions(actor, item, zone, actions);
             EquipmentUtilityActions.AddActions(actor, item, zone, actions);
             FishBladeActions.AddActions(actor, item, zone, actions);
+            if (worldToolCell == null) GearDismantling.AddActions(actor, item, zone, actions);
             if (actions == null || Validate(actor, item, zone, out bool grease) != null) return;
             var origin = zone.GetEntityCell(actor);
             int count = Quantity(item);
@@ -69,6 +70,7 @@ namespace CavesOfOoo.Core
             if (BodyCoatingCleanupActions.IsCommand(command)) return BodyCoatingCleanupActions.TryAct(actor, item, zone, command, transaction);
             if (AcidRinseActions.IsCommand(command)) return AcidRinseActions.TryAct(actor, item, zone, command, transaction);
             if (FishBladeActions.IsCommand(command)) return FishBladeActions.TryAct(actor, item, zone, command, transaction);
+            if (GearDismantling.IsCommand(command)) return GearDismantling.TryAct(actor, item, zone, command, transaction);
             if (!IsCommand(command)) return false;
             string invalid = Validate(actor, item, zone, out bool grease);
             if (invalid != null || transaction == null) return Reject(actor, item, command, invalid ?? "missing-transaction");

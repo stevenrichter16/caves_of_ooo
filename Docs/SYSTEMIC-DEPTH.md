@@ -47,6 +47,9 @@ forced event. Text describes properties and results. It never names a solution.
 | S36 | The Hammer skill could mark a torch or claymore "broken": no penalty, and no repair would take it off | It breaks only gear that a break weakens and a repair mends | `Cudgel_Hammer` |
 | S37 | Saying the same agreeable line again and again raised a faction's opinion without limit | A kind word wins goodwill once. Lines with a condition (a quest, an item handed over) pay as before | `ConversationManager.GoodwillKey` |
 | S38 | The elder sent you to ask people who were dead or gone | The list says they are gone, and keeps the trouble | `ConcernConversation.ListNode` |
+| S39 | A weapon you forged was weaker than a cheap one off a shelf | Fitting parts at a forge adds 2 damage and 2 penetration to any head, and four heads hit harder | `WeaponForgingService.Fit` |
+| S40 | Old gear could only be sold | Any weapon or armour can be taken apart and always gives material back: metal at a forge, the rest with a knife | `GearDismantling` |
+| S41 | A shop paid the same for the first and the fortieth | Prices follow the shelf, and people buy a flooded shelf down between visits | `ShelfPrice` |
 
 ## Decisions worth knowing
 
@@ -92,6 +95,17 @@ forced event. Text describes properties and results. It never names a solution.
   when cast from ground level. Rendered Steam was on my list too. I took it off: steam should
   not light oil.
 
+- **S39.** Owner's decision: forged beats cheap bought. A steel blade with an oak haft (24 drams of parts) now
+  averages 11.4 damage a turn at Strength 16 against no armour. A long sword does 8.7, a mace 12.4, a greatsword 17.5.
+- **S40.** Owner's decision: always give material. It asks what the item is made of, so new gear needs no recipe and gear
+  in old saves works. You get about half the weight back, one to three pieces, never worth more than the item.
+  Borrowed, rented, quest and no-trade gear is refused. A forged weapon keeps its own way of recovering the head.
+- **S41.** Each unit is priced by its place on the shelf. Past 8 (or twice the shop's usual stock) each one is 3% cheaper,
+  down to 70%. Below half the usual stock they rise to 120%. In between, where shops normally stand, nothing
+  changes. Buying out a shelf and selling it back cannot pay. Not affected: weapons, armour, salt, daily specials, one-dram
+  goods and counters that make their own stock. The trade screen says why in one line. Shops now also bring in goods they
+  have run out of, once a day, so a bare shelf does not stay bare.
+
 ## Overlap with `research/astra-discovery`
 
 Both branches credit acid to its source (S8) and ice the ground when a lance kills (S1).
@@ -120,6 +134,8 @@ The game code ran headlessly through `Tools/EditModeRunner` (real game rules, st
 | S23–S35 with the classes around each | All pass except failures that are identical on the starting commit (five in `W2ContentTests`, three gas tests, one cooking case) |
 | S36–S38 on the old code | 4 failed as intended, counter-checks passing |
 | S36–S38 with skill, conversation, concern and quest classes | The same five `W2ContentTests` failures, nothing new |
+| S39–S40, 104 classes in two halves | 23 failures, all of which also fail on the untouched code |
+| S41 with shop, credit, demand and consignment classes | 320 run, all pass. One lot-splitting test now counts each sale landing on the shelf |
 | Weapon and armor modifications, run on every weapon and armor item in the game | All eight apply or refuse with a reason. For the five that change numbers, the preview matched the result on the three items compared. The three mineral edges show no numbers, and their combat effect was checked by reading only |
 | Four fixes removed on purpose (S8, S9 twice, S13) | Each caught by its own test |
 

@@ -92,6 +92,7 @@ namespace CavesOfOoo.Core
                 return;
             }
             guide.How.Add("Stand beside it and press C toward it. Pick supplies from your pack. At the bottom, choose Craft, Re-forge or Quench.");
+            guide.How.Add($"Fitting the parts to each other adds {WeaponForgingService.FittedDamage} damage and {WeaponForgingService.FittedPenetration} penetration to anything you forge.");
             guide.Choices.Add("Forge a weapon with a blade, a haft and a binding.");
             guide.Choices.Add("Re-forge a weapon made from parts with one replacement part.");
             guide.Choices.Add("Temper a melee weapon with one quench brew that has an effect.");

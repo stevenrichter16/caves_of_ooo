@@ -236,7 +236,7 @@ namespace CavesOfOoo.Core
         public int QuoteLine(Entity item, bool buying, int count)
         {
             if (item == null || count <= 0) return 0;
-            if (buying) return TradeSystem.GetBuyPrice(item, Performance, Trader, count);
+            if (buying) return TradeSystem.GetBuyPrice(item, Performance, Trader, count, Earlier(takes, item));
             int pledged = 0;
             if (PlaceDemandPart.Of(Trader)?.Wanted(item) == true)
             {
@@ -246,7 +246,26 @@ namespace CavesOfOoo.Core
                     pledged += PlaceDemandPart.PremiumUnits(Trader, line.Item, line.Count, pledged);
                 }
             }
-            return TradeSystem.GetSellPrice(item, Performance, Trader, count, pledged);
+            return TradeSystem.GetSellPrice(item, Performance, Trader, count, pledged, Earlier(gives, item));
+        }
+
+        /// <summary>Units of the same good in the lines ahead of this one: a shelf's price moves with every unit.</summary>
+        static int Earlier(IEnumerable<Line> lines, Entity item)
+        {
+            int units = 0;
+            foreach (var line in lines)
+            {
+                if (line.Item == item) break;
+                if (line.Item?.BlueprintName == item.BlueprintName) units += line.Count;
+            }
+            return units;
+        }
+
+        internal static long TakesValue(IReadOnlyList<Line> lines, double performance, Entity trader)
+        {
+            long sum = 0;
+            foreach (var l in lines) sum += TradeSystem.GetBuyPrice(l.Item, performance, trader, l.Count, Earlier(lines, l.Item));
+            return sum;
         }
 
         /// <summary>Put <paramref name="count"/> units of an item from the player's pack into the deal (clamped to
@@ -271,14 +290,14 @@ namespace CavesOfOoo.Core
             long sum = 0; int pledged = 0;
             foreach (var l in lines)
             {
-                sum += TradeSystem.GetSellPrice(l.Item, performance, trader, l.Count, pledged);
+                sum += TradeSystem.GetSellPrice(l.Item, performance, trader, l.Count, pledged, Earlier(lines, l.Item));
                 pledged += PlaceDemandPart.PremiumUnits(trader, l.Item, l.Count, pledged);
             }
             return sum;
         }
         public int TakeValue
         {
-            get { long sum = 0; foreach (var l in takes) sum += TradeSystem.GetBuyPrice(l.Item, Performance, Trader, l.Count); return Clamp(sum); }
+            get { return Clamp(TakesValue(takes, Performance, Trader)); }
         }
         /// <summary>What is given less what is taken; negative when the player is short.</summary>
         public int Balance => GiveValue - TakeValue;
@@ -496,8 +515,8 @@ namespace CavesOfOoo.Core
                 {
                     var check = Check(transaction, player, trader, line, shelf, "Buy");
                     if (check != null) return check;
-                    take += TradeSystem.GetBuyPrice(line.Item, perf, trader, line.Count);
                 }
+                take = BarterDeal.TakesValue(_deal.Takes, perf, trader);
                 if (_review != null && !_review.Matches(_deal))
                     return Fail("offer_changed", "The goods, price or load changed. Review the offer again.");
                 // A later CanBeTraded callback can have changed an earlier piece.

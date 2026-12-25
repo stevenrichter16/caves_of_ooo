@@ -99,8 +99,8 @@ namespace CavesOfOoo.Tests
             CombatSystem.PerformSingleAttack(actor, target, weapon.GetPart<MeleeWeaponPart>(), true, zone, new HitRandom());
             var result = CavesOfOoo.Diagnostics.DiagQuery.Apply(new CavesOfOoo.Diagnostics.DiagQuery.Filter
                 { Kind = "Penetration", Actor = actor.ID, Target = target.ID });
-            Assert.AreEqual(1, result.Records.Count, "A real landed hit must consume the authored penetration penalty.");
-            StringAssert.Contains("\"weaponPenBonus\":" + (counterweight ? -1 : 0), result.Records[0].PayloadJson);
+            Assert.AreEqual(1, result.Records.Count, "A real landed hit must use the forged weapon's real penetration.");
+            StringAssert.Contains("\"weaponPenBonus\":" + (counterweight ? 3 : 2), result.Records[0].PayloadJson);
             var hit = CavesOfOoo.Diagnostics.DiagQuery.Apply(new CavesOfOoo.Diagnostics.DiagQuery.Filter
                 { Kind = "HitRoll", Actor = actor.ID, Target = target.ID }).Records.Single();
             StringAssert.Contains("\"weaponHitBonus\":" + (counterweight ? 2 : 1), hit.PayloadJson);
@@ -118,6 +118,36 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(family, preview.FamilyDisplayName);
             Assert.AreEqual("long blade", preview.DisplayName, "Name is flavor, never a skill-family source.");
         }
+
+        // Average damage per swing by a middling fighter (Strength 16) against bare skin and light armor.
+        double Swing(MeleeWeaponPart weapon, int av)
+        {
+            var me = Actor(); me.GetStat("Strength").BaseValue = 16; var foe = Actor(); foe.GetPart<ArmorPart>().AV = av;
+            foe.GetStat("Hitpoints").Max = foe.GetStat("Hitpoints").BaseValue = 9999999;
+            var zone = new Zone("forge-worth"); zone.AddEntity(me, 10, 10); zone.AddEntity(foe, 11, 10);
+            for (int i = 0; i < 1500; i++) CombatSystem.PerformSingleAttack(me, foe, weapon, true, zone, new System.Random(i * 7919 + 13));
+            return (9999999 - foe.GetStatValue("Hitpoints")) / 1500.0;
+        }
+
+        [TestCase("SteelBladeComponent")] [TestCase("IronSpikeComponent")] [TestCase("PeatMalletHeadComponent")]
+        [TestCase("CinderhookAxeHeadComponent")] [TestCase("CounterweightLongBladeComponent")]
+        public void AForgedWeaponHitsHarderThanEveryCheapWeaponOffAShelf(string head)
+        {
+            var forged = Forge(Actor(), head).GetPart<MeleeWeaponPart>();
+            foreach (int av in new[] { 0, 4 })
+            {
+                double mine = Swing(forged, av);
+                foreach (var cheap in new[] { "Dagger", "ShortSword", "Hatchet", "Cudgel", "Spear", "LongSword" })
+                    Assert.Greater(mine, Swing(Item(cheap).GetPart<MeleeWeaponPart>(), av), cheap + " at AV " + av);
+                // The dearest shelf weapon keeps its place.
+                Assert.Less(mine, Swing(Item("Claymore").GetPart<MeleeWeaponPart>(), av), "Claymore at AV " + av);
+            }
+        }
+
+        [TestCase("1d6", "1d6+2")] [TestCase("1d8+1", "1d8+3")] [TestCase("1d6-2", "1d6")] [TestCase("1d6-1", "1d6+1")] [TestCase("", "1d2+2")]
+        public void FittingAddsToAnyHeadsDice(string dice, string expected)
+            => Assert.AreEqual(expected, WeaponForgingService.PreviewForge(new WeaponComponentPart { Slot = "Blade", BaseDamage = dice },
+                new WeaponComponentPart(), new WeaponComponentPart()).BaseDamage);
 
         [TestCase(0)] [TestCase(1)] [TestCase(2)]
         public void IncompleteSelectionCannotAdvertiseAUsableFamily(int missing)

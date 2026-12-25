@@ -514,7 +514,7 @@ namespace CavesOfOoo.Tests
         {
             Assert.True(Prepare(Stock("SalvagedTimber"), "shape_haft")); Assert.True(Prepare(Stock("KnotflaxCord"), "braid_binding")); Assert.True(Prepare(Stock("Tepuibone"), "shape_head"));
             Assert.True(WeaponForgingService.TryForge(Actor, Factory, Packed("TepuiboneHeadComponent"), Packed("FieldHaftComponent"), Packed("PlainCordBindingComponent"), out var item, out var reason), reason);
-            var melee = item.GetPart<MeleeWeaponPart>(); Assert.AreEqual("1d3", melee.BaseDamage); Assert.AreEqual(-1, melee.PenBonus); Assert.AreEqual(1, melee.MaxStrengthBonus); StringAssert.Contains("Cudgel", melee.Attributes);
+            var melee = item.GetPart<MeleeWeaponPart>(); Assert.AreEqual("1d4+2", melee.BaseDamage); Assert.AreEqual(3, melee.PenBonus); Assert.AreEqual(1, melee.MaxStrengthBonus); StringAssert.Contains("Cudgel", melee.Attributes);
             Assert.AreEqual(0, PackCount("TepuiboneHeadComponent")); Assert.AreEqual(0, PackCount("FieldHaftComponent"));
         }
         [Test] public void BracedHaftTradesOneHitForTwoMoreStrengthContribution()

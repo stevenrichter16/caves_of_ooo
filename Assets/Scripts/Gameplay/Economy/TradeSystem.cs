@@ -120,6 +120,10 @@ namespace CavesOfOoo.Core
 
         /// <summary>The buy price of <paramref name="count"/> units (EC6b barter lines).</summary>
         public static int GetBuyPrice(Entity item, double performance, Entity trader, int count)
+            => GetBuyPrice(item, performance, trader, count, 0);
+
+        /// <summary>As above, for one line of a deal: <paramref name="earlier"/> units of the same good are taken before it.</summary>
+        public static int GetBuyPrice(Entity item, double performance, Entity trader, int count, int earlier)
         {
             int value = GetItemValue(item, count);
             if (value <= 0) return 0;
@@ -127,7 +131,8 @@ namespace CavesOfOoo.Core
             // C4: the place's conditions (a Concord tithe, a rebuilt oven) move its prices.
             double factionMod = QuotedPriceModifier(trader, performance);
             // EC5: salt is cheap near the flats and precious far from them (the good's own worth).
-            return (int)WholeDrams(value * RegionalValue.Modifier(item, trader) / performance * factionMod, roundUp: true);
+            return (int)WholeDrams(value * RegionalValue.Modifier(item, trader)
+                * ShelfPrice.Modifier(trader, item, count, buying: true, earlier) / performance * factionMod, roundUp: true);
         }
 
         /// <summary>
@@ -145,18 +150,21 @@ namespace CavesOfOoo.Core
         /// As above, for one line of a deal with several: <paramref name="pledged"/> is
         /// what earlier lines have already put against the buyer's standing need, so two
         /// stacks of the same goods cannot each be paid the premium for the one need.
+        /// <paramref name="earlier"/> units of the same good reach the shelf before this line.
         /// </summary>
-        public static int GetSellPrice(Entity item, double performance, Entity trader, int count, int pledged)
+        public static int GetSellPrice(Entity item, double performance, Entity trader, int count, int pledged, int earlier = 0)
         {
             int value = GetItemValue(item, count);
             if (value <= 0) return 0;
             double factionMod = QuotedPriceModifier(trader, performance);
-            double worth = value * RegionalValue.Modifier(item, trader);
+            double full = value * RegionalValue.Modifier(item, trader);
+            double worth = full * ShelfPrice.Modifier(trader, item, count, buying: false, earlier);
             // The one-dram minimum is per unit, not per transaction: otherwise a lot of
             // cheap goods quoted less whole than the same goods sold one at a time, and
             // the proceeds depended on how many confirmations the seller sat through.
             // Never above the lot's own worth, which is what keeps resale from paying.
-            double quoted = Math.Max(Math.Min(count, worth), WholeDrams(worth * performance / factionMod, roundUp: false));
+            // A bare shelf raises the offer, but only up to the full worth, for the same reason.
+            double quoted = Math.Min(full, Math.Max(Math.Min(count, full), WholeDrams(worth * performance / factionMod, roundUp: false)));
             // A counter whose own settlement cannot supply it pays the lot's full local
             // worth instead, while that lasts (PlaceDemandPart). Never more than the
             // worth and never more than its purse, so resale still cannot pay.

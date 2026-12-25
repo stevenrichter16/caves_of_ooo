@@ -165,7 +165,7 @@ namespace CavesOfOoo.Tests.Gameplay.Weaponcraft
 
             Entity weapon = Carried(smith).Find(e => e.HasPart<WeaponAssemblyPart>());
             Assert.IsNotNull(weapon, "a forged weapon with WeaponAssemblyPart lands in inventory");
-            Assert.AreEqual("1d6", weapon.GetPart<MeleeWeaponPart>().BaseDamage,
+            Assert.AreEqual("1d6+2", weapon.GetPart<MeleeWeaponPart>().BaseDamage,
                 "blade drives the dice");
         }
 
@@ -382,7 +382,7 @@ namespace CavesOfOoo.Tests.Gameplay.Weaponcraft
 
             Assert.IsTrue(result.Success, result.ErrorMessage);
             Assert.IsFalse(Carried(smith).Contains(spike), "new component consumed");
-            Assert.AreEqual("1d4", weapon.GetPart<MeleeWeaponPart>().BaseDamage,
+            Assert.AreEqual("1d4+2", weapon.GetPart<MeleeWeaponPart>().BaseDamage,
                 "stats recomputed from the swapped-in blade");
             Assert.IsNotNull(
                 Carried(smith).Find(e => e != weapon
@@ -416,7 +416,7 @@ namespace CavesOfOoo.Tests.Gameplay.Weaponcraft
 
             Assert.IsFalse(result.Success);
             Assert.IsTrue(Carried(smith).Contains(spike), "spike untouched");
-            Assert.AreEqual("1d6", weapon.GetPart<MeleeWeaponPart>().BaseDamage,
+            Assert.AreEqual("1d6+2", weapon.GetPart<MeleeWeaponPart>().BaseDamage,
                 "weapon stats unchanged on rejection");
         }
     }

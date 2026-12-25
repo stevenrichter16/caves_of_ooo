@@ -969,3 +969,19 @@ so a town that lacks a counter says nothing rather than lying:
 
 Played end to end at both destinations on 2026-12-12; see
 [the night's report](OVERNIGHT-LIVELIHOOD-REPORT-2026-12-12.md) and its 137 screenshots.
+
+## 15. EC9 — prices follow the shelf (2026-12-25)
+
+Owner's direction: yes to prices that follow stock, provided the stock itself behaves well and can be worked by the player.
+
+- **The rule** (`ShelfPrice`): a unit's price depends on its place on the shelf. From half the usual stock up to plenty (8, or
+  twice the usual stock) nothing changes. Past plenty it drops 3% a unit to 70%. Below half the usual stock it rises to 120%.
+- **No loop:** buying and selling walk the same prices, so neither splitting a lot nor buying out and reselling pays.
+- **Recovery:** townsfolk buy the surplus, 12 of each good a day, down to plenty. No drams are created.
+- **Bare shelves:** once a day a shop also brings in the kinds it has run out of. Before, it waited until it was low overall.
+- **What a player can do with it:** sell a big haul across several towns, sell scarce goods where they are scarce, buy
+  where a shelf is flooded, or flood a shelf and come back for the lower price.
+- **Left out on purpose:** weapons, armour, salt (priced by distance), daily specials, one-dram goods, and counters with
+  `EarnedStockPart`, whose own needs already set what they pay.
+- **Records:** `trade/ShelfSoldThrough`.
+- 🧪 Not seen in Unity: the one-line reason on the trade screen (`InventoryDecisionDetails.Shelf`).

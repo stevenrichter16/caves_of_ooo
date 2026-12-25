@@ -313,10 +313,24 @@ namespace CavesOfOoo.Core
             return true;
         }
 
+        /// <summary>What fitting three parts to each other by hand adds over the same weapon off a shelf.
+        /// Every forged weapon gets it, so forging beats the cheap ready-made weapons.</summary>
+        public const int FittedDamage = 2, FittedPenetration = 2;
+
+        /// <summary>"1d6" becomes "1d6+2"; a flat bonus already there is added to.</summary>
+        static string Fit(string dice)
+        {
+            dice = dice.Trim();
+            int sign = dice.LastIndexOfAny(new[] { '+', '-' });
+            int flat = FittedDamage;
+            if (sign > 0 && int.TryParse(dice.Substring(sign), out int own)) { flat += own; dice = dice.Substring(0, sign); }
+            return flat == 0 ? dice : dice + (flat > 0 ? "+" : "") + flat;
+        }
+
         /// <summary>
         /// The combination math (§7.1 L1):
-        ///   BaseDamage        = blade's dice
-        ///   PenBonus/HitBonus = summed across all three
+        ///   BaseDamage        = blade's dice, plus FittedDamage
+        ///   PenBonus/HitBonus = summed across all three, plus FittedPenetration
         ///   MaxStrengthBonus  = MAX across components (-1 entries ignored)
         ///   Attributes        = de-duplicated union, insertion-ordered
         ///   OnHitEffectsRaw   = non-empty quirks joined with ';'
@@ -366,10 +380,10 @@ namespace CavesOfOoo.Core
 
             WeaponComponentPart[] parts = { blade, haft, binding };
 
-            preview.BaseDamage = string.IsNullOrWhiteSpace(blade.BaseDamage)
-                ? "1d2" : blade.BaseDamage;
+            preview.BaseDamage = Fit(string.IsNullOrWhiteSpace(blade.BaseDamage)
+                ? "1d2" : blade.BaseDamage);
 
-            int pen = 0, hit = 0, maxStr = -1;
+            int pen = FittedPenetration, hit = 0, maxStr = -1;
             var attributes = new List<string>();
             var quirks = new StringBuilder();
 

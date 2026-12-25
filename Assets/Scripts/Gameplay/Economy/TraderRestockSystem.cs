@@ -110,6 +110,7 @@ namespace CavesOfOoo.Core
                 // A settlement with an installation out of order has a counter that buys
                 // what the installation used to supply. Authored content, one pass.
                 PlaceDemands.Ensure(e, zone);
+                ShelfPrice.SellThrough(e, currentTurn);
 
                 int last = e.GetIntProperty(LastRestockProp, int.MinValue);
                 if (last != int.MinValue && (long)currentTurn - last <= RestockIntervalTurns)
@@ -134,19 +135,27 @@ namespace CavesOfOoo.Core
                 if (Factory != null && !string.IsNullOrEmpty(stockTable) && !MerchantStockService.ManagesStaples(e))
                 {
                     var inv = e.GetPart<InventoryPart>();
-                    if (inv != null && CountStockUnits(inv, stockTable) < ShelfLowWaterMark)
+                    bool low = inv != null && CountStockUnits(inv, stockTable) < ShelfLowWaterMark;
+                    // Once a day a shop also gets in the kinds of goods it has run out of,
+                    // so buying the last of one thing does not wait on the rest selling.
+                    bool daily = inv != null && DayPassed(e, currentTurn);
+                    if (low || daily)
                     {
                         var origin = e.GetProperty(StockOrigin);
                         int offset = origin == null ? e.ID.GetHashCode()
                             : unchecked((int)MerchantStockService.StableHash(origin + ":shelf:" + stockTable));
                         var rng = new System.Random(unchecked(currentTurn * 31 + offset));
-                        foreach (var bp in CavesOfOoo.Data.LootTableRegistry.Roll(stockTable, rng))
+                        var rolled = CavesOfOoo.Data.LootTableRegistry.Roll(stockTable, rng);
+                        var missing = new HashSet<string>(rolled);
+                        foreach (var held in inv.Objects) if (held != null) missing.Remove(held.BlueprintName);
+                        foreach (var bp in rolled)
                         {
                             if (!Factory.Blueprints.ContainsKey(bp) || EarnedStockPart.Supplies(e,bp)) continue;
+                            if (!low && !missing.Contains(bp)) continue;
                             var item = Factory.CreateEntity(bp);
                             if (item != null) inv.AddObject(item);
                         }
-                        restocked++;
+                        if (low || missing.Count > 0) restocked++;
                     }
                 }
 
@@ -154,6 +163,18 @@ namespace CavesOfOoo.Core
             }
             return restocked;
         }
+
+        internal const string LastDeliveryProp = "LastShelfDeliveryTurn";
+
+        // The first visit only starts the clock: the shop's opening stock is still fresh.
+        static bool DayPassed(Entity trader, int turn)
+        {
+            int last = trader.GetIntProperty(LastDeliveryProp, int.MinValue);
+            bool passed = last != int.MinValue && (long)turn - last >= WorldClock.DayLengthTicks;
+            if (passed || last == int.MinValue || last > turn) trader.SetIntProperty(LastDeliveryProp, turn);
+            return passed;
+        }
+
         /// <summary>The salt a barter trader keeps as its purse.</summary>
         public const string SaltPurseBlueprint = "PaleSalt";
 
