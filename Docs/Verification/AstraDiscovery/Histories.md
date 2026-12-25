@@ -184,6 +184,12 @@ A was careful to leave two explanations open. Was it using Look or reloading? Ac
 
 A filled a flask at the blackwater river and called it “sari sari” (second session 7136–7167). Down below was the Root, asleep. A predicted a puddle but poured the water anyway. An ordinary puddle appeared (7197–7200). A calmed a nearby matriarch, read *How they tell it in Sill* at the Root's bedside (7232–7235), and left the book a step away. “I remember you” (7267). That is the player's interpretation of what a sleeping presence could want.
 
+### A box across the boundary
+
+The road watch post offered two kinds of work. A noticed the guardhouse at 624 in the second segment and hoped the camp by the north road would qualify. At 1020 Sill refused installation. A set a second box beside the trail (1208), recorded an actual road from the camp to Sill (1239–1256), paid for watching and checked again. At 2577 A wondered whether the guard needed to be dismissed on the post. More than 4,800 inputs later A got Rowan there. Dismissal left the guard off the post and only relief was available.
+
+These were three different ideas about what might connect the camp to the watch. None could satisfy the [existing facility check](https://github.com/stevenrichter16/caves_of_ooo/blob/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8/Assets/Scripts/Gameplay/AI/GuardhousePart.cs#L29-L37), which required the player to be within reach of both post and installed box in the same zone. And [installation](https://github.com/stevenrichter16/caves_of_ooo/blob/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8/Assets/Scripts/Gameplay/Installations/HeldPlaces.cs#L175-L186) refused the town. Even an officer with perfect timing couldn't fix that. A separately left a box with a fish by the shore. Dropping one still works, with different consequences from installation.
+
 ### A free meal at the water
 
 A vaulted over the corner by the oven to reach Orrit and finish a delivery (7355–7359). The plan for the proceeds was a place where travelers could eat for free. A marked a trap “Take a fish for free” and set it beside the water in Sill (7484–7508). The intermediate pack image at 7506 confirms that the label saved. The action menu at 7510 and Examine at 7517 showed only the mended trap, with the first catch about half a day away. A thought the sign had disappeared.

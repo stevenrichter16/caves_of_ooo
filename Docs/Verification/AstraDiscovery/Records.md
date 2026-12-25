@@ -5,6 +5,7 @@ Every row is one closed game process. An in-progress session stays off this tabl
 | Life · segment | Game | Elapsed | Play estimate | Key requests | Multi-key requests | Taps | Advanced time | Zones | Views | Image pairs | Captures | Final save |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | A · 1 | [6f9349af2](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8) | 04:40:10 | 02:11:22 | 2,455 | 2,004 | 10,015 | 4,011 | 29 | 2,492 | 9,391 | 10,032 | Matched |
+| A · 2 | [6f9349af2](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8) | 04:16:37 | 01:57:38 | 1,990 | 1,653 | 8,899 | 3,514 | 27 | 2,002 | 8,411 | 8,911 | Matched |
 | B · 1 | [6f9349af2](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8) | 03:29:19 | 01:37:08 | 1,926 | 1,535 | 8,102 | 3,059 | 22 | 1,934 | 7,495 | 8,107 | Matched |
 | C · 1 | [9bcd48563](https://github.com/stevenrichter16/caves_of_ooo/commit/9bcd48563b042677e6f7131478a821fce69890f8) | 04:32:10 | 02:02:35 | 2,409 | 1,985 | 10,501 | 4,245 | 32 | 2,440 | 9,919 | 10,519 | Matched |
 | D · 1 | [6ccaff529](https://github.com/stevenrichter16/caves_of_ooo/commit/6ccaff529eeace03e6b56210526cff11b72a038a) | 04:25:37 | 01:59:24 | 2,460 | 1,992 | 9,907 | 3,300 | 28 | 2,477 | 9,152 | 9,923 | Matched |
@@ -18,6 +19,12 @@ Times are hours, minutes and seconds, truncated per segment. Elapsed includes th
 A cold start of the same product followed verification. In segment two, the first returned game after Continue (frame 2) matched all 14 saved fields at tick 42000, (30,18). These include the game and character identifiers, build, seed, zone and position, clock, inventory, currency, HP, settings and save selection. This is a checkpoint comparison, not a complete equality test of every NPC or world property.
 
 There was one unsuccessful attempt to open a previous view with the closed segment's client. No input was delivered. Old published views remain readable as images. Directly consulting an already issued image creates no new entry in the service count and may fall within the next timed interval.
+
+## A · Second segment, 24–25 December
+
+27 zones, two breaks and 17 repeat views. From 15,375.054 seconds of client activity, 7,058.454 counted toward the estimate. The short annotated intervals took 792.762 seconds and service took 4,686.323. No interval from an issued frame to an unannotated key request exceeded a minute. The first two segments together account for 18,914 taps and an estimated 4 hours, 9 minutes and 1 second of active exploration.
+
+Saved at frame 8910 in the Drowned Ledger, after placing two conflicting accounts on opposite sides of a survey. Tick 85829 at (37,13). The save matched shutdown. A continued on the same game revision in a new process and all 14 recorded checkpoint fields matched again on the first returned game view (third segment frame 2).
 
 ## B · 24 December
 
