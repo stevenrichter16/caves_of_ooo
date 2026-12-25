@@ -1,4 +1,7 @@
 using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
 using System.Linq;
 using CavesOfOoo.Core;
 using CavesOfOoo.Skills;
@@ -48,6 +51,124 @@ namespace CavesOfOoo.Tests
             fire.GetPart<ThermalPart>().Temperature = 25;
             fire.GetPart<LightSourcePart>().Enabled = false;
             return fire;
+        }
+
+        // Reproduce the source of the heat separately from the choice of terrain.
+        // These are material and tile turns. No NPC or player movement is simulated.
+        [TestCase("absent", false, 5)]
+        [TestCase("absent", true, 5)]
+        [TestCase("cold", false, 5)]
+        [TestCase("cold", true, 5)]
+        [TestCase("alight", false, 5)]
+        [TestCase("alight", true, 5)]
+        [TestCase("alight", true, 0)]
+        [TestCase("alight", false, 0)]
+        public void HeatFromACarriedMealAtAFieldFire(string starter, bool vent, int fuel)
+        {
+            WithMaterialRules(true, () => CheckFire(starter, vent, fuel, true));
+        }
+
+        [Test]
+        public void TheSameFlameWithoutOrganicReactionsOnlyWarmsTheFire()
+        {
+            WithMaterialRules(false, () => CheckFire("alight", true, 5, false));
+        }
+
+        static void WithMaterialRules(bool load, Action test)
+        {
+            const BindingFlags flags = BindingFlags.Static | BindingFlags.NonPublic;
+            var initialized = typeof(MaterialReactionResolver).GetField("_initialized", flags);
+            var reactions = (List<MaterialReactionBlueprint>)typeof(MaterialReactionResolver).GetField("_reactions", flags).GetValue(null);
+            var before = reactions.ToArray();
+            bool ready = MaterialReactionResolver.IsInitialized;
+            try
+            {
+                string folder = Path.Combine(UnityEngine.Application.dataPath, "Resources/Content/Data/MaterialReactions");
+                if (load) MaterialReactionResolver.InitializeFromJsonSources(Directory.GetFiles(folder, "*.json")
+                    .OrderBy(p => p, StringComparer.Ordinal).Select(File.ReadAllText));
+                else MaterialReactionResolver.Initialize(null);
+                Assert.AreEqual(load, MaterialReactionResolver.ReactionCount > 0);
+                test();
+            }
+            finally
+            {
+                reactions.Clear();
+                reactions.AddRange(before);
+                initialized.SetValue(null, ready);
+            }
+        }
+
+        void CheckFire(string starter, bool vent, int fuel, bool organic)
+        {
+            void Turn()
+            {
+                MaterialSimSystem.TickMaterialEntities(Zone);
+                ZoneTileStateSystem.OnPlayerTurnEnd(Zone);
+            }
+            var torch = Wear("Torch");
+            var meal = starter == "absent" ? null : Place("CookedMeat");
+            bool lit = starter == "alight";
+            float wick = torch.GetPart<FuelPart>().FuelMass;
+            if (lit) Assert.True(Act(torch, At(torch, "TouchTorch|")));
+            Turn();
+            Assert.AreEqual(wick - (lit ? 1 : 0), torch.GetPart<FuelPart>().FuelMass);
+            if (meal != null) Assert.True(InventorySystem.Pickup(Actor, meal, Zone));
+            if (lit) Assert.AreEqual(2, meal.GetEffect<BurningEffect>().Duration);
+            for (int i = 0; i < 14; ++i) Turn();
+            Place(vent ? "SteamVent" : "Grass", 10, 11);
+            var fire = Place("FieldCampfire", 10, 11);
+            var heat = fire.GetPart<ThermalPart>();
+            var wood = fire.GetPart<FuelPart>();
+            wood.FuelMass = fuel;
+            Turn();
+            Assert.AreEqual(25, heat.Temperature);
+            if (lit) Assert.AreEqual(2, meal.GetEffect<BurningEffect>().Duration);
+            if (meal != null) Assert.True(InventorySystem.Drop(Actor, meal, Zone));
+            Assert.False(CampfireWorkActions.Hot(fire.GetPart<CampfirePart>()));
+            Turn();
+            if (lit) Assert.AreEqual(1, meal.GetEffect<BurningEffect>().Duration);
+            string state = $"temp {heat.Temperature}, fuel {wood.FuelMass}, flame {fire.HasEffect<BurningEffect>()}";
+            TestContext.WriteLine(state);
+            if (lit) Assert.AreEqual(organic ? 2f : 1f, meal.GetEffect<BurningEffect>().Intensity, .01f);
+            Assert.AreEqual(lit && fuel > 0, CampfireWorkActions.Hot(fire.GetPart<CampfirePart>()), state);
+            if (!lit || !organic) Assert.AreEqual(lit ? 212.5f : 25f, heat.Temperature, .01f, state);
+            else Assert.GreaterOrEqual(heat.Temperature, heat.FlameTemperature, state);
+            Assert.AreEqual(lit && organic, fire.HasEffect<BurningEffect>(), state);
+            Assert.AreEqual(fuel, wood.FuelMass, state);
+            if (meal != null) Assert.True(InventorySystem.Pickup(Actor, meal, Zone));
+            for (int i = 0; i < 30; ++i) Turn();
+            Assert.False(CampfireWorkActions.Hot(fire.GetPart<CampfirePart>()));
+            if (lit && fuel > 0) Assert.Less(wood.FuelMass, fuel);
+            else Assert.AreEqual(fuel, wood.FuelMass);
+            if (lit)
+            {
+                Assert.AreEqual(1, meal.GetEffect<BurningEffect>().Duration);
+                Assert.True(InventorySystem.Drop(Actor, meal, Zone));
+                Turn();
+                Assert.False(meal.HasEffect<BurningEffect>(), "the last carried turn is spent on the ground");
+            }
+        }
+
+        [Test]
+        public void ACarriedEmberAcrossSaveAndContinue()
+        {
+            using var f = new DecodeIsolationFixture(aura: false);
+            var player = f.Saved.Player;
+            var bag = player.GetPart<InventoryPart>() ?? new InventoryPart();
+            if (bag.ParentEntity == null) player.AddPart(bag);
+            bag.MaxWeight = 200;
+            var meat = Factory.CreateEntity("CookedMeat");
+            Assert.True(bag.AddObject(meat));
+            Assert.True(meat.ApplyEffect(new BurningEffect()));
+            meat.GetEffect<BurningEffect>().Duration = 2;
+            float heat = meat.GetPart<ThermalPart>().Temperature;
+            var state = DecodeIsolationFixture.Decode(f.EncodeSaved());
+            var after = state.Player.GetPart<InventoryPart>().Objects.Single(m => m.ID == meat.ID);
+            Assert.AreEqual(heat, after.GetPart<ThermalPart>().Temperature);
+            Assert.AreEqual(2, after.GetEffect<BurningEffect>().Duration);
+            Assert.True(InventorySystem.Drop(state.Player, after, state.ZoneManager.ActiveZone));
+            MaterialSimSystem.TickMaterialEntities(state.ZoneManager.ActiveZone);
+            Assert.AreEqual(1, after.GetEffect<BurningEffect>().Duration);
         }
 
         [TestCase("Overworld.2.6.0", "FireMoss", -18, -58, false)]
