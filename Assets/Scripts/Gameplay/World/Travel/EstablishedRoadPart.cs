@@ -55,6 +55,9 @@ namespace CavesOfOoo.Core
         public int Count => roads.Count;
         internal IEnumerable<EstablishedRoad> Published => roads.Values;
 
+        internal bool Uses(TravelPoint point) => roads.Values.Any(road =>
+            road.ZoneIDs.Contains(point.ZoneID) && (road.Outward.Contains(point) || road.Home.Contains(point)));
+
         public bool TryGet(string id, out EstablishedRoad road)
         {
             road = null;

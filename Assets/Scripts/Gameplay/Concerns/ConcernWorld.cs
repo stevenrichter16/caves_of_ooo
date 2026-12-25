@@ -274,7 +274,7 @@ namespace CavesOfOoo.Concerns
                         && entity.BlueprintName == "LedgerSurveySheet" ? ReadingTable(player, zone) : null;
                     int x, y;
                     if (table != null) { x = table.X; y = table.Y; }
-                    else if (!FindCell(zone, out x, out y)) { Record("DocumentNotPlaced", c, a, "no_free_cell"); continue; }
+                    else if (!FindPosting(zone, entity, out x, out y)) { Record("DocumentNotPlaced", c, a, "no_free_cell"); continue; }
                     entity.ID = id;
                     if (!zone.AddEntity(entity, x, y)) { Record("DocumentNotPlaced", c, a, "add_refused"); continue; }
                     placed++;
@@ -324,17 +324,28 @@ namespace CavesOfOoo.Concerns
             return false;
         }
 
+        // A posted original can outlive the job. Keep both walks clear
+        // when possible, but never lose the only readable copy for lack
+        // of an alternative. Existing posts and named tables stay put.
+        static bool FindPosting(Zone zone, Entity page, out int x, out int y)
+        {
+            if (page.GetPart<PhysicsPart>()?.Solid == true
+                && TurnManager.World?.GetPart<EstablishedRoadPart>() is { } roads
+                && FindCellNear(zone, Zone.Width / 2, Zone.Height / 2, out x, out y, roads)) return true;
+            return FindCell(zone, out x, out y);
+        }
+
         // Rings outward from the middle of the zone: the first open, unreserved ground.
         static bool FindCell(Zone zone, out int x, out int y) => FindCellNear(zone, Zone.Width / 2, Zone.Height / 2, out x, out y);
 
-        static bool FindCellNear(Zone zone, int cx, int cy, out int x, out int y)
+        static bool FindCellNear(Zone zone, int cx, int cy, out int x, out int y, EstablishedRoadPart roads = null)
         {
             for (int r = 0; r <= Math.Max(Zone.Width, Zone.Height) / 2; r++)
                 for (int dy = -r; dy <= r; dy++) for (int dx = -r; dx <= r; dx++)
                 {
                     if (Math.Max(Math.Abs(dx), Math.Abs(dy)) != r) continue;
                     x = cx + dx; y = cy + dy;
-                    if (Open(zone, x, y)) return true;
+                    if (Open(zone, x, y) && roads?.Uses(new TravelPoint(zone.ZoneID, x, y)) != true) return true;
                 }
             x = y = -1; return false;
         }
