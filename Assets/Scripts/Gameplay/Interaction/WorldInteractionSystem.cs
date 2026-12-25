@@ -806,6 +806,7 @@ namespace CavesOfOoo.Core
             AppendIgnitionActions(actions, cell, actor);
             AppendToolActions(actions, cell, actor);
             FireStarting.AddRefusal(actions, target, cell, actor);
+            SeedPart.AddFloodedRefusal(actions, cell, actor);
             if (groupIgnition) GroupIgnitionRows(actions);
             return actions;
         }

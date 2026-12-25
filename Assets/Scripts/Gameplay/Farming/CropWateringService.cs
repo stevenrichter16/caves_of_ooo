@@ -105,14 +105,23 @@ namespace CavesOfOoo.Core
             long added = UsefulRounds(remaining, moisture);
             string benefit = Benefit(remaining, added);
             string optional = added == 0 ? " · optional top-up" : "";
+            Entity useless = null; string why = null; bool offered = false;
             foreach (var vessel in actor.GetPart<InventoryPart>().Objects)
             {
-                if (VesselInvalid(actor, vessel, out var skin, out var liquid) != null) continue;
+                string invalid = VesselInvalid(actor, vessel, out var skin, out var liquid);
+                if (invalid == "empty" || invalid == "not-water") { if (useless == null) { useless = vessel; why = invalid; } continue; }
+                if (invalid != null) continue;
+                offered = true;
                 int available = skin != null ? skin.Charges : liquid.Volume;
                 string name = StorageLabels.WithMark(vessel, vessel.GetDisplayName());
                 actions.AddActionWithHint("WaterCrop", $"water with {name} (1 of {available}){optional}",
                     Prefix + Uri.EscapeDataString(vessel.ID), benefit, '\0', 19);
             }
+            // A dry crop and a vessel that cannot help: say why, once (Docs/SYSTEMIC-DEPTH.md §S21).
+            if (offered || useless == null || moisture > 0) return;
+            string held = InventoryPart.GetUnitDisplayName(useless);
+            actions.AddDisabled("WaterCrop", "water the crop", "no-water", why == "empty" ? "Your " + held + " is empty."
+                : "Your " + held + " holds " + useless.GetPart<LiquidVesselPart>().LiquidId.Replace('_', ' ') + ", not water.", '\0', 19);
         }
 
         /// <summary>Reconciles old elapsed time, then joins the caller's receipt

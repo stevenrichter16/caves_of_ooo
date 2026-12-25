@@ -32,7 +32,7 @@ theories a sensible player would form are true. Three things stop that from bein
 ## 3. Accessibility problems
 
 - **Possibilities start in the pack, not in the world.** Soaking a snake meant opening the flask and finding the row among 24. [record: DrenchDirection20261215] *Changed, §S14.*
-- **Impossible ideas vanish.** Some rows are listed as disabled with a reason, others are simply missing. The player cannot tell "no" from "not yet". [source] *Fixed for lighting things, §S16.*
+- **Impossible ideas vanish.** Some rows are listed as disabled with a reason, others are simply missing. The player cannot tell "no" from "not yet". [source] *Fixed for lighting, §S16, and for watering and planting, §S21.*
 - **Some bench and equipment refusals never reach the player.** `EquipmentUtilityActions.Reject` writes only a diagnostic. [source] *On a second look this matters little: those refusals fire only when an offered row has gone stale, which is rare in a turn-based menu.*
 - **Menu letters shift** with context, and there are two spell lists. A companion list reached 60 rows. [record: FirstTenHours]
 
@@ -95,7 +95,7 @@ was not run. Two interface files have never been compiled. **Please treat this a
 
 ## 10. Remaining opportunities, ranked
 
-1. Say why something can't be done, wherever a sensible attempt is refused or missing. *Lighting is done, §S16.*
+1. Say why something can't be done, wherever a sensible attempt is refused or missing. *Lighting is done, §S16; watering and planting, §S21.*
 2. Let prices and shelves follow real stock.
 3. Join the remaining body and ground rules, including crops.
 4. Close the loop on consequences: lost workers, spared animals, finished repairs. *Done at Sill, §S13 and §S18.*

@@ -103,6 +103,21 @@ namespace CavesOfOoo.Core
             return true;
         }
 
+        /// <summary>A visible bed beside the actor that only standing water spoils, and a seed
+        /// in the pack: say so once instead of showing nothing (Docs/SYSTEMIC-DEPTH.md §S21).</summary>
+        internal static void AddFloodedRefusal(System.Collections.Generic.List<InventoryAction> rows, Cell cell, Entity actor)
+        {
+            var zone = cell?.ParentZone;
+            if (rows == null || !WorldResourceActions.ActorCurrent(actor, zone) || !RouteWorkMenu.Visible(cell)
+                || SpatialQuery.DistanceToCell(zone, actor, cell.X, cell.Y) != 1
+                || zone.GetEntityCell(actor).Level != cell.Level || !CultivatedSoilPart.IsFlooded(zone, cell)
+                || cell.HasObjectWithPart<CropPart>()) return;
+            var pack = actor.GetPart<InventoryPart>();
+            if (pack == null || !pack.Objects.Exists(item => item?.HasPart<SeedPart>() == true && pack.CanConsumeOne(item))) return;
+            rows.Add(new InventoryAction("PlantAdjacent", "plant in this bed", InventoryAction.DisabledCommandPrefix + "bed-flooded", '\0', 0)
+                { DisabledCode = "bed-flooded", DisabledReason = "The bed is flooded. Nothing can be planted under standing water." });
+        }
+
         // Shared by the pack, the cell menu, guided planting and the final
         // payment check. Never inspect an unseen neighbor to suggest a bed.
         internal bool CanPlantAt(Zone zone, Cell cell, bool preparedBedRow)
