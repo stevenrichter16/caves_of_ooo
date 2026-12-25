@@ -68,6 +68,83 @@ namespace CavesOfOoo.Tests
 
         // ════════════════ pricing of part of a stack ════════════════
 
+        static void Inscribe(Entity actor, Entity item, string text)
+        {
+            var mark = StorageLabels.Begin(actor, item);
+            Assert.NotNull(mark, item.BlueprintName);
+            Assert.True(mark.Commit(StorageLabelMode.Text, 0, 0, text));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void ADealRemembersTheMarkedVesselAndToolsAtTheTimeOfExchange(bool receive)
+        {
+            var (player, trader) = Market(Spread);
+            var skin = Give(player, "Waterskin");
+            skin.GetPart<WaterskinPart>().Charges = 3;
+            var tool = Give(player, "SteamCondenser");
+            var cord = Give(trader, "KnotflaxCord");
+            Inscribe(player, skin, "Three draughts");
+            Inscribe(player, tool, "Your spike works");
+            // Give the plain counter a one-dram difference in each direction.
+            cord.GetPart<CommercePart>().Value = receive ? 16 : 18;
+            var deal = new BarterDeal(player, trader);
+            Assert.True(deal.SetGive(skin, 1)); Assert.True(deal.SetGive(tool, 1)); Assert.True(deal.SetTake(cord, 1));
+            Assert.AreEqual(1, receive ? deal.DramsToPlayer : deal.DramsFromPlayer);
+            Assert.True(Barter.TryDeal(deal, out var reason), reason);
+            var receipt = MarketReceipts.Read(player).Single();
+            StringAssert.Contains("waterskin (3/3) [Three draughts]", receipt);
+            StringAssert.Contains("steam condenser [Your spike works]", receipt);
+            StringAssert.Contains(receive ? "You receive 1 dram." : "You pay 1 dram.", receipt);
+            Assert.AreEqual(receive ? 101 : 99, TradeSystem.GetDrams(player));
+            Assert.AreEqual(200, TradeSystem.GetDrams(player) + TradeSystem.GetDrams(trader));
+            skin.GetPart<WaterskinPart>().Charges = 0;
+            Assert.AreEqual(receipt, MarketReceipts.Read(player).Single());
+            Assert.IsNull(MarketReceipts.LastPrice(player, skin.GetDisplayName(false), false));
+        }
+
+        [Test]
+        public void ASoldAndRepurchasedMarkGoesOnTheSlipButNotThePriceKey()
+        {
+            var (player, trader) = Market(Spread);
+            var item = Give(player, "SteamCondenser");
+            string basic = item.GetDisplayName(false);
+            Inscribe(player, item, "For the workshop");
+            string shown = basic + " [For the workshop]";
+            Assert.True(TradeSystem.SellToTrader(player, trader, item, out var reason), reason);
+            Assert.True(TradeSystem.BuyFromTrader(player, trader, item, out reason), reason);
+            var records = MarketReceipts.Read(player).ToArray();
+            Assert.AreEqual(2, records.Length);
+            StringAssert.Contains("You buy " + shown + " for ", records[0]);
+            StringAssert.Contains("You sell " + shown + " for ", records[1]);
+            foreach (bool buying in new[] { true, false })
+            {
+                Assert.NotNull(MarketReceipts.LastPrice(player, basic, buying));
+                Assert.IsNull(MarketReceipts.LastPrice(player, shown, buying));
+            }
+            Inscribe(player, item, "Home");
+            CollectionAssert.AreEqual(records, MarketReceipts.Read(player));
+        }
+
+        [Test]
+        public void APanelIsIdentifiedOnceAndAPartSaleKeepsTheChosenCount()
+        {
+            var (player, trader) = Market(Spread);
+            var panel = Give(player, "TimberWallPanel");
+            Inscribe(player, panel, "Patch");
+            panel.GetPart<PackableFixturePart>().PlacementSerial = 4;
+            var wood = Give(player, "SalvagedTimber", 6);
+            var deal = new BarterDeal(player, trader);
+            Assert.True(deal.SetGive(panel, 1)); Assert.True(deal.SetGive(wood, 2));
+            Assert.True(Barter.TryDeal(deal, out var reason), reason);
+            var receipt = MarketReceipts.Read(player).Single();
+            StringAssert.Contains("[Patch] · used", receipt);
+            Assert.AreEqual(1, receipt.Split(new[] { "[Patch]" }, System.StringSplitOptions.None).Length - 1);
+            StringAssert.Contains("2 salvaged timber", receipt);
+            StringAssert.DoesNotContain("(x6)", receipt);
+            Assert.AreEqual(4, Held(player, "SalvagedTimber"));
+        }
+
         [Test] public void OnlyACompletedTradeWritesAReceiptToTheTravelersJournal()
         {
             var (player, trader) = Market(Spread);
