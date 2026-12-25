@@ -61,7 +61,22 @@ namespace CavesOfOoo.Tests
                 ConversationActions.Reset();ConversationPredicates.Reset();ConversationLoader.Reset();ConversationManager.EndConversation();
                 ConversationLoader.LoadFromJson(File.ReadAllText(Path.Combine(UnityEngine.Application.dataPath,"Resources/Content/Conversations/FriendlyNPCs.json")));
                 var f=Factory();ConversationActions.Factory=f;var z=new OverworldZoneManager(f,64).GetZone(Id);var s=z.GetAllEntities().First(e=>e.BlueprintName=="Scribe");var player=CinderholdCompositionTests.Player();var inv=player.GetPart<InventoryPart>();var original=f.CreateEntity(copyOnly?"GrimoireCopy":"KindleGrimoire");Assert.IsTrue(inv.AddObject(original));int drams=TradeSystem.GetDrams(player);
-                ConversationManager.StartConversation(s,player);Assert.IsTrue(CinderholdCompositionTests.Choose("I'd like a copy of this grimoire."));Assert.IsTrue(CinderholdCompositionTests.Choose("Please, make the copy."));
+                Assert.True(ConversationManager.StartConversation(s,player));
+                var offers = ConversationManager.VisibleChoices.Where(c => c.Target == "CopyConfirm").ToArray();
+                if (copyOnly)
+                {
+                    Assert.IsEmpty(offers, "A study copy is not a new original.");
+                }
+                else
+                {
+                    Assert.AreEqual(1, offers.Length);
+                    Assert.True(CinderholdCompositionTests.Choose(offers[0].Text));
+                    Assert.AreEqual("CopyConfirm", ConversationManager.CurrentNode.ID);
+                    var book = ConversationManager.VisibleChoices.Single(c => c.Target == "AfterCopy");
+                    Assert.AreEqual(InventoryPart.GetUnitDisplayName(original), book.Text);
+                    Assert.True(CinderholdCompositionTests.Choose(book.Text));
+                    Assert.AreEqual("AfterCopy", ConversationManager.CurrentNode.ID);
+                }
                 Assert.IsTrue(inv.Objects.Contains(original));Assert.AreEqual(copyOnly?1:2,inv.Objects.Count);Assert.AreEqual(drams,TradeSystem.GetDrams(player));
                 if(!copyOnly){var copy=inv.Objects.Single(e=>e!=original);Assert.AreEqual(original.GetPart<GrimoirePart>().SkillClassName,copy.GetPart<GrimoirePart>().SkillClassName);Assert.AreEqual(original.GetPart<GrimoirePart>().KnowledgeProperty,copy.GetPart<GrimoirePart>().KnowledgeProperty);}
             }finally{ConversationManager.EndConversation();ConversationLoader.Reset();ConversationActions.Factory=old;}

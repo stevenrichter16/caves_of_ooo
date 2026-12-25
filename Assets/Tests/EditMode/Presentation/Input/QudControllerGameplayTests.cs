@@ -234,9 +234,23 @@ namespace CavesOfOoo.Tests
         public void NearestAttackRequiresVisibleOwner(bool visible)
         {
             player.AddPart(new CancelAttackPart());
-            var target=Creature("enemy",visible); target.GetPart<BrainPart>().SetPersonallyHostile(player);
+            var target = Creature("enemy", visible);
+            target.ID = "adjacent-hostile";
+            target.GetPart<BrainPart>().SetPersonallyHostile(player);
             zone.AddEntity(target,11,10); long tick=turns.TickCount;
             Invoke("ControllerAttackNearest"); Assert.AreEqual(visible,turns.TickCount>tick);
+        }
+        [Test]
+        public void NearestAttackCannotChooseAnUnidentifiedOccupant()
+        {
+            player.AddPart(new CancelAttackPart());
+            var target = Creature("enemy", true);
+            target.GetPart<BrainPart>().SetPersonallyHostile(player);
+            zone.AddEntity(target, 11, 10);
+            Assert.IsTrue(string.IsNullOrEmpty(target.ID));
+            long tick = turns.TickCount;
+            Invoke("ControllerAttackNearest");
+            Assert.AreEqual(tick, turns.TickCount);
         }
         [Test] public void HeldTriggerCannotSpendTurnAfterPlayerRebind()
         {
