@@ -30,6 +30,121 @@ namespace CavesOfOoo.Tests
             typeof(TurnManager).GetProperty("Active").SetValue(null, oldClock);
         }
 
+        [TestCase(false, 0, "open")]
+        [TestCase(true, 0, "one lane")]
+        [TestCase(false, 9, "one lane")]
+        [TestCase(true, 9, "reload")]
+        [TestCase(false, 0, "closed")]
+        [TestCase(false, 0, "stopped")]
+        public void TwoWalkersCannotKeepChoosingTheSameSidestep(bool eastFirst, int gap, string street)
+        {
+            using var f = new FirstHourAmbushSaveTests.Fixture("Creature", false);
+            JourneyBindingTests.Prepare(f);
+            SettlementRuntime.ActiveZone = f.Zone;
+            var west = f.Actor;
+            var east = f.Manager.Factory.CreateEntity("Creature");
+            Assert.True(f.Zone.AddEntity(east, 21, 10));
+            string other = east.ID;
+            TravelPoint Road(int x) => new TravelPoint(f.Zone.ZoneID, x, 10);
+            void Start(Entity actor, int column, int direction)
+            {
+                actor.SetTag("Faction", "Villagers");
+                var hp = actor.GetStat("Hitpoints");
+                hp.Max = hp.BaseValue = 20;
+                var brain = actor.GetPart<BrainPart>();
+                brain.CurrentZone = f.Zone;
+                brain.ClearGoals();
+                brain.Passive = true;
+                brain.Wanders = brain.WandersRandomly = false;
+                var tripID = "visit." + column;
+                actor.AddPart(new RoadTravelerPart {
+                    WorkID = tripID, RoadID = tripID, Home = f.Zone.ZoneID,
+                    Destination = f.Zone.ZoneID, Kind = RoadPurpose.Market, Started = 1
+                });
+                var path = Enumerable.Range(0, 7).Select(i => Road(column + i * direction)).ToArray();
+                var tx = new InventoryTransaction();
+                Assert.True(WorkerCalendarPart.TryReserve(actor, tripID, actor.ID, 0, int.MaxValue, tx));
+                Assert.True(JourneyPart.TryBind(actor, tripID, actor.ID, path, 1, new[] { 6 }, tx));
+                tx.Commit();
+            }
+            Start(west, 20, 1);
+            Start(east, 21, -1);
+            var shutters = new List<Entity>();
+            if (street != "open")
+                for (int x = 17; x <= 24; x++)
+                {
+                    Assert.True(f.Zone.AddEntity(f.Manager.Factory.CreateEntity("StoneWall"), x, 11));
+                    if (street != "closed") continue;
+                    var shutter = f.Manager.Factory.CreateEntity("StoneWall");
+                    Assert.True(f.Zone.AddEntity(shutter, x, 9));
+                    shutters.Add(shutter);
+                }
+            JourneyPart Trip(Entity e) => e.GetPart<JourneyPart>();
+            void Act(Entity e, int now)
+            {
+                var trip = Trip(e);
+                long before = trip.LastStep.Sequence;
+                var turns = new TurnManager();
+                turns.RestoreSavedState(now, false, null, new List<TurnManager.SavedTurnEntry> {
+                    new TurnManager.SavedTurnEntry { Entity = e, Energy = TurnManager.ActionThreshold + 1 },
+                    new TurnManager.SavedTurnEntry { Entity = f.Player, Energy = TurnManager.ActionThreshold }
+                });
+                Assert.AreSame(f.Player, turns.ProcessUntilPlayerTurn());
+                Assert.AreEqual(before + 1, trip.LastStep.Sequence);
+                Assert.AreEqual(trip.Current, trip.LastStep.Actual);
+                Assert.AreNotEqual(Trip(west).Current, Trip(east).Current);
+                Assert.GreaterOrEqual(trip.LastStep.Cost, TurnManager.ActionThreshold);
+            }
+            void Round(int now)
+            {
+                Act(eastFirst ? east : west, now);
+                if (street == "reload" && now == 130)
+                {
+                    f.RoundTrip();
+                    SettlementRuntime.ActiveZone = f.Zone;
+                    west = f.Actor;
+                    east = f.Zone.GetReadOnlyEntities().Single(e => e.ID == other);
+                }
+                Act(eastFirst ? west : east, now + gap);
+            }
+            Round(10);
+            Assert.AreEqual(WalkResponse.Yield, west.GetPart<RoadTravelerPart>().Response);
+            Assert.AreEqual(WalkResponse.Yield, east.GetPart<RoadTravelerPart>().Response);
+            Round(130);
+            Assert.AreEqual(Road(20), Trip(west).Current);
+            Assert.AreEqual(Road(21), Trip(east).Current);
+            int tick = 140;
+            if (street == "closed")
+            {
+                for (; tick < 730; tick += 10) Round(tick);
+                Assert.AreEqual(Road(20), Trip(west).Current);
+                Assert.AreEqual(Road(21), Trip(east).Current);
+                foreach (var wall in shutters) Assert.True(f.Zone.RemoveEntity(wall));
+                Round(tick);
+                tick += 10;
+            }
+            Assert.AreEqual(1, new[] { west, east }.Count(e => e.GetPart<RoadTravelerPart>().Response == WalkResponse.Reconnect),
+                "One traveler committed to the detour. The other still has a clear straight route when the first steps aside.");
+            if (street == "stopped")
+            {
+                // The first walker never takes the new step. Its old plan
+                // cannot keep a healthy person waiting indefinitely.
+                Act(east, 170);
+                Assert.AreEqual(WalkResponse.Reconnect, east.GetPart<RoadTravelerPart>().Response);
+                for (int now = 180; now <= 210; now += 10) Act(east, now);
+            }
+            else for (int i = 0; i < 4; i++, tick += 10) Round(tick);
+            Assert.Greater(Trip(west).Current.X, Trip(east).Current.X);
+            Assert.AreEqual(Road(26), Trip(west).Steps[Trip(west).RequiredVisits.Single()]);
+            Assert.AreEqual(Road(15), Trip(east).Steps[Trip(east).RequiredVisits.Single()]);
+            foreach (var e in new[] { west, east })
+            {
+                Assert.AreEqual(VisitResult.Outward, e.GetPart<RoadTravelerPart>().Result);
+                Assert.AreEqual(-1, e.GetPart<RoadTravelerPart>().LastVisit);
+                Assert.IsNull(e.GetPart<WayReportsPart>()?.Latest(WayFinding.Blocked));
+            }
+        }
+
         static JourneySchedulePart Enroll(Entity actor)
         {
             var clock = new JourneySchedulePart();

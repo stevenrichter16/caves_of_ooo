@@ -62,6 +62,21 @@ namespace CavesOfOoo.Core
             return false;
         }
 
+        // Two oncoming walkers can pick the same side of an aisle on
+        // every review. If one just picked a way out from this square,
+        // let them try it first. The direct step is still tried every turn.
+        bool SteppingAside(Entity other, TravelPoint blocked, int tick)
+        {
+            const int grace = 2 * TurnManager.ActionThreshold / TurnManager.DefaultSpeed;
+            if (other == ParentEntity || !other.HasTag("Creature") || blocked.ZoneID != Current.ZoneID
+                || other.GetPart<JourneyPart>() is not { } trip || trip.LastStep.Outcome != JourneyOutcome.Blocked
+                || trip.LastStep.Tick > tick || (long)tick - trip.LastStep.Tick > grace
+                || trip.LastStep.Actual is not { } at || !at.Equals(blocked)
+                || FactionManager.IsHostile(other, ParentEntity)) return false;
+            return trip.Authority() is { Decision: WalkResponse.Reconnect } plan && plan.Refuge == trip.Cursor
+                && trip.Current.Equals(blocked) && trip.Next is { } via && !via.Equals(Current);
+        }
+
         // A failed movement preflight already consumes this opportunity.
         // Commit only a revised future walk, never a second action or a move.
         void OnBlocked(OverworldZoneManager world, WalkRules rules, int tick)
@@ -82,6 +97,7 @@ namespace CavesOfOoo.Core
                 // The direct step is retried every turn. Only a persistent
                 // nonplayer obstruction permits a local change to this walk.
                 bool persistent = !player && yieldingHere && permit.ReviewAfter > 0;
+                if (persistent && people?.Any(e => SteppingAside(e, blocked, tick)) == true) return;
                 permit.Decision = WalkResponse.Yield;
                 permit.Refuge = Cursor;
                 permit.ReviewAfter = player ? 0 : Retry(persistent ? 600 : 120);
