@@ -33,6 +33,8 @@ namespace CavesOfOoo.Skills
 
         protected override void ApplyOnHitEffect(Entity target, Zone zone, System.Random rng)
         {
+            // The cold itself can shatter and remove the target.
+            var impact = zone.GetEntityCell(target);
             var heatEvent = GameEvent.New("ApplyHeat");
             heatEvent.SetParameter("Joules", (object)CHILL_JOULES);
             heatEvent.SetParameter("Radiant", (object)false);
@@ -44,10 +46,9 @@ namespace CavesOfOoo.Skills
             // The lance ices the ground where it lands
             // (Docs/COLD-TILE-BRIDGE.md): water under the target freezes
             // on the cast. Single cell — the lance is a point weapon.
-            var tpos = zone.GetEntityPosition(target);
-            if (tpos.x >= 0 && zone.LevelOf(target) == WalkLevel.Ground)
+            if (impact != null && impact.Level == WalkLevel.Ground)
             {
-                ZoneTileStateSystem.ApplyColdToTile(zone, tpos.x, tpos.y, ParentEntity, Name);
+                ZoneTileStateSystem.ApplyColdToTile(zone, impact.X, impact.Y, ParentEntity, Name);
                 ZoneTileStateSystem.ResolveAfterAbility(zone, ParentEntity);
             }
         }

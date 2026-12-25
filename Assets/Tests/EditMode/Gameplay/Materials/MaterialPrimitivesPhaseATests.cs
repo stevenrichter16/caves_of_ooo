@@ -4,6 +4,239 @@ using CavesOfOoo.Core;
 
 namespace CavesOfOoo.Tests
 {
+    public sealed class ThermalShatterCreditTests : FiftyWorldFixture
+    {
+        sealed class DeathReceipt : Part
+        {
+            public override string Name => "DeathReceipt";
+            public Entity Killer;
+            public Zone Location;
+            public int Count;
+
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == "Died")
+                {
+                    Count++;
+                    Killer = e.GetParameter<Entity>("Killer");
+                    Location = e.GetParameter<Zone>("Zone");
+                }
+                return true;
+            }
+        }
+
+        [SetUp] public void PrepareCaster()
+        {
+            Actor.SetStatValue("Level", 4);
+            Actor.SetStatValue("Experience", 221);
+            for (int x = 10; x <= 13; x++)
+                Zone.GetCell(x, 10).IsVisible = Zone.GetCell(x, 10).Explored = true;
+            MessageLog.Clear();
+        }
+
+        Entity Wight(int hp, out DeathReceipt death)
+        {
+            var target = Place("IceWight", 13, 10);
+            Assert.AreEqual(24, target.GetStat("Hitpoints").Max);
+            target.SetStatValue("Hitpoints", hp);
+            death = new DeathReceipt();
+            target.AddPart(death);
+            return target;
+        }
+
+        void Cast(CavesOfOoo.Skills.SpellSkillPart skill, string command)
+        {
+            if (!Actor.HasPart<ActivatedAbilitiesPart>()) Actor.AddPart(new ActivatedAbilitiesPart());
+            if (!Actor.HasPart<CavesOfOoo.Skills.SkillsPart>()) Actor.AddPart(new CavesOfOoo.Skills.SkillsPart());
+            Assert.True(Actor.GetPart<CavesOfOoo.Skills.SkillsPart>().AddSkill(skill));
+            var cast = GameEvent.New(command);
+            cast.SetParameter("Zone", (object)Zone);
+            // Fix a roll that leaves one point for the material response.
+            cast.SetParameter("RNG", (object)new Random(command == "CommandKindle" ? 3 : 0));
+            cast.SetParameter("SourceCell", (object)Zone.GetEntityCell(Actor));
+            cast.SetParameter("DirectionX", 1);
+            cast.SetParameter("DirectionY", 0);
+            cast.SetParameter("Range", 5);
+            Actor.FireEvent(cast);
+            bool handled = cast.Handled;
+            cast.Release();
+            Assert.True(handled);
+        }
+
+        void CheckDeath(Entity victim, DeathReceipt death, Entity killer)
+        {
+            Assert.True(CombatSystem.IsDeathHandled(victim));
+            Assert.AreEqual(1, death.Count);
+            Assert.AreSame(killer, death.Killer, "the actual source of the fatal hit");
+            Assert.AreSame(Zone, death.Location, "drops and removal need the actual zone");
+            Assert.Null(Zone.GetEntityCell(victim));
+            Assert.Null(victim.SpatialZone);
+            CollectionAssert.DoesNotContain(Zone.GetCell(13, 10).Objects, victim);
+            int reward = killer == Actor ? ProgressionCurve.ScaleKillXP(victim.GetStatValue("XPValue"), 4, victim.GetStatValue("Level")) : 0;
+            if (killer == Actor) Assert.Greater(reward, 0);
+            Assert.AreEqual(221 + reward, Actor.GetStatValue("Experience"));
+            CombatSystem.HandleDeath(victim, Actor, Zone);
+            Assert.AreEqual(1, death.Count);
+            Assert.AreEqual(221 + reward, Actor.GetStatValue("Experience"));
+        }
+
+        [TestCase(4)]
+        [TestCase(1)]
+        public void KindleCanFinishAnIceWightByShockOrByTheBoltItself(int hp)
+        {
+            var target = Wight(hp, out var death);
+            if (!target.HasPart<InventoryPart>()) target.AddPart(new InventoryPart());
+            var key = Factory.CreateEntity("IronKey");
+            Assert.True(target.GetPart<InventoryPart>().AddObject(key));
+            Cast(new CavesOfOoo.Skills.Pyromancy_Kindle(), "CommandKindle");
+            string log = string.Join("\n", MessageLog.GetMessages());
+            if (hp == 4) Assert.That(log, Does.Contain("for 3 damage"));
+            CheckDeath(target, death, Actor);
+            Assert.AreEqual((13, 10), Zone.GetEntityPosition(key));
+            Assert.That(log, Does.Not.Contain("is killed by something"));
+            if (hp == 4)
+            {
+                Assert.That(log, Does.Contain("1 damage from thermal shock"));
+                Assert.Less(log.IndexOf("thermal shock", StringComparison.Ordinal), log.IndexOf("is killed", StringComparison.Ordinal));
+            }
+            else Assert.That(log, Does.Not.Contain("thermal shock"));
+        }
+
+        [Test]
+        public void AThermalCrackOnALivingWightCostsSevenAndDoesNotImplyBurning()
+        {
+            var target = Wight(24, out var death);
+            Cast(new CavesOfOoo.Skills.Pyromancy_Kindle(), "CommandKindle");
+            Assert.AreEqual(14, target.GetStatValue("Hitpoints"));
+            Assert.False(target.HasEffect<BurningEffect>());
+            Assert.AreEqual(0, death.Count);
+            Assert.AreSame(Zone, target.SpatialZone);
+            Assert.AreEqual(221, Actor.GetStatValue("Experience"));
+            Assert.That(string.Join("\n", MessageLog.GetMessages()), Does.Contain("7 damage from thermal shock"));
+        }
+
+        [Test]
+        public void IceLanceCanFinishAGlassScorpionThroughTheFreezeItCauses()
+        {
+            var target = Place("GlassScorpion", 13, 10);
+            var death = new DeathReceipt();
+            target.AddPart(death);
+            Assert.AreEqual(6, target.GetStatValue("Hitpoints"));
+            Cast(new CavesOfOoo.Skills.Cryomancy_IceLance(), "CommandIceLance");
+            Assert.That(string.Join("\n", MessageLog.GetMessages()), Does.Contain("for 5 damage"));
+            CheckDeath(target, death, Actor);
+            Assert.False(target.HasEffect<FrozenEffect>(), "a lethal onset must not install a new effect on the dead");
+            Assert.That(string.Join("\n", MessageLog.GetMessages()), Does.Contain("1 damage from freezing"));
+        }
+
+        [TestCase(true, false)] [TestCase(false, false)] [TestCase(false, true)]
+        public void ACrackCanRemoveItsVictimWithoutGivingTheTravelerSomeoneElsesCredit(bool named, bool hidden)
+        {
+            var target = Wight(2, out var death);
+            var source = named ? Place("MarlbackScrabbler", 11, 10) : null;
+            Zone.GetEntityCell(target).IsVisible = !hidden;
+            var heat = GameEvent.New("ApplyHeat");
+            heat.SetParameter("Joules", (object)600f);
+            heat.SetParameter("Zone", (object)Zone);
+            if (source != null) heat.SetParameter("Source", (object)source);
+            target.FireEventAndRelease(heat);
+            CheckDeath(target, death, source);
+            string log = string.Join("\n", MessageLog.GetMessages());
+            if (hidden) Assert.That(log, Does.Not.Contain("wight").And.Not.Contain("shock").And.Not.Contain("crack"));
+            else if (!named) Assert.That(log, Does.Contain("killed by thermal shock"));
+        }
+
+        static ThermalPart HeatProbe(Zone zone, int x, int y)
+        {
+            var receiver = new Entity { ID = "witness", BlueprintName = "receiver" };
+            var thermal = new ThermalPart { HeatCapacity = 1f, Temperature = 20f, FlameTemperature = 5000f };
+            receiver.AddPart(new RenderPart { RenderLayer = 100 });
+            receiver.AddPart(thermal);
+            Assert.True(zone.AddEntity(receiver, x, y));
+            return thermal;
+        }
+
+        [Test]
+        public void ADeathCannotEraseTheRestOfTheHeatPulseOrAddItsDropsToThatPulse()
+        {
+            var source = Place("FieldCampfire", 12, 10);
+            var target = Wight(1, out var death);
+            var last = HeatProbe(Zone, 13, 10);
+            var carried = Factory.CreateEntity("IronKey");
+            // Draw above the victim and the last contact. Order determines
+            // whether a mutating walk would skip a neighbor and heat the drop.
+            carried.GetPart<RenderPart>().RenderLayer = 110;
+            if (!carried.HasPart<ThermalPart>()) carried.AddPart(new ThermalPart());
+            var thermal = carried.GetPart<ThermalPart>();
+            float original = thermal.Temperature;
+            if (!target.HasPart<InventoryPart>()) target.AddPart(new InventoryPart());
+            Assert.True(target.GetPart<InventoryPart>().AddObject(carried));
+            MaterialSimSystem.EmitHeatToAdjacent(source, Zone, 8f * 600f);
+            Assert.AreEqual(620f, last.Temperature);
+            Assert.AreEqual(original, thermal.Temperature, "the dropped key was not present at impact");
+            CheckDeath(target, death, source);
+            Assert.AreSame(Zone, carried.SpatialZone);
+        }
+
+        [Test]
+        public void HeatFromTheImpactStillReachesTheNextCellWhenTheWightIsRemoved()
+        {
+            Wight(4, out _);
+            var adjacent = HeatProbe(Zone, 14, 10);
+            Cast(new CavesOfOoo.Skills.Pyromancy_Kindle(), "CommandKindle");
+            Assert.AreEqual(27.5f, adjacent.Temperature);
+        }
+
+        [Test]
+        public void IceLanceStillFreezesWaterUnderAFracture()
+        {
+            bool loadedHere = !TileReactionSystem.IsInitialized;
+            try
+            {
+                if (loadedHere)
+                    TileReactionSystem.Initialize(UnityEngine.Resources.Load<UnityEngine.TextAsset>(
+                        "Content/Data/TileReactions/Reactions").text);
+                Assert.True(TileReactionSystem.IsInitialized);
+                var target = Place("GlassScorpion", 13, 10);
+                Zone.TileState.WriteCoating(13, 10, "water", 6);
+                Cast(new CavesOfOoo.Skills.Cryomancy_IceLance(), "CommandIceLance");
+                Assert.Null(target.SpatialZone);
+                Assert.True(Zone.TileState.HasCoating(13, 10, "ice"));
+            }
+            finally { if (loadedHere) TileReactionSystem.ResetForTests(); }
+        }
+
+        [Test]
+        public void AFreezeDoesNotCarryTheCastersCreditOnToAnotherTurnOrActor()
+        {
+            var target = Place("GlassScorpion", 13, 10);
+            target.GetPart<ThermalPart>().Temperature = -55f;
+            var frozen = new FrozenEffect();
+            Assert.True(target.ApplyEffect(frozen, Actor, Zone));
+            Assert.AreEqual(5, target.GetStatValue("Hitpoints"));
+            Assert.Null(frozen.OnsetSource);
+            Assert.True(target.HasEffect<FrozenEffect>());
+            Assert.AreEqual(221, Actor.GetStatValue("Experience"));
+            target.RemoveEffect<FrozenEffect>();
+            target.SetStatValue("Hitpoints", 1);
+            var death = new DeathReceipt();
+            target.AddPart(death);
+            target.ApplyEffect(new FrozenEffect(), null, Zone);
+            CheckDeath(target, death, null);
+        }
+
+        [Test]
+        public void CatastrophicFailureUsesTheActualVictimsCellEvenWithoutAnExplicitZone()
+        {
+            var target = Wight(24, out var death);
+            target.GetPart<MaterialPart>().Brittleness = 0.95f;
+            var shock = GameEvent.New("TryShatter");
+            shock.SetParameter("Source", (object)Actor);
+            target.FireEventAndRelease(shock);
+            CheckDeath(target, death, Actor);
+        }
+    }
+
     /// <summary>
     /// Phase A coverage: new frost / electricity / acid / vapor primitives
     /// and the MaterialPart field consumers they wire up.

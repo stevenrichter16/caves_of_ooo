@@ -58,6 +58,7 @@ namespace CavesOfOoo.Skills
             // Direct heat through the thermal pipeline (FlameTemperature
             // check → TryIgnite → MaterialPart veto → wet suppression →
             // BurningEffect) — the ignition is the spell's identity.
+            var impact = zone.GetEntityCell(target);
             var heatEvent = GameEvent.New("ApplyHeat");
             heatEvent.SetParameter("Joules", (object)FireDose.Ignition);
             heatEvent.SetParameter("Radiant", (object)false);
@@ -68,7 +69,7 @@ namespace CavesOfOoo.Skills
 
             // Neighbourhood warmth (7.5J each after the 8-way split) —
             // decorative at this magnitude, preserved from the mutation.
-            MaterialSimSystem.EmitHeatToAdjacent(target, zone, 60f);
+            MaterialSimSystem.EmitHeatFromCell(target, impact, zone, 60f);
         }
     }
 }

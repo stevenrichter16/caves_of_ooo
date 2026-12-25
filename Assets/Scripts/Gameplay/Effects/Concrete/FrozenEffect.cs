@@ -128,6 +128,10 @@ namespace CavesOfOoo.Core
         /// state.</summary>
         public const float WET_AMPLIFY_FACTOR = 1.5f;
 
+        // A freeze can fracture its target immediately. Only the onset can
+        // use this source. Thaw, refresh and load do not deal that hit.
+        internal Entity OnsetSource;
+
         public override void OnApply(Entity target)
         {
             // SYMMETRY (SPELLCRAFT SM6). ElectrifiedEffect.OnApply
@@ -162,6 +166,7 @@ namespace CavesOfOoo.Core
                 && thermal.Temperature <= thermal.BrittleTemperature)
             {
                 var shatter = GameEvent.New("TryShatter");
+                shatter.SetParameter("Source", (object)OnsetSource);
                 shatter.SetParameter("Cause", "Freeze");
                 target.FireEvent(shatter);
                 shatter.Release();

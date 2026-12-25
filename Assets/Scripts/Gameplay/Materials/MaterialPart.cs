@@ -123,21 +123,25 @@ namespace CavesOfOoo.Core
             int maxHp = ParentEntity.GetStat("Hitpoints")?.Max ?? 0;
             int currentHp = ParentEntity.GetStatValue("Hitpoints", 0);
 
-            // Catastrophic failure at very high brittleness: drop HP to zero.
-            if (Brittleness >= 0.9f && currentHp > 0)
-            {
-                CombatSystem.ApplyDamage(ParentEntity, currentHp, null, null);
-                MessageLog.Add(ParentEntity.GetDisplayName() + " shatters!");
-                return true;
-            }
+            bool catastrophic = Brittleness >= 0.9f;
+            if (currentHp <= 0 || (!catastrophic && maxHp <= 0)) return true;
+            int damage = catastrophic ? currentHp : System.Math.Max(1, (int)(maxHp * (Brittleness - 0.5f)));
 
-            // Partial failure: take a percentage of max HP in damage.
-            if (maxHp > 0 && currentHp > 0)
+            // A direct dose can be a second, lethal hit. Its source is distinct
+            // from the duty to remove the victim and drop loot in its own zone.
+            var target = ParentEntity;
+            var source = e.GetParameter<Entity>("Source");
+            if (source == target) source = null;
+            string cause = e.GetStringParameter("Cause") switch
             {
-                int damage = System.Math.Max(1, (int)(maxHp * (Brittleness - 0.5f)));
-                CombatSystem.ApplyDamage(ParentEntity, damage, null, null);
-                MessageLog.Add(ParentEntity.GetDisplayName() + " cracks under stress!");
-            }
+                "ThermalShock" => "thermal shock",
+                "Freeze" => "freezing",
+                _ => "stress"
+            };
+            string subject = MessageLog.CanObserve(target)
+                ? target.GetDisplayName() + (catastrophic ? " shatters and" : " cracks and") : null;
+            CombatSystem.ApplyDamageAndGetAmount(target, new Damage(damage), source, target.SpatialZone,
+                cause, new CombatSystem.DamageLossText(subject, null, from: cause));
             return true;
         }
 

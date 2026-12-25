@@ -124,37 +124,44 @@ namespace CavesOfOoo.Core
             if (source == null || zone == null || totalJoules == 0f)
                 return;
 
-            var sourceCell = zone.GetEntityCell(source);
-            if (sourceCell == null)
-                return;
+            EmitHeatFromCell(source, zone.GetEntityCell(source), zone, totalJoules);
+        }
 
+        // A direct spell may already have killed the creature at the point of
+        // impact. Its cell still receives the same neighboring pulse.
+        internal static void EmitHeatFromCell(Entity source, Cell sourceCell, Zone zone, float totalJoules)
+        {
+            if (sourceCell == null || sourceCell.ParentZone != zone) return;
             float joulesPerDir = totalJoules / 8f;
-
-            for (int dir = 0; dir < 8; dir++)
+            var contacts = ListPool<Entity>.Get();
+            try
             {
-                var cell = zone.GetCellInDirection(sourceCell.X, sourceCell.Y, dir, sourceCell.Level);
-                if (cell == null)
-                    continue;
-
-                for (int i = 0; i < cell.Objects.Count; i++)
+                for (int dir = 0; dir < 8; dir++)
                 {
-                    var target = cell.Objects[i];
-                    if (target == source)
-                        continue;
+                    var cell = zone.GetCellInDirection(sourceCell.X, sourceCell.Y, dir, sourceCell.Level);
+                    if (cell == null) continue;
 
-                    var thermal = target.GetPart<ThermalPart>();
-                    if (thermal == null)
-                        continue;
-
-                    var heatEvent = GameEvent.New("ApplyHeat");
-                    heatEvent.SetParameter("Joules", (object)joulesPerDir);
-                    heatEvent.SetParameter("Radiant", (object)false);
-                    heatEvent.SetParameter("Source", (object)source);
-                    heatEvent.SetParameter("Zone", (object)zone);
-                    target.FireEvent(heatEvent);
-                    heatEvent.Release();
+                    // A shatter can remove this occupant and scatter possessions.
+                    // Visit each original contact in order. New drops wait a turn.
+                    contacts.Clear();
+                    for (int i = 0; i < cell.Objects.Count; i++)
+                    {
+                        var target = cell.Objects[i];
+                        if (target != source && target.HasPart<ThermalPart>()) contacts.Add(target);
+                    }
+                    foreach (var target in contacts)
+                    {
+                        if (zone.GetEntityCell(target) != cell) continue;
+                        var heatEvent = GameEvent.New("ApplyHeat");
+                        heatEvent.SetParameter("Joules", (object)joulesPerDir);
+                        heatEvent.SetParameter("Radiant", (object)false);
+                        heatEvent.SetParameter("Source", (object)source);
+                        heatEvent.SetParameter("Zone", (object)zone);
+                        target.FireEventAndRelease(heatEvent);
+                    }
                 }
             }
+            finally { ListPool<Entity>.Release(contacts); }
         }
     }
 }

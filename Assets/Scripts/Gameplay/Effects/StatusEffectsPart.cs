@@ -158,13 +158,26 @@ namespace CavesOfOoo.Core
             effect.JustApplied = tm != null && tm.CurrentActor == ParentEntity;
 
             beforeChange?.Invoke();
+            var freeze = effect as FrozenEffect;
             try
             {
+                if (freeze != null) freeze.OnsetSource = source;
                 if (!effect.Apply(ParentEntity)) return false;
+                // A brittle victim can die inside the initial freeze. Died
+                // has already cleared its effects, so do not attach one now.
+                if (freeze != null && CombatSystem.IsDeathHandled(ParentEntity))
+                {
+                    effect.Owner = null;
+                    return true;
+                }
                 _effects.Add(effect);
                 effect.Applied(ParentEntity);
             }
-            finally { afterChange?.Invoke(); }
+            finally
+            {
+                if (freeze != null) freeze.OnsetSource = null;
+                afterChange?.Invoke();
+            }
 
             // D2.1 diag hook (Docs/D2-HOOKS-PLAN.md §4 D2.1).
             // Position mirror of D1.2's OnRemove hook in RemoveEffectAt:
