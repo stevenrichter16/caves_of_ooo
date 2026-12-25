@@ -267,7 +267,8 @@ namespace CavesOfOoo.Core
             if(liquid!=""&&(!LiquidRegistry.IsInitialized||LiquidRegistry.Get(liquid)==null))return "missing-liquid-definition";
             return null;
         }
-        static bool CanTarget(Entity actor,Entity target,Zone zone,string verb,string liquid,LiquidCoveredEffect staged)
+        // The things about a target that have nothing to do with what is done to it.
+        internal static bool Touchable(Entity actor,Entity target,Zone zone)
         {
             if(!WorldResourceActions.Nearby(actor,target,zone)||WorldResourceActions.ExactGround(zone,Escape(target.ID))!=target
                 ||CombatSystem.IsDeathHandled(target)||target.GetStatValue("Hitpoints",1)<=0
@@ -276,7 +277,11 @@ namespace CavesOfOoo.Core
             bool visible=false;
             foreach(var contact in zone.GetOccupiedCells(target))
                 if(contact!=null&&contact.IsVisible&&SpatialQuery.DistanceToCell(zone,actor,contact.X,contact.Y)<=1){visible=true;break;}
-            if(!visible)return false;
+            return visible;
+        }
+        static bool CanTarget(Entity actor,Entity target,Zone zone,string verb,string liquid,LiquidCoveredEffect staged)
+        {
+            if(!Touchable(actor,target,zone))return false;
             if(verb=="Kindle")return CanKindle(target);
             var thermal=target.GetPart<ThermalPart>();
             if(verb=="Cool")return ValidThermal(target,thermal)&&thermal.Temperature>thermal.AmbientTemperature;
@@ -330,6 +335,22 @@ namespace CavesOfOoo.Core
                 ||fuel!=null&&(fuel.ParentEntity!=target||!Finite(fuel.FuelMass)||fuel.FuelMass<=0))return false;
             float threshold=heat.FlameTemperature-(material.Volatility>0?material.Volatility*100:0);
             return Finite(threshold)&&heat.Temperature<threshold&&heat.Temperature+KindlingJoules/heat.HeatCapacity>=threshold;
+        }
+        /// <summary>Why one flame will not light something that does burn, or
+        /// null when it would, or when fire was never in question. The other
+        /// half of <see cref="CanKindle"/>, read in the same order.</summary>
+        internal static string KindleRefusal(Entity target)
+        {
+            var heat=target?.GetPart<ThermalPart>();var material=target?.GetPart<MaterialPart>();
+            if(target==null||target.HasTag("Creature")||target.HasPart<CampfirePart>()||target.HasPart<TorchLightPart>()
+                ||!ValidThermal(target,heat)||material?.ParentEntity!=target||!Finite(material.Combustibility)||material.Combustibility<=0
+                ||!ObjectStatusMatrix.Burns(target)||target.HasEffect<BurningEffect>()||heat.IsAflame||CanKindle(target))return null;
+            if(target.GetPart<FuelPart>() is { } fuel&&fuel.FuelMass<=0)return "There is nothing left in it to burn.";
+            if(target.GetEffect<WetEffect>()?.SuppressesIgnition==true)return "It is too wet to catch.";
+            // At rest it would have caught, so it is only the cold holding it back.
+            if(heat.Temperature<heat.AmbientTemperature
+                &&heat.AmbientTemperature+KindlingJoules/heat.HeatCapacity>=heat.GetEffectiveFlameTemperature())return "It is too cold to catch.";
+            return "It needs more heat than one small flame gives.";
         }
         internal static void Kindle(Entity actor,Entity target,Zone zone)=>Heat(actor,target,zone,KindlingJoules);
         internal static bool CanKindleTile(Zone zone,int x,int y)=>zone!=null&&TileReactionSystem.IsInitialized

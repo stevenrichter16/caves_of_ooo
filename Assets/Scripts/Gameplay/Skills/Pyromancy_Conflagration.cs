@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using CavesOfOoo.Core;
 
 namespace CavesOfOoo.Skills
@@ -107,6 +108,15 @@ namespace CavesOfOoo.Skills
             }
 
             MaterialSimSystem.EmitHeatToAdjacent(actor, zone, 100f);
+
+            // The ring burns the ground too, but not the tile it leaves from.
+            if (zone.LevelOf(actor) == WalkLevel.Ground)
+            {
+                var ground = new List<Point>();
+                foreach (var cell in cells)
+                    if (cell != sourceCell) ground.Add(new Point(cell.X, cell.Y));
+                ZoneTileStateSystem.ApplyFireToTiles(zone, ground, actor, Name);
+            }
             return true;
         }
     }

@@ -104,6 +104,10 @@ namespace CavesOfOoo.Skills
                 entity.FireEventAndRelease(heatEvent);
             }
 
+            // 3. The ground under the beam, as Flame Jet does under its spray.
+            if (zone.LevelOf(actor) == WalkLevel.Ground)
+                ZoneTileStateSystem.ApplyFireToTiles(zone, trace.Path, actor, Name);
+
             return true;
         }
     }

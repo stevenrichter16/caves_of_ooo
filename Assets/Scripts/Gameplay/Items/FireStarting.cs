@@ -96,6 +96,23 @@ namespace CavesOfOoo.Core
             return "";
         }
 
+        /// <summary>The menu's own target would burn, and the actor carries a flame that
+        /// could be put to it, but not as it is now: list the attempt with the reason
+        /// instead of leaving it out (Docs/SYSTEMIC-DEPTH.md §S16).</summary>
+        internal static void AddRefusal(List<InventoryAction> rows, Entity target, Cell cell, Entity actor)
+        {
+            var zone = cell?.ParentZone;
+            if (rows == null || target == null || target == actor || zone == null || !EquipmentUtilityActions.ActorReady(actor, zone)
+                || rows.Any(row => row.Group == ToolGroups.Ignite)
+                || MaterialFieldActions.KindleRefusal(target) is not string why
+                || !MaterialFieldActions.Touchable(actor, target, zone)) return;
+            var pack = actor.GetPart<InventoryPart>();
+            if (pack == null || !pack.EquippedItems.Values.Concat(pack.Objects).Any(item => EquipmentUtilityActions.TorchReady(actor, item)
+                    || item?.BlueprintName == "FireMoss" && WorldResourceActions.Carried(actor, item, false))) return;
+            rows.Add(new InventoryAction("WontLight", "set " + target.GetDisplayName() + " ablaze", InventoryAction.DisabledCommandPrefix + "wont-light", '\0', 0)
+                { DisabledCode = "wont-light", DisabledReason = why });
+        }
+
         /// <summary>Adds the "light it" row for <paramref name="cell"/> to a world menu's rows.</summary>
         internal static void AddCellRows(List<InventoryAction> rows, Cell cell, Entity actor)
         {

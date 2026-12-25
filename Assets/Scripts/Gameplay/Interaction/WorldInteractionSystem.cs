@@ -805,6 +805,7 @@ namespace CavesOfOoo.Core
             LocalShipmentReceiverPart.AppendWitnessActions(actions, cell, actor, target);
             AppendIgnitionActions(actions, cell, actor);
             AppendToolActions(actions, cell, actor);
+            FireStarting.AddRefusal(actions, target, cell, actor);
             if (groupIgnition) GroupIgnitionRows(actions);
             return actions;
         }

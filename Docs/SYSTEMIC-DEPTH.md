@@ -24,6 +24,8 @@ forced event. Text describes properties and results. It never names a solution.
 | S13 | Sill's keeper asked for meat so "we can leave [the rabbit] be", then never said whether it was | The receipt says the third rabbit stays, only when that is true. A full shelf at dusk says so too | `MarketRequestPart.ShelfSparesTheRabbit` |
 | S14 | Soaking a creature was only in the pack, among as many as 24 rows | The creature's own menu offers it as a separate row that says when it provokes | `EmergencyDousingActions` |
 | S15 | Wet text mentioned shocks but not that cold also bites deeper | "Stronger shocks and deeper freezing." | `EffectDescriber` |
+| S16 | Holding a flame beside a wet barrel, the "set ablaze" row was simply absent | The row stays, greyed out, with the reason: too wet, too cold, burned out, or needs more heat | `MaterialFieldActions.KindleRefusal`, `FireStarting.AddRefusal` |
+| S17 | Conflagration and Ember Vein crossed spilled oil without lighting it | They heat the ground they cross, as Flame Jet does | `ZoneTileStateSystem.ApplyFireToTiles` |
 
 ## Decisions worth knowing
 
@@ -41,6 +43,13 @@ forced event. Text describes properties and results. It never names a solution.
   that a rescue must not become an unwanted soaking. That is kept: the soaking row has its own
   name and heading, and a rescue still refuses if the fire goes out. Soaking yourself
   stays in the pack.
+- **S16.** The row appears only with a lit torch or fire-moss in the pack, for the adjacent thing
+  the menu is about, and only when nothing there can be lit. It names the state, never the
+  remedy. Stone, creatures and things already burning get no row.
+- **S17.** Conflagration spares the caster's own tile, so standing in oil is not punished by the
+  spell itself, though lit oil next door can still spread to it. Both spells act on ground only
+  when cast from ground level. Rendered Steam was on my list too. I took it off: steam should
+  not light oil.
 
 ## Overlap with `research/astra-discovery`
 
@@ -55,10 +64,11 @@ The game code ran headlessly through `Tools/EditModeRunner` (real game rules, st
 
 | Check | Result |
 |---|---|
-| New tests on the old code | Failed as intended, with their counter-checks passing. S13–S15 and the Ice Lance kill case were written alongside the change, so they have no recorded failing run. S15 has no test of its own |
+| New tests on the old code | Failed as intended, with their counter-checks passing. S13–S15 and the Ice Lance kill case were written alongside the change, so they have no recorded failing run. S15 has no test of its own. The S16 tests first failed partly because their test world was unlit, which I corrected |
 | 41 test classes that pin the changed rules | 987 run, 983 passed, 1 skipped, 3 failed |
 | The same 3 failures on untouched code | Present (`SavedPartContractTests`; two integer overflows and `RoadsideOfferPart`) |
 | Sill counter | 5 of 5 and 3 of 3 |
+| S16 and S17 with neighboring fire, tool-row, torch and dousing classes | 359 of 359 |
 | Ice Lance kill rule, with neighboring spell classes | 87 of 87 |
 | Four fixes removed on purpose (S8, S9 twice, S13) | Each caught by its own test |
 
@@ -73,6 +83,8 @@ Neither has `JournalLessonsTests`. No one has played these changes.
 - 🟡 Fixed: the Ice Lance text promised ground cold that a kill did not deliver.
 - 🔵 S14 adds one row to every adjacent creature's menu while carrying water. If it
   feels noisy in play, showing it only on hostile creatures is a small change.
+- 🔵 S16 also shows on every tree and locked door while a torch is lit ("needs more heat than
+  one small flame gives"). True and useful once, possibly noisy after that. Judge it in play.
 - 🧪 Compile the two interface files and run `JournalLessonsTests`, `RitePreviewTests`,
   `CryomancyRimeGripTests` and `LocalPorterOrderTests` in Unity before merging.
 - ⚪ The S5 line can land in the middle of a fight. It appears at most once per reaction.

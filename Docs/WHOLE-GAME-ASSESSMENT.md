@@ -32,8 +32,8 @@ theories a sensible player would form are true. Three things stop that from bein
 ## 3. Accessibility problems
 
 - **Possibilities start in the pack, not in the world.** Soaking a snake meant opening the flask and finding the row among 24. [record: DrenchDirection20261215] *Changed, §S14.*
-- **Impossible ideas vanish.** Some rows are listed as disabled with a reason, others are simply missing. The player cannot tell "no" from "not yet". [source]
-- **Some bench and equipment refusals never reach the player.** `EquipmentUtilityActions.Reject` writes only a diagnostic. [source]
+- **Impossible ideas vanish.** Some rows are listed as disabled with a reason, others are simply missing. The player cannot tell "no" from "not yet". [source] *Fixed for lighting things, §S16.*
+- **Some bench and equipment refusals never reach the player.** `EquipmentUtilityActions.Reject` writes only a diagnostic. [source] *On a second look this matters little: those refusals fire only when an offered row has gone stale, which is rare in a turn-based menu.*
 - **Menu letters shift** with context, and there are two spell lists. A companion list reached 60 rows. [record: FirstTenHours]
 
 ## 4. Availability and opportunity problems
@@ -42,7 +42,7 @@ theories a sensible player would form are true. Three things stop that from bein
 - **Early enemies die before a combination pays off.** [source, guess]
 - **Rites do nothing without an inked book,** so the richest combination system arrives late. [source]
 - **Kindle cannot ignite most living targets on its first cast.** [test] *It now says why, §S4.*
-- **Discovery earns no experience.** Calming a creature earns none either. [source]
+- **Discovery earns almost no experience.** Four accomplishments in the connected Spread give 30 each. Reading a place, learning a rule or calming a creature gives none. [source]
 
 ## 5. Underused mechanics
 
@@ -56,14 +56,14 @@ theories a sensible player would form are true. Three things stop that from bein
 The game has two elemental layers, one for bodies and one for ground, joined only where a piece of code
 asks for it. I ran 620 spell, target and ground combinations. Before my changes, charge reached
 standing water from two abilities only. Fire lit oil from four and failed from four others. [test]
-*Partly fixed, §S1–S3 and §S10.* Flame Jet, Backdraft, Flaming Hands and Ember Spit light oil. Conflagration, Ember Vein and Rendered
-Steam still do not.
+*Mostly fixed, §S1–S3, §S10 and §S17.* Every directed flame now lights oil. Rendered Steam does not, and
+should not. Charge still reaches the ground only from some abilities.
 
 Outside combat:
 
 - Killing any creature costs reputation even when nobody saw. Theft costs none. [source]
-- Shops refill after 300 ticks without a delivery, beside a careful physical supply chain. [source]
-- Prices never read stock. [source]
+- Ordinary shelves refill after 300 ticks without a delivery, beside a careful physical supply chain. Goods made by local labor do not refill this way. [source]
+- Prices follow the region and a few authored shortages, such as Tine's weir. They never follow how many are on the shelf. [source]
 
 ## 7. Interactions that deserve better feedback
 
@@ -95,7 +95,7 @@ was not run. Two interface files have never been compiled. **Please treat this a
 
 ## 10. Remaining opportunities, ranked
 
-1. Say why something can't be done, wherever a sensible attempt is refused or missing.
+1. Say why something can't be done, wherever a sensible attempt is refused or missing. *Lighting is done, §S16.*
 2. Let prices and shelves follow real stock.
 3. Join the remaining body and ground rules, including crops.
 4. Close the loop on consequences: lost workers, spared animals, finished repairs.

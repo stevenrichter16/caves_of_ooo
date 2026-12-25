@@ -110,6 +110,26 @@ namespace CavesOfOoo.Tests
             Assert.True(f.Cast(f.Learn<Pyromancy_Kindle>()));
             Assert.True(f.Zone.TileState.HasCoating(7, 5, "oil"));
         }
+        [TestCase(typeof(Pyromancy_EmberVein))] [TestCase(typeof(Pyromancy_Conflagration))]
+        public void FireThatSweepsTheGround_LightsTheOilItCrosses(System.Type spell)
+        {
+            var f = new SpellCastFixture(); Coat(f.Zone, "oil", 7, 7); Coat(f.Zone, "water", 6, 6);
+            var bystander = f.Creature("beyond", 7, 9);
+            Assert.True(f.Cast(f.Learn(spell)));
+            Assert.False(f.Zone.TileState.HasCoating(7, 5, "oil"));
+            Assert.False(f.Zone.TileState.HasCoating(6, 5, "water"), "flame boils water off, as every other fire does");
+            Assert.AreEqual(0, Lost(bystander)); Assert.AreEqual(0, Lost(f.Actor));
+
+            f = new SpellCastFixture(); Coat(f.Zone, "oil", 15, 15);
+            Assert.True(f.Cast(f.Learn(spell)));
+            Assert.True(f.Zone.TileState.HasCoating(15, 5, "oil"), "out of reach");
+        }
+        [Test] public void Conflagration_DoesNotLightTheOilUnderItsCaster()
+        {
+            var f = new SpellCastFixture(); Coat(f.Zone, "oil", 5, 5);
+            Assert.True(f.Cast(f.Learn<Pyromancy_Conflagration>()));
+            Assert.True(f.Zone.TileState.HasCoating(5, 5, "oil"));
+        }
         [Test] public void Calm_AndQuench_WriteNoEnergyToTheGround()
         {
             foreach (var type in new[] { typeof(Spellcraft_Calm), typeof(Hydromancy_Quench) })
