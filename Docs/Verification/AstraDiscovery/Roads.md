@@ -187,3 +187,40 @@ I compared the same three saved moments of the same journey, each time advancing
 On the first branch from 6,280, the new trip to Tally had 375 positions including both ends. Just one differed. A step to (31,24) instead of (32,23) kept Nell out of sight of the viper on the way back. Two loads reached Tally and one had already gone into use. Further down the network an exchange went ahead as well. On both later branches the walk to Quillhold still took 687 positions. The two steps at the corner of the street changed. The longer journey to Gantry remained unsafe. Cinderhold’s deliveries to Gantry were unchanged and the Marrowstye service still produced no receipts.
 
 A missed trip can affect people who never pass the original obstacle. That gives a player valuable reasons to care about a road. It also makes a road that closes because of a single bystander more costly than it looks. These three comparisons share a history. They do not establish how often a typical player would meet someone, or whether Dessa would have bought her own panel.
+
+## Two visitors and an empty shelf
+
+An informed trip in world 557020479 at [3c828cc2b](https://github.com/stevenrichter16/caves_of_ooo/commit/3c828cc2b7df04216ce68ec68d3d7b5589e4acba). I knew the travelers, routes and rough times. I went looking for them and let many turns pass. The four independent players were on earlier builds. This is a check of what can happen in play.
+
+### A missed visit and a new song
+
+A notice of footsteps appeared on the map at Sill (9). In Tally, the roster listed two porters. Looking for Pella after she left, I found no sign of her in three stretches of road (66, 136–160). Seeing a name and finding someone are different problems.
+
+Darret Fennit had an ordinary greeting at his counter (263). I waited out of the way at (61,3). He was away from the counter around the time Mavis set out and back there when she checked for him. Her saved walk went to (58,10), down the street. The game [chooses a spot by the host when planning the walk](https://github.com/stevenrichter16/caves_of_ooo/blob/3c828cc2b7df04216ce68ec68d3d7b5589e4acba/Assets/Scripts/Gameplay/Economy/RoadVisitRoute.cs#L70-L91) and [checks for the person again on arrival](https://github.com/stevenrichter16/caves_of_ooo/blob/3c828cc2b7df04216ce68ec68d3d7b5589e4acba/Assets/Scripts/Gameplay/Economy/RoadTravelerPart.cs#L85-L104). A visit can fall through even though both people are in town.
+
+I found Pella by the road again, with faint boot prints on the ground (551–553). Near her was Mavis in a patched coat (571–573). Mavis said she'd missed her friend and was going home to Marrowstye (604). The failure had a consequence. It also led to a separate problem on the way home.
+
+Tebb came from Wellmeet to learn a song (840). At 7,229 the visit succeeded. At 7,240 the two people were on adjacent squares. Tebb expected to sing all the way home. Darret replied that his friend was back for another song and he was running out of verses (847–856). I could still trade (857). At 7,550 Tebb was on the way out and Darret was back to his usual greeting (900–904). This gives a visitor a reason to seek someone out and a player two chances to hear about it. No song inventory or lasting skill is implied.
+
+### The same sidestep
+
+At 4,910 Mavis was on (65,10) and Pella on (66,10). At 5,000 they had both moved one row up and still wanted one another’s square. At 6,520 they were there again, after another ten steps each. At 7,550 Mavis had walked from row 9 to 10 and back eleven times by the same column. Each individual step made sense. Together the two [local diversions](https://github.com/stevenrichter16/caves_of_ooo/blob/3c828cc2b7df04216ce68ec68d3d7b5589e4acba/Assets/Scripts/Gameplay/World/Travel/JourneyPart.Detour.cs#L67-L122) kept restarting the encounter.
+
+In this playthrough they did separate. I left town. By 8,860 Pella was home and Mavis was on the road. By 11,670 both of them and Tebb had returned. The played sequence alone cannot tell us whether leaving changed the outcome. It would be a mistake to count every one of those sidesteps as a new opportunity to meet someone on another road.
+
+### Buying it first
+
+In Cinderhold I sold a grimoire, seeds, tonics, meat, my dagger and my cloak to the quartermaster, raising my purse from 50 to 98 drams. The smith, Nerrel Sedgefold, had one cinderhook axe head at 95. I bought it (1054–1095, 1153–1171). There was no advance warning that someone in another town wanted it.
+
+Tovan set out from Gantry anyway. I waited beside the counter. One step before the counter he said his axe was past sharpening and asked if I had a head to sell (1458–1460). I let him try the smith first.
+
+| Frame | What I saw |
+| --- | --- |
+| 1468 | Tovan had found none to spare and was heading home to Gantry. |
+| 1469–1472 | He had 52 drams, nothing for sale and an offer of 18 for the axe head. I accepted. He had 34 left and my purse grew from three to 21. |
+| 1477, 1484 | He had what he needed, was still heading home, and the Trade reply disappeared. |
+| 1575 | Back in Gantry he still had what he needed. The part about heading home was gone. |
+
+The [failed visit](https://github.com/stevenrichter16/caves_of_ooo/blob/3c828cc2b7df04216ce68ec68d3d7b5589e4acba/Assets/Scripts/Gameplay/Economy/RoadTravelerPart.Shopping.cs#L45-L69) and [the goods he now has](https://github.com/stevenrichter16/caves_of_ooo/blob/3c828cc2b7df04216ce68ec68d3d7b5589e4acba/Assets/Scripts/Gameplay/Economy/RoadTravelerPart.Readout.cs#L58-L83) answer different questions. A count of purchases at counters would miss the sale I made.
+
+**What he would pay.** Ordinary [player prices](https://github.com/stevenrichter16/caves_of_ooo/blob/3c828cc2b7df04216ce68ec68d3d7b5589e4acba/Assets/Scripts/Gameplay/Economy/TradeSystem.cs#L105-L162) here used the character's 42% trade performance and a 0.95 modifier. For an item worth 42, the player paid 95 and could sell for 18. An [NPC buying from the smith](https://github.com/stevenrichter16/caves_of_ooo/blob/3c828cc2b7df04216ce68ec68d3d7b5589e4acba/Assets/Scripts/Gameplay/Economy/CommercialExchange.cs#L29-L34) would pay 42, as in the [other world](#the-last-axe-head-in-play). Tovan's request carried no more weight in the offer than a shop wanting resale stock. This is a reason to try the full local price for a personal request, limited to the one unit the person can afford. It would reward finding, making or keeping the right article. At this character's prices the trip to buy it for him would still cost 53 drams.

@@ -43,3 +43,5 @@ These are cases. A player can be prompted by the game, rediscover a clue, misrea
 | D, fresh start on the third revision including corrosion, preview, fire and meal feedback | [6ccaff529eeace03e6b56210526cff11b72a038a](https://github.com/stevenrichter16/caves_of_ooo/commit/6ccaff529eeace03e6b56210526cff11b72a038a) |
 | Investigator, independent reading of the ledger, Continue, cooking and a portable camp | [06d8dc889ef3bf00d78c1a1b0bf085156a0ca690](https://github.com/stevenrichter16/caves_of_ooo/commit/06d8dc889ef3bf00d78c1a1b0bf085156a0ca690) |
 | Investigator build for the road, guards and field stories | [1f16611c2](https://github.com/stevenrichter16/caves_of_ooo/commit/1f16611c2af72fdadadfeb04a93fc52beb38b896) |
+| Investigator, the first roadside trade and the initial competition for stock | [7d1f4acec](https://github.com/stevenrichter16/caves_of_ooo/commit/7d1f4acec778ee9db3d45e2fb1757d4ecbf85720) |
+| Investigator, an actual visit, failed visit, competing purchase and quest offer | [3c828cc2b](https://github.com/stevenrichter16/caves_of_ooo/commit/3c828cc2b7df04216ce68ec68d3d7b5589e4acba) |
