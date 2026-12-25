@@ -25,6 +25,10 @@ namespace CavesOfOoo.Core
         /// </summary>
         public int WorldMapStepTurns = 10;
 
+        // The same reach as an ordinary pale stalker's hearing. A constant
+        // here keeps changes to vision or other actors from altering it.
+        private const int FootstepRange = 10;
+
         // A route walker must have made an audible step here recently.
         // Never open a zone to find out, name someone at a distance or
         // give a bearing, destination, motive or forecast of their next move.
@@ -50,7 +54,7 @@ namespace CavesOfOoo.Core
                     || surface.GetEntityCell(person) is not { } at || !point.Equals(CargoRoutePlanner.Point(at))) continue;
                 if (WorldMapTraversal.Landing(actor, surface, map, out int sx, out int sy, out var level) != null
                     || level != WalkLevel.Ground) return false;
-                if (AIHelpers.ChebyshevDistance(sx, sy, at.X, at.Y) <= 6) return true;
+                if (AIHelpers.ChebyshevDistance(sx, sy, at.X, at.Y) <= FootstepRange) return true;
             }
             return false;
         }

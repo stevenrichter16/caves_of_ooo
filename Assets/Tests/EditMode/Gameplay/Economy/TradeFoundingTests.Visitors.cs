@@ -81,6 +81,17 @@ namespace CavesOfOoo.Tests
             previous.LastZoneX = 8;
             previous.LastZoneY = 8;
             Assert.False(Heard(), "The last surface position takes precedence over the default.");
+            // Check the listening edge with a genuine saved surface position.
+            // Avoid testing a fallback when the proposed position is occupied.
+            previous.LastZoneY = step.Y;
+            foreach (int range in new[] { 10, 11 })
+            {
+                previous.LastZoneX = step.X - range;
+                if (!surface.CanPlaceOnLevel(player, previous.LastZoneX, step.Y, WalkLevel.Ground))
+                    previous.LastZoneX = step.X + range;
+                Assert.True(surface.CanPlaceOnLevel(player, previous.LastZoneX, step.Y, WalkLevel.Ground));
+                Assert.AreEqual(!felt && range == 10, Heard(), $"listening from {range} squares away");
+            }
             previous.LastZoneIDOnSurface = town.ZoneID;
             clock.AdvanceClock(10);
             Assert.True(trip.LastStep.Relocated);

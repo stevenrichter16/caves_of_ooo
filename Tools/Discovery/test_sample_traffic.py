@@ -7,6 +7,7 @@ import json
 import unittest
 import xml.etree.ElementTree as ET
 
+import match_crossings as crossings
 import sample_traffic as study
 
 
@@ -33,6 +34,29 @@ def example():
 
 
 class SampleTests(unittest.TestCase):
+    def test_map_entry_saved_position_and_a_second_session(self):
+        def row(area, x, y, input_held=True):
+            return dict(zone=area, x=x, y=y, keys=["key"] if input_held else [])
+
+        first = [row("Overworld.4.9.0", 12, 7, False), row("WorldMap", 34, 12),
+                 row("WorldMap", 35, 12), row("WorldMap", 35, 12)]
+        second = [row("WorldMap", 35, 12, False), row("WorldMap", 34, 12),
+                  row("Overworld.4.9.0", 13, 7)]
+        steps, landings = crossings.locations([first, second])
+        self.assertEqual(steps, [("Overworld.5.9.0", 40, 12), ("Overworld.4.9.0", 12, 7)])
+        self.assertEqual(landings, [("Overworld.4.9.0", 13, 7)])
+        with self.assertRaisesRegex(ValueError, "ascent"):
+            crossings.locations([[first[0], first[2]]])
+
+    def test_crossings_share_a_tick_and_town_is_counted_separately(self):
+        data = {6: study.parse(example())}
+        positions = [("road", 34, 10), ("town", 33, 10)]
+        stats = crossings.overlap(data, positions, 6)
+        self.assertEqual((stats["hits"], stats["road_hits"]), (2, 1))
+        self.assertEqual((stats["pairs"], stats["road_pairs"]), (1440, 720))
+        self.assertEqual(crossings.overlap(data, positions, 10)["hits"], 4)
+        self.assertEqual(crossings.overlap(data, positions * 2, 10)["hits"], 8)
+
     def test_people_places_and_silence(self):
         numbers = study.count(study.parse(example()))
         self.assertEqual(numbers["areas"], 2)

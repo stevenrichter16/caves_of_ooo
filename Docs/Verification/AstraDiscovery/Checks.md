@@ -648,3 +648,13 @@ The broader check ran 961 cases from 33 fixtures and passed 959. The isolated co
 | 961 before supplying the art input | `34b3621fda56485a74d5e2f92e51b0d4129187a4ecc3a4f00805f2f22e316c7d` |
 | Two cases on original game with art | `67ca8b8deb1c2406b039ed58f52034e9c340f4c67d6c62470de1dcbe057fc2b4` |
 | 894 on the revision with art | `5d1f2d7dfcdb3e64639f519baf18d0bd97bf3801110c47ec575c9c4d0755da0a` |
+
+The five-case, 961-case and 894-case runs above are pinned to [b828b8682](https://github.com/stevenrichter16/caves_of_ooo/commit/b828b8682a4e027d1e255e46ab98a21c1b6fdbf6) (all 263 changed assets). The two-case check on the original game used zero overlay files. The last hearing check at six squares was [ba59f466c](https://github.com/stevenrichter16/caves_of_ooo/commit/ba59f466c4ee069dfbd41b123f71625de787c4d2).
+
+**Why the control stopped.** In a separate disposable copy I traced the minimum HP at the start of each decision, the number of times the finite heal branch was entered and the paid uses in both conditions of [the control](../../../Assets/Tests/EditMode/Gameplay/Skills/ThrowingOpportunityComparisonTests.cs). Only the per-seed coverage assertion in a diagnostic duplicate was replaced by reporting. All original paired comparisons stayed active. This diagnostic completed on seeds 101–120. Three pairs never entered the heal branch. The minima were 25, 24 and 32 respectively for 108, 114 and 118. The test requires HP strictly below 24. In each condition, 14 seeds spent two drinks, three spent one and three spent none. All 31 attempts per condition were paid. This explains the coverage failure without comparing treatments on unexposed seeds. The original test still fails. It would be useful to separate a planned low-HP control from a check for matching behavior over the wider sample.
+
+The same diagnostic XML includes the expected failure of a new ten-square hearing assertion before increasing its range. SHA-256 `64797adbab007a5aa214c0899e141ea80a2e4c19204d425760dd2ebe420bdaf0`. No diagnostic test was added to the shipped project.
+
+### Ten squares
+
+The [map position comparison](Roads.md#how-often-would-the-old-paths-cross-the-new-traffic) prompted a second check of the distance. All 356 selected cases passed again, now with the saved surface position moved to ten and eleven squares from a known step and the quiet and obstructed controls intact. XML SHA-256 `75cc90c5e85a89363558340eb6ed22fc1e0562401c56ffeaead0a23cd07df246`. The earlier measurements used the same positions on the same schedules. The five counter tests passed.

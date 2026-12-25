@@ -102,6 +102,33 @@ The [counter](../../../Tools/Discovery/sample_traffic.py) requires complete rost
 
 A step on the map can now put a short line in the log, such as *Footsteps below [40,11]. Press > to descend.* The pair of numbers follows the map’s Focus readout. Someone who has taken several steps can tell where the sound came from. It doesn't stop movement or tell you a person’s name, trade, destination or intention.
 
-The [map action](../../../Assets/Scripts/Gameplay/World/Map/WorldMapTravelCostPart.cs) checks a real scheduled roadside walk after travel time elapses. The walker must be alive, on the ground in the same area and within six squares of where you could come down. The last step must have changed position and made noise within ten ticks. A hush strip makes a silent step. A separate loaded area or a second person elsewhere on the same road doesn't count. The check uses the same [landing logic](../../../Assets/Scripts/Gameplay/World/Map/WorldMapTraversal.cs) as descent, which can restore your previous position. It doesn't create distant areas or advance the clock.
+The [map action](../../../Assets/Scripts/Gameplay/World/Map/WorldMapTravelCostPart.cs) checks a real scheduled roadside walk after travel time elapses. The walker must be alive, on the ground in the same area and within ten squares of where you could come down. The last step must have changed position and made noise within ten ticks. A hush strip makes a silent step. A separate loaded area or a second person elsewhere on the same road doesn't count. The check uses the same [landing logic](../../../Assets/Scripts/Gameplay/World/Map/WorldMapTraversal.cs) as descent, which can restore your previous position. It doesn't create distant areas or advance the clock.
 
 This is an invitation to investigate. A person could move on before you descend. The sound can come from beyond the edge of sight and makes no promise of safety. Its range is a design choice. The measured opportunities above came from snapshots of moving people and two test positions, not a tally of messages in player games.
+
+### How often would the old paths cross the new traffic?
+
+I compared the 684 map positions and 208 descents above with the six schedules. For a map step I used the nominal landing, the previous position when returning to that area or (40,12) otherwise. For a descent I used the actual landing of the older player. No road, clock time or route was fed back to the explorers.
+
+For each position, compare all 720 snapshots in each of six worlds. Count a match once even with multiple walkers. The walker must be a freight porter or personal traveler in the same area, with a most recent step of Moved or Arrived, within the stated square distance. In the two inputs all 4,727 and 8,167 such steps respectively were unsuspended and within ten ticks of the snapshot. This is a **position comparison**. It allows no inference about quiet footing, visibility, the exact landing in the new world or the choice to stop. It uses the earlier mix of places but gives equal weight to all the sampled times. There is no synchronization or claim that the schedules are independent.
+
+| Earlier positions | Distance | Matched pairs with freight only | With visits too | Mean close passes over all four paths, off / on |
+| --- | ---: | ---: | ---: | ---: |
+| 684 map steps | 6 | 4,397 | 7,296 | 1.02 / 1.69 |
+| Same steps | 10 | 10,190 | 15,968 | 2.36 / 3.70 |
+| Map steps between terminals only | 6 | 1,728 | 2,867 | 0.40 / 0.66 |
+| Same subset | 10 | 4,506 | 7,084 | 1.04 / 1.64 |
+| 208 descents | 6 | 3,432 | 5,118 | 0.79 / 1.18 |
+| Same descents | 10 | 6,166 | 9,695 | 1.43 / 2.24 |
+
+The denominators were 2,954,880 pairs for map steps, 489,600 on those between-terminal roads and 898,560 for descents. Dividing the matches by 4,320 gives the mean count across all the players' positions. Descents can revisit the same positions as map steps. Do not add the two estimates. The between-terminal subset uses the same markers as the roadside study. This excludes town endpoints, even those another road crosses.
+
+With visits at ten squares the individual estimates are 1.88 (A), 0.50 (B), 0.83 (C) and 0.49 (D). The difference between how busy a road can get and how rarely even long excursions intersect that traffic is a reason to let someone notice the crossing while on the map. A six-square threshold was used in [the first hearing check](Checks.md#footsteps-on-the-map). Ten is also the ordinary pale stalker's hearing distance. The player’s sound cue can be tested at that boundary separately from changing how many people take trips.
+
+To reproduce with the authorized recordings, first audit the [closed sessions](Records.md) individually. Set the variables to the corresponding private folders and the two XML files as above. The [position counter](../../../Tools/Discovery/match_crossings.py) prints only totals. The tests of both counters share a script.
+
+```sh
+python3 -B Tools/Discovery/test_sample_traffic.py
+python3 -B Tools/Discovery/match_crossings.py "$OFF" "$ON" \
+  --life "$A1" "$A2" "$A3" --life "$B1" --life "$C1" --life "$D1"
+```
