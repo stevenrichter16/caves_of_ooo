@@ -154,6 +154,12 @@ namespace CavesOfOoo.Skills
                     " dissipates harmlessly.");
             }
 
+            // The bolt ends somewhere: under what it struck, against what
+            // stopped it, or on the last tile of its reach. Tile state
+            // belongs to the lower floor only.
+            if (ctx.Zone.LevelOf(actor) == WalkLevel.Ground)
+                OnLanded(ctx.Zone, path[path.Count - 1], hit: target != null);
+
             // A fired bolt is a real cast whether or not it found a body —
             // the dispatcher applies the cooldown off this true.
             return true;
@@ -165,6 +171,13 @@ namespace CavesOfOoo.Skills
         /// <summary>Element-specific on-hit (ignite, chill, charge…).
         /// Only called while the target is still standing.</summary>
         protected virtual void ApplyOnHitEffect(Entity target, Zone zone, System.Random rng) { }
+
+        /// <summary>
+        /// What the bolt does to the GROUND where it ends, after everything
+        /// it does to a body. Runs on a hit, a miss and a wall. The cast only
+        /// writes energy; TileReactionSystem decides what that means there.
+        /// </summary>
+        protected virtual void OnLanded(Zone zone, Point impact, bool hit) { }
 
     }
 }

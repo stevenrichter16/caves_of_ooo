@@ -116,7 +116,15 @@ namespace CavesOfOoo.Core
 
                 if (conductivity)
                 {
-                    if (mat.Conductivity >= ConductiveThreshold) return true;
+                    // Most metal is authored 0-1 (steel is 0.8) and never
+                    // reaches the 0-100 threshold, so a dropped sword was
+                    // an insulator here and a conductor to the entity-side
+                    // chain. The tags are authored consistently
+                    // (ObjectStatusMatrix class note). Water is left to
+                    // the coatings above: a frozen or mucilage pool is
+                    // tagged Water without being a conducting sheet.
+                    if (mat.Conductivity >= ConductiveThreshold
+                        || mat.HasMaterialTag("Metal") || mat.HasMaterialTag("Conductor")) return true;
                 }
                 else if (mat.Combustibility >= FlammableThreshold) return true;
             }

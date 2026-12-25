@@ -34,5 +34,14 @@ namespace CavesOfOoo.Skills
             ObjectStatusMatrix.TryApply(new ElectrifiedEffect(charge: 1.0f),
                 target, ParentEntity, zone);
         }
+
+        /// <summary>The bolt grounds where it lands, by the same rule as
+        /// Ground Surge: standing water or metal there carries it on.</summary>
+        protected override void OnLanded(Zone zone, Point impact, bool hit)
+        {
+            ZoneTileStateSystem.AddCharge(zone, impact.X, impact.Y,
+                Galvanism_GroundSurge.GroundCharge, ParentEntity, Name);
+            ZoneTileStateSystem.ResolveAfterAbility(zone, ParentEntity);
+        }
     }
 }

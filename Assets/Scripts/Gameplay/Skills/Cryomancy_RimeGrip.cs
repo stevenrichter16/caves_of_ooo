@@ -66,7 +66,8 @@ namespace CavesOfOoo.Skills
                 // water is a TILE coating, not an entity, so this branch
                 // used to refuse ("closes on nothing") over a visibly wet
                 // tile. Mirror Jet Blast's own rule ("a miss is not a
-                // nothing"): if any cell in the line holds WATER, cold it,
+                // nothing"): if any cell in the line holds WATER (or a liquid
+                // that reacts as water, like brine and mire), cold it,
                 // resolve (freeze_water: water + cold → ice), and consume
                 // the cast. A truly dry line stays a FREE refusal — Rime
                 // Grip freezes water; it does not freeze bare rock, and it
@@ -76,7 +77,7 @@ namespace CavesOfOoo.Skills
                     ctx.Zone, actor, actorPos.x, actorPos.y, dx, dy, GRIP_RANGE);
                 var wet = new List<Point>();
                 for (int i = 0; i < cells.Count; i++)
-                    if (ctx.Zone.TileState.HasCoating(cells[i].X, cells[i].Y, "water"))
+                    if (TileReactionSystem.HasCoatingFamily(ctx.Zone.TileState, cells[i].X, cells[i].Y, "water"))
                         wet.Add(cells[i]);
                 if (wet.Count > 0)
                 {

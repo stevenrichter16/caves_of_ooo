@@ -243,6 +243,11 @@ ground (same gate as its −300J chill). Rime Grip's shatter branch does
 (4.3). Deliberate asymmetry: the grip is a touch on the ground under a
 thing; the lance is a bolt into a body.
 
+**Shipped 2026-12-25** (Docs/SYSTEMIC-DEPTH.md §S1). The base class now has
+`OnLanded(zone, impact, hit)`. Kindle, Arc Bolt and Ice Lance all use it, on a
+hit, a kill, a miss and a wall. The two paragraphs above describe the earlier
+behavior: a lance that kills now ices the ground too.
+
 ### 4.5 Cold-eye pass (Q1-Q4)
 
 - **Q1 symmetry:** `ApplyColdToTile` singular does not resolve, its

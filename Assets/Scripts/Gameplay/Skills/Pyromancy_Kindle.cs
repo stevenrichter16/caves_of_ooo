@@ -42,10 +42,33 @@ namespace CavesOfOoo.Skills
             heatEvent.SetParameter("Zone", (object)zone);
             target.FireEvent(heatEvent);
             heatEvent.Release();
+            ReportUnlit(target);
 
             // Neighbourhood warmth (7.5J each after the 8-way split) —
             // decorative at this magnitude, preserved from the mutation.
             MaterialSimSystem.EmitHeatToAdjacent(target, zone, 60f);
+        }
+
+        /// <summary>The bolt is a flame to whatever lies where it ends, by
+        /// the same rule as Ember Spit: oil lights, water boils off.</summary>
+        protected override void OnLanded(Zone zone, Point impact, bool hit)
+        {
+            ZoneTileStateSystem.ApplyFireToTile(zone, impact.X, impact.Y, ParentEntity, Name);
+            ZoneTileStateSystem.ResolveAfterAbility(zone, ParentEntity);
+        }
+
+        /// <summary>A bolt named for ignition that ignites nothing looks like
+        /// a failure. Report which of the two reasons it was, from the state
+        /// the target is actually in.</summary>
+        private static void ReportUnlit(Entity target)
+        {
+            var thermal = target.GetPart<ThermalPart>();
+            if (thermal == null || !target.HasTag("Creature") || target.HasEffect<BurningEffect>()
+                || !(target.GetPart<MaterialPart>()?.Combustibility > 0f)) return;
+            if (target.GetEffect<WetEffect>()?.SuppressesIgnition == true)
+                MessageLog.AddObserved(target, target.GetDisplayName() + " steams — too wet to catch.");
+            else if (thermal.Temperature < thermal.GetEffectiveFlameTemperature())
+                MessageLog.AddObserved(target, target.GetDisplayName() + " smokes, but is not hot enough to catch.");
         }
     }
 }

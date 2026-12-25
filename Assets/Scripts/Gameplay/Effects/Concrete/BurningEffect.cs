@@ -213,6 +213,21 @@ namespace CavesOfOoo.Core
             if (zone != null)
                 MaterialSimSystem.EmitHeatToAdjacent(
                     target, zone, Intensity * FireDose.SpreadTotal);
+
+            // 6. A body on fire is a flame to the fuel it stands in.
+            LightGroundFuel(target, zone);
+        }
+
+        // Last in the turn, because the ground fire can kill or move its own
+        // cause. Asks first and writes only where something would light, so a
+        // burning body leaves bare ground and puddles alone.
+        private void LightGroundFuel(Entity target, Zone zone)
+        {
+            var cell = zone?.GetEntityCell(target);
+            if (cell == null || zone.LevelOf(target) != WalkLevel.Ground
+                || !TileReactionSystem.HeatWouldIgnite(zone, cell.X, cell.Y)) return;
+            ZoneTileStateSystem.ApplyFireToTile(zone, cell.X, cell.Y, IgnitionSource, "Burning");
+            ZoneTileStateSystem.ResolveAfterAbility(zone, IgnitionSource);
         }
 
         public override void OnTurnEnd(Entity target, GameEvent context)
