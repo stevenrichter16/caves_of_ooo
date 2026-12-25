@@ -24,7 +24,7 @@ namespace CavesOfOoo.Core
                 bool rescue = creature && worldToolCell != null;
                 // The pack still allows deliberate soaking. On a creature's own
                 // menu only offer a rescue, bound to the face the player chose.
-                if (rescue && (target == actor || !actor.HasTag("Player") || ActiveBurn(target) == null)) continue;
+                if (rescue && (!actor.HasTag("Player") || ActiveBurn(target) == null)) continue;
                 if (ValidateTarget(actor, target, zone, clay, true) != null
                     || !TryContact(actor, target, zone, out var contact, worldToolCell)) continue;
                 string command = BuildCommand(actor, target, zone, clay, amount, contact);
@@ -34,7 +34,7 @@ namespace CavesOfOoo.Core
                     + (clay ? " (1 clay)" : " (1 water" + (provokes ? "; provokes" : "") + ")"), command, '\0', 18);
                 if (rescue)
                 {
-                    row.Display = "put out fire on " + target.GetDisplayName() + (clay ? " (1 clay)" : " (1 water)");
+                    row.Display = "put out fire on " + (target == actor ? "yourself" : target.GetDisplayName()) + (clay ? " (1 clay)" : " (1 water)");
                     row.Hint = clay ? "One action. Fire clay smothers the flames without adding water."
                         : "One action. Water puts out the flames but leaves the recipient wet and more vulnerable to electricity.";
                     row.WorldMenuItemAside = clay ? "1 clay · no water" : "1 water · wet";
@@ -60,11 +60,18 @@ namespace CavesOfOoo.Core
             return true;
         }
 
-        // Only the player's choice of another creature needs a visible contact.
+        // A pack self-use has no aim. A rescue via the ground menu binds the
+        // chosen tile even on yourself, so it expires when the flame goes out.
         // A large creature's anchor may be out of sight while a closer cell is in reach.
         static bool TryContact(Entity actor, Entity target, Zone zone, out Cell contact, Cell requested = null)
         {
             contact = null;
+            if (target == actor && requested != null)
+            {
+                contact = zone.GetEntityCell(actor);
+                return actor.HasTag("Player") && contact == requested
+                    && WorldResourceActions.DisclosedGroundOccupant(actor, zone, contact);
+            }
             if (target == actor || !actor.HasTag("Player") || !target.HasTag("Creature")) return true;
             foreach (var cell in zone.GetOccupiedCells(target))
             {
@@ -111,7 +118,8 @@ namespace CavesOfOoo.Core
             Cell selected = null;
             if (fields.Length == 11 && (!int.TryParse(fields[8], out int x) || !int.TryParse(fields[9], out int y)
                 || (selected = zone.GetCell(x, y)) == null)) return Reject(actor, item, "malformed-selection");
-            if (targetCell == null || !TryContact(actor, target, zone, out var contact, selected)
+            if (targetCell == null || (target == actor && selected != null && ActiveBurn(actor) == null)
+                || !TryContact(actor, target, zone, out var contact, selected)
                 || command != BuildCommand(actor, target, zone, clay, amount, contact))
                 return Reject(actor, item, "stale-selection");
             invalid = ValidateTarget(actor, target, zone, clay, true);

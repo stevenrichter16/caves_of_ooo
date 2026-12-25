@@ -49,7 +49,7 @@ Fire clay smothers the flames. Each action says what it will spend, and
 a lone choice stays direct. Cooking remains available while the fire is
 hot. The menu rechecks the exact burning object before acting.
 
-When a visible creature nearby is burning, press **C** toward it. A single supply gives a direct **Put out fire** action. With several supplies, choose the one to spend. One measure of water leaves the recipient wet and more vulnerable to electricity. One fire clay puts out the flames without adding water. Either takes one action. Pouring on the ground targets the tile. Conjure Rain waters crops.
+When a visible creature nearby is burning, press **C** toward it. If you are on fire, press **C** then **.** to choose your own square. A single supply gives a direct **Put out fire** action. With several supplies, choose the one to spend. One measure of water leaves the recipient wet and more vulnerable to electricity. One fire clay puts out the flames without adding water. Either takes one action. Pouring on the ground targets the tile. Conjure Rain waters crops.
 
 The chosen person, visible body tile, supply and quantity must still match. If the flame goes out, choose again before deliberately drenching someone. The pack keeps self-drenching and warns when soaking someone would provoke them.
 
@@ -135,7 +135,7 @@ orders or other processing cannot pay the bill.
 | Scraper | scrape *reagent* from the *source* | each source beside you or under you (vent, ash bed, frost vent, ice, brine / acid / mire pool); names that exact source | `ScraperPart` (event) |
 | Waterskin | fill the waterskin from the *source* | a well, spring or pool of fresh water beside you; names that exact source (`FillWaterskin\|<id>`); not for a full skin | `WaterskinPart` (event), `WaterVesselService.AddCellActions` |
 | Water carrier | douse the *burning thing* | a burning object | `DouseWorldActions` |
-| Water carrier or fire clay | put out fire on *recipient* | another visible, burning creature within reach | `EmergencyDousingActions` |
+| Water carrier or fire clay | put out fire on *recipient* | your own fire or a visible, burning creature within reach | `EmergencyDousingActions` |
 | Fire clay | smother flames on the *burning thing* | a burning thing that is not a creature | `EmergencyDousingActions` |
 | Raw food | cook this stack beside a fire | every campfire, hearth or stove beside you that would accept it | `CookablePart`, `CookingService.StationsBeside` |
 | Liquid flask | fill with *liquid* | the pool or tray to draw from | `LiquidVesselService` |
@@ -157,7 +157,7 @@ Already on the right menu before this change: lighting from a fire, a torch or a
 
 ### Left in the pack on purpose
 
-- **Deliberate soaking** remains in the pack. The adjacent menu offers emergency aid for an active fire. Eligible companions can also receive meals and treatments there.
+- **Deliberate soaking** remains in the pack. The nearby menu offers emergency aid for an active fire, including one on yourself. Eligible companions can also receive meals and treatments there.
 - **Rows about you**: drink, eat, apply, plant your feet (`BraceBoots`), coat a garment, press a reagent into a flask, transfer between flasks.
 
 ## Why this shape

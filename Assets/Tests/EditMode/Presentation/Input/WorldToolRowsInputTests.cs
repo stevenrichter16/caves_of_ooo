@@ -657,6 +657,43 @@ namespace CavesOfOoo.Tests
             Assert.IsEmpty(examine);
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void OwnSquareOffersAOneActionRescueWhoseFlameMustStillBeThere(bool gone)
+        {
+            using var s = new Scene(loadLiquids: true);
+            var here = s.Zone.GetEntityCell(s.Player);
+            here.IsVisible = here.Explored = true;
+            Assert.True(s.Zone.AddEntity(s.Content.Factory.CreateEntity("Grass"), here.X, here.Y));
+            var flask = s.Content.Factory.CreateEntity("TonicFlask");
+            var water = flask.GetPart<LiquidVesselPart>();
+            water.LiquidId = "water";
+            water.Volume = 4;
+            Assert.True(s.Player.GetPart<InventoryPart>().AddObject(flask));
+            Assert.True(s.Player.ApplyEffect(new BurningEffect()));
+            int tick = s.Turns.TickCount;
+            int energy = s.Turns.GetEnergy(s.Player);
+            typeof(InputHandler).GetMethod("OpenWorldActionMenu", Private)
+                .Invoke(s.Ui.Input, new object[] { here.X, here.Y });
+            var self = s.Actions.Single(a => a.Name == "DrenchCreature");
+            Assert.AreSame(s.Player, self.VisibleWorldTarget);
+            Assert.AreSame(flask, self.Via);
+            StringAssert.Contains("yourself", self.Display);
+            Assert.AreNotEqual(self, s.Actions[0]);
+            Assert.True(s.Actions.Any(a => WorldInteractionSystem.ToolGroupHeading(a.Command) == ToolGroups.Pour),
+                "pouring on the tile must remain a separate choice");
+            if (gone) s.Player.RemoveEffect<BurningEffect>();
+            s.Choose(self);
+            Assert.AreEqual(gone ? 4 : 3, water.Volume);
+            Assert.AreEqual(!gone, s.Player.HasEffect<WetEffect>());
+            Assert.False(s.Player.HasEffect<BurningEffect>());
+            int elapsed = s.Turns.TickCount - tick;
+            Assert.AreEqual(gone, elapsed == 0);
+            int cost = gone ? 0 : TurnManager.ActionThreshold;
+            Assert.AreEqual(energy - cost + elapsed * s.Player.GetStatValue("Speed", TurnManager.DefaultSpeed),
+                s.Turns.GetEnergy(s.Player));
+        }
+
         [Test]
         public void OneWayToPutOutTheCartFireStaysDirectWithCooking()
         {

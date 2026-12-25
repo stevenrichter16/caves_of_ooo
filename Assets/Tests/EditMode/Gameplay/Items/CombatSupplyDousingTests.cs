@@ -87,6 +87,67 @@ namespace CavesOfOoo.Tests
             Assert.True(prop.HasEffect<BurningEffect>());
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void AFireOnYourOwnSquareCanBeAddressedWithoutPouringOnTheGround(bool clay)
+        {
+            var water = Flask(4);
+            var dry = Carry("FireClay");
+            Amount(dry, 2);
+            Assert.True(Offered(water, Actor), "deliberate soaking stays available in the pack");
+            Assert.False(CellMenu(10, 10).Any(row => row.Group == ToolGroups.Extinguish));
+            Burn(Actor);
+            Assert.False(CellMenu(11, 10).Any(row => row.Group == ToolGroups.Extinguish));
+            var cell = Zone.GetCell(10, 10);
+            var group = CellMenu(10, 10).Single(row => row.Display == "put out fire >>");
+            var choices = WorldMenuLayout.Children(cell, Actor, group.Command.Split('|')[1],
+                WorldInteractionSystem.ResolveTarget(cell, Actor), false);
+            var aid = choices.Single(row => row.Via == (clay ? dry : water));
+            Assert.AreSame(Actor, aid.VisibleWorldTarget);
+            StringAssert.Contains(clay ? "1 clay" : "1 water", aid.WorldMenuAside);
+            Assert.True(ChooseRow(aid, 10, 10));
+            Assert.False(Actor.HasEffect<BurningEffect>());
+            Assert.AreEqual(!clay, Actor.HasEffect<WetEffect>());
+            Assert.AreEqual(clay ? 4 : 3, Units(water));
+            Assert.AreEqual(clay ? 1 : 2, dry.GetPart<StackerPart>().StackCount);
+            Assert.False(cell.Objects.Any(e => e.BlueprintName == "PouredLiquidPool"));
+            Assert.False(ChooseRow(aid, 10, 10));
+        }
+
+        [Test]
+        public void AHotItemAndABurningPlayerRemainDistinctRecipientsAtTheirFeet()
+        {
+            var prop = Place("PhysicalObject", 10, 10);
+            prop.AddPart(new ThermalPart { Temperature = 450, FlameTemperature = 300 });
+            prop.AddPart(new FuelPart { FuelMass = 20, MaxFuel = 20 });
+            prop.AddPart(new MaterialPart { MaterialTagsRaw = "Wood,Flammable" });
+            Burn(prop);
+            Burn(Actor);
+            var clay = Carry("FireClay");
+            var cell = Zone.GetCell(10, 10);
+            var choices = WorldMenuLayout.Children(cell, Actor, "put out fire", prop, false);
+            var self = choices.Single(row => row.VisibleWorldTarget == Actor);
+            var objectRow = choices.Single(row => row.VisibleWorldTarget == prop);
+            Assert.AreNotEqual(objectRow.Display, self.Display);
+            Assert.True(ChooseRow(self, 10, 10));
+            Assert.False(Actor.HasEffect<BurningEffect>());
+            Assert.True(prop.HasEffect<BurningEffect>());
+            Assert.False(Pack.Objects.Contains(clay));
+        }
+
+        [Test]
+        public void GroundPourCanSoakABurningTravelerWithoutSpendingAnEmergencyDose()
+        {
+            var water = Flask(4);
+            Burn(Actor);
+            Assert.True(Act(water, Pour(water, false, 10, 10)));
+            Assert.AreEqual(0, Units(water));
+            Assert.AreEqual(4, Zone.GetCell(10, 10).Objects.Single(e => e.BlueprintName == "PouredLiquidPool").GetPart<LiquidPoolPart>().Volume);
+            Assert.True(Actor.HasEffect<BurningEffect>());
+            Assert.True(Actor.HasEffect<WetEffect>());
+            Assert.False(CellMenu(10, 10).Any(row => row.Name == "DrenchCreature"));
+        }
+
         [Test]
         public void Rescue_CarrierCasesIncludeInheritedParts()
         {
@@ -188,8 +249,13 @@ namespace CavesOfOoo.Tests
             Zone.GetCell(11, 10).IsVisible = true;
             fire.Intensity = 0;
             Assert.False(Offers(11));
-            Burn(Actor);
             Assert.False(Offers(10));
+            Burn(Actor);
+            Assert.True(Offers(10));
+            var self = CellMenu(10, 10).Single(a => a.Name == "DrenchCreature");
+            Zone.GetCell(10, 10).Explored = false;
+            Assert.False(Offers(10));
+            Assert.False(ChooseRow(self, 10, 10));
             Assert.True(Offered(flask, Actor));
             Assert.AreEqual(3, Units(flask));
             Assert.AreEqual(3, Units(foreign));
