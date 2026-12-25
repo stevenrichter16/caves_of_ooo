@@ -7,6 +7,7 @@ Every row is one closed game process. An in-progress session stays off this tabl
 | A · 1 | [6f9349af2](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8) | 04:40:10 | 02:11:22 | 2,455 | 2,004 | 10,015 | 4,011 | 29 | 2,492 | 9,391 | 10,032 | Matched |
 | B · 1 | [6f9349af2](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8) | 03:29:19 | 01:37:08 | 1,926 | 1,535 | 8,102 | 3,059 | 22 | 1,934 | 7,495 | 8,107 | Matched |
 | C · 1 | [9bcd48563](https://github.com/stevenrichter16/caves_of_ooo/commit/9bcd48563b042677e6f7131478a821fce69890f8) | 04:32:10 | 02:02:35 | 2,409 | 1,985 | 10,501 | 4,245 | 32 | 2,440 | 9,919 | 10,519 | Matched |
+| D · 1 | [6ccaff529](https://github.com/stevenrichter16/caves_of_ooo/commit/6ccaff529eeace03e6b56210526cff11b72a038a) | 04:25:37 | 01:59:24 | 2,460 | 1,992 | 9,907 | 3,300 | 28 | 2,477 | 9,152 | 9,923 | Matched |
 
 Times are hours, minutes and seconds, truncated per segment. Elapsed includes the running game, service and pauses. The estimate includes only intervals up to 60 seconds from a returned view to the next unannotated input request. It can exclude real exploration and include latency. A multi-key request is one choice to issue several taps before receiving another view. Advanced time counts taps that made the game clock rise, irrespective of amount. Views count distinct published frame numbers. Image pairs count unique combinations of captured and rendered image hashes. Captures include intermediate views, non-input requests and shutdown. A match at shutdown does not establish a successful reload.
 
@@ -25,3 +26,7 @@ There was one unsuccessful attempt to open a previous view with the closed segme
 ## C · 24–25 December
 
 32 zones. Four breaks, 43 requests for another look at a previous view. C saved at 10518, tick 58660. The last checkpoint matched at shutdown. Of 16,278.780 seconds from first to last client activity, the estimate includes 7,355.300. Exclusions included 1,503.402 on short intervals with notes, 78.063 across a longer gap and 5,703.423 of service. This shorter investigation finished with the character at full health, a lost right arm and a new equipment set.
+
+## D · 24–25 December
+
+28 zones. Four breaks and 20 repeat views. Saved in Sill at 9922, tick 34784. The last checkpoint matched at shutdown. From 15,867.679 seconds of client activity the estimate includes 7,164.833. The exclusions include 1,961.952 on short intervals with notes, 155.407 on gaps over a minute and 5,257.239 of service. D stopped with a companion equipped for a proposed hunt. No observation of the weapon in the companion's hands in combat.

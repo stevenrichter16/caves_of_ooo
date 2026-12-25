@@ -156,6 +156,12 @@ A changed plans. By the low oven, Mossfoot got gladroot and A ate the fish. A ch
 
 The net supplied the weapon recipe. For dinner, a buyer, a stove, a log, a changing trade list and a note on the diner made it possible to follow the consequences. Nobody suggested the gift. The most valuable part to preserve here may be the last, quiet confirmation on a person who had gone about his own business.
 
+### Two visits to Edden
+
+Edden Brack wanted Hesta told that he was safe. Only that. When A met him during the delivery (second session 5432), there was no way to take the message. A could decline, leave or attack. After speaking with Hesta (5769–5780), A returned to the same request and could accept it (5819). At 5894 Hesta erased the notch. A noticed having to hear the request twice. The problem was the order of discovery. No additional clue to Edden’s whereabouts was needed.
+
+Nearby, A investigated Nemm’s watch bell. Examining the rescue cord and the workbench at 5842–5846 brought up two instructions for the developer. A spotted both. The separate inspection of the cord still told A enough about the sound to choose a material. At 5903 one fire clay left the pack. The low note reached the two watchkeepers (5904). We have evidence of the game reporting that outcome. We didn't watch either of them react to a louder bell for comparison.
+
 ## B · An invitation to understand the world
 
 ### 24 December · The well, water and fire
@@ -443,3 +449,9 @@ D later wanted to teach a traveling companion (8927). A label on the copy was re
 At 8436 the Thoughts panel listed Maren at First Tent. D used that information to look for her (8473), without knowing which sprite was hers. At 8877 some of the same names appeared again in Gantry. Treat this as discovery aided by the game's own roster. B also used it, including at 2198 where even empty thoughts supplied four names. A used it in the second session. We found no T press from ordinary play in C's record.
 
 The [panel](../../../Assets/Scripts/Presentation/Rendering/SidebarStateBuilder.cs) takes names from across the zone, sorts them and shows as many as will fit. It can include people outside the view. Names don't locate them, identify which person with that name is here or prove what the speaker is doing now. This is a [deliberate control](https://github.com/stevenrichter16/caves_of_ooo/commit/0ed75e7db5896b61ca0d442f9da98a2f9f7876be). We [changed the label](Checks.md#what-the-warden-last-thought). The explorers had no separate world lookup.
+
+### A beam on the other side
+
+A fallen beam blocked a cache (D 9541). D grabbed it and tried Vault. From (21,6) D went over the beam at (22,5) to (23,5). The beam took the old spot. Still hauling, D made a prediction before stepping again. The beam should move two cells in one step to the landing spot. At (24,5), D reached left and found the beam there (9554). The cache gave up timber, a tonic and seed (9559).
+
+D tried to bring the beam downstairs. That broke the hold (9599–9605). Coming back, D found it again, thought about a bridge in Sill and correctly predicted losing it on entering the travel map (9782–9786). The player had found two different rules, where a load follows a move and where a trip releases it. No new bridge action was involved.
