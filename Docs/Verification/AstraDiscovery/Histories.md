@@ -354,6 +354,24 @@ The pale stalker had [cost A a hand](#a-hand-to-hold-a-name) on the last outing.
 
 At the memory bath, felt underfoot still allowed the bath to coat the player (3766–3771). A checked the controls and pressed T at 3791. The stalker's thought was `search ended: search-spent`. The [thoughts panel](../../../Assets/Scripts/Presentation/Rendering/SidebarStateBuilder.cs) can cover the whole area. It's available independently of the bath. The player's plan, the loss of contact and the later end of the search are recorded. We do not know what a chase without the felt would have done.
 
+### A lead worth turning back for
+
+Six levels down, A went to inspect what looked like an urn. It was Halvra Marn, a pale curator. Halvra said the scribes kept an old page about starting another Tree and dismissed it (4119–4140). A welcomed the [lead](https://github.com/stevenrichter16/caves_of_ooo/blob/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8/Assets/Resources/Content/Conversations/Factions.json#L518-L524). In the same meeting A exchanged an Oath of Cloth and 65 drams for Hanging Bolt and [a file on Othren](https://github.com/stevenrichter16/caves_of_ooo/blob/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8/Assets/Resources/Content/Data/Documents/CodexDocuments.json#L48-L49). At 4256 A compared it to the [report from Quillhold](https://github.com/stevenrichter16/caves_of_ooo/blob/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8/Assets/Resources/Content/Data/Documents/CodexDocuments.json#L90-L91) from the first session. Two annual reviews dated 1079, one read aloud every year, the other with orders that the room must never hear the book. A remembered the endings as identical. One says to continue. The other says the subject is continuing.
+
+A prepared the return journey on floor 14. The felt that had traveled with A was now left on the stairs (4385–4389). The next floor cost 14 HP on the way down (4407). At depth 21 A turned back with the lead and 1,004 drams. A drank Stoneskin, cast Calm on the way back through 15 and emerged standing on a hush strip at 4483. A stepped northwest to the other stair, recovered both strips and went on. The stack went from two back to four. The crossing cost no HP. A credited the felt. Several creatures, earlier spells, their positions and time away complicate any claim that it alone made the difference.
+
+The newly acquired spell got a sharper test. At 4501 A expected at most two turns of paralysis against a pale matriarch by the stairs and had Calm in reserve. The log showed the drenching from Jet Blast, the creature drying off, two turns of paralysis and three damage (4503). A used Calm anyway. A left at full health. The timing prediction held up. Whether two steps alone would have sufficed is open.
+
+### Where the axe went
+
+A emerged with bottles of memory bath and heard a Glassblown drifter tell a story (4556–4598, 4773–4838). Before reading the end, A guessed the man who refused was the Seventh. At 4829 the story had him stand in the circle, take the axe in his turn and say no. This was a point of disagreement with what A understood the village to teach. A had already planned something for the site on the way upstairs (4520). At a lair on the return journey A found two bones and an axe together (4958–4965).
+
+A detour to leave food nearly went very wrong. A reported bumping the box twice, dealing with a snake and then trading blows with Torven Shadefold. A tried the same ground healing that had helped the merchant. Torven still refused to talk (5050–5154). Restoring someone's health and restoring a relationship are different problems.
+
+A went back to the picture of a name token from the previous visit (second segment 8225). No way to carve the bones had presented itself. A used an ordinary item mark instead (5212). A left bones on the positions and poured memory bath onto the ground, hoping for a word. Four names remained unknown. At the empty seventh position A became confused, as on the earlier visit. The log describes the coating, the puddle and the distortion of distance (5492–5509). I saw no new answer from the site.
+
+The arrangement at 5584 had a center. The action menu there showed a battleaxe marked **Seven friends one axe** (5591). The seventh bone read **VII No We hear you** (5598). The earlier blank book, **For your words if any**, was still there (5601). A saved on the site. The player's answer to the story was visible in the ordinary item menus. A still wanted the four names and the page about a new Tree. That is good evidence of a project the player chose and sustained. It leaves open whether a special effect from the bath would have helped.
+
 ## B · An invitation to understand the world
 
 ### 24 December · The well, water and fire
