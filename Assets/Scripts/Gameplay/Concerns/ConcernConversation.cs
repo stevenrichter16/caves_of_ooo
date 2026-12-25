@@ -79,7 +79,7 @@ namespace CavesOfOoo.Concerns
             var cue = QuestCueState.None;
             foreach (var c in ConcernRegistry.All)
             {
-                if (!OwnedBy(c, owner, place)) continue;
+                if ((c.RequiresLocalGiver && owner.SpatialZone != zone) || !OwnedBy(c, owner, place)) continue;
                 var state = StateOf(c, owner, player);
                 if (state == State.Working || state == State.Reportable) return QuestCueState.Active;
                 if (state == State.Offerable) cue = QuestCueState.Available;
@@ -90,7 +90,9 @@ namespace CavesOfOoo.Concerns
         static bool OwnedBy(ConcernData c, Entity speaker, string place)
         {
             if (speaker == null || c.Place != place || speaker.BlueprintName != c.Owner) return false;
-            if (speaker.GetProperty("SettlementId") != null && SettlementRuntime.SpeakerSettlement(speaker, speaker.SpatialZone) == null)
+            // A camp guard has the same role as a town warden but no posting in town.
+            if ((c.RequiresLocalGiver || speaker.GetProperty("SettlementId") != null)
+                && SettlementRuntime.SpeakerSettlement(speaker, speaker.SpatialZone) == null)
                 return false;
             // House members borrow resident blueprints. Only work already issued
             // by this person in an older save belongs to them.
@@ -108,7 +110,7 @@ namespace CavesOfOoo.Concerns
             ? StoryletPart.Current?.GetClosure(ConcernRegistry.QuestIdFor(c.Id)) : null;
 
         static bool WrongGiver(ConcernData c, Entity speaker, Entity listener)
-            => (c.PersonalGiver || !string.IsNullOrEmpty(c.ExcludedGiverProperty) || speaker?.HasPart<HouseDramaPart>() == true
+            => (c.RequiresLocalGiver || c.PersonalGiver || !string.IsNullOrEmpty(c.ExcludedGiverProperty) || speaker?.HasPart<HouseDramaPart>() == true
                     || speaker?.GetProperty("SettlementId") != null)
                 && (speaker?.SpatialZone == null || speaker.SpatialZone != listener?.SpatialZone
                     || !OwnedBy(c, speaker, PlaceOf(speaker)));

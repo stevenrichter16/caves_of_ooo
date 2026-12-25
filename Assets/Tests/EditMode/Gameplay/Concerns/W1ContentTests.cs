@@ -1132,7 +1132,7 @@ namespace CavesOfOoo.Tests
         [TestCase(RepairStage.ImprovedWithCaretaker, false)]
         public void SillWardenOffersOilOnlyWhileItCanHelp(RepairStage stage, bool canReforge)
         {
-            var sill = Place(SillZone, "Warden");
+            var sill = PlaceSillWithLocalServices("Warden");
             Give("LanternOilRecipe", 1);
             Give("WardOil", 1);
             PlaceSites.Site("Sill", "VillageLantern").Stage = stage;
@@ -1148,11 +1148,100 @@ namespace CavesOfOoo.Tests
         {
             var sill = Place(SillZone, "Warden");
             var warden = Who(sill, "Warden");
+            warden.Properties["SettlementId"] = SillZone;
             if (accepted) Assert.IsNull(ConcernConversation.Accept(warden, player, SillLanternConcern));
             var node = accepted ? Status(warden, SillLanternConcern)
                 : ConcernConversation.BuildNode("pitch|" + SillLanternConcern, warden, player);
             AssertWardOilDirections(node.Text, includeMerchant: !accepted);
             if (!accepted) Assert.That(node.Text, Does.Match(@"(?i)\belder\b"));
+        }
+
+        [TestCase(SillZone, SillLanternConcern)]
+        [TestCase(SlipZone, SlipEast)]
+        public void TheLocalWatchStillIssuesItsJobInTheGeneratedTown(string zoneId, string job)
+        {
+            var manager = new OverworldZoneManager(factory, 64);
+            manager.SetTurnProvider(() => turn);
+            var town = manager.GetZone(zoneId);
+            var resident = town.GetAllEntities().Single(e => e.BlueprintName == "Warden"
+                && e.GetProperty("SettlementId") == zoneId && !e.HasPart<HouseDramaPart>());
+            var seat = town.Cells.Cast<Cell>().First(c => !c.BlocksMovement());
+            Assert.True(town.AddEntity(player, seat.X, seat.Y));
+            Assert.AreEqual(QuestCueState.Available, ConcernConversation.CueFor(resident, town, player));
+            Assert.IsNotNull(ConcernConversation.BuildNode("pitch|" + job, resident, player));
+            Assert.IsNull(ConcernConversation.Accept(resident, player, job));
+            Assert.AreEqual(QuestCueState.Active, ConcernConversation.CueFor(resident, town, player));
+        }
+
+        [TestCase(SillZone, SillLanternConcern)]
+        [TestCase(SlipZone, SlipEast)]
+        public void AGuardFromAMerchantCampDoesNotAcquireTheVillagesOffice(string place, string job)
+        {
+            var camp = new Zone("Overworld.8.12.0");
+            Assert.True(new CaveBuilder().BuildZone(camp, factory, new System.Random(7)));
+            new LandmarkBuilder(BiomeType.Cave, 1, new List<StructureStamp> { StampCatalog.MerchantCamp(BiomeType.Cave) })
+                .BuildZone(camp, factory, new System.Random(7));
+            var guard = Who(camp, "Warden");
+            var town = Place(place, "Warden");
+            var resident = Who(town, "Warden");
+            resident.Properties["SettlementId"] = place;
+            Assert.True(guard.GetPart<BrainPart>().SetPartyLeader(player));
+            Assert.True(camp.TryTransferEntityTo(guard, town, 11, 10));
+            var stock = guard.GetPart<TraderPart>();
+            Assert.NotNull(stock);
+            var purse = TradeSystem.GetDrams(player);
+            foreach (bool recruited in new[] { true, false })
+            {
+                if (!recruited) Assert.True(guard.GetPart<BrainPart>().SetPartyLeader(null));
+                Assert.AreEqual(QuestCueState.None, ConcernConversation.CueFor(guard, town, player));
+                Assert.IsNull(ConcernConversation.BuildNode("pitch|" + job, guard, player));
+                Assert.AreEqual("wrong_giver", ConcernConversation.Accept(guard, player, job));
+                Assert.AreEqual("wrong_giver", ConcernConversation.Refuse(guard, player, job));
+                Assert.IsNull(storylets.GetClosure(ConcernRegistry.QuestIdFor(job)));
+            }
+            ConversationLoader.LoadAll();
+            Assert.True(ConversationManager.StartConversation(guard, player));
+            Assert.True(ConversationManager.VisibleChoices.Any(c => c.Actions?.Any(a => a.Key == "StartTrade") == true));
+            ConversationManager.EndConversation();
+            Assert.AreEqual(QuestCueState.Available, ConcernConversation.CueFor(resident, town, player));
+            Assert.IsNull(ConcernConversation.Accept(resident, player, job));
+            Assert.AreEqual(QuestCueState.Active, ConcernConversation.CueFor(resident, town, player));
+            Assert.AreEqual(QuestCueState.None, ConcernConversation.CueFor(guard, town, player));
+            Assert.IsNull(Status(guard, job));
+            if (place == SillZone)
+                Assert.AreEqual("wrong_giver", ConcernConversation.TakeOffer(guard, player, job + "|contract"));
+            Assert.AreEqual("wrong_giver", ConcernConversation.Report(guard, player, job));
+            Assert.AreEqual(purse, TradeSystem.GetDrams(player));
+            Assert.AreSame(stock, guard.GetPart<TraderPart>());
+            Assert.IsTrue(storylets.IsQuestActive(ConcernRegistry.QuestIdFor(job)));
+        }
+
+        [Test]
+        public void ALocalWardenCanFinishAWatchLanternAcceptedFromAVisitorInAnOldSave()
+        {
+            var town = PlaceSillWithLocalServices("Warden", "Warden");
+            var visitor = Who(town, "Warden");
+            visitor.Properties.Remove("SettlementId");
+            var local = town.GetAllEntities().Single(e => e.BlueprintName == "Warden" && e != visitor);
+            local.Properties["SettlementId"] = SillZone;
+            Assert.IsNull(ConcernConversation.Accept(local, player, SillLanternConcern));
+            var id = ConcernRegistry.QuestIdFor(SillLanternConcern);
+            storylets.SetGiver(id, visitor, town);
+            Give("WardOil", 1);
+            Give("LanternOilRecipe", 1);
+            var purse = TradeSystem.GetDrams(player);
+            Assert.IsNull(Status(visitor, SillLanternConcern));
+            Assert.IsNotNull(Status(local, SillLanternConcern));
+            OpenSillLanternDialogue(local, "Warden_Lantern_1");
+            ChooseSillLanternDialogue(choice => choice.Target == "LanternReforge");
+            ChooseSillLanternDialogue(choice => choice.GetAction("ResolveSettlementSite") == "VillageLantern:LanternReforge");
+            Tick();
+            Assert.AreEqual("wrong_giver", ConcernConversation.Report(visitor, player, SillLanternConcern));
+            Assert.IsNull(ConcernConversation.Report(local, player, SillLanternConcern));
+            Assert.AreEqual(ClosureState.Closed, storylets.GetClosure(id).State);
+            Assert.AreEqual(purse + 10, TradeSystem.GetDrams(player));
+            Assert.AreEqual("not_reportable", ConcernConversation.Report(local, player, SillLanternConcern));
+            Assert.AreEqual(purse + 10, TradeSystem.GetDrams(player));
         }
 
         [Test]
@@ -1177,6 +1266,9 @@ namespace CavesOfOoo.Tests
                 SettlementRuntime.ActiveZone = away;
                 Assert.True(sill.TryTransferEntityTo(warden, away, 11, 10));
                 Assert.IsNull(Status(warden, SillLanternConcern));
+                OpenSillLanternDialogue(warden, "Warden_Lantern_1");
+                Assert.False(ConversationManager.VisibleChoices.Any(c => c.Target == "LanternReforge"));
+                ConversationManager.EndConversation();
                 Assert.AreEqual("wrong_giver", ConcernConversation.Report(warden, player, SillLanternConcern));
                 Assert.AreEqual(0, QuestLogStateBuilder.Build(storylets).LostCount);
                 Assert.AreEqual(0, storylets.RenounceLost(player));
@@ -1241,6 +1333,7 @@ namespace CavesOfOoo.Tests
         {
             var sill = Place(SillZone, "Warden");
             var warden = Who(sill, "Warden");
+            warden.Properties["SettlementId"] = SillZone;
             Assert.IsNull(ConcernConversation.Accept(warden, player, SillLanternConcern));
             player.Properties["KnowsKindleRite"] = "true";
             OpenSillLanternDialogue(warden, "Warden_Lantern_1");
@@ -2631,6 +2724,7 @@ namespace CavesOfOoo.Tests
         {
             var zone = Place(SlipZone, "Warden");
             var warden = Who(zone, "Warden");
+            warden.Properties["SettlementId"] = SlipZone;
             Assert.True(zone.MoveEntity(player, 11, 10));
             foreach (var cell in new[] { zone.GetEntityCell(player), zone.GetEntityCell(warden) })
                 cell.IsVisible = cell.Explored = true;
@@ -3203,6 +3297,7 @@ namespace CavesOfOoo.Tests
         [Test] public void SlipsEastWallIsReadAloud()
         {
             var slip = Place(SlipZone, "Warden"); var warden = Who(slip, "Warden");
+            warden.Properties["SettlementId"] = SlipZone;
             Assert.IsNull(ConcernConversation.Accept(warden, player, "slip.east"));
             ReadPlaced(slip, "slip-eastwall");
             Tick(); Assert.AreEqual(2, Approach("slip.east"));

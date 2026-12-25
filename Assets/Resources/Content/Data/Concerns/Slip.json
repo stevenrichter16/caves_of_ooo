@@ -4,6 +4,7 @@
       "Id": "slip.east",
       "Place": "Slip",
       "Owner": "Warden",
+      "RequiresLocalGiver": true,
       "Faction": "Villagers",
       "Tier": 1,
       "Title": "East of the Well",

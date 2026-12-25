@@ -58,12 +58,8 @@
                   "Value": "WardOil"
                 },
                 {
-                  "Key": "IfNotSettlementSiteStage",
-                  "Value": "VillageLantern:StableRepair"
-                },
-                {
-                  "Key": "IfNotSettlementSiteStage",
-                  "Value": "VillageLantern:ImprovedWithCaretaker"
+                  "Key": "IfLocalSettlementSiteStage",
+                  "Value": "VillageLantern:Fouled|TemporarilyPurified"
                 }
               ]
             },

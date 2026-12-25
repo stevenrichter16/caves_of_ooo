@@ -28,6 +28,8 @@ namespace CavesOfOoo.Concerns
         public string Place;
         /// <summary>Blueprint of the resident who raises the concern.</summary>
         public string Owner;
+        /// <summary>The job belongs to the office here, even if several actors share its blueprint.</summary>
+        public bool RequiresLocalGiver;
         /// <summary>Keep business with the resident recorded when the player accepted.</summary>
         public bool PersonalGiver;
         /// <summary>Distinguishes a visitor who shares the owner's blueprint from a local issuer.</summary>
