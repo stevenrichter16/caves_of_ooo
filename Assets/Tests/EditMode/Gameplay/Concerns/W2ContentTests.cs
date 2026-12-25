@@ -3,6 +3,8 @@ using System.IO;
 using System.Linq;
 using CavesOfOoo.Concerns;
 using CavesOfOoo.Core;
+using CavesOfOoo.Core.Inventory;
+using CavesOfOoo.Core.Inventory.Commands;
 using CavesOfOoo.Data;
 using CavesOfOoo.Diagnostics;
 using CavesOfOoo.Storylets;
@@ -601,6 +603,103 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(2, Approach("ledger.stakes"));
             Assert.True(Holds(LedgerZone, "Ledger.CutQuiet"));
             StringAssert.Contains("the flooded cut west of the Drowned Ledger", Status(sorter, "ledger.stakes").Text);
+        }
+
+        Zone SurveyCamp(int seed, out Entity sorter, out Entity table)
+        {
+            var ledger = new Zone(LedgerZone);
+            var build = new DrownedLedgerCompositionBuilder(seed);
+            var rng = new System.Random(seed);
+            Assert.True(build.BuildZone(ledger, factory, rng));
+            Assert.True(new DrownedLedgerProfileBuilder(build).BuildZone(ledger, factory, rng));
+            sorter = Who(ledger, "CurationSorter");
+            table = Who(ledger, "ReadingTable");
+            var start = ledger.GetEntityCell(sorter);
+            Assert.True(ledger.AddEntity(player, start.X - 1, start.Y));
+            return ledger;
+        }
+
+        [TestCase(64)]
+        [TestCase(1729)]
+        public void SurveySheetCanBeReadOnTheActualReadingTable(int seed)
+        {
+            var ledger = SurveyCamp(seed, out var sorter, out var table);
+            var desk = ledger.GetEntityCell(table);
+            var body = ledger.GetAllEntities().Single(e => e.BlueprintName == "PreFellingBody" && ledger.GetEntityCell(e).IsInterior);
+            var witness = ledger.GetEntityCell(body);
+            Assert.AreEqual(0, ledger.GetAllEntities().Count(e => e.BlueprintName == "LedgerSurveySheet"));
+            Assert.IsNull(ConcernConversation.Accept(sorter, player, "ledger.stakes"));
+            var sheet = ledger.GetAllEntities().Single(e => e.BlueprintName == "LedgerSurveySheet");
+            var at = ledger.GetEntityCell(sheet);
+            Assert.AreSame(desk, at, $"Expected the reading table at {desk.X},{desk.Y}. Found the sheet at {at.X},{at.Y}.");
+            Assert.AreSame(witness, ledger.GetEntityCell(body));
+            Assert.True(desk.BlocksMovement(player));
+            Assert.AreEqual(ConcernWorld.DocumentEntityId("ledger.stakes", "tenth"), sheet.ID);
+            ConcernWorld.OnZoneEntered(player, ledger);
+            Assert.AreSame(sheet, ledger.GetAllEntities().Single(e => e.BlueprintName == "LedgerSurveySheet"));
+            desk.IsVisible = desk.Explored = true;
+            var near = ledger.GetCell(desk.X - 1, desk.Y);
+            Assert.False(near.BlocksMovement(player));
+            Assert.True(ledger.MoveEntity(player, near.X, near.Y));
+            var rows = WorldInteractionSystem.BuildTargetPickerActions(desk, player);
+            Assert.True(rows.Any(r => r.Command == WorldInteractionSystem.PickTargetCommandPrefix + table.ID));
+            Assert.True(rows.Any(r => r.Command == WorldInteractionSystem.PickTargetCommandPrefix + sheet.ID));
+            var read = WorldInteractionSystem.GatherCellActions(sheet, desk, player).Single(r => r.Command == "ReadDocument");
+            Assert.AreEqual(ActionTime.Free, read.Time);
+            Assert.True(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(sheet, read.Command), player, ledger).Success);
+            Tick();
+            Assert.AreEqual(3, Approach("ledger.stakes"));
+            Assert.True(Holds(LedgerZone, "Ledger.SetByTenth"));
+            Assert.AreEqual(4, PlayerReputation.Get("Palimpsest"));
+            Assert.AreSame(sheet, ledger.GetAllEntities().Single(e => e.BlueprintName == "LedgerSurveySheet"));
+        }
+
+
+        [TestCase("missing")]
+        [TestCase("hidden")]
+        [TestCase("blocked")]
+        [TestCase("unrelated")]
+        [TestCase("crowded")]
+        [TestCase("ambiguous")]
+        public void SurveySheetUsesOrdinaryGroundAndStaysThereWhenTheTableReturns(string problem)
+        {
+            var ledger = SurveyCamp(64, out var sorter, out var table);
+            var desk = ledger.GetEntityCell(table);
+            var obstacles = new List<Entity>();
+            void Put(string type, int x, int y)
+            {
+                var prop = factory.CreateEntity(type);
+                Assert.True(ledger.AddEntity(prop, x, y));
+                obstacles.Add(prop);
+            }
+            switch (problem)
+            {
+                case "missing": Assert.True(ledger.RemoveEntity(table)); break;
+                case "hidden": table.GetPart<RenderPart>().Visible = false; break;
+                case "unrelated": table.Properties["SettlementId"] = WellmeetZone; break;
+                case "crowded": Put("InkVial", desk.X, desk.Y); break;
+                case "ambiguous": Put("ReadingTable", desk.X - 1, desk.Y); break;
+                case "blocked":
+                    for (int dy = -1; dy <= 1; dy++)
+                        for (int dx = -1; dx <= 1; dx++)
+                            if (dx != 0 || dy != 0) Put("TentWall", desk.X + dx, desk.Y + dy);
+                    break;
+            }
+            Assert.IsNull(ConcernConversation.Accept(sorter, player, "ledger.stakes"));
+            var original = ledger.GetAllEntities().Single(e => e.BlueprintName == "LedgerSurveySheet");
+            var ground = ledger.GetEntityCell(original);
+            Assert.AreNotSame(desk, ground);
+            Assert.False(ground.BlocksMovement(player));
+            foreach (var prop in obstacles) Assert.True(ledger.RemoveEntity(prop));
+            if (problem == "missing") Assert.True(ledger.AddEntity(table, desk.X, desk.Y));
+            table.GetPart<RenderPart>().Visible = true;
+            table.Properties["SettlementId"] = LedgerZone;
+            ConcernWorld.OnZoneEntered(player, ledger);
+            Assert.AreSame(original, ledger.GetAllEntities().Single(e => e.BlueprintName == "LedgerSurveySheet"));
+            Assert.AreSame(ground, ledger.GetEntityCell(original));
+            ReadPlaced(ledger, "ledger-tenthsurvey");
+            Tick();
+            Assert.AreEqual(3, Approach("ledger.stakes"));
         }
 
         [Test] public void TheLineIsSetByTheTenthsSheetAndQuillholdHears()

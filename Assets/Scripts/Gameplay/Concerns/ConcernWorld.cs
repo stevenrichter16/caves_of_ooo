@@ -270,7 +270,11 @@ namespace CavesOfOoo.Concerns
                     var doc = ReadableDocumentCatalog.Get(a.Read.Document);
                     var entity = doc != null ? factory?.CreateEntity(doc.Blueprint) : null;
                     if (entity == null) { Record("DocumentNotPlaced", c, a, "missing_document_or_factory"); continue; }
-                    if (!FindCell(zone, out int x, out int y)) { Record("DocumentNotPlaced", c, a, "no_free_cell"); continue; }
+                    var table = c.Id == "ledger.stakes" && a.Id == "tenth" && a.Read.Document == "ledger-tenthsurvey"
+                        && entity.BlueprintName == "LedgerSurveySheet" ? ReadingTable(player, zone) : null;
+                    int x, y;
+                    if (table != null) { x = table.X; y = table.Y; }
+                    else if (!FindCell(zone, out x, out y)) { Record("DocumentNotPlaced", c, a, "no_free_cell"); continue; }
                     entity.ID = id;
                     if (!zone.AddEntity(entity, x, y)) { Record("DocumentNotPlaced", c, a, "add_refused"); continue; }
                     placed++;
@@ -278,6 +282,33 @@ namespace CavesOfOoo.Concerns
                 }
             }
             return placed;
+        }
+
+        // The sorter names a specific surface. It is deliberately solid and
+        // generation-reserved, so the ordinary search can never land on it.
+        // Keep the normal fallback for older maps and unusable desks.
+        static Cell ReadingTable(Entity player, Zone zone)
+        {
+            if (zone.ZoneID != DrownedLedgerCompositionPlan.ZoneID || zone.GetEntityCell(player) is not { } start) return null;
+            Entity table = null;
+            foreach (var item in zone.GetReadOnlyEntities())
+                if (item.BlueprintName == "ReadingTable")
+                {
+                    if (table != null) return null;
+                    table = item;
+                }
+            if (table == null || table.GetProperty("SettlementId") != zone.ZoneID || !table.HasTag("Furniture")
+                || table.GetPart<PhysicsPart>() is not { Solid: true, Takeable: false }
+                || table.GetPart<RenderPart>()?.Visible != true || table.HasPart<ContainerPart>()
+                || zone.GetEntityCell(table) is not { IsInterior: true } desk || zone.TileState.Has(desk.X, desk.Y)) return null;
+            foreach (var item in desk.Occupants)
+                if (item != table && (!item.HasTag("Terrain") || item.HasPart<StairsDownPart>()
+                    || item.HasPart<StairsUpPart>() || item.HasPart<LiquidPoolPart>() || item.GetPart<PhysicsPart>()?.Solid == true)) return null;
+            var reachable = ConnectivityBuilder.FloodFill(zone, start.X, start.Y);
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                    if (zone.GetCell(desk.X + dx, desk.Y + dy) is { } at && at != desk && reachable[at.X, at.Y]) return desk;
+            return null;
         }
 
         static string PlaceAt(string zoneId)
