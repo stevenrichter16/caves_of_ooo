@@ -151,6 +151,11 @@ namespace CavesOfOoo.Core
             var pack = scope.Follower.GetPart<InventoryPart>();
             var carried = pack.Objects.ToArray(); var worn = pack.EquippedItems.ToArray();
             var quantities = carried.Select(Units).ToArray();
+            string ReadName(Entity item) => CompanionLoans.CanManage(scope.Actor, scope.Follower, item)
+                ? StorageLabels.WithMark(item, item.GetDisplayName()) : item.GetDisplayName();
+            // One physical weapon may occupy more than one slot. Include its
+            // mark in each line and recheck it after the inventory callbacks.
+            var names = carried.Concat(worn.Select(pair => pair.Value)).Distinct().ToDictionary(item => item, ReadName);
             var lines = new List<string> { scope.Follower.GetDisplayName() + " — companion pack", "",
                 "Carried weight (including equipment): " + pack.GetCarriedWeight() + ". Strength allowance (soft limit): " + pack.GetMaxCarryWeight() + ".",
                 "Hard pack limit: " + (pack.MaxWeight < 0 ? "none" : pack.MaxWeight.ToString()) + ".",
@@ -158,7 +163,7 @@ namespace CavesOfOoo.Core
                     ? "Shop goods are for sale. You can equip and take back what you lend. Collect it before parting."
                     : "Transfer choices move the complete selected stack. Equipped and bound items cannot be retrieved.", "", "Carried:" };
             if (carried.Length == 0) lines.Add("(empty)");
-            foreach (var item in carried) lines.Add("- " + item.GetDisplayName() + " [" + Units(item) + "]" + (Supply(scope.Follower, item) && CompanionLoans.CanManage(scope.Actor, scope.Follower, item)
+            foreach (var item in carried) lines.Add("- " + names[item] + " [" + Units(item) + "]" + (Supply(scope.Follower, item) && CompanionLoans.CanManage(scope.Actor, scope.Follower, item)
                     ? CompanionLoans.Borrowed(item) ? " (on loan)" : "" : " (not transferable)"));
             lines.Add(""); lines.Add("Equipment:");
             if (worn.Length == 0) lines.Add("(none)");
@@ -166,10 +171,10 @@ namespace CavesOfOoo.Core
             foreach (var entry in worn)
             {
                 string slot = body?.GetParts().FirstOrDefault(p => p.ID.ToString() == entry.Key)?.GetDisplayName() ?? entry.Key;
-                lines.Add("- " + slot + ": " + entry.Value.GetDisplayName());
+                lines.Add("- " + slot + ": " + names[entry.Value]);
             }
             bool Current() => scope.Current() && carried.SequenceEqual(pack.Objects) && worn.SequenceEqual(pack.EquippedItems)
-                && quantities.SequenceEqual(carried.Select(Units));
+                && quantities.SequenceEqual(carried.Select(Units)) && names.All(pair => ReadName(pair.Key) == pair.Value);
             if (!Current()) return false;
             tx.BeforeCommit(() => Current()); string text = string.Join("\n", lines); tx.AfterCommit(() => MessageLog.AddAnnouncement(text)); return true;
         }

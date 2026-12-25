@@ -154,6 +154,48 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void LoanMarksTravelWithTwoOtherwiseIdenticalClubsThroughTheEquipmentReport()
+        {
+            follower.AddPart(new TraderPart());
+            var stock = Club(follower, "shelf");
+            var first = Club(leader, "first");
+            first.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Bearfrost" });
+            var second = Club(leader, "second");
+            Assert.Contains(first, leader.GetPart<InventoryPart>().Objects);
+            Assert.Contains(second, leader.GetPart<InventoryPart>().Objects);
+            second.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "For the road" });
+            Assert.True(Run(Choice("CompanionGive", first)));
+            Assert.True(Run(Choice("CompanionGive", second)));
+            Assert.True(Run(Choice("CompanionEquip", first)));
+            Assert.True(Run(CompanionManagementActions.PackCommand));
+            string text = MessageLog.ConsumeAnnouncement();
+            StringAssert.Contains("club [For the road] [1] (on loan)", text);
+            StringAssert.Contains("club [1] (not transferable)", text);
+            StringAssert.Contains("club [Bearfrost]", text.Substring(text.IndexOf("Equipment:", StringComparison.Ordinal)));
+            Assert.Null(Choice("CompanionTake", stock));
+            Assert.Null(Choice("CompanionTake", first));
+            Assert.True(Run(Choice("CompanionUnequip", first)));
+            Assert.True(Run(Choice("CompanionTake", first)));
+            Assert.Contains(first, leader.GetPart<InventoryPart>().Objects);
+            Assert.Contains(second, Pack.Objects);
+            Assert.Contains(stock, Pack.Objects);
+            Assert.AreEqual("Bearfrost", first.GetPart<StorageLabelPart>().Text);
+        }
+
+        [Test]
+        public void LoanMarksAreCheckedAgainBeforePublishingTheEquipmentReport()
+        {
+            var blade = Gear();
+            var mark = new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Bearfrost" };
+            blade.AddPart(mark);
+            leader.AddPart(new Callback { Event = "AfterInventoryAction", Change = () => mark.Text = "New name" });
+            Assert.False(Run(CompanionManagementActions.PackCommand));
+            Assert.False(MessageLog.HasPendingAnnouncement);
+            Assert.AreEqual("New name", mark.Text);
+            Assert.Contains(blade, Pack.Objects);
+        }
+
+        [Test]
         public void BothPiecesOfLoanSurviveEquipSaveAndReturnBesideIdenticalStock()
         {
             follower.AddPart(new TraderPart());
