@@ -21,7 +21,32 @@ namespace CavesOfOoo.Tests
   [Test]public void SeveralSpeakersStillProduceOneLine(){var other=Person("Scribe","second scribe",13);other.AddPart(new StatusEffectsPart());Assert.True(other.ApplyEffect(new SittingEffect(chair)));Assert.True(WorldRemarks.TryEmit(player,zone));Assert.AreEqual(1,MessageLog.GetMessages().Count);}
 
   [TestCase("Innkeeper",true)][TestCase("Innkeeper",false)][TestCase("Farmer",true)][TestCase("Farmer",false)][TestCase("Warden",true)][TestCase("Warden",false)]
-  public void OtherRolesNeedTheirExactConcreteContext(string role,bool context){speaker.BlueprintName=role;speaker.RemoveEffect<SittingEffect>();zone.RemoveEntity(chair);var old=TurnManager.Active;try{if(role=="Warden"){var turns=new TurnManager();turns.RestoreSavedState(context?900:0,false,null,new System.Collections.Generic.List<TurnManager.SavedTurnEntry>());}else if(context){var item=new Entity();if(role=="Innkeeper")item.AddPart(new CampfirePart());else item.AddPart(new WellSitePart());zone.AddEntity(item,12,11);}Assert.AreEqual(context,WorldRemarks.TryEmit(player,zone));}finally{typeof(TurnManager).GetProperty("Active").SetValue(null,old);}}
+  public void OtherRolesNeedTheirExactConcreteContext(string role,bool context)
+  {
+   speaker.BlueprintName=role;
+   speaker.RemoveEffect<SittingEffect>();
+   zone.RemoveEntity(chair);
+   var old=TurnManager.Active;
+   try
+   {
+    if(role=="Warden")
+    {
+     var turns=new TurnManager();
+     int night=(int)DayBand.Dark * WorldClock.BandLengthTicks;
+     turns.RestoreSavedState(context ? night : 0,false,null,new System.Collections.Generic.List<TurnManager.SavedTurnEntry>());
+     Assert.AreEqual(context ? DayBand.Dark : DayBand.Dawn, WorldClock.GetBand(WorldClock.CurrentTick));
+    }
+    else if(context)
+    {
+     var item=new Entity();
+     if(role=="Innkeeper") item.AddPart(new CampfirePart());
+     else item.AddPart(new WellSitePart());
+     zone.AddEntity(item,12,11);
+    }
+    Assert.AreEqual(context,WorldRemarks.TryEmit(player,zone));
+   }
+   finally { typeof(TurnManager).GetProperty("Active").SetValue(null,old); }
+  }
   [Test]public void ThrowingObserverCannotReplayACommittedRemark(){var old=MessageLog.OnMessage;try{MessageLog.OnMessage=_=>throw new InvalidOperationException("observer");Assert.DoesNotThrow(()=>Assert.True(WorldRemarks.TryEmit(player,zone)));Assert.False(WorldRemarks.TryEmit(player,zone));Assert.AreEqual(1,MessageLog.GetMessages().Count);}finally{MessageLog.OnMessage=old;}}
  }
 }
