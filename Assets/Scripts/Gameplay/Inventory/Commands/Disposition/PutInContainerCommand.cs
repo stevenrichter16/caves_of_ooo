@@ -141,7 +141,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
 
             if (containerPart.IsLocked)
             {
-                if (CanNarrate(context)) MessageLog.Add($"The {_container.GetDisplayName()} is locked.");
+                if (CanNarrate(context)) MessageLog.Add($"{WorldInteractionSystem.DefiniteName(_container.GetDisplayName(), sentenceStart: true)} is locked.");
                 return InventoryCommandResult.Fail(
                     InventoryCommandErrorCode.ExecutionFailed,
                     "Container is locked.");
@@ -187,7 +187,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
             transaction.Do(apply: null, undo: destination.Restore);
             if (!destination.Apply(() => containerPart.AddItem(_item, context.Actor)))
             {
-                if (CanNarrate(context)) MessageLog.Add($"The {_container.GetDisplayName()} is full.");
+                if (CanNarrate(context)) MessageLog.Add($"{WorldInteractionSystem.DefiniteName(_container.GetDisplayName(), sentenceStart: true)} is full.");
                 DispositionDiagnostics.Record(context, _item, Name, quantity, _container.ID, "container_full");
                 return InventoryCommandResult.Fail(
                     InventoryCommandErrorCode.ExecutionFailed,
@@ -215,7 +215,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
                 if (CanNarrate(context))
                 {
                     string subject = context.Actor.HasTag("Player") ? "You put" : context.Actor.GetDisplayName() + " puts";
-                    MessageLog.Add($"{subject} {itemName} {containerPart.Preposition} the {_container.GetDisplayName()}.");
+                    MessageLog.Add($"{subject} {itemName} {containerPart.Preposition} {WorldInteractionSystem.DefiniteName(_container.GetDisplayName())}.");
                 }
                 DispositionDiagnostics.Record(context, _item, Name, quantity, _container.ID);
             }

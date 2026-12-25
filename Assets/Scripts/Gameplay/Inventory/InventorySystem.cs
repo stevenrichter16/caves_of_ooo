@@ -297,7 +297,7 @@ namespace CavesOfOoo.Core
             }
             if (containerPart.IsLocked)
             {
-                MessageLog.Add($"The {container.GetDisplayName()} is locked.");
+                MessageLog.Add($"{WorldInteractionSystem.DefiniteName(container.GetDisplayName(), sentenceStart: true)} is locked.");
                 return 0;
             }
 

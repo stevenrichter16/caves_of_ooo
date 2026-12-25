@@ -304,7 +304,7 @@ namespace CavesOfOoo.Core
                     if (!AllowsCleanAccess) return true;
                     if (IsLocked)
                     {
-                        MessageLog.Add($"The {ParentEntity.GetDisplayName()} is locked.");
+                        MessageLog.Add($"{WorldInteractionSystem.DefiniteName(ParentEntity.GetDisplayName(), sentenceStart: true)} is locked.");
                         e.Handled = true;
                         return false;
                     }
@@ -323,12 +323,16 @@ namespace CavesOfOoo.Core
 
                     if (Contents.Count == 0)
                     {
-                        MessageLog.Add($"The {ParentEntity.GetDisplayName()} is empty.");
+                        MessageLog.Add($"{WorldInteractionSystem.DefiniteName(ParentEntity.GetDisplayName(), sentenceStart: true)} is empty.");
                     }
                     else
                     {
-                        string containerName = ParentEntity.GetDisplayName();
-                        MessageLog.Add($"You open the {containerName}. It contains {Contents.Count} item(s).");
+                        string containerName = WorldInteractionSystem.DefiniteName(ParentEntity.GetDisplayName());
+                        // Entries consume slots. A stack in one slot can hold
+                        // many items. Do not look inside any nested container.
+                        long count = 0;
+                        foreach (var item in Contents) count += item?.GetPart<StackerPart>()?.StackCount ?? 1;
+                        MessageLog.Add($"You open {containerName}. It contains {count} {(count == 1 ? "item" : "items")}.");
                     }
 
                     e.Handled = true;

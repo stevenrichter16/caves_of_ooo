@@ -265,7 +265,7 @@ namespace CavesOfOoo.Rendering
                     if (containerPart?.NeedsRepair == true)
                         name += " (needs repair)";
                     else if (containerPart != null)
-                        name += " (" + containerPart.Contents.Count + " item" + (containerPart.Contents.Count == 1 ? "" : "s") + ")";
+                        name += " (" + OccupiedSlots(containerPart) + ")";
 
                     int maxNameLen = POPUP_W - 9;
                     if (name.Length > maxNameLen)
@@ -283,6 +283,9 @@ namespace CavesOfOoo.Rendering
             DrawText(0, borderH, " Select a container to take all contents.", QudColorParser.DarkGray);
             _fgDrawn = true;
         }
+
+        private static string OccupiedSlots(ContainerPart contents)
+            => contents.Contents.Count + (contents.Contents.Count == 1 ? " slot used" : " slots used");
 
         private void RenderLedger()
         {
@@ -306,7 +309,7 @@ namespace CavesOfOoo.Rendering
                 if (contents?.NeedsRepair == true)
                     aside = "Needs repair";
                 else if (contents != null)
-                    aside = contents.Contents.Count + (contents.Contents.Count == 1 ? " item" : " items");
+                    aside = OccupiedSlots(contents);
                 char key = MenuShortcutMap.Positional(index, closesWithG: true);
                 _ledgerView.Row(LedgerRowBounds(i), container.GetDisplayName(), index == _cursorIndex,
                     key == '\0' ? null : key.ToString(), aside, icon: InventoryItemIcons.For(container));

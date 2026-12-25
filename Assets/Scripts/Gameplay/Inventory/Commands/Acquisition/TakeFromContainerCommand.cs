@@ -172,7 +172,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
 
             if (containerPart.IsLocked)
             {
-                MessageLog.Add($"The {_container.GetDisplayName()} is locked.");
+                MessageLog.Add($"{WorldInteractionSystem.DefiniteName(_container.GetDisplayName(), sentenceStart: true)} is locked.");
                 return InventoryCommandResult.Fail(
                     InventoryCommandErrorCode.ExecutionFailed,
                     "Container is locked.");
@@ -274,8 +274,8 @@ namespace CavesOfOoo.Core.Inventory.Commands
             void Announce()
             {
                 PickupCommand.Notify("Taken", _item, context.Actor, _item);
-                MessageLog.Add(gold ? $"You pocket {quantity} gold ({credit} drams) from the {_container.GetDisplayName()}."
-                    : $"You take {itemName} from the {_container.GetDisplayName()}.");
+                MessageLog.Add(gold ? $"You pocket {quantity} gold ({credit} drams) from {WorldInteractionSystem.DefiniteName(_container.GetDisplayName())}."
+                    : $"You take {itemName} from {WorldInteractionSystem.DefiniteName(_container.GetDisplayName())}.");
                 AcquisitionDiagnostics.Record(context, _item, Name, _container.ID, quantity);
             }
         }

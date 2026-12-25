@@ -903,6 +903,15 @@ namespace CavesOfOoo.Core
             ordered.Insert(index, entity);
         }
 
+        // Opening, locking and moving items should agree with the same
+        // visible name in Look, even when the owner is part of that name.
+        internal static string DefiniteName(string name, bool sentenceStart = false)
+        {
+            string phrase = GetArticle(name, terrain: true) + name;
+            if (!sentenceStart || string.IsNullOrEmpty(phrase) || !char.IsLower(phrase[0])) return phrase;
+            return char.ToUpperInvariant(phrase[0]) + phrase.Substring(1);
+        }
+
         /// <summary>
         /// Named subjects and existing determiners take precedence over terrain grammar.
         /// </summary>

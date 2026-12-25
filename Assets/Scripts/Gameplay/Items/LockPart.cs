@@ -178,12 +178,12 @@ namespace CavesOfOoo.Core
             {
                 string actorName = actor?.GetDisplayName() ?? "someone";
                 MessageLog.Add(actor?.HasTag("Player") == true
-                    ? $"You unlock the {thing}."
-                    : $"{actorName} unlocks the {thing}.");
+                    ? $"You unlock {WorldInteractionSystem.DefiniteName(thing)}."
+                    : $"{actorName} unlocks {WorldInteractionSystem.DefiniteName(thing)}.");
             }
             else if (!succeeded)
             {
-                MessageLog.Add($"The {thing} is locked.");
+                MessageLog.Add($"{WorldInteractionSystem.DefiniteName(thing, sentenceStart: true)} is locked.");
             }
 
             // LK.4 diag hook: every unlock attempt is recorded so AI

@@ -30,6 +30,67 @@ namespace CavesOfOoo.Tests
         }
         protected int Records(string kind,Entity target)=>DiagQuery.Count(new DiagQuery.Filter{Kind=kind,Actor=Actor.ID,Target=target.ID}).Count;
     }
+    public sealed class NamedContainerActionTests : ContainerCurrencyFixture
+    {
+        void Menu(string action)
+        {
+            var ev = GameEvent.New("InventoryAction");
+            ev.SetParameter("Command", action);
+            ev.SetParameter("Actor", (object)Actor);
+            ev.SetParameter("Zone", (object)Zone);
+            Box.FireEventAndRelease(ev);
+        }
+
+        [TestCase("Maren's account box", "Maren's account box", "Maren's account box")]
+        [TestCase("Senna’s satchel", "Senna’s satchel", "Senna’s satchel")]
+        [TestCase("chest", "the chest", "The chest")]
+        [TestCase("your chest", "your chest", "Your chest")]
+        [TestCase("the green box", "the green box", "The green box")]
+        public void UseTheSameSubjectFromLockedToEmpty(string display, string name, string subject)
+        {
+            Box.GetPart<RenderPart>().DisplayName = display;
+            var key = Factory.CreateEntity("IronKey");
+            var latch = new LockPart { KeyId = key.GetPart<KeyPart>().KeyId };
+            Box.AddPart(latch);
+            MessageLog.Clear();
+            Menu("Unlock");
+            Assert.True(latch.IsLocked);
+            Assert.AreEqual(subject + " is locked.", MessageLog.GetLast());
+            Assert.True(Pack.AddObject(key));
+            Menu("Unlock");
+            Assert.False(latch.IsLocked);
+            Assert.AreEqual("You unlock " + name + ".", MessageLog.GetLast());
+
+            var apple = Factory.CreateEntity("Starapple");
+            Assert.True(Pack.AddObject(apple));
+            Assert.True(InventorySystem.PutInContainer(Actor, Box, apple));
+            StringAssert.EndsWith(" in " + name + ".", MessageLog.GetLast());
+            Menu("OpenContainer");
+            Assert.AreEqual("You open " + name + ". It contains 1 item.", MessageLog.GetLast());
+            Assert.True(Take(apple).Success);
+            StringAssert.EndsWith(" from " + name + ".", MessageLog.GetLast());
+
+            var gold = Coin(3);
+            Assert.AreEqual(1, Contents.Contents.Count);
+            Menu("OpenContainer");
+            Assert.AreEqual("You open " + name + ". It contains 3 items.", MessageLog.GetLast());
+            Assert.True(Take(gold).Success);
+            StringAssert.EndsWith(" from " + name + ".", MessageLog.GetLast());
+            Menu("OpenContainer");
+            Assert.AreEqual(subject + " is empty.", MessageLog.GetLast());
+        }
+
+        [Test] public void CountTheLooseThingsAndTheBagOnceWithoutOpeningIt()
+        {
+            var inner = Factory.CreateEntity("Chest");
+            Assert.True(inner.GetPart<ContainerPart>().AddItem(Factory.CreateEntity("Starapple")));
+            Assert.True(Contents.AddItem(inner));
+            Coin(3);
+            Menu("OpenContainer");
+            StringAssert.EndsWith("It contains 4 items.", MessageLog.GetLast());
+        }
+    }
+
     public sealed class ContainerCurrencyTests : ContainerCurrencyFixture
     {
         [TestCase(1)] [TestCase(3)] [TestCase(100)]
