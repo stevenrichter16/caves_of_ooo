@@ -293,6 +293,42 @@ namespace CavesOfOoo.Tests
             Assert.That(world.CachedZones.Count, Is.EqualTo(1), "repair state is not generated zone content");
         }
 
+        [TestCase(false, false)]
+        [TestCase(true, false)]
+        [TestCase(true, true)]
+        public void TheWardenNeedsTheWrittenRecipeEvenIfThePlayerKnowsHowToBrew(bool learned, bool all)
+        {
+            var material = Carry("WardOil", 2);
+            var knowledge = player.GetPart<RecipeKnowledgePart>();
+            if (knowledge == null) player.AddPart(knowledge = new RecipeKnowledgePart());
+            if (learned) knowledge.Learn(all, new[] { "make_ward_oil" });
+
+            void Check(bool carried)
+            {
+                var before = new Snapshot(this);
+                Assert.True(MaterialUseDescription.TryRead(player, material, factory, out var details, out var overview));
+                Assert.That(overview, Does.Contain("lantern oil recipe sheet").And.Contain(carried ? "You have" : "Missing"));
+                Assert.That(details, Does.Contain("lantern oil recipe sheet").And.Contain("warden"));
+                Assert.That(details, Does.Contain(carried ? "(carried)" : "(missing)"));
+                Assert.That(knowledge.Knows("make_ward_oil"), Is.EqualTo(learned));
+                before.AssertUnchanged(this);
+            }
+
+            var paper = Carry("LanternOilRecipe");
+            Check(true);
+            Assert.True(Inventory.RemoveObject(paper));
+            Check(false);
+            var manager = world.SettlementManager;
+            const string settlement = "Overworld.10.10.0";
+            Assert.False(manager.ApplyRepairMethod(settlement, "VillageLantern", RepairMethodId.LanternReforge, player));
+            Assert.AreEqual(2, Count(material));
+            Assert.True(Inventory.AddObject(paper));
+            Assert.True(manager.ApplyRepairMethod(settlement, "VillageLantern", RepairMethodId.LanternReforge, player));
+            Assert.True(Inventory.Contains(paper));
+            Assert.AreEqual(1, Count(material));
+            Assert.That(knowledge.Knows("make_ward_oil"), Is.EqualTo(learned));
+        }
+
         [Test]
         public void FireClayExplainsConditionalBellUseAndTheMaterialFreeAlternative()
         {

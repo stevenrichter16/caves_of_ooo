@@ -120,6 +120,8 @@ namespace CavesOfOoo.Core
             if (factory != null && factory.Blueprints.TryGetValue(guide, out var blueprint)
                 && blueprint.Parts.TryGetValue("Render", out var render)
                 && render.TryGetValue("DisplayName", out var name) && !string.IsNullOrWhiteSpace(name)) guideName = name;
+            // Reading teaches a method. The warden checks the physical page even after that lesson.
+            if (guide == SettlementRepairDefinitions.LanternOilRecipeBlueprint) guideName += " sheet";
             bool oven = item.BlueprintName == SettlementRepairDefinitions.FireClayBlueprint;
             bool carried = oven && SettlementManager.OvenSupply(inventory.ParentEntity, guide) != null;
             if (!oven)
