@@ -137,6 +137,48 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(Width(ui) * 7, Painted(ui.BgTilemap).Count);
         }
 
+        [Test]
+        public void PriceAndTheWholeInscriptionArePaintedAndSurviveTheReader()
+        {
+            var box = RoadsideTests.Fixture(new OverworldZoneManager(Factory, 64), Zone, Player, "CampBox", 11, 10);
+            var parcel = Item("FieldMeal");
+            parcel.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Orven's Last Road Supper" });
+            Assert.True(box.GetPart<ContainerPart>().AddItem(parcel));
+            var cell = Zone.GetEntityCell(box);
+            var ui = Open("open");
+            void ShowBox() => ui.Open(Player, box, cell, WorldMenuLayout.Target(box, cell, Player), Zone);
+            ShowBox();
+            var list = (List<InventoryAction>)Get(ui, "_actions");
+            int index = list.FindIndex(a => a.Display.Contains("Orven's Last Road Supper"));
+            Assert.Greater(index, 0);
+            var key = ((char[])Get(ui, "_shortcuts"))[index];
+            Assert.That(key, Is.InRange('a', 'z'));
+            Press(Letter(key), ui.HandleInput);
+            Assert.False(ui.SelectionMade, "A shortcut should show prices before giving anything away.");
+            Assert.True(ui.IsOpen);
+            Assert.AreEqual(index, Get(ui, "_cursorIndex"));
+            Assert.That(ui.HighlightedAction.Command, Does.Contain("|offer|0|"));
+            Assert.False(box.HasPart<RoadsideOfferPart>());
+            Press(Key.RightArrow, ui.HandleInput);
+            var selected = ui.HighlightedAction;
+            Assert.That(selected.Command, Does.Contain("|offer|1|"));
+            ui.HideForReader();
+            ShowBox();
+            ui.RestoreHighlight(selected);
+            Assert.AreEqual(selected.Command, ui.HighlightedAction.Command);
+            int content = 3 + ((List<string>)Get(ui, "_statusLines")).Count;
+            if (content > 3) content++;
+            int position = content + index - (int)Get(ui, "_scrollOffset");
+            Assert.That(Row(ui, position), Does.Contain("wrapped field meal [Orven's Last Road Supper]"));
+            Assert.That(Row(ui, content + Math.Min(12, list.Count) + 1, 2), Does.Contain("1 dram"));
+            Press(Key.Enter, ui.HandleInput);
+            Assert.AreEqual(selected.Command, ui.SelectedAction.Command);
+            Assert.True(InventorySystem.PerformAction(Player, box, ui.SelectedAction.Command, Zone));
+            var offer = box.GetPart<RoadsideOfferPart>();
+            Assert.AreEqual(1, offer.Fee);
+            Assert.AreSame(parcel, offer.Stock);
+        }
+
         [TestCase(0)] [TestCase(1)] [TestCase(12)] [TestCase(20)]
         public void OrdinaryShortMenusRetainTheirFootprint(int count)
         {

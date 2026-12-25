@@ -203,6 +203,34 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void ClickingTheMealAndItsPriceWaitsForConfirmation()
+        {
+            var box = RoadsideTests.Fixture(new OverworldZoneManager(Factory, 64), Zone, Player, "CampBox", 11, 10);
+            var parcel = Item("FieldMeal");
+            Assert.True(box.GetPart<ContainerPart>().AddItem(parcel));
+            Assert.True(box.GetPart<ContainerPart>().AddItem(Item("DriedMeat")));
+            var cell = Zone.GetEntityCell(box);
+            OpenLedger();
+            actions = WorldMenuLayout.Target(box, cell, Player);
+            menu.Open(Player, box, cell, actions, Zone);
+            var offer = actions.Single(a => a.Display.Contains("wrapped field meal"));
+            var location = LedgerPoint(offer.Display);
+            Frame(location, left: true);
+            Assert.False(menu.SelectionMade);
+            Frame(location);
+            var fee = LedgerPoint("4 drams");
+            Frame(fee, left: true);
+            Assert.False(menu.SelectionMade);
+            Assert.False(box.HasPart<RoadsideOfferPart>());
+            Frame(fee);
+            Frame(LedgerPoint("Confirm"), left: true);
+            Assert.AreSame(offer.WorldMenuOptions[2].Action, menu.SelectedAction);
+            Assert.True(InventorySystem.PerformAction(Player, box, menu.SelectedAction.Command, Zone));
+            Assert.AreSame(parcel, box.GetPart<RoadsideOfferPart>().Stock);
+            Assert.AreEqual(4, box.GetPart<RoadsideOfferPart>().Fee);
+        }
+
+        [Test]
         public void LongWorldListKeepsTheChosenOptionWhenAlreadyAtTheEdge()
         {
             LongList(25);

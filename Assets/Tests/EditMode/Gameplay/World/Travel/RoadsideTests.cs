@@ -397,6 +397,34 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(1, Worker.GetPart<JourneyPart>().Cursor);
         }
 
+        [Test]
+        public void EachPriceBelongsToItsOwnServingAndAVesselKeepsItsOwnOffer()
+        {
+            Begin();
+            Supply("DriedMeat");
+            var parcel = Supply("FieldMeal");
+            Supply("Waterskin", 2);
+            var cell = Zone.GetEntityCell(box);
+            var offers = WorldMenuLayout.Target(box, cell, Player)
+                .Where(row => row.WorldMenuOptions != null && RoadsideActions.IsCommand(row.Command)).ToArray();
+            Assert.AreEqual(3, offers.Length);
+            var meat = offers.Single(o => o.Display.Contains("dried meat"));
+            var stew = offers.Single(o => o.Display.Contains("wrapped field meal"));
+            var water = offers.Single(o => o.Display.Contains("drink"));
+            foreach (var group in offers)
+                CollectionAssert.AreEqual(new[] { "free", "1 dram", "4 drams" }, group.WorldMenuOptions.Select(o => o.Label));
+            var choices = offers.SelectMany(o => o.WorldMenuOptions).Select(o => o.Action.Command).ToList();
+            Assert.AreEqual(9, choices.Distinct().Count());
+            CollectionAssert.AreEquivalent(choices, WorldInteractionSystem.GatherCellActions(box, cell, Player)
+                .Where(a => RoadsideActions.IsCommand(a.Command)).Select(a => a.Command));
+            Assert.True(InventorySystem.PerformAction(Player, box, stew.WorldMenuOptions[2].Action.Command, Zone));
+            Assert.AreSame(parcel, Grant("Meal").Stock);
+            Assert.AreEqual(4, Grant("Meal").Fee);
+            Assert.False(InventorySystem.PerformAction(Player, box, meat.WorldMenuOptions[0].Action.Command, Zone));
+            Assert.True(InventorySystem.PerformAction(Player, box, water.WorldMenuOptions[1].Action.Command, Zone));
+            Assert.AreEqual(1, Grant("Water").Fee);
+        }
+
         [TestCase("RoastedCutlassPerch", "roasted cutlass perch")]
         [TestCase("FieldMeal", "wrapped field meal [Orven's Last Road Supper]")]
         public void TheThreeMealPricesRemainDistinctOnTheBoxMenu(string kind, string name)
@@ -413,7 +441,13 @@ namespace CavesOfOoo.Tests
             const int room = CavesOfOoo.Rendering.CenteredPopupLayout.GridWidth - 2 - 7;
             InventoryAction[] Choices(string verb) => WorldMenuLayout.Target(box, Zone.GetEntityCell(box), Player)
                 .Where(a => a.Command?.StartsWith($"Roadside|{box.ID}|Meal|{verb}|", StringComparison.Ordinal) == true).ToArray();
-            var choices = Choices("offer");
+            var offer = Choices("offer").Single();
+            Assert.That(offer.Display, Does.Contain(name));
+            Assert.LessOrEqual(offer.Display.Length, room);
+            var options = offer.WorldMenuOptions;
+            Assert.NotNull(options);
+            CollectionAssert.AreEqual(new[] { "free", "1 dram", "4 drams" }, options.Select(o => o.Label));
+            var choices = options.Select(option => option.Action).ToArray();
             Assert.AreEqual(3, choices.Length);
             foreach (var cost in new[] { (0, "free"), (1, "1 dram"), (4, "4 drams") })
             {
@@ -433,7 +467,7 @@ namespace CavesOfOoo.Tests
             Assert.That(stop.Display, Does.Contain(name));
             Assert.LessOrEqual(stop.Display.Length, room);
             Assert.True(InventorySystem.PerformAction(Player, stop.Via ?? box, stop.Command, Zone));
-            Assert.AreEqual(3, Choices("offer").Length);
+            Assert.AreEqual(3, Choices("offer").Single().WorldMenuOptions.Count);
         }
 
         [TestCase(false)]
