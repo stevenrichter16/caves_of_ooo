@@ -100,6 +100,16 @@ In Gantry, A wanted to earn back trust. The price of repairing the guest-cloth w
 
 A remembered a seated drover when reading a manifest in Gantry and decided to vouch for the sixth crate (9820). At 9861 the registrar explained why nobody had been asked to move. The log showed Tent-Right up five and the Saccharine Concord down three. This was a social consequence for a **different** action. We have no evidence that the cloak itself restored trust. A took the bridge report to Sill (9898) and saved by the river at 10031.
 
+### A second session · an unsigned decision
+
+In Quillhold, before the break, A read the [conservators’ report](https://github.com/stevenrichter16/caves_of_ooo/blob/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8/Assets/Resources/Content/Data/Documents/CodexDocuments.json#L91). The log at 9104 records a place where the author had removed her own words. Recovery was possible. The conservators had left them alone.
+
+Frame numbers below restart with the same character after Continue. In Stillleaf, A learned that the register listed shelves, hands and years, then deliberately went to ask both claimants about their intentions (1658). A left a marked rime flake in its place (1718). Stowing the book inside a satchel kept it out of the first conversation with Teodra (1866). She reacted when A brought it out (1885–89). Hollin had another account of the oath (1930–39). A associated the old passage with the choice before turning back.
+
+At 2119–2185 A replaced the register, separated a vial of ink, typed “The silence is also hers” as its label and left it one pace away. The pack confirmed the label at 2177. The final view of the room identified the book and reported dropping the ink. Resealing at the door completed *What Stillleaf Kept* (2213). [The game checks the position of the register and the state of the vault](https://github.com/stevenrichter16/caves_of_ooo/blob/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8/Assets/Scripts/Gameplay/World/StillleafCustody.cs#L327-L379). It offers that outcome explicitly. The little memorial was A's idea.
+
+This is a use for an ordinary inventory control that the quest did not require. There is evidence of a connection across places and a break, with personal notes and earlier views available. The register's own story offered ample reason to choose the vault even without the earlier book. No claim of unaided recall or of a cause for the choice follows.
+
 ## B · An invitation to understand the world
 
 ### 24 December · The well, water and fire
@@ -317,3 +327,19 @@ The controlled [reconstruction](Checks.md#could-the-meal-light-the-coals) addres
 D recruited Nerrel Sedgefold at a merchant camp (3245, 3339–3359), tried outfitting him and handed him the loaded box. At Sill D wondered whether the now visible job marker meant a visiting warden could take on local business. Nerrel actually offered the Watch Lantern (3443). D accepted. At 4106 the journal called him gone and offered to renounce his job. Look at 4114 showed him recruited, friendly, two squares east at full health. The game clock was 13163 in both views. D noticed the discrepancy before making a decision about it.
 
 This raises two questions. Can the traveler still return the warden to Sill? Should someone guarding an unrelated camp be able to speak for that town in the first place? A cue to an unintended opportunity can still prompt an intelligent experiment.
+
+D found ward oil for sale at 4720 and bought it on the way to Sill, correctly anticipated that the warning would disappear back in Sill (4742–46), then tried the same companion with both ingredients (4758–68). The contract was available. An oil handover was missing. D wondered if Sill's own warden might work, pursued a lookalike, then found the resident in a flooded building (5076). The handover there repaired the lantern (5087). D wondered if this second person could pay for the first one's job. The log at 5102 records completion, 10 drams and 40 XP. No dismissal or restart required. D found a way through an inconsistent invitation. Had D followed the earlier renunciation prompt, this would have been a different story.
+
+### An ember in a different climate
+
+Before entering a cave D retrieved cooked meat from storage. It still showed one turn of Burning (4733). At 5565 D wanted to put fire near a pacified ice wight and then use water to make steam. At 5591 the pack still showed one turn. D predicted that dropping the meal again could light a second campfire, this time underground beside an enemy. Several things could have explained the first ignition, including the steam vent and the resin.
+
+D put it down. At 5599 the log showed the campfire catching, the meat going out and charring. The wight was then pacified at 24/24. D picked up the meat and stepped away. At 5614 the wight was hostile at 17/24. The log reported a broken truce and cracking under stress. D checked its material, Ice, and noted the absence of Burning. No water was applied in this sequence. The meal history is consistent across the observations. They do not show the identity of every item in storage.
+
+[The material rule](https://github.com/stevenrichter16/caves_of_ooo/blob/6ccaff529eeace03e6b56210526cff11b72a038a/Assets/Scripts/Gameplay/Materials/MaterialPart.cs#L108-L140) predicts 7 HP lost at 24 maximum HP and brittleness 0.8. Both a [sudden change in temperature](https://github.com/stevenrichter16/caves_of_ooo/blob/6ccaff529eeace03e6b56210526cff11b72a038a/Assets/Scripts/Gameplay/Materials/ThermalPart.cs#L83-L103) and freezing can trigger this response. The trace fits the player's account of thermal shock. A single screenshot cannot identify the responsible event or establish a lasting vulnerability to other damage. D learned something useful from a partial success. The original plan to exploit steam was still open.
+
+That uncertainty led to another experiment almost immediately. Would a blunt impact finish the cracked ice? At 5633 the log records the thrown cudgel hitting the wight for 3 and a subsequent missed attack from the wight. No shatter. The material handler applies immediate damage without leaving a cracked status. I would keep that opportunity for a follow-up test.
+
+D then used Jet Blast and Ground Surge. At 5655 the wight had 4 HP. D cast Kindle (5658). The log showed a sear for 3, a death credited to “something” and a crack under stress. XP remained at 221. This was a direct attack at a distance, a different question about credit from the earlier campfire.
+
+At 5663, two walking steps later, D asked about the same square (43,14). The selection still listed the ice wight and the floor. This made removal and loot as important to investigate as the missing credit. At 5679 D ate the charred meal.

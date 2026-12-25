@@ -275,3 +275,17 @@ At [a554b29ee](https://github.com/stevenrichter16/caves_of_ooo/commit/a554b29ee6
 **Scope.** That last check uses a real Sill job and a local warden. D recruited a guard outside town. Ownership of the offer is a separate question. D did not need to press R to demonstrate the incorrect message. The destructive consequence was tested in isolation.
 
 All **259 distinct cases in nine fixtures** passed, exit 0. All 127 changed Assets matched. XML SHA-256 `e952f6e4655830608a95d2183047271462ed3690a2eb9ecbc26b05c2a5419bae`. Test runs here overlap earlier runs and must not be summed as independent cases.
+
+### Two offices · [9b2ee4162](https://github.com/stevenrichter16/caves_of_ooo/commit/9b2ee4162fdf6f65f989e2a490ccd719476e7417)
+
+A merchant camp generates a warden with trade goods and no posting in Sill or Slip. Three added cases failed before the change. In both towns this guard acquired the marker for the resident's work. In a reconstruction of an accepted job the visitor also handled its status. Separately, a resident recruited in Sill could offer the oil repair away from town. The two negative checks for completed stages let a missing site qualify. A fourth test reproduced that invitation with both items in the traveler's pack.
+
+Only *The Watch Lantern* and *East of the Well* now require a local posting. We checked the marker, Chat, accepting, refusing, payment and reporting. Trade remains available to the visitor. The oil choice needs an active local lantern in one of its two repairable states. Take a real local warden away and bring them home and the job still works. We gave older work the visitor's ID and brought both items to the resident. One ward oil spent, recipe retained, one payout. D later did this in actual play on the earlier build, including finding the second person without direction.
+
+All **448 distinct cases in 17 fixtures** passed, exit 0. All 132 changed Assets matched. XML SHA-256 `94383ed250c1c113e6d8baf4b10b98972c5c84bbacdecced0937aff226e73c10`. Four existing tests now give their simulated local wardens a town. The check of all four stages supplies a real active site. The original assertions still apply.
+
+### When only one warden survives · [b346b798e](https://github.com/stevenrichter16/caves_of_ooo/commit/b346b798e47108d5c14e531108958b9b7853ffc2)
+
+We removed the original visiting guard while leaving an eligible resident in town. Before this change R could discard both the Sill and Slip jobs as lost. The earlier check protected work for a particular living person. These two jobs can be handed to someone else holding the post. The ledger now asks if an eligible living warden can return to that office, with the same loaded-home prerequisite. It retains who offered the work. A living visitor and another village's warden cannot keep an otherwise impossible job open. A local recruit on the road can come home. A successor can take over. With nobody left, the journal describes a vacant post and R works once. This is a controlled test. Both guards were alive in D's encounter.
+
+All **472 distinct cases in 19 fixtures** passed, exit 0. All 132 changed Assets matched. XML SHA-256 `e5af393904300a0690bcb6cc3746595f53171859e992875947d7998b7b1bbac6`.
