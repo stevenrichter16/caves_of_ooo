@@ -125,7 +125,7 @@ namespace CavesOfOoo.Tests
             Assert.False(PeatArt(paint.GroundAt(X,Y)));
         }
 
-        [TestCase("Overworld.12.3.0")] // Lampwell, outside the supported Sodden sites
+        [TestCase("Overworld.12.3.0")]
         [TestCase("Overworld.16.8.1")]
         public void WildBanksLeaveNamedSitesAndOtherLevelsAlone(string id)
         {
@@ -133,6 +133,18 @@ namespace CavesOfOoo.Tests
             Add("Grass");Add("Reeds");
             using var paint=new Paint(world,zone);
             paint.Step();
+            if (id == "Overworld.12.3.0")
+            {
+                // Lampwell now has its own field grass on the shared sheet.
+                // It still must not be painted as a wild Sodden bank.
+                Assert.False(FlatPixelSoddenTravelCatalog.IsSupportedZone(zone));
+                Assert.That(MarshFrame(paint.GroundAt(X,Y)),
+                    Is.InRange(MarshIndex("Pasture"), MarshIndex("Headland") - 1));
+                Assert.False(PeatArt(paint.At(X,Y)));
+                manager.WorldMap.GetPOI(12,3).Profile = "unrelated";
+                paint.Renderer.MarkDirty();
+                paint.Step();
+            }
             Assert.False(PeatArt(paint.GroundAt(X,Y)));
             Assert.False(PeatArt(paint.At(X,Y)));
         }
