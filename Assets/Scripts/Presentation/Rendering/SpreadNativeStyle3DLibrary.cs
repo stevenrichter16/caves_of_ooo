@@ -32,6 +32,13 @@ namespace CavesOfOoo.Rendering
   public Entry ForOwner(Zone zone,SpawnRing3DRecipe recipe)
   {
    var owner=recipe.Owner;
+   if(owner?.BlueprintName=="FieldSatchel")
+   {
+    if(recipe.ModelId!="ring-sack"||recipe.Failure!=null||recipe.ComponentId!=null
+      ||!recipe.Transient||recipe.Batched||recipe.QuarterTurns!=0)return null;
+    var floor=SpreadPortableWorldRecipes.SatchelOnFloor(zone,owner);
+    return floor!=null&&recipe.Position==Village3DProjection.CellCentre(floor.X,floor.Y)?Find(recipe.ModelId):null;
+   }
    if(!SpreadPresentationScope.IsActive(zone)||owner==null||recipe.Failure!=null||recipe.ModelId==null||recipe.Transient
      ||owner.HasTag("Creature")||owner.HasTag("Player")||owner.HasTag("Item")||owner.HasPart<BrainPart>())return null;
    var cell=zone.GetEntityCell(owner);var render=owner.GetPart<RenderPart>();var physics=owner.GetPart<PhysicsPart>();
