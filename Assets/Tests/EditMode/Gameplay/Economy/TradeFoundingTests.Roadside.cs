@@ -1,6 +1,10 @@
+using System.IO;
 using System.Linq;
 using CavesOfOoo.Core;
+using CavesOfOoo.Data;
+using CavesOfOoo.Storylets;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace CavesOfOoo.Tests
 {
@@ -60,6 +64,113 @@ namespace CavesOfOoo.Tests
             }
             Assert.Fail("Found no permitted place beside the generated journey.");
             return null;
+        }
+
+        [Test]
+        public void SillsRoadSupperIsOptionalAndRecordsOnlyAnOfferThePlayerReallyMade()
+        {
+            const string quest = "SillRoadSupper";
+            Open(64);
+            var old = StoryletPart.Current;
+            var previous = StoryletPart.LocalPlayer;
+            var cards = new StoryletPart();
+            world.AddPart(cards);
+            StoryletPart.Current = cards;
+            StoryletPart.LocalPlayer = player;
+            var food = scope.Factory.CreateEntity("DriedMeat");
+            Assert.True(player.GetPart<InventoryPart>().AddObject(food));
+            var story = File.ReadAllText(Path.Combine(Application.dataPath,
+                "Resources/Content/Data/Storylets/SillRoadSupper.json"));
+            var saved = StoryletRegistry.GetAll();
+
+            void Talk()
+            {
+                Meet(service.Home);
+                Assert.True(ConversationManager.StartConversation(service.Home, player));
+                Assert.AreEqual("Shop_Provisioner", ConversationManager.CurrentConversation.ID);
+                Assert.AreEqual("What sells best?", ConversationManager.VisibleChoices[0].Text);
+                Assert.True(ConversationManager.VisibleChoices.Any(c => c.Text.Contains("lamp oil")));
+                Assert.True(ConversationManager.VisibleChoices.Any(c => c.Text == "[Let's trade.]"));
+            }
+            void Choose(string next)
+            {
+                int index = ConversationManager.VisibleChoices.ToList().FindIndex(c => c.Target == next);
+                Assert.GreaterOrEqual(index, 0, "Missing " + next + " from " + ConversationManager.CurrentNode.ID);
+                Assert.True(ConversationManager.SelectChoice(index));
+                Assert.AreEqual(next, ConversationManager.CurrentNode.ID);
+            }
+            try
+            {
+                StoryletRegistry.Reset();
+                StoryletRegistry.LoadFromJson(story);
+                ConversationLoader.LoadFromJson(File.ReadAllText(Path.Combine(Application.dataPath,
+                    "Resources/Content/Conversations/Shopkeepers.json")));
+                Talk();
+                Choose("RoadSupper");
+                Choose("SupperBox");
+                Assert.That(ConversationManager.CurrentText, Does.Contain("camp box").And.Contain("dried meat"));
+                Choose("Spar");
+                Assert.That(ConversationManager.CurrentText, Does.Contain("guard frame").And.Contain("assign").And.Contain("far side"));
+                Assert.IsNull(cards.GetClosure(quest), "Just hearing about the camp is free of obligations.");
+                Choose("SupperBox");
+                Choose("TheNextPorter");
+                Assert.True(cards.IsQuestActive(quest));
+                Assert.AreEqual(service.Home.ID, cards.GetClosure(quest).GiverId);
+                Choose("NoTakers");
+                Choose("TheNextPorter");
+                Choose("SupperReleased");
+                Assert.False(cards.IsQuestActive(quest));
+                Assert.AreEqual(ClosureState.Refused, cards.GetClosure(quest).State);
+                Choose("Start");
+                Choose("RoadSupper");
+                Choose("SupperBox");
+                Choose("TheNextPorter");
+                ConversationManager.EndConversation();
+                cards.OnTickEnd(null);
+                Assert.True(cards.IsQuestActive(quest), "Possession alone cannot count as offering food.");
+                Talk();
+                Choose("TheNextPorter");
+                ConversationManager.EndConversation();
+
+                var box = RoadBox(service.Worker.GetPart<JourneyPart>());
+                Assert.True(InventorySystem.PutInContainer(player, box, food));
+                string id = box.ID;
+                RoadsideTests.Post(player, box, "Meal", 1);
+                RoadsideTests.Post(player, box, "Meal", -1);
+                cards.OnTickEnd(null);
+                Assert.True(cards.IsQuestActive(quest));
+                Reload();
+                StoryletPart.LocalPlayer = player;
+                StoryletPart.Current = cards = world.GetPart<StoryletPart>();
+                Assert.True(cards.IsQuestActive(quest));
+                box = map.ActiveZone.GetReadOnlyEntities().Single(e => e.ID == id);
+                var visitor = service.Worker.GetPart<RoadsideVisitorPart>();
+                int meals = visitor.Purchases;
+                RoadsideTests.Post(player, box, "Meal", 0);
+                Assert.True(cards.IsQuestCompleted(quest));
+                Assert.AreEqual(meals, visitor.Purchases);
+                Assert.AreSame(player, box.GetPart<RoadsideOfferPart>().Host);
+                Assert.True(string.IsNullOrEmpty(box.GetProperty("RoadsideReceipt")));
+                RoadsideTests.Post(player, box, "Meal", -1);
+                Reload();
+                StoryletPart.LocalPlayer = player;
+                StoryletPart.Current = cards = world.GetPart<StoryletPart>();
+                Assert.True(cards.IsQuestCompleted(quest));
+                Talk();
+                Assert.False(ConversationManager.VisibleChoices.Any(c => c.Target == "RoadSupper"));
+                Choose("PassItOn");
+                Choose("Spar");
+                Assert.False(ConversationManager.VisibleChoices.Any(c => c.Target == "TheNextPorter" || c.Target == "SupperBox"));
+            }
+            finally
+            {
+                ConversationManager.EndConversation();
+                ConversationLoader.Reset();
+                StoryletRegistry.Reset();
+                foreach (var entry in saved) StoryletRegistry.Register(entry);
+                StoryletPart.Current = old;
+                StoryletPart.LocalPlayer = previous;
+            }
         }
 
         [TestCase(2, false)]

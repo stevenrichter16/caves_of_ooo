@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using CavesOfOoo.Core;
 using CavesOfOoo.Core.Inventory;
+using CavesOfOoo.Storylets;
 using NUnit.Framework;
 
 namespace CavesOfOoo.Tests
@@ -109,6 +110,65 @@ namespace CavesOfOoo.Tests
         }
 
         RoadsideOfferPart Grant(string key) => box.Parts.OfType<RoadsideOfferPart>().Single(x => x.Service == key);
+
+        [Test]
+        public void AFreeMealMustCommitForTheCurrentPlayerWhileTheFavorIsOpen()
+        {
+            const string quest = "SillRoadSupper";
+            Begin();
+            var cards = new StoryletPart();
+            var previous = StoryletPart.LocalPlayer;
+            var old = StoryletPart.Current;
+            var saved = StoryletRegistry.GetAll();
+            try
+            {
+                StoryletRegistry.Reset();
+                StoryletRegistry.LoadFromJson(UnityEngine.Resources.Load<UnityEngine.TextAsset>(
+                    "Content/Data/Storylets/SillRoadSupper").text);
+                StoryletPart.Current = cards;
+                StoryletPart.LocalPlayer = Player;
+                Supply("DriedMeat", 2);
+                Post(Player, box, "Meal", 0);
+                Assert.IsNull(cards.GetClosure(quest));
+                cards.StartQuest(new QuestState { QuestId = quest });
+                cards.OnTickEnd(null);
+                Assert.True(cards.IsQuestActive(quest));
+                Post(Player, box, "Meal", -1);
+                Supply("Waterskin", 2);
+                Post(Player, box, "Water", 0);
+                Assert.True(cards.IsQuestActive(quest));
+                StoryletPart.LocalPlayer = Worker;
+                Post(Player, box, "Meal", 0);
+                Assert.True(cards.IsQuestActive(quest));
+                Post(Player, box, "Meal", -1);
+                StoryletPart.LocalPlayer = Player;
+                var stale = WorldInteractionSystem.GatherCellActions(box, Zone.GetEntityCell(box), Player)
+                    .Single(a => a.Command?.StartsWith($"Roadside|{box.ID}|Meal|offer|0|", StringComparison.Ordinal) == true);
+                var container = box.GetPart<ContainerPart>();
+                var serving = container.Contents.Single(i => i.BlueprintName == "DriedMeat");
+                Assert.True(container.RemoveItem(serving));
+                Assert.False(InventorySystem.PerformAction(Player, stale.Via ?? box, stale.Command, Zone));
+                Assert.True(cards.IsQuestActive(quest));
+                Assert.True(container.AddItem(serving));
+                Post(Player, box, "Meal", 0);
+                Assert.True(cards.IsQuestCompleted(quest));
+                Assert.True(string.IsNullOrEmpty(box.GetProperty("RoadsideReceipt")));
+                Assert.AreEqual(2, BarterDeal.Units(serving));
+                Worker.GetStat("Hitpoints").BaseValue = 10;
+                Away();
+                TurnManager.Active.AdvanceClock(10);
+                Assert.AreEqual(1, Visitor.Purchases);
+                Assert.AreEqual(1, BarterDeal.Units(serving));
+                Assert.False(string.IsNullOrEmpty(box.GetProperty("RoadsideReceipt")));
+            }
+            finally
+            {
+                StoryletRegistry.Reset();
+                foreach (var entry in saved) StoryletRegistry.Register(entry);
+                StoryletPart.Current = old;
+                StoryletPart.LocalPlayer = previous;
+            }
+        }
 
         [TestCase(1, 0)]
         [TestCase(2, 0)]

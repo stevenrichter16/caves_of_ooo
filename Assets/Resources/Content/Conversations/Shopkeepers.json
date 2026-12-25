@@ -93,7 +93,97 @@
               "Target": "LampOil",
               "Predicates": [{ "Key": "IfPlayerInZone", "Value": "Overworld.10.10.0" }]
             },
+            {
+              "Text": "Where can I get supper out on the road?",
+              "Target": "RoadSupper",
+              "Predicates": [
+                { "Key": "IfPlayerInZone", "Value": "Overworld.10.10.0" },
+                { "Key": "IfQuestNotStarted", "Value": "SillRoadSupper" }
+              ]
+            },
+            {
+              "Text": "About that meal for a hurt porter...",
+              "Target": "TheNextPorter",
+              "Predicates": [
+                { "Key": "IfPlayerInZone", "Value": "Overworld.10.10.0" },
+                { "Key": "IfQuestActive", "Value": "SillRoadSupper" }
+              ]
+            },
+            {
+              "Text": "I offered a meal the way you told me.",
+              "Target": "PassItOn",
+              "Predicates": [
+                { "Key": "IfPlayerInZone", "Value": "Overworld.10.10.0" },
+                { "Key": "IfQuestCompleted", "Value": "SillRoadSupper" }
+              ]
+            },
             { "Text": "Just passing.", "Target": "End" }
+          ]
+        },
+        {
+          "ID": "RoadSupper",
+          "Text": "I used to carry oil to Quillhold. Tore my leg coming home once. Bought supper for a dram, three hills from the nearest shop.",
+          "Choices": [
+            { "Text": "Who sold it to you?", "Target": "SupperBox" },
+            { "Text": "I’ll pack my own.", "Target": "Start" }
+          ]
+        },
+        {
+          "ID": "SupperBox",
+          "Text": "Never saw their face. Somebody had set a camp box beside the path and offered a meal for a hurt porter. One strip of dried meat got me over those three hills.",
+          "Choices": [
+            { "Text": "How do you keep snakes out of a box like that?", "Target": "Spar" },
+            {
+              "Text": "[Accept] I’ll offer the next hurt porter a meal for free.",
+              "Target": "TheNextPorter",
+              "Predicates": [{ "Key": "IfQuestNotStarted", "Value": "SillRoadSupper" }],
+              "Actions": [{ "Key": "StartQuest", "Value": "SillRoadSupper" }]
+            },
+            { "Text": "What else do you sell?", "Target": "Start" }
+          ]
+        },
+        {
+          "ID": "Spar",
+          "Text": "In Stump Basin I set a guard frame by my camp box. Went to the box to assign it. Good thing I checked the swing first. The spar couldn’t reach the far side.",
+          "Choices": [
+            { "Text": "And the meal?", "Target": "SupperBox", "Predicates": [{ "Key": "IfQuestNotStarted", "Value": "SillRoadSupper" }] },
+            { "Text": "Back to that favor.", "Target": "TheNextPorter", "Predicates": [{ "Key": "IfQuestActive", "Value": "SillRoadSupper" }] },
+            { "Text": "What else do you carry?", "Target": "Start" }
+          ]
+        },
+        {
+          "ID": "TheNextPorter",
+          "Text": "Watch where the porters walk. They won’t go looking for supper on a bad leg. Set down a camp box, put some dried meat inside and offer it from the box.",
+          "Choices": [
+            { "Text": "What about snakes?", "Target": "Spar" },
+            { "Text": "And if no one comes?", "Target": "NoTakers" },
+            {
+              "Text": "[Withdraw] I can’t promise that meal after all.",
+              "Target": "SupperReleased",
+              "Predicates": [{ "Key": "IfQuestActive", "Value": "SillRoadSupper" }],
+              "Actions": [{ "Key": "RefuseQuest", "Value": "SillRoadSupper" }]
+            },
+            { "Text": "I’ll be on my way.", "Target": "End" }
+          ]
+        },
+        {
+          "ID": "NoTakers",
+          "Text": "Give it two days. Check the box when you pass. If the offer runs out, the meat’s still yours.",
+          "Choices": [
+            { "Text": "I’ll keep that in mind.", "Target": "TheNextPorter" }
+          ]
+        },
+        {
+          "ID": "SupperReleased",
+          "Text": "You’ve got your own miles to walk. Mind you take something for the road.",
+          "Choices": [{ "Text": "What have you got?", "Target": "Start" }]
+        },
+        {
+          "ID": "PassItOn",
+          "Text": "The provisioner rubs an old scar below the knee. “I never got to thank the one who left mine. Can I thank you instead?”",
+          "Choices": [
+            { "Text": "How do you keep snakes off your supplies?", "Target": "Spar" },
+            { "Text": "That’ll do nicely.", "Target": "Start" }
           ]
         },
         {

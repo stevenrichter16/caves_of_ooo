@@ -1,0 +1,30 @@
+{
+  "Storylets": [
+    {
+      "ID": "SillRoadSupper",
+      "OneShot": false,
+      "Tracked": true,
+      "Triggers": [],
+      "Effects": [],
+      "Quest": {
+        "Name": "Three Hills on One Leg",
+        "Accomplishment": "You offered a free meal from your camp box, remembering the porter who limped home to Sill.",
+        "Stages": [
+          {
+            "ID": "supper",
+            "Triggers": [],
+            "OnEnter": [],
+            "Objectives": [
+              {
+                "ID": "offer",
+                "Text": "Offer a free roadside meal from a camp box you’ve set down. Try a path porters use.",
+                "Triggers": [{ "Key": "IfFact", "Value": "SillRoadSupperManualAdvance:>=:1" }],
+                "OnEnter": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

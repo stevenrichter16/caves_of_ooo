@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using CavesOfOoo.Core.Inventory;
+using CavesOfOoo.Storylets;
 
 namespace CavesOfOoo.Core
 {
@@ -187,6 +188,16 @@ namespace CavesOfOoo.Core
                                 Issued = WorldClock.CurrentTick, Until = WorldClock.CurrentTick + WorldClock.DayLengthTicks * 2
                             };
                             tx.ApplyAtCommit(() => box.AddPart(grant), () => box.RemovePart(grant));
+                            // A promise to offer supper ends with a real posting. Only a
+                            // later visitor transaction can record a meal actually eaten.
+                            if (service is RoadMeal && fee == 0)
+                                tx.AfterCommit(() =>
+                                {
+                                    const string quest = "SillRoadSupper";
+                                    if (grant.ParentEntity == box && host == StoryletPart.LocalPlayer
+                                        && StoryletPart.Current?.IsQuestActive(quest) == true)
+                                        StoryletPart.Current.FinishObjective(quest, "offer", host);
+                                });
                             return true;
                         }
                     };
