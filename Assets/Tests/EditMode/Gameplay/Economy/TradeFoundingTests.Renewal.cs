@@ -413,6 +413,29 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [Test]
+        public void ExamineSeparatesARefillFromTheFuelLeftAfterLunch()
+        {
+            Open(64, true, 3, true, renewable: true);
+            string Read(bool full)
+            {
+                var kitchen = world.GetPart<FieldKitchenPart>();
+                var order = kitchen.Cook.GetPart<FieldEquipmentOrderPart>();
+                return order.DescribeState(new DescribeContext { Owner = kitchen.Cook, Full = full });
+            }
+            Assert.That(Read(true), Does.Contain("lamp oil").And.Contain("merchant"));
+            Assert.That(Read(false), Does.Not.Contain("lamp oil"));
+            Assert.That(Read(true), Does.Not.Contain("roast"));
+            clock.AdvanceClock(RenewalDay * 2 + 100);
+            var k = world.GetPart<FieldKitchenPart>();
+            var paid = k.Counter.Parts.OfType<PaidCounterWorkPart>().Single(p => p.Use == k.Heating);
+            Assert.AreEqual(1, paid.Completed, WorkStatus());
+            Assert.AreEqual(1, k.Roasts, WorkStatus());
+            Reload();
+            Assert.That(Read(true), Does.Contain("Torch fuel 0/").And.Contain("1 refill").And.Contain("1 roast"));
+            Assert.That(Read(false), Does.Not.Contain("roast"));
+        }
+
         [TestCase("equipment")]
         [TestCase("intake")]
         [TestCase("seller")]

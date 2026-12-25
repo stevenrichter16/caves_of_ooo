@@ -20,7 +20,24 @@ namespace CavesOfOoo.Core
             var cases = pack.Objects.Where(item => Owned(item) && item.HasPart<RepairablePart>()).ToArray();
             int repaired = cases.Count(item => !item.GetPart<ContainerPart>().IsLocked);
             int fuel = (int)pack.Objects.Where(Owned).Sum(item => item.GetPart<FuelPart>()?.FuelMass ?? 0);
-            return $"Field cases open {repaired}/{CaseCount}. Torch fuel {fuel}/{Measures * TorchRefuelPart.FuelPerMeasure}.";
+            string stock = $"Field cases open {repaired}/{CaseCount}. Torch fuel {fuel}/{Measures * TorchRefuelPart.FuelPerMeasure}.";
+            if (!context.Full || Measures == 0 || TurnManager.World is not { } world) return stock;
+
+            // A full day's work can leave an empty torch. Keep the contents
+            // separate from the history of this buyer's paid refills and meals.
+            var visit = world.Parts.OfType<EquipmentAppointmentPart>()
+                .FirstOrDefault(v => v.Customer == ParentEntity && v.Kind == FieldWorkKind.Refill);
+            if (visit?.Merchant is not { } merchant || ShopSupplyPart.Find(merchant, visit.Use)?.Goods != "LampOil"
+                || merchant.Parts.OfType<PaidCounterWorkPart>()
+                    .FirstOrDefault(j => j.Customer == ParentEntity && j.Use == visit.Use) is not { } job) return stock;
+            if (visit.NextTick >= 0) stock += " The merchant refills torches with lamp oil.";
+            if (job.Completed == 0) return stock;
+            stock += job.Completed == 1 ? " Bought 1 refill." : $" Bought {job.Completed} refills.";
+            var kitchen = world.Parts.OfType<FieldKitchenPart>()
+                .FirstOrDefault(k => k.Cook == ParentEntity && k.Counter == merchant && k.Heating == visit.Use);
+            if (kitchen is { Roasts: > 0 })
+                stock += kitchen.Roasts == 1 ? " Cooked 1 roast." : $" Cooked {kitchen.Roasts} roasts.";
+            return stock;
         }
 
         internal static Entity Prepare(EntityFactory factory, int cases, int measures, int purse)
