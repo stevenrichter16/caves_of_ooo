@@ -54,6 +54,41 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        // Docs/SYSTEMIC-DEPTH.md §S18: the town's makers are people, so losing one is news at the counter.
+        [Test] public void SillKeeperSaysWhenTheirMakersAreGone()
+        {
+            Open(64, true, 50, true, renewable: true);
+            var keeper = Supply.Buyer;
+            var press = keeper.GetPart<LocalSupplyPart>();
+            Meet(keeper);
+            string Ask(string node) => MerchantStockService.ShopReply(keeper, player, player.SpatialZone, "Shop_Provisioner", node);
+            string meat = Ask("Start"), oil = Ask("LampOil");
+            Assert.NotNull(meat); Assert.NotNull(oil);
+            StringAssert.DoesNotContain("lost", meat); StringAssert.DoesNotContain("lost", oil);
+
+            CombatSystem.HandleDeath(press.Worker, null, press.Worker.SpatialZone);
+            StringAssert.Contains("lost our strainer", Ask("LampOil"));
+            Assert.AreEqual(meat, Ask("Start"), "the curer is still at work");
+
+            CombatSystem.HandleDeath(Supply.Seller, null, Supply.Seller.SpatialZone);
+            int held = CommercialStock.Read(keeper, "DriedMeat").Uncommitted;
+            StringAssert.Contains("lost the curer", Ask("Start"));
+            Assert.AreEqual(held, CommercialStock.Read(keeper, "DriedMeat").Uncommitted, "asking changes nothing");
+        }
+
+        [Test] public void AMeatRequestSaysTheCurerIsGoneOnlyWhenTheyAre()
+        {
+            Open(64, true, 50, true, renewable: true);
+            Supply.Price = 8;
+            AtRabbitGate(); Meet(Supply.Buyer);
+            var board = Supply.Buyer.GetPart<MarketRequestPart>();
+            string Offer() => board.DriedMeatGreeting(player, player.SpatialZone);
+            StringAssert.Contains("8 drams", Offer()); StringAssert.DoesNotContain("lost", Offer());
+            CombatSystem.HandleDeath(Supply.Seller, null, Supply.Seller.SpatialZone);
+            StringAssert.Contains("lost the curer", Offer()); StringAssert.Contains("8 drams", Offer());
+            StringAssert.DoesNotContain("rabbit", Offer());
+        }
+
         [TestCase(0, "covers tonight"), TestCase(-1, "One short"), TestCase(-2, null)]
         public void SillKeeperReadsTheDuskShelfBothWays(int difference, string line)
         {

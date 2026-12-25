@@ -784,8 +784,11 @@ namespace CavesOfOoo.Core
                 if (board?.ParentEntity == merchant && board.DriedMeatGreeting(actor, zone) is string line) return line;
                 int count = stock.Uncommitted;
                 if (board?.ParentEntity == merchant && board.EveningCount(count) is string countLine) return countLine;
-                if (count == 0) return "No dried meat to spare today. Have you any to sell?";
+                bool lost = board?.ParentEntity == merchant && board.CurerLost();
+                if (count == 0) return lost ? "We lost the curer, and the dried meat went with them. Have you any to sell?"
+                    : "No dried meat to spare today. Have you any to sell?";
                 string servings = count == 1 ? "one serving" : count + " servings";
+                if (lost) return $"We lost the curer. I’ve got {servings} of dried meat unclaimed, and nobody here to hang more.";
                 return $"I count by suppers. I’ve got {servings} of dried meat unclaimed. How far are you going?";
             }
             if (conversation != "Shop_Weaponsmith" || merchant.BlueprintName != "Weaponsmith"
@@ -809,7 +812,10 @@ namespace CavesOfOoo.Core
             if (stock.Ordinary > count || merchant.GetPart<InventoryPart>().Objects.Any(i =>
                 i?.BlueprintName == "LampOil" && CommercialLotPart.Held(i)))
                 shelf += " I keep the freight apart.";
-            string source = merchant.GetPart<LocalSupplyPart>()?.ReedfrogShift() != null
+            var press = merchant.GetPart<LocalSupplyPart>();
+            string source = press is { Goods: "LampOil", Worker: { } strainer } && !LocalGatheringClaims.Alive(strainer)
+                ? "We lost our strainer. Nobody’s left to work the press."
+                : press?.ReedfrogShift() != null
                 ? "At Dusk, watch for our strainer walking to the reedfrog pen. If we’re short, we may press at the end of Dark."
                 : "Bottles change hands. I can’t swear who pressed each one.";
             return shelf + "\n" + source + "\nQuillhold’s east and a little north. Ask the scribe if the copy lamps need three measures.";

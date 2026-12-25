@@ -156,6 +156,11 @@ namespace CavesOfOoo.Core
                 && LocalLabor.AtStation(worker, shift.Workplace) && LocalLabor.Ready(worker, shift.Source, now) ? shift : null;
         }
 
+        /// <summary>The town's own curer is dead, so nobody here makes what this shelf sells.
+        /// The seller is a person and is never replaced (Docs/SYSTEMIC-DEPTH.md §S18).</summary>
+        internal bool CurerLost() => Goods == "DriedMeat" && TurnManager.World != null
+            && LocalMarket()?.Seller is { } curer && !LocalGatheringClaims.Alive(curer);
+
         // Only the ordinary schedule is known before the evening count. No bid
         // is promised and no reader posts one or retains a transaction.
         internal string EveningCount(int count)
@@ -185,7 +190,7 @@ namespace CavesOfOoo.Core
                 : ProviderID != actor.ID || WorkEscrowPart.Find(ParentEntity, RequestID)?.Amount != Price) return null;
 
             string band = WorldClock.BandName(WorldClock.GetBand(Due - 1), 0);
-            string offer = ProviderID == null ? $"I’ll pay {Price} drams for a strip of dried meat before {band} ends."
+            string offer = ProviderID == null ? (CurerLost() ? "We lost the curer. " : "") + $"I’ll pay {Price} drams for a strip of dried meat before {band} ends."
                 : $"Your name’s down. Bring the dried meat before {band} ends for {Price} drams.";
             return OneShortBeforeGathering(market, false)
                 ? $"{offer} Get it here before the curer takes the third rabbit and we can leave it be."

@@ -98,7 +98,7 @@ was not run. Two interface files have never been compiled. **Please treat this a
 1. Say why something can't be done, wherever a sensible attempt is refused or missing. *Lighting is done, §S16.*
 2. Let prices and shelves follow real stock.
 3. Join the remaining body and ground rules, including crops.
-4. Close the loop on consequences: lost workers, spared animals, finished repairs.
+4. Close the loop on consequences: lost workers, spared animals, finished repairs. *Done at Sill, §S13 and §S18.*
 5. Make resting a choice, with a place, a cost or an interruption.
 6. Bring one combination within reach of a new character's first hour.
 7. Make reputation depend on what was seen, for killing and theft alike.
