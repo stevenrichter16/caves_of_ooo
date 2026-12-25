@@ -920,6 +920,44 @@ namespace CavesOfOoo.Tests
 
         // ════════════════ Gantry ════════════════
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void GantryPostsOneReadableCopyBesideBothDirectionsOfTraffic(bool noOtherSpot)
+        {
+            var prior = TurnManager.World;
+            try
+            {
+                var zone = Place(GantryZone, "GantryRegistrar");
+                var roads = new EstablishedRoadPart();
+                TurnManager.World = new Entity { ID = "road" };
+                TurnManager.World.AddPart(roads);
+                TravelPoint P(int x, int y) => new TravelPoint(GantryZone, x, y);
+                var there = new[] { P(39,12), P(40,12), P(41,12) };
+                var back = new[] { P(41,12), P(41,11), P(40,11), P(39,11), P(39,12) };
+                Assert.True(roads.Add(new EstablishedRoad("traffic", 64, WalkPlan.PolicyVersion, there, back)));
+                if (noOtherSpot)
+                    for (int x = 2; x < Zone.Width - 2; x++)
+                        for (int y = 2; y < Zone.Height - 2; y++)
+                            if (x != 40 || y != 12) zone.GenReservedCells.Add((x,y));
+
+                Assert.IsNull(ConcernConversation.Accept(Who(zone, "GantryRegistrar"), player, "gantry.manifest"));
+                ConcernWorld.OnZoneEntered(player, zone);
+                var page = zone.GetAllEntities().Single(e => e.BlueprintName == "GantryManifestCopy");
+                var at = zone.GetEntityCell(page);
+                if (noOtherSpot) Assert.AreEqual((40,12), (at.X, at.Y));
+                else
+                {
+                    Assert.False(there.Contains(P(at.X,at.Y)) || back.Contains(P(at.X,at.Y)));
+                    Assert.AreEqual(1, AIHelpers.ChebyshevDistance(at.X,at.Y,40,12));
+                }
+                ConcernWorld.OnZoneEntered(player, zone);
+                Assert.AreSame(page, zone.GetAllEntities().Single(e => e.BlueprintName == "GantryManifestCopy"));
+                Assert.AreSame(at, zone.GetEntityCell(page));
+                ReadPlaced(zone, "gantry-manifest");
+            }
+            finally { TurnManager.World = prior; }
+        }
+
         [Test] public void BackingTheRegistrarAndSigningTheExchangeLeaveDifferentGantrys()
         {
             var gantry = Place(GantryZone, "GantryRegistrar", "Merchant"); var registrar = Who(gantry, "GantryRegistrar");
