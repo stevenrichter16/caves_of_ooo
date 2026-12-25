@@ -184,6 +184,47 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void ALongBladeDoesNotHideTheHandAndAnUnarmedPrimaryIsNamed()
+        {
+            var hands = body.GetPartsByType("Hand");
+            var first = hands.Single(h => h.Primary || h.DefaultPrimary);
+            var other = hands.Single(h => h != first);
+            first._DefaultBehavior = NaturalWeaponFactory.Create("DefaultFist");
+            first.FirstSlotForDefaultBehavior = true;
+            var blade = Gear("blade");
+            blade.GetPart<RenderPart>().DisplayName = "frost-quenched willow-hafted serrated steel blade";
+            blade.AddPart(new MeleeWeaponPart());
+            blade.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Willow" });
+            var action = WorldInteractionSystem.GatherActions(follower, leader).Single(a =>
+                a.Command.StartsWith("CompanionEquip|blade|1|" + other.ID + "|", StringComparison.Ordinal));
+            Assert.True(Run(action.Command));
+            Assert.True(Run(CompanionManagementActions.PackCommand));
+            var report = MessageLog.ConsumeAnnouncement();
+            StringAssert.Contains(first.GetDisplayName() + ": fist (main swing)", report);
+            StringAssert.Contains("blade [Willow] (15% to swing)", report);
+            // Even with the last character reserved for a truncation mark, the
+            // narrowest 48-column world menu leaves 40 characters for the choice.
+            StringAssert.Contains(other.GetDisplayName() + " (15% to swing)", action.Display.Substring(0, 40));
+            StringAssert.Contains("blade [Willow]", action.Display);
+        }
+
+        [Test]
+        public void MissingNaturalAttackDoesNotInventAnExtraSwing()
+        {
+            var hands = body.GetPartsByType("Hand");
+            var first = hands.Single(h => h.Primary || h.DefaultPrimary);
+            first._DefaultBehavior = null;
+            var blade = Gear("blade");
+            blade.AddPart(new MeleeWeaponPart());
+            Assert.True(InventorySystem.Equip(follower, blade, hands.Single(h => h != first)));
+            Assert.True(Run(CompanionManagementActions.PackCommand));
+            var report = MessageLog.ConsumeAnnouncement();
+            StringAssert.Contains("blade (main swing)", report);
+            StringAssert.DoesNotContain("fist", report);
+            StringAssert.DoesNotContain("% to swing", report);
+        }
+
+        [Test]
         public void TwoHandedWeaponGetsOneSwingAndOneSupport()
         {
             var weapon = Gear("greatsword");
