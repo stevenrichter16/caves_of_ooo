@@ -152,7 +152,7 @@ namespace CavesOfOoo.Tests
             int index = list.FindIndex(a => a.Display.Contains("Orven's Last Road Supper"));
             Assert.Greater(index, 0);
             var key = ((char[])Get(ui, "_shortcuts"))[index];
-            Assert.That(key, Is.InRange('a', 'z'));
+            Assert.True(key is >= 'a' and <= 'z');
             Press(Letter(key), ui.HandleInput);
             Assert.False(ui.SelectionMade, "A shortcut should show prices before giving anything away.");
             Assert.True(ui.IsOpen);
