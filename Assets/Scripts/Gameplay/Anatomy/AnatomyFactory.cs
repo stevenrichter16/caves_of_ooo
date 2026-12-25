@@ -114,9 +114,10 @@ namespace CavesOfOoo.Core.Anatomy
                 ImpliedPer = 1,
             });
 
-            // Handwear: slot for gloves/gauntlets, separate from Hand (weapons).
+            // One shared pair of gloves. Either hand can keep it in use.
             Register(new BodyPartType("Handwear")
             {
+                RequiresType = "Hand",
                 Contact = true,
                 Plural = true,
                 TargetWeight = 5,
