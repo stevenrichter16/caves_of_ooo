@@ -222,15 +222,16 @@ namespace CavesOfOoo.Core
                 if (existing.Revision != 1) return false;
                 MorrowfastContent.EnsureRegistered();
                 RestoreInteriors(zone);
-                NameTerrain(zone, MorrowfastSceneDefinition.Load());
-                RefreshGuestBed("guest-bed-west", "A separate paid bed with a green cover, blanket and wooden frame.");
-                RefreshGuestBed("guest-bed-east", "The second bed is its own owner; booking or moving one bed does not change the other.");
-                void RefreshGuestBed(string id, string previous)
-                {
-                    var text = FindOwner(zone, id)?.GetPart<ExaminablePart>();
-                    if (text?.Text == previous && MorrowfastSceneDefinition.Load()?.FindOwner(id)?.description is string current)
-                        text.Text = current;
-                }
+                var definition = MorrowfastSceneDefinition.Load();
+                NameTerrain(zone, definition);
+                // Only untouched, still-present props get new prose. Keep custom descriptions and contents.
+                if (definition?.owners != null)
+                    foreach (var spec in definition.owners)
+                    {
+                        if (string.IsNullOrEmpty(spec.legacyDescription) || string.IsNullOrEmpty(spec.description)) continue;
+                        var text = FindOwner(zone, spec.id)?.GetPart<ExaminablePart>();
+                        if (text?.Text == spec.legacyDescription) text.Text = spec.description;
+                    }
                 bool habitatComplete = MorrowfastFaunaPart.EnsureHabitat(zone);
                 DryHemServingPart.Ensure(zone);
                 MorrowfastContent.EnsureSecondBowl(zone);

@@ -437,6 +437,98 @@ namespace CavesOfOoo.Tests
             Assert.IsTrue(Talk("farra-sprig", "report-supper")); Assert.IsTrue(StoryletPart.Current.IsQuestCompleted(MorrowfastQuests.SupperQuestId));
             Assert.IsFalse(Act("guest-stool-south", MorrowfastQuests.MoveStoolCommand, out labor)); Assert.AreEqual(0, labor);
         }
+        [Test]
+        public void ExamineAtMorrowfastShowsWhatTheVisitorCanSeeAcrossTheScene()
+        {
+            string[] productionNotes = { "artwork", "painted gate", "quest value", "blueprint", "free stock",
+                "original visible", "lower shell", "reconstructed", "provisional", "independent original",
+                "bottom cap", "independently extractable", "separately owned", "object owner", "separate exterior",
+                "active state", "fixed drawn", "service authoring", "inventory outcome", "owned heat source",
+                "separately authored", "repeatable harvest", "merchant inventory", "independent contents" };
+            var definitions = MorrowfastSceneDefinition.Load().owners;
+            Assert.AreEqual(71, definitions.Length);
+            var leaked = definitions.Where(spec =>
+            {
+                var text = MorrowfastSceneRuntime.FindOwner(zone, spec.id)?.GetPart<ExaminablePart>()?.GetDescriptionText();
+                return string.IsNullOrWhiteSpace(text) || productionNotes.Any(term =>
+                    text.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0);
+            }).Select(spec => spec.id).ToArray();
+            Assert.IsEmpty(leaked, string.Join(", ", leaked));
+        }
+
+        [Test]
+        public void ExamineAtMorrowfastKeepsTheReserveCordTestSeparateFromLooking()
+        {
+            Assert.True(Talk("north-guard-west", "accept-bell"));
+            var cord = Approach("rope-reserve-coil");
+            Assert.True(WorldInteractionSystem.GatherActions(cord, player).Any(a => a.Command == MorrowfastQuests.InspectCordCommand));
+            string text = cord.GetPart<ExaminablePart>().GetDescriptionText();
+            StringAssert.Contains("watch", text);
+            StringAssert.DoesNotContain("inventory", text);
+            StringAssert.DoesNotContain("clay", text);
+            Assert.AreEqual(0, player.GetIntProperty(MorrowfastQuests.BellDiagnosed));
+            Assert.True(Act("rope-reserve-coil", MorrowfastQuests.InspectCordCommand, out _));
+            Assert.AreEqual(1, player.GetIntProperty(MorrowfastQuests.BellDiagnosed));
+            Assert.True(MorrowfastSceneRuntime.IsPresent(zone, "rope-reserve-coil"));
+        }
+
+        [Test]
+        public void ExamineAtMorrowfastRefreshesOnlyUntouchedDescriptionsOnOldOwners()
+        {
+            var coil = MorrowfastSceneRuntime.FindOwner(zone, "rope-reserve-coil");
+            var work = MorrowfastSceneRuntime.FindOwner(zone, "rope-workbench");
+            var door = MorrowfastSceneRuntime.FindOwner(zone, "ropeshop-door");
+            var barrel = MorrowfastSceneRuntime.FindOwner(zone, "kitchen-produce-barrel-north");
+            var box = barrel.GetPart<ContainerPart>();
+            var before = box.Contents.ToArray();
+            string current = coil.GetPart<ExaminablePart>().Text;
+            var place = zone.GetEntityCell(coil);
+            var old = "A separately owned coil belongs to the common watch supply. Its use or loan needs an actual inventory outcome.";
+            coil.GetPart<ExaminablePart>().Text = old;
+            work.GetPart<ExaminablePart>().Text = "The mender left an unfinished repair.";
+            barrel.GetPart<ExaminablePart>().Text = "One finite produce container. It is not a repeatable harvest source or a duplicate of merchant inventory.";
+            door.GetPart<ExaminablePart>().Text = "Independent original wooden door leaf. Open it to expose the reconstructed threshold.";
+            Assert.True(MorrowfastSceneRuntime.IsDoorOpen(zone, "ropeshop-door"));
+            var missing = MorrowfastSceneRuntime.FindOwner(zone, "kitchen-prep-table");
+            zone.RemoveEntity(missing);
+            for (int pass = 0; pass < 2; pass++)
+            {
+                Assert.True(MorrowfastSceneRuntime.UpgradeCachedZone(zone, factory));
+                Assert.AreNotEqual(old, coil.GetPart<ExaminablePart>().Text);
+                Assert.AreEqual(current, coil.GetPart<ExaminablePart>().Text);
+                Assert.AreSame(place, zone.GetEntityCell(coil));
+                Assert.AreEqual("The mender left an unfinished repair.", work.GetPart<ExaminablePart>().Text);
+                StringAssert.DoesNotContain("merchant inventory", barrel.GetPart<ExaminablePart>().Text);
+                CollectionAssert.AreEqual(before, box.Contents);
+                Assert.True(MorrowfastSceneRuntime.IsDoorOpen(zone, "ropeshop-door"));
+                StringAssert.DoesNotContain("reconstructed", door.GetPart<ExaminablePart>().Text);
+                Assert.Null(MorrowfastSceneRuntime.FindOwner(zone, "kitchen-prep-table"));
+            }
+        }
+
+        [Test]
+        public void ExamineAtMorrowfastUpdatesUneditedTextThroughTheRealSaveReader()
+        {
+            var specs = MorrowfastSceneDefinition.Load().owners.Where(spec => !string.IsNullOrEmpty(spec.legacyDescription)).ToArray();
+            Assert.True(specs.Any(spec => spec.id == "rope-reserve-coil"));
+            foreach (var spec in specs)
+                MorrowfastSceneRuntime.FindOwner(zone, spec.id).GetPart<ExaminablePart>().Text = spec.legacyDescription;
+            var marked = MorrowfastSceneRuntime.FindOwner(zone, "guest-stool-east");
+            marked.GetPart<ExaminablePart>().Text = "Grandmother's place.";
+            var tile = zone.GetEntityCell(marked);
+            int x = tile.X, y = tile.Y;
+            manager.SetActiveZone(zone);
+            var restored = MorrowfastTestWorld.RoundTrip(manager, player, factory).ZoneManager.ActiveZone;
+            foreach (var spec in specs)
+            {
+                var item = MorrowfastSceneRuntime.FindOwner(restored, spec.id);
+                Assert.AreEqual(item.ID == marked.ID ? "Grandmother's place." : spec.description,
+                    item.GetPart<ExaminablePart>().Text, spec.id);
+            }
+            var chair = restored.GetEntityCell(MorrowfastSceneRuntime.FindOwner(restored, "guest-stool-east"));
+            Assert.AreEqual((x, y), (chair.X, chair.Y));
+        }
+
         [TestCase("guest-bed-east")]
         [TestCase("guest-bed-west")]
         public void GuestBedsExplainOneFreeServiceAndKeepPlayerNotes(string id)
@@ -477,12 +569,12 @@ namespace CavesOfOoo.Tests
                 pc.IsVisible = false;
                 Assert.IsFalse(MorrowfastQuests.TryWorldAction(bed, player, zone, MorrowfastQuests.RestCommand, out int hiddenCost));
                 Assert.AreEqual(0, hiddenCost); Assert.AreEqual(before, hp.Value); Assert.AreEqual(start, clock.TickCount);
-                StringAssert.Contains("a hostile creature is nearby", MessageLog.GetRecent(1).Single());
+                StringAssert.Contains("A hostile creature is within 8 cells.", MessageLog.GetRecent(1).Single());
                 StringAssert.DoesNotContain(hostile.GetDisplayName(), MessageLog.GetRecent(1).Single());
                 pc.IsVisible = true;
                 Assert.IsFalse(MorrowfastQuests.TryWorldAction(bed, player, zone, MorrowfastQuests.RestCommand, out int energy));
                 Assert.AreEqual(0, energy); Assert.AreEqual(before, hp.Value); Assert.AreEqual(start, clock.TickCount);
-                StringAssert.Contains(hostile.GetDisplayName() + " is nearby", MessageLog.GetRecent(1).Single());
+                StringAssert.Contains(hostile.GetDisplayName() + " is within 8 cells.", MessageLog.GetRecent(1).Single());
                 zone.RemoveEntity(hostile);
                 Assert.IsTrue(MorrowfastQuests.TryWorldAction(bed, player, zone, MorrowfastQuests.RestCommand, out energy));
                 Assert.AreEqual(0, energy); Assert.AreEqual(start + 60, clock.TickCount);

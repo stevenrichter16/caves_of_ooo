@@ -18,6 +18,8 @@ namespace CavesOfOoo.Core
         [Serializable] public sealed class OwnerSpec
         {
             public string id,name,kind,description,roomId;
+            // Compare with the exact saved text before updating an older prop. Never display this field.
+            public string legacyDescription;
             public int anchorX,anchorY;
             public bool mutable,blocksMovement;
             public CellPoint[] footprint,bridgeSupport;
