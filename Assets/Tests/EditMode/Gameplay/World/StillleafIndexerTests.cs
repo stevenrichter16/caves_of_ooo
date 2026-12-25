@@ -77,6 +77,90 @@ namespace CavesOfOoo.Tests
             }
             return -1;
         }
+        [TestCase(0, "trade")]
+        [TestCase(1, "agree")]
+        [TestCase(1, "leave")]
+        public void AToolDrawingCanTravelAsWordOfMouth(int reply, string exit)
+        {
+            var maker = factory.CreateEntity("Tinker");
+            var curator = factory.CreateEntity("PaleCurator");
+            var oldTrade = ConversationManager.PendingTradePartner;
+            void Talk(Entity person)
+            {
+                ConversationManager.EndConversation();
+                Assert.True(ConversationManager.StartConversation(person, player), person.BlueprintName);
+            }
+            void Ask(string target)
+            {
+                int pick = Choice(target);
+                Assert.GreaterOrEqual(pick, 0, target);
+                Assert.True(ConversationManager.SelectChoice(pick));
+                Assert.AreEqual(target, ConversationManager.CurrentNode.ID);
+            }
+            try
+            {
+                Talk(maker);
+                Assert.Negative(Choice("PaleCuration"));
+                Assert.Negative(Choice("PotAndCoil"));
+                Talk(curator);
+                Assert.Negative(Choice("ToolSketch"));
+                Ask("AboutCuration"); Ask("DiffPalimpsest"); Ask("SeeValue"); Ask("Start");
+                Assert.True(player.Properties.ContainsKey("CurationContact"));
+                Talk(indexer);
+                Assert.Negative(Choice("ToolSketch"), "knowing the archive alone is insufficient");
+                Talk(maker); Ask("PaleCuration");
+                Assert.False(player.Properties.ContainsKey("TinkerWantsCuration"));
+                Assert.True(ConversationManager.SelectChoice(reply));
+                Assert.AreEqual("TinkerExcited", ConversationManager.CurrentNode.ID);
+                if (exit == "trade")
+                {
+                    var choices = ConversationManager.VisibleChoices.ToList();
+                    int pick = choices.FindIndex(c => c.Actions?.Any(a => a.Key == "StartTrade") == true);
+                    Assert.GreaterOrEqual(pick, 0);
+                    ConversationManager.SelectChoice(pick);
+                    Assert.AreSame(maker, ConversationManager.PendingTradePartner);
+                    ConversationManager.PendingTradePartner = null;
+                }
+                else if (exit == "agree") Ask("Start");
+                else ConversationManager.SelectChoice(Choice("End"));
+
+                Assert.True(player.Properties.ContainsKey("TinkerWantsCuration"), "the wish was heard");
+                Talk(maker); Assert.Negative(Choice("PotAndCoil"));
+                var key = Key;
+                int money = TradeSystem.GetDrams(player);
+                var desk = exit == "agree" ? curator : indexer;
+                Talk(desk); Ask("ToolSketch");
+                StringAssert.Contains("iron case", ConversationManager.CurrentText);
+                StringAssert.Contains("Sella", ConversationManager.CurrentText);
+                Talk(desk); Ask("ToolSketch");
+                Talk(maker); Assert.Negative(Choice("PaleCuration"));
+                Ask("PotAndCoil");
+                StringAssert.Contains("brine", ConversationManager.CurrentText);
+                Talk(factory.CreateEntity("Tinker")); Ask("PotAndCoil");
+                Assert.True(Locked); Assert.AreSame(key, Key);
+                Assert.AreEqual(money, TradeSystem.GetDrams(player));
+                Assert.IsEmpty(StoryletPart.Current.GetActiveQuests());
+            }
+            finally { ConversationManager.PendingTradePartner = oldTrade; }
+        }
+
+        [Test]
+        public void AnEarlierPromiseStillOpensTheQuestionAndLeavesTheFileAlone()
+        {
+            KnowTheWords();
+            player.Properties["TinkerWantsCuration"] = "true";
+            Assert.True(ConversationManager.StartConversation(indexer, player));
+            int retrieve = Choice(actionValue: "retrieve");
+            Assert.GreaterOrEqual(retrieve, 0);
+            int drawing = Choice("ToolSketch");
+            Assert.Greater(drawing, retrieve);
+            Assert.True(ConversationManager.SelectChoice(drawing));
+            Assert.True(ConversationManager.SelectChoice(Choice("Start")));
+            Assert.AreEqual(retrieve, Choice(actionValue: "retrieve"));
+            Assert.AreEqual(0, Stage);
+            Assert.True(Locked); Assert.NotNull(Key);
+        }
+
         private bool TakeKey()
         {
             var key = Key; if (key == null) return false;
