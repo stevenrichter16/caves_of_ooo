@@ -258,6 +258,14 @@ C skimmed a crust from a source under a quarry. After treating a pair of boots a
 
 There are two distinct results. The spell affected a surface and the player noticed it. The new source of salt didn't materialize. Before changing any quantities, check which reactions act on the coating, which on stored liquid and what another place already lets a traveler do with a flask of brine.
 
+### Making one flask count
+
+C survived an ambush in the Beating. The right arm was severed (10139). C escaped at 17/52 (10154) and made for Sill. The apothecary there, Brinna, had only 11 of her own 20 HP left. C considered brewing a tonic to help both of them (10243–10248). Instead C bought one from her for 40 drams. Thrown at the traveler's feet, it restored 18 to the traveler and 9 to the vendor (10276). The guest oath held. This was a plan for two beneficiaries before the throw.
+
+The same guest broke a chest on the way east. The keyboard request after talking to the elder included four successive presses of Right. The first three hit the chest and the last moved onto its former square. By the time C got a new view (10359) the books and other supplies had spilled. C checked the seven things on the ground at (42,11) and proposed a public replacement. There was no chance to react to the first hit within that request. This is a particularly vulnerable way to move. A human could see the earlier blow.
+
+C spent the end of the run looking for a warden and trying to make a living with one arm. At 10516 C had the quarry tooth equipped and a left-handed set saved. C ended at Sill at full health with 273 drams. The lamp work, the proposed replacement box and how well a one-armed traveler could get by all remain open.
+
 ## D · Trying unusual means
 
 ### Fire and food
@@ -295,3 +303,17 @@ D paid another two drams (1311), went to tend crops and came back to a finished 
 A sari-snake struck the Gleaners' well steward twice. D cast Calm to stop the attacks (2208–2210). D reported that the warden could still attack. At a second fight in Sill, it was Yevven Mosswick, the well-keeper, who needed help. D cast Calm again (2269). With the warden beside the snake, D wanted to stun it. At 2280 Arc Bolt broke the truce, dealt 3, electrified the snake and cost it its action. Rowan landed another blow. Yevven survived with 10/20 HP (2293). Someone helping an injured stranger can have a reason to break their own truce. No comparison establishes whether either intervention was essential.
 
 D initially thought there was nothing suitable to pour. Later, after finding two healing tonics in the pack, D made a plan to come back and throw one. A new hatchet occupied the interval. At 2492 Yevven was still at 10/20. D chose the ground northeast of the patient before opening the preview. From (38,8) this meant throwing southwest to (37,9). At 2508 both the traveler and Yevven appeared in the preview. At 2509 the log named Yevven, 10 HP restored, two recipients. The traveler was at full health. That is another independent route to the healing splash. Here the first idea was pouring.
+
+### Fire carried in a meal
+
+D's first attempt at cooking with Kindle struck the corpse for zero. A single unit of torch fuel cooked the meat (3070). Could a second pass char the meal? Instead it was still alight in the pack (3086). D proposed using it to carry fire. Fourteen turns later the same two turns of flame remained (3119). D dropped the cooked meat beside a cold campfire fueled with resin on a steam vent. The fire was still cold at 3126 with 5 fuel. One wait later, the coals caught and the cooking option appeared (3130). D recovered the meat with one turn of flame remaining (3143).
+
+The neighboring tree then offered to toast wheat (3155). After the meal, D caught fire. D tried rain, then poured four measures of water underfoot. The traveler was still burning and losing health at 100% wetness, with water left to recover (3168). The hot, charred tree refused the hatchet (3183). An unburned neighbor gave three timbers. Together with a spare this was enough for a box. D had found three jobs for a tree in one encounter and learned that being wet and extinguishing a flame are different operations.
+
+The controlled [reconstruction](Checks.md#could-the-meal-light-the-coals) addresses two alternatives. The vent might have provided the heat, and the display of remaining flame might have been stale.
+
+### A job away from home
+
+D recruited Nerrel Sedgefold at a merchant camp (3245, 3339–3359), tried outfitting him and handed him the loaded box. At Sill D wondered whether the now visible job marker meant a visiting warden could take on local business. Nerrel actually offered the Watch Lantern (3443). D accepted. At 4106 the journal called him gone and offered to renounce his job. Look at 4114 showed him recruited, friendly, two squares east at full health. The game clock was 13163 in both views. D noticed the discrepancy before making a decision about it.
+
+This raises two questions. Can the traveler still return the warden to Sill? Should someone guarding an unrelated camp be able to speak for that town in the first place? A cue to an unintended opportunity can still prompt an intelligent experiment.

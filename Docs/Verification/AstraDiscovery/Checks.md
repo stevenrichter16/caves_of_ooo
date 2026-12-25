@@ -229,3 +229,49 @@ In three first checks the payment and salvage matched the ledger. The examinatio
 At [06d8dc889](https://github.com/stevenrichter16/caves_of_ooo/commit/06d8dc889ef3bf00d78c1a1b0bf085156a0ca690) the tied tray mentions adding ingredients. On interruption the pan keeps an explanation until a new commission. A nearby customer who can see it also gets one log message. We checked a distant customer, a fresh job through completion, current and saved standard prose, alternate text and both ingredient cases. No change to who owns the stock, the delivery time or price.
 
 **Verification.** All 436 cases in an intermediate electrical run passed. The subsequent combined run covered 38 fixtures and 790 distinct cases, with 785 passes, no failures and five ignored memory-allocation measurements. This Unity runtime did not detect the test's retained 4096-byte allocation. There is no allocation performance claim. Unity exited 0. The stricter local wrapper reported nonpasses for those five skips, all in FlatPixelKitchenServiceTests. We checked their exact names and reasons and matched all 114 changed Assets against [06d8dc889](https://github.com/stevenrichter16/caves_of_ooo/commit/06d8dc889ef3bf00d78c1a1b0bf085156a0ca690). XML SHA-256 `388b33fa5aee6f0e1afd11aee69618ee29e8a54bf81683d3fcb40ca27e0369c9`. Separately, nine collection checks and the inventory art index check passed.
+
+### Reading the book first in play
+
+I used a new character on [06d8dc889](https://github.com/stevenrichter16/caves_of_ooo/commit/06d8dc889ef3bf00d78c1a1b0bf085156a0ca690). I knew what to look for. At Tine the locked box resisted my attempt without a key (56–57). Examine gave me the blue thread (60). I greeted Holt without taking his account. Senna's satchel held the matching key (73–75). I unlocked the box (83) and used 1 to read its book without taking it (86–88). The key and the stationary book were different pieces of evidence.
+
+Maren offered no way to discuss what I had read (156). Corvin did (200–201). I cited the figures without naming Holt. Corvin said he would speak to Maren (203), then had an answer about what would happen next (205). The game did not stage that meeting. After saving at 207, closing the game and continuing on the same product, all 14 checkpoint fields matched at tick 1270. Corvin still offered the aftermath and no second settlement (5–7 of the new segment).
+
+I reproduced a separate Look problem. After starting a conversation through Look, I could walk well away with the white cursor and sidebar still pointing to the former position (164–207). I tried again with Corvin after the restart. At the same person and location, direct Chat returned cleanly to play. Chat through Look left the cursor behind on both Escape and Farewell (8–27). Opening Look again and cancelling cleared it.
+
+### Same box, two pieces of ground
+
+I harvested three sheaves and cut two trees for six timbers. The pickup list and Focus agreed immediately when I took a hatchet from a pile (118–119). I made a box from four timbers. On grass in the starting area, C toward open ground offered no placement (282). In the pack, the disabled Set down row explained the **whole area** was protected (289). At (40,12) on map 10,9 the same box had a set-down action to the east (344). Setting down took one turn. Three eastward movement attempts took no further time and left the box at 14/14 with instructions to use C (350). There is still a difference in discoverability between the ground and the pack.
+
+**Two servings cooked separately.** I used the other two timbers to stoke a campfire. At 309–312 I saw that the cook action would use all three sheaves and how to separate one. Separate one was available in the pack (322–323). When I went back to the fire I had two choices, x1 and all 2 (328). I selected x1. The pack showed one toast and two raw sheaves (331). This took the clock from 3090 to 3100. I stowed the two raw ones in the box farther north (354), traveled away for timber and returned. I fed a second fire one timber, then cast Kindle at it. The box offered to cook one of two at the fire to the north and return the toast to the box to the east (411). I checked the contents (415). One raw, one toasted, clock 3790 to 3800.
+
+Both recording checks passed, including the last saves. The first had 206 inputs, 123 advancing time and 208 captures. The second had 416 inputs, 224 advancing time and 418 captures. These are informed checks. The explorers received no information about these routes.
+
+## Fifth revision · the difference between something nearby and the chosen target
+
+### Could the meal light the coals?
+
+**Yes, in a reconstruction.** In [6adfbb687](https://github.com/stevenrichter16/caves_of_ooo/commit/6adfbb6879621b8bf3e81f5f4f5cb1d035a1f15b) the test uses a real torch charge, a cooked meal, pickup, 14 material and tile turns in the pack, a drop and a turn next to the fire. It omits enemies, player navigation and world travel. Both on grass and at a steam vent, a cold meal and no meal left the campfire at 25 °C. A burning meal ignited it in either location. Fuel was still necessary for cooking. A flash on the unfueled fixture was insufficient. This supports the mechanism D proposed. It cannot identify every contribution to the original ignition.
+
+My first setup omitted the organic reaction data. It produced a useful warm station at 212.5 °C without the visible blaze. The extra comparison with the real rules raised the intensity and reached the flame threshold. The carried item retained its two turns, spent one on the ground, kept its remaining turn through another pickup and spent it after a second drop. A separate save test started with two turns of burning already applied and recovered both. These ten checks leave open the balance question of how long an ember should last in a pack. I kept the interaction.
+
+### When personal safety depends on the target
+
+- [d18e19533](https://github.com/stevenrichter16/caves_of_ooo/commit/d18e195339316727533fddbc412392a9d304d25f) gives C then period a self-target while burning, for one water or clay. Pour still targets the ground. A stale rescue cannot spend the dose or select a second burning thing. The pack route stays available.
+- [0182f8343](https://github.com/stevenrichter16/caves_of_ooo/commit/0182f8343e5d32c11afc162d5be6ed239cab5a87) distinguishes a tree that is too hot to chop from one still burning. The temperature limit and the yield are unchanged.
+- [0971e18a6](https://github.com/stevenrichter16/caves_of_ooo/commit/0971e18a6cd77a48ba490a16f6faf9a441ccbf4b) uses the same eight-cell limit for a fire and a repaired resting place. The warning names a visible threat and mentions a temporary Calm when applicable. Unseen hostiles give only a general warning. No new locations, counts or names are disclosed.
+
+Two cases initially failed in a ten-case check. The later run through [6adfbb687](https://github.com/stevenrichter16/caves_of_ooo/commit/6adfbb6879621b8bf3e81f5f4f5cb1d035a1f15b) passed 1,046 of 1,050 distinct cases in 23 fixtures, **exit 2**. All four failures in GantryGuestClothTests also failed with the same messages on the original game. They concern older greeting expectations. All 123 changed Assets matched. XML SHA-256 `ca87ad8228b2edd42e9e9f56c3be99cc626083393135eb0df09cfdfb01b32805`.
+
+### Returning from a conversation
+
+The four new comparisons reproduced both Look failures and passed both direct routes. [fd1b63ae6](https://github.com/stevenrichter16/caves_of_ooo/commit/fd1b63ae62d39e3c63f22cb6fa88dbfb96408d78) releases the cursor when Chat takes over. Cancelling a menu before entering Chat still returns to the same Look cell. All four passed. Ten other tests could not begin the throw preview on either revision. Their reflection call was missing a sixth argument. I supplied the absent launcher as null without changing the assertions. The expanded run, including dousing and throw previews, passed **409 distinct cases in ten fixtures**, exit 0. All 125 changed Assets matched. XML SHA-256 `51ce451375884c7940957ec313dd7e47046414640c0a543906c1bf25a64e35e3`.
+
+### A living giver could be renounced
+
+D could see a living warden two tiles east while the journal counted his job as lost. The same check guarded R, which renounces every lost act and removes the quest. Three new tests reproduced the false loss. The older test with a genuinely absent giver correctly allowed renunciation.
+
+At [a554b29ee](https://github.com/stevenrichter16/caves_of_ooo/commit/a554b29ee6a0849250d796d8af2e719a01dcc107) a loaded issuing place remains a prerequisite for declaring a loss. Check the same living ID there, with the traveler or elsewhere in the same world's cache. A name, occupation or old party membership cannot stand in for the person. No new zone is opened and the journal keeps the original hand-in place. A mixed ledger kept the traveler's job and renounced only the genuine orphan after a serialization round trip. A local warden traveling with the character could still take the repair back at Sill and the player could report it. Away from Sill the transaction was unavailable and the oil stayed in the pack.
+
+**Scope.** That last check uses a real Sill job and a local warden. D recruited a guard outside town. Ownership of the offer is a separate question. D did not need to press R to demonstrate the incorrect message. The destructive consequence was tested in isolation.
+
+All **259 distinct cases in nine fixtures** passed, exit 0. All 127 changed Assets matched. XML SHA-256 `e952f6e4655830608a95d2183047271462ed3690a2eb9ecbc26b05c2a5419bae`. Test runs here overlap earlier runs and must not be summed as independent cases.
