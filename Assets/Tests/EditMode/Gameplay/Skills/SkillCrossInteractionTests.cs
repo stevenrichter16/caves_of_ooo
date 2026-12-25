@@ -65,6 +65,7 @@ namespace CavesOfOoo.Tests
             e.AddPart(new RenderPart { DisplayName = name });
             e.AddPart(new PhysicsPart { Takeable = true, Weight = 1 });
             e.AddPart(new EquippablePart { Slot = slot });
+            e.AddPart(new RepairablePart { PortableEquipment = true });
             e.AddPart(new StatusEffectsPart());
             return e;
         }

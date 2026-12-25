@@ -28,7 +28,7 @@
           "Name": "Hammer",
           "Class": "Cudgel_Hammer",
           "Cost": 1,
-          "Description": "Cudgel hits have a small chance to apply Broken to one of the defender's equipped items.",
+          "Description": "Cudgel hits have a small chance to break one of the defender's repairable weapons or armor pieces.",
           "Foreground": "y",
           "Detail": "Y"
         },

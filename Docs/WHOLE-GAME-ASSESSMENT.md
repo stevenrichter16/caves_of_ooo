@@ -74,15 +74,31 @@ Outside combat:
 
 ## 8. What I changed
 
-Twenty-two changes, described with their checks in [SYSTEMIC-DEPTH.md](SYSTEMIC-DEPTH.md):
+Thirty-eight changes, described with their checks in [SYSTEMIC-DEPTH.md](SYSTEMIC-DEPTH.md):
 
 - **Consistent rules:** bolts and blasts act on the ground they reach; fire dries a watered crop and burns a dry one; metal carries charge; burning bodies light oil; Rime Grip freezes brine and mire; awnings keep rain off crops; grit works on recorded routes.
 - **Honest results:** rites name what they spent and actually did; Kindle explains a failure; flooded beds say so; acid kills have a killer; Sill says when the rabbit was spared.
 - **Kept knowledge:** the journal records reactions the player has seen, and brewing discoveries now survive a save.
+- **Making things:** the brew follows its ingredients, the strength number is honest, coatings that do nothing are refused with a reason, forged weapons sell for what went into them, and fire cooks every raw food.
 - **Easier to notice:** objects say whether they burn or conduct; creatures' menus offer the water you carry.
 
 Results: 987 tests on the first fifteen changes ran with 3 failures, and the later changes' own classes with 1. All four also fail on untouched code. The full suite
 was not run. Two interface files have never been compiled. **Please treat this as unplayed work.**
+
+### Making things: what the closer look found
+
+**Works, leave alone.** Processing costs about what it returns, so nothing prints money. Every ingredient
+can be obtained. Cooking always improves food. The five numeric weapon and armor
+modifications give what they preview [test]; the three mineral edges were checked by reading [source].
+
+**Needs your decision.**
+
+- **Forging makes worse weapons than the shop sells.** Average damage per attack over 4,000 swings at Strength 16
+  against an unarmored target: a basic forged steel blade 4.8, a 15-dram short sword 5.8, a 25-dram long sword 9.1. The best
+  forged weapon tried reached 7.3. Costlier fittings lower damage further. [test]
+- **Taking things apart yields nothing** for almost every item: only the dagger and short sword of those tried. The design
+  notes choose gathering over scrapping, so this may be intended, but the action is still in the game. [test]
+- **Most gear never breaks or needs repair:** 12 of 59 weapon and armor items can be repaired. [test]
 
 ## 9. Where I disagree with the previous investigator
 

@@ -39,12 +39,12 @@ namespace CavesOfOoo.Skills
             var body = ctx.Defender.GetPart<Body>();
             if (body == null) return;
 
-            // Collect equipped items (one per body part with something
-            // in its Equipped slot). Skip parts whose Equipped is null.
+            // Collect equipped gear that a break actually weakens and a repair
+            // mends. Anything else would only be marked broken, for good.
             var candidates = new System.Collections.Generic.List<Entity>(8);
             body.ForeachEquippedObject((item, bp) =>
             {
-                if (item != null) candidates.Add(item);
+                if (item?.GetPart<RepairablePart>()?.PortableEquipment == true) candidates.Add(item);
             });
             if (candidates.Count == 0) return;
 

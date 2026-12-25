@@ -1,6 +1,7 @@
 using System.IO;
 using System.Linq;
 using CavesOfOoo.Core;
+using CavesOfOoo.Skills;
 using CavesOfOoo.Data;
 using NUnit.Framework;
 using UnityEngine;
@@ -50,6 +51,21 @@ namespace CavesOfOoo.Tests
         {
             string At(string blueprint) => MaterialBehaviour.Describe(Factory.CreateEntity(blueprint));
             Assert.AreEqual(At("LongSword"), At("Claymore")); Assert.IsNotEmpty(At("Claymore"));
+        }
+
+        // S36: a hammer blow breaks what can be damaged and mended, and nothing else.
+        [TestCase("LongSword", true)] [TestCase("LeatherArmor", true)] [TestCase("Claymore", false)] [TestCase("Torch", false)]
+        public void AHammerBlowBreaksOnlyWhatCanBeMended(string gear, bool breaks)
+        {
+            var foe = Factory.CreateEntity("Player"); Assert.True(Zone.AddEntity(foe, 12, 10));
+            var worn = Factory.CreateEntity(gear); foe.GetPart<InventoryPart>().AddObject(worn);
+            foreach (var part in foe.GetPart<Body>().GetParts()) if (part.Equipped != null) InventorySystem.UnequipItem(foe, part.Equipped);
+            Assert.True(InventorySystem.Equip(foe, worn), gear);
+            var skill = new Cudgel_Hammer(); var damage = new Damage(5); damage.AddAttribute("Cudgel");
+            for (int seed = 0; seed < 1500 && !worn.HasEffect<BrokenEffect>(); seed++)
+                skill.OnAttackerAfterAttack(new SkillEventContext { Attacker = Actor, Defender = foe, Damage = damage,
+                    ActualDamage = 5, Zone = Zone, Rng = new System.Random(seed) });
+            Assert.AreEqual(breaks, worn.HasEffect<BrokenEffect>());
         }
     }
 }

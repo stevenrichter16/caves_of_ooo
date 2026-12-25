@@ -132,15 +132,31 @@ namespace CavesOfOoo.Core
             var choice = _visibleChoices[choiceIndex];
 
             // Execute actions
+            string praise = GoodwillKey(choice);
+            var actions = praise != null && NarrativeStatePart.Current.GetFact(praise) != 0
+                ? choice.Actions.FindAll(action => !WinsGoodwill(action)) : choice.Actions;
             if (!QuartermasterRentalDialogue.CanSelect(choice, Speaker, Listener, CurrentConversation.ID)
-                || !ConversationActions.TryExecuteAll(choice.Actions, Speaker, Listener))
+                || !ConversationActions.TryExecuteAll(actions, Speaker, Listener))
             {
                 RefreshVisibleChoices();
                 return true; // The conversation remains active on its current node.
             }
+            if (praise != null) NarrativeStatePart.Current?.SetFact(praise, 1);
 
             return FollowTarget(choice.Target);
         }
+
+        /// <summary>The saved fact for a line that wins a faction's goodwill by being said, or null.
+        /// Saying it again wins nothing more. A choice with a condition (a quest, an item handed over)
+        /// answers for itself.</summary>
+        private static string GoodwillKey(ChoiceData choice)
+            => NarrativeStatePart.Current != null && CurrentNode?.ID != null && !(choice.Predicates?.Count > 0)
+                && choice.Actions != null && choice.Actions.Exists(WinsGoodwill)
+                ? "goodwill." + CurrentConversation.ID + "." + CurrentNode.ID : null;
+
+        private static bool WinsGoodwill(ConversationParam action)
+            => action?.Key == "ChangeFactionFeeling" && action.Value != null && action.Value.Contains("Player")
+                && int.TryParse(action.Value.Substring(action.Value.LastIndexOf(':') + 1), out int delta) && delta > 0;
 
         internal static bool ConfirmRental(QuartermasterRentalDialogue.Review review)
         {

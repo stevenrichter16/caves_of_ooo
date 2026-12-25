@@ -443,13 +443,24 @@ namespace CavesOfOoo.Concerns
                 var state = StateOf(c, speaker, listener);
                 if (state != State.Offerable && state != State.Working && state != State.Reportable) continue;
                 count++;
-                text.Append("\n- ").Append(c.Title).Append(" (ask the ").Append(OwnerName(c)).Append(")")
-                    .Append(state == State.Working ? " - you are on it" : state == State.Reportable ? " - waiting to hear from you" : "");
+                bool here = OwnerIsHere(c, speaker);
+                text.Append("\n- ").Append(c.Title).Append(here ? " (ask the " + OwnerName(c) + ")" : " (the " + OwnerName(c) + " is gone)")
+                    .Append(state == State.Working ? " - you are on it" : state == State.Reportable && here ? " - waiting to hear from you" : "");
             }
             if (count == 0) text.Append("\nNothing anyone's said out loud.");
             var n = Node("list|" + place, text.ToString());
             n.Choices.Add(Back());
             return n;
+        }
+
+        // Dead or away, nobody can be sent to them.
+        static bool OwnerIsHere(ConcernData c, Entity speaker)
+        {
+            var zone = speaker?.SpatialZone;
+            if (zone == null) return true;
+            foreach (var e in zone.GetReadOnlyEntities())
+                if (e.BlueprintName == c.Owner && e.GetStatValue("Hitpoints") > 0 && !CombatSystem.IsDeathHandled(e)) return true;
+            return false;
         }
 
         static string OwnerName(ConcernData c) => string.IsNullOrEmpty(c.Owner) ? "keeper" : SplitWords(c.Owner).ToLowerInvariant();

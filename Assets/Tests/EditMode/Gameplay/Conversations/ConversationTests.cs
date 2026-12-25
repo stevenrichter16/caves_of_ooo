@@ -476,6 +476,40 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(0, inv.Objects.Count);
         }
 
+        // S37: a kind word is worth something once. A deed is paid for each time it is done.
+        static int Standing(string predicate, string extra, int times)
+        {
+            ConversationLoader.Reset(); PlayerReputation.Reset();
+            ConversationLoader.LoadFromJson(@"{""Conversations"":[{""ID"":""Praise"",""Nodes"":[{""ID"":""Start"",""Text"":""Well?"",""Choices"":[
+                {""Text"":""You do good work."",""Target"":""Start""," + predicate + @"""Actions"":[" + extra
+                + @"{""Key"":""ChangeFactionFeeling"",""Value"":""Villagers:Player:5""}]}]}]}]}");
+            var self = new ConversationTests(); var npc = self.CreateNPC("Praise"); var player = self.CreatePlayer();
+            for (int i = 0; i < times; i++)
+            { Assert.True(ConversationManager.StartConversation(npc, player)); ConversationManager.SelectChoice(0); ConversationManager.EndConversation(); }
+            return PlayerReputation.Get("Villagers");
+        }
+
+        [Test] public void PraiseWinsGoodwillOnce()
+        {
+            var before = NarrativeStatePart.Current; NarrativeStatePart.Current = new NarrativeStatePart();
+            try
+            {
+                Assert.AreEqual(5, Standing("", "", 1)); NarrativeStatePart.Current = new NarrativeStatePart();
+                Assert.AreEqual(5, Standing("", "", 4));
+            }
+            finally { NarrativeStatePart.Current = before; PlayerReputation.Reset(); }
+        }
+
+        [Test] public void AGatedDeedOrAPaymentIsPaidEachTime_Counter()
+        {
+            var before = NarrativeStatePart.Current; NarrativeStatePart.Current = new NarrativeStatePart();
+            try
+            {
+                Assert.AreEqual(15, Standing(@"""Predicates"":[{""Key"":""IfNotFact"",""Value"":""never:>=:1""}],", "", 3));
+            }
+            finally { NarrativeStatePart.Current = before; PlayerReputation.Reset(); }
+        }
+
         [Test]
         public void Action_ChangeFactionFeeling_ModifiesReputation()
         {

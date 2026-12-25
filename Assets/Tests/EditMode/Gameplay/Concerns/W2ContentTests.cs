@@ -557,6 +557,14 @@ namespace CavesOfOoo.Tests
             Assert.IsNotEmpty(said ?? ""); StringAssert.DoesNotContain(mended, said);
         }
 
+        [Test] public void TheElderDoesNotSendYouToSomebodyWhoIsGone()
+        {
+            var zone = Place(WellmeetZone, "SaltMaster", "Elder"); var elder = Who(zone, "Elder");
+            StringAssert.Contains("Short Weight (ask the salt master)", ConcernConversation.BuildNode("list|Wellmeet", elder, player).Text, "counter-check: here");
+            zone.RemoveEntity(Who(zone, "SaltMaster"));
+            StringAssert.Contains("Short Weight (the salt master is gone)", ConcernConversation.BuildNode("list|Wellmeet", elder, player).Text);
+        }
+
         [Test] public void APlaceSpeaksOfEverythingThatHappenedToIt()
         {
             Place(WellmeetZone);

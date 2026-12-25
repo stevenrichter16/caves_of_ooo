@@ -44,6 +44,9 @@ forced event. Text describes properties and results. It never names a solution.
 | S33 | A town with two things to say only ever said the first, and never passed on news | Each remark and each piece of news takes a turn | `PlaceConsequences.LineFor` |
 | S34 | Reading the tare-book was thanked as mended scales; reading the old survey as stakes driven | Each is thanked for what was done | `Wellmeet.json`, `DrownedLedger.json` |
 | S35 | Three rites spent marks to leave a creature "broken", which does nothing to a creature | They crack its armor, as the sister rites do | `Rites_SunderingWord`, `Rites_HollowCoin`, `Rites_StormAnvil` |
+| S36 | The Hammer skill could mark a torch or claymore "broken": no penalty, and no repair would take it off | It breaks only gear that a break weakens and a repair mends | `Cudgel_Hammer` |
+| S37 | Saying the same agreeable line again and again raised a faction's opinion without limit | A kind word wins goodwill once. Lines with a condition (a quest, an item handed over) pay as before | `ConversationManager.GoodwillKey` |
+| S38 | The elder sent you to ask people who were dead or gone | The list says they are gone, and keeps the trouble | `ConcernConversation.ListNode` |
 
 ## Decisions worth knowing
 
@@ -114,6 +117,10 @@ The game code ran headlessly through `Tools/EditModeRunner` (real game rules, st
 | S21 with farming, tool-row and planting classes | 459 of 460. The failure, `GreenfoldTests.GreenRimsKeepWildStocks…` (19 banks, 21 expected), is identical on the starting commit |
 | S22 with effect, save, death and AI classes | 191 of 191 |
 | Ice Lance kill rule, with neighboring spell classes | 87 of 87 |
+| S23–S35 with the classes around each | All pass except failures that are identical on the starting commit (five in `W2ContentTests`, three gas tests, one cooking case) |
+| S36–S38 on the old code | 4 failed as intended, counter-checks passing |
+| S36–S38 with skill, conversation, concern and quest classes | The same five `W2ContentTests` failures, nothing new |
+| Weapon and armor modifications, run on every weapon and armor item in the game | All eight apply or refuse with a reason. For the five that change numbers, the preview matched the result on the three items compared. The three mineral edges show no numbers, and their combat effect was checked by reading only |
 | Four fixes removed on purpose (S8, S9 twice, S13) | Each caught by its own test |
 
 The full suite of about 24,700 tests was **not** run, at the owner's request.
@@ -131,6 +138,12 @@ Neither has `JournalLessonsTests`. No one has played these changes.
   one small flame gives"). True and useful once, possibly noisy after that. Judge it in play.
 - 🔵 S20 lets enemy fire destroy a dry field. Watering is the defense, and the message says why
   the crop survived or did not. If it feels harsh in play, sparing ripe crops is a one-line change.
+- 🟡 Fixed: S8 changed what acid does and left eight test expectations stale. Corrected with S23–S27.
+- 🟡 Fixed: the first S38 text could say someone was gone and also waiting to hear from you.
+- 🔵 S37 remembers the line, not the speaker, so a second elder does not reward it again.
+- 🔵 S38 cannot tell dead from away, so it says "gone" for both.
+- 🔵 Most gear can't be broken or repaired at all: 47 of the 59 weapon and armor items have no
+  repair, including spears, plate and everything you forge. Whether damage should reach them is a design choice.
 - 🧪 Compile the two interface files and run `JournalLessonsTests`, `RitePreviewTests`,
   `CryomancyRimeGripTests` and `LocalPorterOrderTests` in Unity before merging.
 - ⚪ The S5 line can land in the middle of a fight. It appears at most once per reaction.

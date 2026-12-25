@@ -344,6 +344,7 @@ namespace CavesOfOoo.Tests
             });
             e.AddPart(new EquippablePart { Slot = "Hand" });
             e.AddPart(new StatusEffectsPart());  // for BrokenEffect target
+            e.AddPart(new RepairablePart { PortableEquipment = true });
             return e;
         }
 
