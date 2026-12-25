@@ -57,7 +57,9 @@ namespace CavesOfOoo.Rendering
             PaintTileStateMarkWithAcid(x, y, position, cell,
                 (flat.LocalGround && flat.GroundKind == FlatPixelGreyboxGround.Water) || (bank && flat.Owner.BlueprintName == "PeatBog"),
                 flat.RepresentedBrine || (bank && flat.Owner.BlueprintName == "BrinePool"),
-                flat.RepresentedMire, flat.RepresentedMucilage, flat.RepresentedAcid, pool);
+                flat.RepresentedMire, flat.RepresentedMucilage, flat.RepresentedAcid, pool,
+                actorInFront: !flat.Remembered && flat.ForegroundTile != null && cell.ShowsOccupant(flat.Owner)
+                    && (flat.Owner.HasTag("Creature") || flat.Owner.HasTag("Player")));
             Color nativeColorCue = Color.white;
             var tint = !flat.Remembered && flat.Owner != null
                 ? ResolveRenderColor(flat.Owner, flat.Owner.GetPart<RenderPart>(), x, y, out nativeColorCue, flat.PreserveAuthoredNativeColor,

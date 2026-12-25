@@ -7,6 +7,164 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelSoddenTravelTests
     {
+        [TestCase("StoneGolem", true)]
+        [TestCase("StoneGolem", false)]
+        [TestCase("Player", false)]
+        public void SurfaceWaterLeavesTheDisclosedBodyReadable(string kind, bool damagedArmor)
+        {
+            EnterWoodland();
+            zone = Attach("Overworld.16.5.3");
+            Add("LimestoneFloor");
+            Add("LimestoneFloor", X + 1, Y);
+            var actor = Add(kind);
+            using var paint = new Paint(world, zone);
+            var position = new UnityEngine.Vector3Int(X, Zone.Height - 1 - Y, 0);
+            var marks = (Tilemap)Read(paint.Renderer, "_tileStateTilemap");
+            var env = (EnvironmentSpriteRenderer)Read(paint.Renderer, "_envSpriteRenderer");
+            var overlay = (Tilemap)Read(env, "_overlayTilemap");
+            paint.Step();
+            var plain = paint.At(X, Y);
+            if (kind == "StoneGolem") StringAssert.Contains("stone_golem", plain.name);
+            if (damagedArmor) Assert.True(actor.ForceApplyEffect(new ShatterArmorEffect(), null, zone));
+            Assert.True(actor.ForceApplyEffect(new WetEffect(), null, zone));
+            paint.Dirty(X, Y);
+            paint.Step();
+            var body = paint.At(X, Y);
+            var before = overlay.GetColor(position);
+            var ground = paint.GroundAt(X, Y);
+            Assert.NotNull(body);
+            Assert.AreSame(actor, View().Owner);
+            zone.TileState.WriteCoating(X, Y, "water", 6);
+            string saved = zone.TileState.ToSaveString();
+            paint.Dirty(X, Y);
+            paint.Step();
+            Assert.AreSame(actor, View().Owner);
+            Assert.AreSame(body, paint.At(X, Y));
+            Assert.AreSame(CP437TilesetGenerator.GetTile('~'), paint.Mark);
+            var matrix = marks.GetTransformMatrix(position);
+            if (kind == "StoneGolem") Assert.AreEqual("Flat world glyph " + (int)'G', body.name);
+            Assert.Greater(matrix.m00, 0f);
+            Assert.Greater(matrix.m11, 0f);
+            Assert.AreSame(ground, paint.GroundAt(X, Y));
+            Assert.AreEqual(before, overlay.GetColor(position));
+            Assert.AreEqual(saved, zone.TileState.ToSaveString());
+            // The tilde has ink from y = 0 through y = 4 above center
+            // on the 16 px/unit atlas. Keep that ink under the letter.
+            Assert.GreaterOrEqual(matrix.m13 * 16, -12);
+            Assert.LessOrEqual(matrix.m13 * 16 + 4 * matrix.m11, -8);
+
+            Assert.True(zone.MoveEntity(actor, X + 1, Y));
+            paint.Dirty(X, Y);
+            paint.Dirty(X + 1, Y);
+            paint.Step();
+            Assert.AreSame(CP437TilesetGenerator.GetTile('~'), paint.Mark);
+            Assert.AreEqual(UnityEngine.Matrix4x4.identity, marks.GetTransformMatrix(position));
+            Assert.True(zone.TileState.RemoveCoating(X, Y, "water"));
+            paint.Dirty(X, Y);
+            paint.Step();
+            Assert.IsNull(paint.Mark);
+        }
+
+        [TestCase(1, "SandstoneFloor")]
+        [TestCase(3, "LimestoneFloor")]
+        [TestCase(5, "ShaleFloor")]
+        public void SplashDoesNotReplaceTheRockUnderfoot(int depth, string kind)
+        {
+            EnterWoodland();
+            zone = Attach("Overworld.16.5." + depth);
+            var floor = Add(kind);
+            using var paint = new Paint(world, zone);
+            paint.Step();
+            var ground = paint.GroundAt(X, Y);
+            Assert.NotNull(ground);
+            zone.TileState.WriteCoating(X, Y, "water", 6);
+            paint.Dirty(X, Y);
+            paint.Step();
+            Assert.AreSame(CP437TilesetGenerator.GetTile('~'), paint.Mark);
+            Assert.AreSame(ground, paint.GroundAt(X, Y), "a splash is a layer over the floor");
+            Assert.IsNull(paint.At(X, Y), "no fallback floor punctuation over the water");
+
+            floor.GetPart<RenderPart>().BackgroundColor = "^R";
+            paint.Dirty(X, Y);
+            paint.Step();
+            Assert.AreNotSame(ground, paint.GroundAt(X, Y), "respect custom surfaces");
+            Assert.True(zone.RemoveEntity(floor));
+            paint.Dirty(X, Y);
+            paint.Step();
+            Assert.AreNotSame(ground, paint.GroundAt(X, Y), "no floor means no rock");
+            Assert.AreSame(CP437TilesetGenerator.GetTile('~'), paint.Mark);
+        }
+
+        [TestCase("hidden")] [TestCase("out of sight")] [TestCase("never seen")]
+        public void WaterNeverIdentifiesAnUnseenBody(string condition)
+        {
+            EnterWoodland();
+            zone = Attach("Overworld.16.5.3");
+            Add("LimestoneFloor");
+            zone.TileState.WriteCoating(X, Y, "water", 6);
+            var actor = Add("StoneGolem");
+            using var paint = new Paint(world, zone);
+            var marks = (Tilemap)Read(paint.Renderer, "_tileStateTilemap");
+            paint.Step();
+            if (condition == "hidden") actor.GetPart<RenderPart>().Visible = false;
+            else if (condition == "out of sight") zone.GetCell(X, Y).IsVisible = false;
+            else zone.GetCell(X, Y).Explored = false;
+            paint.Dirty(X, Y);
+            paint.Step();
+            if (condition != "hidden")
+            {
+                Assert.IsNull(paint.Mark);
+                return;
+            }
+            Assert.AreSame(CP437TilesetGenerator.GetTile('~'), paint.Mark);
+            Assert.AreEqual(UnityEngine.Matrix4x4.identity, marks.GetTransformMatrix(new UnityEngine.Vector3Int(X, Zone.Height - 1 - Y, 0)));
+            var submitted = paint.GroundAt(X, Y);
+            Assert.True(zone.RemoveEntity(actor));
+            paint.Dirty(X, Y);
+            paint.Step();
+            Assert.AreSame(submitted, paint.GroundAt(X, Y));
+        }
+
+        [TestCase("oil")] [TestCase("ice")] [TestCase("charge")]
+        [TestCase("permanent")] [TestCase("mixed")] [TestCase("pool")]
+        public void SplashPreservesOtherGroundRules(string condition)
+        {
+            EnterWoodland();
+            zone = Attach("Overworld.16.5.3");
+            Add("LimestoneFloor");
+            Add("StoneGolem");
+            using var paint = new Paint(world, zone);
+            paint.Step();
+            var floor = paint.GroundAt(X, Y);
+            var marks = (Tilemap)Read(paint.Renderer, "_tileStateTilemap");
+            var pos = new UnityEngine.Vector3Int(X, Zone.Height - 1 - Y, 0);
+            if (condition == "pool") Add("WaterPuddle");
+            zone.TileState.WriteCoating(X, Y, condition is "oil" or "ice" ? condition : "water",
+                condition is "permanent" or "pool" ? ZoneTileState.Permanent : 6);
+            if (condition == "charge") zone.TileState.AddCharge(X, Y, 1);
+            if (condition == "mixed") zone.TileState.WriteCoating(X, Y, "oil", 3);
+            string before = zone.TileState.ToSaveString();
+            paint.Dirty(X, Y);
+            paint.Step();
+            Assert.AreNotSame(floor, paint.GroundAt(X, Y));
+            Assert.AreEqual(before, zone.TileState.ToSaveString());
+            if (condition == "pool")
+            {
+                StringAssert.StartsWith("Underbank pool ", paint.GroundAt(X, Y).name);
+                Assert.IsNull(paint.Mark, "a real pool already depicts its own water");
+                return;
+            }
+            Assert.AreSame(CP437TilesetGenerator.GetTile('~'), paint.Mark);
+            Assert.Less(marks.GetTransformMatrix(pos).m13, 0);
+            if (condition != "charge") return;
+            Assert.True(zone.TileState.RemoveCoating(X, Y, "water"));
+            zone.TileState.AddCharge(X, Y, 2);
+            paint.Dirty(X, Y);
+            paint.Step();
+            Assert.AreSame(CP437TilesetGenerator.GetTile('*'), paint.Mark);
+            Assert.AreEqual(UnityEngine.Matrix4x4.identity, marks.GetTransformMatrix(pos));
+        }
+
         void UnderWoodland()
         {
             EnterWoodland();

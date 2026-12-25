@@ -151,6 +151,35 @@ namespace CavesOfOoo.Rendering
             return Frame(start+mask+Masks*(Faces*damage+n%Faces));
         }
 
+        // A short-lived splash over ordinary rock still has a visible
+        // substrate. Preserve the independent surface mark and keep the
+        // live-ground and memory catalogs out of this final paint decision.
+        bool SplashOnRock(Zone zone, int x, int y)
+        {
+            var state = zone.TileState.Get(x, y);
+            if (state == null || state.Coatings.Count != 1 || state.Heat != 0 || state.Cold != 0
+                || state.Charge != 0 || state.Residues.Count != 0 || !string.IsNullOrEmpty(state.Cloud)) return false;
+            var liquid = state.Coatings[0];
+            if (liquid.Id != "water" || liquid.Turns <= 0 || liquid.Turns == ZoneTileState.Permanent
+                || !string.IsNullOrEmpty(liquid.ProjectionOwnerId)) return false;
+            string expected = sheet == Sheet.Limestone ? "LimestoneFloor"
+                : sheet == Sheet.Shale ? "ShaleFloor" : "SandstoneFloor";
+            var cell = zone.GetCell(x, y);
+            if (!cell.IsVisible || !cell.Explored) return false;
+            bool found = false;
+            foreach (var item in cell.Occupants)
+            {
+                if (!FlatPixelFallbackCatalog.CurrentOwner(zone, cell, item, out _)) continue;
+                if (item.BlueprintName == expected)
+                {
+                    if (found || !OrdinaryFloor(item)) return false;
+                    found = true;
+                }
+                else if (!Above(item) || item.HasPart<LiquidPoolPart>() || item.HasPart<TileStateSourcePart>()) return false;
+            }
+            return found;
+        }
+
         internal void Paint(Zone zone,int x,int y,in FlatPixelGreyboxCell flat,
             ref Tile ground,ref Color tint,ref Tile front,ref Tile detail,bool bare)
         {
@@ -186,6 +215,11 @@ namespace CavesOfOoo.Rendering
             {
                 if(bareVent) front=vent; else detail=vent;
                 actual=true;
+            }
+            else if(!actual && bare && SplashOnRock(zone, x, y))
+            {
+                actual = true;
+                if (flat.Owner != null && OrdinaryFloor(flat.Owner)) front = null;
             }
             else if(!actual && zone.TileState.Cold(x,y)>0
                 && FlatPixelFrostVentCatalog.HasFloor(zone,x,y,allowCaveCold:true))

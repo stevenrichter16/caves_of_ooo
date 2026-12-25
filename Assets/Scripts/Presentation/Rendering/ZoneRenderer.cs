@@ -1562,6 +1562,10 @@ namespace CavesOfOoo.Rendering
         private FlatPixelEastSteamCatalog _eastSteamArt;
         private FlatPixelFrostVentCatalog _frostVentMarks;
         private bool _tileStateNativeVisible;
+        // The wave occupies the four pixels above the center of the
+        // original glyph. Use the last three rows below a visible body.
+        private static readonly Matrix4x4 UnderfootWave = Matrix4x4.TRS(
+            new Vector3(0f, -11f / 16f, 0f), Quaternion.identity, new Vector3(.75f, .75f, 1f));
         private static readonly Matrix4x4 NativeGroundMarkTransform = Matrix4x4.TRS(
             new Vector3(.28f, .28f, 0f), Quaternion.identity, new Vector3(.35f, .35f, 1f));
 
@@ -1605,7 +1609,7 @@ namespace CavesOfOoo.Rendering
 
         private void PaintTileStateMarkWithAcid(int x, int y, Vector3Int tilePos, Cell cell,
             bool flatWaterRepresented, bool flatBrineRepresented, bool flatMireRepresented,
-            bool flatMucilageRepresented, bool flatAcidRepresented, string pool = null)
+            bool flatMucilageRepresented, bool flatAcidRepresented, string pool = null, bool actorInFront = false)
         {
             if (_tileStateTilemap == null) return;
 
@@ -1751,7 +1755,8 @@ namespace CavesOfOoo.Rendering
                     && ReferenceEquals(_village3DPresenter.CurrentZone, CurrentZone) && _village3DPresenter.ClaimsCell(x, y))
                 || (_spawnRing3DPresenter != null
                     && ReferenceEquals(_spawnRing3DPresenter.CurrentZone, CurrentZone) && _spawnRing3DPresenter.ClaimsCell(x, y));
-            _tileStateTilemap.SetTransformMatrix(tilePos, nativeCell ? NativeGroundMarkTransform : Matrix4x4.identity);
+            _tileStateTilemap.SetTransformMatrix(tilePos, nativeCell ? NativeGroundMarkTransform
+                : actorInFront && glyph == '~' ? UnderfootWave : Matrix4x4.identity);
         }
 
         private SillFishingArt _sillFishing;
