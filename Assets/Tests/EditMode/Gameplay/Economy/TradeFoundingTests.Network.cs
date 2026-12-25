@@ -119,6 +119,86 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(cash, Money());
         }
 
+        [TestCase("one", true)]
+        [TestCase("pair", true)]
+        [TestCase("copy", false)]
+        [TestCase("wall", false)]
+        [TestCase("fixed", false)]
+        [TestCase("boxed", false)]
+        public void WalkBesideAnExistingPosting(string street, bool leaves)
+        {
+            // Older towns can have both posted originals on a straight stretch
+            // of the walking lane. Recreate the street before the first booking.
+            Storylets.StoryletRegistry.Reset();
+            Concerns.ConcernRegistry.LoadAll();
+            try
+            {
+                Open(499089555, true, 50, true, renewable: true, visitors: true);
+                var oil = Line(TradeFounding.OilRoad);
+                clock.AdvanceClock(oil.NextTick - 1);
+                Assert.True(world.GetPart<EstablishedRoadPart>().TryGet(oil.RoadID, out var road));
+                var posted = road.Outward.Concat(road.Home.Skip(1)).ToArray();
+                var shop = map.CachedZones[TradeFounding.Gantry];
+                var manifest = scope.Factory.CreateEntity("GantryManifestCopy");
+                if (street != "copy") manifest.ID = Concerns.ConcernWorld.DocumentEntityId("gantry.manifest", "read");
+                Assert.True(shop.AddEntity(manifest, 38, 9));
+                Entity roll = null;
+                if (street == "pair")
+                {
+                    roll = scope.Factory.CreateEntity("GantryTitheRoll");
+                    roll.ID = Concerns.ConcernWorld.DocumentEntityId("sill.tithe", "roll");
+                    Assert.True(shop.AddEntity(roll, 37, 9));
+                }
+                if (street == "fixed") oil.AllowDiversion = false;
+                if (street == "wall") Assert.True(shop.AddEntity(scope.Factory.CreateEntity("Wall"), 37, 9));
+                if (street == "boxed")
+                    foreach (int y in new[] { 8, 10 })
+                        Assert.True(shop.AddEntity(scope.Factory.CreateEntity("Wall"), 38, y));
+                foreach (var leg in new[] { road.Outward, road.Home })
+                    Assert.True(leg.Contains(new TravelPoint(shop.ZoneID, 38, 9)));
+
+                long cash = Money();
+                clock.AdvanceClock(1);
+                Assert.AreEqual(leaves ? ServiceHold.None : ServiceHold.Passage, oil.Hold, Report());
+                Assert.AreEqual(leaves ? 1 : 0, oil.Departures);
+                Assert.AreEqual(cash, Money());
+                Assert.AreEqual((38, 9), shop.GetEntityPosition(manifest));
+                CollectionAssert.AreEqual(posted, road.Outward.Concat(road.Home.Skip(1)));
+                var trip = oil.Worker.GetPart<JourneyPart>();
+                if (!leaves)
+                {
+                    Assert.IsNull(trip);
+                    Assert.False(WorkerCalendarPart.Booked(oil.Worker));
+                    return;
+                }
+                Assert.NotNull(trip);
+                Assert.AreEqual(posted.Length + 4, trip.Steps.Count);
+                Assert.AreEqual(road.Outward.Last(), trip.Steps[trip.RequiredVisits[1]]);
+                Assert.AreEqual(posted.Last(), trip.Steps.Last());
+                Assert.False(trip.Steps.Contains(new TravelPoint(shop.ZoneID, 38, 9)));
+                if (roll != null) Assert.False(trip.Steps.Contains(new TravelPoint(shop.ZoneID, 37, 9)));
+                IEnumerable<TravelPoint> Crossings(IReadOnlyList<TravelPoint> path) =>
+                    path.Where((p, i) => i > 0 && p.ZoneID != path[i - 1].ZoneID
+                        || i + 1 < path.Count && p.ZoneID != path[i + 1].ZoneID);
+                CollectionAssert.AreEqual(Crossings(posted), Crossings(trip.Steps));
+                var walk = new WalkComparison(map, oil.Worker, trip.Steps, null, posted.Last()).Usual;
+                Assert.True(walk.Success);
+                Assert.Zero(walk.ExposedVisits);
+                var id = oil.LastOrderID;
+                clock.AdvanceClock(23998 - clock.TickCount);
+                Assert.AreEqual(CommercialPhase.Accepted, FreightStopsPart.Order(oil.Away, id).Phase, Report());
+                Assert.IsNull(oil.Worker.GetPart<JourneyPart>(), Report());
+                Assert.AreEqual((38, 9), shop.GetEntityPosition(manifest));
+                if (roll != null) Assert.AreEqual((37, 9), shop.GetEntityPosition(roll));
+                Assert.AreEqual(cash, Money());
+            }
+            finally
+            {
+                Concerns.ConcernRegistry.Reset();
+                Storylets.StoryletRegistry.Reset();
+            }
+        }
+
         [Test]
         public void SillWellCourtKeepsTheThreeFreightRoutesOpen()
         {
