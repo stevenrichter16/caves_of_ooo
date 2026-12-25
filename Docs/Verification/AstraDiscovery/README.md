@@ -6,6 +6,8 @@ A direct Astra exploration campaign in Caves of Ooo. The aim is to find places w
 
 **[First debrief for Steven](Debrief.md)** follows three projects from an initial idea through later attempts. It includes a dagger that came back, a shelter built for strangers and a warden who ate the bear’s supper.
 
+**[Who would pass the box?](Roads.md)** looks at how the explorers got between places and how to measure the chances of running into someone on foot.
+
 ## Early decisions
 
 | Place in the loop | What happened | What to do |

@@ -290,6 +290,28 @@ A had been looking for enough pale-salt to brew two portions of ward oil. At Qui
 
 A went back to Sill. At 4646 one lamp oil, one fire-moss and that salt were gone. Three portions of ward oil were in the pack. Back at Quiet’s Door all three went to Nellit Stonekin. The log recorded the delivery, three points of reputation and 1,600 XP for Before the Dim (4688–4697). The lesson from the recipe book, a trade in a different town and the still in Sill all mattered. One price comparison establishes a reason to change a plan, not a general rule about the economy.
 
+### Three ways to reach a root
+
+On the fourth visit A read that marlroot's knuckled roots grip a clod of clay. A had lost an arm to the sky-sari in the previous session. At 194 the player decided what that hand could hold now. At 241 *An arm to hold home* and the marlroot were on the same patch of grass north of Sill.
+
+At 334 A wondered whether ordinary rain would do as well as a spell. At 348 the sprout was moist, rain had reached it and just one of the last eight growing rounds was covered. A expected a ripe crop on returning from work at the camp box. At 416 it was still a sprout, now dry with seven rounds to go. The bed said it had caught all the rain it could for now.
+
+A tried Drench Lob east. It burst harmlessly. Jet Blast went northeast onto the actual crop (423). At 426 the same reading showed surface water for five turns and **dry soil with zero of seven rounds covered**. Then A cast Conjure Rain. At 434 there were four turns of surface water, moist soil and enough water for all six remaining rounds. That last reading supports a prediction of harvest. It did not show a ripe root yet.
+
+B had tried a lob and rain on a different seed. Neither lob establishes a direct hit. A's jet gives stronger evidence because the crop square actually showed water. A has never run the [revised water interaction](Checks.md).
+
+### Where the spar can swing
+
+At the box A inspected a frame two squares south (369), fitted the spar and saw coverage rise from three to five on inspection (376). A predicted all eight if the longer spar were one square southwest of the box (381). After moving and reassigning it, the box said **four** (394). A checked the spar was still attached (398) and moved the frame back south (407).
+
+The [swing rule](../../../Assets/Scripts/Gameplay/Installations/FieldSitePart.cs) has a blind spot at the frame's own feet. From the southwest it can reach west and south directly. It can reach northwest and southeast with the spar. North, northeast and east all put the box in its way. That's our reconstruction. A read the result and reversed the change. There's no evidence A had inferred every part of that geometry.
+
+### Calm on the second approach
+
+A had a reason to worry about the lingering charge that broke the peace last time (third session 4345). At 525 the plan depended on it having worn off. The dive missed, Calm worked and the sky-sari became peaceful (541). That record does not say how much each precaution contributed.
+
+A found the Rite of the Bloodletter’s Ledger with 10 ink charges (560) and wondered whether learning would spend one (570). Two columns in different inks appeared at 571. A checked the book again at 573. Ten charges remained. A bound the rite to 6 and worried about friends caught in it (583).
+
 ## B · An invitation to understand the world
 
 ### 24 December · The well, water and fire
