@@ -298,6 +298,47 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [TestCase(false)] [TestCase(true)]
+        public void MealOnACrowdedSquareFollowsTheChosenRecipient(bool look)
+        {
+            using var s = new Scene();
+            var friend = PutOverRow(s, "MarlbackScrabbler");
+            Assert.True(friend.GetPart<BrainPart>().SetPartyLeader(s.Player));
+            var bear = PutOverRow(s, "CaveBear");
+            var pack = s.Player.GetPart<InventoryPart>();
+            foreach (string meal in new[] { "ToastedEmberwheat", "CookedMeat", "RoastedHearthbulb" })
+                Assert.True(pack.AddObject(s.Content.Factory.CreateEntity(meal)));
+            var toast = pack.Objects.Single(e => e.BlueprintName == "ToastedEmberwheat");
+            toast.GetPart<StackerPart>().StackCount = 3;
+            int before = s.Turns.TickCount, energy = s.Turns.GetEnergy(s.Player);
+            if (look)
+                typeof(InputHandler).GetMethod("OpenWorldActionMenuOrThrow", Private).Invoke(s.Ui.Input, new object[] { 5, 4 });
+            else
+                typeof(InputHandler).GetMethod("InteractInDirection", Private).Invoke(s.Ui.Input, new object[] { 1, 0 });
+            void Select(string command) => s.Choose(s.Actions.Single(a => a.Command == command));
+            const string share = WorldInteractionSystem.ToolGroupPrefix + "share a meal";
+            Assert.True(s.Menu.SelectedCellIsPile);
+            Select(WorldInteractionSystem.PickCellCommand);
+            Select(WorldInteractionSystem.PickTargetCommandPrefix + bear.ID);
+            Assert.AreSame(bear, s.Menu.SelectedTarget);
+            Assert.False(s.Actions.Any(r => r.Command == share || r.Name == "ShareMeal"));
+            Select(WorldInteractionSystem.PickCellCommand);
+            Select(WorldInteractionSystem.PickTargetCommandPrefix + friend.ID);
+            Assert.AreSame(friend, s.Menu.SelectedTarget);
+            Select(share);
+            var row = s.Actions.Single(r => r.Via == toast);
+            Assert.That(row.Display, Does.Contain(friend.GetDisplayName()));
+            Assert.AreEqual(3, toast.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(before, s.Turns.TickCount);
+            s.Choose(row);
+            Assert.AreEqual(2, toast.GetPart<StackerPart>().StackCount);
+            Assert.True(friend.HasEffect<PreparedMealEffect>());
+            Assert.False(bear.HasEffect<PreparedMealEffect>());
+            Assert.AreEqual(energy - TurnManager.ActionThreshold
+                + (s.Turns.TickCount - before) * s.Player.GetStatValue("Speed", TurnManager.DefaultSpeed),
+                s.Turns.GetEnergy(s.Player));
+        }
+
         [Test] public void ChoosingAToolRowOnTheRealMenuRunsTheToolAndPaysExactlyOneAction()
         {
             using (var s = new Scene())

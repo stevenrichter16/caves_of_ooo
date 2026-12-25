@@ -585,9 +585,12 @@ namespace CavesOfOoo.Core
         /// Nothing is added for an actor who cannot act, and nothing about the actor, pack or world changes by asking.
         /// </summary>
         public static void AppendToolActions(List<InventoryAction> rows, Cell cell, Entity actor)
+            => AppendToolActions(rows, cell, actor, null);
+
+        static void AppendToolActions(List<InventoryAction> rows, Cell cell, Entity actor, Entity target)
         {
             if (rows == null) return;
-            var offered = CollectToolRows(cell, actor); if (offered == null) return;
+            var offered = CollectToolRows(cell, actor, target); if (offered == null) return;
             var crowded = offered.Where(o => !string.IsNullOrEmpty(o.row.Group) && o.row.Group != ToolGroups.Ignite)
                 .GroupBy(o => o.row.Group)
                 .Where(group => group.Key switch
@@ -648,7 +651,7 @@ namespace CavesOfOoo.Core
             else
             {
                 result = new List<InventoryAction>();
-                var offered = CollectToolRows(cell, actor);
+                var offered = CollectToolRows(cell, actor, pileSummary ? null : target);
                 if (offered != null) foreach (var (row, _) in offered) if (row.Group == heading) result.Add(row);
             }
             if (heading is ToolGroups.Ignite or ToolGroups.Extinguish)
@@ -707,7 +710,7 @@ namespace CavesOfOoo.Core
         }
 
         /// <summary>The finished, ordered tool rows of one cell (each row run by the item that offered it, named, told apart by what its item holds, duplicates collapsed), or null when there are none.</summary>
-        static List<(InventoryAction row, Entity item)> CollectToolRows(Cell cell, Entity actor)
+        static List<(InventoryAction row, Entity item)> CollectToolRows(Cell cell, Entity actor, Entity target)
         {
             var zone = cell?.ParentZone; var pack = actor?.GetPart<InventoryPart>();
             if (zone == null || pack == null || !WorldResourceActions.ActorCurrent(actor, zone)) return null;
@@ -723,6 +726,11 @@ namespace CavesOfOoo.Core
                     if (row != null && !row.FireOnActor && row.IsWorldTargetAvailable(zone, cell)) offered.Add((row, item));
             }
             StoredCooking.Offer(cell, actor, zone, offered);
+            // The pile offers the whole square. After picking a person, only
+            // their care belongs here, including when rebuilding a submenu.
+            // A pour still acts on the ground, regardless of the occupant.
+            if (target != null)
+                offered.RemoveAll(o => CompanionCareActions.IsCareChoice(o.row) && o.row.VisibleWorldTarget != target);
             if (offered.Count == 0) return null;
             foreach (var (row, item) in offered)
             {
@@ -815,7 +823,7 @@ namespace CavesOfOoo.Core
             AppendUnderfootActions(actions, cell, actor, target);
             LocalShipmentReceiverPart.AppendWitnessActions(actions, cell, actor, target);
             AppendIgnitionActions(actions, cell, actor);
-            AppendToolActions(actions, cell, actor);
+            AppendToolActions(actions, cell, actor, target);
             if (groupIgnition) GroupIgnitionRows(actions);
             return actions;
         }

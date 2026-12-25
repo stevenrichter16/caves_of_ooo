@@ -60,6 +60,9 @@ namespace CavesOfOoo.Core
         public static bool IsCommand(string command) => command != null
             && (command.StartsWith(Treat, StringComparison.Ordinal) || command.StartsWith(Share, StringComparison.Ordinal));
 
+        // Disabled care choices still belong to their patient even without a command.
+        internal static bool IsCareChoice(InventoryAction row) => row.Name is "ShareMeal" or "TreatCompanion";
+
         public static void AddActions(Entity actor, Entity item, Zone zone, InventoryActionList actions)
         {
             if (actions == null || !Source(actor, item, zone, out var payload)) return;
@@ -243,7 +246,7 @@ namespace CavesOfOoo.Core
             tx.AfterCommit(() => ZoneRenderHooks.MarkCellDirty(at.X, at.Y, "CompanionCare"));
             tx.AfterCommit(() => Diag.Record("event", "CompanionCareUsed", actor, target,
                 new { item = item.BlueprintName, healed, cured, sharedMeal = payload.Meal, preparation = payload.Stat }));
-            tx.AfterCommit(() => MessageLog.Add("You " + (payload.Meal ? "share " : "use ") + item.GetDisplayName()
+            tx.AfterCommit(() => MessageLog.Add("You " + (payload.Meal ? "share " : "use ") + InventoryPart.GetUnitDisplayName(item)
                 + (payload.Meal ? " with " : " to treat ") + target.GetDisplayName() + "."
                 + (healed > 0 ? $" Restored {healed} HP." : "")));
             return true;

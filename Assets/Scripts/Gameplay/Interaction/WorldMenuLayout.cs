@@ -243,6 +243,8 @@ namespace CavesOfOoo.Core
                 if (string.IsNullOrWhiteSpace(row.Hint)) row.Hint = row.Display;
                 string name = InventoryPart.GetUnitDisplayName(item);
                 row.Display = row.Group is ToolGroups.Condense or ToolGroups.Cook or ToolGroups.Fill or ToolGroups.Extinguish ? StorageLabels.WithMark(item, name) : name;
+                if (CompanionCareActions.IsCareChoice(row) && row.VisibleWorldTarget != null)
+                    row.Display += " - " + row.VisibleWorldTarget.GetDisplayName();
                 if (StoredCooking.UsesBox(row))
                     row.Display += " · " + row.WorldMenuItemAside;
                 else if (row.Group != ToolGroups.Ignite)

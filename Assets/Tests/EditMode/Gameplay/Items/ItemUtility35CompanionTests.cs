@@ -43,6 +43,112 @@ namespace CavesOfOoo.Tests
 
     public sealed class ItemUtility35CompanionTests : ItemUtility35CompanionFixture
     {
+        const string Meals = "share a meal";
+
+        Cell SharedSquare()
+        {
+            var cell = Zone.GetCell(11, 10);
+            cell.IsVisible = cell.Explored = true;
+            return cell;
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void SelectThePatient_NotAnotherCreatureOnTheSameSquare(bool group)
+        {
+            var cell = SharedSquare();
+            var friend = Companion();
+            var bear = Place("CaveBear");
+            var floor = Place("SandstoneFloor");
+            friend.GetStat("Hitpoints").BaseValue = 1;
+            var food = Carry("ToastedEmberwheat");
+            Carry("HealingTonic");
+            if (group) { Carry("RoastedHearthbulb"); Carry("CookedMeat"); }
+            Flask();
+            var picker = WorldInteractionSystem.BuildTargetPickerActions(cell, Actor);
+            foreach (var other in new[] { bear, floor })
+            {
+                Assert.True(picker.Any(r => r.Command == WorldInteractionSystem.PickTargetCommandPrefix + other.ID));
+                var menu = WorldMenuLayout.Target(other, cell, Actor);
+                Assert.False(menu.Any(r => r.Name == "TreatCompanion" || r.Name == "ShareMeal"
+                    || WorldInteractionSystem.ToolGroupHeading(r.Command) == Meals), other.BlueprintName);
+                Assert.False(WorldMenuLayout.Children(cell, Actor, Meals, other, false).Any(r => r.Via == food));
+                Assert.True(menu.Any(r => r.Display.IndexOf("pour", StringComparison.OrdinalIgnoreCase) >= 0));
+            }
+            var rows = WorldMenuLayout.Target(friend, cell, Actor);
+            Assert.True(rows.Any(r => r.Name == "TreatCompanion" && r.VisibleWorldTarget == friend));
+            Assert.AreEqual(group, rows.Any(r => WorldInteractionSystem.ToolGroupHeading(r.Command) == Meals));
+            if (group) rows = WorldMenuLayout.Children(cell, Actor, Meals, friend, false);
+            var share = rows.Single(r => r.Via == food && r.Name == "ShareMeal");
+            Assert.That(share.Display, Does.Contain(friend.GetDisplayName()));
+            Assert.True(Act(share.Via, share.Command));
+            Assert.True(friend.HasEffect<PreparedMealEffect>());
+            Assert.False(bear.HasEffect<PreparedMealEffect>());
+        }
+
+        [Test]
+        public void SelectThePatient_KeepIdenticalRecipientsSeparateAndExpireTheOldSelection()
+        {
+            var cell = SharedSquare();
+            var first = Companion();
+            var second = Companion();
+            var toast = Carry("ToastedEmberwheat");
+            Carry("RoastedHearthbulb"); Carry("CookedMeat");
+            Assert.AreEqual(first.GetDisplayName(), second.GetDisplayName());
+            foreach (var friend in new[] { first, second })
+            {
+                var group = WorldMenuLayout.Children(cell, Actor, Meals, friend, false).Where(r => r.Via != null).ToList();
+                Assert.AreEqual(3, group.Count);
+                Assert.True(group.All(r => r.VisibleWorldTarget == friend));
+            }
+            var all = WorldMenuLayout.Children(cell, Actor, Meals, null, true).Where(r => r.Via == toast).ToList();
+            Assert.AreEqual(2, all.Count);
+            Assert.That(all[0].Display, Does.Contain(first.GetDisplayName()));
+            Assert.AreNotEqual(all[0].WorldMenuAside, all[1].WorldMenuAside);
+            var old = all.Single(r => r.VisibleWorldTarget == first);
+            Assert.True(Zone.MoveEntity(first, 12, 10));
+            Assert.False(Act(toast, old.Command));
+            Assert.That(Pack.Objects, Has.Member(toast));
+            Assert.False(second.HasEffect<PreparedMealEffect>());
+            Assert.False(WorldMenuLayout.Children(cell, Actor, Meals, first, false).Any(r => r.Via == toast));
+            Assert.True(Actions(toast).Any(r => r.VisibleWorldTarget == second));
+        }
+
+        [Test]
+        public void SelectThePatient_AidFollowsTheDisclosedPatientEvenWhenTheDoseIsDisabled()
+        {
+            var cell = SharedSquare();
+            var friend = Companion();
+            var bear = Place("CaveBear");
+            var low = friend.GetStat("Hitpoints");
+            low.BaseValue = 1;
+            Need(friend, "Antidote");
+            var tonic = Carry("HealingTonic"); Carry("Antidote"); Carry("SumpsievePad");
+            const string aid = "give first aid";
+            Assert.False(WorldMenuLayout.Target(bear, cell, Actor)
+                .Any(r => WorldInteractionSystem.ToolGroupHeading(r.Command) == aid || r.Name == "TreatCompanion"));
+            var rows = WorldMenuLayout.Children(cell, Actor, aid, friend, false).Where(r => r.Via != null).ToList();
+            Assert.AreEqual(3, rows.Count);
+            Assert.True(rows.All(r => r.VisibleWorldTarget == friend && r.Display.Contains(friend.GetDisplayName())));
+            tonic.GetPart<TonicPart>().EmptyVesselBlueprint = "Dagger";
+            Assert.False(WorldMenuLayout.Target(bear, cell, Actor).Any(r => r.Via == tonic));
+            Assert.True(WorldMenuLayout.Target(friend, cell, Actor).Any(r => r.Via == tonic && r.IsDisabled));
+            friend.GetPart<RenderPart>().Visible = false;
+            Assert.False(WorldMenuLayout.Children(cell, Actor, aid, null, true).Any(r => r.Via != null));
+            Assert.AreEqual(1, low.Value);
+            Assert.That(Pack.Objects, Has.Member(tonic));
+        }
+
+        [Test]
+        public void SelectThePatient_ReceiptNamesTheSharedUnitInsteadOfWhatRemains()
+        {
+            var friend = Companion();
+            var toast = Carry("ToastedEmberwheat");
+            toast.GetPart<StackerPart>().StackCount = 3;
+            Assert.True(Act(toast, SelectCare(toast, friend, true)));
+            Assert.AreEqual(2, Amount(toast));
+            Assert.That(MessageLog.GetLast(), Is.EqualTo("You share toasted emberwheat with " + friend.GetDisplayName() + "."));
+        }
+
         [TestCase("ClayFlask", "clay flask")]
         [TestCase("TonicFlask", "tonic flask")]
         [TestCase("GreybladderCup", "greybladder cup")]
