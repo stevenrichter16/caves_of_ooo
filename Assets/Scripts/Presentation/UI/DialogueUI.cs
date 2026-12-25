@@ -806,7 +806,19 @@ namespace CavesOfOoo.Rendering
                     if (key == "StartAttack") { tag = "[Attack]"; color = QudColorParser.BrightRed; return; }
                     if (key == "RentItem") { tag = "[Inspect]"; color = QudColorParser.BrightYellow; return; }
                     if (key == "StartTrade")  { tag = "[Trade]";  color = QudColorParser.BrightGreen; return; }
-                    if (key == "GiveItem")    { tag = "[Give]";   color = QudColorParser.BrightYellow; return; }
+                    if (key == "GiveItem")
+                    {
+                        // Some replies hand over a token and start an act. A
+                        // later ingredient for the same act is just a gift.
+                        string quest = choice.GetAction("StartQuest");
+                        var journal = CavesOfOoo.Storylets.StoryletPart.Current;
+                        bool begins = !string.IsNullOrEmpty(quest) && journal != null
+                            && !journal.IsQuestActive(quest) && !journal.IsQuestCompleted(quest)
+                            && CavesOfOoo.Storylets.StoryletRegistry.FindQuest(quest) != null;
+                        tag = begins ? "[New quest]" : "[Give]";
+                        color = QudColorParser.BrightYellow;
+                        return;
+                    }
                     if (key == "TakeItem" || key == "TakeItemWithTag") { tag = "[Take]"; color = QudColorParser.BrightYellow; return; }
                     if (key == "CopyGrimoire") { tag = "[Copy]";  color = QudColorParser.BrightMagenta; return; }
                 }
