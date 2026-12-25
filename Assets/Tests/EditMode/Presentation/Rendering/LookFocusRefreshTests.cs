@@ -169,7 +169,7 @@ namespace CavesOfOoo.Tests
             var tonic = CropSystem.Factory.CreateEntity(blueprint);
             f.Player.GetPart<InventoryPart>().AddObject(tonic);
             var origin = typeof(InputHandler).GetNestedType("ThrowOriginKind", BindingFlags.NonPublic);
-            Assert.True((bool)Call(f.Input, "BeginThrowTargeting", tonic, Enum.Parse(origin, "Inventory"), 10, 10, true));
+            Assert.True((bool)Call(f.Input, "BeginThrowTargeting", tonic, Enum.Parse(origin, "Inventory"), 10, 10, true, null));
             Call(f.Input, "MoveThrowCursor", 1, 0);
             f.Frame();
             return tonic;

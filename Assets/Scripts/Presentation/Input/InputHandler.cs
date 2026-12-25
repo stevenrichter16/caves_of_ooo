@@ -5023,6 +5023,10 @@ namespace CavesOfOoo.Rendering
         private void OpenDialogue()
         {
             if (DialogueUI == null) return;
+            // Chat leaves the action menu for good. Its exits (including
+            // trade and attack) lead back to play, never to the Look cursor.
+            if (_worldCursorState.Active && _worldCursorState.Mode == WorldCursorMode.Look)
+                ExitLookMode();
             EnterCenteredPopupOverlayView();
             DialogueUI.PlayerEntity = PlayerEntity;
             DialogueUI.CurrentZone = CurrentZone;

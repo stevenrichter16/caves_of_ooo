@@ -1,5 +1,6 @@
 using System.Linq;
 using CavesOfOoo.Core;
+using CavesOfOoo.Data;
 using CavesOfOoo.Rendering;
 using CavesOfOoo.Storylets;
 using NUnit.Framework;
@@ -63,6 +64,57 @@ namespace CavesOfOoo.Tests
         // Backdate only the last dispatch, so the real keyboard edges and time comparison run.
         void Elapsed(int ms) => Set(input, "_lastMoveTime", Time.time - ms / 1000f);
         void Tap(Key key, int ms = 250) => Press(key, () => { Elapsed(ms); Tick(input); });
+
+        [TestCase(true, true)]
+        [TestCase(true, false)]
+        [TestCase(false, true)]
+        [TestCase(false, false)]
+        public void FinishingChatReleasesLookButBackingOutOfTheMenuKeepsIt(bool look, bool escape)
+        {
+            var talk = new ConversationData { ID = "ChatFromLook" };
+            talk.Nodes.Add(new NodeData
+            {
+                ID = "Start", Text = "What brings you here this morning?", AllowEscape = true,
+                Choices = new System.Collections.Generic.List<ChoiceData> { new ChoiceData { Text = "Farewell.", Target = "End" } }
+            });
+            ConversationLoader.Register(talk);
+            var speaker = Item("Elder");
+            speaker.GetPart<ConversationPart>().ConversationID = talk.ID;
+            Assert.True(Zone.AddEntity(speaker, 11, 10));
+            input.DialogueUI = Component<DialogueUI>();
+            input.DialogueUI.Tilemap = Tiles();
+            input.DialogueUI.PopupCamera = OutsideCamera();
+            var before = StateNow();
+            if (look)
+            {
+                Tap(Key.L);
+                Tap(Key.RightArrow);
+                Tap(Key.Enter);
+                Assert.AreEqual("WorldActionMenuOpen", Mode(input));
+                Tap(Key.Escape);
+                Assert.AreEqual("LookMode", Mode(input));
+                Assert.True(Cursor(input).Active);
+                Assert.AreEqual((11, 10), (Cursor(input).X, Cursor(input).Y));
+                Tap(Key.Enter);
+            }
+            else
+            {
+                Tap(Key.C);
+                Tap(Key.RightArrow);
+            }
+            Assert.AreEqual("WorldActionMenuOpen", Mode(input));
+            Tap(Key.C);
+            Assert.AreEqual("DialogueOpen", Mode(input));
+            if (!escape) Tap(Key.Space);
+            Tap(escape ? Key.Escape : Key.A);
+            Assert.AreEqual("Normal", Mode(input));
+            Assert.False(Cursor(input).Active, "a conversation has no Look cursor to return to");
+            Assert.AreEqual(before, StateNow());
+            Tap(Key.L);
+            Assert.AreEqual((10, 10), (Cursor(input).X, Cursor(input).Y));
+            Tap(Key.Escape);
+            Assert.AreEqual(before, StateNow());
+        }
 
         [Test, Combinatorial]
         public void FastInteractionUsesEachNewKeyOnce(
