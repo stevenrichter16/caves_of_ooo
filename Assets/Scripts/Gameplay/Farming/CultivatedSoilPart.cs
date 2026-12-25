@@ -33,6 +33,16 @@ namespace CavesOfOoo.Core
             return found;
         }
 
+        /// <summary>A prepared bed whose only fault is water standing on it.</summary>
+        internal static bool IsFlooded(Zone zone, Cell cell)
+        {
+            if (zone == null || cell == null || cell.ParentZone != zone || BarrenGroundRules.IsBarren(cell)
+                || !cell.HasObjectWithPart<LiquidPoolPart>()) return false;
+            foreach (var terrain in cell.Objects)
+                if (ReadSoil(terrain, zone, cell) != null) return true;
+            return false;
+        }
+
         private static bool UsableCell(Zone zone, Cell cell) => zone != null && cell != null && cell.ParentZone == zone
             && !BarrenGroundRules.IsBarren(cell) && !cell.HasObjectWithPart<LiquidPoolPart>();
 

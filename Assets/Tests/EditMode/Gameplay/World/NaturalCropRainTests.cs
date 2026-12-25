@@ -62,6 +62,26 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(20, CropState(wetter).MoistureTicks);
         }
 
+        [TestCase(1, false)] [TestCase(2, true)]
+        public void AStandingAwningKeepsRainOffOnlyWhatItCovers(int distance, bool watered)
+        {
+            GoToWindow(Window(true));
+            var crop = Crop(x: 14, y: 10);
+            var awning = Factory.CreateEntity("CampAwning");
+            awning.AddPart(new InstallationMarkerPart { InstallationId = "player:" + awning.ID,
+                Origin = HeldFixtureActions.PlayerOrigin, RetainZone = true });
+            var fixture = awning.GetPart<InstallablePart>();
+            if (fixture == null) awning.AddPart(fixture = new InstallablePart());
+            fixture.Mode = InstallablePart.Portable;
+            fixture.State = InstallablePart.Installed;
+            Assert.True(Zone.AddEntity(awning, 14 + distance, 10));
+            Assert.AreEqual(!watered, ShadePart.CanopyFromAbove(Zone, Zone.GetCell(14, 10)), "Fixture: the awning must be standing.");
+            EndPlayerTurn();
+            Assert.AreEqual(watered ? RainMoisture : 0, CropState(crop).MoistureTicks);
+            StringAssert.Contains(watered ? "Rain reached this crop." : "Cover overhead keeps rain off this bed.",
+                CropState(crop).DescribeGrowth(Zone, Zone.GetCell(14, 10)));
+        }
+
         [Test]
         public void AutoDropEmberwheatReceivesRainWhenAFreezeMakesThePlayerSkipATurn()
         {

@@ -14,7 +14,7 @@ namespace CavesOfOoo.Core
                 || !CropTime.IsCurrentOwner(crop, zone) || crop.LastGrowthWorldTick != tick) return;
             var owner = crop.ParentEntity;
             var cell = zone.GetEntityCell(owner);
-            if (cell.IsInterior) return;
+            if (cell.IsInterior || ShadePart.CanopyFromAbove(zone, cell)) return;
             var bed = CultivatedSoilPart.ExactBed(zone, cell);
             if (bed == null || bed.LastNaturalRainWindow < -1 || bed.LastNaturalRainWindow >= window) return;
             foreach (var other in cell.Objects)
@@ -34,6 +34,7 @@ namespace CavesOfOoo.Core
             var weather = RegionalWeather.Current(zone, tick, RegionalWeather.PolicyVersion);
             if (!weather.Valid || !weather.Raining || CultivatedSoilPart.ExactBed(zone, cell) is not { } bed) return "";
             if (cell.IsInterior) return " The roof keeps rain off this bed.";
+            if (ShadePart.CanopyFromAbove(zone, cell)) return " Cover overhead keeps rain off this bed.";
 
             // A bed can spend its rain on an earlier crop. A crop's receipt
             // from an earlier shower says nothing about the current one.

@@ -122,6 +122,7 @@ namespace CavesOfOoo.Core
 
             if (effect is PoisonedEffect poison) poison.DamageSource = source;
             if (effect is BleedingEffect bleed) bleed.DamageSource = source;
+            if (effect is AcidicEffect acid) acid.DamageSource = source;
             if (effect is ElectrifiedEffect shock) shock.DamageSource = source;
             effect.Owner = ParentEntity;
 

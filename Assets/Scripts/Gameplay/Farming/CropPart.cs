@@ -274,6 +274,8 @@ namespace CavesOfOoo.Core
                 + CropRain.Examine(this, zone, cell, moisture)
                 + (moisture >= remaining ? "" : CultivatedSoilPart.ExactBed(zone, cell) != null
                     ? " Use a vessel of clean water on this bed or cast Conjure Rain nearby."
+                    : CultivatedSoilPart.IsFlooded(zone, cell)
+                    ? " This bed is flooded. Rain and hand watering can't soak in until the standing liquid is drawn off."
                     : " Cast Conjure Rain nearby. There's no prepared bed here to take water from a vessel.")
                 + (HarvestAtMaturity ? " At maturity, harvest onto the ground or directly into your pack."
                     : " At maturity, produce falls here to pick up.");

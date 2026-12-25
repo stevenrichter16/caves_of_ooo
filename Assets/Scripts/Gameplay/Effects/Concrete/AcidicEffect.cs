@@ -18,6 +18,10 @@ namespace CavesOfOoo.Core
         /// <summary>0..1. Stronger coatings do more damage and take longer to fade.</summary>
         public float Corrosion;
 
+        /// <summary>Saved inflictor of the active coating, as poison and bleeding
+        /// keep theirs. Without it a creature finished by acid had no killer.</summary>
+        public Entity DamageSource;
+
         // Before resistance. This is the strength now, not a forecast of the next tick.
         internal int BaseDamage => 1 + (int)System.Math.Floor(Corrosion * 4f);
 
@@ -51,7 +55,7 @@ namespace CavesOfOoo.Core
                 Zone zone = context?.GetParameter<Zone>("Zone");
                 var acidDmg = new Damage(rolledAmount);
                 acidDmg.AddAttribute("Acid");
-                ApplyPeriodicDamage(target, acidDmg, null, zone, "acid");
+                ApplyPeriodicDamage(target, acidDmg, DamageSource, zone, "acid");
             }
 
             // Acid degrades combustibility.

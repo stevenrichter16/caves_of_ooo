@@ -28,6 +28,11 @@ namespace CavesOfOoo.Core
             => cell != null && zone != null && cell.ParentZone == zone
                 && (cell.IsInterior || Covers(zone, cell, overhead: true));
 
+        /// <summary>An intact cloth or roof section only. Leaves shade a cell and
+        /// hide it from a dive, but rain still drips through them.</summary>
+        internal static bool CanopyFromAbove(Zone zone, Cell cell)
+            => zone != null && cell != null && FixtureCovers(zone, cell, overhead: true, disclosedOnly: false);
+
         // Presentation only. Concealed providers still protect against real attacks.
         internal static bool VisibleFixtureFromAbove(Zone zone, Cell cell)
             => FixtureCovers(zone, cell, overhead: true, disclosedOnly: true);

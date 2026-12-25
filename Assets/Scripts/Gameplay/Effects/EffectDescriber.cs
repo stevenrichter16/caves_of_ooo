@@ -85,7 +85,7 @@ namespace CavesOfOoo.Core
                         else if (w.Owner.GetPart<LightSourcePart>()?.Enabled != true) text += " Dry enough to light.";
                     }
                     else if (w.SuppressesIgnition) text += " Resists ignition from heat.";
-                    if (w.AmplifiesShock) text += " Stronger shocks.";
+                    if (w.AmplifiesShock) text += " Stronger shocks and deeper freezing.";
                     return text;
                 }
                 case FrozenEffect fz:
