@@ -103,16 +103,25 @@ namespace CavesOfOoo.Core
                     foreach (var owner in cell.Occupants)
                         if (Current(owner, zone) && Eligible(owner, actor) && seen.Add(owner)) owners.Add(owner);
 
-                int applied = 0;
+                int applied = 0, othersSeen = 0;
+                bool reachedPlayer = false, sawFilm = false;
                 var tonic = item.GetPart<TonicPart>();
                 foreach (var owner in owners)
                 {
                     if (!Current(owner, zone)) continue;
                     bool atContact = owner == directImpact && CurrentAt(owner, zone, directContact);
                     if (!atContact && !TouchesAny(owner, zone, cells)) continue;
-                    if (owner.HasTag("Creature")
-                        ? tonic.ApplyTo(owner, actor, zone, rng, consumeItem: false, showUseMessage: false)
-                        : ApplyScenery(item, owner, actor, zone)) applied++;
+                    // Take the observation before the dose can move, reveal
+                    // or kill someone. The full count still goes to diagnostics.
+                    bool player = owner.HasTag("Player");
+                    bool observed = MessageLog.CanObserve(owner);
+                    bool reached = owner.HasTag("Creature")
+                        ? tonic.ApplyTo(owner, actor, zone, rng, consumeItem: false, showUseMessage: false, fromSplash: true)
+                        : ApplyScenery(item, owner, actor, zone);
+                    if (!reached) continue;
+                    applied++;
+                    if (player) reachedPlayer = true;
+                    else if (observed) othersSeen++;
                 }
 
                 // Distribution follows the original logical slots. Occluded allocations are lost,
@@ -128,6 +137,7 @@ namespace CavesOfOoo.Core
                         int amount = focused ? policy.Exposure : 1;
                         FiniteLiquidFilmPart.Create(zone, cell, policy.Liquid, amount, actor?.ID, throwSerial);
                         deposited += amount;
+                        sawFilm |= cell.IsVisible;
                     }
                 }
                 foreach (var cell in cells)
@@ -142,9 +152,15 @@ namespace CavesOfOoo.Core
                 Diag.Record("liquid", "ThrownPayloadResolved", actor, item,
                     new { throwSerial, focused, directTargets = applied, deposited, liquid = policy.Liquid,
                         heat = policy.Heat, cold = policy.Cold, charge = policy.Charge });
-                string result = applied > 0 ? "reaching " + applied + " target" + (applied == 1 ? "" : "s")
-                    : deposited > 0 ? "leaving a thin " + policy.Liquid + " film" : "with no direct effect";
-                MessageLog.Add(item.GetDisplayName() + " " + ImpactVerb(item) + ", " + result + ".");
+                if (MessageLog.AwayFromPlayer(zone)) return;
+                string result = reachedPlayer ? ", reaching you" : "";
+                if (othersSeen > 0)
+                {
+                    result += reachedPlayer ? $" and {othersSeen} other" : $", reaching {othersSeen}";
+                    result += othersSeen == 1 ? " target" : " targets";
+                }
+                else if (!reachedPlayer && sawFilm) result = $", leaving a thin {policy.Liquid} film";
+                MessageLog.Add(item.GetDisplayName() + " " + ImpactVerb(item) + result + ".");
             }
             finally
             {

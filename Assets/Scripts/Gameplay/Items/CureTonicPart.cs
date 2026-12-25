@@ -47,15 +47,21 @@ namespace CavesOfOoo.Core
             // Snapshot the original instances. A listener can cause a fresh
             // exposure during removal. Announce each real change before that
             // listener runs, without a blanket all-clear after it returns.
+            bool found = false;
             foreach (var effect in new List<Effect>(effects.GetAllEffects()))
             {
                 bool matches = CureEffect == "All"
                     ? effect.IsOfType(Effect.TYPE_NEGATIVE) // Leave oaths and boons intact.
                     : effect.ClassName == CureEffect
                         || CureEffect == nameof(PoisonedEffect) && effect is PoisonedByGasEffect;
-                if (matches)
-                    effect.RemoveWithReport(effects, Recovery(actor, effect));
+                if (!matches) continue;
+                found = true;
+                effect.RemoveWithReport(effects, Recovery(actor, effect));
             }
+
+            if (!found && CureEffect == "All" && actor.HasTag("Player")
+                && ParentEntity?.BlueprintName == "Panacea" && e.GetIntParameter("ThrownSplash") != 0)
+                MessageLog.AddObserved(actor, "You have no ailment to clear.");
 
             if (CureEffect == nameof(BurningEffect) && actor.GetPart<ThermalPart>() is ThermalPart thermal)
                 thermal.Temperature = System.Math.Min(thermal.Temperature, thermal.AmbientTemperature);

@@ -233,7 +233,8 @@ namespace CavesOfOoo.Core
             Random rng = null,
             bool consumeItem = false,
             bool showUseMessage = true,
-            InventoryTransaction transaction = null)
+            InventoryTransaction transaction = null,
+            bool fromSplash = false)
         {
             if (target == null)
             {
@@ -251,7 +252,7 @@ namespace CavesOfOoo.Core
                 else transaction.AfterCommit(() => ReturnEmptyVessel(pack, empty));
             }
 
-            ApplyPayload(target, user, zone, rng ?? new Random(), consumeItem, showUseMessage, transaction);
+            ApplyPayload(target, user, zone, rng ?? new Random(), consumeItem, showUseMessage, transaction, fromSplash: fromSplash);
             return true;
         }
 
@@ -259,7 +260,8 @@ namespace CavesOfOoo.Core
             => ApplyPayload(actor, actor, zone, new Random(), true, true, null, ConsumptionOrigin.CarriedStorage);
 
         private void ApplyPayload(Entity target, Entity user, Zone zone, Random rng, bool consumed,
-            bool showUseMessage, InventoryTransaction transaction, ConsumptionOrigin origin = ConsumptionOrigin.Pack)
+            bool showUseMessage, InventoryTransaction transaction, ConsumptionOrigin origin = ConsumptionOrigin.Pack,
+            bool fromSplash = false)
         {
             ApplyHealing(target, rng);
 
@@ -274,6 +276,7 @@ namespace CavesOfOoo.Core
             applyEvent.SetParameter("Zone", (object)zone);
             applyEvent.SetParameter("Random", (object)rng);
             applyEvent.SetParameter("Source", (object)user);
+            if (fromSplash) applyEvent.SetParameter("ThrownSplash", 1);
             ParentEntity.FireEventAndRelease(applyEvent);
 
             // W2.3 — any drink pushes dehydration back one stack (the
