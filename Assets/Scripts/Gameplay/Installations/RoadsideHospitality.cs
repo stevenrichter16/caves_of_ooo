@@ -43,18 +43,24 @@ namespace CavesOfOoo.Core
 
     internal sealed class RoadWater : IRoadsideService
     {
+        internal static readonly RoadWater Flask = new RoadWater(flask: true);
+        readonly bool flask;
+        internal RoadWater(bool flask = false) => this.flask = flask;
         public string Key => "Water";
-        public string Label => "one drink for a parched worker";
+        public string Label => "drink";
         public int Units => 1;
         public int Price => 1;
-        static bool Clean(Entity item, Entity box) => item?.GetPart<WaterskinPart>() is { Charges: > 0 } skin
-            && skin.Charges <= skin.Capacity && !item.HasEffect<FrozenEffect>()
+
+        internal static bool Clean(Entity item, Entity box) => item != null && box != null
+            && WaterTransferActions.WaterLevel(item, out int amount, out _) && amount > 0
+            && StoredWaterTransfer.SingleVessel(item) && !item.HasEffect<FrozenEffect>()
             && PorterMealCache.PublicSupply(item, box) && BarterDeal.Units(item) == 1;
 
         public bool Offer(Entity host, Entity box, Zone zone, out Entity stock, out Entity facility)
         {
             facility = null;
-            stock = box.GetPart<ContainerPart>().Contents.FirstOrDefault(e => Clean(e, box));
+            stock = box.GetPart<ContainerPart>().Contents.FirstOrDefault(e =>
+                e != null && e.HasPart<LiquidVesselPart>() == flask && Clean(e, box));
             return stock != null;
         }
 
@@ -64,13 +70,26 @@ namespace CavesOfOoo.Core
         public bool Stage(Entity worker, RoadsideOfferPart offer, Func<bool> current, InventoryTransaction tx)
         {
             var item = offer.Stock;
-            var skin = item.GetPart<WaterskinPart>();
-            int before = skin.Charges;
+            if (item == null || !WaterTransferActions.WaterLevel(item, out int before, out int capacity)) return false;
+            var same = RouteWorkMenu.Identity(item);
             if (!tx.TryClaim(item, worker, Key)
                 || !HydrationReliefReceipt.TryApply(worker, 1, tx, out var relief) || relief.Relieved != 1) return false;
-            tx.BeforeCommit(() => offer.Stock == item && Clean(item, offer.ParentEntity)
-                && item.GetPart<WaterskinPart>() == skin && skin.Charges == before);
-            tx.ApplyAtCommit(() => skin.Charges--, () => skin.Charges = before);
+
+            // The offered vessel stays put. A later veto can reverse this
+            // measure but must not replace different contents with water.
+            bool Ready() => same() && offer.Stock == item && Clean(item, offer.ParentEntity)
+                && WaterTransferActions.WaterLevel(item, out int amount, out int cap) && amount == before && cap == capacity;
+            bool written = false;
+            tx.ApplyAtCommit(() =>
+            {
+                if (!Ready()) throw new InvalidOperationException("The offered water changed.");
+                WaterTransferActions.SetUnits(item, before - 1);
+                written = true;
+            }, () =>
+            {
+                if (written && same() && WaterTransferActions.WaterLevel(item, out int left, out int limit) && left < limit)
+                    WaterTransferActions.SetUnits(item, left + 1);
+            });
             return true;
         }
     }

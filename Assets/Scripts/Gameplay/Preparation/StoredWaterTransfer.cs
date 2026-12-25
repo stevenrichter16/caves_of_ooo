@@ -27,7 +27,7 @@ namespace CavesOfOoo.Core
         static bool FreeBox(Entity box) => !box.HasPart<RentalPart>() && !box.HasTag("Rentable")
             && !LocalPorterReservationPart.Blocks(box) && !MaterialProcessService.IsProtected(box);
 
-        static bool Single(Entity vessel) => vessel.Parts.Count(p => p is WaterskinPart or LiquidVesselPart) == 1
+        internal static bool SingleVessel(Entity vessel) => vessel.Parts.Count(p => p is WaterskinPart or LiquidVesselPart) == 1
             && vessel.Parts.Count(p => p is PhysicsPart) == 1 && vessel.Parts.Count(p => p is StackerPart) <= 1
             && (vessel.GetPart<StackerPart>()?.StackCount ?? 1) == 1 && !vessel.HasEffect<BrokenEffect>();
 
@@ -38,7 +38,7 @@ namespace CavesOfOoo.Core
             foreach (var item in items)
             {
                 if (item == null || !WaterTransferActions.WaterLevel(item, out int amount, out int cap)
-                    || !Single(item) || !stock.Available(item, carried: carried)) continue;
+                    || !SingleVessel(item) || !stock.Available(item, carried: carried)) continue;
                 if (carried ? amount < cap && PreparationActions.Carried(actor, item)
                     : amount > 0 && stock.Contains(item))
                     yield return (item, amount, cap);
@@ -84,7 +84,7 @@ namespace CavesOfOoo.Core
 
                     bool Current(int moved) => RouteWorkMenu.ActorReady(actor, zone) && stock.Contains(donor) && FreeBox(box)
                         && WorldResourceActions.DisclosedGroundOccupant(box, zone, at) && WaterVesselService.CarrierName(box) == place
-                        && sameDonor() && sameReceiver() && Single(donor) && Single(receiver)
+                        && sameDonor() && sameReceiver() && SingleVessel(donor) && SingleVessel(receiver)
                         && WaterVesselService.CarrierName(receiver) == targetName && WaterVesselService.CarrierName(donor) == donorName
                         && PreparationActions.Carried(actor, receiver) && stock.Available(donor) && stock.Available(receiver, carried: true)
                         && WaterTransferActions.WaterLevel(donor, out int left, out int supply) && left == source.Initial - moved && supply == source.Capacity

@@ -101,6 +101,7 @@ namespace CavesOfOoo.Core
                     return "bench unavailable";
             }
             if (offer.Service == "Meal" && !PorterMealCache.PublicMeal(offer.Stock, box)) return "serving unavailable";
+            if (offer.Service == "Water" && !RoadWater.Clean(offer.Stock, box)) return "water unavailable";
             return offer.Refusal;
         }
 
@@ -118,17 +119,21 @@ namespace CavesOfOoo.Core
                 }
         }
 
+        static string NamedSupply(Entity item) => StorageLabels.WithMark(item, InventoryPart.GetUnitDisplayName(item));
+
         static string Price(int fee) => fee == 0 ? "free" : fee == 1 ? "1 dram" : fee + " drams";
 
-        // The owner may choose an ordinary serving or a wrapped field meal.
-        // They occupy the same public meal slot, with one withdrawal action.
+        // The owner can choose between food or vessel types. Each service
+        // still occupies one public slot with a single withdrawal action.
         static IEnumerable<IRoadsideOffer> MenuServices(Entity box)
         {
             foreach (var service in Services)
             {
                 yield return service;
-                if (service is RoadMeal && !box.Parts.Any(p => p is RoadsideOfferPart offer && offer.Service == service.Key))
-                    yield return RoadMeal.Parcel;
+                if (service is not (RoadMeal or RoadWater)
+                    || box.Parts.OfType<RoadsideOfferPart>().Any(offer => offer.Service == service.Key)) continue;
+                if (service is RoadMeal) yield return RoadMeal.Parcel;
+                else yield return RoadWater.Flask;
             }
         }
 
@@ -192,16 +197,17 @@ namespace CavesOfOoo.Core
                 var secondary = service is RoadsideWorkshop ? RoadsideWorkshop.Supply(box, "KnotflaxCord") : null;
                 string label = service.Label;
                 bool parcel = service is RoadMeal { Wrapped: true };
-                string name = parcel ? StorageLabels.WithMark(stock, InventoryPart.GetUnitDisplayName(stock)) : null;
+                string name = parcel || service is RoadWater ? NamedSupply(stock) : null;
                 // The selected hint still explains the injury. Leave room for a full mark and the price.
                 if (parcel) label = name;
+                else if (service is RoadWater) label += " (" + name + ")";
                 else if (stock != null && service is RoadMeal) label += " (" + InventoryPart.GetUnitDisplayName(stock) + ")";
                 foreach (int fee in new[] { 0, service.Price, service.Price + 3 })
                 {
                     bool Available() => Ready() && box.GetPart<ContainerPart>() is { IsLocked: false, AllowsCleanAccess: true }
                         && !box.Parts.Any(p => p is RoadsideOfferPart prior && prior.Service == service.Key)
                         && service.Offer(host, box, zone, out var item, out var place) && item == stock && place == facility
-                        && (!parcel || name == StorageLabels.WithMark(stock, InventoryPart.GetUnitDisplayName(stock)))
+                        && (name == null || name == NamedSupply(stock))
                         && (secondary == null || RoadsideWorkshop.Supply(box, "KnotflaxCord") == secondary)
                         && (facility?.GetPart<PackableFixturePart>()?.PlacementSerial ?? 0) == serial
                         && (facility?.GetPart<InstallationMarkerPart>()?.Revision ?? 0) == record
@@ -217,6 +223,8 @@ namespace CavesOfOoo.Core
                             ? "One injured worker passing beside this box within two days can heal 3d4 HP and stop one ordinary bleed. Their route stays the same."
                             : service is RoadMeal
                             ? "One meal within two days. An injured worker must pass beside this box. The offer won't change their route."
+                            : service is RoadWater
+                            ? "A parched worker passing beside this box within two days may drink one measure of fresh water. The vessel stays here."
                             : "One use by a passing worker within two days. Only the named service is offered.",
                         Apply = tx =>
                         {
