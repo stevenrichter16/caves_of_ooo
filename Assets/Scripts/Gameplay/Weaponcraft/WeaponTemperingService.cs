@@ -253,6 +253,7 @@ namespace CavesOfOoo.Core
                 case "electrified": case "shock": case "lightning": return "storm-quenched";
                 case "acidic": case "acid": return "acid-quenched";
                 case "wet": case "water": return "slick-quenched";
+                case "oiled": case "oil": return "oil-quenched";
                 default: return "quenched";
             }
         }

@@ -106,7 +106,9 @@ namespace CavesOfOoo.Core
                 case LiquidCoveredEffect lc:
                     return "Drenched in "
                         + (string.IsNullOrEmpty(lc.LiquidId) ? "liquid" : lc.LiquidId)
-                        + " (" + lc.Amount + ").";
+                        + " (" + lc.Amount + ")."
+                        + (LiquidRegistry.IsInitialized && LiquidRegistry.Get(lc.LiquidId)?.Combustibility
+                            >= LiquidCoveredEffect.COMBUSTIBLE_AMPLIFY_THRESHOLD ? " Fire bites deeper while it lasts." : "");
                 case CoatedInPlasmaEffect _:
                     return "Coated in plasma - heat and cold bite far deeper.";
                 case PoisonedByGasEffect pg:

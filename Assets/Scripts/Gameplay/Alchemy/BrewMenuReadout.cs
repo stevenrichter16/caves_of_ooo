@@ -40,11 +40,19 @@ namespace CavesOfOoo.Core
             }
             lines.Add("Makes: " + preview.DisplayName);
             var effects = new List<string>();
-            if (preview.Effects != null) foreach (var e in preview.Effects) if (e != null) effects.Add(e.Property + " " + e.Potency);
+            if (preview.Effects != null) foreach (var e in preview.Effects) if (e != null) effects.Add(Strength(e));
             string form = string.IsNullOrEmpty(preview.Form) ? "" : preview.Form.ToLowerInvariant();
             if (effects.Count > 0 || form != "") lines.Add("Effects: " + (effects.Count > 0 ? string.Join(", ", effects) : "none") + (form != "" ? " (" + form + ")" : ""));
             if (batchMax > 1) lines.Add("A full batch brews " + batchMax + ".");
             return lines;
+        }
+
+        /// <summary>The effect with its potency, but only where potency changes what it does: cold, acid and water are already at full at one.</summary>
+        static string Strength(BrewPropertyAmount e)
+        {
+            string At(int potency) => TonicEffectFactory.Create(e.Property, 0, "", potency, null) is { } made ? EffectDescriber.Describe(made) : null;
+            string weakest = At(1);
+            return weakest != null && weakest == At(2) ? e.Property : e.Property + " " + e.Potency;
         }
     }
 }

@@ -485,7 +485,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(expected, before - hp.BaseValue);
             Assert.AreEqual(1, taken.Before);
             Assert.AreEqual(expected > 0 ? 1 : 0, taken.Taken);
-            bool credited = kind != "acid" && kind != "fungal infection";
+            bool credited = kind != "fungal infection"; // acid credits its source since S8 (Docs/SYSTEMIC-DEPTH.md)
             Assert.AreSame(credited ? source : null, taken.Source);
             Assert.AreEqual(expected > 0 && credited ? 1 : 0, dealt.Dealt);
             bool quiet = expected == 0 && (kind == "electric shock" || kind == "poison gas" || kind == "fungal infection");

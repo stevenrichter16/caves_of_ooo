@@ -5908,6 +5908,7 @@
       "Name": "SteelBladeComponent",
       "Inherits": "WeaponComponentItem",
       "Parts": [
+        { "Name": "Material", "Params": [ { "Key": "MaterialID", "Value": "Steel" }, { "Key": "Combustibility", "Value": "0" }, { "Key": "Conductivity", "Value": "0.8" }, { "Key": "MaterialTagsRaw", "Value": "Metal,Conductor" } ] },
         {
           "Name": "Render",
           "Params": [
@@ -5959,6 +5960,7 @@
       "Name": "IronSpikeComponent",
       "Inherits": "WeaponComponentItem",
       "Parts": [
+        { "Name": "Material", "Params": [ { "Key": "MaterialID", "Value": "Iron" }, { "Key": "Combustibility", "Value": "0" }, { "Key": "Conductivity", "Value": "0.8" }, { "Key": "MaterialTagsRaw", "Value": "Metal,Conductor" } ] },
         { "Name": "Handling", "Params": [] },
         {
           "Name": "Render",
@@ -11903,6 +11905,7 @@
       "Name": "Hatchet",
       "Inherits": "MeleeWeapon",
       "Parts": [
+        { "Name": "Material", "Params": [ { "Key": "MaterialID", "Value": "Steel" }, { "Key": "Combustibility", "Value": "0" }, { "Key": "Conductivity", "Value": "0.8" }, { "Key": "MaterialTagsRaw", "Value": "Metal,Conductor" } ] },
         { "Name": "CuttingTool", "Params": [{ "Key": "FlexibleStock", "Value": "false" },{ "Key": "WoodStock", "Value": "true" }] },
         {
           "Name": "Render",
@@ -11997,6 +12000,7 @@
       "Name": "Claymore",
       "Inherits": "MeleeWeapon",
       "Parts": [
+        { "Name": "Material", "Params": [ { "Key": "MaterialID", "Value": "Steel" }, { "Key": "Combustibility", "Value": "0" }, { "Key": "Conductivity", "Value": "0.8" }, { "Key": "MaterialTagsRaw", "Value": "Metal,Conductor" } ] },
         {
           "Name": "Render",
           "Params": [
@@ -12325,6 +12329,7 @@
       "Name": "IronHelmet",
       "Inherits": "ArmorItem",
       "Parts": [
+        { "Name": "Material", "Params": [ { "Key": "MaterialID", "Value": "Iron" }, { "Key": "Combustibility", "Value": "0" }, { "Key": "Conductivity", "Value": "0.8" }, { "Key": "MaterialTagsRaw", "Value": "Metal,Conductor" } ] },
         {
           "Name": "Render",
           "Params": [
@@ -12931,6 +12936,7 @@
       "Name": "IronBuckler",
       "Inherits": "ArmorItem",
       "Parts": [
+        { "Name": "Material", "Params": [ { "Key": "MaterialID", "Value": "Iron" }, { "Key": "Combustibility", "Value": "0" }, { "Key": "Conductivity", "Value": "0.8" }, { "Key": "MaterialTagsRaw", "Value": "Metal,Conductor" } ] },
         {
           "Name": "Render",
           "Params": [
@@ -13025,6 +13031,7 @@
       "Name": "PlateArmor",
       "Inherits": "ArmorItem",
       "Parts": [
+        { "Name": "Material", "Params": [ { "Key": "MaterialID", "Value": "Iron" }, { "Key": "Combustibility", "Value": "0" }, { "Key": "Conductivity", "Value": "0.8" }, { "Key": "MaterialTagsRaw", "Value": "Metal,Conductor" } ] },
         {
           "Name": "Render",
           "Params": [
@@ -15407,6 +15414,7 @@
       "Name": "LoanerDagger",
       "Inherits": "MeleeWeapon",
       "Parts": [
+        { "Name": "Material", "Params": [ { "Key": "MaterialID", "Value": "Steel" }, { "Key": "Combustibility", "Value": "0" }, { "Key": "Conductivity", "Value": "0.8" }, { "Key": "MaterialTagsRaw", "Value": "Metal,Conductor" } ] },
         {
           "Name": "Render",
           "Params": [
@@ -15509,6 +15517,7 @@
       "Name": "LoanerSpear",
       "Inherits": "MeleeWeapon",
       "Parts": [
+        { "Name": "Material", "Params": [ { "Key": "MaterialID", "Value": "Steel" }, { "Key": "Combustibility", "Value": "0" }, { "Key": "Conductivity", "Value": "0.8" }, { "Key": "MaterialTagsRaw", "Value": "Metal,Conductor" } ] },
         {
           "Name": "Render",
           "Params": [
@@ -15611,6 +15620,7 @@
       "Name": "LoanerLongsword",
       "Inherits": "MeleeWeapon",
       "Parts": [
+        { "Name": "Material", "Params": [ { "Key": "MaterialID", "Value": "Steel" }, { "Key": "Combustibility", "Value": "0" }, { "Key": "Conductivity", "Value": "0.8" }, { "Key": "MaterialTagsRaw", "Value": "Metal,Conductor" } ] },
         {
           "Name": "Render",
           "Params": [
@@ -15713,6 +15723,7 @@
       "Name": "Warhammer",
       "Inherits": "MeleeWeapon",
       "Parts": [
+        { "Name": "Material", "Params": [ { "Key": "MaterialID", "Value": "Steel" }, { "Key": "Combustibility", "Value": "0" }, { "Key": "Conductivity", "Value": "0.8" }, { "Key": "MaterialTagsRaw", "Value": "Metal,Conductor" } ] },
         {
           "Name": "Render",
           "Params": [
@@ -17490,6 +17501,7 @@
       "Name": "SeveranceEdge",
       "Inherits": "MeleeWeapon",
       "Parts": [
+        { "Name": "Material", "Params": [ { "Key": "MaterialID", "Value": "Steel" }, { "Key": "Combustibility", "Value": "0" }, { "Key": "Conductivity", "Value": "0.8" }, { "Key": "MaterialTagsRaw", "Value": "Metal,Conductor" } ] },
         {
           "Name": "Render",
           "Params": [
@@ -21630,6 +21642,7 @@
       "Name": "BreacherCleaver",
       "Inherits": "MeleeWeapon",
       "Parts": [
+        { "Name": "Material", "Params": [ { "Key": "MaterialID", "Value": "Steel" }, { "Key": "Combustibility", "Value": "0" }, { "Key": "Conductivity", "Value": "0.8" }, { "Key": "MaterialTagsRaw", "Value": "Metal,Conductor" } ] },
         {
           "Name": "Render",
           "Params": [

@@ -83,12 +83,22 @@
     {
       "ID": "brew_slick",
       "RequireAll": "viscous",
-      "ForbidAny": "",
+      "ForbidAny": "combustible",
       "Effect": "Wet",
       "Form": "Coating",
       "Priority": 1,
       "MagnitudeScale": 1.0,
       "Description": "A clinging, watery slick."
+    },
+    {
+      "ID": "brew_oil",
+      "RequireAll": "viscous, combustible",
+      "ForbidAny": "",
+      "Effect": "Oiled",
+      "Form": "Coating",
+      "Priority": 1,
+      "MagnitudeScale": 1.0,
+      "Description": "A clinging oil. It burns nobody by itself; it waits for a flame."
     }
   ]
 }

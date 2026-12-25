@@ -12,14 +12,17 @@ namespace CavesOfOoo.Core
     /// </summary>
     public static class MaterialBehaviour
     {
+        const string Charge = "carries electricity";
+
         /// <summary>Null when neither property is worth a line.</summary>
         public static string Describe(Entity thing)
         {
             var material = thing?.GetPart<MaterialPart>();
+            if (material == null && thing?.GetPart<WeaponAssemblyPart>()?.HeadConducts == true) return Charge;
             if (material == null || material.ParentEntity != thing || thing.HasTag("Creature")) return null;
             string fire = Fire(thing, material);
             string charge = ObjectStatusMatrix.IsConductiveMaterial(material)
-                || material.Conductivity >= TilePropagationSystem.ConductiveThreshold ? "carries electricity" : null;
+                || material.Conductivity >= TilePropagationSystem.ConductiveThreshold ? Charge : null;
             return fire == null ? charge : charge == null ? fire : fire + "; " + charge;
         }
 

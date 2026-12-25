@@ -31,6 +31,11 @@ forced event. Text describes properties and results. It never names a solution.
 | S20 | A bush burned while the crop beside it ignored fire | Flame dries a watered bed, then burns a dry crop. Standing water or ice shields it. Burning Nella's tied row in her sight costs the same rights as cutting it | `CropFire`, `ZoneTileStateSystem.ApplyFireToTile` |
 | S21 | An empty waterskin at a dry crop, or a seed beside a flooded bed, showed no row and no reason | One greyed row says the vessel is empty or holds something else, or that the bed is flooded | `CropWateringService.AddActions`, `SeedPart.AddFloodedRefusal` |
 | S22 | A bystander who saw a death read "Witnessed - 17 turns left" | "Shaken - witnessed a death: marsh viper. 17 turns left." The newest death replaces an older one | `WitnessedEffect.Saw`, `EffectDescriber` |
+| S23 | Lamp oil brewed into **water**: a thrown oil flask soaked its target, made it harder to light and left a water film, and oil in a fire bomb weakened it | A viscous mix with something combustible in it makes oil: the coat an oil pool leaves, an oil film where it breaks, fire biting deeper, and a fire bomb that lights its own ground | `BrewRules.json` (`brew_oil`), `TonicEffectFactory`, `ThrowPayloadResolver` |
+| S24 | The mix preview read "Frozen 3" against "Frozen 1" for brews that do exactly the same | The number is shown only where it changes the result | `BrewMenuReadout.Strength` |
+| S25 | Chillcress and rime flakes froze a fish blade but not wet ground | Any plainly cold reagent freezes wet ground, by the rule the fish blade already used | `MaterialFieldActions`, `FishBladeActions.Freezes` |
+| S26 | A sling ball took frost and fire brews and silently ignored poison, acid and shock ones | It takes any brew that does something to whoever it lands on | `SlingGearPart.Coats` |
+| S27 | A dropped long sword carried a charge between puddles; a claymore, a hatchet, an iron helmet or the sword you forged did not | Plainly metal gear is metal, and a forged weapon is whatever its head is | `Objects.json`, `WeaponAssemblyPart.HeadConducts` |
 
 ## Decisions worth knowing
 

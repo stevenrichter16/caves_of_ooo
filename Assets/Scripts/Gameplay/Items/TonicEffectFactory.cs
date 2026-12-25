@@ -19,6 +19,13 @@ namespace CavesOfOoo.Core
         public static int PoisonDuration(float potency)
             => 5 + 2 * (System.Math.Max(1, System.Math.Min(3, (int)potency)) - 1);
 
+        /// <summary>
+        /// A brewed oil coat: the same coat an oil pool leaves, thick enough to still be there when
+        /// the flame arrives. Oil dries seven a turn, so potency buys turns: two at one, four at three.
+        /// </summary>
+        public static int OilAmount(float potency)
+            => 7 * (1 + System.Math.Max(1, System.Math.Min(3, (int)potency)));
+
         public static Effect Create(
             string effectName,
             int effectDuration,
@@ -52,6 +59,10 @@ namespace CavesOfOoo.Core
                 case "weteffect":
                     return new WetEffect(
                         moisture: effectMagnitude > 0f ? effectMagnitude : 1.0f);
+
+                case "oil":
+                case "oiled":
+                    return new LiquidCoveredEffect("oil", OilAmount(effectMagnitude));
 
                 case "acid":
                 case "acidic":

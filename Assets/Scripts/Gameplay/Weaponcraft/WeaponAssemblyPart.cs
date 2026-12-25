@@ -32,6 +32,16 @@ namespace CavesOfOoo.Core
             SteelBladeFamilyCompatibility.RestoreAssembly(this);
         }
 
+        /// <summary>
+        /// The weapon is made of whatever its head is made of: steel carries a charge, a stone or peat
+        /// mallet does not. Asked of the head's blueprint, so a swapped head answers at once and a
+        /// weapon forged in an older save answers too.
+        /// </summary>
+        internal bool HeadConducts => !string.IsNullOrEmpty(BladeBlueprint) && HarvestablePart.Factory != null
+            && HarvestablePart.Factory.Blueprints.TryGetValue(BladeBlueprint, out var head)
+            && head.Parts.TryGetValue("Material", out var material) && material.TryGetValue("MaterialTagsRaw", out string tags)
+            && ("," + tags.Replace(" ", "") + ",") is var all && (all.Contains(",Metal,") || all.Contains(",Conductor,"));
+
         public string GetBlueprintForSlot(string slot)
         {
             if (WeaponForgingService.IsBladeSlot(slot)) return BladeBlueprint;

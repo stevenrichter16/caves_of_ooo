@@ -188,7 +188,7 @@ namespace CavesOfOoo.Core
             public string Liquid;
             public int Exposure;
             public bool Heat, Cold, Charge;
-            float acid, water;
+            float acid, water, oil;
             public static GroundPolicy For(Entity item)
             {
                 var result = new GroundPolicy();
@@ -196,8 +196,8 @@ namespace CavesOfOoo.Core
                 if (status != null) result.Add(status.EffectName, status.EffectMagnitude);
                 var brew = item.GetPart<BrewItemPart>();
                 if (brew != null) foreach (var entry in brew.GetEffects()) result.Add(entry.Property, entry.Potency);
-                float magnitude = result.acid > 0 ? result.acid : result.water;
-                result.Liquid = result.acid > 0 ? "acid" : result.water > 0 ? "water" : "";
+                float magnitude = result.acid > 0 ? result.acid : result.water > 0 ? result.water : result.oil;
+                result.Liquid = result.acid > 0 ? "acid" : result.water > 0 ? "water" : result.oil > 0 ? "oil" : "";
                 result.Exposure = magnitude > 0 ? Math.Max(1, Math.Min(9, (int)Math.Floor(9 * Math.Min(1, magnitude)))) : 0;
                 return result;
             }
@@ -209,6 +209,7 @@ namespace CavesOfOoo.Core
                 float dose = float.IsNaN(magnitude) || float.IsInfinity(magnitude) || magnitude <= 0 ? 1 : magnitude;
                 if (effect is AcidicEffect) acid = Math.Max(acid, dose);
                 else if (effect is WetEffect) water = Math.Max(water, dose);
+                else if (effect is LiquidCoveredEffect { LiquidId: "oil" }) oil = Math.Max(oil, dose);
                 else if (effect is BurningEffect) Heat = true;
                 else if (effect is FrozenEffect) Cold = true;
                 else if (effect is ElectrifiedEffect) Charge = true;

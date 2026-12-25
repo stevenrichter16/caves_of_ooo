@@ -59,6 +59,10 @@ namespace CavesOfOoo.Core
                     return new WetEffect(
                         moisture: spec.Magnitude > 0f ? spec.Magnitude : 1.0f);
 
+                case "oiled":
+                case "oil":
+                    return TonicEffectFactory.Create("oiled", 0, "", spec.Magnitude, source);
+
                 case "poisoned":
                 case "poison":
                     return new PoisonedEffect(

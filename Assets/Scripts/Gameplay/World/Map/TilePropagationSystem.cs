@@ -112,7 +112,11 @@ namespace CavesOfOoo.Core
             {
                 if (e == null) continue;
                 var mat = e.GetPart<MaterialPart>();
-                if (mat == null) continue;
+                if (mat == null)
+                {
+                    if (conductivity && e.GetPart<WeaponAssemblyPart>()?.HeadConducts == true) return true;
+                    continue;
+                }
 
                 if (conductivity)
                 {

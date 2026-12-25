@@ -260,7 +260,8 @@ namespace CavesOfOoo.Core
                 case "SlipsedgeGel":verb="Film";liquid="gel";break;
                 case "PitchpodResin":verb="Coat";liquid="pitch";break;
                 case "Honeycomb":verb="Coat";liquid="honey";break;
-                default:return "unsupported-material";
+                // Any other reagent that is simply cold does what frost lichen does (the rule a fish blade already uses).
+                default:if(!FishBladeActions.Freezes(item))return "unsupported-material";verb="Freeze";liquid="water";break;
             }
             if(!WorldResourceActions.ActorCurrent(actor,zone)||actor.GetPart<StatusEffectsPart>()?.IsActionBlocked()==true)return "actor-unavailable";
             if(!WorldResourceActions.Carried(actor,item,false))return "not-carried";
