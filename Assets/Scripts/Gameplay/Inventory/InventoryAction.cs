@@ -65,6 +65,8 @@ namespace CavesOfOoo.Core
         // The world menu can present related commands on one row. Every
         // option still executes the original action and its original quote.
         public IReadOnlyList<(string Label, InventoryAction Action)> WorldMenuOptions { get; internal set; }
+        // A letter may reveal a price selector before it commits a sale or gift.
+        internal bool FocusOptionsOnShortcut;
         public string WorldMenuAside { get; internal set; }
         internal Entity WorldMenuInput;
         // Frozen, owner-visible survey for this choice. Never used to resolve the action.

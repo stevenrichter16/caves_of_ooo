@@ -415,6 +415,16 @@ namespace CavesOfOoo.Rendering
                 var key = MenuShortcutMap.Key(_shortcuts[i]);
                 if (key != KeyCode.None && InputHelper.GetKeyDown(key))
                 {
+                    // A price may have been hidden while another row was in focus.
+                    // The first shortcut reveals it just like clicking the row.
+                    if (_actions[i].FocusOptionsOnShortcut && (i != _cursorIndex || !_choicePinned))
+                    {
+                        FocusRow(i);
+                        _choicePinned = true;
+                        ScrollIntoView();
+                        Render();
+                        return;
+                    }
                     SelectedActivationKey = key;
                     SelectAction(i);
                     return;

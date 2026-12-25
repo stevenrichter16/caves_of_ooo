@@ -43,6 +43,7 @@ namespace CavesOfOoo.Core
             string management = ManagementHeading(target);
             bool still = management == ManageStill;
             bool box = management == ManageBox;
+            if (box) RoadsideActions.GroupPrices(rows);
             if (!still && !box)
             {
                 if (target?.HasPart<SettingBenchPart>() == true)

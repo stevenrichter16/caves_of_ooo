@@ -132,6 +132,27 @@ namespace CavesOfOoo.Core
             }
         }
 
+        // WorldMenuOptions keeps every price's original command, stock and
+        // revalidation. The flat inventory list remains available for dispatch.
+        internal static void GroupPrices(List<InventoryAction> rows)
+        {
+            var offers = rows.Where(a => IsCommand(a.Command) && !string.IsNullOrEmpty(a.WorldMenuChoice))
+                .GroupBy(a => a.Group).ToList();
+            foreach (var group in offers)
+            {
+                var options = group.OrderByDescending(a => a.WorldMenuChoice == Price(0))
+                    .Select(a => (Label: a.WorldMenuChoice, Action: a)).ToList();
+                // If two supplies ever have the same printed name, keep their
+                // separate rows instead of collapsing distinct offers.
+                if (options.Count < 2 || options.Select(o => o.Label).Distinct().Count() != options.Count) continue;
+                int first = rows.IndexOf(group.First());
+                var row = options[0].Action.WithWorldMenuOptions(group.Key, options);
+                row.FocusOptionsOnShortcut = true;
+                rows[first] = row;
+                foreach (var other in group.Skip(1)) rows.Remove(other);
+            }
+        }
+
         internal static IEnumerable<RouteWorkMenu.Entry> Choices(Entity host, Entity box, Zone zone)
         {
             if (!Manage(host, box, zone)) yield break;
@@ -189,7 +210,7 @@ namespace CavesOfOoo.Core
                     yield return new RouteWorkMenu.Entry
                     {
                         Actor = host, Zone = zone, Cell = at, Label = "offer roadside (" + Price(fee) + ") " + label,
-                        Group = "Offer roadside",
+                        Group = "offer roadside " + label, WorldChoice = Price(fee),
                         Key = key + "offer|" + fee, Time = ActionTime.Free, Before = Available, After = Available,
                         Claims = new[] { stock, facility, secondary }.Where(e => e != null).ToArray(),
                         Hint = parcel
