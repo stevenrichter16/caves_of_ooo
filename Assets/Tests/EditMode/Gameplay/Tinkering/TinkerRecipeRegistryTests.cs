@@ -206,13 +206,14 @@ namespace CavesOfOoo.Tests
             if (blueprint.Parts == null || !blueprint.Parts.ContainsKey("MeleeWeapon"))
                 return false;
 
-            if (TryGetPartParam(blueprint, "Physics", "Takeable", out string takeableRaw)
-                && !ParseBoolOrDefault(takeableRaw, defaultValue: true))
+            if (blueprint.Tags.ContainsKey("Creature")
+                || !TryGetPartParam(blueprint, "Physics", "Takeable", out string takeableRaw)
+                || !ParseBoolOrDefault(takeableRaw, defaultValue: false))
             {
                 return false;
             }
 
-            // Mirrors TinkerRecipeRegistry.IsCraftableMeleeWeaponBlueprint's
+            // Mirrors TinkerRecipeRegistry.IsCraftableBuildBlueprint's
             // CanBuild gate: blueprints like ForgedWeapon are intentionally
             // NOT generic-Tinker-buildable — they're assembled exclusively
             // via WeaponForgingService's Blade+Haft+Binding component flow
@@ -244,8 +245,9 @@ namespace CavesOfOoo.Tests
                 return false;
             }
 
-            if (TryGetPartParam(blueprint, "Physics", "Takeable", out string takeableRaw)
-                && !ParseBoolOrDefault(takeableRaw, defaultValue: true))
+            if (blueprint.Tags.ContainsKey("Creature")
+                || !TryGetPartParam(blueprint, "Physics", "Takeable", out string takeableRaw)
+                || !ParseBoolOrDefault(takeableRaw, defaultValue: false))
             {
                 return false;
             }

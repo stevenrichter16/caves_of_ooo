@@ -158,6 +158,15 @@ namespace CavesOfOoo.Rendering
                 foreach (var reference in references)
                 {
                     if (!Knows(reference) || !represented.Add(reference.RecipeId)) continue;
+                    if (reference.RecipeCategory == PackRecipeCategory.Tinkering
+                        && reference.RecipeId.StartsWith("tinker:", StringComparison.Ordinal))
+                    {
+                        var access = PlayerEntity?.GetPart<BitLockerPart>();
+                        reference.DisabledReason = access == null ? "Tinkering is unavailable to this character."
+                            : !access.KnowsRecipe(reference.RecipeId.Substring("tinker:".Length))
+                                ? "Learn this schematic to use the Tinkering tab."
+                                : "Use the Tinkering tab for this schematic.";
+                    }
                     recipes.Add(new CraftRow
                     {
                         Text = CapitalizeRecipeText(reference.RecipeTitle),

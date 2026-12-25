@@ -191,72 +191,26 @@ namespace CavesOfOoo.Core
 
         private static bool IsCraftableBuildBlueprint(Blueprint blueprint)
         {
-            return IsCraftableMeleeWeaponBlueprint(blueprint) || IsCraftableArmorBlueprint(blueprint);
-        }
-
-        private static bool IsCraftableMeleeWeaponBlueprint(Blueprint blueprint)
-        {
-            if (blueprint == null || string.IsNullOrWhiteSpace(blueprint.Name))
+            // A creature can have armor and a melee attack. Neither makes it
+            // a piece of equipment. Match PhysicsPart's default for Takeable.
+            if (blueprint?.Parts == null || string.IsNullOrWhiteSpace(blueprint.Name)
+                || blueprint.Tags.ContainsKey("Creature")
+                || !TryGetPartParam(blueprint, "Physics", "Takeable", out string takeable)
+                || !ParseBoolOrDefault(takeable, defaultValue: false))
                 return false;
-
-            if (string.Equals(blueprint.Name, "MeleeWeapon", StringComparison.OrdinalIgnoreCase))
-                return false;
-
-            if (blueprint.Parts == null || !blueprint.Parts.ContainsKey("MeleeWeapon"))
-                return false;
-
-            if (TryGetPartParam(blueprint, "Physics", "Takeable", out string takeable)
-                && !ParseBoolOrDefault(takeable, defaultValue: true))
-            {
-                return false;
-            }
-
             if (TryGetPartParam(blueprint, "TinkerItem", "CanBuild", out string canBuild)
                 && !ParseBoolOrDefault(canBuild, defaultValue: true))
-            {
-                return false;
-            }
-
-            return true;
-        }
-
-        private static bool IsCraftableArmorBlueprint(Blueprint blueprint)
-        {
-            if (blueprint == null || string.IsNullOrWhiteSpace(blueprint.Name))
                 return false;
 
-            // Skip the template base armor item; generate concrete armor pieces only.
-            if (string.Equals(blueprint.Name, "ArmorItem", StringComparison.OrdinalIgnoreCase))
-                return false;
+            if (blueprint.Parts.ContainsKey("MeleeWeapon")
+                && !string.Equals(blueprint.Name, "MeleeWeapon", StringComparison.OrdinalIgnoreCase))
+                return true;
 
-            if (blueprint.Parts == null
-                || !blueprint.Parts.ContainsKey("Armor")
-                || !blueprint.Parts.ContainsKey("Equippable"))
-            {
-                return false;
-            }
-
-            if (TryGetPartParam(blueprint, "Physics", "Takeable", out string takeable)
-                && !ParseBoolOrDefault(takeable, defaultValue: true))
-            {
-                return false;
-            }
-
-            if (TryGetPartParam(blueprint, "TinkerItem", "CanBuild", out string canBuild)
-                && !ParseBoolOrDefault(canBuild, defaultValue: true))
-            {
-                return false;
-            }
-
-            // Armor template rows with no numeric armor values should not surface as craft recipes.
-            bool hasArmorNumbers =
-                HasNumericPartParam(blueprint, "Armor", "AV")
-                || HasNumericPartParam(blueprint, "Armor", "DV")
-                || HasNumericPartParam(blueprint, "Armor", "SpeedPenalty");
-            if (!hasArmorNumbers)
-                return false;
-
-            return true;
+            return blueprint.Parts.ContainsKey("Armor") && blueprint.Parts.ContainsKey("Equippable")
+                && !string.Equals(blueprint.Name, "ArmorItem", StringComparison.OrdinalIgnoreCase)
+                && (HasNumericPartParam(blueprint, "Armor", "AV")
+                    || HasNumericPartParam(blueprint, "Armor", "DV")
+                    || HasNumericPartParam(blueprint, "Armor", "SpeedPenalty"));
         }
 
         private static bool HasBuildRecipeForBlueprint(string blueprintName)
