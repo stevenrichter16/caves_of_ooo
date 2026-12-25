@@ -7,6 +7,78 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FirstFreightCircuitTests
     {
+        // An empty outward walk is already in Collecting. A return order at
+        // the actual counter uses the same stage, but has no outward walk left.
+        [TestCase(true, false)]
+        [TestCase(true, true)]
+        [TestCase(false, false)]
+        [Category("TradeDiversion")]
+        public void DetourToCollectWithoutInventingAnOutwardSale(bool flexible, bool cancel)
+        {
+            var q = ShopSupplyPart.Find(home, Records).Request(Trip, away, worker, 2, WorldClock.DayLengthTicks);
+            Assert.NotNull(q);
+            var circuit = FreightCircuit.Inspect(q, map, outward, back, Records, 1, pickupOnly: true);
+            Assert.NotNull(circuit);
+            var tx = new InventoryTransaction();
+            Assert.True(circuit.TryBook(map, schedule, tx, flexible));
+            tx.Commit();
+            int seam = Enumerable.Range(1, outward.Length - 1).First(i => outward[i-1].ZoneID != outward[i].ZoneID);
+            var point = outward[seam];
+            var post = scope.Factory.CreateEntity("GantryManifestCopy");
+            Assert.True(map.CachedZones[point.ZoneID].AddEntity(post, point.X, point.Y));
+            var trip = worker.GetPart<JourneyPart>();
+            var duty = worker.GetPart<FreightStopsPart>();
+            var sale = duty.Return;
+            var cargo = sale.LotID;
+            Assert.AreEqual(CommercialPhase.Reserved, sale.Phase);
+            while (clock.TickCount < 5000 && trip.Cursor < seam-1) clock.AdvanceClock(1);
+            Assert.AreEqual(seam-1, trip.Cursor, State());
+            Assert.AreEqual(FreightStopStage.Collecting, duty.Stage);
+            Assert.IsNull(duty.Outward);
+            if (cancel)
+            {
+                tx = new InventoryTransaction();
+                Assert.True(sale.TryCancel(tx, expiredOnly: false));
+                tx.Commit();
+            }
+            while (clock.TickCount < 5000 && trip.LastStep.Outcome != JourneyOutcome.Blocked) clock.AdvanceClock(1);
+            Assert.AreEqual(JourneyOutcome.Blocked, trip.LastStep.Outcome, State());
+            Assert.AreEqual(seam-1, trip.Cursor);
+            Assert.AreEqual(0, duty.ProvenThere);
+            Assert.AreSame(away, sale.Cargo.GetPart<PhysicsPart>().InInventory);
+            if (!flexible)
+            {
+                clock.AdvanceClock(200);
+                Assert.AreEqual(seam-1, trip.Cursor, State());
+                Assert.AreEqual(point, trip.Next);
+                Assert.True(post.SpatialZone.RemoveEntity(post));
+            }
+            else
+            {
+                Assert.AreEqual(WalkResponse.Divert, duty.Response, State());
+                Assert.AreNotEqual(point, trip.Next);
+                Assert.AreEqual(outward.Last(), trip.Steps[duty.Counter]);
+                Assert.AreEqual(trip.RequiredVisits[1], duty.Counter);
+                CollectionAssert.AreEqual(outward.Take(seam), trip.Steps.Take(seam));
+                var steps = trip.Steps.ToArray();
+                Continue();
+                trip = worker.GetPart<JourneyPart>();
+                CollectionAssert.AreEqual(steps, trip.Steps);
+                Assert.True(worker.GetPart<FreightStopsPart>().PickupOnly);
+            }
+            clock.AdvanceClock(10000);
+            Assert.IsEmpty(schedule.Workers, State());
+            sale = FreightStopsPart.Order(home, Trip);
+            Assert.NotNull(sale);
+            Assert.AreEqual(cargo, sale.LotID);
+            Assert.AreEqual(cancel ? CommercialPhase.Canceled : CommercialPhase.Accepted, sale.Phase);
+            Assert.AreSame(cancel ? away : home, sale.Cargo.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(cancel ? 0 : 2, TradeSystem.GetDrams(worker));
+            Assert.IsNull(WorkEscrowPart.Find(home, Trip));
+            Assert.IsNull(FreightStopsPart.Order(away, Trip));
+            Assert.AreSame(home.SpatialZone, worker.SpatialZone);
+        }
+
         [TestCase(false, false)]
         [TestCase(true, false)]
         [TestCase(true, true)]
