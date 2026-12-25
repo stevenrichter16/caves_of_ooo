@@ -1,0 +1,3713 @@
+This file includes all ten sections. Start with 00–05. Sections 06–09 are optional combat references. The current assignment in 00 supersedes historical permissions.
+
+===== 00-Claude-prompt.txt =====
+
+Steven here. Resume the whole-game investigation of Caves of Ooo from Codex thread 01a29c13-e0b3-7b73-9c86-c3734acc6032, “Investigate game systems read-only.” My instructions below update that thread’s permissions. You are the investigator and can make focused game improvements. Leave the separate Astra playthrough paused.
+
+THE QUESTION
+
+How well can someone actually play Caves of Ooo according to this philosophy?
+
+“I noticed something → I formed a theory → I tried it → I understood what happened → I can use that knowledge somewhere else.”
+
+Understanding the world should be a form of progression that survives starting a new character. Make properties and consequences discoverable. Leave players room to invent the application, including compassion, personal rituals and goals with no quest or reward. Be candid about where the game fails.
+
+START HERE
+
+The earlier investigation is included in this repository on docs/ooo-investigation-handoff under
+Docs/InvestigationHandoff/
+
+Read 01–05 first. They contain my full philosophy, the whole-game review, the opportunity and feedback investigation, the target and tool proposal, and a source index. Files 06–09 cover combat history, two subsequent reviews, the original plan and visual concepts. The reviews supersede conflicting plan details. The mockups illustrate ideas. Verify what is actually in the game. If the folder is unavailable, use this prompt and Docs/SYSTEMS-DESIGN-PRINCIPLES.md. Treat earlier findings as hypotheses.
+
+PERMISSIONS AND ISOLATION
+
+- You may edit code, content, tests and your own new investigation notes on a dedicated non-main branch. You may use Unity MCP, run the game in Unity Play Mode, take and inspect screenshots, and run relevant tests. Use those capabilities to verify the actual player experience.
+- Repository stevenrichter16/caves_of_ooo. The prior investigator used codex/npc-mystery-thread at 3251a66127867a6b73a1a1ffed494c15337fde77. Leave that checkout intact. Create a new branch such as claude/systemic-depth in an unused worktree from origin/docs/ooo-investigation-handoff. Its game baseline is 6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8 with the Controls V2 changes. If you already created an isolated development branch, keep it and read these references using git show or git archive. Verify the branch, revision and absolute project path before editing. Never work in or modify the main checkout, switch another worktree, overwrite another agent’s work, merge or push.
+- Compare relevant newer fixes on research/astra-discovery, including local 337501d541735487dc6f2a67cf9e0c508ba6f793 if available, before duplicating work. Keep historical behavior, current game behavior and research-only changes distinct.
+- Leave ALL Astra run documentation and evidence untouched. Never edit, append, move, rename, delete or add files in Docs/Verification/AstraDiscovery, Docs/Verification/FirstTenHours or the original recording and collection directories. Keep new notes and screenshots in a separate Claude-owned location. Do not resume or recover Astra sessions, use their saves, operate the player simulator, or start external model jobs.
+- Confirm Unity MCP is connected to YOUR worktree before controlling it. Use a fresh, isolated test profile and save location. A separate Git worktree alone does not isolate Unity saves. Protect my personal build, saves and other editor sessions. If isolation cannot be verified, continue with independent source and evidence work and identify the precise blockage.
+
+WHAT TO INVESTIGATE
+
+Start with a broad review across the opening, travel, terrain and liquids, tools and inventory, crafting and repair, farming and cooking, NPC behavior, production and trade, shelters, creature behavior, combat and magic. The previous thread ended on combat mockups. Combat is one case. Give noncombat systems substantial hands-on attention before deciding what to change.
+
+For each important interaction distinguish four questions.
+
+1. Availability. Can an ordinary character acquire the tool, skill or knowledge before a useful situation arises? Do the ingredients, target, location and timing coincide? Does the opportunity recur and last long enough to act?
+2. Accessibility. What would draw attention to it? Can the player act starting from the target, the item or the ground? Check Look, Focus, C and direction, inventory, keyboard and other supported inputs. Can they tell which object, recipient, cost, risk or missing requirement applies? Check legibility and reliance on color.
+3. Motivation. Why spend the turns, resources and attention? Compare with walking around, waiting, buying something or making an ordinary attack. Account for creative and personal value. An uncommon interaction can still be worthwhile.
+4. Understanding and transfer. What visibly changed and why? Does failure teach a useful distinction? Can the player recover the information later and put it to use in a different context? Do shared properties behave consistently across sources?
+
+STARTING LEADS, NOT A CHECKLIST
+
+- Compare frost lichen and Rime Grip on water and brine, with and without an occupant. Compare rain, cover, crop moisture, Wet and actual surface liquid.
+- Try using a carried flask from a creature, a terrain tile and inventory. Compare water and clay for extinguishing someone. Can a player discover a possibility without being given a combo recipe?
+- Follow a drawgourd from harvest to water carrier to replanting. When is another vessel worth carrying? Contrast that with moving mire to open a shortcut.
+- Investigate whether stocking Sill in time can spare a rabbit and whether anyone would notice. Follow a weir repair into fish prices and stock. Compare physical smithing with goods appearing when trade opens.
+- Follow a porter or shopper who has a real destination. Can players identify a route, spot a need, intervene, offer hospitality and learn afterward whether it helped? Compare grit on ordinary and recorded routes. Check genuine opportunities for creature diversion and aid.
+- For combat, sample an ordinary strike, throw and spell as well as a compound reaction. Check status consumption and reapplication, actual HP changes, delayed effects and failed attempts. If pursuing history, preserve the World log, show three compact interactions with linked consequences, and make older events inspectable without revealing hidden facts. Verify the need before committing to a large redesign.
+
+Find additional cases independently. Investigate successes as carefully as failures. Preserve what made them work.
+
+HOW TO WORK
+
+Use fresh ordinary play to inspect what the player sees. Before looking up an answer, record the cue, your tentative prediction, the attempted action and the outcome. You already have leads, so label guided tests honestly. Use controlled setups separately to isolate one cause. Granted equipment, spawned victims, debug information or an automated success cannot establish ordinary availability or spontaneous discovery.
+
+Capture selected before/action/after screenshots. Record the revision, relevant circumstances, actual target, turns, resources and subsequent opportunity. Where frequency matters, give the number of opportunities and attempts, including misses. Follow consequences beyond the immediate message. Verify source paths and compare a nearby case where your explanation could be wrong.
+
+Before changing anything, briefly challenge your diagnosis. Is the barrier a missing cue, a control, a scarce opportunity, an unappealing tradeoff, inconsistent simulation or unclear feedback? What is the smallest change that addresses it? What valuable uncertainty or alternative could it remove?
+
+Implement and test well-supported, focused improvements on your branch. Check the original behavior, repeat after the change, test a neighboring case and inspect the rendered result. Prefer shared rules, subtle cues, visible NPC behavior and optional conversations. Preserve quick controls and direct terrain targeting. Avoid walls of text, mandatory tutorials, manufactured emergencies and unnecessary new systems.
+
+REPORT BACK
+
+Give me a ranked assessment across the whole game. Include compelling examples, missed opportunities, evidence that contradicted the previous review, what you changed, screenshots, test results, unresolved problems and the five improvements most likely to deepen ordinary play. Separate observed gameplay, controlled tests, source findings and hypotheses. Explain how each recommendation would change a player’s later decision. Tell me what deserves protection as well as what needs work.
+
+Start the investigation now. Do not stop at a plan or spend the whole investigation designing a combat log.
+
+
+===== 01-Steven-design-philosophy.txt =====
+
+Caves of Ooo — Core Design Philosophy
+Discovering and Realizing Systemic Depth
+The experience we want players to repeatedly have is this.
+I noticed something → I formed a theory → I tried it → I understood what happened → I can use that knowledge somewhere else.
+This is one of the fundamental sources of enjoyment we are trying to cultivate in Caves of Ooo.
+We want players to experience the satisfaction of having an idea, trying it, and discovering that the simulation supports their reasoning.
+The world should be understandable enough to reason about, complex enough to continually surprise them, and consistent enough that knowledge becomes valuable.
+A player's understanding of the world should itself be a meaningful form of character progression — something they retain even when starting an entirely new character.
+1. I noticed something
+The world must give players reasons to be curious.
+Players should encounter observable details that suggest possibilities, relationships, vulnerabilities, opportunities and consequences.
+For example:
+- A creature avoids walking through a patch of burning oil.
+- A farmer struggles to maintain a crop during a drought.
+- A metal weapon is lying in shallow water.
+- A merchant's inventory changes after a local workshop resumes production.
+- An enemy becomes visibly brittle after freezing.
+- An NPC repeatedly visits a particular location at dusk.
+These observations should emerge naturally through gameplay.
+Visual presentation, environmental details, NPC behavior, dialogue, sound, examination and contextual information should all contribute to discovery.
+If an interesting mechanic exists but players rarely encounter evidence of it, much of its potential value is being lost.
+2. I formed a theory
+The player should have enough information to develop reasonable hypotheses about how the world works.
+They might wonder:
+- Could I pour oil across a doorway and ignite it once enemies enter?
+- Could I freeze an enemy after soaking it in water?
+- Could I repair the village oven myself without accepting the quest?
+- Could I attract a creature by leaving its preferred food nearby?
+- Could I use a combat movement ability to reach an otherwise inaccessible location?
+- Could restoring local production make a particular resource cheaper?
+- Could I save an injured stranger by throwing a healing tonic toward them?
+We want players constantly asking themselves “What would happen if I tried this?”
+Provide enough information to support that curiosity while preserving the satisfaction of figuring things out independently.
+Explain properties, relationships and observable conditions. Leave room for players to discover combinations and applications themselves.
+3. I tried it
+Players must have practical ways to express their ideas through gameplay.
+An experiment should be limited by understandable properties of the world, available resources, character capabilities and meaningful risks.
+Avoid unnecessary barriers created by:
+- Difficult-to-discover controls.
+- Inconsistent interaction menus.
+- Arbitrary restrictions between systems.
+- Excessive inventory management.
+- Quest-specific permissions for otherwise ordinary actions.
+- Resources so scarce that experimentation becomes prohibitively expensive.
+- Accidental attacks or destructive actions.
+If a player understands that a lamp requires oil, possesses suitable oil and can physically reach the lamp, attempting to fuel it is a reasonable expectation.
+Consider whether the simulation supports that expectation even when the associated quest has been completed, refused or never discovered.
+The world should remain interactive independently of the player's formal objectives.
+4. I understood what happened
+Every meaningful experiment should provide understandable feedback.
+Players should be able to determine:
+- What changed.
+- What caused the change.
+- What resources were consumed.
+- Whether their theory was correct.
+- Why an attempted interaction failed.
+- Whether different circumstances might produce a different result.
+Feedback can come from the world itself.
+A repaired oven emits warmth. A previously dark road becomes illuminated. A merchant begins stocking locally produced goods. A thirsty crop visibly recovers. An injured creature stops bleeding.
+Use the interface to supplement information that would otherwise be difficult to perceive.
+Avoid overwhelming players with constant notifications. Favor quiet, contextual feedback that becomes more detailed when the player chooses to investigate.
+A failed experiment can be just as satisfying as a successful one if it teaches the player something useful.
+5. I can use that knowledge somewhere else
+This is arguably the most important part of the philosophy.
+The knowledge players acquire should remain useful across different circumstances.
+A player who learns that water conducts electricity should be able to consider that relationship when encountering:
+- A flooded corridor.
+- An enemy standing in a puddle.
+- Rain during combat.
+- A throwable vessel of water.
+- A conductive object.
+- Their own wet equipment.
+A player who learns that throwing a healing tonic creates a healing splash should be able to consider using it on an ally, a stranger, a creature or themselves.
+A player who learns that heat accelerates a particular material reaction should be able to reason about other sources of heat.
+Each discovery should expand the player's vocabulary of possible solutions.
+Whenever possible, implement interactions through shared properties and underlying simulation rules so that discoveries naturally transfer between systems.
+A real example from Caves of Ooo
+During an ordinary exploration session, the implementation agent collected water near a ferry and carried it into another region.
+Later, while fighting a diving bird, it experimented with that water.
+1. It soaked the bird.
+2. It discovered that Wet contributed one mark toward Shattered Rime.
+3. It struck the bird with a frost-tempered blade.
+4. It discovered that Wet and Frozen together increased the resonance multiplier from ×2 to ×3.5.
+5. It cast Shattered Rime, consuming both effects and reducing the bird from 24 HP to 2 HP.
+The agent subsequently expressed satisfaction at discovering a reason to carry water far away from where it originally obtained it.
+That is the experience we want to reproduce throughout the game.
+Consider how many existing systems contributed to that single experience.
+- Environmental resources
+- Liquid collection
+- Portable containers
+- Inventory management
+- Weapon fabrication
+- Weapon coatings
+- Creature behavior
+- Status effects
+- Grimoire mechanics
+- Combat positioning
+- Ability previews
+The player combined these systems through their own reasoning.
+There are also opportunities to improve this particular experience. The agent initially struggled to understand what constituted a consumable mark, and the resulting combat feedback emphasized an armor penalty against an enemy that already had zero armor.
+The underlying interaction was excellent. Its discoverability and communication could be improved.
+The distinction between mechanical depth and experienced depth
+Caves of Ooo already possesses considerable mechanical depth.
+However, the depth implemented in the simulation and the depth experienced by the player can be dramatically different.
+A mechanic may be sophisticated internally while appearing extremely simple during ordinary gameplay because:
+- Players don't know it exists.
+- Its properties are difficult to understand.
+- Opportunities to use it rarely arise.
+- Its benefits are too insignificant to influence decisions.
+- Its consequences are difficult to observe.
+- Other systems prevent intuitive applications.
+- A simpler alternative consistently makes it irrelevant.
+- Players cannot remember or retrieve what they previously learned.
+When a system feels shallow, investigate these possibilities before concluding that it needs additional mechanics.
+Sometimes the most impactful improvement is making an existing relationship visible, removing an unnecessary restriction, introducing a meaningful opportunity or improving the feedback surrounding an interaction.
+Preserve the pleasure of discovery
+There is an important balance between accessibility and mystery.
+Consider these three hypothetical descriptions of an oil flask.
+Too little information
+A flask of dark oil.
+Too much instruction
+Pour this oil onto the ground in front of approaching enemies, then cast a fire ability to create a burning barrier that damages them and restricts movement.
+The desired direction
+A thick, combustible oil. Clings to surfaces and spreads across water. Burns readily when exposed to sufficient heat.
+The third description gives the player information from which they can develop numerous ideas independently.
+They might create a trap, ignite a weapon, experiment with water, establish a defensive perimeter or accidentally cause a disaster.
+All of those possibilities are interesting.
+Make the properties discoverable. Let the player invent the application.
+Preserve player-authored meaning
+This philosophy extends beyond mechanical problem-solving.
+During another play session, the agent encountered a dead NPC named Holt. Remembering a cultural tradition it had learned from an in-game book, it split its food, named one portion “Holt's half,” and left it beside his body.
+There was no quest requiring this. No achievement. No mechanical reward.
+The player had developed their own reason to perform an action, and the existing systems allowed them to express it.
+These experiences are extremely valuable.
+Allow the world to support curiosity, compassion, experimentation, personal rituals, self-imposed goals and decisions that the developers never explicitly anticipated.
+Avoid turning every meaningful interaction into a formal objective or reward.
+How to evaluate any gameplay system
+When reviewing, designing or implementing a system, ask the following questions.
+Dimension	Question Discovery	How would an ordinary player first notice this possibility? Reasoning	What information would allow them to form a reasonable theory? Opportunity	How frequently would circumstances arise where this knowledge matters? Motivation	Why would they want to try it? Accessibility	Can they express their idea through the available controls? Consistency	Does the simulation respond according to understandable rules? Feedback	Can they understand what happened and why? Failure	Does an unsuccessful attempt teach them anything? Transferability	Where else could they apply what they learned? Memory	Can they recover important knowledge after time away? Agency	Can they pursue their own goals independently of authored objectives? Surprise	Can these mechanics produce interesting outcomes we didn't explicitly design?
+How to playtest with this philosophy
+During playtesting, pay particular attention to the thoughts and intentions that arise naturally while playing.
+Record moments such as:
+- “I wonder if I can do this.”
+- “I expected that to work.”
+- “I didn't realize those two things interacted.”
+- “I understand why that happened now.”
+- “I could have used this earlier.”
+- “I'm going to keep one of these with me from now on.”
+- “I want to come back here when I have the right equipment.”
+- “Next time I create a character, I want to try something completely different.”
+These observations are among the most valuable evidence you can collect.
+Whenever one occurs, investigate the surrounding circumstances. Determine whether the game supported the player's reasoning, what made the discovery possible and whether that knowledge influenced subsequent decisions.
+Pay equally close attention to moments when the player had a genuinely interesting idea that the simulation failed to accommodate.
+Those moments are potential design opportunities.
+The ultimate design goal
+We want Caves of Ooo to become a game where familiarity with its world continually increases the number of interesting possibilities a player can perceive.
+An inexperienced player sees a pool of water.
+An experienced player sees a potential conductor, a firefighting resource, a source of drinking water, a farming resource, a means of applying Wet, an opportunity to create ice, a component in a magical interaction, or a danger under the wrong circumstances.
+Both players are looking at the same pool of water.
+The difference is what they have learned about the world.
+That difference is one of the most important forms of progression we want Caves of Ooo to offer.
+
+
+===== 02-World-investigation.md =====
+
+> **Historical reference only** · Codex conversation `01a29c13-e0b3-7b73-9c86-c3734acc6032`. These are the earlier investigator’s final reports from `codex/npc-mystery-thread` at `3251a66127867a6b73a1a1ffed494c15337fde77`. Steven’s current prompt governs permissions, scope and priorities. Statements about read-only investigation or Unity restrictions below describe the earlier pass. Claims, examples and suggested changes need independent checking. Repo links point at that historical revision. Local concept images are illustrative.
+
+# Caves of Ooo — Systemic depth investigation
+
+**My honest assessment is that Caves of Ooo has a considerably deeper simulation than its current player experience consistently communicates.**
+
+There are some genuinely exceptional interactions here. There are also places where the game actively discourages the kind of thinking you want to cultivate, simply because a reasonable experiment produces an inconsistent or uninformative result.
+
+I would prioritize addressing that before substantially expanding the number of mechanics.
+
+I conducted this investigation on `codex/npc-mystery-thread` at `3251a6612`, using its committed source, gameplay data, existing tests, archived play reports and screenshots. I made no edits and did not use Unity or Unity MCP. I distinguish previously observed gameplay from conclusions drawn through code inspection.
+
+## 1. Overall assessment
+
+These are qualitative design judgments based on the systems investigated, rather than measured player statistics.
+
+| Dimension | Assessment | Principal issue |
+|---|---|---|
+| Mechanical depth | Excellent | Considerable capability already exists |
+| Discovery | Inconsistent | Important possibilities often require deliberate investigation |
+| Reasoning | Good | Properties are explained unevenly |
+| Opportunity | Mixed | Some excellent interactions require unusually specific circumstances |
+| Motivation | Mixed | Simpler alternatives sometimes undermine experimentation |
+| Accessibility | Mixed | Capabilities depend too heavily on which interaction menu is opened |
+| Consistency | Concerning | Some shared physical rules diverge between systems |
+| Feedback | Mixed | Results are frequently clearer than their causes |
+| Failure | Inconsistent | Some refusals teach, others obscure genuine possibilities |
+| Transferability | High potential | Several important exceptions undermine learned knowledge |
+| Memory | Underdeveloped | Economic history is stronger than mechanical discovery history |
+| Agency | Very good | Meaningful activity outside formal quests is already possible |
+| Surprise | Excellent potential | Much of it remains difficult to encounter or recognize |
+
+## 2. The most important problems I found
+
+### A. The simulation sometimes teaches players incorrect rules
+
+**This is my highest-priority criticism.**
+
+Consider a player who spreads glimmer-brine and discovers that frost lichen freezes it.
+
+That interaction has actually been demonstrated in gameplay. The same patch offers three interesting possibilities — freezing, electrifying and absorbing the liquid.
+
+![Existing gameplay showing multiple applications of brine](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/Verification/MachineSystems/GroundFilmChoices20261215/choices.png)
+
+The natural next experiment is to cast Rime Grip on another patch of brine.
+
+I found a discrepancy.
+
+- Frost lichen recognizes brine as belonging to the water reaction family.
+- The underlying freezing reaction recognizes brine too.
+- Rime Grip, when aimed along an empty line, explicitly searches for a coating named `water`.
+- Consequently, a line containing only brine can produce the message that Rime Grip closes on nothing.
+
+Put a valid target on that brine, however, and the spell applies cold to the ground through the shared reaction system.
+
+The liquid hasn't changed. The player's understanding of it hasn't changed. The presence of a target changes which implementation handles the experiment.
+
+[Freezing with materials](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Items/MaterialFieldActions.cs#L313) · [Rime Grip targeting](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Skills/Cryomancy_RimeGrip.cs#L62) · [Shared reaction rules](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/World/Map/TileReactionSystem.cs#L352)
+
+This is a source finding requiring gameplay reproduction.
+
+Its design significance is substantial. A player who encounters enough exceptions like this eventually stops experimenting. They start thinking in terms of which combinations the developers happened to implement.
+
+That is precisely the mindset your philosophy is trying to prevent.
+
+### B. Water has wonderful depth, but the player must understand too many invisible distinctions
+
+Water is probably the strongest representative system I investigated.
+
+| Experiment | Existing support |
+|---|---|
+| Carry water between regions | Yes |
+| Drench a nearby creature | Yes |
+| Extinguish burning creatures | Yes |
+| Increase electrical vulnerability | Yes |
+| Increase freezing duration | Yes |
+| Contribute to multiple magical rites | Yes |
+| Create conductive ground | Yes |
+| Freeze temporary water | Yes |
+| Water crops | Yes |
+| Clean certain hazardous coatings | Yes |
+| Grow a plant that becomes a water carrier | Yes |
+| Throw a water tonic to create reactive films | Yes |
+| Throw an ordinary filled flask to splash its contents | No, it lands intact |
+| Use visually rain-soaked ground as an ordinary water coating | No |
+| Use Conjure Rain to soak nearby enemies | No, its implementation targets crops |
+
+The last three warrant different design responses.
+
+A durable flask remaining intact is perfectly reasonable when the player can anticipate that behavior. The existing throw preview actually communicates this fairly well.
+
+Rain is more problematic.
+
+Natural rain visually darkens terrain and produces splashes and reflections. That appearance adds no actual liquid coating. Conjure Rain waters crops but doesn't generally wet nearby creatures or ground.
+
+Meanwhile, Jet Blast creates genuine reactive water even when cast into empty space.
+
+There are understandable implementation reasons for these distinctions. The player needs understandable **world reasons** for them.
+
+[Regional rain evidence](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/Verification/RegionalRain/README.md) · [Conjure Rain](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Skills/Hydromancy_ConjureRain.cs#L57) · [Jet Blast](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Skills/Hydromancy_JetBlast.cs#L79)
+
+I wouldn't automatically make every rainy tile conductive. That could create significant balance and performance problems. I would establish recognizable differences between damp ground, saturated ground, standing liquid and collectible water, then consistently honor those distinctions.
+
+### C. Your Shattered Rime example exposes a broader communication problem
+
+I traced the actual implementation behind your example.
+
+The underlying resonance system is good. It supports reusable elemental relationships, multiple marks and nonlinear rewards for combining them.
+
+Shattered Rime has the following base behavior.
+
+| Target condition | Resonance | Base damage before other modifiers |
+|---|---:|---:|
+| Unmarked | ×1 | 6 |
+| Wet | ×2 | 12 |
+| Frozen | ×2 | 12 |
+| Wet and Frozen | ×3.5 | 21 |
+
+The ability manager already contains a genuinely useful, free preview. Selecting a rite with `M` and pressing `P` can show which statuses it will consume, which it will retain and the resulting multiplier.
+
+The problem is how fragmented that knowledge is.
+
+The Wet reader explains ignition resistance and stronger shocks. Yet Wet also increases the initial magnitude of freezing by 50% above the relevant moisture threshold.
+
+That relationship is absent from the general Wet description.
+
+![Archived examination of a soaked creature](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/Verification/MachineSystems/DrenchDirection20261215/soaked.png)
+
+The rite's casting summary counts marks without identifying them. Consuming Wet and Frozen can also invoke their ordinary removal messages about drying and thawing.
+
+The armor penalty implementation now acknowledges when a target already has zero armor. That improves accuracy, although it still gives prominence to a consequence with no immediate defensive benefit.
+
+I also found that the preview distinguishes neither incompatible marks nor marks excluded because all slots are occupied. Both appear under `Keep`. The diagnostic system knows the difference.
+
+[Resonance resolution](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Magic/ResonanceSystem.cs#L187) · [Rite preview](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Presentation/Rendering/RitePreviewBuilder.cs#L33) · [Wet description](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Effects/EffectDescriber.cs#L74) · [Freezing interaction](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Effects/Concrete/FrozenEffect.cs#L131)
+
+I would want the resulting combat history to contain something like this.
+
+> Shattered Rime consumes Wet and Frozen from the diving bird.
+> Resonance ×3.5 · 22 damage · 2 HP remaining.
+
+That teaches an enormous amount in two lines. It preserves the satisfaction of discovering the combination.
+
+I would also make the same preview readily accessible during ordinary targeting. The current keyboard shortcut is buried in the ability manager, and I found no equivalent native gamepad binding for entering it.
+
+### D. The interaction interface conceals reasonable experiments
+
+Suppose I approach a hostile creature carrying water.
+
+If it is burning, its contextual menu can offer to put out the fire.
+
+If it is dry, deliberately drenching it is available through the water vessel's inventory actions. The creature's own contextual menu deliberately excludes that experiment.
+
+[EmergencyDousingActions.cs](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Items/EmergencyDousingActions.cs#L18)
+
+This matters because a player examining a creature is already thinking about what they might do to it.
+
+The current design makes the player switch from reasoning about the creature to reasoning about the inventory interface.
+
+I understand the concern about excessive contextual actions. The answer should be better grouping, filtering and optional exploration of applicable carried tools.
+
+The existing provocation warning is good. Keep it. Let players discover the possibility from either direction.
+
+## 3. The economy contains some of the game's most interesting hidden consequences
+
+### Sill — Supplying food can save an animal
+
+This is one of my favorite findings.
+
+Sill's meat curer physically walks to a rabbit pen, takes an animal when meat is required, returns to the drying rack and produces dried meat.
+
+The provisioning system can also request dried meat from the player.
+
+If the player fulfills that request while the curer is walking, the curer rechecks whether additional supplies are needed. The rabbit can survive because the player supplied the food instead.
+
+This is exactly the kind of emergent compassion your Holt example describes.
+
+The ordinary harvesting sequence has archived gameplay evidence. The intervention is covered by an existing automated test, which I inspected without running.
+
+[Recorded curer behavior](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/Verification/AutonomousTrade/Renewal/Sill/Curing/README.md#L19) · [Player intervention test](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Tests/EditMode/Gameplay/Economy/TradeFoundingTests.Curing.cs#L226)
+
+**The problem is that the player has very little reason to connect these events.**
+
+The market request communicates the payment and deadline. The opportunity to prevent the harvest occurs considerably earlier.
+
+A player might save an animal and never know it.
+
+I would love to see the curer return empty-handed and, when approached, mention that the provisioner's shelves were already stocked.
+
+No achievement. No morality points. No formal objective. Just an observable consequence.
+
+### Tine — A genuinely successful economic interaction
+
+When the weir is damaged, the inn pays extra for fresh fish. Repairing it ends the shortage and adds cooked fish to subsequent stock.
+
+An archived comparison used the same caught fish and the same trader.
+
+| Outcome | Damaged weir | Repaired weir |
+|---|---:|---:|
+| Payment for the fresh perch | 5 drams | 2 drams |
+| Roasted perch available | No | Yes, 12 drams |
+
+[Matched Tine playtest](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/Verification/MachineSystems/TineWeirCatchChoice20261213/README.md#L7)
+
+This is excellent.
+
+The player can reasonably decide to fish before repairing the weir. They can benefit financially from the shortage. They can decide that reliable prepared food matters more.
+
+Knowledge influences strategy.
+
+I would use this as a benchmark for other economic systems.
+
+### Cinderhold — The simulation undermines its own credibility
+
+In recorded gameplay, Brinna purchased fire-moss harvested from the yard, used one measure while working near the forge, and produced a flame-quenched longsword that the player could buy.
+
+That is wonderful.
+
+In another recorded branch, she was sitting on a bed away from the forge. Waiting left her ore untouched. Opening trade produced a fungal-edge blade anyway.
+
+The current source still distinguishes physical workshop production from some shop-opening consignment calculations.
+
+[Recorded smith behavior](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/Verification/MachineSystems/CinderholdLocalSmith20261213/README.md#L13) · [Merchant stock processing](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Economy/MerchantStockService.cs#L500)
+
+This is particularly damaging in a game that encourages players to watch NPCs and understand their livelihoods.
+
+If opening a shopping interface accomplishes what the worker couldn't accomplish physically, why should the player spend time understanding the workshop?
+
+I would preserve offscreen production where appropriate, while requiring credible physical production or credible outside provenance for the goods.
+
+## 4. Two more places where knowledge fails to transfer
+
+### Shelter and rain
+
+An awning visibly prevents rain from falling underneath it. An archived experiment demonstrated drying a wet torch beneath one during a shower.
+
+Crop watering, however, checks whether a bed is indoors. It doesn't use the same overhead-cover rule as the rain renderer.
+
+A qualifying outdoor crop underneath a nearby awning can consequently receive natural rainfall despite the visible absence of rain.
+
+[Awning playtest](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/Verification/MachineSystems/AwningDrying20261201/README.md) · [Rain rendering](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Presentation/Rendering/RegionalRain.cs#L184) · [Crop exposure](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Farming/CropRain.cs#L10)
+
+This is a source-level inconsistency requiring a matched playtest.
+
+### Porters and slippery ground
+
+A player can leave grit at the Gleaners' loading post. A loaded porter can use it to make a slippery route traversable.
+
+Recorded gameplay demonstrated the porter treating the oily ground, crossing it on the following action and delivering the original cargo.
+
+However, a porter following a player-recorded route can bypass the grit-use logic entirely when a required waypoint becomes blocked. The loading post still offers the supply.
+
+[Porter playtest](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/Verification/MachineSystems/PorterGritStop20261129/README.md#L14) · [Route selection and movement](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/AI/LocalPorterLedgerPart.cs#L231)
+
+The player has invested additional effort in teaching a worker a route. That investment can silently remove the worker's ability to solve a problem.
+
+I would treat that as a significant design defect.
+
+## 5. The opening experience deserves particular scrutiny
+
+The opening glade has an unusually strong collection of interconnected resources.
+
+It contains a reed pond, finite water basin, waterskin, cooking fire, harvestable grain, drawgourd cultivation, damaged infrastructure and access to a supply cellar.
+
+There is archived evidence of an ordinary player discovering a particularly satisfying sequence.
+
+1. Notice ripe crops.
+2. Harvest a drawgourd.
+3. Discover its shell carries water.
+4. Find the reed basin.
+5. Fill the shell.
+6. Replant the saved seed.
+7. Water it using the shell.
+8. Grow another water carrier.
+
+[Ordinary discovery report](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/Verification/MachineSystems/OrdinaryDiscovery20261124/README.md#L34) · [Second harvest comparison](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/Verification/MachineSystems/DrawgourdWateringComparison20261126/README.md)
+
+That is exactly the experience you described.
+
+**But why would most players pursue it?**
+
+The opening already provides a waterskin near the basin. Both the shell and waterskin have a capacity of three and weigh one pound. The basin contains precisely three measures. Fresh characters also receive a watering grimoire that can water multiple plants without spending carried water.
+
+The drawgourd's additional carrying capacity becomes useful later. Its immediate practical advantage is weak.
+
+This is an important distinction between proving that an interaction works and proving that the interaction is compelling.
+
+I would create more ordinary circumstances where having a second vessel enables an interesting decision. Preserve the existing convenient alternatives. Give players a reason to value the extra capacity.
+
+### The opening also risks explaining too much
+
+The glade's signs, descriptions, working notice and guided lessons collectively communicate a substantial amount of procedural instruction.
+
+For example, the existing guided freight lesson explicitly describes which menu, pile, box, storage action and hiring sequence to use.
+
+[Guided lessons](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Storylets/GuidedLesson.cs#L26)
+
+Optional instruction is valuable. I would retain it.
+
+I would be considerably more selective about putting complete solutions into environmental descriptions. Let the world establish the problem, let Examine explain relevant properties, and let the optional instruction system help someone who wants more guidance.
+
+## 6. Where the game already gets this philosophy right
+
+### Healing tonics
+
+Every current starting build receives two healing tonics, including Classic. That makes this an excellent opportunity for early experimentation.
+
+The throwing system already supports surprisingly nuanced behavior.
+
+In one archived encounter, the traveler had 18 HP. One neighboring snake was injured, and another was healthy.
+
+![Healing tonic splash preview](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/Verification/MachineSystems/CombatQuickThrow20261216/4-aim.png)
+
+The preview showed the splash area and warned that the traveler and the neighboring snake could also be affected.
+
+After throwing:
+
+![Healing tonic result](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/Verification/MachineSystems/CombatQuickThrow20261216/5-after.png)
+
+The traveler regained 15 HP. The injured hostile snake regained 10.
+
+That is excellent systemic design. The same property creates an opportunity, a risk and an interesting tactical decision.
+
+[Recorded comparison](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/Verification/MachineSystems/CombatQuickThrow20261216/README.md#L13)
+
+### Repairing an oven independently
+
+In a recorded Sill playthrough, the farmer had died.
+
+The traveler possessed the oven builder's guide and fire clay. They could still approach the damaged oven and rebuild it themselves.
+
+When the guide was dropped, the repair remained visible and explained exactly what was missing.
+
+![Useful failure feedback at the damaged oven](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/Verification/MachineSystems/SillOvenRepair20261213/missing-guide.png)
+
+After repair and reload, the traveler cooked food from another location. The elder could subsequently describe how the rebuilt firebox held heat.
+
+[Oven repair evidence](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/Verification/MachineSystems/SillOvenRepair20261213/README.md#L5) · [Village reactions](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/Verification/MachineSystems/VillageRepairNews20261214/README.md#L7)
+
+This should be a standard against which other settlement interactions are evaluated.
+
+### Player-authored meaning
+
+I found the text behind the tradition in your Holt example.
+
+> I eat the bread's half and leave the half.
+
+[The Oath of the Cloth](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Resources/Content/Data/Documents/CodexDocuments.json#L27)
+
+The existing physical inventory, item labeling, stack separation and dropping systems provide the necessary expressive tools.
+
+I would strongly resist formalizing that particular ritual.
+
+Instead, I would protect and expand the player's ability to manipulate and remember ordinary things.
+
+- Leave personally named objects in meaningful places.
+- Preserve distinctions between otherwise identical possessions.
+- Arrange belongings around a campsite or grave.
+- Leave supplies for someone who might need them.
+- Revisit places and recognize personal traces of previous decisions.
+
+These mundane capabilities can produce emotional consequences that an authored mission would struggle to reproduce.
+
+## 7. Memory is an overlooked opportunity
+
+The economic system already demonstrates a good approach. It remembers previous transactions, including prices, locations and days, and can surface the previous price while trading.
+
+[Market history](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Economy/MarketReceipts.cs#L5)
+
+I would borrow that approach for mechanical discoveries.
+
+The game has saved message history, field notes, guided lessons and route records. I found considerably weaker support for recovering relationships the player personally discovered through experimentation.
+
+Imagine returning after two weeks and examining frost lichen.
+
+A small optional section might contain observations from previous experiments.
+
+> **Previously observed**
+>
+> Frost lichen froze spilled brine.
+> A creature standing on the resulting ice became frozen.
+> The ice thawed after several turns.
+
+Only record observations the player actually had an opportunity to perceive. Preserve unknown combinations and uncertainty.
+
+I would also allow a player to retain personal notes independently of automatic observations.
+
+## 8. What I would prioritize next
+
+| Priority | Refinement | Expected impact |
+|---|---|---|
+| 1 | Audit inconsistent physical rules across different sources and actions | Restore confidence in experimentation |
+| 2 | Improve causal feedback for combat, status consumption and environmental reactions | Make existing depth understandable |
+| 3 | Make applicable carried tools discoverable from their potential targets | Reduce invisible interaction barriers |
+| 4 | Surface NPC decisions and production consequences through observable behavior | Make the economy feel alive |
+| 5 | Reevaluate ordinary opportunities and incentives for existing mechanics | Give players reasons to experiment |
+| 6 | Preserve personally discovered knowledge | Make familiarity a lasting form of progression |
+| 7 | Review opening-area instruction density | Preserve independent discovery |
+
+I would temporarily reduce investment in additional machines, materials, spells and isolated interactions while conducting these refinements.
+
+## 9. How I would judge future playtests
+
+There is a fundamental weakness in much of the existing verification evidence.
+
+A considerable amount of it establishes that a mechanic works after the necessary circumstances, equipment and intended action have already been identified.
+
+That is valuable engineering evidence. It is much weaker evidence of experienced depth.
+
+I would separate future testing into three stages.
+
+| Stage | What it establishes |
+|---|---|
+| Unprompted exploration | Whether players notice possibilities and develop their own intentions |
+| Deliberate experimentation | Whether reasonable theories produce coherent, understandable outcomes |
+| Later reuse | Whether the discovery changes a subsequent decision in a different context |
+
+The third stage is especially important.
+
+A player successfully freezing a puddle proves the mechanic works.
+
+A player later buying a water vessel because they anticipate needing to create ice demonstrates that the mechanic has changed how they understand the world.
+
+**That second moment is the one I would optimize the game around.**
+
+My biggest concern for Caves of Ooo is that it could continue accumulating impressive mechanical depth while achieving diminishing improvements in what players actually experience.
+
+The foundation is already strong enough to support extraordinary discovery. The next challenge is making the world consistently reward the player's willingness to think.
+
+
+===== 03-Opportunity-and-causal-feedback.md =====
+
+> **Historical reference only** · Codex conversation `01a29c13-e0b3-7b73-9c86-c3734acc6032`. These are the earlier investigator’s final reports from `codex/npc-mystery-thread` at `3251a66127867a6b73a1a1ffed494c15337fde77`. Steven’s current prompt governs permissions, scope and priorities. Statements about read-only investigation or Unity restrictions below describe the earlier pass. Claims, examples and suggested changes need independent checking. Repo links point at that historical revision. Local concept images are illustrative.
+
+I think these are two of the highest-value investigations you could undertake right now. They address two different reasons a mechanically sophisticated game can feel surprisingly shallow.
+
+| Investigation | The question it should answer |
+|---|---|
+| Improve causal feedback | **When something interesting happens, does the player understand enough to deliberately reproduce it?** |
+| Reevaluate ordinary opportunities and incentives | **How often does the player encounter a situation where understanding that mechanic is actually valuable?** |
+
+Having investigated the implementation and existing gameplay records, I think both would uncover substantial opportunities. The second investigation could have considerably broader implications for the game's design.
+
+# 1. Improve causal feedback for combat, status consumption and environmental reactions
+
+## What I would expect this investigation to uncover
+
+The game frequently possesses more information about an interaction than it communicates to the player.
+
+This is particularly unfortunate because the information being lost is often exactly what would allow the player to develop a more sophisticated understanding of the simulation.
+
+### A. Players can achieve an excellent combination without understanding why it worked
+
+Take your Shattered Rime example.
+
+The underlying implementation supports the following calculation.
+
+| Target condition | Resonance | Base damage after resonance |
+|---|---:|---:|
+| Neither condition | ×1 | 6 |
+| Wet | ×2 | 12 |
+| Frozen | ×2 | 12 |
+| Wet and Frozen | ×3.5 | 21 |
+
+These values precede other spell bonuses and damage modifications.
+
+The game knows precisely which effects were consumed. It also records which effects were rejected and why.
+
+However, the actual Shattered Rime cast message primarily communicates the number of targets and marks spent.
+
+There is another particularly problematic detail. Consuming Wet and Frozen uses their ordinary removal mechanisms, which can produce messages such as:
+
+> The creature has dried off.
+> The creature thaws.
+
+These are individually understandable descriptions of the resulting state. They obscure the causal relationship between losing those conditions and the power of the spell.
+
+A player could reasonably conclude that their carefully established conditions expired immediately before the spell landed.
+
+[Resonance resolution](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Magic/ResonanceSystem.cs#L176) · [Shattered Rime](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Skills/Rites_ShatteredRime.cs#L20) · [Wet removal](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Effects/Concrete/WetEffect.cs#L39)
+
+### What I would want instead
+
+Using your actual bird encounter as the example, the immediate feedback might read:
+
+> **Shattered Rime strikes the diving bird for 22 damage!**
+> Consumed Wet + Frozen · ×3.5 resonance
+> 2/24 HP remaining
+
+An expanded combat history entry could reveal the actual damage calculation, ink expenditure and secondary effects.
+
+The player should walk away thinking:
+
+*Oh, it consumed both of those. That's why it hit so hard. I wonder what else counts.*
+
+There is an additional tactical depth here that deserves emphasis. Frozen prevents an enemy from acting. Consuming it sacrifices that protection.
+
+A player who understands this can decide whether dealing immediate damage is worth releasing a dangerous enemy from its frozen state.
+
+**That is a much more interesting decision than simply learning that two marks produce bigger numbers.**
+
+---
+
+### B. Some feedback actively teaches the wrong lesson
+
+I found several concrete examples worth investigating.
+
+| Mechanic | Current concern | Desired outcome |
+|---|---|---|
+| Shattered Rime | An armor penalty can draw attention even when the target has zero effective armor. | Emphasize the damage and consumed conditions. Keep the ineffective armor penalty secondary. |
+| Hanging Bolt | Its message can describe the spell as fizzling despite still dealing its base damage. | Distinguish successful damage from failure to paralyze. |
+| Scalding Veil | An earlier eligible Heat status can occupy its single resonance slot before Wet, potentially producing a rejection claiming the caster is dry while Wet is present. | Ensure the required status is selected consistently, or explain the actual obstruction. |
+| Grimoire ink | Casting a rite can drain a different charged grimoire in inventory order. | Identify the physical book that paid for the cast and its remaining ink. |
+| Resonance rejection | An incompatible status and an eligible status exceeding the slot limit both appear under “Keep.” | Make those different reasons available in expanded details. |
+
+The Scalding Veil issue is particularly concerning. It follows from the current selection and validation logic, although I haven't reproduced it in a running game.
+
+[Scalding Veil validation](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Skills/Rites_ScaldingVeil.cs#L29) · [Hanging Bolt](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Skills/Rites_HangingBolt.cs#L36) · [Grimoire selection](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Magic/GrimoireInk.cs#L21)
+
+These are the kinds of inconsistencies that undermine a player's willingness to trust their own reasoning.
+
+---
+
+### C. The existing ability preview contains valuable information that is too expensive to retrieve
+
+Here is an actual archived screenshot of the rite preview.
+
+![Existing rite preview](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/Verification/SkillsEngagement/NativeReaders/1e6e8a3575564a818d590d20481539cd/03-visible-rite-preview.png)
+
+The information is genuinely useful.
+
+My criticism is that understanding the interaction requires opening the ability manager, selecting the rite, invoking its optional preview, choosing a direction and reading through a substantial amount of information.
+
+That is a lot of effort during an ordinary fight.
+
+I would expect this investigation to produce a much smaller contextual reading during normal targeting.
+
+> **Shattered Rime**
+> Diving bird · 24 HP
+> Consumes Wet, Frozen
+> **×3.5 resonance**
+> 1 ink · 9 remaining
+
+The full explanation remains available on demand.
+
+I would also resolve the terminology issue. The current game can describe moisture as **Damp**, **Soaked**, **Wet** and **Drenched** across different surfaces. Some of those distinctions have genuine mechanical significance. Players need a consistent way to understand which conditions belong to the same underlying property and which represent separate liquid coatings.
+
+---
+
+### D. Environmental reactions need to communicate their causal sequence
+
+One of the best examples I found comes from an existing controlled gameplay comparison involving a burning traveler.
+
+| Response | Immediate HP | HP after another turn | Water remaining |
+|---|---:|---:|---:|
+| Wait on dry ground | 39 | 38 | 3 |
+| Step into a puddle | 39 | 39 | 3 |
+| Drench yourself with carried water | 40 | 40 | 2 |
+
+Something more interesting happened in the puddle branch.
+
+The resulting steam injured a nearby scribe for two damage. The carried-water intervention avoided that consequence.
+
+A stronger fire also survived the puddle interaction.
+
+[Actual gameplay comparison](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/Verification/MachineSystems/CombatQuench20261216/README.md#L17)
+
+This is **excellent systemic gameplay**.
+
+The player can conserve supplies, protect a companion, risk taking damage, or discover that a particular fire is too intense for their attempted solution.
+
+Here is the existing feedback.
+
+![Current water and fire interaction](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/Verification/MachineSystems/CombatQuench20261216/1-after.png)
+
+I would want the relationship to be even clearer through selectively grouped feedback.
+
+> The puddle quenches your flames.
+> **Hot steam rises around you.**
+
+Then, when the steam actually affects the scribe:
+
+> Kesset is scalded by the steam for 2 damage.
+
+If the fire survives:
+
+> Water weakens the flames, but you are still burning.
+
+That failed interaction teaches the player that water has a finite extinguishing effect.
+
+They can now reason about stronger fires differently.
+
+### Other reactions I would investigate
+
+| Interaction | What the player should be able to learn |
+|---|---|
+| Electricity through water | Which connected surfaces carried the discharge and who was affected. |
+| Electricity through metal | Whether the metal provided the path to a distant victim. |
+| Oil ignition | What ignited the oil, where it spread and whether fuel remains. |
+| Water freezing | Whether the creature, the ground or both became frozen. |
+| Acid and washing | Whether the harmful coating was removed, diluted or retained. |
+| Weapon coatings | Which part of an attack came from the coating and how much remains. |
+| Environmental displacement | Whether the push, collision or destination hazard caused the injury. |
+| Damage over time | Which condition inflicted damage and whether it remains active. |
+| Resistance and immunity | Whether an experiment failed because of protection, insufficient intensity or incompatibility. |
+| Friendly fire | Which consequence of the player's action injured an unintended recipient. |
+
+The tile reaction system already records substantial information about consumed materials, generated clouds, reaction types and affected occupants. There is a strong foundation for this work.
+
+[Tile reaction implementation](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/World/Map/TileReactionSystem.cs#L376)
+
+## What I would preserve
+
+Some recent combat work is already moving in exactly the right direction.
+
+In a recorded Arc Bolt encounter, a snake started with 14 HP, suffered five immediate damage and ended with seven HP. The missing two HP came from an electrical effect during its own turn. Stun separately prevented its action.
+
+The game now distinguishes these events.
+
+![Existing Arc Bolt combat history](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/Verification/MachineSystems/CombatAftershock20261216/1-arc.png)
+
+[Arc Bolt investigation](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/Verification/MachineSystems/CombatAftershock20261216/README.md)
+
+I would use that work as a starting point and extend the principle across the rest of the simulation.
+
+I would also resist the temptation to explain every calculation in the ordinary message log. That would create another discoverability problem through information overload.
+
+### Expected deliverable from investigation 1
+
+I would expect a consistent approach with three levels of information.
+
+| Level | Purpose |
+|---|---|
+| Immediate world feedback | Show that something happened through movement, appearance, effects and short contextual text. |
+| Ordinary combat log | Explain the important cause, result and expenditure. |
+| Expanded history or examination | Reveal calculations, consumed conditions, secondary reactions and reasons for failure. |
+
+The ultimate success criterion is whether a player can deliberately reproduce an interaction later, including in a different situation.
+
+---
+
+# 2. Reevaluate ordinary opportunities and incentives for existing mechanics
+
+**This is the investigation I would prioritize more heavily.**
+
+I think there is a real danger that Caves of Ooo has accumulated mechanics whose implementation quality substantially exceeds their contribution to ordinary gameplay.
+
+There is an enormous difference between demonstrating that an interaction works and establishing that a player has a good reason to use it.
+
+Several existing verification records illustrate this distinction unusually well.
+
+## A. Environmental manipulation may have insufficient practical value
+
+Consider the existing interactions with brine.
+
+The game already allows the player to:
+
+- Electrify it with spark-root.
+- Freeze it with frost lichen.
+- Remove it with prismreed pith.
+- Spread additional brine.
+
+The verification successfully demonstrated all of these actions against the same patch of ground.
+
+However, the scenario supplied materials, increased carrying capacity and high health. No actual victim was shocked or frozen during that comparison.
+
+[Ground film verification](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/Verification/MachineSystems/GroundFilmChoices20261215/README.md#L11)
+
+That establishes that the interactions function.
+
+The outstanding design questions are much more important.
+
+- Where does a player naturally encounter a useful conductive surface?
+- How frequently do enemies occupy it?
+- Can the player acquire spark-root before encountering that situation?
+- Does spending the root accomplish something preferable to attacking normally?
+- Can the player manipulate enemy positioning to create the opportunity?
+- Does electrical propagation remain understandable when several materials are involved?
+
+### Expected outcome
+
+I would expect adjustments to encounter composition, environmental layouts, resource distribution and enemy positioning.
+
+For example, a flooded workshop with connected metal flooring, a dangerous enemy and a dry elevated approach creates several interesting opportunities using systems that already exist.
+
+An empty puddle surrounded by open terrain offers substantially less.
+
+The desired outcome is more naturally occurring situations in which the player recognizes a useful property of the environment.
+
+---
+
+## B. Some mechanics compete against alternatives that are simply too convenient
+
+### Example — Grit and slippery surfaces
+
+Silver sand and coarse grit can prevent slipping for 12 turns.
+
+Frost lichen can create slippery ice. Ordinary oil films can also produce slipping.
+
+This sounds useful until you examine the practical decision.
+
+A recorded traveler encountered three turns of slippery ice with a cave bear nearby. Scattering sand cost one action. The untreated traveler successfully crossed without slipping. Four attempts to scatter sand through the inventory ended in lethal bear attacks before another save could be made.
+
+[Recorded grit comparison](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/Verification/MachineSystems/GritFooting20261215/README.md#L17)
+
+Consider the player's alternatives.
+
+| Option | Cost |
+|---|---|
+| Walk across | One movement action and a chance of slipping |
+| Walk around | Potentially a few additional steps |
+| Wait | Potentially three turns |
+| Apply grit | One consumable and one action before crossing |
+| Remove the film | One consumable and one action, when eligible |
+
+In plenty of circumstances, carrying and using grit is going to be a poor decision.
+
+That is fine. Situational tools should remain situational.
+
+The concern is whether circumstances that favor grit occur often enough to justify learning about it, carrying it and remembering it.
+
+An existing porter interaction demonstrates a much stronger incentive. Scattering grit on a slippery route allowed a blocked porter to proceed with a delivery.
+
+That is a reason to value grit even if the player personally could risk crossing.
+
+However, the verification supplied a 40-turn oil film directly in the porter's path. The ordinary carried oil-spreading action creates an eight-turn film.
+
+[Porter comparison](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/Verification/MachineSystems/PorterGritFooting20261128/README.md#L15)
+
+### Expected outcome
+
+Investigate whether ordinary environments produce situations involving:
+
+- Repeated travel across slippery ground.
+- Narrow approaches with hazardous landings.
+- Companions crossing dangerous terrain.
+- Freight routes suffering genuine temporary obstructions.
+- Slippery surfaces near enemies, traps or environmental hazards.
+
+I would investigate those circumstances before changing grit strength, duration or price.
+
+The mechanic might already be perfectly balanced for an opportunity the world rarely provides.
+
+---
+
+## C. Some combinations may be much harder to realize than their design suggests
+
+### Example — Rite of Rendered Steam
+
+This is one of the most interesting findings.
+
+Rendered Steam specifically rewards a creature having both Wet and Burning. Consuming both generates additional damage and confusion.
+
+Now consider the ordinary simulation.
+
+- Wetness suppresses ignition above 35% moisture.
+- Deliberately drenching a burning creature removes Burning.
+- The interaction between water and fire reduces fire intensity and generates steam.
+- Weak fires can consequently disappear before the player acts again.
+
+The dedicated test for the combined payoff directly applies Wet and Burning to a creature before casting.
+
+[Rendered Steam implementation](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Skills/Rites_RenderedSteam.cs#L31) · [Combination test](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Tests/EditMode/Gameplay/Magic/RiteTests.cs#L221) · [Ignition rules](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Skills/PyroIgnition.cs#L50)
+
+The combination is possible. Strong enough fires can survive water exposure, and other sources can apply moisture differently.
+
+But how often does an ordinary player encounter that opportunity while:
+
+- Knowing the appropriate rite.
+- Carrying sufficient ink.
+- Being within its two-cell radius.
+- Having time to recognize the combination.
+- Having a target that survives the preparation.
+
+This deserves investigation.
+
+The interesting design opportunity might be a burning creature seeking water, an overheated creature in the rain, or a dangerous workshop where moisture and heat continually interact.
+
+The simulation could produce those states independently of the player's deliberate preparation.
+
+That would create an opportunity for an experienced player to recognize something valuable that an inexperienced player would simply witness.
+
+---
+
+## D. Creature behavior may be too difficult to influence during ordinary encounters
+
+### Example — Diverting predators with meat
+
+This is almost a perfect example of your design philosophy.
+
+A player notices a predator hunting another creature, recognizes its interest in meat, throws a ration toward a suitable location and uses the distraction to accomplish something.
+
+The underlying implementation exists.
+
+However, the ordinary gameplay investigation recorded several difficulties:
+
+- The predator began approaching offered meat but detected the player as a threat.
+- A nearby dog interfered with another attempt.
+- A later attempt could not find a suitable landing outside the dog's notice radius within the bounded route.
+- The full feeding sequence remained unverified in that particular ordinary encounter.
+
+[Predator diversion investigation and attempt history](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/PREDATOR-DIVERSION-DESIGN.md#L119)
+
+The implementation also limits the predator to one admitted diversion attempt during that hunt. An interrupted attempt can therefore exhaust the opportunity.
+
+[Predator behavior](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/AI/SpreadPredatorPart.cs#L339)
+
+My concern is that an ordinary player could have exactly the right idea, attempt it, encounter one of these interruptions and permanently conclude:
+
+*I guess animals don't care about dropped meat.*
+
+That is a particularly damaging failure because the player has learned an incorrect generalization.
+
+### Expected outcome
+
+I would investigate:
+
+- How frequently eligible predators are encountered before combat begins.
+- Whether ordinary terrain provides sufficient observation distance and cover.
+- Whether other animals consistently remove the opportunity.
+- Whether predator behavior communicates that it noticed the meat.
+- Whether interrupted attempts should remain exhausted.
+- Whether other appropriate carnivores could share the existing behavior.
+
+I would preserve unexpected complications such as another animal stealing the bait. Those can be wonderful stories.
+
+The player needs to understand that the complication occurred.
+
+---
+
+## E. Simulation timing can eliminate opportunities before the player can use them
+
+### Example — Providing medical supplies to visitors
+
+There is already a surprisingly sophisticated system allowing a traveler to offer a field dressing to Ressa during a clay pickup.
+
+An existing investigation found that ordinary five-turn poison applied at the work rig expired before Ressa reached the player's workshop.
+
+The same poison applied near the doorway lasted long enough for the offered dressing to help.
+
+The injury was supplied by the test in both cases.
+
+[Visitor treatment investigation](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/Verification/MachineSystems/HousingDressing20261217/README.md#L15)
+
+This is a potentially serious opportunity problem.
+
+The feature requires a particular sequence of circumstances involving a working property, a visitor, an offered supply, a suitable injury and sufficient remaining duration.
+
+How frequently does that sequence arise naturally?
+
+The possibility of leaving medicine for someone is emotionally valuable. I would absolutely preserve it, even if it happens infrequently.
+
+However, I would investigate whether the existing simulation offers believable reasons to care for visitors over a longer period.
+
+Perhaps the better opportunities involve lasting injuries, dangerous working conditions, recurring journeys or other visitors who arrive needing assistance.
+
+I would avoid automatically poisoning visitors to justify the existence of medical supplies. That would undermine the authenticity of the simulation.
+
+---
+
+## F. Acquiring a capability does not guarantee an opportunity to exercise it
+
+The existing throwing investigations provide another useful warning.
+
+Across five recorded source-guided campaigns, three characters earned and purchased Sure Grip. Two subsequently demonstrated actual throws. None of the five campaigns completed every intended investigation requirement.
+
+One character spent 80 approach actions searching a particular location without the observer finding an eligible throw. A later visit to that same location produced one.
+
+There were also limitations in the automated observer, so these results cannot establish ordinary human encounter frequency.
+
+[Throwing acquisition and opportunity records](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/Verification/Throwing/natural-evidence.md)
+
+Nevertheless, I would want to investigate this question across the entire skill system.
+
+**How long after purchasing or discovering a capability does the player get an interesting reason to use it?**
+
+A player might acquire:
+
+- A movement ability without encountering meaningful terrain obstacles.
+- An electrical ability without encountering connected conductive surfaces.
+- A specialized weapon without encountering relevant vulnerabilities.
+- A repair skill without finding damaged objects worth restoring.
+- A crafting recipe without obtaining its ingredients for several hours.
+- A crowd-control ability while most encounters involve isolated enemies.
+
+These would need to be measured individually.
+
+One of the most exciting moments in a systemic RPG should be acquiring a capability and immediately reconsidering previously encountered situations.
+
+---
+
+# An example of what the second investigation should produce
+
+The existing Peat Works shortcut is an excellent model for this type of work.
+
+An earlier design involving a single mire pool provided no practical advantage because the neighboring gap was equally convenient.
+
+The revised layout produced a meaningful choice.
+
+| Approach | Actual actions in recorded comparison | Additional consequence |
+|---|---:|---|
+| Take the dry detour | 23 | Encountered snakes and suffered injuries |
+| Collect mire in a flask | 17 | Obtained 12 units of mire |
+| Relocate mire with a hand pump | 17 | Preserved an empty flask and moved the pool elsewhere |
+
+The wildlife outcome can vary, and the pump was supplied for the initial comparison. A subsequent investigation demonstrated ordinary acquisition and use of the pump.
+
+[Peat Works shortcut comparison](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/Verification/MachineSystems/PeatWorksMireShortcuts20261125/README.md) · [Earned pump journey](https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/Verification/MachineSystems/PeatWorksEarnedPump20261126/README.md)
+
+This is exactly the kind of refinement I would want to see throughout the game.
+
+The improvement came from understanding what made an existing interaction worth performing and adjusting the circumstances surrounding it.
+
+The player retains the freedom to ignore the entire opportunity.
+
+---
+
+# How I would structure the investigations
+
+## Investigation 1 — Causal understanding
+
+I would trace representative interactions from the player's initial decision through their complete resolution.
+
+| Stage | Required investigation |
+|---|---|
+| Before action | Can I understand the relevant properties, costs and risks? |
+| During action | Can I identify which entities and surfaces were affected? |
+| Immediate result | Can I identify the actual damage and conditions applied or consumed? |
+| Secondary result | Can I distinguish subsequent reactions from the original action? |
+| Failure | Can I determine whether my theory was wrong or circumstances prevented it? |
+| Later examination | Can I recover what happened after several more turns? |
+| Transfer | Can I use what I learned in a different situation? |
+
+I would specifically require testing cases involving resistance, immunity, partial success, overlapping statuses, multiple targets, unintended victims, interrupted reactions and lethal damage.
+
+## Investigation 2 — Opportunity and motivation
+
+I would build an assessment for individual mechanics using ordinary gameplay evidence.
+
+| Dimension | What to measure |
+|---|---|
+| Acquisition | When and how does a character naturally obtain the capability? |
+| First opportunity | How long until a plausible situation presents itself? |
+| Recurrence | How often does another useful opportunity arise? |
+| Recognition | Can a player notice it before the opportunity disappears? |
+| Preparation | How many resources, actions and prerequisites are involved? |
+| Competition | What would the player normally do instead? |
+| Payoff | What advantage, expression or interesting consequence does it provide? |
+| Persistence | Does using it influence subsequent decisions or the world? |
+| Transferability | How many genuinely different circumstances support it? |
+
+I would require a distinction between three forms of evidence.
+
+1. **Controlled demonstrations** establish that a mechanic functions correctly.
+2. **Ordinary, source-guided journeys** establish that a mechanic can realistically be acquired and used.
+3. **Unaided playtesting** establishes whether people discover, understand and value it.
+
+The existing project contains considerable evidence of the first two, with much less evidence of the third in the records I reviewed.
+
+# My recommended priorities
+
+| Priority | Investigation target | Why |
+|---|---|---|
+| 1 | Status consumption, resonance and spell outcomes | Central to the kind of discovery you described. Existing information can be communicated much better. |
+| 2 | Environmental opportunities during ordinary combat | Potentially unlocks considerable existing depth across several character builds. |
+| 3 | Competition between improvisation and basic attacks | Determines whether preparing combinations is practically worthwhile. |
+| 4 | Creature manipulation and noncombat solutions | Supports experimentation, personal expression and memorable stories. |
+| 5 | Consumables and specialized equipment | Determines which discoveries actually change what players choose to carry. |
+| 6 | Settlement production, repair, hospitality and logistics | Determines whether elaborate simulations become personally meaningful to the player. |
+| 7 | Skill acquisition and subsequent opportunities | Determines whether character development opens recognizable new possibilities. |
+
+# My honest assessment
+
+I suspect Caves of Ooo's greatest remaining design risk is that **the game rewards the player who already understands its systems considerably more effectively than it develops that understanding in the first place.**
+
+The implementation contains some genuinely exceptional interactions. The breadth of the simulation is impressive. There are also mechanics that appear to require unusually specific circumstances before an ordinary player can appreciate them.
+
+I would be willing to discover through these investigations that some mechanics need simplification, consolidation, wider applicability or even removal. I would equally welcome finding that an obscure mechanic is already valuable to a small group of players pursuing unusual personal goals.
+
+Frequency alone isn't a measure of quality. Holt's half is an excellent example of why.
+
+Ultimately, the outcome I would want from both investigations is a game where a player gradually changes their behavior because of what they have experienced.
+
+> “I'm going to carry water from now on.”
+>
+> “I should leave some meat in my pack in case I encounter another hunter.”
+>
+> “I can probably get through that workshop if I bring something conductive.”
+>
+> “I'm going to try a completely different character next time because I finally understand how this works.”
+
+Those changes in player behavior are the strongest evidence that systemic depth has become experienced depth.
+
+---
+
+*This was a read-only investigation of the non-main `codex/npc-mystery-thread` worktree at `3251a6612`, including source code, content definitions, archived screenshots and existing gameplay verification records. I made no edits and did not use Unity or Unity MCP. Findings about encounter frequency, player motivation and discoverability remain hypotheses where ordinary gameplay evidence is insufficient.*
+
+
+===== 04-Target-and-tool-design.md =====
+
+> **Historical reference only** · Codex conversation `01a29c13-e0b3-7b73-9c86-c3734acc6032`. These are the earlier investigator’s final reports from `codex/npc-mystery-thread` at `3251a66127867a6b73a1a1ffed494c15337fde77`. Steven’s current prompt governs permissions, scope and priorities. Statements about read-only investigation or Unity restrictions below describe the earlier pass. Claims, examples and suggested changes need independent checking. Repo links point at that historical revision. Local concept images are illustrative.
+
+**I'd build this around the existing Focus panel and interaction menu.** The player should be able to start with something in the world and discover what their possessions allow them to do to it.
+
+I generated six mockups using actual Caves of Ooo screenshots as references.
+
+## 1. Discovering a possibility
+
+[View the item-specific mockup](Mockups/exec-2a8b05ff-9c51-4ca7-9b89-b15ed80d2ebe.png) · [Compare the minimal alternative](Mockups/exec-47424914-04ca-4c45-9dab-bd78f5eefb75.png)
+
+I prefer the version showing **Liquid flask · Water**.
+
+Imagine inspecting a snake and noticing your water flask listed beneath it.
+
+*Wait, why is my water flask relevant to this snake?*
+
+That's exactly the thought I want the interface to provoke. The alternative showing “1 pack action” is cleaner, but considerably less interesting.
+
+## 2. Exploring the possibility
+
+[View the Drench interaction mockup](Mockups/exec-1f155ba5-974a-4aaa-b326-fbb024b189d1.png)
+
+Pressing `C` exposes the applicable carried tools alongside ordinary interactions.
+
+The selected action communicates:
+
+- What you can do.
+- Which exact item you're using, including its custom name.
+- How much it consumes.
+- How much time it costs.
+- Its immediate physical consequence.
+
+I would deliberately leave out any mention of Shattered Rime, frost weapons or possible combinations.
+
+The player gets to make those connections.
+
+## 3. Understanding the result
+
+[View the aftermath mockup](Mockups/exec-4f73ef3e-eb16-44c7-a9ea-a490de3dc298.png)
+
+The snake becomes visibly Wet. Its Focus panel explains that wetness conducts electricity. The log identifies the affected creature and the water consumed.
+
+This is where the player acquires knowledge they can use somewhere else.
+
+## 4. Choosing between applicable tools
+
+[View the burning NPC mockup](Mockups/exec-6388a411-d9c3-4626-ab5f-f193412c7369.png)
+
+This is probably my favorite example.
+
+The player encounters Kesset burning and selects **Put out fire**.
+
+| Carried tool | Cost | Consequence |
+|---|---|---|
+| Liquid flask | 1 water | Leaves Wet |
+| Fire clay | 1 clay | Adds no water |
+
+Both solve the immediate problem. Their secondary consequences differ.
+
+A knowledgeable player might deliberately preserve their clay, conserve drinking water, or avoid making Kesset vulnerable to electricity.
+
+That's a meaningful decision emerging from existing mechanics.
+
+## 5. Discovering environmental interactions
+
+[View the brine-covered ground mockup](Mockups/exec-9d9df509-0dd0-4e4b-a646-ab7f68ab27ec.png)
+
+This is how I would handle targets with considerably more possibilities.
+
+The existing interaction menu already supports many of these actions. I'd improve its organization by giving carried tools a visually distinct section, recognizable item icons, consistent verb placement and aligned resource costs.
+
+## The rules I'd establish across the entire game
+
+| Situation | Recommended behavior |
+|---|---|
+| Looking at an applicable target | Quietly surface relevant carried items |
+| One applicable tool | Show the action directly |
+| Multiple tools accomplish the same thing | Group them under one verb |
+| Multiple distinct applications | Give them individual action rows |
+| Item is temporarily unusable | Explain the restriction when investigated |
+| Action would provoke someone | Explicitly warn before commitment |
+| Player lacks the relevant item | Generally leave the possibility undisclosed |
+| Player completes an experiment | Show its immediate consequences and resource expenditure |
+
+**My strongest caution is against turning every target into a shopping list of solutions.**
+
+I wouldn't put persistent backpack icons above every creature, plant, machine and puddle. I'd reserve these cues for deliberate inspection or interaction.
+
+I'd also ensure the inventory and target menus use the same underlying interaction rules. Something that works through the inventory should generally be discoverable through its intended target.
+
+The ideal outcome is that acquiring an unfamiliar item makes the player excited to revisit familiar places, wondering what new possibilities they might discover there.
+
+That's the form of progression your philosophy describes.
+
+---
+
+All six images are ImageGen concept mockups based on archived gameplay screenshots. Their layouts and wording are proposed designs. I made no project changes, worked from the non-main worktree, and did not use Unity or Unity MCP.
+
+
+===== 05-Local-evidence-index.md =====
+
+# Local source and evidence index
+
+These 89 references appear in the earlier investigator’s published replies. Each path was present at the original revision and the Controls V2 comparison revision. When a line number is shown it belongs to the original revision. Check the current method and related tests before drawing conclusions. The path after the revision in a Git link is relative to your worktree. No network is necessary.
+
+Original revision `3251a66127867a6b73a1a1ffed494c15337fde77`
+Comparison revision `6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8`
+
+## Existing records and captures
+
+- `Docs/PREDATOR-DIVERSION-DESIGN.md#L119`
+- `Docs/Verification/AutonomousTrade/Renewal/Sill/Curing/README.md#L19`
+- `Docs/Verification/MachineSystems/AwningDrying20261201/README.md`
+- `Docs/Verification/MachineSystems/CinderholdLocalSmith20261213/README.md#L13`
+- `Docs/Verification/MachineSystems/CombatAftershock20261216/1-arc.png`
+- `Docs/Verification/MachineSystems/CombatAftershock20261216/README.md`
+- `Docs/Verification/MachineSystems/CombatProtection20261216/3-left-hit.png`
+- `Docs/Verification/MachineSystems/CombatQuench20261216/1-after.png`
+- `Docs/Verification/MachineSystems/CombatQuench20261216/README.md#L17`
+- `Docs/Verification/MachineSystems/CombatQuickThrow20261216/4-aim.png`
+- `Docs/Verification/MachineSystems/CombatQuickThrow20261216/5-after.png`
+- `Docs/Verification/MachineSystems/CombatQuickThrow20261216/README.md#L13`
+- `Docs/Verification/MachineSystems/CombatRange20261216/4-fired.png`
+- `Docs/Verification/MachineSystems/CombatReply20261216/2-history.png`
+- `Docs/Verification/MachineSystems/DrawgourdWateringComparison20261126/README.md`
+- `Docs/Verification/MachineSystems/DrenchDirection20261215/soaked.png`
+- `Docs/Verification/MachineSystems/GritFooting20261215/README.md#L17`
+- `Docs/Verification/MachineSystems/GroundFilmChoices20261215/README.md#L11`
+- `Docs/Verification/MachineSystems/GroundFilmChoices20261215/choices.png`
+- `Docs/Verification/MachineSystems/HousingDressing20261217/README.md#L15`
+- `Docs/Verification/MachineSystems/OrdinaryDiscovery20261124/README.md#L34`
+- `Docs/Verification/MachineSystems/PeatWorksEarnedPump20261126/README.md`
+- `Docs/Verification/MachineSystems/PeatWorksMireShortcuts20261125/README.md`
+- `Docs/Verification/MachineSystems/PorterGritFooting20261128/README.md#L15`
+- `Docs/Verification/MachineSystems/PorterGritStop20261129/README.md#L14`
+- `Docs/Verification/MachineSystems/SillOvenRepair20261213/README.md#L5`
+- `Docs/Verification/MachineSystems/SillOvenRepair20261213/missing-guide.png`
+- `Docs/Verification/MachineSystems/TineWeirCatchChoice20261213/README.md#L7`
+- `Docs/Verification/MachineSystems/VillageRepairNews20261214/README.md#L7`
+- `Docs/Verification/RegionalRain/README.md`
+- `Docs/Verification/SkillsEngagement/NativeReaders/1e6e8a3575564a818d590d20481539cd/03-visible-rite-preview.png`
+- `Docs/Verification/Throwing/natural-evidence.md`
+
+## Source, tests and content
+
+- `Assets/Resources/Content/Data/Documents/CodexDocuments.json#L27`
+- `Assets/Scripts/Gameplay/AI/LocalPorterLedgerPart.cs#L231`
+- `Assets/Scripts/Gameplay/AI/SpreadPredatorPart.cs#L339`
+- `Assets/Scripts/Gameplay/Combat/CombatSystem.cs`
+- `Assets/Scripts/Gameplay/Combat/CombatSystem.cs#L1305`
+- `Assets/Scripts/Gameplay/Combat/CombatSystem.cs#L351`
+- `Assets/Scripts/Gameplay/Combat/MeleeStrikeProvenance.cs`
+- `Assets/Scripts/Gameplay/Economy/MarketReceipts.cs#L5`
+- `Assets/Scripts/Gameplay/Economy/MerchantStockService.cs#L500`
+- `Assets/Scripts/Gameplay/Effects/Concrete/BleedingEffect.cs#L73`
+- `Assets/Scripts/Gameplay/Effects/Concrete/FrozenEffect.cs#L131`
+- `Assets/Scripts/Gameplay/Effects/Concrete/FrozenEffect.cs#L171`
+- `Assets/Scripts/Gameplay/Effects/Concrete/ShatterArmorEffect.cs#L42`
+- `Assets/Scripts/Gameplay/Effects/Concrete/WetEffect.cs#L39`
+- `Assets/Scripts/Gameplay/Effects/Effect.cs#L219`
+- `Assets/Scripts/Gameplay/Effects/EffectDescriber.cs#L74`
+- `Assets/Scripts/Gameplay/Effects/StatusEffectsPart.cs`
+- `Assets/Scripts/Gameplay/Events/MessageLog.cs#L109`
+- `Assets/Scripts/Gameplay/Events/MessageLog.cs#L12`
+- `Assets/Scripts/Gameplay/Farming/CropRain.cs#L10`
+- `Assets/Scripts/Gameplay/Inventory/Commands/Disposition/ThrowItemCommand.cs`
+- `Assets/Scripts/Gameplay/Inventory/Commands/Disposition/ThrowItemCommand.cs#L115`
+- `Assets/Scripts/Gameplay/Inventory/Commands/Disposition/ThrowItemCommand.cs#L205`
+- `Assets/Scripts/Gameplay/Items/EmergencyDousingActions.cs#L18`
+- `Assets/Scripts/Gameplay/Items/MaterialFieldActions.cs#L313`
+- `Assets/Scripts/Gameplay/Magic/GrimoireInk.cs#L21`
+- `Assets/Scripts/Gameplay/Magic/ResonanceSystem.cs#L176`
+- `Assets/Scripts/Gameplay/Magic/ResonanceSystem.cs#L187`
+- `Assets/Scripts/Gameplay/Magic/ResonanceSystem.cs#L229`
+- `Assets/Scripts/Gameplay/Skills/Cryomancy_RimeGrip.cs#L62`
+- `Assets/Scripts/Gameplay/Skills/Hydromancy_ConjureRain.cs#L57`
+- `Assets/Scripts/Gameplay/Skills/Hydromancy_JetBlast.cs#L79`
+- `Assets/Scripts/Gameplay/Skills/ProjectileSpellSkillBase.cs#L145`
+- `Assets/Scripts/Gameplay/Skills/PyroIgnition.cs#L50`
+- `Assets/Scripts/Gameplay/Skills/Rites_BloodletterLedger.cs#L33`
+- `Assets/Scripts/Gameplay/Skills/Rites_HangingBolt.cs#L25`
+- `Assets/Scripts/Gameplay/Skills/Rites_HangingBolt.cs#L36`
+- `Assets/Scripts/Gameplay/Skills/Rites_RenderedSteam.cs#L31`
+- `Assets/Scripts/Gameplay/Skills/Rites_ScaldingVeil.cs#L29`
+- `Assets/Scripts/Gameplay/Skills/Rites_ShatteredRime.cs#L20`
+- `Assets/Scripts/Gameplay/Skills/Rites_StormAnvil.cs#L25`
+- `Assets/Scripts/Gameplay/Skills/SpellSkillPart.cs`
+- `Assets/Scripts/Gameplay/Storylets/GuidedLesson.cs#L26`
+- `Assets/Scripts/Gameplay/World/DestructionSystem.cs`
+- `Assets/Scripts/Gameplay/World/Map/TileReactionSystem.cs#L352`
+- `Assets/Scripts/Gameplay/World/Map/TileReactionSystem.cs#L376`
+- `Assets/Scripts/Gameplay/World/Map/ZoneTileStateSystem.cs#L134`
+- `Assets/Scripts/Presentation/Input/InputHandler.LogHistory.cs`
+- `Assets/Scripts/Presentation/Input/InputHandler.LogHistory.cs#L14`
+- `Assets/Scripts/Presentation/Rendering/RegionalRain.cs#L184`
+- `Assets/Scripts/Presentation/Rendering/RitePreviewBuilder.cs#L33`
+- `Assets/Scripts/Presentation/Rendering/SidebarStateBuilder.cs#L466`
+- `Assets/Scripts/Presentation/Rendering/WorldLogHistoryModel.cs`
+- `Assets/Scripts/Presentation/Rendering/WorldLogHistoryModel.cs#L44`
+- `Assets/Scripts/Presentation/UI/DeathScreenController.cs#L48`
+- `Assets/Tests/EditMode/Gameplay/Economy/TradeFoundingTests.Curing.cs#L226`
+- `Assets/Tests/EditMode/Gameplay/Magic/RiteTests.cs#L221`
+
+
+===== 06-Combat-design-and-mockups.md =====
+
+> **Historical reference only** · Codex conversation `01a29c13-e0b3-7b73-9c86-c3734acc6032`. These are the earlier investigator’s final reports from `codex/npc-mystery-thread` at `3251a66127867a6b73a1a1ffed494c15337fde77`. Steven’s current prompt governs permissions, scope and priorities. Statements about read-only investigation or Unity restrictions below describe the earlier pass. Claims, examples and suggested changes need independent checking. Repo links point at that historical revision. Local concept images are illustrative.
+
+> These visual references include early alternatives. Steven selected the combined direction in the last section. The later corrections appear in `07-Combat-reviews.md`.
+
+I created six ImageGen mockups using archived Caves of Ooo screenshots. I wanted to preserve the game's existing visual identity while making the relationships between actions and consequences much easier to understand.
+
+My overarching recommendation is **show the immediate consequence in the world, explain its cause in the sidebar, and make deeper information available through inspection.**
+
+## 1. Understanding what a spell will consume
+
+[Open full-resolution mockup](Mockups/exec-6cd4b2dc-a338-423d-b2be-d81779903b25.png)
+
+While aiming Shattered Rime, the player can see:
+
+- The target's existing conditions.
+- Which conditions the spell will consume.
+- The resulting resonance multiplier.
+- The consequence of ending Frozen.
+- The ink expenditure.
+
+I would deliberately avoid suggesting how to acquire those conditions. Discovering that water and a frost-tempered weapon can establish this combination belongs to the player.
+
+## 2. Understanding what actually happened
+
+[Open full-resolution mockup](Mockups/exec-30e2a0c7-21ca-4a04-8b2e-91ea982aa290.png)
+
+This recreates the important outcome from your diving bird example.
+
+The player immediately understands that their experiment worked, both conditions were consumed, the resonance reached ×3.5, and the bird survived with two HP.
+
+**“Free to act” is particularly important.** The player sacrificed the protection afforded by Frozen in exchange for damage.
+
+An ineffective armor penalty would remain available in expanded details.
+
+## 3. Separating direct damage from subsequent effects
+
+[Open full-resolution mockup](Mockups/exec-a8534d3d-7fa1-4f1a-a5cb-c252c6bbd19a.png)
+
+This is how I would redesign the expanded World Log.
+
+Selecting an event reveals its related consequences, even when other creatures acted between them.
+
+The actual Arc Bolt encounter becomes understandable at a glance.
+
+| Event | Consequence |
+|---|---|
+| Arc Bolt | 5 damage and Calm breaks |
+| Electrical shock | 2 additional damage |
+| Stun | Enemy loses its action |
+
+This allows the player to understand why a creature lost seven HP and why waiting might be a reasonable tactical decision.
+
+## 4. Understanding unintended environmental consequences
+
+[Open full-resolution mockup](Mockups/exec-8a452100-a04e-4b34-9ded-20f0bb3e0f95.png)
+
+This is probably my favorite example.
+
+The traveler extinguishes themselves in a puddle. Hot steam rises and injures Kesset.
+
+The visual effect communicates the physical relationship. The connected log entries explain the sequence.
+
+The player might subsequently think:
+
+*Next time I'm burning near someone, perhaps I should use my flask instead.*
+
+That is knowledge becoming progression.
+
+## 5. Making failed experiments educational
+
+[Open full-resolution mockup](Mockups/exec-68b76be4-6ced-4823-b29c-c940ffb437ea.png)
+
+The traveler attempts to wash away bog mire with insufficient water.
+
+The comparison makes the failure understandable. The player can reasonably hypothesize that a larger quantity of water might succeed.
+
+I would reserve the quantitative comparison for inspection or expanded feedback. Ordinary gameplay could simply display:
+
+> Too little water to wash off the mire.
+
+That preserves the player's ability to experiment with quantities independently.
+
+## 6. Tracing an environmental reaction
+
+[Open full-resolution mockup](Mockups/exec-a62cee4e-4afa-43f9-86b9-2a09cfbed259.png)
+
+This represents an optional inspection of the most recent electrical reaction.
+
+The player can trace the discharge from spark-root, through water, into a metal grate and finally into the creature standing on it.
+
+The distinction between **what happened** and **what remains dangerous** is essential. The water no longer carries a charge, while the snake remains electrified.
+
+I would love to see this concept extended to spreading fire, gas, explosions, freezing, collapsing structures and cascading traps.
+
+---
+
+## What I would actually implement
+
+I would establish three consistent levels of feedback throughout the game.
+
+| Level | Information | Visibility |
+|---|---|---|
+| **World** | Damage numbers, shattering ice, steam, electrical propagation, visible condition changes | Immediate and temporary |
+| **Sidebar** | Significant causes, consumed conditions, costs and unexpected consequences | Contextual |
+| **Inspection** | Reaction history, calculations, resisted effects, material paths and reasons for failure | On demand |
+
+My strongest recommendation is the connection between these three levels. The same icons, terminology and colors should follow a condition from its initial application through its eventual consumption or removal.
+
+I would start with mockups **1, 2 and 4**. They directly address some of the most valuable discoveries the existing simulation already supports.
+
+All six are conceptual ImageGen edits. The Shattered Rime scene uses your reported combat outcome, and the electrical route illustrates a hypothetical encounter using existing mechanics. I made no project changes, stayed on the non-main worktree, and did not use Unity or Unity MCP.
+
+---
+
+I think a dedicated combat history could make a substantial difference to how much of the game's depth players actually experience.
+
+After investigating melee, weapon effects, spell resolution, throwing, damage mitigation and the existing history system, my strongest recommendation is **show the last three combat interactions, with each interaction containing its immediate consequences.**
+
+A single sword swing might generate six messages internally. The player should experience that as one understandable event.
+
+## The five mockups
+
+### 1. Integrated combat sidebar — my preferred default
+
+[Open full-resolution mockup](<Mockups/exec-264b3700-e90f-4587-b660-a220554fae69.png>)
+
+![Integrated combat sidebar](<Mockups/exec-264b3700-e90f-4587-b660-a220554fae69.png>)
+
+This is the least disruptive evolution of the existing interface.
+
+- Three recent interactions.
+- Natural-language descriptions.
+- Recognizable weapon icons.
+- Clearly emphasized health changes.
+- Separate Combat and World tabs.
+- Scrollable history and optional inspection.
+
+I particularly like how ordinary melee becomes readable here. The scrabbler's dagger connects, its claw misses, and the player understands exactly what happened during that attack.
+
+**Weakness:** Complex interactions could quickly exhaust the available vertical space.
+
+### 2. Horizontal combat ledger
+
+[Open full-resolution mockup](<Mockups/exec-0ee4f397-aad2-46ef-8240-a10c24bddbff.png>)
+
+![Horizontal combat ledger](<Mockups/exec-0ee4f397-aad2-46ef-8240-a10c24bddbff.png>)
+
+Every interaction follows a predictable structure.
+
+**Actor → Action → Target → Outcome**
+
+This accommodates ordinary melee, throwing, offensive spells, misses, armor and healing equally well.
+
+It's exceptionally easy to scan. An experienced player could quickly evaluate whether their equipment and tactics are working.
+
+**Weakness:** It sacrifices considerable map space, competes with the ability hotbar and feels somewhat clinical. I would be reluctant to make this the default.
+
+### 3. Connected combat interactions — my favorite for systemic discovery
+
+[Open full-resolution mockup](<Mockups/exec-baa0f1d2-ad9c-40a1-b7be-5769af18de08.png>)
+
+![Connected combat interactions](<Mockups/exec-baa0f1d2-ad9c-40a1-b7be-5769af18de08.png>)
+
+This is based on an actual recorded encounter where the player attacked one snake and an automatic Rejoinder killed another.
+
+The visual hierarchy communicates relationships.
+
+- The dagger hit caused damage and bleeding.
+- The other snake missed.
+- That miss triggered Rejoinder.
+- Rejoinder killed it.
+
+The player can discover what their passive abilities actually accomplish simply by watching combat.
+
+This structure would also accommodate weapon coatings, critical hits, additional hands, consumed statuses, elemental reactions and triggered equipment effects.
+
+**Weakness:** Displaying this much information for every ordinary attack would become exhausting. I would reserve the branching structure for interactions that genuinely need it.
+
+### 4. Inspectable combat history — my preferred expanded view
+
+[Open full-resolution mockup](<Mockups/exec-d3a7a952-c1dd-4702-9123-37737ae178a4.png>)
+
+![Inspectable combat history](<Mockups/exec-d3a7a952-c1dd-4702-9123-37737ae178a4.png>)
+
+This might be the most valuable addition of the five.
+
+The example comes from a genuine recorded experiment involving a thrown healing tonic.
+
+The player had 18 HP. Two hostile snakes were nearby. The tonic shattered and reached all three creatures.
+
+| Recipient | Actual result |
+|---|---:|
+| Player | +15 HP |
+| Southern snake | +10 HP |
+| Southeastern snake | Already at full health |
+
+One tonic remained.
+
+That is a fascinating tactical discovery. The player has just learned that healing splashes can benefit enemies, that positioning matters, and that a full-health target can still serve as the impact point.
+
+The interface communicates the consequences while leaving the player to invent future applications.
+
+**This is extremely aligned with your design philosophy.**
+
+### 5. Large-text combat reader
+
+[Open full-resolution mockup](<Mockups/exec-dfa71a68-acad-4dc3-9841-80f638f1defc.png>)
+
+![Large-text combat reader](<Mockups/exec-dfa71a68-acad-4dc3-9841-80f638f1defc.png>)
+
+This also uses a genuine recorded encounter.
+
+Arc Bolt dealt five damage. The snake subsequently lost another two HP to electric shock and lost its opportunity to act because it was stunned.
+
+The distinction between when those consequences occurred is important.
+
+A player who understands this might decide to wait, retreat, attack another enemy or conserve an ability.
+
+I'd offer this as an accessibility option, with adjustable typography and an optional focus on an individual combatant.
+
+---
+
+## What I found in the existing game
+
+I located several archived screenshots showing the current logging experience.
+
+| Existing screenshot | What it demonstrates |
+|---|---|
+| [Ordinary melee](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/Verification/MachineSystems/CombatProtection20261216/3-left-hit.png>) | Multiple weapons, body locations, equipment changes and misses competing for space. |
+| [Dagger and Rejoinder](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/Verification/MachineSystems/CombatReply20261216/2-history.png>) | Two identical enemies, passive activation, bleeding, death and reputation changes. |
+| [Thrown healing tonic](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/Verification/MachineSystems/CombatQuickThrow20261216/5-after.png>) | Multiple recipients and healing outcomes interspersed with targeting prompts. |
+| [Ordinary Arc Bolt](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/Verification/MachineSystems/CombatRange20261216/4-fired.png>) | A straightforward spell kill surrounded by cancellations, saves and reputation messages. |
+| [Expanded world history](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Docs/Verification/MachineSystems/CombatAftershock20261216/1-arc.png>) | Direct spell damage, delayed damage, stun and unrelated NPC activity sharing a chronological log. |
+
+The central problem is that **the game frequently possesses the information necessary to explain combat, but the player has to reconstruct the relationships themselves.**
+
+The current sidebar pulls from 30 recent messages. The expanded world history already supports older entries, scrolling and saved history through `F2`.
+
+There is also substantial underlying support for a better presentation.
+
+- Melee distinguishes misses, full parries, armor stopping penetration and successful hits.
+- Weapon classes and individual weapons can independently produce additional effects.
+- Melee already tracks relationships between initiating attacks, additional strikes and reactive counters.
+- Spell results contain individual targets, damage, resistance, death and consumed marks.
+- Throwing distinguishes impact, payload effects, penetration and item landing.
+
+The existing saved message history primarily stores text, tick and serial number. A reliable combat history would benefit from retaining structured combat outcomes alongside that text.
+
+## What every interaction should communicate
+
+I would establish the following information hierarchy.
+
+| Interaction | Immediately visible | Available through inspection |
+|---|---|---|
+| Melee | Weapon, target, damage | Hand, body location, penetration, additional strikes |
+| Miss | Who missed whom | Relevant accuracy and avoidance factors |
+| Armor | Armor prevented damage | Location and applicable protection |
+| Parry | Attack parried | Defending weapon and triggered responses |
+| Critical hit | Critical damage | Contribution of the critical hit |
+| Spell | Spell, target, actual result | Resistance, effects, cooldown and cost |
+| Throw | Item, impact, result | Landing location, recoverability, splash recipients |
+| Passive ability | Trigger and consequence | Originating skill or equipment |
+| Status effect | Applied, consumed or expired | Source, duration and actual contribution |
+| Delayed damage | Damage and responsible effect | Original source and timing |
+| Healing | Actual HP restored | Recipients, excess healing and resources consumed |
+
+The distinction between different failures deserves particular attention.
+
+A player seeing **0 damage** learns very little. A player seeing **Armor stopped your dagger** has acquired information that could change their next action.
+
+## What I would actually build
+
+I would combine **#1, #3 and #4** into a single cohesive system.
+
+### During ordinary gameplay
+
+- Show the previous three complete combat interactions.
+- Keep the newest interaction at the bottom.
+- Use concise sentences and recognizable icons.
+- Group immediate consequences beneath their initiating action.
+- Keep saves, reputation, inventory changes and targeting prompts in the World log.
+
+### When something interesting happens
+
+Allow the interaction to expand naturally.
+
+> **Your frost-tempered blade hits the diving bird.**
+> −6 HP
+> ↳ Frozen applied.
+>
+> **You cast Shattered Rime.**
+> −22 HP · 2 HP remaining
+> ↳ Wet and Frozen consumed.
+> ↳ Resonance ×2 → ×3.5
+
+The important relationships become visible without explaining how the player ought to exploit them.
+
+### When the player wants to investigate
+
+- Scroll upward through all previous combat interactions.
+- Preserve the reading position when new events occur.
+- Show how many newer interactions are available.
+- Select any interaction to inspect its details.
+- Return to the latest interaction with one input.
+- Support mouse, keyboard and controller navigation without spending a turn.
+- Preserve historical information through saving and loading.
+- Respect visibility boundaries, including unidentified attackers.
+
+I would also make icons supplementary to text, allow adjustable font sizes and ensure that color is never the sole indicator of an outcome.
+
+## My honest assessment
+
+I would prioritize this fairly highly.
+
+Caves of Ooo has enough interacting combat systems that improving their communication could make the game feel substantially deeper without introducing another weapon, spell or status effect.
+
+The long-term value is particularly compelling. Every battle becomes an opportunity for players to accumulate knowledge about equipment, creatures, abilities and the rules of the world.
+
+**The combat history should become a place where players can investigate their own discoveries.**
+
+---
+
+All five designs are ImageGen concepts based on archived game screenshots. Some illustrative interactions and proposed controls were introduced to demonstrate the layouts. I investigated the source and archived gameplay evidence without running the game. Everything remained read-only on `codex/npc-mystery-thread`, outside `main`. No project files were changed, and neither Unity nor Unity MCP was used.
+
+---
+
+I generated six mockups using archived game screenshots, all following the same combined design.
+
+- **Three recent combat interactions** in the sidebar.
+- **Indented consequences** connecting attacks, effects and reactions.
+- **Expandable combat history** that preserves the selected interaction and keeps the battlefield visible.
+
+## During ordinary gameplay
+
+### 1. Melee, misses and afflictions
+
+![Melee combat](<Mockups/exec-eedd6643-526c-4da0-a5cf-5647d0003157.png>)
+
+The hound's bite communicates where it landed, how much health was lost and why the player is now confused. Ordinary misses remain compact.
+
+### 2. Throwing, melee abilities and NPC combat
+
+![Mixed combat](<Mockups/exec-4eb654ae-de0e-4ac5-b0e1-2726fecdb13f.png>)
+
+This is a particularly interesting actual encounter. The player throws dried meat, uses Lunge, and witnesses a cindercaller setting a magpie on fire.
+
+The player can learn from interactions between other creatures, too.
+
+### 3. Spellcasting, environmental reactions and passive abilities
+
+![Undertow combat](<Mockups/exec-4fe0afa3-41ac-471a-b45b-7738de9c344d.png>)
+
+This is where the combined design starts earning its keep.
+
+- Undertow pulls the eastern snake onto a frost trap.
+- The northern snake misses, triggering Rejoinder.
+- The eastern snake loses its turn because it is frozen.
+
+Three interactions communicate an entire sequence of systemic events.
+
+## When the player wants to investigate
+
+### 4. Expanding the previous Undertow interaction
+
+![Undertow expanded history](<Mockups/exec-ac9990bf-2549-416c-bd17-1af6cbb58692.png>)
+
+**This is my preferred implementation direction.**
+
+The player selects the earlier interaction. The sidebar retains its position, the selected entry becomes highlighted, and a contextual history panel opens beneath the battlefield.
+
+The additional information explains the displacement, what triggered the trap, whether the trap was consumed and what happened to the water.
+
+The player can reconstruct the experiment without losing sight of the encounter.
+
+### 5. Scrolling back to investigate a thrown item
+
+![Thrown flask history](<Mockups/exec-b1e862a4-f2fe-406c-b598-9a6fe91b1a6a.png>)
+
+This example is also based on an actual recorded encounter.
+
+The flask dealt one damage, landed beneath the snake, remained intact and retained its water.
+
+That information creates a new decision. Is recovering the flask worth the danger of approaching the snake?
+
+The **3 newer** indicator lets the player know they are reviewing an earlier interaction.
+
+### 6. Shattered Rime and consumed statuses
+
+![Shattered Rime history](<Mockups/exec-da1c6517-c43b-4c50-aee4-37d4f4096adc.png>)
+
+I recreated the interaction from your design philosophy using an archived sky-sari screenshot. The combat results come from your account of the encounter.
+
+This is arguably the most important example.
+
+The player can investigate:
+
+- Which effects were consumed.
+- Where each effect came from.
+- How those effects influenced resonance.
+- How much damage the resulting spell inflicted.
+
+The history becomes a record of the player's own discovery.
+
+## My assessment
+
+I would pursue this direction. The distinction between ordinary gameplay and deliberate investigation works particularly well.
+
+There are three refinements I would make.
+
+**1. Keep ordinary interactions extremely compact.** Reserve branching for additional consequences. An uneventful sword strike could occupy two lines.
+
+**2. Name consumed statuses immediately.** In mockup six, I would replace “2 marks consumed” with “Wet + Frozen consumed.” The expanded history can explain their origins and contribution.
+
+**3. Preserve historical context.** Selecting an earlier interaction should display the conditions, equipment, positions and health values at the moment it occurred. The player should be able to revisit an experiment after leaving the region.
+
+The biggest opportunity here is that the combat history could quietly double as a learning system. Every unusual interaction leaves behind evidence that the player can investigate at their own discretion.
+
+All six are ImageGen concepts. No project files were modified. I stayed on `codex/npc-mystery-thread`, off `main`, and used neither Unity nor Unity MCP.
+
+
+===== 07-Combat-reviews.md =====
+
+> **Historical reference only** · Codex conversation `01a29c13-e0b3-7b73-9c86-c3734acc6032`. These are the earlier investigator’s final reports from `codex/npc-mystery-thread` at `3251a66127867a6b73a1a1ffed494c15337fde77`. Steven’s current prompt governs permissions, scope and priorities. Statements about read-only investigation or Unity restrictions below describe the earlier pass. Claims, examples and suggested changes need independent checking. Repo links point at that historical revision. Local concept images are illustrative.
+
+> The second review supersedes conflicting details in the first. Both refine the original plan. Use this only if pursuing combat work.
+
+I reviewed the combat history plan against the actual game code on `codex/npc-mystery-thread`. **There is no separate combat history implementation in that worktree yet.** The previous work was an implementation plan.
+
+I found several issues worth correcting before implementation. Two could produce actively misleading combat feedback, which would undermine your core design philosophy.
+
+I've revised the recommendations below while preserving your read-only restriction.
+
+## 1. Correct the underlying combat history architecture
+
+| Priority | Finding | Correction |
+|---|---|---|
+| Critical | Counterattacks can resolve before the original attack finishes. | Establish the original attack's history entry before resolving reactions. Attach counters beneath it. |
+| Critical | Resonance previews identify consumed statuses before confirming their removal. | Record successful status removals independently from predicted consumption. |
+| Critical | Environmental reactions can resolve across an entire zone following an ability. | Attribute reactions through actual environmental changes and propagation. Avoid assigning unrelated reactions to the caster. |
+| High | Damage can pass through multiple reporting systems. | Record committed HP loss once. Treat damage calculations and visual effects as supplementary information. |
+| High | Thrown items can commit to launch before impact and landing resolve. | Track launch, impact, payload and final item disposition separately within the same interaction. |
+| High | Historical information could reveal concealed enemies or previously unknown properties. | Capture only information observable when the interaction occurred. |
+| High | Save versions currently distinguish ordinary and raised worlds. | Introduce explicit save-format capabilities and retain compatibility with both existing formats. |
+
+Relevant implementation locations include [CombatSystem.cs](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Combat/CombatSystem.cs#L351>), [ResonanceSystem.cs](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Magic/ResonanceSystem.cs#L229>), [ZoneTileStateSystem.cs](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/World/Map/ZoneTileStateSystem.cs#L134>) and [ThrowItemCommand.cs](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Inventory/Commands/Disposition/ThrowItemCommand.cs#L115>).
+
+## 2. Correct what the player actually sees
+
+I'd retain the visual direction of the mockups, with the following changes.
+
+### Ordinary combat stays ordinary
+
+A straightforward attack should remain extremely easy to read.
+
+```text
+You hit the cave rat.
+  Iron sword         -6 HP
+```
+
+A reaction warrants additional information.
+
+```text
+The swordsman parries you.
+  Riposte            -4 HP
+```
+
+A failed spell deserves an explanation even when nothing takes damage.
+
+```text
+Your Arc Bolt hits a wall.
+  Cooldown          7 turns
+```
+
+The existing [projectile spell implementation](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Skills/ProjectileSpellSkillBase.cs#L145>) distinguishes intercepted projectiles from harmlessly dissipating ones. Preserve that distinction.
+
+### Status consumption must explain its benefit
+
+The previous design was too oriented toward Shattered Rime.
+
+Hanging Bolt, for example, spends marks on paralysis while retaining flat base damage. A universal resonance damage multiplier would communicate the wrong lesson.
+
+Each spell should report its specific payoff.
+
+```text
+Shattered Rime
+  Wet + Frozen consumed
+  Resonance          x3.5
+```
+
+```text
+Hanging Bolt
+  Wet + Frozen consumed
+  Paralysis applied
+```
+
+The second example is illustrative. The displayed marks and duration must come from the actual resolution.
+
+See [Rites_HangingBolt.cs](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Skills/Rites_HangingBolt.cs#L25>).
+
+### Demote consequences that made no practical difference
+
+The existing [ShatterArmorEffect](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Effects/Concrete/ShatterArmorEffect.cs#L42>) already accounts for targets with zero armor.
+
+The compact history should omit ineffective armor reduction. The expanded interaction should retain it.
+
+```text
+Armor penalty applied for 4 turns.
+Target already had 0 armor.
+```
+
+That distinction matters. A status can successfully apply without producing an immediate benefit.
+
+## 3. Correct the history interface
+
+I would make five additional changes to the mockup specification.
+
+- **Preserve the three-interaction limit.** Count complete actions, including their immediate consequences. A multi-hit attack should never consume the entire sidebar.
+- **Keep selection stable.** New combat must preserve the interaction currently being inspected. Display the number of newer interactions and provide a return-to-latest control.
+- **Respect manually selected tabs.** Combat should never forcibly replace World history while the player is reading it.
+- **Preserve existing controls.** Keep `=` and `-` for sidebar scrolling and F2 for expanded history. Reserve directional navigation for the focused history interface.
+- **Support postmortem inspection.** Give the death screen its own read-only history access. The existing history opener requires a living player's input turn.
+
+The existing [WorldLogHistoryModel](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Presentation/Rendering/WorldLogHistoryModel.cs#L44>) and [InputHandler.LogHistory](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Presentation/Input/InputHandler.LogHistory.cs#L14>) are useful foundations, although both need adaptation.
+
+I also confirmed that the current HUD font cannot reliably display several symbols used in the mockups. Add explicit glyph support or use tested ASCII equivalents.
+
+## 4. Revised implementation order
+
+I would change the previous implementation sequence.
+
+| Phase | Deliverable |
+|---|---|
+| 1 | Structured interaction records, causal relationships, visibility rules and save/load round-trip |
+| 2 | Ordinary melee, misses, armor stops, counters, multiple weapons and death |
+| 3 | Compact three-interaction sidebar, scrolling and expanded inspection |
+| 4 | Conventional spells, projectile failures, throwing and item disposition |
+| 5 | Status application, consumption, resistance, expiration and delayed damage |
+| 6 | Environmental propagation and chained reactions |
+| 7 | Accessibility, controller support, postmortem review and performance validation |
+
+I would move save compatibility into the first phase. Discovering late that historical records depend on entities or effects that no longer exist would necessitate substantial rework.
+
+## 5. Required acceptance tests
+
+Before considering this feature complete, I would require these scenarios to pass.
+
+| Scenario | Expected history |
+|---|---|
+| Miss followed by Rejoinder | One interaction containing the miss and counterattack |
+| Dual-wield attack | One interaction with individually inspectable strikes |
+| Attack dealing 20 damage to a creature with 3 HP | 3 HP actually lost, with calculated damage available in detail |
+| Spell intercepted by a wall | Obstruction and committed cost explained |
+| Thrown weapon stopped by armor | Target, armor outcome and recoverable landing location |
+| Wet and Frozen consumed by Rime | Both statuses named and actual damage recorded |
+| Armor penalty against zero armor | No misleading armor reduction |
+| Bleeding kills an enemy later | Separate death interaction linked to the original wound |
+| Lightning propagates through water | Understandable causal chain without duplicate damage |
+| Hidden enemy attacks | No concealed identity or equipment revealed |
+| Save, travel, reload and inspect | Original combat information remains accurate |
+| Player dies | Killing interaction remains accessible |
+| Two identical consecutive attacks | Two independently inspectable interactions |
+
+## My overall assessment
+
+The biggest remaining design risk is **allowing the combat history to become a human-readable debugging console**.
+
+The compact history should answer three questions immediately.
+
+- What happened?
+- Who did it to whom?
+- What materially changed?
+
+The expanded history should answer why.
+
+That separation is essential to preserving the discovery experience you described. Players should be able to understand a surprising outcome without being expected to study the simulation after every sword swing.
+
+**Verification status:** Static source review completed on the non-`main` worktree. No files were changed, no Unity or Unity MCP was used, and no runtime tests were executed. These corrections supersede the corresponding recommendations in my previous implementation plan.
+
+---
+
+# Combat history — second review
+
+This pass uncovered several more significant issues. I concentrated on situations where the history could be technically accurate about individual events while communicating the wrong lesson about how the game works.
+
+**I would keep the visual design. I would revise the underlying architecture and the rules determining what deserves immediate attention.**
+
+## 1. Combat and World history could contradict each other
+
+**Severity — Critical**
+
+Consider your original Shattered Rime discovery.
+
+The proposed Combat history might correctly show:
+
+```text
+Shattered Rime
+  Wet + Frozen consumed
+  Resonance          x3.5
+  Damage            22 HP
+```
+
+Meanwhile, the existing World log could report:
+
+```text
+The diving bird has dried off.
+The diving bird thaws.
+```
+
+This is an actual consequence of the current removal hooks in [WetEffect.cs](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Effects/Concrete/WetEffect.cs#L39>) and [FrozenEffect.cs](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Effects/Concrete/FrozenEffect.cs#L171>).
+
+The previous plan underestimated how much existing feedback needs integration.
+
+**Correction:** Both histories should derive their explanations from the same confirmed outcomes. The existing effect removal system already supports replacing generic removal messages with action-specific explanations.
+
+Preserve natural drying and thawing messages when those processes genuinely occur.
+
+## 2. Comparing conditions before and after an attack is insufficient
+
+**Severity — Critical**
+
+Storm Anvil provides an excellent counterexample.
+
+A susceptible creature carrying Wet and Electrified can experience the following sequence:
+
+1. Wet is consumed.
+2. Electrified is consumed.
+3. Damage is inflicted.
+4. Wet's resonance payoff applies Electrified again.
+5. The other resonance payoff applies Stunned.
+
+A comparison of starting and ending conditions would suggest Electrified was never consumed.
+
+The player deserves to understand this distinction.
+
+```text
+STORM ANVIL
+
+  Consumed
+    Wet
+    Electrified
+
+  Consequences
+    Wet → Electrified
+    Electrified → Stunned
+```
+
+The inspected interaction should also retain the damage and confirmed durations.
+
+This interaction already exists in [Rites_StormAnvil.cs](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Skills/Rites_StormAnvil.cs#L25>).
+
+**Correction:** Preserve the ordered sequence of confirmed changes, including consumption and subsequent reapplication of the same condition.
+
+This is exactly the kind of systemic depth your combat history should help players discover.
+
+## 3. Zero damage can still represent a successful attack
+
+**Severity — High**
+
+I found several existing mechanics that challenge conventional combat-log assumptions.
+
+| Interaction | What actually matters |
+|---|---|
+| Coated sling ball stopped by armor | The coating can still transfer. |
+| Healing tonic splashes a healthy creature | Contact occurred, but no health was restored. |
+| Hanging Bolt against an unmarked creature | Base damage can still occur without paralysis. |
+| Bloodletter's Ledger against a dying enemy | The caster can still receive healing. |
+| Axe strike inflicting one damage | Decapitation can independently kill the target. |
+
+The sling ball is particularly interesting. [ThrowItemCommand.cs](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Inventory/Commands/Disposition/ThrowItemCommand.cs#L205>) spends its coating after accuracy succeeds and before penetration is resolved.
+
+A potential history entry, assuming successful oil application, would be:
+
+```text
+You hit the iron guard.
+  Armor stopped the impact.
+  Oil coating applied.
+```
+
+That teaches the player something genuinely useful. They might subsequently carry coated ammunition specifically for heavily armored opponents.
+
+**Correction:** Track contact, penetration, damage, status application, resource expenditure and death independently.
+
+## 4. Some existing feedback is already misleading
+
+These deserve correction alongside the combat history work.
+
+| Existing mechanic | Problem | Required behavior |
+|---|---|---|
+| Bloodletter's Ledger | Reports calculated healing even when health is nearly full. | Report actual HP restored. |
+| Hanging Bolt | Can announce paralysis after lethal damage prevents its application. | Confirm paralysis before reporting it. |
+| Arc Bolt | Its seven-turn base cooldown can be reduced through magical practice. | Record committed cooldown. |
+| Shattered Rime | Its current summary counts actual targets, potentially including unseen creatures. | Restrict disclosed information to observable outcomes. |
+| Thrown tonics | Counts successful payload dispatches, including creatures receiving no healing. | Distinguish recipients from beneficiaries. |
+
+The clearest example is [Bloodletter's Ledger](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Skills/Rites_BloodletterLedger.cs#L33>).
+
+With two marks consumed and one HP missing, the current calculation produces eight potential healing and one actual healing. Its existing message reports eight.
+
+The new history must resolve these discrepancies consistently across both tabs.
+
+## 5. Delayed consequences need multiple sources
+
+The previous plan proposed retaining the origin of each status. That remains useful, but a single origin is insufficient.
+
+Consider bleeding.
+
+- A swordsman causes bleeding.
+- An axeman worsens the existing wound.
+- A third attacker applies a weaker bleeding effect that changes nothing.
+- The victim subsequently dies from bleeding.
+
+The existing [BleedingEffect](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Effects/Concrete/BleedingEffect.cs#L73>) can independently increase damage and recovery difficulty while retaining its original damage source.
+
+The expanded history should distinguish:
+
+```text
+BLEEDING                 -5 HP
+
+  Inflicted by swordsman
+  Worsened by axeman
+  Fatal blood loss
+```
+
+Only include information the player witnessed.
+
+**Correction:** Preserve the original application, meaningful subsequent modifications and authoritative kill attribution separately. Ignore ineffective reapplications unless they explain an attempted player action.
+
+## 6. The three-interaction design needs stricter presentation rules
+
+I still support three recent interactions. However, I would explicitly budget the available space.
+
+| Interaction | Compact presentation |
+|---|---|
+| Ordinary hit | 1–2 lines |
+| Miss or dodge | 1 line |
+| Armor stops attack | 1–2 lines |
+| Attack with consequential status | 2–3 lines |
+| Counterattack | 2–3 lines |
+| Complex spell | 3 lines, expandable |
+| Large environmental chain | Summary with expandable consequences |
+
+A complex spell should never push every previous interaction offscreen simply because it affected several creatures.
+
+### Proposed information priority
+
+1. Death, incapacitation and immediate danger.
+2. Actual health changes.
+3. Consequential status changes and consumption.
+4. Significant environmental changes.
+5. Resource expenditure.
+6. Calculation details and secondary modifiers.
+
+The expanded history retains everything relevant.
+
+I would also allow the most recent interaction to temporarily occupy additional space when something particularly consequential happens.
+
+## 7. The existing sidebar cannot directly support the proposed scrolling
+
+The current [SidebarStateBuilder](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Presentation/Rendering/SidebarStateBuilder.cs#L466>) retrieves recent World messages and consolidates repeated messages.
+
+That creates problems for a combat history where two identical attacks must remain independently inspectable.
+
+The implementation should provide:
+
+- A complete chronological combat history.
+- A movable window displaying three recent interactions.
+- Scrolling by interaction.
+- Independent World and Combat scroll positions.
+- Stable selection when new events arrive.
+- A clear return-to-latest control accessible with mouse, keyboard and controller.
+
+Both existing history rendering paths need support, including the Ledger interface used during normal gameplay.
+
+## 8. Death could accidentally hide essential controls
+
+**Severity — High**
+
+This is a more serious accessibility concern than I initially realized.
+
+The current [DeathScreenController](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Presentation/UI/DeathScreenController.cs#L48>) communicates loading and restarting instructions through ordinary log messages.
+
+A player viewing Combat history or scrolling through earlier interactions could miss those instructions entirely.
+
+I recommend an independent death prompt.
+
+```text
+           YOU HAVE DIED
+
+      [F2] Review combat
+      [L]  Load last save
+      [R]  Restart
+```
+
+While reviewing combat, suppress load and restart inputs until the reader closes.
+
+Being able to understand precisely how you died is particularly valuable in a game where knowledge carries across characters.
+
+---
+
+## 9. Additional mandatory acceptance scenarios
+
+I would add these to the previous test plan.
+
+| Scenario | Expected result |
+|---|---|
+| Storm Anvil consumes and reapplies Electrified | Both events preserved in order. |
+| Armored target struck by coated ammunition | Successful coating remains visible despite zero damage. |
+| Healing splash hits wounded and healthy creatures | Actual healing recorded individually. |
+| Multiple attackers worsen bleeding | Origin and subsequent changes remain distinguishable. |
+| One-damage decapitation | One damage and the actual fatal cause recorded. |
+| Measured Throw interrupted after preparation | Preparation cost retained, no fictitious launch or landing. |
+| Hidden creature intercepts a spell | Neither history reveals its identity. |
+| Bloodletter restores one of eight possible HP | Both histories report one HP restored. |
+| Magical practice reduces cooldown | Historical cooldown reflects the original committed value. |
+| Death while inspecting older history | Recovery controls remain accessible. |
+| Hundreds of intervening World messages | Earlier combat remains retrievable. |
+
+## My revised recommendation
+
+The previous implementation plan should introduce a shared representation of resolved combat outcomes before constructing either history presentation.
+
+The most important principle I would add is:
+
+> **Every combat interaction should preserve the distinction between what was attempted, what succeeded, what changed and what subsequently resulted from that change.**
+
+That distinction enables the player to discover that armor stopped their projectile while its coating still worked, that a spell consumed a condition and immediately restored it, or that an earlier injury ultimately decided a fight.
+
+Those are precisely the discoveries that make familiarity with the simulation valuable.
+
+**Review status:** Completed against `codex/npc-mystery-thread` at `3251a6612`. These are further corrections to the implementation plan. No project files were modified, no work was performed on `main`, and neither Unity nor Unity MCP was used. Runtime behavior remains unverified.
+
+
+===== 08-Combat-plan-historical.md =====
+
+> **Historical reference only** · Codex conversation `01a29c13-e0b3-7b73-9c86-c3734acc6032`. These are the earlier investigator’s final reports from `codex/npc-mystery-thread` at `3251a66127867a6b73a1a1ffed494c15337fde77`. Steven’s current prompt governs permissions, scope and priorities. Statements about read-only investigation or Unity restrictions below describe the earlier pass. Claims, examples and suggested changes need independent checking. Repo links point at that historical revision. Local concept images are illustrative.
+
+> This is the original proposal, before both reviews. See `07-Combat-reviews.md` for subsequent corrections. The project-wide investigation takes priority over this optional workstream.
+
+# Combat history — implementation plan
+
+**My recommendation is to make this a dedicated gameplay system with its own historical records, presentation and inspection interface.** Preserve the existing World log alongside it.
+
+After investigating the implementation, I think this is very achievable. A considerable amount of the information we need already exists during combat resolution. The most substantial work will be capturing that information consistently, establishing relationships between events and preserving those relationships after combat has ended.
+
+I would consider this a **high-priority usability and systemic discovery improvement**.
+
+| Area | Assessment |
+|---|---|
+| Implementation complexity | Medium–high |
+| Expected impact on ordinary gameplay | High |
+| Expected impact on systemic discovery | Very high |
+| Required combat balance changes | None |
+| Required save-system changes | Yes |
+| Primary technical risk | Incorrect attribution of consequences |
+| Primary design risk | Excessive information density |
+
+## 1. Target experience
+
+These three mockups should serve as the primary visual references for implementation.
+
+| Live combat | Expanded interaction | Historical investigation |
+|---|---|---|
+| [![Live combat](<Mockups/exec-4fe0afa3-41ac-471a-b45b-7738de9c344d.png>)](<Mockups/exec-4fe0afa3-41ac-471a-b45b-7738de9c344d.png>) | [![Expanded interaction](<Mockups/exec-ac9990bf-2549-416c-bd17-1af6cbb58692.png>)](<Mockups/exec-ac9990bf-2549-416c-bd17-1af6cbb58692.png>) | [![Historical investigation](<Mockups/exec-da1c6517-c43b-4c50-aee4-37d4f4096adc.png>)](<Mockups/exec-da1c6517-c43b-4c50-aee4-37d4f4096adc.png>) |
+| Understand what just happened | Investigate why it happened | Recover previously learned relationships |
+
+The implementation should incorporate all three refinements we discussed.
+
+1. **Keep ordinary combat compact.** A straightforward attack should typically occupy one or two lines.
+2. **Immediately name consumed statuses.** The player should see which effects were spent without opening another interface.
+3. **Preserve historical context.** Reviewing an interaction should reconstruct the circumstances at the time it occurred, even after traveling, changing equipment, killing the creature or reloading the game.
+
+The system should support learning through ordinary play while allowing experienced players to largely ignore it until something interesting happens.
+
+---
+
+# 2. Findings from the existing implementation
+
+## 2.1 The existing infrastructure
+
+There is a good foundation to build on.
+
+| Existing component | Current capability | Required extension |
+|---|---|---|
+| `MessageLog.cs` | Chronological messages, simulation ticks, serial numbers and observation restrictions | Dedicated structured combat records |
+| `MeleeStrikeProvenance.cs` | Relationships between melee actions, strikes, counters and bonus damage | Relationships across other combat systems |
+| `MeleeStrikeResult.cs` | Distinguishes misses, parries, armor stops and hits | Historical outcome records |
+| `CombatSystem.cs` | Damage resolution, mitigation, hit locations, critical hits and death | Capture committed outcomes |
+| `SpellFxSequence.cs` | Spell targets, damage, resistance, consumed marks and ground reactions | Persistent, player-observable spell history |
+| `ResonanceSystem.cs` | Individual consumed statuses and resonance multipliers | Historical status origins and consumption explanation |
+| `StatusEffectsPart.cs` | Application, stacking, removal and action prevention | Persistent causal relationships |
+| `ThrowItemCommand.cs` | Launch, impact, projectile disposition and recovery | Complete historical throw records |
+| `WorldLogHistoryModel.cs` | Bounded history reading, pagination and scroll position preservation | Interaction-based navigation |
+| `WorldLogHistoryUI.cs` | Keyboard, controller and mouse-accessible history | Contextual inspection panel |
+| `SaveSystem.cs` | Persistent messages and session restoration | Structured combat history serialization |
+
+The important finding is that **we can implement this without substantially redesigning how combat itself works.**
+
+We need to observe the existing simulation at the correct points.
+
+## 2.2 The existing message log is insufficient as a data source
+
+The current [MessageLog.Entry](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Events/MessageLog.cs#L12>) stores three pieces of information.
+
+- Text
+- Tick
+- Serial number
+
+That works well for a general chronological log.
+
+However, consider an encounter generating these messages.
+
+> You hit sari-snake for 5 damage.
+> Sari-snake is bleeding.
+> Sari-snake misses you.
+> You hit sari-snake for 4 damage.
+> Sari-snake is killed by you.
+> You gain 21 XP.
+
+From those messages alone, we cannot reliably determine whether:
+
+- The two hits affected the same snake.
+- The second attack was automatic.
+- Bleeding originated from the weapon or a separate skill.
+- An earlier effect contributed to the damage.
+- The response consumed an additional action.
+- Both events occurred on the same creature's turn.
+
+Some of these relationships are already communicated in newer messages. Their representation remains inconsistent across systems.
+
+I would explicitly prohibit implementing combat history by parsing existing message strings.
+
+It would be fragile, expensive to maintain and particularly vulnerable to incorrect explanations when several systems interact.
+
+## 2.3 The existing melee implementation is an especially good foundation
+
+[MeleeStrikeProvenance.cs](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Combat/MeleeStrikeProvenance.cs>) already tracks:
+
+- Action identity
+- Root strike identity
+- Parent strike identity
+- Individual strike identity
+- Attack origin
+- Reaction depth
+- Counter depth
+
+It distinguishes ordinary attacks, active abilities, additional attacks, reactive counters and bonus damage.
+
+This is very close to what we need for the branching combat presentation.
+
+The work involves extending that concept across spellcasting, throwing, status effects, equipment and environmental reactions.
+
+## 2.4 The existing interface has genuine constraints
+
+The current gameplay sidebar defaults to **34 character columns**, with approximately 31 usable text columns and 38 usable rows at its reference settings.
+
+Those rows are shared with Vitals, Focus and contextual information.
+
+The mockups have considerably more generous proportions.
+
+The implementation will need to account for:
+
+- Long creature and equipment names.
+- Multiple simultaneously applied effects.
+- Expanded targeting information.
+- Different screen resolutions.
+- Controller navigation.
+- The existing Thoughts display.
+- The HUD pixel font's limited symbol support.
+
+The new interface should be tested at the game's actual dimensions early in development.
+
+---
+
+# 3. Establish the fundamental combat history rules
+
+This should happen before implementing the interface.
+
+## 3.1 Define what constitutes an interaction
+
+**One initiated combat action should generally create one primary historical entry.**
+
+Everything directly caused by that action should be associated with it.
+
+| Situation | Primary entries | Associated consequences |
+|---|---:|---|
+| Ordinary sword attack | 1 | Damage, location |
+| Dual-wield attack | 1 | Individual hand strikes |
+| Flurry | 1 | Individual strikes and results |
+| Critical hit | 1 | Critical outcome, damage |
+| Miss triggering Rejoinder | 1 | Automatic counterattack |
+| Successful parry triggering Riposte | 1 | Parry and response |
+| Throwing a healing tonic | 1 | Every affected recipient |
+| Casting a cone spell | 1 | Individual target outcomes |
+| Pulling someone onto a trap | 1 | Displacement, trap, immediate reactions |
+| Subsequent bleeding damage | 1 additional | Link to originating wound |
+| Losing a turn to Frozen | 1 additional | Link to originating freeze |
+| Killing an enemy | Part of killing action | Death, relevant immediate consequences |
+
+This distinction is essential.
+
+If Flurry generates three independent entries, the entire sidebar could be consumed by one button press.
+
+If every consequence of a spell becomes a separate entry, the player loses the connection between the spell and its effects.
+
+## 3.2 Distinguish immediate consequences from delayed consequences
+
+Suppose Arc Bolt deals five damage and applies Electrified and Stunned.
+
+The target subsequently takes two shock damage on its own turn.
+
+The history should show something like this.
+
+> **You cast Arc Bolt at the sari-snake.**
+> ├ −5 HP · 14 → 9
+> └ Electrified · Stunned
+>
+> **The sari-snake suffers electric shock.**
+> └ −2 HP · 9 → 7
+>
+> **The sari-snake loses its turn.**
+> └ Stunned
+
+Inspecting the shock should reveal its relationship to the earlier Arc Bolt.
+
+Reporting seven damage immediately would misrepresent when the damage occurred. That matters when the player considers whether to wait for another effect to resolve.
+
+## 3.3 Determine what belongs in Combat
+
+| Include | Keep in World |
+|---|---|
+| Melee attacks | Autosaves |
+| Combat spells | Inventory navigation |
+| Physical throws | Targeting prompts |
+| Offensive and defensive abilities | Canceled targeting |
+| Weapon effects | Routine equipment changes |
+| Relevant healing | General exploration messages |
+| Harmful conditions | Merchant transactions |
+| Combat-related displacement | Ordinary crafting |
+| Combat-related environmental reactions | Reputation changes |
+| Damage from existing conditions | Quest updates |
+| Visible NPC combat | Unrelated conversation |
+| Death and incapacitation | Routine resource notifications |
+
+Experience awards could appear as a quiet secondary detail on a killing interaction.
+
+A player should never need to switch logs to understand why they lost health, gained health, failed to act or unexpectedly killed something.
+
+### Failed experiments
+
+A committed attack that misses belongs in combat history.
+
+A cast refused because no eligible target exists should provide an immediate contextual explanation without filling combat history with unsuccessful targeting attempts.
+
+The game already distinguishes these cases in several places. For example, an empty Arc Bolt can consume a turn, while an unsuccessful Ember Spit attempt can be free. Their feedback should reflect that difference.
+
+---
+
+# 4. Phase one — structured combat history
+
+**Estimated complexity — High**
+
+This is the architectural foundation.
+
+## Proposed new components
+
+```text
+Gameplay/Combat/History/
+    CombatHistory.cs
+    CombatHistoryEntry.cs
+    CombatHistoryEvent.cs
+    CombatHistoryRecorder.cs
+    CombatHistoryScope.cs
+    CombatParticipantSnapshot.cs
+    CombatObservation.cs
+    CombatEffectOrigin.cs
+```
+
+These names are proposals. Their responsibilities are more important than their exact filenames.
+
+## 4.1 Historical entry structure
+
+Each initiated interaction should have a record containing the following information.
+
+| Field | Purpose |
+|---|---|
+| History ID | Permanent identity within the current character's history |
+| Action ID | Groups consequences of the initiating action |
+| Tick | When the action occurred |
+| Sequence | Precise chronological ordering |
+| Region and zone | Where the action happened |
+| Actor | Historical, observable actor identity |
+| Action | Attack, spell, throw, passive, hazard or other event |
+| Equipment or ability | What performed the action |
+| Targets | Observed affected entities |
+| Committed costs | Items, charges, health or other resources spent |
+| Outcomes | Ordered collection of consequences |
+| Origin reference | Earlier interaction responsible for a delayed consequence |
+
+The underlying record should contain gameplay facts. The interface can then generate short or detailed descriptions from the same information.
+
+## 4.2 Individual outcomes
+
+An action can contain multiple outcomes.
+
+Each outcome should support:
+
+- Outcome type.
+- Parent outcome.
+- Affected participant.
+- Observed position.
+- Relevant body part.
+- Actual HP before and after.
+- Damage or healing type.
+- Status applied, changed or consumed.
+- Duration when meaningful and known.
+- Weapon, skill or effect responsible.
+- Relevant environmental change.
+- Failure or prevention reason.
+
+For example, the Undertow encounter could be represented internally as:
+
+```text
+Undertow
+├─ Eastern sari-snake
+│  ├─ Damage 2
+│  ├─ Wet applied
+│  └─ Pulled one tile
+│     └─ Frost lichen trap triggered
+│        ├─ Trap spent
+│        ├─ Water became ice
+│        └─ Frozen applied
+```
+
+The interface would decide how much of this to display.
+
+A normal player might see three lines. An interested player could inspect the complete sequence.
+
+## 4.3 Capture and commitment
+
+The recorder should accumulate outcomes while an action resolves and publish them when the action has actually committed.
+
+This needs to accommodate existing attack callbacks and inventory transactions.
+
+Important rules:
+
+- Canceled actions create no completed entry.
+- Failed inventory transactions discard uncommitted observations.
+- A launched projectile that partially fails still records its committed consequences.
+- Nested reactions retain the correct parent.
+- An unrelated action occurring during the same simulation tick remains independent.
+- Recording must consume no random numbers.
+- Recording must never invoke the underlying gameplay action a second time.
+
+The recorder should be owned by the active game session, with temporary recording scopes used during resolution.
+
+Existing melee provenance should supply the relationships whenever available.
+
+## 4.4 Preserve observation restrictions
+
+This is mandatory for the integrity of the game.
+
+[MessageLog.cs](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Events/MessageLog.cs#L109>) already provides useful visibility checks through `CombatView`, `CanObserve`, `LandingName` and related methods.
+
+Combat history should share those restrictions.
+
+An unidentified attacker should remain unidentified.
+
+An unseen target should never acquire a visible name, health value, weapon description or position through the inspection interface.
+
+This applies to stored historical data as well. Later discovering a creature should never retroactively reveal information the player lacked during an earlier encounter.
+
+### Phase acceptance criteria
+
+- Two attacks on the same tick remain distinct.
+- A counterattack retains its initiating attack.
+- Historical records survive removal of their participants.
+- Identical creature names can be distinguished when observable.
+- Hidden information remains hidden.
+- Enabling history produces identical simulation results.
+
+---
+
+# 5. Phase two — melee combat, weapons and defensive outcomes
+
+**Estimated complexity — Medium–high**
+
+This should be the first complete gameplay implementation because it covers the most frequently encountered combat situations.
+
+### Primary integration points
+
+- [CombatSystem.cs](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Combat/CombatSystem.cs>)
+- `MeleeStrikeResult.cs`
+- `MeleeStrikeProvenance.cs`
+- `BladeDefense.cs`
+- `OnHitClassEffects.cs`
+- `OnHitWeaponEffects.cs`
+- `SkillCombatHelpers.cs`
+- `SkillsPart.cs`
+
+## 5.1 Ordinary attacks
+
+Capture the following information during `PerformSingleAttack`.
+
+- Primary or additional strike.
+- Attacking hand.
+- Equipped weapon or natural attack.
+- Intended opponent.
+- Hit location.
+- Hit or miss.
+- Critical result.
+- Armor penetration result.
+- Final damage.
+- Resulting health.
+
+The existing damage implementation has an especially important point in [ApplyDamageCore](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Combat/CombatSystem.cs#L1305>).
+
+It calculates actual health lost after damage modification, resistance and the HP floor.
+
+This should be the authoritative source for creature damage.
+
+An enemy with two HP remaining should never appear to lose twelve HP simply because an attack rolled twelve damage.
+
+## 5.2 Compact ordinary attacks
+
+This implements the first refinement.
+
+| Situation | Suggested live presentation |
+|---|---|
+| Ordinary hit | Your dagger hits the scrabbler. **−4 HP** |
+| Incoming hit | The scrabbler claws your arm. **−3 HP** |
+| Miss | Your sword misses the viper. |
+| Armor | The guard's armor stops your dagger. |
+| Parry | The guard parries your sword. |
+| Critical | **Critical!** Your axe deals 9 damage. |
+| Lethal strike | Your spear kills the viper. **−4 HP** |
+
+Branching should appear only when it communicates additional information.
+
+### Ordinary attack with an effect
+
+> **Your dagger hits the scrabbler.**
+> ├ −4 HP · 9 → 5
+> └ Bleeding begins.
+
+### Multiple weapon attack
+
+> **You attack the scrabbler.**
+> ├ Left dagger · −6 HP
+> └ Right fist · −1 HP
+
+### Reactive exchange
+
+> **The sari-snake misses you.**
+> └ Rejoinder · −4 HP · Killed
+
+## 5.3 Distinguish unsuccessful attacks
+
+This deserves particular attention.
+
+The existing `MeleeStrikeOutcome` already distinguishes:
+
+- Cancelled
+- Natural miss
+- Full parry
+- Armor stopped
+- Hit
+
+Additional explanation is needed at the subsequent damage-resolution stages.
+
+| Actual outcome | Player-facing explanation |
+|---|---|
+| Accuracy failure | Missed |
+| Complete parry | Parried |
+| Partial guard | Partially guarded |
+| Failed penetration | Armor stopped the attack |
+| Elemental resistance prevented damage | Resisted |
+| Damage explicitly blocked | Blocked |
+| No applied damage with an uncertain reason | No damage |
+
+The last distinction matters. A generic damage callback can veto damage for several different reasons. The history should never claim that armor or elemental resistance was responsible without evidence.
+
+## 5.4 Weapon-specific behavior
+
+The implementation should explain the difference between:
+
+- Cutting weapons causing bleeding.
+- Bludgeoning weapons causing stun.
+- Piercing weapons causing confusion.
+- Elemental weapon effects.
+- Applied coatings.
+- Temporarily enhanced weapons.
+- Skill-generated bonus damage.
+- Natural attacks.
+
+A player discovering that their newly fabricated frost weapon freezes opponents should be able to connect the effect to that particular weapon.
+
+### Phase acceptance criteria
+
+- Ordinary attacks remain compact.
+- Additional hands share their initiating action.
+- Flurry retains individual strike outcomes.
+- Rejoinder and Riposte display their correct triggers.
+- Armor stops and misses are visually distinct.
+- Bonus damage cannot be counted twice.
+- A dying attacker cannot generate fictitious subsequent strikes.
+
+---
+
+# 6. Phase three — status effects and persistent origins
+
+**Estimated complexity — High**
+
+I consider this the most important part of the implementation for your design philosophy.
+
+The player should be able to answer:
+
+> Why was this creature Frozen?
+
+And subsequently:
+
+> What happened to that Frozen effect?
+
+### Primary integration points
+
+- [StatusEffectsPart.cs](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Effects/StatusEffectsPart.cs>)
+- `Effect.cs`
+- `WetEffect.cs`
+- `FrozenEffect.cs`
+- `BleedingEffect.cs`
+- `ElectrifiedEffect.cs`
+- `BurningEffect.cs`
+- `ShatterArmorEffect.cs`
+- `ElementalStatusResistance.cs`
+
+## 6.1 Store effect origins
+
+When an effect is successfully applied, associate its actual instance with its originating interaction.
+
+Potential origins include:
+
+- An attack.
+- A weapon property.
+- A skill.
+- A spell.
+- A thrown substance.
+- A physical contact.
+- Weather.
+- A terrain feature.
+- A previous reaction.
+- An unknown or unobserved source.
+
+Store the historical reference and a short, observable origin description.
+
+For example:
+
+| Effect | Origin |
+|---|---|
+| Wet | Water from your flask |
+| Frozen | Your frost-quenched short sword |
+| Bleeding | Sari-snake bite |
+| Electrified | Arc Bolt |
+| Burning | Burning oil |
+| Confused | Brittle hound's glass fangs |
+
+Several existing effects retain a damage source, but this is insufficient to distinguish the originating item, ability and circumstances consistently.
+
+This will require additional metadata associated with active effects.
+
+## 6.2 Handle stacking and replacement correctly
+
+This is more complicated than simply recording whenever `ApplyEffect` returns successfully.
+
+I found numerous effects with their own stacking behavior. Wet can accumulate moisture. Frozen can increase its cold value. Other effects refresh, extend or ignore subsequent applications.
+
+The recorder should distinguish actual changes.
+
+| Situation | Historical result |
+|---|---|
+| New effect | Applied |
+| Existing effect becomes stronger | Intensified |
+| Duration increases | Extended |
+| Existing effect is replaced | Replaced |
+| Existing effect remains unchanged | No change, when relevant |
+| Resistance rejects effect | Resisted |
+| Natural expiration | Expired |
+| Successful recovery | Recovered |
+| Deliberate removal | Removed |
+| Magical consumption | Consumed |
+| Elemental interaction | Extinguished, thawed or otherwise transformed |
+
+When several sources contributed to an effect, the detailed view should retain meaningful contributors.
+
+A second application that changes nothing should never overwrite the original cause.
+
+## 6.3 Delayed damage and lost actions
+
+The existing [Effect.ApplyPeriodicDamage](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Effects/Effect.cs#L219>) is a useful integration point for periodic injuries.
+
+The existing `HandleBeginTakeAction` in `StatusEffectsPart` is also where the simulation determines whether an effect prevents an entity from acting.
+
+Capture these as separate chronological interactions with references to the earlier effect.
+
+Example:
+
+> **You lose 2 HP to bleeding.**
+> └ Wound from a sari-snake bite.
+
+The player should be able to inspect the original attack that inflicted the wound.
+
+## 6.4 Preserve meaningful failures
+
+A failed effect application can provide extremely useful information.
+
+Examples include:
+
+- A creature resisting ignition.
+- An already saturated target receiving additional water.
+- A frozen creature resisting another source of cold.
+- An armor penalty affecting a creature that already has zero armor.
+
+The current armor penalty implementation already calculates whether armor was actually reduced. Reuse that calculation and give zero-benefit consequences low prominence.
+
+---
+
+# 7. Phase four — spells, grimoires and resonance
+
+**Estimated complexity — Medium–high**
+
+This area has particularly good existing infrastructure.
+
+### Primary integration points
+
+- [SpellSkillPart.cs](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Skills/SpellSkillPart.cs>)
+- `ProjectileSpellSkillBase.cs`
+- `SpellDamageHelpers.cs`
+- `SpellFxSequence.cs`
+- `ConsumingRiteSkillBase.cs`
+- `ResonanceSystem.cs`
+- `RitePreviewBuilder.cs`
+
+The existing spell capture system already records individual targets, reactions, damage, resistance, consumed mark names and resonance values.
+
+That is valuable infrastructure. The history should capture the underlying gameplay facts independently of whether the corresponding visual effects are rendered.
+
+## 7.1 Ordinary spells
+
+Simple offensive spells should receive the same level of clarity as melee.
+
+> **Your Arc Bolt hits the reedfrog.**
+> └ −5 HP · Killed
+
+Or:
+
+> **Your Ice Lance hits the scrabbler.**
+> ├ −6 HP
+> └ Frozen
+
+An unsuccessful committed cast might appear as:
+
+> **Your Arc Bolt dissipates.**
+> └ No target reached.
+
+Inspection could reveal the observed travel distance, turn cost and cooldown.
+
+## 7.2 Immediate identification of consumed statuses
+
+This implements the second refinement.
+
+The current [ResonanceSystem](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Magic/ResonanceSystem.cs#L229>) already produces named statuses when resolving a consuming rite.
+
+Those names should appear immediately in Combat.
+
+### Recommended live presentation
+
+> **You cast Shattered Rime.**
+> ├ −22 HP · 24 → 2
+> └ Wet + Frozen consumed.
+
+### Recommended inspection presentation
+
+| Property | Observed result |
+|---|---|
+| Target | Sky-sari |
+| Wet | Consumed · Water from flask |
+| Frozen | Consumed · Frost-quenched blade |
+| Resonance | ×3.5 |
+| Actual damage | 22 HP |
+| Remaining health | 2 HP |
+| Grimoire | 1 charge spent |
+
+The single-mark and double-mark multipliers of ×2 and ×3.5 are supported by the current Cold resonance data.
+
+One important implementation detail is that Shattered Rime currently has a base damage of six. Its ×3.5 multiplier produces 21 damage before other modifiers. The historical record must capture the final committed damage independently, including any additional bonuses, to explain outcomes such as the 22 damage in your example.
+
+## 7.3 Avoid misleading resonance explanations
+
+The current resonance preview identifies effects that can contribute to a cast. Actual spending occurs separately.
+
+History should distinguish:
+
+- Effects present before casting.
+- Effects that contributed.
+- Effects actually removed.
+- Effects that remained.
+- Effects irrelevant to the spell.
+- Effects subsequently applied by the spell.
+
+Capture the successful removal at resolution, including its cause.
+
+An effect consumed by a rite should never be described as having naturally expired.
+
+For an ability that uses Frozen as a damage condition without consuming it, the interface should communicate that difference.
+
+## 7.4 Multiple-target spells
+
+A cone spell affecting six creatures should remain a single historical interaction.
+
+### Sidebar
+
+> **Your Jet Blast strikes 3 creatures.**
+> ├ 3 soaked
+> └ 2 pushed back
+
+### Detailed inspection
+
+| Target | Damage | Additional results |
+|---|---:|---|
+| Eastern snake | 2 | Soaked, pushed |
+| Northern snake | 2 | Soaked, movement blocked |
+| Scrabbler | 1 | Soaked, pushed into water |
+
+These are illustrative results. The actual implementation should populate them entirely from the simulation.
+
+The expanded panel needs internal scrolling for large encounters so that no affected target becomes inaccessible.
+
+---
+
+# 8. Phase five — throwing, consumables and physical outcomes
+
+**Estimated complexity — Medium–high**
+
+Throwing has substantial systemic depth that should become apparent through the history.
+
+### Primary integration points
+
+- [ThrowItemCommand.cs](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/Inventory/Commands/Disposition/ThrowItemCommand.cs>)
+- `ThrowTrajectory.cs`
+- `ThrownImpact.cs`
+- `ThrowPayloadResolver.cs`
+- `TonicPart.cs`
+- `ThrowingRules.cs`
+- `InventoryTransaction.cs`
+- `EmergencyDousingActions.cs`
+- `LiquidVesselService.cs`
+
+## 8.1 Capture the complete lifecycle of a throw
+
+Every committed throw should retain the relevant stages.
+
+| Stage | Information |
+|---|---|
+| Launch | Item, quantity, throwing method |
+| Trajectory | Observable interception or obstruction |
+| Impact | Actual recipient or contacted surface |
+| Damage | Actual health lost |
+| Secondary effects | Bleeding, confusion, ignition, etc. |
+| Payload | Healing, splash, substance or gas |
+| Disposition | Intact, shattered, consumed or lost |
+| Landing | Observed location |
+| Remaining contents | Liquid or other retained contents |
+
+The existing throw command has a particularly useful boundary at `transaction.SealAction()`. That is where the launch becomes committed.
+
+A history entry should survive subsequent partial failures when the throw has genuinely occurred.
+
+## 8.2 Differentiate intended and actual outcomes
+
+Suppose a player throws a dagger toward a snake and a nearby creature intercepts it.
+
+> **You throw your dagger.**
+> ├ Intercepted by a scrabbler
+> ├ −3 HP
+> └ Dagger lands underneath it.
+
+This provides a transferable lesson about physical trajectories and interception.
+
+## 8.3 Record healing individually
+
+The existing `ThrowPayloadResolver` already identifies individual affected owners.
+
+`TonicPart` calculates actual restored health through `HealthRestoration.Apply`.
+
+Capture each actual result, including zero healing caused by an already-full recipient.
+
+This supports the earlier example:
+
+| Recipient | Outcome |
+|---|---:|
+| You | +15 HP |
+| Southern sari-snake | +10 HP |
+| Southeastern sari-snake | Already full |
+
+The history should explain what happened to each recipient without requiring the player to inspect everybody afterward.
+
+## 8.4 Include consumable costs
+
+For appropriate interactions, show:
+
+- One healing tonic consumed.
+- One water spent.
+- Remaining doses.
+- Grimoire charges spent.
+- Whether the container survived.
+- Whether a projectile can be recovered at its observed landing location.
+
+These facts must reflect committed inventory state.
+
+Several relevant inventory actions already defer their feedback until transaction commitment. Combat recording must respect the same boundary to prevent phantom effects and incorrect resource consumption.
+
+---
+
+# 9. Phase six — environmental reactions and movement
+
+**Estimated complexity — High**
+
+This is where the implementation most needs careful causal tracking.
+
+### Primary integration points
+
+- `ZoneTileStateSystem.cs`
+- `TileReactionSystem.cs`
+- `TilePropagationSystem.cs`
+- `MovementSystem.cs`
+- `LiquidSlipSystem.cs`
+- `SpringTrapParts.cs`
+- `DestructionSystem.cs`
+- `SkillCombatHelpers.cs`
+
+## 9.1 Record environmental consequences
+
+Support meaningful interactions such as:
+
+- Water becoming ice.
+- Water becoming electrified.
+- Oil igniting.
+- Fire being extinguished.
+- Gas forming.
+- A creature being pushed onto dangerous terrain.
+- A trap being activated.
+- A creature slipping.
+- A structure being destroyed.
+- A destroyed container releasing its contents.
+
+The event should retain the observed material, location, transformation and relevant consequence.
+
+## 9.2 Preserve the actual causal sequence
+
+The existing ground simulation may propagate energy across the zone and resolve additional reactions in a second pass.
+
+Consequently, simply assigning every reaction during a spell's execution to that spell would produce incorrect history.
+
+A single cast could coincide with an unrelated pre-existing environmental reaction.
+
+I recommend tracking the originating action through relevant tile changes and propagation steps.
+
+Where the exact cause is uncertain, report the observed transformation independently.
+
+### Example
+
+> **Your Undertow pulls the eastern snake.**
+> ├ −2 HP
+> └ Frost trap freezes it.
+
+The extended record should reconstruct:
+
+```text
+Undertow
+└─ Snake pulled into adjacent tile
+   └─ Frost lichen trap triggered
+      ├─ Trap spent
+      ├─ Water turned to ice
+      └─ Snake frozen
+```
+
+The creature losing its subsequent turn remains independently recorded.
+
+## 9.3 Prevent environmental spam
+
+The history must avoid becoming a tile simulation debugger.
+
+A fire spreading across eight adjacent oil-covered cells could become:
+
+> **Fire spreads across the oil.**
+> └ 8 tiles burning · 2 creatures caught.
+
+The detailed view can expose individual affected creatures and significant locations.
+
+Routine environmental processing involving no relevant observed combat consequence should remain outside Combat.
+
+## 9.4 Include structural damage
+
+The game handles many nonliving objects through a separate structural damage path.
+
+[DestructionSystem.cs](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Gameplay/World/DestructionSystem.cs>) therefore needs its own integration.
+
+This is important for the game's underlying philosophy. A player should be able to learn about burning doors, breaking barricades and destroying containers through the same interface they use to understand attacks against creatures.
+
+---
+
+# 10. Phase seven — implement the live combat sidebar
+
+**Estimated complexity — Medium–high**
+
+## 10.1 Extend the existing sidebar
+
+I would retain the existing Vitals and Focus architecture.
+
+```text
+VITALS ─────────────────────
+HP 29/43              LV 4
+AV 2                 DV 11
+
+FOCUS ──────────────────────
+Sari-snake · East · Frozen
+
+COMBAT      WORLD    ↑ Older
+────────────────────────────
+Your Undertow pulls the
+eastern snake.
+ ├ −2 HP
+ └ Frost trap freezes it.
+
+────────────────────────────
+The northern snake misses.
+ └ Rejoinder deals 4 damage.
+
+────────────────────────────
+The eastern snake loses
+its turn.
+ └ Frozen
+────────────────────────────
+Scroll             F2 History
+```
+
+### Existing files to extend
+
+- `SidebarSnapshot.cs`
+- `SidebarStateBuilder.cs`
+- `SidebarTextFormatter.cs`
+- `SidebarRenderer.cs`
+- `ZoneRenderer.cs`
+
+### Proposed additions
+
+```text
+Presentation/Rendering/
+    CombatHistoryModel.cs
+    CombatHistoryFormatter.cs
+    CombatHistoryLayout.cs
+    CombatHistoryIconResolver.cs
+    CombatHistoryPalette.cs
+```
+
+## 10.2 Use adaptive interaction sizing
+
+The target is three visible interactions.
+
+The interface should accommodate variation.
+
+| Circumstances | Display behavior |
+|---|---|
+| Three simple attacks | Show all three |
+| Two simple, one complex | Show all three with compact consequences |
+| Three complex interactions | Summarize less important consequences |
+| Large targeting preview | Allow two complete interactions |
+| Large-text accessibility mode | Prefer two comfortably readable interactions |
+| Many simultaneous targets | Show aggregate results and an inspection indicator |
+
+Never display half an interaction merely to satisfy the three-entry target.
+
+## 10.3 Establish information priorities
+
+When the available space is insufficient, retain information in this order.
+
+1. Who acted and who was affected.
+2. Actual damage, healing or failure.
+3. Death, incapacitation or lost actions.
+4. Consumed marks.
+5. Important applied or removed conditions.
+6. Triggered abilities.
+7. Environmental transformations.
+8. Secondary numerical details.
+
+Additional information remains available through inspection.
+
+## 10.4 Visual language
+
+Use a small, consistent vocabulary of visual indicators.
+
+| Information | Treatment |
+|---|---|
+| Damage | Coral, signed negative HP |
+| Healing | Mint, signed positive HP |
+| Status application | Named status and corresponding icon |
+| Status consumption | Explicit consumed label |
+| Miss | Neutral ivory |
+| Armor or resistance | Pale blue defensive indicator |
+| Critical hit | Gold emphasis |
+| Selected interaction | Teal background and gold edge |
+| Related consequences | Amber branch connectors |
+| Death | Explicit text and recognizable icon |
+
+Color should always be supplementary.
+
+The current `HudPixelFont` supports a limited character set and selected box-drawing primitives. Several symbols used by the mockups would currently fall back to question marks.
+
+The implementation needs a dedicated small set of HUD icons and tested glyphs for arrows, multiplication, effect connections and navigation.
+
+Existing game sprites should be reused where legible at the required size.
+
+## 10.5 Combat and World switching
+
+My proposed behavior:
+
+- Begin a new game with World active.
+- Automatically reveal Combat when the player or their party becomes directly involved in combat.
+- Preserve the player's explicitly selected tab.
+- Return automatically to World after danger has passed if Combat was activated automatically.
+- Allow incidental witnessed NPC combat to enter history without constantly switching the player's selected view.
+- Indicate unread activity on the inactive tab.
+- Preserve the existing Thoughts functionality.
+
+I would playtest the automatic return timing rather than hard-code a permanent design assumption.
+
+Critical targeting instructions, consent warnings and action rejections must remain immediately accessible regardless of the selected tab.
+
+---
+
+# 11. Phase eight — expanded history and inspection
+
+**Estimated complexity — Medium**
+
+![Expanded history reference](<Mockups/exec-b1e862a4-f2fe-406c-b598-9a6fe91b1a6a.png>)
+
+## 11.1 Reuse the current history input architecture
+
+The existing [InputHandler.LogHistory.cs](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Presentation/Input/InputHandler.LogHistory.cs>) already supports opening history from ordinary gameplay and Look mode without consuming an action.
+
+The existing popup camera also preserves the split gameplay and sidebar layout.
+
+That provides a useful foundation for the lower inspection panel.
+
+### Proposed components
+
+```text
+Presentation/UI/
+    CombatHistoryUI.cs
+    CombatHistoryDetailBuilder.cs
+    CombatHistoryDetailLayout.cs
+
+Presentation/Input/
+    InputHandler.CombatHistory.cs
+```
+
+The current World history should remain available.
+
+## 11.2 Recommended controls
+
+| Action | Keyboard | Mouse | Controller |
+|---|---|---|---|
+| Open history | F2 | Click interaction | Character menu |
+| Select previous interaction | Up | Scroll up | D-pad up |
+| Select newer interaction | Down | Scroll down | D-pad down |
+| Page through history | Page Up/Down | Scrollbar | Shoulders |
+| Switch Combat/World | Tab | Click tab | Tab command |
+| Expand additional detail | Enter | Click selected result | A |
+| Jump to latest | End | Latest button | Dedicated menu action |
+| Close | Escape | Close control | B |
+
+Keep the existing `=` and `-` gameplay log scrolling bindings available when history is closed.
+
+Page Up and Page Down currently control gameplay zoom, so their history behavior must be restricted to the open reader.
+
+## 11.3 Preserve reading position
+
+When a player scrolls backward:
+
+- New interactions should never move the selected entry.
+- The number of newer interactions should remain visible.
+- Resizing should preserve the selected interaction.
+- Closing should restore the previous gameplay or Look context.
+- Reopening should make returning to the latest entry effortless.
+
+The existing [WorldLogHistoryModel](<https://github.com/stevenrichter16/caves_of_ooo/blob/3251a66127867a6b73a1a1ffed494c15337fde77/Assets/Scripts/Presentation/Rendering/WorldLogHistoryModel.cs>) already handles several related problems.
+
+Reuse its approach to bounded reading, revisions and position preservation.
+
+## 11.4 Allow investigation after death
+
+I would include an accessible combat history option on the death screen.
+
+Currently, death handling takes control before ordinary gameplay history input.
+
+Understanding a death is arguably one of the most valuable learning opportunities in a game where player knowledge persists between characters.
+
+A player should be able to investigate the events leading to their death before restarting.
+
+---
+
+# 12. Phase nine — historical accuracy and save persistence
+
+**Estimated complexity — High**
+
+This implements the third refinement.
+
+## 12.1 Capture historical snapshots
+
+Every relevant participant should have a lightweight historical snapshot containing information the player could reasonably observe.
+
+| Information | Historical behavior |
+|---|---|
+| Creature name | Name at the time of the interaction |
+| Position | Observed position at contact |
+| Direction | Direction relative to the player at that time |
+| Region | Location where the interaction occurred |
+| Health | Before and after the relevant outcome |
+| Equipment | Relevant observed equipment at that time |
+| Status effects | Relevant conditions and changes |
+| Ability | Ability actually responsible |
+| Item contents | Contents at commitment or landing |
+| Environmental state | Observed conditions and transformations |
+
+The history must remain intelligible after the creature moves, changes equipment, loses its conditions or dies.
+
+There should be no dependency on an entity remaining present when the history is inspected.
+
+## 12.2 Preserve active effect relationships across saves
+
+Consider this sequence.
+
+1. The player inflicts bleeding.
+2. The player saves.
+3. The player reloads.
+4. Bleeding kills the creature.
+
+The historical record should still attribute the killing wound to the original attack.
+
+This requires saving a reference between the active effect instance and its originating historical record.
+
+I would store those references in an explicit history serialization section, binding them to the corresponding serialized owner and effect instance during save and load. The binding must accommodate replaced effects, repeated effect types and effects removed during restoration.
+
+Avoid adding unversioned public fields directly to every effect. The existing reflection-based save format has compatibility limitations around unknown fields.
+
+## 12.3 Extend the save format deliberately
+
+The current save implementation supports format versions 8 and 9, with the latter supporting upper-floor records.
+
+I recommend:
+
+- Introduce a new, explicitly versioned combat history section.
+- Place it inside the game session after entity bodies and before the existing tile-state footer.
+- Continue reading existing version 8 and 9 saves.
+- Explicitly represent upper-floor capability in the new format.
+- Initialize old saves with empty structured combat history.
+- Preserve their existing World log.
+- Begin recording structured interactions from that point onward.
+
+Do not attempt to reconstruct old combat relationships from historical message strings.
+
+The loader should validate the complete candidate history before activating it, following the existing save-decoding isolation approach.
+
+A corrupted history section must never partially replace the active character's history.
+
+## 12.4 Retain all previous interactions
+
+I agree with retaining all prior combat interactions for the current character.
+
+I would avoid a fixed limit of 100 or 500 interactions.
+
+Instead:
+
+- Store compact, append-only historical records.
+- Intern frequently repeated terms where beneficial.
+- Read bounded windows of older interactions.
+- Format only visible content.
+- Cache recently displayed entries.
+- Discard presentation caches when appropriate.
+- Retain the underlying historical facts.
+
+The existing World history already distinguishes the total recorded history from the number of entries loaded for display.
+
+The combat implementation should follow that principle.
+
+---
+
+# 13. Performance and implementation safeguards
+
+There are three areas I would monitor particularly closely.
+
+### A. Combat resolution overhead
+
+Recording should avoid:
+
+- Searching the whole zone after each action.
+- Re-examining every equipped item.
+- Enumerating every historical entry.
+- Building formatted strings for invisible interactions.
+- Introducing additional simulation callbacks.
+- Retaining references to dead entities or unloaded zones.
+
+Capture information while the relevant values are already available.
+
+### B. Sidebar rendering
+
+The current sidebar uses caching and avoids rebuilding unchanged content.
+
+Combat history should follow the same approach.
+
+Rebuild its presentation only when:
+
+- A new interaction is added.
+- Selection changes.
+- The available layout changes.
+- The player changes tabs.
+- Text size or input-device presentation changes.
+
+The normal idle HUD should incur no recurring history formatting work.
+
+### C. Save growth
+
+The existing save implementation serializes a snapshot before background compression and writing.
+
+An unbounded structured history will increase save size and capture time. This should be benchmarked during development.
+
+I would test synthetic histories containing:
+
+| History size | Purpose |
+|---|---|
+| 100 interactions | Early gameplay |
+| 1,000 interactions | Ordinary established character |
+| 10,000 interactions | Long-running character |
+| 50,000 interactions | Stress and scaling |
+| 100,000 interactions | Extreme persistence test |
+
+These are proposed test sizes, not measured typical playthrough lengths.
+
+Measure memory consumption, save size, capture duration, loading duration, history opening and scrolling responsiveness.
+
+---
+
+# 14. Verification plan
+
+There is already a substantial collection of relevant combat, spell, throwing, interface and save tests.
+
+I would extend them with dedicated history tests and replay the archived gameplay situations that informed the mockups.
+
+## Required gameplay scenarios
+
+| Scenario | Expected historical outcome |
+|---|---|
+| Ordinary melee hit | One compact entry with accurate damage |
+| Ordinary miss | Clear miss explanation |
+| Failed penetration | Armor identified as the reason |
+| Partial guard | Guard and remaining damage distinguished |
+| Complete parry | No false damage |
+| Dual wield | Separate strikes grouped together |
+| Flurry | One action with individual strikes |
+| Rejoinder | Connected to the triggering miss |
+| Riposte | Connected to the triggering parry |
+| Multiple automatic retorts | Correct order and actual individual damage |
+| Critical attack against 1 HP | Only 1 HP recorded as lost |
+| Arc Bolt without elemental combination | Accurate direct spell outcome |
+| Arc Bolt followed by shock | Separate delayed damage linked to cast |
+| Shattered Rime with Wet | Wet explicitly consumed |
+| Shattered Rime with Wet and Frozen | Both statuses named and multiplier recorded |
+| Armor penalty against zero armor | No misleading armor reduction |
+| Physical dagger throw | Damage and actual landing position |
+| Intact water flask throw | Contents and landing retained |
+| Healing tonic splash | Actual healing for each recipient |
+| Throw intercepted by another creature | Actual contact identified |
+| Undertow onto frost trap | Movement, trap, ice and freezing connected |
+| Walking onto the same trap | Trap attributed correctly without a spell |
+| Burning oil spreading | Grouped meaningful environmental consequences |
+| Hidden attacker | Identity remains concealed |
+| Two identical snakes | Correct participant and historical direction |
+| Creature moves after attack | Original position retained |
+| Creature dies and is removed | Historical details remain available |
+| Save between injury and death | Original injury remains attributable |
+| Character changes equipment | Previous weapon remains correctly identified |
+| Returning to another region | Earlier combat remains inspectable |
+| Starting a new character | Previous character's history is absent |
+
+## Interface tests
+
+- Three simple interactions fit comfortably.
+- Complex interactions remain readable.
+- Two-entry fallback works correctly.
+- Long names do not obscure outcomes.
+- Status names remain legible.
+- No unsupported glyphs appear.
+- Scrolling reaches the oldest recorded interaction.
+- Identical consecutive actions remain distinguishable.
+- Mouse, keyboard and controller produce equivalent results.
+- Opening history never advances time.
+- Closing restores the exact previous input state.
+- Reading history never consumes pending announcements.
+- World history remains accessible.
+- Targeting previews remain usable.
+- The existing hotbar remains legible.
+
+## Existing regression suites worth extending
+
+| Existing test area | Purpose |
+|---|---|
+| `WorldLogHistoryTests` | History windows, ordering, scrolling and replacement |
+| `WorldLogHistoryInputTests` | Read-only input behavior and controller interaction |
+| `SidebarRendererTests` | Rendering and layout |
+| `CombatHitLogResistanceTests` | Damage and mitigation accuracy |
+| `ApplyDamageHpFloorClampTests` | Overkill prevention |
+| `ComposableRiposteTests` | Counterattack relationships |
+| `OnHitWeaponEffectsTests` | Weapon effects |
+| `ConsumingRiteTests` | Consumption and grimoire mechanics |
+| `ResonanceSystemTests` | Status interactions and multipliers |
+| `SpellFxSequenceTests` | Spell resolution consistency |
+| `ThrowingPayloadComparisonTests` | Individual payload consequences |
+| `EmergencyDousingFinalCommitTests` | Transaction correctness |
+| `TileReactionTests` | Environmental transformations |
+| `TilePropagationTests` | Chained environmental reactions |
+| `GameAuditDecodeIsolationTests` | Safe save restoration |
+| `GameAuditTileSessionSaveTests` | Session serialization compatibility |
+
+I would additionally require deterministic comparisons with history enabled and disabled. Combat outcomes, random-number consumption, inventory, health, skill progression and simulation time must remain identical.
+
+---
+
+# 15. Recommended implementation sequence
+
+I would divide the work into independently verifiable milestones.
+
+| Milestone | Deliverable | Estimated complexity |
+|---|---|---|
+| 1 | Combat history data model, recording scopes and observation restrictions | High |
+| 2 | Ordinary melee, misses, armor and critical hits | Medium |
+| 3 | Working compact sidebar and basic inspection | Medium |
+| 4 | Multiple weapons, passive abilities and reactive combat | Medium–high |
+| 5 | Status origins, stacking, removal and delayed consequences | High |
+| 6 | Spellcasting, grimoire consumption and resonance | Medium–high |
+| 7 | Throwing, healing, consumables and committed costs | Medium–high |
+| 8 | Environmental reactions, displacement and structural damage | High |
+| 9 | Historical snapshots, save compatibility and restoration | High |
+| 10 | Accessibility, controller support, performance and complete regression | Medium–high |
+
+I would design the persistence contract during milestone one and establish basic round-trip tests immediately. The full save integration can then be completed as the supported event types stabilize.
+
+### First playable milestone
+
+I would stop for a focused evaluation after milestone three.
+
+At that point, the game should support:
+
+- Ordinary melee attacks.
+- Misses and armor.
+- Critical hits.
+- Actual HP changes.
+- Three recent interactions.
+- Scrollable combat-only history.
+- Selection and inspection.
+- Combat and World switching.
+
+This gives us a genuine opportunity to evaluate readability before connecting every existing mechanic.
+
+If ordinary combat feels cumbersome, connecting additional mechanics will magnify that problem.
+
+### Second playable milestone
+
+Complete weapon effects, passive abilities, statuses and spells.
+
+This is where I would reproduce the diving bird and Shattered Rime experiment.
+
+### Third playable milestone
+
+Complete throwing, environmental reactions, historical persistence and accessibility.
+
+Then perform ordinary exploration sessions where the player is allowed to pursue their own goals.
+
+---
+
+# 16. Evaluate the result against the design philosophy
+
+Technical correctness alone will not establish whether this system succeeded.
+
+The final evaluation should investigate whether players actually learn from it.
+
+| Dimension | Success criterion |
+|---|---|
+| Discovery | Players notice previously overlooked combat relationships |
+| Reasoning | Players can develop theories from observed consequences |
+| Opportunity | Ordinary encounters repeatedly demonstrate useful relationships |
+| Motivation | Understanding a result influences subsequent decisions |
+| Accessibility | Players can investigate any interaction without difficulty |
+| Consistency | Similar outcomes receive similar explanations across systems |
+| Feedback | Health, effects and resource changes are understandable |
+| Failure | Unsuccessful attempts communicate useful information |
+| Transferability | Players reuse discoveries in substantially different situations |
+| Memory | Players can recover forgotten discoveries through history |
+| Agency | The system records improvised actions and unintended solutions |
+| Surprise | Unexpected combinations remain understandable afterward |
+
+During playtesting, I would specifically watch for thoughts such as:
+
+- “I didn't realize my dagger was responsible for that.”
+- “That explains why the other snake died.”
+- “I thought the spell did all that damage immediately.”
+- “I didn't realize the flask was still usable.”
+- “That creature resisted fire, but the oil underneath it still burned.”
+- “I should keep some water with me.”
+- “Let me look back at what happened the last time I tried this.”
+
+Those are stronger indicators of success than simply confirming that every result was recorded.
+
+---
+
+# 17. My final assessment
+
+The most important design decision is to keep **ordinary communication simple and investigation exceptionally informative**.
+
+I would actively resist adding elaborate numerical breakdowns to every attack, displaying every hidden probability, exposing internal diagnostics, or turning the combat log into a constant stream of mechanical explanations.
+
+There is also no need to introduce a conventional knowledge unlock system, achievement system or bestiary progression mechanic as part of this work.
+
+The history itself can support knowledge progression.
+
+A player encounters something unexpected. They investigate it. They understand it. They remember it or recover the information later. They apply it somewhere else.
+
+That is precisely the experience described in your core philosophy.
+
+I would implement this before substantially expanding the game's existing combat mechanics. There is already enough complexity in the simulation for improved communication alone to produce a meaningful increase in experienced depth.
+
+---
+
+**Investigation scope:** I inspected the source, existing verification material, archived screenshots, save implementation, rendering architecture and relevant test suites on `codex/npc-mystery-thread` at `3251a6612`. All proposed components and milestones remain unimplemented. No files were modified, no tests were executed, and neither Unity nor Unity MCP was used. The implementation plan is provided here to preserve your read-only requirement.
+
+
+===== 09-Scene-index.md =====
+
+> **Historical reference only** · Codex conversation `01a29c13-e0b3-7b73-9c86-c3734acc6032`. These are the earlier investigator’s final reports from `codex/npc-mystery-thread` at `3251a66127867a6b73a1a1ffed494c15337fde77`. Steven’s current prompt governs permissions, scope and priorities. Statements about read-only investigation or Unity restrictions below describe the earlier pass. Claims, examples and suggested changes need independent checking. Repo links point at that historical revision. Local concept images are illustrative.
+
+Created **30 additional ImageGen mockups** using archived Caves of Ooo screenshots, covering everyday combat, systemic interactions, accessibility and reviewing past encounters.
+
+## All 30 scenes
+
+| Category | Mockups |
+|---|---|
+| Melee | [01 Bite and bleeding](Mockups/exec-53f1847c-7edd-4c38-b28f-327f2504564a.png) · [02 Rejoinder](Mockups/exec-a030b38b-8d2f-49fb-b30b-5aabb808d897.png) · [03 Dual wielding](Mockups/exec-aa997d3b-d2ef-46fc-8366-2bf47106ed78.png) · [04 Parry](Mockups/exec-d02a999e-0f83-4c13-bb1e-f12e0244e623.png) · [05 NPC combat](Mockups/exec-71b60f03-aaf1-4739-b0f2-201fd4ef3880.png) |
+| Throwing | [06 Oil and armor](Mockups/exec-88aba18c-6408-41f9-8430-975b8cce78c5.png) · [07 Bridge throw](Mockups/exec-388c112e-6419-45e9-88b3-7b3186b923f6.png) · [08 Interrupted throw](Mockups/exec-72c552ac-42c3-4848-9df3-9ef9b90ebb8f.png) · [09 Healing splash](Mockups/exec-5482d759-c2e3-42be-bd0c-6107fcddb5b7.png) · [10 Flask delivery](Mockups/exec-9e27c4bf-ee23-4a62-b4bf-2f49f84ac979.png) |
+| Spells | [11 Ember Spit](Mockups/exec-3254d76c-e936-493a-aa25-86afae70094f.png) · [12 Blocked bolt](Mockups/exec-0450a40d-eebd-499b-88d1-4c7262a853e8.png) · [13 Calm](Mockups/exec-59af61bf-ae84-4c54-95ea-16173fea625c.png) · [14 Ley Tap](Mockups/exec-45ee12d5-e230-44e8-878f-fbefc7fb1039.png) · [15 Lost turn](Mockups/exec-7f5c8828-7702-4b33-b672-0a407017e16d.png) |
+| Status consumption | [16 Shattered Rime](Mockups/exec-a5624c8e-056e-44d5-85f5-37ccfc3fa98a.png) · [17 Storm Anvil](Mockups/exec-688711a2-b9b0-4a9e-a61a-13371198dd02.png) · [18 No marks](Mockups/exec-2825b85b-f03e-4ed8-a7be-8e6acd1aa346.png) · [19 Two marks](Mockups/exec-f824fcfd-b1b3-4270-8131-e60f35ab4e6f.png) · [20 Excess healing](Mockups/exec-33886692-f72a-474b-bfee-751f628ed7b4.png) |
+| Environment | [21 Conductive water](Mockups/exec-e9858b31-1ba7-4a7a-892a-9e6d58a2cd85.png) · [22 Burning oil](Mockups/exec-e8bbcc7e-8f0b-4333-81da-a62edb50f3c4.png) · [23 Steam](Mockups/exec-eeb342c5-e2fd-4ca7-b721-ce44a1b3a3fd.png) · [24 Ice trap](Mockups/exec-56df5f54-0f07-4e79-b58b-e798c5469127.png) · [25 Failed rinse](Mockups/exec-64ae5361-abd3-42f1-9b62-ecb05675b993.png) |
+| History and accessibility | [26 Pinned World log](Mockups/exec-4084bcd9-61bd-4db8-8958-753540ee3dbb.png) · [27 Historical wound](Mockups/exec-3deda686-4b78-4163-953b-21ba608f06c8.png) · [28 Large text](Mockups/exec-d599eab9-faf0-4a44-8335-383b09c86130.png) · [29 Defeat](Mockups/exec-ea79bf87-d82d-4313-930b-20b04a77dfa1.png) · [30 Death review](Mockups/exec-085041c2-e337-4a65-b0ce-e64c551d3415.png) |
+
+## My strongest recommendations
+
+- **16 — Shattered Rime.** My favorite expression of your design philosophy. The player can trace consumed conditions back to their origins.
+- **18 and 19 — Hanging Bolt.** Comparing identical damage with different paralysis outcomes demonstrates why damage alone is insufficient feedback.
+- **25 — Failed rinse.** An unsuccessful experiment teaches something useful without prescribing the solution.
+- **27 — Historical wound.** Demonstrates how combat history can support player knowledge across locations and encounters.
+- **28 — Large-text reader.** I would seriously consider making this an optional history presentation.
+- **29 and 30 — Death review.** Especially valuable for a game where knowledge persists across characters.
+
+My biggest remaining criticism is that some detailed inspections still repeat information already visible in the sidebar. Every additional line should earn its space by explaining a cause, cost, condition or consequence.
+
+These are visual concepts generated from existing gameplay captures. Some scenarios, figures and controls are illustrative. All 30 final PNGs were verified. The project remained read-only, off `main`, with no Unity or Unity MCP use.

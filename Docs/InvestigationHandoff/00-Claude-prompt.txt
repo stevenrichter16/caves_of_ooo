@@ -1,0 +1,62 @@
+Steven here. Resume the whole-game investigation of Caves of Ooo from Codex thread 01a29c13-e0b3-7b73-9c86-c3734acc6032, “Investigate game systems read-only.” My instructions below update that thread’s permissions. You are the investigator and can make focused game improvements. Leave the separate Astra playthrough paused.
+
+THE QUESTION
+
+How well can someone actually play Caves of Ooo according to this philosophy?
+
+“I noticed something → I formed a theory → I tried it → I understood what happened → I can use that knowledge somewhere else.”
+
+Understanding the world should be a form of progression that survives starting a new character. Make properties and consequences discoverable. Leave players room to invent the application, including compassion, personal rituals and goals with no quest or reward. Be candid about where the game fails.
+
+START HERE
+
+The earlier investigation is included in this repository on docs/ooo-investigation-handoff under
+Docs/InvestigationHandoff/
+
+Read 01–05 first. They contain my full philosophy, the whole-game review, the opportunity and feedback investigation, the target and tool proposal, and a source index. Files 06–09 cover combat history, two subsequent reviews, the original plan and visual concepts. The reviews supersede conflicting plan details. The mockups illustrate ideas. Verify what is actually in the game. If the folder is unavailable, use this prompt and Docs/SYSTEMS-DESIGN-PRINCIPLES.md. Treat earlier findings as hypotheses.
+
+PERMISSIONS AND ISOLATION
+
+- You may edit code, content, tests and your own new investigation notes on a dedicated non-main branch. You may use Unity MCP, run the game in Unity Play Mode, take and inspect screenshots, and run relevant tests. Use those capabilities to verify the actual player experience.
+- Repository stevenrichter16/caves_of_ooo. The prior investigator used codex/npc-mystery-thread at 3251a66127867a6b73a1a1ffed494c15337fde77. Leave that checkout intact. Create a new branch such as claude/systemic-depth in an unused worktree from origin/docs/ooo-investigation-handoff. Its game baseline is 6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8 with the Controls V2 changes. If you already created an isolated development branch, keep it and read these references using git show or git archive. Verify the branch, revision and absolute project path before editing. Never work in or modify the main checkout, switch another worktree, overwrite another agent’s work, merge or push.
+- Compare relevant newer fixes on research/astra-discovery, including local 337501d541735487dc6f2a67cf9e0c508ba6f793 if available, before duplicating work. Keep historical behavior, current game behavior and research-only changes distinct.
+- Leave ALL Astra run documentation and evidence untouched. Never edit, append, move, rename, delete or add files in Docs/Verification/AstraDiscovery, Docs/Verification/FirstTenHours or the original recording and collection directories. Keep new notes and screenshots in a separate Claude-owned location. Do not resume or recover Astra sessions, use their saves, operate the player simulator, or start external model jobs.
+- Confirm Unity MCP is connected to YOUR worktree before controlling it. Use a fresh, isolated test profile and save location. A separate Git worktree alone does not isolate Unity saves. Protect my personal build, saves and other editor sessions. If isolation cannot be verified, continue with independent source and evidence work and identify the precise blockage.
+
+WHAT TO INVESTIGATE
+
+Start with a broad review across the opening, travel, terrain and liquids, tools and inventory, crafting and repair, farming and cooking, NPC behavior, production and trade, shelters, creature behavior, combat and magic. The previous thread ended on combat mockups. Combat is one case. Give noncombat systems substantial hands-on attention before deciding what to change.
+
+For each important interaction distinguish four questions.
+
+1. Availability. Can an ordinary character acquire the tool, skill or knowledge before a useful situation arises? Do the ingredients, target, location and timing coincide? Does the opportunity recur and last long enough to act?
+2. Accessibility. What would draw attention to it? Can the player act starting from the target, the item or the ground? Check Look, Focus, C and direction, inventory, keyboard and other supported inputs. Can they tell which object, recipient, cost, risk or missing requirement applies? Check legibility and reliance on color.
+3. Motivation. Why spend the turns, resources and attention? Compare with walking around, waiting, buying something or making an ordinary attack. Account for creative and personal value. An uncommon interaction can still be worthwhile.
+4. Understanding and transfer. What visibly changed and why? Does failure teach a useful distinction? Can the player recover the information later and put it to use in a different context? Do shared properties behave consistently across sources?
+
+STARTING LEADS, NOT A CHECKLIST
+
+- Compare frost lichen and Rime Grip on water and brine, with and without an occupant. Compare rain, cover, crop moisture, Wet and actual surface liquid.
+- Try using a carried flask from a creature, a terrain tile and inventory. Compare water and clay for extinguishing someone. Can a player discover a possibility without being given a combo recipe?
+- Follow a drawgourd from harvest to water carrier to replanting. When is another vessel worth carrying? Contrast that with moving mire to open a shortcut.
+- Investigate whether stocking Sill in time can spare a rabbit and whether anyone would notice. Follow a weir repair into fish prices and stock. Compare physical smithing with goods appearing when trade opens.
+- Follow a porter or shopper who has a real destination. Can players identify a route, spot a need, intervene, offer hospitality and learn afterward whether it helped? Compare grit on ordinary and recorded routes. Check genuine opportunities for creature diversion and aid.
+- For combat, sample an ordinary strike, throw and spell as well as a compound reaction. Check status consumption and reapplication, actual HP changes, delayed effects and failed attempts. If pursuing history, preserve the World log, show three compact interactions with linked consequences, and make older events inspectable without revealing hidden facts. Verify the need before committing to a large redesign.
+
+Find additional cases independently. Investigate successes as carefully as failures. Preserve what made them work.
+
+HOW TO WORK
+
+Use fresh ordinary play to inspect what the player sees. Before looking up an answer, record the cue, your tentative prediction, the attempted action and the outcome. You already have leads, so label guided tests honestly. Use controlled setups separately to isolate one cause. Granted equipment, spawned victims, debug information or an automated success cannot establish ordinary availability or spontaneous discovery.
+
+Capture selected before/action/after screenshots. Record the revision, relevant circumstances, actual target, turns, resources and subsequent opportunity. Where frequency matters, give the number of opportunities and attempts, including misses. Follow consequences beyond the immediate message. Verify source paths and compare a nearby case where your explanation could be wrong.
+
+Before changing anything, briefly challenge your diagnosis. Is the barrier a missing cue, a control, a scarce opportunity, an unappealing tradeoff, inconsistent simulation or unclear feedback? What is the smallest change that addresses it? What valuable uncertainty or alternative could it remove?
+
+Implement and test well-supported, focused improvements on your branch. Check the original behavior, repeat after the change, test a neighboring case and inspect the rendered result. Prefer shared rules, subtle cues, visible NPC behavior and optional conversations. Preserve quick controls and direct terrain targeting. Avoid walls of text, mandatory tutorials, manufactured emergencies and unnecessary new systems.
+
+REPORT BACK
+
+Give me a ranked assessment across the whole game. Include compelling examples, missed opportunities, evidence that contradicted the previous review, what you changed, screenshots, test results, unresolved problems and the five improvements most likely to deepen ordinary play. Separate observed gameplay, controlled tests, source findings and hypotheses. Explain how each recommendation would change a player’s later decision. Tell me what deserves protection as well as what needs work.
+
+Start the investigation now. Do not stop at a plan or spend the whole investigation designing a combat log.

@@ -1,0 +1,161 @@
+Caves of Ooo — Core Design Philosophy
+Discovering and Realizing Systemic Depth
+The experience we want players to repeatedly have is this.
+I noticed something → I formed a theory → I tried it → I understood what happened → I can use that knowledge somewhere else.
+This is one of the fundamental sources of enjoyment we are trying to cultivate in Caves of Ooo.
+We want players to experience the satisfaction of having an idea, trying it, and discovering that the simulation supports their reasoning.
+The world should be understandable enough to reason about, complex enough to continually surprise them, and consistent enough that knowledge becomes valuable.
+A player's understanding of the world should itself be a meaningful form of character progression — something they retain even when starting an entirely new character.
+1. I noticed something
+The world must give players reasons to be curious.
+Players should encounter observable details that suggest possibilities, relationships, vulnerabilities, opportunities and consequences.
+For example:
+- A creature avoids walking through a patch of burning oil.
+- A farmer struggles to maintain a crop during a drought.
+- A metal weapon is lying in shallow water.
+- A merchant's inventory changes after a local workshop resumes production.
+- An enemy becomes visibly brittle after freezing.
+- An NPC repeatedly visits a particular location at dusk.
+These observations should emerge naturally through gameplay.
+Visual presentation, environmental details, NPC behavior, dialogue, sound, examination and contextual information should all contribute to discovery.
+If an interesting mechanic exists but players rarely encounter evidence of it, much of its potential value is being lost.
+2. I formed a theory
+The player should have enough information to develop reasonable hypotheses about how the world works.
+They might wonder:
+- Could I pour oil across a doorway and ignite it once enemies enter?
+- Could I freeze an enemy after soaking it in water?
+- Could I repair the village oven myself without accepting the quest?
+- Could I attract a creature by leaving its preferred food nearby?
+- Could I use a combat movement ability to reach an otherwise inaccessible location?
+- Could restoring local production make a particular resource cheaper?
+- Could I save an injured stranger by throwing a healing tonic toward them?
+We want players constantly asking themselves “What would happen if I tried this?”
+Provide enough information to support that curiosity while preserving the satisfaction of figuring things out independently.
+Explain properties, relationships and observable conditions. Leave room for players to discover combinations and applications themselves.
+3. I tried it
+Players must have practical ways to express their ideas through gameplay.
+An experiment should be limited by understandable properties of the world, available resources, character capabilities and meaningful risks.
+Avoid unnecessary barriers created by:
+- Difficult-to-discover controls.
+- Inconsistent interaction menus.
+- Arbitrary restrictions between systems.
+- Excessive inventory management.
+- Quest-specific permissions for otherwise ordinary actions.
+- Resources so scarce that experimentation becomes prohibitively expensive.
+- Accidental attacks or destructive actions.
+If a player understands that a lamp requires oil, possesses suitable oil and can physically reach the lamp, attempting to fuel it is a reasonable expectation.
+Consider whether the simulation supports that expectation even when the associated quest has been completed, refused or never discovered.
+The world should remain interactive independently of the player's formal objectives.
+4. I understood what happened
+Every meaningful experiment should provide understandable feedback.
+Players should be able to determine:
+- What changed.
+- What caused the change.
+- What resources were consumed.
+- Whether their theory was correct.
+- Why an attempted interaction failed.
+- Whether different circumstances might produce a different result.
+Feedback can come from the world itself.
+A repaired oven emits warmth. A previously dark road becomes illuminated. A merchant begins stocking locally produced goods. A thirsty crop visibly recovers. An injured creature stops bleeding.
+Use the interface to supplement information that would otherwise be difficult to perceive.
+Avoid overwhelming players with constant notifications. Favor quiet, contextual feedback that becomes more detailed when the player chooses to investigate.
+A failed experiment can be just as satisfying as a successful one if it teaches the player something useful.
+5. I can use that knowledge somewhere else
+This is arguably the most important part of the philosophy.
+The knowledge players acquire should remain useful across different circumstances.
+A player who learns that water conducts electricity should be able to consider that relationship when encountering:
+- A flooded corridor.
+- An enemy standing in a puddle.
+- Rain during combat.
+- A throwable vessel of water.
+- A conductive object.
+- Their own wet equipment.
+A player who learns that throwing a healing tonic creates a healing splash should be able to consider using it on an ally, a stranger, a creature or themselves.
+A player who learns that heat accelerates a particular material reaction should be able to reason about other sources of heat.
+Each discovery should expand the player's vocabulary of possible solutions.
+Whenever possible, implement interactions through shared properties and underlying simulation rules so that discoveries naturally transfer between systems.
+A real example from Caves of Ooo
+During an ordinary exploration session, the implementation agent collected water near a ferry and carried it into another region.
+Later, while fighting a diving bird, it experimented with that water.
+1. It soaked the bird.
+2. It discovered that Wet contributed one mark toward Shattered Rime.
+3. It struck the bird with a frost-tempered blade.
+4. It discovered that Wet and Frozen together increased the resonance multiplier from ×2 to ×3.5.
+5. It cast Shattered Rime, consuming both effects and reducing the bird from 24 HP to 2 HP.
+The agent subsequently expressed satisfaction at discovering a reason to carry water far away from where it originally obtained it.
+That is the experience we want to reproduce throughout the game.
+Consider how many existing systems contributed to that single experience.
+- Environmental resources
+- Liquid collection
+- Portable containers
+- Inventory management
+- Weapon fabrication
+- Weapon coatings
+- Creature behavior
+- Status effects
+- Grimoire mechanics
+- Combat positioning
+- Ability previews
+The player combined these systems through their own reasoning.
+There are also opportunities to improve this particular experience. The agent initially struggled to understand what constituted a consumable mark, and the resulting combat feedback emphasized an armor penalty against an enemy that already had zero armor.
+The underlying interaction was excellent. Its discoverability and communication could be improved.
+The distinction between mechanical depth and experienced depth
+Caves of Ooo already possesses considerable mechanical depth.
+However, the depth implemented in the simulation and the depth experienced by the player can be dramatically different.
+A mechanic may be sophisticated internally while appearing extremely simple during ordinary gameplay because:
+- Players don't know it exists.
+- Its properties are difficult to understand.
+- Opportunities to use it rarely arise.
+- Its benefits are too insignificant to influence decisions.
+- Its consequences are difficult to observe.
+- Other systems prevent intuitive applications.
+- A simpler alternative consistently makes it irrelevant.
+- Players cannot remember or retrieve what they previously learned.
+When a system feels shallow, investigate these possibilities before concluding that it needs additional mechanics.
+Sometimes the most impactful improvement is making an existing relationship visible, removing an unnecessary restriction, introducing a meaningful opportunity or improving the feedback surrounding an interaction.
+Preserve the pleasure of discovery
+There is an important balance between accessibility and mystery.
+Consider these three hypothetical descriptions of an oil flask.
+Too little information
+A flask of dark oil.
+Too much instruction
+Pour this oil onto the ground in front of approaching enemies, then cast a fire ability to create a burning barrier that damages them and restricts movement.
+The desired direction
+A thick, combustible oil. Clings to surfaces and spreads across water. Burns readily when exposed to sufficient heat.
+The third description gives the player information from which they can develop numerous ideas independently.
+They might create a trap, ignite a weapon, experiment with water, establish a defensive perimeter or accidentally cause a disaster.
+All of those possibilities are interesting.
+Make the properties discoverable. Let the player invent the application.
+Preserve player-authored meaning
+This philosophy extends beyond mechanical problem-solving.
+During another play session, the agent encountered a dead NPC named Holt. Remembering a cultural tradition it had learned from an in-game book, it split its food, named one portion “Holt's half,” and left it beside his body.
+There was no quest requiring this. No achievement. No mechanical reward.
+The player had developed their own reason to perform an action, and the existing systems allowed them to express it.
+These experiences are extremely valuable.
+Allow the world to support curiosity, compassion, experimentation, personal rituals, self-imposed goals and decisions that the developers never explicitly anticipated.
+Avoid turning every meaningful interaction into a formal objective or reward.
+How to evaluate any gameplay system
+When reviewing, designing or implementing a system, ask the following questions.
+Dimension	Question Discovery	How would an ordinary player first notice this possibility? Reasoning	What information would allow them to form a reasonable theory? Opportunity	How frequently would circumstances arise where this knowledge matters? Motivation	Why would they want to try it? Accessibility	Can they express their idea through the available controls? Consistency	Does the simulation respond according to understandable rules? Feedback	Can they understand what happened and why? Failure	Does an unsuccessful attempt teach them anything? Transferability	Where else could they apply what they learned? Memory	Can they recover important knowledge after time away? Agency	Can they pursue their own goals independently of authored objectives? Surprise	Can these mechanics produce interesting outcomes we didn't explicitly design?
+How to playtest with this philosophy
+During playtesting, pay particular attention to the thoughts and intentions that arise naturally while playing.
+Record moments such as:
+- “I wonder if I can do this.”
+- “I expected that to work.”
+- “I didn't realize those two things interacted.”
+- “I understand why that happened now.”
+- “I could have used this earlier.”
+- “I'm going to keep one of these with me from now on.”
+- “I want to come back here when I have the right equipment.”
+- “Next time I create a character, I want to try something completely different.”
+These observations are among the most valuable evidence you can collect.
+Whenever one occurs, investigate the surrounding circumstances. Determine whether the game supported the player's reasoning, what made the discovery possible and whether that knowledge influenced subsequent decisions.
+Pay equally close attention to moments when the player had a genuinely interesting idea that the simulation failed to accommodate.
+Those moments are potential design opportunities.
+The ultimate design goal
+We want Caves of Ooo to become a game where familiarity with its world continually increases the number of interesting possibilities a player can perceive.
+An inexperienced player sees a pool of water.
+An experienced player sees a potential conductor, a firefighting resource, a source of drinking water, a farming resource, a means of applying Wet, an opportunity to create ice, a component in a magical interaction, or a danger under the wrong circumstances.
+Both players are looking at the same pool of water.
+The difference is what they have learned about the world.
+That difference is one of the most important forms of progression we want Caves of Ooo to offer.
