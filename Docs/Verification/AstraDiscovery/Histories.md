@@ -330,6 +330,14 @@ This raises two questions. Can the traveler still return the warden to Sill? Sho
 
 D found ward oil for sale at 4720 and bought it on the way to Sill, correctly anticipated that the warning would disappear back in Sill (4742–46), then tried the same companion with both ingredients (4758–68). The contract was available. An oil handover was missing. D wondered if Sill's own warden might work, pursued a lookalike, then found the resident in a flooded building (5076). The handover there repaired the lantern (5087). D wondered if this second person could pay for the first one's job. The log at 5102 records completion, 10 drams and 40 XP. No dismissal or restart required. D found a way through an inconsistent invitation. Had D followed the earlier renunciation prompt, this would have been a different story.
 
+### From pushing to luring
+
+D placed a cord at (35,12) behind a pacified snake at (36,12). From (37,12), D predicted a westward Jet Blast would drive the snake into the cord (3867). At 3869 the log reported wetness, a broken truce, rooting and the cord tearing away. This was a test of pushing something else onto a known hazard.
+
+In Marrowstye, D read the inspection copy (4229–32), opened the bracing rack, repaired the service gate from outside (4270–75) and entered. D wanted to draw the half-set intake into holding, then get past it. This time D laid a snare and **waited for the enemy to move itself** (4291–4331). The cord caught it. D chose to vault past while it was rooted (4335), then used Calm just as the intake prepared a northward lash (4337). The log reported the lost attack, a pause and the end of the root. D passed through the transfer gate and closed it (4346), then took gloves, a field dressing and two fire clay from the recovery cabinet. The inspection gate still reported locked at 4381.
+
+Two players arrived at [similar escapes](#through-the-same-gate) from opposite sides. The encounter teaches the timing of the lash. Neither player was instructed by the operator to use Vault. D combined a consumable trap with two familiar actions to create a safe moment. The cabinet was accessible afterwards. We did not establish a requirement to spare the creature, a permanent confinement or a village reward for either method.
+
 ### An ember in a different climate
 
 Before entering a cave D retrieved cooked meat from storage. It still showed one turn of Burning (4733). At 5565 D wanted to put fire near a pacified ice wight and then use water to make steam. At 5591 the pack still showed one turn. D predicted that dropping the meal again could light a second campfire, this time underground beside an enemy. Several things could have explained the first ignition, including the steam vent and the resin.

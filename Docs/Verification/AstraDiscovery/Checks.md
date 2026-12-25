@@ -299,3 +299,15 @@ The traveler can leave rather than make an offer. After a proposal the game pres
 **Decision for review.** Holt's admission and acknowledging him are distinct in the authored dialogue. The acknowledgment is what actually records HoltConfides. To preserve that choice, an exit during the confession leaves BypassHolt available on the written route. Citing the figures then has the same two-point cost as never talking to him or losing him beforehand. Hear him out and thank him before the decision, even after making the proposal, and there is no such cost. No new penalty is assessed merely for reading or for proposing the meeting.
 
 All **187 distinct cases in nine fixtures** passed, exit 0. All 132 changed Assets matched. XML SHA-256 `54ecff870224d8dea869b90b8172971bf23dd9a8976ce94221f20c8aab279d88`.
+
+### A shattering blow · [4cb842b27](https://github.com/stevenrichter16/caves_of_ooo/commit/4cb842b27fad633b738d08cac1537d814253dc0e)
+
+At D 5658 a creature with four HP died after a hit for three. At 5663 the dead creature was still selectable. The original material handler sent neither a killer nor a location to ordinary combat. The zone is required even when there is no attacker.
+
+I fixed a Kindle roll at three against an ice wight, once with one HP and once with four. A first roll of four killed outright and missed the interesting case. In the corrected comparison the original game passed the direct kill. Six fracture checks failed on missing source or zone, including Ice Lance against a glass scorpion. A seventh failed on the missing explanation of the damage to a survivor.
+
+The revised direct hit and the fatal secondary hit each finish the encounter once. In separate checks the same cast leaves a healthy wight with 14 of 24 HP, and at four HP shows just one point lost to thermal shock before death. The one-hit death and two-hit death drop the carried key at the impact point and award the same level-adjusted XP once. An unnamed heat source and an NPC both remove the target without paying the player. Hidden heat damage stays hidden. Freezing passes the caster only at onset and leaves no status on a dead target. No change to brittleness, damage or the ownership of a spreading fire.
+
+Removal exposed two dependencies on the old location. A neighboring heat probe stayed at 20 degrees instead of 27.5 after Kindle. The second of two contacts in one cell missed its heat when the first died. Remember the impact square and each cell's original contacts, excluding new drops. For Ice Lance the first water test omitted the tile reaction catalog. With the catalog loaded, restoring just the old Ice Lance code again left the water liquid under the removed scorpion. The revised lance left ice. These are tests using the game's spell events and world rules. D's own history stays on its earlier build.
+
+All **501 distinct cases in 21 fixtures** passed, exit 0. All 136 changed Assets matched. XML SHA-256 `059ba39f80114a3422b231fdd9d2276f0169a0d177bb2c107d51aa2c96d6917e`.
