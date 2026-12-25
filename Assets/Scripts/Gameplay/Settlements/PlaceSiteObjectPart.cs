@@ -101,7 +101,7 @@ namespace CavesOfOoo.Core
             var lines = new List<string>
             {
                 site.Stage == RepairStage.Fouled ? data.Broken + (buyer == "" ? "" : " " + buyer)
-                    : "Patched for now" + (left == "" ? "." : " for " + left + "."),
+                    : "Patched for now." + (left == "" ? "" : " It holds for " + left + "."),
                 "", "Lasting repair"
             };
             AddRepairRequirements(lines, data.Lasting);
@@ -129,7 +129,7 @@ namespace CavesOfOoo.Core
             if (ContractStatus != null) return;
             if (site.Stage >= RepairStage.StableRepair)
             {
-                if (!data.OffersShelteredRest) guide.Limits.Add("It is mended and working; there is nothing more to do to it.");
+                if (!data.OffersShelteredRest) guide.Limits.Add("No further repairs are needed.");
                 return;
             }
             guide.How.Add("Stand beside it, press C and choose mend the " + data.Name + " for good" + (data.HasPatch && site.Stage == RepairStage.Fouled ? ", or patch it for now" : "") + ". The menu lists each material with how many you carry.");
@@ -348,9 +348,15 @@ namespace CavesOfOoo.Core
         protected override bool CurrentSource(Zone zone) => AtInstallation(zone, DrownedLedgerCompositionPlan.ZoneID,
             "ledger-survey-line", "WillowHaftComponent", 2, false);
         public override string DescribeState(DescribeContext context)
-            => !CurrentSource(context.Zone ?? ParentEntity?.SpatialZone) ? null : Harvested
-                ? "The spare stakes beside the line have been taken."
-                : "Two spare willow stakes lie beside the cord. Take them to patch the line for a while.";
+        {
+            var zone = context.Zone ?? ParentEntity?.SpatialZone;
+            if (!CurrentSource(zone)) return null;
+            if (Harvested) return "The spare stakes beside the line have been taken.";
+            var manager = WorldLocationContext.For(zone)?.SettlementManager;
+            return manager != null && manager.TryGetExistingSite(zone.ZoneID, "SurveyLine", out var line) && line.Stage == RepairStage.Fouled
+                ? "Two spare willow stakes lie beside the cord. Take them to patch the line for a while."
+                : "Two spare willow stakes lie beside the cord. You can still salvage them.";
+        }
     }
 
     /// <summary>The old wash basket on the first landing can be emptied once when the water drops.</summary>

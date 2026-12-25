@@ -225,6 +225,12 @@ namespace CavesOfOoo.Tests
                 var row = SurveyAction(pump, "Harvest");
                 Assert.That(row.Display, Does.Contain("wash basket"));
                 Assert.That(string.Join(" ", Menu(pump)), Does.Contain("within reach"));
+                if (method == "repair")
+                {
+                    var state = SiteDocument(pump);
+                    StringAssert.Contains("wash basket", state);
+                    StringAssert.DoesNotContain("nothing more to do", state);
+                }
                 Assert.That(Examine(pump), Does.Contain("sieve"));
                 Assert.True(ChooseSurveyAction(pump, row));
                 Assert.AreEqual(1, Count("IronWashings"));
@@ -417,6 +423,46 @@ namespace CavesOfOoo.Tests
                 Assert.AreSame(Actor, Clock.ProcessUntilPlayerTurn());
                 Assert.AreEqual(RepairStage.Fouled, site.Stage);
                 Assert.IsNull(site.RelapseAtTurn);
+            });
+        }
+
+        string SiteDocument(Entity owner) => string.Join("\n",
+            ExamineDocumentBuilder.BuildWorld(owner, Zone, Zone.GetEntityCell(owner), Actor).Sections.Select(part => part.Text));
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void SurveyLineOffersTheRemainingStakesWithoutPrescribingASecondPatch(bool lasting)
+        {
+            WithSurveyLine((_, line, site) =>
+            {
+                StringAssert.Contains("Take them to patch", SiteDocument(line));
+                if (lasting) { Give("OakHaftComponent", 3); Give("LeatherBindingComponent", 1); }
+                else Give(WillowStake, 2);
+                Assert.True(ChooseSurveyAction(line, SurveyAction(line, lasting ? "PlaceSiteRepair|Lasting" : "PlaceSiteRepair|Patch")));
+                Assert.AreEqual(lasting ? RepairStage.StableRepair : RepairStage.TemporarilyPurified, site.Stage);
+                Assert.AreEqual(0, Count(WillowStake));
+                var state = SiteDocument(line);
+                StringAssert.Contains("Two spare willow stakes", state);
+                StringAssert.Contains(lasting ? "No further repairs are needed" : "It holds for 14 hours.", state);
+                StringAssert.Contains("still salvage", state);
+                StringAssert.DoesNotContain("Take them to patch", state);
+                StringAssert.DoesNotContain("nothing more to do", state);
+                Assert.False(Actions(line).Any(row => row.Command == "PlaceSiteRepair|Patch" && !row.IsDisabled));
+                if (!lasting)
+                {
+                    int expiry = site.RelapseAtTurn.Value;
+                    SchedulePlayerAt(expiry - 1);
+                    Clock.AdvanceClock(1);
+                    Assert.AreSame(Actor, Clock.ProcessUntilPlayerTurn());
+                    Assert.AreEqual(RepairStage.Fouled, site.Stage);
+                    StringAssert.Contains("Take them to patch", SiteDocument(line));
+                }
+
+                Assert.True(ChooseSurveyAction(line, SurveyAction(line, "Harvest")));
+                Assert.AreEqual(2, Count(WillowStake));
+                StringAssert.Contains("have been taken", SiteDocument(line));
+                StringAssert.DoesNotContain("Take them to patch", SiteDocument(line));
+                Assert.False(Actions(line).Any(row => row.Command == "Harvest"));
             });
         }
 
