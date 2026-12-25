@@ -6,7 +6,7 @@ namespace CavesOfOoo.Core
     public sealed class ReinforcedPlatingTinkerModification : ITinkerModification
     {
         internal const int AVDelta = 1, DVDelta = -1;
-        private const string ModTag = "ModReinforcedPlating";
+        internal const string ModTag = "ModReinforcedPlating";
 
         public string Id => "mod_reinforced_plating";
 

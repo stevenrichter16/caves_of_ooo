@@ -1357,6 +1357,7 @@ namespace CavesOfOoo.Rendering
                 {
                     var a = itemDisplay.Actions[i];
                     if (a.Command == "Throw") continue; // handled below via lowercase "throw"
+                    if (a.RecipeListOnly) continue; // "Craft with" lists these
                     if (a.Command == "OpenContainer" && storageView) continue;
                     if ((materialGuidance || tonicGuidance || equipmentGuidance)
                         && a.Command == "Examine") continue;

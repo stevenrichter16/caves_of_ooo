@@ -387,7 +387,8 @@ namespace CavesOfOoo.Rendering
         }
         public static string Disassembly(Entity actor, Entity item)
         {
-            if (!Owned(actor, item) || actor.GetPart<BitLockerPart>() == null) return "Disassembly unavailable: no current owned item or tinkering access.";
+            if (!Owned(actor, item)) return "Disassembly unavailable: you no longer have this item.";
+            if (actor.GetPart<BitLockerPart>() == null) return GearDismantling.Summary(item);
             return TinkeringService.TryDescribeDisassemblyYield(item, out string bits, out string reason)
                 ? "Disassemble one unit for <" + bits + ">. The item is destroyed; recovery is deliberately partial."
                 : "Disassembly unavailable: " + reason;

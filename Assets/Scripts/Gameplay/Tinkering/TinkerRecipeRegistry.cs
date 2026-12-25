@@ -28,6 +28,9 @@ namespace CavesOfOoo.Core
             "Content/Data/Tinkering/Recipes"
         };
 
+        // What each recipe costs in carried goods. Laid over the recipes above once they are loaded.
+        private const string MaterialsPath = "Content/Data/Tinkering/Materials_V1";
+
         private static bool _initialized;
 
         public static void EnsureInitialized()
@@ -57,6 +60,7 @@ namespace CavesOfOoo.Core
             }
 
             MergeGeneratedEquipmentBuildRecipes();
+            MergeMaterials(Resources.Load<TextAsset>(MaterialsPath)?.text);
 
             if (!loadedFromJson && RecipesById.Count == 0)
                 Debug.LogWarning("TinkerRecipeRegistry: no recipe files found and no generated build recipes were available.");
@@ -139,6 +143,35 @@ namespace CavesOfOoo.Core
                     continue;
 
                 RecipesById[recipe.ID] = recipe;
+            }
+        }
+
+        /// <summary>Give known recipes their material price, and add the goods that never had a recipe.</summary>
+        internal static void MergeMaterials(string json)
+        {
+            if (string.IsNullOrWhiteSpace(json)) return;
+            TinkerRecipeFileData file = JsonUtility.FromJson<TinkerRecipeFileData>(json);
+            if (file?.Recipes == null) return;
+            foreach (TinkerRecipe entry in file.Recipes)
+            {
+                if (entry == null || entry.Needs.Count == 0) continue;
+                bool build = string.Equals(entry.Type, "Build", StringComparison.OrdinalIgnoreCase);
+                TinkerRecipe recipe = null;
+                if (!string.IsNullOrWhiteSpace(entry.ID)) RecipesById.TryGetValue(entry.ID, out recipe);
+                else if (build) TryGetBuildRecipeForBlueprint(entry.Blueprint, out recipe);
+                // Two ways to make one thing are two recipes, never one overwriting the other.
+                if (recipe == null || recipe.Needs.Count > 0)
+                {
+                    if (!build || string.IsNullOrWhiteSpace(entry.Blueprint)) continue;
+                    if (string.IsNullOrWhiteSpace(entry.ID)) entry.ID = "craft_" + ToSnakeCase(entry.Blueprint);
+                    if (RecipesById.ContainsKey(entry.ID)) continue;
+                    if (entry.NumberMade < 1) entry.NumberMade = 1;
+                    if (string.IsNullOrWhiteSpace(entry.DisplayName))
+                        entry.DisplayName = "Craft " + TitleCaseWords(SplitIdentifierIntoWords(entry.Blueprint));
+                    RecipesById[entry.ID] = entry;
+                    continue;
+                }
+                recipe.PriceIn(entry);
             }
         }
 

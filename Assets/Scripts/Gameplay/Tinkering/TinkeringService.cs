@@ -58,6 +58,12 @@ namespace CavesOfOoo.Core
                 return RejectCraft(crafter, recipeId, reason);
             }
 
+            if (recipe.Needs.Count > 0 && string.IsNullOrWhiteSpace(recipe.Cost) && string.IsNullOrWhiteSpace(recipe.Ingredient))
+            {
+                reason = "This is made from materials, not bits.";
+                return RejectCraft(crafter, recipeId, reason);
+            }
+
             if (!IsBuildRecipe(recipe))
             {
                 reason = "Recipe is not a build recipe.";

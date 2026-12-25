@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 
 namespace CavesOfOoo.Core
 {
@@ -33,5 +35,43 @@ namespace CavesOfOoo.Core
         /// Empty for recipes that don't yet have a description.
         /// </summary>
         public string Description;
+
+        /// <summary>
+        /// What ordinary play pays: carried goods as "Blueprint*count" separated by commas, the main one first.
+        /// Empty means the recipe exists only for the developer bit locker and is never listed.
+        /// </summary>
+        public string Materials;
+
+        /// <summary>Where the work is done: Forge, Cutting (a carried cutting tool), Fire, or empty for hand work.</summary>
+        public string Work;
+
+        /// <summary>Recipe list section, a <see cref="PackRecipeCategory"/> name. Empty is Tinkering.</summary>
+        public string Section;
+
+        [NonSerialized] private (string Blueprint, int Count)[] _needs;
+
+        /// <summary><see cref="Materials"/>, read once. Empty when any entry is malformed.</summary>
+        internal IReadOnlyList<(string Blueprint, int Count)> Needs => _needs ??= ReadNeeds(Materials);
+
+        internal void PriceIn(TinkerRecipe entry)
+        {
+            Materials = entry.Materials; Work = entry.Work; Section = entry.Section;
+            _needs = null;
+        }
+
+        private static (string, int)[] ReadNeeds(string text)
+        {
+            var needs = new List<(string, int)>();
+            foreach (string entry in (text ?? "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string[] pair = entry.Split('*');
+                string blueprint = pair[0].Trim();
+                if (pair.Length != 2 || blueprint.Length == 0 || needs.Exists(need => need.Item1 == blueprint)
+                    || !int.TryParse(pair[1], NumberStyles.None, CultureInfo.InvariantCulture, out int count)
+                    || count < 1) return Array.Empty<(string, int)>();
+                needs.Add((blueprint, count));
+            }
+            return needs.ToArray();
+        }
     }
 }

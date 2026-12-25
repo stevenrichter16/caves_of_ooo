@@ -356,6 +356,7 @@ later content tier may add a `concentrate` station upgrade for +1 tier,
 but base M1 is count-insensitive.
 
 ### 6.5 Reagent acquisition → **Forage / butcher / harvest, no bit-disassembly (LOCKED)**
+_Bits are no longer used in ordinary play. Tinkering recipes cost real goods (SYSTEMIC-DEPTH.md, S42)._
 Reagents come from *playing the world*: forage nodes (plants), butchering
 creature kills (monster parts), harvesting biome features (brine pools,
 glow-caves), and looting. **No** "disassemble item → reagent" step — that

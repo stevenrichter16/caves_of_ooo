@@ -47,7 +47,7 @@ namespace CavesOfOoo.Core
         internal static string Escaped(Entity item) => Uri.EscapeDataString(item.ID);
         internal static bool Fresh(Entity item, string blueprint) => CropYieldService.Fresh(item, blueprint)
             && item.HasTag("Item") && !item.HasTag("Terrain");
-        static bool HasIdentity(IEnumerable<Entity> owners, Entity item)
+        internal static bool HasIdentity(IEnumerable<Entity> owners, Entity item)
         { foreach (var owner in owners) if (ReferenceEquals(owner, item) || owner?.ID == item.ID) return true; return false; }
 
         // Create every output before touching payment. The receipt records actual merge recipients,

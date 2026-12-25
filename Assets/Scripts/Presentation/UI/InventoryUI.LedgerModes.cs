@@ -46,7 +46,7 @@ namespace CavesOfOoo.Rendering
             var locker = PlayerEntity?.GetPart<BitLockerPart>();
             if (_tinkerRows.Count == 0)
                 LSecondaryText(new Rect(44, 238, 644, 110), locker == null
-                    ? "No tinkering access is available for this character."
+                    ? "Making and improving gear is under Crafting now. Open Crafting and choose Recipes."
                     : "No known recipes in this mode.", LMuted);
             LSecondaryRange(new Rect(44, 662, 644, 22), _tinkerScrollOffset,
                 LedgerTinkerVisibleRows, _tinkerRows.Count);

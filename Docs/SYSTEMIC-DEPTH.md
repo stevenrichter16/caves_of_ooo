@@ -50,6 +50,8 @@ forced event. Text describes properties and results. It never names a solution.
 | S39 | A weapon you forged was weaker than a cheap one off a shelf | Fitting parts at a forge adds 2 damage and 2 penetration to any head, and four heads hit harder | `WeaponForgingService.Fit` |
 | S40 | Old gear could only be sold | Any weapon or armour can be taken apart and always gives material back: metal at a forge, the rest with a knife | `GearDismantling` |
 | S41 | A shop paid the same for the first and the fortieth | Prices follow the shelf, and people buy a flooded shelf down between visits | `ShelfPrice` |
+| S42 | Tinkering was a developer-only screen paid for in bits; none of its 59 weapons and armours could be made | 59 things and 5 improvements are made from carried goods in the ordinary Crafting list | `GearMaking`, `Materials_V1.json` |
+| S43 | Iron blanks and leather could not be gathered, so the metal and leather recipes had no start | Raw iron seams in the Sodden, the Stump and caves; hides from six large beasts; both worked into the existing materials | `IronSeepBuilder`, `Objects.json` |
 
 ## Decisions worth knowing
 
@@ -105,6 +107,29 @@ forced event. Text describes properties and results. It never names a solution.
   changes. Buying out a shelf and selling it back cannot pay. Not affected: weapons, armour, salt, daily specials, one-dram
   goods and counters that make their own stock. The trade screen says why in one line. Shops now also bring in goods they
   have run out of, once a day, so a bare shelf does not stay bare.
+- **S42.** Owner's decision: one crafting system. Bits are gone for ordinary play. The old recipes stay in
+  `Recipes_V1.json`; `Materials_V1.json` says what each costs, where it is worked and which list it sits in. A recipe
+  without materials is not listed. Costs are at least the value of the product, so making and selling never profits, and
+  making then taking apart never returns more than went in. Rows are in Recipes and "Craft with", not in the item popup.
+  A piece can be improved once. Improved, rented, borrowed, marked or broken gear is never used up as material.
+  Studying a schematic adds its pattern to the recipe list. Tools and camp goods with a forge or knife recipe can also be
+  taken apart, for about half of their main material. A box must be empty.
+  The Tinkering tab stays for developer characters and points everyone else to Crafting.
+- **S43.** Two raw lumps make one iron blank at a forge. A hide becomes leather over a fire with timber, or three at a time
+  with pale salt. Seams use their own dice, so no other generated content moves; saved zones do not gain seams.
+
+## Idea, not built: gear that breaks but is easy to mend
+
+Gear does not break today, by the owner's decision. If it should later, the smallest version is:
+
+1. Three states only: sound, **worn**, **broken**. No wear numbers to watch.
+2. Only events wear gear, never ordinary swings: blocking a crushing critical hit, acid, fire on wood or leather,
+   striking stone. The message names the cause, so the player can avoid it next time.
+3. Worn gear works fully and says so. Broken gear still works at a clear penalty (about half its armor, or 2 less
+   penetration). It is never destroyed.
+4. Mending takes **one** unit of the material the thing would give when taken apart. Worn gear is mended anywhere;
+   broken metal needs a forge, everything else a knife. Any smith does it for a few drams.
+5. It reuses `BrokenEffect`, `RepairablePart` and the material rule in `GearDismantling`, so new gear needs no new data.
 
 ## Overlap with `research/astra-discovery`
 
@@ -136,6 +161,9 @@ The game code ran headlessly through `Tools/EditModeRunner` (real game rules, st
 | S36–S38 with skill, conversation, concern and quest classes | The same five `W2ContentTests` failures, nothing new |
 | S39–S40, 104 classes in two halves | 23 failures, all of which also fail on the untouched code |
 | S41 with shop, credit, demand and consignment classes | 320 run, all pass. One lot-splitting test now counts each sale landing on the shelf |
+| S42–S43: making, dismantling, schematics, tinkering, seams | 139 run, all pass after one schematic wording test was updated |
+| S43 with corpse, Sodden, Stump, waysite, density and cave generation classes | 671 run, 7 failures. Four were rerun on the untouched code and fail there too; the other three are the known `SavedPartContractTests` failures |
+| S42–S43 with pack actions, recipe books, shops, loot, forging, harvest and mineral classes | 1,097 run. One failure was mine (a seam tagged as plant forage) and is fixed; the other, `MoneySupplyTests`, was already known |
 | Weapon and armor modifications, run on every weapon and armor item in the game | All eight apply or refuse with a reason. For the five that change numbers, the preview matched the result on the three items compared. The three mineral edges show no numbers, and their combat effect was checked by reading only |
 | Four fixes removed on purpose (S8, S9 twice, S13) | Each caught by its own test |
 
@@ -160,6 +188,12 @@ Neither has `JournalLessonsTests`. No one has played these changes.
 - 🔵 S38 cannot tell dead from away, so it says "gone" for both.
 - 🔵 Most gear can't be broken or repaired at all: 47 of the 59 weapon and armor items have no
   repair, including spears, plate and everything you forge. Whether damage should reach them is a design choice.
+- 🟡 Fixed: the first sharpening recipe needed frog oil, which the game does not class as a usable item, so it could never be worked.
+- 🧪 S42 edits four inventory screen files that have never been compiled here, and updates one screen test
+  (`GameAuditCraftingFlowTests`) that has not been run.
+- 🔵 S43's seam, iron lump and raw hide have no world picture yet and will show as letters on the ground. In the pack the lump
+  borrows choir-iron's icon and the hide borrows leather's.
+- 🔵 Hides come only from creatures that left nothing before; bears still give meat.
 - 🧪 Compile the two interface files and run `JournalLessonsTests`, `RitePreviewTests`,
   `CryomancyRimeGripTests` and `LocalPorterOrderTests` in Unity before merging.
 - ⚪ The S5 line can land in the middle of a fight. It appears at most once per reaction.

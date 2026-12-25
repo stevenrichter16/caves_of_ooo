@@ -6,7 +6,7 @@ namespace CavesOfOoo.Core
     public sealed class FlexweaveTinkerModification : ITinkerModification
     {
         internal const int AVDelta = -1, DVDelta = 2;
-        private const string ModTag = "ModFlexweave";
+        internal const string ModTag = "ModFlexweave";
 
         public string Id => "mod_flexweave";
 

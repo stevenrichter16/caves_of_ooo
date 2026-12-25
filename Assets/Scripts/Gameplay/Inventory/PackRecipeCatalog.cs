@@ -101,7 +101,6 @@ namespace CavesOfOoo.Core
         }
 
         private const string StillMenu = "Use the standing still's interaction menu.";
-        private const string TinkeringMenu = "Use the Tinkering tab with the schematic learned.";
 
         private static void AddStillRecipes(InventoryActionList rows, EntityFactory factory)
         {
@@ -122,41 +121,33 @@ namespace CavesOfOoo.Core
                     "Keep a conductive crust and one unit of water.", brine + " Clear the ground underfoot for the crust.", StillMenu);
         }
 
+        // Only what can be paid for with carried goods is listed. Mineral work has its own rows above.
         private static void AddTinkeringRecipe(InventoryActionList rows, EntityFactory factory, TinkerRecipe recipe)
         {
-            if (recipe == null || string.IsNullOrWhiteSpace(recipe.ID) || string.IsNullOrWhiteSpace(recipe.Blueprint)) return;
+            if (recipe == null || recipe.Needs.Count == 0 || string.IsNullOrWhiteSpace(recipe.Blueprint)) return;
             string id = "tinker:" + recipe.ID;
-            var costs = BitCost.ToCounts(recipe.Cost);
-            string requirements = costs.Count == 0 ? "" : "Bits needed " + string.Join(", ",
-                costs.OrderBy(pair => pair.Key).Select(pair => $"{pair.Value} × {pair.Key}")) + ".";
-            if (!string.IsNullOrWhiteSpace(recipe.Ingredient))
+            string requirements = "Uses " + GearMaking.MaterialText(factory, recipe) + "." + (recipe.Work switch
             {
-                var ingredients = recipe.Ingredient.Split(',').Select(name => MaterialProcessActions.Label(factory, name.Trim()));
-                requirements += (requirements.Length > 0 ? " " : "") + "Use " + string.Join(" or ", ingredients) + ".";
-            }
-
-            if (string.Equals(recipe.Type, "Build", StringComparison.OrdinalIgnoreCase))
+                GearMaking.Forge => " Work beside a working forge.",
+                GearMaking.Cutting => " Carry a knife or another cutting tool.",
+                GearMaking.Fire => " Work beside a lit fire.",
+                _ => ""
+            });
+            if (GearMaking.IsBuild(recipe))
             {
                 string result = recipe.NumberMade > 1
                     ? $"{recipe.NumberMade} × {MaterialProcessActions.Label(factory, recipe.Blueprint)}" : null;
-                AddProduct(rows, factory, id, PackRecipeCategory.Tinkering, recipe.Blueprint,
-                    requirements, result, TinkeringMenu);
+                AddProduct(rows, factory, id, GearMaking.Section(recipe), recipe.Blueprint, requirements, result);
+                return;
             }
-            else if (string.Equals(recipe.Type, "Mod", StringComparison.OrdinalIgnoreCase))
+            string target = recipe.TargetPart switch
             {
-                string title = string.IsNullOrWhiteSpace(recipe.DisplayName) ? recipe.Blueprint : recipe.DisplayName;
-                if (title.StartsWith("Apply ", StringComparison.OrdinalIgnoreCase)) title = title.Substring(6);
-                string target = !string.IsNullOrWhiteSpace(recipe.TargetBlueprint)
-                    ? MaterialProcessActions.Label(factory, recipe.TargetBlueprint) : recipe.TargetPart switch
-                    {
-                        "MeleeWeapon" => "a melee weapon",
-                        "Armor" => "a piece of armor",
-                        "Equippable" => "an equippable item",
-                        _ => "compatible equipment"
-                    };
-                requirements = "Target " + target + "." + (requirements.Length > 0 ? " " + requirements : "");
-                AddReference(rows, id, PackRecipeCategory.Tinkering, title, recipe.Description, requirements, TinkeringMenu);
-            }
+                "MeleeWeapon" => "an edged or pointed weapon",
+                "Armor" => "a piece of armor",
+                _ => "suitable equipment"
+            };
+            AddReference(rows, id, GearMaking.Section(recipe), GearMaking.Title(factory, recipe), recipe.Description,
+                "Improves " + target + " in your pack, once. " + requirements);
         }
 
         private static void AddProcess(InventoryActionList rows, EntityFactory factory, MaterialProcessDefinition process)

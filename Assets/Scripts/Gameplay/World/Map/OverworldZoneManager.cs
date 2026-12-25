@@ -319,7 +319,12 @@ namespace CavesOfOoo.Core
         /// (<see cref="WaysitePlan.IsEligible"/>); the Overwrit's budget is zero by canon.</summary>
         private ZoneGenerationPipeline WithWaysites(ZoneGenerationPipeline pipeline, BiomeType biome, int tier, string zoneID)
         {
-            if (pipeline != null && WaysitePlan.IsEligible(this, zoneID)) pipeline.AddBuilder(new WaysiteBuilder(biome, tier, WorldSeed));
+            if (pipeline != null && WaysitePlan.IsEligible(this, zoneID))
+            {
+                pipeline.AddBuilder(new WaysiteBuilder(biome, tier, WorldSeed));
+                if (biome == BiomeType.Sodden || biome == BiomeType.Stump)
+                    pipeline.AddBuilder(new IronSeepBuilder(WorldSeed, percent: 60, byWater: biome == BiomeType.Sodden));
+            }
             return pipeline;
         }
 
@@ -647,7 +652,11 @@ namespace CavesOfOoo.Core
             pipeline.AddBuilder(new StairsDownBuilder(this));
             // Ordinary columns only: authored chambers, sinkhole floors, lairs and
             // catacomb villages keep their own stairs.
-            if (layout?.IsOrdinaryColumn == true) pipeline.AddBuilder(new CaveClimbOutStairsBuilder(WorldSeed));
+            if (layout?.IsOrdinaryColumn == true)
+            {
+                pipeline.AddBuilder(new CaveClimbOutStairsBuilder(WorldSeed));
+                pipeline.AddBuilder(new IronSeepBuilder(WorldSeed, percent: 40, byWater: false));
+            }
             pipeline.AddBuilder(new StairConnectorBuilder(floorBP));
             if(layout?.IsOrdinaryColumn==true
                 &&(layout.SurfaceBiome==BiomeType.Spread||layout.SurfaceBiome==BiomeType.Sodden||layout.SurfaceBiome==BiomeType.Beating)

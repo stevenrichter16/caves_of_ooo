@@ -6,7 +6,7 @@ namespace CavesOfOoo.Core
     public sealed class DuelistCutTinkerModification : ITinkerModification
     {
         internal const int AVDelta = -1;
-        private const string ModTag = "ModDuelistCut";
+        internal const string ModTag = "ModDuelistCut";
         private const string BonusStat = "Agility";
         internal const int BonusAmount = 2;
 

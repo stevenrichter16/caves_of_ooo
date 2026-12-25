@@ -74,7 +74,7 @@ Outside combat:
 
 ## 8. What I changed
 
-Thirty-eight changes, described with their checks in [SYSTEMIC-DEPTH.md](SYSTEMIC-DEPTH.md):
+Forty-three changes, described with their checks in [SYSTEMIC-DEPTH.md](SYSTEMIC-DEPTH.md):
 
 - **Consistent rules:** bolts and blasts act on the ground they reach; fire dries a watered crop and burns a dry one; metal carries charge; burning bodies light oil; Rime Grip freezes brine and mire; awnings keep rain off crops; grit works on recorded routes.
 - **Honest results:** rites name what they spent and actually did; Kindle explains a failure; flooded beds say so; acid kills have a killer; Sill says when the rabbit was spared.
@@ -91,14 +91,11 @@ was not run. Two interface files have never been compiled. **Please treat this a
 can be obtained. Cooking always improves food. The five numeric weapon and armor
 modifications give what they preview [test]; the three mineral edges were checked by reading [source].
 
-**Needs your decision.**
+**Decided by the owner and done.** Forged weapons now beat cheap bought ones (S39). Taking gear apart always gives back
+material (S40). Prices follow the shelf (S41). Tinkering is part of ordinary crafting, without bits (S42), and its iron and
+leather can be gathered (S43).
 
-- **Forging makes worse weapons than the shop sells.** Average damage per attack over 4,000 swings at Strength 16
-  against an unarmored target: a basic forged steel blade 4.8, a 15-dram short sword 5.8, a 25-dram long sword 9.1. The best
-  forged weapon tried reached 7.3. Costlier fittings lower damage further. [test]
-- **Taking things apart yields nothing** for almost every item: only the dagger and short sword of those tried. The design
-  notes choose gathering over scrapping, so this may be intended, but the action is still in the game. [test]
-- **Most gear never breaks or needs repair:** 12 of 59 weapon and armor items can be repaired. [test]
+**Decided: not yet.** Gear does not break. A simple version is sketched in SYSTEMIC-DEPTH.md.
 
 ## 9. Where I disagree with the previous investigator
 

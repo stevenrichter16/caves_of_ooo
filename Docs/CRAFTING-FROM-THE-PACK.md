@@ -420,3 +420,6 @@ through the last four. Sized to content.
 **Honesty bound:** EditMode proves this compiles and that nothing
 regressed. It cannot prove the screen *looks* right — that needs a Play
 session and eyes.
+
+**Later change (S42):** weapons, armor, tools and camp goods from the Tinkering list are made here too, from carried
+materials. See SYSTEMIC-DEPTH.md.

@@ -7,7 +7,7 @@ using CavesOfOoo.Data;
 namespace CavesOfOoo.Core
 {
     /// <summary>
-    /// Any weapon or armor can be taken apart for some of what it is made of. Metal is worked down beside a
+    /// Any weapon or armor, and any tool or camp good with a recipe, can be taken apart for some of what it is made of. Metal is worked down beside a
     /// forge; everything else comes apart under a cutting tool. The answer is asked of the item's material, so new
     /// gear needs no recipe, and gear in an older save answers too.
     /// </summary>
@@ -47,7 +47,8 @@ namespace CavesOfOoo.Core
         internal static bool TryYield(Entity item, EntityFactory factory, out Yield yield)
         {
             yield = default;
-            if (item == null || factory == null || !(item.HasPart<MeleeWeaponPart>() || item.HasPart<ArmorPart>())) return false;
+            if (item == null || factory == null) return false;
+            if (!(item.HasPart<MeleeWeaponPart>() || item.HasPart<ArmorPart>())) return TryMadeYield(item, factory, out yield);
             string kind = Material(item, factory);
             int weight = item.GetPart<PhysicsPart>()?.Weight ?? 0, worth = item.GetPart<CommercePart>()?.Value ?? 0;
             string[] outputs = kind switch
@@ -73,6 +74,21 @@ namespace CavesOfOoo.Core
             return false;
         }
 
+        /// <summary>Other things built at a forge or with a knife give back about half of their main material.</summary>
+        static bool TryMadeYield(Entity item, EntityFactory factory, out Yield yield)
+        {
+            yield = default;
+            if (!TinkerRecipeRegistry.TryGetBuildRecipeForBlueprint(item.BlueprintName, out var recipe) || recipe.Needs.Count == 0
+                || GearMaking.Section(recipe) == PackRecipeCategory.Materials
+                || recipe.Work != GearMaking.Forge && recipe.Work != GearMaking.Cutting
+                || item.GetPart<ContainerPart>()?.Contents.Count > 0) return false;
+            var main = recipe.Needs[0];
+            int each = main.Count / Math.Max(1, recipe.NumberMade), worth = Number(factory, main.Blueprint, "Commerce", "Value");
+            if (each < 1 || worth > (item.GetPart<CommercePart>()?.Value ?? 0)) return false;
+            yield = new Yield(main.Blueprint, Math.Min(MostPieces, Math.Max(1, each / 2)), recipe.Work == GearMaking.Forge);
+            return true;
+        }
+
         static int Number(EntityFactory factory, string blueprint, string part, string field)
             => factory.Blueprints.TryGetValue(blueprint, out var found) && found.Parts.TryGetValue(part, out var fields)
                 && fields.TryGetValue(field, out string text)
@@ -86,6 +102,15 @@ namespace CavesOfOoo.Core
         {
             string name = MaterialProcessActions.Label(factory, yield.Output);
             return yield.Count == 1 ? name : yield.Count.ToString(CultureInfo.InvariantCulture) + " x " + name;
+        }
+
+        /// <summary>One line for the item sheet.</summary>
+        internal static string Summary(Entity item)
+        {
+            var factory = ForgePart.Factory;
+            return TryYield(item, factory, out var yield)
+                ? "Can be taken apart for " + Describe(factory, yield) + (yield.Metal ? ", beside a working forge." : ", with a cutting tool.")
+                : "Nothing worth keeping comes out of this.";
         }
 
         internal static void AddActions(Entity actor, Entity item, Zone zone, InventoryActionList actions)

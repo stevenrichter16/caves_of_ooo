@@ -7,8 +7,8 @@ namespace CavesOfOoo.Core
     /// <summary>
     /// Readable schematic item that teaches a tinkering recipe to the reader.
     /// Mirrors GrimoirePart (which teaches spells): declares a "Study"
-    /// inventory action; on study, learns RecipeID into the reader's
-    /// BitLockerPart. Not consumed by default (set ConsumeOnStudy in the
+    /// inventory action; on study, adds RecipeID to the reader's recipe list
+    /// (or, for developer characters, to their BitLockerPart). Not consumed by default (set ConsumeOnStudy in the
     /// blueprint for single-use schematics).
     /// Blueprint params: RecipeID, LearnMessage, AlreadyKnownMessage, ConsumeOnStudy.
     /// </summary>
@@ -54,13 +54,25 @@ namespace CavesOfOoo.Core
         }
 
         /// <summary>Read-only item facts shared by world and inventory inspection.
-        /// This explains the current release scope; it never grants tinkering access.</summary>
+        /// Reading this never teaches the pattern.</summary>
         public string DescribeAvailability()
         {
             string pattern = TinkerRecipeRegistry.TryGetRecipe(RecipeID, out var recipe)
                 ? "Pattern: " + recipe.DisplayName + "." : "Pattern unavailable: no matching recipe exists.";
-            return pattern + "\nTinkering is unavailable in this build. This schematic does not unlock it; it can still be kept or traded."
+            return pattern + (recipe?.Needs.Count > 0
+                    ? "\nStudy it to add the pattern to your recipes, under Crafting."
+                    : "\nNobody works this pattern now. It can still be kept or traded.")
                 + (ConsumeOnStudy ? " A successful study consumes one schematic." : " A successful study keeps the schematic.");
+        }
+
+        private static bool Lists(Entity actor, string recipeId)
+            => actor.GetPart<RecipeKnowledgePart>()?.Knows("tinker:" + recipeId) == true;
+
+        private static void List(Entity actor, string recipeId)
+        {
+            var knowledge = actor.GetPart<RecipeKnowledgePart>();
+            if (knowledge == null) actor.AddPart(knowledge = new RecipeKnowledgePart());
+            knowledge.Learn(false, new[] { "tinker:" + recipeId });
         }
 
         private string StudyRefusal(Entity actor, out TinkerRecipe recipe)
@@ -76,8 +88,10 @@ namespace CavesOfOoo.Core
                 || (physics != null && (physics.ParentEntity != item || physics.InInventory != actor || physics.Equipped != null)))
                 return "NotCarried";
             var access = actor.GetPart<BitLockerPart>();
-            if (access?.ParentEntity != actor) return "NoBitLocker";
-            if (!TinkerRecipeRegistry.TryGetRecipe(RecipeID, out recipe)) return "UnknownRecipe";
+            bool known = TinkerRecipeRegistry.TryGetRecipe(RecipeID, out recipe);
+            if (access?.ParentEntity != actor)
+                return !known || recipe.Needs.Count == 0 ? "NoBitLocker" : Lists(actor, recipe.ID) ? "AlreadyKnown" : null;
+            if (!known) return "UnknownRecipe";
             return access.KnowsRecipe(recipe.ID) ? "AlreadyKnown" : null;
         }
 
@@ -86,7 +100,7 @@ namespace CavesOfOoo.Core
             string refusal = StudyRefusal(actor, out var recipe);
             if (refusal != null)
             {
-                MessageLog.Add(refusal == "NoBitLocker" ? "You cannot study this pattern: tinkering is unavailable in this build."
+                MessageLog.Add(refusal == "NoBitLocker" ? "Nobody works this pattern now."
                     : refusal == "AlreadyKnown" ? AlreadyKnownMessage : "This schematic cannot be studied now.");
                 Diag.Record("event", "RecipeLearnRejected", actor: actor,
                     payload: new { recipeId = RecipeID, source = "schematic", reason = refusal });
@@ -122,7 +136,7 @@ namespace CavesOfOoo.Core
                     if (ParentEntity != item || item.GetPart<SchematicPart>() != this
                         || RecipeID != selectedRecipe || recipe.ID != learnedRecipe || ConsumeOnStudy != consume
                         || actor.GetPart<InventoryPart>() != inventory || actor.GetPart<BitLockerPart>() != access
-                        || access.ParentEntity != actor || access.KnowsRecipe(recipe.ID)
+                        || (access == null ? Lists(actor, recipe.ID) : access.ParentEntity != actor || access.KnowsRecipe(recipe.ID))
                         || !TinkerRecipeRegistry.TryGetRecipe(selectedRecipe, out var current) || current != recipe
                         || item.GetPart<PhysicsPart>() != physics || item.GetPart<StackerPart>() != stack
                         || item.SpatialZone != null || inventory.EquippedItems.ContainsValue(item)
@@ -136,7 +150,7 @@ namespace CavesOfOoo.Core
                 transaction.BeforeCommit(Current);
                 // Knowledge is published only after the outer inventory command's
                 // callbacks and payment commit; a refunded study teaches nothing.
-                transaction.AfterCommit(() => access.LearnRecipe(learnedRecipe));
+                transaction.AfterCommit(() => { if (access != null) access.LearnRecipe(learnedRecipe); else List(actor, learnedRecipe); });
                 transaction.AfterCommit(() => {
                     MessageLog.AddAnnouncement(!string.IsNullOrEmpty(LearnMessage) ? LearnMessage
                         : $"You study {item.GetDisplayName()} and learn: {recipe.DisplayName}.");

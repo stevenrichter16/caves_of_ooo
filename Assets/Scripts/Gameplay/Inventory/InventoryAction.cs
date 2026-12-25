@@ -110,6 +110,9 @@ namespace CavesOfOoo.Core
             return copy;
         }
 
+        /// <summary>Listed under Crafting and "Craft with" only: one bar of iron can become twenty things, too many for its own menu.</summary>
+        internal bool RecipeListOnly;
+
         internal Entity RecipeTool { get; private set; }
         internal Entity RecipeAssistTool { get; private set; }
 

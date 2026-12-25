@@ -71,7 +71,7 @@ namespace CavesOfOoo.Core
             if (id.StartsWith("tinker:", StringComparison.Ordinal)
                 && TinkerRecipeRegistry.TryGetRecipe(id.Substring(7), out var tinker)
                 && tinker.Type == "Build")
-                return UnitWeight(tinker.Blueprint);
+                return UnitWeight(tinker.Blueprint) * Math.Max(1, tinker.NumberMade);
             if (id.StartsWith("cook:", StringComparison.Ordinal))
                 return UnitWeight(source?.GetPart<CookablePart>()?.Into ?? Field(id.Substring(5), "Cookable", "Into"));
             if (id.StartsWith("botanical:", StringComparison.Ordinal))
@@ -362,13 +362,15 @@ namespace CavesOfOoo.Core
         private void ReadTinker(string id)
         {
             if (!TinkerRecipeRegistry.TryGetRecipe(id, out var recipe)) return;
-            foreach (var bit in BitCost.ToCounts(recipe.Cost).OrderBy(pair => pair.Key))
-                Add("Bit " + bit.Key, bit.Value, _actor?.GetPart<BitLockerPart>()?.GetBitCount(bit.Key) ?? 0);
-            if (!string.IsNullOrWhiteSpace(recipe.Ingredient))
+            if (GearMaking.WorkText(recipe.Work) is string work) Tools.Add(work);
+            if (!GearMaking.IsBuild(recipe))
             {
-                var inputs = Tags(recipe.Ingredient);
-                Match(string.Join(" or ", inputs.Select(Name)), item => inputs.Contains(item.BlueprintName));
+                if (_probe != null) _matches |= GearMaking.Fits(recipe, _probe, out _, out _);
+                else Match("Piece to improve", item => (_source == null || _source == item) && GearMaking.Fits(recipe, item, out _, out _));
             }
+            foreach (var need in recipe.Needs)
+                if (_probe != null) _matches |= _probe.BlueprintName == need.Blueprint && GearMaking.Usable(_actor, _probe);
+                else Add(Name(need.Blueprint), need.Count, _actor == null ? 0 : GearMaking.Count(_actor, need.Blueprint));
         }
 
         private void ReadStill(string id)

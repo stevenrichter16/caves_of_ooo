@@ -20897,6 +20897,27 @@
       "Inherits": "Creature",
       "Parts": [
         {
+          "Name": "Corpse",
+          "Params": [
+            {
+              "Key": "HarvestBlueprint",
+              "Value": "RawHide"
+            },
+            {
+              "Key": "HarvestMin",
+              "Value": "1"
+            },
+            {
+              "Key": "HarvestMax",
+              "Value": "2"
+            },
+            {
+              "Key": "HarvestChance",
+              "Value": "100"
+            }
+          ]
+        },
+        {
           "Name": "Render",
           "Params": [
             {
@@ -21762,6 +21783,27 @@
       "Inherits": "Creature",
       "Parts": [
         {
+          "Name": "Corpse",
+          "Params": [
+            {
+              "Key": "HarvestBlueprint",
+              "Value": "RawHide"
+            },
+            {
+              "Key": "HarvestMin",
+              "Value": "1"
+            },
+            {
+              "Key": "HarvestMax",
+              "Value": "2"
+            },
+            {
+              "Key": "HarvestChance",
+              "Value": "100"
+            }
+          ]
+        },
+        {
           "Name": "Render",
           "Params": [
             {
@@ -22011,6 +22053,27 @@
       "Inherits": "Creature",
       "Parts": [
         {
+          "Name": "Corpse",
+          "Params": [
+            {
+              "Key": "HarvestBlueprint",
+              "Value": "RawHide"
+            },
+            {
+              "Key": "HarvestMin",
+              "Value": "1"
+            },
+            {
+              "Key": "HarvestMax",
+              "Value": "1"
+            },
+            {
+              "Key": "HarvestChance",
+              "Value": "100"
+            }
+          ]
+        },
+        {
           "Name": "Render",
           "Params": [
             {
@@ -22163,6 +22226,27 @@
       "Name": "JungleStalker",
       "Inherits": "Creature",
       "Parts": [
+        {
+          "Name": "Corpse",
+          "Params": [
+            {
+              "Key": "HarvestBlueprint",
+              "Value": "RawHide"
+            },
+            {
+              "Key": "HarvestMin",
+              "Value": "2"
+            },
+            {
+              "Key": "HarvestMax",
+              "Value": "2"
+            },
+            {
+              "Key": "HarvestChance",
+              "Value": "100"
+            }
+          ]
+        },
         {
           "Name": "Render",
           "Params": [
@@ -22357,6 +22441,27 @@
       "Name": "CanopyStrangler",
       "Inherits": "Creature",
       "Parts": [
+        {
+          "Name": "Corpse",
+          "Params": [
+            {
+              "Key": "HarvestBlueprint",
+              "Value": "RawHide"
+            },
+            {
+              "Key": "HarvestMin",
+              "Value": "1"
+            },
+            {
+              "Key": "HarvestMax",
+              "Value": "2"
+            },
+            {
+              "Key": "HarvestChance",
+              "Value": "100"
+            }
+          ]
+        },
         {
           "Name": "Render",
           "Params": [
@@ -32657,6 +32762,228 @@
       ]
     },
     {
+      "Name": "IronSeep",
+      "Inherits": "PhysicalObject",
+      "Parts": [
+        {
+          "Name": "Render",
+          "Params": [
+            {
+              "Key": "DisplayName",
+              "Value": "rust-red seam"
+            },
+            {
+              "Key": "RenderString",
+              "Value": "~"
+            },
+            {
+              "Key": "ColorString",
+              "Value": "&r"
+            },
+            {
+              "Key": "RenderLayer",
+              "Value": "2"
+            }
+          ]
+        },
+        {
+          "Name": "Physics",
+          "Params": [
+            {
+              "Key": "Solid",
+              "Value": "false"
+            },
+            {
+              "Key": "Takeable",
+              "Value": "false"
+            }
+          ]
+        },
+        {
+          "Name": "Harvestable",
+          "Params": [
+            {
+              "Key": "YieldBlueprint",
+              "Value": "IronLump"
+            },
+            {
+              "Key": "YieldMin",
+              "Value": "3"
+            },
+            {
+              "Key": "YieldMax",
+              "Value": "6"
+            },
+            {
+              "Key": "YieldChance",
+              "Value": "100"
+            },
+            {
+              "Key": "ActionText",
+              "Value": "dig out the lumps"
+            }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A rust-coloured crust has gathered where water comes out of the ground. The lumps under it are far heavier than they look."
+            }
+          ]
+        }
+      ],
+      "Stats": [],
+      "Tags": []
+    },
+    {
+      "Name": "IronLump",
+      "Inherits": "Item",
+      "Parts": [
+        {
+          "Name": "Render",
+          "Params": [
+            {
+              "Key": "DisplayName",
+              "Value": "raw iron lump"
+            },
+            {
+              "Key": "RenderString",
+              "Value": "*"
+            },
+            {
+              "Key": "ColorString",
+              "Value": "&r"
+            },
+            {
+              "Key": "RenderLayer",
+              "Value": "5"
+            }
+          ]
+        },
+        {
+          "Name": "Physics",
+          "Params": [
+            {
+              "Key": "Takeable",
+              "Value": "true"
+            },
+            {
+              "Key": "Weight",
+              "Value": "3"
+            }
+          ]
+        },
+        {
+          "Name": "Commerce",
+          "Params": [
+            {
+              "Key": "Value",
+              "Value": "4"
+            }
+          ]
+        },
+        {
+          "Name": "Stacker",
+          "Params": [
+            {
+              "Key": "StackCount",
+              "Value": "1"
+            },
+            {
+              "Key": "MaxStack",
+              "Value": "20"
+            }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A knobbed, rust-brown lump, heavy for its size. It crumbles at the edges and rings dully in the middle."
+            }
+          ]
+        }
+      ],
+      "Stats": [],
+      "Tags": []
+    },
+    {
+      "Name": "RawHide",
+      "Inherits": "Item",
+      "Parts": [
+        {
+          "Name": "Render",
+          "Params": [
+            {
+              "Key": "DisplayName",
+              "Value": "raw hide"
+            },
+            {
+              "Key": "RenderString",
+              "Value": "~"
+            },
+            {
+              "Key": "ColorString",
+              "Value": "&w"
+            },
+            {
+              "Key": "RenderLayer",
+              "Value": "5"
+            }
+          ]
+        },
+        {
+          "Name": "Physics",
+          "Params": [
+            {
+              "Key": "Takeable",
+              "Value": "true"
+            },
+            {
+              "Key": "Weight",
+              "Value": "4"
+            }
+          ]
+        },
+        {
+          "Name": "Commerce",
+          "Params": [
+            {
+              "Key": "Value",
+              "Value": "2"
+            }
+          ]
+        },
+        {
+          "Name": "Stacker",
+          "Params": [
+            {
+              "Key": "StackCount",
+              "Value": "1"
+            },
+            {
+              "Key": "MaxStack",
+              "Value": "20"
+            }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A damp skin, still soft on the inside. It will stiffen and spoil for work unless it is salted or smoked."
+            }
+          ]
+        }
+      ],
+      "Stats": [],
+      "Tags": []
+    },
+    {
       "Name": "ChoirIron",
       "Inherits": "Item",
       "Parts": [
@@ -40555,6 +40882,27 @@
       "Name": "Riverwarden",
       "Inherits": "Creature",
       "Parts": [
+        {
+          "Name": "Corpse",
+          "Params": [
+            {
+              "Key": "HarvestBlueprint",
+              "Value": "RawHide"
+            },
+            {
+              "Key": "HarvestMin",
+              "Value": "2"
+            },
+            {
+              "Key": "HarvestMax",
+              "Value": "3"
+            },
+            {
+              "Key": "HarvestChance",
+              "Value": "100"
+            }
+          ]
+        },
         {
           "Name": "Render",
           "Params": [

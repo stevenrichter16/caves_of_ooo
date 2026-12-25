@@ -6,7 +6,7 @@ namespace CavesOfOoo.Core
     public sealed class HardenedShellTinkerModification : ITinkerModification
     {
         internal const int AVDelta = 2;
-        private const string ModTag = "ModHardenedShell";
+        internal const string ModTag = "ModHardenedShell";
         internal const int SpeedPenaltyDelta = 10;
 
         public string Id => "mod_hardened_shell";

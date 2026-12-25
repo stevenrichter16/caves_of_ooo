@@ -95,6 +95,7 @@ namespace CavesOfOoo.Rendering
                 && SpringTrapKitPart.FindCarried(PlayerEntity.GetPart<InventoryPart>(), PlayerEntity,
                     action.RecipePartner?.BlueprintName) != action.RecipePartner) return false;
             return owner == _craftWithItem || action.RecipePartner == _craftWithItem
+                || GearMaking.Spends(action.Command, _craftWithItem)
                 || MaterialProcessActions.UsesExtra(owner, action.Command, _craftWithItem);
         }
 
@@ -229,7 +230,7 @@ namespace CavesOfOoo.Rendering
             PackRecipeCategory.Reclamation => "Reclamation",
             PackRecipeCategory.EquipmentWork => "Equipment work",
             PackRecipeCategory.Storage => "Storage",
-            PackRecipeCategory.Tinkering => "Tinkering",
+            PackRecipeCategory.Tinkering => "Weapons & armor",
             _ => "Recipes"
         };
 

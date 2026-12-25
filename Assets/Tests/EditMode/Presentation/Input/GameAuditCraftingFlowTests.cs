@@ -815,12 +815,10 @@ namespace CavesOfOoo.Tests
             OpenRecipes();
             var rows = ((IList)Get("_craftRows")).Cast<object>()
                 .Select(row => (InventoryAction)Field(row, "RecipeAction")).Where(action => action != null).ToArray();
-            var recipes = TinkerRecipeRegistry.GetAllRecipes().Where(recipe => recipe.Type == "Mod" ||
-                recipe.Type == "Build" && Factory.Blueprints.ContainsKey(recipe.Blueprint)).ToArray();
-            var indexed = rows.Where(action => action.RecipeCategory == PackRecipeCategory.Tinkering).ToArray();
+            var recipes = TinkerRecipeRegistry.GetAllRecipes().Where(recipe => recipe.Needs.Count > 0).ToArray();
+            var indexed = rows.Where(action => action.RecipeId?.StartsWith("tinker:") == true).ToArray();
             CollectionAssert.AreEquivalent(recipes.Select(recipe => "tinker:" + recipe.ID), indexed.Select(action => action.RecipeId));
-            Assert.That(indexed.All(action => action.IsDisabled && action.DisabledReason.Contains("Tinkering")));
-            Assert.That(indexed.Single(action => action.RecipeId == "tinker:craft_dagger").Display, Does.Contain("1 × B").And.Contain("1 × C"));
+            Assert.That(indexed.Single(action => action.RecipeId == "tinker:craft_dagger").Display, Does.Contain("1 × recovered iron blank").And.Contain("forge"));
             Assert.That(indexed.Single(action => action.RecipeId == "tinker:mod_sharp_melee").RecipePurpose, Does.Contain("penetration"));
             Assert.That(bits.GetKnownRecipes(), Is.Empty);
         }
