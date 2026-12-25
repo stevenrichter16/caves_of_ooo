@@ -1,6 +1,5 @@
 using System.Linq;
 using System.Collections.Generic;
-using System.Reflection;
 using CavesOfOoo.Core;
 using CavesOfOoo.Core.Inventory.Commands;
 using NUnit.Framework;
@@ -35,11 +34,8 @@ namespace CavesOfOoo.Tests
             Clock.AdvanceClock(window*W-Clock.TickCount);
             ZoneTileStateSystem.OnPlayerTurnEnd(Zone);
         }
-        const BindingFlags Internal=BindingFlags.Static|BindingFlags.NonPublic;
-        bool Safe(Entity walker,int x,int y)=>(bool)typeof(LocalPorterPart).GetMethod("ClearStep",Internal)
-            .Invoke(null,new object[]{walker,Zone,Zone.GetCell(x,y)});
-        List<Cell> Way(Entity walker)=>(List<Cell>)typeof(LocalPorterPart).GetMethod("RouteToExactCell",Internal)
-            .Invoke(null,new object[]{walker,Zone.GetCell(X,2),Zone,30,null});
+        bool Safe(Entity walker,int x,int y) => LocalPorterPart.ClearStep(walker, Zone, Zone.GetCell(x,y));
+        List<Cell> Way(Entity walker) => LocalPorterPart.RouteToExactCell(walker, Zone.GetCell(X,2), Zone, 30);
         bool Step(int dy)=>MovementSystem.TryMove(Actor,Zone,0,dy);
         [Test] public void FiveDryStepsCutAcrossRealMireInBothDirections()
         {
@@ -87,7 +83,7 @@ namespace CavesOfOoo.Tests
                 pool.RemovePart(pool.GetPart<FirmMirePart>());
                 Zone.GetCell(X,y).Objects.Single(e=>e.BlueprintName=="Grass").IntProperties.Remove("FirmMire.Surveyed");
             }
-            void Install()=>typeof(FirmMirePart).GetMethod("Bind",Internal).Invoke(null,new object[]{world,Zone});
+            void Install() => FirmMirePart.Bind(world, Zone);
             Install(); At(58);
             Assert.True(Safe(Actor,X,6));
             var original=Pool(4);

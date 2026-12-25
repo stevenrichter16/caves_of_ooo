@@ -1,7 +1,5 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using CavesOfOoo.Core;
 using NUnit.Framework;
 namespace CavesOfOoo.Tests
@@ -25,7 +23,6 @@ namespace CavesOfOoo.Tests
     public sealed class MorrowfastBridgeFootingTests : FiftyWorldFixture
     {
         private const string BridgeId = "western-footbridge";
-        private const BindingFlags PorterMethods = BindingFlags.Static | BindingFlags.NonPublic;
 
         private void EnterWestBank()
         {
@@ -77,11 +74,9 @@ namespace CavesOfOoo.Tests
             }
         }
 
-        private bool PorterCanStep(Entity worker, Cell tile) => (bool)typeof(LocalPorterPart)
-            .GetMethod("ClearStep", PorterMethods).Invoke(null, new object[] { worker, Zone, tile });
+        private bool PorterCanStep(Entity worker, Cell tile) => LocalPorterPart.ClearStep(worker, Zone, tile);
 
-        private bool? ObservePorterStep(Cell tile) => (bool?)typeof(LocalPorterPart)
-            .GetMethod("ObserveApproachStep", PorterMethods).Invoke(null, new object[] { Zone, tile, Actor });
+        private bool? ObservePorterStep(Cell tile) => LocalPorterPart.ObserveApproachStep(Zone, tile, Actor);
 
         [Test]
         public void VisibleDeckStepIsUnknownUntilTheRememberedBridgeAnchorIsVisible()
@@ -140,10 +135,8 @@ namespace CavesOfOoo.Tests
             foreach (var (tile, _, _) in pools)
                 Assert.That(PorterCanStep(worker, tile), Is.True, $"Deck step at ({tile.X},{tile.Y})");
 
-            var routeToCell = typeof(LocalPorterPart).GetMethod("RouteToCell", PorterMethods);
             var eastBank = Zone.GetCell(26, 14);
-            var route = (List<Cell>)routeToCell.Invoke(null, new object[]
-                { worker, Zone.GetCell(27, 14), Zone, new Func<Cell, bool>(cell => cell == eastBank), null, Type.Missing });
+            var route = LocalPorterPart.RouteToCell(worker, Zone.GetCell(27, 14), Zone, cell => cell == eastBank);
             Assert.That(route, Is.Not.Null);
             Assert.That(route.Select(cell => (cell.X, cell.Y)).ToArray(),
                 Is.EqualTo(new[] { (23, 14), (24, 14), (25, 14), (26, 14) }));
