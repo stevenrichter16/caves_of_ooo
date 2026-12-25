@@ -208,6 +208,25 @@ namespace CavesOfOoo.Tests
             ability.CooldownRemaining = 0;
             StringAssert.DoesNotContain("7 remaining", AbilityClarityTestSupport.Ability(actor, ability.ID));
         }
+        [Test] public void FieldNotesDistinguishMissingAndDryBooksWithoutUsingACharge()
+        {
+            var actor = AbilityClarityTestSupport.Actor();
+            var rite = new Rites_HangingBolt();
+            Assert.True(actor.GetPart<SkillsPart>().AddSkill(rite));
+            string Notes() => AbilityClarityTestSupport.Ability(actor, rite.ActivatedAbilityID);
+            StringAssert.Contains("a grimoire that holds", Notes());
+
+            var item = new Entity { ID = "book", BlueprintName = "AnyRite" };
+            item.AddPart(new PhysicsPart());
+            var supply = new GrimoireChargePart { Charges = 0 };
+            item.AddPart(supply);
+            Assert.True(actor.GetPart<InventoryPart>().AddObject(item));
+            StringAssert.Contains("pages are dry", Notes());
+            supply.Charges = 3;
+            StringAssert.Contains("3 ink remaining", Notes());
+            Assert.AreEqual(3, supply.Charges);
+        }
+
         [TestCase(null)] [TestCase("")] [TestCase("NotARegisteredPower")]
         public void UnknownSkillCannotExposeAnInventedDetail(string name)
         { Assert.IsTrue(string.IsNullOrEmpty(AbilityClarityTestSupport.Skill(AbilityClarityTestSupport.Actor(), name))); }

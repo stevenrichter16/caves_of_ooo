@@ -153,7 +153,7 @@
         },
         {
           "ID": "TheNextPorter",
-          "Text": "Watch where the porters walk. They won’t go looking for supper on a bad leg. Set down a camp box, put some dried meat inside and offer it from the box.",
+          "Text": "Follow a porter a little way. Look for boot prints where the ground holds them. Set a camp box right beside the path, put dried meat in it and offer a meal.",
           "Choices": [
             { "Text": "What about snakes?", "Target": "Spar" },
             { "Text": "And if no one comes?", "Target": "NoTakers" },
@@ -168,7 +168,7 @@
         },
         {
           "ID": "NoTakers",
-          "Text": "Give it two days. Check the box when you pass. If the offer runs out, the meat’s still yours.",
+          "Text": "The offer lasts two days. Check the box for the last roadside visit. If nobody takes the meat, it’s still yours.",
           "Choices": [
             { "Text": "I’ll keep that in mind.", "Target": "TheNextPorter" }
           ]

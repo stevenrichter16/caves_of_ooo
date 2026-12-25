@@ -112,6 +112,27 @@ namespace CavesOfOoo.Tests
         RoadsideOfferPart Grant(string key) => box.Parts.OfType<RoadsideOfferPart>().Single(x => x.Service == key);
 
         [Test]
+        public void GivingUpTheBoxEndsAnOfferWithoutDonatingTheMeal()
+        {
+            Begin();
+            var food = Supply("DriedMeat");
+            Post(Player, box, "Meal", 0);
+            var offer = Grant("Meal");
+            Assert.True(offer.Current(Worker, Zone));
+            var cell = Zone.GetEntityCell(box);
+            var release = WorldInteractionSystem.GatherCellActions(box, cell, Player)
+                .Single(action => action.Name == "HandOverFixture");
+            Assert.That(release.Hint, Does.Contain("roadside offers"));
+            Assert.True(InventorySystem.PerformAction(Player, box, release.Command, Zone));
+            Assert.AreSame(cell, Zone.GetEntityCell(box));
+            Assert.False(HeldFixtureActions.IsPlayerHeld(box));
+            Assert.False(offer.Current(Worker, Zone));
+            CollectionAssert.Contains(box.GetPart<ContainerPart>().Contents, food);
+            Assert.Zero(Visitor.Purchases);
+            Assert.False(InventorySystem.PerformAction(Player, box, release.Command, Zone));
+        }
+
+        [Test]
         public void AFreeMealMustCommitForTheCurrentPlayerWhileTheFavorIsOpen()
         {
             const string quest = "SillRoadSupper";

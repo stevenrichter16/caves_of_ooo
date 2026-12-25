@@ -18,16 +18,22 @@ namespace CavesOfOoo.Core
         /// FROM the book, so a depleted or absent grimoire is a real
         /// refusal, not an error.
         /// </summary>
-        public static GrimoireChargePart FindInked(Entity caster)
+        public static GrimoireChargePart FindInked(Entity caster) => FindInked(caster, out _);
+
+        public static GrimoireChargePart FindInked(Entity caster, out string shortage)
         {
+            shortage = "No ink charges. You need a grimoire that holds them.";
             var inv = caster?.GetPart<InventoryPart>();
             if (inv == null) return null;
-            for (int i = 0; i < inv.Objects.Count; i++)
+            foreach (var item in inv.Objects)
             {
-                var item = inv.Objects[i];
-                if (item == null) continue;
-                var charge = item.GetPart<GrimoireChargePart>();
-                if (charge != null && charge.HasCharge) return charge;
+                if (item?.GetPart<GrimoireChargePart>() is not { } charge) continue;
+                if (charge.HasCharge)
+                {
+                    shortage = null;
+                    return charge;
+                }
+                shortage = "The pages are dry. No ink charges left in your grimoires.";
             }
             return null;
         }

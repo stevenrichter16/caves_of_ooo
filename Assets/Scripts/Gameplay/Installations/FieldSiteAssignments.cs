@@ -76,7 +76,9 @@ namespace CavesOfOoo.Core
             if (!coverage.Mire)
             {
                 boxReach = coverage;
-                return coverage.BoxReachText() + " One action.";
+                string limit = response.Extended && SpatialQuery.Distance(zone, target, response.ParentEntity) == 1
+                    ? " The spar can't strike its own square or swing through the box." : "";
+                return coverage.BoxReachText() + limit + " One action.";
             }
             string hint = coverage.Contacts.Count == 0 ? "The survey found no observable contact."
                 : $"Would cover {coverage.CoveredCount}/{coverage.Contacts.Count} observed contacts.";

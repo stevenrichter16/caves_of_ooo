@@ -172,6 +172,41 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(0, Ability(caster, "CommandStormAnvil").CooldownRemaining);
         }
 
+        [Test]
+        public void WritingInkAndAnOrdinaryGrimoireDoNotMeanThatARiteBookRanDry()
+        {
+            var zone = new Zone("Z");
+            var empty = Caster<Rites_StormAnvil>(zone, 5, 5, out var caster, charges: 0);
+            caster.SetTag("Player");
+            Creature(zone, "victim", 6, 5);
+            var pack = caster.GetPart<InventoryPart>();
+            var dryBook = empty.ParentEntity;
+            Assert.True(pack.RemoveObject(dryBook));
+            foreach (string id in new[] { "InkVial", "PurifyWaterGrimoire", "GrimoireCopy" })
+                Assert.True(pack.AddObject(_factory.CreateEntity(id)), id);
+
+            Assert.False(Cast(caster, zone, "CommandStormAnvil").handled);
+            Assert.That(MessageLog.GetMessages(), Has.Some.Contains("a grimoire that holds"));
+            Assert.That(MessageLog.GetMessages(), Has.None.Contains("pages are dry"));
+            Assert.Zero(Ability(caster, "CommandStormAnvil").CooldownRemaining);
+            Assert.AreEqual(3, pack.Objects.Count);
+
+            MessageLog.Clear();
+            Assert.True(pack.AddObject(dryBook));
+            Assert.False(Cast(caster, zone, "CommandStormAnvil").handled);
+            Assert.That(MessageLog.GetMessages(), Has.Some.Contains("pages are dry"));
+            Assert.Zero(empty.Charges);
+            Assert.Zero(Ability(caster, "CommandStormAnvil").CooldownRemaining);
+
+            var other = _factory.CreateEntity("HangingBoltGrimoire");
+            Assert.True(pack.AddObject(other));
+            var charges = other.GetPart<GrimoireChargePart>();
+            int before = charges.Charges;
+            Assert.True(Cast(caster, zone, "CommandStormAnvil").handled);
+            Assert.AreEqual(before - 1, charges.Charges);
+            Assert.Zero(empty.Charges);
+        }
+
         // ── Cast cold is deliberately weak ───────────────────────────
 
         [Test]

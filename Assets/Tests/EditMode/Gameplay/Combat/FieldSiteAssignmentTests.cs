@@ -48,7 +48,8 @@ namespace CavesOfOoo.Tests
             Assert.True(ChooseRow(spar, 13, 10));
             int tick = Clock.TickCount;
             var assign = EnabledRows(box, Assign).Single();
-            Assert.That(assign.Hint, Does.Contain("5 of 8").And.Contain("squares").And.Not.Contain("contacts"));
+            Assert.That(assign.Hint, Does.Contain("5 of 8").And.Contain("squares").And.Not.Contain("contacts")
+                .And.Not.Contain("through the box"));
             Assert.That(assign.BoxGuardReach.Contacts.Where(c => c.Strength >= FieldSiteCoverage.RequiredStrength)
                 .Select(c => c.Direction), Is.EquivalentTo(new[] { "north", "northeast", "east", "southeast", "south" }));
             var middle = Zone.GetCell(12, 9);
@@ -69,6 +70,27 @@ namespace CavesOfOoo.Tests
             var unseen = EnabledRows(box, Release).Single();
             Assert.IsNull(unseen.BoxGuardReach);
             Assert.That(unseen.Hint, Does.Not.Contain("5"));
+        }
+
+        [Test]
+        public void MovingTheSparBesideTheBoxDoesNotCoverEveryApproach()
+        {
+            Stand(10);
+            var frame = Carry(GuardBlueprint);
+            Assert.True(Act(frame, Choice(frame, "SetDown|", action => action.Display == "set down south")));
+            Assert.That(Zone.GetEntityPosition(frame), Is.EqualTo((10, 11)));
+            Assert.That(EnabledRows(box, Assign).Single().Hint, Does.Not.Contain("through the box"));
+            Carry("SalvagedTimber");
+            var fit = CellMenu(10, 11).Single(row => row.Name == "FitFieldGuardSpar" && !row.IsDisabled);
+            Assert.True(ChooseRow(fit, 10, 11));
+            var row = EnabledRows(box, Assign).Single();
+            Assert.That(row.Hint, Does.Contain("4 of 8").And.Contain("own square").And.Contain("through the box"));
+            Assert.That(row.BoxGuardReach.Contacts.Where(c => c.Strength >= FieldSiteCoverage.RequiredStrength)
+                .Select(c => c.Direction), Is.EquivalentTo(new[] { "northwest", "west", "south", "southeast" }));
+            AssertUnassigned(box, frame);
+            Assert.True(ChooseRow(row, 11, 10));
+            AssertAssigned(box, frame);
+            Assert.That(EnabledRows(box, Release).Single().BoxGuardReach.CoveredCount, Is.EqualTo(4));
         }
 
         [Test]

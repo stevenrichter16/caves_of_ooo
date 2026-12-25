@@ -158,9 +158,13 @@ namespace CavesOfOoo.Core
             {
                 // The label states the consequence plainly, since there is no confirmation step: the hold ends, the object stays, and it can no longer be taken up.
                 if (reserved)
-                    actions.AddDisabled("HandOverFixture", "hand over", PickupReserved, Reason(PickupReserved), '\0', 3);
+                    actions.AddDisabled("HandOverFixture", "leave unclaimed", PickupReserved, Reason(PickupReserved), '\0', 3);
                 else
-                    actions.AddAction("HandOverFixture", "hand over (you can no longer take it up)", HandOverPrefix + tail, '\0', 3, false, ActionTime.OneAction);
+                    actions.AddActionWithHint("HandOverFixture", "leave unclaimed (you can no longer take it up)",
+                        HandOverPrefix + tail, IsCampBox(fixture)
+                            ? "Contents stay. Any roadside offers and guard assignment end."
+                            : "It stays here. No one takes ownership.",
+                        '\0', 3, false, ActionTime.OneAction);
             }
             var camp = HeldWithin(zone, origin, PackUpReach);
             if (camp.Count >= 2)

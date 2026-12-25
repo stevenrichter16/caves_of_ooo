@@ -650,7 +650,19 @@ namespace CavesOfOoo.Tests
             Assert.True(rows.Any(r => r.Command == WorldInteractionSystem.PickTargetCommandPrefix + sheet.ID));
             var read = WorldInteractionSystem.GatherCellActions(sheet, desk, player).Single(r => r.Command == "ReadDocument");
             Assert.AreEqual(ActionTime.Free, read.Time);
-            Assert.True(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(sheet, read.Command), player, ledger).Success);
+            var pile = WorldMenuLayout.Pile(desk, player);
+            Assert.True(pile.Any(a => a.Command == WorldInteractionSystem.PickCellCommand));
+            Assert.True(pile.Any(a => a.Command == "Examine"));
+            var quick = pile.Single(r => r.Command == read.Command);
+            Assert.AreSame(sheet, quick.Via);
+            Assert.AreSame(sheet, quick.VisibleWorldTarget);
+            Assert.AreEqual(read.Key, quick.Key);
+            Assert.AreEqual(read.Time, quick.Time);
+            Assert.That(quick.Display, Does.Contain("survey sheet"));
+            Assert.False(Holds(LedgerZone, "Ledger.SetByTenth"));
+            var chosen = seed == 64 ? quick : read;
+            Assert.True(InventorySystem.ExecuteCommand(
+                new PerformInventoryActionCommand(chosen.Via ?? sheet, chosen.Command, desk), player, ledger).Success);
             Tick();
             Assert.AreEqual(3, Approach("ledger.stakes"));
             Assert.True(Holds(LedgerZone, "Ledger.SetByTenth"));
@@ -658,6 +670,43 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(sheet, ledger.GetAllEntities().Single(e => e.BlueprintName == "LedgerSurveySheet"));
         }
 
+
+        [Test]
+        public void OnlyOneVisibleDocumentOnAReadingTableGetsAnExactShortcut()
+        {
+            var ledger = SurveyCamp(64, out var sorter, out var table);
+            var desk = ledger.GetEntityCell(table);
+            Assert.IsNull(ConcernConversation.Accept(sorter, player, "ledger.stakes"));
+            var sheet = ledger.GetAllEntities().Single(e => e.BlueprintName == "LedgerSurveySheet");
+            Assert.True(ledger.MoveEntity(player, desk.X - 1, desk.Y));
+            desk.IsVisible = desk.Explored = true;
+            InventoryAction Direct() => WorldMenuLayout.Pile(desk, player).SingleOrDefault(a => a.Command == "ReadDocument");
+            var old = Direct();
+            Assert.NotNull(old);
+            table.GetPart<RenderPart>().Visible = false;
+            Assert.IsNull(Direct());
+            table.GetPart<RenderPart>().Visible = true;
+            desk.IsVisible = false;
+            Assert.IsNull(Direct());
+            desk.IsVisible = true;
+            var other = factory.CreateEntity("LedgerSurveySheet");
+            Assert.True(ledger.AddEntity(other, desk.X, desk.Y));
+            Assert.IsNull(Direct(), "The picker resolves two visible sheets.");
+            sheet.GetPart<RenderPart>().Visible = false;
+            Assert.False(old.IsWorldTargetAvailable(ledger, desk));
+            Assert.AreSame(other, Direct().Via);
+            ledger.RemoveEntity(sheet);
+            Assert.False(old.IsWorldTargetAvailable(ledger, desk));
+            var dagger = factory.CreateEntity("Dagger");
+            Assert.True(ledger.AddEntity(dagger, desk.X, desk.Y));
+            var rows = WorldMenuLayout.Pile(desk, player);
+            Assert.Less(rows.FindIndex(r => r.Command == WorldInteractionSystem.ViewPileCommand),
+                rows.FindIndex(r => r.Command == "ReadDocument"));
+            Assert.True(rows.Any(r => r.Command == WorldInteractionSystem.ViewPileCommand));
+            ledger.RemoveEntity(table);
+            Assert.IsNull(Direct());
+            Assert.False(Holds(LedgerZone, "Ledger.SetByTenth"));
+        }
 
         [TestCase("missing")]
         [TestCase("hidden")]

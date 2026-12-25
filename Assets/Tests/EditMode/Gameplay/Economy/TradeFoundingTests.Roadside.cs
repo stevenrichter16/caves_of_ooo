@@ -116,7 +116,9 @@ namespace CavesOfOoo.Tests
                 Choose("TheNextPorter");
                 Assert.True(cards.IsQuestActive(quest));
                 Assert.AreEqual(service.Home.ID, cards.GetClosure(quest).GiverId);
+                Assert.That(ConversationManager.CurrentText, Does.Contain("boot prints").And.Contain("beside"));
                 Choose("NoTakers");
+                Assert.That(ConversationManager.CurrentText, Does.Contain("two days").And.Contain("last roadside visit"));
                 Choose("TheNextPorter");
                 Choose("SupperReleased");
                 Assert.False(cards.IsQuestActive(quest));

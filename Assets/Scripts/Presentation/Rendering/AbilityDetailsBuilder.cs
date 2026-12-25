@@ -159,8 +159,8 @@ namespace CavesOfOoo.Rendering
                 text.Append(rite.Shape == ConsumingRiteSkillBase.RiteShape.Self
                     ? "\nCollateral: this rite targets you."
                     : "\nCollateral: creatures in its shape include companions and neutral creatures.");
-                var ink = GrimoireInk.FindInked(actor);
-                text.Append(ink == null ? "\nNo ink available in your pack." : "\nNext carried book: " + ink.Charges + " ink remaining.");
+                var ink = GrimoireInk.FindInked(actor, out var shortage);
+                text.Append(ink == null ? "\n" + shortage : "\nNext carried book: " + ink.Charges + " ink remaining.");
             }
             else text.Append(spec.TargetingMode == AbilityTargetingMode.SelfCentered ? "centered on you; area and effects as described above."
                 : spec.TargetingMode == AbilityTargetingMode.CursorCell ? "cursor-selected tile within range; confirm to act."

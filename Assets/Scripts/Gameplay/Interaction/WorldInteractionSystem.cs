@@ -482,6 +482,29 @@ namespace CavesOfOoo.Core
         public static List<InventoryAction> BuildPileSummaryActions(Cell cell, Entity actor)
             => ComposePileActions(cell, actor, groupIgnition: true);
 
+        // A sheet laid out on a reading table is already a visible target.
+        // Use the same action and reference as the individual object picker.
+        private static InventoryAction TableReading(Cell cell, Entity actor)
+        {
+            var zone = cell.ParentZone;
+            if (!cell.Occupants.Any(e => e.BlueprintName == "ReadingTable"
+                && WorldResourceActions.DisclosedGroundOccupant(e, zone, cell))) return null;
+            Entity sheet = null;
+            foreach (var item in cell.Occupants)
+            {
+                if (!item.HasPart<ReadableDocumentPart>()
+                    || !WorldResourceActions.DisclosedGroundOccupant(item, zone, cell)) continue;
+                if (sheet != null) return null;
+                sheet = item;
+            }
+            if (sheet == null || !sheet.GetPart<ReadableDocumentPart>().CanReach(actor, zone)) return null;
+            var read = GatherActions(sheet, actor).FirstOrDefault(row => row.Command == "ReadDocument" && !row.IsDisabled);
+            if (read == null) return null;
+            read.Display = "read " + ExamineName(sheet, cell);
+            read.Via = sheet;
+            return read.AtVisibleEntity(zone, sheet);
+        }
+
         private static List<InventoryAction> ComposePileActions(Cell cell, Entity actor, bool groupIgnition)
         {
             // InventoryActionList, not a bare List — InventoryAction is not
@@ -503,6 +526,8 @@ namespace CavesOfOoo.Core
                 removal.AtVisibleEntity(cell.ParentZone, brace);
                 rows.Actions.Add(removal);
             }
+
+            if (TableReading(cell, actor) is { } reading) rows.Actions.Add(reading);
 
             int takeable = InventorySystem.GetTakeableItemsInCell(cell, actor).Count;
             if (takeable > 0)

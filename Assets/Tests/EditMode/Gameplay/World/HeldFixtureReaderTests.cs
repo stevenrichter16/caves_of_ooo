@@ -92,7 +92,10 @@ namespace CavesOfOoo.Tests
         [Test] public void TheHandOverRowStatesItsConsequenceInItsOwnLabel()
         {
             var box = SetDownAt(AX, AY); var row = Actions(box).Single(a => a.Name == "HandOverFixture");
-            StringAssert.Contains("no longer take it up", row.Display); Assert.AreEqual(ActionTime.OneAction, row.Time);
+            StringAssert.Contains("leave unclaimed", row.Display);
+            StringAssert.Contains("no longer take it up", row.Display);
+            StringAssert.Contains("Contents stay", row.Hint);
+            Assert.AreEqual(ActionTime.OneAction, row.Time);
         }
 
         // ── derived list ──
