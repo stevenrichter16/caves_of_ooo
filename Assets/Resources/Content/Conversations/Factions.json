@@ -339,6 +339,36 @@
               "Predicates": [{ "Key": "IfHaveTag", "Value": "OldWorldItem" }]
             },
             {
+              "Text": "I know a good tinker. Have you got any tool sketches?",
+              "Target": "ToolSketch",
+              "Predicates": [
+                {
+                  "Key": "IfHaveProperty",
+                  "Value": "TinkerWantsCuration"
+                }
+              ],
+              "Actions": [
+                {
+                  "Key": "SetProperty",
+                  "Value": "CurationToolSketch:true"
+                }
+              ]
+            },
+            {
+              "Text": "Farewell.",
+              "Target": "End"
+            }
+          ]
+        },
+        {
+          "ID": "ToolSketch",
+          "Text": "For a working tinker? Certainly. Here's the entry. 'Pot with coil. Sketch on the lid of an iron case. Old cutting works east of Sella's shelter.' Filed under kettles. Whoever drew it left off the spout.",
+          "Choices": [
+            {
+              "Text": "Thank you. One more question.",
+              "Target": "Start"
+            },
+            {
               "Text": "Farewell.",
               "Target": "End"
             }

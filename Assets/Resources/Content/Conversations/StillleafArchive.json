@@ -413,10 +413,40 @@
               "Predicates": [ { "Key": "IfFact", "Value": "Ending:=:4" } ]
             },
             {
+              "Text": "I know a good tinker. Have you got any tool sketches?",
+              "Target": "ToolSketch",
+              "Predicates": [
+                {
+                  "Key": "IfHaveProperty",
+                  "Value": "TinkerWantsCuration"
+                }
+              ],
+              "Actions": [
+                {
+                  "Key": "SetProperty",
+                  "Value": "CurationToolSketch:true"
+                }
+              ]
+            },
+            {
               "Text": "Farewell.",
               "Target": "End",
               "Predicates": [],
               "Actions": []
+            }
+          ]
+        },
+        {
+          "ID": "ToolSketch",
+          "Text": "Teodra turns a page. 'Tell your tinker to try the old cutting works east of Sella's shelter. Pot and coil, drawn on the lid of an iron case.' She frowns. 'Who filed that under kettles?'",
+          "Choices": [
+            {
+              "Text": "Thank you. One more question.",
+              "Target": "Start"
+            },
+            {
+              "Text": "Farewell.",
+              "Target": "End"
             }
           ]
         },

@@ -247,6 +247,20 @@
                 {
                   "Key": "IfHaveProperty",
                   "Value": "CurationContact"
+                },
+                {
+                  "Key": "IfNotHaveProperty",
+                  "Value": "CurationToolSketch"
+                }
+              ]
+            },
+            {
+              "Text": "The Curation filed a sketch under kettles. A pot with a coil.",
+              "Target": "PotAndCoil",
+              "Predicates": [
+                {
+                  "Key": "IfHaveProperty",
+                  "Value": "CurationToolSketch"
                 }
               ]
             },
@@ -473,16 +487,42 @@
           ]
         },
         {
+          "ID": "PotAndCoil",
+          "Text": "A kettle? My gran had a still like that. Boiled brine for the salt. I'd sneak an empty flask under the cool end of the coil and catch the best drinking water in town.",
+          "Choices": [
+            {
+              "Text": "Back to my other questions.",
+              "Target": "Start"
+            },
+            {
+              "Text": "Farewell.",
+              "Target": "End"
+            }
+          ]
+        },
+        {
           "ID": "PaleCuration",
           "Text": "Oh, you actually talked to the Pale Curation? Heard they keep notes on half the old-world tools ever dug up. Are they as frosty as people say?",
           "Choices": [
             {
               "Text": "Blunt, yeah, but they like seeing old finds.",
-              "Target": "TinkerExcited"
+              "Target": "TinkerExcited",
+              "Actions": [
+                {
+                  "Key": "SetProperty",
+                  "Value": "TinkerWantsCuration:true"
+                }
+              ]
             },
             {
               "Text": "They catalog old gear. You two would get along.",
-              "Target": "TinkerExcited"
+              "Target": "TinkerExcited",
+              "Actions": [
+                {
+                  "Key": "SetProperty",
+                  "Value": "TinkerWantsCuration:true"
+                }
+              ]
             }
           ]
         },
@@ -492,13 +532,7 @@
           "Choices": [
             {
               "Text": "I'll see what I can do.",
-              "Target": "Start",
-              "Actions": [
-                {
-                  "Key": "SetProperty",
-                  "Value": "TinkerWantsCuration:true"
-                }
-              ]
+              "Target": "Start"
             },
             {
               "Text": "Farewell.",
