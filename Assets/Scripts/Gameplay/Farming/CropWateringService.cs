@@ -213,6 +213,7 @@ namespace CavesOfOoo.Core
                 int stage = crop.GrowthStage, progress = crop.TicksInStage, length = crop.TicksPerStage;
                 var from = zone.GetEntityCell(actor);
                 bool disclosed = WorldResourceActions.DisclosedGroundOccupant(owner, zone, cell);
+                long covered = UsefulRounds(CropTime.WaterUntilHarvest(crop).Remaining, moistureBefore);
                 int tick = WorldClock.CurrentTick;
                 // AfterInventoryAction may still veto, move the actor or spend
                 // water independently. Neither new field is visible until both settle.
@@ -236,8 +237,16 @@ namespace CavesOfOoo.Core
                 transaction.ApplyAtCommit(() => SetWater(waterBefore - 1), () => SetWater(waterBefore));
                 transaction.AfterCommit(() => Diag.Record("crop", "HandWatered", actor, owner,
                     new { vesselId = vessel.ID, unitsSpent = 1, remaining = waterBefore - 1, moistureBefore, moistureAfter = MoisturePerUnit }));
-                transaction.AfterCommit(() => MessageLog.Add("You water the " + owner.GetDisplayName() + " with the "
-                    + StorageLabels.WithMark(vessel, vessel.GetDisplayName()) + ". (" + (waterBefore - 1) + " water left)"));
+                transaction.AfterCommit(() =>
+                {
+                    string benefit = "";
+                    if (disclosed && WorldResourceActions.DisclosedGroundOccupant(owner, zone, cell))
+                        benefit = covered == 0 ? " Already enough water for harvest."
+                            : $" Water for {covered} more growing {(covered == 1 ? "round" : "rounds")}.";
+                    MessageLog.Add("You water the " + owner.GetDisplayName() + " with the "
+                        + StorageLabels.WithMark(vessel, vessel.GetDisplayName()) + "." + benefit
+                        + " (" + (waterBefore - 1) + " water left)");
+                });
                 if (own) transaction.Commit();
                 return true;
             }
