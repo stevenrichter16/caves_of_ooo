@@ -6,6 +6,7 @@ Every row is one closed game process. An in-progress session stays off this tabl
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | A · 1 | [6f9349af2](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8) | 04:40:10 | 02:11:22 | 2,455 | 2,004 | 10,015 | 4,011 | 29 | 2,492 | 9,391 | 10,032 | Matched |
 | A · 2 | [6f9349af2](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8) | 04:16:37 | 01:57:38 | 1,990 | 1,653 | 8,899 | 3,514 | 27 | 2,002 | 8,411 | 8,911 | Matched |
+| A · 3 | [6f9349af2](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8) | 02:21:03 | 00:59:30 | 1,016 | 842 | 4,695 | 1,975 | 21 | 1,020 | 4,432 | 4,700 | Matched |
 | B · 1 | [6f9349af2](https://github.com/stevenrichter16/caves_of_ooo/commit/6f9349af2e30b5e4bfd5bb985a7e82c533dc0fc8) | 03:29:19 | 01:37:08 | 1,926 | 1,535 | 8,102 | 3,059 | 22 | 1,934 | 7,495 | 8,107 | Matched |
 | C · 1 | [9bcd48563](https://github.com/stevenrichter16/caves_of_ooo/commit/9bcd48563b042677e6f7131478a821fce69890f8) | 04:32:10 | 02:02:35 | 2,409 | 1,985 | 10,501 | 4,245 | 32 | 2,440 | 9,919 | 10,519 | Matched |
 | D · 1 | [6ccaff529](https://github.com/stevenrichter16/caves_of_ooo/commit/6ccaff529eeace03e6b56210526cff11b72a038a) | 04:25:37 | 01:59:24 | 2,460 | 1,992 | 9,907 | 3,300 | 28 | 2,477 | 9,152 | 9,923 | Matched |
@@ -25,6 +26,12 @@ There was one unsuccessful attempt to open a previous view with the closed segme
 27 zones, two breaks and 17 repeat views. From 15,375.054 seconds of client activity, 7,058.454 counted toward the estimate. The short annotated intervals took 792.762 seconds and service took 4,686.323. No interval from an issued frame to an unannotated key request exceeded a minute. The first two segments together account for 18,914 taps and an estimated 4 hours, 9 minutes and 1 second of active exploration.
 
 Saved at frame 8910 in the Drowned Ledger, after placing two conflicting accounts on opposite sides of a survey. Tick 85829 at (37,13). The save matched shutdown. A continued on the same game revision in a new process and all 14 recorded checkpoint fields matched again on the first returned game view (third segment frame 2).
+
+## A · Third segment, 25 December
+
+21 zones, one break and 13 repeat views. Of 8,440.861 seconds of client activity, 3,570.298 counted toward the estimate. Short annotated intervals took 440.735 seconds, long gaps 355.129 and service 2,382.137. Across three segments A used 23,609 taps in an estimated 5 hours, 8 minutes and 31 seconds of active exploration.
+
+Saved at Quiet’s Door, frame 4699, tick 121920 at (28,6). The save matched shutdown. All 14 checkpoint fields matched on the first game view after Continue (fourth segment frame 2).
 
 ## B · 24 December
 

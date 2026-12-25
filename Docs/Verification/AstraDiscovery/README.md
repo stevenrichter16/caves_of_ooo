@@ -28,6 +28,8 @@ These are cases. A player can be prompted by the game, rediscover a clue, misrea
 
 **A player-made record.** When someone asked for a drawing, A [left a floor plan on a vial of ink](Histories.md#a-map-made-of-ink). Reading the world and choosing what to leave in it can matter as much as learning a combat rule.
 
+**A reason to go to another town.** A planned to brew two portions of ward oil. Issen wanted less for the finished oil than for the salt. A [bought one and brewed another](Histories.md#buying-one-and-brewing-another), then took all three portions to the elder at Quiet’s Door. The same adventurer found [a new use for Brinna’s blade](Histories.md#what-survived-the-loss-of-a-hand).
+
 ## Games
 
 | Use | Exact game source |

@@ -268,6 +268,28 @@ Back at Sill, [Kesset Rillpost](#the-keeper-under-attack) showed 18/20 HP (3097)
 
 A brewed a mending tonic with seamleaf. The point of impact was north of A and east of Kesset. The preview named them both. On the next action the log reported two recipients and two points of healing for Kesset. The title on his menu showed 20/20 (3130–3133). He greeted A as an ally and asked how he could help (3135). That is evidence of a working splash, with no clear expression of thanks for it. The player could see which part of the plan worked.
 
+### What survived the loss of a hand
+
+A wanted the repaired fish trap to belong to Sill (3668). The log said A let go and the trap stayed there. It still held a lake perch. Take the fish remained available (3672–3675). We cannot infer an owner, an eater or the start of a village fishery.
+
+In Cinderhold A wanted a courier to have **Brinna’s Last Word**. A still remembered the loss of another Sael. The forged blade that briefly entered the pack at 5544 in the first session returned at 1904 in this one after a lost hand. That exact item left at 3792. The log shows Sael equipping the frost-quenched serrated blade. A gave a purpose to a weapon the player could no longer wield. There was no test of Sael fighting with it.
+
+The next project used another set of tools. The released extraction tool came apart at 3868. Its cinderhook head and field haft went into an axe along with one of two leather bindings (3882). A inscribed the axe. The crate held **A hand for the miners** at 3960. A then used the oak haft, iron spike and remaining binding on the mine pump. Black water came up and the pump kept running (3969). The gift was the player's idea. We have evidence it was there, none that a miner took it.
+
+**Can someone remember a refusal?** Tavvit Valmet took A at their word. Reputation with the Concord fell by five (4097). The journal still counted zero refused quests (4100). A tried again. Tavvit had written down the first refusal and said he wouldn't dock A twice (4108). The notice remained available. A penalty for a statement and a permanently closed quest can be different things.
+
+### A book with dry pages
+
+A sky-sari severed A's remaining arm (4320). Shattered Rime met a different obstacle. The pages were dry (4337). Calm took effect, lingering shock hurt the creature, the log explicitly said the pain broke the peace and a critical hit left A at 13 HP (4345).
+
+A bottled writing ink and considered which books had been sold. The field notes at 4377 asked for a charged grimoire but said there was no ink in the pack. A fetched a study copy of Shattered Rime, read that same warning and put the copy back (4547–4562). The player still had a Water-Keeper's Grimoire. Neither the title nor the writing supply establishes an available cast. The [casting check](../../../Assets/Scripts/Gameplay/Magic/GrimoireInk.cs) needs a book with a remaining charge. There is room to explain what ran out without telling anyone where to shop.
+
+### Buying one and brewing another
+
+A had been looking for enough pale-salt to brew two portions of ward oil. At Quiet’s Door, A noticed that Issen wanted less for the finished oil than for the salt. The confirmed exchange gave Issen two stun gas grenades, two pamphlets, a grimoire, burn salve and an antidote for one ward oil and one pale-salt. Both sides showed 67 (4629–4630). The pack now had two oils.
+
+A went back to Sill. At 4646 one lamp oil, one fire-moss and that salt were gone. Three portions of ward oil were in the pack. Back at Quiet’s Door all three went to Nellit Stonekin. The log recorded the delivery, three points of reputation and 1,600 XP for Before the Dim (4688–4697). The lesson from the recipe book, a trade in a different town and the still in Sill all mattered. One price comparison establishes a reason to change a plan, not a general rule about the economy.
+
 ## B · An invitation to understand the world
 
 ### 24 December · The well, water and fire
