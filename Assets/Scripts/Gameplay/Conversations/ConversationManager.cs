@@ -132,7 +132,8 @@ namespace CavesOfOoo.Core
             var choice = _visibleChoices[choiceIndex];
 
             // Execute actions
-            if (!QuartermasterRentalDialogue.CanSelect(choice, Speaker, Listener, CurrentConversation.ID)
+            if ((choice is ScribeCopyChoice book && !book.CanSelect(Listener))
+                || !QuartermasterRentalDialogue.CanSelect(choice, Speaker, Listener, CurrentConversation.ID)
                 || !ConversationActions.TryExecuteAll(choice.Actions, Speaker, Listener))
             {
                 RefreshVisibleChoices();
@@ -268,6 +269,12 @@ namespace CavesOfOoo.Core
                 var choice = CurrentNode.Choices[i];
                 if (ConversationPredicates.CheckAll(choice.Predicates, Speaker, Listener))
                 {
+                    if (CurrentConversation?.ID == "Scribe_1" && CurrentNode.ID == "CopyConfirm"
+                        && choice.Actions is { Count: 1 } && choice.GetAction("CopyGrimoire") == "")
+                    {
+                        ScribeCopyChoice.Append(_visibleChoices, choice, Listener);
+                        continue;
+                    }
                     var presented = FirstHourGuidance.PresentChoice(Speaker, Listener, CurrentConversation?.ID, CurrentNode.ID,
                         LocalPeople.PresentChoice(Speaker, Listener, CurrentConversation?.ID, CurrentNode.ID, choice));
                     _visibleChoices.Add(QuartermasterRentalDialogue.PresentChoice(Speaker, Listener, CurrentConversation?.ID, CurrentNode.ID, presented));
@@ -330,6 +337,66 @@ namespace CavesOfOoo.Core
                     new ConversationParam { Key = "StartAttack", Value = "" }
                 }
             });
+        }
+    }
+
+    // One ephemeral line per carried original. Keep the authored choice immutable
+    // and bind its title to the source and lesson the listener actually selected.
+    internal sealed class ScribeCopyChoice : ChoiceData
+    {
+        readonly Entity _original;
+        readonly GrimoirePart _lesson;
+        readonly (string, string, string, string) _contents;
+
+        static (string, string, string, string) Contents(GrimoirePart lesson) =>
+            (lesson.SkillClassName, lesson.KnowledgeProperty, lesson.LearnMessage, lesson.AlreadyKnownMessage);
+
+        static string Title(Entity book) => StorageLabels.WithMark(book, InventoryPart.GetUnitDisplayName(book));
+
+        ScribeCopyChoice(Entity book, ChoiceData template)
+        {
+            _original = book;
+            _lesson = book.GetPart<GrimoirePart>();
+            _contents = Contents(_lesson);
+            Text = Title(book);
+            Target = template.Target;
+            Actions = new List<ConversationParam>
+            {
+                new ConversationParam { Key = "CopyGrimoire", Value = System.Uri.EscapeDataString(book.ID) }
+            };
+        }
+
+        static bool Available(Entity listener, Entity book) =>
+            book != null && book.HasTag("Grimoire") && !book.HasTag("GrimoireCopy") && !book.HasTag("StudyCopy")
+            && book.GetPart<GrimoirePart>() is GrimoirePart lesson && lesson.ParentEntity == book
+            && (!string.IsNullOrEmpty(lesson.SkillClassName) || !string.IsNullOrEmpty(lesson.KnowledgeProperty))
+            && listener?.GetPart<InventoryPart>()?.CanConsumeOne(book) == true
+            && WorldResourceActions.Carried(listener, book, single: false);
+
+        internal static Entity Find(Entity listener, string escapedId)
+        {
+            if (string.IsNullOrEmpty(escapedId))
+                return listener?.GetPart<InventoryPart>()?.Objects?.Find(book => Available(listener, book));
+            Entity selected = WorldResourceActions.ExactCarried(listener, escapedId);
+            return Available(listener, selected) ? selected : null;
+        }
+
+        internal static void Append(List<ChoiceData> choices, ChoiceData template, Entity listener)
+        {
+            if (listener?.GetPart<InventoryPart>()?.Objects is not List<Entity> pack) return;
+            foreach (var book in pack)
+                if (Available(listener, book))
+                    choices.Add(new ScribeCopyChoice(book, template));
+        }
+
+        internal bool CanSelect(Entity listener)
+        {
+            string id = GetAction("CopyGrimoire");
+            if (!string.IsNullOrEmpty(id) && Find(listener, id) == _original && Title(_original) == Text
+                && _original.GetPart<GrimoirePart>() == _lesson && Contents(_lesson) == _contents)
+                return true;
+            MessageLog.Add("That book has changed or left your pack. Choose an original again.");
+            return false;
         }
     }
 }

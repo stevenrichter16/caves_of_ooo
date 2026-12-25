@@ -200,6 +200,53 @@ namespace CavesOfOoo.Tests
             Assert.That(ConversationManager.PendingTradePartner, Is.Null);
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ScribeLongListCanReachTheMarkedLastBookOrDeclineWithoutCopying(bool decline)
+        {
+            var old = ConversationActions.Factory;
+            try
+            {
+                ConversationActions.Factory = Factory;
+                ConversationLoader.LoadFromJson(System.IO.File.ReadAllText(System.IO.Path.Combine(
+                    Application.dataPath, "Resources/Content/Conversations/FriendlyNPCs.json")), "FriendlyNPCs.json");
+                var speaker = new Entity { BlueprintName = "LedgerScribe" };
+                speaker.AddPart(new ConversationPart { ConversationID = "Scribe_1" });
+                speaker.AddPart(new RenderPart { DisplayName = "Sennel", RenderString = "S" });
+                for (int i = 0; i < 13; i++) Give(Player, "HangingBoltGrimoire");
+                var last = Give(Player, "ShatteredRimeGrimoire");
+                last.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Gift" });
+                Assert.True(ConversationManager.StartConversation(speaker, Player));
+                var ui = Component<DialogueUI>();
+                ui.PlayerEntity = Player;
+                ui.CurrentZone = Zone;
+                Set(ui, "UseLedgerView", true);
+                ui.Open();
+                Press(Key.Space, ui.HandleInput);
+                Press(Key.A, ui.HandleInput);
+                Assert.That(ConversationManager.CurrentNode.ID, Is.EqualTo("CopyConfirm"));
+                Press(Key.Space, ui.HandleInput);
+                Assert.That(VisibleText(ui), Does.Contain("Hanging Bolt").And.Not.Contain("Shattered Rime"));
+                Assert.That(ConversationManager.VisibleChoices.Count(c => c.Target == "AfterCopy"), Is.EqualTo(14));
+                for (int i = 0; i < 13; i++) Press(Key.DownArrow, ui.HandleInput);
+                var row = Labels(ui).Single(t => t.text.Contains("Shattered Rime"));
+                Assert.That(row.text, Does.Contain("Gift"));
+                Assert.AreEqual(13, Call(ui, "GetLedgerChoiceRowAtScreen", ScreenCenter(row.rectTransform)));
+                if (decline)
+                {
+                    Press(Key.DownArrow, ui.HandleInput);
+                    Assert.That(VisibleText(ui), Does.Contain("Not right now"));
+                }
+                Press(Key.Enter, ui.HandleInput);
+                Assert.AreEqual(decline ? "Start" : "AfterCopy", ConversationManager.CurrentNode.ID);
+                Assert.True(Inventory.Contains(last));
+                var copy = Inventory.Objects.SingleOrDefault(e => e.HasTag("StudyCopy"));
+                if (decline) Assert.Null(copy);
+                else Assert.AreEqual(last.GetPart<GrimoirePart>().SkillClassName, copy?.GetPart<GrimoirePart>()?.SkillClassName);
+            }
+            finally { ConversationActions.Factory = old; }
+        }
+
         [Test]
         public void ScrolledChoiceAndScreenHitMapUseTheSameVisibleAbsoluteIndex()
         {

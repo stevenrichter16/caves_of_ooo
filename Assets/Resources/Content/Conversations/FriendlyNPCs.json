@@ -1342,12 +1342,12 @@
           "Text": "Watch the wet ink on the corner there. I copy books and road notes for folks around town — bring me a grimoire if you want a clean spare copy to pass along.",
           "Choices": [
             {
-              "Text": "I'd like a copy of this grimoire.",
+              "Text": "I'd like a study copy of a grimoire.",
               "Target": "CopyConfirm",
               "Predicates": [
                 {
-                  "Key": "IfHaveItemWithTag",
-                  "Value": "Grimoire"
+                  "Key": "IfHaveOriginalGrimoire",
+                  "Value": ""
                 }
               ]
             },
@@ -1405,7 +1405,7 @@
         },
         {
           "ID": "CopyConfirm",
-          "Text": "I'll copy the first original in your pack for free. You keep the book. Merchants know my study mark, so they won't buy the copy.",
+          "Text": "Which book? You keep the original. A study copy is free and teaches the same lesson. It holds no casting ink, and merchants won't buy it.",
           "Choices": [
             {
               "Text": "Please, make the copy.",

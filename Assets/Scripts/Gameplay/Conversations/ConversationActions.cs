@@ -400,20 +400,14 @@ namespace CavesOfOoo.Core
                 return CavesOfOoo.Concerns.ConcernItems.TakeCarried(listener, blueprint, count) ? null : "short";
             });
 
-            // Copy the first grimoire in the player's inventory, producing a GrimoireCopy
+            // Named offers must resolve exactly. Standalone callers with no selection keep first-original behavior.
             RegisterRequired("CopyGrimoire", (speaker, listener, arg) =>
             {
                 if (listener == null) return "missing_listener";
                 if (Factory == null) return "missing_factory";
                 var inv = listener.GetPart<InventoryPart>();
                 if (inv == null) return "missing_inventory";
-                Entity grimoire = null;
-                for (int i = 0; i < inv.Objects.Count; i++)
-                {
-                    var candidate = inv.Objects[i];
-                    if (inv.CanConsumeOne(candidate) && candidate.HasTag("Grimoire") && !candidate.HasTag("GrimoireCopy"))
-                    { grimoire = candidate; break; }
-                }
+                Entity grimoire = ScribeCopyChoice.Find(listener, arg);
                 if (grimoire == null)
                 {
                     MessageLog.Add("You don't have a grimoire to copy.");

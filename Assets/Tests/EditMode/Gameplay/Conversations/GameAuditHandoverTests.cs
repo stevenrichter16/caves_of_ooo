@@ -156,6 +156,136 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(0, _changes); Assert.AreEqual(0, _dirty);
         }
 
+        void CopyMenu()
+        {
+            Assert.True(ConversationManager.StartConversation(Speaker("Scribe_1"), _player));
+            ChooseTarget("CopyConfirm");
+        }
+
+        ChoiceData[] CopyOffers() => ConversationManager.VisibleChoices.Where(c => c.Target == "AfterCopy").ToArray();
+
+        void SelectBook(ChoiceData choice)
+        {
+            int index = ConversationManager.VisibleChoices.ToList().IndexOf(choice);
+            Assert.GreaterOrEqual(index, 0);
+            ConversationManager.SelectChoice(index);
+        }
+
+        [Test]
+        public void ScribeNamesEachOriginalAndCanCopyTheThirdWithoutMovingTheOthers()
+        {
+            var originals = new[] { "ShatteredRimeGrimoire", "RenderedSteamGrimoire", "HangingBoltGrimoire", "StormAnvilGrimoire" }
+                .Select(bp => Carry(bp)).ToList();
+            var chosen = originals[2];
+            chosen.GetPart<GrimoireChargePart>().Charges = 1;
+            var blank = Carry("GrimoireCopy");
+            int drams = TradeSystem.GetDrams(_player);
+            CopyMenu();
+            var choices = CopyOffers();
+            Assert.AreEqual(4, choices.Length);
+            StringAssert.DoesNotContain("first original", ConversationManager.CurrentText);
+            foreach (var book in originals)
+                Assert.AreEqual(1, choices.Count(c => c.Text.Contains(book.GetDisplayName())));
+            var selected = choices.Single(c => c.Text.Contains("Hanging Bolt"));
+            Assert.True(Inventory.RemoveObject(originals[0]));
+            Assert.True(Inventory.AddObject(originals[0]));
+            SelectBook(selected);
+            Assert.AreEqual("AfterCopy", ConversationManager.CurrentNode.ID);
+            Assert.True(originals.All(Inventory.Contains));
+            Assert.True(Inventory.Contains(blank));
+            Assert.AreEqual(1, chosen.GetPart<GrimoireChargePart>().Charges);
+            Assert.AreEqual(drams, TradeSystem.GetDrams(_player));
+            var copy = Inventory.Objects.Single(e => e.HasTag("StudyCopy"));
+            Assert.AreEqual("study copy of Rite of the Hanging Bolt", copy.GetDisplayName());
+            Assert.AreEqual("Rites_HangingBolt", copy.GetPart<GrimoirePart>().SkillClassName);
+            Assert.False(copy.HasPart<GrimoireChargePart>());
+            Assert.False(copy.HasPart<CommercePart>());
+            ChooseTarget("Start"); ChooseTarget("CopyConfirm");
+            Assert.AreEqual(4, CopyOffers().Length, "Do not offer a copy of a copy");
+            ChooseTarget("Start");
+            Assert.AreEqual(1, Inventory.Objects.Count(e => e.HasTag("StudyCopy")));
+        }
+
+        [TestCase("removed")] [TestCase("renamed")] [TestCase("replaced")] [TestCase("lesson")]
+        [TestCase("repeat-id")] [TestCase("made-copy")] [TestCase("unavailable")]
+        public void ScribeNeverFallsBackToAnotherBookWhenTheDisplayedOfferChanges(string fault)
+        {
+            var first = Carry("PurifyWaterGrimoire");
+            var second = Carry("HangingBoltGrimoire");
+            CopyMenu();
+            var selected = CopyOffers().Last();
+            switch (fault)
+            {
+                case "removed": Inventory.RemoveObject(second); break;
+                case "replaced":
+                    Inventory.RemoveObject(second);
+                    Carry("HangingBoltGrimoire").ID = second.ID;
+                    break;
+                case "repeat-id": first.ID = second.ID; break;
+                case "renamed": second.GetPart<RenderPart>().DisplayName = "restored volume"; break;
+                case "lesson": second.GetPart<GrimoirePart>().SkillClassName = "Rites_StormAnvil"; break;
+                case "made-copy": second.SetTag("GrimoireCopy"); break;
+                case "unavailable": second.GetPart<PhysicsPart>().InInventory = null; break;
+            }
+            SelectBook(selected);
+            Assert.AreEqual("CopyConfirm", ConversationManager.CurrentNode.ID);
+            Assert.False(Inventory.Objects.Concat(_zone.GetAllEntities()).Any(e => e.HasTag("StudyCopy")));
+            Assert.True(Inventory.Contains(first));
+            Assert.False(_messages.Any(m => m.Contains("You receive")));
+            ChooseTarget("Start");
+        }
+
+        [Test]
+        public void ScribeHonorsAnExactEscapedIdAndRefusesASpentReferenceEvenWithAnOriginalLeft()
+        {
+            var first = Carry("PurifyWaterGrimoire");
+            var second = Carry("HangingBoltGrimoire");
+            second.ID = "copy %20 +/#1";
+            CopyMenu();
+            string id = CopyOffers().Last().GetAction("CopyGrimoire");
+            Assert.AreEqual(System.Uri.EscapeDataString(second.ID), id);
+            Assert.True(ConversationActions.TryExecute("CopyGrimoire", null, _player, id));
+            Assert.True(Inventory.RemoveObject(second));
+            Assert.False(ConversationActions.TryExecute("CopyGrimoire", null, _player, id));
+            Assert.True(Inventory.Contains(first));
+            Assert.AreEqual("Rites_HangingBolt", Inventory.Objects.Single(e => e.HasTag("StudyCopy")).GetPart<GrimoirePart>().SkillClassName);
+        }
+
+        [Test]
+        public void ScribeHidesTheOfferWhenOnlyCopiesAndEmptyStacksRemain()
+        {
+            Carry("GrimoireCopy");
+            var book = Carry("PurifyWaterGrimoire");
+            if (!book.HasPart<StackerPart>()) book.AddPart(new StackerPart());
+            book.GetPart<StackerPart>().StackCount = 0;
+            Assert.True(ConversationManager.StartConversation(Speaker("Scribe_1"), _player));
+            Assert.False(ConversationManager.VisibleChoices.Any(c => c.Target == "CopyConfirm"));
+            Assert.True(ConversationManager.VisibleChoices.Any(c => c.Target == "Explain"));
+            Assert.False(ConversationActions.TryExecute("CopyGrimoire", null, _player, null));
+        }
+
+        [Test]
+        public void ScribeKeepsDistinctMarksOnLikeTitlesAndDoesNotMutateAuthoredChoices()
+        {
+            var a = Carry("HangingBoltGrimoire");
+            a.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Mine" });
+            var b = Carry("HangingBoltGrimoire");
+            b.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Gift" });
+            CopyMenu();
+            var offers = CopyOffers();
+            Assert.AreEqual(2, offers.Length);
+            Assert.That(offers[0].Text, Does.Contain("Mine"));
+            Assert.That(offers[1].Text, Does.Contain("Gift"));
+            Assert.AreEqual(2, ConversationManager.CurrentNode.Choices.Count);
+            Assert.AreEqual("", ConversationManager.CurrentNode.Choices[0].GetAction("CopyGrimoire"));
+            Inventory.RemoveObject(a);
+            SelectBook(offers[1]);
+            Assert.AreEqual("AfterCopy", ConversationManager.CurrentNode.ID);
+            var copy = Inventory.Objects.Single(e => e.HasTag("StudyCopy"));
+            Assert.False(copy.HasPart<StorageLabelPart>());
+        }
+
+
         [TestCase(false, true)] [TestCase(true, true)] [TestCase(true, false)]
         public void AuthoredScribeCopy_ReportsOnlyActualDelivery(bool full, bool hasGround)
         {

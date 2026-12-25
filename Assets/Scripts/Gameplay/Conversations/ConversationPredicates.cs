@@ -229,6 +229,8 @@ namespace CavesOfOoo.Core
                 return (int)PlayerReputation.GetAttitude(faction) >= (int)required;
             });
 
+            Register("IfHaveOriginalGrimoire", (speaker, listener, arg) => ScribeCopyChoice.Find(listener, null) != null);
+
             // Check if player has any item with a specific tag in inventory
             Register("IfHaveItemWithTag", (speaker, listener, arg) =>
             {
