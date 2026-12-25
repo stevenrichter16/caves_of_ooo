@@ -455,3 +455,17 @@ The [panel](../../../Assets/Scripts/Presentation/Rendering/SidebarStateBuilder.c
 A fallen beam blocked a cache (D 9541). D grabbed it and tried Vault. From (21,6) D went over the beam at (22,5) to (23,5). The beam took the old spot. Still hauling, D made a prediction before stepping again. The beam should move two cells in one step to the landing spot. At (24,5), D reached left and found the beam there (9554). The cache gave up timber, a tonic and seed (9559).
 
 D tried to bring the beam downstairs. That broke the hold (9599–9605). Coming back, D found it again, thought about a bridge in Sill and correctly predicted losing it on entering the travel map (9782–9786). The player had found two different rules, where a load follows a move and where a trip releases it. No new bridge action was involved.
+
+### A cooking fire on sheet ice
+
+D had lit a cooking fire with Kindle earlier. After shaving two rime flakes, D wanted to test whether the fire would melt the sheet, go out or leave the ice intact (9634). Three timbers yielded 30 fuel. Kindle seared the ice for zero. The campfire had zero turns of flame and a bear had taken 19 HP from D (9647). Calm bought time to work. Fire-moss lit the coals (9658). D could still shave the ice through the flame (9662).
+
+Rest was refused. A later refusal, even after the bear died (9752), means we can't blame that bear alone. D also reported that a salt pack put the fire out and froze it, then the separate action to set it ablaze made rest look available (9739–9742). Offering rest and being able to complete it are different observations.
+
+### What became of the bear
+
+D ate to heal, planned to use Ley Tap **before** throwing the flask, and predicted the item wouldn't consume the bonus (9680). After the throw, Examine showed the cave bear 90% iced, stunned, electrified, poisoned and soaked. Ice made the ground slippery. Ley Tap was still on D (9701). The next rite spent two marks, dealt the remaining 24 HP and left a corpse and glacier salt (9712). The log credited the kill and 134 XP. A hit that kills a target with 24 HP left cannot measure the size of the extra damage.
+
+By the time D got home there was another project. D wanted to invest the same kind of effects in a weapon for Nerrel, deliberately leaving an armor effect out of the mixture (9808–9818). The companion had a short sword to sell. D bought and quenched it. Two pages of Examine described the five chances (9857–9858). The sword was called Bearfrost after the encounter.
+
+At 9908 D reported having given it away. The view still showed the selected sword, including the mark. It actually left the pack on the next request. At 9917 the companion report showed a frost-quenched short sword in the right hand, a long sword in the left and the study copy in the pack. The report omitted both marks. D had equipped a companion for a planned hunt. Whether Nerrel could deliver those effects in combat remained open.
