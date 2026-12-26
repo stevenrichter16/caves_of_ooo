@@ -80,6 +80,7 @@ STORAGE_FAMILIES = {
     "CurationMaintenanceRack": "shelf",
     "CurationRecoveryCabinet": "cabinet",
     "CurationToolCabinet": "cabinet",
+    "FreightBox": "freight_box",
     "GleanersSaleBox": "well_box",
     "PeatWorksStillCase": "cabinet",
     "GantryExchangeCounter": "bench",
@@ -109,6 +110,7 @@ RUNTIME_ITEM_FAMILIES = {
 # These bodies need inventory-specific art instead of the older world glyph
 # family's sac, sprig or flask. Keep their existing atlas indices unchanged.
 ITEM_ART_OVERRIDES = {
+    "HingedTimberDoor": "hinged_door", "TimberWallPanel": "wall_panel",
     "Sporeblade": "sporeblade",
     "CurationInspectionKey": "inspection_key",
     "AbsentmintLeaf": "absentmint_leaf",
@@ -123,6 +125,16 @@ SHARED_FRAMES = {
     "RainClaySpoil": "DryClaySpoil", "InkNote": "SealedLetter",
     "IronWashings": "QuarrySweepings", "SillBankGravel": "QuarrySweepings",
     "WovenFishTrap": "CampFishTrap",
+    "BrushKindling": "SalvagedTimber", "IronLump": "ChoirIron", "RawHide": "CuredLeatherOffcut",
+    "TrailHutPlan": "SchematicHonedEdge", "WorkroomPlan": "SchematicHonedEdge",
+    "ShellPlate": "SunbladderShell",
+}
+
+# InventoryItemIcons.For draws these with the bedroll and sling renderers.
+EXTERNAL_ICONS = {
+    "CampBedroll", "Slingshot", "SlingBall", "SlingBrace", "SlingForkAxes", "SlingForkCutting",
+    "SlingForkShortBlades", "SlingForkLongBlades", "SlingForkCudgels", "SlingForkGlaives",
+    "SlingForkImprovised",
 }
 
 
@@ -132,6 +144,16 @@ def pixels(*rows):
 
 
 TEMPLATES = {
+    "hinged_door": pixels(".oooooooooo", ".oTTTTTTTTo", ".oTtotTotto", "oSSsotTotto", "osootTtotto",
+                          ".oTtotToTto", ".oTtotToooo", ".oTtotToYWo", ".oTtotTooTo", ".oTtotToTto",
+                          "oSSsotToTto", "osootTtotto", ".oTtotTotto", ".otttttttto", ".oooooooooo"),
+    "wall_panel": pixels(".ooo.......ooo", ".oTo.......oTo", "ooTooooooooToo", "oTSTTTTTTTTSTo",
+                         "oTttttttToTTto", "ooTooooTTooToo", "oTttttTToTttto", "oTtttTTottttto",
+                         "ooToTToooooToo", "oTTTTttttttTto", "oTSTTTTTTTTSTo", "ooTooooooooToo",
+                         ".oto.......oto", ".ooo.......ooo"),
+    "freight_box": pixels("..oooooooooooo", ".oTTSSTTTTSSTTo", "oTTssTTTTssTTTto", "ooossoooossoooto",
+                          "oTTssTTTTssTToto", "ottSSottoSSototo", "ottssPprpssttoto", "ooossoooossoooo",
+                          ".oTTo....oTTo", ".oooo....oooo"),
     "cast_net": pixels("...oo", "..o..o", "...ooT", ".....oTo", ".....THTo",
                        "....To.otT", "...To.tT.oT", "..To.tT.tT.T", ".To.tT.tT.tTT",
                        "oSTTTTTTTTTTSo", ".oSsSsoosSsSo", "..oo.....ooo"),
@@ -300,7 +322,7 @@ def centered(frame):
 
 def render():
     blueprints = {row["Name"]: row for row in json.loads(Path(world.BLUEPRINTS).read_text())["Objects"]}
-    item_names = eligible_blueprints(blueprints)
+    item_names = eligible_blueprints(blueprints) - EXTERNAL_ICONS
     storage_names = {name for name in blueprints if "Container" in world.merged(blueprints, name)[1]}
     missing_storage = storage_names - item_names - WORLD_STORAGE.keys() - STORAGE_FAMILIES.keys()
     if missing_storage:
