@@ -8,8 +8,8 @@ namespace CavesOfOoo.Core
     {
         public override string DisplayName => "confused";
 
-        // WSP6.16 — TYPE_NEGATIVE backfill (see AcidicEffect.cs).
-        public override int GetEffectType() => TYPE_GENERAL | TYPE_NEGATIVE;
+        // WSP6.16 — TYPE_NEGATIVE backfill (see AcidicEffect.cs). S53: of the mind, so a strong will cuts it short.
+        public override int GetEffectType() => TYPE_GENERAL | TYPE_NEGATIVE | TYPE_MENTAL;
 
         private const int DV_PENALTY = 2;
         private const int AGI_PENALTY = 2;
@@ -48,7 +48,10 @@ namespace CavesOfOoo.Core
             var agi = target.GetStat("Agility");
             if (agi != null)
                 agi.Penalty -= AGI_PENALTY;
-            ReportObservedRemoval(target, target.HasTag("Player") ? "You are no longer confused." : target.GetDisplayName() + " is no longer confused.");
+            bool you = target.HasTag("Player"), shookOff = Willpower.ShookOff(target, this);
+            ReportObservedRemoval(target, shookOff ? (you ? "You shake" : target.GetDisplayName() + " shakes") + " off the confusion."
+                : you ? "You are no longer confused." : target.GetDisplayName() + " is no longer confused.");
+            if (shookOff) Willpower.Show(target);
         }
 
         public override bool OnStack(Effect incoming)

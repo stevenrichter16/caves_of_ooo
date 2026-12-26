@@ -452,7 +452,8 @@ Still failing on `HEAD` and flagged separately:
 
 **Self-review:** 🔵 Intelligence does not yet add skill points (Qud adds
 (Int−10)×4 of 50 per level); CoO's 1-SP-per-power economy has no clean scale
-for it. Deferred, noted.
+for it. Deferred, noted. *Resolved in S53 (Docs/SYSTEMIC-DEPTH.md): one extra point in ten
+levels for each point above 10, paid back for past levels like Toughness.*
 
 ## P4 — Tier-correct spawning (implemented 2026-10-30)
 

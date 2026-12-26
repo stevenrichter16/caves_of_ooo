@@ -119,7 +119,7 @@ namespace CavesOfOoo.Core
             hunt.HeldByFire++;
             if ((hunt.SaidOfFire & SaidHeld) != 0) return;
             hunt.SaidOfFire |= SaidHeld; Record("FlameKeptOff", hunt, null);
-            if (CreatureLessons.LearnHabit(hunt.ParentBrain.ParentEntity, zone, Habit) is string noticed) MessageLog.Add(noticed);
+            CreatureLessons.LearnHabit(hunt.ParentBrain.ParentEntity, zone, Habit)?.Tell();
         }
 
         /// <summary>The flame would have kept it off, and does not. Said once a hunt, because it looks like the rule failing.</summary>

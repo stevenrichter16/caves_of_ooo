@@ -143,5 +143,16 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(17, p.GetStatValue("Willpower")); Assert.AreEqual(0, model.Points);
             Assert.False(model.ReviewPurchase(), "counter-check: no point left to review");
         }
+
+        // S53: the two attributes nothing read now do something, and the screen says what.
+        [TestCase("Intelligence", " Gained 1 SP.")] [TestCase("Willpower", "")]
+        public void RaisingAnAttributeLateSaysWhatItPaid(string attribute, string paid)
+        {
+            var p = Player(); LevelTo(p, 11); p.GetStat("AP").BaseValue = 1; int points = p.GetStatValue("SP");
+            var model = new SkillBrowserModel(); model.Open(p); Assert.True(model.SelectClass(AttributeAdvancement.RowClass(attribute)));
+            StringAssert.DoesNotContain("modifier", model.Details); StringAssert.Contains(attribute == "Willpower" ? "35% sooner" : "70% more from what you work out, 7 extra skill points so far", model.Details);
+            Assert.True(model.ReviewPurchase()); Assert.True(model.ConfirmPurchase()); Assert.AreEqual("Raised " + attribute + " to 18. Spent 1 AP." + paid, model.Notice);
+            Assert.AreEqual(points + (paid == "" ? 0 : 1), p.GetStatValue("SP"));
+        }
     }
 }

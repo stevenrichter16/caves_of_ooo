@@ -81,8 +81,7 @@ namespace CavesOfOoo.Core
                 EmitApplyEffectRejectedDiag(effect, source, forced, "elemental_immunity");
                 string word = ElementalStatusResistance.Word(effect);
                 if (word != null) MessageLog.AddObserved(ParentEntity, ParentEntity.HasTag("Player") ? "You shrug off the " + word + "." : "The " + ParentEntity.GetDisplayName() + " shrugs off the " + word + ".");
-                string noticed = CreatureLessons.Learn(ParentEntity, ParentEntity.SpatialZone, new ElementBite(ElementalStatusResistance.StatFor(effect), 100));
-                if (noticed != null) MessageLog.Add(noticed);
+                CreatureLessons.Learn(ParentEntity, ParentEntity.SpatialZone, new ElementBite(ElementalStatusResistance.StatFor(effect), 100))?.Tell();
                 if (Diag.IsChannelEnabled("effect"))
                     Diag.Record(category: "effect", kind: "ElementalImmunity", target: ParentEntity, actor: source,
                         payload: new { effect = effect.GetType().Name, stat = ElementalStatusResistance.StatFor(effect) });
@@ -95,6 +94,10 @@ namespace CavesOfOoo.Core
                 EmitApplyEffectRejectedDiag(effect, source, forced, "ran_off");
                 return false;
             }
+
+            // What clouds a mind clouds a strong one for less long, a renewed dose as well as the first (Willpower).
+            if (!forced && effect.IsOfTypes(Effect.TYPE_MENTAL | Effect.TYPE_NEGATIVE))
+                effect.Duration = Willpower.Resist(ParentEntity, effect.GetType().Name, effect.Duration, source);
 
             // Check for stacking with existing effects of the same type
             Type incomingType = effect.GetType();

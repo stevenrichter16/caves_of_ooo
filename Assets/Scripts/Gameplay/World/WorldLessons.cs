@@ -31,6 +31,7 @@ namespace CavesOfOoo.Core
             player.Properties[key] = "1";
             MessageLog.Add("You notice: " + reaction.LessonText);
             Diag.Record("event", "WorldLessonLearned", player, null, new { lesson = reaction.Lesson, reaction = reaction.ID, x, y });
+            LevelingSystem.AwardLessonXP(player, zone);
         }
 
         /// <summary>Everything seen or worked out: the ground, then what each kind of

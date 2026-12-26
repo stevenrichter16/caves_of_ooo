@@ -47,7 +47,7 @@ namespace CavesOfOoo.Core
         protected void Show(string kind, Entity other, Zone zone)
         {
             if (Diag.IsChannelEnabled("ai")) Diag.Record("ai", kind, ParentEntity, other, new { habit = Habit });
-            if (CreatureLessons.LearnHabit(ParentEntity, zone, Habit) is string noticed) MessageLog.Add(noticed);
+            CreatureLessons.LearnHabit(ParentEntity, zone, Habit)?.Tell();
         }
 
         protected static int Apart(Cell a, int x, int y) => AIHelpers.ChebyshevDistance(a.X, a.Y, x, y);

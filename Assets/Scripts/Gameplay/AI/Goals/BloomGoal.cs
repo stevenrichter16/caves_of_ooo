@@ -84,8 +84,7 @@ namespace CavesOfOoo.Core
         /// <summary>S52: what one of the Bloom's own does, its kind is known by. Somebody who only caught it says nothing of theirs.</summary>
         private void Show(string habit)
         {
-            if (ParentEntity.HasPart<BloomOnCreatePart>() && CreatureLessons.LearnHabit(ParentEntity, CurrentZone, habit) is string noticed)
-                MessageLog.Add(noticed);
+            if (ParentEntity.HasPart<BloomOnCreatePart>()) CreatureLessons.LearnHabit(ParentEntity, CurrentZone, habit)?.Tell();
         }
 
         // Internal statics: shared with BloomedEffect's SM-F player

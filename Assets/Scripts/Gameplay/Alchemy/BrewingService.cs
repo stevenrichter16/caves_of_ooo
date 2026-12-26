@@ -565,12 +565,14 @@ namespace CavesOfOoo.Core
                 crafter.AddPart(knowledge);
             }
 
+            int found = 0;
             for (int i = 0; i < result.Effects.Count; i++)
             {
                 string ruleId = result.Effects[i].RuleId;
                 if (!knowledge.Discover(ruleId))
                     continue;
 
+                found++;
                 string description = null;
                 if (BrewRuleRegistry.TryGetRule(ruleId, out BrewRule rule))
                     description = rule.Description;
@@ -587,6 +589,7 @@ namespace CavesOfOoo.Core
                     });
                 }
             }
+            LevelingSystem.AwardLessonXP(crafter, crafter.SpatialZone, lessons: found);
         }
 
         private static void EmitResolvedDiag(

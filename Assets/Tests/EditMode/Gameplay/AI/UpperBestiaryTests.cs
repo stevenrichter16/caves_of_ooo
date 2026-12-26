@@ -849,6 +849,9 @@ namespace CavesOfOoo.Tests
             Assert.True(FactionManager.IsHostile(roost[1], you), "strike one and the roost comes for you");
             PlayerReputation.Reset();
             CombatSystem.HandleDeath(roost[0], you, f.Zone);
+            Assert.AreEqual(0, PlayerReputation.Get("CatacombFolk"), "counter-check: the roost itself can tell nobody (S44)");
+            var more = Beast("SimaSteward", 23, 9); var villager = f.Actor(22, 12, skills: ""); villager.Tags["Faction"] = "CatacombFolk"; villager.GetPart<BrainPart>().CurrentZone = f.Zone;
+            CombatSystem.HandleDeath(more, you, f.Zone);
             Assert.AreEqual(-10, PlayerReputation.Get("CatacombFolk"), "the deep villages hear of it");
             int before = PlayerReputation.Get("CatacombFolk");
             CombatSystem.HandleDeath(roost[1], f.Actor(30, 10, skills: ""), f.Zone);

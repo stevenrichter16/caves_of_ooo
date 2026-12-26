@@ -245,7 +245,7 @@ namespace CavesOfOoo.Core
             if (!Witnessed(ParentEntity) || !Witnessed(Target)) return;
             MessageLog.Add(MessageLog.CombatName(ParentEntity, Target, CurrentZone) + " " + text);
             // Losing somebody who stands in plain view is what gives it away.
-            if (hearing && !reacquired && CreatureLessons.LearnHabit(ParentEntity, CurrentZone, "sound") is string noticed) MessageLog.Add(noticed);
+            if (hearing && !reacquired) CreatureLessons.LearnHabit(ParentEntity, CurrentZone, "sound")?.Tell();
         }
     }
 }

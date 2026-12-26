@@ -124,8 +124,8 @@ namespace CavesOfOoo.Rendering
                 case "Strength": return "Melee damage and penetration, and how much you can carry.";
                 case "Agility": return "Hitting and dodging.";
                 case "Toughness": return "Health: each modifier step adds health for every level you have taken, and every level after.";
-                case "Intelligence": return "Learning, and the work of the mind.";
-                case "Willpower": return "Resisting what would bend your mind, and recovering from it.";
+                case Learning.Attribute: return Learning.Promise;
+                case Willpower.Attribute: return Willpower.Promise;
                 default: return "Presence: persuasion and how others read you.";
             }
         }
@@ -150,9 +150,11 @@ namespace CavesOfOoo.Rendering
             if (AttributeAdvancement.IsRowClass(PendingPurchase))
             {
                 string attribute = AttributeAdvancement.AttributeOf(PendingPurchase); Cancel();
+                int before = Actor.GetStatValue("SP");
                 bool raised = AttributeAdvancement.TrySpend(Actor, attribute, out string failure);
+                int learned = Actor.GetStatValue("SP") - before;
                 Refresh(); SelectClass(AttributeAdvancement.RowClass(attribute));
-                Notice = raised ? "Raised " + attribute + " to " + Actor.GetStatValue(attribute) + ". Spent 1 AP." : failure;
+                Notice = raised ? "Raised " + attribute + " to " + Actor.GetStatValue(attribute) + ". Spent 1 AP." + (learned > 0 ? " Gained " + learned + " SP." : "") : failure;
                 if (raised) MessageLog.Add(Notice);
                 return raised;
             }
@@ -189,7 +191,7 @@ namespace CavesOfOoo.Rendering
             if(AttributeAdvancement.IsRowClass(Selected.Class))
             {
                 string attribute=AttributeAdvancement.AttributeOf(Selected.Class);
-                Details=Selected.Description+"\n\nCurrent "+Actor.GetStatValue(attribute)+" (modifier "+StatUtils.GetModifier(Actor,attribute)
+                Details=Selected.Description+"\n\nCurrent "+Actor.GetStatValue(attribute)+" ("+AttributeAdvancement.Now(Actor,attribute)
                     +"). Attribute points arrive at levels 3, 9 and 15; every attribute rises at 6, 12 and 18.";
                 ActivationSummary="ATTRIBUTE"; return;
             }

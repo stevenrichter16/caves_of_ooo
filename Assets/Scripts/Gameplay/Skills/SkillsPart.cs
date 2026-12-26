@@ -421,6 +421,7 @@ namespace CavesOfOoo.Skills
             int recovery = skill is SpellSkillPart
                 ? CombatMomentum.Cast(ParentEntity, skill.GetType().Name, original.MaxCooldown)
                 : original.MaxCooldown;
+            recovery = Willpower.Recover(ParentEntity, skill.GetType().Name, recovery);
             original.CooldownRemaining = recovery;
             if (abilities.GetAbility(original.ID) == original || skill is ThrowingSkillPart
                 || original.MaxCooldown <= 0) return;

@@ -62,7 +62,7 @@ namespace CavesOfOoo.Core
                     brain.Target = target;
                     Record("CommittedMeleeWindup", target, "clear-target");
                     SayVisible(zone, actor.GetDisplayName() + " draws back for " + AttackName + " " + DirectionName() + ".");
-                    if (CreatureLessons.LearnHabit(actor, zone, "windup") is string noticed) MessageLog.Add(noticed);
+                    CreatureLessons.LearnHabit(actor, zone, "windup")?.Tell();
                     Dirty(zone);
                     return true;
                 }

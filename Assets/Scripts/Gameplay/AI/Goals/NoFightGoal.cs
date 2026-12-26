@@ -55,6 +55,16 @@ namespace CavesOfOoo.Core
             return Duration > 0 && Age >= Duration;
         }
 
+        /// <summary>A spell's calm is seen to end when it has run its course. A truce was agreed to, and pain has had its own say
+        /// (<see cref="BrainPart.BreakDamageSensitivePeace"/>).</summary>
+        public override void OnPop()
+        {
+            if (!BreakOnDamage || !Finished() || ParentEntity == null || ParentEntity.GetStatValue("Hitpoints", 0) <= 0) return;
+            bool shookOff = Willpower.Percent(ParentEntity) > 0;
+            MessageLog.AddObserved(ParentEntity, ParentEntity.GetDisplayName() + (shookOff ? " shakes off the calm." : "'s calm wears off."));
+            if (shookOff) Willpower.Show(ParentEntity);
+        }
+
         public override void TakeAction()
         {
             if (ParentBrain != null)

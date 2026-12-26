@@ -74,7 +74,7 @@ Outside combat:
 
 ## 8. What I changed
 
-Fifty-two changes, described with their checks in [SYSTEMIC-DEPTH.md](SYSTEMIC-DEPTH.md):
+Fifty-three changes, described with their checks in [SYSTEMIC-DEPTH.md](SYSTEMIC-DEPTH.md):
 
 - **Consistent rules:** bolts and blasts act on the ground they reach; fire dries a watered crop and burns a dry one; metal carries charge; burning bodies light oil; Rime Grip freezes brine and mire; awnings keep rain off crops; grit works on recorded routes.
 - **Honest results:** rites name what they spent and actually did; Kindle explains a failure; flooded beds say so; acid kills have a killer; Sill says when the rabbit was spared.
@@ -102,7 +102,8 @@ stops spores and iron can be improved twice (S47). Tepuibone is hard to shove, s
 **Approved in December 2026.** Enemies have weaknesses that follow from what they are made of. A hit shows it once and the game
 remembers it for you (S50). Animals keep clear of fire until they are hurt or cornered, and a light in the dark shows you to
 people from farther away (S51). The plainest enemies each have one habit to spot and use, such as a bear that stops for meat or a
-sentry that keeps to its own ground (S52).
+sentry that keeps to its own ground (S52). Intelligence and Willpower now do something: more skill points and more from what you
+work out, and shorter waits and a clearer head (S53).
 
 **Decided: not yet.** Gear does not break. A simple version is sketched in SYSTEMIC-DEPTH.md.
 
@@ -124,7 +125,7 @@ sentry that keeps to its own ground (S52).
 5. Make resting a choice, with a place, a cost or an interruption.
 6. Bring one combination within reach of a new character's first hour.
 7. Make reputation depend on what was seen. *Done for killing (S44). Theft still costs none.*
-8. Give discovery a small lasting reward.
+8. Give discovery a small lasting reward. *Done, §S53: the first time you work something out pays what a fair fight pays.*
 9. Stable menu letters and one spell list.
 
 ## 11. The five most valuable next improvements

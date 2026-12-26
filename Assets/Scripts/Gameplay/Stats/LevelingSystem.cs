@@ -4,9 +4,10 @@ using System.Collections.Generic;
 namespace CavesOfOoo.Core
 {
     /// <summary>
-    /// Handles XP awards from kills and level-up progression.
+    /// Handles XP awards from kills and from working things out, and level-up progression.
     /// XP formula mirrors Qud: XP(L) = floor(L^3 * 15) + 100.
-    /// Level-up rewards: 2 + Toughness modifier max HP (at least 1), +1 MP, +1 SP,
+    /// Level-up rewards: 2 + Toughness modifier max HP (at least 1), +1 MP, +1 SP and what a
+    /// quick mind adds to it (<see cref="Learning"/>),
     /// an attribute point at 3/9/15…, +1 to every attribute at 6/12/18…, heal to full.
     /// </summary>
     public static class LevelingSystem
@@ -67,6 +68,24 @@ namespace CavesOfOoo.Core
             CheckLevelUp(recipient, zone);
         }
 
+        /// <summary>
+        /// The first time the player works something out it pays what a fair fight would: the worth of one creature of their own level, or of the level of whatever it was
+        /// about when that is lower, so that easy lessons are not worth saving for later. A quick mind gets more out of it (<see cref="Learning"/>).
+        /// Emits progression/XPAwarded with via "lesson".
+        /// </summary>
+        public static void AwardLessonXP(Entity learner, Zone zone, Entity about = null, int lessons = 1)
+        {
+            var xpStat = learner?.GetStat("Experience");
+            if (xpStat == null || lessons <= 0 || !learner.HasTag("Player")) return;
+            int level = learner.GetStatValue("Level", 1);
+            int its = about == null ? level : about.GetStatValue("Level", ProgressionCurve.CreatureLevelBand(ProgressionCurve.CreatureTier(about)).Min);
+            int raw = ProgressionCurve.XPValueForLevel(Math.Min(level, its)) * lessons, awarded = Learning.Worth(learner, raw);
+            xpStat.BaseValue += awarded;
+            MessageLog.Add($"You gain {awarded} XP.");
+            RecordXP("XPAwarded", learner, about, raw, awarded, level, its, "lesson", "full");
+            CheckLevelUp(learner, zone);
+        }
+
         /// <summary>The player who earns a kill: the killer itself, or the player at the
         /// top of its party-leader chain. Null when no player is involved.</summary>
         static Entity AwardRecipient(Entity killer)
@@ -119,6 +138,7 @@ namespace CavesOfOoo.Core
 
                 // P2b, Qud parity (Leveler.cs:268-269): an attribute point at 3, 9, 15…;
                 // every attribute +1 at 6, 12, 18… (a Toughness rise pays back earlier levels).
+                int learnedBefore = Learning.Paid(entity);
                 var apStat = entity.GetStat("AP");
                 bool gainedAP = apStat != null && AttributeAdvancement.GrantsPoint(newLevel);
                 if (gainedAP) apStat.BaseValue += 1;
@@ -139,6 +159,8 @@ namespace CavesOfOoo.Core
                 var spStat = entity.GetStat("SP");
                 if (spStat != null)
                     spStat.BaseValue += 1;
+                Learning.PayPoints(entity);
+                int learned = Learning.Paid(entity) - learnedBefore;
 
                 // Level-up FX: yellow ring wave centered on player
                 if (zone != null)
@@ -163,7 +185,7 @@ namespace CavesOfOoo.Core
                 if (gainedMP && mpStat != null && ReferenceEquals(entity.GetStat("MP"), mpStat))
                     rewards.Add(new AnnouncementFact("MP gained", $"+1; now {mpStat.Value}"));
                 if (spStat != null && ReferenceEquals(entity.GetStat("SP"), spStat))
-                    rewards.Add(new AnnouncementFact("SP gained", $"+1; now {spStat.Value}"));
+                    rewards.Add(new AnnouncementFact("SP gained", $"+{1 + learned}{(learned > 0 ? $" ({learned} from Intelligence)" : "")}; now {spStat.Value}"));
                 if (gainedAP && ReferenceEquals(entity.GetStat("AP"), apStat))
                     rewards.Add(new AnnouncementFact("Attribute point", $"+1; now {apStat.Value} (spend it on the skills screen)"));
                 if (attributeBonus)

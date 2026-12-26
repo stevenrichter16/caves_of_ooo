@@ -61,6 +61,7 @@ forced event. Text describes properties and results. It never names a solution.
 | S50 | Three of the 72 wild enemies had a weakness, nothing said so, and 22 had no description | A hit says how its element took. The first time, you notice it, and Look, Examine and the journal remember it for that kind of creature. Bodies of one sort answer alike | `CreatureLessons`, `CombatSystem`, `StatusEffectsPart`, `LookQueryService`, `ExamineDocumentBuilder`, `WorldLessons`, `Objects.json` |
 | S51 | Fire was only a weapon: every animal walked straight up to it. A light in the dark had no drawback | Animals stay two cells clear of an open flame until they are hurt or cornered, and after a while they give up and go. In the dark, a light shows whoever holds it to people up to six cells farther off | `FireShy`, `SeenByLight`, `SlinkOffGoal`, `KillGoal`, `BoredGoal`, `AIHelpers`, `StairTravel`, `CreatureLessons`, `CombatIntentReadout`, `Objects.json` |
 | S52 | The plainest enemies all did the same thing: walk up and hit | Each has one habit you can see, that the game remembers, and that you can use. Bears and hounds stop for meat, scavengers run off with what you drop, snakes and spiders wait for you to come close, sentries keep to their ground, a stalker moves only when you do. Most hold until you hurt the creature | `HabitPart`, `DrawnToPart`, `BidesPart`, `KeepsPostPart`, `FlitsPart`, `BluffsPart`, `KillGoal`, `BloomGoal`, `CommittedMeleePart`, `CreatureLessons`, `CombatIntentReadout`, `Objects.json` |
+| S53 | Intelligence and Willpower were sold on the skills screen and did nothing | Willpower gives every ability back sooner, and shortens confusion, sleep and a spell's calm, for enemies as well as you. Intelligence earns extra skill points and more experience from what you work out. The first time you work something out now pays experience, for everyone | `Willpower`, `Learning`, `LevelingSystem`, `AttributeAdvancement`, `SkillsPart`, `ThrowingRules`, `StatusEffectsPart`, `NoFightGoal`, `CreatureLessons`, `WorldLessons`, `BrewingService`, `SkillBrowserModel`, `Objects.json` |
 
 ## Decisions worth knowing
 
@@ -189,6 +190,17 @@ forced event. Text describes properties and results. It never names a solution.
   Companions and posted guards have no habits.
   *Changed from the plan:* the two bloomed creatures were to get a new "strikes whatever is beside it" rule. They already had one,
   so the new one was dropped and watching the old one now teaches it.
+- **S53.** Ten is ordinary for both, and at ten or below nothing is different. Each point of Willpower is 5% off the wait after an
+  ability and off anything that clouds the mind, up to 75%. A few percent of a short wait is less than a turn, so the rest is carried
+  over to the next one, as magic practice already does. It works for whoever has it: five kinds whose descriptions say they were told
+  to stand (the ancient guardian, the obsidian brute, both riverwardens and the skeletal sentry) are now hard to confuse, put to
+  sleep or calm. The end says so ("shakes off the calm"), and seeing it once is remembered. A stun is of the body and is not
+  shortened, and what is forced on somebody is not resisted.
+  Each point of Intelligence is one more skill point in ten levels, past levels included, so it does not matter when it is raised.
+  Someone who never spends a point on it still has 5 more by level 18, because every attribute rises at 6, 12 and 18; three points
+  spent on it make that 10, on top of the usual 17. Working something out pays what a fair fight pays: one creature of your level,
+  or of the creature's level when that is lower, so easy lessons are not worth saving. A creature's own Intelligence does nothing.
+  *Changed from the plan:* a calm used to end without a word, for everybody. It now says it wears off.
 
 ## Idea, not built: gear that breaks but is easy to mend
 
@@ -245,6 +257,7 @@ The game code ran headlessly through `Tools/EditModeRunner` (real game rules, st
 | S50: the new class with resistance, hit text, spells, rites, retorts, thrown weapons, bestiary, Look, Examine, saves and hazard paths | About 1,080 run. Two fail, both known `SavedPartContractTests`. With the "is this its own nature" and "can you see who did it" checks removed, their two cases fail and the rest pass |
 | S51: the new class (56) with pursuit, goals, companions, ambush, bestiary, territory, meat bait, Look, Examine, saves, stairs, rest and camp tools | About 1,470 run. Three fail, all known before (two `SavedPartContractTests`, one `SpreadCookingPipelineTests`). Seven `DensityPhase1AdversarialTests` need diagnostics switched on and pass with that. Five rules removed on purpose were each caught |
 | S52: the new class (92) with pursuit, companions, ambush, bestiary, bloom, raiders, supplies, thrown goods, corpses, venom, hunting by sound, wind-up attacks, Look, saves, and the torch and light classes S51 should have run | About 1,650 run. 56 fail, and the same 56 fail on the version before: map seeds that come out differently in this runner, and two known `SavedPartContractTests`. Eight rules broken on purpose made exactly their own ten cases fail |
+| S53: the new class (61) with levels, kills, lessons, habits, brewing, gas, status effects, practice, throwing, skills, calm, companions, bestiary, Look, equipment text and saves | About 2,080 run. Three fail, all known before (two `SavedPartContractTests`, one `FellingSiteAdversarialTests`). The skills screen was compiled and its own tests run for the first time. Fifteen rules broken on purpose were each caught |
 | Weapon and armor modifications, run on every weapon and armor item in the game | All eight apply or refuse with a reason. For the five that change numbers, the preview matched the result on the three items compared. The three mineral edges show no numbers, and their combat effect was checked by reading only |
 | Four fixes removed on purpose (S8, S9 twice, S13) | Each caught by its own test |
 
@@ -299,6 +312,12 @@ Neither has `JournalLessonsTests`. No one has played these changes.
   stepped away from. Early travel is safer for whoever pays attention. Judge it in play.
 - 🔵 S52: when you attack a lair, a raider may grab one of its one to three loose pieces of loot and run. It drops it when killed.
 - ⚪ S52: three frogs have no habit, and the test says why.
+- 🟡 Fixed: shaking off a confusion yourself would have been noted as a lesson about "the you".
+- 🟡 Fixed: a calm that had just run out when the blow landed would have ended twice in the log.
+- 🟡 Fixed: `UpperBestiaryTests` still expected a taboo killing to count with nobody to tell (S44). It could not be run here until now.
+- 🔵 S53: an echo of a superseded world (`PalimpsestEcho`) already had a strong will, so its Ice Lance now comes back in 4 turns instead of 8.
+- 🔵 S53: the first two levels come about a quarter sooner for someone who looks closely. After that the reward is small. Judge it in play.
+- ⚪ S53: the domestic rabbit had no level, which two `CreatureLevelTests` had been reporting on `main`. It has one now and still pays nothing.
 - 🔵 Hides come only from creatures that left nothing before; bears still give meat.
 - 🧪 Compile the two interface files and run `JournalLessonsTests`, `RitePreviewTests`,
   `CryomancyRimeGripTests` and `LocalPorterOrderTests` in Unity before merging.

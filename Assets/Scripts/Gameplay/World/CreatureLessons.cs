@@ -16,18 +16,30 @@ namespace CavesOfOoo.Core
         public ElementBite Or(ElementBite other) => Math.Abs(other.Percent) > Math.Abs(Percent) ? other : this;
     }
 
-    /// <summary>What a hit has to add about its element: a few words behind its own line, or a line after it.</summary>
+    /// <summary>Something the player has just found out about a kind of creature. It is kept already; telling it says the line and pays for having worked it out.</summary>
+    internal sealed class CreatureLesson
+    {
+        readonly Entity _player, _creature; readonly Zone _zone; readonly string _line;
+        public CreatureLesson(Entity player, Entity creature, Zone zone, string line) { _player = player; _creature = creature; _zone = zone; _line = line; }
+        public void Tell()
+        {
+            MessageLog.Add(_line);
+            LevelingSystem.AwardLessonXP(_player, _zone, _creature);
+        }
+    }
+
+    /// <summary>What a hit has to add about its element: a few words behind its own line, or something learned after it.</summary>
     internal readonly struct ElementAside
     {
-        readonly string _behind, _after;
-        public ElementAside(string behind, string after) { _behind = behind; _after = after; }
+        readonly string _behind; readonly CreatureLesson _after;
+        public ElementAside(string behind, CreatureLesson after) { _behind = behind; _after = after; }
         /// <summary>Nothing new to notice, but something to say.</summary>
         public bool Known => _behind != null;
         /// <summary>Logs the hit's line (none when null) with whatever belongs to it.</summary>
         public void Tell(string line, bool alone = false)
         {
             if (line != null) MessageLog.Add(alone ? line : line + _behind);
-            if (_after != null) MessageLog.Add(_after);
+            _after?.Tell();
         }
     }
 
@@ -67,6 +79,7 @@ namespace CavesOfOoo.Core
             "driven" => "moves off from whoever comes near",
             "sound" => "hunts by sound",
             "windup" => "draws back before it strikes",
+            Willpower.Habit => "soon shakes off whatever clouds its mind",
             _ => null
         };
 
@@ -89,8 +102,8 @@ namespace CavesOfOoo.Core
         /// <summary>"The heat bites deep."</summary>
         internal static string Sentence(ElementBite bite, string whom = null) => "The " + Verdict(bite.Stat, bite.Percent, whom) + ".";
 
-        /// <summary>Keeps what the player just saw. The line to log when it is new about this kind of creature, otherwise null.</summary>
-        internal static string Learn(Entity creature, Zone zone, ElementBite bite)
+        /// <summary>Keeps what the player just saw. The lesson to tell when it is new about this kind of creature, otherwise null.</summary>
+        internal static CreatureLesson Learn(Entity creature, Zone zone, ElementBite bite)
         {
             if (bite.Stat == null || creature == null || !creature.HasTag("Creature") || creature.HasTag("Player")) return null;
             int own = Own(creature, bite.Stat);
@@ -103,18 +116,18 @@ namespace CavesOfOoo.Core
             if (at >= 0) seen[at] = new ElementBite(bite.Stat, own); else seen.Add(new ElementBite(bite.Stat, own));
             var page = seen.ConvertAll(s => s.Stat + ":" + s.Percent); page.AddRange(Habits(raw)); player.Properties[key] = string.Join(",", page);
             Diag.Record("event", "CreatureLessonLearned", player, creature, new { kind, stat = bite.Stat, percent = own });
-            return "You notice: " + Verdict(bite.Stat, own, Named(kind)) + ".";
+            return new CreatureLesson(player, creature, zone, "You notice: " + Verdict(bite.Stat, own, Named(kind)) + ".");
         }
 
-        /// <summary>Keeps something the player just saw this kind of creature do. The line to log when it is new, otherwise null.</summary>
-        internal static string LearnHabit(Entity creature, Zone zone, string habit)
+        /// <summary>Keeps something the player just saw this kind of creature do. The lesson to tell when it is new, otherwise null.</summary>
+        internal static CreatureLesson LearnHabit(Entity creature, Zone zone, string habit)
         {
-            if (creature == null || HabitWords(habit) is not string words || !Watching(creature, zone, out var player)) return null;
+            if (creature == null || creature.HasTag("Player") || HabitWords(habit) is not string words || !Watching(creature, zone, out var player)) return null;
             string kind = Kind(creature), key = Prefix + kind; player.Properties.TryGetValue(key, out var raw);
             if (Habits(raw).Contains(habit)) return null;
             player.Properties[key] = string.IsNullOrEmpty(raw) ? habit : raw + "," + habit;
             Diag.Record("event", "CreatureLessonLearned", player, creature, new { kind, habit });
-            return "You notice: " + Named(kind) + " " + words + ".";
+            return new CreatureLesson(player, creature, zone, "You notice: " + Named(kind) + " " + words + ".");
         }
 
         /// <summary>Is the player here, alive, and looking at it?</summary>

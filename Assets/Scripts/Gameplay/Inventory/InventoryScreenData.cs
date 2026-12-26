@@ -278,7 +278,9 @@ namespace CavesOfOoo.Core
                 return stat.Value + "/" + max;
             }
 
-            if (IsAttributeStat(statName))
+            // Nothing reads a modifier from these two (Learning, Willpower), so the sheet shows none.
+            if (IsAttributeStat(statName) && !string.Equals(statName, Learning.Attribute, StringComparison.OrdinalIgnoreCase)
+                && !string.Equals(statName, Willpower.Attribute, StringComparison.OrdinalIgnoreCase))
             {
                 int modifier = StatUtils.GetModifier(stat.Value);
                 string modText = modifier >= 0 ? "+" + modifier : modifier.ToString();

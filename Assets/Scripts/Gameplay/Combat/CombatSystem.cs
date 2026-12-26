@@ -1518,7 +1518,7 @@ namespace CavesOfOoo.Core
         private static ElementAside Feel(Entity target, Entity source, Zone zone, ElementBite bite, bool slow)
         {
             if (bite.Stat == null || (!slow && source != null && new MessageLog.CombatView(source, target, zone).HiddenSource)) return default;
-            string noticed = CreatureLessons.Learn(target, zone, bite);
+            CreatureLesson noticed = CreatureLessons.Learn(target, zone, bite);
             return noticed != null ? new ElementAside(null, noticed) : slow ? default : new ElementAside(" " + CreatureLessons.Sentence(bite), null);
         }
 

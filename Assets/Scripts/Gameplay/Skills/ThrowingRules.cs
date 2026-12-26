@@ -68,7 +68,7 @@ namespace CavesOfOoo.Core
         }
         static void SetCooldown(Entity actor, string name, int turns)
         {
-            var state = EnsureState(actor);
+            var state = EnsureState(actor); turns = Willpower.Recover(actor, name, turns);
             if (name == Measured) state.MeasuredCooldown = Math.Max(state.MeasuredCooldown, turns);
             if (name == Driving) state.DrivingCooldown = Math.Max(state.DrivingCooldown, turns);
             if (name == Recovery) state.RecoveryCooldown = Math.Max(state.RecoveryCooldown, turns);

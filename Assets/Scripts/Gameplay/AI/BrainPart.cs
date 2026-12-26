@@ -544,6 +544,7 @@ namespace CavesOfOoo.Core
             {
                 if (_goals[i] is NoFightGoal peace && peace.BreakOnDamage)
                 {
+                    peace.BreakOnDamage = false; // Broken, not over: the line below is the one to say.
                     RemoveGoal(peace);
                     broken = true;
                 }

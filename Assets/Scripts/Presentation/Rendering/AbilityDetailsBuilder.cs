@@ -141,7 +141,7 @@ namespace CavesOfOoo.Rendering
             if (spec == null) { text.Append("\n\nPassive - no activation or cooldown."); return; }
             if (skill is Acrobatics_EvasiveRoll)
             {
-                text.Append("\n\nCooldown: ").Append(spec.Cooldown).Append(" turns after successful use.");
+                text.Append('\n'); AppendCooldown(text, actor, spec);
                 return;
             }
             text.Append("\n\nRange: ").Append(spec.Range).Append(spec.Range == 1 ? " cell." : " cells.").Append("\nTargeting: ");
@@ -165,7 +165,14 @@ namespace CavesOfOoo.Rendering
             else text.Append(spec.TargetingMode == AbilityTargetingMode.SelfCentered ? "centered on you; area and effects as described above."
                 : spec.TargetingMode == AbilityTargetingMode.CursorCell ? "cursor-selected tile within range; confirm to act."
                 : spec.TargetingMode == AbilityTargetingMode.AdjacentCell ? "chosen adjacent cell." : "one of eight directions; shape and interception as described above.");
-            text.Append("\nCooldown: ").Append(spec.Cooldown).Append(" turns after successful use.");
+            AppendCooldown(text, actor, spec);
+        }
+
+        static void AppendCooldown(StringBuilder text, Entity actor, ActivatedAbilitySpec spec)
+        {
+            text.Append("\nCooldown: ").Append(spec.Cooldown).Append(" turns after successful use");
+            int sooner = Willpower.Percent(actor);
+            text.Append(sooner > 0 && spec.Cooldown > 1 ? ", " + sooner + "% sooner with your Willpower." : ".");
         }
 
         static void AppendLiveBuffs(StringBuilder text, Entity actor)

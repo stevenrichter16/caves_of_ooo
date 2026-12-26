@@ -7,7 +7,8 @@ namespace CavesOfOoo.Core
     /// Qud parity (XRL.World.Parts/Leveler.cs): attribute points (AP) arrive at levels
     /// 3, 9, 15…, every attribute rises by one at 6, 12, 18…, and a Toughness change
     /// retroactively adjusts maximum health by the modifier change for every level taken
-    /// (Leveler's Toughness stat-change handler). Points are spent one at a time from
+    /// (Leveler's Toughness stat-change handler); Intelligence pays skill points back the
+    /// same way (<see cref="Learning"/>). Points are spent one at a time from
     /// the skills screen's Attributes group. Emits progression/AttributeRaised and
     /// progression/AttributeRefused.
     /// </summary>
@@ -56,12 +57,27 @@ namespace CavesOfOoo.Core
             if (stat == null || amount == 0) return;
             int oldMod = StatUtils.GetModifier(stat.BaseValue);
             stat.BaseValue += amount;
+            if (attribute == Learning.Attribute) Learning.PayPoints(actor);
             if (attribute != "Toughness") return;
             int delta = (StatUtils.GetModifier(stat.BaseValue) - oldMod) * Math.Max(0, actor.GetStatValue("Level", 1) - 1);
             var hp = actor.GetStat("Hitpoints");
             if (hp == null || delta == 0) return;
             hp.Max += delta;
             hp.BaseValue = Math.Max(Math.Min(hp.BaseValue + delta, hp.Max), Math.Min(hp.BaseValue, hp.Max));
+        }
+
+        /// <summary>What the attribute is doing for them now, in a few words.</summary>
+        public static string Now(Entity actor, string attribute)
+        {
+            if (attribute == Willpower.Attribute) return Willpower.Percent(actor) == 0 ? "ordinary" : Willpower.Percent(actor) + "% sooner";
+            if (attribute == Learning.Attribute)
+            {
+                if (Learning.Percent(actor) == 0) return "ordinary";
+                int extra = Learning.SkillPointsDue(actor.GetStat(attribute).BaseValue, actor.GetStatValue("Level", 1));
+                return Learning.Percent(actor) + "% more from what you work out, " + (extra == 0 ? "no extra skill point yet" : extra == 1 ? "1 extra skill point so far" : extra + " extra skill points so far");
+            }
+            int modifier = StatUtils.GetModifier(actor, attribute);
+            return "modifier " + (modifier >= 0 ? "+" : "") + modifier;
         }
 
         static void Record(string kind, Entity actor, string attribute, int value, string reason)

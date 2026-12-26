@@ -21001,6 +21001,10 @@
           "Value": -50,
           "Min": -100,
           "Max": 200
+        },
+        {
+          "Name": "Willpower",
+          "Value": 14
         }
       ],
       "Props": [
@@ -21596,6 +21600,10 @@
           "Value": 50,
           "Min": -100,
           "Max": 200
+        },
+        {
+          "Name": "Willpower",
+          "Value": 16
         }
       ],
       "Props": [
@@ -23308,6 +23316,10 @@
           "Value": 50,
           "Min": -100,
           "Max": 200
+        },
+        {
+          "Name": "Willpower",
+          "Value": 18
         }
       ],
       "Props": [
@@ -39204,9 +39216,13 @@
         { "Name": "Hitpoints", "Value": 4, "Min": 0, "Max": 4 },
         { "Name": "Strength", "Value": 3 },
         { "Name": "Agility", "Value": 15 },
-        { "Name": "XPValue", "Value": 0 }
+        { "Name": "XPValue", "Value": 0 },
+        {
+          "Name": "Level",
+          "Value": 1
+        }
       ],
-      "Tags": [ { "Key": "Animal", "Value": "" }, { "Key": "Faction", "Value": "Villagers" } ]
+      "Tags": [ { "Key": "Animal", "Value": "" }, { "Key": "Faction", "Value": "Villagers" }, { "Key": "NoXP", "Value": "" } ]
     },
     {
       "Name": "Reedfrog",
@@ -41902,6 +41918,10 @@
           "Value": -50,
           "Min": -100,
           "Max": 200
+        },
+        {
+          "Name": "Willpower",
+          "Value": 14
         }
       ],
       "Props": [
@@ -42013,6 +42033,10 @@
         {
           "Name": "Level",
           "Value": 14
+        },
+        {
+          "Name": "Willpower",
+          "Value": 16
         }
       ],
       "Tags": [

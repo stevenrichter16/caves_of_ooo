@@ -4,7 +4,8 @@ namespace CavesOfOoo.Core
     public class AsleepByGasEffect : Effect
     {
         public override string DisplayName => "asleep";
-        public override int GetEffectType() => TYPE_GENERAL | TYPE_NEGATIVE;
+        // S53: of the mind, so a strong will cuts it short.
+        public override int GetEffectType() => TYPE_GENERAL | TYPE_NEGATIVE | TYPE_MENTAL;
 
         public AsleepByGasEffect(int duration = 5)
         {
@@ -21,8 +22,11 @@ namespace CavesOfOoo.Core
 
         public override void OnRemove(Entity target)
         {
-            if (target != null)
-                ReportObservedRemoval(target, target.HasTag("Player") ? "You wake up." : target.GetDisplayName() + " wakes up.");
+            if (target == null) return;
+            bool you = target.HasTag("Player"), shookOff = Willpower.ShookOff(target, this);
+            ReportObservedRemoval(target, shookOff ? you ? "You shake off the sleep and wake up." : target.GetDisplayName() + " shakes off the sleep and wakes up."
+                : you ? "You wake up." : target.GetDisplayName() + " wakes up.");
+            if (shookOff) Willpower.Show(target);
         }
 
         // TakeDamage listeners can still absorb the hit. Only break the sleep
