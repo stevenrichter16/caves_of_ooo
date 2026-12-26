@@ -258,7 +258,7 @@
         },
         {
           "ID": "AboutWork",
-          "Text": "Pull old iron and odd bits out of the dirt and turn them into something that doesn't fall apart when you swing it. You'd be amazed what's still lying around in the deeper cellars.",
+          "Text": "Pull old iron and odd bits out of the dirt and turn them into something that doesn't fall apart when you swing it. Just don't leave iron where it can freeze right through. It goes brittle and cracks where it lies. You'd be amazed what's still lying around in the deeper cellars.",
           "Choices": [
             {
               "Text": "What kind of old stuff?",
@@ -643,7 +643,7 @@
         },
         {
           "ID": "Advice",
-          "Text": "Keep a healing tonic handy, don't pick a fight with a marlback tunnelguard in a thin shirt, and check your torch oil before you go downstairs.",
+          "Text": "Keep a healing tonic handy, don't pick a fight with a marlback tunnelguard in a thin shirt, and check your torch oil before you go downstairs. And pocket your change. I set a gold coin down by the road once, and a magpie walked it home.",
           "Choices": [
             {
               "Text": "Sound advice.",
@@ -885,8 +885,22 @@
               ]
             },
             {
+              "Text": "Anything I should know about water?",
+              "Target": "WaterTalk"
+            },
+            {
               "Text": "Farewell.",
               "Target": "End"
+            }
+          ]
+        },
+        {
+          "ID": "WaterTalk",
+          "Text": "It carries what it's given. I've seen a spark run the whole length of a puddle and drop a man at the far end who never touched the near one. So look at your feet when there are sparks about, and remember a soaked coat counts.",
+          "Choices": [
+            {
+              "Text": "[Back]",
+              "Target": "Start"
             }
           ]
         },
@@ -1163,8 +1177,22 @@
               ]
             },
             {
+              "Text": "What's the worst thing for a crop?",
+              "Target": "CropTalk"
+            },
+            {
               "Text": "Farewell.",
               "Target": "End"
+            }
+          ]
+        },
+        {
+          "ID": "CropTalk",
+          "Text": "Fire. A wet bed will stand it once. A dry row is gone before you've put the bucket down, and the seed with it. So I water before I light anything, and I don't light much.",
+          "Choices": [
+            {
+              "Text": "[Back]",
+              "Target": "Start"
             }
           ]
         },

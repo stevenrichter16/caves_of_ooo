@@ -13,7 +13,7 @@
         },
         {
           "ID": "Advice",
-          "Text": "Marlbacks go down to any decent knife. For the heavy shell-backed things deeper out, bring something that punches through thick hide — or bring a friend. Want a blade that fits your hand? Take a blade, a haft and a binding to a forge.",
+          "Text": "Marlbacks go down to any decent knife. For the heavy shell-backed things deeper out, bring something that punches through thick hide — or bring a friend. Don't laugh at bone, either. It drinks up whatever you dip it in and leaves it in the cut. Want a blade that fits your hand? Take a blade, a haft and a binding to a forge.",
           "Choices": [
             { "Text": "Noted.", "Target": "Start" }
           ]
@@ -33,7 +33,7 @@
         },
         {
           "ID": "Advice",
-          "Text": "Thick plates stop teeth; light leather lets you step out of the way before teeth get there. Heavy iron slows your feet down, so either wear light boots with it or skip the iron and stay quick. Most folks who argue with that end up leaving me their old boots.",
+          "Text": "Thick plates stop teeth; light leather lets you step out of the way before teeth get there. Metal lets lightning in, mind, and shell lets water run straight off. Heavy iron slows your feet down, so either wear light boots with it or skip the iron and stay quick. Most folks who argue with that end up leaving me their old boots.",
           "Choices": [
             { "Text": "Fair enough.", "Target": "Start" }
           ]
@@ -53,7 +53,7 @@
         },
         {
           "ID": "Advice",
-          "Text": "Two healing tonics, minimum — one for the fight and one for limping home afterward. Bring antidote before you wade into the Sodden, and burn salve before you poke around hot caves. Yeah, the panacea's pricey; that's because it actually works.",
+          "Text": "Two healing tonics, minimum — one for the fight and one for limping home afterward. Bring antidote before you wade into the Sodden, and burn salve before you poke around hot caves. Yeah, the panacea's pricey; that's because it actually works. And watch what walks through bad air without coughing. Don't waste a second bottle on it.",
           "Choices": [
             { "Text": "Wise.", "Target": "Start" }
           ]
@@ -73,7 +73,7 @@
         },
         {
           "ID": "Advice",
-          "Text": "The everyday rites I keep on the counter will keep you breathing. The heavy old war-books — firestorms, thunderclaps, all that nasty stuff — those got locked up in deep vaults a long time ago. If you go looking for them, bring a good lockpick and a strong arm.",
+          "Text": "The everyday rites I keep on the counter will keep you breathing. The heavy old war-books — firestorms, thunderclaps, all that nasty stuff — those got locked up in deep vaults a long time ago. If you go looking for them, bring a good lockpick and a strong arm. Meanwhile, look at how a thing takes your first blast before you pay for a second. They don't all mind the same weather.",
           "Choices": [
             { "Text": "I'll find them.", "Target": "Start" }
           ]

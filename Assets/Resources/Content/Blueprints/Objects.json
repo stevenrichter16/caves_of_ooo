@@ -762,6 +762,12 @@
         { "Name": "Equippable", "Params": [ { "Key": "EquipSkillBonuses", "Value": "PyromancySkill:1" } ] },
         { "Name": "Commerce", "Params": [ { "Key": "Value", "Value": "40" } ] },
         { "Name": "Examinable", "Params": [ { "Key": "Description", "Value": "A coal-colored bead holds a red flaw that never quite reaches its surface. It stays cool in your hand." } ] }
+      ],
+      "Tags": [
+        {
+          "Key": "Shiny",
+          "Value": ""
+        }
       ]
     },
     {
@@ -7421,7 +7427,7 @@
         }
       ],
       "Stats": [],
-      "Tags": []
+      "Tags": [ { "Key": "Shiny", "Value": "" } ]
     },
     {
       "Name": "GlimmerBrine",
@@ -34622,6 +34628,10 @@
         {
           "Key": "Tier",
           "Value": "2"
+        },
+        {
+          "Key": "Shiny",
+          "Value": ""
         }
       ]
     },

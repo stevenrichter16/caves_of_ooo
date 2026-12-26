@@ -66,6 +66,8 @@ forced event. Text describes properties and results. It never names a solution.
 | S55 | Food cooked by a burning bush, ice melted, metal froze brittle, and only the result changed | Seven quiet reactions between materials now teach a line the first time you see them. Food that cooks and ice that melts say so each time. So does an animal that breathes poison and takes no harm | `MaterialReactionBlueprint`, `MaterialReactionResolver`, `MaterialReactions/*.json`, `GasImmunityPart`, `CreatureLessons`, `FungalInfectionEffect` |
 | S56 | 27 books showed only a title, in the pack and in the shop | Each names the power it teaches, what that does, and whether you already have it | `GrimoirePart`, `Objects.json` |
 | S57 | Merchants, farmers, children, dogs, magpies and about thirty other kinds had no description, and nobody showed what they were busy with | Every creature has a description. Look and Examine say what one is doing: "After you.", "Looking for you.", "Bringing the torch back to you.", "Going to the well." | `GoalHandler.Doing`, `ActivityReadout`, `LookQueryService`, `ExaminablePart`, `ExamineDocumentBuilder`, `Objects.json` |
+| S58 | Magpies hoard shiny things and only gold coins counted as shiny. An undertaker who carries the dead to a graveyard was written and never placed | Glow-quartz, glacier salt and the glass ember also catch a magpie's eye. The burial ground at Tally has its undertaker | `SecondExplorationSites`, `Objects.json` |
+| S59 | Asking anyone for advice taught nothing about how the world behaves | Fourteen people and one roadside note mention something they have seen: what a flame does to beasts and to bandits, what bone drinks up, what a wet bed survives. Farmers and well keepers have a new question to ask | `FriendlyNPCs`, `Wardens`, `Shopkeepers`, `Hermits`, `Morrowfast`, `CodexDocuments` |
 
 ## Decisions worth knowing
 
@@ -213,6 +215,10 @@ forced event. Text describes properties and results. It never names a solution.
 - **S56.** The words are the power's own from the skill list, so book and skill cannot disagree. A blank book claims nothing.
 - **S57.** Each goal words itself, so the line cannot describe something the creature is not doing. An ambusher lying in wait shows nothing. A target out of
   sight is "something". The line comes after health in Look, because the panel is short.
+- **S58.** The undertaker is placed in a step of its own after the graveyard, so if the court has no room only the undertaker is missing. Towns already
+  saved do not gain one. Keys, tools and quest things are not shiny, so a magpie cannot take what a player needs. It drops what it holds when killed.
+- **S59.** The lines are what a person saw, not instructions, and each was checked against the rule it describes. They sit in answers a player already asks
+  for, so nobody is stopped to be taught.
 
 ## Idea, not built: gear that breaks but is easy to mend
 
@@ -271,6 +277,7 @@ The game code ran headlessly through `Tools/EditModeRunner` (real game rules, st
 | S52: the new class (92) with pursuit, companions, ambush, bestiary, bloom, raiders, supplies, thrown goods, corpses, venom, hunting by sound, wind-up attacks, Look, saves, and the torch and light classes S51 should have run | About 1,650 run. 56 fail, and the same 56 fail on the version before: map seeds that come out differently in this runner, and two known `SavedPartContractTests`. Eight rules broken on purpose made exactly their own ten cases fail |
 | S53: the new class (61) with levels, kills, lessons, habits, brewing, gas, status effects, practice, throwing, skills, calm, companions, bestiary, Look, equipment text and saves | About 2,080 run. Three fail, all known before (two `SavedPartContractTests`, one `FellingSiteAdversarialTests`). The skills screen was compiled and its own tests run for the first time. Fifteen rules broken on purpose were each caught |
 | S54–S57: four new classes (75 cases) with liquids, lessons, reactions, gas, food, Look, Examine, books, consignment, AI goals, Tally, art and saves | About 2,200 run. The failures also fail on the pushed version: one `SpreadCookingPipelineTests`, two `SavedPartContractTests`, two `SillCourtPopulationTests`, two `DensityPopulationTests`, one `StillleafArchiveTests`. With the old files put back, 42 of the new cases fail. Fourteen rules broken on purpose were each caught |
+| S58–S59: two new classes (27 cases) with the second exploration sites, Tally, magpies, rentals, conversations, guidance, hermits, shops, waysites and notes | About 790 run, all pass. 22 of the new cases fail with the old files. The other five check what must not change |
 | Weapon and armor modifications, run on every weapon and armor item in the game | All eight apply or refuse with a reason. For the five that change numbers, the preview matched the result on the three items compared. The three mineral edges show no numbers, and their combat effect was checked by reading only |
 | Four fixes removed on purpose (S8, S9 twice, S13) | Each caught by its own test |
 
@@ -344,6 +351,9 @@ screen and have not been run. No one has played these changes.
 - 🔵 S57: "After you." also tells a hidden player whether they have been noticed. That was only in the debug view before.
 - ⚪ S57: the stalagmite keeps no description, because a blank obstacle already explains that it blocks the way.
 - 🧪 S54–S57: `ExamineDocumentTests` used the hollow stump as its example of something with no words. It has words now, so that case was removed.
+- 🔵 S58: people rarely die at Tally, so the undertaker mostly stands by the graveyard. Bodies from a fight in town do get carried in.
+- 🔵 S58: the undertaker sells from its written stock (bone, salve, antidote, a cloak and one old text), so Tally gains a small shop.
+- 🔵 S59: "If nobody saw it, I've nothing to go by" comes close to saying that unseen killings are free. That is the owner's rule (S44), said by a warden.
 - 🔵 Hides come only from creatures that left nothing before; bears still give meat.
 - 🧪 Run `JournalLessonsTests` and `GameAuditCraftingFlowTests` in Unity before merging. `RitePreviewTests`,
   `CryomancyRimeGripTests` and `LocalPorterOrderTests` have since been run here and pass.

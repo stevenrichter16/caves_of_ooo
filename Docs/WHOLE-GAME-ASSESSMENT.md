@@ -75,7 +75,7 @@ Outside combat:
 
 ## 8. What I changed
 
-Fifty-seven changes, described with their checks in [SYSTEMIC-DEPTH.md](SYSTEMIC-DEPTH.md):
+Fifty-nine changes, described with their checks in [SYSTEMIC-DEPTH.md](SYSTEMIC-DEPTH.md):
 
 - **Consistent rules:** bolts and blasts act on the ground they reach; fire dries a watered crop and burns a dry one; metal carries charge; burning bodies light oil; Rime Grip freezes brine and mire; awnings keep rain off crops; grit works on recorded routes.
 - **Honest results:** rites name what they spent and actually did; Kindle explains a failure; flooded beds say so; acid kills have a killer; Sill says when the rabbit was spared.
@@ -109,6 +109,8 @@ work out, and shorter waits and a clearer head (S53).
 **Easier to notice, no new rules (December 2026).** The owner asked for existing but underseen mechanics to be brought into view. Strange
 liquids say what they just did (S54). Quiet reactions such as food cooking in a fire are told and remembered (S55). Books say what they
 teach before you buy or read them (S56). Every creature has a description, and Look says what it is busy with (S57).
+Magpies notice more than coins, and Tally's burial ground has the undertaker who was written for it (S58). Fourteen people and a roadside
+note pass on something they have seen the world do (S59).
 
 **Decided: not yet.** Gear does not break. A simple version is sketched in SYSTEMIC-DEPTH.md.
 

@@ -43,7 +43,7 @@ namespace CavesOfOoo.Core
             {
                 case QuillholdCompositionPlan.ZoneID: Packet(manager, zone, Archive); break;
                 case CinderholdCompositionPlan.ZoneID: Packet(manager, zone, Smith); break;
-                case TallyCompositionPlan.ZoneID: Packet(manager, zone, Exchange); break;
+                case TallyCompositionPlan.ZoneID: Packet(manager, zone, Exchange); Packet(manager, zone, GraveKeeper); break;
                 case WellmeetCompositionPlan.ZoneID: Packet(manager, zone, Guest); break;
                 case "Overworld.4.6.1": Packet(manager, zone, DescentLamp); break;
                 case "Overworld.2.7.1": case "Overworld.2.7.2": Packet(manager, zone, RopeLanding); break;
@@ -81,6 +81,13 @@ namespace CavesOfOoo.Core
             var rest = p.Before.Where(e => e.HasPart<BedPart>()).OrderBy(e => p.Zone.GetEntityPosition(e).y).FirstOrDefault() ?? desk;
             p.Near(grave, p.Zone.GetEntityPosition(rest), 18);
             p.Explain(grave, "The rest-court burial ground can receive one carried ordinary body you select. The same body stays here; no payment or reputation is awarded.");
+        }
+        // S58: the burial ground had no one to keep it. A packet of its own, so a full court loses the keeper and nothing else.
+        static void GraveKeeper(PacketPlan p)
+        {
+            var grave = p.Before.FirstOrDefault(e => e.HasTag("Graveyard")) ?? throw new InvalidOperationException("missing-graveyard");
+            var keeper = p.Make("Undertaker", "rest-court-undertaker"); keeper.SetTag("Faction", "SaccharineConcord");
+            p.Near(keeper, p.Zone.GetEntityPosition(grave), 8);
         }
         static void Guest(PacketPlan p)
         {
