@@ -216,6 +216,39 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void ResidualChargeNextDoorDoesNotStrikeTheSameCellTwiceInOneResolution()
+        {
+            var zone = new Zone();
+            var victim = Creature(zone, "victim", 5, 5);
+            zone.TileState.WriteCoating(5, 5, "water", 6);
+            zone.TileState.AddCharge(5, 5, 1);
+            zone.TileState.AddCharge(6, 5, 1);
+            ZoneTileStateSystem.ResolveWorld(zone);
+            Assert.AreEqual(195, victim.GetStatValue("Hitpoints"));
+            Assert.IsTrue(zone.TileState.HasCoating(5, 5, "water"));
+
+            // A separate resolution can still use the residual charge.
+            ZoneTileStateSystem.ResolveWorld(zone);
+            Assert.AreEqual(190, victim.GetStatValue("Hitpoints"));
+        }
+
+        [Test]
+        public void PropagationCannotResetTheReactionBudget()
+        {
+            var zone = new Zone();
+            for (int x = 1; x <= 40; x++)
+            {
+                zone.TileState.WriteCoating(x, 5, "water", 6);
+                zone.TileState.AddCharge(x, 5, 1);
+            }
+            zone.TileState.AddCharge(1, 4, 1);
+            ZoneTileStateSystem.ResolveWorld(zone);
+            var fired = DiagQuery.Apply(new DiagQuery.Filter
+                { Category = "tile", Kind = "ReactionFired", Limit = 100 }).Records;
+            Assert.AreEqual(TileReactionSystem.MaxReactionsPerAction, fired.Count);
+        }
+
+        [Test]
         public void SpreadChargeReactsInTheSameAction_NotNextTurn()
         {
             // The secondary reaction pass. Without it, charge that

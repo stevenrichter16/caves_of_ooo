@@ -19,11 +19,13 @@ namespace CavesOfOoo.Core
         public const string Prefix = "WorldLesson.v1:";
 
         /// <summary>Called by the reaction itself, after its consequences.</summary>
-        internal static void Witness(Zone zone, int x, int y, TileReactionSystem.TileReaction reaction)
+        internal static void Witness(Zone zone, int x, int y, TileReactionSystem.TileReaction reaction, bool witnessedEffect)
         {
             if (string.IsNullOrEmpty(reaction?.Lesson) || string.IsNullOrEmpty(reaction.LessonText)) return;
             if (zone?.GetCell(x, y)?.IsVisible != true) return;
-            Learn(zone, reaction.Lesson, reaction.LessonText, reaction.ID, x, y);
+            bool expanded = witnessedEffect && !string.IsNullOrEmpty(reaction.AffectedLessonText);
+            Learn(zone, reaction.Lesson, expanded ? reaction.AffectedLessonText : reaction.LessonText,
+                reaction.ID, x, y, expanded);
         }
 
         /// <summary>A thing's own material answered what was done to it: raw food cooked, ice melted, frozen metal cracked (S55).</summary>
@@ -46,17 +48,20 @@ namespace CavesOfOoo.Core
 
         const string LiquidKey = "liquid:";
 
-        static void Learn(Zone zone, string lesson, string text, string cause, int x, int y)
+        static void Learn(Zone zone, string lesson, string text, string cause, int x, int y, bool expanded = false)
         {
             var player = StoryletPart.LocalPlayer;
             if (player == null || !player.HasTag("Player") || zone?.GetEntityCell(player) == null || !MessageLog.CanObserve(player)
                 || player.GetStatValue("Hitpoints", 0) <= 0 || CombatSystem.IsDeathHandled(player)) return;
             string key = Prefix + lesson;
-            if (player.Properties.ContainsKey(key)) return;
-            player.Properties[key] = "1";
+            // Existing saves have "1" for a witnessed reaction. Only a witnessed
+            // effect earns the longer wording. Never pay twice or revert it.
+            bool known = player.Properties.TryGetValue(key, out string prior);
+            if (known && (!expanded || prior == "2")) return;
+            player.Properties[key] = expanded ? "2" : "1";
             MessageLog.Add("You notice: " + text);
             Diag.Record("event", "WorldLessonLearned", player, null, new { lesson, reaction = cause, x, y });
-            LevelingSystem.AwardLessonXP(player, zone);
+            if (!known) LevelingSystem.AwardLessonXP(player, zone);
         }
 
         /// <summary>Everything seen or worked out: the ground, then materials, then strange liquids, then what each kind of
@@ -68,8 +73,12 @@ namespace CavesOfOoo.Core
             if (player == null) return result;
             foreach (var reaction in TileReactionSystem.All)
                 if (!string.IsNullOrEmpty(reaction.Lesson) && !string.IsNullOrEmpty(reaction.LessonText)
-                    && player.Properties.ContainsKey(Prefix + reaction.Lesson) && !result.Contains(reaction.LessonText))
-                    result.Add(reaction.LessonText);
+                    && player.Properties.TryGetValue(Prefix + reaction.Lesson, out string stage))
+                {
+                    string text = stage == "2" && !string.IsNullOrEmpty(reaction.AffectedLessonText)
+                        ? reaction.AffectedLessonText : reaction.LessonText;
+                    if (!result.Contains(text)) result.Add(text);
+                }
             foreach (var reaction in MaterialReactionResolver.All)
                 if (!string.IsNullOrEmpty(reaction.Lesson) && !string.IsNullOrEmpty(reaction.LessonText)
                     && player.Properties.ContainsKey(Prefix + reaction.Lesson) && !result.Contains(reaction.LessonText))

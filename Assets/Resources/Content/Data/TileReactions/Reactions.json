@@ -3,7 +3,8 @@
     {
       "ID": "ignite_oil_heat",
       "Lesson": "oil-burns",
-      "LessonText": "Oil on the ground goes up at a touch of flame, under whoever is standing in it.",
+      "LessonText": "Oil on the ground catches fire.",
+      "AffectedLessonText": "Oil on the ground catches fire and can burn creatures standing in it.",
       "ConsumePhysicalLiquid": true,
       "InputCoating": "oil",
       "InputResidue": "",
@@ -28,7 +29,8 @@
     {
       "ID": "ignite_oil_embers",
       "Lesson": "oil-burns",
-      "LessonText": "Oil on the ground goes up at a touch of flame, under whoever is standing in it.",
+      "LessonText": "Oil on the ground catches fire.",
+      "AffectedLessonText": "Oil on the ground catches fire and can burn creatures standing in it.",
       "ConsumePhysicalLiquid": true,
       "InputCoating": "oil",
       "InputResidue": "embers",
@@ -53,7 +55,8 @@
     {
       "ID": "electrify_water",
       "Lesson": "water-conducts",
-      "LessonText": "A charge runs through standing water and shocks everyone in it.",
+      "LessonText": "Standing water carries a charge.",
+      "AffectedLessonText": "Standing water carries a charge that can shock creatures in it.",
       "InputCoating": "water",
       "InputResidue": "",
       "InputEnergy": "charge",
@@ -101,7 +104,8 @@
     {
       "ID": "freeze_water",
       "Lesson": "water-freezes",
-      "LessonText": "Cold turns wet ground to ice, and freezes whoever is standing in it.",
+      "LessonText": "Cold turns wet ground to ice.",
+      "AffectedLessonText": "Cold turns wet ground to ice and can freeze creatures standing there.",
       "InputCoating": "water",
       "InputResidue": "",
       "InputEnergy": "cold",
@@ -149,7 +153,8 @@
     {
       "ID": "electrify_conductor",
       "Lesson": "metal-conducts",
-      "LessonText": "Metal passes a charge along and shocks whoever is standing on it.",
+      "LessonText": "A charge can travel along a conductor.",
+      "AffectedLessonText": "A charge can travel along a conductor and shock creatures standing on it.",
       "InputCoating": "",
       "InputResidue": "",
       "InputEnergy": "charge",

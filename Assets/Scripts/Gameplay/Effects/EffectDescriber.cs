@@ -65,8 +65,16 @@ namespace CavesOfOoo.Core
                         ? warning + " Rinse with " + AcidRinseActions.WaterCost + " clean water."
                         : warning;
                 case ElectrifiedEffect el:
-                    return "Electrified - charge " + el.Charge.ToString("0.#")
+                {
+                    string status = "Electrified - charge " + el.Charge.ToString("0.#")
                         + ForTurns(el.Duration) + ".";
+                    // The shock underfoot can discharge before the object stops conducting.
+                    if (el.Owner is { } prop && !prop.HasTag("Creature") && prop.SpatialZone is { } zone
+                        && zone.GetEntityCell(prop) is { IsVisible: true, Level: WalkLevel.Ground } cell)
+                        status += zone.TileState.Charge(cell.X, cell.Y) > 0
+                            ? " Ground below is charged." : " Ground below has no charge.";
+                    return status;
+                }
                 case SteamEffect steam:
                     return SteamContact.SourceRejectionReason(steam.Owner, steam) == null
                         ? "Hot steam - scalds creatures on or beside its source for 2 Heat damage per pulse (Heat resistance applies)."

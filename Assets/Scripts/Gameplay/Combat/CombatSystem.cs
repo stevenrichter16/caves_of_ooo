@@ -1005,8 +1005,8 @@ namespace CavesOfOoo.Core
 
         // Bind the witnessed tile reaction to this one loss. It is immediate
         // damage, so the rules for a periodic wound do not apply.
-        internal static void ApplyReactionDamage(Entity target, Damage damage, Entity source, Zone zone, string impact)
-            => ApplyDamageCore(target, damage, source, zone, default, historyCause: impact);
+        internal static int ApplyReactionDamage(Entity target, Damage damage, Entity source, Zone zone, string impact)
+            => ApplyDamageCore(target, damage, source, zone, default, historyCause: impact).ActualDamage;
 
         // A cause is presentation-only and belongs to this hit. A reaction can
         // commit a different death before the original call returns.

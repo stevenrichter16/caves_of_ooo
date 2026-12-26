@@ -17,6 +17,12 @@ namespace CavesOfOoo.Core
         /// <summary>Joules-equivalent charge. Higher = longer chain and stronger zap.</summary>
         public float Charge;
 
+        // Saved with the status. A wet junction can amplify a pulse once.
+        // Reaching a fresh piece of metal does not create a new power source.
+        public int ConductedHops;
+        public bool MoistureAmplified;
+        public string PreviousConductorId;
+
         /// <summary>First applied source, retained across refreshes and conductive hops.
         /// Ambient charge and older saves have no source.</summary>
         public Entity DamageSource;
@@ -63,7 +69,8 @@ namespace CavesOfOoo.Core
 
             if (moist || conductiveCoat)
             {
-                Charge *= 2f;
+                if (!MoistureAmplified) Charge *= 2f;
+                MoistureAmplified = true;
                 Duration += 1;
             }
 
@@ -126,6 +133,7 @@ namespace CavesOfOoo.Core
             // covers both cases without double-firing.
             var chain = GameEvent.New("TryChainElectricity");
             chain.SetParameter("Charge", (object)Charge);
+            chain.SetParameter("Pulse", this);
             chain.SetParameter("Zone", context?.GetParameter<Zone>("Zone"));
             chain.SetParameter("Source", (object)target);
             chain.SetParameter("DamageSource", (object)DamageSource);
@@ -141,6 +149,14 @@ namespace CavesOfOoo.Core
         {
             if (incoming is ElectrifiedEffect zap)
             {
+                // A fresh applied shock can power the line again. A weaker
+                // refresh can't multiply an existing moisture bonus.
+                if (zap.Charge > 0f && zap.ConductedHops < ConductedHops)
+                {
+                    ConductedHops = zap.ConductedHops;
+                    PreviousConductorId = zap.PreviousConductorId;
+                }
+                if (zap.Charge > Charge) MoistureAmplified = zap.MoistureAmplified;
                 Charge = System.Math.Max(Charge, zap.Charge);
                 Duration = System.Math.Max(Duration, zap.Duration);
                 return true;

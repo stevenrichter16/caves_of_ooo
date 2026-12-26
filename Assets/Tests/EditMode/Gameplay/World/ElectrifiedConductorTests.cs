@@ -29,9 +29,9 @@ namespace CavesOfOoo.Tests
     /// A bare charged conductor has charge and no coating, so nothing
     /// matched and standing on it did nothing at all.</para>
     ///
-    /// <para>Energy conservation is the invariant worth holding onto: a
-    /// chain should ATTENUATE. Any arithmetic that can grow charge as it
-    /// travels is wrong regardless of the constant involved.</para>
+    /// <para>Dry conductors may pass at most the incoming charge. A
+    /// conductive liquid or wet junction can boost it once per pulse.
+    /// Even a loop of wet copper must discharge.</para>
     /// </summary>
     public class ElectrifiedConductorTests
     {
@@ -103,8 +103,222 @@ namespace CavesOfOoo.Tests
         }
 
         // ════════════════════════════════════════════════════════
-        // BUG 1 — charge must never grow as it travels
+        // BUG 1 — conductors must not multiply a pulse indefinitely
         // ════════════════════════════════════════════════════════
+
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(6)]
+        public void AColdElectricSplashCannotPowerAConductorForever(int length)
+        {
+            var zone = new Zone();
+            var run = PipeRun(zone, 5, 4 + length, 8);
+            var source = Creature(zone, "thrower", 2, 8);
+            var last = Creature(zone, "far", 10, 8);
+            var close = Creature(zone, "in range", 8, 8);
+            var flask = _factory.CreateEntity("BrewedTonic");
+            flask.AddPart(new BrewItemPart { EffectsRaw = "Frozen:1;Electrified:1", Form = "Throwable" });
+            ThrowPayloadResolver.Resolve(source, flask, zone, zone.GetCell(4, 8), null, null, false,
+                new System.Random(17), "cold-current");
+            Assert.True(run[0].HasEffect<ElectrifiedEffect>());
+            Assert.True(run[0].HasEffect<FrozenEffect>());
+            int direct = close.GetStatValue("Hitpoints");
+            Assert.AreEqual(length == 6, direct < 200, "Immediate ground shock");
+            Assert.AreEqual(200, last.GetStatValue("Hitpoints"));
+            int lastActivity = 0;
+            int farAfterFirst = 200;
+            for (int turn = 1; turn <= 24; turn++)
+            {
+                MaterialSimSystem.TickMaterialEntities(zone);
+                ZoneTileStateSystem.OnPlayerTurnEnd(zone);
+                if (turn == 1) farAfterFirst = last.GetStatValue("Hitpoints");
+                foreach (var pipe in run)
+                {
+                    if (!pipe.HasEffect<ElectrifiedEffect>()) continue;
+                    Assert.AreSame(source, pipe.GetEffect<ElectrifiedEffect>().DamageSource);
+                    lastActivity = turn;
+                }
+            }
+            // The first resolution has residual ground charge beside the splash.
+            // A new world step conducts that energy farther. No repeated hits.
+            Assert.AreEqual(length == 6 ? 196 : 200, farAfterFirst);
+            Assert.AreEqual(farAfterFirst, last.GetStatValue("Hitpoints"));
+            Assert.Less(lastActivity, 20, "one splash still circulating at the end");
+            Assert.True(run[0].ApplyEffect(new ElectrifiedEffect(), source, zone));
+            MaterialSimSystem.TickMaterialEntities(zone);
+            if (length > 1) Assert.True(run[1].HasEffect<ElectrifiedEffect>());
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void ResidualGroundChargeCanReachOneMorePipeWithoutAnObjectTick(bool connected)
+        {
+            var zone = new Zone();
+            PipeRun(zone, 5, connected ? 10 : 8, 8);
+            if (!connected) PipeRun(zone, 10, 10, 8);
+            var last = Creature(zone, "far", 10, 8);
+            for (int x = 3; x <= 5; ++x)
+                for (int y = 7; y <= 9; ++y)
+                    ZoneTileStateSystem.AddCharge(zone, x, y, 1);
+            ZoneTileStateSystem.ResolveAfterAbility(zone);
+            Assert.AreEqual(200, last.GetStatValue("Hitpoints"));
+            Assert.AreEqual(1, zone.TileState.Charge(8, 8));
+            ZoneTileStateSystem.OnPlayerTurnEnd(zone);
+            Assert.AreEqual(connected ? 196 : 200, last.GetStatValue("Hitpoints"));
+            for (int i = 0; i < 12; ++i) ZoneTileStateSystem.OnPlayerTurnEnd(zone);
+            Assert.AreEqual(connected ? 196 : 200, last.GetStatValue("Hitpoints"));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void OnePulseInAWetLoopCannotMultiplyAtEachJunction(bool reverse)
+        {
+            var zone = new Zone();
+            var pipes = new List<Entity>();
+            for (int p = 0; p < 4; ++p)
+            {
+                int index = reverse ? 3 - p : p;
+                var pipe = _factory.CreateEntity("CopperPipe");
+                Assert.True(zone.AddEntity(pipe, 9 + index % 2, 9 + index / 2));
+                pipes.Add(pipe);
+                Assert.True(pipe.ApplyEffect(new WetEffect { Duration = 30 }, null, zone));
+            }
+            Assert.True(pipes[0].ApplyEffect(new ElectrifiedEffect(1f), null, zone));
+            Assert.AreEqual(2f, ChargeOn(pipes[0]), "moisture still amplifies the initial shock");
+            float high = 0;
+            int last = 0;
+            for (int turn = 1; turn <= 24; ++turn)
+            {
+                MaterialSimSystem.TickMaterialEntities(zone);
+                foreach (var pipe in pipes)
+                {
+                    high = System.Math.Max(high, ChargeOn(pipe));
+                    if (ChargeOn(pipe) > 0f) last = turn;
+                }
+            }
+            Assert.LessOrEqual(high, 2f, $"a one-unit pulse reached {high} and last appeared at {last}");
+            Assert.Less(last, 20);
+        }
+
+        [Test]
+        public void FirstBrinyJunctionBoostsADryPulseButTheNextWetPipeCannotBoostItAgain()
+        {
+            var zone = new Zone();
+            // A bare copper pipe can be wet, but the object rules reject a
+            // liquid coat on it. Use a conductive creature for the briny link.
+            var first = PipeRun(zone, 5, 5, 8)[0];
+            var middle = Creature(zone, "construct", 6, 8);
+            middle.AddPart(new MaterialPart { MaterialID = "Copper", MaterialTagsRaw = "Metal", Conductivity = 100f });
+            var run = new[] { first, middle, PipeRun(zone, 7, 7, 8)[0] };
+            Assert.True(run[1].ApplyEffect(new LiquidCoveredEffect("brine", 10), null, zone));
+            Assert.True(run[2].ApplyEffect(new WetEffect(), null, zone));
+            Assert.True(run[0].ApplyEffect(new ElectrifiedEffect(1f), null, zone));
+            Assert.AreEqual(1f, ChargeOn(run[0]));
+            TickTurnEnd(run[0], zone);
+            Assert.AreEqual(2f, ChargeOn(run[1]));
+            TickTurnEnd(run[1], zone);
+            Assert.AreEqual(2f, ChargeOn(run[2]));
+        }
+
+        [Test]
+        public void ABridgeCanConductAlongItsOwnDeckWithoutJumpingDownToThePath()
+        {
+            var zone = new Zone();
+            var layout = new UpperLevelLayout();
+            Assert.True(layout.TryAddSurface(12, 10, UpperSupport.Solid));
+            Assert.True(layout.TryAddSurface(11, 10, UpperSupport.Span));
+            Assert.True(layout.TryAddStair(12, 11, 12, 10));
+            Assert.True(zone.TryInstallUpperLevel(layout));
+            var start = _factory.CreateEntity("CopperPipe");
+            var end = _factory.CreateEntity("CopperPipe");
+            var below = _factory.CreateEntity("CopperPipe");
+            Assert.True(zone.AddEntity(start, 12, 10, WalkLevel.Upper));
+            Assert.True(zone.AddEntity(end, 11, 10, WalkLevel.Upper));
+            Assert.True(zone.AddEntity(below, 11, 10));
+            Assert.True(start.ApplyEffect(new ElectrifiedEffect(), null, zone));
+            MaterialSimSystem.TickMaterialEntities(zone);
+            Assert.False(below.HasEffect<ElectrifiedEffect>());
+            Assert.True(end.HasEffect<ElectrifiedEffect>());
+            zone.GetEntityCell(end).IsVisible = true;
+            ZoneTileStateSystem.AddCharge(zone, 11, 10, 1);
+            StringAssert.DoesNotContain("Ground", EffectDescriber.Describe(end.GetEffect<ElectrifiedEffect>()));
+        }
+
+        [Test]
+        public void ObservedPipeDistinguishesTheRemainingChargeOnTheGround()
+        {
+            var zone = new Zone();
+            var pipe = PipeRun(zone, 5, 5, 8)[0];
+            var cell = zone.GetEntityCell(pipe);
+            Assert.True(pipe.ApplyEffect(new ElectrifiedEffect(), null, zone));
+            var pulse = pipe.GetEffect<ElectrifiedEffect>();
+            string Read() => EffectDescriber.Describe(pulse);
+            cell.IsVisible = false;
+            StringAssert.DoesNotContain("Ground", Read());
+            cell.IsVisible = true;
+            StringAssert.Contains("Ground below has no charge", Read());
+            ZoneTileStateSystem.AddCharge(zone, 5, 8, 1);
+            StringAssert.Contains("Ground below is charged", Read());
+            Assert.AreEqual(1, zone.TileState.Charge(5, 8));
+            Assert.AreEqual(2, pulse.Duration);
+            cell.IsVisible = false;
+            StringAssert.DoesNotContain("Ground", Read());
+        }
+
+        [Test]
+        public void FreshEnergyCanCrossAnActiveEndpointWithoutTakingOverTheFirstShock()
+        {
+            var zone = new Zone();
+            var run = PipeRun(zone, 5, 7, 8);
+            var first = Creature(zone, "first", 3, 8);
+            var second = Creature(zone, "second", 3, 9);
+            var end = new ElectrifiedEffect(2f)
+            {
+                ConductedHops = TilePropagationSystem.MetalChargeRange,
+                PreviousConductorId = run[0].ID,
+                MoistureAmplified = true
+            };
+            Assert.True(run[1].ApplyEffect(end, first, zone));
+            TickTurnEnd(run[1], zone);
+            Assert.AreEqual(0f, ChargeOn(run[0]));
+            Assert.AreEqual(0f, ChargeOn(run[2]));
+            Assert.True(run[2].ApplyEffect(new WetEffect(), null, zone));
+            Assert.True(run[1].ApplyEffect(new ElectrifiedEffect(1f), second, zone));
+            TickTurnEnd(run[1], zone);
+            Assert.AreEqual(2f, ChargeOn(run[0]));
+            Assert.AreEqual(2f, ChargeOn(run[2]));
+            Assert.AreSame(first, run[2].GetEffect<ElectrifiedEffect>().DamageSource);
+            Assert.AreEqual(1, run[2].GetEffect<ElectrifiedEffect>().ConductedHops);
+        }
+
+        [Test]
+        public void ReloadingAnAdvancingPulseKeepsItsRangeAndSource()
+        {
+            using var f = new DecodeIsolationFixture(aura: false);
+            var zone = f.Saved.ZoneManager.ActiveZone;
+            int limit = TilePropagationSystem.MetalChargeRange;
+            var run = PipeRun(zone, 5, 5 + limit + 1, 8);
+            Assert.True(run[0].ApplyEffect(new WetEffect(), null, zone));
+            Assert.True(run[0].ApplyEffect(new ElectrifiedEffect(1f), f.Saved.Player, zone));
+            MaterialSimSystem.TickMaterialEntities(zone);
+            var loaded = DecodeIsolationFixture.Decode(f.EncodeSaved());
+            zone = loaded.ZoneManager.ActiveZone;
+            Entity Step(int n) => zone.GetCell(5 + n, 8).Objects.Find(e => e.BlueprintName == "CopperPipe");
+            var hop = Step(1).GetEffect<ElectrifiedEffect>();
+            Assert.AreEqual(1, hop.ConductedHops);
+            Assert.AreEqual(Step(0).ID, hop.PreviousConductorId);
+            Assert.AreSame(loaded.Player, hop.DamageSource);
+            Assert.True(hop.MoistureAmplified);
+            bool reachedEdge = false;
+            for (int i = 0; i < 20; i++)
+            {
+                MaterialSimSystem.TickMaterialEntities(zone);
+                reachedEdge |= Step(limit).HasEffect<ElectrifiedEffect>();
+                Assert.False(Step(limit + 1).HasEffect<ElectrifiedEffect>());
+            }
+            Assert.True(reachedEdge);
+            for (int i = 0; i <= limit; i++) Assert.False(Step(i).HasEffect<ElectrifiedEffect>());
+        }
 
         [Test]
         public void ChainedCharge_NeverExceedsTheChargeThatEnteredTheChain()

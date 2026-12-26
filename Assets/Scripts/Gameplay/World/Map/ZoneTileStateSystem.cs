@@ -116,51 +116,11 @@ namespace CavesOfOoo.Core
         }
 
         /// <summary>
-        /// The fixed resolution order (design §26), steps 4-6: local
-        /// reactions, then propagation, then ONE secondary reaction pass
-        /// over whatever the spread created.
-        ///
-        /// <para>The secondary pass is what makes the greenhouse work:
-        /// charge propagates along the grating into a puddle three
-        /// tiles away, and only then does that puddle electrify. Without
-        /// it, spread charge would sit inert until the next turn and the
-        /// chain would read as broken.</para>
-        ///
-        /// <para>Exactly one secondary pass, not a loop —
-        /// <see cref="TileReactionSystem"/>'s own guards bound the
-        /// reactions, and bounding the propagation/reaction alternation
-        /// here keeps the whole thing terminating by construction.</para>
+        /// Fill conductors before charge is consumed. A reaction can create
+        /// new paths for the secondary spread. Both passes share one budget.
         /// </summary>
         public static void ResolveWorld(Zone zone, Entity caster = null)
-        {
-            if (zone == null) return;
-
-            var bodyHits=UnityEngine.Pool.HashSetPool<(Entity owner,string reaction)>.Get();
-            try
-            {
-            // PROPAGATE FIRST, then react. The spec's §26 puts local
-            // reactions before propagation, and that order is WRONG for
-            // this architecture: electrify_water CONSUMES the charge, so
-            // reacting first left nothing to spread and the charge never
-            // reached the far end of the puddle. Physically the spread
-            // comes first anyway — current fills the conductor, and THEN
-            // everything standing in it gets shocked at once.
-            TilePropagationSystem.PropagateCharge(zone, caster);
-            TileReactionSystem.ResolveZone(zone, caster, bodyHits);
-
-            // One more round, for the other direction: a reaction can
-            // CREATE something that spreads (oil ignites -> embers ->
-            // embers crawl to the next oil). Exactly two rounds, not a
-            // loop: TileReactionSystem's own guards bound the reactions,
-            // and bounding the alternation here keeps the whole thing
-            // terminating by construction.
-            int spread = TilePropagationSystem.PropagateFire(zone, caster);
-            spread += TilePropagationSystem.PropagateCharge(zone, caster);
-            if (spread > 0)
-                TileReactionSystem.ResolveZone(zone, caster, bodyHits);
-            }
-            finally {UnityEngine.Pool.HashSetPool<(Entity owner,string reaction)>.Release(bodyHits);}
-        }
+            => TileReactionSystem.ResolveZone(zone, caster, propagate: true);
 
         /// <summary>
         /// Points a zone's change notifications at the renderer. Bound

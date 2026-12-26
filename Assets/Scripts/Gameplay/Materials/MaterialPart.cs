@@ -151,21 +151,8 @@ namespace CavesOfOoo.Core
             return true;
         }
 
-        /// <summary>
-        /// ElectrifiedEffect fires this event each turn. Conductive materials
-        /// (Conductivity > 0.5 or Metal tag) propagate the charge to adjacent
-        /// conductive entities.
-        /// </summary>
-        /// <summary>
-        /// Does this material carry a charge?
-        ///
-        /// <para>Threshold 50 on the authored 0-100 scale, matching
-        /// <c>TilePropagationSystem.ConductiveThreshold</c>. The old test
-        /// here was <c>Conductivity &gt; 0.5f</c>, which on a 0-100 scale
-        /// means "anything above half a percent" — a rubber mat at 5
-        /// counted as a conductor. Two systems disagreeing about what
-        /// conducts is worse than either answer.</para>
-        /// </summary>
+        /// <summary>The object status matrix decides which materials conduct.
+        /// Numeric conductivity scales the charge they can pass along.</summary>
         internal static bool IsConductiveMaterial(MaterialPart mat)
         {
             // Delegates to the matrix so the chain and the Electrified
@@ -195,7 +182,10 @@ namespace CavesOfOoo.Core
             // A conductor can relay an ambient shock without earning a kill.
             var damageSource = e.GetParameter<Entity>("DamageSource");
             float charge = e.GetParameter<float>("Charge");
-            if (zone == null || charge <= 0f)
+            var pulse = e.GetParameter<ElectrifiedEffect>("Pulse");
+            int hops = pulse?.ConductedHops ?? 0;
+            if (zone == null || charge <= 0f || !float.IsFinite(charge)
+                || hops >= TilePropagationSystem.MetalChargeRange)
                 return true;
 
             var sourceCell = zone.GetEntityCell(ParentEntity);
@@ -226,14 +216,15 @@ namespace CavesOfOoo.Core
 
             for (int dir = 0; dir < 8; dir++)
             {
-                var cell = zone.GetCellInDirection(sourceCell.X, sourceCell.Y, dir);
+                var cell = zone.GetCellInDirection(sourceCell.X, sourceCell.Y, dir, sourceCell.Level);
                 if (cell == null)
                     continue;
 
                 for (int i = 0; i < cell.Objects.Count; i++)
                 {
                     var target = cell.Objects[i];
-                    if (target == ParentEntity || target == source)
+                    if (target == ParentEntity || target == source
+                        || (!string.IsNullOrEmpty(pulse?.PreviousConductorId) && target.ID == pulse.PreviousConductorId))
                         continue;
 
                     var mat = target.GetPart<MaterialPart>();
@@ -247,8 +238,12 @@ namespace CavesOfOoo.Core
                     // unified the verdicts agree, and refusals become
                     // diag-visible instead of silent.
                     if (!target.HasEffect<ElectrifiedEffect>())
-                        ObjectStatusMatrix.TryApply(new ElectrifiedEffect(charge: passCharge),
-                            target, damageSource, zone);
+                        ObjectStatusMatrix.TryApply(new ElectrifiedEffect(charge: passCharge)
+                        {
+                            ConductedHops = hops + 1,
+                            PreviousConductorId = ParentEntity.ID,
+                            MoistureAmplified = pulse?.MoistureAmplified ?? false
+                        }, target, damageSource, zone);
                 }
             }
             return true;

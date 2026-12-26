@@ -17,9 +17,9 @@ namespace CavesOfOoo.Core
     /// logic</i>.</para>
     ///
     /// <para><b>Resolution order</b> (design §26), fixed so outcomes are
-    /// deterministic: energy cancellation first, then reactions in
-    /// priority order, then one secondary pass for anything the first
-    /// pass created. Propagation is P4 and deliberately absent.</para>
+    /// deterministic. Each pass cancels opposing energy and runs
+    /// reactions in priority order. World resolution also propagates
+    /// charge up front and gives new paths one more spread.</para>
     ///
     /// <para><b>Loop guards</b> (design §27) are not optional. A player
     /// is allowed to build a ridiculous situation; the CPU is not
@@ -100,6 +100,7 @@ namespace CavesOfOoo.Core
             /// lesson. States the rule, never a use for it.</summary>
             public string Lesson = "";
             public string LessonText = "";
+            public string AffectedLessonText = "";
 
             /// <summary>Lower resolves first. Ties break on file order.</summary>
             public int Priority = 50;
@@ -163,12 +164,26 @@ namespace CavesOfOoo.Core
         {
             internal readonly HashSet<long> Fired = new HashSet<long>();
             internal readonly List<int> Dirty = new List<int>(16), Next = new List<int>(16);
-            internal readonly HashSet<(Entity owner,string reaction)> OwnHits = new HashSet<(Entity,string)>();
-            internal HashSet<(Entity owner,string reaction)> Hits;
+            internal readonly HashSet<(Entity owner, string reaction)> Hits = new HashSet<(Entity, string)>();
             internal int Resolved;
+            // A single pulse often crosses empty water before reaching a creature.
+            // Announce only the strongest observation for each lesson in this wave.
+            internal readonly List<(TileReaction rule, int x, int y, bool affected)> Lessons = new();
+            internal void Observe(Zone zone, int x, int y, TileReaction rule, bool affected)
+            {
+                if (string.IsNullOrEmpty(rule.Lesson) || zone.GetCell(x, y)?.IsVisible != true) return;
+                for (int i = 0; i < Lessons.Count; i++)
+                {
+                    if (Lessons[i].rule.Lesson != rule.Lesson) continue;
+                    if (affected && !Lessons[i].affected) Lessons[i] = (rule, x, y, true);
+                    return;
+                }
+                Lessons.Add((rule, x, y, affected));
+            }
         }
         private static readonly Stack<ResolutionFrame> Frames = new Stack<ResolutionFrame>();
-        private static ResolutionFrame CurrentFrame = new ResolutionFrame();
+        private static readonly ResolutionFrame SingleCell = new ResolutionFrame();
+        private static ResolutionFrame CurrentFrame = SingleCell;
         private static HashSet<long> _firedThisAction => CurrentFrame.Fired;
         private static List<int> _dirtyCells => CurrentFrame.Dirty;
         private static List<int> _nextGeneration => CurrentFrame.Next;
@@ -179,24 +194,48 @@ namespace CavesOfOoo.Core
         /// following the fixed order and respecting the loop guards.
         /// Call once per originating action, not per write.
         /// </summary>
-        public static int ResolveZone(Zone zone, Entity cause = null) => ResolveZone(zone,cause,null);
+        public static int ResolveZone(Zone zone, Entity cause = null)
+            => ResolveZone(zone, cause, propagate: false);
 
-        internal static int ResolveZone(Zone zone,Entity cause,HashSet<(Entity owner,string reaction)> bodyHits)
+        // A second pass is a continuation of this wave. A nested cast, on
+        // the other hand, must get a fresh frame and restore this one.
+        internal static int ResolveZone(Zone zone, Entity cause, bool propagate)
         {
-            if (zone == null || !IsInitialized) return 0;
-            var outer=CurrentFrame;
-            var frame=Frames.Count>0 ? Frames.Pop() : new ResolutionFrame();
-            frame.OwnHits.Clear(); frame.Hits=bodyHits ?? frame.OwnHits;
-            CurrentFrame=frame;
-            try {return ResolveZoneInFrame(zone,cause);}
-            finally {CurrentFrame=outer;frame.Hits=null;Frames.Push(frame);}
+            if (zone == null) return 0;
+            var outer = CurrentFrame;
+            var frame = Frames.Count > 0 ? Frames.Pop() : new ResolutionFrame();
+            frame.Fired.Clear();
+            frame.Resolved = 0;
+            CurrentFrame = frame;
+            try
+            {
+                // A local reaction consumes charge. Let it reach the far end
+                // of a connected puddle before resolving any of its cells.
+                if (propagate) TilePropagationSystem.PropagateCharge(zone, cause);
+                int total = IsInitialized ? ResolveZoneInFrame(zone, cause) : 0;
+                if (propagate)
+                {
+                    // For example, a new ember can reach oil on another tile.
+                    int spread = TilePropagationSystem.PropagateFire(zone, cause);
+                    spread += TilePropagationSystem.PropagateCharge(zone, cause);
+                    if (spread > 0 && IsInitialized && frame.Resolved < MaxReactionsPerAction)
+                        total += ResolveZoneInFrame(zone, cause);
+                }
+                foreach (var observation in frame.Lessons)
+                    WorldLessons.Witness(zone, observation.x, observation.y, observation.rule, observation.affected);
+                return total;
+            }
+            finally
+            {
+                CurrentFrame = outer;
+                frame.Hits.Clear();
+                frame.Lessons.Clear();
+                Frames.Push(frame);
+            }
         }
 
         private static int ResolveZoneInFrame(Zone zone, Entity cause)
         {
-            _firedThisAction.Clear();
-            _resolvedThisAction = 0;
-
             // Seed with every written tile. P4's propagation will narrow
             // this to a dirty set; for P3 the written set IS the dirty
             // set, and it is sparse by construction.
@@ -428,7 +467,7 @@ namespace CavesOfOoo.Core
                 SpellFxCapture.RecordGround(zone, x, y, "residue", r.OutputResidue, r.OutputResidueTurns);
             if (!string.IsNullOrEmpty(r.OutputCloud))
                 SpellFxCapture.RecordGround(zone, x, y, "cloud", r.OutputCloud, r.OutputCloudTurns);
-            int hit = ApplyToOccupants(zone, x, y, r, cause, impact);
+            int hit = ApplyToOccupants(zone, x, y, r, cause, impact, out bool witnessedEffect);
             // Fuel going up is flame on the tile too, whoever or whatever lit it.
             if (r.OutputResidue == "embers") CropFire.Touch(zone, x, y, cause);
 
@@ -443,11 +482,13 @@ namespace CavesOfOoo.Core
                     outputCloud = r.OutputCloud,
                     occupantsHit = hit,
                 });
-            WorldLessons.Witness(zone, x, y, r);
+            if (CurrentFrame == SingleCell) WorldLessons.Witness(zone, x, y, r, witnessedEffect);
+            else CurrentFrame.Observe(zone, x, y, r, witnessedEffect);
         }
 
-        private static int ApplyToOccupants(Zone zone, int x, int y, TileReaction r, Entity cause, string impact)
+        private static int ApplyToOccupants(Zone zone, int x, int y, TileReaction r, Entity cause, string impact, out bool witnessedEffect)
         {
+            witnessedEffect = false;
             if (string.IsNullOrEmpty(r.OccupantEffect) && r.OccupantDamage <= 0) return 0;
 
             var cell = zone.GetCell(x, y);
@@ -474,12 +515,16 @@ namespace CavesOfOoo.Core
                 // hit loop. Record the reacting body cell after eligibility and deduplication.
                 SpellFxCapture.TargetAt(zone, target, new Point(x, y));
 
+                // A visible tile can contain a concealed creature. Capture visibility
+                // before a fatal hit removes it. A resisted attempt proves nothing.
+                bool visible = cell.IsVisible && CombatHistory.Seen(target);
                 if (r.OccupantDamage > 0)
                 {
                     var dmg = new Damage(r.OccupantDamage);
                     if (!string.IsNullOrEmpty(r.DamageAttribute))
                         dmg.AddAttribute(r.DamageAttribute);
-                    CombatSystem.ApplyReactionDamage(target, dmg, cause, zone, impact);
+                    int lost = CombatSystem.ApplyReactionDamage(target, dmg, cause, zone, impact);
+                    witnessedEffect |= visible && lost > 0;
                 }
 
                 if (!string.IsNullOrEmpty(r.OccupantEffect)
@@ -487,7 +532,13 @@ namespace CavesOfOoo.Core
                     && zone.GetEntityCell(target)?.Objects.Contains(target) == true)
                 {
                     var fx = MakeEffect(r.OccupantEffect);
-                    if (fx != null) target.ApplyEffect(fx, cause, zone);
+                    if (fx != null)
+                    {
+                        // A refresh can return true without attaching the incoming effect.
+                        bool observable = visible && CombatHistory.Seen(target);
+                        bool applied = target.ApplyEffect(fx, cause, zone);
+                        witnessedEffect |= observable && applied && fx.Owner == target && fx.Duration != 0;
+                    }
                 }
                 hit++;
             }

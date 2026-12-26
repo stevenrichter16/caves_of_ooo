@@ -48,6 +48,64 @@ namespace CavesOfOoo.Tests
             Charge(f); Assert.AreEqual(1, Noticed); Assert.AreEqual(1, WorldLessons.Read(f.Actor).Count);
             Charge(f); Assert.AreEqual(1, Noticed); Assert.AreEqual(1, WorldLessons.Read(f.Actor).Count);
         }
+        [Test] public void OnePulseCrossingEmptyThenOccupiedWaterMakesOneNotice()
+        {
+            var f = Puddle();
+            f.Zone.TileState.WriteCoating(8, 5, "water", 20);
+            f.Zone.GetCell(8, 5).IsVisible = f.Zone.GetCell(8, 5).Explored = true;
+            var prey = f.Creature("prey", 8, 5);
+            Charge(f);
+            Assert.Less(prey.GetStatValue("Hitpoints"), 200);
+            Assert.AreEqual(1, Noticed);
+            StringAssert.Contains("shock", WorldLessons.Read(f.Actor).Single());
+        }
+
+        [Test] public void SeeingAShockLaterRevisesTheEntryWithoutPayingTwice()
+        {
+            var f = Puddle();
+            f.Zone.GetCell(7, 5).Explored = true;
+            var xp = new Stat { Owner = f.Actor, Name = "Experience", Max = 1000 };
+            f.Actor.Statistics.Add(xp.Name, xp);
+            Charge(f);
+            Assert.AreEqual("Standing water carries a charge.", WorldLessons.Read(f.Actor).Single());
+            int award = xp.BaseValue;
+            Assert.Greater(award, 0);
+            var prey = f.Creature("prey", 7, 5);
+            Charge(f);
+            Assert.Less(prey.GetStatValue("Hitpoints"), 200);
+            string revised = WorldLessons.Read(f.Actor).Single();
+            StringAssert.Contains("shock", revised);
+            Charge(f);
+            Assert.AreEqual(2, Noticed);
+            Assert.AreEqual(award, xp.BaseValue);
+            Assert.AreEqual(revised, WorldLessons.Read(PartRoundTripHelper.RoundTripEntity(f.Actor)).Single());
+        }
+
+        [TestCase(true)] [TestCase(false)]
+        public void HiddenOrImmuneOccupantsDoNotProveAShock(bool hidden)
+        {
+            var f = Puddle();
+            f.Zone.GetCell(7, 5).Explored = true;
+            var prey = f.Creature("prey", 7, 5);
+            if (hidden) prey.GetPart<RenderPart>().Visible = false;
+            else prey.GetStat("ElectricResistance").BaseValue = 100;
+            Charge(f);
+            Assert.AreEqual(!hidden, prey.GetStatValue("Hitpoints") == 200);
+            Assert.Contains("Standing water carries a charge.", WorldLessons.Read(f.Actor).ToList());
+        }
+
+        [TestCase(true)] [TestCase(false)]
+        public void AVisibleFreezeNeedsNoLossOfHealth(bool empty)
+        {
+            var f = Puddle();
+            f.Zone.GetCell(7, 5).Explored = true;
+            var prey = empty ? null : f.Creature("prey", 7, 5);
+            ZoneTileStateSystem.AddCold(f.Zone, 7, 5, 1, f.Actor);
+            ZoneTileStateSystem.ResolveAfterAbility(f.Zone, f.Actor);
+            if (!empty) Assert.True(prey.HasEffect<FrozenEffect>());
+            Assert.AreEqual(!empty, WorldLessons.Read(f.Actor).Single().Contains("freeze creatures"));
+        }
+
         [Test] public void AReactionOutOfSight_TeachesNothing()
         { var f = Puddle(false); Charge(f); Assert.AreEqual(0, Noticed); Assert.IsEmpty(WorldLessons.Read(f.Actor)); }
 
