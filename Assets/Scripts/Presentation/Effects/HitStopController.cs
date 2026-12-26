@@ -1,4 +1,3 @@
-using System.Collections;
 using UnityEngine;
 
 namespace CavesOfOoo.Presentation.Effects
@@ -26,10 +25,8 @@ namespace CavesOfOoo.Presentation.Effects
     /// <see cref="Instance"/>.<see cref="PunchHeavy"/>() etc. without
     /// having to plumb a reference.</para>
     ///
-    /// <para><b>Coroutine semantics:</b> the freeze coroutine uses
-    /// <see cref="WaitForSecondsRealtime"/> so it unfreezes even
-    /// when <c>Time.timeScale = 0</c>. Nested punches extend the
-    /// remaining freeze time (rather than truncating).</para>
+    /// <para>The freeze ends on a real-time deadline. Multiple impacts
+    /// share the latest deadline, even when the frame rate drops.</para>
     ///
     /// <para>See <c>Docs/GRAPHICS-PASS4.md</c> §4A for the design
     /// rationale.</para>
@@ -42,11 +39,8 @@ namespace CavesOfOoo.Presentation.Effects
 
         public static HitStopController Instance { get; private set; }
 
-        // Tracks remaining freeze duration so nested punches can
-        // extend (max-of) rather than overwrite. Stored in real-time
-        // seconds; counts down via the coroutine.
-        private float _remainingRealtimeSeconds;
-        private Coroutine _activeCoroutine;
+        private bool _frozen;
+        private double _until, _sample;
         private float _baseTimeScale = 1f;
 
         private void Awake()
@@ -61,11 +55,10 @@ namespace CavesOfOoo.Presentation.Effects
         {
             if (Instance == this)
                 Instance = null;
-            // Defensive: if we're destroyed mid-freeze, restore
-            // timeScale so the game doesn't get stuck paused.
-            if (Time.timeScale == 0f)
-                Time.timeScale = _baseTimeScale;
+            Release();
         }
+
+        private void OnDisable() => Release();
 
         /// <summary>
         /// Freeze for the LIGHT duration (~80ms). Use sparingly —
@@ -92,78 +85,48 @@ namespace CavesOfOoo.Presentation.Effects
         /// </summary>
         public void Punch(float durationMs)
         {
-            if (durationMs <= 0f) return;
-            float realtimeSeconds = durationMs * 0.001f;
-
-            // Nested-punch behavior: extend the remaining time to
-            // the max of (current remaining, new request). Avoids
-            // truncating an in-progress big freeze with a smaller
-            // one (e.g., a kill mid-flicker shouldn't shorten its
-            // own punch).
-            if (realtimeSeconds > _remainingRealtimeSeconds)
-                _remainingRealtimeSeconds = realtimeSeconds;
-
-            if (_activeCoroutine == null)
-            {
-                _baseTimeScale = Time.timeScale > 0f ? Time.timeScale : 1f;
-                _activeCoroutine = StartCoroutine(FreezeCoroutine());
-            }
+            if (isActiveAndEnabled) Begin(durationMs, Time.realtimeSinceStartupAsDouble);
         }
 
-        private IEnumerator FreezeCoroutine()
+        private void Begin(float durationMs, double now)
         {
-            Time.timeScale = 0f;
-            // Loop in case nested punches extended the duration
-            // mid-freeze — we sleep in small slices and re-check.
-            const float TICK_REALTIME_SECONDS = 0.02f; // 20ms slice
-            while (_remainingRealtimeSeconds > 0f)
+            if (!(durationMs > 0f) || float.IsInfinity(durationMs)) return;
+            if (!_frozen)
             {
-                float slice = Mathf.Min(TICK_REALTIME_SECONDS, _remainingRealtimeSeconds);
-                yield return new WaitForSecondsRealtime(slice);
-                _remainingRealtimeSeconds -= slice;
-            }
-            Time.timeScale = _baseTimeScale;
-            _activeCoroutine = null;
-        }
-
-        // ── Test seams ───────────────────────────────────────────────────
-        // EditMode tests can't run coroutines, so they exercise the
-        // logic directly via these test-only methods.
-
-        /// <summary>
-        /// Test seam: invoke the freeze logic synchronously without
-        /// the coroutine. EditMode-only. Production code calls
-        /// <see cref="Punch"/>.
-        /// </summary>
-        public void TestOnly_BeginFreeze(float durationMs)
-        {
-            if (durationMs <= 0f) return;
-            float realtimeSeconds = durationMs * 0.001f;
-            if (realtimeSeconds > _remainingRealtimeSeconds)
-                _remainingRealtimeSeconds = realtimeSeconds;
-            if (Time.timeScale > 0f)
+                if (Time.timeScale <= 0f) return;
                 _baseTimeScale = Time.timeScale;
-            Time.timeScale = 0f;
-        }
-
-        /// <summary>
-        /// Test seam: peek at remaining freeze (real-time seconds).
-        /// </summary>
-        public float TestOnly_RemainingSeconds => _remainingRealtimeSeconds;
-
-        /// <summary>
-        /// Test seam: simulate elapsed real-time and end the freeze
-        /// when the remaining time reaches zero.
-        /// </summary>
-        public void TestOnly_AdvanceRealtime(float deltaSeconds)
-        {
-            if (Time.timeScale != 0f) return;
-            _remainingRealtimeSeconds -= deltaSeconds;
-            if (_remainingRealtimeSeconds <= 0f)
-            {
-                _remainingRealtimeSeconds = 0f;
-                Time.timeScale = _baseTimeScale;
+                _frozen = true;
+                Time.timeScale = 0f;
             }
+            _sample = now;
+            _until = System.Math.Max(_until, now + durationMs * .001d);
         }
+
+        // Waiting for many short slices rounded each one up to a whole
+        // frame, extending a kill pause on slower machines. Round only once.
+        private void Update()
+        {
+            if (_frozen) Advance(Time.realtimeSinceStartupAsDouble);
+        }
+
+        private void Advance(double now)
+        {
+            if (!_frozen) return;
+            _sample = now;
+            if (now >= _until) Release();
+        }
+
+        private void Release()
+        {
+            if (!_frozen) return;
+            _frozen = false;
+            _until = 0;
+            if (Time.timeScale == 0f) Time.timeScale = _baseTimeScale;
+        }
+
+        // The edit-mode fixture drives the same clock without a frame loop.
+        public void TestOnly_BeginFreeze(float durationMs) => Begin(durationMs, _sample);
+        public float TestOnly_RemainingSeconds => _frozen ? (float)(_until - _sample) : 0f;
+        public void TestOnly_AdvanceRealtime(float deltaSeconds) => Advance(_sample + deltaSeconds);
     }
 }

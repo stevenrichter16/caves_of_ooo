@@ -8,12 +8,7 @@ namespace CavesOfOoo.Tests
     /// 4A.3 — Tests for HitStopController. See
     /// <c>Docs/GRAPHICS-PASS4.md</c> §4A for the design rationale.
     ///
-    /// <para>EditMode can't run coroutines, so these tests exercise
-    /// the freeze logic via the <c>TestOnly_*</c> seam methods. The
-    /// production call path goes through <see cref="HitStopController.Punch"/>
-    /// which kicks off a <see cref="Coroutine"/>; the test seam
-    /// short-circuits to the same internal state mutation, just
-    /// without the coroutine.</para>
+    /// The fixture supplies elapsed time to the production deadline check.
     /// </summary>
     public class HitStopControllerTests
     {
@@ -130,15 +125,48 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(1f, Time.timeScale, 0.001f);
         }
 
-        // ── E. Singleton + OnDestroy lifecycle ───────────────────────────
-        //
-        // MonoBehaviour Awake/OnDestroy lifecycle is unreliable in
-        // EditMode tests when GameObjects are created via
-        // AddComponent on a non-scene object. The singleton-registration
-        // and OnDestroy-restores-timeScale contracts are exercised in
-        // production via GameBootstrap's setup; PlayMode integration
-        // tests would cover them. Skipped here to keep the EditMode
-        // suite reliable.
+        [TestCase(0.008333334f)]
+        [TestCase(0.033333335f)]
+        [TestCase(0.06666667f)]
+        public void HeavyHit_EndsOnTheFirstFrameAcrossTheDeadline(float frame)
+        {
+            Time.timeScale = .75f;
+            _controller.TestOnly_BeginFreeze(250f);
+            for (double elapsed = 0; elapsed < .25; elapsed += frame)
+            {
+                Assert.AreEqual(0f, Time.timeScale);
+                _controller.TestOnly_AdvanceRealtime(frame);
+            }
+            Assert.AreEqual(.75f, Time.timeScale);
+            Assert.Zero(_controller.TestOnly_RemainingSeconds);
+        }
+
+        [Test] public void NewerHitMeasuresItsOwnDurationFromNow()
+        {
+            _controller.TestOnly_BeginFreeze(250f);
+            _controller.TestOnly_AdvanceRealtime(.2f);
+            _controller.TestOnly_BeginFreeze(150f);
+            _controller.TestOnly_AdvanceRealtime(.1f);
+            Assert.AreEqual(.05f, _controller.TestOnly_RemainingSeconds, .001f);
+            _controller.TestOnly_AdvanceRealtime(.06f);
+            Assert.AreEqual(1f, Time.timeScale);
+        }
+
+        [Test] public void AHitCannotResumeSomeoneElsesPause()
+        {
+            Time.timeScale = 0f;
+            _controller.PunchHeavy();
+            _controller.TestOnly_AdvanceRealtime(1f);
+            Assert.Zero(Time.timeScale);
+            Assert.Zero(_controller.TestOnly_RemainingSeconds);
+        }
+
+        [Test] public void InvalidTimeCannotFreezeTheGame()
+        {
+            _controller.Punch(float.NaN);
+            _controller.Punch(float.PositiveInfinity);
+            Assert.AreEqual(1f, Time.timeScale);
+        }
 
         // ── F. Convenience tier helpers ──────────────────────────────────
 
@@ -146,11 +174,6 @@ namespace CavesOfOoo.Tests
         public void PunchLight_UsesLightDuration()
         {
             _controller.PunchLight();
-            // The Punch path uses the coroutine. We can't run coroutines
-            // in EditMode, but TestOnly_RemainingSeconds reflects the
-            // value Punch() set BEFORE starting the coroutine — since
-            // Punch sets _remainingRealtimeSeconds inline before the
-            // StartCoroutine call.
             Assert.AreEqual(HitStopController.LIGHT_DURATION_MS * 0.001f,
                 _controller.TestOnly_RemainingSeconds, 0.001f);
         }
