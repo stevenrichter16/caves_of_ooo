@@ -1,3 +1,4 @@
+using System.Linq;
 using NUnit.Framework;
 using CavesOfOoo.Core;
 using CavesOfOoo.Diagnostics;
@@ -116,6 +117,10 @@ namespace CavesOfOoo.Tests
                 "Water coat MUST also apply WetEffect (parity invariant).");
         }
 
+        static int WetRefreshes => Enumerable.Range(0, CombatHistory.Count)
+            .SelectMany(i => CombatHistory.At(i).Facts)
+            .Count(f => f.Kind == CombatChange.Applied && f.Text == "Wet strengthened");
+
         [TestCase(false, "water", 0.95f, false)]
         [TestCase(true, "water", 0.95f, true)]
         [TestCase(false, "water", 0.10f, true)]
@@ -161,6 +166,34 @@ namespace CavesOfOoo.Tests
             var messages = MessageLog.GetMessages();
             Assert.AreEqual(report, messages.Contains(subject + " coated in " + liquid + "."));
             Assert.AreEqual(report, messages.Contains(subject + " no longer coated in " + liquid + "."));
+            if (liquid == "water") Assert.AreEqual(report ? 1 : 0, WetRefreshes);
+        }
+
+        [TestCase(false, false, 0)]
+        [TestCase(true, false, 1)]
+        [TestCase(false, true, 1)]
+        public void OnlyOrdinaryPassiveTopUpsAreQuiet(bool forcedDuringCombat, bool poured, int refreshes)
+        {
+            var zone = new Zone("Ford");
+            var mover = MakeCreature();
+            Assert.True(zone.AddEntity(mover, 4, 5));
+            var pool = MakePool("water", 100);
+            if (poured) pool.BlueprintName = LiquidVesselService.PoolBlueprint;
+            Assert.True(zone.AddEntity(pool, 5, 5));
+            zone.GetCell(4, 5).IsVisible = zone.GetCell(4, 5).Explored = true;
+            zone.GetCell(5, 5).IsVisible = zone.GetCell(5, 5).Explored = true;
+            mover.ApplyEffect(new WetEffect(0.95f));
+            Assert.AreEqual(1, CombatHistory.Count);
+            using (forcedDuringCombat ? CombatHistory.Begin("Knocked back") : null)
+                Assert.True(MovementSystem.TryMove(mover, zone, 1, 0));
+            var wet = mover.GetEffect<WetEffect>();
+            Assert.AreEqual(1f, wet.Moisture);
+            Assert.AreEqual(refreshes, WetRefreshes);
+            CollectionAssert.Contains(wet.HistoryOrigins, 1);
+            Assert.AreEqual(1 + refreshes, wet.HistoryOrigins.Count);
+            wet.Moisture = 0.95f;
+            mover.ApplyEffect(new WetEffect(0.5f));
+            Assert.AreEqual(1 + refreshes, WetRefreshes, "A deliberate dose must still register.");
         }
 
         [TestCase("witness", false)]
@@ -241,6 +274,7 @@ namespace CavesOfOoo.Tests
                 int ends = messages.FindAll(m => m == "child is no longer coated in water.").Count;
                 Assert.AreEqual(starts, ends);
                 Assert.AreEqual(liveThreat ? 4 : 0, starts, string.Join(" / ", messages));
+                Assert.AreEqual(liveThreat ? 4 : 0, WetRefreshes, "Combat should agree with World at the ford.");
             }
             finally { FactionManager.Reset(); }
         }

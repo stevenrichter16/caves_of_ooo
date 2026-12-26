@@ -11,6 +11,10 @@ namespace CavesOfOoo.Core
 
         public float Moisture;
 
+        // Only an incoming dose from an ordinary ford can be quiet. The
+        // existing mark keeps its first witnessed source and still rehydrates.
+        [System.NonSerialized] internal bool QuietWaterRefresh;
+
         internal const float IgnitionLimit = .35f;
         internal const float ShockLimit = .20f;
         internal bool SuppressesIgnition => Moisture > IgnitionLimit;

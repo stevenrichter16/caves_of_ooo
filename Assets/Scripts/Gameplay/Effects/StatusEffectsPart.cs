@@ -142,7 +142,12 @@ namespace CavesOfOoo.Core
                             (existing as ShatterArmorEffect)?.StackCount > stacks || (existing as LiquidCoveredEffect)?.Amount > coating;
                         bool longer = turns != Effect.DURATION_INDEFINITE &&
                             (existing.Duration > turns || existing.Duration == Effect.DURATION_INDEFINITE);
-                        if (stronger || longer)
+                        // Replacing evaporation on a drenched bystander is upkeep.
+                        // Record the first soaking, a changed threshold, combat and
+                        // purposeful doses as before, including their origins.
+                        bool upkeep = effect is WetEffect { QuietWaterRefresh: true }
+                            && strength > WetEffect.IgnitionLimit && !CombatHistory.Active;
+                        if (longer || stronger && !upkeep)
                             RecordStatus(existing, source, stronger ? CombatHistory.StatusChange.Stronger :
                                 CombatHistory.StatusChange.Longer, priorArmor, afterCommit);
                         if (!alreadyActive) NotifyStatusOnset(existing, zone, afterCommit);

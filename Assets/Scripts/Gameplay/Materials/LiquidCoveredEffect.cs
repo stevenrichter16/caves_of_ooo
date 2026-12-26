@@ -198,7 +198,7 @@ namespace CavesOfOoo.Core
         public override void OnApply(Entity target)
         {
             ReportCoating(target);
-            RefreshWaterCoupling(target);
+            RefreshWaterCoupling(target, QuietWaterRefresh);
             ApplyStatModifiers(target);
             ApplyLightSource(target);
             SnapshotHpForRewind(target);
@@ -265,7 +265,7 @@ namespace CavesOfOoo.Core
                             + " still coated in " + prior + ".";
                     ReportObservedOnset(Owner, message);
                 }
-                RefreshWaterCoupling(Owner);
+                RefreshWaterCoupling(Owner, !different && other.QuietWaterRefresh);
                 return true;
             }
             return false;
@@ -800,11 +800,11 @@ namespace CavesOfOoo.Core
             AddedLightSource = false;
         }
 
-        private void RefreshWaterCoupling(Entity target)
+        private void RefreshWaterCoupling(Entity target, bool quiet)
         {
             if (target == null) return;
             if (LiquidId != "water") return;
-            target.ApplyEffect(new WetEffect(1.0f), null, null);
+            target.ApplyEffect(new WetEffect(1.0f) { QuietWaterRefresh = quiet }, null, null);
         }
 
         /// <summary>
