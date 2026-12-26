@@ -312,7 +312,7 @@ namespace CavesOfOoo.Core
             return true;
         }
 
-        public bool ApplyRepairMethod(string settlementId, string siteId, RepairMethodId method, Entity player)
+        public bool ApplyRepairMethod(string settlementId, string siteId, RepairMethodId method, Entity player, string studyCopyId = null)
         {
             PointOfInterest poi = ResolvePoi(settlementId);
             SettlementState state = GetOrCreateSettlement(settlementId, poi);
@@ -409,17 +409,14 @@ namespace CavesOfOoo.Core
                     finally { if (!repair.IsCommitted) repair.Rollback(); }
 
                 case RepairMethodId.TeachBaker:
-                    if (site.Stage != RepairStage.StableRepair)
+                    if (site.SiteId != SettlementSiteDefinitions.VillageOvenSiteId || site.SiteType != RepairableSiteType.HeatStone
+                        || site.Stage != RepairStage.StableRepair)
                     {
                         MessageLog.Add(SettlementRepairDefinitions.GetMethodFailureMessage(method));
                         return false;
                     }
 
-                    if (!ConsumeInventoryItem(player, tag: "GrimoireCopy"))
-                    {
-                        MessageLog.Add("You'll need a grimoire copy to leave for study.");
-                        return false;
-                    }
+                    if (!LeaveStudyCopy(player, method, studyCopyId)) return false;
 
                     site.Stage = RepairStage.ImprovedWithCaretaker;
                     site.OutcomeTier = RepairOutcomeTier.Improved;
@@ -467,17 +464,14 @@ namespace CavesOfOoo.Core
                     break;
 
                 case RepairMethodId.TeachWarden:
-                    if (site.Stage != RepairStage.StableRepair)
+                    if (site.SiteId != SettlementSiteDefinitions.VillageLanternSiteId || site.SiteType != RepairableSiteType.LightBeacon
+                        || site.Stage != RepairStage.StableRepair)
                     {
                         MessageLog.Add(SettlementRepairDefinitions.GetMethodFailureMessage(method));
                         return false;
                     }
 
-                    if (!ConsumeInventoryItem(player, tag: "GrimoireCopy"))
-                    {
-                        MessageLog.Add("You'll need a grimoire copy to leave for study.");
-                        return false;
-                    }
+                    if (!LeaveStudyCopy(player, method, studyCopyId)) return false;
 
                     site.Stage = RepairStage.ImprovedWithCaretaker;
                     site.OutcomeTier = RepairOutcomeTier.Improved;
@@ -799,7 +793,24 @@ namespace CavesOfOoo.Core
             return false;
         }
 
-        private static bool ConsumeInventoryItem(Entity player, string blueprint = null, string tag = null)
+        private static bool LeaveStudyCopy(Entity player, RepairMethodId lesson, string id)
+        {
+            var copy = StudyBookChoice.Find(player, lesson, id);
+            if (copy == null)
+            {
+                string topic = lesson == RepairMethodId.TeachBaker ? "Mending" : "Kindle";
+                MessageLog.Add("Bring a copy of the " + topic + " rite or a blank book for notes.");
+                return false;
+            }
+
+            string name = InventoryPart.GetUnitDisplayName(copy);
+            bool blank = GrimoirePart.IsBlankCopy(copy);
+            if (!player.GetPart<InventoryPart>().TryConsumeOne(copy)) return false;
+            MessageLog.Add(blank ? "You write out the steps and leave the book for study." : "You leave " + name + " for study.");
+            return true;
+        }
+
+        private static bool ConsumeInventoryItem(Entity player, string blueprint)
         {
             var inventory = player.GetPart<InventoryPart>();
             if (inventory == null)
@@ -808,8 +819,7 @@ namespace CavesOfOoo.Core
             for (int i = 0; i < inventory.Objects.Count; i++)
             {
                 var item = inventory.Objects[i];
-                if ((blueprint != null && item.BlueprintName != blueprint)
-                    || (tag != null && !item.HasTag(tag)) || !inventory.CanConsumeOne(item)) continue;
+                if (item?.BlueprintName != blueprint || !inventory.CanConsumeOne(item)) continue;
                 string name = InventoryPart.GetUnitDisplayName(item);
                 if (!inventory.TryConsumeOne(item)) continue;
                 MessageLog.Add("You hand over " + name + ".");

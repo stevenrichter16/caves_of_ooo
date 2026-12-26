@@ -230,6 +230,13 @@ namespace CavesOfOoo.Core
             });
 
             // Check if player has any item with a specific tag in inventory
+            Register("IfCanCopyGrimoire", (speaker, listener, arg) =>
+                StudyBookChoice.Find(listener, RepairMethodId.None) != null);
+            Register("IfHaveTeachingCopy", (speaker, listener, arg) =>
+                Enum.TryParse(arg, out RepairMethodId method)
+                && (method == RepairMethodId.TeachBaker || method == RepairMethodId.TeachWarden)
+                && StudyBookChoice.Find(listener, method) != null);
+
             Register("IfHaveItemWithTag", (speaker, listener, arg) =>
             {
                 if (listener == null || string.IsNullOrEmpty(arg)) return false;

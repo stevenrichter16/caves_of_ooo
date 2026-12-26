@@ -1163,16 +1163,12 @@
               ]
             },
             {
-              "Text": "Let me teach you how to maintain the oven yourself.",
+              "Text": "How will you keep the oven sound?",
               "Target": "TeachBaker",
               "Predicates": [
                 {
                   "Key": "IfSettlementSiteStage",
                   "Value": "VillageOven:StableRepair"
-                },
-                {
-                  "Key": "IfHaveItemWithTag",
-                  "Value": "GrimoireCopy"
                 }
               ]
             },
@@ -1326,10 +1322,10 @@
         },
         {
           "ID": "TeachBaker",
-          "Text": "You'll teach me how to keep it patched? Look, I'm a farmer, not a mason, but if it keeps us in hot bread without begging travelers for help, I'll learn.",
+          "Text": "See those hairline cracks? I need to catch them early. Leave me a copy of the Mending rite, or bring a blank book and we'll write down the steps together.",
           "Choices": [
             {
-              "Text": "Here — study this copy. It explains how to re-clay cracks before they spread.",
+              "Text": "Leave the farmer a guide to patching the firebox.",
               "Target": "AfterTeachBaker",
               "Actions": [
                 {
@@ -1374,8 +1370,8 @@
               "Target": "CopyConfirm",
               "Predicates": [
                 {
-                  "Key": "IfHaveItemWithTag",
-                  "Value": "Grimoire"
+                  "Key": "IfCanCopyGrimoire",
+                  "Value": ""
                 }
               ]
             },
@@ -1433,7 +1429,7 @@
         },
         {
           "ID": "CopyConfirm",
-          "Text": "I'll copy the first original in your pack for free. You keep the book. Merchants know my study mark, so they won't buy the copy.",
+          "Text": "Which book? You keep the original. I copy for free. Merchants know my study mark, so they won't buy the copy.",
           "Choices": [
             {
               "Text": "Please, make the copy.",

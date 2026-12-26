@@ -28,7 +28,7 @@ namespace CavesOfOoo.Core
                 lines.Add(equipmentDetails);
 
             if (item.HasTag("StudyCopy") && item.HasPart<GrimoirePart>())
-                lines.Add("The scribe’s study mark is on the cover. You can teach from this copy, but no merchant will buy it.");
+                lines.Add("The scribe’s study mark is on the cover. Anyone can read it. Merchants won't buy it.");
             if (GrimoirePart.IsBlankCopy(item))
                 lines.Add("No rite is written here. Once the village oven or lantern is repaired, use these pages to teach the baker or lantern warden how to tend it.");
 

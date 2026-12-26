@@ -259,12 +259,15 @@ namespace CavesOfOoo.Core
                 if (speaker == null || listener == null) return "missing_participant";
                 if (string.IsNullOrWhiteSpace(arg)) return "missing_method";
                 if (SettlementManager.Current == null) return "missing_settlement_manager";
-                string[] parts = arg.Split(':');
-                if (parts.Length != 2) return "invalid_method";
+                string[] parts = arg.Split(new[] { ':' }, 3);
+                if (parts.Length < 2) return "invalid_method";
                 string settlementId = SettlementRuntime.SpeakerSettlement(speaker, listener.SpatialZone);
                 if (string.IsNullOrEmpty(settlementId)) return "missing_settlement";
                 if (!Enum.TryParse(parts[1], out RepairMethodId method)) return "unknown_method";
-                if (!SettlementManager.Current.ApplyRepairMethod(settlementId, parts[0], method, listener))
+                string copyId = parts.Length == 3 ? parts[2] : null;
+                if (copyId != null && (string.IsNullOrWhiteSpace(copyId)
+                    || (method != RepairMethodId.TeachBaker && method != RepairMethodId.TeachWarden))) return "invalid_method";
+                if (!SettlementManager.Current.ApplyRepairMethod(settlementId, parts[0], method, listener, copyId))
                     return "repair_refused";
                 SettlementManager.Current.RefreshActiveZonePresentation(SettlementRuntime.ActiveZone);
                 SettlementRuntime.MarkZoneDirty();
@@ -400,20 +403,14 @@ namespace CavesOfOoo.Core
                 return CavesOfOoo.Concerns.ConcernItems.TakeCarried(listener, blueprint, count) ? null : "short";
             });
 
-            // Copy the first grimoire in the player's inventory, producing a GrimoireCopy
+            // The scribe's dialogue names the original. A direct request with no ID uses the first usable original.
             RegisterRequired("CopyGrimoire", (speaker, listener, arg) =>
             {
                 if (listener == null) return "missing_listener";
                 if (Factory == null) return "missing_factory";
                 var inv = listener.GetPart<InventoryPart>();
                 if (inv == null) return "missing_inventory";
-                Entity grimoire = null;
-                for (int i = 0; i < inv.Objects.Count; i++)
-                {
-                    var candidate = inv.Objects[i];
-                    if (inv.CanConsumeOne(candidate) && candidate.HasTag("Grimoire") && !candidate.HasTag("GrimoireCopy"))
-                    { grimoire = candidate; break; }
-                }
+                var grimoire = StudyBookChoice.Find(listener, RepairMethodId.None, arg);
                 if (grimoire == null)
                 {
                     MessageLog.Add("You don't have a grimoire to copy.");

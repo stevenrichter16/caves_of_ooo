@@ -128,6 +128,104 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(3, item.GetPart<StackerPart>().StackCount);
         }
 
+        [Test]
+        public void ScribeCopiesTheNamedOriginalEvenIfItIsNotFirstAndNeverSubstitutes()
+        {
+            var other = Carry("ShatteredRimeGrimoire");
+            var kindle = Carry("KindleRiteGrimoire");
+            var mending = Carry("MendingRiteGrimoire");
+            Assert.True(ConversationManager.StartConversation(Speaker("Scribe_1"), _player));
+            ChooseTarget("CopyConfirm");
+            int Index() => ConversationManager.VisibleChoices.ToList()
+                .FindIndex(c => c.Target == "AfterCopy" && c.Text.Contains("Kindle"));
+            Assert.GreaterOrEqual(Index(), 0);
+            Inventory.Objects.Reverse();
+            ConversationManager.SelectChoice(Index());
+            var copy = Inventory.Objects.Single(o => o.HasTag("GrimoireCopy"));
+            Assert.AreEqual("KnowsKindleRite", copy.GetPart<GrimoirePart>().KnowledgeProperty);
+            Assert.True(copy.HasTag("StudyCopy"));
+            Assert.True(Inventory.Objects.Contains(other) && Inventory.Objects.Contains(kindle) && Inventory.Objects.Contains(mending));
+            ChooseTarget("Start");
+            ChooseTarget("CopyConfirm");
+            int stale = Index();
+            Assert.GreaterOrEqual(stale, 0);
+            Inventory.RemoveObject(kindle);
+            ConversationManager.SelectChoice(stale);
+            Assert.AreEqual("CopyConfirm", ConversationManager.CurrentNode.ID);
+            Assert.AreEqual(-1, Index());
+            Assert.AreEqual(1, Inventory.Objects.Where(o => o.HasTag("GrimoireCopy")).Sum(o => o.GetPart<StackerPart>().StackCount));
+        }
+
+        [TestCase("Farmer_1", "VillageOven", "TeachBaker", "KnowsMendingRite")]
+        [TestCase("Warden_Lantern_1", "VillageLantern", "TeachWarden", "KnowsKindleRite")]
+        public void TheLessonUsesTheSelectedCopyNotTheFirstLooseBook(string talk, string siteId, string method, string topic)
+        {
+            var site = _manager.GetSite(SettlementId, siteId);
+            site.Stage = RepairStage.StableRepair;
+            var wrong = Carry("GrimoireCopy");
+            wrong.GetPart<GrimoirePart>().SkillClassName = "Rites_ShatteredRime";
+            wrong.GetPart<RenderPart>().DisplayName = "copy of Shattered Rime";
+            var intended = (RepairMethodId)System.Enum.Parse(typeof(RepairMethodId), method);
+            Assert.False(_manager.ApplyRepairMethod(SettlementId, siteId, intended, _player));
+            var blank = Carry("GrimoireCopy");
+            blank.GetPart<RenderPart>().DisplayName = "a blank book";
+            var lesson = Carry("GrimoireCopy");
+            lesson.GetPart<GrimoirePart>().KnowledgeProperty = topic;
+            lesson.GetPart<RenderPart>().DisplayName = "My notes";
+            Assert.True(ConversationManager.StartConversation(Speaker(talk), _player));
+            ChooseTarget(method);
+            int Find(string fragment) => ConversationManager.VisibleChoices.ToList().FindIndex(c =>
+                c.Target == "After" + method && c.Text.Contains(fragment));
+            Assert.AreEqual(-1, Find("Shattered"));
+            Assert.GreaterOrEqual(Find("blank"), 0);
+            int selected = Find("My notes");
+            Assert.GreaterOrEqual(selected, 0);
+            Inventory.Objects.Reverse();
+            ConversationManager.SelectChoice(selected);
+            Assert.AreEqual(RepairStage.ImprovedWithCaretaker, site.Stage);
+            Assert.True(Inventory.Objects.Contains(wrong) && Inventory.Objects.Contains(blank));
+            Assert.False(Inventory.Objects.Contains(lesson));
+            Assert.AreEqual(1, _changes);
+        }
+
+        [Test]
+        public void WrongRitesAndOnlyCopiesOfferNeitherAnOriginalNorAnUnrelatedLesson()
+        {
+            var copy = Carry("GrimoireCopy");
+            copy.GetPart<GrimoirePart>().KnowledgeProperty = "KnowsPurifyWater";
+            Assert.True(ConversationManager.StartConversation(Speaker("Scribe_1"), _player));
+            Assert.False(ConversationManager.VisibleChoices.Any(c => c.Target == "CopyConfirm"));
+            ConversationManager.EndConversation();
+
+            _manager.GetSite(SettlementId, "VillageOven").Stage = RepairStage.StableRepair;
+            Assert.True(ConversationManager.StartConversation(Speaker("Farmer_1"), _player));
+            ChooseTarget("TeachBaker");
+            Assert.False(ConversationManager.VisibleChoices.Any(c => c.Target == "AfterTeachBaker"));
+            Assert.True(ConversationManager.VisibleChoices.Any(c => c.Target == "Start"));
+            Assert.False(_manager.ApplyRepairMethod(SettlementId, "VillageOven", RepairMethodId.TeachBaker, _player));
+            copy.GetPart<GrimoirePart>().KnowledgeProperty = "KnowsKindleRite";
+            Assert.False(_manager.ApplyRepairMethod(SettlementId, "VillageOven", RepairMethodId.TeachWarden, _player));
+            Assert.True(Inventory.Objects.Contains(copy));
+            Assert.AreEqual(0, _changes);
+        }
+
+        [Test]
+        public void AChangedBookCannotPayForAWickLessonAndCannotSpendASpareInstead()
+        {
+            var site = _manager.GetSite(SettlementId, "VillageLantern");
+            site.Stage = RepairStage.StableRepair;
+            var selected = Carry("GrimoireCopy");
+            Assert.True(ConversationManager.StartConversation(Speaker("Warden_Lantern_1"), _player));
+            ChooseTarget("TeachWarden");
+            selected.GetPart<GrimoirePart>().KnowledgeProperty = "KnowsMendingRite";
+            var spare = Carry("GrimoireCopy");
+            ChooseTarget("AfterTeachWarden");
+            Assert.AreEqual("TeachWarden", ConversationManager.CurrentNode.ID);
+            Assert.AreEqual(RepairStage.StableRepair, site.Stage);
+            Assert.True(Inventory.Objects.Contains(selected) && Inventory.Objects.Contains(spare));
+            Assert.AreEqual(0, _changes);
+        }
+
         [TestCase("Farmer_1", "VillageOven", "TeachBaker", "AfterTeachBaker", 1)]
         [TestCase("Farmer_1", "VillageOven", "TeachBaker", "AfterTeachBaker", 3)]
         [TestCase("Warden_Lantern_1", "VillageLantern", "TeachWarden", "AfterTeachWarden", 1)]
@@ -137,7 +235,10 @@ namespace CavesOfOoo.Tests
             _manager.GetSite(SettlementId, site).Stage = RepairStage.StableRepair;
             var copy = Carry("GrimoireCopy", count);
             Assert.IsTrue(ConversationManager.StartConversation(Speaker(conversation), _player));
-            ChooseTarget(confirmation); ChooseTarget(success);
+            ChooseTarget(confirmation);
+            Assert.That(ConversationManager.VisibleChoices.Single(c => c.Target == success).Text,
+                Does.Contain("Write").And.Contain("blank grimoire copy"));
+            ChooseTarget(success);
             Assert.AreEqual(success, ConversationManager.CurrentNode.ID);
             Assert.AreEqual(RepairStage.ImprovedWithCaretaker, _manager.GetSite(SettlementId, site).Stage);
             Assert.AreEqual(1, _changes); Assert.AreEqual(1, _dirty); SpentOne(copy, count);
@@ -188,7 +289,7 @@ namespace CavesOfOoo.Tests
         [Test]
         public void FreeStudyCopiesCanBeReadAndTaughtButCannotFundTheNextPurchase()
         {
-            var original = Carry("PurifyWaterGrimoire");
+            var original = Carry("MendingRiteGrimoire");
             Assert.True(ConversationManager.StartConversation(Speaker("Scribe_1"), _player));
             ChooseTarget("CopyConfirm"); ChooseTarget("AfterCopy"); ChooseTarget("Start");
             ChooseTarget("CopyConfirm"); ChooseTarget("AfterCopy");
@@ -211,7 +312,7 @@ namespace CavesOfOoo.Tests
             }
             Assert.AreEqual(200, TradeSystem.GetDrams(merchant));
             Assert.True(InventorySystem.PerformAction(_player, copies[0], "ReadGrimoire", _zone));
-            Assert.True(_player.Properties.ContainsKey("KnowsPurifyWater"));
+            Assert.True(_player.Properties.ContainsKey("KnowsMendingRite"));
             _manager.GetSite(SettlementId, "VillageOven").Stage = RepairStage.StableRepair;
             Assert.True(ConversationManager.StartConversation(Speaker("Farmer_1"), _player));
             ChooseTarget("TeachBaker"); ChooseTarget("AfterTeachBaker");

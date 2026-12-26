@@ -130,6 +130,12 @@ namespace CavesOfOoo.Core
             if (choiceIndex < 0 || choiceIndex >= _visibleChoices.Count) return false;
 
             var choice = _visibleChoices[choiceIndex];
+            if (choice is StudyBookChoice study && !study.IsCurrent(Listener))
+            {
+                MessageLog.Add("That book has changed or left your pack. Choose again.");
+                RefreshVisibleChoices();
+                return true;
+            }
 
             // Execute actions
             string praise = GoodwillKey(choice);
@@ -286,6 +292,7 @@ namespace CavesOfOoo.Core
                 {
                     var presented = FirstHourGuidance.PresentChoice(Speaker, Listener, CurrentConversation?.ID, CurrentNode.ID,
                         LocalPeople.PresentChoice(Speaker, Listener, CurrentConversation?.ID, CurrentNode.ID, choice));
+                    if (StudyBookChoice.Expand(_visibleChoices, presented, Listener)) continue;
                     _visibleChoices.Add(QuartermasterRentalDialogue.PresentChoice(Speaker, Listener, CurrentConversation?.ID, CurrentNode.ID, presented));
                 }
             }

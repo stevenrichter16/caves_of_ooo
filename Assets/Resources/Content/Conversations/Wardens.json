@@ -76,8 +76,8 @@
                   "Value": "VillageLantern:StableRepair"
                 },
                 {
-                  "Key": "IfHaveItemWithTag",
-                  "Value": "GrimoireCopy"
+                  "Key": "IfHaveTeachingCopy",
+                  "Value": "TeachWarden"
                 }
               ]
             },
@@ -209,10 +209,10 @@
         },
         {
           "ID": "TeachWarden",
-          "Text": "Wait, you'd show me how to keep it going myself? I know how to swing a spear, sure, but I've been guessing at wick oil for years. Show me how it's done and I'll learn every step.",
+          "Text": "I've been guessing at wick oil for years. Leave me a copy of the Kindle rite, or we can write the steps down in a blank book.",
           "Choices": [
             {
-              "Text": "Here — this copy explains the oil mixture and wick trimming. Study it well.",
+              "Text": "Leave the warden a guide to tending the wick.",
               "Target": "AfterTeachWarden",
               "Actions": [
                 {
@@ -245,7 +245,7 @@
         },
         {
           "ID": "LanternSteady",
-          "Text": "Burning steady as a rock — I can see clear to the hedge. If you ever bring me a copied book so I can study the upkeep myself, I'd love to learn it.",
+          "Text": "I can see clear to the hedge. I'd like to keep it that way. A copy of the Kindle rite would help, or even a blank book if you can write down the oil mixture.",
           "Choices": [
             {
               "Text": "Back.",
