@@ -83,7 +83,7 @@ Fifty-three changes, described with their checks in [SYSTEMIC-DEPTH.md](SYSTEMIC
 - **Easier to notice:** objects say whether they burn or conduct; creatures' menus offer the water you carry.
 
 Results: 987 tests on the first fifteen changes ran with 3 failures, and the later changes' own classes with 1. All four also fail on untouched code. The full suite
-was not run. Two interface files have never been compiled. **Please treat this as unplayed work.**
+was not run. Every changed file compiles against Unity's own types. **Please treat this as unplayed work.**
 
 ### Making things: what the closer look found
 

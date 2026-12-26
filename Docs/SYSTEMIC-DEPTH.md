@@ -263,9 +263,14 @@ The game code ran headlessly through `Tools/EditModeRunner` (real game rules, st
 
 The full suite of about 24,700 tests was **not** run, at the owner's request.
 
-**Not verified:** anything visual. Unity was not available. `QuestLogUI.cs` and
-`RitePreviewBuilder.cs` were checked by reading and have **never been compiled** here.
-Neither has `JournalLessonsTests`. No one has played these changes.
+**Compiled, December 2026.** All 172 source files and 56 test files this branch changes, and every file that calls them, were
+compiled against Unity's own reference assemblies (2021.3) at Unity's language version (C# 9, .NET Standard 2.1). There is no
+error that was not there before the branch. Unity's input, rendering and editor packages were not available, so lines that need
+them are unchecked, and Unity 6 itself has not opened the project. Three planted mistakes were caught, so the check works.
+Sixty-four older rule-test files that could not be loaded here before were also run: 1,544 cases, all pass.
+
+**Not verified:** anything visual. Unity was not available. `JournalLessonsTests` and `GameAuditCraftingFlowTests` need a real
+screen and have not been run. No one has played these changes.
 
 ## Self-review
 
@@ -283,8 +288,8 @@ Neither has `JournalLessonsTests`. No one has played these changes.
 - 🔵 Most gear can't be broken or repaired at all: 47 of the 59 weapon and armor items have no
   repair, including spears, plate and everything you forge. Whether damage should reach them is a design choice.
 - 🟡 Fixed: the first sharpening recipe needed frog oil, which the game does not class as a usable item, so it could never be worked.
-- 🧪 S42 edits four inventory screen files that have never been compiled here, and updates one screen test
-  (`GameAuditCraftingFlowTests`) that has not been run.
+- 🧪 S42 edits four inventory screen files, which now compile, and updates one screen test (`GameAuditCraftingFlowTests`) that has
+  not been run.
 - 🔵 S43's seam, iron lump and raw hide have no world picture yet and will show as letters on the ground. In the pack the lump
   borrows choir-iron's icon and the hide borrows leather's.
 - ⚪ S44 does not count leaf cover: a witness can recognise a player standing under a fruiting tree that hunters would lose.
@@ -319,6 +324,6 @@ Neither has `JournalLessonsTests`. No one has played these changes.
 - 🔵 S53: the first two levels come about a quarter sooner for someone who looks closely. After that the reward is small. Judge it in play.
 - ⚪ S53: the domestic rabbit had no level, which two `CreatureLevelTests` had been reporting on `main`. It has one now and still pays nothing.
 - 🔵 Hides come only from creatures that left nothing before; bears still give meat.
-- 🧪 Compile the two interface files and run `JournalLessonsTests`, `RitePreviewTests`,
-  `CryomancyRimeGripTests` and `LocalPorterOrderTests` in Unity before merging.
+- 🧪 Run `JournalLessonsTests` and `GameAuditCraftingFlowTests` in Unity before merging. `RitePreviewTests`,
+  `CryomancyRimeGripTests` and `LocalPorterOrderTests` have since been run here and pass.
 - ⚪ The S5 line can land in the middle of a fight. It appears at most once per reaction.
