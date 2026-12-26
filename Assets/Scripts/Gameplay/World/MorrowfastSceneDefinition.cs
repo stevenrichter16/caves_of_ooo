@@ -18,6 +18,8 @@ namespace CavesOfOoo.Core
         [Serializable] public sealed class OwnerSpec
         {
             public string id,name,kind,description,roomId;
+            // Previous stock Examine text, for exact matches in cached towns only.
+            public string legacyDescription;
             public int anchorX,anchorY;
             public bool mutable,blocksMovement;
             public CellPoint[] footprint,bridgeSupport;

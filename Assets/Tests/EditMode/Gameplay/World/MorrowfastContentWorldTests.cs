@@ -437,6 +437,39 @@ namespace CavesOfOoo.Tests
             Assert.IsTrue(Talk("farra-sprig", "report-supper")); Assert.IsTrue(StoryletPart.Current.IsQuestCompleted(MorrowfastQuests.SupperQuestId));
             Assert.IsFalse(Act("guest-stool-south", MorrowfastQuests.MoveStoolCommand, out labor)); Assert.AreEqual(0, labor);
         }
+        [Test]
+        public void ExamineDescribesThePlaceEvenOnRoofsDoorsAndProps()
+        {
+            foreach (var spec in MorrowfastSceneDefinition.Load().owners)
+            {
+                var text = MorrowfastSceneRuntime.FindOwner(zone, spec.id)?.GetPart<ExaminablePart>()?.Text;
+                Assert.False(string.IsNullOrWhiteSpace(text), spec.id);
+                foreach (string phrase in new[] { "authoring", "authored", "inventory outcome", "item blueprint",
+                    "independent", "reconstructed", "provisional", "active state", "table owner", "this artwork",
+                    "exterior owner", "room below", "polygon", "duplicate", "repeatable harvest", "separately owned" })
+                    StringAssert.DoesNotContain(phrase, text.ToLowerInvariant(), spec.id);
+            }
+        }
+
+        [TestCase("rope-reserve-coil",
+            "A separately owned coil belongs to the common watch supply. Its use or loan needs an actual inventory outcome.", "bell")]
+        [TestCase("rope-workbench",
+            "The long bench holds tools for actual paid work; service authoring must name its consumed material and result.", "Orrit")]
+        [TestCase("north-oath-arch",
+            "Bound timber and hanging tokens frame the road north. The central way is physically open in this artwork; there are no painted gate leaves.", "bell")]
+        public void TheOldWorkshopAndWatchNotesAreReplacedButLiveDescriptionsSurvive(string id, string oldText, string expected)
+        {
+            var text = MorrowfastSceneRuntime.FindOwner(zone, id).GetPart<ExaminablePart>();
+            string current = text.Text;
+            StringAssert.Contains(expected, current);
+            text.Text = oldText;
+            Assert.True(MorrowfastSceneRuntime.UpgradeCachedZone(zone, factory));
+            Assert.AreEqual(current, text.Text);
+            text.Text = "The bell has been set for a quiet call.";
+            Assert.True(MorrowfastSceneRuntime.UpgradeCachedZone(zone, factory));
+            Assert.AreEqual("The bell has been set for a quiet call.", text.Text);
+        }
+
         [TestCase("guest-bed-east")]
         [TestCase("guest-bed-west")]
         public void GuestBedsExplainOneFreeServiceAndKeepPlayerNotes(string id)
