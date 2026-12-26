@@ -1,6 +1,7 @@
 using System.IO;
 using System.Linq;
 using CavesOfOoo.Core;
+using CavesOfOoo.Data;
 using CavesOfOoo.Diagnostics;
 using CavesOfOoo.Rendering;
 using CavesOfOoo.Skills;
@@ -129,6 +130,23 @@ namespace CavesOfOoo.Tests
             Assert.DoesNotThrow(() => Charge(f));
             Assert.AreEqual(0, Noticed); Assert.IsEmpty(WorldLessons.Read(f.Actor));
         }
+        [Test] public void SteamFromAVentTeachesHeatWithoutInventingFireOrBareGround()
+        {
+            var f = new SpellCastFixture();
+            StoryletPart.LocalPlayer = f.Actor;
+            var factory = new EntityFactory();
+            factory.LoadBlueprints(File.ReadAllText(Path.Combine(Application.dataPath, "Resources/Content/Blueprints/Objects.json")));
+            Assert.True(f.Zone.AddEntity(factory.CreateEntity("SteamVent"), 7, 5));
+            f.Zone.GetCell(7, 5).IsVisible = true;
+            f.Zone.TileState.WriteResidue(7, 5, "salt", 4);
+            ZoneTileStateSystem.OnPlayerTurnEnd(f.Zone);
+            Assert.AreEqual("steam", f.Zone.TileState.Cloud(7, 5));
+            Assert.True(f.Zone.TileState.HasResidue(7, 5, "salt"));
+            string note = WorldLessons.Read(f.Actor).Single().ToLowerInvariant();
+            Assert.That(note, Does.Contain("heat").And.Contain("steam"));
+            Assert.That(note, Does.Not.Contain("flame").And.Not.Contain("bare"));
+        }
+
         [Test] public void OilLitByHeatOrByEmbers_IsOneLesson()
         {
             var f = Puddle(liquid: "oil"); ZoneTileStateSystem.ApplyFireToTile(f.Zone, 7, 5, f.Actor); ZoneTileStateSystem.ResolveAfterAbility(f.Zone, f.Actor);
