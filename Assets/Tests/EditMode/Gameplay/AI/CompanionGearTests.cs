@@ -105,6 +105,38 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(follower, club.GetPart<PhysicsPart>().InInventory);
         }
 
+        [Test]
+        public void MarkedGearAndActualLoadStayVisibleWhenALooseWeaponGoesToTheDog()
+        {
+            Recruit("PetDog");
+            var fish = Club(leader, "supper");
+            fish.GetPart<RenderPart>().DisplayName = "frozen cutlass perch";
+            fish.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Supper" });
+            Pack.MaxWeight = 10;
+            const string marked = "frozen cutlass perch [Supper]";
+            InventoryAction Row(string prefix) => WorldInteractionSystem.GatherActions(follower, leader)
+                .First(x => x.Command.StartsWith(prefix + "|supper|", StringComparison.Ordinal));
+
+            var give = Row("CompanionGive");
+            Assert.That(give.Display, Does.Contain(marked));
+            Assert.True(Run(give.Command));
+            Assert.That(MessageLog.GetRecent(1).Single(), Does.Contain(marked));
+            Assert.That(Row("CompanionTake").Display, Does.Contain(marked));
+            Assert.True(Run(Row("CompanionCompare").Command));
+            Assert.That(MessageLog.ConsumeAnnouncement(), Does.Contain(marked).And.Contain("gear slot"));
+            var equip = Row("CompanionEquip");
+            Assert.That(equip.Display, Does.Contain(marked).And.Contain("gear slot").And.Not.Contain(" hand"));
+            Assert.True(Run(equip.Command));
+            Assert.True(Run("CompanionPack"));
+            string pack = MessageLog.ConsumeAnnouncement();
+            Assert.That(pack, Does.Contain("2 of 10 lb").And.Not.Contain("soft limit"));
+            Assert.That(pack, Does.Contain("gear slot: " + marked));
+            Assert.That(Row("CompanionUnequip").Display, Does.Contain(marked));
+            Assert.True(Run(Row("CompanionUnequip").Command));
+            Assert.True(Run(Row("CompanionTake").Command));
+            Assert.Contains(fish, leader.GetPart<InventoryPart>().Objects);
+        }
+
         [TestCase(true), TestCase(false)]
         public void SilentNonTraderSharesExistingGoods(bool animal)
         {

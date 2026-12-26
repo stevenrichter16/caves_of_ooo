@@ -55,7 +55,7 @@ namespace CavesOfOoo.Core
                 Natural = p._DefaultBehavior, First = p.FirstSlotForEquipped,
                 FirstNatural = p.FirstSlotForDefaultBehavior, p.Abstract, p.TargetWeight }).ToArray();
             int quantityBefore = candidate.GetPart<StackerPart>()?.StackCount ?? 1;
-            var lines = new List<string> { "Equipment comparison", "", "Candidate: " + candidate.GetDisplayName() };
+            var lines = new List<string> { "Equipment comparison", "", "Candidate: " + StorageLabels.MarkedName(candidate) };
             var captured = new List<AnnouncementSection>();
             var readParts = new Dictionary<Entity, Part[]> { [candidate] = candidate.Parts.ToArray() };
             // Explicit-read capability providers participate inside the same
@@ -98,10 +98,10 @@ namespace CavesOfOoo.Core
             foreach (var current in facts)
             {
                 lines.Add("");
-                lines.Add("Current: " + current.GetDisplayName());
+                lines.Add("Current: " + StorageLabels.MarkedName(current));
                 int start = lines.Count;
                 AddFacts(current, lines, null, readParts);
-                captured.Add(new AnnouncementSection("Current: " + current.GetDisplayName(), string.Join("\n", lines.Skip(start)),
+                captured.Add(new AnnouncementSection("Current: " + StorageLabels.MarkedName(current), string.Join("\n", lines.Skip(start)),
                     AnnouncementTone.Normal, ""));
             }
             lines.Add("");
@@ -199,19 +199,19 @@ namespace CavesOfOoo.Core
             lines.Add(label + ": " + PartNames(plan.ClaimedParts) + ".");
             foreach (var part in plan.ClaimedParts)
             {
-                string current = part._Equipped == null ? "empty" : part._Equipped.GetDisplayName();
+                string current = part._Equipped == null ? "empty" : StorageLabels.MarkedName(part._Equipped);
                 var natural = ActiveNaturalAttack(part);
                 if (natural != null)
                 {
                     current += "; natural attack: " + natural.GetDisplayName();
                     AddDistinct(facts, natural);
                 }
-                lines.Add("  " + part.GetDisplayName() + " now: " + current + ".");
+                lines.Add("  " + SlotName(part) + " now: " + current + ".");
                 if (part._Equipped != null) AddDistinct(facts, part._Equipped);
             }
             foreach (var group in plan.Displacements.GroupBy(d => d.Item))
             {
-                lines.Add("  Displaced: " + group.Key.GetDisplayName() + " ("
+                lines.Add("  Displaced: " + StorageLabels.MarkedName(group.Key) + " ("
                     + PartNames(group.Select(d => d.BodyPart)) + ").");
                 AddDistinct(facts, group.Key);
             }
@@ -264,7 +264,7 @@ namespace CavesOfOoo.Core
             var armor = item.GetPart<ArmorPart>();
             if (armor == null || armor.AV == 0) return;
             foreach (var part in parts)
-                lines.Add("  " + part.GetDisplayName() + (CombatSystem.IsHitLocation(part)
+                lines.Add("  " + SlotName(part) + (CombatSystem.IsHitLocation(part)
                     ? ": worn AV " + Signed(armor.AV) + " applies only when this part is struck."
                     : ": not a normal hit location; listed item AV does not protect other parts."));
         }
@@ -280,9 +280,9 @@ namespace CavesOfOoo.Core
                 long after = plan.ClaimedParts.Contains(part) ? plan.Item.GetPart<ArmorPart>()?.AV ?? 0 : 0;
                 if (before == 0 && after == 0) continue;
                 if (!CombatSystem.IsHitLocation(part))
-                    lines.Add("  " + part.GetDisplayName() + ": not a normal hit location; listed item AV does not protect other parts.");
+                    lines.Add("  " + SlotName(part) + ": not a normal hit location; listed item AV does not protect other parts.");
                 else
-                    lines.Add("  " + part.GetDisplayName() + ": AV " + before + " -> " + after
+                    lines.Add("  " + SlotName(part) + ": AV " + before + " -> " + after
                         + " (change: " + Signed(after - before) + "). Equipment armor at this hit location only.");
             }
         }
@@ -303,9 +303,19 @@ namespace CavesOfOoo.Core
             }
         }
 
+        // Some animals use the default pair of hand slots. Keep the real
+        // left/right choice without suggesting the dog has human hands.
+        internal static string SlotName(BodyPart part)
+        {
+            if (part.Type != "Hand" || part.ParentBody?.ParentEntity?.HasTag("Animal") != true)
+                return part.GetDisplayName();
+            string side = Laterality.GetAdjective(part.GetLaterality());
+            return string.IsNullOrEmpty(side) ? "gear slot" : side + " gear slot";
+        }
+
         private static string PartNames(IEnumerable<BodyPart> parts)
         {
-            return string.Join(", ", parts.Select(p => p.GetDisplayName()));
+            return string.Join(", ", parts.Select(SlotName));
         }
 
         private static void AddDistinct(List<Entity> items, Entity item)

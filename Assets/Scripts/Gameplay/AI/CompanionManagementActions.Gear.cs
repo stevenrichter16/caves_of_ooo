@@ -23,7 +23,7 @@ namespace CavesOfOoo.Core
             foreach (var item in SecondExplorationActions.Owned(follower).ToArray())
             {
                 if (item.GetPart<EquippablePart>() == null) continue;
-                Offer(actions, "compare companion gear: " + item.GetDisplayName(), Choice(Compare, item));
+                Offer(actions, "compare companion gear: " + StorageLabels.MarkedName(item), Choice(Compare, item));
                 if (body?.ParentEntity != follower || !Manageable(actor, follower, item)) continue;
                 if (Supply(follower, item))
                 {
@@ -31,13 +31,13 @@ namespace CavesOfOoo.Core
                     {
                         var plan = GearPlanner.Build(follower, item, part);
                         if (!plan.IsValid || plan.Displacements.Any(d => !Manageable(actor, follower, d.Item))) continue;
-                        string old = string.Join(", ", plan.Displacements.Select(d => d.Item).Distinct().Select(e => e.GetDisplayName()));
-                        Offer(actions, "equip " + item.GetDisplayName() + " on " + part.GetDisplayName() + (old.Length > 0 ? " (replace " + old + ")" : ""),
+                        string old = string.Join(", ", plan.Displacements.Select(d => d.Item).Distinct().Select(StorageLabels.MarkedName));
+                        Offer(actions, "equip " + StorageLabels.MarkedName(item) + " on " + EquipmentComparisonService.SlotName(part) + (old.Length > 0 ? " (replace " + old + ")" : ""),
                             Choice(Equip, item) + "|" + part.ID + "|" + PlanStamp(plan));
                     }
                 }
                 else
-                    Offer(actions, "unequip to companion pack: " + item.GetDisplayName(), Choice(Unequip, item) + "|" + WornStamp(body, item));
+                    Offer(actions, "unequip to companion pack: " + StorageLabels.MarkedName(item), Choice(Unequip, item) + "|" + WornStamp(body, item));
             }
         }
         static Entity SelectedGear(Entity follower, string[] fields)

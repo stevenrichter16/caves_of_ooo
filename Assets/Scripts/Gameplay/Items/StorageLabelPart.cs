@@ -108,6 +108,9 @@ namespace CavesOfOoo.Core
 
         internal static StorageLabelValue Read(Entity item) => TryRead(item, out var value) ? value : default;
 
+        // Inventory and equipment views have already disclosed this exact item.
+        internal static string MarkedName(Entity item) => WithMark(item, item.GetDisplayName());
+
         internal static string WithMark(Entity item, string name)
         {
             string mark = MarkText(item);

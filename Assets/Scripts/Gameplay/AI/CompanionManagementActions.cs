@@ -85,9 +85,9 @@ namespace CavesOfOoo.Core
                 var actions = e.GetParameter<InventoryActionList>("Actions");
                 Offer(actions, "inspect companion pack and equipment", PackCommand);
                 foreach (var item in actor.GetPart<InventoryPart>().Objects.ToArray())
-                    if (Supply(actor, item)) Offer(actions, "give whole stack: " + item.GetDisplayName(), Choice(Give, item));
+                    if (Supply(actor, item)) Offer(actions, "give whole stack: " + StorageLabels.MarkedName(item), Choice(Give, item));
                 foreach (var item in follower.GetPart<InventoryPart>().Objects.ToArray())
-                    if (Supply(follower, item) && CompanionLoans.CanManage(actor, follower, item)) Offer(actions, "retrieve whole stack: " + item.GetDisplayName(), Choice(Take, item));
+                    if (Supply(follower, item) && CompanionLoans.CanManage(actor, follower, item)) Offer(actions, "retrieve whole stack: " + StorageLabels.MarkedName(item), Choice(Take, item));
                 OfferGear(actor, follower, actions);
                 if (AsideCell(actor, follower, zone) != null) Offer(actions, "ask companion to step aside", StepAsideCommand);
                 return true;
@@ -134,7 +134,7 @@ namespace CavesOfOoo.Core
             if (!moved || !beforeSource.ClaimChanges(tx, scope.Actor, command) || !beforeDestination.ClaimChanges(tx, scope.Actor, command)) return false;
             tx.BeforeCommit(() => scope.Current() && Supply(to, item) && Units(item) == quantity
                 && !source.Objects.Contains(item) && WithinCapacity(destination, null));
-            tx.AfterCommit(() => MessageLog.Add((giving ? CompanionLoans.Borrowed(item) ? "You lend " : "You give " : "You retrieve ") + item.GetDisplayName()
+            tx.AfterCommit(() => MessageLog.Add((giving ? CompanionLoans.Borrowed(item) ? "You lend " : "You give " : "You retrieve ") + StorageLabels.MarkedName(item)
                 + (giving ? " to " : " from ") + scope.Follower.GetDisplayName() + "."));
             return true;
         }
@@ -151,22 +151,27 @@ namespace CavesOfOoo.Core
             var pack = scope.Follower.GetPart<InventoryPart>();
             var carried = pack.Objects.ToArray(); var worn = pack.EquippedItems.ToArray();
             var quantities = carried.Select(Units).ToArray();
+            // Strength encumbrance applies only to the player. Show the actual
+            // limit checked when transferring a stack, including worn equipment.
+            int weight = pack.GetCarriedWeight();
+            string load = pack.MaxWeight < 0 ? weight + " lb, no pack limit"
+                : weight + " of " + pack.MaxWeight + " lb";
             var lines = new List<string> { scope.Follower.GetDisplayName() + " — companion pack", "",
-                "Carried weight (including equipment): " + pack.GetCarriedWeight() + ". Strength allowance (soft limit): " + pack.GetMaxCarryWeight() + ".",
-                "Hard pack limit: " + (pack.MaxWeight < 0 ? "none" : pack.MaxWeight.ToString()) + ".",
+                "Carrying " + load + " (including equipment).",
                 CompanionLoans.KeepsStock(scope.Follower)
                     ? "Shop goods are for sale. You can equip and take back what you lend. Collect it before parting."
                     : "Transfer choices move the complete selected stack. Equipped and bound items cannot be retrieved.", "", "Carried:" };
             if (carried.Length == 0) lines.Add("(empty)");
-            foreach (var item in carried) lines.Add("- " + item.GetDisplayName() + " [" + Units(item) + "]" + (Supply(scope.Follower, item) && CompanionLoans.CanManage(scope.Actor, scope.Follower, item)
+            foreach (var item in carried) lines.Add("- " + StorageLabels.WithMark(item, item.GetDisplayName(includeStackCount: false)) + " [" + Units(item) + "]" + (Supply(scope.Follower, item) && CompanionLoans.CanManage(scope.Actor, scope.Follower, item)
                     ? CompanionLoans.Borrowed(item) ? " (on loan)" : "" : " (not transferable)"));
             lines.Add(""); lines.Add("Equipment:");
             if (worn.Length == 0) lines.Add("(none)");
             var body = scope.Follower.GetPart<Body>();
             foreach (var entry in worn)
             {
-                string slot = body?.GetParts().FirstOrDefault(p => p.ID.ToString() == entry.Key)?.GetDisplayName() ?? entry.Key;
-                lines.Add("- " + slot + ": " + entry.Value.GetDisplayName());
+                var part = body?.GetParts().FirstOrDefault(p => p.ID.ToString() == entry.Key);
+                string slot = part == null ? entry.Key : EquipmentComparisonService.SlotName(part);
+                lines.Add("- " + slot + ": " + StorageLabels.MarkedName(entry.Value));
             }
             bool Current() => scope.Current() && carried.SequenceEqual(pack.Objects) && worn.SequenceEqual(pack.EquippedItems)
                 && quantities.SequenceEqual(carried.Select(Units));
