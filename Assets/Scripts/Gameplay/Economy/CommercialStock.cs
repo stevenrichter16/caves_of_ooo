@@ -48,7 +48,20 @@ namespace CavesOfOoo.Core
         {
             if (string.IsNullOrEmpty(blueprint) || retain < 0 || !MerchantStockService.CounterAvailable(owner))
                 return default;
-            int floor = Math.Max(retain, MerchantStockService.RetailMinimum(owner, blueprint));
+            return Scan(owner, blueprint, Math.Max(retain, MerchantStockService.RetailMinimum(owner, blueprint)));
+        }
+
+        // The trade screen holds the counter busy. Its own receipt may count the
+        // free goods, but cannot offer a lot or open the counter to another job.
+        internal static int? CountForSaleReceipt(Entity owner, string blueprint)
+        {
+            if (!MerchantStockService.HasCounter(owner)) return null;
+            var stock = Scan(owner, blueprint, 0);
+            return stock.Owner == owner ? stock.Uncommitted : null;
+        }
+
+        private static CommercialStock Scan(Entity owner, string blueprint, int floor)
+        {
             var stock = new List<Entity>();
             var pack = owner.GetPart<InventoryPart>();
             long held = 0;

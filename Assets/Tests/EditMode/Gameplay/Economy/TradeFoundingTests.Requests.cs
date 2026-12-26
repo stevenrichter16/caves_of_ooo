@@ -17,6 +17,82 @@ namespace CavesOfOoo.Tests
         bool Respond(string command) => InventorySystem.ExecuteCommand(
             new PerformInventoryActionCommand(Supply.Buyer, command), player, Supply.Buyer.SpatialZone).Success;
 
+        [TestCase(false), TestCase(true)]
+        public void SillMeatSaleShowsTheChangeAtThePenWithoutSigningForWork(bool partialStack)
+        {
+            Open(64, true, 50, true, renewable: true);
+            AtRabbitGate();
+            var keeper = Supply.Buyer;
+            Meet(keeper);
+            var board = keeper.GetPart<MarketRequestPart>();
+            string request = board.RequestID, rabbit = Herd.YoungID;
+            Assert.NotNull(request);
+            int before = CommercialStock.Read(keeper, board.Goods).Uncommitted;
+            Assert.AreEqual(Supply.Target - 1, before);
+            var meat = scope.Factory.CreateEntity("DriedMeat");
+            meat.GetPart<StackerPart>().StackCount = partialStack ? 2 : 1;
+            Assert.True(player.GetPart<InventoryPart>().AddObject(meat));
+            using (MerchantStockService.BeginView(keeper))
+            {
+                if (partialStack)
+                {
+                    var deal = new BarterDeal(player, keeper);
+                    Assert.True(deal.SetGive(meat, 1));
+                    Assert.True(Barter.TryDeal(deal, out var reason), reason);
+                    Assert.AreEqual(1, BarterDeal.Units(meat));
+                }
+                else Assert.True(TradeSystem.SellToTrader(player, keeper, meat, out var error), error);
+                Assert.False(MerchantStockService.CounterAvailable(keeper));
+                StringAssert.Contains("third rabbit", MessageLog.GetLast());
+            }
+            Assert.AreEqual(before + 1, CommercialStock.Read(keeper, board.Goods).Uncommitted);
+            string receipt = MarketReceipts.Read(player).First();
+            StringAssert.Contains("You sell", receipt);
+            StringAssert.Contains("third rabbit", receipt);
+            Assert.AreEqual(request, board.RequestID);
+            Assert.IsNull(board.ProviderID);
+            Assert.IsNull(board.LastProviderID);
+            Assert.Zero(Supply.Sold);
+            clock.AdvanceClock(20);
+            Assert.Zero(Herd.Culled);
+            Assert.AreEqual(rabbit, Herd.YoungID);
+            Reload();
+            Assert.AreEqual(receipt, MarketReceipts.Read(player).First());
+        }
+
+        [TestCase("signed"), TestCase("culled"), TestCase("short"), TestCase("full"), TestCase("failed")]
+        public void SillMeatSaleOnlyCreditsAChangeItMade(string situation)
+        {
+            Open(64, true, 50, true, renewable: true);
+            AtRabbitGate();
+            if (situation == "culled") clock.AdvanceClock(10);
+            var keeper = Supply.Buyer;
+            Meet(keeper);
+            var board = keeper.GetPart<MarketRequestPart>();
+            if (situation == "short") Supply.Target++;
+            if (situation == "full") Supply.Target--;
+            if (situation == "failed") TradeSystem.SetDrams(keeper, 0);
+            if (situation == "signed") Assert.True(Respond(SupplyAction("accept")));
+            var meat = scope.Factory.CreateEntity("DriedMeat");
+            Assert.True(player.GetPart<InventoryPart>().AddObject(meat));
+            Assert.AreEqual(situation != "failed", TradeSystem.SellToTrader(player, keeper, meat));
+            var receipts = MarketReceipts.Read(player);
+            if (situation == "failed")
+            {
+                Assert.IsEmpty(receipts);
+                StringAssert.DoesNotContain("third rabbit", MessageLog.GetLast());
+                return;
+            }
+            StringAssert.DoesNotContain("third rabbit", receipts.First());
+            Assert.AreEqual(situation == "signed", receipts.First().Contains("Use Deliver"));
+            if (situation == "signed")
+            {
+                Assert.AreEqual(player.ID, board.ProviderID);
+                Assert.AreEqual(-1, board.Filled);
+                Assert.AreEqual(board.Price, WorkEscrowPart.Find(keeper, board.RequestID).Amount);
+            }
+        }
+
         [TestCase("gate"), TestCase("cull"), TestCase("broken"), TestCase("two"), TestCase("kit")]
         public void SillMeatCounterOffersOnlyTheDifferenceOneServingCanStillMake(string situation)
         {

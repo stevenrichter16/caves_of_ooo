@@ -165,7 +165,10 @@ namespace CavesOfOoo.Core
             && Workplace.SpatialZone == Market.SpatialZone
             && LocalExportPart.Find(Market, Export) is { Full: false } sale && sale.Maker == Worker;
 
-        internal bool NeedsInput()
+        internal bool NeedsInput() => NeedsInput(null);
+
+        // A sale receipt has already counted this same shelf under the trade view.
+        internal bool NeedsInput(int? saleCount)
         {
             // A consignment needs its actual paid input and room for the return lot.
             // Check again at the gate before spending a mature animal.
@@ -184,9 +187,10 @@ namespace CavesOfOoo.Core
                 m.Buyer == Market && m.Seller == Worker && m.Goods == Product);
             if (supply == null) return false;
             if (supply.Price == 0) return supply.HasBarterPayment();
-            return Workplace.GetPart<InventoryPart>()?.Objects.Count == 0
-                && CommercialStock.Read(Market, Product) is { Owner: { } shop, Uncommitted: var held }
-                && shop == Market && held < supply.Target;
+            if (Workplace.GetPart<InventoryPart>()?.Objects.Count != 0) return false;
+            if (saleCount.HasValue) return saleCount.Value < supply.Target;
+            var stock = CommercialStock.Read(Market, Product);
+            return stock.Owner == Market && stock.Uncommitted < supply.Target;
         }
 
         public int NextTick, Limit, Interval = WorldClock.DayLengthTicks;

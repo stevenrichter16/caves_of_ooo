@@ -359,6 +359,7 @@ namespace CavesOfOoo.Core
             int premiumUnits = command.PremiumUnits;
             bool shortage = PlaceDemandPart.Credit(trader, blueprint, premiumUnits);
             string receipt = $"You sell {soldName} for {price} dram{(price == 1 ? "" : "s")}.";
+            receipt += command.SaleNote?.Invoke();
             GuidedLesson.Accomplish(seller, GuidedLesson.Trade);
             MessageLog.Add(receipt);
             MarketReceipts.Remember(seller, trader, receipt, unitName, buying: false, units: soldUnits, drams: price);
@@ -384,6 +385,7 @@ namespace CavesOfOoo.Core
             private readonly Entity _trader, _item;
             internal int Price { get; private set; }
             internal int PremiumUnits { get; private set; }
+            internal Func<string> SaleNote { get; private set; }
             internal double Performance { get; private set; }
             public string Name => "SellToTrader";
             internal SellTransferCommand(Entity trader, Entity item)
@@ -422,6 +424,7 @@ namespace CavesOfOoo.Core
                 var traderInventory = _trader.GetPart<InventoryPart>();
                 var destination = InventoryTransferSnapshot.Capture(traderInventory, _item);
                 transaction.Do(apply: null, undo: destination.Restore);
+                SaleNote = _trader.GetPart<MarketRequestPart>()?.ObserveSale(context.Actor, _item, BarterDeal.Units(_item));
                 if (!destination.Apply(() => traderInventory.AddObject(_item)))
                     return InventoryCommandResult.Fail(InventoryCommandErrorCode.ExecutionFailed, "The trader cannot carry that much weight.");
 

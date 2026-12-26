@@ -426,7 +426,7 @@ namespace CavesOfOoo.Core
             bool shortage = PlaceDemandPart.Credit(deal.Trader, command.Supply);
 
             MerchantStockService.ForgetOffer(deal);
-            string receipt = Receipt(command);
+            string receipt = Receipt(command) + command.SaleNote?.Invoke();
             GuidedLesson.Accomplish(deal.Player, GuidedLesson.Trade);
             MessageLog.Add(receipt);
             MarketReceipts.Remember(deal.Player, deal.Trader, receipt, command.CashItemName,
@@ -485,6 +485,7 @@ namespace CavesOfOoo.Core
             internal TenderKind Tender { get; private set; }
             internal int GiveValue, TakeValue, DramsPaid, DramsReceived, Surplus;
             internal int PremiumUnits, CashUnits;
+            internal Func<string> SaleNote;
             internal string CashItemName;
             internal List<(string Blueprint, int Units)> Supply;
             internal string GivenNames = "", TakenNames = "", Reason;
@@ -547,6 +548,8 @@ namespace CavesOfOoo.Core
                     var line = given.Count == 1 ? given[0] : taken[0];
                     CashItemName = line.Item.GetDisplayName(includeStackCount: false);
                     CashUnits = line.Count;
+                    if (given.Count == 1 && net < 0)
+                        SaleNote = trader.GetPart<MarketRequestPart>()?.ObserveSale(player, line.Item, line.Count);
                 }
 
                 // Gives first, so what leaves the pack frees its weight for what arrives.

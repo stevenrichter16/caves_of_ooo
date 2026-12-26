@@ -130,6 +130,37 @@ namespace CavesOfOoo.Core
             => GatheringWouldFollow(market, preparing) is { } shift && !shift.NeedsInput()
                 && CommercialStock.Read(ParentEntity, Goods).Uncommitted >= market.Target;
 
+        // Read the shelf after trade vetoes and immediately before moving the goods.
+        // Only the successful sale calls the returned reader. No new bid, signature
+        // or claim about a future cull is recorded by an ordinary exchange.
+        internal Func<string> ObserveSale(Entity actor, Entity item, int units)
+        {
+            if (Goods != "DriedMeat" || item?.BlueprintName != Goods || Site != TradeFounding.Sill
+                || units <= 0 || actor?.HasTag("Player") != true || string.IsNullOrEmpty(actor.ID)
+                || actor.SpatialZone is not { } zone || zone.ZoneID != Site || TurnManager.World == null
+                || LocalMarket() is not { Price: > 0 } market) return null;
+            var buyer = ParentEntity;
+            int tick = WorldClock.CurrentTick, target = market.Target;
+            bool Here() => WorldClock.CurrentTick == tick && actor.SpatialZone == zone && buyer == ParentEntity
+                && For(market) && CommercialExchange.Beside(actor, buyer) && CommercialExchange.CanMeet(actor, buyer)
+                && WorldResourceActions.DisclosedGroundOccupant(buyer, zone, zone.GetEntityCell(buyer));
+            if (!Here()) return null;
+
+            string request = RequestID;
+            bool Signed() => request != null && RequestID == request && ProviderID == actor.ID
+                && Due == market.NextTick && tick < Due && WorkEscrowPart.Find(buyer, request)?.Amount == Price;
+            if (Signed())
+                return () => Here() && Signed() ? " “Your signed request is still open. Use Deliver for that one.”" : null;
+
+            if (CommercialStock.CountForSaleReceipt(buyer, Goods) is not int before
+                || before >= target || (long)before + units < target
+                || GatheringWouldFollow(market, false) is not { } shift || !shift.NeedsInput(before)) return null;
+            return () => Here() && market.Target == target && GatheringWouldFollow(market, false) == shift
+                && CommercialStock.CountForSaleReceipt(buyer, Goods) is int after && (long)before + units == after
+                && !shift.NeedsInput(after)
+                ? " “That fills the shelf. The curer can leave the third rabbit be.”" : null;
+        }
+
         GatheringShiftPart GatheringWouldFollow(MarketSupplyPart market, bool preparing)
         {
             var worker = market.Seller;
@@ -185,7 +216,7 @@ namespace CavesOfOoo.Core
             if (RequestID == null)
                 return Filled == Due && LastProviderID == actor.ID && !string.IsNullOrEmpty(LastItemID)
                     ? "Your dried meat’s in the book. One serving, paid in full. " + (ShelfSparesTheRabbit(market, false)
-                        ? "That makes up the count, so the third rabbit stays in the pen." : "Need anything for the road?") : null;
+                        ? "The shelf is full now, so the third rabbit stays in the pen." : "Need anything for the road?") : null;
             if (ProviderID == null ? !Choices(actor, zone).Any(choice => choice.Before())
                 : ProviderID != actor.ID || WorkEscrowPart.Find(ParentEntity, RequestID)?.Amount != Price) return null;
 

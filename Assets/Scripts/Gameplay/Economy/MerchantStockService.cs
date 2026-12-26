@@ -125,8 +125,7 @@ namespace CavesOfOoo.Core
         }
         internal static bool ManagesStaples(Entity merchant) => ProfileFor(merchant)?.Staples.Length > 0;
 
-        // A preview must neither create an activity nor prune pending player offers.
-        internal static bool CounterAvailable(Entity merchant)
+        internal static bool HasCounter(Entity merchant)
         {
             if (merchant == null || TradeSystem.TraderUnableToTrade(merchant, out _)
                 || merchant.SpatialZone is not { } zone || !zone.GetReadOnlyEntities().Contains(merchant)
@@ -134,10 +133,15 @@ namespace CavesOfOoo.Core
                 || merchant.GetPart<InventoryPart>()?.ParentEntity != merchant
                 || ChoirOffering.KeepsNoShop(merchant)) return false;
             var state = merchant.GetPart<MerchantStockPart>();
-            if (state != null && (ProfileFor(merchant) is not { } profile || !ValidState(state, merchant, profile))) return false;
-            return !Activities.TryGetValue(merchant, out var a)
+            return state == null || ProfileFor(merchant) is { } profile && ValidState(state, merchant, profile);
+        }
+
+        // A preview must neither create an activity nor prune pending player offers.
+        internal static bool CounterAvailable(Entity merchant)
+        {
+            return HasCounter(merchant) && (!Activities.TryGetValue(merchant, out var a)
                 || (!a.StockBusy && a.Trades == 0 && a.Views == 0
-                    && !a.Offers.Any(w => w.TryGetTarget(out var deal) && !deal.IsEmpty));
+                    && !a.Offers.Any(w => w.TryGetTarget(out var deal) && !deal.IsEmpty)));
         }
 
         internal static int RetailMinimum(Entity merchant, string blueprint)
