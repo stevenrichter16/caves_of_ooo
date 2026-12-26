@@ -1195,7 +1195,8 @@ namespace CavesOfOoo.Rendering
                         : $"The door is braced. Use C to remove the {name}.");
                     return;
                 }
-                else if (DestructionSystem.IsBreakable(blockedBy))
+                else if (DestructionSystem.IsBreakable(blockedBy)
+                    && !DestructionSystem.NeedsIntentionalBreak(blockedBy))
                 {
                     // A blocked travel step must not dismantle the camp the
                     // player is trying to use. Deliberate C-menu Break retains
@@ -1215,7 +1216,7 @@ namespace CavesOfOoo.Rendering
                     // splatters blood and alerts nearby NPCs. None of that
                     // should happen for a fence.
                     //
-                    // IsBreakable is the whole gate — it requires a
+                    // IsBreakable requires a
                     // DestructiblePart and refuses Indestructible ones, so
                     // walls and staircases without that Part fall through to
                     // the ordinary "you can't go there" outcome exactly as

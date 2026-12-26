@@ -94,6 +94,8 @@ namespace CavesOfOoo.Core
                 return "Strike once per turn. If it breaks, anything inside falls to the ground.";
             var warning = ParentEntity?.GetPart<HarvestablePart>()?.BreakHint(actor);
             if (warning != null) return warning;
+            if (DestructionSystem.NeedsIntentionalBreak(ParentEntity))
+                return "Strike the canvas. Each hit takes one turn.";
             if (ParentEntity?.HasTag("Wall") == true && ParentEntity.GetPart<PhysicsPart>()?.Solid == true
                 && !ParentEntity.HasPart<DoorPart>() && !HeldFixtureActions.IsPlayerHeld(ParentEntity))
                 return "Walk into the wall to strike it. Each hit takes one turn.";

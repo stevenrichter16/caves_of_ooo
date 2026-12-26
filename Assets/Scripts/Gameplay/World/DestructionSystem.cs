@@ -63,6 +63,19 @@ namespace CavesOfOoo.Core
             return part != null && !part.Indestructible;
         }
 
+        // A single walking input can tear straight through someone's home.
+        // Keep intentional Break, attacks, fire and ordinary bump-mining intact.
+        public static bool NeedsIntentionalBreak(Entity target)
+        {
+            if (target?.BlueprintName != "TentWall" || !IsBreakable(target)) return false;
+            var zone = target.SpatialZone;
+            var map = WorldLocationContext.For(zone)?.WorldMap;
+            if (map == null) return false;
+            var (x, y, z) = WorldMap.FromZoneID(zone.ZoneID);
+            return z == 0 && WorldMapAuthoring.InBounds(x, y)
+                && map.GetPOI(x, y)?.Type is POIType.Village or POIType.MerchantCamp;
+        }
+
         /// <summary>
         /// Deal structural damage. Destroys the object if this takes it to
         /// zero.

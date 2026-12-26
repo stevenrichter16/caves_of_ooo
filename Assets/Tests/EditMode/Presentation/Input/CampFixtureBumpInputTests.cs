@@ -332,6 +332,70 @@ namespace CavesOfOoo.Tests
             TestContext.WriteLine(string.Join(", ", checkedWalls));
         }
 
+        [TestCase("Overworld.7.8.0", Key.U, 1, -1)]
+        [TestCase("Overworld.8.16.0", Key.RightArrow, 1, 0)]
+        public void WalkingAlongTownCanvasCannotTearItButBreakStillWorks(string where, Key key, int dx, int dy)
+        {
+            var manager = OverworldZoneManager.CreateDetached(Factory, 64, true);
+            Zone.ZoneID = where;
+            manager.SetActiveZone(Zone);
+            var input = Input();
+            var wall = Place("TentWall", dx, dy);
+            var hp = wall.GetPart<DestructiblePart>();
+            int start = input.TurnManager.TickCount, health = hp.HP;
+            MessageLog.Clear();
+            for (int i = 0; i < 3; i++) Press(key, () => Tick(input));
+            Assert.AreEqual(health, hp.HP);
+            Assert.AreEqual(start, input.TurnManager.TickCount);
+            Assert.AreEqual((10, 10), Zone.GetEntityPosition(Player));
+            Assert.AreEqual(1, MessageLog.GetMessages().Count(s => s.Contains("tent wall") && s.Contains("Break")));
+
+            var menu = input.WorldActionMenuUI = Component<CavesOfOoo.Rendering.WorldActionMenuUI>();
+            input.EntityFactory = Factory;
+            Press(Key.C, () => Tick(input));
+            Press(key, () => Tick(input));
+            Assert.AreEqual("WorldActionMenuOpen", Mode(input));
+            for (int i = 0; i < 10 && menu.HighlightedAction.Command != DestructiblePart.BreakCommand; i++)
+                Press(Key.DownArrow, () => Tick(input));
+            Assert.AreEqual(DestructiblePart.BreakCommand, menu.HighlightedAction.Command);
+            StringAssert.DoesNotContain("Walk into", menu.HighlightedAction.Hint);
+            StringAssert.Contains("turn", menu.HighlightedAction.Hint);
+            Press(Key.Enter, () => Tick(input));
+            Assert.Less(hp.HP, health);
+            Assert.Greater(input.TurnManager.TickCount, start);
+        }
+
+        [Test]
+        public void UndisclosedTownCanvasDoesNotLeakItsNameOrTakeAnAutomaticHit()
+        {
+            var manager = OverworldZoneManager.CreateDetached(Factory, 64, true);
+            Zone.ZoneID = "Overworld.7.8.0";
+            manager.SetActiveZone(Zone);
+            var input = Input();
+            var hp = Place("TentWall", 1, 0).GetPart<DestructiblePart>();
+            Zone.GetCell(11, 10).IsVisible = false;
+            MessageLog.Clear();
+            Press(Key.RightArrow, () => Tick(input));
+            Assert.AreEqual(hp.MaxHP, hp.HP);
+            Assert.False(MessageLog.GetMessages().Any(s => s.Contains("tent wall") || s.Contains("Break")));
+        }
+
+        [TestCase("Overworld.7.8.1", "TentWall")]
+        [TestCase("Overworld.12.9.0", "TentWall")]
+        [TestCase("Overworld.7.8.0", "WoodenBarrel")]
+        [TestCase("Overworld.7.8.0", "StoneWall")]
+        public void WalkingStillStrikesOutsideTownCanvas(string where, string kind)
+        {
+            var manager = OverworldZoneManager.CreateDetached(Factory, 64, true);
+            Zone.ZoneID = where;
+            manager.SetActiveZone(Zone);
+            var input = Input();
+            var hp = Place(kind, 1, 0).GetPart<DestructiblePart>();
+            int health = hp.HP;
+            Press(Key.D, () => Tick(input));
+            Assert.Less(hp.HP, health);
+        }
+
         [Test]
         public void BreakExplainsMovementOnlyForBlockingWalls()
         {
