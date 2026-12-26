@@ -51,6 +51,10 @@ namespace CavesOfOoo.Tests
             // the rows on the items around it must not change because it is carried; and dropped it must provide no station of any kind it declares.
             var allowed = new[] { "SetDownFixture/SetDown", "Examine/Examine", "Open/OpenContainer", "Break/Break" };
             string Rows(Entity e) => string.Join(",", Actions(e).Select(a => a.Name + "/" + a.Command.Split('|')[0]).OrderBy(x => x, StringComparer.Ordinal));
+            // Doorways and walls need a visible target and clear routes around it.
+            for (int x = AX - 5; x <= AX + 5; x++)
+                for (int y = AY - 5; y <= AY + 5; y++)
+                    Zone.GetCell(x, y).IsVisible = Zone.GetCell(x, y).Explored = true;
             Assert.IsNotEmpty(PackableFixtureRegistry.All);
             foreach (var def in PackableFixtureRegistry.All.Where(d => d.Class == PackableFixtureDefinition.Carried))
             {
@@ -64,7 +68,19 @@ namespace CavesOfOoo.Tests
                     PlacementCheck.IntakeGround => new[] { PlacementCheck.ClassSpecific, PlacementCheck.IntakeOutOfSight },
                     _ => Array.Empty<string>()
                 };
-                var allowedHere = allowed.Concat(refusals.Select(code => "SetDownFixture/Disabled:" + code)).ToArray();
+                // GearMakingTests covers recycling the kit itself. A disabled material
+                // recovery hint is not work done at a station. Reject a usable row here.
+                foreach (var row in Actions(kit).Where(a => a.Name == "DismantleGear"))
+                {
+                    Assert.True(row.IsDisabled, def.Kind);
+                    Assert.AreEqual(PackRecipeCategory.Reclamation, row.RecipeCategory);
+                    Assert.False(Act(kit, "DismantleGear"), def.Kind);
+                    Assert.True(Pack.Objects.Contains(kit));
+                }
+                var allowedHere = allowed.Concat(refusals.Select(code => "SetDownFixture/Disabled:" + code))
+                    .Concat(new[] { "DismantleGear/Disabled:cutter-required", "DismantleGear/Disabled:forge-required" }).ToArray();
+                if (def.Structure && !def.Doorway)
+                    allowedHere = allowedHere.Append("BuildPanels/AimPanels").ToArray(); // sets down a run of matching panels
                 CollectionAssert.IsSubsetOf(pairs, allowedHere, def.Kind + " offers a work row while carried: guard it like the forge and still, or review and allow it here");
                 Assert.True(pairs.Contains("SetDownFixture/SetDown") || refusals.Any(code => pairs.Contains("SetDownFixture/Disabled:" + code)), def.Kind + " can still be set down (or says why not here, for a kit with its own ground)");
                 CollectionAssert.AreEqual(before, bait.Select(Rows).ToArray(), def.Kind + " carried must not change the rows on the items around it (a carried kit is no station)");

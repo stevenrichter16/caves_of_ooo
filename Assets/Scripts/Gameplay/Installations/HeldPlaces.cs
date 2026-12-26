@@ -55,6 +55,36 @@ namespace CavesOfOoo.Core
             return HeldPlaceZoneClass.WildSurface;
         }
 
+        internal static bool CampKit(string kind) => kind is CampKinds.Bedroll or CampKinds.Hearth
+            or CampKinds.Box or CampKinds.Awning or CampKinds.Bench or CampKinds.Chest;
+
+        // A traveller with camp gear can read the ground they are standing on.
+        // No survey of other tiles, zone generation, or promise of a usable cell.
+        public static string CampAreaLine(Entity player, Zone zone, Cell cell)
+        {
+            if (!WorldMap.IsWorldMapZoneID(zone?.ZoneID) || player == null || player.SpatialZone != zone
+                || cell == null || !cell.IsVisible || !cell.Explored || cell != zone.GetEntityCell(player)
+                || player.GetPart<InventoryPart>() is not InventoryPart pack || pack.ParentEntity != player
+                || !pack.Objects.Any(item => PackableFixturePart.IsInertKit(item)
+                    && CampKit(item.GetPart<PackableFixturePart>().Kind)
+                    && item.GetPart<PhysicsPart>()?.InInventory == player))
+                return null;
+
+            var world = WorldLocationContext.For(zone);
+            if (world?.WorldMap == null) return null;
+            foreach (var tile in cell.Objects)
+            {
+                var map = tile.GetPart<WorldMapCellPart>();
+                if (map == null || map.ParentEntity != tile || !WorldMapAuthoring.InBounds(map.WorldX, map.WorldY)) continue;
+                var (x, y) = WorldMap.WorldCellToZoneCell(map.WorldX, map.WorldY);
+                if (cell.X != x || cell.Y != y) return null;
+                string area = WorldMap.ToZoneID(map.WorldX, map.WorldY, 0);
+                return RefusalCode(Classify(world, area)) == null
+                    ? "Camp: seek a clear spot." : "Camp: no general camping.";
+            }
+            return null;
+        }
+
         /// <summary>The refusal code for a class, or null when the class admits placement.</summary>
         public static string RefusalCode(HeldPlaceZoneClass zoneClass)
         {

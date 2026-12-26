@@ -22,6 +22,56 @@ namespace CavesOfOoo.Tests
             for (int x = 0; x < WorldMap.Width; x++) for (int y = 0; y < WorldMap.Height; y++) yield return (x, y, WorldMap.ToZoneID(x, y, 0));
         }
 
+        [Test]
+        public void ACarriedBedrollShowsAreaPermissionOnlyOnTheOccupiedTravelTile()
+        {
+            var manager = Manager();
+            var map = manager.GetZone(WorldMap.WorldMapZoneID);
+            int cached = manager.CachedZones.Count;
+            var player = scope.Factory.CreateEntity("Player");
+            var pack = player.GetPart<InventoryPart>();
+            var roll = scope.Factory.CreateEntity("CampBedroll");
+            string[] Read(int wx, int wy)
+            {
+                var (x, y) = WorldMap.WorldCellToZoneCell(wx, wy);
+                map.GetCell(x, y).IsVisible = map.GetCell(x, y).Explored = true;
+                return LookQueryService.BuildSnapshot(player, map, x, y).DetailLines
+                    .Where(line => line.StartsWith("Camp:")).ToArray();
+            }
+            void Stand(int wx, int wy)
+            {
+                if (player.SpatialZone == map) map.RemoveEntity(player);
+                var (x, y) = WorldMap.WorldCellToZoneCell(wx, wy);
+                Assert.True(map.AddEntity(player, x, y));
+            }
+
+            Stand(11, 8);
+            Assert.IsEmpty(Read(11, 8));
+            Assert.True(pack.AddObject(roll));
+            Assert.That(Read(11, 8).SingleOrDefault(), Is.EqualTo("Camp: no general camping."));
+            Assert.IsEmpty(Read(11, 9), "Looking elsewhere must not survey hidden places");
+            foreach (var kind in new[] { HeldPlaceZoneClass.WildSurface, HeldPlaceZoneClass.FamilyOwned })
+            {
+                var target = Cells().First(c => HeldPlaceZones.Classify(manager, c.id) == kind);
+                Stand(target.x, target.y);
+                Assert.That(Read(target.x, target.y).SingleOrDefault(), Is.EqualTo("Camp: seek a clear spot."));
+                Assert.IsEmpty(Read(11, 8));
+            }
+            Assert.AreEqual(cached, manager.CachedZones.Count, "a map hint must not generate the destination");
+            Assert.True(pack.Objects.Contains(roll));
+        }
+
+        [Test]
+        public void BedrollSeparatesAreaRefusalsFromLocalObstacles()
+        {
+            var def = PackableFixtureRegistry.Get(CampKinds.Bedroll);
+            Assert.NotNull(def);
+            foreach (var code in new[] { PlacementCheck.ProtectedGround, PlacementCheck.PoiZone, PlacementCheck.Biome })
+                Assert.That(HeldFixtureActions.Reason(code, def), Does.Contain("area").And.Contain("world map"));
+            Assert.That(HeldFixtureActions.Reason(PlacementCheck.CellOccupied, def),
+                Does.Contain("nearby").And.Not.Contain("world map"));
+        }
+
         /// <summary>The body of <c>WaysitePlan.IsEligible</c> exactly as it was before the extraction.</summary>
         static bool LegacyIsEligible(OverworldZoneManager manager, string zoneId, HashSet<string> opening)
         {

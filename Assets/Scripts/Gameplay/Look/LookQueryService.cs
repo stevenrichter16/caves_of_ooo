@@ -340,6 +340,7 @@ namespace CavesOfOoo.Core
                 details.Add(subjectDetail);
             // Not a warning, so it comes after the vitals.
             if (string.IsNullOrEmpty(intent) && ActivityReadout.Line(primary, zone) is string activity) details.Add(activity);
+            if (HeldPlaceZones.CampAreaLine(player, zone, cell) is string camping) details.Add(camping);
             string road = RoadReadout.Inspect(player, primary, cell);
             if (road != null) details.Add(road);
 
