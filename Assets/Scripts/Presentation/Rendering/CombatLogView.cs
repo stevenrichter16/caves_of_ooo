@@ -529,6 +529,11 @@ namespace CavesOfOoo.Rendering
                             text = text.Substring(0, split); rank = 5; break;
                         }
                         if (losses > 0) continue;
+                        // A target-specific outcome already conveys contact.
+                        // Keep the raw hit in Inspect and in older hit-only saves.
+                        if (text == "Hit" && view.Spell.Length > 0 && i + 1 < facts.Count &&
+                            facts[i + 1].Subject == f.Subject &&
+                            facts[i + 1].Kind is CombatChange.Applied or CombatChange.Block) continue;
                         text += " " + f.Subject; rank = 6; break;
                     case CombatChange.Detail:
                         if (text.StartsWith("Lost ")) { text = Outcome(f.Subject, text, width); rank = 1; break; }

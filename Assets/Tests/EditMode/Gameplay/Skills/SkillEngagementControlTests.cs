@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using CavesOfOoo.Rendering;
 using CavesOfOoo.Core;
 using CavesOfOoo.Skills;
 using NUnit.Framework;
@@ -49,11 +51,17 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(0, actor.GetStatValue("SP"));
         }
 
-        private static (Entity caster, Entity target, Zone zone) CalmFixture()
+        private static (Entity caster, Entity target, Zone zone) CalmFixture(bool visible = false, int will = 10,
+            bool mind = true, bool peaceful = false)
         {
             var zone = new Zone("calm-engagement");
             var caster = Creature("caster"); caster.Tags["Player"] = "";
-            var target = Creature("target"); target.AddPart(new BrainPart());
+            var target = Creature("target");
+            if (mind) target.AddPart(new BrainPart());
+            if (peaceful) target.GetPart<BrainPart>().PushGoal(new NoFightGoal());
+            target.AddPart(new RenderPart { DisplayName = "lion" });
+            target.Statistics[Willpower.Attribute] = new Stat { Owner = target, Name = Willpower.Attribute, BaseValue = will, Max = 100 };
+            zone.GetCell(7, 5).IsVisible = zone.GetCell(7, 5).Explored = visible;
             zone.AddEntity(caster, 5, 5); zone.AddEntity(target, 7, 5);
             caster.GetPart<SkillsPart>().AddSkill(new Spellcraft_Calm());
             var command = GameEvent.New("CommandCalm");
@@ -64,9 +72,58 @@ namespace CavesOfOoo.Tests
             command.SetParameter("Range", 6);
             caster.FireEvent(command);
             Assert.IsTrue(command.Handled); command.Release();
-            Assert.IsTrue(target.GetPart<BrainPart>().HasGoal<NoFightGoal>());
+            if (mind) Assert.IsTrue(target.GetPart<BrainPart>().HasGoal<NoFightGoal>());
             Assert.AreEqual(100, target.GetStatValue("Hitpoints"));
             return (caster, target, zone);
+        }
+
+        static CombatFact[] Changes(CombatChange kind) => Enumerable.Range(0, CombatHistory.Count)
+            .SelectMany(i => CombatHistory.At(i).Facts).Where(fact => fact.Kind == kind).ToArray();
+
+        [Test] public void Calm_ShowsPeaceAndWhatBrokeItInCombat()
+        {
+            var f = CalmFixture(visible: true);
+            Assert.That(Changes(CombatChange.Applied).Single().Text, Does.StartWith("Pacified"));
+            var lines = CombatLogView.Summary(CombatHistory.At(0), 3, 26);
+            Assert.That(lines.Any(line => line.Text.Contains("Pacified")));
+            Assert.False(lines.Any(line => line.Text.StartsWith("Hit ")));
+            CombatSystem.ApplyDamage(f.target, new Damage(0), null, f.zone);
+            Assert.IsEmpty(Changes(CombatChange.Ended));
+            CombatSystem.ApplyDamage(f.target, new Damage(1), f.caster, f.zone);
+            Assert.AreEqual("Damage broke calm", Changes(CombatChange.Ended).Single().Text);
+            Assert.That(CombatHistory.At(CombatHistory.Count - 1).Facts.Any(fact => fact.Kind == CombatChange.Damage));
+        }
+
+        [TestCase(10, 50, "Calm wore off")]
+        [TestCase(20, 25, "Shook off calm")]
+        public void Calm_DurationAccountsForResistanceAndExpiresOnce(int will, int duration, string end)
+        {
+            var f = CalmFixture(visible: true, will: will);
+            var brain = f.target.GetPart<BrainPart>();
+            var peace = brain.GetGoalsSnapshot().OfType<NoFightGoal>().Single();
+            Assert.AreEqual(duration, peace.Duration);
+            Assert.AreEqual($"Pacified (up to {duration} turns)", Changes(CombatChange.Applied).Single().Text);
+            peace.Age = duration;
+            brain.RemoveGoal(peace);
+            Assert.AreEqual(end, Changes(CombatChange.Ended).Single().Text);
+        }
+
+        [TestCase(true, "Already at peace")]
+        [TestCase(false, "No mind to calm")]
+        public void Calm_ExplainsContactWithoutAChange(bool mind, string explanation)
+        {
+            var f = CalmFixture(visible: true, mind: mind, peaceful: mind);
+            Assert.IsEmpty(Changes(CombatChange.Applied));
+            Assert.AreEqual(explanation, Changes(CombatChange.Block).Single().Text);
+            if (mind) Assert.False(f.target.GetPart<BrainPart>().GetGoalsSnapshot().OfType<NoFightGoal>().Single().BreakOnDamage);
+        }
+
+        [Test] public void Calm_DoesNotReportUnseenTargetsOrDistantRecovery()
+        {
+            var f = CalmFixture();
+            CombatSystem.ApplyDamage(f.target, new Damage(1), null, f.zone);
+            Assert.IsEmpty(Changes(CombatChange.Applied));
+            Assert.IsEmpty(Changes(CombatChange.Ended));
         }
 
         [TestCase(true)] [TestCase(false)]

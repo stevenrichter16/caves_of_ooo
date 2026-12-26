@@ -62,6 +62,12 @@ namespace CavesOfOoo.Core
             if (!BreakOnDamage || !Finished() || ParentEntity == null || ParentEntity.GetStatValue("Hitpoints", 0) <= 0) return;
             bool shookOff = Willpower.Percent(ParentEntity) > 0;
             MessageLog.AddObserved(ParentEntity, ParentEntity.GetDisplayName() + (shookOff ? " shakes off the calm." : "'s calm wears off."));
+            if (CombatHistory.Seen(ParentEntity))
+            {
+                string who = CombatHistory.Name(ParentEntity);
+                using var end = CombatHistory.Begin(who + "  /  Recovery", ParentEntity);
+                CombatHistory.Add(CombatChange.Ended, shookOff ? "Shook off calm" : "Calm wore off", who);
+            }
             if (shookOff) Willpower.Show(ParentEntity);
         }
 

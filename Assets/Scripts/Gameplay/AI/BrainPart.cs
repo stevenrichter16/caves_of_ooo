@@ -549,8 +549,10 @@ namespace CavesOfOoo.Core
                     broken = true;
                 }
             }
-            if (broken)
-                MessageLog.AddObserved(ParentEntity, ParentEntity.GetDisplayName() + "'s calm breaks under the pain.");
+            if (!broken) return;
+            MessageLog.AddObserved(ParentEntity, ParentEntity.GetDisplayName() + "'s calm breaks under the pain.");
+            if (ParentEntity.GetStatValue("Hitpoints") > 0 && CombatHistory.Seen(ParentEntity))
+                CombatHistory.Add(CombatChange.Ended, "Damage broke calm", CombatHistory.Name(ParentEntity));
         }
 
         /// <summary>Clear all goals from the stack.</summary>

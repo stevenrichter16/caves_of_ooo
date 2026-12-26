@@ -40,7 +40,9 @@ namespace CavesOfOoo.Skills
 
         protected override void ReportContact(Entity actor, Entity target)
         {
-            if (actor.HasTag("Player") && !target.HasPart<BrainPart>())
+            if (target.HasPart<BrainPart>()) return;
+            CombatHistory.Add(CombatChange.Block, "No mind to calm", CombatHistory.Name(target));
+            if (actor.HasTag("Player"))
                 MessageLog.AddObserved(target, "Calm stops at the " + target.GetDisplayName() + ".");
         }
 
@@ -57,12 +59,17 @@ namespace CavesOfOoo.Skills
 
             if (brain.HasGoal<NoFightGoal>())
             {
+                if (CombatHistory.Seen(target))
+                    CombatHistory.Add(CombatChange.Block, "Already at peace", CombatHistory.Name(target));
                 SpellFxCapture.RecordEffect(zone, target, "Pacified", applied: false);
                 MessageLog.AddObserved(target, target.GetDisplayName() + " is already at peace.");
                 return;
             }
 
-            brain.PushGoal(new NoFightGoal(Willpower.Resist(target, Name, CALM_DURATION, ParentEntity), wander: false) { BreakOnDamage = true });
+            int duration = Willpower.Resist(target, Name, CALM_DURATION, ParentEntity);
+            brain.PushGoal(new NoFightGoal(duration, wander: false) { BreakOnDamage = true });
+            if (CombatHistory.Seen(target))
+                CombatHistory.Add(CombatChange.Applied, $"Pacified (up to {duration} turns)", CombatHistory.Name(target));
             SpellFxCapture.RecordEffect(zone, target, "Pacified", applied: true);
             MessageLog.AddObserved(target, target.GetDisplayName() + " becomes peaceful.");
         }
