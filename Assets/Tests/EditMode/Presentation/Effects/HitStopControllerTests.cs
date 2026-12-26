@@ -141,6 +141,17 @@ namespace CavesOfOoo.Tests
             Assert.Zero(_controller.TestOnly_RemainingSeconds);
         }
 
+        [Test] public void ACompletedImpactOnlyPaysTheDelayForTheCommandThatPrecededIt()
+        {
+            float t = Time.time;
+            _controller.TestOnly_BeginFreeze(250);
+            Assert.False(_controller.SpansImpact(t, .12f, t + .01f));
+            _controller.TestOnly_AdvanceRealtime(.26f);
+            Assert.True(_controller.SpansImpact(t, .12f, t + .01f));
+            Assert.False(_controller.SpansImpact(t, .40f, t + .01f));
+            Assert.False(_controller.SpansImpact(t + .01f, .12f, t + .02f));
+        }
+
         [Test] public void NewerHitMeasuresItsOwnDurationFromNow()
         {
             _controller.TestOnly_BeginFreeze(250f);

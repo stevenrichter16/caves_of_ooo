@@ -64,6 +64,44 @@ namespace CavesOfOoo.Tests
         void Elapsed(int ms) => Set(input, "_lastMoveTime", Time.time - ms / 1000f);
         void Tap(Key key, int ms = 250) => Press(key, () => { Elapsed(ms); Tick(input); });
 
+        [TestCase(Key.RightArrow)]
+        [TestCase(Key.Period)]
+        public void AfterAHeavyImpactAFreshPressWorksOnceButAnExistingHoldDoesNotAdvance(Key key)
+        {
+            float scale = Time.timeScale;
+            var impact = Component<CavesOfOoo.Presentation.Effects.HitStopController>();
+            Call(impact, "Awake");
+            try
+            {
+                Time.timeScale = 1f;
+                impact.TestOnly_BeginFreeze(250f);
+                impact.TestOnly_AdvanceRealtime(.26f);
+                // Edit mode has no frame clock. Simulate the first 20 ms back.
+                Set(impact, "_impactTime", Time.time - .02f);
+                Elapsed(20);
+                Set(input, "_lastWaitTime", Time.time - .02f);
+                var before = StateNow();
+                Keys(key);
+                AssertHeld(key);
+                Tick(input);
+                Assert.AreEqual(before, StateNow());
+                Keys(key, Key.LeftCtrl);
+                Tick(input);
+                Assert.AreEqual(before, StateNow(), "a modifier cannot repeat a held step");
+                Press(key, () => Tick(input));
+                var after = StateNow();
+                Assert.Greater(after.Item1, before.Item1);
+                Assert.AreEqual(key == Key.RightArrow ? (11, 10) : (10, 10), after.Item3);
+                Press(key, () => Tick(input));
+                Assert.AreEqual(after, StateNow(), "the same impact cannot pay twice");
+            }
+            finally
+            {
+                Call(impact, "OnDestroy");
+                Time.timeScale = scale;
+            }
+        }
+
         [Test, Combinatorial]
         public void FastInteractionUsesEachNewKeyOnce(
             [Values(Key.D, Key.RightArrow, Key.L, Key.B, Key.Period, Key.Numpad5)] Key key,

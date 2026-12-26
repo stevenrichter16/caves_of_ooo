@@ -40,7 +40,8 @@ namespace CavesOfOoo.Presentation.Effects
         public static HitStopController Instance { get; private set; }
 
         private bool _frozen;
-        private double _until, _sample;
+        private double _until, _sample, _startedAt;
+        private float _impactTime, _lastPause;
         private float _baseTimeScale = 1f;
 
         private void Awake()
@@ -95,6 +96,8 @@ namespace CavesOfOoo.Presentation.Effects
             {
                 if (Time.timeScale <= 0f) return;
                 _baseTimeScale = Time.timeScale;
+                _startedAt = now;
+                _impactTime = Time.time;
                 _frozen = true;
                 Time.timeScale = 0f;
             }
@@ -119,10 +122,20 @@ namespace CavesOfOoo.Presentation.Effects
         private void Release()
         {
             if (!_frozen) return;
+            _lastPause = (float)(_sample - _startedAt);
             _frozen = false;
             _until = 0;
             if (Time.timeScale == 0f) Time.timeScale = _baseTimeScale;
         }
+
+        // The repeat clock is scaled. Once play resumes, a completed impact
+        // already paid part or all of a manual command's repeat delay. The
+        // first new input has a later stamp and cannot claim that time again.
+        internal static bool ImpactCoversDelay(float last, float delay)
+            => Instance != null && Instance.SpansImpact(last, delay, Time.time);
+
+        internal bool SpansImpact(float last, float delay, float now)
+            => !_frozen && last <= _impactTime && now > _impactTime && now - last + _lastPause >= delay;
 
         // The edit-mode fixture drives the same clock without a frame loop.
         public void TestOnly_BeginFreeze(float durationMs) => Begin(durationMs, _sample);

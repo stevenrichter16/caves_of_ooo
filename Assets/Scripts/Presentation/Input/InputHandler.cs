@@ -6,6 +6,7 @@ using CavesOfOoo.Core.Inventory.Commands;
 using CavesOfOoo.Data;
 using CavesOfOoo.Diagnostics;
 using CavesOfOoo.Skills;
+using CavesOfOoo.Presentation.Effects;
 using UnityEngine;
 
 namespace CavesOfOoo.Rendering
@@ -509,7 +510,11 @@ namespace CavesOfOoo.Rendering
             if (_inputState == InputState.Normal)
                 return _stairPath == null && _controllerTravel == ControllerTravelMode.None
                     && (InputHelper.GetKeyboardKeyDown(KeyCode.C) || InputHelper.GetKeyboardKeyDown(KeyCode.Q)
-                        || InputHelper.GetKeyboardKeyDown(KeyCode.L));
+                        || InputHelper.GetKeyboardKeyDown(KeyCode.L)
+                        // Count the completed impact pause for a fresh press.
+                        // Held keys, menus and automatic routes keep their cadence.
+                        || (HitStopController.ImpactCoversDelay(_lastMoveTime, MoveRepeatDelay)
+                            && InputHelper.KeyboardPressedThisFrame()));
 
             return (_inputState is InputState.AwaitingTalkDirection or InputState.WorldActionMenuOpen or InputState.QuestLogOpen)
                 && InputHelper.KeyboardPressedThisFrame();
@@ -776,7 +781,9 @@ namespace CavesOfOoo.Rendering
                 if (!waitShiftHeld
                     && ((InputHelper.GetKey(KeyCode.Period) && !_heldInteractionKeys.Contains(KeyCode.Period))
                         || (InputHelper.GetKey(KeyCode.Keypad5) && !_heldInteractionKeys.Contains(KeyCode.Keypad5)))
-                    && Time.time - _lastWaitTime >= WaitHoldDelay)
+                    && (Time.time - _lastWaitTime >= WaitHoldDelay
+                        || (HitStopController.ImpactCoversDelay(_lastWaitTime, WaitHoldDelay)
+                            && (InputHelper.GetKeyboardKeyDown(KeyCode.Period) || InputHelper.GetKeyboardKeyDown(KeyCode.Keypad5)))))
                 {
                     WaitOneTurn();
                     _lastWaitTime = Time.time;
@@ -1050,9 +1057,11 @@ namespace CavesOfOoo.Rendering
 
             int dx = 0, dy = 0;
 
-            // Check movement keys
-            if (repeatPending) return;
-            if (GetMoveInput(out dx, out dy))
+            // A post-impact tap may step immediately. A different fresh key
+            // must not drag a still-held direction through the repeat guard.
+            if (repeatPending && !HitStopController.ImpactCoversDelay(_lastMoveTime, MoveRepeatDelay)) return;
+            if (repeatPending ? GetKeyboardMoveInput(out dx, out dy, _heldInteractionKeys, pressedOnly: true)
+                              : GetMoveInput(out dx, out dy))
             {
                 ExecuteMovementStep(dx, dy);
 
@@ -4891,9 +4900,10 @@ namespace CavesOfOoo.Rendering
             => InputHelper.GetKeyboardKey(KeyCode.Period) || InputHelper.GetKeyboardKey(KeyCode.Keypad5)
                 || GetKeyboardMoveInput(out _, out _);
 
-        private static bool GetKeyboardMoveInput(out int dx, out int dy, List<KeyCode> ignored = null)
+        private static bool GetKeyboardMoveInput(out int dx, out int dy, List<KeyCode> ignored = null, bool pressedOnly = false)
         {
-            bool Held(KeyCode key) => InputHelper.GetKeyboardKey(key) && (ignored == null || !ignored.Contains(key));
+            bool Held(KeyCode key) => (pressedOnly ? InputHelper.GetKeyboardKeyDown(key) : InputHelper.GetKeyboardKey(key))
+                && (ignored == null || !ignored.Contains(key));
             dx = 0;
             dy = 0;
 
