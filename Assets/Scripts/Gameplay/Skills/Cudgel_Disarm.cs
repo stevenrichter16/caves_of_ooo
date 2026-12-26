@@ -117,6 +117,7 @@ namespace CavesOfOoo.Skills
                 return false;
             }
 
+            CombatHistory.MeleeContact(actor, target, result: "Weapon knocked to the ground");
             var disarmed = GameEvent.New("WeaponDisarmed");
             disarmed.SetParameter("Weapon", (object)weaponEntity);
             target.FireEventAndRelease(disarmed);

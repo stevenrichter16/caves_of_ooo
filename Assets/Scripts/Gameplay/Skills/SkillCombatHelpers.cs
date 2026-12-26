@@ -290,6 +290,7 @@ namespace CavesOfOoo.Skills
             if (target == null) return false;
 
             int cleaveDamage = System.Math.Max(1, actualDamage / 2);
+            CombatHistory.MeleeContact(attacker, target, "Secondary hit", "Cleave");
             CombatSystem.ApplyDamage(target, cleaveDamage, attacker, zone);
             return true;
         }

@@ -50,9 +50,10 @@ namespace CavesOfOoo.Tests
         [Test]
         public void FlurryCountsDistinctStrikesAndNamesTheTargetOfAMiss()
         {
-            using (CombatHistory.Begin("Your Flurry"))
+            using (var cast = CombatHistory.Begin("Your Flurry"))
             {
-                CombatHistory.Add(CombatChange.Strike, "Hit", "Flurry");
+                cast.Power = "ShortBlades_Flurry";
+                CombatHistory.Add(CombatChange.Strike, "Hit    You -> viper", "Flurry");
                 CombatHistory.Add(CombatChange.Damage, "", "viper", 5, 1);
                 for (int n = 0; n < 2; n++)
                 {
@@ -61,20 +62,22 @@ namespace CavesOfOoo.Tests
                 }
             }
             var lines = CombatLogView.Summary(CombatHistory.At(0), 3, 26);
-            Assert.That(lines[0].Text, Does.StartWith("viper").And.Contain("-4 HP"));
-            Assert.AreEqual("You miss viper x2", lines[1].Text);
-            using (CombatHistory.Begin("Your Flurry"))
+            Assert.AreEqual("Flurry", lines[0].Text);
+            Assert.That(lines[1].Text, Does.StartWith("viper").And.Contain("-4 HP"));
+            Assert.AreEqual("You miss viper x2", lines[2].Text);
+            using (var cast = CombatHistory.Begin("Your Flurry"))
             {
+                cast.Power = "ShortBlades_Flurry";
                 for (int hp = 3; hp > 0; hp--)
                 {
-                    CombatHistory.Add(CombatChange.Strike, "Hit", "Flurry");
+                    CombatHistory.Add(CombatChange.Strike, "Hit    You -> marlback scrabbler", "Flurry");
                     CombatHistory.Add(CombatChange.Damage, "", "marlback scrabbler", hp, hp - 1);
                 }
                 CombatHistory.Add(CombatChange.Death, "You", "marlback scrabbler");
             }
             var next = CombatHistory.At(1);
             lines = CombatLogView.Summary(next, 3, 26);
-            Assert.AreEqual("3 hits", lines[0].Text);
+            Assert.AreEqual("Flurry (3 hits)", lines[0].Text);
             Assert.That(lines[1].Text, Does.EndWith("-3 HP"));
             Assert.That(lines[2].Text, Does.EndWith("died"));
             Assert.AreEqual("Killed by you", CombatLogView.Detail(next.Facts.Last()));

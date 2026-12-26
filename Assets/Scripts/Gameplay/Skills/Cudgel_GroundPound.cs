@@ -108,6 +108,7 @@ namespace CavesOfOoo.Skills
                 // Docs/COMBAT-AUDIT-BUGFIX-PLAN-2026-07.md SM8/B2 -- routes
                 // through the on-hit dispatch chain instead of the raw
                 // ApplyDamage(int) overload, which skipped it entirely.
+                CombatHistory.MeleeContact(actor, target, result: "Hit");
                 SkillCombatHelpers.DealGuaranteedHitDamage(
                     actor, target, weapon, dmg, ctx.Zone, ctx.Rng, impact: "Ground Pound");
 

@@ -96,6 +96,7 @@ namespace CavesOfOoo.Skills
 
             // Push target up to SLAM_DISTANCE cells in slamDir.
             // Stop early if blocked by solid terrain or another creature.
+            CombatHistory.MeleeContact(actor, target, result: "Push attempted");
             int cellsPushed = 0;
             int wallHits = 0;
             Entity collisionOwner = null;

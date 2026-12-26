@@ -78,7 +78,7 @@ namespace CavesOfOoo.Rendering
                         DrawChar(x, row, CP437TilesetGenerator.BoxVertical, LGold);
                     }
                 }
-                string heading = CombatLogView.Heading(entry);
+                string heading = CombatLogView.Heading(entry, compact: true);
                 int line = y - 1;
                 int inset = 2;
                 var icon = CombatLogView.Icon(entry);

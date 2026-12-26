@@ -84,7 +84,7 @@ namespace CavesOfOoo.Rendering
                 combatPage = 0;
             }
             combatPage = Mathf.Clamp(combatPage, 0, PageCount - 1);
-            string title = entry?.Title ?? "No combat yet";
+            string title = entry == null ? "No combat yet" : CombatLogView.Heading(entry);
             int newer = CombatLogView.Newer;
             string age = newer > 0 ? newer + " newer" : "Latest";
             string location = entry != null && entry.Location.Length > 0 ? "At " + entry.Location : "";
@@ -120,8 +120,10 @@ namespace CavesOfOoo.Rendering
                     bool linked = row.Source.Length > 0;
                     int changeWidth = !linked ? 571 : fact.Kind is CombatChange.Healing or CombatChange.Damage or CombatChange.Death ? 364 : 221;
                     bool outcome = fact.Kind is CombatChange.Damage or CombatChange.Death or CombatChange.Healing;
-                    bool repeat = !outcome && i > FirstFact && rows[i - 1].Fact.Subject == fact.Subject;
-                    if (!repeat) card.Label(new Rect(54, y, 202, 31), fact.Subject, LInk, 18, fit: true);
+                    bool repeat = !outcome && i > FirstFact && rows[i - 1].Fact.Subject == fact.Subject &&
+                        rows[i - 1].IsSkill == row.IsSkill;
+                    if (!repeat) card.Label(new Rect(54, y, 202, 31), fact.Subject,
+                        row.IsSkill ? CombatLogView.SkillInk : LInk, 18, bold: row.IsSkill, fit: true);
                     card.Label(new Rect(264, y, changeWidth, 31), CombatLogView.Detail(fact),
                         CombatLogView.ColorFor(fact.Kind), 19, bold: outcome, fit: true);
                     if (linked) card.Label(new Rect(269 + changeWidth, y, 566 - changeWidth, 31), row.Source, LMuted, 17, TextAnchor.MiddleRight, fit: true);
@@ -160,7 +162,8 @@ namespace CavesOfOoo.Rendering
                 {
                     var row = rows[i];
                     var fact = row.Fact;
-                    Text(2, 20 + (i - FirstFact) * 2, fact.Subject + "   " + row.Source, LMuted);
+                    Text(2, 20 + (i - FirstFact) * 2, fact.Subject + "   " + row.Source,
+                        row.IsSkill ? CombatLogView.SkillInk : LInk);
                     Text(4, 21 + (i - FirstFact) * 2, CombatLogView.Detail(fact), CombatLogView.ColorFor(fact.Kind));
                 }
             Text(2, 31, "Older   Newer   < Page  Page >  Latest  World   Close", LInk);

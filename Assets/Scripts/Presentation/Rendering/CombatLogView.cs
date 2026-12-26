@@ -8,7 +8,7 @@ namespace CavesOfOoo.Rendering
 {
     /// <summary>Shared cursor for the live sidebar and both history renderers.
     /// Indices are absolute. Only the unpinned live view follows arriving events.</summary>
-    internal static class CombatLogView
+    internal static partial class CombatLogView
     {
         static int session = -1, selected = -1, start, revision;
         static bool? chosen;
@@ -111,7 +111,8 @@ namespace CavesOfOoo.Rendering
         {
             public readonly CombatFact Fact;
             public readonly string Source;
-            public Row(CombatFact fact, string source) { Fact = fact; Source = source; }
+            public readonly bool IsSkill;
+            public Row(CombatFact fact, string source, bool skill = false) { Fact = fact; Source = source; IsSkill = skill; }
         }
 
         // Older saves included the attacker's equipment slot. Only strip
@@ -156,10 +157,18 @@ namespace CavesOfOoo.Rendering
             rows.Clear();
             if (entry == null) return "";
             string cost = "";
-            var facts = entry.Facts;
+            var view = View(entry);
+            var facts = view.Facts;
             for (int i = 0; i < facts.Count; i++)
             {
-                var fact = DisplayFact(facts[i]);
+                var fact = facts[i];
+                bool skill = view.SkillAt(i);
+                if (fact.Kind == CombatChange.Counter && i + 1 < facts.Count && view.SkillAt(i + 1))
+                {
+                    string reply = RecordedPair(facts[i + 1], CombatHistory.Capital(fact.Subject));
+                    if (reply != null)
+                        fact = new CombatFact(fact.Kind, "Counterattack", reply, 0, 0, 0);
+                }
                 if (fact.Kind == CombatChange.Cost && fact.Subject.Length == 0 &&
                     cost.Length + fact.Text.Length <= 48 && facts.Count > 1)
                 {
@@ -189,7 +198,7 @@ namespace CavesOfOoo.Rendering
                 else if (fact.Kind == CombatChange.Miss && i + 1 < facts.Count &&
                     facts[i + 1].Kind == CombatChange.Accuracy)
                     source = facts[++i].Text;
-                rows.Add(new Row(fact, source));
+                rows.Add(new Row(fact, source, skill));
             }
             if (rows.Count != 0) return cost;
             foreach (var fact in facts) rows.Add(new Row(fact, ""));
@@ -223,16 +232,19 @@ namespace CavesOfOoo.Rendering
             _ => HudHotbarPresentation.IconFor(entry.Power)
         };
 
-        internal static string Heading(CombatInteraction entry) => entry.Title.Replace("Your Rite of the ", "Your ");
-
         // The first history format wrote record numbers into these two
         // captions. Keep the original save intact and show the witnessed action.
         static string Source(CombatFact fact)
         {
             string from = "From #" + fact.Origin + "    ";
             string changed = "Changed by #" + fact.Origin + "    ";
-            if (fact.Text.StartsWith(from, StringComparison.Ordinal)) return "Source    " + fact.Text.Substring(from.Length);
-            if (fact.Text.StartsWith(changed, StringComparison.Ordinal)) return "Changed by    " + fact.Text.Substring(changed.Length);
+            if (fact.Text.StartsWith(from, StringComparison.Ordinal)) return "Source    " + AttackTitle(fact.Text.Substring(from.Length));
+            if (fact.Text.StartsWith(changed, StringComparison.Ordinal)) return "Changed by    " + AttackTitle(fact.Text.Substring(changed.Length));
+            if (fact.Text.StartsWith("Source    ") || fact.Text.StartsWith("Changed by    "))
+            {
+                int split = fact.Text.IndexOf("    ", StringComparison.Ordinal) + 4;
+                return fact.Text.Substring(0, split) + AttackTitle(fact.Text.Substring(split));
+            }
             return fact.Text;
         }
 
@@ -286,7 +298,7 @@ namespace CavesOfOoo.Rendering
                 CombatChange.Strike => StrikeText(fact),
                 CombatChange.Detail when fact.Origin > 0 => Source(fact),
                 CombatChange.Applied => StatusText(fact.Text),
-                CombatChange.Counter => "Counterattack   /   " + fact.Text,
+                CombatChange.Counter => fact.Text.Contains(Arrow) ? fact.Text : "Counterattack   /   " + fact.Text,
                 CombatChange.Cost => Cost(fact.Text),
                 CombatChange.Spent => fact.Text + " consumed",
                 CombatChange.LostTurn => "Unable to act while " + fact.Text,
@@ -337,13 +349,19 @@ namespace CavesOfOoo.Rendering
             var lines = new List<Line>();
             var spent = new List<string>();
             int damage = 0, losses = 0, strikes = 0;
-            string victim = null;
-            bool several = false, counter = false;
-            foreach (var f in entry.Facts)
+            string victim = null, firstWeapon = null;
+            bool several = false, counter = false, mixed = false;
+            var view = View(entry);
+            var facts = view.Facts;
+            foreach (var f in facts)
             {
                 if (f.Kind == CombatChange.Spent && !spent.Contains(f.Text)) spent.Add(f.Text);
                 if (f.Kind == CombatChange.Counter) counter = true;
-                if (f.Kind == CombatChange.Strike) strikes++;
+                if (f.Kind == CombatChange.Strike)
+                {
+                    if (strikes++ == 0) firstWeapon = f.Subject;
+                    else if (f.Subject != firstWeapon) mixed = true;
+                }
                 if (f.Kind != CombatChange.Damage) continue;
                 damage += f.Before - f.After;
                 if (losses++ == 0) victim = f.Subject;
@@ -361,10 +379,25 @@ namespace CavesOfOoo.Rendering
             }
 
             bool spentShown = false, damageShown = false;
-            var facts = entry.Facts;
+            string lastMethod = null;
+            bool lastWasSkill = false;
             for (int i = 0; i < facts.Count; i++)
             {
-                var f = DisplayFact(facts[i]);
+                var f = facts[i];
+                // Reserve one line for the method, even on a miss or when
+                // several rolls share one skill. Leave a lone line for impact.
+                bool skill = view.SkillAt(i);
+                bool reply = i > 0 && facts[i - 1].Kind == CombatChange.Counter;
+                if ((IsSwing(f) || skill) && !reply && f.Subject.Length != 0 &&
+                    (f.Subject != lastMethod || skill != lastWasSkill))
+                {
+                    // Extra swings still appear in full, but cannot displace
+                    // the victim's HP loss or a death in a three-line summary.
+                    int priority = skill ? (budget > 1 && lastMethod == null ? -1 : 2) : 5;
+                    Include(f.Subject, skill ? SkillInk : LInk, priority);
+                    lastMethod = f.Subject;
+                    lastWasSkill = skill;
+                }
                 string text = f.Text;
                 int rank;
                 switch (f.Kind)
@@ -381,6 +414,12 @@ namespace CavesOfOoo.Rendering
                         {
                             string count = strikes + " hits";
                             if (text.Length + count.Length + 3 <= width) text += " (" + count + ")";
+                            else if (!mixed && lines.Count > 0 && lines[0].Text == firstWeapon &&
+                                firstWeapon.Length + count.Length + 3 <= width)
+                            {
+                                var method = lines[0];
+                                lines[0] = new Line(method.Text + " (" + count + ")", method.Ink, method.Priority);
+                            }
                             else Include(count, LInk, 2);
                         }
                         string delta = "  " + f.Before + "->" + f.After;
@@ -392,15 +431,15 @@ namespace CavesOfOoo.Rendering
                         spentShown = true; text = string.Join(" + ", spent) + " spent"; rank = 2; break;
                     case CombatChange.Miss:
                         if (text.StartsWith("Dissipated")) { rank = 2; break; }
-                        string weapon = f.Subject;
                         if (text == "Missed") text = "Missed " + f.Subject;
-                        else if (text.Length > width) text = "Miss" + (weapon.Length > 0 ? "  " + weapon : "");
+                        else if (text.Length > width) text = "Miss";
                         // Each missed strike may have its own accuracy roll.
                         int misses = 1;
                         for (int n = i + 1; n < facts.Count; n++)
                         {
                             if (facts[n].Kind == CombatChange.Accuracy) continue;
-                            if (facts[n].Kind != CombatChange.Miss || facts[n].Text != f.Text) break;
+                            if (facts[n].Kind != CombatChange.Miss || facts[n].Text != f.Text ||
+                                facts[n].Subject != f.Subject || view.SkillAt(n) != skill) break;
                             i = n;
                             misses++;
                         }
@@ -421,7 +460,12 @@ namespace CavesOfOoo.Rendering
                         rank = 4; break;
                     case CombatChange.LostTurn: rank = 0; break;
                     case CombatChange.Counter:
-                        text = f.Subject == "You" ? "You counter (" + f.Text + ")" : Outcome(f.Subject, "counters", width);
+                        text = f.Subject == "You" ? "You counter" : Outcome(f.Subject, "counters", width);
+                        if (f.Text != "Counterattack")
+                        {
+                            Include(Short(text, width - f.Text.Length - 3) + " (" + f.Text + ")", SkillInk, 1);
+                            continue;
+                        }
                         rank = 1; break;
                     case CombatChange.Healing:
                         text = Outcome(f.Subject, f.After == f.Before ? "no HP gained" : "+" + (f.After - f.Before) + " HP", width);
@@ -440,10 +484,16 @@ namespace CavesOfOoo.Rendering
                     case CombatChange.Strike:
                         if (counter) continue;
                         if (f.Text.StartsWith("Critical")) { text = "Critical hit"; rank = 2; break; }
-                        if (losses > 1 || losses > 0 && (f.Subject.Length == 0 || entry.Title == "Your " + f.Subject)) continue;
-                        text = f.Subject.Length == 0 ? "Hit" : f.Subject;
+                        if (losses > 0 || f.Subject.Length > 0) continue;
+                        text = "Hit";
                         rank = 5; break;
                     case CombatChange.Contact:
+                        if (skill)
+                        {
+                            int split = text.IndexOf("    ", StringComparison.Ordinal);
+                            if (split <= 0 || losses > 0) continue;
+                            text = text.Substring(0, split); rank = 5; break;
+                        }
                         if (losses > 0) continue;
                         text += " " + f.Subject; rank = 6; break;
                     case CombatChange.Detail:

@@ -89,7 +89,11 @@ namespace CavesOfOoo.Skills
             var effect = new ShatterArmorEffect(REND_DURATION) { StackCount = REND_STACKS };
             // There is no separate hit or movement to pay for. An accepted
             // duration increase still counts, including at the protection floor.
-            if (target.ApplyEffect(effect, actor, ctx.Zone)) return true;
+            if (target.ApplyEffect(effect, actor, ctx.Zone))
+            {
+                CombatHistory.MeleeContact(actor, target, result: "Armor targeted");
+                return true;
+            }
             EmitSkillRejectedDiag(ctx, "effect_refused");
             if (actor.HasTag("Player"))
                 MessageLog.Add("Rend Armor did not take effect. You can still act.");

@@ -73,6 +73,10 @@ namespace CavesOfOoo.Core
         {
             internal readonly string Title, Location;
             internal string Power = "";
+            // Only the in-flight command keeps the user. A reply or an extra
+            // attack can have a different source from the action it interrupts.
+            internal Entity SkillUser;
+            internal string SkillName;
             internal readonly int Tick, Session;
             internal readonly List<CombatFact> Facts = new();
             internal readonly List<Effect> Origins = new();
@@ -133,7 +137,10 @@ namespace CavesOfOoo.Core
         internal static ActionRecord Skill(Entity actor, CavesOfOoo.Skills.BaseSkillPart skill)
         {
             if (pending != null || !Seen(actor)) return null;
-            var record = Begin((actor.HasTag("Player") ? "Your " : Name(actor) + "'s ") + skill.DisplayName, actor);
+            string label = skill.DisplayName;
+            var record = Begin((actor.HasTag("Player") ? "Your " : Name(actor) + "'s ") + label, actor);
+            record.SkillUser = actor;
+            record.SkillName = label;
             record.Power = skill.Name ?? "";
             return record;
         }
@@ -148,6 +155,18 @@ namespace CavesOfOoo.Core
         internal static void Add(CombatChange kind, string text, string subject = "", int before = 0, int after = 0, int origin = 0)
         {
             if (Active) pending.Facts.Add(new CombatFact(kind, subject, text, before, after, origin));
+        }
+
+        // Contacts carry the witnessed pair, even on a miss, parry or a
+        // non-damaging move. Keep the original skill title for later wounds.
+        // A rolled contact is followed immediately by its ordinary result.
+        internal static void MeleeContact(Entity actor, Entity target, string result, string skill = null)
+        {
+            if (!Active || !Seen(actor) || !Seen(target)) return;
+            if (skill == null && pending.SkillUser == actor) skill = pending.SkillName;
+            if (string.IsNullOrEmpty(skill)) return;
+            string pair = Capital(Name(actor, target)) + " -> " + (target.HasTag("Player") ? "you" : Name(target, actor));
+            Add(CombatChange.Contact, result + "    " + pair, skill);
         }
 
         internal static void Strike(Entity actor, Entity victim, MeleeWeaponPart weapon, MeleeStrikeOrigin origin,
@@ -165,6 +184,13 @@ namespace CavesOfOoo.Core
             if (!Seen(victim)) Add(CombatChange.Contact, "Attacked an unseen target", who);
             else
             {
+                // Vault enters through ordinary melee. Extra attacks keep
+                // their own name even inside another skill's action.
+                string skill = origin == MeleeStrikeOrigin.ExtraAttack ? piece :
+                    pending.SkillUser == actor ? pending.SkillName :
+                    origin == MeleeStrikeOrigin.ActiveAbility ? piece : null;
+                if (!counter && !string.IsNullOrEmpty(skill) && Seen(actor))
+                    Add(CombatChange.Contact, Capital(who) + " -> " + target, skill);
                 bool you = actor.HasTag("Player");
                 string line = kind switch
                 {

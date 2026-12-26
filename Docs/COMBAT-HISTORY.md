@@ -4,6 +4,8 @@ A player should be able to look back at an unusual result, work out which earlie
 
 ## Reading a fight
 
+Read a melee heading left to right. In `You -> brittle hound`, you swung at the hound. The arrow shows the attempt, including a miss, block or parry. The first column shows an ordinary weapon in cream or the melee skill in lavender. The reader also uses bold type for skills. A counterattack can reverse the direction within an entry. An attack against several visible opponents keeps their individual results together under one heading.
+
 | Input | Result |
 | --- | --- |
 | `=` and `-` | Scroll the sidebar in play. Movement keys still move the character. |
@@ -32,9 +34,11 @@ The session serializer still reads formats 8 and 9 and writes those formats when
 
 The history and effect origin numbers are session data. Keep the order of saved `CombatChange` values stable. An actor, cell or effect reference may be used during the action but may not be held in a completed record. Instrument new mechanics at the point that actually commits their result. Keep compact ranking and layout in the presentation layer.
 
+For a witnessed melee ability, a Contact records the skill and the visible pair. The reader combines that contact with its following strike, miss, block or parry. A direct move such as Disarm carries its own result. Preserve the action title so an older wound can still identify its original skill. For earlier saves, use only recorded participant names and attack results. Damage alone could be a reply or a side effect.
+
 ## Focused checks
 
-Start with `CombatHistoryTests`, `RiteReportTests`, `VisibleCombatContactTests`, `CombatSystemSpecTests`, `RiteTests`, `TilePropagationTests`, `SlingshotTests`, `ThrowableTonicTests`, `WorldLogHistoryInputTests` and `UpperLevelLayoutTests`. Check both history renderers and inspect a real screen as well. A useful visual check is to compare a selected older entry with the live Focus panel after the same creature has taken further damage. The two HP readings should describe different moments.
+Start with `MeleeHistoryTests`, `CombatHistoryTests`, `RiteReportTests`, `VisibleCombatContactTests`, `CombatSystemSpecTests`, `RiteTests`, `TilePropagationTests`, `SlingshotTests`, `ThrowableTonicTests`, `WorldLogHistoryInputTests` and `UpperLevelLayoutTests`. Check both history renderers and inspect a real screen as well. A useful visual check is to compare a selected older entry with the live Focus panel after the same creature has taken further damage. The two HP readings should describe different moments.
 
 ### Standalone play check, 26 December 2026
 
