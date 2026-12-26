@@ -24,6 +24,8 @@ namespace CavesOfOoo.Core
         public string Name, Replaces;
         /// <summary>One plain sentence for the recipe and the finished thing, and one more for what it does as armour or as a weapon with weight behind it.</summary>
         public string Note, Worn, Heavy;
+        /// <summary>Short properties for comparing materials before choosing one.</summary>
+        public string Trait, WornTrait;
 
         public int WeightPercent = 100;
         /// <summary>Damage added to an edged or pointed weapon, and to a blunt one.</summary>

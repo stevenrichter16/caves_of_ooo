@@ -70,6 +70,14 @@ namespace CavesOfOoo.Core
         internal static bool TakesBinding(EntityFactory factory, TinkerRecipe recipe)
             => Kind(factory, recipe) == Weapon && recipe.Needs.Skip(1).Any(need => need.Blueprint == Cord);
 
+        // Keep the binding fixed. There is no stock or station test for looking at a pattern.
+        internal IEnumerable<GearPlan> Materials()
+        {
+            yield return new GearPlan(factory, Recipe, null, Binding, binding);
+            foreach (var swap in Swaps(factory, Recipe))
+                yield return new GearPlan(factory, Recipe, swap, Binding, binding);
+        }
+
         /// <summary>A finished binding that does something a length of cord would not.</summary>
         internal static bool IsBinding(EntityFactory factory, string blueprint) => ReadBinding(factory, blueprint) != null;
 
@@ -144,7 +152,10 @@ namespace CavesOfOoo.Core
         {
             if (Kind(factory, Recipe) != Weapon || string.IsNullOrEmpty(Swap?.Enhancement)) return null;
             EnhancementFactory.EnsureInitialized();
-            return EnhancementFactory.Create(Swap.Enhancement, Swap.EnhancementTier)?.GetEffectDescription();
+            var effect = EnhancementFactory.Create(Swap.Enhancement, Swap.EnhancementTier);
+            return effect is EnhancementChoirIron choir
+                ? "+" + choir.BonusDamage + " damage against fungal creatures"
+                : effect?.GetEffectDescription();
         }
 
         /// <summary>Turn a newly made ordinary piece into this one. False leaves a piece that must be thrown away.</summary>

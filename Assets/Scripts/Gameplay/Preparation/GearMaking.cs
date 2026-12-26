@@ -32,7 +32,10 @@ namespace CavesOfOoo.Core
 
         /// <summary>Plain stock only: never a borrowed, reserved, set-aside, broken or improved thing.</summary>
         internal static bool Usable(Entity actor, Entity item) => PreparationActions.Carried(actor, item)
-            && actor.GetPart<InventoryPart>().CanConsumeOne(item) && LooseStock.IsFree(item)
+            && actor.GetPart<InventoryPart>().CanConsumeOne(item) && PlainStock(item);
+
+        // A stored ingredient can suggest a recipe. Only Usable stock can pay for it.
+        internal static bool PlainStock(Entity item) => item != null && LooseStock.IsFree(item)
             && !item.HasTag("NoTrade") && !item.HasTag("Rentable") && !item.HasPart<RentalPart>() && !CompanionLoans.Borrowed(item)
             && item.GetPart<ReserveYieldPart>()?.Released != false && !CraftingMarkPart.IsMarked(item)
             && !item.HasEffect<BrokenEffect>() && item.GetIntProperty("ModificationCount") == 0
@@ -148,6 +151,21 @@ namespace CavesOfOoo.Core
                     recipeId: "tinker:" + recipe.ID).WithRecipeVariant(InventoryPart.GetUnitDisplayName(item));
                 return;
             }
+            DescribeBuild(row, factory, plan, cost);
+        }
+
+        internal static InventoryAction Preview(EntityFactory factory, GearPlan plan, string reason)
+        {
+            var cost = MaterialText(factory, plan.Needs);
+            var row = new InventoryActionList().AddDisabled("tinker:" + plan.Recipe.ID, plan.Label, "recipe-reference", reason);
+            DescribeBuild(row, factory, plan, cost);
+            return row;
+        }
+
+        static void DescribeBuild(InventoryAction row, EntityFactory factory, GearPlan plan, string cost)
+        {
+            var recipe = plan.Recipe;
+            string title = Title(factory, recipe);
             var preview = PackRecipeEffects.FromBlueprint(factory, recipe.Blueprint, plan);
             row.AsRecipe(Section(recipe), title, recipe.NumberMade > 1 ? recipe.NumberMade + " × " + title : plan.Plain ? null : plan.Label,
                 preview.Details, "Uses " + cost + "." + (plan.Plain ? GearPlan.Alternatives(factory, recipe) : ""),

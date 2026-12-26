@@ -145,6 +145,7 @@ namespace CavesOfOoo.Rendering
                     return;
                 case LedgerHitKind.TinkerMode:
                     _tinkeringMode = (TinkeringMode)hit.Index; _tinkerCursorIndex = _tinkerScrollOffset = 0; Rebuild(); Render(); return;
+                case LedgerHitKind.CraftMaterial: ChooseMaterial(hit.Index); return;
                 case LedgerHitKind.CraftMode: SwitchCraftingMode((CraftingMode)hit.Index); return;
                 case LedgerHitKind.ClearPicks: ClearCraftPicks(); return;
                 case LedgerHitKind.CraftCommit:

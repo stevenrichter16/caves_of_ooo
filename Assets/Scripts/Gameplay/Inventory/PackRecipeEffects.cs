@@ -8,8 +8,24 @@ namespace CavesOfOoo.Core
     /// <summary>Read the authored product's effects without creating an item or running its events.</summary>
     internal static class PackRecipeEffects
     {
+        // Keep the compact comparison and the long description on the same numbers.
+        internal static (string Damage, int Pen, int Hit, string OnHit) WeaponStats(Dictionary<string, string> weapon, GearPlan plan)
+        {
+            string attributes = Read(weapon, "Attributes"), damage = Read(weapon, "BaseDamage"), onHit = Read(weapon, "OnHitEffectsRaw");
+            int pen = Number(weapon, "PenBonus"), hit = Number(weapon, "HitBonus");
+            if (string.IsNullOrWhiteSpace(damage)) damage = "1d2";
+            return plan == null ? (damage, pen, hit, onHit)
+                : (plan.Damage(damage, attributes), plan.Pen(pen, attributes), plan.Hit(hit), plan.OnHit(onHit));
+        }
+
+        internal static (int Armor, int Dodge) ArmorStats(Dictionary<string, string> armor, GearPlan plan)
+        {
+            int av = Number(armor, "AV"), dv = Number(armor, "DV");
+            return (plan?.AV(av) ?? av, plan?.DV(dv) ?? dv);
+        }
+
         internal static (string Details, IReadOnlyList<string> Highlights, string Purpose) FromBlueprint(EntityFactory factory, string product,
-            GearPlan plan = null)
+            GearPlan plan = null, bool besideTable = false)
         {
             if (string.IsNullOrEmpty(product) || factory?.Blueprints.TryGetValue(product, out var blueprint) != true)
                 return default;
@@ -37,22 +53,25 @@ namespace CavesOfOoo.Core
             }
             if (blueprint.Parts.TryGetValue("MeleeWeapon", out var weapon))
             {
-                string attributes = Read(weapon, "Attributes"), damage = Read(weapon, "BaseDamage"), onHit = Read(weapon, "OnHitEffectsRaw");
-                int pen = Number(weapon, "PenBonus"), hit = Number(weapon, "HitBonus");
-                if (string.IsNullOrWhiteSpace(damage)) damage = "1d2";
-                if (plan != null) { damage = plan.Damage(damage, attributes); pen = plan.Pen(pen, attributes); hit = plan.Hit(hit); onHit = plan.OnHit(onHit); }
-                lines.Add("Weapon damage: " + damage + " per penetration.");
-                highlights.Add(damage + " weapon damage");
+                var (damage, pen, hit, onHit) = WeaponStats(weapon, plan);
+                if (!besideTable)
+                {
+                    lines.Add("Weapon damage: " + damage + " per penetration.");
+                    highlights.Add(damage + " weapon damage");
+                }
                 AddBonus(lines, highlights, "Hit bonus", "hit", hit);
-                AddBonus(lines, highlights, "Penetration bonus", "penetration", pen);
+                if (!besideTable) AddBonus(lines, highlights, "Penetration bonus", "penetration", pen);
                 AddOnHit(lines, highlights, onHit);
                 if (plan?.EnhancementText() is string edge) lines.Add(edge + ".");
             }
             if (blueprint.Parts.TryGetValue("Armor", out var armor))
             {
-                int av = Number(armor, "AV"), dv = Number(armor, "DV");
-                AddBonus(lines, highlights, "Armor value", "AV", plan?.AV(av) ?? av);
-                AddBonus(lines, highlights, "Dodge value", "DV", plan?.DV(dv) ?? dv);
+                var (av, dv) = ArmorStats(armor, plan);
+                if (!besideTable)
+                {
+                    AddBonus(lines, highlights, "Armor value", "AV", av);
+                    AddBonus(lines, highlights, "Dodge value", "DV", dv);
+                }
             }
             string worn = blueprint.Parts.TryGetValue("Equippable", out var equippable) ? Read(equippable, "EquipBonuses") : "";
             foreach (var bonus in StatModifiers.Parse(plan?.Bonuses(worn) ?? worn))

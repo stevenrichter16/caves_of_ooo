@@ -57,6 +57,7 @@ namespace CavesOfOoo.Rendering
             public InventoryAction RecipeAction;
             public PackRecipeCategory RecipeSection;
             public int? RecipeWeight;
+            public MaterialChoice[] Materials;
         }
 
         private readonly List<CraftRow> _craftRows = new List<CraftRow>();
@@ -367,6 +368,8 @@ namespace CavesOfOoo.Rendering
 
         private void ToggleCraftPickUnderCursor()
         {
+            if (_craftingMode == CraftingMode.Recipes && SelectedPackRecipe.Materials != null)
+            { NextMaterial(); return; }
             if (_craftingMode == CraftingMode.Recipes) { ToggleSelectedRecipeSection(); return; }
             if (_craftCursorIndex < 0 || _craftCursorIndex >= _craftRows.Count) return;
             CraftRow row = _craftRows[_craftCursorIndex];
@@ -575,7 +578,7 @@ namespace CavesOfOoo.Rendering
             int x = CRAFT_ANVIL_X;
             if (_craftingMode == CraftingMode.Recipes)
             {
-                DrawText(x, 2, "SELECTED RECIPE", QudColorParser.BrightYellow);
+                DrawText(x, 2, SelectedPackRecipe.Materials == null ? "SELECTED RECIPE" : "[Space] Change material", QudColorParser.BrightYellow);
                 int row = 4;
                 string details = SelectedPackRecipeDetails() ?? "Carry crafting materials or tools to see their recipes.";
                 foreach (string line in details.Split('\n'))

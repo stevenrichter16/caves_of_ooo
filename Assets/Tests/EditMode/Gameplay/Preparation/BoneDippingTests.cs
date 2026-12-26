@@ -225,11 +225,17 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual("venom", Reload("VenomGland").GetTag("Dip")); Assert.AreEqual("oil", Reload("LampOil").GetTag("Dip")); Assert.False(Reload("Bone").HasTag("Dip"));
         }
 
-        [Test] public void EveryBoneWeaponRecipeSaysIt()
+        [Test] public void BoneRecipesDescribeThePropertyAndLeaveTheExperimentToThePlayer()
         {
             string About(string blueprint, string with) => string.Join(" ", PackRecipeEffects.FromBlueprint(Factory, blueprint, with == null ? null
                 : GearPlan.Create(Factory, TinkerRecipeRegistry.GetAllRecipes().First(r => r.Needs.Count > 0 && GearMaking.IsBuild(r) && r.Blueprint == blueprint), with)).Details);
-            foreach (string text in new[] { About("ChoirSpine", null), About("Dagger", "Bone") }) { StringAssert.Contains("porous", text); StringAssert.Contains("next " + BoneDipping.Hits + " hits", text); }
+            foreach (string text in new[] { About("ChoirSpine", null), About("Dagger", "Bone") })
+            {
+                StringAssert.Contains("porous", text);
+                StringAssert.Contains("coating", text);
+                foreach (string solution in new[] { "dip", "oil", "venom", "acid", "next " + BoneDipping.Hits + " hits" })
+                    StringAssert.DoesNotContain(solution, text.ToLowerInvariant());
+            }
             Assert.False(About("Dagger", null).Contains("porous")); Assert.False(About("Dagger", "Tepuibone").Contains("porous"));
         }
 

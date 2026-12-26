@@ -173,6 +173,11 @@ namespace CavesOfOoo.Rendering
 
             if (recipes)
             {
+                if (SelectedPackRecipe.Materials != null)
+                {
+                    DrawMaterialComparison(SelectedPackRecipe);
+                    return;
+                }
                 LLabel(new Rect(748, 152, 488, 22), "SELECTED RECIPE", LGold);
                 if (SelectedPackRecipe.RecipeAction == null)
                 {

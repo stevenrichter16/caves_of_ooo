@@ -31,8 +31,7 @@ The list shows each crafted item's name, short stat and effect labels where
 applicable, and whether the recipe is available. These labels describe the
 output, so an unavailable meal can still show its healing and temporary bonus.
 The selected item's full effects, inputs and requirements appear in the right
-pane. On
-keyboard, **P** opens Recipes from Crafting and **Enter** makes the selected
+pane. On keyboard, **P** opens Recipes from Crafting and **Enter** makes the selected
 recipe. The controller's **X** command menu offers Recipes, with **A** to
 choose and make. Mouse users can select the tab and choose **Make**.
 
@@ -49,6 +48,25 @@ definition without creating items.
 If a selected input becomes unavailable while the tab is open, the refused
 row stays selected. Forge and Brew keep their ingredient picks and use
 their own previews. Tinkering holds learned builds and modifications.
+
+### Comparing equipment materials
+
+Open **Crafting → Recipes → Weapons & armor**, or choose **Craft with** on an
+ingredient. A recipe with several possible materials shows them together,
+even if your pack is empty. The recipe must already be visible in that view.
+Each binding has its own row, so comparing materials keeps the binding fixed.
+
+Use **Space**, click a material, or choose a preview from the controller's
+**X** menu. **Pack/need** counts usable loose supplies. The table compares
+weight and either damage and penetration or armor and dodge. The selected
+result shows how it differs from the usual material, what else you need and
+where you can work. **F1** opens full details. The description gives a clue
+such as bone's porosity. Specific uses appear when you can try them.
+
+Browsing spends nothing and teaches no recipe. **Make** uses the original
+inventory action and checks the supplies again. In **Craft with**, a choice
+that would omit the chosen ingredient is for comparison only. A stored
+ingredient still requires a separate transfer to the pack and review.
 
 **2026-10-03 equipment discoveries:** the live picker now calls the striking slot **Heads / blades** and previews weapon family, signed penetration/hit modifiers and strength cap. Steel heads support learned LongBlades skills; geographically sourced mallet, hook-axe and counterweight blade heads offer distinct costs. The internal `Blade` slot and pack/station rules remain compatible. See [Equipment discoveries](EQUIPMENT-DISCOVERIES-DESIGN.md) for exact contracts, sources, saved-steel repair and verification. The historical panel sketches below describe the earlier layout.
 

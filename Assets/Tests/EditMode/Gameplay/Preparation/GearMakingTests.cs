@@ -227,7 +227,9 @@ namespace CavesOfOoo.Tests
         {
             var known = Actor.GetPart<RecipeKnowledgePart>(); if (known != null) Actor.RemovePart(known);
             var recipe = Making("LongSword"); var paper = Carry("Dagger"); paper.AddPart(new SchematicPart { RecipeID = recipe.ID });
+            MessageLog.Clear();
             Assert.True(Act(paper, "StudySchematic"));
+            StringAssert.Contains(recipe.DisplayName, MessageLog.ConsumeAnnouncement());
             Assert.True(Actor.GetPart<RecipeKnowledgePart>().Knows("tinker:" + recipe.ID));
             Assert.False(Actor.GetPart<RecipeKnowledgePart>().Knows("tinker:" + Making("Greatsword").ID));
         }

@@ -369,7 +369,7 @@ namespace CavesOfOoo.Core
                 if (_probe != null) _matches |= GearMaking.Fits(recipe, _probe, out _, out _);
                 else Match("Piece to improve", item => (_source == null || _source == item) && GearMaking.Fits(recipe, item, out _, out _));
             }
-            if (_probe != null) _matches |= GearPlan.Uses(_factory, recipe, _probe.BlueprintName) && GearMaking.Usable(_actor, _probe);
+            if (_probe != null) _matches |= GearPlan.Uses(_factory, recipe, _probe.BlueprintName) && GearMaking.PlainStock(_probe);
             else foreach (var need in plan?.Needs ?? recipe.Needs)
                 Add(Name(need.Blueprint), need.Count, _actor == null ? 0 : GearMaking.Count(_actor, need.Blueprint));
         }

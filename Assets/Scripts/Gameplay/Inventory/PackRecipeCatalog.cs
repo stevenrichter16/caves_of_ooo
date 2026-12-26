@@ -137,7 +137,9 @@ namespace CavesOfOoo.Core
             {
                 string result = recipe.NumberMade > 1
                     ? $"{recipe.NumberMade} × {MaterialProcessActions.Label(factory, recipe.Blueprint)}" : null;
-                AddProduct(rows, factory, id, GearMaking.Section(recipe), recipe.Blueprint, requirements, result);
+                var reference = AddProduct(rows, factory, id, GearMaking.Section(recipe), recipe.Blueprint, requirements, result);
+                if (reference != null && GearPlan.Swaps(factory, recipe).Any())
+                    reference.GearPlan = GearPlan.Create(factory, recipe);
                 return;
             }
             string target = recipe.TargetPart switch
@@ -156,14 +158,14 @@ namespace CavesOfOoo.Core
             MaterialProcessActions.AsRecipe(row, factory, process);
         }
 
-        private static void AddProduct(InventoryActionList rows, EntityFactory factory, string id,
+        private static InventoryAction AddProduct(InventoryActionList rows, EntityFactory factory, string id,
             PackRecipeCategory category, string product, string requirements, string result = null,
             string reason = "Gather the listed requirements to make it available.")
         {
-            if (!factory.Blueprints.ContainsKey(product)) return;
+            if (!factory.Blueprints.ContainsKey(product)) return null;
             var preview = PackRecipeEffects.FromBlueprint(factory, product);
             var row = rows.AddDisabled(id, requirements, "recipe-reference", reason);
-            row.AsRecipe(category, MaterialProcessActions.Label(factory, product), result, preview.Details,
+            return row.AsRecipe(category, MaterialProcessActions.Label(factory, product), result, preview.Details,
                 requirements, preview.Highlights, preview.Purpose);
         }
 

@@ -481,6 +481,206 @@ namespace CavesOfOoo.Tests
 
     public class InventoryPackRecipesTests : CraftingFlowFixture
     {
+        object CurrentRow => ((IList)Get("_craftRows"))[(int)Get("_craftCursorIndex")];
+        InventoryAction CurrentAction => (InventoryAction)Field(CurrentRow, "RecipeAction");
+        Array Materials => (Array)Field(CurrentRow, "Materials");
+
+        void SelectGear(string product, string binding = null)
+        {
+            string id = "tinker:" + TinkerRecipeRegistry.GetAllRecipes().First(r =>
+                GearMaking.IsBuild(r) && r.Blueprint == product && r.Needs.Count > 0).ID;
+            var rows = (IList)Get("_craftRows");
+            int index = Enumerable.Range(0, rows.Count).Single(i =>
+                Field(rows[i], "RecipeAction") is InventoryAction action && action.RecipeId == id
+                    && action.GearPlan?.Binding == binding);
+            Set("_craftCursorIndex", index);
+            Call("Render");
+        }
+
+        void ClickMaterial(string name)
+        {
+            int index = Enumerable.Range(0, Materials.Length).Single(i => (string)Field(Materials.GetValue(i), "Name") == name);
+            var hit = ((IList)Get("_ledgerHits")).Cast<object>().Single(h =>
+                Field(h, "Kind").ToString() == "CraftMaterial" && (int)Field(h, "Index") == index);
+            Call("ActivateLedgerHit", hit);
+        }
+
+        [Test]
+        public void ABookAloneLetsMeCompareASpearWithoutLearningOrSpendingAnything()
+        {
+            string id = TinkerRecipeRegistry.GetAllRecipes().First(r => r.Blueprint == "Spear" && r.Needs.Count > 0).ID;
+            var book = new RecipeKnowledgePart { KnownIds = new[] { "tinker:" + id } };
+            Player.AddPart(book);
+            var before = Inventory.Objects.ToArray();
+            OpenRecipes();
+            SelectGear("Spear");
+            Assert.AreEqual(4, Materials.Length);
+            Assert.AreEqual(1, ((IList)Get("_craftRows")).Cast<object>().Count(r => Field(r, "RecipeAction") != null));
+            Call("OpenLedgerCommands");
+            var commands = (IList)Get("_ledgerCommands");
+            int preview = Enumerable.Range(0, commands.Count).Single(i => (string)Field(commands[i], "Label") == "Preview Tepuibone");
+            Call("ExecuteLedgerCommand", preview);
+            Assert.AreEqual("Tepuibone", CurrentAction.GearPlan.Swap.Use);
+            ClickMaterial("Bone");
+            Assert.AreEqual(4, Field(CurrentRow, "RecipeWeight"));
+            Assert.True(CurrentAction.IsDisabled);
+            Assert.That(CurrentAction.Command, Does.StartWith(InventoryAction.DisabledCommandPrefix));
+            string details = UI.SelectedDecisionDetails();
+            Assert.That(details, Does.Contain("Bone spear").And.Contain("porous").And.Contain("2 × bone")
+                .And.Contain("Cutting tool").And.Not.Contain("dip").And.Not.Contain("venom"));
+            Assert.AreEqual("Bone", CurrentAction.GearPlan.Swap.Use, "F1 must retain the preview.");
+            Call("ExecutePackRecipe", KeyCode.Return);
+            Assert.False(UI.ConsumePendingPackRecipeTurn());
+            CollectionAssert.AreEqual(before, Inventory.Objects);
+            CollectionAssert.AreEqual(new[] { "tinker:" + id }, book.KnownIds);
+        }
+
+        [Test]
+        public void ComparingMaterialsKeepsBindingAndOnlyTheSelectedOfferCanSpend()
+        {
+            var blanks = Carry("RecoveredIronBlank", 1);
+            Carry("Bone", 2); Carry("SalvagedTimber", 4); Carry("KnotflaxCord", 4);
+            Inventory.AddObject(Item("Dagger"));
+            OpenRecipes();
+            SelectGear("Spear", "LeatherBindingComponent");
+            ClickMaterial("Iron");
+            Assert.That(CurrentAction.RecipeEffects, Does.Contain("Hit bonus: +1").And.Contain("Penetration bonus: +2"));
+            Call("ToggleCraftPickUnderCursor");
+            Assert.AreEqual("ChoirIron", CurrentAction.GearPlan.Swap.Use);
+            Assert.That(CurrentAction.RecipeEffects, Does.Contain("+6 damage").And.Not.Contain("tagged"));
+            Assert.False(UI.ConsumePendingPackRecipeTurn());
+            ClickMaterial("Bone");
+            Assert.That(CurrentAction.RecipeEffects, Does.Contain("Hit bonus: +1").And.Contain("Penetration bonus: +1"));
+            Assert.AreEqual("leather-bound bone spear", CurrentAction.RecipeResult);
+            Assert.IsFalse(CurrentAction.IsDisabled, CurrentAction.DisabledReason);
+            Call("ExecutePackRecipe", KeyCode.Return);
+            Assert.True(UI.ConsumePendingPackRecipeTurn());
+            Assert.AreEqual("leather-bound bone spear", Inventory.Objects.Single(e => e.BlueprintName == "Spear").GetDisplayName());
+            Assert.True(Inventory.Contains(blanks));
+            Assert.False(Inventory.Objects.Any(e => e.BlueprintName == "Bone"));
+            UI.RefreshAfterPackRecipe();
+            Assert.AreEqual("Bone", CurrentAction.GearPlan.Swap.Use);
+            Assert.True(CurrentAction.IsDisabled);
+            Call("ExecutePackRecipe", KeyCode.Return);
+            Assert.False(UI.ConsumePendingPackRecipeTurn());
+            Assert.True(Inventory.Contains(blanks));
+        }
+
+        [Test]
+        public void EveryComparedMaterialAgreesWithItsFinishedEquipment()
+        {
+            Player.AddPart(new RecipeKnowledgePart { KnowsAll = true });
+            OpenRecipes();
+            var before = Inventory.Objects.ToArray();
+            int count = 0;
+            foreach (object row in (IList)Get("_craftRows"))
+            {
+                if (Field(row, "Materials") is not Array choices) continue;
+                foreach (var choice in choices)
+                {
+                    var option = Field(choice, "Row");
+                    var action = (InventoryAction)Field(option, "RecipeAction");
+                    var plan = action.GearPlan;
+                    var made = Item(plan.Recipe.Blueprint);
+                    Assert.True(plan.Apply(made), plan.Label);
+                    Assert.AreEqual(made.GetPart<PhysicsPart>().Weight, Field(option, "RecipeWeight"), plan.Label);
+                    if (made.GetPart<MeleeWeaponPart>() is { } weapon)
+                    {
+                        Assert.AreEqual(weapon.PenBonus, Field(choice, "Pen"), plan.Label);
+                        Assert.AreEqual(weapon.BaseDamage, Field(choice, "Damage"), plan.Label);
+                    }
+                    else
+                    {
+                        var armor = made.GetPart<ArmorPart>();
+                        Assert.AreEqual(armor.AV, Field(choice, "Armor"), plan.Label);
+                        Assert.AreEqual(armor.DV, Field(choice, "Dodge"), plan.Label);
+                    }
+                    count++;
+                }
+            }
+            Assert.Greater(count, 30);
+            TestContext.WriteLine("Compared " + count + " gear variants with their products.");
+            CollectionAssert.AreEqual(before, Inventory.Objects);
+            Assert.False(UI.ConsumePendingEverydayTurn());
+        }
+
+        [Test]
+        public void RemovingTheQuotedMaterialCannotSpendTheOtherOne()
+        {
+            var iron = Carry("RecoveredIronBlank", 1);
+            var bone = Carry("Bone", 2);
+            Carry("KnotflaxCord", 1);
+            Inventory.AddObject(Item("ShortSword"));
+            OpenRecipes();
+            SelectGear("Dagger");
+            ClickMaterial("Bone");
+            Assert.False(CurrentAction.IsDisabled);
+            Assert.True(Inventory.RemoveObject(bone));
+            var before = Inventory.Objects.ToArray();
+            Call("ExecutePackRecipe", KeyCode.Return);
+            Assert.False(UI.ConsumePendingEverydayTurn());
+            Assert.True(Inventory.Contains(iron));
+            CollectionAssert.AreEqual(before, Inventory.Objects);
+            Assert.AreEqual("Bone", CurrentAction.GearPlan.Swap.Use);
+        }
+
+        [Test]
+        public void AFocusedMaterialCannotSpendAnotherByComparison()
+        {
+            Carry("RecoveredIronBlank", 1); Carry("KnotflaxCord", 2); Carry("SalvagedTimber", 2);
+            var bone = Carry("Bone", 1);
+            FocusIngredient(bone);
+            SelectGear("Spear");
+            Assert.AreEqual("Bone", CurrentAction.GearPlan.Swap.Use);
+            ClickMaterial("Iron");
+            Assert.True(CurrentAction.IsDisabled);
+            Call("ExecutePackRecipe", KeyCode.Return);
+            Assert.False(UI.ConsumePendingEverydayTurn());
+            Assert.False(Inventory.Objects.Any(e => e.BlueprintName == "Spear"));
+            Assert.True(Inventory.Contains(bone));
+        }
+
+        [Test]
+        public void StoredBoneShowsItsOwnNeedsAndComparingIronCannotWithdrawIt()
+        {
+            var holder = Item("FieldSatchel");
+            Inventory.AddObject(holder);
+            var bone = Carry("Bone", 2);
+            Assert.True(CarriedStorage.TryDeposit(Player, holder, bone, Zone, out var reason), reason);
+            Call("ExecuteLedgerCommand", StoredCraftOption(holder, bone));
+            SelectGear("Spear");
+            Assert.AreEqual("Bone", CurrentAction.GearPlan.Swap.Use);
+            ClickMaterial("Iron");
+            Call("ExecutePackRecipe", KeyCode.Return);
+            Assert.True(holder.GetPart<ContainerPart>().Contents.Contains(bone));
+            Assert.False(UI.ConsumePendingEverydayTurn());
+            ClickMaterial("Bone");
+            Call("ExecutePackRecipe", KeyCode.Return);
+            Assert.True(Inventory.Contains(bone));
+            Assert.AreEqual("Bone", CurrentAction.GearPlan.Swap.Use);
+            Assert.False(UI.ConsumePendingEverydayTurn());
+        }
+
+        [TestCase("IronHelmet", "Tepuibone", 3, "Speed: -5")]
+        [TestCase("LeatherArmor", "Shell", 2, "Acid resistance: -15")]
+        [TestCase("LongSword", "Choir-iron", 3, "+6 damage")]
+        public void OnlyCompatibleMaterialsAppearAndTheirTradeoffsAreVisible(string product, string material, int options, string effect)
+        {
+            Player.AddPart(new RecipeKnowledgePart { KnowsAll = true });
+            OpenRecipes();
+            SelectGear(product);
+            Assert.AreEqual(options, Materials.Length);
+            ClickMaterial(material);
+            Canvas.ForceUpdateCanvases();
+            var words = UI.GetComponentsInChildren<SkillScreenText>(false).Select(label => label.Content).ToArray();
+            Assert.True(words.Any(line => line.Contains(effect)), string.Join("|", words));
+            Assert.True(words.Any(line => line == "> " + material));
+            Assert.True(words.Any(line => line == "0/" + CurrentAction.GearPlan.Needs[0].Count));
+            Assert.That(UI.SelectedDecisionDetails(), Does.Contain(effect));
+            SelectGear("AcidworkerApron");
+            Assert.Null(Materials);
+        }
+
         const string Haft = "PrepareRecipe|shape_haft";
         const string Binding = "PrepareRecipe|braid_binding";
         const string Bandage = "PrepareRecipe|bandage";

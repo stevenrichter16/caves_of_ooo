@@ -25,6 +25,7 @@ namespace CavesOfOoo.Rendering
 
         private void ClearIngredientFocus()
         {
+            _materialSelections.Clear();
             _craftWithItem = _craftWithOutput = null;
             _storedCraft = null;
         }
@@ -53,6 +54,7 @@ namespace CavesOfOoo.Rendering
                 Render();
                 return;
             }
+            _materialSelections.Clear();
             _storedCraft = stored;
             _craftWithItem = item;
             _craftWithOutput = null;
@@ -173,12 +175,14 @@ namespace CavesOfOoo.Rendering
                 if (category != 0) return category;
                 int name = string.Compare(a.Text, b.Text, StringComparison.OrdinalIgnoreCase);
                 if (name != 0) return name;
+                int binding = string.CompareOrdinal(a.RecipeAction.GearPlan?.Binding, b.RecipeAction.GearPlan?.Binding);
+                if (binding != 0) return binding;
                 int source = string.CompareOrdinal(a.Item?.ID, b.Item?.ID);
                 return source != 0 ? source : string.CompareOrdinal(a.RecipeAction.Display, b.RecipeAction.Display);
             });
 
             var previous = PackRecipeCategory.None;
-            foreach (var row in recipes)
+            foreach (var row in GroupRecipeMaterials(recipes))
             {
                 var category = row.RecipeAction.RecipeCategory;
                 bool expanded = RecipeSections.Contains(category);
@@ -190,7 +194,7 @@ namespace CavesOfOoo.Rendering
                 if (expanded)
                 {
                     var visible = row;
-                    visible.RecipeWeight = PackRecipeRequirements.OutputWeight(EntityFactory, row.RecipeAction, row.Item);
+                    visible.RecipeWeight ??= PackRecipeRequirements.OutputWeight(EntityFactory, row.RecipeAction, row.Item);
                     if (!focused && row.RecipeAction.IsDisabled && EntityFactory != null
                         && MaterialProcessRegistry.Get(row.RecipeAction.RecipeId) is { } process
                         && MaterialProcessPlan.SingleStoredTool(EntityFactory, process)
@@ -243,6 +247,13 @@ namespace CavesOfOoo.Rendering
             int nameGlyph = 1, int highlightGlyph = 1)
         {
             int columns = width / nameGlyph;
+            if (row.Materials != null)
+            {
+                string product = CapitalizeRecipeText(row.RecipeAction.RecipeResult);
+                string options = row.Materials.Length + " materials";
+                return (Truncate(product, columns), (product.Length + PackRecipeLabelGap) * nameGlyph
+                    + options.Length * highlightGlyph <= width ? options : "");
+            }
             if (row.RecipeAction?.RecipeVariant is { Length: > 0 } variant)
             {
                 const string separator = " - ";
@@ -306,7 +317,9 @@ namespace CavesOfOoo.Rendering
             : "Open a category and select a recipe.";
 
         private bool PackRecipeAtBox => !PackRecipeReady && _boxRecipes.Contains(SelectedPackRecipe.RecipeAction?.RecipeId);
-        private string PackRecipeCommitLabel => _storedCraft != null ? $"Take {_storedCraft.Count} to pack and review"
+        private string PackRecipeCommitLabel => DifferentIngredient ? "Preview only"
+            : _storedCraft != null ? $"Take {_storedCraft.Count} to pack and review"
+            : SelectedPackRecipe.Materials != null && !PackRecipeReady ? "Unavailable"
             : IngredientPicker == CraftingMode.Forge ? "Choose weapon parts"
             : IngredientPicker == CraftingMode.Brew ? "Choose reagents" : PackRecipeAtBox ? "Show directions"
             : SelectedPackRecipe.RecipeAction?.RecipeId?.StartsWith("cook:", StringComparison.Ordinal) == true
@@ -332,7 +345,7 @@ namespace CavesOfOoo.Rendering
             string nearby = requirements.Nearby.Count == 0 ? "" : "Nearby supplies\n"
                 + string.Join("\n\n", requirements.Nearby.Select(h => h.Place + "\n" + h.Contents + "\n" + NearbyStep(h))) + "\n\n";
             string stored = _storedCraft == null ? "" : "Stored here\n" + _storedCraft.Description + "\n\n";
-            return SelectedPackRecipe.Text + "\n\n" + stored + tools + ingredients + nearby
+            return MaterialDetails(SelectedPackRecipe) + stored + tools + ingredients + nearby
                 + PackRecipeDescription(showInput: true, nearby: nearby.Length > 0);
         }
 
@@ -387,9 +400,17 @@ namespace CavesOfOoo.Rendering
             }
             else
             {
+                var selected = SelectedPackRecipe;
                 BeginCraftWith(recipient);
-                int index = _craftRows.FindIndex(r => r.RecipeAction?.RecipeId == recipeId);
+                int index = _craftRows.FindIndex(r => r.RecipeAction?.RecipeId == recipeId
+                    && (selected.Materials == null || r.Materials != null && MaterialKey(r) == MaterialKey(selected)));
                 if (index >= 0) _craftCursorIndex = index;
+                if (index >= 0 && selected.Materials != null)
+                {
+                    string selectedStock = selected.RecipeAction.GearPlan.Needs[0].Blueprint;
+                    ChooseMaterial(Array.FindIndex(SelectedPackRecipe.Materials,
+                        c => c.Row.RecipeAction.GearPlan.Needs[0].Blueprint == selectedStock));
+                }
                 ClampCraftCursor();
                 SetActionSuccess("In your pack. Review the recipe before making it.");
             }
@@ -399,7 +420,7 @@ namespace CavesOfOoo.Rendering
         private void ExecutePackRecipe(KeyCode activationKey)
         {
             if (ToggleSelectedRecipeSection()) return;
-            if (_storedCraft != null && SelectedPackRecipe.RecipeAction?.RecipeId is string id)
+            if (_storedCraft != null && SelectedPackRecipe.RecipeAction?.RecipeId is string id && !DifferentIngredient)
             {
                 TakeIngredientForReview(id);
                 return;
@@ -407,6 +428,7 @@ namespace CavesOfOoo.Rendering
             if (IngredientPicker is CraftingMode mode) { OpenIngredientPicker(mode); return; }
             var row = SelectedPackRecipe;
             if (row.RecipeAction == null) return;
+            if (row.Materials != null) RememberMaterial(row);
             ClearActionStatus();
             var action = ItemAction.FromInventoryAction(row.RecipeAction);
             if (_craftWithItem != null && !action.IsDisabled)
@@ -466,6 +488,17 @@ namespace CavesOfOoo.Rendering
             string recipeId = previous.RecipeAction?.RecipeId;
             if (recipeId != null)
             {
+                if (previous.Materials != null)
+                {
+                    // Keep the chosen material selected even if the last piece was used up.
+                    // A second Enter must not substitute another material or binding.
+                    int same = _craftRows.FindIndex(r => r.Materials != null && MaterialKey(r) == MaterialKey(previous));
+                    if (same < 0) same = _craftRows.FindIndex(r => r.RecipeSection == previous.RecipeAction.RecipeCategory);
+                    if (same >= 0) _craftCursorIndex = same;
+                    ClampCraftCursor();
+                    Render();
+                    return;
+                }
                 bool ReadyRecipe(CraftRow row) => row.RecipeAction?.RecipeId == recipeId && !row.RecipeAction.IsDisabled;
                 int matching = _craftRows.FindIndex(row => ReadyRecipe(row) && row.Item == previous.Item
                     && row.RecipeAction.Command == previous.RecipeAction.Command);

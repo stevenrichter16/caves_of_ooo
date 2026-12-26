@@ -22,7 +22,7 @@ namespace CavesOfOoo.Core
         const int Dose = 15, PoisonTurns = 4;
         const string PoisonDice = "1d3";
 
-        internal static string About => "Bone is porous: dip it in oil, venom or acid and its next " + Hits + " hits carry some.";
+        internal static string About => "Bone is porous. It holds a coating.";
 
         internal static bool IsCommand(string command) => command?.StartsWith(Prefix, StringComparison.Ordinal) == true;
 

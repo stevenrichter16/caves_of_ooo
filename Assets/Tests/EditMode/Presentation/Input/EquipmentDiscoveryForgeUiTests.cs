@@ -44,17 +44,24 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual("Blade", Steel.GetPart<WeaponComponentPart>().Slot);
         }
 
-        [TestCase("SteelBladeComponent", "Long blades", "+1", "0")]
-        [TestCase("PeatMalletHeadComponent", "Cudgel", "+1", "-1")]
-        [TestCase("CinderhookAxeHeadComponent", "Axe", "-1", "0")]
-        [TestCase("CounterweightLongBladeComponent", "Long blades", "+2", "-1")]
-        public void ActualSelectedResultDisplaysFamilyAndSignedFinalTradeoffs(string blueprint, string family, string hit, string pen)
+        [TestCase("SteelBladeComponent", "Long blades", 1, 2)]
+        [TestCase("PeatMalletHeadComponent", "Cudgel", 1, 3)]
+        [TestCase("CinderhookAxeHeadComponent", "Axe", -1, 3)]
+        [TestCase("CounterweightLongBladeComponent", "Long blades", 2, 3)]
+        public void ActualSelectedResultDisplaysFamilyAndSignedFinalTradeoffs(string blueprint, string family, int hit, int pen)
         {
             var head = blueprint == "SteelBladeComponent" ? Steel : Carry(blueprint); Call("Rebuild");
             Pick(head); Pick(Oak); Pick(Leather); Tiles(); Call("RenderForgeResult", 1, 2);
             string text = Text(); StringAssert.Contains("Family", text); StringAssert.Contains(family, text);
-            StringAssert.Contains("Pen       " + pen, text); StringAssert.Contains("Hit       " + hit, text);
             Assert.AreEqual(2, head.GetPart<StackerPart>().StackCount, "Preview never spends the actual selected component.");
+            // The player sees the fitted weapon, including the forge bonus. Check a paid result too.
+            Assert.IsTrue(WeaponForgingService.TryForge(Player, Factory, head, Oak, Leather, out var made, out var reason), reason);
+            var weapon = made.GetPart<MeleeWeaponPart>();
+            Assert.AreEqual(pen, weapon.PenBonus);
+            Assert.AreEqual(hit, weapon.HitBonus);
+            StringAssert.Contains("Pen       " + weapon.PenBonus.ToString("+0;-0;0"), text);
+            StringAssert.Contains("Hit       " + weapon.HitBonus.ToString("+0;-0;0"), text);
+            StringAssert.Contains("Damage    " + weapon.BaseDamage, text);
         }
 
         [Test] public void ChangingHeadReplacesVisibleFamilyRatherThanLeavingStaleLongBlade()
