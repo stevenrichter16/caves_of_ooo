@@ -129,7 +129,7 @@ namespace CavesOfOoo.Core
             if (ContractStatus != null) return;
             if (site.Stage >= RepairStage.StableRepair)
             {
-                if (!data.OffersShelteredRest) guide.Limits.Add("It is mended and working; there is nothing more to do to it.");
+                if (!data.OffersShelteredRest) guide.Limits.Add("The repair is holding. No further repairs are needed.");
                 return;
             }
             guide.How.Add("Stand beside it, press C and choose mend the " + data.Name + " for good" + (data.HasPatch && site.Stage == RepairStage.Fouled ? ", or patch it for now" : "") + ". The menu lists each material with how many you carry.");
@@ -382,7 +382,8 @@ namespace CavesOfOoo.Core
         }
 
         protected override bool CurrentSource(Zone zone) => AtInstallation(zone, CinderholdCompositionPlan.ZoneID,
-            "cinderhold-mine-pump", "IronWashings", 1, true);
+            "cinderhold-mine-pump", "IronWashings", 1, true)
+            && (Harvested || MaterialProcessTemplate.CaptureFixedHarvest(Factory, YieldBlueprint) != null);
 
         protected override bool Accessible(Zone zone)
         {

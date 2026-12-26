@@ -19,7 +19,23 @@ namespace CavesOfOoo.Core
         public string DescribeState(DescribeContext context) => context?.Owner != null && context.Owner == ParentEntity
             ? MaterialProcessActions.DescribeScreening(ParentEntity, this, Definition(ForgePart.Factory)) : null;
         void Remember()=>MaterialProcessRegistry.RememberPayload(ParentEntity?.BlueprintName);
-        public override void OnAfterLoad(SaveReader reader)=>Remember();
+        public override void OnAfterLoad(SaveReader reader)
+        {
+            Remember();
+            // The old 3 lb packet contained 1 lb of sand and a formerly 2 lb ore.
+            // Only that stock follows the change to 4 lb ore. Leave altered lots,
+            // other recipes and missing content alone, and keep every stack in place.
+            var item = ParentEntity;
+            var factory = reader?.Factory;
+            if (item?.BlueprintName == "IronWashings" && Contents == "SilverSand:1:0;ChoirIron:1:2"
+                && item.GetPart<PhysicsPart>() is { Takeable: true, Weight: 3 } physical
+                && item.Parts.Count(p => p is PhysicsPart) == 1 && !item.HasPart<HandlingPart>()
+                && factory?.Blueprints.TryGetValue(item.BlueprintName, out var stock) == true
+                && stock.Parts.TryGetValue(Name, out var spec)
+                && spec.TryGetValue(nameof(Contents), out var current) && current == Contents
+                && Weight(factory, item.BlueprintName) == 5 && Definition(factory) != null)
+                physical.Weight = 5;
+        }
         public bool OwnsInventoryReceipt(string command)=>ParentEntity?.GetPart<SiftableStockPart>()==this
             && (command?.StartsWith(MaterialProcessInputPart.CommandPrefix+ProcessId+"|",StringComparison.Ordinal)==true
                 || command?.StartsWith(MaterialProcessInputPart.CommandPrefix+LeaveGritId+"|",StringComparison.Ordinal)==true);

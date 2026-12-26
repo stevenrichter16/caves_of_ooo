@@ -225,7 +225,7 @@ namespace CavesOfOoo.Tests
                 var row = SurveyAction(pump, "Harvest");
                 Assert.That(row.Display, Does.Contain("wash basket"));
                 Assert.That(string.Join(" ", Menu(pump)), Does.Contain("within reach"));
-                Assert.That(Examine(pump), Does.Contain("sieve"));
+                Assert.That(Examine(pump), Does.Contain("sieve").And.Not.Contain("nothing more to do"));
                 Assert.True(ChooseSurveyAction(pump, row));
                 Assert.AreEqual(1, Count("IronWashings"));
                 Assert.That(MessageLog.GetRecent(5), Does.Contain("You lift a sack of iron-bearing washings from the basket."));
@@ -238,6 +238,29 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void AnImpossiblePacketIsNotAdvertisedAsReachable()
+        {
+            WithPlacedSite("Cinderhold", "MinePump", "Pump", (world, pump, site) =>
+            {
+                site.Stage = RepairStage.StableRepair;
+                var oldChoice = SurveyAction(pump, "Harvest");
+                var cell = Zone.GetEntityCell(pump);
+                var physics = world.Factory.Blueprints["IronWashings"].Parts["Physics"];
+                string saved = physics["Weight"];
+                try
+                {
+                    physics["Weight"] = "3";
+                    Assert.False(CellMenu(cell.X, cell.Y).Any(row => row.Command == "Harvest" && !row.IsDisabled));
+                    Assert.That(string.Join(" ", Menu(pump)), Does.Not.Contain("within reach"));
+                    Assert.False(ChooseSurveyAction(pump, oldChoice));
+                    Assert.Zero(Count("IronWashings"));
+                    Assert.False(pump.GetPart<HarvestablePart>().Harvested);
+                }
+                finally { physics["Weight"] = saved; }
+            });
+        }
+
+        [Test]
         public void TheBasketDropsBesideTheTravelerWhenThePackIsFull()
         {
             WithPlacedSite("Cinderhold", "MinePump", "Pump", (world, pump, site) =>
@@ -246,7 +269,7 @@ namespace CavesOfOoo.Tests
                 Pack.MaxWeight = Pack.GetCarriedWeight();
                 var cell = Zone.GetEntityCell(Actor);
                 var row = SurveyAction(pump, "Harvest");
-                Assert.That(row.Hint, Does.Contain("Free 3 lb").And.Contain("at your feet"));
+                Assert.That(row.Hint, Does.Contain("Free 5 lb").And.Contain("at your feet"));
                 Assert.True(ChooseSurveyAction(pump, row));
                 Assert.Zero(Count("IronWashings"));
                 Assert.That(MessageLog.GetRecent(5), Does.Contain("You lift the sack of iron-bearing washings from the basket and set it at your feet."));

@@ -246,6 +246,39 @@ namespace CavesOfOoo.Tests
             Assert.Contains(tool, Pack.Objects);
         }
 
+        [Test]
+        public void OlderWashingsKeepTheirStackAndScreenIntoEqualWeightAfterContinue()
+        {
+            var old = Factory.CreateEntity("IronWashings");
+            old.GetPart<PhysicsPart>().Weight = 3;
+            old.GetPart<StackerPart>().StackCount = 2;
+            var packet = PartRoundTripHelper.RoundTripEntityViaTokenGraph(old, Factory);
+            Assert.AreEqual(old.ID, packet.ID);
+            Assert.AreEqual(5, packet.GetPart<PhysicsPart>().Weight);
+            Assert.AreEqual(2, packet.GetPart<StackerPart>().StackCount);
+            Assert.True(Pack.AddObject(packet));
+            Sieve();
+            var before = Pack.GetCarriedWeight();
+            Assert.True(Act(packet, Choice(packet, "MaterialProcess|screen_size_grades|")));
+            Assert.AreEqual(before, Pack.GetCarriedWeight());
+            Assert.AreEqual(1, Count("IronWashings"));
+            Assert.AreEqual(1, Count("SilverSand"));
+            Assert.AreEqual(1, Count("ChoirIron"));
+        }
+
+        [TestCase("IronWashings", 4, false)]
+        [TestCase("IronWashings", 3, true)]
+        [TestCase("DryClaySpoil", 3, false)]
+        public void ContinueLeavesOtherWeightsAndChangedLotsAlone(string blueprint, int weight, bool changed)
+        {
+            var item = Factory.CreateEntity(blueprint);
+            item.GetPart<PhysicsPart>().Weight = weight;
+            if (changed) item.GetPart<SiftableStockPart>().Contents = "SilverSand:2:0;ChoirIron:1:2";
+            var copy = PartRoundTripHelper.RoundTripEntityViaTokenGraph(item, Factory);
+            Assert.AreEqual(weight, copy.GetPart<PhysicsPart>().Weight);
+            Assert.AreEqual(item.GetPart<SiftableStockPart>().Contents, copy.GetPart<SiftableStockPart>().Contents);
+        }
+
         [Test] public void LoadingAnOldCacheDoesNotInventSweepingsStock()
         {
             var cache=Factory.CreateEntity("OreCache");var original=Factory.CreateEntity("PaleSalt");Assert.True(cache.GetPart<ContainerPart>().AddItem(original));
