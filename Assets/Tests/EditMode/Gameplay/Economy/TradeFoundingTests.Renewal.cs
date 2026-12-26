@@ -9,6 +9,21 @@ namespace CavesOfOoo.Tests
     {
         const int RenewalDay = WorldClock.DayLengthTicks;
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ASharedCounterShowsCarrierMealRatesOnceAndKeepsTheCountsByPrice(bool full)
+        {
+            var shop = new Entity();
+            shop.AddPart(new ArrivalMealPart { Price = 4, Meals = 3, Purpose = "outbound" });
+            shop.AddPart(new ArrivalMealPart { Price = 1, Meals = 0, Purpose = "another" });
+            shop.AddPart(new ArrivalMealPart { Price = 4, Meals = 1, Purpose = "return" });
+            var lines = new System.Collections.Generic.List<string>();
+            StateReader.Collect(shop, full, null, null, null, lines);
+            CollectionAssert.AreEqual(new[] {
+                "Meal prices for visiting carriers by route. 1 dram (0 served), 4 drams (4 served)."
+            }, lines);
+        }
+
         [Test]
         public void HarvestRequiresAccessTimeLaborSpaceAndCommit()
         {

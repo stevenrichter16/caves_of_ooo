@@ -12,8 +12,17 @@ namespace CavesOfOoo.Core
         public int Price, Meals, Earned;
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 49;
-        public string DescribeState(DescribeContext context) => context.Owner != ParentEntity ? null :
-            $"Road table · {Price} drams for a serving. Served {Meals}.";
+        public string DescribeState(DescribeContext context)
+        {
+            // A counter can serve several routes. These are carrier rates,
+            // not competing offers to the person examining the shopkeeper.
+            var host = ParentEntity;
+            if (host == null || context.Owner != host || host.GetPart<ArrivalMealPart>() != this) return null;
+            var rates = host.Parts.OfType<ArrivalMealPart>()
+                .GroupBy(meal => meal.Price).OrderBy(group => group.Key)
+                .Select(group => $"{group.Key} {(group.Key == 1 ? "dram" : "drams")} ({group.Sum(m => (long)m.Meals)} served)");
+            return "Meal prices for visiting carriers by route. " + string.Join(", ", rates) + ".";
+        }
 
         internal static void Offer(Entity host, Entity guest, string purpose, string visit, InventoryTransaction tx)
         {
