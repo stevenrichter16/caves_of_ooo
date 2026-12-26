@@ -99,7 +99,8 @@ namespace CavesOfOoo.Skills
             int cellsPushed = 0;
             int wallHits = 0;
             Entity collisionOwner = null;
-            for (int step = 0; step < SLAM_DISTANCE; step++)
+            int distance = MaterialTraits.Steady(target, SLAM_DISTANCE, say: false);
+            for (int step = 0; step < distance; step++)
             {
                 var targetPos = ctx.Zone.GetEntityPosition(target);
                 if (targetPos.x < 0) break; // target left the zone (defense-in-depth)

@@ -179,6 +179,9 @@ namespace CavesOfOoo.Core
                 return true;
             }
 
+            // A heavy weapon moves its target once every hand has struck, so it never costs the second blow.
+            Entity heavy = null;
+
             // Attack with each weapon
             for (int i = 0; i < weapons.Count && (!singleStrike || i == 0); i++)
             {
@@ -213,8 +216,10 @@ namespace CavesOfOoo.Core
                     ?? weapons[i].Weapon?.BaseDamage ?? "fist";
                 string handName = weapons[i].BodyPart?.GetDisplayName() ?? "hand";
                 string sourceDesc = $"[{handName}: {weaponName}]";
-                PerformSingleAttack(attacker, defender, weapons[i].Weapon, isPrimary, zone, rng, sourceDesc);
+                var strike = PerformSingleAttack(attacker, defender, weapons[i].Weapon, isPrimary, zone, rng, sourceDesc);
+                if (strike.ActualDamage > 0 && MaterialTraits.Shoves(weapons[i].Weapon?.ParentEntity)) heavy = weapons[i].Weapon.ParentEntity;
             }
+            if (heavy != null) MaterialTraits.Shove(heavy, attacker, defender, zone);
 
             return true;
         }
@@ -236,7 +241,8 @@ namespace CavesOfOoo.Core
             if (weapon == null)
                 weapon = attacker.GetPart<MeleeWeaponPart>();
 
-            PerformSingleAttack(attacker, defender, weapon, true, zone, rng);
+            if (PerformSingleAttack(attacker, defender, weapon, true, zone, rng).ActualDamage > 0)
+                MaterialTraits.Shove(weapon?.ParentEntity, attacker, defender, zone);
             return true;
         }
 

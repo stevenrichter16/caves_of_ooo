@@ -56,6 +56,7 @@ forced event. Text describes properties and results. It never names a solution.
 | S45 | Every metal recipe took iron blanks and nothing else, and bone went into two recipes | The main material is a choice: choir-iron, tepuibone or bone make a different weapon or armour, and any finished weapon binding can replace the cord. Eight kinds of large beast also give bone | `GearSwap`, `GearPlan`, `GearMaking`, `Materials_V1.json`, `HarvestablePart`, `Objects.json` |
 | S46 | Scorpions and giant spiders left only venom, and leather was the only light armour material | Their remains always give shell plates, which make lighter, nimbler armour that acid eats into | `Materials_V1.json`, `GearSwap`, `GearPlan`, `Objects.json` |
 | S47 | A material mostly moved numbers by one, and worn metal meant nothing to lightning | Each material has a trait. Worn metal makes shocks worse, for anyone. Oil, brine and water run off shell. Spores find no hold on choir-iron armour. Iron can be improved twice | `MaterialTraits`, `CombatSystem`, `StatusEffectsPart`, spore gas parts, `GearMaking`, `BalancedTinkerModification`, `Materials_V1.json` |
+| S48 | Tepuibone was iron with bigger numbers | It is heavy. Each worn piece takes a step off any shove, slam, hook or drag, and a stone body never moves. A heavy tepuibone weapon knocks back what it hits. Every piece slows you | `MaterialTraits`, `FirmFootingEffect`, `CombatSystem`, `SkillCombatHelpers`, `Cudgel_Slam`, `HookedEffect`, `GrapplePart`, `Materials_V1.json` |
 
 ## Decisions worth knowing
 
@@ -148,6 +149,11 @@ forced event. Text describes properties and results. It never names a solution.
   spiders shed liquids too, so the trait can be seen on the animal before the armour is made. Water still puts out a fire.
   Choir-iron stops new spores and cures nothing. Weapons had only one improvement, so "balanced" (+1 to hit) was added, and
   blunt weapons can take it. The flat bonuses on choir-iron and shell were removed.
+- **S48.** One rule answers every shove, whoever makes it: a riverwarden can hold someone in a tepuibone helmet but not haul
+  them to the water. Stone golems, guardians, sentinels and obsidian brutes do not move at all, so a player who tries to
+  shove one can guess what the stone would do for them. A weapon needs a weight of 10 to knock back, which leaves out the
+  dagger and short sword. The target then stands firm for three turns, so nobody can be kept away for good. The knock comes
+  after every hand has struck. Each piece costs 5 speed, and the larger armour and damage bonuses became +1.
 
 ## Idea, not built: gear that breaks but is easy to mend
 
@@ -199,6 +205,7 @@ The game code ran headlessly through `Tools/EditModeRunner` (real game rules, st
 | S45: swaps, making, dismantling, tinkering, minerals, harvest, remains, bestiary and biome classes | 571 run, 2 failures, both known `SavedPartContractTests`. A last weight and input fix came after that run; the 145 cases nearest to it were rerun and pass. The new class first failed on weight, a dismantling yield and one wrong test ingredient |
 | S46: the S45 classes with reclaiming, shelf prices, forge wording and item text | 576 run, all pass. The new cases first failed on gloves that gave nothing back when taken apart |
 | S47: the new trait class with gear making, equipment comparison and text, proofing, liquids, spores, shocks, status and combat classes | About 1,900 run, 11 failures, none from this change: 2 known `SavedPartContractTests`, 2 `BloomFrontTests` that read a world-building record the current filter drops, and 7 `GameAuditDiagnosticTests` that need the Unity editor tools. With the traits switched off, 22 of the 40 new cases fail and the counter-checks pass |
+| S48: the trait class with shoving, slams, hooks, grips, throwing, effects, bestiary, liquids and gear making | About 1,010 run, all pass. With the stone rule switched off, 10 of the 18 new cases fail and the counter-checks pass |
 | Weapon and armor modifications, run on every weapon and armor item in the game | All eight apply or refuse with a reason. For the five that change numbers, the preview matched the result on the three items compared. The three mineral edges show no numbers, and their combat effect was checked by reading only |
 | Four fixes removed on purpose (S8, S9 twice, S13) | Each caught by its own test |
 
@@ -235,6 +242,7 @@ Neither has `JournalLessonsTests`. No one has played these changes.
 - 🔵 S46: shell plate borrows the sunbladder shell's pack icon and has no world picture, so it shows as a letter on the ground.
 - 🔵 S47: only skeletal sentries and marlback breachers wear metal, so the enemy side of worn metal shows up rarely.
 - ⚪ S47: old saves need nothing. The trait is worked out when it matters, so a helmet already worn has it too.
+- 🔵 S48: a tepuibone dagger or short sword only has the drawbacks and carries no charge. Its recipe shows that.
 - 🔵 Hides come only from creatures that left nothing before; bears still give meat.
 - 🧪 Compile the two interface files and run `JournalLessonsTests`, `RitePreviewTests`,
   `CryomancyRimeGripTests` and `LocalPorterOrderTests` in Unity before merging.

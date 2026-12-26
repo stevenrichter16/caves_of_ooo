@@ -73,12 +73,12 @@ namespace CavesOfOoo.Tests
         {
             Forge(); var sword = Make("LongSword", Stone, 3); var plain = Factory.CreateEntity("LongSword");
             Assert.AreEqual("tepuibone long sword", sword.GetDisplayName());
-            Assert.AreEqual(Weapon(plain).PenBonus - 1, Weapon(sword).PenBonus); Assert.AreEqual("1d8+1", Weapon(sword).BaseDamage);
+            Assert.AreEqual(Weapon(plain).PenBonus - 1, Weapon(sword).PenBonus); Assert.AreEqual("1d8", Weapon(sword).BaseDamage);
             Assert.False(ObjectStatusMatrix.IsConductiveMaterial(sword.GetPart<MaterialPart>())); Assert.False(sword.HasTag("Metal"));
             Assert.True(ObjectStatusMatrix.IsConductiveMaterial(plain.GetPart<MaterialPart>())); Assert.True(plain.HasTag("Metal"));
             // A blow that never needed an edge loses nothing.
             var mace = Make("Mace", Stone, 2); var ironMace = Factory.CreateEntity("Mace");
-            Assert.AreEqual(Weapon(ironMace).PenBonus, Weapon(mace).PenBonus); Assert.AreEqual("1d8+1", Weapon(ironMace).BaseDamage); Assert.AreEqual("1d8+3", Weapon(mace).BaseDamage);
+            Assert.AreEqual(Weapon(ironMace).PenBonus, Weapon(mace).PenBonus); Assert.AreEqual("1d8+1", Weapon(ironMace).BaseDamage); Assert.AreEqual("1d8+2", Weapon(mace).BaseDamage);
         }
 
         [Test] public void HarderMaterialsMakeHarderArmour()
@@ -87,7 +87,7 @@ namespace CavesOfOoo.Tests
             var choir = Make("IronHelmet", Choir, 3); Assert.AreEqual("choir-iron helmet", choir.GetDisplayName());
             Assert.AreEqual(plain.AV, choir.GetPart<ArmorPart>().AV); Assert.AreEqual(plain.DV, choir.GetPart<ArmorPart>().DV); Assert.False(choir.HasPart<EnhancementChoirIron>());
             Pack.RemoveObject(choir);
-            var stone = Make("IronHelmet", Stone, 3); Assert.AreEqual(plain.AV + 2, stone.GetPart<ArmorPart>().AV); Assert.AreEqual(plain.DV - 1, stone.GetPart<ArmorPart>().DV);
+            var stone = Make("IronHelmet", Stone, 3); Assert.AreEqual(plain.AV + 1, stone.GetPart<ArmorPart>().AV); Assert.AreEqual(plain.DV, stone.GetPart<ArmorPart>().DV);
         }
 
         [TestCase("Dagger", 2)] [TestCase("Spear", 2)] [TestCase("Hatchet", 2)] [TestCase("ShortSword", 4)] [TestCase("Mace", 4)]

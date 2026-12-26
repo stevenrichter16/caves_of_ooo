@@ -134,7 +134,8 @@ namespace CavesOfOoo.Core
         {
             get
             {
-                string more = Swap == null ? null : Kind(factory, Recipe) == Weapon ? Swap.Held : Swap.Worn;
+                string more = Swap == null ? null : Kind(factory, Recipe) != Weapon ? Swap.Worn
+                    : Weight(Number(Fields(factory, Recipe.Blueprint, "Physics"), "Weight")) >= MaterialTraits.ShoveWeight ? Swap.Heavy : null;
                 return string.IsNullOrEmpty(more) ? Swap?.Note : Swap.Note + " " + more;
             }
         }

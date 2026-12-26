@@ -594,6 +594,7 @@ namespace CavesOfOoo.Core
             int dy = SignOf(tPos.y - sPos.y);
             if (dx == 0 && dy == 0) return; // same cell — no direction
             int nx = tPos.x + dx, ny = tPos.y + dy;
+            if (MaterialTraits.Steady(target, 1) == 0) return;
             bool moved = zone.MoveEntity(target, nx, ny);
             Diag.Record("liquid", "Knockback", target, source,
                 new

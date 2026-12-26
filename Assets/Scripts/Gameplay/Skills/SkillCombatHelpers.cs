@@ -438,6 +438,11 @@ namespace CavesOfOoo.Skills
         /// no-op returning false, so a caller may pass a computed
         /// distance without pre-checking it.</param>
         public static bool TryPush(Entity actor, Entity target, Zone zone, int cells = 1)
+            => TryPush(actor, target, zone, cells, null);
+
+        /// <summary><paramref name="moving"/> is called once, just before the first cell, so a caller can say what
+        /// happened ahead of whatever the landing does.</summary>
+        internal static bool TryPush(Entity actor, Entity target, Zone zone, int cells, System.Action moving)
         {
             if (actor == null || target == null || zone == null) return false;
             if (cells <= 0) return false;
@@ -452,7 +457,7 @@ namespace CavesOfOoo.Skills
             // along. Decline rather than pick one arbitrarily.
             if (dx == 0 && dy == 0) return false;
 
-            return DragAlong(target, zone, dx, dy, cells, stopBefore: null);
+            return DragAlong(target, zone, dx, dy, cells, stopBefore: null, moving);
         }
 
         /// <summary>
@@ -513,9 +518,10 @@ namespace CavesOfOoo.Skills
         /// knockback.</para>
         /// </summary>
         private static bool DragAlong(
-            Entity target, Zone zone, int dx, int dy, int cells, Point? stopBefore)
+            Entity target, Zone zone, int dx, int dy, int cells, Point? stopBefore, System.Action moving = null)
         {
             bool movedAny = false;
+            cells = MaterialTraits.Steady(target, cells);
             for (int step = 0; step < cells; step++)
             {
                 // Re-resolve every step: the target is moving.
@@ -556,6 +562,7 @@ namespace CavesOfOoo.Skills
                 }
 
                 if (EquipmentBraceEffect.TryAbsorb(target, zone)) break;
+                if (!movedAny) moving?.Invoke();
                 if (!MovementSystem.ForceMoveTo(target, zone, nx, ny)) break;
                 movedAny = true;
             }

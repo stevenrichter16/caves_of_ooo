@@ -178,6 +178,96 @@ namespace CavesOfOoo.Tests
             Assert.True(Pack.AddObject(sword)); Assert.True(InventorySystem.Equip(Actor, sword)); Assert.True(Breathe("fungal-spores"));
         }
 
+        // ── tepuibone: weight ───────────────────────────────────────────
+
+        (int x, int y) At(Entity who) => Zone.GetEntityPosition(who);
+        int Pushed(Entity who, int cells) { int x = At(who).x; Skills.SkillCombatHelpers.TryPush(Actor, who, Zone, cells); return At(who).x - x; }
+
+        [Test] public void EachWornPieceTakesACellOffAnyShove()
+        {
+            var guard = Person(); Assert.AreEqual(3, Pushed(guard, 3)); Wear(guard, "IronHelmet", "Tepuibone"); Assert.AreEqual(1, Pushed(guard, 2)); StringAssert.DoesNotContain("budge", Log);
+            Assert.AreEqual(0, Pushed(guard, 1)); StringAssert.Contains("The " + guard.GetDisplayName() + " does not budge.", Log);
+            Wear(guard, "IronBuckler", "Tepuibone"); Assert.AreEqual(1, Pushed(guard, 3)); Assert.AreEqual(0, Pushed(guard, 2));
+        }
+
+        [Test] public void OrdinaryIronIsShovedAsBefore_Counter()
+        { var guard = Person(); Wear(guard, "IronHelmet"); Wear(guard, "ChainMail"); Assert.AreEqual(2, Pushed(guard, 2)); }
+
+        [Test] public void ItHoldsAgainstDraggingToo()
+        {
+            var guard = Place("Villager", 14); guard.RemovePart(guard.GetPart<BrainPart>()); foreach (var worn in guard.GetPart<InventoryPart>().GetAllEquipped()) InventorySystem.UnequipItem(guard, worn);
+            Assert.True(Skills.SkillCombatHelpers.TryPull(Actor, guard, Zone, 1)); Assert.AreEqual(13, At(guard).x);
+            Wear(guard, "IronHelmet", "Tepuibone"); Assert.False(Skills.SkillCombatHelpers.TryPull(Actor, guard, Zone, 1)); Assert.AreEqual(13, At(guard).x);
+        }
+
+        [TestCase(false)] [TestCase(true)] public void ARiverwardenCannotHaulIt(bool stone)
+        {
+            Place("WaterPuddle", 5, 10); var warden = Place("Riverwarden", 9, 10); if (stone) Wear(Actor, "IronHelmet", "Tepuibone"); MessageLog.Clear();
+            Actor.ApplyEffect(new GrappledEffect(warden, 0), warden, Zone); int x = At(Actor).x;
+            Assert.AreEqual(!stone, warden.GetPart<GrapplePart>().TryAct(Actor, Zone, new Always(), true)); Assert.AreEqual(stone ? x : x - 1, At(Actor).x);
+            Assert.True(Actor.HasEffect<GrappledEffect>(), "it still has hold"); if (stone) StringAssert.Contains("You do not budge.", Log);
+        }
+
+        [TestCase(false)] [TestCase(true)] public void AHookCannotDragIt(bool stone)
+        {
+            var hooker = Place("Villager", 14, 10); if (stone) Wear(Actor, "IronBuckler", "Tepuibone"); int x = At(Actor).x;
+            Actor.ApplyEffect(new HookedEffect(3, hooker, 100, new System.Random(0)), hooker, Zone); int now = At(Actor).x;
+            var end = GameEvent.New("EndTurn"); end.SetParameter("Zone", (object)Zone); Actor.FireEvent(end); end.Release();
+            Assert.AreEqual(!stone, At(Actor).x > x, now + " " + At(Actor).x);
+        }
+
+        [Test] public void ASlamSendsItLessFar()
+        {
+            int Slam(params string[] stone)
+            {
+                var target = Person(); foreach (string piece in stone) Wear(target, piece, "Tepuibone"); Zone.MoveEntity(target, 11, 10);
+                var skill = new Skills.Cudgel_Slam(); var ctx = new Skills.SkillEventContext { Attacker = Actor, Zone = Zone, Rng = new System.Random(1), TargetCell = Zone.GetCell(11, 10) };
+                Actor.AddPart(skill); skill.OnCommand(ctx); Actor.RemovePart(skill); int x = At(target).x; Zone.RemoveEntity(target); return x - 11;
+            }
+            Wear(Actor, "Mace"); int plain = Slam(); Assert.AreEqual(3, plain); Assert.AreEqual(2, Slam("IronHelmet")); Assert.AreEqual(1, Slam("IronHelmet", "IronBuckler"));
+        }
+
+        [Test] public void AStoneBodyDoesNotBudgeAtAll()
+        { var golem = Place("StoneGolem", 12); Assert.AreEqual(0, Pushed(golem, 9)); StringAssert.Contains("does not budge", Log); }
+
+        [Test] public void ItSlowsWhoeverWearsOrWieldsIt()
+        {
+            int pace = Actor.GetStatValue("Speed"); var helmet = Wear(Actor, "IronHelmet", "Tepuibone"); Assert.AreEqual(pace - 5, Actor.GetStatValue("Speed"));
+            Wear(Actor, "Mace", "Tepuibone"); Assert.AreEqual(pace - 10, Actor.GetStatValue("Speed")); Assert.True(InventorySystem.UnequipItem(Actor, helmet)); Assert.AreEqual(pace - 5, Actor.GetStatValue("Speed"));
+        }
+
+        // A stationary target with no armour and no answer, struck until a blow lands.
+        Entity Dummy() { var who = Person(); who.GetStat("Agility").BaseValue = 1; return who; }
+        int Strike(Entity target)
+        {
+            for (int i = 0; i < 60; i++)
+            {
+                int hp = target.GetStatValue("Hitpoints"), x = At(target).x;
+                CombatSystem.PerformMeleeAttack(Actor, target, Zone, new System.Random(i)); if (target.GetStatValue("Hitpoints") < hp) return At(target).x - x;
+            }
+            Assert.Fail("never landed"); return 0;
+        }
+
+        [TestCase("Mace")] [TestCase("LongSword")] [TestCase("Warhammer")]
+        public void AHeavyStoneWeaponKnocksBackWhatItHitsNowAndThen(string blueprint)
+        {
+            var target = Dummy(); Zone.MoveEntity(target, 11, 10); Wear(Actor, blueprint, "Tepuibone"); Assert.AreEqual(1, Strike(target)); StringAssert.Contains("The blow knocks the " + target.GetDisplayName() + " back.", Log);
+            Assert.True(target.HasEffect<FirmFootingEffect>()); Zone.MoveEntity(target, 11, 10); Assert.AreEqual(0, Strike(target), "it is ready for the next one");
+            var footing = target.GetEffect<FirmFootingEffect>(); for (int i = 0; i < FirmFootingEffect.Turns; i++) footing.OnTurnEnd(target); Assert.AreEqual(0, footing.Duration);
+            target.RemoveEffect<FirmFootingEffect>(); Assert.AreEqual(1, Strike(target));
+        }
+
+        [TestCase("Mace", "")] [TestCase("Mace", "ChoirIron")] [TestCase("Dagger", "Tepuibone")] [TestCase("ShortSword", "Tepuibone")]
+        public void LightOrOrdinaryWeaponsDoNot_Counter(string blueprint, string with)
+        { var target = Dummy(); Zone.MoveEntity(target, 11, 10); Wear(Actor, blueprint, with); Assert.AreEqual(0, Strike(target)); Assert.False(target.HasEffect<FirmFootingEffect>()); }
+
+        [Test] public void AHeavyBlowDoesNotSpoilASkillOrMoveStone()
+        {
+            var target = Dummy(); Zone.MoveEntity(target, 11, 10); Wear(Actor, "Mace", "Tepuibone"); Strike(target); Assert.AreEqual(2, Pushed(target, 2), "firm footing is for the next blow only");
+            var golem = Place("StoneGolem", 9); golem.RemovePart(golem.GetPart<BrainPart>()); golem.GetStat("Hitpoints").Max = 500; golem.GetStat("Hitpoints").BaseValue = 500; Actor.GetStat("Strength").BaseValue = 40;
+            Assert.AreEqual(0, Strike(golem)); Assert.False(golem.HasEffect<FirmFootingEffect>());
+        }
+
         // ── iron and the smith ──────────────────────────────────────────
 
         static readonly string[] Works = { "SilverSand", "CoarseGrit", "CinderpeaOil", Leather, Cord, "RecoveredIronBlank", "KnucklecapWax", "ShalebeanWax", "Bone", "KnitmossPad" };
@@ -224,16 +314,18 @@ namespace CavesOfOoo.Tests
                 GearPlan.Create(Factory, TinkerRecipeRegistry.GetAllRecipes().First(r => r.Needs.Count > 0 && GearMaking.IsBuild(r) && r.Blueprint == blueprint), with)).Details;
             StringAssert.Contains("Shock resistance: -15", For("IronHelmet", "")); StringAssert.Contains("improved twice", For("IronHelmet", ""));
             StringAssert.Contains("Shock resistance: -15", For("IronHelmet", "ChoirIron")); StringAssert.Contains("Spores find no hold", For("IronHelmet", "ChoirIron")); StringAssert.DoesNotContain("twice", For("IronHelmet", "ChoirIron"));
+            StringAssert.Contains("one step less", For("IronHelmet", "Tepuibone")); StringAssert.Contains("Speed: -5", For("IronHelmet", "Tepuibone")); StringAssert.Contains("shoves what it hits", For("Mace", "Tepuibone")); StringAssert.DoesNotContain("shoves", For("Dagger", "Tepuibone"));
             StringAssert.DoesNotContain("Shock", For("IronHelmet", "Tepuibone")); StringAssert.DoesNotContain("Shock", For("LeatherArmor", "ShellPlate"));
             StringAssert.DoesNotContain("Shock", For("LongSword", "")); StringAssert.DoesNotContain("Spores", For("LongSword", "ChoirIron")); StringAssert.DoesNotContain("twice", For("LeatherArmor", ""));
         }
 
         [Test] public void ALookSaysWhatItDoes()
         {
-            string At(string blueprint, string with = "") => MaterialBehaviour.Describe(Of(blueprint, with)) ?? "";
-            StringAssert.Contains("shocks worse", At("IronHelmet")); StringAssert.Contains("shocks worse", At("IronshodBoots")); StringAssert.DoesNotContain("shocks", At("LongSword"));
-            StringAssert.Contains("spores", At("IronHelmet", "ChoirIron")); StringAssert.Contains("shocks worse", At("IronHelmet", "ChoirIron"));
-            StringAssert.Contains("liquids run off", At("LeatherCap", "ShellPlate")); StringAssert.DoesNotContain("liquids", At("LeatherCap"));
+            string Look(string blueprint, string with = "") => MaterialBehaviour.Describe(Of(blueprint, with)) ?? "";
+            StringAssert.Contains("shocks worse", Look("IronHelmet")); StringAssert.Contains("shocks worse", Look("IronshodBoots")); StringAssert.DoesNotContain("shocks", Look("LongSword"));
+            StringAssert.Contains("spores", Look("IronHelmet", "ChoirIron")); StringAssert.Contains("shocks worse", Look("IronHelmet", "ChoirIron"));
+            StringAssert.Contains("one step less", Look("IronHelmet", "Tepuibone")); StringAssert.Contains("shove what it hits", Look("Mace", "Tepuibone")); StringAssert.DoesNotContain("shove", Look("Dagger", "Tepuibone"));
+            StringAssert.Contains("liquids run off", Look("LeatherCap", "ShellPlate")); StringAssert.DoesNotContain("liquids", Look("LeatherCap"));
             Assert.True(ItemExamineService.TryDescribeEquipmentDetails(Of("ChainMail", ""), out string mail)); StringAssert.Contains("Shock resistance -15", mail);
             Assert.True(ItemExamineService.TryDescribeEquipmentDetails(Of("LeatherArmor", ""), out string hide)); StringAssert.DoesNotContain("Shock", hide);
         }

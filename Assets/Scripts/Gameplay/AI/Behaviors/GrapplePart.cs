@@ -106,6 +106,8 @@ namespace CavesOfOoo.Core
             var next = zone.GetCell(them.X + Math.Sign(wx - them.X), them.Y + Math.Sign(wy - them.Y));
             // The warden itself is solid. It is about to vacate this square.
             if (next == null || next.BlocksMovement(next == me ? self : null)) return false;
+            // Too heavy to haul. It is still held, and still struck.
+            if (MaterialTraits.Steady(target, 1) == 0) return false;
             // Both landings run normal hazards. If the first body dies, slips
             // away or is disabled, the other cannot follow a stale landing.
             bool CanContinue(Cell holderCell, Cell victimCell)

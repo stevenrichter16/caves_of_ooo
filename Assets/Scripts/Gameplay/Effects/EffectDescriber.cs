@@ -138,6 +138,8 @@ namespace CavesOfOoo.Core
                         : agility ? " Lower Agility." : dodge ? " Lower dodge." : "";
                     return "Confused" + ForTurns(cf.Duration) + "." + penalty;
                 }
+                case FirmFootingEffect ff:
+                    return "Firm-footed - a heavy blow will not knock it back" + ForTurns(ff.Duration) + ".";
                 case RootedEffect rt:
                     return "Rooted" + ForTurns(rt.Duration) + " - cannot walk."
                         + (rt.Owner?.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true ? "" : " Can attack in place.");

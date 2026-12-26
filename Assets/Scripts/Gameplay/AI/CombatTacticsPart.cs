@@ -219,7 +219,9 @@ namespace CavesOfOoo.Core
             int direction = MultiCellAbilityQueries.ContactDirection(zone, actor, contact);
             if (direction < 0) return false;
             var position = zone.GetEntityPosition(target);
-            for (int step = 0; step < Cudgel_Slam.SLAM_DISTANCE; step++)
+            // Its armour is in plain sight, so its weight is too.
+            int distance = Math.Max(0, Cudgel_Slam.SLAM_DISTANCE - MaterialTraits.Steadiness(target, out _));
+            for (int step = 0; step < distance; step++)
             {
                 var next = zone.GetCellInDirection(position.x, position.y, direction);
                 if (next == null) return true;
