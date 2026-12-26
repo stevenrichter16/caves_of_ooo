@@ -152,6 +152,48 @@ namespace CavesOfOoo.Tests
             finally { UnityEngine.Object.DestroyImmediate(root); }
         }
 
+        [TestCase(0, "free")]
+        [TestCase(1, "1 dram")]
+        [TestCase(4, "4 drams")]
+        public void PostingAndWithdrawingAMealGiveFeedbackWithoutSuggestingAVisit(int fee, string price)
+        {
+            var serving = Supply("DriedMeat");
+            MessageLog.Clear();
+            Post(Player, box, "Meal", fee);
+            string posted = MessageLog.GetMessages().Single(m => m.Contains("Meal posted"));
+            Assert.That(posted, Does.Contain(price).And.Contain("two days"));
+            StringAssert.Contains(fee > 1 ? "above" : "beside", posted);
+            Assert.AreEqual(fee, Grant("Meal").Fee);
+            Assert.AreSame(serving, Grant("Meal").Stock);
+            Post(Player, box, "Meal", -1);
+            Assert.AreEqual(1, MessageLog.GetMessages().Count(m => m.Contains("Roadside offer withdrawn")));
+            Assert.False(box.HasPart<RoadsideOfferPart>());
+            Assert.IsNull(box.GetProperty("RoadsideReceipt"));
+            Assert.AreEqual(1, TradeSystem.GetDrams(Player));
+            CollectionAssert.Contains(box.GetPart<ContainerPart>().Contents, serving);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void RefusedOuterActionCannotAnnounceAPostOrWithdrawal(bool withdraw)
+        {
+            Supply("DriedMeat");
+            if (withdraw) Post(Player, box, "Meal", 1);
+            MessageLog.Clear();
+            var entry = RoadsideActions.Choices(Player, box, Zone).Single(e =>
+                e.Key.EndsWith(withdraw ? "|Meal|cancel" : "|Meal|offer|1", StringComparison.Ordinal));
+            var tx = new InventoryTransaction();
+            try
+            {
+                Assert.True(RouteWorkMenu.Stage(box, Player, Zone, entry, tx));
+                tx.DeferCurrencyDebit(Player, 2);
+                Assert.Throws<InvalidOperationException>(() => tx.Commit());
+            }
+            finally { if (!tx.IsCommitted) tx.Rollback(); }
+            Assert.AreEqual(withdraw, box.HasPart<RoadsideOfferPart>());
+            Assert.False(MessageLog.GetMessages().Any(m => m.Contains("Meal posted") || m.Contains("Roadside offer withdrawn")));
+        }
+
         [TestCase(4, 8, "price declined")]
         [TestCase(1, 0, "cannot afford")]
         public void OnlyAWorkerWithANeedCanLeaveAPriceRefusal(int price, int funds, string expected)

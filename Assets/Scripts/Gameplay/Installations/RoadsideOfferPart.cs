@@ -147,6 +147,7 @@ namespace CavesOfOoo.Core
                         Apply = tx =>
                         {
                             tx.ApplyAtCommit(() => box.RemovePart(existing), () => box.AddPart(existing));
+                            tx.AfterCommit(() => MessageLog.Add($"Roadside offer withdrawn ({existing.NameOfService})."));
                             return true;
                         }
                     };
@@ -162,6 +163,7 @@ namespace CavesOfOoo.Core
                 if (stock != null && service is RoadMeal) label += " (" + InventoryPart.GetUnitDisplayName(stock) + ")";
                 foreach (int fee in new[] { 0, service.Price, service.Price + 3 })
                 {
+                    bool overpriced = service is IRoadsideService && fee > service.Price;
                     bool Available() => Ready() && box.GetPart<ContainerPart>() is { IsLocked: false, AllowsCleanAccess: true }
                         && !box.Parts.Any(p => p is RoadsideOfferPart prior && prior.Service == service.Key)
                         && service.Offer(host, box, zone, out var item, out var place) && item == stock && place == facility
@@ -176,8 +178,9 @@ namespace CavesOfOoo.Core
                         Group = "Offer roadside",
                         Key = key + "offer|" + fee, Time = ActionTime.Free, Before = Available, After = Available,
                         Claims = new[] { stock, facility, secondary }.Where(e => e != null).ToArray(),
-                        Hint = service is IRoadsideService && fee > service.Price
+                        Hint = overpriced
                             ? "Above what passing workers will pay. One use within two days."
+                            : service is RoadMeal ? "One serving within two days. An injured worker must pass beside this box."
                             : "One use by a passing worker within two days. Only the named service is offered.",
                         Apply = tx =>
                         {
@@ -191,6 +194,14 @@ namespace CavesOfOoo.Core
                                 Issued = WorldClock.CurrentTick, Until = WorldClock.CurrentTick + WorldClock.DayLengthTicks * 2
                             };
                             tx.ApplyAtCommit(() => box.AddPart(grant), () => box.RemovePart(grant));
+                            // Available() becomes false when the offer is posted. Report the
+                            // commit itself, separately from a worker's eventual receipt.
+                            string posted = service is RoadMeal ? $"Meal posted ({Price(fee)})"
+                                : $"Roadside offer posted ({label}, {Price(fee)})";
+                            string terms = overpriced ? " for two days, above what passing workers will pay."
+                                : service is RoadMeal ? ". An injured worker must pass beside the box within two days."
+                                : ". One use within two days.";
+                            tx.AfterCommit(() => MessageLog.Add(posted + terms));
                             return true;
                         }
                     };
