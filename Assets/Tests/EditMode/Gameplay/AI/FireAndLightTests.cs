@@ -15,77 +15,50 @@ namespace CavesOfOoo.Tests
     /// Docs/SYSTEMIC-DEPTH.md §S51. Animals keep clear of an open flame until they are hurt or have nowhere to go. In the dark, the same flame shows whoever stands beside it to people
     /// a good deal farther off.
     /// </summary>
-    public sealed class FireAndLightTests : FiftyWorldFixture
+    public sealed class FireAndLightTests : BeastFixture
     {
-        Entity oldPlayer;
-        [SetUp] public void Watch()
-        {
-            FactionManager.Initialize(File.ReadAllText(Path.Combine(UnityEngine.Application.dataPath, "Resources/Content/Data/Factions.json"))); oldPlayer = StoryletPart.LocalPlayer; StoryletPart.LocalPlayer = Actor; Diag.ResetAll(); Diag.SetChannel("ai", true);
-            var hp = Actor.GetStat("Hitpoints"); hp.Max = 5000; hp.BaseValue = 5000; Actor.GetStat("Agility").BaseValue = 1;
-            foreach (var cell in Zone.Cells) cell.IsVisible = cell.Explored = true;
-            MessageLog.Clear();
-        }
-        [TearDown] public void LookAway() { StoryletPart.LocalPlayer = oldPlayer; FactionManager.Reset(); Diag.ResetAll(); }
-
-        Entity Beast(string blueprint, int x, int y = 10)
-        {
-            var who = Place(blueprint, x, y); var brain = who.GetPart<BrainPart>(); brain.CurrentZone = Zone; brain.Rng = new Random(5);
-            who.GetPart<RenderPart>().Visible = true; return who;
-        }
-        static void Wound(Entity who) { var hp = who.GetStat("Hitpoints"); hp.Max = 500; hp.BaseValue = 499; }
-        static void Hale(Entity who) { var hp = who.GetStat("Hitpoints"); hp.Max = 500; hp.BaseValue = 500; }
-        static void Act(Entity who) => who.FireEventAndRelease(GameEvent.New("TakeTurn"));
         Entity Torch(bool lit = true)
         { var torch = Carry("Torch"); Assert.True(InventorySystem.Equip(Actor, torch)); torch.GetPart<LightSourcePart>().Enabled = lit; return torch; }
-        int Gap(Entity a, Entity b) => SpatialQuery.Distance(Zone, a, b);
-        bool Struck => Log.Any(m => m.Contains(" hits you") || m.Contains(" misses you") || m.Contains("you for") || m.Contains("you but"));
-        static List<string> Log => MessageLog.GetRecent(200).ToList();
-        static string[] Notes => Log.Where(m => m.StartsWith("You notice: ")).ToArray();
-        string Look(Entity target) { var at = Zone.GetEntityCell(target); return string.Join("|", LookQueryService.BuildSnapshot(Actor, Zone, at.X, at.Y).DetailLines); }
-        static int Told(string kind) => DiagQuery.Apply(new DiagQuery.Filter { Category = "ai", Kind = kind }).Records.Count;
-        /// <summary>Lets it act and gives back the nearest it came.</summary>
-        int Nearest(Entity who, int turns)
-        { int near = int.MaxValue; for (int i = 0; i < turns; i++) { Act(who); near = Math.Min(near, Gap(who, Actor)); } return near; }
         void Night() { Clock.AdvanceClock(WorldClock.BandLengthTicks * (int)DayBand.Dark); Assert.AreEqual(DayBand.Dark, WorldClock.GetBand(WorldClock.CurrentTick)); }
 
         // ── fire holds animals off ───────────────────────────────────────
 
-        [TestCase("Viper")] [TestCase("CaveBear")] [TestCase("GiantSpider")] [TestCase("JungleStalker")] [TestCase("BrittleHound")] [TestCase("CaveBat")]
+        [TestCase("CaveBear")] [TestCase("Scorpion")] [TestCase("BrittleHound")] [TestCase("CaveBat")]
         public void AnAnimalKeepsTwoCellsClearOfALitTorch(string blueprint)
         {
             var beast = Beast(blueprint, 16); Hale(beast); Torch();
             Assert.AreEqual(3, Nearest(beast, 12)); Assert.False(Struck, string.Join("|", Log));
         }
 
-        [TestCase("Viper")] [TestCase("CaveBear")]
+        [TestCase("BrittleHound")] [TestCase("CaveBear")]
         public void AnUnlitTorchHoldsNothingOff(string blueprint)
         { var beast = Beast(blueprint, 16); Hale(beast); Torch(lit: false); Assert.AreEqual(1, Nearest(beast, 12)); Assert.True(Struck); Assert.IsEmpty(Notes); }
 
         [TestCase("Campfire")] [TestCase("UntendedFire")] [TestCase("SpreadCookingCoals")]
         public void BesideAFireYouAreLeftAlone(string fire)
-        { Place(fire, 9, 10); var beast = Beast("Viper", 16); Hale(beast); Assert.Greater(Nearest(beast, 12), 1); Assert.False(Struck); }
+        { Place(fire, 9, 10); var beast = Beast("BrittleHound", 16); Hale(beast); Assert.Greater(Nearest(beast, 12), 1); Assert.False(Struck); }
 
         [Test] public void ADeadHearthHoldsNothingOff()
-        { Place("CampHearth", 9, 10); var beast = Beast("Viper", 16); Hale(beast); Assert.AreEqual(1, Nearest(beast, 12)); }
+        { Place("CampHearth", 9, 10); var beast = Beast("BrittleHound", 16); Hale(beast); Assert.AreEqual(1, Nearest(beast, 12)); }
 
         [Test] public void AnythingBurningWillDo()
         {
             var grass = Place("Grass", 9, 10); var heat = grass.GetPart<ThermalPart>() ?? new ThermalPart(); if (heat.ParentEntity == null) grass.AddPart(heat);
-            var beast = Beast("Viper", 16); Hale(beast); Assert.AreEqual(1, Nearest(beast, 12)); MessageLog.Clear();
+            var beast = Beast("BrittleHound", 16); Hale(beast); Assert.AreEqual(1, Nearest(beast, 12)); MessageLog.Clear();
             Zone.RemoveEntity(beast); heat.Temperature = heat.FlameTemperature + 50; if (grass.GetPart<FuelPart>() is FuelPart fuel) { fuel.FuelMass = 500; fuel.BurnRate = 1; }
-            var other = Beast("Viper", 16); Hale(other); Assert.Greater(Nearest(other, 12), 1);
+            var other = Beast("BrittleHound", 16); Hale(other); Assert.Greater(Nearest(other, 12), 1);
         }
 
         [Test] public void ItBacksAwayWhenTheFlameComesCloser()
         {
-            var beast = Beast("Viper", 11); Hale(beast); Act(beast); Assert.AreEqual(1, Gap(beast, Actor)); MessageLog.Clear();
+            var beast = Beast("BrittleHound", 11); Hale(beast); Act(beast); Assert.AreEqual(1, Gap(beast, Actor)); MessageLog.Clear();
             Torch(); Act(beast); Assert.AreEqual(2, Gap(beast, Actor)); Act(beast); Assert.AreEqual(3, Gap(beast, Actor)); Assert.False(Struck);
         }
 
         [Test] public void ItSlipsAlongAWallRatherThanFight()
         {
             for (int y = 5; y <= 15; y++) Place("StoneWall", 12, y);
-            var beast = Beast("Viper", 11); Hale(beast); Torch();
+            var beast = Beast("BrittleHound", 11); Hale(beast); Torch();
             for (int i = 0; i < 4; i++) Act(beast);
             Assert.AreEqual(3, Gap(beast, Actor)); Assert.False(Struck); Assert.AreEqual(0, Told("FlameDefied"));
         }
@@ -94,17 +67,17 @@ namespace CavesOfOoo.Tests
 
         [Test] public void OnceHurtItNoLongerMinds()
         {
-            var beast = Beast("Viper", 14); Wound(beast); Torch(); Assert.AreEqual(1, Nearest(beast, 8)); Assert.True(Struck);
+            var beast = Beast("BrittleHound", 14); Wound(beast); Torch(); Assert.AreEqual(1, Nearest(beast, 8)); Assert.True(Struck);
             Assert.AreEqual(1, Log.Count(m => m.Contains("no longer minds the flame")), string.Join("|", Log)); Assert.IsEmpty(Notes);
         }
 
         [Test] public void AHurtAnimalWithNoFlameAboutSaysNothingOfIt()
-        { var beast = Beast("Viper", 14); Wound(beast); Assert.AreEqual(1, Nearest(beast, 8)); Assert.False(Log.Any(m => m.Contains("flame"))); }
+        { var beast = Beast("BrittleHound", 14); Wound(beast); Assert.AreEqual(1, Nearest(beast, 8)); Assert.False(Log.Any(m => m.Contains("flame"))); }
 
         [Test] public void WithNowhereToGoItFights()
         {
             for (int y = 9; y <= 11; y++) Place("StoneWall", 12, y); Place("StoneWall", 11, 9); Place("StoneWall", 11, 11);
-            var beast = Beast("Viper", 11); Hale(beast); Torch(); Act(beast);
+            var beast = Beast("BrittleHound", 11); Hale(beast); Torch(); Act(beast);
             Assert.AreEqual(1, Gap(beast, Actor)); Assert.True(Struck); Assert.AreEqual(1, Log.Count(m => m.Contains("nowhere left to go")), string.Join("|", Log));
         }
 
@@ -113,7 +86,8 @@ namespace CavesOfOoo.Tests
         [TestCase("DesertBandit")] [TestCase("RuinScavenger")] [TestCase("SkeletalSentry")] [TestCase("StoneGolem")] [TestCase("Rotling")] [TestCase("SandWurm")] [TestCase("OldRiverwarden")]
         public void SomeThingsDoNotMindAFlame(string blueprint)
         {
-            var who = Beast(blueprint, 14); Hale(who); who.GetPart<BrainPart>().ClearGoals(); Torch(); Assert.Less(Nearest(who, 14), 3);
+            var who = Beast(blueprint, 14); Hale(who); who.GetPart<BrainPart>().ClearGoals(); Torch(); int near = int.MaxValue;
+            for (int i = 0; i < 14; i++) { Noise.Mark(Actor); near = Math.Min(near, Nearest(who, 1)); } Assert.Less(near, 3);
             Assert.False(Log.Any(m => m.Contains("flame")), string.Join("|", Log)); Assert.AreEqual(0, Told("FlameKeptOff"));
         }
 
@@ -135,17 +109,17 @@ namespace CavesOfOoo.Tests
         // ── what it does instead ─────────────────────────────────────────
 
         [Test] public void AFireInTheOpenCanBeWalkedAround()
-        { Place("Campfire", 14, 10); var beast = Beast("Viper", 18); Hale(beast); Assert.AreEqual(1, Nearest(beast, 24)); Assert.True(Struck); }
+        { Place("Campfire", 14, 10); var beast = Beast("BrittleHound", 18); Hale(beast); Assert.AreEqual(1, Nearest(beast, 24)); Assert.True(Struck); }
 
         [Test] public void AFireAcrossTheOnlyWayThroughKeepsItOut()
         {
             for (int x = 8; x <= 20; x++) { Place("StoneWall", x, 9); Place("StoneWall", x, 11); } Place("StoneWall", 8, 10);
-            Place("Campfire", 13, 10); var beast = Beast("Viper", 18); Hale(beast); Assert.AreEqual(6, Nearest(beast, 12)); Assert.False(Struck);
+            Place("Campfire", 13, 10); var beast = Beast("BrittleHound", 18); Hale(beast); Assert.AreEqual(6, Nearest(beast, 12)); Assert.False(Struck);
         }
 
         [Test] public void AfterAWhileItGivesUpAndYouCanRest()
         {
-            Place("Campfire", 9, 10); var beast = Beast("Viper", 15); Hale(beast);
+            Place("Campfire", 9, 10); var beast = Beast("BrittleHound", 15); Hale(beast);
             for (int i = 0; i < 8; i++) Act(beast); Assert.AreSame(beast, RestSystem.HostileNear(Actor, Zone));
             for (int i = 0; i < 22; i++) Act(beast); Assert.IsNull(RestSystem.HostileNear(Actor, Zone), "It is " + Gap(beast, Actor) + " away.");
             Assert.AreEqual(1, Log.Count(m => m.Contains("slinks away")), string.Join("|", Log)); Assert.False(Struck); Assert.AreEqual(1, Told("FlameGaveUp"));
@@ -153,22 +127,17 @@ namespace CavesOfOoo.Tests
 
         [Test] public void HurtingItAsItGoesBringsItBack()
         {
-            Torch(); var beast = Beast("Viper", 13); Hale(beast); for (int i = 0; i < 16; i++) Act(beast); Assert.True(beast.GetPart<BrainPart>().HasGoal<SlinkOffGoal>());
+            Torch(); var beast = Beast("BrittleHound", 13); Hale(beast); for (int i = 0; i < 16; i++) Act(beast); Assert.True(beast.GetPart<BrainPart>().HasGoal<SlinkOffGoal>());
             beast.GetStat("Hitpoints").BaseValue--; Assert.AreEqual(1, Nearest(beast, 20)); Assert.True(Struck);
         }
 
         [Test] public void AStandOffSurvivesASave()
         {
-            Torch(); var beast = Beast("Viper", 13); Hale(beast); for (int i = 0; i < 5; i++) Act(beast);
+            Torch(); var beast = Beast("BrittleHound", 13); Hale(beast); for (int i = 0; i < 5; i++) Act(beast);
             int held = beast.GetPart<BrainPart>().FindGoal<KillGoal>().HeldByFire; Assert.Greater(held, 2);
             var back = Reload(beast); Assert.AreEqual(held, back.GetPart<BrainPart>().FindGoal<KillGoal>().HeldByFire);
             for (int i = 0; i < 11; i++) Act(beast); var leaving = beast.GetPart<BrainPart>().FindGoal<SlinkOffGoal>(); Assert.NotNull(leaving);
             back = Reload(beast); Assert.AreEqual(leaving.FromX, back.GetPart<BrainPart>().FindGoal<SlinkOffGoal>().FromX);
-        }
-        Entity Reload(Entity from)
-        {
-            using var stream = new MemoryStream(); SaveGraphSerializer.SaveEntityBody(from, new SaveWriter(stream)); stream.Position = 0;
-            var to = new Entity(); SaveGraphSerializer.LoadEntityBody(to, new SaveReader(stream, Factory)); return to;
         }
 
         [Test] public void IdleAnimalsKeepClearTooAndLeaveIfAFireIsLitBesideThem()
@@ -185,37 +154,37 @@ namespace CavesOfOoo.Tests
 
         [Test] public void SeeingItOnceIsRemembered()
         {
-            Torch(); var beast = Beast("Viper", 15); Hale(beast); StringAssert.DoesNotContain("flame", Look(beast)); Nearest(beast, 6);
-            CollectionAssert.AreEqual(new[] { "You notice: the viper keeps clear of an open flame." }, Notes); Assert.AreEqual(1, Told("FlameKeptOff"));
+            Torch(); var beast = Beast("BrittleHound", 15); Hale(beast); StringAssert.DoesNotContain("flame", Look(beast)); Nearest(beast, 6);
+            CollectionAssert.AreEqual(new[] { "You notice: the brittle hound keeps clear of an open flame." }, Notes); Assert.AreEqual(1, Told("FlameKeptOff"));
             StringAssert.Contains("Seen so far: keeps clear of an open flame.", Look(beast)); StringAssert.Contains("Keeping clear of the flame.", Look(beast));
-            Assert.Contains("Viper: keeps clear of an open flame.", WorldLessons.Read(Actor).ToList());
-            var second = Beast("Viper", 5); Hale(second); Nearest(second, 6); Assert.AreEqual(1, Notes.Length); StringAssert.Contains("Seen so far", Look(second));
+            Assert.Contains("Brittle hound: keeps clear of an open flame.", WorldLessons.Read(Actor).ToList());
+            var second = Beast("BrittleHound", 5); Hale(second); Nearest(second, 6); Assert.AreEqual(1, Notes.Length); StringAssert.Contains("Seen so far", Look(second));
         }
 
         [Test] public void WhatHurtsItAndWhatItMindsAreKeptTogether()
         {
-            Torch(); var beast = Beast("Viper", 15); Hale(beast); Nearest(beast, 6);
+            Torch(); var beast = Beast("BrittleHound", 15); Hale(beast); Nearest(beast, 6);
             var cold = new Damage(3); cold.AddAttribute("Cold"); CombatSystem.ApplyDamage(beast, cold, Actor, Zone);
-            Assert.Contains("Viper: cold bites deep; keeps clear of an open flame.", WorldLessons.Read(Actor).ToList());
+            Assert.Contains("Brittle hound: cold bites deep; keeps clear of an open flame.", WorldLessons.Read(Actor).ToList());
             Actor.Properties.Clear(); MessageLog.Clear(); CombatSystem.ApplyDamage(beast, new Damage(1), Actor, Zone);
-            var other = Beast("Viper", 5); Hale(other); var chill = new Damage(3); chill.AddAttribute("Cold"); CombatSystem.ApplyDamage(other, chill, Actor, Zone); Hale(other); Nearest(other, 6);
-            Assert.Contains("Viper: cold bites deep; keeps clear of an open flame.", WorldLessons.Read(Actor).ToList());
+            var other = Beast("BrittleHound", 5); Hale(other); var chill = new Damage(3); chill.AddAttribute("Cold"); CombatSystem.ApplyDamage(other, chill, Actor, Zone); Hale(other); Nearest(other, 6);
+            Assert.Contains("Brittle hound: cold bites deep; keeps clear of an open flame.", WorldLessons.Read(Actor).ToList());
         }
 
         [Test] public void NothingIsNoticedOfAnAnimalYouCannotSee()
         {
-            Torch(); MessageLog.Clear(); var beast = Beast("Viper", 15); Hale(beast); beast.GetPart<RenderPart>().Visible = false; Assert.AreEqual(3, Nearest(beast, 6));
+            Torch(); MessageLog.Clear(); var beast = Beast("BrittleHound", 15); Hale(beast); beast.GetPart<RenderPart>().Visible = false; Assert.AreEqual(3, Nearest(beast, 6));
             Assert.IsEmpty(Log); Assert.IsEmpty(WorldLessons.Read(Actor));
         }
 
         [Test] public void LookSaysNothingOfAFlameThatIsNotHoldingItOff()
-        { var beast = Beast("Viper", 13); Hale(beast); Act(beast); StringAssert.DoesNotContain("flame", Look(beast)); }
+        { var beast = Beast("BrittleHound", 13); Hale(beast); Act(beast); StringAssert.DoesNotContain("flame", Look(beast)); }
 
         // ── light gives you away ─────────────────────────────────────────
 
         bool Hunted(Entity by) { Act(by); return by.GetPart<BrainPart>().Target == Actor; }
 
-        [TestCase("DesertBandit")] [TestCase("MarlbackScrabbler")] [TestCase("SkeletalSentry")]
+        [TestCase("DesertBandit")] [TestCase("MarlbackScrabbler")] [TestCase("RuinScavenger")]
         public void InTheDarkALightIsSeenFromFartherOff(string blueprint)
         {
             Night(); var torch = Torch(lit: false); var who = Beast(blueprint, 25); Assert.False(Hunted(who));

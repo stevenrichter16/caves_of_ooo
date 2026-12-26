@@ -3870,6 +3870,23 @@
               "Value": "A short-faced bank burrower with a broad back of overlapping shale plates. Its grasping foreclaws rake loose earth into low walls around the burrow mouth."
             }
           ]
+        },
+        {
+          "Name": "DrawnTo",
+          "Params": [
+            {
+              "Key": "Takes",
+              "Value": "true"
+            },
+            {
+              "Key": "Worth",
+              "Value": "15"
+            },
+            {
+              "Key": "Lesson",
+              "Value": "loot"
+            }
+          ]
         }
       ],
       "Stats": [
@@ -13665,7 +13682,7 @@
           "Params": [
             {
               "Key": "Text",
-              "Value": "Salted strips that travel well, until their smell finds company. Drop or throw it onto ground a hunting furrowstalker can see, then stay out of sight. It may stop to eat once during that hunt. Approaching it can still provoke an attack; throwing meat at it is an attack."
+              "Value": "Salted strips that travel well, until their smell finds company. A hungry animal may leave off hunting for meat that lies in plain sight and well clear of you. A furrowstalker stops only once in a hunt, and only while you stay out of sight. Throwing meat at an animal is an attack."
             }
           ]
         },
@@ -13697,6 +13714,10 @@
         {
           "Key": "Tier",
           "Value": "1"
+        },
+        {
+          "Key": "Meat",
+          "Value": ""
         }
       ]
     },
@@ -19139,6 +19160,10 @@
               "Value": "A scrap of dark leather with too much wing for its body. It never holds still long enough to be counted."
             }
           ]
+        },
+        {
+          "Name": "Flits",
+          "Params": []
         }
       ],
       "Stats": [
@@ -19467,6 +19492,19 @@
             {
               "Key": "Description",
               "Value": "Shoulders first, then the rest of it. The coat is thick enough to lose a hand in, and the nose never stops working. It is thinner than a bear this size should be."
+            }
+          ]
+        },
+        {
+          "Name": "DrawnTo",
+          "Params": [
+            {
+              "Key": "What",
+              "Value": "Meat;Corpse"
+            },
+            {
+              "Key": "Lesson",
+              "Value": "meat"
             }
           ]
         }
@@ -19845,6 +19883,23 @@
               "Value": "Overlapping plates the colour of old honey, jointed so finely that the gaps hardly show. The tail is always a little ahead of the rest of it."
             }
           ]
+        },
+        {
+          "Name": "CommittedMelee",
+          "Params": [
+            {
+              "Key": "AttackName",
+              "Value": "a tail strike"
+            },
+            {
+              "Key": "Reach",
+              "Value": "2"
+            },
+            {
+              "Key": "DamagePercent",
+              "Value": "200"
+            }
+          ]
         }
       ],
       "Stats": [
@@ -20135,6 +20190,15 @@
               "Value": "A blunt, ringed body as thick as a barrel, dry as the sand it comes up through. There are no eyes. It turns toward footsteps."
             }
           ]
+        },
+        {
+          "Name": "HuntsBySound",
+          "Params": [
+            {
+              "Key": "Window",
+              "Value": "1"
+            }
+          ]
         }
       ],
       "Stats": [
@@ -20287,6 +20351,15 @@
               "Value": "Eight legs as long as walking sticks, each one plated, folded around a body you could not get your arms round. It waits where the ceiling is low."
             }
           ]
+        },
+        {
+          "Name": "Bides",
+          "Params": [
+            {
+              "Key": "Reach",
+              "Value": "3"
+            }
+          ]
         }
       ],
       "Stats": [
@@ -20409,6 +20482,15 @@
             {
               "Key": "Description",
               "Value": "A narrow green coil with a head like an arrow point, lying where the warmth is. It watches your feet rather than your face."
+            }
+          ]
+        },
+        {
+          "Name": "Bides",
+          "Params": [
+            {
+              "Key": "Reach",
+              "Value": "2"
             }
           ]
         }
@@ -20565,6 +20647,10 @@
               "Value": "A heavy, long-armed ape with matted fur across the back and shoulders. It beats the ground before it decides, and looks you in the eye while it does."
             }
           ]
+        },
+        {
+          "Name": "Bluffs",
+          "Params": []
         }
       ],
       "Stats": [
@@ -20683,6 +20769,23 @@
             {
               "Key": "Description",
               "Value": "Wrapped in whatever the ruin had left. It keeps something heavy in one hand and the other hand free for anything you might drop."
+            }
+          ]
+        },
+        {
+          "Name": "DrawnTo",
+          "Params": [
+            {
+              "Key": "Takes",
+              "Value": "true"
+            },
+            {
+              "Key": "Worth",
+              "Value": "5"
+            },
+            {
+              "Key": "Lesson",
+              "Value": "loot"
             }
           ]
         }
@@ -20844,6 +20947,28 @@
             {
               "Key": "Description",
               "Value": "Bones in an iron helmet, standing the way someone once told it to stand. There is nothing left on them to rot, and they are as dry as old thatch."
+            }
+          ]
+        },
+        {
+          "Name": "Brain",
+          "Params": [
+            {
+              "Key": "Wanders",
+              "Value": "false"
+            },
+            {
+              "Key": "Staying",
+              "Value": "true"
+            }
+          ]
+        },
+        {
+          "Name": "KeepsPost",
+          "Params": [
+            {
+              "Key": "Beat",
+              "Value": "6"
             }
           ]
         }
@@ -22086,6 +22211,40 @@
               "Value": "Long, sand-pale and low, with a stride that never kicks up dust. You see it a while after it has seen you."
             }
           ]
+        },
+        {
+          "Name": "DrawnTo",
+          "Params": [
+            {
+              "Key": "What",
+              "Value": "Meat"
+            },
+            {
+              "Key": "Lesson",
+              "Value": "meat"
+            }
+          ]
+        },
+        {
+          "Name": "Bides",
+          "Params": [
+            {
+              "Key": "Reach",
+              "Value": "3"
+            },
+            {
+              "Key": "Follows",
+              "Value": "5"
+            },
+            {
+              "Key": "Weakened",
+              "Value": "60"
+            },
+            {
+              "Key": "Patience",
+              "Value": "30"
+            }
+          ]
         }
       ],
       "Stats": [
@@ -22403,6 +22562,19 @@
               "Value": "2"
             }
           ]
+        },
+        {
+          "Name": "DrawnTo",
+          "Params": [
+            {
+              "Key": "What",
+              "Value": "Meat"
+            },
+            {
+              "Key": "Lesson",
+              "Value": "meat"
+            }
+          ]
         }
       ],
       "Stats": [
@@ -22525,6 +22697,32 @@
             {
               "Key": "Description",
               "Value": "A green-dappled hunter, all shoulder and patience. It stops whenever you stop."
+            }
+          ]
+        },
+        {
+          "Name": "DrawnTo",
+          "Params": [
+            {
+              "Key": "What",
+              "Value": "Meat"
+            },
+            {
+              "Key": "Lesson",
+              "Value": "meat"
+            }
+          ]
+        },
+        {
+          "Name": "Bides",
+          "Params": [
+            {
+              "Key": "Reach",
+              "Value": "1"
+            },
+            {
+              "Key": "Mirrors",
+              "Value": "true"
             }
           ]
         }
@@ -22652,6 +22850,19 @@
             {
               "Key": "Description",
               "Value": "A child-sized heap of leaf mould and pale caps that has learned to run. Breathing near it tastes of cellars. White threads hold it together, and the older ones are dry as lint."
+            }
+          ]
+        },
+        {
+          "Name": "DrawnTo",
+          "Params": [
+            {
+              "Key": "What",
+              "Value": "Corpse"
+            },
+            {
+              "Key": "Lesson",
+              "Value": "carrion"
             }
           ]
         }
@@ -23538,6 +23749,23 @@
             {
               "Key": "Description",
               "Value": "A scorpion with light coming clean through its plates. They tick against each other when the air cools. You can see the sting fill before it strikes."
+            }
+          ]
+        },
+        {
+          "Name": "CommittedMelee",
+          "Params": [
+            {
+              "Key": "AttackName",
+              "Value": "a glass sting"
+            },
+            {
+              "Key": "Reach",
+              "Value": "2"
+            },
+            {
+              "Key": "DamagePercent",
+              "Value": "200"
             }
           ]
         }
@@ -26932,7 +27160,7 @@
           "Params": [
             {
               "Key": "Text",
-              "Value": "Fresh flesh; useful food, or a costly distraction. Drop or throw it onto ground a hunting furrowstalker can see, then stay out of sight. It may stop to eat once during that hunt. Approaching it can still provoke an attack; throwing meat at it is an attack."
+              "Value": "Fresh flesh; useful food, or a costly distraction. A hungry animal may leave off hunting for meat that lies in plain sight and well clear of you. A furrowstalker stops only once in a hunt, and only while you stay out of sight. Throwing meat at an animal is an attack."
             }
           ]
         },
@@ -26998,6 +27226,10 @@
         {
           "Key": "Tier",
           "Value": "1"
+        },
+        {
+          "Key": "Meat",
+          "Value": ""
         }
       ]
     },
@@ -27118,6 +27350,10 @@
         {
           "Key": "Tier",
           "Value": "1"
+        },
+        {
+          "Key": "Meat",
+          "Value": ""
         }
       ]
     },
@@ -27891,7 +28127,7 @@
         { "Name": "Examinable", "Params": [
           { "Key": "Description", "Value": "Green-barred and still cold from the lake. Somebody gutted it already, and not neatly." } ] }
       ],
-      "Tags": [ { "Key": "CuresTo", "Value": "SaltCuredPerch" }, { "Key": "Tier", "Value": "1" } ]
+      "Tags": [ { "Key": "CuresTo", "Value": "SaltCuredPerch" }, { "Key": "Tier", "Value": "1" }, { "Key": "Meat", "Value": "" } ]
     },
     {
       "Name": "RoastedLakePerch",
@@ -27906,7 +28142,7 @@
         { "Name": "Examinable", "Params": [
           { "Key": "Description", "Value": "The striped skin has browned and the flesh comes away from the little bones in flakes." } ] }
       ],
-      "Tags": [ { "Key": "Tier", "Value": "1" } ]
+      "Tags": [ { "Key": "Tier", "Value": "1" }, { "Key": "Meat", "Value": "" } ]
     },
     {
       "Name": "CutlassPerch",
@@ -27924,7 +28160,7 @@
         { "Name": "Examinable", "Params": [
           { "Key": "Description", "Value": "Long and flat, pale as the back of a knife, with a straight spine like a rib of glass. Limp in the hand -- but frozen hard, the trappers in the spray say, it holds an edge." } ] }
       ],
-      "Tags": [ { "Key": "CuresTo", "Value": "SaltCuredPerch" }, { "Key": "Tier", "Value": "1" } ]
+      "Tags": [ { "Key": "CuresTo", "Value": "SaltCuredPerch" }, { "Key": "Tier", "Value": "1" }, { "Key": "Meat", "Value": "" } ]
     },
     {
       "Name": "RoastedCutlassPerch",
@@ -27939,7 +28175,7 @@
         { "Name": "Examinable", "Params": [
           { "Key": "Description", "Value": "Cooked through. The long spine lifts out whole, and the flesh beside it is sweeter than a lake fish." } ] }
       ],
-      "Tags": [ { "Key": "Tier", "Value": "1" } ]
+      "Tags": [ { "Key": "Tier", "Value": "1" }, { "Key": "Meat", "Value": "" } ]
     },
     {
       "Name": "SaltCuredPerch",
@@ -27956,7 +28192,7 @@
         { "Name": "Examinable", "Params": [
           { "Key": "Description", "Value": "Two perch, boned and pressed into one light travel portion. White salt catches in the folds." } ] }
       ],
-      "Tags": [ { "Key": "Tier", "Value": "1" } ]
+      "Tags": [ { "Key": "Tier", "Value": "1" }, { "Key": "Meat", "Value": "" } ]
     },
     {
       "Name": "FrozenCutlassPerch",
@@ -38207,6 +38443,28 @@
               "Value": "100"
             }
           ]
+        },
+        {
+          "Name": "Brain",
+          "Params": [
+            {
+              "Key": "Wanders",
+              "Value": "false"
+            },
+            {
+              "Key": "Staying",
+              "Value": "true"
+            }
+          ]
+        },
+        {
+          "Name": "KeepsPost",
+          "Params": [
+            {
+              "Key": "Beat",
+              "Value": "3"
+            }
+          ]
         }
       ],
       "Stats": [
@@ -39120,6 +39378,19 @@
           "Name": "Examinable",
           "Params": [
             { "Key": "Description", "Value": "Mostly mouth. It sits where the dead trees stand in the water and it does not chase, because it has never needed to." }
+          ]
+        },
+        {
+          "Name": "Bides",
+          "Params": [
+            {
+              "Key": "Reach",
+              "Value": "1"
+            },
+            {
+              "Key": "Rooted",
+              "Value": "true"
+            }
           ]
         }
       ],
@@ -40272,7 +40543,7 @@
           ]
         },
         { "Name": "Physics", "Params": [ { "Key": "Solid", "Value": "true" } ] },
-        { "Name": "Brain", "Params": [ { "Key": "SightRadius", "Value": "6" }, { "Key": "Wanders", "Value": "false" } ] },
+        { "Name": "Brain", "Params": [ { "Key": "SightRadius", "Value": "6" }, { "Key": "Wanders", "Value": "false" }, { "Key": "FleeThreshold", "Value": "0" } ] },
         { "Name": "MeleeWeapon", "Params": [ { "Key": "BaseDamage", "Value": "1d6" }, { "Key": "OnHitEffectsRaw", "Value": "Bleeding,45,1d3,8,0" } ] },
         {
           "Name": "Examinable",
@@ -40296,6 +40567,15 @@
             {
               "Key": "HarvestChance",
               "Value": "100"
+            }
+          ]
+        },
+        {
+          "Name": "Bides",
+          "Params": [
+            {
+              "Key": "Reach",
+              "Value": "1"
             }
           ]
         }
@@ -47331,6 +47611,23 @@
               "Value": "A small soot-dark creature with blunt claws and a nose dusted grey from old hearths. It paws through anything left near the cold ash."
             }
           ]
+        },
+        {
+          "Name": "DrawnTo",
+          "Params": [
+            {
+              "Key": "Takes",
+              "Value": "true"
+            },
+            {
+              "Key": "Worth",
+              "Value": "3"
+            },
+            {
+              "Key": "Lesson",
+              "Value": "loot"
+            }
+          ]
         }
       ],
       "Stats": [
@@ -47454,6 +47751,23 @@
             {
               "Key": "Description",
               "Value": "A squat earth-grubber with soil worked into the creases of its skin. Its broad claws have loosened more roots than the farmer cares to count."
+            }
+          ]
+        },
+        {
+          "Name": "DrawnTo",
+          "Params": [
+            {
+              "Key": "Takes",
+              "Value": "true"
+            },
+            {
+              "Key": "What",
+              "Value": "Food"
+            },
+            {
+              "Key": "Lesson",
+              "Value": "food"
             }
           ]
         }

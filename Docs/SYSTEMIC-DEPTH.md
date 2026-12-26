@@ -60,6 +60,7 @@ forced event. Text describes properties and results. It never names a solution.
 | S49 | Bone was a weaker metal, and nothing could be put on a blade by hand | Bone is porous. Dip a bone weapon in any flask or pool, or in venom, and its next three wounds carry some. What it then does is up to the liquid | `BoneDipping`, `DippedWeaponPart`, `OnHitWeaponEffects`, `CombatUtilityActions`, `ItemExamineService`, `Objects.json`, `Materials_V1.json` |
 | S50 | Three of the 72 wild enemies had a weakness, nothing said so, and 22 had no description | A hit says how its element took. The first time, you notice it, and Look, Examine and the journal remember it for that kind of creature. Bodies of one sort answer alike | `CreatureLessons`, `CombatSystem`, `StatusEffectsPart`, `LookQueryService`, `ExamineDocumentBuilder`, `WorldLessons`, `Objects.json` |
 | S51 | Fire was only a weapon: every animal walked straight up to it. A light in the dark had no drawback | Animals stay two cells clear of an open flame until they are hurt or cornered, and after a while they give up and go. In the dark, a light shows whoever holds it to people up to six cells farther off | `FireShy`, `SeenByLight`, `SlinkOffGoal`, `KillGoal`, `BoredGoal`, `AIHelpers`, `StairTravel`, `CreatureLessons`, `CombatIntentReadout`, `Objects.json` |
+| S52 | The plainest enemies all did the same thing: walk up and hit | Each has one habit you can see, that the game remembers, and that you can use. Bears and hounds stop for meat, scavengers run off with what you drop, snakes and spiders wait for you to come close, sentries keep to their ground, a stalker moves only when you do. Most hold until you hurt the creature | `HabitPart`, `DrawnToPart`, `BidesPart`, `KeepsPostPart`, `FlitsPart`, `BluffsPart`, `KillGoal`, `BloomGoal`, `CommittedMeleePart`, `CreatureLessons`, `CombatIntentReadout`, `Objects.json` |
 
 ## Decisions worth knowing
 
@@ -177,6 +178,17 @@ forced event. Text describes properties and results. It never names a solution.
   torch from being a shield in a fight you started. 26 kinds mind a flame. The other wild ones each have a reason in the test: no
   eyes, in the water, above it, dead, stone, fungus. Being seen by your light is for whoever hunts by eye and is not an animal.
   Ambushes, guards and witnesses keep their own distances. The faint glow you always have does not count.
+- **S52.** The habits come from the creatures' own descriptions, which already promised them: the stalker "stops whenever you stop",
+  the ape "beats the ground before it decides", the toad "does not chase, because it has never needed to". One rule covers nearly
+  all of them: a habit holds until you hurt the creature, so none is a way to kill for free. Meat works for an animal that has not
+  been hurt, and only when it lies clear of your feet. One animal eats one piece, so a pack needs a pile. It walks to the meat, so
+  whatever lies under the meat gets it. A thief takes anything worth its while, uses it, and drops it when killed. It leaves alone
+  what you have set up, what somebody owns, and keys. The prowler follows five cells behind, comes in when you are below 60% health
+  and goes away after 30 turns without an opening. The bat bites, is gone, and swoops back in. The sand wurm, which has no eyes, now
+  hears instead of seeing, so felt laid underfoot works on it. Both scorpions draw back before they sting, so you can step aside.
+  Companions and posted guards have no habits.
+  *Changed from the plan:* the two bloomed creatures were to get a new "strikes whatever is beside it" rule. They already had one,
+  so the new one was dropped and watching the old one now teaches it.
 
 ## Idea, not built: gear that breaks but is easy to mend
 
@@ -231,7 +243,8 @@ The game code ran headlessly through `Tools/EditModeRunner` (real game rules, st
 | S48: the trait class with shoving, slams, hooks, grips, throwing, effects, bestiary, liquids and gear making | About 1,010 run, all pass. With the stone rule switched off, 10 of the 18 new cases fail and the counter-checks pass |
 | S49: dipping, with gear making, liquids, flasks, throwing, on-hit effects, examining, tonics, brewing and saves | About 1,850 run. Nine fail. Eight failed before this work, and the ninth, a save memory check, gives the same number with the original save code. With the wound step switched off, 8 dipping cases fail and the rest pass |
 | S50: the new class with resistance, hit text, spells, rites, retorts, thrown weapons, bestiary, Look, Examine, saves and hazard paths | About 1,080 run. Two fail, both known `SavedPartContractTests`. With the "is this its own nature" and "can you see who did it" checks removed, their two cases fail and the rest pass |
-| S51: the new class (56) with pursuit, goals, companions, ambush, bestiary, territory, meat bait, Look, Examine, saves, stairs, rest, torches and camp tools | About 1,470 run. Three fail, all known before (two `SavedPartContractTests`, one `SpreadCookingPipelineTests`). Seven `DensityPhase1AdversarialTests` need diagnostics switched on and pass with that. Five rules removed on purpose were each caught |
+| S51: the new class (56) with pursuit, goals, companions, ambush, bestiary, territory, meat bait, Look, Examine, saves, stairs, rest and camp tools | About 1,470 run. Three fail, all known before (two `SavedPartContractTests`, one `SpreadCookingPipelineTests`). Seven `DensityPhase1AdversarialTests` need diagnostics switched on and pass with that. Five rules removed on purpose were each caught |
+| S52: the new class (92) with pursuit, companions, ambush, bestiary, bloom, raiders, supplies, thrown goods, corpses, venom, hunting by sound, wind-up attacks, Look, saves, and the torch and light classes S51 should have run | About 1,650 run. 56 fail, and the same 56 fail on the version before: map seeds that come out differently in this runner, and two known `SavedPartContractTests`. Eight rules broken on purpose made exactly their own ten cases fail |
 | Weapon and armor modifications, run on every weapon and armor item in the game | All eight apply or refuse with a reason. For the five that change numbers, the preview matched the result on the three items compared. The three mineral edges show no numbers, and their combat effect was checked by reading only |
 | Four fixes removed on purpose (S8, S9 twice, S13) | Each caught by its own test |
 
@@ -279,6 +292,13 @@ Neither has `JournalLessonsTests`. No one has played these changes.
 - 🔵 S51: a lit torch lasts about 166 turns and keeps most unhurt animals off, so early wandering is safer for the price of a hand. If that is
   too much in play, let the biggest animals ignore a hand torch but not a campfire.
 - 🔵 S51: the furrowstalker's private hunt for its reedback does not look for flames. It does once it turns on you.
+- 🟡 Fixed: a thief could have carried off a key you had yet to find.
+- 🟡 Fixed: an ape facing somebody else was said to look *you* in the eye, and the strike warning read "stone golem's a stone fist".
+- 🔵 S52: an animal that lies in wait still stops you resting and stops the walk to the stairs, as any enemy within ten cells does.
+- 🔵 S52: vipers, spiders, toads and sentries are now easier to leave alone, bats bite half as often, and a scorpion's sting can be
+  stepped away from. Early travel is safer for whoever pays attention. Judge it in play.
+- 🔵 S52: when you attack a lair, a raider may grab one of its one to three loose pieces of loot and run. It drops it when killed.
+- ⚪ S52: three frogs have no habit, and the test says why.
 - 🔵 Hides come only from creatures that left nothing before; bears still give meat.
 - 🧪 Compile the two interface files and run `JournalLessonsTests`, `RitePreviewTests`,
   `CryomancyRimeGripTests` and `LocalPorterOrderTests` in Unity before merging.

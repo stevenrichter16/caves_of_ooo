@@ -50,9 +50,11 @@ namespace CavesOfOoo.Core
                 // pre-swing (InputHandler's melee precedent — even a
                 // miss provokes). PersonalEnemies is permanent: the scar
                 // outlives the cure, by design.
+                bool friend = !FactionManager.IsHostile(me, adjacent);
                 adjacent.GetPart<BrainPart>()?.SetPersonallyHostile(me);
                 Think("the Bloom swings");
                 CombatSystem.PerformMeleeAttack(me, adjacent, zone, Rng);
+                if (friend) Show("anyone");
                 return;
             }
 
@@ -62,7 +64,7 @@ namespace CavesOfOoo.Core
             {
                 var theirs = zone.GetEntityPosition(near);
                 Think("away from the others");
-                AIHelpers.TryStepAway(me, zone, pos.x, pos.y, theirs.x, theirs.y);
+                if (AIHelpers.TryStepAway(me, zone, pos.x, pos.y, theirs.x, theirs.y)) Show("driven");
                 return;
             }
 
@@ -77,6 +79,13 @@ namespace CavesOfOoo.Core
                     pos.x, pos.y, open.Value.x, open.Value.y);
             }
             // Already standing in it: the Bloom is satisfied. Sway.
+        }
+
+        /// <summary>S52: what one of the Bloom's own does, its kind is known by. Somebody who only caught it says nothing of theirs.</summary>
+        private void Show(string habit)
+        {
+            if (ParentEntity.HasPart<BloomOnCreatePart>() && CreatureLessons.LearnHabit(ParentEntity, CurrentZone, habit) is string noticed)
+                MessageLog.Add(noticed);
         }
 
         // Internal statics: shared with BloomedEffect's SM-F player

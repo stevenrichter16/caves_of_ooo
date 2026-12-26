@@ -270,7 +270,7 @@ namespace CavesOfOoo.Tests
         [Test] public void HeardStep_AuthoredHuntersAndAnOrdinaryObserverAtTheSameWall()
         {
             var all = f.Factory.Blueprints.Values.Where(b => b.Parts.ContainsKey("HuntsBySound")).Select(b => b.Name);
-            CollectionAssert.AreEquivalent(new[] { "PaleStalker", "PaleMatriarch" }, all);
+            CollectionAssert.AreEquivalent(new[] { "PaleStalker", "PaleMatriarch", "SandWurm" }, all);
             var quarry = f.Actor(14, 10, skills: "");
             var hunter = Listener("PaleStalker", 10, 10, quarry);
             var hound = Listener("BrittleHound", 10, 11, quarry);

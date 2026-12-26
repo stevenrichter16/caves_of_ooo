@@ -23,7 +23,7 @@ namespace CavesOfOoo.Core
         {
             var intent = CurrentIntent(actor, zone);
             if (intent == null || (!intent.IsWindingUp && !intent.IsRecovering))
-                return actor != null && !actor.HasTag("Player") && IsVisibleActor(actor, zone) ? FireShy.Describe(actor, zone) : null;
+                return actor != null && !actor.HasTag("Player") && IsVisibleActor(actor, zone) ? FireShy.Describe(actor, zone) ?? CreatureBehaviors.Posture(actor, zone) : null;
             // A removed/moved windup may await its next authoritative AI action.
             // Do not describe its old direction at a different physical origin.
             var at = zone.GetEntityCell(actor);
@@ -62,13 +62,17 @@ namespace CavesOfOoo.Core
                 if (ThreatensVisibleCell(actor, zone, cell))
                 {
                     var intent = actor.GetPart<CommittedMeleePart>();
-                    string ray = "In the path of " + actor.GetDisplayName() + "'s " + intent.AttackName
+                    string ray = "In the path of " + actor.GetDisplayName() + "'s " + Bare(intent.AttackName)
                         + ". Step aside or interrupt the attack.";
                     return shadow == null ? ray : shadow + " " + ray;
                 }
             }
             return shadow;
         }
+
+        /// <summary>"a stone fist" follows an owner as "stone fist".</summary>
+        private static string Bare(string attack) => attack == null ? "attack"
+            : attack.StartsWith("an ", System.StringComparison.Ordinal) ? attack.Substring(3) : attack.StartsWith("a ", System.StringComparison.Ordinal) ? attack.Substring(2) : attack;
 
         private static string DiveWarning(Zone zone, Cell cell)
         {

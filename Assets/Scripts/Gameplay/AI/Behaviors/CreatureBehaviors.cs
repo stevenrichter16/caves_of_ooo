@@ -42,6 +42,22 @@ namespace CavesOfOoo.Core
             return false;
         }
 
+        /// <summary>Whatever a habit remembered of the last hunt is over (§S52).</summary>
+        internal static void HuntBegan(Entity actor)
+        {
+            var parts = actor?.Parts;
+            if (parts != null) for (int i = 0; i < parts.Count; i++) if (parts[i] is HabitPart habit) habit.HuntBegan();
+        }
+
+        /// <summary>For Look: what one of its habits has it doing, or null. Read-only.</summary>
+        internal static string Posture(Entity actor, Zone zone)
+        {
+            var parts = actor?.Parts;
+            if (parts == null || actor.GetPart<BrainPart>()?.PartyLeader != null) return null;
+            for (int i = 0; i < parts.Count; i++) if (parts[i] is HabitPart habit && habit.Posture(zone) is string words) return words;
+            return null;
+        }
+
         public static bool AdvancePending(Entity actor, Zone zone, Random rng)
         {
             var parts = actor?.Parts;

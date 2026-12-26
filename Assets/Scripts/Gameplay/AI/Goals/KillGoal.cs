@@ -53,6 +53,8 @@ namespace CavesOfOoo.Core
                 || Target.GetStatValue("Hitpoints", 1) <= 0 || CombatSystem.IsDeathHandled(Target);
         }
 
+        public override void OnPush() => CreatureBehaviors.HuntBegan(ParentEntity);
+
         public override void OnPop()
         {
             // Clearing/replacing goals cannot cancel an already-paid fixed-ray
@@ -240,8 +242,10 @@ namespace CavesOfOoo.Core
             string what = Target.HasTag("Player") ? "you" : Target.GetDisplayName();
             string text = verb + " " + what + (reacquired ? " again." : ".");
             Think(text);
-            if (Witnessed(ParentEntity) && Witnessed(Target))
-                MessageLog.Add(MessageLog.CombatName(ParentEntity, Target, CurrentZone) + " " + text);
+            if (!Witnessed(ParentEntity) || !Witnessed(Target)) return;
+            MessageLog.Add(MessageLog.CombatName(ParentEntity, Target, CurrentZone) + " " + text);
+            // Losing somebody who stands in plain view is what gives it away.
+            if (hearing && !reacquired && CreatureLessons.LearnHabit(ParentEntity, CurrentZone, "sound") is string noticed) MessageLog.Add(noticed);
         }
     }
 }

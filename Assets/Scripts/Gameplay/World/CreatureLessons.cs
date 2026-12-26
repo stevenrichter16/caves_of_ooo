@@ -49,9 +49,24 @@ namespace CavesOfOoo.Core
             : stat == ElementalStatusResistance.Electric ? "shock" : stat == ElementalStatusResistance.Acid ? "acid" : null;
 
         /// <summary>What a habit looks like, in words that follow the creature's name.</summary>
-        static string HabitWords(string habit) => habit switch
+        internal static string HabitWords(string habit) => habit switch
         {
             FireShy.Habit => "keeps clear of an open flame",
+            "meat" => "turns aside for meat",
+            "carrion" => "turns aside for the dead",
+            "food" => "turns aside for food",
+            "loot" => "stops for anything worth picking up",
+            "bides" => "waits for you to come close",
+            "rooted" => "will not come after anyone",
+            "trails" => "hangs back until you are weak",
+            "mirrors" => "moves only when you move",
+            "post" => "will not go far from its own ground",
+            "flits" => "bites and is out of reach again",
+            "bluffs" => "beats the ground first, and lets anyone go who backs away",
+            "anyone" => "strikes whatever is beside it, friend or not",
+            "driven" => "moves off from whoever comes near",
+            "sound" => "hunts by sound",
+            "windup" => "draws back before it strikes",
             _ => null
         };
 
