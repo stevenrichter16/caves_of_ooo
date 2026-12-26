@@ -258,8 +258,16 @@ namespace CavesOfOoo.Rendering
                 TradeButton(new Rect(x + MinusStart, y, MinusEnd - MinusStart, TradeRowHeight), "−", false);
             TradeText(new Rect(x + (marked > 0 ? MinusEnd : 407), y, marked > 0 ? 66 : 86, TradeRowHeight), count, marked > 0 ? LGreen : LMuted,
                 16, FontStyle.Normal, TextAnchor.MiddleRight);
-            string value = RentalSystem.IsRented(row.Item) ? "On loan" : RowPrice(row, buying, marked).ToString();
-            TradeText(new Rect(x + 506, y, 86, TradeRowHeight), value, LInk, 17, FontStyle.Normal, TextAnchor.MiddleRight);
+            bool loan = RentalSystem.IsRented(row.Item);
+            string value = loan ? "On loan" : RowPrice(row, buying, marked).ToString();
+            // A shelf of identical fixtures quotes one piece. An ordinary stack quotes the
+            // entire stack, which need not cost its first unit's price times its size.
+            if (!loan && units > 1)
+                value += _deal == null ? (row.Lot != null ? " each" : " total")
+                    : marked == 0 ? " for 1" : " total";
+            // Reserve enough room for all digits even at the purse limit.
+            int size = Mathf.Min(17, 170 / value.Length);
+            TradeText(new Rect(x + 496, y, 96, TradeRowHeight), value, LInk, size, FontStyle.Normal, TextAnchor.MiddleRight);
         }
 
         private void RenderTradeSelection()
@@ -274,12 +282,16 @@ namespace CavesOfOoo.Rendering
                 bool buying = _panel == 0;
                 int units = row.Units;
                 int marked = _deal == null ? 0 : MarkedCount(row, buying);
-                string quantity = _deal == null && row.Lot != null ? $"{units} available"
-                    : _deal == null ? (units == 1 ? "1 item" : units + " items · whole stack")
-                    : marked + " / " + units + " in offer";
+                bool choose = _deal == null && units > 1 && row.CanDivide;
+                string quantity = _deal != null ? marked + " / " + units + " in offer"
+                    : units == 1 ? "1 item" : choose ? $"{units} available" : units + " items · whole stack only";
                 int value = RowPrice(row, buying, marked);
                 string quote = _tender == TenderKind.Drams ? Drams(value) : value + " value";
-                if (_deal == null && row.Lot != null && units > 1) quote += " each · Enter to choose quantity";
+                if (choose)
+                {
+                    quote += row.Lot != null ? " each" : $" for all {units}";
+                    quote += NativeGamepadInput.ShowHints ? " · A to choose quantity" : " · Enter to choose quantity";
+                }
                 if (_deal != null) quote += marked == 0 ? " for one" : " for the marked goods";
                 string load = marked > 0 && row.Lot != null ? $"{(long)row.Weight * marked} lb marked" : $"{row.TotalWeight} lb total";
                 TradeText(new Rect(38, 683, 805, 23), $"{quantity}   ·   {load}   ·   {quote}", LMuted, 17);

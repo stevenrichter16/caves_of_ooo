@@ -653,6 +653,7 @@ namespace CavesOfOoo.Tests
             Assert.That(text, Does.Contain("×11"));
             int each = TradeSystem.GetBuyPrice(parts[0], TradeSystem.GetTradePerformance(player), seller);
             Assert.Greater(each, 0);
+            Assert.That(TradeLedgerTestReader.VisibleLabels(ui).Any(label => label.text == each + " each"));
             TradeSystem.SetDrams(player, each * count);
             Command(ui, "ShowConfirmation");
             Assert.That(ScreenText(ui), Does.Contain("Buy 1 / 11"));

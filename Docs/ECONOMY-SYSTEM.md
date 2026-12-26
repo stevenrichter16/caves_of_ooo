@@ -9,6 +9,12 @@ the §5.3 verification sweep, then EC1.
 system. Start from existing design documents if there are any; otherwise brainstorm a system
 that fits the game.
 
+## Reading prices at the counter
+
+In the shop, a price marked **total** covers the full stack. **Each** is the price of one matching piece, such as a timber wall panel. When the goods can be divided, selecting the row opens a quantity choice with the actual quote for that amount. Rounding and limited demand can change the value of the next unit.
+
+In a composed deal, **for 1** previews a single unit. Once goods are marked, **total** covers only the marked quantity on that line. Confirming the offer still checks the goods, the price and both purses.
+
 ## Counter access and prepared goods
 
 At Sill, ask the provisioner about oil. The answer counts accessible retail bottles and omits freight. A staffed pen adds hours. Use C toward the strainer to see the load, then Everything here to check the press. Two gourds can become a bottle at the end of Dark if the shop has room and funds. A past batch stays on the press record even after sale. A bottle can also be on the shelf after a missed walk. [Two shifts and the same quote](Verification/FirstTenHours/Press.md)

@@ -84,17 +84,41 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void ShelfNamesStackTotalsAndOffersQuantityOnlyWherePossible()
+        {
+            var stack = Stock("BogSap", "bog sap", 3);
+            var timber = Carry("SalvagedTimber");
+            timber.GetPart<StackerPart>().StackCount = 4;
+            double performance = TradeSystem.GetTradePerformance(Actor);
+            int buy = TradeSystem.GetBuyPrice(stack, performance, merchant);
+            int sell = TradeSystem.GetSellPrice(timber, performance, merchant);
+            trade.Open(merchant);
+            string text = TradeLedgerTestReader.VisibleText(trade);
+            Assert.That(text, Does.Contain($"{buy} total").And.Contain($"{sell} total"));
+            Assert.That(text, Does.Contain("choose quantity").And.Contain("for all 3"));
+
+            stack.Properties[CavesOfOoo.Concerns.ConcernItems.CargoProperty] = "consignment";
+            Assert.False(stack.GetPart<StackerPart>().CanSplit());
+            typeof(TradeUI).GetMethod("Render", Private).Invoke(trade, null);
+            text = TradeLedgerTestReader.VisibleText(trade);
+            Assert.That(text, Does.Contain("whole stack only").And.Not.Contain("choose quantity"));
+            Assert.AreEqual(3, stack.GetPart<StackerPart>().StackCount);
+        }
+
+        [Test]
         public void DealViewCountsSelectedUnitsWithoutTurningADealIntoABarterOnlyShop()
         {
             var item = Stock("HealingTonic", "Field remedy", 5);
             trade.Open(merchant);
             Assert.False(trade.IsDealMode);
             Assert.True(trade.DealKey(KeyCode.D));
+            StringAssert.Contains(trade.Deal.QuoteLine(item, true, 1) + " for 1", TradeLedgerTestReader.VisibleText(trade));
             Assert.True(trade.DealKey(KeyCode.Return));
             Assert.True(trade.DealKey(KeyCode.RightArrow));
 
             Assert.AreEqual(2, trade.Deal.Taking(item));
             string text = TradeLedgerTestReader.VisibleText(trade);
+            StringAssert.Contains(trade.Deal.QuoteLine(item, true, 2) + " total", text);
             Assert.That(text, Does.Match(@"(?i)\b2\s*(?:/|of)\s*5\s+in offer\b"));
             Assert.That(text, Does.Contain("drams").IgnoreCase);
             Assert.AreEqual(137, TradeSystem.GetDrams(Actor));

@@ -87,7 +87,7 @@ namespace CavesOfOoo.Rendering
         private int _confirmStockCount, _quantityTyped;
         private int _confirmChoice;  // 0 = Yes, 1 = No
         private bool CanChooseTradeAmount => _confirmActive && !_confirmDeal
-            && _confirmStockCount > 1 && (_confirmRow.Lot != null || _confirmRow.Item?.GetPart<StackerPart>()?.CanSplit() == true);
+            && _confirmStockCount > 1 && _confirmRow.CanDivide;
 
         private struct TradeRow
         {
@@ -99,6 +99,7 @@ namespace CavesOfOoo.Rendering
             public BarterDeal.PieceLot Stock;
             public BarterDeal.PieceLot Lot => Item?.BlueprintName == "TimberWallPanel" ? Stock : null;
             public int Units => Lot?.Count ?? BarterDeal.Units(Item);
+            public bool CanDivide => Lot != null || Item?.GetPart<StackerPart>()?.CanSplit() == true;
             public int TotalWeight => Lot == null ? Weight : Weight * Units;
         }
 
