@@ -129,6 +129,22 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void ProvisionerExplainsRoadsideCustomsWithoutRequiringOrSpendingTheKit()
+        {
+            ConversationLoader.LoadFromJson(File.ReadAllText(Path.Combine(UnityEngine.Application.dataPath,
+                "Resources/Content/Conversations/Shopkeepers.json")), "Shopkeepers.json");
+            int count = Inventory.Objects.Count;
+            Assert.True(ConversationManager.StartConversation(Speaker("Shop_Provisioner"), _player));
+            ChooseTarget("Roadside");
+            Assert.That(ConversationManager.CurrentText, Does.Contain("dried meat").And.Contain("offer").And.Contain("injured"));
+            ChooseTarget("LookAfterBox");
+            Assert.That(ConversationManager.CurrentText, Does.Contain("guard frame").And.Contain("assign"));
+            ChooseTarget("Start");
+            Assert.AreEqual(count, Inventory.Objects.Count);
+            Assert.AreEqual(0, _changes);
+        }
+
+        [Test]
         public void ScribeCopiesTheNamedOriginalEvenIfItIsNotFirstAndNeverSubstitutes()
         {
             var other = Carry("ShatteredRimeGrimoire");

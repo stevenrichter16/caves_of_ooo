@@ -110,6 +110,28 @@ namespace CavesOfOoo.Tests
 
         RoadsideOfferPart Grant(string key) => box.Parts.OfType<RoadsideOfferPart>().Single(x => x.Service == key);
 
+        [TestCase(4, 8, "price declined")]
+        [TestCase(1, 0, "cannot afford")]
+        public void OnlyAWorkerWithANeedCanLeaveAPriceRefusal(int price, int funds, string expected)
+        {
+            Begin();
+            var hp = Worker.GetStat("Hitpoints");
+            hp.BaseValue = hp.Max;
+            TradeSystem.SetDrams(Worker, funds);
+            Supply("DriedMeat", 2);
+            Post(Player, box, "Meal", price);
+            var offer = Grant("Meal");
+            bool Pass() => ((IJourneyReaction)Visitor).TryReact(Worker, f.Manager, TurnManager.Active);
+            Assert.False(Pass());
+            Assert.IsNull(offer.Refusal, "A healthy passerby had no use for a meal.");
+            hp.BaseValue -= 5;
+            Assert.False(Pass());
+            Assert.AreEqual(expected, offer.Refusal);
+            Assert.AreEqual(funds, TradeSystem.GetDrams(Worker));
+            Assert.AreEqual(2, BarterDeal.Units(offer.Stock));
+            Assert.IsNull(box.GetProperty("RoadsideReceipt"));
+        }
+
         [Test]
         public void RepostingCannotBillTheSameWorkerForTwoServingsOnOneDuty()
         {

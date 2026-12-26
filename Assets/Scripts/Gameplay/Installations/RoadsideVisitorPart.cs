@@ -53,9 +53,10 @@ namespace CavesOfOoo.Core
                 if (!Permitted(offer.Service)) continue;
                 var service = RoadsideActions.Find(offer.Service);
                 if (service == null || !offer.Current(worker, zone)) continue;
+                // A passing worker with no use for this service didn't turn down its price.
+                if (!service.Requested(worker, offer)) continue;
                 if (offer.Fee > Math.Min(MaxFee, service.Price)) { offer.Refusal = "price declined"; continue; }
                 if (WorkEscrowPart.Spendable(worker) < offer.Fee) { offer.Refusal = "cannot afford"; continue; }
-                if (!service.Requested(worker, offer)) continue;
                 if (BusinessAction.Try(tx => TryStage(offer, tx))) return true;
             }
             return false;

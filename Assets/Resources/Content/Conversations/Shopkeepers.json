@@ -88,12 +88,28 @@
           "Text": "Come on in. Set your pack by the scales. What are you short of?",
           "Choices": [
             { "Text": "What sells best?", "Target": "Advice" },
+            { "Text": "Why leave a camp box by the road?", "Target": "Roadside" },
             {
               "Text": "Any lamp oil? Who presses it?",
               "Target": "LampOil",
               "Predicates": [{ "Key": "IfPlayerInZone", "Value": "Overworld.10.10.0" }]
             },
             { "Text": "Just passing.", "Target": "End" }
+          ]
+        },
+        {
+          "ID": "Roadside",
+          "Text": "A porter once limped home on a strip of dried meat from a box beside the track. Store some in yours and offer a meal for an injured traveler. If someone takes it, look for their mark on the box.",
+          "Choices": [
+            { "Text": "What stops them taking the lot?", "Target": "LookAfterBox" },
+            { "Text": "Back to supplies.", "Target": "Start" }
+          ]
+        },
+        {
+          "ID": "LookAfterBox",
+          "Text": "That offer is for one helping. Beasts are another matter. Set a guard frame by the box and assign it to watch. Mind which side a beast can reach.",
+          "Choices": [
+            { "Text": "Back to supplies.", "Target": "Start" }
           ]
         },
         {
