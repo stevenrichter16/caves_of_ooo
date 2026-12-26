@@ -123,7 +123,9 @@ namespace CavesOfOoo.Core
                 if (StoryletPart.Current?.IsQuestCompleted("RootBeerGuyCase") == true) return "The witness-book is accounted for and the gremlin is gone. Nothing else on this case, partner.";
                 HallunProgress(listener, out bool book, out bool gremlin);
                 if (book && gremlin) return "The witness-book and the gremlin are both accounted for. Let's close the case, partner.";
-                return "Here's what remains, partner. " + (book ? "The witness-book is accounted for. " : "Find my witness-book here in the village. ")
+                string last = speaker.GetProperty("WitnessBookArea", "here in the village");
+                return (book ? "The witness-book is accounted for. "
+                    : "Find my witness-book, partner. Look for two gold bands. I last wrote in it " + last + ". ")
                     + (gremlin ? "The soot gremlin is already dealt with." : "Drive off the soot gremlin. Then report back to me.");
             }
             return fallback;

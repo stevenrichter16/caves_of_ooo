@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using CavesOfOoo.Core;
 using CavesOfOoo.Data;
 using NUnit.Framework;
@@ -48,6 +49,31 @@ namespace CavesOfOoo.Tests
             var container = chest.GetPart<ContainerPart>();
             Assert.IsNotNull(container);
             Assert.Greater(container.Contents.Count, 0);
+        }
+
+        [TestCase(42)]
+        [TestCase(314)]
+        public void HallunRemembersADistrictNotALiveBookLocation(int seed)
+        {
+            var poi = new PointOfInterest(POIType.Village, "Starting Village", "Villagers");
+            var zone = new Zone(WorldMap.StartingZoneID);
+            Assert.True(new VillageBuilder(BiomeType.Cave, poi).BuildZone(zone, _factory, new Random(seed)));
+            Assert.True(new VillagePopulationBuilder(poi).BuildZone(zone, _factory, new Random(seed)));
+
+            var book = FindByBlueprint(zone, "DetectiveNotebook");
+            var keeper = zone.GetAllEntities().Single(e => e.GetPart<ConversationPart>()?.ConversationID == "RootBeerGuy_Quest");
+            Assert.NotNull(book);
+            var at = zone.GetEntityCell(book);
+            var (x, y) = VillageBuilder.GetVillageSquareCenter();
+            string area = keeper.GetProperty("WitnessBookArea");
+            Assert.IsNotEmpty(area);
+            if (Math.Abs(at.X - x) > 6) StringAssert.Contains(at.X < x ? "west" : "east", area);
+            if (Math.Abs(at.Y - y) > 3) StringAssert.Contains(at.Y < y ? "north" : "south", area);
+            if (Math.Abs(at.X - x) <= 6 && Math.Abs(at.Y - y) <= 3) StringAssert.Contains("square", area);
+            Assert.AreEqual("=", book.GetPart<RenderPart>().RenderString);
+            Assert.AreEqual("&W", book.GetPart<RenderPart>().ColorString);
+            zone.RemoveEntity(book);
+            Assert.AreEqual(area, keeper.GetProperty("WitnessBookArea"));
         }
 
         // WRS.M4 — Quartermaster wire-in. Without this test the

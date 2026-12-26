@@ -134,6 +134,21 @@ namespace CavesOfOoo.Tests
                 Assert.False(StoryletPart.Current.IsQuestActive("RootBeerGuyCase"));
             }
         }
+        [Test] public void HallunOffersAVisualClueAndOnlyTheDistrictHeRemembers()
+        {
+            using (var f = new FirstHourGuidanceFixture("RootBeerGuy_Quest"))
+            {
+                StringAssert.Contains("two gold bands", f.Text);
+                StringAssert.DoesNotContain("square", f.Text);
+                f.Speaker.Properties["WitnessBookArea"] = "near the village square";
+                f.Node("Searching");
+                StringAssert.Contains("near the village square", f.Text);
+                f.Book();
+                StringAssert.DoesNotContain("square", f.Text);
+                StringAssert.DoesNotContain("gold bands", f.Text);
+            }
+        }
+
         [Test] public void HallunStickyObjectiveRemainsFinishedEvenWhenBookIsNoLongerCarried()
         {
             using(var f=new FirstHourGuidanceFixture("RootBeerGuy_Quest"))

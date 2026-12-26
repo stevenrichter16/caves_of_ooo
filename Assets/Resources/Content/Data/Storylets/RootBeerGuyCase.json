@@ -8,7 +8,7 @@
       "Effects": [],
       "Quest": {
         "Name": "The Witness-Book",
-        "Accomplishment": "You found the witness-book and put it back in Hallun's hands.",
+        "Accomplishment": "You accounted for Hallun's witness-book and the soot gremlin.",
         "Stages": [
           {
             "ID": "find",
@@ -17,7 +17,7 @@
             "Objectives": [
               {
                 "ID": "find_notebook",
-                "Text": "Find Hallun's witness-book",
+                "Text": "Find Hallun's witness-book (two gold bands)",
                 "Optional": false,
                 "Hidden": false,
                 "Triggers": [

@@ -955,10 +955,17 @@ namespace CavesOfOoo.Core
 
             var notebook = new Entity { ID = "DetectiveNotebook", BlueprintName = "DetectiveNotebook" };
             notebook.Tags["Item"] = "";
-            notebook.AddPart(new RenderPart { DisplayName = "witness-book", RenderString = "=", ColorString = "&w" });
+            notebook.AddPart(new RenderPart { DisplayName = "witness-book", RenderString = "=", ColorString = "&W", RenderLayer = 5 });
             notebook.AddPart(new PhysicsPart { Takeable = true, Weight = 1 });
             notebook.AddPart(new CavesOfOoo.Storylets.CompleteObjectiveOnTaken { Quest = "RootBeerGuyCase", Objective = "find_notebook" });
-            zone.AddEntity(notebook, nx, ny);
+            if (zone.AddEntity(notebook, nx, ny))
+            {
+                // Hallun remembers a part of town. Never track the book after it moves.
+                var (sx, sy) = VillageBuilder.GetVillageSquareCenter();
+                string side = (Math.Abs(ny - sy) <= 3 ? "" : ny < sy ? "north" : "south")
+                    + (Math.Abs(nx - sx) <= 6 ? "" : nx < sx ? "west" : "east");
+                giver.Properties["WitnessBookArea"] = side == "" ? "near the village square" : "on the " + side + " side of town";
+            }
 
             // The soot gremlin — slaying it (by ANYONE: player, warden, etc.)
             // sets rbg_gremlin_routed via SetFactWhenSlain. The quest's
