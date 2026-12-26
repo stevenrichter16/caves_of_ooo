@@ -68,7 +68,11 @@ namespace CavesOfOoo.Skills
             // never passes through this helper.
             bool standing = target.GetStatValue("Hitpoints", 0) > 0
                 || (!target.HasTag("Creature") && target.GetPart<DestructiblePart>()?.HP > 0);
-            if (standing && _cast != null && _cast.Actor == attacker) _cast.Attempt(modifierElement);
+            if (standing && _cast != null && _cast.Actor == attacker)
+            {
+                CombatHistory.SpellTarget(attacker, target);
+                _cast.Attempt(modifierElement);
+            }
 
             // W2.5 — a spell at a person is a swing like any other
             // (see CombatSystem.PerformMeleeAttack's twin call).

@@ -188,7 +188,11 @@ namespace CavesOfOoo.Skills
                 // from a body they can see. Everyone else keeps the exit lines.
                 bool visible = CombatHistory.Seen(target);
                 bool named = caster.HasTag("Player") && visible;
-                if (visible) disclosed.Add(target);
+                if (visible)
+                {
+                    CombatHistory.SpellTarget(caster, target);
+                    disclosed.Add(target);
+                }
                 var res = ResonanceSystem.Spend(target, Element, Slots, caster, zone, NeededStatus, named);
                 if (visible) shownMarks += res.Removed.Count;
                 if (named)

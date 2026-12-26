@@ -1,4 +1,7 @@
 using System.IO;
+using System.Linq;
+using CavesOfOoo.Rendering;
+using CavesOfOoo.Skills;
 using NUnit.Framework;
 using UnityEngine;
 using CavesOfOoo.Core;
@@ -229,6 +232,39 @@ namespace CavesOfOoo.Tests
 
             Assert.Less(victim.GetStatValue("Hitpoints"), hp,
                 "reached AND resolved in one action");
+        }
+
+        [Test]
+        public void ArcBoltSeparatesTheHitFromTheChargedWaterUnderItsTarget()
+        {
+            var zone = new Zone();
+            for (int x = 5; x <= 8; x++) zone.GetCell(x, 5).IsVisible = zone.GetCell(x, 5).Explored = true;
+            var caster = Creature(zone, "caster", 5, 5);
+            caster.Tags["Player"] = "";
+            var victim = Creature(zone, "scrabbler", 7, 5);
+            zone.TileState.WriteCoating(7, 5, "water", 6);
+            var bolt = new Galvanism_ArcBolt();
+            caster.AddPart(new ActivatedAbilitiesPart());
+            caster.AddPart(new SkillsPart());
+            Assert.True(caster.GetPart<SkillsPart>().AddSkill(bolt));
+            Assert.True(bolt.OnCommand(new SkillEventContext
+            {
+                Attacker = caster, Defender = caster, Zone = zone,
+                DirectionX = 1, Rng = new System.Random(11)
+            }));
+
+            var record = CombatHistory.At(CombatHistory.Count - 1);
+            Assert.AreEqual("You -> scrabbler", CombatLogView.Heading(record));
+            var hits = record.Facts.Where(f => f.Kind == CombatChange.Damage).ToArray();
+            Assert.AreEqual(2, hits.Length);
+            Assert.IsEmpty(hits[0].Text);
+            Assert.AreEqual(hits[0].After, hits[1].Before);
+            Assert.AreEqual("Water + charge", hits[1].Text);
+            Assert.AreEqual(victim.GetStatValue("Hitpoints"), hits[1].After);
+            var lines = CombatLogView.Summary(record, 3, 26);
+            Assert.AreEqual("Arc Bolt", lines[0].Text);
+            StringAssert.Contains("200->", lines[1].Text);
+            StringAssert.Contains("Water + charge", lines[2].Text);
         }
 
         [Test]

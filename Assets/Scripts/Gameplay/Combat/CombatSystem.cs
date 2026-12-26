@@ -1003,6 +1003,11 @@ namespace CavesOfOoo.Core
         public static void ApplyDamage(Entity target, Damage damage, Entity source, Zone zone)
             => ApplyDamageCore(target, damage, source, zone, default);
 
+        // Bind the witnessed tile reaction to this one loss. It is immediate
+        // damage, so the rules for a periodic wound do not apply.
+        internal static void ApplyReactionDamage(Entity target, Damage damage, Entity source, Zone zone, string impact)
+            => ApplyDamageCore(target, damage, source, zone, default, historyCause: impact);
+
         // A cause is presentation-only and belongs to this hit. A reaction can
         // commit a different death before the original call returns.
         internal static int ApplyDamageAndGetAmount(Entity target, Damage damage, Entity source, Zone zone,
@@ -1136,7 +1141,7 @@ namespace CavesOfOoo.Core
 
         private static (int ActualDamage, bool Killed) ApplyDamageCore(Entity target, Damage damage, Entity source,
             Zone zone, WorldAudioCombatAttempt audioAttempt, string periodicCause = null,
-            DirectHitText? directHit = null, DamageLossText lossText = default)
+            DirectHitText? directHit = null, DamageLossText lossText = default, string historyCause = null)
         {
             using (PerformanceMarkers.Combat.ApplyDamage.Auto())
             {
@@ -1360,7 +1365,7 @@ namespace CavesOfOoo.Core
                 int audioHpBeforeCommit = hpStat.BaseValue;
                 hpStat.BaseValue = Math.Max(hpStat.Min, hpStat.BaseValue - amount);
                 var committed = (ActualDamage: Math.Max(0, audioHpBeforeCommit - hpStat.BaseValue), Killed: hpStat.BaseValue <= 0);
-                if (witnessed) CombatHistory.Lost(target, source, audioHpBeforeCommit, hpStat.BaseValue, periodicCause, amount);
+                if (witnessed) CombatHistory.Lost(target, source, audioHpBeforeCommit, hpStat.BaseValue, historyCause ?? periodicCause, amount);
                 // Report the clamped loss before waking, reactions, death or drops
                 // can change the story. A pre-commit reflection may have killed the source.
                 if (committed.ActualDamage > 0)

@@ -85,6 +85,8 @@ namespace CavesOfOoo.Rendering
             }
             combatPage = Mathf.Clamp(combatPage, 0, PageCount - 1);
             string title = entry == null ? "No combat yet" : CombatLogView.Heading(entry);
+            string spell = CombatLogView.SpellName(entry);
+            bool casting = spell.Length > 0;
             int newer = CombatLogView.Newer;
             string age = newer > 0 ? newer + " newer" : "Latest";
             string location = entry != null && entry.Location.Length > 0 ? "At " + entry.Location : "";
@@ -99,9 +101,9 @@ namespace CavesOfOoo.Rendering
                 card.Box(new Rect(0, 0, 5, 68), LGold);
                 card.Label(new Rect(23, 8, 236, 21), "COMBAT HISTORY", LGold, 15, bold: true);
                 card.Label(new Rect(225, 8, 610, 21), location + page + "      " + age, LMuted, 16, TextAnchor.MiddleRight, fit: true);
-                int costWidth = Mathf.Min(398, costs.Length * 9);
+                int costWidth = casting ? 0 : Mathf.Min(398, costs.Length * 9);
                 var icon = entry == null ? SkillHudIcon.Fallback : CombatLogView.Icon(entry);
-                bool marked = icon != SkillHudIcon.Fallback;
+                bool marked = !casting && icon != SkillHudIcon.Fallback;
                 if (marked) card.Icon(new Rect(22, 31, 28, 28), HudSkillIconAtlas.GetTile(icon).sprite);
                 card.Label(new Rect(marked ? 61 : 22, 29, (marked ? 770 : 809) - costWidth, 33), title, LInk, 23, bold: true, fit: true);
                 if (costWidth > 0)
@@ -110,12 +112,22 @@ namespace CavesOfOoo.Rendering
                 card.Box(new Rect(22, 246, 814, 1), LBorder);
                 int end = Mathf.Min(FirstFact + CombatRows, rows.Count);
                 if (entry == null) card.Label(new Rect(24, 89, 790, 32), "Visible encounters will appear here.", LMuted);
+                // The spell stays in the weapon position on every page.
+                // Leave all five outcome rows available for marks and payoffs.
+                int pitch = casting && end - FirstFact == CombatRows ? 28 : 32;
+                if (casting)
+                {
+                    if (icon != SkillHudIcon.Fallback)
+                        card.Icon(new Rect(20, 76, 24, 24), HudSkillIconAtlas.GetTile(icon).sprite);
+                    card.Label(new Rect(54, 73, 345, 30), spell, CombatLogView.SpellInk, 19, bold: true, fit: true);
+                    card.Label(new Rect(403, 73, 432, 30), costs, LMuted, 17, TextAnchor.MiddleRight, fit: true);
+                }
                 for (int i = FirstFact; i < end; i++)
                 {
                     var row = rows[i];
                     var fact = row.Fact;
-                    int y = 78 + (i - FirstFact) * 32;
-                    card.Box(new Rect(31, y, 2, i == end - 1 ? 17 : 32), LBorder);
+                    int y = (casting ? 103 : 78) + (i - FirstFact) * pitch;
+                    card.Box(new Rect(31, y, 2, i == end - 1 ? 17 : pitch), LBorder);
                     card.Box(new Rect(31, y + 15, 13, 2), LGold);
                     bool linked = row.Source.Length > 0;
                     int changeWidth = !linked ? 571 : fact.Kind is CombatChange.Healing or CombatChange.Damage or CombatChange.Death ? 364 : 221;
@@ -156,7 +168,8 @@ namespace CavesOfOoo.Rendering
                 }
             Text(2, 17, "COMBAT HISTORY   " + location + page + "   " + age, LGold);
             Text(2, 18, title, LInk);
-            if (costs.Length > 0) Text(2, 19, costs, LMuted);
+            if (casting) Text(2, 19, spell, CombatLogView.SpellInk);
+            if (costs.Length > 0) Text(2, casting ? 30 : 19, costs, LMuted);
             if (entry != null)
                 for (int i = FirstFact; i < Mathf.Min(rows.Count, FirstFact + CombatRows); i++)
                 {

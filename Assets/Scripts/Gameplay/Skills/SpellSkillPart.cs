@@ -16,6 +16,7 @@ namespace CavesOfOoo.Skills
                 {
                     damageCast.Commit();
                     capture.Commit();
+                    CombatHistory.SpellCommitted(ctx?.Attacker, this);
                     if (ctx != null) ctx.BlocksTurnAdvance = true;
                 }
                 else if (ctx != null) ctx.BlocksTurnAdvance = false;

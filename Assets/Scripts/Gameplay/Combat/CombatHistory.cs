@@ -77,6 +77,9 @@ namespace CavesOfOoo.Core
             // attack can have a different source from the action it interrupts.
             internal Entity SkillUser;
             internal string SkillName;
+            internal string SpellCaster;
+            internal Dictionary<Entity, string> SpellTargets;
+            internal string SpellRecipient, FirstContact;
             internal readonly int Tick, Session;
             internal readonly List<CombatFact> Facts = new();
             internal readonly List<Effect> Origins = new();
@@ -121,6 +124,8 @@ namespace CavesOfOoo.Core
             if (e == null) return "Something";
             if (e.HasTag("Player")) return "You";
             if (!Seen(e)) return "Something";
+            if (pending?.SpellTargets != null && pending.SpellTargets.TryGetValue(e, out string contact))
+                return contact;
             if (other == null && e.HasTag("Creature") && e.SpatialZone != null)
                 return MessageLog.LandingName(e, e.SpatialZone.GetEntityCell(e)) ?? e.GetDisplayName();
             return MessageLog.CombatName(e, other, e.SpatialZone);
@@ -141,8 +146,58 @@ namespace CavesOfOoo.Core
             var record = Begin((actor.HasTag("Player") ? "Your " : Name(actor) + "'s ") + label, actor);
             record.SkillUser = actor;
             record.SkillName = label;
+            if (skill is CavesOfOoo.Skills.SpellSkillPart)
+                record.SpellCaster = Capital(Name(actor));
             record.Power = skill.Name ?? "";
             return record;
+        }
+
+        // Only spell resolvers know the direct targets. A later reaction,
+        // reflected damage or healing the caster must not redirect a cast.
+        internal static void SpellTarget(Entity caster, Entity target)
+        {
+            if (!Active || pending.SpellCaster == null || pending.SkillUser != caster ||
+                target == caster || !Seen(target)) return;
+            var contacts = pending.SpellTargets ??= new Dictionary<Entity, string>();
+            if (contacts.ContainsKey(target)) return;
+
+            // Retain the visible position before damage or a shove. Identical
+            // creatures can stand in a line and take different amounts.
+            string name = Name(target, caster);
+            string label = name;
+            var cell = target.SpatialZone?.GetEntityCell(target);
+            if (!target.HasTag("Player") && cell != null && cell.ShowsOccupant(target))
+                label += " (" + cell.X + "," + cell.Y + ")";
+            contacts.Add(target, label);
+            if (contacts.Count == 1)
+            {
+                pending.FirstContact = label;
+                pending.SpellRecipient = name;
+            }
+            else pending.SpellRecipient = "multiple targets";
+        }
+
+        // One visible cast caption in the existing contact vocabulary. Keep
+        // the original action title for effect sources and old save readers.
+        internal const string CastPrefix = "Cast    ";
+        internal static void SpellCommitted(Entity caster, CavesOfOoo.Skills.SpellSkillPart spell)
+        {
+            if (!Active || pending.SkillUser != caster || pending.SpellCaster == null ||
+                pending.Power != spell.Name || pending.Facts.Count == 0 && pending.SpellRecipient == null) return;
+            // A single target is already unambiguous in the heading.
+            if (pending.SpellTargets?.Count == 1 && pending.FirstContact != pending.SpellRecipient)
+                for (int i = 0; i < pending.Facts.Count; i++)
+                {
+                    var fact = pending.Facts[i];
+                    if (fact.Subject == pending.FirstContact)
+                        pending.Facts[i] = new CombatFact(fact.Kind, pending.SpellRecipient, fact.Text,
+                            fact.Before, fact.After, fact.Origin);
+                }
+            string target = pending.SpellRecipient == "You" ? "you" : pending.SpellRecipient;
+            string caption = pending.SpellCaster + (target != null ?
+                " -> " + target : caster.HasTag("Player") ? " cast" : " casts");
+            pending.Facts.Insert(0, new CombatFact(CombatChange.Contact, pending.SkillName,
+                CastPrefix + caption, 0, 0, 0));
         }
 
         internal static ActionRecord Attack(Entity actor, Entity target)

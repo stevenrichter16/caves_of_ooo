@@ -64,6 +64,7 @@ namespace CavesOfOoo.Skills
             // observers can independently add a root; EffectApplied observers
             // can remove or replace ours. Neither is proof that this cast left
             // additional restraint on its selected target.
+            CombatHistory.SpellTarget(actor, target);
             var incoming = new RootedEffect(FROSTBIND_DURATION);
             RootedEffect prior = null, imposed = null;
             int priorDuration = 0;

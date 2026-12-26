@@ -54,7 +54,10 @@ namespace CavesOfOoo.Skills
             }
 
             for (int i = 0; i < caught.Count; i++)
+            {
+                CombatHistory.SpellTarget(actor, caught[i]);
                 caught[i].ApplyEffect(new HobbledEffect(SNAP_DURATION), actor, ctx.Zone);
+            }
 
             MessageLog.Add(actor.GetDisplayName() + "'s cold snap stiffens "
                 + caught.Count + " creature" + (caught.Count == 1 ? "" : "s") + "!");

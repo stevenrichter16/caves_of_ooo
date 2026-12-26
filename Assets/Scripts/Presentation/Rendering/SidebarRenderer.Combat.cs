@@ -100,7 +100,8 @@ namespace CavesOfOoo.Rendering
                     heading = heading.Substring(cut).TrimStart();
                 }
                 DrawText(x + inset, line--, CombatLogView.Short(heading, limit), LInk, limit);
-                var facts = CombatLogView.Summary(entry, Mathf.Clamp(line - rowEnds[i] + 1, 1, 3), width - 5);
+                int maxLines = CombatLogView.SpellName(entry).Length > 0 ? 4 : 3;
+                var facts = CombatLogView.Summary(entry, Mathf.Clamp(line - rowEnds[i] + 1, 1, maxLines), width - 5);
                 for (int j = 0; j < facts.Count && line >= rowEnds[i]; j++, line--)
                 {
                     DrawChar(x + 2, line, j == facts.Count - 1 ? (char)0xC0 : (char)0xC3, LGold);

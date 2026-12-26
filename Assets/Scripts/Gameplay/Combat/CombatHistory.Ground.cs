@@ -27,8 +27,9 @@ namespace CavesOfOoo.Core
 
         // Resolving an ability also sweeps unrelated cells in the zone.
         // Only follow a witnessed input or a witnessed step of its propagation.
-        internal static ReactionScope Reaction(Cell cell, TileReactionSystem.TileReaction rule)
+        internal static ReactionScope Reaction(Cell cell, TileReactionSystem.TileReaction rule, out string impact)
         {
+            impact = null;
             if (!Active) return default;
             if (cell?.IsVisible != true || !(Linked(cell, rule.InputEnergy) ||
                 Linked(cell, rule.InputCoating) || Linked(cell, rule.InputResidue)))
@@ -40,7 +41,11 @@ namespace CavesOfOoo.Core
             string energy = rule.InputEnergy ?? "";
             string text = input.Length > 0 && energy.Length > 0 ? input + " + " + energy : input + energy;
             if (!string.IsNullOrEmpty(output)) text += " > " + output;
-            if (text.Length > 0) Add(CombatChange.Ground, Capital(text.Replace('_', ' ')), Place(cell));
+            if (text.Length > 0)
+            {
+                impact = Capital(text.Replace('_', ' '));
+                Add(CombatChange.Ground, impact, Place(cell));
+            }
             return default;
         }
 

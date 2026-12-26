@@ -3,6 +3,7 @@ using System.Linq;
 using CavesOfOoo.Core;
 using CavesOfOoo.Diagnostics;
 using CavesOfOoo.Skills;
+using CavesOfOoo.Rendering;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -139,6 +140,7 @@ namespace CavesOfOoo.Tests
             Assert.True(Cast(caster, "CommandShatteredRime"));
 
             Assert.That(Log(), Does.Contain("dried off").And.Not.Contain("Spent:"));
+            Assert.AreEqual("Caster -> you", CombatLogView.Heading(CombatHistory.At(0)));
         }
 
         [Test]
@@ -179,6 +181,8 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(194, visible.GetStatValue("Hitpoints"));
             Assert.That(Log(), Does.Contain("1 target").And.Contain("6 damage").And.Not.Contain("hidden serpent").And.Not.Contain("Spent:"));
             var entry = CombatHistory.At(0);
+            Assert.AreEqual("You -> ghoul", CombatLogView.Heading(entry));
+            Assert.AreEqual("Shattered Rime", CombatLogView.SpellName(entry, true));
             Assert.AreEqual(1, entry.Facts.Count(f => f.Kind == CombatChange.Damage));
             Assert.False(entry.Facts.Any(f => f.Kind == CombatChange.Spent || f.Subject.Contains("serpent")));
         }
@@ -202,6 +206,67 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void ShortSidebarKeepsTheDecidingHitAndOnlyReportsAnObservedDeath(bool confirmed)
+        {
+            using (var cast = CombatHistory.Begin("Your Arc Bolt"))
+            {
+                cast.Power = nameof(Galvanism_ArcBolt);
+                CombatHistory.Add(CombatChange.Contact, CombatHistory.CastPrefix + "You -> scrabbler", "Arc Bolt");
+                CombatHistory.Add(CombatChange.Damage, "", "scrabbler", 7, 1);
+                CombatHistory.Add(CombatChange.Ground, "Water + charge", "(19, 2)");
+                CombatHistory.Add(CombatChange.Damage, "Water + charge", "scrabbler", 1, 0);
+                if (confirmed) CombatHistory.Add(CombatChange.Death, "You", "scrabbler");
+            }
+            var lines = CombatLogView.Summary(CombatHistory.At(0), 3, 26);
+            Assert.AreEqual("Arc Bolt", lines[0].Text);
+            StringAssert.Contains("7->1", lines[1].Text);
+            StringAssert.Contains("Water + charge", lines[2].Text);
+            StringAssert.Contains("-1 HP", lines[2].Text);
+            Assert.AreEqual(confirmed, lines[2].Text.Contains("died"));
+        }
+
+        [Test]
+        public void OlderSpellRecordsNeedExplicitContactForAnArrow()
+        {
+            using (var cast = CombatHistory.Begin("Your Ice Lance"))
+            {
+                cast.Power = nameof(Cryomancy_IceLance);
+                CombatHistory.Add(CombatChange.Contact, "Hit", "ghoul");
+                CombatHistory.Add(CombatChange.Damage, "", "ghoul", 10, 8);
+            }
+            Assert.AreEqual("You -> ghoul", CombatLogView.Heading(CombatHistory.At(0)));
+            Assert.AreEqual("Ice Lance", CombatLogView.SpellName(CombatHistory.At(0)));
+
+            using (var cast = CombatHistory.Begin("Your Undertow"))
+            {
+                cast.Power = nameof(Hydromancy_Undertow);
+                CombatHistory.Add(CombatChange.Damage, "", "ghoul", 10, 8);
+            }
+            Assert.AreEqual("Your Undertow", CombatLogView.Heading(CombatHistory.At(1)));
+        }
+
+        [TestCase("snake")]
+        [TestCase("marlback scrabbler")]
+        public void ASpellKeepsIdenticalTargetsSeparateAtTheirImpactTiles(string name)
+        {
+            var caster = Caster<Rites_HangingBolt>(out _);
+            Assert.True(caster.GetPart<SkillsPart>().AddSkill(new Galvanism_GroundSurge()));
+            Body("near", 6, 5).GetPart<RenderPart>().DisplayName = name;
+            Body("far", 7, 5).GetPart<RenderPart>().DisplayName = name;
+            MessageLog.Clear();
+
+            Assert.True(Cast(caster, "CommandGroundSurge"));
+            var entry = CombatHistory.At(0);
+            Assert.AreEqual("You -> multiple targets", CombatLogView.Heading(entry));
+            var lines = CombatLogView.Summary(entry, 4, 26);
+            Assert.AreEqual("Ground Surge", lines[0].Text);
+            Assert.AreEqual(CombatLogView.SpellInk, lines[0].Ink);
+            Assert.True(lines.Any(l => l.Text.Contains("(6,5)") && l.Text.Contains("-6 HP")));
+            Assert.True(lines.Any(l => l.Text.Contains("(7,5)") && l.Text.Contains("-6 HP")));
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public void ProjectileDistinguishesHiddenContactFromAnObstacleAndKeepsCooldown(bool hidden)
@@ -221,6 +286,8 @@ namespace CavesOfOoo.Tests
             }
             Assert.True(Cast(caster, "CommandIceLance"));
             var entry = CombatHistory.At(0);
+            Assert.That(CombatLogView.Heading(entry), Does.Not.Contain("->"));
+            Assert.AreEqual("Ice Lance", CombatLogView.SpellName(entry));
             string text = Log() + entry.Title + string.Join(" ", entry.Facts.Select(f => f.Subject + f.Text));
             Assert.That(text, Does.Not.Contain("secret adder"));
             Assert.True(entry.Facts.Any(f => f.Text.Contains(hidden ? "Lost sight" : "obstacle")));
@@ -289,7 +356,9 @@ namespace CavesOfOoo.Tests
             Assert.True(Cast(caster, "CommandBloodletterLedger"));
             Assert.AreEqual(200 - missing + recovered, caster.GetStatValue("Hitpoints"));
             Assert.That(Log(), Does.Contain("recover").And.Contain(" " + recovered + " HP"));
-            var heal = CombatHistory.At(CombatHistory.Count - 1).Facts.Single(f => f.Kind == CombatChange.Healing);
+            var entry = CombatHistory.At(CombatHistory.Count - 1);
+            Assert.AreEqual("You -> ghoul", CombatLogView.Heading(entry));
+            var heal = entry.Facts.Single(f => f.Kind == CombatChange.Healing);
             Assert.AreEqual(recovered, heal.After - heal.Before);
         }
 
@@ -317,6 +386,9 @@ namespace CavesOfOoo.Tests
 
             Assert.True(Cast(caster, "CommandScaldingVeil"));
 
+            var entry = CombatHistory.At(CombatHistory.Count - 1);
+            Assert.That(CombatLogView.Heading(entry), Does.Not.Contain("->"));
+            Assert.That(CombatLogView.SpellName(entry), Does.Contain("Scalding Veil"));
             Assert.True(caster.HasEffect<ScaldingVeilEffect>());
             Assert.False(caster.HasEffect<WetEffect>(), "the veil boils off the water");
             Assert.True(caster.HasEffect<BurningEffect>(), "one slot, and the water takes it");
@@ -328,7 +400,9 @@ namespace CavesOfOoo.Tests
         {
             var caster = Caster<Rites_ScaldingVeil>(out var ink);
             caster.ApplyEffect(new BurningEffect(1f), caster, zone);
+            int before = CombatHistory.Count;
             Assert.False(Cast(caster, "CommandScaldingVeil"));
+            Assert.AreEqual(before, CombatHistory.Count);
             Assert.AreEqual(5, ink.Charges);
             Assert.That(Log(), Does.Contain("nothing to boil"));
         }

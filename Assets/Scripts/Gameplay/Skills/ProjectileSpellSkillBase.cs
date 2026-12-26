@@ -108,6 +108,7 @@ namespace CavesOfOoo.Skills
                 bool seenActor = CombatHistory.Seen(actor);
                 if (seen)
                 {
+                    CombatHistory.SpellTarget(actor, target);
                     CombatHistory.Add(CombatChange.Contact, "Hit", CombatHistory.Name(target, actor));
                     ReportContact(actor, target);
                 }

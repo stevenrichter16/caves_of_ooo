@@ -170,7 +170,7 @@ namespace CavesOfOoo.Rendering
                         fact = new CombatFact(fact.Kind, "Counterattack", reply, 0, 0, 0);
                 }
                 if (fact.Kind == CombatChange.Cost && fact.Subject.Length == 0 &&
-                    cost.Length + fact.Text.Length <= 48 && facts.Count > 1)
+                    cost.Length + fact.Text.Length <= 48 && (facts.Count > 1 || view.Spell.Length > 0))
                 {
                     cost += (cost.Length == 0 ? "" : "     /     ") + Cost(fact.Text);
                     continue;
@@ -200,7 +200,7 @@ namespace CavesOfOoo.Rendering
                     source = facts[++i].Text;
                 rows.Add(new Row(fact, source, skill));
             }
-            if (rows.Count != 0) return cost;
+            if (rows.Count != 0 || view.Spell.Length > 0) return cost;
             foreach (var fact in facts) rows.Add(new Row(fact, ""));
             return "";
         }
@@ -324,8 +324,16 @@ namespace CavesOfOoo.Rendering
             int space = width - result.Length - 1;
             if (who.Length > space)
             {
+                // Keep a short impact location when shortening a long name.
+                // It can be the only difference between two adjacent results.
+                int tile = who.LastIndexOf(" (", StringComparison.Ordinal);
+                string location = tile > 0 && who.EndsWith(")") && who.IndexOf(',', tile) > tile
+                    ? who.Substring(tile) : "";
+                if (location.Length > 0) who = who.Substring(0, tile);
                 int role = who.IndexOf(", ", StringComparison.Ordinal);
                 if (role > 0 && !who.StartsWith("(")) who = who.Substring(0, role);
+                if (location.Length > 0 && location.Length < space)
+                    who = Short(who, space - location.Length) + location;
             }
             if (space < 4) space = Math.Min(who.Length, width / 3);
             string subject = Short(who, space);
@@ -378,7 +386,9 @@ namespace CavesOfOoo.Rendering
                 lines.RemoveAt(least);
             }
 
+            if (view.Spell.Length > 0) Include(SpellName(entry, true), SpellInk, -1);
             bool spentShown = false, damageShown = false;
+            int joinedDeath = -1;
             string lastMethod = null;
             bool lastWasSkill = false;
             for (int i = 0; i < facts.Count; i++)
@@ -405,11 +415,33 @@ namespace CavesOfOoo.Rendering
                     case CombatChange.Damage:
                         // A counter or a splash can hurt both sides. Never put
                         // another creature's damage into the player's total.
-                        bool combine = !several && !counter;
+                        bool combine = !several && !counter && view.Spell.Length == 0;
                         if (combine && damageShown) continue;
                         damageShown = true;
                         int loss = combine ? damage : f.Before - f.After;
-                        text = Outcome(f.Subject, "-" + loss + " HP", width);
+                        // With one named victim the heading already says who.
+                        // Make a second loss from the ground distinct from the
+                        // bolt. Older records can still show each HP transition.
+                        bool successive = losses > 1 && !several && view.Spell.Length > 0 &&
+                            view.Title.EndsWith(Arrow + f.Subject, StringComparison.Ordinal);
+                        // In a short panel, a separate death line can displace
+                        // the lethal hit. Join only a death actually recorded.
+                        if (successive && f.After == 0 && budget <= losses + 1)
+                        {
+                            for (int j = i + 1; j < facts.Count; j++)
+                                if (facts[j].Kind == CombatChange.Death && facts[j].Subject == f.Subject)
+                                {
+                                    joinedDeath = j;
+                                    break;
+                                }
+                            if (joinedDeath > i)
+                            {
+                                text = Outcome(f.Text, "-" + loss + " HP, died", width);
+                                rank = 0;
+                                break;
+                            }
+                        }
+                        text = Outcome(successive ? f.Text : f.Subject, "-" + loss + " HP", width);
                         if (combine && losses > 1 && strikes == losses)
                         {
                             string count = strikes + " hits";
@@ -423,9 +455,11 @@ namespace CavesOfOoo.Rendering
                             else Include(count, LInk, 2);
                         }
                         string delta = "  " + f.Before + "->" + f.After;
-                        if (losses == 1 && text.Length + delta.Length <= width) text += delta;
+                        if ((losses == 1 || successive) && text.Length + delta.Length <= width) text += delta;
                         rank = f.Subject == "You" ? 0 : 1; break;
-                    case CombatChange.Death: text = Outcome(f.Subject, "died", width); rank = 0; break;
+                    case CombatChange.Death:
+                        if (i == joinedDeath) continue;
+                        text = Outcome(f.Subject, "died", width); rank = 0; break;
                     case CombatChange.Spent:
                         if (spentShown) continue;
                         spentShown = true; text = string.Join(" + ", spent) + " spent"; rank = 2; break;
@@ -479,7 +513,7 @@ namespace CavesOfOoo.Rendering
                         if (at > 0) text = text.Substring(0, at);
                         rank = 3; break;
                     case CombatChange.Cost:
-                        if (losses > 0) continue;
+                        if (losses > 0 || view.Spell.Length > 0) continue;
                         text = Cost(f.Text); rank = 8; break;
                     case CombatChange.Strike:
                         if (counter) continue;

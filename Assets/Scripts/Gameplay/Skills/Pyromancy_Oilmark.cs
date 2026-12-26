@@ -89,7 +89,10 @@ namespace CavesOfOoo.Skills
                 ctx.Zone, actor, actorPos.x, actorPos.y, dx, dy, OILMARK_RANGE,
                 out blockedByWall);
             for (int i = 0; i < caught.Count; i++)
+            {
+                CombatHistory.SpellTarget(actor, caught[i]);
                 caught[i].ApplyEffect(new LiquidCoveredEffect(OilLiquid, 1), actor, ctx.Zone);
+            }
 
             // P3 — resolve what the writes just created, now rather than
             // at end of turn: lightning into a puddle must electrify it

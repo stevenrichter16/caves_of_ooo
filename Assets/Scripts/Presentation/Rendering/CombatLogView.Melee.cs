@@ -11,6 +11,15 @@ namespace CavesOfOoo.Rendering
         // The weapon position is shared with skills. Keep this distinct from
         // cyan conditions, amber misses and the red/green HP changes.
         internal static readonly Color SkillInk = new(.79f, .68f, 1f);
+        internal static readonly Color SpellInk = new(.43f, .73f, 1f);
+
+        internal static string SpellName(CombatInteraction entry, bool compact = false)
+        {
+            string name = entry == null ? "" : View(entry).Spell;
+            if (!compact) return name;
+            if (name.StartsWith("Rite of the ", StringComparison.Ordinal)) return name.Substring("Rite of the ".Length);
+            return name.StartsWith("Rite of ", StringComparison.Ordinal) ? name.Substring("Rite of ".Length) : name;
+        }
 
         // Snapshot-only projection shared by the sidebar and both readers.
         // Repaint and paging should not reparse a fight or pin a previous life.
@@ -60,6 +69,7 @@ namespace CavesOfOoo.Rendering
         sealed class Encounter
         {
             public readonly string Title;
+            public readonly string Spell = "";
             public readonly List<CombatFact> Facts;
             readonly bool[] skills;
             public bool SkillAt(int index) => skills != null && skills[index];
@@ -85,8 +95,26 @@ namespace CavesOfOoo.Rendering
                     }
                 }
 
+                int start = 0;
+                if (raw.Count > 0 && raw[0].Kind == CombatChange.Contact &&
+                    raw[0].Text.StartsWith(CombatHistory.CastPrefix, StringComparison.Ordinal))
+                {
+                    Spell = raw[0].Subject;
+                    Title = raw[0].Text.Substring(CombatHistory.CastPrefix.Length);
+                    start = 1;
+                }
+                else if (actor != null && raw.Count > 0 && raw[0].Kind == CombatChange.Contact &&
+                         raw[0].Text == "Hit" && !string.IsNullOrEmpty(raw[0].Subject))
+                {
+                    // Earlier bolts already saved an explicit first contact.
+                    // Other old spells retain their caption without guessing a target.
+                    Spell = move;
+                    Title = actor + Arrow + (raw[0].Subject == "You" ? "you" : raw[0].Subject);
+                }
+                if (Spell.Length > 0) actor = move = null;
+
                 string first = null;
-                for (int i = 0; i < raw.Count; i++)
+                for (int i = start; i < raw.Count; i++)
                 {
                     var f = DisplayFact(raw[i]);
                     string skill = null, pair = null;

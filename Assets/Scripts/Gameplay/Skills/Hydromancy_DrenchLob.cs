@@ -115,7 +115,10 @@ namespace CavesOfOoo.Skills
             float moisture = HydromancySkill.ApplyMoistureBonus(actor, LOB_MOISTURE);
             for (int i = 0; i < caught.Count; i++)
                 if (ctx.Zone.GetEntityCell(caught[i]) != null)
+                {
+                    CombatHistory.SpellTarget(actor, caught[i]);
                     caught[i].ApplyEffect(new WetEffect(moisture), actor, ctx.Zone);
+                }
 
             MessageLog.Add(actor.GetDisplayName() + "'s drench lob bursts, soaking "
                 + caught.Count + " target" + (caught.Count == 1 ? "" : "s") + "!");

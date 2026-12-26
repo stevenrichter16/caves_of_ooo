@@ -6,6 +6,8 @@ A player should be able to look back at an unusual result, work out which earlie
 
 Read a melee heading left to right. In `You -> brittle hound`, you swung at the hound. The arrow shows the attempt, including a miss, block or parry. The first column shows an ordinary weapon in cream or the melee skill in lavender. The reader also uses bold type for skills. A counterattack can reverse the direction within an entry. An attack against several visible opponents keeps their individual results together under one heading.
 
+Spells use the same heading when you can see the target. Look for a blue spell name beneath it. For an area spell hitting several visible creatures, the rows identify them by their positions at impact, even if the spell pushes them away. A self-cast, an obstacle or a bolt that disappears from view gets a cast heading without a target arrow. The expanded reader keeps the full spell name and costs on every page. For a rite, look below them to see which conditions it spent and where they came from.
+
 | Input | Result |
 | --- | --- |
 | `=` and `-` | Scroll the sidebar in play. Movement keys still move the character. |
@@ -36,6 +38,8 @@ The history and effect origin numbers are session data. Keep the order of saved 
 
 For a witnessed melee ability, a Contact records the skill and the visible pair. The reader combines that contact with its following strike, miss, block or parry. A direct move such as Disarm carries its own result. Preserve the action title so an older wound can still identify its original skill. For earlier saves, use only recorded participant names and attack results. Damage alone could be a reply or a side effect.
 
+A committed combat spell stores its caption as a leading Contact and preserves the action title for later effects. Record the visible recipients in the resolver before damage, displacement or consumption. A heal on the caster and a separate reaction on the ground don't establish who was targeted. Older projectiles with a recorded Hit can use that contact. Keep the old caption when there isn't enough evidence.
+
 ## Focused checks
 
 Start with `MeleeHistoryTests`, `CombatHistoryTests`, `RiteReportTests`, `VisibleCombatContactTests`, `CombatSystemSpecTests`, `RiteTests`, `TilePropagationTests`, `SlingshotTests`, `ThrowableTonicTests`, `WorldLogHistoryInputTests` and `UpperLevelLayoutTests`. Check both history renderers and inspect a real screen as well. A useful visual check is to compare a selected older entry with the live Focus panel after the same creature has taken further damage. The two HP readings should describe different moments.
@@ -49,3 +53,9 @@ I played one Duelist from the village through a brittle hound encounter using qu
 * At 1 HP, eating and a wound closing naturally happened together. The old reader omitted the food. The next serving after the fix appeared once, restoring 7 HP from 9 to 16. A separate automated check covers both events in one turn.
 
 Older records keep their original data. The reader can clarify a recorded label, but cannot reconstruct a meal or injury that the old build never recorded.
+
+### Spell checks, 26 December 2026
+
+Two fresh Stormcallers used Jet Blast followed by Arc Bolt against a marlback scrabbler in an isolated Mac player. In the first fight the bolt took 4 HP and charged water took 5 more. A subsequent electric shock killed the scrabbler. In the second fight the bolt took the victim from 7 HP to 1. The water reaction dealt 5 damage against that last hit point. Check that the short sidebar preserves the deciding hit alongside the death. Only the reaction's own recorded damage can carry its label.
+
+In a separate staged Unity scene, Ground Surge struck two sari-snakes for 6 HP each. The sidebar previously combined their damage because the names matched. Another check followed Wet from Undertow and Frozen from Rime Nova into Shattered Rime. The reader showed both sources and the increase from 6 to 21 damage.

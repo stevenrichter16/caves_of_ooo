@@ -387,7 +387,7 @@ namespace CavesOfOoo.Core
 
         private static void Apply(Zone zone, int x, int y, TileReaction r, Entity cause)
         {
-            using var history = CombatHistory.Reaction(zone.GetCell(x, y), r);
+            using var history = CombatHistory.Reaction(zone.GetCell(x, y), r, out string impact);
             SpellFxCapture.RecordGround(zone, x, y, "reaction", r.ID, 1);
             var state = zone.TileState;
 
@@ -428,7 +428,7 @@ namespace CavesOfOoo.Core
                 SpellFxCapture.RecordGround(zone, x, y, "residue", r.OutputResidue, r.OutputResidueTurns);
             if (!string.IsNullOrEmpty(r.OutputCloud))
                 SpellFxCapture.RecordGround(zone, x, y, "cloud", r.OutputCloud, r.OutputCloudTurns);
-            int hit = ApplyToOccupants(zone, x, y, r, cause);
+            int hit = ApplyToOccupants(zone, x, y, r, cause, impact);
             // Fuel going up is flame on the tile too, whoever or whatever lit it.
             if (r.OutputResidue == "embers") CropFire.Touch(zone, x, y, cause);
 
@@ -446,7 +446,7 @@ namespace CavesOfOoo.Core
             WorldLessons.Witness(zone, x, y, r);
         }
 
-        private static int ApplyToOccupants(Zone zone, int x, int y, TileReaction r, Entity cause)
+        private static int ApplyToOccupants(Zone zone, int x, int y, TileReaction r, Entity cause, string impact)
         {
             if (string.IsNullOrEmpty(r.OccupantEffect) && r.OccupantDamage <= 0) return 0;
 
@@ -479,7 +479,7 @@ namespace CavesOfOoo.Core
                     var dmg = new Damage(r.OccupantDamage);
                     if (!string.IsNullOrEmpty(r.DamageAttribute))
                         dmg.AddAttribute(r.DamageAttribute);
-                    CombatSystem.ApplyDamage(target, dmg, cause, zone);
+                    CombatSystem.ApplyReactionDamage(target, dmg, cause, zone, impact);
                 }
 
                 if (!string.IsNullOrEmpty(r.OccupantEffect)
