@@ -77,7 +77,9 @@ namespace CavesOfOoo.Tests
         [Test] public void ItIsNoticedOncePerKindAndElement()
         {
             var wight = Enemy("IceWight"); Wield("FlamingSword"); Strike(wight); CollectionAssert.AreEqual(new[] { "You notice: heat bites deep into the ice wight." }, Notes);
+            Assert.AreEqual("heat bites deep into the ice wight.", MessageLog.RecentDiscovery(Zone.ZoneID).Latest);
             MessageLog.Clear(); Hurt(wight, "Heat"); Hurt(Enemy("IceWight", 12), "Fire"); Assert.IsEmpty(Notes, "The next one is known already.");
+            Assert.Null(MessageLog.RecentDiscovery(Zone.ZoneID));
             Hurt(wight, "Cold"); CollectionAssert.AreEqual(new[] { "You notice: cold does nothing to the ice wight." }, Notes);
             MessageLog.Clear(); Hurt(Enemy("CharredHusk", 13), "Heat"); CollectionAssert.AreEqual(new[] { "You notice: heat does nothing to the charred husk." }, Notes);
             Assert.AreEqual(3, DiagQuery.Apply(new DiagQuery.Filter { Category = "event", Kind = "CreatureLessonLearned" }).Records.Count);

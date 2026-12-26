@@ -2,6 +2,7 @@ using System.IO;
 using System.Linq;
 using CavesOfOoo.Core;
 using CavesOfOoo.Diagnostics;
+using CavesOfOoo.Rendering;
 using CavesOfOoo.Skills;
 using CavesOfOoo.Storylets;
 using CavesOfOoo.Tests.TestSupport;
@@ -58,6 +59,9 @@ namespace CavesOfOoo.Tests
             Assert.Less(prey.GetStatValue("Hitpoints"), 200);
             Assert.AreEqual(1, Noticed);
             StringAssert.Contains("shock", WorldLessons.Read(f.Actor).Single());
+            var note = SidebarStateBuilder.Build(f.Actor, f.Zone, null).Discovery;
+            Assert.AreEqual(1, note.Count);
+            Assert.AreEqual(WorldLessons.Read(f.Actor).Single(), note.Latest);
         }
 
         [Test] public void SeeingAShockLaterRevisesTheEntryWithoutPayingTwice()
@@ -107,7 +111,12 @@ namespace CavesOfOoo.Tests
         }
 
         [Test] public void AReactionOutOfSight_TeachesNothing()
-        { var f = Puddle(false); Charge(f); Assert.AreEqual(0, Noticed); Assert.IsEmpty(WorldLessons.Read(f.Actor)); }
+        {
+            var f = Puddle(false); Charge(f);
+            Assert.AreEqual(0, Noticed);
+            Assert.IsEmpty(WorldLessons.Read(f.Actor));
+            Assert.IsNull(SidebarStateBuilder.Build(f.Actor, f.Zone, null).Discovery);
+        }
 
         [TestCase("elsewhere")] [TestCase("dead")] [TestCase("nobody")] [TestCase("not-player")]
         public void NobodyLearnsWithoutBeingThere(string why)

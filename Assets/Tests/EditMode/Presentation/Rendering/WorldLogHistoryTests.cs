@@ -23,6 +23,46 @@ namespace CavesOfOoo.Tests
         void Add(int count) { for(int i=0;i<count;i++) MessageLog.Add("entry-"+i.ToString("D3")); }
         static string Body(WorldLogHistoryModel m) => string.Join("\n",m.VisibleLines.Where(x=>!x.IsHeader).Select(x=>x.Text));
 
+        [Test] public void DiscoveryFollowsTheEventNotLogLookalikesOtherZonesOrReloads()
+        {
+            var zone = new Zone("cave");
+            int tick = 35;
+            MessageLog.TickProvider = () => tick;
+            MessageLog.Add("You notice: existing prose.");
+            using (MessageLog.WithoutObserver()) MessageLog.AddDiscovery(zone, "Hidden");
+            Assert.IsNull(MessageLog.RecentDiscovery(zone.ZoneID));
+            MessageLog.AddDiscovery(zone, "A witnessed event.");
+            var note = MessageLog.RecentDiscovery(zone.ZoneID);
+            Assert.IsNull(MessageLog.RecentDiscovery("hall"));
+            tick += 20;
+            Assert.AreSame(note, MessageLog.RecentDiscovery(zone.ZoneID));
+            tick += 10;
+            Assert.IsNull(MessageLog.RecentDiscovery(zone.ZoneID));
+            MessageLog.AddDiscovery(zone, "Another event.");
+            Assert.AreEqual(1, MessageLog.RecentDiscovery(zone.ZoneID).Count);
+            MessageLog.Restore(MessageLog.GetAllEntries(), null, 0, MessageLog.NextSerialValue);
+            Assert.IsNull(MessageLog.RecentDiscovery(zone.ZoneID));
+            Assert.AreEqual("You notice: Another event.", MessageLog.GetLast());
+        }
+
+        [Test] public void SidebarSpareRowsOnlyShowCompleteObservationsFromTheSameEvent()
+        {
+            var zone = new Zone("road");
+            MessageLog.AddDiscovery(zone, "shock bites deep into the maw-toad.");
+            MessageLog.AddDiscovery(zone, "Standing water carries a charge.");
+            var note = MessageLog.RecentDiscovery(zone.ZoneID);
+            Assert.AreEqual(2, note.Count);
+            var lines = GameplaySidebarRenderer.DiscoveryLines(note, 31, 4);
+            Assert.AreEqual(4, lines.Count);
+            Assert.True(lines.All(line => line.Length <= 31));
+            Assert.True(lines[1].EndsWith("maw-toad."));
+            Assert.True(lines[3].EndsWith("charge."));
+            Assert.AreEqual(2, GameplaySidebarRenderer.DiscoveryLines(note, 31, 3).Count);
+            Assert.IsEmpty(GameplaySidebarRenderer.DiscoveryLines(note, 31, 1));
+            Assert.IsEmpty(GameplaySidebarRenderer.DiscoveryLines(note, 31, 0));
+            Assert.IsEmpty(GameplaySidebarRenderer.DiscoveryLines(null, 31, 4));
+        }
+
         [Test]
         public void OpeningOnOneExtraLineKeepsTheLatestExamineAndItsResultTogether()
         {

@@ -145,6 +145,9 @@ namespace CavesOfOoo.Rendering
                 int fingerprint = unchecked(ComputeSnapshotFingerprint(snapshot) * 31 + (actionHint?.GetHashCode() ?? 0));
                 fingerprint = unchecked(fingerprint * 31 + CombatLogView.Revision);
                 fingerprint = unchecked(fingerprint * 31 + (CombatLogView.Combat ? 1 : 0));
+                var note = CombatLogView.Combat && !CombatLogView.Reading && CombatLogView.Newer == 0
+                    ? snapshot?.Discovery : null;
+                fingerprint = unchecked(fingerprint * 31 + (note == null ? 0 : 1 + note.Serial));
                 bool inputsUnchanged = !_needsRedraw
                     && fingerprint == _lastSnapshotFingerprint
                     && (snapshot?.ThoughtEntries != null || LogEntriesEqual(snapshot?.LogEntriesNewestFirst))
@@ -249,7 +252,7 @@ namespace CavesOfOoo.Rendering
             }
             else if (CombatLogView.Combat)
             {
-                DrawCombatPanel(contentX, bottomHeaderY, bottomY, contentWidth);
+                DrawCombatPanel(contentX, bottomHeaderY, bottomY, contentWidth, note);
             }
             else
             {

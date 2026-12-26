@@ -289,7 +289,11 @@ namespace CavesOfOoo.Rendering
                 showThoughts ? BuildThoughtEntries(zone) : null;
 
             return new SidebarSnapshot(
-                vitalLines, statusText, focusSnapshot, logEntries, thoughtEntries);
+                vitalLines, statusText, focusSnapshot, logEntries, thoughtEntries)
+            {
+                Discovery = player?.HasTag("Player") == true && player.SpatialZone == zone
+                    ? MessageLog.RecentDiscovery(zone?.ZoneID) : null
+            };
         }
 
         /// <summary>

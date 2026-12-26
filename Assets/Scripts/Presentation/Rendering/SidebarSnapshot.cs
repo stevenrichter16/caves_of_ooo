@@ -46,6 +46,7 @@ namespace CavesOfOoo.Rendering
         public string StatusText { get; }
         public LookSnapshot FocusSnapshot { get; }
         public IReadOnlyList<SidebarLogEntry> LogEntriesNewestFirst { get; }
+        internal MessageLog.Discovery Discovery { get; set; }
 
         /// <summary>
         /// Phase 10 — per-creature current-thought entries for the bottom

@@ -49,10 +49,33 @@ namespace CavesOfOoo.Rendering
             for (int i = 0; i < width; i++) DrawChar(x + i, y, CP437TilesetGenerator.BoxHorizontal, color);
         }
 
-        void DrawCombatPanel(int x, int y, int bottom, int width)
+        // Only spend blank rows. A new note must never push the very hit
+        // that taught it out of view, or leave half a sentence on screen.
+        internal static System.Collections.Generic.List<string> DiscoveryLines(MessageLog.Discovery note, int width, int free)
+        {
+            var lines = new System.Collections.Generic.List<string>();
+            if (note == null || free < 1 || width < 8) return lines;
+            var latest = SidebarTextFormatter.WrapWithPrefixes(note.Latest, width, "+ ", "  ");
+            if (note.Previous != null)
+            {
+                var previous = SidebarTextFormatter.WrapWithPrefixes(note.Previous, width, "+ ", "  ");
+                if (previous.Count + latest.Count <= free || latest.Count > free && previous.Count <= free)
+                    lines.AddRange(previous);
+            }
+            if (latest.Count <= free) lines.AddRange(latest);
+            return lines;
+        }
+
+        void DrawCombatPanel(int x, int y, int bottom, int width, MessageLog.Discovery note)
         {
             int newer = CombatLogView.Newer;
-            DrawHistoryTabs(x, y, width, true, newer > 0 ? newer + " newer" : CombatLogView.Current != null ? "Latest" : "");
+            string right = newer > 0 ? newer + " newer" : CombatLogView.Current != null ? "Latest" : "";
+            if (note != null)
+            {
+                right = "Notes +" + note.Count;
+                if (!NativeGamepadInput.ShowHints && width >= 14 + right.Length + 8) right += "  Q, Tab";
+            }
+            DrawHistoryTabs(x, y, width, true, right);
             Bar(x, --y, width, LBorder);
             Bar(x, y, 6, LGold);
             int first = CombatLogView.First;
@@ -111,6 +134,10 @@ namespace CavesOfOoo.Rendering
                 y -= height;
                 Bar(x, y, width, LBorder);
             }
+            if (note != null)
+                foreach (var line in DiscoveryLines(note, width, y - bottom - 1))
+                    DrawText(x, --y, line, LMuted, width);
+
             bool controller = NativeGamepadInput.ShowHints && CombatLogView.Reading;
             string jump = newer > 0 ? (controller ? "X Latest" : "End Latest")
                 : CombatLogView.Reading ? "Up/Dn Pick" : "=/- Scroll";

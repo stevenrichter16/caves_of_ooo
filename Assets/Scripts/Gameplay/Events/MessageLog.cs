@@ -84,6 +84,40 @@ namespace CavesOfOoo.Core
 
         public static void Add(string message) => AddRaw(PlayerMessageGrammar.Normalize(message));
 
+        // Combat may cover World just as an observation is made. Keep up to two
+        // lines from the latest event for the live sidebar. These are the actual
+        // earned notices, never reconstructed from today's world or from a save.
+        internal sealed class Discovery
+        {
+            public readonly string ZoneId, Previous, Latest;
+            public readonly int Tick, Count, Serial;
+            internal Discovery(string zoneId, string text, int tick, Discovery prior)
+            {
+                ZoneId = zoneId;
+                Tick = tick;
+                Serial = NextSerial;
+                Latest = text;
+                bool together = prior != null && prior.ZoneId == zoneId && prior.Tick == tick;
+                Count = together ? prior.Count + 1 : 1;
+                Previous = together ? prior.Latest : null;
+            }
+        }
+        static Discovery discovery;
+
+        internal static void AddDiscovery(Zone zone, string text)
+        {
+            if (!Observed || string.IsNullOrWhiteSpace(text)) return;
+            discovery = new Discovery(zone?.ZoneID, text, TickProvider?.Invoke() ?? 0, discovery);
+            Add("You notice: " + text);
+        }
+
+        internal static Discovery RecentDiscovery(string zoneId)
+        {
+            if (discovery == null || zoneId == null || zoneId != discovery.ZoneId) return null;
+            int age = (TickProvider?.Invoke() ?? 0) - discovery.Tick;
+            return age >= 0 && age < 30 ? discovery : null;
+        }
+
         /// <summary>Report an entity's local effect without revealing an unseen
         /// NPC. This gates text only; simulation and diagnostics remain native.</summary>
         public static void AddObserved(Entity owner, string message)
@@ -400,6 +434,7 @@ namespace CavesOfOoo.Core
         internal static void RestoreSession(List<Entry> entries, List<string> pendingAnnouncements,
             int flashStamp, int nextSerial, List<CombatInteraction> combat)
         {
+            discovery = null;
             Messages.Clear();
             Ticks.Clear();
             Serials.Clear();
@@ -433,6 +468,7 @@ namespace CavesOfOoo.Core
         public static void Clear()
         {
             CombatHistory.Restore(null);
+            discovery = null;
             Messages.Clear();
             Ticks.Clear();
             Serials.Clear();

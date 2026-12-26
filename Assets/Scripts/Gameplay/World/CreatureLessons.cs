@@ -23,7 +23,7 @@ namespace CavesOfOoo.Core
         public CreatureLesson(Entity player, Entity creature, Zone zone, string line) { _player = player; _creature = creature; _zone = zone; _line = line; }
         public void Tell()
         {
-            MessageLog.Add(_line);
+            MessageLog.AddDiscovery(_zone, _line);
             LevelingSystem.AwardLessonXP(_player, _zone, _creature);
         }
     }
@@ -119,7 +119,7 @@ namespace CavesOfOoo.Core
             if (at >= 0) seen[at] = new ElementBite(bite.Stat, own); else seen.Add(new ElementBite(bite.Stat, own));
             var page = seen.ConvertAll(s => s.Stat + ":" + s.Percent); page.AddRange(Habits(raw)); player.Properties[key] = string.Join(",", page);
             Diag.Record("event", "CreatureLessonLearned", player, creature, new { kind, stat = bite.Stat, percent = own });
-            return new CreatureLesson(player, creature, zone, "You notice: " + Verdict(bite.Stat, own, Named(kind)) + ".");
+            return new CreatureLesson(player, creature, zone, Verdict(bite.Stat, own, Named(kind)) + ".");
         }
 
         /// <summary>Keeps something the player just saw this kind of creature do. The lesson to tell when it is new, otherwise null.</summary>
@@ -130,7 +130,7 @@ namespace CavesOfOoo.Core
             if (Habits(raw).Contains(habit)) return null;
             player.Properties[key] = string.IsNullOrEmpty(raw) ? habit : raw + "," + habit;
             Diag.Record("event", "CreatureLessonLearned", player, creature, new { kind, habit });
-            return new CreatureLesson(player, creature, zone, "You notice: " + Named(kind) + " " + words + ".");
+            return new CreatureLesson(player, creature, zone, Named(kind) + " " + words + ".");
         }
 
         /// <summary>Is the player here, alive, and looking at it?</summary>

@@ -59,7 +59,7 @@ namespace CavesOfOoo.Core
             bool known = player.Properties.TryGetValue(key, out string prior);
             if (known && (!expanded || prior == "2")) return;
             player.Properties[key] = expanded ? "2" : "1";
-            MessageLog.Add("You notice: " + text);
+            MessageLog.AddDiscovery(zone, text);
             Diag.Record("event", "WorldLessonLearned", player, null, new { lesson, reaction = cause, x, y });
             if (!known) LevelingSystem.AwardLessonXP(player, zone);
         }
