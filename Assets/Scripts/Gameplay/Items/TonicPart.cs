@@ -332,6 +332,7 @@ namespace CavesOfOoo.Core
                 return;
 
             int actual = HealthRestoration.Apply(hp, healed);
+            CombatHistory.Healed(target, actual, "Tonic");
             if (actual > 0)
                 MessageLog.AddObserved(target, $"{target.GetDisplayName()} heals {actual} HP.");
         }
@@ -361,7 +362,7 @@ namespace CavesOfOoo.Core
                 return;
             }
             stat.Boost += amount;
-            MessageLog.Add($"{target.GetDisplayName()} feels a surge of {statName}!");
+            MessageLog.AddObserved(target, $"{target.GetDisplayName()} feels a surge of {statName}!");
         }
 
     }

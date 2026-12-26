@@ -7,7 +7,7 @@ namespace CavesOfOoo.Rendering
 {
     /// <summary>Read-only history, independent of the announcement/document queue.
     /// Uses the centered popup viewport and menu input context.</summary>
-    public sealed class WorldLogHistoryUI : MonoBehaviour
+    public sealed partial class WorldLogHistoryUI : MonoBehaviour
     {
         public Tilemap Tilemap, BgTilemap;
         public Camera PopupCamera;
@@ -20,13 +20,15 @@ namespace CavesOfOoo.Rendering
         public bool IsOpen=>open;
         public WorldLogHistoryModel Model=>model;
         public int RenderCount {get;private set;}
-        public void Open(){model.Open();open=true;Render();}
-        public void Close(){ClearRegion();_ledgerView?.Hide();open=false;}
+        public void Open(){model.Open();open=true;combatPage=0;CombatLogView.Focus(true);Render();}
+        public void Close(){ClearRegion();_ledgerView?.Hide();if(open)CombatLogView.Focus(false);open=false;}
         void OnDisable(){Close();}
         public void HandleInput()
         {
             if(!open)return;
             if(InputHelper.GetKeyDown(KeyCode.Escape)){Close();return;}
+            if(InputHelper.GetKeyDown(KeyCode.Tab)){SwitchLog();return;}
+            if(ViewingCombat){CombatInput();return;}
             bool changed=model.Refresh();
             if((InputHelper.GetKeyDown(KeyCode.Home)||UnityEngine.InputSystem.Keyboard.current?.homeKey.wasPressedThisFrame==true)){model.Oldest();changed=true;}
             else if((InputHelper.GetKeyDown(KeyCode.End)||UnityEngine.InputSystem.Keyboard.current?.endKey.wasPressedThisFrame==true)){model.Latest();changed=true;}
@@ -37,6 +39,7 @@ namespace CavesOfOoo.Rendering
                 if (_ledgerView != null && LedgerModalView.ReadPointer(out var pointer)
                     && _ledgerView.TryPoint(pointer, out var point))
                 {
+                    if (new Rect(640, 12, 184, 42).Contains(point)) { SwitchLog(); return; }
                     if (_ledgerOlder.Contains(point))
                     {
                         if (model.HasOlder) changed |= model.Older();
@@ -52,6 +55,7 @@ namespace CavesOfOoo.Rendering
                 Input.mousePosition, out int x, out int y))
             {
                 int localX=x-originX,localY=topY-y;
+                if(localY==1 && localX>=36){SwitchLog();return;}
                 if(localY==31&&localX>=2&&localX<Width-2)
                 {
                     if(localX<20)changed=model.Older()||changed;
@@ -65,6 +69,7 @@ namespace CavesOfOoo.Rendering
         {
             if (!open) return;
             lastGamepad = NativeGamepadInput.ShowHints;
+            if (ViewingCombat) { PaintCombat(); RenderCount++; return; }
             if (UseLedgerView)
             {
                 ClearRegion();
@@ -82,6 +87,7 @@ namespace CavesOfOoo.Rendering
             for(int y=0;y<Height;y++){Char(0,y,CP437TilesetGenerator.BoxVertical,QudColorParser.Gray);Char(Width-1,y,CP437TilesetGenerator.BoxVertical,QudColorParser.Gray);}
             for(int x=0;x<Width;x++){Char(x,0,CP437TilesetGenerator.BoxHorizontal,QudColorParser.Gray);Char(x,Height-1,CP437TilesetGenerator.BoxHorizontal,QudColorParser.Gray);}
             Text(2,1,"World log",QudColorParser.White);
+            Text(36,1,lastGamepad ? "[Y] Combat" : "[Tab] Combat",LGold);
             Text(2,2,EntryRange(),QudColorParser.Gray);
             var lines=model.VisibleLines;
             for(int i=0;i<lines.Count&&i<BodyRows;i++)Text(2,BodyY+i,lines[i].Text,lines[i].IsHeader?QudColorParser.BrightCyan:QudColorParser.Gray);
@@ -123,6 +129,7 @@ namespace CavesOfOoo.Rendering
             if (_ledgerView == null) _ledgerView = LedgerModalView.Create(transform, "WorldLogLedger");
             _ledgerView.Begin(PopupCamera, width, height);
             _ledgerView.Card("World log", NavigationHint());
+            DrawLedgerAction(new Rect(640, 12, 184, 42), lastGamepad ? "Y   Combat" : "Tab   Combat", true);
             _ledgerView.Label(new Rect(inset, 70, contentWidth, 26), EntryRange(), LMuted, 17, bold: true);
             _ledgerView.Box(new Rect(inset, 100, contentWidth, 1), LBorder);
 

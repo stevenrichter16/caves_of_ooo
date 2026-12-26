@@ -167,6 +167,11 @@ namespace CavesOfOoo.Core
                 state.PreparedQuantity = item.GetPart<StackerPart>()?.StackCount ?? 1; state.PreparedBlueprint = item.BlueprintName;
                 state.PreparedRevision = tracked.Revision; state.HasPreparation = state.PreparationClosingTurn = true;
                 SetCooldown(actor, Measured, 6);
+                if (CombatHistory.Seen(actor))
+                {
+                    using var aim = CombatHistory.Begin(CombatHistory.Name(actor) + "  /  Measured throw");
+                    CombatHistory.Add(CombatChange.Cost, "Prepared for one action", item.GetDisplayName());
+                }
                 try { MessageLog.Add(actor.GetDisplayName() + " prepares " + item.GetDisplayName() + " for a measured throw."); }
                 catch (Exception error)
                 {
@@ -216,7 +221,9 @@ namespace CavesOfOoo.Core
             var state = EnsureState(shot.Actor);
             if (shot.PreparedTarget == null || !state.HasPreparation || state.PreparationSerial != shot.PreparationSerial || !Owns(shot.Actor, Measured))
             { shot.PreparedTarget = null; shot.PenetrationBonus = 0; }
-            state.ClearPreparation(); state.ThrowSerial = state.ThrowSerial == int.MaxValue ? 1 : state.ThrowSerial + 1;
+            if (shot.PreparedTarget != null && CombatHistory.Seen(shot.Actor))
+                CombatHistory.Add(CombatChange.Payoff, "Measured throw   +" + shot.PenetrationBonus + " penetration");
+            state.ClearPreparation(report: shot.PreparedTarget == null); state.ThrowSerial = state.ThrowSerial == int.MaxValue ? 1 : state.ThrowSerial + 1;
             shot.Serial = state.ThrowSerial; shot.Committed = true;
             if (shot.Mode == ThrowMode.Driving) SetCooldown(shot.Actor, Driving, 12);
         }

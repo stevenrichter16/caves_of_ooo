@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using NUnit.Framework;
 using CavesOfOoo.Core;
 using CavesOfOoo.Core.Anatomy;
@@ -168,6 +169,7 @@ namespace CavesOfOoo.Tests
             defender.GetPart<ArmorPart>().DV = 0;
             zone.AddEntity(defender, 6, 5);
 
+            zone.GetCell(5, 5).IsVisible = zone.GetCell(6, 5).IsVisible = true;
             const int trials = 200;
             int offHandAttempts = 0;
             for (int seed = 0; seed < trials; seed++)
@@ -179,6 +181,10 @@ namespace CavesOfOoo.Tests
                 {
                     if (msg.Contains("offhand_blade"))
                     {
+                        Assert.AreEqual(1, CombatHistory.Count);
+                        var facts = CombatHistory.At(0).Facts;
+                        Assert.True(facts.Any(f => f.Subject.Contains("primary_blade")));
+                        Assert.True(facts.Any(f => f.Subject.Contains("offhand_blade")));
                         offHandAttempts++;
                         break;
                     }

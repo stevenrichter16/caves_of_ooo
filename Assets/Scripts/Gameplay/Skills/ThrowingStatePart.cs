@@ -14,8 +14,14 @@ namespace CavesOfOoo.Core
         [NonSerialized] internal Action RelocationCommitted;
         public bool Prepared => HasPreparation && ThrowingRules.PreparationCurrent(this);
 
-        public void ClearPreparation()
+        public void ClearPreparation(bool report = true)
         {
+            if (report && HasPreparation && CombatHistory.Seen(ParentEntity))
+            {
+                var who = CombatHistory.Name(ParentEntity);
+                using var action = CombatHistory.Begin(who + "  /  Measured throw");
+                CombatHistory.Add(CombatChange.Ended, "Preparation lost", who);
+            }
             HasPreparation = PreparationClosingTurn = false;
             PreparedSource = PreparedTarget = null;
             PreparedZone = PreparedSourcePlace = PreparedBlueprint = "";
@@ -39,7 +45,7 @@ namespace CavesOfOoo.Core
             MeasuredCooldown = Math.Max(0, Math.Min(6, MeasuredCooldown));
             DrivingCooldown = Math.Max(0, Math.Min(12, DrivingCooldown));
             RecoveryCooldown = Math.Max(0, Math.Min(6, RecoveryCooldown));
-            if (!Prepared) ClearPreparation();
+            if (!Prepared) ClearPreparation(report: false);
             ThrowingRules.SynchronizeAbilityDebt(ParentEntity);
         }
     }

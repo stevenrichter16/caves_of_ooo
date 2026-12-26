@@ -239,6 +239,65 @@ namespace CavesOfOoo.Tests
             CollectionAssert.AreEqual(before,Save());MessageLog.Clear();using(var stream=new MemoryStream(before))SaveGraphSerializer.LoadMessageLog(new SaveReader(stream,null));
             CollectionAssert.AreEqual(entries,MessageLog.GetAllEntries());CollectionAssert.AreEqual(announcements,MessageLog.GetPendingAnnouncementsSnapshot());Assert.AreEqual(savedNext,MessageLog.NextSerialValue);Assert.AreEqual(savedFlash,MessageLog.FlashStamp);
         }
+        [Test]
+        public void CombatCursorPinsWhileReadingAndTabKeepsTheWorldLogSeparate()
+        {
+            int tick = turns.TickCount, energy = turns.GetEnergy(actor);
+            for (int n = 0; n < 4; n++) CombatSystem.ApplyDamage(actor, 1, null, zone);
+            Key(UnityEngine.InputSystem.Key.F2); Key();
+            Assert.True(input.LogHistoryUI.ViewingCombat);
+            Assert.AreEqual(3, CombatLogView.Index);
+            Key(UnityEngine.InputSystem.Key.UpArrow); Key();
+            Assert.AreEqual(2, CombatLogView.Index);
+            CombatSystem.ApplyDamage(actor, 1, null, zone);
+            Key(UnityEngine.InputSystem.Key.Tab); Key();
+            Assert.False(input.LogHistoryUI.ViewingCombat);
+            Key(UnityEngine.InputSystem.Key.Tab); Key();
+            Assert.True(input.LogHistoryUI.ViewingCombat);
+            Assert.AreEqual(2, CombatLogView.Index);
+            Assert.AreEqual(2, CombatLogView.Newer);
+            Key(UnityEngine.InputSystem.Key.End); Key();
+            Assert.AreEqual(4, CombatLogView.Index);
+            Key(UnityEngine.InputSystem.Key.Escape); Key();
+            Assert.AreEqual("Normal", State);
+            Unchanged(tick, energy);
+        }
+
+        [Test]
+        public void DeathCanOpenTheKillingInteractionWhileNoTurnIsAvailable()
+        {
+            CombatSystem.ApplyDamage(actor, 27, null, zone);
+            Key();
+            Key(UnityEngine.InputSystem.Key.F2); Key();
+            Assert.AreEqual("LogHistoryOpen", State);
+            Assert.True(input.LogHistoryUI.ViewingCombat);
+            Assert.True(CombatLogView.Current.Facts.Any(f => f.Kind == CombatChange.Death));
+            Key(UnityEngine.InputSystem.Key.Escape); Key();
+            Assert.False(input.LogHistoryUI.IsOpen);
+            Assert.True(input.transform.Find("DeathHistoryPrompt").gameObject.activeSelf);
+        }
+
+        [Test]
+        public void ControllerCanSelectSwapAndReturnToLatestWithoutTakingATurn()
+        {
+            int tick = turns.TickCount, energy = turns.GetEnergy(actor);
+            for (int i = 0; i < 5; i++) CombatSystem.ApplyDamage(actor, 1, null, zone);
+            input.OpenLogHistory();
+            Pad(new GamepadState());
+            void Tap(GamepadButton button) { Pad(new GamepadState().WithButton(button)); Pad(new GamepadState()); }
+            Tap(GamepadButton.DpadUp);
+            Assert.AreEqual(3, CombatLogView.Index);
+            Tap(GamepadButton.North);
+            Assert.False(input.LogHistoryUI.ViewingCombat);
+            Tap(GamepadButton.North);
+            Assert.True(input.LogHistoryUI.ViewingCombat);
+            Tap(GamepadButton.West);
+            Assert.AreEqual(4, CombatLogView.Index);
+            Tap(GamepadButton.East);
+            Assert.False(input.LogHistoryUI.IsOpen);
+            Unchanged(tick, energy);
+        }
+
         [Test] public void ExistingInventoryF2IsNotInterceptedByHistory()
         {
             Mode("InventoryOpen");input.OpenLogHistory();Assert.AreEqual("InventoryOpen",State);Assert.Null(input.LogHistoryUI);

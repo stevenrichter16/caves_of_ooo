@@ -250,6 +250,7 @@ namespace CavesOfOoo.Core
         // and announcements must stay out of the player's saved history.
         // Keep diagnostics and simulation active, and restore scope on throws.
         [ThreadStatic] static int unobserved;
+        internal static bool Observed => unobserved == 0;
         internal static IDisposable WithoutObserver() => new UnobservedScope();
         sealed class UnobservedScope : IDisposable
         {
@@ -394,7 +395,10 @@ namespace CavesOfOoo.Core
             List<Entry> entries,
             List<string> pendingAnnouncements,
             int flashStamp,
-            int nextSerial)
+            int nextSerial) => RestoreSession(entries, pendingAnnouncements, flashStamp, nextSerial, null);
+
+        internal static void RestoreSession(List<Entry> entries, List<string> pendingAnnouncements,
+            int flashStamp, int nextSerial, List<CombatInteraction> combat)
         {
             Messages.Clear();
             Ticks.Clear();
@@ -420,6 +424,7 @@ namespace CavesOfOoo.Core
 
             FlashStamp = flashStamp;
             NextSerial = nextSerial;
+            CombatHistory.Restore(combat);
             unchecked { Revision++; HistoryGeneration++; }
         }
 
@@ -427,6 +432,7 @@ namespace CavesOfOoo.Core
 
         public static void Clear()
         {
+            CombatHistory.Restore(null);
             Messages.Clear();
             Ticks.Clear();
             Serials.Clear();

@@ -567,7 +567,7 @@ namespace CavesOfOoo.Rendering
                 }
                 if (_deathScreenController.IsActive)
                 {
-                    _deathScreenController.Tick(_deathGamepadProbe, _saveLoadService, _deathScreenRestarter, MessageLog.Add);
+                    DeathHistory();
                     return;  // suppress all other input while the modal is up
                 }
 
@@ -620,6 +620,13 @@ namespace CavesOfOoo.Rendering
             if ((_inputState == InputState.Normal || _inputState == InputState.LookMode)
                 && _pauseMenuUI?.IsOpen != true && InputHelper.GetKeyboardKeyDown(KeyCode.F2))
             { OpenLogHistory(); return; }
+            if ((_inputState == InputState.Normal || _inputState == InputState.LookMode)
+                && _pauseMenuUI?.IsOpen != true && AnnouncementUI?.IsOpen != true)
+            {
+                if (HistoryPointer(false)) return;
+                if (CombatLogView.Combat && InputHelper.GetKeyboardKeyDown(KeyCode.End))
+                { CombatLogView.Select(CombatHistory.Count - 1); return; }
+            }
 
             if (_inputState == InputState.Normal && _pauseMenuUI?.IsOpen != true
                 && InputHelper.GetKeyboardKeyDown(KeyCode.F3))

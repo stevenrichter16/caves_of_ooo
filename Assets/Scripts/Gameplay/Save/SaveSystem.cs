@@ -50,6 +50,11 @@ namespace CavesOfOoo.Core
         // A zone with an upper floor has a second set of canonical Cell records.
         // Old worlds stay byte-compatible until a raised surface is generated.
         public const int UpperFormatVersion = 9;
+        // Terrain and combat history are independent capabilities. Versions 8/9
+        // stay readable and remain the output for sessions without any fights.
+        internal const int CombatFormat = 10, UpperCombatFormat = 11;
+        internal static bool HasUpper(int version) => version == UpperFormatVersion || version == UpperCombatFormat;
+        internal static bool HasCombat(int version) => version == CombatFormat || version == UpperCombatFormat;
         internal int WireVersion { get; private set; } = UpperFormatVersion;
 
         private readonly BinaryWriter _writer;
@@ -69,9 +74,9 @@ namespace CavesOfOoo.Core
 
         public void WriteHeader(string gameVersion) => WriteHeader(gameVersion,false);
 
-        internal void WriteHeader(string gameVersion,bool upper)
+        internal void WriteHeader(string gameVersion,bool upper, bool combat = false)
         {
-            WireVersion=upper ? UpperFormatVersion : FormatVersion;
+            WireVersion = combat ? (upper ? UpperCombatFormat : CombatFormat) : (upper ? UpperFormatVersion : FormatVersion);
             Write(Magic);
             Write(WireVersion);
             WriteString(gameVersion);
@@ -167,6 +172,7 @@ namespace CavesOfOoo.Core
 
         internal int WireVersion { get; private set; } = SaveWriter.UpperFormatVersion;
 
+        internal int CombatCount;
         public void ReadHeader()
         {
             int magic = ReadInt();
@@ -174,7 +180,7 @@ namespace CavesOfOoo.Core
                 throw new InvalidDataException("Save file has an invalid magic header.");
 
             int version = ReadInt();
-            if (version != SaveWriter.FormatVersion && version != SaveWriter.UpperFormatVersion)
+            if (version != SaveWriter.FormatVersion && version != SaveWriter.UpperFormatVersion && !SaveWriter.HasCombat(version))
                 throw new InvalidDataException($"Unsupported save format version {version}.");
             WireVersion=version;
 
@@ -384,7 +390,7 @@ namespace CavesOfOoo.Core
             if (ZoneManager!=null)
                 foreach (var zone in ZoneManager.CachedZones.Values)
                     if (zone.UpperLayout!=null) { upper=true; break; }
-            writer.WriteHeader(GameVersion,upper);
+            writer.WriteHeader(GameVersion, upper, CombatHistory.Count > 0);
             SaveVersion = writer.WireVersion;
             writer.WriteCheck("GameSession.Begin");
             writer.Write(writer.WireVersion);
@@ -408,6 +414,7 @@ namespace CavesOfOoo.Core
 
             writer.WriteCheck("MessageLog");
             SaveGraphSerializer.SaveMessageLog(writer);
+            if (SaveWriter.HasCombat(writer.WireVersion)) CombatHistory.Write(writer);
 
             writer.WriteCheck("PlayerReputation");
             SaveGraphSerializer.SavePlayerReputation(writer);
@@ -446,6 +453,7 @@ namespace CavesOfOoo.Core
 
             reader.ExpectCheck("MessageLog");
             var messages = SaveGraphSerializer.ReadMessageLog(reader);
+            var fights = SaveWriter.HasCombat(reader.WireVersion) ? CombatHistory.Read(reader) : null;
 
             reader.ExpectCheck("PlayerReputation");
             var reputation = SaveGraphSerializer.ReadPlayerReputation(reader);
@@ -488,7 +496,7 @@ namespace CavesOfOoo.Core
             // bootstrap application exceptions are separate from this boundary.
             state.TurnManager?.Activate();
             state.ZoneManager?.SettlementManager?.Activate();
-            messages.Apply();
+            messages.Apply(fights);
             PlayerReputation.Restore(reputation);
             HouseDramaRuntime.Restore(state);
             // Transient presentation is reconstructed by OnAfterLoad and zone activation.
@@ -1421,7 +1429,7 @@ namespace CavesOfOoo.Core
             internal List<MessageLog.Entry> Entries;
             internal List<string> Announcements;
             internal int Flash, NextSerial;
-            internal void Apply() => MessageLog.Restore(Entries, Announcements, Flash, NextSerial);
+            internal void Apply(List<CombatInteraction> history = null) => MessageLog.RestoreSession(Entries, Announcements, Flash, NextSerial, history);
         }
 
         internal static LoadedMessageLog ReadMessageLog(SaveReader reader)
@@ -1477,7 +1485,7 @@ namespace CavesOfOoo.Core
                 for (int y = 0; y < Zone.Height; y++)
                     SaveCell(zone.Cells[x, y], writer);
             }
-            if (writer.WireVersion>=SaveWriter.UpperFormatVersion)
+            if (SaveWriter.HasUpper(writer.WireVersion))
                 WriteUpperCells(zone,writer);
             else if (zone.UpperLayout!=null)
                 throw new InvalidDataException("An upper floor requires the extended zone format.");
@@ -1552,7 +1560,7 @@ namespace CavesOfOoo.Core
                 for (int y = 0; y < Zone.Height; y++)
                     LoadCell(zone.Cells[x, y], reader);
             }
-            if (reader.WireVersion>=SaveWriter.UpperFormatVersion) ReadUpperCells(zone,reader);
+            if (SaveWriter.HasUpper(reader.WireVersion)) ReadUpperCells(zone,reader);
             zone.SetEntityVersionForLoad(version);
             zone.RebuildEntityCellsFromCells();
             return zone;
@@ -1931,6 +1939,7 @@ namespace CavesOfOoo.Core
             effect.OnBeforeSave(writer);
             writer.Write(effect.Duration);
             WritePublicFields(effect, writer, EffectFieldFilter);
+            if (SaveWriter.HasCombat(writer.WireVersion)) CombatHistory.SaveOrigins(writer, effect);
             effect.OnAfterSave(writer);
         }
 
@@ -1950,6 +1959,7 @@ namespace CavesOfOoo.Core
             var effect = (Effect)System.Runtime.Serialization.FormatterServices.GetUninitializedObject(type);
             effect.Duration = reader.ReadInt();
             ReadPublicFields(effect, reader);
+            if (SaveWriter.HasCombat(reader.WireVersion)) CombatHistory.ReadOrigins(reader, effect);
             return effect;
         }
 
@@ -2263,7 +2273,7 @@ namespace CavesOfOoo.Core
         {
             WriteTypeName(goal.GetType(), writer);
             writer.Write(goal.Age);
-            bool raised = writer.WireVersion>=SaveWriter.UpperFormatVersion &&
+            bool raised = SaveWriter.HasUpper(writer.WireVersion) &&
                 goal is KillGoal { LastSeenLevel: WalkLevel.Upper };
             WritePublicFields(goal, writer, raised ? SavedGoalField : GoalFieldFilter);
         }

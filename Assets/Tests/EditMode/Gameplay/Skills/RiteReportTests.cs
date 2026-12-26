@@ -165,6 +165,72 @@ namespace CavesOfOoo.Tests
             Assert.That(Log(), Does.Not.Contain("Spent:"));
         }
 
+        [Test]
+        public void MixedConeCannotExposeAnUnseenVictimOrItsAmplification()
+        {
+            var caster = Caster<Rites_ShatteredRime>(out _);
+            var visible = Body("ghoul", 6, 5);
+            var secret = Body("hidden serpent", 7, 5);
+            secret.ApplyEffect(new WetEffect(0.8f), caster, zone);
+            zone.GetCell(7, 5).IsVisible = false;
+            MessageLog.Clear();
+            Assert.True(Cast(caster, "CommandShatteredRime"));
+            Assert.False(secret.HasEffect<WetEffect>(), "the hidden target is still resolved");
+            Assert.AreEqual(194, visible.GetStatValue("Hitpoints"));
+            Assert.That(Log(), Does.Contain("1 target").And.Contain("6 damage").And.Not.Contain("hidden serpent").And.Not.Contain("Spent:"));
+            var entry = CombatHistory.At(0);
+            Assert.AreEqual(1, entry.Facts.Count(f => f.Kind == CombatChange.Damage));
+            Assert.False(entry.Facts.Any(f => f.Kind == CombatChange.Spent || f.Subject.Contains("serpent")));
+        }
+
+        [Test]
+        public void StormAnvilReportsRemovalThenANewApplicationOfTheSameMark()
+        {
+            var caster = Caster<Rites_StormAnvil>(out _);
+            var target = Body("ghoul", 6, 5);
+            target.ApplyEffect(new WetEffect(0.8f), caster, zone);
+            target.ApplyEffect(new ElectrifiedEffect(1), caster, zone);
+            Assert.True(Cast(caster, "CommandStormAnvil"));
+            var facts = CombatHistory.At(CombatHistory.Count - 1).Facts.ToList();
+            int spent = facts.FindIndex(f => f.Kind == CombatChange.Spent && f.Text == "Electrified");
+            Assert.GreaterOrEqual(spent, 0);
+            Assert.Greater(facts.FindIndex(f => f.Kind == CombatChange.Applied && f.Text.StartsWith("Electrified")), spent);
+            foreach (var mark in new[] { "Wet", "Electrified" })
+            {
+                int number = facts.Single(f => f.Subject == mark && f.Origin > 0).Origin;
+                Assert.True(CombatHistory.At(number - 1).Facts.Any(f => f.Kind == CombatChange.Applied && f.Text.StartsWith(mark)));
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ProjectileDistinguishesHiddenContactFromAnObstacleAndKeepsCooldown(bool hidden)
+        {
+            var caster = Caster<Rites_HangingBolt>(out _);
+            Assert.True(caster.GetPart<SkillsPart>().AddSkill(new Cryomancy_IceLance()));
+            if (hidden)
+            {
+                Body("secret adder", 7, 5);
+                zone.GetCell(7, 5).IsVisible = false;
+            }
+            else
+            {
+                var wall = new Entity { ID = "wall" };
+                wall.SetTag("Solid");
+                zone.AddEntity(wall, 7, 5);
+            }
+            Assert.True(Cast(caster, "CommandIceLance"));
+            var entry = CombatHistory.At(0);
+            string text = Log() + entry.Title + string.Join(" ", entry.Facts.Select(f => f.Subject + f.Text));
+            Assert.That(text, Does.Not.Contain("secret adder"));
+            Assert.True(entry.Facts.Any(f => f.Text.Contains(hidden ? "Lost sight" : "obstacle")));
+            var ability = caster.GetPart<ActivatedAbilitiesPart>().AbilityList.Single(a => a.Command == "CommandIceLance");
+            int committed = ability.CooldownRemaining;
+            Assert.Greater(committed, 0);
+            ability.CooldownRemaining = 0;
+            Assert.That(entry.Facts.Single(f => f.Kind == CombatChange.Cost).Text, Does.Contain(committed + " turns"));
+        }
+
         // ── Hanging Bolt ─────────────────────────────────────────
 
         [Test]
@@ -197,6 +263,7 @@ namespace CavesOfOoo.Tests
             Assert.True(Cast(caster, "CommandHangingBolt"));
             Assert.True(victim.HasEffect<ParalyzedEffect>());
             Assert.That(Log(), Does.Contain("pins").And.Contain("2 turns"));
+            Assert.False(CombatHistory.At(CombatHistory.Count - 1).Facts.Any(f => f.Text.Contains("Resonance  x")));
         }
 
         [Test]
@@ -222,6 +289,8 @@ namespace CavesOfOoo.Tests
             Assert.True(Cast(caster, "CommandBloodletterLedger"));
             Assert.AreEqual(200 - missing + recovered, caster.GetStatValue("Hitpoints"));
             Assert.That(Log(), Does.Contain("recover").And.Contain(" " + recovered + " HP"));
+            var heal = CombatHistory.At(CombatHistory.Count - 1).Facts.Single(f => f.Kind == CombatChange.Healing);
+            Assert.AreEqual(recovered, heal.After - heal.Before);
         }
 
         [Test]

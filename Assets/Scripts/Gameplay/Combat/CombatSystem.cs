@@ -145,6 +145,7 @@ namespace CavesOfOoo.Core
                     return false;
                 }
 
+                using var history = CombatHistory.Attack(attacker, defender);
                 using var actionScope=MeleeStrikeScope.BeginAction(MeleeStrikeOrigin.Ordinary);
                 CompanionCombat.AfterPlayerMelee(attacker, defender, zone);
                 FaceToward(attacker, defender, zone);
@@ -262,6 +263,7 @@ namespace CavesOfOoo.Core
                 var current=MeleeStrikeScope.Current;
                 provenance=current.Child(current.IsEmpty?MeleeStrikeOrigin.Ordinary:current.Origin);
             }
+            using var history = CombatHistory.Attack(attacker, defender);
             using var strikeScope=new MeleeStrikeScope(provenance);
             // Per-attack correlation ID. WithCause sets the ambient
             // CauseTraceId for every Diag.Record fired during this method
@@ -356,6 +358,8 @@ namespace CavesOfOoo.Core
 
             if (willMiss)
             {
+                CombatHistory.Strike(attacker, defender, weapon, provenance.Origin, CombatChange.Miss, "Miss", attackSourceDesc);
+                CombatHistory.Accuracy(attacker, defender, hitRoll, totalHit, dv);
                 if (!view.WithholdResult) MessageLog.Add($"{attackerName}{srcTag} {(playerSubject ? "miss" : "misses")} {defenderName}!");
 
                 // Miss indicator: brief gray dash at defender position
@@ -384,6 +388,12 @@ namespace CavesOfOoo.Core
             WorldAudioCombat.Defense(audioAttempt,parried,guarded);
             if(parried)
             {
+                CombatHistory.Strike(attacker, defender, weapon, provenance.Origin, CombatChange.Parry, "Parried", attackSourceDesc);
+                if (CombatHistory.Active && CombatHistory.Seen(defender))
+                {
+                    var blade = BladeDefense.FindLongBlade(defender)?.ParentEntity;
+                    if (blade != null) CombatHistory.Add(CombatChange.Detail, "Parried with " + blade.GetDisplayName(), CombatHistory.Name(defender, attacker));
+                }
                 CavesOfOoo.Skills.LongBlades_Riposte.TryCounter(defender,attacker,zone,rng,provenance);
                 return new MeleeStrikeResult(MeleeStrikeOutcome.FullParry,provenance:provenance);
             }
@@ -463,6 +473,17 @@ namespace CavesOfOoo.Core
                     });
             }
 
+            CombatHistory.Strike(attacker, defender, weapon, provenance.Origin,
+                penetrations == 0 ? CombatChange.Block : CombatChange.Strike,
+                (penetrations == 0 ? "Armor stopped hit" : naturalTwenty ? "Critical hit" : "Hit") + partDesc, attackSourceDesc);
+            if (CombatHistory.Active && CombatHistory.Seen(attacker) && CombatHistory.Seen(defender))
+            {
+                CombatHistory.Add(CombatChange.Detail, penetrations + (penetrations == 1 ? " penetration" : " penetrations")
+                    + (guarded && penetrations > 0 ? "   /   Guard halves damage" : ""), av + " AV");
+                if (naturalTwenty)
+                    CombatHistory.Add(CombatChange.Detail, penetrations > penetrationsBeforeAutoPen
+                        ? "Guaranteed one penetration" : "+1 penetration bonus", "Critical hit");
+            }
             if (penetrations == 0)
             {
                 if (!view.WithholdResult) MessageLog.Add($"{attackerName}{srcTag} {baseHitVerb} {defenderName}{partDesc} but {(playerSubject ? "fail" : "fails")} to penetrate!");
@@ -1174,6 +1195,9 @@ namespace CavesOfOoo.Core
                 // at hpBefore so a 10-damage attack on a 3-HP target shows "3"
                 // rather than "10"). This also serves DamageDealt-event
                 // listeners that may need pre-decrement HP.
+                bool witnessed = CombatHistory.Seen(target);
+                using var history = witnessed && !CombatHistory.Active
+                    ? CombatHistory.Begin(CombatHistory.Name(target, source) + "  /  " + (periodicCause ?? "Impact"), target) : null;
                 int hpBefore = hpStat.BaseValue;
                 SpellFxCapture.Target(zone, target);
 
@@ -1248,6 +1272,7 @@ namespace CavesOfOoo.Core
                     fullyResistedVeto.SetParameter("Damage", (object)damage);
                     SpellFxCapture.RecordDamage(zone, target, 0, resisted: true);
                     target.FireEventAndRelease(fullyResistedVeto);
+                    if (witnessed) CombatHistory.Add(CombatChange.Block, "Damage blocked", CombatHistory.Name(target, source));
                     AsciiFxBus.EmitEventText(zone,target,"Blocked","&Y");
                     return default;
                 }
@@ -1257,6 +1282,12 @@ namespace CavesOfOoo.Core
                 // "IgnoreResist" attribute bypasses all resistance entirely.
                 int amountBeforeResistance = damage.Amount;
                 ElementBite bite = damage.HasAttribute("IgnoreResist") ? default : ApplyResistances(target, damage);
+                if (witnessed && amountBeforeResistance != damage.Amount)
+                    CombatHistory.Add(CombatChange.Resistance,
+                        (damage.Amount == 0 ? "Resisted" : damage.Amount < amountBeforeResistance ? "Reduced" : "Amplified")
+                        + " " + (bite.Stat ?? "").Replace("Resistance", "").ToLowerInvariant()
+                        + " damage  " + amountBeforeResistance + " > " + damage.Amount,
+                        CombatHistory.Name(target, source), amountBeforeResistance, damage.Amount);
 
                 if (damage.Amount <= 0)
                 {
@@ -1310,6 +1341,7 @@ namespace CavesOfOoo.Core
                 int amount = Math.Max(0, damage.Amount);
                 if (amount <= 0)
                 {
+                    if (witnessed) CombatHistory.Add(CombatChange.Block, "Damage blocked", CombatHistory.Name(target, source));
                     AsciiFxBus.EmitEventText(zone,target,"Blocked","&Y");
                     return default;
                 }
@@ -1324,6 +1356,7 @@ namespace CavesOfOoo.Core
                 int audioHpBeforeCommit = hpStat.BaseValue;
                 hpStat.BaseValue = Math.Max(hpStat.Min, hpStat.BaseValue - amount);
                 var committed = (ActualDamage: Math.Max(0, audioHpBeforeCommit - hpStat.BaseValue), Killed: hpStat.BaseValue <= 0);
+                if (witnessed) CombatHistory.Lost(target, source, audioHpBeforeCommit, hpStat.BaseValue, periodicCause, amount);
                 // Report the clamped loss before waking, reactions, death or drops
                 // can change the story. A pre-commit reflection may have killed the source.
                 if (committed.ActualDamage > 0)
@@ -1619,12 +1652,22 @@ namespace CavesOfOoo.Core
             => HandleDeath(target, killer, zone, announce: true);
 
         internal static void HandleDeath(Entity target, Entity killer, Zone zone, bool announce,
-            string periodicCause = null)
+            string periodicCause = null, string fatalInjury = null)
         {
             if (DebugInvincibility.Blocks(target, "death", killer)) return;
             if (IsDeathHandled(target)) return;
             using var observation = !target.HasTag("Player") && killer?.HasTag("Player") != true
                 && MessageLog.AwayFromPlayer(zone) ? MessageLog.WithoutObserver() : null;
+            bool witnessedDeath = CombatHistory.Seen(target);
+            using var deathRecord = witnessedDeath && !CombatHistory.Active
+                ? CombatHistory.Begin(CombatHistory.Name(target, killer) + "  /  Death") : null;
+            if (witnessedDeath)
+            {
+                string by = CombatHistory.Seen(killer) && killer != target ? CombatHistory.Name(killer, target) : "";
+                string cause = fatalInjury ?? periodicCause ?? by;
+                CombatHistory.Add(CombatChange.Death, cause, CombatHistory.Name(target, killer));
+                if (by.Length > 0 && cause != by) CombatHistory.Add(CombatChange.Detail, by, "Source");
+            }
             target.Tags[DEATH_HANDLED_TAG] = "";
             var hp = target.GetStat("Hitpoints");
             if (hp != null)

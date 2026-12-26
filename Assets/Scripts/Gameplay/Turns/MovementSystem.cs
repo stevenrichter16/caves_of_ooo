@@ -257,6 +257,14 @@ namespace CavesOfOoo.Core
             int oldX = currentCell?.X ?? -1;
             int oldY = currentCell?.Y ?? -1;
             if (sled != null ? !zone.TryMoveCargo(entity, sled, targetCell) : !zone.MoveEntity(entity, x, y)) return false;
+            if (CombatHistory.Active && CombatHistory.Seen(entity))
+            {
+                int tiles = System.Math.Max(System.Math.Abs(x - oldX), System.Math.Abs(y - oldY));
+                string motion = currentCell?.IsVisible == true && tiles > 0
+                    ? tiles + (tiles == 1 ? " tile " : " tiles ") + SoundingRodPart.Bearing(x - oldX, y - oldY)
+                    : "Moved";
+                CombatHistory.Add(CombatChange.Move, motion + " to " + CombatHistory.Place(targetCell), CombatHistory.Name(entity));
+            }
 
             NotifyVisualMove(entity, zone, oldX, oldY, x, y, true);
 

@@ -45,7 +45,7 @@ namespace CavesOfOoo.Skills
                 return bolt + "strikes " + target.GetDisplayName() + ", but finds nothing to hold it there.";
             return target.HasEffect<ParalyzedEffect>()
                 ? caster.GetDisplayName() + " pins " + target.GetDisplayName()
-                  + " under a hanging bolt for " + marks * PARALYSIS_PER_MARK + " turns!"
+                  + " under a hanging bolt for " + target.GetEffect<ParalyzedEffect>().Duration + " turns!"
                 : bolt + "strikes " + target.GetDisplayName() + ", who shakes off the hold.";
         }
     }

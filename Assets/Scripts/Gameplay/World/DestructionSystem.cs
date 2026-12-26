@@ -94,6 +94,12 @@ namespace CavesOfOoo.Core
             if (applied < 1) applied = 1;
 
             part.HP -= applied;
+            if (CombatHistory.Seen(target))
+            {
+                string structure = CombatHistory.Name(target);
+                using var hit = CombatHistory.Begin(structure + "  /  Impact");
+                CombatHistory.Add(CombatChange.Damage, "Structure", structure, part.HP + applied, System.Math.Max(0, part.HP));
+            }
             Record("Damaged", target, source,
                 new { amount = applied, hpAfter = part.HP, maxHp = part.MaxHP });
 

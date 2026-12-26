@@ -249,6 +249,7 @@ namespace CavesOfOoo.Tests
             // not show the stale pre-fix raw roll), and the MutationDamage
             // diag's actualDamage field must be 0 while rawRoll stays > 0.
             var zone = new Zone("Adversarial.FullResist");
+            zone.GetCell(5, 5).IsVisible = zone.GetCell(7, 5).IsVisible = true;
             var caster = CreateMutationCaster();
             var target = CreateMutationTarget("marlback", 20);
             target.Statistics["HeatResistance"] = new Stat
@@ -289,6 +290,7 @@ namespace CavesOfOoo.Tests
             // reflected in the logged/diagged actualDamage, not just
             // resistance reduction.
             var zone = new Zone("Adversarial.SkillBonus");
+            zone.GetCell(5, 5).IsVisible = zone.GetCell(7, 5).IsVisible = true;
             var caster = CreateMutationCaster();
             caster.GetPart<SkillsPart>().AddSkill(new Spellcraft_Empower(), source: "test");
             var target = CreateMutationTarget("marlback", 20); // no resistance -- isolates the skill-bonus effect

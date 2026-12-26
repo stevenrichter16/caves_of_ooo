@@ -43,9 +43,11 @@ namespace CavesOfOoo.Rendering
             return view;
         }
 
-        internal void Begin(Camera camera, int width, int height, bool dim = true)
+        bool dockBottom;
+        internal void Begin(Camera camera, int width, int height, bool dim = true, bool bottom = false)
         {
             _camera = camera;
+            dockBottom = bottom;
             gameObject.SetActive(true);
             _backdrop.gameObject.SetActive(dim);
             _card.sizeDelta = new Vector2(width, height);
@@ -85,6 +87,8 @@ namespace CavesOfOoo.Rendering
             _portrait.color = portrait.Tint;
             _portraitPainted = true;
         }
+
+        internal void Icon(Rect bounds, Sprite sprite) => PaintImage(bounds, Color.white, sprite);
 
         void PaintImage(Rect bounds, Color color, Sprite sprite)
         {
@@ -236,6 +240,8 @@ namespace CavesOfOoo.Rendering
                 Mathf.Max(1, available.y - 24) / needed.y));
             var fit = new Vector3(scale, scale, 1);
             if (_card.localScale != fit) _card.localScale = fit;
+            _card.anchoredPosition = dockBottom
+                ? new Vector2(0, -Mathf.Max(0, (available.y - needed.y * scale) / 2 - 8)) : Vector2.zero;
         }
 
         static T Graphic<T>(Transform parent, string name) where T : Graphic

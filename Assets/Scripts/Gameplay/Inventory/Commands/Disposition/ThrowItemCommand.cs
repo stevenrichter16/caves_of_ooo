@@ -115,6 +115,13 @@ namespace CavesOfOoo.Core.Inventory.Commands
             // This is the sole launch boundary. Claims remain held through impact
             // and disposition; authoritative gameplay never runs in AfterCommit.
             transaction.SealAction();
+            bool witness = CombatHistory.Seen(actor);
+            string projectileName = witness ? unit.GetDisplayName() : "an object";
+            string action = _launcher == null ? "throw" : "fire";
+            using var interaction = witness || CombatHistory.Seen(trace.HitEntity) || trace.ImpactCell.IsVisible
+                ? CombatHistory.Begin(CombatHistory.Name(actor) + " " + action + (actor.HasTag("Player") ? " " : "s ") + projectileName, actor) : null;
+            if (witness) CombatHistory.Add(CombatChange.Throw,
+                _launcher == null ? "Thrown by hand" : "Fired from " + _launcher.GetDisplayName(), projectileName);
             string phase = "launch"; Exception failure = null;
             try
             {
@@ -123,6 +130,11 @@ namespace CavesOfOoo.Core.Inventory.Commands
                 if (trace.Path.Count > 0)
                     AsciiFxBus.EmitThrow(zone,trace);
                 phase = "impact";
+                if (consumed && trace.ImpactCell.IsVisible)
+                    CombatHistory.Add(CombatChange.Contact, flask ? "Flask shattered" :
+                        ThrowPayloadResolver.HasTonicPayload(unit) ? "Tonic burst" : "Detonated",
+                        CombatHistory.Place(trace.ImpactCell));
+                if (consumed && witness) CombatHistory.Add(CombatChange.Cost, "Used up   /   " + projectileName);
                 if(_launcher!=null && consumed && trace.HitEntity!=null)
                 {
                     var view=new MessageLog.CombatView(actor,trace.HitEntity,zone);
@@ -152,6 +164,13 @@ namespace CavesOfOoo.Core.Inventory.Commands
                         if (lost && failure == null) failure = new InvalidOperationException("The thrown item was lost because no legal resting place remained.");
                         if (landing != null)
                         {
+                            if (landing.IsVisible || landing == origin && actor.HasTag("Player"))
+                            {
+                                var contents = unit.GetPart<LiquidVesselPart>();
+                                string remains = contents != null && contents.Volume > 0 && witness
+                                    ? " - still holds " + contents.LiquidId : "";
+                                CombatHistory.Add(CombatChange.Landing, "Landed intact" + remains, CombatHistory.Place(landing));
+                            }
                             ThrowingRules.RecordLanded(launch,actor,unit,zone);
                             transaction.AfterCommit(() => ItemLandedEvent.Broadcast(zone,actor,unit,landing));
                         }
@@ -160,6 +179,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
                 }
             }
             if (failure == null) return InventoryCommandResult.Ok(actionCommitted:true);
+            if (witness) CombatHistory.Add(CombatChange.Detail, "Interrupted during " + phase);
             Diag.Record("event","ThrowCommittedPartial",actor:actor,target:unit,
                 payload:new { phase, error=failure.GetType().Name, message=failure.Message });
             return InventoryCommandResult.CommittedPartial(failure.Message,phase);
@@ -205,9 +225,11 @@ namespace CavesOfOoo.Core.Inventory.Commands
             if (!RollThrowAccuracy(actor,unit,target,_rng) && !ThrowingRules.RetryPhysicalAccuracy(launch,actor,_rng)
                 && !momentum.RecoverMiss(_rng))
             {
+                if (CombatHistory.Seen(target)) CombatHistory.Add(CombatChange.Miss, "Missed", view.Target);
                 if (!view.WithholdResult) MessageLog.Add($"{view.Source} {verb} {projectile} at {view.Target}, but misses!");
                 return;
             }
+            if (CombatHistory.Seen(target)) CombatHistory.Add(CombatChange.Contact, "Hit", view.Target);
             unit.GetPart<SlingGearPart>()?.SpendCoat(target,actor,zone);
             var impact = target.HasTag("Creature") && target.GetStatValue("Hitpoints", 0) > 0
                 ? ThrownImpact.For(unit) : default;
@@ -215,6 +237,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
                 impact, momentum.ClassPoints, out bool bypassed);
             if (raw <= 0)
             {
+                if (CombatHistory.Seen(target)) CombatHistory.Add(CombatChange.Block, "Armor stopped the impact", view.Target);
                 if (!view.WithholdResult)
                     MessageLog.Add(view.HiddenSource ? $"A thrown object fails to penetrate {view.Target}'s armor."
                         : $"{view.Source}'s thrown {projectile} fails to penetrate {view.Target}'s armor.");

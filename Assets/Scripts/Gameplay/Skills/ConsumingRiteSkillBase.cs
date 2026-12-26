@@ -171,6 +171,10 @@ namespace CavesOfOoo.Skills
                 return false;
             }
             grimoire.TrySpend();
+            if (caster.HasTag("Player"))
+                CombatHistory.Add(CombatChange.Cost, "1 ink spent  (" + grimoire.Charges + " left)");
+            var disclosed = new List<Entity>();
+            int shownMarks = 0;
 
             int marks = 0;
             int directDamage = 0;
@@ -182,15 +186,24 @@ namespace CavesOfOoo.Skills
                 SpellFxCapture.Target(zone, target);
                 // Only the player's own rite reads out what it took, and only
                 // from a body they can see. Everyone else keeps the exit lines.
-                bool named = caster.HasTag("Player") && MessageLog.CanObserve(target);
+                bool visible = CombatHistory.Seen(target);
+                bool named = caster.HasTag("Player") && visible;
+                if (visible) disclosed.Add(target);
                 var res = ResonanceSystem.Spend(target, Element, Slots, caster, zone, NeededStatus, named);
+                if (visible) shownMarks += res.Removed.Count;
                 if (named)
-                    foreach (var status in res.Consumed)
+                    foreach (var status in res.Removed)
                         if (spent?.Contains(status) != true) (spent ??= new List<string>()).Add(status);
                 SpellFxCapture.ConsumeMarks(zone, target, res.Consumed.Count, (float)res.Multiplier, res.Consumed);
                 marks += res.Consumed.Count;
 
                 int amount = ComputeDamage(res);
+                if (visible && res.Removed.Count > 0 && amount > 0 && this is not Rites_HangingBolt)
+                {
+                    var change = "Resonance  x" + res.Multiplier.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)
+                        + "   " + BaseDamage + " -> " + amount + " before modifiers";
+                    CombatHistory.Add(CombatChange.Payoff, change, CombatHistory.Name(target));
+                }
                 if (amount > 0)
                 {
                     // The resonance school is not necessarily the damage type:
@@ -203,10 +216,11 @@ namespace CavesOfOoo.Skills
                         && zone.GetEntityCell(caster) != null && MessageLog.CanObserve(target)
                         ? CombatSystem.DamageLossText.ForSkill(caster, target, zone, "rite", "ally")
                         : default;
-                    directDamage += SpellDamageHelpers.ApplySpellDamageWithAttributes(
+                    int lossAmount = SpellDamageHelpers.ApplySpellDamageWithAttributes(
                         target, amount, Element, caster, zone, DamageAttributes, loss, out var took);
                     // One body can be spoken for in the rite's own line. A crowd is not summed up.
-                    if (targets.Count == 1) felt = took; else took.Tell(null);
+                    if (visible) directDamage += lossAmount;
+                    if (targets.Count == 1 && visible) felt = took; else if (visible) took.Tell(null);
                 }
 
                 OnTargetResolved(target, res, zone);
@@ -231,7 +245,9 @@ namespace CavesOfOoo.Skills
                     inkLeft = grimoire.Charges,
                 });
 
-            string msg = CastMessage(caster, targets, marks);
+            string msg = !CombatHistory.Seen(caster) ? null
+                : disclosed.Count == 0 ? caster.GetDisplayName() + " casts " + DisplayName + "."
+                : CastMessage(caster, disclosed, shownMarks);
             if (!string.IsNullOrEmpty(msg))
             {
                 // Report the resolved blow separately from marks and delayed effects.

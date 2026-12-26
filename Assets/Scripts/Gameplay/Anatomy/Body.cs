@@ -322,7 +322,7 @@ namespace CavesOfOoo.Core
             // Mortal part loss → death
             if (part.Mortal && ParentEntity != null && zone != null)
             {
-                CombatSystem.HandleDeath(ParentEntity, source, zone);
+                CombatSystem.HandleDeath(ParentEntity, source, zone, announce: true, fatalInjury: "Loss of " + partName);
             }
 
             return true;

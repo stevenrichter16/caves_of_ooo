@@ -121,6 +121,27 @@ namespace CavesOfOoo.Tests
             Assert.NotNull(Zone.GetEntityCell(ball));
         }
         [Test]
+        public void CoatingAndLandingSurviveAnArmorStopInOneRecord()
+        {
+            var ball = Carry("SlingBall");
+            Fit(ball, Flask(4, "oil"));
+            var target = Victim();
+            if (target.GetPart<ArmorPart>() == null) target.AddPart(new ArmorPart());
+            target.GetPart<ArmorPart>().AV = 100;
+            Equip();
+            MessageLog.Clear();
+            Assert.True(Fire(ball));
+            Assert.True(target.HasEffect<LiquidCoveredEffect>());
+            Assert.AreEqual(1, CombatHistory.Count);
+            var facts = CombatHistory.At(0).Facts;
+            Assert.True(facts.Any(f => f.Kind == CombatChange.Applied));
+            Assert.True(facts.Any(f => f.Kind == CombatChange.Block));
+            Assert.False(facts.Any(f => f.Kind == CombatChange.Damage));
+            var landed = Zone.GetEntityCell(ball);
+            Assert.AreEqual(CombatHistory.Place(landed), facts.Single(f => f.Kind == CombatChange.Landing).Subject);
+        }
+
+        [Test]
         public void FilledFlaskBreaksOnContactAndSharesOneFiniteVolume()
         {
             var oil=Flask(7,"oil");var target=Victim();

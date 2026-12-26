@@ -302,6 +302,8 @@ namespace CavesOfOoo.Core
         private static void Emit(Zone zone, int x, int y, string layer,
             string id, int magnitude, Entity source, string ability)
         {
+            if (magnitude > 0 && CombatHistory.Active)
+                CombatHistory.GroundInput(zone.GetCell(x, y), id);
             if (!Diag.IsChannelEnabled("tile")) return;
             Diag.Record(
                 category: "tile", kind: "TileWritten",

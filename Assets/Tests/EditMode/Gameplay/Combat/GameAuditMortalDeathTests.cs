@@ -117,6 +117,26 @@ namespace CavesOfOoo.Tests
             {var head=f.Head;var ctx=f.AxeContext(decapitate);Assert.AreEqual(1,ctx.ActualDamage);SkillEventDispatcher.AttackerAfterAttack(f.Attacker,ctx);Assert.AreEqual(1,f.Observer.AfterCuts);if(decapitate){Assert.IsNull(head.ParentPart);Assert.IsNull(f.Victim.GetEffect<BleedingEffect>());Assert.AreSame(f.Attacker,f.Observer.Killer);f.Dead(f.Attacker);}else{Assert.IsNotNull(head.ParentPart);Assert.NotNull(f.Victim.GetEffect<BleedingEffect>());Assert.AreSame(f.Attacker,f.Observer.EffectSource);Assert.AreEqual(99,f.Victim.GetStatValue("Hitpoints"));Assert.AreEqual(0,f.Observer.Died);}}
         }
         [Test]
+        public void AOnePointLethalCutIsNotAHundredDamageHit()
+        {
+            using var f = new MortalDeathFixture();
+            foreach (var actor in new[] { f.Victim, f.Attacker })
+            {
+                if (actor.GetPart<RenderPart>() == null) actor.AddPart(new RenderPart { DisplayName = "fighter" });
+                var cell = f.Zone.GetEntityCell(actor);
+                cell.IsVisible = cell.Explored = true;
+            }
+            MessageLog.Clear();
+            using (CombatHistory.Attack(f.Attacker, f.Victim))
+                SkillEventDispatcher.AttackerAfterAttack(f.Attacker, f.AxeContext(true));
+            Assert.AreEqual(1, CombatHistory.Count);
+            var facts = CombatHistory.At(0).Facts;
+            var hit = facts.Single(row => row.Kind == CombatChange.Damage);
+            Assert.AreEqual(1, hit.Before - hit.After);
+            StringAssert.Contains("head", facts.Single(row => row.Kind == CombatChange.Death).Text.ToLowerInvariant());
+        }
+
+        [Test]
         public void DecapitateMarkerAloneActuallyDispatchesWithoutCutting()
         {using(var f=new MortalDeathFixture()){var ctx=f.AxeContext(true,false);SkillEventDispatcher.AttackerAfterAttack(f.Attacker,ctx);Assert.AreEqual(99,f.Victim.GetStatValue("Hitpoints"));Assert.AreEqual(0,f.Observer.BeforeCuts);Assert.AreEqual(0,f.Observer.Died);Assert.IsNotNull(f.Head.ParentPart);Assert.IsNull(f.Victim.GetEffect<BleedingEffect>());}}
         [TestCase(false,0)] [TestCase(true,0)] [TestCase(true,10)]

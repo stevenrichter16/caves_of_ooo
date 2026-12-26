@@ -60,10 +60,11 @@ namespace CavesOfOoo.Skills
                 int damage = DiceRoller.Roll("1d6", rng);
                 if (damage > 0)
                 {
+                    bool witnessed = CombatHistory.Seen(target);
+                    string source = actor.HasTag("Player") ? "Your Rime Nova"
+                        : CombatHistory.Seen(actor) ? actor.GetDisplayName() + "'s Rime Nova" : "A wave of frost";
                     int landed = SpellDamageHelpers.ApplySpellDamage(target, damage, "Cold", actor, zone, out ElementAside felt);
-                    felt.Tell(
-                        actor.GetDisplayName() + " rimes " +
-                        target.GetDisplayName() + " for " + landed + " damage!");
+                    if (witnessed) felt.Tell(source + " hits " + target.GetDisplayName() + " for " + landed + " damage!");
 
                 }
 

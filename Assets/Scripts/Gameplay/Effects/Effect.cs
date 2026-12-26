@@ -55,6 +55,9 @@ namespace CavesOfOoo.Core
         /// Set by StatusEffectsPart when applied.
         /// </summary>
         public Entity Owner;
+        internal System.Collections.Generic.List<int> HistoryOrigins;
+        internal int HistoryGeneration;
+        internal bool SpentByRite;
 
         /// <summary>
         /// Turns remaining. Decremented by default in OnTurnEnd.

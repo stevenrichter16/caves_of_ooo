@@ -143,6 +143,7 @@ namespace CavesOfOoo.Tests
             var ctx = _harness.CreateContext();
             var thrower = SetupThrowerWithTonic(ctx, "AcidTonic", out var tonic);
 
+            ctx.Zone.GetCell(10, 10).IsVisible = ctx.Zone.GetCell(15, 10).IsVisible = true;
             ExecuteThrow(thrower, ctx, tonic, 15, 10);
 
             // Exact wording is implementation detail; assert the message
@@ -165,6 +166,47 @@ namespace CavesOfOoo.Tests
         }
 
         // ====================================================================
+        [Test]
+        public void HealingSplashSeparatesContactFromActualRecovery()
+        {
+            var ctx = _harness.CreateContext();
+            var thrower = SetupThrowerWithTonic(ctx, "HealingTonic", out var tonic);
+            var wounded = ctx.Spawn("MarlbackScrabbler").NotRegisteredForTurns().At(12, 10);
+            var healthy = ctx.Spawn("SariSnake").NotRegisteredForTurns().At(12, 11);
+            foreach (var target in new[] { thrower, wounded, healthy })
+            {
+                var at = ctx.Zone.GetEntityCell(target);
+                at.IsVisible = at.Explored = true;
+            }
+            var hp = wounded.GetStat("Hitpoints");
+            hp.BaseValue = hp.Max - 1;
+            healthy.GetStat("Hitpoints").BaseValue = healthy.GetStat("Hitpoints").Max;
+            MessageLog.Clear();
+            ExecuteThrow(thrower, ctx, tonic, 12, 10);
+            Assert.AreEqual(hp.Max, hp.BaseValue);
+            int full = 0, healed = 0;
+            foreach (var f in CombatHistory.At(0).Facts)
+            {
+                if (f.Kind != CombatChange.Healing) continue;
+                if (f.After == f.Before) full++;
+                else healed += f.After - f.Before;
+            }
+            Assert.AreEqual(1, full);
+            Assert.AreEqual(1, healed);
+        }
+
+        [Test]
+        public void UnseenThrowDoesNotAnnounceItsItemOrLanding()
+        {
+            var ctx = _harness.CreateContext();
+            var thrower = SetupThrowerWithTonic(ctx, "AcidTonic", out var tonic);
+            ctx.Zone.GetCell(10, 10).IsVisible = ctx.Zone.GetCell(15, 10).IsVisible = false;
+            MessageLog.Clear();
+            ExecuteThrow(thrower, ctx, tonic, 15, 10);
+            Assert.Zero(CombatHistory.Count);
+            Assert.That(string.Join(" ", MessageLog.GetMessages()), Does.Not.Contain("shatters"));
+        }
+
         // 6. Counter-check: NON-tonic items still ground-land on miss
         // ====================================================================
 

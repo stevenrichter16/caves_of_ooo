@@ -79,6 +79,8 @@ namespace CavesOfOoo.Core
             if (!forced && !ElementalStatusResistance.Dampen(effect, ParentEntity))
             {
                 EmitApplyEffectRejectedDiag(effect, source, forced, "elemental_immunity");
+                if (CombatHistory.Active && CombatHistory.Seen(ParentEntity))
+                    CombatHistory.Add(CombatChange.Resistance, "Resisted " + effect.DisplayName, CombatHistory.Name(ParentEntity));
                 string word = ElementalStatusResistance.Word(effect);
                 if (word != null) MessageLog.AddObserved(ParentEntity, ParentEntity.HasTag("Player") ? "You shrug off the " + word + "." : "The " + ParentEntity.GetDisplayName() + " shrugs off the " + word + ".");
                 CreatureLessons.Learn(ParentEntity, ParentEntity.SpatialZone, new ElementBite(ElementalStatusResistance.StatFor(effect), 100))?.Tell();
@@ -102,11 +104,20 @@ namespace CavesOfOoo.Core
             // Check for stacking with existing effects of the same type
             Type incomingType = effect.GetType();
             bool alreadyActive = HasActiveEffect(effect);
+            int priorArmor = effect is ShatterArmorEffect && CombatHistory.Seen(ParentEntity)
+                ? CombatSystem.HitArmorRange(ParentEntity).high : -1;
             for (int i = 0; i < _effects.Count; i++)
             {
                 if (_effects[i].GetType() == incomingType)
                 {
                     var existing = _effects[i];
+                    int turns = existing.Duration;
+                    var wound = existing as BleedingEffect;
+                    var dice = wound?.DamageDice;
+                    int save = wound?.SaveTarget ?? 0;
+                    int stacks = (existing as ShatterArmorEffect)?.StackCount ?? 0;
+                    int coating = (existing as LiquidCoveredEffect)?.Amount ?? 0;
+                    float strength = CombatHistory.Strength(existing);
                     bool stacked;
                     beforeChange?.Invoke();
                     try { stacked = existing.OnStack(effect); }
@@ -126,6 +137,9 @@ namespace CavesOfOoo.Core
                                 actor: source,
                                 payload: new { effect = incomingType.Name, forced = forced });
                         }
+                        if (existing.Duration > turns || CombatHistory.Strength(existing) > strength || wound != null && (dice != wound.DamageDice || save < wound.SaveTarget)
+                            || (existing as ShatterArmorEffect)?.StackCount > stacks || (existing as LiquidCoveredEffect)?.Amount > coating)
+                            RecordStatus(existing, source, true, priorArmor, afterCommit);
                         if (!alreadyActive) NotifyStatusOnset(existing, zone, afterCommit);
                         return true; // stacking handled, don't add duplicate
                     }
@@ -207,9 +221,26 @@ namespace CavesOfOoo.Core
                     });
             }
 
+            RecordStatus(effect, source, false, priorArmor, afterCommit);
             SendApplied(effect, source, zone, forced);
             if (!alreadyActive) NotifyStatusOnset(effect, zone, afterCommit);
             return true;
+        }
+
+        private void RecordStatus(Effect effect, Entity source, bool stacked, int armor, Action<Action> afterCommit)
+        {
+            if (afterCommit != null)
+            {
+                afterCommit(() => RecordStatus(effect, source, stacked, armor, null));
+                return;
+            }
+            if (!CombatHistory.Active && CombatHistory.Seen(source) && CombatHistory.Seen(ParentEntity)
+                && effect is BleedingEffect)
+            {
+                using var action = CombatHistory.Begin(CombatHistory.Name(source) + (stacked ? " worsened bleeding" : " caused bleeding"));
+                CombatHistory.Status(ParentEntity, effect, stacked, armor);
+            }
+            else CombatHistory.Status(ParentEntity, effect, stacked, armor);
         }
 
         private bool HasActiveEffect(Effect incoming)
@@ -629,6 +660,14 @@ namespace CavesOfOoo.Core
                 if (!_effects[i].AllowAction(ParentEntity))
                 {
                     string subject = ParentEntity.HasTag("Player") ? "You are " : ParentEntity.GetDisplayName() + " is ";
+                    if (CombatHistory.Seen(ParentEntity))
+                    {
+                        var cause = _effects[i];
+                        string actor = CombatHistory.Name(ParentEntity);
+                        using var lost = CombatHistory.Begin(actor + (ParentEntity.HasTag("Player") ? " lose a turn" : " loses a turn"));
+                        CombatHistory.Add(CombatChange.LostTurn, cause.DisplayName, actor);
+                        CombatHistory.ExplainOrigins(cause, actor);
+                    }
                     MessageLog.AddObserved(ParentEntity, subject + _effects[i].DisplayName + " and cannot act!");
                     // A one-turn disable may expire before the victim acts.
                     ParentEntity.GetPart<GrapplePart>()?.ReleaseHolds();
@@ -670,7 +709,12 @@ namespace CavesOfOoo.Core
 
         private void Tick(Effect effect, GameEvent e, bool atEnd)
         {
-            if (!atEnd) effect.OnTurnStart(ParentEntity, e);
+            if (!atEnd)
+            {
+                var previous = CombatHistory.Ticking;
+                try { CombatHistory.Ticking = effect; effect.OnTurnStart(ParentEntity, e); }
+                finally { CombatHistory.Ticking = previous; }
+            }
             // Do not spend a turn of an effect applied during this same action.
             else if (effect.JustApplied) effect.JustApplied = false;
             else effect.OnTurnEnd(ParentEntity, e);
@@ -755,6 +799,15 @@ namespace CavesOfOoo.Core
                     });
             }
 
+            if (effect.HistoryOrigins != null && effect.HistoryGeneration == CombatHistory.Generation
+                && effect.LastRemovalCause != Effect.CAUSE_OWNER_DIED && !effect.SpentByRite
+                && afterChange == null && CombatHistory.Seen(ParentEntity))
+            {
+                var who = CombatHistory.Name(ParentEntity);
+                using var end = CombatHistory.Begin(who + "  /  Recovery");
+                CombatHistory.Add(CombatChange.Ended, CombatHistory.Capital(effect.DisplayName) + " ended", who);
+                CombatHistory.ExplainOrigins(effect, who);
+            }
             effect.Owner = null;
             SendRemoved(effect);
         }

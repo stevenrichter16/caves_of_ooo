@@ -104,7 +104,14 @@ namespace CavesOfOoo.Skills
             if (target != null)
             {
                 SpellFxCapture.TargetOnPath(ctx.Zone, target);
-                ReportContact(actor, target);
+                bool seen = CombatHistory.Seen(target);
+                bool seenActor = CombatHistory.Seen(actor);
+                if (seen)
+                {
+                    CombatHistory.Add(CombatChange.Contact, "Hit", CombatHistory.Name(target, actor));
+                    ReportContact(actor, target);
+                }
+                else if (seenActor) CombatHistory.Add(CombatChange.Contact, "Lost sight of the projectile");
                 int damage = DiceRoller.Roll(DamageDice, ctx.Rng);
                 if (damage > 0)
                 {
@@ -112,8 +119,9 @@ namespace CavesOfOoo.Skills
                         target, damage, ElementAttribute, actor, ctx.Zone, out ElementAside felt);
 
                     string subject = actor.HasTag("Player") ? "Your " + DisplayName : actor.GetDisplayName();
-                    felt.Tell(subject + " " + ImpactVerb + " " +
+                    if (seen) felt.Tell((seenActor ? subject : "Something") + " " + ImpactVerb + " " +
                         target.GetDisplayName() + " for " + actualDamage + " damage!");
+                    else if (seenActor) MessageLog.Add(subject + " disappears from sight.");
 
                     if (Diag.IsChannelEnabled("damage"))
                     {
@@ -145,13 +153,19 @@ namespace CavesOfOoo.Skills
             }
             else if (blockedByWall)
             {
-                MessageLog.Add(actor.GetDisplayName() + "'s " + DisplayName +
-                    " splashes against an obstacle!");
+                if (CombatHistory.Seen(actor))
+                {
+                    CombatHistory.Add(CombatChange.Block, "Stopped by an obstacle");
+                    MessageLog.Add(actor.GetDisplayName() + "'s " + DisplayName + " splashes against an obstacle!");
+                }
             }
             else
             {
-                MessageLog.Add(actor.GetDisplayName() + "'s " + DisplayName +
-                    " dissipates harmlessly.");
+                if (CombatHistory.Seen(actor))
+                {
+                    CombatHistory.Add(CombatChange.Miss, "Dissipated without a hit");
+                    MessageLog.Add(actor.GetDisplayName() + "'s " + DisplayName + " dissipates harmlessly.");
+                }
             }
 
             // The bolt ends somewhere: under what it struck, against what

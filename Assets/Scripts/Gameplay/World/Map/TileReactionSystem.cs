@@ -387,6 +387,7 @@ namespace CavesOfOoo.Core
 
         private static void Apply(Zone zone, int x, int y, TileReaction r, Entity cause)
         {
+            using var history = CombatHistory.Reaction(zone.GetCell(x, y), r);
             SpellFxCapture.RecordGround(zone, x, y, "reaction", r.ID, 1);
             var state = zone.TileState;
 

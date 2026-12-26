@@ -39,6 +39,7 @@ namespace CavesOfOoo.Skills
             int hpBefore = hp.BaseValue;
             hp.BaseValue = Math.Min(hp.Max, hp.BaseValue + heal);
             int healed = hp.BaseValue - hpBefore;
+            CombatHistory.Healed(ParentEntity, healed, "Bloodletter's Ledger");
             SpellFxCapture.RecordOutcome(zone, ParentEntity, "healing", "Hitpoints", healed);
             MessageLog.Add(ParentEntity.GetDisplayName() + (healed > 0
                 ? " balances the ledger and recovers " + healed + " HP."

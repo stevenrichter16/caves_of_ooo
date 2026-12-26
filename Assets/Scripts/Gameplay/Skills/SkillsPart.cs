@@ -377,6 +377,7 @@ namespace CavesOfOoo.Skills
                     AttackIntent = intent,
                     Range = range,
                 };
+                using var interaction = CombatHistory.Skill(ParentEntity, skill);
                 bool consumed = skill.OnCommand(ctx);
                 blocksTurnAdvance = ctx.BlocksTurnAdvance;
 
@@ -423,6 +424,8 @@ namespace CavesOfOoo.Skills
                 : original.MaxCooldown;
             recovery = Willpower.Recover(ParentEntity, skill.GetType().Name, recovery);
             original.CooldownRemaining = recovery;
+            if (recovery > 0 && ParentEntity.HasTag("Player") && CombatHistory.HasFacts)
+                CombatHistory.Add(CombatChange.Cost, "Cooldown  " + recovery + " turns");
             if (abilities.GetAbility(original.ID) == original || skill is ThrowingSkillPart
                 || original.MaxCooldown <= 0) return;
 

@@ -2391,6 +2391,12 @@ namespace CavesOfOoo.Rendering
             _pendingHotbarAbility = pendingAbility;
         }
 
+        internal bool TryHistoryPointer(Vector2 pixel, out bool inspect)
+        {
+            inspect = false;
+            return _sidebarRenderer != null && _sidebarRenderer.HistoryPointer(_sidebarCamera, pixel, out inspect);
+        }
+
         public bool ScrollSidebarLogOlder(int rows = 1)
         {
             return _sidebarRenderer != null && _sidebarRenderer.ScrollOlder(rows);

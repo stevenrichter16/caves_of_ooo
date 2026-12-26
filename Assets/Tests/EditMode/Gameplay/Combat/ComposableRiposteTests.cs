@@ -139,7 +139,12 @@ namespace CavesOfOoo.Tests
             reply.Attributes = "Piercing";
             if (outcome == "lethal") east.GetStat("Hitpoints").BaseValue = 1;
             if (outcome == "miss") reply.HitBonus = -100;
+            int before = CombatHistory.Count;
             Miss();
+            Assert.AreEqual(before + 1, CombatHistory.Count);
+            var record = CombatHistory.At(before);
+            Assert.AreEqual(CombatChange.Miss, record.Facts[0].Kind);
+            Assert.AreEqual("Rejoinder", record.Facts.Single(f => f.Kind == CombatChange.Counter).Text);
             StringAssert.Contains("adder (east) misses you!", Log);
             StringAssert.Contains("You (Rejoinder) " + (outcome == "miss" ? "miss" : "hit") + " adder (east)", Log);
             if (outcome == "lethal") StringAssert.Contains("adder (east) is killed by you!", Log);

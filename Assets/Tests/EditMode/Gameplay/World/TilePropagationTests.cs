@@ -231,6 +231,38 @@ namespace CavesOfOoo.Tests
                 "reached AND resolved in one action");
         }
 
+        [Test]
+        public void HistoryFollowsVisibleChargeButDoesNotClaimUnrelatedZoneDamage()
+        {
+            var zone = new Zone();
+            for (int x = 5; x <= 9; x++) zone.GetCell(x, 5).IsVisible = true;
+            foreach (int x in new[] { 5, 6, 9 }) zone.TileState.WriteCoating(x, 5, "water", 6);
+            var victim = Creature(zone, "nearby", 6, 5);
+            var distant = Creature(zone, "unrelated", 9, 5);
+            int hp = victim.GetStatValue("Hitpoints");
+            int farHp = distant.GetStatValue("Hitpoints");
+            zone.TileState.AddCharge(9, 5, 1);
+            using (CombatHistory.Begin("Strike"))
+            {
+                ZoneTileStateSystem.AddCharge(zone, 5, 5, 1);
+                ZoneTileStateSystem.ResolveAfterAbility(zone);
+            }
+            Assert.Less(distant.GetStatValue("Hitpoints"), farHp);
+            var record = CombatHistory.At(CombatHistory.Count - 1);
+            Assert.AreEqual("Strike", record.Title);
+            int total = 0;
+            bool spread = false;
+            foreach (var fact in record.Facts)
+            {
+                if (fact.Kind == CombatChange.Damage) total += fact.Before - fact.After;
+                if (fact.Kind == CombatChange.Ground && fact.Text.Contains("spread")) spread = true;
+                StringAssert.DoesNotContain("unrelated", fact.Subject);
+            }
+            Assert.True(spread);
+            Assert.Greater(total, 0);
+            Assert.AreEqual(hp - victim.GetStatValue("Hitpoints"), total);
+        }
+
         // ── Fire travels, more slowly ────────────────────────────
 
         [Test]

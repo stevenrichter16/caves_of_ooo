@@ -227,7 +227,12 @@ namespace CavesOfOoo.Core
             // Commit once before log observers or ground reactions can re-enter.
             // Describe the trigger now. The ground determines the outcome.
             Armed = false;
-            if (WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, at))
+            bool disclosed = WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, at);
+            using var trigger = disclosed || actor?.HasTag("Player") == true ? CombatHistory.Begin("Trap triggered") : null;
+            if (disclosed || actor?.HasTag("Player") == true)
+                CombatHistory.Add(CombatChange.Ground, disclosed ? CombatHistory.Capital(load) + " trap sprung and spent" : "A trap springs",
+                    CombatHistory.Name(actor));
+            if (disclosed)
             {
                 string name = MessageLog.LandingName(actor, at);
                 MessageLog.Add(name == null ? $"The {load} trap springs." : $"The {load} trap springs under {name}.");

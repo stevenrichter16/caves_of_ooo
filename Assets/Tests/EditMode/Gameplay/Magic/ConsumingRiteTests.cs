@@ -284,6 +284,8 @@ namespace CavesOfOoo.Tests
             caster.Tags["Player"] = "";
             var centre = Creature(zone, "centre", 12, 10);
             var flank = Creature(zone, "flank", 12, 11);
+            foreach (var victim in new[] { centre, flank })
+                zone.GetEntityCell(victim).IsVisible = zone.GetEntityCell(victim).Explored = true;
             if (wet) centre.ApplyEffect(new WetEffect(1f), caster, zone);
 
             Assert.IsTrue(rite.Cast(zone, 1, 0));

@@ -8,7 +8,7 @@ namespace CavesOfOoo.Rendering
     /// <summary>
     /// Renders the persistent gameplay sidebar using the narrow text atlas.
     /// </summary>
-    public sealed class GameplaySidebarRenderer
+    public sealed partial class GameplaySidebarRenderer
     {
         private static readonly Color SidebarBgColor = new Color(0.04f, 0.04f, 0.08f, 0.95f);
 
@@ -97,6 +97,7 @@ namespace CavesOfOoo.Rendering
 
         public bool ScrollOlder(int rows = 1)
         {
+            if (CombatLogView.Combat) { CombatLogView.Scroll(-Mathf.Max(1, rows)); return true; }
             int safeRows = Mathf.Max(1, rows);
             int next = Mathf.Clamp(_logScrollOffsetRows + safeRows, 0, _maxLogScrollOffsetRows);
             if (next == _logScrollOffsetRows)
@@ -109,6 +110,7 @@ namespace CavesOfOoo.Rendering
 
         public bool ScrollNewer(int rows = 1)
         {
+            if (CombatLogView.Combat) { CombatLogView.Scroll(Mathf.Max(1, rows)); return true; }
             int safeRows = Mathf.Max(1, rows);
             int next = Mathf.Max(0, _logScrollOffsetRows - safeRows);
             if (next == _logScrollOffsetRows)
@@ -141,6 +143,7 @@ namespace CavesOfOoo.Rendering
                 // the full re-tile-the-whole-sidebar pass below is the
                 // single most expensive thing in LateUpdate.
                 int fingerprint = unchecked(ComputeSnapshotFingerprint(snapshot) * 31 + (actionHint?.GetHashCode() ?? 0));
+                fingerprint = unchecked(fingerprint * 31 + CombatLogView.Revision);
                 bool inputsUnchanged = !_needsRedraw
                     && fingerprint == _lastSnapshotFingerprint
                     && (snapshot?.ThoughtEntries != null || LogEntriesEqual(snapshot?.LogEntriesNewestFirst))
@@ -214,7 +217,8 @@ namespace CavesOfOoo.Rendering
                 // 2026-07-19). FormatFocus returns only real content lines,
                 // so the extra ceiling costs nothing on effect-free targets.
                 int focusCeiling = inspectorActive ? 14 : 11;
-                int focusMaxLines = Mathf.Clamp(remainingAfterFocusHeader - 4, 2, focusCeiling);
+                int reserve = CombatLogView.Combat ? 19 : 4;
+                int focusMaxLines = Mathf.Clamp(remainingAfterFocusHeader - reserve, 2, focusCeiling);
                 List<string> focusLines = SidebarTextFormatter.FormatFocus(snapshot?.FocusSnapshot, contentWidth, focusMaxLines, actionHint);
                 for (int i = 0; i < focusLines.Count && y >= bottomY; i++, y--)
                 {
@@ -229,6 +233,7 @@ namespace CavesOfOoo.Rendering
             }
 
             int bottomHeaderY = y;
+            panelBottom = bottomY;
             int bottomHeight = Mathf.Max(1, bottomHeaderY - bottomY);
 
             // Phase 10 — bottom panel is THOUGHTS when the 't' toggle is on
@@ -240,6 +245,10 @@ namespace CavesOfOoo.Rendering
                 DrawThoughtsPanel(
                     startX, contentX, bottomHeaderY, bottomY, bottomHeight,
                     contentWidth, snapshot.ThoughtEntries);
+            }
+            else if (CombatLogView.Combat)
+            {
+                DrawCombatPanel(contentX, bottomHeaderY, bottomY, contentWidth);
             }
             else
             {
@@ -369,7 +378,7 @@ namespace CavesOfOoo.Rendering
                 out bool hasNewerRows);
             string logHeader = BuildLogHeader(hasOlderRows, hasNewerRows);
             Color logHeaderColor = flashActive ? QudColorParser.BrightYellow : QudColorParser.White;
-            DrawSectionHeader(startX, contentX, headerY, contentWidth, logHeader, logHeaderColor);
+            DrawHistoryTabs(contentX, headerY, contentWidth, false, logHeader);
 
             int firstLogY = bottomY + logLines.Count - 1;
             int maxAge = 0;

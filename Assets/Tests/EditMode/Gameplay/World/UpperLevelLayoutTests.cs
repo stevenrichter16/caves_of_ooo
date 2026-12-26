@@ -504,11 +504,14 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(z.GetCell(11,10,Upper),z.GetEntityCell(b));
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void SaveAndLoadKeepSeparateOwnersAndStairs(bool elevated)
+        [TestCase(false, false)]
+        [TestCase(true, false)]
+        [TestCase(false, true)]
+        [TestCase(true, true)]
+        public void SaveAndLoadKeepSeparateOwnersAndStairs(bool elevated, bool combat)
         {
             using var scope=new DensityLootTestScope();
+            MessageLog.Clear();
             var z=elevated ? TwoFloors() : new Zone("Overworld.8.7.0");
             var m=OverworldZoneManager.CreateDetached(scope.Factory,65,true);
             m.CachedZones[z.ZoneID]=z;
@@ -524,14 +527,17 @@ namespace CavesOfOoo.Tests
                 Searching=true, SearchRemaining=3
             });
             using var bytes=new System.IO.MemoryStream();
+            if (combat) CombatSystem.ApplyDamage(actor, 2, null, z);
+            int version = (elevated ? 9 : 8) + (combat ? 2 : 0);
             var session=GameSessionState.Capture("arch","test",m,null,actor);
             session.Save(new SaveWriter(bytes));
-            Assert.AreEqual(elevated ? 9 : 8,session.CreateInfo().SaveVersion);
+            Assert.AreEqual(version,session.CreateInfo().SaveVersion);
             Assert.AreEqual(elevated,System.Text.Encoding.UTF8.GetString(bytes.ToArray()).Contains("LastSeenLevel"));
             bytes.Position=0;
             var copy=GameSessionState.Load(new SaveReader(bytes,scope.Factory));
             var saved=copy.ZoneManager.ActiveZone;
-            Assert.AreEqual(elevated?9:8,copy.SaveVersion);
+            Assert.AreEqual(version,copy.SaveVersion);
+            Assert.AreEqual(combat ? 1 : 0, CombatHistory.Count);
             Assert.AreEqual(elevated?Upper:Ground,saved.LevelOf(copy.Player));
             var search=saved.GetCell(11,11).Objects.Single().GetPart<BrainPart>().FindGoal<KillGoal>();
             Assert.AreEqual(elevated ? Upper : Ground,search.LastSeenLevel);

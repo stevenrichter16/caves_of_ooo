@@ -74,6 +74,8 @@ namespace CavesOfOoo.Core
         {
             /// <summary>Statuses actually spent, in resolution order.</summary>
             public readonly List<string> Consumed = new List<string>();
+            // Preview choices drive the existing spell math. Only actual removals are reported as spent.
+            public readonly List<string> Removed = new List<string>();
             /// <summary>Statuses present but worth nothing to this
             /// element — the dead pairs that teach the grammar.</summary>
             public readonly List<string> Declined = new List<string>();
@@ -255,7 +257,19 @@ namespace CavesOfOoo.Core
                 Effect spent = null;
                 foreach (var fx in effects.GetAllEffects())
                     if (fx != null && StatusKey(fx) == wanted) { spent = fx; break; }
-                if (spent == null || !quiet || !spent.RemoveQuietly(effects)) effects.RemoveEffect(spent);
+                if (spent == null) continue;
+                spent.SpentByRite = true;
+                bool removed;
+                try { removed = quiet ? spent.RemoveQuietly(effects) : effects.RemoveEffect(spent); }
+                finally { spent.SpentByRite = false; }
+                if (!removed) continue;
+                result.Removed.Add(status);
+                if (CombatHistory.Active && CombatHistory.Seen(target))
+                {
+                    var who = CombatHistory.Name(target);
+                    CombatHistory.Add(CombatChange.Spent, status, who);
+                    CombatHistory.ExplainOrigins(spent, status);
+                }
 
                 Diag.Record(
                     category: "spell", kind: "ResonanceFired",

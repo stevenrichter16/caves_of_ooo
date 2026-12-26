@@ -103,16 +103,18 @@ namespace CavesOfOoo.Core
                     foreach (var owner in cell.Occupants)
                         if (Current(owner, zone) && Eligible(owner, actor) && seen.Add(owner)) owners.Add(owner);
 
-                int applied = 0;
+                int applied = 0, observed = 0;
                 var tonic = item.GetPart<TonicPart>();
                 foreach (var owner in owners)
                 {
                     if (!Current(owner, zone)) continue;
                     bool atContact = owner == directImpact && CurrentAt(owner, zone, directContact);
                     if (!atContact && !TouchesAny(owner, zone, cells)) continue;
+                    bool visible = CombatHistory.Seen(owner);
+                    if (visible) CombatHistory.Add(CombatChange.Contact, atContact ? "Direct hit" : "Splashed", CombatHistory.Name(owner, actor));
                     if (owner.HasTag("Creature")
                         ? tonic.ApplyTo(owner, actor, zone, rng, consumeItem: false, showUseMessage: false)
-                        : ApplyScenery(item, owner, actor, zone)) applied++;
+                        : ApplyScenery(item, owner, actor, zone)) { applied++; if (visible) observed++; }
                 }
 
                 // Distribution follows the original logical slots. Occluded allocations are lost,
@@ -142,9 +144,10 @@ namespace CavesOfOoo.Core
                 Diag.Record("liquid", "ThrownPayloadResolved", actor, item,
                     new { throwSerial, focused, directTargets = applied, deposited, liquid = policy.Liquid,
                         heat = policy.Heat, cold = policy.Cold, charge = policy.Charge });
-                string result = applied > 0 ? "reaching " + applied + " target" + (applied == 1 ? "" : "s")
-                    : deposited > 0 ? "leaving a thin " + policy.Liquid + " film" : "with no direct effect";
-                MessageLog.Add(item.GetDisplayName() + " " + ImpactVerb(item) + ", " + result + ".");
+                string result = observed > 0 ? "reaching " + observed + " target" + (observed == 1 ? "" : "s")
+                    : deposited > 0 && burstCell.IsVisible ? "leaving a thin " + policy.Liquid + " film" : "with no visible direct effect";
+                if (CombatHistory.Seen(actor) || burstCell.IsVisible)
+                    MessageLog.Add((CombatHistory.Seen(actor) ? item.GetDisplayName() : "Something") + " " + ImpactVerb(item) + ", " + result + ".");
             }
             finally
             {

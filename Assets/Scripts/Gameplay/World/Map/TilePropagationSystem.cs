@@ -203,6 +203,7 @@ namespace CavesOfOoo.Core
                             _seen.Add(nkey);
                             _next.Add(nkey);
                             zone.TileState.AddCharge(nx, ny, 1);
+                        if (CombatHistory.Active) CombatHistory.Spread(zone, cx, cy, nx, ny, "charge");
                             SpellFxCapture.RecordGround(zone, nx, ny, "energy", "charge", 1);
                             reached++;
                             if (metal) metalReached++;
@@ -307,6 +308,7 @@ namespace CavesOfOoo.Core
                             _seen.Add(nkey);
                             _next.Add(nkey);
                             zone.TileState.WriteResidue(nx, ny, "embers", 3);
+                        if (CombatHistory.Active) CombatHistory.Spread(zone, cx, cy, nx, ny, "embers");
                             SpellFxCapture.RecordGround(zone, nx, ny, "residue", "embers", 3);
                             spread++;
                             if (nx < minX) minX = nx;

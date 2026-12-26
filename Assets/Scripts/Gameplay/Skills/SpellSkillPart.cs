@@ -7,6 +7,7 @@ namespace CavesOfOoo.Skills
     {
         public sealed override bool OnCommand(SkillEventContext ctx)
         {
+            using var action = CombatHistory.Skill(ctx?.Attacker, this);
             using (var damageCast = SpellDamageHelpers.BeginCast(ctx?.Attacker))
             using (var capture = new SpellFxCapture(GetType().Name, ctx?.Zone, ctx?.Attacker))
             {
