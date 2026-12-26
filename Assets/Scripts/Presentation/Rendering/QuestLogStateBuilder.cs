@@ -138,7 +138,8 @@ namespace CavesOfOoo.Rendering
 
                 active.Add(new QuestLogActiveEntry(
                     s.QuestId, stageId, s.CurrentStageIndex, s.EnteredStageAtTurn,
-                    stages, currentObjectives, concern?.Reward?.DescribePayment(ConversationActions.Factory)));
+                    stages, currentObjectives, concern?.Reward?.DescribePayment(ConversationActions.Factory),
+                    chooseOneApproach: concern != null && stageId == "work" && currentObjectives.Count > 1));
             }
 
             // ES.2: titles, not ids; and the ledger's own account of what ended how.

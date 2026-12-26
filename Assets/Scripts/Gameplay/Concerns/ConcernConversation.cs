@@ -425,7 +425,7 @@ namespace CavesOfOoo.Concerns
             }
             var n = Node("report|" + c.Id, terms.Length > 0 ? "On return · " + terms + "\n\n" + text : text);
             string action = terms.Length > 0 ? "[Collect reward.]" : "[Finish the job.]";
-            if (approach?.HasRead == true && approach.ReportEffects?.Count > 0)
+            if (reading != null || (approach?.HasRead == true && approach.ReportEffects?.Count > 0))
                 action = terms.Length > 0 ? "[Report what I read and collect the reward.]" : "[Report what I read.]";
             n.Choices.Add(new ChoiceData { Text = action, Target = "Start",
                 Actions = new List<ConversationParam> { new ConversationParam { Key = ReportAction, Value = c.Id } } });
@@ -592,8 +592,10 @@ namespace CavesOfOoo.Concerns
                 || PlaceOf(listener) == c.Place && AlternativeReading(c, cargo) == null);
         }
 
+        // The trigger pairs the alternatives, regardless of whether the reading
+        // changes the settlement on completion or only on collecting payment.
         static ConcernApproachData AlternativeReading(ConcernData c, string cargo)
-            => c.Approaches.Find(a => a.HasRead && a.ReportEffects?.Count > 0
+            => c.Approaches.Find(a => a.HasRead
                 && a.Triggers?.Any(t => t.Key == "IfReadCanSettle" && t.Value == cargo) == true);
 
         // Only an explicit report to the issuer can release the held parcel's

@@ -77,6 +77,28 @@ namespace CavesOfOoo.Tests
             for (int y = 0; y < 45; y++) { for (int x = 0; x < 80; x++) { var t = ui.Tilemap.GetTile(new Vector3Int(x, 44 - y, 0)); result.Append(t != null && glyphs.TryGetValue(t, out char c) ? c : ' '); } result.Append('\n'); }
             return result.ToString();
         }
+        [TestCase(true)]
+        [TestCase(false)]
+        public void AlternativeWaysToFinishAreDistinctFromOptionalExtras(bool alternatives)
+        {
+            ui.Open();
+            var stage = new QuestLogStageRow("work", QuestLogStageStatus.Current);
+            var objectives = new[] {
+                new QuestLogObjectiveRow("a", "Read the slate", false, true),
+                new QuestLogObjectiveRow("b", "Talk to the innkeeper", false, true)
+            };
+            var entry = new QuestLogActiveEntry("sample", "work", 0, 0, new[] { stage }, objectives,
+                chooseOneApproach: alternatives);
+            const BindingFlags hidden = BindingFlags.Instance | BindingFlags.NonPublic;
+            typeof(QuestLogUI).GetField("_snapshot", hidden).SetValue(ui, new QuestLogSnapshot(new[] { entry }, null));
+            typeof(QuestLogUI).GetMethod("Render", hidden).Invoke(ui, null);
+            string shown = Screen();
+            StringAssert.Contains("Read the slate", shown);
+            StringAssert.Contains("Talk to the innkeeper", shown);
+            Assert.AreEqual(alternatives, shown.Contains("One approach is enough"));
+            Assert.AreEqual(!alternatives, shown.Contains("(optional)"));
+        }
+
         [Test] public void EveryWrappedObjectiveAndAllHistorySectionsAreReachableWithoutChangingStateOrTime()
         {
             LongJournal(); int? tick = TurnManager.Active?.TickCount; ui.Open();

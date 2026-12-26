@@ -7,7 +7,7 @@
       "Faction": "PaleCuration",
       "Tier": 2,
       "Title": "Unrecorded",
-      "Pitch": "Intake, nine days ago, from the Wellmeet road. Subject: a woman, travelling alone, one lamp, unlit. Condition: good. Salt-cure begun. Last words: not witnessed. Index position: unrecorded, which is a shelf with very many people on it. Grief noted. She lodged at the inn at Wellmeet before the road. Guests there chalk a line on the slate when they leave, and the innkeeper sat with her the last evening. My intake card wants a witness's mark before it is valid.",
+      "Pitch": "Intake, nine days ago, from the Wellmeet road. Subject: a woman, travelling alone, one lamp, unlit. Condition: good. Salt-cure begun. Last words: not witnessed. Index position: unrecorded, which is a shelf with very many people on it. Grief noted. She lodged at the inn at Wellmeet before the road. Guests there chalk a line on the slate when they leave, and the innkeeper sat with her the last evening. I can file her own chalk, or the innkeeper's word on my card. One entry to a life.",
       "Thanks": "Index line entered. Her lamp came in with her intake, unlit; it is shelved beside her, as is correct for personal effects. She can be found now.",
       "Approaches": [
         {
@@ -15,10 +15,25 @@
           "Kind": "Read",
           "Label": "Read what she chalked on the slate at Wellmeet's inn.",
           "Objective": "Read the lodging slate at Wellmeet's inn",
+          "ReportThanks": "Her own chalk, then. Read me the line and I'll file it beside her lamp. She can be found that way.",
           "Read": {
             "Document": "saltvault-lodgingslate",
             "Place": "Wellmeet"
           },
+          "Triggers": [
+            {
+              "Key": "IfFact",
+              "Value": "document_read.saltvault-lodgingslate:>=:1"
+            },
+            {
+              "Key": "IfReadCanSettle",
+              "Value": "saltvault.lastwords|witness"
+            },
+            {
+              "Key": "IfFact",
+              "Value": "concern.saltvault.lastwords.witness.done:=:0"
+            }
+          ],
           "Outcome": [
             {
               "Key": "SetPlaceCondition",
@@ -33,11 +48,13 @@
         {
           "Id": "witness",
           "Kind": "Carry",
-          "Label": "Take the intake card to Wellmeet's innkeeper, who sat with her.",
+          "Label": "Or take the intake card to Wellmeet's innkeeper, who sat with her.",
           "Objective": "Take the intake card to the innkeeper at Wellmeet",
+          "ReportThanks": "The innkeeper's account. That explains the lamp. Unlit, when she came to us. I'll file their words beside it. She can be found that way.",
           "Carry": {
             "Item": "SealedLetter",
             "ItemName": "the intake card",
+            "InPackObjective": "Show the intake card to Wellmeet's innkeeper for her spoken words",
             "Place": "Wellmeet",
             "Recipient": "Innkeeper",
             "Handover": "From the Salt-Vault. The indexer asks what she said, the woman who went out on the Vault road.",

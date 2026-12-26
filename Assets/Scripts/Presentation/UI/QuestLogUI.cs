@@ -300,14 +300,15 @@ namespace CavesOfOoo.Rendering
                         bool current = stage.Status == QuestLogStageStatus.Current;
                         Color color = done ? ColDone : current ? ColCurrent : ColPending;
                         char marker = done ? GLYPH_DONE : current ? GLYPH_CURRENT : GLYPH_PENDING;
-                        AddQuestText(8, string.IsNullOrEmpty(stage.Label) ? "(stage " + (j + 1) + ")" : stage.Label, color, 6, marker);
+                        string label = current && entry.ChooseOneApproach ? "One approach is enough" : stage.Label;
+                        AddQuestText(8, string.IsNullOrEmpty(label) ? "(stage " + (j + 1) + ")" : label, color, 6, marker);
                         if (!current) continue;
                         foreach (var objective in entry.CurrentObjectives)
                         {
                             string text = !string.IsNullOrEmpty(objective.Text) ? objective.Text
                                 : !string.IsNullOrEmpty(objective.ObjectiveId) ? objective.ObjectiveId : "(objective)";
                             if (objective.HasProgress) text += " (" + objective.Current + "/" + objective.Target + ")";
-                            if (objective.Optional) text += " (optional)";
+                            if (objective.Optional && !entry.ChooseOneApproach) text += " (optional)";
                             AddQuestText(12, text, objective.Done ? ColDone : ColPending, 10, objective.Done ? GLYPH_DONE : GLYPH_PENDING);
                         }
                     }

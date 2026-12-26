@@ -222,7 +222,7 @@ namespace CavesOfOoo.Tests
             int question = ConversationManager.VisibleChoices.ToList().FindIndex(AskAboutTheGuest);
             Assert.GreaterOrEqual(question, 0);
             Assert.True(ConversationManager.SelectChoice(question));
-            Assert.That(ConversationManager.CurrentText, Does.Contain("Harl's kin").And.Contain("third day"));
+            Assert.That(ConversationManager.CurrentText, Does.Contain("Harl's family").And.Contain("day three"));
 
             OpenWellmeetConversation(keeper);
             int oath = ConversationManager.VisibleChoices.ToList().FindIndex(choice => choice.Text.Contains("swear the oath"));
@@ -409,7 +409,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(0, ConcernItems.CountCarried(player, "SilverSand"));
             Assert.True(manager.SettlementManager.TryGetExistingSite(zone.ZoneID, "Scales", out var site));
             Assert.AreEqual(RepairStage.TemporarilyPurified, site.Stage);
-            Assert.AreEqual(910, site.RelapseAtTurn);
+            Assert.AreEqual(turn + WorldClock.DayLengthTicks * 3 / 4, site.RelapseAtTurn);
             Assert.False(manager.SettlementManager.HasExistingCondition(zone.ZoneID, "Wellmeet.ScalesTrue"));
             Assert.AreEqual(0.97, PlaceConsequences.PriceModifier(merchant), 1e-9);
             Assert.Less(TradeSystem.GetBuyPrice(tonic, typicalPerformance, merchant, 12), normalBuy);
@@ -435,9 +435,10 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(0.97, PlaceConsequences.PriceModifier(merchant), 1e-9, "A recorded condition and site never multiply the same factor twice.");
             manager.SettlementManager.SetCondition(zone.ZoneID, "Wellmeet.ScalesTrue", false);
 
-            turn = 909;
+            int expiry = site.RelapseAtTurn.Value;
+            turn = expiry - 1;
             Assert.AreEqual(0.97, PlaceConsequences.PriceModifier(merchant), 1e-9);
-            turn = 910;
+            turn = expiry;
             Assert.AreEqual(1.0, PlaceConsequences.PriceModifier(merchant));
             Assert.AreEqual(normalBuy, TradeSystem.GetBuyPrice(tonic, typicalPerformance, merchant, 12));
             Assert.AreEqual(normalSell, TradeSystem.GetSellPrice(tonic, typicalPerformance, merchant, 12));
@@ -476,7 +477,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(sand + grit > 2, pack.Objects.Contains(coarse));
             Assert.True(manager.SettlementManager.TryGetExistingSite(zone.ZoneID, "Scales", out var site));
             Assert.AreEqual(RepairStage.TemporarilyPurified, site.Stage);
-            Assert.AreEqual(910, site.RelapseAtTurn);
+            Assert.AreEqual(turn + WorldClock.DayLengthTicks * 3 / 4, site.RelapseAtTurn);
             Assert.AreEqual(0.97, PlaceConsequences.PriceModifier(merchant), 1e-9);
             Assert.False(manager.SettlementManager.HasExistingCondition(zone.ZoneID, "Wellmeet.ScalesTrue"));
         }
@@ -576,6 +577,58 @@ namespace CavesOfOoo.Tests
         }
 
         // ════════════════ the Salt-Vault: Unrecorded ════════════════
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void ReadingTheSlateWithTheCardStillLeavesTheChoiceToTheBearer(bool askInnkeeper)
+        {
+            const string id = "saltvault.lastwords";
+            var vault = Place(VaultZone, "StillleafIndexer");
+            var indexer = Who(vault, "StillleafIndexer");
+            Assert.IsNull(ConcernConversation.Accept(indexer, player, id));
+            Take(indexer, Status(indexer, id), "I'll carry");
+            var wellmeet = Place(WellmeetZone, "Innkeeper");
+            ConcernWorld.OnZoneEntered(player, wellmeet, arriving: true);
+            ReadPlaced(wellmeet, "saltvault-lodgingslate");
+            Tick();
+            Assert.Zero(Approach(id), "looking at the slate shouldn't quietly take away the interview");
+            var entry = CavesOfOoo.Rendering.QuestLogStateBuilder.Build(storylets).Active
+                .Single(e => e.QuestId == ConcernRegistry.QuestIdFor(id));
+            Assert.True(entry.ChooseOneApproach);
+            Assert.That(entry.CurrentObjectives.Single(o => o.ObjectiveId == "slate").Text, Does.Contain("what you read"));
+            Assert.That(entry.CurrentObjectives.Single(o => o.ObjectiveId == "witness").Text, Does.Contain("Show the intake card"));
+            MoveTo(vault);
+            Tick();
+            var preview = ConcernConversation.BuildNode("report|" + id, indexer, player);
+            StringAssert.Contains("ends the delivery", preview.Text);
+            StringAssert.Contains("own chalk", preview.Text);
+            Assert.True(HasChoice(preview, "Report what I read"));
+            Assert.Zero(Approach(id), "previewing the report makes no choice");
+            Assert.Zero(PlayerReputation.Get("PaleCuration"));
+            if (askInnkeeper)
+            {
+                MoveTo(wellmeet);
+                ConversationLoader.LoadAll();
+                OpenWellmeetConversation(Who(wellmeet, "Innkeeper"));
+                int option = ConversationManager.VisibleChoices.ToList().FindIndex(c => c.Text.Contains("indexer asks"));
+                Assert.GreaterOrEqual(option, 0);
+                ConversationManager.SelectChoice(option);
+                ConversationManager.EndConversation();
+                Tick();
+                Assert.AreEqual(2, Approach(id));
+                MoveTo(vault);
+                StringAssert.Contains("innkeeper's account", ConcernConversation.BuildNode("report|" + id, indexer, player).Text);
+                Assert.IsNull(ConcernConversation.Report(indexer, player, id));
+            }
+            else Take(indexer, preview, "Report what I read");
+            Tick();
+            Assert.AreEqual(askInnkeeper ? 2 : 1, Approach(id));
+            Assert.AreEqual(askInnkeeper, Holds(VaultZone, "SaltVault.FiledSpoken"));
+            Assert.AreEqual(!askInnkeeper, Holds(VaultZone, "SaltVault.FiledWritten"));
+            Assert.AreEqual(askInnkeeper ? 5 : 3, PlayerReputation.Get("PaleCuration"));
+            Assert.NotNull(ConcernConversation.Report(indexer, player, id));
+            Assert.AreEqual(230, TradeSystem.GetDrams(player));
+        }
 
         [Test] public void SheIsFiledUnderWhatSheWroteAtWellmeet()
         {
