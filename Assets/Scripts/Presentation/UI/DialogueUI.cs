@@ -800,8 +800,10 @@ namespace CavesOfOoo.Rendering
                     if (key == "StartAttack") { tag = "[Attack]"; color = QudColorParser.BrightRed; return; }
                     if (key == "RentItem") { tag = "[Inspect]"; color = QudColorParser.BrightYellow; return; }
                     if (key == "StartTrade")  { tag = "[Trade]";  color = QudColorParser.BrightGreen; return; }
-                    if (key == "GiveItem")    { tag = "[Give]";   color = QudColorParser.BrightYellow; return; }
-                    if (key == "TakeItem" || key == "TakeItemWithTag") { tag = "[Take]"; color = QudColorParser.BrightYellow; return; }
+                    // Action names describe the speaker. The player reads the response.
+                    if (key == "GiveItem") { tag = "[Receive]"; color = QudColorParser.BrightYellow; return; }
+                    if (key == "TakeItem" || key == "TakeItemWithTag" || key == "TakeItemCount")
+                    { tag = "[Hand over]"; color = QudColorParser.BrightYellow; return; }
                     if (key == "CopyGrimoire") { tag = "[Copy]";  color = QudColorParser.BrightMagenta; return; }
                 }
             }

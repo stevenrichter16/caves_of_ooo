@@ -217,7 +217,14 @@ namespace CavesOfOoo.Core
             Think("search ended: " + reason);
         }
 
-        public override string Doing(Zone zone) => Abandoned || Target == null ? null : (Searching ? "Looking for " : "After ") + Seen(Target, zone) + ".";
+        public override string Doing(Zone zone)
+        {
+            if (Abandoned || Target == null) return null;
+            // A stationary ambusher can attack a neighbour without giving chase.
+            string action = Searching ? "Looking for "
+                : ParentEntity?.GetPart<BidesPart>()?.Rooted == true ? "Threatening " : "After ";
+            return action + Seen(Target, zone) + ".";
+        }
 
         // The hunter and the traveler can perceive different things. A visible
         // edge of a large creature counts even when its anchor is behind cover.

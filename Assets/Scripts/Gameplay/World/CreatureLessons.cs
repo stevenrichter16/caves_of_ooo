@@ -69,7 +69,7 @@ namespace CavesOfOoo.Core
             "food" => "turns aside for food",
             "loot" => "stops for anything worth picking up",
             "bides" => "lies in wait for prey",
-            "rooted" => "will not come after anyone",
+            "rooted" => "waits for prey to come within reach",
             "trails" => "follows at a distance",
             "mirrors" => "pauses when its prey stops",
             "post" => "will not go far from its own ground",

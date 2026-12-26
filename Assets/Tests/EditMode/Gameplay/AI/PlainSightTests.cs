@@ -33,6 +33,17 @@ namespace CavesOfOoo.Tests
             var viper = Beast("Viper", 14); var dog = Beast("PetDog", 18); Busy(viper, new KillGoal(dog)); Assert.AreEqual("After the dog.", Doing(viper));
             Zone.GetEntityCell(dog).IsVisible = false; Assert.AreEqual("After something.", Doing(viper));
         }
+        [Test] public void AMawToadCanThreatenANeighbourWithoutChasingIt()
+        {
+            var toad = Beast("MawToad", 11);
+            var hunt = Busy(toad, new KillGoal(Actor));
+            Assert.AreEqual("Threatening you.", Doing(toad));
+            StringAssert.Contains("Threatening you.", toad.GetPart<ExaminablePart>().BuildWorldExamineLine(Zone, Zone.GetEntityCell(toad), Actor));
+            hunt.Target = Beast("PetDog", 12);
+            Zone.GetEntityCell(hunt.Target).IsVisible = false;
+            Assert.AreEqual("Threatening something.", Doing(toad));
+        }
+
         [Test] public void Somebody_RunningAway_IsSeenToBe() { var child = Beast("VillageChild", 14); Busy(child, new FleeGoal(Actor)); Assert.AreEqual("Running from you.", Doing(child)); }
         [Test] public void ADog_FetchingWhatYouThrew_ShowsIt()
         {

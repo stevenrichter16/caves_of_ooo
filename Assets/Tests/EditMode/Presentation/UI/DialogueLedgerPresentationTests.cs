@@ -18,7 +18,7 @@ namespace CavesOfOoo.Tests
         private const string LongReply = "The ordinary crossing will still be open for the rest of the day. "
             + "I can also wait here for the returned porter with the dispatch and tell the next travelers.";
 
-        private DialogueUI OpenLedger(int lines = 1, int choices = 2, bool allowEscape = true, Camera popupCamera = null)
+        private DialogueUI OpenLedger(int lines = 1, int choices = 2, bool allowEscape = true, Camera popupCamera = null, string firstAction = null)
         {
             var conversation = new ConversationData { ID = "LedgerDialogueFixture" };
             conversation.Nodes.Add(new NodeData
@@ -38,6 +38,9 @@ namespace CavesOfOoo.Tests
                     ID = $"Choice{i}", Text = "Here is the short answer.",
                     Choices = new List<ChoiceData> { new ChoiceData { Text = "Back to the report.", Target = "Start" } }
                 });
+            if (firstAction != null)
+                conversation.Nodes[0].Choices[0].Actions = new List<ConversationParam>
+                    { new ConversationParam { Key = firstAction, Value = "CrunchyLocket" } };
             ConversationLoader.Register(conversation);
             var speaker = new Entity { BlueprintName = "LedgerSpeaker" };
             speaker.AddPart(new ConversationPart { ConversationID = conversation.ID });
@@ -106,6 +109,17 @@ namespace CavesOfOoo.Tests
             Assert.That(upper.y, Is.LessThan(display.yMin + camera.rect.yMax * display.height));
             var reply = Labels(ui).Single(label => label.text == Reply);
             Assert.That(Call(ui, "GetLedgerChoiceRowAtScreen", ScreenCenter(reply.rectTransform)), Is.EqualTo(0));
+        }
+
+        [TestCase("GiveItem", "Receive")]
+        [TestCase("TakeItem", "Hand over")]
+        [TestCase("TakeItemWithTag", "Hand over")]
+        [TestCase("TakeItemCount", "Hand over")]
+        public void ItemTagDescribesThePlayersSideOfTheExchange(string action, string expected)
+        {
+            var ui = OpenLedger(firstAction: action);
+            Press(Key.Space, ui.HandleInput);
+            Assert.That(Labels(ui).Any(label => label.text == expected), Is.True, VisibleText(ui));
         }
 
         [Test]

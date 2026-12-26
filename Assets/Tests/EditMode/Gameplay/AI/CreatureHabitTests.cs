@@ -157,7 +157,7 @@ namespace CavesOfOoo.Tests
 
         [Test] public void AMawToadNeverComesAfterAnyone()
         {
-            var toad = Beast("MawToad", 16); Hale(toad); Turns(toad, 4); CollectionAssert.AreEqual(new[] { "You notice: the maw-toad will not come after anyone." }, Notes);
+            var toad = Beast("MawToad", 16); Hale(toad); Turns(toad, 4); CollectionAssert.AreEqual(new[] { "You notice: the maw-toad waits for prey to come within reach." }, Notes);
             Wound(toad); Assert.Greater(Nearest(toad, 3), 6, "Hurt from out of its reach, it makes itself scarce."); Assert.False(Struck);
         }
 
