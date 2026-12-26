@@ -52,6 +52,24 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void WeightStopsAtWhicheverLimitThePlayerWillReachFirst()
+        {
+            var player = CreatePlayer();
+            var pack = player.GetPart<InventoryPart>();
+            pack.MaxWeight = 150;
+            var strength = player.GetStat("Strength");
+            strength.BaseValue = 16;
+            string Weight() => SidebarStateBuilder.Build(player, null, null).VitalLines[3];
+            StringAssert.StartsWith("WT 0/150 ", Weight(), "The pack fills before Strength runs out at 240.");
+            strength.Penalty = 8;
+            StringAssert.StartsWith("WT 0/120 ", Weight(), "Walking becomes the tighter constraint.");
+            pack.MaxWeight = -1;
+            StringAssert.StartsWith("WT 0/120 ", Weight());
+            pack.MaxWeight = 0;
+            StringAssert.StartsWith("WT 0/0 ", Weight());
+        }
+
+        [Test]
         public void Build_UsesPlayerCellFallbackFocus_WhenNoLookSnapshotIsPresent()
         {
             var zone = new Zone("SidebarZone");

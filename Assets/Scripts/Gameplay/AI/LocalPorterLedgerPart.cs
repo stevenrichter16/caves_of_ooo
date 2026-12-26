@@ -109,7 +109,7 @@ namespace CavesOfOoo.Core
             guide.Limits.Add("The walking estimate uses the porter's pace with the box and counts time in normal-speed turns. Pickup, handover and interruptions take extra time.");
             guide.How.Add("Use the Route Journal to record a walk from near the porter to beside the receiving shelf. Book it at the marker while the way is clear.");
             guide.Limits.Add("The porter can offer a remembered walk after completing the same standard delivery twice.");
-            guide.Limits.Add("Hard pack room is the remaining space under your pack limit. The weight on the HUD shows your strength allowance.");
+            guide.Limits.Add("Hard pack room is the space left in your pack. WT shows your load against the lower of your pack and walking limits.");
             guide.Limits.Add("The porter earns one dram at pickup and the rest on receipt. If the parcel returns, you get the remaining fare back.");
             guide.Limits.Add("The porter pauses while you are away from this area. The order stays booked.");
         }

@@ -266,7 +266,7 @@ namespace CavesOfOoo.Rendering
                 ComposeDualLine("AV", hasInventory ? InventoryScreenData.ArmorValueText(player) : "0", "DV", hasInventory ? CombatSystem.GetDV(player).ToString() : "0"),
                 ComposeDualLine(
                     "WT",
-                    hasInventory ? inventory.GetCarriedWeight() + "/" + inventory.GetMaxCarryWeight() : "0/0",
+                    hasInventory ? LoadLine(inventory) : "0/0",
                     "DR",
                     hasInventory ? TradeSystem.GetDrams(player).ToString() : "0"),
                 TimeAndWeather(zone, WorldClock.CurrentTick)
@@ -319,6 +319,14 @@ namespace CavesOfOoo.Rendering
             }
             result.Sort((a, b) => string.CompareOrdinal(a.Name, b.Name));
             return result;
+        }
+
+        private static string LoadLine(InventoryPart pack)
+        {
+            // WT describes how much we can both pack and walk with. Strength
+            // can exceed the pack's capacity, or fall below it after an injury.
+            int limit = pack.MaxWeight < 0 ? pack.GetMaxCarryWeight() : CarriedStorage.CombinedWeightLimit(pack);
+            return pack.GetCarriedWeight() + "/" + (limit < 0 ? "-" : limit.ToString());
         }
 
         private static string ReadVitalStat(Entity player, string name, string label, string fallback)

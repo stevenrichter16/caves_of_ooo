@@ -257,13 +257,21 @@ namespace CavesOfOoo.Tests
             }
         }
         [TestCase(-1, "unlimited")] [TestCase(150, "150")] [TestCase(5000, "5000")]
-        public void DenseHeaderUsesCurrentHardLimitAndDistinctSoftLimit(int limit, string caption)
+        public void PackAndEquipmentShowBothPackingAndWalkingLimits(int limit, string caption)
         {
             using (var r = new Rig())
             {
                 r.Pack.MaxWeight = limit; r.Carry("Dagger"); r.Open(); r.Tab(1);
-                string text = string.Join("\n", r.Labels().Select(x => x.Content));
-                StringAssert.Contains("Hard " + caption, text); StringAssert.Contains("Soft " + r.Pack.GetMaxCarryWeight(), text);
+                void CheckLimits()
+                {
+                    string text = string.Join("\n", r.Labels().Select(x => x.Content));
+                    StringAssert.Contains("Pack limit " + caption, text);
+                    StringAssert.Contains("Walk limit " + r.Pack.GetMaxCarryWeight(), text);
+                    StringAssert.Contains("Load " + r.Pack.GetCarriedWeight() + " lb", text);
+                }
+                CheckLimits();
+                r.Tab(0);
+                CheckLimits();
             }
         }
         [Test]
