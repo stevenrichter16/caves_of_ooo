@@ -19,6 +19,44 @@ namespace CavesOfOoo.Tests
         static object Field(object owner, string name) => owner.GetType().GetField(name, Instance).GetValue(owner);
         static object Call(object owner, string name, params object[] args) => owner.GetType().GetMethod(name, Instance).Invoke(owner, args);
 
+        [TestCase(false, "abcdefghilmnopqrstuvwxyz")]
+        [TestCase(true, "abcdefghilmnopqrstuvwyz")]
+        public void PopupLettersSkipNavigationAndTheGrimoireClearCommand(bool grimoire, string expected)
+        {
+            for (int i = 0; i < expected.Length; i++)
+                Assert.AreEqual(expected[i], MenuShortcutMap.InventoryPopup(i, grimoire), $"row {i}");
+            Assert.AreEqual('\0', MenuShortcutMap.InventoryPopup(-1, grimoire), "Unequip has no shortcut.");
+            Assert.AreEqual('\0', MenuShortcutMap.InventoryPopup(expected.Length, grimoire));
+            Assert.AreEqual('\0', MenuShortcutMap.InventoryPopup(99, grimoire));
+        }
+
+        [Test]
+        public void TenthActionUsesLAndKeepsJKForNavigation()
+        {
+            using (var r = new Rig())
+            {
+                var popup = Field(r.UI, "_itemActionPopup");
+                var actions = (IList)Field(popup, "Actions");
+                // Pad a real seed menu ahead of the planting action. Dispatch
+                // through the device and let the world confirm which row ran.
+                for (int i = r.PlantIndex; i < 9; i++) actions.Insert(0, actions[0]);
+                int tick = r.Turns.TickCount, energy = r.Energy;
+                r.State(Key.J);
+                Assert.AreEqual(1, Field(popup, "CursorIndex"));
+                r.State();
+                r.State(Key.K);
+                Assert.AreEqual(0, Field(popup, "CursorIndex"));
+                Assert.AreEqual(tick, r.Turns.TickCount);
+                Assert.AreEqual(0, r.Crops);
+                r.State();
+                r.State(Key.L);
+                r.AssertPlantedOnce(tick, energy);
+                Assert.AreEqual(KeyCode.L, Field(r.Input, "_worldActionKeyToRelease"));
+                r.State(Key.L);
+                Assert.AreEqual("Normal", Field(r.Input, "_inputState").ToString());
+            }
+        }
+
         [Test]
         public void ActualPlantShortcutMustBeReleasedBeforeItCanMoveThePlayer()
         {

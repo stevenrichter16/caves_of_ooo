@@ -18,6 +18,13 @@ namespace CavesOfOoo.Rendering
             return index >= 0 && index < alphabet.Length ? alphabet[index] : '\0';
         }
 
+        internal static char InventoryPopup(int index, bool grimoire = false)
+        {
+            char letter = Positional(index);
+            // J/K navigate all popups. X also clears a grimoire binding.
+            return grimoire && letter >= 'x' ? Positional(index + 1) : letter;
+        }
+
         internal static KeyCode Key(char letter)
             => letter >= 'a' && letter <= 'z' ? (KeyCode)((int)KeyCode.A + letter - 'a') : KeyCode.None;
 

@@ -1093,6 +1093,20 @@ namespace CavesOfOoo.Rendering
             return compatible;
         }
 
+        private static int ReadPopupShortcut(int count, out KeyCode pressed, bool grimoire = false)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                var key = MenuShortcutMap.Key(MenuShortcutMap.InventoryPopup(i, grimoire));
+                if (key == KeyCode.None) break;
+                if (!InputHelper.GetKeyboardKeyDown(key)) continue;
+                pressed = key;
+                return i;
+            }
+            pressed = KeyCode.None;
+            return -1;
+        }
+
         private void HandleEquipPopupInput()
         {
             int totalRows = _equipPopup.TotalRows;
@@ -1163,15 +1177,8 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
-            int itemCount = _equipPopup.Items.Count;
-            for (int i = 0; i < 26 && i < itemCount; i++)
-            {
-                if (InputHelper.GetKeyboardKeyDown(KeyCode.A + i))
-                {
-                    EquipFromPopup(i);
-                    return;
-                }
-            }
+            int shortcut = ReadPopupShortcut(_equipPopup.Items.Count, out _);
+            if (shortcut >= 0) EquipFromPopup(shortcut);
         }
 
         private void ScrollPopupIntoView()
@@ -1522,15 +1529,8 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
-            // Hotkeys a-z
-            for (int i = 0; i < 26 && i < _itemActionPopup.Actions.Count; i++)
-            {
-                if (InputHelper.GetKeyboardKeyDown(KeyCode.A + i))
-                {
-                    ExecuteItemActionWithActivationKey(i, KeyCode.A + i);
-                    return;
-                }
-            }
+            int shortcut = ReadPopupShortcut(_itemActionPopup.Actions.Count, out var key);
+            if (shortcut >= 0) ExecuteItemActionWithActivationKey(shortcut, key);
         }
 
         private static string BuildItemExaminePopupText(Entity item)
@@ -2092,15 +2092,8 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
-            // Hotkeys a-z
-            for (int i = 0; i < 26 && i < _itemActionPopup.BodyParts.Count; i++)
-            {
-                if (InputHelper.GetKeyboardKeyDown(KeyCode.A + i))
-                {
-                    EquipToBodyPart(i);
-                    return;
-                }
-            }
+            int shortcut = ReadPopupShortcut(_itemActionPopup.BodyParts.Count, out _);
+            if (shortcut >= 0) EquipToBodyPart(shortcut);
         }
 
         private void EquipToBodyPart(int index)
@@ -2479,15 +2472,8 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
-            int maxHotkeys = Mathf.Min(26, _modTargetPopup.TotalRows);
-            for (int i = 0; i < maxHotkeys; i++)
-            {
-                if (!InputHelper.GetKeyboardKeyDown(KeyCode.A + i))
-                    continue;
-
-                ApplySelectedModToPopupTarget(i);
-                return;
-            }
+            int shortcut = ReadPopupShortcut(_modTargetPopup.TotalRows, out _);
+            if (shortcut >= 0) ApplySelectedModToPopupTarget(shortcut);
         }
 
         private void UpdateModTargetPopupScroll()
@@ -3277,9 +3263,9 @@ namespace CavesOfOoo.Rendering
                         int itemIdx = idx - removeOffset;
                         var item = _equipPopup.Items[itemIdx];
 
-                        if (itemIdx < 26)
+                        char hotkey = MenuShortcutMap.InventoryPopup(itemIdx);
+                        if (hotkey != '\0')
                         {
-                            char hotkey = (char)('a' + itemIdx);
                             string hk = hotkey + ")";
                             DrawText(popupX + 2, rowY, hk,
                                 selected ? QudColorParser.White : QudColorParser.Gray);
@@ -3350,9 +3336,9 @@ namespace CavesOfOoo.Rendering
                     if (selected)
                         DrawChar(popupX + 1, rowY, '>', QudColorParser.White);
 
-                    if (i < 26)
+                    char hotkey = MenuShortcutMap.InventoryPopup(i);
+                    if (hotkey != '\0')
                     {
-                        char hotkey = (char)('a' + i);
                         string hk = hotkey + ")";
                         DrawText(popupX + 2, rowY, hk,
                             selected ? QudColorParser.White : QudColorParser.Gray);
@@ -3426,9 +3412,9 @@ namespace CavesOfOoo.Rendering
                 if (selected)
                     DrawChar(popupX + 1, rowY, '>', QudColorParser.White);
 
-                if (idx < 26)
+                char hotkey = MenuShortcutMap.InventoryPopup(idx);
+                if (hotkey != '\0')
                 {
-                    char hotkey = (char)('a' + idx);
                     DrawText(
                         popupX + 2,
                         rowY,
@@ -3496,9 +3482,9 @@ namespace CavesOfOoo.Rendering
                 if (selected)
                     DrawChar(popupX + 1, rowY, '>', QudColorParser.White);
 
-                if (i < 26)
+                char hotkey = MenuShortcutMap.InventoryPopup(i);
+                if (hotkey != '\0')
                 {
-                    char hotkey = (char)('a' + i);
                     string hk = hotkey + ")";
                     DrawText(popupX + 2, rowY, hk,
                         selected ? QudColorParser.White : QudColorParser.Gray);
@@ -4011,15 +3997,8 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
-            // a..z quick-select
-            for (int i = 0; i < 26 && i < picker.Grimoires.Count; i++)
-            {
-                if (InputHelper.GetKeyboardKeyDown(KeyCode.A + i))
-                {
-                    ConfirmGrimoirePickerSelection(i);
-                    return;
-                }
-            }
+            int shortcut = ReadPopupShortcut(picker.Grimoires.Count, out _, grimoire: true);
+            if (shortcut >= 0) ConfirmGrimoirePickerSelection(shortcut);
         }
 
         private void RenderGrimoirePicker()
@@ -4081,9 +4060,9 @@ namespace CavesOfOoo.Rendering
                 if (selected)
                     DrawChar(popupX + 1, rowY, '>', QudColorParser.White);
 
-                if (idx < 26)
+                char hk = MenuShortcutMap.InventoryPopup(idx, grimoire: true);
+                if (hk != '\0')
                 {
-                    char hk = (char)('a' + idx);
                     DrawText(popupX + 3, rowY, hk + ")",
                         selected ? QudColorParser.White : QudColorParser.Gray);
                 }
