@@ -21,6 +21,8 @@ namespace CavesOfOoo.Core
         private const string Crop = "Hearthbulb";
         private const string Cooked = "RoastedHearthbulb";
         private const int Price = 8;
+        private const string WaitForNell = "Wait in the field until Nell crosses into Morrowfast.";
+        private const string MeetNell = "Meet Nell at the southeast crossing. Step east one square south of her when she's ready.";
         private const int X = 22;
         private const int Y = 14;
 
@@ -95,9 +97,20 @@ namespace CavesOfOoo.Core
                 return $"Nell delivered your hearthbulb. Collect {Price} drams here. " + KitchenOrderStatus(context);
             if (ReceivedCrop != null && PaidSeller != null) return KitchenOrderStatus(context);
             if (HasReservedCrop())
-                return context.Viewer == PendingSeller && !string.IsNullOrEmpty(Note)
-                    && CellStatusReadout.IsDisclosedCell(context.Zone, context.Zone?.GetEntityCell(ReservedCarrier))
-                    ? Note : $"{CourierName(ReservedCarrier)} is bringing a hearthbulb for this order. Pell pays on delivery.";
+            {
+                if (context.Viewer == PendingSeller)
+                {
+                    if (!string.IsNullOrEmpty(Note)
+                        && CellStatusReadout.IsDisclosedCell(context.Zone, context.Zone?.GetEntityCell(ReservedCarrier)))
+                        return Note;
+                    // Repeat the seller's instructions at the counter. Never
+                    // report a hidden worker's position, route progress or delay.
+                    if (ReservedCarrier == FieldCourier && context.Zone == ParentEntity?.SpatialZone)
+                        return "Pell hasn't received your hearthbulb. If you left before Nell crossed, return to the allotment. "
+                            + (GoesAhead ? WaitForNell : MeetNell);
+                }
+                return $"{CourierName(ReservedCarrier)} is bringing a hearthbulb for this order. Pell pays on delivery.";
+            }
             if (!Open(context.Zone)) return "Pell’s produce order is unavailable.";
             return $"Pell will pay {Price} drams for one raw hearthbulb.";
         }
@@ -245,8 +258,8 @@ namespace CavesOfOoo.Core
                     if (CanGiveCrossingInstructions(seller, courier, zone))
                         actions?.AddActionWithHint("WestBankCrossingInstructions",
                             GoesAhead ? "ask Nell to wait for me at the crossing" : "tell Nell to go ahead to Morrowfast",
-                            CrossingKey(), GoesAhead ? "Nell will meet you at the east edge of the field."
-                                : "Nell can reach Pell before you. Collect your eight drams at his counter.", 'j', 44, time: ActionTime.OneAction);
+                            CrossingKey(), GoesAhead ? MeetNell
+                                : WaitForNell + " Collect your eight drams at Pell's counter.", 'j', 44, time: ActionTime.OneAction);
                     return true;
                 }
                 if (ReceivedCrop != null)
@@ -265,7 +278,7 @@ namespace CavesOfOoo.Core
                 else
                 {
                     string leg = IsField(zone)
-                        ? $"{route.Count} steps to the east edge. Cross beside Nell there, or tell her to go ahead after booking."
+                        ? $"{route.Count} steps to the southeast crossing. Cross with Nell or ask her to go first."
                         : $"{route.Count} steps to the counter.";
                     string routeLabel = IsField(zone) ? label + " — standard route" : label;
                     actions?.AddActionWithHint("WestBankSendHearthbulb", routeLabel, SendKey(seller, courier, crop),
@@ -349,9 +362,13 @@ namespace CavesOfOoo.Core
                 && PendingSeller == seller && ReservedCarrier == courier && PendingCrop == crop && BookedWalk == walk && HasReservedCrop()
                 && seller.GetPart<InventoryPart>() == source && courier.GetPart<InventoryPart>() == custody
                 && CourierCanCarry(courier, crop, zone) && RouteStillAvailable());
-            tx.AfterCommit(() => MessageLog.Add(walk == null
-                ? $"{CourierName(courier)} takes one hearthbulb. Pell will pay when it reaches the counter."
-                : $"Nell takes one hearthbulb and agrees to follow {walk.Route.Name}. Pell pays on delivery."));
+            tx.AfterCommit(() =>
+            {
+                string receipt = walk == null
+                    ? $"{CourierName(courier)} takes one hearthbulb. Pell will pay when it reaches the counter."
+                    : $"Nell takes one hearthbulb and agrees to follow {walk.Route.Name}. Pell pays on delivery.";
+                MessageLog.Add(courier == FieldCourier && IsField(zone) ? receipt + " " + MeetNell : receipt);
+            });
             return true;
         }
 
@@ -389,8 +406,7 @@ namespace CavesOfOoo.Core
             var previousNote = Note;
             var cargo = PendingCrop;
             bool ahead = !GoesAhead;
-            string instructions = ahead ? "Nell will cross ahead with your hearthbulb. Meet her in Morrowfast."
-                : "Nell will wait at the east edge. Cross one square south of her.";
+            string instructions = ahead ? WaitForNell + " Then follow her to Pell's counter." : MeetNell;
             tx.Do(() => { IndependentCrossingAttempt = ahead ? attempt : null; Note = instructions; },
                 () => { IndependentCrossingAttempt = previous; Note = previousNote; });
             tx.BeforeCommit(() => CanGiveCrossingInstructions(seller, courier, zone) && CourierAttempt == attempt

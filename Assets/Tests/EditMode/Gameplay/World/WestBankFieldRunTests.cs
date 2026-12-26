@@ -149,6 +149,27 @@ namespace CavesOfOoo.Tests
             Assert.That(turns.ProcessUntilPlayerTurn(), Is.SameAs(player));
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void LeavingFirstKeepsTheCargoInTheFieldAndTheCounterCanExplainTheAgreement(bool ahead)
+        {
+            var departure = BookAndReadyAtTheEdge();
+            if (ahead) ChangeCrossingInstructions("go ahead");
+            Assert.True(field.MoveEntity(runner, 78, 21));
+            runner.GetPart<WestBankProduceCourierPart>().ReadyToCross = false;
+            var result = CrossPlayer(departure);
+            Assert.False(TryCrossRunner(departure, TransitionDirection.East, result));
+            manager.SetActiveZone(town);
+            AssertStillUnpaid();
+            string Read(Entity viewer) => order.DescribeState(new DescribeContext
+                { Zone = town, Owner = order.ParentEntity, Viewer = viewer });
+            string expected = ahead ? "wait in the field" : "one square south";
+            StringAssert.Contains(expected, Read(player).ToLowerInvariant());
+            StringAssert.DoesNotContain(expected, Read(null).ToLowerInvariant());
+            Assert.AreEqual((78, 21), field.GetEntityPosition(runner));
+            AssertStillUnpaid();
+        }
+
         [Test]
         public void NellCanTakeTheBulbAheadAndContinueKeepsTheTwoActorsInDifferentZones()
         {
