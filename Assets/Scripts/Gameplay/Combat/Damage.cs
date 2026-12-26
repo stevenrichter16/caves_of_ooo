@@ -56,6 +56,12 @@ namespace CavesOfOoo.Core
 
         [NonSerialized] public MeleeStrikeProvenance Provenance;
 
+        /// <summary>Whoever deals this writes its own line about it afterwards, and tells <see cref="Felt"/> with it.</summary>
+        [NonSerialized] internal bool HasOwnLine;
+
+        /// <summary>What there is to add about the element, still untold. Set when the hit lands, and belongs to that landing alone.</summary>
+        [NonSerialized] internal ElementAside Felt;
+
         // Backing field is public for parity with Qud's _Amount, which save
         // serialization touches directly. Prefer the property in normal code.
         public int _Amount;

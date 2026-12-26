@@ -84,8 +84,8 @@ namespace CavesOfOoo.Skills
                     {
                         string targetName = target.GetDisplayName();
                         int landed = SpellDamageHelpers.ApplySpellDamage(
-                            target, totalDamage, "Heat", actor, zone);
-                        MessageLog.Add($"{attackerName} blasts {targetName} with flames for {landed} damage!");
+                            target, totalDamage, "Heat", actor, zone, out ElementAside felt);
+                        felt.Tell($"{attackerName} blasts {targetName} with flames for {landed} damage!");
 
                         var heatEvent = GameEvent.New("ApplyHeat");
                         heatEvent.SetParameter("Joules", (object)FireDose.Attack);

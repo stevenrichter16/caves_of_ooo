@@ -71,8 +71,8 @@ namespace CavesOfOoo.Skills
 
                 if (damage > 0)
                 {
-                    int landed = SpellDamageHelpers.ApplySpellDamage(target, damage, "Electric", actor, zone);
-                    MessageLog.Add(
+                    int landed = SpellDamageHelpers.ApplySpellDamage(target, damage, "Electric", actor, zone, out ElementAside felt);
+                    felt.Tell(
                         actor.GetDisplayName() + " jolts " +
                         target.GetDisplayName() + " for " + landed + " damage!");
 

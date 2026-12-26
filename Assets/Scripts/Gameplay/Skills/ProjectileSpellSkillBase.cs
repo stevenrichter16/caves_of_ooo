@@ -109,10 +109,10 @@ namespace CavesOfOoo.Skills
                 if (damage > 0)
                 {
                     int actualDamage = SpellDamageHelpers.ApplySpellDamage(
-                        target, damage, ElementAttribute, actor, ctx.Zone);
+                        target, damage, ElementAttribute, actor, ctx.Zone, out ElementAside felt);
 
                     string subject = actor.HasTag("Player") ? "Your " + DisplayName : actor.GetDisplayName();
-                    MessageLog.Add(subject + " " + ImpactVerb + " " +
+                    felt.Tell(subject + " " + ImpactVerb + " " +
                         target.GetDisplayName() + " for " + actualDamage + " damage!");
 
                     if (Diag.IsChannelEnabled("damage"))

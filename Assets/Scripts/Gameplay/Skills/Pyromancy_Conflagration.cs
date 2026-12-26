@@ -61,8 +61,8 @@ namespace CavesOfOoo.Skills
                 int damage = DiceRoller.Roll("2d6", rng);
                 if (damage > 0)
                 {
-                    int landed = SpellDamageHelpers.ApplySpellDamage(target, damage, "Heat", actor, zone);
-                    MessageLog.Add(
+                    int landed = SpellDamageHelpers.ApplySpellDamage(target, damage, "Heat", actor, zone, out ElementAside felt);
+                    felt.Tell(
                         actor.GetDisplayName() + " engulfs " +
                         target.GetDisplayName() + " in flames for " + landed + " damage!");
 

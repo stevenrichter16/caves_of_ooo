@@ -33,8 +33,9 @@ namespace CavesOfOoo.Core
             Diag.Record("event", "WorldLessonLearned", player, null, new { lesson = reaction.Lesson, reaction = reaction.ID, x, y });
         }
 
-        /// <summary>Everything seen or worked out, in the order the rules are
-        /// listed. Read-only; a lesson whose rule was removed is left out.</summary>
+        /// <summary>Everything seen or worked out: the ground, then what each kind of
+        /// creature is made of, then brewing, in the order the rules are listed.
+        /// Read-only; a lesson whose rule was removed is left out.</summary>
         public static IReadOnlyList<string> Read(Entity player)
         {
             var result = new List<string>();
@@ -43,6 +44,7 @@ namespace CavesOfOoo.Core
                 if (!string.IsNullOrEmpty(reaction.Lesson) && !string.IsNullOrEmpty(reaction.LessonText)
                     && player.Properties.ContainsKey(Prefix + reaction.Lesson) && !result.Contains(reaction.LessonText))
                     result.Add(reaction.LessonText);
+            CreatureLessons.AppendTo(player, result);
             var brews = player.GetPart<BrewKnowledgePart>();
             if (brews == null || brews.GetDiscoveredRules().Count == 0) return result;
             foreach (var rule in BrewRuleRegistry.GetAllRules())

@@ -365,6 +365,9 @@ namespace CavesOfOoo.Core
                 string fuelDetail = CellStatusReadout.FuelLine(primary);
                 if (fuelDetail != null) details.Add(fuelDetail);
             }
+            // What the player has already found out about its kind: after what is happening to it now, before what else lies here.
+            string seen = CreatureLessons.Seen(player, primary);
+            if (seen != null) details.Add("Seen so far: " + seen + ".");
 
             // Keep attacks, afflictions, the two fire timings and hazards
             // ahead of shelter in the small Look display. Preserve ordinary

@@ -64,8 +64,8 @@ namespace CavesOfOoo.Skills
                 if (damage <= 0)
                     continue;
 
-                int landed = SpellDamageHelpers.ApplySpellDamage(target, damage, "Heat", actor, zone);
-                MessageLog.Add(
+                int landed = SpellDamageHelpers.ApplySpellDamage(target, damage, "Heat", actor, zone, out ElementAside felt);
+                felt.Tell(
                     actor.GetDisplayName() + " scorches " +
                     target.GetDisplayName() + " for " + landed + " damage!");
 

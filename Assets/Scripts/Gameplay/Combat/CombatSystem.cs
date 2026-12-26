@@ -544,14 +544,17 @@ namespace CavesOfOoo.Core
             // reaction can kill the source after the report. Neither can leave
             // a dead attacker performing more actions.
             if (attacker != null && (IsDeathHandled(attacker) || attacker.GetStatValue("Hitpoints", 0) <= 0))
+            {
+                damage.Felt.Tell(null);
                 return result;
+            }
 
             int hpAfter = defender.GetStatValue("Hitpoints", 0);
             int actualDamage = committed.ActualDamage;
             CompanionCombat.AfterPlayerDirectDamage(attacker, defender, zone, actualDamage);
 
             // A veto or full mitigation can return before any HP change.
-            if (actualDamage == 0) hitText.Report(0, hpAfter);
+            if (actualDamage == 0) hitText.Report(0, hpAfter, damage.Felt);
 
             // Pass 4 §4A: hit-stop on big moments. Brief Time.timeScale=0
             // freeze + camera-shake combo so kills and crits feel weighty.
@@ -1012,20 +1015,27 @@ namespace CavesOfOoo.Core
                 return new DamageLossText(subject, kind);
             }
 
-            public void Report(int amount, Entity target = null)
+            public bool Speaks => _subject != null;
+
+            /// <summary><paramref name="felt"/> is how the element in this hit took (<see cref="Damage.Felt"/>).</summary>
+            public void Report(int amount, Entity target = null, ElementAside felt = default)
             {
-                if (_subject == null) return;
+                if (_subject == null) { felt.Tell(null); return; }
                 if (_enhancement)
                 {
                     int remaining = target?.GetStatValue("Hitpoints", 0) ?? 0;
                     string health = remaining > 0 ? $" ({remaining} HP remaining)" : "";
-                    MessageLog.Add($"{_subject} adds {amount} extra damage{health}.");
+                    felt.Tell($"{_subject} adds {amount} extra damage{health}.");
                     return;
                 }
                 string kind = _kind == null ? "" : " " + _kind;
                 string origin = _from == null ? "" : " from " + _from;
-                MessageLog.Add($"{_subject} takes {amount}{kind} damage{origin}.");
+                felt.Tell($"{_subject} takes {amount}{kind} damage{origin}.");
             }
+
+            /// <summary>Nothing got through, and what the target is made of is why.</summary>
+            public void ReportNothing(ElementBite bite, ElementAside felt)
+            { felt.Tell(_subject == null || _enhancement || !felt.Known ? null : CreatureLessons.Sentence(bite, _subject), alone: true); }
         }
 
         // Only the direct strike owns this text. A reaction may deal damage of
@@ -1036,7 +1046,7 @@ namespace CavesOfOoo.Core
         {
             var text = new DirectHitText(contact, showHealth: false, launched: true);
             var committed = ApplyDamageCore(target, damage, source, zone, default, directHit: text);
-            if (committed.ActualDamage == 0) text.Report(0, 0);
+            if (committed.ActualDamage == 0) text.Report(0, 0, damage.Felt);
         }
 
         // Each learned retort responds independently to a miss. An earlier
@@ -1072,7 +1082,8 @@ namespace CavesOfOoo.Core
                 var text = new DirectHitText(contact, showHealth: false, launched: true);
                 var result = ApplyDamageCore(target, damage, source, ctx.Zone, default, directHit: text);
                 if (result.ActualDamage == 0 && subject != null && !IsDeathHandled(target))
-                    MessageLog.Add($"{subject} deals no damage to {view.Target}.");
+                    damage.Felt.Tell($"{subject} deals no damage to {view.Target}.");
+                else if (result.ActualDamage == 0) damage.Felt.Tell(null);
                 capture.Commit();
             }
         }
@@ -1090,11 +1101,11 @@ namespace CavesOfOoo.Core
                 Launched = launched;
             }
 
-            public void Report(int amount, int remaining)
+            public void Report(int amount, int remaining, ElementAside felt = default)
             {
-                if (_contact == null) return;
+                if (_contact == null) { felt.Tell(null); return; }
                 string health = _showHealth && remaining > 0 ? $" ({remaining} HP remaining)" : "";
-                MessageLog.Add($"{_contact} for {amount} damage!{health}");
+                felt.Tell($"{_contact} for {amount} damage!{health}");
             }
         }
 
@@ -1105,6 +1116,7 @@ namespace CavesOfOoo.Core
             using (PerformanceMarkers.Combat.ApplyDamage.Auto())
             {
                 if (target == null || damage == null) return default;
+                damage.Felt = default;
                 using var observation = !target.HasTag("Player") && source?.HasTag("Player") != true
                     && MessageLog.AwayFromPlayer(zone) ? MessageLog.WithoutObserver() : null;
                 if(damage.Provenance.IsEmpty && !MeleeStrikeScope.Current.IsEmpty)
@@ -1244,8 +1256,7 @@ namespace CavesOfOoo.Core
                 // Mirrors XRL.World.Parts.Physics.cs:3351-3417. Damage with the
                 // "IgnoreResist" attribute bypasses all resistance entirely.
                 int amountBeforeResistance = damage.Amount;
-                if (!damage.HasAttribute("IgnoreResist"))
-                    ApplyResistances(target, damage);
+                ElementBite bite = damage.HasAttribute("IgnoreResist") ? default : ApplyResistances(target, damage);
 
                 if (damage.Amount <= 0)
                 {
@@ -1272,6 +1283,9 @@ namespace CavesOfOoo.Core
                     // only a positive input reduced by resistance earns that label.
                     AsciiFxBus.EmitEventText(zone,target,amountBeforeResistance>0?"Resisted":"Blocked",
                         amountBeforeResistance>0?"&C":"&Y");
+                    damage.Felt = Feel(target, source, zone, bite, slow: periodicCause != null);
+                    // A strike or a spell still has its own line to write, and tells this with it.
+                    if (!directHit.HasValue && !damage.HasOwnLine) lossText.ReportNothing(bite, damage.Felt);
                     return default;
                 }
 
@@ -1314,10 +1328,13 @@ namespace CavesOfOoo.Core
                 // can change the story. A pre-commit reflection may have killed the source.
                 if (committed.ActualDamage > 0)
                 {
-                    if (!directHit.HasValue)
-                        lossText.Report(committed.ActualDamage, target);
+                    var felt = Feel(target, source, zone, bite, slow: periodicCause != null);
+                    if (damage.HasOwnLine) damage.Felt = felt;
+                    else if (!directHit.HasValue)
+                        lossText.Report(committed.ActualDamage, target, felt);
                     else if (directHit.Value.Launched || (source != null && !IsDeathHandled(source) && source.GetStatValue("Hitpoints", 0) > 0))
-                        directHit.Value.Report(committed.ActualDamage, target.GetStatValue("Hitpoints", 0));
+                        directHit.Value.Report(committed.ActualDamage, target.GetStatValue("Hitpoints", 0), felt);
+                    else felt.Tell(null);
                 }
                 if (!committed.Killed && committed.ActualDamage > 0)
                     sleepBeforeHit?.WakeAfterDamage(target);
@@ -1496,23 +1513,36 @@ namespace CavesOfOoo.Core
         /// each applicable resistance fires in sequence. The order is fixed (Acid →
         /// Heat → Cold → Electric) to match Qud's source.
         /// </summary>
-        private static void ApplyResistances(Entity target, Damage damage)
+        /// <summary>What the element in this hit adds to the telling. The first time the player sees it, a line of its own; after that a few words behind the hit, except for damage that
+        /// comes back every turn. Nothing when whoever did it is out of sight: their line does not say what it was either.</summary>
+        private static ElementAside Feel(Entity target, Entity source, Zone zone, ElementBite bite, bool slow)
         {
-            if (damage.IsAcidDamage())     ApplyResistanceFor(target, damage, "AcidResistance");
-            if (damage.IsHeatDamage())     ApplyResistanceFor(target, damage, "HeatResistance");
-            if (damage.IsColdDamage())     ApplyResistanceFor(target, damage, "ColdResistance");
-            if (damage.IsElectricDamage()) ApplyResistanceFor(target, damage, "ElectricResistance", -MaterialTraits.ShockPenalty(target));
+            if (bite.Stat == null || (!slow && source != null && new MessageLog.CombatView(source, target, zone).HiddenSource)) return default;
+            string noticed = CreatureLessons.Learn(target, zone, bite);
+            return noticed != null ? new ElementAside(null, noticed) : slow ? default : new ElementAside(" " + CreatureLessons.Sentence(bite), null);
+        }
+
+        /// <returns>How the element took, for the hit's own line and for what the player learns from it.</returns>
+        private static ElementBite ApplyResistances(Entity target, Damage damage)
+        {
+            ElementBite bite = default;
+            if (damage.IsAcidDamage())     bite = bite.Or(ApplyResistanceFor(target, damage, "AcidResistance"));
+            if (damage.IsHeatDamage())     bite = bite.Or(ApplyResistanceFor(target, damage, "HeatResistance"));
+            if (damage.IsColdDamage())     bite = bite.Or(ApplyResistanceFor(target, damage, "ColdResistance"));
+            if (damage.IsElectricDamage()) bite = bite.Or(ApplyResistanceFor(target, damage, "ElectricResistance", -MaterialTraits.ShockPenalty(target)));
+            return bite;
         }
 
         /// <summary>
         /// Apply a single resistance stat to a damage instance using Qud's formula.
         /// <paramref name="worn"/> is what the wearer's gear adds or takes away for being made of what it is made of.
         /// </summary>
-        private static void ApplyResistanceFor(Entity target, Damage damage, string resistanceStatName, int worn = 0)
+        /// <returns>Empty when the amount came out the same: there was nothing to feel.</returns>
+        private static ElementBite ApplyResistanceFor(Entity target, Damage damage, string resistanceStatName, int worn = 0)
         {
-            if (damage.Amount <= 0) return;
+            if (damage.Amount <= 0) return default;
             int resist = target.GetStatValue(resistanceStatName, 0) + worn;
-            if (resist == 0) return;
+            if (resist == 0) return default;
 
             int amountBefore = damage.Amount;
             if (resist > 0)
@@ -1553,6 +1583,7 @@ namespace CavesOfOoo.Core
                         delta = damage.Amount - amountBefore
                     });
             }
+            return amountBefore == damage.Amount ? default : new ElementBite(resistanceStatName, resist);
         }
 
         /// <summary>

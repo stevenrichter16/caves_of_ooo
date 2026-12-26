@@ -174,6 +174,7 @@ namespace CavesOfOoo.Skills
 
             int marks = 0;
             int directDamage = 0;
+            ElementAside felt = default;
             List<string> spent = null;
             for (int i = 0; i < targets.Count; i++)
             {
@@ -203,7 +204,9 @@ namespace CavesOfOoo.Skills
                         ? CombatSystem.DamageLossText.ForSkill(caster, target, zone, "rite", "ally")
                         : default;
                     directDamage += SpellDamageHelpers.ApplySpellDamageWithAttributes(
-                        target, amount, Element, caster, zone, DamageAttributes, loss);
+                        target, amount, Element, caster, zone, DamageAttributes, loss, out var took);
+                    // One body can be spoken for in the rite's own line. A crowd is not summed up.
+                    if (targets.Count == 1) felt = took; else took.Tell(null);
                 }
 
                 OnTargetResolved(target, res, zone);
@@ -234,8 +237,9 @@ namespace CavesOfOoo.Skills
                 // Report the resolved blow separately from marks and delayed effects.
                 if (directDamage > 0 && caster.HasTag("Player"))
                     msg += " " + directDamage + " damage.";
-                MessageLog.Add(msg);
+                felt.Tell(msg);
             }
+            else felt.Tell(null);
             if (spent != null)
                 MessageLog.Add("Spent: " + string.Join(", ", spent).ToLowerInvariant() + ".");
 

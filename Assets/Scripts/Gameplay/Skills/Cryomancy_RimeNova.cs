@@ -60,8 +60,8 @@ namespace CavesOfOoo.Skills
                 int damage = DiceRoller.Roll("1d6", rng);
                 if (damage > 0)
                 {
-                    int landed = SpellDamageHelpers.ApplySpellDamage(target, damage, "Cold", actor, zone);
-                    MessageLog.Add(
+                    int landed = SpellDamageHelpers.ApplySpellDamage(target, damage, "Cold", actor, zone, out ElementAside felt);
+                    felt.Tell(
                         actor.GetDisplayName() + " rimes " +
                         target.GetDisplayName() + " for " + landed + " damage!");
 

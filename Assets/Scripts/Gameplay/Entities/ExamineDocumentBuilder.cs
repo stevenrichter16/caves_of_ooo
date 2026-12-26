@@ -173,6 +173,8 @@ namespace CavesOfOoo.Core
                 sections.Add(new AnnouncementSection("Description",flavor.Trim(),
                     detailsOnly: hasFixtureGuide || materialOverview != null || ReviewedFlavor(owner)));
             }
+            string seen=CreatureLessons.Seen(viewer,owner);
+            if(seen!=null)Add(sections,"What you've seen",CreatureLessons.Capital(seen)+".");
 
             var uses=new List<string>();
             if(owner.HasPart<CultivatedSoilPart>())Add(uses,"Tilled growing bed. Plant a carried seed here when the bed is empty. Conjure Rain waters planted crops; watered crops keep growing while you travel and rest, but dry soil stops growth.");

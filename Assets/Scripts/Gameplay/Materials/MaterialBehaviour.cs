@@ -6,9 +6,10 @@ namespace CavesOfOoo.Core
     /// simulation asks, so the reader cannot promise what the world refuses.
     /// It states properties and never what to do with them.
     ///
-    /// <para>Objects only. A creature's answers depend on resistances and saves,
-    /// which its own readers already report. Current state (wet, spent, alight)
-    /// is reported elsewhere too: this is what the thing is made of.</para>
+    /// <para>Objects only. A creature's answers depend on resistances and saves, and
+    /// those are for the player to find out (<see cref="CreatureLessons"/>). Current
+    /// state (wet, spent, alight) is reported elsewhere: this is what the thing is
+    /// made of.</para>
     /// </summary>
     public static class MaterialBehaviour
     {

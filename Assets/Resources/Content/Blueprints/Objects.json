@@ -19003,6 +19003,15 @@
               "Value": "80"
             }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A traveller with old burn scars up both arms and a coat mended with wire. The pack is heavier than it looks, and most of it is for sale. They do not call out about it."
+            }
+          ]
         }
       ],
       "Stats": [
@@ -19119,6 +19128,15 @@
             {
               "Key": "AmbientDecayRate",
               "Value": "0.05"
+            }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A scrap of dark leather with too much wing for its body. It never holds still long enough to be counted."
             }
           ]
         }
@@ -19282,6 +19300,15 @@
               "Value": "0.05"
             }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A sagging heap of something wet that has been dissolving this cave for longer than the cave has had visitors. The floor behind it shines, and where it has rested the stone is pitted."
+            }
+          ]
         }
       ],
       "Stats": [
@@ -19312,6 +19339,12 @@
         {
           "Name": "Level",
           "Value": 2
+        },
+        {
+          "Name": "ElectricResistance",
+          "Value": -50,
+          "Min": -100,
+          "Max": 200
         }
       ],
       "Props": [
@@ -19423,6 +19456,15 @@
               "Value": "0.05"
             }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Shoulders first, then the rest of it. The coat is thick enough to lose a hand in, and the nose never stops working. It is thinner than a bear this size should be."
+            }
+          ]
         }
       ],
       "Stats": [
@@ -19447,6 +19489,12 @@
         {
           "Name": "Level",
           "Value": 6
+        },
+        {
+          "Name": "ColdResistance",
+          "Value": 25,
+          "Min": -100,
+          "Max": 200
         }
       ],
       "Props": [
@@ -19622,6 +19670,15 @@
               "Value": "0.05"
             }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "What looked like a lamp hung from the ceiling is the bright end of something's throat. The light is the bait and the teeth are set around it. Up close it smells like a struck flint."
+            }
+          ]
         }
       ],
       "Stats": [
@@ -19771,6 +19828,15 @@
               "Value": "0.05"
             }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Overlapping plates the colour of old honey, jointed so finely that the gaps hardly show. The tail is always a little ahead of the rest of it."
+            }
+          ]
         }
       ],
       "Stats": [
@@ -19908,6 +19974,15 @@
               "Value": ""
             }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Sun-split lips, a borrowed cap, and a sword kept sharper than anything else they own. They stand further back than they need to, as if measuring one long step."
+            }
+          ]
         }
       ],
       "Stats": [
@@ -20037,6 +20112,15 @@
             {
               "Key": "AmbientDecayRate",
               "Value": "0.05"
+            }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A blunt, ringed body as thick as a barrel, dry as the sand it comes up through. There are no eyes. It turns toward footsteps."
             }
           ]
         }
@@ -20182,6 +20266,15 @@
               "Value": "0.05"
             }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Eight legs as long as walking sticks, each one plated, folded around a body you could not get your arms round. It waits where the ceiling is low."
+            }
+          ]
         }
       ],
       "Stats": [
@@ -20206,6 +20299,12 @@
         {
           "Name": "Level",
           "Value": 3
+        },
+        {
+          "Name": "AcidResistance",
+          "Value": -50,
+          "Min": -100,
+          "Max": 200
         }
       ],
       "Props": [
@@ -20287,6 +20386,15 @@
               "Value": "5"
             }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A narrow green coil with a head like an arrow point, lying where the warmth is. It watches your feet rather than your face."
+            }
+          ]
         }
       ],
       "Stats": [
@@ -20311,6 +20419,12 @@
         {
           "Name": "Level",
           "Value": 2
+        },
+        {
+          "Name": "ColdResistance",
+          "Value": -50,
+          "Min": -100,
+          "Max": 200
         }
       ],
       "Props": [
@@ -20422,6 +20536,15 @@
               "Value": "0.05"
             }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A heavy, long-armed ape with matted fur across the back and shoulders. It beats the ground before it decides, and looks you in the eye while it does."
+            }
+          ]
         }
       ],
       "Stats": [
@@ -20450,6 +20573,12 @@
         {
           "Name": "Level",
           "Value": 5
+        },
+        {
+          "Name": "ColdResistance",
+          "Value": 25,
+          "Min": -100,
+          "Max": 200
         }
       ],
       "Props": [
@@ -20521,6 +20650,15 @@
             {
               "Key": "Pick",
               "Value": "1;Dagger;Cudgel;OldWorldPipe"
+            }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Wrapped in whatever the ruin had left. It keeps something heavy in one hand and the other hand free for anything you might drop."
             }
           ]
         }
@@ -20675,6 +20813,15 @@
               "Value": ""
             }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Bones in an iron helmet, standing the way someone once told it to stand. There is nothing left on them to rot, and they are as dry as old thatch."
+            }
+          ]
         }
       ],
       "Stats": [
@@ -20699,6 +20846,12 @@
         {
           "Name": "Level",
           "Value": 5
+        },
+        {
+          "Name": "HeatResistance",
+          "Value": -50,
+          "Min": -100,
+          "Max": 200
         }
       ],
       "Props": [
@@ -21288,6 +21441,12 @@
         {
           "Name": "Level",
           "Value": 16
+        },
+        {
+          "Name": "ElectricResistance",
+          "Value": 50,
+          "Min": -100,
+          "Max": 200
         }
       ],
       "Props": [
@@ -21694,6 +21853,12 @@
         {
           "Name": "Level",
           "Value": 9
+        },
+        {
+          "Name": "HeatResistance",
+          "Value": -50,
+          "Min": -100,
+          "Max": 200
         }
       ],
       "Props": [
@@ -21886,6 +22051,15 @@
             {
               "Key": "AmbientDecayRate",
               "Value": "0.05"
+            }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Long, sand-pale and low, with a stride that never kicks up dust. You see it a while after it has seen you."
             }
           ]
         }
@@ -22225,6 +22399,12 @@
         {
           "Name": "Level",
           "Value": 8
+        },
+        {
+          "Name": "ColdResistance",
+          "Value": -50,
+          "Min": -100,
+          "Max": 200
         }
       ],
       "Props": [
@@ -22300,6 +22480,15 @@
             {
               "Key": "DV",
               "Value": "5"
+            }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A green-dappled hunter, all shoulder and patience. It stops whenever you stop."
             }
           ]
         }
@@ -22416,6 +22605,15 @@
               "Value": "poison-vapor"
             }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A child-sized heap of leaf mould and pale caps that has learned to run. Breathing near it tastes of cellars. White threads hold it together, and the older ones are dry as lint."
+            }
+          ]
         }
       ],
       "Stats": [
@@ -22444,6 +22642,12 @@
         {
           "Name": "Level",
           "Value": 2
+        },
+        {
+          "Name": "HeatResistance",
+          "Value": -50,
+          "Min": -100,
+          "Max": 200
         }
       ],
       "Props": [
@@ -22613,6 +22817,12 @@
         {
           "Name": "Level",
           "Value": 9
+        },
+        {
+          "Name": "ColdResistance",
+          "Value": -50,
+          "Min": -100,
+          "Max": 200
         }
       ],
       "Props": [
@@ -22837,6 +23047,12 @@
         {
           "Name": "Level",
           "Value": 9
+        },
+        {
+          "Name": "ElectricResistance",
+          "Value": 50,
+          "Min": -100,
+          "Max": 200
         }
       ],
       "Props": [
@@ -23022,6 +23238,12 @@
         {
           "Name": "Level",
           "Value": 10
+        },
+        {
+          "Name": "ElectricResistance",
+          "Value": 50,
+          "Min": -100,
+          "Max": 200
         }
       ],
       "Props": [
@@ -23122,6 +23344,15 @@
             {
               "Key": "AmbientDecayRate",
               "Value": "0.02"
+            }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A standing suit of old brass with nothing in it you can see. Green has crept along the seams and the joints tick when it turns. The hair on your arms lifts a little near it."
             }
           ]
         }
@@ -23256,6 +23487,15 @@
               "Value": "0.05"
             }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A scorpion with light coming clean through its plates. They tick against each other when the air cools. You can see the sting fill before it strikes."
+            }
+          ]
         }
       ],
       "Stats": [
@@ -23284,6 +23524,12 @@
         {
           "Name": "Level",
           "Value": 3
+        },
+        {
+          "Name": "ColdResistance",
+          "Value": -50,
+          "Min": -100,
+          "Max": 200
         }
       ],
       "Props": [
@@ -23426,6 +23672,15 @@
               "Value": "100"
             }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A slow, man-high stand of fungus with a gait. Every step shakes something pale loose from its gills. The stalks are hollow and dry, and they creak."
+            }
+          ]
         }
       ],
       "Stats": [
@@ -23454,6 +23709,12 @@
         {
           "Name": "Level",
           "Value": 5
+        },
+        {
+          "Name": "HeatResistance",
+          "Value": -50,
+          "Min": -100,
+          "Max": 200
         }
       ],
       "Props": [
@@ -24302,6 +24563,15 @@
               "Value": "0.0"
             }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A figure with frost where a face should be. The air around it has stopped moving, and the floor whitens a little ahead of its feet. There is no edge between the ice it wears and the ice it is."
+            }
+          ]
         }
       ],
       "Stats": [
@@ -24493,6 +24763,15 @@
             {
               "Key": "AmbientDecayRate",
               "Value": "0.0"
+            }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Burnt through and still walking. The crust has split along the joints and something orange moves in the cracks. Whatever could burn on it already has."
             }
           ]
         }
@@ -31535,6 +31814,15 @@
               "Value": "8"
             }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A hill of green-grey hide, breathing. One hand is half open around nothing. It does not sleep as deeply as it sounds."
+            }
+          ]
         }
       ],
       "Stats": [
@@ -31669,6 +31957,15 @@
             {
               "Key": "MaxItems",
               "Value": "8"
+            }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A hinged lid closes over a deep storage box. The frame is reinforced at the corners, and there is a line of damp along the edge where the lid meets it."
             }
           ]
         }
@@ -31846,6 +32143,15 @@
             {
               "Key": "Pick",
               "Value": ""
+            }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Flat against the stone with a sword already drawn, holding their breath. They picked this spot because someone would come past it."
             }
           ]
         }
@@ -32459,6 +32765,15 @@
             {
               "Key": "Pick",
               "Value": ""
+            }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Stained to the elbow, lips moving. Where they have crouched there are marks on the ground that were not there before. They would rather you walked than fought."
             }
           ]
         }
@@ -37859,6 +38174,12 @@
         {
           "Name": "Level",
           "Value": 3
+        },
+        {
+          "Name": "ColdResistance",
+          "Value": -50,
+          "Min": -100,
+          "Max": 200
         }
       ],
       "Props": [
@@ -38630,6 +38951,12 @@
         {
           "Name": "Level",
           "Value": 1
+        },
+        {
+          "Name": "ElectricResistance",
+          "Value": -50,
+          "Min": -100,
+          "Max": 200
         }
       ],
       "Tags": [
@@ -38684,6 +39011,12 @@
         {
           "Name": "Level",
           "Value": 3
+        },
+        {
+          "Name": "ElectricResistance",
+          "Value": -50,
+          "Min": -100,
+          "Max": 200
         }
       ],
       "Props": [
@@ -38743,6 +39076,12 @@
         {
           "Name": "Level",
           "Value": 4
+        },
+        {
+          "Name": "ElectricResistance",
+          "Value": -50,
+          "Min": -100,
+          "Max": 200
         }
       ],
       "Props": [
@@ -39910,6 +40249,12 @@
         {
           "Name": "Level",
           "Value": 4
+        },
+        {
+          "Name": "ColdResistance",
+          "Value": -50,
+          "Min": -100,
+          "Max": 200
         }
       ],
       "Props": [ { "Key": "Anatomy", "Value": "Simple" } ],
@@ -39950,6 +40295,12 @@
         {
           "Name": "Level",
           "Value": 4
+        },
+        {
+          "Name": "ColdResistance",
+          "Value": -50,
+          "Min": -100,
+          "Max": 200
         }
       ],
       "Props": [ { "Key": "Anatomy", "Value": "Simple" } ],
@@ -39989,6 +40340,12 @@
         {
           "Name": "Level",
           "Value": 1
+        },
+        {
+          "Name": "ElectricResistance",
+          "Value": -50,
+          "Min": -100,
+          "Max": 200
         }
       ],
       "Tags": [
@@ -40027,6 +40384,12 @@
         {
           "Name": "Level",
           "Value": 1
+        },
+        {
+          "Name": "ElectricResistance",
+          "Value": -50,
+          "Min": -100,
+          "Max": 200
         }
       ],
       "Tags": [
@@ -40066,6 +40429,12 @@
         {
           "Name": "Level",
           "Value": 2
+        },
+        {
+          "Name": "ColdResistance",
+          "Value": -50,
+          "Min": -100,
+          "Max": 200
         }
       ],
       "Tags": [
@@ -40518,6 +40887,12 @@
         {
           "Name": "Level",
           "Value": 4
+        },
+        {
+          "Name": "HeatResistance",
+          "Value": -50,
+          "Min": -100,
+          "Max": 200
         }
       ],
       "Props": [
@@ -40705,6 +41080,12 @@
         {
           "Name": "Level",
           "Value": 1
+        },
+        {
+          "Name": "ElectricResistance",
+          "Value": -50,
+          "Min": -100,
+          "Max": 200
         }
       ],
       "Props": [ { "Key": "Anatomy", "Value": "Frog" } ],
@@ -40741,6 +41122,12 @@
         {
           "Name": "Level",
           "Value": 2
+        },
+        {
+          "Name": "ColdResistance",
+          "Value": -50,
+          "Min": -100,
+          "Max": 200
         }
       ],
       "Props": [ { "Key": "Anatomy", "Value": "Quadruped" } ],
@@ -41149,6 +41536,12 @@
         {
           "Name": "Level",
           "Value": 10
+        },
+        {
+          "Name": "ColdResistance",
+          "Value": -50,
+          "Min": -100,
+          "Max": 200
         }
       ],
       "Props": [
@@ -41540,6 +41933,12 @@
         {
           "Name": "Level",
           "Value": 13
+        },
+        {
+          "Name": "HeatResistance",
+          "Value": -50,
+          "Min": -100,
+          "Max": 200
         }
       ],
       "Props": [
@@ -41677,6 +42076,12 @@
         {
           "Name": "Level",
           "Value": 12
+        },
+        {
+          "Name": "HeatResistance",
+          "Value": -50,
+          "Min": -100,
+          "Max": 200
         }
       ],
       "Props": [
@@ -41809,6 +42214,12 @@
         {
           "Name": "Level",
           "Value": 2
+        },
+        {
+          "Name": "ColdResistance",
+          "Value": -50,
+          "Min": -100,
+          "Max": 200
         }
       ],
       "Props": [
@@ -41860,6 +42271,12 @@
         {
           "Name": "Level",
           "Value": 2
+        },
+        {
+          "Name": "ElectricResistance",
+          "Value": -50,
+          "Min": -100,
+          "Max": 200
         }
       ],
       "Props": [ { "Key": "Anatomy", "Value": "Frog" } ],
@@ -50518,6 +50935,12 @@
         {
           "Name": "Level",
           "Value": 3
+        },
+        {
+          "Name": "HeatResistance",
+          "Value": -50,
+          "Min": -100,
+          "Max": 200
         }
       ],
       "Props": [

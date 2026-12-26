@@ -38,23 +38,29 @@ namespace CavesOfOoo.Skills
         public static int ApplySpellDamage(Entity target, int baseDamage,
             string elementAttribute, Entity attacker, Zone zone, params string[] additionalAttributes)
             => ApplyDirectDamage(target, baseDamage, elementAttribute, attacker, zone,
-                elementAttribute, additionalAttributes);
+                elementAttribute, additionalAttributes, out _);
+
+        /// <summary>The same for a spell that writes its own line, which it hands to <paramref name="felt"/> to tell (<see cref="Damage.Felt"/>).</summary>
+        internal static int ApplySpellDamage(Entity target, int baseDamage,
+            string elementAttribute, Entity attacker, Zone zone, out ElementAside felt)
+            => ApplyDirectDamage(target, baseDamage, elementAttribute, attacker, zone, elementAttribute, null, out felt, ownLine: true);
 
         /// <summary>Rites have a resonance school distinct from their damage
         /// attributes. Preserve their exact typing while applying the same bonuses.</summary>
         public static int ApplySpellDamageWithAttributes(Entity target, int baseDamage,
             string modifierElement, Entity attacker, Zone zone, string[] damageAttributes)
-            => ApplySpellDamageWithAttributes(target, baseDamage, modifierElement, attacker, zone, damageAttributes, default);
+            => ApplyDirectDamage(target, baseDamage, modifierElement, attacker, zone, null, damageAttributes, out _);
 
         internal static int ApplySpellDamageWithAttributes(Entity target, int baseDamage,
-            string modifierElement, Entity attacker, Zone zone, string[] damageAttributes, CombatSystem.DamageLossText lossText)
+            string modifierElement, Entity attacker, Zone zone, string[] damageAttributes, CombatSystem.DamageLossText lossText, out ElementAside felt)
             => ApplyDirectDamage(target, baseDamage, modifierElement, attacker, zone,
-                null, damageAttributes, lossText);
+                null, damageAttributes, out felt, lossText, ownLine: !lossText.Speaks);
 
         private static int ApplyDirectDamage(Entity target, int baseDamage,
             string modifierElement, Entity attacker, Zone zone,
-            string primaryAttribute, string[] additionalAttributes, CombatSystem.DamageLossText lossText = default)
+            string primaryAttribute, string[] additionalAttributes, out ElementAside felt, CombatSystem.DamageLossText lossText = default, bool ownLine = false)
         {
+            felt = default;
             if (target == null || baseDamage <= 0) return 0;
 
             // An attempted direct hit spends a charge even at full resistance;
@@ -82,7 +88,7 @@ namespace CavesOfOoo.Skills
             // The element string here is what AddAttribute consumes —
             // "Fire" maps to the Heat flag, "Cold" maps to Cold flag, etc.
             // (see DamageAttributeFlags aliases in Damage.cs:22-28).
-            var dmg = new Damage(finalDamage);
+            var dmg = new Damage(finalDamage) { HasOwnLine = ownLine };
             dmg.AddAttribute("Spell");
             if (!string.IsNullOrEmpty(primaryAttribute)) dmg.AddAttribute(primaryAttribute);
             if (additionalAttributes != null)
@@ -94,6 +100,7 @@ namespace CavesOfOoo.Skills
             // bolt aimed at a hedgerow did nothing at all. Structural HP is
             // a separate pool with a separate death path.
             int landed = DestructionSystem.RouteDamage(target, dmg, attacker, zone, narrateStrike: true, lossText: lossText);
+            felt = dmg.Felt;
             if (landed > 0 && _cast != null && _cast.Actor == attacker)
                 _cast.RecordDirectTarget(target, zone);
             return landed;
