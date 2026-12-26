@@ -106,6 +106,9 @@ namespace CavesOfOoo.Core
             return $"leader={Leader.BlueprintName} age={Age}/{MaxAgeBeforeGiveUp}";
         }
 
+        public override string Doing(Zone zone) => Leader == null ? null
+            : CompanionOrders.IsStaying(ParentEntity) ? "Staying put, as asked." : "Following " + Seen(Leader, zone) + ".";
+
         public override bool Finished()
         {
             if (Leader == null) return true;

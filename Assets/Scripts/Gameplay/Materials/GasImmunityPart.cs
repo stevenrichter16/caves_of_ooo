@@ -50,6 +50,8 @@ namespace CavesOfOoo.Core
                 if (Diag.IsChannelEnabled("gas"))
                     Diag.Record("gas", "ImmunityVeto", ParentEntity, null,
                         new { immuneTo = GasType });
+                // S55: a cloud that does nothing to the one standing in it is worth noticing.
+                CreatureLessons.LearnHabit(ParentEntity, ParentEntity?.SpatialZone, CreatureLessons.Breathes + (GasRegistry.Get(GasType)?.DisplayName ?? GasType).ToLowerInvariant())?.Tell();
                 return false; // veto: target is immune
             }
             return true;

@@ -45,6 +45,8 @@ namespace CavesOfOoo.Core
 
         public override string GetDetails() => $"to=({SafeX},{SafeY}) age={Age}/{MaxTurns}";
 
+        public override string Doing(Zone zone) => "Hurt, and running for safety.";
+
         public override void TakeAction()
         {
             var pos = CurrentZone.GetEntityPosition(ParentEntity);

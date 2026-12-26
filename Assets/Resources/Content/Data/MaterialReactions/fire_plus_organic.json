@@ -3,6 +3,8 @@
     {
       "ID": "fire_plus_organic",
       "Priority": 40,
+      "Lesson": "dry-feeds-fire",
+      "LessonText": "Dry wood, leaf and hide feed a fire. It burns hotter the longer it has them.",
       "Conditions": {
         "SourceState": "Burning",
         "TargetMaterialTag": "Organic",

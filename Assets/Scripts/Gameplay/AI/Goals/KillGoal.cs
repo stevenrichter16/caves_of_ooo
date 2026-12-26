@@ -217,6 +217,8 @@ namespace CavesOfOoo.Core
             Think("search ended: " + reason);
         }
 
+        public override string Doing(Zone zone) => Abandoned || Target == null ? null : (Searching ? "Looking for " : "After ") + Seen(Target, zone) + ".";
+
         // The hunter and the traveler can perceive different things. A visible
         // edge of a large creature counts even when its anchor is behind cover.
         private bool Witnessed(Entity actor)

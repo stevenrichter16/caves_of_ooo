@@ -271,13 +271,13 @@ namespace CavesOfOoo.Core
                     MessageLog.Add(name + "'s skin breaks out in fungal patches.");
                     break;
                 case InfectionStage.Blooming:
-                    MessageLog.Add(name + " sprouts visible fungal growths.");
+                    MessageLog.Add(name + (target.HasTag("Player") ? " sprout" : " sprouts") + " visible fungal growths, and they shed spores.");
                     break;
                 case InfectionStage.Terminal:
                     MessageLog.Add(name + " is consumed by the fungal infection!");
                     break;
                 case InfectionStage.Expired:
-                    MessageLog.Add(name + " has run its course with the fungus.");
+                    MessageLog.Add("The fungus on " + (target.HasTag("Player") ? "you" : name) + " has run its course.");
                     break;
             }
         }

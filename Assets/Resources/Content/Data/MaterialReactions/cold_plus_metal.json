@@ -3,6 +3,8 @@
     {
       "ID": "cold_plus_metal",
       "Priority": 45,
+      "Lesson": "cold-cracks-metal",
+      "LessonText": "Frozen metal turns brittle, and cracks where it lies.",
       "Conditions": {
         "SourceState": "Frozen",
         "TargetMaterialTag": "Metal",

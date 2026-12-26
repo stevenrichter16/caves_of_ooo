@@ -3,6 +3,8 @@
     {
       "ID": "fire_plus_bone",
       "Priority": 32,
+      "Lesson": "fire-splits-bone",
+      "LessonText": "Bone splits in a fire, once the fire is hot enough.",
       "Conditions": {
         "SourceState": "Burning",
         "TargetMaterialTag": "Bone",

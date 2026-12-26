@@ -338,6 +338,8 @@ namespace CavesOfOoo.Core
             string subjectDetail = BuildPrimaryDetail(player, primary);
             if (!string.IsNullOrEmpty(subjectDetail))
                 details.Add(subjectDetail);
+            // Not a warning, so it comes after the vitals.
+            if (string.IsNullOrEmpty(intent) && ActivityReadout.Line(primary, zone) is string activity) details.Add(activity);
             string road = RoadReadout.Inspect(player, primary, cell);
             if (road != null) details.Add(road);
 

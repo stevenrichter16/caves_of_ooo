@@ -12,6 +12,13 @@ namespace CavesOfOoo.Core
     {
         public string ID;
         public int Priority;
+        /// <summary>What a watcher learns the first time they see this happen (<see cref="WorldLessons"/>), and its
+        /// key. Reactions sharing a key are one lesson. Empty: nothing to see (S55).</summary>
+        public string Lesson = "";
+        public string LessonText = "";
+        /// <summary>Said every time it happens in sight, {0} being the thing it happened to. For outcomes that
+        /// replace the thing, which would otherwise just vanish.</summary>
+        public string Told = "";
         public ReactionConditions Conditions;
         public List<ReactionEffect> Effects;
     }

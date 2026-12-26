@@ -3,6 +3,8 @@
     {
       "ID": "fire_plus_fungal",
       "Priority": 34,
+      "Lesson": "fungus-spreads-fire",
+      "LessonText": "Fire jumps from one dry fungus to the next.",
       "Conditions": {
         "SourceState": "Burning",
         "TargetMaterialTag": "Fungal",

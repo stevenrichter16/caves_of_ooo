@@ -65,6 +65,8 @@ namespace CavesOfOoo.Core
             if (shookOff) Willpower.Show(ParentEntity);
         }
 
+        public override string Doing(Zone zone) => "Not looking for a fight.";
+
         public override void TakeAction()
         {
             if (ParentBrain != null)

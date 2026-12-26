@@ -6,7 +6,7 @@ namespace CavesOfOoo.Core
     /// and shows an announcement modal. The grimoire is NOT consumed on use.
     /// Blueprint params: KnowledgeProperty, LearnMessage, AlreadyKnownMessage.
     /// </summary>
-    public class GrimoirePart : Part
+    public class GrimoirePart : Part, IDescribeState
     {
         public override string Name => "Grimoire";
 
@@ -32,6 +32,36 @@ namespace CavesOfOoo.Core
 
         /// <summary>Message shown if the reader already has this knowledge.</summary>
         public string AlreadyKnownMessage = "You already know this.";
+
+        public ReaderScope Scope => ReaderScope.Both;
+        public int Order => 20;
+
+        /// <summary>S56: which power the pages hold, whether the reader has it already, and what it
+        /// does. A shop shows the same, so it can be judged before it is paid for. The words are the power's own, so a book cannot promise something else.</summary>
+        public string DescribeState(DescribeContext context)
+        {
+            // A shop and an opened box look at a thing without saying who is looking.
+            var reader = context?.Viewer ?? CavesOfOoo.Storylets.StoryletPart.LocalPlayer;
+            if (string.IsNullOrEmpty(SkillClassName))
+                return !string.IsNullOrEmpty(KnowledgeProperty) && reader?.Properties.ContainsKey(KnowledgeProperty) == true
+                    ? "You already know what it teaches." : null;
+            if (!CavesOfOoo.Skills.SkillRegistry.TryGetPowerByClass(SkillClassName, out var power) || string.IsNullOrWhiteSpace(power.Name)) return null;
+            string taught = reader?.GetPart<CavesOfOoo.Skills.SkillsPart>()?.HasSkill(SkillClassName) == true
+                ? "Teaches " + power.Name + ", which you already know." : "Teaches " + power.Name + ".";
+            // A book that already explains itself is not made to say it twice.
+            if (string.IsNullOrWhiteSpace(power.Description)
+                || ParentEntity?.GetPart<ExaminablePart>()?.Description?.Contains(power.Name) == true) return taught;
+            return taught + "\n" + WithoutBookSentence(power.Description);
+        }
+
+        // The skill list adds which book teaches a power. In the book itself that is noise.
+        static string WithoutBookSentence(string text)
+        {
+            int from = text.IndexOf(" Also taught by ", System.StringComparison.Ordinal);
+            if (from < 0) return text;
+            int end = text.IndexOf('.', from);
+            return end < 0 ? text : text.Remove(from, end - from + 1);
+        }
 
         internal static bool IsBlankCopy(Entity item) =>
             item.BlueprintName == "GrimoireCopy" && item.GetPart<GrimoirePart>() is GrimoirePart book

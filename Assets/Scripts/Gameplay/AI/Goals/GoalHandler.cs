@@ -75,6 +75,28 @@ namespace CavesOfOoo.Core
         protected Random Rng => ParentBrain?.Rng ?? _fallbackRng ?? (_fallbackRng = new Random());
         private static Random _fallbackRng;
 
+        // --- What somebody watching can tell ---
+
+        /// <summary>S57: what this has its owner doing, as anybody watching could tell, for Look and Examine.
+        /// Null leaves the word to the goal beneath it; an empty answer says there is nothing to see. Read-only.</summary>
+        public virtual string Doing(Zone zone) => null;
+
+        /// <summary>How the watcher would name it: "you", "the dog", "Isk", or "something" when it is out of sight.</summary>
+        protected static string Seen(Entity what, Zone zone)
+        {
+            if (what?.HasTag("Player") == true) return "you";
+            string name = what?.GetDisplayName(); var cell = what == null ? null : zone?.GetEntityCell(what);
+            if (string.IsNullOrEmpty(name) || cell == null || !cell.IsVisible) return "something";
+            return char.IsLower(name[0]) ? "the " + name : name;
+        }
+
+        /// <summary>The same for something it carries, which is where the watcher is already looking.</summary>
+        protected static string Held(Entity what)
+        {
+            string name = what?.GetDisplayName();
+            return string.IsNullOrEmpty(name) ? "something" : char.IsLower(name[0]) ? "the " + name : name;
+        }
+
         // --- Debug ---
 
         /// <summary>

@@ -53,6 +53,9 @@ namespace CavesOfOoo.Core
             WakeRequested = true;
         }
 
+        // Something lying in wait gives nothing away.
+        public override string Doing(Zone zone) => "";
+
         public override void TakeAction()
         {
             if (ParentEntity == null || CurrentZone == null) { Pop(); return; }

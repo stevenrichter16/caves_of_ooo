@@ -3,6 +3,8 @@
     {
       "ID": "cold_plus_crystal",
       "Priority": 46,
+      "Lesson": "cold-cracks-crystal",
+      "LessonText": "Frozen glass and crystal splits on its own.",
       "Conditions": {
         "SourceState": "Frozen",
         "TargetMaterialTag": "Crystal",

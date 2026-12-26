@@ -58,6 +58,8 @@ namespace CavesOfOoo.Core
 
         public static bool IsInitialized => _initialized;
         public static int ReactionCount => _reactions.Count;
+        /// <summary>Every loaded rule, highest priority first. Read-only.</summary>
+        public static IReadOnlyList<MaterialReactionBlueprint> All => _reactions;
 
         /// <summary>
         /// Evaluate all matching reactions for an entity. When called from
@@ -88,7 +90,13 @@ namespace CavesOfOoo.Core
                 // exists in the zone and subsequent reactions would operate on a
                 // dangling reference.
                 var activeFlame = burning?.Spent == true ? null : burning;
-                if (ApplyEffects(reaction.Effects, entity, zone, activeFlame))
+                // Read before the effects: a reaction can remove what it happens to.
+                var at = zone?.GetEntityPosition(entity) ?? (-1, -1);
+                string told = !string.IsNullOrEmpty(reaction.Told) && MessageLog.CanObserve(entity) ? string.Format(reaction.Told, entity.GetDisplayName()) : null;
+                bool replaced = ApplyEffects(reaction.Effects, entity, zone, activeFlame);
+                if (replaced && told != null) MessageLog.Add(told);
+                WorldLessons.Witness(zone, at.Item1, at.Item2, reaction);
+                if (replaced)
                     return;
             }
         }

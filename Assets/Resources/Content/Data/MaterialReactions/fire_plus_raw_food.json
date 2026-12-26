@@ -3,6 +3,9 @@
     {
       "ID": "fire_plus_raw_food",
       "Priority": 29,
+      "Lesson": "raw-cooks",
+      "LessonText": "Raw food left in strong heat cooks where it lies.",
+      "Told": "The {0} cooks through in the heat.",
       "Conditions": {
         "TargetMaterialTag": "Raw",
         "MinTemperature": 150,

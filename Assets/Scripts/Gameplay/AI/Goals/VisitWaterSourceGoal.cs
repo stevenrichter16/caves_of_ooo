@@ -32,6 +32,8 @@ namespace CavesOfOoo.Core
 
         public override string GetDetails() => Source == null ? null : "source=" + Source.GetDisplayName();
 
+        public override string Doing(Zone zone) => Source == null ? null : "Going to " + Seen(Source, zone) + ".";
+
         public override void TakeAction()
         {
             if (Finished())

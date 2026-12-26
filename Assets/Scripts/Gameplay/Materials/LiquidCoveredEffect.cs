@@ -366,8 +366,8 @@ namespace CavesOfOoo.Core
             int gained = after - before;
             hp.BaseValue = after;
             int recovered = hp.Value - visibleBefore;
-            if (recovered > 0 && MessageLog.CanObserve(target))
-                MessageLog.Add($"{target.GetDisplayName()} recovers {recovered} HP from {LiquidName}.");
+            if (recovered > 0)
+                Tell(target, def, $"{target.GetDisplayName()} recovers {recovered} HP from {LiquidName}.");
             Diag.Record("liquid", "HealTick", actor: target, target: null,
                 payload: new { liquidId = LiquidId, requested = heal, gained,
                                hpBefore = before, hpAfter = after });
@@ -424,6 +424,7 @@ namespace CavesOfOoo.Core
                     damage.Amount = 0;
                     Diag.Record("liquid", "ElementImmunity", target, null,
                         new { liquidId = LiquidId, element = def.ImmuneElement });
+                    Tell(target, def, "The " + LiquidName + " on " + Whom(target) + " takes all of it, and nothing gets through.");
                     return; // hit fully consumed; no further branches
                 }
             }
@@ -448,6 +449,7 @@ namespace CavesOfOoo.Core
                         new { liquidId = LiquidId,
                               wouldHaveDealt,
                               hpAtPrevention = hp });
+                    Tell(target, def, "That blow would have killed " + Whom(target) + ". The " + LiquidName + " does not let it through.");
                     return; // hit fully consumed
                 }
             }
@@ -476,6 +478,7 @@ namespace CavesOfOoo.Core
                     Diag.Record("liquid", "DeathAnchored", target, null,
                         new { liquidId = LiquidId, restoredTo = restored,
                               percent = def.DeathAnchorPercent });
+                    Tell(target, def, "That blow would have killed " + Whom(target) + ". The " + LiquidName + " undoes it, and is spent.");
                     return; // skip the element branches — the hit is consumed
                 }
             }
@@ -560,6 +563,8 @@ namespace CavesOfOoo.Core
                     reflectedAmount = reflect,
                     percent = def.ReflectPercent
                 });
+            string returned = "The " + LiquidName + " on " + Whom(target) + " throws " + reflect + " damage back at " + Whom(source) + ".";
+            Tell(target, def, returned);
             CombatSystem.ApplyDamage(source, reflectDmg, source: null,
                 SettlementRuntime.ActiveZone);
         }
@@ -604,7 +609,18 @@ namespace CavesOfOoo.Core
                     toX = nx, toY = ny,
                     moved
                 });
+            if (moved) Tell(target, def, "The blow sends " + Whom(target) + " sliding on " + LiquidName + ".");
         }
+
+        /// <summary>S54: these liquids act without a hand being laid on anyone, so what they did is said
+        /// aloud to whoever can see it, and the journal keeps it.</summary>
+        private static void Tell(Entity target, LiquidDefinition def, string line)
+        {
+            if (!MessageLog.CanObserve(target)) return;
+            MessageLog.Add(line);
+            WorldLessons.WitnessLiquid(target, def);
+        }
+        private static string Whom(Entity who) => who.HasTag("Player") ? "you" : who.GetDisplayName();
 
         private static int SignOf(int n) => n > 0 ? 1 : (n < 0 ? -1 : 0);
 
@@ -843,6 +859,7 @@ namespace CavesOfOoo.Core
                     snapshot = RewindSnapshotHp,
                     gained = restored - before
                 });
+            Tell(target, def, "The " + LiquidName + " has wound back the turn: " + Whom(target) + (target.HasTag("Player") ? " recover " : " recovers ") + (restored - before) + " HP.");
         }
     }
 }

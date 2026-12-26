@@ -297,7 +297,8 @@ namespace CavesOfOoo.Rendering
                 if (def.Sticky) facts.Add("sticky on contact");
                 foreach (var mod in (def.StatModifiers ?? new List<LiquidStatMod>()).Concat(def.ResistanceModifiers ?? new List<LiquidStatMod>()))
                     if (mod.Delta != 0) facts.Add(mod.Stat + " " + Signed(mod.Delta) + " while coated");
-                if (!string.IsNullOrEmpty(def.ImmuneElement)) facts.Add("blocks " + def.ImmuneElement + " damage while coated");
+                int own = facts.Count; LiquidWords.AppendStrange(def, facts);
+                for (int i = own; i < facts.Count; i++) facts[i] += " while coated";
                 if (facts.Count > 0) lines.Add((def.DisplayName ?? def.Id) + ": " + string.Join("; ", facts) + ".");
                 if (ground != null && MaterialFieldActions.CanWickGround(viewer, zone, cell, layer.Id))
                     lines.Add("Wick this thin " + TileStateCatalog.DisplayName(layer.Id) + " film with one prismreed pith from the ground actions.");

@@ -3,6 +3,9 @@
     {
       "ID": "fire_plus_ice",
       "Priority": 48,
+      "Lesson": "fire-melts-ice",
+      "LessonText": "Fire melts a thing of ice down to water, even one that walks.",
+      "Told": "The {0} melts away to water.",
       "Conditions": {
         "SourceState": "Burning",
         "TargetMaterialTag": "Ice",

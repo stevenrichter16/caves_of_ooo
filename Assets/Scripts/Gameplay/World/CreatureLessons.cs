@@ -80,8 +80,11 @@ namespace CavesOfOoo.Core
             "sound" => "hunts by sound",
             "windup" => "draws back before it strikes",
             Willpower.Habit => "soon shakes off whatever clouds its mind",
-            _ => null
+            _ => habit != null && habit.StartsWith(Breathes, StringComparison.Ordinal) && habit.Length > Breathes.Length ? habit + " and takes no harm" : null
         };
+
+        /// <summary>Start of the habit of a kind some gas cannot touch; the gas's own name follows (S55).</summary>
+        internal const string Breathes = "breathes ";
 
         /// <summary>Resistances that read the same to the player.</summary>
         static int Grade(int percent) => percent < 0 ? -1 : percent == 0 ? 0 : percent < 50 ? 1 : percent < 100 ? 2 : 3;

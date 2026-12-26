@@ -80,6 +80,9 @@ namespace CavesOfOoo.Core
             return $"phase={phase} | fetchTries={GoToCorpseTries}/{MaxMoveTries} | haulTries={GoToContainerTries}/{MaxMoveTries}";
         }
 
+        public override string Doing(Zone zone) => _done || Corpse == null ? null
+            : ParentEntity?.GetPart<InventoryPart>()?.Contains(Corpse) == true ? "Carrying " + Held(Corpse) + " to " + Seen(Container, zone) + "." : "Going to collect " + Seen(Corpse, zone) + ".";
+
         public override void TakeAction()
         {
             // --- Validation ---

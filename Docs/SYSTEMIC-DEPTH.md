@@ -62,6 +62,10 @@ forced event. Text describes properties and results. It never names a solution.
 | S51 | Fire was only a weapon: every animal walked straight up to it. A light in the dark had no drawback | Animals stay two cells clear of an open flame until they are hurt or cornered, and after a while they give up and go. In the dark, a light shows whoever holds it to people up to six cells farther off | `FireShy`, `SeenByLight`, `SlinkOffGoal`, `KillGoal`, `BoredGoal`, `AIHelpers`, `StairTravel`, `CreatureLessons`, `CombatIntentReadout`, `Objects.json` |
 | S52 | The plainest enemies all did the same thing: walk up and hit | Each has one habit you can see, that the game remembers, and that you can use. Bears and hounds stop for meat, scavengers run off with what you drop, snakes and spiders wait for you to come close, sentries keep to their ground, a stalker moves only when you do. Most hold until you hurt the creature | `HabitPart`, `DrawnToPart`, `BidesPart`, `KeepsPostPart`, `FlitsPart`, `BluffsPart`, `KillGoal`, `BloomGoal`, `CommittedMeleePart`, `CreatureLessons`, `CombatIntentReadout`, `Objects.json` |
 | S53 | Intelligence and Willpower were sold on the skills screen and did nothing | Willpower gives every ability back sooner, and shortens confusion, sleep and a spell's calm, for enemies as well as you. Intelligence earns extra skill points and more experience from what you work out. The first time you work something out now pays experience, for everyone | `Willpower`, `Learning`, `LevelingSystem`, `AttributeAdvancement`, `SkillsPart`, `ThrowingRules`, `StatusEffectsPart`, `NoFightGoal`, `CreatureLessons`, `WorldLessons`, `BrewingService`, `SkillBrowserModel`, `Objects.json` |
+| S54 | Strange liquids (memory bath, mirror mucilage, convalescence spring and others) saved lives, threw blows back and healed without a word | When one does something you can see, the log says what, and the game remembers it for you. Wearing one, or reading its flask, says what it does. The pools have descriptions | `LiquidWords`, `LiquidCoveredEffect`, `EffectDescriber`, `WorldLessons`, `InventoryDecisionDetails`, `Objects.json` |
+| S55 | Food cooked by a burning bush, ice melted, metal froze brittle, and only the result changed | Seven quiet reactions between materials now teach a line the first time you see them. Food that cooks and ice that melts say so each time. So does an animal that breathes poison and takes no harm | `MaterialReactionBlueprint`, `MaterialReactionResolver`, `MaterialReactions/*.json`, `GasImmunityPart`, `CreatureLessons`, `FungalInfectionEffect` |
+| S56 | 27 books showed only a title, in the pack and in the shop | Each names the power it teaches, what that does, and whether you already have it | `GrimoirePart`, `Objects.json` |
+| S57 | Merchants, farmers, children, dogs, magpies and about thirty other kinds had no description, and nobody showed what they were busy with | Every creature has a description. Look and Examine say what one is doing: "After you.", "Looking for you.", "Bringing the torch back to you.", "Going to the well." | `GoalHandler.Doing`, `ActivityReadout`, `LookQueryService`, `ExaminablePart`, `ExamineDocumentBuilder`, `Objects.json` |
 
 ## Decisions worth knowing
 
@@ -201,6 +205,14 @@ forced event. Text describes properties and results. It never names a solution.
   spent on it make that 10, on top of the usual 17. Working something out pays what a fair fight pays: one creature of your level,
   or of the creature's level when that is lower, so easy lessons are not worth saving. A creature's own Intelligence does nothing.
   *Changed from the plan:* a calm used to end without a word, for everybody. It now says it wears off.
+- **S54–S57 add no rules.** The owner asked for what the game already does to be easier to notice, not for new mechanics. Every line reports something
+  that was already happening.
+- **S54.** The liquids' own data writes the words, so a new liquid explains itself. A lesson is learnt from seeing it work, not from owning the flask.
+- **S55.** `lightning_plus_conductor` and `cold_plus_chitinous` stay silent on purpose. The first shows nothing and the second never runs: creatures are
+  skipped by the material pass and no object is chitinous.
+- **S56.** The words are the power's own from the skill list, so book and skill cannot disagree. A blank book claims nothing.
+- **S57.** Each goal words itself, so the line cannot describe something the creature is not doing. An ambusher lying in wait shows nothing. A target out of
+  sight is "something". The line comes after health in Look, because the panel is short.
 
 ## Idea, not built: gear that breaks but is easy to mend
 
@@ -258,6 +270,7 @@ The game code ran headlessly through `Tools/EditModeRunner` (real game rules, st
 | S51: the new class (56) with pursuit, goals, companions, ambush, bestiary, territory, meat bait, Look, Examine, saves, stairs, rest and camp tools | About 1,470 run. Three fail, all known before (two `SavedPartContractTests`, one `SpreadCookingPipelineTests`). Seven `DensityPhase1AdversarialTests` need diagnostics switched on and pass with that. Five rules removed on purpose were each caught |
 | S52: the new class (92) with pursuit, companions, ambush, bestiary, bloom, raiders, supplies, thrown goods, corpses, venom, hunting by sound, wind-up attacks, Look, saves, and the torch and light classes S51 should have run | About 1,650 run. 56 fail, and the same 56 fail on the version before: map seeds that come out differently in this runner, and two known `SavedPartContractTests`. Eight rules broken on purpose made exactly their own ten cases fail |
 | S53: the new class (61) with levels, kills, lessons, habits, brewing, gas, status effects, practice, throwing, skills, calm, companions, bestiary, Look, equipment text and saves | About 2,080 run. Three fail, all known before (two `SavedPartContractTests`, one `FellingSiteAdversarialTests`). The skills screen was compiled and its own tests run for the first time. Fifteen rules broken on purpose were each caught |
+| S54–S57: four new classes (75 cases) with liquids, lessons, reactions, gas, food, Look, Examine, books, consignment, AI goals, Tally, art and saves | About 2,200 run. The failures also fail on the pushed version: one `SpreadCookingPipelineTests`, two `SavedPartContractTests`, two `SillCourtPopulationTests`, two `DensityPopulationTests`, one `StillleafArchiveTests`. With the old files put back, 42 of the new cases fail. Fourteen rules broken on purpose were each caught |
 | Weapon and armor modifications, run on every weapon and armor item in the game | All eight apply or refuse with a reason. For the five that change numbers, the preview matched the result on the three items compared. The three mineral edges show no numbers, and their combat effect was checked by reading only |
 | Four fixes removed on purpose (S8, S9 twice, S13) | Each caught by its own test |
 
@@ -323,6 +336,14 @@ screen and have not been run. No one has played these changes.
 - 🔵 S53: an echo of a superseded world (`PalimpsestEcho`) already had a strong will, so its Ice Lance now comes back in 4 turns instead of 8.
 - 🔵 S53: the first two levels come about a quarter sooner for someone who looks closely. After that the reward is small. Judge it in play.
 - ⚪ S53: the domestic rabbit had no level, which two `CreatureLevelTests` had been reporting on `main`. It has one now and still pays nothing.
+- 🟡 Fixed: "sprout visible fungal growths, and they shed spores" was the first notice that a fungal infection spreads. It used to read as broken grammar.
+- 🟡 Fixed: the first draft said an iron key was cut for one lock. One iron key opens any iron lock, and the description now hints at that.
+- 🟡 Fixed: a calmed animal would still have been shown as "After you."
+- 🔵 S55: a lit campfire does not cook food lying beside it. A burning bush does. The line says "strong heat" and no text points at campfires.
+- 🔵 S55 found and left alone: an ice creature that burns becomes a puddle without counting as a kill, so it pays nothing.
+- 🔵 S57: "After you." also tells a hidden player whether they have been noticed. That was only in the debug view before.
+- ⚪ S57: the stalagmite keeps no description, because a blank obstacle already explains that it blocks the way.
+- 🧪 S54–S57: `ExamineDocumentTests` used the hollow stump as its example of something with no words. It has words now, so that case was removed.
 - 🔵 Hides come only from creatures that left nothing before; bears still give meat.
 - 🧪 Run `JournalLessonsTests` and `GameAuditCraftingFlowTests` in Unity before merging. `RitePreviewTests`,
   `CryomancyRimeGripTests` and `LocalPorterOrderTests` have since been run here and pass.

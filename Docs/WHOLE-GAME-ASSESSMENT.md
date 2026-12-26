@@ -50,6 +50,7 @@ theories a sensible player would form are true. Three things stop that from bein
 - **Weather** waters crops but leaves no wet ground. This is deliberate and documented. I would revisit it. [source]
 - **Predator diversion** with food works once per predator, and little hints at it. [source]
 - **Crops ignore fire and frost,** the two forces a farmer would expect to fear. [source] *Fire is done, §S20.*
+- **Strange liquids, material reactions, books and what people are doing** worked and were invisible. [test] *Done, §S54–S57.*
 
 ## 6. Inconsistent or disconnected rules
 
@@ -74,7 +75,7 @@ Outside combat:
 
 ## 8. What I changed
 
-Fifty-three changes, described with their checks in [SYSTEMIC-DEPTH.md](SYSTEMIC-DEPTH.md):
+Fifty-seven changes, described with their checks in [SYSTEMIC-DEPTH.md](SYSTEMIC-DEPTH.md):
 
 - **Consistent rules:** bolts and blasts act on the ground they reach; fire dries a watered crop and burns a dry one; metal carries charge; burning bodies light oil; Rime Grip freezes brine and mire; awnings keep rain off crops; grit works on recorded routes.
 - **Honest results:** rites name what they spent and actually did; Kindle explains a failure; flooded beds say so; acid kills have a killer; Sill says when the rabbit was spared.
@@ -104,6 +105,10 @@ remembers it for you (S50). Animals keep clear of fire until they are hurt or co
 people from farther away (S51). The plainest enemies each have one habit to spot and use, such as a bear that stops for meat or a
 sentry that keeps to its own ground (S52). Intelligence and Willpower now do something: more skill points and more from what you
 work out, and shorter waits and a clearer head (S53).
+
+**Easier to notice, no new rules (December 2026).** The owner asked for existing but underseen mechanics to be brought into view. Strange
+liquids say what they just did (S54). Quiet reactions such as food cooking in a fire are told and remembered (S55). Books say what they
+teach before you buy or read them (S56). Every creature has a description, and Look says what it is busy with (S57).
 
 **Decided: not yet.** Gear does not break. A simple version is sketched in SYSTEMIC-DEPTH.md.
 

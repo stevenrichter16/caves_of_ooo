@@ -110,6 +110,8 @@ namespace CavesOfOoo.Core
         public override string GetDetails()
             => $"blueprint={RuneBlueprint} target=({TargetX},{TargetY}) tries={MoveTries}/{MaxMoveTries}";
 
+        public override string Doing(Zone zone) => "Picking a spot to draw a rune.";
+
         public override void TakeAction()
         {
             var zone = CurrentZone;

@@ -104,11 +104,12 @@ namespace CavesOfOoo.Core
                 // --- world / material afflictions (live-play finding:
                 //     "drenched" is LiquidCoveredEffect, not WetEffect) ---
                 case LiquidCoveredEffect lc:
-                    return "Drenched in "
-                        + (string.IsNullOrEmpty(lc.LiquidId) ? "liquid" : lc.LiquidId)
-                        + " (" + lc.Amount + ")."
-                        + (LiquidRegistry.IsInitialized && LiquidRegistry.Get(lc.LiquidId)?.Combustibility
-                            >= LiquidCoveredEffect.COMBUSTIBLE_AMPLIFY_THRESHOLD ? " Fire bites deeper while it lasts." : "");
+                {
+                    var liquid = LiquidRegistry.IsInitialized ? LiquidRegistry.Get(lc.LiquidId) : null;
+                    string named = liquid == null ? lc.LiquidId : lc.LiquidName;
+                    return "Drenched in " + (string.IsNullOrEmpty(named) ? "liquid" : named)
+                        + " (" + lc.Amount + ")." + LiquidWords.WhileWorn(liquid);
+                }
                 case CoatedInPlasmaEffect _:
                     return "Coated in plasma - heat and cold bite far deeper.";
                 case PoisonedByGasEffect pg:

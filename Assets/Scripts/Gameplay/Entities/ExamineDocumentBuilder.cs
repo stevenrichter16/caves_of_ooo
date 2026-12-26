@@ -120,7 +120,7 @@ namespace CavesOfOoo.Core
 
             // Public commitments, current effects and visible ground must precede long flavor.
             var state=new List<string>();
-            Add(state,CombatIntentReadout.ActorLine(owner,zone));
+            Add(state,CombatIntentReadout.ActorLine(owner,zone) ?? ActivityReadout.Line(owner,zone));
             if(inWorld)Add(state,CombatIntentReadout.ThreatLine(zone,cell));
             var effects=owner.GetPart<StatusEffectsPart>()?.GetAllEffects();
             if(effects!=null)for(int i=0;i<effects.Count;i++)

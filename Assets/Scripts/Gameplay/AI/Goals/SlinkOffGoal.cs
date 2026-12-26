@@ -14,6 +14,8 @@ namespace CavesOfOoo.Core
         public override bool Finished() => Age > Turns || FireShy.Hurt(ParentEntity);
         public override string GetDetails() => $"from=({FromX},{FromY}) | age={Age}/{Turns}";
 
+        public override string Doing(Zone zone) => "Drawing off.";
+
         public override void TakeAction()
         {
             ParentBrain.CurrentState = AIState.Wander; Think("losing interest");

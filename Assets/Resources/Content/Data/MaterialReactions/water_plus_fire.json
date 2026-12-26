@@ -3,6 +3,8 @@
     {
       "ID": "water_plus_fire",
       "Priority": 60,
+      "Lesson": "water-damps-fire",
+      "LessonText": "Water on something burning damps the flames, and goes up as steam.",
       "Conditions": {
         "SourceState": "Burning",
         "MinMoisture": 0.3

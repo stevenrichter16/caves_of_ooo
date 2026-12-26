@@ -3,6 +3,8 @@
     {
       "ID": "acid_plus_organic",
       "Priority": 35,
+      "Lesson": "acid-eats",
+      "LessonText": "Acid eats what once grew: wood, leaf, hide and flesh.",
       "Conditions": {
         "SourceState": "Acidic",
         "TargetMaterialTag": "Organic"

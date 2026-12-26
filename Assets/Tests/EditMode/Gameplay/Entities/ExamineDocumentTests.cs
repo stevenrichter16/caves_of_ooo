@@ -79,7 +79,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(blocked, quick.Contains(Obstruction), "Quick world reading");
         }
 
-        [TestCase("Stalagmite"), TestCase("HollowStump"), TestCase("BrokenCapacitor")]
+        [TestCase("Stalagmite"), TestCase("BrokenCapacitor")]
         [TestCase("CompassStoneNorth"), TestCase("CompassStoneEast")]
         [TestCase("CompassStoneSouth"), TestCase("CompassStoneWest")]
         public void ABlankObstacleExplainsTheBlockedStepWithoutChangingSavedText(string blueprint)

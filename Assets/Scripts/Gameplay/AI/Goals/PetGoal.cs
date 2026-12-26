@@ -43,6 +43,8 @@ namespace CavesOfOoo.Core
         public override bool CanFight() => false;
         public override bool Finished() => _phase == Phase.Done;
 
+        public override string Doing(Zone zone) => Target == null || _phase != Phase.Approach ? null : "Going over to see " + Seen(Target, zone) + ".";
+
         public override void TakeAction()
         {
             if (CurrentZone == null || ParentEntity == null) { Pop(); return; }

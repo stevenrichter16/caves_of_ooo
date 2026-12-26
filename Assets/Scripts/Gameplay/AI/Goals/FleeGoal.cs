@@ -52,6 +52,8 @@ namespace CavesOfOoo.Core
                 ? details + $" | unseen=({LastSeenX},{LastSeenY}) | actions={UnseenRemaining}" : details;
         }
 
+        public override string Doing(Zone zone) => Abandoned || FleeFrom == null ? null : "Running from " + Seen(FleeFrom, zone) + ".";
+
         public override void TakeAction()
         {
             // Brain checks age/health before incrementing age. Rechecking those

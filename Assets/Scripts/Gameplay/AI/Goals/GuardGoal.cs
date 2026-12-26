@@ -22,6 +22,8 @@ namespace CavesOfOoo.Core
 
         public override bool IsBusy() => false;
 
+        public override string Doing(Zone zone) => "Standing guard.";
+
         public override void TakeAction()
         {
             // Scan for hostiles

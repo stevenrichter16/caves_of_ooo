@@ -139,7 +139,16 @@
       "Parts": [
         { "Name": "Render", "Params": [{ "Key": "DisplayName", "Value": "fallen branch" },{ "Key": "RenderString", "Value": "_" },{ "Key": "ColorString", "Value": "&y" },{ "Key": "RenderLayer", "Value": "2" }] },
         { "Name": "Physics", "Params": [{ "Key": "Takeable", "Value": "false" },{ "Key": "Solid", "Value": "false" }] },
-        { "Name": "DryBranchStock", "Params": [{ "Key": "YieldBlueprint", "Value": "SalvagedTimber" },{ "Key": "ActionText", "Value": "cut one salvaged timber" }] }
+        { "Name": "DryBranchStock", "Params": [{ "Key": "YieldBlueprint", "Value": "SalvagedTimber" },{ "Key": "ActionText", "Value": "cut one salvaged timber" }] },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A long branch, down for a season or more. The bark has gone and the wood underneath is sound."
+            }
+          ]
+        }
       ],
       "Stats": [],
       "Tags": []
@@ -179,7 +188,16 @@
       "Parts": [
         { "Name": "Render", "Params": [{ "Key": "DisplayName", "Value": "settling pocket" },{ "Key": "RenderString", "Value": "~" },{ "Key": "ColorString", "Value": "&c" },{ "Key": "RenderLayer", "Value": "2" }] },
         { "Name": "Physics", "Params": [{ "Key": "Takeable", "Value": "false" },{ "Key": "Solid", "Value": "false" }] },
-        { "Name": "SillSettlingDeposit", "Params": [{ "Key": "YieldBlueprint", "Value": "SilverSand" },{ "Key": "ActionText", "Value": "gather exposed silver sand" }] }
+        { "Name": "SillSettlingDeposit", "Params": [{ "Key": "YieldBlueprint", "Value": "SilverSand" },{ "Key": "ActionText", "Value": "gather exposed silver sand" }] },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "The current slackens here and drops what it carries. A pale, fine sand has settled in the pocket."
+            }
+          ]
+        }
       ],
       "Stats": [],
       "Tags": []
@@ -190,7 +208,16 @@
       "Parts": [
         { "Name": "Render", "Params": [{ "Key": "DisplayName", "Value": "low clay seam" },{ "Key": "RenderString", "Value": "_" },{ "Key": "ColorString", "Value": "&r" },{ "Key": "RenderLayer", "Value": "2" }] },
         { "Name": "Physics", "Params": [{ "Key": "Takeable", "Value": "false" },{ "Key": "Solid", "Value": "false" }] },
-        { "Name": "RainSeamHarvest", "Params": [{ "Key": "YieldBlueprint", "Value": "RainClaySpoil" },{ "Key": "ActionText", "Value": "gather loose clay and grit" }] }
+        { "Name": "RainSeamHarvest", "Params": [{ "Key": "YieldBlueprint", "Value": "RainClaySpoil" },{ "Key": "ActionText", "Value": "gather loose clay and grit" }] },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Rain has cut back the bank here and left a lip of red clay standing out of it, soft enough to take a thumbprint."
+            }
+          ]
+        }
       ],
       "Stats": [],
       "Tags": []
@@ -201,7 +228,16 @@
       "Parts": [
         { "Name": "Render", "Params": [{ "Key": "DisplayName", "Value": "leaf litter" },{ "Key": "RenderString", "Value": "_" },{ "Key": "ColorString", "Value": "&y" },{ "Key": "RenderLayer", "Value": "2" }] },
         { "Name": "Physics", "Params": [{ "Key": "Takeable", "Value": "false" },{ "Key": "Solid", "Value": "false" }] },
-        { "Name": "RainSeamHarvest", "Params": [{ "Key": "YieldBlueprint", "Value": "SealbarkSlat" },{ "Key": "ActionText", "Value": "gather exposed sealbark" }] }
+        { "Name": "RainSeamHarvest", "Params": [{ "Key": "YieldBlueprint", "Value": "SealbarkSlat" },{ "Key": "ActionText", "Value": "gather exposed sealbark" }] },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Wet leaves the rain brought down. A few flat strips of bark lie among them, and the water beads on those."
+            }
+          ]
+        }
       ],
       "Stats": [],
       "Tags": []
@@ -1167,6 +1203,15 @@
             {
               "Key": "KeyId",
               "Value": "SecondCounterStore"
+            }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "An iron key with a scrap of counter cloth tied through the bow."
             }
           ]
         }
@@ -4305,6 +4350,15 @@
             {
               "Key": "HeatCapacity",
               "Value": "3.0"
+            }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Stone, laid close. The joints are older than the scratches on it."
             }
           ]
         }
@@ -11437,6 +11491,15 @@
               "Value": ""
             }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "The oldest face here. Someone has worn a smooth place on the shrine step, and it is about the size of the elder's foot."
+            }
+          ]
         }
       ],
       "Stats": [
@@ -13810,6 +13873,15 @@
               "Value": "35"
             }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Work-worn clothes, mended more often than washed. The villager nods to the people who pass and looks twice at strangers."
+            }
+          ]
         }
       ],
       "Stats": [
@@ -14695,6 +14767,15 @@
               "Value": "15"
             }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A long-tailed bird in black and white. It tilts its head at everything, and longest at whatever glints."
+            }
+          ]
         }
       ],
       "Stats": [
@@ -14830,6 +14911,15 @@
               "Value": "4"
             }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A rough-coated dog with one ear that will not stand up. It watches hands, and gets to its feet when something leaves one."
+            }
+          ]
         }
       ],
       "Stats": [
@@ -14954,6 +15044,15 @@
             {
               "Key": "Chance",
               "Value": "5"
+            }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Scabbed knees and pockets full of string. The child is looking around for somebody to play with."
             }
           ]
         }
@@ -15120,6 +15219,15 @@
               "Value": ""
             }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Goggles pushed up, a spring held in the teeth. There is a tray of parts at the tinker's elbow, all of them off something else."
+            }
+          ]
         }
       ],
       "Stats": [
@@ -15273,6 +15381,15 @@
               "Value": ""
             }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A coat that is mostly pockets, every one buttoned. The merchant looks at what you carry before looking at you."
+            }
+          ]
         }
       ],
       "Stats": [
@@ -15420,6 +15537,15 @@
             {
               "Key": "Pick",
               "Value": ""
+            }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Straps, buckles and a tally of what is out on loan. Each blade on the rack has a chalk mark and a gap beside it."
             }
           ]
         }
@@ -18336,6 +18462,15 @@
               "Value": "70"
             }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A pale stalk as thick as a wrist, open at the tip like a cup. It leans toward warm skin, and coins laid beside it have gone green."
+            }
+          ]
         }
       ],
       "Stats": [
@@ -18651,6 +18786,15 @@
               "Value": "100"
             }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A good coat with sugar-white piping and a ledger under one arm. The envoy smiles first and writes second."
+            }
+          ]
         }
       ],
       "Stats": [
@@ -18741,6 +18885,15 @@
           "Name": "GivesRep",
           "Params": [
             { "Key": "Value", "Value": "25" }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A clean collar, a stamped ledger and a strongbox within reach. The factor turns to your page before you have given a name."
+            }
           ]
         }
       ],
@@ -18881,6 +19034,15 @@
             {
               "Key": "Drams",
               "Value": "90"
+            }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Salt dust in the creases of a grey apron, and a string of blank labels at the belt. The curator looks you over the way one measures a shelf."
             }
           ]
         }
@@ -24112,6 +24274,15 @@
               "Value": "30"
             }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Someone old grown into the wall as far as the shoulder. Small white caps stand in rows along one arm, neat as an orchard."
+            }
+          ]
         }
       ],
       "Stats": [
@@ -24252,6 +24423,15 @@
               "Value": "30"
             }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A broad back and a porter's knees, furred over with grey. They look at the road dust on your boots and sigh."
+            }
+          ]
         }
       ],
       "Stats": [
@@ -24390,6 +24570,15 @@
             {
               "Key": "Drams",
               "Value": "30"
+            }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Someone sitting on a flat stone, with threads of white running from their heels into the floor. There is room left on the stone beside them."
             }
           ]
         }
@@ -24536,6 +24725,15 @@
               "Value": "30"
             }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Someone very still, with their hands held out as if to a stove. The air in front of them is warm."
+            }
+          ]
         }
       ],
       "Stats": [
@@ -24678,6 +24876,15 @@
             {
               "Key": "Drams",
               "Value": "30"
+            }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "White threads hang from both arms like a net set out to dry. They shift a little with each breath."
             }
           ]
         }
@@ -25229,6 +25436,15 @@
             {
               "Key": "Pick",
               "Value": ""
+            }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Boots planted on the same worn patch of ground. The warden looks past you first, at the way you came in."
             }
           ]
         }
@@ -27931,6 +28147,15 @@
               "Value": ""
             }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Wet sleeves and a tasting cup on a cord. The keeper smells each bucket before setting it down."
+            }
+          ]
         }
       ]
     },
@@ -28029,6 +28254,15 @@
               "Value": ""
             }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Sleeves rolled, hands stained to the wrist. The jar on the farmer's belt is dry, and there is a path worn from the rows to the well."
+            }
+          ]
         }
       ]
     },
@@ -28112,6 +28346,15 @@
             {
               "Key": "Drams",
               "Value": "80"
+            }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Rolled cuffs and a ring of room keys. The innkeeper listens to three tables at once and forgets none of it."
             }
           ]
         }
@@ -28908,6 +29151,15 @@
               "Value": "5"
             }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A plain iron key with a square bit. Smiths have cut this same pattern for doors, chests and strongboxes for years."
+            }
+          ]
         }
       ],
       "Tags": [
@@ -29093,6 +29345,15 @@
               "Value": "55"
             }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A long apron and a clean spade. The undertaker walks slowly, looking at the ground."
+            }
+          ]
         }
       ]
     },
@@ -29161,6 +29422,15 @@
             {
               "Key": "Value",
               "Value": "50"
+            }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A notebook swollen with damp. The same well is drawn on every page, cloudy at the front of the book and clear at the back."
             }
           ]
         }
@@ -29470,6 +29740,15 @@
             {
               "Key": "Pick",
               "Value": ""
+            }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Ink to the second knuckle and a pen behind each ear. The scribe looks up at every loud noise, and then toward the shrine."
             }
           ]
         }
@@ -30365,6 +30644,15 @@
             {
               "Key": "Value",
               "Value": "50"
+            }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Ward-marks circle a sketch of a dead lantern. On the last page it is burning, with nobody near it."
             }
           ]
         }
@@ -34136,6 +34424,15 @@
               "Value": "4"
             }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A stump rotted out from the top. Twigs and droppings line the hollow, and something glints under them."
+            }
+          ]
         }
       ]
     },
@@ -34655,6 +34952,15 @@
               "Value": "2.0"
             }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Clear water welling out of the rock, faintly sweet. The moss at its lip is the only green thing down here, and the stone is worn where animals have come to lie in it."
+            }
+          ]
         }
       ]
     },
@@ -34733,6 +35039,15 @@
               "Value": "2.0"
             }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Violet water, warm as a hand. A drowned beetle lies on the bottom. While you watch, it rights itself, climbs out and flies off as if it had only just arrived."
+            }
+          ]
         }
       ]
     },
@@ -34809,6 +35124,15 @@
             {
               "Key": "HeatCapacity",
               "Value": "2.0"
+            }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Clear slime, thick and perfectly still. A gnat drops onto it and is flung off again the way it came, a little faster."
             }
           ]
         }
@@ -35762,6 +36086,15 @@
             {
               "Key": "AmbientTemperature",
               "Value": "-5"
+            }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Ice, clear enough to see shapes through. Water already runs down the face of it."
             }
           ]
         }
@@ -38898,6 +39231,15 @@
             { "Key": "Temperature", "Value": "500" },
             { "Key": "FlameTemperature", "Value": "300" }
           ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A fire with nobody sitting by it. Whoever laid it knew how to keep one in."
+            }
+          ]
         }
       ],
       "Stats": [],
@@ -39462,6 +39804,15 @@
             { "Key": "WandersRandomly", "Value": "true" },
             { "Key": "Passive", "Value": "true" },
             { "Key": "FleeThreshold", "Value": "0.9" }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A small, clear-skinned frog with its throat filled out as if to call. No sound comes."
+            }
           ]
         }
       ],

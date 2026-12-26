@@ -56,6 +56,8 @@ namespace CavesOfOoo.Core
 
         public override bool CanFight() => false;
 
+        public override string Doing(Zone zone) => _phase == Phase.Recover ? "Hurt, and resting." : "Hurt, and backing out of the fight.";
+
         public override bool Finished()
         {
             if (Age > MaxTurns) return true;

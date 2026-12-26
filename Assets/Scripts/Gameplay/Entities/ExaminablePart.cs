@@ -243,7 +243,7 @@ namespace CavesOfOoo.Core
         /// prepend "a ".
         /// </summary>
         public string BuildExamineLine() => BuildDescription(false, null,
-            intent: CombatIntentReadout.ActorLine(ParentEntity, ParentEntity?.SpatialZone));
+            intent: CombatIntentReadout.ActorLine(ParentEntity, ParentEntity?.SpatialZone) ?? ActivityReadout.Line(ParentEntity, ParentEntity?.SpatialZone));
 
         // An otherwise empty world reading may explain this visible object's own
         // obstruction. A different occupant of the same cell might be hidden.
@@ -265,7 +265,7 @@ namespace CavesOfOoo.Core
             string description = BuildDescription(true, CellStatusReadout.GroundLine(zone, cell),
                 ParentEntity?.GetPart<CampfirePart>()?.DescribeFiniteCooking(zone, cell),
                 ParentEntity?.GetPart<CropPart>()?.DescribeGrowth(zone, cell),
-                CombatIntentReadout.ActorLine(ParentEntity, zone), CombatIntentReadout.ThreatLine(zone, cell), zone, cell, viewer);
+                CombatIntentReadout.ActorLine(ParentEntity, zone) ?? ActivityReadout.Line(ParentEntity, zone), CombatIntentReadout.ThreatLine(zone, cell), zone, cell, viewer);
             string warning = LocalGatheringClaims.WarningFor(viewer, ParentEntity, zone);
             return string.IsNullOrEmpty(warning) ? description : warning + "\n\n" + description;
         }

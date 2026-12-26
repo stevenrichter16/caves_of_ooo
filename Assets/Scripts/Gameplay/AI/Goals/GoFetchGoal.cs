@@ -68,6 +68,14 @@ namespace CavesOfOoo.Core
             return ReturnsToThrower ? details + $" | return={ReturnActions}/{MaxReturnActions} | thrower={Thrower?.ID ?? "null"}" : details;
         }
 
+        public override string Doing(Zone zone)
+        {
+            if (Item == null || CurrentPhase == Phase.Done) return null;
+            if (CurrentPhase == Phase.WalkToItem || CurrentPhase == Phase.Pickup && ParentEntity?.GetPart<InventoryPart>()?.Contains(Item) != true)
+                return "Going for " + Seen(Item, zone) + ".";
+            return CurrentPhase == Phase.ReturnToThrower ? "Bringing " + Held(Item) + " back to " + Seen(Thrower, zone) + "." : "Carrying off " + Held(Item) + ".";
+        }
+
         public override void TakeAction()
         {
             if (ReturnsToThrower)

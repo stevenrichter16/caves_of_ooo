@@ -25,6 +25,8 @@ namespace CavesOfOoo.Core
             Responding = false;
         }
 
+        public override string Doing(Zone zone) => "Walking a patrol.";
+
         public override void TakeAction()
         {
             if (Finished()) return;
