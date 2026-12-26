@@ -163,6 +163,26 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [Test]
+        public void KessAnswersARefusalWithoutGivingAwayHisBuyers()
+        {
+            var state = Fresh();
+            Talk(state, "kess", "Business", "BusinessPressed", "NoSale");
+            StringAssert.Contains("my turn to say no", ConversationManager.CurrentText);
+            Assert.IsFalse(state.Player.GetPart<KnowledgePart>()?.Knows("vex.sael.war-camps", 3) == true);
+            Assert.AreEqual("active", HouseDramaRuntime.GetPressurePointState("Vex", "PoisonMerchant"));
+        }
+
+        [Test]
+        public void CorvinAnswersTheQuestionAboutSaltWithoutGivingAwayTheCellar()
+        {
+            var state = Fresh("Thresker");
+            Talk(state, "corvin", "CraftDecline", "AlternativeSalt", "SecondSource");
+            StringAssert.Contains("thread broke", ConversationManager.CurrentText);
+            Assert.IsFalse(state.Player.GetPart<KnowledgePart>()?.Knows("thresker.holt.salt-sales", 3) == true);
+            Assert.True(ConversationManager.VisibleChoices.Any(c => c.Target == "PressCorvin"));
+        }
+
         private static void Hear(GameSessionState state, int through = 3)
         {
             if (through == 0) return;
@@ -189,6 +209,24 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void FieldNotesRecallOnlyTheAccountThisTravelerHasHeard()
+        {
+            var state = Fresh();
+            var player = state.Player;
+            KnowledgePart.Teach(player, "vex.valdris.offer", 2);
+            Assert.IsEmpty(HouseConversationNotes.Read(player), "a suspicion cannot name a buyer");
+            Hear(state, 1);
+            Assert.That(HouseConversationNotes.Read(player).Single(), Does.Contain("Sael").And.Contain("spear racks"));
+            var saved = Write(state);
+            Bootstrap();
+            var back = Read(saved);
+            CollectionAssert.AreEqual(HouseConversationNotes.Read(player), HouseConversationNotes.Read(back.Player));
+            Assert.False(back.Player.GetPart<KnowledgePart>().Knows("vex.valdris.offer", 3));
+            Assert.AreEqual(1, HouseConversationNotes.Read(back.Player).Count);
+            Assert.IsEmpty(HouseConversationNotes.Read(new Entity()));
+        }
+
+        [Test]
         public void EarnedTestimonyAndBothDecisionsSurviveColdContinue()
         {
             var state = Fresh();
@@ -199,6 +237,7 @@ namespace CavesOfOoo.Tests
             Bootstrap();
             var back = Read(testimony);
             Choices(back, true, true);
+            Assert.True(HouseConversationNotes.Read(back.Player).Any(s => s.Contains("Valdris")));
             Talk(back, "nyla", "Confrontation", "Awakened");
             ConversationManager.EndConversation();
             Talk(back, "kess", "ValdrisOffer", "DealStruck");

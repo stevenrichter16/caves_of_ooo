@@ -56,6 +56,8 @@ namespace CavesOfOoo.Rendering
         }
         private const int NotesLinesPerPage=34;
         private readonly List<string> _noteLines=new List<string>();
+        private readonly List<(int line, string name)> _sections = new List<(int, string)>();
+        private string _noteIndex;
         private sealed class JournalKeys:IInputProbe {public bool GetKeyDown(KeyCode key)=>InputHelper.GetKeyDown(key);}
         private static readonly IInputProbe LiveKeys=new JournalKeys();
 
@@ -114,6 +116,7 @@ namespace CavesOfOoo.Rendering
         {
             _snapshot = QuestLogStateBuilder.Build(StoryletPart.Current);
             _noteLines.Clear();
+            _sections.Clear();
             AppendNotes(RegionalTravelNotes.Read(StoryletPart.LocalPlayer));
             AppendNotes(RegionalSituationNotes.Read(StoryletPart.LocalPlayer));
             var player = StoryletPart.LocalPlayer;
@@ -125,10 +128,29 @@ namespace CavesOfOoo.Rendering
                 && manager.CachedZones.TryGetValue(zone.ZoneID, out var current) && ReferenceEquals(current, zone)
                 && zone.GetEntityCell(player) != null ? manager.Exploration?.WorldKey : null;
             AppendNotes(SpreadDiscoveryNotes.Read(player, worldKey));
-            var lessons = WorldLessons.Read(player);
-            if (lessons.Count > 0) { _noteLines.Add("Seen and worked out"); AppendNotes(lessons); }
+            if (_noteLines.Count > 0) _sections.Add((0, "Travel"));
+            AppendSection("Conversations", "Heard in conversation", HouseConversationNotes.Read(player));
+            AppendSection("Discoveries", "Seen and worked out", WorldLessons.Read(player));
+            var parts = new List<string>();
+            foreach (var section in _sections)
+                parts.Add(section.name + (_noteLines.Count > NotesLinesPerPage
+                    ? " p." + (section.line / NotesLinesPerPage + 1) : ""));
+            _noteIndex = parts.Count == 0 ? "No entries yet" : string.Join("   /   ", parts);
             NotesPage=Mathf.Clamp(NotesPage,0,Mathf.Max(0,(_noteLines.Count-1)/NotesLinesPerPage));
         }
+
+        private void AppendSection(string name, string title, IReadOnlyList<string> notes)
+        {
+            if (notes.Count == 0) return;
+            // Leave room under the heading for the first observation.
+            while (_noteLines.Count % NotesLinesPerPage > NotesLinesPerPage - 3) _noteLines.Add("");
+            _sections.Add((_noteLines.Count, name));
+            _noteLines.Add(title);
+            AppendNotes(notes);
+        }
+
+        private bool NoteHeading(int line) => _noteLines[line] == "Heard in conversation"
+            || _noteLines[line] == "Seen and worked out";
 
         private void AppendNotes(IReadOnlyList<string> notes)
         {
@@ -192,8 +214,11 @@ namespace CavesOfOoo.Rendering
                 DrawText(2,1,"===== FIELD NOTES =====",ColTitle);
                 if(_noteLines.Count==0)DrawText(2,3,"Ask a scribe or innkeeper for nearby destinations.",ColDim);
                 for(int i=0;i<NotesLinesPerPage&&NotesPage*NotesLinesPerPage+i<_noteLines.Count;i++)
-                    DrawText(2,3+i,_noteLines[NotesPage*NotesLinesPerPage+i],ColQuest);
-                DrawText(2,H-4,"Requests and directions: page "+(NotesPage+1)+" / "+Mathf.Max(1,(_noteLines.Count+NotesLinesPerPage-1)/NotesLinesPerPage),ColDim);
+                {
+                    int line = NotesPage * NotesLinesPerPage + i;
+                    DrawText(2, 3 + i, _noteLines[line], NoteHeading(line) ? ColHeader : ColQuest);
+                }
+                DrawText(2, H-4, _noteIndex + "   Page " + (NotesPage+1) + " / " + Mathf.Max(1,(_noteLines.Count+NotesLinesPerPage-1)/NotesLinesPerPage), ColDim);
                 DrawFooter();return;
             }
 
@@ -228,7 +253,7 @@ namespace CavesOfOoo.Rendering
             _ledgerView.Begin(GameplayCamera, width, height);
             _ledgerView.Card(NotesVisible ? "Field notes" : "Quest log", FooterHint());
             DrawTabs();
-            string summary = NotesVisible ? "Requests and directions"
+            string summary = NotesVisible ? _noteIndex
                 : $"Closure    {_snapshot.ClosureClosed} closed    {_snapshot.ClosureRefused} refused    {_snapshot.ClosureOpen} open";
             _ledgerView.Label(new Rect(inset, 117, 670, 26), summary, LMuted, 17, bold: true);
             _ledgerView.Label(new Rect(width - inset - 220, 117, 220, 26), $"Page {page + 1} / {pageCount}", LMuted, 16,
@@ -241,8 +266,11 @@ namespace CavesOfOoo.Rendering
                     _ledgerView.Label(new Rect(inset, bodyTop, innerWidth, lineHeight),
                         "Ask a scribe or innkeeper for nearby destinations.", LMuted, 18);
                 for (int i = 0; i < lineCount; i++)
+                {
+                    bool heading = NoteHeading(firstLine + i);
                     _ledgerView.Label(new Rect(inset, bodyTop + i * lineHeight, innerWidth, lineHeight),
-                        _noteLines[firstLine + i], LInk, 18, fit: true);
+                        _noteLines[firstLine + i], heading ? LGold : LInk, 18, bold: heading, fit: true);
+                }
             }
             else
             {

@@ -114,12 +114,20 @@
           "Choices": [
             {
               "Text": "What if someone found a second source?",
-              "Target": "Start"
+              "Target": "SecondSource"
             },
             {
               "Text": "Farewell.",
               "Target": "End"
             }
+          ]
+        },
+        {
+          "ID": "SecondSource",
+          "Text": "'Then I'd have to sit down at that loom.' He tugs at the half-finished knot. 'And if the thread broke, what would I blame it on then?'",
+          "Choices": [
+            { "Text": "So the salt is an excuse.", "Target": "PressCorvin" },
+            { "Text": "Farewell.", "Target": "End" }
           ]
         },
         {

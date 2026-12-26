@@ -682,12 +682,20 @@
           "Choices": [
             {
               "Text": "And if his no is a no?",
-              "Target": "Start"
+              "Target": "NoSale"
             },
             {
               "Text": "Farewell.",
               "Target": "End"
             }
+          ]
+        },
+        {
+          "ID": "NoSale",
+          "Text": "'Then I take my coin elsewhere.' His thumb rests on a column of advances. 'And when the rains come and Theron needs money before the harvest, it will be my turn to say no.'",
+          "Choices": [
+            { "Text": "About something else.", "Target": "Start" },
+            { "Text": "Farewell.", "Target": "End" }
           ]
         },
         {

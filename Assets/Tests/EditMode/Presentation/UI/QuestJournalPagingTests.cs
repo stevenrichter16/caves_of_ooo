@@ -122,6 +122,23 @@ namespace CavesOfOoo.Tests
             Key(KeyCode.PageUp); Assert.AreNotEqual(last, Screen());
             ui.Close(); ui.Open(); Assert.AreEqual(first, Screen());
         }
+        [Test] public void FieldNotesPointToHeardWordsEvenAfterSeveralPagesOfDirections()
+        {
+            Notes();
+            KnowledgePart.Teach(StoryletPart.LocalPlayer, "vex.sael.war-camps", 3);
+            ui.Open();
+            Key(KeyCode.Tab);
+            string first = Screen();
+            StringAssert.Contains("Conversations p.", first);
+            StringAssert.DoesNotContain("Valdris", first);
+            for (int i = 0; i < 12 && !Screen().Contains("spear racks"); i++) Key(KeyCode.RightArrow);
+            string page = Screen();
+            StringAssert.Contains("Conversations p." + (ui.NotesPage + 1), page);
+            StringAssert.Contains("Heard in conversation", page);
+            StringAssert.Contains("spear racks", page);
+            StringAssert.DoesNotContain("Valdris", page);
+        }
+
         [Test] public void NotesAndQuestPagePositionsRemainIndependentAcrossTabs()
         {
             LongJournal(); Notes(); ui.Open(); string first = Screen(); Key(KeyCode.RightArrow); string questPage = Screen(); Assert.AreNotEqual(first, questPage);
