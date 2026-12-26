@@ -67,6 +67,9 @@ namespace CavesOfOoo.Tests
             CollectionAssert.IsEmpty(ReadableDocumentCatalog.Validate());
             Assert.AreEqual(39, ReadableDocumentCatalog.All.Select(x => x.Id).Distinct().Count());
             Assert.AreEqual(39, ReadableDocumentCatalog.All.Select(x => x.Blueprint).Distinct().Count());
+            string story = ReadableDocumentCatalog.All.Single(x => x.Blueprint == "Codex12").Text;
+            StringAssert.Contains("No adult in Sill believes it.\n\nLong ago and downriver", story);
+            StringAssert.DoesNotContain("the player", story);
             var canonical = Enumerable.Range(1, 13).Select(i => "Codex" + i.ToString("00")).ToArray();
             CollectionAssert.AreEquivalent(canonical.Concat(new[] { "CurationTransferDocket", "CurationDiscrepancyReport", "CurationAnnexPlacard",
                 "GantryManifestCopy", "GantryTitheRoll", "SlipNameWall", "WellmeetTareBook", "WellmeetLodgingSlate", "LedgerSurveySheet", "FirstTentOathCord", "CounterLastLedger" })
