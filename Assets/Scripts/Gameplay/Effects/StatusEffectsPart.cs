@@ -137,9 +137,14 @@ namespace CavesOfOoo.Core
                                 actor: source,
                                 payload: new { effect = incomingType.Name, forced = forced });
                         }
-                        if (existing.Duration > turns || CombatHistory.Strength(existing) > strength || wound != null && (dice != wound.DamageDice || save < wound.SaveTarget)
-                            || (existing as ShatterArmorEffect)?.StackCount > stacks || (existing as LiquidCoveredEffect)?.Amount > coating)
-                            RecordStatus(existing, source, true, priorArmor, afterCommit);
+                        bool stronger = CombatHistory.Strength(existing) > strength ||
+                            wound != null && (dice != wound.DamageDice || save < wound.SaveTarget) ||
+                            (existing as ShatterArmorEffect)?.StackCount > stacks || (existing as LiquidCoveredEffect)?.Amount > coating;
+                        bool longer = turns != Effect.DURATION_INDEFINITE &&
+                            (existing.Duration > turns || existing.Duration == Effect.DURATION_INDEFINITE);
+                        if (stronger || longer)
+                            RecordStatus(existing, source, stronger ? CombatHistory.StatusChange.Stronger :
+                                CombatHistory.StatusChange.Longer, priorArmor, afterCommit);
                         if (!alreadyActive) NotifyStatusOnset(existing, zone, afterCommit);
                         return true; // stacking handled, don't add duplicate
                     }
@@ -221,26 +226,26 @@ namespace CavesOfOoo.Core
                     });
             }
 
-            RecordStatus(effect, source, false, priorArmor, afterCommit);
+            RecordStatus(effect, source, CombatHistory.StatusChange.New, priorArmor, afterCommit);
             SendApplied(effect, source, zone, forced);
             if (!alreadyActive) NotifyStatusOnset(effect, zone, afterCommit);
             return true;
         }
 
-        private void RecordStatus(Effect effect, Entity source, bool stacked, int armor, Action<Action> afterCommit)
+        private void RecordStatus(Effect effect, Entity source, CombatHistory.StatusChange change, int armor, Action<Action> afterCommit)
         {
             if (afterCommit != null)
             {
-                afterCommit(() => RecordStatus(effect, source, stacked, armor, null));
+                afterCommit(() => RecordStatus(effect, source, change, armor, null));
                 return;
             }
             if (!CombatHistory.Active && CombatHistory.Seen(source) && CombatHistory.Seen(ParentEntity)
                 && effect is BleedingEffect)
             {
-                using var action = CombatHistory.Begin(CombatHistory.Name(source) + (stacked ? " worsened bleeding" : " caused bleeding"));
-                CombatHistory.Status(ParentEntity, effect, stacked, armor);
+                using var action = CombatHistory.Begin(CombatHistory.Name(source) + (change == CombatHistory.StatusChange.Stronger ? " worsened bleeding" : " caused bleeding"));
+                CombatHistory.Status(ParentEntity, effect, change, armor);
             }
-            else CombatHistory.Status(ParentEntity, effect, stacked, armor);
+            else CombatHistory.Status(ParentEntity, effect, change, armor);
         }
 
         private bool HasActiveEffect(Effect incoming)
@@ -805,7 +810,9 @@ namespace CavesOfOoo.Core
             {
                 var who = CombatHistory.Name(ParentEntity);
                 using var end = CombatHistory.Begin(who + "  /  Recovery");
-                CombatHistory.Add(CombatChange.Ended, CombatHistory.Capital(effect.DisplayName) + " ended", who);
+                string ended = effect is BleedingEffect && effect.LastRemovalCause == Effect.CAUSE_SAVE_SUCCEEDED
+                    ? "Bleeding stopped naturally" : CombatHistory.Capital(effect.DisplayName) + " ended";
+                CombatHistory.Add(CombatChange.Ended, ended, who);
                 CombatHistory.ExplainOrigins(effect, who);
             }
             effect.Owner = null;

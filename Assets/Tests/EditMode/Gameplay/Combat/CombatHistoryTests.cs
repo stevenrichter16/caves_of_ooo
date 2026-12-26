@@ -1,5 +1,7 @@
 using System.Linq;
 using CavesOfOoo.Core;
+using CavesOfOoo.Core.Anatomy;
+using CavesOfOoo.Core.Inventory;
 using CavesOfOoo.Rendering;
 using NUnit.Framework;
 
@@ -19,6 +21,241 @@ namespace CavesOfOoo.Tests
             zone.AddEntity(actor, x, 4);
             zone.GetCell(x, 4).IsVisible = true;
             return actor;
+        }
+
+        [Test]
+        public void VillagerDeathAndWitnessReactionKeepTheirOwnSubjects()
+        {
+            const string villager = "Nerrel Reedfall, villager";
+            using (CombatHistory.Begin("Marlback scrabbler attacks " + villager))
+            {
+                CombatHistory.Add(CombatChange.Damage, "", villager, 4, 0);
+                CombatHistory.Add(CombatChange.Detail, "8 damage, limited to 4 HP remaining", villager);
+                CombatHistory.Add(CombatChange.Death, "marlback scrabbler", villager);
+                CombatHistory.Add(CombatChange.Applied, "Shaken (20 turns)", "dog");
+            }
+            var entry = CombatHistory.At(0);
+            var lines = CombatLogView.Summary(entry, 3, 26);
+            Assert.That(lines[0].Text, Does.Contain("-4 HP"));
+            Assert.That(lines[1].Text, Does.StartWith("Nerrel").And.EndWith("died"));
+            Assert.That(lines[2].Text, Does.StartWith("dog").And.Contain("Shaken"));
+            var rows = new System.Collections.Generic.List<CombatLogView.Row>();
+            CombatLogView.BuildRows(entry, rows);
+            Assert.AreEqual(3, rows.Count);
+            Assert.AreEqual("8 damage on 4 HP", rows[0].Source);
+            Assert.AreEqual("Killed by marlback scrabbler", CombatLogView.Detail(rows[1].Fact));
+            Assert.AreEqual(4, entry.Facts.Count);
+        }
+
+        [Test]
+        public void FlurryCountsDistinctStrikesAndNamesTheTargetOfAMiss()
+        {
+            using (CombatHistory.Begin("Your Flurry"))
+            {
+                CombatHistory.Add(CombatChange.Strike, "Hit", "Flurry");
+                CombatHistory.Add(CombatChange.Damage, "", "viper", 5, 1);
+                for (int n = 0; n < 2; n++)
+                {
+                    CombatHistory.Add(CombatChange.Miss, "You miss viper", "Flurry");
+                    CombatHistory.Add(CombatChange.Accuracy, "Roll " + n, "Accuracy");
+                }
+            }
+            var lines = CombatLogView.Summary(CombatHistory.At(0), 3, 26);
+            Assert.That(lines[0].Text, Does.StartWith("viper").And.Contain("-4 HP"));
+            Assert.AreEqual("You miss viper x2", lines[1].Text);
+            using (CombatHistory.Begin("Your Flurry"))
+            {
+                for (int hp = 3; hp > 0; hp--)
+                {
+                    CombatHistory.Add(CombatChange.Strike, "Hit", "Flurry");
+                    CombatHistory.Add(CombatChange.Damage, "", "marlback scrabbler", hp, hp - 1);
+                }
+                CombatHistory.Add(CombatChange.Death, "You", "marlback scrabbler");
+            }
+            var next = CombatHistory.At(1);
+            lines = CombatLogView.Summary(next, 3, 26);
+            Assert.AreEqual("3 hits", lines[0].Text);
+            Assert.That(lines[1].Text, Does.EndWith("-3 HP"));
+            Assert.That(lines[2].Text, Does.EndWith("died"));
+            Assert.AreEqual("Killed by you", CombatLogView.Detail(next.Facts.Last()));
+        }
+
+        [Test]
+        public void SplashDoesNotCountDamageToOtherTargetsAsYourLoss()
+        {
+            using (CombatHistory.Begin("You throw"))
+            {
+                CombatHistory.Add(CombatChange.Damage, "", "viper", 7, 1);
+                CombatHistory.Add(CombatChange.Damage, "", "You", 40, 37);
+            }
+            var lines = CombatLogView.Summary(CombatHistory.At(0), 1, 26);
+            Assert.That(lines.Single().Text, Does.StartWith("You").And.EndWith("-3 HP"));
+        }
+
+        [Test]
+        public void SourceNamesSurviveWithoutRecordNumbersEvenInExistingSaves()
+        {
+            using (CombatHistory.Begin("Your Flurry"))
+                CombatHistory.Add(CombatChange.Applied, "Bleeding", "scorpion");
+            using (CombatHistory.Begin("Scorpion  /  blood loss"))
+            {
+                CombatHistory.Add(CombatChange.Detail, "From #1    Your Flurry", "scorpion", origin: 1);
+                CombatHistory.Add(CombatChange.Damage, "blood loss", "scorpion", 4, 2);
+            }
+            var entry = CombatHistory.At(1);
+            Assert.AreEqual("Source    Your Flurry", CombatLogView.Detail(entry.Facts[0]));
+            Assert.False(CombatLogView.Summary(entry, 3, 26).Any(line => line.Text.Contains("#")));
+            using (CombatHistory.Begin("Your rite"))
+            {
+                CombatHistory.Add(CombatChange.Spent, "Bleeding", "scorpion");
+                CombatHistory.Add(CombatChange.Detail, "Changed by #1    Your Flurry", "scorpion", origin: 1);
+            }
+            var rows = new System.Collections.Generic.List<CombatLogView.Row>();
+            CombatLogView.BuildRows(CombatHistory.At(2), rows);
+            Assert.AreEqual("Changed by    Your Flurry", rows.Single().Source);
+            Assert.AreEqual(1, entry.Facts[0].Origin);
+        }
+
+        [Test]
+        public void WeaponAndHitLocationAreDistinctEvenInOlderRecords()
+        {
+            using (CombatHistory.Begin("Viper attacks you"))
+            {
+                CombatHistory.Add(CombatChange.Strike, "Hit in the left hand    viper -> you", "right hand: fangs");
+                CombatHistory.Add(CombatChange.Damage, "", "You", 40, 37);
+            }
+            var entry = CombatHistory.At(0);
+            var rows = new System.Collections.Generic.List<CombatLogView.Row>();
+            CombatLogView.BuildRows(entry, rows);
+            Assert.AreEqual("fangs", rows[0].Fact.Subject);
+            Assert.AreEqual("Viper hits your left hand", CombatLogView.Detail(rows[0].Fact));
+            Assert.AreEqual("fangs", CombatLogView.Summary(entry, 3, 26)[0].Text);
+            Assert.AreEqual("right hand: fangs", entry.Facts[0].Subject);
+            string raw = "viper [left hand: fangs] hits you in the right arm for 3 damage!";
+            Assert.AreEqual("viper [fangs] hits you in the right arm for 3 damage!", CombatLogView.WorldText(raw));
+            Assert.AreEqual("note [left hand: fangs] archived", CombatLogView.WorldText("note [left hand: fangs] archived"));
+        }
+
+        [Test]
+        public void ReapplyingPoisonOnlyExtendsItsDuration()
+        {
+            var zone = new Zone("Fight");
+            var victim = Actor(zone, 5, 20, "prey");
+            var viper = Actor(zone, 4, 10, "viper");
+            var dose = new PoisonedEffect(2, "1d2");
+            victim.ApplyEffect(dose, viper, zone);
+            victim.ApplyEffect(new PoisonedEffect(4, "1d8"), viper, zone);
+            Assert.AreEqual("1d2", dose.DamageDice);
+            var fact = CombatHistory.At(1).Facts.Single();
+            Assert.AreEqual("Poison extended to 4 turns", CombatLogView.Detail(fact));
+            var prior = new CombatFact(CombatChange.Applied, "You", "Poisoned strengthened (4 turns)", 0, 0, 0);
+            Assert.AreEqual(CombatLogView.Detail(fact), CombatLogView.Detail(prior));
+        }
+
+        [Test]
+        public void AQuietRoadReturnsToWorldUnlessYouAreReading()
+        {
+            var old = MessageLog.TickProvider;
+            int now = 100;
+            try
+            {
+                MessageLog.TickProvider = () => now;
+                using (CombatHistory.Begin("You attack viper"))
+                    CombatHistory.Add(CombatChange.Miss, "You miss viper");
+                Assert.True(CombatLogView.Combat);
+                CombatLogView.Focus(true);
+                now += 50;
+                Assert.True(CombatLogView.Combat);
+                CombatLogView.Focus(false);
+                Assert.False(CombatLogView.Combat);
+                CombatLogView.Show(true);
+                Assert.True(CombatLogView.Combat);
+            }
+            finally { MessageLog.TickProvider = old; }
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void CarriedHealingIsReportedOnceOnlyAfterCommit(bool commit)
+        {
+            var zone = new Zone("Fight");
+            var hero = Actor(zone, 5, 40, "hero");
+            hero.SetTag("Player");
+            hero.GetStat("Hitpoints").BaseValue = 37;
+            hero.AddPart(new InventoryPart());
+            var item = new Entity { ID = "dose", BlueprintName = "Salve" };
+            item.AddPart(new RenderPart { DisplayName = "healing salve" });
+            item.AddPart(new PhysicsPart());
+            var tonic = new TonicPart { Healing = "1d1+9" };
+            item.AddPart(tonic);
+            Assert.True(hero.GetPart<InventoryPart>().AddObject(item));
+            var tx = new InventoryTransaction();
+            Assert.True(tonic.ApplyTo(hero, hero, zone, consumeItem: true, transaction: tx));
+            Assert.AreEqual(40, hero.GetStatValue("Hitpoints"));
+            Assert.Zero(CombatHistory.Count);
+            if (!commit)
+            {
+                tx.Rollback();
+                Assert.Zero(CombatHistory.Count);
+                return;
+            }
+            tx.Commit();
+            Assert.AreEqual(1, CombatHistory.Count);
+            var dose = CombatHistory.At(0);
+            Assert.AreEqual("You apply healing salve", dose.Title);
+            var restored = dose.Facts.Single();
+            Assert.AreEqual((37, 40), (restored.Before, restored.After));
+        }
+
+        [Test]
+        public void EatingAtOneHpAndNaturalRecoveryAreSeparateEvents()
+        {
+            var zone = new Zone("Fight");
+            var hero = Actor(zone, 5, 40, "hero");
+            hero.SetTag("Player");
+            hero.AddPart(new InventoryPart());
+            hero.GetStat("Hitpoints").BaseValue = 1;
+            Assert.True(hero.ApplyEffect(new BleedingEffect(1), Actor(zone, 4, 10, "hound"), zone));
+            var food = new Entity { ID = "meal", BlueprintName = "DriedMeat" };
+            food.AddPart(new RenderPart { DisplayName = "dried meat" });
+            food.AddPart(new PhysicsPart());
+            food.AddPart(new FoodPart { Healing = "1d1+7" });
+            Assert.True(hero.GetPart<InventoryPart>().AddObject(food));
+            var tx = new InventoryTransaction();
+            var eat = GameEvent.New("InventoryAction");
+            eat.SetParameter("Actor", (object)hero);
+            eat.SetParameter("Command", "Eat");
+            eat.SetParameter("InventoryTransaction", (object)tx);
+            food.FireEventAndRelease(eat);
+            Assert.AreEqual(1, CombatHistory.Count);
+            tx.Commit();
+            var meal = CombatHistory.At(1);
+            Assert.AreEqual("You eat dried meat", meal.Title);
+            var healing = meal.Facts.Single();
+            Assert.AreEqual((1, 9), (healing.Before, healing.After));
+            hero.FireEventAndRelease(GameEvent.New("EndTurn"));
+            Assert.AreEqual(3, CombatHistory.Count);
+            var recovery = CombatHistory.At(2).Facts;
+            Assert.AreEqual("Bleeding stopped naturally", recovery[0].Text);
+            Assert.AreEqual(1, recovery.Single(f => f.Origin > 0).Origin);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void ADetachedLimbIsReportedOnlyWhenWitnessed(bool visible)
+        {
+            var zone = new Zone("Fight");
+            var actor = Actor(zone, 5, 40, "hunter");
+            zone.GetCell(5, 4).IsVisible = visible;
+            var body = new Body();
+            actor.AddPart(body);
+            body.SetBody(AnatomyFactory.CreateHumanoid());
+            var hand = body.GetParts().First(p => p.Type == "Hand");
+            using (CombatHistory.Begin("Attack"))
+                Assert.True(body.Dismember(hand, zone));
+            Assert.AreEqual(visible ? 1 : 0, CombatHistory.Count);
+            if (visible)
+                Assert.That(CombatHistory.At(0).Facts.Single().Text, Does.StartWith("Lost ").And.Contain("hand"));
         }
 
         [Test]

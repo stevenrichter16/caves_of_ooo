@@ -15,7 +15,8 @@ namespace CavesOfOoo.Rendering
     }
 
     /// <summary>On-demand chronological history in bounded raw-entry windows.
-    /// It never edits, consumes, classifies or paraphrases a logged message.
+    /// The stored messages remain untouched. Wrap the displayed weapon
+    /// name without legacy hand qualifiers, retaining raw character anchors.
     /// Wrapping is proportional to the text of at most16 selected entries;
     /// unchanged/append-only refresh never gathers or rewraps that window.</summary>
     public sealed class WorldLogHistoryModel
@@ -127,17 +128,22 @@ namespace CavesOfOoo.Rendering
                     for(int offset=0;offset<label.Length;offset+=width)
                         lines.Add(new WorldLogHistoryLine(label.Substring(offset,Math.Min(width,label.Length-offset)),index,entry.Serial,entry.Tick,0,true));
                 }
-                string text=entry.Text??string.Empty;int paragraph=0;
+                string raw=entry.Text??string.Empty;
+                string text=CombatLogView.WorldText(raw);
+                int removed=raw.Length-text.Length;
+                int slot=removed>0 ? raw.IndexOf(" [", StringComparison.Ordinal)+2 : int.MaxValue;
+                int RawOffset(int at) => at>=slot ? at+removed : at;
+                int paragraph=0;
                 while(true)
                 {
                     int end=text.IndexOfAny(Newlines,paragraph);if(end<0)end=text.Length;
-                    if(paragraph==end)AddLine("",paragraph,index,entry);
+                    if(paragraph==end)AddLine("",RawOffset(paragraph),index,entry);
                     for(int position=paragraph;position<end;)
                     {
                         int length=Math.Min(width,end-position);
                         if(position+length<end)
                         {int space=text.LastIndexOf(' ',position+length-1,length);if(space>position)length=space-position+1;}
-                        AddLine(text.Substring(position,length),position,index,entry);position+=length;
+                        AddLine(text.Substring(position,length),RawOffset(position),index,entry);position+=length;
                     }
                     if(end==text.Length)break;
                     paragraph=end+1;if(text[end]=='\r'&&paragraph<text.Length&&text[paragraph]=='\n')paragraph++;

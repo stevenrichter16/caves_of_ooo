@@ -203,7 +203,7 @@ namespace CavesOfOoo.Tests
         // GatherMeleeWeapons (private) — tested indirectly via PerformMeleeAttack
         // log scraping. We can't call the private method directly; instead we
         // observe the resulting attack message stream which names each
-        // hand/weapon source (e.g. "[right hand: short sword]").
+        // weapon source (e.g. "[short sword]").
         // ====================================================================
 
         [Test]
@@ -236,7 +236,8 @@ namespace CavesOfOoo.Tests
                 CombatSystem.PerformMeleeAttack(attacker, defender, zone, new Random(seed));
                 foreach (var msg in MessageLog.GetRecent(20))
                 {
-                    if (msg.Contains("longsword")) longswordRefs++;
+                    Assert.False(msg.Contains("hand: "), "Only the struck body part belongs in combat prose.");
+                    if (msg.Contains("[longsword]")) longswordRefs++;
                     if (msg.Contains("dagger")) daggerRefs++;
                 }
                 // Reset defender HP between trials

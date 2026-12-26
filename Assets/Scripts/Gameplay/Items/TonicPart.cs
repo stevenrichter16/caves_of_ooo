@@ -261,7 +261,7 @@ namespace CavesOfOoo.Core
         private void ApplyPayload(Entity target, Entity user, Zone zone, Random rng, bool consumed,
             bool showUseMessage, InventoryTransaction transaction, ConsumptionOrigin origin = ConsumptionOrigin.Pack)
         {
-            ApplyHealing(target, rng);
+            ApplyHealing(target, rng, consumed, transaction);
 
             if (!string.IsNullOrEmpty(StatBoost))
                 ApplyStatBoost(target, user, zone, transaction);
@@ -318,7 +318,7 @@ namespace CavesOfOoo.Core
             return hint;
         }
 
-        private void ApplyHealing(Entity target, Random rng)
+        private void ApplyHealing(Entity target, Random rng, bool consumed, InventoryTransaction transaction)
         {
             if (string.IsNullOrEmpty(Healing))
                 return;
@@ -332,7 +332,15 @@ namespace CavesOfOoo.Core
                 return;
 
             int actual = HealthRestoration.Apply(hp, healed);
-            CombatHistory.Healed(target, actual, "Tonic");
+            if (CombatHistory.Active && CombatHistory.Seen(target))
+            {
+                // Thrown doses belong to the throw. Use the same effective HP that
+                // HealthRestoration measured, including any temporary modifiers.
+                CombatHistory.Add(CombatChange.Healing, "Tonic", CombatHistory.Name(target), hp.Value - actual, hp.Value);
+            }
+            else if (consumed)
+                CombatHistory.HealingItem(target, ParentEntity, IsPreparedFood ? "eat" : Drink ? "drink" : "apply",
+                    hp.Value - actual, hp.Value, transaction);
             if (actual > 0)
                 MessageLog.AddObserved(target, $"{target.GetDisplayName()} heals {actual} HP.");
         }

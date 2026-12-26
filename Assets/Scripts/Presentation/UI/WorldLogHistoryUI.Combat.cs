@@ -87,8 +87,8 @@ namespace CavesOfOoo.Rendering
             string title = entry?.Title ?? "No combat yet";
             int newer = CombatLogView.Newer;
             string age = newer > 0 ? newer + " newer" : "Latest";
-            string time = entry == null ? "" : "#" + entry.Number + (entry.Location.Length > 0 ? "   /   " + entry.Location : "") + "   /   Tick " + entry.Tick;
-            string page = PageCount > 1 ? $"   /   {combatPage + 1} of {PageCount}" : "";
+            string location = entry != null && entry.Location.Length > 0 ? "At " + entry.Location : "";
+            string page = PageCount > 1 ? $"   /   Page {combatPage + 1} of {PageCount}" : "";
             if (UseLedgerView)
             {
                 ClearRegion();
@@ -98,7 +98,7 @@ namespace CavesOfOoo.Rendering
                 card.Frame(new Rect(0, 0, CombatWidth, CombatHeight), CombatLogView.Cyan, LBackground);
                 card.Box(new Rect(0, 0, 5, 68), LGold);
                 card.Label(new Rect(23, 8, 236, 21), "COMBAT HISTORY", LGold, 15, bold: true);
-                card.Label(new Rect(225, 8, 610, 21), time + page + "      " + age, LMuted, 16, TextAnchor.MiddleRight);
+                card.Label(new Rect(225, 8, 610, 21), location + page + "      " + age, LMuted, 16, TextAnchor.MiddleRight, fit: true);
                 int costWidth = Mathf.Min(398, costs.Length * 9);
                 var icon = entry == null ? SkillHudIcon.Fallback : CombatLogView.Icon(entry);
                 bool marked = icon != SkillHudIcon.Fallback;
@@ -118,17 +118,17 @@ namespace CavesOfOoo.Rendering
                     card.Box(new Rect(31, y, 2, i == end - 1 ? 17 : 32), LBorder);
                     card.Box(new Rect(31, y + 15, 13, 2), LGold);
                     bool linked = row.Source.Length > 0;
-                    int changeWidth = !linked ? 571 : fact.Kind == CombatChange.Healing ? 382 : 221;
+                    int changeWidth = !linked ? 571 : fact.Kind is CombatChange.Healing or CombatChange.Damage or CombatChange.Death ? 364 : 221;
                     bool outcome = fact.Kind is CombatChange.Damage or CombatChange.Death or CombatChange.Healing;
-                    bool repeat = i > FirstFact && rows[i - 1].Fact.Subject == fact.Subject;
+                    bool repeat = !outcome && i > FirstFact && rows[i - 1].Fact.Subject == fact.Subject;
                     if (!repeat) card.Label(new Rect(54, y, 202, 31), fact.Subject, LInk, 18, fit: true);
                     card.Label(new Rect(264, y, changeWidth, 31), CombatLogView.Detail(fact),
                         CombatLogView.ColorFor(fact.Kind), 19, bold: outcome, fit: true);
                     if (linked) card.Label(new Rect(269 + changeWidth, y, 566 - changeWidth, 31), row.Source, LMuted, 17, TextAnchor.MiddleRight, fit: true);
                 }
                 string[] labels = lastGamepad
-                    ? new[] { "Up Older", "Dn Newer", "LB Prev", "RB More", "X Latest", "Y World", "B Close" }
-                    : new[] { "Up Older", "Dn Newer", "< Prev", "More >", "End Latest", "Tab World", "Esc Close" };
+                    ? new[] { "Up Older", "Dn Newer", "LB Page", "RB Page", "X Latest", "Y World", "B Close" }
+                    : new[] { "Up Older", "Dn Newer", "< Page", "Page >", "End Latest", "Tab World", "Esc Close" };
                 for (int i = 0; i < buttons.Length; i++)
                     DrawLedgerAction(buttons[i], labels[i], i switch
                     {
@@ -152,7 +152,7 @@ namespace CavesOfOoo.Rendering
                     BgTilemap.SetTileFlags(pos, TileFlags.None);
                     BgTilemap.SetColor(pos, LBackground);
                 }
-            Text(2, 17, "COMBAT HISTORY   " + time + page + "   " + age, LGold);
+            Text(2, 17, "COMBAT HISTORY   " + location + page + "   " + age, LGold);
             Text(2, 18, title, LInk);
             if (costs.Length > 0) Text(2, 19, costs, LMuted);
             if (entry != null)
@@ -163,7 +163,7 @@ namespace CavesOfOoo.Rendering
                     Text(2, 20 + (i - FirstFact) * 2, fact.Subject + "   " + row.Source, LMuted);
                     Text(4, 21 + (i - FirstFact) * 2, CombatLogView.Detail(fact), CombatLogView.ColorFor(fact.Kind));
                 }
-            Text(2, 31, "Older   Newer   Prev    More    Latest  World   Close", LInk);
+            Text(2, 31, "Older   Newer   < Page  Page >  Latest  World   Close", LInk);
             Text(2, 33, lastGamepad ? "D-pad select  LB/RB page  X latest  Y world  B close"
                 : "Up/Dn select  L/R page  End latest  Tab world  Esc close", LMuted);
             drawn = true;

@@ -215,8 +215,9 @@ namespace CavesOfOoo.Core
 
                 string weaponName = weapons[i].Weapon?.ParentEntity?.GetDisplayName()
                     ?? weapons[i].Weapon?.BaseDamage ?? "fist";
-                string handName = weapons[i].BodyPart?.GetDisplayName() ?? "hand";
-                string sourceDesc = $"[{handName}: {weaponName}]";
+                // A natural weapon can use a hand slot internally. A body
+                // part in the combat report always belongs to the target.
+                string sourceDesc = $"[{weaponName}]";
                 var strike = PerformSingleAttack(attacker, defender, weapons[i].Weapon, isPrimary, zone, rng, sourceDesc);
                 if (strike.ActualDamage > 0 && MaterialTraits.Shoves(weapons[i].Weapon?.ParentEntity)) heavy = weapons[i].Weapon.ParentEntity;
             }
@@ -1012,15 +1013,16 @@ namespace CavesOfOoo.Core
         // local to this HP change so nested damage and healing cannot inherit it.
         internal readonly struct DamageLossText
         {
-            private readonly string _subject, _kind, _from;
+            private readonly string _subject, _kind, _from, _lossRole;
 
             private readonly bool _enhancement;
 
-            public DamageLossText(string subject, string kind, bool enhancement = false, string from = null)
+            public DamageLossText(string subject, string kind, bool enhancement = false, string from = null, string lossRole = null)
             {
                 _subject = subject;
                 _kind = kind;
                 _enhancement = enhancement;
+                _lossRole = lossRole;
                 _from = from;
             }
 
@@ -1032,8 +1034,7 @@ namespace CavesOfOoo.Core
                 // A witnessed role can distinguish a pair without guessing a
                 // location. Recheck visibility separately for each loss.
                 if (view.HiddenSource) return new DamageLossText(view.Target, null);
-                string subject = role == null ? view.Target : $"{target.GetDisplayName()} ({role})";
-                return new DamageLossText(subject, kind);
+                return new DamageLossText(role == null ? view.Target : target.GetDisplayName(), kind, lossRole: role);
             }
 
             public bool Speaks => _subject != null;
@@ -1051,7 +1052,10 @@ namespace CavesOfOoo.Core
                 }
                 string kind = _kind == null ? "" : " " + _kind;
                 string origin = _from == null ? "" : " from " + _from;
-                felt.Tell($"{_subject} takes {amount}{kind} damage{origin}.");
+                // A resistance lesson may still name the target. Reserve the
+                // ally warning for actual HP loss from this hit.
+                string role = _lossRole == null || amount <= 0 ? "" : $" ({_lossRole})";
+                felt.Tell($"{_subject}{role} takes {amount}{kind} damage{origin}.");
             }
 
             /// <summary>Nothing got through, and what the target is made of is why.</summary>

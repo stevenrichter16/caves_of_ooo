@@ -276,6 +276,13 @@ namespace CavesOfOoo.Core
             if (parent == null) return false; // Removed by the gate's callback.
             parent.RemovePart(part);
 
+            // The gate can refuse or detach the part itself. Record only this
+            // committed loss, before equipment cleanup or a fatal consequence.
+            bool witnessed = !part.Abstract && CombatHistory.Seen(ParentEntity);
+            using var injury = witnessed && !CombatHistory.Active
+                ? CombatHistory.Begin(CombatHistory.Name(ParentEntity) + "  /  Injury", ParentEntity) : null;
+            if (witnessed) CombatHistory.Add(CombatChange.Detail, "Lost " + part.GetDisplayName(), CombatHistory.Name(ParentEntity));
+
             // Store for regeneration (if not extrinsic)
             if (!part.Extrinsic)
             {

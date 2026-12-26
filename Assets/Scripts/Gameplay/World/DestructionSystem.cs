@@ -97,7 +97,8 @@ namespace CavesOfOoo.Core
             if (CombatHistory.Seen(target))
             {
                 string structure = CombatHistory.Name(target);
-                using var hit = CombatHistory.Begin(structure + "  /  Impact");
+                string title = narrateStrike && source?.HasTag("Player") == true ? "You strike " + structure : structure + "  /  Impact";
+                using var hit = CombatHistory.Begin(title, target);
                 CombatHistory.Add(CombatChange.Damage, "Structure", structure, part.HP + applied, System.Math.Max(0, part.HP));
             }
             Record("Damaged", target, source,

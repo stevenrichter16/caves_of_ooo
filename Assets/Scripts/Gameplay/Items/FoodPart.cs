@@ -107,6 +107,7 @@ namespace CavesOfOoo.Core
                         int before = hp.Value;
                         hp.BaseValue = (int)Math.Min((long)hp.BaseValue + healed, hp.Max);
                         int actual = hp.Value - before;
+                        CombatHistory.HealingItem(actor, ParentEntity, "eat", before, hp.Value, transaction);
                         if (actual > 0)
                             MessageLog.Add($"{actor.GetDisplayName()} heals {actual} HP.");
                     }

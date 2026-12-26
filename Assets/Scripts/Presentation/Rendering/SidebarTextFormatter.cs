@@ -238,9 +238,8 @@ namespace CavesOfOoo.Rendering
             for (int entryIndex = entriesNewestFirst.Count - 1; entryIndex >= 0; entryIndex--)
             {
                 SidebarLogEntry entry = entriesNewestFirst[entryIndex];
-                string body = entry.Count > 1
-                    ? entry.Text + " (x" + entry.Count + ")"
-                    : entry.Text;
+                string body = CombatLogView.WorldText(entry.Text);
+                if (entry.Count > 1) body += " (x" + entry.Count + ")";
 
                 int ageIndex = entryIndex;
                 if (IsStoredTurnDivider(entry.Text))

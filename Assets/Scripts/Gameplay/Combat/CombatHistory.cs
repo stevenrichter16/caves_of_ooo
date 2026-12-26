@@ -199,6 +199,25 @@ namespace CavesOfOoo.Core
             Add(CombatChange.Healing, cause, Name(target), after - restored, after);
         }
 
+        // Food and drinks can heal before the surrounding inventory command
+        // settles. Snapshot effective HP now, and publish only after payment.
+        internal static void HealingItem(Entity actor, Entity item, string verb, int before, int after,
+            Inventory.InventoryTransaction transaction)
+        {
+            if (!actor.HasTag("Player") || !Seen(actor)) return;
+            string name = item?.GetPart<RenderPart>()?.DisplayName;
+            string title = string.IsNullOrWhiteSpace(name) ? "Your healing item" : "You " + verb + " " + name;
+            int session = Generation;
+            void Report()
+            {
+                if (session != Generation) return;
+                using var dose = Begin(title, actor);
+                Add(CombatChange.Healing, "", "You", before, after);
+            }
+            if (transaction == null) Report();
+            else transaction.AfterCommit(Report);
+        }
+
         internal static void ExplainOrigins(Effect effect, string subject)
         {
             if (effect.HistoryGeneration != Generation || effect.HistoryOrigins == null) return;
@@ -207,7 +226,7 @@ namespace CavesOfOoo.Core
             {
                 var entry = At(number - 1);
                 if (entry != null) Add(CombatChange.Detail,
-                    (first ? "From #" : "Changed by #") + number + "    " + entry.Title, subject, origin: number);
+                    (first ? "Source    " : "Changed by    ") + entry.Title, subject, origin: number);
                 first = false;
             }
         }
@@ -220,7 +239,9 @@ namespace CavesOfOoo.Core
             _ => 0
         };
 
-        internal static void Status(Entity owner, Effect effect, bool stacked, int priorArmor = -1)
+        internal enum StatusChange { New, Longer, Stronger }
+
+        internal static void Status(Entity owner, Effect effect, StatusChange change, int priorArmor = -1)
         {
             if (!Seen(owner) || effect.Duration == 0 || effect.Owner != owner) return;
             // A visibly acquired mark can later explain a spell, even if it came
@@ -232,8 +253,13 @@ namespace CavesOfOoo.Core
             string label = Capital(effect.DisplayName);
             using var standalone = Begin(subject + "  /  " + label, owner);
             if (!Active) return;
-            string detail = label + (stacked ? " strengthened" : "") +
-                (effect.Duration == 1 ? " (1 turn)" : effect.Duration > 1 ? $" ({effect.Duration} turns)" : "");
+            string duration = effect.Duration == 1 ? "1 turn" : effect.Duration > 1 ? effect.Duration + " turns" : "";
+            string detail = label + (change == StatusChange.Stronger ? " strengthened" : "");
+            if (change == StatusChange.Longer)
+                detail = (effect is PoisonedEffect ? "Poison" : label) + " extended" +
+                    (duration.Length > 0 ? " to " + duration : " indefinitely");
+            else if (duration.Length > 0)
+                detail += " (" + duration + ")";
             bool noArmor = effect is ShatterArmorEffect && priorArmor == 0;
             if (noArmor) detail += "  /  Already at zero armor";
             Add(noArmor ? CombatChange.Detail : CombatChange.Applied, detail, subject);

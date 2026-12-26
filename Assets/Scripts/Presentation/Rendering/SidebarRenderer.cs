@@ -144,6 +144,7 @@ namespace CavesOfOoo.Rendering
                 // single most expensive thing in LateUpdate.
                 int fingerprint = unchecked(ComputeSnapshotFingerprint(snapshot) * 31 + (actionHint?.GetHashCode() ?? 0));
                 fingerprint = unchecked(fingerprint * 31 + CombatLogView.Revision);
+                fingerprint = unchecked(fingerprint * 31 + (CombatLogView.Combat ? 1 : 0));
                 bool inputsUnchanged = !_needsRedraw
                     && fingerprint == _lastSnapshotFingerprint
                     && (snapshot?.ThoughtEntries != null || LogEntriesEqual(snapshot?.LogEntriesNewestFirst))
