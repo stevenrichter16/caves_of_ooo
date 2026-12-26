@@ -42,10 +42,11 @@ namespace CavesOfOoo.Core
             if (ParentEntity.HasEffect<SittingEffect>())
             {
                 // 1a. Hostile in sight → stand up and fight.
-                Entity sittingHostile = AIHelpers.FindNearestHostileCached(ParentEntity, CurrentZone, ParentBrain.SightRadius, ParentBrain);
+                Entity sittingHostile = AIHelpers.FindNearestHostileCached(ParentEntity, CurrentZone, ParentBrain.SightRadius, ParentBrain, noticesLight: true);
                 if (sittingHostile != null)
                 {
                     ParentEntity.RemoveEffect<SittingEffect>();
+                    if (ParentBrain.Target == null) SeenByLight.Tell(ParentEntity, sittingHostile, CurrentZone, ParentBrain.SightRadius);
                     ParentBrain.Target = sittingHostile;
                     PushChildGoal(new KillGoal(sittingHostile));
                     return;
@@ -83,7 +84,7 @@ namespace CavesOfOoo.Core
             }
 
             // 2. Scan for hostiles
-            Entity hostile = AIHelpers.FindNearestHostileCached(ParentEntity, CurrentZone, ParentBrain.SightRadius, ParentBrain);
+            Entity hostile = AIHelpers.FindNearestHostileCached(ParentEntity, CurrentZone, ParentBrain.SightRadius, ParentBrain, noticesLight: true);
             if (hostile != null)
             {
                 // Passive creatures do not initiate combat proactively. They WILL
@@ -105,6 +106,7 @@ namespace CavesOfOoo.Core
                         var myPos = CurrentZone.GetEntityPosition(ParentEntity);
                         if (myPos.x >= 0)
                             AsciiFxBus.EmitParticle(CurrentZone, myPos.x, myPos.y - 1, '!', "&R", 0.25f);
+                        SeenByLight.Tell(ParentEntity, hostile, CurrentZone, ParentBrain.SightRadius);
                     }
 
                     if (ShouldFlee())

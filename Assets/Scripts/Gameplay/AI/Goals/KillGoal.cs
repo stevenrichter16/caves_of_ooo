@@ -27,6 +27,8 @@ namespace CavesOfOoo.Core
         public bool HasLastSeen, Searching, Abandoned;
         public int LastSeenX, LastSeenY, SearchRemaining;
         public WalkLevel LastSeenLevel;
+        /// <summary>How long an open flame has kept this hunter off, where it last paced from, and which of its lines were said (§S51).</summary>
+        public int HeldByFire, HeldFromX, HeldFromY, SaidOfFire;
 
         public KillGoal(Entity target)
         {
@@ -75,7 +77,9 @@ namespace CavesOfOoo.Core
             { Abandon("target-unavailable"); return; }
 
             bool visible = AIHelpers.TryGetVisibleTargetCell(ParentEntity, Target, CurrentZone,
-                ParentBrain.SightRadius, out var observed);
+                ParentBrain.SightRadius, out var observed)
+                || SeenByLight.Extra(ParentEntity, Target, CurrentZone) is int lit && lit > 0 && AIHelpers.TryGetVisibleTargetCell(ParentEntity, Target, CurrentZone,
+                    ParentBrain.SightRadius + lit, out observed);
             if (visible)
             {
                 bool reacquired = Searching;
@@ -138,6 +142,8 @@ namespace CavesOfOoo.Core
                 return;
             }
 
+            // S51: an animal and an open flame settle it between them first.
+            if (FireShy.TakeAction(this, CurrentZone)) return;
             // P5: authored creature behaviours (stoop, grapple, pack) act first.
             if (CreatureBehaviors.TryAct(ParentEntity, Target, CurrentZone, Rng, visible)) return;
             if (!visible)
@@ -193,6 +199,9 @@ namespace CavesOfOoo.Core
             else if (LastSeenLevel==WalkLevel.Upper) Follow(null,duty);
             else { var at = CurrentZone.GetEntityPosition(ParentEntity); AIHelpers.TryApproachWithPathfinding(ParentEntity, CurrentZone, at.x, at.y, x, y); }
         }
+
+        /// <summary>Drops the hunt for something else to do first.</summary>
+        internal void GiveUp(string reason, GoalHandler instead) { Abandon(reason); PushChildGoal(instead); }
 
         private void Abandon(string reason)
         {

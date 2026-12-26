@@ -37,6 +37,8 @@ namespace CavesOfOoo.Core
     ///
     /// <para>Only what the kind itself is made of is kept. Worn metal, a coating or a ward changes the hit and is said there, and proves nothing about the next one.</para>
     ///
+    /// <para>The same page holds what a kind can be seen to do (§S51), such as keeping clear of a flame. That is noticed by watching, not by hitting.</para>
+    ///
     /// Stored as ordinary saved player properties under the kind's own name, like the other field notes.
     /// </summary>
     public static class CreatureLessons
@@ -45,6 +47,13 @@ namespace CavesOfOoo.Core
 
         static string Word(string stat) => stat == ElementalStatusResistance.Heat ? "heat" : stat == ElementalStatusResistance.Cold ? "cold"
             : stat == ElementalStatusResistance.Electric ? "shock" : stat == ElementalStatusResistance.Acid ? "acid" : null;
+
+        /// <summary>What a habit looks like, in words that follow the creature's name.</summary>
+        static string HabitWords(string habit) => habit switch
+        {
+            FireShy.Habit => "keeps clear of an open flame",
+            _ => null
+        };
 
         /// <summary>Resistances that read the same to the player.</summary>
         static int Grade(int percent) => percent < 0 ? -1 : percent == 0 ? 0 : percent < 50 ? 1 : percent < 100 ? 2 : 3;
@@ -71,19 +80,37 @@ namespace CavesOfOoo.Core
             if (bite.Stat == null || creature == null || !creature.HasTag("Creature") || creature.HasTag("Player")) return null;
             int own = Own(creature, bite.Stat);
             if (own == 0 || Grade(own) != Grade(bite.Percent)) return null;
-            var player = StoryletPart.LocalPlayer;
-            if (player == null || !player.HasTag("Player") || zone?.GetEntityCell(player) == null || !MessageLog.CanObserve(player) || !MessageLog.CanObserve(creature)
-                || player.GetStatValue("Hitpoints", 0) <= 0 || CombatSystem.IsDeathHandled(player)) return null;
+            if (!Watching(creature, zone, out var player)) return null;
             string kind = Kind(creature), key = Prefix + kind;
-            var seen = Parse(player.Properties.TryGetValue(key, out var raw) ? raw : null);
+            player.Properties.TryGetValue(key, out var raw); var seen = Parse(raw);
             int at = seen.FindIndex(s => s.Stat == bite.Stat);
             if (at >= 0 && Grade(seen[at].Percent) == Grade(own)) return null;
             if (at >= 0) seen[at] = new ElementBite(bite.Stat, own); else seen.Add(new ElementBite(bite.Stat, own));
-            player.Properties[key] = string.Join(",", seen.ConvertAll(s => s.Stat + ":" + s.Percent));
+            var page = seen.ConvertAll(s => s.Stat + ":" + s.Percent); page.AddRange(Habits(raw)); player.Properties[key] = string.Join(",", page);
             Diag.Record("event", "CreatureLessonLearned", player, creature, new { kind, stat = bite.Stat, percent = own });
-            bool named = char.IsUpper(kind[0]) || kind.StartsWith("the ", StringComparison.Ordinal);
-            return "You notice: " + Verdict(bite.Stat, own, named ? kind : "the " + kind) + ".";
+            return "You notice: " + Verdict(bite.Stat, own, Named(kind)) + ".";
         }
+
+        /// <summary>Keeps something the player just saw this kind of creature do. The line to log when it is new, otherwise null.</summary>
+        internal static string LearnHabit(Entity creature, Zone zone, string habit)
+        {
+            if (creature == null || HabitWords(habit) is not string words || !Watching(creature, zone, out var player)) return null;
+            string kind = Kind(creature), key = Prefix + kind; player.Properties.TryGetValue(key, out var raw);
+            if (Habits(raw).Contains(habit)) return null;
+            player.Properties[key] = string.IsNullOrEmpty(raw) ? habit : raw + "," + habit;
+            Diag.Record("event", "CreatureLessonLearned", player, creature, new { kind, habit });
+            return "You notice: " + Named(kind) + " " + words + ".";
+        }
+
+        /// <summary>Is the player here, alive, and looking at it?</summary>
+        static bool Watching(Entity creature, Zone zone, out Entity player)
+        {
+            player = StoryletPart.LocalPlayer;
+            return player != null && player.HasTag("Player") && zone?.GetEntityCell(player) != null && MessageLog.CanObserve(player) && MessageLog.CanObserve(creature)
+                && player.GetStatValue("Hitpoints", 0) > 0 && !CombatSystem.IsDeathHandled(player);
+        }
+
+        static string Named(string kind) => char.IsUpper(kind[0]) || kind.StartsWith("the ", StringComparison.Ordinal) ? kind : "the " + kind;
 
         /// <summary>"heat bites deep; cold does nothing" for a creature of a kind the player has seen that about, else null. Read-only.</summary>
         public static string Seen(Entity player, Entity creature)
@@ -104,8 +131,15 @@ namespace CavesOfOoo.Core
 
         static string Describe(string raw)
         {
-            var seen = Parse(raw);
-            return seen.Count == 0 ? null : string.Join("; ", seen.ConvertAll(s => Verdict(s.Stat, s.Percent)));
+            var words = Parse(raw).ConvertAll(s => Verdict(s.Stat, s.Percent)); words.AddRange(Habits(raw).ConvertAll(HabitWords));
+            return words.Count == 0 ? null : string.Join("; ", words);
+        }
+
+        static List<string> Habits(string raw)
+        {
+            var seen = new List<string>();
+            if (!string.IsNullOrEmpty(raw)) foreach (string entry in raw.Split(',')) if (HabitWords(entry) != null && !seen.Contains(entry)) seen.Add(entry);
+            return seen;
         }
 
         static List<ElementBite> Parse(string raw)

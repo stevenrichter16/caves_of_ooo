@@ -22,7 +22,8 @@ namespace CavesOfOoo.Core
         public static string ActorLine(Entity actor, Zone zone)
         {
             var intent = CurrentIntent(actor, zone);
-            if (intent == null || (!intent.IsWindingUp && !intent.IsRecovering)) return null;
+            if (intent == null || (!intent.IsWindingUp && !intent.IsRecovering))
+                return actor != null && !actor.HasTag("Player") && IsVisibleActor(actor, zone) ? FireShy.Describe(actor, zone) : null;
             // A removed/moved windup may await its next authoritative AI action.
             // Do not describe its old direction at a different physical origin.
             var at = zone.GetEntityCell(actor);

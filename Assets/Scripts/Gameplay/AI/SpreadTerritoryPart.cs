@@ -164,7 +164,8 @@ namespace CavesOfOoo.Core
             }
             // Reuse the native tactic/melee/path executor without pushing a
             // child: Brain's child-chain must not execute a second paid action.
-            new KillGoal(target) { ParentBrain = brain }.TakeAction();
+            // One turn long, it could not remember having said a thing about a fire, so it says none (§S51).
+            new KillGoal(target) { ParentBrain = brain, SaidOfFire = FireShy.KeepsQuiet }.TakeAction();
         }
     }
 }

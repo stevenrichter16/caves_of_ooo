@@ -59,6 +59,7 @@ forced event. Text describes properties and results. It never names a solution.
 | S48 | Tepuibone was iron with bigger numbers | It is heavy. Each worn piece takes a step off any shove, slam, hook or drag, and a stone body never moves. A heavy tepuibone weapon knocks back what it hits. Every piece slows you | `MaterialTraits`, `FirmFootingEffect`, `CombatSystem`, `SkillCombatHelpers`, `Cudgel_Slam`, `HookedEffect`, `GrapplePart`, `Materials_V1.json` |
 | S49 | Bone was a weaker metal, and nothing could be put on a blade by hand | Bone is porous. Dip a bone weapon in any flask or pool, or in venom, and its next three wounds carry some. What it then does is up to the liquid | `BoneDipping`, `DippedWeaponPart`, `OnHitWeaponEffects`, `CombatUtilityActions`, `ItemExamineService`, `Objects.json`, `Materials_V1.json` |
 | S50 | Three of the 72 wild enemies had a weakness, nothing said so, and 22 had no description | A hit says how its element took. The first time, you notice it, and Look, Examine and the journal remember it for that kind of creature. Bodies of one sort answer alike | `CreatureLessons`, `CombatSystem`, `StatusEffectsPart`, `LookQueryService`, `ExamineDocumentBuilder`, `WorldLessons`, `Objects.json` |
+| S51 | Fire was only a weapon: every animal walked straight up to it. A light in the dark had no drawback | Animals stay two cells clear of an open flame until they are hurt or cornered, and after a while they give up and go. In the dark, a light shows whoever holds it to people up to six cells farther off | `FireShy`, `SeenByLight`, `SlinkOffGoal`, `KillGoal`, `BoredGoal`, `AIHelpers`, `StairTravel`, `CreatureLessons`, `CombatIntentReadout`, `Objects.json` |
 
 ## Decisions worth knowing
 
@@ -169,6 +170,13 @@ forced event. Text describes properties and results. It never names a solution.
   coat of plasma changes the hit, is said there, and proves nothing about the next one. An attacker out of sight stays
   unidentified, so the element is not named either. Slow damage teaches once and does not repeat itself. Descriptions hint at
   the material and never use the words weak or resistant. The gin frog keeps its silence, which is deliberate canon.
+- **S51.** An open flame is anything that would light a torch: a campfire, burning grass, somebody on fire, a lit torch in
+  anyone's hand. A glowing plant is a light but not a flame. The rule asks what is burning and not whose it is, so a raider's hearth
+  protects the raiders too. Two cells and not one, so that someone beside a campfire is safe from every side. An animal that is
+  held off looks for a way round, then leaves for a while, so you can rest by a fire. Hurt it and it stops caring, which keeps a
+  torch from being a shield in a fight you started. 26 kinds mind a flame. The other wild ones each have a reason in the test: no
+  eyes, in the water, above it, dead, stone, fungus. Being seen by your light is for whoever hunts by eye and is not an animal.
+  Ambushes, guards and witnesses keep their own distances. The faint glow you always have does not count.
 
 ## Idea, not built: gear that breaks but is easy to mend
 
@@ -223,6 +231,7 @@ The game code ran headlessly through `Tools/EditModeRunner` (real game rules, st
 | S48: the trait class with shoving, slams, hooks, grips, throwing, effects, bestiary, liquids and gear making | About 1,010 run, all pass. With the stone rule switched off, 10 of the 18 new cases fail and the counter-checks pass |
 | S49: dipping, with gear making, liquids, flasks, throwing, on-hit effects, examining, tonics, brewing and saves | About 1,850 run. Nine fail. Eight failed before this work, and the ninth, a save memory check, gives the same number with the original save code. With the wound step switched off, 8 dipping cases fail and the rest pass |
 | S50: the new class with resistance, hit text, spells, rites, retorts, thrown weapons, bestiary, Look, Examine, saves and hazard paths | About 1,080 run. Two fail, both known `SavedPartContractTests`. With the "is this its own nature" and "can you see who did it" checks removed, their two cases fail and the rest pass |
+| S51: the new class (56) with pursuit, goals, companions, ambush, bestiary, territory, meat bait, Look, Examine, saves, stairs, rest, torches and camp tools | About 1,470 run. Three fail, all known before (two `SavedPartContractTests`, one `SpreadCookingPipelineTests`). Seven `DensityPhase1AdversarialTests` need diagnostics switched on and pass with that. Five rules removed on purpose were each caught |
 | Weapon and armor modifications, run on every weapon and armor item in the game | All eight apply or refuse with a reason. For the five that change numbers, the preview matched the result on the three items compared. The three mineral edges show no numbers, and their combat effect was checked by reading only |
 | Four fixes removed on purpose (S8, S9 twice, S13) | Each caught by its own test |
 
@@ -266,6 +275,10 @@ Neither has `JournalLessonsTests`. No one has played these changes.
 - 🔵 S50: 30 more kinds have a weakness and 5 more a resistance, so a player who carries the right element hits those half again as hard. Judge the balance in play.
 - 🔵 S50: spells that hit a crowd and print no numbers show only the first-time notice.
 - ⚪ S50: two kinds share the name "spore shambler", so they share a lesson. Both burn, so it is true of both.
+- 🟡 Fixed: an animal guarding marked ground starts a new one-turn hunt every turn, so it would have repeated "no longer minds the flame" each turn.
+- 🔵 S51: a lit torch lasts about 166 turns and keeps most unhurt animals off, so early wandering is safer for the price of a hand. If that is
+  too much in play, let the biggest animals ignore a hand torch but not a campfire.
+- 🔵 S51: the furrowstalker's private hunt for its reedback does not look for flames. It does once it turns on you.
 - 🔵 Hides come only from creatures that left nothing before; bears still give meat.
 - 🧪 Compile the two interface files and run `JournalLessonsTests`, `RitePreviewTests`,
   `CryomancyRimeGripTests` and `LocalPorterOrderTests` in Unity before merging.

@@ -19179,6 +19179,10 @@
         {
           "Key": "Tier",
           "Value": "1"
+        },
+        {
+          "Key": "ShunsFire",
+          "Value": ""
         }
       ]
     },
@@ -19515,6 +19519,10 @@
         {
           "Key": "Tier",
           "Value": "2"
+        },
+        {
+          "Key": "ShunsFire",
+          "Value": ""
         }
       ]
     },
@@ -19891,6 +19899,10 @@
         {
           "Key": "BloodColor",
           "Value": "&G"
+        },
+        {
+          "Key": "ShunsFire",
+          "Value": ""
         }
       ]
     },
@@ -20329,6 +20341,10 @@
         {
           "Key": "BloodColor",
           "Value": "&G"
+        },
+        {
+          "Key": "ShunsFire",
+          "Value": ""
         }
       ]
     },
@@ -20445,6 +20461,10 @@
         {
           "Key": "BloodColor",
           "Value": "&G"
+        },
+        {
+          "Key": "ShunsFire",
+          "Value": ""
         }
       ]
     },
@@ -20599,6 +20619,10 @@
         {
           "Key": "Tier",
           "Value": "2"
+        },
+        {
+          "Key": "ShunsFire",
+          "Value": ""
         }
       ]
     },
@@ -22114,6 +22138,10 @@
         {
           "Key": "Boss",
           "Value": ""
+        },
+        {
+          "Key": "ShunsFire",
+          "Value": ""
         }
       ]
     },
@@ -22245,6 +22273,10 @@
         {
           "Key": "Tier",
           "Value": "3"
+        },
+        {
+          "Key": "ShunsFire",
+          "Value": ""
         }
       ]
     },
@@ -22425,6 +22457,10 @@
         {
           "Key": "BloodColor",
           "Value": "&W"
+        },
+        {
+          "Key": "ShunsFire",
+          "Value": ""
         }
       ]
     },
@@ -22542,6 +22578,10 @@
         },
         {
           "Key": "Boss",
+          "Value": ""
+        },
+        {
+          "Key": "ShunsFire",
           "Value": ""
         }
       ]
@@ -22839,6 +22879,10 @@
         {
           "Key": "Tier",
           "Value": "3"
+        },
+        {
+          "Key": "ShunsFire",
+          "Value": ""
         }
       ]
     },
@@ -38187,7 +38231,11 @@
       ],
       "Tags": [
         { "Key": "Faction", "Value": "Beasts" },
-        { "Key": "Tier", "Value": "1" }
+        { "Key": "Tier", "Value": "1" },
+        {
+          "Key": "ShunsFire",
+          "Value": ""
+        }
       ]
     },
     {
@@ -38963,7 +39011,11 @@
         { "Key": "Faction", "Value": "Beasts" },
         { "Key": "Tier", "Value": "1" },
         { "Key": "AllowIdleBehavior", "Value": "" },
-        { "Key": "BloodColor", "Value": "&G" }
+        { "Key": "BloodColor", "Value": "&G" },
+        {
+          "Key": "ShunsFire",
+          "Value": ""
+        }
       ]
     },
     {
@@ -39025,7 +39077,11 @@
       "Tags": [
         { "Key": "Faction", "Value": "Beasts" },
         { "Key": "Tier", "Value": "1" },
-        { "Key": "BloodColor", "Value": "&G" }
+        { "Key": "BloodColor", "Value": "&G" },
+        {
+          "Key": "ShunsFire",
+          "Value": ""
+        }
       ]
     },
     {
@@ -39090,7 +39146,11 @@
       "Tags": [
         { "Key": "Faction", "Value": "Beasts" },
         { "Key": "Tier", "Value": "2" },
-        { "Key": "BloodColor", "Value": "&G" }
+        { "Key": "BloodColor", "Value": "&G" },
+        {
+          "Key": "ShunsFire",
+          "Value": ""
+        }
       ]
     },
     {
@@ -40262,7 +40322,11 @@
         { "Key": "BodyNaturalAttack", "Value": "" },
         { "Key": "Faction", "Value": "Beasts" },
         { "Key": "Tier", "Value": "2" },
-        { "Key": "BloodColor", "Value": "&r" }
+        { "Key": "BloodColor", "Value": "&r" },
+        {
+          "Key": "ShunsFire",
+          "Value": ""
+        }
       ]
     },
     {
@@ -40308,7 +40372,11 @@
         { "Key": "BodyNaturalAttack", "Value": "" },
         { "Key": "Faction", "Value": "Wildlife" },
         { "Key": "Tier", "Value": "2" },
-        { "Key": "BloodColor", "Value": "&r" }
+        { "Key": "BloodColor", "Value": "&r" },
+        {
+          "Key": "ShunsFire",
+          "Value": ""
+        }
       ]
     },
     {
@@ -40352,7 +40420,11 @@
         { "Key": "Faction", "Value": "Wildlife" },
         { "Key": "Tier", "Value": "1" },
         { "Key": "AllowIdleBehavior", "Value": "" },
-        { "Key": "BloodColor", "Value": "&C" }
+        { "Key": "BloodColor", "Value": "&C" },
+        {
+          "Key": "ShunsFire",
+          "Value": ""
+        }
       ]
     },
     {
@@ -40396,7 +40468,11 @@
         { "Key": "Faction", "Value": "Wildlife" },
         { "Key": "Tier", "Value": "1" },
         { "Key": "AllowIdleBehavior", "Value": "" },
-        { "Key": "BloodColor", "Value": "&G" }
+        { "Key": "BloodColor", "Value": "&G" },
+        {
+          "Key": "ShunsFire",
+          "Value": ""
+        }
       ]
     },
     {
@@ -40441,7 +40517,11 @@
         { "Key": "Faction", "Value": "Wildlife" },
         { "Key": "Tier", "Value": "1" },
         { "Key": "AllowIdleBehavior", "Value": "" },
-        { "Key": "BloodColor", "Value": "&r" }
+        { "Key": "BloodColor", "Value": "&r" },
+        {
+          "Key": "ShunsFire",
+          "Value": ""
+        }
       ]
     },
     {
@@ -41091,7 +41171,7 @@
       "Props": [ { "Key": "Anatomy", "Value": "Frog" } ],
       "Tags": [
         { "Key": "BodyNaturalAttack", "Value": "" }, { "Key": "Faction", "Value": "Wildlife" },
-                { "Key": "Tier", "Value": "1" } ]
+                { "Key": "Tier", "Value": "1" }, { "Key": "ShunsFire", "Value": "" } ]
     },
     {
       "Name": "BrocchiniaSentinel",
@@ -41133,7 +41213,7 @@
       "Props": [ { "Key": "Anatomy", "Value": "Quadruped" } ],
       "Tags": [
         { "Key": "BodyNaturalAttack", "Value": "" }, { "Key": "Faction", "Value": "Wildlife" },
-                { "Key": "Tier", "Value": "1" } ]
+                { "Key": "Tier", "Value": "1" }, { "Key": "ShunsFire", "Value": "" } ]
     },
     {
       "Name": "SkySari",
@@ -42240,6 +42320,10 @@
         {
           "Key": "Tier",
           "Value": "1"
+        },
+        {
+          "Key": "ShunsFire",
+          "Value": ""
         }
       ]
     },
@@ -42282,7 +42366,7 @@
       "Props": [ { "Key": "Anatomy", "Value": "Frog" } ],
       "Tags": [
         { "Key": "BodyNaturalAttack", "Value": "" }, { "Key": "Faction", "Value": "Beasts" },
-                { "Key": "Tier", "Value": "1" } ]
+                { "Key": "Tier", "Value": "1" }, { "Key": "ShunsFire", "Value": "" } ]
     },
     {
       "Name": "PricklebrowNest",
@@ -48440,6 +48524,10 @@
         {
           "Key": "AllowIdleBehavior",
           "Value": ""
+        },
+        {
+          "Key": "ShunsFire",
+          "Value": ""
         }
       ]
     },
@@ -48612,6 +48700,10 @@
         },
         {
           "Key": "BodyNaturalAttack",
+          "Value": ""
+        },
+        {
+          "Key": "ShunsFire",
           "Value": ""
         }
       ]

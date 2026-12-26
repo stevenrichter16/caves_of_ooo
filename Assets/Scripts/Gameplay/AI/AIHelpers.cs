@@ -164,10 +164,11 @@ namespace CavesOfOoo.Core
         /// <paramref name="brain"/> is null (e.g. unit tests that skip
         /// BrainPart wiring).</para>
         /// </summary>
-        public static Entity FindNearestHostileCached(Entity self, Zone zone, int radius, BrainPart brain)
+        /// <param name="noticesLight">Also makes out someone farther off who stands in their own light (<see cref="SeenByLight"/>).</param>
+        public static Entity FindNearestHostileCached(Entity self, Zone zone, int radius, BrainPart brain, bool noticesLight = false)
         {
             if (self == null || zone == null) return null;
-            if (brain == null) return FindNearestHostile(self, zone, radius);
+            if (brain == null) return FindNearestHostile(self, zone, radius, noticesLight);
 
             // Validate the cache before trusting it. Cheap O(LOS) check —
             // the win is skipping the O(N · LOS) zone scan that follows a
@@ -175,7 +176,7 @@ namespace CavesOfOoo.Core
             if (brain.HasFreshHostileCache)
             {
                 var cached = brain.GetCachedHostile();
-                if (IsValidHostileTarget(self, cached, zone, radius))
+                if (IsValidHostileTarget(self, cached, zone, radius, noticesLight))
                 {
                     brain.TickHostileCacheTtl();
                     return cached;
@@ -194,7 +195,7 @@ namespace CavesOfOoo.Core
             // positive results means the savings show up exactly when we
             // need them — during active combat — without delaying AI
             // engagement at the start of an encounter.
-            Entity hostile = FindNearestHostile(self, zone, radius);
+            Entity hostile = FindNearestHostile(self, zone, radius, noticesLight);
             if (hostile != null)
                 brain.RefreshHostileCache(hostile);
             else
@@ -208,7 +209,7 @@ namespace CavesOfOoo.Core
         /// the zone, beyond <paramref name="radius"/>, occluded by walls,
         /// or no longer hostile to <paramref name="self"/>.
         /// </summary>
-        private static bool IsValidHostileTarget(Entity self, Entity target, Zone zone, int radius)
+        private static bool IsValidHostileTarget(Entity self, Entity target, Zone zone, int radius, bool noticesLight)
         {
             if (target == null) return false;
 
@@ -223,7 +224,7 @@ namespace CavesOfOoo.Core
             if (!FactionManager.IsHostile(self, target)) return false;
 
             int dist = ChebyshevDistance(selfCell.X, selfCell.Y, targetCell.X, targetCell.Y);
-            if (dist > radius) return false;
+            if (dist > radius && !(noticesLight && SeenByLight.Shows(self, target, zone, dist, radius))) return false;
 
             if (!Senses(CreatureBehaviors.PerceptionOf(self), target, zone, selfCell.X, selfCell.Y, targetCell.X, targetCell.Y, searching: self))
                 return false;
@@ -236,7 +237,7 @@ namespace CavesOfOoo.Core
         /// Checks faction hostility, distance, and line-of-sight.
         /// Returns null if no hostile entity is found.
         /// </summary>
-        public static Entity FindNearestHostile(Entity self, Zone zone, int radius)
+        public static Entity FindNearestHostile(Entity self, Zone zone, int radius, bool noticesLight = false)
         {
             if (self == null || zone == null) return null;
 
@@ -265,7 +266,7 @@ namespace CavesOfOoo.Core
                 if (otherCell == null) continue;
 
                 int dist = ChebyshevDistance(selfX, selfY, otherCell.X, otherCell.Y);
-                if (dist > radius) continue;
+                if (dist > radius && !(noticesLight && SeenByLight.Shows(self, other, zone, dist, radius))) continue;
 
                 // Check line of sight (or the observer's own sense: P5 hunting by sound)
                 if (!Senses(sense, other, zone, selfX, selfY, otherCell.X, otherCell.Y, searching: self))
@@ -332,7 +333,7 @@ namespace CavesOfOoo.Core
             if (selfCell == null) return (0, 0);
 
             // All 8 directions
-            bool cautious = self.GetPart<BrainPart>()?.Passive == true;
+            bool cautious = self.GetPart<BrainPart>()?.Passive == true, shy = FireShy.Shuns(self);
             int best = -1;
             (int, int) escape = (0, 0);
             int[] dirs = { 0, 1, 2, 3, 4, 5, 6, 7 };
@@ -354,7 +355,7 @@ namespace CavesOfOoo.Core
 
                 if (!zone.InBounds(nx, ny)) continue;
                 var targetCell = zone.GetCell(nx, ny);
-                if (targetCell == null || !targetCell.IsPassable()) continue;
+                if (targetCell == null || !targetCell.IsPassable() || shy && !FireShy.MayWander(self, zone, selfCell, nx, ny)) continue;
                 if (!cautious) return (dx, dy);
                 int risk = TerrainNavigationWeight.ForStep(zone, nx, ny, self);
                 if (risk == 0) return (dx, dy);

@@ -144,7 +144,7 @@ namespace CavesOfOoo.Core
                 var brain = e.GetPart<BrainPart>();
                 if (brain != null && brain.SightRadius > notice)
                     notice = brain.SightRadius;
-                if (dist > notice) continue;
+                if (dist > notice && !(SeenByLight.Shows(e, actor, zone, dist, notice) && AIHelpers.HasLineOfSight(zone, p.x, p.y, me.x, me.y))) continue;
                 // Close-out hypothesis H2 — a PASSIVE creature never
                 // initiates (BrainPart.cs:47: canInitiate = !Passive ||
                 // personally hostile), so a fleeing gin frog must not

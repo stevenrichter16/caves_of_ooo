@@ -74,7 +74,7 @@ Outside combat:
 
 ## 8. What I changed
 
-Fifty changes, described with their checks in [SYSTEMIC-DEPTH.md](SYSTEMIC-DEPTH.md):
+Fifty-one changes, described with their checks in [SYSTEMIC-DEPTH.md](SYSTEMIC-DEPTH.md):
 
 - **Consistent rules:** bolts and blasts act on the ground they reach; fire dries a watered crop and burns a dry one; metal carries charge; burning bodies light oil; Rime Grip freezes brine and mire; awnings keep rain off crops; grit works on recorded routes.
 - **Honest results:** rites name what they spent and actually did; Kindle explains a failure; flooded beds say so; acid kills have a killer; Sill says when the rabbit was spared.
@@ -100,7 +100,8 @@ Each material has a trait of its own instead of a small bonus: worn metal makes 
 stops spores and iron can be improved twice (S47). Tepuibone is hard to shove, shoves back and slows you (S48). A bone weapon can be dipped (S49).
 
 **Approved in December 2026.** Enemies have weaknesses that follow from what they are made of. A hit shows it once and the game
-remembers it for you (S50).
+remembers it for you (S50). Animals keep clear of fire until they are hurt or cornered, and a light in the dark shows you to
+people from farther away (S51).
 
 **Decided: not yet.** Gear does not break. A simple version is sketched in SYSTEMIC-DEPTH.md.
 
