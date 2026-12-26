@@ -335,11 +335,12 @@ namespace CavesOfOoo.Tests
         // Force just the location for this fixture. The hit, penetration and damage
         // rolls still go through the ordinary melee pipeline.
         private static (string line, int loss, int nextRoll) StrikeLocation(
-            BodyPart root, BodyPart contact, string outcome = "hit", bool playerTarget = false)
+            BodyPart root, BodyPart contact, string outcome = "hit", bool playerTarget = false, string detail = null)
         {
             MessageLog.Clear();
             var (actor, target, zone) = MakeAttackScenario("Cutting", null);
             if (playerTarget) { actor.Tags.Remove("Player"); target.SetTag("Player"); }
+            if (detail != null) target.SetTag("HitLocationDetail", detail);
             var body = new Body();
             target.AddPart(body);
             body.SetBody(root);
@@ -367,6 +368,36 @@ namespace CavesOfOoo.Tests
                 Assert.Less(index, messages.IndexOf("A separate reaction follows."), DumpLog());
             }
             return (line, loss, random.Next());
+        }
+
+        [TestCase("Viper", "Hand")]
+        [TestCase("SpreadLatchcoil", "Hand")]
+        [TestCase("Magpie", "Arm")]
+        [TestCase("PetDog", "Handwear")]
+        [TestCase("BrittleHound", "Hand")]
+        [TestCase("CaveSlime", "Head")]
+        [TestCase("MimicChest", "Feet")]
+        public void ContactLocation_DoesNotNameAnEquipmentSlotAsAnAnimalsLimb(string blueprint, string slot)
+        {
+            var factory = new EntityFactory();
+            factory.LoadBlueprints(System.IO.File.ReadAllText(System.IO.Path.Combine(
+                UnityEngine.Application.dataPath, "Resources/Content/Blueprints/Objects.json")));
+            var creature = factory.CreateEntity(blueprint);
+            var body = creature.GetPart<Body>();
+            var contact = body.GetBody().GetPartByType(slot);
+            Assert.NotNull(contact);
+            var control = StrikeLocation(body.GetBody(), contact);
+            var result = StrikeLocation(body.GetBody(), contact, detail: creature.GetTag("HitLocationDetail"));
+            Assert.AreEqual(control.loss, result.loss);
+            Assert.AreEqual(control.nextRoll, result.nextRoll);
+            Assert.That(result.line, Does.Not.Contain(" in the ").And.Not.Contain(" on the "));
+            var interaction = CombatHistory.At(CombatHistory.Count - 1);
+            Assert.NotNull(interaction);
+            var strike = System.Linq.Enumerable.First(interaction.Facts, f => f.Kind == CombatChange.Strike);
+            Assert.That(strike.Text, Does.Not.Contain(" in the ").And.Not.Contain(" on the "));
+            if (blueprint == "Viper")
+                StringAssert.Contains("in the head", StrikeLocation(body.GetBody(),
+                    body.GetBody().GetPartByType("Head"), detail: creature.GetTag("HitLocationDetail")).line);
         }
 
         [TestCase(2, "hit", false)]

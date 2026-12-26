@@ -1930,6 +1930,11 @@ namespace CavesOfOoo.Core
         private static string DescribeHitLocation(Body body, BodyPart part)
         {
             if (part == null) return "";
+            // A legacy equipment slot can drive a natural weapon or armor roll without
+            // representing a limb the creature actually has. Keep the roll unchanged.
+            string detail = body?.ParentEntity?.GetTag("HitLocationDetail");
+            if (detail == "BodyOnly" && part.Type != "Body") return "";
+            if (detail == "HeadAndBody" && part.Type is not ("Head" or "Body" or "Back")) return "";
             if (part.Type == "Handwear" && part.Name == "handwear")
             {
                 int hands = body?.CountParts("Hand") ?? 0;

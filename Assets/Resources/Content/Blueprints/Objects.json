@@ -14813,6 +14813,10 @@
         }
       ],
       "Tags": [
+        {
+          "Key": "HitLocationDetail",
+          "Value": "HeadAndBody"
+        },
         { "Key": "Animal", "Value": "" },
         {
           "Key": "Faction",
@@ -14957,6 +14961,10 @@
         }
       ],
       "Tags": [
+        {
+          "Key": "HitLocationDetail",
+          "Value": "HeadAndBody"
+        },
         { "Key": "Animal", "Value": "" },
         {
           "Key": "Faction",
@@ -18518,6 +18526,10 @@
         }
       ],
       "Tags": [
+        {
+          "Key": "HitLocationDetail",
+          "Value": "BodyOnly"
+        },
         { "Key": "SpeaksToHostiles", "Value": "" },
         {
           "Key": "Faction",
@@ -19366,6 +19378,10 @@
       ],
       "Tags": [
         {
+          "Key": "HitLocationDetail",
+          "Value": "HeadAndBody"
+        },
+        {
           "Key": "Faction",
           "Value": "Beasts"
         },
@@ -19552,6 +19568,10 @@
       ],
       "Tags": [
         {
+          "Key": "HitLocationDetail",
+          "Value": "BodyOnly"
+        },
+        {
           "Key": "Faction",
           "Value": "Beasts"
         },
@@ -19714,6 +19734,10 @@
         }
       ],
       "Tags": [
+        {
+          "Key": "HitLocationDetail",
+          "Value": "HeadAndBody"
+        },
         {
           "Key": "AlsoYields",
           "Value": "Bone*2"
@@ -19937,6 +19961,10 @@
       ],
       "Tags": [
         {
+          "Key": "HitLocationDetail",
+          "Value": "BodyOnly"
+        },
+        {
           "Key": "Faction",
           "Value": "Beasts"
         },
@@ -20107,6 +20135,10 @@
         }
       ],
       "Tags": [
+        {
+          "Key": "HitLocationDetail",
+          "Value": "HeadAndBody"
+        },
         {
           "Key": "AlsoYields",
           "Value": "ShellPlate*1"
@@ -20405,6 +20437,10 @@
       ],
       "Tags": [
         {
+          "Key": "HitLocationDetail",
+          "Value": "HeadAndBody"
+        },
+        {
           "Key": "Faction",
           "Value": "Beasts"
         },
@@ -20568,6 +20604,10 @@
       ],
       "Tags": [
         {
+          "Key": "HitLocationDetail",
+          "Value": "HeadAndBody"
+        },
+        {
           "Key": "AlsoYields",
           "Value": "ShellPlate*2"
         },
@@ -20700,6 +20740,10 @@
         }
       ],
       "Tags": [
+        {
+          "Key": "HitLocationDetail",
+          "Value": "HeadAndBody"
+        },
         {
           "Key": "Faction",
           "Value": "Beasts"
@@ -21537,6 +21581,10 @@
         }
       ],
       "Tags": [
+        {
+          "Key": "HitLocationDetail",
+          "Value": "HeadAndBody"
+        },
         {
           "Key": "AlsoYields",
           "Value": "Bone*2"
@@ -22459,6 +22507,10 @@
       ],
       "Tags": [
         {
+          "Key": "HitLocationDetail",
+          "Value": "HeadAndBody"
+        },
+        {
           "Key": "AlsoYields",
           "Value": "Bone*1"
         },
@@ -22601,6 +22653,10 @@
         }
       ],
       "Tags": [
+        {
+          "Key": "HitLocationDetail",
+          "Value": "BodyOnly"
+        },
         {
           "Key": "Faction",
           "Value": "Beasts"
@@ -22795,6 +22851,10 @@
       ],
       "Tags": [
         {
+          "Key": "HitLocationDetail",
+          "Value": "HeadAndBody"
+        },
+        {
           "Key": "Faction",
           "Value": "Beasts"
         },
@@ -22938,6 +22998,10 @@
         }
       ],
       "Tags": [
+        {
+          "Key": "HitLocationDetail",
+          "Value": "HeadAndBody"
+        },
         {
           "Key": "AlsoYields",
           "Value": "Bone*1"
@@ -23259,6 +23323,10 @@
         }
       ],
       "Tags": [
+        {
+          "Key": "HitLocationDetail",
+          "Value": "HeadAndBody"
+        },
         {
           "Key": "Faction",
           "Value": "Beasts"
@@ -23991,6 +24059,10 @@
         }
       ],
       "Tags": [
+        {
+          "Key": "HitLocationDetail",
+          "Value": "HeadAndBody"
+        },
         { "Key": "Animal", "Value": "" },
         {
           "Key": "Faction",
@@ -32592,6 +32664,10 @@
       ],
       "Tags": [
         {
+          "Key": "HitLocationDetail",
+          "Value": "BodyOnly"
+        },
+        {
           "Key": "Faction",
           "Value": "OutlandRaiders"
         },
@@ -39574,7 +39650,7 @@
           "Value": 1
         }
       ],
-      "Tags": [ { "Key": "Animal", "Value": "" }, { "Key": "Faction", "Value": "Villagers" }, { "Key": "NoXP", "Value": "" } ]
+      "Tags": [ { "Key": "HitLocationDetail", "Value": "HeadAndBody" }, { "Key": "Animal", "Value": "" }, { "Key": "Faction", "Value": "Villagers" }, { "Key": "NoXP", "Value": "" } ]
     },
     {
       "Name": "Reedfrog",
@@ -39634,6 +39710,10 @@
         }
       ],
       "Tags": [
+        {
+          "Key": "HitLocationDetail",
+          "Value": "HeadAndBody"
+        },
         { "Key": "Faction", "Value": "Beasts" },
         { "Key": "Tier", "Value": "1" },
         { "Key": "AllowIdleBehavior", "Value": "" },
@@ -39701,6 +39781,10 @@
         { "Key": "NaturalWeapon", "Value": "DefaultBite" }
       ],
       "Tags": [
+        {
+          "Key": "HitLocationDetail",
+          "Value": "HeadAndBody"
+        },
         { "Key": "Faction", "Value": "Beasts" },
         { "Key": "Tier", "Value": "1" },
         { "Key": "BloodColor", "Value": "&G" },
@@ -39783,6 +39867,10 @@
         { "Key": "NaturalWeapon", "Value": "DefaultBite" }
       ],
       "Tags": [
+        {
+          "Key": "HitLocationDetail",
+          "Value": "HeadAndBody"
+        },
         { "Key": "Faction", "Value": "Beasts" },
         { "Key": "Tier", "Value": "2" },
         { "Key": "BloodColor", "Value": "&G" },
@@ -39838,6 +39926,10 @@
         }
       ],
       "Tags": [
+        {
+          "Key": "HitLocationDetail",
+          "Value": "HeadAndBody"
+        },
         { "Key": "Faction", "Value": "Wildlife" },
         { "Key": "Tier", "Value": "1" },
         { "Key": "AllowIdleBehavior", "Value": "" },
@@ -41122,6 +41214,10 @@
         }
       ],
       "Tags": [
+        {
+          "Key": "HitLocationDetail",
+          "Value": "HeadAndBody"
+        },
         { "Key": "Faction", "Value": "Wildlife" },
         { "Key": "Tier", "Value": "1" },
         { "Key": "AllowIdleBehavior", "Value": "" },
@@ -41709,6 +41805,10 @@
         }
       ],
       "Tags": [
+        {
+          "Key": "HitLocationDetail",
+          "Value": "HeadAndBody"
+        },
         { "Key": "Faction", "Value": "Wildlife" },
         { "Key": "Tier", "Value": "1" },
         { "Key": "AllowIdleBehavior", "Value": "" },
