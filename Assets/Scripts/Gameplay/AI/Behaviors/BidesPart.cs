@@ -55,7 +55,15 @@ namespace CavesOfOoo.Core
 
         bool Rouse(string words) { if (!Roused && Held > 0) Say(words); Roused = true; Held = 0; return false; }
 
-        internal override string Posture(Zone zone) => Held == 0 || !Hunting ? null
-            : Mirrors ? "Standing still, as you are." : Follows > 0 ? "Keeping its distance." : Rooted ? "Sitting where it is." : "Lying still, waiting for you to come closer.";
+        internal override string Posture(Zone zone)
+        {
+            var hunt = ParentEntity?.GetPart<BrainPart>()?.FindGoal<KillGoal>();
+            if (Held == 0 || hunt?.Target == null || hunt.Abandoned) return null;
+            bool watchingYou = !hunt.Searching && hunt.Target.HasTag("Player");
+            if (Mirrors) return watchingYou ? "Standing still, as you are." : "Standing still.";
+            if (Follows > 0) return "Keeping its distance.";
+            if (Rooted) return "Sitting where it is.";
+            return watchingYou ? "Lying still, waiting for you to come closer." : "Lying still, waiting.";
+        }
     }
 }

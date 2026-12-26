@@ -208,6 +208,27 @@ namespace CavesOfOoo.Tests
         [Test] public void AStowedLightGivesNothingAway()
         { Night(); Carry("PeatlanternCup"); Carry("Torch"); Assert.False(Hunted(Beast("DesertBandit", 22))); }
 
+        [Test] public void AFireBehindAWallDoesNotGiveAwayThePlayer()
+        {
+            Night();
+            var bandit = Beast("DesertBandit", 25);
+            Place("Campfire", 10, 8);
+            var wall = Place("StoneWall", 10, 9);
+            Assert.False(Hunted(bandit), "The wall hides the fire behind the player.");
+            Zone.RemoveEntity(wall);
+            Assert.True(Hunted(bandit), "Light reaches the player through the opening.");
+        }
+
+        [Test] public void AHiddenFireDoesNotDeterAHound()
+        {
+            Place("Campfire", 11, 8);
+            for (int x = 8; x <= 14; ++x) Place("StoneWall", x, 9);
+            var beast = Beast("BrittleHound", 11); Hale(beast);
+            for (int i = 0; i < 4; ++i) Act(beast);
+            Assert.True(Struck, string.Join("|", Log));
+            Assert.IsEmpty(Notes);
+        }
+
         [Test] public void AFireYouSitBesideShowsYouAsWell()
         { Night(); var who = Beast("DesertBandit", 25); Assert.False(Hunted(who)); Place("Campfire", 9, 10); Assert.True(Hunted(who)); }
 

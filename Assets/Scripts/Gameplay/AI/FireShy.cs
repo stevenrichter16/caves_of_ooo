@@ -15,7 +15,9 @@ namespace CavesOfOoo.Core
                 for (int dx = -reach; dx <= reach; dx++)
                 {
                     int away = dx * dx + dy * dy;
-                    if (away < best && Burns(zone.GetCell(x + dx, y + dy), except)) best = away;
+                    // Light must reach the square. Check sight only after finding a flame.
+                    if (away < best && Burns(zone.GetCell(x + dx, y + dy), except)
+                        && AIHelpers.HasLineOfSight(zone, x, y, x + dx, y + dy)) best = away;
                 }
             return best;
         }

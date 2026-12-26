@@ -177,7 +177,7 @@ namespace CavesOfOoo.Tests
 
         [Test] public void AProwlerKeepsItsDistanceWhileYouAreWell()
         {
-            var prowler = Beast("DesertProwler", 20); Hale(prowler); Assert.AreEqual(5, Nearest(prowler, 14)); Assert.False(Struck); CollectionAssert.AreEqual(new[] { "You notice: the desert prowler hangs back until you are weak." }, Notes);
+            var prowler = Beast("DesertProwler", 20); Hale(prowler); Assert.AreEqual(5, Nearest(prowler, 14)); Assert.False(Struck); CollectionAssert.AreEqual(new[] { "You notice: the desert prowler follows at a distance." }, Notes);
             StringAssert.Contains("Keeping its distance.", Look(prowler)); Go(5); Assert.AreEqual(5, Nearest(prowler, 10), "It follows.");
         }
 
@@ -193,7 +193,7 @@ namespace CavesOfOoo.Tests
         [Test] public void AStalkerStopsWheneverYouStop()
         {
             var stalker = Beast("JungleStalker", 18); Hale(stalker); Act(stalker); int gap = Gap(stalker, Actor); Assert.AreEqual(gap, Nearest(stalker, 10)); Assert.False(Struck); StringAssert.Contains("Standing still, as you are.", Look(stalker));
-            CollectionAssert.AreEqual(new[] { "You notice: the jungle stalker moves only when you move." }, Notes);
+            CollectionAssert.AreEqual(new[] { "You notice: the jungle stalker pauses when its prey stops." }, Notes);
             Go(9); Act(stalker); Assert.AreEqual(gap, Gap(stalker, Actor), "One step each."); Go(10); Act(stalker); Assert.Less(Gap(stalker, Actor), gap);
         }
 
@@ -310,10 +310,24 @@ namespace CavesOfOoo.Tests
             Assert.IsEmpty(problems, string.Join(", ", problems)); Assert.Greater(plain, 18);
         }
 
+        [Test] public void LyingInWaitForAnotherCreatureDoesNotSingleOutThePlayer()
+        {
+            var snake = Beast("Viper", 16); Hale(snake);
+            var quarry = Beast("BrittleHound", 16, 15);
+            var brain = snake.GetPart<BrainPart>();
+            brain.PushGoal(new KillGoal(quarry));
+            var habit = snake.GetPart<BidesPart>();
+            for (int i = 0; i < 2; i++) Assert.True(habit.TryAct(quarry, Zone, new System.Random(2), true));
+            Assert.AreSame(quarry, brain.FindGoal<KillGoal>().Target);
+            StringAssert.Contains("Lying still, waiting.", Look(snake));
+            StringAssert.DoesNotContain("waiting for you", Look(snake));
+            Assert.Contains("Viper: lies in wait for prey.", WorldLessons.Read(Actor).ToList());
+        }
+
         [Test] public void AHabitIsKeptWithTheRestOfWhatYouKnow()
         {
-            var viper = Beast("Viper", 16); Hale(viper); StringAssert.DoesNotContain("Seen so far", Look(viper)); Turns(viper, 5); StringAssert.Contains("Seen so far: waits for you to come close.", Look(viper)); StringAssert.Contains("Lying still, waiting for you to come closer.", Look(viper));
-            Assert.Contains("Viper: waits for you to come close.", WorldLessons.Read(Actor).ToList()); var second = Beast("Viper", 4); Hale(second); Turns(second, 5); Assert.AreEqual(1, Notes.Length);
+            var viper = Beast("Viper", 16); Hale(viper); StringAssert.DoesNotContain("Seen so far", Look(viper)); Turns(viper, 5); StringAssert.Contains("Seen so far: lies in wait for prey.", Look(viper)); StringAssert.Contains("Lying still, waiting for you to come closer.", Look(viper));
+            Assert.Contains("Viper: lies in wait for prey.", WorldLessons.Read(Actor).ToList()); var second = Beast("Viper", 4); Hale(second); Turns(second, 5); Assert.AreEqual(1, Notes.Length);
         }
 
         [Test] public void NothingIsSaidOfAHabitThatIsNotShowing()
