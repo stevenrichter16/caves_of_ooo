@@ -129,6 +129,16 @@ namespace CavesOfOoo.Core
         /// <summary>The choice alone, for the list: "bone, serrated". Null for the usual materials.</summary>
         internal string Variant => Plain ? null : string.Join(", ", new[] { Swap?.Name, binding?.Name }.Where(word => word != null));
 
+        /// <summary>What the material is like, then what it does for the kind of piece this is.</summary>
+        internal string Note
+        {
+            get
+            {
+                string more = Swap == null ? null : Kind(factory, Recipe) == Weapon ? Swap.Held : Swap.Worn;
+                return string.IsNullOrEmpty(more) ? Swap?.Note : Swap.Note + " " + more;
+            }
+        }
+
         internal string EnhancementText()
         {
             if (Kind(factory, Recipe) != Weapon || string.IsNullOrEmpty(Swap?.Enhancement)) return null;
@@ -158,7 +168,7 @@ namespace CavesOfOoo.Core
 
             if (made.GetPart<ExaminablePart>() is ExaminablePart look)
                 look.Description = (string.IsNullOrEmpty(Swap.Replaces) ? look.Description
-                    : look.Description?.Replace(" " + Swap.Replaces + " ", " " + Swap.Name + " ")) + " " + Swap.Note;
+                    : look.Description?.Replace(" " + Swap.Replaces + " ", " " + Swap.Name + " ")) + " " + Note;
             if (made.GetPart<MaterialPart>() is not MaterialPart material) made.AddPart(material = new MaterialPart());
             material.Become(Swap.MaterialID, Swap.MaterialTags, Swap.Combustibility, Swap.Conductivity, Swap.Brittleness, Swap.Porosity);
             if (made.GetPart<CompositionPart>() is CompositionPart composition) composition.MaterialsRaw = Swap.Composition ?? "";

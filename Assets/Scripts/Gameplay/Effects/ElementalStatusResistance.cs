@@ -25,7 +25,7 @@ namespace CavesOfOoo.Core
         /// <summary>The fraction of the status that gets through: 1 with no (or negative) resistance, 0 at 100 or more.</summary>
         public static float Scale(Entity target, string stat)
         {
-            int resistance = target?.GetStatValue(stat, 0) ?? 0;
+            int resistance = (target?.GetStatValue(stat, 0) ?? 0) - (stat == Electric ? MaterialTraits.ShockPenalty(target) : 0);
             if (resistance <= 0) return 1f;
             return resistance >= 100 ? 0f : (100 - resistance) / 100f;
         }

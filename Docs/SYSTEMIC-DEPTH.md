@@ -55,6 +55,7 @@ forced event. Text describes properties and results. It never names a solution.
 | S44 | Every killing changed standing, even alone in a cave with nobody near | A killing changes standing only with people a witness would tell, and only if the witness saw both the victim and the killer | `KillWitness`, `GivesRepPart`, `TabooKillPart`, `Objects.json` |
 | S45 | Every metal recipe took iron blanks and nothing else, and bone went into two recipes | The main material is a choice: choir-iron, tepuibone or bone make a different weapon or armour, and any finished weapon binding can replace the cord. Eight kinds of large beast also give bone | `GearSwap`, `GearPlan`, `GearMaking`, `Materials_V1.json`, `HarvestablePart`, `Objects.json` |
 | S46 | Scorpions and giant spiders left only venom, and leather was the only light armour material | Their remains always give shell plates, which make lighter, nimbler armour that acid eats into | `Materials_V1.json`, `GearSwap`, `GearPlan`, `Objects.json` |
+| S47 | A material mostly moved numbers by one, and worn metal meant nothing to lightning | Each material has a trait. Worn metal makes shocks worse, for anyone. Oil, brine and water run off shell. Spores find no hold on choir-iron armour. Iron can be improved twice | `MaterialTraits`, `CombatSystem`, `StatusEffectsPart`, spore gas parts, `GearMaking`, `BalancedTinkerModification`, `Materials_V1.json` |
 
 ## Decisions worth knowing
 
@@ -114,7 +115,7 @@ forced event. Text describes properties and results. It never names a solution.
   `Recipes_V1.json`; `Materials_V1.json` says what each costs, where it is worked and which list it sits in. A recipe
   without materials is not listed. Costs are at least the value of the product, so making and selling never profits, and
   making then taking apart never returns more than went in. Rows are in Recipes and "Craft with", not in the item popup.
-  A piece can be improved once. Improved, rented, borrowed, marked or broken gear is never used up as material.
+  A piece can be improved once (iron twice since S47). Improved, rented, borrowed, marked or broken gear is never used up as material.
   Studying a schematic adds its pattern to the recipe list. Tools and camp goods with a forge or knife recipe can also be
   taken apart, for about half of their main material. A box must be empty.
   The Tinkering tab stays for developer characters and points everyone else to Crafting.
@@ -140,6 +141,13 @@ forced event. Text describes properties and results. It never names a solution.
   resistance for each piece, because the beasts themselves are weak to acid. A piece with a bonus of its own, such as the acid or
   kiln apron, is a special make and keeps its leather. Recipe details now show resistances, so the acid apron's +50 is
   visible before making it. Glass scorpions belong to the Concord and still leave nothing.
+- **S47.** The trait is asked of the piece, not of how it was made or who wears it, so a bought helmet and a sentry's helmet
+  answer like a forged one. Each metal piece takes 15 points of shock resistance, on top of whatever else the wearer has, so
+  a groundwire screen still helps under chain mail. The message names the piece the shock ran through. Shell on the body
+  sheds a liquid completely and a smaller piece sheds a third. Acid, lava and sticky liquids stay on. Scorpions and giant
+  spiders shed liquids too, so the trait can be seen on the animal before the armour is made. Water still puts out a fire.
+  Choir-iron stops new spores and cures nothing. Weapons had only one improvement, so "balanced" (+1 to hit) was added, and
+  blunt weapons can take it. The flat bonuses on choir-iron and shell were removed.
 
 ## Idea, not built: gear that breaks but is easy to mend
 
@@ -190,6 +198,7 @@ The game code ran headlessly through `Tools/EditModeRunner` (real game rules, st
 | S44: witness rule, faction, death, taboo, bestiary, oath, composition and content classes | 290 run, 8 failures, all already known (3 `SavedPartContractTests`, 5 `W2ContentTests`). Two older tests now include an onlooker |
 | S45: swaps, making, dismantling, tinkering, minerals, harvest, remains, bestiary and biome classes | 571 run, 2 failures, both known `SavedPartContractTests`. A last weight and input fix came after that run; the 145 cases nearest to it were rerun and pass. The new class first failed on weight, a dismantling yield and one wrong test ingredient |
 | S46: the S45 classes with reclaiming, shelf prices, forge wording and item text | 576 run, all pass. The new cases first failed on gloves that gave nothing back when taken apart |
+| S47: the new trait class with gear making, equipment comparison and text, proofing, liquids, spores, shocks, status and combat classes | About 1,900 run, 11 failures, none from this change: 2 known `SavedPartContractTests`, 2 `BloomFrontTests` that read a world-building record the current filter drops, and 7 `GameAuditDiagnosticTests` that need the Unity editor tools. With the traits switched off, 22 of the 40 new cases fail and the counter-checks pass |
 | Weapon and armor modifications, run on every weapon and armor item in the game | All eight apply or refuse with a reason. For the five that change numbers, the preview matched the result on the three items compared. The three mineral edges show no numbers, and their combat effect was checked by reading only |
 | Four fixes removed on purpose (S8, S9 twice, S13) | Each caught by its own test |
 
@@ -224,6 +233,8 @@ Neither has `JournalLessonsTests`. No one has played these changes.
 - 🔵 S45 adds a row for each material and binding carried, so a pack holding every metal and several bindings gets a long weapon list. Rows for one weapon stay together.
 - ⚪ S45 pieces use the ordinary weapon and armour pictures. A bone or stone piece cannot be mended with the metal brace, and nothing else mends it yet.
 - 🔵 S46: shell plate borrows the sunbladder shell's pack icon and has no world picture, so it shows as a letter on the ground.
+- 🔵 S47: only skeletal sentries and marlback breachers wear metal, so the enemy side of worn metal shows up rarely.
+- ⚪ S47: old saves need nothing. The trait is worked out when it matters, so a helmet already worn has it too.
 - 🔵 Hides come only from creatures that left nothing before; bears still give meat.
 - 🧪 Compile the two interface files and run `JournalLessonsTests`, `RitePreviewTests`,
   `CryomancyRimeGripTests` and `LocalPorterOrderTests` in Unity before merging.

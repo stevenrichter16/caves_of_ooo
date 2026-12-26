@@ -60,6 +60,7 @@
     {"Type": "Build", "Blueprint": "BurnSalve", "Materials": "SootrootPulp*5,KnucklecapWax*3,TonicFlask*1", "Work": "", "Section": "MedicalSupplies"},
     {"Type": "Build", "Blueprint": "Antidote", "Materials": "SumpsievePad*6,BrinebuttonPaste*3,TonicFlask*1", "Work": "", "Section": "MedicalSupplies"},
     {"Type": "Mod", "ID": "mod_sharp_melee", "Materials": "SilverSand*4,CoarseGrit*4,CinderpeaOil*1", "Work": "Forge", "Section": "EquipmentWork"},
+    {"Type": "Mod", "ID": "mod_balanced_melee", "Materials": "CuredLeatherOffcut*1,KnotflaxCord*2,CoarseGrit*2", "Work": "Cutting", "Section": "EquipmentWork"},
     {"Type": "Mod", "ID": "mod_reinforced_plating_armor", "Materials": "RecoveredIronBlank*3,CuredLeatherOffcut*1", "Work": "Forge", "Section": "EquipmentWork"},
     {"Type": "Mod", "ID": "mod_hardened_shell_armor", "Materials": "KnucklecapWax*3,ShalebeanWax*3,Bone*4", "Work": "Cutting", "Section": "EquipmentWork"},
     {"Type": "Mod", "ID": "mod_flexweave_armor", "Materials": "KnotflaxCord*4,KnitmossPad*4", "Work": "Cutting", "Section": "EquipmentWork"},
@@ -69,17 +70,17 @@
     {"Type": "Build", "ID": "cure_hide_salt", "Blueprint": "CuredLeatherOffcut", "Materials": "RawHide*3,PaleSalt*1", "Work": "", "NumberMade": 3, "Section": "Materials"}
   ],
   "Swaps": [
-    {"For": "RecoveredIronBlank", "Use": "ChoirIron", "Per": 1, "Name": "choir-iron", "Replaces": "iron", "WeightPercent": 125, "EdgeDamage": 1, "BluntDamage": 1, "AV": 1,
+    {"For": "RecoveredIronBlank", "Use": "ChoirIron", "Per": 1, "Name": "choir-iron", "Replaces": "iron", "WeightPercent": 125,
       "MaterialID": "ChoirIron", "MaterialTags": "Metal,Conductor", "Composition": "Metal", "Conductivity": 0.8, "Enhancement": "EnhancementChoirIron", "EnhancementTier": 3, "Remains": "ChoirIron",
-      "Note": "Choir-iron is denser and harder than plain iron, and heavier to carry."},
+      "Note": "Choir-iron is heavier than plain iron.", "Worn": "Spores find no hold on it."},
     {"For": "RecoveredIronBlank", "Use": "Tepuibone", "Per": 1, "Most": 5, "Name": "tepuibone", "Replaces": "iron", "WeightPercent": 150, "EdgeDamage": 1, "EdgePen": -1, "BluntDamage": 2, "AV": 2, "DV": -1,
       "MaterialID": "Stone", "MaterialTags": "Stone,Mineral", "Composition": "Stone", "Brittleness": 0.1, "Remains": "CoarseGrit",
       "Note": "Tepuibone is hard, heavy stone. It takes a poor edge, strikes a solid blow and carries no charge."},
     {"For": "RecoveredIronBlank", "Use": "Bone", "Per": 2, "Most": 2, "On": "Weapon", "Work": "Cutting", "Name": "bone", "Replaces": "iron", "WeightPercent": 50, "EdgePen": -1, "BluntPen": -1,
       "MaterialID": "Bone", "MaterialTags": "Bone,Organic", "Composition": "Bone", "Combustibility": 0.3, "Brittleness": 0.2, "Remains": "Bone",
       "Note": "Bone is light and can be worked without a forge, but it does not bite as deep as metal."},
-    {"For": "CuredLeatherOffcut", "Use": "ShellPlate", "Per": 1, "On": "Armor", "Name": "shell", "Replaces": "leather", "WeightPercent": 60, "DV": 1, "Bonuses": "AcidResistance:-15",
+    {"For": "CuredLeatherOffcut", "Use": "ShellPlate", "Per": 1, "On": "Armor", "Name": "shell", "Replaces": "leather", "WeightPercent": 60, "Bonuses": "AcidResistance:-15",
       "MaterialID": "Chitin", "MaterialTags": "Organic,Chitinous", "Composition": "Chitin", "Combustibility": 0.2, "Brittleness": 0.25, "Remains": "ShellPlate",
-      "Note": "Shell is light and easy to move in, but acid eats into it."}
+      "Note": "Shell is light. Oil, brine and water run off it, but acid eats into it."}
   ]
 }

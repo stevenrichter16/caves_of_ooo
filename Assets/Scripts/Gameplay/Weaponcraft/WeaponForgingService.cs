@@ -481,6 +481,8 @@ namespace CavesOfOoo.Core
             var preview = PreviewForge(blade, haft, binding);
             if (weapon.HasTag(SharpTinkerModification.ModTag))
                 preview.PenBonus += SharpTinkerModification.PenetrationBonus;
+            if (weapon.HasTag(BalancedTinkerModification.ModTag))
+                preview.HitBonus += BalancedTinkerModification.HitBonus;
             return preview;
         }
 
@@ -527,6 +529,7 @@ namespace CavesOfOoo.Core
         {
             var labels = new List<string>(4);
             if (weapon.HasTag(SharpTinkerModification.ModTag)) labels.Add(SharpTinkerModification.Adjective);
+            if (weapon.HasTag(BalancedTinkerModification.ModTag)) labels.Add(BalancedTinkerModification.Adjective);
             if (weapon.HasPart<EnhancementPaleSalt>()) labels.Add(PaleSaltTinkerModification.Adjective);
             if (weapon.HasPart<EnhancementChoirIron>()) labels.Add(ChoirIronTinkerModification.Adjective);
             if (weapon.HasPart<EnhancementGlowQuartz>()) labels.Add(GlowQuartzTinkerModification.Adjective);

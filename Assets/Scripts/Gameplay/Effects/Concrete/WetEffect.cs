@@ -72,6 +72,9 @@ namespace CavesOfOoo.Core
                 // Slow natural evaporation
                 Moisture = System.Math.Max(Moisture - 0.01f * porosityScale, 0f);
             }
+            // A drenching still puts out a fire, but it does not stay on shell.
+            int shed = MaterialTraits.Shedding(target, out _);
+            if (shed > 0) Moisture = System.Math.Max(Moisture - shed / 100f, 0f);
 
             if (Moisture <= 0f)
                 Duration = 0; // will be cleaned up by StatusEffectsPart

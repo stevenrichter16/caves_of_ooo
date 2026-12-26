@@ -157,6 +157,11 @@ namespace CavesOfOoo.Core
                     lines.Add("Speed: " + Signed(-(long)armor.SpeedPenalty) + " while equipped.");
                 string overview = "Armor value (AV): " + Signed(armor.AV) + ".\nDodge value (DV): " + Signed(armor.DV) + "."
                     + (armor.SpeedPenalty != 0 ? "\nSpeed: " + Signed(-(long)armor.SpeedPenalty) + " while equipped." : "");
+                if (MaterialTraits.DrawsShock(item))
+                {
+                    string shock = BonusLabel("ElectricResistance") + " " + Signed(-MaterialTraits.ShockPerPiece) + " while equipped: metal carries a shock.";
+                    lines.Add(shock); overview += "\n" + shock;
+                }
                 lines.Add("AV protects a struck body location, not the whole body.");
                 result.Add(new AnnouncementSection("Protection", string.Join("\n", lines), AnnouncementTone.Normal, overview));
             }

@@ -61,6 +61,14 @@ namespace CavesOfOoo.Core
             var rng = TestRng ?? _defaultRng;
             int roll = rng.Next(100);
             bool taken = roll < chance;
+            // Only the spores that would have taken hold are worth a word.
+            if (taken && MaterialTraits.TurnsSpores(target))
+            {
+                if (Diag.IsChannelEnabled("gas"))
+                    Diag.Record("gas", "ApplyVetoed", BaseGas.Creator, target,
+                        new { gasId = BaseGas.GasId, gasType = BaseGas.GasType, reason = "ChoirIron" });
+                return false;
+            }
 
             if (Diag.IsChannelEnabled("gas"))
                 Diag.Record("gas", "Applied", BaseGas.Creator, target,

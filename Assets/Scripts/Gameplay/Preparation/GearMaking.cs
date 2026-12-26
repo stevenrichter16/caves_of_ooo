@@ -18,7 +18,7 @@ namespace CavesOfOoo.Core
         static readonly string[] Workmanship =
         {
             SharpTinkerModification.ModTag, ReinforcedPlatingTinkerModification.ModTag, HardenedShellTinkerModification.ModTag,
-            FlexweaveTinkerModification.ModTag, DuelistCutTinkerModification.ModTag
+            FlexweaveTinkerModification.ModTag, DuelistCutTinkerModification.ModTag, BalancedTinkerModification.ModTag
         };
 
         internal static bool IsCommand(string command) => command != null
@@ -58,7 +58,9 @@ namespace CavesOfOoo.Core
             modification = null; reason = "That cannot be improved this way.";
             if (target == null || IsBuild(recipe) || recipe.Needs.Count == 0
                 || !TinkerModificationRegistry.TryCreate(recipe.Blueprint, out var found)) return false;
-            if (Workmanship.Any(target.HasTag)) { reason = "This piece has already been improved."; return false; }
+            int done = Workmanship.Count(target.HasTag);
+            if (done >= MaterialTraits.Improvements(target))
+            { reason = done > 1 ? "This piece has been improved as far as it will go." : "This piece has already been improved."; return false; }
             var weapon = target.GetPart<MeleeWeaponPart>();
             bool edged = weapon?.Attributes?.IndexOf("Cutting", StringComparison.Ordinal) >= 0
                 || weapon?.Attributes?.IndexOf("Piercing", StringComparison.Ordinal) >= 0;
@@ -126,6 +128,9 @@ namespace CavesOfOoo.Core
             }
         }
 
+        static string ImproveHint(Entity item) => MaterialTraits.Improvements(item) < 2 ? "One action. This material can be improved once."
+            : Workmanship.Any(item.HasTag) ? "One action. This is the last improvement it will take." : "One action. Iron can be improved twice.";
+
         static void AddRow(Entity actor, Entity item, Zone zone, EntityFactory factory, GearPlan plan, InventoryActionList actions)
         {
             var recipe = plan.Recipe; bool build = IsBuild(recipe);
@@ -135,7 +140,7 @@ namespace CavesOfOoo.Core
             string name = (build ? "MakeGear:" : "ImproveGear:") + recipe.ID + choice;
             var row = refusal != null ? actions.AddDisabled(name, display, "work-unavailable", refusal, '\0', 4)
                 : actions.AddActionWithHint(name, display, (build ? MakePrefix : ImprovePrefix) + recipe.ID + choice,
-                    build ? "One action. Uses up the materials." : "One action. A piece can be improved once.", '\0', 4, false, ActionTime.OneAction);
+                    build ? "One action. Uses up the materials." : ImproveHint(item), '\0', 4, false, ActionTime.OneAction);
             if (!build)
             {
                 row.AsRecipe(Section(recipe), title, InventoryPart.GetUnitDisplayName(item),
@@ -236,15 +241,15 @@ namespace CavesOfOoo.Core
             return true;
         }
 
-        /// <summary>Everything the five workmanship changes can touch on a piece that is not being worn.</summary>
+        /// <summary>Everything the workmanship changes can touch on a piece that is not being worn.</summary>
         sealed class Piece
         {
-            readonly Entity item; readonly string name, bonuses; readonly int pen, av, dv, speed, count; readonly bool counted;
+            readonly Entity item; readonly string name, bonuses; readonly int pen, hit, av, dv, speed, count; readonly bool counted;
             readonly string[] tags;
             internal Piece(Entity item)
             {
                 this.item = item; name = item.GetPart<RenderPart>()?.DisplayName; bonuses = item.GetPart<EquippablePart>()?.EquipBonuses;
-                pen = item.GetPart<MeleeWeaponPart>()?.PenBonus ?? 0;
+                pen = item.GetPart<MeleeWeaponPart>()?.PenBonus ?? 0; hit = item.GetPart<MeleeWeaponPart>()?.HitBonus ?? 0;
                 if (item.GetPart<ArmorPart>() is ArmorPart armor) { av = armor.AV; dv = armor.DV; speed = armor.SpeedPenalty; }
                 count = item.GetIntProperty("ModificationCount"); counted = item.IntProperties.ContainsKey("ModificationCount");
                 tags = Workmanship.Where(tag => !item.HasTag(tag)).ToArray();
@@ -253,7 +258,7 @@ namespace CavesOfOoo.Core
             {
                 if (item.GetPart<RenderPart>() is RenderPart render) render.DisplayName = name;
                 if (item.GetPart<EquippablePart>() is EquippablePart worn) worn.EquipBonuses = bonuses;
-                if (item.GetPart<MeleeWeaponPart>() is MeleeWeaponPart weapon) weapon.PenBonus = pen;
+                if (item.GetPart<MeleeWeaponPart>() is MeleeWeaponPart weapon) { weapon.PenBonus = pen; weapon.HitBonus = hit; }
                 if (item.GetPart<ArmorPart>() is ArmorPart armor) { armor.AV = av; armor.DV = dv; armor.SpeedPenalty = speed; }
                 foreach (string tag in tags) item.Tags.Remove(tag);
                 if (counted) item.SetIntProperty("ModificationCount", count); else item.IntProperties.Remove("ModificationCount");

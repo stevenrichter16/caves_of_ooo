@@ -87,6 +87,13 @@ namespace CavesOfOoo.Core
                 return false;
             }
 
+            // Shell sheds a liquid before it can coat anything (MaterialTraits).
+            if (!forced && MaterialTraits.Sheds(effect, ParentEntity))
+            {
+                EmitApplyEffectRejectedDiag(effect, source, forced, "ran_off");
+                return false;
+            }
+
             // Check for stacking with existing effects of the same type
             Type incomingType = effect.GetType();
             bool alreadyActive = HasActiveEffect(effect);

@@ -129,23 +129,24 @@ namespace CavesOfOoo.Tests
             e.GetPart<ArmorPart>()?.SpeedPenalty, e.GetPart<MeleeWeaponPart>()?.PenBonus, e.GetPart<EquippablePart>()?.EquipBonuses,
             string.Join(",", e.Tags.Keys.OrderBy(k => k)), string.Join(",", e.IntProperties.Keys.OrderBy(k => k)));
 
+        // Iron takes two different improvements (MaterialTraitTests); none is ever done twice.
         [Test] public void EveryImprovementChangesItsPieceOnceAndOnlyOnce()
         {
-            Assert.AreEqual(5, Upgrades.Length); Workplace();
+            Assert.AreEqual(6, Upgrades.Length); Workplace();
             foreach (var recipe in Upgrades)
             {
                 var piece = Factory.CreateEntity(recipe.TargetPart == "MeleeWeapon" ? "LongSword" : "ChainMail"); Assert.True(Pack.AddObject(piece));
                 Supply(recipe); Supply(recipe); string sheet = Sheet(piece);
                 Assert.True(Act(piece, Row(piece, recipe).Command), recipe.ID); Assert.AreNotEqual(sheet, Sheet(piece));
                 string after = Holdings();
-                foreach (var other in Upgrades) { Assert.Null(Row(piece, other), recipe.ID + " then " + other.ID); Assert.False(Act(piece, "ImproveGear|" + other.ID)); }
+                Assert.Null(Row(piece, recipe), recipe.ID); Assert.False(Act(piece, "ImproveGear|" + recipe.ID));
                 Assert.AreEqual(after, Holdings()); Pack.RemoveObject(piece);
             }
         }
 
         [Test] public void OnlyAnEdgeCanBeSharpened()
         {
-            Workplace(); var sharp = Upgrades.Single(r => r.TargetPart == "MeleeWeapon"); Supply(sharp);
+            Workplace(); var sharp = Upgrades.Single(r => r.ID == "mod_sharp_melee"); Supply(sharp);
             Assert.Null(Row(Carry("Mace"), sharp)); Assert.False(Act(Packed("Mace"), "ImproveGear|" + sharp.ID));
             Assert.NotNull(Row(Carry("LongSword"), sharp));
         }
@@ -161,7 +162,7 @@ namespace CavesOfOoo.Tests
 
         [Test] public void AnImprovedPieceStaysApartFromPlainOnes()
         {
-            Workplace(); var sharp = Upgrades.Single(r => r.TargetPart == "MeleeWeapon"); Supply(sharp);
+            Workplace(); var sharp = Upgrades.Single(r => r.ID == "mod_sharp_melee"); Supply(sharp);
             var dagger = Carry("Dagger"); Assert.True(Act(dagger, Row(dagger, sharp).Command));
             var plain = Factory.CreateEntity("Dagger"); Assert.True(Pack.AddObject(plain));
             Assert.AreEqual(2, Pack.Objects.Count(e => e.BlueprintName == "Dagger"));

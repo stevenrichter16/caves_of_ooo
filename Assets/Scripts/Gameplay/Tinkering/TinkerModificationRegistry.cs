@@ -14,6 +14,7 @@ namespace CavesOfOoo.Core
             {
                 { "mod_sharp", () => new SharpTinkerModification() },
                 { "sharp", () => new SharpTinkerModification() },
+                { "mod_balanced", () => new BalancedTinkerModification() },
                 { "mod_reinforced_plating", () => new ReinforcedPlatingTinkerModification() },
                 { "reinforced_plating", () => new ReinforcedPlatingTinkerModification() },
                 { "mod_flexweave", () => new FlexweaveTinkerModification() },

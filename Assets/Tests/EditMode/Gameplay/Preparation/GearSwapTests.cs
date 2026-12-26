@@ -60,11 +60,11 @@ namespace CavesOfOoo.Tests
             Assert.True(made.GetPart<StackerPart>().CanStackWith(plain));
         }
 
-        [Test] public void ChoirIronIsHeavierLandsHarderAndTroublesFungus()
+        [Test] public void ChoirIronIsHeavierAndTroublesFungus()
         {
             Forge(); var made = Make("LongSword", Choir, 3); var plain = Factory.CreateEntity("LongSword");
             Assert.AreEqual("choir-iron long sword", made.GetDisplayName());
-            Assert.Greater(Weight(made), Weight(plain)); Assert.AreEqual("1d8+1", Weapon(made).BaseDamage); Assert.AreEqual(Weapon(plain).PenBonus, Weapon(made).PenBonus);
+            Assert.Greater(Weight(made), Weight(plain)); Assert.AreEqual(Weapon(plain).BaseDamage, Weapon(made).BaseDamage); Assert.AreEqual(Weapon(plain).PenBonus, Weapon(made).PenBonus);
             Assert.AreEqual("Fungal", made.GetPart<EnhancementChoirIron>().TargetMaterialTag); Assert.Null(plain.GetPart<EnhancementChoirIron>());
             Assert.True(ObjectStatusMatrix.IsConductiveMaterial(made.GetPart<MaterialPart>()));
         }
@@ -85,7 +85,7 @@ namespace CavesOfOoo.Tests
         {
             Forge(); var plain = Factory.CreateEntity("IronHelmet").GetPart<ArmorPart>();
             var choir = Make("IronHelmet", Choir, 3); Assert.AreEqual("choir-iron helmet", choir.GetDisplayName());
-            Assert.AreEqual(plain.AV + 1, choir.GetPart<ArmorPart>().AV); Assert.AreEqual(plain.DV, choir.GetPart<ArmorPart>().DV); Assert.False(choir.HasPart<EnhancementChoirIron>());
+            Assert.AreEqual(plain.AV, choir.GetPart<ArmorPart>().AV); Assert.AreEqual(plain.DV, choir.GetPart<ArmorPart>().DV); Assert.False(choir.HasPart<EnhancementChoirIron>());
             Pack.RemoveObject(choir);
             var stone = Make("IronHelmet", Stone, 3); Assert.AreEqual(plain.AV + 2, stone.GetPart<ArmorPart>().AV); Assert.AreEqual(plain.DV - 1, stone.GetPart<ArmorPart>().DV);
         }
@@ -140,11 +140,11 @@ namespace CavesOfOoo.Tests
         // ── shell ───────────────────────────────────────────────────────
 
         [TestCase("LeatherArmor", 6, "shell armor")] [TestCase("LeatherBoots", 2, "shell boots")] [TestCase("LeatherGloves", 1, "shell gloves")] [TestCase("LeatherCap", 1, "shell cap")]
-        public void ShellMakesLighterNimblerArmourThatAcidEats(string blueprint, int plates, string name)
+        public void ShellMakesLighterArmourThatAcidEats(string blueprint, int plates, string name)
         {
             var plain = Factory.CreateEntity(blueprint); var made = Make(blueprint, Shell, plates);
             Assert.AreEqual(name, made.GetDisplayName()); Assert.LessOrEqual(Weight(made), Weight(plain)); Assert.Less(Value(made), Value(plain));
-            Assert.AreEqual(plain.GetPart<ArmorPart>().AV, made.GetPart<ArmorPart>().AV); Assert.AreEqual(plain.GetPart<ArmorPart>().DV + 1, made.GetPart<ArmorPart>().DV);
+            Assert.AreEqual(plain.GetPart<ArmorPart>().AV, made.GetPart<ArmorPart>().AV); Assert.AreEqual(plain.GetPart<ArmorPart>().DV, made.GetPart<ArmorPart>().DV);
             StringAssert.DoesNotContain("leather", made.GetPart<ExaminablePart>().Description); Assert.True(made.HasTag("Chitinous")); Assert.False(made.HasTag("Cloth"));
             int before = Actor.GetStatValue("AcidResistance"), dodge = CombatSystem.GetDV(Actor);
             Assert.True(InventorySystem.Equip(Actor, made)); Assert.AreEqual(before - 15, Actor.GetStatValue("AcidResistance")); Assert.AreEqual(dodge + made.GetPart<ArmorPart>().DV, CombatSystem.GetDV(Actor));
@@ -171,7 +171,7 @@ namespace CavesOfOoo.Tests
         [Test] public void TheRowWarnsAboutAcid()
         {
             Give(Shell, 1); Rest("LeatherCap"); var row = Row(Packed(Shell), "LeatherCap");
-            Assert.AreEqual("shell", row.RecipeVariant); StringAssert.Contains("Acid resistance: -15", row.RecipeEffects); StringAssert.Contains("Dodge value: +1", row.RecipeEffects);
+            Assert.AreEqual("shell", row.RecipeVariant); StringAssert.Contains("Acid resistance: -15", row.RecipeEffects); StringAssert.Contains("run off it", row.RecipeEffects);
             var apron = PackRecipeCatalog.Build(Factory).Actions.Single(a => a.RecipeId == "tinker:" + Making("AcidworkerApron").ID); StringAssert.Contains("Acid resistance: +50", apron.RecipeEffects);
         }
 

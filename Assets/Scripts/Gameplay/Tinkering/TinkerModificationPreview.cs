@@ -3,14 +3,14 @@ using System.Collections.Generic;
 
 namespace CavesOfOoo.Core
 {
-    /// <summary>Numeric facts for the five direct-stat mods. The same constants drive Apply.
+    /// <summary>Numeric facts for the six direct-stat mods. The same constants drive Apply.
     /// Other mods retain their recipe description without running enhancement callbacks.</summary>
     public static class TinkerModificationPreview
     {
         public static string Describe(Entity item, string id)
         {
             if (!TinkerModificationRegistry.TryCreate(id, out var mod)) return "Numeric preview unavailable for this modification.";
-            if (!(mod is SharpTinkerModification || mod is ReinforcedPlatingTinkerModification || mod is FlexweaveTinkerModification
+            if (!(mod is SharpTinkerModification || mod is BalancedTinkerModification || mod is ReinforcedPlatingTinkerModification || mod is FlexweaveTinkerModification
                 || mod is HardenedShellTinkerModification || mod is DuelistCutTinkerModification))
                 return "Numeric preview unavailable for this conditional enhancement; see the recipe description.";
             if (!mod.CanApply(item, out string reason)) return "Unavailable: " + reason;
@@ -19,6 +19,7 @@ namespace CavesOfOoo.Core
             switch (mod)
             {
                 case SharpTinkerModification _: Row("Penetration", item.GetPart<MeleeWeaponPart>().PenBonus, SharpTinkerModification.PenetrationBonus); break;
+                case BalancedTinkerModification _: Row("Hit bonus", item.GetPart<MeleeWeaponPart>().HitBonus, BalancedTinkerModification.HitBonus); break;
                 case ReinforcedPlatingTinkerModification _: Row("AV", armor.AV, ReinforcedPlatingTinkerModification.AVDelta); Row("DV", armor.DV, ReinforcedPlatingTinkerModification.DVDelta); break;
                 case FlexweaveTinkerModification _: Row("AV", armor.AV, FlexweaveTinkerModification.AVDelta); Row("DV", armor.DV, FlexweaveTinkerModification.DVDelta); break;
                 case HardenedShellTinkerModification _: Row("AV", armor.AV, HardenedShellTinkerModification.AVDelta); Row("Speed penalty", armor.SpeedPenalty, HardenedShellTinkerModification.SpeedPenaltyDelta); break;

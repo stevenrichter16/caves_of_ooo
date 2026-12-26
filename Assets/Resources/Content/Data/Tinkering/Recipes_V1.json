@@ -27,6 +27,16 @@
       "Description": "+1 weapon penetration."
     },
     {
+      "ID": "mod_balanced_melee",
+      "DisplayName": "Apply Balanced",
+      "Blueprint": "mod_balanced",
+      "Type": "Mod",
+      "Cost": "BC",
+      "TargetPart": "MeleeWeapon",
+      "NumberMade": 1,
+      "Description": "+1 to hit."
+    },
+    {
       "ID": "mod_reinforced_plating_armor",
       "DisplayName": "Apply Reinforced Plating",
       "Blueprint": "mod_reinforced_plating",

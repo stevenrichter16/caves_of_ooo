@@ -19,11 +19,13 @@ namespace CavesOfOoo.Core
         {
             var material = thing?.GetPart<MaterialPart>();
             if (material == null && thing?.GetPart<WeaponAssemblyPart>()?.HeadConducts == true) return Charge;
-            if (material == null || material.ParentEntity != thing || thing.HasTag("Creature")) return null;
+            if (material == null) return MaterialTraits.Describe(thing);
+            if (material.ParentEntity != thing || thing.HasTag("Creature")) return null;
             string fire = Fire(thing, material);
             string charge = ObjectStatusMatrix.IsConductiveMaterial(material)
                 || material.Conductivity >= TilePropagationSystem.ConductiveThreshold ? Charge : null;
-            return fire == null ? charge : charge == null ? fire : fire + "; " + charge;
+            string worn = MaterialTraits.Describe(thing), own = fire == null ? charge : charge == null ? fire : fire + "; " + charge;
+            return own == null ? worn : worn == null ? own : own + "; " + worn;
         }
 
         static string Fire(Entity thing, MaterialPart material)

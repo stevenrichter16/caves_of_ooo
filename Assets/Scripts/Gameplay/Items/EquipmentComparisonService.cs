@@ -294,6 +294,7 @@ namespace CavesOfOoo.Core
             void Add(string stat, long amount) { values.TryGetValue(stat, out long prior); values[stat] = prior + sign * amount; }
             var armor = item.GetPart<ArmorPart>();
             if (armor != null) { Add("DV", armor.DV); if (actor.GetStat("Speed") != null) Add("Speed", -(long)armor.SpeedPenalty); }
+            if (MaterialTraits.DrawsShock(item)) Add("ElectricResistance", -MaterialTraits.ShockPerPiece);
             string raw = item.GetPart<EquippablePart>()?.EquipBonuses;
             foreach (var modifier in StatModifiers.Parse(raw))
             {

@@ -22,8 +22,8 @@ namespace CavesOfOoo.Core
         public string Work;
         /// <summary>The word for it in a name, and the usual material's word that it replaces ("iron helmet").</summary>
         public string Name, Replaces;
-        /// <summary>One plain sentence for the recipe and the finished thing.</summary>
-        public string Note;
+        /// <summary>One plain sentence for the recipe and the finished thing, and one more for what it does on the body or in the hand.</summary>
+        public string Note, Worn, Held;
 
         public int WeightPercent = 100;
         /// <summary>Damage added to an edged or pointed weapon, and to a blunt one.</summary>

@@ -60,7 +60,11 @@ namespace CavesOfOoo.Core
                 string label = ItemExamineService.BonusLabel(bonus.StatName);
                 AddBonus(lines, highlights, label, label.ToLowerInvariant(), bonus.Amount);
             }
-            if (!string.IsNullOrEmpty(plan?.Swap?.Note)) lines.Add(plan.Swap.Note);
+            bool gear = armor != null || weapon != null && blueprint.Parts.ContainsKey("Physics");
+            bool metal = plan?.Swap != null ? MaterialTraits.HasTag(plan.Swap.MaterialTags, "Metal") : gear && MaterialTraits.IsMetal(blueprint);
+            if (armor != null && metal) AddBonus(lines, highlights, "Shock resistance", "shock resistance", -MaterialTraits.ShockPerPiece);
+            if (!string.IsNullOrEmpty(plan?.Note)) lines.Add(plan.Note);
+            else if (gear && metal) lines.Add("Iron can be improved twice, other materials once.");
             if (blueprint.Parts.TryGetValue("CureTonic", out var cure) && Read(cure, "CureEffect") == nameof(BleedingEffect))
             {
                 lines.Add("Stops bleeding when applied. Restores no health.");

@@ -68,6 +68,9 @@ namespace CavesOfOoo.Core
             Duration = -1;
         }
 
+        /// <summary>Choir-iron worn against the skin gives spores nothing to take hold of.</summary>
+        public override bool CanBeAppliedTo(Entity target) => MaterialTraits.SporeWard(target) == null;
+
         public override void OnApply(Entity target)
         {
             if (target == null) return;

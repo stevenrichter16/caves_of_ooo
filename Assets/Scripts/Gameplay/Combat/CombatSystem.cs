@@ -1495,16 +1495,17 @@ namespace CavesOfOoo.Core
             if (damage.IsAcidDamage())     ApplyResistanceFor(target, damage, "AcidResistance");
             if (damage.IsHeatDamage())     ApplyResistanceFor(target, damage, "HeatResistance");
             if (damage.IsColdDamage())     ApplyResistanceFor(target, damage, "ColdResistance");
-            if (damage.IsElectricDamage()) ApplyResistanceFor(target, damage, "ElectricResistance");
+            if (damage.IsElectricDamage()) ApplyResistanceFor(target, damage, "ElectricResistance", -MaterialTraits.ShockPenalty(target));
         }
 
         /// <summary>
         /// Apply a single resistance stat to a damage instance using Qud's formula.
+        /// <paramref name="worn"/> is what the wearer's gear adds or takes away for being made of what it is made of.
         /// </summary>
-        private static void ApplyResistanceFor(Entity target, Damage damage, string resistanceStatName)
+        private static void ApplyResistanceFor(Entity target, Damage damage, string resistanceStatName, int worn = 0)
         {
             if (damage.Amount <= 0) return;
-            int resist = target.GetStatValue(resistanceStatName, 0);
+            int resist = target.GetStatValue(resistanceStatName, 0) + worn;
             if (resist == 0) return;
 
             int amountBefore = damage.Amount;
@@ -1519,7 +1520,10 @@ namespace CavesOfOoo.Core
             else
             {
                 // Negative resistance = vulnerability. -50 means +50% damage.
-                damage.Amount += (int)(damage.Amount * (resist / -100f));
+                int more = (int)(damage.Amount * (resist / -100f));
+                // Rounded, or one worn piece would never be felt in an ordinary shock.
+                if (worn < 0) more = (int)System.Math.Round(damage.Amount * (resist / -100.0), System.MidpointRounding.AwayFromZero);
+                damage.Amount += more;
             }
 
             // ResistanceApplied diag — surfaces the per-resistance
@@ -1537,6 +1541,7 @@ namespace CavesOfOoo.Core
                     {
                         resistanceStat = resistanceStatName,
                         resistancePercent = resist,
+                        fromWornGear = worn,
                         amountBefore = amountBefore,
                         amountAfter = damage.Amount,
                         delta = damage.Amount - amountBefore

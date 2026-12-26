@@ -207,7 +207,12 @@ namespace CavesOfOoo.Core
                 QuietWaterRefresh = LiquidId == "water" && ParentEntity?.BlueprintName != LiquidVesselService.PoolBlueprint
                     && LiquidCoveredEffect.IsDrenchedBystander(mover)
             };
-            mover.ApplyEffect(coat, ParentEntity, null);
+            if (!mover.ApplyEffect(coat, ParentEntity, null))
+            {
+                Diag.Record("liquid", "CoatRejected", mover, ParentEntity,
+                    new { reason = "RefusedByMover", liquidId = LiquidId, volume = Volume });
+                return true;
+            }
             Diag.Record("liquid", "Coated", mover, ParentEntity,
                 new { liquidId = LiquidId, amount = exposure, volume = Volume, cap });
             return true;

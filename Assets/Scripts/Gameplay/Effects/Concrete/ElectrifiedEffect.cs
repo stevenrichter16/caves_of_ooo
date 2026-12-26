@@ -39,6 +39,7 @@ namespace CavesOfOoo.Core
         public override void OnApply(Entity target)
         {
             ReportObservedOnset(target, target.GetDisplayName() + " is electrified!");
+            MaterialTraits.ReportShock(target);
 
             // Wet targets receive amplified charge (and the effect lingers
             // longer). LQ.5 generalization (additive OR): a conductive
