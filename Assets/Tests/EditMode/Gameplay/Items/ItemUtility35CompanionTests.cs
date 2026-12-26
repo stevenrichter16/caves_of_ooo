@@ -267,6 +267,23 @@ namespace CavesOfOoo.Tests
             Assert.False(Pack.Objects.Contains(item));
         }
 
+        [TestCase("CookedMeat", true)]
+        [TestCase("HealingTonic", false)]
+        public void CareReportsOnePortionRatherThanTheRemainingStack(string blueprint, bool meal)
+        {
+            var companion = Companion();
+            companion.GetStat("Hitpoints").BaseValue = 1;
+            var stack = Carry(blueprint);
+            stack.GetPart<StackerPart>().StackCount = 3;
+            string name = stack.GetDisplayName(includeStackCount: false);
+            MessageLog.Clear();
+            Assert.True(Act(stack, SelectCare(stack, companion, meal)));
+            Assert.AreEqual(2, Amount(stack));
+            string line = MessageLog.GetMessages().Single(m => m.StartsWith(meal ? "You share " : "You use ", StringComparison.Ordinal));
+            Assert.That(line, Does.Contain(meal ? "a serving of " + name : "1 " + name).And.Not.Contain("(x"));
+            StringAssert.Contains(companion.GetDisplayName(), line);
+        }
+
         [Test] public void FieldMealSharesItsActualHealingAndOneBleedWithoutReplacingPreparation()
         {
             var target = Companion(); target.GetStat("Hitpoints").BaseValue = 1;

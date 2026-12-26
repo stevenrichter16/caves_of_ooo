@@ -158,6 +158,7 @@ namespace CavesOfOoo.Core
             if (payload.Kind == "Tonic" && !item.GetPart<TonicPart>().StageTreatmentVessel(zone, pack, tx))
                 return Reject(actor, item, "vessel-unavailable");
             var recipientHealth = target.GetStat("Hitpoints"); StatusEffectsPart treatedStatus = null;
+            string unitName = item.GetDisplayName(includeStackCount: false);
             string blueprint = item.BlueprintName; var payment = InventoryTransferSnapshot.Capture(pack, item);
             tx.Do(null, payment.Restore);
             if (!payment.Apply(() => pack.TryConsumeOne(item)) || !payment.ClaimChanges(tx, actor, command))
@@ -243,7 +244,7 @@ namespace CavesOfOoo.Core
             tx.AfterCommit(() => ZoneRenderHooks.MarkCellDirty(at.X, at.Y, "CompanionCare"));
             tx.AfterCommit(() => Diag.Record("event", "CompanionCareUsed", actor, target,
                 new { item = item.BlueprintName, healed, cured, sharedMeal = payload.Meal, preparation = payload.Stat }));
-            tx.AfterCommit(() => MessageLog.Add("You " + (payload.Meal ? "share " : "use ") + item.GetDisplayName()
+            tx.AfterCommit(() => MessageLog.Add((payload.Meal ? "You share a serving of " : "You use 1 ") + unitName
                 + (payload.Meal ? " with " : " to treat ") + target.GetDisplayName() + "."
                 + (healed > 0 ? $" Restored {healed} HP." : "")));
             return true;
