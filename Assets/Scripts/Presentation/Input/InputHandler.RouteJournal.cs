@@ -30,6 +30,9 @@ namespace CavesOfOoo.Rendering
                 {
                     if (RouteRecording.MarkRequired(PlayerEntity, CurrentZone))
                         MessageLog.Add("Marked this visit as a required stop.");
+                    else if (CavesOfOoo.Core.WorldMap.IsWorldMapZoneID(CurrentZone?.ZoneID))
+                        MessageLog.Add("Return to the ground to mark a stop.");
+                    else MessageLog.Add("This visit could not be marked.");
                 }));
                 options.Add(("Review recording", () => OpenDecisionReader(DescribeRoute(draft))));
                 options.Add(("Finish and name this route", () => OpenRouteName(draft)));
@@ -59,7 +62,7 @@ namespace CavesOfOoo.Rendering
 
         private static string RouteJournalTitle(RecordedRoute draft) => draft == null ? "Route journal"
             : draft.Truncated ? "Route journal · Recording limit reached"
-            : $"Route journal · Recording · {draft.Points.Count - 1} steps";
+            : "Route journal · Recording · " + RouteLength(draft);
 
         private void OpenSavedRoute(RecordedRoute route)
         {
@@ -162,28 +165,64 @@ namespace CavesOfOoo.Rendering
             ExitCenteredPopupOverlayViewToGameplay();
         }
 
+        private static string RouteLength(RecordedRoute route)
+        {
+            int steps = 0;
+            bool gap = false;
+            foreach (var point in route.Points)
+            {
+                if (point.Kind == RouteFootfallKind.Gap) gap = true;
+                else if (point.Kind is RouteFootfallKind.Walk or RouteFootfallKind.Crossing) steps++;
+            }
+            return (steps == 1 ? "1 step" : steps + " steps") + (gap ? " · Gap in walk" : "");
+        }
+
         private static string DescribeRoute(RecordedRoute route)
         {
             var points = route.Points;
             var text = new StringBuilder(string.IsNullOrEmpty(route.Name) ? "Recorded walk" : route.Name);
-            text.Append("\n\n").Append(points.Count - 1).AppendLine(" recorded steps");
+            text.Append("\n\n").AppendLine(RouteLength(route));
             if (route.Truncated) text.AppendLine("Recording stopped when the journal reached its step limit.");
+            if (points.Exists(p => p.Kind == RouteFootfallKind.Gap))
+                text.AppendLine("Porters need a continuous walk. You can still keep this record.");
+            else if (!route.Truncated)
+                text.AppendLine("A porter still needs a suitable path for their load.");
             text.Append("Start at ").AppendLine(RoutePointText(points[0]));
+            int steps = 0;
             for (int i = 0; i < points.Count; i++)
             {
                 var point = points[i];
-                if (point.Kind == RouteFootfallKind.Crossing || point.Kind == RouteFootfallKind.Gap)
-                    text.Append("\n").Append(point.Kind == RouteFootfallKind.Crossing ? "Crossing" : "Gap in walk")
-                        .Append(" after step ").Append(i - 1).Append("\n").Append(RoutePointText(points[i - 1]))
-                        .Append(" → ").AppendLine(RoutePointText(point));
+                if (point.Kind is RouteFootfallKind.Walk or RouteFootfallKind.Crossing) steps++;
+                if (i > 0 && point.Kind is RouteFootfallKind.Crossing or RouteFootfallKind.Gap)
+                {
+                    var from = points[i - 1];
+                    // Stepping onto and back off the map interrupts one continuous walk.
+                    if (CavesOfOoo.Core.WorldMap.IsWorldMapZoneID(point.ZoneId) && !point.Required
+                        && i + 1 < points.Count && points[i + 1].Kind == RouteFootfallKind.Gap)
+                    {
+                        text.AppendLine("\nGap via world map");
+                        point = points[++i];
+                    }
+                    else text.AppendLine(point.Kind == RouteFootfallKind.Crossing ? "\nCrossing" : "\nGap in walk");
+                    text.Append(RoutePointText(from)).Append(" → ").AppendLine(RoutePointText(point));
+                }
                 if (point.Required)
-                    text.Append("\nRequired stop at step ").Append(i).Append("\n").AppendLine(RoutePointText(point));
+                {
+                    text.Append("\nRequired stop ").AppendLine(point.Kind == RouteFootfallKind.Gap ? "on arrival"
+                        : i == 0 ? "at start" : $"at step {steps}").AppendLine(RoutePointText(point));
+                }
             }
-            text.Append("\nEnd at ").AppendLine(RoutePointText(points[points.Count - 1]));
-            text.Append("\nA record of your walk. A porter still needs a suitable path for their load.");
-            return text.ToString();
+            return text.Append("\nEnd at ").Append(RoutePointText(points[points.Count - 1])).ToString();
         }
 
-        private static string RoutePointText(RecordedRoutePoint point) => $"{point.ZoneId} ({point.X}, {point.Y})";
+        private static string RoutePointText(RecordedRoutePoint point)
+        {
+            // Only the transition onto the world map is stored. Its canvas cell isn't
+            // the player's departure point on returning to the ground.
+            if (CavesOfOoo.Core.WorldMap.IsWorldMapZoneID(point.ZoneId)) return "world map";
+            var (x, y, depth) = CavesOfOoo.Core.WorldMap.FromZoneID(point.ZoneId);
+            string area = x >= 0 && y >= 0 ? $"map [{x},{y}]" + (depth == 0 ? "" : $", depth {depth}") : point.ZoneId;
+            return $"{area} · tile [{point.X},{point.Y}]";
+        }
     }
 }

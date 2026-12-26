@@ -400,6 +400,11 @@ or remove a saved walk from the same journal. Continue restores the draft
 or finished route. Repeated visits to a square keep their own marks.
 [Route journal verification](Verification/MachineSystems/RouteJournal20261129/README.md)
 
+The displayed step count includes walking and ordinary crossings. The
+journal labels the map square separately from the local tile. A trip via
+the world map interrupts the walk. You can still keep the record, but
+a porter cannot follow a path with gaps.
+
 The journal records successful walking inputs and stores both ends of an
 ordinary chunk crossing before the transition autosave. If the matching
 arrival is blocked, it records the actual landing and flags the gap. A
