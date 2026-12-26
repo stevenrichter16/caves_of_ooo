@@ -487,7 +487,12 @@ namespace CavesOfOoo.Rendering
                         // Consecutive conditions have equal priority. The second
                         // can only survive ranking when the first is also visible.
                         bool same = i > 0 && facts[i - 1].Kind == CombatChange.Applied && facts[i - 1].Subject == f.Subject;
-                        text = same ? StatusText(f.Text) : Condition(f, width);
+                        // A single named spell target is already in the heading.
+                        // Use that room for the duration after a direct hit.
+                        bool named = i > 0 && facts[i - 1].Kind == CombatChange.Contact &&
+                            facts[i - 1].Text == "Hit" && facts[i - 1].Subject == f.Subject &&
+                            view.Spell.Length > 0 && view.Title.EndsWith(Arrow + f.Subject, StringComparison.OrdinalIgnoreCase);
+                        text = same || named ? StatusText(f.Text) : Condition(f, width);
                         rank = 3; break;
                     case CombatChange.Resistance:
                         if (f.Before != f.After) text = text.Replace(" damage ", " ");

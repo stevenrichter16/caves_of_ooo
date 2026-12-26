@@ -85,7 +85,7 @@ namespace CavesOfOoo.Tests
             var f = CalmFixture(visible: true);
             Assert.That(Changes(CombatChange.Applied).Single().Text, Does.StartWith("Pacified"));
             var lines = CombatLogView.Summary(CombatHistory.At(0), 3, 26);
-            Assert.That(lines.Any(line => line.Text.Contains("Pacified")));
+            Assert.That(lines.Any(line => line.Text == "Pacified (up to 50 turns)"));
             Assert.False(lines.Any(line => line.Text.StartsWith("Hit ")));
             CombatSystem.ApplyDamage(f.target, new Damage(0), null, f.zone);
             Assert.IsEmpty(Changes(CombatChange.Ended));
