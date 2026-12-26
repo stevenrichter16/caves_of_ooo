@@ -32,6 +32,25 @@ namespace CavesOfOoo.Tests
     }
     public class GameAuditWeaponUnitTests : WeaponUnitFixture
     {
+        [TestCase(true)]
+        [TestCase(false)]
+        public void ForgeReportsAddressThePlayerAndNameOtherWorkers(bool player)
+        {
+            var actor = Crafter();
+            if (!player)
+            {
+                actor.Tags.Remove("Player");
+                actor.GetPart<RenderPart>().DisplayName = "Orrit";
+            }
+            var weapon = Stock(actor, 1);
+            StringAssert.StartsWith(player ? "You forge " : "Orrit forges ", MessageLog.GetLast());
+            Assert.True(WeaponForgingService.TryReforge(actor, Factory, weapon,
+                Units(actor, "IronSpikeComponent", 1), out var changed, out _, out var why), why);
+            StringAssert.StartsWith(player ? "You re-forge " : "Orrit re-forges ", MessageLog.GetLast());
+            Assert.True(WeaponTemperingService.TryTemper(actor, changed, Quench(actor), out var reason), reason);
+            StringAssert.StartsWith(player ? "You quench " : "Orrit quenches ", MessageLog.GetLast());
+        }
+
         [TestCase("none")] [TestCase("equivalent")] [TestCase("modified")] [TestCase("full")]
         public void SingleForgeReturnsItsActualPositiveCarriedRecipient(string prior)
         {

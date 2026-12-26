@@ -157,7 +157,7 @@ namespace CavesOfOoo.Tests
                 Assert.IsTrue(InventorySystem.ExecuteCommand(new DropCommand(torch), actor, zone).Success);
                 if (throwDuringClone) throw new InvalidOperationException("clone preparation probe");
             };
-            if (!throwDuringClone) MessageLog.OnMessage = message => { if (message.Contains(" quenches ")) throw new InvalidOperationException("publication probe"); };
+            if (!throwDuringClone) MessageLog.OnMessage = message => { if (message.StartsWith("You quench ", StringComparison.Ordinal)) throw new InvalidOperationException("publication probe"); };
             try { Assert.Throws<InvalidOperationException>(() => WeaponTemperingService.TryTemper(actor, source, medium, out _)); }
             finally { CloneProbe.Callback = null; MessageLog.OnMessage = null; }
             Assert.IsFalse(actor.GetPart<InventoryPart>().Objects.Contains(torch)); Assert.IsTrue(zone.GetAllEntities().Contains(torch));

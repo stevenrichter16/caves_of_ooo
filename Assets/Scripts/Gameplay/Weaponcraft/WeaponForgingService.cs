@@ -88,7 +88,8 @@ namespace CavesOfOoo.Core
             }
             weapon = recipient;
             transaction.AfterCommit(() => GuidedLesson.Accomplish(crafter, GuidedLesson.Forge));
-            string successText = crafter.GetDisplayName() + " forges " + InventoryPart.GetUnitDisplayName(recipient) + ".";
+            string successText = (crafter.HasTag("Player") ? "You forge " : crafter.GetDisplayName() + " forges ")
+                + InventoryPart.GetUnitDisplayName(recipient) + ".";
             if (deferSuccess) transaction.AfterCommit(() => MessageLog.Add(successText)); else MessageLog.Add(successText);
             if (Diag.IsChannelEnabled(DiagCategory))
                 Diag.Record(DiagCategory, "WeaponForged", actor: crafter, target: recipient,
@@ -279,7 +280,8 @@ namespace CavesOfOoo.Core
             }
             operation.MoveMark(weapon, recipient);
             affectedWeapon = recipient; returnedComponent = returned;
-            string successText = crafter.GetDisplayName() + " re-forges " + InventoryPart.GetUnitDisplayName(recipient) + ".";
+            string successText = (crafter.HasTag("Player") ? "You re-forge " : crafter.GetDisplayName() + " re-forges ")
+                + InventoryPart.GetUnitDisplayName(recipient) + ".";
             void Publish() { if (melted) MessageLog.Add("The re-forging melts away the temper."); MessageLog.Add(successText); }
             if (deferSuccess) transaction.AfterCommit(Publish); else Publish();
             if (Diag.IsChannelEnabled(DiagCategory))

@@ -138,7 +138,8 @@ namespace CavesOfOoo.Core
             }
             operation.MoveMark(weapon, recipient);
             affectedWeapon = recipient;
-            string successText = crafter.GetDisplayName() + " quenches " + InventoryPart.GetUnitDisplayName(recipient)
+            string successText = (crafter.HasTag("Player") ? "You quench " : crafter.GetDisplayName() + " quenches ")
+                + InventoryPart.GetUnitDisplayName(recipient)
                 + " - the metal drinks the coating.";
             if (deferSuccess) transaction.AfterCommit(() => MessageLog.Add(successText)); else MessageLog.Add(successText);
             if (Diag.IsChannelEnabled(DiagCategory))
