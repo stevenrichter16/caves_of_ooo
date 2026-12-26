@@ -16,6 +16,95 @@ namespace CavesOfOoo.Rendering
         bool _throwConfirmNeedsRelease;
         bool IsMeasuredFollowup => _pendingThrowTarget?.PreparedTarget != null;
 
+        ThrowAttackIntent _throwAttack;
+
+        // Bind consent to the actual aim and the disclosed recipients. The
+        // ordinary inventory command still owns payment and physical flight.
+        sealed class ThrowAttackIntent
+        {
+            public readonly ThrowPreview Preview;
+            readonly ThrowTargetState state;
+            readonly ThrowIntent aim;
+            readonly Entity item, launcher;
+            readonly Cell source;
+            readonly string custody;
+            readonly (string effect, int duration, string dice, float magnitude, string brew) dose;
+            readonly ThrowMode mode;
+            readonly bool focused;
+            readonly int range;
+
+            public ThrowAttackIntent(InputHandler input)
+            {
+                state = input._pendingThrowTarget;
+                aim = state.Intent;
+                item = state.Item;
+                launcher = state.Launcher;
+                source = input.CurrentZone.GetEntityCell(input.PlayerEntity);
+                custody = ThrowingRules.SourcePlace(input.PlayerEntity, item, input.CurrentZone);
+                dose = Dose();
+                mode = state.Mode;
+                focused = state.Focused;
+                range = input._worldCursorState.MaxRange ?? 0;
+                Preview = Forecast(input);
+            }
+
+            (string, int, string, float, string) Dose()
+            {
+                var status = item.GetPart<StatusTonicPart>();
+                return (status?.EffectName, status?.EffectDuration ?? 0, status?.EffectDamageDice,
+                    status?.EffectMagnitude ?? 0, item.GetPart<BrewItemPart>()?.EffectsRaw);
+            }
+
+            ThrowPreview Forecast(InputHandler input) => ThrowPreview.Build(input.CurrentZone, input.PlayerEntity,
+                item, aim, range, focused, mode == ThrowMode.Driving);
+
+            public bool IsCurrent(InputHandler input)
+            {
+                if (state != input._pendingThrowTarget || item != state.Item || launcher != state.Launcher
+                    || aim != state.Intent || mode != state.Mode || focused != state.Focused
+                    || custody != ThrowingRules.SourcePlace(input.PlayerEntity, item, input.CurrentZone) || dose != Dose()
+                    || source == null || source != input.CurrentZone.GetEntityCell(input.PlayerEntity)
+                    || input._worldCursorState.X != aim.X || input._worldCursorState.Y != aim.Y
+                    || range != (launcher == null ? HandlingService.GetThrowRange(input.PlayerEntity, item)
+                        : SlingGearPart.Range(input.PlayerEntity, item))) return false;
+                var current = Forecast(input);
+                if (current.Trace.HitEntity != Preview.Trace.HitEntity || current.Trace.ImpactCell != Preview.Trace.ImpactCell
+                    || current.Trace.BurstCell != Preview.Trace.BurstCell || current.Trace.Intent != aim
+                    || current.Bystanders.Count != Preview.Bystanders.Count) return false;
+                for (int i = 0; i < current.Bystanders.Count; i++)
+                    if (current.Bystanders[i] != Preview.Bystanders[i]) return false;
+                return true;
+            }
+        }
+
+        void ResolveThrowAttackConfirmation(bool confirmed, Entity expected)
+        {
+            var request = _throwAttack;
+            _throwAttack = null;
+            ExitCenteredPopupOverlayViewToGameplay();
+            if (_pendingThrowTarget == null || _throwSelectionActor != PlayerEntity || _throwSelectionZone != CurrentZone)
+            {
+                ExitThrowTargetingToNormal();
+                return;
+            }
+            _inputState = InputState.ThrowTargeting;
+            _throwConfirmNeedsRelease = true;
+            if (!confirmed)
+            {
+                RefreshThrowPreview(true);
+                return;
+            }
+            if (IsMeasuredFollowup && !RefreshMeasuredFollowup()) return;
+            if (request.Preview.Bystanders[0].owner != expected || !request.IsCurrent(this)
+                || (_pendingThrowTarget.Origin == ThrowOriginKind.ControllerQuick && !CanQuickThrow(_pendingThrowTarget.Item, out _)))
+            {
+                ExitThrowTargetingToNormal();
+                MessageLog.Add("The situation changed. Choose your throw again.");
+                return;
+            }
+            CommitAimedThrow();
+        }
+
         bool ThrowConfirmHeld() => InputHelper.GetKey(KeyCode.Return)
             || InputHelper.GetKey(KeyCode.KeypadEnter) || Input.GetMouseButton(0);
 

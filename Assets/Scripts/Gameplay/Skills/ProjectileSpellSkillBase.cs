@@ -83,7 +83,7 @@ namespace CavesOfOoo.Skills
             var path = new System.Collections.Generic.List<Point>();
             var targets = SkillLine.Collect(
                 ctx.Zone, actor, actorPos.x, actorPos.y, dx, dy, AbilityRange,
-                out bool blockedByWall, visitedCells: path);
+                out bool blockedByWall, visitedCells: path, aimAtCoals: this is Pyromancy_Kindle);
             Entity target = targets.Count > 0 ? targets[0] : null;
 
             // FX path: source-exclusive cells along the line, ending at
@@ -106,51 +106,17 @@ namespace CavesOfOoo.Skills
                 SpellFxCapture.TargetOnPath(ctx.Zone, target);
                 bool seen = CombatHistory.Seen(target);
                 bool seenActor = CombatHistory.Seen(actor);
-                if (seen)
-                {
-                    CombatHistory.SpellTarget(actor, target);
-                    CombatHistory.Add(CombatChange.Contact, "Hit", CombatHistory.Name(target, actor));
-                    ReportContact(actor, target);
-                }
+                if (seen) CombatHistory.SpellTarget(actor, target);
                 else if (seenActor) CombatHistory.Add(CombatChange.Contact, "Lost sight of the projectile");
-                int damage = DiceRoller.Roll(DamageDice, ctx.Rng);
-                if (damage > 0)
+
+                string outcome = ResolveFixture(actor, target, ctx.Zone);
+                if (outcome == null)
+                    Strike(ctx, target, seen, seenActor);
+                else if (seen)
                 {
-                    int actualDamage = SpellDamageHelpers.ApplySpellDamage(
-                        target, damage, ElementAttribute, actor, ctx.Zone, out ElementAside felt);
-
-                    string subject = actor.HasTag("Player") ? "Your " + DisplayName : actor.GetDisplayName();
-                    if (seen) felt.Tell((seenActor ? subject : "Something") + " " + ImpactVerb + " " +
-                        target.GetDisplayName() + " for " + actualDamage + " damage!");
-                    else if (seenActor) MessageLog.Add(subject + " disappears from sight.");
-
-                    if (Diag.IsChannelEnabled("damage"))
-                    {
-                        Diag.Record(
-                            category: "damage",
-                            kind: "SpellDamage",
-                            actor: actor,
-                            target: target,
-                            payload: new
-                            {
-                                powerClass = GetType().Name,
-                                diceRolled = DamageDice,
-                                rawRoll = damage,
-                                elementAttribute = ElementAttribute,
-                                actualDamage = actualDamage
-                            });
-                    }
+                    CombatHistory.Add(CombatChange.Contact, outcome, CombatHistory.Name(target, actor));
+                    MessageLog.AddObserved(target, DisplayName + " strikes the " + target.GetDisplayName() + ". " + outcome);
                 }
-
-                // Alive targets get the on-hit while still alive; a
-                // breakable object that survived the hit is equally
-                // valid — what the effect MEANS for its material is
-                // ObjectStatusMatrix's decision, not this gate's.
-                var structural = target.GetPart<DestructiblePart>();
-                bool objectStillStanding = !target.HasTag("Creature")
-                    && structural != null && !structural.IsDestroyed;
-                if (target.GetStatValue("Hitpoints", 0) > 0 || objectStillStanding)
-                    ApplyOnHitEffect(target, ctx.Zone, ctx.Rng);
             }
             else if (blockedByWall)
             {
@@ -178,6 +144,59 @@ namespace CavesOfOoo.Skills
             // A fired bolt is a real cast whether or not it found a body —
             // the dispatcher applies the cooldown off this true.
             return true;
+        }
+
+        // Fixtures can take the spell directly without a damage roll.
+        // Return the outcome to report, or null for an ordinary strike.
+        // In both cases the ground also receives the impact.
+        protected virtual string ResolveFixture(Entity actor, Entity target, Zone zone) => null;
+
+        private void Strike(SkillEventContext ctx, Entity target, bool seen, bool seenActor)
+        {
+            var actor = ctx.Attacker;
+            if (seen)
+            {
+                CombatHistory.Add(CombatChange.Contact, "Hit", CombatHistory.Name(target, actor));
+                ReportContact(actor, target);
+            }
+            int damage = DiceRoller.Roll(DamageDice, ctx.Rng);
+            if (damage > 0)
+            {
+                int actualDamage = SpellDamageHelpers.ApplySpellDamage(
+                    target, damage, ElementAttribute, actor, ctx.Zone, out ElementAside felt);
+
+                string subject = actor.HasTag("Player") ? "Your " + DisplayName : actor.GetDisplayName();
+                if (seen) felt.Tell((seenActor ? subject : "Something") + " " + ImpactVerb + " " +
+                    target.GetDisplayName() + " for " + actualDamage + " damage!");
+                else if (seenActor) MessageLog.Add(subject + " disappears from sight.");
+
+                if (Diag.IsChannelEnabled("damage"))
+                {
+                    Diag.Record(
+                        category: "damage",
+                        kind: "SpellDamage",
+                        actor: actor,
+                        target: target,
+                        payload: new
+                        {
+                            powerClass = GetType().Name,
+                            diceRolled = DamageDice,
+                            rawRoll = damage,
+                            elementAttribute = ElementAttribute,
+                            actualDamage = actualDamage
+                        });
+                }
+            }
+
+            // Alive targets get the on-hit while still alive; a
+            // breakable object that survived the hit is equally
+            // valid — what the effect MEANS for its material is
+            // ObjectStatusMatrix's decision, not this gate's.
+            var structural = target.GetPart<DestructiblePart>();
+            bool objectStillStanding = !target.HasTag("Creature")
+                && structural != null && !structural.IsDestroyed;
+            if (target.GetStatValue("Hitpoints", 0) > 0 || objectStillStanding)
+                ApplyOnHitEffect(target, ctx.Zone, ctx.Rng);
         }
 
         // Contact includes inert objects that never qualify for an on-hit effect.

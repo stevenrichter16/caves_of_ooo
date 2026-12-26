@@ -70,6 +70,69 @@ namespace CavesOfOoo.Tests
             cell.IsVisible = cell.Explored = true;
         }
 
+        [TestCase("skin", false)] [TestCase("flask", true)]
+        public void WateringLogSeparatesTwoPaymentsOneGrowingRoundApart(string kind, bool pack)
+        {
+            var owner = Planted(length: 32);
+            var crop = owner.GetPart<CropPart>();
+            var vessel = Vessel(kind);
+            Reveal();
+            bool Water() => pack ? Use(vessel, FromPack(vessel).Single().Command) : Act(owner, vessel);
+
+            Assert.True(Water());
+            AssertState(crop, 0, 0, 40);
+            Assert.That(MessageLog.GetLast(), Does.Contain("Water for 40 more growing rounds.").And.Contain("2 water left"));
+            Clock.AdvanceClock(10);
+            Assert.That(Rows(owner).Single().Hint, Does.Contain("adds 1 growing round."));
+            Assert.True(Water());
+            AssertState(crop, 0, 1, 40);
+            Assert.That(MessageLog.GetLast(), Does.Contain("Water for 1 more growing round.").And.Contain("1 water left"));
+            MessageLog.Clear();
+            Assert.False(Act(owner, vessel));
+            Assert.AreEqual(1, Units(vessel));
+            Assert.That(string.Join(" ", MessageLog.GetRecent(3)), Does.Not.Contain("Water for"));
+        }
+
+        [TestCase(0, "Water for 8 more growing rounds.")]
+        [TestCase(7, "Water for 1 more growing round.")]
+        [TestCase(8, "Already enough water for harvest.")]
+        public void WateringLogCountsOnlyTheAdditionalWaterUsableBeforeHarvest(int moisture, string result)
+        {
+            var owner = Planted(water: moisture, stage: 1, length: 24);
+            var crop = owner.GetPart<CropPart>();
+            crop.TicksInStage = 16;
+            var vessel = Vessel("gourd", 1);
+            Reveal();
+            Assert.True(Act(owner, vessel));
+            Assert.That(MessageLog.GetLast(), Does.Contain(result).And.Contain("0 water left"));
+            AssertState(crop, 1, 16, 40);
+        }
+
+        [TestCase("hidden")] [TestCase("veto")] [TestCase("stale")]
+        public void WateringLogReservesTheGrowthReportForVisibleCommittedWork(string caseName)
+        {
+            var owner = Planted();
+            var vessel = Vessel();
+            Reveal();
+            var row = FromPack(vessel).Single();
+            MessageLog.Clear();
+            if (caseName == "stale")
+            {
+                owner.GetPart<CropPart>().Water(1);
+                Assert.False(Use(vessel, row.Command));
+            }
+            else
+            {
+                if (caseName == "veto") Player().AddPart(new FailAfterWater());
+                else Zone.GetCell(5, 5).IsVisible = false;
+                bool paid = Act(owner, vessel);
+                Assert.AreEqual(caseName == "hidden", paid);
+            }
+            Assert.AreEqual(caseName == "hidden" ? 2 : 3, Units(vessel));
+            Assert.That(string.Join(" ", MessageLog.GetRecent(4)), Does.Not.Contain("Water for").And.Not.Contain("for harvest."));
+        }
+
+
         [TestCase("Waterskin")] [TestCase("DrawgourdShell")] [TestCase("SunbladderShell")] [TestCase("RaingourdCup")]
         [TestCase("LiquidFlask")] [TestCase("TonicFlask")] [TestCase("ClayFlask")]
         [TestCase("GreybladderCup")] [TestCase("WritingInkVial")]

@@ -19,7 +19,7 @@ namespace CavesOfOoo.Skills
         }
 
         internal static List<Entity> SnapshotOccupants(IEnumerable<Cell> cells,
-            Entity exclude = null, bool reverse = false)
+            Entity exclude = null, bool reverse = false, bool visibleOnly = false)
         {
             var result = new List<Entity>();
             var seen = new HashSet<Entity>();
@@ -31,7 +31,9 @@ namespace CavesOfOoo.Skills
                 for (int n = 0; n < occupants.Count; n++)
                 {
                     var entity = occupants[reverse ? occupants.Count - 1 - n : n];
-                    if (entity != null && entity != exclude && seen.Add(entity)) result.Add(entity);
+                    // A large creature may have one cell in sight and another hidden.
+                    if (entity != null && entity != exclude && (!visibleOnly || cell.ShowsOccupant(entity))
+                        && seen.Add(entity)) result.Add(entity);
                 }
             }
             return result;
@@ -47,7 +49,7 @@ namespace CavesOfOoo.Skills
                 if (origin == null) continue;
                 for (int dir = 0; dir < 8; dir++)
                 {
-                    var cell = zone.GetCellInDirection(origin.X, origin.Y, dir);
+                    var cell = zone.GetCellInDirection(origin.X, origin.Y, dir, origin.Level);
                     if (cell != null && !ownCells.Contains(cell) && seen.Add(cell)) result.Add(cell);
                 }
             }
@@ -83,7 +85,7 @@ namespace CavesOfOoo.Skills
             var origin = SpatialQuery.ClosestCell(zone, actor, contact.X, contact.Y);
             if (origin == null) return -1;
             for (int dir = 0; dir < 8; dir++)
-                if (zone.GetCellInDirection(origin.X, origin.Y, dir) == contact) return dir;
+                if (zone.GetCellInDirection(origin.X, origin.Y, dir, origin.Level) == contact) return dir;
             return -1;
         }
 

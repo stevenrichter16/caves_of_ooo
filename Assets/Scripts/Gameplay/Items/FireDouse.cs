@@ -119,11 +119,22 @@ namespace CavesOfOoo.Core
                 }
                 bool cooled=WorldResourceActions.Finite(heat.Temperature) && heat.Temperature<before;
                 bool extinguished=cooled && heat.Temperature<CookingService.MinimumFiniteCookingTemperature;
-                MessageLog.Add(cooled ? (extinguished ? $"The water hisses and your {FireName} goes out in a cloud of steam. It keeps its fuel." : $"The water hisses on your {FireName}. It burns lower.")
+                string poured = LiquidRegistry.Get(liquid)?.DisplayName ?? liquid;
+                MessageLog.Add(cooled ? (extinguished ? $"The {poured} hisses and your {FireName} goes out in a cloud of steam. It keeps its fuel." : $"The {poured} hisses on your {FireName}. It burns lower.")
                     : "The poured cooling dose is spent, but your hearth does not cool.");
                 Diag.Record("furniture",cooled?"HearthDoused":"HearthCoolingRefused",actor,Hearth,
                     new { liquidId=liquid, amount, evaporated=Used, recoverable=Residual, before, after=heat.Temperature, fuel=fuel.FuelMass, extinguished });
             }
+        }
+
+        // One dose of spray evaporates on direct contact. The damp ground
+        // has no vessel volume, and can never trigger this again on its own.
+        internal static void Spray(Entity caster, Zone zone, Cell cell)
+        {
+            if (!TryQuote(zone, cell.X, cell.Y, "water", 1, out var dose) || dose == null) return;
+            bool seen = WorldResourceActions.DisclosedGroundOccupant(dose.Hearth, zone, cell);
+            using (seen ? null : MessageLog.WithoutObserver())
+                dose.Publish(caster);
         }
 
         internal static bool TryQuote(Zone zone, int x, int y, string liquid, int amount, out Quote quote)

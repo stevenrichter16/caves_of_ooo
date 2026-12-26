@@ -171,6 +171,9 @@ namespace CavesOfOoo.Tests
         {
             AbilityClarityTestSupport.Reset();
             actor = AbilityClarityTestSupport.Actor();
+            // These timing checks use unmodified skill cooldowns. The shared
+            // reader fixture otherwise gives every attribute a value of 100.
+            actor.GetStat("Willpower").BaseValue = Willpower.Ordinary;
             other = AbilityClarityTestSupport.Actor("local farmer");
             other.Tags.Remove("Player");
             other.AddPart(new BrainPart());
@@ -943,13 +946,322 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains("needs a long-blade",MessageLog.GetLast());
         }
 
+        void PrepareSpell(SpellSkillPart spell)
+        {
+            for (int x = 9; x <= 13; x++)
+                for (int y = 9; y <= 11; y++)
+                    zone.GetCell(x,y).IsVisible = zone.GetCell(x,y).Explored = true;
+            Assert.True(actor.GetPart<SkillsPart>().AddSkill(spell));
+            ability = actor.GetPart<ActivatedAbilitiesPart>().GetAbility(spell.ActivatedAbilityID);
+        }
+
+        GrimoireChargePart PrepareRite(ConsumingRiteSkillBase rite, int charges = 3)
+        {
+            PrepareSpell(rite);
+            var book = new Entity { ID = "inked" };
+            book.AddPart(new PhysicsPart());
+            var ink = new GrimoireChargePart { Charges = charges };
+            book.AddPart(ink);
+            Assert.True(actor.GetPart<InventoryPart>().AddObject(book));
+            return ink;
+        }
+
+        void StartCast(bool hotbar = false)
+        {
+            if (hotbar) Call("TryActivateAbility", 0);
+            else Call("ActivateAbilityByID", ability.ID);
+            if (ability.TargetingMode != AbilityTargetingMode.SelfCentered)
+            {
+                Assert.AreEqual("AwaitingDirection", Mode);
+                Call("ResolveAbilityCommand", ability, zone.GetEntityCell(actor), 1, 0,
+                    ability.TargetingMode == AbilityTargetingMode.AdjacentCell ? East : null);
+            }
+        }
+
+        void SettleCast()
+        {
+            Assert.AreEqual("WaitingForFxResolution", Mode);
+            Assert.AreEqual(tick, turns.TickCount);
+            Call("HandleWaitingForFxResolution");
+            Assert.AreEqual(tick + 10, turns.TickCount);
+            Assert.AreEqual("Normal", Mode);
+        }
+
+        string Question() => (string)typeof(InputHandler).GetMethod("AttackQuestion", Flags)
+            .Invoke(input, new object[] { other });
+
+        [TestCase(typeof(Cryomancy_RimeNova))]
+        [TestCase(typeof(Galvanism_BacklashCoil))]
+        [TestCase(typeof(Galvanism_Thunderclap))]
+        [TestCase(typeof(Pyromancy_Conflagration))]
+        [TestCase(typeof(Hydromancy_JetBlast))]
+        [TestCase(typeof(Pyromancy_FlameJet))]
+        [TestCase(typeof(Pyromancy_Backdraft))]
+        [TestCase(typeof(Galvanism_RailSpike))]
+        [TestCase(typeof(Pyromancy_EmberVein))]
+        [TestCase(typeof(Cryomancy_RimeGrip))]
+        [TestCase(typeof(Galvanism_ArcBolt))]
+        [TestCase(typeof(Pyromancy_FlamingHands))]
+        public void OrdinarySpellAsksBeforePaymentAndStillUsesTheOriginalShape(Type type)
+        {
+            PrepareSpell((SpellSkillPart)Activator.CreateInstance(type));
+            StartCast();
+            Unspent("AwaitingAttackConfirm");
+            StringAssert.Contains("local farmer", Question());
+            Call("ResolveAttackConfirmation", false);
+            Unspent();
+            StartCast(true);
+            Call("ResolveAttackConfirmation", true);
+            SettleCast();
+            Assert.Less(other.GetStatValue("Hitpoints"), 100);
+            Assert.Greater(ability.CooldownRemaining, 0);
+        }
+
+        [Test]
+        public void ChillDraftAsksBeforeFreezingANearbyFarmer()
+        {
+            PrepareSpell(new Cryomancy_ChillDraft());
+            var factory = new CavesOfOoo.Data.EntityFactory();
+            factory.LoadBlueprints(System.IO.File.ReadAllText(System.IO.Path.Combine(Application.dataPath,
+                "Resources/Content/Blueprints/Objects.json")));
+            Assert.True(zone.RemoveEntity(other));
+            other = factory.CreateEntity("Farmer");
+            Assert.True(zone.AddEntity(other, 11, 10));
+            var heat = other.GetPart<ThermalPart>();
+            float before = heat.Temperature;
+            StartCast();
+            Assert.AreEqual("AwaitingAttackConfirm", Mode);
+            Call("ResolveAttackConfirmation", false);
+            Assert.AreEqual("Normal", Mode);
+            Assert.AreEqual(tick, turns.TickCount);
+            Assert.Zero(ability.CooldownRemaining);
+            Assert.AreEqual(before, heat.Temperature);
+            StartCast(true);
+            Call("ResolveAttackConfirmation", true);
+            Assert.True(other.HasEffect<FrozenEffect>());
+            SettleCast();
+        }
+
+        [TestCase(typeof(Galvanism_ArcBolt), false)]
+        [TestCase(typeof(Galvanism_RailSpike), true)]
+        [TestCase(typeof(Pyromancy_EmberVein), true)]
+        public void OnlyPiercingCastsAskAboutTheBystanderBehindAnEnemy(Type type, bool asks)
+        {
+            PrepareSpell((SpellSkillPart)Activator.CreateInstance(type));
+            zone.MoveEntity(other, 12, 10);
+            var enemy = AbilityClarityTestSupport.Actor("attacker");
+            enemy.Tags.Remove("Player");
+            enemy.AddPart(new BrainPart());
+            enemy.GetPart<BrainPart>().SetPersonallyHostile(actor, false);
+            zone.AddEntity(enemy, 11, 10);
+            StartCast();
+            if (asks)
+            {
+                Unspent("AwaitingAttackConfirm");
+                Call("ResolveAttackConfirmation", false);
+                Unspent();
+            }
+            else
+            {
+                SettleCast();
+                Assert.AreEqual(100, other.GetStatValue("Hitpoints"));
+            }
+        }
+
+        [Test]
+        public void CalmUsesNoAttackPromptButBreakingThePeaceDoes()
+        {
+            PrepareSpell(new Spellcraft_Calm());
+            StartCast();
+            SettleCast();
+            Assert.True(other.GetPart<BrainPart>().HasGoal<NoFightGoal>());
+            other.GetPart<BrainPart>().SetPersonallyHostile(actor, false);
+            PrepareSpell(new Galvanism_ArcBolt());
+            StartCast();
+            Assert.AreEqual("AwaitingAttackConfirm", Mode);
+            Call("ResolveAttackConfirmation", false);
+            Assert.AreEqual(100, other.GetStatValue("Hitpoints"));
+        }
+
+        [TestCase(typeof(Galvanism_Overload))]
+        [TestCase(typeof(Pyromancy_Pyroclasm))]
+        public void NoQuestionUntilTheVisiblePrimerCanCarryTheAttack(Type type)
+        {
+            PrepareSpell((SpellSkillPart)Activator.CreateInstance(type));
+            StartCast();
+            Unspent();
+            if (type == typeof(Galvanism_Overload)) other.ApplyEffect(new WetEffect(), actor, zone);
+            else other.ApplyEffect(new BurningEffect(), actor, zone);
+            StartCast();
+            Unspent("AwaitingAttackConfirm");
+            Call("ResolveAttackConfirmation", false);
+            Unspent();
+        }
+
+        void MoveUpstairs()
+        {
+            var layout = new UpperLevelLayout();
+            Assert.True(layout.TryAddSurface(10, 10, UpperSupport.Solid));
+            Assert.True(layout.TryAddSurface(11, 10, UpperSupport.Span));
+            Assert.True(layout.TryAddStair(10, 11, 10, 10));
+            zone.RemoveEntity(actor);
+            Assert.True(zone.TryInstallUpperLevel(layout));
+            Assert.True(zone.AddEntity(actor, 10, 10, WalkLevel.Upper));
+            foreach (int x in new [] { 10, 11 })
+                zone.GetCell(x, 10, WalkLevel.Upper).IsVisible = zone.GetCell(x, 10, WalkLevel.Upper).Explored = true;
+        }
+
+        [TestCase(typeof(Rites_ShatteredRime))]
+        [TestCase(typeof(Cryomancy_RimeNova))]
+        [TestCase(typeof(Cryomancy_ChillDraft))]
+        [TestCase(typeof(Pyromancy_EmberVein))]
+        public void GroundOnlySpellsCannotReachDownThroughAnUpperWalkway(Type type)
+        {
+            var spell = (SpellSkillPart)Activator.CreateInstance(type);
+            var ink = spell is ConsumingRiteSkillBase rite ? PrepareRite(rite) : null;
+            if (ink == null) PrepareSpell(spell);
+            MoveUpstairs();
+            if (ink != null) StringAssert.Contains("ground level", RitePreviewBuilder.Build(actor, zone, ability.ID, 1, 0));
+            Call("ActivateAbilityByID", ability.ID);
+            Unspent();
+            StringAssert.Contains("ground level", MessageLog.GetLast());
+            Assert.False(spell.OnCommand(new SkillEventContext { Attacker = actor, Zone = zone,
+                SourceCell = zone.GetEntityCell(actor), DirectionX = 1, Rng = new System.Random(42) }));
+            Unspent();
+            if (ink != null) Assert.AreEqual(3, ink.Charges);
+        }
+
+        [Test]
+        public void BacklashCoilOnlyWarnsAndHitsOnTheCastersWalkway()
+        {
+            PrepareSpell(new Galvanism_BacklashCoil());
+            MoveUpstairs();
+            StartCast(); // The farmer is visible on the ground under the span.
+            Unspent();
+            zone.RemoveEntity(other);
+            Assert.True(zone.AddEntity(other, 11, 10, WalkLevel.Upper));
+            StartCast();
+            Unspent("AwaitingAttackConfirm");
+            Call("ResolveAttackConfirmation", true);
+            SettleCast();
+            Assert.Less(other.GetStatValue("Hitpoints"), 100);
+        }
+
+        [Test]
+        public void SameLevelProjectilesStillAskOnAnUpperWalkway()
+        {
+            PrepareSpell(new Galvanism_ArcBolt());
+            MoveUpstairs();
+            zone.RemoveEntity(other);
+            Assert.True(zone.AddEntity(other, 11, 10, WalkLevel.Upper));
+            StartCast();
+            Unspent("AwaitingAttackConfirm");
+            Call("ResolveAttackConfirmation", true);
+            SettleCast();
+            Assert.Less(other.GetStatValue("Hitpoints"), 100);
+        }
+
+        [TestCase(typeof(Rites_ShatteredRime), false)]
+        [TestCase(typeof(Rites_ShatteredRime), true)]
+        [TestCase(typeof(Rites_HangingBolt), true)]
+        [TestCase(typeof(Rites_VerdigrisBloom), false)]
+        [TestCase(typeof(Rites_VerdigrisBloom), true)]
+        public void VisibleCompanionGetsAChoiceBeforeADamagingRite(Type type, bool hotbar)
+        {
+            Assert.True(other.GetPart<BrainPart>().SetPartyLeader(actor));
+            var ink = PrepareRite((ConsumingRiteSkillBase)Activator.CreateInstance(type));
+            StartCast(hotbar);
+            Unspent("AwaitingAttackConfirm");
+            StringAssert.Contains("local farmer", Question());
+            Assert.AreEqual(3, ink.Charges);
+            Call("ResolveAttackConfirmation", false);
+            Unspent();
+            Assert.AreEqual(3, ink.Charges);
+
+            StartCast(hotbar);
+            Unspent("AwaitingAttackConfirm");
+            Call("ResolveAttackConfirmation", true);
+            SettleCast();
+            Assert.Less(other.GetStatValue("Hitpoints"), 100);
+            Assert.AreEqual(2, ink.Charges, "The original rite, once.");
+            Assert.Greater(ability.CooldownRemaining, 0);
+        }
+
+        [TestCase("enemy")] [TestCase("unseen")] [TestCase("invisible")] [TestCase("dry")] [TestCase("away")]
+        public void NoExtraQuestionOrClueForAnUnseenOrUnaffectedNeighbor(string situation)
+        {
+            var ink = PrepareRite(new Rites_ShatteredRime(), situation == "dry" ? 0 : 3);
+            if (situation == "enemy") other.GetPart<BrainPart>().SetPersonallyHostile(actor,false);
+            if (situation == "unseen") East.IsVisible = false;
+            if (situation == "invisible") other.GetPart<RenderPart>().Visible = false;
+            if (situation == "away") zone.MoveEntity(other,9,10);
+            StartCast();
+            if (situation == "dry" || situation == "away") Unspent();
+            else SettleCast();
+            Assert.AreEqual(situation == "dry" ? 0 : situation == "away" ? 3 : 2, ink.Charges);
+            if (situation == "enemy") Assert.Less(other.GetStatValue("Hitpoints"), 100);
+        }
+
+        [TestCase("shift")] [TestCase("hide")] [TestCase("new bystander")]
+        [TestCase("new caster")] [TestCase("cooldown")] [TestCase("later replacement")]
+        public void ConfirmationStaysWithThePeopleAndTheRiteOriginallyChosen(string change)
+        {
+            var ink = PrepareRite(new Rites_ShatteredRime());
+            var stranger = AbilityClarityTestSupport.Actor("new arrival");
+            stranger.Tags.Remove("Player");
+            if (change == "later replacement")
+            {
+                var probe = new BeforeSkill { Command = ability.Command, Change = () => {
+                    zone.RemoveEntity(other);
+                    zone.AddEntity(stranger,11,10);
+                }};
+                actor.AddPart(probe);
+                actor.Parts.Remove(probe);
+                actor.Parts.Insert(0, probe);
+            }
+            StartCast();
+            Unspent("AwaitingAttackConfirm");
+            switch (change)
+            {
+                case "shift": zone.MoveEntity(other,12,10); break;
+                case "hide": East.IsVisible = false; break;
+                case "new bystander": zone.AddEntity(stranger,12,10); break;
+                case "new caster": input.PlayerEntity = stranger; break;
+                case "cooldown": ability.CooldownRemaining = 5; break;
+            }
+            Call("ResolveAttackConfirmation", true);
+            Assert.AreEqual("Normal", Mode);
+            Assert.AreEqual(tick, turns.TickCount);
+            Assert.AreEqual(100, other.GetStatValue("Hitpoints"));
+            Assert.AreEqual(100, stranger.GetStatValue("Hitpoints"));
+            Assert.AreEqual(3, ink.Charges);
+        }
+
+        [Test]
+        public void MultipleVisibleBystandersShareOneQuestionAndOneCast()
+        {
+            var ink = PrepareRite(new Rites_ShatteredRime());
+            var next = AbilityClarityTestSupport.Actor("neighbor");
+            next.Tags.Remove("Player");
+            zone.AddEntity(next,12,10);
+            StartCast();
+            Unspent("AwaitingAttackConfirm");
+            StringAssert.Contains("2", Question());
+            Call("ResolveAttackConfirmation", true);
+            SettleCast();
+            Assert.AreEqual(2, ink.Charges);
+            Assert.Less(other.GetStatValue("Hitpoints"), 100);
+            Assert.Less(next.GetStatValue("Hitpoints"), 100);
+        }
+
         sealed class BeforeSkill : Part
         {
             public override string Name => "BeforeSkill";
+            public string Command = "CommandFlurry";
             public Action Change;
             public override bool HandleEvent(GameEvent e)
             {
-                if (e.ID == "CommandFlurry") Change();
+                if (e.ID == Command) Change();
                 return true;
             }
         }

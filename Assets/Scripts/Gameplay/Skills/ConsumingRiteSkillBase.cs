@@ -272,7 +272,8 @@ namespace CavesOfOoo.Skills
         /// A real cast may meet unseen interception; this never predicts final damage.</summary>
         public List<Entity> GetVisiblePreviewTargets(Zone zone, Entity caster, int dx, int dy)
         {
-            if (!CombatIntentReadout.IsVisibleActor(caster, zone)) return new List<Entity>();
+            if (!CombatIntentReadout.IsVisibleActor(caster, zone)
+                || (RequiresGroundLevel && zone.LevelOf(caster) == WalkLevel.Upper)) return new List<Entity>();
             if ((Shape == RiteShape.SingleTarget || Shape == RiteShape.Cone)
                 && (dx < -1 || dx > 1 || dy < -1 || dy > 1 || (dx == 0 && dy == 0))) return new List<Entity>();
             var at = zone.GetEntityPosition(caster);

@@ -106,11 +106,11 @@ namespace CavesOfOoo.Skills
         /// </summary>
         public static List<Entity> Collect(
             Zone zone, Entity actor, int startX, int startY,
-            int dx, int dy, int range, out bool blockedByWall, List<Point> visitedCells = null)
+            int dx, int dy, int range, out bool blockedByWall, List<Point> visitedCells = null, bool aimAtCoals = false)
         {
             var found = new List<Entity>();
             Trace(zone, actor, startX, startY, dx, dy, range, found, visitedCells,
-                out blockedByWall, out _);
+                out blockedByWall, out _, aimAtCoals: aimAtCoals);
             return found;
         }
 
@@ -119,10 +119,10 @@ namespace CavesOfOoo.Skills
         /// change the forecast. Do not record paths, roll, or touch effects.
         /// </summary>
         public static Entity FirstVisibleContact(Cell origin, Entity actor, int dx, int dy, int range,
-            out int distance, out bool blocked)
+            out int distance, out bool blocked, bool aimAtCoals = false)
         {
             return Trace(origin.ParentZone, actor, origin.X, origin.Y, dx, dy, range,
-                null, null, out blocked, out distance);
+                null, null, out blocked, out distance, aimAtCoals: aimAtCoals);
         }
 
         // Caller reuses one buffer across the compass. Duplicates are per ray,
@@ -137,7 +137,7 @@ namespace CavesOfOoo.Skills
 
         private static Entity Trace(Zone zone, Entity actor, int x, int y, int dx, int dy, int range,
             List<Entity> found, List<Point> visitedCells, out bool blockedByWall, out int distance,
-            List<(Entity Target, int Distance)> visible = null)
+            List<(Entity Target, int Distance)> visible = null, bool aimAtCoals = false)
         {
             blockedByWall = false;
             distance = 0;
@@ -170,6 +170,7 @@ namespace CavesOfOoo.Skills
                         bool matches = pass == 0 ? AbilityTargeting.IsCreatureTarget(e, actor)
                             : !e.HasTag("Creature") && AbilityTargeting.IsElementalTarget(e, actor);
                         if (!matches) continue;
+                        if (aimAtCoals && pass == 1 && Pyromancy_Kindle.UnderHearth(e, actor, cell, preview)) continue;
                         if (!preview)
                         {
                             if (seen.Add(e)) found.Add(e);

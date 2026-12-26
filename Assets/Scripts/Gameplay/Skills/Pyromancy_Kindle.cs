@@ -30,6 +30,44 @@ namespace CavesOfOoo.Skills
         protected override string ElementAttribute => "Fire";
         protected override string AbilityClass => "Pyromancy";
 
+        // The ground is drawn first. Don't let an inert surface take the spark
+        // meant for the coals sitting on it. An exposed surface still stops
+        // the bolt, as does a body, breakable object or combustible patch.
+        internal static bool UnderHearth(Entity surface, Entity actor, Cell cell, bool preview)
+        {
+            if (!surface.HasTag("Terrain") || !surface.HasPart<TileStateSourcePart>()
+                || surface.GetPart<MaterialPart>()?.Combustibility != 0
+                || surface.HasPart<DestructiblePart>() || surface.GetStat("Hitpoints") != null
+                || surface.GetPart<PhysicsPart>() is not { Solid: false, Takeable: false }
+                || cell.IsSolid(visibleOnly: preview)) return false;
+
+            foreach (var other in cell.Occupants)
+            {
+                if (other == surface || (preview && !cell.ShowsOccupant(other))
+                    || !AbilityTargeting.IsElementalTarget(other, actor)) continue;
+                return other.GetPart<CampfirePart>()?.FiniteCooking == true
+                    && other.GetPart<PhysicsPart>()?.Takeable == false;
+            }
+            return false;
+        }
+
+        protected override string ResolveFixture(Entity actor, Entity target, Zone zone)
+        {
+            if (target.HasTag("Creature") || target.HasPart<DestructiblePart>()
+                || target.GetStatValue("Hitpoints", 0) > 0) return null;
+
+            if (target.GetPart<CampfirePart>() is { } hearth)
+                return hearth.FiniteCooking ? PortableKindling.StrikeCoals(target, zone) : null;
+
+            // Fixed, non-damageable materials can still take a flame.
+            if (!WorldResourceActions.Ground(target, zone) || target.GetPart<PhysicsPart>().Takeable)
+                return null;
+            if (!MaterialFieldActions.CanKindle(target))
+                return MaterialFieldActions.KindleRefusal(target);
+            MaterialFieldActions.Kindle(actor, target, zone);
+            return target.HasEffect<BurningEffect>() ? "It catches fire." : "It does not catch.";
+        }
+
         protected override void ApplyOnHitEffect(Entity target, Zone zone, System.Random rng)
         {
             // Direct heat through the thermal pipeline (FlameTemperature

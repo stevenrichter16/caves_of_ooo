@@ -14,11 +14,9 @@ namespace CavesOfOoo.Skills
     /// Cantrip). The mutation's level-scaling tests are replaced by
     /// flat pins, deliberately.</para>
     ///
-    /// <para>Everything else verbatim: cooldown 10, hits every
-    /// elemental target in the cell (creatures AND scenery — the
-    /// audit-era fix), tile-layer fire so oil slicks light on the cast,
-    /// "blasts the empty space" when the cell is empty — which still
-    /// consumes the cast, exactly as the mutation did.</para>
+    /// <para>Cooldown 10. Hits each elemental target in the cell and
+    /// heats the surface even when the square has no damageable body.
+    /// A cast at bare ground still consumes the action.</para>
     /// </summary>
     public class Pyromancy_FlamingHands : SpellSkillPart
     {
@@ -48,14 +46,30 @@ namespace CavesOfOoo.Skills
             if (ctx.TargetCell == null) { EmitSkillRejectedDiag(ctx, "no_target_cell"); return false; }
             var zone = ctx.Zone;
             var targetCell = ctx.TargetCell;
+            if (targetCell.Level != zone.LevelOf(actor) || targetCell.ParentZone != zone)
+            {
+                EmitSkillRejectedDiag(ctx, "wrong_level");
+                return false;
+            }
             SpellFxCapture.AffectCell(zone, targetCell.X, targetCell.Y);
 
             ctx.BlocksTurnAdvance = true;
 
-            // Heat the GROUND too — an oil slick lights on the cast.
-            ZoneTileStateSystem.ApplyFireToTile(
-                zone, targetCell.X, targetCell.Y, actor, Name);
-            ZoneTileStateSystem.ResolveAfterAbility(zone, actor);
+            // The player may be testing a spill. Only describe a change
+            // on this square that was in view on both sides of the cast.
+            bool CanSeeSurface() => actor.HasTag("Player") && zone.GetEntityCell(actor) != null
+                && zone.LevelOf(actor) == WalkLevel.Ground && CellStatusReadout.IsDisclosedCell(zone, targetCell);
+            int x = targetCell.X, y = targetCell.Y;
+            bool visible = CanSeeSurface();
+            bool steam = visible && zone.TileState.Cloud(x, y) == "steam";
+            bool embers = visible && zone.TileState.HasResidue(x, y, "embers");
+
+            // A walkway can share its coordinates with an unrelated bed or spill.
+            if (targetCell.Level == WalkLevel.Ground)
+            {
+                ZoneTileStateSystem.ApplyFireToTile(zone, x, y, actor, Name);
+                ZoneTileStateSystem.ResolveAfterAbility(zone, actor);
+            }
 
             // Everything fire can mean anything to — creatures and scenery.
             var targets = new System.Collections.Generic.List<Entity>();
@@ -66,13 +80,20 @@ namespace CavesOfOoo.Skills
                     targets.Add(candidate);
             }
 
+            string attackerName = MessageLog.HiddenFromTraveler(actor, zone) ? "Something" : actor.GetDisplayName();
             if (targets.Count == 0)
             {
-                MessageLog.Add($"{actor.GetDisplayName()} blasts the empty space with flames!");
+                string surface = targetCell.Level == WalkLevel.Ground ? "ground" : "walkway";
+                string report = $"{attackerName} blasts the {surface} with flames.";
+                if (visible && CanSeeSurface())
+                {
+                    if (!steam && zone.TileState.Cloud(x, y) == "steam") report += " Steam rises from the surface.";
+                    if (!embers && zone.TileState.HasResidue(x, y, "embers")) report += " Embers glow on the ground.";
+                }
+                MessageLog.Add(report);
             }
             else
             {
-                string attackerName = actor.GetDisplayName();
                 for (int i = targets.Count - 1; i >= 0; i--)
                 {
                     var target = targets[i];
@@ -82,10 +103,12 @@ namespace CavesOfOoo.Skills
                     int totalDamage = DiceRoller.Roll(DAMAGE_DICE, ctx.Rng);
                     if (totalDamage > 0)
                     {
+                        bool visibleTarget = !MessageLog.HiddenFromTraveler(target, zone);
                         string targetName = target.GetDisplayName();
                         int landed = SpellDamageHelpers.ApplySpellDamage(
                             target, totalDamage, "Heat", actor, zone, out ElementAside felt);
-                        felt.Tell($"{attackerName} blasts {targetName} with flames for {landed} damage!");
+                        if (visibleTarget)
+                            felt.Tell($"{attackerName} blasts {targetName} with flames for {landed} damage!");
 
                         var heatEvent = GameEvent.New("ApplyHeat");
                         heatEvent.SetParameter("Joules", (object)FireDose.Attack);
@@ -99,7 +122,7 @@ namespace CavesOfOoo.Skills
                 }
             }
 
-            // Blasting empty space is still a cast — the flames flew.
+            // No body is required to complete the cast.
             return true;
         }
     }

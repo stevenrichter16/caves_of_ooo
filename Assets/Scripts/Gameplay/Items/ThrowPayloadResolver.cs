@@ -12,6 +12,11 @@ namespace CavesOfOoo.Core
         static readonly int[] OffsetY = { 0, -1, -1, 0, 1, 1, 1, 0, -1 };
         public static bool HasTonicPayload(Entity item) => item?.GetPart<TonicPart>()?.HasThrowablePayload() == true;
 
+        // Directly harmful doses only. Water and oil create opportunities for
+        // later reactions. Healing, cures and protective brews are aid.
+        internal static bool HasHarmfulDose(Entity item)
+            => HasTonicPayload(item) && GroundPolicy.For(item).Harmful;
+
         // Gas and persistent material fields currently have only a ground grid.
         // Decline before detaching anything, including the last unit of a stack.
         internal static bool RequiresGroundField(Entity item)
@@ -190,7 +195,7 @@ namespace CavesOfOoo.Core
         {
             public string Liquid;
             public int Exposure;
-            public bool Heat, Cold, Charge;
+            public bool Heat, Cold, Charge, Harmful;
             float acid, water, oil;
             public static GroundPolicy For(Entity item)
             {
@@ -209,6 +214,7 @@ namespace CavesOfOoo.Core
                 // Canonical factory owns aliases; instant-only or unknown families deliberately
                 // supply no ground matter. This queries a fresh effect without applying it.
                 var effect = TonicEffectFactory.Create(name, 0, "", magnitude, null);
+                Harmful |= effect?.IsOfType(Effect.TYPE_NEGATIVE) == true;
                 float dose = float.IsNaN(magnitude) || float.IsInfinity(magnitude) || magnitude <= 0 ? 1 : magnitude;
                 if (effect is AcidicEffect) acid = Math.Max(acid, dose);
                 else if (effect is WetEffect) water = Math.Max(water, dose);

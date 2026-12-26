@@ -40,6 +40,60 @@ namespace CavesOfOoo.Tests
 
         static CropPart CropState(Entity owner) => owner.GetPart<CropPart>();
 
+        [TestCase("hidden ground")]
+        [TestCase("flooded")]
+        [TestCase("dry grass")]
+        [TestCase("moist grass")]
+        [TestCase("covered")]
+        [TestCase("fair")]
+        [TestCase("prepared")]
+        public void AnOrdinaryShowerExplainsOnlyTheExposedUnpreparedPlot(string situation)
+        {
+            GoToWindow(Window(situation != "fair"));
+            var owner = Crop(moisture: situation == "moist grass" ? 3 : 0, prepared: situation == "prepared");
+            if (situation == "covered") Zone.GetEntityCell(owner).IsInterior = true;
+            if (situation == "hidden ground")
+                Zone.GetEntityCell(owner).Objects.Single(e => e.BlueprintName == "Grass").GetPart<RenderPart>().Visible = false;
+            if (situation == "flooded") Place("BrinePool");
+
+            EndPlayerTurn();
+            var crop = CropState(owner);
+            int before = crop.MoistureTicks;
+            string text = ReadBed(owner);
+            Assert.AreEqual(text, ReadBed(owner));
+            Assert.AreEqual(before, crop.MoistureTicks);
+            Assert.AreEqual(situation == "dry grass" || situation == "moist grass",
+                text.Contains("Ordinary rain runs off this untilled ground."), text);
+            if (situation == "prepared")
+            {
+                StringAssert.Contains("Rain reached this crop.", text);
+                Assert.AreEqual(RainMoisture, before);
+            }
+            if (situation == "dry grass")
+            {
+                StringAssert.Contains("dry; growth is paused", text);
+                Assert.AreEqual(0, before);
+            }
+        }
+
+        [Test]
+        public void RainConjuredDuringAShowerIsDistinguishableFromRunoff()
+        {
+            GoToWindow(Window(true));
+            var near = Crop(x: 11, y: 10, prepared: false);
+            var far = Crop(x: 14, y: 10, prepared: false);
+            EndPlayerTurn();
+            Assert.Zero(CropState(near).MoistureTicks);
+            var rain = new CavesOfOoo.Skills.Hydromancy_ConjureRain();
+            Assert.True(rain.OnCommand(new CavesOfOoo.Skills.SkillEventContext
+                { Attacker = Actor, Zone = Zone, SourceCell = Zone.GetEntityCell(Actor) }));
+            Assert.AreEqual(CavesOfOoo.Skills.Hydromancy_ConjureRain.MOISTURE_TICKS, CropState(near).MoistureTicks);
+            Assert.Zero(CropState(far).MoistureTicks);
+            StringAssert.Contains("Conjured rain", MessageLog.GetLast());
+            StringAssert.Contains("Ordinary rain runs off", ReadBed(near));
+            StringAssert.Contains("Ordinary rain runs off", ReadBed(far));
+        }
+
         [Test]
         public void AShowerWetsOnlyEligibleOutdoorYoungBedsWithoutOverwritingMoreWater()
         {

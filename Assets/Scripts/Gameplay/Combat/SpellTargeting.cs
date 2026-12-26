@@ -31,7 +31,8 @@ namespace CavesOfOoo.Core
             int startY,
             int dx,
             int dy,
-            int maxRange)
+            int maxRange,
+            bool visibleOnly = false)
         {
             var result = new BeamTraceResult();
             if (zone == null || maxRange <= 0 || (dx == 0 && dy == 0))
@@ -50,24 +51,28 @@ namespace CavesOfOoo.Core
                     break;
 
                 Cell cell = zone.GetCell(x, y);
-                if (cell == null)
+                if (cell == null || (visibleOnly && !IsVisiblePreviewCell(cell)))
                     break;
 
                 result.Path.Add(new Point(x, y));
-                SpellFxCapture.PathCell(zone, x, y);
-                SpellFxCapture.AffectCell(zone, x, y);
+                if (!visibleOnly)
+                {
+                    SpellFxCapture.PathCell(zone, x, y);
+                    SpellFxCapture.AffectCell(zone, x, y);
+                }
                 result.ImpactCell = cell;
 
                 for (int i = 0; i < cell.Occupants.Count; i++)
                 {
                     Entity entity = cell.Occupants[i];
-                    if (entity == caster || !entity.HasTag("Creature") || !seenEntities.Add(entity))
+                    if (entity == caster || !entity.HasTag("Creature")
+                        || (visibleOnly && !CombatIntentReadout.IsVisibleActor(entity, zone)) || !seenEntities.Add(entity))
                         continue;
 
                     result.HitEntities.Add(entity);
                 }
 
-                if (HasBlockingSolid(cell, caster))
+                if (visibleOnly ? HasVisiblePreviewSolid(cell, caster, false) : HasBlockingSolid(cell, caster))
                 {
                     result.BlockedBySolid = true;
                     return result;
@@ -84,7 +89,8 @@ namespace CavesOfOoo.Core
             int radius,
             Entity exclude = null,
             bool recordFx = true,
-            bool visibleOnly = false)
+            bool visibleOnly = false,
+            List<Cell> affectedCells = null)
         {
             var result = new List<Entity>();
             if (zone == null || radius < 0)
@@ -108,6 +114,8 @@ namespace CavesOfOoo.Core
                     if (cell == null || (visibleOnly && !IsVisiblePreviewCell(cell)))
                         continue;
 
+                    // Secondary effects share the exact footprint, including clipped edges.
+                    affectedCells?.Add(cell);
                     if (recordFx) SpellFxCapture.AffectCell(zone, x, y);
                     for (int i = 0; i < cell.Occupants.Count; i++)
                     {
@@ -283,17 +291,28 @@ namespace CavesOfOoo.Core
             var cells = new List<Point>();
             if (zone == null || length <= 0 || (dx == 0 && dy == 0)) return cells;
             int px = -dy, py = dx;
+            bool Open(int x, int y)
+            {
+                var cell = zone.GetCell(x, y);
+                return cell != null && (visibleOnly
+                    ? IsVisiblePreviewCell(cell) && !HasVisiblePreviewSolid(cell, caster, false)
+                    : !HasBlockingSolid(cell, caster));
+            }
+
+            // For a diagonal facing, changing lane advances two squares on
+            // one axis. Require the intervening square without widening the fan.
+            bool diagonal = dx != 0 && dy != 0;
             var openPrev = new HashSet<int> { 0 };
             for (int step = 1; step <= length; step++)
             {
                 var openNow = new HashSet<int>();
                 for (int off = -(step - 1); off <= step - 1; off++)
                 {
-                    if (!openPrev.Contains(off) && !openPrev.Contains(off - 1) && !openPrev.Contains(off + 1)) continue;
                     int x = startX + dx * step + px * off, y = startY + dy * step + py * off;
-                    var cell = zone.GetCell(x, y);
-                    if (cell == null || (visibleOnly && !IsVisiblePreviewCell(cell))) continue;
-                    if (visibleOnly ? HasVisiblePreviewSolid(cell, caster, false) : HasBlockingSolid(cell, caster)) continue;
+                    if (!openPrev.Contains(off)
+                        && !(openPrev.Contains(off - 1) && (!diagonal || Open(x - (dx + px) / 2, y - (dy + py) / 2)))
+                        && !(openPrev.Contains(off + 1) && (!diagonal || Open(x - (dx - px) / 2, y - (dy - py) / 2)))) continue;
+                    if (!Open(x, y)) continue;
                     openNow.Add(off); cells.Add(new Point(x, y));
                     if (recordFx) SpellFxCapture.AffectCell(zone, x, y);
                 }

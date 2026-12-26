@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using CavesOfOoo.Concerns;
 using CavesOfOoo.Core.Inventory;
@@ -6,11 +7,12 @@ using CavesOfOoo.Diagnostics;
 
 namespace CavesOfOoo.Core
 {
-    /// <summary>One actual carried unit tends one planted crop on prepared soil.
-    /// Moisture remains CropPart state; tending never creates a pool or coating.</summary>
+    /// <summary>Water from a carried measure on prepared soil or a spell's splash.
+    /// Moisture stays with the crop. Neither path creates a pool or a coating.</summary>
     public static class CropWateringService
     {
         public const int MoisturePerUnit = 40;
+        internal const int SplashRounds = 10;
         const string Prefix = "WaterCrop|";
 
         const string PackPrefix = "WaterFromVessel|";
@@ -23,19 +25,65 @@ namespace CavesOfOoo.Core
             : $"One measure adds {added} growing {(added == 1 ? "round" : "rounds")}. "
                 + (remaining <= MoisturePerUnit ? "That will last until harvest." : "Check again when the soil dries.");
 
-        // Only disclose a single visible crop on a prepared bed. Looking in a
-        // vessel must never reconcile the crop clock or reveal an unseen plant.
-        static Entity VisibleCrop(Zone zone, Cell cell)
+        // Roots occupy a single anchor. Reject ambiguous plantings.
+        static Entity SingleCrop(Cell cell)
         {
-            if (cell?.IsVisible != true || !cell.Explored) return null;
             Entity owner = null;
             foreach (var item in cell.Objects)
             {
                 if (item?.HasPart<CropPart>() != true) continue;
-                if (owner != null || !WorldResourceActions.DisclosedGroundOccupant(item, zone, cell)) return null;
+                if (owner != null) return null;
                 owner = item;
             }
             return owner;
+        }
+
+        // A vessel preview must never reconcile the clock or reveal an unseen plant.
+        static Entity VisibleCrop(Zone zone, Cell cell)
+        {
+            if (cell?.IsVisible != true || !cell.Explored) return null;
+            var owner = SingleCrop(cell);
+            return WorldResourceActions.DisclosedGroundOccupant(owner, zone, cell) ? owner : null;
+        }
+
+        // A splash is a top-up, never a supply of drinkable water or a draw
+        // on the bed's weather allowance. A hidden plant cannot turn an empty
+        // shot into a paid cast. Once committed, the water reaches it too.
+        internal static int Splash(Zone zone, List<Cell> cells,
+            int rounds, bool committed)
+        {
+            int watered = 0;
+            List<CropPart> unseen = null;
+            foreach (var cell in cells)
+            {
+                // Planted roots live on the anchor. Reconcile may replace a
+                // maturing plant, so finish selecting before changing its cell.
+                var crop = SingleCrop(cell)?.GetPart<CropPart>();
+                if (crop == null) continue;
+                if (WorldResourceActions.DisclosedGroundOccupant(crop.ParentEntity, zone, cell))
+                {
+                    if (TopUp(crop)) watered++;
+                }
+                else
+                {
+                    unseen ??= new List<CropPart>();
+                    unseen.Add(crop);
+                }
+            }
+            if ((committed || watered > 0) && unseen != null)
+                foreach (var crop in unseen) TopUp(crop);
+            return watered;
+
+            bool TopUp(CropPart crop)
+            {
+                if (!CropTime.IsCurrentOwner(crop, zone)
+                    || !CropTime.Reconcile(crop, zone, WorldClock.CurrentTick)
+                    || !CropTime.IsCurrentOwner(crop, zone) || crop.GrowthStage >= 2) return false;
+                var (remaining, moisture, _) = CropTime.WaterUntilHarvest(crop);
+                if (moisture >= rounds || moisture >= remaining) return false;
+                crop.ApplyWater(rounds);
+                return true;
+            }
         }
 
         static string PackChoice(Entity actor, Entity vessel, Zone zone, Entity owner, int units,
@@ -174,6 +222,7 @@ namespace CavesOfOoo.Core
                 int stage = crop.GrowthStage, progress = crop.TicksInStage, length = crop.TicksPerStage;
                 var from = zone.GetEntityCell(actor);
                 bool disclosed = WorldResourceActions.DisclosedGroundOccupant(owner, zone, cell);
+                long covered = UsefulRounds(CropTime.WaterUntilHarvest(crop).Remaining, moistureBefore);
                 int tick = WorldClock.CurrentTick;
                 // AfterInventoryAction may still veto, move the actor or spend
                 // water independently. Neither new field is visible until both settle.
@@ -197,8 +246,16 @@ namespace CavesOfOoo.Core
                 transaction.ApplyAtCommit(() => SetWater(waterBefore - 1), () => SetWater(waterBefore));
                 transaction.AfterCommit(() => Diag.Record("crop", "HandWatered", actor, owner,
                     new { vesselId = vessel.ID, unitsSpent = 1, remaining = waterBefore - 1, moistureBefore, moistureAfter = MoisturePerUnit }));
-                transaction.AfterCommit(() => MessageLog.Add("You water the " + owner.GetDisplayName() + " with the "
-                    + StorageLabels.WithMark(vessel, vessel.GetDisplayName()) + ". (" + (waterBefore - 1) + " water left)"));
+                transaction.AfterCommit(() =>
+                {
+                    string benefit = "";
+                    if (disclosed && WorldResourceActions.DisclosedGroundOccupant(owner, zone, cell))
+                        benefit = covered == 0 ? " Already enough water for harvest."
+                            : $" Water for {covered} more growing {(covered == 1 ? "round" : "rounds")}.";
+                    MessageLog.Add("You water the " + owner.GetDisplayName() + " with the "
+                        + StorageLabels.WithMark(vessel, vessel.GetDisplayName()) + "." + benefit
+                        + " (" + (waterBefore - 1) + " water left)");
+                });
                 if (own) transaction.Commit();
                 return true;
             }

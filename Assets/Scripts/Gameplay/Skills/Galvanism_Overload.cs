@@ -58,17 +58,44 @@ namespace CavesOfOoo.Skills
             var actorPos = ctx.Zone.GetEntityPosition(actor);
             if (actorPos.x < 0) { EmitSkillRejectedDiag(ctx, "actor_not_in_zone"); return false; }
 
-            int x = actorPos.x, y = actorPos.y;
+            var targets = CollectChain(ctx.Zone, actor, actorPos.x, actorPos.y, dx, dy, ctx);
+            int hits = 0;
+            foreach (var target in targets)
+            {
+                if (ctx.Zone.GetEntityCell(target) == null) continue;
+                SpellDamageHelpers.ApplySpellDamage(target, OVERLOAD_DAMAGE,
+                    "Electric", actor, ctx.Zone, "Lightning");
+                hits++;
+            }
+
+            if (hits == 0)
+            {
+                EmitSkillRejectedDiag(ctx, "no_target");
+                MessageLog.Add(actor.GetDisplayName() + "'s overload finds no conductors.");
+                return false;
+            }
+            MessageLog.Add(actor.GetDisplayName() + "'s overload chains through "
+                + hits + " conductor" + (hits == 1 ? "" : "s") + "!");
+
+            return true;
+        }
+
+        internal List<Entity> VisibleChain(Zone zone, Entity actor, Cell source, int dx, int dy)
+            => CollectChain(zone, actor, source.X, source.Y, dx, dy, null);
+
+        private List<Entity> CollectChain(Zone zone, Entity actor, int x, int y, int dx, int dy, SkillEventContext ctx)
+        {
+            bool visibleOnly = ctx == null;
             var targets = new List<Entity>();
             var seen = new HashSet<Entity>();
             for (int step = 0; step < OVERLOAD_RANGE; step++)
             {
                 int nx = x + dx, ny = y + dy;
-                if (!ctx.Zone.InBounds(nx, ny)) break;
-                var cell = ctx.Zone.GetCell(nx, ny);
-                if (cell == null) break;
-                if (cell.IsSolid()) break;
-                SpellFxCapture.PathCell(ctx.Zone, nx, ny);
+                if (!zone.InBounds(nx, ny)) break;
+                var cell = zone.GetCell(nx, ny);
+                if (cell == null || (visibleOnly && !SpellTargeting.IsVisiblePreviewCell(cell))) break;
+                if (cell.IsSolid(visibleOnly: visibleOnly)) break;
+                if (!visibleOnly) SpellFxCapture.PathCell(zone, nx, ny);
 
                 // Find something the charge can pass through in this cell.
                 // Creatures first, then scenery — a brine pool is 95%
@@ -80,14 +107,14 @@ namespace CavesOfOoo.Skills
                 for (int i = 0; i < cell.Occupants.Count; i++)
                 {
                     var e = cell.Occupants[i];
-                    if (AbilityTargeting.IsCreatureTarget(e, actor)) { creature = e; break; }
+                    if ((!visibleOnly || cell.ShowsOccupant(e)) && AbilityTargeting.IsCreatureTarget(e, actor)) { creature = e; break; }
                 }
                 if (creature == null)
                 {
                     for (int i = 0; i < cell.Occupants.Count; i++)
                     {
                         var e = cell.Occupants[i];
-                        if (e != null && !e.Tags.ContainsKey("Creature")
+                        if (e != null && (!visibleOnly || cell.ShowsOccupant(e)) && !e.Tags.ContainsKey("Creature")
                             && AbilityTargeting.IsElementalTarget(e, actor))
                         { creature = e; break; }
                     }
@@ -117,7 +144,7 @@ namespace CavesOfOoo.Skills
                 {
                     // First non-conductor breaks the chain. Diag emit
                     // surfaces the dropped-chain reason.
-                    EmitSkillRejectedDiag(ctx, "chain_broken_non_conductor");
+                    if (!visibleOnly) EmitSkillRejectedDiag(ctx, "chain_broken_non_conductor");
                     break;
                 }
 
@@ -126,25 +153,7 @@ namespace CavesOfOoo.Skills
                 x = nx; y = ny;
             }
 
-            int hits = 0;
-            foreach (var target in targets)
-            {
-                if (ctx.Zone.GetEntityCell(target) == null) continue;
-                SpellDamageHelpers.ApplySpellDamage(target, OVERLOAD_DAMAGE,
-                    "Electric", actor, ctx.Zone, "Lightning");
-                hits++;
-            }
-
-            if (hits == 0)
-            {
-                EmitSkillRejectedDiag(ctx, "no_target");
-                MessageLog.Add(actor.GetDisplayName() + "'s overload finds no conductors.");
-                return false;
-            }
-            MessageLog.Add(actor.GetDisplayName() + "'s overload chains through "
-                + hits + " conductor" + (hits == 1 ? "" : "s") + "!");
-        
-            return true;
+            return targets;
         }
     }
 }

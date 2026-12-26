@@ -76,19 +76,12 @@ namespace CavesOfOoo.Skills
             List<Entity> targets = SpellTargeting.GetCreaturesInCone(
                 ctx.Zone, actor, actorPos.x, actorPos.y, dx, dy, BLAST_LENGTH);
 
-            if (targets.Count == 0)
-            {
-                EmitSkillRejectedDiag(ctx, "no_target");
-                // PALIMPSEST P2 — a miss is not a nothing. The water
-                // still lands, which is the whole point of writing to
-                // the world instead of only to creatures.
-                WetTheGround(ctx, actor, actorPos.x, actorPos.y, dx, dy);
-                MessageLog.Add(actor.GetDisplayName() + "'s jet blast splashes across bare ground.");
-                return true; // the ground got wet — a real cast
-            }
+            // No body in the trace is still useful diagnostic information.
+            // Resolve the floor, roots and coals even on an empty shot.
+            if (targets.Count == 0) EmitSkillRejectedDiag(ctx, "no_target");
 
             float moisture = HydromancySkill.ApplyMoistureBonus(actor, BLAST_MOISTURE);
-            int soaked = 0, survivors = 0;
+            int visibleHits = 0, survivors = 0;
 
             for (int i = 0; i < targets.Count; i++)
             {
@@ -101,12 +94,12 @@ namespace CavesOfOoo.Skills
                 // it. That is intended: water is not an element you
                 // resist here, it is a setup. Pinned by
                 // HydromancyJetBlastTests.WaterDamage_IsUntyped.
+                if (CombatHistory.Seen(target)) visibleHits++;
                 SpellDamageHelpers.ApplySpellDamage(target, BLAST_DAMAGE, "Water", actor, ctx.Zone);
 
                 if (target.GetStatValue("Hitpoints") <= 0) continue;
                 survivors++;
                 target.ApplyEffect(new WetEffect(moisture), actor, ctx.Zone);
-                soaked++;
             }
 
             // Furthest-first, the ordering rule SM3's audit established.
@@ -129,11 +122,11 @@ namespace CavesOfOoo.Skills
                 ZoneTileStateSystem.WriteCoating(ctx.Zone, pos.x, pos.y,
                     GroundLiquid, GroundTurns, actor, Name);
             }
-            WetTheGround(ctx, actor, actorPos.x, actorPos.y, dx, dy);
+            var splash = WetTheGround(ctx, actor, actorPos.x, actorPos.y, dx, dy);
 
             if (shoved == 0 && survivors > 0)
                 EmitSkillRejectedDiag(ctx, "push_blocked");
-            else if (survivors == 0)
+            else if (targets.Count > 0 && survivors == 0)
                 EmitSkillRejectedDiag(ctx, "all_targets_died");
 
             // P3 — resolve what the writes just created, now rather than
@@ -141,25 +134,42 @@ namespace CavesOfOoo.Skills
             // on the cast, or the rule reads as a bug.
             ZoneTileStateSystem.ResolveAfterAbility(ctx.Zone, actor);
 
-            MessageLog.Add(actor.GetDisplayName() + "'s jet blast drenches "
-                + soaked + " target" + (soaked == 1 ? "" : "s") + "!");
+            // Report what is left after reactions, not an intended coating that
+            // immediately boiled off or froze. Keep the whole cone on one row.
+            int wet = 0;
+            foreach (var cell in splash)
+                if (cell.IsVisible && cell.Explored && ctx.Zone.TileState.HasCoating(cell.X, cell.Y, GroundLiquid))
+                    wet++;
+            if (wet > 0)
+                CombatHistory.Add(CombatChange.Ground, "Water on " + wet + (wet == 1 ? " tile" : " tiles"), "Ground");
+            string result = visibleHits > 0
+                ? "splashes " + visibleHits + " target" + (visibleHits == 1 ? "" : "s") + (wet > 0 ? " and leaves water on the ground." : ".")
+                : wet > 0 ? "leaves water on the ground." : "sprays ahead.";
+            MessageLog.Add(actor.GetDisplayName() + "'s jet blast " + result);
         
             return true;
         }
 
-        /// <summary>Lays water along the cone's centre line. A
-        /// simplification of the cone's full widening geometry — the
-        /// spray soaks what it passes over, not the entire fan — kept
-        /// deliberately cheap because P2 is about proving marks matter,
-        /// not about puddle shape.</summary>
-        private void WetTheGround(SkillEventContext ctx, Entity actor,
+        // Use the actual cone. A creature shoved outside it still drips
+        // water, but those drips do not deliver a second jet.
+        private List<Cell> WetTheGround(SkillEventContext ctx, Entity actor,
             int fromX, int fromY, int dx, int dy)
         {
             var cells = SpellTargeting.GetConeCells(
                 ctx.Zone, actor, fromX, fromY, dx, dy, BLAST_LENGTH);
-            for (int i = 0; i < cells.Count; i++)
-                ZoneTileStateSystem.WriteCoating(ctx.Zone, cells[i].X, cells[i].Y,
+            var splash = new List<Cell>(cells.Count);
+            foreach (var point in cells)
+            {
+                var cell = ctx.Zone.GetCell(point.X, point.Y);
+                splash.Add(cell);
+                ZoneTileStateSystem.WriteCoating(ctx.Zone, point.X, point.Y,
                     GroundLiquid, GroundTurns, actor, Name);
+                FireDouse.Spray(actor, ctx.Zone, cell);
+            }
+            int watered = CropWateringService.Splash(ctx.Zone, splash, CropWateringService.SplashRounds, committed: true);
+            if (watered > 0)
+                MessageLog.Add("Soil darkens around " + watered + " crop" + (watered == 1 ? "." : "s."));
+            return splash;
         }
     }
 }

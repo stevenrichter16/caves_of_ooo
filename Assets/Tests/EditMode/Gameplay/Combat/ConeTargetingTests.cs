@@ -160,6 +160,32 @@ namespace CavesOfOoo.Tests
 
         // ── Occlusion ────────────────────────────────────────────
 
+        [TestCase(1, 1)] [TestCase(-1, 1)] [TestCase(1, -1)] [TestCase(-1, -1)]
+        public void DiagonalConeCannotSkipAnInterveningWall(int dx, int dy)
+        {
+            var caster = Creature("caster", 10, 10);
+            var behind = Creature("behind", 10 + dx, 10 + 3 * dy);
+            var clear = Creature("clear", 10 + 3 * dx, 10 + dy);
+            // The visible preview requires physically present, uncarried actors.
+            behind.AddPart(new PhysicsPart());
+            clear.AddPart(new PhysicsPart());
+            for (int x = 6; x <= 14; ++x)
+            for (int y = 6; y <= 14; ++y)
+                _zone.GetCell(x, y).IsVisible = _zone.GetCell(x, y).Explored = true;
+            var wall = Wall(10 + dx, 10 + 2 * dy);
+            foreach (bool preview in new[] { false, true })
+            {
+                var cells = SpellTargeting.GetConeCells(_zone, caster, 10, 10, dx, dy, 2, visibleOnly: preview);
+                Assert.False(cells.Exists(p => p.X == 10 + dx && p.Y == 10 + 3 * dy));
+                var hits = SpellTargeting.GetCreaturesInCone(_zone, caster, 10, 10, dx, dy, 2, visibleOnly: preview);
+                Assert.False(Has(hits, behind));
+                Assert.True(Has(hits, clear));
+            }
+            _zone.RemoveEntity(wall);
+            foreach (bool preview in new[] { false, true })
+                Assert.True(Has(SpellTargeting.GetCreaturesInCone(_zone, caster, 10, 10, dx, dy, 2, visibleOnly: preview), behind));
+        }
+
         [Test]
         public void Cone_IsBlockedByAWall()
         {

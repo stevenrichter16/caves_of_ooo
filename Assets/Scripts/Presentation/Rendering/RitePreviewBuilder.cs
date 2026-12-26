@@ -26,7 +26,9 @@ namespace CavesOfOoo.Rendering
         public static string Build(Entity caster, Zone zone, Guid abilityId, int dx, int dy)
         {
             var rite = OwnedRite(caster, abilityId);
-            if (rite == null || !CombatIntentReadout.IsVisibleActor(caster, zone)) return null;
+            if (rite == null || zone == null || zone.GetEntityCell(caster) == null) return null;
+            if (rite.RequiresGroundLevel && zone.LevelOf(caster) == WalkLevel.Upper) return SpellSkillPart.GroundRequired;
+            if (!CombatIntentReadout.IsVisibleActor(caster, zone)) return null;
             bool directed = rite.Shape == ConsumingRiteSkillBase.RiteShape.SingleTarget || rite.Shape == ConsumingRiteSkillBase.RiteShape.Cone;
             if (directed && (dx < -1 || dx > 1 || dy < -1 || dy > 1 || (dx == 0 && dy == 0))) return null;
             ResonanceSystem.EnsureInitialized();

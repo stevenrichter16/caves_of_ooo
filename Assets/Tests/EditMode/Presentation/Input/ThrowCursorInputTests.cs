@@ -471,6 +471,113 @@ namespace CavesOfOoo.Tests
             }
             finally{NativeGamepadInput.SetContext(GamepadInputContext.Menu);scope.TearDown();}
         }
+        Entity SplashNeighbor()
+        {
+            var neighbor = AbilityClarityTestSupport.Actor("visitor");
+            neighbor.Tags.Remove("Player");
+            Assert.True(zone.AddEntity(neighbor, 13, 11));
+            target.GetPart<BrainPart>().SetPersonallyHostile(actor, false);
+            Assert.True(FactionManager.IsHostile(actor, target));
+            Assert.False(FactionManager.IsHostile(actor, neighbor));
+            return neighbor;
+        }
+
+        void AimTonic(string blueprint, string brew = null)
+        {
+            item = Factory.CreateEntity(blueprint);
+            if (brew != null) item.AddPart(new BrewItemPart { Form = "Throwable", EffectsRaw = brew });
+            Assert.True(actor.GetPart<InventoryPart>().AddObject(item));
+            Begin();
+            Cursor.SetPosition(13, 10);
+            Call("RefreshThrowPreview", true);
+            Assert.AreSame(target, Cursor.ThrowPreview.Trace.HitEntity);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void FrostAsksOnceForVisibleDirectOrSplashRiskBeforeSpending(bool direct)
+        {
+            var recipient = direct ? target : SplashNeighbor();
+            if (direct) Assert.True(target.GetPart<BrainPart>().SetPartyLeader(actor));
+            var counter = new ThrowInputTurnProbe();
+            actor.AddPart(counter);
+            AimTonic("FrostTonic");
+            Call("ConfirmThrowTarget");
+            Assert.AreEqual("AwaitingAttackConfirm", InputMode);
+            StringAssert.Contains(recipient.GetDisplayName(), (string)Call("AttackQuestion", recipient));
+            Assert.Zero(counter.Turns);
+            Assert.True(actor.GetPart<InventoryPart>().Objects.Contains(item));
+            Call("ResolveAttackConfirmation", false);
+            Assert.AreEqual("ThrowTargeting", InputMode);
+            Assert.Zero(counter.Turns);
+            Assert.True(actor.GetPart<InventoryPart>().Objects.Contains(item));
+            Assert.False(recipient.HasEffect<FrozenEffect>());
+            Call("ConfirmThrowTarget");
+            Assert.AreEqual("AwaitingAttackConfirm", InputMode);
+            Call("ResolveAttackConfirmation", true);
+            Assert.AreEqual("WaitingForFxResolution", InputMode);
+            Assert.False(actor.GetPart<InventoryPart>().Objects.Contains(item));
+            Assert.True(recipient.HasEffect<FrozenEffect>());
+            Call("HandleWaitingForFxResolution");
+            Assert.AreEqual(1, counter.Turns);
+        }
+
+        [TestCase("moved")]
+        [TestCase("replaced")]
+        [TestCase("hidden")]
+        [TestCase("dropped")]
+        [TestCase("dose changed")]
+        public void AnOldYesCannotLaunchIntoChangedSplash(string change)
+        {
+            var neighbor = SplashNeighbor();
+            AimTonic("WaterTonic", "Stoneskin:1;Poisoned:1");
+            var tick = turns.TickCount;
+            Call("ConfirmThrowTarget");
+            Assert.AreEqual("AwaitingAttackConfirm", InputMode);
+            if (change == "moved") zone.MoveEntity(neighbor, 12, 11);
+            if (change == "hidden") neighbor.GetPart<RenderPart>().Visible = false;
+            if (change == "dose changed") item.GetPart<BrewItemPart>().EffectsRaw = "Bleeding:2";
+            if (change == "dropped")
+            {
+                Assert.True(actor.GetPart<InventoryPart>().RemoveObject(item));
+                Assert.True(zone.AddEntity(item, 10, 10));
+            }
+            if (change == "replaced")
+            {
+                zone.RemoveEntity(neighbor);
+                SplashNeighbor();
+            }
+            Call("ResolveAttackConfirmation", true);
+            Assert.AreEqual("Normal", InputMode);
+            Assert.AreEqual(tick, turns.TickCount);
+            if (change == "dropped") Assert.AreSame(zone.GetEntityCell(actor), zone.GetEntityCell(item));
+            else Assert.True(actor.GetPart<InventoryPart>().Objects.Contains(item));
+            Assert.False(target.HasEffect<PoisonedEffect>());
+        }
+
+        [TestCase("HealingTonic", "aid")]
+        [TestCase("WaterTonic", "water")]
+        [TestCase("WaterTonic", "protection")]
+        [TestCase("FrostTonic", "fog")]
+        [TestCase("FrostTonic", "hidden")]
+        [TestCase("FrostTonic", "focus")]
+        public void NoExtraQuestionForAidOrAnUndisclosedOrExcludedBystander(string tonic, string situation)
+        {
+            var neighbor = SplashNeighbor();
+            if (situation == "fog") zone.GetEntityCell(neighbor).IsVisible = false;
+            if (situation == "hidden") neighbor.GetPart<RenderPart>().Visible = false;
+            AimTonic(tonic, situation == "protection" ? "Stoneskin:1" : null);
+            if (situation == "focus")
+            {
+                Assert.True(actor.GetPart<SkillsPart>().AddSkill(new Throwing_FocusedSplash()));
+                Call("ToggleThrowFocus");
+                Assert.True(Cursor.ThrowFocused);
+            }
+            Call("ConfirmThrowTarget");
+            Assert.AreEqual("WaitingForFxResolution", InputMode);
+            if (situation == "focus") Assert.False(neighbor.HasEffect<FrozenEffect>());
+        }
+
         [Test] public void VisibleImpactDoesNotPromiseUnobservedSplashCoverage()
         {
             var tonic=Factory.CreateEntity("WaterTonic");zone.GetCell(13,11).IsVisible=false;

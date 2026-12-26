@@ -38,6 +38,363 @@ namespace CavesOfOoo.Tests
             return h;
         }
 
+        void JetEast() => CastEast(new CavesOfOoo.Skills.Hydromancy_JetBlast());
+        void CastKindleEast() => CastEast(new CavesOfOoo.Skills.Pyromancy_Kindle());
+
+        void CastEast(CavesOfOoo.Skills.SpellSkillPart spell, Cell cell = null)
+        {
+            var skills = Actor.GetPart<CavesOfOoo.Skills.SkillsPart>();
+            if (skills == null)
+            {
+                skills = new CavesOfOoo.Skills.SkillsPart();
+                Actor.AddPart(skills);
+            }
+            skills.AddSkill(spell);
+            var command = new CavesOfOoo.Skills.SkillEventContext
+            {
+                Attacker = Actor, Zone = Zone, DirectionX = 1, TargetCell = cell, Rng = new Random(42)
+            };
+            MessageLog.Clear();
+            Assert.True(spell.OnCommand(command));
+            Assert.True(command.BlocksTurnAdvance);
+        }
+
+        [TestCase(true)] [TestCase(false)]
+        public void JetWithoutABodyReportsOnlyTheWaterInSight(bool visible)
+        {
+            for (int x = 11; x <= 12; ++x)
+                for (int y = 9; y <= 11; ++y)
+                    Zone.GetCell(x, y).IsVisible = Zone.GetCell(x, y).Explored = visible && x == 11;
+            JetEast();
+            Assert.True(Zone.TileState.HasCoating(12, 10, "water"));
+            Assert.AreEqual(visible, MessageLog.GetLast().Contains("water on the ground"));
+            if (visible)
+            {
+                var cast = CombatHistory.At(CombatHistory.Count - 1);
+                Assert.AreEqual(nameof(CavesOfOoo.Skills.Hydromancy_JetBlast), cast.Power);
+                Assert.AreEqual("Water on 1 tile", cast.Facts.Single(f => f.Kind == CombatChange.Ground).Text);
+            }
+            else Assert.Zero(CombatHistory.Count, "The cast starts with an empty history and has no visible effect.");
+        }
+
+        [TestCase(450, true)]
+        [TestCase(160, false)]
+        public void JetSpendsOneCoolingDosePerContactAndNoFuel(int initial, bool stillLit)
+        {
+            var fire = FieldFire(initial);
+            var flask = Flask(3);
+            JetEast();
+            Assert.AreEqual(initial - FireDouse.DegreesPerUnit, Temp(fire));
+            Assert.AreEqual(10, fire.GetPart<FuelPart>().FuelMass);
+            Assert.AreEqual(stillLit, fire.GetPart<LightSourcePart>().Enabled);
+            Assert.True(Zone.TileState.HasCoating(11, 10, "water"));
+            Assert.Zero(PoolUnits());
+            Assert.AreEqual(3, Units(flask));
+            string log = string.Join(" ", MessageLog.GetRecent(8));
+            StringAssert.Contains(stillLit ? "burns lower" : "goes out", log);
+            StringAssert.DoesNotContain("bare ground", log);
+            ZoneTileStateSystem.ResolveWorld(Zone);
+            Assert.AreEqual(initial - FireDouse.DegreesPerUnit, Temp(fire));
+        }
+
+        [Test]
+        public void OneJetOnANewlyKindledFieldFireLeavesTheNextCookingTurnAvailable()
+        {
+            var fire = FieldFire(25);
+            var light = fire.GetPart<LightSourcePart>();
+            var fuel = fire.GetPart<FuelPart>();
+            light.Enabled = false;
+
+            void FinishTurn()
+            {
+                var turn = GameEvent.New("EndTurn");
+                turn.SetParameter("Zone", (object)Zone);
+                try { fire.FireEvent(turn); }
+                finally { turn.Release(); }
+            }
+
+            CastKindleEast();
+            FinishTurn();
+            Assert.AreEqual(9.5f, fuel.FuelMass);
+            float hot = Temp(fire);
+            JetEast();
+            Assert.AreEqual(hot - FireDouse.DegreesPerUnit, Temp(fire), 0.01f);
+            Assert.AreEqual(9.5f, fuel.FuelMass);
+            FinishTurn();
+            Assert.AreEqual(9f, fuel.FuelMass);
+            Assert.True(light.Enabled);
+            Assert.GreaterOrEqual(Temp(fire), CookingService.MinimumFiniteCookingTemperature);
+        }
+
+        [TestCase("public")]
+        [TestCase("hidden")]
+        [TestCase("occluded")]
+        [TestCase("owned")]
+        public void JetRespectsFixtureAndDisclosureBoundaries(string which)
+        {
+            var fire = Hearth(450, which != "public");
+            if (which == "hidden") Zone.GetEntityCell(fire).IsVisible = false;
+            if (which == "occluded")
+            {
+                Zone.MoveEntity(fire, 12, 10);
+                Zone.GetCell(12, 10).IsVisible = Zone.GetCell(12, 10).Explored = true;
+                Place("WoodenBarrel").SetTag("Solid");
+            }
+            JetEast();
+            bool touched = which == "owned" || which == "hidden";
+            Assert.AreEqual(touched ? 410 : 450, Temp(fire));
+            Assert.AreEqual(which == "owned", string.Join(" ", MessageLog.GetRecent(8)).Contains("hearth"));
+            if (which == "occluded") Assert.False(Zone.TileState.HasCoating(12, 10, "water"));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void JetWatersExposedRootsInTheFanWithoutRefillingMoistSoil(bool wall)
+        {
+            var root = Crop(x: 12, y: 9, prepared: false).GetPart<CropPart>();
+            var wet = Crop(moisture: 30, x: 12, y: 10).GetPart<CropPart>();
+            var far = Crop(x: 13, y: 10).GetPart<CropPart>();
+            Zone.GetCell(12, 9).IsVisible = Zone.GetCell(12, 9).Explored = true;
+            if (wall) Place("WoodenBarrel").SetTag("Solid");
+            JetEast();
+            Assert.AreEqual(wall ? 0 : CavesOfOoo.Skills.Hydromancy_DrenchLob.SOIL_ROUNDS, root.MoistureTicks);
+            Assert.AreEqual(30, wet.MoistureTicks);
+            Assert.Zero(far.MoistureTicks);
+            Assert.AreEqual(!wall, string.Join(" ", MessageLog.GetRecent(8)).Contains("1 crop"));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void KindleBoltCanLightLaidFuelWithoutCreatingAny(bool fueled)
+        {
+            var fire = FieldFire(25);
+            fire.GetPart<LightSourcePart>().Enabled = false;
+            float fuel = fueled ? 10f : 0f;
+            fire.GetPart<FuelPart>().FuelMass = fuel;
+            CastKindleEast();
+            Assert.AreEqual(fueled, Temp(fire) >= CookingService.MinimumFiniteCookingTemperature);
+            Assert.AreEqual(fuel, fire.GetPart<FuelPart>().FuelMass);
+            Assert.AreEqual(fueled, fire.GetPart<LightSourcePart>().Enabled);
+            Assert.False(fire.HasEffect<BurningEffect>(), "Only the fuel should catch.");
+            string result = fueled ? "coals catch" : "no fuel";
+            StringAssert.Contains(result, MessageLog.GetLast());
+            var cast = CombatHistory.At(CombatHistory.Count - 1);
+            Assert.AreEqual(nameof(CavesOfOoo.Skills.Pyromancy_Kindle), cast.Power);
+            Assert.AreEqual("You -> campfire", CavesOfOoo.Rendering.CombatLogView.Heading(cast));
+            Assert.True(cast.Facts.Any(f => f.Kind == CombatChange.Contact && f.Text.Contains(result)));
+            Assert.False(cast.Facts.Any(f => f.Kind == CombatChange.Damage));
+        }
+
+        [TestCase(false, 30)]
+        [TestCase(true, 30)]
+        [TestCase(false, 0)]
+        [TestCase(true, 0)]
+        public void KindleSeesTheHearthOnTheIceRegardlessOfInsertionOrder(bool hearthFirst, int fuel)
+        {
+            var ice = hearthFirst ? null : Place("IceSheet");
+            var fire = FieldFire(25);
+            if (hearthFirst) ice = Place("IceSheet");
+            float iceTemp = Temp(ice);
+            fire.GetPart<FuelPart>().FuelMass = fuel;
+            fire.GetPart<LightSourcePart>().Enabled = false;
+            var spell = new CavesOfOoo.Skills.Pyromancy_Kindle();
+            string aim = AimEast(spell);
+            CastKnownEast(spell);
+            StringAssert.Contains(fuel > 0 ? "coals catch" : "no fuel", string.Join(" ", MessageLog.GetRecent(8)), aim);
+            Assert.AreEqual(fuel > 0 ? 450 : 25, Temp(fire));
+            Assert.AreEqual(fuel > 0, fire.GetPart<LightSourcePart>().Enabled);
+            Assert.AreEqual(fuel, fire.GetPart<FuelPart>().FuelMass);
+            Assert.AreEqual(iceTemp, Temp(ice));
+            Assert.False(fire.HasEffect<BurningEffect>());
+            StringAssert.Contains("E 1  campfire", aim);
+            StringAssert.DoesNotContain("sheet ice", aim);
+        }
+
+        [TestCase("near ice")]
+        [TestCase("creature")]
+        [TestCase("wall")]
+        [TestCase("unseen")]
+        [TestCase("new target")]
+        public void KindleReadsTheVisibleLineAndRechecksTheActualObstacles(string obstacle)
+        {
+            var ice = Place("IceSheet");
+            var fire = FieldFire(25);
+            if (obstacle == "near ice") Assert.True(Zone.MoveEntity(fire, 12, 10));
+            if (obstacle == "wall") Assert.True(Zone.MoveEntity(fire, 13, 10));
+            if (obstacle == "wall")
+            {
+                Assert.True(Zone.MoveEntity(ice, 13, 10));
+                Place("StoneWall");
+            }
+            if (obstacle == "creature") Place("MarlbackScrabbler");
+            if (obstacle == "unseen") Zone.GetEntityCell(fire).IsVisible = false;
+            var spell = new CavesOfOoo.Skills.Pyromancy_Kindle();
+            string aim = AimEast(spell);
+            if (obstacle == "new target") Place("MarlbackScrabbler");
+            CastKnownEast(spell);
+            string log = string.Join(" ", MessageLog.GetRecent(8));
+            if (obstacle == "new target") StringAssert.Contains("E 1  campfire", aim);
+            else StringAssert.DoesNotContain("campfire", aim);
+            if (obstacle == "near ice")
+            {
+                StringAssert.Contains("E 1  sheet ice", aim);
+                StringAssert.Contains("sears sheet ice", log);
+            }
+            if (obstacle == "creature" || obstacle == "new target") StringAssert.Contains("sears marlback", log.ToLowerInvariant());
+            if (obstacle == "unseen") StringAssert.DoesNotContain("sheet ice", aim);
+            StringAssert.DoesNotContain("campfire", log);
+            StringAssert.DoesNotContain("coals", log);
+            Assert.AreEqual(obstacle == "unseen" ? 450 : 25, Temp(fire));
+        }
+
+        [TestCase("BrinePool", true)]
+        [TestCase("PeatBog", false)]
+        [TestCase("TarSeep", false)]
+        public void OnlyInertGroundYieldsToExposedCoals(string terrain, bool reachesFire)
+        {
+            Place(terrain);
+            var fire = FieldFire(25);
+            var spell = new CavesOfOoo.Skills.Pyromancy_Kindle();
+            string aim = AimEast(spell);
+            CastKnownEast(spell);
+            Assert.AreEqual(reachesFire, aim.Contains("E 1  campfire"), aim);
+            Assert.AreEqual(reachesFire, Temp(fire) >= CookingService.MinimumFiniteCookingTemperature);
+            Assert.AreEqual(10, fire.GetPart<FuelPart>().FuelMass);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ConcealedHearthOrADifferentBoltLeavesIceInTheForecast(bool hidden)
+        {
+            Place("IceSheet");
+            var fire = FieldFire(25);
+            fire.GetPart<RenderPart>().Visible = !hidden;
+            CavesOfOoo.Skills.SpellSkillPart spell = hidden
+                ? new CavesOfOoo.Skills.Pyromancy_Kindle()
+                : new CavesOfOoo.Skills.Galvanism_ArcBolt();
+            string aim = AimEast(spell);
+            StringAssert.Contains("E 1  sheet ice", aim);
+            StringAssert.DoesNotContain("campfire", aim);
+            CastKnownEast(spell);
+            string log = string.Join(" ", MessageLog.GetRecent(8));
+            StringAssert.DoesNotContain("campfire", log);
+            StringAssert.DoesNotContain("coals", log);
+            if (!hidden) StringAssert.Contains("sheet ice", log);
+            Assert.AreEqual(hidden ? 450 : 25, Temp(fire));
+        }
+
+        string AimEast(CavesOfOoo.Skills.SpellSkillPart spell)
+        {
+            var here = Zone.GetEntityCell(Actor);
+            here.IsVisible = here.Explored = true;
+            if (!Actor.HasPart<ActivatedAbilitiesPart>()) Actor.AddPart(new ActivatedAbilitiesPart());
+            if (!Actor.HasPart<CavesOfOoo.Skills.SkillsPart>()) Actor.AddPart(new CavesOfOoo.Skills.SkillsPart());
+            Assert.True(Actor.GetPart<CavesOfOoo.Skills.SkillsPart>().AddSkill(spell));
+            var ability = Actor.GetPart<ActivatedAbilitiesPart>().GetAbility(spell.ActivatedAbilityID);
+            var focus = CavesOfOoo.Rendering.SidebarStateBuilder.BuildSpellFocus(Actor, Zone, ability);
+            Assert.NotNull(focus);
+            return string.Join("\n", CavesOfOoo.Rendering.SidebarTextFormatter.FormatFocus(focus, 28, 11));
+        }
+
+        void CastKnownEast(CavesOfOoo.Skills.SpellSkillPart spell)
+        {
+            var ability = Actor.GetPart<ActivatedAbilitiesPart>().GetAbility(spell.ActivatedAbilityID);
+            MessageLog.Clear();
+            var cmd = GameEvent.New(ability.Command);
+            try
+            {
+                cmd.SetParameter("Zone", (object)Zone);
+                cmd.SetParameter("RNG", (object)new Random(11));
+                cmd.SetParameter("SourceCell", (object)Zone.GetEntityCell(Actor));
+                cmd.SetParameter("DirectionX", 1);
+                cmd.SetParameter("DirectionY", 0);
+                cmd.SetParameter("Range", ability.Range);
+                Actor.FireEvent(cmd);
+                Assert.True(cmd.Handled);
+                Assert.True(cmd.GetParameter<bool>("BlocksTurnAdvance"));
+                Assert.Positive(ability.CooldownRemaining);
+            }
+            finally { cmd.Release(); }
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void DistantCoalsRequireAnUnobstructedBolt(bool obstruction)
+        {
+            var fire = FieldFire(25);
+            Zone.MoveEntity(fire, 15, 10);
+            Assert.AreEqual(Zone.GetCell(15, 10), Zone.GetEntityCell(fire));
+            if (obstruction) Place("WoodenBarrel", 12, 10);
+            CastKindleEast();
+            Assert.AreEqual(obstruction ? 25 : 450, Temp(fire));
+        }
+
+        [TestCase("hot")]
+        [TestCase("kit")]
+        [TestCase("invalid")]
+        [TestCase("broken")]
+        public void KindleCannotRefreshOrRepairACookingFire(string condition)
+        {
+            var fire = FieldFire(condition == "hot" ? 195 : 25);
+            if (condition == "kit") fire.GetPart<PhysicsPart>().Takeable = true;
+            if (condition == "invalid") fire.GetPart<FuelPart>().BurnRate = float.NaN;
+            if (condition == "broken") Assert.True(fire.ApplyEffect(new BrokenEffect()));
+            float before = Temp(fire);
+            CastKindleEast();
+            Assert.AreEqual(before, Temp(fire));
+            Assert.AreEqual(10, fire.GetPart<FuelPart>().FuelMass);
+        }
+
+        [Test]
+        public void WetCoalsInAnInstalledHearthWorkLikeManualRelighting()
+        {
+            var fire = Hearth(25);
+            // HeldFixtureActions anchors the portable kit when setting it down.
+            fire.GetPart<PhysicsPart>().Takeable = false;
+            Assert.True(fire.ApplyEffect(new WetEffect(1f)));
+            CastKindleEast();
+            Assert.AreEqual(450, Temp(fire));
+            Assert.True(fire.GetPart<LightSourcePart>().Enabled);
+            Assert.True(fire.HasEffect<WetEffect>());
+            Assert.False(fire.HasEffect<BurningEffect>());
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void KindleDirectlyContactsTarWithoutSpendingThePoolOrFiringThroughIt(bool soaked)
+        {
+            var seep = Place("TarSeep");
+            var other = Place("TarSeep", 12, 10);
+            var cell = Zone.GetEntityCell(seep);
+            cell.IsVisible = cell.Explored = true;
+            if (soaked) Assert.True(seep.ApplyEffect(new WetEffect(1f)));
+            int volume = seep.GetPart<LiquidPoolPart>().Volume;
+            Assert.AreEqual(!soaked, MaterialFieldActions.CanKindle(seep));
+            CastKindleEast();
+            Assert.AreEqual(!soaked, seep.HasEffect<BurningEffect>());
+            Assert.False(other.HasEffect<BurningEffect>());
+            Assert.AreEqual(volume, seep.GetPart<LiquidPoolPart>().Volume);
+            string log = string.Join(" ", MessageLog.GetRecent(8));
+            StringAssert.DoesNotContain("0 damage", log);
+            StringAssert.Contains(soaked ? "too wet" : "catches fire", log);
+        }
+
+        [Test]
+        public void ContactWithUnseenCoalsDoesNotAnnounceTheHearth()
+        {
+            var fire = FieldFire(25);
+            Zone.GetEntityCell(fire).IsVisible = false;
+            MessageLog.Clear();
+            CastKindleEast();
+            Assert.AreEqual(450, Temp(fire));
+            var cast = CombatHistory.At(CombatHistory.Count - 1);
+            string text = string.Join(" ", MessageLog.GetRecent(8))
+                + string.Join(" ", cast.Facts.Select(f => f.Subject + " " + f.Text));
+            StringAssert.DoesNotContain("coals", text);
+            StringAssert.DoesNotContain("campfire", text);
+            StringAssert.Contains("Lost sight", text);
+        }
+
         [TestCase("LiquidFlask")] [TestCase("ClayFlask")] [TestCase("TonicFlask")]
         [TestCase("GreybladderCup")] [TestCase("WritingInkVial")] [TestCase("Waterskin")]
         public void LastUnitExtinguishesAWeakFireAndLeavesAnEmptyVessel(string blueprint)
@@ -202,6 +559,108 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(10f, h.GetPart<FuelPart>().FuelMass);
             Assert.AreEqual(0, PoolUnits());
             Assert.False(Act(flask, row.Command));
+        }
+
+        [TestCase("brine", true, false)]
+        [TestCase("brine", false, false)]
+        [TestCase("brine", true, true)]
+        [TestCase("oil", true, false)]
+        [TestCase("empty", true, false)]
+        [TestCase("target", true, false)]
+        [TestCase("target", false, false)]
+        public void FlamingHandsReportsOnlyANewVisibleSurfaceChange(string kind, bool see, bool alreadySteam)
+        {
+            var cell = Zone.GetCell(11, 10);
+            cell.IsVisible = cell.Explored = true;
+            if (kind == "target") Place("MarlbackScrabbler");
+            if (kind == "brine")
+            {
+                var f = Flask(12, "brine");
+                Assert.True(Act(f, PourRow(f).Command));
+                Assert.Zero(Units(f));
+                Assert.True(Zone.TileState.HasCoating(11, 10, "brine"));
+            }
+            if (kind == "oil") Zone.TileState.WriteCoating(11, 10, "oil", 6);
+            if (alreadySteam) Zone.TileState.WriteCloud(11, 10, "steam", 3);
+            cell.IsVisible = see;
+            bool prior = TileReactionSystem.IsInitialized;
+            try
+            {
+                TileReactionSystem.EnsureInitialized();
+                Assert.True(TileReactionSystem.IsInitialized);
+                CastEast(new CavesOfOoo.Skills.Pyromancy_FlamingHands(), cell);
+                string log = string.Join(" ", MessageLog.GetRecent(8));
+                if (kind == "brine")
+                {
+                    Assert.AreEqual("steam", Zone.TileState.Cloud(11, 10));
+                    Assert.False(Zone.TileState.HasCoating(11, 10, "brine"));
+                    Assert.AreEqual(12, PoolUnits());
+                    Assert.False(Zone.GetReadOnlyEntities().Any(e => e.BlueprintName == "BrineCrust"));
+                }
+                if (kind == "oil") Assert.True(Zone.TileState.HasResidue(11, 10, "embers"));
+                Assert.That(log, Does.Not.Contain("empty space").And.Not.Contain("You blasts"));
+                Assert.AreEqual(kind == "brine" && see && !alreadySteam, log.Contains("Steam rises"));
+                Assert.AreEqual(kind == "oil", log.Contains("Embers"));
+                if (kind == "target")
+                    Assert.AreEqual(see, log.Contains("You blast") && log.Contains("damage"), log);
+            }
+            finally { if (!prior) TileReactionSystem.ResetForTests(); }
+        }
+
+        [TestCase("water", "water", true)]
+        [TestCase("brine", "brine", true)]
+        [TestCase("brine", "brine", false)]
+        [TestCase("bog-mire", "bog mire", false)]
+        public void CoolingNamesTheDoseThatWasActuallySpent(string liquid, string label, bool enough)
+        {
+            var fire = FieldFire();
+            var f = Flask(enough ? 12 : 4, liquid);
+            var dose = Measured(f);
+            MessageLog.Clear();
+            Assert.True(Act(f, dose.Command));
+            string text = string.Join(" ", MessageLog.GetRecent(6));
+            Assert.That(text, Does.Contain("The " + label + " hisses"));
+            Assert.That(text, Does.Contain(enough ? "goes out" : "burns lower"));
+            Assert.AreEqual(enough ? 4 : 0, Units(f));
+            Assert.AreEqual(enough ? 121.5f : 281.5f, Temp(fire), .01);
+            Assert.AreEqual(10, fire.GetPart<FuelPart>().FuelMass);
+            Assert.Zero(PoolUnits());
+        }
+
+        [Test]
+        public void CoolingCannotSpendAReplacedDoseOrAnnounceTheOldOne()
+        {
+            var fire = FieldFire();
+            var f = Flask(4, "brine");
+            var dose = Measured(f);
+            f.GetPart<LiquidVesselPart>().LiquidId = "water";
+            MessageLog.Clear();
+            Assert.False(Act(f, dose.Command));
+            Assert.That(string.Join(" ", MessageLog.GetRecent(6)), Does.Not.Contain("hisses"));
+            Assert.AreEqual(4, Units(f));
+            Assert.AreEqual(441.5f, Temp(fire), .01);
+        }
+
+        [Test]
+        public void KindlePassesOverThePourAndMeetsTheDistantBrinePool()
+        {
+            var near = Zone.GetCell(11, 10);
+            near.IsVisible = near.Explored = true;
+            var f = Flask(4, "brine");
+            Assert.True(Act(f, PourRow(f, true).Command));
+            var pour = near.Occupants.Single(e => e.BlueprintName == "PouredLiquidPool");
+            var pool = Place("BrinePool", 13, 10);
+            var far = Zone.GetEntityCell(pool);
+            far.IsVisible = far.Explored = true;
+            float before = Temp(pool);
+            var path = CavesOfOoo.Skills.SkillLine.Collect(Zone, Actor, 10, 10, 1, 0, 5);
+            Assert.AreSame(pool, path.First());
+            CastKindleEast();
+            Assert.AreEqual(before, Temp(pool));
+            Assert.AreEqual(1, pour.GetPart<LiquidPoolPart>().Volume);
+            Assert.True(Zone.TileState.HasCoating(11, 10, "brine"));
+            Assert.That(MessageLog.GetLast(), Does.Contain("brine pool"));
+            Assert.False(Zone.GetReadOnlyEntities().Any(e => e.BlueprintName == "BrineCrust"));
         }
 
         [TestCase("water")] [TestCase("bog-mire")] [TestCase("brine")]

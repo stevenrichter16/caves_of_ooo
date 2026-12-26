@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using CavesOfOoo.Core;
@@ -68,6 +69,193 @@ namespace CavesOfOoo.Tests
             Assert.IsNotNull(crop);
             zone.AddEntity(crop, x, y);
             return crop;
+        }
+
+        private static bool LobEast(Entity actor, Zone zone)
+        {
+            var lob = new CavesOfOoo.Skills.Hydromancy_DrenchLob();
+            actor.GetPart<CavesOfOoo.Skills.SkillsPart>().AddSkill(lob);
+            return lob.OnCommand(new CavesOfOoo.Skills.SkillEventContext
+                { Attacker = actor, Zone = zone, DirectionX = 1 });
+        }
+
+        [Test]
+        public void SpellsOnAnUpperWalkwayLeaveTheFieldBelowAlone()
+        {
+            var zone = new Zone("field");
+            var bridge = new UpperLevelLayout();
+            Assert.True(bridge.TryAddSurface(10, 10, UpperSupport.Span));
+            Assert.True(bridge.TryAddSurface(11, 10, UpperSupport.Span));
+            Assert.True(zone.TryInstallUpperLevel(bridge));
+            var caster = CreateCaster(zone, 10, 10);
+            caster.SetTag("Player");
+            Assert.True(zone.RemoveEntity(caster));
+            Assert.True(zone.AddEntity(caster, 10, 10, WalkLevel.Upper));
+            var near = PlantCrop(zone, 11, 10);
+            var far = PlantCrop(zone, 16, 10);
+            foreach (var plant in new[] { near, far })
+                zone.GetEntityCell(plant).IsVisible = zone.GetEntityCell(plant).Explored = true;
+            var ctx = new CavesOfOoo.Skills.SkillEventContext
+                { Attacker = caster, Zone = zone, SourceCell = zone.GetEntityCell(caster), DirectionX = 1 };
+
+            Assert.False(LobEast(caster, zone));
+            Assert.False(new CavesOfOoo.Skills.Hydromancy_JetBlast().OnCommand(ctx));
+            Assert.False(GrantRain(caster).OnCommand(ctx));
+            Assert.False(ctx.BlocksTurnAdvance);
+            Assert.Zero(near.GetPart<CropPart>().MoistureTicks);
+            Assert.Zero(far.GetPart<CropPart>().MoistureTicks);
+            Assert.False(zone.TileState.HasCoating(11, 10, "water"));
+
+            var flames = new CavesOfOoo.Skills.Pyromancy_FlamingHands();
+            ctx.Rng = new System.Random(31);
+            ctx.TargetCell = zone.GetCell(11, 10);
+            Assert.False(flames.OnCommand(ctx));
+            ctx.TargetCell = zone.GetCell(11, 10, WalkLevel.Upper);
+            Assert.True(flames.OnCommand(ctx));
+            Assert.AreSame(zone.GetCell(11, 10), zone.GetEntityCell(near), "Fire above cannot burn the crop below.");
+        }
+
+        [Test]
+        public void DrenchLob_WatersWhereItBurstsAndLeavesTheFlightPathDry()
+        {
+            var zone = new Zone("field");
+            var caster = CreateCaster(zone, 10, 10);
+            caster.SetTag("Player");
+            var near = PlantCrop(zone, 11, 10);
+            var landing = PlantCrop(zone, 16, 10);
+            var edge = PlantCrop(zone, 18, 12);
+            var beyond = PlantCrop(zone, 19, 10);
+            foreach (var crop in new[] { near, landing, edge, beyond })
+                zone.GetEntityCell(crop).IsVisible = zone.GetEntityCell(crop).Explored = true;
+
+            bool cast = LobEast(caster, zone);
+
+            Assert.Zero(near.GetPart<CropPart>().MoistureTicks, "The sphere passes over the seed.");
+            Assert.Zero(beyond.GetPart<CropPart>().MoistureTicks);
+            Assert.AreEqual(10, landing.GetPart<CropPart>().MoistureTicks);
+            Assert.AreEqual(10, edge.GetPart<CropPart>().MoistureTicks);
+            Assert.AreEqual(CropPart.WET_SOIL_BG, landing.GetPart<RenderPart>().BackgroundColor);
+            Assert.True(cast, "A useful crop-only cast must cost an action.");
+            StringAssert.Contains("2 crop", MessageLog.GetLast());
+        }
+
+        [TestCase(0, true, 10)]
+        [TestCase(6, true, 10)]
+        [TestCase(10, false, 10)]
+        [TestCase(40, false, 40)]
+        public void SplashOnlySpendsACropOnlyCastWhenWaterHelps(int initial, bool cast, int final)
+        {
+            var zone = new Zone("field");
+            var caster = CreateCaster(zone, 10, 10);
+            var crop = PlantCrop(zone, 16, 10).GetPart<CropPart>();
+            var cell = zone.GetCell(16, 10);
+            cell.IsVisible = cell.Explored = true;
+            crop.Water(initial);
+            Assert.AreEqual(cast, LobEast(caster, zone));
+            Assert.AreEqual(final, crop.MoistureTicks);
+            Assert.Zero(crop.TicksInStage);
+            Assert.AreEqual(-1, crop.LastNaturalRainWorldTick);
+            Assert.False(crop.ParentEntity.HasEffect<WetEffect>(), "Soil water is distinct from a creature's Wet status.");
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void UnobservedRootsCannotRevealThemselvesOrSustainAFreeCast(bool creature)
+        {
+            var zone = new Zone("field");
+            var caster = CreateCaster(zone, 10, 10);
+            caster.SetTag("Player");
+            var plant = PlantCrop(zone, 16, 10);
+            var landing = zone.GetCell(16, 10);
+            landing.IsVisible = landing.Explored = true;
+            plant.GetPart<RenderPart>().Visible = false;
+            if (creature)
+            {
+                var body = new Entity { ID = "visitor" };
+                body.SetTag("Creature");
+                body.AddPart(new RenderPart { DisplayName = "visitor" });
+                body.AddPart(new StatusEffectsPart());
+                zone.AddEntity(body, 16, 10);
+            }
+
+            Assert.AreEqual(creature, LobEast(caster, zone));
+            Assert.AreEqual(creature ? 10 : 0, plant.GetPart<CropPart>().MoistureTicks);
+            StringAssert.DoesNotContain("crop", MessageLog.GetLast());
+        }
+
+        [Test]
+        public void BodyStopsTheLobAndVisibleSoilReceivesTheSameBurst()
+        {
+            var zone = new Zone("field");
+            var caster = CreateCaster(zone, 10, 10);
+            caster.SetTag("Player");
+            var body = new Entity { ID = "visitor" };
+            body.SetTag("Creature");
+            body.AddPart(new RenderPart { DisplayName = "visitor" });
+            body.AddPart(new StatusEffectsPart());
+            zone.AddEntity(body, 12, 10);
+            var hit = PlantCrop(zone, 11, 10);
+            var missed = PlantCrop(zone, 16, 10);
+            foreach (int x in new[] { 11, 12, 16 })
+                zone.GetCell(x, 10).IsVisible = zone.GetCell(x, 10).Explored = true;
+
+            Assert.True(LobEast(caster, zone));
+            Assert.True(body.HasEffect<WetEffect>());
+            Assert.AreEqual(10, hit.GetPart<CropPart>().MoistureTicks);
+            Assert.Zero(missed.GetPart<CropPart>().MoistureTicks);
+            StringAssert.Contains("2 cells away", MessageLog.GetLast());
+            StringAssert.Contains("1 crop", MessageLog.GetLast());
+
+            Assert.True(GrantRain(caster).Cast(zone, zone.GetCell(10, 10)));
+            Assert.AreEqual(40, hit.GetPart<CropPart>().MoistureTicks);
+        }
+
+        [TestCase(true, false)]
+        [TestCase(false, false)]
+        [TestCase(true, true)]
+        [TestCase(false, true)]
+        public void BurstReportsOnlyVisibleContacts(bool visible, bool wall)
+        {
+            var zone = new Zone("field");
+            var caster = CreateCaster(zone, 10, 10);
+            caster.SetTag("Player");
+            for (int x = 11; x <= 16; x++)
+                zone.GetCell(x, 10).IsVisible = zone.GetCell(x, 10).Explored = true;
+            var stop = new Entity { ID = "stop" };
+            stop.SetTag(wall ? "Solid" : "Creature");
+            stop.AddPart(new RenderPart { DisplayName = "stop", Visible = visible });
+            stop.AddPart(new StatusEffectsPart());
+            zone.AddEntity(stop, 13, 10);
+            var near = PlantCrop(zone, 11, 10);
+            var far = PlantCrop(zone, 16, 10);
+
+            Assert.True(LobEast(caster, zone));
+            Assert.AreEqual(10, near.GetPart<CropPart>().MoistureTicks);
+            Assert.Zero(far.GetPart<CropPart>().MoistureTicks);
+            Assert.AreEqual(!wall, stop.HasEffect<WetEffect>());
+            string result = MessageLog.GetLast();
+            Assert.AreEqual(visible, result.Contains("cells away"), result);
+            Assert.AreEqual(visible && !wall, result.Contains("1 target"), result);
+            if (visible) StringAssert.Contains(wall ? "2 cells away" : "3 cells away", result);
+        }
+
+        [Test]
+        public void SplashCannotRefreshRipeOrAlreadyProvisionedPlants()
+        {
+            var zone = new Zone("field");
+            var caster = CreateCaster(zone, 10, 10);
+            var ripe = PlantCrop(zone, 16, 10).GetPart<CropPart>();
+            ripe.HarvestAtMaturity = true;
+            ripe.GrowthStage = 2;
+            var close = PlantCrop(zone, 16, 11).GetPart<CropPart>();
+            close.GrowthStage = 1;
+            close.TicksInStage = close.TicksPerStage - 2;
+            close.Water(2);
+            foreach (int y in new[] { 10, 11 })
+                zone.GetCell(16, y).IsVisible = zone.GetCell(16, y).Explored = true;
+            Assert.False(LobEast(caster, zone));
+            Assert.Zero(ripe.MoistureTicks);
+            Assert.AreEqual(2, close.MoistureTicks);
         }
 
         // ── Watering ─────────────────────────────────────────────
@@ -169,6 +357,37 @@ namespace CavesOfOoo.Tests
         }
 
         // ── Rain FX (script-observable half) ─────────────────────
+
+        [TestCase("empty")]
+        [TestCase("fog")]
+        [TestCase("concealed")]
+        [TestCase("visible")]
+        public void RainDisclosesOnlyVisibleCropsButStillWatersHiddenRoots(string situation)
+        {
+            var zone = new Zone("field");
+            var caster = CreateCaster(zone, 10, 10);
+            caster.SetTag("Player");
+            var rain = GrantRain(caster);
+            var cell = zone.GetCell(11, 10);
+            cell.IsVisible = situation != "fog";
+            cell.Explored = true;
+            var plant = situation == "empty" ? null : PlantCrop(zone, 11, 10);
+            if (situation == "concealed") plant.GetPart<RenderPart>().Visible = false;
+
+            Assert.True(rain.Cast(zone, zone.GetEntityCell(caster)));
+            Assert.AreEqual(situation == "visible" ? "Conjured rain patters down over the crops."
+                : "Conjured rain finds no crops in sight.",
+                MessageLog.GetMessages().Single(line => line.StartsWith("Conjured rain ")));
+            if (plant != null) Assert.AreEqual(CavesOfOoo.Skills.Hydromancy_ConjureRain.MOISTURE_TICKS,
+                plant.GetPart<CropPart>().MoistureTicks);
+
+            // The playback contract preserves a fogged target for a possible
+            // reveal at contact. A hidden owner must leave no crop marker.
+            var shot = SpellFxBus.Drain()[0];
+            bool captured = situation == "visible" || situation == "fog";
+            Assert.AreEqual(captured ? 1 : 0, shot.Targets.Count);
+            Assert.AreEqual(captured ? new Point(11, 10) : shot.Source, shot.AffectedCells[0]);
+        }
 
         [Test]
         public void Cast_EmitsOneResolvedRainSequence_PerWateredCell()

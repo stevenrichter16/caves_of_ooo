@@ -47,7 +47,7 @@ namespace CavesOfOoo.Core
 
         // Only the fragile spell is a truce. Dialogue, work and other
         // non-fighting goals are not protection against an attack.
-        private static bool UnderCalm(Entity target)
+        internal static bool UnderCalm(Entity target)
         {
             var brain = target?.GetPart<BrainPart>();
             if (brain == null) return false;

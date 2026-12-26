@@ -55,6 +55,7 @@ namespace CavesOfOoo.Skills
             int maxY = Math.Min(Zone.Height - 1, sourceCell.Y + RADIUS);
 
             int cropsWatered = 0;
+            bool seenCrop = false;
             var targets = new System.Collections.Generic.List<(Entity owner, Cell contact)>();
             var seen = new System.Collections.Generic.HashSet<Entity>();
             for (int y = minY; y <= maxY; y++)
@@ -86,26 +87,25 @@ namespace CavesOfOoo.Skills
                 if (zone.GetEntityCell(target.owner) == null) continue;
                 var crop = target.owner.GetPart<CropPart>();
                 if (crop == null) continue;
-                SpellFxCapture.TargetAt(zone, target.owner, new Point(target.contact.X, target.contact.Y));
+                seenCrop |= WorldResourceActions.DisclosedGroundOccupant(target.owner, zone, target.contact);
+                // TargetAt also records the affected cell. The renderer and audio
+                // recheck tile visibility at contact, but a concealed plant must
+                // never mark its location even when the ground is in plain sight.
+                if (target.owner.GetPart<RenderPart>()?.Visible == true)
+                    SpellFxCapture.TargetAt(zone, target.owner, new Point(target.contact.X, target.contact.Y));
                 crop.Water(MOISTURE_TICKS);
-                EmitRainFx(zone, target.contact.X, target.contact.Y);
                 cropsWatered++;
             }
 
-            MessageLog.Add(cropsWatered > 0
-                ? "Rain patters down over the crops."
-                : "The conjured rain finds no crops to nourish.");
+            MessageLog.Add(seenCrop
+                ? "Conjured rain patters down over the crops."
+                : "Conjured rain finds no crops in sight.");
 
             if (Diag.IsChannelEnabled("crop"))
                 Diag.Record("crop", "RainConjured", actor: actor,
                     payload: new { cropsWatered = cropsWatered, radius = RADIUS });
 
             return true;
-        }
-
-        private static void EmitRainFx(Zone zone, int x, int y)
-        {
-            SpellFxCapture.AffectCell(zone, x, y);
         }
     }
 }

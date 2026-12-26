@@ -35,6 +35,7 @@ namespace CavesOfOoo.Skills
         public const int COOLDOWN = 30;
         public const int LOB_RANGE = 6;
         public const int LOB_RADIUS = 2;
+        public const int SOIL_ROUNDS = CropWateringService.SplashRounds;
 
         /// <summary>Lighter than a point-blank jet: it is spread over an
         /// area and delivered at range.</summary>
@@ -70,15 +71,23 @@ namespace CavesOfOoo.Skills
             // the walk is here rather than in SkillLine.
             int impactX = actorPos.x, impactY = actorPos.y;
             bool foundBody = false;
+            bool visibleFlight = actor.HasTag("Player");
+            int distance = 0;
             for (int step = 0; step < LOB_RANGE; step++)
             {
                 int nx = impactX + dx, ny = impactY + dy;
                 if (!ctx.Zone.InBounds(nx, ny)) break;
                 var cell = ctx.Zone.GetCell(nx, ny);
                 if (cell == null) break;
-                if (cell.IsSolid()) break;   // splashes against the wall, short
+                if (cell.IsSolid())
+                {
+                    visibleFlight &= cell.IsSolid(visibleOnly: true);
+                    break; // splashes against the wall, short
+                }
 
                 impactX = nx; impactY = ny;
+                distance++;
+                visibleFlight &= cell.IsVisible && cell.Explored;
                 SpellFxCapture.PathCell(ctx.Zone, nx, ny);
 
                 bool creatureHere = false;
@@ -86,7 +95,10 @@ namespace CavesOfOoo.Skills
                 {
                     var e = cell.Occupants[i];
                     if (e == null || e == actor) continue;
-                    if (e.Tags.ContainsKey("Creature")) { creatureHere = true; break; }
+                    if (!e.HasTag("Creature")) continue;
+                    visibleFlight &= cell.ShowsOccupant(e);
+                    creatureHere = true;
+                    break;
                 }
                 if (creatureHere) { foundBody = true; break; }
             }
@@ -99,30 +111,34 @@ namespace CavesOfOoo.Skills
                 return false;
             }
 
+            var splash = new List<Cell>();
             var caught = SpellTargeting.GetCreaturesInRadius(
-                ctx.Zone, impactX, impactY, LOB_RADIUS, exclude: actor);
-
-            if (caught.Count == 0)
+                ctx.Zone, impactX, impactY, LOB_RADIUS, exclude: actor, affectedCells: splash);
+            int watered = CropWateringService.Splash(ctx.Zone, splash, SOIL_ROUNDS, caught.Count > 0);
+            string where = visibleFlight ? $" {distance} cell{(distance == 1 ? "" : "s")} away" : "";
+            string burst = actor.GetDisplayName() + "'s drench lob bursts" + where;
+            if (caught.Count == 0 && watered == 0)
             {
-                // A burst on empty ground is a wasted turn, and the
-                // reason is worth recording: "I aimed at nothing" reads
-                // very differently from "the lob was blocked".
                 EmitSkillRejectedDiag(ctx, foundBody ? "no_target" : "burst_on_empty_ground");
-                MessageLog.Add(actor.GetDisplayName() + "'s lob bursts harmlessly.");
+                MessageLog.Add(burst + " without effect.");
                 return false;
             }
 
             float moisture = HydromancySkill.ApplyMoistureBonus(actor, LOB_MOISTURE);
-            for (int i = 0; i < caught.Count; i++)
-                if (ctx.Zone.GetEntityCell(caught[i]) != null)
-                {
-                    CombatHistory.SpellTarget(actor, caught[i]);
-                    caught[i].ApplyEffect(new WetEffect(moisture), actor, ctx.Zone);
-                }
+            int visibleHits = 0;
+            foreach (var target in caught)
+            {
+                if (ctx.Zone.GetEntityCell(target) == null) continue;
+                if (CombatHistory.Seen(target)) visibleHits++;
+                CombatHistory.SpellTarget(actor, target);
+                target.ApplyEffect(new WetEffect(moisture), actor, ctx.Zone);
+            }
 
-            MessageLog.Add(actor.GetDisplayName() + "'s drench lob bursts, soaking "
-                + caught.Count + " target" + (caught.Count == 1 ? "" : "s") + "!");
-        
+            if (visibleHits > 0)
+                burst += ", splashing " + visibleHits + " target" + (visibleHits == 1 ? "" : "s");
+            if (watered > 0)
+                burst += ". Soil darkens around " + watered + " crop" + (watered == 1 ? "" : "s");
+            MessageLog.Add(burst + ".");
             return true;
         }
     }

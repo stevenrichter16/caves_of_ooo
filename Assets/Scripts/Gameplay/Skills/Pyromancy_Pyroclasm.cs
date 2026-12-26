@@ -122,12 +122,16 @@ namespace CavesOfOoo.Skills
             return null;
         }
 
-        private static Entity FindBurningAt(Entity actor, Zone zone, Cell cell, out Cell contact)
+        internal static bool HasVisibleFuel(Entity actor, Zone zone, Cell selected)
+            => SpellTargeting.IsVisiblePreviewCell(selected)
+                && FindBurningAt(actor, zone, selected, out _, visibleOnly: true) != null;
+
+        private static Entity FindBurningAt(Entity actor, Zone zone, Cell cell, out Cell contact, bool visibleOnly = false)
         {
             contact = null;
             foreach (var candidate in cell.Occupants)
             {
-                if (!AbilityTargeting.IsElementalTarget(candidate, actor)
+                if ((visibleOnly && !cell.ShowsOccupant(candidate)) || !AbilityTargeting.IsElementalTarget(candidate, actor)
                     || !IsPlacedOwner(candidate, zone) || !candidate.HasEffect<BurningEffect>()) continue;
                 foreach (var occupied in zone.GetOccupiedCells(candidate))
                     if (occupied == cell) { contact = cell; return candidate; }

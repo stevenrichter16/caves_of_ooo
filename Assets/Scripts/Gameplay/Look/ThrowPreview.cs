@@ -8,6 +8,7 @@ namespace CavesOfOoo.Core
     {
         public ThrowTraceResult Trace { get; private set; }
         public List<Cell> Splash { get; } = new List<Cell>(9);
+        internal readonly List<(Entity owner, Cell cell)> Bystanders = new List<(Entity, Cell)>();
         public string Description { get; private set; }
         public string AimLabel { get; private set; }
         public string Condition { get; private set; }
@@ -90,7 +91,7 @@ namespace CavesOfOoo.Core
 
         // The first contact is already named, even if the burst lands on the near side of cover.
         // Report visible neighbors in the initial area, never a prediction of successful effects.
-        private string DescribeSplash(Zone zone, Entity actor, bool focused)
+        private string DescribeSplash(Zone zone, Entity actor, bool focused, bool harmful)
         {
             string area = focused ? "Focused splash" : "Broad splash";
             var neighbors = new List<(Entity owner, Cell cell)>();
@@ -108,6 +109,20 @@ namespace CavesOfOoo.Core
                     if (owner == actor) neighbors.Insert(0, (owner, cell));
                     else neighbors.Add((owner, cell));
                 }
+            }
+            // Use the full known footprint before the short label is clipped.
+            // A direct hit can be outside the burst on the near side of cover.
+            if (harmful)
+            {
+                void Consider(Entity owner, Cell cell)
+                {
+                    if (owner == actor || !ThrowTrajectory.IsKnownOwner(cell, owner)
+                        || !ThrowPayloadResolver.IsLiveCreature(owner, zone)) return;
+                    if (!FactionManager.IsHostile(actor, owner) || CompanionCombat.UnderCalm(owner))
+                        Bystanders.Add((owner, cell));
+                }
+                Consider(Trace.HitEntity, Trace.ImpactCell);
+                foreach (var neighbor in neighbors) Consider(neighbor.owner, neighbor.cell);
             }
             if (neighbors.Count == 0) return area + ".";
 
@@ -168,7 +183,7 @@ namespace CavesOfOoo.Core
                 p.Outcome=cost+". First contact: "+contact+"; "+disposition
                     +(rest==null?" (no safe floor)":" at ["+rest.X+","+rest.Y+"]")+".";
                 if (tonic && rest != null)
-                    p.Outcome += " " + p.DescribeSplash(zone, actor, focused) + " " + ThrowPayloadResolver.DescribeGroundPolicy(item, compact: true);
+                    p.Outcome += " " + p.DescribeSplash(zone, actor, focused, ThrowPayloadResolver.HasHarmfulDose(item)) + " " + ThrowPayloadResolver.DescribeGroundPolicy(item, compact: true);
                 foreach(var splash in p.Splash)
                     if(!splash.IsVisible || !splash.Explored){p.Outcome+=" Unseen splash cells are uncertain.";break;}
                 if(!tonic && p.Trace.HitEntity?.HasTag("Creature")==true && !FactionManager.IsHostile(actor,p.Trace.HitEntity))
