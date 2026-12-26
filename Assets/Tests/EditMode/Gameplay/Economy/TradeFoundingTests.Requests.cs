@@ -375,6 +375,25 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void SillProvisionerCanExplainWhereSupperComesFromWithoutPromisingToSpareARabbit()
+        {
+            Open(64, true, 50, true, renewable: true);
+            var keeper = Supply.Buyer;
+            Meet(keeper);
+            var board = keeper.GetPart<MarketRequestPart>();
+            string request = board.RequestID;
+            int stock = CommercialStock.Read(keeper, board.Goods).Uncommitted;
+            string Advice() => FirstHourGuidance.Describe(keeper, player, "Shop_Provisioner", "Advice", "usual goods");
+            string line = Advice();
+            Assert.That(line, Does.Contain("torches").And.Contain("sell").And.Contain("rabbit pen")
+                .And.Not.Contain("third").And.Not.Contain("tonight"));
+            Assert.AreEqual(request, board.RequestID);
+            Assert.AreEqual(stock, CommercialStock.Read(keeper, board.Goods).Uncommitted);
+            Assert.True(Curer.Rack.ApplyEffect(new BrokenEffect()));
+            Assert.AreEqual("usual goods", Advice());
+        }
+
+        [Test]
         public void SillProvisionerCountsRetailOilEvenBelowTheExportFloorAndSetsFreightAside()
         {
             Open(64, true, 50, true, renewable: true);

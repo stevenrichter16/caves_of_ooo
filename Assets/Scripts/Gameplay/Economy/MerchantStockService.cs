@@ -785,6 +785,10 @@ namespace CavesOfOoo.Core
                 if (stock.Owner != merchant) return null;
                 if (node == "LampOil") return OilReply(merchant, stock);
                 var board = merchant.GetPart<MarketRequestPart>();
+                if (node == "Advice")
+                    return board?.ParentEntity == merchant && board.UsesRabbitPen()
+                        ? "Dried meat, then torches. Folk going down take two lights and come back for seeds. Every strip you sell me counts toward supper. If the shelf runs short, the curer may head for the rabbit pen."
+                        : null;
                 if (board?.ParentEntity == merchant && board.DriedMeatGreeting(actor, zone) is string line) return line;
                 int count = stock.Uncommitted;
                 if (board?.ParentEntity == merchant && board.EveningCount(count) is string countLine) return countLine;

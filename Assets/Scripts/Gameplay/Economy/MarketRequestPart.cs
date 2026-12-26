@@ -192,6 +192,12 @@ namespace CavesOfOoo.Core
         internal bool CurerLost() => Goods == "DriedMeat" && TurnManager.World != null
             && LocalMarket()?.Seller is { } curer && !LocalGatheringClaims.Alive(curer);
 
+        // The keeper can explain the usual arrangement even outside the
+        // narrow window in which a sale could change this evening's work.
+        internal bool UsesRabbitPen() => Goods == "DriedMeat" && Site == TradeFounding.Sill
+            && TurnManager.World != null && LocalMarket()?.Seller is { } curer
+            && RabbitWorkReadout.Shift(curer)?.Market == ParentEntity;
+
         // Only the ordinary schedule is known before the evening count. No bid
         // is promised and no reader posts one or retains a transaction.
         internal string EveningCount(int count)

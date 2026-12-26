@@ -62,7 +62,7 @@ namespace CavesOfOoo.Core
             }
             if (conversation == StillleafArchiveContent.ConversationId || conversation == StillleafSaltVault.ConversationId)
                 return StillleafCustody.Recollection(speaker, listener, conversation, node, fallback);
-            if (conversation == "Shop_Provisioner" && (node == "Start" || node == "LampOil")
+            if (conversation == "Shop_Provisioner" && (node == "Start" || node == "LampOil" || node == "Advice")
                 || conversation == "Shop_Weaponsmith" && node == "Start")
                 return MerchantStockService.ShopReply(speaker, listener, zone, conversation, node) ?? fallback;
             if (conversation == "WellKeeper_1" && speaker.BlueprintName == "WellKeeper"
