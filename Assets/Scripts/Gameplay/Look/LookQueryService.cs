@@ -392,6 +392,14 @@ namespace CavesOfOoo.Core
 
             string rabbits = RabbitWorkReadout.Describe(primary, zone, cell, player, brief: true);
             if (rabbits != null) details.Add(rabbits);
+            // A label belongs to the loose item in focus, never to its cell or
+            // a bystander. Keep the ordinary name and any warnings above it.
+            if (primary?.HasPart<StorageLabelPart>() == true && !primary.HasTag("Creature")
+                && primary.GetPart<PhysicsPart>()?.Takeable == true
+                && primary.GetPart<DestructiblePart>()?.Gone != true
+                && WorldResourceActions.DisclosedGroundOccupant(primary, zone, cell)
+                && StorageLabels.MarkText(primary) is string mark && mark.Length > 0)
+                details.Add("Label  " + mark);
             string contents = BuildContentsLine(visibleObjects);
             if (!string.IsNullOrEmpty(contents))
                 details.Add(contents);

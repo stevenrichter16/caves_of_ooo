@@ -206,6 +206,40 @@ namespace CavesOfOoo.Tests
             Assert.IsFalse(snapshot.DetailLines.Any(l => l.Contains("Afflicted")));
         }
 
+        [TestCase(StorageLabelMode.Text, "For the child of Gantry", "For the child of Gantry")]
+        [TestCase(StorageLabelMode.ColorMark, "", "Green mark")]
+        public void LookPreservesTheDedicationOnTheVisibleLooseCopyOnly(StorageLabelMode mode, string text, string expected)
+        {
+            var zone = new Zone("LookZone");
+            var player = CreateCreature("Player", "@", "&Y", isPlayer: true);
+            zone.AddEntity(player, 10, 10);
+            var cell = zone.GetCell(11, 10);
+            cell.IsVisible = cell.Explored = true;
+            var book = CreateWorldObject("copy of How they tell it in Sill", "?", "&Y");
+            book.ID = "loose-copy";
+            var body = new PhysicsPart { Takeable = true };
+            book.AddPart(body);
+            book.AddPart(new StorageLabelPart { Mode = (int)mode, Text = text, ColorIndex = 3 });
+            Assert.True(zone.AddEntity(book, 11, 10));
+
+            LookSnapshot Read() => LookQueryService.BuildSnapshot(player, zone, 11, 10);
+            bool ShowsMark() => Read().DetailLines.Any(s => s.Contains(expected));
+            var snapshot = Read();
+            Assert.AreEqual("[11,10] copy of How they tell it in Sill", snapshot.Header);
+            Assert.True(Rendering.SidebarTextFormatter.FormatFocus(snapshot, 30, 5, null)
+                .Any(s => s.Contains(expected)), "The mark must survive the narrow Focus panel.");
+
+            cell.IsVisible = false;
+            Assert.False(ShowsMark());
+            cell.IsVisible = true;
+            body.InInventory = player;
+            Assert.False(ShowsMark());
+            body.InInventory = null;
+            Assert.True(ShowsMark());
+            zone.AddEntity(CreateCreature("visitor", "@", "&M"), 11, 10);
+            Assert.False(ShowsMark(), "Never attach a loose object's label to the creature standing on it.");
+        }
+
         private static Entity CreateCreature(string name, string glyph, string color, bool isPlayer = false)
         {
             var entity = new Entity { BlueprintName = name };
