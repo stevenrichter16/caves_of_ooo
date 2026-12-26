@@ -270,6 +270,111 @@ namespace CavesOfOoo.Tests
                 .Any(a => a.Display == "descend stairs" && !a.IsDisabled));
         }
 
+        [Test]
+        public void ATravelKeyDuringAStunResumesOneBlockedTurnInPlace()
+        {
+            using var s = new Scene();
+            var stun = new StunnedEffect(4);
+            Assert.True(s.Player.ApplyEffect(stun, null, s.Zone));
+            s.Turns.EndTurn(s.Player, s.Zone);
+            s.Turns.ProcessUntilPlayerTurn();
+            int remaining = stun.Duration, tick = s.Turns.TickCount;
+            Assert.Greater(remaining, 1);
+            Assert.True(s.Turns.WaitingForInput);
+
+            string oldRoot = SaveGameService.SaveRootOverride;
+            string temp = System.IO.Path.Combine(Application.temporaryCachePath, "stunned-travel-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                SaveGameService.SaveRootOverride = temp;
+                typeof(InputHandler).GetMethod("TryUseStairs", Private).Invoke(s.Ui.Input, new object[] { false });
+                Assert.AreSame(s.Zone, s.Ui.Input.CurrentZone);
+                Assert.AreEqual(remaining - 1, stun.Duration);
+                Assert.AreEqual(tick + 10, s.Turns.TickCount);
+                Assert.True(s.Turns.WaitingForInput);
+            }
+            finally
+            {
+                SaveGameService.SaveRootOverride = oldRoot;
+                if (System.IO.Directory.Exists(temp)) System.IO.Directory.Delete(temp, true);
+            }
+        }
+
+        [TestCase("map", false)]
+        [TestCase("map", true)]
+        [TestCase("stairs", false)]
+        [TestCase("menu", true)]
+        [TestCase("edge", false)]
+        [TestCase("edge", true)]
+        public void LeavingAnAreaCannotBypassALiveHold(string route, bool roots)
+        {
+            using var s = new Scene();
+            var input = s.Ui.Input;
+            input.WorldMap = s.Manager.WorldMap;
+            bool down = route == "menu" || route == "stairs";
+            Entity stair = down ? PutStair(s, "StairsDown", true) : null;
+            if (down)
+            {
+                var below = new Zone(WorldMap.GetZoneBelow(s.Zone.ZoneID));
+                Assert.True(below.AddEntity(s.Content.Factory.CreateEntity("StairsUp"), 12, 12));
+                s.Manager.ReplaceLoadedState(new Dictionary<string, Zone> { [s.Zone.ZoneID] = s.Zone, [below.ZoneID] = below },
+                    s.Zone.ZoneID, new Dictionary<string, List<ZoneConnection>>());
+            }
+            if (route == "edge") Assert.IsTrue(s.Zone.MoveEntity(s.Player, 0, 4));
+            var origin = s.Zone.GetEntityCell(s.Player);
+            var grip = default(GrappledEffect);
+            if (roots) Assert.True(s.Player.ApplyEffect(new RootedEffect(), null, s.Zone));
+            else
+            {
+                var holder = s.Content.Factory.CreateEntity("Creature");
+                Assert.True(s.Zone.AddEntity(holder, origin.X, origin.Y + 1));
+                grip = new GrappledEffect(holder, 0);
+                Assert.True(s.Player.ApplyEffect(grip, holder, s.Zone));
+            }
+            var holds = s.Player.GetPart<StatusEffectsPart>();
+            Assert.True(holds.CanActWhileHeld());
+
+            string oldRoot = SaveGameService.SaveRootOverride;
+            string temp = System.IO.Path.Combine(Application.temporaryCachePath, "held-travel-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                SaveGameService.SaveRootOverride = temp;
+                int tick = s.Turns.TickCount;
+                if (route == "menu")
+                {
+                    s.Open(stair);
+                    s.Choose(s.Actions.Single(a => a.Display == "descend stairs"));
+                }
+                else if (route == "edge")
+                    typeof(InputHandler).GetMethod("ExecuteMovementStep", Private).Invoke(input, new object[] { -1, 0 });
+                else
+                    typeof(InputHandler).GetMethod("TryUseStairs", Private).Invoke(input, new object[] { down });
+
+                Assert.AreSame(s.Zone, input.CurrentZone);
+                Assert.AreSame(origin, s.Zone.GetEntityCell(s.Player));
+                Assert.AreEqual(tick, s.Turns.TickCount);
+                Assert.True(holds.CanActWhileHeld());
+                if (grip != null) Assert.AreEqual(-1, grip.LastAttemptTick);
+                StringAssert.Contains(roots ? "Rooted" : "grip", MessageLog.GetLast());
+
+                // A physically separated holder no longer counts, even before
+                // the next turn has swept the broken contact out of the list.
+                if (route == "map" && grip != null)
+                {
+                    Assert.True(s.Zone.MoveEntity(grip.FindGrappler(s.Player), 9, 9));
+                    Assert.False(holds.CanActWhileHeld());
+                    typeof(InputHandler).GetMethod("TryUseStairs", Private).Invoke(input, new object[] { false });
+                    Assert.AreEqual(WorldMap.WorldMapZoneID, input.CurrentZone.ZoneID);
+                    Assert.Greater(s.Turns.TickCount, tick);
+                }
+            }
+            finally
+            {
+                SaveGameService.SaveRootOverride = oldRoot;
+                if (System.IO.Directory.Exists(temp)) System.IO.Directory.Delete(temp, true);
+            }
+        }
+
         [TestCase(false)] [TestCase(true)]
         public void LocalStairHonorsTheReturnMarkerAndTravelCost(bool paired)
         {

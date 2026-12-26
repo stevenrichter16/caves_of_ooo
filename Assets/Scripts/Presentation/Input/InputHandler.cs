@@ -1235,13 +1235,9 @@ namespace CavesOfOoo.Rendering
                     var direction = ZoneTransitionSystem.GetTransitionDirection(oldX, oldY, dx, dy);
                     if (direction.HasValue)
                     {
+                        if (TryBlockTravel()) return;
                         if (RigRelocation.IsAttempt(PlayerEntity))
                         {
-                            // Match ordinary blocked movement: waiting advances
-                            // frozen/stunned effects. Rooted alone is still free refusal.
-                            if (PlayerEntity.GetStatValue("Hitpoints") > 0 && !CombatSystem.IsDeathHandled(PlayerEntity)
-                                && PlayerEntity.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true)
-                            { EndTurnAndProcess(); return; }
                             ExecuteRigCrossing(direction.Value, oldX, oldY, dx, dy);
                             return;
                         }
@@ -1608,10 +1604,33 @@ namespace CavesOfOoo.Rendering
             return true;
         }
 
+        // Zone exits bypass local BeforeMove. As with a local step, a full
+        // action block advances one wait. A hold alone refuses travel for
+        // free, without rolling an escape or consuming the next attempt.
+        private bool TryBlockTravel()
+        {
+            var status = PlayerEntity?.GetPart<StatusEffectsPart>();
+            if (status?.IsActionBlocked() == true)
+            {
+                if (PlayerEntity.GetStatValue("Hitpoints") > 0 && !CombatSystem.IsDeathHandled(PlayerEntity))
+                    WaitOneTurn();
+                return true;
+            }
+            if (status?.CanActWhileHeld() != true) return false;
+            if (status.GetEffect<RootedEffect>() is { } roots)
+                roots.ExplainHold(PlayerEntity);
+            else
+            {
+                const string message = "You can't travel in this grip. Try a step here to break free, or fight back.";
+                if (MessageLog.GetLast() != message) MessageLog.Add(message);
+            }
+            return true;
+        }
+
         private void TryUseStairs(bool goingDown)
         {
             var cell = CurrentZone.GetEntityCell(PlayerEntity);
-            if (cell == null) return;
+            if (cell == null || TryBlockTravel()) return;
 
             if (HelmwoodPassages.HasPassage(cell))
             {
@@ -3590,7 +3609,7 @@ namespace CavesOfOoo.Rendering
                     MessageLog.Add("You cannot climb here now.");
                     return;
                 }
-                TravelFromStairs(down, cell);
+                if (!TryBlockTravel()) TravelFromStairs(down, cell);
                 return;
             }
 
