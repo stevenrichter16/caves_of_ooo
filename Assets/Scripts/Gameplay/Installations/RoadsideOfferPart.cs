@@ -117,7 +117,10 @@ namespace CavesOfOoo.Core
 
         static string Price(int fee) => fee == 0 ? "free" : fee == 1 ? "1 dram" : fee + " drams";
 
-        internal static IEnumerable<RouteWorkMenu.Entry> Choices(Entity host, Entity box, Zone zone)
+        internal static bool CanOfferMeal(Entity host, Entity box, Zone zone) =>
+            Choices(host, box, zone, newOffer: "Meal").Any(row => row.Before());
+
+        internal static IEnumerable<RouteWorkMenu.Entry> Choices(Entity host, Entity box, Zone zone, string newOffer = null)
         {
             if (!Manage(host, box, zone)) yield break;
             var at = zone.GetEntityCell(box);
@@ -128,11 +131,12 @@ namespace CavesOfOoo.Core
                 && box.GetPart<InstallationMarkerPart>()?.Revision == revision;
             foreach (var service in Services)
             {
+                if (newOffer != null && service.Key != newOffer) continue;
                 var existing = box.Parts.OfType<RoadsideOfferPart>().FirstOrDefault(p => p.Service == service.Key);
                 string key = Prefix + box.ID + "|" + service.Key + "|";
                 if (existing != null)
                 {
-                    if (existing.Host != host) continue;
+                    if (newOffer != null || existing.Host != host) continue;
                     bool Active() => Ready() && existing.ParentEntity == box && box.Parts.Contains(existing)
                         && existing.Host == host;
                     yield return new RouteWorkMenu.Entry

@@ -110,6 +110,48 @@ namespace CavesOfOoo.Tests
 
         RoadsideOfferPart Grant(string key) => box.Parts.OfType<RoadsideOfferPart>().Single(x => x.Service == key);
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void FirstPostableMealHintsOnceOnDepositButKeepsTheFoodPrivate(bool ledger)
+        {
+            Begin();
+            if (!Player.HasPart<InventoryPart>()) Player.AddPart(new InventoryPart());
+            var root = new UnityEngine.GameObject("roadside deposit");
+            try
+            {
+                var ui = root.AddComponent<Rendering.PickupUI>();
+                ui.PlayerEntity = Player;
+                ui.CurrentZone = Zone;
+                ui.UseLedgerView = ledger;
+                var bin = box.GetPart<ContainerPart>();
+                ui.Open(bin.Contents, box);
+                const System.Reflection.BindingFlags hidden = System.Reflection.BindingFlags.NonPublic
+                    | System.Reflection.BindingFlags.Instance;
+
+                string Deposit(string kind)
+                {
+                    var item = f.Manager.Factory.CreateEntity(kind);
+                    Assert.True(Player.GetPart<InventoryPart>().AddObject(item));
+                    typeof(Rendering.PickupUI).GetMethod("StoreItem", hidden).Invoke(ui, new object[] { item });
+                    var status = (string)typeof(Rendering.PickupUI).GetField("_statusMessage", hidden).GetValue(ui);
+                    Assert.That(status, Does.StartWith("Stored "));
+                    return status;
+                }
+
+                Assert.That(Deposit("Torch"), Does.Not.Contain("offer"));
+                var message = Deposit("DriedMeat");
+                Assert.That(message, Does.Contain("offer").And.Contain("meal"));
+                if (ledger) Assert.That(message, Does.Contain("roadside meal from this box"));
+                else Assert.LessOrEqual(message.Length, 44);
+                Assert.IsFalse(box.HasPart<RoadsideOfferPart>());
+                Assert.That(Deposit("DriedMeat"), Does.Not.Contain("offer"));
+                Post(Player, box, "Meal", 0);
+                Assert.That(Deposit("DriedMeat"), Does.Not.Contain("offer"));
+                Assert.AreEqual(0, Grant("Meal").Fee);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
+        }
+
         [TestCase(4, 8, "price declined")]
         [TestCase(1, 0, "cannot afford")]
         public void OnlyAWorkerWithANeedCanLeaveAPriceRefusal(int price, int funds, string expected)

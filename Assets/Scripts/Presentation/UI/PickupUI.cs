@@ -610,9 +610,21 @@ namespace CavesOfOoo.Rendering
             else
             {
                 string name = item.GetDisplayName();
+                // A first usable serving changes what the box can do. Ask the actual menu
+                // before and after transfer, without issuing a command or making a grant.
+                bool checkMeal = _sourceContainer.GetPart<PackableFixturePart>()?.Kind == CampKinds.Box
+                    && CompanionCareActions.WorkerMealHealing(item) != null
+                    && !RoadsideActions.CanOfferMeal(PlayerEntity, _sourceContainer, CurrentZone);
                 var result = InventorySystem.ExecuteCommand(new PutInContainerCommand(_sourceContainer, item), PlayerEntity, CurrentZone);
                 _storedSuccessfully = result.Success;
                 _statusMessage = result.Success ? $"Stored {name}." : result.ErrorMessage;
+                if (result.Success && checkMeal && RoadsideActions.CanOfferMeal(PlayerEntity, _sourceContainer, CurrentZone))
+                {
+                    const string hint = " You can offer a roadside meal from this box.";
+                    const string shortHint = " Can offer a meal.";
+                    if (UseLedgerView) _statusMessage += hint;
+                    else if (_statusMessage.Length + shortHint.Length <= POPUP_W - 2) _statusMessage += shortHint;
+                }
             }
             RefreshStorageItems();
             Render();
