@@ -401,6 +401,8 @@ namespace CavesOfOoo.Rendering
             bool saved = _saveLoadService.BeginNewGame();
             MessageLog.Add(saved ? "Initial checkpoint saved."
                 : "New game started, but the initial save failed. Press [F5] to retry.");
+            string alarm = FirstHourGuidance.GladeAlarm(PlayerEntity, CurrentZone);
+            if (alarm != null) MessageLog.Add(alarm);
         }
 
         /// <summary>

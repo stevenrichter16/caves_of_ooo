@@ -11,6 +11,33 @@ namespace CavesOfOoo.Core
     /// shared conversation data. IDs and quest actions remain authored.</summary>
     public static class FirstHourGuidance
     {
+        // At the first playable view only. The player can see both the
+        // caller and the pursuit. No marker, quest, pause or AI override.
+        public static string GladeAlarm(Entity player, Zone zone)
+        {
+            if (!ReferenceGladePlan.IsActive(zone) || player?.HasTag("Player") != true
+                || zone.GetEntityCell(player) is not Cell here) return null;
+
+            bool InView(Entity actor) => Live(actor, zone)
+                && zone.GetEntityCell(actor) is { IsVisible: true, Explored: true } cell
+                && cell.Level == here.Level && cell.GetTopVisibleObject() == actor;
+
+            foreach (var enemy in zone.GetEntitiesWithTag("Creature"))
+            {
+                if (enemy.GetPart<BrainPart>()?.PeekGoal() is not KillGoal pursuit
+                    || pursuit.Abandoned || pursuit.Searching
+                    || pursuit.Target?.BlueprintName != "Villager"
+                    || pursuit.Target.GetPart<BrainPart>() is not { Passive: true } worker
+                    || !InView(pursuit.Target) || !InView(enemy)
+                    || !AIHelpers.TryGetTargetCell(pursuit.Target, enemy, zone, worker.SightRadius, out _, requireSight: true))
+                    continue;
+                var at = zone.GetEntityCell(pursuit.Target);
+                string bearing = Direction(at.X - here.X, at.Y - here.Y);
+                if (bearing != null) return "A villager to the " + bearing + " calls for help!";
+            }
+            return null;
+        }
+
         public static string Describe(Entity speaker, Entity listener, string conversation, string node, string fallback)
         {
             if (!TryContext(speaker, listener, conversation, out var zone)) return fallback;

@@ -185,18 +185,24 @@ namespace CavesOfOoo.Tests
         [TestCase(64)]
         [TestCase(1729)]
         [TestCase(729490642)]
-        public void NewPlanChangesOnlyTheTwoDeclaredGladeCellsBeforeOwnersExist(int seed)
+        public void NewPlanChangesOnlyTheWicketBedAndWorkerBeforeOwnersExist(int seed)
         {
             var legacy = new Zone(ReferenceGladePlan.ZoneID);
             var fresh = new Zone(ReferenceGladePlan.ZoneID);
             Assert.True(BuildGlade(legacy, false, seed));
             Assert.True(BuildGlade(fresh, true, seed));
+            var original = legacy.GetAllEntities().Single(e => e.BlueprintName == "Villager");
+            var worker = fresh.GetAllEntities().Single(e => e.BlueprintName == "Villager");
+            Assert.AreEqual((38, 21), legacy.GetEntityPosition(original));
+            Assert.AreEqual((37, 17), fresh.GetEntityPosition(worker));
+            Assert.False(original.GetPart<BrainPart>().Passive);
+            Assert.True(worker.GetPart<BrainPart>().Passive);
             for (int y = 0; y < Zone.Height; y++)
                 for (int x = 0; x < Zone.Width; x++)
                 {
                     if ((x == 46 && y == 4) || (x == 46 && y == 6)) continue;
-                    CollectionAssert.AreEqual(legacy.GetCell(x, y).Objects.Select(e => e.BlueprintName).ToArray(),
-                        fresh.GetCell(x, y).Objects.Select(e => e.BlueprintName).ToArray(), "Unrelated owner specification changed at " + x + "," + y);
+                    CollectionAssert.AreEqual(legacy.GetCell(x, y).Objects.Where(e => e != original).Select(e => e.BlueprintName).ToArray(),
+                        fresh.GetCell(x, y).Objects.Where(e => e != worker).Select(e => e.BlueprintName).ToArray(), "Unrelated owner specification changed at " + x + "," + y);
                 }
             Assert.AreEqual(legacy.TileState.ToSaveString(), fresh.TileState.ToSaveString());
             CollectionAssert.AreEquivalent(legacy.GenReservedCells, fresh.GenReservedCells);

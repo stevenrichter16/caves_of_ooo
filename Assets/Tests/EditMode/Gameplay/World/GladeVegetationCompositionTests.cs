@@ -113,8 +113,14 @@ namespace CavesOfOoo.Tests
         {
             var plan = ReferenceGladePlan.Create(seed, fieldwork);
             var placements = plan.Placements;
-            Assert.AreEqual(fixedHash, Hash(FixedSignature(placements)),
-                "Only the declared grass-Bush/eastern-Reeds dressing may move. Pond/west reeds, discoveries, rubble and terrain stay exact and ordered.");
+            // Check the one new home independently, then compare every slot to
+            // the archived receipt at its original position. Keep the pins.
+            var worker = placements.Single(p => p.Blueprint == "Villager");
+            Assert.AreEqual(fieldwork ? (37, 17) : (38, 21), (worker.X, worker.Y));
+            var original = placements.Select(p => p.Blueprint == "Villager"
+                ? new ReferenceGladePlan.Placement("Villager", 38, 21) : p);
+            Assert.AreEqual(fixedHash, Hash(FixedSignature(original)),
+                "Except for the field worker, only grass-Bush/eastern-Reeds may move. Pond/west reeds, discoveries, rubble and terrain stay exact and ordered.");
             Assert.AreEqual(blueprintBudget, string.Join(";", placements.GroupBy(p => p.Blueprint)
                 .OrderBy(g => g.Key, StringComparer.Ordinal).Select(g => g.Key + "=" + g.Count())),
                 "Visual quiet must not erase or multiply real plant/fuel and resource budgets.");

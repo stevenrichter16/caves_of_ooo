@@ -71,7 +71,24 @@ namespace CavesOfOoo.Core
                 else if(h%173==0)Add("Reeds",x,y,"pale-reeds");
             }
             ClusterDressing();
+            if (fieldwork) PlaceFieldWorker();
             Placements=placements.AsReadOnly();
+        }
+
+        // Put the worker on the open approach near the warden, within sight
+        // and reach of an arriving traveller. Pick a clear spot after dressing
+        // so a rare reed keeps its place and the original plant budget survives.
+        // This only chooses a home in the cold plan. Never move a live resident.
+        private void PlaceFieldWorker()
+        {
+            int slot = placements.FindIndex(p => p.Blueprint == "Villager");
+            if (slot < 0) return;
+            for (int y = 17; y <= 18; y++)
+            {
+                if (placements.Exists(p => p.X == 37 && p.Y == y && p.Blueprint != "Grass")) continue;
+                placements[slot] = new Placement("Villager", 37, y);
+                return;
+            }
         }
 
         // Keep the original per-seed plant budget and owner creation order, but

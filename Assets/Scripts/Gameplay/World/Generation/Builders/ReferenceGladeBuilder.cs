@@ -85,6 +85,10 @@ namespace CavesOfOoo.Core
                     DescribeDiscovery(e,p);
                     if(fieldwork)
                     {
+                        // This unarmed field worker doesn't run out to start a fistfight.
+                        // Ordinary retaliation, flight, damage and death still apply.
+                        if (p.Blueprint == "Villager" && e.GetPart<BrainPart>() is BrainPart worker)
+                            worker.Passive = true;
                         if(p.Blueprint=="GleanersBuckledWicket")
                         {
                             if(!SpreadExplorationPassage.ValidGate(e,false,true))return Reject(zone,"invalid-fieldwork-wicket");
