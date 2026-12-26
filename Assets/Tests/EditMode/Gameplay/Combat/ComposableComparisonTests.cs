@@ -30,6 +30,23 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(profile==2?2:profile==3?0:1,a.GetPart<SkillsPart>().GetRank("LongBlades_Deflect"));
             Assert.AreEqual(2,a.GetPart<InventoryPart>().Objects.Where(e=>e.BlueprintName=="HealingTonic").Sum(e=>e.GetPart<StackerPart>()?.StackCount??1));
         }
+        [Test]
+        public void SlowComparisonPlayerKeepsTheOrdinaryMobilityFloor()
+        {
+            // Ranked, uncapped, held entrance, seed 24 exposed the zero-speed
+            // stall in the full comparison. Check the invariant before stepping.
+            var zone = new Zone("comparison-injury");
+            var player = ComposableBuildComparisonBench.CreatePlayer(factory, zone,
+                ComposableBuildComparisonBench.Profile.Ranked, false, 50);
+            var fresh = factory.CreateEntity("Player");
+            var pace = player.GetStat("Speed");
+            Assert.AreEqual(50, pace.Value);
+            Assert.AreEqual(fresh.GetStat("Speed").Min, pace.Min);
+            pace.Penalty += Body.MAX_MOBILITY_PENALTY;
+            Assert.Greater(pace.Value, 0);
+            Assert.AreEqual(pace.Min, pace.Value);
+        }
+
         [TestCase(0,0)] [TestCase(0,1)] [TestCase(0,2)]
         [TestCase(1,0)] [TestCase(1,1)] [TestCase(1,2)]
         [TestCase(2,0)] [TestCase(2,1)] [TestCase(2,2)]

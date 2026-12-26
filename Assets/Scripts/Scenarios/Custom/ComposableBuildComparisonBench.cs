@@ -84,7 +84,12 @@ namespace CavesOfOoo.Scenarios.Custom
             a.GetPart<BrainPart>().CurrentZone=zone;a.GetPart<BrainPart>().Wanders=false;
             // Intelligence and Willpower stay ordinary (S53): they change skill points and waits, and this compares techniques.
             foreach(string name in new[]{"Strength","Agility","Toughness","Ego"})SetStat(a,name,18,50);
-            SetStat(a,"Hitpoints",40,40);SetStat(a,"Speed",speed,200);SetStat(a,"SP",6,999);SetStat(a,"DV",0,200);
+            // Keep the authored minimum. A replacement stat defaults to zero,
+            // so a mobility injury can leave the slow arm waiting forever.
+            var pace = a.GetStat("Speed");
+            Require(pace != null && pace.Min > 0 && pace.Min <= speed && speed <= pace.Max, "playable speed range");
+            pace.BaseValue = speed;
+            SetStat(a,"Hitpoints",40,40);SetStat(a,"SP",6,999);SetStat(a,"DV",0,200);
             Require(zone.AddEntity(a,10,10),"player placement");
             foreach(string bp in new[]{"LongSword","Buckler","LeatherArmor"}){var item=Carry(factory,a,bp);Require(InventorySystem.Equip(a,item),"equip "+bp);}
             Carry(factory,a,"HealingTonic");Carry(factory,a,"HealingTonic");

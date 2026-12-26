@@ -174,18 +174,24 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual((8, 10), Zone.GetEntityPosition(opponent));
         }
 
-        [TestCase(false)] [TestCase(true)]
-        public void AttackingInPlaceDoesNotAttemptToEscapeAGrip(bool rootedToo)
+        [TestCase(false, false)] [TestCase(true, false)]
+        [TestCase(false, true)] [TestCase(true, true)]
+        public void AttackingInPlaceDoesNotAttemptToEscapeAGrip(bool rootedToo, bool stunsHolder)
         {
             var probe = new AttackProbe(); Player.AddPart(probe);
             var opponent = PlaceOpponent(1, 0);
             var input = Prepare(false, out var response);
+            // A stationary fist strike can stun the holder. The same roll of
+            // zero that the fixture uses for defense always triggers that proc.
+            Set(input, "_combatRng", new ComposableBladeTests.Rolls(defense: stunsHolder ? 0 : 99));
             var grip = new GrappledEffect(opponent, 0);
             Assert.True(Player.ApplyEffect(grip, opponent, Zone));
             if (rootedToo) Assert.True(Player.ApplyEffect(new RootedEffect(), null, Zone));
             Call(input, "ExecuteMovementStep", 1, 0);
             Assert.AreEqual(-1, grip.LastAttemptTick, "Stationary combat must not use a movement roll.");
-            Assert.False(grip.Broken);
+            Assert.AreEqual(stunsHolder, opponent.HasEffect<StunnedEffect>());
+            Assert.AreEqual(stunsHolder, grip.Broken, "Only an incapacitated holder should let go here.");
+            Assert.AreEqual(!stunsHolder, Player.HasEffect<GrappledEffect>());
             Assert.AreEqual(1, probe.Attempts);
             Assert.AreEqual(1, response.Turns);
             Assert.AreEqual((10, 10), Zone.GetEntityPosition(Player));
