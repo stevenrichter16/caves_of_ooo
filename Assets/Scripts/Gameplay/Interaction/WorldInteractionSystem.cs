@@ -237,6 +237,8 @@ namespace CavesOfOoo.Core
                 string who = owner.GetDisplayName();
                 if (string.IsNullOrWhiteSpace(who)) return null;
                 string reason = "You can't get past " + GetArticle(who, terrain: true) + who + ".";
+                if (CanStrikeCalmed(actor, owner, cell))
+                    return reason + " Calm is holding. Use Interact to attack deliberately.";
                 return CompanionManagementActions.CanAskToStepAside(actor, owner, zone)
                     ? reason + " Use Interact to ask them to step aside." : reason;
             }
@@ -791,10 +793,27 @@ namespace CavesOfOoo.Core
         internal static List<InventoryAction> GatherGroupedCellActions(Entity target, Cell cell, Entity actor)
             => ComposeCellActions(target, cell, actor, groupIgnition: true, compactWorldChoices: true);
 
+        internal const string StrikeCalmedCommand = "StrikeCalmed";
+
+        // Use the actual visible contact. A movement key (including a held
+        // diagonal) must never confirm an attack that will break the truce.
+        internal static bool CanStrikeCalmed(Entity actor, Entity target, Cell cell)
+        {
+            if (cell?.ParentZone is not Zone zone || actor?.HasTag("Player") != true
+                || !CompanionCombat.UnderCalm(target) || !WorldResourceActions.ActorCurrent(actor, zone)
+                || actor.GetPart<PhysicsPart>()?.VisibleMeleeContact(zone, cell) != target
+                || !DestructionSystem.IsWithinStrikeReach(actor, target, zone)) return false;
+            return FactionManager.IsHostile(actor, target)
+                || target.GetPart<SpreadTerritoryPart>()?.IsEnforcingAgainst(actor, zone) == true;
+        }
+
         private static List<InventoryAction> ComposeCellActions(Entity target, Cell cell, Entity actor, bool groupIgnition,
             bool compactWorldChoices = false)
         {
             var actions = GatherActions(target, actor, compactWorldChoices);
+            if (CanStrikeCalmed(actor, target, cell))
+                actions.Add(new InventoryAction("Attack", "attack (risks breaking Calm)", StrikeCalmedCommand, '\0', -1)
+                    { Hint = "Strike once. Damage breaks the truce." });
             AddStairRow(actions, target, cell, actor, pile: false);
             RopeShortcutPart.AddLocalRow(actions, target, cell, actor, pile: false);
             if (CanBuildCampfire(actor, cell?.ParentZone, cell)) actions.Add(CampfireBuildingRow());

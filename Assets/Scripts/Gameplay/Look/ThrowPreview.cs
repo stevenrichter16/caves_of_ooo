@@ -72,6 +72,7 @@ namespace CavesOfOoo.Core
                         {
                             signature = signature * 31 + owner.GetDisplayName().GetHashCode();
                             signature = signature * 31 + (FactionManager.IsHostile(_actor, owner) ? 1 : 0);
+                            signature = signature * 31 + (CompanionCombat.UnderCalm(owner) ? 1 : 0);
                         }
                 }
                 var aim = Trace.Intent;

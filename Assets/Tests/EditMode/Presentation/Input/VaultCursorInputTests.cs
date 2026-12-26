@@ -115,6 +115,29 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [Test]
+        public void LandingOnAPeacefulEnemyAsksBeforeAttacking()
+        {
+            var enemy = AbilityClarityTestSupport.Actor("shambler");
+            enemy.Tags.Remove("Player");
+            var brain = new BrainPart();
+            enemy.AddPart(brain);
+            Assert.True(zone.AddEntity(enemy, 12, 10));
+            brain.CurrentZone = zone;
+            brain.SetPersonallyHostile(actor, false);
+            brain.PushGoal(new NoFightGoal(9, wander: false) { BreakOnDamage = true });
+            Assert.True(FactionManager.IsHostile(actor, enemy));
+            int start = turns.TickCount;
+            Call("TryActivateAbility", 0);
+            Cursor.SetPosition(12, 10);
+            Call("ConfirmVaultTarget");
+            Assert.AreEqual("AwaitingAttackConfirm", typeof(InputHandler).GetField("_inputState", Flags).GetValue(input).ToString());
+            Call("ResolveAttackConfirmation", false);
+            Assert.AreEqual(start, turns.TickCount);
+            Assert.Zero(ability.CooldownRemaining);
+            Assert.AreEqual((10, 10), zone.GetEntityPosition(actor));
+        }
+
         [TestCase("hidden")] [TestCase("lost sight")] [TestCase("changed on dispatch")]
         [TestCase("new bystander")] [TestCase("empty on dispatch")] [TestCase("new origin")]
         public void VaultObservation_NeverTransferAnAttackOrRevealAConcealedOccupant(string kind)
@@ -225,13 +248,13 @@ namespace CavesOfOoo.Tests
             Call("ResolveAbilityCommand",ability,zone.GetEntityCell(actor),1,0,East);
         }
 
-        void Unspent(string expected = "Normal")
+        void Unspent(string expected = "Normal", bool alreadyHostile = false)
         {
             Assert.AreEqual(expected,Mode);
             Assert.AreEqual(tick,turns.TickCount);
             Assert.Zero(ability.CooldownRemaining);
             Assert.AreEqual(100,other.GetStatValue("Hitpoints"));
-            Assert.False(other.GetPart<BrainPart>().IsPersonallyHostileTo(actor));
+            Assert.AreEqual(alreadyHostile, other.GetPart<BrainPart>().IsPersonallyHostileTo(actor));
         }
 
         [TestCase(typeof(ShortBlades_Shank),"Piercing")]
@@ -253,6 +276,22 @@ namespace CavesOfOoo.Tests
             Unspent();
             Assert.AreSame(held,SkillCombatHelpers.FindEquippedWeaponOfClass(other,"Axe").ParentEntity);
             Assert.AreSame(East,zone.GetEntityCell(other));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void FlurryAsksBeforeBreakingCalmAndRechecksTheTruce(bool expires)
+        {
+            var brain = other.GetPart<BrainPart>();
+            brain.SetPersonallyHostile(actor, false);
+            var calm = new NoFightGoal(10, wander: false) { BreakOnDamage = true };
+            brain.PushGoal(calm);
+            Assert.True(FactionManager.IsHostile(actor, other));
+            Choose(new ShortBlades_Flurry());
+            Unspent("AwaitingAttackConfirm", alreadyHostile: true);
+            if (expires) brain.RemoveGoal(calm);
+            Call("ResolveAttackConfirmation", expires);
+            Unspent(alreadyHostile: true);
         }
 
         [TestCase("companion")] [TestCase("foe")] [TestCase("neutral")]

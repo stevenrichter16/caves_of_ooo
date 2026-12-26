@@ -9,6 +9,55 @@ namespace CavesOfOoo.Tests
 {
     public sealed class VisibleCreatureStepTests : LookKeyFixture
     {
+        [TestCase("attack")] [TestCase("lost sight")] [TestCase("wore off")] [TestCase("normal enemy")]
+        public void WalkingIntoACalmedEnemyIsFreeAndASwingMustBeDeliberate(string outcome)
+        {
+            var input = Input();
+            var menu = input.WorldActionMenuUI = Component<CavesOfOoo.Rendering.WorldActionMenuUI>();
+            input.EntityFactory = Factory;
+            var beast = Item("Shambler");
+            var cell = Zone.GetCell(11, 10);
+            cell.Explored = cell.IsVisible = true;
+            Assert.True(Zone.AddEntity(beast, 11, 10));
+            var brain = beast.GetPart<BrainPart>();
+            brain.CurrentZone = Zone;
+            brain.SetPersonallyHostile(Player, false);
+            var calm = new NoFightGoal(9, wander: false) { BreakOnDamage = true };
+            if (outcome != "normal enemy") brain.PushGoal(calm);
+            Assert.True(FactionManager.IsHostile(Player, beast));
+            int start = input.TurnManager.TickCount;
+            int hp = beast.GetStatValue("Hitpoints");
+            Press(Key.D, () => Tick(input));
+            if (outcome == "normal enemy")
+            {
+                Assert.Greater(input.TurnManager.TickCount, start);
+                return;
+            }
+            Press(Key.D, () => Tick(input));
+            Assert.AreEqual(start, input.TurnManager.TickCount);
+            Assert.AreEqual((10, 10), Zone.GetEntityPosition(Player));
+            Assert.AreEqual(hp, beast.GetStatValue("Hitpoints"));
+            Assert.True(CompanionCombat.UnderCalm(beast));
+            StringAssert.Contains("Calm", MessageLog.GetLast());
+            Press(Key.C, () => Tick(input));
+            Press(Key.D, () => Tick(input));
+            Assert.AreEqual("WorldActionMenuOpen", Mode(input));
+            Assert.False(menu.HighlightedAction.Display.Contains("Calm"), "Never the default.");
+            for (int i = 0; i < 12 && !menu.HighlightedAction.Display.Contains("Calm"); i++)
+                Press(Key.DownArrow, () => Tick(input));
+            StringAssert.Contains("Calm", menu.HighlightedAction.Display);
+            if (outcome == "lost sight") cell.IsVisible = false;
+            if (outcome == "wore off") brain.RemoveGoal(calm);
+            Press(Key.Enter, () => Tick(input));
+            if (outcome == "attack")
+            {
+                Assert.Greater(input.TurnManager.TickCount, start);
+                return;
+            }
+            Assert.AreEqual(start, input.TurnManager.TickCount);
+            Assert.AreEqual(hp, beast.GetStatValue("Hitpoints"));
+        }
+
         const string Blocked = "You can't get past Lio.";
         const string Ask = " Use Interact to ask them to step aside.";
 

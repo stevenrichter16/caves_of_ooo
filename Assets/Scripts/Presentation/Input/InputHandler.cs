@@ -1135,7 +1135,7 @@ namespace CavesOfOoo.Rendering
 
         private bool TryBumpAttack(Entity other)
         {
-            if (other == null || !other.HasTag("Creature")) return false;
+            if (other == null || !other.HasTag("Creature") || CompanionCombat.UnderCalm(other)) return false;
             // Current enforcement permits self-defense without permanent hostility.
             if (!FactionManager.IsHostile(PlayerEntity, other)
                 && other.GetPart<SpreadTerritoryPart>()?.IsEnforcingAgainst(PlayerEntity, CurrentZone) != true)
@@ -3765,6 +3765,17 @@ namespace CavesOfOoo.Rendering
                 RequestZoneRedraw("Stillleaf.Reseal");
                 return;
             }
+            if (action.Command == WorldInteractionSystem.StrikeCalmedCommand)
+            {
+                if (cell?.ParentZone == CurrentZone && WorldInteractionSystem.CanStrikeCalmed(PlayerEntity, target, cell))
+                {
+                    CombatSystem.PerformMeleeAttack(PlayerEntity, target, CurrentZone, _combatRng);
+                    EndTurnAndProcess();
+                }
+                else MessageLog.Add("That attack is no longer available.");
+                _inputState = _worldActionMenuReturnState;
+                return;
+            }
             if (MorrowfastQuests.IsWorldCommand(action.Command))
             {
                 if (MorrowfastQuests.TryWorldAction(target, PlayerEntity, CurrentZone, action.Command, out int cost) && cost > 0)
@@ -5054,7 +5065,7 @@ namespace CavesOfOoo.Rendering
             {
                 ConversationManager.PendingAttackTarget = null;
 
-                if (FactionManager.IsHostile(PlayerEntity, attackTarget))
+                if (FactionManager.IsHostile(PlayerEntity, attackTarget) && !CompanionCombat.UnderCalm(attackTarget))
                 {
                     // Already hostile — attack immediately, no confirmation
                     ExecuteAttackOnNPC(attackTarget);

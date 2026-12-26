@@ -482,6 +482,23 @@ namespace CavesOfOoo.Tests
             return neighbor;
         }
 
+        [Test]
+        public void AnEnemyUnderCalmChangesThePreviewEvenWithoutMoving()
+        {
+            var brain = target.GetPart<BrainPart>();
+            brain.SetPersonallyHostile(actor, false);
+            AimTonic("FrostTonic");
+            var aim = ThrowIntent.AtEntity(target, 13, 10);
+            var before = ThrowPreview.Build(zone, actor, item, aim, 20, false, false);
+            Assert.True(before.IsCurrent(zone, actor, 13, 10));
+            Assert.Zero(before.Bystanders.Count);
+            brain.PushGoal(new NoFightGoal(9, wander: false) { BreakOnDamage = true });
+            Assert.False(before.IsCurrent(zone, actor, 13, 10));
+            var now = ThrowPreview.Build(zone, actor, item, aim, 20, false, false);
+            Assert.AreEqual(1, now.Bystanders.Count);
+            Assert.AreSame(target, now.Bystanders[0].owner);
+        }
+
         void AimTonic(string blueprint, string brew = null)
         {
             item = Factory.CreateEntity(blueprint);
