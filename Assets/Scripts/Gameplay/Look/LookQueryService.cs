@@ -66,9 +66,16 @@ namespace CavesOfOoo.Core
             }
 
             List<Entity> visibleObjects = GetVisibleObjects(cell);
-            string header = primary != null
-                ? "[" + x + "," + y + "] " + primary.GetDisplayName()
-                : "[" + x + "," + y + "] empty ground";
+            // The travel grid is centered on a larger zone. Only the displayed
+            // address changes. Targeting and the snapshot keep actual zone cells.
+            string address;
+            if (WorldMap.IsWorldMapZoneID(zone.ZoneID))
+            {
+                var (wx, wy) = WorldMap.ZoneCellToWorldCell(x, y);
+                address = wx >= 0 ? $"[{wx},{wy}]" : "Map edge";
+            }
+            else address = $"[{x},{y}]";
+            string header = address + " " + (primary != null ? primary.GetDisplayName() : "empty ground");
 
             string summary = BuildSummary(primary, visibleObjects);
             List<string> details = new List<string>();

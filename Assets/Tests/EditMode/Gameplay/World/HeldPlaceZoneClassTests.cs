@@ -22,6 +22,24 @@ namespace CavesOfOoo.Tests
             for (int x = 0; x < WorldMap.Width; x++) for (int y = 0; y < WorldMap.Height; y++) yield return (x, y, WorldMap.ToZoneID(x, y, 0));
         }
 
+        [TestCase(0, 0)]
+        [TestCase(10, 10)]
+        [TestCase(19, 19)]
+        public void TravelFocusUsesWorldAddressesWithoutMovingTheCursorOrRenumberingLocalPlaces(int wx, int wy)
+        {
+            var manager = Manager();
+            var map = manager.GetZone(WorldMap.WorldMapZoneID);
+            var (x, y) = WorldMap.WorldCellToZoneCell(wx, wy);
+            var player = scope.Factory.CreateEntity("Player");
+            map.GetCell(x, y).IsVisible = map.GetCell(x, y).Explored = true;
+            var snapshot = LookQueryService.BuildSnapshot(player, map, x, y);
+            Assert.That(snapshot.Header, Does.StartWith($"[{wx},{wy}] "));
+            Assert.AreEqual((x, y), (snapshot.X, snapshot.Y));
+            var here = new Zone("Overworld.10.10.0");
+            here.GetCell(x, y).IsVisible = here.GetCell(x, y).Explored = true;
+            Assert.That(LookQueryService.BuildSnapshot(player, here, x, y).Header, Does.StartWith($"[{x},{y}] "));
+        }
+
         [Test]
         public void ACarriedBedrollShowsAreaPermissionOnlyOnTheOccupiedTravelTile()
         {
