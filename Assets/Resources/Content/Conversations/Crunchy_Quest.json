@@ -5,14 +5,42 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Oh, thank goodness, a traveler! I'm Belis. I've lost my locket somewhere here in town — it's all I have of my old life as a cookie. Could you find it?",
+          "Text": "I'm Belis. I lost my carved name-token somewhere here in town. It's silver, with the last two letters squeezed together. Would you keep an eye out for it?",
           "Choices": [
             {
-              "Text": "[Accept] I'll find your locket.",
+              "Text": "[Show] I picked up a carved name-token. Is this yours?",
+              "Target": "Recognized",
+              "Predicates": [
+                {
+                  "Key": "IfQuestNotStarted",
+                  "Value": "CrunchyLocket"
+                },
+                {
+                  "Key": "IfHaveItem",
+                  "Value": "CrunchyLocket"
+                }
+              ],
+              "Actions": [
+                {
+                  "Key": "StartQuest",
+                  "Value": "CrunchyLocket"
+                },
+                {
+                  "Key": "FinishObjective",
+                  "Value": "CrunchyLocket:find_locket"
+                }
+              ]
+            },
+            {
+              "Text": "[Accept] I'll look for your name-token.",
               "Target": "Accepted",
               "Predicates": [
                 {
                   "Key": "IfQuestNotStarted",
+                  "Value": "CrunchyLocket"
+                },
+                {
+                  "Key": "IfNotHaveItem",
                   "Value": "CrunchyLocket"
                 }
               ],
@@ -24,36 +52,64 @@
               ]
             },
             {
-              "Text": "[Status] Still searching.",
+              "Text": "[Show] Is this the token?",
+              "Target": "Recognized",
+              "Predicates": [
+                {
+                  "Key": "IfQuestStage",
+                  "Value": "CrunchyLocket:find"
+                },
+                {
+                  "Key": "IfHaveItem",
+                  "Value": "CrunchyLocket"
+                }
+              ],
+              "Actions": [
+                {
+                  "Key": "FinishObjective",
+                  "Value": "CrunchyLocket:find_locket"
+                }
+              ]
+            },
+            {
+              "Text": "[Show] Is this the token?",
+              "Target": "Recognized",
+              "Predicates": [
+                {
+                  "Key": "IfQuestStage",
+                  "Value": "CrunchyLocket:report"
+                },
+                {
+                  "Key": "IfHaveItem",
+                  "Value": "CrunchyLocket"
+                }
+              ]
+            },
+            {
+              "Text": "[Status] I'm still looking.",
               "Target": "Searching",
               "Predicates": [
                 {
                   "Key": "IfQuestStage",
                   "Value": "CrunchyLocket:find"
+                },
+                {
+                  "Key": "IfNotHaveItem",
+                  "Value": "CrunchyLocket"
                 }
               ]
             },
             {
-              "Text": "[Return it] Here's your locket.",
-              "Target": "Thanks",
+              "Text": "[Status] I found it, but I don't have it with me.",
+              "Target": "Missing",
               "Predicates": [
                 {
                   "Key": "IfQuestStage",
                   "Value": "CrunchyLocket:report"
-                }
-              ],
-              "Actions": [
+                },
                 {
-                  "Key": "CompleteQuest",
+                  "Key": "IfNotHaveItem",
                   "Value": "CrunchyLocket"
-                },
-                {
-                  "Key": "AwardXP",
-                  "Value": "130"
-                },
-                {
-                  "Key": "GiveDrams",
-                  "Value": "55"
                 }
               ]
             },
@@ -91,7 +147,7 @@
         },
         {
           "ID": "Accepted",
-          "Text": "Bless you. It's small and silver — could be anywhere in town. Come back when you've got it.",
+          "Text": "Thank you. I must have dropped it on my rounds. Bring it back here if you find it.",
           "Choices": [
             {
               "Text": "On it.",
@@ -101,7 +157,7 @@
         },
         {
           "ID": "Searching",
-          "Text": "Still out there somewhere. Keep looking, please!",
+          "Text": "A little silver disk. Look for the two letters crowded together at the edge.",
           "Choices": [
             {
               "Text": "Right.",
@@ -110,8 +166,60 @@
           ]
         },
         {
+          "ID": "Missing",
+          "Text": "Please bring it with you next time. I'll be here.",
+          "Choices": [
+            {
+              "Text": "I'll come back.",
+              "Target": "End"
+            }
+          ]
+        },
+        {
+          "ID": "Recognized",
+          "Text": "There's my crooked S, right up against the I. It's mine! May I have it back?",
+          "Choices": [
+            {
+              "Text": "[Return it] Hand Belis the carved name-token.",
+              "Target": "Thanks",
+              "Predicates": [
+                {
+                  "Key": "IfQuestStage",
+                  "Value": "CrunchyLocket:report"
+                },
+                {
+                  "Key": "IfHaveItem",
+                  "Value": "CrunchyLocket"
+                }
+              ],
+              "Actions": [
+                {
+                  "Key": "TakeItem",
+                  "Value": "CrunchyLocket"
+                },
+                {
+                  "Key": "CompleteQuest",
+                  "Value": "CrunchyLocket"
+                },
+                {
+                  "Key": "AwardXP",
+                  "Value": "130"
+                },
+                {
+                  "Key": "GiveDrams",
+                  "Value": "55"
+                }
+              ]
+            },
+            {
+              "Text": "Hold on to it for now.",
+              "Target": "End"
+            }
+          ]
+        },
+        {
           "ID": "Thanks",
-          "Text": "My locket! Oh, you wonderful soul. Here — a little something for your kindness.",
+          "Text": "Belis closes her fingers around the token. \"Back where it belongs. Thank you. Here, for your trouble.\"",
           "Choices": [
             {
               "Text": "Happy to help.",
@@ -121,7 +229,7 @@
         },
         {
           "ID": "Done",
-          "Text": "I'll treasure it always. Thank you, friend.",
+          "Text": "I'm keeping it on a cord now. No more crawling around in the mud looking for it.",
           "Choices": [
             {
               "Text": "Bye.",
@@ -131,7 +239,7 @@
         },
         {
           "ID": "Released",
-          "Text": "I understand. Losing things is my whole story; at least this one was said out loud. Thank you for telling me.",
+          "Text": "Thanks for letting me know. I'll keep looking.",
           "Choices": [
             {
               "Text": "Goodbye.",
