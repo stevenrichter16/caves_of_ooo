@@ -525,6 +525,7 @@ namespace CavesOfOoo.Core
             else
                 name = BlueprintName ?? ID ?? "unknown";
 
+            if (GetPart<DippedWeaponPart>() is { Hits: > 0 } dip) name = BoneDipping.Prefixed(dip, name);
             // A flint striker shows its strikes wherever it is named (pack list, menus, messages).
             if (BlueprintName == FlintStrikerPart.Blueprint && GetPart<FlintStrikerPart>() is FlintStrikerPart striker && striker.ParentEntity == this) name += " [" + striker.Strikes + "]";
 

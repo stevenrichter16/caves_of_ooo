@@ -607,7 +607,7 @@ namespace CavesOfOoo.Core
                 && zone.GetEntityCell(source) is { } cell && cell.Occupants.Count(owner => owner.HasPart<LiquidPoolPart>()) == 1
                 && zone.GetReadOnlyEntities().Count(owner => owner.ID == source.ID) == 1;
 
-        static string ValidSource(Zone zone, Entity actor, Entity source, LiquidPoolPart pool, LiquidVesselPart vessel,
+        internal static string ValidSource(Zone zone, Entity actor, Entity source, LiquidPoolPart pool, LiquidVesselPart vessel,
             bool requireVolume = true, Cell stance = null)
         {
             if (pool == null || pool.ParentEntity != source || source.GetPart<LiquidPoolPart>() != pool

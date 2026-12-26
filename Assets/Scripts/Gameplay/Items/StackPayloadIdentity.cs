@@ -8,7 +8,7 @@ namespace CavesOfOoo.Core
         {
             // Preserve order only among parts sharing a dispatch path. A temper marker's
             // position relative to an enhancement is merely crafting history.
-            for (int group = 1; group <= 7; group++)
+            for (int group = 1; group <= 8; group++)
             {
                 int ai = 0, bi = 0;
                 while (true)
@@ -43,6 +43,7 @@ namespace CavesOfOoo.Core
             if (part is GrimoirePart) return 7;
             if (part is IItemEnhancement) return 2;
             if (part is MeleeWeaponPart) return 3;
+            if (part is DippedWeaponPart) return 8;
             if (part is WeaponTemperPart temper)
             {
                 // ClearTemper leaves this inert marker attached after reforge.
@@ -123,6 +124,7 @@ namespace CavesOfOoo.Core
                     && x.MaxStrengthBonus == y.MaxStrengthBonus && x.Stat == y.Stat && x.Attributes == y.Attributes
                     && x.OnHitEffectsRaw == y.OnHitEffectsRaw && x.EmitGasOnHitRaw == y.EmitGasOnHitRaw;
             }
+            if (type == typeof(DippedWeaponPart)) return ((DippedWeaponPart)a).Carries == ((DippedWeaponPart)b).Carries && ((DippedWeaponPart)a).Hits == ((DippedWeaponPart)b).Hits;
             if (type == typeof(WeaponTemperPart))
             {
                 var x = (WeaponTemperPart)a; var y = (WeaponTemperPart)b;

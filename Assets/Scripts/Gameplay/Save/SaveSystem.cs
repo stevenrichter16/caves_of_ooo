@@ -1061,9 +1061,13 @@ namespace CavesOfOoo.Core
             entity.Tags = ReadStringDictionary(reader);
             // W6.5: this newly authored classification must reach old saved
             // flora too. Merge only Vegetation, never overwrite saved tags.
+            // Dip (what a supply would soak bone in) reaches older supplies the same way.
             if (entity.BlueprintName != null && reader.Factory != null
-                && reader.Factory.Blueprints.TryGetValue(entity.BlueprintName, out var blueprint)
-                && blueprint.Tags.ContainsKey("Vegetation")) entity.Tags["Vegetation"] = "";
+                && reader.Factory.Blueprints.TryGetValue(entity.BlueprintName, out var blueprint))
+            {
+                if (blueprint.Tags.ContainsKey("Vegetation")) entity.Tags["Vegetation"] = "";
+                if (blueprint.Tags.TryGetValue(BoneDipping.DipTag, out string dip)) entity.Tags[BoneDipping.DipTag] = dip;
+            }
             entity.Properties = ReadStringDictionary(reader);
             entity.IntProperties = ReadIntDictionary(reader);
 

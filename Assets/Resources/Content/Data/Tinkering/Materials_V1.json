@@ -78,7 +78,7 @@
       "Note": "Tepuibone is hard stone that takes a poor edge and carries no charge. Its weight slows you.", "Worn": "Shoves and drags move you one step less.", "Heavy": "It shoves what it hits."},
     {"For": "RecoveredIronBlank", "Use": "Bone", "Per": 2, "Most": 2, "On": "Weapon", "Work": "Cutting", "Name": "bone", "Replaces": "iron", "WeightPercent": 50, "EdgePen": -1, "BluntPen": -1,
       "MaterialID": "Bone", "MaterialTags": "Bone,Organic", "Composition": "Bone", "Combustibility": 0.3, "Brittleness": 0.2, "Remains": "Bone",
-      "Note": "Bone is light and can be worked without a forge, but it does not bite as deep as metal."},
+      "Note": "Bone is light and needs no forge. It is porous: dip it in oil, venom or acid and its next 3 hits carry some. It does not bite as deep as metal."},
     {"For": "CuredLeatherOffcut", "Use": "ShellPlate", "Per": 1, "On": "Armor", "Name": "shell", "Replaces": "leather", "WeightPercent": 60, "Bonuses": "AcidResistance:-15",
       "MaterialID": "Chitin", "MaterialTags": "Organic,Chitinous", "Composition": "Chitin", "Combustibility": 0.2, "Brittleness": 0.25, "Remains": "ShellPlate",
       "Note": "Shell is light. Oil, brine and water run off it, but acid eats into it."}

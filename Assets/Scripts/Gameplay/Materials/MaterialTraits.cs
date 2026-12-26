@@ -203,6 +203,7 @@ namespace CavesOfOoo.Core
         internal static string Describe(Entity item)
         {
             if (Shoves(item)) return "heavy enough to shove what it hits";
+            if (BoneDipping.IsPorous(item)) return "porous, soaks up what it is dipped in";
             if (item?.HasPart<ArmorPart>() != true) return null;
             string shock = DrawsShock(item) ? "worn metal makes shocks worse" : null;
             string own = item.GetPart<MaterialPart>()?.MaterialID == ChoirIron ? "spores find no hold on it"

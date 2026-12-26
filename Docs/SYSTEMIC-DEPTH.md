@@ -57,6 +57,7 @@ forced event. Text describes properties and results. It never names a solution.
 | S46 | Scorpions and giant spiders left only venom, and leather was the only light armour material | Their remains always give shell plates, which make lighter, nimbler armour that acid eats into | `Materials_V1.json`, `GearSwap`, `GearPlan`, `Objects.json` |
 | S47 | A material mostly moved numbers by one, and worn metal meant nothing to lightning | Each material has a trait. Worn metal makes shocks worse, for anyone. Oil, brine and water run off shell. Spores find no hold on choir-iron armour. Iron can be improved twice | `MaterialTraits`, `CombatSystem`, `StatusEffectsPart`, spore gas parts, `GearMaking`, `BalancedTinkerModification`, `Materials_V1.json` |
 | S48 | Tepuibone was iron with bigger numbers | It is heavy. Each worn piece takes a step off any shove, slam, hook or drag, and a stone body never moves. A heavy tepuibone weapon knocks back what it hits. Every piece slows you | `MaterialTraits`, `FirmFootingEffect`, `CombatSystem`, `SkillCombatHelpers`, `Cudgel_Slam`, `HookedEffect`, `GrapplePart`, `Materials_V1.json` |
+| S49 | Bone was a weaker metal, and nothing could be put on a blade by hand | Bone is porous. Dip a bone weapon in any flask or pool, or in venom, and its next three wounds carry some. What it then does is up to the liquid | `BoneDipping`, `DippedWeaponPart`, `OnHitWeaponEffects`, `CombatUtilityActions`, `ItemExamineService`, `Objects.json`, `Materials_V1.json` |
 
 ## Decisions worth knowing
 
@@ -154,6 +155,12 @@ forced event. Text describes properties and results. It never names a solution.
   shove one can guess what the stone would do for them. A weapon needs a weight of 10 to knock back, which leaves out the
   dagger and short sword. The target then stands firm for three turns, so nobody can be kept away for good. The knock comes
   after every hand has struck. Each piece costs 5 speed, and the larger armour and damage bonuses became +1.
+- **S49.** The dip has no list of effects. The wound gets the same coat a pool or spill would leave, so oil makes fire worse,
+  brine carries a charge, acid eats, and shell sheds all of them. Venom is the one thing that is not a liquid. The dose is
+  fixed and the liquid decides how long it lasts: acid is gone within a turn, oil clings for about three. A miss or a killing
+  blow spends nothing. One dip costs a turn and one measure, or one whole gland, oil or tonic (the tonic's flask comes back).
+  Venom glands, lamp oil, frog oil, poison and acid tonics carry a `Dip` tag, which older saves pick up on loading. Lava is
+  refused. The found choir spine is bone, so it works too. Bone still penetrates one less than iron.
 
 ## Idea, not built: gear that breaks but is easy to mend
 
@@ -206,6 +213,7 @@ The game code ran headlessly through `Tools/EditModeRunner` (real game rules, st
 | S46: the S45 classes with reclaiming, shelf prices, forge wording and item text | 576 run, all pass. The new cases first failed on gloves that gave nothing back when taken apart |
 | S47: the new trait class with gear making, equipment comparison and text, proofing, liquids, spores, shocks, status and combat classes | About 1,900 run, 11 failures, none from this change: 2 known `SavedPartContractTests`, 2 `BloomFrontTests` that read a world-building record the current filter drops, and 7 `GameAuditDiagnosticTests` that need the Unity editor tools. With the traits switched off, 22 of the 40 new cases fail and the counter-checks pass |
 | S48: the trait class with shoving, slams, hooks, grips, throwing, effects, bestiary, liquids and gear making | About 1,010 run, all pass. With the stone rule switched off, 10 of the 18 new cases fail and the counter-checks pass |
+| S49: dipping, with gear making, liquids, flasks, throwing, on-hit effects, examining, tonics, brewing and saves | About 1,850 run. Nine fail. Eight failed before this work, and the ninth, a save memory check, gives the same number with the original save code. With the wound step switched off, 8 dipping cases fail and the rest pass |
 | Weapon and armor modifications, run on every weapon and armor item in the game | All eight apply or refuse with a reason. For the five that change numbers, the preview matched the result on the three items compared. The three mineral edges show no numbers, and their combat effect was checked by reading only |
 | Four fixes removed on purpose (S8, S9 twice, S13) | Each caught by its own test |
 
@@ -243,6 +251,9 @@ Neither has `JournalLessonsTests`. No one has played these changes.
 - 🔵 S47: only skeletal sentries and marlback breachers wear metal, so the enemy side of worn metal shows up rarely.
 - ⚪ S47: old saves need nothing. The trait is worked out when it matters, so a helmet already worn has it too.
 - 🔵 S48: a tepuibone dagger or short sword only has the drawbacks and carries no charge. Its recipe shows that.
+- 🔵 S49: only the player dips. An enemy or companion given a dipped weapon uses up what is on it.
+- 🔵 S49: acid from a pool is free, so a patient player can dip before every fight: about 3 damage on each of three hits.
+- ⚪ S49: the dip shows in the name ("oil-soaked bone dagger") and has no picture of its own.
 - 🔵 Hides come only from creatures that left nothing before; bears still give meat.
 - 🧪 Compile the two interface files and run `JournalLessonsTests`, `RitePreviewTests`,
   `CryomancyRimeGripTests` and `LocalPorterOrderTests` in Unity before merging.

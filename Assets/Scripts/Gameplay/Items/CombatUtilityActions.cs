@@ -27,7 +27,7 @@ namespace CavesOfOoo.Core
             && (command.StartsWith(GreasePrefix, StringComparison.Ordinal) || command.StartsWith(GritPrefix, StringComparison.Ordinal)
                 || RopeShortcutPart.IsCordCommand(command) || CordSnareActions.IsCommand(command) || EmergencyDousingActions.IsCommand(command)
                 || CompanionCareActions.IsCommand(command) || MaterialFieldActions.IsCommand(command)
-                || EquipmentUtilityActions.IsCommand(command) || BodyCoatingCleanupActions.IsCommand(command) || AcidRinseActions.IsCommand(command) || PortableKindling.IsCommand(command) || FishBladeActions.IsCommand(command) || GearDismantling.IsCommand(command) || GearMaking.IsCommand(command));
+                || EquipmentUtilityActions.IsCommand(command) || BodyCoatingCleanupActions.IsCommand(command) || AcidRinseActions.IsCommand(command) || PortableKindling.IsCommand(command) || FishBladeActions.IsCommand(command) || BoneDipping.IsCommand(command) || GearDismantling.IsCommand(command) || GearMaking.IsCommand(command));
 
         public static void AddActions(Entity actor, Entity item, Zone zone, InventoryActionList actions, Cell worldToolCell = null)
         {
@@ -40,6 +40,7 @@ namespace CavesOfOoo.Core
             AcidRinseActions.AddActions(actor, item, zone, actions);
             EquipmentUtilityActions.AddActions(actor, item, zone, actions);
             FishBladeActions.AddActions(actor, item, zone, actions);
+            BoneDipping.AddActions(actor, item, zone, actions);
             if (worldToolCell == null)
             {
                 GearMaking.AddActions(actor, item, zone, actions);
@@ -74,6 +75,7 @@ namespace CavesOfOoo.Core
             if (BodyCoatingCleanupActions.IsCommand(command)) return BodyCoatingCleanupActions.TryAct(actor, item, zone, command, transaction);
             if (AcidRinseActions.IsCommand(command)) return AcidRinseActions.TryAct(actor, item, zone, command, transaction);
             if (FishBladeActions.IsCommand(command)) return FishBladeActions.TryAct(actor, item, zone, command, transaction);
+            if (BoneDipping.IsCommand(command)) return BoneDipping.TryAct(actor, item, zone, command, transaction);
             if (GearMaking.IsCommand(command)) return GearMaking.TryAct(actor, item, zone, command, transaction);
             if (GearDismantling.IsCommand(command)) return GearDismantling.TryAct(actor, item, zone, command, transaction);
             if (!IsCommand(command)) return false;

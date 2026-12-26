@@ -184,6 +184,7 @@ namespace CavesOfOoo.Core
             if (weapon != null)
             {
                 lines.Clear(); DescribeWeaponEffects(weapon, lines, out string overview);
+                if (BoneDipping.Describe(item) is { } dip) { lines.Insert(0, dip); overview = overview.Length == 0 ? dip : dip + "\n" + overview; }
                 if (lines.Count > 0)
                     result.Add(new AnnouncementSection("On-hit effects", string.Join("\n", lines),
                         AnnouncementTone.Normal, overview));

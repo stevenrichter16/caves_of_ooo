@@ -65,6 +65,7 @@ namespace CavesOfOoo.Core
             if (armor != null && metal) AddBonus(lines, highlights, "Shock resistance", "shock resistance", -MaterialTraits.ShockPerPiece);
             if (!string.IsNullOrEmpty(plan?.Note)) lines.Add(plan.Note);
             else if (gear && metal) lines.Add("Iron can be improved twice, other materials once.");
+            else if (weapon != null && blueprint.Parts.TryGetValue("Material", out var stuff) && MaterialTraits.HasTag(Read(stuff, "MaterialTagsRaw"), "Bone")) lines.Add(BoneDipping.About);
             if (blueprint.Parts.TryGetValue("CureTonic", out var cure) && Read(cure, "CureEffect") == nameof(BleedingEffect))
             {
                 lines.Add("Stops bleeding when applied. Restores no health.");

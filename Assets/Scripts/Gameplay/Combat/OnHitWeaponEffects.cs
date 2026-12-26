@@ -32,6 +32,7 @@ namespace CavesOfOoo.Core
             // Null-safety / no-op gates: matches OnHitClassEffects's contract.
             if (weapon == null || defender == null || rng == null) return;
             if (actualDamage <= 0) return;
+            BoneDipping.OnWound(weapon.ParentEntity, actualDamage, defender, attacker, zone, rng);
             if (string.IsNullOrWhiteSpace(weapon.OnHitEffectsRaw)) return;
 
             // Cached parse — see MeleeWeaponPart.OnHitEffectsCachedSpecs.
