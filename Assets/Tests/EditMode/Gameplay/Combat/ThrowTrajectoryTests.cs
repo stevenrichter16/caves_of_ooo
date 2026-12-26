@@ -35,6 +35,20 @@ namespace CavesOfOoo.Tests
             shelf.GetPart<PhysicsPart>().ThrowBase=1.2f;
             Assert.AreSame(target,Body().HitEntity,"Same shelf lifted beyond the swept tube clears.");
         }
+        [Test] public void ThrowPreviewCanDescribeANoisyObjectWithoutReportingAnUnseenListener()
+        {
+            string Preview(Entity obj) => ThrowPreview.Build(zone, actor, obj, ThrowIntent.Ground(10, 16), 20, false, false).Outcome;
+            var flask = Factory.CreateEntity("TonicFlask");
+            string before = Preview(flask);
+            StringAssert.Contains("Can clatter", before);
+            zone.GetCell(12, 15).IsVisible = false;
+            Assert.True(zone.AddEntity(Factory.CreateEntity("PaleStalker"), 12, 15));
+            Assert.AreEqual(before, Preview(flask));
+            StringAssert.DoesNotContain("clatter", Preview(Factory.CreateEntity("DriedMeat")));
+            zone.GetCell(10, 13).IsVisible = false;
+            StringAssert.DoesNotContain("clatter", Preview(flask));
+        }
+
         [Test] public void LowMovementBlockerClearsFlightButCannotReceiveRestingItem()
         {
             zone.RemoveEntity(target);var low=Obstacle(16,10,0,.1f,true);

@@ -124,6 +124,9 @@ namespace CavesOfOoo.Core
             if (FieldSiteEncounters.TryIdle(ParentEntity, CurrentZone))
                 return;
 
+            if (ParentEntity.GetPart<HuntsBySoundPart>() is { ClatterSteps: > 0 } ears
+                && !ShouldFlee() && ears.Investigate(ParentBrain, CurrentZone)) return;
+
             // 4. Check one-shot return destination
             string returnOnce = null;
             ParentEntity.Properties?.TryGetValue("WhenBoredReturnToOnce", out returnOnce);

@@ -164,14 +164,16 @@ namespace CavesOfOoo.Core.Inventory.Commands
                         if (lost && failure == null) failure = new InvalidOperationException("The thrown item was lost because no legal resting place remained.");
                         if (landing != null)
                         {
+                            bool clatter = failure == null && trace.HitEntity == null && ThrownImpact.Clatters(unit, landing);
                             if (landing.IsVisible || landing == origin && actor.HasTag("Player"))
                             {
                                 var contents = unit.GetPart<LiquidVesselPart>();
                                 string remains = contents != null && contents.Volume > 0 && witness
                                     ? " - still holds " + contents.LiquidId : "";
-                                CombatHistory.Add(CombatChange.Landing, "Landed intact" + remains, CombatHistory.Place(landing));
+                                CombatHistory.Add(CombatChange.Landing, (clatter ? "Clattered on landing" : "Landed intact") + remains, CombatHistory.Place(landing));
                             }
                             ThrowingRules.RecordLanded(launch,actor,unit,zone);
+                            if (clatter) transaction.AfterCommit(() => Noise.Clatter(zone, actor, unit, landing));
                             transaction.AfterCommit(() => ItemLandedEvent.Broadcast(zone,actor,unit,landing));
                         }
                     }

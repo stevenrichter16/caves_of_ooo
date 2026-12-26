@@ -25,6 +25,23 @@ namespace CavesOfOoo.Core
             _ => default
         };
 
+        // Some hard goods have no Material part. Keep the physical rule
+        // independent of the presence, sight or hostility of any listener.
+        internal static bool Clatters(Entity unit, Cell landing)
+        {
+            if (landing == null || landing.Level != WalkLevel.Ground || landing.HasObjectWithPart<HushStripPart>())
+                return false;
+            foreach (var other in landing.Occupants)
+                if (other.GetPart<LiquidPoolPart>() is { Volume: > 0 }) return false;
+            return CanClatter(unit);
+        }
+
+        internal static bool CanClatter(Entity unit) => unit != null
+            && (unit.HasTag("Metal") || unit.HasTag("Glass") || unit.HasTag("Stone")
+                || unit.BlueprintName is "Bone" or "GoldCoin" or "SlingBall" or "SillBankGravel"
+                    or "ChoirIron" or "GlowQuartz" or "MemoryMarble" or "Tepuibone"
+                    or "LiquidFlask" or "ClayFlask" or "TonicFlask" or "WritingInkVial");
+
         public string Description => kind switch
         {
             Kind.Confuse => $"Throw · {chance}% base chance to confuse for {OnHitClassEffects.PIERCING_CONFUSE_DURATION} turns on damage.",

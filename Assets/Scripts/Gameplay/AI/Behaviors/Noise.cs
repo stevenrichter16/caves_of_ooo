@@ -29,6 +29,28 @@ namespace CavesOfOoo.Core
             }
         }
 
+        // A committed landing has a location but no audible path back to
+        // its thrower. Only listeners already within earshot get that point.
+        internal static void Clatter(Zone zone, Entity thrower, Entity item, Cell cell)
+        {
+            if (zone.GetEntityCell(item) != cell) return;
+            if (cell.IsVisible && CombatHistory.Seen(item))
+                MessageLog.Add("The " + item.GetDisplayName() + " clatters as it lands.");
+            var turns = TurnManager.Active;
+            if (turns == null) return;
+            var listeners = zone.GetReadOnlyEntitiesWithPart<HuntsBySoundPart>();
+            for (int i = 0; i < listeners.Count; i++)
+            {
+                var listener = listeners[i];
+                if (listener == thrower || listener == turns.CurrentActor || !turns.IsRegistered(listener)
+                    || zone.LevelOf(listener) != WalkLevel.Ground
+                    || !(CreatureBehaviors.PerceptionOf(listener) is HuntsBySoundPart ears)) continue;
+                var brain = listener.GetPart<BrainPart>();
+                if (brain != null && SpatialQuery.DistanceToCell(zone, listener, cell.X, cell.Y) <= brain.SightRadius)
+                    ears.HearLanding(cell);
+            }
+        }
+
         // Called on a committed departure, before a new landing can make noise.
         // Leaving silently and coming back must never revive an old contact.
         internal static void LeftCell(Zone zone, Entity actor)

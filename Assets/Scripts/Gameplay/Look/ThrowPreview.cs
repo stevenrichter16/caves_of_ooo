@@ -182,6 +182,11 @@ namespace CavesOfOoo.Core
                 var rest=p.Trace.BurstCell;
                 p.Outcome=cost+". First contact: "+contact+"; "+disposition
                     +(rest==null?" (no safe floor)":" at ["+rest.X+","+rest.Y+"]")+".";
+                // Describe the object without testing for unseen listeners,
+                // hidden cushioning or a particular creature's response.
+                if (!upper && disposition == "rests" && rest != null && p.Trace.HitEntity == null
+                    && !p.Trace.AmbiguousContact && ThrownImpact.CanClatter(item))
+                    p.Outcome += " Can clatter on landing.";
                 if (tonic && rest != null)
                     p.Outcome += " " + p.DescribeSplash(zone, actor, focused, ThrowPayloadResolver.HasHarmfulDose(item)) + " " + ThrowPayloadResolver.DescribeGroundPolicy(item, compact: true);
                 foreach(var splash in p.Splash)

@@ -28,6 +28,60 @@ namespace CavesOfOoo.Core
         public List<HeardSound> HeardSources;
         private List<HeardSound> duringAction;
 
+        // A throw is a place, never a quarry. Coordinates stay put even if
+        // another creature picks up the item. Old saves have zero steps.
+        public int ClatterX, ClatterY, ClatterTick, ClatterSteps;
+        private bool followedClatter;
+        private const int InvestigationSteps = 3;
+
+        internal void HearLanding(Cell at)
+        {
+            ClatterX = at.X;
+            ClatterY = at.Y;
+            ClatterTick = WorldClock.CurrentTick;
+            ClatterSteps = InvestigationSteps;
+        }
+
+        // Called after an ordinary attempt to locate prey. Do not replace
+        // orders, a truce, or a real contact with a new fight or a goal.
+        internal bool Investigate(BrainPart brain, Zone zone)
+        {
+            if (ClatterSteps <= 0) return false;
+            var self = ParentEntity;
+            const int normalAction = TurnManager.ActionThreshold / TurnManager.DefaultSpeed;
+            long age = (long)WorldClock.CurrentTick - ClatterTick;
+            if (age < 0 || age > InvestigationSteps * normalAction || ClatterSteps > InvestigationSteps
+                || self == null || zone == null || self.SpatialZone != zone || !zone.InBounds(ClatterX, ClatterY)
+                || zone.LevelOf(self) != WalkLevel.Ground || CreatureBehaviors.PerceptionOf(self) != this
+                || brain.PartyLeader != null || brain.Staying || brain.HasGoal<NoFightGoal>()
+                || self.GetPart<GuardDutyPart>()?.HasActiveDuty == true
+                || self.GetPart<WorksiteGuardPart>()?.Applies(brain, zone) == true
+                || self.GetPart<CommittedMeleePart>()?.IsWindingUp == true
+                || self.GetPart<BidesPart>()?.Rooted == true)
+            {
+                ClatterSteps = 0;
+                return false;
+            }
+
+            var pos = zone.GetEntityPosition(self);
+            if ((pos.x == ClatterX && pos.y == ClatterY)
+                || !AIHelpers.TryApproachWithPathfinding(self, zone, pos.x, pos.y, ClatterX, ClatterY))
+            {
+                ClatterSteps = 0;
+                return false;
+            }
+
+            if (ClatterSteps == InvestigationSteps && zone.GetCell(ClatterX, ClatterY).IsVisible
+                && CombatHistory.Seen(self) && zone.GetEntityPosition(self) != pos)
+            {
+                MessageLog.Add(CombatHistory.Name(self) + " turns toward the clatter.");
+                CreatureLessons.LearnHabit(self, zone, "sound")?.Tell();
+            }
+            followedClatter = true;
+            ClatterSteps--;
+            return true;
+        }
+
         private static int Find(List<HeardSound> sounds, Entity source)
         {
             if (sounds != null && source != null)
@@ -56,12 +110,17 @@ namespace CavesOfOoo.Core
         {
             HeardSources?.Clear();
             duringAction?.Clear();
+            ClatterSteps = 0;
+            followedClatter = false;
         }
 
         // Multiple perception queries in one decision see the same sounds. A
         // reaction during that decision first becomes available on the next one.
         internal void EndOpportunity()
         {
+            // Actual prey or any higher priority action ends the diversion.
+            if (!followedClatter) ClatterSteps = 0;
+            followedClatter = false;
             HeardSources?.Clear();
             if (duringAction?.Count > 0)
                 (HeardSources, duringAction) = (duringAction, HeardSources);

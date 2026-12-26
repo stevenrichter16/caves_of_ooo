@@ -510,7 +510,9 @@ namespace CavesOfOoo.Rendering
                         text = Outcome(f.Subject, f.After == f.Before ? "no HP gained" : "+" + (f.After - f.Before) + " HP", width);
                         rank = 2; break;
                     case CombatChange.Ground: rank = 5; break;
-                    case CombatChange.Landing: text = "Landed " + f.Subject; rank = 5; break;
+                    case CombatChange.Landing:
+                        text = (f.Text?.StartsWith("Clattered on landing", System.StringComparison.Ordinal) == true ? "Clatter " : "Landed ") + f.Subject;
+                        rank = 5; break;
                     case CombatChange.Move: rank = 6; break;
                     case CombatChange.Ended: rank = 3; break;
                     case CombatChange.Payoff:

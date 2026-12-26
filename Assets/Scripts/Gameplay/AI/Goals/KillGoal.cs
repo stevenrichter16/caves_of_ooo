@@ -150,7 +150,10 @@ namespace CavesOfOoo.Core
             if (CreatureBehaviors.TryAct(ParentEntity, Target, CurrentZone, Rng, visible)) return;
             if (!visible)
             {
-                if (myPos.x != LastSeenX || myPos.y != LastSeenY)
+                // A noise can spend a search step, never extend the hunt or
+                // replace the remembered position with the thrower's.
+                if (ParentEntity.GetPart<HuntsBySoundPart>()?.Investigate(ParentBrain, CurrentZone) != true
+                    && (myPos.x != LastSeenX || myPos.y != LastSeenY))
                     Approach(LastSeenX, LastSeenY);
                 if (SearchRemaining <= 0) Abandon("search-spent");
                 return;

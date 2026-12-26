@@ -1,6 +1,8 @@
 using System.Linq;
 using CavesOfOoo.Core;
 using CavesOfOoo.Diagnostics;
+using CavesOfOoo.Core.Inventory;
+using CavesOfOoo.Core.Inventory.Commands;
 using NUnit.Framework;
 
 namespace CavesOfOoo.Tests
@@ -69,6 +71,123 @@ namespace CavesOfOoo.Tests
             brain.SetPersonallyHostile(quarry, alertAllies: false);
             brain.Target = null;
             return listener;
+        }
+
+        Entity Toss(Entity traveler, string name, int x = 10, int y = 15)
+        {
+            var item = f.Factory.CreateEntity(name);
+            Assert.True(traveler.GetPart<InventoryPart>().AddObject(item));
+            var result = InventorySystem.ExecuteCommand(new ThrowItemCommand(item, x, y, new System.Random(72)), traveler, f.Zone);
+            Assert.True(result.Success, result.ErrorMessage);
+            Assert.AreEqual((x,y), f.Zone.GetEntityPosition(item));
+            return item;
+        }
+
+        void Round(ListenClock clock, Entity traveler)
+        {
+            clock.Turns.EndTurn(traveler, f.Zone);
+            Assert.AreSame(traveler, clock.Turns.ProcessUntilPlayerTurn());
+        }
+
+        [TestCase("PaleStalker", "TonicFlask")]
+        [TestCase("PaleMatriarch", "SlingBall")]
+        [TestCase("SandWurm", "Dagger")]
+        public void AHardLandingCanDrawAnIdleListenerButNeverRevealsTheThrower(string name, string item)
+        {
+            var traveler = f.Target(14, 10);
+            var listener = Listener(name, 10, 10, traveler);
+            using var clock = new ListenClock(traveler, listener);
+            clock.Set(traveler, 500, listener);
+            Toss(traveler, item);
+            Assert.False(Heard(listener, traveler, f.Zone));
+            Round(clock, traveler);
+            Assert.Null(listener.GetPart<BrainPart>().Target);
+            Assert.AreEqual((10, 11), f.Zone.GetEntityPosition(listener));
+        }
+
+        [TestCase("DriedMeat", false)]
+        [TestCase("TonicFlask", true)]
+        [TestCase("MuteStone", false)]
+        public void AQuietLandingDoesNotLeadTheListener(string item, bool padded)
+        {
+            var traveler = f.Target(14, 10);
+            var listener = Listener("PaleStalker", 10, 10, traveler);
+            using var clock = new ListenClock(traveler, listener);
+            if (padded) Assert.True(f.Zone.AddEntity(f.Factory.CreateEntity("HushStripLaid"), 10, 15));
+            Toss(traveler, item);
+            Round(clock, traveler);
+            Assert.Null(listener.GetPart<BrainPart>().Target);
+            Assert.AreEqual((10,10), f.Zone.GetEntityPosition(listener));
+        }
+
+        [Test] public void SearchFollowsAClatterOnlyUntilTheQuarryMovesAgain()
+        {
+            var traveler = f.Target(14, 10);
+            var listener = Listener("PaleStalker", 10, 10, traveler);
+            var brain = listener.GetPart<BrainPart>();
+            using var clock = new ListenClock(traveler, listener);
+            clock.Set(traveler, 0, listener);
+            Noise.Mark(traveler);
+            Round(clock, traveler);
+            var hunt = brain.FindGoal<KillGoal>();
+            Assert.NotNull(hunt);
+            var before = f.Zone.GetEntityPosition(listener);
+            Toss(traveler, "TonicFlask", before.x, 15);
+            Round(clock, traveler);
+            Assert.True(hunt.Searching);
+            Assert.AreEqual((before.x, before.y + 1), f.Zone.GetEntityPosition(listener));
+            Assert.AreEqual((14, 10), (hunt.LastSeenX, hunt.LastSeenY));
+            Assert.Less(hunt.SearchRemaining, KillGoal.MaximumSearchActions);
+            Assert.True(MovementSystem.TryMove(traveler, f.Zone, 1, 0));
+            Round(clock, traveler);
+            Assert.False(hunt.Searching);
+            Assert.AreEqual(15, hunt.LastSeenX);
+            Assert.Zero(listener.GetPart<HuntsBySoundPart>().ClatterSteps);
+        }
+
+        [Test] public void ANoiseIsFiniteAndStaysAtTheLandingEvenWhenTheItemMoves()
+        {
+            var traveler = f.Target(14, 10);
+            var listener = Listener("PaleStalker", 10, 10, traveler);
+            var far = Listener("PaleStalker", 10, 1, traveler);
+            var ears = listener.GetPart<HuntsBySoundPart>();
+            using var clock = new ListenClock(traveler, listener, far);
+            var flask = Toss(traveler, "TonicFlask");
+            Assert.Zero(far.GetPart<HuntsBySoundPart>().ClatterSteps);
+            var saved = PartRoundTripHelper.RoundTripEntity(listener).GetPart<HuntsBySoundPart>();
+            Assert.AreEqual((10, 15, 3), (saved.ClatterX, saved.ClatterY, saved.ClatterSteps));
+            Assert.AreEqual(ears.ClatterTick, saved.ClatterTick);
+            Assert.True(f.Zone.MoveEntity(flask, 16, 10));
+            for (int i = 0; i < 5; i++) Round(clock, traveler);
+            Assert.AreEqual((10,13), f.Zone.GetEntityPosition(listener));
+            Assert.AreEqual((10,1), f.Zone.GetEntityPosition(far));
+            Assert.Zero(ears.ClatterSteps);
+            Assert.Null(listener.GetPart<BrainPart>().Target);
+        }
+
+        [TestCase("late")]
+        [TestCase("left")]
+        [TestCase("stay")]
+        [TestCase("calm")]
+        public void IneligibleListenersDoNotInvestigateLater(string reason)
+        {
+            var traveler = f.Target(14, 10);
+            var listener = Listener("PaleStalker", 10, 10, traveler);
+            var brain = listener.GetPart<BrainPart>();
+            using var clock = new ListenClock(traveler, listener);
+            if (reason == "stay") brain.Staying = true;
+            if (reason == "calm") brain.PushGoal(new NoFightGoal(5));
+            Toss(traveler, "TonicFlask");
+            if (reason == "late") clock.Turns.AdvanceClock(90);
+            if (reason == "left")
+            {
+                f.Zone.RemoveEntity(listener);
+                Assert.True(f.Zone.AddEntity(listener, 10, 10));
+                brain.CurrentZone = f.Zone;
+            }
+            Round(clock, traveler);
+            Assert.AreEqual((10, 10), f.Zone.GetEntityPosition(listener));
+            Assert.Zero(listener.GetPart<HuntsBySoundPart>().ClatterSteps);
         }
 
         [Test, Combinatorial]

@@ -477,6 +477,10 @@ Part CavesOfOoo.Core.HouseDramaPart | reflected
   NpcId:System.String
   NpcRole:System.String
 Part CavesOfOoo.Core.HuntsBySoundPart | reflected
+  ClatterSteps:System.Int32
+  ClatterTick:System.Int32
+  ClatterX:System.Int32
+  ClatterY:System.Int32
   HeardSources:System.Collections.Generic.List`1[CavesOfOoo.Core.HeardSound]
   HeardSources[].Source:CavesOfOoo.Core.Entity
   HeardSources[].Tick:System.Int32
