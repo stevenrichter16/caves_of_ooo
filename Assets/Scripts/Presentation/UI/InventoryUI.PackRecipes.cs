@@ -181,6 +181,9 @@ namespace CavesOfOoo.Rendering
                 return source != 0 ? source : string.CompareOrdinal(a.RecipeAction.Display, b.RecipeAction.Display);
             });
 
+            // Only compare methods already in this book / ingredient view, even
+            // when the other section is collapsed. A hint never changes the action.
+            var methods = recipes.Select(r => r.RecipeAction).ToLookup(a => PackRecipeRequirements.BuildProduct(a.RecipeId));
             var previous = PackRecipeCategory.None;
             foreach (var row in GroupRecipeMaterials(recipes))
             {
@@ -194,6 +197,13 @@ namespace CavesOfOoo.Rendering
                 if (expanded)
                 {
                     var visible = row;
+                    if (_storedCraft == null && PackRecipeRequirements.BuildProduct(row.RecipeAction.RecipeId) is string product)
+                    {
+                        var other = methods[product].Where(a => a.RecipeCategory != category)
+                            .OrderBy(a => a.IsDisabled).FirstOrDefault();
+                        if (other != null) visible.OtherRecipe = "Another recipe in " + PackRecipeHeading(other.RecipeCategory)
+                            + (other.IsDisabled ? "." : " (available).");
+                    }
                     visible.RecipeWeight ??= PackRecipeRequirements.OutputWeight(EntityFactory, row.RecipeAction, row.Item);
                     if (!focused && row.RecipeAction.IsDisabled && EntityFactory != null
                         && MaterialProcessRegistry.Get(row.RecipeAction.RecipeId) is { } process
@@ -361,6 +371,7 @@ namespace CavesOfOoo.Rendering
             string effects = string.IsNullOrEmpty(action.RecipeEffects) ? "" : action.RecipeEffects + "\n\n";
             string result = string.IsNullOrEmpty(action.RecipeResult) || action.RecipeResult == action.RecipeTitle
                 ? "" : "Makes " + action.RecipeResult + "\n\n";
+            if (row.OtherRecipe != null) purpose += row.OtherRecipe + "\n\n";
             if (nearby && !showInput) return (purpose + effects + result).TrimEnd();
             string note = action.IsDisabled ? action.DisabledReason : action.Hint;
             if ((_storedCraft != null || nearby) && action.DisabledCode == "recipe-reference") note = "";

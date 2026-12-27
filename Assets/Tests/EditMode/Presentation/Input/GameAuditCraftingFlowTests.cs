@@ -505,6 +505,53 @@ namespace CavesOfOoo.Tests
             Call("ActivateLedgerHit", hit);
         }
 
+        [TestCase("CampBox", "make_camp_box", "SalvagedTimber", 4)]
+        [TestCase("FieldSatchel", "make_field_satchel", "KnotflaxCord", 2)]
+        public void OtherRecipeUsesTheVisibleBookAndActualSuppliesEvenInAClosedSection(
+            string product, string simple, string material, int count)
+        {
+            string id = "tinker:" + TinkerRecipeRegistry.GetAllRecipes().Single(r =>
+                GearMaking.IsBuild(r) && r.Blueprint == product && r.Needs.Count > 0).ID;
+            var book = new RecipeKnowledgePart { KnownIds = new[] { id, "make_wooden_chest" } };
+            Player.AddPart(book);
+            OpenRecipes();
+            ((HashSet<PackRecipeCategory>)Get("_openRecipeSections")).Remove(PackRecipeCategory.Storage);
+
+            string Preview()
+            {
+                Call("Rebuild");
+                SelectGear(product);
+                Assert.True(CurrentAction.IsDisabled);
+                Assert.False(((IList)Get("_craftRows")).Cast<object>().Any(row =>
+                    (Field(row, "RecipeAction") as InventoryAction)?.RecipeId == simple));
+                string detail = (string)Call("PackRecipeDescription", false, false);
+                StringAssert.Contains(detail, (string)Call("SelectedPackRecipeDetails"));
+                return detail;
+            }
+
+            Assert.That(Preview(), Does.Not.Contain("Storage"));
+            book.KnownIds = new[] { id, simple };
+            Assert.That(Preview(), Does.Contain("Another recipe in Storage").And.Not.Contain("Another recipe in Storage (available)"));
+            var stock = Carry(material, count);
+            var previousFactory = SeedPart.Factory;
+            try
+            {
+                SeedPart.Factory = null;
+                Assert.That(Preview(), Does.Not.Contain("Another recipe in Storage (available)"));
+                SeedPart.Factory = Factory;
+                Assert.That(Preview(), Does.Contain("Another recipe in Storage (available)"));
+                Call("ExecutePackRecipe", KeyCode.Return);
+                Assert.AreEqual(count, stock.GetPart<StackerPart>().StackCount);
+                Assert.False(Inventory.Objects.Any(i => i.BlueprintName == product));
+                Assert.False(UI.ConsumePendingEverydayTurn());
+                stock.GetPart<StackerPart>().StackCount--;
+                Assert.That(Preview(), Does.Contain("Another recipe in Storage").And.Not.Contain("Another recipe in Storage (available)"));
+                book.KnownIds = new[] { id };
+                Assert.That(Preview(), Does.Not.Contain("Storage"));
+            }
+            finally { SeedPart.Factory = previousFactory; }
+        }
+
         [Test]
         public void ABookAloneLetsMeCompareASpearWithoutLearningOrSpendingAnything()
         {

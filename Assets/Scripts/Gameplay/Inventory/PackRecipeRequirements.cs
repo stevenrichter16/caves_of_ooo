@@ -50,6 +50,17 @@ namespace CavesOfOoo.Core
             return result;
         }
 
+        // Link hand preparation and equipment recipes by the actual product, never
+        // by the name shown to the player. Upgrades do not make a new item.
+        internal static string BuildProduct(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            if (!id.StartsWith("tinker:", StringComparison.Ordinal))
+                return PreparationRecipeService.Recipes.FirstOrDefault(recipe => recipe.Id == id)?.Output;
+            return TinkerRecipeRegistry.TryGetRecipe(id.Substring(7), out var recipe) && GearMaking.IsBuild(recipe)
+                ? recipe.Blueprint : null;
+        }
+
         internal static int? OutputWeight(EntityFactory factory, InventoryAction action, Entity source)
         {
             if (factory == null || action?.RecipeId == null) return null;
