@@ -233,7 +233,12 @@ namespace CavesOfOoo.Tests
             Assert.True(summary.Any(line => line.Text.Contains("(6,5)") && line.Text.Contains("Wet spent")));
             Assert.AreEqual(bothWet, summary.Any(line => line.Text.Contains("(7,5)") && line.Text.Contains("Wet spent")));
             Assert.True(summary.All(line => line.Text.Length <= 26 && !line.Text.Contains("(8,5)")));
-            Assert.True(CombatLogView.Summary(entry, 3, 26).Any(line => line.Text.Contains("died")));
+            var compact = CombatLogView.Summary(entry, 3, 26);
+            Assert.True(compact.Any(line => line.Text.Contains("(6,5)") && line.Text.Contains("-3 HP, died")));
+            Assert.True(compact.Any(line => line.Text.Contains("(7,5)") && line.Text.Contains("-" + loss + " HP")));
+            var taller = CombatLogView.Summary(entry, 4, 26);
+            Assert.True(taller.Any(line => line.Text.Contains("(6,5)") && line.Text.Contains("Wet spent")));
+            Assert.True(taller.Any(line => line.Text.Contains("(7,5)") && line.Text.Contains("-" + loss + " HP")));
         }
 
         [TestCase(3)]

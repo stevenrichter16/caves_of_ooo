@@ -474,7 +474,7 @@ namespace CavesOfOoo.Rendering
             if (view.Spell.Length > 0) Include(SpellName(entry, true), SpellInk, -1);
             bool multiCast = view.Spell.Length > 0 && view.Title.EndsWith(Arrow + "multiple targets", StringComparison.Ordinal);
             bool spentShown = false, damageShown = false;
-            int joinedDeath = -1;
+            HashSet<int> joinedDeaths = null;
             string lastMethod = null;
             bool lastWasSkill = false;
             for (int i = 0; i < facts.Count; i++)
@@ -512,17 +512,21 @@ namespace CavesOfOoo.Rendering
                             view.Title.EndsWith(Arrow + f.Subject, StringComparison.Ordinal);
                         // In a short panel, a separate death line can displace
                         // the lethal hit. Join only a death actually recorded.
-                        if (successive && f.After == 0 && budget <= losses + 1)
+                        bool shortCast = multiCast && budget <= losses + (spent.Count > 0 ? 2 : 1);
+                        if (f.After == 0 && (shortCast || (successive && budget <= losses + 1)))
                         {
+                            int death = -1;
                             for (int j = i + 1; j < facts.Count; j++)
-                                if (facts[j].Kind == CombatChange.Death && facts[j].Subject == f.Subject)
-                                {
-                                    joinedDeath = j;
-                                    break;
-                                }
-                            if (joinedDeath > i)
                             {
-                                text = Outcome(f.Text, "-" + loss + " HP, died", width);
+                                if (facts[j].Subject != f.Subject) continue;
+                                if (facts[j].Kind == CombatChange.Damage) break;
+                                if (facts[j].Kind != CombatChange.Death) continue;
+                                death = j;
+                                break;
+                            }
+                            if (death >= 0 && (joinedDeaths ??= new HashSet<int>()).Add(death))
+                            {
+                                text = Outcome(successive ? f.Text : f.Subject, "-" + loss + " HP, died", width);
                                 rank = 0;
                                 break;
                             }
@@ -544,7 +548,7 @@ namespace CavesOfOoo.Rendering
                         if ((losses == 1 || successive) && text.Length + delta.Length <= width) text += delta;
                         rank = f.Subject == "You" ? 0 : 1; break;
                     case CombatChange.Death:
-                        if (i == joinedDeath) continue;
+                        if (joinedDeaths?.Contains(i) == true) continue;
                         text = Outcome(f.Subject, "died", width); rank = 0; break;
                     case CombatChange.Spent:
                         if (multiCast)
