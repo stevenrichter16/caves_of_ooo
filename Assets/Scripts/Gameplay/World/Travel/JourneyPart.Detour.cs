@@ -22,6 +22,8 @@ namespace CavesOfOoo.Core
 
     public sealed partial class JourneyPart
     {
+        internal const int ReconnectSpan = 6, ReconnectAllowance = 4;
+
         int NextStop => completed < visits.Length ? visits[completed] : steps.Length-1;
 
         IWalkAuthority Authority()
@@ -99,7 +101,7 @@ namespace CavesOfOoo.Core
             // Reconnect only within this town/chunk, on the same side of the
             // agreed crossing. Never shortcut an occurrence of a required stop.
             int join = Cursor;
-            while (join < stop && join < Cursor + 6 && steps[join+1].ZoneID == Current.ZoneID) join++;
+            while (join < stop && join < Cursor + ReconnectSpan && steps[join+1].ZoneID == Current.ZoneID) join++;
             if (join > Cursor + 1)
             {
                 // A bystander does not close a road. Consider only a short,
@@ -114,7 +116,7 @@ namespace CavesOfOoo.Core
                         && TravelPassage.Individual(actor, b, a, zone)
                         && rules?.MayTraverse?.Invoke(b,a) != false
                 } : rules;
-                var reconnect = PlanSection(world, join, local, null, 4);
+                var reconnect = PlanSection(world, join, local, null, ReconnectAllowance);
                 if (reconnect != null && Adopt(reconnect, join, permit, WalkResponse.Reconnect)) return;
             }
             if (pedestrian) return;

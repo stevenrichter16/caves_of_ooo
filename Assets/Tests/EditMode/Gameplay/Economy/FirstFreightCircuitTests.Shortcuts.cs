@@ -1,5 +1,6 @@
 using System.Linq;
 using CavesOfOoo.Core;
+using CavesOfOoo.Core.Inventory;
 using NUnit.Framework;
 
 namespace CavesOfOoo.Tests
@@ -31,6 +32,49 @@ namespace CavesOfOoo.Tests
             }
             Assert.Fail("No parallel lane");
             shortOnly = default; return null;
+        }
+
+        [Test]
+        public void PostedNoticeAllowsOnlyAuthorizedLocalBypassAndStillRequiresAnOpenLaneAtDeparture()
+        {
+            LongWay(out var blocked);
+            var road = new EstablishedRoad("old",64,WalkPlan.PolicyVersion,outward,outward.Reverse().ToArray());
+            var line = new TradeServicePart { RoadID = "old", ServiceID = "posted", Home = home,
+                Away = away, Worker = worker, Use = Lighting, NextTick = WorldClock.DayLengthTicks, ReturnWeight = 1 };
+            TurnManager.World.AddPart(line);
+            var q = ShopSupplyPart.Find(away,Lighting).Request(Trip,home,worker,2,line.NextTick);
+            Assert.NotNull(q);
+            var zone = map.CachedZones[blocked.ZoneID];
+            var page = scope.Factory.CreateEntity("GantryManifestCopy");
+            var wall = scope.Factory.CreateEntity("Wall");
+            wall.ID = "concern:fortification";
+            Assert.True(zone.AddEntity(wall,blocked.X,blocked.Y));
+            line.AllowDiversion = true;
+            Assert.Null(line.SelectCircuit(q,map,road), "A wall is not a posted notice");
+            zone.RemoveEntity(wall);
+            page.ID = "concern:gantry.manifest:read";
+            Assert.True(zone.AddEntity(page,blocked.X,blocked.Y));
+            line.AllowDiversion = false;
+            Assert.Null(line.SelectCircuit(q,map,road), "The operator must permit diversion");
+            line.AllowDiversion = true;
+            var trip = line.SelectCircuit(q,map,road);
+            Assert.NotNull(trip);
+            Assert.False(trip.There.Contains(blocked));
+            CollectionAssert.AreEqual(outward.Where(p => p.ZoneID != blocked.ZoneID),
+                trip.There.Where(p => p.ZoneID != blocked.ZoneID));
+            Assert.AreEqual(outward.First(),trip.There.First());
+            Assert.AreEqual(outward.Last(),trip.There.Last());
+            Assert.LessOrEqual(trip.There.Count,outward.Length+4);
+            CollectionAssert.AreEqual(outward,road.Outward);
+            CollectionAssert.Contains(zone.GetCell(blocked.X,blocked.Y).Objects,page);
+            var bypass = trip.There.First(p => !outward.Contains(p));
+            Assert.True(zone.AddEntity(wall,bypass.X,bypass.Y));
+            var tx = new InventoryTransaction();
+            Assert.False(trip.TryBook(map,schedule,tx));
+            tx.Rollback();
+            Assert.AreEqual(1,CommercialStock.Read(home,"LampOil").Available);
+            Assert.IsEmpty(schedule.Workers);
+            Assert.IsNull(away.GetPart<WorkEscrowPart>());
         }
 
         [TestCase(true)]
