@@ -52,8 +52,18 @@ namespace CavesOfOoo.Tests
                 cursor.SetZone(zone);
                 var state = new WorldCursorState();
                 state.Activate(WorldCursorMode.LobTarget, zone, 14, 10, 10, 10, 6);
-                int SprayCount() => go.GetComponentsInChildren<LineRenderer>().Count(line =>
-                    line.enabled && line.name.StartsWith("ThrowArea") && line.startColor == QudColorParser.BrightCyan);
+                int SprayCount()
+                {
+                    var spray = go.GetComponentsInChildren<LineRenderer>()
+                        .Where(line => line.enabled && line.name.StartsWith("ThrowArea")).ToArray();
+                    // Unity stores the gradient keys at byte precision.
+                    foreach (var line in spray)
+                    {
+                        Assert.AreEqual((Color32)QudColorParser.BrightCyan, (Color32)line.startColor);
+                        Assert.AreEqual((Color32)QudColorParser.BrightCyan, (Color32)line.endColor);
+                    }
+                    return spray.Length;
+                }
 
                 cursor.SetCursor(state, actor);
                 Assert.AreEqual(new Vector2Int(14, 10), cursor.LandingCell);
