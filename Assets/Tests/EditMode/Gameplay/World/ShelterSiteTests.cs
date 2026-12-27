@@ -30,6 +30,17 @@ namespace CavesOfOoo.Tests
             ui.EntityFactory = Factory;
         }
 
+        [TestCase("TrailHutPlan", "4 by 4")]
+        [TestCase("WorkroomPlan", "5 by 5")]
+        public void TheNarrowPackSummaryKeepsBothDiagramsInFullDetails(string blueprint, string size)
+        {
+            var plan = Carry(blueprint);
+            var section = ExamineDocumentBuilder.BuildInventory(plan, Actor).Sections.Single(s => s.Heading == UseGuides.Heading);
+            Assert.That(section.OverviewText, Does.Contain(size).And.Contain("Try plan here")
+                .And.Contain("back row").And.Not.Contain("#").And.Not.Contain("Door east"));
+            Assert.That(section.Text, Does.Contain("Door north").And.Contain("Door east").And.Contain("# wall"));
+        }
+
         [TearDown] public void EndSite()
         {
             if (ui != null) { ui.Close(); UnityEngine.Object.DestroyImmediate(ui.gameObject); }

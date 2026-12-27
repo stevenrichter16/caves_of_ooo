@@ -168,6 +168,9 @@ namespace CavesOfOoo.Core
         {
             var layout = Layout;
             if (layout == null) return;
+            // The pack column is too narrow for the two side-by-side floor plans.
+            guide.CompactHow = $"{Dimensions} layout.\nChoose Try plan here to check your site.\n"
+                + "Place each part with C. Start with the back row and leave a way in.";
             // Keep both complete footprints on the first page, before the instructions.
             string fitting = layout == Workroom ? "W bench" : "A awning";
             guide.How.Add($"# wall   D door   B box   {fitting}   o floor");

@@ -14,6 +14,8 @@ namespace CavesOfOoo.Core
     {
         /// <summary>Plain imperative sentences, in the order a player would do them: "Press C beside a steam vent and choose scrape."</summary>
         public readonly List<string> How = new List<string>();
+        /// <summary>Short directions for a narrow overview when the How block is a wide diagram.</summary>
+        internal string CompactHow { get; set; }
         /// <summary>Independent operations that each need their own line in the overview.</summary>
         public readonly List<string> Choices = new List<string>();
         /// <summary>What must be true or carried, each a short phrase joined with semicolons: "a steam vent or ash bed within one step".</summary>
@@ -157,8 +159,11 @@ namespace CavesOfOoo.Core
             if (!CollectOverview(owner, zone, cell, viewer, lines, out var guide, out var readiness)) return false;
             // The section's heading already says "How to use", so its first line does not repeat the label.
             if (lines.Count > 0 && lines[0].StartsWith(HowLabel, StringComparison.Ordinal)) lines[0] = lines[0].Substring(HowLabel.Length);
+            string full = string.Join("\n", lines);
             var overview = !includeReadinessInOverview && readiness != null ? lines.GetRange(0, lines.Count - 1) : lines;
-            sections.Add(new AnnouncementSection(Heading, string.Join("\n", lines),
+            if (guide.How.Count > 0 && !string.IsNullOrWhiteSpace(guide.CompactHow))
+                overview[0] = guide.CompactHow;
+            sections.Add(new AnnouncementSection(Heading, full,
                 AnnouncementTone.Normal, string.Join("\n", overview)));
             if (guide.Notes.Count > 0)
                 sections.Add(new AnnouncementSection(NotesHeading, string.Join("\n", guide.Notes), detailsOnly: true));

@@ -121,7 +121,8 @@ namespace CavesOfOoo.Rendering
 
         public static Tile GetTile(char c)
         {
-            c = Cp437.Map(c);
+            // Trade receipts use a multiplication sign between a quantity and the item.
+            c = c == '×' ? 'x' : Cp437.Map(c);
             bool primitive = c >= 128 && System.Array.IndexOf(PrimitiveCharacters, c) >= 0;
             if (!primitive && (c < 32 || c > 126)) c = '?';
             if (atlas == null || primitives == null || tiles == null || tiles['?'] == null || tiles['?'].sprite == null) Build();
