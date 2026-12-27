@@ -62,7 +62,7 @@ namespace CavesOfOoo.Rendering
 
         private static string RouteJournalTitle(RecordedRoute draft) => draft == null ? "Route journal"
             : draft.Truncated ? "Route journal · Recording limit reached"
-            : "Route journal · Recording · " + RouteLength(draft);
+            : "Route journal · Recording · " + MeasureWalk(draft).Length;
 
         private void OpenSavedRoute(RecordedRoute route)
         {
@@ -165,28 +165,39 @@ namespace CavesOfOoo.Rendering
             ExitCenteredPopupOverlayViewToGameplay();
         }
 
-        private static string RouteLength(RecordedRoute route)
+        private static (string Length, bool Gap, int Crossings) MeasureWalk(RecordedRoute route)
         {
-            int steps = 0;
+            int steps = 0, crossings = 0;
             bool gap = false;
             foreach (var point in route.Points)
             {
+                if (point.Kind == RouteFootfallKind.Crossing) crossings++;
                 if (point.Kind == RouteFootfallKind.Gap) gap = true;
                 else if (point.Kind is RouteFootfallKind.Walk or RouteFootfallKind.Crossing) steps++;
             }
-            return (steps == 1 ? "1 step" : steps + " steps") + (gap ? " · Gap in walk" : "");
+            return ((steps == 1 ? "1 step" : steps + " steps") + (gap ? " · Gap in walk" : ""), gap, crossings);
         }
 
         private static string DescribeRoute(RecordedRoute route)
         {
             var points = route.Points;
             var text = new StringBuilder(string.IsNullOrEmpty(route.Name) ? "Recorded walk" : route.Name);
-            text.Append("\n\n").AppendLine(RouteLength(route));
+            var walk = MeasureWalk(route);
+            text.Append("\n\n").AppendLine(walk.Length);
             if (route.Truncated) text.AppendLine("Recording stopped when the journal reached its step limit.");
-            if (points.Exists(p => p.Kind == RouteFootfallKind.Gap))
+            if (walk.Gap)
                 text.AppendLine("Porters need a continuous walk. You can still keep this record.");
             else if (!route.Truncated)
-                text.AppendLine("A porter still needs a suitable path for their load.");
+            {
+                // A personal record may cover any number of areas. Local jobs use
+                // a single area and the inter-area delivery supports one crossing.
+                text.AppendLine(walk.Crossings switch
+                {
+                    0 => "Porters need a matching job. For a box pickup, start beside the box.",
+                    1 => "Local porters stay in one area. A crossing needs a matching delivery job.",
+                    _ => "Travel notes only. No porter job covers multiple crossings."
+                });
+            }
             text.Append("Start at ").AppendLine(RoutePointText(points[0]));
             int steps = 0;
             for (int i = 0; i < points.Count; i++)
@@ -203,8 +214,8 @@ namespace CavesOfOoo.Rendering
                         text.AppendLine("\nGap via world map");
                         point = points[++i];
                     }
-                    else text.AppendLine(point.Kind == RouteFootfallKind.Crossing ? "\nCrossing" : "\nGap in walk");
-                    text.Append(RoutePointText(from)).Append(" → ").AppendLine(RoutePointText(point));
+                    else text.AppendLine(point.Kind == RouteFootfallKind.Crossing ? $"\nCrossing at step {steps}" : "\nGap in walk");
+                    text.AppendLine(RoutePointText(from)).Append("→ ").AppendLine(RoutePointText(point));
                 }
                 if (point.Required)
                 {
