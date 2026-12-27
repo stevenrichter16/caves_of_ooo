@@ -100,27 +100,40 @@ namespace CavesOfOoo.Core
                 ? string.Join(" ", PlaceDemandPart.PointerLines(zone, viewer?.SpatialZone == zone ? viewer : ParentEntity, SiteId, includeSupplyLead: true)) : "";
             var lines = new List<string>
             {
-                site.Stage == RepairStage.Fouled ? data.Broken + (buyer == "" ? "" : " " + buyer)
-                    : "Patched for now" + (left == "" ? "." : " for " + left + "."),
-                "", "Lasting repair"
+                site.Stage == RepairStage.Fouled ? data.Broken
+                    : "Patched for now" + (left == "" ? "." : " for " + left + ".")
             };
             if (ConcernConversation.WorkAtSite(data, ParentEntity, viewer) is string work)
-                lines.Insert(1, work);
-            AddRepairRequirements(lines, data.Lasting, viewer);
-            if (data.HasPatch && site.Stage == RepairStage.Fouled)
+                lines.Add(work);
+
+            bool patch = data.HasPatch && site.Stage == RepairStage.Fouled;
+            bool bothByHand = patch && string.IsNullOrEmpty(data.Lasting.Tool) && string.IsNullOrEmpty(data.Patch.Tool);
+            lines.Add("");
+            lines.Add("Lasting repair");
+            AddRepairRequirements(lines, data.Lasting, viewer, bothByHand);
+            if (patch)
             {
                 lines.Add("");
                 lines.Add("Temporary patch (" + Duration(data.Patch.RelapseTurns) + ")");
-                AddRepairRequirements(lines, data.Patch, viewer);
+                AddRepairRequirements(lines, data.Patch, viewer, bothByHand);
+                if (bothByHand) lines.Add("Neither repair needs tools.");
+            }
+            // A buyer for spare goods belongs below both repairs so the sale
+            // reads as a separate opportunity.
+            if (buyer.Length != 0)
+            {
+                lines.Add("");
+                lines.Add(buyer);
             }
             return string.Join("\n", lines);
         }
 
-        private static void AddRepairRequirements(List<string> lines, PlaceSiteFixData fix, Entity viewer)
+        private static void AddRepairRequirements(List<string> lines, PlaceSiteFixData fix, Entity viewer, bool bothByHand)
         {
             foreach (var material in fix.Materials)
                 lines.Add("- " + PlaceSiteRepairs.MaterialRequirement(material) + " (used)"
                     + (viewer == null ? "" : " · have " + PlaceSiteRepairs.CarriedAmount(viewer, material)));
+            if (bothByHand) return;
             lines.Add("Tools and machines");
             lines.Add(string.IsNullOrEmpty(fix.Tool) ? "None required." : "- " + PlaceSiteRepairs.NameOf(fix.Tool) + " (kept)"
                 + (viewer == null ? "" : PlaceSiteRepairs.HasTool(viewer, fix) ? " · in pack" : " · missing"));

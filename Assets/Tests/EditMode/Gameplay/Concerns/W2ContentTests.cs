@@ -440,6 +440,9 @@ namespace CavesOfOoo.Tests
             var bill = RepairExamine.Section(scales, player, home).Text;
             StringAssert.Contains("salt-master", bill);
             StringAssert.Contains("2 iron spikes (used) · have 0", bill);
+            Assert.That(bill, Does.Contain("Neither repair needs tools.").And.Not.Contain("Tools and machines"));
+            int patchLine = bill.IndexOf("Temporary patch (18 hours)", System.StringComparison.Ordinal);
+            Assert.Greater(patchLine, bill.IndexOf("salt-master", System.StringComparison.Ordinal));
             Assert.That(RepairExamine.Section(scales, null, home).Text, Does.Not.Contain("· have "));
 
             StringAssert.Contains("the pan scales", WorldInteractionSystem.ObservationSentence(scales, true));
@@ -447,6 +450,8 @@ namespace CavesOfOoo.Tests
             {
                 StringAssert.Contains(buy, Menu());
                 StringAssert.Contains(buy, bill);
+                Assert.Greater(bill.IndexOf(buy, System.StringComparison.Ordinal), patchLine,
+                    "Distinguish the buying lead from the explanation of the damage.");
             }
             var doc = ExamineDocumentBuilder.BuildWorld(scales, home, at, player);
             var how = doc.Sections.Single(s => s.Heading == "How to use").Text;
