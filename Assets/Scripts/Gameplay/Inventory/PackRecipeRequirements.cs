@@ -374,7 +374,7 @@ namespace CavesOfOoo.Core
         private void ReadTinker(string id, GearPlan plan)
         {
             if (!TinkerRecipeRegistry.TryGetRecipe(id, out var recipe)) return;
-            if (GearMaking.WorkText(plan?.Work ?? recipe.Work) is string work) Tools.Add(work);
+            if (GearMaking.WorkText(recipe, plan) is string work) Tools.Add(work);
             if (!GearMaking.IsBuild(recipe))
             {
                 if (_probe != null) _matches |= GearMaking.Fits(recipe, _probe, out _, out _);

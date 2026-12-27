@@ -207,6 +207,7 @@ namespace CavesOfOoo.Core
                 if (nearby != null || barrier == null) guide.How.Add(nearby ?? "Press C toward a tree or hollow log and choose Chop for timber.");
                 (nearby == null ? guide.Choices : guide.Notes).Add("Cut living or dead trees, hollow logs or a dry, exposed fallen branch. "
                     + "Pallets, fallen frames and field work rigs also yield timber.");
+                guide.Notes.Add("In your pack, shape plain timber or take gear apart for timber.");
                 guide.Limits.Add("One action. The hatchet can stay in your pack.");
                 if (!FlexibleStock)
                 {
@@ -365,6 +366,19 @@ namespace CavesOfOoo.Core
                 ? new MaterialCuttingWorkReceipt(actor, source, tool, zone, woodStock) : null;
         static bool OwnedOptional<T>(Entity item) where T:Part
         {var parts=item.Parts.OfType<T>().ToArray();return parts.Length<=1 && parts.All(p=>p.ParentEntity==item);}
+        // A fine cutter can still shape stock. A wood axe can hew a single
+        // material or reclaim timber, but can't cut the other ingredients.
+        internal static MaterialCuttingWorkReceipt ForGear(Entity actor, Entity source, Zone zone, bool timber)
+            => Resolve(actor, source, zone) ?? (timber ? Resolve(actor, source, zone, woodStock: true) : null);
+
+        internal static string GearHint(bool timber, Entity actor = null, Zone zone = null)
+        {
+            if (!timber) return "Carry a knife or another cutting tool.";
+            if (actor?.GetPart<InventoryPart>()?.Objects.Any(tool => CanSeparateWoodTool(actor, tool, zone)) == true)
+                return SeparateWoodTool;
+            return "Carry a knife, hatchet or assembled wood axe.";
+        }
+
         internal static MaterialCuttingWorkReceipt Resolve(Entity actor,Entity source,Zone zone,bool woodStock=false)
         {
             var pack=actor?.GetPart<InventoryPart>();if(pack==null)return null;

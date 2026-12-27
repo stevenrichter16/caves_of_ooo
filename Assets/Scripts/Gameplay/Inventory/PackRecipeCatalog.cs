@@ -129,7 +129,7 @@ namespace CavesOfOoo.Core
             string requirements = "Uses " + GearMaking.MaterialText(factory, recipe.Needs) + "." + GearPlan.Alternatives(factory, recipe) + (recipe.Work switch
             {
                 GearMaking.Forge => " Work beside a working forge.",
-                GearMaking.Cutting => " Carry a knife or another cutting tool.",
+                GearMaking.Cutting => " " + MaterialCuttingWorkReceipt.GearHint(GearMaking.TimberOnly(recipe)),
                 GearMaking.Fire => " Work beside a lit fire.",
                 _ => ""
             });

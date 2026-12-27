@@ -61,6 +61,38 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(1, PackCount("Dagger"), "The cutter is kept.");
         }
 
+        [TestCase("Cudgel")]
+        [TestCase("Buckler")]
+        public void APlayerCanRecoverWoodWithTheSameToolThatCutsTimber(string gear)
+        {
+            foreach (var tool in Pack.Objects.Where(e => e.HasPart<CuttingToolPart>()).ToArray()) Pack.RemoveObject(tool);
+            var item = Carry(gear);
+            int before = PackCount("SalvagedTimber");
+            Carry("GlassblownStiletto");
+            StringAssert.Contains("hatchet", Row(item).DisabledReason);
+            var axe = Carry("Hatchet");
+            Assert.False(Row(item).IsDisabled);
+            StringAssert.Contains("hatchet", GearDismantling.Summary(item));
+            Assert.True(Act(item, Command));
+            Assert.AreEqual(before + 2, PackCount("SalvagedTimber"));
+            Assert.Zero(PackCount(gear));
+            CollectionAssert.Contains(Pack.Objects, axe);
+        }
+
+        [TestCase("LeatherBoots")]
+        [TestCase("Cloak")]
+        [TestCase("Dagger")]
+        [TestCase("GlassblownStiletto")]
+        public void AWoodcuttingToolDoesNotReplaceAllWorkplaces(string gear)
+        {
+            foreach (var tool in Pack.Objects.Where(e => e.HasPart<CuttingToolPart>()).ToArray()) Pack.RemoveObject(tool);
+            Carry("Hatchet");
+            var item = Carry(gear);
+            Assert.True(Row(item).IsDisabled);
+            Assert.False(Act(item, Command));
+            CollectionAssert.Contains(Pack.Objects, item);
+        }
+
         [Test] public void GearThatIsNotYoursToSpendIsLeftWhole()
         {
             Forge();

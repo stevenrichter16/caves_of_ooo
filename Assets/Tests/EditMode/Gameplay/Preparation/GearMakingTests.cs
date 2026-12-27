@@ -33,6 +33,40 @@ namespace CavesOfOoo.Tests
                 }
             }
         }
+        [TestCase("OakHaftComponent", true)]
+        [TestCase("Cudgel", true)]
+        [TestCase("Buckler", false)]
+        [TestCase("WillowHaftComponent", false)]
+        public void AHatchetCanShapeOnlyAllTimberRecipes(string product, bool woodOnly)
+        {
+            foreach (var tool in Pack.Objects.Where(e => e.HasPart<CuttingToolPart>()).ToArray()) Pack.RemoveObject(tool);
+            var recipe = Making(product);
+            Supply(recipe);
+            var timber = Main(recipe);
+            var axe = Carry("Hatchet");
+            var row = Row(timber, recipe);
+            Assert.AreEqual(!woodOnly, row.IsDisabled);
+            var reference = PackRecipeCatalog.Build(Factory).Actions.Single(a => a.RecipeId == "tinker:" + recipe.ID);
+            Assert.AreEqual(woodOnly, reference.RecipeInstructions.Contains("hatchet"));
+            int stock = PackCount("SalvagedTimber"), made = PackCount(product);
+            if (!woodOnly)
+            {
+                Assert.False(Act(timber, "MakeGear|" + recipe.ID));
+                Assert.AreEqual(stock, PackCount("SalvagedTimber"));
+                return;
+            }
+
+            string command = row.Command;
+            Pack.RemoveObject(axe);
+            Assert.False(Act(timber, command));
+            Assert.AreEqual(stock, PackCount("SalvagedTimber"));
+            Assert.True(Pack.AddObject(axe));
+            Assert.True(Act(timber, command));
+            Assert.AreEqual(stock - recipe.Needs[0].Count, PackCount("SalvagedTimber"));
+            Assert.AreEqual(made + 1, PackCount(product));
+            CollectionAssert.Contains(Pack.Objects, axe);
+        }
+
         void Workplace() { Forge(); Place("Campfire", 9, 11); Tool(); }
         Entity knife;
         void Tool() { knife = Carry("ShortSword"); knife.Tags["NoTrade"] = ""; }

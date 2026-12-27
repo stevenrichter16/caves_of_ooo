@@ -23,6 +23,7 @@ namespace CavesOfOoo.Core
         internal readonly struct Yield
         {
             internal readonly string Output; internal readonly int Count; internal readonly bool Metal;
+            internal bool Timber => !Metal && Output == "SalvagedTimber";
             internal Yield(string output, int count, bool metal) { Output = output; Count = count; Metal = metal; }
         }
 
@@ -120,7 +121,8 @@ namespace CavesOfOoo.Core
                 return WeaponSalvagePart.RecoverySummary(item) ?? unavailable;
             var factory = ForgePart.Factory;
             return TryYield(item, factory, out var yield)
-                ? "Can be taken apart for " + Describe(factory, yield) + (yield.Metal ? ", beside a working forge." : ", with a cutting tool.")
+                ? "Can be taken apart for " + Describe(factory, yield) + (yield.Metal ? ", beside a working forge."
+                    : yield.Timber ? ", with a knife, hatchet or assembled wood axe." : ", with a cutting tool.")
                 : unavailable;
         }
 
@@ -132,9 +134,9 @@ namespace CavesOfOoo.Core
                 || actions.Actions.Any(action => action.RecipeCategory == PackRecipeCategory.Reclamation)) return;
             string result = Describe(factory, yield), label = "take apart for " + result;
             const string purpose = "Recover some of the material. The item and anything added to it are lost.";
-            if (yield.Metal ? !ForgePart.IsNearForge(actor, zone) : MaterialCuttingWorkReceipt.Resolve(actor, item, zone) == null)
+            if (yield.Metal ? !ForgePart.IsNearForge(actor, zone) : MaterialCuttingWorkReceipt.ForGear(actor, item, zone, yield.Timber) == null)
                 actions.AddDisabled(Command, label, yield.Metal ? "forge-required" : "cutter-required",
-                    yield.Metal ? "Stand beside a working forge to work the metal down." : "Carry a knife or another cutting tool.", '\0', 4)
+                    yield.Metal ? "Stand beside a working forge to work the metal down." : MaterialCuttingWorkReceipt.GearHint(yield.Timber, actor, zone), '\0', 4)
                     .AsRecipe(PackRecipeCategory.Reclamation, result, purpose: purpose);
             else
                 actions.AddActionWithHint(Command, label, Command, "One action. The item is lost, with anything added to it.",
@@ -147,7 +149,7 @@ namespace CavesOfOoo.Core
             if (!Offered(actor, item, zone) || !TryYield(item, factory, out var yield))
                 return PreparationActions.Reject(actor, item, command, "not_dismantlable");
             if (yield.Metal ? !ForgePart.IsNearForge(actor, zone) || !ForgeWorkReceipt.Begin(actor, zone, tx, command)
-                : MaterialCuttingWorkReceipt.Resolve(actor, item, zone)?.Begin(tx, command) != true)
+                : MaterialCuttingWorkReceipt.ForGear(actor, item, zone, yield.Timber)?.Begin(tx, command) != true)
                 return PreparationActions.Reject(actor, item, command, yield.Metal ? "forge" : "cutter");
             string name = item.GetDisplayName(), result = Describe(factory, yield);
             return PreparationActions.Transform(actor, item, zone, factory, tx, command, 1,

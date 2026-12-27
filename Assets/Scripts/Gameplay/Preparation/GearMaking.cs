@@ -75,17 +75,27 @@ namespace CavesOfOoo.Core
             return true;
         }
 
-        static string WorkRefusal(Entity actor, Entity item, Zone zone, string work) => work switch
+        internal static bool TimberOnly(TinkerRecipe recipe, GearPlan plan = null)
+        {
+            var needs = plan?.Needs ?? recipe.Needs;
+            return IsBuild(recipe) && (plan?.Work ?? recipe.Work) == Cutting
+                && needs.Count == 1 && needs[0].Blueprint == "SalvagedTimber";
+        }
+
+        static string WorkRefusal(Entity actor, Entity item, Zone zone, GearPlan plan) => plan.Work switch
         {
             Forge => ForgePart.IsNearForge(actor, zone) ? null : "Stand beside a working forge.",
-            Cutting => MaterialCuttingWorkReceipt.Resolve(actor, item, zone) != null ? null : "Carry a knife or another cutting tool.",
+            Cutting => MaterialCuttingWorkReceipt.ForGear(actor, item, zone, TimberOnly(plan.Recipe, plan)) != null
+                ? null : MaterialCuttingWorkReceipt.GearHint(TimberOnly(plan.Recipe, plan), actor, zone),
             Fire => CookingService.StationsBeside(actor, zone).Count > 0 ? null : "Stand beside a lit fire.",
             _ => null
         };
 
-        internal static string WorkText(string work) => work switch
+        internal static string WorkText(TinkerRecipe recipe, GearPlan plan) => (plan?.Work ?? recipe.Work) switch
         {
-            Forge => "Working forge nearby", Cutting => "Cutting tool", Fire => "Lit fire nearby", _ => null
+            Forge => "Working forge nearby",
+            Cutting => TimberOnly(recipe, plan) ? "Knife, hatchet or wood axe" : "Cutting tool",
+            Fire => "Lit fire nearby", _ => null
         };
 
         internal static string MaterialText(EntityFactory factory, IReadOnlyList<(string Blueprint, int Count)> needs) => string.Join(", ",
@@ -137,7 +147,7 @@ namespace CavesOfOoo.Core
         static void AddRow(Entity actor, Entity item, Zone zone, EntityFactory factory, GearPlan plan, InventoryActionList actions)
         {
             var recipe = plan.Recipe; bool build = IsBuild(recipe);
-            string title = Title(factory, recipe), cost = MaterialText(factory, plan.Needs), refusal = WorkRefusal(actor, item, zone, plan.Work);
+            string title = Title(factory, recipe), cost = MaterialText(factory, plan.Needs), refusal = WorkRefusal(actor, item, zone, plan);
             string display = (build ? "make " + plan.Label : "work in " + title).ToLowerInvariant() + ": " + cost;
             string choice = plan.Plain ? "" : "|" + plan.Swap?.Use + "|" + plan.Binding;
             string name = (build ? "MakeGear:" : "ImproveGear:") + recipe.ID + choice;
@@ -203,9 +213,9 @@ namespace CavesOfOoo.Core
             if (build ? plan.Needs[0].Blueprint != item.BlueprintName || !Usable(actor, item)
                 : !LooseStock.IsFree(item) || !Fits(recipe, item, out modification, out _)) return Reject("wrong_item");
             if (!HasAll(actor, plan)) return Reject("not_enough_material");
-            if (WorkRefusal(actor, item, zone, plan.Work) != null
+            if (WorkRefusal(actor, item, zone, plan) != null
                 || plan.Work == Forge && !ForgeWorkReceipt.Begin(actor, zone, tx, command)
-                || plan.Work == Cutting && MaterialCuttingWorkReceipt.Resolve(actor, item, zone)?.Begin(tx, command) != true)
+                || plan.Work == Cutting && MaterialCuttingWorkReceipt.ForGear(actor, item, zone, TimberOnly(recipe, plan))?.Begin(tx, command) != true)
                 return Reject("work_unavailable");
             if (!PreparationActions.Begin(actor, item, zone, tx, command)) return false;
 

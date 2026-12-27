@@ -175,6 +175,32 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(2, Pack.Objects.Single(e => e.BlueprintName == "Dagger").GetPart<StackerPart>().StackCount);
         }
 
+        [Test]
+        public void AnAssembledWoodAxeCanAlsoRecoverStockWithoutLosingItsParts()
+        {
+            var axe = FieldAxe();
+            var club = Carry("Cudgel");
+            int before = PackCount("SalvagedTimber");
+            Assert.False(Actions(club).Single(a => a.Name == "DismantleGear").IsDisabled);
+            Assert.True(InventorySystem.PerformAction(Actor, club, "DismantleGear", Zone));
+            Assert.AreEqual(before + 2, PackCount("SalvagedTimber"));
+            Assert.True(axe.GetPart<WeaponAssemblyPart>().IsWoodAxe);
+        }
+
+        [Test]
+        public void AStackCannotBeUsedToDismantleUntilSeparated()
+        {
+            var pair = Stock("Hatchet", 2);
+            var club = Carry("Cudgel");
+            var row = Actions(club).Single(a => a.Name == "DismantleGear");
+            Assert.True(row.IsDisabled);
+            StringAssert.Contains("Separate one", row.DisabledReason);
+            StringAssert.Contains("timber", Guide(pair));
+            Assert.AreEqual(2, pair.GetPart<StackerPart>().StackCount);
+            Assert.False(InventorySystem.PerformAction(Actor, club, "DismantleGear", Zone));
+            Assert.AreEqual(1, PackCount("Cudgel"));
+        }
+
         [TestCase(2)] [TestCase(3)]
         public void ExistingHatchetBundleExplainsSeparationWithoutCuttingOrSpending(int count)
         {
