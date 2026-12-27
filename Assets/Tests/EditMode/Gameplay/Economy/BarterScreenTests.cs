@@ -984,6 +984,26 @@ namespace CavesOfOoo.Tests
             Assert.That(ScreenText(ui), Does.Not.Match(@"(?i)\bShort\s+\d"));
         }
 
+        [Test] public void SaltAlreadyMarkedIsDifferentFromAnEmptyPack()
+        {
+            var (_, player, trader, ui) = Screen(Deep);
+            var salt = Give(player, "PaleSalt");
+            var sword = Give(trader, "LongSword");
+            ui.Open(trader);
+            Assert.True(ui.Deal.SetTake(sword, 1));
+            ui.DealKey(KeyCode.S);
+            Assert.AreEqual(1, ui.Deal.Giving(salt));
+            Assert.Less(ui.Deal.Balance, 0);
+            Assert.That(ui.StatusMessage, Does.Contain("already"));
+            Assert.That(ui.DealSummary(out _), Does.Contain("ask for less"));
+            ui.DealKey(KeyCode.S);
+            Assert.That(ui.StatusMessage, Does.Contain("already"));
+            Assert.AreEqual(1, ui.Deal.Giving(salt));
+            Assert.AreEqual(1, ui.Deal.Taking(sword));
+            Assert.True(player.GetPart<InventoryPart>().Contains(salt));
+            Assert.True(trader.GetPart<InventoryPart>().Contains(sword));
+        }
+
         [Test] public void TheSaltKeySaysSoWhenThereIsNoSalt()
         {
             var (_, _, trader, ui) = Screen(Deep);

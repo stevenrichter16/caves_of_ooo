@@ -354,8 +354,9 @@ namespace CavesOfOoo.Core
                 {
                     int now = CountIn(side, salt), next = now + delta;
                     if (next < 0 || next > Units(salt)) break;
-                    Set(side, salt, next, holder, side == gives ? "Sell" : "Buy");
-                    if (keepAcceptable && Balance < 0) { Set(side, salt, now, holder, side == gives ? "Sell" : "Buy"); break; }
+                    // A reserved or otherwise ineligible stack cannot make progress.
+                    // Leave it alone and try the next stack instead.
+                    if (!Set(side, salt, next, holder, side == gives ? "Sell" : "Buy", keepAcceptable)) break;
                     moved++;
                 }
             }
@@ -371,7 +372,7 @@ namespace CavesOfOoo.Core
             return salt;
         }
 
-        bool Set(List<Line> side, Entity item, int count, Entity holder, string direction)
+        bool Set(List<Line> side, Entity item, int count, Entity holder, string direction, bool keepAcceptable = false)
         {
             if (item == null || Tender == TenderKind.None) return false;
             var inv = holder?.GetPart<InventoryPart>();
@@ -379,11 +380,20 @@ namespace CavesOfOoo.Core
             if (!TradeSystem.CanBeTraded(item, Player, Trader, direction)) return false;
             count = Math.Max(0, Math.Min(count, Units(item)));
             int index = side.FindIndex(l => ReferenceEquals(l.Item, item));
-            int before = index < 0 ? 0 : side[index].Count;
-            if (before == count) return false;
+            Line before = index < 0 ? default : side[index];
+            if (before.Count == count) return false;
             if (count == 0) side.RemoveAt(index);
             else if (index < 0) side.Add(new Line(item, count));
             else side[index] = new Line(item, count);
+            if (keepAcceptable && Balance < 0)
+            {
+                // Discard this trial quote before publishing the offer. Restoring the
+                // previous line in place must not depend on another trade permission.
+                if (index < 0) side.RemoveAt(side.Count - 1);
+                else if (count == 0) side.Insert(index, before);
+                else side[index] = before;
+                return false;
+            }
             MerchantStockService.TrackOffer(this);
             return true;
         }
@@ -448,7 +458,7 @@ namespace CavesOfOoo.Core
             {
                 case "no_shop": return "Nothing here is for trade.";
                 case "empty": return "Put something in the deal first.";
-                case "short": return "Not enough in exchange. Add goods or salt.";
+                case "short": return "Not enough in exchange. Add another item or ask for less.";
                 case "cannot_afford": return "You can't afford the difference.";
                 case "trader_cannot_afford": return "The trader can't pay the difference.";
                 default: return "The deal fell through.";

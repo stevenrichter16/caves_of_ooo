@@ -411,6 +411,72 @@ namespace CavesOfOoo.Tests
             Assert.GreaterOrEqual(deal.Balance, 0);
         }
 
+        // Refuse only once so a regression cannot hang the test runner.
+        // Ordinary excluded cargo can refuse on every attempt.
+        sealed class SaltVeto : Part
+        {
+            public override string Name => "FirstSaltVeto";
+            public int Checks, RejectAt = 1;
+            public override bool HandleEvent(GameEvent e) =>
+                e.ID != "CanBeTraded" || ++Checks != RejectAt;
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SaltBalancingHonorsARefusalWithoutRetryingThatStack(bool merchantSide)
+        {
+            var (player, trader) = Market(Deep);
+            var salt = Give(merchantSide ? trader : player, "PaleSalt", 4);
+            var other = Give(merchantSide ? player : trader, "LongSword");
+            var deal = new BarterDeal(player, trader);
+            Assert.True(merchantSide ? deal.SetGive(other, 1) : deal.SetTake(other, 1));
+            int balance = deal.Balance;
+            Assert.That(merchantSide ? balance : -balance, Is.GreaterThan(0));
+            var veto = new SaltVeto();
+            salt.AddPart(veto);
+            Assert.AreEqual(0, deal.BalanceWithSalt());
+            Assert.AreEqual(1, veto.Checks);
+            Assert.Zero(deal.Giving(salt) + deal.Taking(salt));
+            Assert.AreEqual(balance, deal.Balance);
+            Assert.AreEqual(4, BarterDeal.Units(salt));
+        }
+
+        [Test] public void BalancingCanStillUseTheNextEligibleStack()
+        {
+            var (player, trader) = Market(Deep);
+            var reserved = Give(player, "Starapple");
+            reserved.SetTag(RegionalValue.SaltTag);
+            var veto = new SaltVeto();
+            reserved.AddPart(veto);
+            var salt = Give(player, "PaleSalt", 40);
+            var deal = new BarterDeal(player, trader);
+            Assert.True(deal.SetTake(Give(trader, "LongSword"), 1));
+            int moved = deal.BalanceWithSalt();
+            Assert.AreEqual(1, veto.Checks);
+            Assert.Zero(deal.Giving(reserved));
+            Assert.Greater(moved, 0);
+            Assert.AreEqual(moved, deal.Giving(salt));
+            Assert.GreaterOrEqual(deal.Balance, 0);
+        }
+
+        [Test] public void DecliningTooMuchChangeDoesNotNeedASecondTradePermission()
+        {
+            var (player, trader) = Market(Deep);
+            var salt = Give(player, "PaleSalt");
+            salt.GetPart<CommercePart>().Value = 100;
+            var deal = new BarterDeal(player, trader);
+            Assert.True(deal.SetGive(salt, 1));
+            Assert.True(deal.SetTake(Give(trader, "Starapple"), 1));
+            int before = deal.Balance;
+            Assert.Greater(before, 0);
+            var veto = new SaltVeto { RejectAt = 2 };
+            salt.AddPart(veto);
+            Assert.Zero(deal.BalanceWithSalt());
+            Assert.AreEqual(1, veto.Checks);
+            Assert.AreEqual(1, deal.Giving(salt));
+            Assert.AreEqual(before, deal.Balance);
+        }
+
         [Test] public void WithoutSaltBalancingChangesNothing()
         {
             var (player, trader) = Market(Deep);

@@ -331,7 +331,7 @@ namespace CavesOfOoo.Rendering
             TradeText(new Rect(24, 735, 1232, 26), _statusMessage, LRed, 18, FontStyle.Bold);
             string controls = _deal != null
                 ? (loan == null ? "[Enter / →] Add one     [←] Remove one     [A] All     " : "")
-                    + "[S] Add salt     " + (!_deal.IsEmpty ? "[O / X] Offer     " : "") + "[Tab] Switch side     [Esc] Close"
+                    + "[S] Balance with salt     " + (!_deal.IsEmpty ? "[O / X] Offer     " : "") + "[Tab] Switch side     [Esc] Close"
                 : (loan != null ? "" : _panel == 0 ? "[Enter] Buy     " : "[Enter] Sell     ")
                     + "[Tab] Switch side     [D] Compose deal     [Esc] Close";
             if (_tradePad)
@@ -339,7 +339,7 @@ namespace CavesOfOoo.Rendering
                 const string sides = "[Y] Switch side     [B] Close";
                 if (_deal != null)
                     controls = (loan == null ? "[A] Add one     [←] Remove one     [LT+A] All     " : "")
-                        + "[LT+X] Add salt     " + (!_deal.IsEmpty ? "[X] Offer     " : "") + sides;
+                        + "[LT+X] Balance with salt     " + (!_deal.IsEmpty ? "[X] Offer     " : "") + sides;
                 else
                     controls = (loan != null ? "" : _panel == 0 ? "[A] Buy     " : "[A] Sell     ")
                         + "[LT+Y] Compose deal     " + sides;

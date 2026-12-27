@@ -370,7 +370,17 @@ namespace CavesOfOoo.Rendering
                 case KeyCode.LeftArrow: case KeyCode.H: AdjustSelected(-1, false); break;
                 case KeyCode.A: AdjustSelected(0, true); break;
                 case KeyCode.S:
-                    if (_deal.BalanceWithSalt() == 0 && _deal.Balance < 0) _statusMessage = "There is no salt to balance with.";
+                    int moved = _deal.BalanceWithSalt();
+                    if (_deal.Balance < 0 && (_tender == TenderKind.Barter || moved == 0))
+                    {
+                        _statusMessage = "You have no salt available to add.";
+                        foreach (var line in _deal.Gives)
+                        {
+                            if (!line.Item.HasTag(RegionalValue.SaltTag)) continue;
+                            _statusMessage = "Your available salt is already marked.";
+                            break;
+                        }
+                    }
                     break;
                 case KeyCode.O:
                     string refusal = _deal.Refusal();
@@ -734,7 +744,7 @@ namespace CavesOfOoo.Rendering
             string text = $"Value   Yours {give}   Theirs {take}   ";
             if (_tender == TenderKind.Barter)
             {
-                if (balance < 0) { color = QudColorParser.BrightRed; return text + "Short " + (-balance) + ". Add goods or salt."; }
+                if (balance < 0) { color = QudColorParser.BrightRed; return text + "Short " + (-balance) + ". Offer more or ask for less."; }
                 if (balance > 0) { color = QudColorParser.BrightYellow; return text + "They keep the extra " + balance + "."; }
                 color = QudColorParser.BrightGreen; return text + "Even.";
             }
