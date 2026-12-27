@@ -133,21 +133,11 @@ if (!HouseDramaRuntime.IsDramaActive(_dramaId))
 
 This prevents zone rebuilds from wiping drama state.
 
-### World Integration: `OverworldZoneManager.cs` (lines 171–180)
+### World integration
 
-Deterministically assigns one drama per village:
+Each house shares a record of testimony and decisions across the world. Each named member needs a single home. `HouseDramaRuntime.HomeAt` preserves Sill's opening choice for the world seed and assigns the other family to Wellmeet. Further families take the remaining villages in map authoring order. Building a village early to plan a road cannot change the assignments.
 
-```csharp
-var dramaIds = HouseDramaRuntime.GetAllDramaIds();
-if (dramaIds.Count > 0)
-{
-    int zoneSeed = WorldSeed ^ zoneID.GetHashCode();  // Fix 2: stable seed
-    int pick = (zoneSeed & int.MaxValue) % dramaIds.Count;
-    pipeline.AddBuilder(new HouseDramaZoneBuilder(dramaIds[pick]));
-}
-```
-
-**Fix 2:** Replaced non-deterministic `poi.GetHashCode()` with `WorldSeed ^ zoneID.GetHashCode()` — matching the exact formula `ZoneManager.GenerateZone` uses for its own RNG seeding. This ensures drama assignment is stable per world seed.
+`OverworldZoneManager.CreateVillagePipeline` checks the loaded residents before placing a family. A legacy household already living elsewhere keeps its people and belongings. A world that already has multiple copies retains them. Eviction preserves homes even after the last relative dies, so revisiting an emptied home cannot respawn them. Ordinary shopkeepers and other local roles still come from the village population.
 
 ### Conversation Integration
 
@@ -186,7 +176,7 @@ HouseDramaRuntime.BeginSession() registers definitions in content order
 
 (Later, when village zone generates):
 OverworldZoneManager.CreateVillagePipeline()
-    ↓ (picks drama by WorldSeed ^ zoneID.GetHashCode())
+    ↓ (checks the assigned home and existing household)
 HouseDramaZoneBuilder.BuildZone()
     ↓ (idempotency guard, spawn NPCs, stamp ConversationID)
 Zone ready with drama NPCs
@@ -296,10 +286,9 @@ The zone builder stamps `ConversationPart.ConversationID = "Drama_{DramaID}_{rol
 
 ---
 
-### 5. **One Drama Per Village, No Uniqueness Constraint** ⚠️ MEDIUM
-With N villages and K authored dramas, the same drama can appear in multiple villages (modular assignment can repeat). There's no geographic filtering, no biome-to-drama mapping, and no mechanism for a drama to span multiple zones.
+### 5. Legacy copies of a family
 
-**Next steps:** Consider adding optional drama flags like `BiomeFilter` or `Unique=true` to control assignment.
+Old saves can contain several sets of relatives speaking from one record. The current placement rule prevents further copies. Resolving a pre-existing duplicate would require checking its inventory, commitments and links to other residents. Loading a save leaves those links intact.
 
 ---
 

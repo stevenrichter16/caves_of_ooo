@@ -377,6 +377,45 @@ namespace CavesOfOoo.Core
             => _session.GenerationOwner == null || _session.GenerationOwner == map
                 ? GetAllDramaIds() : Array.Empty<string>();
 
+        // Testimony and the family record have one owner per world. Keep the
+        // opening roll, then give each other household its own address. Never
+        // use zone *generation order* to pick a home (roads can load towns early).
+        internal static string HomeAt(OverworldZoneManager map, string zoneID)
+        {
+            var families = GenerationIds(map);
+            if (families.Count == 0) return null;
+            int first = ((map.WorldSeed ^ TradeFounding.Sill.GetHashCode()) & int.MaxValue) % families.Count;
+            if (zoneID == TradeFounding.Sill) return families[first];
+            if (families.Count < 2) return null;
+            if (zoneID == TradeFounding.Wellmeet) return families[(first + 1) % families.Count];
+
+            // Future houses get the remaining villages in authored order.
+            int slot = 2;
+            foreach (var place in WorldMapAuthoring.Places)
+            {
+                if (slot >= families.Count) break;
+                string site = WorldMap.ToZoneID(place.X,place.Y);
+                if (site == TradeFounding.Sill || site == TradeFounding.Wellmeet
+                    || map.WorldMap.GetPOI(place.X,place.Y)?.Type != POIType.Village) continue;
+                if (site == zoneID) return families[(first + slot) % families.Count];
+                slot++;
+            }
+            return null;
+        }
+
+        // An older world can already have a family elsewhere. Leave every
+        // resident and their possessions in place without adding a new copy.
+        internal static bool AlreadyPlaced(OverworldZoneManager map, string family)
+        {
+            foreach (var pair in map.CachedZones)
+            {
+                if (!WorldMap.IsOverworldZoneID(pair.Key)) continue;
+                foreach (var resident in pair.Value.GetReadOnlyEntitiesWithPart<HouseDramaPart>())
+                    if (resident.GetPart<HouseDramaPart>()?.DramaID == family) return true;
+            }
+            return false;
+        }
+
         public static void Reset() => _session = new HouseDramaStatePart();
 
         internal static void BeginSession(HouseDramaStatePart part = null)

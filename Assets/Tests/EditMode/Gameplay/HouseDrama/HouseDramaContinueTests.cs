@@ -103,6 +103,56 @@ namespace CavesOfOoo.Tests
             Assert.IsEmpty(HouseDramaRuntime.GetAllDramaIds());
         }
 
+        [TestCase(739046980, false)]
+        [TestCase(739046980, true)]
+        [TestCase(65, true)]
+        public void EachNamedResidentHasOneHomeRegardlessOfVillageGenerationOrder(int seed, bool reverse)
+        {
+            var map = OverworldZoneManager.CreateDetached(GrovelandsCompositionTests.Factory(), seed, true);
+            var towns = new[] { "Overworld.10.10.0", "Overworld.12.12.0", "Overworld.7.8.0",
+                "Overworld.8.16.0", "Overworld.10.14.0", "Overworld.14.9.0", "Overworld.6.6.0" };
+            var families = HouseDramaRuntime.GetAllDramaIds();
+            int first = ((seed ^ towns[0].GetHashCode()) & int.MaxValue) % families.Count;
+            foreach (string town in reverse ? towns.Reverse() : towns.AsEnumerable()) map.GetZone(town);
+            var members = towns.SelectMany(town => map.GetZone(town).GetReadOnlyEntitiesWithPart<HouseDramaPart>())
+                .Select(e => e.GetPart<HouseDramaPart>()).ToList();
+            CollectionAssert.AreEquivalent(families,members.Select(m => m.DramaID).Distinct());
+            CollectionAssert.AllItemsAreUnique(members.Select(m => m.DramaID + "/" + m.NpcId));
+            foreach (string id in families)
+            {
+                var residents = members.Where(m => m.DramaID == id).ToList();
+                Assert.AreEqual(1,residents.Select(m => m.ParentEntity.SpatialZone).Distinct().Count());
+                CollectionAssert.AreEquivalent(HouseDramaLoader.Get(id).NpcRoles.Where(r => r.Alive)
+                    .Select(r => r.Id), residents.Select(m => m.NpcId));
+            }
+            Assert.AreEqual(families[first], map.GetZone(towns[0]).GetReadOnlyEntitiesWithPart<HouseDramaPart>()
+                .First().GetPart<HouseDramaPart>().DramaID, "Preserve the existing opening family for this seed");
+        }
+
+        [Test]
+        public void EarlierHouseholdsStayWhereTheyWereAndDoNotAcquireAnotherHome()
+        {
+            var factory = GrovelandsCompositionTests.Factory();
+            var map = OverworldZoneManager.CreateDetached(factory, 64, true);
+            const string earlier = "Overworld.10.14.0";
+            var town = map.GetZone(earlier);
+            string family = HouseDramaRuntime.HomeAt(map, TradeFounding.Sill);
+            Assert.NotNull(family);
+            Assert.True(new HouseDramaZoneBuilder(family).BuildZone(town,factory,new System.Random(42)));
+            var existing = town.GetReadOnlyEntitiesWithPart<HouseDramaPart>().ToArray();
+            Assert.IsNotEmpty(existing);
+            map.UnloadZone(earlier);
+            Assert.AreSame(town,map.GetZone(earlier));
+            Assert.IsEmpty(map.GetZone(TradeFounding.Sill).GetReadOnlyEntitiesWithPart<HouseDramaPart>());
+            CollectionAssert.AreEquivalent(existing,town.GetReadOnlyEntitiesWithPart<HouseDramaPart>());
+            var second = map.GetZone(TradeFounding.Wellmeet);
+            foreach (var actor in second.GetReadOnlyEntitiesWithPart<HouseDramaPart>().ToList())
+                Assert.True(second.RemoveEntity(actor));
+            map.UnloadZone(TradeFounding.Wellmeet);
+            Assert.AreSame(second,map.GetZone(TradeFounding.Wellmeet));
+            Assert.IsEmpty(second.GetReadOnlyEntitiesWithPart<HouseDramaPart>(), "An empty home cannot grow another family");
+        }
+
         [Test]
         public void OnlyTheLoadedMapCanSeedItsFamilies()
         {

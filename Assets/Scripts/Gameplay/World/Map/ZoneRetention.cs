@@ -8,6 +8,8 @@ namespace CavesOfOoo.Core
         {
             if (zone == null) return false;
             if (CargoCustody.Retains(zone)) return true;
+            // Older saves can have a named household outside today's assigned towns.
+            if (zone.GetReadOnlyEntitiesWithPart<HouseDramaPart>().Count != 0) return true;
             foreach (var worker in zone.GetReadOnlyEntitiesWithPart<WorkerCalendarPart>())
                 if (worker.GetPart<WorkerCalendarPart>().Occupied) return true;
             return zone.GetReadOnlyEntitiesWithPart<JourneyPart>().Count != 0;
