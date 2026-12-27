@@ -4,9 +4,15 @@ namespace CavesOfOoo.Core.Anatomy
     /// Marker Part on severed limb item entities. Stores metadata about the
     /// original body part for display and potential reattachment.
     /// </summary>
-    public class SeveredLimbPart : Part
+    public class SeveredLimbPart : Part, IDescribeState
     {
         public override string Name => "SeveredLimb";
+        public ReaderScope Scope => ReaderScope.Both;
+        public int Order => 25;
+
+        // Regrowing anatomy and using this loose item are separate operations.
+        public string DescribeState(DescribeContext context) =>
+            "Healing restores HP. This part can't be reattached.";
 
         /// <summary>The body part type that was severed (e.g. "Arm", "Hand").</summary>
         public string PartType;

@@ -472,6 +472,9 @@ namespace CavesOfOoo.Core
                         allParts.RemoveAt(i);
                         changed = true;
 
+                        // Hands is the equipment slot dependent on the real hand.
+                        // Its removal is not a second injury to announce.
+                        if (part.Abstract && part.Type == "Hands") continue;
                         string partName = part.GetDisplayName();
                         string entityName = ParentEntity?.GetDisplayName() ?? "something";
                         if (!MessageLog.HiddenFromTraveler(ParentEntity, ParentEntity?.SpatialZone))

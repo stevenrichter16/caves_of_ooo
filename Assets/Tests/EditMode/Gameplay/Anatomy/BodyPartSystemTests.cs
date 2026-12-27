@@ -828,6 +828,21 @@ namespace CavesOfOoo.Tests
                     leftHandsRemain = true;
             }
             Assert.IsFalse(leftHandsRemain, "Left Hands should be lost when left Hand is dismembered");
+            Assert.That(MessageLog.GetMessages(), Has.Some.Contains("left hand is severed"));
+            Assert.That(MessageLog.GetMessages(), Has.None.Contains("left hands"),
+                "The dependent equipment slot is not a second injury.");
+        }
+
+        [Test]
+        public void ExaminingASeveredHandInThePackDistinguishesHealingFromReattachment()
+        {
+            var viewer = CreateCreatureWithBody();
+            var hand = viewer.GetPart<Body>().FindFreeSlot("Hand", Laterality.LEFT);
+            var item = SeveredLimbFactory.Create(hand);
+            Assert.True(viewer.GetPart<InventoryPart>().AddObject(item));
+            var text = ExamineDocumentBuilder.BuildInventory(item, viewer).ToPlainText();
+            Assert.That(text, Does.Contain("reattached").And.Contain("HP"));
+            Assert.AreSame(viewer, item.GetPart<PhysicsPart>().InInventory);
         }
 
         // ========================
