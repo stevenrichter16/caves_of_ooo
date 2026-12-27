@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
 using CavesOfOoo.Data;
+using CavesOfOoo.Storylets;
 
 namespace CavesOfOoo.Core
 {
     /// <summary>Small persisted request ledger, separate from global storylets
-    /// and destination-keyed directions. Text is recorded on interaction; journal opening reads the stored
-    /// receipt without world queries. Cues read the integer completion key directly.</summary>
+    /// and destination-keyed directions. Keep the original receipt alongside
+    /// a view of the current pack. Neither generates a destination or source.</summary>
     public static class RegionalSituationNotes
     {
         private const string Prefix="RegionalSituationNote:";
@@ -58,17 +59,17 @@ namespace CavesOfOoo.Core
                         :"if the recipient remains available; outside goods are still accepted after reaccepting.")
                     +" This is not an active delivery.";
             return d.Title+" ["+state+"]. "+Terms(d,recipient,factory,localSupplyAvailable)
-                +" Read, deliver, or release through the recipient's [C] actions.";
+                +" Interact with the recipient to read, deliver or release this request.";
         }
         // A preview is displayed, never stored as an undertaking or historical receipt.
         internal static string Preview(RegionalSituationDefinition d,Entity recipient,EntityFactory factory,
             bool? observedAvailability,bool accepted)
             =>d.Title+(accepted?" [already accepted]. ":" [not accepted]. ")
                 +Terms(d,recipient,factory,observedAvailability)
-                +(accepted?" This request is active; deliver or release through the recipient's [C] actions."
+                +(accepted?" Interact with the recipient to deliver or release this request."
                     :d.Kind==RegionalSituationKind.Recovery&&observedAvailability==false
                         ?" This offer remains unaccepted. You may inquire again if the original consignment becomes available."
-                    :" Reading does not accept this work. Choose accept this request through the recipient's [C] actions if you wish to undertake it.");
+                    :" Reading does not commit you. Interact with the recipient and choose 'accept this request' to take the work.");
 
         private static string Terms(RegionalSituationDefinition d,Entity recipient,EntityFactory factory,bool? available)
         {
@@ -91,13 +92,88 @@ namespace CavesOfOoo.Core
                 +" ("+d.RecipientX+","+d.RecipientY+"). "+request+availability+warning
                 +" Payment: "+d.RewardDrams+" drams and one "+ItemName(factory,d.RewardBlueprint)+".";
         }
-        public static IReadOnlyList<string> Read(Entity player)
+        // The instance itself starts with "regional:". Keep the original ledger
+        // key, including both prefixes, so existing undertakings stay attached.
+        internal static string ActId(string instance) => "regional:" + instance;
+
+        internal readonly struct Progress
+        {
+            internal readonly string Title, Pack, Return, Pay;
+            internal readonly bool Ready;
+            internal Progress(RegionalSituationDefinition d, EntityFactory factory, string giver, bool ready, int carried)
+            {
+                Title = d.Title;
+                Ready = ready;
+                string route = RegionalGuidance.MapSteps(d.SourceX - d.RecipientX, d.SourceY - d.RecipientY);
+                string source = $"({d.SourceX},{d.SourceY}), {route} of {d.RecipientName}";
+                if (d.Kind == RegionalSituationKind.Recovery)
+                    Pack = ready ? $"In pack · {d.RecoveryCargoName}"
+                        : $"Recover the original {d.RecoveryCargoName}. Origin {source}";
+                else
+                    Pack = $"{ItemName(factory, d.ItemBlueprint)} in pack · {carried}/{d.ItemCount}"
+                        + (ready ? "" : $". Any source counts. Original site {source}");
+                Return = $"Deliver to {giver} in {d.RecipientName} ({d.RecipientX},{d.RecipientY})";
+                Pay = $"{d.RewardDrams} drams and one {ItemName(factory, d.RewardBlueprint)}.{d.BankBonusText}";
+            }
+        }
+
+        // Both journal tabs project the same accepted job. A receipt by itself
+        // is history. Never load a zone or look inside a remote supply cache.
+        internal static bool TryProgress(Entity player, StoryletPart part, ClosureEntry entry, out Progress progress)
+        {
+            progress = default;
+            if (player == null || player != StoryletPart.LocalPlayer || part == null || part != StoryletPart.Current
+                || entry == null || !entry.IsOpen || string.IsNullOrEmpty(entry.GiverId)
+                || string.IsNullOrWhiteSpace(entry.GiverName) || entry.QuestId == null
+                || !entry.QuestId.StartsWith("regional:", StringComparison.Ordinal)
+                || part.GetClosure(entry.QuestId) != entry) return false;
+            var here = player.SpatialZone;
+            var manager = WorldLocationContext.For(here);
+            if (manager == null || !manager.CachedZones.TryGetValue(here.ZoneID, out var live)
+                || live != here || here.GetEntityCell(player) == null) return false;
+            foreach (var d in RegionalSituations.Definitions)
+            {
+                string instance = RegionalSituations.InstanceId(d, manager.WorldSeed);
+                if (entry.QuestId != ActId(instance) || entry.Where != d.RecipientZoneId) continue;
+                if (!player.Properties.TryGetValue(NoteKey(instance), out var note) || string.IsNullOrWhiteSpace(note)
+                    || player.GetIntProperty(CompletionKey(instance)) != 0) return false;
+                if (manager.CachedZones.TryGetValue(entry.Where, out var town))
+                {
+                    var giver = RegionalSituations.FindOwner(town, entry.GiverId);
+                    var job = giver?.GetPart<RegionalRequestPart>();
+                    if (job == null || !job.Accepted || job.Completed || job.InstanceId != instance
+                        || job.DefinitionId != d.Id || job.RecipientId != entry.GiverId || part.IsLost(entry)) return false;
+                }
+                bool ready = RegionalRequestPart.HasGoods(player, d, instance, out int carried);
+                progress = new Progress(d, manager.Factory, entry.GiverName, ready, carried);
+                return true;
+            }
+            return false;
+        }
+
+        public static IReadOnlyList<string> Read(Entity player) => Read(player, false);
+        internal static IReadOnlyList<string> ReadForJournal(Entity player) => Read(player, true);
+
+        private static IReadOnlyList<string> Read(Entity player, bool includeProgress)
         {
             var notes=new List<KeyValuePair<string,string>>();
             if(player!=null)foreach(var p in player.Properties)
                 if(p.Key.StartsWith(Prefix,StringComparison.Ordinal)&&!string.IsNullOrWhiteSpace(p.Value))notes.Add(p);
             notes.Sort((a,b)=>string.CompareOrdinal(a.Key,b.Key));
-            var result=new List<string>(notes.Count);foreach(var p in notes)result.Add(p.Value);return result;
+            var result = new List<string>(notes.Count);
+            foreach (var pair in notes)
+            {
+                string text = pair.Value;
+                if (includeProgress)
+                {
+                    var part = StoryletPart.Current;
+                    var entry = part?.GetClosure(ActId(pair.Key.Substring(Prefix.Length)));
+                    if (TryProgress(player, part, entry, out var now))
+                        text = now.Pack + ". " + now.Return + ".\nAt acceptance · " + text;
+                }
+                result.Add(text);
+            }
+            return result;
         }
     }
 }

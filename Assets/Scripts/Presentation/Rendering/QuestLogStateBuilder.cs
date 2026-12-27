@@ -66,6 +66,8 @@ namespace CavesOfOoo.Rendering
                             : QuestLogStageStatus.Pending;
                         string id = quest.Stages[j].ID ?? string.Empty;
                         string label = null;
+                        if (concern != null && id == "work" && status == QuestLogStageStatus.Done)
+                            label = ResultOf(part, narrativeState, concern) ?? "Work done";
                         if (concern != null && id == "report" && status != QuestLogStageStatus.Done)
                         {
                             // Use this journal's ledger. A shared office can take a
@@ -163,10 +165,8 @@ namespace CavesOfOoo.Rendering
                     && ConcernRegistry.Get(id.Substring(ConcernRegistry.QuestPrefix.Length)) is { } job
                     && narrativeState.GetFact(ConcernRegistry.ReportedFact(job.Id)) == 1)
                 {
-                    int selected = narrativeState.GetFact(ConcernRegistry.ApproachFact(job.Id)) - 1;
-                    if (selected >= 0 && selected < job.Approaches.Count
-                        && !string.IsNullOrWhiteSpace(job.Approaches[selected].JournalResult))
-                        title += " · " + job.Approaches[selected].JournalResult;
+                    if (ResultOf(part, narrativeState, job) is string result)
+                        title += " · " + result;
                 }
                 completed.Add(title);
             }
@@ -185,6 +185,18 @@ namespace CavesOfOoo.Rendering
                 else
                 {
                     open++; bool isLost = part.IsLost(e); if (isLost) lost++;
+                    if (!isLost && RegionalSituationNotes.TryProgress(StoryletPart.LocalPlayer, part, e, out var job))
+                    {
+                        travel = true;
+                        var stages = new[]
+                        {
+                            new QuestLogStageRow("find", job.Ready ? QuestLogStageStatus.Done : QuestLogStageStatus.Current, job.Pack),
+                            new QuestLogStageRow("deliver", job.Ready ? QuestLogStageStatus.Current : QuestLogStageStatus.Pending, job.Return)
+                        };
+                        active.Add(new QuestLogActiveEntry(e.QuestId, job.Ready ? "deliver" : "find",
+                            job.Ready ? 1 : 0, e.UndertakenTurn, stages, paymentOnReturn: job.Pay, displayTitle: job.Title));
+                        continue;
+                    }
                     // ES.3: active, healthy acts are read under ACTIVE; everything else open is named here.
                     if (isLost || !part.IsQuestActive(e.QuestId)) unspoken.Add(part.Describe(e));
                 }
@@ -192,6 +204,15 @@ namespace CavesOfOoo.Rendering
             refused.Sort(System.StringComparer.Ordinal); unspoken.Sort(System.StringComparer.Ordinal);
 
             return new QuestLogSnapshot(active, completed, refused, closed, refusedCount, open, unspoken, lost, completedLessons, travel);
+        }
+
+        private static string ResultOf(StoryletPart part, NarrativeStatePart state, ConcernData job)
+        {
+            if (part != StoryletPart.Current || state == null || state != NarrativeStatePart.Current) return null;
+            int selected = state.GetFact(ConcernRegistry.ApproachFact(job.Id)) - 1;
+            if (selected < 0 || selected >= job.Approaches.Count) return null;
+            string result = job.Approaches[selected].JournalResult;
+            return string.IsNullOrWhiteSpace(result) ? null : result;
         }
 
         /// <summary>

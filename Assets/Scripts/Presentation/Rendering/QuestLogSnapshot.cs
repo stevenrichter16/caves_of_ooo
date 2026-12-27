@@ -141,6 +141,7 @@ namespace CavesOfOoo.Rendering
     {
         public readonly string QuestId;
         public readonly string CurrentStageId;   // may be empty if registry has no name
+        public readonly string DisplayTitle;
         public readonly string PaymentOnReturn;
         public readonly bool ChooseOneApproach;
         public readonly int CurrentStageIndex;
@@ -162,10 +163,12 @@ namespace CavesOfOoo.Rendering
             IReadOnlyList<QuestLogStageRow> stages = null,
             IReadOnlyList<QuestLogObjectiveRow> currentObjectives = null,
             string paymentOnReturn = "",
-            bool chooseOneApproach = false)
+            bool chooseOneApproach = false,
+            string displayTitle = null)
         {
             QuestId = questId ?? string.Empty;
             CurrentStageId = currentStageId ?? string.Empty;
+            DisplayTitle = displayTitle;
             PaymentOnReturn = paymentOnReturn ?? "";
             ChooseOneApproach = chooseOneApproach;
             CurrentStageIndex = currentStageIndex;

@@ -87,6 +87,13 @@ namespace CavesOfOoo.Rendering
                         return pad
                             ? new WorldGuide("World map  ·  ! Town", "LS + RT Travel  ·  RS Look  ·  D-pad down Visit here")
                             : new WorldGuide("World map  ·  ! Town", "Arrows Travel  ·  L Look  ·  Shift+. Visit here");
+                    var here = zone.GetEntityCell(actor);
+                    if (here is { IsVisible: true, Explored: true })
+                        foreach (var item in here.Objects)
+                            if (RegionalCargoPart.VisibleJob(actor, item, zone, here))
+                                return new WorldGuide(null, pad
+                                    ? "Sealed parcel   ·   LT + A  Nearby   ·   Underfoot"
+                                    : "Sealed parcel underfoot   ·   G  Pick up");
                     return new WorldGuide(null, pad
                         ? "LT + Menu  Controls   ·   A  Use   ·   Right stick  Look"
                         : "F1 Controls · C then direction · L Look then arrows then Enter");

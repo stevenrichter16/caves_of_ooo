@@ -167,7 +167,7 @@ namespace CavesOfOoo.Core
             // ES.2: an accepted request is an undertaken act on the closure-ledger;
             // release ends it aloud, delivery carries it through. After commit only,
             // so a rolled-back transaction leaves the ledger untouched.
-            string actId="regional:"+InstanceId,actTitle=definition.Title;
+            string actId=RegionalSituationNotes.ActId(InstanceId),actTitle=definition.Title;
             transaction.AfterCommit(()=>{var sp=StoryletPart.Current;if(sp==null)return;
                 if(action=="accept")sp.UndertakeAct(actId,actTitle,recipient,zone);else if(action=="release")sp.RefuseAct(actId);else if(action=="deliver")sp.CloseAct(actId);});
             var receipt=new{definition=DefinitionId,instance=InstanceId,action};
@@ -214,10 +214,15 @@ namespace CavesOfOoo.Core
             => $"Pays {definition.RewardDrams} drams and one {RegionalSituationNotes.ItemName(factory, definition.RewardBlueprint)} on delivery.";
 
         private bool DeliveryReady(Entity actor, out int carried)
+            => HasGoods(actor, definition, expectedInstance, out carried);
+
+        // The journal can follow the player's pack away from the recipient.
+        // Stock, payment and the right to hand over still belong to the live request.
+        internal static bool HasGoods(Entity actor, RegionalSituationDefinition definition, string instance, out int carried)
         {
             bool recovery = definition.Kind == RegionalSituationKind.Recovery;
-            carried = recovery ? 0 : CountSupply(actor, actor.GetPart<InventoryPart>());
-            return recovery ? RegionalSituations.CarriedCargo(actor, definition, expectedInstance) != null
+            carried = recovery ? 0 : CountSupply(definition, actor, actor.GetPart<InventoryPart>());
+            return recovery ? RegionalSituations.CarriedCargo(actor, definition, instance) != null
                 : carried >= definition.ItemCount;
         }
 
@@ -266,6 +271,10 @@ namespace CavesOfOoo.Core
         }
 
         private int CountSupply(Entity actor, InventoryPart inventory, List<(Entity item, int count)> payments = null)
+            => CountSupply(definition, actor, inventory, payments);
+
+        private static int CountSupply(RegionalSituationDefinition definition, Entity actor, InventoryPart inventory,
+            List<(Entity item, int count)> payments = null)
         {
             if (inventory == null) return 0;
             int remaining = definition.ItemCount;

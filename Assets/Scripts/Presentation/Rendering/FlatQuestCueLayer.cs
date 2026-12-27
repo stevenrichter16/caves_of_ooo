@@ -27,7 +27,7 @@ namespace CavesOfOoo.Rendering
         AsciiFxRenderer effects;
         Zone observed;
         Entity player;
-        Sprite available, active, smallOffer, smallActive;
+        Sprite available, active, smallOffer, smallActive, parcel;
         Texture2D sheet;
         Material material;
         int frame, shown;
@@ -76,7 +76,15 @@ namespace CavesOfOoo.Rendering
                 if (player != null)
                     foreach (var e in zone.GetReadOnlyEntities())
                     {
-                        if (e == null || e == player || !e.HasTag("Creature") || Body(zone,e) == null) continue;
+                        if (e == null || e == player) continue;
+                        if (e.BlueprintName == "Sack" && e.HasPart<RegionalCargoPart>())
+                        {
+                            var at = zone.GetEntityCell(e);
+                            if (at is { IsVisible: true, Explored: true } && at.GetTopVisibleObject() == e)
+                                offers.Add((e, parcel));
+                            continue;
+                        }
+                        if (!e.HasTag("Creature") || Body(zone,e) == null) continue;
                         var state = QuestCueStateQuery.Evaluate(e, zone, player);
                         if (state != QuestCueState.None)
                             offers.Add((e,state == QuestCueState.Available ? available : active));
@@ -87,8 +95,13 @@ namespace CavesOfOoo.Rendering
             if (player != null && player.SpatialZone == zone && player.HasTag("Player"))
                 foreach (var (owner,pin) in offers)
                 {
-                    var cell = Body(zone,owner);
-                    if (cell != null) Place(count++,pin,zone,cell,owner);
+                    var cell = pin == parcel ? zone.GetEntityCell(owner) : Body(zone,owner);
+                    if (cell == null) continue;
+                    if (pin == parcel && (!RegionalCargoPart.VisibleJob(player, owner, zone, cell) || cell.GetTopVisibleObject() != owner
+                        || !FlatPixelFallbackCatalog.CurrentOwner(zone,cell,owner,out _)
+                        || effects?.HasReadoutAt(zone, cell.X, cell.Y) == true
+                        || actors && actors.HasDisclosedMovingBodyAt(zone, cell.X, cell.Y, owner))) continue;
+                    Place(count++,pin,zone,cell,owner);
                 }
             HideFrom(count);
         }
@@ -147,9 +160,13 @@ namespace CavesOfOoo.Rendering
                 height = (world.CellToWorld(at+Vector3Int.up)-origin).y;
             }
             Vector3 anchor = default;
-            bool walking = actors && actors.TryGetWalkingAnchor(zone,owner,out anchor);
+            bool walking = pin != parcel && actors && actors.TryGetWalkingAnchor(zone,owner,out anchor);
             if (!walking) anchor = feet;
-            if (!walking && Free(zone,x,y-1,owner))
+            // The tied parcel belongs to the sack. Keep it inside this cell,
+            // even at the map edge, and leave the original glyph visible.
+            if (pin == parcel)
+                anchor.y += height - pin.bounds.extents.y;
+            else if (!walking && Free(zone,x,y-1,owner))
                 anchor.y += height+pin.bounds.extents.y+Pixel;
             else
             {
@@ -174,10 +191,10 @@ namespace CavesOfOoo.Rendering
         // an offer, a shorter blue speech bubble marks unfinished work.
         void BuildPins()
         {
-            sheet = new Texture2D(32,11,TextureFormat.RGBA32,false) {
+            sheet = new Texture2D(40,11,TextureFormat.RGBA32,false) {
                 name="Field quest pins", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
                 hideFlags=HideFlags.HideAndDontSave };
-            sheet.SetPixels32(new Color32[32*11]);
+            sheet.SetPixels32(new Color32[sheet.width * sheet.height]);
             available = Pin("quest_cue_available",0,new[]{
                 ".######.", "#gggggg#", "#gywwyg#", "#gywwyg#", "#gywwyg#", "#gyyyyg#",
                 "#gywwyg#", ".#gggg#.", "..#gg#..", "...##..." });
@@ -188,6 +205,9 @@ namespace CavesOfOoo.Rendering
                 ".###.", "#gwg#", "#gwg#", "#gwg#", "#gyg#", "#gwg#", ".#g#.", "..#.." });
             smallActive = Pin("quest_cue_active_tight",22,new[]{
                 ".#####.", "#aaaaa#", "#twtwt#", "#aaaaa#", ".#a###.", "..#...." });
+            parcel = Pin("quest_cue_parcel",30,new[]{
+                "..##.##..", "..#g#g#..", "#########", "#aaawaaa#", "#tttwttt#",
+                "#wwwwwww#", "#tttwttt#", "#########" });
             sheet.Apply(false,true);
         }
 
@@ -218,6 +238,7 @@ namespace CavesOfOoo.Rendering
             if (active) DestroyImmediate(active);
             if (smallOffer) DestroyImmediate(smallOffer);
             if (smallActive) DestroyImmediate(smallActive);
+            if (parcel) DestroyImmediate(parcel);
             if (sheet) DestroyImmediate(sheet);
             if (material) DestroyImmediate(material);
         }

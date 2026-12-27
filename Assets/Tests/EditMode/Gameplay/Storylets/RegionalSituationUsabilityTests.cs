@@ -5,6 +5,7 @@ using CavesOfOoo.Core.Inventory.Commands;
 using CavesOfOoo.Data;
 using CavesOfOoo.Diagnostics;
 using CavesOfOoo.Storylets;
+using CavesOfOoo.Rendering;
 using NUnit.Framework;
 
 namespace CavesOfOoo.Tests
@@ -67,6 +68,118 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        private static QuestLogActiveEntry OnlyDelivery(string stage)
+        {
+            var page = QuestLogStateBuilder.Build(StoryletPart.Current);
+            Assert.True(page.HasRegionalTravel);
+            Assert.AreEqual(0, page.UnspokenCount);
+            Assert.AreEqual(1, page.ClosureOpen);
+            var job = page.Active.Single();
+            Assert.AreEqual(stage, job.CurrentStageId);
+            Assert.AreEqual(stage, job.Stages.Single(row => row.Status == QuestLogStageStatus.Current).StageId);
+            Assert.That(job.DisplayTitle, Does.Not.Contain("regional:"));
+            return job;
+        }
+
+        [Test]
+        public void BulkDeliveryFollowsEligibleUnitsAndLeavesActiveOnReleaseOrDelivery()
+        {
+            var b = Bind("gantry-grain");
+            StandBy(b.zone, b.recipient);
+            Assert.True(b.request.TryAct(player, b.zone, "accept"));
+            Carry("Emberwheat", 1);
+            Assert.That(OnlyDelivery("find").Stages[0].Label, Does.Contain("1/2").And.Contain("Any source"));
+            Assert.That(RegionalSituationNotes.ReadForJournal(player).Single(), Does.Contain("1/2"));
+            Assert.True(b.request.TryAct(player, b.zone, "release"));
+            var released = QuestLogStateBuilder.Build(StoryletPart.Current);
+            Assert.Zero(released.ActiveCount);
+            Assert.AreEqual(1, released.ClosureRefused);
+            Assert.That(RegionalSituationNotes.ReadForJournal(player), Is.EqualTo(RegionalSituationNotes.Read(player)));
+            Carry("Emberwheat", 1);
+            Assert.True(b.request.TryAct(player, b.zone, "accept"));
+            Assert.That(OnlyDelivery("deliver").Stages[0].Label, Does.Contain("2/2"));
+            Assert.True(b.request.TryAct(player, b.zone, "deliver"));
+            var done = QuestLogStateBuilder.Build(StoryletPart.Current);
+            Assert.Zero(done.ActiveCount);
+            Assert.Zero(done.UnspokenCount);
+            Assert.AreEqual(1, done.ClosureClosed);
+            Assert.That(RegionalSituationNotes.ReadForJournal(player), Is.EqualTo(RegionalSituationNotes.Read(player)));
+        }
+
+        [Test]
+        public void ADetachedLedgerOrAMissingRecipientCannotBorrowLiveDirections()
+        {
+            var b = Bind("wellmeet-filters");
+            StandBy(b.zone, b.recipient);
+            Assert.True(b.request.TryAct(player, b.zone, "accept"));
+            var job = OnlyDelivery("find");
+            var foreign = new StoryletPart();
+            foreign.UndertakeAct(job.QuestId, job.DisplayTitle, b.recipient, b.zone);
+            var other = QuestLogStateBuilder.Build(foreign);
+            Assert.Zero(other.ActiveCount);
+            Assert.AreEqual(1, other.UnspokenCount);
+            Assert.True(b.zone.RemoveEntity(b.recipient));
+            var lost = QuestLogStateBuilder.Build(StoryletPart.Current);
+            Assert.Zero(lost.ActiveCount);
+            Assert.AreEqual(1, lost.LostCount);
+            Assert.AreEqual(1, lost.UnspokenCount);
+            Assert.That(RegionalSituationNotes.ReadForJournal(player), Is.EqualTo(RegionalSituationNotes.Read(player)));
+        }
+
+        [TestCase("wellmeet-filters")]
+        [TestCase("sumphold-oil")]
+        public void ParcelPinFollowsOnlyTheVisibleAcceptedOriginal(string id)
+        {
+            var b = Bind(id);
+            var d = RegionalSituations.Find(id);
+            var source = manager.GetZone(d.SourceZoneId);
+            var parcel = Source(source, id);
+            var cell = source.GetEntityCell(parcel);
+            MovePlayer(source, cell.X - 1, cell.Y);
+            cell.IsVisible = cell.Explored = true;
+            var root = new UnityEngine.GameObject("Parcel cue test");
+            try
+            {
+                var layer = root.AddComponent<FlatQuestCueLayer>();
+                layer.Init(null, () => source, () => true);
+                int Pins(bool force = false)
+                {
+                    layer.Sync(force);
+                    return root.GetComponentsInChildren<UnityEngine.SpriteRenderer>(true)
+                        .Count(r => r.enabled && r.sprite?.name == "quest_cue_parcel");
+                }
+                Assert.Zero(Pins(true));
+                StandBy(b.zone, b.recipient);
+                Assert.True(b.request.TryAct(player, b.zone, "accept"));
+                MovePlayer(source, cell.X - 1, cell.Y);
+                int zones = manager.CachedZones.Count;
+                Assert.AreEqual(1, Pins(true));
+                cell.IsVisible = false;
+                Assert.Zero(Pins());
+                cell.IsVisible = true;
+                string tag = parcel.GetProperty(RegionalSituations.CargoInstance);
+                parcel.Properties[RegionalSituations.CargoInstance] = "unrelated";
+                Assert.Zero(Pins());
+                parcel.Properties[RegionalSituations.CargoInstance] = tag;
+                Assert.AreEqual(1, Pins());
+                Assert.True(source.MoveEntity(player, cell.X, cell.Y));
+                Assert.Zero(Pins(), "the player now covers the sack");
+                Assert.True(RegionalCargoPart.VisibleJob(player, parcel, source, cell), "underfoot guide");
+                Assert.True(InventorySystem.ExecuteCommand(new PickupCommand(parcel), player, source).Success);
+                Assert.False(RegionalCargoPart.VisibleJob(player, parcel, source, cell));
+                Assert.Zero(Pins());
+                Assert.True(InventorySystem.ExecuteCommand(new DropCommand(parcel), player, source).Success);
+                Assert.True(source.MoveEntity(player, cell.X - 1, cell.Y));
+                Assert.AreEqual(1, Pins(true));
+                StandBy(b.zone, b.recipient);
+                Assert.True(b.request.TryAct(player, b.zone, "release"));
+                MovePlayer(source, cell.X - 1, cell.Y);
+                Assert.Zero(Pins(true));
+                Assert.AreEqual(zones, manager.CachedZones.Count);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
+        }
+
         [Test]
         public void WellmeetDeliveryPreviewRequiresTheOriginalParcelAndNamesItsPayment()
         {
@@ -78,6 +191,14 @@ namespace CavesOfOoo.Tests
             int money = TradeSystem.GetDrams(player);
             string note = RegionalSituationNotes.Read(player).Single();
 
+            int zones = manager.CachedZones.Count;
+            var find = OnlyDelivery("find");
+            Assert.AreEqual(RegionalSituations.Find("wellmeet-filters").Title, find.DisplayTitle);
+            Assert.That(find.PaymentOnReturn, Does.Contain("12 drams").And.Contain(Display("FireClay")));
+            Assert.That(find.Stages[0].Label, Does.Contain("original sealed").And.Contain("8,17").And.Contain("1 south"));
+            Assert.That(find.Stages[1].Label, Does.Contain(b.recipient.GetDisplayName()).And.Contain("Wellmeet"));
+            Assert.That(RegionalSituationNotes.ReadForJournal(player).Single(), Does.StartWith("Recover the original"));
+            Assert.AreEqual(zones, manager.CachedZones.Count);
             var blocked = DeliveryRow(b.recipient);
             Assert.That(blocked.Display, Does.Contain("sealed filter-sand consignment"));
             Assert.True(blocked.IsDisabled);
@@ -88,6 +209,9 @@ namespace CavesOfOoo.Tests
             var at = source.GetEntityPosition(cargo);
             MovePlayer(source, at.x, at.y);
             Assert.True(InventorySystem.ExecuteCommand(new PickupCommand(cargo), player, source).Success);
+            Assert.That(OnlyDelivery("deliver").Stages[0].Label, Does.Contain("In pack"));
+            Assert.That(RegionalSituationNotes.ReadForJournal(player).Single(),
+                Does.StartWith("In pack").And.Contain("\nAt acceptance").And.Contain(note));
             StandBy(b.zone, b.recipient);
 
             var ready = DeliveryRow(b.recipient);
@@ -98,6 +222,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(note, RegionalSituationNotes.Read(player).Single());
             Assert.AreEqual(money, TradeSystem.GetDrams(player));
             Assert.True(player.GetPart<InventoryPart>().RemoveObject(cargo));
+            Assert.That(OnlyDelivery("find").Stages[0].Label, Does.Contain("original"));
             Assert.False(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(b.recipient, ready.Command), player, b.zone).Success);
             Assert.AreEqual(2, Units(player, "SilverSand"));
             Assert.AreEqual(money, TradeSystem.GetDrams(player));
@@ -325,6 +450,7 @@ namespace CavesOfOoo.Tests
             string note=string.Join(" ",RegionalSituationNotes.Read(player)).ToLowerInvariant();
             Assert.IsTrue(note.Contains("exhausted")||note.Contains("unavailable")||note.Contains("gone")||note.Contains("no longer"),
                 "The note must disclose that the recorded local source is gone.");
+            Assert.That(OnlyDelivery("find").Stages[0].Label, Does.Contain("Any source").And.Not.Contain("Try "));
             Assert.IsTrue(note.Contains("bought")||note.Contains("traded")||note.Contains("already carried"));
             Assert.IsFalse(source.GetAllEntities().Any(e=>e.ID==RegionalSituations.SourceId(d,Seed)));
             Carry(d.ItemBlueprint,d.ItemCount); Assert.IsTrue(b.request.TryAct(player,b.zone,"deliver"));

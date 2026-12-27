@@ -118,7 +118,7 @@ namespace CavesOfOoo.Rendering
             _noteLines.Clear();
             _sections.Clear();
             AppendNotes(RegionalTravelNotes.Read(StoryletPart.LocalPlayer));
-            AppendNotes(RegionalSituationNotes.Read(StoryletPart.LocalPlayer));
+            AppendNotes(RegionalSituationNotes.ReadForJournal(StoryletPart.LocalPlayer));
             var player = StoryletPart.LocalPlayer;
             var zone = player?.SpatialZone;
             var manager = WorldLocationContext.For(zone);
@@ -157,7 +157,8 @@ namespace CavesOfOoo.Rendering
         {
             foreach (string note in notes)
             {
-                foreach (string line in WrapJournalText(note, 74)) _noteLines.Add(line);
+                foreach (string paragraph in (note ?? "").Replace("\r\n", "\n").Replace('\r', '\n').Split('\n'))
+                    foreach (string line in WrapJournalText(paragraph, 74)) _noteLines.Add(line);
                 _noteLines.Add("");
             }
         }
@@ -325,7 +326,7 @@ namespace CavesOfOoo.Rendering
                 if (_snapshot.ActiveCount == 0) AddQuestText(4, "(none)", ColDim);
                 foreach (var entry in _snapshot.Active)
                 {
-                    string title = StoryletPart.QuestDisplayName(entry.QuestId);
+                    string title = entry.DisplayTitle ?? StoryletPart.QuestDisplayName(entry.QuestId);
                     AddQuestText(3, GuidedLesson.IsLesson(entry.QuestId) ? title + " (lesson)" : title, ColQuest);
                     if (!string.IsNullOrEmpty(entry.PaymentOnReturn))
                         AddQuestText(6, "On return · " + entry.PaymentOnReturn, ColDim);
@@ -355,7 +356,7 @@ namespace CavesOfOoo.Rendering
                 {
                     AddQuestText(3, NativeGamepadInput.ShowHints
                         ? "World map   D-pad up   ·   Right stick Look   ·   D-pad down Visit"
-                        : "World map   Shift+,   ·   L Look   ·   Shift+. Visit a town", ColQuest);
+                        : "Shift + ,  World map   ·   L  Look   ·   Shift + .  Visit", ColQuest);
                     AddQuestText(2, "", ColDim);
                 }
                 int lessons = _snapshot.CompletedLessonCount;
