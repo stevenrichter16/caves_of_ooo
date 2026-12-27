@@ -243,6 +243,26 @@ namespace CavesOfOoo.Tests
             if (!visible) Assert.False(messages.Exists(m => m.Contains("old wood")));
         }
 
+        [Test]
+        public void CalmCanStopAtAWalkableSprayPoolBeforeTheCreature()
+        {
+            var zone = new Zone("Z");
+            var caster = Caster(zone, 5, 5);
+            Learn<Spellcraft_Calm>(caster);
+            Reveal(zone);
+            var pool = _factory.CreateEntity("SprayPool");
+            Assert.True(zone.AddEntity(pool, 6, 5));
+            var behind = MarlbackScrabbler(zone, 7, 5);
+            var brain = new BrainPart();
+            behind.AddPart(brain);
+
+            Assert.True(Cast(caster, zone, "CommandCalm", dx: 1, range: 6).handled);
+            Assert.False(brain.HasGoal<NoFightGoal>());
+            Assert.Greater(Ability(caster, "CommandCalm").CooldownRemaining, 0);
+            Assert.Contains("Calm stops at the spray pool.", MessageLog.GetMessages());
+            Assert.That(GrimoireTooltipData.GetOrDefault("Spellcraft_Calm").Signature, Does.Contain("pools").IgnoreCase);
+        }
+
         [TestCase(false)] [TestCase(true)]
         public void Calm_HiddenImpactRecastAndBreakingPeaceDoNotExposeTheTarget(bool hiddenBody)
         {

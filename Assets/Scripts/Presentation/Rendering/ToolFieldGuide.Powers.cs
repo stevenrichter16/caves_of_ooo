@@ -43,7 +43,7 @@ namespace CavesOfOoo.Rendering
             new("Cryomancy_RimeGrip", Pattern.Shot, Effect.Wet, Effect.Ice, "Rime Grip",
                 "Aim at a Wet creature", "Grip one target at range", "Wet makes the freeze stronger"),
             new("Spellcraft_Calm", Pattern.Shot, Effect.None, Effect.Peace, "Calm",
-                "Face a hostile creature", "Pacify the first one in line", "Up to 50 turns, hurt ends it"),
+                "Aim to pacify a creature", "Even pools can block Calm", "Up to 50 turns, hurt ends it"),
             new("Pyromancy_Kindle", Pattern.Shot, Effect.None, Effect.Burn, "Kindle",
                 "Find a dry target in line", "Fire an ignition bolt", "Heat ignites the target"),
             new("Pyromancy_KindleFlame", Pattern.Wood, Effect.None, Effect.Burn, "Kindle Flame",

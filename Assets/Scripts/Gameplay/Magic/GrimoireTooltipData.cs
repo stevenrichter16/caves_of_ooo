@@ -182,8 +182,8 @@ namespace CavesOfOoo.Core
                 DisplayName = "Calm",
                 ColorCode   = "&M",
                 Flavor      = "A word that unclenches the fist.",
-                Mechanics   = "Pacifies 50 turns \u2022 Range 6 \u2022 CD 20",
-                Signature   = "No damage \u2022 harm breaks peace \u2022 does not stack"
+                Mechanics   = "Pacifies up to 50 turns \u2022 Range 6 \u2022 CD 20",
+                Signature   = "No damage \u2022 pools can block it \u2022 harm breaks peace \u2022 no stacking"
             } },
 
             // \u2500\u2500 Rites (SM7-SM9) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
