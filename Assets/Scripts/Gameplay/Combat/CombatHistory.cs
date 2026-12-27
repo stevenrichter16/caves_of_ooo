@@ -283,7 +283,7 @@ namespace CavesOfOoo.Core
         // Food and drinks can heal before the surrounding inventory command
         // settles. Snapshot effective HP now, and publish only after payment.
         internal static void HealingItem(Entity actor, Entity item, string verb, int before, int after,
-            Inventory.InventoryTransaction transaction)
+            Inventory.InventoryTransaction transaction, Effect cleared = null)
         {
             if (!actor.HasTag("Player") || !Seen(actor)) return;
             string name = item?.GetPart<RenderPart>()?.DisplayName;
@@ -294,6 +294,11 @@ namespace CavesOfOoo.Core
                 if (session != Generation) return;
                 using var dose = Begin(title, actor);
                 Add(CombatChange.Healing, "", "You", before, after);
+                if (cleared != null)
+                {
+                    Add(CombatChange.Ended, Capital(cleared.DisplayName) + " ended", "You");
+                    ExplainOrigins(cleared, "You");
+                }
             }
             if (transaction == null) Report();
             else transaction.AfterCommit(Report);

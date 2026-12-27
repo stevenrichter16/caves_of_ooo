@@ -210,6 +210,75 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual((37, 40), (restored.Before, restored.After));
         }
 
+        [TestCase(true)] [TestCase(false)]
+        public void ATravelersMealIsNotMine(bool visible)
+        {
+            var zone = new Zone("Fight");
+            Actor(zone, 5, 40, "hero").SetTag("Player");
+            var trader = Actor(zone, 4, 20, "trader");
+            zone.GetCell(4, 4).IsVisible = visible;
+            trader.AddPart(new InventoryPart());
+            trader.GetStat("Hitpoints").BaseValue = 19;
+            var food = new Entity { ID = "meal", BlueprintName = "FieldMeal" };
+            food.AddPart(new PhysicsPart());
+            food.AddPart(new FieldMealPart());
+            Assert.True(trader.GetPart<InventoryPart>().AddObject(food));
+            Assert.True(InventorySystem.PerformAction(trader, food, "Eat"));
+            Assert.AreEqual(20, trader.GetStatValue("Hitpoints"));
+            Assert.Zero(CombatHistory.Count);
+            Assert.AreEqual(visible, MessageLog.GetMessages().Any(line => line.Contains("trader eats")));
+            Assert.False(MessageLog.GetMessages().Any(line => line.Contains("You eat")));
+        }
+
+        [TestCase(true, true, 38)]
+        [TestCase(true, true, 40)]
+        [TestCase(true, false, 38)]
+        [TestCase(false, true, 38)]
+        public void FieldMealReportsItsActualHealingAndOnlyTheBleedItStopped(bool commit, bool bleeding, int hp)
+        {
+            var zone = new Zone("Fight");
+            var hero = Actor(zone, 5, 40, "hero");
+            hero.SetTag("Player");
+            hero.AddPart(new InventoryPart());
+            hero.GetStat("Hitpoints").BaseValue = hp;
+            if (bleeding)
+                Assert.True(hero.ApplyEffect(new BleedingEffect(), Actor(zone, 4, 10, "hound"), zone));
+            int prior = CombatHistory.Count;
+            var food = new Entity { ID = "meal", BlueprintName = "FieldMeal" };
+            food.AddPart(new RenderPart { DisplayName = "wrapped field meal" });
+            food.AddPart(new PhysicsPart());
+            food.AddPart(new FieldMealPart());
+            Assert.True(hero.GetPart<InventoryPart>().AddObject(food));
+            var tx = new InventoryTransaction();
+            var eat = GameEvent.New("InventoryAction");
+            eat.SetParameter("Actor", (object)hero);
+            eat.SetParameter("Command", "Eat");
+            eat.SetParameter("InventoryTransaction", (object)tx);
+            food.FireEventAndRelease(eat);
+            Assert.AreEqual(40, hero.GetStatValue("Hitpoints"));
+            Assert.IsNull(hero.GetEffect<BleedingEffect>());
+            Assert.AreEqual(prior, CombatHistory.Count);
+            Assert.False(MessageLog.GetMessages().Any(line => line.Contains("stop bleeding")));
+            if (!commit)
+            {
+                tx.Rollback();
+                Assert.AreEqual(hp, hero.GetStatValue("Hitpoints"));
+                Assert.NotNull(hero.GetEffect<BleedingEffect>());
+                Assert.AreEqual(prior, CombatHistory.Count);
+                Assert.False(MessageLog.GetMessages().Any(line => line.Contains("eat the wrapped")));
+                return;
+            }
+            tx.Commit();
+            Assert.AreEqual(prior + 1, CombatHistory.Count);
+            var action = CombatHistory.At(prior);
+            Assert.AreEqual("You eat wrapped field meal", action.Title);
+            var heal = action.Facts.Single(f => f.Kind == CombatChange.Healing);
+            Assert.AreEqual((hp, 40), (heal.Before, heal.After));
+            Assert.AreEqual(bleeding, action.Facts.Any(f => f.Kind == CombatChange.Ended && f.Text == "Bleeding ended"));
+            Assert.AreEqual(bleeding, MessageLog.GetMessages().Any(line => line.Contains("stop bleeding")));
+            if (bleeding) Assert.AreEqual(1, action.Facts.Single(f => f.Origin > 0).Origin);
+        }
+
         [Test]
         public void EatingAtOneHpAndNaturalRecoveryAreSeparateEvents()
         {

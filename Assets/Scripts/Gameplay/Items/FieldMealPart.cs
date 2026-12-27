@@ -57,20 +57,29 @@ namespace CavesOfOoo.Core
             if (status != null)
                 for (int i = 0; i < status.GetAllEffects().Count; i++)
                     if (status.GetAllEffects()[i].GetType() == typeof(BleedingEffect)) { bleed = status.GetAllEffects()[i]; bleedIndex = i; break; }
-            int before = hp.BaseValue; tx?.Do(null, () => hp.BaseValue = before);
+            int before = hp.BaseValue, visibleBefore = hp.Value;
+            tx?.Do(null, () => hp.BaseValue = before);
             int healing = DiceRoller.Roll("3d4", rng ?? new Random());
             hp.BaseValue = (int)Math.Min((long)hp.Max, (long)hp.BaseValue + healing);
-            int healed = hp.BaseValue - before;
+            int visibleAfter = hp.Value, healed = visibleAfter - visibleBefore;
+            bool stopped = false;
             if (bleed != null)
             {
                 string cause = bleed.LastRemovalCause;
                 tx?.Do(null, () => { bleed.LastRemovalCause = cause; status.RestoreRemovedEffectForInventoryUndo(bleed, bleedIndex); });
-                status.RemoveEffect(bleed);
+                // Keep lifecycle callbacks immediate. The player sees the cure and
+                // the health gain together, only if the serving is actually spent.
+                stopped = actor.HasTag("Player") ? bleed.RemoveQuietly(status) : status.RemoveEffect(bleed);
             }
+            CombatHistory.HealingItem(actor, meal, "eat", visibleBefore, visibleAfter, tx, stopped ? bleed : null);
             void Report()
             {
-                MessageLog.Add("You eat the wrapped field meal." + (healed > 0 ? " You recover " + healed + " HP." : ""));
-                Diag.Record("event", "FieldMealEaten", actor, meal, new { healed, stoppedBleeding = bleed != null, fromGround = origin == ConsumptionOrigin.Ground, fromStorage = origin == ConsumptionOrigin.CarriedStorage });
+                if (actor.HasTag("Player"))
+                    MessageLog.Add("You eat the wrapped field meal."
+                        + (healed > 0 ? " You recover " + healed + " HP." : "")
+                        + (stopped ? " You stop bleeding." : ""));
+                else MessageLog.AddObserved(actor, actor.GetDisplayName() + " eats a wrapped field meal.");
+                Diag.Record("event", "FieldMealEaten", actor, meal, new { healed, stoppedBleeding = stopped, fromGround = origin == ConsumptionOrigin.Ground, fromStorage = origin == ConsumptionOrigin.CarriedStorage });
             }
             if (tx != null) tx.AfterCommit(Report);
             else Report();
