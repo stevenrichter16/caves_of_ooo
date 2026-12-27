@@ -95,10 +95,18 @@ namespace CavesOfOoo.Core
             if(e.ID=="GetInventoryActions")
             {
                 var actions=e.GetParameter<InventoryActionList>("Actions");
-                if(CanAct(actor,zone,"read"))actions?.AddAction("RegionalRequestRead","read the regional request","RegionalRequest:read",'q',9);
+                if (actions != null && CanAct(actor, zone, "read"))
+                {
+                    var read = actions.AddAction("RegionalRequestRead", "read request · " + definition.Title,
+                        "RegionalRequest:read", 'q', 10);
+                    read.Hint = Accepted ? "Review your delivery and payment."
+                        : "Check the terms before deciding. Reading leaves the offer open.";
+                }
                 if(actions!=null && CanAct(actor,zone,"accept"))
                 {
-                    var offer = actions.AddAction("RegionalRequestAccept","accept this request","RegionalRequest:accept",'a',9);
+                    string origin = definition.Kind == RegionalSituationKind.Recovery ? "origin" : "possible source";
+                    var offer = actions.AddAction("RegionalRequestAccept",
+                        $"accept this request · {origin} {RegionalSituationNotes.SourceFromTown(definition)}", "RegionalRequest:accept", 'a', 9);
                     var factory = WorldLocationContext.For(zone).Factory;
                     offer.Hint = definition.Kind == RegionalSituationKind.Recovery
                         ? RecoveryPackText(actor) + " " + RewardText(factory) + definition.BankBonusText
@@ -130,13 +138,22 @@ namespace CavesOfOoo.Core
             {
                 // Preview is ephemeral: never generate a remote zone or replace
                 // an accepted/released receipt just to explain the terms.
-                string preview=RegionalSituationNotes.Preview(definition,ParentEntity,manager.Factory,
-                    ObservedAvailability(actor,manager),Accepted);
-                if (definition.Kind == RegionalSituationKind.Supply && !Accepted)
-                    preview = SupplyInPack(actor, manager.Factory) + " The marked source is optional. " + preview;
-                if (definition.Kind == RegionalSituationKind.Recovery)
-                    preview = RecoveryPackText(actor) + " " + preview;
-                transaction.AfterCommit(()=>MessageLog.Add(preview));
+                var available = ObservedAvailability(actor, manager);
+                bool parcel = definition.Kind == RegionalSituationKind.Recovery;
+                string pack = parcel ? RecoveryPackText(actor) : SupplyInPack(actor, manager.Factory);
+                if (e.GetParameter<Action<AnnouncementDocument>>("OnReading") is { } present)
+                {
+                    var sheet = RegionalSituationNotes.RequestSheet(definition, ParentEntity, manager.Factory,
+                        available, Accepted, pack, RewardText(manager.Factory));
+                    transaction.AfterCommit(() => present(sheet));
+                }
+                else
+                {
+                    string preview = RegionalSituationNotes.Preview(definition, ParentEntity, manager.Factory, available, Accepted);
+                    if (parcel) preview = pack + " " + preview;
+                    else if (!Accepted) preview = pack + " The marked source is optional. " + preview;
+                    transaction.AfterCommit(() => MessageLog.Add(preview));
+                }
             }
             else if(action=="accept")
             {
@@ -147,9 +164,9 @@ namespace CavesOfOoo.Core
                     &&RegionalSituations.CarriedCargo(actor,definition,expectedInstance)==null)
                 {Reject(actor,action,"source-unavailable");return true;}
                 Accepted=true;
-                string note=RecordNote(actor,manager,"accepted");
-                string summary = confirm == null ? note : definition.Title + " [accepted].";
-                transaction.AfterCommit(()=>MessageLog.Add(summary+" Quest log · Active and Field Notes."));
+                RecordNote(actor, manager, "accepted");
+                string summary = definition.Title + " [accepted]. Quest log · Active and Field Notes.";
+                transaction.AfterCommit(() => MessageLog.Add(summary));
             }
             else if(action=="release")
             {

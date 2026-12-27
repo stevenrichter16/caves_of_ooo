@@ -3975,8 +3975,10 @@ namespace CavesOfOoo.Rendering
             // continue through their unchanged branches below.
             if (action.Command.StartsWith("RegionalRequest:", StringComparison.Ordinal))
             {
-                var result = InventorySystem.ExecuteCommand(
-                    new PerformInventoryActionCommand(target, action.Command), PlayerEntity, CurrentZone);
+                var request = new PerformInventoryActionCommand(target, action.Command);
+                if (action.Command == "RegionalRequest:read")
+                    request.OnReading = sheet => MessageLog.AddPresentedAnnouncement("Read request · " + sheet.Title, sheet);
+                var result = InventorySystem.ExecuteCommand(request, PlayerEntity, CurrentZone);
                 if (result.Success)
                     RequestZoneRedraw("RegionalRequest.Action");
                 _inputState = _worldActionMenuReturnState;

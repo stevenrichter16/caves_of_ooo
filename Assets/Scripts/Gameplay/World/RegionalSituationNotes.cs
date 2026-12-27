@@ -71,6 +71,36 @@ namespace CavesOfOoo.Core
                         ?" This offer remains unaccepted. You may inquire again if the original consignment becomes available."
                     :" Reading does not commit you. Interact with the recipient and choose 'accept this request' to take the work.");
 
+        internal static AnnouncementDocument RequestSheet(RegionalSituationDefinition d, Entity recipient,
+            EntityFactory factory, bool? available, bool accepted, string pack, string reward)
+        {
+            bool parcel = d.Kind == RegionalSituationKind.Recovery;
+            string goods = $"{d.ItemCount} × {ItemName(factory, d.ItemBlueprint)}";
+            string need = parcel ? $"Return the original sealed consignment of {goods}. Loose goods won't do."
+                : $"Bring {goods}. Goods from anywhere count.";
+            string source = parcel ? "Origin" : "Possible source";
+            string route = $"{source} · {SourceFromTown(d)}\nReturn to {recipient.GetDisplayName()} in {d.RecipientName} ({d.RecipientX},{d.RecipientY}).";
+            string next = accepted ? "Already accepted. You can deliver or release this request."
+                : parcel && available == false ? "The original parcel is missing. Check back if it turns up."
+                : "Reading leaves this open. Choose ‘accept this request’ to take the work.";
+            string status = !available.HasValue ? "Source unchecked." : available.Value
+                ? (parcel ? "Original parcel accounted for." : "Source available.")
+                : (parcel ? "Original parcel missing." : "Source exhausted. Other supplies count.");
+            return new AnnouncementDocument(d.Title, accepted ? "ACTIVE DELIVERY" : "REGIONAL REQUEST", new[]
+            {
+                new AnnouncementSection("The job", need + "\n" + reward + d.BankBonusText),
+                new AnnouncementSection("The journey", route + "\n" + status + Caution(d, available)),
+                new AnnouncementSection("Your pack", pack),
+                new AnnouncementSection("", next, AnnouncementTone.Muted)
+            });
+        }
+
+        private static string Caution(RegionalSituationDefinition d, bool? available) =>
+            d.SourceBiome == BiomeType.Grovelands ? " Choir law charges standing for digging local mineral veins. Some shallow ore caches hold iron-bearing washings. A hand sieve recovers the ore."
+            : d.SourceBiome == BiomeType.Sodden ? " Follow the dry approach. Heat makes peat release marsh gas."
+            : d.SourceBiome == BiomeType.Beating ? " Height exposure parches bare heads. Headgear or actual interior shelter protects you."
+            : available == true ? " The marked ripe rows can be harvested once, leaving stubble." : "";
+
         private static string Terms(RegionalSituationDefinition d,Entity recipient,EntityFactory factory,bool? available)
         {
             string who=recipient?.GetDisplayName()??"the request's recipient";
@@ -84,10 +114,7 @@ namespace CavesOfOoo.Core
                 :d.Kind==RegionalSituationKind.Supply
                     ?" At this reading, the marked local supply is unavailable or exhausted. Outside goods still fulfill the request."
                     :" The marked consignment is unavailable. It cannot be accepted unless the original cargo becomes available again.";
-            string warning=d.SourceBiome==BiomeType.Grovelands?" Choir law charges standing for digging local mineral veins. Some shallow ore caches hold iron-bearing washings. A hand sieve recovers the ore."
-                :d.SourceBiome==BiomeType.Sodden?" Follow the dry approach; heat makes peat release marsh gas." + d.BankBonusText
-                :d.SourceBiome==BiomeType.Beating?" Height exposure parches bare heads; headgear or actual interior shelter protects you."
-                :available==true?" The marked ripe rows can be harvested once, leaving stubble.":string.Empty;
+            string warning = Caution(d, available) + d.BankBonusText;
             return "Source ("+d.SourceX+","+d.SourceY+"); return to "+who+" in "+d.RecipientName
                 +" ("+d.RecipientX+","+d.RecipientY+"). "+request+availability+warning
                 +" Payment: "+d.RewardDrams+" drams and one "+ItemName(factory,d.RewardBlueprint)+".";

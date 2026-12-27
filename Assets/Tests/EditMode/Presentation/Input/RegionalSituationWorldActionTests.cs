@@ -77,6 +77,71 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(tick,turns.TickCount,"These C actions retain the generic zero-turn policy.");
         }
 
+        [TestCaseSource(nameof(BindingIds))]
+        public void ReadRequestIsASeparateFreeDecisionWithTermsAndLiveStatus(string id)
+        {
+            var d = RegionalSituations.Find(id);
+            var b = Bind(id);
+            StandBy(b.zone, b.recipient);
+            BuildInput(b.zone);
+            int tick = turns.TickCount;
+            bool known = manager.CachedZones.ContainsKey(d.SourceZoneId);
+            var actions = WorldInteractionSystem.GatherActions(b.recipient, player).ToList();
+            int read = actions.FindIndex(a => a.Command == "RegionalRequest:read");
+            int accept = actions.FindIndex(a => a.Command == "RegionalRequest:accept");
+            Assert.That(read, Is.GreaterThanOrEqualTo(0));
+            Assert.That(accept, Is.GreaterThan(read));
+            StringAssert.Contains("Reading leaves", actions[read].Hint);
+            MessageLog.Clear();
+            Select(b.zone, b.recipient, "RegionalRequest:read");
+            MessageLog.ConsumeAnnouncementWithPresentation(out _, out var sheet);
+            Assert.NotNull(sheet);
+            Assert.AreEqual("REGIONAL REQUEST", sheet.Kind);
+            Assert.AreEqual(d.Title, sheet.Title);
+            string terms = sheet.ToPlainText();
+            StringAssert.Contains(b.recipient.GetDisplayName(), terms);
+            StringAssert.Contains(d.RecipientName, terms);
+            StringAssert.Contains($"({d.SourceX},{d.SourceY})", terms);
+            StringAssert.Contains($"Pays {d.RewardDrams} drams", terms);
+            StringAssert.Contains("Your pack", terms);
+            StringAssert.Contains(d.Kind == RegionalSituationKind.Recovery
+                ? "original sealed" : "from anywhere", terms);
+            StringAssert.Contains("Reading leaves this open", terms);
+            Assert.That(MessageLog.GetMessages().Last().Length, Is.LessThan(105));
+            Assert.IsFalse(b.request.Accepted);
+            Assert.IsEmpty(RegionalSituationNotes.Read(player));
+            Assert.AreEqual(known, manager.CachedZones.ContainsKey(d.SourceZoneId));
+
+            Select(b.zone, b.recipient, "RegionalRequest:accept");
+            Assert.IsTrue(b.request.Accepted);
+            Assert.AreEqual(1, RegionalSituationNotes.Read(player).Count);
+            StringAssert.Contains("Quest log", MessageLog.GetMessages().Last());
+            Assert.That(MessageLog.GetMessages().Last().Length, Is.LessThan(120));
+            Select(b.zone, b.recipient, "RegionalRequest:read");
+            MessageLog.ConsumeAnnouncementWithPresentation(out _, out var accepted);
+            Assert.AreEqual("ACTIVE DELIVERY", accepted.Kind);
+            StringAssert.Contains("Already accepted", accepted.ToPlainText());
+            Assert.AreEqual(1, RegionalSituationNotes.Read(player).Count);
+            Assert.AreEqual(tick, turns.TickCount);
+        }
+
+        [Test]
+        public void NativeReadVetoCannotPublishAnUncommittedRequest()
+        {
+            var b = Bind("wellmeet-filters");
+            StandBy(b.zone, b.recipient);
+            BuildInput(b.zone);
+            var probe = new ActionProbe { FailRead = true };
+            player.AddPart(probe);
+            MessageLog.Clear();
+            Select(b.zone, b.recipient, "RegionalRequest:read");
+            Assert.AreEqual(1, probe.After);
+            Assert.IsNull(MessageLog.ConsumeAnnouncementWithPresentation(out _, out var sheet));
+            Assert.IsNull(sheet);
+            Assert.IsFalse(b.request.Accepted);
+            Assert.IsEmpty(RegionalSituationNotes.Read(player));
+        }
+
         [TestCase(false)][TestCase(true)]
         public void NativeWorldMenuDeliveryCommitsOnlyAfterSuccessfulNativePostAction(bool failAfter)
         {
@@ -147,13 +212,15 @@ namespace CavesOfOoo.Tests
         private sealed class ActionProbe:Part
         {
             public override string Name=>"RegionalWorldMenuProbe";
-            public int Before,After;public bool FailDelivery;
+            public int Before,After;public bool FailDelivery, FailRead;
             public override bool HandleEvent(GameEvent e)
             {
                 if(e.ID=="BeforeInventoryAction")Before++;
                 if(e.ID=="AfterInventoryAction")
                 {
                     After++;
+                    if (FailRead && e.GetStringParameter("Command") == "RegionalRequest:read")
+                        throw new InvalidOperationException("Native read refusal.");
                     if(FailDelivery&&e.GetStringParameter("Command")=="RegionalRequest:deliver")throw new InvalidOperationException("Native C post-action refusal.");
                 }
                 return true;
