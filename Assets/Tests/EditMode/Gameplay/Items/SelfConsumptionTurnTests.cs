@@ -15,6 +15,18 @@ namespace CavesOfOoo.Tests
         [TestCase("HealingTonic",1)] [TestCase("HealingTonic",3)] [TestCase("FieldMeal",1)] [TestCase("FieldMeal",3)]
         public void OnlySuccessfulActualUnitConsumptionEarnsOneTurn(string blueprint,int count)
         {var item=Food(blueprint,count);var proof=SelfConsumptionTurnProof.Capture(Actor,item,Command(item));int before=Units(Pack,item);Assert.False(proof.ShouldSpendTurn(true),"opening/reading is free");bool success=Act(item,Command(item));Assert.True(success);Assert.AreEqual(before-1,Units(Pack,item));Assert.True(proof.ShouldSpendTurn(success));Assert.False(proof.ShouldSpendTurn(false),"an unsuccessful command never charges");}
+        [TestCase(1)]
+        [TestCase(3)]
+        public void DrinkingOneDoseDoesNotReportTheRestOfTheStackAsDrunk(int count)
+        {
+            var item = Food("HealingTonic", count);
+            Assert.AreEqual(count, Units(Pack, item));
+            MessageLog.Clear();
+            Assert.True(Act(item, Command(item)));
+            Assert.AreEqual(count - 1, Units(Pack, item));
+            Assert.Contains("You drink healing tonic.", MessageLog.GetMessages());
+        }
+
         [Test] public void FoodAtFullHealthStillPaysForTheUnitActuallyConsumed()
         {Actor.GetStat("Hitpoints").BaseValue=Actor.GetStat("Hitpoints").Max;var item=Food();var proof=SelfConsumptionTurnProof.Capture(Actor,item,"Eat");Assert.True(Act(item,"Eat"));Assert.True(proof.ShouldSpendTurn(true));}
         [Test] public void RefundedOuterFailureCannotChargeForRestoredFood()

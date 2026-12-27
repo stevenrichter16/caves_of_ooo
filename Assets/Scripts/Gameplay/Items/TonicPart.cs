@@ -291,7 +291,7 @@ namespace CavesOfOoo.Core
                 bool neutral = !player || ParentEntity.HasPart<CureTonicPart>();
                 string subject = player ? "You" : target.GetDisplayName();
                 string displayMsg = !neutral && !string.IsNullOrEmpty(Message) ? Message
-                    : $"{subject} {verb} {(!neutral && origin == ConsumptionOrigin.Pack ? ParentEntity.GetDisplayName() : InventoryPart.GetUnitDisplayName(ParentEntity))}.";
+                    : $"{subject} {verb} {InventoryPart.GetUnitDisplayName(ParentEntity)}.";
                 MessageLog.AddObserved(target, displayMsg);
             }
 
