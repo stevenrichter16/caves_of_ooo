@@ -399,6 +399,100 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(tick+10,turns.TickCount);
         }
 
+        void AsGuest(Action play)
+        {
+            var reputation = PlayerReputation.GetAll();
+            var narrative = NarrativeStatePart.Current;
+            try
+            {
+                NarrativeStatePart.Current = new NarrativeStatePart();
+                PlayerReputation.Set(TentRightOath.Faction, 20);
+                other.SetTag("Faction", "OutlandRaiders");
+                Assert.True(actor.ApplyEffect(new UnderTheClothEffect(), actor, zone));
+                other.GetPart<BrainPart>().SetPersonallyHostile(actor, false);
+                Assert.True(FactionManager.IsHostile(actor, other));
+                play();
+            }
+            finally
+            {
+                NarrativeStatePart.Current = narrative;
+                PlayerReputation.Restore(reputation);
+            }
+        }
+
+        [TestCase(typeof(ShortBlades_Flurry), "Piercing")]
+        [TestCase(typeof(ShortBlades_Shank), "Piercing")]
+        [TestCase(typeof(Cudgel_Slam), "Cudgel")]
+        [TestCase(typeof(Cudgel_Disarm), "Cudgel")]
+        [TestCase(typeof(Axe_RendArmor), "Axe")]
+        [TestCase(typeof(Axe_Whirlwind), "Axe")]
+        [TestCase(typeof(Galvanism_ArcBolt), null)]
+        public void HostilePeopleAreUnderGuestRightToo(Type type, string weapon)
+        {
+            AsGuest(() =>
+            {
+                if (type == typeof(Cudgel_Disarm)) Equip(other, "Axe");
+                if (weapon != null) Equip(actor, weapon);
+                var skill = (BaseSkillPart)Activator.CreateInstance(type);
+                Assert.True(actor.GetPart<SkillsPart>().AddSkill(skill));
+                ability = actor.GetPart<ActivatedAbilitiesPart>().GetAbility(skill.ActivatedAbilityID);
+                StartCast();
+                Unspent("AwaitingAttackConfirm", alreadyHostile: true);
+                Assert.That(Question(), Does.Contain("guest-right").And.Contain("local farmer").And.Contain("-100"));
+                Call("ResolveAttackConfirmation", false);
+                Unspent(alreadyHostile: true);
+                Assert.True(actor.HasEffect<UnderTheClothEffect>());
+                StartCast();
+                Call("ResolveAttackConfirmation", true);
+                if (Mode == "WaitingForFxResolution") SettleCast();
+                Assert.Greater(ability.CooldownRemaining, 0);
+                Assert.True(TentRightOath.IsOathbreaker());
+                Assert.AreEqual(20 + UnderTheClothEffect.OathbreakRepLoss, PlayerReputation.Get(TentRightOath.Faction));
+            });
+        }
+
+        [TestCase(true)] [TestCase(false)]
+        public void ConfirmationCannotBeUsedWithAnotherCloth(bool spell)
+        {
+            AsGuest(() =>
+            {
+                if (spell) { PrepareSpell(new Galvanism_ArcBolt()); StartCast(); }
+                else Choose(new ShortBlades_Flurry());
+                Unspent("AwaitingAttackConfirm", alreadyHostile: true);
+                actor.GetPart<StatusEffectsPart>().RemoveEffect<UnderTheClothEffect>();
+                Assert.True(actor.ApplyEffect(new UnderTheClothEffect(), actor, zone));
+                other.GetPart<BrainPart>().SetPersonallyHostile(actor, false);
+                Call("ResolveAttackConfirmation", true);
+                Unspent(alreadyHostile: true);
+                Assert.True(actor.HasEffect<UnderTheClothEffect>());
+            });
+        }
+
+        [Test]
+        public void ADefensiveCounterCannotSpendGuestRight()
+        {
+            AsGuest(() =>
+            {
+                var weapon = Equip(actor, "Piercing").GetPart<MeleeWeaponPart>();
+                CombatSystem.PerformSingleAttack(actor, other, weapon, true, zone, new System.Random(51),
+                    provenance: MeleeStrikeProvenance.Action(MeleeStrikeOrigin.ReactiveCounter));
+                Assert.True(actor.HasEffect<UnderTheClothEffect>());
+                Assert.False(TentRightOath.IsOathbreaker());
+            });
+        }
+
+        [Test]
+        public void ACurseWithNoDirectDamageDoesNotPretendToBreakGuestRight()
+        {
+            AsGuest(() =>
+            {
+                PrepareSpell(new Cryomancy_ColdSnap());
+                StartCast();
+                Assert.AreNotEqual("AwaitingAttackConfirm", Mode);
+                Assert.True(actor.HasEffect<UnderTheClothEffect>());
+            });
+        }
+
         [TestCase("replace")] [TestCase("shift")] [TestCase("lose sight")] [TestCase("forget")]
         [TestCase("new zone")] [TestCase("new actor")] [TestCase("cooldown")] [TestCase("change command")]
         public void NeverTransferConsent(string change)

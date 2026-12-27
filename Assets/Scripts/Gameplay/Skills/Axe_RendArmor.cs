@@ -91,6 +91,7 @@ namespace CavesOfOoo.Skills
             // duration increase still counts, including at the protection floor.
             if (target.ApplyEffect(effect, actor, ctx.Zone))
             {
+                UnderTheClothEffect.Break(actor, target);
                 CombatHistory.MeleeContact(actor, target, result: "Armor targeted");
                 return true;
             }

@@ -4514,7 +4514,7 @@ namespace CavesOfOoo.Rendering
                 return;
             }
             MessageLog.Add(GetAbilityDisplayName(ability) + (NativeGamepadInput.ShowHints
-                ? " - aim, then confirm." : " - press a direction to cast."));
+                ? " - aim, then confirm." : " - choose a direction."));
         }
 
         /// <summary>
@@ -4597,7 +4597,7 @@ namespace CavesOfOoo.Rendering
         }
 
         private DirectedAttackIntent _skillAttack;
-        private SpellAttackIntent _spellAttack;
+        private AreaAttackIntent _areaAttack;
 
         private void CancelDirectionalAttack(string message)
         {
@@ -4611,22 +4611,22 @@ namespace CavesOfOoo.Rendering
         {
             if (ability == null || sourceCell == null || CurrentZone == null) return;
             DirectedAttackIntent intent = null;
-            SpellAttackIntent spellCast = null;
+            AreaAttackIntent area = null;
             ActivatedAbility registered = null;
             var skill = PlayerEntity?.GetPart<SkillsPart>()?.FindCommandSkill(ability.Command, out registered);
-            if ((skill is IDirectedAttackSkill || skill is SpellSkillPart) && registered != ability)
+            if ((skill is IDirectedAttackSkill or SpellSkillPart or Axe_Whirlwind) && registered != ability)
             {
                 CancelDirectionalAttack("Choose the skill and direction again.");
                 return;
             }
-            if (skill is SpellSkillPart spell && !(skill is IDirectedAttackSkill))
+            if (skill is Axe_Whirlwind || (skill is SpellSkillPart && skill is not IDirectedAttackSkill))
             {
-                spellCast = new SpellAttackIntent(spell, ability, PlayerEntity, CurrentZone, sourceCell, targetCell, dx, dy);
-                if (spellCast.NeedsConfirmation)
+                area = new AreaAttackIntent(skill, ability, PlayerEntity, CurrentZone, sourceCell, targetCell, dx, dy);
+                if (area.NeedsConfirmation)
                 {
-                    _spellAttack = spellCast;
+                    _areaAttack = area;
                     _pendingAbility = ability; // Includes radius casts with no direction prompt.
-                    OpenAttackConfirmation(spellCast.First);
+                    OpenAttackConfirmation(area.First);
                     return;
                 }
             }
@@ -4646,7 +4646,7 @@ namespace CavesOfOoo.Rendering
                     return;
                 }
             }
-            DispatchAbilityCommand(ability, sourceCell, dx, dy, targetCell, intent, cast: spellCast);
+            DispatchAbilityCommand(ability, sourceCell, dx, dy, targetCell, intent, cast: area);
         }
 
         private void ResolveSkillAttackConfirmation(bool confirmed, Entity expected)
@@ -4674,10 +4674,10 @@ namespace CavesOfOoo.Rendering
         }
 
         private void DispatchAbilityCommand(ActivatedAbility ability, Cell sourceCell, int dx, int dy, Cell targetCell,
-            DirectedAttackIntent intent, VaultIntent vault = null, SpellAttackIntent cast = null)
+            DirectedAttackIntent intent, VaultIntent vault = null, AreaAttackIntent cast = null)
         {
             var cmd = GameEvent.New(ability.Command);
-            if (cast != null) cmd.SetParameter("SpellAttackIntent", (object)cast);
+            if (cast != null) cmd.SetParameter("AreaAttackIntent", (object)cast);
             if (vault != null) cmd.SetParameter("VaultIntent", (object)vault);
             if (intent != null) cmd.SetParameter("DirectedAttackIntent", (object)intent);
             cmd.SetParameter("Zone", (object)CurrentZone);
@@ -5316,10 +5316,10 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
-            if (_spellAttack != null)
+            if (_areaAttack != null)
             {
-                var cast = _spellAttack;
-                _spellAttack = null;
+                var cast = _areaAttack;
+                _areaAttack = null;
                 ExitCenteredPopupOverlayViewToGameplay();
                 if (!confirmed) CancelDirectionalAttack("You decide against it.");
                 else if (target != cast.First || _pendingAbility != cast.Ability
@@ -5355,20 +5355,20 @@ namespace CavesOfOoo.Rendering
         {
             if (_drenchAttack != null) return _drenchAttack.Question;
             string name = target != null ? target.GetDisplayName() : "this creature";
-            if (OathAtRisk)
-                return $"Strike {name}? Lose guest-right for good ({UnderTheClothEffect.OathbreakRepLoss} Tent-Right).";
+            if (OathAtRisk) return OathQuestion(name) + " " + OathCost;
             if (_throwAttack != null)
             {
                 int count = _throwAttack.Preview.Bystanders.Count;
                 string atRisk = count == 1 ? name : $"{count} bystanders";
                 return $"Throw anyway? May hurt {atRisk}.";
             }
-            if (_spellAttack != null)
+            if (_areaAttack != null)
             {
-                string atRisk = _spellAttack.Count == 1 ? name : $"{_spellAttack.Count} bystanders";
-                if (_spellAttack.Ability.Command == "CommandDrenchLob")
+                string atRisk = _areaAttack.Count == 1 ? name : $"{_areaAttack.Count} bystanders";
+                if (!_areaAttack.IsSpell) return $"Use {GetAbilityDisplayName(_areaAttack.Ability)}? May hit {atRisk}.";
+                if (_areaAttack.Ability.Command == "CommandDrenchLob")
                     return $"Cast Drench Lob? May soak {atRisk}.";
-                return $"Cast {GetAbilityDisplayName(_spellAttack.Ability)}? May hurt {atRisk}.";
+                return $"Cast {GetAbilityDisplayName(_areaAttack.Ability)}? May hurt {atRisk}.";
             }
             return _skillAttack == null ? $"Attack {name}?" : $"Use {GetAbilityDisplayName(_skillAttack.Ability)} on {name}?";
         }

@@ -20,7 +20,7 @@ namespace CavesOfOoo.Tests
         {
             oldNarrative = NarrativeStatePart.Current;
             NarrativeStatePart.Current = new NarrativeStatePart();
-            oldRep = new Dictionary<string, int>(PlayerReputation.GetAll());
+            oldRep = PlayerReputation.GetAll();
             PlayerReputation.Set(TentRightOath.Faction, 20);
             input = Input();
             Zone.GetCell(11, 10).IsVisible = Zone.GetCell(11, 10).Explored = true;

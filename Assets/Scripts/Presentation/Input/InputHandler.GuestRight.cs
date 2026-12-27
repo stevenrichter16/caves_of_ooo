@@ -38,7 +38,19 @@ namespace CavesOfOoo.Rendering
         }
 
         GuestStrike _guestStrike;
-        bool OathAtRisk => _guestStrike != null;
+        bool OathAtRisk => _guestStrike != null || _skillAttack?.Bond != null
+            || _areaAttack?.OathAtRisk == true || (_vaultAttackConfirmation && _vaultChoice?.Bond != null);
+
+        string OathQuestion(string name)
+        {
+            var ability = _areaAttack?.Ability ?? _skillAttack?.Ability ?? (_vaultAttackConfirmation ? _vaultChoice?.Ability : null);
+            string atRisk = _areaAttack is { Count: > 1 } area ? $"{area.Count} targets" : name;
+            string action = ability == null ? "Strike" : GetAbilityDisplayName(ability) + " on";
+            return $"{action} {atRisk}?";
+        }
+
+        string OathCost => (_guestStrike != null ? "Lose guest-right for good" : "Risk losing guest-right for good")
+            + $" ({UnderTheClothEffect.OathbreakRepLoss} Tent-Right).";
 
         bool WarnGuestStrike(Entity other, ContactKind kind, Cell selected = null)
         {

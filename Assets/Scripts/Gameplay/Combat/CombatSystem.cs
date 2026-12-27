@@ -264,6 +264,11 @@ namespace CavesOfOoo.Core
                 var current=MeleeStrikeScope.Current;
                 provenance=current.Child(current.IsEmpty?MeleeStrikeOrigin.Ordinary:current.Origin);
             }
+            // Weapon skills such as Flurry go straight to a single strike.
+            // Break the same bond as a deliberate bump even on a miss. A
+            // passive counter or an extra strike is not a new player choice.
+            if (provenance.Origin == MeleeStrikeOrigin.ActiveAbility)
+                UnderTheClothEffect.Break(attacker, defender);
             using var history = CombatHistory.Attack(attacker, defender);
             using var strikeScope=new MeleeStrikeScope(provenance);
             // Per-attack correlation ID. WithCause sets the ambient

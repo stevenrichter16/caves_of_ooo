@@ -157,10 +157,11 @@ namespace CavesOfOoo.Rendering
             if (!string.IsNullOrEmpty(key))
             {
                 float h = Mathf.Min(25, bounds.height - 6);
-                var badge = new Rect(x, bounds.center.y - h / 2, 30, h);
+                float badgeWidth = Mathf.Max(30, 10 + key.Length * 8);
+                var badge = new Rect(x, bounds.center.y - h / 2, badgeWidth, h);
                 Frame(badge, LBorder, LBackground);
                 Label(badge, key, disabled ? LMuted : LGold, 14, TextAnchor.MiddleCenter);
-                x += 42;
+                x += badgeWidth + 12;
             }
             if (icon != null)
             {

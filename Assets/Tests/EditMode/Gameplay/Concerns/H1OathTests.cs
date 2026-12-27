@@ -273,6 +273,10 @@ namespace CavesOfOoo.Tests
                 StringAssert.Contains("Beasts", line);
                 StringAssert.Contains("breaks", line);
                 StringAssert.Contains("31 ticks", line);
+                cloth.ExpiryTick = WorldClock.CurrentTick + WorldClock.DayLengthTicks * 3;
+                StringAssert.Contains("3 days", EffectDescriber.Describe(cloth));
+                cloth.ExpiryTick -= 60;
+                StringAssert.Contains("about 72 hours", EffectDescriber.Describe(cloth));
                 cloth.ExpiryTick = WorldClock.CurrentTick + 1;
                 StringAssert.Contains("1 tick left", EffectDescriber.Describe(cloth));
                 cloth.ExpiryTick--;

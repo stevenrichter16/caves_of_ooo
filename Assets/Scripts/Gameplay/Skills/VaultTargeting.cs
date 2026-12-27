@@ -87,6 +87,7 @@ namespace CavesOfOoo.Skills
         readonly Zone zone;
         readonly Cell landing;
         readonly bool hostile, calmed;
+        internal readonly UnderTheClothEffect Bond;
 
         VaultIntent(Entity actor, Zone zone, ActivatedAbility ability, Cell selection, Cell landing, Entity target)
         {
@@ -99,9 +100,10 @@ namespace CavesOfOoo.Skills
             Target = target;
             hostile = target != null && FactionManager.IsHostile(actor, target);
             calmed = CompanionCombat.UnderCalm(target);
+            Bond = UnderTheClothEffect.AtStake(actor, target);
         }
 
-        public bool NeedsConfirmation => Target != null && (!hostile || calmed);
+        public bool NeedsConfirmation => Target != null && (!hostile || calmed || Bond != null);
 
         internal static VaultIntent Choose(Entity actor, Zone zone, ActivatedAbility ability, Cell selected)
         {
@@ -123,6 +125,7 @@ namespace CavesOfOoo.Skills
             return VaultTargeting.TryPlan(actor, zone, selection.X, selection.Y, out var now, out var contact, out _)
                 && now == landing && contact == Target
                 && (Target == null || (WorldResourceActions.DisclosedGroundOccupant(Target, zone, selection)
+                    && Bond == UnderTheClothEffect.AtStake(actor, Target)
                     && hostile == FactionManager.IsHostile(actor, Target) && calmed == CompanionCombat.UnderCalm(Target)));
         }
     }

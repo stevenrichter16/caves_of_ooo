@@ -562,7 +562,7 @@ namespace CavesOfOoo.Skills
 
             var intent = e.GetParameter<DirectedAttackIntent>("DirectedAttackIntent");
             var vault = e.GetParameter<VaultIntent>("VaultIntent");
-            var cast = e.GetParameter<SpellAttackIntent>("SpellAttackIntent");
+            var cast = e.GetParameter<AreaAttackIntent>("AreaAttackIntent");
             if ((cast != null && (cast.NeedsConfirmation || !cast.IsCurrent(ParentEntity, zone, e.ID, sourceCell, targetCell, dx, dy)))
                 || (intent != null && (intent.NeedsConfirmation || !intent.IsCurrent(ParentEntity, zone, e.ID, sourceCell, targetCell, dx, dy)))
                 || (vault != null && !vault.IsCurrent(ParentEntity, zone, e.ID, sourceCell, targetCell)))

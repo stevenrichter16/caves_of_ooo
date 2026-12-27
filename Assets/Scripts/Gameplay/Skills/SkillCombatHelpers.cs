@@ -47,10 +47,11 @@ namespace CavesOfOoo.Skills
         public readonly string Command;
         readonly IDirectedAttackSkill skill;
         readonly bool hostile, calmed, ready;
+        internal readonly UnderTheClothEffect Bond;
         readonly MeleeWeaponPart approachWeapon;
         readonly Cell targetAnchor;
         bool confirmed;
-        public bool NeedsConfirmation => Target != null && (!hostile || calmed) && ready && !confirmed;
+        public bool NeedsConfirmation => Target != null && (!hostile || calmed || Bond != null) && ready && !confirmed;
         internal void Confirm() => confirmed = true;
 
         private DirectedAttackIntent(Entity actor, Zone zone, Cell source, Cell selection, int dx, int dy, Cell contact, Entity target,
@@ -70,6 +71,8 @@ namespace CavesOfOoo.Skills
             hostile = target != null && FactionManager.IsHostile(actor, target);
             calmed = CompanionCombat.UnderCalm(target);
             ready = target != null && attack.CanAttemptAttack(actor, target);
+            // Frostbind is aimed like a blow but only applies a hold.
+            if (ready && attack is not Cryomancy_Frostbind) Bond = UnderTheClothEffect.AtStake(actor, target);
             if (attack is IApproachAttackSkill approach)
             {
                 approachWeapon = approach.ApproachWeapon(actor);
@@ -148,7 +151,7 @@ namespace CavesOfOoo.Skills
             var now = Choose(actor, zone, source, selection, dx, dy, Ability, skill, out _);
             return now != null && now.Contact == Contact && now.Target == Target
                 && now.targetAnchor == targetAnchor && now.approachWeapon == approachWeapon
-                && now.hostile == hostile && now.calmed == calmed && now.ready == ready;
+                && now.hostile == hostile && now.calmed == calmed && now.ready == ready && now.Bond == Bond;
         }
 
         bool StillOwnsCommand()
@@ -168,7 +171,7 @@ namespace CavesOfOoo.Skills
             var next = MultiCellAbilityQueries.VisibleApproach(Zone,Actor,current,DX,DY,remaining,out var edge);
             return next == Target && edge == Contact && Zone.GetEntityCell(Target) == targetAnchor
                 && FactionManager.IsHostile(Actor,Target) == hostile && CompanionCombat.UnderCalm(Target) == calmed
-                && skill.CanAttemptAttack(Actor,Target);
+                && UnderTheClothEffect.AtStake(Actor,Target) == Bond && skill.CanAttemptAttack(Actor,Target);
         }
 
         internal bool AllowsContact(Entity encountered, Cell edge) =>

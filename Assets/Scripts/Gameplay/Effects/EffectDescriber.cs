@@ -184,7 +184,9 @@ namespace CavesOfOoo.Core
                         + " Strength and Agility until watered.";
                 case UnderTheClothEffect oath:
                     int left = System.Math.Max(0, oath.ExpiryTick - WorldClock.CurrentTick);
-                    string time = left == 0 ? "Guest-right is ending." : left == 1 ? "1 tick left." : left + " ticks left.";
+                    string time = left == 0 ? "Guest-right is ending."
+                        : left >= WorldClock.DayLengthTicks / 24 ? "Time left: " + WorldClock.DescribeDuration(left) + "."
+                        : left == 1 ? "1 tick left." : left + " ticks left.";
                     if (oath.Owner?.HasTag("Player") == true)
                         return "You are a guest. People spare you. Beasts can attack. Striking a person breaks the oath. " + time;
                     if (!string.IsNullOrEmpty(oath.HostId) && oath.HostId == Storylets.StoryletPart.LocalPlayer?.ID)
