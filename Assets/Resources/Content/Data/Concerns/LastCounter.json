@@ -9,10 +9,11 @@
       "Title": "The Third Retreat",
       "DecisionNote": "Read the old ledger to keep the usual shop rates. Clear the abandoned post to buy panacea or a warded cloak here. Pay 150 drams to keep the post open instead, and its trade rate rises 10%. Expect to pay more here and get less for goods you sell.",
       "Pitch": "Orders from Tally, settled and stamped: pull the Counter back. Again. This is the third time in two generations, and the first two counters are still out there to the east, standing empty, which is not a good look for a business. The reason on the order is 'deliveries east of this point are not arriving'. The order doesn't say what is not arriving them. I'd rather not move, friend. The well's good and the sign's freshly painted. Tell me why the first counter closed, or clear whatever is sitting on the east road, and I can write Tally a better reason than 'we were nervous'. Or there's a rate for staying. There's always a rate.",
-      "Thanks": "The Counter stays where it's standing, and the sign stays true: we still can't guarantee delivery past this point. We can guarantee the point. That's the rate, and you've paid it in your own coin.",
+      "Thanks": "The Counter stays where it's standing. We still can't guarantee delivery past this point. We can guarantee the point.",
       "Approaches": [
         {
           "Id": "ledger",
+          "ReportThanks": "No crates out and a receipt back anyway? I'll send Tally the last page of that ledger. The Counter stays, and so do the usual rates.",
           "Kind": "Read",
           "Label": "Read the first counter's last ledger, in the empty post a field east of here.",
           "Objective": "Read the last ledger of the first abandoned counter",
@@ -29,6 +30,7 @@
         },
         {
           "Id": "road",
+          "ReportThanks": "You've cleared the old post. We can stay and bring our rates down a little. I've put panacea and a warded cloak on the shelf for the next soul heading east.",
           "Kind": "Confront",
           "Label": "Clear what nests in the first counter, a field east.",
           "Objective": "Clear the first abandoned counter east of the Last Counter",
@@ -55,6 +57,7 @@
         },
         {
           "Id": "surcharge",
+          "ReportThanks": "Your 150 drams are on the books. The Counter stays. The rate here goes up 10%, even for the person who kept us open. Head office insists.",
           "Kind": "Settle",
           "Label": "Pay the Concord's continuity surcharge.",
           "Objective": "Pay the continuity surcharge to keep the Counter where it is",

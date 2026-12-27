@@ -288,6 +288,13 @@ namespace CavesOfOoo.Tests
             ReadPlaced(old, "lastcounter-ledger");
             Tick(); Assert.AreEqual(1, Approach("lastcounter.retreat"));
             Assert.True(Holds(CounterZone, "LastCounter.LedgerRead"));
+            MoveTo(counter);
+            string line = ConcernConversation.BuildNode("report|lastcounter.retreat", envoy, player).Text;
+            StringAssert.Contains("ledger", line);
+            StringAssert.Contains("usual rates", line);
+            StringAssert.DoesNotContain("150 drams", line);
+            StringAssert.DoesNotContain("paid", line);
+            Assert.AreEqual(1.0, PlaceConsequences.PriceModifier(envoy), 1e-9);
             StringAssert.Contains("rate is under review", PlaceConsequences.LineFor(TallyZone));
         }
 
@@ -307,6 +314,10 @@ namespace CavesOfOoo.Tests
             Assert.True(Holds(CounterZone, "LastCounter.Held"));
             MoveTo(counter);
             PlaceConsequences.OnZoneEntered(player, counter, arriving: true);
+            string line = ConcernConversation.BuildNode("report|lastcounter.retreat", envoy, player).Text;
+            StringAssert.Contains("cleared", line);
+            StringAssert.Contains("panacea", line);
+            StringAssert.DoesNotContain("150 drams", line);
             Assert.GreaterOrEqual(ConcernItems.CountCarried(envoy, "Panacea"), 1, "expedition goods on the shelf");
             Assert.GreaterOrEqual(ConcernItems.CountCarried(envoy, "WardedCloak"), 1);
             Assert.AreEqual(0.95, PlaceConsequences.PriceModifier(envoy), 1e-9);
@@ -320,6 +331,9 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(150, TradeSystem.GetDrams(player));
             Tick(); Assert.AreEqual(3, Approach("lastcounter.retreat"));
             Assert.True(Holds(CounterZone, "LastCounter.Underwritten"));
+            string line = ConcernConversation.BuildNode("report|lastcounter.retreat", envoy, player).Text;
+            StringAssert.Contains("150 drams", line);
+            StringAssert.Contains("10%", line);
             Assert.AreEqual(1.1, PlaceConsequences.PriceModifier(envoy), 1e-9, "you paid for it, so you pay for it");
         }
 
