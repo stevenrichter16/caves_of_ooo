@@ -17,6 +17,7 @@ namespace CavesOfOoo.Skills
         readonly AbilityTargetingMode mode;
         readonly List<(Entity person, Cell at)> bystanders;
         readonly bool hasInk;
+        readonly Cell lobLanding;
         bool confirmed;
 
         public readonly ActivatedAbility Ability;
@@ -41,8 +42,12 @@ namespace CavesOfOoo.Skills
             DX = dx;
             DY = dy;
             hasInk = InkAvailable();
+            lobLanding = LobLanding();
             bystanders = InReach();
         }
+
+        Cell LobLanding() => spell is Hydromancy_DrenchLob
+            ? Hydromancy_DrenchLob.Preview(zone, actor, Selection, DX, DY).Impact : null;
 
         bool InkAvailable() => !(spell is ConsumingRiteSkillBase) || GrimoireInk.FindInked(actor) != null;
 
@@ -72,6 +77,12 @@ namespace CavesOfOoo.Skills
                 case Pyromancy_Conflagration _:
                 case Galvanism_Thunderclap _:
                     return SpellTargeting.GetCreaturesInRadius(zone, Source.X, Source.Y, range, actor,
+                        recordFx: false, visibleOnly: true);
+                case Hydromancy_DrenchLob _:
+                    // Aiming over a villager can stop the lob early. Warn
+                    // about the visible splash, never a hidden interceptor.
+                    return lobLanding == null ? null : SpellTargeting.GetCreaturesInRadius(
+                        zone, lobLanding.X, lobLanding.Y, Hydromancy_DrenchLob.LOB_RADIUS, actor,
                         recordFx: false, visibleOnly: true);
                 case Hydromancy_JetBlast _:
                 case Pyromancy_FlameJet _:
@@ -137,6 +148,7 @@ namespace CavesOfOoo.Skills
             var skills = actor.GetPart<SkillsPart>();
             if (skills == null || skills.FindCommandSkill(command, out var registered) != spell
                 || registered != Ability) return false;
+            if (LobLanding() != lobLanding) return false;
             var now = InReach();
             if (now.Count != bystanders.Count) return false;
             for (int i = 0; i < now.Count; i++)

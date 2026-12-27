@@ -51,6 +51,24 @@ namespace CavesOfOoo.Tests
             z.TileState.WriteCloud(x,y,"fungal-spores",4);
         }
         [Test]
+        public void DrenchLobFilmKeepsItsRemainingTimeAcrossReload()
+        {
+            using var f = new DecodeIsolationFixture(aura: false);
+            var zone = Active(f.Saved);
+            var caster = f.Saved.Player;
+            var source = zone.GetEntityCell(caster);
+            var ctx = new CavesOfOoo.Skills.SkillEventContext { Attacker = caster, Zone = zone, DirectionX = 1 };
+            Assert.True(new CavesOfOoo.Skills.Hydromancy_DrenchLob().OnCommand(ctx));
+            int landing = source.X + CavesOfOoo.Skills.Hydromancy_DrenchLob.LOB_RANGE;
+            zone.TileState.Tick();
+            var restored = Active(Round(f));
+            Assert.AreEqual(2, restored.TileState.CoatingTurns(landing, source.Y, "water"));
+            restored.TileState.Tick();
+            restored.TileState.Tick();
+            Assert.False(restored.TileState.HasCoating(landing, source.Y, "water"));
+        }
+
+        [Test]
         public void PermanentWaterOnlyTileSurvivesWithAdjacentEmptyControl()
         {
             using(var f=new DecodeIsolationFixture(aura:false))

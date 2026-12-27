@@ -20,7 +20,7 @@
           "Name": "Drench Lob",
           "Class": "Hydromancy_DrenchLob",
           "Cost": 1,
-          "Description": "Soaks radius 2 by the first body, wall or range 6.",
+          "Description": "Water at impact. Spray radius 2. Aim up to 6.",
           "Foreground": "B",
           "Detail": "C"
         },
@@ -36,7 +36,7 @@
           "Name": "Quench",
           "Class": "Hydromancy_Quench",
           "Cost": 1,
-          "Description": "A burst of conjured water: 1d3 damage in a line, range 5, soaking the target (Wet) and cooling it −150J — the setup half of the soak-then-shock grammar. Cooldown 6. Also taught by the Quench grimoire.",
+          "Description": "A water bolt flies up to 5 tiles and hits the first target for 1d3 damage. It can soak and cool surviving creatures and breakable objects. Cooldown 6. Also taught by the Quench grimoire.",
           "Foreground": "B",
           "Detail": "C"
         },

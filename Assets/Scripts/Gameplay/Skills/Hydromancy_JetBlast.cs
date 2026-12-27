@@ -167,6 +167,7 @@ namespace CavesOfOoo.Skills
                 FireDouse.Spray(actor, ctx.Zone, cell);
             }
             int watered = CropWateringService.Splash(ctx.Zone, splash, CropWateringService.SplashRounds, committed: true);
+            CropWateringService.ReportSplash(watered);
             if (watered > 0)
                 MessageLog.Add("Soil darkens around " + watered + " crop" + (watered == 1 ? "." : "s."));
             return splash;

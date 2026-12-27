@@ -459,7 +459,22 @@ namespace CavesOfOoo.Core
             if (!string.IsNullOrEmpty(r.OutputResidue))
                 state.WriteResidue(x, y, r.OutputResidue, r.OutputResidueTurns);
             if (!string.IsNullOrEmpty(r.OutputCloud))
+            {
+                bool rising = r.OutputCloud == "steam" && state.Cloud(x, y) != "steam";
                 state.WriteCloud(x, y, r.OutputCloud, r.OutputCloudTurns);
+                // A hot surface can react at turn end, after the cast is
+                // already in history. Label the visible change where it
+                // happened, without attributing it to the most recent action.
+                if (rising && state.Cloud(x, y) == "steam" && MessageLog.Observed
+                    && zone.GetCell(x, y) is { IsVisible: true, Explored: true } at)
+                    foreach (var surface in at.Objects)
+                        if (surface.GetPart<TileStateSourcePart>() is { Heat: > 0 }
+                            && AsciiFxBus.CanShowEventText(zone, surface))
+                        {
+                            AsciiFxBus.EmitEventText(zone, surface, "Steam", "&C");
+                            break;
+                        }
+            }
 
             if (!string.IsNullOrEmpty(r.OutputCoating))
                 SpellFxCapture.RecordGround(zone, x, y, "coating", r.OutputCoating, r.OutputCoatingTurns);

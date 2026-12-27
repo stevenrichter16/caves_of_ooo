@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using CavesOfOoo.Core;
 
@@ -18,15 +19,9 @@ namespace CavesOfOoo.Skills
     /// the trade for its reach. Shoving here would scatter the very
     /// cluster it just soaked.</para>
     ///
-    /// <para><b>SCOPE DIVERGENCE.</b> The plan called this "lobbed,
-    /// radius 2 at range 6" with a freely chosen impact point. The
-    /// targeting system has three modes — AdjacentCell, DirectionLine,
-    /// SelfCentered (AbilityTargetingMode.cs:8-10) — and none of them
-    /// lets a player pick an arbitrary cell at range. Rather than grow
-    /// the input/UI layer inside a content milestone, the lob flies
-    /// along an aimed line and bursts where it stops: on the first
-    /// creature it meets, or at maximum range. Same radius, same reach,
-    /// aimed the way every other ranged power in the game is aimed.</para>
+    /// The directional shortcut flies to range six. The optional cursor
+    /// selects a nearer point. Both flights stop at bodies and short of
+    /// walls. Only the impact receives a film, never the flight path.
     /// </summary>
     public class Hydromancy_DrenchLob : SpellSkillPart
     {
@@ -54,88 +49,172 @@ namespace CavesOfOoo.Skills
             };
         }
 
-        protected override bool ResolveSpell(SkillEventContext ctx)
+        public const int FilmTurns = 3;
+
+        // Both casts and previews use the same grid line. Round half steps
+        // away from the origin, independently of the octant. The visible
+        // prefix may be drawn even when the impact is unknown.
+        internal readonly struct Flight
         {
-            if (ctx == null || ctx.Attacker == null) return false;
-            var actor = ctx.Attacker;
-            if (ctx.Zone == null) { EmitSkillRejectedDiag(ctx, "no_zone"); return false; }
+            readonly Cell source;
+            readonly int x, y, length;
+            internal readonly int Steps;
+            internal readonly Cell Impact;
+            internal readonly bool Known;
 
-            int dx = ctx.DirectionX, dy = ctx.DirectionY;
-            if (dx == 0 && dy == 0) { EmitSkillRejectedDiag(ctx, "no_direction"); return false; }
-
-            var actorPos = ctx.Zone.GetEntityPosition(actor);
-            if (actorPos.x < 0) { EmitSkillRejectedDiag(ctx, "actor_not_in_zone"); return false; }
-
-            // Fly until we hit a body or run out of range. Unlike a line
-            // power we want the IMPACT CELL, not the creature list, so
-            // the walk is here rather than in SkillLine.
-            int impactX = actorPos.x, impactY = actorPos.y;
-            bool foundBody = false;
-            bool visibleFlight = actor.HasTag("Player");
-            int distance = 0;
-            for (int step = 0; step < LOB_RANGE; step++)
+            internal Flight(Cell source, int x, int y, int length, int steps, Cell impact, bool known)
             {
-                int nx = impactX + dx, ny = impactY + dy;
-                if (!ctx.Zone.InBounds(nx, ny)) break;
-                var cell = ctx.Zone.GetCell(nx, ny);
-                if (cell == null) break;
-                if (cell.IsSolid())
-                {
-                    visibleFlight &= cell.IsSolid(visibleOnly: true);
-                    break; // splashes against the wall, short
-                }
-
-                impactX = nx; impactY = ny;
-                distance++;
-                visibleFlight &= cell.IsVisible && cell.Explored;
-                SpellFxCapture.PathCell(ctx.Zone, nx, ny);
-
-                bool creatureHere = false;
-                for (int i = 0; i < cell.Occupants.Count; i++)
-                {
-                    var e = cell.Occupants[i];
-                    if (e == null || e == actor) continue;
-                    if (!e.HasTag("Creature")) continue;
-                    visibleFlight &= cell.ShowsOccupant(e);
-                    creatureHere = true;
-                    break;
-                }
-                if (creatureHere) { foundBody = true; break; }
+                this.source = source;
+                this.x = x;
+                this.y = y;
+                this.length = length;
+                Steps = steps;
+                Impact = impact;
+                Known = known;
             }
 
-            if (impactX == actorPos.x && impactY == actorPos.y)
+            static int Offset(int delta, int step, int length)
+                => Math.Sign(delta) * ((Math.Abs(delta) * step + length / 2) / length);
+
+            internal Point At(int step) => new Point(
+                source.X + Offset(x, step, length), source.Y + Offset(y, step, length));
+        }
+
+        internal static Flight Preview(Zone zone, Entity actor, Cell selection, int dx = 0, int dy = 0)
+            => Trace(zone, actor, selection, dx, dy, preview: true);
+
+        static Flight Trace(Zone zone, Entity actor, Cell selection, int dx, int dy, bool preview)
+        {
+            var source = actor == null ? null : zone?.GetEntityCell(actor);
+            if (source == null || source.Level != WalkLevel.Ground) return default;
+            if (selection != null)
             {
-                // Never left the caster's cell — walled in immediately.
+                if (selection != zone.GetCell(selection.X, selection.Y)) return default;
+                dx = selection.X - source.X;
+                dy = selection.Y - source.Y;
+            }
+            else
+            {
+                if (dx < -1 || dx > 1 || dy < -1 || dy > 1) return default;
+                dx *= LOB_RANGE;
+                dy *= LOB_RANGE;
+            }
+            int length = Math.Max(Math.Abs(dx), Math.Abs(dy));
+            if (length == 0 || length > LOB_RANGE) return default;
+
+            int steps = 0;
+            Cell impact = null;
+            bool known = true;
+            var ray = new Flight(source, dx, dy, length, 0, null, false);
+            for (int step = 1; step <= length; step++)
+            {
+                var p = ray.At(step);
+                if (!zone.InBounds(p.X, p.Y)) break;
+                var cell = zone.GetCell(p.X, p.Y);
+                known &= cell.IsVisible && cell.Explored;
+                if (preview && !known) { impact = null; break; }
+                if (cell.IsSolid(visibleOnly: preview))
+                {
+                    known &= cell.IsSolid(visibleOnly: true);
+                    break;
+                }
+                impact = cell;
+                steps = step;
+                bool intercepted = false;
+                foreach (var occupant in cell.Occupants)
+                {
+                    if (occupant == null || occupant == actor || preview && !cell.ShowsOccupant(occupant)) continue;
+                    if (!occupant.HasTag("Creature")) continue;
+                    known &= cell.ShowsOccupant(occupant);
+                    intercepted = true;
+                    break;
+                }
+                if (intercepted) break;
+            }
+            return new Flight(source, dx, dy, length, steps, impact, known);
+        }
+
+        protected override bool ResolveSpell(SkillEventContext ctx)
+        {
+            if (ctx?.Attacker == null) return false;
+            var actor = ctx.Attacker;
+            var zone = ctx.Zone;
+            if (zone == null) { EmitSkillRejectedDiag(ctx, "no_zone"); return false; }
+            if (zone.GetEntityCell(actor) == null) { EmitSkillRejectedDiag(ctx, "actor_not_in_zone"); return false; }
+
+            // NPC tactics populate TargetCell even for ordinary directional powers.
+            var aim = actor.HasTag("Player") ? ctx.TargetCell : null;
+            int dx = ctx.DirectionX, dy = ctx.DirectionY;
+            if (aim == null && (dx == 0 && dy == 0 || dx < -1 || dx > 1 || dy < -1 || dy > 1))
+            {
+                EmitSkillRejectedDiag(ctx, "no_direction");
+                return false;
+            }
+            if (aim != null && Preview(zone, actor, aim).Impact == null)
+            {
+                EmitSkillRejectedDiag(ctx, "no_visible_landing");
+                MessageLog.Add("Choose a visible landing within six cells.");
+                return false;
+            }
+            var flight = Trace(zone, actor, aim, dx, dy, preview: false);
+            var impact = flight.Impact;
+            if (actor.HasTag("Player"))
+                SpellFxCapture.LimitToObservation(zone, flight.Known);
+            if (impact == null)
+            {
+                // A hidden obstruction immediately beside the caster must
+                // not turn the ability into a free probe of the next tile.
+                if (actor.HasTag("Player") && !flight.Known)
+                {
+                    MessageLog.Add(actor.GetDisplayName() + "'s drench lob bursts.");
+                    return true;
+                }
                 EmitSkillRejectedDiag(ctx, "line_blocked");
                 MessageLog.Add(actor.GetDisplayName() + "'s lob has nowhere to fly.");
                 return false;
             }
+            for (int step = 1; step <= flight.Steps; step++)
+            {
+                var p = flight.At(step);
+                SpellFxCapture.PathCell(zone, p.X, p.Y);
+            }
 
             var splash = new List<Cell>();
-            var caught = SpellTargeting.GetCreaturesInRadius(
-                ctx.Zone, impactX, impactY, LOB_RADIUS, exclude: actor, affectedCells: splash);
-            int watered = CropWateringService.Splash(ctx.Zone, splash, SOIL_ROUNDS, caught.Count > 0);
-            string where = visibleFlight ? $" {distance} cell{(distance == 1 ? "" : "s")} away" : "";
-            string burst = actor.GetDisplayName() + "'s drench lob bursts" + where;
-            if (caught.Count == 0 && watered == 0)
-            {
-                EmitSkillRejectedDiag(ctx, foundBody ? "no_target" : "burst_on_empty_ground");
-                MessageLog.Add(burst + " without effect.");
-                return false;
-            }
+            var caught = SpellTargeting.GetCreaturesInRadius(zone, impact.X, impact.Y, LOB_RADIUS,
+                exclude: actor, affectedCells: splash);
+            int watered = CropWateringService.Splash(zone, splash, SOIL_ROUNDS, committed: true);
+            CropWateringService.ReportSplash(watered);
 
             float moisture = HydromancySkill.ApplyMoistureBonus(actor, LOB_MOISTURE);
             int visibleHits = 0;
             foreach (var target in caught)
             {
-                if (ctx.Zone.GetEntityCell(target) == null) continue;
+                if (zone.GetEntityCell(target) == null) continue;
                 if (CombatHistory.Seen(target)) visibleHits++;
                 CombatHistory.SpellTarget(actor, target);
-                target.ApplyEffect(new WetEffect(moisture), actor, ctx.Zone);
+                target.ApplyEffect(new WetEffect(moisture), actor, zone);
             }
 
+            // This is one short-lived surface layer, not a refillable pool.
+            // Like Jet Blast, use the regular hearth and tile reaction paths.
+            // An unwitnessed hit cannot supply a map coordinate to the
+            // combat log via a ground-reaction link.
+            using (flight.Known ? null : MessageLog.WithoutObserver())
+                ZoneTileStateSystem.WriteCoating(zone, impact.X, impact.Y, "water", FilmTurns, actor, Name);
+            FireDouse.Spray(actor, zone, impact);
+            ZoneTileStateSystem.ResolveAfterAbility(zone, actor);
+
+            bool observed = flight.Known && actor.HasTag("Player") && impact.IsVisible && impact.Explored;
+            string where = observed ? $" {flight.Steps} cell{(flight.Steps == 1 ? "" : "s")} away" : "";
+            string burst = actor.GetDisplayName() + "'s drench lob bursts" + where;
             if (visibleHits > 0)
                 burst += ", splashing " + visibleHits + " target" + (visibleHits == 1 ? "" : "s");
+            if (observed)
+            {
+                bool wet = zone.TileState.HasCoating(impact.X, impact.Y, "water");
+                CombatHistory.Add(CombatChange.Ground, (wet ? "Water" : "Burst") + where, "Impact");
+                if (wet) burst += ". Water coats the impact tile";
+            }
             if (watered > 0)
                 burst += ". Soil darkens around " + watered + " crop" + (watered == 1 ? "" : "s");
             MessageLog.Add(burst + ".");

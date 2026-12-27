@@ -126,7 +126,8 @@ namespace CavesOfOoo.Tests
             var z = new Zone(); var actor = F.Owner(null, true); F.Place(z, actor, 5, 10);
             var target = F.Owner(body ? "0,0;0,1" : null, true); F.Place(z, target, 8, 9);
             var witness = F.Owner(null, true); F.Place(z, witness, 6, 11);
-            Assert.AreEqual(body, new Hydromancy_DrenchLob().OnCommand(F.Context(z, actor)));
+            Assert.True(new Hydromancy_DrenchLob().OnCommand(F.Context(z, actor)));
+            Assert.True(z.TileState.HasCoating(body ? 8 : 11, 10, "water"));
             Assert.AreEqual(body, target.HasEffect<WetEffect>()); Assert.AreEqual(body, witness.HasEffect<WetEffect>());
         }
 

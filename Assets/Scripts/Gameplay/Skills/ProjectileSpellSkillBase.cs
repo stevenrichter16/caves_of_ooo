@@ -166,8 +166,15 @@ namespace CavesOfOoo.Skills
                     target, damage, ElementAttribute, actor, ctx.Zone, out ElementAside felt);
 
                 string subject = actor.HasTag("Player") ? "Your " + DisplayName : actor.GetDisplayName();
-                if (seen) felt.Tell((seenActor ? subject : "Something") + " " + ImpactVerb + " " +
-                    target.GetDisplayName() + " for " + actualDamage + " damage!");
+                if (seen)
+                {
+                    // Inert scenery has no damage pool. Keep a real zero
+                    // against a resistant creature or a breakable object.
+                    string loss = actualDamage == 0 && target.GetStat("Hitpoints") == null
+                        && !target.HasPart<DestructiblePart>() ? "." : " for " + actualDamage + " damage!";
+                    felt.Tell((seenActor ? subject : "Something") + " " + ImpactVerb + " " +
+                        target.GetDisplayName() + loss);
+                }
                 else if (seenActor) MessageLog.Add(subject + " disappears from sight.");
 
                 if (Diag.IsChannelEnabled("damage"))

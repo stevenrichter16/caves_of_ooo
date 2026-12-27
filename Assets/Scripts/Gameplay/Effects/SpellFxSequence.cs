@@ -141,6 +141,7 @@ namespace CavesOfOoo.Core
         private int _marks;
         private float _intensity = 1f;
         private bool _committed;
+        private bool _visibleOnly, _sourceOnly;
         private sealed class TargetSnapshot
         {
             public Entity Target; public Point Cell; public Point Anchor; public int Damage; public bool Resisted; public int Marks;
@@ -293,10 +294,40 @@ namespace CavesOfOoo.Core
             }
             c._marks += marks; c._intensity = Math.Max(c._intensity, resonance);
         }
+        // A visible tile can hold a hidden body. Filtering by tile at playback
+        // alone can flash that body or resume a projectile beyond a gap in sight.
+        // Opt in per cast, leaving the simulation and its contacts untouched.
+        internal static void LimitToObservation(Zone zone, bool witnessedFlight)
+        {
+            var capture = In(zone);
+            if (capture == null) return;
+            capture._visibleOnly = true;
+            capture._sourceOnly = !witnessedFlight;
+        }
+
+        bool Visible(Point point) => _zone.GetCell(point.X, point.Y) is { IsVisible: true, Explored: true };
+
         public void Commit()
         {
             if (_committed || _zone == null || _source.X < 0) return;
             _committed = true;
+            if (_visibleOnly)
+            {
+                if (_sourceOnly || _path.Exists(p => !Visible(p)))
+                {
+                    _sourceOnly = true;
+                    _path.Clear();
+                    _cells.Clear();
+                    _targets.Clear();
+                    _reactions.Clear();
+                }
+                else
+                {
+                    _cells.RemoveAll(p => !Visible(p));
+                    _targets.RemoveAll(t => !_zone.GetCell(t.Cell.X, t.Cell.Y).ShowsOccupant(t.Target));
+                    _reactions.RemoveAll(r => !Visible(r.Cell));
+                }
+            }
             var results = new List<SpellFxTargetResult>(_targets.Count);
             for (int i = 0; i < _targets.Count; i++)
             {
@@ -311,7 +342,7 @@ namespace CavesOfOoo.Core
                     t.Damage, t.Resisted, dead, t.Marks, t.Applied, t.Rejected, t.ConsumedMarks, t.Resonance,
                     t.Anchor, t.Direct));
             }
-            if (_cells.Count == 0)
+            if (!_sourceOnly && _cells.Count == 0)
             {
                 var endpoint = _path.Count > 0 ? _path[_path.Count - 1] : _source;
                 AffectCell(_zone, endpoint.X, endpoint.Y);

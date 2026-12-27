@@ -14,7 +14,9 @@ namespace CavesOfOoo.Rendering
         private readonly Tilemap _tilemap;
         private readonly LineRenderer _landingRenderer;
         private readonly LineRenderer _throwPath;
-        private readonly LineRenderer[] _throwAreas=new LineRenderer[11];
+        // Drench Lob reuses the throw outlines for a 5x5 spray.
+        const int LobWidth = 2 * Hydromancy_DrenchLob.LOB_RADIUS + 1;
+        private readonly LineRenderer[] _throwAreas = new LineRenderer[LobWidth * LobWidth];
         private ThrowPreview _drawnThrowPreview;
         public Vector2Int LandingCell { get; private set; } = new Vector2Int(-1,-1);
         Entity _vaultActor;
@@ -89,6 +91,11 @@ namespace CavesOfOoo.Rendering
                 DrawThrowPreview(state,player);return;
             }
             HideThrowPreview();
+            if (state.Mode == WorldCursorMode.LobTarget)
+            {
+                DrawLobPreview(state, player);
+                return;
+            }
             if(state.Mode==WorldCursorMode.PlaceTarget)
             {
                 _vaultActor=null;_landingRenderer.enabled=false;LandingCell=new Vector2Int(-1,-1);
@@ -231,6 +238,44 @@ namespace CavesOfOoo.Rendering
             var max=_tilemap!=null?_tilemap.CellToWorld(point+new Vector3Int(1,1,0)):min+Vector3.one;
             return new Vector3((min.x+max.x)*.5f,(min.y+max.y)*.5f,-.11f);
         }
+        void DrawLobPreview(WorldCursorState state, Entity player)
+        {
+            _vaultActor = null;
+            var selected = _currentZone.GetCell(state.X, state.Y);
+            var flight = Hydromancy_DrenchLob.Preview(_currentZone, player, selected);
+            var impact = flight.Impact;
+            CurrentCell = new Vector2Int(state.X, state.Y);
+            CurrentColor = impact == null ? QudColorParser.Gray :
+                impact == selected ? QudColorParser.BrightYellow : QudColorParser.White;
+            _lineRenderer.widthMultiplier = .08f;
+            DrawOutline(_lineRenderer, state.X, state.Y, CurrentColor);
+
+            _throwPath.positionCount = flight.Steps + 1;
+            _throwPath.SetPosition(0, Center(state.AnchorX, state.AnchorY));
+            for (int i = 1; i <= flight.Steps; i++)
+            {
+                var point = flight.At(i);
+                _throwPath.SetPosition(i, Center(point.X, point.Y));
+            }
+            _throwPath.startColor = _throwPath.endColor = flight.Known ? QudColorParser.BrightCyan : QudColorParser.Gray;
+            _throwPath.enabled = flight.Steps > 0;
+            _landingRenderer.enabled = impact != null;
+            LandingCell = impact == null ? new Vector2Int(-1, -1) : new Vector2Int(impact.X, impact.Y);
+            if (impact == null) return;
+
+            DrawOutline(_landingRenderer, impact.X, impact.Y, QudColorParser.BrightYellow);
+            const int radius = Hydromancy_DrenchLob.LOB_RADIUS;
+            int index = 0;
+            for (int y = impact.Y - radius; y <= impact.Y + radius; y++)
+            for (int x = impact.X - radius; x <= impact.X + radius; x++)
+            {
+                if (!_currentZone.InBounds(x, y)) continue;
+                var cell = _currentZone.GetCell(x, y);
+                if (cell == impact || !cell.IsVisible || !cell.Explored) continue;
+                DrawOutline(_throwAreas[index++], x, y, QudColorParser.BrightCyan, .18f);
+            }
+        }
+
         void DrawThrowPreview(WorldCursorState state,Entity player)
         {
             var preview=state.ThrowPreview;if(_drawnThrowPreview==preview)return;

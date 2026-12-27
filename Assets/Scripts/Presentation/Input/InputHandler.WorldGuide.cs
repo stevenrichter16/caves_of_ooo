@@ -106,6 +106,16 @@ namespace CavesOfOoo.Rendering
                             : "Up / Down  Choose   ·   Enter or listed key  Select",
                         back);
                 case InputState.AwaitingDirection:
+                    if (IsLobTargeting)
+                        return new WorldGuide("Drench Lob  ·  Gold impact  ·  Cyan spray", pad
+                            ? "Aim · A Cast · Y Quick · B Cancel"
+                            : "Arrows Aim · Enter Cast · Tab Quick · Esc Cancel",
+                            "Gold impact · Cyan spray");
+                    if (_pendingAbility?.Command == "CommandDrenchLob")
+                        return new WorldGuide("Drench Lob  ·  First body or up to 6 cells", pad
+                            ? "Aim + A Cast · Y Pick landing · B Cancel"
+                            : "Direction Cast · Tab Pick landing · Esc Cancel",
+                            "Drench Lob · Up to 6");
                     if (IsMoveTargeting || IsPanelTargeting || IsPourTargeting || IsHoeTargeting)
                         return new WorldGuide(null, pad ? "Sticks  Aim   ·   A / RT  Confirm   ·   B  Stop"
                             : "Arrows  Aim   ·   Enter  Confirm   ·   Esc  Stop");

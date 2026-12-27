@@ -4484,6 +4484,13 @@ namespace CavesOfOoo.Rendering
             _pendingAbility = ability;
             _inputState = InputState.AwaitingDirection;
             SyncHotbarState();
+            if (ability.Command == "CommandDrenchLob")
+            {
+                MessageLog.Add(NativeGamepadInput.ShowHints
+                    ? "Drench Lob - aim and confirm, or Y to pick a landing."
+                    : "Drench Lob - direction to cast, or Tab to pick a landing.");
+                return;
+            }
             MessageLog.Add(GetAbilityDisplayName(ability) + (NativeGamepadInput.ShowHints
                 ? " - aim, then confirm." : " - press a direction to cast."));
         }
@@ -4499,6 +4506,12 @@ namespace CavesOfOoo.Rendering
             if (_hoe != null) { HandleHoeTargeting(); return; }
             if(IsMoveTargeting){HandleMoveTargeting();return;}
             if(_pendingAbility?.Command=="CommandVault"){HandleVaultTargeting();return;}
+            if (IsLobTargeting) { HandleLobTargeting(); return; }
+            if (_pendingAbility?.Command == "CommandDrenchLob" && InputHelper.GetKeyDown(KeyCode.Tab))
+            {
+                BeginLobTargeting();
+                return;
+            }
             // Cancel on Escape
             if (InputHelper.GetKeyDown(KeyCode.Escape))
             {
@@ -4652,7 +4665,7 @@ namespace CavesOfOoo.Rendering
             cmd.SetParameter("DirectionY", dy);
             cmd.SetParameter("Range", ability.Range);
 
-            if ((ability.TargetingMode == AbilityTargetingMode.AdjacentCell || ability.TargetingMode == AbilityTargetingMode.CursorCell || ability.Command=="CommandVault") && targetCell != null)
+            if ((ability.TargetingMode == AbilityTargetingMode.AdjacentCell || ability.TargetingMode == AbilityTargetingMode.CursorCell || ability.Command=="CommandVault" || ability.Command=="CommandDrenchLob") && targetCell != null)
                 cmd.SetParameter("TargetCell", (object)targetCell);
 
             // A command can explain a refusal without spending the turn.
@@ -4879,7 +4892,7 @@ namespace CavesOfOoo.Rendering
         /// </summary>
         private bool GetDirectionKeyDown(out int dx, out int dy)
         {
-            bool cursor = _inputState == InputState.LookMode || _inputState == InputState.ThrowTargeting || IsVaultTargeting || IsMoveTargeting || IsHoeTargeting || IsPanelTargeting || IsPourTargeting;
+            bool cursor = _inputState == InputState.LookMode || _inputState == InputState.ThrowTargeting || IsVaultTargeting || IsLobTargeting || IsMoveTargeting || IsHoeTargeting || IsPanelTargeting || IsPourTargeting;
             if (cursor && NativeGamepadInput.TryDirection(true, out dx, out dy)) return true;
             if (!cursor && NativeGamepadInput.GetKeyDown(KeyCode.Return)
                 && NativeGamepadInput.TrySelectedDirection(out dx, out dy)) return true;
@@ -5285,6 +5298,8 @@ namespace CavesOfOoo.Rendering
             if (_spellAttack != null)
             {
                 string atRisk = _spellAttack.Count == 1 ? name : $"{_spellAttack.Count} bystanders";
+                if (_spellAttack.Ability.Command == "CommandDrenchLob")
+                    return $"Cast Drench Lob? May soak {atRisk}.";
                 return $"Cast {GetAbilityDisplayName(_spellAttack.Ability)}? May hurt {atRisk}.";
             }
             return _skillAttack == null ? $"Attack {name}?" : $"Use {GetAbilityDisplayName(_skillAttack.Ability)} on {name}?";

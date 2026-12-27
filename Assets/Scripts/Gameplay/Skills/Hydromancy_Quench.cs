@@ -27,7 +27,7 @@ namespace CavesOfOoo.Skills
         protected override int CooldownTurns => COOLDOWN;
         protected override int AbilityRange => RANGE;
         protected override string DamageDice => DAMAGE_DICE;
-        protected override string ImpactVerb => "drenches";
+        protected override string ImpactVerb => "hits";
         protected override string AbilityClass => "Hydromancy";
 
         protected override void ApplyOnHitEffect(Entity target, Zone zone, System.Random rng)
@@ -35,6 +35,10 @@ namespace CavesOfOoo.Skills
             ObjectStatusMatrix.TryApply(new WetEffect(HydromancySkill.ApplyMoistureBonus(ParentEntity, 0.8f)),
                 target, ParentEntity, zone);
 
+            // The status system already records actual changes to Wet. The
+            // heat pulse is independent, and some targets have no heat model.
+            var thermal = target.GetPart<ThermalPart>();
+            float before = thermal?.Temperature ?? 0;
             var coolEvent = GameEvent.New("ApplyHeat");
             coolEvent.SetParameter("Joules", (object)COOL_JOULES);
             coolEvent.SetParameter("Radiant", (object)false);
@@ -42,6 +46,8 @@ namespace CavesOfOoo.Skills
             coolEvent.SetParameter("Zone", (object)zone);
             target.FireEvent(coolEvent);
             coolEvent.Release();
+            if (thermal != null && thermal.Temperature < before && CombatHistory.Seen(target))
+                CombatHistory.Add(CombatChange.Applied, "Cooled", CombatHistory.Name(target));
         }
     }
 }

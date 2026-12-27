@@ -154,6 +154,44 @@ namespace CavesOfOoo.Tests
             Assert.IsFalse(new List<Point>(sequence.AffectedCells).Exists(p => p.X > 9));
         }
 
+        [TestCase("gap")]
+        [TestCase("hidden")]
+        [TestCase("wall")]
+        [TestCase("side")]
+        public void LobPlaybackCannotTraceHiddenContactsOrResumeAcrossFog(string obstacle)
+        {
+            var zone = new Zone();
+            var caster = Actor(zone, "caster", 5, 5);
+            caster.SetTag("Player");
+            for (int x = 5; x <= 11; x++)
+            for (int y = 5; y <= 6; y++)
+                zone.GetCell(x, y).IsVisible = zone.GetCell(x, y).Explored = true;
+            if (obstacle == "gap") zone.GetCell(6, 5).IsVisible = false;
+            bool side = obstacle == "side";
+            var stop = Actor(zone, "unseen", side ? 11 : 7, side ? 6 : 5);
+            stop.GetPart<RenderPart>().Visible = obstacle == "gap";
+            if (obstacle == "wall") stop.SetTag("Solid");
+            var ctx = new SkillEventContext { Attacker = caster, Zone = zone, DirectionX = 1 };
+            Assert.True(new Hydromancy_DrenchLob().OnCommand(ctx));
+            Assert.True(ctx.BlocksTurnAdvance);
+            Assert.True(zone.TileState.HasCoating(side ? 11 : obstacle == "wall" ? 6 : 7, 5, "water"));
+            var sequence = SpellFxBus.Drain()[0];
+            if (side)
+            {
+                Assert.AreEqual(6, sequence.Path.Count);
+                Assert.True(stop.HasEffect<WetEffect>());
+                Assert.False(new List<Point>(sequence.AffectedCells).Exists(p => !zone.GetCell(p.X, p.Y).IsVisible));
+            }
+            else
+            {
+                Assert.IsEmpty(sequence.Path);
+                Assert.IsEmpty(sequence.AffectedCells);
+                Assert.IsEmpty(sequence.Reactions);
+                StringAssert.DoesNotContain("cells away", MessageLog.GetLast());
+            }
+            Assert.IsEmpty(sequence.Targets);
+        }
+
         [Test] public void OverloadStopsAtAnActualNonConductorAfterTheFirstHit()
         {
             var zone = new Zone();

@@ -14,6 +14,7 @@ namespace CavesOfOoo.Core
         /// <summary>Choosing a cell to put something in (moving a set-down kit): the outline is green where it fits and red where it does not.</summary>
         PlaceTarget,
         /// <summary>Direction prompt owned by another action. It keeps its own preview.</summary>
-        DirectionOnly
+        DirectionOnly,
+        LobTarget
     }
 }

@@ -105,6 +105,7 @@ namespace CavesOfOoo.Tests
             Assert.Zero(near.GetPart<CropPart>().MoistureTicks);
             Assert.Zero(far.GetPart<CropPart>().MoistureTicks);
             Assert.False(zone.TileState.HasCoating(11, 10, "water"));
+            Assert.False(zone.TileState.HasCoating(16, 10, "water"));
 
             var flames = new CavesOfOoo.Skills.Pyromancy_FlamingHands();
             ctx.Rng = new System.Random(31);
@@ -131,6 +132,9 @@ namespace CavesOfOoo.Tests
             bool cast = LobEast(caster, zone);
 
             Assert.Zero(near.GetPart<CropPart>().MoistureTicks, "The sphere passes over the seed.");
+            Assert.False(zone.TileState.HasCoating(11, 10, "water"));
+            Assert.True(zone.TileState.HasCoating(16, 10, "water"));
+            Assert.False(zone.TileState.HasCoating(18, 12, "water"), "The outer spray wets roots, not floor tiles.");
             Assert.Zero(beyond.GetPart<CropPart>().MoistureTicks);
             Assert.AreEqual(10, landing.GetPart<CropPart>().MoistureTicks);
             Assert.AreEqual(10, edge.GetPart<CropPart>().MoistureTicks);
@@ -143,7 +147,7 @@ namespace CavesOfOoo.Tests
         [TestCase(6, true, 10)]
         [TestCase(10, false, 10)]
         [TestCase(40, false, 40)]
-        public void SplashOnlySpendsACropOnlyCastWhenWaterHelps(int initial, bool cast, int final)
+        public void ImpactIsPaidButOnlyAVisibleTopUpReportsWatering(int initial, bool helped, int final)
         {
             var zone = new Zone("field");
             var caster = CreateCaster(zone, 10, 10);
@@ -151,7 +155,9 @@ namespace CavesOfOoo.Tests
             var cell = zone.GetCell(16, 10);
             cell.IsVisible = cell.Explored = true;
             crop.Water(initial);
-            Assert.AreEqual(cast, LobEast(caster, zone));
+            Assert.True(LobEast(caster, zone), "Even on soaked roots the impact delivers a real water film.");
+            Assert.True(zone.TileState.HasCoating(16, 10, "water"));
+            Assert.AreEqual(helped, MessageLog.GetLast().Contains("Soil darkens"));
             Assert.AreEqual(final, crop.MoistureTicks);
             Assert.Zero(crop.TicksInStage);
             Assert.AreEqual(-1, crop.LastNaturalRainWorldTick);
@@ -178,8 +184,8 @@ namespace CavesOfOoo.Tests
                 zone.AddEntity(body, 16, 10);
             }
 
-            Assert.AreEqual(creature, LobEast(caster, zone));
-            Assert.AreEqual(creature ? 10 : 0, plant.GetPart<CropPart>().MoistureTicks);
+            Assert.True(LobEast(caster, zone));
+            Assert.AreEqual(10, plant.GetPart<CropPart>().MoistureTicks, "A paid splash also reaches unseen roots.");
             StringAssert.DoesNotContain("crop", MessageLog.GetLast());
         }
 
@@ -253,7 +259,8 @@ namespace CavesOfOoo.Tests
             close.Water(2);
             foreach (int y in new[] { 10, 11 })
                 zone.GetCell(16, y).IsVisible = zone.GetCell(16, y).Explored = true;
-            Assert.False(LobEast(caster, zone));
+            Assert.True(LobEast(caster, zone));
+            StringAssert.DoesNotContain("crop", MessageLog.GetLast());
             Assert.Zero(ripe.MoistureTicks);
             Assert.AreEqual(2, close.MoistureTicks);
         }

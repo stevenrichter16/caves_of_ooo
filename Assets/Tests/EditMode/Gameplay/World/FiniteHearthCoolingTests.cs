@@ -3,6 +3,8 @@ using System.Linq;
 using CavesOfOoo.Core;
 using CavesOfOoo.Core.Inventory;
 using NUnit.Framework;
+using CavesOfOoo.Rendering;
+using CavesOfOoo.Skills;
 
 namespace CavesOfOoo.Tests
 {
@@ -75,6 +77,84 @@ namespace CavesOfOoo.Tests
                 Assert.AreEqual("Water on 1 tile", cast.Facts.Single(f => f.Kind == CombatChange.Ground).Text);
             }
             else Assert.Zero(CombatHistory.Count, "The cast starts with an empty history and has no visible effect.");
+        }
+
+        [Test]
+        public void QuenchContactsHotAshWithoutClaimingToWetOrCoolIt()
+        {
+            var ash = Place("AshBed");
+            var cell = Zone.GetEntityCell(ash);
+            cell.IsVisible = cell.Explored = true;
+            float heat = Temp(ash);
+            CastEast(new Hydromancy_Quench());
+            var cast = CombatHistory.At(CombatHistory.Count - 1);
+            Assert.IsTrue(cast.Facts.Any(f => f.Kind == CombatChange.Contact && f.Text == "Hit"));
+            Assert.False(cast.Facts.Any(f => f.Kind == CombatChange.Applied));
+            Assert.AreEqual(heat, Temp(ash));
+            Assert.False(ash.HasEffect<WetEffect>());
+            Assert.False(Zone.TileState.HasCoating(11, 10, "water"));
+            string log = string.Join(" ", MessageLog.GetRecent(8));
+            Assert.That(log, Does.Contain("hits").And.Not.Contain("drenches").And.Not.Contain("0 damage"));
+        }
+
+        [Test]
+        public void QuenchOnlyReportsTheCoolingThatReachedAWorkingFire()
+        {
+            var fire = FieldFire();
+            float heat = Temp(fire);
+            CastEast(new Hydromancy_Quench());
+            var cast = CombatHistory.At(CombatHistory.Count - 1);
+            Assert.AreEqual(Temp(fire) < heat, cast.Facts.Any(f => f.Text == "Cooled"));
+            Assert.False(Zone.TileState.HasCoating(11, 10, "water"));
+            Assert.That(string.Join(" ", MessageLog.GetRecent(8)), Does.Not.Contain("drenches"));
+        }
+
+        [Test]
+        public void QuenchSeparatesContactFromActualWettingAndCooling()
+        {
+            var target = Place("MarlbackScrabbler", 12, 10);
+            var body = target.GetPart<ThermalPart>();
+            if (body == null) target.AddPart(body = new ThermalPart());
+            body.Temperature = 70;
+            for (int x = 11; x <= 12; ++x)
+                Zone.GetCell(x, 10).IsVisible = Zone.GetCell(x, 10).Explored = true;
+            CastEast(new Hydromancy_Quench());
+            var cast = CombatHistory.At(CombatHistory.Count - 1);
+            Assert.That(body.Temperature, Is.LessThan(70));
+            Assert.True(target.HasEffect<WetEffect>());
+            Assert.True(cast.Facts.Any(f => f.Kind == CombatChange.Applied && f.Text.StartsWith("Wet")));
+            Assert.True(cast.Facts.Any(f => f.Text == "Cooled"));
+        }
+
+        [Test]
+        public void LobReportsTheCreatureAndTheRootInOneCompactEntry()
+        {
+            var target = Place("MarlbackScrabbler", 12, 10);
+            var crop = Crop(moisture: 0, x: 12, y: 9).GetPart<CropPart>();
+            for (int x = 11; x <= 12; x++)
+                for (int y = 9; y <= 10; y++)
+                    Zone.GetCell(x, y).IsVisible = Zone.GetCell(x, y).Explored = true;
+            CastEast(new Hydromancy_DrenchLob());
+            Assert.True(target.HasEffect<WetEffect>());
+            Assert.AreEqual(10, crop.MoistureTicks);
+            var cast = CombatHistory.At(CombatHistory.Count - 1);
+            var text = string.Join(" / ", CombatLogView.Summary(cast, 3, 26).Select(l => l.Text));
+            Assert.That(text, Does.Contain("Watered 1 crop").And.Contain("Wet"));
+        }
+
+        [TestCase(true, 0, true)] [TestCase(true, 100, false)] [TestCase(false, 0, false)]
+        public void JetShowsOnlyAVisibleMoistureGainInTheLiveCombatPanel(bool seen, int moisture, bool reported)
+        {
+            var root = Crop(moisture: moisture, x: 12, y: 10).GetPart<CropPart>();
+            for (int x = 11; x <= 12; x++)
+                for (int y = 9; y <= 11; y++)
+                    Zone.GetCell(x, y).IsVisible = Zone.GetCell(x, y).Explored = seen || x == 11;
+            JetEast();
+            Assert.AreEqual(Math.Max(moisture, CropWateringService.SplashRounds), root.MoistureTicks);
+            var cast = CombatHistory.At(CombatHistory.Count - 1);
+            Assert.AreEqual(reported ? 1 : 0, cast.Facts.Count(f => f.Kind == CombatChange.Ground && f.Subject == "Soil"));
+            Assert.AreEqual(reported, CombatLogView.Summary(cast, 3, 26).Any(l => l.Text == "Watered 1 crop"));
+            Assert.AreEqual(reported, MessageLog.GetRecent(8).Any(l => l.Contains("Soil darkens")));
         }
 
         [TestCase(450, true)]

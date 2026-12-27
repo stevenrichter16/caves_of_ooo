@@ -202,6 +202,69 @@ namespace CavesOfOoo.Tests
         // VAPOUR — ash, steam
         // ════════════════════════════════════════════════════════
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void DrenchLobOnAshMakesSteamOnlyAtImpact(bool aim)
+        {
+            var zone = new Zone();
+            var caster = Creature(zone, "caster", 10, 10);
+            caster.SetTag("Player");
+            Place(zone, "AshBed", 11, 10);
+            var ash = zone.GetCell(11, 10);
+            ash.IsVisible = ash.Explored = true;
+            var ctx = new CavesOfOoo.Skills.SkillEventContext
+            {
+                Attacker = caster, Zone = zone, DirectionX = 1, TargetCell = aim ? ash : null
+            };
+            Assert.True(new CavesOfOoo.Skills.Hydromancy_DrenchLob().OnCommand(ctx));
+            Assert.True(ctx.BlocksTurnAdvance);
+            Assert.True(zone.TileState.HasCoating(aim ? 11 : 16, 10, "water"));
+            ZoneTileStateSystem.OnPlayerTurnEnd(zone);
+            Assert.AreEqual(aim, zone.TileState.Cloud(11, 10) == "steam");
+            Assert.False(zone.TileState.HasCoating(11, 10, "water"));
+            Assert.AreEqual(!aim, zone.TileState.HasCoating(16, 10, "water"));
+            Assert.AreEqual(1, ash.Objects.Count, "No refillable liquid object was created.");
+        }
+
+        [TestCase(true, false)] [TestCase(false, false)] [TestCase(true, true)]
+        public void OnlyTheStartOfVisibleSteamOnHotGroundGetsACue(bool visible, bool alreadySteaming)
+        {
+            var zone = new Zone();
+            var ash = Place(zone, "AshBed", 11, 10);
+            var cell = zone.GetCell(11, 10);
+            cell.IsVisible = visible;
+            cell.Explored = true;
+            if (alreadySteaming) zone.TileState.WriteCloud(11, 10, "steam", 3);
+            zone.TileState.WriteCoating(11, 10, "water", 3);
+            AsciiFxBus.Clear();
+            ZoneTileStateSystem.OnPlayerTurnEnd(zone);
+            Assert.AreEqual("steam", zone.TileState.Cloud(11, 10));
+            var requests = AsciiFxBus.Drain();
+            try
+            {
+                Assert.AreEqual(visible && !alreadySteaming ? 1 : 0, requests.FindAll(r =>
+                    r.Type == AsciiFxRequestType.EventText && r.Anchor == ash
+                    && r.Text == "Steam" && !r.BlocksTurnAdvance).Count);
+            }
+            finally { foreach (var request in requests) AsciiFxBus.Release(request); }
+        }
+
+        [Test]
+        public void LobImpactConductsImmediatelyButSprayDoesNotLayAConductingSheet()
+        {
+            var zone = new Zone();
+            var caster = Creature(zone, "caster", 10, 10);
+            var hit = Creature(zone, "first", 13, 10);
+            var edge = Creature(zone, "edge", 15, 12);
+            ZoneTileStateSystem.AddCharge(zone, 13, 10, 1);
+            var ctx = new CavesOfOoo.Skills.SkillEventContext { Attacker = caster, Zone = zone, DirectionX = 1 };
+            Assert.True(new CavesOfOoo.Skills.Hydromancy_DrenchLob().OnCommand(ctx));
+            Assert.True(hit.HasEffect<ElectrifiedEffect>());
+            Assert.True(edge.HasEffect<WetEffect>());
+            Assert.False(edge.HasEffect<ElectrifiedEffect>());
+            Assert.False(zone.TileState.HasCoating(15, 12, "water"));
+        }
+
         [Test]
         public void AnAshBed_SteamsTheWaterNextToIt()
         {

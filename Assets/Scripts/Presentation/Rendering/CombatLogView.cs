@@ -509,7 +509,11 @@ namespace CavesOfOoo.Rendering
                     case CombatChange.Healing:
                         text = Outcome(f.Subject, f.After == f.Before ? "no HP gained" : "+" + (f.After - f.Before) + " HP", width);
                         rank = 2; break;
-                    case CombatChange.Ground: rank = 5; break;
+                    case CombatChange.Ground:
+                        // A change to a plant matters as much as a condition
+                        // on a body. Prefer it to a generic count of wet tiles.
+                        rank = f.Subject == "Soil" ? 3 : 5;
+                        break;
                     case CombatChange.Landing:
                         text = (f.Text?.StartsWith("Clattered on landing", System.StringComparison.Ordinal) == true ? "Clatter " : "Landed ") + f.Subject;
                         rank = 5; break;

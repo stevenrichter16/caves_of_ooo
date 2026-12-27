@@ -46,6 +46,14 @@ namespace CavesOfOoo.Core
             return WorldResourceActions.DisclosedGroundOccupant(owner, zone, cell) ? owner : null;
         }
 
+        // Only use the disclosed, changed root count returned by Splash.
+        // The water film is a separate result and can evaporate immediately.
+        internal static void ReportSplash(int watered)
+        {
+            if (watered > 0)
+                CombatHistory.Add(CombatChange.Ground, "Watered " + watered + (watered == 1 ? " crop" : " crops"), "Soil");
+        }
+
         // A splash is a top-up, never a supply of drinkable water or a draw
         // on the bed's weather allowance. A hidden plant cannot turn an empty
         // shot into a paid cast. Once committed, the water reaches it too.

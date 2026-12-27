@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Reflection;
 using CavesOfOoo.Core;
 using CavesOfOoo.Rendering;
@@ -32,6 +33,42 @@ namespace CavesOfOoo.Tests
 
             foreach (var grid in Object.FindObjectsByType<Grid>(FindObjectsSortMode.None))
                 Object.DestroyImmediate(grid.gameObject);
+        }
+
+        [Test]
+        public void LobSeparatesLandingAndSprayAndClearsBothWhenSightIsLost()
+        {
+            var go = new GameObject("Lob targeting");
+            try
+            {
+                var zone = new Zone();
+                var actor = CreateEntity("Player", "@", "&Y", 10);
+                actor.SetTag("Player");
+                zone.AddEntity(actor, 10, 10);
+                for (int y = 8; y <= 12; ++y)
+                    for (int x = 10; x <= 16; ++x)
+                        zone.GetCell(x, y).Explored = zone.GetCell(x, y).IsVisible = true;
+                var cursor = new WorldCursorRenderer(go.transform, null, 0);
+                cursor.SetZone(zone);
+                var state = new WorldCursorState();
+                state.Activate(WorldCursorMode.LobTarget, zone, 14, 10, 10, 10, 6);
+                int SprayCount() => go.GetComponentsInChildren<LineRenderer>().Count(line =>
+                    line.enabled && line.name.StartsWith("ThrowArea") && line.startColor == QudColorParser.BrightCyan);
+
+                cursor.SetCursor(state, actor);
+                Assert.AreEqual(new Vector2Int(14, 10), cursor.LandingCell);
+                Assert.AreEqual(QudColorParser.BrightYellow, cursor.CurrentColor);
+                Assert.AreEqual(24, SprayCount());
+                zone.GetCell(16, 12).IsVisible = false;
+                cursor.SetCursor(state, actor);
+                Assert.AreEqual(23, SprayCount());
+                zone.GetCell(12, 10).IsVisible = false;
+                cursor.SetCursor(state, actor);
+                Assert.AreEqual(new Vector2Int(-1, -1), cursor.LandingCell);
+                Assert.Zero(SprayCount());
+                Assert.AreEqual(QudColorParser.Gray, cursor.CurrentColor);
+            }
+            finally { Object.DestroyImmediate(go); }
         }
 
         [Test] public void ThrowContactAndRestOutlinesDoNotOverpaintEachOther()
