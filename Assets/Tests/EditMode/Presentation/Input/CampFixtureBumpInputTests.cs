@@ -381,15 +381,16 @@ namespace CavesOfOoo.Tests
             TestContext.WriteLine(string.Join(", ", checkedWalls));
         }
 
-        [TestCase("Overworld.7.8.0", Key.U, 1, -1)]
-        [TestCase("Overworld.8.16.0", Key.RightArrow, 1, 0)]
-        public void WalkingAlongTownCanvasCannotTearItButBreakStillWorks(string where, Key key, int dx, int dy)
+        [TestCase("Overworld.7.8.0", Key.U, 1, -1, "TentWall", "tent wall")]
+        [TestCase("Overworld.8.16.0", Key.RightArrow, 1, 0, "TentWall", "tent wall")]
+        [TestCase("Overworld.8.16.0", Key.D, 1, 0, "WellmeetGuestLocker", "guest locker")]
+        public void WalkingPastTownPropertyPreservesItButBreakStillWorks(string where, Key key, int dx, int dy, string kind, string name)
         {
             var manager = OverworldZoneManager.CreateDetached(Factory, 64, true);
             Zone.ZoneID = where;
             manager.SetActiveZone(Zone);
             var input = Input();
-            var wall = Place("TentWall", dx, dy);
+            var wall = Place(kind, dx, dy);
             var hp = wall.GetPart<DestructiblePart>();
             int start = input.TurnManager.TickCount, health = hp.HP;
             MessageLog.Clear();
@@ -397,7 +398,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(health, hp.HP);
             Assert.AreEqual(start, input.TurnManager.TickCount);
             Assert.AreEqual((10, 10), Zone.GetEntityPosition(Player));
-            Assert.AreEqual(1, MessageLog.GetMessages().Count(s => s.Contains("tent wall") && s.Contains("Break")));
+            Assert.AreEqual(1, MessageLog.GetMessages().Count(s => s.Contains(name) && s.Contains("Break")));
 
             var menu = input.WorldActionMenuUI = Component<CavesOfOoo.Rendering.WorldActionMenuUI>();
             input.EntityFactory = Factory;
@@ -414,19 +415,20 @@ namespace CavesOfOoo.Tests
             Assert.Greater(input.TurnManager.TickCount, start);
         }
 
-        [Test]
-        public void UndisclosedTownCanvasDoesNotLeakItsNameOrTakeAnAutomaticHit()
+        [TestCase("TentWall", "tent wall")]
+        [TestCase("WellmeetGuestLocker", "guest locker")]
+        public void UndisclosedTownPropertyDoesNotLeakItsNameOrTakeAnAutomaticHit(string kind, string name)
         {
             var manager = OverworldZoneManager.CreateDetached(Factory, 64, true);
             Zone.ZoneID = "Overworld.7.8.0";
             manager.SetActiveZone(Zone);
             var input = Input();
-            var hp = Place("TentWall", 1, 0).GetPart<DestructiblePart>();
+            var hp = Place(kind, 1, 0).GetPart<DestructiblePart>();
             Zone.GetCell(11, 10).IsVisible = false;
             MessageLog.Clear();
             Press(Key.RightArrow, () => Tick(input));
             Assert.AreEqual(hp.MaxHP, hp.HP);
-            Assert.False(MessageLog.GetMessages().Any(s => s.Contains("tent wall") || s.Contains("Break")));
+            Assert.False(MessageLog.GetMessages().Any(s => s.Contains(name) || s.Contains("Break")));
         }
 
         [TestCase("Overworld.7.8.1", "TentWall")]

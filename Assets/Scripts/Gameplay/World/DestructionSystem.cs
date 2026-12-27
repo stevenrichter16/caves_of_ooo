@@ -67,6 +67,7 @@ namespace CavesOfOoo.Core
         // Keep intentional Break, attacks, fire and ordinary bump-mining intact.
         public static bool NeedsIntentionalBreak(Entity target)
         {
+            if (target?.HasPart<GuestLockerPart>() == true) return IsBreakable(target);
             if (target?.BlueprintName != "TentWall" || !IsBreakable(target)) return false;
             var zone = target.SpatialZone;
             var map = WorldLocationContext.For(zone)?.WorldMap;

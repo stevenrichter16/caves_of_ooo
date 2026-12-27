@@ -244,8 +244,10 @@ namespace CavesOfOoo.Core
             }
             string name = GroundChoiceName(owner, cell);
             string blocked = "You can't walk through " + GetArticle(name, terrain: true) + name + ".";
-            return DestructionSystem.NeedsIntentionalBreak(owner)
-                ? blocked + " Use Interact and choose Break to tear it." : blocked;
+            if (!DestructionSystem.NeedsIntentionalBreak(owner)) return blocked;
+            return owner.HasPart<GuestLockerPart>()
+                ? blocked + " Use Interact for the locker or choose Break."
+                : blocked + " Use Interact and choose Break to tear it.";
         }
 
         internal static string GroundChoiceName(Entity item, Cell cell)
