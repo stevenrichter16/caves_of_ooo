@@ -347,6 +347,67 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void HistoryKeepsDistinctPathsIntoOneTileAndBothLosses()
+        {
+            var zone = new Zone();
+            for (int x = 7; x <= 9; x++) zone.GetCell(x, 5).IsVisible = true;
+            using (CombatHistory.Begin("Strike"))
+            {
+                CombatHistory.GroundInput(zone.GetCell(7, 5), "charge");
+                CombatHistory.GroundInput(zone.GetCell(9, 5), "charge");
+                CombatHistory.Spread(zone, 7, 5, 8, 5, "charge");
+                CombatHistory.Add(CombatChange.Damage, "Water + charge", "You", 15, 10);
+                CombatHistory.Spread(zone, 9, 5, 8, 5, "charge");
+                CombatHistory.Spread(zone, 7, 5, 8, 5, "charge");
+                CombatHistory.Spread(zone, 8, 5, 8, 6, "charge"); // Unseen.
+                CombatHistory.Add(CombatChange.Damage, "Water + charge", "You", 10, 5);
+            }
+            var rows = new System.Collections.Generic.List<CombatLogView.Row>();
+            CombatLogView.BuildRows(CombatHistory.At(CombatHistory.Count - 1), rows);
+            Assert.AreEqual(4, rows.Count);
+            Assert.AreEqual(("Charge spread from (7, 5)", "2 passes"), (rows[0].Fact.Text, rows[0].Source));
+            Assert.AreEqual(("Charge spread from (9, 5)", ""), (rows[2].Fact.Text, rows[2].Source));
+            Assert.AreEqual((10, 5), (rows[1].Fact.After, rows[3].Fact.After));
+        }
+
+        [Test]
+        public void ReturnChargeCrossesFiveWetTilesTwiceAndASecondShockHasItsOwnVisibleCause()
+        {
+            var zone = new Zone();
+            zone.GetCell(28,17).IsVisible = true;
+            foreach (var (x,y) in new[] { (27,16), (26,15), (25,14), (25,16), (27,14) })
+            {
+                zone.GetCell(x,y).IsVisible = true;
+                zone.TileState.WriteCoating(x,y,"water",6);
+            }
+            var foe = Creature(zone,"caster",25,14,15);
+            using (CombatHistory.Begin("Arc Bolt",foe))
+            {
+                ZoneTileStateSystem.AddCharge(zone,28,17,1,foe);
+                ZoneTileStateSystem.ResolveAfterAbility(zone,foe);
+            }
+            var cast = CombatHistory.At(CombatHistory.Count - 1);
+            Assert.AreEqual(10,foe.GetStatValue("Hitpoints"));
+            Assert.AreEqual(10,cast.Facts.Count(f => f.Text.StartsWith("Charge spread from ")));
+            Assert.AreEqual(1,cast.Facts.Count(f => f.Kind == CombatChange.Damage));
+            int before = CombatHistory.Count;
+            ZoneTileStateSystem.OnPlayerTurnEnd(zone);
+            Assert.AreEqual(5,foe.GetStatValue("Hitpoints"));
+            Assert.AreEqual(before + 1, CombatHistory.Count);
+            var next = CombatHistory.At(before);
+            var loss = next.Facts.Single(f => f.Kind == CombatChange.Damage);
+            Assert.AreEqual((10,5),(loss.Before,loss.After));
+            StringAssert.Contains("Water + charge",next.Title);
+            StringAssert.DoesNotContain("Arc Bolt",next.Title);
+            var rows = new System.Collections.Generic.List<CombatLogView.Row>();
+            CombatLogView.BuildRows(cast,rows);
+            var steps = rows.Where(r => r.Fact.Text.StartsWith("Charge spread from ")).ToArray();
+            Assert.AreEqual(5, steps.Length);
+            Assert.True(steps.All(r => r.Source == "2 passes"));
+            Assert.AreEqual(10,cast.Facts.Count(f => f.Text.StartsWith("Charge spread from ")), "Keep both raw passes");
+        }
+
+        [Test]
         public void HistoryFollowsVisibleChargeButDoesNotClaimUnrelatedZoneDamage()
         {
             var zone = new Zone();

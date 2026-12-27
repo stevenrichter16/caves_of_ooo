@@ -159,6 +159,17 @@ namespace CavesOfOoo.Rendering
             string cost = "";
             var view = View(entry);
             var facts = view.Facts;
+            // Propagation can visit the same link twice in one cast. Show
+            // multiplicity without duplicating a page or coalescing injuries.
+            Dictionary<(string to,string step),int> passes = null;
+            foreach (var f in facts)
+            {
+                if (f.Kind != CombatChange.Ground || Spread.Layer(f.Text) == null) continue;
+                passes ??= new Dictionary<(string,string),int>();
+                var key = (f.Subject,f.Text);
+                passes.TryGetValue(key,out int count);
+                passes[key] = count + 1;
+            }
             for (int i = 0; i < facts.Count; i++)
             {
                 var fact = facts[i];
@@ -182,6 +193,13 @@ namespace CavesOfOoo.Rendering
                     continue;
                 }
                 string source = "";
+                if (fact.Kind == CombatChange.Ground && passes != null &&
+                    passes.TryGetValue((fact.Subject,fact.Text),out int visits))
+                {
+                    if (visits == 0) continue;
+                    if (visits > 1) source = visits + " passes";
+                    passes[(fact.Subject,fact.Text)] = 0;
+                }
                 if (fact.Kind == CombatChange.Damage && i + 1 < facts.Count &&
                     ExcessDamage(fact, facts[i + 1], out source))
                     i++;

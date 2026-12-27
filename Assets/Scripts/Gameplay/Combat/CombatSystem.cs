@@ -1206,7 +1206,7 @@ namespace CavesOfOoo.Core
                 // listeners that may need pre-decrement HP.
                 bool witnessed = CombatHistory.Seen(target);
                 using var history = witnessed && !CombatHistory.Active
-                    ? CombatHistory.Begin(CombatHistory.Name(target, source) + "  /  " + (periodicCause ?? "Impact"), target) : null;
+                    ? CombatHistory.Begin(CombatHistory.Name(target, source) + "  /  " + (periodicCause ?? historyCause ?? "Impact"), target) : null;
                 int hpBefore = hpStat.BaseValue;
                 SpellFxCapture.Target(zone, target);
 

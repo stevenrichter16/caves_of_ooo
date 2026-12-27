@@ -30,22 +30,23 @@ namespace CavesOfOoo.Core
         internal static ReactionScope Reaction(Cell cell, TileReactionSystem.TileReaction rule, out string impact)
         {
             impact = null;
-            if (!Active) return default;
-            if (cell?.IsVisible != true || !(Linked(cell, rule.InputEnergy) ||
-                Linked(cell, rule.InputCoating) || Linked(cell, rule.InputResidue)))
-                return new ReactionScope(pending);
-            GroundInput(cell, rule.OutputCoating);
-            GroundInput(cell, rule.OutputResidue);
+            bool seen = cell?.IsVisible == true;
+            bool linked = seen && (Linked(cell, rule.InputEnergy) ||
+                Linked(cell, rule.InputCoating) || Linked(cell, rule.InputResidue));
+            // A later ground tick can hurt someone without belonging to the
+            // original cast. Name the visible reaction but keep its own record.
+            if (!linked && (!seen || rule.OccupantDamage <= 0))
+                return Active ? new ReactionScope(pending) : default;
             string output = First(rule.OutputCoating, rule.OutputResidue, rule.OutputCloud);
             string input = First(rule.InputCoating, rule.InputResidue, "");
             string energy = rule.InputEnergy ?? "";
             string text = input.Length > 0 && energy.Length > 0 ? input + " + " + energy : input + energy;
             if (!string.IsNullOrEmpty(output)) text += " > " + output;
-            if (text.Length > 0)
-            {
-                impact = Capital(text.Replace('_', ' '));
-                Add(CombatChange.Ground, impact, Place(cell));
-            }
+            if (text.Length > 0) impact = Capital(text.Replace('_', ' '));
+            if (!linked) return Active ? new ReactionScope(pending) : default;
+            GroundInput(cell, rule.OutputCoating);
+            GroundInput(cell, rule.OutputResidue);
+            if (impact != null) Add(CombatChange.Ground, impact, Place(cell));
             return default;
         }
 
