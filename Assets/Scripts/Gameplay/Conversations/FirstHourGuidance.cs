@@ -41,6 +41,22 @@ namespace CavesOfOoo.Core
         public static string Describe(Entity speaker, Entity listener, string conversation, string node, string fallback)
         {
             if (!TryContext(speaker, listener, conversation, out var zone)) return fallback;
+            if (node == "TheChain" && IsWellmeetSaltMaster(speaker, conversation, zone))
+            {
+                const string barter = "Ask to trade, pick out what you want and see what they'll take for it.";
+                foreach (var trader in zone.GetEntitiesWithTag("Creature"))
+                {
+                    if (trader.BlueprintName != "Merchant" || trader.HasPart<HouseDramaPart>()
+                        || FactionManager.GetFaction(trader) != "TentRight") continue;
+                    string way = RegionalGuidance.VisibleBearing(listener, trader);
+                    if (way.Length == 0 || !Live(trader, zone) || !trader.HasPart<ConversationPart>()
+                        || !trader.HasPart<TraderPart>() || FactionManager.IsHostile(trader, listener)
+                        || FactionManager.IsHostile(listener, trader)) continue;
+                    return fallback + $"\n\nFor your share, try {trader.GetDisplayName()} ({way}). " + barter;
+                }
+                // Public landmarks are a lead, not the position of an unseen resident.
+                return fallback + "\n\nI'd look for a Tent-Right merchant by the scales or in the tents west of the square. " + barter;
+            }
             if (conversation == "Crunchy_Quest" && node == "Start" &&
                 speaker.GetPart<QuestBeaconPart>()?.Quest == "CrunchyLocket")
             {
@@ -138,7 +154,9 @@ namespace CavesOfOoo.Core
         {
             if (choice == null || !TryContext(speaker, listener, conversation, out var zone)) return choice;
             string label = null;
-            if (IsGladeWarden(speaker, conversation, zone))
+            if (node == "Start" && choice.Target == "TheChain" && IsWellmeetSaltMaster(speaker, conversation, zone))
+                label = "Where does the salt go? Who trades for it here?";
+            else if (IsGladeWarden(speaker, conversation, zone))
             {
                 if (node == "Start" && choice.Target == "AboutVillage") label = "What is this place?";
                 if (node == "AboutVillage" && choice.Target == "Start") label = "Thanks for the directions.";
@@ -190,6 +208,10 @@ namespace CavesOfOoo.Core
         private static bool Live(Entity actor, Zone zone) => actor != null && ReferenceEquals(actor.SpatialZone, zone) && zone.GetEntityCell(actor) != null
             && actor.GetStatValue("Hitpoints") > 0 && !CombatSystem.IsDeathHandled(actor)
             && actor.GetPart<PhysicsPart>() is PhysicsPart physics && ReferenceEquals(physics.ParentEntity, actor) && physics.InInventory == null && physics.Equipped == null;
+        private static bool IsWellmeetSaltMaster(Entity speaker, string conversation, Zone zone) =>
+            conversation == "SaltMaster_1" && speaker.BlueprintName == "SaltMaster"
+            && zone.ZoneID == WellmeetCompositionPlan.ZoneID && !speaker.HasPart<HouseDramaPart>();
+
         private static bool IsGladeWarden(Entity speaker, string conversation, Zone zone) => conversation == "Warden_1" && speaker.BlueprintName == "Warden" && ReferenceGladePlan.IsActive(zone);
         private static bool IsQuestSpeaker(Entity speaker, Entity listener, string conversation, Zone zone)
         {

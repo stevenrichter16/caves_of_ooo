@@ -36,6 +36,41 @@ namespace CavesOfOoo.Tests
 
         // A visible failed action must explain the actual quantity and native
         // item name. The opposite case proves that this is actionable guidance.
+        [Test]
+        public void SaltMasterOffersLocalTradeLeadsWithoutFindingATraderThroughWalls()
+        {
+            var (zone, merchant, request) = Bind("wellmeet-filters");
+            var master = zone.GetReadOnlyEntities().Single(e => e.BlueprintName == "SaltMaster");
+            StandBy(zone, master);
+            const string conversation = "SaltMaster_1";
+            var link = new ChoiceData { Text = "Salt?", Target = "TheChain" };
+            var question = FirstHourGuidance.PresentChoice(master, player, conversation, "Start", link);
+            StringAssert.Contains("Who trades", question.Text);
+            Assert.AreEqual(link.Target, question.Target);
+            Assert.AreEqual("Salt?", link.Text);
+            string Reply() => FirstHourGuidance.Describe(master, player, conversation, "TheChain", "Concord wagons.");
+            int before = manager.CachedZones.Count;
+            var at = zone.GetEntityCell(merchant);
+            at.IsVisible = at.Explored = true;
+            string name = merchant.GetDisplayName();
+            Assert.That(Reply(), Does.Contain(name).And.Contain("Ask to trade").And.Contain("Concord wagons"));
+            at.IsVisible = false;
+            Assert.That(Reply(), Does.Not.Contain(name).And.Contain("west of the square"));
+            at.IsVisible = true;
+            at.Explored = false;
+            Assert.That(Reply(), Does.Not.Contain(name));
+            Assert.AreEqual(before, manager.CachedZones.Count);
+            Assert.False(request.Accepted);
+            Assert.IsEmpty(RegionalSituationNotes.Read(player));
+
+            // The same conversation also belongs to a different settlement.
+            zone = manager.GetZone(FirstTentCompositionPlan.ZoneID);
+            master = zone.GetReadOnlyEntities().First(e => e.BlueprintName == "SaltMaster");
+            StandBy(zone, master);
+            Assert.AreEqual("Concord wagons.", Reply());
+            Assert.AreSame(link, FirstHourGuidance.PresentChoice(master, player, conversation, "Start", link));
+        }
+
         [Test] public void OneGrainExplainsTwoUnitRequirementAndSecondUnitThenWorks()
         {
             var b=Bind("gantry-grain"); StandBy(b.zone,b.recipient);
@@ -68,10 +103,10 @@ namespace CavesOfOoo.Tests
             }
         }
 
-        private static QuestLogActiveEntry OnlyDelivery(string stage)
+        private static QuestLogActiveEntry OnlyDelivery(string stage, bool travel = true)
         {
             var page = QuestLogStateBuilder.Build(StoryletPart.Current);
-            Assert.True(page.HasRegionalTravel);
+            Assert.AreEqual(travel, page.HasRegionalTravel, "Only show travel controls while a trip can still be needed.");
             Assert.AreEqual(0, page.UnspokenCount);
             Assert.AreEqual(1, page.ClosureOpen);
             var job = page.Active.Single();
@@ -97,7 +132,7 @@ namespace CavesOfOoo.Tests
             Assert.That(RegionalSituationNotes.ReadForJournal(player), Is.EqualTo(RegionalSituationNotes.Read(player)));
             Carry("Emberwheat", 1);
             Assert.True(b.request.TryAct(player, b.zone, "accept"));
-            Assert.That(OnlyDelivery("deliver").Stages[0].Label, Does.Contain("2/2"));
+            Assert.That(OnlyDelivery("deliver", travel: false).Stages[0].Label, Does.Contain("2/2"));
             Assert.True(b.request.TryAct(player, b.zone, "deliver"));
             var done = QuestLogStateBuilder.Build(StoryletPart.Current);
             Assert.Zero(done.ActiveCount);
@@ -214,6 +249,12 @@ namespace CavesOfOoo.Tests
             Assert.That(RegionalSituationNotes.ReadForJournal(player).Single(),
                 Does.StartWith("In pack").And.Contain("\nAt acceptance").And.Contain(note));
             StandBy(b.zone, b.recipient);
+            var cell = b.zone.GetEntityCell(b.recipient);
+            cell.IsVisible = cell.Explored = true;
+            Assert.That(OnlyDelivery("deliver", travel: false).Stages[1].Label, Does.Contain("in sight, close by"));
+            cell.IsVisible = false;
+            Assert.That(OnlyDelivery("deliver", travel: false).Stages[1].Label, Does.Not.Contain("in sight"));
+            cell.IsVisible = true;
 
             var ready = DeliveryRow(b.recipient);
             Assert.False(ready.IsDisabled);
