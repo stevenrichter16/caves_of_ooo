@@ -138,7 +138,11 @@ namespace CavesOfOoo.Rendering
         private void Update()
         {
             if (!_isOpen) return;
-            if (UseLedgerView) RefreshLedgerPortrait();
+            if (UseLedgerView)
+            {
+                RefreshLedgerPortrait();
+                if (_ledgerDrawnPad != NativeGamepadInput.ShowHints) Render();
+            }
             if (!_revealing) return;
             _revealTimer += Time.deltaTime;
             bool rendered = false;
@@ -220,14 +224,20 @@ namespace CavesOfOoo.Rendering
             if (UseLedgerView && Mathf.Abs(wheel) > .01f && IsLedgerChoiceAreaAtScreen(pointer))
             { ScrollLedgerChoices(wheel > 0 ? -1 : 1); return; }
 
-            // While text is still streaming, ANY confirm input (Enter/Space/click/hotkey)
-            // fast-forwards the reveal instead of selecting a choice. The next press
-            // then performs the normal action.
+            // Dialogue has one safe reading input per device. A press after the
+            // last character, even on the same frame, cannot spend a response.
+            // Query the controller's X binding directly so keyboard I still
+            // selects its own reply if shown.
+            if (InputHelper.GetKeyDown(KeyCode.Space) || NativeGamepadInput.GetKeyDown(KeyCode.I))
+            {
+                if (_revealing) FinishText();
+                return;
+            }
+
+            // Existing confirm and reply shortcuts can still skip the reveal.
             if (_revealing)
             {
-                bool skip = InputHelper.GetKeyDown(KeyCode.Return)
-                         || InputHelper.GetKeyDown(KeyCode.Space)
-                         || click;
+                bool skip = InputHelper.GetKeyDown(KeyCode.Return) || click;
                 if (!skip)
                 {
                     for (int i = 0; i < choices.Count; i++)
@@ -239,9 +249,7 @@ namespace CavesOfOoo.Rendering
                 }
                 if (skip)
                 {
-                    _revealCount = _totalRevealChars;
-                    _revealing = false;
-                    Render();
+                    FinishText();
                     return;
                 }
                 // Arrow keys are allowed to pre-position the cursor; fall through.
@@ -276,7 +284,7 @@ namespace CavesOfOoo.Rendering
             }
 
             // Enter to select
-            if (InputHelper.GetKeyDown(KeyCode.Return) || InputHelper.GetKeyDown(KeyCode.Space))
+            if (InputHelper.GetKeyDown(KeyCode.Return))
             {
                 if (choices.Count > 0)
                     SelectChoice(_cursorIndex);
@@ -438,6 +446,13 @@ namespace CavesOfOoo.Rendering
             if (visible == 0 || offset == _choiceScrollOffset) return;
             _choiceScrollOffset = offset;
             _cursorIndex = Mathf.Clamp(_cursorIndex, offset, offset + visible - 1);
+            Render();
+        }
+
+        private void FinishText()
+        {
+            _revealCount = _totalRevealChars;
+            _revealing = false;
             Render();
         }
 
@@ -803,6 +818,19 @@ namespace CavesOfOoo.Rendering
                 for (int i = 0; i < choice.Actions.Count; i++)
                 {
                     string key = choice.Actions[i].Key;
+                    if (key == Concerns.ConcernConversation.OpenAction)
+                    {
+                        string route = choice.Actions[i].Value ?? "";
+                        tag = route.StartsWith("pitch|") ? "[Work]" : route.StartsWith("status|") ? "[Ongoing]"
+                            : route.StartsWith("report|") ? "[Report]" : "[Ask]";
+                        color = QudColorParser.BrightYellow;
+                        return;
+                    }
+                    if (key == Concerns.ConcernConversation.AcceptAction) { tag = "[Accept]"; color = QudColorParser.BrightGreen; return; }
+                    if (key == Concerns.ConcernConversation.RefuseAction) { tag = "[Ends offer]"; color = QudColorParser.BrightRed; return; }
+                    if (key == Concerns.ConcernConversation.ReportAction) { tag = "[Collect]"; color = QudColorParser.BrightGreen; return; }
+                    if (key == "SellMineral" && choice.Actions[i].Value == "PaleSalt")
+                    { tag = "[Give]"; color = QudColorParser.BrightYellow; return; }
                     if (key == "StartAttack") { tag = "[Attack]"; color = QudColorParser.BrightRed; return; }
                     if (key == "RentItem") { tag = "[Inspect]"; color = QudColorParser.BrightYellow; return; }
                     if (key == "StartTrade")  { tag = "[Trade]";  color = QudColorParser.BrightGreen; return; }

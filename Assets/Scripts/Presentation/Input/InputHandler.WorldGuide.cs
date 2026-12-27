@@ -83,6 +83,10 @@ namespace CavesOfOoo.Rendering
                 case InputState.Normal:
                     if (_controllerTravel != ControllerTravelMode.None || _stairPath != null)
                         return new WorldGuide(null, "Travelling or waiting  ·  Any input stops");
+                    if (WorldMap.IsWorldMapZoneID(zone.ZoneID))
+                        return pad
+                            ? new WorldGuide("World map  ·  ! Town", "LS + RT Travel  ·  RS Look  ·  D-pad down Visit here")
+                            : new WorldGuide("World map  ·  ! Town", "Arrows Travel  ·  L Look  ·  Shift+. Visit here");
                     return new WorldGuide(null, pad
                         ? "LT + Menu  Controls   ·   A  Use   ·   Right stick  Look"
                         : "F1 Controls · C then direction · L Look then arrows then Enter");
@@ -138,6 +142,9 @@ namespace CavesOfOoo.Rendering
             // The legacy 80-column strip shares one row with the reach notice.
             WorldGuide Look(string keys) => new WorldGuide(move, keys,
                 pad ? "Look  Sticks  X recenter  B exit" : "Look  Arrows  . recenter  Esc exit");
+            if (WorldMap.IsWorldMapZoneID(zone.ZoneID))
+                return pad ? new WorldGuide("Looking only  ·  B Exit", "Travel onto ! then D-pad down to enter")
+                    : new WorldGuide("Looking only  ·  Esc Exit", "Travel onto ! then Shift+. to enter");
             var cell = _worldCursorState.FocusCell(actor);
             if (cell == null || !cell.IsVisible || !cell.Explored)
                 return Look("Out of sight");

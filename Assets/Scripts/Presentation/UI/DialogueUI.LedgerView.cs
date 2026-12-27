@@ -49,7 +49,7 @@ namespace CavesOfOoo.Rendering
         private int _ledgerShapeCount, _ledgerLabelCount, _ledgerChoiceBudget;
         private int _ledgerVisibleChoices;
         private int _ledgerDrawnPage, _ledgerDrawnCursor, _ledgerDrawnChoiceOffset;
-        private bool _ledgerDrawnRevealing, _ledgerLayoutDirty = true;
+        private bool _ledgerDrawnRevealing, _ledgerDrawnPad, _ledgerLayoutDirty = true;
 
         private int LedgerTextCapacity => Mathf.Clamp(
             (LedgerMaxHeight - LedgerFixedHeight - _ledgerChoiceBudget) / LedgerSpeechLineHeight, 1, 12);
@@ -94,8 +94,8 @@ namespace CavesOfOoo.Rendering
                 tag = tag == "[Talk]" ? string.Empty : tag.Trim('[', ']');
                 Color tagColor = tag switch
                 {
-                    "Attack" => LRed,
-                    "Trade" => LGreen,
+                    "Attack" or "Ends offer" => LRed,
+                    "Trade" or "Accept" or "Collect" => LGreen,
                     "Leave" => LMuted,
                     _ => LGold
                 };
@@ -288,6 +288,7 @@ namespace CavesOfOoo.Rendering
             EnsureLedgerView();
             ValidatePortrait();
             if (_ledgerLayoutDirty || _ledgerDrawnPage != _textPage || _ledgerDrawnCursor != _cursorIndex
+                || _ledgerDrawnPad != NativeGamepadInput.ShowHints
                 || _ledgerDrawnChoiceOffset != _choiceScrollOffset || _ledgerDrawnRevealing != _revealing
                 || !ReferenceEquals(_ledgerPortraitImage.texture, _portrait.Texture))
             {
@@ -297,6 +298,7 @@ namespace CavesOfOoo.Rendering
                 _ledgerDrawnCursor = _cursorIndex;
                 _ledgerDrawnChoiceOffset = _choiceScrollOffset;
                 _ledgerDrawnRevealing = _revealing;
+                _ledgerDrawnPad = NativeGamepadInput.ShowHints;
                 _ledgerLayoutDirty = false;
             }
             UpdateLedgerSpeech();
@@ -409,7 +411,8 @@ namespace CavesOfOoo.Rendering
             _ledgerNextPage = nextBounds;
             LedgerLabel(new Rect(previousBounds.xMax, y, nextBounds.x - previousBounds.xMax, 27),
                 $"{_textPage + 1} / {TextPageCount}", LMuted, 15, align: TextAnchor.MiddleCenter);
-            LedgerLabel(new Rect(LedgerInset, y, 265, 27), "← / → or LB / RB   Change page", LMuted, 15);
+            LedgerLabel(new Rect(LedgerInset, y, 265, 27), NativeGamepadInput.ShowHints
+                ? "LB / RB   Change page" : "← / →   Change page", LMuted, 15);
         }
 
         private void DrawLedgerPageButton(Rect bounds, string label, bool enabled)
@@ -445,7 +448,7 @@ namespace CavesOfOoo.Rendering
             bool selected = index == _cursorIndex;
             LedgerBox(bounds, selected ? LSelected : LPanel, $"DialogueChoiceRow {index}");
             if (selected) LedgerBox(new Rect(bounds.x, bounds.y, 3, bounds.height), LGold);
-            char shortcut = MenuShortcutMap.Positional(index);
+            char shortcut = NativeGamepadInput.ShowHints ? (selected ? '›' : '\0') : MenuShortcutMap.Positional(index);
             if (shortcut != '\0')
             {
                 var key = new Rect(bounds.x + 12, bounds.center.y - 11, 23, 22);
@@ -471,15 +474,20 @@ namespace CavesOfOoo.Rendering
         {
             LedgerBox(new Rect(1, y + 1, LedgerWidth - 2, LedgerFooterHeight - 2), LPanel);
             LedgerBox(new Rect(1, y, LedgerWidth - 2, 1), LBorder);
+            bool pad = NativeGamepadInput.ShowHints;
             if (VisibleChoiceCount > 0)
-                LedgerLabel(new Rect(LedgerInset, y, 285, LedgerFooterHeight), "↑ / ↓ or D-pad   Navigate", LMuted, 16);
+                LedgerLabel(new Rect(LedgerInset, y, 285, LedgerFooterHeight), pad
+                    ? "D-pad   Choose" : "↑ / ↓   Choose", LMuted, 16);
             if (_revealing || VisibleChoiceCount > 0)
-                LedgerLabel(new Rect(328, y, 320, LedgerFooterHeight),
-                    OnOffer && !_revealing ? "Enter / A or F1   Inspect" :
-                    _revealing ? "Enter / A   Finish text" : "Enter / A   Select response", LInk, 16, align: TextAnchor.MiddleCenter);
+            {
+                string action = _revealing ? (pad ? "X   Finish text" : "Space   Finish text")
+                    : OnOffer ? (pad ? "A   Inspect" : "Enter or F1   Inspect")
+                    : (pad ? "A   Select response" : "Enter or letter   Select response");
+                LedgerLabel(new Rect(290, y, 320, LedgerFooterHeight), action, LInk, 16, align: TextAnchor.MiddleCenter);
+            }
             if (ConversationManager.CurrentNode?.AllowEscape != false)
                 LedgerLabel(new Rect(LedgerWidth - LedgerInset - 230, y, 230, LedgerFooterHeight),
-                    _review != null ? "Esc / B   Back" : "Esc / B   Close", LMuted, 16, align: TextAnchor.MiddleRight);
+                    (pad ? "B" : "Esc") + (_review != null ? "   Back" : "   Close"), LMuted, 16, align: TextAnchor.MiddleRight);
         }
 
         private int GetLedgerChoiceRowAtScreen(Vector2 screen)

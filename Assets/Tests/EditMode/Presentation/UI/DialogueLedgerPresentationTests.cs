@@ -40,7 +40,7 @@ namespace CavesOfOoo.Tests
                 });
             if (firstAction != null)
                 conversation.Nodes[0].Choices[0].Actions = new List<ConversationParam>
-                    { new ConversationParam { Key = firstAction, Value = "CrunchyLocket" } };
+                    { new ConversationParam { Key = firstAction, Value = firstAction == "SellMineral" ? "PaleSalt" : "CrunchyLocket" } };
             ConversationLoader.Register(conversation);
             var speaker = new Entity { BlueprintName = "LedgerSpeaker" };
             speaker.AddPart(new ConversationPart { ConversationID = conversation.ID });
@@ -111,6 +111,10 @@ namespace CavesOfOoo.Tests
             Assert.That(Call(ui, "GetLedgerChoiceRowAtScreen", ScreenCenter(reply.rectTransform)), Is.EqualTo(0));
         }
 
+        [TestCase("AcceptConcern", "Accept")]
+        [TestCase("RefuseConcern", "Ends offer")]
+        [TestCase("ReportConcern", "Collect")]
+        [TestCase("SellMineral", "Give")]
         [TestCase("GiveItem", "Receive")]
         [TestCase("TakeItem", "Hand over")]
         [TestCase("TakeItemWithTag", "Hand over")]
@@ -148,6 +152,64 @@ namespace CavesOfOoo.Tests
             Assert.That(ui.IsOpen, Is.False);
             Assert.That(ConversationManager.IsActive, Is.False);
             Assert.That(Labels(ui), Is.Empty);
+        }
+
+        [Test]
+        public void SpaceCannotPickAReplyEvenIfTheTextFinishedOrTheKeyIsRepeated()
+        {
+            var ui = OpenLedger(lines: 42);
+            Assert.That(VisibleText(ui), Does.Contain("Space").And.Not.Contain("Enter / A"));
+            Press(Key.Space, ui.HandleInput);
+            Press(Key.Space, ui.HandleInput);
+            Assert.AreEqual("Start", ConversationManager.CurrentNode.ID);
+            Assert.That(VisibleText(ui), Does.Contain("Enter").And.Not.Contain("D-pad"));
+            Press(Key.RightArrow, ui.HandleInput);
+            Assert.AreEqual(1, Get(ui, "_textPage"));
+            Press(Key.Space, ui.HandleInput);
+            Press(Key.Space, ui.HandleInput);
+            Assert.AreEqual("Start", ConversationManager.CurrentNode.ID);
+            Press(Key.B, ui.HandleInput);
+            Assert.AreEqual("Choice1", ConversationManager.CurrentNode.ID, "keyboard B still selects the second response");
+        }
+
+        [Test]
+        public void PadWestFinishesSpeechWithoutActivatingLetterIAndButtonsMatchDisplayedActions()
+        {
+            var pad = InputSystem.AddDevice<Gamepad>();
+            pad.MakeCurrent();
+            void State(GamepadState state)
+            {
+                InputSystem.QueueStateEvent(pad, state);
+                InputSystem.Update();
+                InputHelper.GetKey(KeyCode.None);
+                NativeGamepadInput.ObserveHintDevice();
+            }
+            State(new GamepadState());
+            NativeGamepadInput.SetContext(GamepadInputContext.Menu);
+            State(new GamepadState());
+            var ui = OpenLedger(lines: 50, choices: 10);
+            void Tap(GamepadButton button)
+            {
+                State(new GamepadState().WithButton(button));
+                ui.HandleInput();
+                State(new GamepadState());
+                ui.HandleInput();
+            }
+            Assert.That(VisibleText(ui), Does.Contain("X   Finish text").And.Not.Contain("Enter"));
+            Assert.False(Labels(ui).Any(l => l.text == "a" || l.text == "b"));
+            Tap(GamepadButton.West);
+            Tap(GamepadButton.West);
+            Assert.AreEqual("Start", ConversationManager.CurrentNode.ID);
+            Assert.That(VisibleText(ui), Does.Contain("A   Select").And.Not.Contain("Space"));
+            Tap(GamepadButton.RightShoulder);
+            Assert.AreEqual(1, Get(ui, "_textPage"));
+            Tap(GamepadButton.West);
+            Tap(GamepadButton.DpadDown);
+            Tap(GamepadButton.South);
+            Assert.AreEqual("Choice1", ConversationManager.CurrentNode.ID);
+            Tap(GamepadButton.East);
+            Assert.False(ui.IsOpen);
+            Assert.IsNull(ConversationManager.PendingAttackTarget);
         }
 
         [Test]

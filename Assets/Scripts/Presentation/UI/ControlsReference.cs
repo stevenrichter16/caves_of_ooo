@@ -206,8 +206,8 @@ namespace CavesOfOoo.Rendering
             {
                 Heading("Dialogue and trade"),
                 Heading("Choose Chat when offered"),
-                new Row("Enter / Space", "Reveal text. Once revealed, reply."),
-                Note("Reply letters and clicks work the same way."),
+                new Row("Space", "Finish text without choosing a reply."),
+                new Row("Enter / letter", "Reveal text, then reply. Or click."),
                 new Row("Up / Down", "Choose reply. K / J work too."),
                 new Row("Left / Right", "Page long text or use PgUp / PgDn."),
                 new Row("F1", "Review a rental offer when shown."),
@@ -361,7 +361,7 @@ namespace CavesOfOoo.Rendering
                 new Row("View", "Pause for save, load, settings, quit."),
                 new Row("LT + Menu", "Controls. LB / RB page this guide."),
                 new Row("D-pad / stick", "Navigate. A confirms. B goes back."),
-                Note("View also backs out of menus."),
+                Note("View backs out. In chat X only reveals text."),
                 Note("Release held controls after changing screens."),
             },
             new Row[]

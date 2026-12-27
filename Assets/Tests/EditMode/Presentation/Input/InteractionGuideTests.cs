@@ -37,6 +37,23 @@ namespace CavesOfOoo.Tests
         private void Tap(Key key) => Press(key, () => Tick(input));
 
         [Test]
+        public void WorldMapExplainsTravelSeparatelyFromInspectingADistantTown()
+        {
+            int tick = input.TurnManager.TickCount;
+            string local = Zone.ZoneID;
+            Zone.ZoneID = WorldMap.WorldMapZoneID;
+            Assert.That(Guide(), Does.Contain("Shift+.").And.Contain("Travel").And.Contain("L Look"));
+            Tap(Key.L);
+            Tap(Key.RightArrow);
+            Assert.That(Guide(), Does.Contain("Looking only").And.Contain("Esc").And.Contain("!").And.Not.Contain("act"));
+            Tap(Key.Escape);
+            Assert.That(Guide(), Does.Contain("Visit here"));
+            Assert.AreEqual(tick, input.TurnManager.TickCount);
+            Zone.ZoneID = local;
+            Assert.That(Guide(), Does.Not.Contain("Visit here").And.Contain("C then direction"));
+        }
+
+        [Test]
         public void DirectionPromptSurvivesWrongKeyAndCancelsWithoutSpending()
         {
             int tick = input.TurnManager.TickCount, energy = input.TurnManager.GetEnergy(Player);
