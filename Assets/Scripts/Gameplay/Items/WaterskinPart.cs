@@ -10,7 +10,7 @@ namespace CavesOfOoo.Core
         public int Capacity = 3;
         public int Charges;
         public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<WaterskinPart>() == this && (StoredWaterTransfer.IsCommand(command) || AcidRinseActions.IsCommand(command) || HearthDousing.IsCommand(command)
-                || CropWateringService.IsPackCommand(command));
+                || CropWateringService.IsPackCommand(command) || LiquidVesselService.OwnsCoolingReceipt(ParentEntity, command));
 
         /// <summary>What a menu says to tell two skins apart: "2/3".</summary>
         public string ToolMenuState() => Capacity <= 0 || Charges < 0 || Charges > Capacity ? "water state unavailable" : Charges + "/" + Capacity;
@@ -41,6 +41,8 @@ namespace CavesOfOoo.Core
         {
             guide.How.Add("Choose Drink water from your pack to relieve parch.");
             guide.How.Add($"Press C toward fresh water to fill the {InventoryPart.GetUnitDisplayName(ParentEntity)}.");
+            if (Charges > 0 && Charges <= Capacity)
+                guide.How.Add("Pour onto a nearby tile from your pack or with C.");
             guide.How.Add("Choose Douse on a burning object. At your campfire, choose Put out or Cool.");
             if (Charges > 0 && Charges <= Capacity) guide.How.Add(AcidRinseActions.UseSummary);
             guide.Limits.Add(Capacity > 0 && Charges >= 0 && Charges <= Capacity ? $"Water {ToolMenuState()} drinks." : "Water level unavailable.");
@@ -60,8 +62,10 @@ namespace CavesOfOoo.Core
             {
                 var actor = e.GetParameter<Entity>("Actor");
                 if (actor?.GetPart<InventoryPart>()?.Objects.Contains(ParentEntity) != true) return true;
-                AddUseRows(actor, e.GetParameter<Zone>("Zone") ?? actor.SpatialZone,
-                    e.GetParameter<InventoryActionList>("Actions"));
+                var zone = e.GetParameter<Zone>("Zone") ?? actor.SpatialZone;
+                var rows = e.GetParameter<InventoryActionList>("Actions");
+                AddUseRows(actor, zone, rows);
+                LiquidVesselService.AddPourActions(actor, ParentEntity, zone, rows, e.GetParameter<Cell>("WorldToolCell"));
                 return true;
             }
             if (e.ID != "InventoryAction") return true;
@@ -85,6 +89,14 @@ namespace CavesOfOoo.Core
                 bool success = WaterTransferActions.IsCommand(command) ? WaterTransferActions.TryAct(actor, ParentEntity, zone, command, tx)
                     : DouseWorldActions.TryAct(actor, ParentEntity, zone, command, tx);
                 if (!success) return true; e.Handled = true; return false;
+            }
+            if (LiquidVesselService.IsPour(command))
+            {
+                if (!LiquidVesselService.TryAct(e.GetParameter<Entity>("Actor"), ParentEntity, e.GetParameter<Zone>("Zone"),
+                    command, e.GetParameter<InventoryTransaction>("InventoryTransaction"), e.GetParameter<Cell>("WorldToolCell")))
+                    return true;
+                e.Handled = true;
+                return false;
             }
             if (!WaterVesselService.IsWaterCommand(command)) return true;
             if (!WaterVesselService.TryAct(e.GetParameter<Entity>("Actor"), ParentEntity,

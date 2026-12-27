@@ -302,19 +302,22 @@ namespace CavesOfOoo.Rendering
             internal readonly Cell Origin;
             internal readonly string Liquid;
             internal readonly int Volume;
-            readonly LiquidVesselPart _contents;
+            readonly LiquidVesselService.PourSource _contents;
+            readonly int _capacity;
             readonly List<InventoryAction> _quotes = new List<InventoryAction>();
 
             internal PendingPourRequest(Entity actor, Entity item, Zone zone)
             {
                 Actor = actor; Item = item; Zone = zone; Origin = zone.GetEntityCell(actor);
-                _contents = item.GetPart<LiquidVesselPart>();
-                Liquid = _contents.LiquidId; Volume = _contents.Volume;
+                if (!LiquidVesselService.PourSource.Read(item, out _contents)) return;
+                Liquid = _contents.LiquidId;
+                Volume = _contents.Volume;
+                _capacity = _contents.Capacity;
             }
 
             internal bool Current(Entity actor, Zone zone) =>
                 actor == Actor && zone == Zone && Zone.GetEntityCell(Actor) == Origin
-                && Item.GetPart<LiquidVesselPart>() == _contents
+                && _contents.StillAttached(Item) && _contents.Capacity == _capacity
                 && _contents.Volume == Volume && _contents.LiquidId == Liquid
                 && LiquidVesselService.CanAimPour(actor, Item, zone);
 
@@ -1369,7 +1372,7 @@ namespace CavesOfOoo.Rendering
                     if ((materialGuidance || tonicGuidance || equipmentGuidance)
                         && a.Command == "Examine") continue;
                     if ((LiquidVesselService.IsGroundPour(a, true) || LiquidVesselService.IsGroundPour(a, false))
-                        && item.HasPart<LiquidVesselPart>() && CurrentZone != null)
+                        && (pour != null || LiquidVesselService.CanAimPour(PlayerEntity, item, CurrentZone)))
                     {
                         if (pour == null)
                         {

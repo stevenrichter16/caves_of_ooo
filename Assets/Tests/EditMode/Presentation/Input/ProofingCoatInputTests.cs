@@ -97,10 +97,11 @@ namespace CavesOfOoo.Tests
             });
         }
 
-        [Test] public void GroundUnderfootAndDrenchYourselfStaySeparate()
+        [TestCase(false)] [TestCase(true)]
+        public void GroundUnderfootAndDrenchYourselfStaySeparate(bool skin)
         {
             WithMenu((input,menu) => {
-                var flask = Flask(3);
+                var flask = skin ? Skin(3) : Flask(3);
                 var rows = Rows(input,menu,flask);
                 Assert.AreEqual(1, rows.Count(r => ((string)Get(r,"Command")).StartsWith("DrenchCreature|")
                     && ((string)Get(r,"Label")).Contains("yourself")));
@@ -137,12 +138,20 @@ namespace CavesOfOoo.Tests
 
         [TestCase("LiquidFlask","water")] [TestCase("WritingInkVial","iron-gall-ink")]
         [TestCase("TonicFlask","bog-mire")] [TestCase("ClayFlask","oil")] [TestCase("GreybladderCup","water")]
+        [TestCase("Waterskin", "water")] [TestCase("DrawgourdShell", "water")]
         public void SameSelectorAcrossVessels(string kind, string liquid)
         {
             WithMenu((input, menu) => {
-                var item = Carry(kind); var part = item.GetPart<LiquidVesselPart>();
-                part.LiquidId = liquid; part.Volume = Math.Min(3, part.Capacity);
-                int before = part.Volume; var pool = Pool(1, liquid, 9, 11);
+                var item = Carry(kind);
+                if (item.GetPart<WaterskinPart>() is { } skin) skin.Charges = skin.Capacity;
+                else
+                {
+                    var part = item.GetPart<LiquidVesselPart>();
+                    part.LiquidId = liquid;
+                    part.Volume = Math.Min(3, part.Capacity);
+                }
+                int before = Units(item);
+                var pool = Pool(1, liquid, 9, 11);
                 var cursor = Start(input, menu, item);
                 Call(input, "MoveThrowCursor", -1, 1);
                 Call(input, "TogglePourAmount"); Call(input, "ConfirmPourTarget");

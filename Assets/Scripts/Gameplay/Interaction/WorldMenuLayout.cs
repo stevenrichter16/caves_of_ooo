@@ -402,8 +402,7 @@ namespace CavesOfOoo.Core
             if (first < 0) return;
             var pours = rows.Where(row => row.Group == ToolGroups.Pour).ToList();
             var vessel = pours[0].Via;
-            var part = vessel?.GetPart<LiquidVesselPart>();
-            if (part == null || pours.Any(row => row.Via != vessel)) return;
+            if (!LiquidVesselService.PourSource.Read(vessel, out var part) || pours.Any(row => row.Via != vessel)) return;
             rows.RemoveAll(row => row.Group == ToolGroups.Pour);
             if (part.Volume == 1)
             {
@@ -418,7 +417,7 @@ namespace CavesOfOoo.Core
 
         private static void AddVessel(List<InventoryAction> rows, Entity vessel, List<InventoryAction> commands, bool grouped = false)
         {
-            if (vessel.GetPart<LiquidVesselPart>() is not { } liquid)
+            if (!LiquidVesselService.PourSource.Read(vessel, out var liquid))
             {
                 rows.AddRange(commands);
                 return;

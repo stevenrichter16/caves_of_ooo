@@ -769,6 +769,21 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(single, h.GetPart<LightSourcePart>().Enabled);
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void WaterCarrierAndFlaskPayTheSamePriceAtTheSameHeat(bool rollback)
+        {
+            var fire = Hearth();
+            var skin = Skin(3);
+            var tile = Zone.GetCell(11, 10);
+            tile.IsVisible = tile.Explored = true;
+            if (rollback) FailAfter();
+            Assert.AreEqual(!rollback, Act(skin, PourRow(skin, true).Command));
+            Assert.AreEqual(rollback ? 450f : 410f, Temp(fire), .01f);
+            Assert.AreEqual(rollback ? 3 : 2, Units(skin));
+            Assert.AreEqual(0, PoolUnits());
+        }
+
         [Test] public void SmallSkinAndSecondVesselBankThenExtinguishWithoutAFreeRefill()
         {
             var h = FieldFire(270);

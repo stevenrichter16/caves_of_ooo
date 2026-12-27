@@ -615,6 +615,51 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual('c', Keys()[3]);
         }
 
+        [TestCase(1, false)]
+        [TestCase(3, false)]
+        [TestCase(1, true)]
+        [TestCase(3, true)]
+        public void WaterCarrierSharesOnePourChoiceWithAnyOtherVessels(int amount, bool secondVessel)
+        {
+            using var s = new Scene(loadLiquids: true);
+            s.Cell.IsVisible = s.Cell.Explored = true;
+            var pack = s.Player.GetPart<InventoryPart>();
+            var skin = s.Content.Factory.CreateEntity("Waterskin");
+            var water = skin.GetPart<WaterskinPart>();
+            water.Charges = 3;
+            Assert.True(pack.AddObject(skin));
+            var flask = s.Content.Factory.CreateEntity("LiquidFlask");
+            var other = flask.GetPart<LiquidVesselPart>();
+            other.LiquidId = "water";
+            other.Volume = 2;
+            if (secondVessel) Assert.True(pack.AddObject(flask));
+            int tick = s.Turns.TickCount;
+            int energy = s.Turns.GetEnergy(s.Player);
+            s.Open();
+            var pour = s.Actions.Single(row => row.Command == WorldInteractionSystem.ToolGroupPrefix + ToolGroups.Pour);
+            Assert.False(s.Actions.Any(row => row.Group == ToolGroups.Pour));
+            s.Choose(pour);
+            Assert.AreEqual(tick, s.Turns.TickCount);
+            Assert.AreEqual(energy, s.Turns.GetEnergy(s.Player));
+            var rows = s.Actions.Where(row => row.Group == ToolGroups.Pour).ToArray();
+            Assert.AreEqual(secondVessel ? 2 : 1, rows.Length);
+            var choice = rows.Single(row => row.Via == skin);
+            Assert.That(choice.WorldMenuAside, Does.Contain("3/3"));
+            string name = amount == 1 ? "PourOneLiquid" : "PourLiquid";
+            var selected = choice.WorldMenuOptions.Single(o => o.Action.Name == name).Action;
+            s.Menu.RestoreHighlight(selected);
+            Assert.AreSame(selected, s.Menu.HighlightedAction);
+            s.Choose(s.Menu.HighlightedAction);
+            Assert.AreEqual(3 - amount, water.Charges);
+            Assert.AreEqual(2, other.Volume);
+            var pool = s.Cell.Occupants.Select(e => e.GetPart<LiquidPoolPart>()).Single(p => p != null);
+            Assert.AreEqual("water", pool.LiquidId);
+            Assert.AreEqual(amount, pool.Volume);
+            Assert.AreEqual(energy - TurnManager.ActionThreshold +
+                (s.Turns.TickCount - tick) * s.Player.GetStatValue("Speed", TurnManager.DefaultSpeed),
+                s.Turns.GetEnergy(s.Player));
+        }
+
         [TestCase(1)]
         [TestCase(5)]
         public void PourPickerOffersTheLiquidAndAmountAndChargesOnlyForThePour(int amount)

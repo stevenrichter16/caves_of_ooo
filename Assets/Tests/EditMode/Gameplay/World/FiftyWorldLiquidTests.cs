@@ -61,10 +61,18 @@ namespace CavesOfOoo.Tests
         { var flask = Flask(); string command = Pour(flask, true); flask.GetPart<LiquidVesselPart>().Volume = 2; Assert.False(Act(flask, command)); Assert.AreEqual(2, Units(flask)); Assert.AreEqual(0, PoolUnits()); }
         [Test] public void MeasuredPourRollsBackVolumePoolAndCoatingTogether()
         { var flask = Flask(); string command = Pour(flask, true); FailAfter(); Assert.False(Act(flask, command)); Assert.AreEqual(3, Units(flask)); Assert.AreEqual(0, PoolUnits()); Assert.False(Zone.TileState.HasCoating(11, 10, "water")); }
-        [TestCase(1)] [TestCase(3)] public void PouringWaterIntoPreparedCropTransfersOneUnitToMoisture(int amount)
+        [TestCase(1, false)] [TestCase(3, false)]
+        [TestCase(1, true)] [TestCase(3, true)]
+        public void PouringWaterIntoPreparedCropTransfersOneUnitToMoisture(int amount, bool skin)
         {
-            var crop = Crop(); var flask = Flask(amount); Assert.True(Act(flask, Pour(flask, false)));
-            Assert.AreEqual(40, crop.GetPart<CropPart>().MoistureTicks); Assert.AreEqual(0, Units(flask)); Assert.AreEqual(amount - 1, PoolUnits());
+            var crop = Crop();
+            var bed = Zone.GetCell(11, 10);
+            bed.IsVisible = bed.Explored = true;
+            var vessel = skin ? Skin(amount) : Flask(amount);
+            Assert.True(Act(vessel, Pour(vessel, false)));
+            Assert.AreEqual(40, crop.GetPart<CropPart>().MoistureTicks);
+            Assert.AreEqual(0, Units(vessel));
+            Assert.AreEqual(amount - 1, PoolUnits());
             Assert.AreEqual(amount == 1, CultivatedSoilPart.IsCultivated(Zone, Zone.GetCell(11, 10)));
         }
         [TestCase("ripe")] [TestCase("wet")] [TestCase("unprepared")] [TestCase("acid")]

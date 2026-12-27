@@ -20,10 +20,9 @@ namespace CavesOfOoo.Core
         const string PourPrefix = "PourLiquidVessel|";
         static readonly (int x, int y)[] ColdSourceOffsets = { (0, 0), (0, -1), (1, 0), (0, 1), (-1, 0) };
 
-        /// <summary>Recognizes this Part's two encoded inventory commands.</summary>
+        /// <summary>Recognizes flask draws and ground pours.</summary>
         public static bool IsLiquidCommand(string command) => command != null
-            && (WellFlaskFilling.IsCommand(command) || command.StartsWith(FillPrefix, StringComparison.Ordinal)
-                || command.StartsWith(PourPrefix, StringComparison.Ordinal) || command.StartsWith(OnePrefix, StringComparison.Ordinal));
+            && (WellFlaskFilling.IsCommand(command) || command.StartsWith(FillPrefix, StringComparison.Ordinal) || IsPour(command));
 
         // Pack targeting keeps the existing per-cell quotes. A similarly named
         // action from a different Part must not be swallowed by the picker.
@@ -32,13 +31,66 @@ namespace CavesOfOoo.Core
             && action.Command?.StartsWith(one ? OnePrefix : PourPrefix, StringComparison.Ordinal) == true
             && action.TargetCells?.Count == 1;
 
+        internal static bool IsPour(string command) => command != null
+            && (command.StartsWith(PourPrefix, StringComparison.Ordinal) || command.StartsWith(OnePrefix, StringComparison.Ordinal));
+
+        // Both vessels pour into the existing ground-liquid simulation. Keep the
+        // actual part for the debit and undo, never a second store of the water.
+        internal readonly struct PourSource
+        {
+            readonly WaterskinPart skin;
+            readonly LiquidVesselPart flask;
+
+            PourSource(WaterskinPart skin, LiquidVesselPart flask)
+            {
+                this.skin = skin;
+                this.flask = flask;
+            }
+
+            internal Part Owner => (Part)skin ?? flask;
+            internal bool WaterOnly => skin != null;
+            internal int Volume => WaterOnly ? skin.Charges : flask.Volume;
+            internal int Capacity => WaterOnly ? skin.Capacity : flask.Capacity;
+            internal string LiquidId => WaterOnly ? (skin.Charges > 0 ? "water" : "") : flask.LiquidId;
+
+            internal void Set(int amount, string liquid)
+            {
+                if (WaterOnly) skin.Charges = amount;
+                else
+                {
+                    flask.Volume = amount;
+                    flask.LiquidId = amount > 0 ? liquid : "";
+                }
+            }
+
+            internal bool StillAttached(Entity item) => Read(item, out var current) && current.Owner == Owner;
+
+            internal static bool Read(Entity item, out PourSource source)
+            {
+                var skin = item?.GetPart<WaterskinPart>();
+                var flask = item?.GetPart<LiquidVesselPart>();
+                source = new PourSource(skin, flask);
+                return (skin != null) != (flask != null) && source.Owner.ParentEntity == item;
+            }
+        }
+
+        static string ValidatePour(Entity actor, Entity item, Zone zone, out PourSource source)
+        {
+            if (!PourSource.Read(item, out source) || zone == null || actor == null) return "missing-context";
+            // Ground pools have no upper deck. A pour must never reach through a bridge.
+            if (zone.LevelOf(actor) != WalkLevel.Ground) return "no-ground";
+            if (!source.WaterOnly) return Validate(actor, item, zone, out _);
+            if (!WaterVesselService.RecipientCurrent(actor, item, zone, out _)) return "invalid-vessel";
+            return LiquidRegistry.IsInitialized && LiquidRegistry.Get("water") != null ? null : "unknown-liquid";
+        }
+
         public static bool CanAimPour(Entity actor, Entity item, Zone zone) =>
-            Validate(actor, item, zone, out var part) == null && part.Volume > 0;
+            ValidatePour(actor, item, zone, out var source) == null && source.Volume > 0;
 
         // Only quoted cooling commands opt out of the executor's blanket item/stat
         // snapshot. This receipt transfers quantity, never custody or actor stats.
-        internal static bool OwnsCoolingReceipt(Entity vessel, string command) => vessel?.GetPart<LiquidVesselPart>()?.ParentEntity == vessel && vessel!=null
-            && IsLiquidCommand(command) && !command.StartsWith(FillPrefix,StringComparison.Ordinal) && command.Split('|').Length==7;
+        internal static bool OwnsCoolingReceipt(Entity vessel, string command) =>
+            IsPour(command) && command.Split('|').Length == 7 && PourSource.Read(vessel, out _);
 
         /// <summary>Read-only menu projection of carried contents and physically
         /// nearby pools. Every selected identity/position is checked again when used.</summary>
@@ -80,12 +132,20 @@ namespace CavesOfOoo.Core
                     foreach (var contact in contacts) row.AtCell(contact.X, contact.Y);
                 }
             }
-            if (part.Volume == 0) return;
+            AddPourActions(actor, vessel, zone, actions, worldToolCell);
+        }
+
+        internal static void AddPourActions(Entity actor, Entity vessel, Zone zone, InventoryActionList actions, Cell worldToolCell)
+        {
+            if (actions == null || ValidatePour(actor, vessel, zone, out var part) != null || part.Volume == 0) return;
             var origin = zone.GetEntityPosition(actor);
             foreach (var direction in new[] { (0,0,"here"), (0,-1,"north"), (1,-1,"northeast"), (1,0,"east"), (1,1,"southeast"),
                 (0,1,"south"), (-1,1,"southwest"), (-1,0,"west"), (-1,-1,"northwest") })
             {
                 int x = origin.x + direction.Item1, y = origin.y + direction.Item2;
+                var cell = zone.GetCell(x, y);
+                if (cell == null || (worldToolCell != null && worldToolCell != cell)
+                    || (part.WaterOnly && (!cell.IsVisible || !cell.Explored))) continue;
                 if (ValidDestination(zone, actor, part.LiquidId, x, y, out _) != null) continue;
                 string name = LiquidRegistry.Get(part.LiquidId).DisplayName ?? part.LiquidId;
                 // Over your own lit hearth the row says what the pour would do to the fire (the rule is FireDouse's).
@@ -135,10 +195,12 @@ namespace CavesOfOoo.Core
         {
             if(WellFlaskFilling.IsCommand(command))return WellFlaskFilling.TryAct(actor,vessel,zone,command,transaction);
             if (!IsLiquidCommand(command)) return false;
-            string invalid = Validate(actor, vessel, zone, out var part);
+            bool filling = command.StartsWith(FillPrefix, StringComparison.Ordinal);
+            LiquidVesselPart part = null;
+            PourSource source = default;
+            string invalid = filling ? Validate(actor, vessel, zone, out part) : ValidatePour(actor, vessel, zone, out source);
             if (invalid != null) return Reject(actor, vessel, command, invalid);
             string[] bits = command.Split('|');
-            bool filling = command.StartsWith(FillPrefix, StringComparison.Ordinal);
             if (filling ? bits.Length != 3 : bits.Length != 6 && bits.Length != 7) return Reject(actor, vessel, command, "invalid-selection");
             bool own = transaction == null;
             transaction ??= new InventoryTransaction();
@@ -147,7 +209,7 @@ namespace CavesOfOoo.Core
                 if (!transaction.TryClaim(actor, actor, command) || !transaction.TryClaim(vessel, actor, command))
                     return Reject(actor, vessel, command, "in-progress");
                 return filling ? Fill(actor, vessel, part, zone, bits, command, transaction, own, worldToolCell)
-                    : Pour(actor, vessel, part, zone, bits, command, transaction, own);
+                    : Pour(actor, vessel, source, zone, bits, command, transaction, own, worldToolCell);
             }
             finally { if (own) transaction.Rollback(); }
         }
@@ -343,8 +405,8 @@ namespace CavesOfOoo.Core
             if (zone.RemoveEntity(source)) ZoneRenderHooks.MarkCellDirty(cell, "LiquidVessel.SourceExhausted");
         }
 
-        static bool Pour(Entity actor, Entity vessel, LiquidVesselPart part, Zone zone, string[] bits,
-            string command, InventoryTransaction transaction, bool own)
+        static bool Pour(Entity actor, Entity vessel, PourSource part, Zone zone, string[] bits,
+            string command, InventoryTransaction transaction, bool own, Cell worldToolCell)
         {
             if (!int.TryParse(bits[2], NumberStyles.None, CultureInfo.InvariantCulture, out int expectedVolume)
                 || !int.TryParse(bits[bits.Length-2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int x)
@@ -354,6 +416,10 @@ namespace CavesOfOoo.Core
             if (amount <= 0) return Reject(actor, vessel, command, "empty");
             if (Decode(bits[1]) != liquidId || expectedVolume != before || Decode(bits[3]) != zone.ZoneID)
                 return Reject(actor, vessel, command, "contents-or-zone-changed");
+            var selected = zone.GetCell(x, y);
+            if ((worldToolCell != null && worldToolCell != selected)
+                || (part.WaterOnly && (selected == null || !selected.IsVisible || !selected.Explored)))
+                return Reject(actor, vessel, command, "ground-changed");
             string invalid = ValidDestination(zone, actor, liquidId, x, y, out Entity destination);
             if (invalid != null) return Reject(actor, vessel, command, invalid);
             if (!FireDouse.TryQuote(zone,x,y,liquidId,amount,out var cooling)
@@ -376,7 +442,9 @@ namespace CavesOfOoo.Core
                     return Reject(actor, vessel, command, "missing-ground-pool");
                 // Factory callbacks are allowed to run arbitrary game code. Recheck
                 // the captured actor, contents and destination before paying.
-                if (Validate(actor, vessel, zone, out var current) != null || !ReferenceEquals(current, part)
+                if (ValidatePour(actor, vessel, zone, out var current) != null || current.Owner != part.Owner
+                    || zone.GetEntityCell(actor) != actorCell || part.Capacity != vesselCapacity
+                    || (part.WaterOnly && (!selected.IsVisible || !selected.Explored))
                     || part.Volume != before || part.LiquidId != liquidId
                     || ValidDestination(zone, actor, liquidId, x, y, out var appeared) != null || appeared != null)
                     return Reject(actor, vessel, command, "state-changed-during-preparation");
@@ -388,16 +456,16 @@ namespace CavesOfOoo.Core
                 return Reject(actor, vessel, command, "destination-overflow");
             Entity recipient = destination;
             int previousCoating = zone.TileState.CoatingTurns(x, y, liquidId);
-            bool flaskDebited=false, poolCredited=false;
+            bool vesselDebited = false, poolCredited = false;
             int recoverableCredit=residual;
             transaction.Do(null, () =>
             {
-                if(cooling==null) { part.Volume=before; part.LiquidId=liquidId; }
-                else if(flaskDebited)
+                if (cooling == null) part.Set(before, liquidId);
+                else if (vesselDebited)
                 {
-                    if(vessel.GetPart<LiquidVesselPart>()==part && part.ParentEntity==vessel
-                        && (part.LiquidId==liquidId || part.Volume==0 && string.IsNullOrEmpty(part.LiquidId)))
-                    { part.Volume=WaterQuantityUndo.Restore(part.Volume,-amount,part.Capacity); if(part.Volume>0) part.LiquidId=liquidId; }
+                    if (part.StillAttached(vessel)
+                        && (part.LiquidId == liquidId || part.Volume == 0 && string.IsNullOrEmpty(part.LiquidId)))
+                        part.Set(WaterQuantityUndo.Restore(part.Volume, -amount, part.Capacity), liquidId);
                     else Diag.Record("liquid","CoolingUndoIdentityChanged",actor,vessel);
                 }
                 // Removal must see the staged liquid identity to erase its pool
@@ -421,7 +489,8 @@ namespace CavesOfOoo.Core
                     }
                 }
             });
-            part.Volume = before - amount; if (part.Volume == 0) part.LiquidId = ""; flaskDebited=true;
+            part.Set(before - amount, liquidId);
+            vesselDebited = true;
             if(pool!=null && residual>0) { pool.Volume += residual; pool.LiquidId = liquidId; poolCredited=true; }
             if (created)
             {
@@ -429,15 +498,16 @@ namespace CavesOfOoo.Core
                 if (recipient.GetPart<RenderPart>() is RenderPart render) render.DisplayName = LiquidName(liquidId) + " puddle";
                 if (!zone.AddEntity(recipient, x, y)) return Reject(actor, vessel, command, "placement-refused");
             }
-            if(cooling!=null)
+            if (cooling != null || part.WaterOnly)
             {
-                transaction.BeforeCommit(()=>Validate(actor,vessel,zone,out var current)==null && current==part
-                    && zone.GetEntityCell(actor)==actorCell && part.Capacity==vesselCapacity && part.Volume==before-amount
-                    && part.LiquidId==(before==amount?"":liquidId) && vessel.Parts.SequenceEqual(vesselParts)
-                    && vesselParts.All(p=>p.ParentEntity==vessel) && cooling.Current());
-                transaction.AfterCommit(()=>cooling.Publish(actor));
+                transaction.BeforeCommit(() => ValidatePour(actor, vessel, zone, out var current) == null && current.Owner == part.Owner
+                    && zone.GetEntityCell(actor) == actorCell && part.Capacity == vesselCapacity && part.Volume == before - amount
+                    && part.LiquidId == (before == amount ? "" : liquidId) && vessel.Parts.SequenceEqual(vesselParts)
+                    && vesselParts.All(p => p.ParentEntity == vessel) && (cooling == null || cooling.Current()));
+                if (cooling != null) transaction.AfterCommit(() => cooling.Publish(actor));
             }
-            if(residual>0 && irrigation?.Apply(actor, zone, recipient, transaction, cooling!=null)==true && cooling!=null) recoverableCredit--;
+            if (residual > 0 && irrigation?.Apply(actor, zone, recipient, transaction, cooling != null) == true)
+                recoverableCredit--;
             if(cooling!=null && pool!=null)
             {
                 int committedPool=pool.Volume;
@@ -451,7 +521,7 @@ namespace CavesOfOoo.Core
             }
             int capacity=part.Capacity;
             var audio=liquidId=="water" && recipient!=null && residual>0?WorldAudioUtility.Take(actor,vessel,zone,WorldAudioCue.WaterPour,recipient,false,
-                ()=>vessel.GetPart<LiquidVesselPart>()==part&&part.ParentEntity==vessel&&part.Capacity==capacity&&part.Volume==before-amount
+                ()=>part.StillAttached(vessel)&&part.Capacity==capacity&&part.Volume==before-amount
                     &&part.LiquidId==(before==amount?"":"water")&&recipient.GetPart<LiquidPoolPart>()==pool
                     &&pool.ParentEntity==recipient&&pool.Volume==oldPool+residual&&pool.LiquidId=="water"):null;
             transaction.AfterCommit(()=>audio?.Publish());
@@ -459,9 +529,10 @@ namespace CavesOfOoo.Core
             if (residual > 0 && vessel.BlueprintName == "GreybladderCup")
                 transaction.AfterCommit(() => EntityVisualHooks.EmitTool(actor, zone, zone.GetCell(x,y), ToolGesture.PourCup, liquidId));
             transaction.AfterCommit(() => Diag.Record("liquid", "VesselPoured", actor, vessel,
-                new { destination = recipient?.ID, liquidId, amount, evaporated=cooling?.Used ?? 0, recoverable=residual, x, y }));
+                new { destination = recipient?.ID, liquidId, amount, evaporated = cooling?.Used ?? 0,
+                    absorbed = residual - recoverableCredit, recoverable = recoverableCredit, x, y }));
             transaction.AfterCommit(() => MessageLog.Add(cooling==null ? "You pour " + amount + " of " + LiquidName(liquidId) + " onto the ground."
-                : $"You pour {amount} of {LiquidName(liquidId)}. {cooling.Used} {(cooling.Used == 1 ? "evaporates" : "evaporate")}. {residual} recoverable."));
+                : $"You pour {amount} of {LiquidName(liquidId)}. {cooling.Used} {(cooling.Used == 1 ? "evaporates" : "evaporate")}. {recoverableCredit} recoverable."));
             if (own) transaction.Commit();
             return true;
         }

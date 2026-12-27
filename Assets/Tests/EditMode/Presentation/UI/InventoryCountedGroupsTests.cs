@@ -114,6 +114,35 @@ namespace CavesOfOoo.Tests
                 Assert.AreEqual(5-selected.StackCount,r.Pack.Objects.Single().GetPart<StackerPart>().StackCount);
             }
         }
+        [Test]
+        public void WaterCarrierOffersOnePackPickerWithBothAmountsAndCancelsOnAChangedCharge()
+        {
+            using var registry = new PublicStateRegistryScope();
+            using var r = new Rig();
+            var skin = CountedCarry(r, "Waterskin");
+            var contents = skin.GetPart<WaterskinPart>();
+            contents.Charges = 3;
+            var cell = r.UI.CurrentZone.GetCell(11, 10);
+            cell.IsVisible = cell.Explored = true;
+            r.Open();
+            r.Tab(1);
+            var chosen = CountedDisplay(CountedRows(r).Single());
+            Call(r.UI, "OpenItemActionPopup", chosen);
+            var popup = Get(r.UI, "_itemActionPopup");
+            var actions = ((IEnumerable)Get(popup, "Actions")).Cast<object>().ToArray();
+            int pour = Array.FindIndex(actions, x => (string)Get(x, "Command") == "pour_target");
+            Assert.AreEqual(1, actions.Count(x => (string)Get(x, "Command") == "pour_target"));
+            Call(r.UI, "ExecuteItemAction", pour);
+            Assert.False(r.UI.ConsumePendingEverydayTurn());
+            var request = r.UI.ConsumePendingPour();
+            Assert.AreSame(skin, request.Item);
+            Assert.True(request.Current(r.Player, r.UI.CurrentZone));
+            Assert.AreEqual("PourOneLiquid", request.QuoteAt(11, 10, false).Name);
+            Assert.AreEqual("PourLiquid", request.QuoteAt(11, 10, true).Name);
+            contents.Charges--;
+            Assert.False(request.Current(r.Player, r.UI.CurrentZone));
+        }
+
         [Test] public void CountedGroupsOneFlaskActionChangesOnlyItsOwnerAndRegroups()
         {
             using (var registry=new PublicStateRegistryScope()) using(var r=new Rig())

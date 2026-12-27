@@ -78,6 +78,102 @@ namespace CavesOfOoo.Tests
             Assert.True(ChooseRow(rows.Single(r => r.Name == "PourOneLiquid"), 11, 10), string.Join("|", MessageLog.GetRecent(3))); Assert.AreEqual(2, Units(flask));
         }
 
+        [TestCase("Waterskin", true)]
+        [TestCase("Waterskin", false)]
+        [TestCase("DrawgourdShell", true)]
+        [TestCase("DrawgourdShell", false)]
+        public void WaterCarrierCanPourOnTheChosenGroundFromTheWorldMenu(string blueprint, bool single)
+        {
+            var item = Carry(blueprint);
+            var water = item.GetPart<WaterskinPart>();
+            water.Charges = water.Capacity;
+            var tile = Zone.GetCell(11, 10);
+            tile.Explored = tile.IsVisible = true;
+            Place("Grass", 11, 10);
+            string name = single ? "PourOneLiquid" : "PourLiquid";
+            var rows = Rows(11, 10, name);
+            Assert.AreEqual(1, rows.Length);
+            Assert.AreSame(item, rows[0].Via);
+            Assert.AreEqual(Pour(item, single), rows[0].Command);
+            Assert.AreEqual(ActionTime.OneAction, rows[0].Time);
+            Assert.True(ChooseRow(rows[0], 11, 10));
+            int amount = single ? 1 : water.Capacity;
+            Assert.AreEqual(water.Capacity - amount, Units(item));
+            Assert.AreEqual(amount, PoolUnits());
+            Assert.AreEqual(0, PoolUnits(10, 10));
+            Assert.True(Pack.Contains(item));
+            if (!single) Assert.False(Actions(item).Any(a => a.Group == ToolGroups.Pour));
+            Assert.False(Act(item, rows[0].Command), "the old quantity changed");
+            Assert.AreEqual(amount, PoolUnits());
+        }
+
+        [Test]
+        public void WaterCarrierCanMoveAFiniteTwelveMeasurePoolWithoutCreatingOrLosingWater()
+        {
+            var skin = Skin();
+            VisibleWaterPool(12);
+            var other = Zone.GetCell(10, 11);
+            other.IsVisible = other.Explored = true;
+            for (int i = 1; i <= 4; i++)
+            {
+                Assert.True(ChooseRow(Rows(11, 10, "FillWater").Single(), 11, 10));
+                Assert.AreEqual(3, Units(skin));
+                Assert.True(Act(skin, Pour(skin, false, 10, 11)));
+                Assert.AreEqual(0, Units(skin));
+                Assert.AreEqual(12 - 3 * i, PoolUnits(11, 10));
+                Assert.AreEqual(3 * i, PoolUnits(10, 11));
+            }
+        }
+
+        [TestCase("hidden")]
+        [TestCase("mixed")]
+        [TestCase("lost")]
+        [TestCase("invalid volume")]
+        [TestCase("upper deck")]
+        public void WaterCarrierRefusesInvalidPourWithoutMovingAnyWater(string failure)
+        {
+            var skin = Skin(2);
+            var cell = Zone.GetCell(11, 10);
+            cell.Explored = cell.IsVisible = true;
+            var old = Pour(skin, false);
+            switch (failure)
+            {
+                case "hidden": cell.IsVisible = false; break;
+                case "mixed": Pool(1, "oil"); break;
+                case "lost": Assert.True(Pack.RemoveObject(skin)); break;
+                case "invalid volume": skin.GetPart<WaterskinPart>().Capacity = 1; break;
+                case "upper deck":
+                    var bridge = new UpperLevelLayout();
+                    Assert.True(bridge.TryAddSurface(10, 10, UpperSupport.Span));
+                    Assert.True(Zone.RemoveEntity(Actor));
+                    Assert.True(Zone.TryInstallUpperLevel(bridge));
+                    Assert.True(Zone.AddEntity(Actor, 10, 10, WalkLevel.Upper));
+                    break;
+            }
+            Assert.False(Actions(skin).Any(a => a.Command == old));
+            Assert.False(Act(skin, old));
+            Assert.AreEqual(2, Units(skin));
+            Assert.AreEqual(failure == "mixed" ? 1 : 0, PoolUnits());
+        }
+
+        [Test]
+        public void WaterCarrierRollbackRestoresTheSkinAndRemovesTheNewPuddle()
+        {
+            var skin = Skin(3);
+            var cell = Zone.GetCell(11, 10);
+            cell.Explored = cell.IsVisible = true;
+            var tx = new Core.Inventory.InventoryTransaction();
+            var command = Pour(skin, false);
+            Assert.True(LiquidVesselService.TryAct(Actor, skin, Zone, command, tx));
+            Assert.AreEqual(3, PoolUnits());
+            Assert.AreEqual(0, Units(skin));
+            tx.Rollback();
+            Assert.AreEqual(0, PoolUnits());
+            Assert.AreEqual(3, Units(skin));
+            Assert.False(Zone.TileState.HasCoating(11, 10, "water"));
+            Assert.False(MessageLog.GetRecent(10).Any(line => line.StartsWith("You pour")));
+        }
+
         [Test] public void AnEmptyFlaskOffersNothingToPour_Counter() { Flask(0); Place("Grass", 11, 10); Assert.IsEmpty(CellMenu(11, 10).Where(a => a.Name.StartsWith("Pour"))); }
 
         // ── a burning thing ──
