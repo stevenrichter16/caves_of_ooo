@@ -58,7 +58,7 @@ namespace CavesOfOoo.Rendering
 
         // EC6c: the deal being composed (null in the per-item shop) and what the trader accepts.
         private BarterDeal _deal;
-        private bool _editOfferOnly, _pieceLoadBlocked;
+        private bool _editOfferOnly, _pieceLoadBlocked, _tradePad;
         private TenderKind _tender;
         private bool _confirmDeal;
         public bool IsDealMode => _isOpen && _deal != null;
@@ -265,6 +265,7 @@ namespace CavesOfOoo.Rendering
         public void HandleInput()
         {
             if (!_isOpen) return;
+            if (_tradePad != NativeGamepadInput.ShowHints) Render();
 
             if (_order != null)
             {
@@ -288,13 +289,15 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
-            bool west = NativeGamepadInput.GetKeyDown(KeyCode.I);
-            if (CanOrderParts && (InputHelper.GetKeyDown(KeyCode.P) || west))
+            // Both the physical X key and the west face button open a preview.
+            // Neither accepts a trade.
+            bool preview = NativeGamepadInput.GetKeyDown(KeyCode.I) || InputHelper.GetKeyboardKeyDown(KeyCode.X);
+            if (CanOrderParts && (InputHelper.GetKeyDown(KeyCode.P) || preview))
             {
                 DealKey(KeyCode.P);
                 return;
             }
-            if (west && _deal != null && !_deal.IsEmpty)
+            if (preview && _deal != null && !_deal.IsEmpty)
             {
                 DealKey(KeyCode.O);
                 return;
@@ -488,7 +491,15 @@ namespace CavesOfOoo.Rendering
             if (_confirmDeal && InputHelper.GetKeyDown(KeyCode.PageUp)) { DealKey(KeyCode.PageUp); return; }
             if (_confirmDeal && InputHelper.GetKeyDown(KeyCode.PageDown)) { DealKey(KeyCode.PageDown); return; }
             if (InputHelper.GetKeyDown(KeyCode.Y)) { ConfirmTrade(); return; }
-            if (CanChooseTradeAmount && InputHelper.GetKeyDown(KeyCode.M)) { SelectAffordableAmount(); return; }
+            if (CanChooseTradeAmount && (InputHelper.GetKeyDown(KeyCode.M) || NativeGamepadInput.GetKeyDown(KeyCode.I)))
+            { SelectAffordableAmount(); return; }
+            if (CanChooseTradeAmount && NativeGamepadInput.GetKeyDown(KeyCode.A))
+            {
+                _quantityTyped = -1;
+                SetTradeAmount(_confirmStockCount);
+                Render();
+                return;
+            }
             if (CanChooseTradeAmount && InputHelper.TryAdjustQuantity(_confirmStockCount, ref _confirmCount, ref _quantityTyped))
             {
                 SetTradeAmount(_confirmCount);

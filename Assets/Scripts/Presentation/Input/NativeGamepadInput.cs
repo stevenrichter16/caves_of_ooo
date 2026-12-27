@@ -7,7 +7,7 @@ using UnityEngine.InputSystem.LowLevel;
 
 namespace CavesOfOoo.Rendering
 {
-    public enum GamepadInputContext { World, Menu, Targeting, Skills }
+    public enum GamepadInputContext { World, Menu, Targeting, Skills, Trade, QuestLog }
     public enum GamepadCommand
     {
         None, Interact, InteractDirection, WaitUntilHealed, WaitMenu, Step,
@@ -63,6 +63,8 @@ namespace CavesOfOoo.Rendering
         static Vector2Int leftPhysical, rightPhysical, dpadPhysical;
         static Vector2Int selected, looking, target;
         static GamepadInputContext context = GamepadInputContext.Menu;
+        internal static bool IsMenu(GamepadInputContext value) => value is GamepadInputContext.Menu
+            or GamepadInputContext.Skills or GamepadInputContext.Trade or GamepadInputContext.QuestLog;
 
         public static bool IsConnected => Gamepad.current != null && Gamepad.current.added;
         // A plugged-in pad must not hide keyboard shortcuts. This preference
@@ -152,7 +154,7 @@ namespace CavesOfOoo.Rendering
         public static bool TrySelectedDirection(out int dx, out int dy)
         {
             Sample();
-            return Direction((context == GamepadInputContext.Menu || context == GamepadInputContext.Skills) ? Vector2Int.zero : selected, out dx, out dy);
+            return Direction(IsMenu(context) ? Vector2Int.zero : selected, out dx, out dy);
         }
         public static bool TryLookDirection(out int dx, out int dy)
         { Sample(); return Direction(context == GamepadInputContext.World ? looking : Vector2Int.zero, out dx, out dy); }
@@ -252,7 +254,7 @@ namespace CavesOfOoo.Rendering
                     if ((left != Vector2Int.zero && left != oldSelected)
                         || (right != Vector2Int.zero && right != oldLooking)) anyPressed = true;
                 }
-                else if (context == GamepadInputContext.Menu || context == GamepadInputContext.Skills)
+                else if (IsMenu(context))
                 {
                     // Dpad keys were latched above. LS navigation has priority
                     // only when no dpad direction is active.
@@ -277,9 +279,20 @@ namespace CavesOfOoo.Rendering
 
         static KeyCode KeyForPress(int button, bool modifier)
         {
-            if (context == GamepadInputContext.Menu || context == GamepadInputContext.Skills)
+            if (IsMenu(context))
             {
                 if (modifier && button == RightTrigger) return KeyCode.F1;
+                // Latch the modified meaning on the initial press. Letting go
+                // of LT cannot turn "all" into confirm or "salt" into offer.
+                if (context == GamepadInputContext.Trade)
+                {
+                    if (modifier && button == 0) return KeyCode.A;    // LT + A, entire stack
+                    if (modifier && button == 2) return KeyCode.S;    // LT + X, balance with salt
+                    if (modifier && button == 3) return KeyCode.D;    // LT + Y, deal or shop
+                    if (!modifier && button == 9) return KeyCode.R;   // right stick click, receipts
+                }
+                if (context == GamepadInputContext.QuestLog && modifier && button == 2)
+                    return KeyCode.R;                                  // LT + X, renounce lost work
                 if (modifier && button < DpadUp) return KeyCode.None;
                 if (context == GamepadInputContext.Skills && button == 4) return KeyCode.Q;
                 if (context == GamepadInputContext.Skills && button == 5) return KeyCode.E;

@@ -232,8 +232,9 @@ namespace CavesOfOoo.Rendering
                 : cost == 0 ? "All parts in your pack. Choose Full set to order another."
                 : "Edit quantities or offer your own goods before paying.";
             TradeText(new Rect(248, 513, 784, 40), hint, shortStock ? LGold : LInk, 18);
-            TradeButton(OrderCancelButton, "Back   [Esc]", false);
-            if (cost > 0) TradeButton(OrderEditButton, shortStock ? "Edit partial order   [Enter]" : "Edit order   [Enter]", true);
+            TradeButton(OrderCancelButton, _tradePad ? "Back   [B]" : "Back   [Esc]", false);
+            if (cost > 0) TradeButton(OrderEditButton,
+                (shortStock ? "Edit partial order" : "Edit order") + (_tradePad ? "   [A]" : "   [Enter]"), true);
             else if (shortStock) TradeText(OrderEditButton, "No matching stock", LMuted, 18, alignment: TextAnchor.MiddleCenter);
         }
     }

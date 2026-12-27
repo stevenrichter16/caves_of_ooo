@@ -19,9 +19,9 @@ namespace CavesOfOoo.Rendering
         private static readonly Rect TradeCancelButton = new Rect(354, 500, 252, 42);
         private static readonly Rect TradeExamineButton = new Rect(1055, 662, 186, 34);
         private static readonly Rect TradeConfirmExamineButton = new Rect(750, 269, 180, 35);
-        private static readonly Rect TradeAmountLess = new Rect(736, 389, 46, 29);
-        private static readonly Rect TradeAmountMore = new Rect(792, 389, 46, 29);
-        private static readonly Rect TradeAmountAll = new Rect(848, 389, 82, 29);
+        private static readonly Rect TradeAmountLess = new Rect(736, 389, 39, 29);
+        private static readonly Rect TradeAmountMore = new Rect(782, 389, 39, 29);
+        private static readonly Rect TradeAmountAll = new Rect(828, 389, 102, 29);
         private static readonly Rect TradeAmountMax = new Rect(805, 461, 125, 29);
         private static Rect TradeList(int side) => new Rect(24 + side * 625, 173, 607, TradeRowHeight * VisibleRows);
         private readonly List<Image> _tradeImages = new List<Image>();
@@ -150,6 +150,7 @@ namespace CavesOfOoo.Rendering
             {
                 if (!_isOpen) return;
                 PerformanceDiagnostics.RecordTradeRender();
+                _tradePad = NativeGamepadInput.ShowHints;
                 EnsureTradeView();
                 SetTradeViewVisible(true);
                 _tradeImageCount = _tradeLabelCount = 0;
@@ -169,9 +170,11 @@ namespace CavesOfOoo.Rendering
             string title = _tender == TenderKind.Barter ? "Barter" : _deal != null ? "Deal" : "Trade";
             TradeText(new Rect(24, 15, 214, 52), title, LInk, 42, FontStyle.Bold);
             TradeText(new Rect(218, 23, 680, 44), _trader.GetDisplayName(), LGold, 30);
-            TradeButton(TradeReceiptsButton, "Receipts   [R]", false);
+            TradeButton(TradeReceiptsButton, _tradePad ? "Receipts   [RS]" : "Receipts   [R]", false);
             if (_tender == TenderKind.Drams)
-                TradeButton(TradeModeButton, _deal == null ? "Compose deal   [D]" : "Shop   [D]", false);
+                TradeButton(TradeModeButton, _tradePad
+                    ? (_deal == null ? "Deal   [LT+Y]" : "Shop   [LT+Y]")
+                    : (_deal == null ? "Compose deal   [D]" : "Shop   [D]"), false);
             TradeBox(new Rect(24, 68, 1232, 1), LBorder);
             string stock = MerchantStockService.Describe(_trader).TrimStart('*', ' ');
             string benefit = MerchantStockService.ProjectBenefit(_trader);
@@ -312,9 +315,9 @@ namespace CavesOfOoo.Rendering
                 else if (loan == null && InventoryDecisionDetails.SaltPriceNote(_trader, row.Item) is string local)
                     title += "   ·   " + local;
                 TradeText(new Rect(38, 653, 805, 29), title, LInk, 21, FontStyle.Bold);
-                if (CanOrderParts) TradeButton(OrderPartsButton, "Order parts   [P / X]", true);
-                else if (_deal != null && !_deal.IsEmpty) TradeButton(OrderPartsButton, "Offer   [O / X]", false);
-                TradeButton(TradeExamineButton, NativeGamepadInput.ShowHints ? "Examine   [LT+RT]" : "Examine   [F1]", false);
+                if (CanOrderParts) TradeButton(OrderPartsButton, _tradePad ? "Order parts   [X]" : "Order parts   [P]", true);
+                else if (_deal != null && !_deal.IsEmpty) TradeButton(OrderPartsButton, _tradePad ? "Offer   [X]" : "Offer   [O]", false);
+                TradeButton(TradeExamineButton, _tradePad ? "Examine   [LT+RT]" : "Examine   [F1]", false);
             }
             if (_deal != null)
             {
@@ -330,7 +333,16 @@ namespace CavesOfOoo.Rendering
                     + "[S] Add salt     [O] Offer     [Tab] Switch side     [Esc] Close"
                 : (loan != null ? "" : _panel == 0 ? "[Enter] Buy     " : "[Enter] Sell     ")
                     + "[Tab] Switch side     [D] Compose deal     [Esc] Close";
-            if (loan != null && NativeGamepadInput.ShowHints) controls = "[Y] Switch side     [B] Close";
+            if (_tradePad)
+            {
+                const string sides = "[Y] Switch side     [B] Close";
+                if (_deal != null)
+                    controls = (loan == null ? "[A] Add one     [←] Remove one     [LT+A] All     " : "")
+                        + "[LT+X] Add salt     " + (!_deal.IsEmpty ? "[X] Offer     " : "") + sides;
+                else
+                    controls = (loan != null ? "" : _panel == 0 ? "[A] Buy     " : "[A] Sell     ")
+                        + "[LT+Y] Compose deal     " + sides;
+            }
             TradeText(new Rect(24, 766, 1232, 28), controls, LMuted, 17);
         }
 
@@ -380,9 +392,9 @@ namespace CavesOfOoo.Rendering
                 {
                     _previousReceipt = new Rect(666, 270 - rise, 122, 38);
                     _nextReceipt = new Rect(882, 270 - rise, 122, 38);
-                    TradeButton(_previousReceipt, "Prev [PgUp]", false);
+                    TradeButton(_previousReceipt, _tradePad ? "Prev [RS ↑]" : "Prev [PgUp]", false);
                     TradeText(new Rect(788, 270 - rise, 94, 38), $"{_receiptPage + 1} / {_receiptPages}", LInk, 18, alignment: TextAnchor.MiddleCenter);
-                    TradeButton(_nextReceipt, "Next [PgDn]", false);
+                    TradeButton(_nextReceipt, _tradePad ? "Next [RS ↓]" : "Next [PgDn]", false);
                 }
                 RenderDealGoods("You get", received, 326 - rise);
                 int onPage = Mathf.Max(0, received.Count - _receiptPage * ReceiptSize);
@@ -392,7 +404,7 @@ namespace CavesOfOoo.Rendering
             }
             else
             {
-                TradeButton(TradeConfirmExamineButton, "Examine   [F1]", false);
+                TradeButton(TradeConfirmExamineButton, _tradePad ? "Examine   [LT+RT]" : "Examine   [F1]", false);
                 TradeText(new Rect(350, 325, 580, 58), _confirmRow.Name, LInk, 23, FontStyle.Bold, wrap: true);
                 string verb = buying ? "Buy" : "Sell";
                 string price = CanChooseTradeAmount ? $"{verb} {_confirmCount} / {_confirmStockCount} · {Drams(_confirmRow.Price)}"
@@ -400,9 +412,9 @@ namespace CavesOfOoo.Rendering
                 TradeText(new Rect(350, 388, CanChooseTradeAmount ? 375 : 580, 31), price, LGold, 23, FontStyle.Bold);
                 if (CanChooseTradeAmount)
                 {
-                    TradeButton(TradeAmountLess, "−", false);
-                    TradeButton(TradeAmountMore, "+", false);
-                    TradeButton(TradeAmountAll, "All [A]", false);
+                    TradeButton(TradeAmountLess, "← −", false);
+                    TradeButton(TradeAmountMore, "+ →", false);
+                    TradeButton(TradeAmountAll, _tradePad ? "All [LT+A]" : "All [A]", false);
                 }
                 long after = (long)TradeSystem.GetDrams(PlayerEntity) + (buying ? -_confirmRow.Price : _confirmRow.Price);
                 long tradedWeight = InventoryDecisionDetails.TradeWeight(_confirmRow.Item, _confirmCount);
@@ -421,16 +433,21 @@ namespace CavesOfOoo.Rendering
                 {
                     TradeText(new Rect(350, 459, 450, 34), InventoryDecisionDetails.CashLimitText(buying, _confirmStockCount, limit),
                         LInk, 18, wrap: true);
-                    if (limit.Units > 0) TradeButton(TradeAmountMax, $"Max {limit.Units} [M]", false);
+                    if (limit.Units > 0) TradeButton(TradeAmountMax,
+                        _tradePad ? $"Max {limit.Units} [X]" : $"Max {limit.Units} [M]", false);
                 }
             }
             if (_editOfferOnly)
             {
-                TradeButton(TradeConfirmButton, "Edit offer   [Enter / Esc]", true);
+                TradeButton(TradeConfirmButton, _tradePad ? "Edit offer   [A / B]" : "Edit offer   [Enter / Esc]", true);
                 return;
             }
-            TradeButton(TradeCancelButton, "No, cancel   [N / Esc]", _confirmChoice == 1);
-            if (funded) TradeButton(TradeConfirmButton, "Yes, confirm   [Y]", _confirmChoice == 0);
+            TradeButton(TradeCancelButton, _tradePad
+                ? (_confirmChoice == 1 ? "No, cancel   [A / B]" : "No, cancel   [B]")
+                : "No, cancel   [N / Esc]", _confirmChoice == 1);
+            if (funded) TradeButton(TradeConfirmButton, _tradePad
+                ? (_confirmChoice == 0 ? "Yes, confirm   [A]" : "Yes, confirm")
+                : "Yes, confirm   [Y]", _confirmChoice == 0);
             else TradeText(TradeConfirmButton, _pieceLoadBlocked ? "Load too heavy" : "Payment unavailable", LMuted, 17, alignment: TextAnchor.MiddleCenter);
         }
 

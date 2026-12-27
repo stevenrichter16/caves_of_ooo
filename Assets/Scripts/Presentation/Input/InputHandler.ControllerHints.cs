@@ -22,7 +22,7 @@ namespace CavesOfOoo.Rendering
             if (SpellFxSettingsPanel.IsOpen) { _controllerHighlighted = false; return; }
             if(RenderThrowControls())return;
             if (_inputState == InputState.LookMode || !NativeGamepadInput.ShowHints || !isActiveAndEnabled || PlayerEntity == null
-                || CurrentZone == null || TurnManager == null || ControllerContext() == GamepadInputContext.Menu || ControllerContext() == GamepadInputContext.Skills)
+                || CurrentZone == null || TurnManager == null || NativeGamepadInput.IsMenu(ControllerContext()))
             { _controllerHighlighted = false; return; }
             if (_controllerHintStyle == null)
             {

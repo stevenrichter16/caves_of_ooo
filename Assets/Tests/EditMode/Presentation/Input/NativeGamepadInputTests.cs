@@ -61,6 +61,43 @@ namespace CavesOfOoo.Tests
             State(new GamepadState()); Assert.False(InputHelper.GetKeyUp(key));
         }
 
+        [TestCase(GamepadButton.South, KeyCode.A, KeyCode.Return)]
+        [TestCase(GamepadButton.North, KeyCode.D, KeyCode.Tab)]
+        [TestCase(GamepadButton.West, KeyCode.S, KeyCode.I)]
+        public void TradeChordKeepsItsMeaningUntilRelease(GamepadButton button, KeyCode modified, KeyCode normal)
+        {
+            Context(GamepadInputContext.Trade);
+            State(new GamepadState { leftTrigger = 1 }.WithButton(button));
+            Assert.True(InputHelper.GetKeyDown(modified));
+            Assert.False(InputHelper.GetKeyDown(normal));
+            State(new GamepadState().WithButton(button));
+            Assert.True(InputHelper.GetKey(modified));
+            Assert.False(InputHelper.GetKeyDown(normal));
+            NativeGamepadInput.SetContext(GamepadInputContext.Menu);
+            State(new GamepadState().WithButton(button));
+            Assert.False(InputHelper.GetKey(modified));
+            Assert.False(InputHelper.GetKey(normal));
+            State(new GamepadState { leftTrigger = 1 });
+            State(new GamepadState { leftTrigger = 1 }.WithButton(button));
+            Assert.False(InputHelper.GetKeyDown(modified));
+            Assert.False(InputHelper.GetKeyDown(normal));
+        }
+
+        [Test] public void RenouncingLostWorkNeverLeaksIntoTheSaltAction()
+        {
+            Context(GamepadInputContext.QuestLog);
+            State(new GamepadState().WithButton(GamepadButton.West));
+            Assert.False(InputHelper.GetKeyDown(KeyCode.R));
+            State(default);
+            State(new GamepadState { leftTrigger = 1 }.WithButton(GamepadButton.West));
+            Assert.True(InputHelper.GetKeyDown(KeyCode.R));
+            Assert.False(InputHelper.GetKeyDown(KeyCode.S));
+            NativeGamepadInput.SetContext(GamepadInputContext.Trade);
+            State(new GamepadState { leftTrigger = 1 }.WithButton(GamepadButton.West));
+            Assert.False(InputHelper.GetKeyDown(KeyCode.S));
+            Assert.False(InputHelper.GetKeyDown(KeyCode.R));
+        }
+
         [TestCase(GamepadButton.South, GamepadCommand.Interact)]
         [TestCase(GamepadButton.East, GamepadCommand.WaitUntilHealed)]
         [TestCase(GamepadButton.West, GamepadCommand.ActivateAbility)]

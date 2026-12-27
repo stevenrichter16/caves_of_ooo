@@ -34,6 +34,7 @@ namespace CavesOfOoo.Rendering
         private const int H = 45;
 
         private bool _isOpen;
+        private bool _journalPad;
         private LedgerModalView _ledgerView;
         public bool IsOpen => _isOpen;
 
@@ -171,6 +172,7 @@ namespace CavesOfOoo.Rendering
         public bool HandleInput(IInputProbe input)
         {
             if (!_isOpen || input==null) return false;
+            if (_journalPad != NativeGamepadInput.ShowHints) { Rebuild(); Render(); }
             if (input.GetKeyDown(KeyCode.Q) || input.GetKeyDown(KeyCode.Escape))
             {
                 Close();
@@ -201,6 +203,7 @@ namespace CavesOfOoo.Rendering
 
         private void Render()
         {
+            _journalPad = NativeGamepadInput.ShowHints;
             if (_section == 2) { RenderLearn(); return; }
             if (!NotesVisible) BuildQuestRows();
             if (UseLedgerView)
@@ -377,7 +380,12 @@ namespace CavesOfOoo.Rendering
             if (entries.Count == 0) return;
             AddQuestText(2, "", ColDim);
             AddQuestText(2, label, ColHeader);
-            foreach (string text in entries) AddQuestText(8, text, color, 6, marker);
+            foreach (string text in entries)
+            {
+                string row = label == "UNSPOKEN" && NativeGamepadInput.ShowHints
+                    ? text?.Replace("[R] renounces", "[LT+X] renounces") : text;
+                AddQuestText(8, row, color, 6, marker);
+            }
         }
 
         private void AddQuestText(int x, string text, Color color, int markerX = -1, char marker = '\0')
@@ -411,7 +419,11 @@ namespace CavesOfOoo.Rendering
             string hint = NativeGamepadInput.ShowHints
                 ? "[Y] Quests / Notes / Learn    [LB/RB] pages    [B] close"
                 : "[Tab] Quests / Notes / Learn    [L] Learn    [PgUp/PgDn] pages    [Esc] close";
-            return (!NotesVisible && _snapshot.LostCount > 0 ? "[R] renounce lost  " : "") + hint;
+            if (!NotesVisible && _snapshot.LostCount > 0)
+                return NativeGamepadInput.ShowHints
+                    ? "[LT+X] Renounce lost   [Y] Tabs   [LB/RB] Pages   [B] Close"
+                    : "[R] Renounce lost   [Tab] Tabs   [L] Learn   [PgUp/PgDn] Pages   [Esc] Close";
+            return hint;
         }
 
         private void DrawChar(int x, int y, char c, Color color)

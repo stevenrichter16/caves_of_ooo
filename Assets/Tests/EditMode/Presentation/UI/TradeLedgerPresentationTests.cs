@@ -6,6 +6,8 @@ using CavesOfOoo.Rendering;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 
 namespace CavesOfOoo.Tests
 {
@@ -57,6 +59,104 @@ namespace CavesOfOoo.Tests
         }
 
         private static string NormalizeLine(string text) => string.Join(" ", text.Split((char[])null, StringSplitOptions.RemoveEmptyEntries));
+
+        void WithPad(Action<Action<GamepadButton, bool>> check)
+        {
+            var inputs = new InputTestFixture();
+            inputs.Setup();
+            try
+            {
+                var pad = InputSystem.AddDevice<Gamepad>();
+                pad.MakeCurrent();
+                void Frame(GamepadState state)
+                {
+                    InputSystem.QueueStateEvent(pad, state);
+                    InputSystem.Update();
+                    NativeGamepadInput.ObserveHintDevice();
+                    if (trade.IsOpen) trade.HandleInput();
+                }
+                Frame(default);
+                NativeGamepadInput.SetContext(GamepadInputContext.Trade);
+                Frame(default);
+                trade.Open(merchant);
+                check((button, modifier) =>
+                {
+                    Frame(new GamepadState { leftTrigger = modifier ? 1 : 0 }.WithButton(button));
+                    Frame(default);
+                });
+            }
+            finally
+            {
+                NativeGamepadInput.SetContext(GamepadInputContext.Menu);
+                inputs.TearDown();
+            }
+        }
+
+        [Test] public void TradePadMatchesTheLabelsAndRequiresASeparateConfirmation()
+        {
+            var sap = Stock("BogSap", "bog sap", 4);
+            var salt = Carry("PaleSalt");
+            salt.GetPart<StackerPart>().StackCount = 20;
+            int receipts = 0;
+            trade.OpenReceipts = () => receipts++;
+            string Screen() => TradeLedgerTestReader.VisibleText(trade);
+            WithPad(press =>
+            {
+                Assert.That(Screen(), Does.Contain("Receipts").And.Contain("[LT+Y]").And.Contain("[A] Buy")
+                    .And.Not.Contain("[Enter]").And.Not.Contain("[Tab]"));
+                press(GamepadButton.RightStick, false);
+                Assert.AreEqual(1, receipts);
+                press(GamepadButton.North, true);
+                Assert.True(trade.IsDealMode);
+                Assert.That(Screen(), Does.Contain("[LT+A] All").And.Contain("[LT+X] Add salt").And.Contain("[A] Add one"));
+                press(GamepadButton.South, false);
+                Assert.AreEqual(1, trade.Deal.Taking(sap));
+                press(GamepadButton.South, true);
+                Assert.AreEqual(4, trade.Deal.Taking(sap));
+                press(GamepadButton.DpadLeft, false);
+                Assert.AreEqual(3, trade.Deal.Taking(sap));
+                press(GamepadButton.West, true);
+                Assert.Greater(trade.Deal.Giving(salt), 0);
+                Assert.That(Screen(), Does.Not.Contain("Offer this deal").And.Contain("[X] Offer"));
+                press(GamepadButton.West, false);
+                Assert.That(Screen(), Does.Contain("Offer this deal").And.Contain("Yes, confirm   [A]").And.Not.Contain("confirm   [Y]"));
+                press(GamepadButton.West, false);
+                Assert.True(merchant.GetPart<InventoryPart>().Objects.Contains(sap));
+                Assert.AreEqual(4, BarterDeal.Units(sap));
+                press(GamepadButton.East, false);
+                Assert.AreEqual(3, trade.Deal.Taking(sap));
+                press(GamepadButton.West, false);
+                press(GamepadButton.South, false);
+                Assert.AreEqual(1, BarterDeal.Units(sap));
+            });
+        }
+
+        [Test] public void CashPickerCanSelectTheAffordableQuantityAndCancelBeforeBuyingOnPad()
+        {
+            var sap = Stock("BogSap", "bog sap", 4);
+            int cash = TradeSystem.GetBuyPrice(sap, TradeSystem.GetTradePerformance(Actor), merchant, 2);
+            TradeSystem.SetDrams(Actor, cash);
+            string Screen() => TradeLedgerTestReader.VisibleText(trade);
+            WithPad(press =>
+            {
+                press(GamepadButton.South, false);
+                Assert.That(Screen(), Does.Contain("Max 2 [X]").And.Contain("All [LT+A]").And.Contain("Examine   [LT+RT]"));
+                press(GamepadButton.South, true);
+                Assert.That(Screen(), Does.Contain("Buy 4 / 4").And.Contain("Payment unavailable"));
+                press(GamepadButton.West, false);
+                Assert.That(Screen(), Does.Contain("Buy 2 / 4").And.Contain("Yes, confirm   [A]"));
+                press(GamepadButton.DpadUp, false);
+                Assert.That(Screen(), Does.Contain("No, cancel   [A / B]").And.Not.Contain("confirm   [A]"));
+                press(GamepadButton.South, false);
+                Assert.AreEqual(4, BarterDeal.Units(sap));
+                Assert.AreEqual(cash, TradeSystem.GetDrams(Actor));
+                press(GamepadButton.South, false);
+                press(GamepadButton.DpadRight, false);
+                press(GamepadButton.South, false);
+                Assert.AreEqual(2, BarterDeal.Units(sap));
+                Assert.AreEqual(0, TradeSystem.GetDrams(Actor));
+            });
+        }
 
         [Test]
         public void TradeShowsLiveCanvasStockPursesAndActualSpecialsWithoutATilemap()

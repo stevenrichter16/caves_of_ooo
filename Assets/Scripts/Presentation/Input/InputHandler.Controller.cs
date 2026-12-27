@@ -55,6 +55,8 @@ namespace CavesOfOoo.Rendering
                 || CombatSystem.IsDeathHandled(PlayerEntity) || _pauseMenuUI?.IsOpen == true)
                 return GamepadInputContext.Menu;
             if (_inputState == InputState.SkillsScreenOpen) return GamepadInputContext.Skills;
+            if (_inputState == InputState.TradeOpen) return GamepadInputContext.Trade;
+            if (_inputState == InputState.QuestLogOpen) return GamepadInputContext.QuestLog;
             if (_inputState == InputState.Normal) return GamepadInputContext.World;
             if (_inputState == InputState.LookMode || _inputState == InputState.ThrowTargeting
                 || _inputState == InputState.AwaitingDirection || _inputState == InputState.AwaitingTalkDirection
