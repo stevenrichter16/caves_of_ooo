@@ -10,7 +10,7 @@ namespace CavesOfOoo.Concerns
 {
     /// <summary>
     /// C3a: what concerns place in the world when the player arrives. A Read approach's
-    /// document stands in its place while the concern is being worked; it is placed on
+    /// document stands in its place while working, or beforehand for a public copy. It appears on
     /// the player's arrival (never by regenerating a cached zone), once, with a stable id
     /// (<see cref="DocumentEntityId"/>), so re-entry, save and load keep the one copy.
     /// Called from the zone transition beside WorldTravellers.OnZoneEntered.
@@ -253,6 +253,21 @@ namespace CavesOfOoo.Concerns
             return false;
         }
 
+        internal static bool HasRead(ConcernReadData read) =>
+            !string.IsNullOrEmpty(read?.Document)
+            && (NarrativeStatePart.Current?.GetFact(ReadableDocumentPart.ReadFact(read.Document)) ?? 0) > 0;
+
+        internal static IReadOnlyList<string> ReadingNotes(Entity player)
+        {
+            var notes = new List<string>();
+            if (player == null || player != StoryletPart.LocalPlayer || StoryletPart.Current == null) return notes;
+            foreach (var c in ConcernRegistry.All)
+                foreach (var a in c.Approaches)
+                    if (!string.IsNullOrWhiteSpace(a.Read?.FieldNote) && HasRead(a.Read))
+                        notes.Add(a.Read.FieldNote);
+            return notes;
+        }
+
         static int PlaceDocuments(Entity player, Zone zone)
         {
             if (player == null || zone == null || StoryletPart.Current == null) return 0;
@@ -263,11 +278,13 @@ namespace CavesOfOoo.Concerns
             int placed = 0;
             foreach (var c in ConcernRegistry.All)
             {
-                if (ConcernConversation.StateOf(c, null, player) != ConcernConversation.State.Working) continue;
                 foreach (var a in c.Approaches)
                 {
                     if (!a.HasRead || (a.Read.Place != place && a.Read.Place != zone.ZoneID)) continue;
-                    if ((NarrativeStatePart.Current?.GetFact(ReadableDocumentPart.ReadFact(a.Read.Document)) ?? 0) > 0) continue;
+                    // A chained public ledger belongs to the town. Recreate it on
+                    // regenerated maps too, so the reader can revisit an amendment.
+                    if (!a.Read.OnDisplay && (ConcernConversation.StateOf(c, null, player) != ConcernConversation.State.Working
+                        || HasRead(a.Read))) continue;
                     string id = DocumentEntityId(c.Id, a.Id);
                     if (Contains(zone, id)) continue;
                     var doc = ReadableDocumentCatalog.Get(a.Read.Document);

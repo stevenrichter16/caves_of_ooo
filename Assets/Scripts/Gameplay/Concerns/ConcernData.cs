@@ -211,7 +211,12 @@ namespace CavesOfOoo.Concerns
         public string Amendment;
         /// <summary>Alternative rulings on the original, checked in order before the single amendment.</summary>
         public List<ConcernAmendmentData> Amendments;
-        /// <summary>The place where it stands while the concern is open.</summary>
+        /// <summary>Public records may be discovered before speaking to the issuer.</summary>
+        public bool OnDisplay;
+        /// <summary>How the remaining choice reads in the journal after seeing the document.</summary>
+        public string AfterReading;
+        /// <summary>A detail from the text worth keeping even without a quest.</summary>
+        public string FieldNote;
         public string Place;
     }
 

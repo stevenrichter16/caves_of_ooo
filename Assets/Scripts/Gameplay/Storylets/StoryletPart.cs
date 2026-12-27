@@ -341,7 +341,7 @@ namespace CavesOfOoo.Storylets
             return string.IsNullOrEmpty(quest?.Name) ? questId : quest.Name;
         }
 
-        public bool CompleteQuest(string questId, Entity actor = null)
+        public bool CompleteQuest(string questId, Entity actor = null, string account = null)
         {
             if (string.IsNullOrEmpty(questId)) return false;
             if (!_quests.ContainsKey(questId))
@@ -366,7 +366,9 @@ namespace CavesOfOoo.Storylets
             // narrative event log — hagiograph-style history (Qud parity:
             // JournalAPI.AddAccomplishment on FinishQuest). `quest` is the
             // blueprint QuestData (registry), still valid after completion.
-            var accomplishment = quest?.Accomplishment;
+            // A specific outcome can differ from the default work. Do not
+            // replace the shared quest definition for every other player.
+            var accomplishment = string.IsNullOrWhiteSpace(account) ? quest?.Accomplishment : account;
             if (!string.IsNullOrEmpty(accomplishment))
             {
                 NarrativeStatePart.Current?.LogEvent(accomplishment);

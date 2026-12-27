@@ -117,14 +117,15 @@
       "Faction": "TentRight",
       "Tier": 2,
       "Title": "Short Weight",
-      "Pitch": "There is water; the scales will wait. I will say it here plainly, since nobody has said it at the scales. The Concord says our salt reaches Tally a tenth light. I say their carters weigh it heavy when they get there. We may both be right, because my counterweight is cracked and the pan sits low. They carry under guest-right, so I cannot send them from the pole over a weight. I can make the weight true, or prove theirs is not. Their tare-book is kept at the Exchange in Tally.",
+      "OpeningQuestion": "Why are the carters disputing your salt weights?",
+      "Pitch": "A tenth short, the Concord says. Every load from here to Tally. My counterweight is cracked, I'll grant them that. But every load short by the same amount? The carters sleep under my cloth. I won't call them cheats without proof.",
       "Thanks": "True to the grain. Bring me salt any day and I will weigh it in front of you, and in front of them.",
       "Approaches": [
         {
           "Id": "true",
           "Kind": "Restore",
-          "Label": "Mend the scales with iron and binding, or patch the counterweight with two measures of silver sand or coarse grit in any mix.",
-          "Objective": "Re-true Wellmeet's pan scales",
+          "Label": "Mend the pan scales for good with two iron spikes and a leather binding.",
+          "Objective": "Mend Wellmeet's scales for good (2 iron spikes, 1 leather binding). A patch only buys time.",
           "Restore": {
             "Site": "Scales"
           },
@@ -137,14 +138,51 @@
         },
         {
           "Id": "book",
-          "ReportThanks": "A tenth of every load, for the water. So it was never the scales alone. The pan still sits low, and I will say so out loud each time I weigh. Bring me salt any day.",
+          "ReportThanks": "A tenth of every load for our water? Hear that, carters? I'll own my cracked counterweight in front of you. Now own the charge.",
           "Kind": "Read",
-          "Label": "Read the carters' tare-book at the Exchange in Tally.",
-          "Objective": "Read the Concord carters' tare-book at Tally",
+          "Label": "Check the carters' weight ledger (tare-book) in central Tally and tell me what you find.",
+          "Objective": "Check the carters' tare-book in central Tally, then speak to Wellmeet's salt-master",
           "Read": {
             "Document": "wellmeet-tarebook",
-            "Place": "Tally"
+            "Place": "Tally",
+            "OnDisplay": true,
+            "AfterReading": "Tell Wellmeet's salt-master about the carters' deduction",
+            "FieldNote": "Tally's carters deducted guest-right from Wellmeet's salt. In the margin, someone wrote to keep it from the salt-master.",
+            "AmendmentCondition": "Wellmeet.TareRead",
+            "Amendment": "A second hand in the margin. The salt-master knows. The tents are asking for their water back."
           },
+          "Triggers": [
+            {
+              "Key": "IfFact",
+              "Value": "document_read.wellmeet-tarebook:>=:1"
+            },
+            {
+              "Key": "IfFact",
+              "Value": "concern.wellmeet.scales.book.done:>=:1"
+            }
+          ],
+          "OfferRequires": [
+            {
+              "Key": "IfFact",
+              "Value": "document_read.wellmeet-tarebook:>=:1"
+            },
+            {
+              "Key": "IfNotPlaceSiteStage",
+              "Value": "Wellmeet:Scales:StableRepair"
+            }
+          ],
+          "OfferText": "Tell the salt-master about the carters' charge for guest-right. [Settle by speaking]",
+          "DecisionReceipt": "The salt-master reads the charge out to the carriers.",
+          "Offer": [
+            {
+              "Key": "SetFact",
+              "Value": "concern.wellmeet.scales.book.done:1"
+            },
+            {
+              "Key": "FinishObjective",
+              "Value": "concern.wellmeet.scales:book"
+            }
+          ],
           "Outcome": [
             {
               "Key": "SetPlaceCondition",

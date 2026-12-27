@@ -291,7 +291,7 @@ namespace CavesOfOoo.Concerns
             {
                 bool done = a == reading || quest?.FinishedObjectives.Contains(a.Id) == true || OfferFulfilled(a, listener);
                 string carriedObjective = !done && a.HasCarry ? InPackObjective(c, a.Id, listener) : null;
-                text.Append("\n").Append(done ? "[x] " : "[ ] ").Append(carriedObjective ?? a.Objective);
+                text.Append("\n").Append(done ? "[x] " : "[ ] ").Append(carriedObjective ?? AfterReading(a) ?? a.Objective);
                 if (a.HasConfront && ConcernWorld.SiteOf(c.Id, a.Id) != null && !string.IsNullOrEmpty(a.Confront.Site))
                     text.Append(" - ").Append(a.Confront.Site);
                 if (a.HasRestore && PlaceSiteCatalog.Get(c.Place, a.Restore.Site) is PlaceSiteData site)
@@ -523,7 +523,7 @@ namespace CavesOfOoo.Concerns
             // Complete first and pay only on success: a reward must never be paid for a
             // concern the journal still shows open.
             NarrativeStatePart.Current?.SetFact(ConcernRegistry.ReportedFact(id), 1);
-            if (!sp.CompleteQuest(ConcernRegistry.QuestIdFor(id), listener))
+            if (!sp.CompleteQuest(ConcernRegistry.QuestIdFor(id), listener, SelectedApproach(c)?.ReportThanks))
             {
                 NarrativeStatePart.Current?.SetFact(ConcernRegistry.ReportedFact(id), 0);
                 return "complete_failed";
@@ -549,6 +549,9 @@ namespace CavesOfOoo.Concerns
             if (committed?.HasSupply == true) return CommittedWorkRefusal(committed);
             var a = c.Approaches.Find(x => x.Id == parts[1]);
             if (a == null || a.Offer == null || a.Offer.Count == 0) return "no_offer";
+            if (a.HasRead && a.HasDecisionReceipt && (speaker?.SpatialZone == null
+                || speaker.SpatialZone != listener?.SpatialZone || !OwnedBy(c, speaker, PlaceOf(speaker))))
+                return "wrong_giver";
             if (OfferFulfilled(a, listener)) return "already_done";
             if (!ConversationPredicates.CheckAll(a.OfferRequires, speaker, listener)) return "no_offer";
             if (committed != null) return CommittedWorkRefusal(committed);
@@ -556,7 +559,13 @@ namespace CavesOfOoo.Concerns
             if (receipt && NarrativeStatePart.Current == null) return "missing_narrative_state";
             if (!ConversationActions.TryExecuteAll(a.Offer, speaker, listener)) return "offer_refused";
             Record("OfferTaken", speaker, c, a.Id);
-            if (receipt && IsDone(c, a)) ConversationManager.CurrentNode = CommittedStatusNode(c, a, speaker, listener);
+            if (receipt && IsDone(c, a))
+            {
+                // A spoken disclosure can finish the objective right here. Show
+                // the reply and payment once, without requiring a dummy turn.
+                ConversationManager.CurrentNode = StateOf(c, speaker, listener) == State.Reportable
+                    && SelectedApproach(c) == a ? ReportNode(c, null) : CommittedStatusNode(c, a, speaker, listener);
+            }
             return null;
         }
 
@@ -606,6 +615,10 @@ namespace CavesOfOoo.Concerns
                 || !OwnedBy(c, speaker, PlaceOf(speaker))) return null;
             return HeldReading(c, listener);
         }
+
+        internal static string AfterReading(ConcernApproachData approach) =>
+            !string.IsNullOrWhiteSpace(approach?.Read?.AfterReading) && ConcernWorld.HasRead(approach.Read)
+                ? approach.Read.AfterReading : null;
 
         internal static string InPackObjective(ConcernData concern, string objective, Entity bearer)
         {

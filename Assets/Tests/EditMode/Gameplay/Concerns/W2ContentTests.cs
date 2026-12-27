@@ -535,19 +535,110 @@ namespace CavesOfOoo.Tests
             }
         }
 
-        [Test] public void TheTareBookAtTallyValuesTheGuestRight()
+        const string ShortWeight = "wellmeet.scales";
+        const string TellMaster = ShortWeight + "|book";
+        string TareObjective() => CavesOfOoo.Rendering.QuestLogStateBuilder.Build(storylets).Active
+            .Single(e => e.QuestId == ConcernRegistry.QuestIdFor(ShortWeight)).CurrentObjectives
+            .Single(o => o.ObjectiveId == "book").Text;
+
+        void StillPrivate(Zone wellmeet)
         {
-            var wellmeet = Place(WellmeetZone, "SaltMaster", "Merchant"); var master = Who(wellmeet, "SaltMaster");
-            Assert.IsNull(ConcernConversation.Accept(master, player, "wellmeet.scales"));
+            Assert.Zero(Approach(ShortWeight));
+            Assert.False(Holds(WellmeetZone, "Wellmeet.TareRead"));
+            Assert.False(Holds(WellmeetZone, "Wellmeet.ScalesTrue"));
+            Assert.Zero(PlayerReputation.Get("TentRight"));
+            Assert.Zero(PlayerReputation.Get("SaccharineConcord"));
+            Assert.AreEqual(1.0, PlaceConsequences.PriceModifier(Who(wellmeet, "Merchant")), 1e-9);
+            Assert.Zero(ConcernItems.CountCarried(player, "PaleSalt"));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TheTareBookIsEvidenceInEitherTravelOrderButOnlySpeakingMakesItPublic(bool bookFirst)
+        {
+            var wellmeet = Place(WellmeetZone, "SaltMaster", "Merchant");
+            var master = Who(wellmeet, "SaltMaster");
+            if (!bookFirst)
+            {
+                Assert.IsNull(ConcernConversation.Accept(master, player, ShortWeight));
+                StringAssert.Contains("Tally", TareObjective());
+                Assert.IsFalse(HasChoice(Status(master, ShortWeight), "Show the"));
+                Assert.IsNotNull(ConcernConversation.TakeOffer(master, player, TellMaster));
+            }
             var tally = Place(TallyZone, "Elder");
             ConcernWorld.OnZoneEntered(player, tally, arriving: true);
+            var book = Who(tally, "WellmeetTareBook");
+            Assert.IsEmpty(ConcernWorld.ReadingNotes(player));
+            Assert.False(book.GetPart<PhysicsPart>().Takeable);
+            ConcernWorld.OnZoneEntered(player, tally, arriving: true);
+            Assert.AreSame(book, tally.GetAllEntities().Single(e => e.BlueprintName == "WellmeetTareBook"));
+            Assert.False(tally.GetAllEntities().Any(e => e.BlueprintName == "GantryManifestCopy"));
             ReadPlaced(tally, "wellmeet-tarebook");
-            Tick(); Assert.AreEqual(2, Approach("wellmeet.scales"));
+            Assert.That(ConcernWorld.ReadingNotes(player).Single(), Does.Contain("salt-master"));
+            Assert.IsEmpty(ConcernWorld.ReadingNotes(master));
+            Assert.IsNull(ConcernWorld.Amendment(book));
+            if (!bookFirst) StringAssert.Contains("salt-master", TareObjective());
+            Tick(); Tick();
+            Assert.NotNull(ConcernConversation.TakeOffer(master, player, TellMaster));
+            Assert.NotNull(ConcernConversation.TakeOffer(Who(tally, "Elder"), player, TellMaster));
+            MoveTo(wellmeet);
+            StillPrivate(wellmeet);
+            if (bookFirst)
+            {
+                Assert.IsFalse(storylets.IsQuestActive(ConcernRegistry.QuestIdFor(ShortWeight)));
+                Assert.IsNull(ConcernConversation.Accept(master, player, ShortWeight));
+                Tick();
+            }
+            StringAssert.Contains("salt-master", TareObjective());
+            Assert.IsNotNull(ConcernConversation.Report(master, player, ShortWeight));
+            Assert.IsNotNull(ConcernConversation.TakeOffer(Who(wellmeet, "Merchant"), player, TellMaster));
+            var menu = Status(master, ShortWeight);
+            var disclose = menu.Choices.Single(c => c.GetAction(ConcernConversation.OfferAction) == TellMaster);
+            StringAssert.Contains("carters", disclose.Text);
+            StillPrivate(wellmeet);
+            Assert.True(ConversationActions.TryExecuteAll(disclose.Actions, master, player));
+            StringAssert.Contains("cracked counterweight", ConversationManager.CurrentNode.Text);
+            Assert.AreEqual(2, Approach(ShortWeight));
+            Assert.IsNotNull(ConcernConversation.TakeOffer(master, player, TellMaster));
+            Assert.IsNotNull(ConcernConversation.Refuse(master, player, ShortWeight));
+            Assert.IsNull(ConcernConversation.Report(master, player, ShortWeight));
+            Assert.IsNotNull(ConcernConversation.Report(master, player, ShortWeight));
+            Assert.AreEqual(2, ConcernItems.CountCarried(player, "PaleSalt"));
+            Tick();
+            StringAssert.Contains("salt-master knows", ConcernWorld.Amendment(book));
+            Assert.That(NarrativeStatePart.Current.EventLog.Last(), Does.Contain("cracked counterweight").And.Not.Contain("True to the grain"));
             Assert.True(Holds(WellmeetZone, "Wellmeet.TareRead")); Assert.False(Holds(WellmeetZone, "Wellmeet.ScalesTrue"));
             Assert.AreEqual(4, PlayerReputation.Get("TentRight")); Assert.AreEqual(-3, PlayerReputation.Get("SaccharineConcord"));
             Assert.AreEqual(0.95, PlaceConsequences.PriceModifier(Who(wellmeet, "Merchant")), 1e-9);
             StringAssert.Contains("tare-book", PlaceConsequences.LineFor(GantryZone), "Gantry has heard");
             StringAssert.Contains("guest-right", ReadableDocumentCatalog.Get("wellmeet-tarebook").Text);
+        }
+
+        [Test]
+        public void AfterReadingTheBookYouCanStillMendTheScalesButCannotDoubleClaim()
+        {
+            var (_, home, _, _) = OpenWellmeetScales();
+            current = home;
+            var master = Who(home, "SaltMaster");
+            Assert.IsNull(ConcernConversation.Accept(master, player, ShortWeight));
+            var tally = Place(TallyZone);
+            ConcernWorld.OnZoneEntered(player, tally, arriving: true);
+            ReadPlaced(tally, "wellmeet-tarebook");
+            Tick();
+            MoveTo(home);
+            Give("IronSpikeComponent", 2); Give("LeatherBindingComponent", 1);
+            var options = Status(master, ShortWeight);
+            Assert.True(options.Choices.Any(c => c.GetAction(ConcernConversation.OfferAction) == TellMaster));
+            Take(master, options, "Repair the pan scales");
+            Assert.IsNotNull(ConcernConversation.TakeOffer(master, player, TellMaster), "a repair already made wins before the tick");
+            Tick();
+            Assert.AreEqual(1, Approach(ShortWeight));
+            Assert.IsNull(ConcernConversation.Report(master, player, ShortWeight));
+            Assert.IsNotNull(ConcernConversation.TakeOffer(master, player, TellMaster));
+            Assert.AreEqual(2, ConcernItems.CountCarried(player, "PaleSalt"));
+            Assert.True(Holds(WellmeetZone, "Wellmeet.ScalesTrue"));
+            Assert.False(Holds(WellmeetZone, "Wellmeet.TareRead"));
+            Assert.Zero(PlayerReputation.Get("SaccharineConcord"));
         }
 
         [TestCase("wellmeet.scales", "book", "True to the grain")] [TestCase("ledger.stakes", "tenth", "where they were driven")]

@@ -119,7 +119,8 @@ namespace CavesOfOoo.Rendering
 
                                 string text = o.Text;
                                 if (liveWork && !done)
-                                    text = ConcernConversation.InPackObjective(concern, o.ID, StoryletPart.LocalPlayer) ?? text;
+                                    text = ConcernConversation.InPackObjective(concern, o.ID, StoryletPart.LocalPlayer)
+                                        ?? ConcernConversation.AfterReading(concern.Approaches.Find(a => a.Id == o.ID)) ?? text;
                                 if (!done && s.QuestId == StillleafArchiveContent.QuestId && o.ID == "choose"
                                     && part == StoryletPart.Current && narrativeState == NarrativeStatePart.Current)
                                     text = StillleafSaltVault.CustodyReminder(StoryletPart.LocalPlayer) + text;

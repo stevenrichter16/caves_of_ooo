@@ -129,6 +129,7 @@ namespace CavesOfOoo.Rendering
                 && zone.GetEntityCell(player) != null ? manager.Exploration?.WorldKey : null;
             AppendNotes(SpreadDiscoveryNotes.Read(player, worldKey));
             if (_noteLines.Count > 0) _sections.Add((0, "Travel"));
+            AppendSection("Records", "Read along the way", CavesOfOoo.Concerns.ConcernWorld.ReadingNotes(player));
             AppendSection("Conversations", "Heard in conversation", HouseConversationNotes.Read(player));
             AppendSection("Discoveries", "Seen and worked out", WorldLessons.Read(player));
             var parts = new List<string>();
