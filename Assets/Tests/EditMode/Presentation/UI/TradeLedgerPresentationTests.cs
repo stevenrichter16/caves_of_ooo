@@ -117,6 +117,73 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [TestCase(11, 18, "Nearby salt pans lower its value here")]
+        [TestCase(10, 10, "Distance from the salt pans raises its value here")]
+        public void TheSaltCueBelongsToTheSelectedQuoteOnEitherSide(int x, int y, string reason)
+        {
+            var market = new Zone(WorldMap.ToZoneID(x, y, 0));
+            Assert.True(Zone.TryTransferEntityTo(Actor, market, 10, 10));
+            Assert.True(Zone.TryTransferEntityTo(merchant, market, 11, 10));
+            trade.CurrentZone = SettlementRuntime.ActiveZone = market;
+            var salt = Stock("PaleSalt", "pale-salt", 3);
+            Stock("GlacierSalt", "glacier salt");
+            var packSalt = Carry("PaleSalt");
+            var before = TradeSystem.GetBuyPrice(salt, TradeSystem.GetTradePerformance(Actor), merchant);
+            trade.Open(merchant);
+
+            void Select(int side, int index)
+            {
+                typeof(TradeUI).GetField("_panel", Private).SetValue(trade, side);
+                typeof(TradeUI).GetMethod("SetCursor", Private).Invoke(trade, new object[] { index });
+                typeof(TradeUI).GetMethod("Render", Private).Invoke(trade, null);
+            }
+
+            Assert.That(TradeLedgerTestReader.VisibleText(trade), Does.Contain(reason));
+            Assert.That(trade.SelectedDecisionDetails(), Does.Contain(reason));
+            Select(0, 1);
+            Assert.That(TradeLedgerTestReader.VisibleText(trade), Does.Not.Contain(reason));
+            Assert.That(trade.SelectedDecisionDetails(), Does.Contain("glacier salt").IgnoreCase.And.Not.Contain(reason));
+            Select(1, 0);
+            Assert.That(TradeLedgerTestReader.VisibleText(trade), Does.Contain(reason));
+            Assert.That(trade.SelectedDecisionDetails(), Does.Contain(reason));
+            if (Tender.For(merchant) == TenderKind.Drams) Assert.True(trade.DealKey(KeyCode.D));
+            Assert.True(trade.DealKey(KeyCode.Return));
+            Assert.AreEqual(1, trade.Deal.Giving(packSalt));
+            Assert.That(TradeLedgerTestReader.VisibleText(trade), Does.Contain(reason));
+            Assert.That(trade.SelectedDecisionDetails(), Does.Contain(reason));
+            Assert.AreEqual(before, TradeSystem.GetBuyPrice(salt, TradeSystem.GetTradePerformance(Actor), merchant));
+            Assert.AreEqual(3, BarterDeal.Units(salt));
+            Assert.AreEqual(137, TradeSystem.GetDrams(Actor));
+        }
+
+        [Test]
+        public void NoSaltPanClaimForAnOffMapShop()
+        {
+            Stock("PaleSalt", "pale-salt");
+            trade.Open(merchant);
+            Assert.That(TradeLedgerTestReader.VisibleText(trade), Does.Contain("pale-salt").And.Not.Contain("salt pans"));
+            Assert.That(trade.SelectedDecisionDetails(), Does.Not.Contain("salt pans"));
+        }
+
+        [TestCase(0)]
+        [TestCase(1)]
+        public void MarkedWeightFollowsTheQuantityOnBothShelves(int side)
+        {
+            var salt = side == 0 ? Stock("PaleSalt", "pale-salt", 17) : Carry("PaleSalt");
+            salt.GetPart<StackerPart>().StackCount = 17;
+            trade.Open(merchant);
+            Assert.True(trade.DealKey(KeyCode.D));
+            typeof(TradeUI).GetField("_panel", Private).SetValue(trade, side);
+            for (int i = 0; i < 3; ++i) Assert.True(trade.DealKey(KeyCode.RightArrow));
+
+            Assert.That(TradeLedgerTestReader.VisibleText(trade), Does.Contain("3 / 17 in offer").And.Contain("3 lb marked").And.Not.Contain("17 lb total"));
+            Assert.That(trade.SelectedDecisionDetails(), Does.Contain("3 lb marked"));
+            Assert.True(trade.DealKey(KeyCode.LeftArrow));
+            Assert.That(TradeLedgerTestReader.VisibleText(trade), Does.Contain("2 lb marked").And.Not.Contain("3 lb marked"));
+            Assert.AreEqual(17, BarterDeal.Units(salt));
+            Assert.AreEqual(137, TradeSystem.GetDrams(Actor));
+        }
+
         [Test]
         public void ShelfNamesStackTotalsAndOffersQuantityOnlyWherePossible()
         {
@@ -154,6 +221,7 @@ namespace CavesOfOoo.Tests
             string text = TradeLedgerTestReader.VisibleText(trade);
             StringAssert.Contains(trade.Deal.QuoteLine(item, true, 2) + " total", text);
             Assert.That(text, Does.Match(@"(?i)\b2\s*(?:/|of)\s*5\s+in offer\b"));
+            Assert.That(text, Does.Contain($"{2 * HandlingService.GetWeight(item)} lb marked"));
             Assert.That(text, Does.Contain("drams").IgnoreCase);
             Assert.AreEqual(137, TradeSystem.GetDrams(Actor));
             Assert.AreEqual(5, item.GetPart<StackerPart>().StackCount);
@@ -219,6 +287,7 @@ namespace CavesOfOoo.Tests
             int price = TradeSystem.GetSellPrice(timber, TradeSystem.GetTradePerformance(Actor), merchant, 3);
             StringAssert.Contains("Sell 3 / 10 · " + price + " drams", TradeLedgerTestReader.VisibleText(trade));
             StringAssert.Contains("Sell 3 of 10", trade.SelectedDecisionDetails());
+            StringAssert.Contains($"{3 * HandlingService.GetWeight(timber)} lb selected", trade.SelectedDecisionDetails());
             if (changedQuantity) stack.StackCount = 9;
 
             typeof(TradeUI).GetMethod("ConfirmTrade", Private).Invoke(trade, null);
@@ -241,6 +310,7 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains("Buy 1 / 8", TradeLedgerTestReader.VisibleText(trade));
             typeof(TradeUI).GetMethod("SetTradeAmount", Private).Invoke(trade, new object[] { 2 });
             StringAssert.Contains("Buy 2 of 8", trade.SelectedDecisionDetails());
+            StringAssert.Contains($"{2 * HandlingService.GetWeight(lot)} lb selected", trade.SelectedDecisionDetails());
             StringAssert.Contains("Drams after: 0", trade.SelectedDecisionDetails());
             if (stale) lot.GetPart<StackerPart>().StackCount = 7;
             typeof(TradeUI).GetMethod("ConfirmTrade", Private).Invoke(trade, null);

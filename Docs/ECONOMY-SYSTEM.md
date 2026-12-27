@@ -13,7 +13,9 @@ that fits the game.
 
 In the shop, a price marked **total** covers the full stack. **Each** is the price of one matching piece, such as a timber wall panel. When the goods can be divided, selecting the row opens a quantity choice with the actual quote for that amount. Rounding and limited demand can change the value of the next unit.
 
-In a composed deal, **for 1** previews a single unit. Once goods are marked, **total** covers only the marked quantity on that line. Confirming the offer still checks the goods, the price and both purses.
+In a composed deal, **for 1** previews a single unit. Once goods are marked, **total** and **lb marked** cover only the marked quantity on that line. Confirming the offer still checks the goods, the price and both purses.
+
+When pale-salt is selected, the counter and Examine explain how distance from salt pans affects its local value. Both read the same regional adjustment as the quote. Barter value is the amount of goods needed for an exchange. Check the marked quantity before comparing it with a cash sale elsewhere. The cue reveals no distant shop, inventory or future price.
 
 ## Counter access and prepared goods
 

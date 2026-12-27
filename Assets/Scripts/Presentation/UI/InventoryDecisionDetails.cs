@@ -211,6 +211,18 @@ namespace CavesOfOoo.Rendering
             return $"On loan. Return it to {lender} for {RentalSystem.GetRefund(loan.InkPaid)} Ink back.";
         }
 
+        // Match the load preview for a partial stack or several identical pieces.
+        internal static long TradeWeight(Entity item, int count)
+            => (long)Math.Max(0, HandlingService.GetWeight(item)) * Math.Max(0, count);
+
+        internal static string SaltPriceNote(Entity trader, Entity item)
+        {
+            double value = RegionalValue.Modifier(item, trader);
+            if (value < 1) return "Nearby salt pans lower its value here";
+            if (value > 1) return "Distance from the salt pans raises its value here";
+            return null;
+        }
+
         public static string Trade(Entity actor, Entity trader, Entity item, bool buying, int? markedCount = null, int? selectedCount = null,
             BarterDeal deal = null)
         {
@@ -221,6 +233,7 @@ namespace CavesOfOoo.Rendering
             if (buying && MerchantStockService.WorkshopNote(trader, item) is string note)
                 description = note + ".\n" + description;
             if (TradeLoanTerms(item) is string loan) return description + "\n\n" + Weight(item) + "\n" + loan;
+            if (SaltPriceNote(trader, item) is string local) description += "\n" + local + ".";
             double perf = TradeSystem.GetTradePerformance(actor);
             if (markedCount.HasValue)
             {
@@ -231,7 +244,7 @@ namespace CavesOfOoo.Rendering
                 int count = markedCount.Value;
                 int total = deal.QuoteLine(item, buying, count);
                 return description + "\n\n" + (buying ? "Take from merchant" : "Give from your pack")
-                    + "\nIn offer: " + count + " of " + BarterDeal.Units(item) + ".\n"
+                    + $"\nIn offer: {count} of {BarterDeal.Units(item)}. {TradeWeight(item, count)} lb marked.\n"
                     + Weight(item) + "\nFor one: " + unitPrice + tender + ".\nMarked line: " + total + tender + "."
                     + Shelf(trader, item, Math.Max(1, count), buying)
                     + "\nReview the balance of the whole offer before confirming.";
@@ -253,8 +266,9 @@ namespace CavesOfOoo.Rendering
             }
             if (limitText.Length > 0) funds += "\n" + limitText;
             var pack = actor.GetPart<InventoryPart>();
-            long weight = (pack?.GetCarriedWeight() ?? 0L) + (buying ? 1L : -1L) * InventoryPart.GetItemWeight(item) / available * selected;
-            string quantity = selected == available ? "the entire stack: " + Units(item) : selected + " of " + available;
+            long load = TradeWeight(item, selected);
+            long weight = (pack?.GetCarriedWeight() ?? 0L) + (buying ? 1L : -1L) * load;
+            string quantity = selected == available ? "the entire stack: " + Units(item) : $"{selected} of {available}. {load} lb selected";
             return description + "\n\n" + (buying ? "Buy " : "Sell ") + quantity + ".\n"
                 + Weight(item) + "\nPrice: " + price + " drams." + Shelf(trader, item, selected, buying) + "\nDrams now: " + purse + ". " + funds + "\n"
                 + (price <= limit.Budget ? "Pack weight after: " : "Pack weight if funded: ") + weight + "."

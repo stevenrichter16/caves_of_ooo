@@ -293,7 +293,9 @@ namespace CavesOfOoo.Rendering
                     quote += NativeGamepadInput.ShowHints ? " · A to choose quantity" : " · Enter to choose quantity";
                 }
                 if (_deal != null) quote += marked == 0 ? " for one" : " for the marked goods";
-                string load = marked > 0 && row.Lot != null ? $"{(long)row.Weight * marked} lb marked" : $"{row.TotalWeight} lb total";
+                string load = marked > 0 ? $"{InventoryDecisionDetails.TradeWeight(row.Item, marked)} lb marked"
+                    : (_deal != null || row.Lot != null) && units > 1 ? $"{InventoryDecisionDetails.TradeWeight(row.Item, 1)} lb each"
+                    : $"{row.TotalWeight} lb total";
                 TradeText(new Rect(38, 683, 805, 23), $"{quantity}   ·   {load}   ·   {quote}", LMuted, 17);
                 if (_deal == null)
                 {
@@ -307,6 +309,8 @@ namespace CavesOfOoo.Rendering
                 string title = row.Name;
                 if (_panel == 0 && row.Special && MerchantStockService.WorkshopNote(_trader, row.Item) is string note)
                     title += "   ·   " + note;
+                else if (loan == null && InventoryDecisionDetails.SaltPriceNote(_trader, row.Item) is string local)
+                    title += "   ·   " + local;
                 TradeText(new Rect(38, 653, 805, 29), title, LInk, 21, FontStyle.Bold);
                 if (CanOrderParts) TradeButton(OrderPartsButton, "Order parts   [P / X]", true);
                 else if (_deal != null && !_deal.IsEmpty) TradeButton(OrderPartsButton, "Offer   [O / X]", false);
@@ -401,7 +405,7 @@ namespace CavesOfOoo.Rendering
                     TradeButton(TradeAmountAll, "All [A]", false);
                 }
                 long after = (long)TradeSystem.GetDrams(PlayerEntity) + (buying ? -_confirmRow.Price : _confirmRow.Price);
-                long tradedWeight = (long)_confirmRow.TotalWeight / Mathf.Max(1, _confirmStockCount) * _confirmCount;
+                long tradedWeight = InventoryDecisionDetails.TradeWeight(_confirmRow.Item, _confirmCount);
                 long weight = (PlayerEntity.GetPart<InventoryPart>()?.GetCarriedWeight() ?? 0L)
                     + (buying ? 1L : -1L) * tradedWeight;
                 var limit = CashLimit();
