@@ -6,28 +6,79 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Corvin Thresker looks up from a knot he has been tying and untying. 'You're the traveler everyone's been talking about. Salt-weaving used to be what we were known for. Now I'm not sure what we're known for.'",
+          "Text": "Corvin Thresker looks up from a knot he has been tying and untying. 'My father could tie this salt-weaver's knot in the dark. I still have to watch my hands.'",
           "Choices": [
             {
               "Text": "What happened to the craft?",
-              "Target": "CraftDecline"
+              "Target": "CraftDecline",
+              "Predicates": [
+                { "Key": "IfNotListenerKnows", "Value": "thresker.corvin.heard:3" }
+              ]
             },
             {
               "Text": "You don't seem sure about much.",
-              "Target": "Deflection"
+              "Target": "Deflection",
+              "Predicates": [
+                { "Key": "IfNotListenerKnows", "Value": "thresker.corvin.heard:3" }
+              ]
             },
             {
               "Text": "I saw Petra working at the loom. Is she learning the craft?",
               "Target": "PetraHope",
-              "Predicates": [{ "Key": "IfDramaActive", "Value": "Thresker" }, {"Key": "IfListenerKnows", "Value": "thresker.petra.at-loom:3"}]
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfListenerKnows", "Value": "thresker.petra.at-loom:3" },
+                { "Key": "IfNotListenerKnows", "Value": "thresker.corvin.warp:3" },
+                { "Key": "IfNotListenerKnows", "Value": "thresker.petra.warp:3" }
+              ]
             },
             {
               "Text": "Holt told me where the salt has been going.",
               "Target": "LedgerReveal",
               "Predicates": [
-                { "Key": "IfDramaActive",        "Value": "Thresker" },
-                { "Key": "IfWitnessKnows",        "Value": "Thresker:corvin:salt_stores_intact" },
-                {"Key": "IfListenerKnows", "Value": "thresker.holt.salt-sales:3"}
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfListenerKnows", "Value": "thresker.holt.salt-sales:3" },
+                { "Key": "IfNotListenerKnows", "Value": "thresker.corvin.heard:3" }
+              ]
+            },
+            {
+              "Text": "Maren will put the sales on the books if you meet the merchant.",
+              "Target": "OpenTerms",
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfListenerKnows", "Value": "thresker.maren.open-trade:3" },
+                { "Key": "IfListenerKnows", "Value": "thresker.corvin.heard:3" },
+                { "Key": "IfNotListenerKnows", "Value": "thresker.corvin.open-trade:3" }
+              ]
+            },
+            {
+              "Text": "Petra wants you beside her for the second turn of the knot.",
+              "Target": "HoldWarp",
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfListenerKnows", "Value": "thresker.corvin.heard:3" },
+                { "Key": "IfListenerKnows", "Value": "thresker.petra.turn:3" },
+                { "Key": "IfNotListenerKnows", "Value": "thresker.corvin.warp:3" },
+                { "Key": "IfPathTaken", "Value": "Thresker:InheritanceHinge:CorvinConfronts" },
+                { "Key": "IfPathOpen", "Value": "Thresker:CraftWound:TeachingPact" }
+              ]
+            },
+            {
+              "Text": "What will you do about the salt?",
+              "Target": "CorvinAftermath",
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfListenerKnows", "Value": "thresker.corvin.heard:3" },
+                { "Key": "IfNotListenerKnows", "Value": "thresker.corvin.open-trade:3" },
+                { "Key": "IfNotListenerKnows", "Value": "thresker.corvin.warp:3" }
+              ]
+            },
+            {
+              "Text": "How will you teach the knot?",
+              "Target": "CorvinLesson",
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfListenerKnows", "Value": "thresker.corvin.warp:3" }
               ]
             },
             {
@@ -62,7 +113,11 @@
             {
               "Text": "I don't think you believe that.",
               "Target": "CorvinCracks",
-              "Predicates": [{ "Key": "IfWitnessKnows", "Value": "Thresker:corvin:salt_stores_intact" }, {"Key": "IfListenerKnows", "Value": "thresker.holt.salt-sales:3"}]
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfListenerKnows", "Value": "thresker.holt.salt-sales:3" },
+                { "Key": "IfNotListenerKnows", "Value": "thresker.corvin.heard:3" }
+              ]
             },
             {
               "Text": "If you say so.",
@@ -75,12 +130,31 @@
           "Text": "'No,' he says quietly. 'I don't.' A long pause. 'Tell me what you know. All of it. I've been protecting this family by not asking. I'm done.'",
           "Choices": [
             {
-              "Text": "Lay out everything you've learned about Maren and the salt diversion.",
+              "Text": "Tell him what Holt saw in the cellar.",
               "Target": "CorvinConfrontsResolved",
+              "Predicates": [
+                { "Key": "IfPathOpen", "Value": "Thresker:InheritanceHinge:CorvinConfronts" }
+              ],
               "Actions": [
-                { "Key": "AdvancePressurePoint", "Value": "Thresker:InheritanceHinge:resolved:CorvinConfronts" },
-                { "Key": "AddMessage",           "Value": "Corvin listens without interrupting. When you finish, he is very still." }
+                { "Key": "RevealWitnessFact", "Value": "Thresker:corvin:salt_stores_intact" },
+                { "Key": "RevealWitnessFact", "Value": "Thresker:corvin:maren_diverting" },
+                { "Key": "AdvancePressurePoint", "Value": "Thresker:InheritanceHinge:resolved:CorvinConfronts" }
               ]
+            },
+            {
+              "Text": "Go over Holt's account with him.",
+              "Target": "CorvinConfrontsResolved",
+              "Predicates": [
+                { "Key": "IfPathTaken", "Value": "Thresker:InheritanceHinge:CorvinConfronts" }
+              ],
+              "Actions": [
+                { "Key": "RevealWitnessFact", "Value": "Thresker:corvin:salt_stores_intact" },
+                { "Key": "RevealWitnessFact", "Value": "Thresker:corvin:maren_diverting" }
+              ]
+            },
+            {
+              "Text": "I should speak with Holt again.",
+              "Target": "End"
             }
           ]
         },
@@ -93,10 +167,33 @@
               "Target": "End"
             },
             {
+              "Text": "Maren will put the sales on the books if you meet the merchant.",
+              "Target": "OpenTerms",
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfListenerKnows", "Value": "thresker.maren.open-trade:3" },
+                { "Key": "IfListenerKnows", "Value": "thresker.corvin.heard:3" },
+                { "Key": "IfNotListenerKnows", "Value": "thresker.corvin.open-trade:3" }
+              ]
+            },
+            {
+              "Text": "Petra wants you beside her for the second turn of the knot.",
+              "Target": "HoldWarp",
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfListenerKnows", "Value": "thresker.corvin.heard:3" },
+                { "Key": "IfListenerKnows", "Value": "thresker.petra.turn:3" },
+                { "Key": "IfNotListenerKnows", "Value": "thresker.corvin.warp:3" },
+                { "Key": "IfPathTaken", "Value": "Thresker:InheritanceHinge:CorvinConfronts" },
+                { "Key": "IfPathOpen", "Value": "Thresker:CraftWound:TeachingPact" }
+              ]
+            },
+            {
               "Text": "What happens now?",
               "Target": "CorvinAftermath"
             }
-          ]
+          ],
+          "Reveals": ["thresker.corvin.heard"]
         },
         {
           "ID": "CorvinAftermath",
@@ -150,7 +247,10 @@
           "Choices": [
             {
               "Text": "Why is there so little thread?",
-              "Target": "CraftDecline"
+              "Target": "CraftDecline",
+              "Predicates": [
+                { "Key": "IfNotListenerKnows", "Value": "thresker.corvin.heard:3" }
+              ]
             },
             {
               "Text": "She seems determined.",
@@ -160,11 +260,76 @@
         },
         {
           "ID": "LedgerReveal",
-          "Text": "Corvin lays the knot aside. 'Full crates behind the grain? Holt works that cellar. He would know.' He looks toward the door. 'How long has Maren been selling them?'",
+          "Text": "Corvin lays the knot aside. 'Holt works that cellar. He would know.' He looks toward the door. 'How long has he known?'",
           "Choices": [
             {
               "Text": "For three seasons, at least.",
-              "Target": "CorvinCracks"
+              "Target": "ThreeSeasons"
+            }
+          ]
+        },
+        {
+          "ID": "ThreeSeasons",
+          "Text": "'Three seasons.' Corvin winds the loose end tight around his finger. 'That's how long Petra's been working with scraps. What did Holt see?'",
+          "Choices": [
+            {
+              "Text": "Tell him what Holt saw in the cellar.",
+              "Target": "CorvinConfrontsResolved",
+              "Predicates": [
+                { "Key": "IfPathOpen", "Value": "Thresker:InheritanceHinge:CorvinConfronts" }
+              ],
+              "Actions": [
+                { "Key": "RevealWitnessFact", "Value": "Thresker:corvin:salt_stores_intact" },
+                { "Key": "RevealWitnessFact", "Value": "Thresker:corvin:maren_diverting" },
+                { "Key": "AdvancePressurePoint", "Value": "Thresker:InheritanceHinge:resolved:CorvinConfronts" }
+              ]
+            },
+            {
+              "Text": "Go over Holt's account with him.",
+              "Target": "CorvinConfrontsResolved",
+              "Predicates": [
+                { "Key": "IfPathTaken", "Value": "Thresker:InheritanceHinge:CorvinConfronts" }
+              ],
+              "Actions": [
+                { "Key": "RevealWitnessFact", "Value": "Thresker:corvin:salt_stores_intact" },
+                { "Key": "RevealWitnessFact", "Value": "Thresker:corvin:maren_diverting" }
+              ]
+            },
+            {
+              "Text": "I should speak with Holt again.",
+              "Target": "End"
+            }
+          ]
+        },
+        {
+          "ID": "OpenTerms",
+          "Text": "'I'll meet the merchant here. I'll put my name beside hers.' He lays the knot over his palm. 'She shouldn't have had to feed this family on her own.'",
+          "Reveals": ["thresker.corvin.open-trade"],
+          "Choices": [
+            {
+              "Text": "I'll give her your answer.",
+              "Target": "End"
+            }
+          ]
+        },
+        {
+          "ID": "HoldWarp",
+          "Text": "'She thought the shortage was her fault. I let her.' He takes the knot apart, turn by turn. 'Tell her I'll hold the warp for her. She can have as many tries as she needs.'",
+          "Reveals": ["thresker.corvin.warp"],
+          "Choices": [
+            {
+              "Text": "I'll ask her.",
+              "Target": "End"
+            }
+          ]
+        },
+        {
+          "ID": "CorvinLesson",
+          "Text": "'My father tied the second turn too fast for me to see. I'll slow it down for her.' His fingers stop. 'If she needs me to.'",
+          "Choices": [
+            {
+              "Text": "Give her the first try.",
+              "Target": "End"
             }
           ]
         },
@@ -182,23 +347,85 @@
         {
           "ID": "Start",
           "Reveals": ["thresker.petra.at-loom"],
-          "Text": "Petra Thresker is crouched over a loom frame, squinting at the thread pattern. She stands when she hears you. 'Sorry. I was counting. The count matters.'",
+          "Text": "Petra Thresker is working a short length of thread between her fingers. She holds it to the light, checking each turn.",
           "Choices": [
             {
               "Text": "What are you making?",
-              "Target": "CraftExplain"
+              "Target": "CraftExplain",
+              "Predicates": [
+                { "Key": "IfNotListenerKnows", "Value": "thresker.petra.heard:3" }
+              ]
             },
             {
               "Text": "You seem worried.",
-              "Target": "PetraWorry"
+              "Target": "PetraWorry",
+              "Predicates": [
+                { "Key": "IfNotListenerKnows", "Value": "thresker.petra.heard:3" }
+              ]
             },
             {
               "Text": "I think I know why your salt ran out.",
               "Target": "PetraLearns",
               "Predicates": [
                 { "Key": "IfDramaActive", "Value": "Thresker" },
-                { "Key": "IfWitnessKnows", "Value": "Thresker:corvin:salt_stores_intact" },
-                {"Key": "IfListenerKnows", "Value": "thresker.holt.salt-sales:3"}
+                { "Key": "IfListenerKnows", "Value": "thresker.holt.salt-sales:3" },
+                { "Key": "IfNotListenerKnows", "Value": "thresker.petra.heard:3" }
+              ]
+            },
+            {
+              "Text": "I told your father about the salt. He'll speak to Maren.",
+              "Target": "PetraTold",
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfListenerKnows", "Value": "thresker.petra.heard:3" },
+                { "Key": "IfListenerKnows", "Value": "thresker.corvin.heard:3" },
+                { "Key": "IfNotListenerKnows", "Value": "thresker.petra.told:3" },
+                { "Key": "IfNotListenerKnows", "Value": "thresker.corvin.warp:3" }
+              ]
+            },
+            {
+              "Text": "Senna set aside thread for learners. I read it in her accounts.",
+              "Target": "SennaCount",
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfListenerKnows", "Value": "thresker.petra.heard:3" },
+                { "Key": "IfListenerKnows", "Value": "thresker.senna.account:3" },
+                { "Key": "IfNotListenerKnows", "Value": "thresker.petra.turn:3" }
+              ],
+              "Actions": [
+                { "Key": "RevealWitnessFact", "Value": "Thresker:petra:senna_journal" }
+              ]
+            },
+            {
+              "Text": "Your father offered to hold the warp while you try the knot.",
+              "Target": "TeachingPact",
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfListenerKnows", "Value": "thresker.corvin.warp:3" },
+                { "Key": "IfListenerKnows", "Value": "thresker.petra.turn:3" },
+                { "Key": "IfNotListenerKnows", "Value": "thresker.petra.warp:3" },
+                { "Key": "IfPathOpen", "Value": "Thresker:CraftWound:TeachingPact" }
+              ],
+              "Actions": [
+                { "Key": "AdvancePressurePoint", "Value": "Thresker:CraftWound:resolved:TeachingPact" }
+              ]
+            },
+            {
+              "Text": "Did anyone keep the old weaving records?",
+              "Target": "AldricClue",
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfListenerKnows", "Value": "thresker.petra.heard:3" },
+                { "Key": "IfNotListenerKnows", "Value": "thresker.senna:3" },
+                { "Key": "IfNotListenerKnows", "Value": "thresker.senna.account:3" }
+              ]
+            },
+            {
+              "Text": "What happened to the crooked swatch?",
+              "Target": "PetraPractice",
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfListenerKnows", "Value": "thresker.petra.warp:3" }
               ]
             },
             {
@@ -228,12 +455,14 @@
         {
           "ID": "AldricClue",
           "Reveals": ["thresker.senna"],
-          "Text": "'He kept records. Senna — my aunt, she died on the road two years ago — she kept them after him. But they're locked in Maren's workroom now. Maren said she'd catalog them. That was eight months ago.'",
+          "Text": "'Aunt Senna kept Grandfather Aldric's accounts in a little book. She died on the road two years ago. Holt brought her satchel home. I couldn't bear to open it.'",
           "Choices": [
             {
               "Text": "That's worth looking into.",
               "Target": "Start",
-              "Actions": [{ "Key": "AddMessage", "Value": "Petra gives you a careful look, as if deciding whether to hope." }]
+              "Actions": [
+                { "Key": "AddMessage", "Value": "Petra gives you a careful look, as if deciding whether to hope." }
+              ]
             },
             {
               "Text": "Farewell.",
@@ -285,10 +514,10 @@
         },
         {
           "ID": "PetraLearns",
-          "Text": "You tell her what you know. She listens without moving. When you finish, she is very still for a moment. Then: 'The salt is still there. She's been selling it.' Not a question.",
+          "Text": "'What did you find?' She puts the thread aside. 'Please. Tell me.'",
           "Choices": [
             {
-              "Text": "Yes.",
+              "Text": "Holt saw Maren selling full crates from behind the grain.",
               "Target": "PetraAfter",
               "Actions": [
                 { "Key": "RevealWitnessFact", "Value": "Thresker:petra:maren_diverting" },
@@ -299,10 +528,91 @@
         },
         {
           "ID": "PetraAfter",
-          "Text": "'Then the craft isn't dead.' She picks up the crooked swatch and straightens the edge with her thumbnail. 'It was just hidden from me.' Something settles in her expression. 'I need to talk to my father.'",
+          "Text": "'Then the salt is still there.' Petra straightens the crooked swatch with her thumbnail. 'All that time I thought I was wasting the last of it. I need to talk to Father.'",
           "Choices": [
             {
-              "Text": "He needs to know too.",
+              "Text": "I told your father about the salt. He'll speak to Maren.",
+              "Target": "PetraTold",
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfListenerKnows", "Value": "thresker.petra.heard:3" },
+                { "Key": "IfListenerKnows", "Value": "thresker.corvin.heard:3" },
+                { "Key": "IfNotListenerKnows", "Value": "thresker.petra.told:3" },
+                { "Key": "IfNotListenerKnows", "Value": "thresker.corvin.warp:3" }
+              ]
+            },
+            {
+              "Text": "Senna set aside thread for learners. I read it in her accounts.",
+              "Target": "SennaCount",
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfListenerKnows", "Value": "thresker.petra.heard:3" },
+                { "Key": "IfListenerKnows", "Value": "thresker.senna.account:3" },
+                { "Key": "IfNotListenerKnows", "Value": "thresker.petra.turn:3" }
+              ],
+              "Actions": [
+                { "Key": "RevealWitnessFact", "Value": "Thresker:petra:senna_journal" }
+              ]
+            },
+            {
+              "Text": "He'll want to hear what you think.",
+              "Target": "End"
+            }
+          ],
+          "Reveals": ["thresker.petra.heard"]
+        },
+        {
+          "ID": "PetraTold",
+          "Text": "'He knows?' She lets out her breath. 'Then I can ask him for a lesson without asking him where the salt went.'",
+          "Reveals": ["thresker.petra.told"],
+          "Choices": [
+            {
+              "Text": "Senna set aside thread for learners. I read it in her accounts.",
+              "Target": "SennaCount",
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfListenerKnows", "Value": "thresker.petra.heard:3" },
+                { "Key": "IfListenerKnows", "Value": "thresker.senna.account:3" },
+                { "Key": "IfNotListenerKnows", "Value": "thresker.petra.turn:3" }
+              ],
+              "Actions": [
+                { "Key": "RevealWitnessFact", "Value": "Thresker:petra:senna_journal" }
+              ]
+            },
+            {
+              "Text": "Give him a chance.",
+              "Target": "End"
+            }
+          ]
+        },
+        {
+          "ID": "SennaCount",
+          "Text": "'A whole length to learn on?' She shows you a place where the thread has doubled back. 'It's this second turn. Would you ask Father to sit with me for it?'",
+          "Reveals": ["thresker.petra.turn"],
+          "Choices": [
+            {
+              "Text": "I'll let you get back to it.",
+              "Target": "End"
+            }
+          ]
+        },
+        {
+          "ID": "TeachingPact",
+          "Text": "'He'll hold it? Then I'll try.' Petra slides a needle under the crooked stitch and works it loose. 'See? That's the first mistake I've ever been allowed to take out.'",
+          "Reveals": ["thresker.petra.warp"],
+          "Choices": [
+            {
+              "Text": "Keep the thread.",
+              "Target": "End"
+            }
+          ]
+        },
+        {
+          "ID": "PetraPractice",
+          "Text": "Petra turns the swatch over. 'There's where I pulled the stitch. One end's a little short, but I can still use it.' She lays it out, ready for the lesson.",
+          "Choices": [
+            {
+              "Text": "Good luck with the second turn.",
               "Target": "End"
             }
           ]
@@ -324,7 +634,10 @@
           "Choices": [
             {
               "Text": "Tell me about House Thresker's craft.",
-              "Target": "MarenCraft"
+              "Target": "MarenCraft",
+              "Predicates": [
+                { "Key": "IfNotListenerKnows", "Value": "thresker.maren.open-trade:3" }
+              ]
             },
             {
               "Text": "You seem busy.",
@@ -334,15 +647,45 @@
               "Text": "I know about the salt diversion.",
               "Target": "MarenConfronted",
               "Predicates": [
-                { "Key": "IfDramaActive",    "Value": "Thresker" },
-                { "Key": "IfWitnessKnows",   "Value": "Thresker:corvin:salt_stores_intact" },
-                {"Key": "IfListenerKnows", "Value": "thresker.holt.salt-sales:3"}
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfListenerKnows", "Value": "thresker.holt.salt-sales:3" },
+                { "Key": "IfNotListenerKnows", "Value": "thresker.maren.open-trade:3" }
               ]
             },
             {
               "Text": "I want to talk about Senna.",
               "Target": "MarenSenna",
-              "Predicates": [{ "Key": "IfDramaActive", "Value": "Thresker" }, {"Key": "IfListenerKnows", "Value": "thresker.senna:3"}]
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfListenerKnows", "Value": "thresker.senna:3" }
+              ]
+            },
+            {
+              "Text": "Corvin will meet your buyer here and sign alongside you.",
+              "Target": "MerchantReply",
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfListenerKnows", "Value": "thresker.corvin.open-trade:3" },
+                { "Key": "IfListenerKnows", "Value": "thresker.maren.open-trade:3" },
+                { "Key": "IfNotListenerKnows", "Value": "thresker.maren.accepted:3" }
+              ]
+            },
+            {
+              "Text": "What were your terms again?",
+              "Target": "MarenChangedPath",
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfListenerKnows", "Value": "thresker.maren.open-trade:3" },
+                { "Key": "IfNotListenerKnows", "Value": "thresker.corvin.open-trade:3" }
+              ]
+            },
+            {
+              "Text": "How will you keep the accounts?",
+              "Target": "OpenBook",
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfListenerKnows", "Value": "thresker.maren.accepted:3" }
+              ]
             },
             {
               "Text": "Farewell.",
@@ -416,7 +759,10 @@
           "Choices": [
             {
               "Text": "What's the cloth for?",
-              "Target": "MarenCraft"
+              "Target": "MarenCraft",
+              "Predicates": [
+                { "Key": "IfNotListenerKnows", "Value": "thresker.maren.open-trade:3" }
+              ]
             },
             {
               "Text": "Farewell.",
@@ -445,7 +791,11 @@
             {
               "Text": "There's still time to be right about this one.",
               "Target": "MarenVulnerable",
-              "Predicates": [{ "Key": "IfWitnessKnows", "Value": "Thresker:corvin:salt_stores_intact" }, {"Key": "IfListenerKnows", "Value": "thresker.holt.salt-sales:3"}]
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfListenerKnows", "Value": "thresker.holt.salt-sales:3" },
+                { "Key": "IfNotListenerKnows", "Value": "thresker.maren.open-trade:3" }
+              ]
             },
             {
               "Text": "Farewell.",
@@ -472,25 +822,25 @@
           "Text": "'Then what are you here to do?' Guarded. But listening.",
           "Choices": [
             {
-              "Text": "Help you find a way out that doesn't end with exile or worse.",
-              "Target": "MarenChangedPath",
-              "Actions": [
-                { "Key": "AdvancePressurePoint", "Value": "Thresker:InheritanceHinge:resolved:CorvinConfronts" },
-                { "Key": "RevealWitnessFact",    "Value": "Thresker:maren:senna_journal" },
-                { "Key": "AddMessage",           "Value": "You describe the merchant contact as a legitimate open partnership rather than a hidden arrangement." }
-              ]
+              "Text": "What if Corvin met your buyer and you kept the sales in the open?",
+              "Target": "MarenChangedPath"
+            },
+            {
+              "Text": "I need to think about it.",
+              "Target": "End"
             }
           ]
         },
         {
           "ID": "MarenChangedPath",
-          "Text": "She is quiet for a long time. Then: 'If Corvin agrees to speak with them directly. Openly. No more of this.' She gestures at the folded cloth — the evidence of the diversion. 'Then... yes.'",
+          "Text": "Maren turns the folded cloth over in her hands. 'If Corvin comes here to meet my buyer himself, then yes. We could keep the sales on the books.'",
           "Choices": [
             {
-              "Text": "I'll arrange it.",
+              "Text": "I'll take that to him.",
               "Target": "End"
             }
-          ]
+          ],
+          "Reveals": ["thresker.maren.open-trade"]
         },
         {
           "ID": "MarenCornered",
@@ -498,8 +848,7 @@
           "Choices": [
             {
               "Text": "This isn't over.",
-              "Target": "End",
-              "Actions": [{ "Key": "AdvancePressurePoint", "Value": "Thresker:InheritanceHinge:active" }]
+              "Target": "End"
             },
             {
               "Text": "Farewell.",
@@ -523,6 +872,27 @@
           ]
         },
         {
+          "ID": "MerchantReply",
+          "Text": "Maren rules a second line under her name in the tally book. 'There. A place for his mark.' Her thumb rests on the empty line. 'No more crates out the back door.'",
+          "Reveals": ["thresker.maren.accepted"],
+          "Choices": [
+            {
+              "Text": "I'll leave you to it.",
+              "Target": "End"
+            }
+          ]
+        },
+        {
+          "ID": "OpenBook",
+          "Text": "'Two names on every sale. And anyone in the house can ask to see the tally.' She turns the book so you can read it.",
+          "Choices": [
+            {
+              "Text": "That's a start.",
+              "Target": "End"
+            }
+          ]
+        },
+        {
           "ID": "End",
           "Text": "Maren returns to her work without looking up.",
           "Choices": []
@@ -535,23 +905,71 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Holt is stacking empty salt sacks near the storehouse wall. He notices you and straightens up quickly. 'Just doing inventory. Nothing interesting here.'",
+          "Text": "Holt rubs his thumb across a patch on a salt sack. He keeps glancing past you at the door. 'More inventory. What do you need?'",
           "Choices": [
             {
               "Text": "You seem nervous.",
-              "Target": "HoltNervous"
+              "Target": "HoltNervous",
+              "Predicates": [
+                { "Key": "IfNotListenerKnows", "Value": "thresker.holt.salt-sales:3" }
+              ]
             },
             {
               "Text": "What do you keep in the storehouse?",
-              "Target": "HoltDeflects"
+              "Target": "HoltDeflects",
+              "Predicates": [
+                { "Key": "IfNotListenerKnows", "Value": "thresker.holt.salt-sales:3" }
+              ]
             },
             {
               "Text": "I asked Corvin about the shortage. Even he seemed doubtful.",
               "Target": "HoltOpening",
               "Predicates": [
-                { "Key": "IfDramaActive",   "Value": "Thresker" },
+                { "Key": "IfDramaActive", "Value": "Thresker" },
                 { "Key": "IfPressurePointState", "Value": "Thresker:HoltSilenced:active" },
-                {"Key": "IfListenerKnows", "Value": "thresker.corvin.doubts:3"}
+                { "Key": "IfListenerKnows", "Value": "thresker.corvin.doubts:3" },
+                { "Key": "IfNotListenerKnows", "Value": "thresker.holt.salt-sales:3" }
+              ]
+            },
+            {
+              "Text": "You trusted me with the truth about the salt. How are you holding up?",
+              "Target": "HoltAfter",
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfListenerKnows", "Value": "thresker.holt.salt-sales:3" },
+                { "Key": "IfPressurePointState", "Value": "Thresker:HoltSilenced:active" }
+              ],
+              "Actions": [
+                { "Key": "AdvancePressurePoint", "Value": "Thresker:HoltSilenced:resolved:HoltConfides" }
+              ]
+            },
+            {
+              "Text": "How have you been since we spoke about the salt?",
+              "Target": "HoltAfter",
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfListenerKnows", "Value": "thresker.holt.salt-sales:3" },
+                { "Key": "IfPathTaken", "Value": "Thresker:HoltSilenced:HoltConfides" },
+                { "Key": "IfNotListenerKnows", "Value": "thresker.holt.satchel:3" }
+              ]
+            },
+            {
+              "Text": "What's stitched inside the satchel?",
+              "Target": "Satchel",
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfListenerKnows", "Value": "thresker.holt.salt-sales:3" },
+                { "Key": "IfListenerKnows", "Value": "thresker.holt.satchel:3" },
+                { "Key": "IfPathOpen", "Value": "Thresker:SennaLedger:LedgerRevealed" }
+              ]
+            },
+            {
+              "Text": "May I see Senna's account again?",
+              "Target": "SennaPage",
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfListenerKnows", "Value": "thresker.senna.account:3" },
+                { "Key": "IfPathTaken", "Value": "Thresker:SennaLedger:LedgerRevealed" }
               ]
             },
             {
@@ -562,7 +980,7 @@
         },
         {
           "ID": "HoltNervous",
-          "Text": "'I'm not nervous, I'm cold. It's cold out here.' He isn't cold. The day is mild. He keeps glancing toward the main house.",
+          "Text": "'I'm not nervous. I'm cold.' He folds one sack on top of another without taking his eyes off the door.",
           "Choices": [
             {
               "Text": "What are you watching for?",
@@ -618,12 +1036,17 @@
         },
         {
           "ID": "HoltOpening",
-          "Text": "'What do you mean it doesn't cost me anything? Someone always pays.' But he's stopped stacking the sacks.",
+          "Text": "'I have to come back to this storehouse tomorrow.' Holt keeps a hand on the stack of sacks. 'If I talk, who's going to pay for it?'",
           "Choices": [
             {
               "Text": "Corvin could hardly look at me when we talked about the salt. What is he missing?",
-              "Target": "HoltBreaks", "Predicates": [{"Key": "IfListenerKnows", "Value": "thresker.corvin.doubts:3"}],
-              "Actions": [{ "Key": "AddMessage", "Value": "Holt looks at the main house for a long moment." }]
+              "Target": "HoltBreaks",
+              "Predicates": [
+                { "Key": "IfListenerKnows", "Value": "thresker.corvin.doubts:3" }
+              ],
+              "Actions": [
+                { "Key": "AddMessage", "Value": "Holt looks at the main house for a long moment." }
+              ]
             },
             {
               "Text": "Maybe it's worth paying this time.",
@@ -640,21 +1063,68 @@
               "Text": "Thank you, Holt. That took courage.",
               "Target": "HoltAfter",
               "Actions": [
-                { "Key": "RevealWitnessFact",    "Value": "Thresker:corvin:salt_stores_intact" },
-                { "Key": "AdvancePressurePoint", "Value": "Thresker:HoltSilenced:resolved:HoltConfides" },
-                { "Key": "AddMessage",           "Value": "You now know the salt stores are intact." }
+                { "Key": "AdvancePressurePoint", "Value": "Thresker:HoltSilenced:resolved:HoltConfides" }
+              ],
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfPressurePointState", "Value": "Thresker:HoltSilenced:active" }
               ]
+            },
+            {
+              "Text": "I need some time to think about this.",
+              "Target": "End"
             }
           ]
         },
         {
           "ID": "HoltAfter",
-          "Text": "'Courage.' He almost laughs. 'Ask me again in a week whether it was worth it.' But his shoulders are less rigid. 'There's a key to Maren's workroom in the lining of the old traveling satchel on the peg inside. Senna's satchel. In case that's useful.'",
+          "Text": "'Ask me in a week whether it was worth it.' He shifts a traveling satchel off his knee. 'Used to be Senna's. I stitched that lining myself. Feel how stiff it is on this side?'",
           "Choices": [
             {
-              "Text": "It might be. Thank you.",
-              "Target": "End",
-              "Actions": [{ "Key": "RevealWitnessFact", "Value": "Thresker:corvin:maren_diverting" }]
+              "Text": "What's stitched inside the satchel?",
+              "Target": "Satchel",
+              "Predicates": [
+                { "Key": "IfDramaActive", "Value": "Thresker" },
+                { "Key": "IfListenerKnows", "Value": "thresker.holt.salt-sales:3" },
+                { "Key": "IfListenerKnows", "Value": "thresker.holt.satchel:3" },
+                { "Key": "IfPathOpen", "Value": "Thresker:SennaLedger:LedgerRevealed" }
+              ]
+            },
+            {
+              "Text": "Keep it safe, Holt.",
+              "Target": "End"
+            }
+          ],
+          "Reveals": ["thresker.holt.satchel"]
+        },
+        {
+          "ID": "Satchel",
+          "Text": "Holt works a thumbnail under a loose stitch. A narrow book slides out. 'Her private accounts. I can trust you to leave it here?'",
+          "Choices": [
+            {
+              "Text": "Read the entry marked with a double knot.",
+              "Target": "SennaPage",
+              "Predicates": [
+                { "Key": "IfPathOpen", "Value": "Thresker:SennaLedger:LedgerRevealed" }
+              ],
+              "Actions": [
+                { "Key": "AdvancePressurePoint", "Value": "Thresker:SennaLedger:resolved:LedgerRevealed" }
+              ]
+            },
+            {
+              "Text": "Put it back. It's hers.",
+              "Target": "End"
+            }
+          ]
+        },
+        {
+          "ID": "SennaPage",
+          "Text": "Senna wrote in a small, square hand. 'Set aside one length from every bolt for the learner. If the second turn slips, pick it out and try again.' Beside it a crooked knot is sewn into the paper.",
+          "Reveals": ["thresker.senna.account"],
+          "Choices": [
+            {
+              "Text": "Thank you. I'll leave the book with you.",
+              "Target": "End"
             }
           ]
         },

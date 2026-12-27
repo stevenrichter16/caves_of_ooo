@@ -183,6 +183,203 @@ namespace CavesOfOoo.Tests
             Assert.True(ConversationManager.VisibleChoices.Any(c => c.Target == "PressCorvin"));
         }
 
+        private static bool Offers(string target) => ConversationManager.VisibleChoices.Any(c => c.Target == target);
+
+        private static void HearHolt(GameSessionState state)
+        {
+            Talk(state, "holt", "HoltDeflects", "HoltEdge", "HoltOpening", "HoltBreaks", "HoltAfter");
+            ConversationManager.EndConversation();
+        }
+
+        [Test]
+        public void OnlyReportingTheSalesToCorvinGivesHimTheStory()
+        {
+            var s = Fresh("Thresker");
+            Talk(s, "corvin", "CraftDecline", "PressCorvin");
+            Assert.False(Offers("CorvinCracks"));
+            ConversationManager.EndConversation();
+            Talk(s, "holt", "HoltOpening", "HoltBreaks", "HoltAfter", "End");
+            Assert.False(HouseDramaRuntime.WitnessKnows("Thresker", "corvin", "salt_stores_intact"));
+            Assert.False(HouseDramaRuntime.WitnessKnows("Thresker", "corvin", "maren_diverting"));
+            Talk(s, "maren", "MarenConfronted", "MarenVulnerable", "MarenOffer", "MarenChangedPath");
+            Assert.AreEqual("active", HouseDramaRuntime.GetPressurePointState("Thresker", "InheritanceHinge"));
+            Assert.True(HouseConversationNotes.Read(s.Player).Any(x => x.Contains("Maren") && x.Contains("merchant")));
+            ConversationManager.EndConversation();
+            Talk(s, "corvin", "LedgerReveal", "ThreeSeasons");
+            StringAssert.Contains("Three seasons", ConversationManager.CurrentText);
+            Assert.False(Offers("OpenTerms"));
+            Assert.AreEqual("active", HouseDramaRuntime.GetPressurePointState("Thresker", "InheritanceHinge"));
+            Assert.True(ConversationManager.SelectChoice(ConversationManager.VisibleChoices.ToList()
+                .FindIndex(c => c.Target == "CorvinConfrontsResolved")));
+            Assert.True(HouseDramaRuntime.WitnessKnows("Thresker", "corvin", "salt_stores_intact"));
+            Assert.True(HouseDramaRuntime.WitnessKnows("Thresker", "corvin", "maren_diverting"));
+            Assert.AreEqual("CorvinConfronts", HouseDramaRuntime.GetPathTaken("Thresker", "InheritanceHinge"));
+            Assert.True(Offers("OpenTerms"));
+            ConversationManager.EndConversation();
+            Talk(s, "petra", "PetraLearns", "PetraAfter");
+            Assert.True(Offers("PetraTold"));
+            Assert.False(ConversationManager.VisibleChoices.Any(c => c.Text.Contains("needs to know")));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void AConditionalOfferCanTravelInEitherOrderWithoutNegotiatingTwice(bool marenFirst)
+        {
+            var s = Fresh("Thresker");
+            HearHolt(s);
+            void Terms()
+            {
+                Talk(s, "maren", "MarenConfronted", "MarenVulnerable", "MarenOffer", "MarenChangedPath", "End");
+                Talk(s, "maren");
+                Assert.False(Offers("MarenConfronted"));
+                Assert.False(Offers("MerchantReply"));
+                ConversationManager.EndConversation();
+            }
+            if (marenFirst) Terms();
+            Talk(s, "corvin", "CraftDecline", "PressCorvin", "CorvinCracks");
+            StringAssert.Contains("I don't", ConversationManager.CurrentText);
+            ConversationManager.EndConversation();
+            Talk(s, "corvin", "LedgerReveal", "ThreeSeasons", "CorvinConfrontsResolved", "End");
+            if (!marenFirst) Terms();
+            var saved = Write(s);
+            Bootstrap();
+            s = Read(saved);
+            Talk(s, "corvin");
+            Assert.False(Offers("LedgerReveal"));
+            Assert.False(Offers("CraftDecline"));
+            ConversationManager.EndConversation();
+            Talk(s, "corvin", "OpenTerms", "End");
+            Talk(s, "maren", "MerchantReply", "End");
+            Assert.AreEqual("CorvinConfronts", HouseDramaRuntime.GetPathTaken("Thresker", "InheritanceHinge"));
+            Talk(s, "maren");
+            Assert.False(Offers("MerchantReply"));
+            ConversationManager.EndConversation();
+            Talk(s, "corvin");
+            Assert.False(Offers("OpenTerms"));
+            Assert.True(HouseConversationNotes.Read(s.Player).Any(x => x.Contains("Maren") && x.Contains("agreed")));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void SennaLedgerAndTheFamilyLessonSurviveAColdContinueInEitherOrder(bool petraFirst)
+        {
+            var s = Fresh("Thresker");
+            Talk(s, "holt");
+            Assert.False(Offers("Satchel"));
+            ConversationManager.EndConversation();
+            HearHolt(s);
+            Talk(s, "holt", "Satchel");
+            Assert.AreEqual("active", HouseDramaRuntime.GetPressurePointState("Thresker", "SennaLedger"));
+            ConversationManager.EndConversation();
+            Talk(s, "petra", "PetraLearns", "PetraAfter");
+            Assert.False(Offers("PetraTold"));
+            Assert.False(Offers("SennaCount"));
+            ConversationManager.EndConversation();
+            void Ledger()
+            {
+                Talk(s, "holt", "Satchel", "SennaPage", "End");
+                Assert.AreEqual("LedgerRevealed", HouseDramaRuntime.GetPathTaken("Thresker", "SennaLedger"));
+                Assert.AreEqual(!petraFirst, HouseDramaRuntime.WitnessKnows("Thresker", "corvin", "salt_stores_intact"));
+                Assert.False(HouseDramaRuntime.WitnessKnows("Thresker", "petra", "senna_journal"));
+                Talk(s, "petra", "SennaCount", "End");
+                Assert.True(HouseDramaRuntime.WitnessKnows("Thresker", "petra", "senna_journal"));
+            }
+            if (petraFirst) Ledger();
+            Talk(s, "corvin");
+            Assert.False(Offers("HoldWarp"));
+            ConversationManager.EndConversation();
+            Talk(s, "corvin", "LedgerReveal", "ThreeSeasons", "CorvinConfrontsResolved", "End");
+            if (!petraFirst) Ledger();
+            Talk(s, "petra", "PetraTold", "End");
+            Talk(s, "corvin", "HoldWarp", "End");
+            Assert.AreEqual("active", HouseDramaRuntime.GetPressurePointState("Thresker", "CraftWound"));
+            var save = Write(s);
+            Bootstrap();
+            var resumed = Read(save);
+            Talk(resumed, "petra", "TeachingPact", "End");
+            Assert.AreEqual("TeachingPact", HouseDramaRuntime.GetPathTaken("Thresker", "CraftWound"));
+            Assert.AreEqual("Restored", HouseDramaRuntime.EvaluateEndState("Thresker"));
+            Assert.True(HouseConversationNotes.Read(resumed.Player).Any(x => x.Contains("Petra") && x.Contains("warp")));
+            Talk(resumed, "petra");
+            Assert.False(Offers("TeachingPact"));
+            Assert.False(Offers("PetraLearns"));
+            Assert.False(Offers("PetraWorry"));
+            Assert.False(Offers("SennaCount"));
+        }
+
+        [Test]
+        public void LeavingEarlyLetsThePlayerResumeWithoutKnowingTheNextStep()
+        {
+            var s = Fresh("Thresker");
+            KnowledgePart.Teach(s.Player, "thresker.holt.salt-sales", 2);
+            Talk(s, "maren");
+            Assert.False(Offers("MarenConfronted"));
+            Assert.IsEmpty(HouseConversationNotes.Read(s.Player));
+            ConversationManager.EndConversation();
+            Talk(s, "holt", "HoltDeflects", "HoltEdge", "HoltOpening", "HoltBreaks");
+            ConversationManager.EndConversation();
+            Talk(s, "holt");
+            Assert.False(Offers("Satchel"));
+            Assert.True(Offers("HoltAfter"));
+            ConversationManager.EndConversation();
+            Talk(s, "holt", "HoltAfter", "Satchel", "End");
+            Assert.False(HouseConversationNotes.Read(s.Player).Any(x => x.Contains("learner")));
+            Talk(s, "corvin", "LedgerReveal", "ThreeSeasons", "End");
+            Assert.False(HouseDramaRuntime.WitnessKnows("Thresker", "corvin", "maren_diverting"));
+            Talk(s, "petra", "PetraLearns", "PetraAfter");
+            Assert.False(Offers("PetraTold"));
+            ConversationManager.EndConversation();
+            Talk(s, "corvin", "LedgerReveal", "ThreeSeasons", "CorvinConfrontsResolved", "End");
+            Talk(s, "corvin", "PetraHope");
+            Assert.False(Offers("CraftDecline"));
+            ConversationManager.EndConversation();
+            Talk(s, "holt", "Satchel", "SennaPage", "End");
+            Talk(s, "petra", "SennaCount", "End");
+            Talk(s, "corvin", "HoldWarp", "End");
+            Talk(s, "petra");
+            Assert.False(Offers("PetraTold"));
+            Assert.True(Offers("TeachingPact"));
+        }
+
+        [Test]
+        public void TestimonyCannotReopenALostLedgerOrAnUnrelatedResolution()
+        {
+            var s = Fresh("Thresker");
+            HouseDramaRuntime.AdvancePressurePoint("Thresker", "SennaLedger", "failed", "LedgerBurned");
+            HouseDramaRuntime.AdvancePressurePoint("Thresker", "InheritanceHinge", "failed");
+            HearHolt(s);
+            Talk(s, "holt");
+            Assert.False(Offers("Satchel") || Offers("SennaPage"));
+            ConversationManager.EndConversation();
+            Talk(s, "corvin", "LedgerReveal", "ThreeSeasons");
+            Assert.False(Offers("CorvinConfrontsResolved"));
+            Assert.True(Offers("End"));
+            ConversationManager.EndConversation();
+            Talk(s, "maren", "MarenConfronted", "MarenVulnerable", "MarenCornered", "End");
+            Assert.AreEqual("failed", HouseDramaRuntime.GetPressurePointState("Thresker", "InheritanceHinge"));
+            Assert.AreEqual("LedgerBurned", HouseDramaRuntime.GetPathTaken("Thresker", "SennaLedger"));
+        }
+
+        [Test]
+        public void ThreskerLegacyWitnessesCannotTellPetraOrConcludeAnOfferForThePlayer()
+        {
+            var s = Fresh("Thresker");
+            HouseDramaRuntime.RevealWitnessFact("Thresker", "corvin", "salt_stores_intact");
+            HouseDramaRuntime.RevealWitnessFact("Thresker", "corvin", "maren_diverting");
+            HouseDramaRuntime.AdvancePressurePoint("Thresker", "InheritanceHinge", "resolved", "CorvinConfronts");
+            Assert.IsEmpty(HouseConversationNotes.Read(s.Player));
+            Talk(s, "petra");
+            Assert.False(Offers("PetraTold") || Offers("PetraLearns") || Offers("SennaCount"));
+            ConversationManager.EndConversation();
+            KnowledgePart.Teach(s.Player, "thresker.holt.salt-sales", 3);
+            Talk(s, "petra", "PetraLearns", "PetraAfter");
+            Assert.False(Offers("PetraTold"));
+            ConversationManager.EndConversation();
+            Talk(s, "corvin");
+            Assert.False(Offers("OpenTerms"));
+            Assert.True(Offers("LedgerReveal"));
+        }
+
         private static void Hear(GameSessionState state, int through = 3)
         {
             if (through == 0) return;

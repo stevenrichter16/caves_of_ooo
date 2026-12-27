@@ -144,7 +144,7 @@
           "UrgencyEffect": "Closes the Restored path; TransformedA becomes the best achievable",
           "UrgencyTiming": "medium",
           "TransitionRules": [
-            { "FromState": "active", "ToState": "resolved", "Condition": "InheritanceHinge resolved via any path" },
+            { "FromState": "active", "ToState": "resolved", "Condition": "Petra accepts Corvin's offer to hold the warp after they discuss Senna's records through the player" },
             { "FromState": "active", "ToState": "failed",   "Condition": "UrgencyTrigger fires before InheritanceHinge resolves" }
           ],
           "Paths": [
@@ -297,10 +297,10 @@
           ],
           "HiddenEvidence": {
             "Subtypes": ["Passive", "Gated"],
-            "CustodianId": "maren",
-            "GateCondition": "Locked in Maren's workroom; key held by Maren or obtainable from Holt",
+            "CustodianId": "holt",
+            "GateCondition": "After Holt confides, ask about the lining of Senna's traveling satchel.",
             "RevealMethods": [
-              { "Alignment": "Home",    "Method": "Ask Holt for the key after he confides" },
+              { "Alignment": "Home",    "Method": "Have Holt open the satchel and read the entry marked with a double knot" },
               { "Alignment": "CosmicA", "Method": "Find the ledger through the loose hearthstone Senna's journal describes" }
             ]
           },
@@ -359,8 +359,8 @@
           "Type": "TruthPropagation",
           "FromPointId": "SennaLedger",
           "FromCondition": "state:resolved",
-          "ToPointId": "InheritanceHinge",
-          "ToEffect": "reveal:corvin:salt_stores_intact",
+          "ToPointId": "HoltSilenced",
+          "ToEffect": "reveal:holt:senna_journal",
           "DerivedFromWitnessMap": true
         },
         {
