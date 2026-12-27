@@ -67,7 +67,8 @@ namespace CavesOfOoo.Rendering
                     slot == selectedSlot && ability?.IsUsable == true
                         ? AbilityDetailsBuilder.ConditionToClear(player, ability.SourcePowerClass) : null,
                     ability?.TargetingMode == AbilityTargetingMode.DirectionLine
-                        && ToolFieldGuide.IsConePower(ability.SourcePowerClass));
+                        && ToolFieldGuide.IsConePower(ability.SourcePowerClass),
+                    GrimoireInk.NeedFor(player, ability));
             }
 
             bool unbound = pendingAbility != null && pendingSlot < 0;
@@ -112,7 +113,7 @@ namespace CavesOfOoo.Rendering
                 left.Glyph == right.Glyph && left.CooldownRemaining == right.CooldownRemaining &&
                 left.Occupied == right.Occupied && left.Selected == right.Selected &&
                 left.Pending == right.Pending && left.Usable == right.Usable &&
-                left.ConditionToClear == right.ConditionToClear &&
+                left.ConditionToClear == right.ConditionToClear && left.InkNeed == right.InkNeed &&
                 left.Icon == right.Icon && left.TargetsCone == right.TargetsCone &&
                 left.TargetingMode == right.TargetingMode && left.Range == right.Range;
         }
@@ -136,6 +137,8 @@ namespace CavesOfOoo.Rendering
                 return "No ability assigned. Use Abilities to set a slot.";
 
             string prefix = "[" + slot.Hotkey + "] " + slot.DisplayName;
+            if (slot.LacksInk && slot.CooldownRemaining <= 0)
+                return prefix + " | " + GrimoireInk.Hint(slot.InkNeed);
             return prefix + " | " + HudHotbarPresentation.StateLabel(slot)
                 + " | " + (slot.ConditionToClear == null ? HudHotbarPresentation.TargetLabel(slot)
                     : AbilityDetailsBuilder.ClearHint(slot.ConditionToClear));

@@ -196,6 +196,64 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains(power.Description, text); StringAssert.Contains("Passive", text);
             StringAssert.DoesNotContain("Cooldown:", text); StringAssert.DoesNotContain("Range:", text);
         }
+        [Test]
+        public void RiteReadinessTracksTheFirstChargedBookAndIgnoresRentalInk()
+        {
+            var actor = AbilityClarityTestSupport.Actor();
+            RentalSystem.SetInk(actor, 50);
+            var rite = new Rites_ShatteredRime();
+            Assert.True(actor.GetPart<SkillsPart>().AddSkill(rite));
+            var buttons = actor.GetPart<ActivatedAbilitiesPart>();
+            buttons.AssignAbilityToSlot(rite.ActivatedAbilityID, 6);
+            var ability = buttons.GetAbility(rite.ActivatedAbilityID);
+            var pack = actor.GetPart<InventoryPart>();
+            string Manager() => AbilityManagerStateBuilder.BuildRowDescription(AbilityManagerStateBuilder.Build(actor).Rows.Single());
+            HotbarSnapshot Bar() => HotbarStateBuilder.Build(actor, 6, null);
+            GrimoireChargePart AddBook(string name, int amount)
+            {
+                var book = new Entity { ID = name };
+                var ink = new GrimoireChargePart { Charges = amount };
+                book.AddPart(ink);
+                pack.Objects.Add(book);
+                return ink;
+            }
+
+            var empty = Bar();
+            StringAssert.DoesNotContain("READY", empty.SummaryText);
+            StringAssert.Contains("grimoire", empty.SummaryText);
+            StringAssert.Contains("grimoire", Manager());
+            StringAssert.DoesNotContain("Ready:", AbilityClarityTestSupport.Ability(actor, ability.ID));
+            var dry = AddBook("dry", 0);
+            var depleted = Bar();
+            Assert.AreNotSame(empty, depleted);
+            StringAssert.Contains("Re-ink", depleted.SummaryText);
+            StringAssert.Contains("Re-ink", Manager());
+            Assert.AreSame(depleted, Bar());
+            var last = AddBook("another", 1);
+            var charged = Bar();
+            StringAssert.Contains("READY", charged.SummaryText);
+            StringAssert.Contains("cone 3", charged.SummaryText);
+            StringAssert.Contains("ready", Manager());
+            StringAssert.Contains("1 ink remaining", AbilityClarityTestSupport.Ability(actor, ability.ID));
+            Assert.AreSame(charged, Bar());
+            Assert.True(last.TrySpend());
+            StringAssert.Contains("Re-ink", Bar().SummaryText);
+            var other = HotbarStateBuilder.Build(actor, 1, null).Slots[6];
+            Assert.True(other.Occupied);
+            StringAssert.DoesNotContain("READY", HudHotbarPresentation.StateLabel(other));
+            ability.CooldownRemaining = 7;
+            StringAssert.Contains("CD7", Bar().SummaryText);
+            StringAssert.Contains("7T", Manager());
+            ability.CooldownRemaining = 0;
+            dry.Charges = 3;
+            StringAssert.Contains("READY", Bar().SummaryText);
+            Assert.AreEqual(3, dry.Charges);
+            pack.Objects.Clear();
+            StringAssert.Contains("grimoire", Bar().SummaryText);
+            StringAssert.Contains("Re-ink", depleted.SummaryText);
+            Assert.AreEqual(50, RentalSystem.GetInk(actor));
+        }
+
         [Test] public void OwnedAbilityDetailsReflectCurrentCooldownAndRetainFullDescription()
         {
             var actor = AbilityClarityTestSupport.Actor(); var rite = new Rites_HangingBolt();

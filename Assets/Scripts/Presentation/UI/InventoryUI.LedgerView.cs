@@ -172,7 +172,7 @@ namespace CavesOfOoo.Rendering
                 int hard = PlayerEntity?.GetPart<InventoryPart>()?.MaxWeight ?? -1;
                 string walk = _state.MaxCarryWeight < 0 ? "unlimited" : _state.MaxCarryWeight.ToString();
                 string summary = "Load " + _state.CarriedWeight + " lb   Pack limit " + (hard < 0 ? "unlimited" : hard.ToString())
-                    + "   Walk limit " + walk + "   Drams " + _state.Drams + "   Ink " + _state.Ink;
+                    + "   Walk limit " + walk + "   Drams " + _state.Drams + "   Rental ink " + _state.Ink;
                 LLabel(DensePack ? new Rect(230, 16, width - 254, 44) : new Rect(448, 28, 808, 24),
                     DensePack ? SkillScreenText.Fit(summary, (int)((width - 254) / 8), 2) : summary, LMuted, DensePack ? 16 : 18);
             }

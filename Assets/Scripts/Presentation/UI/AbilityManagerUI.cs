@@ -338,8 +338,8 @@ namespace CavesOfOoo.Rendering
                     DrawText(nameCol, rowY, display, nameColor);
 
                     // Cooldown / ready column.
-                    string cdLabel = row.IsUsable ? "ready" : (row.CooldownRemaining + "T");
-                    Color cdColor = row.IsUsable
+                    string cdLabel = !row.IsUsable ? row.CooldownRemaining + "T" : row.LacksInk ? "no ink" : "ready";
+                    Color cdColor = row.IsUsable && !row.LacksInk
                         ? QudColorParser.BrightGreen
                         : QudColorParser.DarkGray;
                     int cdCol = nameCol + maxNameLen + 1;
@@ -419,7 +419,7 @@ namespace CavesOfOoo.Rendering
                 _ledger.Frame(detail, LBorder, LPanel);
                 _ledger.Label(new Rect(detail.x + 12, detail.y + 3, detail.width - 24, 25),
                     selected.DisplayName, LGold, 18, bold: true);
-                string description = _ledgerGamepad && selected.SlotIndex < 0 && selected.IsUsable
+                string description = _ledgerGamepad && selected.SlotIndex < 0 && selected.IsUsable && !selected.LacksInk
                     ? "Unbound. Press Y to assign a slot."
                     : AbilityManagerStateBuilder.BuildRowDescription(selected);
                 _ledger.Label(new Rect(detail.x + 12, detail.y + 27, detail.width - 24, 24),
@@ -459,9 +459,10 @@ namespace CavesOfOoo.Rendering
             _ledger.Label(new Rect(91, bounds.y, 376, bounds.height), ability.DisplayName, LInk, 19);
             _ledger.Label(new Rect(475, bounds.y, 173, bounds.height), ability.SourceClass, LMuted, 16);
             string units = ability.CooldownRemaining == 1 ? "turn" : "turns";
-            string readiness = ability.IsUsable ? "Ready" : $"{ability.CooldownRemaining} {units}";
+            string readiness = !ability.IsUsable ? $"{ability.CooldownRemaining} {units}"
+                : ability.InkNeed == GrimoireNeed.DryBook ? "Dry grimoire" : ability.LacksInk ? "Needs book ink" : "Ready";
             _ledger.Label(new Rect(655, bounds.y, 147, bounds.height), readiness,
-                ability.IsUsable ? LGreen : LGold, 16, TextAnchor.MiddleRight);
+                ability.IsUsable && !ability.LacksInk ? LGreen : LGold, 16, TextAnchor.MiddleRight);
         }
 
         private void DrawLedgerButton(Rect bounds, string label, bool enabled, bool primary = false)

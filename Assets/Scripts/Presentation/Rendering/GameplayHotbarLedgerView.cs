@@ -168,7 +168,7 @@ namespace CavesOfOoo.Rendering
         private static void DrawCard(SlotView card, HotbarSlotSnapshot slot, int index, bool aiming)
         {
             bool focused = aiming ? slot.Pending : slot.Selected;
-            Color stateColor = slot.Pending ? LGold : slot.CooldownRemaining > 0 ? LRed : LMuted;
+            Color stateColor = slot.CooldownRemaining > 0 || slot.LacksInk ? LRed : slot.Pending ? LGold : LMuted;
             card.Frame.color = focused ? LGold : LBorder;
             card.Fill.color = focused ? LSelected : slot.Occupied ? LPanel : LBackground;
             card.Rail.gameObject.SetActive(focused);
@@ -193,6 +193,8 @@ namespace CavesOfOoo.Rendering
 
         private static string CardState(HotbarSlotSnapshot slot)
         {
+            if (slot.CooldownRemaining <= 0 && slot.LacksInk)
+                return slot.InkNeed == Core.GrimoireNeed.DryBook ? "Dry book" : "No ink";
             if (slot.Pending) return "Aiming";
             if (slot.CooldownRemaining <= 0) return "Ready";
             return slot.CooldownRemaining > 999 ? "CD 999+" : $"CD {slot.CooldownRemaining}";

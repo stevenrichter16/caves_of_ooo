@@ -121,7 +121,8 @@ namespace CavesOfOoo.Rendering
             var text = new StringBuilder(details ?? ability.DisplayName);
             if (details == null)
                 AppendActivation(text, actor, null, new ActivatedAbilitySpec { TargetingMode = ability.TargetingMode, Range = ability.Range, Cooldown = ability.MaxCooldown });
-            text.Append("\n\nReady: ").Append(ability.CooldownRemaining > 0 ? ability.CooldownRemaining + " remaining on cooldown." : "off cooldown.");
+            text.Append(ability.CooldownRemaining > 0
+                ? "\n\n" + ability.CooldownRemaining + " remaining on cooldown." : "\n\nOff cooldown.");
             int slot = actor.GetPart<ActivatedAbilitiesPart>().GetSlotForAbility(abilityId);
             text.Append("\nShortcut: ").Append(slot < 0 ? "unbound; Enter in the ability manager still activates." : AbilityManagerStateBuilder.SlotToHotkey(slot).ToString());
             AppendLiveBuffs(text, actor);
@@ -159,8 +160,9 @@ namespace CavesOfOoo.Rendering
                 text.Append(rite.Shape == ConsumingRiteSkillBase.RiteShape.Self
                     ? "\nCollateral: this rite targets you."
                     : "\nCollateral: creatures in its shape include companions and neutral creatures.");
-                var ink = GrimoireInk.FindInked(actor);
-                text.Append(ink == null ? "\nNo ink available in your pack." : "\nNext carried book: " + ink.Charges + " ink remaining.");
+                var ink = GrimoireInk.FindInked(actor, out var need);
+                text.Append(ink == null ? "\nNo ink for this rite. " + GrimoireInk.Hint(need)
+                    : "\nNext carried book: " + ink.Charges + " ink remaining.");
             }
             else text.Append(spec.TargetingMode == AbilityTargetingMode.SelfCentered ? "centered on you; area and effects as described above."
                 : spec.TargetingMode == AbilityTargetingMode.CursorCell ? "cursor-selected tile within range; confirm to act."

@@ -163,11 +163,17 @@ namespace CavesOfOoo.Skills
 
             // Ink is checked AFTER targets: a rite that can do nothing
             // must never take a charge for it.
-            var grimoire = GrimoireInk.FindInked(caster);
+            var grimoire = GrimoireInk.FindInked(caster, out var need);
             if (grimoire == null)
             {
                 Reject(caster, "no_ink");
-                MessageLog.Add("The pages are dry — no ink to spend.");
+                if (caster.HasTag("Player"))
+                {
+                    string guide = GrimoireInk.Hint(need);
+                    MessageLog.Add((need == GrimoireNeed.DryBook ? "The pages are dry. " : "No ink for this rite. ") + guide);
+                    CombatHistory.Add(CombatChange.Block, guide);
+                }
+                else MessageLog.Add("The pages are dry — no ink to spend.");
                 return false;
             }
             grimoire.TrySpend();

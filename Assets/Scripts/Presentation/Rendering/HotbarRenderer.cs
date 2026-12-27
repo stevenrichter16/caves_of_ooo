@@ -238,7 +238,8 @@ namespace CavesOfOoo.Rendering
             DrawCardBackground(slot);
             DrawChar(x + 1, 4, slot.Hotkey, slot.Selected ? QudColorParser.BrightYellow : QudColorParser.Gray);
             DrawText(x + 2, 4, HudHotbarPresentation.StateLabel(slot),
-                slot.Pending ? QudColorParser.BrightCyan : slot.CooldownRemaining > 0 ? QudColorParser.BrightRed : QudColorParser.Gray, width - 2);
+                slot.LacksInk || slot.CooldownRemaining > 0 ? QudColorParser.BrightRed
+                    : slot.Pending ? QudColorParser.BrightCyan : QudColorParser.Gray, width - 2);
             if (slot.Selected || slot.Pending) DrawChar(x + 1, 3, slot.Pending ? '^' : '*', edge);
             if (!slot.Occupied) { DrawCentered(x, 1, "empty", EmptyColor); return; }
 

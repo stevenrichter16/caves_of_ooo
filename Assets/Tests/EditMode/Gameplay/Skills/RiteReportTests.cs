@@ -86,6 +86,43 @@ namespace CavesOfOoo.Tests
 
         private static string Log() => string.Join("\n", MessageLog.GetMessages());
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void PlayerCanTellAMissingBookFromDryPagesWithoutPayingForEither(bool hasBook)
+        {
+            var caster = Caster<Rites_ShatteredRime>(out var ink);
+            ink.Charges = 0;
+            if (!hasBook) caster.GetPart<InventoryPart>().RemoveObject(ink.ParentEntity);
+            RentalSystem.SetInk(caster, 50);
+            var victim = Body("snake", 6, 5);
+            victim.ApplyEffect(new WetEffect(0.8f), caster, zone);
+            MessageLog.Clear();
+
+            Assert.False(Cast(caster, "CommandShatteredRime"));
+            string hint = hasBook ? "Re-ink a grimoire" : "Carry a charged grimoire";
+            StringAssert.Contains(hint, Log());
+            Assert.AreEqual(1, CombatHistory.Count);
+            var entry = CombatHistory.At(0);
+            Assert.True(entry.Facts.Any(f => f.Kind == CombatChange.Block && f.Text.Contains(hint)));
+            Assert.False(entry.Facts.Any(f => f.Kind == CombatChange.Damage || f.Kind == CombatChange.Cost));
+            Assert.True(victim.HasEffect<WetEffect>());
+            Assert.AreEqual(200, victim.GetStatValue("Hitpoints"));
+            Assert.Zero(caster.GetPart<ActivatedAbilitiesPart>().AbilityList.Single().CooldownRemaining);
+            Assert.AreEqual(50, RentalSystem.GetInk(caster));
+        }
+
+        [Test]
+        public void WithoutATargetThePlayerStillGetsTheTargetRefusalFirst()
+        {
+            var caster = Caster<Rites_ShatteredRime>(out var ink);
+            ink.Charges = 0;
+            MessageLog.Clear();
+            Assert.False(Cast(caster, "CommandShatteredRime"));
+            StringAssert.Contains("no target", Log());
+            StringAssert.DoesNotContain("Re-ink", Log());
+            Assert.Zero(CombatHistory.Count);
+        }
+
         [Test]
         public void ARiteNamesTheConditionsItSpent()
         {

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CavesOfOoo.Core;
 
 namespace CavesOfOoo.Rendering
 {
@@ -73,10 +74,13 @@ namespace CavesOfOoo.Rendering
         /// <summary>True when <see cref="CooldownRemaining"/> &lt;= 0.</summary>
         public readonly bool IsUsable;
         public readonly string ReadyHint;
+        public readonly GrimoireNeed InkNeed;
+        public bool LacksInk => InkNeed != GrimoireNeed.None;
 
         public AbilityManagerRow(System.Guid abilityID, string displayName,
             string sourceClass, char hotkey, int slotIndex,
-            int cooldownRemaining, int maxCooldown, bool isUsable, string readyHint = null)
+            int cooldownRemaining, int maxCooldown, bool isUsable, string readyHint = null,
+            GrimoireNeed inkNeed = GrimoireNeed.None)
         {
             AbilityID = abilityID;
             DisplayName = displayName ?? "";
@@ -87,6 +91,7 @@ namespace CavesOfOoo.Rendering
             MaxCooldown = maxCooldown;
             IsUsable = isUsable;
             ReadyHint = readyHint;
+            InkNeed = inkNeed;
         }
     }
 }

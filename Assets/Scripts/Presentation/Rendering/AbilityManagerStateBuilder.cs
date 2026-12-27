@@ -66,7 +66,8 @@ namespace CavesOfOoo.Rendering
                     cooldownRemaining: ability.CooldownRemaining,
                     maxCooldown: ability.MaxCooldown,
                     isUsable: ability.IsUsable,
-                    readyHint: condition == null ? null : AbilityDetailsBuilder.ClearHint(condition)));
+                    readyHint: condition == null ? null : AbilityDetailsBuilder.ClearHint(condition),
+                    inkNeed: GrimoireInk.NeedFor(actor, ability)));
             }
 
             // Stable sort: by SourceClass first, then DisplayName.
@@ -132,6 +133,7 @@ namespace CavesOfOoo.Rendering
         /// </summary>
         public static string BuildRowDescription(AbilityManagerRow row)
         {
+            if (row.IsUsable && row.LacksInk) return GrimoireInk.Hint(row.InkNeed);
             if (row.IsUsable && row.ReadyHint != null) return row.ReadyHint;
             bool bound = row.SlotIndex >= 0;
             if (bound && row.IsUsable)

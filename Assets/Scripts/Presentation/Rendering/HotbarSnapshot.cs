@@ -54,7 +54,8 @@ namespace CavesOfOoo.Rendering
             AbilityTargetingMode targetingMode = AbilityTargetingMode.AdjacentCell,
             int range = 1,
             string conditionToClear = null,
-            bool targetsCone = false)
+            bool targetsCone = false,
+            GrimoireNeed inkNeed = GrimoireNeed.None)
         {
             SlotIndex = slotIndex;
             Hotkey = hotkey;
@@ -73,6 +74,7 @@ namespace CavesOfOoo.Rendering
             Range = range;
             ConditionToClear = conditionToClear;
             TargetsCone = targetsCone;
+            InkNeed = inkNeed;
         }
 
         public int SlotIndex { get; }
@@ -92,5 +94,7 @@ namespace CavesOfOoo.Rendering
         public int Range { get; }
         public string ConditionToClear { get; }
         public bool TargetsCone { get; }
+        public GrimoireNeed InkNeed { get; }
+        public bool LacksInk => InkNeed != GrimoireNeed.None;
     }
 }

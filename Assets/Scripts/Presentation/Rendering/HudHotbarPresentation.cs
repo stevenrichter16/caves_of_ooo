@@ -60,6 +60,8 @@ namespace CavesOfOoo.Rendering
         public static string StateLabel(HotbarSlotSnapshot slot)
         {
             if (!slot.Occupied) return "EMPTY";
+            if (slot.CooldownRemaining <= 0 && slot.LacksInk)
+                return slot.InkNeed == GrimoireNeed.DryBook ? "DRY" : "NO INK";
             if (slot.Pending) return "AIM";
             if (slot.CooldownRemaining <= 0) return "READY";
             return slot.CooldownRemaining > 999 ? "CD999+" : "CD" + slot.CooldownRemaining;
