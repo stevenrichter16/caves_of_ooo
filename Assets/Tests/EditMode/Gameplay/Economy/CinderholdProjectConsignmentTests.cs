@@ -40,6 +40,43 @@ namespace CavesOfOoo.Tests
             Assert.False(stock.BonusApplied); CollectionAssert.AreEqual(old, stock.Specials); StringAssert.Contains("next", MerchantStockService.ProjectBenefit(s));
             Assert.True(MerchantStockService.Reconcile(s, Zone, NextSpecial)); Assert.True(stock.BonusApplied); Assert.AreEqual(3, stock.Specials.Count); Assert.NotNull(Rod(s));
         }
+        [TestCase(false, false)]
+        [TestCase(true, false)]
+        [TestCase(false, true)]
+        [TestCase(true, true)]
+        public void ArrivalKeepsTheWorkshopInputAndTheMineSupplyIndependent(bool deliverMoss, bool repairPump)
+        {
+            var smith = Smith();
+            var rack = Start(smith);
+            var pack = smith.GetPart<InventoryPart>();
+            var ordinary = Factory.CreateEntity("LongSword");
+            Assert.True(pack.AddRetrievedObject(ordinary));
+            if (repairPump) Stable();
+            if (deliverMoss)
+            {
+                var moss = Carry("FireMoss");
+                moss.GetPart<StackerPart>().StackCount = 3;
+                Assert.True(TradeSystem.SellToTrader(Actor, smith, moss));
+            }
+
+            EconomyUpkeep.OnZoneEntered(Actor, Zone, NextSpecial);
+            int generation = rack.Generation;
+            EconomyUpkeep.OnZoneEntered(Actor, Zone, NextSpecial);
+            Assert.AreEqual(generation, rack.Generation);
+            Assert.AreEqual(NextSpecial, rack.LastSpecialTick);
+            Assert.AreEqual(deliverMoss ? 2 : 0, WorkshopQuenchStock.Held(smith));
+            Assert.AreEqual(repairPump ? 1 : 0, rack.Specials.Count(i => i.BlueprintName == "SoundingRod"));
+            Assert.AreEqual(deliverMoss ? 1 : 0, rack.Specials.Count(i => i.HasPart<WeaponTemperPart>()));
+            Assert.Contains(ordinary, pack.Objects);
+            Assert.False(ordinary.HasPart<WeaponTemperPart>());
+            string Detail(Entity item) => CavesOfOoo.Rendering.InventoryDecisionDetails.Trade(Actor, smith, item, true);
+            Assert.That(Detail(ordinary), Does.Not.Contain("Quenched with"));
+            if (deliverMoss)
+                Assert.That(Detail(rack.Specials.Single(i => i.HasPart<WeaponTemperPart>())), Does.Contain("Quenched with fire-moss"));
+            if (repairPump)
+                Assert.That(Detail(Rod(smith)), Does.Contain("Extra stock from mine repairs"));
+        }
+
         [Test] public void SealingTheSeepIsAnEqualLastingAlternative()
         { Local().SetCondition(Sealed, true); var s = Smith(); var stock = Start(s); Assert.True(stock.BonusApplied); Assert.AreEqual(3, stock.Specials.Count); Assert.NotNull(Rod(s)); }
         [Test] public void BothQualifyingPathsStillGiveOnlyOneExtraRod()

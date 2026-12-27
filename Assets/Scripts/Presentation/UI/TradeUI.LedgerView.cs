@@ -304,7 +304,10 @@ namespace CavesOfOoo.Rendering
             }
             if (row.Item != null)
             {
-                TradeText(new Rect(38, 653, 805, 29), row.Name, LInk, 21, FontStyle.Bold);
+                string title = row.Name;
+                if (_panel == 0 && row.Special && MerchantStockService.WorkshopNote(_trader, row.Item) is string note)
+                    title += "   ·   " + note;
+                TradeText(new Rect(38, 653, 805, 29), title, LInk, 21, FontStyle.Bold);
                 if (CanOrderParts) TradeButton(OrderPartsButton, "Order parts   [P / X]", true);
                 else if (_deal != null && !_deal.IsEmpty) TradeButton(OrderPartsButton, "Offer   [O / X]", false);
                 TradeButton(TradeExamineButton, NativeGamepadInput.ShowHints ? "Examine   [LT+RT]" : "Examine   [F1]", false);

@@ -226,6 +226,38 @@ namespace CavesOfOoo.Tests
             Assert.False(stock.Specials.Any(item => item.HasPart<EnhancementChoirIron>()));
         }
 
+        [TestCase("FireMoss", "fire-moss", "FrostLichen")]
+        [TestCase("FrostLichen", "frost lichen", "SparkRoot")]
+        [TestCase("SparkRoot", "spark-root", "FireMoss")]
+        public void OnlyAnUnchangedShopSpecialNamesItsOwnQuench(string material, string label, string next)
+        {
+            var smith = Smith();
+            var rack = Start(smith);
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry(material)));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, 10 + WorldClock.DayLengthTicks));
+            var blade = Tempered(rack);
+            Assert.NotNull(blade);
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry(next)));
+            string Preview() => CavesOfOoo.Rendering.InventoryDecisionDetails.Trade(Actor, smith, blade, true, markedCount: 1);
+            Assert.That(Preview(), Does.Contain("Quenched with " + label).And.Not.Contain(WorkshopQuenchStock.Find(next).Name));
+
+            int slot = rack.Specials.IndexOf(blade);
+            string key = rack.SpecialKeys[slot];
+            rack.SpecialKeys[slot] = null;
+            Assert.That(Preview(), Does.Not.Contain("Quenched with"));
+            rack.SpecialKeys[slot] = key;
+            var melee = blade.GetPart<MeleeWeaponPart>();
+            string effects = melee.OnHitEffectsRaw;
+            melee.OnHitEffectsRaw = "";
+            Assert.That(Preview(), Does.Not.Contain("Quenched with"));
+            melee.OnHitEffectsRaw = effects;
+            Assert.That(Preview(), Does.Contain("Quenched with " + label));
+            Assert.True(TradeSystem.BuyFromTrader(Actor, smith, blade));
+            Assert.That(CavesOfOoo.Rendering.InventoryDecisionDetails.Trade(Actor, smith, blade, false), Does.Not.Contain("Quenched with"));
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, blade));
+            Assert.That(Preview(), Does.Not.Contain("Quenched with"));
+        }
+
         [Test]
         public void ShelvedQuenchGoesBeforeOreAndBothProduceOnlyTheirOwnEffect()
         {

@@ -196,6 +196,29 @@ namespace CavesOfOoo.Core
                 && state.Specials.Contains(item) && merchant.GetPart<InventoryPart>()?.Objects.Contains(item) == true
                 && item.GetPart<PhysicsPart>()?.InInventory == merchant;
         }
+
+        // A special can outlive its trip to the shop. Only describe an intact
+        // member of this lot. Today's stock for the next blade can be different,
+        // and the finished item has no record of who supplied the ingredients.
+        internal static string WorkshopNote(Entity merchant, Entity item)
+        {
+            if (item?.BlueprintName is not ("LongSword" or "SoundingRod") || !IsSpecial(merchant, item)) return null;
+            var profile = ProfileFor(merchant);
+            var rack = merchant.GetPart<MerchantStockPart>();
+            if (!HasWeaponWorkshop(profile) || !ValidState(rack, merchant, profile)) return null;
+            var key = rack.SpecialKeys[rack.Specials.IndexOf(item)];
+            if (string.IsNullOrEmpty(key) || Key(merchant, item) != key) return null;
+            if (item.BlueprintName == "SoundingRod")
+                return profile == CinderholdSmith && rack.BonusApplied ? "Extra stock from mine repairs" : null;
+
+            if (item.GetPart<WeaponTemperPart>() is not { TemperCount: 1, AppliedSpecsRaw: { Length: > 0 } spec }
+                || spec.Contains(';') || item.GetPart<MeleeWeaponPart>()?.OnHitEffectsRaw != spec) return null;
+            foreach (var ingredient in WorkshopQuenchStock.Supported)
+                if (spec.StartsWith(ingredient.Effect + ",", StringComparison.Ordinal))
+                    return "Quenched with " + ingredient.Name;
+            return null;
+        }
+
         internal static bool ProtectsMerge(Entity owner, Entity first, Entity second) =>
             IsSpecial(owner, first) || IsSpecial(owner, second)
             || EarnedStockPart.Committed(owner, first) || EarnedStockPart.Committed(owner, second);

@@ -218,6 +218,8 @@ namespace CavesOfOoo.Rendering
             string description = item.GetPart<ShelterPlanPart>() is { } plan
                 ? item.GetDisplayName() + "\nPlan only. Read it in your pack for the " + plan.Dimensions + " layouts.\n\n" + plan.PackingList(actor)
                 : BaseItem(item);
+            if (buying && MerchantStockService.WorkshopNote(trader, item) is string note)
+                description = note + ".\n" + description;
             if (TradeLoanTerms(item) is string loan) return description + "\n\n" + Weight(item) + "\n" + loan;
             double perf = TradeSystem.GetTradePerformance(actor);
             if (markedCount.HasValue)

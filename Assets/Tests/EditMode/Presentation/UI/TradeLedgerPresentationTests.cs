@@ -84,6 +84,40 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void SelectingTheFinishedBladeShowsItsQuenchBesideItsNameInShopAndDeal()
+        {
+            var oldStock = TraderRestockSystem.Factory;
+            var oldTrader = TraderPart.Factory;
+            try
+            {
+                TraderRestockSystem.Factory = Factory;
+                TraderPart.Factory = null;
+                Zone.ZoneID = "Overworld.6.6.0";
+                var smith = Place("Weaponsmith", 10, 11);
+                smith.GetPart<InventoryPart>().MaxWeight = 1000;
+                Assert.True(smith.GetPart<InventoryPart>().AddObject(Factory.CreateEntity("FireMoss")));
+                Assert.True(MerchantStockService.Reconcile(smith, Zone, 10));
+                var blade = smith.GetPart<MerchantStockPart>().Specials.Single(i => i.HasPart<WeaponTemperPart>());
+                trade.Open(smith);
+                int index = TradeSystem.GetTraderStock(smith).ToList().IndexOf(blade);
+                Assert.GreaterOrEqual(index, 0);
+                typeof(TradeUI).GetMethod("SetCursor", Private).Invoke(trade, new object[] { index });
+                typeof(TradeUI).GetMethod("Render", Private).Invoke(trade, null);
+                string cue = "Quenched with fire-moss";
+                Assert.That(TradeLedgerTestReader.VisibleText(trade), Does.Contain(cue));
+                Assert.True(trade.DealKey(KeyCode.D));
+                Assert.That(TradeLedgerTestReader.VisibleText(trade), Does.Contain(cue));
+                Assert.True(trade.Deal.IsEmpty);
+                Assert.AreSame(smith, blade.GetPart<PhysicsPart>().InInventory);
+            }
+            finally
+            {
+                TraderRestockSystem.Factory = oldStock;
+                TraderPart.Factory = oldTrader;
+            }
+        }
+
+        [Test]
         public void ShelfNamesStackTotalsAndOffersQuantityOnlyWherePossible()
         {
             var stack = Stock("BogSap", "bog sap", 3);
