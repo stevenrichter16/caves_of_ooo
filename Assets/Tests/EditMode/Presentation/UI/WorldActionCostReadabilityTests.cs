@@ -14,7 +14,7 @@ namespace CavesOfOoo.Tests
     public sealed class WorldActionCostReadabilityTests : ShortcutFixture
     {
         const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
-        const string Meal = "prepare field meal (2 grain, 1 claspbean, 2 drams)";
+        const string Meal = "prepare field meal (2 raw emberwheat, 1 claspbean pulp, 2 drams)";
         static int Width(WorldActionMenuUI ui) => (int)(typeof(WorldActionMenuUI)
             .GetField("_popupW", Private)?.GetValue(ui) ?? 48); // RED observes old pixels, not missing API.
         static Vector3Int Cell(WorldActionMenuUI ui, int x, int y) => new Vector3Int(

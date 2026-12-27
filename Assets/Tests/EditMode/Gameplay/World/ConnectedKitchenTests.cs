@@ -104,6 +104,35 @@ namespace CavesOfOoo.Tests
 
     public sealed class ConnectedKitchenTests
     {
+        [TestCase(0, 2, 4, "2 raw emberwheat", "Harvest")]
+        [TestCase(1, 1, 0, "1 raw emberwheat", "pulp")]
+        [TestCase(1, 0, 0, "1 raw emberwheat and 1 claspbean pulp", "Toasted")]
+        [TestCase(2, 0, 4, "1 claspbean pulp", "emberwheat")]
+        public void PanShowsOnlyTheShortfallAndNeverCountsToast(int grain, int pulp, int toasted,
+            string need, string irrelevant)
+        {
+            using var f = new ConnectedKitchenFixture();
+            void SetStock(string bp, int units)
+            {
+                var stack = f.Pack.Objects.Single(o => o.BlueprintName == bp);
+                if (units == 0) Assert.True(f.Pack.RemoveObject(stack));
+                else stack.GetPart<StackerPart>().StackCount = units;
+            }
+            SetStock("Emberwheat", grain);
+            SetStock("ClaspbeanPulp", pulp);
+            if (toasted > 0) f.Give("ToastedEmberwheat", toasted);
+            var row = InventorySystem.GetActions(f.Player, f.Pan).Single(a => a.Name == "KitchenBatch");
+            Assert.That(row.IsDisabled);
+            Assert.That(row.DisabledReason, Does.Contain(need).And.Not.Contain(irrelevant));
+            if (toasted > 0 && grain < 2) StringAssert.Contains("Toasted", row.DisabledReason);
+            if (pulp == 0) StringAssert.Contains("Harvest", row.DisabledReason);
+            Assert.That(row.Display, Does.Contain("2 raw emberwheat").And.Contain("1 claspbean pulp").And.Contain("2 drams"));
+            Assert.False(f.Start());
+            Assert.AreEqual((grain, pulp, toasted), (f.Units("Emberwheat"), f.Units("ClaspbeanPulp"), f.Units("ToastedEmberwheat")));
+            Assert.AreEqual(10, TradeSystem.GetDrams(f.Player));
+            Assert.IsEmpty(f.Stored.Contents);
+        }
+
         [Test] public void PaidWorkKeepsPhysicalInputsUntilDueThenMakesOneRealMeal()
         {
             using (var f = new ConnectedKitchenFixture())

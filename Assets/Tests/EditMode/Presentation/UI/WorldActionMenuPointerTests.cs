@@ -15,7 +15,7 @@ namespace CavesOfOoo.Tests
     // grid/camera. This is not an OS click or a packaged-player acceptance claim.
     public sealed class WorldActionMenuPointerTests : ShortcutFixture
     {
-        const string Meal = "prepare field meal (2 grain, 1 claspbean, 2 drams)";
+        const string Meal = "prepare field meal (2 raw emberwheat, 1 claspbean pulp, 2 drams)";
         Mouse mouse;
         WorldActionMenuUI menu;
         RenderTexture display;
@@ -222,7 +222,8 @@ namespace CavesOfOoo.Tests
         {
             Open(width, height, wide);
             // The long label's final ')' lies beyond the old fixed-width menu.
-            Vector2 point = Point(wide ? 54 : 5, 3, true);
+            if (wide) Assert.AreEqual(Meal.Length + 7, Get(menu, "_popupW"));
+            Vector2 point = Point(wide ? 5 + Meal.Length - 1 : 5, 3, true);
             Frame(point); Frame(point, left: true); AssertSelected(0);
         }
 
@@ -242,7 +243,7 @@ namespace CavesOfOoo.Tests
             Open();
             Vector2 point = location == "outside"
                 ? new Vector2(menu.PopupCamera.pixelRect.xMax + 8, menu.PopupCamera.pixelRect.center.y)
-                : Point(location == "border" ? 56 : 5,
+                : Point(location == "border" ? (int)Get(menu, "_popupW") - 1 : 5,
                     location == "border" ? 3 : (int)Get(menu, "_popupH") - 1);
             Frame(point); Frame(point, left: true);
             Assert.True(menu.SelectionCancelled); Assert.False(menu.SelectionMade); Assert.IsNull(menu.SelectedAction);

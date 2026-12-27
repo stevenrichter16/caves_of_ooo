@@ -284,22 +284,33 @@ namespace CavesOfOoo.Core
             && item.GetPart<PhysicsPart>().InInventory == actor && pack.CanConsumeOne(item)
             && !pack.EquippedItems.ContainsValue(item) && pack.FindEquippedBodyPart(item) == null
             && pack.Objects.Count(e => e == item || e?.ID == item.ID) == 1;
-        static List<(Entity item, int count)> SelectInputs(Entity actor)
+        static List<(Entity item, int count)> SelectInputs(Entity actor, out string shortage)
         {
+            shortage = null;
             var pack = actor?.GetPart<InventoryPart>(); if (pack == null) return null;
             var selected = new List<(Entity, int)>();
-            foreach (var recipe in new[] { ("Emberwheat", 2), ("ClaspbeanPulp", 1) })
+            int Select(string blueprint, int remaining)
             {
-                int remaining = recipe.Item2;
                 foreach (var item in pack.Objects)
                 {
-                    if (item?.BlueprintName != recipe.Item1 || !Carried(item, actor, pack)) continue;
+                    if (item?.BlueprintName != blueprint || !Carried(item, actor, pack)) continue;
                     int quantity = Math.Min(remaining, Count(item)); selected.Add((item, quantity)); remaining -= quantity;
                     if (remaining == 0) break;
                 }
-                if (remaining != 0) return null;
+                return remaining;
             }
-            return selected;
+
+            // Explain the shortfall using the same usable stacks and order as payment.
+            int grain = Select("Emberwheat", 2);
+            int pulp = Select("ClaspbeanPulp", 1);
+            if (grain == 0 && pulp == 0) return selected;
+            string missing = grain > 0 ? $"{grain} raw emberwheat" : "";
+            if (pulp > 0) missing += (grain > 0 ? " and " : "") + "1 claspbean pulp";
+            shortage = "You still need " + missing + ".";
+            if (grain > 0 && pack.Objects.Any(i => i?.BlueprintName == "ToastedEmberwheat"))
+                shortage += " Toasted grain won't work.";
+            if (pulp > 0) shortage += " Harvest ripe claspbean for pulp.";
+            return null;
         }
         internal static bool AtCounter(Zone zone, Entity worker, Entity pan) => SpatialQuery.Distance(zone, worker, pan) <= 2;
         static bool PickupCanReceive(ContainerPart pickup) => pickup?.Contents?.Count == 0 && pickup.MaxItems != 0 && !pickup.IsLocked;
@@ -321,9 +332,9 @@ namespace CavesOfOoo.Core
                 refusal = $"The cook charges {Fee} drams for a wrapped meal.";
             else
             {
-                var selected = SelectInputs(actor);
+                var selected = SelectInputs(actor, out var shortage);
                 if (selected == null)
-                    refusal = "Bring two emberwheat sheaves and one claspbean pulp. Harvest ripe claspbean for pulp.";
+                    refusal = shortage ?? "The cook needs the ingredients in your pack.";
                 else if (tray.MaxItems >= 0 && tray.MaxItems < selected.Count)
                     refusal = "The tied tray has no room for all those stacks.";
             }
@@ -338,7 +349,7 @@ namespace CavesOfOoo.Core
             if (e.ID == "GetInventoryActions")
             {
                 var actions = e.GetParameter<InventoryActionList>("Actions");
-                string label = $"prepare field meal (2 grain, 1 pulp, {Fee} drams)";
+                string label = $"prepare field meal (2 raw emberwheat, 1 claspbean pulp, {Fee} drams)";
                 if (Offer(actor, zone, out string refusal))
                     actions?.AddActionWithHint("KitchenBatch", label, StartCommand,
                         $"Ready in {PreparationTicks} ticks. One bite heals 3d4 and stops a bleed. If interrupted, the fee is kept. Look on the pan for leftover ingredients.", 'b', 20);
@@ -356,7 +367,7 @@ namespace CavesOfOoo.Core
         bool Begin(Entity actor, Zone zone, InventoryTransaction tx)
         {
             if (!CanStart(actor, zone) || !ClaimOwners(tx, actor) || !tx.TryClaim(actor, actor, StartCommand)) return Reject(actor, "unavailable");
-            var selected = SelectInputs(actor);
+            var selected = SelectInputs(actor, out _);
             var pack = actor.GetPart<InventoryPart>();
             var worker = Worker;
             var store = Escrow.GetPart<ContainerPart>();
