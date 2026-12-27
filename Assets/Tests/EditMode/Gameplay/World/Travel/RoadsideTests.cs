@@ -152,6 +152,57 @@ namespace CavesOfOoo.Tests
             finally { UnityEngine.Object.DestroyImmediate(root); }
         }
 
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(4)]
+        public void RoadsideBedExplainsTheNightStopOnTheRollBeforeAndAfterPosting(int fee)
+        {
+            Begin();
+            Fixture(f.Manager, Zone, Player, "CampBedroll", 20, 10);
+            var row = RoadsideActions.Choices(Player, box, Zone).Single(e =>
+                e.Key.EndsWith("|Bed|offer|" + fee, StringComparison.Ordinal));
+            Assert.That(row.Hint, Does.Contain("on the bedroll").And.Contain("at night").And.Contain("two days"));
+            if (fee == 4) StringAssert.Contains("pay", row.Hint);
+            MessageLog.Clear();
+            Post(Player, box, "Bed", fee);
+            var posted = MessageLog.GetMessages().Single(m => m.Contains("Roadside offer posted"));
+            Assert.That(posted, Does.Contain("on the bedroll").And.Contain("at night").And.Contain("two days"));
+            if (fee == 4) StringAssert.Contains("pay", posted);
+            Assert.AreEqual(fee, Grant("Bed").Fee);
+            Assert.IsNull(box.GetProperty("RoadsideReceipt"));
+            Assert.AreEqual(0, Visitor.Purchases);
+        }
+
+        [TestCase(false, false)]
+        [TestCase(true, false)]
+        [TestCase(false, true)]
+        [TestCase(true, true)]
+        public void WorkerBesideTheBoxNeedsToBeOnTheBedrollAtNight(bool night, bool onRoll)
+        {
+            Begin(3 * WorldClock.BandLengthTicks - (night ? 0 : 1));
+            Fixture(f.Manager, Zone, Player, "CampBedroll", onRoll ? 20 : 18, 10);
+            Post(Player, box, "Bed", 0);
+            Assert.AreEqual(night && onRoll, new RoadBed().Requested(Worker, Grant("Bed")));
+        }
+
+        [Test]
+        public void ExpiredListingCanBeClearedAndRepostedWithoutReportingAVisit()
+        {
+            Begin(25);
+            Supply("DriedMeat");
+            Post(Player, box, "Meal", 1);
+            var grant = Grant("Meal");
+            grant.Until = WorldClock.CurrentTick;
+            var row = RoadsideActions.Choices(Player, box, Zone).Single(e =>
+                e.Key.EndsWith("|Meal|cancel", StringComparison.Ordinal));
+            Assert.That(row.Hint, Does.Contain("expired").And.Contain("again"));
+            Post(Player, box, "Meal", -1);
+            Assert.IsNull(box.GetProperty("RoadsideReceipt"));
+            Post(Player, box, "Meal", 0);
+            Assert.AreEqual(0, Grant("Meal").Fee);
+            Assert.AreEqual(WorldClock.CurrentTick + 2 * WorldClock.DayLengthTicks, Grant("Meal").Until);
+        }
+
         [TestCase(0, "free")]
         [TestCase(1, "1 dram")]
         [TestCase(4, "4 drams")]

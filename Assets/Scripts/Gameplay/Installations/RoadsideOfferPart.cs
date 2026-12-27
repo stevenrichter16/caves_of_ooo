@@ -143,7 +143,10 @@ namespace CavesOfOoo.Core
                     {
                         Actor = host, Zone = zone, Cell = at, Label = "withdraw roadside " + existing.NameOfService,
                         Key = key + "cancel", Time = ActionTime.Free,
-                        Hint = "Stop future use. Existing payments stand.", Before = Active, After = Active,
+                        Hint = WorldClock.CurrentTick >= existing.Until
+                            ? "This offer expired. Clear it to offer the service again."
+                            : "Stop future use. Existing payments stand.",
+                        Before = Active, After = Active,
                         Apply = tx =>
                         {
                             tx.ApplyAtCommit(() => box.RemovePart(existing), () => box.AddPart(existing));
@@ -164,6 +167,12 @@ namespace CavesOfOoo.Core
                 foreach (int fee in new[] { 0, service.Price, service.Price + 3 })
                 {
                     bool overpriced = service is IRoadsideService && fee > service.Price;
+                    // A bed is different from food. Passing beside the box does not
+                    // put a guest on the roll, and the offer never changes their route.
+                    string bedTerms = service is RoadBed
+                        ? (overpriced ? "Above what workers pay. " : "")
+                            + "One stay within two days. A passing worker must be on the bedroll at night."
+                        : null;
                     bool Available() => Ready() && box.GetPart<ContainerPart>() is { IsLocked: false, AllowsCleanAccess: true }
                         && !box.Parts.Any(p => p is RoadsideOfferPart prior && prior.Service == service.Key)
                         && service.Offer(host, box, zone, out var item, out var place) && item == stock && place == facility
@@ -178,10 +187,10 @@ namespace CavesOfOoo.Core
                         Group = "Offer roadside",
                         Key = key + "offer|" + fee, Time = ActionTime.Free, Before = Available, After = Available,
                         Claims = new[] { stock, facility, secondary }.Where(e => e != null).ToArray(),
-                        Hint = overpriced
+                        Hint = bedTerms ?? (overpriced
                             ? "Above what passing workers will pay. One use within two days."
                             : service is RoadMeal ? "One serving within two days. An injured worker must pass beside this box."
-                            : "One use by a passing worker within two days. Only the named service is offered.",
+                            : "One use by a passing worker within two days. Only the named service is offered."),
                         Apply = tx =>
                         {
                             var grant = new RoadsideOfferPart
@@ -198,7 +207,8 @@ namespace CavesOfOoo.Core
                             // commit itself, separately from a worker's eventual receipt.
                             string posted = service is RoadMeal ? $"Meal posted ({Price(fee)})"
                                 : $"Roadside offer posted ({label}, {Price(fee)})";
-                            string terms = overpriced ? " for two days, above what passing workers will pay."
+                            string terms = bedTerms != null ? ". " + bedTerms
+                                : overpriced ? " for two days, above what passing workers will pay."
                                 : service is RoadMeal ? ". An injured worker must pass beside the box within two days."
                                 : ". One use within two days.";
                             tx.AfterCommit(() => MessageLog.Add(posted + terms));
