@@ -154,6 +154,8 @@ namespace CavesOfOoo.Concerns
     {
         /// <summary>The site id in PlaceSiteCatalog for the concern's own place.</summary>
         public string Site;
+        /// <summary>Optional local advice, given only when the player asks the issuer.</summary>
+        public string PartsAdvice;
     }
 
     [Serializable]

@@ -126,10 +126,11 @@
           "Id": "true",
           "JournalResult": "Wellmeet's pan scales were mended.",
           "Kind": "Restore",
-          "Label": "Mend the scales. Try a tinker for two iron spikes and a leather binding. A patch won't do.",
+          "Label": "Mend with two iron spikes and a leather binding. Try a tinker. A patch won't do.",
           "Objective": "Mend Wellmeet's scales for good",
           "Restore": {
-            "Site": "Scales"
+            "Site": "Scales",
+            "PartsAdvice": "I ask a tinker or a quartermaster for spares. Sometimes it's one spike here, another at the next stop.\n\nIf you're headed northwest, Cinderhold's weaponsmith usually keeps both spikes and bindings. My last binding? I cut it from a cured leather offcut."
           },
           "Outcome": [
             {

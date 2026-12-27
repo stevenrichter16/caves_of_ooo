@@ -531,6 +531,59 @@ namespace CavesOfOoo.Tests
             Assert.True(storylets.IsQuestActive(ConcernRegistry.QuestIdFor(ShortWeight)));
         }
 
+        [Test]
+        public void AskingForPartsReflectsTheCurrentPackAndNeverAcceptsOrRevealsTheLedger()
+        {
+            var (manager, home, _, merchant) = OpenWellmeetScales();
+            var master = Who(home, "SaltMaster");
+            var key = "parts|" + ShortWeight;
+            var id = ConcernRegistry.QuestIdFor(ShortWeight);
+            int cached = manager.CachedZones.Count;
+            var pitch = ConcernConversation.BuildNode("pitch|" + ShortWeight, master, player);
+            Assert.That(pitch.Choices[2].Text, Is.EqualTo("[Back]"));
+            Assert.That(pitch.Choices[1].GetAction(ConcernConversation.OpenAction), Is.EqualTo(key));
+            Assert.That(pitch.Text, Does.Not.Contain("Cinderhold"));
+            Assert.Null(ConcernConversation.BuildNode(key, merchant, player));
+            var answer = ConcernConversation.BuildNode(key, master, player);
+            Assert.That(answer.Text, Does.Contain("2 iron spikes").And.Contain("1 leather binding")
+                .And.Contain("quartermaster").And.Contain("Cinderhold").And.Contain("cured leather offcut")
+                .And.Not.Contain("charge for").And.Not.Contain("guest-right"));
+            Assert.AreEqual("pitch|" + ShortWeight, answer.Choices[0].GetAction(ConcernConversation.OpenAction));
+            Assert.False(storylets.IsQuestActive(id));
+            Assert.That(ConcernWorld.ReadingNotes(player), Is.Empty);
+            Assert.AreEqual(cached, manager.CachedZones.Count);
+            Assert.IsNull(ConcernConversation.Accept(master, player, ShortWeight));
+            Give("IronSpikeComponent", 1);
+            var progress = Status(master, ShortWeight);
+            Assert.AreEqual("[Back]", progress.Choices[0].Text);
+            Assert.True(progress.Choices.Any(option => option.GetAction(ConcernConversation.OpenAction) == key));
+            answer = ConcernConversation.BuildNode(key, master, player);
+            Assert.That(answer.Text, Does.Contain("1 more iron spike"));
+            Assert.AreEqual("status|" + ShortWeight, answer.Choices[0].GetAction(ConcernConversation.OpenAction));
+            Give("IronSpikeComponent", 1);
+            Give("LeatherBindingComponent", 1);
+            Assert.Null(ConcernConversation.BuildNode(key, master, player));
+            var ready = Status(master, ShortWeight);
+            Assert.AreEqual("[Back]", ready.Choices[0].Text);
+            Assert.True(ready.Choices.Any(option => option.GetAction(ConcernConversation.RepairAction) != null));
+            Assert.False(ready.Choices.Any(option => option.GetAction(ConcernConversation.OpenAction) == key));
+            Assert.True(storylets.IsQuestActive(id));
+            Assert.Zero(Approach(ShortWeight));
+            Assert.AreEqual(cached, manager.CachedZones.Count);
+        }
+
+        [Test]
+        public void CheckingAnUnfinishedJobNeverHighlightsAnIrreversibleReply()
+        {
+            var home = Place(WellmeetZone, "TentRightHost");
+            var host = Who(home, "TentRightHost");
+            Assert.IsNull(ConcernConversation.Accept(host, player, UnderTheCloth));
+            var menu = Status(host, UnderTheCloth);
+            Assert.AreEqual("[Back]", menu.Choices[0].Text);
+            Assert.AreEqual("Start", menu.Choices[0].Target);
+            Assert.True(menu.Choices.Any(c => c.GetAction(ConcernConversation.RefuseAction) == UnderTheCloth));
+        }
+
         private (OverworldZoneManager manager, Zone zone, Entity scales, Entity merchant) OpenWellmeetScales()
         {
             var manager = OverworldZoneManager.CreateDetached(factory, 2, true);

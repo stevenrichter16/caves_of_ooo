@@ -238,6 +238,7 @@ namespace CavesOfOoo.Concerns
             {
                 case "pitch": return PitchNode(c, speaker, listener);
                 case "status": return StatusNode(c, speaker, listener);
+                case "parts": return PartsAnswer(c, speaker, listener);
                 case "report": return ReportNode(c, PendingReading(c, speaker, listener));
                 case "withheld": return WithheldNode(c, speaker);
                 default: return null;
@@ -276,9 +277,12 @@ namespace CavesOfOoo.Concerns
             var n = Node("pitch|" + c.Id, text.ToString());
             n.Choices.Add(new ChoiceData { Text = "[I'll see to it.]", Target = "Start",
                 Actions = new List<ConversationParam> { new ConversationParam { Key = AcceptAction, Value = c.Id } } });
+            bool canAsk = AddPartsQuestion(n, c, speaker, listener);
+            // Keep the third shortcut bound to Back when adding a new question.
+            if (canAsk) n.Choices.Add(Back());
             n.Choices.Add(new ChoiceData { Text = "[" + c.Refusal.Text + "]", Target = "",
                 Actions = new List<ConversationParam> { new ConversationParam { Key = RefuseAction, Value = c.Id } } });
-            n.Choices.Add(Back());
+            if (!canAsk) n.Choices.Add(Back());
             return n;
         }
 
@@ -292,7 +296,7 @@ namespace CavesOfOoo.Concerns
             return n;
         }
 
-        static NodeData StatusNode(ConcernData c, Entity speaker, Entity listener, bool justIssued = false)
+        static NodeData StatusNode(ConcernData c, Entity speaker, Entity listener)
         {
             if (c.Id == "tine.weir" && SettlementManager.Current?.WeirContractStatus(TineCompositionPlan.ZoneID,
                 SettlementManager.WeirSiteId) is string booked)
@@ -344,8 +348,9 @@ namespace CavesOfOoo.Concerns
                 }
             }
             var n = Node("status|" + c.Id, text.ToString());
-            // A second confirm after pickup must not spend money or abandon the job.
-            if (justIssued) n.Choices.Add(Back());
+            // Reading progress should never default to paying, disclosing a
+            // finding, surrendering cargo, or abandoning an unfinished job.
+            n.Choices.Add(Back());
             if (reading != null) n.Choices.Add(Open("[I could report what I read instead.]", "report|" + c.Id));
             foreach (var a in c.Approaches)
             {
@@ -381,9 +386,9 @@ namespace CavesOfOoo.Concerns
                     && ConversationPredicates.CheckAll(a.OfferRequires, speaker, listener))
                     n.Choices.Add(new ChoiceData { Text = "[" + a.OfferText + "]", Target = HasOfferReceipt(a) ? "" : "Start",
                         Actions = new List<ConversationParam> { new ConversationParam { Key = OfferAction, Value = c.Id + "|" + a.Id } } });
+            AddPartsQuestion(n, c, speaker, listener);
             n.Choices.Add(new ChoiceData { Text = "[I'm giving this up. I'm telling you so.]", Target = "",
                 Actions = new List<ConversationParam> { new ConversationParam { Key = RefuseAction, Value = c.Id } } });
-            if (!justIssued) n.Choices.Add(Back());
             return n;
         }
 
@@ -926,7 +931,7 @@ namespace CavesOfOoo.Concerns
             if (inventory == null || !inventory.AddObject(item)) return "cannot_carry";
             MessageLog.Add("You take " + a.Carry.ItemName + ".");
             Record("CargoIssued", speaker, c, a.Id);
-            ConversationManager.CurrentNode = StatusNode(c, speaker, listener, justIssued: true);
+            ConversationManager.CurrentNode = StatusNode(c, speaker, listener);
             return null;
         }
 

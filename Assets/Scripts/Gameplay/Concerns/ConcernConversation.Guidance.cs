@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using CavesOfOoo.Core;
+using CavesOfOoo.Data;
 using CavesOfOoo.Storylets;
 
 namespace CavesOfOoo.Concerns
@@ -80,6 +81,40 @@ namespace CavesOfOoo.Concerns
                     return PlaceSiteCatalog.Get(concern.Place, a.Restore.Site);
             }
             return null;
+        }
+
+        // A speaker's trade knowledge is local. Never load a destination
+        // or peek at a seller's live inventory to answer this question.
+        static string PartsAdvice(ConcernData concern, Entity speaker, Entity listener)
+        {
+            var approach = concern.Approaches.Find(a => a.HasRestore && !string.IsNullOrWhiteSpace(a.Restore.PartsAdvice));
+            if (approach == null || listener == null || listener != StoryletPart.LocalPlayer
+                || speaker?.SpatialZone == null || speaker.SpatialZone != listener.SpatialZone
+                || !OwnedBy(concern, speaker, PlaceOf(speaker))
+                || StateOf(concern, speaker, listener) is not (State.Working or State.Offerable)
+                || CommittedWork(concern) != null || AlreadyRepaired(concern) != null
+                || PlaceSiteCatalog.Get(concern.Place, approach.Restore.Site) is not { } site)
+                return null;
+            string missing = PlaceSiteRepairs.Missing(site.Lasting, listener);
+            return string.IsNullOrEmpty(missing) ? null : missing + "\n\n" + approach.Restore.PartsAdvice;
+        }
+
+        static bool AddPartsQuestion(NodeData node, ConcernData concern, Entity speaker, Entity listener)
+        {
+            if (PartsAdvice(concern, speaker, listener) == null) return false;
+            node.Choices.Add(Open("[Where would you look for repair parts?]", "parts|" + concern.Id));
+            return true;
+        }
+
+        static NodeData PartsAnswer(ConcernData concern, Entity speaker, Entity listener)
+        {
+            if (PartsAdvice(concern, speaker, listener) is not string advice) return null;
+            var node = Node("parts|" + concern.Id, advice);
+            bool active = StateOf(concern, speaker, listener) == State.Working;
+            node.Choices.Add(Open(active ? "[Back to the job.]" : "[Back to the offer.]",
+                (active ? "status|" : "pitch|") + concern.Id));
+            node.Choices.Add(Back());
+            return node;
         }
 
         static string RepairTerms(PlaceSiteData site) =>
