@@ -285,7 +285,8 @@ namespace CavesOfOoo.Core
         private string BuildDescription(bool inWorld, string ground, string cooking = null, string growth = null,
             string intent = null, string threat = null, Zone zone = null, Cell cell = null, Entity viewer = null)
         {
-            string baseLine = WorldInteractionSystem.ObservationSentence(ParentEntity, inWorld);
+            string baseLine = WorldInteractionSystem.ObservationSentence(ParentEntity, inWorld,
+                inWorld && ParentEntity?.HasPart<StorageLabelPart>() == true ? cell : null);
             int observationLength = baseLine.Length;
             if (RepairInstructions is string instructions)
                 baseLine += "\n\n" + RepairInstructionsHeading.ToUpperInvariant() + "\n" + instructions;

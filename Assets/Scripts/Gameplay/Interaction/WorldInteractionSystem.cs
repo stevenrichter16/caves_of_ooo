@@ -248,7 +248,7 @@ namespace CavesOfOoo.Core
                 ? blocked + " Use Interact and choose Break to tear it." : blocked;
         }
 
-        private static string GroundChoiceName(Entity item, Cell cell)
+        internal static string GroundChoiceName(Entity item, Cell cell)
             => cell != null && item.GetPart<PhysicsPart>()?.Takeable == true
                 && WorldResourceActions.DisclosedGroundOccupant(item, cell.ParentZone, cell)
                 ? StorageLabels.ChoiceName(item)

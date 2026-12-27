@@ -7,6 +7,33 @@ namespace CavesOfOoo.Tests
 {
     public sealed class StorageLabelTests : FiftyWorldFixture
     {
+        [Test]
+        public void PersonalMarkFollowsTheExactSubjectFromPackToGround()
+        {
+            var meat = Carry("CookedMeat");
+            const string text = "For the road, friend";
+            Assert.True(Commit(Begin(Actor, meat), StorageLabelMode.Text, 1, 0, text));
+            string title = meat.GetDisplayName() + " [" + text + "]";
+            Assert.AreEqual(title, ExamineDocumentBuilder.BuildInventory(meat, Actor).Title);
+            Assert.AreEqual(title, ExamineDocumentBuilder.BuildInventorySnapshot(meat, Actor, null).Title);
+
+            var at = Zone.GetEntityCell(Actor);
+            at.IsVisible = at.Explored = true;
+            Assert.True(InventorySystem.Drop(Actor, meat, Zone));
+            Assert.Null(ExamineDocumentBuilder.BuildInventory(meat, Actor));
+            Assert.AreEqual(title, ExamineDocumentBuilder.BuildWorld(meat, Zone, at, Actor).Title);
+            var reader = meat.GetPart<ExaminablePart>();
+            StringAssert.Contains(title, reader.BuildWorldExamineLine(Zone, at, Actor));
+            StringAssert.DoesNotContain(text, meat.GetDisplayName());
+            at.IsVisible = false;
+            Assert.Null(ExamineDocumentBuilder.BuildWorld(meat, Zone, at, Actor));
+            StringAssert.DoesNotContain(text, reader.BuildWorldExamineLine(Zone, at, Actor));
+            at.IsVisible = true;
+            Assert.True(Zone.MoveEntity(meat, at.X + 1, at.Y));
+            Assert.Null(ExamineDocumentBuilder.BuildWorld(meat, Zone, at, Actor));
+            StringAssert.DoesNotContain(text, reader.BuildWorldExamineLine(Zone, at, Actor));
+        }
+
         const BindingFlags Hidden = BindingFlags.Static | BindingFlags.Instance | BindingFlags.NonPublic;
 
         static object Begin(Entity actor, Entity vessel)

@@ -41,7 +41,7 @@ namespace CavesOfOoo.Core
             var display = sections == null ? new List<AnnouncementSection>() : new List<AnnouncementSection>(sections);
             if (!display.Exists(section => section?.Heading == RepairExamine.Heading)
                 && RepairExamine.Section(target, viewer) is AnnouncementSection repair) display.Insert(0, repair);
-            var document = new AnnouncementDocument(target.GetDisplayName(), "EXAMINE", display, facts,
+            var document = new AnnouncementDocument(StorageLabels.MarkedName(target), "EXAMINE", display, facts,
                 target.BlueprintName, string.IsNullOrEmpty(render.RenderString) ? (char?)null : render.RenderString[0],
                 render.ColorString, target, null, null, viewer);
             return Owned(target, viewer) && ReferenceEquals(examinable, target.GetPart<ExaminablePart>()) ? document : null;
@@ -218,7 +218,12 @@ namespace CavesOfOoo.Core
             var render=owner.GetPart<RenderPart>();
             if(render?.ParentEntity!=owner||!render.Visible)return null;
             char? glyph=zone!=null&&cell!=null?render.ResolveGlyph(cell.X,cell.Y):string.IsNullOrEmpty(render.RenderString)?(char?)null:render.RenderString[0];
-            return new AnnouncementDocument(owner.GetDisplayName(),"EXAMINE",sections,facts,
+            // Display a personal mark only on the inspected subject. A placed
+            // holder still has to pass the same checks as the world menu.
+            string title = zone == null ? StorageLabels.MarkedName(owner)
+                : owner.HasPart<StorageLabelPart>() ? WorldInteractionSystem.GroundChoiceName(owner, cell)
+                : owner.GetDisplayName();
+            return new AnnouncementDocument(title,"EXAMINE",sections,facts,
                 owner.BlueprintName,glyph,render.ColorString,owner,zone,cell,viewer);
         }
 
