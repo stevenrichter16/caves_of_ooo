@@ -364,6 +364,7 @@ namespace CavesOfOoo.Core
             string subjectDetail = BuildPrimaryDetail(player, primary);
             if (!string.IsNullOrEmpty(subjectDetail))
                 details.Add(subjectDetail);
+            if (CavesOfOoo.Concerns.ConcernWorld.KinNotice(player, primary, zone, cell) is string kin) details.Add(kin);
             // Not a warning, so it comes after the vitals.
             if (string.IsNullOrEmpty(intent) && ActivityReadout.Line(primary, zone) is string activity) details.Add(activity);
             if (HeldPlaceZones.CampAreaLine(player, zone, cell) is string camping) details.Add(camping);
@@ -625,8 +626,10 @@ namespace CavesOfOoo.Core
             if (brain != null && brain.HasGoal<NoFightGoal>())
                 return "pacified";
 
+            if (CavesOfOoo.Concerns.ConcernWorld.BloodPriceTruce(player, target))
+                return "debt paid";
             if (FactionManager.IsHostile(player, target))
-                return "hostile";
+                return UnderTheClothEffect.Protects(target, player) ? "held by oath" : "hostile";
             if (FactionManager.IsAllied(player, target) || player == target)
                 return "friendly";
             return "neutral";

@@ -613,6 +613,7 @@ namespace CavesOfOoo.Rendering
                     && WorldResourceActions.Nearby(viewer, target, zone)))
             {
                 var station = new List<string>(); StateReader.CollectMenuStatus(target, zone, cell, viewer, station);
+                if (CavesOfOoo.Concerns.ConcernWorld.KinNotice(viewer, target, zone, cell) is string kin) station.Add(kin);
                 lines.InsertRange(fuelRows, station);
             }
 

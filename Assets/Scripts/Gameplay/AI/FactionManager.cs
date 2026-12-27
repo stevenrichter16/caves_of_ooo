@@ -185,7 +185,8 @@ namespace CavesOfOoo.Core
             // H1: and a guest who is not the player keeps the peace
             // (UnderTheClothEffect.KeepsPeace), so the floor runs both ways.
             if (feeling <= HOSTILE_THRESHOLD
-                && UnderTheClothEffect.Stands(source, target))
+                && (UnderTheClothEffect.Stands(source, target)
+                    || CavesOfOoo.Concerns.ConcernWorld.BloodPriceTruce(source, target)))
                 return 0;
             return feeling;
         }

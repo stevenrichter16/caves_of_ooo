@@ -44,8 +44,9 @@
           "Id": "price",
           "ReportThanks": "You put down 45 drams for her debt. I can tell her that's settled. The bread and water were hers either way.",
           "Kind": "Settle",
-          "Label": "Pay Harl's kin the blood-price on her behalf: 45 drams.",
-          "Objective": "Pay Harl's kin the blood-price",
+          "Label": "Leave 45 drams with me. I'll pay Harl's kin on her behalf.",
+          "Objective": "Pay the 45-dram blood-price through Wellmeet's tent-right host",
+          "JournalResult": "The tent-right host settled her debt with Harl's kin.",
           "Triggers": [
             {
               "Key": "IfFact",
@@ -62,7 +63,7 @@
               "Value": "concern.wellmeet.guest.price.done:1"
             }
           ],
-          "OfferText": "Pay Harl's kin the blood-price: 45 drams",
+          "OfferText": "Leave the blood-price with you for Harl's kin (45 drams)",
           "Outcome": [
             {
               "Key": "SetPlaceCondition",
@@ -125,7 +126,7 @@
           "Id": "true",
           "JournalResult": "Wellmeet's pan scales were mended.",
           "Kind": "Restore",
-          "Label": "Mend the scales with two iron spikes and a leather binding. A patch only buys time.",
+          "Label": "Mend the scales. Try a tinker for two iron spikes and a leather binding. A patch won't do.",
           "Objective": "Mend Wellmeet's scales for good",
           "Restore": {
             "Site": "Scales"

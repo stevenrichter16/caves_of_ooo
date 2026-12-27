@@ -47,6 +47,44 @@ namespace CavesOfOoo.Concerns
         static string SiteFact(string concernId, string approachId) => ConcernRegistry.QuestPrefix + concernId + "." + approachId + ".site";
         static string PlacedFact(string concernId, string approachId) => ConcernRegistry.QuestPrefix + concernId + "." + approachId + ".placed";
 
+        // An existing band must honor the same settlement as one the player
+        // never encountered. Use the persisted payment and native foe tag,
+        // never a display name, proximity to Wellmeet, or faction alone.
+        const string Guest = "wellmeet.guest";
+        const string Kin = "stand";
+        static readonly string KinSlain = ConcernRegistry.SlainFact(Guest, Kin);
+        static readonly string KinPlaced = PlacedFact(Guest, Kin);
+        static bool PricePaid => NarrativeStatePart.Current?.GetFact("concern.wellmeet.guest.price.done") == 1;
+        static bool IsKin(Entity person)
+            => person?.BlueprintName == "DesertBandit" && person.GetProperty(FoeProperty) == Guest + "|" + Kin
+                && person.GetPart<AddFactWhenSlain>()?.Fact == KinSlain
+                && NarrativeStatePart.Current?.GetFact(KinPlaced) == 1;
+
+        // Settle the pursuit, not the player's other feuds. A separate personal
+        // grievance still counts, as does a fresh attack after the payment.
+        internal static bool BloodPriceTruce(Entity a, Entity b)
+        {
+            var player = StoryletPart.LocalPlayer;
+            if (player == null || (a != player && b != player)) return false;
+            var other = a == player ? b : a;
+            return IsKin(other) && PricePaid && player.SpatialZone != null && player.SpatialZone == other.SpatialZone
+                && other.GetPart<BrainPart>()?.IsPersonallyHostileTo(player) != true
+                && player.GetPart<BrainPart>()?.IsPersonallyHostileTo(other) != true;
+        }
+
+        internal static string KinNotice(Entity viewer, Entity person, Zone zone, Cell cell)
+        {
+            if (viewer == null || viewer != StoryletPart.LocalPlayer || viewer.SpatialZone != zone || !IsKin(person)
+                || !WorldResourceActions.DisclosedGroundOccupant(person, zone, cell)) return null;
+            if (PricePaid)
+                return BloodPriceTruce(viewer, person) ? "Her blood-price is paid. The kin have stood down."
+                    : "Her debt is paid. They still have a quarrel with you.";
+            var job = ConcernRegistry.Get(Guest);
+            if (job == null || ConcernConversation.StateOf(job, null, viewer) != ConcernConversation.State.Working
+                || ConcernConversation.CommittedWork(job) != null) return null;
+            return "The tent-right host in Wellmeet takes the blood-price.";
+        }
+
         /// <summary>The zone a Confront approach's foes wait in, once the concern has been
         /// undertaken; null before. Stored as a fact (x*100+y+1), so it survives save/load.</summary>
         public static string SiteOf(string concernId, string approachId)
@@ -120,6 +158,7 @@ namespace CavesOfOoo.Concerns
                 foreach (var a in c.Approaches)
                 {
                     if (!a.HasConfront || SiteOf(c.Id, a.Id) != zone.ZoneID) continue;
+                    if (c.Id == Guest && a.Id == Kin && PricePaid) continue;
                     if (NarrativeStatePart.Current.GetFact(PlacedFact(c.Id, a.Id)) > 0) continue;
                     reachable ??= ConnectivityBuilder.FloodFill(zone, arrival.X, arrival.Y);
                     int here = 0, missed = 0;

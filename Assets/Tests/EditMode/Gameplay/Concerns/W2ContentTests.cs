@@ -137,6 +137,10 @@ namespace CavesOfOoo.Tests
             var wash = Visit("Overworld.8.17.0");
             var kin = Foes(wash);
             Assert.False(FactionManager.IsHostile(kin[0], player), "under the cloth, the kin hold off");
+            var waiting = wash.GetEntityCell(kin[0]);
+            waiting.IsVisible = waiting.Explored = true;
+            var seen = LookQueryService.BuildSnapshot(player, wash, waiting.X, waiting.Y);
+            Assert.That(string.Join(" ", seen.DetailLines), Does.Contain("held by oath").And.Not.Contain("debt paid"));
             CombatSystem.PerformMeleeAttack(player, kin[0], wash, new System.Random(3));
             Assert.False(player.HasEffect<UnderTheClothEffect>(), "the cloth comes off the one who strikes");
             Assert.AreEqual(UnderTheClothEffect.OathbreakRepLoss, PlayerReputation.Get("TentRight"));
@@ -162,6 +166,60 @@ namespace CavesOfOoo.Tests
             Assert.True(Holds(WellmeetZone, "Wellmeet.BloodPricePaid")); Assert.False(Holds(WellmeetZone, "Wellmeet.KinFaced"));
             Assert.AreEqual(2, PlayerReputation.Get("TentRight"), "less than standing for her");
             StringAssert.Contains("blood-debt", PlaceConsequences.LineFor(TallyZone), "Tally approves");
+        }
+
+        [Test] public void SeenBeforePaymentTheKinStandDownOnlyForTheSettledClaim()
+        {
+            var home = Place(WellmeetZone, "TentRightHost");
+            var host = Who(home, "TentRightHost");
+            Assert.IsNull(ConcernConversation.Accept(host, player, "wellmeet.guest"));
+            var wash = Visit("Overworld.8.17.0");
+            var group = Foes(wash);
+            Assert.AreEqual(3, group.Length);
+            var kin = group[0];
+            var here = wash.GetEntityCell(kin);
+            here.IsVisible = here.Explored = true;
+            var brain = kin.GetPart<BrainPart>();
+            brain.CurrentZone = wash;
+            var hunt = new KillGoal(player);
+            brain.PushGoal(hunt);
+            Assert.False(hunt.Finished());
+            string Focus() => string.Join(" ", LookQueryService.BuildSnapshot(player, wash, here.X, here.Y).DetailLines);
+            string Interact() => string.Join(" ", CavesOfOoo.Rendering.WorldActionMenuUI.BuildStatusLinesFor(kin, here, wash, player, false));
+            Assert.That(Focus(), Does.Contain("hostile").And.Contain("tent-right host"));
+            Assert.That(Interact(), Does.Contain("blood-price"));
+            here.IsVisible = false;
+            Assert.IsNull(ConcernWorld.KinNotice(player, kin, wash, here));
+            here.IsVisible = true;
+            MoveTo(home);
+            Take(host, Status(host, "wellmeet.guest"), "blood-price");
+            Tick();
+            Assert.IsNull(ConcernConversation.Report(host, player, "wellmeet.guest"));
+            MoveTo(wash);
+            Assert.AreEqual(0, ConcernWorld.OnZoneEntered(player, wash, true));
+            Assert.AreEqual(3, Foes(wash).Length);
+            Assert.True(hunt.Finished(), "an existing pursuit cannot resume after the debt is settled");
+            Assert.True(group.All(k => !FactionManager.IsHostile(k, player) && !FactionManager.IsHostile(player, k)));
+            Assert.LessOrEqual(FactionManager.GetFeelingUnfloored(kin, player), FactionManager.HOSTILE_THRESHOLD);
+            Assert.That(Focus(), Does.Contain("debt paid").And.Not.Contain("hostile"));
+            Assert.That(Interact(), Does.Contain("stood down"));
+            var bandit = factory.CreateEntity("DesertBandit");
+            bandit.GetPart<RenderPart>().DisplayName = "Harl's kin";
+            Assert.True(wash.AddEntity(bandit, 15, 15));
+            Assert.True(FactionManager.IsHostile(bandit, player));
+            brain.SetPersonallyHostile(player, false);
+            Assert.True(FactionManager.IsHostile(kin, player));
+            Assert.That(Focus(), Does.Contain("hostile").And.Contain("quarrel"));
+            Assert.False(FactionManager.IsHostile(group[1], player));
+        }
+
+        [Test] public void PaymentBeforeFirstVisitDoesNotCreatePursuersEvenBeforeTheNextTick()
+        {
+            var home = Place(WellmeetZone, "TentRightHost");
+            var host = Who(home, "TentRightHost");
+            Assert.IsNull(ConcernConversation.Accept(host, player, "wellmeet.guest"));
+            Take(host, Status(host, "wellmeet.guest"), "blood-price");
+            Assert.IsEmpty(Foes(Visit("Overworld.8.17.0")));
         }
 
         [Test] public void TheBloodPriceCannotBePaidShort()
@@ -381,7 +439,7 @@ namespace CavesOfOoo.Tests
             StringAssert.DoesNotContain("guest-right", Menu());
             Assert.IsFalse(storylets.IsQuestActive(ConcernRegistry.QuestIdFor(ShortWeight)));
             var pitch = ConcernConversation.BuildNode("pitch|" + ShortWeight, master, player);
-            Assert.That(pitch.Text, Does.Contain("One approach").And.Contain("iron spikes").And.Contain("tare-book").And.Not.Contain("charge for"));
+            Assert.That(pitch.Text, Does.Contain("One approach").And.Contain("tinker").And.Contain("iron spikes").And.Contain("tare-book").And.Not.Contain("charge for"));
             Assert.IsNull(ConcernConversation.Accept(master, player, ShortWeight));
             var journal = CavesOfOoo.Rendering.QuestLogStateBuilder.Build(storylets).Active.Single();
             Assert.That(journal.Stages.Single(row => row.StageId == "report").Label, Does.Contain("Wellmeet").And.Contain("salt"));
@@ -436,6 +494,8 @@ namespace CavesOfOoo.Tests
             Give("IronSpikeComponent", 2); Give("LeatherBindingComponent", 1);
             Take(master, Status(master, "wellmeet.scales"), "Repair the pan scales");
             Tick(); Assert.AreEqual(1, Approach("wellmeet.scales"));
+            var report = CavesOfOoo.Rendering.QuestLogStateBuilder.Build(storylets).Active.Single();
+            Assert.That(report.Stages.Single(row => row.StageId == "work").Label, Does.Contain("mended").And.Not.Contain("deduction"));
             Assert.True(Holds(WellmeetZone, "Wellmeet.ScalesTrue"));
             Assert.AreEqual(0.97, PlaceConsequences.PriceModifier(merchant), 1e-9);
             Assert.IsNull(ConcernConversation.Report(master, player, "wellmeet.scales"));
@@ -676,6 +736,9 @@ namespace CavesOfOoo.Tests
             StillPrivate(wellmeet);
             if (bookFirst)
             {
+                var prior = ConcernConversation.BuildNode("pitch|" + ShortWeight, master, player);
+                Assert.That(prior.Text, Does.Contain("Book read").And.Contain("private").And.Not.Contain("Check the carters"));
+                StillPrivate(wellmeet);
                 Assert.IsFalse(storylets.IsQuestActive(ConcernRegistry.QuestIdFor(ShortWeight)));
                 Assert.IsNull(ConcernConversation.Accept(master, player, ShortWeight));
                 Tick();

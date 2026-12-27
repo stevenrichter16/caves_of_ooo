@@ -49,6 +49,7 @@ namespace CavesOfOoo.Core
                 || (ParentBrain?.PartyLeader != null && (CompanionOrders.IsStaying(ParentEntity)
                     || CompanionCombat.RespectsCalm(ParentEntity, Target, CurrentZone)))
                 || UnderTheClothEffect.Stands(ParentEntity, Target)
+                || CavesOfOoo.Concerns.ConcernWorld.BloodPriceTruce(ParentEntity, Target)
                 || CurrentZone?.GetEntityCell(Target) == null
                 || Target.GetStatValue("Hitpoints", 1) <= 0 || CombatSystem.IsDeathHandled(Target);
         }

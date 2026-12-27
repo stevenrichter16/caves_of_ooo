@@ -264,7 +264,14 @@ namespace CavesOfOoo.Concerns
                 text.Append("One approach is enough.\n\n");
                 if (!string.IsNullOrWhiteSpace(c.DecisionNote)) text.Append(c.DecisionNote).Append("\n\n");
                 text.Append(c.Pitch).Append('\n');
-                foreach (var a in c.Approaches) text.Append("\n- ").Append(a.Label);
+                foreach (var a in c.Approaches)
+                {
+                    // The options belong to the listener. Remember an earlier
+                    // reading without revealing it to the speaker or accepting.
+                    string known = listener != null && listener == StoryletPart.LocalPlayer
+                        && a.HasRead && a.HasDecisionReceipt ? AfterReading(a) : null;
+                    text.Append("\n- ").Append(known ?? a.Label);
+                }
             }
             var n = Node("pitch|" + c.Id, text.ToString());
             n.Choices.Add(new ChoiceData { Text = "[I'll see to it.]", Target = "Start",
