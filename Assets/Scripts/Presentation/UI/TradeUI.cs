@@ -728,12 +728,14 @@ namespace CavesOfOoo.Rendering
             color = QudColorParser.White;
             if (_deal == null) return "";
             int give = _deal.GiveValue, take = _deal.TakeValue, balance = give - take;
-            string text = "Give " + give + "   Take " + take + "   ";
-            if (_deal.IsEmpty) { color = QudColorParser.Gray; return text + "Mark goods on either side."; }
+            if (_deal.IsEmpty) { color = QudColorParser.Gray; return "Mark goods on either side."; }
+            // These are the two prices. The actual item counts appear on
+            // separate lines in the offer and can differ even in a fair swap.
+            string text = $"Value   Yours {give}   Theirs {take}   ";
             if (_tender == TenderKind.Barter)
             {
-                if (balance < 0) { color = QudColorParser.BrightRed; return text + "Short " + (-balance) + ": add goods or salt."; }
-                if (balance > 0) { color = QudColorParser.BrightYellow; return text + "They keep " + balance + " over."; }
+                if (balance < 0) { color = QudColorParser.BrightRed; return text + "Short " + (-balance) + ". Add goods or salt."; }
+                if (balance > 0) { color = QudColorParser.BrightYellow; return text + "They keep the extra " + balance + "."; }
                 color = QudColorParser.BrightGreen; return text + "Even.";
             }
             if (balance == 0) { color = QudColorParser.BrightGreen; return text + "Even."; }

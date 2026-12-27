@@ -116,11 +116,14 @@ namespace CavesOfOoo.Tests
                 Assert.AreEqual(4, trade.Deal.Taking(sap));
                 press(GamepadButton.DpadLeft, false);
                 Assert.AreEqual(3, trade.Deal.Taking(sap));
+                Assert.That(Screen(), Does.Contain("Value   Yours 0   Theirs " + trade.Deal.TakeValue));
                 press(GamepadButton.West, true);
                 Assert.Greater(trade.Deal.Giving(salt), 0);
                 Assert.That(Screen(), Does.Not.Contain("Offer this deal").And.Contain("[X] Offer"));
                 press(GamepadButton.West, false);
                 Assert.That(Screen(), Does.Contain("Offer this deal").And.Contain("Yes, confirm   [A]").And.Not.Contain("confirm   [Y]"));
+                Assert.That(Screen(), Does.Contain($"Value   Yours {trade.Deal.GiveValue}   Theirs {trade.Deal.TakeValue}")
+                    .And.Contain("You get").And.Contain("You give"));
                 press(GamepadButton.West, false);
                 Assert.True(merchant.GetPart<InventoryPart>().Objects.Contains(sap));
                 Assert.AreEqual(4, BarterDeal.Units(sap));

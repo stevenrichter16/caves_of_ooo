@@ -359,8 +359,8 @@ namespace CavesOfOoo.Rendering
                 if (_snapshot.HasRegionalTravel)
                 {
                     AddQuestText(3, NativeGamepadInput.ShowHints
-                        ? "World map   D-pad up   ·   Right stick Look   ·   D-pad down Visit"
-                        : "Shift + Comma  World map   ·   L  Look   ·   Shift + Period  Visit", ColQuest);
+                        ? "D-pad up  Map  ·  LS + RT  Travel  ·  RS  Look  ·  D-pad down  Visit here"
+                        : "Shift + Comma  Map  ·  Move to travel  ·  L  Look  ·  Shift + Period  Visit", ColQuest);
                     AddQuestText(2, "", ColDim);
                 }
                 int lessons = _snapshot.CompletedLessonCount;
