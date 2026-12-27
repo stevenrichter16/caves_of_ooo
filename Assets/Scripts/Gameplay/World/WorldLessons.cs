@@ -29,11 +29,11 @@ namespace CavesOfOoo.Core
         }
 
         /// <summary>A thing's own material answered what was done to it: raw food cooked, ice melted, frozen metal cracked (S55).</summary>
-        internal static void Witness(Zone zone, int x, int y, MaterialReactionBlueprint reaction)
+        internal static void Witness(Cell at, MaterialReactionBlueprint reaction)
         {
             if (string.IsNullOrEmpty(reaction?.Lesson) || string.IsNullOrEmpty(reaction.LessonText)
-                || zone?.GetCell(x, y)?.IsVisible != true) return;
-            Learn(zone, reaction.Lesson, reaction.LessonText, reaction.ID, x, y);
+                || at?.IsVisible != true) return;
+            Learn(at.ParentZone, reaction.Lesson, reaction.LessonText, reaction.ID, at.X, at.Y);
         }
 
         /// <summary>A liquid did something to whoever wears it, in the player's sight (S54).</summary>

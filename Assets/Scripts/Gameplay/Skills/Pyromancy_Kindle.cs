@@ -68,6 +68,12 @@ namespace CavesOfOoo.Skills
             return target.HasEffect<BurningEffect>() ? "It catches fire." : "It does not catch.";
         }
 
+        // Give exposed ingredients the same heat dose as any other hit.
+        // Moisture, temperature and the normal material tick decide the result.
+        protected override bool AffectsLooseMaterial(Entity target, Zone zone)
+            => target.HasPart<CookablePart>() && target.HasPart<ThermalPart>()
+                && target.GetPart<PhysicsPart>()?.Takeable == true && WorldResourceActions.Ground(target, zone);
+
         protected override void ApplyOnHitEffect(Entity target, Zone zone, System.Random rng)
         {
             // Direct heat through the thermal pipeline (FlameTemperature

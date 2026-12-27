@@ -213,9 +213,14 @@ namespace CavesOfOoo.Skills
             var structural = target.GetPart<DestructiblePart>();
             bool objectStillStanding = !target.HasTag("Creature")
                 && structural != null && !structural.IsDestroyed;
-            if (target.GetStatValue("Hitpoints", 0) > 0 || objectStillStanding)
+            if (target.GetStatValue("Hitpoints", 0) > 0 || objectStillStanding ||
+                (structural == null && !target.HasTag("Creature") && AffectsLooseMaterial(target, ctx.Zone)))
                 ApplyOnHitEffect(target, ctx.Zone, ctx.Rng);
         }
+
+        // Loose objects have no health pool. Opt in only to a material
+        // interaction on the actual target, never another object in its cell.
+        protected virtual bool AffectsLooseMaterial(Entity target, Zone zone) => false;
 
         // Contact includes inert objects that never qualify for an on-hit effect.
         protected virtual void ReportContact(Entity actor, Entity target) { }

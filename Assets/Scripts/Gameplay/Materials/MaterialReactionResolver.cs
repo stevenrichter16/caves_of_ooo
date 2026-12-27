@@ -91,13 +91,16 @@ namespace CavesOfOoo.Core
                 // dangling reference.
                 var activeFlame = burning?.Spent == true ? null : burning;
                 // Read before the effects: a reaction can remove what it happens to.
-                var at = zone?.GetEntityPosition(entity) ?? (-1, -1);
-                string told = !string.IsNullOrEmpty(reaction.Told) && MessageLog.CanObserve(entity) ? string.Format(reaction.Told, entity.GetDisplayName()) : null;
-                bool replaced = ApplyEffects(reaction.Effects, entity, zone, activeFlame);
-                if (replaced && told != null) MessageLog.Add(told);
-                WorldLessons.Witness(zone, at.Item1, at.Item2, reaction);
-                if (replaced)
-                    return;
+                var at = zone?.GetEntityCell(entity);
+                bool observed = (!string.IsNullOrEmpty(reaction.Told) || !string.IsNullOrEmpty(reaction.Lesson))
+                    && MessageLog.CanObserve(entity);
+                string told = observed && !string.IsNullOrEmpty(reaction.Told)
+                    ? string.Format(reaction.Told, entity.GetDisplayName()) : null;
+                var result = ApplyEffects(reaction.Effects, entity, zone, activeFlame);
+                if (result == Outcome.Blocked) continue;
+                if (result == Outcome.Replaced && told != null) MessageLog.Add(told);
+                if (observed) WorldLessons.Witness(at, reaction);
+                if (result == Outcome.Replaced) return;
             }
         }
 
@@ -199,20 +202,17 @@ namespace CavesOfOoo.Core
             }
         }
 
-        /// <summary>
-        /// Apply a reaction's effects to an entity. Returns true if the
-        /// source entity was destroyed or replaced during the call, so the
-        /// caller can stop evaluating further reactions against a dangling
-        /// reference.
-        /// </summary>
-        private static bool ApplyEffects(
+        // A failed replacement is not a witnessed transformation.
+        private enum Outcome { Applied, Replaced, Blocked }
+
+        private static Outcome ApplyEffects(
             List<ReactionEffect> effects,
             Entity entity,
             Zone zone,
             BurningEffect burning)
         {
             if (effects == null)
-                return false;
+                return Outcome.Applied;
 
             for (int i = 0; i < effects.Count; i++)
             {
@@ -289,16 +289,14 @@ namespace CavesOfOoo.Core
                         // one in the list would be mutating a dangling reference, so
                         // we short-circuit out of the whole effect list once the
                         // swap actually lands in a zone.
-                        if (SwapBlueprint(entity, zone, fx.StringValue))
-                            return true;
-                        break;
+                        return SwapBlueprint(entity, zone, fx.StringValue) ? Outcome.Replaced : Outcome.Blocked;
 
                     case "SpawnParticle":
                         // Future: spawn visual particle effect
                         break;
                 }
             }
-            return false;
+            return Outcome.Applied;
         }
 
         // ── Effect helpers ─────────────────────────────────────────────────
@@ -424,11 +422,12 @@ namespace CavesOfOoo.Core
             if (source.GetPart<StackerPart>() is { StackCount: > 1 } stack && replacement.GetPart<StackerPart>() is { } result)
                 result.StackCount = stack.StackCount;
 
-            int x = sourceCell.X;
-            int y = sourceCell.Y;
-            zone.RemoveEntity(source);
-            zone.AddEntity(replacement, x, y);
-            return true;
+            // A fresh object has no floor. Place it on the actual deck before
+            // retiring the ingredient so a refused placement cannot eat a stack.
+            if (!zone.AddEntity(replacement, sourceCell.X, sourceCell.Y, sourceCell.Level)) return false;
+            if (zone.RemoveEntity(source)) return true;
+            zone.RemoveEntity(replacement);
+            return false;
         }
     }
 }
