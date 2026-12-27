@@ -112,7 +112,10 @@ namespace CavesOfOoo.Core
                     rows.Add($"Roadside {offer.NameOfService} · {Price(offer.Fee)}"
                         + (string.IsNullOrEmpty(status) ? "" : " · " + status));
                 }
-            if (box.GetProperty(Last) is string receipt && !string.IsNullOrEmpty(receipt)) rows.Add(receipt);
+            // A public meal updates both the last food slip and the last roadside
+            // service. Keep a distinct earlier slip when a later service replaces it.
+            if (LastReceipt(box) is string receipt && !string.IsNullOrEmpty(receipt) && !rows.Contains(receipt))
+                rows.Add(receipt);
         }
 
         static string Price(int fee) => fee == 0 ? "free" : fee == 1 ? "1 dram" : fee + " drams";
@@ -219,12 +222,14 @@ namespace CavesOfOoo.Core
             }
         }
 
-        internal static void Credit(Entity worker, RoadsideOfferPart grant, InventoryTransaction tx)
+        internal static string LastReceipt(Entity box) => box.GetProperty(Last);
+
+        internal static void Credit(Entity worker, RoadsideOfferPart grant, InventoryTransaction tx, string meal = null)
         {
             var box = grant.ParentEntity;
-            var prior = box.GetProperty(Last);
-            string line = $"Day {WorldClock.DayIndex(WorldClock.CurrentTick) + 1} · {worker.GetDisplayName()} · "
-                + grant.NameOfService + " · " + Price(grant.Fee);
+            var prior = LastReceipt(box);
+            string service = meal != null ? " took one " + meal : " · " + grant.NameOfService;
+            string line = $"Day {WorldClock.DayIndex(WorldClock.CurrentTick) + 1} · {worker.GetDisplayName()}{service} · {Price(grant.Fee)}";
             tx.ApplyAtCommit(() => { box.RemovePart(grant); box.Properties[Last] = line; },
                 () => { box.AddPart(grant); if (prior == null) box.Properties.Remove(Last); else box.Properties[Last] = prior; });
         }
@@ -270,7 +275,7 @@ namespace CavesOfOoo.Core
             permit.WorkerName = worker.GetDisplayName();
             permit.Duty = worker.GetPart<JourneyPart>().WorkID;
             permit.Fee = offer.Fee;
-            if (!StageSupply(worker, offer.Host, zone, box, item, permit, hp, current, tx)) return false;
+            if (!StageSupply(worker, offer.Host, zone, box, item, permit, hp, current, tx, publicMeal: true)) return false;
             tx.AfterCommit(() => RoadWearPart.Meal(worker, permit.Duty));
             return true;
         }

@@ -267,6 +267,46 @@ namespace CavesOfOoo.Tests
             Assert.IsNull(box.GetProperty("RoadsideReceipt"));
         }
 
+        [TestCase(0, "free", 1)]
+        [TestCase(0, "free", 3)]
+        [TestCase(1, "1 dram", 1)]
+        [TestCase(1, "1 dram", 3)]
+        public void PublicMealKeepsOnePricedSlipAcrossSaveAndAnotherService(int fee, string price, int portions)
+        {
+            Begin();
+            Worker.GetStat("Hitpoints").BaseValue = 10;
+            Supply("DriedMeat", portions);
+            Supply("Waterskin", 2);
+            Post(Player, box, "Meal", fee);
+            Assert.True(BusinessAction.Try(tx => Visitor.TryStage(Grant("Meal"), tx)));
+
+            List<string> Receipts()
+            {
+                var rows = new List<string>();
+                if (PorterMealCache.Describe(Player, box, Zone) is string note) rows.Add(note);
+                RoadsideActions.Describe(box, rows);
+                return rows;
+            }
+
+            var rows = Receipts();
+            Assert.AreEqual(1, rows.Count, string.Join("\n", rows));
+            string slip = rows.Single();
+            Assert.That(slip, Does.Contain(Worker.GetDisplayName()).And.Contain("took one dried meat").And.Contain(price));
+            Assert.AreEqual(1 + fee, TradeSystem.GetDrams(Player));
+            Assert.AreEqual(portions - 1, box.GetPart<ContainerPart>().Contents
+                .Where(item => item.BlueprintName == "DriedMeat").Sum(item => BarterDeal.Units(item)));
+
+            Worker.ApplyEffect(new ParchedEffect());
+            Post(Player, box, "Water", 0);
+            Resume();
+            Assert.AreEqual(1, Receipts().Count(row => row == slip));
+            Assert.True(BusinessAction.Try(tx => Visitor.TryStage(Grant("Water"), tx)));
+            var after = Receipts();
+            Assert.AreEqual(2, after.Count);
+            CollectionAssert.Contains(after, slip);
+            Assert.That(after.Single(s => s != slip), Does.Contain("drink").And.Contain("free"));
+        }
+
         [Test]
         public void RepostingCannotBillTheSameWorkerForTwoServingsOnOneDuty()
         {

@@ -92,10 +92,12 @@ namespace CavesOfOoo.Core
                 || !tx.TryClaim(worker, worker, service.Key) || !tx.TryClaim(box, worker, service.Key)
                 || facility != null && !tx.TryClaim(facility, worker, service.Key)) return false;
             tx.Do(() => pending = true, () => pending = false);
+            // Spending the last serving removes it from the box during staging.
+            string meal = service is RoadMeal && offer.Stock is { } food ? InventoryPart.GetUnitDisplayName(food) : null;
             if (!service.Stage(worker, offer, Current, tx)) return false;
             tx.BeforeCommit(Current);
             if (fee > 0) tx.DeferCurrencyTransfer(worker, host, fee);
-            RoadsideActions.Credit(worker, offer, tx);
+            RoadsideActions.Credit(worker, offer, tx, meal);
             tx.ApplyAtCommit(() =>
             {
                 Services = (LastDuty == trip.WorkID ? Services : "") + selected;

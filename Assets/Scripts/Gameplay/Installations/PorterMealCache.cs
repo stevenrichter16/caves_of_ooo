@@ -232,7 +232,7 @@ namespace CavesOfOoo.Core
             => BusinessAction.Try(tx => StageSupply(worker, employer, zone, box, item, permit, hp, allowed, tx));
 
         static bool StageSupply(Entity worker, Entity employer, Zone zone, Entity box, Entity item, Permit permit,
-            Stat hp, Func<bool> allowed, InventoryTransaction tx)
+            Stat hp, Func<bool> allowed, InventoryTransaction tx, bool publicMeal = false)
         {
             string healing = CompanionCareActions.WorkerMealHealing(item);
             if (hp == null || hp.Value <= 0 || (!permit.Dressing && healing == null)) return false;
@@ -273,6 +273,7 @@ namespace CavesOfOoo.Core
                 box.Properties[LastOwner] = employer.ID;
                 box.Properties[LastSlip] = permit.Dressing
                     ? $"Day {day}: {permit.WorkerName} used one {permit.ItemName} for {treated}."
+                    : publicMeal ? RoadsideActions.LastReceipt(box)
                     : $"Day {day}: {permit.WorkerName} took one {permit.ItemName} here.";
                 if (!permit.Dressing && !string.IsNullOrEmpty(permit.Duty))
                     worker.GetPart<TravelMemoryPart>()?.Remember(TravelAct.Meal,
