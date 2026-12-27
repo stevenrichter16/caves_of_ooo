@@ -182,11 +182,20 @@ namespace CavesOfOoo.Tests
                 Assert.True(f.Zone.MoveEntity(f.Player, at.x - 1, at.y));
                 var enemy = f.Zone.GetReadOnlyEntities().Single(e => e.BlueprintName == "CurationHalfSet"); var brain = enemy.GetPart<BrainPart>();
                 brain.CurrentZone = f.Zone; brain.Rng = new Random(64); brain.SetPersonallyHostile(f.Player, false);
-                // Model the already-aggravated threat's ordinary pursuit, then let
-                // actual Brain turns and MovementSystem encounter the real barrier.
-                brain.PushGoal(new KillGoal(f.Player)); MessageLog.Clear(); int hp = f.Player.GetStatValue("Hitpoints");
-                for (int turn = 0; turn < 12; turn++) enemy.FireEventAndRelease(GameEvent.New("TakeTurn"));
+                // A closed gate hides the player. Exercise both the real blocked
+                // move and a finite search for the last position the hunter saw.
+                Assert.True(f.Zone.MoveEntity(enemy, at.x + 1, at.y));
+                var hunt = new KillGoal(f.Player) { HasLastSeen = true, LastSeenX = at.x - 1, LastSeenY = at.y,
+                    SearchRemaining = KillGoal.MaximumSearchActions };
+                brain.PushGoal(hunt);
+                MessageLog.Clear(); int hp = f.Player.GetStatValue("Hitpoints");
+                Assert.False(MovementSystem.TryMove(enemy,f.Zone,-1,0));
+                enemy.FireEventAndRelease(GameEvent.New("TakeTurn"));
+                Assert.True(hunt.Searching);
                 Assert.AreEqual(AIState.Chase, brain.CurrentState); Assert.AreSame(f.Player, brain.Target);
+                for (int turn = 1; turn < 12; turn++) enemy.FireEventAndRelease(GameEvent.New("TakeTurn"));
+                Assert.True(hunt.Abandoned);
+                Assert.AreNotSame(f.Player, brain.Target);
                 Assert.Greater(f.Zone.GetEntityPosition(enemy).x, at.x); Assert.True(gate.GetPart<DoorPart>().IsClosed);
                 Assert.AreEqual(hp, f.Player.GetStatValue("Hitpoints"));
                 Assert.False(MessageLog.GetMessages().Any(m => m.Contains("That door cannot be used right now.")), "Blocked NPC pursuit must not impersonate the player's door action twelve times.");
