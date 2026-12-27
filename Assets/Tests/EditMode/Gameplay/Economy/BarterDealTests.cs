@@ -250,6 +250,24 @@ namespace CavesOfOoo.Tests
 
         // ════════════════ the drams tender ════════════════
 
+        [TestCase(-1, "You pay 1 dram.")] [TestCase(1, "You receive 1 dram.")]
+        [TestCase(-2, "You pay 2 drams.")] [TestCase(2, "You receive 2 drams.")]
+        public void MixedReceiptsUseTheActualCashDifference(int balance, string phrase)
+        {
+            var (player, trader) = Market(Spread);
+            var apples = Give(player, "Starapple", 20);
+            apples.GetPart<CommercePart>().Value = 1; // one dram per unit at the minimum
+            var purchase = Give(trader, "Dagger");
+            purchase.GetPart<CommercePart>().Value = 3;
+            var deal = new BarterDeal(player, trader);
+            Assert.True(deal.SetTake(purchase, 1));
+            Assert.True(deal.SetGive(apples, deal.TakeValue + balance));
+            Assert.AreEqual(balance, deal.Balance);
+            Assert.True(Barter.TryDeal(deal, out string reason), reason);
+            Assert.AreEqual(100 + balance, TradeSystem.GetDrams(player));
+            Assert.That(MessageLog.GetLast(), Does.EndWith(phrase));
+        }
+
         [Test] public void ADramDealSettlesTheDifferenceEitherWay()
         {
             var (player, trader) = Market(Spread);

@@ -457,16 +457,17 @@ namespace CavesOfOoo.Core
 
         static string Receipt(DealCommand c)
         {
+            static string Drams(int amount) => amount == 1 ? "1 dram" : amount + " drams";
             // A part of a stack sold through the quantity picker is a sale, and reads as one. It said
             // "You trade 4 salvaged timber (x6) for nothing. You receive 12 drams." (seen in play, 2026-12-12).
             if (c.GivenNames.Length > 0 && c.TakenNames.Length == 0 && c.DramsReceived > 0 && c.DramsPaid == 0 && c.Surplus == 0)
-                return $"You sell {c.GivenNames} for {c.DramsReceived} dram{(c.DramsReceived == 1 ? "" : "s")}.";
+                return $"You sell {c.GivenNames} for {Drams(c.DramsReceived)}.";
             if (c.TakenNames.Length > 0 && c.GivenNames.Length == 0 && c.DramsPaid > 0 && c.DramsReceived == 0 && c.Surplus == 0)
-                return $"You buy {c.TakenNames} for {c.DramsPaid} dram{(c.DramsPaid == 1 ? "" : "s")}.";
+                return $"You buy {c.TakenNames} for {Drams(c.DramsPaid)}.";
             string text = "You trade " + (c.GivenNames.Length > 0 ? c.GivenNames : "nothing")
                 + " for " + (c.TakenNames.Length > 0 ? c.TakenNames : "nothing") + ".";
-            if (c.DramsPaid > 0) text += $" You pay {c.DramsPaid} drams.";
-            if (c.DramsReceived > 0) text += $" You receive {c.DramsReceived} drams.";
+            if (c.DramsPaid > 0) text += $" You pay {Drams(c.DramsPaid)}.";
+            if (c.DramsReceived > 0) text += $" You receive {Drams(c.DramsReceived)}.";
             if (c.Surplus > 0) text += $" They keep {c.Surplus} worth over.";
             return text;
         }
