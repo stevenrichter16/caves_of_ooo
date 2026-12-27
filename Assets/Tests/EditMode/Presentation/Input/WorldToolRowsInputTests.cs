@@ -597,6 +597,54 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual('p', shortcuts[s.Actions.IndexOf(pour)]);
         }
 
+        [TestCase("talk")]
+        [TestCase("moved")]
+        [TestCase("replaced")]
+        [TestCase("hidden")]
+        [TestCase("hostile")]
+        [TestCase("extra speaker")]
+        [TestCase("out of reach")]
+        [TestCase("dead")]
+        public void AUniqueSpeakerAmongLooseItemsCanBeAddressedWithoutLosingPickup(string scene)
+        {
+            using var s = new Scene();
+            var item = PutOverRow(s, "Dagger");
+            var guest = PutOverRow(s, "Merchant");
+            // A speaker with no authored node still has the ordinary greeting.
+            guest.GetPart<ConversationPart>().ConversationID = "";
+            int tick = s.Turns.TickCount;
+            OpenRow(s);
+            Assert.True(s.Menu.SelectedCellIsPile);
+            Assert.AreEqual(WorldInteractionSystem.ViewPileCommand, s.Actions[0].Command);
+            Assert.True(s.Actions.Any(a => a.Command == WorldInteractionSystem.PickCellCommand));
+            var chat = s.Actions.SingleOrDefault(a => a.Command == "Chat");
+            Assert.NotNull(chat);
+            Assert.AreSame(guest, chat.VisibleWorldTarget);
+            Assert.AreEqual('c', chat.Key);
+            StringAssert.Contains(guest.GetDisplayName(), chat.Display);
+
+            switch (scene)
+            {
+                case "moved": s.Zone.MoveEntity(guest, 5, 5); break;
+                case "replaced":
+                    s.Zone.RemoveEntity(guest);
+                    PutOverRow(s, "Merchant").ID = guest.ID;
+                    break;
+                case "hidden": guest.GetPart<RenderPart>().Visible = false; break;
+                case "extra speaker": PutOverRow(s, "Villager"); break;
+                case "out of reach": s.Zone.MoveEntity(s.Player, 3, 4); break;
+                case "dead": guest.SetTag("_DeathHandled"); break;
+                case "hostile": guest.GetPart<BrainPart>().SetPersonallyHostile(s.Player); break;
+            }
+            if (scene != "talk" && scene != "replaced")
+                Assert.False(WorldInteractionSystem.BuildPileSummaryActions(s.Cell, s.Player).Any(a => a.Command == "Chat"));
+            MessageLog.Clear();
+            s.Choose(chat);
+            Assert.AreEqual(scene == "talk", MessageLog.GetMessages().Any(m => m.Contains("says,") && m.Contains("Hi.")));
+            Assert.AreEqual(tick, s.Turns.TickCount);
+            Assert.AreSame(s.Cell, s.Zone.GetEntityCell(item));
+        }
+
         [Test]
         public void ChatCannotFallThroughToACarriedToolWhenTheSpeakerWalksAway()
         {

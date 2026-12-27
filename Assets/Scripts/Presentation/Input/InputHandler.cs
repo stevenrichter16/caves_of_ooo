@@ -3535,6 +3535,18 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
+            // The pile's default owner can be a dropped item or a corpse.
+            // Keep the ordinary conversation path, bound to the speaker we showed.
+            if (action.Command == "Chat" && action.VisibleWorldTarget is { } speaker)
+            {
+                if (!isPileCell || WorldInteractionSystem.PileSpeaker(cell, PlayerEntity) != speaker)
+                {
+                    MessageLog.Add("You can no longer speak with them here.");
+                    _inputState = _worldActionMenuReturnState;
+                    return;
+                }
+                target = speaker;
+            }
             if (action.Drench is { NeedsConfirmation: true } drench)
             {
                 BeginDrenchConfirmation(drench);

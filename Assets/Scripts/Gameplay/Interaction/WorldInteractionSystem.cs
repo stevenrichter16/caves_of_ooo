@@ -382,6 +382,26 @@ namespace CavesOfOoo.Core
             return null;
         }
 
+        // One clear speaker can be addressed over loose items. A crowd
+        // still needs an explicit choice in Everything here.
+        internal static Entity PileSpeaker(Cell cell, Entity actor)
+        {
+            var zone = cell?.ParentZone;
+            if (zone == null || actor?.SpatialZone != zone || !cell.IsVisible || !cell.Explored) return null;
+            Entity found = null;
+            foreach (var guest in cell.Occupants)
+            {
+                if (guest == actor || !IsQueryable(guest) || !guest.HasTag("Creature")
+                    || guest.GetPart<ConversationPart>()?.ParentEntity != guest
+                    || !LocalGatheringClaims.Alive(guest) || !LocalGatheringClaims.Friendly(guest, actor)
+                    || !WorldResourceActions.DisclosedGroundOccupant(guest, zone, cell)
+                    || !WorldResourceActions.Nearby(actor, guest, zone)) continue;
+                if (found != null) return null;
+                found = guest;
+            }
+            return found;
+        }
+
         /// <summary>
         /// Command prefix for the look-mode "what's here" picker rows; the
         /// suffix is the target entity's ID. InputHandler intercepts these
@@ -509,6 +529,12 @@ namespace CavesOfOoo.Core
                 rows.AddAction("ViewPile",
                     takeable == 1 ? "take item (1)" : $"take items ({takeable})",
                     ViewPileCommand, 'g', 40);
+            }
+
+            if (PileSpeaker(cell, actor) is { } speaker)
+            {
+                rows.AddAction("Chat", "chat with " + speaker.GetDisplayName(), "Chat", 'c', 10)
+                    .AtVisibleEntity(cell.ParentZone, speaker);
             }
 
             rows.AddAction("Examine", "examine", "Examine", 'x', 0);
