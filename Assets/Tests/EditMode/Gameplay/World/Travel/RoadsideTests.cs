@@ -193,6 +193,39 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(night && onRoll, new RoadBed().Requested(Worker, Grant("Bed")));
         }
 
+        [Test]
+        public void ALoadedOfferCannotBeRedeemedAtTheSameCoordinatesInAnotherArea()
+        {
+            Begin(WorldClock.BandLengthTicks + 5);
+            Worker.GetStat("Hitpoints").BaseValue = 10;
+            Supply("DriedMeat", 2);
+            Post(Player, box, "Meal", 1);
+            Resume();
+            var grant = Grant("Meal");
+            var meal = grant.Stock;
+            var there = new Zone("Overworld.1.0.0");
+            Assert.AreNotEqual(Zone.ZoneID, there.ZoneID);
+            Assert.True(grant.Current(Worker, Zone));
+            // Move both objects together. Their IDs, coordinates, separation,
+            // stamps, health, fee and stock all still match.
+            Assert.True(Zone.TryTransferEntityTo(box, there, 19, 9));
+            Assert.True(Zone.TryTransferEntityTo(Worker, there, 20, 10));
+            Assert.False(grant.StillPostedAt(box, there));
+            Assert.False(grant.Current(Worker, there));
+            Assert.False(BusinessAction.Try(tx => Visitor.TryStage(grant, tx)));
+            Assert.AreSame(meal, grant.Stock);
+            Assert.AreEqual(2, meal.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(1, TradeSystem.GetDrams(Player));
+            Assert.Zero(Visitor.Purchases);
+            Assert.IsNull(RoadsideActions.LastReceipt(box));
+
+            Assert.True(there.TryTransferEntityTo(box, Zone, 19, 9));
+            Assert.True(there.TryTransferEntityTo(Worker, Zone, 20, 10));
+            Assert.True(BusinessAction.Try(tx => Visitor.TryStage(grant, tx)));
+            Assert.AreEqual(2, TradeSystem.GetDrams(Player));
+            Assert.AreEqual(1, Visitor.Purchases);
+        }
+
         [TestCase("current")] [TestCase("expired")] [TestCase("moved")]
         public void ALoadedOfferIsGoodOnlyOnceAndAtItsOriginalBox(string change)
         {
