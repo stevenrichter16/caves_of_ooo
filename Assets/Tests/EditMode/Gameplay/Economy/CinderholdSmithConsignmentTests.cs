@@ -10,6 +10,7 @@ namespace CavesOfOoo.Tests
 {
     public sealed class CinderholdSmithConsignmentTests : FiftyWorldFixture
     {
+        const int Opening = 10, NextSpecial = Opening + WorldClock.DayLengthTicks;
         const string City = "Overworld.6.6.0";
         static readonly string[] Choices = { "SplitHaftTokenTrinket", "ShortSword", "Mace", "Spear", "Hatchet", "LongSword",
             "Battleaxe", "Warhammer", "SteelBladeComponent", "SerratedEdgeComponent", "StunGasGrenade" };
@@ -27,7 +28,7 @@ namespace CavesOfOoo.Tests
         }
         Entity Smith(string bp = "Weaponsmith")
         { var e = Place(bp); e.ID = "cinderhold-supply-smith"; e.GetPart<InventoryPart>().MaxWeight = 1000; TradeSystem.SetDrams(e, 10000); return e; }
-        MerchantStockPart Start(Entity e, int tick = 10)
+        MerchantStockPart Start(Entity e, int tick = Opening)
         { Assert.True(MerchantStockService.Reconcile(e, Zone, tick)); var s = e.GetPart<MerchantStockPart>(); Assert.NotNull(s); return s; }
         static int Units(Entity e, string bp) => e.GetPart<InventoryPart>().Objects.Where(i => i.BlueprintName == bp).Sum(BarterDeal.Units);
         void Probe(string bp, Action<Entity> callback)
@@ -51,7 +52,7 @@ namespace CavesOfOoo.Tests
         {
             var e = Smith(); var s = Start(e); var seen = new HashSet<string>(); string previous = null;
             for (int n = 0; n < Choices.Length; n++) {
-                if (n > 0) Assert.True(MerchantStockService.Reconcile(e, Zone, 10 + n * 1200));
+                if (n > 0) Assert.True(MerchantStockService.Reconcile(e, Zone, Opening + n * WorldClock.DayLengthTicks));
                 Assert.AreEqual(2, s.Specials.Count); Assert.False(s.BonusApplied); Assert.AreNotEqual(previous, s.SelectionRaw); previous = s.SelectionRaw;
                 foreach (var item in s.Specials) { seen.Add(item.BlueprintName); Assert.AreEqual(1, BarterDeal.Units(item)); Assert.True(MerchantStockService.IsSpecial(e, item)); }
             }
@@ -93,19 +94,19 @@ namespace CavesOfOoo.Tests
             var e = Smith(); var old = Saved(e); Assert.IsNull(old.GetPart<MerchantStockPart>());
             Assert.True(Zone.RemoveEntity(e)); Assert.True(Zone.AddEntity(old, 11, 10)); var s = Start(old); var copy = Saved(old); var t = copy.GetPart<MerchantStockPart>();
             Assert.AreEqual(s.SelectionRaw, t.SelectionRaw); CollectionAssert.AreEqual(s.Specials.Select(i => i.ID), t.Specials.Select(i => i.ID));
-            Assert.AreEqual(2, Units(copy, "IronSpikeComponent")); Assert.AreEqual(10, t.LastSpecialTick);
+            Assert.AreEqual(2, Units(copy, "IronSpikeComponent")); Assert.AreEqual(Opening, t.LastSpecialTick);
         }
         [Test] public void ViewAndTradeReservationsProtectTheExistingLot()
         {
-            var e = Smith(); var s = Start(e); using (MerchantStockService.BeginView(e)) Assert.False(MerchantStockService.Reconcile(e, Zone, 1210));
+            var e = Smith(); var s = Start(e); using (MerchantStockService.BeginView(e)) Assert.False(MerchantStockService.Reconcile(e, Zone, NextSpecial));
             var deal = new BarterDeal(Actor, e); Assert.True(deal.SetTake(s.Specials[0], 1));
-            Assert.False(MerchantStockService.Reconcile(e, Zone, 1210)); MerchantStockService.ForgetOffer(deal);
-            Assert.True(MerchantStockService.Reconcile(e, Zone, 1210)); Assert.AreEqual(1, s.Generation);
+            Assert.False(MerchantStockService.Reconcile(e, Zone, NextSpecial)); MerchantStockService.ForgetOffer(deal);
+            Assert.True(MerchantStockService.Reconcile(e, Zone, NextSpecial)); Assert.AreEqual(1, s.Generation);
         }
         [Test] public void BoughtAndResoldSpecialSurvivesLaterRotation()
         {
             var e = Smith(); var s = Start(e); var item = s.Specials[0]; Assert.True(TradeSystem.BuyFromTrader(Actor, e, item)); Assert.True(TradeSystem.SellToTrader(Actor, e, item));
-            Assert.False(MerchantStockService.IsSpecial(e, item)); Assert.True(MerchantStockService.Reconcile(e, Zone, 1210)); Assert.Contains(item, e.GetPart<InventoryPart>().Objects);
+            Assert.False(MerchantStockService.IsSpecial(e, item)); Assert.True(MerchantStockService.Reconcile(e, Zone, NextSpecial)); Assert.Contains(item, e.GetPart<InventoryPart>().Objects);
         }
         [Test] public void ChangedResidentComponentSurvivesAndCannotHideTheCanonicalDeficit()
         {
@@ -130,7 +131,7 @@ namespace CavesOfOoo.Tests
         {
             var e = Smith(); bool fired = false;
             Probe("StunGasGrenade", item => { fired = true; var field = typeof(GasGrenadePart).GetField(name); field.SetValue(item.GetPart<GasGrenadePart>(), field.FieldType == typeof(string) ? (object)"wrong" : 99); });
-            for (int n = 0; n < Choices.Length && !fired; n++) { var before = e.GetPart<InventoryPart>().Objects.ToArray(); bool result = MerchantStockService.Reconcile(e, Zone, 10 + n * 1200); if (fired) { Assert.False(result); CollectionAssert.AreEqual(before, e.GetPart<InventoryPart>().Objects); } else Assert.True(result); }
+            for (int n = 0; n < Choices.Length && !fired; n++) { var before = e.GetPart<InventoryPart>().Objects.ToArray(); bool result = MerchantStockService.Reconcile(e, Zone, Opening + n * WorldClock.DayLengthTicks); if (fired) { Assert.False(result); CollectionAssert.AreEqual(before, e.GetPart<InventoryPart>().Objects); } else Assert.True(result); }
             Assert.True(fired);
         }
         [Test] public void FactoryChangingLocationCannotPublishLocalStock()

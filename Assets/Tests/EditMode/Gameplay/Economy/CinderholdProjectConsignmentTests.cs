@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Collections.Generic;
 using CavesOfOoo.Core;
 using CavesOfOoo.Data;
@@ -11,6 +10,7 @@ namespace CavesOfOoo.Tests
 {
     public sealed class CinderholdProjectConsignmentTests : FiftyWorldFixture
     {
+        const int Opening = 10, NextSpecial = Opening + WorldClock.DayLengthTicks;
         const string City = "Overworld.6.6.0", Sealed = "Cinderhold.Sealed";
         EntityFactory oldTrader, oldRestock;
         [SetUp] public void SetupSupply()
@@ -29,7 +29,7 @@ namespace CavesOfOoo.Tests
         void Stable() { var site = Local().GetSite("Pump"); Assert.NotNull(site); site.Stage = RepairStage.StableRepair; }
         Entity Smith()
         { var s = Place("Weaponsmith"); s.ID = "project-cinder-smith"; s.GetPart<InventoryPart>().MaxWeight = 1000; TradeSystem.SetDrams(s, 1000); return s; }
-        MerchantStockPart Start(Entity s, int tick = 10)
+        MerchantStockPart Start(Entity s, int tick = Opening)
         { Assert.True(MerchantStockService.Reconcile(s, Zone, tick)); return s.GetPart<MerchantStockPart>(); }
         Entity Rod(Entity s) => s.GetPart<MerchantStockPart>().Specials.Single(i => i.BlueprintName == "SoundingRod");
         [TestCase(RepairStage.StableRepair)] [TestCase(RepairStage.ImprovedWithCaretaker)]
@@ -38,7 +38,7 @@ namespace CavesOfOoo.Tests
             var s = Smith(); var stock = Start(s); var old = stock.Specials.ToArray();
             Local().GetSite("Pump").Stage = stage; MerchantStockService.Reconcile(s, Zone, 11);
             Assert.False(stock.BonusApplied); CollectionAssert.AreEqual(old, stock.Specials); StringAssert.Contains("next", MerchantStockService.ProjectBenefit(s));
-            Assert.True(MerchantStockService.Reconcile(s, Zone, 1210)); Assert.True(stock.BonusApplied); Assert.AreEqual(3, stock.Specials.Count); Assert.NotNull(Rod(s));
+            Assert.True(MerchantStockService.Reconcile(s, Zone, NextSpecial)); Assert.True(stock.BonusApplied); Assert.AreEqual(3, stock.Specials.Count); Assert.NotNull(Rod(s));
         }
         [Test] public void SealingTheSeepIsAnEqualLastingAlternative()
         { Local().SetCondition(Sealed, true); var s = Smith(); var stock = Start(s); Assert.True(stock.BonusApplied); Assert.AreEqual(3, stock.Specials.Count); Assert.NotNull(Rod(s)); }
@@ -64,9 +64,9 @@ namespace CavesOfOoo.Tests
         { Stable(); Zone.ZoneID = zone; var s = Smith(); Start(s); Assert.AreEqual(2, s.GetPart<MerchantStockPart>().Specials.Count); Assert.IsEmpty(MerchantStockService.ProjectBenefit(s)); }
         [Test] public void DueBoundaryAndReopeningCannotRerollOrDuplicateTheRod()
         {
-            Stable(); var s = Smith(); var stock = Start(s); var first = Rod(s); MerchantStockService.Reconcile(s, Zone, 1209); Assert.AreSame(first, Rod(s));
-            Assert.True(MerchantStockService.Reconcile(s, Zone, 1210)); Assert.AreNotSame(first, Rod(s));
-            var current = Rod(s); for (int i = 0; i < 3; i++) { TradeSystem.GetTraderStock(s); MerchantStockService.Reconcile(s, Zone, 1210); }
+            Stable(); var s = Smith(); var stock = Start(s); var first = Rod(s); MerchantStockService.Reconcile(s, Zone, NextSpecial - 1); Assert.AreSame(first, Rod(s));
+            Assert.True(MerchantStockService.Reconcile(s, Zone, NextSpecial)); Assert.AreNotSame(first, Rod(s));
+            var current = Rod(s); for (int i = 0; i < 3; i++) { TradeSystem.GetTraderStock(s); MerchantStockService.Reconcile(s, Zone, NextSpecial); }
             Assert.AreSame(current, Rod(s)); Assert.AreEqual(1, stock.Generation);
         }
         [Test] public void OrdinaryPaidPurchaseRemovesOnlyThatSpecialMembership()
@@ -79,13 +79,13 @@ namespace CavesOfOoo.Tests
         {
             Stable(); var s = Smith(); Start(s); var rod = Rod(s); Assert.True(TradeSystem.BuyFromTrader(Actor, s, rod));
             rod.GetPart<SoundingRodPart>().LastReading = "Already observed stone."; rod.GetPart<SoundingRodPart>().LastTick = 12; rod.GetPart<SoundingRodPart>().Log.Add("12|known floor|Already observed stone.");
-            Assert.True(TradeSystem.SellToTrader(Actor, s, rod)); Assert.True(MerchantStockService.Reconcile(s, Zone, 1210)); Assert.Contains(rod, s.GetPart<InventoryPart>().Objects);
+            Assert.True(TradeSystem.SellToTrader(Actor, s, rod)); Assert.True(MerchantStockService.Reconcile(s, Zone, NextSpecial)); Assert.Contains(rod, s.GetPart<InventoryPart>().Objects);
             Assert.AreEqual(1, rod.GetPart<SoundingRodPart>().Log.Count); Assert.AreNotSame(rod, Rod(s));
         }
         [Test] public void ModifiedUnboughtRodCannotBeWithdrawnAsPristine()
         {
             Stable(); var s = Smith(); Start(s); var rod = Rod(s); rod.GetPart<SoundingRodPart>().Log.Add("10|known floor|Known answer.");
-            Assert.True(MerchantStockService.Reconcile(s, Zone, 1210)); Assert.Contains(rod, s.GetPart<InventoryPart>().Objects); Assert.False(MerchantStockService.IsSpecial(s, rod));
+            Assert.True(MerchantStockService.Reconcile(s, Zone, NextSpecial)); Assert.Contains(rod, s.GetPart<InventoryPart>().Objects); Assert.False(MerchantStockService.IsSpecial(s, rod));
         }
         [Test] public void BonusRodAndExactMembershipSaveWithoutRerollOrFreeRefresh()
         {
@@ -100,8 +100,8 @@ namespace CavesOfOoo.Tests
         [Test] public void RodIdentityDoesNotGrantOrdinaryGroupingOrPhysicalStackPermission()
         {
             Stable(); var s = Smith(); Start(s); var rod = Rod(s);
-            var method = typeof(InventoryItemGroups).GetMethod("CaptureIdentity", BindingFlags.Static | BindingFlags.NonPublic, null, new[] { typeof(Entity), typeof(InventoryScreenData.ItemDisplay) }, null);
-            Assert.IsNull(method.Invoke(null, new object[] { s, new InventoryScreenData.ItemDisplay { Item = rod, Name = rod.GetDisplayName(), Category = "", State = "", StackCount = 1 } }));
+            Assert.IsNull(InventoryItemGroups.CaptureIdentity(s, new InventoryScreenData.ItemDisplay
+                { Item = rod, Name = rod.GetDisplayName(), Category = "", State = "", StackCount = 1 }));
             Assert.False(rod.GetPart<StackerPart>()?.CanStackWith(Factory.CreateEntity("SoundingRod")) == true);
         }
         void Probe(Action<Entity> callback)
@@ -133,8 +133,8 @@ namespace CavesOfOoo.Tests
         }
         string MerchantKey(Entity s, Entity item)
         {
-            var method = typeof(InventoryItemGroups).GetMethod("CaptureMerchantIdentity", BindingFlags.Static | BindingFlags.NonPublic);
-            return (string)method.Invoke(null, new object[] { s, new InventoryScreenData.ItemDisplay { Item = item, Name = item.GetDisplayName(), Category = "", State = "", StackCount = 1 } });
+            return InventoryItemGroups.CaptureMerchantIdentity(s, new InventoryScreenData.ItemDisplay
+                { Item = item, Name = item.GetDisplayName(), Category = "", State = "", StackCount = 1 });
         }
         [TestCase("null-reading")] [TestCase("null-entry")] [TestCase("too-many")] [TestCase("oversize")] [TestCase("invalid-tick")]
         public void UnsupportedResidentNotebooksHaveNoWithdrawalKey(string change)
@@ -146,7 +146,7 @@ namespace CavesOfOoo.Tests
             if (change == "too-many") for (int i = 0; i <= SoundingRodPart.LogSize; i++) rod.Log.Add("entry");
             if (change == "oversize") rod.LastReading = new string('x', 16384);
             if (change == "invalid-tick") rod.LastTick = -2;
-            Assert.IsNull(MerchantKey(s, item)); Assert.True(MerchantStockService.Reconcile(s, Zone, 1210));
+            Assert.IsNull(MerchantKey(s, item)); Assert.True(MerchantStockService.Reconcile(s, Zone, NextSpecial));
             Assert.Contains(item, s.GetPart<InventoryPart>().Objects);
         }
         [Test] public void NotebookKeyFramesActualOrderedEntriesAndNeverRewritesThem()
@@ -161,7 +161,7 @@ namespace CavesOfOoo.Tests
         [Test] public void ProjectMessagesFitTheExistingStatusLine()
         {
             var s = Smith(); Start(s); Assert.That(MerchantStockService.ProjectBenefit(s).Length, Is.InRange(1,78)); Stable(); Assert.That(MerchantStockService.ProjectBenefit(s).Length, Is.InRange(1,78));
-            MerchantStockService.Reconcile(s, Zone, 1210); Assert.That(MerchantStockService.ProjectBenefit(s).Length, Is.InRange(1,78));
+            MerchantStockService.Reconcile(s, Zone, NextSpecial); Assert.That(MerchantStockService.ProjectBenefit(s).Length, Is.InRange(1,78));
         }
     }
 }
