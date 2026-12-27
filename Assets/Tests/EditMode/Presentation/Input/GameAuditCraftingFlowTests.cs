@@ -1155,6 +1155,46 @@ namespace CavesOfOoo.Tests
             Assert.False(restored.Knows("make_camp_box"));
         }
 
+        [TestCase(16, 17)] [TestCase(16, 16)] [TestCase(3, 11)]
+        public void PreparationNamesEachTimberStackAndUsesOnlyTheSelectedOne(int first, int second)
+        {
+            var prior = SeedPart.Factory;
+            try
+            {
+                SeedPart.Factory = Factory;
+                var left = Carry("SalvagedTimber", first);
+                var right = Item("SalvagedTimber");
+                right.GetPart<StackerPart>().StackCount = second;
+                Assert.True(Inventory.AddRetrievedObject(right));
+                OpenRecipes();
+                var rows = (IList)Get("_craftRows");
+                var format = typeof(InventoryUI).GetMethod("PackRecipeListLabels", BindingFlags.NonPublic | BindingFlags.Static);
+                var labels = new HashSet<string>();
+                int selected = -1;
+                for (int i = 0; i < rows.Count; i++)
+                {
+                    if (Field(rows[i], "RecipeAction") is not InventoryAction { RecipeId: "make_camp_box" } action) continue;
+                    var item = (Entity)Field(rows[i], "Item");
+                    var count = item.GetPart<StackerPart>().StackCount;
+                    var label = ((string Name, string Highlights))format.Invoke(null, new[] { rows[i], 24, 1, 1 });
+                    Assert.That(label.Name, Does.StartWith("Camp box").And.Contain("x" + count));
+                    Assert.LessOrEqual(label.Name.Length, 24);
+                    Assert.True(labels.Add(label.Name), "Each physical stack needs a distinct row.");
+                    Assert.AreEqual(count < 4, action.IsDisabled);
+                    if (item == right) selected = i;
+                }
+                Assert.AreEqual(2, labels.Count);
+                Assert.GreaterOrEqual(selected, 0);
+                Set("_craftCursorIndex", selected);
+                Call("ExecutePackRecipe", KeyCode.Return);
+                Assert.True(UI.ConsumePendingPackRecipeTurn());
+                Assert.AreEqual(first, left.GetPart<StackerPart>().StackCount);
+                Assert.AreEqual(second - 4, right.GetPart<StackerPart>().StackCount);
+                Assert.AreEqual(1, Inventory.Objects.Count(i => i.BlueprintName == "CampBox"));
+            }
+            finally { SeedPart.Factory = prior; }
+        }
+
         [Test]
         public void PackRecipesGroupTheSameActionsOfferedOnTimberAndCord()
         {

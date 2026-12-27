@@ -57,6 +57,7 @@ namespace CavesOfOoo.Rendering
             public InventoryAction RecipeAction;
             public PackRecipeCategory RecipeSection;
             public int? RecipeWeight;
+            public int RecipeStack;
             public string OtherRecipe;
             public MaterialChoice[] Materials;
         }

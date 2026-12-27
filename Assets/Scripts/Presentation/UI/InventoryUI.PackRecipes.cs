@@ -214,6 +214,32 @@ namespace CavesOfOoo.Rendering
                 }
                 previous = category;
             }
+            NumberRecipeStacks();
+        }
+
+        // A recipe can spend one particular stack. Preserve the original commands
+        // and source order. Label only otherwise identical choices in this view.
+        private void NumberRecipeStacks()
+        {
+            var stacks = Enumerable.Range(0, _craftRows.Count).Where(i =>
+            {
+                var row = _craftRows[i];
+                return row.RecipeAction is { GearPlan: null } action && string.IsNullOrEmpty(action.RecipeVariant)
+                    && row.Item?.HasPart<StackerPart>() == true;
+            }).GroupBy(i => (_craftRows[i].RecipeAction.RecipeId, _craftRows[i].Item.BlueprintName));
+            foreach (var group in stacks)
+            {
+                if (group.Count() < 2) continue;
+                var sources = group.GroupBy(i => _craftRows[i].Item).ToArray();
+                if (sources.Length < 2) continue;
+                for (int index = 0; index < sources.Length; index++)
+                    foreach (int i in sources[index])
+                    {
+                        var row = _craftRows[i];
+                        row.RecipeStack = index + 1;
+                        _craftRows[i] = row;
+                    }
+            }
         }
 
         private bool ToggleSelectedRecipeSection()
@@ -276,13 +302,19 @@ namespace CavesOfOoo.Rendering
                 string title = split > 0 ? row.Text.Substring(0, split) : Truncate(row.Text, Math.Max(6, available));
                 return (Truncate(title + separator + variant, columns), "");
             }
+            if (row.RecipeStack > 0)
+            {
+                string suffix = $" - stack {row.RecipeStack} x{row.Count}";
+                if (columns - suffix.Length < 5) suffix = $" {row.RecipeStack} x{row.Count}";
+                row.Text = Truncate(row.Text, columns - suffix.Length) + suffix;
+            }
             var highlights = row.RecipeAction?.RecipeHighlights;
             if (highlights == null || highlights.Count == 0)
                 return (Truncate(row.Text, columns), "");
 
             // Keep individual effects intact. A very long name still leaves room for a short effect,
             // while the details pane always holds the full name and mechanics.
-            int reserved = Math.Min(columns / 2,
+            int reserved = row.RecipeStack > 0 ? 0 : Math.Min(columns / 2,
                 (highlights[0].Length * highlightGlyph + nameGlyph - 1) / nameGlyph + PackRecipeLabelGap);
             string name = Truncate(row.Text, columns - reserved);
             int remaining = (width - (name.Length + PackRecipeLabelGap) * nameGlyph) / highlightGlyph;
