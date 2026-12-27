@@ -55,7 +55,7 @@ namespace CavesOfOoo.Tests
             string name = merchant.GetDisplayName();
             Assert.That(Reply(), Does.Contain(name).And.Contain("Ask to trade").And.Contain("Concord wagons"));
             at.IsVisible = false;
-            Assert.That(Reply(), Does.Not.Contain(name).And.Contain("west of the square"));
+            Assert.That(Reply(), Does.Not.Contain(name).And.Contain("either side of the square"));
             at.IsVisible = true;
             at.Explored = false;
             Assert.That(Reply(), Does.Not.Contain(name));
@@ -216,11 +216,25 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void RegionalRemindersUseTownCompassAndLeaveUnknownLocationsBlank()
+        {
+            Assert.Zero(RegionalSituationNotes.MeetingSector(null));
+            Assert.Zero(RegionalSituationNotes.MeetingSector(new Cell(-1, 0)));
+            Assert.AreEqual(1, RegionalSituationNotes.MeetingSector(new Cell(0, 0)));
+            Assert.AreEqual(5, RegionalSituationNotes.MeetingSector(new Cell(39, 11)));
+            Assert.AreEqual(7, RegionalSituationNotes.MeetingSector(new Cell(15, 18)));
+            Assert.AreEqual(9, RegionalSituationNotes.MeetingSector(new Cell(79, 24)));
+        }
+
+        [Test]
         public void WellmeetDeliveryPreviewRequiresTheOriginalParcelAndNamesItsPayment()
         {
             var b = Bind("wellmeet-filters");
             StandBy(b.zone, b.recipient);
             Assert.True(b.request.TryAct(player, b.zone, "accept"));
+            string key = RegionalSituationNotes.MeetingKey(b.request.InstanceId);
+            int meeting = RegionalSituationNotes.MeetingSector(b.zone.GetEntityCell(player));
+            Assert.AreEqual(meeting, player.GetIntProperty(key));
             Carry("SilverSand", 2);
             Carry("Sack", 1);
             int money = TradeSystem.GetDrams(player);
@@ -246,14 +260,27 @@ namespace CavesOfOoo.Tests
             MovePlayer(source, at.x, at.y);
             Assert.True(InventorySystem.ExecuteCommand(new PickupCommand(cargo), player, source).Success);
             Assert.That(OnlyDelivery("deliver").Stages[0].Label, Does.Contain("In pack"));
+            Assert.That(OnlyDelivery("deliver").Stages[1].Label, Does.Not.Contain("You met"));
             Assert.That(RegionalSituationNotes.ReadForJournal(player).Single(),
                 Does.StartWith("In pack").And.Contain("\nAt acceptance").And.Contain(note));
             StandBy(b.zone, b.recipient);
             var cell = b.zone.GetEntityCell(b.recipient);
             cell.IsVisible = cell.Explored = true;
-            Assert.That(OnlyDelivery("deliver", travel: false).Stages[1].Label, Does.Contain("in sight, close by"));
+            string Directions() => OnlyDelivery("deliver", travel: false).Stages[1].Label;
+            Assert.That(Directions(), Does.Contain("in sight, close by").And.Not.Contain("You met"));
             cell.IsVisible = false;
-            Assert.That(OnlyDelivery("deliver", travel: false).Stages[1].Label, Does.Not.Contain("in sight"));
+            string hidden = Directions();
+            Assert.That(hidden, Does.Not.Contain("in sight").And.Contain("You met").And.Contain("may have moved"));
+            Assert.That(RegionalSituationNotes.ReadForJournal(player).Single(), Does.Contain(hidden));
+            Assert.True(player.IntProperties.Remove(key));
+            Assert.That(Directions(), Does.Not.Contain("You met"), "Old save with no meeting.");
+            player.IntProperties[key] = 99;
+            Assert.That(Directions(), Does.Not.Contain("You met"));
+            player.IntProperties[key] = meeting;
+            MovePlayer(b.zone, meeting == 1 ? 76 : 2, 2);
+            cell.IsVisible = false;
+            Assert.AreEqual(hidden, Directions(), "Walking around does not move the place we agreed.");
+            StandBy(b.zone, b.recipient);
             cell.IsVisible = true;
 
             var ready = DeliveryRow(b.recipient);

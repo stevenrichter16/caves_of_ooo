@@ -181,6 +181,16 @@ namespace CavesOfOoo.Core
             else return true;
             e.Handled=true;
             var recipient=ParentEntity;
+            if (action != "read")
+            {
+                string key = RegionalSituationNotes.MeetingKey(expectedInstance);
+                int sector = action == "accept" ? RegionalSituationNotes.MeetingSector(zone.GetEntityCell(actor)) : 0;
+                transaction.AfterCommit(() =>
+                {
+                    if (sector > 0) actor.IntProperties[key] = sector;
+                    else actor.IntProperties.Remove(key);
+                });
+            }
             // ES.2: an accepted request is an undertaken act on the closure-ledger;
             // release ends it aloud, delivery carries it through. After commit only,
             // so a rolled-back transaction leaves the ledger untouched.

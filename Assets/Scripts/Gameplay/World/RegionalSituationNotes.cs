@@ -13,6 +13,16 @@ namespace CavesOfOoo.Core
         private const string Prefix="RegionalSituationNote:";
         internal static string NoteKey(string instance)=>Prefix+instance;
         internal static string CompletionKey(string instance)=>"RegionalSituationComplete:"+instance;
+        internal static string MeetingKey(string instance) => "RegionalMeeting:" + instance;
+
+        // The player's own position when they agreed. Older notes have no
+        // sector, and a conversation can never update this from a hidden NPC.
+        private static readonly string[] MeetingAreas =
+            { "", "north-west", "north", "north-east", "west", "centre", "east", "south-west", "south", "south-east" };
+        internal static int MeetingSector(Cell at) =>
+            at == null || at.X < 0 || at.X >= Zone.Width || at.Y < 0 || at.Y >= Zone.Height
+                ? 0 : 1 + at.X * 3 / Zone.Width + 3 * (at.Y * 3 / Zone.Height);
+
         internal static string Record(Entity player,RegionalSituationDefinition definition,string instance,string state,
             Entity recipient,EntityFactory factory,bool localSupplyAvailable)
         {
@@ -134,7 +144,7 @@ namespace CavesOfOoo.Core
             internal readonly string Title, Pack, Return, Pay;
             internal readonly bool Ready;
             internal Progress(RegionalSituationDefinition d, EntityFactory factory, string giver, bool ready, int carried,
-                string bearing)
+                string bearing, int meeting)
             {
                 Title = d.Title;
                 Ready = ready;
@@ -147,6 +157,8 @@ namespace CavesOfOoo.Core
                         + (ready ? "" : $". Any source counts.\nOriginal site · {source}");
                 Return = $"Deliver to {giver} in {d.RecipientName} ({d.RecipientX},{d.RecipientY})";
                 if (bearing.Length > 0) Return += $" · in sight, {bearing}";
+                else if (meeting > 0 && meeting < MeetingAreas.Length)
+                    Return += $"\nYou met in the {MeetingAreas[meeting]} of town. They may have moved";
                 Pay = $"{d.RewardDrams} drams and one {ItemName(factory, d.RewardBlueprint)}.{d.BankBonusText}";
             }
         }
@@ -181,7 +193,8 @@ namespace CavesOfOoo.Core
                     if (town == here) bearing = RegionalGuidance.VisibleBearing(player, giver);
                 }
                 bool ready = RegionalRequestPart.HasGoods(player, d, instance, out int carried);
-                progress = new Progress(d, manager.Factory, entry.GiverName, ready, carried, bearing);
+                int meeting = ready && here == town ? player.GetIntProperty(MeetingKey(instance)) : 0;
+                progress = new Progress(d, manager.Factory, entry.GiverName, ready, carried, bearing, meeting);
                 return true;
             }
             return false;

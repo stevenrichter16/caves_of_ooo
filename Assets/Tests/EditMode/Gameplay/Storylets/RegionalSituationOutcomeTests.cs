@@ -119,9 +119,13 @@ namespace CavesOfOoo.Tests
  {
   var b=Bind("gantry-grain");StandBy(b.zone,b.recipient);Assert.IsTrue(b.request.TryAct(player,b.zone,"accept"));Carry("Emberwheat",2);
   string previous=Note();int money=TradeSystem.GetDrams(player);
+  string key=RegionalSituationNotes.MeetingKey(b.request.InstanceId);
+  int meeting=player.GetIntProperty(key);
+  Assert.That(meeting,Is.InRange(1,9));
   var probe=new OutcomeProbe{Fail=fail};player.AddPart(probe);
   var result=InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(b.recipient,"RegionalRequest:deliver"),player,b.zone);
   Assert.Greater(probe.Calls,0,"Exercise actual native post-action callback.");Assert.AreEqual(!fail,result.Success);
+  Assert.AreEqual(fail?meeting:0,player.GetIntProperty(key));
   if(fail){Assert.AreEqual(previous,Note());Assert.AreEqual(money,TradeSystem.GetDrams(player));Assert.IsFalse(b.request.Completed);}
   else{Assert.AreNotEqual(previous,Note());AssertCompleted(Note());}
  }

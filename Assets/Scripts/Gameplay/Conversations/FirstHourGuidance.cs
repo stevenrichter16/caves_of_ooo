@@ -55,7 +55,7 @@ namespace CavesOfOoo.Core
                     return fallback + $"\n\nFor your share, try {trader.GetDisplayName()} ({way}). " + barter;
                 }
                 // Public landmarks are a lead, not the position of an unseen resident.
-                return fallback + "\n\nI'd look for a Tent-Right merchant by the scales or in the tents west of the square. " + barter;
+                return fallback + "\n\nI'd look for a Tent-Right merchant by the scales or in the tents on either side of the square. " + barter;
             }
             if (conversation == "Crunchy_Quest" && node == "Start" &&
                 speaker.GetPart<QuestBeaconPart>()?.Quest == "CrunchyLocket")

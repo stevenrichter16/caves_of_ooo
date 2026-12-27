@@ -216,6 +216,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(0, probe.MessagesDuringAfter, "Acceptance confirmation cannot precede native AfterInventoryAction completion.");
             Assert.AreEqual(failure == "none" ? 1 : 0, Applied(player, b.recipient), "Only committed acceptance emits an applied diagnostic.");
             Assert.AreEqual(failure == "none", b.request.Accepted);
+            Assert.AreEqual(failure == "none", player.IntProperties.ContainsKey(RegionalSituationNotes.MeetingKey(b.request.InstanceId)));
             Assert.AreEqual(failure == "none" ? 1 : 0, RegionalSituationNotes.Read(player).Count);
             Assert.AreEqual(money, TradeSystem.GetDrams(player));
             if (failure != "none")
@@ -242,6 +243,9 @@ namespace CavesOfOoo.Tests
             var completed = Bind("gantry-grain"); StandBy(completed.zone, completed.recipient);
             Assert.IsTrue(Act(completed, "accept")); Carry("Emberwheat", 2); Assert.IsTrue(Act(completed, "deliver"));
             var notes = RegionalSituationNotes.Read(player).ToArray(); Assert.AreEqual(3, notes.Length);
+            string meeting = RegionalSituationNotes.MeetingKey(active.request.InstanceId);
+            int area = player.GetIntProperty(meeting);
+            Assert.That(area, Is.InRange(1, 9));
             int cached = manager.CachedZoneCount, money = TradeSystem.GetDrams(player);
             Assert.IsFalse(manager.CachedZones.ContainsKey(RegionalSituations.Find("morrowfast-iron").SourceZoneId));
             RoundTripWorld();
@@ -249,6 +253,9 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(money, TradeSystem.GetDrams(player));
             preview = Bind("morrowfast-iron"); active = Bind("cinderhold-iron"); released = Bind("sumphold-oil"); completed = Bind("gantry-grain");
             Assert.IsFalse(preview.request.Accepted); Assert.IsFalse(preview.request.Completed);
+            Assert.AreEqual(area, player.GetIntProperty(meeting));
+            foreach (var other in new[] { preview.request, released.request, completed.request })
+                Assert.False(player.IntProperties.ContainsKey(RegionalSituationNotes.MeetingKey(other.InstanceId)));
             Assert.IsTrue(active.request.Accepted); Assert.IsFalse(active.request.Completed);
             Assert.IsFalse(released.request.Accepted); Assert.IsFalse(released.request.Completed);
             Assert.IsFalse(completed.request.Accepted); Assert.IsTrue(completed.request.Completed);
