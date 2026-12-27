@@ -17,7 +17,7 @@ namespace CavesOfOoo.Core
 
         const string TimberKey = "CutTimber";
         const string BarrierKey = "CutBarrier";
-        static bool WoodCommand(string command) => command?.StartsWith(TimberKey + "|", StringComparison.Ordinal) == true
+        internal static bool WoodCommand(string command) => command?.StartsWith(TimberKey + "|", StringComparison.Ordinal) == true
             || command?.StartsWith(BarrierKey + "|", StringComparison.Ordinal) == true;
 
         public bool OwnsInventoryReceipt(string command) => WoodCommand(command) || ScraperPart.IsBladeCommand(command);
@@ -26,18 +26,31 @@ namespace CavesOfOoo.Core
         {
             if (e.ID == WorldInteractionSystem.WorldCellActionsEvent)
                 ScraperPart.AddBladeRows(ParentEntity, e);
-            if (e.ID == "GetInventoryActions" && WoodStock
+            if (e.ID == "InventoryAction" && ScraperPart.IsBladeCommand(e.GetStringParameter("Command"))
+                && ScraperPart.WorkWithBlade(ParentEntity, e))
+            {
+                e.Handled = true;
+                return false;
+            }
+            return !WoodStock || HandleWood(this, e);
+        }
+
+        // A fitted extraction head and a hatchet offer the same wood actions,
+        // each with the receipt belonging to the exact provider on that item.
+        internal static bool HandleWood(Part provider, GameEvent e)
+        {
+            var tool = provider.ParentEntity;
+            if (e.ID == "GetInventoryActions"
                 && (e.GetParameter<Cell>("WorldToolCell") is not Cell cell || cell.Objects.Any(Barrier)))
             {
                 var actor = e.GetParameter<Entity>("Actor");
                 var zone = actor?.SpatialZone;
-                if (ParentEntity != null && RouteWorkMenu.ActorReady(actor, zone))
-                    RouteWorkMenu.Rows(ParentEntity, actor, zone, e.GetParameter<InventoryActionList>("Actions"),
-                        TimberChoices(actor, zone).Concat(BarrierChoices(actor, zone)), true, packSource: this);
+                if (tool != null && RouteWorkMenu.ActorReady(actor, zone))
+                    RouteWorkMenu.Rows(tool, actor, zone, e.GetParameter<InventoryActionList>("Actions"),
+                        TimberChoices(actor, zone, tool).Concat(BarrierChoices(actor, zone, tool)), true, packSource: provider);
             }
-            if (e.ID == "InventoryAction" && OwnsInventoryReceipt(e.GetStringParameter("Command"))
-                && (WoodCommand(e.GetStringParameter("Command"))
-                    ? RouteWorkMenu.Act(ParentEntity, e, this) : ScraperPart.WorkWithBlade(ParentEntity, e)))
+            if (e.ID == "InventoryAction" && WoodCommand(e.GetStringParameter("Command"))
+                && RouteWorkMenu.Act(tool, e, provider))
             {
                 e.Handled = true;
                 return false;
@@ -58,10 +71,9 @@ namespace CavesOfOoo.Core
                 && !target.HasPart<CropPart>() && !target.HasPart<HarvestablePart>() && !target.HasPart<ContainerPart>();
         }
 
-        IEnumerable<RouteWorkMenu.Entry> BarrierChoices(Entity actor, Zone zone)
+        static IEnumerable<RouteWorkMenu.Entry> BarrierChoices(Entity actor, Zone zone, Entity tool)
         {
             var origin = zone.GetEntityCell(actor);
-            var tool = ParentEntity;
             if (origin == null || tool.HasEffect<FrozenEffect>() || RepairablePart.BlocksFunction(tool)) yield break;
             for (int y = origin.Y - 1; y <= origin.Y + 1; y++)
             for (int x = origin.X - 1; x <= origin.X + 1; x++)
@@ -134,9 +146,8 @@ namespace CavesOfOoo.Core
                 + (best.Stock.TimberWarning is string warning ? "\n" + warning : "");
         }
 
-        IEnumerable<RouteWorkMenu.Entry> TimberChoices(Entity actor, Zone zone)
+        static IEnumerable<RouteWorkMenu.Entry> TimberChoices(Entity actor, Zone zone, Entity tool)
         {
-            var tool = ParentEntity;
             var origin = zone.GetEntityCell(actor);
             foreach (var (target, stock, cell, bearing, action, cost) in NearbyTimber(actor, zone).OrderBy(row => row.Cost))
             {
@@ -190,7 +201,7 @@ namespace CavesOfOoo.Core
                     guide.WhyNot = MaterialCuttingWorkReceipt.SeparateWoodTool;
                 bool ready = carried && MaterialCuttingWorkReceipt.Usable(context.Viewer, owner, context.Zone, woodStock: true);
                 string nearby = ready ? TimberGuide(context.Viewer, context.Zone) : null;
-                var barrier = ready ? BarrierChoices(context.Viewer, context.Zone).FirstOrDefault() : null;
+                var barrier = ready ? BarrierChoices(context.Viewer, context.Zone, owner).FirstOrDefault() : null;
                 if (barrier != null) guide.How.Add($"Choose \"{barrier.Label}\" here or press C toward the barrier.");
                 else guide.How.Add("Cut back vine walls and hedges one chop at a time. They yield no timber.");
                 if (nearby != null || barrier == null) guide.How.Add(nearby ?? "Press C toward a tree or hollow log and choose Chop for timber.");
@@ -282,6 +293,8 @@ namespace CavesOfOoo.Core
         readonly InventoryPart pack;
         readonly PhysicsPart physics;
         readonly CuttingToolPart capability;
+        readonly WeaponAssemblyPart assembly;
+        readonly string head, haft, binding;
         readonly Part[] parts;
         readonly BodyPart[] slots;
         readonly string[] keys;
@@ -295,6 +308,10 @@ namespace CavesOfOoo.Core
             physics=tool.GetPart<PhysicsPart>();capability=tool.GetPart<CuttingToolPart>();parts=tool.Parts.ToArray();
             id=tool.ID;blueprint=tool.BlueprintName;held=physics.Equipped==actor;weight=physics.Weight;
             slots=Slots(actor,tool);keys=Keys(pack,tool);
+            assembly = tool.GetPart<WeaponAssemblyPart>();
+            head = assembly?.BladeBlueprint;
+            haft = assembly?.HaftBlueprint;
+            binding = assembly?.BindingBlueprint;
         }
         static BodyPart[] Slots(Entity actor,Entity item)=>actor.GetPart<Body>()?.GetParts().Where(p=>p._Equipped==item).ToArray()??Array.Empty<BodyPart>();
         static string[] Keys(InventoryPart pack,Entity item)=>pack.EquippedItems.Where(p=>p.Value==item).Select(p=>p.Key).OrderBy(k=>k,StringComparer.Ordinal).ToArray();
@@ -308,13 +325,11 @@ namespace CavesOfOoo.Core
         static bool Available(Entity actor,Entity source,Entity item,Zone zone,bool woodStock, bool bundle = false)
         {
             var pack=actor?.GetPart<InventoryPart>();var p=item?.GetPart<PhysicsPart>();
-            var cutting=item?.GetPart<CuttingToolPart>();
             if(pack==null || item==source || item==actor || string.IsNullOrEmpty(item?.ID) || item.ID==actor.ID || item.ID==source?.ID
                 || !PreparationActions.CurrentActor(actor,zone) || item.SpatialZone!=null || p?.ParentEntity!=item || !p.Takeable || p.Solid
                 || !item.HasTag("Item") || item.HasTag("Creature") || item.HasTag("Terrain") || item.HasPart<SpatialFootprintPart>()
                 || item.Parts.Count(v=>v is PhysicsPart)!=1 || !OwnedOptional<StackerPart>(item) || !OwnedOptional<DestructiblePart>(item) || !OwnedOptional<StatusEffectsPart>(item)
-                || item.Parts.Count(v=>v is CuttingToolPart)!=1 || cutting?.ParentEntity!=item
-                || !(woodStock ? cutting.WoodStock : cutting.FlexibleStock) || item.HasEffect<BrokenEffect>()
+                || !CanCut(item, woodStock, bundle) || item.HasEffect<BrokenEffect>()
                 || CombatSystem.IsDeathHandled(item) || item.GetStat("Hitpoints")!=null && item.GetStatValue("Hitpoints")<=0
                 || !bundle && (item.GetPart<StackerPart>()?.StackCount??1)!=1
                 || (item.GetPart<StackerPart>()?.MaxStack??1)<1
@@ -332,6 +347,17 @@ namespace CavesOfOoo.Core
             var owners=pack.Objects.Concat(pack.EquippedItems.Values).Concat(actor.GetPart<Body>()?.GetParts().Select(l=>l._Equipped)??Enumerable.Empty<Entity>()).Where(e=>e!=null).Distinct();
             return owners.Count(e=>e.ID==item.ID)==1 && !zone.GetReadOnlyEntities().Any(e=>e.ID==item.ID);
         }
+        static bool CanCut(Entity item, bool woodStock, bool bundle)
+        {
+            var cutting = item.GetPart<CuttingToolPart>();
+            var assembly = item.GetPart<WeaponAssemblyPart>();
+            if (cutting == null && assembly == null) return false;
+            if (woodStock && (item.HasEffect<FrozenEffect>() || RepairablePart.BlocksFunction(item))) return false;
+            if (assembly != null)
+                return woodStock && !bundle && cutting == null && assembly.ParentEntity == item && assembly.IsWoodAxe;
+            return cutting.ParentEntity == item && item.Parts.Count(p => p is CuttingToolPart) == 1
+                && (woodStock ? cutting.WoodStock : cutting.FlexibleStock);
+        }
         internal static bool Usable(Entity actor, Entity tool, Zone zone, bool woodStock = false)
             => Available(actor, null, tool, zone, woodStock);
         internal static MaterialCuttingWorkReceipt ForTool(Entity actor, Entity source, Entity tool, Zone zone, bool woodStock = false)
@@ -348,6 +374,8 @@ namespace CavesOfOoo.Core
         internal bool Current()=>actor.GetPart<InventoryPart>()==pack && Tool.ID==id && Tool.BlueprintName==blueprint
             && Tool.Parts.SequenceEqual(parts) && Tool.GetPart<PhysicsPart>()==physics && physics.Weight==weight
             && Tool.GetPart<CuttingToolPart>()==capability && (physics.Equipped==actor)==held
+            && Tool.GetPart<WeaponAssemblyPart>() == assembly && assembly?.BladeBlueprint == head
+            && assembly?.HaftBlueprint == haft && assembly?.BindingBlueprint == binding
             && Slots(actor,Tool).SequenceEqual(slots) && Keys(pack,Tool).SequenceEqual(keys) && Available(actor,source,Tool,zone,woodStock);
         internal bool Begin(InventoryTransaction tx,string command)
         {

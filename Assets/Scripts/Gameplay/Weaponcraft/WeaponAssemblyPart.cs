@@ -1,3 +1,7 @@
+using System;
+using System.Linq;
+using CavesOfOoo.Data;
+
 namespace CavesOfOoo.Core
 {
     /// <summary>
@@ -17,14 +21,46 @@ namespace CavesOfOoo.Core
         public string BladeBlueprint = "";
         public string HaftBlueprint = "";
         public string BindingBlueprint = "";
-        public bool OwnsInventoryReceipt(string command)=>ParentEntity?.GetPart<WeaponAssemblyPart>()==this && FieldBindingActions.IsCommand(command);
-        public override bool HandleEvent(GameEvent e)=>ParentEntity?.GetPart<WeaponAssemblyPart>()!=this || FieldBindingActions.Handle(ParentEntity,e);
+
+        // Resolve field work from the fitted head, including after a refit or a load.
+        // A weapon family alone (for instance, a battleaxe) grants no tool capability.
+        internal static bool HasToolHead(Entity weapon, string head, EntityFactory factory)
+        {
+            bool Slot(string blueprint, string slot) => !string.IsNullOrEmpty(blueprint)
+                && factory.Blueprints.TryGetValue(blueprint, out var entry)
+                && entry.Parts.TryGetValue("WeaponComponent", out var component)
+                && component.TryGetValue("Slot", out var declared)
+                && string.Equals(declared, slot, StringComparison.OrdinalIgnoreCase);
+            return factory != null && weapon?.BlueprintName == WeaponForgingService.ForgedWeaponBlueprintName
+                && weapon.GetPart<WeaponAssemblyPart>() is WeaponAssemblyPart parts
+                && parts.ParentEntity == weapon && parts.BladeBlueprint == head
+                && weapon.Parts.Count(p => p is WeaponAssemblyPart) == 1
+                && Slot(head, "Blade") && Slot(parts.HaftBlueprint, "Haft") && Slot(parts.BindingBlueprint, "Binding");
+        }
+
+        internal bool IsWoodAxe => HasToolHead(ParentEntity, "CinderhookAxeHeadComponent", HarvestablePart.Factory)
+            && ParentEntity.GetPart<MeleeWeaponPart>()?.ParentEntity == ParentEntity
+            && ParentEntity.Parts.Count(p => p is MeleeWeaponPart) == 1;
+
+        public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<WeaponAssemblyPart>() == this
+            && (FieldBindingActions.IsCommand(command) || CuttingToolPart.WoodCommand(command) && IsWoodAxe);
+
+        public override bool HandleEvent(GameEvent e)
+        {
+            if (ParentEntity?.GetPart<WeaponAssemblyPart>() != this) return true;
+            if ((e.ID is "GetInventoryActions" or "InventoryAction") && IsWoodAxe
+                && !CuttingToolPart.HandleWood(this, e)) return false;
+            return FieldBindingActions.Handle(ParentEntity, e);
+        }
+
         public int Order=>40;
         public void AddUseRows(Entity actor,Zone zone,InventoryActionList rows)=>FieldBindingActions.AddUseRows(ParentEntity,actor,zone,rows);
         public void DescribeUse(DescribeContext context,UseGuide guide)
         {
+            if (IsWoodAxe)
+                guide.How.Add("Carry or wield the sound axe. Press C toward a tree for timber or a hedge to cut it back.");
             guide.How.Add("In your pack, replace an assembled weapon's binding with a carried binding and a sound cutter.");
-            guide.Limits.Add("One action; old binding destroyed. Carry a single untempered weapon, unworn. Head and haft stay. A forge refit returns its displaced component and can replace other slots.");
+            guide.Limits.Add("Rebinding takes one action and destroys the old binding. Carry one untempered weapon, unequipped. Head and haft stay. A forge refit returns its displaced component and can replace other slots.");
         }
 
         public override void OnAfterLoad(SaveReader reader)

@@ -34,7 +34,7 @@ namespace CavesOfOoo.Core
         public const int DramsPerCoin = 5;
         private bool NeedsHatchet => YieldBlueprint == "SalvagedTimber";
         internal bool IsTimberChop => GetType() == typeof(HarvestablePart) && !Harvested && NeedsHatchet;
-        private const string HatchetRequired = "Salvaging timber requires a sound hatchet in your pack or hand.";
+        private const string HatchetRequired = "Salvaging timber requires a sound hatchet or assembled cinderhook axe in your pack or hand.";
         private static string HatchetHint(Entity actor, Zone zone, Entity selected = null)
         {
             bool CanSplit(Entity tool) => MaterialCuttingWorkReceipt.CanSeparateWoodTool(actor, tool, zone);
@@ -228,7 +228,7 @@ namespace CavesOfOoo.Core
         string IDescribeState.DescribeState(DescribeContext context)
         {
             if (Harvested) return null;
-            if (IsLooseTimber(ParentEntity)) return TimberBlocker() ?? "A sound hatchet yields 2 salvaged timber. " + TimberWarning;
+            if (IsLooseTimber(ParentEntity)) return TimberBlocker() ?? "A sound cinderhook axe or hatchet yields 2 salvaged timber. " + TimberWarning;
             if (NeedsHatchet) return ParentEntity?.HasPart<ContainerPart>() == true
                 ? HatchetRequired + " " + TimberSpillWarning : HatchetRequired;
             if (context == null || context.Owner != ParentEntity) return null;

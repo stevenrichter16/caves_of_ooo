@@ -52,7 +52,7 @@ namespace CavesOfOoo.Core
         public string DescribeState(DescribeContext context) => State(context.Zone ?? ParentEntity?.SpatialZone) switch
         {
             StockState.Covered => "The fallen branch needs dry ground and fair weather early in the growing cycle.",
-            StockState.Workable => "Cut one length of salvaged timber with a sound hatchet from your pack or hand.",
+            StockState.Workable => "Cut one length of salvaged timber with a sound hatchet or cinderhook axe from your pack or hand.",
             StockState.Spent => "A trimmed end marks where the usable length was cut.",
             _ => null
         };

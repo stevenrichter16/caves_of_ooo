@@ -172,18 +172,8 @@ namespace CavesOfOoo.Core
                 return false;
 
             if (hammer.BlueprintName == "Warhammer") return !hammer.HasPart<WeaponAssemblyPart>();
-            return hammer.BlueprintName == WeaponForgingService.ForgedWeaponBlueprintName
-                && hammer.GetPart<WeaponAssemblyPart>() is { BladeBlueprint: "PeatMalletHeadComponent" } parts
-                && parts.ParentEntity == hammer && hammer.Parts.Count(p => p is WeaponAssemblyPart) == 1
-                && ComponentSlot(parts.BladeBlueprint, "Blade", factory)
-                && ComponentSlot(parts.HaftBlueprint, "Haft", factory)
-                && ComponentSlot(parts.BindingBlueprint, "Binding", factory);
+            return WeaponAssemblyPart.HasToolHead(hammer, "PeatMalletHeadComponent", factory);
         }
-
-        static bool ComponentSlot(string blueprint, string slot, EntityFactory factory)
-            => !string.IsNullOrEmpty(blueprint) && factory.Blueprints.TryGetValue(blueprint, out var entry)
-                && entry.Parts.TryGetValue("WeaponComponent", out var component)
-                && component.TryGetValue("Slot", out var declared) && string.Equals(declared, slot, StringComparison.OrdinalIgnoreCase);
 
         public bool Current()
             => actor.GetPart<InventoryPart>() == pack && toolIdentity() && Tool.GetPart<PhysicsPart>() == physics

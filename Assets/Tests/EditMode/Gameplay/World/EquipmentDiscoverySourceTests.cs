@@ -81,12 +81,30 @@ namespace CavesOfOoo.Tests
         {
             using(var scope=new HaulingContentScope())
             {
-                scope.Seed(64);Build(source,scope.Factory,64,out var zone,out _);string text=Text(zone).ToLowerInvariant();
+                scope.Seed(64);
+                var owner = Build(source, scope.Factory, 64, out var zone, out _);
+                string text = Text(zone).ToLowerInvariant();
                 StringAssert.Contains(source=="sodden"?"mallet":source=="cinderhold"?"cinderhook":"counterweight",text);
                 StringAssert.Contains("haft",text);StringAssert.Contains("binding",text);
                 StringAssert.Contains(source=="sodden"?"armor":source=="cinderhold"?"inaccurate":"penetration",text);
-                if(source=="sodden"){StringAssert.Contains("electric",text);StringAssert.Contains("hand",text);}
-                if(source=="cinderhold"){StringAssert.Contains("heat",text);StringAssert.Contains("slow",text);}
+                string Examine(string blueprint) => Items(owner).First(i => i.BlueprintName == blueprint)
+                    .GetPart<ExaminablePart>().GetDescriptionText().ToLowerInvariant();
+                if (source == "sodden")
+                {
+                    // The shift tally identifies the kit. The hand and resistance tradeoff
+                    // is visible on the actual screen in the locker, outside the zone list.
+                    var tally = zone.GetAllEntities().Single(e => e.BlueprintName == "SoddenRouteNotice")
+                        .GetPart<ExaminablePart>().GetDescriptionText().ToLowerInvariant();
+                    Assert.That(tally, Does.Contain("north shed").And.Contain("locker").And.Contain("groundwire screen"));
+                    Assert.That(Examine("GroundwireScreen"), Does.Contain("electric").And.Contain("hand").And.Contain("no armor"));
+                }
+                if (source == "cinderhold")
+                {
+                    StringAssert.Contains("heat", text);
+                    StringAssert.Contains("slow", text);
+                    Assert.That(Examine("CinderhookAxeHeadComponent"), Does.Contain("haft").And.Contain("binding")
+                        .And.Contain("chop timber").And.Contain("axe skills"));
+                }
             }
         }
         [TestCase("sodden")][TestCase("cinderhold")][TestCase("counter")]

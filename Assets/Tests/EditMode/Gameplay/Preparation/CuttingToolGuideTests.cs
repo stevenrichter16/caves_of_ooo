@@ -18,6 +18,99 @@ namespace CavesOfOoo.Tests
         }
         static bool Cut(InventoryAction row) => row.Command?.StartsWith("CutBarrier|", StringComparison.Ordinal) == true;
 
+        Entity FieldAxe()
+        {
+            Assert.True(WeaponForgingService.TryForge(Actor, Factory, Stock("CinderhookAxeHeadComponent"),
+                Stock("FieldHaftComponent"), Stock("LeatherBindingComponent"), out var axe, out var why), why);
+            return axe;
+        }
+
+        [TestCase(true)] [TestCase(false)]
+        public void AssembledExtractionAxeCutsFromToolOrTreeWithoutAHatchet(bool wield)
+        {
+            var axe = FieldAxe();
+            if (wield) Assert.True(InventorySystem.Equip(Actor, axe));
+            var tree = Place("Tree");
+            var harvest = CellMenu(11, 10).Single(r => r.Name == "Harvest");
+            Assert.False(harvest.IsDisabled, harvest.DisabledReason);
+            Assert.That(Guide(axe), Does.Contain("timber").And.Contain("binding"));
+            Assert.True(wield ? ChooseRow(harvest, 11, 10) : Act(axe, Choice(axe, "CutTimber|")));
+            Assert.True(tree.GetPart<HarvestablePart>().Harvested);
+            Assert.AreEqual(3, PackCount("SalvagedTimber"));
+            Assert.True(wield ? Pack.EquippedItems.ContainsValue(axe) : Pack.Objects.Contains(axe));
+            Assert.Zero(PackCount("Hatchet"));
+        }
+
+        [Test] public void AssembledExtractionAxeCutsHedgesAfterSaving()
+        {
+            var axe = FieldAxe();
+            var wall = Place("VineWall");
+            var session = RoundTrip();
+            Actor = session.Player;
+            Zone = session.ZoneManager.ActiveZone;
+            var loaded = Pack.Objects.Single(item => item.ID == axe.ID);
+            var hp = Zone.GetCell(11, 10).Objects.Single(item => item.ID == wall.ID).GetPart<DestructiblePart>();
+            var row = CellMenu(11, 10).Single(Cut);
+            Assert.AreSame(loaded, row.Via);
+            Assert.True(ChooseRow(row, 11, 10));
+            Assert.AreEqual(7, hp.HP);
+            Assert.Zero(PackCount("SalvagedTimber"));
+        }
+
+        [Test] public void RebindingPreservesTheAxeButRequiresAFreshCut()
+        {
+            var axe = FieldAxe();
+            Place("Tree");
+            Carry("PlainCordBindingComponent");
+            Assert.False(Actions(axe).Any(r => r.Command.StartsWith("FieldBinding|")));
+            Carry("Dagger");
+            var rows = Actions(axe);
+            var old = rows.Single(r => r.Command.StartsWith("CutTimber|")).Command;
+            Assert.True(Act(axe, rows.Single(r => r.Command.StartsWith("FieldBinding|")).Command));
+            Assert.False(Act(axe, old));
+            Assert.True(Act(axe, Choice(axe, "CutTimber|")));
+            Assert.AreEqual(3, PackCount("SalvagedTimber"));
+        }
+
+        [Test] public void RefittingTheHeadChangesTheToolAndInvalidatesTheOldCut()
+        {
+            var axe = FieldAxe();
+            var tree = Place("Tree");
+            var old = Choice(axe, "CutTimber|");
+            Assert.True(WeaponForgingService.TryReforge(Actor, Factory, axe, Stock("SteelBladeComponent"),
+                out _, out var head, out var why), why);
+            Assert.False(Act(axe, old));
+            Assert.True(Actions(tree).Single(r => r.Name == "Harvest").IsDisabled);
+            Assert.That(Guide(axe), Does.Not.Contain("timber"));
+            Assert.True(WeaponForgingService.TryReforge(Actor, Factory, axe, head, out _, out _, out why), why);
+            Assert.True(Act(axe, Choice(axe, "CutTimber|")));
+            Assert.AreEqual(3, PackCount("SalvagedTimber"));
+        }
+
+        [TestCase("broken")] [TestCase("frozen")] [TestCase("bad haft")] [TestCase("duplicate")]
+        public void InvalidExtractionAxeDoesNotKeepAPendingCut(string change)
+        {
+            var axe = FieldAxe();
+            var tree = Place("Tree");
+            // The default assembled shell cannot freeze. Exercise the material
+            // gate with a freezable tool and keep its parts stable across selection.
+            if (change == "frozen" && !axe.HasPart<MaterialPart>())
+                axe.AddPart(new MaterialPart { MaterialTagsRaw = "Metal" });
+            if (!axe.HasPart<StatusEffectsPart>()) axe.AddPart(new StatusEffectsPart());
+            var old = Choice(axe, "CutTimber|");
+            switch (change)
+            {
+                case "broken": Assert.True(axe.ApplyEffect(new BrokenEffect())); break;
+                case "frozen": Assert.True(axe.ApplyEffect(new FrozenEffect())); break;
+                case "bad haft": axe.GetPart<WeaponAssemblyPart>().HaftBlueprint = "LeatherBindingComponent"; break;
+                case "duplicate": axe.AddPart(new WeaponAssemblyPart()); break;
+            }
+            Assert.False(Act(axe, old));
+            Assert.True(Actions(tree).Single(r => r.Name == "Harvest").IsDisabled);
+            Assert.False(tree.GetPart<HarvestablePart>().Harvested);
+            Assert.Zero(PackCount("SalvagedTimber"));
+        }
+
         [Test]
         public void SpareHatchetPreservesTheWorkingToolAndTheIdentityOfBothDrops()
         {
