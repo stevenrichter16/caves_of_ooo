@@ -98,21 +98,26 @@ namespace CavesOfOoo.Tests
             finally{comparisonRevisionTag="";}
         }
 
-        [Test]
-        public void A3InactiveThrowingPurchaseCannotChangeSameSeedMeleeAndFiniteHealing()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void A3InactiveThrowingPurchaseCannotChangeSameSeedMeleeAndFiniteHealing(bool injured)
         {
+            const int healBelow = 24;
             for(int seed=101;seed<=120;seed++)
             {
                 ThrowComparisonReceipt baseline=null;
                 foreach(string package in new[]{"bank","measured"})
                 {
                     var w=new ThrowingComparisonWorld(Factory,seed,2,package,"rng-control","no-throws","melee-heal");
+                    // Keep the ordinary fight for every seed. Damage varies, so
+                    // use a second matched start to guarantee a healing action.
+                    if (injured) w.Player.GetStat("Hitpoints").BaseValue = healBelow - 1;
                     var enemy=w.Enemy("MarlbackScrabbler",5,5);
                     w.Enemy("Viper",8,6);w.Start();
                     for(int action=0;action<25&&w.Alive;action++)
                     {
                         var healing=w.Item("HealingTonic");
-                        if(w.Player.GetStatValue("Hitpoints")<24&&healing!=null)
+                        if(w.Player.GetStatValue("Hitpoints")<healBelow&&healing!=null)
                             w.Do("drink-finite-healing",()=>InventorySystem.PerformAction(w.Player,healing,"ApplyTonic",w.Zone));
                         else
                         {
@@ -123,7 +128,9 @@ namespace CavesOfOoo.Tests
                         }
                     }
                     var receipt=w.Finish("same-script");
-                    Assert.True(receipt.commands.Any(c=>c.StartsWith("drink-finite-healing:paid")),"Control must exercise the old unseeded self-use path.");
+                    if (injured)
+                        Assert.AreEqual("drink-finite-healing:paid", receipt.commands.FirstOrDefault(),
+                            $"The wounded control must actually use its tonic. Seed {seed}, package {package}.");
                     if(baseline==null)baseline=receipt;
                     else
                     {
