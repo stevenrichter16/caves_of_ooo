@@ -107,8 +107,9 @@ namespace CavesOfOoo.Skills
         private static void ReportUnlit(Entity target)
         {
             var thermal = target.GetPart<ThermalPart>();
-            if (thermal == null || !target.HasTag("Creature") || target.HasEffect<BurningEffect>()
-                || !(target.GetPart<MaterialPart>()?.Combustibility > 0f)) return;
+            if (thermal == null || target.HasEffect<BurningEffect>() ||
+                (!target.HasTag("Creature") && !target.HasPart<EquippablePart>()) ||
+                !(target.GetPart<MaterialPart>()?.Combustibility > 0f)) return;
             if (!CombatHistory.Seen(target)) return;
             bool wet = target.GetEffect<WetEffect>()?.SuppressesIgnition == true;
             if (!wet && thermal.Temperature >= thermal.GetEffectiveFlameTemperature()) return;

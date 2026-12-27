@@ -1119,8 +1119,25 @@ namespace CavesOfOoo.Core
             HarvestablePart.RestoreBrushGathering(entity, reader.Factory);
             CarriedStorage.RestoreBasket(entity, reader.Factory);
             RestoreStructurePrice(entity, reader.Factory);
+            RestoreWoodenClub(entity, reader.Factory);
             PreparationRecipePart.RestoreFlaskRecipes(entity);
             RestoreWardOilRecipeParts(entity, reader.Factory);
+        }
+
+        // These two wooden weapons formerly had composition for repairs but
+        // neither reactive part. Preserve custom builds and all saved heat.
+        private static void RestoreWoodenClub(Entity item, EntityFactory factory)
+        {
+            if (item.BlueprintName is not ("Cudgel" or "CurationSaltRake") || factory == null
+                || item.HasPart<MaterialPart>() || item.HasPart<ThermalPart>() || item.HasPart<WeaponAssemblyPart>()
+                || !item.HasTag("Item") || item.HasTag("Creature") || item.HasTag("Terrain")
+                || !item.HasPart<MeleeWeaponPart>() || item.GetPart<PhysicsPart>()?.Takeable != true
+                || item.GetPart<CompositionPart>()?.MaterialsRaw != "Wood") return;
+            var wood = factory.AuthoredPart<MaterialPart>(item.BlueprintName);
+            var heat = factory.AuthoredPart<ThermalPart>(item.BlueprintName);
+            if (wood?.MaterialID != "Wood" || heat == null) return;
+            item.AddPart(wood);
+            item.AddPart(heat);
         }
 
         // Saved bodies replace blueprint parts. Keep each piece and its actual

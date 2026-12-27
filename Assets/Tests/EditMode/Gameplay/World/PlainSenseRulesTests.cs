@@ -206,6 +206,94 @@ namespace CavesOfOoo.Tests
             Assert.NotNull(Zone.GetEntityCell(food));
         }
 
+        [TestCase("Cudgel", true)]
+        [TestCase("CurationSaltRake", true)]
+        [TestCase("FirstRootGlaive", true)]
+        [TestCase("LeatherArmor", true)]
+        [TestCase("ShortSword", false)]
+        public void KindleHeatsTheExposedPieceAndItsOwnMaterialDecidesWhetherItBurns(string blueprint, bool burns)
+        {
+            var piece = Place(blueprint);
+            var spare = Carry(blueprint);
+            var cell = Zone.GetEntityCell(piece);
+            cell.IsVisible = cell.Explored = true;
+            var heat = piece.GetPart<ThermalPart>();
+            Assert.NotNull(heat, "The equipment has no thermal response.");
+            float start = heat.Temperature;
+            KindleEast();
+            Assert.Greater(heat.Temperature, start);
+            Assert.AreEqual(burns, piece.HasEffect<BurningEffect>());
+            Assert.AreSame(cell, Zone.GetEntityCell(piece));
+            Assert.False(spare.HasEffect<BurningEffect>());
+            Assert.AreEqual(start, spare.GetPart<ThermalPart>().Temperature);
+        }
+
+        [TestCase(true, true, true)]
+        [TestCase(false, true, true)]
+        [TestCase(true, false, true)]
+        [TestCase(true, true, false)]
+        public void ASoakingWetClubCanTakeHeatWithoutIgnitingOnImpact(bool inSight, bool explored, bool rendered)
+        {
+            var club = Place("Cudgel");
+            var cell = Zone.GetEntityCell(club);
+            cell.IsVisible = inSight;
+            cell.Explored = explored;
+            club.GetPart<RenderPart>().Visible = rendered;
+            bool visible = inSight && explored && rendered;
+            Assert.True(club.ApplyEffect(new WetEffect(1f)));
+            KindleEast();
+            Assert.False(club.HasEffect<BurningEffect>());
+            Assert.Greater(club.GetPart<ThermalPart>()?.Temperature ?? 0f, 25f);
+            Assert.AreEqual(visible, MessageLog.GetMessages().Any(m => m.Contains("too wet to catch")));
+            var cast = CombatHistory.At(CombatHistory.Count - 1);
+            Assert.AreEqual(visible, cast.Facts.Any(f => f.Text == "Too wet to catch fire" && f.Subject == club.GetDisplayName()));
+            if (!visible)
+            {
+                Assert.False(MessageLog.GetMessages().Any(m => m.Contains("cudgel")));
+                Assert.False(cast.Facts.Any(f => f.Subject == club.GetDisplayName()));
+            }
+        }
+
+        [TestCase("Cudgel", "old")]
+        [TestCase("CurationSaltRake", "old")]
+        [TestCase("Cudgel", "different")]
+        [TestCase("Cudgel", "warm")]
+        [TestCase("Cudgel", "other recipe")]
+        public void AStoredClubKeepsItsIdentityAndAnyAuthoredOrChangedMaterial(string blueprint, string mode)
+        {
+            var item = Carry(blueprint);
+            if (item.GetPart<MaterialPart>() is { } prior)
+            {
+                foreach (string tag in prior.MaterialTags) item.Tags.Remove(tag);
+                item.RemovePart(prior);
+            }
+            if (item.GetPart<ThermalPart>() is { } old) item.RemovePart(old);
+            if (mode == "different") item.AddPart(new MaterialPart { MaterialID = "Stone", MaterialTagsRaw = "Stone" });
+            if (mode == "warm") item.AddPart(new ThermalPart { Temperature = 70f });
+            if (mode == "other recipe") item.GetPart<CompositionPart>().MaterialsRaw = "Stone";
+
+            var manager = OverworldZoneManager.CreateDetached(Factory, 64, true);
+            manager.SetActiveZone(Zone);
+            using var bytes = new MemoryStream();
+            GameSessionState.Capture("wood-in-pack", "native", manager, Clock, Actor).Save(new SaveWriter(bytes));
+            bytes.Position = 0;
+            var player = GameSessionState.Load(new SaveReader(bytes, Factory)).Player;
+            var loaded = player.GetPart<InventoryPart>().Objects.Single(e => e.ID == item.ID);
+            Assert.AreSame(player, loaded.GetPart<PhysicsPart>().InInventory);
+            if (mode != "old")
+            {
+                Assert.AreEqual(mode == "different" ? "Stone" : null, loaded.GetPart<MaterialPart>()?.MaterialID);
+                Assert.AreEqual(mode == "warm" ? 70f : (float?) null, loaded.GetPart<ThermalPart>()?.Temperature);
+                return;
+            }
+            var fresh = Factory.CreateEntity(blueprint);
+            Assert.AreEqual("Wood", loaded.GetPart<MaterialPart>()?.MaterialID);
+            Assert.True(loaded.GetPart<MaterialPart>().HasMaterialTag("Organic"));
+            Assert.AreEqual(fresh.GetPart<ThermalPart>().FlameTemperature, loaded.GetPart<ThermalPart>().FlameTemperature);
+            Assert.AreEqual(fresh.GetPart<ThermalPart>().HeatCapacity, loaded.GetPart<ThermalPart>().HeatCapacity);
+            Assert.True(MaterialFieldActions.CanKindle(loaded));
+        }
+
         [TestCase("Mushroom")] [TestCase("RawMeat")]
         public void AWarmDayCooksNothing_Counter(string raw) => Assert.AreEqual(raw, Heated(raw, 3, 60f).BlueprintName);
 

@@ -271,6 +271,17 @@ namespace CavesOfOoo.Data
             return null;
         }
 
+        // A load repair can borrow the exact current settings without creating
+        // a second entity, spending an ID or running unrelated initializers.
+        internal T AuthoredPart<T>(string blueprintName) where T : Part, new()
+        {
+            if (!Blueprints.TryGetValue(blueprintName, out var blueprint)) return null;
+            var part = new T();
+            if (!blueprint.Parts.TryGetValue(part.Name, out var fields)) return null;
+            ApplyParameters(part, fields);
+            return part;
+        }
+
         /// <summary>
         /// Set public fields/properties on a Part from a string parameter dictionary.
         /// Handles string, int, float, bool, double, and enum fields.

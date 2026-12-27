@@ -12278,6 +12278,22 @@
           ]
         },
         {
+          "Name": "Material",
+          "Params": [
+            { "Key": "MaterialID", "Value": "Wood" },
+            { "Key": "Combustibility", "Value": "0.4" },
+            { "Key": "MaterialTagsRaw", "Value": "Organic,Wood" }
+          ]
+        },
+        {
+          "Name": "Thermal",
+          "Params": [
+            { "Key": "FlameTemperature", "Value": "400" },
+            { "Key": "HeatCapacity", "Value": "1.5" },
+            { "Key": "AmbientDecayRate", "Value": "0.04" }
+          ]
+        },
+        {
           "Name": "Composition",
           "Params": [
             {
