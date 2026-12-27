@@ -103,10 +103,17 @@ namespace CavesOfOoo.Skills
             var thermal = target.GetPart<ThermalPart>();
             if (thermal == null || !target.HasTag("Creature") || target.HasEffect<BurningEffect>()
                 || !(target.GetPart<MaterialPart>()?.Combustibility > 0f)) return;
-            if (target.GetEffect<WetEffect>()?.SuppressesIgnition == true)
-                MessageLog.AddObserved(target, target.GetDisplayName() + " steams — too wet to catch.");
-            else if (thermal.Temperature < thermal.GetEffectiveFlameTemperature())
-                MessageLog.AddObserved(target, target.GetDisplayName() + " smokes, but is not hot enough to catch.");
+            if (!CombatHistory.Seen(target)) return;
+            bool wet = target.GetEffect<WetEffect>()?.SuppressesIgnition == true;
+            if (!wet && thermal.Temperature >= thermal.GetEffectiveFlameTemperature()) return;
+
+            // Hits open Combat. Keep the reason with this strike even when
+            // the world message scrolls away before the player can see it.
+            CombatHistory.Add(CombatChange.Block, wet ? "Too wet to catch fire" : "Not hot enough to burn",
+                CombatHistory.Name(target));
+            MessageLog.AddObserved(target, target.GetDisplayName() + (wet
+                ? " steams — too wet to catch."
+                : " smokes, but is not hot enough to catch."));
         }
     }
 }

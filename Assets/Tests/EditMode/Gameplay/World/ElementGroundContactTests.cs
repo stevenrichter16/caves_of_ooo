@@ -2,6 +2,7 @@ using System.IO;
 using System.Linq;
 using CavesOfOoo.Core;
 using CavesOfOoo.Diagnostics;
+using CavesOfOoo.Rendering;
 using CavesOfOoo.Skills;
 using NUnit.Framework;
 using UnityEngine;
@@ -207,13 +208,42 @@ namespace CavesOfOoo.Tests
             var thermal = new ThermalPart { FlameTemperature = 500f, HeatCapacity = 2f }; target.AddPart(thermal);
             var bolt = f.Learn<Pyromancy_Kindle>();
             f.Zone.GetCell(7, 5).IsVisible = visible;
+            f.Zone.GetCell(7, 5).Explored = true;
             Assert.True(f.Cast(bolt)); Assert.False(target.HasEffect<BurningEffect>());
-            if (!visible) { StringAssert.DoesNotContain("not hot enough", string.Join("\n", MessageLog.GetRecent(10))); return; }
+            var cast = CombatHistory.At(CombatHistory.Count - 1);
+            if (!visible)
+            {
+                StringAssert.DoesNotContain("not hot enough", string.Join("\n", MessageLog.GetRecent(10)));
+                Assert.False(cast.Facts.Any(fact => fact.Text.Contains("hot enough") || fact.Subject == "target"));
+                return;
+            }
             StringAssert.Contains("not hot enough to catch", string.Join("\n", MessageLog.GetRecent(10)));
+            var lines = CombatLogView.Summary(cast, 3, 24).Select(line => line.Text).ToArray();
+            Assert.That(lines, Does.Contain("Kindle"));
+            Assert.True(lines.Any(text => text.Contains("HP")));
+            Assert.That(lines, Does.Contain("Not hot enough to burn"));
             MessageLog.Clear(); thermal.Temperature = 325f;
             f.Actor.GetPart<ActivatedAbilitiesPart>().AbilityList.ForEach(a => a.CooldownRemaining = 0);
             Assert.True(f.Cast(bolt)); Assert.True(target.HasEffect<BurningEffect>());
             StringAssert.DoesNotContain("not hot enough", string.Join("\n", MessageLog.GetRecent(10)));
+            Assert.False(CombatHistory.At(CombatHistory.Count - 1).Facts.Any(fact => fact.Text.Contains("hot enough")));
+        }
+
+        [Test] public void Kindle_OnADrenchedTarget_ExplainsTheFailedIgnitionBesideTheDamage()
+        {
+            var f = new SpellCastFixture();
+            var target = f.Creature("scrabbler", 7, 5);
+            f.Zone.GetCell(7, 5).IsVisible = f.Zone.GetCell(7, 5).Explored = true;
+            target.AddPart(new MaterialPart { MaterialID = "Flesh", Combustibility = 1f });
+            target.AddPart(new ThermalPart { FlameTemperature = 350f, HeatCapacity = 1f });
+            Assert.True(target.ApplyEffect(new WetEffect(), f.Actor, f.Zone));
+            Assert.True(f.Cast(f.Learn<Pyromancy_Kindle>()));
+            Assert.False(target.HasEffect<BurningEffect>());
+            var cast = CombatHistory.At(CombatHistory.Count - 1);
+            var summary = CombatLogView.Summary(cast, 3, 24).Select(line => line.Text).ToArray();
+            Assert.That(summary, Does.Contain("Too wet to catch fire").And.Not.Contain("Not hot enough to burn"));
+            Assert.True(summary.Any(text => text.Contains("HP")));
+            Assert.True(cast.Facts.Any(fact => fact.Text == "Too wet to catch fire" && fact.Subject == "scrabbler"));
         }
 
         // ── S10: one grip, one rule about what freezes ───────────
