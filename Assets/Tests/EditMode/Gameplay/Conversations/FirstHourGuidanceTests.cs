@@ -134,6 +134,75 @@ namespace CavesOfOoo.Tests
                 Assert.False(StoryletPart.Current.IsQuestActive("RootBeerGuyCase"));
             }
         }
+        [TestCase("RootBeerGuyCase", false, true)]
+        [TestCase("RootBeerGuyCase", true, false)]
+        [TestCase("RootBeerGuyCase", true, true)]
+        [TestCase("RootBeerGuyCase", false, false)]
+        [TestCase("BmoCartridge", false, true)]
+        [TestCase("BmoCartridge", false, false)]
+        [TestCase("RootBeerGuyCase", false, false, "book moved")]
+        [TestCase("RootBeerGuyCase", false, false, "unmet trigger")]
+        [TestCase("BmoCartridge", false, false, "other giver")]
+        public void AcceptingASearchCreditsOnlyWhatTheSpeakerAcknowledgesBeforeTheFirstStep(
+            string quest, bool book, bool priorFact, string change = null)
+        {
+            var saved = StoryletRegistry.GetAll();
+            try
+            {
+                StoryletRegistry.Reset();
+                StoryletRegistry.LoadFromJson(Resources.Load<TextAsset>("Content/Data/Storylets/" + quest).text);
+                bool hallun = quest == "RootBeerGuyCase";
+                using var f = new FirstHourGuidanceFixture(hallun ? "RootBeerGuy_Quest" : "BMO_Quest");
+                if (book) f.Book();
+                if (priorFact) NarrativeStatePart.Current.SetFact(hallun ? "rbg_gremlin_routed" : "bmo_stump_reached", 1);
+                f.Node("Start");
+                var sp = StoryletPart.Current;
+                Assert.False(sp.IsQuestActive(quest));
+                if (change == "book moved")
+                {
+                    var item = f.Book();
+                    f.Node("Start");
+                    item.GetPart<PhysicsPart>().InInventory = f.Speaker;
+                }
+                if (change == "unmet trigger")
+                {
+                    NarrativeStatePart.Current.SetFact("rbg_gremlin_routed", 1);
+                    StoryletRegistry.FindQuest(quest).Stages[0].Objectives.Single(o => o.ID == "drive_off_gremlin")
+                        .Triggers.Single().Value = "rbg_gremlin_routed:>=:2";
+                }
+                if (change == "other giver")
+                {
+                    NarrativeStatePart.Current.SetFact("bmo_stump_reached", 1);
+                    f.Speaker.GetPart<QuestBeaconPart>().Quest = "RootBeerGuyCase";
+                }
+                var accepted = ConversationManager.VisibleChoices.Single(c => c.Target == "Accepted");
+                int? tick = TurnManager.Active?.TickCount;
+                Assert.True(ConversationManager.SelectChoice(ConversationManager.VisibleChoices.ToList().IndexOf(accepted)));
+                Assert.AreEqual("Accepted", ConversationManager.CurrentNode.ID);
+                Assert.AreEqual(tick, TurnManager.Active?.TickCount);
+                Assert.True(sp.IsQuestActive(quest));
+                Assert.False(sp.IsQuestCompleted(quest));
+                bool ready = priorFact && (!hallun || book);
+                var entry = CavesOfOoo.Rendering.QuestLogStateBuilder.Build(sp).Active.Single(e => e.QuestId == quest);
+                Assert.AreEqual(ready ? 1 : 0, entry.CurrentStageIndex);
+                if (!ready)
+                {
+                    bool Checked(string id) => entry.CurrentObjectives.Single(o => o.ObjectiveId == id).Done;
+                    Assert.AreEqual(priorFact, Checked(hallun ? "drive_off_gremlin" : "reach_stump"));
+                    if (hallun) Assert.AreEqual(book, Checked("find_notebook"));
+                }
+                f.Node("Start");
+                Assert.AreEqual(ready, ConversationManager.VisibleChoices.Any(c => c.GetAction("CompleteQuest") == quest));
+                Assert.False(ConversationManager.VisibleChoices.Any(c => c.Target == "Accepted"));
+                Assert.False(sp.IsQuestCompleted(quest), "The player still needs to report back.");
+            }
+            finally
+            {
+                StoryletRegistry.Reset();
+                foreach (var story in saved) StoryletRegistry.Register(story);
+            }
+        }
+
         [Test] public void HallunOffersAVisualClueAndOnlyTheDistrictHeRemembers()
         {
             using (var f = new FirstHourGuidanceFixture("RootBeerGuy_Quest"))

@@ -156,6 +156,28 @@ namespace CavesOfOoo.Core
             }
             return label == null ? choice : new ChoiceData { Text = label, Target = choice.Target, Actions = choice.Actions, Predicates = choice.Predicates };
         }
+        // Only the two search offers above can explicitly acknowledge pre-existing
+        // progress. Reading an offer must not change the player's journal.
+        internal static IEnumerable<string> AcknowledgedSearchSteps(Entity speaker, Entity listener, string quest)
+        {
+            string conversation = quest switch
+            {
+                "RootBeerGuyCase" => "RootBeerGuy_Quest",
+                "BmoCartridge" => "BMO_Quest",
+                _ => null
+            };
+            if (conversation == null || !TryContext(speaker, listener, conversation, out var zone)
+                || !IsQuestSpeaker(speaker, listener, conversation, zone)) yield break;
+            if (conversation == "BMO_Quest")
+            {
+                if (EllunReached()) yield return "reach_stump";
+                yield break;
+            }
+            HallunProgress(listener, out bool book, out bool gremlin);
+            if (book) yield return "find_notebook";
+            if (gremlin) yield return "drive_off_gremlin";
+        }
+
         private static bool TryContext(Entity speaker, Entity listener, string conversation, out Zone zone)
         {
             zone = speaker?.SpatialZone;

@@ -646,6 +646,21 @@ namespace CavesOfOoo.Core
                 {
                     ExecuteAll(quest.Stages[0].OnEnter, speaker, listener);
                 }
+
+                // Credit only the work the speaker already recognized. Check the
+                // authored triggers as usual, without running a global quest tick.
+                // Reaching "report" still requires a separate hand-in for any reward.
+                if (quest.Stages?.Count > 1 && quest.Stages[1]?.ID == "report")
+                {
+                    foreach (string id in FirstHourGuidance.AcknowledgedSearchSteps(speaker, listener, arg))
+                    {
+                        if (sp.GetQuestState(arg) != state || state.CurrentStageIndex != 0) break;
+                        var step = quest.Stages[0].Objectives?.Find(o => o.ID == id);
+                        if (step?.Triggers?.Count > 0 && !state.FinishedObjectives.Contains(id)
+                            && ConversationPredicates.CheckAll(step.Triggers, null, listener))
+                            sp.FinishObjective(arg, id, actor: listener);
+                    }
+                }
             });
 
             // AdvanceQuestStage(questId) — bump the current stage
