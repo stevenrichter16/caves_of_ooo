@@ -874,9 +874,10 @@ namespace CavesOfOoo.Core
             RegisterRequired("SellMineral", (speaker, listener, arg) =>
             {
                 bool traded = MineralTradeService.TryTrade(listener, speaker, arg);
-                MessageLog.Add(traded
-                    ? "Weighed, entered, and thanks given."
-                    : "Nothing to weigh.");
+                MessageLog.Add(!traded ? "Nothing to weigh."
+                    : arg == "PaleSalt" && speaker?.BlueprintName == "SaltMaster"
+                        ? "You give 1 pale-salt to the salt-master."
+                        : "Weighed, entered, and thanks given.");
                 return traded ? null : "mineral_trade_refused";
             });
 

@@ -1742,10 +1742,14 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Fresh salt off the flats, honest scales. Concord hauls it, Curation buys it, and we dig it right here. Bring me Pale-Salt and the tents will remember you.",
+          "Text": "We dig the salt. Concord carts it to the vaults. Any salt you leave here is a gift for the tents. If you want a price for it, try a merchant.",
           "Choices": [
             {
-              "Text": "Weigh this salt. [sell Pale-Salt]",
+              "Text": "Where does the salt go?",
+              "Target": "TheChain"
+            },
+            {
+              "Text": "Weigh this salt. [Give 1 pale-salt for Tent-Right reputation]",
               "Target": "Weighed",
               "Predicates": [
                 {
@@ -1761,10 +1765,6 @@
               ]
             },
             {
-              "Text": "Where does the salt go?",
-              "Target": "TheChain"
-            },
-            {
               "Text": "Farewell.",
               "Target": "End"
             }
@@ -1772,7 +1772,7 @@
         },
         {
           "ID": "Weighed",
-          "Text": "Good weight. The camps remember who helps at the scales.",
+          "Text": "A measure for the tents. I'll enter your name beside it.",
           "Choices": [
             {
               "Text": "More where that came from.",

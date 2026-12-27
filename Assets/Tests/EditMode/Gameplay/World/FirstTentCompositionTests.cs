@@ -104,7 +104,15 @@ namespace CavesOfOoo.Tests
             {
                 var master=z.GetAllEntities().Single(e=>e.BlueprintName=="SaltMaster");var inv=player.GetPart<InventoryPart>();var wrong=f.CreateEntity("ChoirIron");Assert.NotNull(wrong);Assert.IsTrue(inv.AddObject(wrong));
                 ConversationManager.StartConversation(master,player);Assert.IsFalse(CinderholdCompositionTests.ChoiceVisible("Weigh this salt."));Assert.IsFalse(MineralTradeService.TryTrade(player,master,"ChoirIron"));Assert.IsTrue(inv.Objects.Contains(wrong));ConversationManager.EndConversation();
-                Assert.IsTrue(inv.AddObject(f.CreateEntity("PaleSalt")));int drams=TradeSystem.GetDrams(player);ConversationManager.StartConversation(master,player);Assert.IsTrue(CinderholdCompositionTests.Choose("Weigh this salt."));
+                Assert.IsTrue(inv.AddObject(f.CreateEntity("PaleSalt")));
+                int drams = TradeSystem.GetDrams(player);
+                ConversationManager.StartConversation(master, player);
+                var choices = ConversationManager.VisibleChoices;
+                var gift = choices.Single(c => c.Text.StartsWith("Weigh this salt."));
+                Assert.AreNotSame(choices[0], gift, "confirming the job reward twice must not give it back");
+                Assert.That(gift.Text, Does.Contain("Give 1 pale-salt").And.Contain("reputation").And.Not.Contain("sell"));
+                Assert.That(ConversationManager.CurrentNode.Text, Does.Contain("gift").And.Contain("merchant").And.Not.Contain("honest scales"));
+                Assert.IsTrue(CinderholdCompositionTests.Choose("Weigh this salt."));
                 Assert.IsFalse(inv.Objects.Any(e=>e.BlueprintName=="PaleSalt"));Assert.AreEqual(5,PlayerReputation.Get("TentRight"));Assert.AreEqual(drams,TradeSystem.GetDrams(player));Assert.IsFalse(MineralTradeService.TryTrade(player,master,"PaleSalt"));Assert.AreEqual(5,PlayerReputation.Get("TentRight"));
             });
         }
