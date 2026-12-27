@@ -266,17 +266,20 @@ namespace CavesOfOoo.Core
                 return "Growth: ripe. Cutting this plant yields " + HarvestContents() + ". Leave it on the ground or gather it into your pack. The prepared bed can be planted again.";
             var (remaining, moisture, stage) = CropTime.WaterUntilHarvest(this);
             if (remaining == 0) return "Growth: ready to mature. No more water needed.";
-            string water = moisture >= remaining
-                ? $" Enough water to reach harvest in {remaining} growing {(remaining == 1 ? "round" : "rounds")}."
-                : $" Soil water covers {moisture} of {remaining} remaining growing {(remaining == 1 ? "round" : "rounds")}.";
+            string rounds = remaining == 1 ? "round" : "rounds";
+            string water = moisture == 0
+                ? $" Needs {remaining} moist {rounds}. Even spray from a water spell helps."
+                : moisture >= remaining
+                    ? $" Enough water to reach harvest in {remaining} growing {rounds}."
+                    : $" Soil water covers {moisture} of {remaining} remaining growing {rounds}.";
             return "Growth: " + (stage == 0 ? "seed" : "sprout") + ". Soil is "
                 + (moisture > 0 ? "moist; growth continues." : "dry; growth is paused.") + water
                 + CropRain.Examine(this, zone, cell, moisture)
                 + (moisture >= remaining ? "" : CultivatedSoilPart.ExactBed(zone, cell) != null
-                    ? " Use a vessel of clean water on this bed or cast Conjure Rain nearby."
+                    ? " Use a vessel of clean water or Conjure Rain for a deep soak."
                     : CultivatedSoilPart.IsFlooded(zone, cell)
-                    ? " This bed is flooded. Rain and hand watering can't soak in until the standing liquid is drawn off."
-                    : " Cast Conjure Rain nearby. There's no prepared bed here to take water from a vessel.")
+                    ? " This bed is flooded. Drain it for ordinary rain or hand watering. Conjure Rain still reaches the roots."
+                    : " Conjure Rain soaks the roots. There's no prepared bed for a vessel.")
                 + (HarvestAtMaturity ? " At maturity, harvest onto the ground or directly into your pack."
                     : " At maturity, produce falls here to pick up.");
         }

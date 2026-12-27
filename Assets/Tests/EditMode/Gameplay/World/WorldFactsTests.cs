@@ -1,5 +1,6 @@
 using System.Linq;
 using CavesOfOoo.Core;
+using CavesOfOoo.Skills;
 using NUnit.Framework;
 
 namespace CavesOfOoo.Tests
@@ -62,8 +63,28 @@ namespace CavesOfOoo.Tests
             var crop = Crop(); StringAssert.Contains("Use a vessel of clean water", Growth(crop));
             var pool = Pool(11); string flooded = Growth(crop);
             StringAssert.Contains("flooded", flooded); StringAssert.DoesNotContain("no prepared bed", flooded);
+            Assert.That(flooded, Does.Contain("ordinary rain").And.Contain("Conjure Rain still"));
             Zone.RemoveEntity(pool); StringAssert.DoesNotContain("flooded", Growth(crop));
         }
+        [Test] public void ConjuredRainReachesTheRootsEvenWhenAStandingPoolBlocksHandWatering()
+        {
+            var crop = Crop();
+            Zone.GetCell(11, 10).IsVisible = Zone.GetCell(11, 10).Explored = true;
+            var flask = Flask();
+            bool CanWater() => Actions(flask).Any(row => CropWateringService.IsPackCommand(row.Command));
+            Assert.True(CanWater());
+            Pool();
+            Assert.False(CanWater());
+            var skills = Actor.GetPart<SkillsPart>();
+            if (skills == null) Actor.AddPart(skills = new SkillsPart());
+            if (!Actor.HasPart<ActivatedAbilitiesPart>()) Actor.AddPart(new ActivatedAbilitiesPart());
+            var rain = new Hydromancy_ConjureRain();
+            Assert.True(skills.AddSkill(rain));
+            Assert.True(rain.Cast(Zone, Zone.GetCell(10, 10)));
+            Assert.AreEqual(Hydromancy_ConjureRain.MOISTURE_TICKS, crop.GetPart<CropPart>().MoistureTicks);
+            StringAssert.Contains("Enough water", Growth(crop));
+        }
+
         [Test] public void BareGroundStillSaysThereIsNoPreparedBed()
         {
             var crop = Crop(prepared: false); StringAssert.Contains("no prepared bed", Growth(crop));

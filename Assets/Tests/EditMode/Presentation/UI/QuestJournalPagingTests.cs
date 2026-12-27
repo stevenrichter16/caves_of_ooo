@@ -183,6 +183,18 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(before, TurnManager.Active?.TickCount);
         }
 
+        [Test] public void FirstPlantingExplainsWhatMakesGrowthPauseBeforeTakingTheLesson()
+        {
+            ui.Open();
+            Key(KeyCode.L);
+            Key(KeyCode.DownArrow);
+            Key(KeyCode.DownArrow);
+            string text = Screen();
+            StringAssert.Contains("Your first planting", text);
+            StringAssert.Contains("soil dries", text);
+            Assert.False(story.IsQuestActive(GuidedLesson.Plant));
+        }
+
         [Test] public void EveryLearnQuestHasANamedObjectiveAndDirectionsBeforeEnrollment()
         {
             StoryletRegistry.LoadAll();

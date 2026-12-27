@@ -33,7 +33,9 @@ namespace CavesOfOoo.Tests
             string dry = Read();
             Assert.That(dry, Does.Contain("Growth: seed"));
             Assert.That(dry, Does.Contain("dry; growth is paused"));
-            Assert.That(dry, Does.Contain("Conjure Rain"));
+            Assert.That(dry, Does.Contain("Conjure Rain").And.Contain("spray from a water spell"));
+            Assert.That(dry, Does.Contain("Needs 40 moist rounds"));
+            Assert.That(dry, Does.Not.Contain("Jet Blast").And.Not.Contain("Drench Lob"));
             Assert.That(dry, Does.Contain("pick up"));
             Assert.That(dry, Does.Contain("At maturity, produce falls here to pick up."));
             Assert.AreEqual(0, part.MoistureTicks);
@@ -43,7 +45,7 @@ namespace CavesOfOoo.Tests
             string wet = Read();
             Assert.That(wet, Does.Contain("Growth: sprout"));
             Assert.That(wet, Does.Contain("moist; growth continues"));
-            Assert.That(wet, Does.Not.Contain("growth is paused"));
+            Assert.That(wet, Does.Not.Contain("growth is paused").And.Not.Contain("spray from a water spell"));
             Assert.AreEqual(40, part.MoistureTicks);
             Assert.AreEqual(0, part.TicksInStage);
             part.MoistureTicks = 0;
