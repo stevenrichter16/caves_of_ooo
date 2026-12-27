@@ -128,8 +128,17 @@ namespace CavesOfOoo.Tests
             HouseDramaLoader.Reset();HouseDramaRuntime.Reset();
             try
             {
-                var drama=new HouseDramaData{ID="SumpholdPipelineProbe",NpcRoles=new List<NpcRoleData>{new NpcRoleData{Id="one",Role="RisingInheritor",Alive=true}}};
-                HouseDramaLoader.Register(drama);HouseDramaRuntime.RegisterDrama(drama);HouseDramaRuntime.ActivateDrama(drama.ID);
+                // Each household now belongs to one village. Exercise the same
+                // reservation checks with enough distinct houses for every site.
+                for (int i = 0; i < WorldMapAuthoring.Places.Length + 2; i++)
+                {
+                    var drama = new HouseDramaData { ID = "SumpholdPipelineProbe" + i, NpcRoles = new List<NpcRoleData> {
+                        new NpcRoleData { Id = "one", Role = "RisingInheritor", Alive = true }
+                    }};
+                    HouseDramaLoader.Register(drama);
+                    HouseDramaRuntime.RegisterDrama(drama);
+                    HouseDramaRuntime.ActivateDrama(drama.ID);
+                }
                 var manager=new OverworldZoneManager(GrovelandsCompositionTests.Factory(),64);
                 var method=typeof(OverworldZoneManager).GetMethod("GetPipelineForZone",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
                 // Authored compositions reserve their own routes. An ordinary
