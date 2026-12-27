@@ -301,6 +301,52 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void SidebarCountsDistinctVisibleDestinationsAndKeepsEveryLinkInHistory()
+        {
+            var zone = new Zone();
+            for (int x = 51; x <= 55; x++) zone.GetCell(x, 22).IsVisible = true;
+            using (CombatHistory.Begin("Strike"))
+            {
+                CombatHistory.GroundInput(zone.GetCell(52, 22), "charge");
+                CombatHistory.Spread(zone, 52, 22, 51, 22, "charge");
+                CombatHistory.Spread(zone, 52, 22, 53, 22, "charge");
+                CombatHistory.Spread(zone, 53, 22, 54, 22, "charge");
+                CombatHistory.Spread(zone, 54, 22, 55, 22, "charge");
+                CombatHistory.Spread(zone, 54, 22, 55, 22, "charge");
+                CombatHistory.Spread(zone, 55, 22, 56, 22, "charge");
+                CombatHistory.Add(CombatChange.Ground, "Charge", "(55, 22)");
+            }
+            var record = CombatHistory.At(CombatHistory.Count - 1);
+            var lines = CombatLogView.Summary(record, 3, 25);
+            Assert.AreEqual(2, lines.Count);
+            Assert.AreEqual("Charge to 4 more tiles", lines[0].Text);
+            Assert.AreEqual("51,22 53,22 54,22 55,22", lines[1].Text);
+            Assert.AreEqual("Charge to 4 more tiles", CombatLogView.Summary(record, 1, 25).Single().Text);
+            Assert.AreEqual(5, record.Facts.Count(f => f.Text.StartsWith("Charge spread from ")));
+            Assert.False(record.Facts.Any(f => f.Subject == "(56, 22)"));
+        }
+
+        [Test]
+        public void FireAndChargeHaveSeparateDestinationsButCannotDisplaceInjuries()
+        {
+            var zone = new Zone();
+            for (int x = 12; x <= 14; x++) zone.GetCell(x, 9).IsVisible = true;
+            using (CombatHistory.Begin("Strike"))
+            {
+                CombatHistory.GroundInput(zone.GetCell(13, 9), "embers");
+                CombatHistory.GroundInput(zone.GetCell(13, 9), "charge");
+                CombatHistory.Spread(zone, 13, 9, 12, 9, "embers");
+                CombatHistory.Spread(zone, 13, 9, 14, 9, "charge");
+                CombatHistory.Add(CombatChange.Damage, "Water + charge", "You", 10, 6);
+            }
+            var record = CombatHistory.At(CombatHistory.Count - 1);
+            var lines = CombatLogView.Summary(record, 4, 25);
+            Assert.AreEqual("Fire 13,9 -> 12,9", lines[0].Text);
+            Assert.AreEqual("Charge 13,9 -> 14,9", lines[1].Text);
+            StringAssert.Contains("-4 HP", CombatLogView.Summary(record, 1, 25).Single().Text);
+        }
+
+        [Test]
         public void HistoryFollowsVisibleChargeButDoesNotClaimUnrelatedZoneDamage()
         {
             var zone = new Zone();

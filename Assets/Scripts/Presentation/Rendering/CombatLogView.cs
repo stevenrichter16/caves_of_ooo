@@ -350,6 +350,52 @@ namespace CavesOfOoo.Rendering
             return Outcome(fact.Subject, label, width);
         }
 
+        // Use the witnessed links already in history. A reach count is about
+        // destinations, not hops, distance, or adjacent offscreen conductors.
+        sealed class Spread
+        {
+            const string Charge = "Charge spread from ", Fire = "Fire spread from ";
+            readonly List<string> tiles = new();
+            readonly string name, from;
+            public bool Shown;
+
+            public static string Layer(string text) =>
+                text.StartsWith(Charge, StringComparison.Ordinal) ? "Charge" :
+                text.StartsWith(Fire, StringComparison.Ordinal) ? "Fire" : null;
+
+            static string XY(string place) => place.Trim('(', ')').Replace(" ", "");
+
+            public Spread(string layer, CombatFact first)
+            {
+                name = layer;
+                from = XY(first.Text.Substring((layer == "Charge" ? Charge : Fire).Length));
+            }
+
+            public void Add(string place)
+            {
+                string xy = XY(place);
+                if (!tiles.Contains(xy)) tiles.Add(xy);
+            }
+
+            public string Label(int width)
+            {
+                if (tiles.Count == 1)
+                {
+                    string link = name + " " + from + " -> " + tiles[0];
+                    return link.Length <= width ? link : name + " to " + tiles[0];
+                }
+                string count = name + " to " + tiles.Count + " more tiles";
+                return count.Length <= width ? count : name + " +" + tiles.Count + " tiles";
+            }
+
+            public string Destinations(int width)
+            {
+                if (tiles.Count < 2 || tiles.Count * 4 - 1 > width) return null;
+                string list = string.Join(" ", tiles);
+                return list.Length <= width ? list : null;
+            }
+        }
+
         // Select for salience, then paint in encounter order. The complete,
         // ordered account is always available below the map.
         internal static List<Line> Summary(CombatInteraction entry, int budget, int width)
@@ -361,8 +407,14 @@ namespace CavesOfOoo.Rendering
             bool several = false, counter = false, mixed = false;
             var view = View(entry);
             var facts = view.Facts;
+            Spread charge = null, fire = null;
             foreach (var f in facts)
             {
+                if (f.Kind == CombatChange.Ground && Spread.Layer(f.Text) is string layer)
+                {
+                    var spread = layer == "Charge" ? (charge ??= new Spread(layer, f)) : (fire ??= new Spread(layer, f));
+                    spread.Add(f.Subject);
+                }
                 if (f.Kind == CombatChange.Spent && !spent.Contains(f.Text)) spent.Add(f.Text);
                 if (f.Kind == CombatChange.Counter) counter = true;
                 if (f.Kind == CombatChange.Strike)
@@ -510,6 +562,17 @@ namespace CavesOfOoo.Rendering
                         text = Outcome(f.Subject, f.After == f.Before ? "no HP gained" : "+" + (f.After - f.Before) + " HP", width);
                         rank = 2; break;
                     case CombatChange.Ground:
+                        if (Spread.Layer(text) is string layer)
+                        {
+                            var spread = layer == "Charge" ? charge : fire;
+                            if (spread.Shown) continue;
+                            spread.Shown = true;
+                            Include(spread.Label(width), Cyan, 4);
+                            if (budget > 1 && spread.Destinations(width) is string places)
+                                Include(places, Cyan, 6);
+                            continue;
+                        }
+                        if ((charge != null && text == "Charge") || (fire != null && text == "Embers")) continue;
                         // A change to a plant matters as much as a condition
                         // on a body. Prefer it to a generic count of wet tiles.
                         rank = f.Subject == "Soil" ? 3 : 5;
