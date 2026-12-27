@@ -16,16 +16,20 @@ namespace CavesOfOoo.Core
             if (follower.HasPart<SpatialFootprintPart>() || DragSystem.IsDragging(follower)) return null;
             var from = zone.GetEntityCell(follower); var leader = zone.GetEntityCell(actor);
             if (from == null || leader == null) return null;
-            Cell best = null; int score = -1;
+            // Moving straight away often just blocks the player's second step.
+            // Keep it as a fallback for a narrow passage with no safe turn.
+            int forwardX = Math.Sign(from.X - leader.X), forwardY = Math.Sign(from.Y - leader.Y);
+            Cell best = null, ahead = null; int score = -1;
             for (int dy=-1;dy<=1;dy++) for (int dx=-1;dx<=1;dx++)
             {
                 if (dx==0 && dy==0) continue;
                 var cell = zone.GetCell(from.X+dx,from.Y+dy);
                 if (!SafeAside(follower,zone,cell)) continue;
+                if (dx == forwardX && dy == forwardY) { ahead = cell; continue; }
                 int distance = Math.Max(Math.Abs(cell.X-leader.X),Math.Abs(cell.Y-leader.Y));
                 if (distance>score) { score=distance; best=cell; }
             }
-            return best;
+            return best ?? ahead;
         }
         static bool StepAside(OwnerScope scope, InventoryTransaction tx)
         {

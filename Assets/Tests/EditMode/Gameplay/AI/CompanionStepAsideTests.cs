@@ -26,6 +26,31 @@ namespace CavesOfOoo.Tests
             Assert.True(Run());Assert.AreEqual((12,10),zone.GetEntityPosition(follower));Assert.AreEqual((10,10),zone.GetEntityPosition(leader));
             Assert.AreEqual(stay,CompanionOrders.IsStaying(follower));Assert.AreSame(leader,follower.GetPart<BrainPart>().PartyLeader);
         }
+        [TestCase(1,0)] [TestCase(-1,0)] [TestCase(0,1)] [TestCase(0,-1)]
+        [TestCase(1,1)] [TestCase(-1,1)] [TestCase(1,-1)] [TestCase(-1,-1)]
+        public void PreferASafeSideEvenWhenItIsCloserThanTheNextSquareInTheWay(int dx,int dy)
+        {
+            // A doorway opens beside the companion. The only other opening is
+            // the next tile along the player's path, two steps from the player.
+            var start = zone.GetCell(10 + dx, 10 + dy);
+            if (zone.GetEntityCell(follower) != start) Assert.True(zone.MoveEntity(follower,start.X,start.Y));
+            var ahead = zone.GetCell(start.X + dx,start.Y + dy);
+            var side = dy == 0 ? zone.GetCell(start.X, start.Y + 1)
+                : zone.GetCell(dx == 0 ? start.X + 1 : 10, start.Y);
+            for(int y=start.Y-1;y<=start.Y+1;y++) for(int x=start.X-1;x<=start.X+1;x++)
+            {
+                var tile = zone.GetCell(x,y);
+                tile.IsVisible=tile.Explored=true;
+                if (tile != start && tile != ahead && tile != side && tile != zone.GetEntityCell(leader))
+                    Put(new PhysicsPart { Solid=true },x,y).SetTag("Solid");
+            }
+            Assert.True(Offered());
+            Assert.True(Run());
+            Assert.AreSame(side,zone.GetEntityCell(follower));
+            Assert.True(MovementSystem.TryMove(leader,zone,dx,dy));
+            Assert.True(MovementSystem.TryMove(leader,zone,dx,dy));
+            Assert.AreSame(ahead,zone.GetEntityCell(leader));
+        }
         [TestCase("water")] [TestCase("gas")] [TestCase("trigger")] [TestCase("friend")] [TestCase("unknown")]
         public void OnlyAvailableHazardOrOccupiedCellIsRefused(string hazard)
         {

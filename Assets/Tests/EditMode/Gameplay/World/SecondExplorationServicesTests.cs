@@ -708,6 +708,22 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void CourtesyLeavesTheNextTwoStepsClearWhenThereIsAnOpening()
+        {
+            var resident = Provider("CivilianCourtesyPart");
+            RevealStepAsideTiles(resident);
+            for (int x=10; x<=12; x++)
+            {
+                Place("StoneWall", x, 9);
+                if (x!=11) Place("StoneWall", x, 11);
+            }
+            Assert.True(Act(resident, "StepAside"));
+            Assert.AreEqual((11,11), Zone.GetEntityPosition(resident));
+            Assert.True(MovementSystem.TryMove(Actor, Zone, 1, 0));
+            Assert.True(MovementSystem.TryMove(Actor, Zone, 1, 0));
+        }
+
+        [Test]
         public void AStationaryResidentLeavesRoomForThePlayersNextStep()
         {
             var resident = Provider("CivilianCourtesyPart", "Quartermaster");
