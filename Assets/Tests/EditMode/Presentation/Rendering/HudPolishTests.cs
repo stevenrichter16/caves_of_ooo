@@ -94,7 +94,9 @@ namespace CavesOfOoo.Tests
             var before = HotbarStateBuilder.Build(actor, selected, null);
             var pending = HotbarStateBuilder.Build(actor, selected, aim);
             StringAssert.Contains("line 6", before.SummaryText);
+            StringAssert.Contains("Carry a charged grimoire", before.SummaryText);
             StringAssert.Contains("cone 3", pending.SummaryText);
+            StringAssert.Contains("Carry a charged grimoire", pending.SummaryText);
             Assert.AreSame(pending, HotbarStateBuilder.Build(actor, selected, aim));
             StringAssert.Contains("cone 3", HotbarStateBuilder.Build(actor,
                 bar.GetSlotForAbility(frost.ActivatedAbilityID), null).SummaryText);

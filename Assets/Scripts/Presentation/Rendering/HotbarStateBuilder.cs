@@ -138,7 +138,7 @@ namespace CavesOfOoo.Rendering
 
             string prefix = "[" + slot.Hotkey + "] " + slot.DisplayName;
             if (slot.LacksInk && slot.CooldownRemaining <= 0)
-                return prefix + " | " + GrimoireInk.Hint(slot.InkNeed);
+                return prefix + " | " + HudHotbarPresentation.TargetLabel(slot) + " | " + GrimoireInk.Hint(slot.InkNeed);
             return prefix + " | " + HudHotbarPresentation.StateLabel(slot)
                 + " | " + (slot.ConditionToClear == null ? HudHotbarPresentation.TargetLabel(slot)
                     : AbilityDetailsBuilder.ClearHint(slot.ConditionToClear));
