@@ -93,7 +93,7 @@ namespace CavesOfOoo.Core
             lines.Add("Lasting repair\n- 1 " + PlaceSiteRepairs.NameOf(material) + " (used)\n- " + guide + " (kept)");
             lines.Add(NoTools);
             if (state.Stage == RepairStage.Fouled)
-                lines.Add("Temporary remedy\n- " + remedy + " (lasts " + PlaceSiteObjectPart.Duration(ticks) + ").");
+                lines.Add("Temporary remedy (" + PlaceSiteObjectPart.Duration(ticks) + ")\n- " + remedy + ".");
             return string.Join("\n\n", lines);
         }
     }
