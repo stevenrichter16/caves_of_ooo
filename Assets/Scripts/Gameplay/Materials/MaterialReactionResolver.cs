@@ -77,6 +77,8 @@ namespace CavesOfOoo.Core
 
             var material = entity.GetPart<MaterialPart>();
             var thermal = entity.GetPart<ThermalPart>();
+            MaterialReactionBlueprint strongerFire = null;
+            Cell fireCell = null;
 
             for (int i = 0; i < _reactions.Count; i++)
             {
@@ -96,12 +98,27 @@ namespace CavesOfOoo.Core
                     && MessageLog.CanObserve(entity);
                 string told = observed && !string.IsNullOrEmpty(reaction.Told)
                     ? string.Format(reaction.Told, entity.GetDisplayName()) : null;
+                float before = activeFlame?.Intensity ?? 0f;
                 var result = ApplyEffects(reaction.Effects, entity, zone, activeFlame);
+                // A brief flare may cook the whole object later in this pass.
+                // Wait for a stronger flame the player can still see.
+                if (result == Outcome.FedFlame)
+                {
+                    if (observed && activeFlame != null && activeFlame.Intensity > before)
+                    {
+                        strongerFire = reaction;
+                        fireCell = at;
+                    }
+                    continue;
+                }
                 if (result == Outcome.Blocked) continue;
                 if (result == Outcome.Replaced && told != null) MessageLog.Add(told);
                 if (observed) WorldLessons.Witness(at, reaction);
                 if (result == Outcome.Replaced) return;
             }
+            if (strongerFire != null && !burning.Spent && entity.GetEffect<BurningEffect>() == burning &&
+                zone?.GetEntityCell(entity) == fireCell && MessageLog.CanObserve(entity))
+                WorldLessons.Witness(fireCell, strongerFire);
         }
 
         private static bool MatchesConditions(
@@ -203,7 +220,7 @@ namespace CavesOfOoo.Core
         }
 
         // A failed replacement is not a witnessed transformation.
-        private enum Outcome { Applied, Replaced, Blocked }
+        private enum Outcome { Applied, FedFlame, Replaced, Blocked }
 
         private static Outcome ApplyEffects(
             List<ReactionEffect> effects,
@@ -214,12 +231,14 @@ namespace CavesOfOoo.Core
             if (effects == null)
                 return Outcome.Applied;
 
+            var outcome = Outcome.Applied;
             for (int i = 0; i < effects.Count; i++)
             {
                 var fx = effects[i];
                 switch (fx.Type)
                 {
                     case "ModifyBurnIntensity":
+                        if (fx.FloatValue > 0f) outcome = Outcome.FedFlame;
                         if (burning != null)
                         {
                             burning.Intensity = System.Math.Clamp(
@@ -296,7 +315,7 @@ namespace CavesOfOoo.Core
                         break;
                 }
             }
-            return Outcome.Applied;
+            return outcome;
         }
 
         // ── Effect helpers ─────────────────────────────────────────────────

@@ -31,6 +31,37 @@ namespace CavesOfOoo.Tests
             var food = Place(raw, 12); string name = food.GetDisplayName(); Heat(food, 300, 6);
             Assert.AreEqual(cooked, At(12)); Assert.AreEqual(1, Log.Count(m => m == "The " + name + " cooks through in the heat.")); Assert.AreEqual(1, Learnt.Count(l => l.StartsWith("Raw food")));
         }
+        [TestCase("RawMeat")]
+        [TestCase("Starapple")]
+        [TestCase("LakePerch")]
+        [TestCase("CutlassPerch")]
+        [TestCase("Mushroom")]
+        [TestCase("Emberwheat")]
+        [TestCase("Hearthbulb")]
+        public void AHotFlashThatCooksFoodDoesNotTeachHowASustainedFireBurns(string blueprint)
+        {
+            var food = Place(blueprint, 12);
+            Heat(food, FireDose.Ignition, 1);
+            Assert.AreEqual(food.GetPart<CookablePart>().Into, At(12));
+            Assert.True(Actor.Properties.ContainsKey(WorldLessons.Prefix + "raw-cooks"));
+            Assert.False(Actor.Properties.ContainsKey(WorldLessons.Prefix + "dry-feeds-fire"));
+            Assert.AreEqual(1, Learnt.Length);
+        }
+
+        [TestCase("Bush")]
+        [TestCase("Tree")]
+        public void FuelThatKeepsBurningCanStillTeachTheFireLessonOnce(string blueprint)
+        {
+            var wood = Place(blueprint, 12);
+            for (int i = 0; i < 4 && !wood.HasEffect<BurningEffect>(); i++)
+                Heat(wood, FireDose.Attack, 1);
+            Assert.True(wood.HasEffect<BurningEffect>());
+            Assert.True(Actor.Properties.ContainsKey(WorldLessons.Prefix + "dry-feeds-fire"));
+            Assert.AreEqual(1, Learnt.Length);
+            MaterialSimSystem.TickMaterialEntities(Zone);
+            Assert.AreEqual(1, Learnt.Length);
+        }
+
         [Test] public void FoodLeftInTheCool_StaysRaw_AndSaysNothing() { Place("RawMeat", 12); for (int i = 0; i < 6; i++) MaterialSimSystem.TickMaterialEntities(Zone); Assert.AreEqual("RawMeat", At(12)); Assert.IsEmpty(Log); Assert.IsEmpty(Learnt); }
         [Test] public void FoodCookingOutOfSight_CooksUnannounced()
         { var food = Place("RawMeat", 12); Zone.GetCell(12, 10).IsVisible = false; Heat(food, 300, 6); Assert.AreEqual("CookedMeat", At(12)); Assert.IsEmpty(Log); Assert.IsEmpty(Learnt); }
