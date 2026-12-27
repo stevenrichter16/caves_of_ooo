@@ -46,6 +46,55 @@ namespace CavesOfOoo.Tests
             InventorySystem.ExecuteCommand(rollback ? new FailAfter(command) : command, _actor, _zone);
         private int Records(string kind, Entity target) => DiagQuery.Count(new DiagQuery.Filter { Kind = kind, Actor = _actor.ID, Target = target.ID }).Count;
 
+        [TestCase(false, true)] [TestCase(false, false)]
+        [TestCase(true, true)] [TestCase(true, false)]
+        public void AnotherPurseNeverLooksLikeMyMoney(bool container, bool visible)
+        {
+            Assert.True(_zone.AddEntity(_trader, 12, 10));
+            _zone.GetCell(12, 10).Explored = _zone.GetCell(12, 10).IsVisible = visible;
+            var item = Item("GoldCoin");
+            var source = container ? Item("Crate") : item;
+            Assert.True(_zone.AddEntity(source, 12, 10));
+            if (container) Assert.True(source.GetPart<ContainerPart>().AddItem(item));
+            IInventoryCommand take = container ? new TakeFromContainerCommand(source, item) : new PickupCommand(item);
+            Assert.True(InventorySystem.ExecuteCommand(take, _trader, _zone).Success);
+            Assert.AreEqual(10000, TradeSystem.GetDrams(_actor));
+            Assert.AreEqual(1005, TradeSystem.GetDrams(_trader));
+            string news = string.Join(" ", MessageLog.GetMessages());
+            StringAssert.DoesNotContain("You pocket", news);
+            Assert.AreEqual(visible, news.Contains("gold"));
+            if (visible) StringAssert.Contains(_trader.GetDisplayName().ToLowerInvariant(), news.ToLowerInvariant());
+        }
+
+        [TestCase("GoldCoin", true)] [TestCase("Starapple", true)]
+        [TestCase("GoldCoin", false)] [TestCase("Starapple", false)]
+        public void SeeingATraderDoesNotRevealAHiddenContainer(string blueprint, bool visible)
+        {
+            Assert.True(_zone.AddEntity(_trader, 12, 10));
+            _zone.GetCell(12, 10).IsVisible = true;
+            var item = Item(blueprint);
+            var source = Item("Crate");
+            Assert.True(_zone.AddEntity(source, 12, 11));
+            _zone.GetCell(12, 11).IsVisible = visible;
+            Assert.True(source.GetPart<ContainerPart>().AddItem(item));
+            Assert.True(InventorySystem.ExecuteCommand(new TakeFromContainerCommand(source, item), _trader, _zone).Success);
+            var reports = MessageLog.GetMessages().Where(m => m.Contains("from the wooden crate")).ToArray();
+            Assert.AreEqual(visible ? 1 : 0, reports.Length);
+            if (visible) StringAssert.Contains(" takes ", reports[0]);
+        }
+
+        [TestCase(true)] [TestCase(false)]
+        public void AnnounceOnlyACommittedWithdrawalOfGold(bool rollback)
+        {
+            var item = Item("GoldCoin", 3);
+            var box = Item("Crate");
+            Assert.True(_zone.AddEntity(box, 11, 10));
+            Assert.True(box.GetPart<ContainerPart>().AddItem(item));
+            Assert.AreEqual(!rollback, Run(new TakeFromContainerCommand(box, item), rollback).Success);
+            Assert.AreEqual(rollback ? 10000 : 10015, TradeSystem.GetDrams(_actor));
+            Assert.AreEqual(!rollback, MessageLog.GetMessages().Any(s => s.Contains("You pocket 3 gold (15 drams) from")));
+        }
+
         // Gold must obey the same veto and acquisition event protocol as ordinary pickup.
         [TestCase(false, false)] [TestCase(false, true)] [TestCase(true, false)] [TestCase(true, true)]
         public void Adversarial_GoldVetoesAndSuccessHooksHaveRealCounters(bool itemSide, bool veto)
@@ -90,6 +139,8 @@ namespace CavesOfOoo.Tests
             { if (callback && e.GetParameter<Entity>("Item") == outer) nested = InventorySystem.Pickup(_actor, inner, _zone); } });
             Assert.AreEqual(!rollback, Run(new PickupCommand(outer), rollback).Success); Assert.AreEqual(callback, nested);
             Assert.AreEqual(10000 + (rollback ? 0 : 15) + (callback ? 5 : 0), TradeSystem.GetDrams(_actor));
+            Assert.AreEqual(!rollback, MessageLog.GetMessages().Any(s => s.Contains("You pocket 3 gold (15 drams)")));
+            Assert.AreEqual(callback, MessageLog.GetMessages().Any(s => s.Contains("You pocket 1 gold (5 drams)")));
             Assert.AreEqual(rollback, _zone.GetEntityCell(outer) != null); Assert.AreEqual(!callback, _zone.GetEntityCell(inner) != null);
         }
         [TestCase(false)] [TestCase(true)]
@@ -110,6 +161,7 @@ namespace CavesOfOoo.Tests
             Assert.IsFalse(InventorySystem.Pickup(_actor, item, _zone));
             Assert.AreEqual((11, 10), _zone.GetEntityPosition(item)); Assert.AreEqual(3, item.GetPart<StackerPart>().StackCount);
             Assert.AreEqual(10000, TradeSystem.GetDrams(_actor)); Assert.IsFalse(Inv.Contains(item));
+            Assert.False(MessageLog.GetMessages().Any(m => m.Contains("picks up") || m.Contains("You pocket")));
             hook.Action = null; Assert.IsTrue(InventorySystem.Pickup(_actor, item, _zone));
         }
 

@@ -147,7 +147,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
                 return Refuse(context, "weight_limit", "The storage and its contents no longer fit in your pack.");
             if (!storageVessel && !HandlingService.CanLift(actor, _item, out string liftFailure))
             {
-                MessageLog.Add(liftFailure);
+                if (actor.HasTag("Player")) MessageLog.Add(liftFailure);
                 return InventoryCommandResult.Fail(
                     InventoryCommandErrorCode.ExecutionFailed,
                     liftFailure);
@@ -183,7 +183,11 @@ namespace CavesOfOoo.Core.Inventory.Commands
             int quantity = stacker?.StackCount ?? 1;
             if (quantity <= 0) return Refuse(context, "empty_stack", "There is no positive unit to pick up.");
             bool marked = CommercialLotPart.Movable(_item);
-            bool gold = !_retainIdentity && !marked && _item.BlueprintName == "GoldCoin";
+            // A hoarder brings shiny objects home. Keep the actual coin available
+            // for recovery just like the rest of the cache.
+            bool gold = !_retainIdentity && !marked && _item.BlueprintName == "GoldCoin"
+                && (actor.HasTag("Player") || actor.GetPart<AIHoarderPart>() is not { } hoarder
+                    || string.IsNullOrEmpty(hoarder.TargetTag) || !_item.HasTag(hoarder.TargetTag));
             long credit = gold ? (long)quantity * TakeFromContainerCommand.DramsPerCoin : 0;
             int purse = TradeSystem.GetDrams(actor);
             if (gold && (long)purse + credit > int.MaxValue)
@@ -228,7 +232,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
                 if (!destination.Apply(() => _retainIdentity || marked
                     ? inventory.AddRetrievedObject(_item) : inventory.AddObject(_item)))
                 {
-                    MessageLog.Add($"You can't carry {itemName}: too heavy!");
+                    if (actor.HasTag("Player")) MessageLog.Add($"You can't carry {itemName}: too heavy!");
                     return Refuse(context, "weight_limit", "Weight limit exceeded.");
                 }
                 if (!destination.ClaimChanges(transaction, actor, Name))
@@ -242,8 +246,8 @@ namespace CavesOfOoo.Core.Inventory.Commands
             if (_item.HasPart<CargoGroundLotPart>()) transaction.AfterCommit(() => CargoCustody.ClearLanding(_item));
             Notify("Taken", _item, actor, _item, transaction);
 
-            MessageLog.Add(gold ? $"You pocket {quantity} gold ({credit} drams)."
-                : $"{actor.GetDisplayName()} picks up {itemName}.");
+            string report = PickupReport(actor, itemName, quantity, credit);
+            if (report != null) transaction.AfterCommit(() => MessageLog.Add(report));
 
             // Preserve auto-equip-on-pickup behavior through command-native flow.
             // Failures are non-fatal for pickup and simply mean "left carried".
@@ -256,6 +260,22 @@ namespace CavesOfOoo.Core.Inventory.Commands
             LocalGatheringClaims.RecordTake(gathering, transaction);
             ConnectedSpreadProgress.RecordTransfer(progress, transaction);
             return InventoryCommandResult.Ok();
+        }
+
+        // Capture the witness and names before later callbacks can move either
+        // party. A provisional pickup or credit isn't a receipt.
+        internal static string PickupReport(Entity actor,
+            string itemName, int quantity, long credit, Entity source = null)
+        {
+            bool player = actor.HasTag("Player");
+            if (!MessageLog.CanObserve(actor) || (!player && source != null &&
+                (source.SpatialZone != actor.SpatialZone || !MessageLog.CanObserve(source)))) return null;
+            string from = source == null ? "" : $" from the {source.GetDisplayName()}";
+            if (player && credit > 0)
+                return $"You pocket {quantity} gold ({credit} drams){from}.";
+            if (source == null) return $"{actor.GetDisplayName()} picks up {itemName}.";
+            string who = player ? "You take" : actor.GetDisplayName() + " takes";
+            return $"{who} {itemName}{from}.";
         }
 
         private bool RetrievalSourceCurrent(InventoryContext context)

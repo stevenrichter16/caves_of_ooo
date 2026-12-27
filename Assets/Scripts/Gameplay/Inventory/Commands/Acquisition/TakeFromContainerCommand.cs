@@ -172,7 +172,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
 
             if (containerPart.IsLocked)
             {
-                MessageLog.Add($"The {_container.GetDisplayName()} is locked.");
+                if (context.Actor.HasTag("Player")) MessageLog.Add($"The {_container.GetDisplayName()} is locked.");
                 return InventoryCommandResult.Fail(
                     InventoryCommandErrorCode.ExecutionFailed,
                     "Container is locked.");
@@ -198,7 +198,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
 
             if (!storageVessel && !HandlingService.CanLift(context.Actor, _item, out string liftFailure))
             {
-                MessageLog.Add(liftFailure);
+                if (context.Actor.HasTag("Player")) MessageLog.Add(liftFailure);
                 return InventoryCommandResult.Fail(
                     InventoryCommandErrorCode.ExecutionFailed,
                     liftFailure);
@@ -235,7 +235,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
                 transaction.Do(apply: null, undo: destination.Restore);
                 if (!destination.Apply(() => inventory.AddObject(_item)))
                 {
-                    MessageLog.Add($"You can't carry {itemName}: too heavy!");
+                    if (context.Actor.HasTag("Player")) MessageLog.Add($"You can't carry {itemName}: too heavy!");
                     return Refuse(context, "weight_limit", "Weight limit exceeded.");
                 }
                 if (!destination.ClaimChanges(transaction, context.Actor, Name))
@@ -256,6 +256,10 @@ namespace CavesOfOoo.Core.Inventory.Commands
             containedGuard?.Invoke();
             if (delivery != null)
                 delivery.RecordWithdrawal(transaction);
+            // Money is deferred. Keep the original callback boundary for physical
+            // goods whose receipt can still veto a merge (e.g. the clay cache).
+            string report = PickupCommand.PickupReport(context.Actor, itemName, quantity, credit, _container);
+            if (gold && report != null) transaction.AfterCommit(() => MessageLog.Add(report));
             if (delivery != null || storageVessel || _cargo != null || repair != null)
                 transaction.AfterCommit(Announce);
             else Announce();
@@ -274,8 +278,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
             void Announce()
             {
                 PickupCommand.Notify("Taken", _item, context.Actor, _item);
-                MessageLog.Add(gold ? $"You pocket {quantity} gold ({credit} drams) from the {_container.GetDisplayName()}."
-                    : $"You take {itemName} from the {_container.GetDisplayName()}.");
+                if (!gold && report != null) MessageLog.Add(report);
                 AcquisitionDiagnostics.Record(context, _item, Name, _container.ID, quantity);
             }
         }

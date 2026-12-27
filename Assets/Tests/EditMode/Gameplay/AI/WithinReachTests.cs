@@ -8,6 +8,30 @@ namespace CavesOfOoo.Tests
     /// <summary>Docs/SYSTEMIC-DEPTH.md §S58: behaviour that was written and never met is put where a player walks.</summary>
     public class WithinReachTests : BeastFixture
     {
+        [Test]
+        public void AMagpieCarriesActualGoldUntilSomeoneCanRecoverIt()
+        {
+            var bird = Beast("Magpie", 14);
+            Act(bird);
+            var coin = Place("GoldCoin", 17, 12);
+            int playerBefore = TradeSystem.GetDrams(Actor), birdBefore = TradeSystem.GetDrams(bird);
+            for (int i = 0; i < 200 && coin.SpatialZone != null; i++) Act(bird);
+            Assert.IsNull(coin.SpatialZone);
+            StringAssert.DoesNotContain("You pocket", Said);
+            StringAssert.Contains("magpie picks up gold coin", Said);
+            Assert.AreEqual(playerBefore, TradeSystem.GetDrams(Actor));
+            Assert.AreEqual(birdBefore, TradeSystem.GetDrams(bird));
+            Assert.True(bird.GetPart<InventoryPart>().Contains(coin));
+            CombatSystem.HandleDeath(bird, Actor, Zone);
+            var landing = Zone.GetEntityCell(coin);
+            Assert.NotNull(landing);
+            Assert.True(Zone.MoveEntity(Actor, landing.X, landing.Y));
+            Assert.True(InventorySystem.Pickup(Actor, coin, Zone));
+            Assert.AreEqual(playerBefore + 5, TradeSystem.GetDrams(Actor));
+            Assert.False(InventorySystem.Pickup(Actor, coin, Zone));
+            Assert.AreEqual(playerBefore + 5, TradeSystem.GetDrams(Actor));
+        }
+
         [TestCase("GlowQuartz")] [TestCase("GlassEmberTrinket")] [TestCase("GlacierSalt")]
         public void AMagpie_CarriesOffWhatGlints_AndGivesItBackWhenItFalls(string blueprint)
         {

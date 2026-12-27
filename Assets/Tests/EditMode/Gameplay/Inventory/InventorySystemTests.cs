@@ -1588,10 +1588,11 @@ namespace CavesOfOoo.Tests
             Assert.IsNotNull(zone.GetEntityCell(item));
         }
 
-        [Test]
-        public void Pickup_LogsMessage()
+        [TestCase(true)] [TestCase(false)]
+        public void Pickup_LogsMessage(bool visible)
         {
             var zone = new Zone();
+            zone.GetCell(5, 5).IsVisible = visible;
             var actor = CreateCreatureWithInventory();
             actor.AddPart(new RenderPart { DisplayName = "hero" });
             zone.AddEntity(actor, 5, 5);
@@ -1600,8 +1601,8 @@ namespace CavesOfOoo.Tests
             item.AddPart(new RenderPart { DisplayName = "dagger" });
             zone.AddEntity(item, 5, 5);
 
-            InventorySystem.Pickup(actor, item, zone);
-            Assert.IsTrue(MessageLog.GetLast().Contains("picks up"));
+            Assert.True(InventorySystem.Pickup(actor, item, zone));
+            Assert.AreEqual(visible, MessageLog.GetMessages().Exists(line => line.Contains("picks up")));
         }
 
         // ========================
