@@ -183,9 +183,15 @@ namespace CavesOfOoo.Core
                 }
             }
             AddMoveRows(actor, fixture, zone, part, cell, actions);
-            string next = HeldFixtureReader.NextCampName(HeldFixtureReader.CampNameOf(HeldFixtureReader.ClusterOf(zone, fixture)));
-            actions.AddActionWithHint("NameCamp", next == "" ? "clear this camp's name" : "name this camp: " + next, NameCampPrefix + tail,
-                "Names this camp in the notes of where you keep things. Choose again for the next name.", '\0', 1, false, ActionTime.Free);
+            var linked = HeldFixtureReader.ClusterOf(zone, fixture);
+            string current = HeldFixtureReader.CampNameOf(linked);
+            string next = HeldFixtureReader.NextCampName(current);
+            string labelName = next == "" ? "clear camp name " + current
+                : current == "" ? "name camp " + next : $"rename {current} to {next}";
+            string nameHelp = $"Names the whole camp in your notes. Pieces up to {HeldFixtureReader.ClusterRadius} tiles apart link together, even across walls. Choose again to cycle names.";
+            actions.AddActionWithHint("NameCamp", $"{labelName} ({Pieces(linked.Count)})",
+                NameCampPrefix + tail + "|" + N(linked.Count) + "|" + Uri.EscapeDataString(current),
+                nameHelp, '\0', 1, false, ActionTime.Free);
         }
 
         /// <summary>Every fixture the player holds in the zone within <paramref name="reach"/> of the actor's cell, in a stable order.</summary>
@@ -947,19 +953,27 @@ namespace CavesOfOoo.Core
             return true;
         }
 
+        private static string Pieces(int count) => count == 1 ? "1 piece" : N(count) + " pieces";
+
         /// <summary>Gives the whole camp (every held fixture within <see cref="HeldFixtureReader.ClusterRadius"/>, single-link) the next name in the list, or clears it after the last. Free, and undone with the rest of the transaction.</summary>
         static bool NameCamp(Entity actor, Entity trigger, Zone zone, string command, InventoryTransaction tx)
         {
             string[] f = command.Split('|');
             if (zone == null || !WorldResourceActions.ActorCurrent(actor, zone) || actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true) return Reject(actor, trigger, command, "actor-unavailable");
             var origin = zone.GetEntityCell(actor); var cell = zone.GetEntityCell(trigger);
-            if (f.Length != 3 || Uri.UnescapeDataString(f[1]) != zone.ZoneID || f[2] != trigger.ID || origin == null || cell == null || !IsPlayerHeld(trigger)
-                || Math.Abs(cell.X - origin.X) > 1 || Math.Abs(cell.Y - origin.Y) > 1) return Reject(actor, trigger, command, "stale-selection");
-            var camp = HeldFixtureReader.ClusterOf(zone, trigger); string name = HeldFixtureReader.NextCampName(HeldFixtureReader.CampNameOf(camp));
+            if (f.Length != 5 || Uri.UnescapeDataString(f[1]) != zone.ZoneID || f[2] != trigger.ID || origin == null || cell == null || !IsPlayerHeld(trigger)
+                || PackableFixturePart.IsStructure(trigger) || Math.Abs(cell.X - origin.X) > 1 || Math.Abs(cell.Y - origin.Y) > 1)
+                return Reject(actor, trigger, command, "stale-selection");
+            var camp = HeldFixtureReader.ClusterOf(zone, trigger);
+            string current = HeldFixtureReader.CampNameOf(camp);
+            if (f[3] != N(camp.Count) || f[4] != Uri.EscapeDataString(current))
+                return Reject(actor, trigger, command, "stale-selection");
+            string name = HeldFixtureReader.NextCampName(current);
             var parts = new List<PackableFixturePart>(); var before = new List<string>();
             foreach (var fixture in camp) { var p = fixture.GetPart<PackableFixturePart>(); if (p == null) continue; parts.Add(p); before.Add(p.CampName ?? ""); }
             tx.Do(() => { foreach (var p in parts) p.CampName = name; }, () => { for (int i = 0; i < parts.Count; i++) parts[i].CampName = before[i]; });
-            tx.AfterCommit(() => MessageLog.Add(name == "" ? "This camp has no name now." : "You call this camp " + name + "."));
+            string receipt = name == "" ? "You clear the name " + current : "You call this camp " + name;
+            tx.AfterCommit(() => MessageLog.Add(receipt + " (" + Pieces(parts.Count) + ")."));
             return true;
         }
 

@@ -1943,13 +1943,52 @@ namespace CavesOfOoo.Tests
         [Test] public void NameThisCampCyclesThroughTheNamesForEveryKitOfTheCampThenClears()
         {
             var hearth = Standing("CampHearth", "east"); var box = Standing("CampBox", "north"); Assert.AreEqual(ActionTime.Free, NameRow(hearth).Time, "naming spends no turn");
+            string previous = "";
             foreach (string expected in HeldFixtureReader.CampNames)
             {
-                var row = NameRow(hearth); Assert.AreEqual("name this camp: " + expected, row.Display); Assert.True(Act(hearth, row.Command), string.Join("|", MessageLog.GetRecent(3)));
+                var row = NameRow(hearth);
+                Assert.AreEqual((previous == "" ? "name camp " : "rename " + previous + " to ") + expected + " (2 pieces)", row.Display);
+                Assert.True(Act(hearth, row.Command), string.Join("|", MessageLog.GetRecent(3)));
+                previous = expected;
                 Assert.AreEqual(expected, CampNameOn(hearth)); Assert.AreEqual(expected, CampNameOn(box), "the whole camp carries one name"); StringAssert.Contains("You call this camp " + expected, string.Join("|", MessageLog.GetRecent(2)));
             }
-            var clear = NameRow(box); Assert.AreEqual("clear this camp's name", clear.Display); Assert.True(Act(box, clear.Command)); Assert.AreEqual("", CampNameOn(hearth)); Assert.AreEqual("", CampNameOn(box));
-            Assert.AreEqual("name this camp: Home", NameRow(hearth).Display, "and it begins again");
+            var clear = NameRow(box); Assert.AreEqual("clear camp name Waystop (2 pieces)", clear.Display); Assert.True(Act(box, clear.Command)); Assert.AreEqual("", CampNameOn(hearth)); Assert.AreEqual("", CampNameOn(box));
+            Assert.AreEqual("name camp Home (2 pieces)", NameRow(hearth).Display, "and it begins again");
+        }
+
+        [Test] public void NamingTheSecondBoxShowsTheFirstCampAndCountBeforeChangingEither()
+        {
+            var home = Standing("CampBox", "east");
+            Assert.AreEqual("name camp Home (1 piece)", NameRow(home).Display);
+            Assert.True(Act(home, NameRow(home).Command));
+            var bed = Standing("CampBedroll", "north");
+            var old = NameRow(home);
+            Zone.RemoveEntity(Actor);
+            Assert.True(Zone.AddEntity(Actor, AX + 5, AY));
+            var box = Standing("CampBox", "east");
+            var row = NameRow(box);
+            Assert.AreEqual("rename Home to Peat edge (3 pieces)", row.Display);
+            StringAssert.Contains("8 tiles", row.Hint);
+            StringAssert.Contains("walls", row.Hint);
+            Assert.True(Act(box, row.Command));
+            StringAssert.Contains("3 pieces", string.Join("|", MessageLog.GetRecent(2)));
+            foreach (var piece in new[] { home, bed, box }) Assert.AreEqual("Peat edge", CampNameOn(piece));
+            Assert.False(Act(box, row.Command), "The same click must not silently advance to a third name.");
+            Zone.RemoveEntity(Actor);
+            Assert.True(Zone.AddEntity(Actor, AX, AY));
+            Assert.False(Act(home, old.Command));
+            Assert.AreEqual("Peat edge", CampNameOn(home));
+        }
+
+        [Test] public void AChangedCampSizeNeedsANewNamePreview()
+        {
+            var home = Standing("CampBox", "east");
+            var old = NameRow(home);
+            var bed = Standing("CampBedroll", "north");
+            Assert.False(Act(home, old.Command));
+            Assert.AreEqual("", CampNameOn(bed));
+            Assert.True(Act(home, NameRow(home).Command));
+            Assert.AreEqual("Home", CampNameOn(bed));
         }
 
         [TestCase("two names")] [TestCase("same name")] [TestCase("one unnamed")]
