@@ -164,6 +164,16 @@ namespace CavesOfOoo.Tests
         // Success path
         // ════════════════════════════════════════════════════════════════
 
+        [TestCase(true, "You dismiss follower.")]
+        [TestCase(false, "recruiter dismisses follower.")]
+        public void DismissNamesTheTravelerWithoutAPossessive(bool player, string message)
+        {
+            var (recruiter, _, zone, dismiss) = MakeRecruitedFixture();
+            if (player) recruiter.Tags["Player"] = "";
+            dismiss.OnCommand(Ctx(recruiter, zone));
+            Assert.That(MessageLog.GetLast(), Is.EqualTo(message));
+        }
+
         [Test]
         public void DismissYourFollower_RemovesEffect_AndClearsLeader()
         {

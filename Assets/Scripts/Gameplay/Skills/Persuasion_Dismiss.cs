@@ -99,7 +99,8 @@ namespace CavesOfOoo.Skills
                     });
             }
 
-            MessageLog.Add(target.GetDisplayName() + " is dismissed from " + actor.GetDisplayName() + "'s service.");
+            string subject = actor.HasTag("Player") ? "You dismiss " : actor.GetDisplayName() + " dismisses ";
+            MessageLog.Add(subject + target.GetDisplayName() + ".");
         
             return true;
         }
