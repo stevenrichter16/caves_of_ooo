@@ -348,6 +348,212 @@ namespace CavesOfOoo.Tests
             Assert.IsEmpty(RegionalSituationNotes.Read(player));
         }
 
+        private static int Choice(string text) => ConversationManager.VisibleChoices.ToList()
+            .FindIndex(c => c.Text.Contains(text, StringComparison.OrdinalIgnoreCase));
+
+        private static void Say(string text)
+        {
+            int index = Choice(text);
+            Assert.GreaterOrEqual(index, 0, "Missing '" + text + "' in " +
+                string.Join(", ", ConversationManager.VisibleChoices.Select(c => c.Text)));
+            Assert.True(ConversationManager.SelectChoice(index));
+        }
+
+        private void Ask(Entity recipient, string id)
+        {
+            var at = playerZone.GetEntityCell(recipient);
+            at.IsVisible = at.Explored = true;
+            Assert.True(ConversationManager.StartConversation(recipient, player), recipient.GetDisplayName());
+            var title = RegionalSituations.Find(id).Title;
+            Assert.GreaterOrEqual(Choice("trade."), 0);
+            Assert.Greater(Choice(title), Choice("trade."), "Keep the current trade shortcut.");
+            int authored = ConversationManager.CurrentNode.Choices.Count;
+            ConversationManager.RefreshVisibleChoices();
+            Assert.AreEqual(1, ConversationManager.VisibleChoices.Count(c => c.Text.Contains(title)));
+            Assert.AreEqual(authored, ConversationManager.CurrentNode.Choices.Count);
+            Say(title);
+            Assert.AreEqual(0, Choice("Back"));
+        }
+
+        [TestCaseSource(nameof(BindingIds))]
+        public void EveryWorkingRecipientExplainsTheirMarkerWithoutAcceptingOrSpawningASource(string id)
+        {
+            var d = RegionalSituations.Find(id);
+            var b = Bind(id);
+            StandBy(b.zone, b.recipient);
+            var cached = manager.CachedZoneCount;
+            Ask(b.recipient, id);
+            var terms = ConversationManager.CurrentText;
+            StringAssert.Contains(d.RewardDrams + " drams", terms);
+            StringAssert.Contains(RegionalSituationNotes.ItemName(factory, d.RewardBlueprint), terms);
+            StringAssert.Contains("(" + d.SourceX + "," + d.SourceY + ")", terms);
+            if (d.Kind == RegionalSituationKind.Recovery) StringAssert.Contains(d.RecoveryCargoName, terms);
+            else StringAssert.Contains(RegionalSituationNotes.ItemName(factory, d.ItemBlueprint), terms);
+            Assert.Greater(Choice("Accept"), 0);
+            Say("Back");
+            Assert.GreaterOrEqual(Choice(d.Title), 0);
+            Assert.AreEqual(cached, manager.CachedZoneCount);
+            Assert.False(b.request.Accepted);
+            Assert.IsEmpty(RegionalSituationNotes.Read(player));
+            Assert.AreEqual(QuestCueState.Available, b.request.GetCueState(player, b.zone));
+        }
+
+        [Test] public void BoughtGrainCanBeOfferedAndDeliveredInTalkWithoutAnAutomaticSale()
+        {
+            const string id = "gantry-grain";
+            var b = Bind(id);
+            StandBy(b.zone, b.recipient);
+            Carry("Emberwheat", 3);
+            int money = TradeSystem.GetDrams(player), stock = Units(b.recipient, "Emberwheat");
+            int tonics = Units(player, "HealingTonic");
+            Ask(b.recipient, id);
+            StringAssert.Contains("full order", ConversationManager.CurrentText);
+            Assert.Less(Choice("Deliver"), 0);
+            Say("Accept");
+            Assert.True(b.request.Accepted);
+            Assert.AreEqual(3, Units(player, "Emberwheat"));
+            Assert.AreEqual(0, Choice("Back"));
+            Assert.True(b.request.CanAct(player, b.zone, "deliver"));
+            Say("Deliver");
+            Assert.True(b.request.Completed);
+            Assert.AreEqual(1, Units(player, "Emberwheat"));
+            Assert.AreEqual(stock + 2, Units(b.recipient, "Emberwheat"));
+            Assert.AreEqual(money + 6, TradeSystem.GetDrams(player));
+            Assert.AreEqual(tonics + 1, Units(player, "HealingTonic"));
+            StringAssert.Contains("6 drams", ConversationManager.CurrentText);
+            StringAssert.Contains("trade stock", ConversationManager.CurrentText);
+            StringAssert.Contains("completed", RegionalSituationNotes.Read(player).Single());
+            Say("Back");
+            Assert.Less(Choice(RegionalSituations.Find(id).Title), 0);
+            Assert.GreaterOrEqual(Choice("trade."), 0);
+            Assert.False(b.request.TryAct(player, b.zone, "deliver"));
+            Assert.AreEqual(money + 6, TradeSystem.GetDrams(player));
+        }
+
+        [Test] public void TalkAndDirectActionsShareOneCommitmentAndRespectMissingGoods()
+        {
+            const string id = "gantry-grain";
+            var b = Bind(id);
+            StandBy(b.zone, b.recipient);
+            Carry("Emberwheat", 1);
+            Assert.True(b.request.TryAct(player, b.zone, "accept"));
+            Ask(b.recipient, id);
+            StringAssert.Contains("1 of 2", ConversationManager.CurrentText);
+            Assert.Less(Choice("Deliver"), 0);
+            Say("Release");
+            Assert.False(b.request.Accepted);
+            StringAssert.Contains("released", RegionalSituationNotes.Read(player).Single());
+            Assert.AreEqual(1, Units(player, "Emberwheat"));
+            Say("Back");
+            Say(RegionalSituations.Find(id).Title);
+            Say("Accept");
+            Assert.True(b.request.Accepted);
+            Carry("Emberwheat", 1);
+            ConversationManager.EndConversation();
+            Assert.True(b.request.TryAct(player, b.zone, "deliver"));
+            Assert.Zero(Units(player, "Emberwheat"));
+        }
+
+        [TestCase("sumphold-oil")] [TestCase("wellmeet-filters")]
+        public void TalkRequiresTheOriginalConsignmentAndLeavesLooseStockAlone(string id)
+        {
+            var d = RegionalSituations.Find(id);
+            var b = Bind(id);
+            StandBy(b.zone, b.recipient);
+            Carry(d.ItemBlueprint, d.ItemCount);
+            Ask(b.recipient, id);
+            Say("Accept");
+            Assert.Less(Choice("Deliver"), 0);
+            ConversationManager.EndConversation();
+            var source = manager.GetZone(d.SourceZoneId);
+            var cargo = Source(source, id);
+            var at = source.GetEntityCell(cargo);
+            MovePlayer(source, at.X, at.Y);
+            Assert.True(InventorySystem.ExecuteCommand(new PickupCommand(cargo), player, source).Success);
+            StandBy(b.zone, b.recipient);
+            int cash = TradeSystem.GetDrams(player);
+            Ask(b.recipient, id);
+            Say("Deliver");
+            Assert.True(b.request.Completed);
+            Assert.AreEqual(d.ItemCount, Units(player, d.ItemBlueprint));
+            Assert.False(player.GetPart<InventoryPart>().Objects.Contains(cargo));
+            int paid = TradeSystem.GetDrams(player) - cash;
+            Assert.GreaterOrEqual(paid, d.RewardDrams);
+            StringAssert.Contains(paid + " drams", ConversationManager.CurrentText);
+        }
+
+        [Test] public void TheSharedMerchantGreetingDoesNotLeakWorkToBystandersOrLostParcels()
+        {
+            const string id = "sumphold-oil";
+            var d = RegionalSituations.Find(id);
+            var b = Bind(id);
+            StandBy(b.zone, b.recipient);
+            Ask(b.recipient, id);
+            ConversationManager.EndConversation();
+            var other = factory.CreateEntity("Merchant");
+            Assert.AreEqual(b.recipient.GetPart<ConversationPart>().ConversationID, other.GetPart<ConversationPart>().ConversationID);
+            Assert.True(ConversationManager.StartConversation(other, player));
+            Assert.Less(Choice(d.Title), 0);
+            ConversationManager.EndConversation();
+            var source = manager.GetZone(d.SourceZoneId);
+            Assert.True(source.RemoveEntity(Source(source, id)));
+            Assert.True(ConversationManager.StartConversation(b.recipient, player));
+            Assert.Less(Choice(d.Title), 0);
+            Assert.False(b.request.CanAct(player, b.zone, "accept"));
+            Assert.True(b.request.CanAct(player, b.zone, "read"));
+        }
+
+        private sealed class RejectAfterDelivery : Part
+        {
+            public override string Name => "RejectAfterDelivery";
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == "AfterInventoryAction" && e.GetStringParameter("Command") == "RegionalRequest:deliver")
+                    throw new InvalidOperationException("Check the native delivery rollback.");
+                return true;
+            }
+        }
+
+        [Test] public void FailedDeliveryInTalkDoesNotPromisePaymentOrSpendTheOrder()
+        {
+            const string id = "gantry-grain";
+            var b = Bind(id);
+            StandBy(b.zone, b.recipient);
+            Carry("Emberwheat", 2);
+            Ask(b.recipient, id);
+            Say("Accept");
+            int cash = TradeSystem.GetDrams(player), shelf = Units(b.recipient, "Emberwheat");
+            int tonics = Units(player, "HealingTonic");
+            var record = RegionalSituationNotes.Read(player).Single();
+            player.AddPart(new RejectAfterDelivery());
+            Say("Deliver");
+            Assert.False(b.request.Completed);
+            Assert.True(b.request.Accepted);
+            Assert.AreEqual(cash, TradeSystem.GetDrams(player));
+            Assert.AreEqual(shelf, Units(b.recipient, "Emberwheat"));
+            Assert.AreEqual(2, Units(player, "Emberwheat"));
+            Assert.AreEqual(tonics, Units(player, "HealingTonic"));
+            Assert.AreEqual(record, RegionalSituationNotes.Read(player).Single());
+            StringAssert.DoesNotContain("Paid", ConversationManager.CurrentText);
+            Say("Back");
+            Assert.GreaterOrEqual(Choice(RegionalSituations.Find(id).Title), 0);
+        }
+
+        [Test] public void DepartingBeforeChoosingCannotMakeADistantContract()
+        {
+            const string id = "gantry-grain";
+            var b = Bind(id);
+            StandBy(b.zone, b.recipient);
+            Ask(b.recipient, id);
+            int accept = Choice("Accept");
+            Assert.Greater(accept, 0);
+            Assert.True(b.zone.RemoveEntity(player));
+            ConversationManager.SelectChoice(accept);
+            Assert.False(b.request.Accepted);
+            Assert.IsEmpty(RegionalSituationNotes.Read(player));
+            Assert.False(ConversationManager.IsActive);
+        }
+
         private (Zone zone, Entity recipient, RegionalRequestPart request) Bind(string id)
         {
             var d = RegionalSituations.Find(id); Assert.NotNull(d, id);

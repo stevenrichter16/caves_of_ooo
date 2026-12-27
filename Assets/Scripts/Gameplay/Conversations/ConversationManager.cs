@@ -130,6 +130,15 @@ namespace CavesOfOoo.Core
             if (choiceIndex < 0 || choiceIndex >= _visibleChoices.Count) return false;
 
             var choice = _visibleChoices[choiceIndex];
+            if (choice is RegionalWorkChoice work)
+            {
+                var node = CurrentNode;
+                var answer = work.Answer(Speaker, Listener);
+                if (node != CurrentNode) return IsActive;
+                if (answer == null) { EndConversation(); return false; }
+                EnterNode(answer);
+                return true;
+            }
             if (choice is StudyBookChoice study && !study.IsCurrent(Listener))
             {
                 MessageLog.Add("That book has changed or left your pack. Choose again.");
@@ -341,6 +350,11 @@ namespace CavesOfOoo.Core
                     }
                 });
             }
+
+            // Keep the regular trade shortcut stable. A request belongs to
+            // this recipient, never to the shared merchant dialogue.
+            if (CurrentNode == CurrentConversation?.GetStartNode())
+                RegionalWorkChoice.Append(_visibleChoices, Speaker, Listener);
 
             // Auto-inject "[Attack]" choice for all NPCs
 

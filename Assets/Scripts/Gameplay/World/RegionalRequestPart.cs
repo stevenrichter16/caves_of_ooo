@@ -207,6 +207,37 @@ namespace CavesOfOoo.Core
         private string RewardText(EntityFactory factory)
             => $"Pays {definition.RewardDrams} drams and one {RegionalSituationNotes.ItemName(factory, definition.RewardBlueprint)} on delivery.";
 
+        private bool DeliveryReady(Entity actor, out int carried)
+        {
+            bool recovery = definition.Kind == RegionalSituationKind.Recovery;
+            carried = recovery ? 0 : CountSupply(actor, actor.GetPart<InventoryPart>());
+            return recovery ? RegionalSituations.CarriedCargo(actor, definition, expectedInstance) != null
+                : carried >= definition.ItemCount;
+        }
+
+        // Read an existing offer in Talk. Only explicit acceptance can generate
+        // a source. The same eligible inventory and parcel checks drive [C].
+        internal string TalkTerms(Entity actor, Zone zone, out string deliver)
+        {
+            deliver = null;
+            if (!CanAct(actor, zone, "read")) return null;
+            var manager = WorldLocationContext.For(zone);
+            var factory = manager.Factory;
+            var d = definition;
+            bool parcel = d.Kind == RegionalSituationKind.Recovery;
+            string need = parcel ? d.RecoveryCargoName : $"{d.ItemCount} × {RegionalSituationNotes.ItemName(factory, d.ItemBlueprint)}";
+            if (Accepted && DeliveryReady(actor, out _)) deliver = "Deliver " + need + ".";
+            string at = $"({d.SourceX},{d.SourceY})";
+            bool? available = ObservedAvailability(actor, manager);
+            string route = parcel
+                ? (available == false ? "The original parcel is missing." : $"The shipment came from {at}.") + " Loose goods won't do."
+                : (available == false ? "The nearby supply is gone." : $"You might try {at}.") + " Goods from elsewhere are welcome.";
+            if (d.SourceBiome == BiomeType.Grovelands && available != false)
+                route += " Digging there costs standing with the Choir.";
+            string pack = parcel ? RecoveryPackText(actor) : SupplyInPack(actor, factory);
+            return $"We need {need}. {route}\n{RewardText(factory)}{d.BankBonusText}\n{pack}";
+        }
+
         private void AddDeliveryAction(Entity actor, Zone zone, InventoryActionList actions)
         {
             var factory = WorldLocationContext.For(zone)?.Factory;
@@ -216,10 +247,7 @@ namespace CavesOfOoo.Core
             string label = "deliver " + (recovery ? definition.RecoveryCargoName : goods);
             string reward = RewardText(factory);
             string bonus = definition.BankBonusText;
-            int carried = recovery ? 0 : CountSupply(actor, actor.GetPart<InventoryPart>());
-            bool ready = recovery ? RegionalSituations.CarriedCargo(actor, definition, expectedInstance) != null
-                : carried >= definition.ItemCount;
-            if (ready)
+            if (DeliveryReady(actor, out int carried))
             {
                 actions.AddActionWithHint("RegionalRequestDeliver", label, "RegionalRequest:deliver",
                     $"{reward} Adds {goods} to trade stock.{bonus}", 'g', 9);

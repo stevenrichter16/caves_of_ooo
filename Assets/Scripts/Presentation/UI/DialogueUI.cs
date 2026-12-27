@@ -792,6 +792,12 @@ namespace CavesOfOoo.Rendering
         /// </summary>
         private static void InferChoiceTag(ChoiceData choice, out string tag, out Color color)
         {
+            if (choice is RegionalWorkChoice work)
+            {
+                tag = work.Tag;
+                color = QudColorParser.BrightYellow;
+                return;
+            }
             if (choice != null && choice.Actions != null)
             {
                 for (int i = 0; i < choice.Actions.Count; i++)
