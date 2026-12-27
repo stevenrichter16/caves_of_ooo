@@ -368,6 +368,28 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual("Your Undertow", CombatLogView.Heading(CombatHistory.At(1)));
         }
 
+        [TestCase("sky-sari", false)]
+        [TestCase("sari-snake", true)]
+        [TestCase("Sari-Snake", true)]
+        public void CompactRimePreservesAFullNameOrTheLocationThatDistinguishesIt(string other, bool alike)
+        {
+            var caster = Caster<Rites_ShatteredRime>(out _);
+            var first = Body("sari-snake", 6, 5, 3);
+            Body("second", 7, 5).GetPart<RenderPart>().DisplayName = other;
+            first.ApplyEffect(new WetEffect(0.8f), caster, zone);
+            MessageLog.Clear();
+            Assert.True(Cast(caster, "CommandShatteredRime"));
+            var cast = CombatHistory.At(0);
+            var shortLines = CombatLogView.Summary(cast, 3, 26).Select(l => l.Text).ToArray();
+            Assert.AreEqual(3, shortLines.Length);
+            Assert.True(shortLines.All(l => l.Length <= 26));
+            var loss = shortLines.Single(l => l.Contains("-3 HP, died"));
+            StringAssert.Contains(alike ? "(6,5)" : "sari-snake", loss);
+            Assert.True(shortLines.Any(l => l.Contains(alike ? "(7,5)" : "sky-sari") && l.Contains("-6 HP")));
+            Assert.True(cast.Facts.Any(f => f.Kind == CombatChange.Damage && f.Subject == "sari-snake (6,5)"));
+            Assert.True(CombatLogView.Summary(cast, 3, 38).Any(l => l.Text.Contains("sari-snake (6,5)")));
+        }
+
         [TestCase("snake")]
         [TestCase("marlback scrabbler")]
         public void ASpellKeepsIdenticalTargetsSeparateAtTheirImpactTiles(string name)

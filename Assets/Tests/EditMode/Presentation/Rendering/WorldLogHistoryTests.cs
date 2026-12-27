@@ -88,6 +88,45 @@ namespace CavesOfOoo.Tests
                 oldest.Concat(newest).Select(m => m.Text).ToArray());
         }
 
+        [TestCase('Í')]
+        [TestCase('═')]
+        public void ShortInspectionStaysWholeAfterThePreviousTurnsTrailingDivider(char glyph)
+        {
+            int tick = 24665;
+            MessageLog.TickProvider = () => tick;
+            MessageLog.Add("You strike tree.");
+            MessageLog.Add(new string(glyph, 40));
+            tick = 24710;
+            const string pile = "A pile of items, including: dog corpse, cloak, dried meat (x2).";
+            MessageLog.Add(pile);
+            for (int i = 0; i < 14; i++)
+            {
+                if (i < 10) tick++;
+                MessageLog.Add("later " + i);
+            }
+            var raw = MessageLog.GetAllEntries();
+            var model = new WorldLogHistoryModel(56, 26);
+            model.Open();
+            var newer = model.VisibleLines.ToArray();
+            Assert.True(model.Older());
+            var older = model.VisibleLines.ToArray();
+            Assert.That(older.Count(line => model.IsTurnDivider(line)), Is.EqualTo(1));
+            CollectionAssert.AreEqual(new[] { "Tick 24710" }, older.Where(l => l.IsHeader).Select(l => l.Text));
+            Assert.AreEqual(pile, string.Concat(older.Where(l => l.EntryIndex == 2 && !l.IsHeader).Select(l => l.Text)));
+            Assert.False(newer.Any(l => l.EntryIndex == 2));
+            Assert.True(model.Older());
+            StringAssert.Contains("You strike tree.", Body(model));
+            Assert.True(model.Newer());
+            var forwards = new List<string>();
+            do
+            {
+                Assert.That(model.VisibleLines.Count, Is.InRange(1, 26));
+                forwards.AddRange(model.VisibleLines.Where(l => !l.IsHeader).Select(l => l.Text));
+            } while (model.Newer());
+            Assert.AreEqual(string.Concat(raw.Skip(1).Select(e => e.Text)), string.Concat(forwards));
+            CollectionAssert.AreEqual(raw, MessageLog.GetAllEntries());
+        }
+
         [Test]
         public void ResizingPreservesTheLatestPageAndDoesNotStrandAnEarlierHeader()
         {

@@ -334,9 +334,23 @@ namespace CavesOfOoo.Rendering
             return width <= 3 ? value.Substring(0, width) : value.Substring(0, width - 3).TrimEnd() + "...";
         }
 
+        // A spell can list one creature several times. Only drop its impact
+        // point if doing so saves the full name and no other target shares it.
+        static bool DistinctTarget(List<CombatFact> cast, string label, string name)
+        {
+            string prefix = name + " (";
+            foreach (var fact in cast)
+            {
+                if (fact.Subject == label) continue;
+                if (fact.Subject.Equals(name, StringComparison.OrdinalIgnoreCase) ||
+                    fact.Subject.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) return false;
+            }
+            return true;
+        }
+
         // Reserve room for the outcome first. A profession can be left in
         // Inspect, but the last word in "Nerrel Reedfall, villager died" cannot.
-        static string Outcome(string who, string result, int width)
+        static string Outcome(string who, string result, int width, List<CombatFact> cast = null)
         {
             if (who.Length == 0) return Short(result, width);
             int space = width - result.Length - 1;
@@ -347,7 +361,12 @@ namespace CavesOfOoo.Rendering
                 int tile = who.LastIndexOf(" (", StringComparison.Ordinal);
                 string location = tile > 0 && who.EndsWith(")") && who.IndexOf(',', tile) > tile
                     ? who.Substring(tile) : "";
-                if (location.Length > 0) who = who.Substring(0, tile);
+                if (location.Length > 0)
+                {
+                    string name = who.Substring(0, tile);
+                    if (cast != null && name.Length <= space && DistinctTarget(cast, who, name)) location = "";
+                    who = name;
+                }
                 int role = who.IndexOf(", ", StringComparison.Ordinal);
                 if (role > 0 && !who.StartsWith("(")) who = who.Substring(0, role);
                 if (location.Length > 0 && location.Length < space)
@@ -526,12 +545,14 @@ namespace CavesOfOoo.Rendering
                             }
                             if (death >= 0 && (joinedDeaths ??= new HashSet<int>()).Add(death))
                             {
-                                text = Outcome(successive ? f.Text : f.Subject, "-" + loss + " HP, died", width);
+                                text = Outcome(successive ? f.Text : f.Subject, "-" + loss + " HP, died", width,
+                                    multiCast && !successive ? facts : null);
                                 rank = 0;
                                 break;
                             }
                         }
-                        text = Outcome(successive ? f.Text : f.Subject, "-" + loss + " HP", width);
+                        text = Outcome(successive ? f.Text : f.Subject, "-" + loss + " HP", width,
+                            multiCast && !successive ? facts : null);
                         if (combine && losses > 1 && strikes == losses)
                         {
                             string count = strikes + " hits";

@@ -120,6 +120,12 @@ namespace CavesOfOoo.Rendering
                 int body = 0;
                 while (body < rows && (lines[body].IsHeader || IsTurnDivider(lines[body]))) body++;
                 if (body < rows && pageStarts[1] <= body) pageStarts[1] = body + 1;
+                // Bring back a lone final line too. Longer continuations and
+                // the rest of the latest page should stay where they are.
+                int cut = pageStarts[1];
+                int limit = pageStarts.Count > 2 ? pageStarts[2] : lines.Count;
+                if (cut < rows && cut + 1 < limit && lines[cut - 1].EntryIndex == lines[cut].EntryIndex
+                    && lines[cut + 1].EntryIndex != lines[cut].EntryIndex) pageStarts[1]++;
             }
         }
         void Wrap()
@@ -128,7 +134,11 @@ namespace CavesOfOoo.Rendering
             for(int i=0;i<entries.Count;i++)
             {
                 var entry=entries[i];int index=start+i;
-                if(i==0||entries[i-1].Tick!=entry.Tick)
+                // The previous window already showed that turn. When only
+                // its closing rule remains, keep the rule without an empty heading.
+                bool tail = i == 0 && start > 0 && entries.Count > 1 && entries[1].Tick != entry.Tick
+                    && SidebarTextFormatter.IsStoredTurnDivider(entry.Text);
+                if(!tail && (i==0||entries[i-1].Tick!=entry.Tick))
                 {
                     string label="Tick "+entry.Tick;
                     for(int offset=0;offset<label.Length;offset+=width)
