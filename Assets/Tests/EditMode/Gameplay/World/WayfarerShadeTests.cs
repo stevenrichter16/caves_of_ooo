@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using CavesOfOoo.Core;
+using CavesOfOoo.Core.Inventory.Commands;
 using NUnit.Framework;
 
 namespace CavesOfOoo.Tests
@@ -67,6 +68,128 @@ namespace CavesOfOoo.Tests
         {
             _content?.Dispose();
             FactionManager.Reset();
+        }
+
+        private Entity PrepareMeal(string blueprint)
+        {
+            Assert.True(_zone.MoveEntity(_player, _home.x - 1, _home.y));
+            var at = _zone.GetEntityCell(_merchant);
+            at.IsVisible = at.Explored = true;
+            var food = _content.Factory.CreateEntity(blueprint);
+            Assert.True(_player.GetPart<InventoryPart>().AddObject(food));
+            return food;
+        }
+
+        private InventoryAction Share(Entity item)
+        {
+            var list = new InventoryActionList();
+            CompanionCareActions.AddActions(_player, item, _zone, list);
+            return list.Actions.SingleOrDefault(row => row.VisibleWorldTarget == _merchant);
+        }
+
+        [TestCase("CookedMeat")]
+        [TestCase("ToastedEmberwheat")]
+        [TestCase("DriedMeat")]
+        [TestCase("FieldMeal")]
+        public void AWayfarerCanAcceptOneServingWithoutPayingOrJoiningTheParty(string blueprint)
+        {
+            var food = PrepareMeal(blueprint);
+            var guest = _merchant.GetPart<BrainPart>();
+            var purse = TradeSystem.GetDrams(_merchant);
+            var wallet = TradeSystem.GetDrams(_player);
+            var stock = _merchant.GetPart<InventoryPart>().Objects.ToArray();
+            var hp = _merchant.GetStat("Hitpoints");
+            hp.BaseValue = hp.Max;
+            Assert.Null(Share(food), "No need, even if the meal grants a preparation.");
+            hp.BaseValue = hp.Max - 1;
+            var row = Share(food);
+            Assert.NotNull(row);
+            StringAssert.Contains("wayfaring merchant", row.Display);
+            StringAssert.Contains("1 HP", row.Display);
+            var at = _zone.GetEntityCell(_merchant);
+            var world = WorldInteractionSystem.BuildPileSummaryActions(at, _player);
+            Assert.True(world.Any(a => a.Command == row.Command && a.Via == food
+                || a.Command == WorldInteractionSystem.ToolGroupPrefix + row.Group));
+            MessageLog.Clear();
+            Assert.True(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(food, row.Command, at), _player, _zone).Success);
+            Assert.AreEqual(hp.Max, hp.Value);
+            Assert.False(_player.GetPart<InventoryPart>().Objects.Contains(food));
+            Assert.False(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(food, row.Command), _player, _zone).Success);
+            Assert.AreEqual(purse, TradeSystem.GetDrams(_merchant));
+            Assert.AreEqual(wallet, TradeSystem.GetDrams(_player));
+            CollectionAssert.AreEqual(stock, _merchant.GetPart<InventoryPart>().Objects);
+            Assert.Null(guest.PartyLeader);
+            Assert.IsTrue(guest.Staying);
+            Assert.That(string.Join(" ", MessageLog.GetMessages()), Does.Contain("wayfaring merchant").And.Contain("Restored 1 HP"));
+        }
+
+        [Test]
+        public void TheMarkedMealAndTheOrdinaryOneRemainSeparateInTheGuestsMenu()
+        {
+            var food = PrepareMeal("CookedMeat");
+            Assert.True(StorageLabels.Begin(_player, food).Commit(StorageLabelMode.Text, 1, 0, "For the road, friend"));
+            var spare = _content.Factory.CreateEntity("CookedMeat");
+            var pack = _player.GetPart<InventoryPart>();
+            Assert.True(pack.AddObject(spare));
+            _merchant.GetStat("Hitpoints").BaseValue = 2;
+            var at = _zone.GetEntityCell(_merchant);
+            Assert.True(_zone.AddEntity(_content.Factory.CreateEntity("Dagger"), at.X, at.Y));
+            var summary = WorldInteractionSystem.BuildPileSummaryActions(at, _player);
+            Assert.AreEqual(WorldInteractionSystem.ViewPileCommand, summary[0].Command);
+            Assert.True(summary.Any(row => row.Command == "Chat"));
+            var heading = summary.Single(row => row.Command == WorldInteractionSystem.ToolGroupPrefix + ToolGroups.ShareMeal);
+            StringAssert.Contains(_merchant.GetDisplayName(), heading.Display);
+            var rows = WorldMenuLayout.Children(at, _player, ToolGroups.ShareMeal, _merchant, true);
+            var choice = rows.Single(row => row.Display.Contains("For the road, friend"));
+            Assert.AreSame(food, choice.Via);
+            Assert.AreSame(_merchant, choice.VisibleWorldTarget);
+            StringAssert.Contains("HP", choice.WorldMenuAside);
+            Assert.True(rows.Any(row => row.Via == spare && !row.Display.Contains("For the road")));
+            Assert.True(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(food, choice.Command, at), _player, _zone).Success);
+            CollectionAssert.Contains(pack.Objects, spare);
+            CollectionAssert.DoesNotContain(pack.Objects, food);
+        }
+
+        [TestCase("moved")]
+        [TestCase("healthy")]
+        [TestCase("hidden")]
+        [TestCase("fighting")]
+        [TestCase("hostile")]
+        [TestCase("wrong receipt")]
+        [TestCase("no current route")]
+        public void AStaleMealOfferCannotSpendTheServing(string change)
+        {
+            var food = PrepareMeal("CookedMeat");
+            var hp = _merchant.GetStat("Hitpoints");
+            hp.BaseValue = 2;
+            var action = Share(food);
+            Assert.NotNull(action);
+            switch (change)
+            {
+                case "moved": Assert.True(_zone.MoveEntity(_merchant, _home.x + 1, _home.y)); break;
+                case "healthy": hp.BaseValue = hp.Max; break;
+                case "hidden": _zone.GetEntityCell(_merchant).IsVisible = false; break;
+                case "fighting": _merchant.GetPart<BrainPart>().Target = _content.Factory.CreateEntity("VillageChild"); break;
+                case "hostile": _merchant.GetPart<BrainPart>().SetPersonallyHostile(_player); break;
+                case "wrong receipt": _player.Properties[ReceiptKey] = "another merchant"; break;
+                case "no current route": _merchant.Properties[WorldTravellers.OriginProperty] = ""; break;
+            }
+            var before = hp.Value;
+            Assert.Null(Share(food));
+            Assert.Null(CompanionCareActions.DescribeSelection(_player, food, _zone, action.Command));
+            Assert.False(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(food, action.Command), _player, _zone).Success);
+            Assert.AreEqual(before, hp.Value);
+            Assert.True(_player.GetPart<InventoryPart>().Objects.Contains(food));
+            Assert.Null(_merchant.GetEffect<PreparedMealEffect>());
+        }
+
+        [TestCase("HealingTonic")]
+        [TestCase("RawMeat")]
+        public void AWoundedStrangerOnlyAcceptsPreparedFood(string blueprint)
+        {
+            var item = PrepareMeal(blueprint);
+            _merchant.GetStat("Hitpoints").BaseValue = 2;
+            Assert.Null(Share(item));
         }
 
         [Test]

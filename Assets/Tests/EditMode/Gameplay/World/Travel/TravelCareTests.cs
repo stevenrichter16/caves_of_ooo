@@ -67,6 +67,54 @@ namespace CavesOfOoo.Tests
             return box;
         }
 
+        [TestCase("visitor")]
+        [TestCase("traveler")]
+        [TestCase("restricted")]
+        [TestCase("suspended")]
+        [TestCase("not enrolled")]
+        public void AVoluntaryMealIsSeparateFromServiceFeesAndTheJourney(string role)
+        {
+            using var f = new FirstHourAmbushSaveTests.Fixture("Creature", false);
+            JourneyBindingTests.Prepare(f);
+            var guest = f.Actor;
+            var host = f.Player;
+            host.AddPart(new InventoryPart());
+            var zone = f.Zone;
+            if (role == "traveler") guest.AddPart(new TravelCarePart());
+            else guest.AddPart(new RoadsideVisitorPart { AllowedService = role == "restricted" ? "Dressing" : "Meal" });
+            JourneyBindingTests.Bind(f, new[] { new TravelPoint(zone.ZoneID, 20, 10), new TravelPoint(zone.ZoneID, 21, 10) });
+            var trip = guest.GetPart<JourneyPart>();
+            var schedule = new JourneySchedulePart();
+            TurnManager.World = new Entity { ID = "world", BlueprintName = "World" };
+            TurnManager.World.AddPart(schedule);
+            if (role != "not enrolled") Assert.True(BusinessAction.Try(tx => schedule.TryEnroll(guest, tx)));
+            if (role == "suspended") trip.Suspended = true;
+            var at = zone.GetEntityCell(guest);
+            at.IsVisible = at.Explored = true;
+            Assert.True(zone.MoveEntity(host, at.X - 1, at.Y));
+            var food = f.Manager.Factory.CreateEntity("DriedMeat");
+            Assert.True(host.GetPart<InventoryPart>().AddObject(food));
+            var hp = guest.GetStat("Hitpoints");
+            hp.BaseValue = 1;
+            var actions = new InventoryActionList();
+            CompanionCareActions.AddActions(host, food, zone, actions);
+            var row = actions.Actions.SingleOrDefault(a => a.VisibleWorldTarget == guest);
+            if (role != "traveler" && role != "visitor")
+            {
+                Assert.Null(row);
+                return;
+            }
+            var purse = TradeSystem.GetDrams(guest);
+            var point = trip.Current;
+            Assert.NotNull(row);
+            Assert.True(InventorySystem.PerformAction(host, food, row.Command, zone));
+            Assert.AreEqual(purse, TradeSystem.GetDrams(guest));
+            Assert.Greater(hp.Value, 1);
+            Assert.AreEqual(point, trip.Current);
+            Assert.Zero(guest.GetPart<TravelCarePart>()?.Meals ?? 0);
+            Assert.Zero(guest.GetPart<RoadsideVisitorPart>()?.Purchases ?? 0);
+        }
+
         [TestCase(0, false)] [TestCase(1, false)] [TestCase(1, true)]
         public void OnlyInjurySpendsTheServingAndPaymentAfterContinue(int fee, bool healthy)
         {

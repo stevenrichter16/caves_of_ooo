@@ -30,9 +30,11 @@ namespace CavesOfOoo.Core
                 case "AbsentmintLeaf":
                     use = "Clear an adjacent companion's confusion. Other conditions remain."; break;
                 case "CookedMeat": case "ToastedEmberwheat": case "RoastedMushroom": case "RoastedHearthbulb": case "RoastedStarapple":
-                    use = "Share this meal with an adjacent companion. Its preparation replaces their previous meal and expires on their turns. Resistance does not grant immunity or prevent freezing."; break;
+                    return Hint("Share one serving with an adjacent companion or a wounded traveler out of combat. "
+                        + "One action. This replaces their previous meal bonus and wears off on their turns. Resistance does not grant immunity or prevent freezing.");
                 case "FieldMeal":
-                    use = "Share with an injured or bleeding adjacent companion: heal 3d4 HP and stop one ordinary bleed. This meal grants no prepared-meal bonus."; break;
+                    return Hint("Share with an adjacent companion who is hurt or bleeding, or a wounded traveler out of combat. "
+                        + "One action heals 3d4 HP and stops one ordinary bleed. Grants no prepared-meal bonus. Self-use remains available.");
                 case "FireMoss":
                     return Hint("Spend one dry moss to light a fueled torch or camp hearth through its light row when no flame or usable flint is available. Feed the hearth first; moss supplies no ongoing fuel. You can also kindle nearby dry fuel that this small dose can ignite, or an oil film. Bare stone supplies no fuel. Fire can spread and hurt anyone.");
                 case "FrostLichen":
@@ -67,7 +69,9 @@ namespace CavesOfOoo.Core
                     return Hint("While wearing the boots on firm footing, choose Plant feet in the pack. One action guards against one physical shove or pull for three of your turns. Moving ends the stance. Standing liquid and slippery ground prevent bracing. The speed penalty stays in effect. A hit can still stun you.");
                 case "GlowQuartz":
                     return Hint("Spend one quartz to leave a cracked ground light for thirty world turns, freeing a hand. It cannot be picked back up and does not lure enemies. This competes with equipment infusion.");
-                default: return null;
+                default:
+                    return CompanionCareActions.WorkerMealHealing(item) == null ? null
+                        : Hint("Share one serving with an adjacent companion or a wounded traveler out of combat. Costs one action.");
             }
             return Hint(use + " Spend one item and your own action; only a living willing party member within reach can receive it. Self-use remains available.");
         }

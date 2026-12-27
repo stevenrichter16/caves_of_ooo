@@ -52,7 +52,7 @@ namespace CavesOfOoo.Core
     }
 
     /// <summary>Paid, adjacent care using the existing payloads of supported
-    /// carried remedies and meals. Party consent, usefulness and exact selection
+    /// carried remedies and meals. Recipient eligibility, benefit and selection
     /// are rechecked through the final inventory commit.</summary>
     public static class CompanionCareActions
     {
@@ -66,7 +66,7 @@ namespace CavesOfOoo.Core
             var origin = zone.GetEntityCell(actor);
             foreach (var target in zone.GetReadOnlyEntities())
             {
-                if (!Recipient(actor, target, zone) || !Useful(target, payload)) continue;
+                if (!Recipient(actor, target, zone, payload) || !Useful(target, payload)) continue;
                 var at = zone.GetEntityCell(target);
                 string command = (payload.Meal ? Share : Treat) + Escape(zone.ZoneID) + "|" + origin.X + "|" + origin.Y
                     + "|" + Escape(target.ID) + "|" + at.X + "|" + at.Y + "|" + Quantity(item) + "|" + Escape(payload.Signature);
@@ -78,8 +78,9 @@ namespace CavesOfOoo.Core
                         .AtVisibleEntity(zone, target);
                     continue;
                 }
-                actions.AddActionWithHint(name, choice.Display, command, choice.Hint, '\0', 18)
-                    .AtVisibleEntity(zone, target).InGroup(payload.Meal ? "share a meal" : "give first aid");
+                var row = actions.AddActionWithHint(name, choice.Display, command, choice.Hint, '\0', 18)
+                    .AtVisibleEntity(zone, target).InGroup(payload.Meal ? ToolGroups.ShareMeal : "give first aid");
+                if (payload.Meal) row.WorldMenuItemAside = choice.Gain;
             }
         }
 
@@ -90,12 +91,12 @@ namespace CavesOfOoo.Core
             var hp = target.GetStat("Hitpoints");
             var choice = DescribeAction(item, target, payload);
             if (!choice.Available) return null;
-            return item.GetDisplayName() + "\n\n" + choice.Display + "\n" + choice.Hint
+            return StorageLabels.MarkedName(item) + "\n\n" + choice.Display + "\n" + choice.Hint
                 + "\nRecipient HP: " + hp.Value + " / " + hp.Max + "."
                 + (payload.Kind == "HealingMeal" ? "\nExisting meal preparation and other effects stay in place." : "");
         }
 
-        static (string Display, string Hint, bool Available) DescribeAction(Entity item, Entity target, Payload payload)
+        static (string Display, string Hint, bool Available, string Gain) DescribeAction(Entity item, Entity target, Payload payload)
         {
             var gain = FirstAidPreview.Gain(target, payload.Healing);
             string detail = payload.Kind switch
@@ -109,11 +110,11 @@ namespace CavesOfOoo.Core
             string verb = payload.Meal ? "share with " : "treat ";
             string action = verb + target.GetDisplayName();
             if (!FirstAidPreview.TryHint(target, dose, detail, out string hint))
-                return (action, hint, false);
+                return (action, hint, false, null);
             if (payload.Meal && payload.Kind != "FieldMeal" && target.GetEffect<BleedingEffect>() != null)
                 hint += " Won't stop bleeding.";
             string result = gain ?? (payload.Kind == "FieldMeal" ? "stop one bleed" : payload.Description);
-            return ($"{action} (1 item, {result})", hint, true);
+            return ($"{action} (1 item, {result})", hint, true, gain);
         }
 
         static Payload HealingMeal(string roll)
@@ -138,7 +139,7 @@ namespace CavesOfOoo.Core
             var at = target == null ? null : zone.GetEntityCell(target);
             if (WorldResourceActions.Decode(fields[1]) != zone.ZoneID || origin.X != ox || origin.Y != oy
                 || at == null || at.X != x || at.Y != y || amount != Quantity(item)
-                || WorldResourceActions.Decode(fields[8]) != payload.Signature || !Recipient(actor, target, zone) || !Useful(target, payload))
+                || WorldResourceActions.Decode(fields[8]) != payload.Signature || !Recipient(actor, target, zone, payload) || !Useful(target, payload))
                 return "stale-or-useless-selection";
             return null;
         }
@@ -158,14 +159,14 @@ namespace CavesOfOoo.Core
             if (payload.Kind == "Tonic" && !item.GetPart<TonicPart>().StageTreatmentVessel(zone, pack, tx))
                 return Reject(actor, item, "vessel-unavailable");
             var recipientHealth = target.GetStat("Hitpoints"); StatusEffectsPart treatedStatus = null;
-            string unitName = item.GetDisplayName(includeStackCount: false);
+            string unitName = StorageLabels.WithMark(item, item.GetDisplayName(includeStackCount: false));
             string blueprint = item.BlueprintName; var payment = InventoryTransferSnapshot.Capture(pack, item);
             tx.Do(null, payment.Restore);
             if (!payment.Apply(() => pack.TryConsumeOne(item)) || !payment.ClaimChanges(tx, actor, command))
                 return Reject(actor, item, "payment-refused");
             Func<bool> current = () => WorldResourceActions.ActorCurrent(actor, zone)
                 && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true && zone.GetEntityCell(actor) == origin
-                && Recipient(actor, target, zone) && zone.GetEntityCell(target) == at
+                && Recipient(actor, target, zone, payload, afterServing: true) && zone.GetEntityCell(target) == at
                 && target.GetStat("Hitpoints") == recipientHealth
                 && (treatedStatus == null || target.GetPart<StatusEffectsPart>() == treatedStatus)
                 && WorldResourceActions.ExactGround(zone, targetKey) == target && actor.GetPart<InventoryPart>() == pack
@@ -258,16 +259,38 @@ namespace CavesOfOoo.Core
                 && WorldResourceActions.Carried(actor, item, false) && !LocalPorterReservationPart.Blocks(item)
                 && actor.GetPart<InventoryPart>().CanConsumeOne(item);
         }
-        static bool Recipient(Entity actor, Entity target, Zone zone)
+        // A gift is an explicit handoff from the pack. Travelers do not take
+        // loose food or agree to a treatment just because they would eat.
+        static bool AcceptsMeal(Entity actor, Entity target, Zone zone, Payload meal, bool afterServing)
+        {
+            if (!meal.Meal || !actor.HasTag("Player") || !WorldResourceActions.ActorCurrent(target, zone)
+                || target.GetPart<BrainPart>() is not { Target: null, InConversation: false, PartyLeader: null }
+                || target.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true) return false;
+            // Check need before spending. Healing the last missing HP must not
+            // invalidate this same serving at commit.
+            if (!afterServing && (!HealthRestoration.TryRange(target.GetStat("Hitpoints"), meal.Healing,
+                    out _, out int maximum) || maximum <= 0)) return false;
+            if (WorldTravellers.IsWayfarer(target, actor)) return true;
+            if (target.GetPart<JourneyPart>() is not { Enrolled: true, Suspended: false } trip
+                || TurnManager.World?.GetPart<JourneySchedulePart>()?.Workers?.Contains(target) != true
+                || trip.WorkerID != target.ID || trip.Current.ZoneID != zone.ZoneID
+                || zone.GetCell(trip.Current.X, trip.Current.Y, trip.Current.Level) != zone.GetEntityCell(target))
+                return false;
+            var guest = target.GetPart<RoadsideVisitorPart>();
+            return guest != null ? guest.CanAcceptMeal : target.HasPart<TravelCarePart>();
+        }
+
+        static bool Recipient(Entity actor, Entity target, Zone zone, Payload payload, bool afterServing = false)
         {
             if (target == actor || !WorldResourceActions.Nearby(actor, target, zone) || !target.HasTag("Creature")
                 || target.GetStat("Hitpoints") == null || target.GetStatValue("Hitpoints") <= 0 || CombatSystem.IsDeathHandled(target)
                 || target.GetPart<BrainPart>()?.IsPersonallyHostileTo(actor) == true
                 || actor.GetPart<BrainPart>()?.IsPersonallyHostileTo(target) == true) return false;
             if (!BrainPart.ArePartyAligned(actor, target)
-                && (!target.Parts.OfType<IAcceptsWorkCrewCare>().Any(role => role.AcceptsCareFrom(actor, zone))
-                    || FactionManager.IsHostile(actor, target) || FactionManager.IsHostile(target, actor)
-                    || !WorldResourceActions.DisclosedGroundOccupant(target, zone, zone.GetEntityCell(target)))) return false;
+                && (FactionManager.IsHostile(actor, target) || FactionManager.IsHostile(target, actor)
+                    || !WorldResourceActions.DisclosedGroundOccupant(target, zone, zone.GetEntityCell(target))
+                    || !(target.Parts.OfType<IAcceptsWorkCrewCare>().Any(role => role.AcceptsCareFrom(actor, zone))
+                        || AcceptsMeal(actor, target, zone, payload, afterServing)))) return false;
             var status = target.GetPart<StatusEffectsPart>(); var thermal = target.GetPart<ThermalPart>();
             return (status == null || status.ParentEntity == target && status.GetAllEffects().All(e => e != null && e.Owner == target))
                 && (thermal == null || WorldResourceActions.Finite(thermal.Temperature) && WorldResourceActions.Finite(thermal.AmbientTemperature));

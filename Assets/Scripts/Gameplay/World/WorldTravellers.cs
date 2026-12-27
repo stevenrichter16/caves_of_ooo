@@ -171,24 +171,35 @@ namespace CavesOfOoo.Core
         /// living participants or either route endpoint no longer validate.</summary>
         public static string DescribeConversation(Entity speaker, Entity listener, string conversation, string node, string fallback)
         {
-            if (speaker == null || speaker.BlueprintName != "Merchant" || conversation != "Merchant_1"
-                || (node != "Start" && node != "Sources")) return fallback;
-            var zone = speaker.SpatialZone;
-            if (!WorldAmbience.IsPresentPlayer(listener, zone) || speaker.GetStatValue("Hitpoints") <= 0
-                || CombatSystem.IsDeathHandled(speaker) || zone.GetEntityCell(speaker)?.Objects.Contains(speaker) != true
-                || FactionManager.IsHostile(speaker, listener) || FactionManager.IsHostile(listener, speaker)) return fallback;
-            var manager = WorldLocationContext.For(zone);
-            if (manager == null || !manager.CachedZones.TryGetValue(zone.ZoneID, out var owned) || !ReferenceEquals(owned, zone)) return fallback;
-            string receipt = speaker.GetProperty(ReceiptProperty);
-            string prefix = SpawnPrefix + manager.WorldSeed.ToString(CultureInfo.InvariantCulture) + ":";
-            if (receipt == null || !receipt.StartsWith(prefix, StringComparison.Ordinal)
-                || listener.GetProperty(receipt) != speaker.ID) return fallback;
-            string a = VillageName(manager, speaker.GetProperty(OriginProperty));
-            string b = VillageName(manager, speaker.GetProperty(DestinationProperty));
-            if (a == null || b == null || speaker.GetProperty(OriginProperty) == speaker.GetProperty(DestinationProperty)) return fallback;
+            if (conversation != "Merchant_1" || (node != "Start" && node != "Sources")
+                || !TryRoute(speaker, listener, out string a, out string b)) return fallback;
             return node == "Start" ? "I'm on the road between " + a + " and " + b + ". I can trade while I rest."
                 : "I travel between " + a + " and " + b + ". What I have for sale is in my pack.";
         }
+
+        // A merchant's stock or name alone does not establish an encounter.
+        internal static bool IsWayfarer(Entity speaker, Entity listener) =>
+            TryRoute(speaker, listener, out _, out _);
+
+        static bool TryRoute(Entity speaker, Entity listener, out string a, out string b)
+        {
+            a = b = null;
+            if (speaker?.BlueprintName != "Merchant") return false;
+            var zone = speaker.SpatialZone;
+            if (!WorldAmbience.IsPresentPlayer(listener, zone) || speaker.GetStatValue("Hitpoints") <= 0
+                || CombatSystem.IsDeathHandled(speaker) || zone.GetEntityCell(speaker)?.Objects.Contains(speaker) != true
+                || FactionManager.IsHostile(speaker, listener) || FactionManager.IsHostile(listener, speaker)) return false;
+            var manager = WorldLocationContext.For(zone);
+            if (manager == null || !manager.CachedZones.TryGetValue(zone.ZoneID, out var owned) || !ReferenceEquals(owned, zone)) return false;
+            string receipt = speaker.GetProperty(ReceiptProperty);
+            string prefix = SpawnPrefix + manager.WorldSeed.ToString(CultureInfo.InvariantCulture) + ":";
+            if (receipt == null || !receipt.StartsWith(prefix, StringComparison.Ordinal)
+                || listener.GetProperty(receipt) != speaker.ID) return false;
+            a = VillageName(manager, speaker.GetProperty(OriginProperty));
+            b = VillageName(manager, speaker.GetProperty(DestinationProperty));
+            return a != null && b != null && speaker.GetProperty(OriginProperty) != speaker.GetProperty(DestinationProperty);
+        }
+
         private static string VillageName(OverworldZoneManager manager, string id)
         {
             var (x, y, z) = WorldMap.FromZoneID(id);

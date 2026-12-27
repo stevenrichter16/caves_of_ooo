@@ -16,6 +16,8 @@ namespace CavesOfOoo.Core
         public Entity Bed;
         bool pending;
 
+        internal bool CanAcceptMeal => !pending && WakeTick == 0 && Permitted("Meal");
+
         bool Permitted(string service) => string.IsNullOrEmpty(AllowedService) || AllowedService == service;
 
         // A committed pump stroke can open one square and flood another.

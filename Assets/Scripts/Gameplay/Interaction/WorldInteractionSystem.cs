@@ -624,7 +624,8 @@ namespace CavesOfOoo.Core
                     ToolGroups.Pour => group.Select(member => member.item).Distinct().Skip(1).Any(),
                     ToolGroups.SetDown or ToolGroups.Lay or ToolGroups.Plant or ToolGroups.Spread =>
                         group.Count(member => !member.row.IsDisabled) >= 2,
-                    ToolGroups.Cook or ToolGroups.Fill or ToolGroups.Extinguish or ToolGroups.CoolFire or ToolGroups.Drench => group.Count() >= 2,
+                    ToolGroups.Cook or ToolGroups.Fill or ToolGroups.Extinguish or ToolGroups.CoolFire or ToolGroups.Drench
+                        or ToolGroups.ShareMeal => group.Count() >= 2,
                     _ => group.Count() >= ToolGroupAt
                 })
                 .ToDictionary(group => group.Key, group => group.ToList());
@@ -706,6 +707,14 @@ namespace CavesOfOoo.Core
         static InventoryAction GroupRow(string heading, List<(InventoryAction row, Entity item)> members)
         {
             int priority = members.Max(member => member.row.Priority);
+            if (heading == ToolGroups.ShareMeal)
+            {
+                var guest = members[0].row.VisibleWorldTarget;
+                string whom = guest != null && members.All(pair => pair.row.VisibleWorldTarget == guest)
+                    ? " with " + guest.GetDisplayName() : "";
+                return new InventoryAction("ToolGroup", $"{heading}{whom} ({members.Count}) >>", ToolGroupPrefix + heading, '\0', priority)
+                    { Hint = "Choose one serving from your pack. Sharing takes one action." };
+            }
             if (heading == ToolGroups.TrailMark)
                 return new InventoryAction("ToolGroup", "mark trail (1 silver sand) >>", ToolGroupPrefix + heading, '\0', priority)
                     { Hint = "Leave a personal note here. Choose an arrow, exit, water or danger." };
@@ -767,7 +776,7 @@ namespace CavesOfOoo.Core
                 if (!row.Shared && (row.Display == null || row.Display.IndexOf(name, StringComparison.OrdinalIgnoreCase) < 0)) row.Display = (row.Display ?? "") + " [" + name + "]";
                 // The personal mark is part of the choice before equivalent
                 // supplies collapse, even when both vessels hold the same amount.
-                if (row.Group is ToolGroups.Fill or ToolGroups.Extinguish)
+                if (row.Group is ToolGroups.Fill or ToolGroups.Extinguish or ToolGroups.ShareMeal)
                     row.Display = StorageLabels.WithMark(item, row.Display);
             }
             offered.Sort((a, b) =>
