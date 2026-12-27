@@ -438,7 +438,7 @@ namespace CavesOfOoo.Core
                     site.ResolvedByMethod = method;
                     site.ResolvedAtTurn = GetCurrentTurn();
                     site.RelapseAtTurn = site.ResolvedAtTurn + SettlementRepairDefinitions.KindleRelapseTurns;
-                    MessageLog.AddAnnouncement("You speak the kindle rite and the lantern flares back to life, but the ward oil is nearly spent.");
+                    MessageLog.AddAnnouncement("You speak the Lantern Rite and the lantern flares back to life, but the ward oil is nearly spent.");
                     break;
 
                 case RepairMethodId.LanternReforge:

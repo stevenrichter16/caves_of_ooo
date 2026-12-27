@@ -79,7 +79,7 @@ namespace CavesOfOoo.Core
                     if (state == null) return null;
                     settlement = lantern.SettlementId; site = lantern.SiteId;
                     material = SettlementRepairDefinitions.WardOilBlueprint;
-                    guide = "lantern oil recipe"; remedy = "Know the kindle rite";
+                    guide = "lantern oil recipe"; remedy = "Offer the Lantern Rite to the warden";
                     ticks = SettlementRepairDefinitions.KindleRelapseTurns;
                     break;
                 default:

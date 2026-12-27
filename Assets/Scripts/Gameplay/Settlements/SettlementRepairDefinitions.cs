@@ -31,7 +31,7 @@ namespace CavesOfOoo.Core
                 case RepairMethodId.TeachBaker:
                     return "The oven needs a stable repair before you can teach the farmer to maintain it.";
                 case RepairMethodId.KindleRite:
-                    return "You need to know the kindle rite to relight the lantern.";
+                    return "You need to know the Lantern Rite to relight the lantern.";
                 case RepairMethodId.LanternReforge:
                     return "You'll need the lantern oil recipe and some ward oil to reforge the lantern.";
                 case RepairMethodId.TeachWarden:

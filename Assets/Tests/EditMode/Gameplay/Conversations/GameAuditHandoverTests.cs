@@ -153,7 +153,7 @@ namespace CavesOfOoo.Tests
             Assert.True(ConversationManager.StartConversation(Speaker("Scribe_1"), _player));
             ChooseTarget("CopyConfirm");
             int Index() => ConversationManager.VisibleChoices.ToList()
-                .FindIndex(c => c.Target == "AfterCopy" && c.Text.Contains("Kindle"));
+                .FindIndex(c => c.Target == "AfterCopy" && c.Text.Contains("Lantern Rite"));
             Assert.GreaterOrEqual(Index(), 0);
             Inventory.Objects.Reverse();
             ConversationManager.SelectChoice(Index());

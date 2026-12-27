@@ -18,7 +18,7 @@
               ]
             },
             {
-              "Text": "I know a rite that can relight the lantern.",
+              "Text": "I know the Lantern Rite. I can get the light back for a while.",
               "Target": "KindleRite",
               "Predicates": [
                 {
@@ -32,7 +32,7 @@
               ]
             },
             {
-              "Text": "I can rekindle the lantern again.",
+              "Text": "I can speak the Lantern Rite again.",
               "Target": "KindleRite",
               "Predicates": [
                 {
@@ -143,10 +143,10 @@
         },
         {
           "ID": "KindleRite",
-          "Text": "You know a kindling trick? If you can coax a flame back onto that soaked wick, even just for a couple nights, folks here will sleep a lot easier.",
+          "Text": "You know the words? Even a little light would let me see who's coming down the road.",
           "Choices": [
             {
-              "Text": "I'll kindle it now.",
+              "Text": "I'll speak the rite now.",
               "Target": "AfterKindle",
               "Actions": [
                 {
@@ -209,7 +209,7 @@
         },
         {
           "ID": "TeachWarden",
-          "Text": "I've been guessing at wick oil for years. Leave me a copy of the Kindle rite, or we can write the steps down in a blank book.",
+          "Text": "I've been guessing at wick oil for years. Leave me a copy of the Lantern Rite, or we can write the steps down in a blank book.",
           "Choices": [
             {
               "Text": "Leave the warden a guide to tending the wick.",
@@ -245,7 +245,7 @@
         },
         {
           "ID": "LanternSteady",
-          "Text": "I can see clear to the hedge. I'd like to keep it that way. A copy of the Kindle rite would help, or even a blank book if you can write down the oil mixture.",
+          "Text": "I can see clear to the hedge. I'd like to keep it that way. A copy of the Lantern Rite would help, or even a blank book if you can write down the oil mixture.",
           "Choices": [
             {
               "Text": "Back.",

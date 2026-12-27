@@ -40,6 +40,26 @@ namespace CavesOfOoo.Tests
             var book = Factory.CreateEntity("KindleGrimoire"); StringAssert.DoesNotContain("already know", Full(book)); Assert.IsTrue(Actor.GetPart<SkillsPart>().AddSkill("Pyromancy_Kindle", source: "test"));
             StringAssert.Contains("Teaches Kindle, which you already know.", Full(book)); StringAssert.DoesNotContain("already know", Full(Factory.CreateEntity("QuenchGrimoire")));
         }
+        [Test]
+        public void KindleAndTheLanternRiteDistinguishTheAttackFromTheWard()
+        {
+            var spark = Factory.CreateEntity("KindleGrimoire");
+            var rite = Factory.CreateEntity("KindleRiteGrimoire");
+            var spell = spark.GetPart<GrimoirePart>();
+            var ward = rite.GetPart<GrimoirePart>();
+            Assert.That(spell.SkillClassName, Is.EqualTo("Pyromancy_Kindle"));
+            Assert.That(spell.LearnMessage, Does.Contain("Kindle").And.Not.Contain("rite"));
+            Assert.That(spell.AlreadyKnownMessage, Does.Contain("Kindle").And.Not.Contain("rite"));
+            Assert.That(ward.KnowledgeProperty, Is.EqualTo("KnowsKindleRite"));
+            Assert.That(rite.GetDisplayName(), Does.Contain("Lantern Rite").And.Not.Contain("Kindle"));
+            Assert.That(ward.LearnMessage, Does.Contain("Lantern Rite"));
+            Assert.That(SettlementRepairDefinitions.GetMethodFailureMessage(RepairMethodId.KindleRite),
+                Does.Contain("Lantern Rite"));
+            Assert.True(Actor.GetPart<SkillsPart>().AddSkill("Pyromancy_Kindle", source: "test"));
+            StringAssert.DoesNotContain("already know", Full(rite));
+            StringAssert.Contains("already know", Full(spark));
+        }
+
         [TestCase("PurifyWaterGrimoire", "KnowsPurifyWater")] [TestCase("KindleRiteGrimoire", "KnowsKindleRite")] [TestCase("MendingRiteGrimoire", "KnowsMendingRite")]
         public void AVillageRiteBook_HasWords_AndSaysWhenYouKnowIt(string blueprint, string known)
         {

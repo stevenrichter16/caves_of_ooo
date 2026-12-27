@@ -1168,7 +1168,7 @@ namespace CavesOfOoo.Tests
             if (!alreadyGiven)
             {
                 AssertWardOilDirections(ConversationManager.CurrentText);
-                Assert.That(ConversationManager.CurrentText, Does.Match(@"(?i)\bkindle\b"));
+                Assert.That(ConversationManager.CurrentText, Does.Contain("Lantern Rite Grimoire").And.Not.Contain("Kindle").IgnoreCase);
                 return;
             }
             ChooseSillLanternDialogue(choice => choice.GetAction("GiveItem") == "LanternOilRecipe");

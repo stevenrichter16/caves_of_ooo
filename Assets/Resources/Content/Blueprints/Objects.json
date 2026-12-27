@@ -30666,7 +30666,7 @@
           "Params": [
             {
               "Key": "DisplayName",
-              "Value": "Kindle Rite Grimoire"
+              "Value": "Lantern Rite Grimoire"
             },
             {
               "Key": "RenderString",
@@ -30708,7 +30708,7 @@
             },
             {
               "Key": "LearnMessage",
-              "Value": "You trace the warding sigils with your eyes. The kindle rite sparks to life in your memory."
+              "Value": "You trace the warding sigils and learn the Lantern Rite."
             },
             {
               "Key": "AlreadyKnownMessage",
@@ -30797,11 +30797,11 @@
             },
             {
               "Key": "LearnMessage",
-              "Value": "Flame-script blazes across the page. The kindle rite burns itself into your mind."
+              "Value": "Flame-script blazes across the page. You learn Kindle."
             },
             {
               "Key": "AlreadyKnownMessage",
-              "Value": "You already know the kindle rite."
+              "Value": "You already know Kindle."
             }
           ]
         },
