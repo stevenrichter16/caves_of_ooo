@@ -364,7 +364,20 @@ namespace CavesOfOoo.Tests
                 return string.Join(" ", lines);
             }
             StringAssert.Contains("salt-master", Menu());
-            StringAssert.Contains("salt-master", part.ExamineRepairRequirements());
+            var bill = RepairExamine.Section(scales, player, home).Text;
+            StringAssert.Contains("salt-master", bill);
+            StringAssert.Contains("2 iron spikes (used) · have 0", bill);
+            Assert.That(RepairExamine.Section(scales, null, home).Text, Does.Not.Contain("· have "));
+
+            StringAssert.Contains("the pan scales", WorldInteractionSystem.ObservationSentence(scales, true));
+            foreach (string buy in PlaceDemandPart.PointerLines(home, player, part.SiteId))
+            {
+                StringAssert.Contains(buy, Menu());
+                StringAssert.Contains(buy, bill);
+            }
+            var doc = ExamineDocumentBuilder.BuildWorld(scales, home, at, player);
+            var how = doc.Sections.Single(s => s.Heading == "How to use").Text;
+            Assert.That(how, Does.Contain("direction").And.Contain("beside").And.Not.Contain("iron spike"));
             StringAssert.DoesNotContain("guest-right", Menu());
             Assert.IsFalse(storylets.IsQuestActive(ConcernRegistry.QuestIdFor(ShortWeight)));
             var pitch = ConcernConversation.BuildNode("pitch|" + ShortWeight, master, player);
@@ -372,10 +385,10 @@ namespace CavesOfOoo.Tests
             Assert.IsNull(ConcernConversation.Accept(master, player, ShortWeight));
             var journal = CavesOfOoo.Rendering.QuestLogStateBuilder.Build(storylets).Active.Single();
             Assert.That(journal.Stages.Single(row => row.StageId == "report").Label, Does.Contain("Wellmeet").And.Contain("salt"));
-            Assert.That(TareObjective(), Does.Contain("2 east").And.Contain("2 north").And.Contain("Wellmeet"));
+            Assert.That(TareObjective(), Does.Contain("Tally (2 east, 2 north of Wellmeet)").And.Contain("salt-master"));
             StringAssert.Contains("Short Weight", Menu());
             var mend = journal.CurrentObjectives.Single(o => o.ObjectiveId == "true").Text;
-            Assert.That(mend, Does.Contain("2 iron spike").And.Contain("1 leather binding").And.Contain("job open"));
+            Assert.That(mend, Does.Contain("2 iron spikes").And.Contain("1 leather binding").And.Contain("job open"));
             StringAssert.Contains(mend, Status(master, ShortWeight).Text);
             Give("SilverSand", 2);
             var patch = Choice(Status(master, ShortWeight), "Patch the pan scales");
@@ -391,6 +404,8 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(1, Approach(ShortWeight));
             Assert.IsNull(ConcernConversation.Report(master, player, ShortWeight));
             StringAssert.DoesNotContain("Short Weight", Menu());
+            Assert.That(CavesOfOoo.Rendering.QuestLogStateBuilder.Build(storylets).Completed.Single(),
+                Does.Contain("Short Weight").And.Contain("scales").And.Not.Contain("deduction"));
             StringAssert.DoesNotContain("salt-master", Menu());
         }
 
@@ -425,6 +440,22 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(0.97, PlaceConsequences.PriceModifier(merchant), 1e-9);
             Assert.IsNull(ConcernConversation.Report(master, player, "wellmeet.scales"));
             Assert.AreEqual(2, ConcernItems.CountCarried(player, "PaleSalt"), "paid in Pale-Salt");
+        }
+
+        [Test]
+        public void AHostileOfficeExplainsWhyAnActiveJobCannotBeReportedWithoutLeakingAnOffer()
+        {
+            var (_, home, _, _) = OpenWellmeetScales();
+            var master = Who(home, "SaltMaster");
+            ConversationLoader.LoadAll();
+            master.GetPart<BrainPart>().SetPersonallyHostile(player, false);
+            Assert.False(ConversationManager.StartConversation(master, player));
+            StringAssert.DoesNotContain("Short Weight", MessageLog.GetLast());
+            // Simulate an already accepted job, then try the very same person again.
+            Assert.IsNull(ConcernConversation.Accept(master, player, ShortWeight));
+            Assert.False(ConversationManager.StartConversation(master, player));
+            Assert.That(MessageLog.GetLast(), Does.Contain("Short Weight").And.Contain("hostile").And.Contain("report"));
+            Assert.True(storylets.IsQuestActive(ConcernRegistry.QuestIdFor(ShortWeight)));
         }
 
         private (OverworldZoneManager manager, Zone zone, Entity scales, Entity merchant) OpenWellmeetScales()
@@ -654,7 +685,8 @@ namespace CavesOfOoo.Tests
             Assert.IsNotNull(ConcernConversation.TakeOffer(Who(wellmeet, "Merchant"), player, TellMaster));
             var menu = Status(master, ShortWeight);
             var disclose = menu.Choices.Single(c => c.GetAction(ConcernConversation.OfferAction) == TellMaster);
-            StringAssert.Contains("carters", disclose.Text);
+            Assert.That(disclose.Text, Does.Contain("carters").And.Not.Contain("]]"));
+            Assert.That(TareObjective(), Does.Contain("Book read").And.Contain("salt-master"));
             StillPrivate(wellmeet);
             Assert.True(ConversationActions.TryExecuteAll(disclose.Actions, master, player));
             StringAssert.Contains("cracked counterweight", ConversationManager.CurrentNode.Text);
@@ -671,6 +703,10 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(4, PlayerReputation.Get("TentRight")); Assert.AreEqual(-3, PlayerReputation.Get("SaccharineConcord"));
             Assert.AreEqual(0.95, PlaceConsequences.PriceModifier(Who(wellmeet, "Merchant")), 1e-9);
             StringAssert.Contains("tare-book", PlaceConsequences.LineFor(GantryZone), "Gantry has heard");
+            Assert.That(CavesOfOoo.Rendering.QuestLogStateBuilder.Build(storylets).Completed.Single(),
+                Does.Contain("Short Weight").And.Contain("deduction").And.Not.Contain("mended"));
+            Assert.That(CavesOfOoo.Rendering.QuestLogStateBuilder.Build(storylets, new NarrativeStatePart()).Completed.Single(),
+                Is.EqualTo("Short Weight"), "A missing receipt cannot be inferred from another world's history.");
             StringAssert.Contains("guest-right", ReadableDocumentCatalog.Get("wellmeet-tarebook").Text);
         }
 

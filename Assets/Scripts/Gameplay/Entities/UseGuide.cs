@@ -16,6 +16,8 @@ namespace CavesOfOoo.Core
         public readonly List<string> How = new List<string>();
         /// <summary>Short directions for a narrow overview when the How block is a wide diagram.</summary>
         internal string CompactHow { get; set; }
+        // When Examine already shows the bill, keep the controls and live readiness without repeating the materials.
+        internal bool HasRepairBill { get; set; }
         /// <summary>Independent operations that each need their own line in the overview.</summary>
         public readonly List<string> Choices = new List<string>();
         /// <summary>What must be true or carried, each a short phrase joined with semicolons: "a steam vent or ash bed within one step".</summary>
@@ -76,16 +78,16 @@ namespace CavesOfOoo.Core
         /// Adds the guide's lines to <paramref name="into"/> (how, needs, limits, then the live line) and returns whether the entity describes its use at all. A carried thing is asked about its carrier;
         /// pass the viewer when the reader knows who is looking. With no viewer there is no "right now" line, only the facts.
         /// </summary>
-        public static bool Collect(Entity owner, Zone zone, Cell cell, Entity viewer, List<string> into, bool includeNotes = true)
+        public static bool Collect(Entity owner, Zone zone, Cell cell, Entity viewer, List<string> into, bool includeNotes = true, bool hasRepairBill = false)
         {
-            if (!CollectOverview(owner, zone, cell, viewer, into, out var guide, out _)) return false;
+            if (!CollectOverview(owner, zone, cell, viewer, into, out var guide, out _, hasRepairBill)) return false;
             if (includeNotes && guide.Notes.Count > 0)
                 into.Add(NotesHeading + ": " + string.Join(" ", guide.Notes));
             return true;
         }
 
         static bool CollectOverview(Entity owner, Zone zone, Cell cell, Entity viewer,
-            List<string> into, out UseGuide guide, out string readiness)
+            List<string> into, out UseGuide guide, out string readiness, bool hasRepairBill)
         {
             guide = null;
             readiness = null;
@@ -98,7 +100,7 @@ namespace CavesOfOoo.Core
             zone = zone ?? owner.SpatialZone ?? viewer?.SpatialZone;
             cell = cell ?? (zone != null ? zone.GetEntityCell(owner) ?? zone.GetEntityCell(viewer) : null);
             var context = new DescribeContext { Owner = owner, Zone = zone, Cell = cell, Viewer = viewer, Full = false };
-            guide = new UseGuide();
+            guide = new UseGuide { HasRepairBill = hasRepairBill };
             AddGroveRedGuide(context, guide);
             for (int i = 0; i < users.Count; i++)
             {
@@ -117,7 +119,8 @@ namespace CavesOfOoo.Core
             {
                 // A machine standing in the world answers only to someone beside it: from further off its menu cannot be opened, so say that and nothing more.
                 readiness = StandingFarFrom(owner, viewer, zone) ? NowReason + "you are not beside it."
-                    : RightNow(OwnRows(users, viewer, zone), guide.WhyNot, users.Count == 1 ? guide.ReadyText : null);
+                    : RightNow(OwnRows(users, viewer, zone), guide.WhyNot, users.Count == 1 ? guide.ReadyText : null,
+                        hasRepairBill && users.Count == 1 && users[0].part is PlaceSiteObjectPart);
                 if (readiness != null) into.Add(readiness);
             }
             return true;
@@ -153,10 +156,10 @@ namespace CavesOfOoo.Core
         }
 
         internal static bool AppendSections(Entity owner, Zone zone, Cell cell, Entity viewer,
-            List<AnnouncementSection> sections, bool includeReadinessInOverview = false)
+            List<AnnouncementSection> sections, bool includeReadinessInOverview = false, bool hasRepairBill = false)
         {
             var lines = new List<string>();
-            if (!CollectOverview(owner, zone, cell, viewer, lines, out var guide, out var readiness)) return false;
+            if (!CollectOverview(owner, zone, cell, viewer, lines, out var guide, out var readiness, hasRepairBill)) return false;
             // The section's heading already says "How to use", so its first line does not repeat the label.
             if (lines.Count > 0 && lines[0].StartsWith(HowLabel, StringComparison.Ordinal)) lines[0] = lines[0].Substring(HowLabel.Length);
             string full = string.Join("\n", lines);
@@ -216,7 +219,7 @@ namespace CavesOfOoo.Core
         /// What the rows offer, in the menu's own words: each enabled row by its label, except that a crowd of rows under one heading (<see cref="WorldInteractionSystem.ToolGroupAt"/> or more: the eight cells a kit
         /// could be set down on) is said as the heading and the count, the way the interact menu shows it. Inert header rows are left out, and so is any row that only repeats another.
         /// </summary>
-        static string RightNow(List<InventoryAction> rows, string whyNot, string readyText)
+        static string RightNow(List<InventoryAction> rows, string whyNot, string readyText, bool siteBillShown)
         {
             var can = new List<string>(); var cannot = new List<string>(); var crowd = new Dictionary<string, int>(); var said = new HashSet<string>();
             string singleReason = null;
@@ -228,7 +231,7 @@ namespace CavesOfOoo.Core
                 if (row.IsDisabled)
                 {
                     singleReason = Trim(row.DisabledReason);
-                    string line = row.Display + " (" + singleReason + ")";
+                    string line = siteBillShown ? row.Display : row.Display + " (" + singleReason + ")";
                     if (!cannot.Contains(line)) cannot.Add(line);
                     continue;
                 }

@@ -13,7 +13,7 @@ namespace CavesOfOoo.Core
             if (owner == null || owner.HasTag("Creature") || owner.HasTag("Player")) return null;
 
             var site = owner.GetPart<PlaceSiteObjectPart>();
-            if (site?.ParentEntity == owner && site.ExamineRepairRequirements() is string siteBill)
+            if (site?.ParentEntity == owner && site.ExamineRepairRequirements(viewer) is string siteBill)
                 return Warning(siteBill);
             if (LegacyPlaceBill(owner, viewer, zone) is string legacyBill) return Warning(legacyBill);
 

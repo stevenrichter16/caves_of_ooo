@@ -119,7 +119,7 @@ namespace CavesOfOoo.Concerns
         static string ReturnTo(ConcernData c) => ReturnTo(c, RecordedGiver(c)?.GiverName);
 
         public static string ReturnTo(ConcernData c, string name)
-            => string.IsNullOrWhiteSpace(name) ? "the " + OwnerName(c) : name;
+            => string.IsNullOrWhiteSpace(name) ? "the " + JobRole(c) : name;
 
         /// <summary>Called by ConversationManager.RefreshVisibleChoices.</summary>
         public static void AppendChoices(List<ChoiceData> choices)
@@ -438,7 +438,7 @@ namespace CavesOfOoo.Concerns
                     AlternativeReading(c, ConcernItems.CargoKey(c.Id, a.Id)) == reading);
                 text += "\n\nReporting ends the delivery. You keep " + delivery.Carry.ItemName + ".";
             }
-            var n = Node("report|" + c.Id, terms.Length > 0 ? "On return · " + terms + "\n\n" + text : text);
+            var n = Node("report|" + c.Id, terms.Length > 0 ? "Reward · " + terms + "\n\n" + text : text);
             string action = terms.Length > 0 ? "[Collect reward.]" : "[Finish the job.]";
             if (reading != null || (approach?.HasRead == true && approach.ReportEffects?.Count > 0))
                 action = terms.Length > 0 ? "[Report what I read and collect the reward.]" : "[Report what I read.]";
@@ -630,7 +630,7 @@ namespace CavesOfOoo.Concerns
                 if (approach.Id != objective || !approach.HasCarry || string.IsNullOrEmpty(cargo.InPackObjective))
                     continue;
                 return ConcernItems.FindCargo(bearer, cargo.Item, ConcernItems.CargoKey(concern.Id, objective)) != null
-                    && CommittedWork(concern) == null ? cargo.InPackObjective : null;
+                    && CommittedWork(concern) == null ? JournalObjective(concern, objective, cargo.InPackObjective) : null;
             }
             return null;
         }

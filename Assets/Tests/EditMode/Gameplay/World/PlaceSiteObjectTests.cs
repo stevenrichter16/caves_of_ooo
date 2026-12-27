@@ -496,7 +496,7 @@ namespace CavesOfOoo.Tests
         [Test] public void TheFullReaderAddsWhatYouCouldDoFromWhatYouCarry_TheQuickOneStaysShort()
         {
             var pump = Pump(); Link(pump); var quick = new System.Collections.Generic.List<string>(); StateReader.Collect(pump, false, Zone, Zone.GetEntityCell(pump), Actor, quick);
-            StringAssert.DoesNotContain("mend it for good", string.Join(" ", quick)); StringAssert.Contains("it needs 2 iron spike, 1 oak haft, 1 leather binding", Examine(pump)); StringAssert.Contains("to patch it for now, 2 fire clay", Examine(pump));
+            StringAssert.DoesNotContain("mend it for good", string.Join(" ", quick)); StringAssert.Contains("it needs 2 iron spikes, 1 oak haft, 1 leather binding", Examine(pump)); StringAssert.Contains("to patch it for now, 2 fire clay", Examine(pump));
             Give("FireClay", 2); StringAssert.Contains("You carry what it takes to patch it for now.", Examine(pump)); GiveLasting(); StringAssert.Contains("You carry what it takes to mend it for good.", Examine(pump));
         }
 

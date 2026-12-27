@@ -81,7 +81,7 @@ namespace CavesOfOoo.Core
             return data.Broken + (context.Full ? " " + Advice(data, site, context.Viewer) : "") + (pointer == "" ? "" : " " + pointer);
         }
 
-        internal string ExamineRepairRequirements()
+        internal string ExamineRepairRequirements(Entity viewer)
         {
             var data = Data;
             var zone = ParentEntity?.SpatialZone;
@@ -95,33 +95,35 @@ namespace CavesOfOoo.Core
             // A broken site says who buys the materials for it, when its place has a
             // standing need: the examine panel drops this part's own state reader while
             // this bill is showing, and the bill is what a player reads at the thing.
-            // From the installation itself: whoever reads this bill is standing at it.
+            // Look works from across town. Keep the same origin as the action menu.
             string buyer = site.Stage == RepairStage.Fouled
-                ? string.Join(" ", PlaceDemandPart.PointerLines(zone, ParentEntity, SiteId, includeSupplyLead: true)) : "";
+                ? string.Join(" ", PlaceDemandPart.PointerLines(zone, viewer?.SpatialZone == zone ? viewer : ParentEntity, SiteId, includeSupplyLead: true)) : "";
             var lines = new List<string>
             {
                 site.Stage == RepairStage.Fouled ? data.Broken + (buyer == "" ? "" : " " + buyer)
                     : "Patched for now" + (left == "" ? "." : " for " + left + "."),
                 "", "Lasting repair"
             };
-            if (ConcernConversation.WorkAtSite(data, ParentEntity, CavesOfOoo.Storylets.StoryletPart.LocalPlayer) is string work)
+            if (ConcernConversation.WorkAtSite(data, ParentEntity, viewer) is string work)
                 lines.Insert(1, work);
-            AddRepairRequirements(lines, data.Lasting);
+            AddRepairRequirements(lines, data.Lasting, viewer);
             if (data.HasPatch && site.Stage == RepairStage.Fouled)
             {
                 lines.Add("");
                 lines.Add("Temporary patch (" + Duration(data.Patch.RelapseTurns) + ")");
-                AddRepairRequirements(lines, data.Patch);
+                AddRepairRequirements(lines, data.Patch, viewer);
             }
             return string.Join("\n", lines);
         }
 
-        private static void AddRepairRequirements(List<string> lines, PlaceSiteFixData fix)
+        private static void AddRepairRequirements(List<string> lines, PlaceSiteFixData fix, Entity viewer)
         {
             foreach (var material in fix.Materials)
-                lines.Add("- " + PlaceSiteRepairs.MaterialRequirement(material) + " (used)");
+                lines.Add("- " + PlaceSiteRepairs.MaterialRequirement(material) + " (used)"
+                    + (viewer == null ? "" : " · have " + PlaceSiteRepairs.CarriedAmount(viewer, material)));
             lines.Add("Tools and machines");
-            lines.Add(string.IsNullOrEmpty(fix.Tool) ? "None required." : "- " + PlaceSiteRepairs.NameOf(fix.Tool) + " (kept)");
+            lines.Add(string.IsNullOrEmpty(fix.Tool) ? "None required." : "- " + PlaceSiteRepairs.NameOf(fix.Tool) + " (kept)"
+                + (viewer == null ? "" : PlaceSiteRepairs.HasTool(viewer, fix) ? " · in pack" : " · missing"));
         }
 
         /// <summary>How to mend it and what that takes, from the site's own repair data (the owner, 2026-11-21). The "right now" line is built from <see cref="AddRows"/>'s rows, and a refused repair names what is missing.</summary>
@@ -134,10 +136,16 @@ namespace CavesOfOoo.Core
                 if (!data.OffersShelteredRest) guide.Limits.Add("The repair is holding. No further repairs are needed.");
                 return;
             }
-            guide.How.Add("Stand beside it, press C and choose mend the " + data.Name + " for good" + (data.HasPatch && site.Stage == RepairStage.Fouled ? ", or patch it for now" : "") + ". The menu lists each material with how many you carry.");
-            guide.Needs.Add("to mend it for good: " + PlaceSiteRepairs.NeedsPlain(data.Lasting));
-            if (data.HasPatch && site.Stage == RepairStage.Fouled) guide.Needs.Add("to patch it for now: " + PlaceSiteRepairs.NeedsPlain(data.Patch));
-            guide.Limits.Add("Mending uses up the materials and keeps any tool, and the repair lasts." + (data.HasPatch && site.Stage == RepairStage.Fouled ? " A patch lasts " + Duration(data.Patch.RelapseTurns) + "." : ""));
+            bool patch = data.HasPatch && site.Stage == RepairStage.Fouled;
+            guide.How.Add("Stand beside it. Press C then its direction, or aim and press A on a controller. Choose mend"
+                + (patch ? " or patch" : "") + ". The menu shows what you carry.");
+            if (!guide.HasRepairBill)
+            {
+                guide.Needs.Add("to mend it for good: " + PlaceSiteRepairs.NeedsPlain(data.Lasting));
+                if (patch) guide.Needs.Add("to patch it for now: " + PlaceSiteRepairs.NeedsPlain(data.Patch));
+                guide.Limits.Add("Mending uses up the materials and keeps any tool, and the repair lasts."
+                    + (patch ? " A patch lasts " + Duration(data.Patch.RelapseTurns) + "." : ""));
+            }
             guide.WhyNot = "you are not beside it";
         }
 

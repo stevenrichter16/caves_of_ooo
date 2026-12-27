@@ -41,7 +41,11 @@ namespace CavesOfOoo.Core
 
         internal static string MaterialRequirement(PlaceSiteMaterial material) => AllowsMix(material)
             ? $"{material.Count} {MixedUnits(material, material.Count)}, in any mix"
-            : $"{material.Count} {MaterialName(material)}";
+            : $"{material.Count} {CountedName(material, material.Count)}";
+
+        private static string CountedName(PlaceSiteMaterial material, int count) =>
+            MaterialName(material) + (count > 1 && string.IsNullOrEmpty(material.SubstituteBlueprint)
+                && material.Blueprint is "IronSpikeComponent" or "OakHaftComponent" or "WillowHaftComponent" ? "s" : "");
 
         private static string MixedUnits(PlaceSiteMaterial material, int count)
         {
@@ -173,7 +177,7 @@ namespace CavesOfOoo.Core
             return b.ToString();
         }
 
-        /// <summary>What a fix asks for, without counts: "2 iron spike, 1 oak haft, 1 leather binding (and a hatchet to work with)".</summary>
+        /// <summary>What a fix asks for, without counts: "2 iron spikes, 1 oak haft, 1 leather binding (and a hatchet to work with)".</summary>
         public static string NeedsPlain(PlaceSiteFixData fix)
         {
             var parts = new List<string>();
@@ -192,7 +196,7 @@ namespace CavesOfOoo.Core
                 int short_ = m.Count - CarriedAmount(player, m);
                 if (short_ > 0)
                 {
-                    string material = AllowsMix(m) ? MixedUnits(m, short_) : MaterialName(m);
+                    string material = AllowsMix(m) ? MixedUnits(m, short_) : CountedName(m, short_);
                     parts.Add(short_ + (short_ == m.Count ? " " : " more ") + material);
                 }
             }

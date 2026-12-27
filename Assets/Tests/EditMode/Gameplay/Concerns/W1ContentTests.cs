@@ -1995,7 +1995,7 @@ namespace CavesOfOoo.Tests
             var rows = QuestLogStateBuilder.Build(storylets).Active
                 .Single(e => e.QuestId == ConcernRegistry.QuestIdFor(TallySeedAccount)).CurrentObjectives;
             Assert.That(rows.Single(o => o.ObjectiveId == "notice").Text,
-                Does.Contain("Collect the notice from Tally's elder").And.Contain("Sill's farmer"));
+                Does.Contain("Collect the notice from Tally's elder").And.Contain("Sill's farmer (4 north of Tally)"));
             Assert.That(rows.Single(o => o.ObjectiveId == "settle").Text, Does.Contain("25 drams"));
             var status = Status(elder, TallySeedAccount);
             Assert.That(status.Text, Does.Contain("notice in your pack").And.Contain("debt"));
@@ -2006,7 +2006,7 @@ namespace CavesOfOoo.Tests
             string Goal() => QuestLogStateBuilder.Build(storylets).Active
                 .Single(e => e.QuestId == ConcernRegistry.QuestIdFor(TallySeedAccount))
                 .CurrentObjectives.Single(o => o.ObjectiveId == "notice").Text;
-            Assert.That(Goal(), Does.Contain("sealed notice in your pack").And.Not.Contain("Collect"));
+            Assert.That(Goal(), Does.Contain("sealed notice in your pack").And.Contain("Sill's farmer (4 north of Tally)").And.Not.Contain("Collect"));
             Assert.That(Status(elder, TallySeedAccount).Text, Does.Contain(Goal()));
             Assert.NotNull(SeedNotice());
             Assert.False(Status(elder, TallySeedAccount).Choices.Any(c => c.GetAction(ConcernConversation.IssueCargoAction) == TallySeedNotice));

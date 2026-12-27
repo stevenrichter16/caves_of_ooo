@@ -102,7 +102,8 @@ namespace CavesOfOoo.Core
             if (FactionManager.IsHostile(speaker, listener)
                 && !speaker.HasTag("SpeaksToHostiles"))
             {
-                MessageLog.Add($"{speaker.GetDisplayName()} refuses to speak with you.");
+                MessageLog.Add($"{speaker.GetDisplayName()} refuses to speak with you."
+                    + CavesOfOoo.Concerns.ConcernConversation.RefusedReport(speaker, listener));
                 return false;
             }
 

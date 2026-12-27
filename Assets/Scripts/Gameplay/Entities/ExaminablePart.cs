@@ -333,7 +333,7 @@ namespace CavesOfOoo.Core
             bool compactGuide = fieldRig || ParentEntity?.BlueprintName == SoddenPreparationPart.BenchBlueprint
                 || ParentEntity?.HasPart<ForgePart>() == true || ParentEntity?.HasPart<FishTrapPart>() == true
                 || ParentEntity?.HasPart<SteepTroughPart>() == true;
-            bool hasGuide = UseGuides.Collect(ParentEntity, zone, cell, viewer, useLines, includeNotes: !compactGuide);
+            bool hasGuide = UseGuides.Collect(ParentEntity, zone, cell, viewer, useLines, includeNotes: !compactGuide, hasRepairBill: repair != null);
             for (int i = 0; i < useLines.Count; i++) baseLine += "\n" + useLines[i];
             string flavor = compactGuide && hasGuide ? null : GetDescriptionText();
             if (!string.IsNullOrWhiteSpace(flavor))

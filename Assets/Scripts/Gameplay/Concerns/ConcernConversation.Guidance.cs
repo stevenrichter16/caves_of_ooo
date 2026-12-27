@@ -25,12 +25,30 @@ namespace CavesOfOoo.Concerns
                         || CombatSystem.IsDeathHandled(person) || !OwnedBy(c, person, site.Place)) continue;
                     var state = StateOf(c, person, reader);
                     if (state == State.Offerable)
-                        return c.Title + " · Ask the " + JobRole(c) + ".";
+                    {
+                        if (FactionManager.IsHostile(person, reader) && !person.HasTag("SpeaksToHostiles")) continue;
+                        string bearing = WorldResourceActions.DisclosedGroundOccupant(person, zone, zone.GetEntityCell(person))
+                            ? PlaceDemandPart.Bearing(zone, reader, person) : "";
+                        return c.Title + " · Ask the " + JobRole(c) + (bearing == "" ? "" : " (" + bearing + ")") + ".";
+                    }
                     if (state == State.Working && site.HasPatch && CommittedWork(c) == null)
                         return c.Title + " · A patch won't settle it.";
                 }
             }
             return null;
+        }
+
+        // Only explain an existing obligation to the local player. Refusal
+        // must not disclose work the player has never accepted.
+        internal static string RefusedReport(Entity speaker, Entity listener)
+        {
+            if (StoryletPart.Current is not { } journal || listener == null || listener != StoryletPart.LocalPlayer
+                || speaker?.SpatialZone == null || speaker.SpatialZone != listener.SpatialZone
+                || PlaceOf(speaker) is not string place) return "";
+            foreach (var c in ConcernRegistry.All)
+                if (journal.IsQuestActive(ConcernRegistry.QuestIdFor(c.Id)) && OwnedBy(c, speaker, place))
+                    return " " + c.Title + " stays open. They won't take a report while hostile.";
+            return "";
         }
 
         static string JobRole(ConcernData c) => c.Owner == "SaltMaster" ? "salt-master" : OwnerName(c);
@@ -86,7 +104,12 @@ namespace CavesOfOoo.Concerns
                 return original;
             var from = WorldMap.FromZoneID(origin);
             var to = WorldMap.FromZoneID(goal);
-            return original.TrimEnd('.') + " (" + RegionalGuidance.MapSteps(to.x - from.x, to.y - from.y) + " of " + c.Place + ")";
+            int afterTown = original.IndexOf(destination, StringComparison.OrdinalIgnoreCase) + destination.Length;
+            // Keep a possessive and the office it identifies together (Sill's farmer).
+            if (original.IndexOf("'s ", afterTown, StringComparison.Ordinal) == afterTown
+                || original.IndexOf("’s ", afterTown, StringComparison.Ordinal) == afterTown)
+                afterTown = original.TrimEnd('.').Length;
+            return original.Insert(afterTown, " (" + RegionalGuidance.MapSteps(to.x - from.x, to.y - from.y) + " of " + c.Place + ")");
         }
     }
 }

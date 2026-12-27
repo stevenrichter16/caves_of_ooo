@@ -84,8 +84,7 @@ namespace CavesOfOoo.Tests
             Assert.That(Reads(), Does.Contain("quartermaster buys salvaged timber"));
             // The examine panel drops this part's state reader while the repair bill shows,
             // so the bill itself has to carry it. Found in play: it did not.
-            string bill = (string)typeof(PlaceSiteObjectPart).GetMethod("ExamineRepairRequirements",
-                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(line, null);
+            string bill = RepairExamine.Section(line.ParentEntity, camp.Player, camp.Zone).Text;
             TestContext.WriteLine("bill: " + bill);
             Assert.That(bill, Does.Contain("quartermaster buys salvaged timber"));
             Sell(camp, Timber(camp, Need));

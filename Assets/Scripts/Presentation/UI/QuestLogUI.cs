@@ -314,10 +314,10 @@ namespace CavesOfOoo.Rendering
             {
                 AddQuestText(2, "You have no quests yet.", ColDim);
                 AddQuestText(2, "", ColDim);
-                AddQuestText(2, "An ! above someone means they have work to offer.", ColQuest);
+                AddQuestText(2, "Look for ! above people offering work.", ColQuest);
                 AddQuestText(2, NativeGamepadInput.ShowHints
-                    ? "Stand nearby. Press A to interact and choose Chat."
-                    : "Stand nearby. Press C, then their direction, and choose Chat.", ColDim);
+                    ? "Stand beside them. Aim with the left stick, press A and choose Chat."
+                    : "Stand beside them. Press C, then their direction, and choose Chat.", ColDim);
             }
             else
             {
@@ -349,6 +349,13 @@ namespace CavesOfOoo.Rendering
                             AddQuestText(12, text, objective.Done ? ColDone : ColPending, 10, objective.Done ? GLYPH_DONE : GLYPH_PENDING);
                         }
                     }
+                    AddQuestText(2, "", ColDim);
+                }
+                if (_snapshot.HasRegionalTravel)
+                {
+                    AddQuestText(3, NativeGamepadInput.ShowHints
+                        ? "World map   D-pad up   ·   Right stick Look   ·   D-pad down Visit"
+                        : "World map   Shift+,   ·   L Look   ·   Shift+. Visit a town", ColQuest);
                     AddQuestText(2, "", ColDim);
                 }
                 int lessons = _snapshot.CompletedLessonCount;

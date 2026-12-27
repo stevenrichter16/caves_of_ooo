@@ -150,7 +150,7 @@ namespace CavesOfOoo.Core
                 Add(state,CinderholdLoadingVerge.Notice(owner,zone));
             }
             Add(sections,"Current state",string.Join("\n",state));
-            bool hasGuide = UseGuides.AppendSections(owner,zone,cell,viewer,sections);
+            bool hasGuide = UseGuides.AppendSections(owner,zone,cell,viewer,sections,hasRepairBill: repair != null);
             if (!string.IsNullOrWhiteSpace(approachDetails))
                 sections.Add(new AnnouncementSection("Guard coverage", approachDetails, detailsOnly: true));
             if (inWorld && owner.GetPart<FieldPickupPlanPart>() is { } pickup

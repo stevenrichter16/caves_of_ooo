@@ -73,6 +73,8 @@ namespace CavesOfOoo.Concerns
         public string Objective;
         /// <summary>Optional response from the giver for this specific completed approach.</summary>
         public string ReportThanks;
+        /// <summary>Optional reminder of the outcome actually reported. Never infer a repair or a payment from current world state.</summary>
+        public string JournalResult;
         /// <summary>What that same person can recall after the player has reported.</summary>
         public string AfterReport;
         /// <summary>Effects that need the completed report, not just a private discovery.</summary>

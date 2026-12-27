@@ -37,6 +37,7 @@ namespace CavesOfOoo.Rendering
             narrativeState ??= NarrativeStatePart.Current;
 
             var activeStates = part.GetActiveQuests();
+            bool travel = false;
             var active = new List<QuestLogActiveEntry>(activeStates.Count);
             for (int i = 0; i < activeStates.Count; i++)
             {
@@ -70,7 +71,13 @@ namespace CavesOfOoo.Rendering
                             // Use this journal's ledger. A shared office can take a
                             // report after turnover, a personal request cannot.
                             string issuer = concern.PersonalGiver ? part.GetClosure(s.QuestId)?.GiverName : null;
-                            label = $"Report to {ConcernConversation.ReturnTo(concern, issuer)} in {concern.Place}";
+                            string person = ConcernConversation.ReturnTo(concern, issuer);
+                            label = status == QuestLogStageStatus.Pending ? $"Return to {person} in {concern.Place}"
+                                : $"Report to {person} in {concern.Place}";
+                            if (!travel && concern.Approaches.Exists(a =>
+                                (a.HasRead && !string.IsNullOrEmpty(a.Read.Place) && a.Read.Place != concern.Place)
+                                || (a.HasCarry && !string.IsNullOrEmpty(a.Carry.Place) && a.Carry.Place != concern.Place)))
+                                travel = true;
                         }
                         rows.Add(new QuestLogStageRow(id, status, label));
                     }
@@ -150,7 +157,18 @@ namespace CavesOfOoo.Rendering
             foreach (var id in completedSet)
             {
                 if (GuidedLesson.IsLesson(id)) completedLessons++;
-                completed.Add(StoryletPart.QuestDisplayName(id));
+                string title = StoryletPart.QuestDisplayName(id);
+                if (part == StoryletPart.Current && narrativeState != null && narrativeState == NarrativeStatePart.Current
+                    && ConcernRegistry.IsConcernQuest(id)
+                    && ConcernRegistry.Get(id.Substring(ConcernRegistry.QuestPrefix.Length)) is { } job
+                    && narrativeState.GetFact(ConcernRegistry.ReportedFact(job.Id)) == 1)
+                {
+                    int selected = narrativeState.GetFact(ConcernRegistry.ApproachFact(job.Id)) - 1;
+                    if (selected >= 0 && selected < job.Approaches.Count
+                        && !string.IsNullOrWhiteSpace(job.Approaches[selected].JournalResult))
+                        title += " · " + job.Approaches[selected].JournalResult;
+                }
+                completed.Add(title);
             }
             // B.1 (Docs/BREADTH-PASS.md): acts closed outside the quest layer (regional
             // requests) are listed by title; the closure line below already counts them.
@@ -173,7 +191,7 @@ namespace CavesOfOoo.Rendering
             }
             refused.Sort(System.StringComparer.Ordinal); unspoken.Sort(System.StringComparer.Ordinal);
 
-            return new QuestLogSnapshot(active, completed, refused, closed, refusedCount, open, unspoken, lost, completedLessons);
+            return new QuestLogSnapshot(active, completed, refused, closed, refusedCount, open, unspoken, lost, completedLessons, travel);
         }
 
         /// <summary>

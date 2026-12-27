@@ -261,7 +261,7 @@ namespace CavesOfOoo.Core
             if (inWorld && name=="puddle of water" && RiverIcePart.Flowing(entity))
                 name=entity.HasPart<RiverClayShelfPart>() ? "river shallows" : "river";
             if (inWorld && entity?.HasPart<GasPoolPart>() == true) return $"You see a cloud of {name}.";
-            string article = GetArticle(name, inWorld && IsTerrain(entity));
+            string article = GetArticle(name, inWorld && (IsTerrain(entity) || entity?.BlueprintName == "PanScales"));
             return $"You see {article}{name}.";
         }
 

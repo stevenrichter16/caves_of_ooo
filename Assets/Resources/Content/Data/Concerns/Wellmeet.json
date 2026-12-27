@@ -123,6 +123,7 @@
       "Approaches": [
         {
           "Id": "true",
+          "JournalResult": "Wellmeet's pan scales were mended.",
           "Kind": "Restore",
           "Label": "Mend the scales with two iron spikes and a leather binding. A patch only buys time.",
           "Objective": "Mend Wellmeet's scales for good",
@@ -138,6 +139,7 @@
         },
         {
           "Id": "book",
+          "JournalResult": "Tally's deduction for hospitality came to light.",
           "ReportThanks": "A tenth of every load for our water? Hear that, carters? I'll own my cracked counterweight in front of you. Now own the charge.",
           "Kind": "Read",
           "Label": "Check the carters' weight ledger (tare-book) in central Tally and tell me what you find.",
@@ -146,7 +148,7 @@
             "Document": "wellmeet-tarebook",
             "Place": "Tally",
             "OnDisplay": true,
-            "AfterReading": "Tell Wellmeet's salt-master about the carters' deduction",
+            "AfterReading": "Book read. You can tell the salt-master about the deduction or keep it private.",
             "FieldNote": "Tally's carters deducted guest-right from Wellmeet's salt. In the margin, someone wrote to keep it from the salt-master.",
             "AmendmentCondition": "Wellmeet.TareRead",
             "Amendment": "A second hand in the margin. The salt-master knows. The tents are asking for their water back."
@@ -171,7 +173,7 @@
               "Value": "Wellmeet:Scales:StableRepair"
             }
           ],
-          "OfferText": "Tell the salt-master about the carters' charge for guest-right. [Settle by speaking]",
+          "OfferText": "Tell the salt-master about the carters' charge for guest-right.",
           "DecisionReceipt": "The salt-master reads the charge out to the carriers.",
           "Offer": [
             {

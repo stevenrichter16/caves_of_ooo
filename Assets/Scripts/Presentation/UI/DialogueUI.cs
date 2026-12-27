@@ -827,7 +827,20 @@ namespace CavesOfOoo.Rendering
                         return;
                     }
                     if (key == Concerns.ConcernConversation.AcceptAction) { tag = "[Accept]"; color = QudColorParser.BrightGreen; return; }
-                    if (key == Concerns.ConcernConversation.RefuseAction) { tag = "[Ends offer]"; color = QudColorParser.BrightRed; return; }
+                    if (key == Concerns.ConcernConversation.RefuseAction)
+                    {
+                        string id = choice.Actions[i].Value;
+                        bool active = !string.IsNullOrEmpty(id) && Storylets.StoryletPart.Current?.IsQuestActive(Concerns.ConcernRegistry.QuestIdFor(id)) == true;
+                        tag = active ? "[Abandon]" : "[Ends offer]";
+                        color = QudColorParser.BrightRed; return;
+                    }
+                    if (key == Concerns.ConcernConversation.OfferAction && choice.Actions[i].Value is string offer)
+                    {
+                        var parts = offer.Split('|');
+                        var plan = parts.Length == 2 ? Concerns.ConcernRegistry.Get(parts[0])?.Approaches.Find(a => a.Id == parts[1]) : null;
+                        if (plan?.HasDecisionReceipt == true && plan.HasRead)
+                        { tag = "[Settle]"; color = QudColorParser.BrightYellow; return; }
+                    }
                     if (key == Concerns.ConcernConversation.ReportAction) { tag = "[Collect]"; color = QudColorParser.BrightGreen; return; }
                     if (key == "SellMineral" && choice.Actions[i].Value == "PaleSalt")
                     { tag = "[Give]"; color = QudColorParser.BrightYellow; return; }

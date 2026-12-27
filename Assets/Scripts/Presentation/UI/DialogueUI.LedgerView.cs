@@ -94,7 +94,7 @@ namespace CavesOfOoo.Rendering
                 tag = tag == "[Talk]" ? string.Empty : tag.Trim('[', ']');
                 Color tagColor = tag switch
                 {
-                    "Attack" or "Ends offer" => LRed,
+                    "Attack" or "Ends offer" or "Abandon" => LRed,
                     "Trade" or "Accept" or "Collect" => LGreen,
                     "Leave" => LMuted,
                     _ => LGold
