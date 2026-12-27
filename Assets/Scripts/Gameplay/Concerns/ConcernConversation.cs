@@ -310,8 +310,11 @@ namespace CavesOfOoo.Concerns
             {
                 bool done = a == reading || quest?.FinishedObjectives.Contains(a.Id) == true || OfferFulfilled(a, listener);
                 string carriedObjective = !done && a.HasCarry ? InPackObjective(c, a.Id, listener) : null;
-                text.Append("\n").Append(done ? "[x] " : "[ ] ").Append(carriedObjective ?? AfterReading(a) ?? a.Objective);
-                if (a.HasConfront && ConcernWorld.SiteOf(c.Id, a.Id) != null && !string.IsNullOrEmpty(a.Confront.Site))
+                string objective = carriedObjective ?? AfterReading(a) ?? a.Objective;
+                text.Append("\n").Append(done ? "[x] " : "[ ] ").Append(objective);
+                if (a.HasConfront && !string.IsNullOrEmpty(a.Confront.Site)
+                    && (objective ?? "").IndexOf(a.Confront.Site, StringComparison.OrdinalIgnoreCase) < 0
+                    && ConcernWorld.SiteOf(c.Id, a.Id) != null)
                     text.Append(" - ").Append(a.Confront.Site);
                 if (a.HasRestore && PlaceSiteCatalog.Get(c.Place, a.Restore.Site) is PlaceSiteData site)
                 {
@@ -384,6 +387,11 @@ namespace CavesOfOoo.Concerns
             return n;
         }
 
+        internal static string WorkReceipt(ConcernApproachData approach)
+            => approach.HasDecisionReceipt ? approach.DecisionReceipt
+                : SiteOffer(approach) ? "Repair complete."
+                : approach.HasSupply ? "Supplies received." : approach.HasCarry ? "Delivery accepted." : "Payment accepted.";
+
         static NodeData CommittedStatusNode(ConcernData concern, ConcernApproachData approach, Entity speaker, Entity listener,
             string deliveryReply = null)
         {
@@ -392,9 +400,7 @@ namespace CavesOfOoo.Concerns
             var text = new StringBuilder();
             if (deliveryReply != null) text.Append('"').Append(deliveryReply).Append("\"\n\n");
             text.Append("[x] ").Append(approach.Objective).Append("\n\n")
-                .Append(approach.HasDecisionReceipt ? approach.DecisionReceipt
-                    : SiteOffer(approach) ? "Repair complete."
-                    : approach.HasSupply ? "Supplies received." : approach.HasCarry ? "Delivery accepted." : "Payment accepted.");
+                .Append(WorkReceipt(approach));
             if (IsCashSettlement(approach))
                 foreach (var alternative in concern.Approaches)
                     if (alternative.HasCarry && ConcernItems.FindCargo(listener, alternative.Carry.Item,

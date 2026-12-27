@@ -51,6 +51,7 @@ namespace CavesOfOoo.Rendering
                 var concern = ConcernRegistry.IsConcernQuest(s.QuestId)
                     ? ConcernRegistry.Get(s.QuestId.Substring(ConcernRegistry.QuestPrefix.Length)) : null;
                 var quest = StoryletRegistry.FindQuest(s.QuestId);
+                bool waitingToReport = false;
                 if (quest != null && quest.Stages != null)
                 {
                     // Full ordered stage rows with per-row status (Qud-parity:
@@ -103,6 +104,11 @@ namespace CavesOfOoo.Rendering
                             // Dialogue can commit an approach before the storylet's next tick.
                             if (liveWork && ConcernConversation.CommittedWork(concern) is { } committed)
                             {
+                                // Preserve the full stage list. The pending report is already
+                                // named in the reminder until the next turn makes it available.
+                                waitingToReport = true;
+                                rows[s.CurrentStageIndex] = new QuestLogStageRow(stageId, QuestLogStageStatus.Current,
+                                    ConcernConversation.WorkReceipt(committed));
                                 string issuer = concern.PersonalGiver ? part.GetClosure(s.QuestId)?.GiverName : null;
                                 string reminder = $"Report to {ConcernConversation.ReturnTo(concern, issuer)} in {concern.Place} after your next turn";
                                 objRows.Add(new QuestLogObjectiveRow(committed.Id, reminder, false, false));
@@ -149,7 +155,8 @@ namespace CavesOfOoo.Rendering
                 active.Add(new QuestLogActiveEntry(
                     s.QuestId, stageId, s.CurrentStageIndex, s.EnteredStageAtTurn,
                     stages, currentObjectives, concern?.Reward?.DescribePayment(ConversationActions.Factory),
-                    chooseOneApproach: concern != null && stageId == "work" && currentObjectives.Count > 1));
+                    chooseOneApproach: concern != null && stageId == "work" && currentObjectives.Count > 1,
+                    waitingToReport: waitingToReport));
             }
 
             // ES.2: titles, not ids; and the ledger's own account of what ended how.

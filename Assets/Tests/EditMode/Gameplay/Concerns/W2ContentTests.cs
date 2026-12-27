@@ -141,6 +141,8 @@ namespace CavesOfOoo.Tests
             waiting.IsVisible = waiting.Explored = true;
             var seen = LookQueryService.BuildSnapshot(player, wash, waiting.X, waiting.Y);
             Assert.That(string.Join(" ", seen.DetailLines), Does.Contain("held by oath").And.Not.Contain("debt paid"));
+            Assert.AreNotEqual(CavesOfOoo.Rendering.QudColorParser.BrightRed,
+                CavesOfOoo.Rendering.WorldCursorRenderer.GetCursorColor(waiting, player));
             CombatSystem.PerformMeleeAttack(player, kin[0], wash, new System.Random(3));
             Assert.False(player.HasEffect<UnderTheClothEffect>(), "the cloth comes off the one who strikes");
             Assert.AreEqual(UnderTheClothEffect.OathbreakRepLoss, PlayerReputation.Get("TentRight"));
@@ -187,13 +189,24 @@ namespace CavesOfOoo.Tests
             string Focus() => string.Join(" ", LookQueryService.BuildSnapshot(player, wash, here.X, here.Y).DetailLines);
             string Interact() => string.Join(" ", CavesOfOoo.Rendering.WorldActionMenuUI.BuildStatusLinesFor(kin, here, wash, player, false));
             Assert.That(Focus(), Does.Contain("hostile").And.Contain("tent-right host"));
+            Assert.AreEqual(CavesOfOoo.Rendering.QudColorParser.BrightRed,
+                CavesOfOoo.Rendering.WorldCursorRenderer.GetCursorColor(here, player));
             Assert.That(Interact(), Does.Contain("blood-price"));
             here.IsVisible = false;
             Assert.IsNull(ConcernWorld.KinNotice(player, kin, wash, here));
             here.IsVisible = true;
             MoveTo(home);
-            Take(host, Status(host, "wellmeet.guest"), "blood-price");
+            var menu = Status(host, "wellmeet.guest");
+            const string where = "the dry wash south of Wellmeet";
+            StringAssert.Contains(where, menu.Text);
+            Assert.AreEqual(menu.Text.IndexOf(where), menu.Text.LastIndexOf(where));
+            Take(host, menu, "blood-price");
+            var pending = CavesOfOoo.Rendering.QuestLogStateBuilder.Build(StoryletPart.Current).Active.Single();
+            Assert.True(pending.WaitingToReport);
+            Assert.AreEqual("Payment accepted.", pending.Stages[pending.CurrentStageIndex].Label);
+            Assert.That(pending.CurrentObjectives.Single().Text, Does.Contain("after your next turn"));
             Tick();
+            Assert.False(CavesOfOoo.Rendering.QuestLogStateBuilder.Build(StoryletPart.Current).Active.Single().WaitingToReport);
             Assert.IsNull(ConcernConversation.Report(host, player, "wellmeet.guest"));
             MoveTo(wash);
             Assert.AreEqual(0, ConcernWorld.OnZoneEntered(player, wash, true));
@@ -202,7 +215,7 @@ namespace CavesOfOoo.Tests
             Assert.True(group.All(k => !FactionManager.IsHostile(k, player) && !FactionManager.IsHostile(player, k)));
             Assert.LessOrEqual(FactionManager.GetFeelingUnfloored(kin, player), FactionManager.HOSTILE_THRESHOLD);
             Assert.That(Focus(), Does.Contain("debt paid").And.Not.Contain("hostile"));
-            Assert.That(Interact(), Does.Contain("stood down"));
+            Assert.That(Interact(), Does.Contain("no quarrel with you"));
             var bandit = factory.CreateEntity("DesertBandit");
             bandit.GetPart<RenderPart>().DisplayName = "Harl's kin";
             Assert.True(wash.AddEntity(bandit, 15, 15));
@@ -737,7 +750,7 @@ namespace CavesOfOoo.Tests
             if (bookFirst)
             {
                 var prior = ConcernConversation.BuildNode("pitch|" + ShortWeight, master, player);
-                Assert.That(prior.Text, Does.Contain("Book read").And.Contain("private").And.Not.Contain("Check the carters"));
+                Assert.That(prior.Text, Does.Contain("Tell the salt-master what you read").And.Contain("private").And.Not.Contain("Check the carters"));
                 StillPrivate(wellmeet);
                 Assert.IsFalse(storylets.IsQuestActive(ConcernRegistry.QuestIdFor(ShortWeight)));
                 Assert.IsNull(ConcernConversation.Accept(master, player, ShortWeight));
@@ -749,7 +762,7 @@ namespace CavesOfOoo.Tests
             var menu = Status(master, ShortWeight);
             var disclose = menu.Choices.Single(c => c.GetAction(ConcernConversation.OfferAction) == TellMaster);
             Assert.That(disclose.Text, Does.Contain("carters").And.Not.Contain("]]"));
-            Assert.That(TareObjective(), Does.Contain("Book read").And.Contain("salt-master"));
+            Assert.That(TareObjective(), Does.Contain("Tell the salt-master what you read").And.Contain("Tally"));
             StillPrivate(wellmeet);
             Assert.True(ConversationActions.TryExecuteAll(disclose.Actions, master, player));
             StringAssert.Contains("cracked counterweight", ConversationManager.CurrentNode.Text);

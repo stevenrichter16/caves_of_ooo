@@ -144,6 +144,7 @@ namespace CavesOfOoo.Rendering
         public readonly string DisplayTitle;
         public readonly string PaymentOnReturn;
         public readonly bool ChooseOneApproach;
+        public readonly bool WaitingToReport;
         public readonly int CurrentStageIndex;
         public readonly int EnteredStageAtTurn;
         /// <summary>Ordered stage rows with status. Empty when the quest
@@ -164,13 +165,15 @@ namespace CavesOfOoo.Rendering
             IReadOnlyList<QuestLogObjectiveRow> currentObjectives = null,
             string paymentOnReturn = "",
             bool chooseOneApproach = false,
-            string displayTitle = null)
+            string displayTitle = null,
+            bool waitingToReport = false)
         {
             QuestId = questId ?? string.Empty;
             CurrentStageId = currentStageId ?? string.Empty;
             DisplayTitle = displayTitle;
             PaymentOnReturn = paymentOnReturn ?? "";
             ChooseOneApproach = chooseOneApproach;
+            WaitingToReport = waitingToReport;
             CurrentStageIndex = currentStageIndex;
             EnteredStageAtTurn = enteredStageAtTurn;
             Stages = stages ?? System.Array.Empty<QuestLogStageRow>();

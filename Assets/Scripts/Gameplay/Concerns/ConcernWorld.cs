@@ -77,7 +77,7 @@ namespace CavesOfOoo.Concerns
             if (viewer == null || viewer != StoryletPart.LocalPlayer || viewer.SpatialZone != zone || !IsKin(person)
                 || !WorldResourceActions.DisclosedGroundOccupant(person, zone, cell)) return null;
             if (PricePaid)
-                return BloodPriceTruce(viewer, person) ? "Her blood-price is paid. The kin have stood down."
+                return BloodPriceTruce(viewer, person) ? "Her debt is paid. The kin have no quarrel with you."
                     : "Her debt is paid. They still have a quarrel with you.";
             var job = ConcernRegistry.Get(Guest);
             if (job == null || ConcernConversation.StateOf(job, null, viewer) != ConcernConversation.State.Working

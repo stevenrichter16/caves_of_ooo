@@ -334,6 +334,8 @@ namespace CavesOfOoo.Rendering
                     for (int j = 0; j < entry.Stages.Count; j++)
                     {
                         var stage = entry.Stages[j];
+                        if (entry.WaitingToReport && stage.StageId == "report" && stage.Status == QuestLogStageStatus.Pending)
+                            continue;
                         bool done = stage.Status == QuestLogStageStatus.Done;
                         bool current = stage.Status == QuestLogStageStatus.Current;
                         Color color = done ? ColDone : current ? ColCurrent : ColPending;
@@ -356,7 +358,7 @@ namespace CavesOfOoo.Rendering
                 {
                     AddQuestText(3, NativeGamepadInput.ShowHints
                         ? "World map   D-pad up   ·   Right stick Look   ·   D-pad down Visit"
-                        : "Shift + ,  World map   ·   L  Look   ·   Shift + .  Visit", ColQuest);
+                        : "Shift + Comma  World map   ·   L  Look   ·   Shift + Period  Visit", ColQuest);
                     AddQuestText(2, "", ColDim);
                 }
                 int lessons = _snapshot.CompletedLessonCount;

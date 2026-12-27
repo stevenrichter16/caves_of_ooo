@@ -9,7 +9,7 @@
       "Faction": "TentRight",
       "Tier": 2,
       "Title": "Under the Cloth",
-      "Pitch": "There is water if you want it. You can hear me standing. Two nights ago a woman came in off the pans and claimed the cloth, and she is under it. I have not asked her business, and I will not before the third day. Her pursuers told me anyway, at the pole, loudly: she killed a man called Harl at the salt-scales, and they are his kin. Three of them are camped in the dry wash south of town. The oath holds them at the pole until the third day ends, and not one hour after. My clan keeps the oath. Nobody here will argue it, and nobody here will walk out to the wash for her. Someone not of my tent may. Hear one thing plainly, because it is law: if you take guest-right here, striking another person breaks your own oath. The oath is not for sale; her debt to Harl's kin is another thing, and a debt can be paid. And if her word has reached the keepers at the First Tent, they may settle what the oath cannot.",
+      "Pitch": "A woman claimed my cloth two nights ago. I won't ask her business. Harl's kin told me anyway. They say she killed him at the scales. I can hold the three of them off until the third day ends. If you take guest-right, striking another person breaks your own oath.",
       "Thanks": "You came back to give me word. I can answer her now. There's water here for you, whenever you pass this way.",
       "Approaches": [
         {
@@ -149,7 +149,7 @@
             "Document": "wellmeet-tarebook",
             "Place": "Tally",
             "OnDisplay": true,
-            "AfterReading": "Book read. You can tell the salt-master about the deduction or keep it private.",
+            "AfterReading": "Tell the salt-master what you read in Tally. Mend the scales to keep it private.",
             "FieldNote": "Tally's carters deducted guest-right from Wellmeet's salt. In the margin, someone wrote to keep it from the salt-master.",
             "AmendmentCondition": "Wellmeet.TareRead",
             "Amendment": "A second hand in the margin. The salt-master knows. The tents are asking for their water back."

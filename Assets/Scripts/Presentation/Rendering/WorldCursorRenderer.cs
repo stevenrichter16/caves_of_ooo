@@ -199,7 +199,8 @@ namespace CavesOfOoo.Rendering
                 if (render != null && render.Visible)
                     hasVisible = true;
 
-                if (entity.HasTag("Creature") && entity != player && player != null && FactionManager.IsHostile(player, entity))
+                if (entity.HasTag("Creature") && entity != player && player != null && FactionManager.IsHostile(player, entity)
+                    && !UnderTheClothEffect.Protects(entity, player))
                     return QudColorParser.BrightRed;
 
                 if (entity.GetPart<ContainerPart>() != null ||
