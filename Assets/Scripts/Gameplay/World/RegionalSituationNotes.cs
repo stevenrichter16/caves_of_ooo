@@ -105,13 +105,13 @@ namespace CavesOfOoo.Core
                 Title = d.Title;
                 Ready = ready;
                 string route = RegionalGuidance.MapSteps(d.SourceX - d.RecipientX, d.SourceY - d.RecipientY);
-                string source = $"({d.SourceX},{d.SourceY}), {route} of {d.RecipientName}";
+                string source = $"{route} of {d.RecipientName} ({d.SourceX},{d.SourceY})";
                 if (d.Kind == RegionalSituationKind.Recovery)
                     Pack = ready ? $"In pack · {d.RecoveryCargoName}"
-                        : $"Recover the original {d.RecoveryCargoName}. Origin {source}";
+                        : $"Recover the original {d.RecoveryCargoName}. Origin · {source}";
                 else
                     Pack = $"{ItemName(factory, d.ItemBlueprint)} in pack · {carried}/{d.ItemCount}"
-                        + (ready ? "" : $". Any source counts. Original site {source}");
+                        + (ready ? "" : $". Any source counts. Original site · {source}");
                 Return = $"Deliver to {giver} in {d.RecipientName} ({d.RecipientX},{d.RecipientY})";
                 Pay = $"{d.RewardDrams} drams and one {ItemName(factory, d.RewardBlueprint)}.{d.BankBonusText}";
             }

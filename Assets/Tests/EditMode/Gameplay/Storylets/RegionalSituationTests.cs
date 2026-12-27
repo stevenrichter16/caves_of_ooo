@@ -412,6 +412,7 @@ namespace CavesOfOoo.Tests
             Say("Accept");
             Assert.True(b.request.Accepted);
             string accepted = MessageLog.GetRecent(1).Single();
+            StringAssert.Contains("Active", accepted);
             StringAssert.Contains("Field Notes", accepted);
             Assert.Less(accepted.Length, 110, "Keep the detailed instructions in Field Notes.");
             StringAssert.Contains("Bring ", RegionalSituationNotes.Read(player).Single());

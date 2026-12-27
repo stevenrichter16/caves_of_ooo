@@ -191,7 +191,7 @@ namespace CavesOfOoo.Rendering
         // an offer, a shorter blue speech bubble marks unfinished work.
         void BuildPins()
         {
-            sheet = new Texture2D(40,11,TextureFormat.RGBA32,false) {
+            sheet = new Texture2D(44,11,TextureFormat.RGBA32,false) {
                 name="Field quest pins", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
                 hideFlags=HideFlags.HideAndDontSave };
             sheet.SetPixels32(new Color32[sheet.width * sheet.height]);
@@ -206,8 +206,9 @@ namespace CavesOfOoo.Rendering
             smallActive = Pin("quest_cue_active_tight",22,new[]{
                 ".#####.", "#aaaaa#", "#twtwt#", "#aaaaa#", ".#a###.", "..#...." });
             parcel = Pin("quest_cue_parcel",30,new[]{
-                "..##.##..", "..#g#g#..", "#########", "#aaawaaa#", "#tttwttt#",
-                "#wwwwwww#", "#tttwttt#", "#########" });
+                "...###.###...", "...#wg#gw#...", "#############", "#aaaaawaaaaa#",
+                "#atttgwgttta#", "#wwwwwwwwwww#", "#atttgwgttta#", "#aaaaawaaaaa#",
+                "#############" });
             sheet.Apply(false,true);
         }
 

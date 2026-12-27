@@ -149,7 +149,7 @@ namespace CavesOfOoo.Core
                 Accepted=true;
                 string note=RecordNote(actor,manager,"accepted");
                 string summary = confirm == null ? note : definition.Title + " [accepted].";
-                transaction.AfterCommit(()=>MessageLog.Add(summary+" Recorded in [Q], [Tab] Field Notes."));
+                transaction.AfterCommit(()=>MessageLog.Add(summary+" Quest log · Active and Field Notes."));
             }
             else if(action=="release")
             {
@@ -236,9 +236,10 @@ namespace CavesOfOoo.Core
             var factory = manager.Factory;
             var d = definition;
             bool parcel = d.Kind == RegionalSituationKind.Recovery;
-            string need = parcel ? d.RecoveryCargoName : $"{d.ItemCount} × {RegionalSituationNotes.ItemName(factory, d.ItemBlueprint)}";
+            string need = parcel ? "the " + d.RecoveryCargoName : $"{d.ItemCount} × {RegionalSituationNotes.ItemName(factory, d.ItemBlueprint)}";
             if (Accepted && DeliveryReady(actor, out _)) deliver = "Deliver " + need + ".";
-            string at = $"({d.SourceX},{d.SourceY})";
+            string routeFromTown = RegionalGuidance.MapSteps(d.SourceX - d.RecipientX, d.SourceY - d.RecipientY);
+            string at = $"({d.SourceX},{d.SourceY}), {routeFromTown} of {d.RecipientName}";
             bool? available = ObservedAvailability(actor, manager);
             string route = parcel
                 ? (available == false ? "The original parcel is missing." : $"The shipment came from {at}.") + " Loose goods won't do."
