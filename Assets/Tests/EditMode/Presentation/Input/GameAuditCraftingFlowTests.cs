@@ -977,7 +977,8 @@ namespace CavesOfOoo.Tests
             Assert.False(RecipeBookPart.GrantStarter(Player, Factory));
             var book = Inventory.Objects.Single(item => item.BlueprintName == RecipeBookPart.StarterBlueprint);
             Assert.AreEqual(ItemCategory.Books, ItemCategory.GetCategory(book));
-            Assert.That(InventorySystem.GetActions(Player, book).Any(action => action.Command == RecipeBookPart.ReadCommand));
+            var read = InventorySystem.GetActions(Player, book).Single(action => action.Command == RecipeBookPart.ReadCommand);
+            Assert.That(read.Hint, Does.Contain("Crafting").And.Contain("need materials"));
         }
 
         [TestCase(false)]

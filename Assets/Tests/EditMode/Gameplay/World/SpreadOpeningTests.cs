@@ -63,6 +63,8 @@ namespace CavesOfOoo.Tests
             var manager = OverworldZoneManager.CreateDetached(scope.Factory, 64, true);
             var zone = manager.GetZone(GleanersDistrict.SurfaceID);
             var sign = Role(zone, GleanersDistrict.RoleKey, "notice");
+            Assert.True(sign.GetPart<PhysicsPart>().Solid);
+            StringAssert.Contains("notice board", sign.GetDisplayName());
             int tick = WorldClock.CurrentTick;
             var doc = ReadSign(zone, sign);
             var first = Front(doc);
@@ -95,7 +97,10 @@ namespace CavesOfOoo.Tests
         {
             var manager = OverworldZoneManager.CreateDetached(scope.Factory,seed,true);
             var zone = manager.GetZone(GleanersDistrict.SurfaceID);
-            var lead = ReadSign(zone,Role(zone,GleanersDistrict.RoleKey,"cellar-lead"));
+            var post = Role(zone,GleanersDistrict.RoleKey,"cellar-lead");
+            Assert.True(post.GetPart<PhysicsPart>().Solid);
+            StringAssert.Contains("signpost", post.GetDisplayName());
+            var lead = ReadSign(zone,post);
             Assert.That(Front(lead), Does.Contain("scratching").IgnoreCase.And.Not.Contain("world-map"));
             Assert.That(lead.ToPlainText(), Does.Contain("one stretch south").And.Contain("lichen")
                 .And.Contain("teeth").And.Contain("hatchet"));

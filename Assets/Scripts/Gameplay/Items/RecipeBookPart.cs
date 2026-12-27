@@ -95,7 +95,7 @@ namespace CavesOfOoo.Core
                     string label = all ? (carried ? "read recipe book" : "read recipe book here")
                         : $"read ({RecipeCount(pending.Length)}): {pending[0].RecipeTitle}"
                         + (pending.Length > 1 ? " and more" : "");
-                    string hint = all ? "Unlock the complete Crafting recipe list."
+                    string hint = all ? "List every recipe in Crafting. You still need materials."
                         : "Learn " + string.Join(", ", pending.Take(3).Select(lesson => lesson.RecipeTitle))
                             + (pending.Length > 3 ? " and " + (pending.Length - 3) + " more." : ".");
                     if (!carried) hint += " The book stays where it is.";

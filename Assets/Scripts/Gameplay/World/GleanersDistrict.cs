@@ -105,7 +105,7 @@ namespace CavesOfOoo.Core
                     }
                     else if(p.role=="cellar-lead")
                     {
-                        e.GetPart<RenderPart>().DisplayName="ditchkeepers' cellar note";
+                        e.GetPart<RenderPart>().DisplayName="ditchkeepers' cellar signpost";
                         Describe(e,"Scratching in the broad passage. Take the service passage if you want to give it a wide berth. The ditchkeepers kept repair clay and a book of crossing tricks below.");
                         e.Properties[ExaminablePart.NotesKey] =
                             "Read Ditchkeepers' Footwork to learn Vault. Try it across the worn wall beside the steps, or walk around either end.";
@@ -122,7 +122,7 @@ namespace CavesOfOoo.Core
                     }
                     else
                     {
-                        e.GetPart<RenderPart>().DisplayName="gleaners' working notice";
+                        e.GetPart<RenderPart>().DisplayName="gleaners' notice board";
                         string text="WELL LINING SPLIT. Two measures of fire clay needed. Stores below the western ruin; leave the landing clear. A second hand adds: the field alembic is one stretch north, the forge one east. Frost lichen can be brewed into a freezing coating and used to quench a melee weapon at a forge, at a cost to its durability. Put the weapon in your pack first. Sill is west; the wayside kitchen is southeast. Marrowstye's receiving hall lies one stretch farther south from the kitchen.";
                         if(manager.Exploration?.Enabled==true && manager.Exploration.Version>=11)
                             text+=" Another hand notes: the kitchen's batch pan also needs two measures of fire clay, for wrapped field meals. Its public oven and cot need no repair. Clay spent there cannot line this well until more is found.";
