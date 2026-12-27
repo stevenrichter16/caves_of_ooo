@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using CavesOfOoo.Core;
 using CavesOfOoo.Diagnostics;
 using CavesOfOoo.Data;
@@ -257,6 +259,7 @@ namespace CavesOfOoo.Concerns
             // W3: a Read may name a place or a surface zone (a named site that is not a place).
             string place = PlaceAt(zone.ZoneID);
             var factory = ConversationActions.Factory;
+            HashSet<(int x, int y)> roadCells = null;
             int placed = 0;
             foreach (var c in ConcernRegistry.All)
             {
@@ -270,7 +273,11 @@ namespace CavesOfOoo.Concerns
                     var doc = ReadableDocumentCatalog.Get(a.Read.Document);
                     var entity = doc != null ? factory?.CreateEntity(doc.Blueprint) : null;
                     if (entity == null) { Record("DocumentNotPlaced", c, a, "missing_document_or_factory"); continue; }
-                    if (!FindCell(zone, out int x, out int y)) { Record("DocumentNotPlaced", c, a, "no_free_cell"); continue; }
+                    // These posts can appear long after the first shipment. A solid
+                    // notice in the aisle could stop every subsequent collection.
+                    var avoid = entity.GetPart<PhysicsPart>()?.Solid == true
+                        ? (roadCells ??= PublishedWalks(zone)) : null;
+                    if (!FindCell(zone, out int x, out int y, avoid)) { Record("DocumentNotPlaced", c, a, "no_free_cell"); continue; }
                     entity.ID = id;
                     if (!zone.AddEntity(entity, x, y)) { Record("DocumentNotPlaced", c, a, "add_refused"); continue; }
                     placed++;
@@ -293,17 +300,33 @@ namespace CavesOfOoo.Concerns
             return false;
         }
 
-        // Rings outward from the middle of the zone: the first open, unreserved ground.
-        static bool FindCell(Zone zone, out int x, out int y) => FindCellNear(zone, Zone.Width / 2, Zone.Height / 2, out x, out y);
+        static HashSet<(int x, int y)> PublishedWalks(Zone zone)
+        {
+            var cells = new HashSet<(int, int)>();
+            if (TurnManager.World?.GetPart<EstablishedRoadPart>() is not { } roads
+                || WorldLocationContext.For(zone) is not { } map
+                || !map.CachedZones.TryGetValue(zone.ZoneID, out var current) || current != zone) return cells;
+            foreach (var road in roads.Published)
+            {
+                if (road.WorldSeed != map.WorldSeed || !road.ZoneIDs.Contains(zone.ZoneID)) continue;
+                foreach (var p in road.Outward.Concat(road.Home))
+                    if (p.ZoneID == zone.ZoneID && p.Level == WalkLevel.Ground) cells.Add((p.X, p.Y));
+            }
+            return cells;
+        }
 
-        static bool FindCellNear(Zone zone, int cx, int cy, out int x, out int y)
+        // Rings outward from the middle of the zone: the first open, unreserved ground.
+        static bool FindCell(Zone zone, out int x, out int y, HashSet<(int, int)> avoid = null)
+            => FindCellNear(zone, Zone.Width / 2, Zone.Height / 2, out x, out y, avoid);
+
+        static bool FindCellNear(Zone zone, int cx, int cy, out int x, out int y, HashSet<(int, int)> avoid = null)
         {
             for (int r = 0; r <= Math.Max(Zone.Width, Zone.Height) / 2; r++)
                 for (int dy = -r; dy <= r; dy++) for (int dx = -r; dx <= r; dx++)
                 {
                     if (Math.Max(Math.Abs(dx), Math.Abs(dy)) != r) continue;
                     x = cx + dx; y = cy + dy;
-                    if (Open(zone, x, y)) return true;
+                    if (Open(zone, x, y) && avoid?.Contains((x, y)) != true) return true;
                 }
             x = y = -1; return false;
         }

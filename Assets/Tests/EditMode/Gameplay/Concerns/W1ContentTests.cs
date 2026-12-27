@@ -920,6 +920,72 @@ namespace CavesOfOoo.Tests
 
         // ════════════════ Gantry ════════════════
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void PostedManifestKeepsBothLegsOfAnEstablishedRoadOpen(bool reverse)
+        {
+            var previous = TurnManager.World;
+            try
+            {
+                var gantry = Place(GantryZone, "GantryRegistrar", "Merchant");
+                var map = new OverworldZoneManager(factory, 64);
+                map.ReplaceLoadedState(new Dictionary<string, Zone> { { GantryZone, gantry } }, GantryZone, null);
+                var roads = new EstablishedRoadPart();
+                TurnManager.World = new Entity();
+                TurnManager.World.AddPart(roads);
+                int x = Zone.Width / 2, y = Zone.Height / 2;
+                TravelPoint At(int dx, int dy) => new TravelPoint(GantryZone, x + dx, y + dy);
+                var across = new[] { At(-1, 0), At(0, 0), At(1, 0) };
+                var around = new[] { At(1, 0), At(1, -1), At(0, -1), At(-1, -1), At(-1, 0) };
+                Assert.True(roads.Add(new EstablishedRoad("oil", map.WorldSeed, WalkPlan.PolicyVersion,
+                    reverse ? around : across, reverse ? across : around)));
+                Assert.IsNull(ConcernConversation.Accept(Who(gantry, "GantryRegistrar"), player, "gantry.manifest"));
+                ConcernWorld.OnZoneEntered(player, gantry, arriving: false);
+                var page = Who(gantry, "GantryManifestCopy");
+                var spot = gantry.GetEntityPosition(page);
+                Assert.True(page.GetPart<PhysicsPart>().Solid);
+                var posted = new TravelPoint(GantryZone, spot.x, spot.y);
+                CollectionAssert.DoesNotContain(across, posted);
+                CollectionAssert.DoesNotContain(around, posted);
+                ConcernWorld.OnZoneEntered(player, gantry);
+                Assert.AreSame(page, gantry.GetReadOnlyEntities().Single(e => e.BlueprintName == "GantryManifestCopy"));
+                Assert.AreEqual(spot, gantry.GetEntityPosition(page));
+                ReadPlaced(gantry, "gantry-manifest");
+            }
+            finally { TurnManager.World = previous; }
+        }
+
+        [Test]
+        public void AForeignRoadCannotReserveGroundAndALaterRouteDoesNotMoveAnExistingNotice()
+        {
+            var prior = TurnManager.World;
+            try
+            {
+                var gantry = Place(GantryZone, "GantryRegistrar");
+                var map = new OverworldZoneManager(factory, 64);
+                map.ReplaceLoadedState(new Dictionary<string, Zone> { { GantryZone, gantry } }, GantryZone, null);
+                int x = Zone.Width / 2, y = Zone.Height / 2;
+                var leg = new[] { new TravelPoint(GantryZone, x, y), new TravelPoint(GantryZone, x + 1, y) };
+                void Install(int seed)
+                {
+                    TurnManager.World = new Entity();
+                    var roads = new EstablishedRoadPart();
+                    TurnManager.World.AddPart(roads);
+                    Assert.True(roads.Add(new EstablishedRoad("passing", seed, WalkPlan.PolicyVersion, leg, leg.Reverse().ToArray())));
+                }
+                Install(map.WorldSeed + 1);
+                Assert.IsNull(ConcernConversation.Accept(Who(gantry, "GantryRegistrar"), player, "gantry.manifest"));
+                ConcernWorld.OnZoneEntered(player, gantry, arriving: false);
+                var page = Who(gantry, "GantryManifestCopy");
+                Assert.AreEqual((x, y), gantry.GetEntityPosition(page));
+                Install(map.WorldSeed);
+                ConcernWorld.OnZoneEntered(player, gantry);
+                Assert.AreSame(page, gantry.GetReadOnlyEntities().Single(e => e.BlueprintName == "GantryManifestCopy"));
+                Assert.AreEqual((x, y), gantry.GetEntityPosition(page));
+            }
+            finally { TurnManager.World = prior; }
+        }
+
         [Test] public void BackingTheRegistrarAndSigningTheExchangeLeaveDifferentGantrys()
         {
             var gantry = Place(GantryZone, "GantryRegistrar", "Merchant"); var registrar = Who(gantry, "GantryRegistrar");
