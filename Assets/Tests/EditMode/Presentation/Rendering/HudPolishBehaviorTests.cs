@@ -175,6 +175,11 @@ namespace CavesOfOoo.Tests
             foreach (var pair in new[] { new[] { '—', '-' }, new[] { '–', '-' }, new[] { '…', '.' }, new[] { '“', '"' }, new[] { '”', '"' }, new[] { '‘', '\'' }, new[] { '’', '\'' } })
                 Assert.AreSame(HudPixelFont.GetTile(pair[1]), HudPixelFont.GetTile(pair[0]), "Supported punctuation " + pair[0]);
             Assert.AreSame(HudPixelFont.GetTile('x'), HudPixelFont.GetTile('×'), "A purchase of 8 panels must not read 8 ? panels.");
+            var dot = HudPixelFont.GetTile('·');
+            Assert.AreNotSame(HudPixelFont.GetTile('?'), dot, "The divider before walls and roof belongs to the room name.");
+            var bounds = dot.sprite.rect;
+            var ink = dot.sprite.texture.GetPixels((int)bounds.x, (int)bounds.y, (int)bounds.width, (int)bounds.height);
+            Assert.AreEqual(4, ink.Count(pixel => pixel.a > .5f));
             var rule = HudPixelFont.GetTile((char)0xCD);
             Assert.AreNotSame(HudPixelFont.GetTile('?'), rule);
             Assert.AreSame(rule, HudPixelFont.GetTile('═'));

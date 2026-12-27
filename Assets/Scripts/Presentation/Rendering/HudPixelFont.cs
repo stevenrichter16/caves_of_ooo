@@ -9,7 +9,7 @@ namespace CavesOfOoo.Rendering
     {
         const int CellWidth = 6, CellHeight = 10, Columns = 16;
         static Texture2D atlas, primitives;
-        static readonly char[] PrimitiveCharacters = { (char)0xDA, (char)0xBF, (char)0xC0, (char)0xD9, (char)0xC4, (char)0xB3, (char)0xC3, (char)0xB4, (char)0xC2, (char)0xC1, (char)0xDB, (char)0xCD };
+        static readonly char[] PrimitiveCharacters = { (char)0xDA, (char)0xBF, (char)0xC0, (char)0xD9, (char)0xC4, (char)0xB3, (char)0xC3, (char)0xB4, (char)0xC2, (char)0xC1, (char)0xDB, (char)0xCD, '·' };
         static Tile[] tiles;
         static readonly Dictionary<char, string> Rows = new Dictionary<char, string>
         {
@@ -180,6 +180,7 @@ namespace CavesOfOoo.Rendering
 
         static bool PrimitivePixel(char c, int x, int y)
         {
+            if (c == '·') return (x == 3 || x == 4) && (y == 7 || y == 8);
             if (c == (char)0xDB) return true;
             if (c == (char)0xCD) return y == 6 || y == 10;
             bool left = c == (char)0xC4 || c == (char)0xBF || c == (char)0xD9 || c == (char)0xB4 || c == (char)0xC2 || c == (char)0xC1;
