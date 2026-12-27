@@ -6,6 +6,9 @@ namespace CavesOfOoo.Core.Inventory.Commands
     {
         private readonly Entity _item;
         private readonly Cell _worldToolCell;
+        // An optional, invocation-local channel for a short reply from an action.
+        // The part that owns the transaction supplies its actual committed outcome.
+        internal System.Action<string> OnConfirmation { get; set; }
         private readonly string _actionCommand;
         private readonly CarriedConsumableUse _storedConsumable;
 
@@ -142,6 +145,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
                 actionEvent.SetParameter("Command", _actionCommand);
                 if (_worldToolCell != null) actionEvent.SetParameter("WorldToolCell", (object)_worldToolCell);
                 if (_storedRead != null) actionEvent.SetParameter("StoredRead", (object)_storedRead);
+                if (OnConfirmation != null) actionEvent.SetParameter("OnConfirmation", (object)OnConfirmation);
                 // Native Parts may join this command's receipt rather than commit
                 // a nested transaction before AfterInventoryAction has succeeded.
                 actionEvent.SetParameter("InventoryTransaction", (object)transaction);

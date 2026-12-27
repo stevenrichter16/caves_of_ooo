@@ -79,10 +79,14 @@ namespace CavesOfOoo.Core
                 ||RegionalSituations.CarriedCargo(actor,definition,expectedInstance)!=null;
         }
 
-        public bool TryAct(Entity actor,Zone zone,string action)
+        public bool TryAct(Entity actor,Zone zone,string action) => TryAct(actor, zone, action, null);
+
+        internal bool TryAct(Entity actor, Zone zone, string action, Action<string> confirm)
         {
-            if(!CanAct(actor,zone,action))return Reject(actor,action,"unavailable");
-            return InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(ParentEntity,"RegionalRequest:"+action),actor,zone).Success;
+            if (!CanAct(actor, zone, action)) return Reject(actor, action, "unavailable");
+            var command = new PerformInventoryActionCommand(ParentEntity, "RegionalRequest:" + action)
+                { OnConfirmation = confirm };
+            return InventorySystem.ExecuteCommand(command, actor, zone).Success;
         }
         public override bool HandleEvent(GameEvent e)
         {
@@ -112,6 +116,7 @@ namespace CavesOfOoo.Core
             if(transaction==null||!CanAct(actor,zone,action)||!transaction.TryClaim(ParentEntity,actor,command))
             {Reject(actor,action,"unavailable-or-busy");return true;}
             var manager=WorldLocationContext.For(zone);
+            var confirm = e.GetParameter<Action<string>>("OnConfirmation");
             bool oldAccepted=Accepted,oldCompleted=Completed;
             bool hadNote=actor.Properties.TryGetValue(noteKey,out string oldNote);
             bool hadCompletion=actor.IntProperties.TryGetValue(completionKey,out int oldCompletion);
@@ -143,7 +148,8 @@ namespace CavesOfOoo.Core
                 {Reject(actor,action,"source-unavailable");return true;}
                 Accepted=true;
                 string note=RecordNote(actor,manager,"accepted");
-                transaction.AfterCommit(()=>MessageLog.Add(note+" Recorded in [Q], [Tab] Field Notes."));
+                string summary = confirm == null ? note : definition.Title + " [accepted].";
+                transaction.AfterCommit(()=>MessageLog.Add(summary+" Recorded in [Q], [Tab] Field Notes."));
             }
             else if(action=="release")
             {
@@ -153,7 +159,7 @@ namespace CavesOfOoo.Core
             }
             else if(action=="deliver")
             {
-                if(!Deliver(actor,zone,manager,transaction))return true;
+                if(!Deliver(actor,zone,manager,transaction,confirm))return true;
             }
             else return true;
             e.Handled=true;
@@ -274,7 +280,7 @@ namespace CavesOfOoo.Core
             return definition.ItemCount - remaining;
         }
 
-        private bool Deliver(Entity actor,Zone zone,OverworldZoneManager manager,InventoryTransaction tx)
+        private bool Deliver(Entity actor,Zone zone,OverworldZoneManager manager,InventoryTransaction tx,Action<string> confirm)
         {
             var inventory=actor.GetPart<InventoryPart>();var stock=ParentEntity.GetPart<InventoryPart>();
             if(inventory==null||stock==null)return Reject(actor,"deliver","missing-inventory");
@@ -332,7 +338,8 @@ namespace CavesOfOoo.Core
                     throw new InvalidOperationException("The recipient cannot carry this delivery.");
             }
             var rewardReceipt=InventoryTransferSnapshot.Capture(inventory,reward);tx.Do(null,rewardReceipt.Restore);
-            if(!rewardReceipt.Apply(()=>inventory.AddObject(reward)))
+            bool setDown = !rewardReceipt.Apply(()=>inventory.AddObject(reward));
+            if(setDown)
             {
                 rewardReceipt.Restore();var at=zone.GetEntityCell(actor);
                 tx.Do(null,()=>{if(zone.GetEntityCell(reward)!=null)zone.RemoveEntity(reward);});
@@ -346,14 +353,27 @@ namespace CavesOfOoo.Core
             Accepted=false;Completed=true;actor.IntProperties[completionKey]=1;
             // Existing transaction undo restores this same note key. Publish
             // the historical result before callbacks, alongside completion.
+            int paid = definition.RewardDrams + preservation;
+            bool? preserved = cargo != null && cargo.GetIntProperty(RegionalSituations.HabitatBonus) == 3
+                ? (bool?)(preservation > 0) : null;
             RegionalSituationNotes.RecordCompletion(actor,definition,expectedInstance,ParentEntity,manager.Factory,
-                definition.RewardDrams+preservation,
-                cargo!=null&&cargo.GetIntProperty(RegionalSituations.HabitatBonus)==3?(bool?)(preservation>0):null);
-            tx.DeferCurrencyCredit(actor,definition.RewardDrams+preservation);
+                paid, preserved, setDown);
+            tx.DeferCurrencyCredit(actor,paid);
             var cell=zone.GetEntityCell(ParentEntity);if(cell!=null)ZoneRenderHooks.MarkCellDirty(cell.X,cell.Y,"RegionalRequestCompleted");
-            string deliveryMessage="Delivered: "+definition.Title+". The goods join the recipient's trade stock."
-                +(preservation>0?" Both marked banks stayed intact. You earned three extra drams.":"");
-            tx.AfterCommit(()=>MessageLog.Add(deliveryMessage));
+            string item = RegionalSituationNotes.ItemName(manager.Factory, definition.RewardBlueprint);
+            string payment = $"{paid} drams and one {item}.";
+            string drop = setDown ? " I left it at your feet." : "";
+            string banks = preserved == true ? " That includes three extra drams for protecting both banks."
+                : preserved == false ? " Base rate only. The banks were disturbed." : "";
+            string deliveryMessage = $"Delivered: {definition.Title}. The goods joined their trade stock. Paid: {payment}"
+                + (setDown ? " The item is at your feet." : "") + banks;
+            tx.AfterCommit(() => MessageLog.Add(deliveryMessage));
+            if (confirm != null)
+            {
+                string goods = RegionalSituationNotes.ItemName(manager.Factory, definition.ItemBlueprint);
+                string reply = $"I've added {definition.ItemCount} × {goods} to our trade stock.\nHere's your pay — {payment}{drop}{banks}";
+                tx.AfterCommit(() => confirm(reply));
+            }
             return true;
         }
         // This is an interaction-time snapshot, never a cue/frame-loop query.

@@ -411,6 +411,10 @@ namespace CavesOfOoo.Tests
             Assert.Less(Choice("Deliver"), 0);
             Say("Accept");
             Assert.True(b.request.Accepted);
+            string accepted = MessageLog.GetRecent(1).Single();
+            StringAssert.Contains("Field Notes", accepted);
+            Assert.Less(accepted.Length, 110, "Keep the detailed instructions in Field Notes.");
+            StringAssert.Contains("Bring ", RegionalSituationNotes.Read(player).Single());
             Assert.AreEqual(3, Units(player, "Emberwheat"));
             Assert.AreEqual(0, Choice("Back"));
             Assert.True(b.request.CanAct(player, b.zone, "deliver"));
@@ -422,12 +426,35 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(tonics + 1, Units(player, "HealingTonic"));
             StringAssert.Contains("6 drams", ConversationManager.CurrentText);
             StringAssert.Contains("trade stock", ConversationManager.CurrentText);
+            StringAssert.Contains("healing tonic", ConversationManager.CurrentText);
+            Assert.Less(ConversationManager.CurrentText.Length, 140);
+            StringAssert.DoesNotContain("at your feet", ConversationManager.CurrentText);
+            StringAssert.Contains("cannot pay again", RegionalSituationNotes.Read(player).Single());
             StringAssert.Contains("completed", RegionalSituationNotes.Read(player).Single());
             Say("Back");
             Assert.Less(Choice(RegionalSituations.Find(id).Title), 0);
             Assert.GreaterOrEqual(Choice("trade."), 0);
             Assert.False(b.request.TryAct(player, b.zone, "deliver"));
             Assert.AreEqual(money + 6, TradeSystem.GetDrams(player));
+        }
+
+        [Test] public void IfPaymentWillNotFitTellThePlayerWhereItLanded()
+        {
+            const string id = "gantry-grain";
+            var b = Bind(id);
+            StandBy(b.zone, b.recipient);
+            Carry("Emberwheat", 2);
+            Ask(b.recipient, id);
+            Say("Accept");
+            int before = Units(player, "HealingTonic");
+            player.GetPart<InventoryPart>().MaxWeight = 0;
+            Say("Deliver");
+            Assert.True(b.request.Completed);
+            Assert.AreEqual(before, Units(player, "HealingTonic"));
+            Assert.True(b.zone.GetEntityCell(player).Objects.Any(e => e.BlueprintName == "HealingTonic"));
+            StringAssert.Contains("at your feet", ConversationManager.CurrentText);
+            StringAssert.Contains("at your feet", MessageLog.GetRecent(1).Single());
+            StringAssert.Contains("at your feet", RegionalSituationNotes.Read(player).Single());
         }
 
         [Test] public void TalkAndDirectActionsShareOneCommitmentAndRespectMissingGoods()
@@ -480,6 +507,9 @@ namespace CavesOfOoo.Tests
             int paid = TradeSystem.GetDrams(player) - cash;
             Assert.GreaterOrEqual(paid, d.RewardDrams);
             StringAssert.Contains(paid + " drams", ConversationManager.CurrentText);
+            StringAssert.Contains(RegionalSituationNotes.ItemName(factory, d.ItemBlueprint), ConversationManager.CurrentText);
+            Assert.AreEqual(id == "sumphold-oil", ConversationManager.CurrentText.Contains("banks"));
+            Assert.Less(ConversationManager.CurrentText.Length, 195);
         }
 
         [Test] public void TheSharedMerchantGreetingDoesNotLeakWorkToBystandersOrLostParcels()
@@ -535,6 +565,8 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(tonics, Units(player, "HealingTonic"));
             Assert.AreEqual(record, RegionalSituationNotes.Read(player).Single());
             StringAssert.DoesNotContain("Paid", ConversationManager.CurrentText);
+            StringAssert.DoesNotContain("6 drams", ConversationManager.CurrentText);
+            StringAssert.DoesNotContain("trade stock", ConversationManager.CurrentText);
             Say("Back");
             Assert.GreaterOrEqual(Choice(RegionalSituations.Find(id).Title), 0);
         }

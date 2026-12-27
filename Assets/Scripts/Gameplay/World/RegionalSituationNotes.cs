@@ -23,7 +23,7 @@ namespace CavesOfOoo.Core
         // Historical receipt composed from the successful transaction's own
         // outcome. Reading it never rechecks shelves, habitats or living NPCs.
         internal static void RecordCompletion(Entity player, RegionalSituationDefinition definition,
-            string instance, Entity recipient, EntityFactory factory, int paidDrams, bool? habitatPreserved)
+            string instance, Entity recipient, EntityFactory factory, int paidDrams, bool? habitatPreserved, bool setDown)
         {
             string who=recipient?.GetDisplayName()??"the request's recipient";
             string result=definition.Title+" [completed]. "
@@ -32,6 +32,7 @@ namespace CavesOfOoo.Core
                 +ItemName(factory,definition.ItemBlueprint)+" to "+who+" in "+definition.RecipientName
                 +" ("+definition.RecipientX+","+definition.RecipientY+"). Paid: "+paidDrams
                 +" drams and one "+ItemName(factory,definition.RewardBlueprint)+".";
+            if(setDown) result+=" The item was set at your feet at delivery.";
             if(habitatPreserved.HasValue)
                 result+=habitatPreserved.Value
                     ?" Both marked banks were preserved at delivery. The payment includes three extra drams."

@@ -59,12 +59,13 @@ namespace CavesOfOoo.Core
 
             if (verb != null)
             {
-                if (!request.CanAct(actor, zone, verb) || !request.TryAct(actor, zone, verb))
+                string reply = null;
+                if (!request.TryAct(actor, zone, verb, text => reply = text))
                     return Reply("The exchange fell through. Check the request again.");
                 if (verb == "release")
                     return Reply("Released. No goods or payment changed hands.");
                 if (verb == "deliver")
-                    return Reply(actor.GetProperty(RegionalSituationNotes.NoteKey(instance), "Delivered. See your field notes."));
+                    return Reply(reply ?? "Delivered. See your field notes.");
             }
             string terms = request.TalkTerms(actor, zone, out string deliver);
             if (terms == null) return null;
@@ -73,7 +74,7 @@ namespace CavesOfOoo.Core
             {
                 if (deliver != null)
                     offer.Choices.Add(new RegionalWorkChoice(request, actor, deliver, "[Hand over]", "deliver"));
-                offer.Choices.Add(new RegionalWorkChoice(request, actor, "Release this request.", "[Cancel]", "release"));
+                offer.Choices.Add(new RegionalWorkChoice(request, actor, "Release this request.", "[Release]", "release"));
             }
             else if (request.CanAct(actor, zone, "accept"))
                 offer.Choices.Add(new RegionalWorkChoice(request, actor, "Accept this request.", "[Work]", "accept"));
