@@ -108,6 +108,10 @@ namespace CavesOfOoo.Skills
         /// </summary>
         protected virtual void OnCastResolved(int totalMarks, Zone zone) { }
 
+        // Count only visible outcomes for the cast line. Some rites report
+        // combinations instead of the number of individual marks.
+        protected virtual int VisibleTally(ResonanceSystem.Result result) => result.Removed.Count;
+
         /// <summary>Line the player sees. Return null to skip.</summary>
         protected abstract string CastMessage(
             Entity caster, List<Entity> targets, int marks);
@@ -180,7 +184,8 @@ namespace CavesOfOoo.Skills
             if (caster.HasTag("Player"))
                 CombatHistory.Add(CombatChange.Cost, "1 ink spent  (" + grimoire.Charges + " left)");
             var disclosed = new List<Entity>();
-            int shownMarks = 0;
+            int tally = 0;
+            List<(string Name, int Loss, List<string> Marks)> contacts = null;
 
             int marks = 0;
             int directDamage = 0;
@@ -199,8 +204,10 @@ namespace CavesOfOoo.Skills
                     CombatHistory.SpellTarget(caster, target);
                     disclosed.Add(target);
                 }
+                // Preserve the contact name before removal, knockback or death.
+                string contact = named && targets.Count > 1 ? CombatHistory.Name(target) : null;
                 var res = ResonanceSystem.Spend(target, Element, Slots, caster, zone, NeededStatus, named);
-                if (visible) shownMarks += res.Removed.Count;
+                if (visible) tally += VisibleTally(res);
                 if (named)
                     foreach (var status in res.Removed)
                         if (spent?.Contains(status) != true) (spent ??= new List<string>()).Add(status);
@@ -214,6 +221,7 @@ namespace CavesOfOoo.Skills
                         + "   " + BaseDamage + " -> " + amount + " before modifiers";
                     CombatHistory.Add(CombatChange.Payoff, change, CombatHistory.Name(target));
                 }
+                int hitLoss = 0;
                 if (amount > 0)
                 {
                     // The resonance school is not necessarily the damage type:
@@ -226,12 +234,14 @@ namespace CavesOfOoo.Skills
                         && zone.GetEntityCell(caster) != null && MessageLog.CanObserve(target)
                         ? CombatSystem.DamageLossText.ForSkill(caster, target, zone, "rite", "ally")
                         : default;
-                    int lossAmount = SpellDamageHelpers.ApplySpellDamageWithAttributes(
+                    hitLoss = SpellDamageHelpers.ApplySpellDamageWithAttributes(
                         target, amount, Element, caster, zone, DamageAttributes, loss, out var took);
-                    // One body can be spoken for in the rite's own line. A crowd is not summed up.
-                    if (visible) directDamage += lossAmount;
+                    if (visible) directDamage += hitLoss;
                     if (targets.Count == 1 && visible) felt = took; else if (visible) took.Tell(null);
                 }
+
+                if (contact != null)
+                    (contacts ??= new List<(string, int, List<string>)>()).Add((contact, hitLoss, res.Removed));
 
                 OnTargetResolved(target, res, zone);
 
@@ -257,16 +267,28 @@ namespace CavesOfOoo.Skills
 
             string msg = !CombatHistory.Seen(caster) ? null
                 : disclosed.Count == 0 ? caster.GetDisplayName() + " casts " + DisplayName + "."
-                : CastMessage(caster, disclosed, shownMarks);
+                : CastMessage(caster, disclosed, tally);
+            // A short breakdown shows which body actually contributed a mark.
+            // Keep the single-target wording and bound the length for crowds.
+            bool breakdown = spent != null && contacts?.Count is 2 or 3;
             if (!string.IsNullOrEmpty(msg))
             {
                 // Report the resolved blow separately from marks and delayed effects.
                 if (directDamage > 0 && caster.HasTag("Player"))
-                    msg += " " + directDamage + " damage.";
+                    msg += (disclosed.Count > 1 ? " Total " : " ") + directDamage + " damage.";
                 felt.Tell(msg);
             }
             else felt.Tell(null);
-            if (spent != null)
+            if (breakdown)
+            {
+                foreach (var row in contacts)
+                {
+                    string loss = row.Loss > 0 ? " -" + row.Loss + " HP" : " lost no HP";
+                    string marksUsed = row.Marks.Count == 0 ? "" : ", " + string.Join(" + ", row.Marks) + " spent";
+                    MessageLog.Add(row.Name + loss + marksUsed + ".");
+                }
+            }
+            else if (spent != null)
                 MessageLog.Add("Spent: " + string.Join(", ", spent).ToLowerInvariant() + ".");
 
             ctx.BlocksTurnAdvance = true;

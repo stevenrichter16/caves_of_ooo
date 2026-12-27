@@ -32,7 +32,7 @@ namespace CavesOfOoo.Skills
         {
             return caster.GetDisplayName() + " speaks the sundering word over " + targets.Count
                 + " target" + (targets.Count == 1 ? "" : "s")
-                + (marks > 0 ? " — " + marks + " unmade!" : ", and nothing answers.");
+                + (marks > 0 ? " — " + marks + (marks == 1 ? " mark" : " marks") + " unmade!" : ", and nothing answers.");
         }
     }
 }

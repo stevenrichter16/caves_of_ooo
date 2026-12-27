@@ -204,6 +204,85 @@ namespace CavesOfOoo.Tests
             Assert.That(Log(), Does.Not.Contain("Spent:"));
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void MixedConeNamesOnlyTheBodyThatActuallyPaidEachMark(bool bothWet)
+        {
+            var caster = Caster<Rites_ShatteredRime>(out _);
+            var one = Body("near", 6, 5, 3);
+            var two = Body("far", 7, 5);
+            one.GetPart<RenderPart>().DisplayName = two.GetPart<RenderPart>().DisplayName = "snake";
+            one.ApplyEffect(new WetEffect(0.8f), caster, zone);
+            if (bothWet) two.ApplyEffect(new WetEffect(0.8f), caster, zone);
+            var hidden = Body("hidden serpent", 8, 5);
+            hidden.ApplyEffect(new WetEffect(0.8f), caster, zone);
+            zone.GetCell(8, 5).IsVisible = false;
+            MessageLog.Clear();
+
+            Assert.True(Cast(caster, "CommandShatteredRime"));
+            int loss = 200 - two.GetStatValue("Hitpoints");
+            Assert.AreEqual(bothWet ? 12 : 6, loss);
+            StringAssert.Contains("Total " + (3 + loss) + " damage.", Log());
+            StringAssert.Contains("snake (6,5) -3 HP, Wet spent.", Log());
+            StringAssert.Contains("snake (7,5) -" + loss + " HP" + (bothWet ? ", Wet spent." : "."), Log());
+            StringAssert.DoesNotContain("hidden serpent", Log());
+            StringAssert.DoesNotContain("(8,5)", Log());
+            StringAssert.DoesNotContain("Spent:", Log());
+            var entry = CombatHistory.At(0);
+            var summary = CombatLogView.Summary(entry, 6, 26);
+            Assert.True(summary.Any(line => line.Text.Contains("(6,5)") && line.Text.Contains("Wet spent")));
+            Assert.AreEqual(bothWet, summary.Any(line => line.Text.Contains("(7,5)") && line.Text.Contains("Wet spent")));
+            Assert.True(summary.All(line => line.Text.Length <= 26 && !line.Text.Contains("(8,5)")));
+            Assert.True(CombatLogView.Summary(entry, 3, 26).Any(line => line.Text.Contains("died")));
+        }
+
+        [TestCase(3)]
+        [TestCase(4)]
+        public void AVisibleCrowdHasABoundedReportAndKeepsIndividualHistory(int count)
+        {
+            var caster = Caster<Rites_SunderingWord>(out _);
+            for (int i = 0; i < count; i++)
+                Body("target" + i, i < 2 ? 4 : 6, i % 2 == 0 ? 4 : 6).ApplyEffect(new WetEffect(0.8f), caster, zone);
+            MessageLog.Clear();
+            Assert.True(Cast(caster, "CommandSunderingWord"));
+            StringAssert.Contains("Total ", Log());
+            Assert.AreEqual(count == 3 ? 3 : 0, MessageLog.GetMessages().Count(m => m.Contains(", Wet spent.")));
+            Assert.AreEqual(count == 4, Log().Contains("Spent: wet."));
+            var facts = CombatHistory.At(0).Facts;
+            Assert.AreEqual(count, facts.Where(f => f.Kind == CombatChange.Spent).Select(f => f.Subject).Distinct().Count());
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SteamReportsOnlyPairsSeenInThisCast(bool seen)
+        {
+            var caster = Caster<Rites_RenderedSteam>(out _);
+            Body("near", 6, 5);
+            var far = Body("serpent", 7, 5);
+            far.ApplyEffect(new WetEffect(1f), caster, zone);
+            far.ApplyEffect(new BurningEffect(1f, null, new System.Random(0)), caster, zone);
+            zone.GetCell(7, 5).IsVisible = seen;
+            MessageLog.Clear();
+
+            Assert.True(Cast(caster, "CommandRenderedSteam"));
+            Assert.True(far.HasEffect<ConfusedEffect>(), "The effect itself is unchanged.");
+            Assert.AreEqual(seen, Log().Contains("to scalding steam"));
+            if (!seen) StringAssert.DoesNotContain("serpent", Log());
+        }
+
+        [Test]
+        public void SunderingWordCountsMarksSeparatelyFromBodies()
+        {
+            var caster = Caster<Rites_SunderingWord>(out _);
+            var target = Body("near", 6, 5);
+            target.ApplyEffect(new WetEffect(0.8f), caster, zone);
+            target.ApplyEffect(new FrozenEffect(0.6f), caster, zone);
+            MessageLog.Clear();
+            Assert.True(Cast(caster, "CommandSunderingWord"));
+            StringAssert.Contains("1 target", Log());
+            StringAssert.Contains("2 marks", Log());
+        }
+
         [Test]
         public void MixedConeCannotExposeAnUnseenVictimOrItsAmplification()
         {

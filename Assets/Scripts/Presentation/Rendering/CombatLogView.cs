@@ -472,6 +472,7 @@ namespace CavesOfOoo.Rendering
             }
 
             if (view.Spell.Length > 0) Include(SpellName(entry, true), SpellInk, -1);
+            bool multiCast = view.Spell.Length > 0 && view.Title.EndsWith(Arrow + "multiple targets", StringComparison.Ordinal);
             bool spentShown = false, damageShown = false;
             int joinedDeath = -1;
             string lastMethod = null;
@@ -546,6 +547,11 @@ namespace CavesOfOoo.Rendering
                         if (i == joinedDeath) continue;
                         text = Outcome(f.Subject, "died", width); rank = 0; break;
                     case CombatChange.Spent:
+                        if (multiCast)
+                        {
+                            text = Outcome(f.Subject, f.Text + " spent", width);
+                            rank = 2; break;
+                        }
                         if (spentShown) continue;
                         spentShown = true; text = string.Join(" + ", spent) + " spent"; rank = 2; break;
                     case CombatChange.Miss:
@@ -619,6 +625,7 @@ namespace CavesOfOoo.Rendering
                     case CombatChange.Payoff:
                         int at = text.IndexOf("   ", StringComparison.Ordinal);
                         if (at > 0) text = text.Substring(0, at);
+                        if (multiCast) text = Outcome(f.Subject, text, width);
                         rank = 3; break;
                     case CombatChange.Cost:
                         if (losses > 0 || view.Spell.Length > 0) continue;

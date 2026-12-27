@@ -24,9 +24,7 @@ namespace CavesOfOoo.Skills
         public override int BaseDamage => 5;
         public override string[] DamageAttributes => new[] { "Fire", "Heat" };
 
-        /// <summary>Detonations this cast — read by CastMessage.
-        /// Per-cast scratch state; single-threaded dispatch.</summary>
-        private int _detonations;
+        protected override int VisibleTally(ResonanceSystem.Result result) => IsPair(result) ? 1 : 0;
 
         private static bool IsPair(ResonanceSystem.Result res)
             => res.Consumed.Contains("Wet") && res.Consumed.Contains("Burning");
@@ -34,7 +32,6 @@ namespace CavesOfOoo.Skills
         protected override int ComputeDamage(ResonanceSystem.Result res)
         {
             bool pair = IsPair(res);
-            if (pair) _detonations++;
             float mult = res.Multiplier + (pair ? PAIR_BONUS : 0f);
             return (int)Math.Round(BaseDamage * mult);
         }
@@ -46,14 +43,12 @@ namespace CavesOfOoo.Skills
                 target.ApplyEffect(new ConfusedEffect(CONFUSE_TURNS), ParentEntity, zone);
         }
 
-        protected override string CastMessage(Entity caster, List<Entity> targets, int marks)
+        protected override string CastMessage(Entity caster, List<Entity> targets, int detonations)
         {
-            int detonations = _detonations;
-            _detonations = 0;
             return detonations > 0
                 ? caster.GetDisplayName() + "'s rite renders " + detonations
                   + " body" + (detonations == 1 ? "" : "ies") + " to scalding steam!"
-                : caster.GetDisplayName() + "'s rite hisses — nothing was both soaked and burning.";
+                : caster.GetDisplayName() + "'s rite hisses — no visible target was both soaked and burning.";
         }
     }
 }
