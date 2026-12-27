@@ -34,11 +34,40 @@ namespace CavesOfOoo.Rendering
             if(Input.GetMouseButtonDown(0)){if(TryUpdateThrowCursorFromMouse(false))ConfirmVaultTarget();return;}
             TryUpdateThrowCursorFromMouse(true);
         }
+        // Explain only the visible preview. Execution checks the physical
+        // landing again and can still fail for an undisclosed reason.
+        bool PreviewVault(out Cell landing, out Entity target, out string reason)
+            => VaultTargeting.TryPreview(PlayerEntity, CurrentZone, _worldCursorState.X, _worldCursorState.Y,
+                out landing, out target, out reason);
+
+        static string VaultObstacle(string reason) => reason switch
+        {
+            "unseen" => "Vault  ·  Landing out of sight",
+            "no_surface" => "Vault  ·  No visible landing on this level",
+            "sealed_barrier" => "Vault  ·  A seal bars the way",
+            "landing_blocked" => "Vault  ·  Landing blocked",
+            "out_of_range" => "Vault  ·  Choose a tile 1 or 2 cells away",
+            _ => "Vault  ·  No clear landing"
+        };
+
+        WorldGuide VaultGuide(bool pad)
+        {
+            if (PlayerEntity != _vaultCursorActor || CurrentZone != _vaultCursorZone)
+                return WorldGuide.Hidden;
+            if (!PreviewVault(out var landing, out var target, out var reason))
+                return new WorldGuide(VaultObstacle(reason),
+                    pad ? "Left stick  Aim   ·   B  Cancel" : "Move cursor   ·   Esc  Cancel");
+            string action = target == null ? "Vault  ·  Land here"
+                : landing == CurrentZone.GetEntityCell(PlayerEntity) ? "Vault  ·  Strike from here"
+                : "Vault  ·  Land on gold, strike red";
+            return new WorldGuide(action, null);
+        }
+
         void ConfirmVaultTarget()
         {
             if(PlayerEntity!=_vaultCursorActor||CurrentZone!=_vaultCursorZone||_pendingAbility?.IsUsable!=true)
             {ExitVaultTargeting();return;}
-            var selected=CurrentZone.GetCell(_worldCursorState.X,_worldCursorState.Y);
+            var selected = _worldCursorState.FocusCell(PlayerEntity);
             var source = CurrentZone.GetEntityCell(PlayerEntity);
             if (source == null || source.X != _worldCursorState.AnchorX || source.Y != _worldCursorState.AnchorY)
             {
@@ -49,7 +78,9 @@ namespace CavesOfOoo.Rendering
             _vaultChoice = VaultIntent.Choose(PlayerEntity, CurrentZone, _pendingAbility, selected);
             if (_vaultChoice == null)
             {
-                MessageLog.Add("No clear Vault landing there. Choose another visible tile within 2 cells.");
+                MessageLog.Add(PreviewVault(out _, out _, out var reason)
+                    ? "No clear Vault landing there. Choose another tile."
+                    : VaultObstacle(reason) + ".");
                 return;
             }
             if (_vaultChoice.NeedsConfirmation)

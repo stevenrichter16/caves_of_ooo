@@ -10,7 +10,11 @@ namespace CavesOfOoo.Skills
             => Plan(actor, zone, x, y, false, out landing, out target, out reason);
 
         public static bool TryPreview(Entity actor, Zone zone, int x, int y, out Cell landing, out Entity target)
-            => Plan(actor, zone, x, y, true, out landing, out target, out _);
+            => TryPreview(actor, zone, x, y, out landing, out target, out _);
+
+        internal static bool TryPreview(Entity actor, Zone zone, int x, int y,
+            out Cell landing, out Entity target, out string reason)
+            => Plan(actor, zone, x, y, true, out landing, out target, out reason);
 
         static bool Plan(Entity actor, Zone zone, int x, int y, bool observedOnly,
             out Cell landing, out Entity target, out string reason)
@@ -28,8 +32,19 @@ namespace CavesOfOoo.Skills
                 reason = "out_of_range";
                 return false;
             }
-            var selected = zone.GetCell(x, y);
-            if (observedOnly && (!selected.IsVisible || !selected.Explored)) return false;
+            // TryMoveTo keeps the actor on the same level. Traffic under
+            // a bridge must not become a target on its deck.
+            var selected = zone.GetCell(x, y, source.Level);
+            if (selected == null)
+            {
+                reason = "no_surface";
+                return false;
+            }
+            if (observedOnly && (!selected.IsVisible || !selected.Explored))
+            {
+                reason = "unseen";
+                return false;
+            }
             foreach (var e in selected.Occupants)
             {
                 if (!AbilityTargeting.IsCreatureTarget(e, actor) || (observedOnly && !selected.ShowsOccupant(e))
@@ -55,7 +70,7 @@ namespace CavesOfOoo.Skills
                 reason = "landing_blocked";
                 return false;
             }
-            landing = zone.GetCell(lx, ly);
+            landing = zone.GetCell(lx, ly, source.Level);
             reason = null;
             return true;
         }
@@ -91,6 +106,7 @@ namespace CavesOfOoo.Skills
         internal static VaultIntent Choose(Entity actor, Zone zone, ActivatedAbility ability, Cell selected)
         {
             if (selected == null || !selected.IsVisible || !selected.Explored || !SkillCombatHelpers.IsPlacedSkillOwner(actor, zone)
+                || zone.GetCell(selected.X, selected.Y, zone.LevelOf(actor)) != selected
                 || !VaultTargeting.TryPlan(actor, zone, selected.X, selected.Y, out var landing, out var target, out _)
                 || (target != null && !WorldResourceActions.DisclosedGroundOccupant(target, zone, selected))) return null;
             return new VaultIntent(actor, zone, ability, selected, landing, target);

@@ -172,6 +172,94 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(kind=="new origin"?(10,11):(10,10),zone.GetEntityPosition(actor));
         }
 
+        [Test]
+        public void VaultGuideExplainsTheViewBeforeConfirmationAndUpdatesWithoutATurn()
+        {
+            input.WorldActionMenuUI = go.AddComponent<WorldActionMenuUI>();
+            Call("TryActivateAbility", 0);
+            int tick = turns.TickCount;
+            string Guide() => input.QueryWorldGuide(zone, actor).Summary ?? "";
+            Assert.That(Guide(), Does.Contain("2 cells"));
+            Cursor.SetPosition(12, 10);
+            var chosen = zone.GetCell(12, 10);
+            chosen.IsVisible = false;
+            Assert.That(Guide(), Does.Contain("out of sight"));
+            Call("ConfirmVaultTarget");
+            Assert.That(MessageLog.GetRecent(1)[0], Does.Contain("out of sight"));
+            Assert.True(Cursor.Active);
+            chosen.IsVisible = true;
+            Assert.That(Guide(), Does.Contain("Land here"));
+            var wall = new Entity();
+            wall.SetTag("Solid");
+            wall.AddPart(new RenderPart { Visible = false });
+            Assert.True(zone.AddEntity(wall, 12, 10));
+            Assert.That(Guide(), Does.Contain("Land here"));
+            Call("ConfirmVaultTarget");
+            Assert.That(MessageLog.GetRecent(1)[0], Does.Not.Contain("wall"));
+            Assert.True(Cursor.Active);
+            wall.GetPart<RenderPart>().Visible = true;
+            Assert.That(Guide(), Does.Contain("blocked"));
+            Call("ConfirmVaultTarget");
+            Assert.That(MessageLog.GetRecent(1)[0], Does.Contain("blocked"));
+            Assert.AreEqual((10, 10), zone.GetEntityPosition(actor));
+            Assert.AreEqual(tick, turns.TickCount);
+            Assert.Zero(ability.CooldownRemaining);
+        }
+
+        [Test]
+        public void VaultGuideDistinguishesAStrikeFromAnEmptyLanding()
+        {
+            input.WorldActionMenuUI = go.AddComponent<WorldActionMenuUI>();
+            var npc = AbilityClarityTestSupport.Actor();
+            npc.ID = "vault-guide-target";
+            npc.Tags.Remove("Player");
+            Assert.True(zone.AddEntity(npc, 12, 10));
+            Call("TryActivateAbility", 0);
+            Cursor.SetPosition(12, 10);
+            Assert.That(input.QueryWorldGuide(zone, actor).Summary, Does.Contain("strike"));
+            var wall = new Entity();
+            wall.SetTag("Solid");
+            wall.AddPart(new RenderPart { Visible = true });
+            Assert.True(zone.AddEntity(wall, 11, 10));
+            Assert.That(input.QueryWorldGuide(zone, actor).Summary, Does.Contain("blocked"));
+            Assert.True(zone.RemoveEntity(npc));
+            Assert.That(input.QueryWorldGuide(zone, actor).Summary, Does.Contain("Land here"));
+            Assert.Zero(ability.CooldownRemaining);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void VaultOnABridgeUsesTheSameDeckForPreviewConfirmationAndLanding(bool actorBelow)
+        {
+            var bridge = new UpperLevelLayout();
+            for (int x = 10; x <= 12; x++)
+                Assert.True(bridge.TryAddSurface(x, 10, UpperSupport.Span));
+            Assert.True(zone.RemoveEntity(actor));
+            Assert.True(zone.TryInstallUpperLevel(bridge));
+            Assert.True(zone.AddEntity(actor, 10, 10, WalkLevel.Upper));
+            var upper = zone.GetCell(12, 10, WalkLevel.Upper);
+            upper.IsVisible = upper.Explored = true;
+            var lower = zone.GetCell(12, 10);
+            lower.IsVisible = actorBelow;
+            if (actorBelow)
+            {
+                var npc = AbilityClarityTestSupport.Actor();
+                npc.ID = "below-span";
+                npc.Tags.Remove("Player");
+                Assert.True(zone.AddEntity(npc, 12, 10, WalkLevel.Ground));
+            }
+            Call("TryActivateAbility", 0);
+            Cursor.SetPosition(12, 10);
+            Assert.True(VaultTargeting.TryPreview(actor, zone, 12, 10, out var landing, out var victim));
+            Assert.AreSame(upper, Cursor.FocusCell(actor));
+            Assert.AreSame(upper, landing);
+            Assert.IsNull(victim);
+            Call("ConfirmVaultTarget");
+            Assert.AreSame(upper, zone.GetEntityCell(actor));
+            Assert.True(actor.HasEffect<VaultPoiseEffect>());
+            Assert.Greater(ability.CooldownRemaining, 0);
+        }
+
         [Test] public void UnseenTargetCannotRevealOrAttack()
         {Call("TryActivateAbility",0);Cursor.SetPosition(12,10);zone.GetCell(12,10).IsVisible=false;Call("ConfirmVaultTarget");Assert.True(Cursor.Active);Assert.AreEqual((10,10),zone.GetEntityPosition(actor));Assert.Zero(ability.CooldownRemaining);}
     }

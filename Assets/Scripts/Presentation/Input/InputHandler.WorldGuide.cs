@@ -106,6 +106,8 @@ namespace CavesOfOoo.Rendering
                             : "Up / Down  Choose   ·   Enter or listed key  Select",
                         back);
                 case InputState.AwaitingDirection:
+                    if (IsVaultTargeting)
+                        return VaultGuide(pad);
                     if (IsLobTargeting)
                         return new WorldGuide("Drench Lob  ·  Gold impact  ·  Cyan spray", pad
                             ? "Aim · A Cast · Y Quick · B Cancel"
@@ -119,7 +121,7 @@ namespace CavesOfOoo.Rendering
                     if (IsMoveTargeting || IsPanelTargeting || IsPourTargeting || IsHoeTargeting)
                         return new WorldGuide(null, pad ? "Sticks  Aim   ·   A / RT  Confirm   ·   B  Stop"
                             : "Arrows  Aim   ·   Enter  Confirm   ·   Esc  Stop");
-                    return default; // Ability and vault aiming already have dedicated labels.
+                    return default; // Other abilities already have dedicated labels.
                 case InputState.AwaitingRitePreviewDirection:
                     return new WorldGuide("Preview", pad ? "LS  Aim   ·   A / RT  Preview   ·   B  Cancel"
                         : "Choose a direction to preview   ·   Esc  Cancel");

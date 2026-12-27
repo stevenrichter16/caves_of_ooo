@@ -56,7 +56,7 @@ namespace CavesOfOoo.Skills
                 MessageLog.Add(actor.GetDisplayName() + "'s vault would land off the map.");
                 return false;
             }
-            var landCell = ctx.Zone.GetCell(landX, landY);
+            var landCell = ctx.Zone.GetCell(landX, landY, ctx.Zone.LevelOf(actor));
             bool crossesArchive = false;
             foreach (var cell in ctx.Zone.GetOccupiedCells(actor, actorPos.x + dx, actorPos.y + dy))
                 if (cell?.HasClosedArchiveBarrier() == true) { crossesArchive = true; break; }
@@ -96,7 +96,7 @@ namespace CavesOfOoo.Skills
                 EmitSkillRejectedDiag(ctx, "landing_blocked");
                 return false;
             }
-            if (CanFollowThrough(actor, ctx.Zone, ctx.Zone.GetCell(landX, landY), false))
+            if (CanFollowThrough(actor, ctx.Zone, landCell, false))
             {
                 actor.ApplyEffect(new VaultPoiseEffect(), actor, ctx.Zone);
                 MessageLog.Add(actor.GetDisplayName() + " vaults forward and finds an attacking opening!");
@@ -122,7 +122,7 @@ namespace CavesOfOoo.Skills
             var actor = ctx.Attacker;
             var zone = ctx.Zone;
             var selected = ctx.TargetCell;
-            if (!ReferenceEquals(zone.GetCell(selected.X, selected.Y), selected)
+            if (!ReferenceEquals(zone.GetCell(selected.X, selected.Y, zone.LevelOf(actor)), selected)
                 || !VaultTargeting.TryPlan(actor, zone, selected.X, selected.Y, out var landing, out var target, out _)
                 || (target != null && actor.HasTag("Player") && !WorldResourceActions.DisclosedGroundOccupant(target, zone, selected)))
             {
