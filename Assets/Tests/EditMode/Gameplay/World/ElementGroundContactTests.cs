@@ -80,6 +80,42 @@ namespace CavesOfOoo.Tests
             Assert.False(f.Zone.TileState.HasCoating(7, 5, "oil"));
             Assert.AreEqual(8, Lost(other));
         }
+        [TestCase("visible")]
+        [TestCase("hidden")]
+        [TestCase("unexplored")]
+        [TestCase("out of view")]
+        [TestCase("two blockers")]
+        [TestCase("hidden gate")]
+        public void AStoppedBoltNamesOnlyOneClearlyVisibleObstacle(string view)
+        {
+            using var content = new HaulingContentScope();
+            var f = new SpellCastFixture();
+            var light = content.Factory.CreateEntity("WatchLantern");
+            light.GetPart<RenderPart>().Visible = view != "hidden";
+            Assert.True(f.Zone.AddEntity(light, 7, 5));
+            var at = f.Zone.GetCell(7, 5);
+            at.IsVisible = view != "out of view";
+            at.Explored = view != "unexplored";
+            if (view is "two blockers" or "hidden gate")
+            {
+                var gate = new Entity();
+                gate.SetTag("Solid");
+                gate.AddPart(new RenderPart { Visible = view == "two blockers", DisplayName = "gate" });
+                Assert.True(f.Zone.AddEntity(gate, 7, 5));
+            }
+            Assert.True(f.Cast(f.Learn<Pyromancy_Kindle>()));
+            var entry = CombatHistory.At(CombatHistory.Count - 1);
+            string card = CombatLogView.Heading(entry, true) + " " +
+                string.Join(" ", CombatLogView.Summary(entry, 3, 24).Select(row => row.Text));
+            string log = string.Join(" ", MessageLog.GetRecent(10));
+            Assert.That(card, Does.Contain("Kindle"));
+            Assert.True(entry.Facts.Any(fact => fact.Kind == CombatChange.Block));
+            foreach (var output in new[] { card, log })
+                if (view is "visible" or "hidden gate")
+                    Assert.That(output, Does.Contain("watch lantern").IgnoreCase.And.Not.Contain("gate"));
+                else Assert.That(output, Does.Contain("obstacle").And.Not.Contain("lantern").And.Not.Contain("gate"));
+        }
+
         [Test] public void Kindle_LeavesDryGroundUnlit()
         {
             var f = new SpellCastFixture(); f.Creature("struck", 7, 5); var other = f.Creature("other", 8, 5);

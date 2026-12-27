@@ -118,6 +118,26 @@ namespace CavesOfOoo.Core
             && o.GetIntProperty(SpreadHedgerowLayout.WovenKey)==2
             && o.GetPart<DestructiblePart>() is { Gone:false, HP:>0 };
 
+        private static bool StopsLine(Entity entity) => entity.HasTag("Solid")
+            || entity.GetPart<DoorPart>()?.IsClosed == true
+            || entity.GetPart<SealedLibraryBarrierPart>()?.IsClosed == true;
+
+        // Only name a single visible barrier. An unseen co-occupant must
+        // neither appear here nor change what the player is told.
+        internal Entity VisibleLineBlocker()
+        {
+            if (!IsVisible || !Explored || IsFoundation) return null;
+            var owner = MorrowfastSceneRuntime.BlockingOwner(this);
+            Entity found = ShowsOccupant(owner) ? owner : null;
+            foreach (var entity in Occupants)
+            {
+                if (!ShowsOccupant(entity) || !StopsLine(entity)) continue;
+                if (found != null && found != entity) return null;
+                found = entity;
+            }
+            return found;
+        }
+
         private bool CheckSolid(bool visibleOnly,bool sight)
         {
             if (IsFoundation && !sight && (!visibleOnly || IsVisible)) return true;
@@ -128,8 +148,7 @@ namespace CavesOfOoo.Core
             {
                 var entity = occupants[i];
                 if (visibleOnly && !ShowsOccupant(entity)) continue;
-                if (entity.HasTag("Solid") || entity.GetPart<DoorPart>()?.IsClosed == true
-                    || entity.GetPart<SealedLibraryBarrierPart>()?.IsClosed == true || sight && TallHedge(entity))
+                if (StopsLine(entity) || sight && TallHedge(entity))
                     return true;
             }
             return false;

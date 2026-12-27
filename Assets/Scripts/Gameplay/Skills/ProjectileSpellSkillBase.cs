@@ -122,8 +122,19 @@ namespace CavesOfOoo.Skills
             {
                 if (CombatHistory.Seen(actor))
                 {
-                    CombatHistory.Add(CombatChange.Block, "Stopped by an obstacle");
-                    MessageLog.Add(actor.GetDisplayName() + "'s " + DisplayName + " splashes against an obstacle!");
+                    var end = path[path.Count - 1];
+                    var barrier = ctx.Zone.GetCell(end.X, end.Y, ctx.Zone.LevelOf(actor))?.VisibleLineBlocker();
+                    if (CombatHistory.Seen(barrier))
+                    {
+                        CombatHistory.SpellTarget(actor, barrier);
+                        CombatHistory.Add(CombatChange.Block, "Spell blocked");
+                        MessageLog.Add(actor.GetDisplayName() + "'s " + DisplayName + " stops at the " + barrier.GetDisplayName() + ".");
+                    }
+                    else
+                    {
+                        CombatHistory.Add(CombatChange.Block, "Stopped by an obstacle");
+                        MessageLog.Add(actor.GetDisplayName() + "'s " + DisplayName + " splashes against an obstacle!");
+                    }
                 }
             }
             else
