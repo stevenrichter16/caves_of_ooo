@@ -119,6 +119,18 @@ namespace CavesOfOoo.Core
             if (owner?.GetPart<ExaminablePart>() == this && owner.HasPart<CropPart>()
                 && Text?.Contains(" moist rounds to become ripe.") == true)
                 return Text.Replace("The planted crop takes ", "Without compost, the crop takes ");
+            // Older allotments saved the wet appearance even in dry weather.
+            // RainSeamHarvestPart describes the current condition separately.
+            if (owner?.BlueprintName is RainClaySeamSite.Source or RainClaySeamSite.BarkSource
+                && owner.GetPart<ExaminablePart>() == this && owner.GetPart<RainSeamHarvestPart>()?.ParentEntity == owner)
+            {
+                if (owner.BlueprintName == RainClaySeamSite.Source
+                    && Text == "Rain has cut back the bank here and left a lip of red clay standing out of it, soft enough to take a thumbprint.")
+                    return "A band of red clay runs through the gravel.";
+                if (owner.BlueprintName == RainClaySeamSite.BarkSource
+                    && Text == "Wet leaves the rain brought down. A few flat strips of bark lie among them, and the water beads on those.")
+                    return "Flakes of bark show through the leaves.";
+            }
             // Older nests saved a prediction that stayed on screen even after the defenders emerged.
             if (owner?.BlueprintName == "PricklebrowNest" && owner.GetPart<ExaminablePart>() == this
                 && owner.GetPart<PricklebrowNestPart>()?.ParentEntity == owner

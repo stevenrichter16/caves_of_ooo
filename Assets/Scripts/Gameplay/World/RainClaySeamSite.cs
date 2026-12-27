@@ -71,11 +71,11 @@ namespace CavesOfOoo.Core
             (SeamState.Loose, true) => "Rain has slumped the bank. A loose heap of clay and grit lies below it.",
             (SeamState.Settling, true) => "The rain has passed. The loose clay is starting to set. There is still one packet to gather.",
             (SeamState.Spent, true) => "A shallow scrape marks where the loose clay and grit were lifted.",
-            (SeamState.Firm, true) => "The clay holds fast in a low seam. A shower can loosen it.",
+            (SeamState.Firm, true) => "The clay holds fast in a low seam. Steady rain loosens it.",
             (SeamState.Loose, false) => "Rain has washed the leaves aside. One stiff sealbark slat lies exposed.",
             (SeamState.Settling, false) => "Water is draining back through the litter. One sealbark slat is still exposed.",
             (SeamState.Spent, false) => "A narrow mark in the leaf litter shows where a slat was lifted.",
-            (SeamState.Firm, false) => "Leaf litter lies thick here. A shower can wash it aside.",
+            (SeamState.Firm, false) => "Leaf litter lies thick here. Steady rain washes it aside.",
             _ => null
         };
 

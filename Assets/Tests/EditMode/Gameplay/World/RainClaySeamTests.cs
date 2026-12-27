@@ -81,14 +81,31 @@ namespace CavesOfOoo.Tests
                     .Where(owner => owner.HasPart<RainCollectorPart>() || owner.BlueprintName == "LateKnotflaxStand")
                     .Select(owner => (owner.BlueprintName, Zone.GetEntityPosition(owner), owner.HasPart<SeedFramePart>()))
                     .ToArray();
+                // Seed 2 places the stand south of the western frame before the optional seam is installed.
                 Assert.That(sites, Is.EquivalentTo(new[]
                 {
-                    ("CampAwning", (60, 8), true), ("CampAwning", (64, 8), true), ("LateKnotflaxStand", (60, 7), false)
+                    ("CampAwning", (60, 8), true), ("CampAwning", (64, 8), true), ("LateKnotflaxStand", (60, 9), false)
                 }));
                 Assert.That(Zone.GetReadOnlyEntities().Count(owner => owner.BlueprintName == SeamBlueprint),
                     Is.EqualTo(includeSeam ? 1 : 0));
             }
             finally { if (!includeSeam) Factory.Blueprints.Add(SeamBlueprint, source); }
+        }
+
+        [TestCase(SeamBlueprint, "Rain has cut back the bank here and left a lip of red clay standing out of it, soft enough to take a thumbprint.")]
+        [TestCase("RainFallenSealbark", "Wet leaves the rain brought down. A few flat strips of bark lie among them, and the water beads on those.")]
+        public void SavedWetFlavorYieldsToTheCurrentLocalState(string blueprint, string oldText)
+        {
+            EnterFreshAllotment();
+            var site = Zone.GetReadOnlyEntities().Single(e => e.BlueprintName == blueprint);
+            var examine = site.GetPart<ExaminablePart>();
+            var current = examine.GetDescriptionText();
+            Assert.That(current, Does.Not.Contain("Wet leaves").And.Not.Contain("soft enough"));
+            examine.Text = oldText;
+            Assert.AreEqual(current, examine.GetDescriptionText());
+            Assert.AreEqual(oldText, examine.Text);
+            examine.Text = "My favorite spot.";
+            Assert.AreEqual(examine.Text, examine.GetDescriptionText());
         }
 
         Entity CollectPacket(Entity seam)
@@ -125,6 +142,8 @@ namespace CavesOfOoo.Tests
             AdvanceTo(ShowerStart - 1);
             Assert.False(HasHarvest(seam));
             Assert.False(Act(seam, "Harvest"));
+            string firm = seam.GetPart<ExaminablePart>().BuildExamineLine();
+            Assert.That(firm, Does.Contain("holds fast").And.Not.Contain("soft enough"));
             AdvanceTo(ShowerStart);
             Assert.True(HasHarvest(seam));
             AdvanceTo(ShowerEnd);
