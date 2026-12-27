@@ -73,7 +73,7 @@ namespace CavesOfOoo.Rendering
             string name = _itemActionPopup.Item.GetDisplayName();
             LLabel(new Rect(134, 76, 510, 38), $"{name}    /    {_site.Size} by {_site.Size}", LInk, 30);
             LLabel(new Rect(674, 80, 157, 34), _site.Side, LGold, 22);
-            LLabel(new Rect(840, 84, 309, 28), "No time or materials spent", LMuted, 18);
+            LLabel(new Rect(840, 84, 309, 28), "Preview only · no time spent", LMuted, 18);
             LBox(new Rect(130, 126, 1020, 1), LBorder);
             LLabel(new Rect(132, 148, 224, 31), "Door " + SiteDirections[_site.Turns], LGold, 24);
             var step = view.Approach;
@@ -137,7 +137,7 @@ namespace CavesOfOoo.Rendering
                 : view.Problems > 0 ? "Shift the plan or clear the marked squares."
                 : step == SiteState.Blocked || step == SiteState.Hazard ? "Try another entrance or clear the step."
                 : view.Unknown > 0 || step == SiteState.Unseen ? "Move closer to see the rest of the site."
-                : "The outline can move without moving you.";
+                : "Move the outline to compare sites.";
             if (_site.Pending) check = "Save the layout on the back of this sheet?";
             else if (_site.Message != null) check = _site.Message;
             LLabel(new Rect(left, 504, 476, 30), check, _site.Warning && _site.Message != null ? LGold : LInk, 19);
@@ -148,9 +148,11 @@ namespace CavesOfOoo.Rendering
                 LLabel(new Rect(left, 542, 476, 26), caution, LGold, 18);
             }
             string hint = view.Restricted ? "Read the plan for the full packing list."
-                : pad ? "Interact beside each site to check placement." : "Use C beside each site to check placement.";
+                : pad ? "Interact beside a tile to place each part."
+                    : "Use C beside a tile to place each part.";
             if (_site.Pending) hint = "Only positions are copied. All goods stay here.";
-            else if (!_site.CanFlip && !view.Restricted) hint = "Trace timber walls from beside a working bench.";
+            else if (!view.Restricted && !view.ThinShade && !view.LoadedBox)
+                LLabel(new Rect(left, 542, 476, 26), "At a working bench, sketch a built room.", LMuted, 18);
             LLabel(new Rect(left, 575, 476, 26), hint, LMuted, 18);
             LBox(new Rect(130, 624, 1020, 1), LBorder);
 
@@ -173,7 +175,7 @@ namespace CavesOfOoo.Rendering
             Button(272, 46, "N", 1);
             Button(324, 46, "S", 3);
             Button(376, 46, "E", 2);
-            Button(440, 178, pad ? "X   Trace room" : "Trace room  [T]", 6);
+            Button(440, 178, pad ? "X   Sketch" : "Sketch  [T]", 6);
             if (_site.CanFlip) Button(631, 126, pad ? "Y   Flip" : "Flip  [Tab]", 7);
             Button(770, 194, pad ? "A   Rotate" : "Rotate  [Enter]", 0);
             Button(980, 165, pad ? "B   Back" : "Back  [Esc]", 5);

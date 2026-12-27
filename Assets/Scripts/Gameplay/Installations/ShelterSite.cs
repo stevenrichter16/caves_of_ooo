@@ -67,7 +67,7 @@ namespace CavesOfOoo.Core
             {
                 CancelTrace();
                 Warning = true;
-                Message = "The room changed. Trace it again.";
+                Message = "The room changed. Sketch it again.";
                 return;
             }
             plan.Sketch = stored = draft.Grid;

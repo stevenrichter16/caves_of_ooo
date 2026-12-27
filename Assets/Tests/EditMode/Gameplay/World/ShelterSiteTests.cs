@@ -88,6 +88,27 @@ namespace CavesOfOoo.Tests
             return Screen();
         }
 
+        [Test] public void APlanPreviewsPlacementAndSketchesOnlyAnExistingRoom()
+        {
+            Installed("CampBox", 9, 10);
+            Installed("CampBench", 10, 11);
+            for (int i = 0; i < 15; ++i) Carry("TimberWallPanel");
+            Carry("HingedTimberDoor");
+            long before = Clock.TickCount;
+            string view = Start();
+            StringAssert.Contains("No extra parts needed", view);
+            StringAssert.Contains("Preview only", view);
+            StringAssert.Contains("place each part", view);
+            StringAssert.Contains("built room", view);
+            StringAssert.Contains("working bench", view);
+            var pack = Pack.Objects.ToArray();
+            StringAssert.Contains("existing room", Change(6));
+            CollectionAssert.AreEqual(pack, Pack.Objects);
+            Assert.IsTrue(string.IsNullOrEmpty(Sketch()));
+            Assert.AreEqual(before, Clock.TickCount);
+            Assert.False(Zone.GetCell(8,8).Objects.Any(e => e.HasTag("Wall")));
+        }
+
         [Test]
         public void TenInPlacePlusFiveInThePackCompleteTheShoppingEvenWithAnotherHouseNearby()
         {
@@ -307,7 +328,7 @@ namespace CavesOfOoo.Tests
             var (_, box) = Workshop();
             box.Properties["PersonalNote"] = "private cache";
             var original = Start();
-            StringAssert.Contains("Trace room", original);
+            StringAssert.Contains("Sketch", original);
             var pack = Pack.Objects.ToArray();
             var time = Clock.TickCount;
             var draft = Change(6);

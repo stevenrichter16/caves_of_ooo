@@ -53,7 +53,7 @@ namespace CavesOfOoo.Core
                             || item.HasPart<DoorPart>()) { hint = "Use a room with timber walls and clear floors."; return null; }
                         continue;
                     }
-                    hint = "Trace only your own installed pieces.";
+                    hint = "Sketch only your own installed pieces.";
                     if (!HeldFixtureActions.IsPlayerHeld(item) || item.GetPart<PhysicsPart>()?.Takeable != false
                         || string.IsNullOrEmpty(item.ID) || item.GetPart<DestructiblePart>() is { Gone: true } or { HP: <= 0 }
                         || PackableFixtureRegistry.Get(fitting.Kind)?.Blueprint != item.BlueprintName) return null;
@@ -78,7 +78,7 @@ namespace CavesOfOoo.Core
                     }
                     pieces.Add((item, item.ID, fitting.PlacementSerial));
                 }
-                if (edge != (mark is '#' or 'D')) { hint = "Line up the outline with your walls."; return null; }
+                if (edge != (mark is '#' or 'D')) { hint = "Fit the outline over an existing room."; return null; }
                 grid.Append(mark);
             }
             string result = grid.ToString();

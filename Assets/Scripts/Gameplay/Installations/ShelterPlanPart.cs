@@ -180,7 +180,7 @@ namespace CavesOfOoo.Core
             }
             guide.How.Add($"\nStand inside a {Dimensions} square. Press C.");
             guide.How.Add("\nSet the back row first. Keep the doorway clear.");
-            guide.How.Add("\nTo trace your room, stand beside your camp bench and choose Try plan here in your pack.");
+            guide.How.Add("\nTo sketch a finished room, stand beside its working bench and choose Try plan here in your pack.");
             if (layout == Workroom)
                 guide.How.Add("\nAn extra box beside the door can hold finished tools.");
         }
