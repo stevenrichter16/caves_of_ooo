@@ -502,7 +502,7 @@ namespace CavesOfOoo.Rendering
 
         private static bool TravelRepeatKeyHeldOnExit(InputState previous)
             => (previous is InputState.AwaitingTalkDirection or InputState.WorldActionMenuOpen
-                or InputState.QuestLogOpen or InputState.LookMode) && TravelRepeatKeyHeld();
+                or InputState.QuestLogOpen or InputState.LookMode or InputState.AwaitingAttackConfirm) && TravelRepeatKeyHeld();
 
         // Only keyboard edges in these flows may pass the movement clock. The handlers
         // still own priority, release guards and all costs. Do not advance auto-travel early.
@@ -1134,15 +1134,16 @@ namespace CavesOfOoo.Rendering
             return null;
         }
 
+        // Current enforcement permits self-defense without permanent hostility.
+        private bool CanBumpAttack(Entity other) =>
+            other != null && other.HasTag("Creature") && !CompanionCombat.UnderCalm(other)
+            && (FactionManager.IsHostile(PlayerEntity, other)
+                || other.GetPart<SpreadTerritoryPart>()?.IsEnforcingAgainst(PlayerEntity, CurrentZone) == true);
+
         private bool TryBumpAttack(Entity other)
         {
-            if (other == null || !other.HasTag("Creature") || CompanionCombat.UnderCalm(other)) return false;
-            // Current enforcement permits self-defense without permanent hostility.
-            if (!FactionManager.IsHostile(PlayerEntity, other)
-                && other.GetPart<SpreadTerritoryPart>()?.IsEnforcingAgainst(PlayerEntity, CurrentZone) != true)
-                return false;
-            CombatSystem.PerformMeleeAttack(PlayerEntity, other, CurrentZone, _combatRng);
-            EndTurnAndProcess();
+            if (!CanBumpAttack(other)) return false;
+            if (!WarnGuestStrike(other, ContactKind.Bump)) StrikeContact(other);
             return true;
         }
 
@@ -3809,8 +3810,8 @@ namespace CavesOfOoo.Rendering
             {
                 if (cell?.ParentZone == CurrentZone && WorldInteractionSystem.CanStrikeCalmed(PlayerEntity, target, cell))
                 {
-                    CombatSystem.PerformMeleeAttack(PlayerEntity, target, CurrentZone, _combatRng);
-                    EndTurnAndProcess();
+                    if (WarnGuestStrike(target, ContactKind.BreakCalm, cell)) return;
+                    StrikeContact(target);
                 }
                 else MessageLog.Add("That attack is no longer available.");
                 _inputState = _worldActionMenuReturnState;
@@ -5125,6 +5126,7 @@ namespace CavesOfOoo.Rendering
             {
                 ConversationManager.PendingAttackTarget = null;
 
+                if (WarnGuestStrike(attackTarget, ContactKind.Deliberate)) return;
                 if (FactionManager.IsHostile(PlayerEntity, attackTarget) && !CompanionCombat.UnderCalm(attackTarget))
                 {
                     // Already hostile — attack immediately, no confirmation
@@ -5234,11 +5236,15 @@ namespace CavesOfOoo.Rendering
         private void HandleAttackConfirmInput()
         {
             if (HandleLedgerAttackClick()) return;
-            if (InputHelper.GetKeyDown(KeyCode.Y) || NativeGamepadInput.GetKeyDown(KeyCode.Return))
+            // Y and N are also ordinary diagonal steps.
+            bool consent = OathAtRisk
+                ? InputHelper.GetKeyDown(KeyCode.Return) || InputHelper.GetKeyboardKeyDown(KeyCode.KeypadEnter)
+                : InputHelper.GetKeyDown(KeyCode.Y) || NativeGamepadInput.GetKeyDown(KeyCode.Return);
+            if (consent)
             {
                 ResolveAttackConfirmation(true);
             }
-            else if (InputHelper.GetKeyDown(KeyCode.N) || InputHelper.GetKeyDown(KeyCode.Escape))
+            else if ((!OathAtRisk && InputHelper.GetKeyDown(KeyCode.N)) || InputHelper.GetKeyDown(KeyCode.Escape))
             {
                 ResolveAttackConfirmation(false);
             }
@@ -5252,8 +5258,7 @@ namespace CavesOfOoo.Rendering
             if (brain != null)
                 brain.SetPersonallyHostile(PlayerEntity);
 
-            CombatSystem.PerformMeleeAttack(PlayerEntity, target, CurrentZone, _combatRng);
-            EndTurnAndProcess();
+            StrikeContact(target);
         }
 
         private int _confirmOriginX, _confirmTopY, _confirmW, _confirmH;
@@ -5284,6 +5289,11 @@ namespace CavesOfOoo.Rendering
             ClearAttackConfirmation();
             var target = _pendingAttackTarget;
             _pendingAttackTarget = null;
+            if (_guestStrike is { } strike)
+            {
+                ResolveGuestStrike(strike, target, confirmed);
+                return;
+            }
             if (_drenchAttack is { } drench)
             {
                 _drenchAttack = null;
@@ -5345,6 +5355,8 @@ namespace CavesOfOoo.Rendering
         {
             if (_drenchAttack != null) return _drenchAttack.Question;
             string name = target != null ? target.GetDisplayName() : "this creature";
+            if (OathAtRisk)
+                return $"Strike {name}? Lose guest-right for good ({UnderTheClothEffect.OathbreakRepLoss} Tent-Right).";
             if (_throwAttack != null)
             {
                 int count = _throwAttack.Preview.Bystanders.Count;
@@ -5368,7 +5380,7 @@ namespace CavesOfOoo.Rendering
             var tilemap = DialogueUI.Tilemap;
             var bgTilemap = DialogueUI.BgTilemap;
 
-            string prompt = AttackQuestion(target) + (NativeGamepadInput.ShowHints ? " (A yes / B no)" : " (y/n)");
+            string prompt = AttackQuestion(target) + (NativeGamepadInput.ShowHints ? " (A yes / B no)" : OathAtRisk ? " (Enter/Esc)" : " (y/n)");
 
             _confirmW = prompt.Length + 4;
             _confirmH = 3;

@@ -206,6 +206,22 @@ namespace CavesOfOoo.Core
         public static bool Stands(Entity source, Entity target)
             => Protects(source, target) || KeepsPeace(source, target);
 
+        // Preview only. Preserve the actual bond, not just a yes/no answer:
+        // a fresh oath cannot inherit permission to break an earlier one.
+        internal static UnderTheClothEffect AtStake(Entity attacker, Entity victim)
+        {
+            if (attacker == null || victim == null || attacker == victim) return null;
+            var own = attacker.GetEffect<UnderTheClothEffect>();
+            return own != null && IsPerson(victim) ? own : HostedBy(attacker, victim);
+        }
+
+        static UnderTheClothEffect HostedBy(Entity attacker, Entity victim)
+        {
+            if (string.IsNullOrEmpty(attacker.ID)) return null;
+            var cloth = victim?.GetEffect<UnderTheClothEffect>();
+            return cloth?.HostId == attacker.ID ? cloth : null;
+        }
+
         /// <summary>The guest swung at a person. Remove the cloth and
         /// land the hammer. Called unconditionally from the two damage
         /// choke points (melee, spell); this helper filters. The rule is
@@ -236,9 +252,7 @@ namespace CavesOfOoo.Core
         /// both damage choke points carry it.</summary>
         static void BreakHost(Entity attacker, Entity victim)
         {
-            if (attacker == null || victim == null || attacker == victim || string.IsNullOrEmpty(attacker.ID)) return;
-            var cloth = victim.GetEffect<UnderTheClothEffect>();
-            if (cloth == null || cloth.HostId != attacker.ID) return;
+            if (HostedBy(attacker, victim) == null) return;
             if (Diag.IsChannelEnabled("effect"))
                 Diag.Record("effect", "HostStruckGuest", actor: attacker, target: victim);
             if (attacker.HasTag("Player")) TentRightOath.Oathbreak(attacker, "host");

@@ -393,7 +393,10 @@ namespace CavesOfOoo.Rendering
             if (cell?.IsVisible != true) { MessageLog.Add("No visible target in that direction."); return; }
             foreach (var target in cell.Occupants)
                 if (target != PlayerEntity && target.HasTag("Creature") && target.GetStatValue("Hitpoints", 0) > 0)
-                { ExecuteAttackOnNPC(target); return; }
+                {
+                    if (!WarnGuestStrike(target, ContactKind.Deliberate, cell)) ExecuteAttackOnNPC(target);
+                    return;
+                }
             foreach (var target in cell.Occupants)
                 if (DestructionSystem.IsBreakable(target))
                 { DestructionSystem.StrikeStructure(target, PlayerEntity, CurrentZone, _combatRng); EndTurnAndProcess(); return; }

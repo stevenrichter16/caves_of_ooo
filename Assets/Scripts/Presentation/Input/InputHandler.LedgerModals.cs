@@ -43,10 +43,13 @@ namespace CavesOfOoo.Rendering
             _attackLedger.Begin(WorldActionMenuUI.PopupCamera, 624, 231);
             string verb = _drenchAttack != null ? "Drench" : _throwAttack != null ? "Throw" : _spellAttack != null ? "Cast" : "Attack";
             string title = _drenchAttack != null ? "Confirm drench" : _throwAttack != null ? "Confirm throw" : _spellAttack != null ? "Confirm spell" : "Confirm attack";
-            _attackLedger.Card(title, NativeGamepadInput.ShowHints ? $"A {verb}    B Cancel" : $"Y {verb}    N or Esc Cancel");
+            bool pad = NativeGamepadInput.ShowHints;
+            string yes = pad ? "A" : OathAtRisk ? "Enter" : "Y";
+            string no = pad ? "B" : OathAtRisk ? "Esc" : "N";
+            _attackLedger.Card(title, $"{yes} {verb}    {no}" + (pad || OathAtRisk ? "" : " or Esc") + " Cancel");
             _attackLedger.Label(new Rect(24, 74, 576, 47), AttackQuestion(target), LInk, 22, fit: true);
-            _attackLedger.Row(CancelAttackRow, "Cancel", false, NativeGamepadInput.ShowHints ? "B" : "N");
-            _attackLedger.Row(ConfirmAttackRow, verb, false, NativeGamepadInput.ShowHints ? "A" : "Y");
+            _attackLedger.Row(CancelAttackRow, "Cancel", false, no);
+            _attackLedger.Row(ConfirmAttackRow, verb, false, yes);
             _attackLedger.End();
         }
 

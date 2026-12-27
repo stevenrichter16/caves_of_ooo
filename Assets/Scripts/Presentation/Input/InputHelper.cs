@@ -43,6 +43,7 @@ namespace CavesOfOoo.Rendering
             { KeyCode.Alpha6, Key.Digit6 }, { KeyCode.Alpha7, Key.Digit7 },
             { KeyCode.Alpha8, Key.Digit8 }, { KeyCode.Alpha9, Key.Digit9 },
             // Numpad
+            { KeyCode.KeypadEnter, Key.NumpadEnter },
             { KeyCode.Keypad0, Key.Numpad0 }, { KeyCode.Keypad1, Key.Numpad1 },
             { KeyCode.Keypad2, Key.Numpad2 }, { KeyCode.Keypad3, Key.Numpad3 },
             { KeyCode.Keypad4, Key.Numpad4 }, { KeyCode.Keypad5, Key.Numpad5 },
@@ -80,7 +81,7 @@ namespace CavesOfOoo.Rendering
             if (!Input.anyKeyDown && Keyboard.current?.wasUpdatedThisFrame != true) return false;
             foreach (var key in KeyCodeToKey.Keys)
                 if (GetKeyboardKeyDown(key)) return true;
-            return GetKeyboardKeyDown(KeyCode.KeypadEnter);
+            return false;
         }
 
         internal static void CaptureHeldKeys(List<KeyCode> held)
