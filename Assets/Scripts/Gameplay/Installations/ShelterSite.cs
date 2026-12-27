@@ -36,6 +36,7 @@ namespace CavesOfOoo.Core
         ShelterTrace draft;
         bool reverse;
         internal bool Pending => draft != null;
+        internal bool OmitsBedroll => draft?.OmitsBedroll == true;
         internal bool CanFlip => plan.HasSketch && !Pending;
         internal string Side => Pending ? "Review" : reverse ? "My sketch" : "Printed";
         internal string SaveLabel => plan.HasSketch ? "Replace sketch" : "Save sketch";
@@ -45,7 +46,7 @@ namespace CavesOfOoo.Core
 
         internal void Trace()
         {
-            draft = ShelterTrace.Read(plan, zone, origin, left, top, out var hint);
+            draft = ShelterTrace.Read(plan, reader, zone, origin, left, top, out var hint);
             Warning = draft == null;
             Message = hint;
             if (draft == null) return;
@@ -62,7 +63,7 @@ namespace CavesOfOoo.Core
 
         internal void SaveTrace()
         {
-            var current = ShelterTrace.Read(plan, zone, origin, left, top, out _);
+            var current = ShelterTrace.Read(plan, reader, zone, origin, left, top, out _);
             if (!draft.SameAs(current))
             {
                 CancelTrace();

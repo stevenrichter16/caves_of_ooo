@@ -98,6 +98,7 @@ namespace CavesOfOoo.Tests
             string view = Start();
             StringAssert.Contains("No extra parts needed", view);
             StringAssert.Contains("Preview only", view);
+            StringAssert.Contains("Planned", view);
             StringAssert.Contains("place each part", view);
             StringAssert.Contains("built room", view);
             StringAssert.Contains("working bench", view);
@@ -321,6 +322,37 @@ namespace CavesOfOoo.Tests
             }
             Installed("CampBox", 11, 10);
             return (Installed("CampBench", 10, 9), Installed("CampBox", 9, 10));
+        }
+
+        [TestCase("ready")] [TestCase("lifted")] [TestCase("foreign")] [TestCase("busy tile")]
+        public void TheWorkshopSketchDisclosesAndLeavesMyBedrollInPlace(string state)
+        {
+            Workshop();
+            var bed = Installed("CampBedroll", 11, 11);
+            bed.GetPart<PhysicsPart>().Solid = false;
+            bed.AddPart(new BedPart { Owner = state == "foreign" ? "somebody else" : Actor.ID });
+            if (state == "busy tile") Installed("CampBox", 11, 11);
+            Start();
+            var draft = Change(6);
+            if (state is "foreign" or "busy tile")
+            {
+                StringAssert.DoesNotContain("Save sketch", draft);
+                return;
+            }
+            StringAssert.Contains("Save sketch", draft);
+            StringAssert.Contains("Bedrolls stay off the plan", draft);
+            if (state == "lifted") Zone.RemoveEntity(bed);
+            var saved = Change(0);
+            if (state == "lifted")
+            {
+                Assert.IsTrue(string.IsNullOrEmpty(Sketch()));
+                StringAssert.Contains("changed", saved);
+                return;
+            }
+            Assert.AreEqual(TwoBox, Sketch());
+            Assert.AreSame(Zone.GetCell(11,11), Zone.GetEntityCell(bed));
+            Assert.AreEqual(Actor.ID, bed.GetPart<BedPart>().Owner);
+            Assert.False(Pack.Contains(bed));
         }
 
         [Test] public void HousingSketchTwoBoxesKeepTheOriginalAndTraceOnlyShape()

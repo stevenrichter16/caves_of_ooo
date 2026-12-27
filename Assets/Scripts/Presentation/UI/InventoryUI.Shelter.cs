@@ -95,6 +95,7 @@ namespace CavesOfOoo.Rendering
                 {
                     SiteState.Here => tile.ThinShade ? "Torn" : "Built",
                     SiteState.Move => "Step off",
+                    SiteState.Add => "Planned",
                     _ => state.ToString()
                 };
                 LLabel(new Rect(px + 10, py + height / 2 - 27, width - 16, 24),
@@ -150,7 +151,9 @@ namespace CavesOfOoo.Rendering
             string hint = view.Restricted ? "Read the plan for the full packing list."
                 : pad ? "Interact beside a tile to place each part."
                     : "Use C beside a tile to place each part.";
-            if (_site.Pending) hint = "Only positions are copied. All goods stay here.";
+            if (_site.Pending) hint = _site.OmitsBedroll
+                ? "Bedrolls stay off the plan. Nothing moves."
+                : "Only positions are copied. All goods stay here.";
             else if (!view.Restricted && !view.ThinShade && !view.LoadedBox)
                 LLabel(new Rect(left, 542, 476, 26), "At a working bench, sketch a built room.", LMuted, 18);
             LLabel(new Rect(left, 575, 476, 26), hint, LMuted, 18);

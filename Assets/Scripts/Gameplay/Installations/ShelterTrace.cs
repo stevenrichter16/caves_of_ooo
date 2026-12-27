@@ -11,6 +11,7 @@ namespace CavesOfOoo.Core
     {
         internal readonly string Grid;
         internal readonly int Facing;
+        internal readonly bool OmitsBedroll;
         readonly List<(Entity piece, string id, int serial)> pieces;
         readonly string prior;
 
@@ -19,13 +20,14 @@ namespace CavesOfOoo.Core
             Grid = grid;
             Facing = facing;
             this.pieces = pieces;
+            OmitsBedroll = pieces.Any(p => p.Item1.GetPart<PackableFixturePart>().Kind == CampKinds.Bedroll);
             this.prior = prior;
         }
 
         internal bool SameAs(ShelterTrace other)
             => other != null && prior == other.prior && Grid == other.Grid && pieces.SequenceEqual(other.pieces);
 
-        internal static ShelterTrace Read(ShelterPlanPart plan, Zone zone, Cell origin, int left, int top, out string hint)
+        internal static ShelterTrace Read(ShelterPlanPart plan, Entity reader, Zone zone, Cell origin, int left, int top, out string hint)
         {
             int n = plan.Size;
             var grid = new StringBuilder("1:");
@@ -40,6 +42,7 @@ namespace CavesOfOoo.Core
                 var cell = zone.GetCell(left + x, top + y);
                 if (!RouteWorkMenu.Visible(cell)) return null;
                 char mark = 'o';
+                bool fitted = false;
                 bool edge = x == 0 || y == 0 || x == n - 1 || y == n - 1;
                 foreach (var item in cell.Occupants)
                 {
@@ -57,7 +60,8 @@ namespace CavesOfOoo.Core
                     if (!HeldFixtureActions.IsPlayerHeld(item) || item.GetPart<PhysicsPart>()?.Takeable != false
                         || string.IsNullOrEmpty(item.ID) || item.GetPart<DestructiblePart>() is { Gone: true } or { HP: <= 0 }
                         || PackableFixtureRegistry.Get(fitting.Kind)?.Blueprint != item.BlueprintName) return null;
-                    if (mark != 'o') { hint = "Use one fitting per square."; return null; }
+                    if (fitted) { hint = "Use one fitting per square."; return null; }
+                    fitted = true;
                     switch (fitting.Kind)
                     {
                         case CampKinds.Wall when item.HasTag("Wall") && item.GetPart<PhysicsPart>().Solid:
@@ -74,6 +78,11 @@ namespace CavesOfOoo.Core
                             break;
                         case CampKinds.Awning when item.HasPart<ShadePart>():
                             mark = 'A'; break;
+                        // A personal bedroll rests on walkable floor. Pin it during
+                        // review, but never add it to the drawing or a parts order.
+                        case CampKinds.Bedroll when !edge && !item.GetPart<PhysicsPart>().Solid
+                            && item.GetPart<BedPart>() is { } bed && bed.Owner == reader.ID:
+                            break;
                         default: hint = "Use only walls, a door, boxes, benches or awnings."; return null;
                     }
                     pieces.Add((item, item.ID, fitting.PlacementSerial));
