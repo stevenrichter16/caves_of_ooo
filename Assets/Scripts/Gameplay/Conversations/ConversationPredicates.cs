@@ -382,6 +382,7 @@ namespace CavesOfOoo.Core
 
             // arg: "topic:minTier"
             // Fail-closed: malformed args or missing KnowledgePart return false.
+            Register("IfListenerIdentifiedRemains", HouseLoss.Recognized);
             Register("IfSpeakerKnows", (speaker, listener, arg) => KnowsTopic(speaker, arg));
             Register("IfListenerKnows", (speaker, listener, arg) => KnowsTopic(listener, arg));
 

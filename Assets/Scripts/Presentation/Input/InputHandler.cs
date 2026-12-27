@@ -5609,10 +5609,11 @@ namespace CavesOfOoo.Rendering
 
             string text;
             AnnouncementDocument document = null;
+            List<Entity> visible = null;
             if (pile)
             {
                 // The summary names visible current objects, never another owner's full prose.
-                var visible = new List<Entity>();
+                visible = new List<Entity>();
                 for (int i = 0; i < cell.Occupants.Count; i++)
                 {
                     var owner = cell.Occupants[i];
@@ -5653,6 +5654,12 @@ namespace CavesOfOoo.Rendering
                 MessageLog.Add("That selection is no longer available to examine.");
                 return;
             }
+            // Only the actual reader teaches what was identified. Preparing
+            // the menu, hovering a tile or building a preview stays read-only.
+            if (!pile) HouseLoss.Remember(PlayerEntity, target);
+            else foreach (var owner in visible)
+                if (owner.HasTag("Corpse") && IsCurrentExamineOwner(owner, cell))
+                    HouseLoss.Remember(PlayerEntity, owner);
             if (AnnouncementUI == null) MessageLog.Add(text);
             else
             {

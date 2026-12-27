@@ -199,6 +199,7 @@ namespace CavesOfOoo.Core
                 corpse.Properties["SourceBlueprint"] = ParentEntity.BlueprintName;
             if (!string.IsNullOrEmpty(ParentEntity.ID))
                 corpse.Properties["SourceID"] = ParentEntity.ID;
+            HouseLoss.Identify(ParentEntity, corpse, zone);
 
             var killer = e.GetParameter<Entity>("Killer");
             if (killer != null && killer != ParentEntity)

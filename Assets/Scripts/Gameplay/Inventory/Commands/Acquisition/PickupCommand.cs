@@ -315,7 +315,18 @@ namespace CavesOfOoo.Core.Inventory.Commands
             notice.SetParameter("Actor", (object)actor);
             notice.SetParameter("Item", (object)item);
             if (transaction != null) notice.SetParameter("InventoryTransaction", (object)transaction);
-            return recipient.FireEventAndRelease(notice);
+            bool delivered = recipient.FireEventAndRelease(notice);
+            if (eventId == "Taken" && recipient == item && item.HasTag("Corpse") && actor?.HasTag("Player") == true)
+            {
+                void Remember()
+                {
+                    if (item.GetPart<PhysicsPart>()?.InInventory == actor &&
+                        actor.GetPart<InventoryPart>()?.Objects.Contains(item) == true) HouseLoss.Remember(actor, item);
+                }
+                if (transaction != null) transaction.AfterCommit(Remember);
+                else Remember();
+            }
+            return delivered;
         }
 
         private InventoryCommandResult Refuse(InventoryContext context, string reason, string message) =>

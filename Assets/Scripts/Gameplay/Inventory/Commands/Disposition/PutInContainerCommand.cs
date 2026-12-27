@@ -205,6 +205,8 @@ namespace CavesOfOoo.Core.Inventory.Commands
             transaction.AfterCommit(() =>
             {
                 containerPart.ForgetEmptyVisit(context.Actor);
+                if (_container.HasTag("Graveyard") && containerPart.Contents.Contains(_item))
+                    HouseLoss.Remember(context.Actor, _item);
                 if (_container.BlueprintName is "BaseChest" or "CampBox")
                     EntityVisualHooks.EmitTool(context.Actor, zone, zone?.GetEntityCell(_container),
                         _container.BlueprintName == "CampBox" ? ToolGesture.StoreInBox : ToolGesture.StoreInChest, _item.BlueprintName);

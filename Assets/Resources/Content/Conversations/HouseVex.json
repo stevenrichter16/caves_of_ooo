@@ -9,6 +9,28 @@
           "Text": "Theron Vex stands among racked essences, turning a sealed vial against the light. The distillery air is bitter with old work. 'Traveler. Mind the shelves — everything in here is labeled twice, and we keep it that way.'",
           "Choices": [
             {
+              "Text": "Theron, Sael is dead.",
+              "Target": "SaelLost",
+              "Predicates": [
+                {"Key": "IfListenerIdentifiedRemains", "Value": "sael"},
+                {"Key": "IfNotSpeakerKnows", "Value": "vex.loss.sael:3"}
+              ],
+              "Actions": [
+                {"Key": "Reveal", "Value": "Speaker:vex.loss.sael:3"}
+              ]
+            },
+            {
+              "Text": "Theron, Nyla is dead.",
+              "Target": "NylaLost",
+              "Predicates": [
+                {"Key": "IfListenerIdentifiedRemains", "Value": "nyla"},
+                {"Key": "IfNotSpeakerKnows", "Value": "vex.loss.nyla:3"}
+              ],
+              "Actions": [
+                {"Key": "Reveal", "Value": "Speaker:vex.loss.nyla:3"}
+              ]
+            },
+            {
               "Text": "What does House Vex make here?",
               "Target": "CraftExplain"
             },
@@ -20,7 +42,18 @@
             {
               "Text": "How's the house faring?",
               "Target": "AfterRebuild",
-              "Predicates": [{ "Key": "IfPathTaken", "Value": "Vex:PoisonMerchant:RebuildLegacy" }]
+              "Predicates": [
+                {"Key": "IfPathTaken", "Value": "Vex:PoisonMerchant:RebuildLegacy"},
+                {"Key": "IfNotSpeakerKnows", "Value": "vex.loss.nyla:3"}
+              ]
+            },
+            {
+              "Text": "How's the house faring?",
+              "Target": "AfterNyla",
+              "Predicates": [
+                {"Key": "IfPathTaken", "Value": "Vex:PoisonMerchant:RebuildLegacy"},
+                {"Key": "IfSpeakerKnows", "Value": "vex.loss.nyla:3"}
+              ]
             },
             {
               "Text": "How's the house faring?",
@@ -67,6 +100,78 @@
           ]
         },
         {
+          "ID": "SaelLost",
+          "Text": "He slips a finger under the cord on a crate. 'Sael tied these so I could open them with one hand.' This time it takes him both.",
+          "Reveals": ["vex.reported.sael"],
+          "Choices": [
+            {
+              "Text": "There's something else.",
+              "Target": "Start"
+            },
+            {
+              "Text": "I'll leave you a little time.",
+              "Target": "End"
+            }
+          ]
+        },
+        {
+          "ID": "NylaLost",
+          "Text": "He sits down on the stool beside his own. 'She used to write the second label for me, come evening. I told her my eyes were fine.' He sets the pen down.",
+          "Reveals": ["vex.reported.nyla"],
+          "Choices": [
+            {
+              "Text": "There's something else.",
+              "Target": "Start"
+            },
+            {
+              "Text": "I'll leave you a little time.",
+              "Target": "End"
+            }
+          ]
+        },
+        {
+          "ID": "AfterSael",
+          "Text": "'I used to hand the crates over to Sael and go back to my bench. She'd stand and watch them leave.' He looks toward the door. 'I ought to have stood there with her.'",
+          "Choices": [
+            {
+              "Text": "Farewell.",
+              "Target": "End"
+            }
+          ]
+        },
+        {
+          "ID": "LyraRemembered",
+          "Text": "'I never told Nyla how her cousin died. There was always tomorrow.' He turns a bottle so both labels face the light.",
+          "Reveals": ["vex.lyra.accident"],
+          "Choices": [
+            {
+              "Text": "Farewell.",
+              "Target": "End"
+            }
+          ]
+        },
+        {
+          "ID": "LetterRemembered",
+          "Text": "Theron reads to the last line. 'To distill is to decide what a dangerous thing becomes.' He folds the letter. 'I wish I'd read it to Nyla.'",
+          "Reveals": ["vex.vorus.letter"],
+          "Choices": [
+            {
+              "Text": "Farewell.",
+              "Target": "End"
+            }
+          ]
+        },
+        {
+          "ID": "AfterNyla",
+          "Text": "'The fever drops go out today.' His thumb rests on the second name on the label. 'I'm keeping hers beside mine.'",
+          "Choices": [
+            {
+              "Text": "Farewell.",
+              "Target": "End"
+            }
+          ]
+        },
+        {
           "ID": "CraftExplain",
           "Text": "'Essences. Antivenins, febrifuges, dyes that hold their color for a lifetime. My father Vorus pulled medicine out of the most murderous things in this jungle.' He sets the vial down with exact care. 'Lately we bottle other orders.'",
           "Choices": [
@@ -89,7 +194,22 @@
           "ID": "VorusLegacy",
           "Text": "'He believed venom was medicine that hadn't been asked politely. Eighty-seven years old and he'd still walk the canopy paths for a green mamba. He thought the jungle would guard its own secrets from bad men.' A tired breath. 'The jungle did not.'",
           "Choices": [
-            {"Text": "May I hear the letter again?", "Target": "LetterShared", "Predicates": [{"Key": "IfPathTaken", "Value": "Vex:FounderLetter:LetterUncovered"}]},
+            {
+              "Text": "May I hear the letter again?",
+              "Target": "LetterShared",
+              "Predicates": [
+                {"Key": "IfPathTaken", "Value": "Vex:FounderLetter:LetterUncovered"},
+                {"Key": "IfNotSpeakerKnows", "Value": "vex.loss.nyla:3"}
+              ]
+            },
+            {
+              "Text": "May I hear the letter again?",
+              "Target": "LetterRemembered",
+              "Predicates": [
+                {"Key": "IfPathTaken", "Value": "Vex:FounderLetter:LetterUncovered"},
+                {"Key": "IfSpeakerKnows", "Value": "vex.loss.nyla:3"}
+              ]
+            },
             {
               "Text": "He wrote his intent down somewhere, didn't he?",
               "Target": "AskLetter",
@@ -118,8 +238,22 @@
               "Text": "Read it with me.",
               "Target": "LetterShared",
               "Actions": [
-                { "Key": "AdvancePressurePoint", "Value": "Vex:FounderLetter:resolved:LetterUncovered" },
-                { "Key": "AddMessage",           "Value": "Vorus's letter is plain: every essence of House Vex was meant to heal. It is dated the year the distillery was raised." }
+                {"Key": "AdvancePressurePoint", "Value": "Vex:FounderLetter:resolved:LetterUncovered"},
+                {"Key": "AddMessage", "Value": "Vorus's letter is plain: every essence of House Vex was meant to heal. It is dated the year the distillery was raised."}
+              ],
+              "Predicates": [
+                {"Key": "IfNotSpeakerKnows", "Value": "vex.loss.nyla:3"}
+              ]
+            },
+            {
+              "Text": "Read it with me.",
+              "Target": "LetterRemembered",
+              "Actions": [
+                {"Key": "AdvancePressurePoint", "Value": "Vex:FounderLetter:resolved:LetterUncovered"},
+                {"Key": "AddMessage", "Value": "Vorus's letter is plain: every essence of House Vex was meant to heal. It is dated the year the distillery was raised."}
+              ],
+              "Predicates": [
+                {"Key": "IfSpeakerKnows", "Value": "vex.loss.nyla:3"}
               ]
             }
           ]
@@ -127,16 +261,34 @@
         {
           "ID": "LetterShared",
           "Reveals": ["vex.vorus.letter"],
-          "Text": "Theron reads it aloud, slowly, and his voice does not falter until the last line. ''To distill is to decide what a dangerous thing becomes.'' He folds the letter with both hands. 'Nyla should hear this. All of it.'",
+          "Text": "Theron reads it aloud, slowly, and his voice does not falter until the last line. 'To distill is to decide what a dangerous thing becomes.' He folds the letter with both hands. 'Nyla should hear this. All of it.'",
           "Choices": [
             {
+              "Text": "Theron, Nyla is dead.",
+              "Target": "NylaLost",
+              "Predicates": [
+                {"Key": "IfListenerIdentifiedRemains", "Value": "nyla"},
+                {"Key": "IfNotSpeakerKnows", "Value": "vex.loss.nyla:3"}
+              ],
+              "Actions": [
+                {"Key": "Reveal", "Value": "Speaker:vex.loss.nyla:3"}
+              ]
+            },
+            {
               "Text": "She will.",
-              "Target": "End"
+              "Target": "End",
+              "Predicates": [
+                {"Key": "IfNotListenerIdentifiedRemains", "Value": "nyla"}
+              ]
             },
             {
               "Text": "Could she work beside you?",
               "Target": "DaughtersPlace",
-              "Predicates": [{ "Key": "IfPressurePointState", "Value": "Vex:PoisonMerchant:active" }, { "Key": "IfPressurePointState", "Value": "Vex:TaintedHeir:active" }]
+              "Predicates": [
+                {"Key": "IfPressurePointState", "Value": "Vex:PoisonMerchant:active"},
+                {"Key": "IfPressurePointState", "Value": "Vex:TaintedHeir:active"},
+                {"Key": "IfNotListenerIdentifiedRemains", "Value": "nyla"}
+              ]
             }
           ]
         },
@@ -201,7 +353,17 @@
           "Choices": [
             {
               "Text": "Which hand wins?",
-              "Target": "PressTheron"
+              "Target": "PressTheron",
+              "Predicates": [
+                {"Key": "IfNotSpeakerKnows", "Value": "vex.loss.sael:3"}
+              ]
+            },
+            {
+              "Text": "Which hand wins?",
+              "Target": "AfterSael",
+              "Predicates": [
+                {"Key": "IfSpeakerKnows", "Value": "vex.loss.sael:3"}
+              ]
             },
             {
               "Text": "Farewell.",
@@ -215,8 +377,22 @@
           "Text": "'The one holding my family. Whichever that turns out to be.' He rubs his eyes. 'If you want to know what my hesitation costs, ask Sael. She loads the crates. She watches the road they leave on.' It is as close to asking for help as he will come.",
           "Choices": [
             {
+              "Text": "Theron, Sael is dead.",
+              "Target": "SaelLost",
+              "Predicates": [
+                {"Key": "IfListenerIdentifiedRemains", "Value": "sael"},
+                {"Key": "IfNotSpeakerKnows", "Value": "vex.loss.sael:3"}
+              ],
+              "Actions": [
+                {"Key": "Reveal", "Value": "Speaker:vex.loss.sael:3"}
+              ]
+            },
+            {
               "Text": "I'll speak with her.",
-              "Target": "Start"
+              "Target": "Start",
+              "Predicates": [
+                {"Key": "IfNotListenerIdentifiedRemains", "Value": "sael"}
+              ]
             },
             {
               "Text": "Farewell.",
@@ -230,7 +406,17 @@
           "Choices": [
             {
               "Text": "Does the rest of the family know what happened?",
-              "Target": "LyraSecret"
+              "Target": "LyraSecret",
+              "Predicates": [
+                {"Key": "IfNotSpeakerKnows", "Value": "vex.loss.nyla:3"}
+              ]
+            },
+            {
+              "Text": "Does the rest of the family know what happened?",
+              "Target": "LyraRemembered",
+              "Predicates": [
+                {"Key": "IfSpeakerKnows", "Value": "vex.loss.nyla:3"}
+              ]
             },
             {
               "Text": "I'm sorry.",
@@ -244,8 +430,22 @@
           "Text": "'Nyla knows her cousin died. Not the how of it. I couldn't put that in the house along with the grief.' He looks at the twice-marked shelves. 'Maybe the how is the part that would have kept her out of Kess's arithmetic.'",
           "Choices": [
             {
+              "Text": "Theron, Nyla is dead.",
+              "Target": "NylaLost",
+              "Predicates": [
+                {"Key": "IfListenerIdentifiedRemains", "Value": "nyla"},
+                {"Key": "IfNotSpeakerKnows", "Value": "vex.loss.nyla:3"}
+              ],
+              "Actions": [
+                {"Key": "Reveal", "Value": "Speaker:vex.loss.nyla:3"}
+              ]
+            },
+            {
               "Text": "Maybe she should hear it.",
-              "Target": "Start"
+              "Target": "Start",
+              "Predicates": [
+                {"Key": "IfNotListenerIdentifiedRemains", "Value": "nyla"}
+              ]
             },
             {
               "Text": "Farewell.",
@@ -269,7 +469,7 @@
         },
         {
           "ID": "TheronResolve",
-          "Text": "'Then everything in this house changes, or nothing does.' He sets both hands flat on the workbench. 'Before I choose, I want Vorus's own words in front of me. And if Nyla is to take a place beside me, she needs to hear what you just told me.'",
+          "Text": "'Then everything in this house changes, or nothing does.' He sets both hands flat on the workbench. 'Before I choose, I want Vorus's own words in front of me. The next person to take a key to this room needs to hear what you just told me.'",
           "Choices": [
             {
               "Text": "Did Vorus leave you anything in writing?",
@@ -295,12 +495,27 @@
           "Text": "Theron stands among the racked essences with the letter folded inside his coat and no more room left to wait. 'Say it plainly, traveler. You've seen every side of this house. What should House Vex become?'",
           "Choices": [
             {
+              "Text": "Theron, Nyla is dead.",
+              "Target": "NylaLost",
+              "Predicates": [
+                {"Key": "IfListenerIdentifiedRemains", "Value": "nyla"},
+                {"Key": "IfNotSpeakerKnows", "Value": "vex.loss.nyla:3"}
+              ],
+              "Actions": [
+                {"Key": "Reveal", "Value": "Speaker:vex.loss.nyla:3"}
+              ]
+            },
+            {
               "Text": "A healing house. Name Nyla co-leader on Vorus's terms.",
               "Target": "ResolvedRebuild",
-              "Predicates": [{ "Key": "IfPathTaken", "Value": "Vex:TaintedHeir:NylaAwakens" }],
+              "Predicates": [
+                {"Key": "IfPathTaken", "Value": "Vex:TaintedHeir:NylaAwakens"},
+                {"Key": "IfNotSpeakerKnows", "Value": "vex.loss.nyla:3"},
+                {"Key": "IfNotListenerIdentifiedRemains", "Value": "nyla"}
+              ],
               "Actions": [
-                { "Key": "AdvancePressurePoint", "Value": "Vex:PoisonMerchant:resolved:RebuildLegacy" },
-                { "Key": "AddMessage",           "Value": "House Vex returns to the founder's mission, with Nyla bound to it." }
+                {"Key": "AdvancePressurePoint", "Value": "Vex:PoisonMerchant:resolved:RebuildLegacy"},
+                {"Key": "AddMessage", "Value": "House Vex returns to the founder's mission, with Nyla bound to it."}
               ]
             },
             {

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using CavesOfOoo.Core;
+using CavesOfOoo.Core.Inventory.Commands;
 using CavesOfOoo.Data;
 using NUnit.Framework;
 using Application = UnityEngine.Application;
@@ -211,6 +212,172 @@ namespace CavesOfOoo.Tests
                 Assert.GreaterOrEqual(index, 0, npc + " → " + next);
                 Assert.AreEqual(next != "End", ConversationManager.SelectChoice(index), next);
             }
+        }
+
+        private static Entity Relative(GameSessionState state, string id) =>
+            state.ZoneManager.ActiveZone.GetAllEntities().Single(e => e.GetPart<HouseDramaPart>()?.NpcId == id);
+
+        private GameSessionState Carrier()
+        {
+            var state = Fresh();
+            state.Player.Statistics["Strength"] = new Stat { Owner = state.Player, Name = "Strength", BaseValue = 18, Max = 30 };
+            state.Player.GetPart<InventoryPart>().MaxWeight = 250;
+            return state;
+        }
+
+        private static void Take(GameSessionState state, Entity item)
+        {
+            var result = InventorySystem.ExecuteCommand(new PickupCommand(item), state.Player, state.ZoneManager.ActiveZone);
+            Assert.True(result.Success, result.ErrorMessage);
+        }
+
+        private Entity Remains(GameSessionState state, string id)
+        {
+            var zone = state.ZoneManager.ActiveZone;
+            var person = Relative(state, id);
+            var spawner = person.GetPart<CorpsePart>();
+            Assert.NotNull(spawner);
+            var prior = CorpsePart.Factory;
+            try
+            {
+                CorpsePart.Factory = _factory;
+                spawner.BuildCorpseChance = spawner.CorpseChance = 100;
+                person.GetStat("Hitpoints").BaseValue = 0;
+                CombatSystem.HandleDeath(person, null, zone);
+            }
+            finally { CorpsePart.Factory = prior; }
+            Assert.NotNull(spawner.CreatedCorpse);
+            Assert.AreEqual(person.ID, spawner.CreatedCorpse.GetProperty("SourceID"));
+            Assert.True(zone.MoveEntity(spawner.CreatedCorpse, 1, 1));
+            return spawner.CreatedCorpse;
+        }
+
+        [Test]
+        public void OnlyARealEncounterWithTheCouriersRemainsLetsMeBringTheNewsAndOnlyTellingChangesTheron()
+        {
+            var state = Carrier();
+            var zone = state.ZoneManager.ActiveZone;
+            var player = state.Player;
+            var pack = player.GetPart<InventoryPart>();
+            var elder = Relative(state, "theron");
+            var body = Remains(state, "sael");
+            var copy = _factory.CreateEntity(body.BlueprintName);
+            copy.GetPart<RenderPart>().DisplayName = body.GetDisplayName();
+            copy.Properties["CreatureName"] = body.GetProperty("CreatureName");
+            Assert.True(zone.AddEntity(copy, 1, 1));
+            Take(state, copy);
+            pack.MaxWeight = 1;
+            Assert.False(InventorySystem.ExecuteCommand(new PickupCommand(body), player, zone).Success);
+            Talk(state, "theron");
+            Assert.False(Offers("SaelLost"));
+            ConversationManager.EndConversation();
+            pack.MaxWeight = 250;
+            Take(state, body);
+            var actual = elder.ID;
+            elder.ID = "a different Theron";
+            Talk(state, "theron");
+            Assert.False(Offers("SaelLost"));
+            ConversationManager.EndConversation();
+            elder.ID = actual;
+            Talk(state, "theron");
+            Assert.True(Offers("SaelLost"));
+            Assert.False(Offers("NylaLost"));
+            ConversationManager.EndConversation();
+            Talk(state, "theron", "TheronWeight", "PressTheron");
+            Assert.True(Offers("SaelLost"));
+            Assert.False(ConversationManager.VisibleChoices.Any(c => c.Text == "I'll speak with her."));
+            ConversationManager.EndConversation();
+
+            var grave = _factory.CreateEntity("Graveyard");
+            Assert.True(zone.AddEntity(grave, 1, 2));
+            Assert.True(InventorySystem.ExecuteCommand(new PutInContainerCommand(grave, body), player, zone).Success);
+            var resumed = Read(Write(state));
+            Talk(resumed, "theron", "SaelLost");
+            Assert.True(HouseConversationNotes.Read(resumed.Player).Any(n => n.Contains("told Theron") && n.Contains("Sael")));
+            Assert.False(resumed.Player.GetPart<KnowledgePart>().Knows("vex.sael.war-camps", 3));
+            CollectionAssert.Contains(resumed.ZoneManager.ActiveZone.GetAllEntities().Single(e => e.ID == grave.ID)
+                .GetPart<ContainerPart>().Contents.Select(e => e.ID).ToList(), body.ID);
+            ConversationManager.EndConversation();
+            var after = Read(Write(resumed));
+            Talk(after, "theron");
+            Assert.False(Offers("SaelLost"));
+            Assert.False(Offers("WarlordTruth"));
+            Assert.False(Offers("FinalChoice"));
+            ConversationManager.EndConversation();
+            Talk(after, "theron", "TheronWeight");
+            Assert.False(Offers("PressTheron"));
+            Assert.True(Offers("AfterSael"));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void TwoNamedLossesCanBeReportedInEitherOrderWithoutForcingAnEnding(bool courierFirst)
+        {
+            var state = Carrier();
+            foreach (string id in new[] { "nyla", "sael" }) Take(state, Remains(state, id));
+            Talk(state, "theron", courierFirst ? "SaelLost" : "NylaLost", "Start");
+            Assert.AreEqual(!courierFirst, Offers("SaelLost"));
+            Assert.AreEqual(courierFirst, Offers("NylaLost"));
+            ConversationManager.EndConversation();
+            Talk(state, "theron", courierFirst ? "NylaLost" : "SaelLost", "Start");
+            Assert.False(Offers("SaelLost"));
+            Assert.False(Offers("NylaLost"));
+            ConversationManager.EndConversation();
+            Talk(state, "theron", "LyraGrief");
+            Assert.False(Offers("LyraSecret"));
+            Assert.True(Offers("LyraRemembered"));
+            Assert.AreEqual("active", HouseDramaRuntime.GetPressurePointState("Vex", "PoisonMerchant"));
+            Assert.AreEqual("active", HouseDramaRuntime.GetPressurePointState("Vex", "FounderLetter"));
+            Assert.AreEqual(2, HouseConversationNotes.Read(state.Player).Count(n => n.Contains("told Theron")));
+        }
+
+        [Test]
+        public void NewsBeforeTheLetterDoesNotGiveAwayItsContentsOrPromiseASuccessor()
+        {
+            var state = Carrier();
+            Hear(state);
+            Take(state, Remains(state, "nyla"));
+            Talk(state, "theron", "NylaLost", "Start");
+            Assert.False(Offers("FinalChoice"));
+            ConversationManager.EndConversation();
+            Talk(state, "theron", "WarlordTruth", "TheronResolve", "AskLetter");
+            Assert.False(Offers("LetterShared"));
+            Assert.True(Offers("LetterRemembered"));
+            Assert.True(ConversationManager.SelectChoice(ConversationManager.VisibleChoices.ToList().FindIndex(c => c.Target == "LetterRemembered")));
+            ConversationManager.EndConversation();
+            Talk(Read(Write(state)), "theron", "FinalChoice");
+            Assert.True(Offers("ResolvedSever"));
+            Assert.True(Offers("ResolvedCompromise"));
+            Assert.False(Offers("ResolvedRebuild"));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void NylaCanBeLostBeforeOrAfterTakingTheFamilyBench(bool tookBench)
+        {
+            var state = Carrier();
+            Hear(state);
+            Talk(state, "theron", "WarlordTruth", "TheronResolve", "AskLetter", "LetterShared");
+            ConversationManager.EndConversation();
+            Talk(state, "nyla", "Confrontation", "Awakened");
+            ConversationManager.EndConversation();
+            if (tookBench)
+            {
+                Talk(state, "theron", "FinalChoice", "ResolvedRebuild");
+                ConversationManager.EndConversation();
+            }
+            Take(state, Remains(state, "nyla"));
+            if (!tookBench)
+            {
+                Talk(state, "theron", "FinalChoice");
+                Assert.True(Offers("NylaLost"));
+                Assert.False(Offers("ResolvedRebuild"));
+                ConversationManager.EndConversation();
+            }
+            Talk(state, "theron", "NylaLost", "Start");
+            Assert.False(Offers("AfterRebuild"));
+            Assert.AreEqual(tookBench, Offers("AfterNyla"));
+            Assert.AreEqual(!tookBench, Offers("FinalChoice"));
         }
 
         [Test]

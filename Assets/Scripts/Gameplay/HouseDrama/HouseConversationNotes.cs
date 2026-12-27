@@ -21,6 +21,8 @@ namespace CavesOfOoo.Core
             }
 
             Heard("vex.theron.sent-to-sael", "Theron Vex said Sael loaded the crates and watched where they went.");
+            Heard("vex.reported.sael", "I told Theron that Sael had died.");
+            Heard("vex.reported.nyla", "I told Theron that Nyla had died.");
             Heard("vex.sael.war-camps", "Sael saw Vex crates opened at spear racks in camps upriver.");
             Heard("vex.valdris.offer", "Sael said Valdris had asked to buy Vex healing draughts.");
             Heard("vex.vorus.letter", "Theron read Vorus's letter and wanted Nyla to hear it.");
