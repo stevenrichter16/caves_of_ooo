@@ -143,7 +143,9 @@ namespace CavesOfOoo.Tests
             var choice = rows.Single(row => row.Display.Contains("For the road, friend"));
             Assert.AreSame(food, choice.Via);
             Assert.AreSame(_merchant, choice.VisibleWorldTarget);
-            StringAssert.Contains("HP", choice.WorldMenuAside);
+            Assert.AreEqual("+3-12 HP", choice.WorldMenuAside);
+            StringAssert.Contains("heal 3 to 12 HP now", choice.Hint);
+            StringAssert.DoesNotContain("freezing", ItemTacticalUseDescription.Describe(food));
             Assert.True(rows.Any(row => row.Via == spare && !row.Display.Contains("For the road")));
             Assert.True(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(food, choice.Command, at), _player, _zone).Success);
             CollectionAssert.Contains(pack.Objects, spare);

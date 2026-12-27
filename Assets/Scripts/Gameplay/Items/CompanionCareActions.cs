@@ -18,10 +18,14 @@ namespace CavesOfOoo.Core
     // serving has no recipient yet and keeps the uncapped serving range.
     internal static class FirstAidPreview
     {
-        internal static string Gain(Entity patient, string roll)
+        internal static string Gain(Entity patient, string roll) => Gain(patient, roll, out _);
+
+        internal static string Gain(Entity patient, string roll, out string compact)
         {
+            compact = null;
             if (!HealthRestoration.TryRange(patient.GetStat("Hitpoints"), roll, out int low, out int high)
                 || high <= 0) return null;
+            compact = low == high ? $"+{high} HP" : $"+{low}-{high} HP";
             return low == high ? $"heal {high} HP now" : $"heal {low} to {high} HP now";
         }
 
@@ -98,7 +102,7 @@ namespace CavesOfOoo.Core
 
         static (string Display, string Hint, bool Available, string Gain) DescribeAction(Entity item, Entity target, Payload payload)
         {
-            var gain = FirstAidPreview.Gain(target, payload.Healing);
+            var gain = FirstAidPreview.Gain(target, payload.Healing, out string compact);
             string detail = payload.Kind switch
             {
                 "Food" => payload.Description + ".",
@@ -114,7 +118,8 @@ namespace CavesOfOoo.Core
             if (payload.Meal && payload.Kind != "FieldMeal" && target.GetEffect<BleedingEffect>() != null)
                 hint += " Won't stop bleeding.";
             string result = gain ?? (payload.Kind == "FieldMeal" ? "stop one bleed" : payload.Description);
-            return ($"{action} (1 item, {result})", hint, true, gain);
+            if (payload.Meal && gain != null) hint += " Will " + gain + ".";
+            return ($"{action} (1 item, {result})", hint, true, compact);
         }
 
         static Payload HealingMeal(string roll)

@@ -30,8 +30,15 @@ namespace CavesOfOoo.Core
                 case "AbsentmintLeaf":
                     use = "Clear an adjacent companion's confusion. Other conditions remain."; break;
                 case "CookedMeat": case "ToastedEmberwheat": case "RoastedMushroom": case "RoastedHearthbulb": case "RoastedStarapple":
+                    var meal = item.GetPart<FoodPart>();
+                    string limit = meal?.MealStat switch
+                    {
+                        "ColdResistance" => " Cold resistance does not prevent freezing.",
+                        "AcidResistance" or "HeatResistance" => " Resistance does not grant immunity.",
+                        _ => ""
+                    };
                     return Hint("Share one serving with an adjacent companion or a wounded traveler out of combat. "
-                        + "One action. This replaces their previous meal bonus and wears off on their turns. Resistance does not grant immunity or prevent freezing.");
+                        + "One action. This replaces their previous meal bonus and wears off on their turns." + limit);
                 case "FieldMeal":
                     return Hint("Share with an adjacent companion who is hurt or bleeding, or a wounded traveler out of combat. "
                         + "One action heals 3d4 HP and stops one ordinary bleed. Grants no prepared-meal bonus. Self-use remains available.");
