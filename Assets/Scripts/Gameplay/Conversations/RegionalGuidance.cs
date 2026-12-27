@@ -17,6 +17,21 @@ namespace CavesOfOoo.Core
     public static class RegionalGuidance
     {
         public const string ActionName="RememberRegionalDirection";
+
+        // A compass word for a person the player can identify in this view.
+        // Never locate them by a stored position, through a wall or on another floor.
+        internal static string VisibleBearing(Entity player, Entity person)
+        {
+            var zone = player?.SpatialZone;
+            if (zone == null || person == null || person == player || person.SpatialZone != zone
+                || player != StoryletPart.LocalPlayer || !player.HasTag("Player")
+                || zone.GetEntityCell(player) is not Cell here || zone.GetEntityCell(person) is not Cell there
+                || there.Level != here.Level || !WorldResourceActions.DisclosedGroundOccupant(person, zone, there)
+                || there.GetTopVisibleObject() != person || person.GetStatValue("Hitpoints") <= 0
+                || CombatSystem.IsDeathHandled(person)) return "";
+            return PlaceDemandPart.Bearing(zone, player, person);
+        }
+
         public static IReadOnlyList<RegionalTravelLead> Build(Zone zone,Entity speaker,Entity player)
         {
             var result=new List<RegionalTravelLead>();

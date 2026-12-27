@@ -80,25 +80,24 @@ namespace CavesOfOoo.Core
                 : $"Bring {goods}. Goods from anywhere count.";
             string source = parcel ? "Origin" : "Possible source";
             string route = $"{source} · {SourceFromTown(d)}\nReturn to {recipient.GetDisplayName()} in {d.RecipientName} ({d.RecipientX},{d.RecipientY}).";
-            string next = accepted ? "Already accepted. You can deliver or release this request."
-                : parcel && available == false ? "The original parcel is missing. Check back if it turns up."
-                : "Reading leaves this open. Choose ‘accept this request’ to take the work.";
+            string next = accepted ? "Already accepted. Return here to deliver or release."
+                : parcel && available == false ? "Check back if the original parcel turns up."
+                : "Reading leaves this open. Choose ‘accept this request’ to take the job.";
             string status = !available.HasValue ? "Source unchecked." : available.Value
                 ? (parcel ? "Original parcel accounted for." : "Source available.")
                 : (parcel ? "Original parcel missing." : "Source exhausted. Other supplies count.");
             return new AnnouncementDocument(d.Title, accepted ? "ACTIVE DELIVERY" : "REGIONAL REQUEST", new[]
             {
-                new AnnouncementSection("The job", need + "\n" + reward + d.BankBonusText),
+                new AnnouncementSection("The job", need + "\n" + reward + d.BankBonusText + "\n" + next),
                 new AnnouncementSection("The journey", route + "\n" + status + Caution(d, available)),
-                new AnnouncementSection("Your pack", pack),
-                new AnnouncementSection("", next, AnnouncementTone.Muted)
+                new AnnouncementSection("Your pack", pack)
             });
         }
 
         private static string Caution(RegionalSituationDefinition d, bool? available) =>
             d.SourceBiome == BiomeType.Grovelands ? " Choir law charges standing for digging local mineral veins. Some shallow ore caches hold iron-bearing washings. A hand sieve recovers the ore."
             : d.SourceBiome == BiomeType.Sodden ? " Follow the dry approach. Heat makes peat release marsh gas."
-            : d.SourceBiome == BiomeType.Beating ? " Height exposure parches bare heads. Headgear or actual interior shelter protects you."
+            : d.SourceBiome == BiomeType.Beating ? " The Height sun parches bare heads. Wear headgear or go indoors."
             : available == true ? " The marked ripe rows can be harvested once, leaving stubble." : "";
 
         private static string Terms(RegionalSituationDefinition d,Entity recipient,EntityFactory factory,bool? available)
@@ -134,7 +133,8 @@ namespace CavesOfOoo.Core
         {
             internal readonly string Title, Pack, Return, Pay;
             internal readonly bool Ready;
-            internal Progress(RegionalSituationDefinition d, EntityFactory factory, string giver, bool ready, int carried)
+            internal Progress(RegionalSituationDefinition d, EntityFactory factory, string giver, bool ready, int carried,
+                string bearing)
             {
                 Title = d.Title;
                 Ready = ready;
@@ -146,6 +146,7 @@ namespace CavesOfOoo.Core
                     Pack = $"{ItemName(factory, d.ItemBlueprint)} in pack · {carried}/{d.ItemCount}"
                         + (ready ? "" : $". Any source counts.\nOriginal site · {source}");
                 Return = $"Deliver to {giver} in {d.RecipientName} ({d.RecipientX},{d.RecipientY})";
+                if (bearing.Length > 0) Return += $" · in sight, {bearing}";
                 Pay = $"{d.RewardDrams} drams and one {ItemName(factory, d.RewardBlueprint)}.{d.BankBonusText}";
             }
         }
@@ -170,15 +171,17 @@ namespace CavesOfOoo.Core
                 if (entry.QuestId != ActId(instance) || entry.Where != d.RecipientZoneId) continue;
                 if (!player.Properties.TryGetValue(NoteKey(instance), out var note) || string.IsNullOrWhiteSpace(note)
                     || player.GetIntProperty(CompletionKey(instance)) != 0) return false;
+                string bearing = "";
                 if (manager.CachedZones.TryGetValue(entry.Where, out var town))
                 {
                     var giver = RegionalSituations.FindOwner(town, entry.GiverId);
                     var job = giver?.GetPart<RegionalRequestPart>();
                     if (job == null || !job.Accepted || job.Completed || job.InstanceId != instance
                         || job.DefinitionId != d.Id || job.RecipientId != entry.GiverId || part.IsLost(entry)) return false;
+                    if (town == here) bearing = RegionalGuidance.VisibleBearing(player, giver);
                 }
                 bool ready = RegionalRequestPart.HasGoods(player, d, instance, out int carried);
-                progress = new Progress(d, manager.Factory, entry.GiverName, ready, carried);
+                progress = new Progress(d, manager.Factory, entry.GiverName, ready, carried, bearing);
                 return true;
             }
             return false;

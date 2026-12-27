@@ -52,6 +52,19 @@ namespace CavesOfOoo.Concerns
             return "";
         }
 
+        internal static string InSight(ConcernData concern, ClosureEntry entry, Entity reader)
+        {
+            var zone = reader?.SpatialZone;
+            if (zone == null || entry == null || !entry.IsOpen || entry.Where != zone.ZoneID
+                || string.IsNullOrEmpty(entry.GiverId) || StoryletPart.Current?.GetClosure(ConcernRegistry.QuestIdFor(concern.Id)) != entry
+                || WorldLocationContext.For(zone) is not { } manager
+                || !manager.CachedZones.TryGetValue(zone.ZoneID, out var live) || live != zone) return "";
+            var person = RegionalSituations.FindOwner(zone, entry.GiverId);
+            if (person == null || !OwnedBy(concern, person, PlaceOf(person))) return "";
+            string bearing = RegionalGuidance.VisibleBearing(reader, person);
+            return bearing.Length == 0 ? "" : $" · in sight, {bearing}";
+        }
+
         static string JobRole(ConcernData c) => c.Owner == "SaltMaster" ? "salt-master" : OwnerName(c);
 
         internal static string PatchResult(string zoneId, string siteId)

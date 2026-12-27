@@ -107,6 +107,15 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains(d.Kind == RegionalSituationKind.Recovery
                 ? "original sealed" : "from anywhere", terms);
             StringAssert.Contains("Reading leaves this open", terms);
+            var reader = inputObject.AddComponent<AnnouncementUI>();
+            reader.OpenDocument(sheet);
+            StringAssert.Contains("Reading leaves this open", string.Join(" ", reader.VisibleLines));
+            if (id == "wellmeet-filters")
+            {
+                Assert.AreEqual(1, reader.PageCount, "Keep the decision and pack check together.");
+                StringAssert.Contains("go indoors", terms);
+            }
+            reader.Close();
             Assert.That(MessageLog.GetMessages().Last().Length, Is.LessThan(105));
             Assert.IsFalse(b.request.Accepted);
             Assert.IsEmpty(RegionalSituationNotes.Read(player));

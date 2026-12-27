@@ -201,7 +201,9 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains(where, menu.Text);
             Assert.AreEqual(menu.Text.IndexOf(where), menu.Text.LastIndexOf(where));
             Take(host, menu, "blood-price");
-            var pending = CavesOfOoo.Rendering.QuestLogStateBuilder.Build(StoryletPart.Current).Active.Single();
+            var receipt = CavesOfOoo.Rendering.QuestLogStateBuilder.Build(StoryletPart.Current);
+            Assert.False(receipt.HasRegionalTravel, "The local payment has settled the choice.");
+            var pending = receipt.Active.Single();
             Assert.True(pending.WaitingToReport);
             Assert.AreEqual("Payment accepted.", pending.Stages[pending.CurrentStageIndex].Label);
             Assert.That(pending.CurrentObjectives.Single().Text, Does.Contain("after your next turn"));
@@ -457,6 +459,7 @@ namespace CavesOfOoo.Tests
             var journal = CavesOfOoo.Rendering.QuestLogStateBuilder.Build(storylets).Active.Single();
             Assert.That(journal.Stages.Single(row => row.StageId == "report").Label, Does.Contain("Wellmeet").And.Contain("salt"));
             Assert.That(TareObjective(), Does.Contain("Tally (2 east, 2 north of Wellmeet)").And.Contain("salt-master"));
+            Assert.True(CavesOfOoo.Rendering.QuestLogStateBuilder.Build(storylets).HasRegionalTravel);
             StringAssert.Contains("Short Weight", Menu());
             var mend = journal.CurrentObjectives.Single(o => o.ObjectiveId == "true").Text;
             Assert.That(mend, Does.Contain("2 iron spikes").And.Contain("1 leather binding").And.Contain("job open"));
@@ -850,7 +853,10 @@ namespace CavesOfOoo.Tests
             ConcernWorld.OnZoneEntered(player, tally, arriving: true);
             ReadPlaced(tally, "wellmeet-tarebook");
             Tick();
+            Assert.True(CavesOfOoo.Rendering.QuestLogStateBuilder.Build(storylets).HasRegionalTravel, "Still in Tally.");
             MoveTo(home);
+            Assert.False(CavesOfOoo.Rendering.QuestLogStateBuilder.Build(storylets).HasRegionalTravel,
+                "Both remaining choices are local, and neither was chosen for the player.");
             Give("IronSpikeComponent", 2); Give("LeatherBindingComponent", 1);
             var options = Status(master, ShortWeight);
             Assert.True(options.Choices.Any(c => c.GetAction(ConcernConversation.OfferAction) == TellMaster));

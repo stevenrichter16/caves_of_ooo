@@ -38,6 +38,8 @@ namespace CavesOfOoo.Rendering
 
             var activeStates = part.GetActiveQuests();
             bool travel = false;
+            var local = part == StoryletPart.Current && narrativeState == NarrativeStatePart.Current
+                ? StoryletPart.LocalPlayer : null;
             var active = new List<QuestLogActiveEntry>(activeStates.Count);
             for (int i = 0; i < activeStates.Count; i++)
             {
@@ -52,6 +54,9 @@ namespace CavesOfOoo.Rendering
                     ? ConcernRegistry.Get(s.QuestId.Substring(ConcernRegistry.QuestPrefix.Length)) : null;
                 var quest = StoryletRegistry.FindQuest(s.QuestId);
                 bool waitingToReport = false;
+                string heldReading = null;
+                var contact = concern == null ? null : part.GetClosure(s.QuestId);
+                string inSight = concern == null ? "" : ConcernConversation.InSight(concern, contact, local);
                 if (quest != null && quest.Stages != null)
                 {
                     // Full ordered stage rows with per-row status (Qud-parity:
@@ -77,10 +82,7 @@ namespace CavesOfOoo.Rendering
                             string person = ConcernConversation.ReturnTo(concern, issuer);
                             label = status == QuestLogStageStatus.Pending ? $"Return to {person} in {concern.Place}"
                                 : $"Report to {person} in {concern.Place}";
-                            if (!travel && concern.Approaches.Exists(a =>
-                                (a.HasRead && !string.IsNullOrEmpty(a.Read.Place) && a.Read.Place != concern.Place)
-                                || (a.HasCarry && !string.IsNullOrEmpty(a.Carry.Place) && a.Carry.Place != concern.Place)))
-                                travel = true;
+                            label += inSight;
                         }
                         rows.Add(new QuestLogStageRow(id, status, label));
                     }
@@ -101,6 +103,7 @@ namespace CavesOfOoo.Rendering
                                 && narrativeState == NarrativeStatePart.Current && stageId == "work";
                             var reading = liveWork
                                 ? ConcernConversation.HeldReading(concern, StoryletPart.LocalPlayer) : null;
+                            heldReading = reading?.Id;
                             // Dialogue can commit an approach before the storylet's next tick.
                             if (liveWork && ConcernConversation.CommittedWork(concern) is { } committed)
                             {
@@ -110,7 +113,7 @@ namespace CavesOfOoo.Rendering
                                 rows[s.CurrentStageIndex] = new QuestLogStageRow(stageId, QuestLogStageStatus.Current,
                                     ConcernConversation.WorkReceipt(committed));
                                 string issuer = concern.PersonalGiver ? part.GetClosure(s.QuestId)?.GiverName : null;
-                                string reminder = $"Report to {ConcernConversation.ReturnTo(concern, issuer)} in {concern.Place} after your next turn";
+                                string reminder = $"Report to {ConcernConversation.ReturnTo(concern, issuer)} in {concern.Place} after your next turn{inSight}";
                                 objRows.Add(new QuestLogObjectiveRow(committed.Id, reminder, false, false));
                             }
                             else for (int k = 0; k < stage.Objectives.Count; k++)
@@ -150,6 +153,20 @@ namespace CavesOfOoo.Rendering
                             currentObjectives = objRows;
                         }
                     }
+                }
+
+                // A trip may have been one way to do the work. Once the book is
+                // read or a different solution is committed, only a return from
+                // another zone still needs the map reminder.
+                if (!travel && concern != null)
+                {
+                    bool away = local?.SpatialZone is { } here && !string.IsNullOrEmpty(contact?.Where)
+                        && here.ZoneID != contact.Where;
+                    travel = away || (stageId == "work" && !waitingToReport
+                        && concern.Approaches.Exists(a =>
+                            (a.HasRead && a.Id != heldReading && !string.IsNullOrEmpty(a.Read.Place) && a.Read.Place != concern.Place
+                                && (local == null || ConcernConversation.AfterReading(a) == null))
+                            || (a.HasCarry && !string.IsNullOrEmpty(a.Carry.Place) && a.Carry.Place != concern.Place)));
                 }
 
                 active.Add(new QuestLogActiveEntry(
@@ -194,7 +211,7 @@ namespace CavesOfOoo.Rendering
                     open++; bool isLost = part.IsLost(e); if (isLost) lost++;
                     if (!isLost && RegionalSituationNotes.TryProgress(StoryletPart.LocalPlayer, part, e, out var job))
                     {
-                        travel = true;
+                        travel |= !job.Ready || local?.SpatialZone?.ZoneID != e.Where;
                         var stages = new[]
                         {
                             new QuestLogStageRow("find", job.Ready ? QuestLogStageStatus.Done : QuestLogStageStatus.Current, job.Pack),
