@@ -366,6 +366,65 @@ namespace CavesOfOoo.Tests
             public override int Next(int maxValue) => 0;
         }
 
+        [TestCase(11,19,false,false)] // One from home but two from the freight stop.
+        [TestCase(12,17,false,false)] // The porter needs this square.
+        [TestCase(12,18,false,true)]  // Beside both handoffs.
+        [TestCase(11,17,false,false)] // Beside the first stop but too far from the second.
+        [TestCase(11,19,true,true)]   // No active duty.
+        public void AStaffedCounterCanRestOnlyWithinReachOfEveryBookedStop(int x,int y,bool paused,bool offered)
+        {
+            var previous = TurnManager.World;
+            try
+            {
+                var zone = new Zone("Overworld.14.9.0");
+                var shop = CreateCreature(null);
+                shop.SetTag("AllowIdleBehavior");
+                var brain = new BrainPart { CurrentZone = zone, Rng = new ConsiderFurniture() };
+                shop.AddPart(brain);
+                shop.AddPart(new TraderPart());
+                shop.AddPart(new StatusEffectsPart());
+                var chair = CreateChair();
+                Assert.True(zone.AddEntity(shop,11,18));
+                Assert.True(zone.AddEntity(chair,x,y));
+                brain.Stay(11,18);
+                var world = TurnManager.World = new Entity { ID = "trade-world" };
+                var roads = new EstablishedRoadPart();
+                world.AddPart(roads);
+                void AddRoad(string id, int postY)
+                {
+                    var stop = new TravelPoint(zone.ZoneID,12,postY);
+                    var other = new TravelPoint(zone.ZoneID,13,postY);
+                    Assert.True(roads.Add(new EstablishedRoad(id,64,WalkPlan.PolicyVersion,
+                        new[] { other, stop },new[] { stop, other })));
+                }
+                AddRoad("incoming",17);
+                AddRoad("swap",19);
+                world.AddPart(new TradeServicePart { RoadID = "incoming", Away = shop, Paused = paused });
+                var barter = new BarterCircuitPart { RoadID = "swap", Away = shop, Paused = paused };
+                world.AddPart(barter);
+                void Check(bool expected)
+                {
+                    brain.ClearGoals();
+                    brain.PushGoal(new BoredGoal());
+                    brain.PeekGoal().TakeAction();
+                    Assert.AreEqual(expected,chair.GetPart<ChairPart>().Occupied);
+                    brain.ClearGoals();
+                    Assert.False(chair.GetPart<ChairPart>().Occupied);
+                }
+                Check(offered);
+                if (paused)
+                {
+                    barter.Worker = CreateCreature(null);
+                    barter.LastOrderID = "return";
+                    barter.Worker.AddPart(new ExchangeDutyPart { ID = "return" });
+                    Check(true); // (11,19) is beside (12,19), the one surviving duty.
+                    Assert.True(zone.MoveEntity(chair,11,17));
+                    Check(false);
+                }
+            }
+            finally { TurnManager.World = previous; }
+        }
+
         [TestCase(false, false, false)]
         [TestCase(false, true, false)]
         [TestCase(true, false, false)]

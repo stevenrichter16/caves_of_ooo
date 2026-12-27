@@ -81,25 +81,53 @@ namespace CavesOfOoo.Core
         // Furniture offers can keep a resident away indefinitely. A standing
         // order needs its actual recipient, even between the porter's visits.
         // Read the world contracts so cancelled posts need no tag cleanup.
-        internal static bool OnDuty(Entity resident)
+        internal static bool OnDuty(Entity resident) => OnDuty(resident,null,out _);
+
+        // The agreed stop is the porter's square. A chair beside the merchant's
+        // original counter may leave one of several stops beyond arm's reach.
+        internal static bool OnDuty(Entity resident, Cell seat, out bool missesStop)
         {
+            missesStop = false;
             if (resident?.HasPart<TraderPart>() != true || TurnManager.World is not { } world) return false;
+            var roads = seat == null ? null : world.GetPart<EstablishedRoadPart>();
+            bool working = false;
             foreach (var part in world.Parts)
+            {
+                string roadID;
+                bool home;
                 switch (part)
                 {
                     case TradeServicePart line when line.Home == resident || line.Away == resident:
-                        if (!line.Paused || line.Worker?.GetPart<FreightStopsPart>()?.DutyID == line.LastOrderID
-                            && line.LastOrderID != null) return true;
+                        if (line.Paused && (line.LastOrderID == null
+                            || line.Worker?.GetPart<FreightStopsPart>()?.DutyID != line.LastOrderID)) continue;
+                        roadID = line.RoadID;
+                        home = line.Home == resident;
                         break;
                     case BarterCircuitPart swap when swap.Home == resident || swap.Away == resident:
-                        if (!swap.Paused || swap.Worker?.GetPart<ExchangeDutyPart>()?.ID == swap.LastOrderID
-                            && swap.LastOrderID != null) return true;
+                        if (swap.Paused && (swap.LastOrderID == null
+                            || swap.Worker?.GetPart<ExchangeDutyPart>()?.ID != swap.LastOrderID)) continue;
+                        roadID = swap.RoadID;
+                        home = swap.Home == resident;
                         break;
                     case CounterSchedulePart schedule when schedule.Merchant == resident && !schedule.Paused:
                     case MarketSupplyPart market when market.Buyer == resident && market.NextTick >= 0:
-                        return true;
+                        working = true;
+                        continue;
+                    default:
+                        continue;
                 }
-            return false;
+                working = true;
+                if (roads == null) return true;
+                if (!roads.TryGet(roadID,out var road)) continue;
+                var stop = (home ? road.Outward : road.Home)[0];
+                if (seat.ParentZone?.ZoneID != stop.ZoneID || seat.Level != stop.Level
+                    || AIHelpers.ChebyshevDistance(seat.X,seat.Y,stop.X,stop.Y) != 1)
+                {
+                    missesStop = true;
+                    return true;
+                }
+            }
+            return working;
         }
 
         // Candidate positions only. The walker tests the body, load and hazards.

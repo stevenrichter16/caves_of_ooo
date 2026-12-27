@@ -217,14 +217,13 @@ namespace CavesOfOoo.Core
         {
             if (!ParentBrain.Staying || !ParentBrain.HasStartingCell) return false;
             int radius = ParentEntity.GetIntProperty(IdleFurnitureRadius);
-            // Some freight counters have no staple stock. Their keepers
-            // still need to be close by when the porter returns.
-            if (radius == 0 && ParentEntity.HasPart<TraderPart>()
-                && (MerchantStockService.ManagesStaples(ParentEntity) || TradePosts.OnDuty(ParentEntity)))
-                radius = 2;
-            if (radius <= 0) return false;
+            if (radius == 0 && !ParentEntity.HasPart<TraderPart>()) return false;
             var cell = CurrentZone?.GetEntityCell(target);
-            return cell != null && AIHelpers.ChebyshevDistance(ParentBrain.StartingCellX,
+            if (cell == null) return false;
+            bool working = TradePosts.OnDuty(ParentEntity,cell,out bool missesStop);
+            if (missesStop) return true;
+            if (radius == 0 && (working || MerchantStockService.ManagesStaples(ParentEntity))) radius = 2;
+            return radius > 0 && AIHelpers.ChebyshevDistance(ParentBrain.StartingCellX,
                 ParentBrain.StartingCellY, cell.X, cell.Y) > radius;
         }
 
