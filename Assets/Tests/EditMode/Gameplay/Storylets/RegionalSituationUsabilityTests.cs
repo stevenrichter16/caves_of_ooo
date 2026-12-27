@@ -216,6 +216,30 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void VisibleBearingsReserveCloseByForAnActionableNeighbor()
+        {
+            var (zone, merchant, request) = Bind("wellmeet-filters");
+            var at = zone.GetEntityCell(merchant);
+            int x = at.X + 3 < Zone.Width ? 1 : -1;
+            int y = at.Y + 3 < Zone.Height ? 1 : -1;
+            string way = (y == 1 ? "north" : "south") + (x == 1 ? "west" : "east");
+            string Bearing(int dx, int dy)
+            {
+                MovePlayer(zone, at.X + dx * x, at.Y + dy * y);
+                at.Explored = at.IsVisible = true;
+                return RegionalGuidance.VisibleBearing(player, merchant);
+            }
+            Assert.AreEqual(way, Bearing(2, 3));
+            Assert.AreEqual(way, Bearing(2, 1));
+            Assert.False(request.CanAct(player, zone, "read"));
+            Assert.AreEqual(x == 1 ? "west" : "east", Bearing(3, 0));
+            Assert.AreEqual("close by", Bearing(1, 1));
+            Assert.True(request.CanAct(player, zone, "read"));
+            at.IsVisible = false;
+            Assert.IsEmpty(RegionalGuidance.VisibleBearing(player, merchant));
+        }
+
+        [Test]
         public void RegionalRemindersUseTownCompassAndLeaveUnknownLocationsBlank()
         {
             Assert.Zero(RegionalSituationNotes.MeetingSector(null));

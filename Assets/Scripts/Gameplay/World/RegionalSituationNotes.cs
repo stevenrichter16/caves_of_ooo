@@ -18,7 +18,7 @@ namespace CavesOfOoo.Core
         // The player's own position when they agreed. Older notes have no
         // sector, and a conversation can never update this from a hidden NPC.
         private static readonly string[] MeetingAreas =
-            { "", "north-west", "north", "north-east", "west", "centre", "east", "south-west", "south", "south-east" };
+            { "", "northwest", "north", "northeast", "west", "centre", "east", "southwest", "south", "southeast" };
         internal static int MeetingSector(Cell at) =>
             at == null || at.X < 0 || at.X >= Zone.Width || at.Y < 0 || at.Y >= Zone.Height
                 ? 0 : 1 + at.X * 3 / Zone.Width + 3 * (at.Y * 3 / Zone.Height);

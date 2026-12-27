@@ -28,8 +28,7 @@ namespace CavesOfOoo.Concerns
                     if (state == State.Offerable)
                     {
                         if (FactionManager.IsHostile(person, reader) && !person.HasTag("SpeaksToHostiles")) continue;
-                        string bearing = WorldResourceActions.DisclosedGroundOccupant(person, zone, zone.GetEntityCell(person))
-                            ? PlaceDemandPart.Bearing(zone, reader, person) : "";
+                        string bearing = RegionalGuidance.VisibleBearing(reader, person);
                         return c.Title + " · Ask the " + JobRole(c) + (bearing == "" ? "" : " (" + bearing + ")") + ".";
                     }
                     if (state == State.Working && site.HasPatch && CommittedWork(c) == null)

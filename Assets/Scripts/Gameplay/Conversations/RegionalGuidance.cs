@@ -29,7 +29,10 @@ namespace CavesOfOoo.Core
                 || there.Level != here.Level || !WorldResourceActions.DisclosedGroundOccupant(person, zone, there)
                 || there.GetTopVisibleObject() != person || person.GetStatValue("Hitpoints") <= 0
                 || CombatSystem.IsDeathHandled(person)) return "";
-            return PlaceDemandPart.Bearing(zone, player, person);
+            // A visible contact can be located more precisely than an
+            // approximate tip about where a buyer spends the day.
+            int dx = there.X - here.X, dy = there.Y - here.Y;
+            return Math.Max(Math.Abs(dx), Math.Abs(dy)) <= 1 ? "close by" : SoundingRodPart.Bearing(dx, dy);
         }
 
         public static IReadOnlyList<RegionalTravelLead> Build(Zone zone,Entity speaker,Entity player)
