@@ -124,8 +124,8 @@
         {
           "Id": "true",
           "Kind": "Restore",
-          "Label": "Mend the pan scales for good with two iron spikes and a leather binding.",
-          "Objective": "Mend Wellmeet's scales for good (2 iron spikes, 1 leather binding). A patch only buys time.",
+          "Label": "Mend the scales with two iron spikes and a leather binding. A patch only buys time.",
+          "Objective": "Mend Wellmeet's scales for good",
           "Restore": {
             "Site": "Scales"
           },

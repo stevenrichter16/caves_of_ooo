@@ -311,7 +311,14 @@ namespace CavesOfOoo.Rendering
             _questRows.Clear();
             if (_snapshot.ActiveCount == 0 && _snapshot.CompletedCount == 0
                 && _snapshot.RefusedCount == 0 && _snapshot.UnspokenCount == 0)
+            {
                 AddQuestText(2, "You have no quests yet.", ColDim);
+                AddQuestText(2, "", ColDim);
+                AddQuestText(2, "An ! above someone means they have work to offer.", ColQuest);
+                AddQuestText(2, NativeGamepadInput.ShowHints
+                    ? "Stand nearby. Press A to interact and choose Chat."
+                    : "Stand nearby. Press C, then their direction, and choose Chat.", ColDim);
+            }
             else
             {
                 AddQuestText(2, "ACTIVE", ColHeader);

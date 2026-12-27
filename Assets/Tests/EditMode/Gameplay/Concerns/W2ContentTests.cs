@@ -350,6 +350,66 @@ namespace CavesOfOoo.Tests
 
         // ════════════════ Wellmeet: Short Weight ════════════════
 
+        [Test]
+        public void AScaleInspectionLeadsToTheRightPersonAndOnlyALastingRepairSettlesTheJob()
+        {
+            var (_, home, scales, _) = OpenWellmeetScales();
+            var master = Who(home, "SaltMaster");
+            var part = scales.GetPart<PlaceSiteObjectPart>();
+            var at = home.GetEntityCell(scales);
+            string Menu()
+            {
+                var lines = new List<string>();
+                part.AppendMenuStatus(new DescribeContext { Owner = scales, Cell = at, Zone = home, Viewer = player }, lines);
+                return string.Join(" ", lines);
+            }
+            StringAssert.Contains("salt-master", Menu());
+            StringAssert.Contains("salt-master", part.ExamineRepairRequirements());
+            StringAssert.DoesNotContain("guest-right", Menu());
+            Assert.IsFalse(storylets.IsQuestActive(ConcernRegistry.QuestIdFor(ShortWeight)));
+            var pitch = ConcernConversation.BuildNode("pitch|" + ShortWeight, master, player);
+            Assert.That(pitch.Text, Does.Contain("One approach").And.Contain("iron spikes").And.Contain("tare-book").And.Not.Contain("charge for"));
+            Assert.IsNull(ConcernConversation.Accept(master, player, ShortWeight));
+            var journal = CavesOfOoo.Rendering.QuestLogStateBuilder.Build(storylets).Active.Single();
+            Assert.That(journal.Stages.Single(row => row.StageId == "report").Label, Does.Contain("Wellmeet").And.Contain("salt"));
+            Assert.That(TareObjective(), Does.Contain("2 east").And.Contain("2 north").And.Contain("Wellmeet"));
+            StringAssert.Contains("Short Weight", Menu());
+            var mend = journal.CurrentObjectives.Single(o => o.ObjectiveId == "true").Text;
+            Assert.That(mend, Does.Contain("2 iron spike").And.Contain("1 leather binding").And.Contain("job open"));
+            StringAssert.Contains(mend, Status(master, ShortWeight).Text);
+            Give("SilverSand", 2);
+            var patch = Choice(Status(master, ShortWeight), "Patch the pan scales");
+            Assert.That(patch.Text, Does.Contain("18 hours").And.Contain("stays open"));
+            Assert.True(InventorySystem.PerformAction(player, scales, "PlaceSiteRepair|Patch", home));
+            Assert.That(MessageLog.GetPendingAnnouncementsSnapshot().Last(), Does.Contain("Short Weight").And.Contain("stays open"));
+            Tick();
+            Assert.Zero(Approach(ShortWeight));
+            StringAssert.Contains("A patch won't settle it", Menu());
+            Give("IronSpikeComponent", 2); Give("LeatherBindingComponent", 1);
+            Assert.True(InventorySystem.PerformAction(player, scales, "PlaceSiteRepair|Lasting", home));
+            Tick();
+            Assert.AreEqual(1, Approach(ShortWeight));
+            Assert.IsNull(ConcernConversation.Report(master, player, ShortWeight));
+            StringAssert.DoesNotContain("Short Weight", Menu());
+            StringAssert.DoesNotContain("salt-master", Menu());
+        }
+
+        [Test]
+        public void MendingFirstIsRecognizedWithoutInventingAnotherCrack()
+        {
+            var (_, home, scales, _) = OpenWellmeetScales();
+            var master = Who(home, "SaltMaster");
+            Give("IronSpikeComponent", 2); Give("LeatherBindingComponent", 1);
+            Assert.True(InventorySystem.PerformAction(player, scales, "PlaceSiteRepair|Lasting", home));
+            StringAssert.DoesNotContain("Short Weight stays open", MessageLog.GetPendingAnnouncementsSnapshot().Last());
+            string pitch = ConcernConversation.BuildNode("pitch|" + ShortWeight, master, player).Text;
+            Assert.That(pitch, Does.Contain("already").And.Not.Contain("is cracked").And.Not.Contain("tare-book"));
+            Assert.IsNull(ConcernConversation.Accept(master, player, ShortWeight));
+            Tick();
+            Assert.AreEqual(1, Approach(ShortWeight));
+            Assert.IsNull(ConcernConversation.Report(master, player, ShortWeight));
+        }
+
         [Test] public void TheScalesTrueForGoodOnlyWithIron()
         {
             var (_, wellmeet, _, merchant) = OpenWellmeetScales();

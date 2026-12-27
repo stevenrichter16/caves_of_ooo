@@ -65,7 +65,7 @@ namespace CavesOfOoo.Rendering
                             : QuestLogStageStatus.Pending;
                         string id = quest.Stages[j].ID ?? string.Empty;
                         string label = null;
-                        if (concern != null && id == "report" && status == QuestLogStageStatus.Current)
+                        if (concern != null && id == "report" && status != QuestLogStageStatus.Done)
                         {
                             // Use this journal's ledger. A shared office can take a
                             // report after turnover, a personal request cannot.
@@ -120,7 +120,7 @@ namespace CavesOfOoo.Rendering
                                 string text = o.Text;
                                 if (liveWork && !done)
                                     text = ConcernConversation.InPackObjective(concern, o.ID, StoryletPart.LocalPlayer)
-                                        ?? ConcernConversation.AfterReading(concern.Approaches.Find(a => a.Id == o.ID)) ?? text;
+                                        ?? ConcernConversation.JournalObjective(concern, o.ID, text);
                                 if (!done && s.QuestId == StillleafArchiveContent.QuestId && o.ID == "choose"
                                     && part == StoryletPart.Current && narrativeState == NarrativeStatePart.Current)
                                     text = StillleafSaltVault.CustodyReminder(StoryletPart.LocalPlayer) + text;

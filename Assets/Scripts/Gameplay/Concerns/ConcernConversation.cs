@@ -249,11 +249,23 @@ namespace CavesOfOoo.Concerns
         static NodeData PitchNode(ConcernData c, Entity speaker, Entity listener)
         {
             Record("Offered", speaker, c, null);
-            var text = new StringBuilder(c.Pitch);
-            if (!string.IsNullOrWhiteSpace(c.DecisionNote)) text.Insert(0, c.DecisionNote + "\n\n");
+            var text = new StringBuilder();
             string terms = c.Reward?.DescribePayment(ConversationActions.Factory) ?? "";
-            if (terms.Length > 0) text.Insert(0, "On return · " + terms + "\n\n");
-            foreach (var a in c.Approaches) text.Append("\n\n- ").Append(a.Label);
+            if (terms.Length > 0) text.Append("On return · ").Append(terms);
+            if (AlreadyRepaired(c) is { } finished)
+            {
+                if (terms.Length > 0) text.Append("\n\n");
+                text.Append("The work on the ").Append(finished.Name)
+                    .Append(" is already done. Let me put your name to it.");
+            }
+            else
+            {
+                if (terms.Length > 0) text.Append("   ·   ");
+                text.Append("One approach is enough.\n\n");
+                if (!string.IsNullOrWhiteSpace(c.DecisionNote)) text.Append(c.DecisionNote).Append("\n\n");
+                text.Append(c.Pitch).Append('\n');
+                foreach (var a in c.Approaches) text.Append("\n- ").Append(a.Label);
+            }
             var n = Node("pitch|" + c.Id, text.ToString());
             n.Choices.Add(new ChoiceData { Text = "[I'll see to it.]", Target = "Start",
                 Actions = new List<ConversationParam> { new ConversationParam { Key = AcceptAction, Value = c.Id } } });
@@ -283,7 +295,7 @@ namespace CavesOfOoo.Concerns
                 return waiting;
             }
             if (CommittedWork(c) is { } committed) return CommittedStatusNode(c, committed, speaker, listener);
-            var text = new StringBuilder(string.IsNullOrWhiteSpace(c.DecisionNote) ? "\"Any word on it?\"" : c.DecisionNote);
+            var text = new StringBuilder(string.IsNullOrWhiteSpace(c.DecisionNote) ? "One approach is enough." : c.DecisionNote);
             text.Append('\n');
             var quest = StoryletPart.Current?.GetQuestState(ConcernRegistry.QuestIdFor(c.Id));
             var reading = PendingReading(c, speaker, listener);
@@ -298,7 +310,7 @@ namespace CavesOfOoo.Concerns
                 {
                     string preview = done ? null : PlaceSiteRepairs.WeirPreview(site, listener, lasting: true);
                     if (preview != null) text.Append(". ").Append(preview);
-                    else text.Append(" (needs ").Append(Needs(site.Lasting)).Append(")");
+                    else if (!done) text.Append(RepairTerms(site));
                 }
                 if (a.HasSupply && !IsDone(c, a))
                 {
@@ -337,7 +349,10 @@ namespace CavesOfOoo.Concerns
                     if (restore.HasPatch && state.Stage == RepairStage.Fouled && CanFix(listener, restore.Patch))
                     {
                         string preview = PlaceSiteRepairs.WeirPreview(restore, listener, lasting: false);
-                        n.Choices.Add(new ChoiceData { Text = "[Patch the " + restore.Name + " for now." + (preview == null ? "" : " " + preview) + "]", Target = "",
+                        preview ??= "Uses " + PlaceSiteRepairs.NeedsPlain(restore.Patch) + ". Holds for "
+                            + WorldClock.DescribeDuration(restore.Patch.RelapseTurns) + ".";
+                        n.Choices.Add(new ChoiceData { Text = "[Patch the " + restore.Name + " for now. "
+                            + preview + " Job stays open.]", Target = "",
                             Actions = new List<ConversationParam> { new ConversationParam { Key = RepairAction, Value = c.Place + ":" + restore.Id + ":Patch" } } });
                     }
                 }
@@ -567,20 +582,6 @@ namespace CavesOfOoo.Concerns
                     && SelectedApproach(c) == a ? ReportNode(c, null) : CommittedStatusNode(c, a, speaker, listener);
             }
             return null;
-        }
-
-        static string Needs(PlaceSiteFixData fix)
-        {
-            var b = new StringBuilder();
-            foreach (var m in fix.Materials)
-            {
-                if (b.Length > 0) b.Append(", ");
-                if (PlaceSiteRepairs.AllowsMix(m)) b.Append(PlaceSiteRepairs.MaterialRequirement(m));
-                else b.Append(m.Count).Append(' ').Append(m.SubstituteBlueprint == null
-                    ? SplitWords(m.Blueprint).ToLowerInvariant() : PlaceSiteRepairs.MaterialName(m));
-            }
-            if (!string.IsNullOrEmpty(fix.Tool)) b.Append("; with a ").Append(SplitWords(fix.Tool).ToLowerInvariant());
-            return b.ToString();
         }
 
         static bool CanFix(Entity actor, PlaceSiteFixData fix) => PlaceSiteRepairs.HasMaterials(actor, fix) && PlaceSiteRepairs.HasTool(actor, fix);

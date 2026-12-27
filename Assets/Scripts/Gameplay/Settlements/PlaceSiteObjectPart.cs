@@ -104,6 +104,8 @@ namespace CavesOfOoo.Core
                     : "Patched for now" + (left == "" ? "." : " for " + left + "."),
                 "", "Lasting repair"
             };
+            if (ConcernConversation.WorkAtSite(data, ParentEntity, CavesOfOoo.Storylets.StoryletPart.LocalPlayer) is string work)
+                lines.Insert(1, work);
             AddRepairRequirements(lines, data.Lasting);
             if (data.HasPatch && site.Stage == RepairStage.Fouled)
             {
@@ -155,6 +157,8 @@ namespace CavesOfOoo.Core
             if (ContractStatus is string booked) { lines.Add(booked); return; }
             string left = Remaining(site);
             lines.Add("The " + data.Name + (Plural ? " are " : " is ") + StateWord(site) + (left == "" ? "." : " (" + left + ")."));
+            if (ConcernConversation.WorkAtSite(data, ParentEntity, context.Viewer) is string notice)
+                lines.Add(notice);
             if (site.Stage >= RepairStage.StableRepair) return;
             // Found in play on 2026-12-12 at Tine: this menu is the first thing a player
             // reads at a broken installation, and it was the one surface that did not say

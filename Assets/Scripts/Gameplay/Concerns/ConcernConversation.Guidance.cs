@@ -1,0 +1,92 @@
+using System;
+using System.Linq;
+using CavesOfOoo.Core;
+using CavesOfOoo.Storylets;
+
+namespace CavesOfOoo.Concerns
+{
+    public static partial class ConcernConversation
+    {
+        // An actual job can be discovered from either end. Do not add
+        // directions to a missing issuer, a copy of a site or an old save's
+        // borrowed house role. The public notice never identifies a solution.
+        internal static string WorkAtSite(PlaceSiteData site, Entity body, Entity reader)
+        {
+            var zone = body?.SpatialZone;
+            if (zone == null || reader?.SpatialZone != zone || reader != StoryletPart.LocalPlayer
+                || StoryletPart.Current == null || zone.GetEntityCell(body) is not { IsVisible: true, Explored: true }
+                || PlaceConsequences.InstalledSite(zone, site.Place, site.Id) != body) return null;
+            foreach (var c in ConcernRegistry.All)
+            {
+                if (c.Place != site.Place || !c.Approaches.Any(a => a.HasRestore && a.Restore.Site == site.Id)) continue;
+                foreach (var person in zone.GetReadOnlyEntities())
+                {
+                    if (person.BlueprintName != c.Owner || person.GetStatValue("Hitpoints") <= 0
+                        || CombatSystem.IsDeathHandled(person) || !OwnedBy(c, person, site.Place)) continue;
+                    var state = StateOf(c, person, reader);
+                    if (state == State.Offerable)
+                        return c.Title + " · Ask the " + JobRole(c) + ".";
+                    if (state == State.Working && site.HasPatch && CommittedWork(c) == null)
+                        return c.Title + " · A patch won't settle it.";
+                }
+            }
+            return null;
+        }
+
+        static string JobRole(ConcernData c) => c.Owner == "SaltMaster" ? "salt-master" : OwnerName(c);
+
+        internal static string PatchResult(string zoneId, string siteId)
+        {
+            var journal = StoryletPart.Current;
+            if (journal == null) return null;
+            foreach (var c in ConcernRegistry.All)
+            {
+                if (!journal.IsQuestActive(ConcernRegistry.QuestIdFor(c.Id)) || PlaceSites.ZoneIdOf(c.Place) != zoneId
+                    || StateOf(c, null, null) != State.Working || CommittedWork(c) != null
+                    || !c.Approaches.Any(a => a.HasRestore && a.Restore.Site == siteId)) continue;
+                return c.Title + " stays open. A patch buys time but doesn't count as a lasting repair.";
+            }
+            return null;
+        }
+
+        // Match the default restore rule used when compiling the job. A paid
+        // contract is separate work. Looking never initializes a site.
+        static PlaceSiteData AlreadyRepaired(ConcernData concern)
+        {
+            if (SettlementManager.Current is not { } manager) return null;
+            foreach (var a in concern.Approaches)
+            {
+                if (!a.HasRestore || a.Triggers?.Count > 0) continue;
+                if (manager.TryGetExistingSite(PlaceSites.ZoneIdOf(concern.Place), a.Restore.Site, out var site)
+                    && site.Stage >= RepairStage.StableRepair && site.ResolvedByMethod != RepairMethodId.Contracted)
+                    return PlaceSiteCatalog.Get(concern.Place, a.Restore.Site);
+            }
+            return null;
+        }
+
+        static string RepairTerms(PlaceSiteData site) =>
+            " (" + PlaceSiteRepairs.NeedsPlain(site.Lasting) + ")"
+            + (site.HasPatch ? ". A patch buys time but leaves the job open." : "");
+
+        // Supply only the bearing between places already identified in a
+        // commitment. No search for a document or a resident on a hidden map.
+        internal static string JournalObjective(ConcernData c, string objectiveId, string original)
+        {
+            var a = c.Approaches.Find(x => x.Id == objectiveId);
+            if (a == null) return original;
+            if (a.HasRestore && PlaceSiteCatalog.Get(c.Place, a.Restore.Site) is { } site)
+                return original + RepairTerms(site);
+            if (AfterReading(a) is string known) return known;
+            if (a.HasRead && ConcernWorld.HasRead(a.Read) && !(a.Triggers?.Count > 0))
+                return "Read. Your journal will update after your next turn.";
+            var destination = a.HasRead ? a.Read.Place : a.HasCarry ? a.Carry.Place : null;
+            if (string.IsNullOrWhiteSpace(destination) || c.Place == destination || string.IsNullOrEmpty(original)
+                || original.IndexOf(destination, StringComparison.OrdinalIgnoreCase) < 0
+                || PlaceSites.ZoneIdOf(c.Place) is not string origin || PlaceSites.ZoneIdOf(destination) is not string goal)
+                return original;
+            var from = WorldMap.FromZoneID(origin);
+            var to = WorldMap.FromZoneID(goal);
+            return original.TrimEnd('.') + " (" + RegionalGuidance.MapSteps(to.x - from.x, to.y - from.y) + " of " + c.Place + ")";
+        }
+    }
+}

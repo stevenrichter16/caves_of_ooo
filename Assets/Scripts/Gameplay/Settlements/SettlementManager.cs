@@ -620,7 +620,10 @@ namespace CavesOfOoo.Core
                 site.ResolvedByMethod = RepairMethodId.PatchedRepair;
                 site.RelapseAtTurn = (int)Math.Min(int.MaxValue, (long)site.ResolvedAtTurn + fix.RelapseTurns);
             }
-            MessageLog.AddAnnouncement(fix.Text);
+            string message = fix.Text;
+            if (!lasting && CavesOfOoo.Concerns.ConcernConversation.PatchResult(settlementId, site.SiteId) is string reminder)
+                message += "\n\n" + reminder;
+            MessageLog.AddAnnouncement(message);
             SyncConditions(state);
             RaiseSiteChanged(settlementId, site);
         }

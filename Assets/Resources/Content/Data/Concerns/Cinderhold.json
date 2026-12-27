@@ -13,8 +13,8 @@
         {
           "Id": "pump",
           "Kind": "Restore",
-          "Label": "Mend the pump: iron spikes, an oak haft and a binding, or clay to get it turning.",
-          "Objective": "Get Cinderhold's pump working",
+          "Label": "Mend the pump with two iron spikes, an oak haft and a binding. Clay only buys time.",
+          "Objective": "Mend Cinderhold's pump for good",
           "Restore": {
             "Site": "Pump"
           },
