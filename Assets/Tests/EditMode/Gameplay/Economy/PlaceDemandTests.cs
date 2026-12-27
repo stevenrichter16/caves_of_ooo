@@ -192,6 +192,9 @@ namespace CavesOfOoo.Tests
         {
             var (manager, zone, buyer, seller) = WellmeetMarket();
             var offer = PlaceDemandPart.Of(buyer);
+            string greeting = PlaceDemandPart.AppendText("", buyer, "Start", seller);
+            Assert.That(greeting, Does.Contain("buys silver sand or coarse grit").And.Contain("4 more").And.Contain("patch")
+                .And.Contain("pan scales are").And.Not.Contain("pan scales is"));
             Assert.That(buyer.GetPart<TraderPart>().StockTable, Is.EqualTo("QuartermasterStock").Or.EqualTo("MerchantStock"));
             Assert.That(offer.Remaining, Is.EqualTo(4));
             Assert.That(PlaceConsequences.PriceModifier(buyer), Is.EqualTo(1.0));

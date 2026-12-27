@@ -222,7 +222,8 @@ namespace CavesOfOoo.Core
                 && PlaceConsequences.InstalledSite(speaker.SpatialZone, definition.Place, definition.SiteId) is { } site)
             {
                 string way = Bearing(speaker.SpatialZone, listener, site);
-                if (way.Length > 0) said += $" The {demand.SiteName()} is {way}" + (way == "close by" ? "." : " of here.");
+                string verb = site.GetPart<PlaceSiteObjectPart>()?.Plural == true ? "are" : "is";
+                if (way.Length > 0) said += $" The {demand.SiteName()} {verb} {way}" + (way == "close by" ? "." : " of here.");
                 if (TimberLead(speaker.SpatialZone, definition) is string lead) said += "\n" + lead;
             }
             var terms = demand.BarterTerms(definition, left);
