@@ -152,6 +152,82 @@ namespace CavesOfOoo.Tests
 
         // ── noticing it ──────────────────────────────────────────────────
 
+        // Give the ordinary wander shuffle west first, then north-east. No forced movement.
+        sealed class WestFirst : Random
+        {
+            public override int Next(int maxValue) => maxValue == 7 ? 0 : Math.Max(0, maxValue - 1);
+        }
+
+        static string[] Cues(Entity animal)
+        {
+            var requests = AsciiFxBus.Drain();
+            try
+            {
+                return requests.Where(r => r.Type == AsciiFxRequestType.EventText && r.Anchor == animal && !r.BlocksTurnAdvance)
+                    .Select(r => r.Text).ToArray();
+            }
+            finally { foreach (var request in requests) AsciiFxBus.Release(request); }
+        }
+
+        [TestCase("Campfire", true)]
+        [TestCase("CampHearth", false)]
+        public void APassingReedfrogOnlyTeachesWhenTheFireChangesItsCourse(string hearth, bool burning)
+        {
+            Place(hearth, 12, 10);
+            var frog = Beast("Reedfrog", 16); var brain = frog.GetPart<BrainPart>(); brain.Rng = new WestFirst();
+            Act(frog);
+            Assert.AreSame(Zone.GetCell(15, 10), Zone.GetEntityCell(frog));
+            Assert.IsEmpty(Cues(frog)); Assert.IsEmpty(Notes);
+            // A read-only direction query cannot itself give the lesson.
+            AIHelpers.RandomPassableDirection(frog, Zone, new WestFirst());
+            Assert.IsEmpty(Cues(frog)); Assert.IsEmpty(Notes);
+            Act(frog);
+            Assert.AreSame(burning ? Zone.GetCell(16, 9) : Zone.GetCell(14, 10), Zone.GetEntityCell(frog));
+            Assert.IsNull(brain.Target); Assert.False(Struck);
+            if (!burning) { Assert.IsEmpty(Notes); Assert.IsEmpty(Cues(frog)); return; }
+            CollectionAssert.AreEqual(new[] { "Veers off" }, Cues(frog));
+            CollectionAssert.AreEqual(new[] { "You notice: the reedfrog keeps clear of an open flame." }, Notes);
+            StringAssert.Contains("keeps clear of an open flame", Look(frog));
+            Act(frog); Act(frog);
+            Assert.IsEmpty(Cues(frog)); Assert.AreEqual(1, Notes.Length);
+        }
+
+        [TestCase("fire")] [TestCase("from")] [TestCase("to")] [TestCase("wall")] [TestCase("trapped")]
+        public void AnUnwitnessedOrImpossibleDetourDoesNotTeach(string why)
+        {
+            Place("Campfire", 12, 10);
+            var frog = Beast("Reedfrog", 15); frog.GetPart<BrainPart>().Rng = new WestFirst();
+            if (why == "fire") Zone.GetCell(12, 10).IsVisible = false;
+            if (why == "from") Zone.GetCell(15, 10).IsVisible = false;
+            if (why == "to") Zone.GetCell(16, 9).IsVisible = false;
+            if (why == "wall") Place("StoneWall", 13, 10);
+            if (why == "trapped")
+                for (int x = 15; x <= 16; x++) for (int y = 9; y <= 11; y++)
+                    if (x != 15 || y != 10) Place("StoneWall", x, y);
+            Act(frog);
+            Assert.IsEmpty(Cues(frog)); Assert.IsEmpty(Notes);
+            if (why == "trapped") Assert.AreSame(Zone.GetCell(15, 10), Zone.GetEntityCell(frog));
+        }
+
+        [Test] public void AHiddenFlameCanProtectButOnlyAVisibleStandOffTeaches()
+        {
+            var fire = Place("Campfire", 9, 10); var beast = Beast("BrittleHound", 15); Hale(beast);
+            Zone.GetEntityCell(fire).IsVisible = false;
+            Assert.AreEqual(2, Nearest(beast, 5)); Assert.False(Struck);
+            Assert.IsEmpty(Cues(beast)); Assert.IsEmpty(Notes); StringAssert.DoesNotContain("flame", Look(beast));
+            Zone.GetEntityCell(fire).IsVisible = true;
+            Act(beast); CollectionAssert.AreEqual(new[] { "Hangs back" }, Cues(beast)); Assert.AreEqual(1, Notes.Length);
+            Act(beast); Assert.IsEmpty(Cues(beast)); Assert.AreEqual(1, Notes.Length);
+        }
+
+        [Test] public void ARealRetreatGetsOneCueAtTheCreature()
+        {
+            var beast = Beast("BrittleHound", 11); Hale(beast); Torch();
+            Act(beast); Assert.AreEqual(2, Gap(beast, Actor));
+            CollectionAssert.AreEqual(new[] { "Backs off" }, Cues(beast));
+            Act(beast); Assert.AreEqual(3, Gap(beast, Actor)); Assert.IsEmpty(Cues(beast)); Assert.AreEqual(1, Notes.Length);
+        }
+
         [Test] public void SeeingItOnceIsRemembered()
         {
             Torch(); var beast = Beast("BrittleHound", 15); Hale(beast); StringAssert.DoesNotContain("flame", Look(beast)); Nearest(beast, 6);

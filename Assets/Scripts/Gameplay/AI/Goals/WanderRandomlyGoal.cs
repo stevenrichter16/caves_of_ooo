@@ -24,9 +24,14 @@ namespace CavesOfOoo.Core
                 Acted = true;
                 return;
             }
-            var (dx, dy) = AIHelpers.RandomPassableDirection(ParentEntity, CurrentZone, Rng);
+            var (dx, dy) = AIHelpers.RandomPassableDirection(ParentEntity, CurrentZone, Rng, out var avoidedFire);
             if (dx != 0 || dy != 0)
-                MovementSystem.TryMove(ParentEntity, CurrentZone, dx, dy);
+            {
+                var from = avoidedFire == null ? null : CurrentZone.GetEntityCell(ParentEntity);
+                if (MovementSystem.TryMove(ParentEntity, CurrentZone, dx, dy) && from != null
+                    && CurrentZone.GetEntityCell(ParentEntity) is Cell to && to.X == from.X + dx && to.Y == from.Y + dy)
+                    FireShy.Veered(ParentEntity, CurrentZone, from, avoidedFire);
+            }
 
             ParentBrain.CurrentState = AIState.Wander;
             Acted = true;

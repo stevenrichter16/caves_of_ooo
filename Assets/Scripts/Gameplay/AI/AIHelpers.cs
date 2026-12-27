@@ -326,7 +326,11 @@ namespace CavesOfOoo.Core
         /// Deliberate movement, flight and contact damage are independent of this choice.
         /// </summary>
         public static (int dx, int dy) RandomPassableDirection(Entity self, Zone zone, Random rng)
+            => RandomPassableDirection(self, zone, rng, out _);
+
+        internal static (int dx, int dy) RandomPassableDirection(Entity self, Zone zone, Random rng, out Entity avoidedFire)
         {
+            avoidedFire = null;
             if (self == null || zone == null || rng == null) return (0, 0);
 
             var selfCell = zone.GetEntityCell(self);
@@ -355,7 +359,15 @@ namespace CavesOfOoo.Core
 
                 if (!zone.InBounds(nx, ny)) continue;
                 var targetCell = zone.GetCell(nx, ny);
-                if (targetCell == null || !targetCell.IsPassable() || shy && !FireShy.MayWander(self, zone, selfCell, nx, ny)) continue;
+                if (targetCell == null || !targetCell.IsPassable()) continue;
+                if (shy && !FireShy.MayWander(self, zone, selfCell, nx, ny, out var fire))
+                {
+                    // Remember only a step that would otherwise have won the shuffle.
+                    // No extra roll and no observation until the alternative actually succeeds.
+                    if (avoidedFire == null && zone.CanPlaceFootprint(self, nx, ny)
+                        && TerrainNavigationWeight.ForStep(zone, nx, ny, self) == 0) avoidedFire = fire;
+                    continue;
+                }
                 if (!cautious) return (dx, dy);
                 int risk = TerrainNavigationWeight.ForStep(zone, nx, ny, self);
                 if (risk == 0) return (dx, dy);
