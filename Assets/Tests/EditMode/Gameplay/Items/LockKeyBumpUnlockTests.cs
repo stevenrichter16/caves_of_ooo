@@ -71,6 +71,45 @@ namespace CavesOfOoo.Tests
         // 1. Bump locked door with no key — stays locked, move blocked
         // ====================================================================
 
+        [TestCase(false,false,false)]
+        [TestCase(true,false,false)]
+        [TestCase(false,true,false)]
+        [TestCase(true,true,false)]
+        [TestCase(false,false,true)]
+        [TestCase(true,true,true)]
+        public void BystanderAtALockOnlySpeaksForTheirOwnObservedAttempt(bool actorSeen, bool lockSeen, bool hasKey)
+        {
+            var (player, door, latch, ctx) = BuildScenarioWithDoor("iron");
+            var at = ctx.Zone.GetEntityCell(door);
+            var visitor = new Entity { ID = "visitor", BlueprintName = "Visitor" };
+            visitor.AddPart(new RenderPart { DisplayName = "porter", Visible = true });
+            visitor.AddPart(new PhysicsPart());
+            Assert.True(ctx.Zone.AddEntity(visitor, at.X, at.Y + 1));
+            if (hasKey) GiveKeyToActor(visitor, BuildKey("iron"));
+            at.IsVisible = lockSeen;
+            ctx.Zone.GetEntityCell(visitor).IsVisible = actorSeen;
+            int start = MessageLog.Count;
+            Assert.False(MovementSystem.TryMove(visitor, ctx.Zone, 0, -1));
+            Assert.AreEqual(!hasKey, latch.IsLocked);
+            var log = MessageLog.GetMessages();
+            var outcome = string.Join(" ", log.GetRange(start,log.Count - start)).ToLowerInvariant();
+            if (actorSeen && lockSeen)
+            {
+                StringAssert.Contains("porter",outcome);
+                StringAssert.Contains("lock",outcome);
+            }
+            else
+            {
+                StringAssert.DoesNotContain("porter",outcome);
+                StringAssert.DoesNotContain("lock",outcome);
+            }
+            if (!hasKey)
+            {
+                Assert.False(MovementSystem.TryMove(player,ctx.Zone,1,0));
+                StringAssert.Contains("is locked",MessageLog.GetMessages()[MessageLog.Count - 1]);
+            }
+        }
+
         [Test]
         public void BumpLockedDoor_NoKey_StaysLockedAndMoveBlocked()
         {

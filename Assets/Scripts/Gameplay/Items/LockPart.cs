@@ -174,17 +174,15 @@ namespace CavesOfOoo.Core
             e.SetParameter("Unlocked", succeeded);
             if (keyUsed != null) e.SetParameter("KeyUsed", (object)keyUsed);
 
-            if (succeeded && keyUsed != null)
-            {
-                string actorName = actor?.GetDisplayName() ?? "someone";
-                MessageLog.Add(actor?.HasTag("Player") == true
-                    ? $"You unlock the {thing}."
-                    : $"{actorName} unlocks the {thing}.");
-            }
-            else if (!succeeded)
-            {
-                MessageLog.Add($"The {thing} is locked.");
-            }
+            // Wandering residents also bump locked furniture. A private attempt
+            // must not look like a refusal of the player's simultaneous action.
+            bool player = actor?.HasTag("Player") == true;
+            bool witnessed = player || actor?.SpatialZone != null && actor.SpatialZone == ParentEntity?.SpatialZone
+                && MessageLog.CanObserve(actor) && MessageLog.CanObserve(ParentEntity);
+            if (witnessed && succeeded && keyUsed != null)
+                MessageLog.Add(player ? $"You unlock the {thing}." : $"{actor.GetDisplayName()} unlocks the {thing}.");
+            else if (witnessed && !succeeded)
+                MessageLog.Add(player ? $"The {thing} is locked." : $"{actor.GetDisplayName()} tries the locked {thing}.");
 
             // LK.4 diag hook: every unlock attempt is recorded so AI
             // debugging can answer "did the player try to unlock X?"
