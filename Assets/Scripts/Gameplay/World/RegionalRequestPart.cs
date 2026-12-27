@@ -238,8 +238,7 @@ namespace CavesOfOoo.Core
             bool parcel = d.Kind == RegionalSituationKind.Recovery;
             string need = parcel ? "the " + d.RecoveryCargoName : $"{d.ItemCount} × {RegionalSituationNotes.ItemName(factory, d.ItemBlueprint)}";
             if (Accepted && DeliveryReady(actor, out _)) deliver = "Deliver " + need + ".";
-            string routeFromTown = RegionalGuidance.MapSteps(d.SourceX - d.RecipientX, d.SourceY - d.RecipientY);
-            string at = $"({d.SourceX},{d.SourceY}), {routeFromTown} of {d.RecipientName}";
+            string at = RegionalSituationNotes.SourceFromTown(d);
             bool? available = ObservedAvailability(actor, manager);
             string route = parcel
                 ? (available == false ? "The original parcel is missing." : $"The shipment came from {at}.") + " Loose goods won't do."

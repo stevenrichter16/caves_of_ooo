@@ -96,6 +96,13 @@ namespace CavesOfOoo.Core
         // key, including both prefixes, so existing undertakings stay attached.
         internal static string ActId(string instance) => "regional:" + instance;
 
+        internal static string SourceFromTown(RegionalSituationDefinition d)
+        {
+            string route = RegionalGuidance.MapSteps(d.SourceX - d.RecipientX, d.SourceY - d.RecipientY);
+            string cell = $"({d.SourceX},{d.SourceY})";
+            return route.Length == 0 ? $"{cell} in {d.RecipientName}" : $"{cell}, {route} of {d.RecipientName}";
+        }
+
         internal readonly struct Progress
         {
             internal readonly string Title, Pack, Return, Pay;
@@ -104,14 +111,13 @@ namespace CavesOfOoo.Core
             {
                 Title = d.Title;
                 Ready = ready;
-                string route = RegionalGuidance.MapSteps(d.SourceX - d.RecipientX, d.SourceY - d.RecipientY);
-                string source = $"{route} of {d.RecipientName} ({d.SourceX},{d.SourceY})";
+                string source = SourceFromTown(d);
                 if (d.Kind == RegionalSituationKind.Recovery)
                     Pack = ready ? $"In pack · {d.RecoveryCargoName}"
-                        : $"Recover the original {d.RecoveryCargoName}. Origin · {source}";
+                        : $"Recover the original {d.RecoveryCargoName}.\nOrigin · {source}";
                 else
                     Pack = $"{ItemName(factory, d.ItemBlueprint)} in pack · {carried}/{d.ItemCount}"
-                        + (ready ? "" : $". Any source counts. Original site · {source}");
+                        + (ready ? "" : $". Any source counts.\nOriginal site · {source}");
                 Return = $"Deliver to {giver} in {d.RecipientName} ({d.RecipientX},{d.RecipientY})";
                 Pay = $"{d.RewardDrams} drams and one {ItemName(factory, d.RewardBlueprint)}.{d.BankBonusText}";
             }

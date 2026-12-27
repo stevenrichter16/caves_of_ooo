@@ -158,8 +158,7 @@ namespace CavesOfOoo.Rendering
         {
             foreach (string note in notes)
             {
-                foreach (string paragraph in (note ?? "").Replace("\r\n", "\n").Replace('\r', '\n').Split('\n'))
-                    foreach (string line in WrapJournalText(paragraph, 74)) _noteLines.Add(line);
+                _noteLines.AddRange(WrapJournalText(note, 74));
                 _noteLines.Add("");
             }
         }
@@ -397,16 +396,20 @@ namespace CavesOfOoo.Rendering
             }
         }
 
-        private static IEnumerable<string> WrapJournalText(string text,int width)
+        private static IEnumerable<string> WrapJournalText(string text, int width)
         {
-            if(string.IsNullOrEmpty(text)){yield return "";yield break;}
-            string remaining=text;
-            while(remaining.Length>width)
+            foreach (string paragraph in (text ?? "").Replace("\r\n", "\n").Replace('\r', '\n').Split('\n'))
             {
-                int cut=remaining.LastIndexOf(' ',width-1,width);if(cut<1)cut=width;
-                yield return remaining.Substring(0,cut);remaining=remaining.Substring(cut).TrimStart();
+                string remaining = paragraph;
+                while (remaining.Length > width)
+                {
+                    int cut = remaining.LastIndexOf(' ', width - 1, width);
+                    if (cut < 1) cut = width;
+                    yield return remaining.Substring(0, cut);
+                    remaining = remaining.Substring(cut).TrimStart();
+                }
+                yield return remaining;
             }
-            yield return remaining;
         }
 
         private void DrawFooter()

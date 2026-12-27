@@ -195,7 +195,8 @@ namespace CavesOfOoo.Tests
             var find = OnlyDelivery("find");
             Assert.AreEqual(RegionalSituations.Find("wellmeet-filters").Title, find.DisplayTitle);
             Assert.That(find.PaymentOnReturn, Does.Contain("12 drams").And.Contain(Display("FireClay")));
-            Assert.That(find.Stages[0].Label, Does.Contain("original sealed").And.Contain("8,17").And.Contain("1 south"));
+            Assert.That(find.Stages[0].Label, Does.Contain("original sealed").And.Contain("\nOrigin · (8,17), 1 south of Wellmeet"));
+            Assert.That(RegionalSituationNotes.ReadForJournal(player).Single(), Does.StartWith(find.Stages[0].Label));
             Assert.That(find.Stages[1].Label, Does.Contain(b.recipient.GetDisplayName()).And.Contain("Wellmeet"));
             Assert.That(RegionalSituationNotes.ReadForJournal(player).Single(), Does.StartWith("Recover the original"));
             Assert.AreEqual(zones, manager.CachedZones.Count);
