@@ -52,19 +52,29 @@ namespace CavesOfOoo.Core
             && !FactionManager.IsHostile(Buyer, actor) && CarrierAvailableForBooking(zone)
             && (reserved || !Active && Payout == 0 && Revision < int.MaxValue && !LocalPorterReservationPart.Blocks(LoadingPost));
 
-        private IEnumerable<Quote> HandoffQuotes(Entity actor, Zone zone)
+        private IEnumerable<Quote> HandoffQuotes(Entity actor, Zone zone, Action<string> refusal = null)
         {
             if (!HandoffReady(actor, zone) || LoadingPost.GetPart<InventoryPart>().Objects.Count != 0
-                || actor.GetPart<InventoryPart>() is not { } pack) yield break;
+                || actor.GetPart<InventoryPart>() is not { } pack)
+            {
+                refusal?.Invoke("The courier can't take a load here right now.");
+                yield break;
+            }
             foreach (var cargo in pack.Objects)
             {
                 // A stack larger than one handoff is not refused: the courier takes the
                 // eligible part and the rest stays in the seller's pack.
-                int units = CarryableUnits(cargo, WorkshopQuenchStock.IntakeRoom(this));
-                if (!Accepts(cargo?.BlueprintName) || !UsableForBuyer(cargo) || units < 1
+                if (!Accepts(cargo?.BlueprintName) || !UsableForBuyer(cargo)
                     || !WorldResourceActions.Carried(actor, cargo, single: false) || LocalPorterReservationPart.Blocks(cargo)
                     || !TradeSystem.CanBeTraded(cargo, actor, Buyer, "Sell")) continue;
-                if (QuoteFor(actor, zone, LoadingPost, cargo, out _, units: units) is { } offer) yield return offer;
+                int units = CarryableUnits(cargo, WorkshopQuenchStock.IntakeRoom(this));
+                if (units < 1)
+                {
+                    refusal?.Invoke("The courier can't fit this load.");
+                    continue;
+                }
+                if (QuoteFor(actor, zone, LoadingPost, cargo, out string wait, units: units) is { } offer) yield return offer;
+                else refusal?.Invoke(wait ?? "For this load the buyer needs funds for both the goods and the fare.");
                 foreach (var route in SavedWalks(actor))
                     if (QuoteFor(actor, zone, LoadingPost, cargo, out _, units: units, recorded: route) is { } guided)
                         yield return guided;
@@ -84,7 +94,8 @@ namespace CavesOfOoo.Core
         private void AddHandoffs(Entity actor, Zone zone, InventoryActionList actions)
         {
             bool offered = false;
-            foreach (var quote in HandoffQuotes(actor, zone))
+            string reason = null;
+            foreach (var quote in HandoffQuotes(actor, zone, wait => reason ??= wait))
             {
                 int kept = Count(quote.Cargo) - quote.Units;
                 string keep = kept > 0 ? $", keep {kept}" : "";
@@ -100,7 +111,7 @@ namespace CavesOfOoo.Core
             }
             if (!offered)
                 actions.AddDisabled("Hand off merchant delivery", $"send {MaterialName} to {Buyer.GetDisplayName()}", "merchant-handoff-not-ready",
-                    $"Bring tradeable {MaterialName}; one handoff takes up to {MaxUnits}. The courier needs a clear route and the buyer needs funds.", 'v', 55);
+                    reason ?? $"Bring tradeable {MaterialName}. One handoff takes up to {MaxUnits}.", 'v', 55);
         }
 
         private bool TryHandoff(Entity actor, Zone zone, string command, InventoryTransaction tx)

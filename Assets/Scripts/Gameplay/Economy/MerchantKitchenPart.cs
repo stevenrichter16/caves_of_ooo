@@ -53,7 +53,7 @@ namespace CavesOfOoo.Core
         {
             var merchant = ParentEntity;
             var viewer = context.Viewer;
-            var lot = CarriedIngredient(viewer);
+            var lot = CarriedLot(viewer);
             if (lot == null) return "";
             int units = lot.GetPart<StackerPart>()?.StackCount ?? 1;
             int counter = TradeSystem.GetSellPrice(lot, TradeSystem.GetTradePerformance(viewer), merchant, units);
@@ -78,12 +78,13 @@ namespace CavesOfOoo.Core
 
         private static string Drams(int amount) => amount == 1 ? "1 dram" : $"{amount} drams";
 
-        private Entity CarriedIngredient(Entity viewer)
+        private Entity CarriedLot(Entity viewer, bool cooked = false)
         {
             if (viewer == null || viewer == ParentEntity || viewer.GetPart<InventoryPart>() is not { } pack
                 || TradeSystem.TraderUnableToTrade(ParentEntity, out _)) return null;
-            return pack.Objects.FirstOrDefault(item => UsableRecipe(item)
-                && WorldResourceActions.Carried(viewer, item, single: false)
+            return pack.Objects.FirstOrDefault(item =>
+                (cooked ? Serves(item?.BlueprintName) && CanServe(pack, item)
+                        : UsableRecipe(item) && WorldResourceActions.Carried(viewer, item, single: false))
                 && TradeSystem.CanBeTraded(item, viewer, ParentEntity, "Sell"));
         }
 
@@ -91,33 +92,48 @@ namespace CavesOfOoo.Core
         {
             var merchant = ParentEntity;
             if (!WorldResourceActions.Nearby(viewer, merchant, merchant?.SpatialZone)) return null;
-            int purse = TradeSystem.GetDrams(merchant);
-            if (purse <= 0) return "I have no drams to spend right now. You can still look at the shelf.";
-
-            var lot = CarriedIngredient(viewer);
-            string terms = $"I buy {MenuIngredients ?? IngredientName} here at the counter.";
-            int units = 0;
-            if (lot != null)
-            {
-                units = lot.GetPart<StackerPart>()?.StackCount ?? 1;
-                int counter = TradeSystem.GetSellPrice(lot, TradeSystem.GetTradePerformance(viewer), merchant, units);
-                string amount = units == 1 ? "" : units + " ";
-                terms = $"I pay {Drams(counter)} at the counter for your {amount}{InventoryPart.GetUnitDisplayName(lot)}.";
-                if (counter > purse) terms += $" I only have {Drams(purse)} to spend.";
-            }
             var pickup = merchant.GetPart<MerchantPickupPart>();
+            // Collected orders keep their delivery history. Only the outstanding balance is owed.
+            string due = pickup?.Payout > 0 && pickup.Seller == viewer
+                ? $" You have {Drams(pickup.Payout)} to collect here." : "";
+            int purse = TradeSystem.GetDrams(merchant);
+            if (purse <= 0) return "I have no drams to spend right now. You can still look at the shelf." + due;
+
+            // The counter can serve a prepared dish straight away. The courier only collects ingredients.
+            var lot = CarriedLot(viewer);
+            var dish = CarriedLot(viewer, cooked: true);
+            int units = lot == null ? 0 : BarterDeal.Units(lot);
+            int mealUnits = dish == null ? 0 : BarterDeal.Units(dish);
+            long total = 0;
+            string Quote(Entity item, int count)
+            {
+                int price = TradeSystem.GetSellPrice(item, TradeSystem.GetTradePerformance(viewer), merchant, count);
+                total += price;
+                string amount = count == 1 ? "" : count + " ";
+                return $"{Drams(price)} for your {amount}{InventoryPart.GetUnitDisplayName(item)}";
+            }
+            string terms;
+            if (lot == null && dish == null)
+                terms = $"I buy {MenuIngredients ?? IngredientName}, raw or roasted. Bring your catch for a price.";
+            else
+            {
+                string price = lot != null ? Quote(lot, units) : Quote(dish, mealUnits);
+                if (lot != null && dish != null) price += ", " + Quote(dish, mealUnits);
+                terms = $"At the counter I'd pay {price}.";
+                if (total > purse) terms += $" I only have {Drams(purse)} to spend.";
+            }
+            if (pickup?.Payout > 0) return terms + due;
             if (!IsOutOfStock() || pickup?.HandoffPlace is not { Length: > 0 } landing) return terms;
-            if (pickup.Phase == MerchantPickupPhase.Collecting || pickup.Phase == MerchantPickupPhase.Carrying)
-                return terms + " My porter is already on a run.";
-            if (pickup.Phase == MerchantPickupPhase.Delivered) return terms + " There's a delivery payment to collect here.";
-            if (lot == null) return terms + $" My stove needs supplies. I also pay for pickups from {landing}.";
+            if (pickup.Active) return terms + " My porter is already on a run.";
+            if (lot == null) return terms + $" My stove is short. Only raw fish go by porter from {landing}.";
             int shipment = Math.Min(units, pickup.MaxUnits);
-            if (shipment < 1) return terms;
+            if (shipment < 1 || !pickup.Accepts(lot.BlueprintName)) return terms;
             int ordinary = TradeSystem.GetSellPrice(lot, TradeSystem.GetTradePerformance(viewer), merchant, shipment);
             int available = purse - MerchantPickupPart.WalkingFare(0);
             if (available < ordinary) return terms + " I can't also cover a porter for that load.";
             int ceiling = ShortageOffer(merchant, lot, ordinary, available, shipment);
-            return terms + $" My stove is short. A pickup of {shipment} from {landing} can pay up to {Drams(ceiling)}. Check the exact offer before booking.";
+            return terms + $" My stove is short. A pickup of {shipment} raw {InventoryPart.GetUnitDisplayName(lot)}"
+                + $" from {landing} can pay up to {Drams(ceiling)}. Check the offer before booking.";
         }
 
         /// <summary>What the deliveries have fed, when there is anything to report.</summary>

@@ -965,6 +965,143 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void WhenDinersBlockTheNearestReturnMiraCanCollectFromAnotherSide()
+        {
+            var run = Arrive();
+            var z = run.Zone;
+            Catch(run, 2);
+            // People leaving the Second Bowl can briefly lengthen a loaded walk.
+            Assert.True(z.MoveEntity(run.Player, 27, 16));
+            Assert.True(z.MoveEntity(MorrowfastSceneRuntime.FindOwner(z, "farra-sprig"), 41, 17));
+            Assert.True(z.MoveEntity(MorrowfastSceneRuntime.FindOwner(z, "edden-brack"), 47, 22));
+            Assert.True(z.MoveEntity(MorrowfastSceneRuntime.FindOwner(z, "east-robed-resident"), 48, 18));
+            var approach = LocalPorterPart.Route(run.Courier, run.Post, z);
+            var nearest = approach.Last();
+            Assert.IsNull(LocalPorterPart.RouteToCell(run.Courier, z.GetEntityCell(run.Sella), z, plannedStart: nearest));
+
+            var term = Rows(run, run.Post, "MerchantHandoff|").Single();
+            Assert.True(z.MoveEntity(run.Player, 27, 14));
+            Assert.False(Act(run, run.Post, term.Command), "the quoted landing is occupied");
+            Assert.Zero(run.Order.Escrow);
+            Assert.True(z.MoveEntity(run.Player, 27, 16));
+            Assert.True(Act(run, run.Post, Rows(run, run.Post, "MerchantHandoff|").Single().Command));
+            Assert.AreNotEqual((nearest.X, nearest.Y), (run.Order.LandingX, run.Order.LandingY));
+            for (int turn = 0; turn < 100 && run.Order.Phase != MerchantPickupPhase.Delivered; turn++)
+                AIBoredEvent.Check(run.Courier);
+            Assert.AreEqual(MerchantPickupPhase.Delivered, run.Order.Phase);
+            Assert.AreEqual(2, RawOnShelf(run));
+            Assert.AreEqual(10, run.Order.Payout);
+            var buyer = z.GetEntityCell(run.Sella);
+            Assert.True(z.MoveEntity(run.Player, buyer.X + 1, buyer.Y - 1));
+            Assert.That(run.Kitchen.CounterTerms(run.Player), Does.Contain("10 drams to collect"));
+            Assert.True(Act(run, run.Sella, Rows(run, run.Sella, "MerchantPickupPay|").Single().Command));
+            Assert.That(run.Kitchen.CounterTerms(run.Player), Does.Not.Contain("to collect"));
+        }
+
+        [Test]
+        public void WestBridgeExplainsWhichWalkIsBlockedAndTakesNothing()
+        {
+            var run = Arrive();
+            var fish = Catch(run, 2);
+            Assert.True(run.Zone.MoveEntity(run.Player, PostX, PostY + 1));
+            string Reason() => WorldInteractionSystem.GatherCellActions(run.Post, run.Zone.GetEntityCell(run.Post), run.Player)
+                .Single(row => row.DisabledCode == "merchant-handoff-not-ready").DisabledReason;
+            var quote = Rows(run, run.Post, "MerchantHandoff|").Single();
+            Entity Wall(int x, int y)
+            {
+                var wall = factory.CreateEntity("TepuiStone");
+                wall.GetPart<PhysicsPart>().Solid = true;
+                Assert.True(run.Zone.AddEntity(wall, x, y));
+                return wall;
+            }
+            var north = Wall(24, 13);
+            var south = Wall(24, 14);
+            Assert.That(Reason(), Does.Contain("reach this loading point").And.Not.Contain("funds"));
+            Assert.False(Act(run, run.Post, quote.Command));
+            run.Zone.RemoveEntity(north);
+            run.Zone.RemoveEntity(south);
+
+            // Even a clear approach is insufficient if there is nowhere to deliver.
+            var at = run.Zone.GetEntityCell(run.Sella);
+            var barriers = new List<Entity>();
+            for (int x = at.X - 1; x <= at.X + 1; x++)
+                for (int y = at.Y - 1; y <= at.Y + 1; y++)
+                    if ((x != at.X || y != at.Y) && !run.Zone.GetCell(x, y).Occupants.Any(e => e.GetPart<PhysicsPart>()?.Solid == true))
+                        barriers.Add(Wall(x, y));
+            Assert.That(Reason(), Does.Contain("counter").And.Contain(LocalPorterPart.MaximumSteps.ToString())
+                .And.Not.Contain("funds").And.Not.Contain("Bring"));
+            Assert.False(Act(run, run.Post, quote.Command));
+            Assert.Zero(run.Order.Escrow);
+            Assert.AreSame(run.Player, fish.GetPart<PhysicsPart>().InInventory);
+            foreach (var barrier in barriers) run.Zone.RemoveEntity(barrier);
+            Assert.True(Act(run, run.Post, Rows(run, run.Post, "MerchantHandoff|").Single().Command));
+        }
+
+        [TestCase("RoastedLakePerch", "roasted lake perch")]
+        [TestCase("RoastedCutlassPerch", "roasted cutlass perch")]
+        public void CookedCatchHasACounterPriceAndFeedsNeighboursWithoutBookingAPorter(string blueprint, string name)
+        {
+            var run = Arrive();
+            var at = run.Zone.GetEntityCell(run.Sella);
+            Assert.True(run.Zone.MoveEntity(run.Player, at.X + 1, at.Y - 1));
+            var fish = factory.CreateEntity(blueprint);
+            fish.GetPart<StackerPart>().StackCount = 3;
+            Assert.True(run.Player.GetPart<InventoryPart>().AddObject(fish));
+            int price = TradeSystem.GetSellPrice(fish, TradeSystem.GetTradePerformance(run.Player), run.Sella, 3);
+            var terms = run.Kitchen.CounterTerms(run.Player);
+            Assert.That(terms, Does.Contain("3 " + name).And.Contain(price + " drams")
+                .And.Contain("raw").And.Contain("west bridge").And.Not.Contain("up to"));
+            Assert.That(run.Kitchen.CounterTerms(run.Player), Is.EqualTo(terms));
+            Assert.Zero(TradeSystem.GetDrams(run.Player));
+            Assert.AreEqual(3, fish.GetPart<StackerPart>().StackCount);
+            Assert.False(run.Order.Accepts(blueprint));
+
+            Assert.True(TradeSystem.SellToTrader(run.Player, run.Sella, fish));
+            Assert.AreEqual(price, TradeSystem.GetDrams(run.Player));
+            Assert.False(run.Kitchen.IsOutOfStock());
+            Assert.True(run.Zone.MoveEntity(run.Player, StartX, StartY));
+            TownTurns(run, 180, untilEmpty: true);
+            Assert.AreEqual(3, run.Kitchen.Served);
+            Assert.True(run.Kitchen.IsOutOfStock());
+        }
+
+        [Test]
+        public void DistinguishAnEmptyPackCookedStockAndTheRawDelivery()
+        {
+            var run = Arrive();
+            var at = run.Zone.GetEntityCell(run.Sella);
+            Assert.True(run.Zone.MoveEntity(run.Player, at.X + 1, at.Y - 1));
+            string Terms() => run.Kitchen.CounterTerms(run.Player);
+            Assert.That(Terms(), Does.Contain("roasted").And.Contain("raw").And.Not.Contain("drams"));
+            var meal = factory.CreateEntity("RoastedLakePerch");
+            Assert.True(run.Player.GetPart<InventoryPart>().AddObject(meal));
+            meal.Tags["NoTrade"] = "";
+            Assert.That(Terms(), Does.Not.Contain("drams"));
+            meal.Tags.Remove("NoTrade");
+            Catch(run, 2);
+            Assert.That(Terms(), Does.Contain("roasted lake perch").And.Contain("2 lake perch")
+                .And.Contain("2 raw").And.Contain("up to").And.Not.Contain("3 raw"));
+            TradeSystem.SetDrams(run.Sella, 1);
+            Assert.That(Terms(), Does.Contain("only have 1 dram").And.Not.Contain("up to"));
+        }
+
+        [Test]
+        public void PaidDeliveryIsNotAnOutstandingPaymentWhenNeighboursEmptyTheShelf()
+        {
+            var run = Arrive();
+            Catch(run, 2);
+            var receipt = Deliver(run);
+            Assert.AreEqual(receipt.quoted, receipt.paid);
+            Assert.Zero(run.Order.Payout);
+            TownTurns(run, 180, untilEmpty: true);
+            Assert.True(run.Kitchen.IsOutOfStock());
+            var at = run.Zone.GetEntityCell(run.Sella);
+            Assert.True(run.Zone.MoveEntity(run.Player, at.X + 1, at.Y - 1));
+            var terms = run.Kitchen.CounterTerms(run.Player);
+            Assert.That(terms, Does.Not.Contain("payment to collect").And.Contain("west bridge"));
+        }
+
+        [Test]
         public void AskAtTheKitchenBeforeSellingOrSendingYourFish()
         {
             var run = Arrive();

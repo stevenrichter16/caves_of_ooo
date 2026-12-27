@@ -427,14 +427,15 @@ namespace CavesOfOoo.Core
             there = LocalPorterPart.Route(Worker, source, zone);
             if (there == null)
             {
-                wait = "The porter needs a clear walk to the box.";
+                wait = source == LoadingPost ? "The courier can't reach this loading point right now. Try again when the way clears."
+                    : "The porter needs a clear walk to the box.";
                 return false;
             }
             landing = there.LastOrDefault() ?? zone.GetEntityCell(Worker);
             back = ReturnRoute(zone, landing, dailyReturn);
-            if (back == null && source != LoadingPost)
+            if (back == null)
             {
-                // The nearest side of a box may leave no legal loaded walk.
+                // The nearest side of a box or public post may leave no legal loaded walk.
                 // Keep that approach when it works and otherwise try the other sides.
                 there = LocalPorterPart.Route(Worker, source, zone,
                     cell => ReturnRoute(zone, cell, dailyReturn) != null);
@@ -446,9 +447,11 @@ namespace CavesOfOoo.Core
             }
             if (back == null)
             {
-                wait = dailyReturn
-                    ? $"The porter needs a clear walk of up to {DailyReturnSteps} steps from the box to the buyer."
-                    : "The porter needs a clear walk from your box to the buyer.";
+                wait = source == LoadingPost
+                    ? $"No clear walk to the counter within {LocalPorterPart.MaximumSteps} steps. Step aside or try again later."
+                    : dailyReturn
+                        ? $"The porter needs a clear walk of up to {DailyReturnSteps} steps from the box to the buyer."
+                        : "The porter needs a clear walk from your box to the buyer.";
                 return false;
             }
             return true;
@@ -534,7 +537,7 @@ namespace CavesOfOoo.Core
                 && (box == LoadingPost ? HandoffReady(actor, zone, reserved: true)
                     : AcceptsCampBox(box, zone) && CarrierAvailableForBooking(zone) && (scheduled ? ScheduleMatches(actor, box, zone)
                         : WorldResourceActions.Nearby(actor, Buyer, zone)))
-                && (quote.Walk == null ? !campBox || HomeRoute(zone, quote.Landing)?.Count == quote.ReturnSteps
+                && (quote.Walk == null ? HomeRoute(zone, quote.Landing)?.Count == quote.ReturnSteps
                     && LocalPorterPart.RouteToExactCell(Worker, quote.Landing, zone, LocalPorterPart.MaximumSteps)?.Count
                         == quote.Steps - quote.ReturnSteps : RecordedTermsCurrent(actor, box, zone, quote, scheduled))
                 && !FactionManager.IsHostile(Buyer, actor)
