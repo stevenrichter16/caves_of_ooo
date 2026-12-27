@@ -361,6 +361,73 @@ namespace CavesOfOoo.Tests
         // BedPart
         // ========================
 
+        sealed class ConsiderFurniture : Random
+        {
+            public override int Next(int maxValue) => 0;
+        }
+
+        [TestCase(false, false, false)]
+        [TestCase(false, true, false)]
+        [TestCase(true, false, false)]
+        [TestCase(false, false, true)]
+        public void ABarterCounterKeepsItsPostWhileTheRouteIsOpen(bool nearby, bool paused, bool seated)
+        {
+            var previous = TurnManager.World;
+            try
+            {
+                var zone = new Zone("Overworld.10.14.0");
+                var shop = CreateCreature(null);
+                shop.Tags["AllowIdleBehavior"] = "";
+                var brain = new BrainPart { CurrentZone = zone, Rng = new ConsiderFurniture() };
+                shop.AddPart(brain);
+                shop.AddPart(new TraderPart { StockTable = "MerchantStock" });
+                shop.AddPart(new StatusEffectsPart());
+                Assert.False(MerchantStockService.ManagesStaples(shop));
+                var bed = CreateBed();
+                Assert.True(zone.AddEntity(bed, nearby ? 13 : 8, nearby ? 3 : 19));
+                Assert.True(zone.AddEntity(shop, seated ? 8 : 12, seated ? 19 : 3));
+                brain.Stay(12, 3);
+                brain.ClearGoals();
+                brain.PushGoal(new BoredGoal());
+                TurnManager.World = new Entity();
+                var route = new BarterCircuitPart { Home = shop, Paused = paused };
+                TurnManager.World.AddPart(route);
+                if (seated)
+                {
+                    var offer = IdleQueryEvent.QueryOffer(bed, shop);
+                    Assert.NotNull(offer);
+                    brain.PushGoal(new DelegateGoal(offer.Action, offer.Cleanup, offer.TargetX, offer.TargetY));
+                    brain.PeekGoal().TakeAction();
+                    Assert.True(shop.HasEffect<SittingEffect>());
+                    brain.ClearGoals();
+                    brain.PushGoal(new BoredGoal());
+                }
+
+                brain.PeekGoal().TakeAction();
+                if (seated)
+                {
+                    Assert.False(shop.HasEffect<SittingEffect>());
+                    Assert.AreEqual((8, 19), zone.GetEntityPosition(shop), "Getting up must not teleport the merchant.");
+                    if (brain.PeekGoal() is BoredGoal) brain.PeekGoal().TakeAction();
+                    Assert.IsInstanceOf<MoveToGoal>(brain.PeekGoal());
+                }
+                Assert.AreEqual(nearby || paused, bed.GetPart<BedPart>().Occupied);
+                brain.ClearGoals();
+                Assert.False(bed.GetPart<BedPart>().Occupied);
+                if (paused)
+                {
+                    // A paused calendar can still have a shipment on the way.
+                    route.Worker = CreateCreature(null);
+                    route.LastOrderID = "return";
+                    route.Worker.AddPart(new ExchangeDutyPart { ID = route.LastOrderID, Home = shop });
+                    brain.PushGoal(new BoredGoal());
+                    brain.PeekGoal().TakeAction();
+                    Assert.False(bed.GetPart<BedPart>().Occupied);
+                }
+            }
+            finally { TurnManager.World = previous; }
+        }
+
         [Test]
         public void BedPart_RespondsToIdleQuery()
         {
