@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using CavesOfOoo.Core;
 using CavesOfOoo.Core.Inventory;
 using NUnit.Framework;
@@ -93,15 +94,138 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(f.Player.ID,f.Zone.GetCell(24,10).Objects.Find(e=>e.HasTag("Terrain")).GetProperty("OwnerID"));
         }
 
+        Cell Visible(int x)
+        {
+            var cell = f.Zone.GetCell(x,10);
+            cell.Explored = cell.IsVisible = true;
+            return cell;
+        }
+
         [Test]
-        public void RepeatedCrossingMakesAWaymarkWithoutOpeningOrReportingTheRoad()
+        public void OnlyCommittedStepsFlattenGrassAndAgeSurvivesReloadAndRepeatedLooks()
+        {
+            var turf = Place(21,10,"Grass");
+            var wall = Place(21,10,"Wall");
+            var cell = Visible(21);
+            var trip = Bind(f,new[] { At(20),At(21),At(22) });
+            Assert.IsNull(RoadWearPart.Disclosed(f.Zone,cell));
+            Step(f);
+            Assert.AreEqual(0,trip.Cursor);
+            Assert.IsNull(RoadWearPart.Disclosed(f.Zone,cell));
+            f.Zone.RemoveEntity(wall);
+            cell.IsVisible = false;
+            Step(f);
+            var clock = Step(f);
+            Assert.True(trip.Arrived);
+            Assert.IsNull(RoadWearPart.Disclosed(f.Zone,cell));
+            cell.IsVisible = true;
+            StringAssert.Contains("grass pressed flat",CellStatusReadout.GroundLine(f.Zone,cell));
+            Assert.True(turf.HasTag("Plantable"));
+            Assert.AreEqual(0,wear.Count);
+            Assert.AreEqual(0,wear.Wear(At(21),0));
+            clock.AdvanceClock(WorldClock.DayLengthTicks/2);
+            StringAssert.Contains("faint boot print",CellStatusReadout.GroundLine(f.Zone,cell));
+
+            using var stream = new MemoryStream();
+            wear.Save(new SaveWriter(stream));
+            stream.Position = 0;
+            TurnManager.World.RemovePart(wear);
+            wear = new RoadWearPart();
+            wear.Load(new SaveReader(stream,f.Manager.Factory));
+            TurnManager.World.AddPart(wear);
+            Assert.AreEqual(stream.Length,stream.Position);
+            clock.AdvanceClock(WorldClock.DayLengthTicks/2-1);
+            StringAssert.Contains("faint boot print",CellStatusReadout.GroundLine(f.Zone,cell));
+            clock.AdvanceClock(1);
+            Assert.IsNull(RoadWearPart.Disclosed(f.Zone,cell));
+        }
+
+        [TestCase("Flying")]
+        [TestCase("Player")]
+        public void NoGrassHistoryFromAnAirborneOrPlayerStep(string tag)
+        {
+            Place(21,10,"Grass");
+            var trip = Bind(f,new[] { At(20),At(21) });
+            wear.Disabled = true;
+            Step(f);
+            Assert.True(trip.LastStep.Relocated);
+            f.Actor.SetTag(tag);
+            wear.Disabled = false;
+            wear.Passage(trip,WorldClock.CurrentTick);
+            Assert.IsNull(RoadWearPart.Disclosed(f.Zone,Visible(21)));
+        }
+
+        [Test]
+        public void TreadingProtectedPlantedOccupiedAndCoveredGrassLeavesNothing()
+        {
+            Place(21,10,"Grass").Properties["OwnerID"] = f.Player.ID;
+            Place(22,10,"Grass").AddPart(new CultivatedSoilPart());
+            Place(23,10,"Grass");
+            Place(23,10,"GoldCoin");
+            Place(24,10,"Grass").SetTag("Protected");
+            Place(25,10,"Grass");
+            var layout = new UpperLevelLayout();
+            Assert.True(layout.TryAddSurface(25,10,UpperSupport.Span));
+            Assert.True(f.Zone.TryInstallUpperLevel(layout));
+            var trip = Bind(f,new[] { At(20),At(21),At(22),At(23),At(24),At(25) });
+            for (int i=0;i<5;i++) Step(f);
+            Assert.True(trip.Arrived);
+            for (int x=21;x<=25;x++) Assert.IsNull(RoadWearPart.Disclosed(f.Zone,Visible(x)));
+            var above = f.Zone.GetCell(25,10,WalkLevel.Upper);
+            above.IsVisible = above.Explored = true;
+            Assert.IsNull(RoadWearPart.Disclosed(f.Zone,above));
+        }
+
+        [Test]
+        public void SpillingOrReplacingTheGroundPermanentlyClearsTheImpression()
+        {
+            var turf = Place(21,10,"Grass");
+            Place(22,10,"Grass");
+            var trip = Bind(f,new[] { At(20),At(21),At(22),At(23) });
+            Step(f); Step(f); Step(f);
+            Assert.True(trip.Arrived);
+            Assert.NotNull(RoadWearPart.Disclosed(f.Zone,Visible(21)));
+            Assert.NotNull(RoadWearPart.Disclosed(f.Zone,Visible(22)));
+            f.Zone.RemoveEntity(turf);
+            Place(21,10,"Grass");
+            Assert.IsNull(RoadWearPart.Disclosed(f.Zone,Visible(21)));
+            f.Zone.TileState.WriteCoating(22,10,"water",5);
+            f.Zone.TileState.RemoveCoating(22,10,"water");
+            Assert.IsNull(RoadWearPart.Disclosed(f.Zone,Visible(22)));
+        }
+
+        [TestCase(1)]
+        [TestCase(2)]
+        public void OlderRoadBooksHaveNoGrassAndPreserveTheFollowingRecord(int version)
+        {
+            using var stream = new MemoryStream();
+            var writer = new SaveWriter(stream);
+            writer.Write(version); writer.Write(false);
+            if (version == 2) writer.Write(0);
+            writer.Write(1);
+            RoadWearPart.WritePoint(writer,At(21));
+            writer.Write(0); writer.Write(3);
+            writer.Write(0); writer.Write(0);
+            writer.Write(12345);
+            stream.Position = 0;
+            var reader = new SaveReader(stream,f.Manager.Factory);
+            wear.Load(reader);
+            Assert.AreEqual(3,wear.Wear(At(21),0));
+            Assert.AreEqual(12345,reader.ReadInt());
+            Place(21,10,"Grass");
+            Assert.IsNull(RoadWearPart.Disclosed(f.Zone,Visible(21)));
+        }
+
+        [TestCase("Floor", RoadSign.Waymark)]
+        [TestCase("Grass", RoadSign.None)]
+        public void RepeatedCrossingMakesAWaymarkOnlyOnFloorWithoutOpeningOrReportingTheRoad(string terrain, RoadSign expected)
         {
             var to = new Zone(WorldMap.GetAdjacentZoneID(f.Zone.ZoneID,1,0));
             f.Manager.SetActiveZone(to);
             f.Manager.SetActiveZone(f.Zone);
             int x = Zone.Width-1;
             Assert.True(f.Zone.MoveEntity(f.Actor,x,10));
-            Assert.True(to.AddEntity(f.Manager.Factory.CreateEntity("Floor"),0,10));
+            Assert.True(to.AddEntity(f.Manager.Factory.CreateEntity(terrain),0,10));
             var there = new TravelPoint(to.ZoneID,0,10);
             var trip = Bind(f,new[] {At(x),there,At(x),there});
             var schedule = new JourneySchedulePart();
@@ -111,7 +235,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(RoadSign.None,wear.Sign(there,0));
             turns.AdvanceClock(100);
             Assert.True(trip.Arrived);
-            Assert.AreEqual(RoadSign.Waymark,wear.Sign(there,turns.TickCount));
+            Assert.AreEqual(expected,wear.Sign(there,turns.TickCount));
             var cell = to.GetCell(0,10);
             Assert.False(cell.Explored);
             Assert.IsNull(RoadWearPart.Disclosed(to,cell));

@@ -73,6 +73,7 @@ namespace CavesOfOoo.Core
                 tx.Do(() => soil.AddPart(bed), () => soil.RemovePart(bed));
                 tx.AfterCommit(() =>
                 {
+                    RoadWearPart.EraseGrass(cell);
                     ZoneRenderHooks.MarkCellDirty(cell, "SoilTilled");
                     MessageLog.Add("You till the soil. It is ready for seed.");
                 });

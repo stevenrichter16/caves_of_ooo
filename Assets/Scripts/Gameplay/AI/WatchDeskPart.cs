@@ -45,7 +45,8 @@ namespace CavesOfOoo.Core
     {
         public override string Name => "WatchDesk";
         public Entity Worker;
-        public PatrolArea Area;
+        // The custom Save/Load pair owns this nested payload.
+        public PatrolArea Area { get; set; }
         public string Slot;
         public int Wage, Lead, Grace, Rest, MaxShifts;
         GuardContractPart Board => ParentEntity?.GetPart<GuardContractPart>();

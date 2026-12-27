@@ -77,6 +77,29 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [TestCase(true)] [TestCase(false)]
+        public void LocationSnapshotsRetainTheOldZoneAndCoordinatesInBothWriters(bool road)
+        {
+            const string location = "Overworld.3.7.0";
+            Part part = road ? (Part)new RoadsideOfferPart(new Zone(location).GetCell(8, 12))
+                : new WatchNoticePart(new TravelPoint(location, 8, 12));
+            bool Position(FieldInfo field) => field.Name is "ZoneID" or "X" or "Y";
+            using var stream = new MemoryStream();
+            var writer = new SaveWriter(stream);
+            writer.Write(3);
+            writer.WriteString("ZoneID"); Value(typeof(string), location, writer);
+            writer.WriteString("X"); Value(typeof(int), 8, writer);
+            writer.WriteString("Y"); Value(typeof(int), 12, writer);
+            writer.WriteQueuedEntityBodies();
+            CollectionAssert.AreEqual(stream.ToArray(), Serialize(part, false, Position));
+            CollectionAssert.AreEqual(stream.ToArray(), Serialize(part, true, Position));
+            stream.Position = 0;
+            object restored = Activator.CreateInstance(part.GetType());
+            typeof(SaveGraphSerializer).GetMethod("ReadPublicFields", Static)
+                .Invoke(null, new object[] { restored, new SaveReader(stream, null) });
+            CollectionAssert.AreEqual(stream.ToArray(), Serialize(restored, false, Position));
+        }
+
         [TestCase("render")] [TestCase("physics")] [TestCase("thermal")]
         [TestCase("derived")] [TestCase("fallback")]
         public void CurrentFieldValuesRetainExactLegacyBytes(string kind)

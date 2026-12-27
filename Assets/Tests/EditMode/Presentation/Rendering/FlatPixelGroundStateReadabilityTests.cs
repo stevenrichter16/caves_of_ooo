@@ -157,6 +157,50 @@ namespace CavesOfOoo.Tests
             Assert.That(_marks.GetTile(At), Is.SameAs(CP437TilesetGenerator.GetTile('*')));
         }
 
+        [Test]
+        public void CommittedGrassPrintFadesAndYieldsToFogAndWater()
+        {
+            var previous = TurnManager.Active;
+            var oldWorld = TurnManager.World;
+            try
+            {
+                TurnManager.World = new Entity { ID = "grass-print-world", BlueprintName = "World" };
+                TurnManager.World.AddPart(new RoadWearPart());
+                FactionManager.Initialize();
+                using var f = new FirstHourAmbushSaveTests.Fixture("GleanersPorter",false);
+                JourneyBindingTests.Prepare(f);
+                SetZone(f.Zone);
+                Assert.True(_zone.MoveEntity(f.Actor,X-1,Y));
+                Assert.True(_zone.AddEntity(f.Manager.Factory.CreateEntity("Grass"),X,Y));
+                TravelPoint AtX(int x) => new TravelPoint(_zone.ZoneID,x,Y);
+                JourneyBindingTests.Bind(f,new[] { AtX(X-1),AtX(X),AtX(X+1) });
+                Paint();
+                Assert.False(_marks.HasTile(At));
+                JourneyBindingTests.Step(f);
+                var turns = JourneyBindingTests.Step(f);
+                Paint();
+                Assert.AreEqual("Bent grass",_marks.GetTile(At)?.name);
+                float fresh = _marks.GetColor(At).a;
+                _zone.GetCell(X,Y).IsVisible = false;
+                Paint();
+                Assert.False(_marks.HasTile(At));
+                _zone.GetCell(X,Y).IsVisible = true;
+                turns.AdvanceClock(WorldClock.DayLengthTicks/2);
+                Paint();
+                Assert.AreEqual("Bent grass",_marks.GetTile(At)?.name);
+                Assert.Less(_marks.GetColor(At).a,fresh);
+                Water();
+                Paint();
+                Assert.AreNotEqual("Bent grass",_marks.GetTile(At)?.name);
+            }
+            finally
+            {
+                TurnManager.World = oldWorld;
+                typeof(TurnManager).GetProperty("Active").SetValue(null,previous);
+                FactionManager.Reset();
+            }
+        }
+
         private void Water(int turns = 6) => _zone.TileState.WriteCoating(X, Y, "water", turns);
         private void AssertCatalogWater()
         {

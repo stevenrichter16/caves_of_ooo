@@ -609,7 +609,8 @@ namespace CavesOfOoo.Rendering
         private void OnDestroy()
         {
             _sillFishing?.Dispose(); _sillFishing = null;
-            ReleaseLoadingStencil();
+            ReleaseStencil(ref _loadingStencil);
+            ReleaseStencil(ref _grassStencil);
             _hotbarRenderer?.DisposeLedgerView();
             _rain?.Dispose(); _rain = null;
             _nearbyCues?.Dispose(); _nearbyCues = null;
@@ -653,6 +654,7 @@ namespace CavesOfOoo.Rendering
             ClearWorldAffordance();
             _rain?.Hide();
             CurrentZone = zone;
+            _grassMarks.Clear();
             _fieldOpportunityPaintTick = int.MinValue;
             _broodMarks.Clear();
             _settlingTrayPaintTick = int.MinValue;
@@ -1186,6 +1188,7 @@ namespace CavesOfOoo.Rendering
 
                 // FX ticks only while the world is actually on screen.
                 InvalidateFieldOpportunityPaint();
+                InvalidateGrassMarks();
                 InvalidateSettlingTrayPaint();
                 SyncVillagePresentation(_envSpriteRenderer != null && _envSpriteRenderer.RenderingEnabled);
                 _fellingDressingPresenter?.SetPresentationVisible(_fellingScenePresenter != null && _fellingScenePresenter.PresentationVisible);
@@ -1626,9 +1629,10 @@ namespace CavesOfOoo.Rendering
                 return;
             }
             var state = CurrentZone.TileState.Get(x, y);
-            if (state == null)
+            if (state == null || state.IsEmpty)
             {
-                if (!TryPaintFishMark(tilePos, cell) && !TryPaintLoadingVerge(tilePos, cell)) _tileStateTilemap.SetTile(tilePos, null);
+                if (!TryPaintFishMark(tilePos, cell) && !TryPaintLoadingVerge(tilePos, cell)
+                    && !TryPaintGrassMark(tilePos, cell)) _tileStateTilemap.SetTile(tilePos, null);
                 return;
             }
 
@@ -1780,34 +1784,97 @@ namespace CavesOfOoo.Rendering
             Brush(2, 16, 12, edge);
             Brush(2, 15, 12, paint);
             for (int x = 3; x <= 11; x += 4) Brush(x, 16, 2, paint);
+            return _loadingStencil = GroundStencil("Loading stencil", pixels);
+        }
+
+        // The boot presses a heel and toe into the turf. Broken blade tips
+        // catch the light. The scuff gives no bearing, destination or name.
+        private Tile _grassStencil;
+        private readonly Dictionary<Cell, RoadWearPart.Scuff> _grassMarks = new();
+        private int _grassPaintTick = -1;
+
+        private Tile GrassStencil()
+        {
+            if (_grassStencil) return _grassStencil;
+            var pixels = new Color32[16 * 24];
+            void Blade(int x, int y, int width)
+            {
+                int i = y * 16 + x;
+                for (int n = 0; n < width; n++)
+                {
+                    pixels[i+n] = new Color32(43, 55, 28, 224);
+                    pixels[i+16+n] = new Color32(191, 175, 93, 226);
+                }
+                pixels[i+17+width] = new Color32(226, 210, 134, 208);
+            }
+            Blade(3, 8, 4);
+            Blade(5, 10, 3);
+            Blade(6, 13, 5);
+            Blade(8, 15, 4);
+            return _grassStencil = GroundStencil("Bent grass", pixels);
+        }
+
+        private bool TryPaintGrassMark(Vector3Int position, Cell cell)
+        {
+            var scuff = RoadWearPart.VisibleGrass(CurrentZone,cell);
+            if (scuff == RoadWearPart.Scuff.None) return false;
+            foreach (var owner in cell.Occupants)
+                if (owner.HasTag("Creature") && owner.GetPart<RenderPart>()?.Visible == true) return false;
+            _grassMarks[cell] = scuff;
+            bool art = FlatPixelModeActive;
+            var ink = art ? Color.white : new Color(.84f,.77f,.44f);
+            ink = _lightMap?.ApplyToColor(ink,cell.X,cell.Y) ?? ink;
+            if (scuff == RoadWearPart.Scuff.Faint) ink.a *= .55f;
+            _tileStateTilemap.SetTile(position, art ? GrassStencil() : CP437TilesetGenerator.GetTile(';'));
+            _tileStateTilemap.SetTileFlags(position, TileFlags.None);
+            _tileStateTilemap.SetColor(position, ink);
+            _tileStateTilemap.SetTransformMatrix(position, art && (cell.X + cell.Y) % 2 == 0
+                ? Matrix4x4.Scale(new Vector3(-1,1,1)) : Matrix4x4.identity);
+            return true;
+        }
+
+        // Waiting in place can age a print. Only recheck visible stencils.
+        private void InvalidateGrassMarks()
+        {
+            int tick = WorldClock.CurrentTick;
+            if (tick == _grassPaintTick) return;
+            _grassPaintTick = tick;
+            foreach (var mark in _grassMarks)
+                if (RoadWearPart.VisibleGrass(CurrentZone,mark.Key) != mark.Value)
+                    MarkCellDirty(mark.Key, "Bent grass");
+        }
+
+        private static Tile GroundStencil(string name, Color32[] pixels)
+        {
             var sheet = new Texture2D(16, 24, TextureFormat.RGBA32, false)
             {
-                name = "Loading stencil", filterMode = FilterMode.Point,
+                name = name, filterMode = FilterMode.Point,
                 wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave
             };
             sheet.SetPixels32(pixels);
             sheet.Apply(false, true);
-            _loadingStencil = ScriptableObject.CreateInstance<Tile>();
-            _loadingStencil.sprite = Sprite.Create(sheet, new Rect(0, 0, 16, 24),
+            var tile = ScriptableObject.CreateInstance<Tile>();
+            tile.name = name;
+            tile.sprite = Sprite.Create(sheet, new Rect(0, 0, 16, 24),
                 new Vector2(.5f, .5f), 16, 0, SpriteMeshType.FullRect);
-            _loadingStencil.flags = TileFlags.None;
-            _loadingStencil.colliderType = Tile.ColliderType.None;
-            _loadingStencil.hideFlags = _loadingStencil.sprite.hideFlags = HideFlags.HideAndDontSave;
-            return _loadingStencil;
+            tile.flags = TileFlags.None;
+            tile.colliderType = Tile.ColliderType.None;
+            tile.hideFlags = tile.sprite.hideFlags = HideFlags.HideAndDontSave;
+            return tile;
         }
 
-        private void ReleaseLoadingStencil()
+        private static void ReleaseStencil(ref Tile tile)
         {
-            if (!_loadingStencil) return;
+            if (!tile) return;
             static void Release(UnityEngine.Object item)
             {
                 if (Application.isPlaying) Destroy(item);
                 else DestroyImmediate(item);
             }
-            Release(_loadingStencil.sprite.texture);
-            Release(_loadingStencil.sprite);
-            Release(_loadingStencil);
-            _loadingStencil = null;
+            Release(tile.sprite.texture);
+            Release(tile.sprite);
+            Release(tile);
+            tile = null;
         }
 
         private bool TryPaintLoadingVerge(Vector3Int position, Cell cell)
@@ -1882,6 +1949,7 @@ namespace CavesOfOoo.Rendering
         {
             Cell cell = CurrentZone.GetCell(x, y);
             if (cell == null) return;
+            _grassMarks.Remove(cell);
 
             // Unity tilemap Y is inverted relative to our grid (0=bottom in Unity, 0=top in roguelike)
             Vector3Int tilePos = new Vector3Int(x, Zone.Height - 1 - y, 0);

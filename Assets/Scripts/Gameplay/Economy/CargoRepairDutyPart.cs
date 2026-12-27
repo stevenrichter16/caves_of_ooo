@@ -36,7 +36,7 @@ namespace CavesOfOoo.Core
                 .Where(p => p.Service == RoadsideWorkshop.Service && !string.IsNullOrEmpty(p.GrantID)
                     && p.Fee >= 0 && p.Fee <= ceiling - RoadsideWorkshop.Labor
                     && RoadsideWorkshop.Open(p, provider))
-                .OrderBy(p => p.Fee).ThenBy(p => p.Y).ThenBy(p => p.X).ToArray();
+                .OrderBy(p => p.Fee).ThenBy(p => p.PostingOrder).ToArray();
             bool triedOwnStock = false;
             foreach (var shop in shops)
             {

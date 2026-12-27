@@ -46,7 +46,7 @@ namespace CavesOfOoo.Core
             // Snapshot before staging. A successful visit changes membership.
             var nearby = boxes.Where(box => CommercialExchange.Beside(worker, box))
                 .SelectMany(box => box.Parts.OfType<RoadsideOfferPart>())
-                .OrderBy(p => p.Service == "Bed").ThenBy(p => p.Fee).ThenBy(p => p.Y).ThenBy(p => p.X)
+                .OrderBy(p => p.Service == "Bed").ThenBy(p => p.Fee).ThenBy(p => p.PostingOrder)
                 .ThenBy(p => p.Service, StringComparer.Ordinal).ToArray();
             foreach (var offer in nearby)
             {

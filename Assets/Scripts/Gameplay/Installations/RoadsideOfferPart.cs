@@ -10,11 +10,31 @@ namespace CavesOfOoo.Core
     public sealed class RoadsideOfferPart : Part
     {
         public Entity Host, Facility;
-        public string Service, BoxID, StockID, ZoneID, GrantID, SecondaryID;
-        public int X, Y, Placement, Revision, Fee, Units, Until;
+        public string Service, BoxID, StockID;
+        [SavedSnapshot] string ZoneID;
+        public string GrantID, SecondaryID;
+        [SavedSnapshot] int X, Y;
+        public int Placement, Revision, Fee, Units, Until;
         public string NameOfService, Refusal;
         public int Issued, FacilityPlacement, FacilityRevision, GuardAssignment;
 
+        internal (int row, int column) PostingOrder => (Y, X);
+
+        public RoadsideOfferPart() { } // Restored by field name.
+        internal RoadsideOfferPart(Cell postedAt)
+        {
+            ZoneID = postedAt.ParentZone.ZoneID;
+            X = postedAt.X;
+            Y = postedAt.Y;
+        }
+
+        // The snapshot can invalidate a posting, never locate a replacement
+        // box or confer access at the old site.
+        internal bool StillPostedAt(Entity box, Zone zone) =>
+            zone != null && zone.ZoneID == ZoneID && box == ParentEntity && box?.ID == BoxID
+            && zone.GetEntityCell(box) is Cell cell && cell == zone.GetCell(X, Y)
+            && box.GetPart<PackableFixturePart>()?.PlacementSerial == Placement
+            && box.GetPart<InstallationMarkerPart>()?.Revision == Revision;
         internal Entity Stock => string.IsNullOrEmpty(StockID) ? null :
             ParentEntity?.GetPart<ContainerPart>()?.Contents.Find(e => e?.ID == StockID);
 
@@ -22,13 +42,10 @@ namespace CavesOfOoo.Core
         {
             var box = ParentEntity;
             if (Host?.HasTag("Player") != true || string.IsNullOrEmpty(BoxID) || box?.ID != BoxID
-                || worker == Host || zone?.ZoneID != ZoneID || Fee < 0 || Units < 1
+                || worker == Host || !StillPostedAt(box, zone) || Fee < 0 || Units < 1
                 || WorldClock.CurrentTick < Issued || WorldClock.CurrentTick >= Until
                 || !FieldSitePart.PlacedBox(box, zone) || !box.Parts.Contains(this)
-                || box.GetPart<PackableFixturePart>()?.PlacementSerial != Placement
-                || box.GetPart<InstallationMarkerPart>()?.Revision != Revision
                 || box.GetPart<ContainerPart>() is not { IsLocked: false, AllowsCleanAccess: true }
-                || zone.GetEntityCell(box) != zone.GetCell(X, Y)
                 || LocalPorterReservationPart.Blocks(box) || CombatSystem.IsDeathHandled(Host)
                 || !WorldResourceActions.ActorCurrent(worker, zone) || !CommercialExchange.Beside(worker, box)
                 || FactionManager.IsHostile(Host, worker) || FactionManager.IsHostile(worker, Host)) return false;
@@ -79,9 +96,7 @@ namespace CavesOfOoo.Core
         {
             if (WorldClock.CurrentTick >= offer.Until) return "expired";
             var zone = box.SpatialZone;
-            if (zone?.ZoneID != offer.ZoneID || zone.GetEntityCell(box) != zone.GetCell(offer.X, offer.Y)
-                || box.GetPart<PackableFixturePart>()?.PlacementSerial != offer.Placement
-                || box.GetPart<InstallationMarkerPart>()?.Revision != offer.Revision) return "box moved";
+            if (!offer.StillPostedAt(box, zone)) return "box moved";
             if (box.GetPart<ContainerPart>() is not { IsLocked: false, AllowsCleanAccess: true }
                 || LocalPorterReservationPart.Blocks(box)) return "access closed";
             if (!string.IsNullOrEmpty(offer.StockID) && offer.Stock == null) return "stock removed";
@@ -120,8 +135,21 @@ namespace CavesOfOoo.Core
 
         static string Price(int fee) => fee == 0 ? "free" : fee == 1 ? "1 dram" : fee + " drams";
 
-        internal static bool CanOfferMeal(Entity host, Entity box, Zone zone) =>
-            Choices(host, box, zone, newOffer: "Meal").Any(row => row.Before());
+        internal static bool CanOffer(Entity host, Entity box, Zone zone, string service) =>
+            Choices(host, box, zone, newOffer: service).Any(row => row.Before());
+
+        // Mention an actual option at the workbench, never predict a buyer.
+        internal static bool TimberAtBench(Entity host, Entity bench, Zone zone)
+        {
+            if (host?.HasTag("Player") != true || zone == null || !WorldResourceActions.Nearby(host, bench, zone)
+                || !WorldResourceActions.DisclosedGroundOccupant(bench, zone, zone.GetEntityCell(bench))) return false;
+            foreach (var box in zone.GetReadOnlyEntitiesWithPart<PackableFixturePart>())
+                if (box.GetPart<PackableFixturePart>().Kind == CampKinds.Box && CommercialExchange.Beside(box, bench)
+                    && CanOffer(host, box, zone, "Timber")
+                    && Nearby(box, zone, CampKinds.Bench, b => ForgeWorkReceipt.Ready(b, zone)) == bench)
+                    return true;
+            return false;
+        }
 
         internal static IEnumerable<RouteWorkMenu.Entry> Choices(Entity host, Entity box, Zone zone, string newOffer = null)
         {
@@ -196,12 +224,12 @@ namespace CavesOfOoo.Core
                             : "One use by a passing worker within two days. Only the named service is offered."),
                         Apply = tx =>
                         {
-                            var grant = new RoadsideOfferPart
+                            var grant = new RoadsideOfferPart(at)
                             {
                                 GrantID = Guid.NewGuid().ToString("N"), SecondaryID = secondary?.ID,
                                 FacilityPlacement = serial, FacilityRevision = record, GuardAssignment = guard,
                                 Host = host, Facility = facility, NameOfService = label, Service = service.Key,
-                                BoxID = box.ID, StockID = stock?.ID, ZoneID = zone.ZoneID, X = at.X, Y = at.Y,
+                                BoxID = box.ID, StockID = stock?.ID,
                                 Placement = placement, Revision = revision, Fee = fee, Units = service.Units,
                                 Issued = WorldClock.CurrentTick, Until = WorldClock.CurrentTick + WorldClock.DayLengthTicks * 2
                             };
@@ -229,7 +257,7 @@ namespace CavesOfOoo.Core
             var box = grant.ParentEntity;
             var prior = LastReceipt(box);
             string service = meal != null ? " took one " + meal : " · " + grant.NameOfService;
-            string line = $"Day {WorldClock.DayIndex(WorldClock.CurrentTick) + 1} · {worker.GetDisplayName()}{service} · {Price(grant.Fee)}";
+            string line = $"{RoadReadout.ReceiptTime(WorldClock.CurrentTick, box.SpatialZone.ZoneID)} · {worker.GetDisplayName()}{service} · {Price(grant.Fee)}";
             tx.ApplyAtCommit(() => { box.RemovePart(grant); box.Properties[Last] = line; },
                 () => { box.AddPart(grant); if (prior == null) box.Properties.Remove(Last); else box.Properties[Last] = prior; });
         }

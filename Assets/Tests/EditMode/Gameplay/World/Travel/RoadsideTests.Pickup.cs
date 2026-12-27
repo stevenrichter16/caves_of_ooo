@@ -9,6 +9,28 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class RoadsideTests
     {
+        [Test]
+        public void BenchMentionsOnlyAnAvailableTimberOfferAndNeverPostsIt()
+        {
+            Begin();
+            var bench = Fixture(f.Manager, Zone, Player, "CampBench", 20, 9);
+            var context = new DescribeContext { Full = true, Owner = bench, Viewer = Player, Zone = Zone, Cell = Zone.GetEntityCell(bench) };
+            string Read() => bench.GetPart<PackableFixturePart>().DescribeState(context) ?? "";
+            StringAssert.DoesNotContain("passing porters", Read());
+            var timber = Supply("SalvagedTimber", 2);
+            StringAssert.Contains("passing porters", Read());
+            Assert.False(box.HasPart<RoadsideOfferPart>());
+            Zone.GetEntityCell(box).IsVisible = false;
+            StringAssert.DoesNotContain("passing porters", Read());
+            Zone.GetEntityCell(box).IsVisible = true;
+            Post(Player, box, "Timber", 2);
+            StringAssert.DoesNotContain("passing porters", Read());
+            Post(Player, box, "Timber", -1);
+            StringAssert.Contains("passing porters", Read());
+            timber.GetPart<StackerPart>().StackCount = 1;
+            StringAssert.DoesNotContain("passing porters", Read());
+        }
+
         [TestCase("cancel")] [TestCase("move")] [TestCase("station")]
         [TestCase("grade")] [TestCase("lock")] [TestCase("remove")] [TestCase("afford")]
         public void AChangedOfferDoesNotUnwindTheEarlierSale(string change)

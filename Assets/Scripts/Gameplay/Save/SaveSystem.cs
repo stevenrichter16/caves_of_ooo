@@ -11,6 +11,12 @@ using UnityEngine;
 
 namespace CavesOfOoo.Core
 {
+    // A sealed part can retain a historical field in the same slot and
+    // under its original name without exposing it as mutable public state.
+    // ReadPublicFields already resolves private fields by name.
+    [AttributeUsage(AttributeTargets.Field, Inherited = false)]
+    internal sealed class SavedSnapshotAttribute : Attribute { }
+
     public interface ISaveSerializable
     {
         void Save(SaveWriter writer);
@@ -2344,8 +2350,9 @@ namespace CavesOfOoo.Core
                 if (!PublicFieldCache.TryGetValue(type, out fields))
                 {
                     var result = new List<FieldInfo>();
-                    foreach (FieldInfo field in type.GetFields(BindingFlags.Instance | BindingFlags.Public))
+                    foreach (FieldInfo field in type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
                     {
+                        if (!field.IsPublic && !field.IsDefined(typeof(SavedSnapshotAttribute), false)) continue;
                         if (field.IsStatic || field.IsInitOnly || Attribute.IsDefined(field, typeof(NonSerializedAttribute))) continue;
                         if (field.Name == nameof(Part.ParentEntity)
                             || (field.Name == nameof(Effect.Owner) && field.FieldType == typeof(Entity))) continue;

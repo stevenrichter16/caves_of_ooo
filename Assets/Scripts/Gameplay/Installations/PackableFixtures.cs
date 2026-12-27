@@ -229,6 +229,9 @@ namespace CavesOfOoo.Core
                 && ParentEntity?.GetPart<InstallablePart>()?.State == InstallablePart.Installed)
                 || ((FishingKind || Kind == CampKinds.Trough) && ParentEntity?.SpatialZone == null)) return null;
             string fixture = HeldFixtureReader.Describe(ParentEntity, this);
+            if (Kind == CampKinds.Bench && context?.Full == true
+                && RoadsideActions.TimberAtBench(context.Viewer, ParentEntity, context.Zone))
+                fixture = (fixture == null ? "" : fixture + "\n") + "The camp box holds a sound pair of timbers you can offer to passing porters.";
             if (Kind != CampKinds.Box)
             {
                 if (context?.Full == true && HeldFixtureReader.Boundary(context, ParentEntity) is string line)

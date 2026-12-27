@@ -128,9 +128,10 @@ namespace CavesOfOoo.Tests
                 const System.Reflection.BindingFlags hidden = System.Reflection.BindingFlags.NonPublic
                     | System.Reflection.BindingFlags.Instance;
 
-                string Deposit(string kind)
+                string Deposit(string kind, int count = 1)
                 {
                     var item = f.Manager.Factory.CreateEntity(kind);
+                    if (item.GetPart<StackerPart>() is { } stack) stack.StackCount = count;
                     Assert.True(Player.GetPart<InventoryPart>().AddObject(item));
                     typeof(Rendering.PickupUI).GetMethod("StoreItem", hidden).Invoke(ui, new object[] { item });
                     var status = (string)typeof(Rendering.PickupUI).GetField("_statusMessage", hidden).GetValue(ui);
@@ -148,6 +149,13 @@ namespace CavesOfOoo.Tests
                 Post(Player, box, "Meal", 0);
                 Assert.That(Deposit("DriedMeat"), Does.Not.Contain("offer"));
                 Assert.AreEqual(0, Grant("Meal").Fee);
+
+                Fixture(f.Manager, Zone, Player, "CampBench", 20, 9);
+                var timber = Deposit("SalvagedTimber", 2);
+                Assert.That(timber, Does.Contain("offer").And.Contain("porters"));
+                if (!ledger) Assert.LessOrEqual(timber.Length, 44);
+                Assert.False(box.Parts.OfType<RoadsideOfferPart>().Any(p => p.Service == "Timber"));
+                Assert.That(Deposit("SalvagedTimber", 2), Does.Not.Contain("offer"));
             }
             finally { UnityEngine.Object.DestroyImmediate(root); }
         }
@@ -183,6 +191,29 @@ namespace CavesOfOoo.Tests
             Fixture(f.Manager, Zone, Player, "CampBedroll", onRoll ? 20 : 18, 10);
             Post(Player, box, "Bed", 0);
             Assert.AreEqual(night && onRoll, new RoadBed().Requested(Worker, Grant("Bed")));
+        }
+
+        [TestCase("current")] [TestCase("expired")] [TestCase("moved")]
+        public void ALoadedOfferIsGoodOnlyOnceAndAtItsOriginalBox(string change)
+        {
+            Begin(WorldClock.BandLengthTicks + 5);
+            Worker.GetStat("Hitpoints").BaseValue = 10;
+            Supply("DriedMeat", 2);
+            Post(Player, box, "Meal", 1);
+            if (change == "expired") Grant("Meal").Until = WorldClock.CurrentTick;
+            if (change == "moved") Assert.True(Zone.MoveEntity(box, 18, 9));
+            Resume();
+            bool current = change == "current";
+            var grant = Grant("Meal");
+            Assert.AreEqual(current, BusinessAction.Try(tx => Visitor.TryStage(grant, tx)));
+            Assert.AreEqual(current ? 2 : 1, TradeSystem.GetDrams(Player));
+            Assert.AreEqual(current ? 1 : 0, Visitor.Purchases);
+            if (current) StringAssert.Contains(", Height", RoadsideActions.LastReceipt(box));
+            else Assert.IsNull(RoadsideActions.LastReceipt(box));
+            Resume();
+            Assert.AreEqual(!current, box.HasPart<RoadsideOfferPart>());
+            Assert.AreEqual(current ? 1 : 0, Visitor.Purchases);
+            Assert.AreEqual(current ? 2 : 1, TradeSystem.GetDrams(Player));
         }
 
         [Test]
@@ -291,6 +322,7 @@ namespace CavesOfOoo.Tests
             var rows = Receipts();
             Assert.AreEqual(1, rows.Count, string.Join("\n", rows));
             string slip = rows.Single();
+            StringAssert.StartsWith("Day 1, " + WorldClock.BandName(WorldClock.GetBand(0), WorldMap.GetDepth(Zone.ZoneID)) + " · ", slip);
             Assert.That(slip, Does.Contain(Worker.GetDisplayName()).And.Contain("took one dried meat").And.Contain(price));
             Assert.AreEqual(1 + fee, TradeSystem.GetDrams(Player));
             Assert.AreEqual(portions - 1, box.GetPart<ContainerPart>().Contents

@@ -610,20 +610,23 @@ namespace CavesOfOoo.Rendering
             else
             {
                 string name = item.GetDisplayName();
-                // A first usable serving changes what the box can do. Ask the actual menu
-                // before and after transfer, without issuing a command or making a grant.
-                bool checkMeal = _sourceContainer.GetPart<PackableFixturePart>()?.Kind == CampKinds.Box
-                    && CompanionCareActions.WorkerMealHealing(item) != null
-                    && !RoadsideActions.CanOfferMeal(PlayerEntity, _sourceContainer, CurrentZone);
+                // Only mention a newly available offer. Check the real menu on
+                // both sides of the transfer without posting anything.
+                string service = item.BlueprintName == "SalvagedTimber" ? "Timber"
+                    : CompanionCareActions.WorkerMealHealing(item) != null ? "Meal" : null;
+                bool checkOffer = service != null && _sourceContainer.GetPart<PackableFixturePart>()?.Kind == CampKinds.Box
+                    && !RoadsideActions.CanOffer(PlayerEntity, _sourceContainer, CurrentZone, service);
                 var result = InventorySystem.ExecuteCommand(new PutInContainerCommand(_sourceContainer, item), PlayerEntity, CurrentZone);
                 _storedSuccessfully = result.Success;
                 _statusMessage = result.Success ? $"Stored {name}." : result.ErrorMessage;
-                if (result.Success && checkMeal && RoadsideActions.CanOfferMeal(PlayerEntity, _sourceContainer, CurrentZone))
+                if (result.Success && checkOffer && RoadsideActions.CanOffer(PlayerEntity, _sourceContainer, CurrentZone, service))
                 {
-                    const string hint = " You can offer a roadside meal from this box.";
-                    const string shortHint = " Can offer a meal.";
-                    if (UseLedgerView) _statusMessage += hint;
-                    else if (_statusMessage.Length + shortHint.Length <= POPUP_W - 2) _statusMessage += shortHint;
+                    if (service == "Timber")
+                        _statusMessage = UseLedgerView ? _statusMessage + " You can offer two lengths to passing porters."
+                            : "Stored timber. Can offer a pair to porters.";
+                    else if (UseLedgerView) _statusMessage += " You can offer a roadside meal from this box.";
+                    else if (_statusMessage.Length + " Can offer a meal.".Length <= POPUP_W - 2)
+                        _statusMessage += " Can offer a meal.";
                 }
             }
             RefreshStorageItems();

@@ -41,7 +41,12 @@ namespace CavesOfOoo.Core
         readonly Dictionary<TravelPoint,Trace> ground = new Dictionary<TravelPoint,Trace>();
         readonly Dictionary<string,LastStep> walkers = new Dictionary<string,LastStep>();
         readonly Dictionary<TravelPoint,Evidence> signs = new Dictionary<TravelPoint,Evidence>();
-        int nextCleanup;
+        // Flattened grass never accumulates lasting wear or competes for a
+        // road/sign slot. Even an offscreen journey can leave a visible trace
+        // for someone who reaches the same patch later that day.
+        readonly Dictionary<TravelPoint,int> grass = new Dictionary<TravelPoint,int>();
+        int nextCleanup, nextGrassCleanup;
+        internal enum Scuff { None, Fresh, Faint }
         public bool Disabled;
         public int Count => ground.Count;
         public int Wear(TravelPoint p, int tick) =>
@@ -54,25 +59,71 @@ namespace CavesOfOoo.Core
         // Conservative placement. An authored floor can receive a surface
         // impression. A farm, loose item, structure or existing player mark
         // occupies that space first. No terrain tag or physics is changed.
-        static bool Eligible(Zone zone, Cell cell)
+        enum Surface { None, Floor, Grass }
+        static Surface Exposed(Zone zone, Cell cell)
         {
             if (zone == null || cell?.ParentZone != zone || cell.Level != WalkLevel.Ground
                 || cell.IsFoundation || !TravelGround.ValidZone(zone.ZoneID)
-                || zone.TileState.Get(cell.X, cell.Y) is { IsEmpty: false }) return false;
-            bool floor = false;
+                || zone.TileState.Get(cell.X, cell.Y) is { IsEmpty: false }) return Surface.None;
+            var surface = Surface.None;
             foreach (var e in cell.Occupants)
             {
                 if (e.HasTag("Creature")) continue;
-                if (!e.HasTag("Terrain") || e.BlueprintName is not ("Floor" or "RoadStone" or "StoneFloor"
-                    or "SandstoneFloor" or "LimestoneFloor" or "Sand") || e.HasTag("Plantable")
-                    || e.HasTag("Owned") || e.HasTag("Protected") || e.HasTag("ExcludeZoneArrival")
+                if (!e.HasTag("Terrain") || e.HasTag("Owned") || e.HasTag("Protected") || e.HasTag("ExcludeZoneArrival")
                     || e.HasPart<CultivatedSoilPart>() || e.HasPart<TrailMarkPart>()
                     || e.Properties.ContainsKey("OwnerID") || e.Properties.ContainsKey("Owner")
                     || e.GetPart<RenderPart>()?.Visible != true
-                    || e.GetPart<PhysicsPart>() is not { Solid: false, Takeable: false }) return false;
-                floor = true;
+                    || e.GetPart<PhysicsPart>() is not { Solid: false, Takeable: false }) return Surface.None;
+                if (e.BlueprintName == "Grass")
+                {
+                    if (surface != Surface.None || cell.IsInterior || zone.GetCell(cell.X,cell.Y,WalkLevel.Upper) != null
+                        || !e.HasTag("Vegetation") || !e.HasTag("Plantable") || e.HasTag("Barren")
+                        || e.HasPart<CropPart>() || e.HasPart<LiquidPoolPart>() || SecondExplorationActions.Special(e))
+                        return Surface.None;
+                    surface = Surface.Grass;
+                    continue;
+                }
+                if (surface == Surface.Grass || e.BlueprintName is not ("Floor" or "RoadStone" or "StoneFloor"
+                    or "SandstoneFloor" or "LimestoneFloor" or "Sand") || e.HasTag("Plantable")) return Surface.None;
+                surface = Surface.Floor;
             }
-            return floor;
+            return surface;
+        }
+
+        void Flatten(TravelPoint at, int tick)
+        {
+            if (grass.Count >= Limit && !grass.ContainsKey(at))
+            {
+                if (tick < nextGrassCleanup) return;
+                foreach (var old in grass.Where(x => tick-x.Value >= WorldClock.DayLengthTicks).Select(x => x.Key).ToList())
+                    grass.Remove(old);
+                if (grass.Count >= Limit)
+                {
+                    nextGrassCleanup = (int)Math.Min(int.MaxValue, (long)grass.Values.Min()+WorldClock.DayLengthTicks);
+                    return;
+                }
+            }
+            grass[at] = tick;
+        }
+
+        // Replacing turf, tilling it or covering it with liquid erases the
+        // impression. Zone construction and detached copies must not do so.
+        internal static void EraseGrass(Cell cell)
+        {
+            if (cell?.Level != WalkLevel.Ground || TurnManager.World?.GetPart<RoadWearPart>() is not { } book
+                || book.grass.Count == 0 || WorldLocationContext.For(cell.ParentZone) is not { } manager
+                || !manager.CachedZones.TryGetValue(cell.ParentZone.ZoneID, out var current) || current != cell.ParentZone) return;
+            book.grass.Remove(Address(cell));
+        }
+
+        internal static Scuff VisibleGrass(Zone zone, Cell cell)
+        {
+            if (zone == null || cell?.ParentZone != zone || TurnManager.World?.GetPart<RoadWearPart>() is not { Disabled:false } book
+                || !book.grass.TryGetValue(Address(cell),out int stamp) || !CellStatusReadout.IsDisclosedCell(zone,cell))
+                return Scuff.None;
+            int age = WorldClock.CurrentTick - stamp;
+            if (age < 0 || age >= WorldClock.DayLengthTicks || Exposed(zone,cell) != Surface.Grass) return Scuff.None;
+            return age < WorldClock.DayLengthTicks/2 ? Scuff.Fresh : Scuff.Faint;
         }
 
         internal void Passage(JourneyPart trip, int tick)
@@ -95,7 +146,12 @@ namespace CavesOfOoo.Core
             walkers[worker] = new LastStep { Job = trip.WorkID, Sequence = trip.LastStep.Sequence, Tick = tick };
             var zone = trip.ParentEntity.SpatialZone;
             var cell = zone?.GetEntityCell(trip.ParentEntity);
-            if (!Eligible(zone,cell) || !Address(cell).Equals(trip.Current)) return;
+            if (cell == null || !Address(cell).Equals(trip.Current)) return;
+            switch (Exposed(zone,cell))
+            {
+                case Surface.None: return;
+                case Surface.Grass: Flatten(trip.Current,tick); return;
+            }
             var p = trip.Current;
             int before = Wear(p,tick);
             if (!ground.ContainsKey(p) && ground.Count >= Limit)
@@ -147,7 +203,7 @@ namespace CavesOfOoo.Core
             foreach (var d in TravelGround.Directions)
             {
                 var c = zone.GetCell(here.X+d.x, here.Y+d.y);
-                if (Eligible(zone,c) && book.Leave(c, kind, actor.ID, cause, tick)) return;
+                if (Exposed(zone,c) == Surface.Floor && book.Leave(c, kind, actor.ID, cause, tick)) return;
             }
         }
 
@@ -170,7 +226,13 @@ namespace CavesOfOoo.Core
         internal static string Disclosed(Zone zone, Cell cell)
         {
             if (TurnManager.World?.GetPart<RoadWearPart>() is not { Disabled: false } wear
-                || !CellStatusReadout.IsDisclosedCell(zone,cell) || !Eligible(zone,cell)) return null;
+                || !CellStatusReadout.IsDisclosedCell(zone,cell)) return null;
+            switch (VisibleGrass(zone,cell))
+            {
+                case Scuff.Fresh: return "grass pressed flat in the shape of a boot";
+                case Scuff.Faint: return "a faint boot print in the bent grass";
+            }
+            if (Exposed(zone,cell) != Surface.Floor) return null;
             var p = Address(cell);
             int now = WorldClock.CurrentTick;
             string path = wear.Wear(p,now) switch
@@ -209,7 +271,7 @@ namespace CavesOfOoo.Core
 
         public void Save(SaveWriter writer)
         {
-            writer.Write(2); writer.Write(Disabled); writer.Write(nextCleanup);
+            writer.Write(3); writer.Write(Disabled); writer.Write(nextCleanup);
             writer.Write(ground.Count);
             foreach (var entry in ground)
             {
@@ -228,16 +290,23 @@ namespace CavesOfOoo.Core
                 WritePoint(writer, entry.Key); writer.Write((int)entry.Value.Kind);
                 writer.WriteString(entry.Value.Origin); writer.WriteString(entry.Value.Cause); writer.Write(entry.Value.Tick);
             }
+            writer.Write(nextGrassCleanup);
+            writer.Write(grass.Count);
+            foreach (var entry in grass)
+            {
+                WritePoint(writer,entry.Key);
+                writer.Write(entry.Value);
+            }
         }
 
         public void Load(SaveReader reader)
         {
             int version = reader.ReadInt();
-            if (version is not (1 or 2)) throw new InvalidDataException("Invalid road wear version.");
+            if (version is not (1 or 2 or 3)) throw new InvalidDataException("Invalid road wear version.");
             Disabled = reader.ReadBool();
             nextCleanup = version == 1 ? 0 : reader.ReadInt();
             if (nextCleanup < 0) throw new InvalidDataException("Invalid cleanup tick.");
-            ground.Clear(); walkers.Clear(); signs.Clear();
+            ground.Clear(); walkers.Clear(); signs.Clear(); grass.Clear();
             int CountOf(int limit)
             {
                 int n = reader.ReadInt();
@@ -272,6 +341,15 @@ namespace CavesOfOoo.Core
                     || string.IsNullOrEmpty(mark.Cause) || string.IsNullOrEmpty(mark.Origin) || signs.ContainsKey(at))
                     throw new InvalidDataException("Invalid road evidence.");
                 signs.Add(at,mark);
+            }
+            nextGrassCleanup = version < 3 ? 0 : reader.ReadInt();
+            if (nextGrassCleanup < 0) throw new InvalidDataException("Invalid grass cleanup tick.");
+            count = version < 3 ? 0 : CountOf(Limit);
+            for (int i=0; i<count; i++)
+            {
+                var at = ReadPoint(reader);
+                int stamp = reader.ReadInt();
+                if (stamp < 0 || !grass.TryAdd(at,stamp)) throw new InvalidDataException("Invalid grass impression.");
             }
         }
     }

@@ -454,8 +454,13 @@ namespace CavesOfOoo.Core
             ZoneID = zoneID ?? "Zone";
             // A spill may precede the first rendered frame after Continue.
             // Check only the receiving cell, even before part indices exist.
-            if (BeatingCompositionPlan.IsWildernessZone(ZoneID))
-                TileState.OnCoatingApplied = (x,y) => SandPrintPart.Wash(GetCell(x,y));
+            bool sand = BeatingCompositionPlan.IsWildernessZone(ZoneID);
+            TileState.OnCoatingApplied = (x,y) =>
+            {
+                var cell = GetCell(x,y);
+                if (sand) SandPrintPart.Wash(cell);
+                RoadWearPart.EraseGrass(cell);
+            };
             TileState.OnCoatingConsumed = (x, y, liquid) =>
             {
                 FiniteLiquidFilmPart.OnCoatingConsumed(this,x,y,liquid);
@@ -583,6 +588,7 @@ namespace CavesOfOoo.Core
             UnprojectPool(entity);
             if (_entityCells.TryGetValue(entity, out Cell cell))
             {
+                if (entity.BlueprintName == "Grass") RoadWearPart.EraseGrass(cell);
                 CargoSledSupport.Separate(entity);
                 var oldBody=GetOccupiedCells(entity);
                 bool hasFootprint=entity.HasPart<SpatialFootprintPart>();

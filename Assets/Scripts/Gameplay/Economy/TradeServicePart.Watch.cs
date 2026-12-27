@@ -6,8 +6,19 @@ namespace CavesOfOoo.Core
     /// posting date and window are public. Service is never inferred.</summary>
     public sealed class WatchNoticePart : Part
     {
-        public string Site, ZoneID, Assignment;
-        public int X, Y, Revision, Posted, Start, End;
+        public string Site;
+        [SavedSnapshot] string ZoneID;
+        public string Assignment;
+        [SavedSnapshot] int X, Y;
+        public int Revision, Posted, Start, End;
+
+        public WatchNoticePart() { }
+        internal WatchNoticePart(TravelPoint approach)
+        {
+            ZoneID = approach.ZoneID;
+            X = approach.X;
+            Y = approach.Y;
+        }
 
         internal bool Current(Entity counter, int tick)
         {
@@ -17,7 +28,8 @@ namespace CavesOfOoo.Core
                 || ParentEntity.GetPart<WatchSectionPart>() is not { } section
                 || section.Revision != Revision || section.Site != Site
                 || ParentEntity.GetPart<GuardContractPart>() is not { } board
-                || board.Scheduled(Start)?.ID != Assignment || board.Area?.Matches(Site, Revision) != true) return false;
+                || board.Scheduled(Start)?.ID != Assignment || board.Area?.Matches(Site, Revision) != true
+                || board.Area.ZoneID != ZoneID) return false;
             return true;
         }
 
@@ -51,8 +63,8 @@ namespace CavesOfOoo.Core
                 || System.Math.Abs(post.X - approach.X) + System.Math.Abs(post.Y - approach.Y) > 1) return;
             int now = WorldClock.CurrentTick;
             if (ParentEntity.Parts.Exists(p => p is WatchNoticePart prior && prior.Assignment == shift.ID)) return;
-            ParentEntity.AddPart(new WatchNoticePart { Site = Site, Revision = Revision, Assignment = shift.ID,
-                ZoneID = approach.ZoneID, X = approach.X, Y = approach.Y, Posted = now, Start = shift.Window.Start, End = shift.EffectiveEnd });
+            ParentEntity.AddPart(new WatchNoticePart(approach) { Site = Site, Revision = Revision, Assignment = shift.ID,
+                Posted = now, Start = shift.Window.Start, End = shift.EffectiveEnd });
             foreach (var part in calendar.Parts)
                 if (part is TradeServicePart service && service.Home == ParentEntity && service.LastTick == now)
                     service.ReviewWatch(now);
