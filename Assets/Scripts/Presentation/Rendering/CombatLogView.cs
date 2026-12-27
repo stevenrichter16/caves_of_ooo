@@ -358,6 +358,21 @@ namespace CavesOfOoo.Rendering
             return Short(subject + (subject.Length < space ? "  " : " ") + result, width);
         }
 
+        // The location belongs to the actor who opened the record. Only
+        // reuse it for the exact standalone status heading of that actor.
+        static string StandaloneDuration(CombatInteraction entry, CombatFact mark, int width)
+        {
+            if (string.IsNullOrEmpty(entry.Location) || entry.Title.Length > width ||
+                !mark.Text.EndsWith(")", StringComparison.Ordinal)) return null;
+            int suffix = mark.Text.LastIndexOf(" (", StringComparison.Ordinal);
+            if (suffix <= 0 || !string.Equals(entry.Title, mark.Subject + "  /  " + mark.Text.Substring(0, suffix),
+                StringComparison.OrdinalIgnoreCase)) return null;
+            string duration = mark.Text.Substring(suffix + 2, mark.Text.Length - suffix - 3);
+            if (!duration.EndsWith(" turns", StringComparison.Ordinal) && duration != "1 turn") return null;
+            string line = "At " + entry.Location.Trim('(', ')').Replace(" ", "") + "   " + duration;
+            return line.Length <= width ? line : null;
+        }
+
         static string Condition(CombatFact fact, int width)
         {
             string label = StatusText(fact.Text);
@@ -562,7 +577,8 @@ namespace CavesOfOoo.Rendering
                         bool named = i > 0 && facts[i - 1].Kind == CombatChange.Contact &&
                             facts[i - 1].Text == "Hit" && facts[i - 1].Subject == f.Subject &&
                             view.Spell.Length > 0 && view.Title.EndsWith(Arrow + f.Subject, StringComparison.OrdinalIgnoreCase);
-                        text = same || named ? StatusText(f.Text) : Condition(f, width);
+                        text = same || named ? StatusText(f.Text) :
+                            (facts.Count == 1 ? StandaloneDuration(entry, f, width) : null) ?? Condition(f, width);
                         rank = 3; break;
                     case CombatChange.Resistance:
                         if (f.Before != f.After) text = text.Replace(" damage ", " ");

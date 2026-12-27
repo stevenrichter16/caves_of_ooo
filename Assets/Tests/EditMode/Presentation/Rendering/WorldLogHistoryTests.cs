@@ -63,6 +63,47 @@ namespace CavesOfOoo.Tests
             Assert.IsEmpty(GameplaySidebarRenderer.DiscoveryLines(null, 31, 4));
         }
 
+        [TestCase(24)]
+        [TestCase(25)]
+        public void WorldLogNeverPagesBackToJustALeadingTickAndTurnRule(int count)
+        {
+            int tick = 2;
+            MessageLog.TickProvider = () => tick;
+            string divider = new string((char)0xCD, 40);
+            MessageLog.Add(divider);
+            tick++;
+            string[] text = Enumerable.Range(0, count).Select(i => "line " + i).ToArray();
+            MessageLog.Add(string.Join("\n", text));
+            var model = new WorldLogHistoryModel(56, 26);
+            model.Open();
+            var newest = model.VisibleLines.ToArray();
+            Assert.True(model.Older());
+            Assert.False(model.HasOlder);
+            var oldest = model.VisibleLines.ToArray();
+            Assert.True(oldest.Any(m => model.IsTurnDivider(m)));
+            Assert.True(oldest.Any(m => m.Text == "line 0"));
+            Assert.True(model.Newer());
+            CollectionAssert.AreEqual(newest, model.VisibleLines);
+            CollectionAssert.AreEqual(new[] { "Tick 2", divider, "Tick 3" }.Concat(text).ToArray(),
+                oldest.Concat(newest).Select(m => m.Text).ToArray());
+        }
+
+        [Test]
+        public void ResizingPreservesTheLatestPageAndDoesNotStrandAnEarlierHeader()
+        {
+            MessageLog.TickProvider = () => 2;
+            MessageLog.Add(string.Join("\n", Enumerable.Range(0, 30).Select(i => "line " + i)));
+            var model = new WorldLogHistoryModel(56, 10);
+            model.Open();
+            var latest = model.VisibleLines.ToArray();
+            model.Resize(55, 10);
+            CollectionAssert.AreEqual(latest, model.VisibleLines);
+            while (model.HasOlder) Assert.True(model.Older());
+            Assert.True(model.VisibleLines.Any(m => m.Text == "line 0"));
+            while (model.HasNewer) Assert.True(model.Newer());
+            CollectionAssert.AreEqual(latest, model.VisibleLines);
+        }
+
         [Test]
         public void OpeningOnOneExtraLineKeepsTheLatestExamineAndItsResultTogether()
         {

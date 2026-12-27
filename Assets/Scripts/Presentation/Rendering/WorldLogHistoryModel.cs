@@ -112,9 +112,15 @@ namespace CavesOfOoo.Rendering
             page=pageStarts.Count-1;
             for(int i=top+rows;i<lines.Count;i+=rows)pageStarts.Add(i);
 
-            // Do not leave a lone tick header on the preceding screen.
-            if(rows>1&&pageStarts.Count>1&&pageStarts[1]==1&&anchor!=1&&lines[0].IsHeader)
-                pageStarts[1]=2;
+            // An older 16-entry window can start with the final divider of
+            // the previous turn. Bring at least one actual line onto its
+            // short first page when it fits. Preserve every row and resize anchor.
+            if (pageStarts.Count > 1 && pageStarts[1] != anchor)
+            {
+                int body = 0;
+                while (body < rows && (lines[body].IsHeader || IsTurnDivider(lines[body]))) body++;
+                if (body < rows && pageStarts[1] <= body) pageStarts[1] = body + 1;
+            }
         }
         void Wrap()
         {

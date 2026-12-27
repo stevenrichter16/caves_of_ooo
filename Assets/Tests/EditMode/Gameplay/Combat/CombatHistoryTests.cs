@@ -24,6 +24,26 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void SoloConditionUsesItsWitnessedSiteAndDurationWithoutStealingAnAttackersPosition()
+        {
+            var zone = new Zone();
+            var bog = Actor(zone, 54, 20, "peat bog");
+            using (CombatHistory.Begin("Peat bog  /  Electrified", bog))
+                CombatHistory.Add(CombatChange.Applied, "Electrified (2 turns)", "peat bog");
+            var mark = CombatHistory.At(CombatHistory.Count - 1);
+            Assert.AreEqual("At 54,4   2 turns", CombatLogView.Summary(mark, 1, 25).Single().Text);
+            Assert.AreEqual("Electrified (2 turns)", mark.Facts.Single().Text);
+            using (CombatHistory.Begin("Arc Bolt", Actor(zone, 50, 20, "wizard")))
+                CombatHistory.Add(CombatChange.Applied, "Electrified (2 turns)", "peat bog");
+            var cast = CombatHistory.At(CombatHistory.Count - 1);
+            StringAssert.DoesNotContain("50,4", CombatLogView.Summary(cast, 1, 25).Single().Text);
+            using (CombatHistory.Begin("Peat bog  /  Electrified"))
+                CombatHistory.Add(CombatChange.Applied, "Electrified (2 turns)", "peat bog");
+            var unknown = CombatHistory.At(CombatHistory.Count - 1);
+            StringAssert.Contains("Electrified", CombatLogView.Summary(unknown, 1, 25).Single().Text);
+        }
+
+        [Test]
         public void VillagerDeathAndWitnessReactionKeepTheirOwnSubjects()
         {
             const string villager = "Nerrel Reedfall, villager";
