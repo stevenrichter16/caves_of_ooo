@@ -267,7 +267,7 @@ namespace CavesOfOoo.Tests
             var cell = b.zone.GetEntityCell(b.recipient);
             cell.IsVisible = cell.Explored = true;
             string Directions() => OnlyDelivery("deliver", travel: false).Stages[1].Label;
-            Assert.That(Directions(), Does.Contain("in sight, close by").And.Not.Contain("You met"));
+            Assert.That(Directions(), Does.Contain("\nNow in sight · close by").And.Not.Contain("You met"));
             cell.IsVisible = false;
             string hidden = Directions();
             Assert.That(hidden, Does.Not.Contain("in sight").And.Contain("You met").And.Contain("may have moved"));

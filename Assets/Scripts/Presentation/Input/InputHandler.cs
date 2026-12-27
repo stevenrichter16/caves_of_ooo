@@ -3978,9 +3978,22 @@ namespace CavesOfOoo.Rendering
                 var request = new PerformInventoryActionCommand(target, action.Command);
                 if (action.Command == "RegionalRequest:read")
                     request.OnReading = sheet => MessageLog.AddPresentedAnnouncement("Read request · " + sheet.Title, sheet);
-                var result = InventorySystem.ExecuteCommand(request, PlayerEntity, CurrentZone);
+                var reader = PlayerEntity;
+                var result = InventorySystem.ExecuteCommand(request, reader, CurrentZone);
                 if (result.Success)
+                {
                     RequestZoneRedraw("RegionalRequest.Action");
+                    // The free preview returns to Read. Accepting, delivering and
+                    // releasing each require a fresh choice on the rebuilt menu.
+                    if (action.Command == "RegionalRequest:read" && _inputState == InputState.WorldActionMenuOpen
+                        && WorldActionMenuUI != null && WorldActionMenuUI.SelectedTarget == target
+                        && WorldActionMenuUI.SelectedCell == cell && TryOpenAnnouncement())
+                    {
+                        _worldActionReader = BuildReaderContext(WorldActionMenuUI, action);
+                        _worldActionReader.RequestReader = reader;
+                        return;
+                    }
+                }
                 _inputState = _worldActionMenuReturnState;
                 return;
             }
@@ -5472,6 +5485,7 @@ namespace CavesOfOoo.Rendering
             public Entity Owner;
             public Cell Cell;
             public InventoryAction Identity;
+            public Entity RequestReader;
             public bool Pile, Picker, Back, GroupFromPile;
             public string ToolGroup;   // the heading of the opened group the menu is showing, or null
         }
@@ -5577,10 +5591,14 @@ namespace CavesOfOoo.Rendering
         private void RestoreWorldActionReader(WorldActionReaderContext context)
         {
             _worldActionReader = null;
-            if (context != null && WorldActionMenuUI != null && IsCurrentExamineOwner(context.Owner, context.Cell))
+            if (context != null && WorldActionMenuUI != null && IsCurrentExamineOwner(context.Owner, context.Cell)
+                && (context.RequestReader == null || (context.RequestReader == PlayerEntity
+                    && context.Owner.GetPart<RegionalRequestPart>()?.CanAct(PlayerEntity, CurrentZone, "read") == true)))
             {
                 var actions = GatherActionReaderRows(context);
-                if (IsCurrentExamineOwner(context.Owner, context.Cell))
+                if (IsCurrentExamineOwner(context.Owner, context.Cell)
+                    && (context.RequestReader == null ||
+                        (FindReaderRow(actions, context.Identity, out int matches) is { IsDisabled: false } && matches == 1)))
                 {
                     WorldActionMenuUI.Open(PlayerEntity, context.Owner, context.Cell, actions, CurrentZone, context.Pile,
                         context.ToolGroup == null ? null : WorldMenuLayout.Title(context.ToolGroup));

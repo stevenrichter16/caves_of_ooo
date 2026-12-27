@@ -134,6 +134,66 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(tick, turns.TickCount);
         }
 
+        [TestCase("available")]
+        [TestCase("active")]
+        [TestCase("hidden")]
+        [TestCase("moved")]
+        [TestCase("veto")]
+        public void ClosingRequestReturnsToReadWithoutTakingOrReleasingTheJob(string state)
+        {
+            var b = Bind("wellmeet-filters");
+            StandBy(b.zone, b.recipient);
+            BuildInput(b.zone);
+            bool active = state == "active";
+            if (active) Assert.True(b.request.TryAct(player, b.zone, "accept"));
+            var cell = b.zone.GetEntityCell(b.recipient);
+            cell.IsVisible = cell.Explored = true;
+            var menu = input.WorldActionMenuUI = inputObject.AddComponent<WorldActionMenuUI>();
+            var reader = input.AnnouncementUI = inputObject.AddComponent<AnnouncementUI>();
+            var read = WorldInteractionSystem.GatherActions(b.recipient, player)
+                .Single(a => a.Command == "RegionalRequest:read");
+            var probe = new ActionProbe { FailRead = state == "veto" };
+            player.AddPart(probe);
+            int tick = turns.TickCount;
+            var notes = RegionalSituationNotes.Read(player).ToArray();
+            MessageLog.Clear();
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            void Invoke(string name, params object[] args) =>
+                typeof(InputHandler).GetMethod(name, flags).Invoke(input, args);
+            string Current() => typeof(InputHandler).GetField("_inputState", flags).GetValue(input).ToString();
+            Invoke("OpenWorldActionMenuFor", b.recipient, cell, true);
+            Assert.AreEqual("WorldActionMenuOpen", Current());
+            menu.RestoreHighlight(read);
+            Assert.AreEqual(read.Command, menu.HighlightedAction.Command);
+            // Selection closes the menu before the native command runs.
+            menu.HideForReader();
+            Invoke("ExecuteWorldActionSelection", read, b.recipient, cell, false);
+            if (state != "veto")
+            {
+                Assert.AreEqual("AnnouncementOpen", Current());
+                Assert.True(reader.IsOpen);
+                if (state == "hidden") cell.IsVisible = false;
+                if (state == "moved") MovePlayer(b.zone, cell.X > 40 ? 3 : 76, 12);
+                reader.Close();
+                Invoke("CloseAnnouncement");
+            }
+            bool available = state == "available" || active;
+            Assert.AreEqual(available ? "WorldActionMenuOpen" : "Normal", Current());
+            Assert.AreEqual(available, menu.IsOpen);
+            if (available)
+            {
+                Assert.AreSame(b.recipient, menu.SelectedTarget);
+                Assert.AreEqual(read.Command, menu.HighlightedAction.Command);
+                Assert.False(menu.SelectionMade);
+            }
+            Assert.False(reader.IsOpen);
+            Assert.False(MessageLog.HasPendingAnnouncement);
+            Assert.AreEqual(active, b.request.Accepted);
+            Assert.AreEqual(1, probe.After);
+            CollectionAssert.AreEqual(notes, RegionalSituationNotes.Read(player));
+            Assert.AreEqual(tick, turns.TickCount);
+        }
+
         [Test]
         public void NativeReadVetoCannotPublishAnUncommittedRequest()
         {

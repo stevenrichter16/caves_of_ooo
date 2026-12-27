@@ -156,7 +156,7 @@ namespace CavesOfOoo.Core
                     Pack = $"{ItemName(factory, d.ItemBlueprint)} in pack · {carried}/{d.ItemCount}"
                         + (ready ? "" : $". Any source counts.\nOriginal site · {source}");
                 Return = $"Deliver to {giver} in {d.RecipientName} ({d.RecipientX},{d.RecipientY})";
-                if (bearing.Length > 0) Return += $" · in sight, {bearing}";
+                if (bearing.Length > 0) Return += $"\nNow in sight · {bearing}";
                 else if (meeting > 0 && meeting < MeetingAreas.Length)
                     Return += $"\nYou met in the {MeetingAreas[meeting]} of town. They may have moved";
                 Pay = $"{d.RewardDrams} drams and one {ItemName(factory, d.RewardBlueprint)}.{d.BankBonusText}";
