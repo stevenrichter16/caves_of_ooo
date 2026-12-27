@@ -615,6 +615,32 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual('c', Keys()[3]);
         }
 
+        [Test]
+        public void PourKeepsTheSameVesselKeysWhenTheAmountChanges()
+        {
+            using var s = new Scene(loadLiquids: true);
+            s.Cell.IsVisible = s.Cell.Explored = true;
+            var pack = s.Player.GetPart<InventoryPart>();
+            var skin = s.Content.Factory.CreateEntity("Waterskin");
+            var gourd = s.Content.Factory.CreateEntity("DrawgourdShell");
+            gourd.GetPart<WaterskinPart>().Charges = 3;
+            Assert.True(pack.AddObject(skin));
+            Assert.True(pack.AddObject(gourd));
+            foreach (int n in new[] { 3, 2, 1, 3 })
+            {
+                skin.GetPart<WaterskinPart>().Charges = n;
+                s.Open();
+                s.Choose(s.Actions.Single(row => WorldInteractionSystem.ToolGroupHeading(row.Command) == ToolGroups.Pour));
+                var choices = s.Actions.Where(row => row.Group == ToolGroups.Pour).ToList();
+                CollectionAssert.AreEqual(new[] { gourd, skin }, choices.Select(row => row.Via));
+                var keys = (char[])typeof(WorldActionMenuUI).GetField("_shortcuts", Private).GetValue(s.Menu);
+                Assert.AreEqual('a', keys[s.Actions.IndexOf(choices[0])]);
+                Assert.AreEqual('b', keys[s.Actions.IndexOf(choices[1])]);
+                Assert.That(choices[1].WorldMenuAside, Does.Contain($"{n}/3"));
+                s.Choose(s.Actions.Last());
+            }
+        }
+
         [TestCase(1, false)]
         [TestCase(3, false)]
         [TestCase(1, true)]

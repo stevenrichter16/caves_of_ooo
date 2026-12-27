@@ -141,7 +141,12 @@ namespace CavesOfOoo.Core
             {
                 var offered = WorldInteractionSystem.BuildToolGroupActions(cell, actor, heading, target, pile);
                 rows = new List<InventoryAction>();
-                foreach (var vessel in offered.Where(row => row.Via != null).GroupBy(row => row.Via))
+                // The raw action text includes the amount. Sorting by that text
+                // swaps shortcuts after a partial pour from just one vessel.
+                var vessels = offered.Where(row => row.Via != null).GroupBy(row => row.Via)
+                    .OrderBy(group => WaterVesselService.CarrierName(group.Key), StringComparer.OrdinalIgnoreCase)
+                    .ThenBy(group => group.Key.ID, StringComparer.Ordinal);
+                foreach (var vessel in vessels)
                     AddVessel(rows, vessel.Key, vessel.ToList(), grouped: true);
             }
             else
@@ -442,7 +447,7 @@ namespace CavesOfOoo.Core
 
         private static string PourHint(string consequence, int amount, string name, int remaining)
         {
-            string preview = $"Pour {amount} {name} onto this tile. "
+            string preview = $"Pour {LiquidVesselService.Measures(amount)} of {name} onto this tile. "
                 + (remaining == 0 ? "You keep the empty vessel." : $"{remaining} left in the vessel.");
             return string.IsNullOrWhiteSpace(consequence) ? preview : preview + " " + consequence;
         }

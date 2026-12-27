@@ -54,14 +54,15 @@ namespace CavesOfOoo.Rendering
             string where = cell == origin ? "underfoot" : SoundingRodPart.Bearing(cursor.X - origin.X, cursor.Y - origin.Y);
             string name = LiquidRegistry.Get(_pour.Liquid)?.DisplayName ?? _pour.Liquid;
             string amount = _pourAll ? "All " + _pour.Volume : "1 of " + _pour.Volume;
-            var lines = new System.Collections.Generic.List<string> { amount + " " + name };
+            string label = name + " - " + (_pour.Volume == 1 ? "1 measure" : amount + " measures");
+            var lines = new System.Collections.Generic.List<string> { label };
             if (!valid) lines.Add(!seen ? "Choose a visible tile." : quote?.DisabledReason ?? "Cannot pour here. Try another tile.");
             else if (!string.IsNullOrEmpty(quote.Hint)) lines.Add(quote.Hint);
             bool pad = NativeGamepadInput.ShowHints;
             if (_pour.Volume > 1)
                 lines.Add((pad ? "Y" : "Tab / right click") + (_pourAll ? ": use one" : ": use all"));
             lines.Add(pad ? "A / RT: pour | B: cancel" : "Enter: pour | Esc: cancel");
-            var focus = new LookSnapshot(cursor.X, cursor.Y, "Pour on ground - " + where, amount + " " + name, lines, null, seen ? cell : null);
+            var focus = new LookSnapshot(cursor.X, cursor.Y, "Pour on ground - " + where, label, lines, null, seen ? cell : null);
             cursor.SetPlaceValid(valid, focus);
             ZoneRenderer?.SetWorldCursorState(cursor, PlayerEntity);
             ZoneRenderer?.SetLookSnapshot(focus);

@@ -17,8 +17,13 @@ namespace CavesOfOoo.Core
         internal static string CarrierName(Entity vessel)
             => StorageLabels.WithMark(vessel, InventoryPart.GetUnitDisplayName(vessel));
 
-        internal static string FillMessage(Entity vessel, int amount, string liquid, int level, int capacity)
-            => $"You fill the {CarrierName(vessel)}. (+{amount} {liquid}, {level}/{capacity})";
+        internal static string FillMessage(Entity vessel, int amount, string liquid, int level, int capacity, int? leftInPool = null)
+        {
+            string fill = $"You fill the {CarrierName(vessel)}. (+{amount} {liquid}, {level}/{capacity})";
+            if (!leftInPool.HasValue) return fill;
+            return fill + (leftInPool == 0 ? " The pool is empty."
+                : $" {LiquidVesselService.Measures(leftInPool.Value)} left in the pool.");
+        }
 
         // A pool takes precedence over a well on the same object. A spring or
         // ordinary unlimited well can supply the space left in this carrier.
@@ -108,7 +113,9 @@ namespace CavesOfOoo.Core
                         transaction.AfterCommit(() => EntityVisualHooks.EmitTool(actor, zone, sourceCell,
                             gourd ? ToolGesture.FillGourd : ToolGesture.FillSkin, gourd ? vessel.BlueprintName : null));
                     transaction.AfterCommit(() => Diag.Record("event", "WaterskinFilled", actor, vessel, new { source = source.BlueprintName, amount, remaining = before + amount }));
-                    transaction.AfterCommit(() => MessageLog.Add(FillMessage(vessel, amount, "water", before + amount, capacity)));
+                    int? left = pool != null && WorldResourceActions.DisclosedGroundOccupant(source, zone, sourceCell)
+                        ? volume - amount : (int?)null;
+                    transaction.AfterCommit(() => MessageLog.Add(FillMessage(vessel, amount, "water", before + amount, capacity, left)));
                 }
                 else
                 {

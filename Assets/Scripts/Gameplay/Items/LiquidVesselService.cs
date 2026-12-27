@@ -336,7 +336,12 @@ namespace CavesOfOoo.Core
             transaction.AfterCommit(() => Diag.Record("liquid", "VesselFilled", actor, vessel,
                 new { source = source.ID, liquidId, amount, remaining = oldPool - amount }));
             if (announceCarriedFill)
-                transaction.AfterCommit(() => MessageLog.Add(WaterVesselService.FillMessage(vessel, amount, LiquidName(liquidId), before + amount, capacity)));
+            {
+                int? left = WorldResourceActions.DisclosedGroundOccupant(source, zone, sourceCell)
+                    ? oldPool - amount : (int?)null;
+                transaction.AfterCommit(() => MessageLog.Add(WaterVesselService.FillMessage(vessel, amount,
+                    LiquidName(liquidId), before + amount, capacity, left)));
+            }
             return true;
         }
 
@@ -531,8 +536,12 @@ namespace CavesOfOoo.Core
             transaction.AfterCommit(() => Diag.Record("liquid", "VesselPoured", actor, vessel,
                 new { destination = recipient?.ID, liquidId, amount, evaporated = cooling?.Used ?? 0,
                     absorbed = residual - recoverableCredit, recoverable = recoverableCredit, x, y }));
-            transaction.AfterCommit(() => MessageLog.Add(cooling==null ? "You pour " + amount + " of " + LiquidName(liquidId) + " onto the ground."
-                : $"You pour {amount} of {LiquidName(liquidId)}. {cooling.Used} {(cooling.Used == 1 ? "evaporates" : "evaporate")}. {recoverableCredit} recoverable."));
+            transaction.AfterCommit(() =>
+            {
+                string poured = $"You pour {Measures(amount)} of {LiquidName(liquidId)}";
+                MessageLog.Add(poured + (cooling == null ? " onto the ground."
+                    : $". {cooling.Used} {(cooling.Used == 1 ? "evaporates" : "evaporate")}. {recoverableCredit} recoverable."));
+            });
             if (own) transaction.Commit();
             return true;
         }
@@ -596,7 +605,7 @@ namespace CavesOfOoo.Core
                 return (seep && zone.TileState.HasCoating(cell.X, cell.Y, pool.LiquidId)
                     ? "No oil left to draw. Oil still coats the ground." : "This pool is empty.", null);
 
-            string amount = pool.Volume == 1 ? "1 measure" : $"{pool.Volume} measures";
+            string amount = Measures(pool.Volume);
             if (seep && blocker == null)
                 return ($"{amount} of oil to draw. Use it to refuel an unlit torch or feed a hearth.", null);
             string verb = pool.Volume == 1 ? "remains" : "remain";
@@ -732,6 +741,8 @@ namespace CavesOfOoo.Core
             }
             return null;
         }
+        internal static string Measures(int amount) => amount == 1 ? "1 measure" : $"{amount} measures";
+
         static string LiquidName(string id) => LiquidRegistry.Get(id)?.DisplayName ?? id;
         static string Encode(string value) => Uri.EscapeDataString(value ?? "");
         static string Decode(string value) => Uri.UnescapeDataString(value ?? "");

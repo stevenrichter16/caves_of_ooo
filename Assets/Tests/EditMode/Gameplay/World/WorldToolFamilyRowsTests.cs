@@ -33,6 +33,31 @@ namespace CavesOfOoo.Tests
             return pool;
         }
 
+        [Test]
+        public void OnlyDisclosedPoolDrawsReportTheWaterRemaining()
+        {
+            var skin = Skin();
+            var pool = VisibleWaterPool(4);
+            Zone.GetEntityCell(pool).IsVisible = false;
+            Act(skin, "FillWaterskin");
+            Assert.False(MessageLog.GetRecent(5).Any(m => m.Contains("left in the pool") || m.Contains("pool is empty")));
+        }
+
+        [Test]
+        public void FlaskDrawAndSkinDrawBothReportTheLastMeasure()
+        {
+            var pool = VisibleWaterPool(4);
+            var flask = Flask(0, "water", 3);
+            Assert.True(ChooseRow(Rows(11, 10, "FillLiquid").Single(), 11, 10));
+            Assert.AreEqual(3, Units(flask));
+            Assert.AreEqual(1, pool.GetPart<LiquidPoolPart>().Volume);
+            Assert.That(MessageLog.GetRecent(5), Has.Some.Contains("1 measure left in the pool."));
+            var skin = Skin();
+            Assert.True(ChooseRow(Rows(11, 10, "FillWater").Single(), 11, 10));
+            Assert.AreEqual(1, Units(skin));
+            Assert.That(MessageLog.GetRecent(5), Has.Some.Contains("The pool is empty."));
+        }
+
         [Test] public void APoolsOwnMenuOffersToFillTheFlask_RunByTheFlask_AndNoOtherCellDoes()
         {
             var pool = VisibleWaterPool(5); Place("Grass", 12, 10); Assert.IsEmpty(Rows(11, 10, "FillLiquid"), "no vessel carried"); var flask = Flask(0, "water", 12);
@@ -82,6 +107,8 @@ namespace CavesOfOoo.Tests
         [TestCase("Waterskin", false)]
         [TestCase("DrawgourdShell", true)]
         [TestCase("DrawgourdShell", false)]
+        [TestCase("SunbladderShell", false)]
+        [TestCase("RaingourdCup", true)]
         public void WaterCarrierCanPourOnTheChosenGroundFromTheWorldMenu(string blueprint, bool single)
         {
             var item = Carry(blueprint);
@@ -98,6 +125,8 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(ActionTime.OneAction, rows[0].Time);
             Assert.True(ChooseRow(rows[0], 11, 10));
             int amount = single ? 1 : water.Capacity;
+            string units = single ? "1 measure" : $"{amount} measures";
+            Assert.That(MessageLog.GetRecent(5), Has.Some.Contains($"You pour {units} of water"));
             Assert.AreEqual(water.Capacity - amount, Units(item));
             Assert.AreEqual(amount, PoolUnits());
             Assert.AreEqual(0, PoolUnits(10, 10));
@@ -117,6 +146,8 @@ namespace CavesOfOoo.Tests
             for (int i = 1; i <= 4; i++)
             {
                 Assert.True(ChooseRow(Rows(11, 10, "FillWater").Single(), 11, 10));
+                string report = i == 4 ? "The pool is empty." : $"{12 - 3 * i} measures left in the pool.";
+                Assert.That(MessageLog.GetRecent(5), Has.Some.Contains(report));
                 Assert.AreEqual(3, Units(skin));
                 Assert.True(Act(skin, Pour(skin, false, 10, 11)));
                 Assert.AreEqual(0, Units(skin));
