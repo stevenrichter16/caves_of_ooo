@@ -1073,6 +1073,66 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(locked, Pack.Objects.Contains(corpse)); Assert.AreEqual(!locked, grave.GetPart<ContainerPart>().Contents.Contains(corpse));
             Assert.AreEqual(purse, TradeSystem.GetDrams(Actor));
         }
+        [Test]
+        public void BurialKeepsTheChosenMarkSeparateFromAnotherBodyOfTheSameKind()
+        {
+            var grave = Place("Graveyard");
+            Add(grave, "BurialPart");
+            var one = Carry("ReedbackGrazerCorpse");
+            one.GetPart<RenderPart>().DisplayName = "dog corpse";
+            Assert.True(StorageLabels.Begin(Actor, one).Commit(StorageLabelMode.Text, 0, 0, "Pepper of Turnbank"));
+            var two = Carry("ReedbackGrazerCorpse");
+            two.GetPart<RenderPart>().DisplayName = "dog corpse";
+            var rows = Actions(grave).Where(a => a.Command.StartsWith("InterCorpse|")).ToArray();
+            Assert.AreEqual(2, rows.Length);
+            Assert.AreEqual("bury dog corpse [Pepper of Turnbank]", rows.Single(a => a.Command.EndsWith("|" + Id(one))).Display);
+            Assert.AreEqual("bury dog corpse", rows.Single(a => a.Command.EndsWith("|" + Id(two))).Display);
+            MessageLog.Clear();
+            Assert.True(Act(grave, "InterCorpse|" + Id(one)));
+            Assert.True(Pack.Objects.Contains(two));
+            Assert.True(grave.GetPart<ContainerPart>().Contents.Contains(one));
+            Assert.AreEqual("Pepper of Turnbank", StorageLabels.MarkText(one));
+            var receipts = MessageLog.GetMessages().Where(m => m.Contains("Pepper") || m.Contains("You put")).ToArray();
+            CollectionAssert.AreEqual(new[] { "You bury the dog corpse [Pepper of Turnbank] in the graveyard." }, receipts);
+        }
+
+        [Test]
+        public void AnInterruptedBurialKeepsTheBodyAndDoesNotAnnounceSuccess()
+        {
+            var grave = Place("Graveyard");
+            Add(grave, "BurialPart");
+            var body = Carry("ReedbackGrazerCorpse");
+            var key = Selected(grave, "InterCorpse|", body);
+            MessageLog.Clear();
+            FailAfter();
+            Assert.False(Act(grave, key));
+            Assert.True(Pack.Objects.Contains(body));
+            Assert.False(grave.GetPart<ContainerPart>().Contents.Contains(body));
+            Assert.False(MessageLog.GetMessages().Any(m => m.Contains("You bury") || m.Contains("You put")));
+        }
+
+        [Test]
+        public void BurialDoesNotReportAnIntermentThatFailedOrWasAnOrdinaryDeposit()
+        {
+            var grave = Place("Graveyard");
+            Add(grave, "BurialPart");
+            var body = Carry("ReedbackGrazerCorpse");
+            var key = Selected(grave, "InterCorpse|", body);
+            MessageLog.Clear();
+            grave.GetPart<ContainerPart>().Locked = true;
+            Assert.False(Act(grave, key));
+            Assert.True(Pack.Objects.Contains(body));
+            grave.GetPart<ContainerPart>().Locked = false;
+            var context = new InventoryContext(Actor, Zone);
+            var store = new PutInContainerCommand(grave, body);
+            var tx = new InventoryTransaction();
+            Assert.True(store.Validate(context).IsValid);
+            Assert.True(store.Execute(context, tx).Success);
+            tx.Commit();
+            Assert.False(MessageLog.GetMessages().Any(m => m.Contains("You bury")));
+            Assert.True(MessageLog.GetMessages().Any(m => m.Contains("You put")));
+        }
+
         [Test] public void SuccessfulServiceMenuNamesExactBookAndPriceWithoutMutation()
         {
             var scribe = Provider("ScribeCopyServicePart", "Scribe"); Carry("InkVial"); var book = Carry("DryingBreezeGrimoire");

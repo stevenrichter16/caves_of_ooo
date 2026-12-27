@@ -109,6 +109,11 @@ namespace CavesOfOoo.Core.Inventory.Commands
         }
 
         public InventoryCommandResult Execute(InventoryContext context, InventoryTransaction transaction)
+            => Execute(context, transaction, null);
+
+        // Services can describe the deliberate action in place of an ordinary
+        // deposit. Nothing is announced until the underlying transfer commits.
+        internal InventoryCommandResult Execute(InventoryContext context, InventoryTransaction transaction, string playerReceipt)
         {
             if (_packAccess != null)
             {
@@ -206,7 +211,8 @@ namespace CavesOfOoo.Core.Inventory.Commands
                 if (wasEmpty && _container.SpatialZone?.GetEntityCell(_container) is { Level: WalkLevel.Upper } shelf)
                     ZoneRenderHooks.MarkCellDirty(shelf, "UpperStorage.Filled");
             });
-            if (_packAccess != null || delivery != null || _cargo != null || repair != null) transaction.AfterCommit(Announce);
+            if (playerReceipt != null || _packAccess != null || delivery != null || _cargo != null || repair != null)
+                transaction.AfterCommit(Announce);
             else Announce();
             return InventoryCommandResult.Ok();
 
@@ -214,8 +220,10 @@ namespace CavesOfOoo.Core.Inventory.Commands
             {
                 if (CanNarrate(context))
                 {
-                    string subject = context.Actor.HasTag("Player") ? "You put" : context.Actor.GetDisplayName() + " puts";
-                    MessageLog.Add($"{subject} {itemName} {containerPart.Preposition} the {_container.GetDisplayName()}.");
+                    bool player = context.Actor.HasTag("Player");
+                    string subject = player ? "You put" : context.Actor.GetDisplayName() + " puts";
+                    MessageLog.Add(player && playerReceipt != null ? playerReceipt
+                        : $"{subject} {itemName} {containerPart.Preposition} the {_container.GetDisplayName()}.");
                 }
                 DispositionDiagnostics.Record(context, _item, Name, quantity, _container.ID);
             }

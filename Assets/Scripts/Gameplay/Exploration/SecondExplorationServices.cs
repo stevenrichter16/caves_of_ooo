@@ -672,12 +672,18 @@ namespace CavesOfOoo.Core
         bool Corpse(Entity actor, Entity item) => ParentEntity.HasTag("Graveyard") && ParentEntity.GetPart<ContainerPart>()?.IsLocked == false
             && SecondExplorationActions.Carried(actor, item, true) && item.HasTag("Corpse") && !item.HasTag("Creature") && !SecondExplorationActions.Special(item);
         protected override void Choices(Entity actor, Zone zone, InventoryActionList a)
-        { foreach (var item in actor.GetPart<InventoryPart>().Objects.Where(e => Corpse(actor, e))) Offer(a, "inter " + item.GetDisplayName(), SecondExplorationActions.Choice("InterCorpse", item)); }
+        {
+            foreach (var item in actor.GetPart<InventoryPart>().Objects.Where(e => Corpse(actor, e)))
+                Offer(a, "bury " + StorageLabels.MarkedName(item), SecondExplorationActions.Choice("InterCorpse", item));
+        }
         protected override bool Apply(Entity actor, Zone zone, string command, InventoryTransaction tx)
         {
             var corpse = SecondExplorationActions.Selected(actor, command); if (!Corpse(actor, corpse)) return false;
-            var context = new InventoryContext(actor, zone); var put = new PutInContainerCommand(ParentEntity, corpse);
-            return put.Validate(context).IsValid && put.Execute(context, tx).Success;
+            var context = new InventoryContext(actor, zone);
+            var put = new PutInContainerCommand(ParentEntity, corpse);
+            if (!put.Validate(context).IsValid) return false;
+            string message = $"You bury the {StorageLabels.MarkedName(corpse)} in the {ParentEntity.GetDisplayName()}.";
+            return put.Execute(context, tx, message).Success;
         }
     }
 }
