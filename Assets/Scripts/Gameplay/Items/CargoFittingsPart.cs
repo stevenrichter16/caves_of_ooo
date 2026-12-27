@@ -91,7 +91,9 @@ namespace CavesOfOoo.Core
         {
             var box = host.HasPart<PublicCargoStoragePart>() ? host : host.GetPart<CargoSledPart>()?.Load;
             if (box?.HasPart<PublicCargoStoragePart>() != true)
-                return $"Supports up to {tier * 12} lb more on a compatible box.";
+                return tier == 1
+                    ? $"Up to {CargoCapacityRules.FrameStep} lb more on cargo crates. Build a light freight box at a camp bench."
+                    : $"Up to {tier * CargoCapacityRules.FrameStep} lb more on larger crates. Light freight boxes gain nothing beyond frame I.";
             int current = CargoCapacityRules.Limit(box);
             int after = Math.Max(current, CargoCapacityRules.LimitForFrame(box, tier));
             return after > current ? $"Payload {current} to {after} lb." : $"No gain here. Payload stays {current} lb.";

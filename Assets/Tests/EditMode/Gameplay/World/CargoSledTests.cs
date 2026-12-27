@@ -432,6 +432,8 @@ namespace CavesOfOoo.Tests
             var load = Load();
             var sled = Sled();
             var carried = ExamineDocumentBuilder.BuildInventory(sled, Actor);
+            Assert.That(SledGuide(carried), Does.Contain("freight box").And.Contain("camp bench")
+                .And.Contain("camp boxes").And.Contain("chests"));
             Assert.That(SledGuide(carried), Does.Contain("Fit sled beneath").And.Contain("Haul")
                 .And.Contain("6 lb").And.Contain("halves hauling slowdown").And.Not.Contain("Recover cargo sled"));
             var notes = carried.Sections.Single(section => section.Heading == UseGuides.NotesHeading);

@@ -120,8 +120,12 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(6, HandlingService.GetWeight(sled));
             Materials(4, 2);
             Carry("ChoirIron");
-            Assert.True(Act(sled, Choice(sled, "ImproveCargo|Frame|1|")));
-            Assert.True(Act(sled, Choice(sled, "ImproveCargo|Frame|2|")));
+            var frame = Choice(sled, "ImproveCargo|Frame|1|");
+            Assert.That(Actions(sled).Single(a => a.Command == frame).Hint, Does.Contain("freight box").And.Contain("camp bench").And.Contain("12 lb"));
+            Assert.True(Act(sled, frame));
+            var second = Choice(sled, "ImproveCargo|Frame|2|");
+            Assert.That(Actions(sled).Single(a => a.Command == second).Hint, Does.Contain("nothing beyond frame I"));
+            Assert.True(Act(sled, second));
             Assert.True(Act(box, Choice(box, "ImproveCargo|Guard|1|")));
             Assert.True(Act(box, Choice(box, "ImproveCargo|Guard|2|")));
             Assert.AreEqual(0, Count("SalvagedTimber") + Count("KnotflaxCord") + Count("ChoirIron"));

@@ -25,7 +25,8 @@ namespace CavesOfOoo.Core
             bool paired = CargoSledSupport.Paired(Load, ParentEntity);
             if (Load == null && !Separated)
             {
-                guide.How.Add("Carry this to a load you can already haul. In the load's menu, choose Fit sled beneath, then Haul.");
+                guide.How.Add("On a load you can haul, choose Fit sled beneath, then Haul.");
+                guide.How.Add("Build a light freight box at a camp bench. Ordinary camp boxes and chests don't fit.");
                 guide.WhyNot = "carry the sled beside a load you can haul";
             }
             else
@@ -55,7 +56,7 @@ namespace CavesOfOoo.Core
             {
                 if (fittings.RunnerFault)
                     guide.How.Add("Repair sled runners with a carried hatchet, one salvaged timber and one knotflax cord.");
-                guide.Notes.Add("Build a light freight box at a camp bench. Carry the sled or leave it fitted to improve it.");
+                guide.Notes.Add("Carry the sled or leave it fitted to improve it.");
                 guide.Notes.Add(CargoWorkService.Instructions);
             }
         }

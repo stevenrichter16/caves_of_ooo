@@ -44,13 +44,14 @@ namespace CavesOfOoo.Core
             return LimitForFrame(host, Math.Max(own, CargoFittingsPart.FrameOf(sled)));
         }
 
+        internal const int FrameStep = 12;
         internal static int LimitForFrame(Entity host, int best)
         {
             var profile = host.GetPart<CargoProfilePart>();
             if (profile != null && (!profile.Valid || host.Parts.Count(p => p is CargoProfilePart) != 1)) return -1;
             int maximum = profile?.MaxPayload ?? 48;
             int baseline = profile?.BasePayload ?? PublicCargoStoragePart.CargoLimit;
-            return Math.Min(maximum, baseline + best * 12);
+            return Math.Min(maximum, baseline + best * FrameStep);
         }
 
         internal static bool Admits(ContainerPart box, Entity item, Entity actor, bool merge)
