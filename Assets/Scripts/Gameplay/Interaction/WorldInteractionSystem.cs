@@ -700,6 +700,10 @@ namespace CavesOfOoo.Core
                 return new InventoryAction("ToolGroup", "put out fire >>", ToolGroupPrefix + heading, '\0', priority)
                     { Hint = "Choose what to use to put out the fire." };
 
+            // The expanded list can explain a refused panel. Its parent
+            // advertises only the kits that can actually be placed.
+            if (heading == ToolGroups.SetDown && members.Any(m => m.row.IsDisabled))
+                members = members.Where(m => !m.row.IsDisabled).ToList();
             var names = members.Select(m => ToolName(m.item)).Distinct().ToList();
             string hint = "Choose from: " + string.Join(", ", names.Take(4)) + (names.Count > 4 ? " and " + (names.Count - 4) + " more" : "") + ".";
             return new InventoryAction("ToolGroup", heading + " (" + members.Count + ") >>", ToolGroupPrefix + heading, '\0', priority) { Hint = hint };

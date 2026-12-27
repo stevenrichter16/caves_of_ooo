@@ -189,6 +189,14 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(1, Held().Count);
         }
 
+        private InventoryAction PointAtPanelSite(Cell target)
+        {
+            var rows = CellMenu(target.X, target.Y).ToList();
+            if (rows.Any(row => WorldInteractionSystem.ToolGroupHeading(row.Command) == ToolGroups.SetDown))
+                rows = WorldInteractionSystem.BuildToolGroupActions(target, Actor, ToolGroups.SetDown);
+            return rows.SingleOrDefault(row => row.Via?.BlueprintName == "TimberWallPanel" && row.Name == "SetDownFixture");
+        }
+
         [TestCase("north")] [TestCase("west")] [TestCase("full")] [TestCase("dark")]
         [TestCase("both foreign")] [TestCase("occupied")] [TestCase("loose")]
         public void HousingRefitCornerNamesOnlyAPanelYouCanTakeUp(string situation)
@@ -213,8 +221,24 @@ namespace CavesOfOoo.Tests
             {
                 StringAssert.Contains(situation + " panel", why);
                 StringAssert.Contains("corner first", why);
+                var pointed = PointAtPanelSite(target);
+                Assert.NotNull(pointed, "A missing wall option gave no explanation in the direction menu.");
+                Assert.True(pointed.IsDisabled);
+                Assert.AreEqual(PlacementCheck.Passage, pointed.DisabledCode);
+                Assert.AreEqual(why, pointed.DisabledReason);
+                Carry("TimberWallPanel");
+                Carry("CampBench");
+                Carry("CampBedroll");
+                Assert.AreEqual(why, PointAtPanelSite(target).DisabledReason, "Identical panels show only one refusal.");
+                target.IsVisible = false;
+                Assert.IsNull(PointAtPanelSite(target));
             }
-            else StringAssert.DoesNotContain("panel", why);
+            else
+            {
+                StringAssert.DoesNotContain("panel", why);
+                var pointed = PointAtPanelSite(target);
+                if (pointed != null) Assert.AreEqual(why, pointed.DisabledReason);
+            }
             StringAssert.DoesNotContain("door", why);
             Assert.True(door.GetPart<DoorPart>().IsClosed);
             Assert.AreEqual(1, run.Left);
@@ -254,9 +278,17 @@ namespace CavesOfOoo.Tests
             if (state is "ready" or "hidden cargo")
             {
                 StringAssert.Contains("northeast door", why);
+                var pointed = PointAtPanelSite(target);
+                Assert.NotNull(pointed);
+                Assert.True(pointed.IsDisabled);
+                Assert.AreEqual(why, pointed.DisabledReason);
                 Assert.True(door.GetPart<DoorPart>().IsClosed);
                 Assert.True(Act(door, DoorPart.OpenCommand));
-                if (state == "ready") Assert.NotNull(run.Quote(target, out _));
+                if (state == "ready")
+                {
+                    Assert.NotNull(run.Quote(target, out _));
+                    Assert.False(PointAtPanelSite(target).IsDisabled);
+                }
             }
             else StringAssert.DoesNotContain("door", why);
             Assert.AreSame(Zone.GetCell(AX - 1, AY - 1), Zone.GetEntityCell(left));

@@ -91,7 +91,7 @@ namespace CavesOfOoo.Core
                 case PlacementCheck.Foundation: return "A support fills this spot. Choose open ground nearby.";
                 case PlacementCheck.Ground: return "The ground here will not hold it.";
                 case PlacementCheck.CellOccupied: return "That spot is occupied. Choose clear ground nearby.";
-                case PlacementCheck.Passage: return "Leave a way around the wall and space to use nearby equipment.";
+                case PlacementCheck.Passage: return "Leave a visible way around the wall and space to use nearby equipment.";
                 case PlacementCheck.PanelLimit: return "Take up another wall panel before placing more here.";
                 case PlacementCheck.OutOfSight: return "Choose a visible square beside you.";
                 case PlacementCheck.OpenNeighbours: return "It needs open ground on every side.";
@@ -326,7 +326,7 @@ namespace CavesOfOoo.Core
             }
 
             // Only suggest a next attempt. Neither a lift nor an open door proves a detour.
-            string RefitHint(Cell target)
+            internal static string RefitHint(Entity actor, Zone zone, Cell origin, Cell target)
             {
                 Entity At(int x, int y)
                 {
@@ -374,7 +374,7 @@ namespace CavesOfOoo.Core
                 var result = PlacementCheck.Evaluate(WorldLocationContext.For(zone), zone, cell.X, cell.Y, def.Spec, Piece, requireVisibleIntake: true);
                 if (!result.Ok)
                 {
-                    reason = result.First == PlacementCheck.Passage ? RefitHint(cell) : null;
+                    reason = result.First == PlacementCheck.Passage ? RefitHint(actor, zone, origin, cell) : null;
                     reason ??= Reason(result.First, def);
                     return null;
                 }
@@ -422,9 +422,18 @@ namespace CavesOfOoo.Core
                 {
                     firstReason ??= result.First;
                     // Explain an otherwise usable spot only when the player points at it.
-                    if (result.First == PlacementCheck.Foundation && result.Others == 0
-                        && worldToolCell == zone.GetCell(x, y) && RouteWorkMenu.Visible(worldToolCell))
-                        actions.AddDisabled("SetDownFixture", "set down " + d.label, result.First, Reason(result.First, def), '\0', 17).AtCell(x, y);
+                    if (result.Others == 0 && worldToolCell == zone.GetCell(x, y) && RouteWorkMenu.Visible(worldToolCell))
+                    {
+                        if (result.First == PlacementCheck.Foundation)
+                            actions.AddDisabled("SetDownFixture", "set down " + d.label, result.First, Reason(result.First, def), '\0', 17).AtCell(x, y);
+                        else if (part.Kind == CampKinds.Wall && result.First == PlacementCheck.Passage)
+                        {
+                            // Give the same visible refit advice as the pack's panel mode.
+                            string why = PanelRun.RefitHint(actor, zone, origin, worldToolCell) ?? Reason(result.First, def);
+                            actions.AddDisabled("SetDownFixture", "set down " + d.label, result.First, why, '\0', 17)
+                                .AtCell(x, y).InGroup(ToolGroups.SetDown);
+                        }
+                    }
                     continue;
                 }
                 legal++;
