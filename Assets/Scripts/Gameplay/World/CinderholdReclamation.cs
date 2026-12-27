@@ -22,14 +22,18 @@ namespace CavesOfOoo.Core
 
         internal static void StockWorkshopCrate(Zone zone, CinderholdCompositionPlan plan, EntityFactory factory)
         {
-            var workshop = plan.Rooms.Single(room => room.Role == "ForgeWorkshop");
-            var cell = zone.GetCell(workshop.X + workshop.Width - 3, workshop.Y + workshop.Height - 3);
-            if (cell is not { IsInterior: true } || cell.Objects.Count != 2) return;
+            // The haul lane can relocate the workshop crate outside. Never
+            // fall back to the ledger office or another convenient container.
+            var (x, y) = plan.WorkshopCrate;
+            if (zone.ZoneID != CinderholdCompositionPlan.ZoneID || plan.ObjectAt(x, y) != "Crate") return;
+            var cell = zone.GetCell(x, y);
+            if (cell == null || cell.IsInterior != plan.IsInterior(x, y) || cell.Objects.Count != 2) return;
+            var floor = cell.Objects.FirstOrDefault(item => item.BlueprintName == plan.GroundAt(x, y));
             var crate = cell.Objects.FirstOrDefault(item => item.BlueprintName == "Crate");
             if (crate?.GetPart<ContainerPart>() is not { IsLocked: false } container || container.Contents.Count != 0
                 || crate.GetPart<RenderPart>() is not { Visible: true } render
                 || crate.GetPart<ExaminablePart>() is not { } examine
-                || !cell.Objects.Any(item => item.BlueprintName == "StoneFloor")) return;
+                || floor == null || zone.GetEntityCell(floor) != cell) return;
 
             const string spikeBlueprint = "IronSpikeComponent", clayBlueprint = "DryClaySpoil";
             var spikeTemplate = MaterialProcessTemplate.Capture(factory, spikeBlueprint, true);
@@ -42,7 +46,8 @@ namespace CavesOfOoo.Core
                 || clay.GetPart<SiftableStockPart>()?.Contents != "FireClay:2:0;CoarseGrit:1:2"
                 || spike.ID == clay.ID || zone.GetReadOnlyEntities().Any(item => item.ID == spike.ID || item.ID == clay.ID)
                 || zone.GetEntityCell(crate) != cell || cell.Objects.Count != 2 || !cell.Objects.Contains(crate)
-                || !cell.Objects.Any(item => item.BlueprintName == "StoneFloor")
+                || zone.GetCell(x, y) != cell || cell.IsInterior != plan.IsInterior(x, y)
+                || zone.GetEntityCell(floor) != cell || !cell.Objects.Contains(floor) || floor.BlueprintName != plan.GroundAt(x, y)
                 || crate.GetPart<ContainerPart>() != container || container.IsLocked || container.Contents.Count != 0
                 || crate.GetPart<RenderPart>() != render || !render.Visible || crate.GetPart<ExaminablePart>() != examine
                 || !container.AddExactItem(spike)) return;

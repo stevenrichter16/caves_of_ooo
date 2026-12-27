@@ -28,6 +28,7 @@ namespace CavesOfOoo.Core
         private readonly List<Room> rooms=new List<Room>();
         private readonly List<ProfilePlacement> profile=new List<ProfilePlacement>();
         public IReadOnlyList<Room> Rooms {get;}
+        internal (int X, int Y) WorkshopCrate { get; private set; }
         public IReadOnlyList<ProfilePlacement> Profile {get;}
         private readonly string[,] objects=new string[Zone.Width,Zone.Height];
         private readonly bool[,] interior=new bool[Zone.Width,Zone.Height];
@@ -86,13 +87,13 @@ namespace CavesOfOoo.Core
                 AddProfile(FireMossPatch, work.X + work.Width - 2, work.DoorY + 3);
             if (includeWorkshopPorter)
                 AddProfile(WorkshopPorter, work.DoorX + 4, work.DoorY + 2);
-            LayOutHaulLane(work,(seed & 1) != 0);
+            LayOutHaulLane((seed & 1) != 0);
             AddForestShoulders(rng);
         }
         // One workshop crate travels out to the receiving side. Keep the
         // original stock count, central well and all public/porter approaches.
         // The open lane runs behind a short freestanding course of stone.
-        private void LayOutHaulLane(Room work, bool north)
+        private void LayOutHaulLane(bool north)
         {
             int x0 = north ? 45 : 47;
             int y = north ? 8 : 15;
@@ -112,11 +113,12 @@ namespace CavesOfOoo.Core
                 Route(53,16,53,14,false);
             }
             for (int x=x0; x<x0+3; x++) Place("SandstoneWall",x,y);
-            int oldX=work.X+work.Width-3, oldY=work.Y+work.Height-3;
+            var (oldX, oldY) = WorkshopCrate;
             if (objects[oldX,oldY]=="Crate")
             {
                 objects[oldX,oldY]=null;
                 Place("Crate",boxX,y);
+                WorkshopCrate = (boxX, y);
             }
         }
         private void AddRoom(string role,int x,int y,int width,int height,int offset,bool south)
@@ -133,7 +135,11 @@ namespace CavesOfOoo.Core
             if(role=="WorkersHouse"||role=="RestHouse")
             {Place("Bed",x+2,y+2);Place("Chair",x+width-3,y+height-3);}
             else
-            {Place("Chair",x+2,y+height-3);Place("Crate",x+width-3,y+height-3);}
+            {
+                Place("Chair",x+2,y+height-3);
+                Place("Crate",x+width-3,y+height-3);
+                if (role == "ForgeWorkshop") WorkshopCrate = (x+width-3, y+height-3);
+            }
         }
         private void AddProfile(string bp,int x,int y)
         {

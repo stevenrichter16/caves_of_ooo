@@ -20,12 +20,15 @@ namespace CavesOfOoo.Tests
             Assert.NotNull(crate);
             var cell = zone.GetEntityCell(crate);
             var plan = CinderholdCompositionPlan.Create(zone.ZoneID, seed);
-            var work = plan.Rooms.Single(room => room.Role == "ForgeWorkshop");
-            Assert.That(cell.X, Is.InRange(work.X + 1, work.X + work.Width - 2));
-            Assert.That(cell.Y, Is.InRange(work.Y + 1, work.Y + work.Height - 2));
-            Assert.That(cell.IsInterior, Is.True);
+            Assert.That((cell.X, cell.Y), Is.EqualTo((seed & 1) != 0 ? (44, 8) : (50, 15)));
+            Assert.That(plan.WorkshopCrate, Is.EqualTo((cell.X, cell.Y)));
+            Assert.That(cell.IsInterior, Is.False);
+            var office = plan.Rooms.Single(room => room.Role == "LedgerOffice");
+            var other = zone.GetCell(office.X + office.Width - 3, office.Y + office.Height - 3)
+                .Objects.Single(e => e.BlueprintName == "Crate");
+            Assert.That(other.GetPart<ContainerPart>().Contents, Is.Empty);
             Assert.That(plan.IsApproach(cell.X, cell.Y), Is.False);
-            Assert.That(cell.Objects.Select(item => item.BlueprintName), Is.EquivalentTo(new[] { "StoneFloor", "Crate" }));
+            Assert.That(cell.Objects.Select(item => item.BlueprintName), Is.EquivalentTo(new[] { "Grass", "Crate" }));
             var container = crate.GetPart<ContainerPart>();
             Assert.That(container.IsLocked, Is.False);
             Assert.That(container.Contents.Select(item => item.BlueprintName), Is.EquivalentTo(new[] { "IronSpikeComponent", "DryClaySpoil" }));
