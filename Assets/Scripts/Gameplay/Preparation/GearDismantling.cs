@@ -114,10 +114,14 @@ namespace CavesOfOoo.Core
         /// <summary>One line for the item sheet.</summary>
         internal static string Summary(Entity item)
         {
+            const string unavailable = "Disassembly unavailable.";
+            if (item == null) return unavailable;
+            if (item.HasPart<WeaponAssemblyPart>() || item.HasPart<WeaponSalvagePart>())
+                return WeaponSalvagePart.RecoverySummary(item) ?? unavailable;
             var factory = ForgePart.Factory;
             return TryYield(item, factory, out var yield)
                 ? "Can be taken apart for " + Describe(factory, yield) + (yield.Metal ? ", beside a working forge." : ", with a cutting tool.")
-                : "Nothing worth keeping comes out of this.";
+                : unavailable;
         }
 
         internal static void AddActions(Entity actor, Entity item, Zone zone, InventoryActionList actions)

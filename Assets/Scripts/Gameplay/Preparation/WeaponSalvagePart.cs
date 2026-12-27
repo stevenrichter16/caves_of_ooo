@@ -99,7 +99,7 @@ namespace CavesOfOoo.Core
             if (!ForgeWorkReceipt.Begin(actor, zone, tx, command)) return PreparationActions.Reject(actor, weapon, command, "station_changed");
             string blade = assembly.BladeBlueprint, haft = assembly.HaftBlueprint, binding = assembly.BindingBlueprint;
             // Recorded component recipes are provenance, never arbitrary inventory output names.
-            if (!ComponentBlueprint(factory, blade, "Blade") || !ComponentBlueprint(factory, haft, "Haft") || !ComponentBlueprint(factory, binding, "Binding"))
+            if (!RecordedComponents(factory, assembly))
                 return PreparationActions.Reject(actor, weapon, command, "invalid_assembly");
             return PreparationActions.Transform(actor, weapon, zone, factory, tx, command, 1, new[] { blade, haft },
                 () => weapon.GetPart<WeaponSalvagePart>() == this && weapon.GetPart<WeaponAssemblyPart>() == assembly
@@ -115,6 +115,28 @@ namespace CavesOfOoo.Core
             var objectBlueprint = factory.Blueprints[blueprint];
             return objectBlueprint.Parts.TryGetValue("WeaponComponent", out var part)
                 && part.TryGetValue("Slot", out string actualSlot) && actualSlot == slot;
+        }
+
+        static bool RecordedComponents(EntityFactory factory, WeaponAssemblyPart assembly)
+            => ComponentBlueprint(factory, assembly.BladeBlueprint, "Blade")
+                && ComponentBlueprint(factory, assembly.HaftBlueprint, "Haft")
+                && ComponentBlueprint(factory, assembly.BindingBlueprint, "Binding");
+
+        // Describe the options on this weapon without creating or replacing a pending field cut.
+        internal static string RecoverySummary(Entity weapon)
+        {
+            var factory = ForgePart.Factory;
+            if (factory == null || weapon?.BlueprintName != WeaponForgingService.ForgedWeaponBlueprintName
+                || weapon.GetPart<WeaponSalvagePart>()?.ParentEntity != weapon || !weapon.HasPart<MeleeWeaponPart>()
+                || weapon.GetPart<WeaponAssemblyPart>() is not { } assembly || assembly.ParentEntity != weapon
+                || weapon.Parts.Count(p => p is WeaponAssemblyPart) != 1
+                || !RecordedComponents(factory, assembly)) return null;
+
+            string first = weapon.GetPart<PhysicsPart>()?.Equipped != null ? "Unequip first.\n" : "";
+            bool cut = FieldQuote.TryTemplates(weapon, factory, assembly, out _, out _, out _);
+            return first + "A working forge saves the head and haft.\n"
+                + (cut ? "A separate cutter saves only the head.\n" : "")
+                + "You lose the weapon, binding and improvements.";
         }
 
         sealed class FieldQuote
@@ -162,12 +184,25 @@ namespace CavesOfOoo.Core
                 if (!PreparationActions.CurrentActor(actor, zone) || !PreparationActions.Carried(actor, weapon)
                     || weapon.BlueprintName != WeaponForgingService.ForgedWeaponBlueprintName || string.IsNullOrEmpty(weapon.ID)
                     || weapon.GetPart<WeaponAssemblyPart>() is not WeaponAssemblyPart assembly
-                    || assembly.BindingBlueprint is not ("LeatherBindingComponent" or "PlainCordBindingComponent")
                     || ForgePart.Factory is not EntityFactory factory
+                    || !RecordedComponents(factory, assembly)
+                    || !TryTemplates(weapon, factory, assembly, out var head, out var haft, out var binding)) return null;
+
+                var cutter = MaterialCuttingWorkReceipt.Resolve(actor, weapon, zone);
+                if (cutter == null) return null;
+                var quote = new FieldQuote(actor, weapon, zone, factory, cutter, head, haft, binding);
+                return quote.Current() ? quote : null;
+            }
+
+            // The weapon's own limits apply even when the reader is away from a forge or has no cutter.
+            internal static bool TryTemplates(Entity weapon, EntityFactory factory, WeaponAssemblyPart assembly,
+                out MaterialProcessTemplate head, out MaterialProcessTemplate haft, out MaterialProcessTemplate binding)
+            {
+                head = haft = binding = null;
+                if (assembly.BindingBlueprint is not ("LeatherBindingComponent" or "PlainCordBindingComponent")
                     || !factory.Blueprints.TryGetValue(weapon.BlueprintName, out var blueprint)
-                    || !ComponentBlueprint(factory, assembly.BladeBlueprint, "Blade")
-                    || !ComponentBlueprint(factory, assembly.HaftBlueprint, "Haft")
-                    || !ComponentBlueprint(factory, assembly.BindingBlueprint, "Binding")) return null;
+                    || Count(weapon) != 1 || weapon.GetStatValue("Hitpoints") <= 0
+                    || weapon.Parts.OfType<StatusEffectsPart>().Any(p => p.EffectCount != 0)) return false;
 
                 // Permit normal forged Parts, their assembly record, item enhancements
                 // and inert bookkeeping. Reject other installed payload before discarding it.
@@ -175,15 +210,12 @@ namespace CavesOfOoo.Core
                     || weapon.Parts.Any(p => p.ParentEntity != weapon || !(p is WeaponAssemblyPart || p is IItemEnhancement
                         || MaterialProcessPayloadPolicies.IsInertTracking(p)
                         || blueprint.Parts.ContainsKey(p.Name) && factory.TryGetRegisteredPartType(p.Name, out var type) && p.GetType() == type))
-                    || weapon.Parts.GroupBy(p => p.Name).Any(group => group.Count() > 1)) return null;
+                    || weapon.Parts.GroupBy(p => p.Name).Any(group => group.Count() > 1)) return false;
 
-                var cutter = MaterialCuttingWorkReceipt.Resolve(actor, weapon, zone);
-                var head = MaterialProcessTemplate.Capture(factory, assembly.BladeBlueprint, requireCreationSafe: true);
-                var haft = MaterialProcessTemplate.Capture(factory, assembly.HaftBlueprint);
-                var binding = MaterialProcessTemplate.Capture(factory, assembly.BindingBlueprint);
-                if (cutter == null || head == null || haft == null || binding == null) return null;
-                var quote = new FieldQuote(actor, weapon, zone, factory, cutter, head, haft, binding);
-                return quote.Current() ? quote : null;
+                head = MaterialProcessTemplate.Capture(factory, assembly.BladeBlueprint, requireCreationSafe: true);
+                haft = MaterialProcessTemplate.Capture(factory, assembly.HaftBlueprint);
+                binding = MaterialProcessTemplate.Capture(factory, assembly.BindingBlueprint);
+                return head != null && haft != null && binding != null;
             }
 
             static int Count(Entity item) => item.GetPart<StackerPart>()?.StackCount ?? 1;

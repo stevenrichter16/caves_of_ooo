@@ -59,8 +59,8 @@ namespace CavesOfOoo.Core
         {
             if (IsWoodAxe)
                 guide.How.Add("Carry or wield the sound axe. Press C toward a tree for timber or a hedge to cut it back.");
-            guide.How.Add("In your pack, replace an assembled weapon's binding with a carried binding and a sound cutter.");
-            guide.Limits.Add("Rebinding takes one action and destroys the old binding. Carry one untempered weapon, unequipped. Head and haft stay. A forge refit returns its displaced component and can replace other slots.");
+            guide.How.Add("Rebind in your pack with a new binding and a sound cutter.");
+            guide.Limits.Add("One unequipped, untempered weapon. One action. Only the old binding is lost. A forge refit can swap any part and returns the old one.");
         }
 
         public override void OnAfterLoad(SaveReader reader)

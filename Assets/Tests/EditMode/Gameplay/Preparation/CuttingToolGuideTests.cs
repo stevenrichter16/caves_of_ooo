@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using CavesOfOoo.Core;
+using CavesOfOoo.Rendering;
 using NUnit.Framework;
 
 namespace CavesOfOoo.Tests
@@ -39,6 +40,47 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(3, PackCount("SalvagedTimber"));
             Assert.True(wield ? Pack.EquippedItems.ContainsValue(axe) : Pack.Objects.Contains(axe));
             Assert.Zero(PackCount("Hatchet"));
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void InspectionExplainsWhatSurvivesTakingAnAxeApart(bool wield)
+        {
+            var axe = FieldAxe();
+            Stock("Dagger");
+            if (wield) Assert.True(InventorySystem.Equip(Actor, axe));
+            var cut = wield ? null : Actions(axe).Single(r => r.Command.StartsWith("CutBindingForHead|", StringComparison.Ordinal)).Command;
+            int tick = Clock.TickCount;
+
+            string text = InventoryDecisionDetails.Disassembly(Actor, axe);
+            Assert.That(text, Does.Contain("working forge").And.Contain("head and haft")
+                .And.Contain("separate cutter").And.Contain("only the head")
+                .And.Contain("binding").And.Contain("improvements").And.Not.Contain("Nothing worth keeping"));
+            Assert.AreEqual(wield, text.Contains("Unequip"));
+            Assert.AreEqual(tick, Clock.TickCount);
+            Assert.AreEqual(wield, Pack.EquippedItems.ContainsValue(axe));
+            Assert.Zero(PackCount("CinderhookAxeHeadComponent"));
+            if (wield) return;
+
+            // A read must not replace the pending choice, consume a tool, or give back the haft in the field.
+            Assert.True(Act(axe, cut));
+            Assert.AreEqual(1, PackCount("CinderhookAxeHeadComponent"));
+            Assert.AreEqual(1, PackCount("Dagger"));
+            Assert.Zero(PackCount("FieldHaftComponent"));
+            Assert.Zero(PackCount("LeatherBindingComponent"));
+        }
+
+        [Test] public void RecoveryReadoutRespectsTheAssemblyAndKeepsTheOrdinaryHatchetDistinct()
+        {
+            var axe = FieldAxe();
+            axe.GetPart<StackerPart>().StackCount = 2;
+            Assert.That(InventoryDecisionDetails.Disassembly(Actor, axe),
+                Does.Contain("head and haft").And.Not.Contain("cutter"));
+            axe.GetPart<StackerPart>().StackCount = 1;
+            axe.GetPart<WeaponAssemblyPart>().HaftBlueprint = "LeatherBindingComponent";
+            Assert.That(InventoryDecisionDetails.Disassembly(Actor, axe),
+                Does.Contain("unavailable").And.Not.Contain("head").And.Not.Contain("cutter"));
+            Assert.That(InventoryDecisionDetails.Disassembly(Actor, Stock("Hatchet")),
+                Does.Contain("working forge").And.Contain("iron").IgnoreCase.And.Not.Contain("haft"));
         }
 
         [Test] public void AssembledExtractionAxeCutsHedgesAfterSaving()
