@@ -246,6 +246,49 @@ namespace CavesOfOoo.Tests
             Assert.False(StoryletPart.Current.IsQuestActive("BogBodyCourier"));
         }
 
+        [TestCase("CurationIntakeFiler","AnnexPreparation","you put in")]
+        [TestCase("CurationIntakeFiler","Quarantine","braced")]
+        [TestCase("CurationJuniorIndexer","Annex","braced")]
+        public void TheTwoClerksRecognizeARealRepairWithoutReportingContainment(string role, string branch, string cue)
+        {
+            var map = Generate();
+            map.SetActiveZone(zone);
+            var gate = Owner("CurationServiceGate");
+            var worker = Owner(role);
+            string Read()
+            {
+                Beside(worker);
+                Act(worker, "Chat");
+                Assert.True(ConversationManager.IsActive);
+                void Choose(string target)
+                {
+                    int choice = ConversationManager.VisibleChoices.ToList().FindIndex(c => c.Target == target);
+                    Assert.GreaterOrEqual(choice,0,target);
+                    ConversationManager.SelectChoice(choice);
+                }
+                if (branch == "AnnexPreparation") Choose("Annex");
+                Choose(branch);
+                string text = ConversationManager.CurrentText;
+                ConversationManager.EndConversation();
+                return text;
+            }
+            string before = Read();
+            StringAssert.DoesNotContain(cue,before);
+            Beside(gate);
+            var rack = Owner("CurationMaintenanceRack").GetPart<ContainerPart>();
+            var timber = rack.Contents.Single();
+            Assert.True(rack.RemoveItem(timber));
+            Assert.True(Inventory.AddObject(timber));
+            Assert.True(gate.GetPart<RepairablePart>().TryRepair(player,zone));
+            Assert.True(gate.GetPart<DoorPart>().IsOpen);
+            string after = Read();
+            StringAssert.Contains(cue,after);
+            StringAssert.DoesNotContain("busted",after);
+            StringAssert.DoesNotContain("contained",after);
+            Assert.False(Owner("CurationIntakeIndex").GetPart<CurationIntakePart>().Certified);
+            Assert.True(gate.GetPart<DoorPart>().IsOpen);
+        }
+
         [Test]
         public void AnnexMaintenancePlacardReadsThroughActualWorldActionWithoutBeingPortable()
         {

@@ -30,7 +30,8 @@ namespace CavesOfOoo.Core
                 if (!string.IsNullOrEmpty(alternate?.Key) && !string.IsNullOrEmpty(alternate.Value)
                     && NarrativeStatePart.Current?.GetFact(alternate.Key) == 1)
                     return alternate.Value;
-                return CurrentNode?.Text ?? "";
+                return CurationIntakePart.ClerkText(Speaker, Listener, CurrentConversation?.ID, CurrentNode?.ID,
+                    CurrentNode?.Text ?? "");
             }
         }
 

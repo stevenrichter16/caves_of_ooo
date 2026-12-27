@@ -125,14 +125,25 @@ namespace CavesOfOoo.Tests
             {
                 f.Build();var actor=f.Factory.CreateEntity("Player");Assert.True(f.Zone.AddEntity(actor,f.Room.X+23,f.Room.Y+7));
                 var service=f.Owner("CurationServiceGate");var repair=service.GetPart<RepairablePart>();var door=service.GetPart<DoorPart>();
+                var reading = service.GetPart<ExaminablePart>();
+                string original = reading.Text;
+                StringAssert.Contains("sagging",service.GetDisplayName());
+                StringAssert.Contains("dropped",reading.GetDescriptionText());
                 Assert.False(repair.TryRepair(actor,f.Zone));Assert.False(repair.Repaired);Assert.True(door.IsOpen);
                 var rack=f.Owner("CurationMaintenanceRack").GetPart<ContainerPart>();var timber=rack.Contents.Single();
                 Assert.True(rack.RemoveItem(timber));Assert.True(actor.GetPart<InventoryPart>().AddObject(timber));
                 Assert.True(repair.TryRepair(actor,f.Zone));Assert.True(repair.Repaired);Assert.IsEmpty(rack.Contents);
+                StringAssert.DoesNotContain("sagging",service.GetDisplayName());
+                StringAssert.DoesNotContain("dropped",reading.GetDescriptionText());
+                StringAssert.Contains("open",reading.GetDescriptionText());
+                Assert.AreEqual(original,reading.Text);
+                StringAssert.DoesNotContain("empty holding",f.Owner("CurationTransferGate").GetPart<ExaminablePart>().GetDescriptionText());
                 Assert.False(actor.GetPart<InventoryPart>().Objects.Any(e=>e.BlueprintName=="SalvagedTimber"));
                 var loose=f.Factory.CreateEntity("FireClay");Assert.True(f.Zone.AddEntity(loose,f.Room.X+23,f.Room.Y+6));
                 Assert.False(door.TrySetOpen(actor,f.Zone,false),"Loose material really obstructs the threshold; repair does not bypass closure rules.");
                 Assert.True(f.Zone.RemoveEntity(loose));Assert.True(door.TrySetOpen(actor,f.Zone,false));
+                StringAssert.Contains("closed",reading.GetDescriptionText());
+                StringAssert.DoesNotContain("open gap",reading.GetDescriptionText());
                 var enemy=f.Owner("CurationHalfSet");int hp=enemy.GetStatValue("Hitpoints");
                 // Geometry fixture: position the same living owner in the holding
                 // room. The native-input acceptance route must prove actual luring.

@@ -83,6 +83,18 @@ namespace CavesOfOoo.Core
         public string GetDescriptionText()
         {
             var owner = ParentEntity;
+            // These authored descriptions also live in saves. Read the current
+            // latch and the historical issue record without rewriting either.
+            if (owner?.BlueprintName == "CurationIntakeIndex" && owner.GetPart<ExaminablePart>() == this
+                && owner.GetPart<CurationIntakePart>()?.Issued == true)
+                return "Two final remarks, both stamped. The ledger records one counterfoil issued for the released-tools cabinet in the east supply wing.";
+            if (owner?.BlueprintName == "CurationServiceGate" && owner.GetPart<ExaminablePart>() == this
+                && owner.GetPart<RepairablePart>() is { Repaired: true, RecipeId: "timber-gate-frame" }
+                && owner.GetPart<DoorPart>() is { } service)
+                return service.IsOpen ? "The braced gate stands open to the southern service passage."
+                    : "The braced gate is closed between the holding room and the southern service passage.";
+            if (owner?.BlueprintName == "CurationTransferGate" && owner.GetPart<ExaminablePart>() == this)
+                return Text?.Replace("the empty holding room", "the holding room");
             // Old saves retain the tray's original instructions even after permission.
             // The viewer's claim supplies the current warning, if any.
             if (owner?.BlueprintName == "ConnectedReserveTray" && owner.GetPart<ExaminablePart>() == this

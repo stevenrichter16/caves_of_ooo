@@ -514,6 +514,9 @@ namespace CavesOfOoo.Core
                     name = member.DisplayName(name);
                 if (name == "grimoire copy" && GrimoirePart.IsBlankCopy(this))
                     name = "blank grimoire copy";
+                if (BlueprintName == "CurationServiceGate" && name == "sagging holding-room service gate"
+                    && GetPart<RepairablePart>() is { Repaired: true, RecipeId: "timber-gate-frame" })
+                    name = "braced holding-room service gate";
                 if (BlueprintName == "SealedLibraryDoor" && name == "sealed archive door"
                     && GetPart<SealedLibraryBarrierPart>() is { IsClosed: false })
                     name = "open archive door";

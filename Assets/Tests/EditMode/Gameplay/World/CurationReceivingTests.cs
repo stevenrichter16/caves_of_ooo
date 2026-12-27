@@ -127,7 +127,13 @@ namespace CavesOfOoo.Tests
             {
                 Assert.True(f.Place()); var player = f.Player(); var foil = Field<Entity>(f.Index, "Counterfoil"); int drams = TradeSystem.GetDrams(player);
                 Assert.False(Certify(f.Index, player, f.Zone)); Assert.AreSame(f.Index.ParentEntity, foil.GetPart<PhysicsPart>().InInventory);
+                var reading = f.Index.ParentEntity.GetPart<ExaminablePart>();
+                var original = reading.Text;
+                StringAssert.Contains("unissued", reading.GetDescriptionText());
                 f.Arrange(); Assert.True(Certify(f.Index, player, f.Zone)); Assert.True(Field<bool>(f.Index, "Certified"));
+                StringAssert.DoesNotContain("unissued", reading.GetDescriptionText());
+                StringAssert.Contains("east", reading.GetDescriptionText());
+                Assert.AreEqual(original, reading.Text);
                 Assert.AreSame(player, foil.GetPart<PhysicsPart>().InInventory); Assert.AreSame(foil, player.GetPart<InventoryPart>().Objects.Single(e => e.BlueprintName == "CurationCounterfoil"));
                 Assert.IsEmpty(f.Index.ParentEntity.GetPart<InventoryPart>().Objects); Assert.False(Certify(f.Index, player, f.Zone)); Assert.AreEqual(drams, TradeSystem.GetDrams(player));
                 Assert.True(f.Zone.MoveEntity(Field<Entity>(f.Index, "FirstBody"), 46, 14)); Assert.True(Field<bool>(f.Index, "Certified"), "Certification is historical, not an invisible body lock.");
@@ -237,6 +243,8 @@ namespace CavesOfOoo.Tests
                 var foil = Field<Entity>(index, "Counterfoil"); Assert.True(Certify(index, player, zone));
                 var cabinet = zone.GetReadOnlyEntities().Single(e => e.BlueprintName == "CurationToolCabinet"); var item = cabinet.GetPart<ContainerPart>().Contents[0]; Assert.True(cabinet.GetPart<ContainerPart>().RemoveItem(item));
                 var saved = HotbarSaveFixture.RoundTrip(GameSessionState.Capture("curation", "local-filing", manager, null, player)); var restored = saved.ZoneManager.ActiveZone; var again = IndexPart(restored);
+                StringAssert.DoesNotContain("unissued", again.ParentEntity.GetPart<ExaminablePart>().GetDescriptionText());
+                StringAssert.Contains("issued", again.ParentEntity.GetPart<ExaminablePart>().GetDescriptionText());
                 Assert.True(Field<bool>(again, "Certified")); Assert.AreNotSame(Field<Entity>(index, "FirstBody"), Field<Entity>(again, "FirstBody"));
                 Assert.NotNull(restored.GetEntityCell(Field<Entity>(again, "FirstBody"))); Assert.AreEqual(Field<Entity>(index, "FirstBody").ID, Field<Entity>(again, "FirstBody").ID);
                 var restoredPlayer = restored.GetReadOnlyEntities().Single(e => e.ID == player.ID); Assert.AreSame(Field<Entity>(again, "Counterfoil"), restoredPlayer.GetPart<InventoryPart>().Objects.Single(e => e.ID == foil.ID));

@@ -45,6 +45,45 @@ namespace CavesOfOoo.Core
         internal static bool Retain(OverworldZoneManager manager, string zoneID) => zoneID==MarrowstyeCompositionPlan.ZoneID
             && manager?.CachedZones.TryGetValue(zoneID,out var zone)==true && zone.GetReadOnlyEntities()
                 .Any(e=>e.GetPart<CurationIntakePart>() is CurationIntakePart intake && intake.Bound(zone));
+        internal bool Issued => Certified && Bound(ParentEntity?.SpatialZone);
+
+        // Only the clerks of this receiving hall can speak for its register.
+        // A braced frame is evidence of a repair, never proof of containment.
+        internal static string ClerkText(Entity speaker, Entity listener, string conversation, string node, string authored)
+        {
+            bool filer = conversation == "CurationIntakeFiler_1";
+            if (!filer && conversation != "CurationJuniorIndexer_1") return authored;
+            var zone = speaker?.SpatialZone;
+            if (zone?.ZoneID != MarrowstyeCompositionPlan.ZoneID || listener?.SpatialZone != zone) return authored;
+            var desks = zone.GetReadOnlyEntitiesWithPart<CurationIntakePart>();
+            if (desks.Count != 1 || desks[0].GetPart<CurationIntakePart>() is not { } desk || !desk.Bound(zone)
+                || (filer ? desk.Filer != speaker || desk.FilerID != speaker.ID
+                          : desk.Indexer != speaker || desk.IndexerID != speaker.ID)) return authored;
+            if (desk.Certified)
+            {
+                if (node == "Start")
+                    return filer ? "Meret and Osren are filed. Two slips crossed on the same cart, and it took two whole bodies to set them straight. The old wing's another matter."
+                        : "Two names, two bays, two sets of last words. All in the register now. I've stamped the correction once.";
+                if (filer && node == "Filing")
+                    return "The register shows the correction. One counterfoil issued. It fits the released-tools cabinet in the supply wing, east of here.";
+            }
+            if (!(filer ? node == "Quarantine" || node == "AnnexPreparation" : node == "Annex")) return authored;
+            foreach (var gate in zone.GetReadOnlyEntitiesWithPart<RepairablePart>())
+            {
+                if (!Ground(gate, zone, "CurationServiceGate") || gate.GetPart<DoorPart>()?.ParentEntity != gate
+                    || gate.GetPart<RepairablePart>() is not { Repaired: true, RecipeId: "timber-gate-frame" } work
+                    || work.ParentEntity != gate) continue;
+                if (!filer)
+                    return "Gallery for salt work, holding chamber for bad cures. The service gate is braced again. I'll record the repair separately. Work gear was in the near cabinet, ink herbs in the case past the slab.";
+                if (node == "Quarantine")
+                    return "Bloom took hold before the salt set. Even with the service gate braced, keep the outer doors shut. The inspection key's issued through the supply wing. The back passage has no lock.";
+                string credit = work.RepairedBy == listener && work.RepairedZoneID == zone.ZoneID
+                    ? "Those braces you put in give us a working latch again." : "The service gate has its braces.";
+                return credit + " Keep both thresholds clear. The transfer gate and the service gate must both be shut to hold anything inside. Mind where you stand.";
+            }
+            return authored;
+        }
+
         public bool OwnsBody(Entity body, int number, Zone zone)
         {
             if(!Bound(zone) || (number!=1 && number!=2) || FirstBody==SecondBody || !Ground(body,zone,"SaltCuredBody")) return false;
@@ -124,7 +163,7 @@ namespace CavesOfOoo.Core
             bool previous=Certified; tx.Do(()=>Certified=true,()=>Certified=previous);
             tx.AfterCommit(()=>
             {
-                MessageLog.Add("Positions checked. Counterfoil issued. The tool cabinet accepts its stamp.");
+                MessageLog.Add("Positions checked. Counterfoil issued for the released-tools cabinet in the east supply wing.");
                 Diag.Record("furniture","CurationIntakeCertified",actor,ParentEntity,new{zoneId=ZoneID,first=FirstBodyID,second=SecondBodyID,counterfoil=CounterfoilID});
                 var cell=ParentEntity?.SpatialZone?.GetEntityCell(ParentEntity); if(cell!=null)ZoneRenderHooks.MarkCellDirty(cell.X,cell.Y,"CurationIntakeCertified");
             });
