@@ -46,6 +46,50 @@ namespace CavesOfOoo.Tests
             return ((IList)Get(Get(menu, "_itemActionPopup"), "Actions")).Cast<object>().ToArray();
         }
 
+        [TestCase("confirm")]
+        [TestCase("cancel")]
+        [TestCase("other vessel")]
+        [TestCase("other visitor")]
+        public void ThePackDrenchAndTheWorldMenuRequireTheSameConsent(string choice)
+        {
+            WithMenu((input, menu) =>
+            {
+                var visitor = Place("Villager");
+                var water = Skin(3);
+                var spare = Carry("DrawgourdShell");
+                spare.GetPart<WaterskinPart>().Charges = 3;
+                var rows = Rows(input, menu, water);
+                int index = Array.FindIndex(rows, row => ((string)Get(row, "Command")).EndsWith("|provoke", StringComparison.Ordinal));
+                Assert.GreaterOrEqual(index, 0);
+                Call(menu, "ExecuteItemAction", index);
+                Assert.False(menu.ConsumePendingEverydayTurn());
+                var request = Call(menu, "ConsumePendingDrench");
+                Assert.NotNull(request);
+                Assert.Null(Call(menu, "ConsumePendingDrench"));
+                Call(input, "CloseInventory");
+                Call(input, "BeginDrenchConfirmation", request);
+                Assert.AreSame(visitor, Get(input, "_pendingAttackTarget"));
+                Assert.AreEqual(17, Clock.TickCount);
+                Assert.AreEqual(3, Units(water));
+                if (choice == "other vessel") Assert.True(Pack.RemoveObject(water));
+                if (choice == "other visitor")
+                {
+                    Assert.True(Zone.RemoveEntity(visitor));
+                    var replacement = Place("Villager");
+                    replacement.ID = visitor.ID;
+                    visitor = replacement;
+                }
+                Call(input, "ResolveAttackConfirmation", choice != "cancel");
+                bool used = choice == "confirm";
+                Assert.AreEqual(used ? 2 : 3, Units(water));
+                Assert.AreEqual(3, Units(spare));
+                Assert.AreEqual(used, visitor.GetEffect<WetEffect>() != null);
+                Assert.AreEqual(used, FactionManager.IsHostile(Actor, visitor));
+                Assert.AreEqual(used, Clock.TickCount > 17);
+                Assert.Null(Get(input, "_drenchAttack"));
+            });
+        }
+
         static WorldCursorState Start(InputHandler input, InventoryUI menu, Entity vessel)
         {
             var rows = Rows(input, menu, vessel);

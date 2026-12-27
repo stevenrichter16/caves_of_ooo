@@ -195,6 +195,7 @@ namespace CavesOfOoo.Rendering
         private Entity _abilityReaderActor;
         private Zone _ritePreviewZone;
         private Entity _pendingAttackTarget;
+        private EmergencyDousingActions.DrenchIntent _drenchAttack;
         private int _selectedHotbarSlot = -1;
         private readonly WorldCursorState _worldCursorState = new WorldCursorState();
         private Vector3 _lastLookMousePosition;
@@ -3524,13 +3525,21 @@ namespace CavesOfOoo.Rendering
             if (!WorldInteractionSystem.IsToolGroupCommand(action.Command) && !marking)
                 _worldMenuParents.Clear();
 
-            if (!action.IsWorldTargetAvailable(CurrentZone, cell))
+            if (!action.IsWorldTargetAvailable(CurrentZone, cell)
+                || action.Drench is { } soak && (soak.Item != action.Via || soak.Contact != cell
+                    || soak.Command != action.Command || !soak.IsCurrent(PlayerEntity, CurrentZone)))
             {
-                MessageLog.Add("That target is no longer visible on this tile.");
+                MessageLog.Add(action.Drench == null ? "That target is no longer visible on this tile."
+                    : "The situation changed. Choose your target again.");
                 _inputState = _worldActionMenuReturnState;
                 return;
             }
 
+            if (action.Drench is { NeedsConfirmation: true } drench)
+            {
+                BeginDrenchConfirmation(drench);
+                return;
+            }
             if (action.Command == LoadoutKeeperPart.Command)
             {
                 if (!LoadoutKeeperPart.CanServe(PlayerEntity, target, out string loadoutReason))
@@ -4786,6 +4795,13 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
+            if (InventoryUI.ConsumePendingDrench() is { } drench)
+            {
+                CloseInventory();
+                BeginDrenchConfirmation(drench);
+                return;
+            }
+
             if (InventoryUI.ConsumePendingPour() is { } pour)
             {
                 CloseInventory();
@@ -5231,6 +5247,18 @@ namespace CavesOfOoo.Rendering
         private int _confirmOriginX, _confirmTopY, _confirmW, _confirmH;
         private static readonly Color ConfirmPopupBgColor = new Color(0f, 0f, 0f, 1f);
 
+        private void BeginDrenchConfirmation(EmergencyDousingActions.DrenchIntent intent)
+        {
+            if (!intent.IsCurrent(PlayerEntity, CurrentZone))
+            {
+                _inputState = InputState.Normal;
+                MessageLog.Add("The situation changed. Choose your target again.");
+                return;
+            }
+            _drenchAttack = intent;
+            OpenAttackConfirmation(intent.Target);
+        }
+
         private void OpenAttackConfirmation(Entity target)
         {
             _pendingAttackTarget = target;
@@ -5244,7 +5272,22 @@ namespace CavesOfOoo.Rendering
             ClearAttackConfirmation();
             var target = _pendingAttackTarget;
             _pendingAttackTarget = null;
-
+            if (_drenchAttack is { } drench)
+            {
+                _drenchAttack = null;
+                _inputState = InputState.Normal;
+                ExitCenteredPopupOverlayViewToGameplay();
+                if (!confirmed) MessageLog.Add("You decide against it.");
+                else if (target != drench.Target || !drench.IsCurrent(PlayerEntity, CurrentZone))
+                    MessageLog.Add("The situation changed. Choose your target again.");
+                else if (InventorySystem.ExecuteCommand(
+                    new PerformInventoryActionCommand(drench.Item, drench.Command, drench.Contact), PlayerEntity, CurrentZone).Success)
+                {
+                    EndTurnAndProcess();
+                    RequestZoneRedraw("World.Drench");
+                }
+                return;
+            }
             if (_throwAttack != null)
             {
                 ResolveThrowAttackConfirmation(confirmed, target);
@@ -5288,6 +5331,7 @@ namespace CavesOfOoo.Rendering
 
         private string AttackQuestion(Entity target)
         {
+            if (_drenchAttack != null) return _drenchAttack.Question;
             string name = target != null ? target.GetDisplayName() : "this creature";
             if (_throwAttack != null)
             {

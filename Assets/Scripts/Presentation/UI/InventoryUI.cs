@@ -109,6 +109,7 @@ namespace CavesOfOoo.Rendering
         private GrimoirePickerState _grimoirePicker;
         private PendingThrowRequest _pendingThrowRequest;
         PendingPourRequest _pendingPour;
+        EmergencyDousingActions.DrenchIntent _pendingDrench;
         private Entity _pendingHoe;
         HeldFixtureActions.PanelRun _pendingPanels;
 
@@ -332,6 +333,13 @@ namespace CavesOfOoo.Rendering
             }
         }
 
+        internal EmergencyDousingActions.DrenchIntent ConsumePendingDrench()
+        {
+            var intent = _pendingDrench;
+            _pendingDrench = null;
+            return intent;
+        }
+
         internal PendingPourRequest ConsumePendingPour()
         {
             var request = _pendingPour;
@@ -356,6 +364,7 @@ namespace CavesOfOoo.Rendering
             public string Command;
             public Entity Container;
             public PendingPourRequest Pour;
+            public EmergencyDousingActions.DrenchIntent Drench;
             public PutInContainerCommand DepositQuote;
             public ContainerPart StorageContainer;
             public Action Stow;
@@ -374,7 +383,7 @@ namespace CavesOfOoo.Rendering
             {
                 Label = action.IsDisabled ? action.Display + " (unavailable)"
                     : GuidedLesson.Suggests(CavesOfOoo.Storylets.StoryletPart.LocalPlayer, action, item) ? action.Display + "   ·   Quest" : action.Display,
-                Command = action.Command, TimeDeclared = action.Time != ActionTime.Unspecified,
+                Command = action.Command, Drench = action.Drench, TimeDeclared = action.Time != ActionTime.Unspecified,
                 Time = action.Time, DisabledCode = action.DisabledCode,
                 DisabledReason = action.DisabledReason, Hint = action.Hint
             };
@@ -426,6 +435,7 @@ namespace CavesOfOoo.Rendering
             _modTargetPopup = null;
             _grimoirePicker = null;
             _pendingPour = null;
+            _pendingDrench = null;
             _pendingThrowRequest = null;
             _pendingPanels = null;
             _pendingHoe = null;
@@ -1567,6 +1577,20 @@ namespace CavesOfOoo.Rendering
             var action = _itemActionPopup.Actions[index];
             var item = _itemActionPopup.Item;
             if (ShowDisabledItemAction(action, item, index)) return;
+            if (action.Drench is { } soak && (soak.Item != item || soak.Command != action.Command
+                || !soak.IsCurrent(PlayerEntity, CurrentZone)))
+            {
+                ShowActionFailure("The situation changed. Choose your target again.");
+                Rebuild();
+                Render();
+                return;
+            }
+            if (action.Drench is { NeedsConfirmation: true } drench)
+            {
+                _pendingDrench = drench;
+                Close();
+                return;
+            }
             var consumption = SelfConsumptionTurnProof.Capture(PlayerEntity, item, action.Command);
             bool completed;
             switch (action.Command)

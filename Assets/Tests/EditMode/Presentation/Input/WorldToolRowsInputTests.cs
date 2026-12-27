@@ -615,6 +615,64 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual('c', Keys()[3]);
         }
 
+        [TestCase("confirm")]
+        [TestCase("cancel")]
+        [TestCase("moved")]
+        [TestCase("hidden")]
+        [TestCase("fire")]
+        [TestCase("water changed")]
+        [TestCase("already hostile")]
+        [TestCase("rescue")]
+        public void DrenchACreatureConfirmsOnlyWhenItWouldStartAFight(string choice)
+        {
+            using var s = new Scene(loadLiquids: true);
+            var visitor = s.Content.Factory.CreateEntity("VillageChild");
+            Assert.True(s.Zone.AddEntity(visitor, 5, 4));
+            var shell = s.Content.Factory.CreateEntity("DrawgourdShell");
+            var skin = shell.GetPart<WaterskinPart>();
+            skin.Charges = 3;
+            Assert.True(s.Player.GetPart<InventoryPart>().AddObject(shell));
+            bool hostile = choice == "already hostile", rescue = choice == "rescue";
+            if (hostile) visitor.GetPart<BrainPart>().SetPersonallyHostile(s.Player);
+            if (rescue) Assert.True(visitor.ApplyEffect(new BurningEffect(1f), s.Player, s.Zone));
+            Assert.AreEqual(hostile, FactionManager.IsHostile(s.Player, visitor));
+            int tick = s.Turns.TickCount, energy = s.Turns.GetEnergy(s.Player);
+            var input = s.Ui.Input;
+            var confirm = typeof(InputHandler).GetMethod("ResolveAttackConfirmation", Private);
+            object Pending() => typeof(InputHandler).GetField("_pendingAttackTarget", Private).GetValue(input);
+            s.Open(visitor);
+            var action = s.Actions.Single(row => row.Name == (rescue ? "DrenchCreature" : "SoakCreature"));
+            Assert.AreSame(shell, action.Via);
+            s.Choose(action);
+            if (!hostile && !rescue)
+            {
+                Assert.AreSame(visitor, Pending());
+                Assert.That((string)typeof(InputHandler).GetMethod("AttackQuestion", Private)
+                    .Invoke(input, new object[] { visitor }), Does.Contain("Drench").And.Contain("child").And.Contain("provoke"));
+                Assert.AreEqual(tick, s.Turns.TickCount);
+                Assert.AreEqual(energy, s.Turns.GetEnergy(s.Player));
+                Assert.AreEqual(3, skin.Charges);
+                Assert.False(FactionManager.IsHostile(s.Player, visitor));
+                if (choice == "moved") Assert.True(s.Zone.MoveEntity(visitor, 4, 5));
+                if (choice == "hidden") s.Cell.IsVisible = false;
+                if (choice == "fire") Assert.True(visitor.ApplyEffect(new BurningEffect(1f), s.Player, s.Zone));
+                if (choice == "water changed") skin.Charges = 1;
+                confirm.Invoke(input, new object[] { choice != "cancel" });
+            }
+            Assert.Null(Pending());
+            bool used = hostile || rescue || choice == "confirm";
+            Assert.AreEqual(choice == "water changed" ? 1 : used ? 2 : 3, skin.Charges);
+            Assert.AreEqual(used, visitor.GetEffect<WetEffect>() != null);
+            Assert.AreEqual(choice == "fire", visitor.GetEffect<BurningEffect>() != null);
+            Assert.AreEqual(hostile || choice == "confirm", FactionManager.IsHostile(s.Player, visitor));
+            if (used) Assert.Greater(s.Turns.TickCount, tick);
+            else
+            {
+                Assert.AreEqual(tick, s.Turns.TickCount);
+                Assert.AreEqual(energy, s.Turns.GetEnergy(s.Player));
+            }
+        }
+
         [Test]
         public void PourKeepsTheSameVesselKeysWhenTheAmountChanges()
         {

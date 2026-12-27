@@ -34,6 +34,8 @@ namespace CavesOfOoo.Core
                 var row = actions.AddAction(clay ? "SmotherFire" : besideCreature && !rescue ? "SoakCreature" : "DrenchCreature",
                     (clay ? "smother flames on " : "drench ") + Recipient(actor, target, zone.GetEntityCell(actor), contact)
                     + (clay ? " (1 clay)" : " (1 water" + (provokes ? "; provokes" : "") + ")"), command, '\0', 18);
+                if (provokes && contact != null && row != null)
+                    row.Drench = new DrenchIntent(actor, item, target, contact, command);
                 if (rescue)
                 {
                     row.Display = "put out fire on " + target.GetDisplayName() + (clay ? " (1 clay)" : " (1 water)");
@@ -58,6 +60,37 @@ namespace CavesOfOoo.Core
                     row.AtVisibleEntity(zone, target).InGroup(ToolGroups.Extinguish);
                 }
             }
+        }
+
+        // A visitor can step into the tile where the player was filling a skin.
+        // Bind consent to the original recipient and vessel, even from the pack.
+        internal sealed class DrenchIntent
+        {
+            readonly Entity actor;
+            internal readonly Entity Item, Target;
+            internal readonly Cell Contact;
+            internal readonly string Command;
+
+            internal DrenchIntent(Entity actor, Entity item, Entity target, Cell contact, string command)
+            {
+                this.actor = actor;
+                Item = item;
+                Target = target;
+                Contact = contact;
+                Command = command;
+            }
+
+            internal bool NeedsConfirmation => !FactionManager.IsHostile(actor, Target) || CompanionCombat.UnderCalm(Target);
+
+            internal bool IsCurrent(Entity player, Zone zone) =>
+                player != null && actor == player && zone != null && zone == Contact.ParentZone && zone.GetCell(Contact.X, Contact.Y) == Contact
+                && ValidateSource(actor, Item, zone, out bool clay, out int amount) == null && !clay
+                && ValidateTarget(actor, Target, zone, false, true) == null
+                && TryContact(actor, Target, zone, out var contact, Contact) && contact == Contact
+                && Command == BuildCommand(actor, Target, zone, false, amount, Contact);
+
+            internal string Question =>
+                $"Drench {Recipient(actor, Target, Contact.ParentZone.GetEntityCell(actor), Contact)}? This will provoke them.";
         }
 
         /// <summary>Construct the same native selection for a self-directed NPC

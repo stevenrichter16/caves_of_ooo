@@ -71,6 +71,7 @@ namespace CavesOfOoo.Core
         internal string WorldMenuChoice;
         internal string WorldMenuItemAside;
         internal Entity VisibleWorldTarget;
+        internal EmergencyDousingActions.DrenchIntent Drench;
 
         internal InventoryAction WithWorldMenuOptions(string display, IReadOnlyList<(string Label, InventoryAction Action)> options)
         {
