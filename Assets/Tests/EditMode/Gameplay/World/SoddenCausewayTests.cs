@@ -10,6 +10,40 @@ namespace CavesOfOoo.Tests
     {
         const string Long = "Overworld.17.1.0", Islands = "Overworld.18.2.0";
 
+        [TestCase(Long)]
+        [TestCase(Islands)]
+        public void OverlappingBoardsDistinguishMireBesideBelowAndTheDeckWithoutRevealingFog(string id)
+        {
+            using var scope = new DensityLootTestScope();
+            var world = OverworldZoneManager.CreateDetached(scope.Factory, 65, true);
+            var zone = world.GetZone(id);
+            var player = scope.Factory.CreateEntity("Player");
+            var beside = zone.Cells.Cast<Cell>().First(c => c.Objects.Any(o => o.BlueprintName == "MirePool")
+                && !zone.UpperLayout.TrySupport(c.X, c.Y, out _)
+                && zone.UpperLayout.TrySupport(c.X, c.Y + 1, out var support) && support == UpperSupport.Span);
+            int x = beside.X, y = beside.Y + 1;
+            var ground = zone.GetCell(x, y);
+            var deck = zone.GetCell(x, y, WalkLevel.Upper);
+            foreach (var cell in new[] { beside, ground, deck }) cell.IsVisible = cell.Explored = true;
+            LookSnapshot See(Cell cell) => LookQueryService.BuildSnapshot(player, zone, cell.X, cell.Y, true, cell.Level);
+            Assert.True(LookQueryService.BehindCauseway(zone, beside));
+            Assert.That(See(beside).Header, Does.Contain("Mire by bridge"));
+            Assert.False(See(beside).DetailLines.Contains("Tab  Look above"));
+            Assert.False(LookQueryService.BehindCauseway(zone, ground));
+            Assert.That(See(ground).Header, Does.Contain("Mire under bridge"));
+            CollectionAssert.Contains(See(ground).DetailLines, "Tab  Look above");
+            Assert.False(LookQueryService.BehindCauseway(zone, deck));
+            Assert.That(See(deck).Header, Does.Contain("Causeway").And.Not.Contain("Mire"));
+            CollectionAssert.Contains(See(deck).DetailLines, "Tab  Look below");
+            deck.IsVisible = false;
+            Assert.False(LookQueryService.BehindCauseway(zone, beside));
+            Assert.That(See(beside).Header, Does.Not.Contain("bridge"));
+            deck.IsVisible = true;
+            beside.Explored = false;
+            Assert.False(LookQueryService.BehindCauseway(zone, beside));
+            Assert.That(See(beside).Header, Does.Contain("Out of sight"));
+        }
+
         [TestCase(Long, 1)]
         [TestCase(Islands, 2)]
         public void FreshCrossingsSpanLiveMireBetweenAccessibleDryLandings(string id, int crossings)

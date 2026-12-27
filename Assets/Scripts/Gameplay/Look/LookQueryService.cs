@@ -27,6 +27,18 @@ namespace CavesOfOoo.Core
                zone.GetCell(x,y) is { IsVisible:true, Explored:true, IsFoundation:false } &&
                zone.GetCell(x,y,WalkLevel.Upper) is { IsVisible:true, Explored:true };
 
+        // The raised boards project one row north of their ground address.
+        // Look and the cutaway must agree even when the player's feet appear
+        // to be on the deck. Never infer a bridge through unexplored terrain.
+        internal static bool BehindCauseway(Zone zone, Cell cell)
+            => zone?.HasCauseway == true && zone.UpperLayout != null
+                && cell is { Level: WalkLevel.Ground, IsVisible: true, Explored: true, IsFoundation: false }
+                && zone.GetCell(cell.X, cell.Y) == cell && cell.Y + 1 < Zone.Height
+                && !zone.UpperLayout.TrySupport(cell.X, cell.Y, out _)
+                && !zone.UpperLayout.TryStair(cell.X, cell.Y, out _)
+                && TwoVisibleSurfaces(zone, cell.X, cell.Y + 1)
+                && zone.UpperLayout.TrySupport(cell.X, cell.Y + 1, out var below) && below == UpperSupport.Span;
+
         /// <summary>Read the selected surface. Other cursor modes have their own targeting rules.</summary>
         public static LookSnapshot Inspect(Entity player, WorldCursorState cursor)
             => cursor is { Active:true, Mode:WorldCursorMode.Look } && cursor.Zone!=null
@@ -84,15 +96,22 @@ namespace CavesOfOoo.Core
             {
                 bool shared=TwoVisibleSurfaces(zone,x,y);
                 bool stairs=zone.UpperLayout.TryStair(x,y,out var other);
-                if (upper || shared || stairs)
+                if (BehindCauseway(zone, cell))
+                {
+                    string place = visibleObjects.Exists(e => e.BlueprintName == "MirePool") ? "Mire by bridge" : "By bridge";
+                    header = $"{address} {place} / {primary?.GetDisplayName() ?? "ground"}";
+                }
+                else if (upper || shared || stairs)
                 {
                     bool bank=zone.HasGrainBank || zone.HasGleanbank, crossing=zone.HasCauseway, peat=zone.HasPeatRim;
                     bool salt=zone.HasSaltShelf, copse=zone.HasCopseWalk, knoll=zone.IsCopseKnoll(x,y);
-                    string surface=upper ? (salt ? "Salt shelf" : knoll ? "Knoll" : copse ? "Salvage walk" : peat ? "Peat rim" : bank ? "Grain bank" : crossing ? "Causeway" : shared ? "Bridge" : "Court") : (stairs ? "Steps" : copse ? "Shallows" : crossing ? "Mire" : "Road");
+                    string surface=upper ? (salt ? "Salt shelf" : knoll ? "Knoll" : copse ? "Salvage walk" : peat ? "Peat rim" : bank ? "Grain bank" : crossing ? "Causeway" : shared ? "Bridge" : "Court") : (stairs ? "Steps" : copse ? "Shallows" : crossing ? "Under bridge" : "Road");
+                    if (crossing && shared && !upper && !stairs && visibleObjects.Exists(e => e.BlueprintName == "MirePool"))
+                        surface = "Mire under bridge";
                     string subject=primary?.GetDisplayName() ?? (salt ? "salt limestone" : knoll ? "sedge" : copse ? "split planks" : peat ? "mossy turf" : bank ? "turf" : crossing ? "timber deck" : "limestone");
                     if (stairs && !upper && primary?.HasTag("Terrain")==true) subject=salt ? "rock-cut steps" : bank || crossing || peat || copse ? "timber steps" : "stone stairs";
                     header=$"[{x},{y}] {surface} / {subject}";
-                    if (primary==null) summary=salt ? "Sun-baked limestone above the open pan." : copse ? (knoll ? "A dry hump among drowned trunks." : upper ? "Split planks above the shallows." : "The channel continues under the boards.") : peat ? "A dry shelf above the peat cutting." : bank ? "A raised field beside the wagon lane." : crossing ? "Dry boards above the mire." : shared ? "The bridge spans the road." : "A raised stone court.";
+                    if (primary==null) summary=salt ? "Sun-baked limestone above the open pan." : copse ? (knoll ? "A dry hump among drowned trunks." : upper ? "Split planks above the shallows." : "The channel continues under the boards.") : peat ? "A dry shelf above the peat cutting." : bank ? "A raised field beside the wagon lane." : crossing ? (upper ? "Dry boards above the mire." : "The boards pass overhead.") : shared ? "The bridge spans the road." : "A raised stone court.";
                     if (zone.HasGreenfold)
                     {
                         bool bare=primary==null || primary.BlueprintName=="OverwritGround";

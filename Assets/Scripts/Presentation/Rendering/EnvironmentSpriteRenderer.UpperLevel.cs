@@ -112,11 +112,12 @@ namespace CavesOfOoo.Rendering
             if (upperZone==null) return;
             bool open=false;
             var plan=upperZone.UpperLayout;
-            // Peel the deck back only for a traveler on the lower road.
-            // A passerby never makes the paving disappear under your feet.
+            // Keep the deck solid under the player's feet. At ground level a
+            // raised causeway can cover the traveler even one row behind it.
             var player=_flatStateOwner?.PlayerEntity;
-            if (player!=null && upperZone.GetEntityCell(player) is Cell sight && sight.Level==WalkLevel.Ground
-                && plan.TrySupport(sight.X,sight.Y,out var here) && here==UpperSupport.Span) open=true;
+            if (player!=null && upperZone.GetEntityCell(player) is Cell sight && sight.Level==WalkLevel.Ground)
+                open = plan.TrySupport(sight.X, sight.Y, out var here) && here == UpperSupport.Span
+                    || LookQueryService.BehindCauseway(upperZone, sight);
             float night=PeatWorksRelief.LightStep(WorldClock.CurrentTick)/(float)PeatWorksRelief.DuskSteps;
             Color sky=Color.Lerp(Color.white,new Color(.40f,.51f,.65f),night);
             PaintCascade(sky);
