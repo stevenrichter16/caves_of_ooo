@@ -26,7 +26,12 @@ namespace CavesOfOoo.Tests
             previousZone = SettlementRuntime.ActiveZone;
             previousTurns = TurnManager.Active;
             factory = MorrowfastTestWorld.Factory();
-            manager = OverworldZoneManager.CreateDetached(factory, 65, true);
+            OpenMarket(65);
+        }
+
+        private void OpenMarket(int seed)
+        {
+            manager = OverworldZoneManager.CreateDetached(factory, seed, true);
             town = manager.GetZone(MorrowfastSceneRuntime.ZoneID);
             field = manager.GetZone(RepairCultivationSite.ZoneID);
             manager.SetActiveZone(field);
@@ -59,6 +64,89 @@ namespace CavesOfOoo.Tests
             var member = role.GetType().GetField("ReadyToCross");
             Assert.That(member, Is.Not.Null, "The carrier should arm an exact crossing on an ordinary turn.");
             return (bool)member.GetValue(role);
+        }
+
+        private Cell DisplacedFieldCourier()
+        {
+            // The carrier paced away after witnessing a fight. At (58,6) even an
+            // empty field needs 36 cardinal steps to reach her crossing at (79,21).
+            OpenMarket(685662119);
+            var home = field.GetEntityCell(runner);
+            Assert.True(field.MoveEntity(runner, 58, 6));
+            player = MorrowfastTestWorld.Actor(factory, field, 59, 5);
+            bulb = factory.CreateEntity("Hearthbulb");
+            Assert.True(player.GetPart<InventoryPart>().AddObject(bulb));
+            return home;
+        }
+
+        private InventoryAction Delivery()
+        {
+            var here = field.GetEntityCell(runner);
+            here.Explored = here.IsVisible = true;
+            return WorldInteractionSystem.GatherCellActions(runner, here, player)
+                .Single(row => row.Name == "WestBankSendHearthbulb");
+        }
+
+        [Test] public void DisplacedNellWalksBackAndCanBookTheSameBulb()
+        {
+            var home = DisplacedFieldCourier();
+            var row = Delivery();
+            Assert.True(row.IsDisabled);
+            Assert.That(row.DisabledReason, Does.Contain("crossing").And.Contain("allotment").And.Not.Contain("room"));
+            for (int i = 0; i < 12 && field.GetEntityCell(runner) != home; ++i)
+            {
+                var before = field.GetEntityCell(runner);
+                AIBoredEvent.Check(runner);
+                var after = field.GetEntityCell(runner);
+                Assert.AreEqual(1, System.Math.Abs(before.X - after.X) + System.Math.Abs(before.Y - after.Y));
+                Assert.IsNull(order.PendingCrop);
+            }
+            Assert.AreSame(home, field.GetEntityCell(runner));
+            var approach = MorrowfastTestWorld.Cardinal.Select(d => field.GetCell(home.X + d.x, home.Y + d.y))
+                .First(c => c != null && !c.BlocksMovement() && !c.Occupants.Any(e => e.HasTag("Creature")));
+            Assert.True(field.MoveEntity(player, approach.X, approach.Y));
+            var offer = Delivery();
+            Assert.False(offer.IsDisabled, offer.DisabledReason);
+            Assert.That(offer.Hint, Does.Contain("F4"));
+            string directions = runner.GetPart<ExaminablePart>().BuildExamineLine();
+            Assert.That(directions, Does.Contain("F4").And.Contain("[79,22]").And.Contain("[21,14]").And.Contain("unmarked"));
+            Assert.That(order.Courier.GetPart<ExaminablePart>().BuildExamineLine(), Does.Not.Contain("[79,22]"));
+            var send = InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(offer.Via ?? runner, offer.Command), player, field);
+            Assert.True(send.Success, send.ErrorMessage);
+            Assert.AreSame(bulb, order.PendingCrop);
+            Assert.AreSame(runner, bulb.GetPart<PhysicsPart>().InInventory);
+            Assert.That(runner.GetPart<ExaminablePart>().BuildExamineLine(), Does.Not.Contain("[79,22]"));
+            AIBoredEvent.Check(runner);
+            Assert.AreNotSame(home, field.GetEntityCell(runner), "An active job takes precedence over going home.");
+        }
+
+        [Test] public void AFullPackIsNotAPathProblemAndABlockedPostIsNotForced()
+        {
+            var home = DisplacedFieldCourier();
+            var pack = runner.GetPart<InventoryPart>();
+            pack.MaxWeight = 0;
+            Assert.That(Delivery().DisabledReason, Does.Contain("room").And.Not.Contain("path"));
+            var start = field.GetEntityCell(runner);
+            Assert.True(field.MoveEntity(player, home.X, home.Y));
+            AIBoredEvent.Check(runner);
+            Assert.AreSame(home, field.GetEntityCell(player));
+            Assert.AreSame(start, field.GetEntityCell(runner));
+            Assert.IsNull(order.PendingCrop);
+            Assert.AreSame(player, bulb.GetPart<PhysicsPart>().InInventory);
+        }
+
+        [Test] public void AnOccupiedCourierKeepsControlUntilReadyToReturn()
+        {
+            DisplacedFieldCourier();
+            var start = field.GetEntityCell(runner);
+            var brain = runner.GetPart<BrainPart>();
+            brain.PartyLeader = player;
+            AIBoredEvent.Check(runner);
+            Assert.AreSame(start, field.GetEntityCell(runner));
+            Assert.That(Delivery().DisabledReason, Does.Not.Contain("room").And.Not.Contain("path"));
+            brain.PartyLeader = null;
+            AIBoredEvent.Check(runner);
+            Assert.AreNotSame(start, field.GetEntityCell(runner));
         }
 
         private Cell BookAndReadyAtTheEdge()

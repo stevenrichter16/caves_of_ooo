@@ -25,6 +25,7 @@ namespace CavesOfOoo.Core
         private const string MeetNell = "Meet Nell at the southeast crossing. Step east one square south of her when she's ready.";
         private const int X = 22;
         private const int Y = 14;
+        internal const int ArrivalX = X - 1, ArrivalY = Y;
 
         public override string Name => "WestBankProduceOrder";
         public int Budget;
@@ -271,20 +272,20 @@ namespace CavesOfOoo.Core
                 var route = WorkRoute(courier, zone);
                 string name = CourierName(courier);
                 string label = $"send one hearthbulb with {name}";
-                bool canCarry = FitsOne(courier) && LocalPorterPart.CanDoLocalWork(courier, zone);
-                if (!canCarry || route == null)
+                string unavailable = CarrierBlocker(courier, zone);
+                if (unavailable != null || route == null)
                     actions?.AddDisabled("WestBankSendHearthbulb", label, "west-bank-courier-unavailable",
-                        $"{name} needs room for the bulb and a clear path.", 'v', 45);
+                        unavailable ?? RouteBlocker(courier, zone), 'v', 45);
                 else
                 {
                     string leg = IsField(zone)
-                        ? $"{route.Count} steps to the southeast crossing. Cross with Nell or ask her to go first."
+                        ? $"{route.Count} steps to the southeast crossing. Cross with Nell or ask her to go first. Examine for F4 routes."
                         : $"{route.Count} steps to the counter.";
                     string routeLabel = IsField(zone) ? label + " — standard route" : label;
                     actions?.AddActionWithHint("WestBankSendHearthbulb", routeLabel, SendKey(seller, courier, crop),
                         $"Pell pays {Price} drams on delivery. {leg}", 'v', 45, time: ActionTime.OneAction);
                 }
-                if (canCarry && courier == FieldCourier && IsField(zone))
+                if (unavailable == null && courier == FieldCourier && IsField(zone))
                 {
                     foreach (var (walk, key) in SavedWalkChoices(seller, courier, SendKey(seller, courier, crop), zone))
                     {
@@ -426,7 +427,7 @@ namespace CavesOfOoo.Core
             if (ReservedCarrier != courier || PendingCrop == null)
             {
                 role.ReadyToCross = false;
-                return !role.Field && GoBackToTrail(courier, zone);
+                return role.Field ? ReturnToAllotment(courier, zone) : GoBackToTrail(courier, zone);
             }
 
             string name = CourierName(courier);
@@ -572,6 +573,31 @@ namespace CavesOfOoo.Core
             finally { if (!tx.IsCommitted) tx.Rollback(); }
         }
 
+        // Witnesses can pace beyond the local work radius. Follow the same safe
+        // footing as a loaded carrier and spend one ordinary idle action per step.
+        private bool ReturnToAllotment(Entity courier, Zone zone)
+        {
+            if (!IsField(zone) || courier != FieldCourier || courier.GetPart<BrainPart>() is not { HasStartingCell: true } brain)
+                return false;
+            var home = zone.GetCell(brain.StartingCellX, brain.StartingCellY);
+            bool Ready() => !HasWorkFor(courier) && !courier.HasEffect<WitnessedEffect>()
+                && courier.GetPart<MerchantPickupCarrierPart>()?.HasActiveOrder != true
+                && LocalPorterPart.CanDoLocalWork(courier, zone);
+            if (home == null || zone.GetEntityCell(courier) == home || !Ready()) return false;
+            var path = LocalPorterPart.RouteToExactCell(courier, home, zone, LocalPorterPart.MaximumSteps);
+            return path is { Count: > 0 } && Step(courier, zone, path[0],
+                () => CourierPresent(courier, zone) && courier.GetPart<BrainPart>() == brain
+                    && zone.GetCell(brain.StartingCellX, brain.StartingCellY) == home && Ready());
+        }
+
+        internal string FieldDirections(Entity courier, Zone zone)
+        {
+            if (courier != FieldCourier || !IsField(zone) || !CourierPresent(courier, zone) || !Open(zone)) return null;
+            return $"Nell takes one raw hearthbulb. To suggest your own walk, start F4 beside her. "
+                + $"Cross east at [{Zone.Width - 1},{WestBankFieldRun.TravelerRow}] and finish at [{ArrivalX},{ArrivalY}] by Pell's counter. "
+                + "Leave both crossing squares unmarked.";
+        }
+
         private bool GoBackToTrail(Entity courier, Zone zone)
         {
             var home = zone.GetCell(WestBankProduceCourierPart.CourierHomeX, WestBankProduceCourierPart.CourierHomeY);
@@ -594,7 +620,7 @@ namespace CavesOfOoo.Core
         private static List<Cell> WorkRoute(Entity courier, Zone zone)
         {
             bool field = IsField(zone);
-            var landing = field ? zone.GetCell(Zone.Width - 1, WestBankFieldRun.CarrierRow) : zone.GetCell(X - 1, Y);
+            var landing = field ? zone.GetCell(Zone.Width - 1, WestBankFieldRun.CarrierRow) : zone.GetCell(ArrivalX, ArrivalY);
             var neighbor = field ? zone.GetCell(Zone.Width - 1, WestBankFieldRun.CarrierRow + 1) : zone.GetCell(X, Y);
             if (!LocalPorterPart.ClearStep(courier, zone, landing)) return null;
             return LocalPorterPart.RouteToCell(courier, neighbor, zone, cell => cell == landing);
@@ -687,7 +713,24 @@ namespace CavesOfOoo.Core
             return loaded > 0 && loaded <= pack.GetMaxCarryWeight() && (pack.MaxWeight < 0 || loaded <= pack.MaxWeight);
         }
 
-        private static bool CanCarryOrder(Entity courier, Zone zone) => FitsOne(courier) && LocalPorterPart.CanDoLocalWork(courier, zone);
+        private static string CarrierBlocker(Entity courier, Zone zone)
+        {
+            if (!FitsOne(courier)) return $"{CourierName(courier)} has no room for a hearthbulb.";
+            if (!LocalPorterPart.CanDoLocalWork(courier, zone)) return $"{CourierName(courier)} can't take a job right now.";
+            return null;
+        }
+
+        private static string RouteBlocker(Entity courier, Zone zone)
+        {
+            if (!IsField(zone)) return $"{CourierName(courier)} needs a clear path to Pell's counter.";
+            var here = zone.GetEntityCell(courier);
+            int minimum = Zone.Width - 1 - here.X + Math.Abs(WestBankFieldRun.CarrierRow - here.Y);
+            return minimum > LocalPorterPart.MaximumSteps
+                ? "Nell is too far from the southeast crossing. Meet her by the allotment notice."
+                : "Nell needs a clear path to the southeast crossing.";
+        }
+
+        private static bool CanCarryOrder(Entity courier, Zone zone) => CarrierBlocker(courier, zone) == null;
 
         private static bool SellerHere(Entity seller, Zone zone) => LocalGatheringClaims.Alive(seller) && zone?.GetEntityCell(seller) != null;
         private static bool Payable(Entity seller, Zone zone) => SellerHere(seller, zone) && TradeSystem.GetDrams(seller) <= int.MaxValue - Price;

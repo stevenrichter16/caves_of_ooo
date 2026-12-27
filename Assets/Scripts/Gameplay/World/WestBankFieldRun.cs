@@ -7,7 +7,7 @@ namespace CavesOfOoo.Core
     internal static class WestBankFieldRun
     {
         internal const int CarrierRow = 21;
-        private const int TravelerRow = CarrierRow + 1;
+        internal const int TravelerRow = CarrierRow + 1;
 
         // The carrier has spent a source turn getting ready. The matching traveler step
         // commits their crossing before ordinary destination registration and autosave.

@@ -10,7 +10,7 @@ namespace CavesOfOoo.Core
     public sealed class BookedFreightWalk
     {
         private const int DetourLimit = 4;
-        private const int TravelerRow = WestBankFieldRun.CarrierRow + 1;
+        private const int TravelerRow = WestBankFieldRun.TravelerRow;
 
         public RecordedRoute Route;
         public int Next;
@@ -37,7 +37,7 @@ namespace CavesOfOoo.Core
             var last = points[points.Count - 1];
             if (first?.ZoneId != RepairCultivationSite.ZoneID || first.Kind != RouteFootfallKind.Start
                 || last?.ZoneId != MorrowfastSceneRuntime.ZoneID || last.Kind != RouteFootfallKind.Walk
-                || (last.X, last.Y) != (21, 14)) return null;
+                || (last.X, last.Y) != (WestBankProduceOrderPart.ArrivalX, WestBankProduceOrderPart.ArrivalY)) return null;
 
             int crossing = -1;
             var copy = new RecordedRoute { Name = route.Name };

@@ -58,9 +58,10 @@ namespace CavesOfOoo.Core
                 else if (!CookStockEmpty(stove))
                     actions.AddDisabled(KitchenSend, label, "dry-hem-serving-full",
                         "Make room for one serving at the warming stove.", 'j', 45);
-                else if (WorkRoute(courier, zone) == null || !FitsOne(courier) || !LocalPorterPart.CanDoLocalWork(courier, zone))
-                    actions.AddDisabled(KitchenSend, label, "dry-hem-runner-unavailable",
-                        "The runner needs room for the bulb and a clear way to the counter.", 'j', 45);
+                else if (CarrierBlocker(courier, zone) is string reason)
+                    actions.AddDisabled(KitchenSend, label, "dry-hem-runner-unavailable", reason, 'j', 45);
+                else if (WorkRoute(courier, zone) == null)
+                    actions.AddDisabled(KitchenSend, label, "dry-hem-runner-unavailable", RouteBlocker(courier, zone), 'j', 45);
                 else
                     actions.AddActionWithHint(KitchenSend, label, KitchenKey(seller, courier, returning: false),
                         "The runner carries the paid bulb to the warming stove and roasts it. Open the guesthouse door for them.",
