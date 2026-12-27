@@ -172,9 +172,10 @@ namespace CavesOfOoo.Rendering
             TradeText(new Rect(218, 23, 680, 44), _trader.GetDisplayName(), LGold, 30);
             TradeButton(TradeReceiptsButton, _tradePad ? "Receipts   [RS]" : "Receipts   [R]", false);
             if (_tender == TenderKind.Drams)
-                TradeButton(TradeModeButton, _tradePad
-                    ? (_deal == null ? "Deal   [LT+Y]" : "Shop   [LT+Y]")
-                    : (_deal == null ? "Compose deal   [D]" : "Shop   [D]"), false);
+            {
+                string mode = _deal == null ? "Deal" : _deal.IsEmpty ? "Shop" : "Discard";
+                TradeButton(TradeModeButton, mode + (_tradePad ? "   [LT+Y]" : "   [D]"), false);
+            }
             TradeBox(new Rect(24, 68, 1232, 1), LBorder);
             string stock = MerchantStockService.Describe(_trader).TrimStart('*', ' ');
             string benefit = MerchantStockService.ProjectBenefit(_trader);
@@ -330,7 +331,7 @@ namespace CavesOfOoo.Rendering
             TradeText(new Rect(24, 735, 1232, 26), _statusMessage, LRed, 18, FontStyle.Bold);
             string controls = _deal != null
                 ? (loan == null ? "[Enter / →] Add one     [←] Remove one     [A] All     " : "")
-                    + "[S] Add salt     [O] Offer     [Tab] Switch side     [Esc] Close"
+                    + "[S] Add salt     " + (!_deal.IsEmpty ? "[O / X] Offer     " : "") + "[Tab] Switch side     [Esc] Close"
                 : (loan != null ? "" : _panel == 0 ? "[Enter] Buy     " : "[Enter] Sell     ")
                     + "[Tab] Switch side     [D] Compose deal     [Esc] Close";
             if (_tradePad)

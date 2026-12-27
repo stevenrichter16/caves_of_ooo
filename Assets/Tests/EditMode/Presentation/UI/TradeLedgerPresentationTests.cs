@@ -111,6 +111,7 @@ namespace CavesOfOoo.Tests
                 Assert.That(Screen(), Does.Contain("[LT+A] All").And.Contain("[LT+X] Add salt").And.Contain("[A] Add one"));
                 press(GamepadButton.South, false);
                 Assert.AreEqual(1, trade.Deal.Taking(sap));
+                Assert.That(Screen(), Does.Contain("Discard   [LT+Y]").And.Contain("[X] Offer"));
                 press(GamepadButton.South, true);
                 Assert.AreEqual(4, trade.Deal.Taking(sap));
                 press(GamepadButton.DpadLeft, false);

@@ -45,6 +45,9 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains("View — Pause", text);
             StringAssert.Contains("LT + Menu — Controls", text);
             StringAssert.Contains("LT + RT — Item details", text);
+            StringAssert.Contains("LT + X — Balance the offer with salt.", text);
+            StringAssert.Contains("Press RS — Read trade receipts.", text);
+            StringAssert.Contains("LT + X — Renounce lost work on Quests.", text);
             StringAssert.DoesNotContain("Menu pause; View help", text);
             foreach (var row in ControlsReference.Bindings)
             {
