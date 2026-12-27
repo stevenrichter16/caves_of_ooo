@@ -19,6 +19,8 @@ namespace CavesOfOoo.Rendering
         public readonly IReadOnlyList<string> Completed;
         public readonly int ActiveCount;
         public readonly int CompletedCount;
+        /// <summary>Completed lessons appear in the journal but carry no obligation to a giver.</summary>
+        public readonly int CompletedLessonCount;
         /// <summary>ES.2: acts ended by a spoken no, by title.</summary>
         public readonly IReadOnlyList<string> Refused;
         public readonly int RefusedCount;
@@ -43,7 +45,7 @@ namespace CavesOfOoo.Rendering
             IReadOnlyList<QuestLogActiveEntry> active,
             IReadOnlyList<string> completed,
             IReadOnlyList<string> refused, int closureClosed, int closureRefused, int closureOpen,
-            IReadOnlyList<string> unspoken, int lostCount)
+            IReadOnlyList<string> unspoken, int lostCount, int completedLessonCount = 0)
         {
             Unspoken = unspoken ?? System.Array.Empty<string>(); UnspokenCount = Unspoken.Count; LostCount = lostCount;
             Active = active ?? System.Array.Empty<QuestLogActiveEntry>();
@@ -51,6 +53,7 @@ namespace CavesOfOoo.Rendering
             Refused = refused ?? System.Array.Empty<string>();
             ActiveCount = Active.Count;
             CompletedCount = Completed.Count;
+            CompletedLessonCount = completedLessonCount;
             RefusedCount = Refused.Count;
             ClosureClosed = closureClosed; ClosureRefused = closureRefused; ClosureOpen = closureOpen;
         }

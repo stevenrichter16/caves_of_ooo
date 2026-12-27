@@ -145,8 +145,12 @@ namespace CavesOfOoo.Rendering
             // ES.2: titles, not ids; and the ledger's own account of what ended how.
             var completedSet = part.GetCompletedQuests();
             var completed = new List<string>(completedSet.Count);
+            int completedLessons = 0;
             foreach (var id in completedSet)
+            {
+                if (GuidedLesson.IsLesson(id)) completedLessons++;
                 completed.Add(StoryletPart.QuestDisplayName(id));
+            }
             // B.1 (Docs/BREADTH-PASS.md): acts closed outside the quest layer (regional
             // requests) are listed by title; the closure line below already counts them.
             var completedIds = new HashSet<string>(completedSet);
@@ -168,7 +172,7 @@ namespace CavesOfOoo.Rendering
             }
             refused.Sort(System.StringComparer.Ordinal); unspoken.Sort(System.StringComparer.Ordinal);
 
-            return new QuestLogSnapshot(active, completed, refused, closed, refusedCount, open, unspoken, lost);
+            return new QuestLogSnapshot(active, completed, refused, closed, refusedCount, open, unspoken, lost, completedLessons);
         }
 
         /// <summary>

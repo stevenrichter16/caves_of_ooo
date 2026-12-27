@@ -197,6 +197,25 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [TestCase(1, "1 lesson")]
+        [TestCase(4, "4 lessons")]
+        public void JournalCountsLessonsSeparatelyFromPromisesToOthers(int count, string label)
+        {
+            StoryletRegistry.LoadAll();
+            story.UndertakeAct("help", "A request");
+            Assert.True(story.CloseAct("help"));
+            foreach (var lesson in GuidedLesson.All.Take(count))
+                story.MarkQuestCompleted(lesson.Id);
+            story.StartQuest(new QuestState { QuestId = GuidedLesson.Workbench });
+            ui.Open();
+            var shown = Screen();
+            StringAssert.Contains("Commitments  1 closed  0 refused  0 open", shown);
+            StringAssert.Contains("From book to workbench (lesson)", shown);
+            StringAssert.Contains($"COMPLETED ({count + 1} including {label})", shown);
+            Assert.AreEqual(count + 1, QuestLogStateBuilder.Build(story).CompletedCount);
+            Assert.AreEqual(1, story.Ledger.Count);
+        }
+
         [Test] public void CompletedSupperKeepsItsInstructionsWithoutRestartingTheQuest()
         {
             StoryletRegistry.LoadAll();

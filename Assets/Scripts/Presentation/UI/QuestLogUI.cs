@@ -223,7 +223,7 @@ namespace CavesOfOoo.Rendering
             }
 
             DrawText(2, 1, "===== QUEST LOG =====", ColTitle);
-            DrawText(2, 2, "closure  " + _snapshot.ClosureClosed + " closed  " + _snapshot.ClosureRefused
+            DrawText(2, 2, "Commitments  " + _snapshot.ClosureClosed + " closed  " + _snapshot.ClosureRefused
                 + " refused  " + _snapshot.ClosureOpen + " open", ColDim);
             int first = QuestPage * QuestLinesPerPage;
             for (int i = 0; i < QuestLinesPerPage && first + i < _questRows.Count; i++)
@@ -254,7 +254,7 @@ namespace CavesOfOoo.Rendering
             _ledgerView.Card(NotesVisible ? "Field notes" : "Quest log", FooterHint());
             DrawTabs();
             string summary = NotesVisible ? _noteIndex
-                : $"Closure    {_snapshot.ClosureClosed} closed    {_snapshot.ClosureRefused} refused    {_snapshot.ClosureOpen} open";
+                : $"Commitments    {_snapshot.ClosureClosed} closed    {_snapshot.ClosureRefused} refused    {_snapshot.ClosureOpen} open";
             _ledgerView.Label(new Rect(inset, 117, 670, 26), summary, LMuted, 17, bold: true);
             _ledgerView.Label(new Rect(width - inset - 220, 117, 220, 26), $"Page {page + 1} / {pageCount}", LMuted, 16,
                 TextAnchor.MiddleRight);
@@ -317,7 +317,8 @@ namespace CavesOfOoo.Rendering
                 if (_snapshot.ActiveCount == 0) AddQuestText(4, "(none)", ColDim);
                 foreach (var entry in _snapshot.Active)
                 {
-                    AddQuestText(3, StoryletPart.QuestDisplayName(entry.QuestId), ColQuest);
+                    string title = StoryletPart.QuestDisplayName(entry.QuestId);
+                    AddQuestText(3, GuidedLesson.IsLesson(entry.QuestId) ? title + " (lesson)" : title, ColQuest);
                     if (!string.IsNullOrEmpty(entry.PaymentOnReturn))
                         AddQuestText(6, "On return · " + entry.PaymentOnReturn, ColDim);
                     if (entry.Stages.Count == 0) AddQuestText(6, "stage " + (entry.CurrentStageIndex + 1), ColCurrent);
@@ -342,7 +343,10 @@ namespace CavesOfOoo.Rendering
                     }
                     AddQuestText(2, "", ColDim);
                 }
-                AddQuestSection("COMPLETED", _snapshot.Completed, ColDim, GLYPH_DONE);
+                int lessons = _snapshot.CompletedLessonCount;
+                string completed = lessons == 0 ? "COMPLETED"
+                    : $"COMPLETED ({_snapshot.CompletedCount} including {lessons} {(lessons == 1 ? "lesson" : "lessons")})";
+                AddQuestSection(completed, _snapshot.Completed, ColDim, GLYPH_DONE);
                 AddQuestSection("UNSPOKEN", _snapshot.Unspoken, ColPending, GLYPH_PENDING);
                 AddQuestSection("REFUSED", _snapshot.Refused, ColDim, GLYPH_REFUSED);
             }
