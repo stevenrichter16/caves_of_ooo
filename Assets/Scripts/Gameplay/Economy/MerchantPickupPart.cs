@@ -201,7 +201,13 @@ namespace CavesOfOoo.Core
                 return " My pickup list is full. You can still offer more at the counter.";
             if (Active) return " My porter’s out on a pickup.";
             if (Payout > 0) return "";
-            if (!UsesPublicHandoff) return " For pickup, put a stack in your camp box and ask here.";
+            if (!UsesPublicHandoff)
+            {
+                if (CinderholdLoadingVerge.Directions(zone, Buyer) is { } directions)
+                    return " " + directions + " Once it's stocked, arrange pickup from my actions.";
+                if (CinderholdLoadingVerge.CellIn(zone) != null) return "";
+                return " My porter stays in this area. Stock a camp box here and arrange pickup from my actions.";
+            }
             return LoadingPointCurrent(zone) ? $" Ask about pickup at the {HandoffPlace}." : "";
         }
 
@@ -261,16 +267,23 @@ namespace CavesOfOoo.Core
                     $"The workshop has booked or received its {WorkshopQuenchStock.Commission} units. A daily blade uses one. You can still sell at the counter.");
             else if (!offered)
                 actions.AddDisabled("Book merchant pickup", $"book a pickup for {MaterialName}", "merchant-pickup-not-ready",
-                    firstWait ?? StockingHint(), 'v', 55);
+                    firstWait ?? StockingHint(zone), 'v', 55);
         }
 
-        private string StockingHint()
+        private string StockingHint(Zone zone)
         {
-            if (LoadingPost == null && !UsesPublicHandoff && WorkshopQuenchStock.IsCommission(this))
-                return $"Leave {MaterialName} in your camp box for pickup (up to {MaxUnits} per trip). " + WorkshopQuenchStock.OreCounterAdvice;
+            if (!UsesPublicHandoff && WorkshopQuenchStock.IsCommission(this))
+            {
+                string directions = CinderholdLoadingVerge.Directions(zone, Buyer);
+                if (directions == null && CinderholdLoadingVerge.CellIn(zone) != null)
+                    return "The loading spot is unavailable. Offer quenching supplies at the counter.";
+                directions ??= "Set your camp box down in this area.";
+                return $"{directions} Leave {MaterialName} inside (up to {MaxUnits} per trip). "
+                    + WorkshopQuenchStock.OreCounterAdvice;
+            }
             string where = LoadingPost != null
                 ? $"Bring {MaterialName} to {LoadingPost.GetDisplayName()}, or put it in your installed camp box on the loading verge."
-                : $"Put tradeable {MaterialName} in your installed camp box{(UsesPublicHandoff ? " on the loading verge" : "")}.";
+                : $"Put tradeable {MaterialName} in your installed camp box{(UsesPublicHandoff ? " on the loading verge" : " in this area")}.";
             return $"{where} The porter takes up to {MaxUnits} per trip and leaves the rest. The route must be clear and the buyer must have funds.";
         }
 

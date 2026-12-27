@@ -152,6 +152,26 @@ namespace CavesOfOoo.Tests
         // ══════════════════ the fitting takes the second material ══════════════════
 
         [Test]
+        public void AStockedBoxAcrossTheBoundaryNeedsAVisibleLocalPickupRule()
+        {
+            var across = new Zone("AdjacentPickupTest");
+            Assert.True(zone.RemoveEntity(box));
+            Assert.True(across.AddEntity(box, 17, 10));
+            Assert.IsEmpty(Rows(buyer, Book));
+            var greeting = order.QuenchPickupGreeting(zone);
+            Assert.That(greeting, Does.Contain("camp box").And.Contain("this area").And.Contain("actions"));
+            Assert.That(Blocked("merchant-pickup-not-ready"), Does.Contain("this area")
+                .And.Contain("camp box").And.Contain("fire-moss").And.Contain("3 per trip"));
+            Assert.Zero(order.Escrow);
+            Assert.Contains(moss, box.GetPart<ContainerPart>().Contents);
+            Assert.True(across.RemoveEntity(box));
+            Assert.True(zone.AddEntity(box, 17, 10));
+            Assert.NotNull(Row(buyer, Book));
+            Assert.IsEmpty(Blocked("merchant-pickup-not-ready"));
+            Assert.Zero(order.Escrow);
+        }
+
+        [Test]
         public void TheWorkshopDirectsOreToTheCounterAndReservesOnlyTheBoxedQuench()
         {
             var ore = InBox("ChoirIron");

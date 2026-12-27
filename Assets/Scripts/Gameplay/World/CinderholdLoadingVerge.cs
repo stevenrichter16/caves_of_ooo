@@ -12,7 +12,20 @@ namespace CavesOfOoo.Core
             fixture?.BlueprintName == "CampBox" && fixture.GetPart<PackableFixturePart>()?.Kind == CampKinds.Box
             && fixture.HasPart<ContainerPart>() && IsMarked(cell);
 
-        internal static bool IsMarked(Cell cell)
+        internal static bool IsMarked(Cell cell) => IsMarked(cell, null);
+
+        // Keep the exact square on the public notice. If it has gone, the smith can
+        // still describe the landmark, provided this shop still has a marked site.
+        internal static string Directions(Zone zone, Entity smith)
+        {
+            if (!IsMarked(CellIn(zone), smith)) return null;
+            foreach (var board in zone.GetReadOnlyEntitiesWithPart<ExaminablePart>())
+                if (IsTownBoard(board, zone))
+                    return "The Concord notice-board shows where to set your camp box in town.";
+            return "Set your camp box on the marked grass by the well.";
+        }
+
+        private static bool IsMarked(Cell cell, Entity smith)
         {
             if (cell is not { X: X, Y: Y, IsInterior: false } || cell.ParentZone is not { } zone
                 || !CinderholdCompositionPlan.IsSupportedZone(zone.ZoneID) || zone.GetCell(X, Y) != cell
@@ -31,6 +44,7 @@ namespace CavesOfOoo.Core
 
             foreach (var buyer in zone.GetReadOnlyEntitiesWithPart<MerchantPickupPart>())
             {
+                if (smith != null && buyer != smith) continue;
                 if (buyer.BlueprintName != "Weaponsmith" || buyer.GetProperty("SettlementId") != zone.ZoneID
                     || buyer.GetPart<TraderPart>()?.StockTable != "WeaponsmithStock"
                     || !WorldResourceActions.Ground(buyer, zone) || !LocalGatheringClaims.Alive(buyer)
@@ -45,9 +59,12 @@ namespace CavesOfOoo.Core
             return false;
         }
 
-        internal static string Notice(Entity owner, Zone zone) =>
+        private static bool IsTownBoard(Entity owner, Zone zone) =>
             owner?.BlueprintName == "CinderholdNoticeBoard" && owner.GetProperty("SettlementId") == zone?.ZoneID
-            && WorldResourceActions.Ground(owner, zone) && IsMarked(zone.GetCell(X, Y))
+            && WorldResourceActions.Ground(owner, zone);
+
+        internal static string Notice(Entity owner, Zone zone) =>
+            IsTownBoard(owner, zone) && IsMarked(zone.GetCell(X, Y))
                 ? "Set a camp box on the marked grass just west of the well square’s southwest corner. Leave "
                     + WorkshopQuenchStock.AcceptedNames + " in the box and arrange pickup with the weaponsmith."
                 : null;

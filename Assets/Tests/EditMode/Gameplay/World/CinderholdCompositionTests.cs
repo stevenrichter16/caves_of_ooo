@@ -238,6 +238,33 @@ namespace CavesOfOoo.Tests
             });
         }
         [Test]
+        public void TheSmithPointsToTheLocalBoardOnlyWhileItExplainsTheLoadingSpot()
+        {
+            var manager = new OverworldZoneManager(Factory(), 65);
+            var zone = manager.GetZone(Id);
+            manager.SetActiveZone(zone);
+            var seller = Player();
+            seller.AddPart(new PhysicsPart { Solid = true, Takeable = false });
+            var smith = zone.GetReadOnlyEntities().Single(e => e.BlueprintName == "Weaponsmith");
+            var order = smith.GetPart<MerchantPickupPart>();
+            var board = zone.GetReadOnlyEntities().Single(e => e.BlueprintName == "CinderholdNoticeBoard");
+            var at = zone.GetEntityCell(smith);
+            at.Explored = at.IsVisible = true;
+            Assert.True(zone.AddEntity(seller, at.X, at.Y + 1));
+            string Missing() => WorldInteractionSystem.GatherCellActions(smith, at, seller)
+                .Single(row => row.DisabledCode == "merchant-pickup-not-ready").DisabledReason;
+            Assert.That(order.QuenchPickupGreeting(zone), Does.Contain("Concord").And.Contain("camp box"));
+            Assert.That(Missing(), Does.Contain("Concord").And.Contain("fire-moss").And.Contain("counter"));
+            Assert.True(zone.RemoveEntity(board));
+            Assert.That(order.QuenchPickupGreeting(zone), Does.Not.Contain("Concord").And.Contain("well"));
+            Assert.That(Missing(), Does.Not.Contain("Concord").And.Contain("well"));
+            var verge = CinderholdLoadingVerge.CellIn(zone);
+            Assert.True(zone.RemoveEntity(verge.Objects.Single(i => i.BlueprintName == "Grass")));
+            Assert.That(order.QuenchPickupGreeting(zone), Does.Not.Contain("well").And.Not.Contain("Concord"));
+            Assert.That(Missing(), Does.Not.Contain("well").And.Not.Contain("Concord").And.Contain("counter"));
+        }
+
+        [Test]
         public void TheWorkshopVergeExplainsWhichGoodsToBoxBeforeTheTravelerLeavesOre()
         {
             var manager = new OverworldZoneManager(Factory(), 65);
