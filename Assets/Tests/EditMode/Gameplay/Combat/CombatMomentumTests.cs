@@ -60,6 +60,18 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(110, Read(D.Melee));
         }
 
+        [Test] public void FadedPracticeIsExplainedOnTheOverviewEvenWhenNoPointsRemain()
+        {
+            Practice(Target(), Blade(), 1);
+            Clock.AdvanceClock(CombatMomentum.GraceTicks + CombatMomentum.Gain * CombatMomentum.DecayTicks);
+            Assert.AreEqual(0, Read(D.Melee));
+            var saved = Actor.IntProperties.ToArray();
+            var sheet = CombatMomentum.Overview(Actor);
+            Assert.That(sheet.Kind, Does.Contain("LEVELS").And.Contain("FADES"));
+            StringAssert.Contains("0/100", sheet.Sections[0].Heading);
+            CollectionAssert.AreEquivalent(saved, Actor.IntProperties);
+        }
+
         [Test] public void SameDaggerTwoDisciplinesAndSwitchingClassesKeepsSeparateClocks()
         {
             var target = Target();

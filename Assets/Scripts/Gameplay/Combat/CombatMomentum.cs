@@ -179,7 +179,7 @@ namespace CavesOfOoo.Core
                 "Every 25 class points adds one percentage point to existing\n" +
                 "affliction chances. A 10% confusion roll becomes 11%.\n" +
                 "Using a dagger up close and throwing it train separate classes.", detailsOnly: true));
-            return new AnnouncementDocument("Combat Momentum", "PERMANENT LEVELS   /   PROGRESS TO NEXT LEVEL", sections);
+            return new AnnouncementDocument("Combat Momentum", "LEVELS STAY   /   PARTIAL PROGRESS FADES WITH TIME", sections);
         }
     }
 }
