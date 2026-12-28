@@ -17,6 +17,8 @@ namespace CavesOfOoo.Core
                 || FactionManager.GetFeelingUnfloored(subject, player) <= FactionManager.HOSTILE_THRESHOLD) return null;
 
             var trip = subject.GetPart<JourneyPart>();
+            if (subject.GetPart<RoadTravelerPart>() is { } person && person.ParentEntity == subject)
+                return person.Account(trip, Place(cell.ParentZone, person.Home), Place(cell.ParentZone, person.Destination));
             if (subject.GetPart<FreightStopsPart>() is { } work)
             {
                 if (work.ParentEntity != subject || trip?.Enrolled != true || trip.WorkID != work.DutyID
@@ -25,7 +27,8 @@ namespace CavesOfOoo.Core
                 var order = work.Load;
                 if (order != null && (order.EmployerID != trip.OwnerID || !order.HoldsLot(order.ExternalBox ?? subject))) return null;
                 bool back = work.Stage is FreightStopStage.Empty or FreightStopStage.Returning or FreightStopStage.Finished;
-                return Leg(trip, cell, work.Counter, back, order is { ExternalBox: null } ? order.Cargo : null);
+                var leg = Leg(trip, cell, work.Counter, back, order is { ExternalBox: null } ? order.Cargo : null);
+                return leg + RoadTimber.OnRoad(subject, work);
             }
 
             if (subject.GetPart<ExchangeDutyPart>() is { } exchange)

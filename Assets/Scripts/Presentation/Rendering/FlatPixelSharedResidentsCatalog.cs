@@ -56,7 +56,9 @@ namespace CavesOfOoo.Rendering
             scribe = Build(keepers48, 48, 24, 32, "scribe");
         }
         public static bool HasKnownRole(Entity owner)
-            => ExpectedColor(owner?.BlueprintName) != null;
+            => ExpectedColor(owner?.BlueprintName) != null || IsShopper(owner);
+        static bool IsShopper(Entity owner) => owner?.BlueprintName == "Creature"
+            && Owned<RoadTravelerPart>(owner) != null && Owned<ConversationPart>(owner)?.ConversationID == RoadTravelerPart.Conversation;
         static string ExpectedColor(string role)
         {
             switch (role)
@@ -85,7 +87,7 @@ namespace CavesOfOoo.Rendering
             int candy = CandyRole(owner, r);
             int posy = PosyRole(owner, r);
             bool ordinary = r != null && r.RenderString == (owner.BlueprintName == "VillageChild" ? "c" : "@")
-                && r.ColorString == ExpectedColor(owner.BlueprintName);
+                && r.ColorString == (IsShopper(owner) ? "&g" : ExpectedColor(owner.BlueprintName));
             if (r == null || !r.Visible || r.RenderLayer != 10 || !ordinary && candy == 0 && posy == 0
                 || !string.IsNullOrEmpty(r.BackgroundColor) || !string.IsNullOrEmpty(r.VisualID)
                 || !string.IsNullOrEmpty(r.VisualVariant) || !string.IsNullOrEmpty(r.GlyphVariants)
@@ -100,6 +102,7 @@ namespace CavesOfOoo.Rendering
             { var stack = Owned<StackerPart>(owner); if (stack == null || stack.StackCount <= 0) return false; }
             switch (owner.BlueprintName)
             {
+                case "Creature": tile = villager; break;
                 case "Villager": tile = candy == 2 ? factor : posy == 2 ? posyBaker : villager; break;
                 case "Merchant": tile = merchant; break;
                 case "Weaponsmith": tile = weaponsmith; break;

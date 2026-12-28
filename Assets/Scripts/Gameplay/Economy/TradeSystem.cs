@@ -156,6 +156,8 @@ namespace CavesOfOoo.Core
         {
             int value = GetItemValue(item, count);
             if (value <= 0) return 0;
+            if (count == 1 && pledged == 0 && trader?.GetPart<RoadTravelerPart>() is { } buyer)
+                return buyer.BidForOne(item);
             double factionMod = QuotedPriceModifier(trader, performance);
             double full = value * RegionalValue.Modifier(item, trader);
             double worth = full * ShelfPrice.Modifier(trader, item, count, buying: false, earlier);
@@ -403,6 +405,8 @@ namespace CavesOfOoo.Core
                     return InventoryCommandResult.Fail(InventoryCommandErrorCode.ExecutionFailed, "You no longer carry a positive unit of that item.");
                 if (!CanBeTraded(_item, context.Actor, _trader, "Sell"))
                     return InventoryCommandResult.Fail(InventoryCommandErrorCode.ExecutionFailed, $"You can't trade {_item.GetDisplayName()}.");
+                if (RoadTravelerPart.SinglePurchase(_trader) && BarterDeal.Units(_item) != 1)
+                    return InventoryCommandResult.Fail(InventoryCommandErrorCode.ExecutionFailed, RoadTravelerPart.TooMany);
                 Performance = GetTradePerformance(context.Actor); Price = GetSellPrice(_item, Performance, _trader);
                 PremiumUnits = PlaceDemandPart.PremiumUnits(_trader, _item, BarterDeal.Units(_item));
                 if (GetDrams(_trader) < Price)

@@ -91,6 +91,7 @@ namespace CavesOfOoo.Core
                     Stockyard.Place(world, Counter(map, Sill, "Provisioner"), "DomesticRabbit", "rabbit pen",
                         staffed: false, growingTicks: Day);
                 BindAccounts(world);
+                StartBinder(map, world, first);
                 world.SetIntProperty("TradeRenewal",1);
             }
             return true;

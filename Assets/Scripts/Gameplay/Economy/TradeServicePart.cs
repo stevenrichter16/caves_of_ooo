@@ -32,6 +32,7 @@ namespace CavesOfOoo.Core
             Windows++;
             NextTick = Interval > 0 && now <= int.MaxValue - Interval ? now + Interval : -1;
             Hold = Attempt(now);
+            if (Hold == ServiceHold.None) RoadTimber.Order(this);
             ReviewWatch(now);
             if (Hold != ServiceHold.None) Away?.GetPart<CounterBidPart>()?.Review(this);
             FreightTrace.Window(Worker, Home, ServiceID, LastOrderID, RoadRevision, Windows, NextTick, Hold);

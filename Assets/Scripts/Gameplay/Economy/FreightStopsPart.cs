@@ -123,6 +123,7 @@ namespace CavesOfOoo.Core
                 schedule.Withdraw(actor, tx);
                 tx.ApplyAtCommit(() => actor.RemovePart(this), () => actor.AddPart(this));
                 tx.AfterCommit(() => ConfirmLoadedWalk(actor, trip));
+                if (ReturnUse == TradeFounding.Records) tx.AfterCommit(() => RoadTimber.Unload(actor, Home));
                 tx.Commit();
                 return true;
             }

@@ -89,6 +89,7 @@ namespace CavesOfOoo.Core
             for (int i = 0; i < creatures.Count; i++)
             {
                 var e = creatures[i];
+                if (e.HasPart<RoadTravelerPart>()) continue; // Personal budget, even while trading.
                 string faction;
                 // Authored non-village merchants seed their purse and stock
                 // through TraderPart too. Preserve legacy Villagers, while a

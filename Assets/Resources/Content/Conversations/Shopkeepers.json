@@ -1,6 +1,18 @@
 {
   "Conversations": [
     {
+      "ID": "RoadTraveler",
+      "Nodes": [
+        {
+          "ID": "Start",
+          "Text": "Good walking to you.",
+          "Choices": [
+            { "Text": "Safe travels.", "Target": "End" }
+          ]
+        }
+      ]
+    },
+    {
       "ID": "Shop_Weaponsmith",
       "Nodes": [
         {
@@ -101,7 +113,24 @@
           "ID": "Roadside",
           "Text": "A porter once limped home on a strip of dried meat from a box beside the track. Store some in yours and offer a meal for an injured traveler. If someone takes it, look for their mark on the box.",
           "Choices": [
+            { "Text": "What would a healthy porter buy?", "Target": "TimberRoad",
+              "Predicates": [{ "Key": "IfPlayerInZone", "Value": "Overworld.10.10.0" }] },
             { "Text": "What stops them taking the lot?", "Target": "LookAfterBox" },
+            { "Text": "Back to supplies.", "Target": "Start" }
+          ]
+        },
+        {
+          "ID": "TimberRoad",
+          "Text": "I'll check what came in.",
+          "Choices": [
+            { "Text": "Where could I leave timber?", "Target": "TimberStand" },
+            { "Text": "Back to supplies.", "Target": "Start" }
+          ]
+        },
+        {
+          "ID": "TimberStand",
+          "Text": "Just beside the tracks. Set a camp bench next to your box and offer a pair from inside it. Two drams for both is as high as a porter goes.",
+          "Choices": [
             { "Text": "Back to supplies.", "Target": "Start" }
           ]
         },

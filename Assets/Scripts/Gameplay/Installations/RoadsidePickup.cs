@@ -54,7 +54,7 @@ namespace CavesOfOoo.Core
             if (trip == null || trip.Arrived || worker.HasPart<CargoRoutePart>()
                 || !Producer(grant.Host, grant.ParentEntity, worker.SpatialZone, grant.Facility)) return false;
             if (stops != null && (stops.DutyID != trip.WorkID || WorldClock.CurrentTick >= stops.Deadline)) return false;
-            if (!returning) return true;
+            if (!returning) return RoadTimber.Interested(worker, stops);
             return stops is { Stage: FreightStopStage.Returning or FreightStopStage.Empty }
                 && trip.Cursor >= stops.Counter && grant.Facility.GetPart<FieldSiteDefensePart>()
                     .ReachesContact(worker.SpatialZone, worker.SpatialZone.GetEntityCell(worker), false) == true;
@@ -113,6 +113,7 @@ namespace CavesOfOoo.Core
             tx.Do(null, destination.Restore);
             if (!destination.Apply(() => pack.AddRetrievedObject(lot))) return false;
             destination.WatchChangedOwners(tx);
+            if (!returning) RoadTimber.Remember(worker, lot, tx);
             tx.BeforeCommit(() => current() && OnDuty(worker, grant) && box.GetPart<ContainerPart>() == container
                 && worker.GetPart<InventoryPart>() == pack && Fits(pack, 0)
                 && (before == Units ? !container.Contents.Contains(stock) : grant.Stock == stock
