@@ -71,10 +71,76 @@ namespace CavesOfOoo.Tests
             Assert.False(ordinary.HasPart<WeaponTemperPart>());
             string Detail(Entity item) => CavesOfOoo.Rendering.InventoryDecisionDetails.Trade(Actor, smith, item, true);
             Assert.That(Detail(ordinary), Does.Not.Contain("Quenched with"));
+            string counter = MerchantStockService.ProjectBenefit(smith);
+            Assert.AreEqual(deliverMoss, counter.Contains("Sword quenched in fire-moss"), counter);
+            Assert.AreEqual(repairPump, counter.Contains("Pump repairs brought in a sounding rod"), counter);
+            Assert.That(counter, Does.Not.Contain("your").IgnoreCase);
+            Assert.LessOrEqual(counter.Length, 78);
             if (deliverMoss)
                 Assert.That(Detail(rack.Specials.Single(i => i.HasPart<WeaponTemperPart>())), Does.Contain("Quenched with fire-moss"));
             if (repairPump)
                 Assert.That(Detail(Rod(smith)), Does.Contain("Extra stock from mine repairs"));
+        }
+
+        [Test] public void FinishedBladeAndNextInputAreIndependentAndSaleEndsTheClaim()
+        {
+            var smith = Smith();
+            var rack = Start(smith);
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("FireMoss")));
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("FrostLichen")));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, NextSpecial));
+            var blade = rack.Specials.Single(i => i.HasPart<WeaponTemperPart>());
+            string Counter() => MerchantStockService.ProjectBenefit(smith);
+            Assert.That(Counter(), Does.Contain("fire-moss").And.Not.Contain("frost lichen"));
+            Assert.That(MerchantStockService.Describe(smith), Does.Contain("frost lichen"));
+            Assert.True(TradeSystem.BuyFromTrader(Actor, smith, blade));
+            Assert.That(Counter(), Does.Not.Contain("fire-moss"));
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, blade));
+            Assert.That(Counter(), Does.Not.Contain("fire-moss"));
+        }
+
+        [Test] public void MineReceiptBelongsToThatLotEvenIfTheMineChanges()
+        {
+            Stable();
+            var smith = Smith();
+            Start(smith);
+            string Counter() => MerchantStockService.ProjectBenefit(smith);
+            Local().GetSite("Pump").Stage = RepairStage.Fouled;
+            Local().SetCondition(Sealed, true);
+            Assert.That(Counter(), Does.Contain("Pump repairs").And.Not.Contain("seep"));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, Opening + TraderRestockSystem.RestockIntervalTurns + 1));
+            Assert.That(Counter(), Does.Contain("Pump repairs"));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, NextSpecial));
+            Assert.That(Counter(), Does.Contain("Sealing the seep").And.Not.Contain("pump"));
+            Assert.True(TradeSystem.BuyFromTrader(Actor, smith, Rod(smith)));
+            Assert.That(Counter(), Does.Contain("next lot").And.Not.Contain("brought in"));
+        }
+
+        [Test] public void AnOldOrAlteredRodNeverInheritsANewerRepair()
+        {
+            Stable();
+            var smith = Smith();
+            Start(smith);
+            string Counter() => MerchantStockService.ProjectBenefit(smith);
+            Assert.True(smith.Properties.Remove("Cinderhold.RodSupply"));
+            Assert.That(Counter(), Does.Contain("Mine repairs added").And.Not.Contain("pump"));
+            smith.Properties["Cinderhold.RodSupply"] = "seep/different-rod";
+            Assert.That(Counter(), Does.Contain("Mine repairs added").And.Not.Contain("seep"));
+            Rod(smith).GetPart<SoundingRodPart>().LastReading = "Used";
+            Assert.That(Counter(), Does.Contain("next lot").And.Not.Contain("Mine repairs added"));
+        }
+
+        [Test] public void BothMinePathsAndALongIngredientNameFitOnOneLine()
+        {
+            Stable();
+            Local().SetCondition(Sealed, true);
+            var smith = Smith();
+            Start(smith);
+            Assert.True(TradeSystem.SellToTrader(Actor, smith, Carry("FrostLichen")));
+            Assert.True(MerchantStockService.Reconcile(smith, Zone, NextSpecial));
+            string line = MerchantStockService.ProjectBenefit(smith);
+            Assert.That(line, Does.Contain("Pump and seep").And.Contain("frost lichen"));
+            Assert.LessOrEqual(line.Length, 78);
         }
 
         [Test] public void SealingTheSeepIsAnEqualLastingAlternative()
@@ -130,6 +196,7 @@ namespace CavesOfOoo.Tests
             using (var stream = new MemoryStream()) {
                 var w = new SaveWriter(stream); w.WriteEntityReference(s); w.WriteQueuedEntityBodies(); stream.Position = 0;
                 var r = new SaveReader(stream, Factory); var copy = r.ReadEntityReference(); r.ReadEntityBodies();
+                Assert.AreEqual("pump/" + Rod(copy).ID, copy.GetProperty("Cinderhold.RodSupply"));
                 Assert.True(copy.GetPart<MerchantStockPart>().BonusApplied); CollectionAssert.AreEqual(stock.Specials.Select(i => i.ID), copy.GetPart<MerchantStockPart>().Specials.Select(i => i.ID));
                 Assert.AreEqual("", Rod(copy).GetPart<SoundingRodPart>().LastReading); Assert.AreEqual(-1, Rod(copy).GetPart<SoundingRodPart>().LastTick); Assert.IsEmpty(Rod(copy).GetPart<SoundingRodPart>().Log);
             }
@@ -167,6 +234,7 @@ namespace CavesOfOoo.Tests
             Stable(); Local().SetCondition(Sealed, true); var s = Smith();
             Probe(item => { if (keepSealed) Local().GetSite("Pump").Stage = RepairStage.Fouled; else Local().SetCondition(Sealed, false); });
             Start(s); Assert.NotNull(Rod(s)); Assert.True(s.GetPart<MerchantStockPart>().BonusApplied);
+            Assert.That(MerchantStockService.ProjectBenefit(s), Does.Contain(keepSealed ? "Sealing the seep" : "Pump repairs"));
         }
         string MerchantKey(Entity s, Entity item)
         {

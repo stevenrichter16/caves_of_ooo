@@ -516,6 +516,39 @@ namespace CavesOfOoo.Tests
             else Assert.That(ready, Does.Not.Contain("pickup").IgnoreCase);
         }
 
+        [Test]
+        public void SmithShowsTheFinishedSwordBeforeTheCustomerBrowsesAndStopsAfterSale()
+        {
+            Open(64);
+            var zone = map.GetZone(CinderholdCompositionPlan.ZoneID);
+            var smith = zone.GetReadOnlyEntities().Single(e => e.BlueprintName == "Weaponsmith");
+            Meet(smith);
+            MerchantStockService.Reconcile(smith, zone, clock.TickCount);
+            var rack = smith.GetPart<MerchantStockPart>();
+            string Ask() => ShopOpening(smith, "Shop_Weaponsmith");
+            var moss = scope.Factory.CreateEntity("FireMoss");
+            Assert.True(player.GetPart<InventoryPart>().AddObject(moss));
+            Assert.True(TradeSystem.SellToTrader(player, smith, moss, out var reason), reason);
+            Assert.That(Ask(), Does.Contain("next long sword"));
+            // The generated town is detached from the live settlement registry.
+            var local = map.SettlementManager.GetOrCreateSettlement(zone.ZoneID, map.WorldMap.GetPOI(6, 6));
+            local.GetSite("Pump").Stage = RepairStage.StableRepair;
+            Assert.That(Ask(), Does.Not.Contain("Pump repairs"));
+            Assert.True(MerchantStockService.Reconcile(smith, zone, rack.LastSpecialTick + WorldClock.DayLengthTicks));
+            var blade = rack.Specials.Single(e => e.HasPart<WeaponTemperPart>());
+            string greeting = Ask();
+            Assert.That(greeting, Does.Contain("quenched that long sword in fire-moss").And.Not.Contain("your fire-moss"));
+            Assert.That(greeting, Does.Contain("Pump repairs brought in a sounding rod"));
+            Assert.AreEqual(greeting, Ask());
+            Assert.Contains(blade, rack.Specials);
+            TradeSystem.SetDrams(player, 10000);
+            Assert.True(TradeSystem.BuyFromTrader(player, smith, blade));
+            Assert.That(Ask(), Does.Not.Contain("quenched that long sword").And.Contain("Pump repairs"));
+            var rod = rack.Specials.Single(e => e.BlueprintName == "SoundingRod");
+            Assert.True(TradeSystem.BuyFromTrader(player, smith, rod));
+            Assert.That(Ask(), Does.Not.Contain("Pump repairs"));
+        }
+
         [TestCase(false)] [TestCase(true)]
         public void SupplyRequestReturnsUnusedPrincipalBeforeTheCurerSellsOnTime(bool accepted)
         {

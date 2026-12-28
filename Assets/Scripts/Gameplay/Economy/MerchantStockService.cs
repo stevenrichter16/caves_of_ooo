@@ -61,8 +61,8 @@ namespace CavesOfOoo.Core
             new[] { "Dagger", "ShortSword", "Spear", "IronSpikeComponent", "OakHaftComponent", "LeatherBindingComponent" }, new[] { 1, 1, 1, 2, 1, 1 },
             WeaponChoices, "Cinderhold", new ProjectSupply("SoundingRod",
                 "Repair the pump or seal the seep to add rods to future consignments.",
-                "Mine work restored: a sounding rod joins the next consignment.",
-                "Mine work supply included: an extra sounding rod in each new consignment.",
+                "Mine repairs add a sounding rod to the next lot.",
+                "Mine repairs added a sounding rod.",
                 site: "Pump", condition: "Cinderhold.Sealed"));
         /// <summary>
         /// Tine's inn, and nowhere else's. The gapped weir is why the inn buys fish from
@@ -206,17 +206,52 @@ namespace CavesOfOoo.Core
             var profile = ProfileFor(merchant);
             var rack = merchant.GetPart<MerchantStockPart>();
             if (!HasWeaponWorkshop(profile) || !ValidState(rack, merchant, profile)) return null;
-            var key = rack.SpecialKeys[rack.Specials.IndexOf(item)];
-            if (string.IsNullOrEmpty(key) || Key(merchant, item) != key) return null;
+            if (!IntactSpecial(merchant, rack, item)) return null;
             if (item.BlueprintName == "SoundingRod")
                 return profile == CinderholdSmith && rack.BonusApplied ? "Extra stock from mine repairs" : null;
+            return FinishedQuench(item) is { } material ? "Quenched with " + material.Name : null;
+        }
 
+        static bool IntactSpecial(Entity merchant, MerchantStockPart rack, Entity item)
+        {
+            string key = rack.SpecialKeys[rack.Specials.IndexOf(item)];
+            return !string.IsNullOrEmpty(key) && Key(merchant, item) == key;
+        }
+
+        static WorkshopQuenchStock.Material FinishedQuench(Entity item)
+        {
             if (item.GetPart<WeaponTemperPart>() is not { TemperCount: 1, AppliedSpecsRaw: { Length: > 0 } spec }
                 || spec.Contains(';') || item.GetPart<MeleeWeaponPart>()?.OnHitEffectsRaw != spec) return null;
             foreach (var ingredient in WorkshopQuenchStock.Supported)
                 if (spec.StartsWith(ingredient.Effect + ",", StringComparison.Ordinal))
-                    return "Quenched with " + ingredient.Name;
+                    return ingredient;
             return null;
+        }
+
+        // Both the opening conversation and the counter must follow the actual
+        // goods. The next input on the bench may be a different material.
+        static (WorkshopQuenchStock.Material blade, string rod) OnRack(Entity smith)
+        {
+            var rack = smith.GetPart<MerchantStockPart>();
+            if (rack == null || !ValidState(rack, smith, CinderholdSmith)) return default;
+            WorkshopQuenchStock.Material blade = null;
+            string rod = null;
+            foreach (var item in rack.Specials)
+            {
+                if (item.BlueprintName is not ("LongSword" or "SoundingRod") || !IsSpecial(smith, item)
+                    || !TradeSystem.AllowsTraderItem(smith, item, fromTrader: true) || EarnedStockPart.Committed(smith, item)
+                    || !IntactSpecial(smith, rack, item)) continue;
+                if (item.BlueprintName == "LongSword") blade = FinishedQuench(item);
+                else if (rack.BonusApplied)
+                {
+                    var receipt = smith.GetProperty(MineReceipt);
+                    rod = receipt == "pump/" + item.ID ? "Pump repairs brought in a sounding rod."
+                        : receipt == "seep/" + item.ID ? "Sealing the seep brought in a sounding rod."
+                        : receipt == "both/" + item.ID ? "Pump and seep work brought in a sounding rod."
+                        : CinderholdSmith.Project.Included;
+                }
+            }
+            return (blade, rod);
         }
 
         internal static bool ProtectsMerge(Entity owner, Entity first, Entity second) =>
@@ -265,15 +300,47 @@ namespace CavesOfOoo.Core
         }
         static bool ProjectBonus(Profile profile, Zone zone, int tick)
         {
+            var (condition, site) = ProjectSources(profile, zone, tick);
+            return condition || site;
+        }
+
+        static (bool condition, bool site) ProjectSources(Profile profile, Zone zone, int tick)
+        {
             var project = profile.Project;
-            var manager = profile == GantryCaravan
-                ? WorldLocationContext.For(zone)?.SettlementManager : SettlementManager.Current;
-            if (project == null || zone == null || manager == null) return false;
-            if (project.Condition != null && manager.HasExistingCondition(zone.ZoneID, project.Condition)) return true;
-            return project.Site != null && manager.TryGetExistingSite(zone.ZoneID, project.Site, out var site)
+            // Copies of the same town can belong to different worlds. Never
+            // credit a detached smith with repairs in the active save.
+            var world = WorldLocationContext.For(zone);
+            var manager = profile == GantryCaravan || profile == CinderholdSmith && world != null
+                ? world?.SettlementManager : SettlementManager.Current;
+            if (project == null || zone == null || manager == null) return default;
+            bool condition = project.Condition != null && manager.HasExistingCondition(zone.ZoneID, project.Condition);
+            bool working = project.Site != null && manager.TryGetExistingSite(zone.ZoneID, project.Site, out var site)
                 && (site.Stage == RepairStage.StableRepair || site.Stage == RepairStage.ImprovedWithCaretaker
                     || project.WorksWhilePatched && site.Stage == RepairStage.TemporarilyPurified && site.RelapseAtTurn > tick);
+            return (condition, working);
         }
+
+        // A sealed seep and a repaired pump each suffice. Capture the cause
+        // after factory callbacks, in the same transaction as the new rack.
+        // Older lots have only BonusApplied and get no inferred history.
+        const string MineReceipt = "Cinderhold.RodSupply";
+        static void StageMineReceipt(InventoryTransaction tx, Entity merchant, Zone zone, int tick, Entity rod)
+        {
+            bool had = merchant.Properties.TryGetValue(MineReceipt, out var previous);
+            tx.ApplyAtCommit(() =>
+            {
+                if (rod == null) { merchant.Properties.Remove(MineReceipt); return; }
+                var (seep, pump) = ProjectSources(CinderholdSmith, zone, tick);
+                if (seep || pump)
+                    merchant.Properties[MineReceipt] = (seep && pump ? "both/" : seep ? "seep/" : "pump/") + rod.ID;
+                else merchant.Properties.Remove(MineReceipt);
+            }, () =>
+            {
+                if (had) merchant.Properties[MineReceipt] = previous;
+                else merchant.Properties.Remove(MineReceipt);
+            });
+        }
+
         internal static uint StableHash(string value)
         { uint h = 2166136261; foreach (char c in value) { h = unchecked((h ^ c) * 16777619); } return h; }
         static string[] Selection(Profile profile, Entity merchant, int generation, bool bonus)
@@ -741,6 +808,8 @@ namespace CavesOfOoo.Core
                         installed.SelectionRaw = string.Join("|", selected); installed.BonusApplied = bonus;
                     }
                 }, () => { if (state == null) merchant.RemovePart(installed); else metadata.Restore(installed); });
+                if (specialDue && profile == CinderholdSmith)
+                    StageMineReceipt(transaction, merchant, zone, tick, newSpecials.FirstOrDefault(i => i.BlueprintName == profile.Project.Item));
                 transaction.BeforeCommit(() => (canWork == null || canWork()) && Valid(merchant, zone, profile) && TraderRestockSystem.Factory == factory
                     && merchant.GetPart<InventoryPart>() == pack && merchant.GetPart<MerchantStockPart>() == installed
                     && activity.Views == 0 && activity.Trades == 0 && !HasOffer(activity)
@@ -830,6 +899,13 @@ namespace CavesOfOoo.Core
                 : input?.BlueprintName == "ChoirIron" ? "Choir-iron for the next long sword. That edge bites deeper into fungus."
                 : WorkshopQuenchStock.InTransit(merchant) > 0 ? "I’m waiting on a delivery for the quench. Have a look at the rack."
                 : $"Mind the sparks. I quench long swords with {WorkshopQuenchStock.AcceptedNames}. Got any to sell?";
+            if (profile == CinderholdSmith)
+            {
+                var finished = OnRack(merchant);
+                if (finished.blade != null)
+                    blade = $"I quenched that long sword in {finished.blade.Name}. It {finished.blade.Promise}.";
+                if (finished.rod != null) blade = finished.rod + " " + blade;
+            }
             var order = merchant.GetPart<MerchantPickupPart>();
             return order?.ParentEntity == merchant ? blade + order.QuenchPickupGreeting(zone) : blade;
         }
@@ -871,6 +947,14 @@ namespace CavesOfOoo.Core
             var profile = ProfileFor(merchant); var project = profile?.Project;
             if (state?.ProfileId != profile?.Id || project == null) return "";
             bool supplied = ProjectBonus(profile, merchant.SpatialZone, WorldClock.CurrentTick);
+            if (profile == CinderholdSmith)
+            {
+                var finished = OnRack(merchant);
+                string mine = finished.rod ?? (supplied ? "A sounding rod joins the next lot."
+                    : "Mend the pump or seal the seep for rods.");
+                return finished.blade == null ? finished.rod ?? (supplied ? project.Ready : project.Unmet)
+                    : $"Sword quenched in {finished.blade.Name}. {mine}";
+            }
             if (state.BonusApplied && project.WorksWhilePatched && !supplied)
                 return "The last lot was supplied before the repair failed. " + project.Unmet;
             if (state.BonusApplied) return project.Included;
