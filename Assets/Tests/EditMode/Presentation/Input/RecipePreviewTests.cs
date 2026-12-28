@@ -63,7 +63,13 @@ namespace CavesOfOoo.Tests
                 if (need.Blueprint != chosen)
                     for (int n = 0; n < need.Count; n++) Give(Player, need.Blueprint);
             Call("BeginCraftWith", ingredient, null);
-            Select("tinker:" + recipe.ID);
+            // The forge fixture also carries leather for an alternate binding.
+            // Pick the ordinary recipe, keeping both physical copies in the pack.
+            int index = Enumerable.Range(0, Rows.Count).Single(i =>
+                Field(Rows[i], "RecipeAction") is InventoryAction action && action.Name == "MakeGear:" + recipe.ID);
+            Set("_craftCursorIndex", index);
+            Call("Render");
+            if (chosen == "Dagger") Assert.AreSame(spare, Field(Selected, "Item"));
             if (remove) Assert.True(Inventory.RemoveObject(ingredient));
             Enter();
             Assert.AreEqual(!remove, UI.ConsumePendingPackRecipeTurn());
