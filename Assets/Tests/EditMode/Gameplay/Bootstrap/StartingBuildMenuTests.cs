@@ -46,7 +46,7 @@ namespace CavesOfOoo.Tests
         {
             var m = Menu();
             m.Move(-1);
-            Assert.AreEqual("classic", m.Selected.Id, "up from the top wraps to the bottom");
+            Assert.AreEqual("grower", m.Selected.Id, "up from the top wraps to the bottom");
             m.Move(+1);
             Assert.AreEqual("duelist", m.Selected.Id, "down from the bottom wraps to the top");
             m.Move(+2);
@@ -54,6 +54,7 @@ namespace CavesOfOoo.Tests
         }
 
         [TestCase(0, "duelist")] [TestCase(3, "bombardier")] [TestCase(4, "warden")] [TestCase(5, "hurler")] [TestCase(6, "classic")]
+        [TestCase(7, "merchant")] [TestCase(8, "grower")]
         public void Select_JumpsToAnIndex(int index, string id)
         {
             var m = Menu();
@@ -61,7 +62,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(id, m.Selected.Id);
         }
 
-        [TestCase(-1)] [TestCase(7)] [TestCase(99)]
+        [TestCase(-1)] [TestCase(9)] [TestCase(99)]
         public void Select_IgnoresAnOutOfRangeIndex(int index)
         {
             var m = Menu();
@@ -104,7 +105,7 @@ namespace CavesOfOoo.Tests
         public void DerivedDv_AgreesWithTheRealPlayer_AfterApply()
         {
             // Counter-check: the card's number must be what combat will use.
-            foreach (var id in new[] { "duelist", "breaker", "stormcaller", "bombardier", "warden", "hurler" })
+            foreach (var id in StartingBuildRegistry.All.Select(b => b.Id))
             {
                 var p = _h.CreateContext(playerBlueprint: "Player").PlayerEntity;
                 Assert.IsTrue(StartingBuildService.Apply(p, _h.Factory, StartingBuildRegistry.Get(id)).Success);
@@ -121,7 +122,7 @@ namespace CavesOfOoo.Tests
             string text = System.Text.RegularExpressions.Regex.Replace(string.Join("\n", m.CardLines(_h.Factory)), "\\s+", " ");
 
             StringAssert.Contains("Weakness", text);
-            StringAssert.Contains("Nothing at range; controlling one foe leaves the others free.", text);
+            StringAssert.Contains("Your strongest moves need enemies close.", text);
             StringAssert.DoesNotContain("you cannot choose who gets stunned", text, "chosen-target control replaced the old first-adjacent limitation");
             foreach (var label in new[] { "Cudgel", "Expertise", "Conk", "Slam", "Ground Pound", "Shattering Blows" })
                 StringAssert.Contains(label, text);
@@ -134,7 +135,7 @@ namespace CavesOfOoo.Tests
             var m = Menu(); m.Select(3);   // bombardier
             string text = string.Join("\n", m.CardLines(_h.Factory));
 
-            StringAssert.Contains("Wearing", text);
+            StringAssert.Contains("Equipped", text);
             StringAssert.Contains("Carrying", text);
             StringAssert.Contains("poison gas grenade", text.ToLowerInvariant());
         }
@@ -170,16 +171,16 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
-        public void HurlerCard_FitsAndExplainsItsFiniteKitAndProgression()
+        public void HurlerCard_FitsAndExplainsItsFiniteKitAndExposure()
         {
             var m = Menu();
             m.Select(StartingBuildRegistry.All.ToList().FindIndex(b => b.Id == "hurler"));
             var lines = m.CardLines(_h.Factory);
             Assert.LessOrEqual(lines.Count, 22, "the complete card must fit the visible content rows");
             string text = System.Text.RegularExpressions.Regex.Replace(string.Join("\n", lines), "\\s+", " ");
-            foreach (var label in new[] { "Measured Throw", "Recovering Step", "Driving Throw", "Focused Splash", "retrieving blades" })
+            foreach (var label in new[] { "Measured Throw", "Recovering Step", "dagger x3", "Retrieving blades", "aiming" })
                 StringAssert.Contains(label, text);
-            StringAssert.Contains("Wearing", text);
+            StringAssert.Contains("Equipped", text);
             StringAssert.Contains("Carrying", text);
             StringAssert.DoesNotContain("Throwing_", text, "show readable skills, not class names");
         }
@@ -193,7 +194,13 @@ namespace CavesOfOoo.Tests
             {
                 var m = new StartingBuildMenuModel(StartingBuildRegistry.All);
                 m.Select(StartingBuildRegistry.All.ToList().IndexOf(b));
-                foreach (var line in m.CardLines(_h.Factory))
+                var card = m.CardLines(_h.Factory);
+                Assert.LessOrEqual(card.Count, 22, b.Id);
+                Assert.IsTrue(card.Any(l => l.StartsWith("Choice: ")), b.Id);
+                Assert.IsTrue(card.Any(l => l.StartsWith("Weakness: ")), b.Id);
+                Assert.IsTrue(b.Choice.EndsWith("?"), b.Id);
+                Assert.LessOrEqual(b.Name.Length, 16, b.Id);
+                foreach (var line in card)
                     Assert.LessOrEqual(line.Length, StartingBuildCard.CardWidth, b.Id + ": '" + line + "'");
             }
         }

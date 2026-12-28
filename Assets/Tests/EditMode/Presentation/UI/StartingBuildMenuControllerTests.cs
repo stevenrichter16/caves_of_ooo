@@ -157,6 +157,60 @@ namespace CavesOfOoo.Tests.EditMode.Presentation.UI
         }
 
         [Test]
+        public void PreviewRespectsLaterKeyboardSelectionAndIgnoresInvalidClicks()
+        {
+            Assert.False(_menu.ClickPreview(1));
+            Open();
+            Assert.True(_menu.ClickPreview(1));
+            Assert.AreEqual(1, _menu.SelectedIndex);
+            Assert.False(_menu.ClickPreview(-1));
+            _menu.ClickConfirm(_options.Count);
+            Assert.IsEmpty(_chosen);
+            Assert.True(Press(KeyCode.DownArrow));
+            Assert.True(Press(KeyCode.Return));
+            Assert.AreSame(_options[2], _chosen.Single());
+        }
+
+        [TestCase(KeyCode.Alpha8, 7)]
+        [TestCase(KeyCode.Alpha9, 8)]
+        public void LastTwoShortcutsPreviewWithoutStarting(KeyCode key, int expected)
+        {
+            while (_options.Count < 9) _options.Add(new StartingBuildDef { Id = "extra" + _options.Count });
+            Open();
+            Assert.True(Press(key));
+            Assert.AreEqual(expected, _menu.SelectedIndex);
+            Assert.IsEmpty(_chosen);
+            Press(KeyCode.KeypadEnter);
+            Assert.AreSame(_options[expected], _chosen.Single());
+        }
+
+#if UNITY_EDITOR
+        [Test]
+        public void LedgerRowsOnlyPreviewAndBeginCommitsOnce()
+        {
+            while (_options.Count < 9) _options.Add(new StartingBuildDef { Id = "extra" + _options.Count });
+            Open();
+            var host = new GameObject("Starting choices");
+            try
+            {
+                var picker = host.AddComponent<StartingBuildMenuUI>();
+                picker.Controller = _menu;
+                Assert.True(picker.ClickLedger(new Vector2(60, 105))); // first row
+                Assert.True(picker.ClickLedger(new Vector2(60, 457))); // ninth row
+                Assert.True(picker.ClickLedger(new Vector2(60, 457)));
+                Assert.False(picker.ClickLedger(new Vector2(60, 544))); // shared supplies
+                Assert.False(picker.ClickLedger(new Vector2(530, 544))); // beside Begin
+                Assert.AreEqual(8, _menu.SelectedIndex);
+                Assert.IsEmpty(_chosen);
+                Assert.True(picker.ClickLedger(new Vector2(800, 544)));
+                Assert.False(picker.ClickLedger(new Vector2(800, 544)));
+                Assert.AreSame(_options[8], _chosen.Single());
+            }
+            finally { Object.DestroyImmediate(host); }
+        }
+#endif
+
+        [Test]
         public void Escape_DoesNotCancel_ThereIsNothingToGoBackTo()
         {
             Open();

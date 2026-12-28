@@ -69,6 +69,15 @@ namespace CavesOfOoo.Core
     {
         /// <summary>Columns available to the card (the popup's right-hand pane).</summary>
         public const int CardWidth = 50;
+        // The shared supplies are given at bootstrap, before any build is applied.
+        public const string CommonKit = "50 drams, seeds, a recipe book and a watering grimoire";
+
+        public static List<string> CommonKitLines(int width)
+        {
+            var lines = new List<string>();
+            Wrap(lines, CommonKit + ".", width);
+            return lines;
+        }
 
         public static List<string> Lines(StartingBuildDef b, EntityFactory factory)
         {
@@ -90,10 +99,10 @@ namespace CavesOfOoo.Core
             {
                 string name = ItemLabel(it.Blueprint, factory);
                 int n = it.EffectiveCount;
-                string label = n > 1 ? n + " " + name : name;
+                string label = n > 1 ? name + " x" + n : name;
                 (it.Equip ? worn : carried).Add(label);
             }
-            if (worn.Count > 0) Wrap(lines, "Wearing: " + string.Join(", ", worn), CardWidth);
+            if (worn.Count > 0) Wrap(lines, "Equipped: " + string.Join(", ", worn), CardWidth);
             if (carried.Count > 0) Wrap(lines, "Carrying: " + string.Join(", ", carried), CardWidth);
 
             var skills = new List<string>();
@@ -102,7 +111,7 @@ namespace CavesOfOoo.Core
 
             lines.Add("");
             if (!string.IsNullOrWhiteSpace(b.Weakness)) Wrap(lines, "Weakness: " + b.Weakness, CardWidth);
-            if (!string.IsNullOrWhiteSpace(b.FirstBuy)) Wrap(lines, "First buy: " + b.FirstBuy, CardWidth);
+            if (!string.IsNullOrWhiteSpace(b.Choice)) Wrap(lines, "Choice: " + b.Choice, CardWidth);
             return lines;
         }
 

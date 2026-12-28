@@ -46,7 +46,7 @@ namespace CavesOfOoo.Core
         public string Kind = "build";
         public string Tagline;
         public string Weakness;
-        public string FirstBuy;
+        public string Choice;
         public StartingBuildAttributes Attributes = new StartingBuildAttributes();
         /// <summary>Listed in equip order: the weapon must come before any hand-slot
         /// non-weapon (a shield in the primary hand makes the fist the primary attack).</summary>
@@ -204,6 +204,8 @@ namespace CavesOfOoo.Core
                     continue;
                 }
                 if (!it.Equip) continue;
+                if (it.EffectiveCount != 1)
+                    problems.Add(id + ": list spare copies of '" + it.Blueprint + "' in the pack separately");
 
                 bool equippable = bp.Parts.TryGetValue("Equippable", out var eq);
                 if (!equippable)

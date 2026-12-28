@@ -4,14 +4,15 @@
       "Id": "duelist",
       "Name": "The Duelist",
       "Kind": "build",
-      "Tagline": "Let them swing. Punish the miss.",
-      "Weakness": "Low damage; a pack closing in on you at once.",
-      "FirstBuy": "A spear (Piercing, so every blade skill works).",
+      "Tagline": "Dodge a blow and you may strike back.",
+      "Weakness": "A crowd can cut off your escape.",
+      "Choice": "Use Flurry now or wait for an opening to Shank?",
       "Attributes": { "Strength": 16, "Agility": 22, "Toughness": 14, "Ego": 18 },
       "Items": [
         { "Blueprint": "Dagger", "Count": 1, "Equip": true },
         { "Blueprint": "Buckler", "Count": 1, "Equip": true },
         { "Blueprint": "Cloak", "Count": 1, "Equip": true },
+        { "Blueprint": "CuredLeatherOffcut", "Count": 1, "Equip": false },
         { "Blueprint": "HealingTonic", "Count": 2, "Equip": false },
         { "Blueprint": "DriedMeat", "Count": 2, "Equip": false }
       ],
@@ -28,13 +29,14 @@
       "Id": "breaker",
       "Name": "The Breaker",
       "Kind": "build",
-      "Tagline": "Hit once, stun, shove.",
-      "Weakness": "Nothing at range; controlling one foe leaves the others free.",
-      "FirstBuy": "A mace, then the Bludgeon skill.",
+      "Tagline": "Make room with a well-placed blow.",
+      "Weakness": "Your strongest moves need enemies close.",
+      "Choice": "Where will a foe land if you Slam them here?",
       "Attributes": { "Strength": 20, "Agility": 16, "Toughness": 16, "Ego": 18 },
       "Items": [
         { "Blueprint": "Cudgel", "Count": 1, "Equip": true },
         { "Blueprint": "Buckler", "Count": 1, "Equip": true },
+        { "Blueprint": "SalvagedTimber", "Count": 2, "Equip": false },
         { "Blueprint": "HealingTonic", "Count": 2, "Equip": false },
         { "Blueprint": "DriedMeat", "Count": 2, "Equip": false }
       ],
@@ -51,13 +53,14 @@
       "Id": "stormcaller",
       "Name": "The Stormcaller",
       "Kind": "build",
-      "Tagline": "Read the target. Wet means shock, dry means burn.",
-      "Weakness": "Fragile in melee; ambushes.",
-      "FirstBuy": "A grimoire from the Arcanist.",
+      "Tagline": "Change the ground beneath a fight.",
+      "Weakness": "Little protection once enemies close in.",
+      "Choice": "What else could Kindle heat besides an enemy?",
       "Attributes": { "Strength": 16, "Agility": 20, "Toughness": 16, "Ego": 18 },
       "Items": [
         { "Blueprint": "Dagger", "Count": 1, "Equip": true },
         { "Blueprint": "Cloak", "Count": 1, "Equip": true },
+        { "Blueprint": "Mushroom", "Count": 1, "Equip": false },
         { "Blueprint": "HealingTonic", "Count": 2, "Equip": false },
         { "Blueprint": "DriedMeat", "Count": 2, "Equip": false }
       ],
@@ -74,9 +77,9 @@
       "Id": "bombardier",
       "Name": "The Bombardier",
       "Kind": "build",
-      "Tagline": "Win before the fight starts.",
-      "Weakness": "Runs out; ambushes; gas reaches you too.",
-      "FirstBuy": "More grenades (31 drams each at Ego 22).",
+      "Tagline": "Set up a throw before the enemy closes in.",
+      "Weakness": "Gas can reach you and your allies. Supplies run out.",
+      "Choice": "Who else will catch the splash if you throw now?",
       "Attributes": { "Strength": 16, "Agility": 18, "Toughness": 14, "Ego": 22 },
       "Items": [
         { "Blueprint": "Dagger", "Count": 1, "Equip": true },
@@ -98,13 +101,14 @@
       "Id": "warden",
       "Name": "The Warden",
       "Kind": "build",
-      "Tagline": "Hold an entrance. Choose when to give ground.",
-      "Weakness": "Guard covers one melee strike. Ranged threats and crowds demand cover or movement.",
-      "FirstBuy": "Deflect for passive defense, or Riposte to answer a full parry.",
+      "Tagline": "Hold a doorway or break through the line.",
+      "Weakness": "En Garde can soften one melee hit. Arrows get past it.",
+      "Choice": "Will Follow Through leave the doorway open?",
       "Attributes": { "Strength": 18, "Agility": 18, "Toughness": 18, "Ego": 16 },
       "Items": [
         { "Blueprint": "LongSword", "Count": 1, "Equip": true },
         { "Blueprint": "Buckler", "Count": 1, "Equip": true },
+        { "Blueprint": "KnotflaxCord", "Count": 1, "Equip": false },
         { "Blueprint": "HealingTonic", "Count": 2, "Equip": false },
         { "Blueprint": "DriedMeat", "Count": 2, "Equip": false }
       ],
@@ -121,9 +125,9 @@
       "Id": "hurler",
       "Name": "The Hurler",
       "Kind": "build",
-      "Tagline": "Throw, reposition, recover.",
-      "Weakness": "Light protection; retrieving blades can mean stepping into danger.",
-      "FirstBuy": "Driving Throw and a heavy weapon, or Focused Splash and a tonic.",
+      "Tagline": "Pick a landing spot you can reach.",
+      "Weakness": "Retrieving blades can draw you into danger.",
+      "Choice": "Spend a turn aiming or throw before they close?",
       "Attributes": { "Strength": 20, "Agility": 20, "Toughness": 16, "Ego": 14 },
       "Items": [
         { "Blueprint": "Dagger", "Count": 1, "Equip": true },
@@ -142,12 +146,55 @@
       "Id": "classic",
       "Name": "Classic",
       "Kind": "classic",
-      "Tagline": "The original start: a dagger, two tonics, six spells.",
-      "Weakness": "No particular strength; no particular plan.",
-      "FirstBuy": "Whatever the world offers.",
+      "Tagline": "Six spells, a dagger and room to experiment.",
+      "Weakness": "You have no armor or shield.",
+      "Choice": "What changes if you try two spells in reverse order?",
       "Attributes": { "Strength": 18, "Agility": 18, "Toughness": 18, "Ego": 16 },
       "Items": [],
       "Skills": []
+    },
+    {
+      "Id": "merchant",
+      "Name": "The Merchant",
+      "Kind": "build",
+      "Tagline": "Trade from town to town. Find company for the road.",
+      "Weakness": "Lightly armed. A stranger can turn you down.",
+      "Choice": "Sell your salt here or carry it to another market?",
+      "Attributes": { "Strength": 18, "Agility": 14, "Toughness": 16, "Ego": 22 },
+      "Items": [
+        { "Blueprint": "Dagger", "Count": 1, "Equip": true },
+        { "Blueprint": "FieldSatchel", "Count": 1, "Equip": false },
+        { "Blueprint": "PaleSalt", "Count": 2, "Equip": false },
+        { "Blueprint": "HealingTonic", "Count": 2, "Equip": false },
+        { "Blueprint": "DriedMeat", "Count": 2, "Equip": false }
+      ],
+      "Skills": [
+        "PersuasionSkill",
+        "Persuasion_Recruit",
+        "Persuasion_Dismiss"
+      ]
+    },
+    {
+      "Id": "grower",
+      "Name": "The Grower",
+      "Kind": "build",
+      "Tagline": "Turn a patch of ground into food or fiber.",
+      "Weakness": "Crops take time. Your waterskin starts empty.",
+      "Choice": "Where could you tend a bed and refill your skin?",
+      "Attributes": { "Strength": 18, "Agility": 16, "Toughness": 20, "Ego": 16 },
+      "Items": [
+        { "Blueprint": "Hatchet", "Count": 1, "Equip": true },
+        { "Blueprint": "WoodenHoe", "Count": 1, "Equip": false },
+        { "Blueprint": "Waterskin", "Count": 1, "Equip": false },
+        { "Blueprint": "KnotflaxSeed", "Count": 1, "Equip": false },
+        { "Blueprint": "HealingTonic", "Count": 2, "Equip": false },
+        { "Blueprint": "DriedMeat", "Count": 2, "Equip": false }
+      ],
+      "Skills": [
+        "HydromancySkill",
+        "Hydromancy_DryingBreeze",
+        "Spellcraft_Calm"
+      ]
     }
   ]
 }

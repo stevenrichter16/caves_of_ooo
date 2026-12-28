@@ -34,13 +34,12 @@ namespace CavesOfOoo.Rendering
         private const int LedgerWidth = 984;
         private const int LedgerHeight = 642;
         private const int LedgerVisibleRows = 9;
+        private const string SharedHeading = "Every start";
         private static readonly Rect LedgerDetailBounds = new Rect(296, 86, 662, 492);
         private static readonly Rect LedgerBeginBounds = new Rect(704, 528, 230, 36);
         private LedgerModalView _ledgerView;
         private int _ledgerFirstRow;
         private bool _ledgerGamepad;
-        private bool _hasLedgerPointer;
-        private Vector2 _lastLedgerPointer;
 
         private bool _wasOpenLastFrame;
         private bool _tilesVisible;
@@ -57,15 +56,10 @@ namespace CavesOfOoo.Rendering
             bool wasOpen = Controller.IsOpen;
             int prevSelected = Controller.SelectedIndex;
 
-            if (Controller.IsOpen)
+            if (Controller.IsOpen && HandlePointer())
             {
-                int clicked = ReadClickedRow();
-                if (clicked >= 0)
-                {
-                    Controller.ClickConfirm(clicked);
-                    AfterChange(wasOpen);
-                    return true;
-                }
+                AfterChange(wasOpen);
+                return true;
             }
 
             bool consumed = Controller.Tick(input);
@@ -116,6 +110,15 @@ namespace CavesOfOoo.Rendering
                 DrawText(3, rowY, label, selected ? QudColorParser.White : QudColorParser.Gray);
             }
 
+            var supplies = StartingBuildCard.CommonKitLines(LIST_W - 4);
+            int kitY = CONTENT_Y + model.Options.Count + 1;
+            if (kitY + supplies.Count < CONTENT_Y + CONTENT_ROWS)
+            {
+                DrawText(3, kitY, SharedHeading, QudColorParser.BrightYellow);
+                for (int i = 0; i < supplies.Count; i++)
+                    DrawText(3, kitY + 1 + i, supplies[i], QudColorParser.Gray);
+            }
+
             List<string> lines = model.CardLines(Factory);
             for (int i = 0; i < lines.Count && i < CONTENT_ROWS; i++)
             {
@@ -129,7 +132,7 @@ namespace CavesOfOoo.Rendering
 
             DrawText(0, BORDER_H, NativeGamepadInput.ShowHints
                 ? "[D-pad] browse  [A] begin"
-                : "[Up/Down] browse  [1-" + model.Options.Count + "] jump  [Enter] begin", QudColorParser.DarkGray);
+                : $"[Up/Down] browse  [1-{Mathf.Min(model.Options.Count, 9)}] jump  [Enter] or click to begin", QudColorParser.DarkGray);
         }
 
         private void RenderLedger(StartingBuildMenuModel model)
@@ -145,7 +148,7 @@ namespace CavesOfOoo.Rendering
             int lastRow = _ledgerFirstRow + visibleCount;
             string footer = _ledgerGamepad
                 ? "D-pad Browse    ·    A Begin"
-                : $"↑ / ↓ Browse    ·    1–{Mathf.Min(optionCount, 9)} Jump    ·    Enter Begin";
+                : $"↑ / ↓ Browse    ·    1–{Mathf.Min(optionCount, 9)} Jump    ·    Click a row to preview    ·    Press Enter or click Begin";
 
             _ledgerView.Begin(PopupCamera, LedgerWidth, LedgerHeight);
             _ledgerView.Card("Choose how you begin", footer);
@@ -157,7 +160,13 @@ namespace CavesOfOoo.Rendering
                     index == model.SelectedIndex, key);
             }
             if (optionCount > visibleCount)
-                _ledgerView.Label(new Rect(34, 495, 224, 24), $"Builds {_ledgerFirstRow + 1}–{lastRow} of {optionCount}", LMuted, 16);
+                _ledgerView.Label(new Rect(720, 11, 240, 45), $"Starts {_ledgerFirstRow + 1}–{lastRow} of {optionCount}",
+                    LMuted, 16, TextAnchor.MiddleRight);
+
+            _ledgerView.Box(new Rect(26, 490, 252, 1), LBorder);
+            _ledgerView.Label(new Rect(32, 498, 246, 25), SharedHeading, LGold, 18, bold: true);
+            _ledgerView.Label(new Rect(32, 528, 246, 48), StartingBuildCard.CommonKit + ".",
+                LInk, 17, TextAnchor.UpperLeft, fit: true);
 
             _ledgerView.Frame(LedgerDetailBounds, LBorder, LBackground);
             RenderLedgerDetails(model);
@@ -169,7 +178,7 @@ namespace CavesOfOoo.Rendering
         {
             List<string> lines = model.CardLines(Factory);
             _ledgerView.Label(new Rect(320, 102, 614, 38), model.Selected.Name ?? model.Selected.Id, LGold, 29, bold: true);
-            _ledgerView.Label(new Rect(320, 144, 614, 46), model.Selected.Tagline, LInk, 21, TextAnchor.UpperLeft, wrap: true);
+            _ledgerView.Label(new Rect(320, 144, 614, 46), model.Selected.Tagline, LInk, 21, TextAnchor.UpperLeft, fit: true);
             _ledgerView.Box(new Rect(320, 192, 614, 1), LBorder);
 
             // The model supplies the same stats and equipment names applied by the selected build.
@@ -177,7 +186,9 @@ namespace CavesOfOoo.Rendering
             _ledgerView.Label(new Rect(320, 207, 614, 28), lines[statsLine], LGreen, 21, bold: true);
             _ledgerView.Label(new Rect(320, 237, 614, 25), lines[statsLine + 1], LMuted, 18);
 
-            float y = 274;
+            // Keep the five fields aligned across cards. Size text for the actual
+            // ledger font, since the tile renderer wraps at a different width.
+            float y = 270;
             for (int i = statsLine + 2; i < lines.Count; i++)
             {
                 string line = lines[i];
@@ -185,17 +196,14 @@ namespace CavesOfOoo.Rendering
                 int separator = line.IndexOf(": ", System.StringComparison.Ordinal);
                 string heading = separator >= 0 ? line.Substring(0, separator) : string.Empty;
                 string body = separator >= 0 ? line.Substring(separator + 2) : line;
-                int lineCount = 1;
                 while (i + 1 < lines.Count && lines[i + 1].StartsWith("  ", System.StringComparison.Ordinal))
-                {
                     body += " " + lines[++i].Trim();
-                    lineCount++;
-                }
-                float height = Mathf.Max(32, lineCount * 22);
-                _ledgerView.Label(new Rect(320, y, 106, height), heading, heading == "Weakness" ? LRed : LMuted,
+                // Keep the count with its item when the pack wraps onto another line.
+                if (heading == "Carrying") body = body.Replace(" x", "\u00a0x");
+                _ledgerView.Label(new Rect(320, y, 106, 48), heading, heading == "Weakness" ? LRed : LMuted,
                     18, TextAnchor.UpperLeft, bold: true);
-                _ledgerView.Label(new Rect(430, y, 504, height), body, LInk, 19, TextAnchor.UpperLeft, wrap: true);
-                y += height + 5;
+                _ledgerView.Label(new Rect(430, y, 504, 48), body, LInk, 19, TextAnchor.UpperLeft, fit: true);
+                y += 50;
             }
         }
 
@@ -231,7 +239,6 @@ namespace CavesOfOoo.Rendering
         {
             _ledgerView?.Hide();
             _ledgerFirstRow = 0;
-            _hasLedgerPointer = false;
             if (!_tilesVisible || Tilemap == null) return;
             ClearRegion(0, 0, POPUP_W, POPUP_H);
             ClearBgRegion(0, 0, POPUP_W, BORDER_H);
@@ -250,28 +257,28 @@ namespace CavesOfOoo.Rendering
             _worldTopY = CenteredPopupLayout.GetCenteredTopY(POPUP_H);
         }
 
-        private int ReadClickedRow()
+        private bool HandlePointer()
         {
             if (!UseLedgerView)
             {
                 int hoveredTileRow = GetRowAtMouse();
                 Controller.HoverSelect(hoveredTileRow);
-                return Input.GetMouseButtonDown(0) ? hoveredTileRow : -1;
+                if (hoveredTileRow < 0 || !Input.GetMouseButtonDown(0)) return false;
+                Controller.ClickConfirm(hoveredTileRow);
+                return true;
             }
 
-            bool clicked = LedgerModalView.ReadPointer(out Vector2 pointer);
-            bool moved = _hasLedgerPointer && pointer != _lastLedgerPointer;
-            _lastLedgerPointer = pointer;
-            _hasLedgerPointer = true;
-            if (!clicked && !moved) return -1;
+            // Crossing another row on the way to Begin must leave the preview intact.
+            return _ledgerView != null && LedgerModalView.ReadPointer(out var pointer)
+                && _ledgerView.TryPoint(pointer, out var point) && ClickLedger(point);
+        }
 
-            Vector2 point = default;
-            bool inCard = _ledgerView != null && _ledgerView.TryPoint(pointer, out point);
-            int hoveredRow = inCard ? GetLedgerRow(point) : -1;
-            if (moved) Controller.HoverSelect(hoveredRow);
-            if (!clicked || !inCard) return -1;
-            if (hoveredRow >= 0) return hoveredRow;
-            return LedgerBeginBounds.Contains(point) ? Controller.SelectedIndex : -1;
+        internal bool ClickLedger(Vector2 point)
+        {
+            if (!IsOpen) return false;
+            if (!LedgerBeginBounds.Contains(point)) return Controller.ClickPreview(GetLedgerRow(point));
+            Controller.Confirm();
+            return true;
         }
 
         private int GetLedgerRow(Vector2 point)

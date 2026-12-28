@@ -177,6 +177,7 @@ namespace CavesOfOoo.Tests
         // ── Shipped content: cross-cutting invariants ───────────
 
         [TestCase("duelist")] [TestCase("breaker")] [TestCase("stormcaller")] [TestCase("bombardier")]
+        [TestCase("warden")] [TestCase("hurler")] [TestCase("classic")] [TestCase("merchant")] [TestCase("grower")]
         public void ShippedBuild_CarriesLessThanTheOverburdenLimit(string id)
         {
             // Overburden blocks movement at Str x 15; a starting character
@@ -195,14 +196,13 @@ namespace CavesOfOoo.Tests
         [Test]
         public void ShippedBuilds_AreDistinct_EachDifferentlyShaped()
         {
-            // Anti-collapse: four builds that all got the same weapon, same
-            // spell and same attributes would pass every other test.
+            // A different name alone does not make a different opening.
             StartingBuildRegistry.LoadFromJson(File.ReadAllText(Path.Combine(
                 Application.dataPath, "Resources/Content/Data/Builds/StartingBuilds.json")));
-            var builds = new[] { "duelist", "breaker", "stormcaller", "bombardier" }.Select(StartingBuildRegistry.Get).ToList();
+            var builds = StartingBuildRegistry.All.Where(b => !b.IsClassic).ToList();
 
-            Assert.AreEqual(4, builds.Select(b => b.Skills.FirstOrDefault()).Distinct().Count(), "four different lead skills");
-            Assert.AreEqual(4, builds.Select(b => (b.Attributes.Strength, b.Attributes.Agility, b.Attributes.Ego)).Distinct().Count());
+            Assert.AreEqual(builds.Count, builds.Select(b => b.Skills.FirstOrDefault()).Distinct().Count(), "different lead skills");
+            Assert.AreEqual(builds.Count, builds.Select(b => (b.Attributes.Strength, b.Attributes.Agility, b.Attributes.Ego)).Distinct().Count());
             Assert.IsTrue(builds.All(b => !string.IsNullOrWhiteSpace(b.Weakness)), "every card names a weakness");
             Assert.IsTrue(builds.All(b => !string.IsNullOrWhiteSpace(b.Tagline)));
         }
@@ -248,6 +248,7 @@ namespace CavesOfOoo.Tests
         [TestCase("breaker")]
         [TestCase("stormcaller")]
         [TestCase("bombardier")]
+        [TestCase("warden")] [TestCase("hurler")] [TestCase("classic")] [TestCase("merchant")] [TestCase("grower")]
         public void SavedBuild_KeepsItsMarker_Stats_Skills_Weapon_AndHotbarOrder(string id)
         {
             // Hypothesis: the build lives only on the entity, so a save that dropped
@@ -269,6 +270,10 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(StartingBuildService.PrimaryHandWeapon(p)?.BlueprintName,
                 StartingBuildService.PrimaryHandWeapon(loaded)?.BlueprintName, "primary-hand weapon");
             CollectionAssert.AreEqual(HotbarCommands(p), HotbarCommands(loaded), "hotbar order");
+            string[] Cargo(Entity owner) => owner.GetPart<InventoryPart>().Objects
+                .Select(item => item.BlueprintName + ":" + (item.GetPart<StackerPart>()?.StackCount ?? 1)).ToArray();
+            CollectionAssert.AreEquivalent(Cargo(p), Cargo(loaded), "cargo");
+            Assert.AreEqual(TradeSystem.GetDrams(p), TradeSystem.GetDrams(loaded), "drams");
         }
 
         [Test]
@@ -305,11 +310,10 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
-        public void NoShippedBuild_TakesTheUnbuyableTreesOrQuench()
+        public void NoShippedBuild_SkipsIntoAcrobaticsOrQuenchAndOnlyTheMerchantStartsWithPersuasion()
         {
-            // Design rules (STARTING-BUILDS.md §3): no Acrobatics/Persuasion
-            // (50-100 SP by design), no Quench (the freeze exploit this change
-            // exists to fix must not be a build's centrepiece).
+            // Persuasion has since become an ordinary two-point path. Pin the
+            // actual price below so an expensive unlock cannot slip in here.
             StartingBuildRegistry.LoadFromJson(File.ReadAllText(Path.Combine(
                 Application.dataPath, "Resources/Content/Data/Builds/StartingBuilds.json")));
 
@@ -317,9 +321,41 @@ namespace CavesOfOoo.Tests
                 foreach (var s in b.Skills)
                 {
                     StringAssert.DoesNotStartWith("Acrobatics", s, b.Id);
-                    StringAssert.DoesNotStartWith("Persuasion", s, b.Id);
+                    if (b.Id != "merchant") StringAssert.DoesNotStartWith("Persuasion", s, b.Id);
                     Assert.AreNotEqual("Hydromancy_Quench", s, b.Id);
                 }
+        }
+
+        [Test]
+        public void MerchantUsesTheOrdinaryRecruitPathWithItsFreeDismissal()
+        {
+            StartingBuildRegistry.LoadFromResources();
+            var start = StartingBuildRegistry.Get("merchant");
+            CollectionAssert.AreEqual(new[] { "PersuasionSkill", "Persuasion_Recruit", "Persuasion_Dismiss" }, start.Skills);
+            try
+            {
+                SkillRegistry.InitializeFromJson(Resources.Load<TextAsset>("Content/Data/Skills/Persuasion").text);
+                Assert.True(SkillRegistry.TryGetSkillByClass(start.Skills[0], out var root));
+                Assert.True(SkillRegistry.TryGetPowerByClass(start.Skills[1], out var recruit));
+                Assert.True(SkillRegistry.TryGetPowerByClass(start.Skills[2], out var dismiss));
+                Assert.AreEqual(1, root.Cost);
+                Assert.AreEqual(1, recruit.Cost);
+                Assert.Zero(dismiss.Cost);
+            }
+            finally { SkillRegistry.ResetForTests(); }
+        }
+
+        [Test]
+        public void SpareEquipmentMustHaveItsOwnPackEntry()
+        {
+            StartingBuildRegistry.LoadFromResources();
+            var start = StartingBuildRegistry.Get("merchant");
+            start.Items.Single(it => it.Equip).Count = 2;
+            var p = _h.CreateContext(playerBlueprint: "Player").PlayerEntity;
+            var result = StartingBuildService.Apply(p, _h.Factory, start);
+            Assert.False(result.Success);
+            Assert.That(result.Errors.Single(), Does.Contain("spare copies"));
+            Assert.IsEmpty(p.GetPart<InventoryPart>().Objects);
         }
     }
 }

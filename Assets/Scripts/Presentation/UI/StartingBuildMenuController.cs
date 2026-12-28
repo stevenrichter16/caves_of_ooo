@@ -77,15 +77,22 @@ namespace CavesOfOoo.Rendering
             if (IsOpen && index >= 0 && index < Model.Options.Count) Model.Select(index);
         }
 
-        public void ClickConfirm(int index)
+        public bool ClickPreview(int index)
         {
-            if (!IsOpen || Model == null) return;
+            if (!IsOpen || Model == null || index < 0 || index >= Model.Options.Count) return false;
             Model.Select(index);
-            Confirm();
+            return true;
         }
 
-        private void Confirm()
+        // The legacy tile picker has no separate Begin button.
+        public void ClickConfirm(int index)
         {
+            if (ClickPreview(index)) Confirm();
+        }
+
+        internal void Confirm()
+        {
+            if (!IsOpen) return;
             var chosen = Model?.Selected;
             var callback = _onChosen;
             IsOpen = false;          // close first: the callback may start the game and must not see an open modal

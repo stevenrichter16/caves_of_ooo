@@ -75,7 +75,8 @@ namespace CavesOfOoo.Scenarios.Custom
                 ?NewGameLoadout.Items.Select(i=>new StartingBuildItem{Blueprint=i.Blueprint,Count=i.Count,Equip=i.Blueprint=="Dagger"}).ToList()
                 :build.Items.ToList();
             // This common kit is granted by GameBootstrap before the picker, not by a build.
-            expectedItems.AddRange(new[]{new StartingBuildItem{Blueprint="WateringGrimoire",Count=1},
+            expectedItems.AddRange(new[]{new StartingBuildItem{Blueprint=RecipeBookPart.StarterBlueprint,Count=1},
+                new StartingBuildItem{Blueprint="WateringGrimoire",Count=1},
                 new StartingBuildItem{Blueprint="CandyCarrotSeed",Count=4},new StartingBuildItem{Blueprint="EmberwheatSeed",Count=2}});
             var names=new[]{"Strength","Agility","Toughness","Ego"};
             var expectedAttributes=build.IsClassic

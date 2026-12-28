@@ -12,7 +12,7 @@ namespace CavesOfOoo.Tests
 {
     /// <summary>
     /// Docs/STARTING-BUILDS-IMPL.md. User-visible invariant: "On a new game
-    /// I pick one of six builds (or Classic); the character I get is the
+    /// I pick a start and the character I get is the
     /// one the card described: its attributes, its weapon in hand and
     /// swinging, its skills on the hotbar in order, and its pack."
     ///
@@ -25,7 +25,7 @@ namespace CavesOfOoo.Tests
     public class StartingBuildTests
     {
         private static ScenarioTestHarness _h;
-        private static readonly string[] Ids = { "duelist", "breaker", "stormcaller", "bombardier", "warden", "hurler" };
+        private static readonly string[] Ids = { "duelist", "breaker", "stormcaller", "bombardier", "warden", "hurler", "merchant", "grower" };
 
         [OneTimeSetUp]
         public void OneTimeSetup()
@@ -58,9 +58,9 @@ namespace CavesOfOoo.Tests
         // ════════════════════════════════════════════════════════
 
         [Test]
-        public void TheSet_IsSixBuildsThenClassic()
+        public void LivelihoodsPreserveTheFirstSevenChoices()
         {
-            CollectionAssert.AreEqual(new[] { "duelist", "breaker", "stormcaller", "bombardier", "warden", "hurler", "classic" },
+            CollectionAssert.AreEqual(new[] { "duelist", "breaker", "stormcaller", "bombardier", "warden", "hurler", "classic", "merchant", "grower" },
                 StartingBuildRegistry.All.Select(b => b.Id).ToArray());
             Assert.IsTrue(Build("classic").IsClassic);
             foreach (var id in Ids) Assert.IsFalse(Build(id).IsClassic, id);
@@ -73,7 +73,7 @@ namespace CavesOfOoo.Tests
             Assert.IsEmpty(problems, string.Join("\n", problems));
         }
 
-        [TestCase("duelist")] [TestCase("breaker")] [TestCase("stormcaller")] [TestCase("bombardier")] [TestCase("warden")] [TestCase("hurler")]
+        [TestCaseSource(nameof(Ids))]
         public void Attributes_SumTo70_InEvenSteps(string id)
         {
             var a = Build(id).Attributes;
@@ -86,7 +86,8 @@ namespace CavesOfOoo.Tests
             }
         }
 
-        [TestCase("duelist", 6)] [TestCase("breaker", 6)] [TestCase("stormcaller", 6)] [TestCase("bombardier", 3)] [TestCase("warden", 6)] [TestCase("hurler", 3)]
+        [TestCase("duelist", 6)] [TestCase("breaker", 6)] [TestCase("stormcaller", 6)] [TestCase("bombardier", 3)]
+        [TestCase("warden", 6)] [TestCase("hurler", 3)] [TestCase("merchant", 3)] [TestCase("grower", 3)]
         public void SkillRows_FollowThePowerBudget(string id, int rows)
         {
             Assert.AreEqual(rows, Build(id).Skills.Count);
@@ -99,7 +100,7 @@ namespace CavesOfOoo.Tests
             Assert.NotNull(BladeDefense.FindLongBlade(p));Assert.AreEqual("LongSword",StartingBuildService.PrimaryHandWeapon(p).BlueprintName);
             var skills=p.GetPart<SkillsPart>();Assert.True(skills.HasSkill("LongBlades_EnGarde"));Assert.False(skills.HasSkill("LongBlades_Deflect"));Assert.False(skills.HasSkill("LongBlades_Riposte"));
             var first=p.GetPart<ActivatedAbilitiesPart>().GetAbilityBySlot(0);Assert.AreEqual("CommandEnGarde",first.Command);Assert.Zero(first.CooldownRemaining);
-            var budget=def.Items.Sum(it=>_h.Factory.CreateEntity(it.Blueprint).GetPart<CommercePart>().Value*it.EffectiveCount);Assert.AreEqual(89,budget);
+            var budget=def.Items.Sum(it=>_h.Factory.CreateEntity(it.Blueprint).GetPart<CommercePart>().Value*it.EffectiveCount);Assert.AreEqual(92,budget);
             Assert.False(StartingBuildService.Apply(p,_h.Factory,def).Success,"Cannot double the optional starter package.");
         }
         [TestCase("LongBlades_Deflect")][TestCase("LongBlades_Riposte")]
@@ -113,7 +114,7 @@ namespace CavesOfOoo.Tests
         // Applying a build
         // ════════════════════════════════════════════════════════
 
-        [TestCase("duelist")] [TestCase("breaker")] [TestCase("stormcaller")] [TestCase("bombardier")] [TestCase("warden")] [TestCase("hurler")]
+        [TestCaseSource(nameof(Ids))]
         public void Apply_SetsTheDeclaredAttributes_AndLeavesTheRestAlone(string id)
         {
             var p = FreshPlayer();
@@ -130,10 +131,15 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(hp, p.GetStatValue("Hitpoints"), "HP model is untouched");
             Assert.AreEqual(intel, p.GetStatValue("Intelligence"));
             Assert.AreEqual(will, p.GetStatValue("Willpower"));
+            Assert.AreEqual(50, TradeSystem.GetDrams(p));
+            var pack = p.GetPart<InventoryPart>();
+            Assert.AreEqual(2, StackOf(pack, "HealingTonic"));
+            Assert.AreEqual(2, StackOf(pack, "DriedMeat"));
         }
 
         [TestCase("duelist", "Dagger")] [TestCase("breaker", "Cudgel")]
         [TestCase("stormcaller", "Dagger")] [TestCase("bombardier", "Dagger")] [TestCase("warden", "LongSword")] [TestCase("hurler", "Dagger")]
+        [TestCase("merchant", "Dagger")] [TestCase("grower", "Hatchet")]
         public void Apply_PutsTheWeaponInThePrimaryHand(string id, string weapon)
         {
             var p = FreshPlayer();
@@ -163,7 +169,7 @@ namespace CavesOfOoo.Tests
                 "the weapon was demoted to the off-hand; the natural fist swings first");
         }
 
-        [TestCase("duelist")] [TestCase("breaker")] [TestCase("stormcaller")] [TestCase("bombardier")] [TestCase("warden")] [TestCase("hurler")]
+        [TestCaseSource(nameof(Ids))]
         public void Apply_GrantsSkillsInOrder_AndTheActivesLandOnTheHotbarInThatOrder(string id)
         {
             var p = FreshPlayer();
@@ -212,7 +218,107 @@ namespace CavesOfOoo.Tests
                 var item = inv.Objects.FirstOrDefault(o => o.BlueprintName == name);
                 Assert.IsNotNull(item, name);
                 Assert.IsTrue(HandlingService.IsThrowable(item), name + " must be throwable to be a bomb");
+                Assert.False(ThrowingRules.CanFocus(p, item), "Focused Splash is an earned upgrade");
             }
+        }
+
+        [Test]
+        public void MerchantCanCompareTheSameSaltAtTwoCountersBeforeSelling()
+        {
+            var p = FreshPlayer();
+            Assert.True(StartingBuildService.Apply(p, _h.Factory, Build("merchant")).Success);
+            var pack = p.GetPart<InventoryPart>();
+            Assert.NotNull(pack.Objects.Single(i => i.BlueprintName == "FieldSatchel").GetPart<ContainerPart>());
+            var salt = pack.Objects.Single(i => i.BlueprintName == "PaleSalt");
+            var performance = TradeSystem.GetTradePerformance(p);
+            Assert.AreEqual(0.56, performance, 0.00001);
+            var bar = p.GetPart<ActivatedAbilitiesPart>();
+            Assert.AreEqual("CommandRecruit", bar.GetAbilityBySlot(0).Command);
+            Assert.AreEqual("CommandDismiss", bar.GetAbilityBySlot(1).Command);
+
+            // Controlled quotes at real map distances. These counters are fixtures.
+            var surface = from x in Enumerable.Range(0, WorldMap.Width)
+                          from y in Enumerable.Range(0, WorldMap.Height)
+                          select WorldMap.ToZoneID(x, y, 0);
+            int Offer(string zoneId, out Entity trader)
+            {
+                trader = _h.Factory.CreateEntity("Merchant");
+                Assert.True(new Zone(zoneId).AddEntity(trader, 10, 10));
+                int bid = TradeSystem.GetSellPrice(salt, performance, trader);
+                Assert.Less(bid, TradeSystem.GetBuyPrice(salt, performance, trader));
+                return bid;
+            }
+            int near = Offer(surface.First(id => RegionalValue.DistanceToFlats(id) == 0), out _);
+            int inland = Offer(surface.First(id => RegionalValue.DistanceToFlats(id) >= 10), out var buyer);
+            Assert.Greater(inland, near);
+            Assert.AreEqual(2, StackOf(pack, "PaleSalt"));
+            Assert.AreEqual(50, TradeSystem.GetDrams(p));
+
+            // Move beside the controlled buyer and verify its bid really settles.
+            p.SpatialZone.RemoveEntity(p);
+            Assert.True(buyer.SpatialZone.AddEntity(p, 11, 10));
+            var stock = buyer.GetPart<InventoryPart>();
+            int before = StackOf(stock, "PaleSalt");
+            TradeSystem.SetDrams(buyer, 100);
+            Assert.True(TradeSystem.SellToTrader(p, buyer, salt, out var reason), reason);
+            Assert.AreEqual(before + 2, StackOf(stock, "PaleSalt"));
+            Assert.AreEqual(0, StackOf(pack, "PaleSalt"));
+            Assert.AreEqual(50 + inland, TradeSystem.GetDrams(p));
+            Assert.AreEqual(100 - inland, TradeSystem.GetDrams(buyer));
+        }
+
+        [Test]
+        public void GrowerCanPrepareABedForTheCarriedSeed()
+        {
+            var p = FreshPlayer();
+            var zone = p.SpatialZone;
+            var grass = _h.Factory.CreateEntity("Grass");
+            var home = zone.GetEntityCell(p);
+            Assert.True(zone.AddEntity(grass, home.X + 1, home.Y));
+            var cell = zone.GetEntityCell(grass);
+            cell.IsVisible = cell.Explored = true;
+            bool CanTill() => WorldInteractionSystem.GatherCellActions(grass, cell, p).Any(row => row.Command == "TillSoil");
+            Assert.False(CanTill());
+            Assert.True(StartingBuildService.Apply(p, _h.Factory, Build("grower")).Success);
+            Assert.True(CanTill());
+            var pack = p.GetPart<InventoryPart>();
+            Assert.AreEqual(1, StackOf(pack, "WoodenHoe"));
+            var seed = pack.Objects.Single(i => i.BlueprintName == "KnotflaxSeed").GetPart<SeedPart>();
+            Assert.True(seed.RequireCultivatedSoil);
+            Assert.AreEqual("KnotflaxCrop", seed.CropBlueprint);
+            var skin = pack.Objects.Single(i => i.BlueprintName == "Waterskin").GetPart<WaterskinPart>();
+            Assert.Zero(skin.Charges);
+            Assert.AreEqual(3, skin.Capacity);
+            var bar = p.GetPart<ActivatedAbilitiesPart>();
+            Assert.AreEqual("CommandDryingBreeze", bar.GetAbilityBySlot(0).Command);
+            Assert.AreEqual("CommandCalm", bar.GetAbilityBySlot(1).Command);
+
+            var previous = SettlementRuntime.ActiveZone;
+            var oldFactory = SeedPart.Factory;
+            try
+            {
+                SettlementRuntime.ActiveZone = zone;
+                SeedPart.Factory = _h.Factory;
+                Assert.True(FieldworkActions.Till(p, FieldworkActions.FindHoe(p, zone), zone, cell));
+                var stock = seed.ParentEntity;
+                var plant = InventorySystem.GetActions(p, stock).Single(a => a.Name == "PlantAdjacent" && !a.IsDisabled);
+                Assert.True(InventorySystem.PerformAction(p, stock, plant.Command, zone));
+                Assert.True(cell.Objects.Any(c => c.BlueprintName == "KnotflaxCrop"));
+                Assert.False(pack.Contains(stock));
+            }
+            finally { SeedPart.Factory = oldFactory; SettlementRuntime.ActiveZone = previous; }
+        }
+
+        [TestCase("duelist", "CuredLeatherOffcut", 1)]
+        [TestCase("breaker", "SalvagedTimber", 2)]
+        [TestCase("stormcaller", "Mushroom", 1)]
+        [TestCase("warden", "KnotflaxCord", 1)]
+        [TestCase("hurler", "Dagger", 3)]
+        public void TheCarriedStockIsSeparateFromEquippedGear(string id, string item, int count)
+        {
+            var p = FreshPlayer();
+            Assert.True(StartingBuildService.Apply(p, _h.Factory, Build(id)).Success);
+            Assert.AreEqual(count, StackOf(p.GetPart<InventoryPart>(), item));
         }
 
         [Test]
